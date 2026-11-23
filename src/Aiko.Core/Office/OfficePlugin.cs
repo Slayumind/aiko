@@ -22,12 +22,12 @@ public static class OfficePlugin
     /// a hash, so the clean-up of old persona versions leaves it alone.
     public const string FolderName = "office";
 
-    public static IReadOnlyDictionary<string, string> Files(string bridgeExePath) =>
+    public static IReadOnlyDictionary<string, string> Files(string bridgeExePath, string configDirectory) =>
         new SortedDictionary<string, string>(StringComparer.Ordinal)
         {
             [".claude-plugin/plugin.json"] = Manifest(),
-            [".mcp.json"] = Servers(bridgeExePath),
-            ["hooks/hooks.json"] = Hooks(bridgeExePath),
+            [".mcp.json"] = Servers(bridgeExePath, configDirectory),
+            ["hooks/hooks.json"] = Hooks(bridgeExePath, configDirectory),
         };
 
     /// Whether the command asks for this plugin: "plugin aiko-office".
@@ -50,7 +50,7 @@ public static class OfficePlugin
             ["description"] = "The Office of this Aiko environment: decks, cards, focus and releases as tools for the agent.",
         }.ToJsonString(Indented) + "\n";
 
-    private static string Servers(string bridgeExePath) =>
+    private static string Servers(string bridgeExePath, string configDirectory) =>
         new JsonObject
         {
             ["mcpServers"] = new JsonObject
@@ -58,13 +58,13 @@ public static class OfficePlugin
                 [Server] = new JsonObject
                 {
                     ["command"] = bridgeExePath,
-                    ["args"] = new JsonArray(OfficeBridge.ServeArgument),
+                    ["args"] = new JsonArray(OfficeBridge.ServeArgument, configDirectory),
                 },
             },
         }.ToJsonString(Indented) + "\n";
 
     /// Not async: the model must read the output before the first message.
-    private static string Hooks(string bridgeExePath) =>
+    private static string Hooks(string bridgeExePath, string configDirectory) =>
         new JsonObject
         {
             ["hooks"] = new JsonObject
@@ -75,7 +75,7 @@ public static class OfficePlugin
                     {
                         ["type"] = "command",
                         ["command"] = bridgeExePath,
-                        ["args"] = new JsonArray(OfficeBridge.StartArgument),
+                        ["args"] = new JsonArray(OfficeBridge.StartArgument, configDirectory),
                     }),
                 }),
             },
