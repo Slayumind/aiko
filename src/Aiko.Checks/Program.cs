@@ -69,6 +69,13 @@ static class Program
             return;
         }
 
+        // One screen of the Office from an Office folder (OfficeSnapshot).
+        if (args is ["--snapshot-office", ..])
+        {
+            Environment.Exit(OfficeSnapshot.Run(args));
+            return;
+        }
+
         // Every part of the new look on one sheet: --snapshot-look out.png [100 | 115 | 130]
         if (args is ["--snapshot-look", var lookPath, ..])
         {
