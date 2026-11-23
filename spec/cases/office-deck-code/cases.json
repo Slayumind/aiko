@@ -1,0 +1,23 @@
+{
+  "comment": "The code of a new deck, made from its name. Words give their first letters, a name of one word gives its first four letters. Russian letters are written in Latin ones, marks go, digits at the start of a word go. A taken code gets a digit from 2 to 9. null: the name gives fewer than two letters, or every digit is taken.",
+  "cases": [
+    { "taken": [], "name": "Aiko", "code": "AIKO" },
+    { "taken": [], "name": "Code Crawler", "code": "CC" },
+    { "taken": [], "name": "Product Market Fit", "code": "PMF" },
+    { "taken": [], "name": "Slayumind.org", "code": "SO" },
+    { "taken": [], "name": "Здоровье", "code": "ZDOR" },
+    { "taken": [], "name": "Ёлка и йога", "code": "EIY" },
+    { "taken": [], "name": "Café", "code": "CAFE" },
+    { "taken": [], "name": "2D Art", "code": "DA" },
+    { "taken": [], "name": "Web3", "code": "WEB3" },
+    { "taken": [], "name": "Go", "code": "GO" },
+    { "taken": [], "name": "One two three four five six seven", "code": "OTTFFS" },
+    { "taken": ["CC"], "name": "Code Crawler", "code": "CC2" },
+    { "taken": ["CC", "CC2"], "name": "cc", "code": "CC3" },
+    { "taken": ["OTTFFS"], "name": "One two three four five six", "code": "OTTFF2" },
+    { "taken": ["AB", "AB2", "AB3", "AB4", "AB5", "AB6", "AB7", "AB8", "AB9"], "name": "AB", "code": null },
+    { "taken": [], "name": "Q", "code": null },
+    { "taken": [], "name": "123", "code": null },
+    { "taken": [], "name": "  ", "code": null }
+  ]
+}

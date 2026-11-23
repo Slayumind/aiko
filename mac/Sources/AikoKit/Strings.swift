@@ -568,6 +568,30 @@ public enum Strings {
         "VoiceCloudNoMoney": ("The OpenAI account is out of money.", "На счёте OpenAI кончились деньги."),
         "VoiceCloudBusy": ("OpenAI asks to wait a minute.", "OpenAI просит подождать минуту."),
         "Office": ("Office", "Офис"),
+        "OfficeDecks": ("Decks", "Колоды"),
+        "OfficeDecksNext": ("next up", "ближайшее"),
+        "OfficeDecksCriteria": ("criteria", "критерии"),
+        "OfficeDecksTodo": ("to do", "сделать"),
+        "OfficeDecksToday": ("today", "сегодня"),
+        "OfficeDecksBlockers": ("blockers", "блокеры"),
+        "OfficeDecksEmpty": ("No decks yet. Make the first one with + above, or ask the agent in a session.", "Колод пока нет. Заведи первую через «+» наверху или попроси агента в сессии."),
+        "OfficeGoal": ("goal", "цель"),
+        "OfficeFocusTip": ("Focus", "Фокус"),
+        "OfficeRoadmapTip": ("Roadmap", "Роадмап"),
+        "OfficeArchiveTip": ("Archive", "Архив"),
+        "OfficeNewDeck": ("New deck", "Новая колода"),
+        "OfficeNewDeckName": ("Name", "Название"),
+        "OfficeNewDeckKind": ("Kind", "Вид"),
+        "OfficeDeckProduct": ("Product", "Продукт"),
+        "OfficeDeckArea": ("Area", "Область"),
+        "OfficeNewDeckProductHint": ("Releases with versions: Roadmap, criteria, shipping with a tag.", "Релизы с версиями: роадмап, критерии, выпуск с тегом."),
+        "OfficeNewDeckAreaHint": ("Goals without versions: Roadmap, criteria, «Reached» instead of shipping.", "Цели без версий: роадмап, критерии, «Достигнута» вместо выпуска."),
+        "OfficeNewDeckIcon": ("Icon", "Значок"),
+        "OfficeNewDeckColour": ("Colour", "Цвет"),
+        "OfficeNewDeckCreate": ("Create", "Создать"),
+        "OfficeNewDeckNoName": ("Give the deck a name.", "Дай колоде название."),
+        "OfficeNewDeckBadCode": ("This name gives no short code for the deck. Use at least two Latin or Russian letters.", "Из этого названия не выходит короткий код колоды. Нужны хотя бы две латинские или русские буквы."),
+        "OfficeNewDeckCodeTaken": ("The code {0} is taken by another deck. Change the name a little.", "Код {0} уже занят другой колодой. Немного измени название."),
         "OfficeCloseTip": ("Close the Office · Esc", "Закрыть Офис · Esc"),
     ]
 
@@ -2154,6 +2178,78 @@ public enum Strings {
 
     /// Office
     public static var office: String { Strings.get("Office") }
+
+    /// Decks
+    public static var officeDecks: String { Strings.get("OfficeDecks") }
+
+    /// next up
+    public static var officeDecksNext: String { Strings.get("OfficeDecksNext") }
+
+    /// criteria
+    public static var officeDecksCriteria: String { Strings.get("OfficeDecksCriteria") }
+
+    /// to do
+    public static var officeDecksTodo: String { Strings.get("OfficeDecksTodo") }
+
+    /// today
+    public static var officeDecksToday: String { Strings.get("OfficeDecksToday") }
+
+    /// blockers
+    public static var officeDecksBlockers: String { Strings.get("OfficeDecksBlockers") }
+
+    /// No decks yet. Make the first one with + above, or ask the agent in a session.
+    public static var officeDecksEmpty: String { Strings.get("OfficeDecksEmpty") }
+
+    /// goal
+    public static var officeGoal: String { Strings.get("OfficeGoal") }
+
+    /// Focus
+    public static var officeFocusTip: String { Strings.get("OfficeFocusTip") }
+
+    /// Roadmap
+    public static var officeRoadmapTip: String { Strings.get("OfficeRoadmapTip") }
+
+    /// Archive
+    public static var officeArchiveTip: String { Strings.get("OfficeArchiveTip") }
+
+    /// New deck
+    public static var officeNewDeck: String { Strings.get("OfficeNewDeck") }
+
+    /// Name
+    public static var officeNewDeckName: String { Strings.get("OfficeNewDeckName") }
+
+    /// Kind
+    public static var officeNewDeckKind: String { Strings.get("OfficeNewDeckKind") }
+
+    /// Product
+    public static var officeDeckProduct: String { Strings.get("OfficeDeckProduct") }
+
+    /// Area
+    public static var officeDeckArea: String { Strings.get("OfficeDeckArea") }
+
+    /// Releases with versions: Roadmap, criteria, shipping with a tag.
+    public static var officeNewDeckProductHint: String { Strings.get("OfficeNewDeckProductHint") }
+
+    /// Goals without versions: Roadmap, criteria, «Reached» instead of shipping.
+    public static var officeNewDeckAreaHint: String { Strings.get("OfficeNewDeckAreaHint") }
+
+    /// Icon
+    public static var officeNewDeckIcon: String { Strings.get("OfficeNewDeckIcon") }
+
+    /// Colour
+    public static var officeNewDeckColour: String { Strings.get("OfficeNewDeckColour") }
+
+    /// Create
+    public static var officeNewDeckCreate: String { Strings.get("OfficeNewDeckCreate") }
+
+    /// Give the deck a name.
+    public static var officeNewDeckNoName: String { Strings.get("OfficeNewDeckNoName") }
+
+    /// This name gives no short code for the deck. Use at least two Latin or Russian letters.
+    public static var officeNewDeckBadCode: String { Strings.get("OfficeNewDeckBadCode") }
+
+    /// The code {0} is taken by another deck. Change the name a little.
+    public static var officeNewDeckCodeTaken: String { Strings.get("OfficeNewDeckCodeTaken") }
 
     /// Close the Office · Esc
     public static var officeCloseTip: String { Strings.get("OfficeCloseTip") }
