@@ -50,11 +50,13 @@ static class TerminalSnapshot
         var panel = new TerminalPanel { Width = narrow ? 600 : 1000, Height = 620 };
         var now = DateTimeOffset.Now;
         var seconds = now.ToUnixTimeSeconds();
-        var active = part == "header-work" ? "Work · Kodland" : "Aiko";
+        var active = part == "header-work" ? "Work · Kodiaks" : "Aiko";
         panel.Show(new TerminalView(
-            [new TabView("Aiko", active == "Aiko", 0, 42, LimitTone.Normal, Done: 1), new TabView("Work · Kodland", active != "Aiko", 1, 82, LimitTone.Caution, Stopped: 1)],
+            [new TabView("Aiko", active == "Aiko", 0, 42, LimitTone.Normal, Done: 1), new TabView("Work · Kodiaks", active != "Aiko", 1, 82, LimitTone.Caution, Stopped: 1)],
             Header(part, active, now),
             [
+                // "office": the Office folder first, with no session yet (D-496).
+                .. part == "office" ? new[] { new RowGroup("C:\\Users\\me\\Aiko\\office-aiko", "office-aiko", []) } : [],
                 new RowGroup("C:\\work\\aiko", "aiko",
                 [
                     new SessionRow("a1", "Fix the scroll of the feed", RowState.Working, Strings.TerminalEventReading.Replace("{0}", "office.mjs"), seconds),
@@ -113,15 +115,15 @@ static class TerminalSnapshot
         var limits = new Dictionary<string, LimitSnapshot>
         {
             ["Aiko"] = aiko with { Model = new ModelLimit("Fable", 61, now.AddDays(5)) },
-            ["Work · Kodland"] = Limits("Work · Kodland", now.AddMinutes(-4), 82, TimeSpan.FromMinutes(66), 40, TimeSpan.FromHours(98)),
+            ["Work · Kodiaks"] = Limits("Work · Kodiaks", now.AddMinutes(-4), 82, TimeSpan.FromMinutes(66), 40, TimeSpan.FromHours(98)),
         };
         var card = CardModel.From(
             [.. limits.Values.Select(snapshot => CardState.From(snapshot, now))],
             now,
-            accounts: new Dictionary<string, CardAccount> { ["Aiko"] = new("Max 5x", true), ["Work · Kodland"] = new("Team", true) });
+            accounts: new Dictionary<string, CardAccount> { ["Aiko"] = new("Max 5x", true), ["Work · Kodiaks"] = new("Team", true) });
 
         var columns = HeaderStrip.Columns(
-            [new HeaderInput("Aiko", limits["Aiko"], 0), new HeaderInput("Work · Kodland", limits["Work · Kodland"], 1)],
+            [new HeaderInput("Aiko", limits["Aiko"], 0), new HeaderInput("Work · Kodiaks", limits["Work · Kodiaks"], 1)],
             active,
             now);
         return new HeaderView(true, false, [.. columns.Select(column => new HeaderColumnView(
@@ -184,7 +186,7 @@ static class TerminalSnapshot
                 [
                     new PaletteRow("1", [new("aiko", false)], "personal projects", []),
                     new PaletteRow("2", [new("code-crawler", false)], "games", []),
-                    new PaletteRow("3", [new("sparks", false)], "kodland", []),
+                    new PaletteRow("3", [new("clocks", false)], "kodiaks", []),
                 ]),
                 new PaletteGroup("", [new PaletteRow("0", [new(Strings.TerminalPickOtherFolder, false)], "", [], Quiet: true)]),
             ])
