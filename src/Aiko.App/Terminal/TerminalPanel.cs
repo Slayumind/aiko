@@ -48,6 +48,13 @@ sealed partial class TerminalPanel : UserControl
     /// before (D-421).
     private readonly Button _search;
 
+    /// The Office between the magnifier and the gear (D-473), lit while the Office is open.
+    private readonly Button _office;
+    private readonly Border _officeLit = new() { Background = Tokens.Brush("Raised"), Visibility = Visibility.Collapsed };
+
+    /// The Office, while it is open, on the place of the list and the terminal, as the settings.
+    private readonly ContentControl _officeHost = new() { Visibility = Visibility.Collapsed, Focusable = false, HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch };
+
     /// The gear stays lit while the settings are open, as a pressed segment.
     private readonly Border _gearLit = new() { Background = Tokens.Brush("Raised"), Visibility = Visibility.Collapsed };
 
@@ -188,6 +195,8 @@ sealed partial class TerminalPanel : UserControl
         // where a click lands and does not reach towards the pills.
         _chevron = BarButton(_chevronMark, Strings.TerminalShowLimits, () => HeaderToggled?.Invoke(), ChevronWidth);
         _search = BarButton(Marks.Line("M4.5,0.5 A4,4 0 1 1 4.49,0.5 Z M7.6,7.6 L11,11"), Strings.TerminalFindConversation, () => PaletteAsked?.Invoke());
+        _office = BarButton(Glyph.Draw("modules", GlyphSize.Medium, "Muted"), Strings.Office, () => OfficeAsked?.Invoke());
+        ((Grid)_office.Content).Children.Insert(0, _officeLit);
         _gear = BarButton(GearIcon(), Strings.Settings, () => SettingsAsked?.Invoke());
         ((Grid)_gear.Content).Children.Insert(0, _gearLit);
         ((Grid)_gear.Content).Children.Add(_gearDot);
@@ -255,6 +264,7 @@ sealed partial class TerminalPanel : UserControl
         var area = new Grid();
         area.Children.Add(_body);
         area.Children.Add(_settingsHost);
+        area.Children.Add(_officeHost);
         all.Children.Add(area);
         // The moving header is drawn over the body that stands still under it.
         Panel.SetZIndex(_strip, 1);
@@ -370,6 +380,7 @@ sealed partial class TerminalPanel : UserControl
         if (settings is SettingsPanel { IsFirstRun: true })
         {
             _gear.Visibility = Visibility.Collapsed;
+            _office.Visibility = Visibility.Collapsed;
             _listToggle.Visibility = Visibility.Collapsed;
             _chevron.Visibility = Visibility.Collapsed;
         }
@@ -400,6 +411,36 @@ sealed partial class TerminalPanel : UserControl
             }, System.Windows.Threading.DispatcherPriority.Loaded);
         }
     }
+    /// The Office comes on the place of the list and the terminal, or goes (D-468). Like the
+    /// settings, it hides the terminal, which is a window of its own and cannot lie under anything.
+    public void ShowOffice(FrameworkElement? office)
+    {
+        _officeHost.Content = office;
+        var shown = office is not null;
+        _officeHost.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
+        _body.Visibility = shown || _settingsHost.Content is not null ? Visibility.Hidden : Visibility.Visible;
+        _officeLit.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
+        _office.ToolTip = shown ? Strings.OfficeCloseTip : Strings.Office;
+        if (shown && Motion.IsOn)
+        {
+            _officeHost.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, Motion.Expand) { EasingFunction = Motion.Standard });
+        }
+
+        if (!shown && _settingsHost.Content is null)
+        {
+            Dispatcher.BeginInvoke(() =>
+            {
+                foreach (var terminal in _terminals.Children.OfType<TerminalSurface>())
+                {
+                    terminal.Refit();
+                }
+            }, System.Windows.Threading.DispatcherPriority.Loaded);
+        }
+    }
+
+    /// The Office button in the title bar.
+    public event Action? OfficeAsked;
+
     public event Action? MaximizeAsked;
     public event Action? CloseAsked;
 
