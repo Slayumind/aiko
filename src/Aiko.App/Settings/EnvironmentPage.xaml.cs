@@ -45,6 +45,7 @@ public partial class EnvironmentPage : UserControl
     {
         CommitName();
         CommitCommand();
+        CommitNorm();
         _editor.Changed -= Fill;
         _signIn?.Dispose();
     }
@@ -104,6 +105,7 @@ public partial class EnvironmentPage : UserControl
 
         ShowCommandNote(CommandProblem.None);
         FillBound(environment, two);
+        FillOffice(environment, settings);
         NeedCommandsPanel.IsOpen = two && !CommandFolder.IsSetUp;
         AddFolderButton.Visibility = two ? Visibility.Visible : Visibility.Collapsed;
         DefaultRow.Visibility = two ? Visibility.Visible : Visibility.Collapsed;
@@ -122,17 +124,28 @@ public partial class EnvironmentPage : UserControl
     private void FillBound(AikoEnvironment environment, bool two)
     {
         BoundList.Children.Clear();
+
+        // The Office folder is always first and stays: Aiko made it, and it cannot be unbound (D-496).
+        if (environment.OfficeFolder is { } office)
+        {
+            BoundList.Children.Add(OfficeFolderRow(office));
+        }
+
         if (!two)
         {
             return;
         }
 
-        foreach (var folder in environment.ProjectFolders.OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
+        var others = environment.ProjectFolders
+            .Where(f => environment.OfficeFolder is not { } office || !RealClaude.SameFolder(f, office))
+            .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        foreach (var folder in others)
         {
             BoundList.Children.Add(FolderRow(folder));
         }
 
-        if (environment.ProjectFolders.Count == 0)
+        if (others.Count == 0 && environment.OfficeFolder is null)
         {
             BoundList.Children.Add(new TextBlock { Text = Strings.NoneBound, Style = (Style)FindResource("RowHint"), Margin = new Thickness(0, 0, 0, 6) });
         }

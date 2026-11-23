@@ -55,6 +55,8 @@ static class TerminalSnapshot
             [new TabView("Aiko", active == "Aiko", 0, 42, LimitTone.Normal, Done: 1), new TabView("Work · Kodland", active != "Aiko", 1, 82, LimitTone.Caution, Stopped: 1)],
             Header(part, active, now),
             [
+                // "office": the Office folder first, with no session yet (D-496).
+                .. part == "office" ? new[] { new RowGroup("C:\\Users\\me\\Aiko\\office-aiko", "office-aiko", []) } : [],
                 new RowGroup("C:\\work\\aiko", "aiko",
                 [
                     new SessionRow("a1", "Fix the scroll of the feed", RowState.Working, Strings.TerminalEventReading.Replace("{0}", "office.mjs"), seconds),

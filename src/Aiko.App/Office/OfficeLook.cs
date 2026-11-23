@@ -33,12 +33,16 @@ static class OfficeLook
         Glyph.Draw(deck is not null && IconSet.Paths.ContainsKey(deck.Icon) ? deck.Icon : "modules", size, DeckBrush(deck?.Color));
 
     /// "48 карточек", "1 card".
-    public static string Cards(int count) => string.Format(CountForms.Of(count) switch
+    public static string Cards(int count) => string.Format(Form(count) switch
     {
         CountForm.One => Strings.OfficeCardsOne,
         CountForm.Few => Strings.OfficeCardsFew,
         _ => Strings.OfficeCardsMany,
     }, count);
+
+    /// The Russian forms count by the last digits (21 карточка); English has "one" only for 1.
+    private static CountForm Form(int count) =>
+        Strings.Language == StringLanguage.Russian ? CountForms.Of(count) : count == 1 ? CountForm.One : CountForm.Many;
 
     /// Month names and dates follow the language of the window, not of Windows: "ноябрь 2026".
     public static CultureInfo Culture => Strings.Language == StringLanguage.Russian ? Russian : English;
