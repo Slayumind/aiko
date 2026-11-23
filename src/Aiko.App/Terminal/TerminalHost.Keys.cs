@@ -103,7 +103,7 @@ sealed partial class TerminalHost
 
     private void GoRound(int step)
     {
-        var next = _model.ToNeighbour(step, _sessions);
+        var next = _model.ToNeighbour(step, _sessions, Environment()?.OfficeFolder);
         if (next.SessionId is not { } id || next == _model)
         {
             return;

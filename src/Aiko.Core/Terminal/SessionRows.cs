@@ -63,9 +63,10 @@ public sealed record RowGroup(string Folder, string Name, IReadOnlyList<SessionR
 /// The list of sessions of one environment as rows, and the count for the tab of the environment.
 public static class SessionRows
 {
-    /// live gives the terminal of a session, or null when none was started.
-    public static IReadOnlyList<RowGroup> For(TerminalSessions sessions, string environment, Func<string, LiveTerminal?> live) =>
-        [.. sessions.Groups(environment).Select(group => new RowGroup(
+    /// live gives the terminal of a session, or null when none was started. pinned is the Office
+    /// folder of the environment: its group comes first, also with no rows (D-496).
+    public static IReadOnlyList<RowGroup> For(TerminalSessions sessions, string environment, Func<string, LiveTerminal?> live, string? pinned = null) =>
+        [.. sessions.Groups(environment, pinned).Select(group => new RowGroup(
             group.Folder,
             group.Name,
             [.. group.Sessions.Select(session => Row(session, live(session.Id)))]))];
