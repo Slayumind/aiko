@@ -29,6 +29,7 @@ sealed partial class TerminalPanel
 
         _right.Children.Clear();
         _right.Children.Add(_search);
+        _right.Children.Add(_office);
         _right.Children.Add(_gear);
         foreach (var button in Buttons)
         {

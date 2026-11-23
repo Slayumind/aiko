@@ -560,6 +560,8 @@ public static class Strings
             ["VoiceCloudFailed"] = ("OpenAI did not take the recording. Check the key and the connection.", "OpenAI не принял запись. Проверь ключ и соединение."),
             ["VoiceCloudNoMoney"] = ("The OpenAI account is out of money.", "На счёте OpenAI кончились деньги."),
             ["VoiceCloudBusy"] = ("OpenAI asks to wait a minute.", "OpenAI просит подождать минуту."),
+            ["Office"] = ("Office", "Офис"),
+            ["OfficeCloseTip"] = ("Close the Office · Esc", "Закрыть Офис · Esc"),
         };
 
     public static string Get(string key) =>
@@ -2145,4 +2147,10 @@ public static class Strings
 
     /// OpenAI asks to wait a minute.
     public static string VoiceCloudBusy => Get("VoiceCloudBusy");
+
+    /// Office
+    public static string Office => Get("Office");
+
+    /// Close the Office · Esc
+    public static string OfficeCloseTip => Get("OfficeCloseTip");
 }

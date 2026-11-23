@@ -3717,5 +3717,19 @@
       "OpenAI asks to wait a minute.",
       "OpenAI просит подождать минуту."
     ]
+  ],
+  [
+    "Office",
+    [
+      "Office",
+      "Офис"
+    ]
+  ],
+  [
+    "OfficeCloseTip",
+    [
+      "Close the Office · Esc",
+      "Закрыть Офис · Esc"
+    ]
   ]
 ]
