@@ -35,6 +35,25 @@
   <SolidColorBrush x:Key="QuietText" Color="{StaticResource QuietTextColor}" />
   <SolidColorBrush x:Key="BarTrack" Color="{StaticResource BarTrackColor}" />
 
+  <!-- The deck colours of the Office (D-476): the deck colours of the site without the three
+       status colours, and three new ones (olive, steel, indigo). The last two deck colours, muted
+       and foreground, are the tokens Muted and Ink. They only tell decks apart; a status never
+       takes one of them. -->
+  <SolidColorBrush x:Key="DeckCoral" Color="#FFFF8270" />
+  <SolidColorBrush x:Key="DeckOlive" Color="#FFAFB15B" />
+  <SolidColorBrush x:Key="DeckLime" Color="#FFAFE773" />
+  <SolidColorBrush x:Key="DeckTeal" Color="#FF24DCC3" />
+  <SolidColorBrush x:Key="DeckCyan" Color="#FF00D3F2" />
+  <SolidColorBrush x:Key="DeckSky" Color="#FF11A9F6" />
+  <SolidColorBrush x:Key="DeckSteel" Color="#FF89B1CD" />
+  <SolidColorBrush x:Key="DeckIndigo" Color="#FF6494F2" />
+  <SolidColorBrush x:Key="DeckOrchid" Color="#FFD477CD" />
+  <SolidColorBrush x:Key="DeckLavender" Color="#FFF7BCF0" />
+  <SolidColorBrush x:Key="DeckRose" Color="#FFEB709B" />
+
+  <!-- The faint line between the rows of a table, such as the register of decks. -->
+  <SolidColorBrush x:Key="RowLine" Color="#12FFFFFF" />
+
   <!-- The box around a step that cannot be undone, and around a warning. -->
   <SolidColorBrush x:Key="DangerZone" Color="#0FFF6467" />
   <SolidColorBrush x:Key="DangerZoneLine" Color="#38FF6467" />

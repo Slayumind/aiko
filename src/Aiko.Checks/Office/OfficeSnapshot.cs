@@ -1,5 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
 using System.Windows.Threading;
 using Aiko.App;
 using Aiko.Core;
@@ -27,8 +29,61 @@ static class OfficeSnapshot
         var environment = new AikoEnvironment("Snapshot", ["snapshot"]) { OfficeFolder = folder };
         var scene = new OfficeScene(new OfficeStore(environment, Dispatcher.CurrentDispatcher), new OfficePlace(page, deck));
         var frame = new Border { Width = width, Height = height, Child = scene };
+        if (page == OfficePage.Decks && deck is not null && deck.StartsWith("+new", StringComparison.Ordinal))
+        {
+            OpenNewDeck(frame, deck);
+        }
+
         Snapshot.Write(frame, path, scale: 1);
         scene.Leave();
         return 0;
+    }
+
+    /// The deck "+new" draws the register with the panel "New deck" open. "+new=Q" also types Q as
+    /// the name and presses Create, to see the words of a refusal. Use it only with a name the core
+    /// refuses: a good name makes the deck in the folder.
+    private static void OpenNewDeck(FrameworkElement frame, string deck)
+    {
+        frame.Measure(new Size(frame.Width, frame.Height));
+        frame.Arrange(new Rect(0, 0, frame.Width, frame.Height));
+        frame.UpdateLayout();
+        Find<Button>(frame, b => Equals(b.ToolTip, Strings.OfficeNewDeck))?.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        frame.UpdateLayout();
+        if (deck.Split('=', 2) is [_, var name])
+        {
+            if (Find<TextBox>(frame, _ => true) is { } field)
+            {
+                field.Text = name;
+            }
+
+            DependencyObject? create = Find<TextBlock>(frame, t => t.Text == Strings.OfficeNewDeckCreate);
+            while (create is not null and not Button)
+            {
+                create = VisualTreeHelper.GetParent(create);
+            }
+
+            (create as Button)?.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            frame.UpdateLayout();
+        }
+    }
+
+    private static T? Find<T>(DependencyObject root, Func<T, bool> wanted)
+        where T : DependencyObject
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is T found && wanted(found))
+            {
+                return found;
+            }
+
+            if (Find(child, wanted) is { } deeper)
+            {
+                return deeper;
+            }
+        }
+
+        return null;
     }
 }
