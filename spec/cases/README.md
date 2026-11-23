@@ -62,6 +62,7 @@ stamp, not a table (D-255).
 | `office-backups/` | which daily copies of the Office are made, removed and offered back (`OfficeBackups`) |
 | `office-deck-code/` | the code of a new deck, made from its name (`OfficeDecks`) |
 | `office-roadmap/` | the roadmap column of a release by its month, and when it is overdue (`OfficeReleases`) |
+| `office-text/` | which titles, descriptions and comments the agent tools warn about, and how a card reference is read (`OfficeText`, `OfficeRefs`) |
 
 A path in these files is written for the platform the case names. Windows cases keep the
 backslashes people have on their disks today.

@@ -82,6 +82,48 @@ public class OfficeCaseTests
         }
     }
 
+    [Fact]
+    public void Text_warnings_are_the_same()
+    {
+        var cases = SpecCases.Json("office-text");
+        foreach (var row in cases.GetProperty("titles").EnumerateArray())
+        {
+            Assert.Equal(row.GetProperty("warn").GetBoolean(), OfficeText.Title(row.GetProperty("title").GetString()).Count > 0);
+        }
+
+        foreach (var row in cases.GetProperty("sentences").EnumerateArray())
+        {
+            Assert.Equal(row.GetProperty("count").GetInt32(), OfficeText.Sentences(row.GetProperty("prose").GetString()!));
+        }
+
+        foreach (var row in cases.GetProperty("descriptions").EnumerateArray())
+        {
+            var type = Enum.Parse<CardType>(row.GetProperty("type").GetString()!);
+            var warnings = OfficeText.Description(row.GetProperty("description").GetString(), type).Select(w => w.ToString());
+            Assert.Equal(Strings(row.GetProperty("warnings")), warnings);
+        }
+
+        foreach (var row in cases.GetProperty("comments").EnumerateArray())
+        {
+            Assert.Equal(row.GetProperty("warn").GetBoolean(), OfficeText.Comment(row.GetProperty("body").GetString()).Count > 0);
+        }
+    }
+
+    [Fact]
+    public void Card_references_are_read_the_same_way()
+    {
+        foreach (var row in SpecCases.Json("office-text").GetProperty("refs").EnumerateArray())
+        {
+            var number = row.GetProperty("number");
+            var deck = row.GetProperty("deck");
+            var expected = number.ValueKind == JsonValueKind.Null
+                ? null
+                : new CardRef(deck.ValueKind == JsonValueKind.Null ? null : deck.GetString(), number.GetInt32());
+
+            Assert.Equal(expected, OfficeRefs.Parse(row.GetProperty("text").GetString()));
+        }
+    }
+
     private static List<string> Strings(JsonElement array) => array.EnumerateArray().Select(e => e.GetString()!).ToList();
 
     private static DateOnly Day(JsonElement element) =>

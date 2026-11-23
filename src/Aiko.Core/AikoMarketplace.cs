@@ -22,7 +22,14 @@ public static class AikoMarketplace
     /// local data folder through the platform's variable, %LOCALAPPDATA% on Windows, which the
     /// shell expands: the command stays plain ASCII even when the user name has Cyrillic letters or
     /// spaces. Null when no command fits Claude Code's rules.
-    public static string? PersonaCommand(PlatformConventions platform, string bridgeExePath, AikoFolders folders)
+    public static string? PersonaCommand(PlatformConventions platform, string bridgeExePath, AikoFolders folders) =>
+        PluginCommand(platform, bridgeExePath, folders, PersonaPlugin.Name);
+
+    /// The same command for the Office plugin: the bridge builds both (D-201).
+    public static string? OfficeCommand(PlatformConventions platform, string bridgeExePath, AikoFolders folders) =>
+        PluginCommand(platform, bridgeExePath, folders, Office.OfficePlugin.Name);
+
+    private static string? PluginCommand(PlatformConventions platform, string bridgeExePath, AikoFolders folders, string plugin)
     {
         // A system without such a variable never needs the installed folder: the command spells
         // the real path, and on macOS the app is not under the local base at all.
@@ -31,7 +38,7 @@ public static class AikoMarketplace
             ? variable + platform.DirectorySeparator + bridgeExePath[(TrimSeparators(platform, folders.LocalBase).Length + 1)..]
             : bridgeExePath;
 
-        var command = $"\"{path}\" {PersonaPluginOutput.Verb} {PersonaPlugin.Name}";
+        var command = $"\"{path}\" {PersonaPluginOutput.Verb} {plugin}";
         return IsValidCommand(command) ? command : null;
     }
 
@@ -45,8 +52,9 @@ public static class AikoMarketplace
         && command.All(c => c is >= ' ' and <= '~')
         && !command.Contains("    ", StringComparison.Ordinal);
 
-    /// The persona from the bridge, and the skills plugin from a folder inside the marketplace.
-    public static string Json(string personaCommand, SkillPlugin? skills = null)
+    /// The persona and the Office from the bridge, and the skills plugin from a folder inside the
+    /// marketplace.
+    public static string Json(string personaCommand, SkillPlugin? skills = null, string? officeCommand = null)
     {
         var plugins = new JsonArray(
             new JsonObject
@@ -55,6 +63,16 @@ public static class AikoMarketplace
                 ["description"] = "Aiko's persona and the hooks behind her face in the tray.",
                 ["source"] = new JsonObject { ["source"] = "command", ["command"] = personaCommand },
             });
+
+        if (officeCommand is not null)
+        {
+            plugins.Add(new JsonObject
+            {
+                ["name"] = Office.OfficePlugin.Name,
+                ["description"] = "The Office of the environment as tools for the agent.",
+                ["source"] = new JsonObject { ["source"] = "command", ["command"] = officeCommand },
+            });
+        }
 
         if (skills is not null)
         {

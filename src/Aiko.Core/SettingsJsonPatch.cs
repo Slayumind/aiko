@@ -224,11 +224,24 @@ public static class SettingsJsonPatch
     ///
     /// Only our own rule is touched. A "permissions" or an "allow" of a shape we do not know is
     /// left as it is, and then nothing is added.
-    public static bool TrySetMemoryPermission(string settingsJson, bool allowed, out string patched)
+    public static bool TrySetMemoryPermission(string settingsJson, bool allowed, out string patched) =>
+        TrySetPermission(settingsJson, PersonaPlugin.MemoryPermission, allowed, out patched);
+
+    /// The rule for the Office tools, the same way: added where the environment has an Office.
+    public static bool TrySetOfficePermission(string settingsJson, bool allowed, out string patched) =>
+        TrySetPermission(settingsJson, Office.OfficePlugin.Permission, allowed, out patched);
+
+    public static bool HasMemoryPermission(string settingsJson) =>
+        TryParseObject(settingsJson, out var root) && OurPermissions(root!, PersonaPlugin.MemoryPermission).Any();
+
+    public static bool HasOfficePermission(string settingsJson) =>
+        TryParseObject(settingsJson, out var root) && OurPermissions(root!, Office.OfficePlugin.Permission).Any();
+
+    private static bool TrySetPermission(string settingsJson, string rule, bool allowed, out string patched)
     {
         patched = settingsJson;
         if (!TryParseObject(settingsJson, out var root)
-            || !(allowed ? AddMemoryPermission(root!) : RemoveMemoryPermission(root!)))
+            || !(allowed ? AddPermission(root!, rule) : RemovePermission(root!, rule)))
         {
             return false;
         }
@@ -237,14 +250,11 @@ public static class SettingsJsonPatch
         return true;
     }
 
-    public static bool HasMemoryPermission(string settingsJson) =>
-        TryParseObject(settingsJson, out var root) && OurPermissions(root!).Any();
-
-    private static bool AddMemoryPermission(JsonObject root)
+    private static bool AddPermission(JsonObject root, string rule)
     {
         if (root[PermissionsKey] is not (null or JsonObject)
             || root[PermissionsKey]?[AllowKey] is not (null or JsonArray)
-            || OurPermissions(root).Any())
+            || OurPermissions(root, rule).Any())
         {
             return false;
         }
@@ -259,13 +269,13 @@ public static class SettingsJsonPatch
             permissions[AllowKey] = allow = [];
         }
 
-        allow.Add(PersonaPlugin.MemoryPermission);
+        allow.Add(rule);
         return true;
     }
 
-    private static bool RemoveMemoryPermission(JsonObject root)
+    private static bool RemovePermission(JsonObject root, string rule)
     {
-        var ours = OurPermissions(root).ToList();
+        var ours = OurPermissions(root, rule).ToList();
         if (ours.Count == 0)
         {
             return false;
@@ -273,9 +283,9 @@ public static class SettingsJsonPatch
 
         var permissions = (JsonObject)root[PermissionsKey]!;
         var allow = (JsonArray)permissions[AllowKey]!;
-        foreach (var rule in ours)
+        foreach (var node in ours)
         {
-            allow.Remove(rule);
+            allow.Remove(node);
         }
 
         // Keys Aiko may have made itself. Left empty they would be litter in the person's file.
@@ -288,10 +298,10 @@ public static class SettingsJsonPatch
         return true;
     }
 
-    private static IEnumerable<JsonNode> OurPermissions(JsonObject root) =>
+    private static IEnumerable<JsonNode> OurPermissions(JsonObject root, string rule) =>
         root[PermissionsKey] is JsonObject permissions && permissions[AllowKey] is JsonArray allow
             ? allow.OfType<JsonValue>()
-                .Where(rule => rule.TryGetValue<string>(out var text) && text == PersonaPlugin.MemoryPermission)
+                .Where(node => node.TryGetValue<string>(out var text) && text == rule)
             : [];
 
     /// "claude plugin uninstall" writes an empty enabledPlugins back after Aiko took its own keys
@@ -328,7 +338,8 @@ public static class SettingsJsonPatch
             || (SessionStartGroups(root) is { } groups && OurHookCommands(platform, groups).Any())
             || (root[EnabledPluginsKey] is JsonObject enabled && enabled.Any(p => AikoMarketplace.IsOurs(p.Key)))
             || (root[ExtraMarketplacesKey] is JsonObject marketplaces && marketplaces.ContainsKey(AikoMarketplace.Name))
-            || OurPermissions(root).Any();
+            || OurPermissions(root, PersonaPlugin.MemoryPermission).Any()
+            || OurPermissions(root, Office.OfficePlugin.Permission).Any();
     }
 
     private static bool DropIfEmpty(JsonObject root, string key) =>
