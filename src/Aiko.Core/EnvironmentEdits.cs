@@ -102,7 +102,7 @@ public static class EnvironmentEdits
     /// Binds the folder to this environment and takes it away from any other one.
     public static EnvironmentSettings Bind(EnvironmentSettings settings, string folder, string environment)
     {
-        if (Find(settings, environment) is null || string.IsNullOrWhiteSpace(folder))
+        if (Find(settings, environment) is null || string.IsNullOrWhiteSpace(folder) || Office.OfficeFolders.IsOffice(settings, folder))
         {
             return settings;
         }
@@ -119,8 +119,9 @@ public static class EnvironmentEdits
         };
     }
 
+    /// The Office folder of an environment stays bound to it (D-496).
     public static EnvironmentSettings Unbind(EnvironmentSettings settings, string folder) =>
-        settings with
+        Office.OfficeFolders.IsOffice(settings, folder) ? settings : settings with
         {
             Environments = settings.Environments
                 .Select(e => e with { ProjectFolders = e.ProjectFolders.Where(f => !RealClaude.SameFolder(f, folder)).ToList() })

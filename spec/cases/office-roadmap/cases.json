@@ -1,0 +1,12 @@
+{
+  "comment": "The roadmap column of a release that is not shipped, by the month it was put into (D-474). null is 'later'. A month that is over stays in this month and is overdue: it waits for the owner's decision. A month after next is 'later'.",
+  "cases": [
+    { "today": "2026-11-23", "month": null, "column": "Later", "overdue": false },
+    { "today": "2026-11-23", "month": "2026-11", "column": "ThisMonth", "overdue": false },
+    { "today": "2026-11-23", "month": "2026-12", "column": "NextMonth", "overdue": false },
+    { "today": "2026-11-23", "month": "2027-01", "column": "Later", "overdue": false },
+    { "today": "2026-11-23", "month": "2026-10", "column": "ThisMonth", "overdue": true },
+    { "today": "2026-12-01", "month": "2026-11", "column": "ThisMonth", "overdue": true },
+    { "today": "2026-12-31", "month": "2027-01", "column": "NextMonth", "overdue": false }
+  ]
+}
