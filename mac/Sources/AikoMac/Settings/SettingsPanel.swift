@@ -136,6 +136,18 @@ struct SettingsNavView: View {
                 .lineLimit(1)
                 .padding(.leading, 18)
                 .padding(.top, 8)
+
+            // The credit the icon licence asks for (D-504). A click opens the Uicons page.
+            Text(Strings.iconsCredit)
+                .font(Theme.mono(Theme.textTiny))
+                .foregroundStyle(Theme.muted)
+                .lineLimit(1)
+                .padding(.leading, 18)
+                .padding(.top, 2)
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    if let url = URL(string: "https://www.flaticon.com/uicons") { NSWorkspace.shared.open(url) }
+                }
         }
         .padding(.top, 12)
         .padding(.bottom, 10)
