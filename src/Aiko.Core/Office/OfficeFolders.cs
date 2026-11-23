@@ -1,0 +1,52 @@
+namespace Aiko.Core.Office;
+
+/// The folder of the Office of each environment (D-496). Aiko makes it under the person's home,
+/// ~/Aiko/office-<command without "aiko-">, and keeps its path in environments.json, so a later rename of the
+/// command never loses the Office. The folder is the first project folder of its environment:
+/// sessions started there run in that environment, and it cannot be unbound.
+public static class OfficeFolders
+{
+    public const string HomeFolderName = "Aiko";
+
+    public static string Default(PlatformConventions platform, string userProfile, AikoEnvironment environment)
+    {
+        var command = environment.Command;
+        var name = command.StartsWith(LaunchCommand.Prefix, StringComparison.Ordinal) && command.Length > LaunchCommand.Prefix.Length
+            ? command[LaunchCommand.Prefix.Length..]
+            : command;
+        return platform.Join(userProfile, HomeFolderName, "office-" + name);
+    }
+
+    /// Gives every environment its Office folder, first in its project folders. An environment
+    /// that has one keeps it. Changed is false when there was nothing to do.
+    public static (EnvironmentSettings Settings, bool Changed) Ensure(EnvironmentSettings settings, PlatformConventions platform, string userProfile)
+    {
+        var changed = false;
+        var environments = settings.Environments.Select(environment =>
+        {
+            var folder = environment.OfficeFolder ?? Default(platform, userProfile, environment);
+            var others = environment.ProjectFolders.Where(f => !RealClaude.SameFolder(f, folder)).ToList();
+            var fixedUp = environment with { OfficeFolder = folder, ProjectFolders = [folder, .. others] };
+            if (environment.OfficeFolder is null || !environment.ProjectFolders.SequenceEqual(fixedUp.ProjectFolders))
+            {
+                changed = true;
+                return fixedUp;
+            }
+
+            return environment;
+        }).ToList();
+
+        return (changed ? settings with { Environments = environments } : settings, changed);
+    }
+
+    /// Whether this folder is the Office of some environment: such a folder cannot be unbound or
+    /// bound to another environment.
+    public static bool IsOffice(EnvironmentSettings settings, string folder) =>
+        settings.Environments.Any(e => e.OfficeFolder is { } office && RealClaude.SameFolder(office, folder));
+
+    public static string OfficePath(PlatformConventions platform, string folder) => platform.Join(folder, OfficeFile.OfficeName);
+
+    public static string ArchivePath(PlatformConventions platform, string folder) => platform.Join(folder, OfficeFile.ArchiveName);
+
+    public static string BackupsPath(PlatformConventions platform, string folder) => platform.Join(folder, OfficeFile.BackupsName);
+}

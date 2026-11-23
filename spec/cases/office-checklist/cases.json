@@ -1,0 +1,19 @@
+{
+  "comment": "The checklist of an Office card is the lines '- [ ] text' and '- [x] text' of its description ('*' works for '-', 'X' for 'x'). Other lines are not items. open is how many items are not ticked: a card with open items cannot be marked done (D-480). After set, remove and add, the description must be exactly 'after'.",
+  "items": [
+    { "description": "", "items": [], "open": 0 },
+    { "description": "Just a sentence.", "items": [], "open": 0 },
+    { "description": "Why.\n\n- [ ] One\n- [x] Two\n- [X] Three\n* [ ] Four", "items": [["One", false], ["Two", true], ["Three", true], ["Four", false]], "open": 2 },
+    { "description": "- plain item\n- [] not an item\n  - [ ] nested", "items": [["nested", false]], "open": 1 },
+    { "description": "- [ ] Windows\r\n- [ ] macOS", "items": [["Windows", false], ["macOS", false]], "open": 2 }
+  ],
+  "changes": [
+    { "description": "Why.\n- [ ] One\n- [ ] Two", "change": "set", "index": 1, "done": true, "after": "Why.\n- [ ] One\n- [x] Two" },
+    { "description": "- [x] One", "change": "set", "index": 0, "done": false, "after": "- [ ] One" },
+    { "description": "- [ ] One", "change": "set", "index": 5, "done": true, "after": "- [ ] One" },
+    { "description": "Why.\n- [ ] One\n- [ ] Two\nAfter.", "change": "remove", "index": 0, "after": "Why.\n- [ ] Two\nAfter." },
+    { "description": "Why.\n- [ ] One\n\nAfter.", "change": "add", "text": " New ", "after": "Why.\n- [ ] One\n- [ ] New\n\nAfter." },
+    { "description": "Why.", "change": "add", "text": "New", "after": "Why.\n\n- [ ] New" },
+    { "description": "", "change": "add", "text": "New", "after": "- [ ] New" }
+  ]
+}

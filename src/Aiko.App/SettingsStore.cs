@@ -53,8 +53,12 @@ static class SettingsStore
         }
     }
 
+    /// Every environment is saved with its Office folder first in its project folders (D-496), so
+    /// an environment made in the checklist or in settings has its Office from the start.
     public static void SaveEnvironments(EnvironmentSettings environments) =>
-        Write(EnvironmentsFile, environments.ToJson());
+        Write(EnvironmentsFile, Aiko.Core.Office.OfficeFolders.Ensure(environments, ThisComputer.Platform, Home).Settings.ToJson());
+
+    private static readonly string Home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
     /// The sessions of the terminal: names, folders and conversation ids, never a conversation.
     public static Aiko.Core.Terminal.TerminalSessions LoadTerminal() =>

@@ -58,6 +58,9 @@ stamp, not a table (D-255).
 | `dictation/` | which words of a recording are confirmed and which are the grey tail (`DictationText`) |
 | `voice-hint/` | what the recogniser is told before it listens, and in which language (`VoiceHint`) |
 | `voice-model/` | where the speech model comes from, when each engine is ready, and how an OpenAI key is checked and shown (`VoiceModel`) |
+| `office-checklist/` | which lines of a card are its checklist, and how a tick, a removal and a new item change the text (`Checklist`) |
+| `office-backups/` | which daily copies of the Office are made, removed and offered back (`OfficeBackups`) |
+| `office-roadmap/` | the roadmap column of a release by its month, and when it is overdue (`OfficeReleases`) |
 
 A path in these files is written for the platform the case names. Windows cases keep the
 backslashes people have on their disks today.

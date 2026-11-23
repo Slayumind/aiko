@@ -32,6 +32,9 @@ public sealed record AikoEnvironment(string Name, IReadOnlyList<string> ConfigDi
     /// Project folders bound to this environment. Claude Code started inside them runs here.
     public IReadOnlyList<string> ProjectFolders { get; init; } = [];
 
+    /// The folder of this environment's Office (D-496). It is also the first project folder.
+    public string? OfficeFolder { get; init; }
+
     public string Command => CustomCommand ?? LaunchCommand.FromEnvironmentName(Name);
 
     public bool Holds(string folder) =>
@@ -47,7 +50,8 @@ public sealed record EnvironmentSettings(IReadOnlyList<AikoEnvironment> Environm
     /// 2 added custom commands, project folders and the default environment. A file of schema 1
     /// reads as before, with none of them set.
     /// 3 added the persona flag. Older files read with the persona off.
-    public const int CurrentSchema = 3;
+    /// 4 added the Office folder. Older files get one when Aiko starts (OfficeFolders.Ensure).
+    public const int CurrentSchema = 4;
 
     /// The tray has a ring and a dot, so Aiko keeps two environments (D-152).
     public const int MaxEnvironments = 2;
@@ -133,6 +137,7 @@ public sealed record EnvironmentSettings(IReadOnlyList<AikoEnvironment> Environm
                     CustomCommand = string.IsNullOrWhiteSpace(e.Command) ? null : e.Command,
                     ProjectFolders = e.ProjectFolders?.Where(p => !string.IsNullOrWhiteSpace(p)).ToList() ?? [],
                     Providers = ProvidersFrom(e.Providers),
+                    OfficeFolder = string.IsNullOrWhiteSpace(e.OfficeFolder) ? null : e.OfficeFolder,
                 })
                 .ToList();
 
@@ -167,6 +172,7 @@ public sealed record EnvironmentSettings(IReadOnlyList<AikoEnvironment> Environm
                         Command = e.CustomCommand,
                         ProjectFolders = e.ProjectFolders.Count > 0 ? e.ProjectFolders : null,
                         Providers = e.Providers.SequenceEqual(AikoEnvironment.DefaultProviders) ? null : [.. e.Providers.Select(p => p.ToString().ToLowerInvariant())],
+                        OfficeFolder = e.OfficeFolder,
                     })
                     .ToList(),
             },
@@ -201,6 +207,7 @@ public sealed record EnvironmentSettings(IReadOnlyList<AikoEnvironment> Environm
         public string? Command { get; set; }
         public IReadOnlyList<string>? ProjectFolders { get; set; }
         public IReadOnlyList<string>? Providers { get; set; }
+        public string? OfficeFolder { get; set; }
     }
 }
 

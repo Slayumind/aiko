@@ -69,10 +69,16 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
 
     /// The list of an environment: a group for each folder that has a session in the list. The
     /// groups stand in the order their folders first appear in the file, closed sessions counted,
-    /// so a group does not jump when its first session is closed.
-    public IReadOnlyList<SessionGroup> Groups(string environment)
+    /// so a group does not jump when its first session is closed. The pinned folder, the Office of
+    /// the environment (D-496), stands first and is there even with no session in it.
+    public IReadOnlyList<SessionGroup> Groups(string environment, string? pinned = null)
     {
         var folders = new List<string>();
+        if (pinned is not null)
+        {
+            folders.Add(pinned);
+        }
+
         foreach (var session in Sessions.Where(session => session.Environment == environment))
         {
             if (!folders.Contains(session.Folder))
@@ -87,7 +93,7 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
                 folder,
                 SessionName.FolderName(folder),
                 [.. open.Where(session => session.Folder == folder)]))
-            .Where(group => group.Sessions.Count > 0)];
+            .Where(group => group.Sessions.Count > 0 || group.Folder == pinned)];
     }
 
     /// The session the window opens on: the last one, or the first of the environment.
