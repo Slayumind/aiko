@@ -567,6 +567,8 @@ public enum Strings {
         "VoiceCloudFailed": ("OpenAI did not take the recording. Check the key and the connection.", "OpenAI не принял запись. Проверь ключ и соединение."),
         "VoiceCloudNoMoney": ("The OpenAI account is out of money.", "На счёте OpenAI кончились деньги."),
         "VoiceCloudBusy": ("OpenAI asks to wait a minute.", "OpenAI просит подождать минуту."),
+        "Office": ("Office", "Офис"),
+        "OfficeCloseTip": ("Close the Office · Esc", "Закрыть Офис · Esc"),
     ]
 
     /// Uicons by Flaticon
@@ -2149,4 +2151,10 @@ public enum Strings {
 
     /// OpenAI asks to wait a minute.
     public static var voiceCloudBusy: String { Strings.get("VoiceCloudBusy") }
+
+    /// Office
+    public static var office: String { Strings.get("Office") }
+
+    /// Close the Office · Esc
+    public static var officeCloseTip: String { Strings.get("OfficeCloseTip") }
 }

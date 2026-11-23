@@ -67,6 +67,9 @@
   <sys:Double x:Key="TextBody">13</sys:Double>
   <sys:Double x:Key="TextTitle">16</sys:Double>
 
+  <!-- The visible line of every icon at every size (D-506): the window is drawn with lines of 1 px. -->
+  <sys:Double x:Key="IconLine">1</sys:Double>
+
   <!-- Only floating things get a shadow, and only this one. -->
   <DropShadowEffect x:Key="CardShadow" BlurRadius="24" ShadowDepth="8" Direction="270"
                     Color="#FF000000" Opacity="0.45" />
