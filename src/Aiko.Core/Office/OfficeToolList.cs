@@ -1,0 +1,203 @@
+namespace Aiko.Core.Office;
+
+/// The names, descriptions and input schemas of the Office tools. The three tools of the start of
+/// a session always load; the others Claude Code may defer until the model looks for them.
+public static class OfficeToolList
+{
+    public const string Decks = "office_decks";
+    public const string List = "office_list";
+    public const string Show = "office_show";
+    public const string Focus = "office_focus";
+    public const string Release = "office_release";
+    public const string Roadmap = "office_roadmap";
+    public const string Add = "office_add";
+    public const string Edit = "office_edit";
+    public const string Status = "office_status";
+    public const string Check = "office_check";
+    public const string Comment = "office_comment";
+    public const string FocusSet = "office_focus_set";
+    public const string TickCriterion = "office_tick_criterion";
+    public const string ReleaseAdd = "office_release_add";
+    public const string ReleaseEdit = "office_release_edit";
+    public const string SetRelease = "office_set_release";
+    public const string ReleasePlan = "office_release_plan";
+    public const string Ship = "office_ship";
+    public const string Archive = "office_archive";
+    public const string Delete = "office_delete";
+    public const string PlanDay = "office_plan_day";
+    public const string SessionLink = "office_session_link";
+    public const string SessionNext = "office_session_next";
+    public const string SessionUnlink = "office_session_unlink";
+
+    private const string RefHelp = "A card reference: AIKO-571, #571 or 571.";
+
+    private const string RefsHelp = "Card references: AIKO-571, #571 or 571.";
+
+    private const string OwnerAskedHelp =
+        "True only when the owner asked for exactly this change in so many words in this conversation. Never set it on your own judgement.";
+
+    private const string OwnersWord =
+        " This is the owner's decision (D-469): call it only when he asked for it, and pass ownerAsked: true.";
+
+    private static readonly McpProperty OwnerAsked = new("ownerAsked", "boolean", OwnerAskedHelp);
+
+    private static readonly McpProperty Ref = new("ref", "string", RefHelp);
+
+    private static readonly McpProperty Refs = new("refs", "array", RefsHelp, ItemType: "string");
+
+    private static readonly McpProperty ReleaseNumber = new("release", "integer", "The number of a release or a goal, as office_roadmap shows it (#3 is 3).");
+
+    public static readonly IReadOnlyList<McpTool> All =
+    [
+        new(Decks, "List the decks (projects) of the Office of this environment: code, name, kind, open cards and folders. Marks the deck of the folder this session runs in.", [], []),
+        new(
+            List,
+            "List cards of the Office as short lines: reference, title, status, release, focus. Without filters it lists the open cards of all decks.",
+            [
+                new("deck", "string", "A deck code such as AIKO, or \"inbox\" for cards without a deck."),
+                new("status", "string", "Which cards: open (Backlog and To do, the default), Backlog, Todo, Done or all.", Enum: ["open", "Backlog", "Todo", "Done", "all"]),
+                ReleaseNumber with { Description = "Only the cards of this release or goal." },
+                new("focus", "string", "Only the cards in this focus list, or in any of them.", Enum: ["today", "tomorrow", "week", "any"]),
+                new("query", "string", "Words to find in the title or the description."),
+                new("limit", "integer", "At most this many lines, 40 by default."),
+            ],
+            [],
+            AlwaysLoad: true),
+        new(
+            Show,
+            "Show whole cards: deck, type, status, release, focus, description, the numbered checklist, blockers, comments and whether a session works on it now.",
+            [Refs],
+            ["refs"],
+            AlwaysLoad: true),
+        new(
+            Focus,
+            "Show focus: Today (a promise), Tomorrow (a forecast) and Later this week (an intent, the order is the priority), with the daily norm of this environment and of both environments together.",
+            [new("deck", "string", "Only the cards of this deck.")],
+            [],
+            AlwaysLoad: true),
+        new(Release, "Show a release or a goal: goal, criteria with their ids and ticks, roadmap column and its cards.", [ReleaseNumber], ["release"]),
+        new(
+            Roadmap,
+            "Show the roadmap of a deck: releases or goals that are not shipped, in the columns This month (a promise), Next month (a forecast) and Later.",
+            [new("deck", "string", "A deck code. Without it, the deck of the folder this session runs in.")],
+            []),
+        new(
+            Add,
+            "Add a card. Write the title as an action, at most 50 characters; the description is one or two sentences, and the checklist has one line per result that can be checked.",
+            [
+                new("title", "string", "An action that starts with a verb, at most 50 characters, in the language of the deck."),
+                new("deck", "string", "A deck code. Without it, the deck of the folder this session runs in, or the inbox."),
+                new("description", "string", "One or two sentences: why the card exists and what to know to start."),
+                new("checklist", "array", "Checklist items, one result each.", ItemType: "string"),
+                new("type", "string", "task by default.", Enum: ["task", "debt", "idea", "blocker"]),
+                new("status", "string", "Backlog by default.", Enum: ["Backlog", "Todo"]),
+                ReleaseNumber with { Description = "Put the card into this release or goal." + OwnersWord },
+                OwnerAsked,
+            ],
+            ["title"]),
+        new(
+            Edit,
+            "Change the title, the description or the type of a card. The description replaces the old one whole, checklist lines included: read the card first.",
+            [
+                Ref,
+                new("title", "string", "The new title, at most 50 characters."),
+                new("description", "string", "The new description with its checklist lines \"- [ ] …\"."),
+                new("type", "string", "The new type.", Enum: ["task", "debt", "idea", "blocker"]),
+            ],
+            ["ref"]),
+        new(
+            Status,
+            "Move a card to Backlog, To do or Done. Done is refused while the checklist has open items: tick or remove them first.",
+            [Ref, new("status", "string", "The new status.", Enum: ["Backlog", "Todo", "Done"])],
+            ["ref", "status"]),
+        new(
+            Check,
+            "Change the checklist of a card: tick or untick an item, add one, or remove one. Items are numbered from 1 as office_show shows them.",
+            [
+                Ref,
+                new("action", "string", "What to do.", Enum: ["tick", "untick", "add", "remove"]),
+                new("item", "integer", "The number of the item, for tick, untick and remove."),
+                new("text", "string", "The text of a new item, for add."),
+            ],
+            ["ref", "action"]),
+        new(
+            Comment,
+            "Write a comment on a card: a report or where you stopped. Keep a few lines: what changed and what is left. No date in the text, the comment has its own.",
+            [Ref, new("body", "string", "The comment.")],
+            ["ref", "body"]),
+        new(
+            FocusSet,
+            "Put cards into focus: today, tomorrow or week (later this week, an intent without a day), or take them out with clear. A card from the backlog moves to To do. The must mark is the owner's and is never set here.",
+            [Refs, new("list", "string", "Where the cards go.", Enum: ["today", "tomorrow", "week", "clear"])],
+            ["refs", "list"]),
+        new(
+            TickCriterion,
+            "Tick an acceptance criterion of a release after you checked it yourself. Taking a tick off is the owner's decision.",
+            [ReleaseNumber, new("criterion", "integer", "The id of the criterion, as office_release shows it."), new("done", "boolean", "False takes the tick off; only with ownerAsked."), OwnerAsked],
+            ["release", "criterion"]),
+        new(
+            ReleaseAdd,
+            "Make a release of a product or a goal of an area, with its goal and acceptance criteria." + OwnersWord,
+            [
+                new("deck", "string", "The deck code."),
+                new("name", "string", "A short name in English, like an expansion: \"Office: Cards & Decks\"."),
+                new("goal", "string", "The goal in one or two sentences."),
+                new("criteria", "array", "Acceptance criteria: checks that can be done now.", ItemType: "string"),
+                OwnerAsked,
+            ],
+            ["deck", "name", "ownerAsked"]),
+        new(
+            ReleaseEdit,
+            "Change a release or a goal: its name, goal or criteria." + OwnersWord,
+            [
+                ReleaseNumber,
+                new("name", "string", "The new name."),
+                new("goal", "string", "The new goal."),
+                new("addCriteria", "array", "New criteria.", ItemType: "string"),
+                new("criterion", "integer", "The id of a criterion to reword, with criterionText."),
+                new("criterionText", "string", "The new words of that criterion."),
+                new("removeCriteria", "array", "Ids of criteria to remove.", ItemType: "integer"),
+                OwnerAsked,
+            ],
+            ["release", "ownerAsked"]),
+        new(
+            SetRelease,
+            "Put cards into a release or goal of their deck, or take them out with release 0." + OwnersWord,
+            [Refs, ReleaseNumber with { Description = "The release or goal number, or 0 to take the cards out." }, OwnerAsked],
+            ["refs", "release", "ownerAsked"]),
+        new(
+            ReleasePlan,
+            "Move a release or goal to a column of the roadmap: this_month, next_month or later." + OwnersWord,
+            [ReleaseNumber, new("column", "string", "The roadmap column.", Enum: ["this_month", "next_month", "later"]), OwnerAsked],
+            ["release", "column", "ownerAsked"]),
+        new(
+            Ship,
+            "Ship a release or mark a goal reached. Only the owner does this, in the Aiko window: this tool always refuses and says so.",
+            [ReleaseNumber],
+            ["release"]),
+        new(Archive, "Move cards to the archive of this environment." + OwnersWord, [Refs, OwnerAsked], ["refs", "ownerAsked"]),
+        new(Delete, "Delete a card for good." + OwnersWord, [Ref, OwnerAsked], ["ref", "ownerAsked"]),
+        new(
+            PlanDay,
+            "Plan the day when the owner asks for it: reads the Offices of both environments and proposes cards for Today within the sum of both daily norms. Only Today is planned, never a weekday. Without apply it changes nothing; after the owner agrees, call it with apply: true and the refs he took.",
+            [
+                new("apply", "boolean", "True puts the given refs into Today of this environment."),
+                Refs with { Description = "With apply: the cards the owner took, in their order. " + RefsHelp },
+            ],
+            []),
+        new(
+            SessionLink,
+            "Link this session to a release or goal, or to one card without a release, when you and the owner agreed on the work (D-497). A card with a release links the session to its release and starts with that card.",
+            [ReleaseNumber with { Description = "The release or goal to work on." }, Ref with { Description = "A card to start with. " + RefHelp }],
+            []),
+        new(
+            SessionNext,
+            "Take the next card of the release this session works on: focus first, then the order of the columns, never a card another session holds. Before you leave an unfinished card, write a comment where you stopped.",
+            [
+                new("other", "boolean", "True when the owner asked for another card than the current one."),
+                Ref with { Description = "A card of the release to take instead of the next one. " + RefHelp },
+            ],
+            []),
+        new(SessionUnlink, "Unlink this session from its release or card. The session goes on and the cards stay as they are.", [], []),
+    ];
+}

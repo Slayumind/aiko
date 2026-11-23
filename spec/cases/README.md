@@ -61,6 +61,7 @@ stamp, not a table (D-255).
 | `office-checklist/` | which lines of a card are its checklist, and how a tick, a removal and a new item change the text (`Checklist`) |
 | `office-backups/` | which daily copies of the Office are made, removed and offered back (`OfficeBackups`) |
 | `office-roadmap/` | the roadmap column of a release by its month, and when it is overdue (`OfficeReleases`) |
+| `office-text/` | which titles, descriptions and comments the agent tools warn about, and how a card reference is read (`OfficeText`, `OfficeRefs`) |
 
 A path in these files is written for the platform the case names. Windows cases keep the
 backslashes people have on their disks today.

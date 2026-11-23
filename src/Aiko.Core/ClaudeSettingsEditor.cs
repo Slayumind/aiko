@@ -73,8 +73,13 @@ public sealed class ClaudeSettingsEditor(IFileAccess files, PlatformConventions 
         Change(configDirectory, json =>
             SettingsJsonPatch.TrySetMemoryPermission(json, allowed, out var patched) ? patched : null);
 
+    /// The permission for the Office tools, written where the environment has an Office.
+    public PatchOutcome SetOfficePermission(string configDirectory, bool allowed) =>
+        Change(configDirectory, json =>
+            SettingsJsonPatch.TrySetOfficePermission(json, allowed, out var patched) ? patched : null);
+
     /// Everything of Aiko's in the file: the status line, the hook, the plugins, the marketplace
-    /// and the permission for the memory tools.
+    /// and the permissions for the memory and the Office tools.
     public PatchOutcome Remove(string configDirectory)
     {
         // A copy is only ever made of a file that was already there. No copy means Aiko made this
@@ -85,8 +90,9 @@ public sealed class ClaudeSettingsEditor(IFileAccess files, PlatformConventions 
         {
             var bridge = SettingsJsonPatch.TryRemoveBridge(platform, json, out var withoutBridge);
             var plugins = SettingsJsonPatch.TryRemovePlugins(withoutBridge, out var withoutPlugins);
-            var permission = SettingsJsonPatch.TrySetMemoryPermission(withoutPlugins, allowed: false, out var clean);
-            return bridge || plugins || permission ? clean : null;
+            var memory = SettingsJsonPatch.TrySetMemoryPermission(withoutPlugins, allowed: false, out var withoutMemory);
+            var office = SettingsJsonPatch.TrySetOfficePermission(withoutMemory, allowed: false, out var clean);
+            return bridge || plugins || memory || office ? clean : null;
         });
 
         if (outcome.Changed)

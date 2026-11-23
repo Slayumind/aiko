@@ -1,0 +1,44 @@
+{
+  "comment": "The form of Office texts the agent tools warn about (D-473), and the card references they read. A title over 50 characters warns. A description warns without a checklist (not for an idea) and with more than two sentences of prose: checklist items, list lines, headings and a 'Links:' line are not prose. A sentence ends with '.', '!', '?' or '…' before a space or the end. A comment warns over 6 non-empty lines or 600 characters. Lengths are UTF-16 units. A reference is 'DECK-number', '#number' or 'number'; the deck is upper-cased, and anything else is null.",
+  "titles": [
+    { "title": "Build the agent tools", "warn": false },
+    { "title": "12345678901234567890123456789012345678901234567890", "warn": false },
+    { "title": "123456789012345678901234567890123456789012345678901", "warn": true },
+    { "title": "  Сделать короткий заголовок  ", "warn": false }
+  ],
+  "sentences": [
+    { "prose": "", "count": 0 },
+    { "prose": "One sentence", "count": 1 },
+    { "prose": "One. Two", "count": 2 },
+    { "prose": "Wait… what?! Yes.", "count": 3 },
+    { "prose": "Version 1.5 of office.json.", "count": 1 }
+  ],
+  "descriptions": [
+    { "description": "Why.\n- [ ] One", "type": "Task", "warnings": [] },
+    { "description": "Why.", "type": "Task", "warnings": ["NoChecklist"] },
+    { "description": "Just a thought.", "type": "Idea", "warnings": [] },
+    { "description": "One. Two. Three.\n- [ ] Item", "type": "Debt", "warnings": ["LongDescription"] },
+    { "description": "Read office.json and 1.5 times. Done!\n- [x] Item\n- Links: D-469, D-473", "type": "Task", "warnings": [] },
+    { "description": "## Context\nOne. Two.\nLinks: D-1, D-2. More.\n- [ ] Item", "type": "Task", "warnings": [] },
+    { "description": "Почему это нужно. Что уже отброшено. Чего ждём.\n- [ ] Пункт", "type": "Task", "warnings": ["LongDescription"] },
+    { "description": "", "type": "Blocker", "warnings": ["NoChecklist"] }
+  ],
+  "comments": [
+    { "body": "Done: the server.\nLeft: the plugin.", "warn": false },
+    { "body": "1\n2\n3\n4\n5\n6", "warn": false },
+    { "body": "1\n2\n3\n4\n5\n6\n7", "warn": true },
+    { "body": "1\n\n2\n\n3\n\n4\n\n5\n\n6\n\n", "warn": false }
+  ],
+  "refs": [
+    { "text": "AIKO-571", "deck": "AIKO", "number": 571 },
+    { "text": "aiko-571", "deck": "AIKO", "number": 571 },
+    { "text": " #571 ", "deck": null, "number": 571 },
+    { "text": "571", "deck": null, "number": 571 },
+    { "text": "", "deck": null, "number": null },
+    { "text": "AIKO", "deck": null, "number": null },
+    { "text": "AIKO-", "deck": null, "number": null },
+    { "text": "#0", "deck": null, "number": null },
+    { "text": "1AIKO-5", "deck": null, "number": null },
+    { "text": "AIKO-5x", "deck": null, "number": null }
+  ]
+}

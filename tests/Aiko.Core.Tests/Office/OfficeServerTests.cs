@@ -1,0 +1,456 @@
+using System.Text.Json;
+using Aiko.Core.Office;
+
+namespace Aiko.Core.Tests.Office;
+
+/// The Office server, one line in and one line out, like the memory server: the protocol shapes
+/// Claude Code reads, and the rules of D-469 as the agent meets them.
+public class OfficeServerTests
+{
+    private static readonly DateTimeOffset Now = new(2026, 11, 23, 10, 0, 0, TimeSpan.FromHours(1));
+
+    private const string Folder = @"C:\Users\someone\projects\aiko";
+
+    private const string Session = "s-1";
+
+    private static OfficeServerReply Ask(string line, OfficeData? office = null, string? session = Session, DayPlanOffice? other = null, OfficeArchive? archive = null) =>
+        OfficeServer.Answer(line, new OfficeServerInput(
+            new OfficeBook(office ?? Sample(), archive ?? OfficeArchive.Empty),
+            Now,
+            "0.9.0",
+            "home",
+            session,
+            Folder,
+            () => other));
+
+    private static OfficeServerReply Call(string tool, string arguments = "{}", OfficeData? office = null, string? session = Session, DayPlanOffice? other = null) =>
+        Ask($$$"""{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"{{{tool}}}","arguments":{{{arguments}}}}}""", office, session, other);
+
+    private static JsonElement Json(OfficeServerReply reply) => JsonDocument.Parse(reply.Line!).RootElement;
+
+    private static string Text(OfficeServerReply reply) =>
+        Json(reply).GetProperty("result").GetProperty("content")[0].GetProperty("text").GetString()!;
+
+    private static bool IsError(OfficeServerReply reply) =>
+        Json(reply).GetProperty("result").GetProperty("isError").GetBoolean();
+
+    /// AIKO-1 "First" in release 1 with one open item, AIKO-2 "Second" in Backlog, #3 in the inbox.
+    /// The deck AIKO has the folder of the session.
+    internal static OfficeData Sample()
+    {
+        var office = OfficeData.Empty with
+        {
+            Decks = [new OfficeDeck { Code = "AIKO", Name = "Aiko", Folders = [Folder] }, new OfficeDeck { Code = "KL", Name = "Kodland" }],
+        };
+        office = OfficeCards.Add(office, "AIKO", "First", Now, OfficeActor.Owner, "Why.\n- [x] One\n- [ ] Two", status: CardStatus.Todo).Office;
+        office = OfficeCards.Add(office, "AIKO", "Second", Now, OfficeActor.Owner).Office;
+        office = OfficeCards.Add(office, null, "Loose", Now, OfficeActor.Owner).Office;
+        office = OfficeReleases.Add(office, "AIKO", "Aiko: Cards & Decks", "The Office in Aiko.", ["Decks work", "Cards work"], OfficeActor.Owner).Office;
+        return OfficeCards.SetRelease(office, 1, 1, OfficeActor.Owner).Office;
+    }
+
+    // ---- the protocol ----
+
+    [Fact]
+    public void Initialize_names_the_office_server()
+    {
+        var reply = Ask("""{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26"}}""");
+
+        var result = Json(reply).GetProperty("result");
+        Assert.Equal("aiko-office", result.GetProperty("serverInfo").GetProperty("name").GetString());
+        Assert.Equal("2025-03-26", result.GetProperty("protocolVersion").GetString());
+        Assert.False(reply.Changed);
+    }
+
+    [Fact]
+    public void Tools_list_has_every_tool_with_a_description_and_a_schema()
+    {
+        var tools = Json(Ask("""{"jsonrpc":"2.0","id":2,"method":"tools/list"}""")).GetProperty("result").GetProperty("tools");
+
+        var names = tools.EnumerateArray().Select(t => t.GetProperty("name").GetString()).ToList();
+        Assert.Equal(OfficeToolList.All.Select(t => t.Name), names);
+        Assert.Contains("office_plan_day", names);
+        Assert.All(tools.EnumerateArray(), tool =>
+        {
+            Assert.False(string.IsNullOrWhiteSpace(tool.GetProperty("description").GetString()));
+            Assert.Equal("object", tool.GetProperty("inputSchema").GetProperty("type").GetString());
+            var properties = tool.GetProperty("inputSchema").GetProperty("properties");
+            Assert.All(tool.GetProperty("inputSchema").GetProperty("required").EnumerateArray(),
+                required => Assert.True(properties.TryGetProperty(required.GetString()!, out _)));
+        });
+    }
+
+    [Fact]
+    public void Only_the_tools_of_the_start_of_a_session_always_load()
+    {
+        var tools = Json(Ask("""{"jsonrpc":"2.0","id":2,"method":"tools/list"}""")).GetProperty("result").GetProperty("tools");
+
+        var always = tools.EnumerateArray().Where(t => t.TryGetProperty("_meta", out _)).Select(t => t.GetProperty("name").GetString());
+        Assert.Equal(["office_list", "office_show", "office_focus"], always);
+    }
+
+    [Fact]
+    public void A_notification_gets_no_answer_and_a_bad_line_a_parse_error()
+    {
+        Assert.Null(Ask("""{"jsonrpc":"2.0","method":"notifications/initialized"}""").Line);
+        Assert.Equal(-32700, Json(Ask("not json")).GetProperty("error").GetProperty("code").GetInt32());
+    }
+
+    [Fact]
+    public void Only_a_tool_call_reads_the_Office()
+    {
+        Assert.True(OfficeServer.ReadsOffice("""{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{}}"""));
+        Assert.False(OfficeServer.ReadsOffice("""{"jsonrpc":"2.0","id":1,"method":"tools/list"}"""));
+        Assert.False(OfficeServer.ReadsOffice("""{"jsonrpc":"2.0","method":"tools/call"}"""));
+    }
+
+    [Fact]
+    public void An_unknown_tool_is_an_error_and_changes_nothing()
+    {
+        var reply = Call("office_fly");
+
+        Assert.True(IsError(reply));
+        Assert.False(reply.Changed);
+    }
+
+    // ---- reading ----
+
+    [Fact]
+    public void List_gives_short_lines_of_open_cards()
+    {
+        var reply = Call("office_list");
+
+        Assert.Equal(
+            "3 cards:\nAIKO-1 · First · To do · release #1 Aiko: Cards & Decks\nAIKO-2 · Second · Backlog\n#3 · Loose · Backlog",
+            Text(reply));
+        Assert.False(reply.Changed);
+    }
+
+    [Fact]
+    public void List_filters_by_deck_status_release_and_words()
+    {
+        Assert.Equal("1 card:\n#3 · Loose · Backlog", Text(Call("office_list", """{"deck":"inbox"}""")));
+        Assert.StartsWith("1 card:\nAIKO-1", Text(Call("office_list", """{"release":"#1"}""")));
+        Assert.StartsWith("1 card:\nAIKO-2", Text(Call("office_list", """{"status":"Backlog","deck":"aiko"}""")));
+        Assert.StartsWith("1 card:\nAIKO-1", Text(Call("office_list", """{"query":"why"}""")));
+        Assert.True(IsError(Call("office_list", """{"deck":"NOPE"}""")));
+    }
+
+    [Theory]
+    [InlineData("AIKO-1")]
+    [InlineData("aiko-1")]
+    [InlineData("#1")]
+    [InlineData("1")]
+    public void Show_finds_a_card_by_any_form_of_its_reference(string reference)
+    {
+        var text = Text(Call("office_show", $$"""{"refs":["{{reference}}"]}"""));
+
+        Assert.StartsWith("AIKO-1 · First", text);
+        Assert.Contains("Checklist (1 of 2 done):\n  1. [x] One\n  2. [ ] Two", text);
+        Assert.Contains("Why.", text);
+    }
+
+    [Fact]
+    public void Show_with_the_wrong_deck_finds_nothing()
+    {
+        Assert.True(IsError(Call("office_show", """{"refs":["KL-1"]}""")));
+    }
+
+    [Fact]
+    public void Show_marks_the_card_a_session_works_on()
+    {
+        var office = OfficeSessions.LinkToCard(Sample(), "other", 1, Now).Office;
+
+        Assert.Contains("Now in session other: another session works on it", Text(Call("office_show", """{"refs":["AIKO-1"]}""", office)));
+        Assert.Contains("Now in this session.", Text(Call("office_show", """{"refs":["AIKO-1"]}""", office, session: "other")));
+    }
+
+    [Fact]
+    public void Focus_shows_the_three_lists_and_the_norm_of_both_environments()
+    {
+        var office = OfficeDay.SetFocus(Sample(), 1, FocusList.Today).Office;
+        var work = OfficeDay.SetFocus(OtherOffice(), 1, FocusList.Today).Office;
+
+        var text = Text(Call("office_focus", office: office, other: new DayPlanOffice("work", work, false)));
+
+        Assert.StartsWith("Environment home: Today holds 1 of its daily norm 5. Both environments: 2 of 8.", text);
+        Assert.Contains("Today (1):\n  AIKO-1 · First · To do · release #1 Aiko: Cards & Decks · Today", text);
+        Assert.Contains("Tomorrow (0):\n  (empty)", text);
+        Assert.Contains("Later this week (0):", text);
+    }
+
+    [Fact]
+    public void Release_shows_the_goal_criteria_with_ids_and_the_cards()
+    {
+        var text = Text(Call("office_release", """{"release":1}"""));
+
+        Assert.Contains("Cards: 0 of 1 done.", text);
+        Assert.Contains("Goal: The Office in Aiko.", text);
+        Assert.Contains("  1. [ ] Decks work\n  2. [ ] Cards work", text);
+    }
+
+    [Fact]
+    public void Roadmap_takes_the_deck_of_the_folder()
+    {
+        var text = Text(Call("office_roadmap"));
+
+        Assert.StartsWith("Roadmap of AIKO · Aiko", text);
+        Assert.Contains("Later (1):\n  #1 Aiko: Cards & Decks · 0 of 1 cards done · criteria 0 of 2", text);
+    }
+
+    // ---- cards ----
+
+    [Fact]
+    public void Add_goes_to_the_deck_of_the_folder_and_warns_about_the_form()
+    {
+        var reply = Call("office_add", """{"title":"Write a title that is far too long for one line of a list"}""");
+
+        var text = Text(reply);
+        Assert.False(IsError(reply));
+        Assert.True(reply.Changed);
+        Assert.StartsWith("Added AIKO-4 · Write a title", text);
+        Assert.Contains("It went to AIKO, the deck of this folder.", text);
+        Assert.Contains("Note: the title has 57 characters.", text);
+        Assert.Contains("Note: the card has no checklist.", text);
+        Assert.Equal("AIKO", reply.Book.Office.FindCard(4)!.Deck);
+    }
+
+    [Fact]
+    public void Add_puts_the_checklist_into_the_description()
+    {
+        var reply = Call("office_add", """{"title":"Ship the tools","deck":"KL","description":"Why it matters.","checklist":["Server","Plugin"]}""");
+
+        Assert.Equal("Why it matters.\n\n- [ ] Server\n- [ ] Plugin", reply.Book.Office.FindCard(4)!.Description);
+        Assert.DoesNotContain("Note:", Text(reply));
+    }
+
+    [Fact]
+    public void Add_into_a_release_needs_the_owners_word()
+    {
+        var refused = Call("office_add", """{"title":"X","release":1}""");
+        var asked = Call("office_add", """{"title":"X","release":1,"ownerAsked":true}""");
+
+        Assert.True(IsError(refused));
+        Assert.Contains("ownerAsked: true", Text(refused));
+        Assert.False(refused.Changed);
+        Assert.Equal(1, asked.Book.Office.FindCard(4)!.Release);
+    }
+
+    [Fact]
+    public void Done_is_refused_with_the_number_of_open_items()
+    {
+        var reply = Call("office_status", """{"ref":"AIKO-1","status":"Done"}""");
+
+        Assert.True(IsError(reply));
+        Assert.False(reply.Changed);
+        Assert.StartsWith("Refused: AIKO-1 has 1 open checklist item.", Text(reply));
+    }
+
+    [Fact]
+    public void After_the_last_tick_done_works_and_the_release_asks_for_its_criteria()
+    {
+        var ticked = Call("office_check", """{"ref":"AIKO-1","action":"tick","item":2}""");
+        Assert.Equal("AIKO-1 checklist (2 of 2 done):\n  1. [x] One\n  2. [x] Two", Text(ticked));
+
+        var done = Call("office_status", """{"ref":"1","status":"Done"}""", ticked.Book.Office);
+
+        Assert.False(IsError(done));
+        Assert.Equal(CardStatus.Done, done.Book.Office.FindCard(1)!.Status);
+        Assert.Contains("All its cards are done: offer the owner to go through the criteria", Text(done));
+    }
+
+    [Fact]
+    public void Check_adds_and_removes_items_and_refuses_a_number_out_of_range()
+    {
+        var added = Call("office_check", """{"ref":"AIKO-1","action":"add","text":"Three"}""");
+        Assert.Contains("3. [ ] Three", Text(added));
+
+        var removed = Call("office_check", """{"ref":"AIKO-1","action":"remove","item":2}""");
+        Assert.Equal("Why.\n- [x] One", removed.Book.Office.FindCard(1)!.Description);
+
+        Assert.True(IsError(Call("office_check", """{"ref":"AIKO-1","action":"tick","item":9}""")));
+    }
+
+    [Fact]
+    public void A_comment_is_the_agents_and_a_long_one_gets_a_note()
+    {
+        var reply = Call("office_comment", """{"ref":"AIKO-2","body":"1\n2\n3\n4\n5\n6\n7"}""");
+
+        Assert.Equal("agent", reply.Book.Office.FindCard(2)!.Comments[0].Author);
+        Assert.Contains("Note: the comment is long.", Text(reply));
+    }
+
+    [Fact]
+    public void Edit_changes_the_text_and_warns_about_a_long_description()
+    {
+        var reply = Call("office_edit", """{"ref":"AIKO-2","description":"One. Two. Three.\n- [ ] Item"}""");
+
+        Assert.Equal("One. Two. Three.\n- [ ] Item", reply.Book.Office.FindCard(2)!.Description);
+        Assert.Contains("Note: the description is longer than one or two sentences.", Text(reply));
+        Assert.True(IsError(Call("office_edit", """{"ref":"AIKO-2"}""")));
+    }
+
+    [Fact]
+    public void Focus_set_takes_cards_into_today_and_keeps_the_must_mark_the_owners()
+    {
+        var reply = Call("office_focus_set", """{"refs":["AIKO-2","#3"],"list":"today"}""");
+
+        Assert.StartsWith("Put into Today: AIKO-2, #3.", Text(reply));
+        Assert.Equal([2, 3], OfficeDay.List(reply.Book.Office, FocusList.Today).Select(c => c.Number));
+        Assert.All(OfficeDay.List(reply.Book.Office, FocusList.Today), c => Assert.False(c.Focus!.Must));
+        Assert.Equal(CardStatus.Todo, reply.Book.Office.FindCard(2)!.Status);
+        Assert.DoesNotContain(OfficeToolList.All.Single(t => t.Name == "office_focus_set").Properties, p => p.Name == "must");
+    }
+
+    // ---- the owner's word ----
+
+    [Theory]
+    [InlineData("office_set_release", """{"refs":["AIKO-2"],"release":1}""")]
+    [InlineData("office_release_edit", """{"release":1,"name":"New name"}""")]
+    [InlineData("office_release_edit", """{"release":1,"criterion":1,"criterionText":"Decks open"}""")]
+    [InlineData("office_release_plan", """{"release":1,"column":"this_month"}""")]
+    [InlineData("office_release_add", """{"deck":"AIKO","name":"Next"}""")]
+    [InlineData("office_delete", """{"ref":"AIKO-2"}""")]
+    [InlineData("office_archive", """{"refs":["AIKO-2"]}""")]
+    public void Release_changes_archive_and_delete_need_ownerAsked(string tool, string arguments)
+    {
+        var refused = Call(tool, arguments);
+        Assert.True(IsError(refused));
+        Assert.StartsWith("Refused: only the owner decides this", Text(refused));
+        Assert.False(refused.Changed);
+
+        var asked = Call(tool, arguments.Replace("}", ",\"ownerAsked\":true}"));
+        Assert.False(IsError(asked), Text(asked));
+        Assert.True(asked.Changed);
+    }
+
+    [Fact]
+    public void Archive_moves_the_card_into_the_archive_file()
+    {
+        var reply = Call("office_archive", """{"refs":["AIKO-2"],"ownerAsked":true}""");
+
+        Assert.Null(reply.Book.Office.FindCard(2));
+        Assert.Equal(2, Assert.Single(reply.Book.Archive.Cards).Number);
+    }
+
+    [Fact]
+    public void Shipping_is_refused_even_with_the_owners_word()
+    {
+        var reply = Call("office_ship", """{"release":1,"ownerAsked":true}""");
+
+        Assert.True(IsError(reply));
+        Assert.StartsWith("Refused: only the owner ships a release", Text(reply));
+        Assert.False(reply.Changed);
+    }
+
+    [Fact]
+    public void The_agent_ticks_a_criterion_but_takes_a_tick_off_only_on_the_owners_word()
+    {
+        var ticked = Call("office_tick_criterion", """{"release":1,"criterion":2}""");
+        Assert.True(ticked.Book.Office.FindRelease(1)!.Criteria[1].Done);
+
+        Assert.True(IsError(Call("office_tick_criterion", """{"release":1,"criterion":2,"done":false}""", ticked.Book.Office)));
+        Assert.False(IsError(Call("office_tick_criterion", """{"release":1,"criterion":2,"done":false,"ownerAsked":true}""", ticked.Book.Office)));
+    }
+
+    [Fact]
+    public void A_release_edit_with_one_refused_step_changes_nothing()
+    {
+        var reply = Call("office_release_edit", """{"release":1,"name":"New","criterion":9,"criterionText":"X","ownerAsked":true}""");
+
+        Assert.True(IsError(reply));
+        Assert.False(reply.Changed);
+    }
+
+    // ---- the day ----
+
+    [Fact]
+    public void Plan_day_proposes_within_the_sum_of_both_norms_and_changes_nothing()
+    {
+        var home = Sample() with { DailyNorm = 1 };
+        var work = OtherOffice() with { DailyNorm = 1 };
+
+        var reply = Call("office_plan_day", office: home, other: new DayPlanOffice("work", work, false));
+
+        var text = Text(reply);
+        Assert.StartsWith("Daily norm of both environments: 2. Today holds 0. Free: 2.", text);
+        Assert.Contains("AIKO-1 · First", text);
+        Assert.Contains("KL-1 · Lesson · To do · in To do · in the environment work, take it in a session there", text);
+        Assert.False(reply.Changed);
+    }
+
+    [Fact]
+    public void Plan_day_applies_only_the_refs_of_this_environment()
+    {
+        var refused = Call("office_plan_day", """{"apply":true,"refs":["AIKO-1","KL-77"]}""");
+        Assert.True(IsError(refused));
+        Assert.False(refused.Changed);
+
+        var applied = Call("office_plan_day", """{"apply":true,"refs":["AIKO-1"]}""");
+        Assert.Equal([1], OfficeDay.List(applied.Book.Office, FocusList.Today).Select(c => c.Number));
+    }
+
+    // ---- the session ----
+
+    [Fact]
+    public void A_session_links_to_a_release_and_takes_its_next_card()
+    {
+        var reply = Call("office_session_link", """{"release":1}""");
+
+        Assert.Equal("This session works on release #1 Aiko: Cards & Decks now: 0 of 1 cards done. Now: AIKO-1 · First · To do · release #1 Aiko: Cards & Decks · now in this session.", Text(reply));
+        Assert.Equal(1, OfficeSessions.Of(reply.Book.Office, Session)!.Card);
+    }
+
+    [Fact]
+    public void Next_skips_the_card_of_another_session_and_says_when_all_are_done()
+    {
+        var office = OfficeCards.SetRelease(Sample(), 2, 1, OfficeActor.Owner).Office;
+        office = OfficeSessions.LinkToCard(office, "other", 1, Now).Office;
+        office = OfficeSessions.LinkToRelease(office, Session, 1, Now).Office;
+
+        var next = Call("office_session_next", office: office);
+        Assert.StartsWith("Now: AIKO-2", Text(next));
+
+        var taken = Call("office_session_next", """{"ref":"AIKO-1"}""", office);
+        Assert.True(IsError(taken));
+        Assert.Contains("another session works on AIKO-1", Text(taken));
+    }
+
+    [Fact]
+    public void Another_card_asks_for_a_comment_on_the_one_left()
+    {
+        var office = OfficeCards.SetRelease(Sample(), 2, 1, OfficeActor.Owner).Office;
+        office = OfficeSessions.LinkToCard(office, Session, 1, Now).Office;
+
+        var text = Text(Call("office_session_next", """{"other":true}""", office));
+
+        Assert.StartsWith("Now: AIKO-2", text);
+        Assert.Contains("Before you leave AIKO-1, write a comment on it where you stopped.", text);
+    }
+
+    [Fact]
+    public void Without_a_session_id_the_link_tools_say_so()
+    {
+        var reply = Call("office_session_link", """{"release":1}""", session: null);
+
+        Assert.True(IsError(reply));
+        Assert.StartsWith("This session has no Aiko session id", Text(reply));
+    }
+
+    [Fact]
+    public void Unlink_leaves_the_cards_as_they_are()
+    {
+        var office = OfficeSessions.LinkToCard(Sample(), Session, 1, Now).Office;
+
+        var reply = Call("office_session_unlink", office: office);
+
+        Assert.Empty(reply.Book.Office.Sessions);
+        Assert.Equal(office.Cards, reply.Book.Office.Cards);
+    }
+
+    private static OfficeData OtherOffice()
+    {
+        var office = OfficeData.Empty with { Decks = [new OfficeDeck { Code = "KL", Name = "Kodland" }], DailyNorm = 3 };
+        return OfficeCards.Add(office, "KL", "Lesson", Now, OfficeActor.Owner, "- [ ] Do", status: CardStatus.Todo).Office;
+    }
+}

@@ -60,6 +60,25 @@ public static class OfficeReleases
                 Criteria = [.. r.Criteria, new ReleaseCriterion { Id = r.Criteria.Select(c => c.Id).DefaultIfEmpty(0).Max() + 1, Text = text.Trim() }],
             });
 
+    /// New words for a criterion. Its id and its tick stay.
+    public static OfficeResult EditCriterion(OfficeData office, int number, int criterion, string text, OfficeActor actor)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return OfficeResult.Refused(office, OfficeRefusal.EmptyTitle);
+        }
+
+        if (office.FindRelease(number) is { } release && release.Criteria.All(c => c.Id != criterion))
+        {
+            return OfficeResult.Refused(office, OfficeRefusal.NotFound);
+        }
+
+        return Change(office, number, actor, r => r with
+        {
+            Criteria = r.Criteria.Select(c => c.Id == criterion ? c with { Text = text.Trim() } : c).ToList(),
+        });
+    }
+
     public static OfficeResult RemoveCriterion(OfficeData office, int number, int criterion, OfficeActor actor) =>
         Change(office, number, actor, r => r with { Criteria = r.Criteria.Where(c => c.Id != criterion).ToList() });
 

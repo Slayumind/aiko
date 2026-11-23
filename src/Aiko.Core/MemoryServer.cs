@@ -1,5 +1,3 @@
-using System.Text;
-using System.Text.Encodings.Web;
 using System.Text.Json;
 
 namespace Aiko.Core;
@@ -22,266 +20,85 @@ public static class MemoryServer
     public const string ForgetTool = "forget";
 
     /// The protocol we answer with when the client names none.
-    public const string DefaultProtocol = "2025-06-18";
-
-    private const int ParseError = -32700;
-
-    private const int MethodNotFound = -32601;
+    public const string DefaultProtocol = McpWire.DefaultProtocol;
 
     public static MemoryServerReply Answer(string line, MemoryFile memory, DateOnly today, string version)
     {
-        JsonDocument document;
-        try
+        if (McpWire.Parse(line) is not { } request)
         {
-            document = JsonDocument.Parse(line);
-        }
-        catch (JsonException)
-        {
-            return Unchanged(memory, Error("null", ParseError, "Parse error"));
+            return Unchanged(memory, McpWire.ParseErrorLine());
         }
 
-        using (document)
+        // A message without an id is a notification: the protocol forbids an answer.
+        if (request.Id is not { } id)
         {
-            var request = document.RootElement;
-            if (request.ValueKind != JsonValueKind.Object)
-            {
-                return Unchanged(memory, Error("null", ParseError, "Parse error"));
-            }
-
-            // A message without an id is a notification: the protocol forbids an answer.
-            if (!request.TryGetProperty("id", out var idElement))
-            {
-                return Unchanged(memory, null);
-            }
-
-            var id = idElement.GetRawText();
-            var parameters = request.TryGetProperty("params", out var p) && p.ValueKind == JsonValueKind.Object
-                ? p
-                : default;
-            return Text(request, "method") switch
-            {
-                "initialize" => Unchanged(memory, Result(id, w => WriteHello(w, parameters, version))),
-                "ping" => Unchanged(memory, Result(id, _ => { })),
-                "tools/list" => Unchanged(memory, Result(id, WriteTools)),
-                "tools/call" => Call(id, parameters, memory, today),
-                _ => Unchanged(memory, Error(id, MethodNotFound, "Method not found")),
-            };
+            return Unchanged(memory, null);
         }
+
+        return request.Method switch
+        {
+            "initialize" => Unchanged(memory, McpWire.Result(id, w => McpWire.WriteHello(w, request.Params, Name, version))),
+            "ping" => Unchanged(memory, McpWire.Result(id, _ => { })),
+            "tools/list" => Unchanged(memory, McpWire.Result(id, w => McpWire.WriteTools(w, Tools))),
+            "tools/call" => Call(id, request.Params, memory, today),
+            _ => Unchanged(memory, McpWire.Error(id, McpWire.MethodNotFound, "Method not found")),
+        };
     }
 
     /// A tool result that says the call failed, for the request in this line. Null when the line
     /// is not a request, so there is nobody to answer.
-    public static string? ToolFailure(string line, string text)
-    {
-        try
-        {
-            using var document = JsonDocument.Parse(line);
-            return document.RootElement.ValueKind == JsonValueKind.Object
-                && document.RootElement.TryGetProperty("id", out var id)
-                    ? Result(id.GetRawText(), w => WriteToolText(w, text, isError: true))
-                    : null;
-        }
-        catch (JsonException)
-        {
-            return null;
-        }
-    }
+    public static string? ToolFailure(string line, string text) => McpWire.ToolFailure(line, text);
 
     private static MemoryServerReply Call(string id, JsonElement parameters, MemoryFile memory, DateOnly today)
     {
-        var arguments = parameters.ValueKind == JsonValueKind.Object
-            && parameters.TryGetProperty("arguments", out var a) && a.ValueKind == JsonValueKind.Object
-            ? a
-            : default;
-        var tool = Text(parameters, "name");
+        var arguments = McpWire.Arguments(parameters);
+        var tool = McpWire.Text(parameters, "name");
         MemoryEdit? edit = tool switch
         {
             RememberTool => MemoryEdits.Remember(memory, RequestFrom(arguments), today),
-            ForgetTool => MemoryEdits.Forget(memory, Text(arguments, "id")),
+            ForgetTool => MemoryEdits.Forget(memory, McpWire.Text(arguments, "id")),
             _ => null,
         };
         return edit is null
-            ? Unchanged(memory, Result(id, w => WriteToolText(w, $"Unknown tool {tool}.", isError: true)))
-            : new MemoryServerReply(
-                Result(id, w => WriteToolText(w, edit.Reply, isError: false)), edit.Memory, edit.Changed);
+            ? Unchanged(memory, McpWire.ToolResult(id, $"Unknown tool {tool}.", isError: true))
+            : new MemoryServerReply(McpWire.ToolResult(id, edit.Reply, isError: false), edit.Memory, edit.Changed);
     }
 
     private static MemoryRequest RequestFrom(JsonElement arguments) => new()
     {
-        Id = Text(arguments, "id"),
-        Category = Text(arguments, "category"),
-        Text = Text(arguments, "fact"),
-        Meaning = Text(arguments, "meaning"),
-        Pin = Flag(arguments, "pin"),
-        Keys = Strings(arguments, "keys"),
+        Id = McpWire.Text(arguments, "id"),
+        Category = McpWire.Text(arguments, "category"),
+        Text = McpWire.Text(arguments, "fact"),
+        Meaning = McpWire.Text(arguments, "meaning"),
+        Pin = McpWire.Flag(arguments, "pin"),
+        Keys = McpWire.Strings(arguments, "keys"),
     };
 
-    private static string? Text(JsonElement element, string name) =>
-        element.ValueKind == JsonValueKind.Object
-        && element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
-            : null;
-
-    private static bool? Flag(JsonElement element, string name) =>
-        element.ValueKind == JsonValueKind.Object && element.TryGetProperty(name, out var value)
-            ? value.ValueKind switch
-            {
-                JsonValueKind.True => true,
-                JsonValueKind.False => false,
-                _ => null,
-            }
-            : null;
-
-    private static IReadOnlyList<string>? Strings(JsonElement element, string name) =>
-        element.ValueKind == JsonValueKind.Object
-        && element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Array
-            ? value.EnumerateArray()
-                .Where(item => item.ValueKind == JsonValueKind.String)
-                .Select(item => item.GetString()!)
-                .ToList()
-            : null;
-
-    private static void WriteHello(Utf8JsonWriter writer, JsonElement parameters, string version)
-    {
-        writer.WriteString("protocolVersion", Text(parameters, "protocolVersion") ?? DefaultProtocol);
-        writer.WriteStartObject("capabilities");
-        writer.WriteStartObject("tools");
-        writer.WriteEndObject();
-        writer.WriteEndObject();
-        writer.WriteStartObject("serverInfo");
-        writer.WriteString("name", Name);
-        writer.WriteString("version", version);
-        writer.WriteEndObject();
-    }
-
-    private static void WriteTools(Utf8JsonWriter writer)
-    {
-        writer.WriteStartArray("tools");
-        WriteTool(
-            writer, RememberTool,
+    // Both always load: a memory that costs a search is a memory the model skips.
+    private static readonly IReadOnlyList<McpTool> Tools =
+    [
+        new(
+            RememberTool,
             "Save a new fact about the user to Aiko memory, or refresh an existing one by id.",
-            required: "category",
-            properties: w =>
-            {
-                WriteProperty(w, "category", "string", CategoryHelp, enumValues: MemoryRules.Categories.Select(MemoryRules.NameOf));
-                WriteProperty(w, "fact", "string", FactHelp);
-                WriteProperty(w, "meaning", "string", "Short note in English: what this changes in your answers.");
-                WriteProperty(w, "id", "string", "Id of an existing fact (F12) to refresh or reword it.");
-                WriteProperty(w, "pin", "boolean", "Pinned facts are never forgotten.");
-                WriteProperty(w, "keys", "array", KeysHelp, itemsAreStrings: true);
-            });
-        WriteTool(
-            writer, ForgetTool,
+            [
+                new("category", "string", CategoryHelp, Enum: MemoryRules.Categories.Select(MemoryRules.NameOf).ToList()),
+                new("fact", "string", FactHelp),
+                new("meaning", "string", "Short note in English: what this changes in your answers."),
+                new("id", "string", "Id of an existing fact (F12) to refresh or reword it."),
+                new("pin", "boolean", "Pinned facts are never forgotten."),
+                new("keys", "array", KeysHelp, ItemType: "string", MaxItems: MemoryRules.MaxKeys),
+            ],
+            ["category"],
+            AlwaysLoad: true),
+        new(
+            ForgetTool,
             "Remove a fact from Aiko memory by id.",
-            required: "id",
-            properties: w => WriteProperty(w, "id", "string", "Id of the fact to forget."));
-        writer.WriteEndArray();
-    }
-
-    private static void WriteTool(
-        Utf8JsonWriter writer, string name, string description, string required, Action<Utf8JsonWriter> properties)
-    {
-        writer.WriteStartObject();
-        writer.WriteString("name", name);
-        writer.WriteString("description", description);
-        writer.WriteStartObject("inputSchema");
-        writer.WriteString("type", "object");
-        writer.WriteStartObject("properties");
-        properties(writer);
-        writer.WriteEndObject();
-        writer.WriteStartArray("required");
-        writer.WriteStringValue(required);
-        writer.WriteEndArray();
-        writer.WriteEndObject();
-
-        // Without this Claude Code defers the tool, and the model must search for it before the
-        // first call. A memory that costs a search is a memory the model skips.
-        writer.WriteStartObject("_meta");
-        writer.WriteBoolean("anthropic/alwaysLoad", true);
-        writer.WriteEndObject();
-        writer.WriteEndObject();
-    }
-
-    private static void WriteProperty(
-        Utf8JsonWriter writer, string name, string type, string description,
-        IEnumerable<string>? enumValues = null, bool itemsAreStrings = false)
-    {
-        writer.WriteStartObject(name);
-        writer.WriteString("type", type);
-        writer.WriteString("description", description);
-        if (enumValues is not null)
-        {
-            writer.WriteStartArray("enum");
-            foreach (var value in enumValues)
-            {
-                writer.WriteStringValue(value);
-            }
-
-            writer.WriteEndArray();
-        }
-
-        if (itemsAreStrings)
-        {
-            writer.WriteStartObject("items");
-            writer.WriteString("type", "string");
-            writer.WriteEndObject();
-            writer.WriteNumber("maxItems", MemoryRules.MaxKeys);
-        }
-
-        writer.WriteEndObject();
-    }
-
-    private static void WriteToolText(Utf8JsonWriter writer, string text, bool isError)
-    {
-        writer.WriteStartArray("content");
-        writer.WriteStartObject();
-        writer.WriteString("type", "text");
-        writer.WriteString("text", text);
-        writer.WriteEndObject();
-        writer.WriteEndArray();
-        writer.WriteBoolean("isError", isError);
-    }
-
-    private static string Result(string id, Action<Utf8JsonWriter> body) => Message(id, writer =>
-    {
-        writer.WriteStartObject("result");
-        body(writer);
-        writer.WriteEndObject();
-    });
-
-    private static string Error(string id, int code, string message) => Message(id, writer =>
-    {
-        writer.WriteStartObject("error");
-        writer.WriteNumber("code", code);
-        writer.WriteString("message", message);
-        writer.WriteEndObject();
-    });
-
-    /// The id goes back exactly as it came: a number stays a number, a string stays a string.
-    private static string Message(string id, Action<Utf8JsonWriter> body)
-    {
-        using var stream = new MemoryStream();
-        using (var writer = new Utf8JsonWriter(stream, WriterOptions))
-        {
-            writer.WriteStartObject();
-            writer.WriteString("jsonrpc", "2.0");
-            writer.WritePropertyName("id");
-            writer.WriteRawValue(id);
-            body(writer);
-            writer.WriteEndObject();
-        }
-
-        return Encoding.UTF8.GetString(stream.ToArray());
-    }
+            [new("id", "string", "Id of the fact to forget.")],
+            ["id"],
+            AlwaysLoad: true),
+    ];
 
     private static MemoryServerReply Unchanged(MemoryFile memory, string? line) => new(line, memory, Changed: false);
-
-    /// One line per message, and Cyrillic stays readable in the replies the model reads.
-    private static readonly JsonWriterOptions WriterOptions = new()
-    {
-        Indented = false,
-        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-    };
 
     private const string CategoryHelp =
         "you: who the user is, what they know and learn (\"learns Swift\"); "

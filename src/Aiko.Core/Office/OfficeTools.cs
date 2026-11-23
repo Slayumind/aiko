@@ -1,0 +1,1060 @@
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+
+namespace Aiko.Core.Office;
+
+/// What one tool call gave: the text for the model, whether it is a refusal or an error, and the
+/// Office after it. A call that changed nothing gives back the same book it got.
+public sealed record OfficeToolOutcome(string Text, bool IsError, OfficeBook Book);
+
+/// The arguments of a tool call. Numbers may come as numbers or as text ("3", "#3"), and a list
+/// may come as one string: the model is not always exact, and a refusal for the form helps nobody.
+public sealed record OfficeArgs(JsonElement Element)
+{
+    public string? Text(string name) =>
+        McpWire.Text(Element, name) is { } text && text.Trim().Length > 0 ? text : null;
+
+    public bool Flag(string name) => McpWire.Flag(Element, name) == true;
+
+    public bool? MaybeFlag(string name) => McpWire.Flag(Element, name);
+
+    public int? Number(string name)
+    {
+        if (Element.ValueKind != JsonValueKind.Object || !Element.TryGetProperty(name, out var value))
+        {
+            return null;
+        }
+
+        return value.ValueKind switch
+        {
+            JsonValueKind.Number when value.TryGetInt32(out var number) => number,
+            JsonValueKind.String when int.TryParse(value.GetString()!.Trim().TrimStart('#'), NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) => number,
+            _ => null,
+        };
+    }
+
+    public IReadOnlyList<string> List(string name)
+    {
+        if (Element.ValueKind != JsonValueKind.Object || !Element.TryGetProperty(name, out var value))
+        {
+            return [];
+        }
+
+        return value.ValueKind switch
+        {
+            JsonValueKind.String => [value.GetString()!],
+            JsonValueKind.Array => value.EnumerateArray()
+                .Select(item => item.ValueKind switch
+                {
+                    JsonValueKind.String => item.GetString(),
+                    JsonValueKind.Number => item.GetRawText(),
+                    _ => null,
+                })
+                .Where(item => !string.IsNullOrWhiteSpace(item))
+                .Select(item => item!)
+                .ToList(),
+            _ => [],
+        };
+    }
+
+    /// The owner's word (D-469): the agent says the owner asked for this change in so many words.
+    public OfficeActor Actor => Flag("ownerAsked") ? OfficeActor.AgentOnRequest : OfficeActor.Agent;
+}
+
+/// The Office tools. Each reads its arguments, calls the Office core and says the result in plain
+/// words. No rule is decided here: a refusal always comes from the core (D-469).
+public static class OfficeTools
+{
+    public const string Author = "agent";
+
+    public const int DefaultLimit = 40;
+
+    public static OfficeToolOutcome Call(string? tool, JsonElement arguments, OfficeServerInput input)
+    {
+        var args = new OfficeArgs(arguments);
+        return tool switch
+        {
+            OfficeToolList.Decks => Decks(input),
+            OfficeToolList.List => List(input, args),
+            OfficeToolList.Show => Show(input, args),
+            OfficeToolList.Focus => Focus(input, args),
+            OfficeToolList.Release => Release(input, args),
+            OfficeToolList.Roadmap => Roadmap(input, args),
+            OfficeToolList.Add => Add(input, args),
+            OfficeToolList.Edit => Edit(input, args),
+            OfficeToolList.Status => Status(input, args),
+            OfficeToolList.Check => Check(input, args),
+            OfficeToolList.Comment => Comment(input, args),
+            OfficeToolList.FocusSet => FocusSet(input, args),
+            OfficeToolList.TickCriterion => TickCriterion(input, args),
+            OfficeToolList.ReleaseAdd => ReleaseAdd(input, args),
+            OfficeToolList.ReleaseEdit => ReleaseEdit(input, args),
+            OfficeToolList.SetRelease => SetRelease(input, args),
+            OfficeToolList.ReleasePlan => ReleasePlan(input, args),
+            OfficeToolList.Ship => Ship(input, args),
+            OfficeToolList.Archive => Archive(input, args),
+            OfficeToolList.Delete => Delete(input, args),
+            OfficeToolList.PlanDay => PlanDay(input, args),
+            OfficeToolList.SessionLink => SessionLink(input, args),
+            OfficeToolList.SessionNext => SessionNext(input, args),
+            OfficeToolList.SessionUnlink => SessionUnlink(input),
+            _ => Fail(input, $"Unknown tool {tool}."),
+        };
+    }
+
+    // ---- reading ----
+
+    private static OfficeToolOutcome Decks(OfficeServerInput input)
+    {
+        var office = input.Book.Office;
+        var here = OfficeRefs.DeckOfFolder(office, input.Folder);
+        var text = new StringBuilder();
+        if (office.Decks.Count == 0)
+        {
+            text.Line("The Office has no decks yet. Cards without a deck go to the inbox.");
+        }
+
+        foreach (var deck in office.Decks)
+        {
+            var open = office.Cards.Count(c => c.Deck == deck.Code && c.Status != CardStatus.Done);
+            var today = office.Cards.Count(c => c.Deck == deck.Code && c.Focus?.List == FocusList.Today);
+            text.Line($"{deck.Code} · {deck.Name} · {(deck.Kind == DeckKind.Area ? "area" : "product")} · {open} open, {today} in Today{(deck == here ? " · the deck of this folder" : "")}");
+            if (deck.Folders.Count > 0)
+            {
+                text.Line("  folders: " + string.Join("; ", deck.Folders));
+            }
+        }
+
+        var inbox = office.Cards.Count(c => c.Deck is null && c.Status != CardStatus.Done);
+        if (inbox > 0)
+        {
+            text.Line($"Inbox: {inbox} open cards without a deck.");
+        }
+
+        return Say(input, text.ToString());
+    }
+
+    private static OfficeToolOutcome List(OfficeServerInput input, OfficeArgs args)
+    {
+        var office = input.Book.Office;
+        IEnumerable<OfficeCard> cards = office.Cards;
+
+        if (args.Text("deck") is { } deck)
+        {
+            if (deck.Trim().Equals("inbox", StringComparison.OrdinalIgnoreCase))
+            {
+                cards = cards.Where(c => c.Deck is null);
+            }
+            else if (office.FindDeck(deck) is { } named)
+            {
+                cards = cards.Where(c => c.Deck == named.Code);
+            }
+            else
+            {
+                return NoDeck(input, deck);
+            }
+        }
+
+        var status = args.Text("status")?.Trim().ToLowerInvariant() ?? "open";
+        if (status == "open")
+        {
+            cards = cards.Where(c => c.Status != CardStatus.Done);
+        }
+        else if (ParseStatus(status) is { } wanted)
+        {
+            cards = cards.Where(c => c.Status == wanted);
+        }
+        else if (status != "all")
+        {
+            return Fail(input, $"Unknown status {status}. Use open, Backlog, Todo, Done or all.");
+        }
+
+        if (args.Number("release") is { } release)
+        {
+            cards = cards.Where(c => c.Release == release);
+        }
+
+        if (args.Text("focus") is { } focus)
+        {
+            var key = focus.Trim().ToLowerInvariant();
+            if (key == "any")
+            {
+                cards = cards.Where(c => c.Focus is not null);
+            }
+            else if (ParseList(key) is { } list)
+            {
+                cards = cards.Where(c => c.Focus?.List == list);
+            }
+            else
+            {
+                return Fail(input, $"Unknown focus {focus}. Use today, tomorrow, week or any.");
+            }
+        }
+
+        if (args.Text("query") is { } query)
+        {
+            cards = cards.Where(c => c.Title.Contains(query.Trim(), StringComparison.OrdinalIgnoreCase)
+                || c.Description.Contains(query.Trim(), StringComparison.OrdinalIgnoreCase));
+        }
+
+        var found = cards
+            .OrderBy(c => c.Deck is null ? 1 : 0)
+            .ThenBy(c => c.Deck, StringComparer.Ordinal)
+            .ThenBy(c => c.Status switch { CardStatus.Todo => 0, CardStatus.Backlog => 1, _ => 2 })
+            .ThenBy(c => c.Position)
+            .ThenBy(c => c.Number)
+            .ToList();
+        if (found.Count == 0)
+        {
+            return Say(input, "No cards match.");
+        }
+
+        var limit = Math.Clamp(args.Number("limit") ?? DefaultLimit, 1, 500);
+        var text = new StringBuilder($"{found.Count} card{(found.Count == 1 ? "" : "s")}:\n");
+        foreach (var card in found.Take(limit))
+        {
+            text.Line(OfficeWords.CardLine(office, card, input.Session));
+        }
+
+        if (found.Count > limit)
+        {
+            text.Line($"… and {found.Count - limit} more. Narrow the filter or raise the limit.");
+        }
+
+        return Say(input, text.ToString());
+    }
+
+    private static OfficeToolOutcome Show(OfficeServerInput input, OfficeArgs args)
+    {
+        var refs = Refs(args);
+        if (refs.Count == 0)
+        {
+            return Fail(input, "Name at least one card in refs.");
+        }
+
+        var office = input.Book.Office;
+        var parts = refs.Select(r => OfficeRefs.Find(office, r) is { } card
+            ? OfficeWords.CardDetails(office, card, input.Session)
+            : OfficeWords.Refusal(OfficeRefusal.NotFound, what: r)).ToList();
+        var allMissing = refs.All(r => OfficeRefs.Find(office, r) is null);
+        return new OfficeToolOutcome(string.Join("\n\n---\n\n", parts), allMissing, input.Book);
+    }
+
+    private static OfficeToolOutcome Focus(OfficeServerInput input, OfficeArgs args)
+    {
+        var office = input.Book.Office;
+        string? deck = null;
+        if (args.Text("deck") is { } wanted)
+        {
+            if (office.FindDeck(wanted) is not { } found)
+            {
+                return NoDeck(input, wanted);
+            }
+
+            deck = found.Code;
+        }
+
+        var text = new StringBuilder(NormLine(input, office)).Line();
+        foreach (var list in new[] { FocusList.Today, FocusList.Tomorrow, FocusList.Week })
+        {
+            var cards = OfficeDay.List(office, list).Where(c => deck is null || c.Deck == deck).ToList();
+            text.Line().Line($"{OfficeWords.List(list)} ({cards.Count}):");
+            if (cards.Count == 0)
+            {
+                text.Line("  (empty)");
+            }
+
+            foreach (var card in cards)
+            {
+                text.Line("  " + OfficeWords.CardLine(office, card, input.Session));
+            }
+        }
+
+        if (OfficeDay.List(office, FocusList.Today).Count == 0)
+        {
+            text.Line().Line("Today is empty. Ask the owner what to take into it, or offer to plan the day (office_plan_day).");
+        }
+
+        return Say(input, text.ToString());
+    }
+
+    private static OfficeToolOutcome Release(OfficeServerInput input, OfficeArgs args)
+    {
+        var office = input.Book.Office;
+        return args.Number("release") is { } number && office.FindRelease(number) is { } release
+            ? Say(input, OfficeWords.ReleaseDetails(office, release, input.Today, input.Session))
+            : Fail(input, OfficeWords.Refusal(OfficeRefusal.NotFound, what: "release " + args.Number("release")));
+    }
+
+    private static OfficeToolOutcome Roadmap(OfficeServerInput input, OfficeArgs args)
+    {
+        var office = input.Book.Office;
+        var wanted = args.Text("deck");
+        var deck = wanted is not null ? office.FindDeck(wanted) : OfficeRefs.DeckOfFolder(office, input.Folder);
+        if (deck is null)
+        {
+            return wanted is not null
+                ? NoDeck(input, wanted)
+                : Fail(input, "Name a deck: this folder belongs to none. Decks: " + DeckCodes(office) + ".");
+        }
+
+        var text = new StringBuilder($"Roadmap of {deck.Code} · {deck.Name}\n");
+        foreach (var column in new[] { RoadmapColumn.ThisMonth, RoadmapColumn.NextMonth, RoadmapColumn.Later })
+        {
+            var releases = OfficeReleases.Column(office, column, input.Today, deck.Code);
+            text.Line().Line($"{OfficeWords.Column(column)} ({releases.Count}):");
+            if (releases.Count == 0)
+            {
+                text.Line("  (empty)");
+            }
+
+            foreach (var release in releases)
+            {
+                var (done, all) = OfficeReleases.Progress(office, release.Number);
+                var overdue = OfficeReleases.IsOverdue(release, input.Today) ? $" · overdue, promised for {release.Month}" : "";
+                text.Line($"  #{release.Number} {release.Name} · {done} of {all} cards done · criteria {release.Criteria.Count(c => c.Done)} of {release.Criteria.Count}{overdue}");
+            }
+        }
+
+        return Say(input, text.ToString());
+    }
+
+    // ---- cards ----
+
+    private static OfficeToolOutcome Add(OfficeServerInput input, OfficeArgs args)
+    {
+        var office = input.Book.Office;
+        var title = args.Text("title") ?? "";
+        var named = args.Text("deck");
+        if (named is not null && office.FindDeck(named) is null)
+        {
+            return NoDeck(input, named);
+        }
+
+        var deck = named is not null ? office.FindDeck(named)!.Code : OfficeRefs.DeckOfFolder(office, input.Folder)?.Code;
+        if (ParseType(args.Text("type")) is not { } type)
+        {
+            return Fail(input, "Unknown type. Use task, debt, idea or blocker.");
+        }
+
+        var status = ParseStatus(args.Text("status") ?? "Backlog");
+        if (status is null or CardStatus.Done)
+        {
+            return Fail(input, "A new card goes to Backlog or To do. Add it, finish the work, then mark it done with office_status.");
+        }
+
+        var description = args.List("checklist").Aggregate(args.Text("description") ?? "", Checklist.Add);
+        var result = OfficeCards.Add(office, deck, title, input.Now, args.Actor, description, type, status.Value, args.Number("release"));
+        if (!result.Done)
+        {
+            return Refused(input, result, "release " + args.Number("release"));
+        }
+
+        var card = result.Office.FindCard(result.Number!.Value)!;
+        var text = new StringBuilder($"Added {OfficeWords.CardLine(result.Office, card, input.Session)}.");
+        if (named is null)
+        {
+            text.Append(deck is null
+                ? " It went to the inbox: no deck was named and this folder belongs to no deck."
+                : $" It went to {deck}, the deck of this folder.");
+        }
+
+        AppendWarnings(text, OfficeText.Title(title), card.Title.Length);
+        AppendWarnings(text, OfficeText.Description(card.Description, card.Type));
+        return Changed(input, result.Office, text.ToString());
+    }
+
+    private static OfficeToolOutcome Edit(OfficeServerInput input, OfficeArgs args)
+    {
+        if (FindCard(input, args) is not { } card)
+        {
+            return CardNotFound(input, args);
+        }
+
+        var title = args.Text("title");
+        var description = McpWire.Text(args.Element, "description");
+        var typeText = args.Text("type");
+        if (title is null && description is null && typeText is null)
+        {
+            return Fail(input, "Nothing to change: give a title, a description or a type.");
+        }
+
+        CardType? type = null;
+        if (typeText is not null)
+        {
+            if (ParseType(typeText) is not { } parsed)
+            {
+                return Fail(input, "Unknown type. Use task, debt, idea or blocker.");
+            }
+
+            type = parsed;
+        }
+
+        var result = OfficeCards.Edit(input.Book.Office, card.Number, title, description, type);
+        if (!result.Done)
+        {
+            return Refused(input, result, OfficeRefs.Of(card));
+        }
+
+        var changed = result.Office.FindCard(card.Number)!;
+        var text = new StringBuilder($"Changed {OfficeWords.CardLine(result.Office, changed, input.Session)}.");
+        if (title is not null)
+        {
+            AppendWarnings(text, OfficeText.Title(title), changed.Title.Length);
+        }
+
+        if (description is not null || type is not null)
+        {
+            AppendWarnings(text, OfficeText.Description(changed.Description, changed.Type));
+        }
+
+        return Changed(input, result.Office, text.ToString());
+    }
+
+    private static OfficeToolOutcome Status(OfficeServerInput input, OfficeArgs args)
+    {
+        if (FindCard(input, args) is not { } card)
+        {
+            return CardNotFound(input, args);
+        }
+
+        if (ParseStatus(args.Text("status")) is not { } status)
+        {
+            return Fail(input, "Unknown status. Use Backlog, Todo or Done.");
+        }
+
+        var result = OfficeCards.Place(input.Book.Office, card.Number, status, input.Now);
+        if (!result.Done)
+        {
+            return Refused(input, result, OfficeRefs.Of(card));
+        }
+
+        var office = result.Office;
+        var text = new StringBuilder($"{OfficeRefs.Of(card)} is {OfficeWords.Status(status)} now.");
+        if (status == CardStatus.Done && card.Release is { } number && office.FindRelease(number) is { } release)
+        {
+            var (done, all) = OfficeReleases.Progress(office, number);
+            text.Append($" {OfficeWords.Release(office, release)}: {done} of {all} cards done.");
+            if (done == all)
+            {
+                text.Append($" All its cards are done: offer the owner to go through the criteria (office_release {number}). Only he ships it.");
+            }
+            else if (input.Session is { } session && OfficeSessions.Of(office, session)?.Release == number)
+            {
+                text.Append(" Take the next card with office_session_next.");
+            }
+        }
+
+        return Changed(input, office, text.ToString());
+    }
+
+    private static OfficeToolOutcome Check(OfficeServerInput input, OfficeArgs args)
+    {
+        if (FindCard(input, args) is not { } card)
+        {
+            return CardNotFound(input, args);
+        }
+
+        var office = input.Book.Office;
+        var action = args.Text("action")?.Trim().ToLowerInvariant();
+        OfficeResult result;
+        if (action == "add")
+        {
+            if (args.Text("text") is not { } text)
+            {
+                return Fail(input, "Give the text of the new item.");
+            }
+
+            result = OfficeCards.AddChecklistItem(office, card.Number, text);
+        }
+        else if (action is "tick" or "untick" or "remove")
+        {
+            var count = Checklist.Items(card.Description).Count;
+            if (args.Number("item") is not { } item || item < 1 || item > count)
+            {
+                return Fail(input, count == 0
+                    ? $"{OfficeRefs.Of(card)} has no checklist."
+                    : $"Give an item number from 1 to {count}, as office_show numbers them.");
+            }
+
+            result = action == "remove"
+                ? OfficeCards.RemoveChecklistItem(office, card.Number, item - 1)
+                : OfficeCards.SetChecklistItem(office, card.Number, item - 1, action == "tick");
+        }
+        else
+        {
+            return Fail(input, "Unknown action. Use tick, untick, add or remove.");
+        }
+
+        return result.Done
+            ? Changed(input, result.Office, OfficeWords.ChecklistText(result.Office.FindCard(card.Number)!))
+            : Refused(input, result, OfficeRefs.Of(card));
+    }
+
+    private static OfficeToolOutcome Comment(OfficeServerInput input, OfficeArgs args)
+    {
+        if (FindCard(input, args) is not { } card)
+        {
+            return CardNotFound(input, args);
+        }
+
+        var body = args.Text("body") ?? "";
+        var result = OfficeCards.Comment(input.Book.Office, card.Number, body, Author, input.Now);
+        if (!result.Done)
+        {
+            return Refused(input, result, OfficeRefs.Of(card));
+        }
+
+        var text = new StringBuilder($"Comment written on {OfficeRefs.Of(card)}.");
+        AppendWarnings(text, OfficeText.Comment(body));
+        return Changed(input, result.Office, text.ToString());
+    }
+
+    private static OfficeToolOutcome FocusSet(OfficeServerInput input, OfficeArgs args)
+    {
+        var key = args.Text("list")?.Trim().ToLowerInvariant();
+        var list = ParseList(key);
+        if (list is null && key != "clear")
+        {
+            return Fail(input, "Unknown list. Use today, tomorrow, week or clear.");
+        }
+
+        var refs = Refs(args);
+        if (refs.Count == 0)
+        {
+            return Fail(input, "Name at least one card in refs.");
+        }
+
+        var office = input.Book.Office;
+        var done = new List<string>();
+        var problems = new List<string>();
+        foreach (var reference in refs)
+        {
+            if (OfficeRefs.Find(office, reference) is not { } card)
+            {
+                problems.Add(OfficeWords.Refusal(OfficeRefusal.NotFound, what: reference));
+                continue;
+            }
+
+            var result = list is { } target ? OfficeDay.SetFocus(office, card.Number, target) : OfficeDay.ClearFocus(office, card.Number);
+            if (result.Done)
+            {
+                office = result.Office;
+                done.Add(OfficeRefs.Of(card));
+            }
+            else
+            {
+                problems.Add($"{OfficeRefs.Of(card)}: {OfficeWords.Refusal(result.Refusal!.Value)}");
+            }
+        }
+
+        var text = new StringBuilder();
+        if (done.Count > 0)
+        {
+            text.Append(list is { } l ? $"Put into {OfficeWords.List(l)}: " : "Taken out of focus: ").Append(string.Join(", ", done)).Line(".");
+        }
+
+        foreach (var problem in problems)
+        {
+            text.Line(problem);
+        }
+
+        if (list == FocusList.Today && done.Count > 0)
+        {
+            text.Append(NormLine(input, office));
+        }
+
+        return done.Count == 0
+            ? Fail(input, text.ToString())
+            : Changed(input, office, text.ToString());
+    }
+
+    // ---- releases ----
+
+    private static OfficeToolOutcome TickCriterion(OfficeServerInput input, OfficeArgs args)
+    {
+        var number = args.Number("release") ?? 0;
+        var criterion = args.Number("criterion") ?? 0;
+        var done = args.MaybeFlag("done") ?? true;
+        var result = OfficeReleases.Tick(input.Book.Office, number, criterion, done, args.Actor);
+        return result.Done
+            ? Changed(input, result.Office, $"Criterion {criterion} of release #{number} is {(done ? "ticked" : "not ticked")} now.")
+            : Refused(input, result, $"criterion {criterion} of release #{number}");
+    }
+
+    private static OfficeToolOutcome ReleaseAdd(OfficeServerInput input, OfficeArgs args)
+    {
+        var deck = args.Text("deck") ?? "";
+        var name = args.Text("name") ?? "";
+        var result = OfficeReleases.Add(input.Book.Office, deck, name, args.Text("goal") ?? "", args.List("criteria"), args.Actor);
+        if (!result.Done)
+        {
+            return Refused(input, result, "deck " + deck);
+        }
+
+        var release = result.Office.FindRelease(result.Number!.Value)!;
+        var text = new StringBuilder($"Made {OfficeWords.Release(result.Office, release)} in deck {release.Deck}. It stands in Later on the roadmap.");
+        AppendWarnings(text, OfficeText.Title(name), release.Name.Length);
+        return Changed(input, result.Office, text.ToString());
+    }
+
+    private static OfficeToolOutcome ReleaseEdit(OfficeServerInput input, OfficeArgs args)
+    {
+        var number = args.Number("release") ?? 0;
+        var actor = args.Actor;
+        var name = args.Text("name");
+        var goal = McpWire.Text(args.Element, "goal");
+        var added = args.List("addCriteria");
+        var removed = args.List("removeCriteria");
+        var reworded = args.Number("criterion");
+        var newWords = args.Text("criterionText");
+        if (name is null && goal is null && added.Count == 0 && removed.Count == 0 && reworded is null)
+        {
+            return Fail(input, "Nothing to change: give a name, a goal or criteria.");
+        }
+
+        if (reworded is not null && newWords is null)
+        {
+            return Fail(input, "Give the new words of the criterion in criterionText.");
+        }
+
+        // One change after another; any refusal leaves the release as it was.
+        var steps = new List<Func<OfficeData, OfficeResult>>();
+        if (name is not null || goal is not null)
+        {
+            steps.Add(o => OfficeReleases.Edit(o, number, actor, name, goal));
+        }
+
+        steps.AddRange(added.Select(text => (Func<OfficeData, OfficeResult>)(o => OfficeReleases.AddCriterion(o, number, text, actor))));
+        if (reworded is { } id)
+        {
+            steps.Add(o => OfficeReleases.EditCriterion(o, number, id, newWords!, actor));
+        }
+
+        foreach (var item in removed)
+        {
+            if (!int.TryParse(item, NumberStyles.Integer, CultureInfo.InvariantCulture, out var criterion))
+            {
+                return Fail(input, $"Criterion ids are numbers; {item} is not one.");
+            }
+
+            steps.Add(o => OfficeReleases.RemoveCriterion(o, number, criterion, actor));
+        }
+
+        var office = input.Book.Office;
+        foreach (var step in steps)
+        {
+            var result = step(office);
+            if (!result.Done)
+            {
+                return Refused(input, result, "release " + number);
+            }
+
+            office = result.Office;
+        }
+
+        var text = new StringBuilder("Changed.\n").Append(OfficeWords.ReleaseDetails(office, office.FindRelease(number)!, input.Today, input.Session));
+        if (name is not null)
+        {
+            AppendWarnings(text, OfficeText.Title(name), name.Trim().Length);
+        }
+
+        return Changed(input, office, text.ToString());
+    }
+
+    private static OfficeToolOutcome SetRelease(OfficeServerInput input, OfficeArgs args)
+    {
+        var refs = Refs(args);
+        if (refs.Count == 0)
+        {
+            return Fail(input, "Name at least one card in refs.");
+        }
+
+        if (args.Number("release") is not { } wanted || wanted < 0)
+        {
+            return Fail(input, "Give the release number, or 0 to take the cards out.");
+        }
+
+        int? release = wanted == 0 ? null : wanted;
+        var office = input.Book.Office;
+        foreach (var reference in refs)
+        {
+            if (OfficeRefs.Find(office, reference) is not { } card)
+            {
+                return Fail(input, OfficeWords.Refusal(OfficeRefusal.NotFound, what: reference));
+            }
+
+            var result = OfficeCards.SetRelease(office, card.Number, release, args.Actor);
+            if (!result.Done)
+            {
+                return Refused(input, result, release is null ? OfficeRefs.Of(card) : "release " + release);
+            }
+
+            office = result.Office;
+        }
+
+        return Changed(input, office, release is { } r
+            ? $"Put into {OfficeWords.Release(office, office.FindRelease(r)!)}: {string.Join(", ", refs)}."
+            : $"Taken out of their releases: {string.Join(", ", refs)}.");
+    }
+
+    private static OfficeToolOutcome ReleasePlan(OfficeServerInput input, OfficeArgs args)
+    {
+        RoadmapColumn? column = args.Text("column")?.Trim().ToLowerInvariant() switch
+        {
+            "this_month" => RoadmapColumn.ThisMonth,
+            "next_month" => RoadmapColumn.NextMonth,
+            "later" => RoadmapColumn.Later,
+            _ => null,
+        };
+        if (column is null)
+        {
+            return Fail(input, "Unknown column. Use this_month, next_month or later.");
+        }
+
+        var number = args.Number("release") ?? 0;
+        var result = OfficeReleases.Plan(input.Book.Office, number, column.Value, input.Today, args.Actor);
+        return result.Done
+            ? Changed(input, result.Office, $"Release #{number} stands in {OfficeWords.Column(column.Value)} now.")
+            : Refused(input, result, "release " + number);
+    }
+
+    /// The core refuses the agent always: shipping is the owner's, in the window (D-497).
+    private static OfficeToolOutcome Ship(OfficeServerInput input, OfficeArgs args)
+    {
+        var number = args.Number("release") ?? 0;
+        var result = OfficeReleases.Ship(input.Book.Office, number, input.Now, OfficeActor.AgentOnRequest);
+        return result.Refusal == OfficeRefusal.OwnerOnly
+            ? Fail(input, "Refused: only the owner ships a release or marks a goal reached, in the Aiko window. Go through the criteria with him (office_release), then tell him it is ready.")
+            : Refused(input, result, "release " + number);
+    }
+
+    // ---- archive and delete ----
+
+    private static OfficeToolOutcome Archive(OfficeServerInput input, OfficeArgs args)
+    {
+        var refs = Refs(args);
+        var cards = refs.Select(r => OfficeRefs.Find(input.Book.Office, r)).ToList();
+        if (refs.Count == 0 || cards.Any(c => c is null))
+        {
+            return Fail(input, OfficeWords.Refusal(OfficeRefusal.NotFound, what: string.Join(", ", refs.Where((_, i) => cards[i] is null))));
+        }
+
+        var result = OfficeArchiving.Archive(input.Book, cards.Select(c => c!.Number).ToList(), input.Now, args.Actor);
+        return result.Done
+            ? new OfficeToolOutcome($"Archived: {string.Join(", ", cards.Select(c => OfficeRefs.Of(c!)))}. The owner can bring them back from the archive in the window.", false, result.Book)
+            : Fail(input, OfficeWords.Refusal(result.Refusal!.Value));
+    }
+
+    private static OfficeToolOutcome Delete(OfficeServerInput input, OfficeArgs args)
+    {
+        if (FindCard(input, args) is not { } card)
+        {
+            return CardNotFound(input, args);
+        }
+
+        var result = OfficeCards.Delete(input.Book.Office, card.Number, args.Actor);
+        return result.Done
+            ? Changed(input, result.Office, $"Deleted {OfficeRefs.Of(card)} · {card.Title}.")
+            : Refused(input, result, OfficeRefs.Of(card));
+    }
+
+    // ---- the day ----
+
+    private static OfficeToolOutcome PlanDay(OfficeServerInput input, OfficeArgs args)
+    {
+        var office = input.Book.Office;
+        if (args.Flag("apply"))
+        {
+            return ApplyDay(input, args);
+        }
+
+        var offices = new List<DayPlanOffice> { new(input.Environment, office, Here: true) };
+        if (input.Other?.Invoke() is { } other)
+        {
+            offices.Add(other with { Here = false });
+        }
+
+        var plan = OfficeDayPlan.Propose(offices, input.Today);
+        var text = new StringBuilder($"Daily norm of {(offices.Count > 1 ? "both environments" : "this environment")}: {plan.Norm}. Today holds {plan.Taken}. Free: {plan.Free}.\n");
+        if (plan.Free == 0)
+        {
+            return Say(input, text.Append("Today is full. Ask the owner what to move out if he wants to take more.").ToString());
+        }
+
+        if (plan.Picks.Count == 0)
+        {
+            return Say(input, text.Append("Nothing is ready to propose: no card in Later this week or To do is free. Ask the owner what to take.").ToString());
+        }
+
+        text.Line("Proposal for Today:");
+        foreach (var pick in plan.Picks)
+        {
+            var source = offices.First(o => o.Environment == pick.Environment).Office;
+            var where = pick.Here ? "" : $" · in the environment {pick.Environment}, take it in a session there";
+            text.Line($"  {OfficeWords.CardLine(source, pick.Card)} · {Reason(pick.Reason)}{where}");
+        }
+
+        text.Append("Show this to the owner. After he agrees, call office_plan_day with apply: true and the refs he took from this environment.");
+        return Say(input, text.ToString());
+    }
+
+    private static OfficeToolOutcome ApplyDay(OfficeServerInput input, OfficeArgs args)
+    {
+        var refs = Refs(args);
+        if (refs.Count == 0)
+        {
+            return Fail(input, "With apply: true, give the refs the owner took. Nothing changed.");
+        }
+
+        var office = input.Book.Office;
+        var missing = refs.Where(r => OfficeRefs.Find(office, r) is null).ToList();
+        if (missing.Count > 0)
+        {
+            return Fail(input, $"Not in the Office of this environment: {string.Join(", ", missing)}. Take those in a session of their environment. Nothing changed.");
+        }
+
+        foreach (var reference in refs)
+        {
+            var result = OfficeDay.SetFocus(office, OfficeRefs.Find(office, reference)!.Number, FocusList.Today);
+            if (!result.Done)
+            {
+                return Fail(input, $"{reference}: {OfficeWords.Refusal(result.Refusal!.Value)} Nothing changed.");
+            }
+
+            office = result.Office;
+        }
+
+        return Changed(input, office, $"Put into Today: {string.Join(", ", refs)}.\n{NormLine(input, office)}");
+    }
+
+    // ---- the session ----
+
+    private static OfficeToolOutcome SessionLink(OfficeServerInput input, OfficeArgs args)
+    {
+        if (input.Session is not { } session)
+        {
+            return NoSession(input);
+        }
+
+        var office = input.Book.Office;
+        OfficeResult result;
+        if (args.Text("ref") is { } reference)
+        {
+            if (OfficeRefs.Find(office, reference) is not { } card)
+            {
+                return Fail(input, OfficeWords.Refusal(OfficeRefusal.NotFound, what: reference));
+            }
+
+            if (card.Deck is null)
+            {
+                return Fail(input, $"{OfficeRefs.Of(card)} is in the inbox. Put it into a deck first (ask the owner which one).");
+            }
+
+            result = OfficeSessions.LinkToCard(office, session, card.Number, input.Now);
+            if (!result.Done)
+            {
+                return Refused(input, result, OfficeRefs.Of(card));
+            }
+        }
+        else if (args.Number("release") is { } number)
+        {
+            result = OfficeSessions.LinkToRelease(office, session, number, input.Now);
+            if (!result.Done)
+            {
+                return Refused(input, result, "release " + number);
+            }
+
+            if (OfficeSessions.NextCard(result.Office, number, session) is { } next)
+            {
+                result = OfficeSessions.Take(result.Office, session, next.Number);
+            }
+        }
+        else
+        {
+            return Fail(input, "Give a release or a card ref to link this session to.");
+        }
+
+        return Changed(input, result.Office, LinkText(result.Office, session));
+    }
+
+    private static OfficeToolOutcome SessionNext(OfficeServerInput input, OfficeArgs args)
+    {
+        if (input.Session is not { } session)
+        {
+            return NoSession(input);
+        }
+
+        var office = input.Book.Office;
+        if (OfficeSessions.Of(office, session) is not { } link)
+        {
+            return Fail(input, "This session is not linked. Link it with office_session_link first.");
+        }
+
+        if (link.Release is not { } release)
+        {
+            var current = link.Card is { } n && office.FindCard(n) is { } c ? OfficeRefs.Of(c) : "a card";
+            return Fail(input, $"This session works on {current}, a card without a release. Link it to a release or another card to go on.");
+        }
+
+        var leaving = link.Card is { } held && office.FindCard(held) is { Status: not CardStatus.Done } open ? open : null;
+        OfficeCard? next;
+        if (args.Text("ref") is { } reference)
+        {
+            next = OfficeRefs.Find(office, reference);
+            if (next is null)
+            {
+                return Fail(input, OfficeWords.Refusal(OfficeRefusal.NotFound, what: reference));
+            }
+        }
+        else
+        {
+            next = OfficeSessions.NextCard(office, release, session, args.Flag("other") ? link.Card : null);
+        }
+
+        if (next is null)
+        {
+            var (done, all) = OfficeReleases.Progress(office, release);
+            return Say(input, done == all
+                ? $"All {all} cards of release #{release} are done. Offer the owner to go through the criteria (office_release {release}). Only he ships it."
+                : "No other card is free: the open cards of the release are held by other sessions.");
+        }
+
+        var result = OfficeSessions.Take(office, session, next.Number);
+        if (!result.Done)
+        {
+            return result.Refusal == OfficeRefusal.OtherDeck
+                ? Fail(input, $"{OfficeRefs.Of(next)} is not in release #{release}, the release of this session.")
+                : Refused(input, result, OfficeRefs.Of(next));
+        }
+
+        var text = new StringBuilder(next.Number == leaving?.Number
+            ? $"Go on with {OfficeWords.CardLine(result.Office, next, session)}: it is not done yet."
+            : $"Now: {OfficeWords.CardLine(result.Office, next, session)}.");
+        if (leaving is not null && leaving.Number != next.Number)
+        {
+            text.Append($" Before you leave {OfficeRefs.Of(leaving)}, write a comment on it where you stopped.");
+        }
+
+        return Changed(input, result.Office, text.ToString());
+    }
+
+    private static OfficeToolOutcome SessionUnlink(OfficeServerInput input)
+    {
+        if (input.Session is not { } session)
+        {
+            return NoSession(input);
+        }
+
+        return OfficeSessions.Of(input.Book.Office, session) is null
+            ? Say(input, "This session was not linked.")
+            : Changed(input, OfficeSessions.Unlink(input.Book.Office, session), "Unlinked. The session goes on, and the cards stay as they are.");
+    }
+
+    private static string LinkText(OfficeData office, string session)
+    {
+        var link = OfficeSessions.Of(office, session)!;
+        var card = link.Card is { } n ? office.FindCard(n) : null;
+        if (link.Release is { } number && office.FindRelease(number) is { } release)
+        {
+            var (done, all) = OfficeReleases.Progress(office, number);
+            var now = card is not null ? $" Now: {OfficeWords.CardLine(office, card, session)}." : " No open card is free in it.";
+            return $"This session works on {OfficeWords.Release(office, release)} now: {done} of {all} cards done.{now}";
+        }
+
+        return $"This session works on {OfficeWords.CardLine(office, card!, session)}, a card without a release.";
+    }
+
+    // ---- helpers ----
+
+    /// "Today holds 3 of the daily norm 5 of this environment; both environments: 6 of 9."
+    private static string NormLine(OfficeServerInput input, OfficeData office)
+    {
+        var taken = OfficeDay.Today(office).Taken;
+        var line = new StringBuilder($"Environment {input.Environment}: Today holds {taken} of its daily norm {office.DailyNorm}.");
+        if (input.Other?.Invoke() is { } other)
+        {
+            var all = taken + OfficeDay.Today(other.Office).Taken;
+            var norm = office.DailyNorm + other.Office.DailyNorm;
+            line.Append($" Both environments: {all} of {norm}{(all > norm ? ", over the norm" : "")}.");
+        }
+        else if (taken > office.DailyNorm)
+        {
+            line.Append(" That is over the norm.");
+        }
+
+        return line.ToString();
+    }
+
+    private static string Reason(DayPlanReason reason) => reason switch
+    {
+        DayPlanReason.LaterThisWeek => "planned for later this week",
+        DayPlanReason.ReleaseThisMonth => "its release is promised this month",
+        _ => "in To do",
+    };
+
+    private static IReadOnlyList<string> Refs(OfficeArgs args)
+    {
+        var refs = args.List("refs");
+        return refs.Count > 0 ? refs : args.List("ref");
+    }
+
+    private static OfficeCard? FindCard(OfficeServerInput input, OfficeArgs args) =>
+        OfficeRefs.Find(input.Book.Office, args.Text("ref"));
+
+    private static OfficeToolOutcome CardNotFound(OfficeServerInput input, OfficeArgs args) =>
+        Fail(input, OfficeWords.Refusal(OfficeRefusal.NotFound, what: args.Text("ref") ?? "no ref given"));
+
+    private static OfficeToolOutcome NoDeck(OfficeServerInput input, string deck) =>
+        Fail(input, $"No deck {deck}. Decks: {DeckCodes(input.Book.Office)}.");
+
+    private static OfficeToolOutcome NoSession(OfficeServerInput input) =>
+        Fail(input, "This session has no Aiko session id: links work only in sessions of the Aiko terminal. Work on the card without a link.");
+
+    private static string DeckCodes(OfficeData office) =>
+        office.Decks.Count == 0 ? "none yet" : string.Join(", ", office.Decks.Select(d => d.Code));
+
+    private static CardStatus? ParseStatus(string? text) => text?.Trim().ToLowerInvariant().Replace(" ", "") switch
+    {
+        "backlog" => CardStatus.Backlog,
+        "todo" => CardStatus.Todo,
+        "done" => CardStatus.Done,
+        _ => null,
+    };
+
+    private static CardType? ParseType(string? text) => (text?.Trim().ToLowerInvariant() ?? "task") switch
+    {
+        "task" => CardType.Task,
+        "debt" => CardType.Debt,
+        "idea" => CardType.Idea,
+        "blocker" => CardType.Blocker,
+        _ => null,
+    };
+
+    private static FocusList? ParseList(string? text) => text switch
+    {
+        "today" => FocusList.Today,
+        "tomorrow" => FocusList.Tomorrow,
+        "week" => FocusList.Week,
+        _ => null,
+    };
+
+    private static void AppendWarnings(StringBuilder text, IReadOnlyList<OfficeTextWarning> warnings, int length = 0)
+    {
+        foreach (var warning in warnings)
+        {
+            text.Append('\n').Append(OfficeWords.Warning(warning, length));
+        }
+    }
+
+    private static OfficeToolOutcome Say(OfficeServerInput input, string text) => new(text.TrimEnd(), false, input.Book);
+
+    private static OfficeToolOutcome Fail(OfficeServerInput input, string text) => new(text.TrimEnd(), true, input.Book);
+
+    private static OfficeToolOutcome Changed(OfficeServerInput input, OfficeData office, string text) =>
+        new(text.TrimEnd(), false, input.Book with { Office = office });
+
+    private static OfficeToolOutcome Refused(OfficeServerInput input, OfficeResult result, string what) =>
+        Fail(input, OfficeWords.Refusal(result.Refusal!.Value, result.Count, what));
+}
