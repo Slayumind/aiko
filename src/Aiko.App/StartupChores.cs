@@ -47,6 +47,33 @@ static class StartupChores
         }
     }
 
+    /// Every environment has its Office folder (D-496). An environment from before the Office gets
+    /// one here; then the folder is made, and the copy of the day is taken.
+    public static void PrepareOffices()
+    {
+        var environments = SettingsStore.LoadEnvironments();
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var (ensured, changed) = Aiko.Core.Office.OfficeFolders.Ensure(environments, ThisComputer.Platform, home);
+        if (changed)
+        {
+            SettingsStore.SaveEnvironments(ensured);
+        }
+
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        foreach (var environment in ensured.Environments)
+        {
+            try
+            {
+                Directory.CreateDirectory(environment.OfficeFolder!);
+                OfficeDisk.Backup(environment.OfficeFolder!, today);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                Log.Write($"the Office folder of {environment.Name} could not be prepared: {e.GetType().Name}");
+            }
+        }
+    }
+
     /// A session that never sent SessionEnd leaves its file behind (D-206). A day later it goes.
     public static void ClearStaleActivity()
     {

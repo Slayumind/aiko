@@ -1,0 +1,328 @@
+using Aiko.Core.Office;
+
+namespace Aiko.Core.Tests.Office;
+
+public class OfficeTests
+{
+    private static readonly DateTimeOffset Now = new(2026, 11, 23, 10, 0, 0, TimeSpan.FromHours(1));
+
+    private static readonly DateOnly Monday = new(2026, 11, 23);
+
+    [Fact]
+    public void The_file_keeps_every_field_and_the_words_as_typed()
+    {
+        var office = Sample();
+        office = OfficeCards.Comment(office, 1, "Готово, «ёлочки» и \"кавычки\"", "agent", Now).Office;
+        office = OfficeDay.SetFocus(office, 1, FocusList.Today).Office;
+
+        var json = OfficeFile.Write(office);
+        var read = OfficeFile.ReadOffice(json);
+
+        Assert.False(read.Spoiled);
+        Assert.Contains("«ёлочки»", json);
+        Assert.Contains("\"status\": \"Todo\"", json);
+        Assert.Equal(json, OfficeFile.Write(read.Value));
+    }
+
+    [Fact]
+    public void A_file_that_is_not_an_Office_or_from_a_newer_Aiko_is_spoiled()
+    {
+        Assert.True(OfficeFile.ReadOffice("[1]").Spoiled);
+        Assert.True(OfficeFile.ReadOffice("{\"schema\": 99}").Spoiled);
+        Assert.False(OfficeFile.ReadOffice("").Spoiled);
+        Assert.False(OfficeFile.ReadArchive(null).Spoiled);
+    }
+
+    [Fact]
+    public void Card_numbers_are_never_used_twice()
+    {
+        var office = Sample();
+        var deleted = OfficeCards.Delete(office, 2, OfficeActor.Owner).Office;
+        var added = OfficeCards.Add(deleted, "AIKO", "Next", Now, OfficeActor.Agent);
+
+        Assert.Equal(3, added.Number);
+    }
+
+    [Fact]
+    public void A_deck_code_is_two_to_six_letters_or_digits_with_a_letter_first()
+    {
+        var office = Sample();
+
+        Assert.Equal(OfficeRefusal.BadCode, OfficeCards.AddDeck(office, new OfficeDeck { Code = "1A", Name = "X" }).Refusal);
+        Assert.Equal(OfficeRefusal.CodeTaken, OfficeCards.AddDeck(office, new OfficeDeck { Code = "aiko", Name = "X" }).Refusal);
+        Assert.Equal("KL", OfficeCards.AddDeck(office, new OfficeDeck { Code = "kl", Name = "Kodland" }).Office.Decks[^1].Code);
+    }
+
+    [Fact]
+    public void Done_is_refused_while_the_checklist_has_open_items()
+    {
+        var office = Sample();
+
+        var refused = OfficeCards.Done(office, 1, Now);
+        Assert.Equal(OfficeRefusal.OpenChecklist, refused.Refusal);
+        Assert.Equal(1, refused.Count);
+
+        var ticked = OfficeCards.SetChecklistItem(office, 1, 1, true).Office;
+        var done = OfficeCards.Done(ticked, 1, Now);
+        Assert.True(done.Done);
+        Assert.Equal(Now, done.Office.FindCard(1)!.DoneAt);
+    }
+
+    [Fact]
+    public void The_agent_changes_no_release_without_the_owners_word()
+    {
+        var office = Sample();
+
+        Assert.Equal(OfficeRefusal.OwnerOnly, OfficeCards.SetRelease(office, 2, 1, OfficeActor.Agent).Refusal);
+        Assert.Equal(OfficeRefusal.OwnerOnly, OfficeReleases.Edit(office, 1, OfficeActor.Agent, name: "New").Refusal);
+        Assert.Equal(OfficeRefusal.OwnerOnly, OfficeCards.Add(office, "AIKO", "X", Now, OfficeActor.Agent, release: 1).Refusal);
+        Assert.True(OfficeCards.SetRelease(office, 2, 1, OfficeActor.AgentOnRequest).Done);
+        Assert.True(OfficeReleases.Tick(office, 1, 1, true, OfficeActor.Agent).Done);
+        Assert.Equal(OfficeRefusal.OwnerOnly, OfficeReleases.Tick(office, 1, 1, false, OfficeActor.Agent).Refusal);
+        Assert.Equal(OfficeRefusal.OwnerOnly, OfficeReleases.Ship(office, 1, Now, OfficeActor.AgentOnRequest).Refusal);
+    }
+
+    [Fact]
+    public void Blockers_make_no_loops()
+    {
+        var office = OfficeCards.Block(Sample(), 2, [1]).Office;
+
+        Assert.Equal(CardType.Blocker, office.FindCard(2)!.Type);
+        Assert.Equal(OfficeRefusal.BlockLoop, OfficeCards.Block(office, 1, [2]).Refusal);
+        Assert.Equal(OfficeRefusal.BlockLoop, OfficeCards.Block(office, 1, [1]).Refusal);
+        Assert.Equal([2], OfficeCards.BlockersOf(office, 1).Select(c => c.Number));
+    }
+
+    [Fact]
+    public void A_card_lands_above_the_card_it_is_dropped_on()
+    {
+        var office = OfficeCards.Add(Sample(), "AIKO", "Third", Now, OfficeActor.Owner).Office;
+
+        var moved = OfficeCards.Place(office, 3, CardStatus.Backlog, Now, before: 2).Office;
+
+        Assert.Equal([1, 3, 2], OfficeCards.Column(moved, "AIKO", CardStatus.Backlog).Select(c => c.Number));
+    }
+
+    [Fact]
+    public void A_card_taken_into_focus_moves_to_To_do()
+    {
+        var office = OfficeDay.SetFocus(Sample(), 2, FocusList.Week).Office;
+
+        Assert.Equal(CardStatus.Todo, office.FindCard(2)!.Status);
+        Assert.Equal(FocusList.Week, office.FindCard(2)!.Focus!.List);
+        Assert.Equal(OfficeRefusal.DoneCard, OfficeDay.SetFocus(Done(office, 2), 2, FocusList.Today).Refusal);
+    }
+
+    [Fact]
+    public void A_new_day_keeps_the_promise_and_brings_tomorrow_in()
+    {
+        var office = Sample() with { Day = Monday };
+        office = OfficeCards.Add(office, "AIKO", "Third", Now, OfficeActor.Owner).Office;
+        office = OfficeDay.SetFocus(office, 1, FocusList.Today).Office;
+        office = OfficeDay.SetFocus(office, 2, FocusList.Today).Office;
+        office = OfficeDay.SetFocus(office, 3, FocusList.Tomorrow).Office;
+        office = Done(office, 2);
+
+        var tuesday = OfficeDay.Roll(office, Monday.AddDays(1));
+
+        Assert.Equal([1, 3], OfficeDay.List(tuesday, FocusList.Today).Select(c => c.Number));
+        Assert.Null(tuesday.FindCard(2)!.Focus);
+        Assert.Equal(Monday.AddDays(1), tuesday.Day);
+    }
+
+    [Fact]
+    public void Closing_the_day_sends_what_is_not_done_to_tomorrow()
+    {
+        var office = OfficeDay.SetFocus(Sample() with { Day = Monday }, 1, FocusList.Today).Office;
+
+        var closed = OfficeDay.CloseDay(office);
+
+        Assert.True(closed.DayClosed);
+        Assert.Equal(FocusList.Tomorrow, closed.FindCard(1)!.Focus!.List);
+        Assert.Equal(FocusList.Today, OfficeDay.Roll(closed, Monday.AddDays(1)).FindCard(1)!.Focus!.List);
+    }
+
+    [Fact]
+    public void Later_this_week_is_cleared_on_a_new_week()
+    {
+        var office = OfficeDay.SetFocus(Sample() with { Day = Monday }, 1, FocusList.Week).Office;
+
+        Assert.NotNull(OfficeDay.Roll(office, Monday.AddDays(6)).FindCard(1)!.Focus);
+        Assert.Null(OfficeDay.Roll(office, Monday.AddDays(7)).FindCard(1)!.Focus);
+        Assert.Equal(CardStatus.Todo, OfficeDay.Roll(office, Monday.AddDays(7)).FindCard(1)!.Status);
+    }
+
+    [Fact]
+    public void A_daily_card_comes_back_into_today_after_it_is_done()
+    {
+        var office = OfficeDay.SetRepeat(Sample() with { Day = Monday }, 2, CardRepeat.Daily, Monday).Office;
+        Assert.Equal(FocusList.Today, office.FindCard(2)!.Focus!.List);
+
+        office = Done(office, 2);
+        Assert.Equal(FocusList.Today, office.FindCard(2)!.Focus!.List);
+
+        var tuesday = OfficeDay.Roll(office, Monday.AddDays(1));
+        var card = tuesday.FindCard(2)!;
+        Assert.Equal(CardStatus.Todo, card.Status);
+        Assert.Equal(FocusList.Today, card.Focus!.List);
+        Assert.Null(card.DoneAt);
+    }
+
+    [Fact]
+    public void A_daily_card_not_done_is_not_copied_and_stays_in_today()
+    {
+        var office = OfficeDay.SetRepeat(Sample() with { Day = Monday }, 2, CardRepeat.Daily, Monday).Office;
+
+        var tuesday = OfficeDay.Roll(office, Monday.AddDays(1));
+
+        Assert.Single(tuesday.Cards, c => c.Title == "Second");
+        Assert.Equal(FocusList.Today, tuesday.FindCard(2)!.Focus!.List);
+    }
+
+    [Fact]
+    public void A_weekly_card_comes_first_in_later_this_week_on_Monday()
+    {
+        var office = OfficeDay.SetFocus(Sample() with { Day = Monday }, 1, FocusList.Week).Office;
+        office = OfficeDay.SetRepeat(office, 2, CardRepeat.Weekly, Monday).Office;
+        office = OfficeDay.Skip(office, 2, Monday).Office;
+        Assert.Equal(CardStatus.Backlog, office.FindCard(2)!.Status);
+        Assert.Equal(Monday.AddDays(7), office.FindCard(2)!.RepeatsOn);
+
+        var next = OfficeDay.Roll(office, Monday.AddDays(7));
+
+        Assert.Equal(2, OfficeDay.List(next, FocusList.Week)[0].Number);
+    }
+
+    [Fact]
+    public void Only_the_owner_marks_a_card_as_must()
+    {
+        var office = OfficeDay.SetFocus(Sample(), 1, FocusList.Week).Office;
+
+        Assert.Equal(OfficeRefusal.OwnerOnly, OfficeDay.SetMust(office, 1, true, OfficeActor.AgentOnRequest).Refusal);
+        var must = OfficeDay.SetMust(office, 1, true, OfficeActor.Owner).Office.FindCard(1)!.Focus!;
+        Assert.True(must.Must);
+        Assert.Equal(FocusList.Today, must.List);
+    }
+
+    [Fact]
+    public void Moving_a_promise_that_was_not_kept_is_written_down()
+    {
+        var office = Sample();
+        office = OfficeReleases.Plan(office, 1, RoadmapColumn.ThisMonth, new DateOnly(2026, 10, 5), OfficeActor.Owner).Office;
+        Assert.Equal("2026-10", office.FindRelease(1)!.Month);
+
+        var moved = OfficeReleases.Plan(office, 1, RoadmapColumn.NextMonth, Monday, OfficeActor.Owner).Office.FindRelease(1)!;
+
+        Assert.Equal("2026-12", moved.Month);
+        Assert.Equal(new ReleaseMove { From = "2026-10", To = "2026-12", On = Monday }, Assert.Single(moved.Moves));
+        Assert.Equal(OfficeRefusal.OwnerOnly, OfficeReleases.Plan(office, 1, RoadmapColumn.Later, Monday, OfficeActor.Agent).Refusal);
+    }
+
+    [Fact]
+    public void Archive_takes_cards_out_and_restore_brings_them_to_done()
+    {
+        var book = new OfficeBook(OfficeCards.Block(Sample(), 2, [1]).Office, OfficeArchive.Empty);
+
+        Assert.Equal(OfficeRefusal.OwnerOnly, OfficeArchiving.Archive(book, [1], Now, OfficeActor.Agent).Refusal);
+        var archived = OfficeArchiving.Archive(book, [1], Now, OfficeActor.Owner).Book;
+        Assert.Null(archived.Office.FindCard(1));
+        Assert.Empty(archived.Office.FindCard(2)!.Blocks);
+        Assert.Equal(Now, Assert.Single(archived.Archive.Cards).ArchivedAt);
+
+        var back = OfficeArchiving.Restore(archived, 1).Book;
+        Assert.Equal(CardStatus.Done, back.Office.FindCard(1)!.Status);
+        Assert.Null(back.Office.FindCard(1)!.ArchivedAt);
+        Assert.Empty(back.Archive.Cards);
+
+        Assert.Empty(OfficeArchiving.Delete(archived, 1, OfficeActor.Owner).Book.Archive.Cards);
+    }
+
+    [Fact]
+    public void Archive_search_finds_by_card_or_release_newest_first()
+    {
+        var archive = new OfficeArchive
+        {
+            Cards =
+            [
+                Card(1, "Old one") with { ArchivedAt = Now.AddDays(-40), Release = 1 },
+                Card(2, "New one") with { ArchivedAt = Now },
+                Card(3, "Other") with { ArchivedAt = Now.AddDays(-1) },
+            ],
+        };
+
+        Assert.Equal([2, 3, 1], OfficeArchiving.Search(archive, null, _ => null).Select(c => c.Number));
+        Assert.Equal([2, 1], OfficeArchiving.Search(archive, "ONE", _ => null).Select(c => c.Number));
+        Assert.Equal([1], OfficeArchiving.Search(archive, "cards &", r => r == 1 ? "Cards & Decks" : null).Select(c => c.Number));
+    }
+
+    [Fact]
+    public void A_second_session_does_not_take_the_card_another_one_works_on()
+    {
+        var office = OfficeCards.SetRelease(Sample(), 2, 1, OfficeActor.Owner).Office;
+        office = OfficeSessions.LinkToCard(office, "s1", 1, Now).Office;
+
+        Assert.Equal(OfficeRefusal.TakenBySession, OfficeSessions.LinkToCard(office, "s2", 1, Now).Refusal);
+        office = OfficeSessions.LinkToRelease(office, "s2", 1, Now).Office;
+        Assert.Equal(2, OfficeSessions.NextCard(office, 1, "s2")!.Number);
+        Assert.Equal(1, OfficeSessions.NextCard(office, 1, "s1")!.Number);
+        Assert.Equal((0, 2), OfficeReleases.Progress(office, 1));
+
+        Assert.Null(OfficeSessions.Of(OfficeSessions.KeepOnly(office, new HashSet<string> { "s2" }), "s1"));
+    }
+
+    [Fact]
+    public void Every_environment_gets_its_Office_folder_first_and_keeps_it_bound()
+    {
+        var settings = new EnvironmentSettings(
+        [
+            new AikoEnvironment("Aiko", [@"C:\Users\me\.claude"]) { ProjectFolders = [@"D:\code"] },
+            new AikoEnvironment("Work", [@"C:\Users\me\.claude-work"]) { OfficeFolder = @"E:\office" },
+        ]);
+
+        var (ensured, changed) = OfficeFolders.Ensure(settings, PlatformConventions.Windows, @"C:\Users\me");
+
+        Assert.True(changed);
+        Assert.Equal([@"C:\Users\me\Aiko\office-aiko", @"D:\code"], ensured.Environments[0].ProjectFolders);
+        Assert.Equal([@"E:\office"], ensured.Environments[1].ProjectFolders);
+        Assert.False(OfficeFolders.Ensure(ensured, PlatformConventions.Windows, @"C:\Users\me").Changed);
+
+        Assert.Equal(ensured, EnvironmentEdits.Unbind(ensured, @"E:\office\"));
+        Assert.Equal(ensured, EnvironmentEdits.Bind(ensured, @"E:\office", "Aiko"));
+        Assert.Equal(@"E:\office", EnvironmentSettings.FromJson(ensured.ToJson()).Environments[1].OfficeFolder);
+        Assert.Equal("Work", ProjectBinding.EnvironmentFor(@"E:\office", ensured, @"C:\Users\me")!.Name);
+    }
+
+    [Fact]
+    public void The_Office_folder_is_the_first_group_of_sessions_even_when_empty()
+    {
+        var sessions = Aiko.Core.Terminal.TerminalSessions.Empty.Add("s1", "Aiko", @"D:\code", "code", 1);
+
+        var groups = sessions.Groups("Aiko", pinned: @"C:\Users\me\Aiko\office-aiko");
+
+        Assert.Equal([@"C:\Users\me\Aiko\office-aiko", @"D:\code"], groups.Select(g => g.Folder));
+        Assert.Empty(groups[0].Sessions);
+        Assert.Equal([@"D:\code"], sessions.Groups("Aiko").Select(g => g.Folder));
+    }
+
+    private static OfficeData Sample()
+    {
+        var office = OfficeData.Empty with
+        {
+            Decks = [new OfficeDeck { Code = "AIKO", Name = "Aiko", Icon = "aiko", Color = "indigo" }],
+        };
+        office = OfficeCards.Add(office, "AIKO", "First", Now, OfficeActor.Owner, "Why.\n- [x] One\n- [ ] Two").Office;
+        office = OfficeCards.Add(office, "AIKO", "Second", Now, OfficeActor.Owner).Office;
+        office = OfficeReleases.Add(office, "AIKO", "Aiko: Cards & Decks", "The Office in Aiko.", ["Decks work"], OfficeActor.Owner).Office;
+        return OfficeCards.SetRelease(office, 1, 1, OfficeActor.Owner).Office;
+    }
+
+    private static OfficeData Done(OfficeData office, int number)
+    {
+        var result = OfficeCards.Done(office, number, Now);
+        Assert.True(result.Done);
+        return result.Office;
+    }
+
+    private static OfficeCard Card(int number, string title) =>
+        new() { Number = number, Deck = "AIKO", Title = title, Created = Now };
+}

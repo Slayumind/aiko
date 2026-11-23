@@ -1,0 +1,206 @@
+namespace Aiko.Core.Office;
+
+/// Focus and the day: Today is a promise, Tomorrow a forecast, later this week an intent without a
+/// day (D-492). Repeating cards come into focus by themselves (D-507). Nothing here reads a clock:
+/// the caller passes the date, so every rule is a test.
+public static class OfficeDay
+{
+    /// Takes the card into a focus list, above the card before or at the end. A card from the
+    /// backlog moves to To do: focus is a plan of work.
+    public static OfficeResult SetFocus(OfficeData office, int number, FocusList list, int? before = null)
+    {
+        if (office.FindCard(number) is not { } card)
+        {
+            return OfficeResult.Refused(office, OfficeRefusal.NotFound);
+        }
+
+        if (card.Status == CardStatus.Done)
+        {
+            return OfficeResult.Refused(office, OfficeRefusal.DoneCard);
+        }
+
+        var others = List(office, list).Where(c => c.Number != number).ToList();
+        var at = before is { } above && others.FindIndex(c => c.Number == above) is >= 0 and var index ? index : others.Count;
+        var moved = card with
+        {
+            Status = CardStatus.Todo,
+            Position = card.Status == CardStatus.Todo ? card.Position : OfficeCards.EndOf(office, card.Deck, CardStatus.Todo),
+            Focus = new CardFocus { List = list, Must = list == FocusList.Today && card.Focus?.Must == true },
+        };
+        others.Insert(at, moved);
+        return new OfficeResult(Reorder(office, others), Number: number);
+    }
+
+    public static OfficeResult ClearFocus(OfficeData office, int number) =>
+        office.FindCard(number) is not { } card
+            ? OfficeResult.Refused(office, OfficeRefusal.NotFound)
+            : OfficeCards.Replace(office, card with { Focus = null });
+
+    /// The must mark is the owner's: the agent never sets it (D-484).
+    public static OfficeResult SetMust(OfficeData office, int number, bool must, OfficeActor actor)
+    {
+        if (actor != OfficeActor.Owner)
+        {
+            return OfficeResult.Refused(office, OfficeRefusal.OwnerOnly);
+        }
+
+        if (office.FindCard(number) is not { Focus: { } focus } card)
+        {
+            return OfficeResult.Refused(office, OfficeRefusal.NotFound);
+        }
+
+        return must && focus.List != FocusList.Today
+            ? SetMust(SetFocus(office, number, FocusList.Today).Office, number, must, actor)
+            : OfficeCards.Replace(office, card with { Focus = focus with { Must = must } });
+    }
+
+    /// The cards of one focus list in their order, done ones included.
+    public static IReadOnlyList<OfficeCard> List(OfficeData office, FocusList list) =>
+        office.Cards.Where(c => c.Focus?.List == list).OrderBy(c => c.Focus!.Order).ThenBy(c => c.Number).ToList();
+
+    /// How full the day is: cards taken for today and how many of them are done.
+    public static (int Taken, int Done) Today(OfficeData office)
+    {
+        var today = List(office, FocusList.Today);
+        return (today.Count, today.Count(c => c.Status == CardStatus.Done));
+    }
+
+    /// The owner ends the day: what is not done goes to tomorrow (D-484).
+    public static OfficeData CloseDay(OfficeData office)
+    {
+        var carried = List(office, FocusList.Today).Where(c => c.Status != CardStatus.Done).ToList();
+        var tomorrow = List(office, FocusList.Tomorrow).Concat(carried.Select(c => c with { Focus = c.Focus! with { List = FocusList.Tomorrow } }));
+        return Reorder(office, tomorrow.ToList()) with { DayClosed = true };
+    }
+
+    /// Brings focus to this date. On a new day Tomorrow becomes Today, what was not done today stays
+    /// in Today, done cards leave focus, and on a new week "later this week" is cleared. Then the
+    /// repeating cards whose day has come step in. Safe to call on every read.
+    public static OfficeData Roll(OfficeData office, DateOnly today)
+    {
+        var rolled = office;
+        if (office.Day is { } day && today > day)
+        {
+            var newWeek = WeekStart(today) > WeekStart(day);
+
+            // What was not done stays a promise, ahead of what was planned for the new day.
+            var todayList = List(office, FocusList.Today).Concat(List(office, FocusList.Tomorrow))
+                .Select(card => Shift(card, newWeek))
+                .Where(card => card.Focus is not null)
+                .ToList();
+            var cards = office.Cards.Select(card => Shift(card, newWeek)).ToList();
+            rolled = Reorder(office with { Cards = cards }, todayList) with { DayClosed = false };
+        }
+
+        return Arrive(rolled with { Day = today }, today);
+    }
+
+    /// Skips this time of a repeating card: it leaves focus and comes back next time, with no debt.
+    public static OfficeResult Skip(OfficeData office, int number, DateOnly today)
+    {
+        if (office.FindCard(number) is not { } card)
+        {
+            return OfficeResult.Refused(office, OfficeRefusal.NotFound);
+        }
+
+        return card.Repeat == CardRepeat.None
+            ? OfficeResult.Refused(office, OfficeRefusal.NotRepeating)
+            : OfficeCards.Replace(office, card with
+            {
+                Status = CardStatus.Backlog,
+                Focus = null,
+                DoneAt = null,
+                RepeatsOn = NextRepeat(card.Repeat, today),
+            });
+    }
+
+    /// Turns the repeat on or off. A card that starts repeating comes into focus at once: a daily one
+    /// today, a weekly one this week.
+    public static OfficeResult SetRepeat(OfficeData office, int number, CardRepeat repeat, DateOnly today)
+    {
+        if (office.FindCard(number) is not { } card)
+        {
+            return OfficeResult.Refused(office, OfficeRefusal.NotFound);
+        }
+
+        var changed = card with
+        {
+            Repeat = repeat,
+            RepeatsOn = repeat == CardRepeat.None || card.Repeat == repeat ? card.RepeatsOn
+                : card.Status == CardStatus.Done || card.Focus is not null ? NextRepeat(repeat, today)
+                : today,
+        };
+        if (repeat == CardRepeat.None)
+        {
+            changed = changed with { RepeatsOn = null };
+        }
+
+        return new OfficeResult(Arrive(OfficeCards.Replace(office, changed).Office, today), Number: number);
+    }
+
+    /// The day a repeating card comes back after it was done or skipped on this day.
+    public static DateOnly? NextRepeat(CardRepeat repeat, DateOnly from) => repeat switch
+    {
+        CardRepeat.Daily => from.AddDays(1),
+        CardRepeat.Weekly => WeekStart(from).AddDays(7),
+        _ => null,
+    };
+
+    /// Monday of the week of this date.
+    public static DateOnly WeekStart(DateOnly date) => date.AddDays(-(((int)date.DayOfWeek + 6) % 7));
+
+    private static OfficeCard Shift(OfficeCard card, bool newWeek)
+    {
+        // A repeating card done on an earlier day waits in the backlog for its next time.
+        if (card.Status == CardStatus.Done && card.Repeat != CardRepeat.None && card.RepeatsOn is not null)
+        {
+            return card with { Status = CardStatus.Backlog, DoneAt = null, Focus = null };
+        }
+
+        if (card.Focus is not { } focus)
+        {
+            return card;
+        }
+
+        if (card.Status == CardStatus.Done)
+        {
+            return card with { Focus = null };
+        }
+
+        return focus.List switch
+        {
+            FocusList.Tomorrow => card with { Focus = focus with { List = FocusList.Today } },
+            FocusList.Week when newWeek => card with { Focus = null },
+            _ => card,
+        };
+    }
+
+    /// Repeating cards whose day has come: a daily one joins Today at the end, a weekly one comes
+    /// first in "later this week" (D-507).
+    private static OfficeData Arrive(OfficeData office, DateOnly today)
+    {
+        var due = office.Cards
+            .Where(c => c.Repeat != CardRepeat.None && c.RepeatsOn is { } on && on <= today && c.Status != CardStatus.Done)
+            .OrderBy(c => c.Number)
+            .ToList();
+        foreach (var card in due)
+        {
+            var settled = OfficeCards.Replace(office, card with { RepeatsOn = null }).Office;
+            var list = card.Repeat == CardRepeat.Daily ? FocusList.Today : FocusList.Week;
+            var first = list == FocusList.Week ? List(settled, FocusList.Week).Where(c => c.Number != card.Number).FirstOrDefault()?.Number : null;
+            office = SetFocus(settled, card.Number, list, first).Office;
+        }
+
+        return office;
+    }
+
+    /// Writes the order of one list as 0, 1, 2… for the cards given; other cards stay as they are.
+    private static OfficeData Reorder(OfficeData office, IReadOnlyList<OfficeCard> ordered)
+    {
+        var byNumber = ordered.Select((card, index) => card with { Focus = card.Focus! with { Order = index } })
+            .ToDictionary(c => c.Number);
+        var cards = office.Cards.Select(c => byNumber.TryGetValue(c.Number, out var placed) ? placed : c).ToList();
+        cards.AddRange(byNumber.Values.Where(p => office.Cards.All(c => c.Number != p.Number)));
+        return office with { Cards = cards };
+    }
+}

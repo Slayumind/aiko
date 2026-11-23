@@ -1,0 +1,82 @@
+namespace Aiko.Core.Office;
+
+/// Moves between the Office and its archive. One archive for all decks of an environment (D-470);
+/// archiving and deleting are the owner's word (D-469).
+public static class OfficeArchiving
+{
+    public static OfficeBookResult Archive(OfficeBook book, IReadOnlyList<int> numbers, DateTimeOffset now, OfficeActor actor)
+    {
+        if (actor == OfficeActor.Agent)
+        {
+            return new OfficeBookResult(book, OfficeRefusal.OwnerOnly);
+        }
+
+        if (numbers.Count == 0 || numbers.Any(n => book.Office.FindCard(n) is null))
+        {
+            return new OfficeBookResult(book, OfficeRefusal.NotFound);
+        }
+
+        var office = book.Office;
+        var archived = new List<OfficeCard>();
+        foreach (var number in numbers.Distinct())
+        {
+            archived.Add(office.FindCard(number)! with { ArchivedAt = now, Focus = null });
+            office = OfficeCards.Without(office, number);
+        }
+
+        return new OfficeBookResult(new OfficeBook(office, book.Archive with { Cards = [.. book.Archive.Cards, .. archived] }));
+    }
+
+    /// Brings a card back to the Done column of its deck (D-485). A deck or a release that is gone
+    /// leaves the card in the inbox or without a release.
+    public static OfficeBookResult Restore(OfficeBook book, int number)
+    {
+        if (book.Archive.Cards.FirstOrDefault(c => c.Number == number) is not { } card)
+        {
+            return new OfficeBookResult(book, OfficeRefusal.NotFound);
+        }
+
+        var office = book.Office;
+        var deck = office.FindDeck(card.Deck)?.Code;
+        var release = card.Release is { } r && office.FindRelease(r)?.Deck == deck ? card.Release : null;
+        var back = card with
+        {
+            ArchivedAt = null,
+            Deck = deck,
+            Release = release,
+            Status = CardStatus.Done,
+            DoneAt = card.DoneAt ?? card.ArchivedAt,
+            Position = OfficeCards.EndOf(office, deck, CardStatus.Done),
+        };
+        return new OfficeBookResult(new OfficeBook(
+            office with { Cards = [.. office.Cards, back] },
+            book.Archive with { Cards = book.Archive.Cards.Where(c => c.Number != number).ToList() }));
+    }
+
+    /// Deletes a card from the archive for good, after the dialog in the window (D-485).
+    public static OfficeBookResult Delete(OfficeBook book, int number, OfficeActor actor)
+    {
+        if (actor == OfficeActor.Agent)
+        {
+            return new OfficeBookResult(book, OfficeRefusal.OwnerOnly);
+        }
+
+        return book.Archive.Cards.All(c => c.Number != number)
+            ? new OfficeBookResult(book, OfficeRefusal.NotFound)
+            : new OfficeBookResult(book with { Archive = book.Archive with { Cards = book.Archive.Cards.Where(c => c.Number != number).ToList() } });
+    }
+
+    /// The archive as the window lists it: newest first, found by the title of the card or of its
+    /// release as the person types (D-485).
+    public static IReadOnlyList<OfficeCard> Search(OfficeArchive archive, string? query, Func<int, string?> releaseName)
+    {
+        var text = query?.Trim() ?? "";
+        return archive.Cards
+            .Where(c => text.Length == 0
+                || c.Title.Contains(text, StringComparison.CurrentCultureIgnoreCase)
+                || (c.Release is { } r && releaseName(r) is { } name && name.Contains(text, StringComparison.CurrentCultureIgnoreCase)))
+            .OrderByDescending(c => c.ArchivedAt)
+            .ThenByDescending(c => c.Number)
+            .ToList();
+    }
+}

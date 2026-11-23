@@ -1,0 +1,12 @@
+{
+  "comment": "Copies of the Office: office-YYYY-MM-DD.json and archive-YYYY-MM-DD.json in the backups folder. One copy a day; copies older than 30 days (counting today) are removed. Other files are never touched. available lists the days that can be brought back, newest first, with the archive copy when it is there.",
+  "plans": [
+    { "today": "2026-11-23", "names": [], "make": true, "remove": [] },
+    { "today": "2026-11-23", "names": ["office-2026-11-23.json"], "make": false, "remove": [] },
+    { "today": "2026-11-23", "names": ["office-2026-10-25.json", "office-2026-10-24.json", "archive-2026-10-24.json", "notes.txt", "office-bad.json"], "make": true, "remove": ["office-2026-10-24.json", "archive-2026-10-24.json"] }
+  ],
+  "available": [
+    { "names": ["office-2026-11-20.json", "archive-2026-11-20.json", "office-2026-11-22.json", "archive-2026-11-21.json", "x.json"],
+      "days": [["2026-11-22", "office-2026-11-22.json", null], ["2026-11-20", "office-2026-11-20.json", "archive-2026-11-20.json"]] }
+  ]
+}

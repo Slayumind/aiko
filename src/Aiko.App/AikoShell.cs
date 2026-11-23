@@ -111,6 +111,7 @@ sealed class AikoShell : IDisposable
         else
         {
             StartupChores.RepairOurStatusLines();
+            StartupChores.PrepareOffices();
             OpenThePageShownOnce();
             StartupChores.RefreshPluginsAndCommands();
             Startup.Refresh();
