@@ -74,6 +74,10 @@ static class ClaudeSettingsFile
     public static PatchOutcome SetMemoryPermission(string configDirectory, bool allowed) =>
         Report(configDirectory, InTurn(() => Editor.SetMemoryPermission(configDirectory, allowed)));
 
+    /// The rule that lets the model use the Office tools without a question.
+    public static PatchOutcome SetOfficePermission(string configDirectory, bool allowed) =>
+        Report(configDirectory, InTurn(() => Editor.SetOfficePermission(configDirectory, allowed)));
+
     public static PatchOutcome TidyAfterPluginRemoval(string configDirectory) =>
         Report(configDirectory, InTurn(() => Editor.TidyAfterPluginRemoval(configDirectory)));
 

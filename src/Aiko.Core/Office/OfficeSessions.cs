@@ -61,10 +61,11 @@ public static class OfficeSessions
         office.Sessions.FirstOrDefault(s => s.Card == number);
 
     /// The next card of a release for the agent: first the ones in focus, then in the order of the
-    /// columns, and never one another session works on (D-497).
-    public static OfficeCard? NextCard(OfficeData office, int release, string session) =>
+    /// columns, and never one another session works on (D-497). Skip leaves out one card: on "take
+    /// another one" the agent does not get the card it works on now.
+    public static OfficeCard? NextCard(OfficeData office, int release, string session, int? skip = null) =>
         office.Cards
-            .Where(c => c.Release == release && c.Status != CardStatus.Done)
+            .Where(c => c.Release == release && c.Status != CardStatus.Done && c.Number != skip)
             .Where(c => HolderOf(office, c.Number) is not { } holder || holder.Session == session)
             .OrderBy(c => c.Focus is null ? 1 : 0)
             .ThenBy(c => c.Focus?.List ?? FocusList.Week)
