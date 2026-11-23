@@ -141,7 +141,7 @@ public static class MemoryBridge
     }
 
     /// additionalContext goes to the model; the person does not see it.
-    private static string HookOutput(string hookEvent, string context) =>
+    internal static string HookOutput(string hookEvent, string context) =>
         new JsonObject
         {
             ["hookSpecificOutput"] = new JsonObject

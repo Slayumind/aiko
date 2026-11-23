@@ -10,6 +10,12 @@ public enum BridgeJob
     /// "memory rules|facts|prompt|serve": the three memory hooks and the memory server.
     Memory,
 
+    /// "plugin aiko-office": write the Office plugin and print its folder.
+    OfficePlugin,
+
+    /// "--office-serve" and "--office-start": the Office server and its session start hook.
+    Office,
+
     /// "--session-start": the hook that warns when a command overrode a folder binding.
     SessionStart,
 
@@ -55,6 +61,16 @@ public static class BridgeWork
         if (MemoryBridge.ModeFor(arguments) is not null)
         {
             return BridgeJob.Memory;
+        }
+
+        if (Office.OfficePlugin.IsRequest(arguments))
+        {
+            return BridgeJob.OfficePlugin;
+        }
+
+        if (Office.OfficeBridge.ModeFor(arguments) is not null)
+        {
+            return BridgeJob.Office;
         }
 
         return arguments.Count == 0 ? BridgeJob.StatusLine : arguments[0] switch

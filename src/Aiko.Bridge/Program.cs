@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text;
 using Aiko.Core;
+using Aiko.Core.Office;
 
 // Claude Code runs this on every status line update and waits for its output, so two rules hold
 // above everything else: be quick, and never fail. Whatever goes wrong, the exit code is 0 and
@@ -14,12 +15,24 @@ if (job == BridgeJob.PersonaPlugin)
     return BuildPersonaPlugin();
 }
 
+if (job == BridgeJob.OfficePlugin)
+{
+    return BuildOfficePlugin();
+}
+
 // The memory server talks over stdin for as long as the session lives. Reading the input to its
 // end, as every other job does, would wait for the session to close before the first answer.
 var memoryMode = MemoryBridge.ModeFor(args);
 if (memoryMode == MemoryBridgeMode.Serve)
 {
     return ServeMemory();
+}
+
+// The Office server lives as long as the session too.
+var officeMode = OfficeBridge.ModeFor(args);
+if (officeMode == OfficeBridgeMode.Serve)
+{
+    return ServeOffice();
 }
 
 try
@@ -36,6 +49,9 @@ try
     {
         case BridgeJob.Memory when memoryMode is { } memoryHook:
             AnswerMemoryHook(memoryHook, input);
+            break;
+        case BridgeJob.Office:
+            AnswerOfficeStart(configDirectory, input);
             break;
         case BridgeJob.SessionStart:
             RemindAboutBinding(input);
@@ -223,6 +239,132 @@ static string? AnswerServerLine(string line, string version)
     catch (Exception e) when (e is IOException or UnauthorizedAccessException)
     {
         return MemoryBridge.WriteFailedReply(line);
+    }
+}
+
+/// The environments Aiko knows: the real file, or the copy AIKO_TRY_ENVIRONMENTS names for a
+/// manual run against a copy of an Office.
+static EnvironmentSettings LoadEnvironments() =>
+    EnvironmentSettings.FromJson(ReadIfThere(
+        Environment.GetEnvironmentVariable(OfficeBridge.EnvironmentsFileVariable) is { Length: > 0 } tried
+            ? tried
+            : ThisComputer.Folders.EnvironmentsFile));
+
+/// The environment of the Claude Code folder this session runs in, found the same way as the
+/// status line finds it: by CLAUDE_CONFIG_DIR, or ~\.claude without it.
+static OfficeEnvironments? LocateOffice(string configDirectory) => OfficeBridge.Locate(LoadEnvironments(), configDirectory);
+
+static string ConfigDirectory() =>
+    ClaudeConfigFolder.Resolve(
+        Environment.GetEnvironmentVariable(ClaudeConfigFolder.VariableName),
+        Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+
+/// The session start hook of the Office plugin: a few lines for the model. Nothing at all when
+/// this folder is not an environment with an Office.
+static void AnswerOfficeStart(string configDirectory, string input)
+{
+    if (LocateOffice(configDirectory) is not { } environments || !Directory.Exists(environments.Here.OfficeFolder))
+    {
+        return;
+    }
+
+    var office = OfficeDisk.Read(environments.Here.OfficeFolder!, DateOnly.FromDateTime(DateTime.Now)).Office;
+    WriteOutput(OfficeBridge.StartOutput(office, environments.Here.Name, OfficeBridge.FolderIn(input)));
+}
+
+/// The MCP server with the Office tools: one JSON-RPC message per line, until Claude Code closes
+/// the input. The Office is read again for every call under its lock, because the window and
+/// the sessions of both environments change it too.
+static int ServeOffice()
+{
+    using var stdin = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false));
+    using var stdout = Console.OpenStandardOutput();
+    var version = typeof(OfficeServer).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
+    var session = OfficeBridge.SessionId(Environment.GetEnvironmentVariable(Aiko.Core.Terminal.TerminalEvent.SessionVariable));
+
+    while (stdin.ReadLine() is { } line)
+    {
+        if (string.IsNullOrWhiteSpace(line) || AnswerOfficeLine(line, version, session) is not { } reply)
+        {
+            continue;
+        }
+
+        stdout.Write(Encoding.UTF8.GetBytes(reply + "\n"));
+        stdout.Flush();
+    }
+
+    return 0;
+}
+
+static string? AnswerOfficeLine(string line, string version, string? session)
+{
+    var now = DateTimeOffset.Now;
+    var today = DateOnly.FromDateTime(now.DateTime);
+    var empty = new OfficeServerInput(new OfficeBook(OfficeData.Empty, OfficeArchive.Empty), now, version, "", session, Environment.CurrentDirectory);
+    if (!OfficeServer.ReadsOffice(line))
+    {
+        return OfficeServer.Answer(line, empty).Line;
+    }
+
+    try
+    {
+        if (LocateOffice(ConfigDirectory()) is not { } environments || !Directory.Exists(environments.Here.OfficeFolder))
+        {
+            return OfficeServer.NoOfficeReply(line);
+        }
+
+        var input = empty with { Environment = environments.Here.Name, Other = () => ReadOtherOffice(environments.Other, today) };
+        return OfficeDisk.Change(environments.Here.OfficeFolder!, today, book =>
+        {
+            var reply = OfficeServer.Answer(line, input with { Book = book });
+            return (reply.Book, reply.Line);
+        });
+    }
+    catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+    {
+        return OfficeServer.WriteFailedReply(line);
+    }
+}
+
+/// The Office of the other environment, only read: the day plan and the shared norm need it.
+static DayPlanOffice? ReadOtherOffice(AikoEnvironment? other, DateOnly today)
+{
+    try
+    {
+        return other?.OfficeFolder is { } folder && Directory.Exists(folder)
+            ? new DayPlanOffice(other.Name, OfficeDisk.Read(folder, today).Office, Here: false)
+            : null;
+    }
+    catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+    {
+        return null;
+    }
+}
+
+/// The Office plugin for the environment of this run, the same way as the persona plugin.
+static int BuildOfficePlugin()
+{
+    try
+    {
+        var configDirectory = ConfigDirectory();
+        var bridge = Environment.ProcessPath ?? throw new InvalidOperationException("the bridge does not know its own path");
+
+        var files = OfficePlugin.Files(bridge);
+        var hash = PersonaPlugin.ContentHash(files);
+        var folder = OfficePlugin.VersionFolder(ThisComputer.Folders, configDirectory, hash);
+        if (!Directory.Exists(folder))
+        {
+            WritePluginFolder(folder, files);
+        }
+
+        ClearOldPluginFolders(Path.GetDirectoryName(folder)!, hash);
+        WriteOutput(folder + "\n");
+        return 0;
+    }
+    catch (Exception e)
+    {
+        Console.Error.WriteLine($"Aiko could not build the Office plugin: {e.Message}");
+        return 1;
     }
 }
 
