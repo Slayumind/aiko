@@ -73,6 +73,13 @@ static class Program
             return;
         }
 
+        // The window of one card from an Office folder (OfficeCardSnapshot).
+        if (args is ["--snapshot-office-card", ..])
+        {
+            Environment.Exit(OfficeCardSnapshot.Run(args));
+            return;
+        }
+
         // One screen of the Office from an Office folder (OfficeSnapshot).
         if (args is ["--snapshot-office", ..])
         {

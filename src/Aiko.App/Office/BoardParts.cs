@@ -11,7 +11,7 @@ namespace Aiko.App;
 
 /// The parts of the Office screens with columns, Focus and Roadmap: the top line with its crumb,
 /// the icon buttons, the chip, the mark of a deck and the columns with their thin lines.
-static class OfficeBoard
+static class BoardParts
 {
     private static readonly ResourceDictionary Controls = new()
     {
