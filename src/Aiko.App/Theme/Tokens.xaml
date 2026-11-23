@@ -51,6 +51,24 @@
   <!-- Hover lightens whatever is under it by this much, as a layer that fades in. -->
   <SolidColorBrush x:Key="HoverLayer" Color="#12FFFFFF" />
 
+  <!-- The line between rows of a long table, quieter than a hairline: a thousand rows of the
+       archive must not turn into stripes. -->
+  <SolidColorBrush x:Key="RowLine" Color="#0DFFFFFF" />
+
+  <!-- The colours of decks (D-476). Muted and Ink are the two others of the thirteen. Never used
+       for a status. -->
+  <SolidColorBrush x:Key="DeckCoral" Color="#FFFF8270" />
+  <SolidColorBrush x:Key="DeckOlive" Color="#FFAFB15B" />
+  <SolidColorBrush x:Key="DeckLime" Color="#FFAFE773" />
+  <SolidColorBrush x:Key="DeckTeal" Color="#FF24DCC3" />
+  <SolidColorBrush x:Key="DeckCyan" Color="#FF00D3F2" />
+  <SolidColorBrush x:Key="DeckSky" Color="#FF11A9F6" />
+  <SolidColorBrush x:Key="DeckSteel" Color="#FF89B1CD" />
+  <SolidColorBrush x:Key="DeckIndigo" Color="#FF6494F2" />
+  <SolidColorBrush x:Key="DeckOrchid" Color="#FFD477CD" />
+  <SolidColorBrush x:Key="DeckLavender" Color="#FFF7BCF0" />
+  <SolidColorBrush x:Key="DeckRose" Color="#FFEB709B" />
+
   <!-- The tone of the glass of the landing strip over its blurred picture. -->
   <SolidColorBrush x:Key="GlassTint" Color="#0D171717" />
 
