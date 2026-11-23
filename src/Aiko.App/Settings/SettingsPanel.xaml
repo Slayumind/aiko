@@ -22,6 +22,9 @@
     </Grid.ColumnDefinitions>
 
     <DockPanel Margin="0,12,0,10">
+      <!-- The credit the icon licence asks for (D-504). A click opens the Uicons page. -->
+      <TextBlock x:Name="IconsCredit" DockPanel.Dock="Bottom" Style="{StaticResource RowNote}" Margin="18,2,18,0"
+                 Cursor="Hand" MouseLeftButtonUp="OnIconsCredit" />
       <TextBlock x:Name="VersionLine" DockPanel.Dock="Bottom" Style="{StaticResource RowNote}" Margin="18,8,18,0" />
       <StackPanel x:Name="Nav" />
     </DockPanel>

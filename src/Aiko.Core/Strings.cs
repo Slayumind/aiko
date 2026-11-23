@@ -33,6 +33,7 @@ public static class Strings
     public static readonly IReadOnlyDictionary<string, (string English, string Russian)> Table =
         new Dictionary<string, (string English, string Russian)>
         {
+            ["IconsCredit"] = ("Uicons by Flaticon", "Uicons by Flaticon"),
             ["TerminalLimitMark"] = ("limit {0}%", "лимит {0}%"),
             ["SwitchOff"] = ("Off", "Выкл"),
             ["SwitchOn"] = ("On", "Вкл"),
@@ -563,6 +564,9 @@ public static class Strings
 
     public static string Get(string key) =>
         Table.TryGetValue(key, out var pair) ? (Language == StringLanguage.Russian ? pair.Russian : pair.English) : key;
+
+    /// Uicons by Flaticon
+    public static string IconsCredit => Get("IconsCredit");
 
     /// limit {0}%
     public static string TerminalLimitMark => Get("TerminalLimitMark");

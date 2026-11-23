@@ -43,6 +43,7 @@ public partial class SettingsPanel : UserControl
         FitInWindow();
 
         VersionLine.Text = $"Aiko {AppVersion.WithCommit()}";
+        IconsCredit.Text = Strings.IconsCredit;
 
         _editor.Changed += OnEnvironmentsChanged;
         _page = page ?? EnvironmentPage(0) ?? ChecklistPageKey;
@@ -108,6 +109,21 @@ public partial class SettingsPanel : UserControl
             : settings.Environments.Where(e => e != first).Prepend(first);
     }
 
+    /// Where the icon credit leads: the page of the icon set (D-504).
+    private const string IconsPage = "https://www.flaticon.com/uicons";
+
+    private void OnIconsCredit(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(IconsPage) { UseShellExecute = true });
+        }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            // No browser to open the page with: the credit stays readable as text.
+        }
+    }
+
     // ---- the frame ----
 
     /// The width of the page column in the window: the pages were made for a window 720 wide, and a
@@ -134,6 +150,7 @@ public partial class SettingsPanel : UserControl
             Nav.Visibility = Visibility.Collapsed;
             NavLine.Visibility = Visibility.Collapsed;
             VersionLine.Visibility = Visibility.Collapsed;
+            IconsCredit.Visibility = Visibility.Collapsed;
             PageHost.Width = 520;
             PageHost.HorizontalAlignment = HorizontalAlignment.Center;
             PageHost.Margin = new Thickness(20, 48, 20, 32);

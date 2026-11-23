@@ -40,6 +40,7 @@ public enum Strings {
     }
 
     public static let table: [String: (english: String, russian: String)] = [
+        "IconsCredit": ("Uicons by Flaticon", "Uicons by Flaticon"),
         "TerminalLimitMark": ("limit {0}%", "лимит {0}%"),
         "SwitchOff": ("Off", "Выкл"),
         "SwitchOn": ("On", "Вкл"),
@@ -567,6 +568,9 @@ public enum Strings {
         "VoiceCloudNoMoney": ("The OpenAI account is out of money.", "На счёте OpenAI кончились деньги."),
         "VoiceCloudBusy": ("OpenAI asks to wait a minute.", "OpenAI просит подождать минуту."),
     ]
+
+    /// Uicons by Flaticon
+    public static var iconsCredit: String { Strings.get("IconsCredit") }
 
     /// limit {0}%
     public static var terminalLimitMark: String { Strings.get("TerminalLimitMark") }
