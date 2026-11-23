@@ -562,6 +562,73 @@ public static class Strings
             ["VoiceCloudBusy"] = ("OpenAI asks to wait a minute.", "OpenAI просит подождать минуту."),
             ["Office"] = ("Office", "Офис"),
             ["OfficeCloseTip"] = ("Close the Office · Esc", "Закрыть Офис · Esc"),
+            ["OfficeColumnBacklog"] = ("Backlog", "Бэклог"),
+            ["OfficeColumnTodo"] = ("To do", "Сделать"),
+            ["OfficeColumnDone"] = ("Done", "Готово"),
+            ["OfficeNoRelease"] = ("No release", "Без релиза"),
+            ["OfficeNoGoal"] = ("No goal", "Без цели"),
+            ["OfficeGoalChip"] = ("goal", "цель"),
+            ["OfficeNewCard"] = ("New card", "Новая карточка"),
+            ["OfficeDeckCrumb"] = ("Decks", "Колоды"),
+            ["OfficeDeckArchiveTip"] = ("Archive", "Архив"),
+            ["OfficeTypeTask"] = ("task", "задача"),
+            ["OfficeTypeDebt"] = ("debt", "долг"),
+            ["OfficeTypeIdea"] = ("idea", "идея"),
+            ["OfficeTypeBlocker"] = ("blocker", "блокер"),
+            ["OfficeBlockedMark"] = ("waits for a blocker", "ждёт блокер"),
+            ["OfficeInSession"] = ("now in the session «{0}»", "сейчас в сессии «{0}»"),
+            ["OfficeDoneRefused"] = ("Done needs the whole checklist closed. {0} left: tick them or delete them.", "Готово — когда закрыт весь чек-лист. Осталось пунктов: {0}. Отметь их или удали."),
+            ["OfficeStatusBacklog"] = ("backlog", "бэклог"),
+            ["OfficeStatusTodo"] = ("to do", "сделать"),
+            ["OfficeStatusDone"] = ("done", "готово"),
+            ["OfficeFocusNone"] = ("not taken", "не взята"),
+            ["OfficeFocusToday"] = ("today", "сегодня"),
+            ["OfficeFocusTomorrow"] = ("tomorrow", "завтра"),
+            ["OfficeFocusWeek"] = ("later this week", "позже на неделе"),
+            ["OfficeMenuToday"] = ("Focus: Today", "Фокус: «Сегодня»"),
+            ["OfficeMenuTomorrow"] = ("Focus: Tomorrow", "Фокус: «Завтра»"),
+            ["OfficeMenuWeek"] = ("Focus: Later this week", "Фокус: «Позже на неделе»"),
+            ["OfficeMenuUnfocus"] = ("Out of focus", "Убрать из фокуса"),
+            ["OfficeMenuOpen"] = ("Open", "Открыть"),
+            ["OfficeChipStatus"] = ("status", "статус"),
+            ["OfficeChipType"] = ("type", "тип"),
+            ["OfficeChipRelease"] = ("release", "релиз"),
+            ["OfficeChipGoal"] = ("goal", "цель"),
+            ["OfficeChipFocus"] = ("focus", "фокус"),
+            ["OfficeChipRepeat"] = ("repeat", "повтор"),
+            ["OfficeChipNoRelease"] = ("no release", "без релиза"),
+            ["OfficeChipNoGoal"] = ("no goal", "без цели"),
+            ["OfficeRepeatNone"] = ("don't repeat", "не повторять"),
+            ["OfficeRepeatDaily"] = ("every day", "каждый день"),
+            ["OfficeRepeatWeekly"] = ("once a week", "раз в неделю"),
+            ["OfficeRepeatSkip"] = ("skip this time", "пропустить этот раз"),
+            ["OfficeRepeatAgainDay"] = ("again on {0}", "снова {0}"),
+            ["OfficeRepeatAgainWeek"] = ("again in the week of {0} – {1}", "снова на неделе {0} – {1}"),
+            ["OfficeChecklistCount"] = ("checklist {0} of {1}", "чек-лист {0} из {1}"),
+            ["OfficeChecklistNew"] = ("New item", "Новый пункт"),
+            ["OfficeChecklistDelete"] = ("Delete item", "Удалить пункт"),
+            ["OfficeComments"] = ("comments · {0}", "комментарии · {0}"),
+            ["OfficeCommentField"] = ("Comment", "Комментарий"),
+            ["OfficeCommentSend"] = ("Send", "Отправить"),
+            ["OfficeCommentAgent"] = ("agent", "агент"),
+            ["OfficeCommentOwner"] = ("you", "ты"),
+            ["OfficeToday"] = ("today, {0}", "сегодня, {0}"),
+            ["OfficeYesterday"] = ("yesterday, {0}", "вчера, {0}"),
+            ["OfficeCardDoneTip"] = ("Done", "Готово"),
+            ["OfficeCardUndoneTip"] = ("Back to To do", "Вернуть в «Сделать»"),
+            ["OfficeCardFocusTip"] = ("Focus for today", "В фокус на сегодня"),
+            ["OfficeCardUnfocusTip"] = ("Out of focus", "Убрать из фокуса"),
+            ["OfficeCardSessionTip"] = ("Start a session for this card", "Начать сессию по карточке"),
+            ["OfficeCardArchiveTip"] = ("Archive", "В архив"),
+            ["OfficeCardDeleteTip"] = ("Delete", "Удалить"),
+            ["OfficeCardCloseTip"] = ("Close · Esc", "Закрыть · Esc"),
+            ["OfficeCardDeleteTitle"] = ("Delete this card?", "Удалить карточку?"),
+            ["OfficeCardDeleteBody"] = ("“{0}” from the {1} deck goes away. You can't get it back.", "«{0}» из колоды {1} исчезнет. Вернуть её будет нельзя."),
+            ["OfficeCardDeleteBodyInbox"] = ("“{0}” goes away. You can't get it back.", "«{0}» исчезнет. Вернуть её будет нельзя."),
+            ["OfficeCardDeleteConfirm"] = ("Delete", "Удалить"),
+            ["OfficeInbox"] = ("Inbox", "Входящие"),
+            ["OfficeCardDescription"] = ("Description", "Описание"),
+            ["OfficeRepeatOff"] = ("no", "нет"),
         };
 
     public static string Get(string key) =>
@@ -2153,4 +2220,205 @@ public static class Strings
 
     /// Close the Office · Esc
     public static string OfficeCloseTip => Get("OfficeCloseTip");
+
+    /// Backlog
+    public static string OfficeColumnBacklog => Get("OfficeColumnBacklog");
+
+    /// To do
+    public static string OfficeColumnTodo => Get("OfficeColumnTodo");
+
+    /// Done
+    public static string OfficeColumnDone => Get("OfficeColumnDone");
+
+    /// No release
+    public static string OfficeNoRelease => Get("OfficeNoRelease");
+
+    /// No goal
+    public static string OfficeNoGoal => Get("OfficeNoGoal");
+
+    /// goal
+    public static string OfficeGoalChip => Get("OfficeGoalChip");
+
+    /// New card
+    public static string OfficeNewCard => Get("OfficeNewCard");
+
+    /// Decks
+    public static string OfficeDeckCrumb => Get("OfficeDeckCrumb");
+
+    /// Archive
+    public static string OfficeDeckArchiveTip => Get("OfficeDeckArchiveTip");
+
+    /// task
+    public static string OfficeTypeTask => Get("OfficeTypeTask");
+
+    /// debt
+    public static string OfficeTypeDebt => Get("OfficeTypeDebt");
+
+    /// idea
+    public static string OfficeTypeIdea => Get("OfficeTypeIdea");
+
+    /// blocker
+    public static string OfficeTypeBlocker => Get("OfficeTypeBlocker");
+
+    /// waits for a blocker
+    public static string OfficeBlockedMark => Get("OfficeBlockedMark");
+
+    /// now in the session «{0}»
+    public static string OfficeInSession => Get("OfficeInSession");
+
+    /// Done needs the whole checklist closed. {0} left: tick them or delete them.
+    public static string OfficeDoneRefused => Get("OfficeDoneRefused");
+
+    /// backlog
+    public static string OfficeStatusBacklog => Get("OfficeStatusBacklog");
+
+    /// to do
+    public static string OfficeStatusTodo => Get("OfficeStatusTodo");
+
+    /// done
+    public static string OfficeStatusDone => Get("OfficeStatusDone");
+
+    /// not taken
+    public static string OfficeFocusNone => Get("OfficeFocusNone");
+
+    /// today
+    public static string OfficeFocusToday => Get("OfficeFocusToday");
+
+    /// tomorrow
+    public static string OfficeFocusTomorrow => Get("OfficeFocusTomorrow");
+
+    /// later this week
+    public static string OfficeFocusWeek => Get("OfficeFocusWeek");
+
+    /// Focus: Today
+    public static string OfficeMenuToday => Get("OfficeMenuToday");
+
+    /// Focus: Tomorrow
+    public static string OfficeMenuTomorrow => Get("OfficeMenuTomorrow");
+
+    /// Focus: Later this week
+    public static string OfficeMenuWeek => Get("OfficeMenuWeek");
+
+    /// Out of focus
+    public static string OfficeMenuUnfocus => Get("OfficeMenuUnfocus");
+
+    /// Open
+    public static string OfficeMenuOpen => Get("OfficeMenuOpen");
+
+    /// status
+    public static string OfficeChipStatus => Get("OfficeChipStatus");
+
+    /// type
+    public static string OfficeChipType => Get("OfficeChipType");
+
+    /// release
+    public static string OfficeChipRelease => Get("OfficeChipRelease");
+
+    /// goal
+    public static string OfficeChipGoal => Get("OfficeChipGoal");
+
+    /// focus
+    public static string OfficeChipFocus => Get("OfficeChipFocus");
+
+    /// repeat
+    public static string OfficeChipRepeat => Get("OfficeChipRepeat");
+
+    /// no release
+    public static string OfficeChipNoRelease => Get("OfficeChipNoRelease");
+
+    /// no goal
+    public static string OfficeChipNoGoal => Get("OfficeChipNoGoal");
+
+    /// don't repeat
+    public static string OfficeRepeatNone => Get("OfficeRepeatNone");
+
+    /// every day
+    public static string OfficeRepeatDaily => Get("OfficeRepeatDaily");
+
+    /// once a week
+    public static string OfficeRepeatWeekly => Get("OfficeRepeatWeekly");
+
+    /// skip this time
+    public static string OfficeRepeatSkip => Get("OfficeRepeatSkip");
+
+    /// again on {0}
+    public static string OfficeRepeatAgainDay => Get("OfficeRepeatAgainDay");
+
+    /// again in the week of {0} – {1}
+    public static string OfficeRepeatAgainWeek => Get("OfficeRepeatAgainWeek");
+
+    /// checklist {0} of {1}
+    public static string OfficeChecklistCount => Get("OfficeChecklistCount");
+
+    /// New item
+    public static string OfficeChecklistNew => Get("OfficeChecklistNew");
+
+    /// Delete item
+    public static string OfficeChecklistDelete => Get("OfficeChecklistDelete");
+
+    /// comments · {0}
+    public static string OfficeComments => Get("OfficeComments");
+
+    /// Comment
+    public static string OfficeCommentField => Get("OfficeCommentField");
+
+    /// Send
+    public static string OfficeCommentSend => Get("OfficeCommentSend");
+
+    /// agent
+    public static string OfficeCommentAgent => Get("OfficeCommentAgent");
+
+    /// you
+    public static string OfficeCommentOwner => Get("OfficeCommentOwner");
+
+    /// today, {0}
+    public static string OfficeToday => Get("OfficeToday");
+
+    /// yesterday, {0}
+    public static string OfficeYesterday => Get("OfficeYesterday");
+
+    /// Done
+    public static string OfficeCardDoneTip => Get("OfficeCardDoneTip");
+
+    /// Back to To do
+    public static string OfficeCardUndoneTip => Get("OfficeCardUndoneTip");
+
+    /// Focus for today
+    public static string OfficeCardFocusTip => Get("OfficeCardFocusTip");
+
+    /// Out of focus
+    public static string OfficeCardUnfocusTip => Get("OfficeCardUnfocusTip");
+
+    /// Start a session for this card
+    public static string OfficeCardSessionTip => Get("OfficeCardSessionTip");
+
+    /// Archive
+    public static string OfficeCardArchiveTip => Get("OfficeCardArchiveTip");
+
+    /// Delete
+    public static string OfficeCardDeleteTip => Get("OfficeCardDeleteTip");
+
+    /// Close · Esc
+    public static string OfficeCardCloseTip => Get("OfficeCardCloseTip");
+
+    /// Delete this card?
+    public static string OfficeCardDeleteTitle => Get("OfficeCardDeleteTitle");
+
+    /// “{0}” from the {1} deck goes away. You can't get it back.
+    public static string OfficeCardDeleteBody => Get("OfficeCardDeleteBody");
+
+    /// “{0}” goes away. You can't get it back.
+    public static string OfficeCardDeleteBodyInbox => Get("OfficeCardDeleteBodyInbox");
+
+    /// Delete
+    public static string OfficeCardDeleteConfirm => Get("OfficeCardDeleteConfirm");
+
+    /// Inbox
+    public static string OfficeInbox => Get("OfficeInbox");
+
+    /// Description
+    public static string OfficeCardDescription => Get("OfficeCardDescription");
+
+    /// no
+    public static string OfficeRepeatOff => Get("OfficeRepeatOff");
 }

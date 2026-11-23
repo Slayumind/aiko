@@ -3731,5 +3731,474 @@
       "Close the Office · Esc",
       "Закрыть Офис · Esc"
     ]
+  ],
+  [
+    "OfficeColumnBacklog",
+    [
+      "Backlog",
+      "Бэклог"
+    ]
+  ],
+  [
+    "OfficeColumnTodo",
+    [
+      "To do",
+      "Сделать"
+    ]
+  ],
+  [
+    "OfficeColumnDone",
+    [
+      "Done",
+      "Готово"
+    ]
+  ],
+  [
+    "OfficeNoRelease",
+    [
+      "No release",
+      "Без релиза"
+    ]
+  ],
+  [
+    "OfficeNoGoal",
+    [
+      "No goal",
+      "Без цели"
+    ]
+  ],
+  [
+    "OfficeGoalChip",
+    [
+      "goal",
+      "цель"
+    ]
+  ],
+  [
+    "OfficeNewCard",
+    [
+      "New card",
+      "Новая карточка"
+    ]
+  ],
+  [
+    "OfficeDeckCrumb",
+    [
+      "Decks",
+      "Колоды"
+    ]
+  ],
+  [
+    "OfficeDeckArchiveTip",
+    [
+      "Archive",
+      "Архив"
+    ]
+  ],
+  [
+    "OfficeTypeTask",
+    [
+      "task",
+      "задача"
+    ]
+  ],
+  [
+    "OfficeTypeDebt",
+    [
+      "debt",
+      "долг"
+    ]
+  ],
+  [
+    "OfficeTypeIdea",
+    [
+      "idea",
+      "идея"
+    ]
+  ],
+  [
+    "OfficeTypeBlocker",
+    [
+      "blocker",
+      "блокер"
+    ]
+  ],
+  [
+    "OfficeBlockedMark",
+    [
+      "waits for a blocker",
+      "ждёт блокер"
+    ]
+  ],
+  [
+    "OfficeInSession",
+    [
+      "now in the session «{0}»",
+      "сейчас в сессии «{0}»"
+    ]
+  ],
+  [
+    "OfficeDoneRefused",
+    [
+      "Done needs the whole checklist closed. {0} left: tick them or delete them.",
+      "Готово — когда закрыт весь чек-лист. Осталось пунктов: {0}. Отметь их или удали."
+    ]
+  ],
+  [
+    "OfficeStatusBacklog",
+    [
+      "backlog",
+      "бэклог"
+    ]
+  ],
+  [
+    "OfficeStatusTodo",
+    [
+      "to do",
+      "сделать"
+    ]
+  ],
+  [
+    "OfficeStatusDone",
+    [
+      "done",
+      "готово"
+    ]
+  ],
+  [
+    "OfficeFocusNone",
+    [
+      "not taken",
+      "не взята"
+    ]
+  ],
+  [
+    "OfficeFocusToday",
+    [
+      "today",
+      "сегодня"
+    ]
+  ],
+  [
+    "OfficeFocusTomorrow",
+    [
+      "tomorrow",
+      "завтра"
+    ]
+  ],
+  [
+    "OfficeFocusWeek",
+    [
+      "later this week",
+      "позже на неделе"
+    ]
+  ],
+  [
+    "OfficeMenuToday",
+    [
+      "Focus: Today",
+      "Фокус: «Сегодня»"
+    ]
+  ],
+  [
+    "OfficeMenuTomorrow",
+    [
+      "Focus: Tomorrow",
+      "Фокус: «Завтра»"
+    ]
+  ],
+  [
+    "OfficeMenuWeek",
+    [
+      "Focus: Later this week",
+      "Фокус: «Позже на неделе»"
+    ]
+  ],
+  [
+    "OfficeMenuUnfocus",
+    [
+      "Out of focus",
+      "Убрать из фокуса"
+    ]
+  ],
+  [
+    "OfficeMenuOpen",
+    [
+      "Open",
+      "Открыть"
+    ]
+  ],
+  [
+    "OfficeChipStatus",
+    [
+      "status",
+      "статус"
+    ]
+  ],
+  [
+    "OfficeChipType",
+    [
+      "type",
+      "тип"
+    ]
+  ],
+  [
+    "OfficeChipRelease",
+    [
+      "release",
+      "релиз"
+    ]
+  ],
+  [
+    "OfficeChipGoal",
+    [
+      "goal",
+      "цель"
+    ]
+  ],
+  [
+    "OfficeChipFocus",
+    [
+      "focus",
+      "фокус"
+    ]
+  ],
+  [
+    "OfficeChipRepeat",
+    [
+      "repeat",
+      "повтор"
+    ]
+  ],
+  [
+    "OfficeChipNoRelease",
+    [
+      "no release",
+      "без релиза"
+    ]
+  ],
+  [
+    "OfficeChipNoGoal",
+    [
+      "no goal",
+      "без цели"
+    ]
+  ],
+  [
+    "OfficeRepeatNone",
+    [
+      "don't repeat",
+      "не повторять"
+    ]
+  ],
+  [
+    "OfficeRepeatDaily",
+    [
+      "every day",
+      "каждый день"
+    ]
+  ],
+  [
+    "OfficeRepeatWeekly",
+    [
+      "once a week",
+      "раз в неделю"
+    ]
+  ],
+  [
+    "OfficeRepeatSkip",
+    [
+      "skip this time",
+      "пропустить этот раз"
+    ]
+  ],
+  [
+    "OfficeRepeatAgainDay",
+    [
+      "again on {0}",
+      "снова {0}"
+    ]
+  ],
+  [
+    "OfficeRepeatAgainWeek",
+    [
+      "again in the week of {0} – {1}",
+      "снова на неделе {0} – {1}"
+    ]
+  ],
+  [
+    "OfficeChecklistCount",
+    [
+      "checklist {0} of {1}",
+      "чек-лист {0} из {1}"
+    ]
+  ],
+  [
+    "OfficeChecklistNew",
+    [
+      "New item",
+      "Новый пункт"
+    ]
+  ],
+  [
+    "OfficeChecklistDelete",
+    [
+      "Delete item",
+      "Удалить пункт"
+    ]
+  ],
+  [
+    "OfficeComments",
+    [
+      "comments · {0}",
+      "комментарии · {0}"
+    ]
+  ],
+  [
+    "OfficeCommentField",
+    [
+      "Comment",
+      "Комментарий"
+    ]
+  ],
+  [
+    "OfficeCommentSend",
+    [
+      "Send",
+      "Отправить"
+    ]
+  ],
+  [
+    "OfficeCommentAgent",
+    [
+      "agent",
+      "агент"
+    ]
+  ],
+  [
+    "OfficeCommentOwner",
+    [
+      "you",
+      "ты"
+    ]
+  ],
+  [
+    "OfficeToday",
+    [
+      "today, {0}",
+      "сегодня, {0}"
+    ]
+  ],
+  [
+    "OfficeYesterday",
+    [
+      "yesterday, {0}",
+      "вчера, {0}"
+    ]
+  ],
+  [
+    "OfficeCardDoneTip",
+    [
+      "Done",
+      "Готово"
+    ]
+  ],
+  [
+    "OfficeCardUndoneTip",
+    [
+      "Back to To do",
+      "Вернуть в «Сделать»"
+    ]
+  ],
+  [
+    "OfficeCardFocusTip",
+    [
+      "Focus for today",
+      "В фокус на сегодня"
+    ]
+  ],
+  [
+    "OfficeCardUnfocusTip",
+    [
+      "Out of focus",
+      "Убрать из фокуса"
+    ]
+  ],
+  [
+    "OfficeCardSessionTip",
+    [
+      "Start a session for this card",
+      "Начать сессию по карточке"
+    ]
+  ],
+  [
+    "OfficeCardArchiveTip",
+    [
+      "Archive",
+      "В архив"
+    ]
+  ],
+  [
+    "OfficeCardDeleteTip",
+    [
+      "Delete",
+      "Удалить"
+    ]
+  ],
+  [
+    "OfficeCardCloseTip",
+    [
+      "Close · Esc",
+      "Закрыть · Esc"
+    ]
+  ],
+  [
+    "OfficeCardDeleteTitle",
+    [
+      "Delete this card?",
+      "Удалить карточку?"
+    ]
+  ],
+  [
+    "OfficeCardDeleteBody",
+    [
+      "“{0}” from the {1} deck goes away. You can't get it back.",
+      "«{0}» из колоды {1} исчезнет. Вернуть её будет нельзя."
+    ]
+  ],
+  [
+    "OfficeCardDeleteBodyInbox",
+    [
+      "“{0}” goes away. You can't get it back.",
+      "«{0}» исчезнет. Вернуть её будет нельзя."
+    ]
+  ],
+  [
+    "OfficeCardDeleteConfirm",
+    [
+      "Delete",
+      "Удалить"
+    ]
+  ],
+  [
+    "OfficeInbox",
+    [
+      "Inbox",
+      "Входящие"
+    ]
+  ],
+  [
+    "OfficeCardDescription",
+    [
+      "Description",
+      "Описание"
+    ]
+  ],
+  [
+    "OfficeRepeatOff",
+    [
+      "no",
+      "нет"
+    ]
   ]
 ]

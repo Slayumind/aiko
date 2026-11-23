@@ -569,6 +569,73 @@ public enum Strings {
         "VoiceCloudBusy": ("OpenAI asks to wait a minute.", "OpenAI просит подождать минуту."),
         "Office": ("Office", "Офис"),
         "OfficeCloseTip": ("Close the Office · Esc", "Закрыть Офис · Esc"),
+        "OfficeColumnBacklog": ("Backlog", "Бэклог"),
+        "OfficeColumnTodo": ("To do", "Сделать"),
+        "OfficeColumnDone": ("Done", "Готово"),
+        "OfficeNoRelease": ("No release", "Без релиза"),
+        "OfficeNoGoal": ("No goal", "Без цели"),
+        "OfficeGoalChip": ("goal", "цель"),
+        "OfficeNewCard": ("New card", "Новая карточка"),
+        "OfficeDeckCrumb": ("Decks", "Колоды"),
+        "OfficeDeckArchiveTip": ("Archive", "Архив"),
+        "OfficeTypeTask": ("task", "задача"),
+        "OfficeTypeDebt": ("debt", "долг"),
+        "OfficeTypeIdea": ("idea", "идея"),
+        "OfficeTypeBlocker": ("blocker", "блокер"),
+        "OfficeBlockedMark": ("waits for a blocker", "ждёт блокер"),
+        "OfficeInSession": ("now in the session «{0}»", "сейчас в сессии «{0}»"),
+        "OfficeDoneRefused": ("Done needs the whole checklist closed. {0} left: tick them or delete them.", "Готово — когда закрыт весь чек-лист. Осталось пунктов: {0}. Отметь их или удали."),
+        "OfficeStatusBacklog": ("backlog", "бэклог"),
+        "OfficeStatusTodo": ("to do", "сделать"),
+        "OfficeStatusDone": ("done", "готово"),
+        "OfficeFocusNone": ("not taken", "не взята"),
+        "OfficeFocusToday": ("today", "сегодня"),
+        "OfficeFocusTomorrow": ("tomorrow", "завтра"),
+        "OfficeFocusWeek": ("later this week", "позже на неделе"),
+        "OfficeMenuToday": ("Focus: Today", "Фокус: «Сегодня»"),
+        "OfficeMenuTomorrow": ("Focus: Tomorrow", "Фокус: «Завтра»"),
+        "OfficeMenuWeek": ("Focus: Later this week", "Фокус: «Позже на неделе»"),
+        "OfficeMenuUnfocus": ("Out of focus", "Убрать из фокуса"),
+        "OfficeMenuOpen": ("Open", "Открыть"),
+        "OfficeChipStatus": ("status", "статус"),
+        "OfficeChipType": ("type", "тип"),
+        "OfficeChipRelease": ("release", "релиз"),
+        "OfficeChipGoal": ("goal", "цель"),
+        "OfficeChipFocus": ("focus", "фокус"),
+        "OfficeChipRepeat": ("repeat", "повтор"),
+        "OfficeChipNoRelease": ("no release", "без релиза"),
+        "OfficeChipNoGoal": ("no goal", "без цели"),
+        "OfficeRepeatNone": ("don't repeat", "не повторять"),
+        "OfficeRepeatDaily": ("every day", "каждый день"),
+        "OfficeRepeatWeekly": ("once a week", "раз в неделю"),
+        "OfficeRepeatSkip": ("skip this time", "пропустить этот раз"),
+        "OfficeRepeatAgainDay": ("again on {0}", "снова {0}"),
+        "OfficeRepeatAgainWeek": ("again in the week of {0} – {1}", "снова на неделе {0} – {1}"),
+        "OfficeChecklistCount": ("checklist {0} of {1}", "чек-лист {0} из {1}"),
+        "OfficeChecklistNew": ("New item", "Новый пункт"),
+        "OfficeChecklistDelete": ("Delete item", "Удалить пункт"),
+        "OfficeComments": ("comments · {0}", "комментарии · {0}"),
+        "OfficeCommentField": ("Comment", "Комментарий"),
+        "OfficeCommentSend": ("Send", "Отправить"),
+        "OfficeCommentAgent": ("agent", "агент"),
+        "OfficeCommentOwner": ("you", "ты"),
+        "OfficeToday": ("today, {0}", "сегодня, {0}"),
+        "OfficeYesterday": ("yesterday, {0}", "вчера, {0}"),
+        "OfficeCardDoneTip": ("Done", "Готово"),
+        "OfficeCardUndoneTip": ("Back to To do", "Вернуть в «Сделать»"),
+        "OfficeCardFocusTip": ("Focus for today", "В фокус на сегодня"),
+        "OfficeCardUnfocusTip": ("Out of focus", "Убрать из фокуса"),
+        "OfficeCardSessionTip": ("Start a session for this card", "Начать сессию по карточке"),
+        "OfficeCardArchiveTip": ("Archive", "В архив"),
+        "OfficeCardDeleteTip": ("Delete", "Удалить"),
+        "OfficeCardCloseTip": ("Close · Esc", "Закрыть · Esc"),
+        "OfficeCardDeleteTitle": ("Delete this card?", "Удалить карточку?"),
+        "OfficeCardDeleteBody": ("“{0}” from the {1} deck goes away. You can't get it back.", "«{0}» из колоды {1} исчезнет. Вернуть её будет нельзя."),
+        "OfficeCardDeleteBodyInbox": ("“{0}” goes away. You can't get it back.", "«{0}» исчезнет. Вернуть её будет нельзя."),
+        "OfficeCardDeleteConfirm": ("Delete", "Удалить"),
+        "OfficeInbox": ("Inbox", "Входящие"),
+        "OfficeCardDescription": ("Description", "Описание"),
+        "OfficeRepeatOff": ("no", "нет"),
     ]
 
     /// Uicons by Flaticon
@@ -2157,4 +2224,205 @@ public enum Strings {
 
     /// Close the Office · Esc
     public static var officeCloseTip: String { Strings.get("OfficeCloseTip") }
+
+    /// Backlog
+    public static var officeColumnBacklog: String { Strings.get("OfficeColumnBacklog") }
+
+    /// To do
+    public static var officeColumnTodo: String { Strings.get("OfficeColumnTodo") }
+
+    /// Done
+    public static var officeColumnDone: String { Strings.get("OfficeColumnDone") }
+
+    /// No release
+    public static var officeNoRelease: String { Strings.get("OfficeNoRelease") }
+
+    /// No goal
+    public static var officeNoGoal: String { Strings.get("OfficeNoGoal") }
+
+    /// goal
+    public static var officeGoalChip: String { Strings.get("OfficeGoalChip") }
+
+    /// New card
+    public static var officeNewCard: String { Strings.get("OfficeNewCard") }
+
+    /// Decks
+    public static var officeDeckCrumb: String { Strings.get("OfficeDeckCrumb") }
+
+    /// Archive
+    public static var officeDeckArchiveTip: String { Strings.get("OfficeDeckArchiveTip") }
+
+    /// task
+    public static var officeTypeTask: String { Strings.get("OfficeTypeTask") }
+
+    /// debt
+    public static var officeTypeDebt: String { Strings.get("OfficeTypeDebt") }
+
+    /// idea
+    public static var officeTypeIdea: String { Strings.get("OfficeTypeIdea") }
+
+    /// blocker
+    public static var officeTypeBlocker: String { Strings.get("OfficeTypeBlocker") }
+
+    /// waits for a blocker
+    public static var officeBlockedMark: String { Strings.get("OfficeBlockedMark") }
+
+    /// now in the session «{0}»
+    public static var officeInSession: String { Strings.get("OfficeInSession") }
+
+    /// Done needs the whole checklist closed. {0} left: tick them or delete them.
+    public static var officeDoneRefused: String { Strings.get("OfficeDoneRefused") }
+
+    /// backlog
+    public static var officeStatusBacklog: String { Strings.get("OfficeStatusBacklog") }
+
+    /// to do
+    public static var officeStatusTodo: String { Strings.get("OfficeStatusTodo") }
+
+    /// done
+    public static var officeStatusDone: String { Strings.get("OfficeStatusDone") }
+
+    /// not taken
+    public static var officeFocusNone: String { Strings.get("OfficeFocusNone") }
+
+    /// today
+    public static var officeFocusToday: String { Strings.get("OfficeFocusToday") }
+
+    /// tomorrow
+    public static var officeFocusTomorrow: String { Strings.get("OfficeFocusTomorrow") }
+
+    /// later this week
+    public static var officeFocusWeek: String { Strings.get("OfficeFocusWeek") }
+
+    /// Focus: Today
+    public static var officeMenuToday: String { Strings.get("OfficeMenuToday") }
+
+    /// Focus: Tomorrow
+    public static var officeMenuTomorrow: String { Strings.get("OfficeMenuTomorrow") }
+
+    /// Focus: Later this week
+    public static var officeMenuWeek: String { Strings.get("OfficeMenuWeek") }
+
+    /// Out of focus
+    public static var officeMenuUnfocus: String { Strings.get("OfficeMenuUnfocus") }
+
+    /// Open
+    public static var officeMenuOpen: String { Strings.get("OfficeMenuOpen") }
+
+    /// status
+    public static var officeChipStatus: String { Strings.get("OfficeChipStatus") }
+
+    /// type
+    public static var officeChipType: String { Strings.get("OfficeChipType") }
+
+    /// release
+    public static var officeChipRelease: String { Strings.get("OfficeChipRelease") }
+
+    /// goal
+    public static var officeChipGoal: String { Strings.get("OfficeChipGoal") }
+
+    /// focus
+    public static var officeChipFocus: String { Strings.get("OfficeChipFocus") }
+
+    /// repeat
+    public static var officeChipRepeat: String { Strings.get("OfficeChipRepeat") }
+
+    /// no release
+    public static var officeChipNoRelease: String { Strings.get("OfficeChipNoRelease") }
+
+    /// no goal
+    public static var officeChipNoGoal: String { Strings.get("OfficeChipNoGoal") }
+
+    /// don't repeat
+    public static var officeRepeatNone: String { Strings.get("OfficeRepeatNone") }
+
+    /// every day
+    public static var officeRepeatDaily: String { Strings.get("OfficeRepeatDaily") }
+
+    /// once a week
+    public static var officeRepeatWeekly: String { Strings.get("OfficeRepeatWeekly") }
+
+    /// skip this time
+    public static var officeRepeatSkip: String { Strings.get("OfficeRepeatSkip") }
+
+    /// again on {0}
+    public static var officeRepeatAgainDay: String { Strings.get("OfficeRepeatAgainDay") }
+
+    /// again in the week of {0} – {1}
+    public static var officeRepeatAgainWeek: String { Strings.get("OfficeRepeatAgainWeek") }
+
+    /// checklist {0} of {1}
+    public static var officeChecklistCount: String { Strings.get("OfficeChecklistCount") }
+
+    /// New item
+    public static var officeChecklistNew: String { Strings.get("OfficeChecklistNew") }
+
+    /// Delete item
+    public static var officeChecklistDelete: String { Strings.get("OfficeChecklistDelete") }
+
+    /// comments · {0}
+    public static var officeComments: String { Strings.get("OfficeComments") }
+
+    /// Comment
+    public static var officeCommentField: String { Strings.get("OfficeCommentField") }
+
+    /// Send
+    public static var officeCommentSend: String { Strings.get("OfficeCommentSend") }
+
+    /// agent
+    public static var officeCommentAgent: String { Strings.get("OfficeCommentAgent") }
+
+    /// you
+    public static var officeCommentOwner: String { Strings.get("OfficeCommentOwner") }
+
+    /// today, {0}
+    public static var officeToday: String { Strings.get("OfficeToday") }
+
+    /// yesterday, {0}
+    public static var officeYesterday: String { Strings.get("OfficeYesterday") }
+
+    /// Done
+    public static var officeCardDoneTip: String { Strings.get("OfficeCardDoneTip") }
+
+    /// Back to To do
+    public static var officeCardUndoneTip: String { Strings.get("OfficeCardUndoneTip") }
+
+    /// Focus for today
+    public static var officeCardFocusTip: String { Strings.get("OfficeCardFocusTip") }
+
+    /// Out of focus
+    public static var officeCardUnfocusTip: String { Strings.get("OfficeCardUnfocusTip") }
+
+    /// Start a session for this card
+    public static var officeCardSessionTip: String { Strings.get("OfficeCardSessionTip") }
+
+    /// Archive
+    public static var officeCardArchiveTip: String { Strings.get("OfficeCardArchiveTip") }
+
+    /// Delete
+    public static var officeCardDeleteTip: String { Strings.get("OfficeCardDeleteTip") }
+
+    /// Close · Esc
+    public static var officeCardCloseTip: String { Strings.get("OfficeCardCloseTip") }
+
+    /// Delete this card?
+    public static var officeCardDeleteTitle: String { Strings.get("OfficeCardDeleteTitle") }
+
+    /// “{0}” from the {1} deck goes away. You can't get it back.
+    public static var officeCardDeleteBody: String { Strings.get("OfficeCardDeleteBody") }
+
+    /// “{0}” goes away. You can't get it back.
+    public static var officeCardDeleteBodyInbox: String { Strings.get("OfficeCardDeleteBodyInbox") }
+
+    /// Delete
+    public static var officeCardDeleteConfirm: String { Strings.get("OfficeCardDeleteConfirm") }
+
+    /// Inbox
+    public static var officeInbox: String { Strings.get("OfficeInbox") }
+
+    /// Description
+    public static var officeCardDescription: String { Strings.get("OfficeCardDescription") }
+
+    /// no
+    public static var officeRepeatOff: String { Strings.get("OfficeRepeatOff") }
 }
