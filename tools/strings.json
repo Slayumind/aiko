@@ -3726,6 +3726,174 @@
     ]
   ],
   [
+    "OfficeDecks",
+    [
+      "Decks",
+      "Колоды"
+    ]
+  ],
+  [
+    "OfficeDecksNext",
+    [
+      "next up",
+      "ближайшее"
+    ]
+  ],
+  [
+    "OfficeDecksCriteria",
+    [
+      "criteria",
+      "критерии"
+    ]
+  ],
+  [
+    "OfficeDecksTodo",
+    [
+      "to do",
+      "сделать"
+    ]
+  ],
+  [
+    "OfficeDecksToday",
+    [
+      "today",
+      "сегодня"
+    ]
+  ],
+  [
+    "OfficeDecksBlockers",
+    [
+      "blockers",
+      "блокеры"
+    ]
+  ],
+  [
+    "OfficeDecksEmpty",
+    [
+      "No decks yet. Make the first one with + above, or ask the agent in a session.",
+      "Колод пока нет. Заведи первую через «+» наверху или попроси агента в сессии."
+    ]
+  ],
+  [
+    "OfficeGoal",
+    [
+      "goal",
+      "цель"
+    ]
+  ],
+  [
+    "OfficeFocusTip",
+    [
+      "Focus",
+      "Фокус"
+    ]
+  ],
+  [
+    "OfficeRoadmapTip",
+    [
+      "Roadmap",
+      "Роадмап"
+    ]
+  ],
+  [
+    "OfficeArchiveTip",
+    [
+      "Archive",
+      "Архив"
+    ]
+  ],
+  [
+    "OfficeNewDeck",
+    [
+      "New deck",
+      "Новая колода"
+    ]
+  ],
+  [
+    "OfficeNewDeckName",
+    [
+      "Name",
+      "Название"
+    ]
+  ],
+  [
+    "OfficeNewDeckKind",
+    [
+      "Kind",
+      "Вид"
+    ]
+  ],
+  [
+    "OfficeDeckProduct",
+    [
+      "Product",
+      "Продукт"
+    ]
+  ],
+  [
+    "OfficeDeckArea",
+    [
+      "Area",
+      "Область"
+    ]
+  ],
+  [
+    "OfficeNewDeckProductHint",
+    [
+      "Releases with versions: Roadmap, criteria, shipping with a tag.",
+      "Релизы с версиями: роадмап, критерии, выпуск с тегом."
+    ]
+  ],
+  [
+    "OfficeNewDeckAreaHint",
+    [
+      "Goals without versions: Roadmap, criteria, «Reached» instead of shipping.",
+      "Цели без версий: роадмап, критерии, «Достигнута» вместо выпуска."
+    ]
+  ],
+  [
+    "OfficeNewDeckIcon",
+    [
+      "Icon",
+      "Значок"
+    ]
+  ],
+  [
+    "OfficeNewDeckColour",
+    [
+      "Colour",
+      "Цвет"
+    ]
+  ],
+  [
+    "OfficeNewDeckCreate",
+    [
+      "Create",
+      "Создать"
+    ]
+  ],
+  [
+    "OfficeNewDeckNoName",
+    [
+      "Give the deck a name.",
+      "Дай колоде название."
+    ]
+  ],
+  [
+    "OfficeNewDeckBadCode",
+    [
+      "This name gives no short code for the deck. Use at least two Latin or Russian letters.",
+      "Из этого названия не выходит короткий код колоды. Нужны хотя бы две латинские или русские буквы."
+    ]
+  ],
+  [
+    "OfficeNewDeckCodeTaken",
+    [
+      "The code {0} is taken by another deck. Change the name a little.",
+      "Код {0} уже занят другой колодой. Немного измени название."
+    ]
+  ],
+  [
     "OfficeCloseTip",
     [
       "Close the Office · Esc",

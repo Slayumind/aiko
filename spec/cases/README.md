@@ -60,6 +60,7 @@ stamp, not a table (D-255).
 | `voice-model/` | where the speech model comes from, when each engine is ready, and how an OpenAI key is checked and shown (`VoiceModel`) |
 | `office-checklist/` | which lines of a card are its checklist, and how a tick, a removal and a new item change the text (`Checklist`) |
 | `office-backups/` | which daily copies of the Office are made, removed and offered back (`OfficeBackups`) |
+| `office-deck-code/` | the code of a new deck, made from its name (`OfficeDecks`) |
 | `office-roadmap/` | the roadmap column of a release by its month, and when it is overdue (`OfficeReleases`) |
 
 A path in these files is written for the platform the case names. Windows cases keep the
