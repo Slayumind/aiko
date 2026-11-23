@@ -304,6 +304,19 @@ public class OfficeTests
         Assert.Equal([@"D:\code"], sessions.Groups("Aiko").Select(g => g.Folder));
     }
 
+    [Fact]
+    public void A_file_without_empty_lists_reads_with_empty_lists()
+    {
+        var json = """{"schema": 1, "decks": [{"code": "AIKO", "name": "Aiko"}], "releases": [{"number": 1, "deck": "AIKO", "name": "R", "month": "2026-10"}], "cards": [{"number": 1, "title": "T", "created": "2026-11-23T10:00:00+01:00"}]}""";
+
+        var office = OfficeFile.ReadOffice(json).Value;
+
+        Assert.Empty(office.Releases[0].Moves);
+        Assert.Empty(office.Cards[0].Blocks);
+        Assert.Empty(office.Decks[0].Folders);
+        Assert.True(OfficeReleases.Plan(office, 1, RoadmapColumn.Later, Monday, OfficeActor.Owner).Done);
+    }
+
     private static OfficeData Sample()
     {
         var office = OfficeData.Empty with
