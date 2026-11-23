@@ -143,7 +143,14 @@ sealed partial class TerminalHost
         {
             CloseSettings();
             Change(_model.ToEnvironment(name, _sessions));
+
+            // In the Office a pill shows the Office of that environment, on the same screen.
+            if (OfficeOpen)
+            {
+                OpenOffice(new OfficePlace(_officeScene!.Place.Page == OfficePage.Deck ? OfficePage.Decks : _officeScene.Place.Page));
+            }
         };
+        WireOffice();
         _panel.RowPicked += Pick;
         _panel.RowClosed += AskToClose;
         _panel.RowMoved += (id, before) =>

@@ -1,0 +1,132 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+
+namespace Aiko.App;
+
+/// The screens of the Office (D-468, D-473).
+enum OfficePage
+{
+    /// The register of all decks: the first screen (D-475).
+    Decks,
+
+    /// One deck: three columns of statuses, cards grouped by releases (D-477).
+    Deck,
+
+    /// Today, Tomorrow and later this week (D-492).
+    Focus,
+
+    /// This month, next month and later (D-482).
+    Roadmap,
+
+    /// The archive of all decks of the environment (D-485).
+    Archive,
+}
+
+/// Where the Office is: a screen, the deck of the Deck screen, and the release to show first.
+sealed record OfficePlace(OfficePage Page, string? Deck = null, int? Release = null);
+
+/// One screen of the Office. It draws itself from the store of the scene, and draws itself again
+/// when the Office changes, by the window or by an agent.
+abstract class OfficeView
+{
+    protected OfficeView(OfficeScene scene) => Scene = scene;
+
+    protected OfficeScene Scene { get; }
+
+    protected OfficeStore Store => Scene.Store;
+
+    public abstract FrameworkElement Root { get; }
+
+    /// Draws the screen again from the store. Keeps the scroll and what is selected when it can.
+    public abstract void Refresh();
+}
+
+/// The Office inside the terminal window, on the place of the list and the terminal, as the
+/// settings are (D-468). It shows the Office of the environment whose pill is chosen. The way back is
+/// the lit Office button, a pill or Esc.
+sealed class OfficeScene : Border
+{
+    private readonly Stack<OfficePlace> _back = new();
+    private OfficeView? _view;
+
+    public OfficeScene(OfficeStore store, OfficePlace? place = null)
+    {
+        Store = store;
+        Background = Tokens.Brush("Background");
+        Focusable = true;
+        FocusVisualStyle = null;
+        Store.Changed += () => _view?.Refresh();
+        Store.Watch();
+        Place = place ?? new OfficePlace(OfficePage.Decks);
+        ShowPlace();
+        PreviewMouseDown += (_, e) =>
+        {
+            // The side button "back" of a mouse goes back a screen, as in a browser.
+            if (e.ChangedButton == MouseButton.XButton1 && CanGoBack)
+            {
+                e.Handled = true;
+                Back();
+            }
+        };
+    }
+
+    public OfficeStore Store { get; }
+
+    public OfficePlace Place { get; private set; }
+
+    public bool CanGoBack => _back.Count > 0;
+
+    /// A card is to be opened in its own window (D-479).
+    public event Action<int>? CardAsked;
+
+    /// A session is to be started for a card: in the folder of its deck, on its release (D-481, D-497).
+    public event Action<int>? SessionAsked;
+
+    public void Go(OfficePlace place)
+    {
+        if (place == Place)
+        {
+            _view?.Refresh();
+            return;
+        }
+
+        _back.Push(Place);
+        Place = place;
+        ShowPlace();
+    }
+
+    public void Back()
+    {
+        if (_back.TryPop(out var place))
+        {
+            Place = place;
+            ShowPlace();
+        }
+    }
+
+    public void OpenCard(int number) => CardAsked?.Invoke(number);
+
+    public void StartSession(int number) => SessionAsked?.Invoke(number);
+
+    /// The scene goes off screen: the watch of the folder goes with it.
+    public void Leave() => Store.Dispose();
+
+    private void ShowPlace()
+    {
+        _view = Place.Page switch
+        {
+            OfficePage.Deck => new OfficeDeckView(this, Place.Deck ?? "", Place.Release),
+            OfficePage.Focus => new OfficeFocusView(this),
+            OfficePage.Roadmap => new OfficeRoadmapView(this),
+            OfficePage.Archive => new OfficeArchiveView(this),
+            _ => new OfficeDecksView(this),
+        };
+        _view.Refresh();
+        Child = _view.Root;
+        if (Motion.IsOn)
+        {
+            Child.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, Motion.Expand) { EasingFunction = Motion.Standard });
+        }
+    }
+}

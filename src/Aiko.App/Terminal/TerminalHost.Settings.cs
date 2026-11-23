@@ -22,6 +22,7 @@ sealed partial class TerminalHost
         }
         else
         {
+            CloseOffice();
             _settingsPanel = NewSettings(page);
             _panel.ShowSettings(_settingsPanel);
         }
