@@ -111,10 +111,24 @@
           </StackPanel>
         </local:RevealPanel>
 
+      </StackPanel>
+    </Grid>
+
+    <!-- The folders of the environment and its Office side by side (D-491, D-496). The Office
+         folder is the first folder, pinned: it cannot be unbound. -->
+    <local:Rule Margin="0,22,0,18" />
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="20" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+
+      <StackPanel Grid.Column="0">
         <!-- The folders of this environment live on its page (D-394, D-398): a folder of another
              environment added here moves here and says so, and one switch says which environment
              takes every other folder. -->
-        <TextBlock Text="{x:Static core:Strings.SectionBoundFolders}" Style="{StaticResource SectionLabel}" Margin="0,16,0,6" />
+        <TextBlock Text="{x:Static core:Strings.SectionBoundFolders}" Style="{StaticResource SectionLabel}" Margin="0,0,0,6" />
         <local:RevealPanel x:Name="NeedCommandsPanel">
           <local:PixelBorder Style="{StaticResource CautionBox}" Padding="12,10" Margin="0,0,0,8">
             <StackPanel>
@@ -144,6 +158,8 @@
         </Grid>
         <TextBlock x:Name="OneEnvironmentNote" Style="{StaticResource RowHint}" TextWrapping="Wrap" />
       </StackPanel>
+
+      <StackPanel x:Name="OfficeBlock" Grid.Column="2" />
     </Grid>
 
     <local:Rule Margin="0,22,0,14" />

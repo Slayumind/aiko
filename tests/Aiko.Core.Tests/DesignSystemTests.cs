@@ -69,4 +69,19 @@ public class DesignSystemTests
             .ToList();
         Assert.True(unused.Count == 0, string.Join(", ", unused));
     }
+
+    /// Two screens built in parallel each added the deck colours, and the merge kept both copies. The
+    /// build does not see it; the window fails when it loads the tokens. A second copy also counts
+    /// as a use in the test above, so a token added twice and used nowhere would pass it.
+    [Fact]
+    public void Every_token_is_written_once()
+    {
+        var tokens = Path.Combine(App, "Theme", "Tokens.xaml");
+        var twice = Regex.Matches(File.ReadAllText(tokens), "x:Key=\"([^\"]+)\"")
+            .GroupBy(match => match.Groups[1].Value)
+            .Where(group => group.Count() > 1)
+            .Select(group => group.Key)
+            .ToList();
+        Assert.True(twice.Count == 0, string.Join(", ", twice));
+    }
 }

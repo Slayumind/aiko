@@ -616,6 +616,42 @@ public static class Strings
             ["OfficeMovedFrom"] = ("moved from {0}", "перенесён с {0}"),
             ["OfficeMove"] = ("from {0} to {1}, {2:MMMM d}", "с {0} на {1}, {2:d MMMM}"),
             ["OfficeMoveLater"] = ("from {0} to later, {1:MMMM d}", "с {0} в «позже», {1:d MMMM}"),
+            ["ArchiveTitle"] = ("Archive", "Архив"),
+            ["ArchiveCrumbDecks"] = ("Decks /", "Колоды /"),
+            ["ArchiveColumnCard"] = ("card", "карточка"),
+            ["ArchiveColumnDeck"] = ("deck", "колода"),
+            ["ArchiveColumnRelease"] = ("release", "релиз"),
+            ["ArchiveColumnWhen"] = ("archived", "в архиве"),
+            ["ArchiveSearch"] = ("Search the archive", "Поиск по архиву"),
+            ["ArchiveFound"] = ("{0} of {1} found", "найдено {0} из {1}"),
+            ["ArchiveNothing"] = ("No archived cards match “{0}”.", "В архиве нет карточек со словами «{0}»."),
+            ["ArchiveEmpty"] = ("The archive is empty. Cards come here when you clear them after the weekly review.", "Архив пуст. Сюда попадают карточки, которые ты убираешь после недельного разбора."),
+            ["ArchiveRestoreTip"] = ("Return to the deck's Done", "Вернуть в «Готово» колоды"),
+            ["ArchiveDeleteTip"] = ("Delete forever", "Удалить навсегда"),
+            ["ArchiveDeleteTitle"] = ("Delete this card forever?", "Удалить карточку навсегда?"),
+            ["ArchiveDeleteBody"] = ("“{0}” from the {1} deck leaves the archive. You can't get it back.", "«{0}» из колоды {1} исчезнет из архива. Вернуть её будет нельзя."),
+            ["ArchiveDeleteBodyNoDeck"] = ("“{0}” leaves the archive. You can't get it back.", "«{0}» исчезнет из архива. Вернуть её будет нельзя."),
+            ["ArchiveDeleteConfirm"] = ("Delete", "Удалить"),
+            ["ArchiveAllDecks"] = ("all decks", "все колоды"),
+            ["ArchiveFilterTip"] = ("Show one deck", "Показать одну колоду"),
+            ["OfficeSettingsPinnedTip"] = ("The Office folder of this environment. Aiko made it, and it can't be removed.", "Папка Офиса этой среды. Aiko завела её сама, удалить её нельзя."),
+            ["OfficeSettingsSection"] = ("OFFICE", "ОФИС"),
+            ["OfficeSettingsNorm"] = ("DAILY NORM", "НОРМА ДНЯ"),
+            ["OfficeSettingsNormHint"] = ("How many cards you take a day in this environment.", "Столько карточек ты берёшь в день в этой среде."),
+            ["OfficeSettingsNormBoth"] = ("Both together: {0}.", "В двух средах вместе — {0}."),
+            ["OfficeSettingsCopies"] = ("COPIES", "КОПИИ"),
+            ["OfficeSettingsCopiesHint"] = ("Once a day, kept for 30 days. The Office folder holds the Office file, the archive and the copies.", "Раз в день, хранятся 30 дней. В папке Офиса — файл Офиса, архив и копии."),
+            ["OfficeSettingsNoCopies"] = ("No copies yet: the first one is made today.", "Копий пока нет: первая появится сегодня."),
+            ["OfficeSettingsToday"] = ("today, {0}", "сегодня, {0}"),
+            ["OfficeSettingsYesterday"] = ("yesterday, {0}", "вчера, {0}"),
+            ["OfficeSettingsMore"] = ("{0} more", "ещё {0}"),
+            ["OfficeSettingsRestore"] = ("Restore from copy", "Восстановить из копии"),
+            ["OfficeSettingsRestoreTip"] = ("Saves a copy of the current file first", "Сначала сохранит копию нынешнего файла"),
+            ["OfficeSettingsRestored"] = ("The Office is back as it was in the copy of {0}.", "Офис восстановлен из копии: {0}."),
+            ["OfficeSettingsArchive"] = ("Archive: archive.json · {0}", "Архив: archive.json · {0}"),
+            ["OfficeCardsOne"] = ("{0} card", "{0} карточка"),
+            ["OfficeCardsFew"] = ("{0} cards", "{0} карточки"),
+            ["OfficeCardsMany"] = ("{0} cards", "{0} карточек"),
         };
 
     public static string Get(string key) =>
@@ -2369,4 +2405,112 @@ public static class Strings
 
     /// from {0} to later, {1:MMMM d}
     public static string OfficeMoveLater => Get("OfficeMoveLater");
+
+    /// Archive
+    public static string ArchiveTitle => Get("ArchiveTitle");
+
+    /// Decks /
+    public static string ArchiveCrumbDecks => Get("ArchiveCrumbDecks");
+
+    /// card
+    public static string ArchiveColumnCard => Get("ArchiveColumnCard");
+
+    /// deck
+    public static string ArchiveColumnDeck => Get("ArchiveColumnDeck");
+
+    /// release
+    public static string ArchiveColumnRelease => Get("ArchiveColumnRelease");
+
+    /// archived
+    public static string ArchiveColumnWhen => Get("ArchiveColumnWhen");
+
+    /// Search the archive
+    public static string ArchiveSearch => Get("ArchiveSearch");
+
+    /// {0} of {1} found
+    public static string ArchiveFound => Get("ArchiveFound");
+
+    /// No archived cards match “{0}”.
+    public static string ArchiveNothing => Get("ArchiveNothing");
+
+    /// The archive is empty. Cards come here when you clear them after the weekly review.
+    public static string ArchiveEmpty => Get("ArchiveEmpty");
+
+    /// Return to the deck's Done
+    public static string ArchiveRestoreTip => Get("ArchiveRestoreTip");
+
+    /// Delete forever
+    public static string ArchiveDeleteTip => Get("ArchiveDeleteTip");
+
+    /// Delete this card forever?
+    public static string ArchiveDeleteTitle => Get("ArchiveDeleteTitle");
+
+    /// “{0}” from the {1} deck leaves the archive. You can't get it back.
+    public static string ArchiveDeleteBody => Get("ArchiveDeleteBody");
+
+    /// “{0}” leaves the archive. You can't get it back.
+    public static string ArchiveDeleteBodyNoDeck => Get("ArchiveDeleteBodyNoDeck");
+
+    /// Delete
+    public static string ArchiveDeleteConfirm => Get("ArchiveDeleteConfirm");
+
+    /// all decks
+    public static string ArchiveAllDecks => Get("ArchiveAllDecks");
+
+    /// Show one deck
+    public static string ArchiveFilterTip => Get("ArchiveFilterTip");
+
+    /// The Office folder of this environment. Aiko made it, and it can't be removed.
+    public static string OfficeSettingsPinnedTip => Get("OfficeSettingsPinnedTip");
+
+    /// OFFICE
+    public static string OfficeSettingsSection => Get("OfficeSettingsSection");
+
+    /// DAILY NORM
+    public static string OfficeSettingsNorm => Get("OfficeSettingsNorm");
+
+    /// How many cards you take a day in this environment.
+    public static string OfficeSettingsNormHint => Get("OfficeSettingsNormHint");
+
+    /// Both together: {0}.
+    public static string OfficeSettingsNormBoth => Get("OfficeSettingsNormBoth");
+
+    /// COPIES
+    public static string OfficeSettingsCopies => Get("OfficeSettingsCopies");
+
+    /// Once a day, kept for 30 days. The Office folder holds the Office file, the archive and th...
+    public static string OfficeSettingsCopiesHint => Get("OfficeSettingsCopiesHint");
+
+    /// No copies yet: the first one is made today.
+    public static string OfficeSettingsNoCopies => Get("OfficeSettingsNoCopies");
+
+    /// today, {0}
+    public static string OfficeSettingsToday => Get("OfficeSettingsToday");
+
+    /// yesterday, {0}
+    public static string OfficeSettingsYesterday => Get("OfficeSettingsYesterday");
+
+    /// {0} more
+    public static string OfficeSettingsMore => Get("OfficeSettingsMore");
+
+    /// Restore from copy
+    public static string OfficeSettingsRestore => Get("OfficeSettingsRestore");
+
+    /// Saves a copy of the current file first
+    public static string OfficeSettingsRestoreTip => Get("OfficeSettingsRestoreTip");
+
+    /// The Office is back as it was in the copy of {0}.
+    public static string OfficeSettingsRestored => Get("OfficeSettingsRestored");
+
+    /// Archive: archive.json · {0}
+    public static string OfficeSettingsArchive => Get("OfficeSettingsArchive");
+
+    /// {0} card
+    public static string OfficeCardsOne => Get("OfficeCardsOne");
+
+    /// {0} cards
+    public static string OfficeCardsFew => Get("OfficeCardsFew");
+
+    /// {0} cards
+    public static string OfficeCardsMany => Get("OfficeCardsMany");
 }

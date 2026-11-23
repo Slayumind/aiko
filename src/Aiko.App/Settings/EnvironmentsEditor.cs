@@ -15,7 +15,9 @@ public sealed class EnvironmentsEditor
 
     private static readonly string Home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
-    public EnvironmentSettings Current { get; private set; } = SettingsStore.LoadEnvironments();
+    public EnvironmentSettings Current { get; private set; } = SettingsScene.EnvironmentsFile is { } made
+        ? EnvironmentSettings.FromJson(File.ReadAllText(made))
+        : SettingsStore.LoadEnvironments();
 
     /// Raised after every change that was saved.
     public event Action? Changed;
@@ -33,6 +35,14 @@ public sealed class EnvironmentsEditor
 
         var before = Current;
         Current = next;
+
+        // A snapshot draws made-up environments: they are never written over the person's own.
+        if (SettingsScene.EnvironmentsFile is not null)
+        {
+            Changed?.Invoke();
+            return;
+        }
+
         SettingsStore.SaveEnvironments(next);
 
         if (CommandFolder.IsSetUp && !Commands(before).SetEquals(Commands(next)))

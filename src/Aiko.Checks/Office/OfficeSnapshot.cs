@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -31,12 +32,44 @@ static class OfficeSnapshot
         var other = args.Length > 7 && args[7] != "-" ? args[7] : null;
         OfficeFocusView.OtherOffices = _ => other is null ? [] : [other];
 
+        // States of the archive for a picture: AIKO_TRY_SEARCH=<text> types into its search,
+        // AIKO_TRY_ASK=<card number> opens the delete dialog of that card.
+        OfficeArchiveView.TrySearch = Environment.GetEnvironmentVariable("AIKO_TRY_SEARCH");
+        OfficeArchiveView.TryAsk = int.TryParse(Environment.GetEnvironmentVariable("AIKO_TRY_ASK"), out var ask) ? ask : null;
+
+        var watch = System.Diagnostics.Stopwatch.StartNew();
         var environment = new AikoEnvironment("Snapshot", ["snapshot"]) { OfficeFolder = folder };
         var scene = new OfficeScene(new OfficeStore(environment, Dispatcher.CurrentDispatcher), new OfficePlace(page, deck));
         var frame = new Border { Width = width, Height = height, Child = scene };
+        frame.Measure(new Size(width, height));
+        frame.Arrange(new Rect(0, 0, width, height));
+        frame.UpdateLayout();
+        var firstDraw = watch.ElapsedMilliseconds;
+
         if (page == OfficePage.Decks && deck is not null && deck.StartsWith("+new", StringComparison.Ordinal))
         {
             OpenNewDeck(frame, deck);
+        }
+
+        // AIKO_TRY_SCROLL=<pixels> scrolls the longest list of the screen down, for a look at what
+        // stays in place.
+        long? scrolled = null;
+        if (double.TryParse(Environment.GetEnvironmentVariable("AIKO_TRY_SCROLL"), out var scroll))
+        {
+            watch.Restart();
+            if (Longest(frame) is { } viewer)
+            {
+                viewer.ScrollToVerticalOffset(scroll);
+                frame.UpdateLayout();
+            }
+
+            scrolled = watch.ElapsedMilliseconds;
+        }
+
+        // AIKO_TRY_TIMING=<file> writes how long the first layout of the screen took.
+        if (Environment.GetEnvironmentVariable("AIKO_TRY_TIMING") is { Length: > 0 } timing)
+        {
+            File.WriteAllText(timing, $"{page} first layout: {firstDraw} ms; scroll: {scrolled?.ToString() ?? "-"} ms{Environment.NewLine}");
         }
 
         Snapshot.Write(frame, path, scale: 1);
@@ -90,5 +123,20 @@ static class OfficeSnapshot
         }
 
         return null;
+    }
+
+    private static ScrollViewer? Longest(DependencyObject root)
+    {
+        ScrollViewer? best = root as ScrollViewer;
+        for (var i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            if (Longest(System.Windows.Media.VisualTreeHelper.GetChild(root, i)) is { } found
+                && (best is null || found.ScrollableHeight > best.ScrollableHeight))
+            {
+                best = found;
+            }
+        }
+
+        return best;
     }
 }
