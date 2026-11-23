@@ -11,6 +11,16 @@ program, because a tray app has no browser to load them from a website.
 - Source: https://github.com/vercel/geist-font
 - The full licence text ships with the fonts: `src/Aiko.App/Assets/Fonts/OFL.txt`
 
+## Uicons by Flaticon
+
+Icons in the window: the marks of states, the buttons and the Office. Aiko draws them from their
+vector paths, which are written in the source code.
+
+- Licence: Flaticon License, free use with credit. These icons are not under Apache-2.0. To use
+  them in your own work, take them from Flaticon under its terms.
+- Credit: "Uicons by Flaticon", shown in the app under the version in the settings
+- Source: https://www.flaticon.com/uicons
+
 ## Microsoft.Windows.CsWin32
 
 Generates the Windows API calls Aiko needs for the tray icon, the screens and the mouse. It's a
