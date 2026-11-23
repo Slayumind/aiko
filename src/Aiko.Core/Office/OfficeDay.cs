@@ -65,6 +65,14 @@ public static class OfficeDay
         return (today.Count, today.Count(c => c.Status == CardStatus.Done));
     }
 
+    /// The most cards a daily norm can hold: a number past it is a typo, not a plan.
+    public const int MaxDailyNorm = 50;
+
+    /// Sets how many cards a day holds in this environment (D-491). A norm is at least one card and
+    /// at most MaxDailyNorm; a number outside is brought to the nearest end.
+    public static OfficeResult SetDailyNorm(OfficeData office, int norm) =>
+        new(office with { DailyNorm = Math.Clamp(norm, 1, MaxDailyNorm) });
+
     /// The owner ends the day: what is not done goes to tomorrow (D-484).
     public static OfficeData CloseDay(OfficeData office)
     {

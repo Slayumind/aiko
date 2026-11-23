@@ -917,7 +917,7 @@ sealed partial class TerminalHost
         return new TerminalView(
             [.. _settings.Environments.Select(environment => Tab(environment.Name, now))],
             Header(now),
-            SessionRows.For(_sessions, _model.Environment, Live),
+            SessionRows.For(_sessions, _model.Environment, Live, Environment()?.OfficeFolder),
             _model.Environment,
             session?.Id,
             session?.Name,
