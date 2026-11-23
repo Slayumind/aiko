@@ -304,6 +304,39 @@ public class OfficeTests
         Assert.Equal([@"D:\code"], sessions.Groups("Aiko").Select(g => g.Folder));
     }
 
+    [Fact]
+    public void A_file_without_empty_lists_reads_with_empty_lists()
+    {
+        var json = """{"schema": 1, "decks": [{"code": "AIKO", "name": "Aiko"}], "releases": [{"number": 1, "deck": "AIKO", "name": "R", "month": "2026-10"}], "cards": [{"number": 1, "title": "T", "created": "2026-11-23T10:00:00+01:00"}]}""";
+
+        var office = OfficeFile.ReadOffice(json).Value;
+
+        Assert.Empty(office.Releases[0].Moves);
+        Assert.Empty(office.Cards[0].Blocks);
+        Assert.Empty(office.Decks[0].Folders);
+        Assert.True(OfficeReleases.Plan(office, 1, RoadmapColumn.Later, Monday, OfficeActor.Owner).Done);
+    }
+
+    [Fact]
+    public void The_day_load_counts_this_environment_and_both_against_their_norms()
+    {
+        var here = Sample() with { DailyNorm = 1 };
+        here = OfficeDay.SetFocus(here, 1, FocusList.Today).Office;
+        here = OfficeDay.SetFocus(here, 2, FocusList.Today).Office;
+        here = Done(here, 2);
+        var other = Sample() with { DailyNorm = 5 };
+        other = OfficeDay.SetFocus(other, 1, FocusList.Today).Office;
+        other = OfficeDay.SetFocus(other, 2, FocusList.Tomorrow).Office;
+
+        var alone = OfficeDay.Load(here, []);
+        var both = OfficeDay.Load(here, [other]);
+
+        Assert.Equal(new DayLoad(2, 1, 1, 2, 1, false), alone);
+        Assert.True(alone.Over);
+        Assert.Equal((3, 6, true), (both.BothTaken, both.BothNorm, both.HasOthers));
+        Assert.False(both.BothOver);
+    }
+
     private static OfficeData Sample()
     {
         var office = OfficeData.Empty with
