@@ -20,6 +20,8 @@ vector paths, which are written in the source code.
   them in your own work, take them from Flaticon under its terms.
 - Credit: "Uicons by Flaticon", shown in the app under the version in the settings
 - Source: https://www.flaticon.com/uicons
+- The icon files are in `assets/icons`, and the licence text ships with the app:
+  `src/Aiko.App/Assets/Licenses/uicons-LICENSE.txt`
 
 ## Microsoft.Windows.CsWin32
 
