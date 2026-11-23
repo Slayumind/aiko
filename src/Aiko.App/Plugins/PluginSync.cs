@@ -86,7 +86,7 @@ static class PluginSync
         updatePersona |= marketplaceChanged;
 
         var plans = folders
-            .Select(p => (p.Folder, p.Desired, p.State, Hash: PersonaHash(p.Folder, p.Environment), OfficeHash: OfficeHash(p.Environment)))
+            .Select(p => (p.Folder, p.Desired, p.State, Hash: PersonaHash(p.Folder, p.Environment), OfficeHash: OfficeHash(p.Folder, p.Environment)))
             .Select(p => (p.Folder, p.Hash, p.OfficeHash, Steps: StepsFor(
                 p.Desired,
                 p.State,
@@ -156,9 +156,9 @@ static class PluginSync
 
     /// The hash of the Office plugin, or null where the environment has no Office or the bridge is
     /// not found.
-    private static string? OfficeHash(AikoEnvironment environment) =>
+    private static string? OfficeHash(string folder, AikoEnvironment environment) =>
         environment.OfficeFolder is not null && BridgePath.Current() is { } bridge
-            ? PersonaPlugin.ContentHash(OfficePlugin.Files(bridge))
+            ? PersonaPlugin.ContentHash(OfficePlugin.Files(bridge, folder))
             : null;
 
     private static bool IsStale(string syncedFile, string? hash) =>
