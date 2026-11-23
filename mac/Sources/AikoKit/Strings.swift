@@ -593,7 +593,6 @@ public enum Strings {
         "OfficeNewDeckBadCode": ("This name gives no short code for the deck. Use at least two Latin or Russian letters.", "Из этого названия не выходит короткий код колоды. Нужны хотя бы две латинские или русские буквы."),
         "OfficeNewDeckCodeTaken": ("The code {0} is taken by another deck. Change the name a little.", "Код {0} уже занят другой колодой. Немного измени название."),
         "OfficeCloseTip": ("Close the Office · Esc", "Закрыть Офис · Esc"),
-        "OfficeDecks": ("Decks", "Колоды"),
         "OfficeFocus": ("Focus", "Фокус"),
         "OfficeRoadmap": ("Roadmap", "Роадмап"),
         "OfficeToday": ("Today", "Сегодня"),
@@ -616,7 +615,6 @@ public enum Strings {
         "OfficeTypeDebt": ("debt", "долг"),
         "OfficeTypeIdea": ("idea", "идея"),
         "OfficeTypeBlocker": ("blocker", "блокер"),
-        "OfficeGoal": ("goal", "цель"),
         "OfficeThisMonth": ("this month · {0:MMMM}", "этот месяц · {0:MMMM}"),
         "OfficeNextMonth": ("next · {0:MMMM}", "следующий · {0:MMMM}"),
         "OfficeLater": ("later", "позже"),
@@ -2286,9 +2284,6 @@ public enum Strings {
     /// Close the Office · Esc
     public static var officeCloseTip: String { Strings.get("OfficeCloseTip") }
 
-    /// Decks
-    public static var officeDecks: String { Strings.get("OfficeDecks") }
-
     /// Focus
     public static var officeFocus: String { Strings.get("OfficeFocus") }
 
@@ -2354,9 +2349,6 @@ public enum Strings {
 
     /// blocker
     public static var officeTypeBlocker: String { Strings.get("OfficeTypeBlocker") }
-
-    /// goal
-    public static var officeGoal: String { Strings.get("OfficeGoal") }
 
     /// this month · {0:MMMM}
     public static var officeThisMonth: String { Strings.get("OfficeThisMonth") }
