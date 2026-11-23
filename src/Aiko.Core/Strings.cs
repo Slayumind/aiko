@@ -561,6 +561,30 @@ public static class Strings
             ["VoiceCloudNoMoney"] = ("The OpenAI account is out of money.", "На счёте OpenAI кончились деньги."),
             ["VoiceCloudBusy"] = ("OpenAI asks to wait a minute.", "OpenAI просит подождать минуту."),
             ["Office"] = ("Office", "Офис"),
+            ["OfficeDecks"] = ("Decks", "Колоды"),
+            ["OfficeDecksNext"] = ("next up", "ближайшее"),
+            ["OfficeDecksCriteria"] = ("criteria", "критерии"),
+            ["OfficeDecksTodo"] = ("to do", "сделать"),
+            ["OfficeDecksToday"] = ("today", "сегодня"),
+            ["OfficeDecksBlockers"] = ("blockers", "блокеры"),
+            ["OfficeDecksEmpty"] = ("No decks yet. Make the first one with + above, or ask the agent in a session.", "Колод пока нет. Заведи первую через «+» наверху или попроси агента в сессии."),
+            ["OfficeGoal"] = ("goal", "цель"),
+            ["OfficeFocusTip"] = ("Focus", "Фокус"),
+            ["OfficeRoadmapTip"] = ("Roadmap", "Роадмап"),
+            ["OfficeArchiveTip"] = ("Archive", "Архив"),
+            ["OfficeNewDeck"] = ("New deck", "Новая колода"),
+            ["OfficeNewDeckName"] = ("Name", "Название"),
+            ["OfficeNewDeckKind"] = ("Kind", "Вид"),
+            ["OfficeDeckProduct"] = ("Product", "Продукт"),
+            ["OfficeDeckArea"] = ("Area", "Область"),
+            ["OfficeNewDeckProductHint"] = ("Releases with versions: Roadmap, criteria, shipping with a tag.", "Релизы с версиями: роадмап, критерии, выпуск с тегом."),
+            ["OfficeNewDeckAreaHint"] = ("Goals without versions: Roadmap, criteria, «Reached» instead of shipping.", "Цели без версий: роадмап, критерии, «Достигнута» вместо выпуска."),
+            ["OfficeNewDeckIcon"] = ("Icon", "Значок"),
+            ["OfficeNewDeckColour"] = ("Colour", "Цвет"),
+            ["OfficeNewDeckCreate"] = ("Create", "Создать"),
+            ["OfficeNewDeckNoName"] = ("Give the deck a name.", "Дай колоде название."),
+            ["OfficeNewDeckBadCode"] = ("This name gives no short code for the deck. Use at least two Latin or Russian letters.", "Из этого названия не выходит короткий код колоды. Нужны хотя бы две латинские или русские буквы."),
+            ["OfficeNewDeckCodeTaken"] = ("The code {0} is taken by another deck. Change the name a little.", "Код {0} уже занят другой колодой. Немного измени название."),
             ["OfficeCloseTip"] = ("Close the Office · Esc", "Закрыть Офис · Esc"),
         };
 
@@ -2150,6 +2174,78 @@ public static class Strings
 
     /// Office
     public static string Office => Get("Office");
+
+    /// Decks
+    public static string OfficeDecks => Get("OfficeDecks");
+
+    /// next up
+    public static string OfficeDecksNext => Get("OfficeDecksNext");
+
+    /// criteria
+    public static string OfficeDecksCriteria => Get("OfficeDecksCriteria");
+
+    /// to do
+    public static string OfficeDecksTodo => Get("OfficeDecksTodo");
+
+    /// today
+    public static string OfficeDecksToday => Get("OfficeDecksToday");
+
+    /// blockers
+    public static string OfficeDecksBlockers => Get("OfficeDecksBlockers");
+
+    /// No decks yet. Make the first one with + above, or ask the agent in a session.
+    public static string OfficeDecksEmpty => Get("OfficeDecksEmpty");
+
+    /// goal
+    public static string OfficeGoal => Get("OfficeGoal");
+
+    /// Focus
+    public static string OfficeFocusTip => Get("OfficeFocusTip");
+
+    /// Roadmap
+    public static string OfficeRoadmapTip => Get("OfficeRoadmapTip");
+
+    /// Archive
+    public static string OfficeArchiveTip => Get("OfficeArchiveTip");
+
+    /// New deck
+    public static string OfficeNewDeck => Get("OfficeNewDeck");
+
+    /// Name
+    public static string OfficeNewDeckName => Get("OfficeNewDeckName");
+
+    /// Kind
+    public static string OfficeNewDeckKind => Get("OfficeNewDeckKind");
+
+    /// Product
+    public static string OfficeDeckProduct => Get("OfficeDeckProduct");
+
+    /// Area
+    public static string OfficeDeckArea => Get("OfficeDeckArea");
+
+    /// Releases with versions: Roadmap, criteria, shipping with a tag.
+    public static string OfficeNewDeckProductHint => Get("OfficeNewDeckProductHint");
+
+    /// Goals without versions: Roadmap, criteria, «Reached» instead of shipping.
+    public static string OfficeNewDeckAreaHint => Get("OfficeNewDeckAreaHint");
+
+    /// Icon
+    public static string OfficeNewDeckIcon => Get("OfficeNewDeckIcon");
+
+    /// Colour
+    public static string OfficeNewDeckColour => Get("OfficeNewDeckColour");
+
+    /// Create
+    public static string OfficeNewDeckCreate => Get("OfficeNewDeckCreate");
+
+    /// Give the deck a name.
+    public static string OfficeNewDeckNoName => Get("OfficeNewDeckNoName");
+
+    /// This name gives no short code for the deck. Use at least two Latin or Russian letters.
+    public static string OfficeNewDeckBadCode => Get("OfficeNewDeckBadCode");
+
+    /// The code {0} is taken by another deck. Change the name a little.
+    public static string OfficeNewDeckCodeTaken => Get("OfficeNewDeckCodeTaken");
 
     /// Close the Office · Esc
     public static string OfficeCloseTip => Get("OfficeCloseTip");
