@@ -317,6 +317,26 @@ public class OfficeTests
         Assert.True(OfficeReleases.Plan(office, 1, RoadmapColumn.Later, Monday, OfficeActor.Owner).Done);
     }
 
+    [Fact]
+    public void The_day_load_counts_this_environment_and_both_against_their_norms()
+    {
+        var here = Sample() with { DailyNorm = 1 };
+        here = OfficeDay.SetFocus(here, 1, FocusList.Today).Office;
+        here = OfficeDay.SetFocus(here, 2, FocusList.Today).Office;
+        here = Done(here, 2);
+        var other = Sample() with { DailyNorm = 5 };
+        other = OfficeDay.SetFocus(other, 1, FocusList.Today).Office;
+        other = OfficeDay.SetFocus(other, 2, FocusList.Tomorrow).Office;
+
+        var alone = OfficeDay.Load(here, []);
+        var both = OfficeDay.Load(here, [other]);
+
+        Assert.Equal(new DayLoad(2, 1, 1, 2, 1, false), alone);
+        Assert.True(alone.Over);
+        Assert.Equal((3, 6, true), (both.BothTaken, both.BothNorm, both.HasOthers));
+        Assert.False(both.BothOver);
+    }
+
     private static OfficeData Sample()
     {
         var office = OfficeData.Empty with
