@@ -586,6 +586,38 @@ public static class Strings
             ["OfficeNewDeckBadCode"] = ("This name gives no short code for the deck. Use at least two Latin or Russian letters.", "Из этого названия не выходит короткий код колоды. Нужны хотя бы две латинские или русские буквы."),
             ["OfficeNewDeckCodeTaken"] = ("The code {0} is taken by another deck. Change the name a little.", "Код {0} уже занят другой колодой. Немного измени название."),
             ["OfficeCloseTip"] = ("Close the Office · Esc", "Закрыть Офис · Esc"),
+            ["OfficeDecks"] = ("Decks", "Колоды"),
+            ["OfficeFocus"] = ("Focus", "Фокус"),
+            ["OfficeRoadmap"] = ("Roadmap", "Роадмап"),
+            ["OfficeToday"] = ("Today", "Сегодня"),
+            ["OfficeTomorrow"] = ("Tomorrow", "Завтра"),
+            ["OfficeLaterThisWeek"] = ("Later this week", "Позже на неделе"),
+            ["OfficePromise"] = ("promise", "обещание"),
+            ["OfficeForecast"] = ("forecast", "прогноз"),
+            ["OfficeIntent"] = ("intent", "намерение"),
+            ["OfficeFocusDay"] = ("{0} · {1:ddd, MMMM d}", "{0} · {1:ddd, d MMMM}"),
+            ["OfficeFocusUntil"] = ("{0} · until {1:ddd, MMMM d}", "{0} · до {1:ddd, d MMMM}"),
+            ["OfficeFocusCount"] = ("{0} of {1} done · norm {2}", "{0} из {1} готово · норма {2}"),
+            ["OfficeFocusBoth"] = ("both environments: {0} of {1}", "в обеих средах {0} из {1}"),
+            ["OfficeMust"] = ("must", "обязательно"),
+            ["OfficeMustOn"] = ("Mark as must", "Отметить «обязательно»"),
+            ["OfficeMustOff"] = ("Take off must", "Снять «обязательно»"),
+            ["OfficeFocusEmptyToday"] = ("Nothing taken for today. Drag a card from a deck or ask the agent to plan the day.", "На сегодня ничего не взято. Перетащи карточку из колоды или попроси агента собрать день."),
+            ["OfficeFocusEmpty"] = ("Empty.", "Пусто."),
+            ["OfficeCloseDayTip"] = ("Close the day: what is not done moves to tomorrow", "Закрыть день: несделанное уйдёт на завтра"),
+            ["OfficeNoRelease"] = ("No release", "Без релиза"),
+            ["OfficeTypeDebt"] = ("debt", "долг"),
+            ["OfficeTypeIdea"] = ("idea", "идея"),
+            ["OfficeTypeBlocker"] = ("blocker", "блокер"),
+            ["OfficeGoal"] = ("goal", "цель"),
+            ["OfficeThisMonth"] = ("this month · {0:MMMM}", "этот месяц · {0:MMMM}"),
+            ["OfficeNextMonth"] = ("next · {0:MMMM}", "следующий · {0:MMMM}"),
+            ["OfficeLater"] = ("later", "позже"),
+            ["OfficeAllDecks"] = ("all decks", "все колоды"),
+            ["OfficeFilterTip"] = ("Show one deck", "Показать одну колоду"),
+            ["OfficeMovedFrom"] = ("moved from {0}", "перенесён с {0}"),
+            ["OfficeMove"] = ("from {0} to {1}, {2:MMMM d}", "с {0} на {1}, {2:d MMMM}"),
+            ["OfficeMoveLater"] = ("from {0} to later, {1:MMMM d}", "с {0} в «позже», {1:d MMMM}"),
         };
 
     public static string Get(string key) =>
@@ -2249,4 +2281,100 @@ public static class Strings
 
     /// Close the Office · Esc
     public static string OfficeCloseTip => Get("OfficeCloseTip");
+
+    /// Decks
+    public static string OfficeDecks => Get("OfficeDecks");
+
+    /// Focus
+    public static string OfficeFocus => Get("OfficeFocus");
+
+    /// Roadmap
+    public static string OfficeRoadmap => Get("OfficeRoadmap");
+
+    /// Today
+    public static string OfficeToday => Get("OfficeToday");
+
+    /// Tomorrow
+    public static string OfficeTomorrow => Get("OfficeTomorrow");
+
+    /// Later this week
+    public static string OfficeLaterThisWeek => Get("OfficeLaterThisWeek");
+
+    /// promise
+    public static string OfficePromise => Get("OfficePromise");
+
+    /// forecast
+    public static string OfficeForecast => Get("OfficeForecast");
+
+    /// intent
+    public static string OfficeIntent => Get("OfficeIntent");
+
+    /// {0} · {1:ddd, MMMM d}
+    public static string OfficeFocusDay => Get("OfficeFocusDay");
+
+    /// {0} · until {1:ddd, MMMM d}
+    public static string OfficeFocusUntil => Get("OfficeFocusUntil");
+
+    /// {0} of {1} done · norm {2}
+    public static string OfficeFocusCount => Get("OfficeFocusCount");
+
+    /// both environments: {0} of {1}
+    public static string OfficeFocusBoth => Get("OfficeFocusBoth");
+
+    /// must
+    public static string OfficeMust => Get("OfficeMust");
+
+    /// Mark as must
+    public static string OfficeMustOn => Get("OfficeMustOn");
+
+    /// Take off must
+    public static string OfficeMustOff => Get("OfficeMustOff");
+
+    /// Nothing taken for today. Drag a card from a deck or ask the agent to plan the day.
+    public static string OfficeFocusEmptyToday => Get("OfficeFocusEmptyToday");
+
+    /// Empty.
+    public static string OfficeFocusEmpty => Get("OfficeFocusEmpty");
+
+    /// Close the day: what is not done moves to tomorrow
+    public static string OfficeCloseDayTip => Get("OfficeCloseDayTip");
+
+    /// No release
+    public static string OfficeNoRelease => Get("OfficeNoRelease");
+
+    /// debt
+    public static string OfficeTypeDebt => Get("OfficeTypeDebt");
+
+    /// idea
+    public static string OfficeTypeIdea => Get("OfficeTypeIdea");
+
+    /// blocker
+    public static string OfficeTypeBlocker => Get("OfficeTypeBlocker");
+
+    /// goal
+    public static string OfficeGoal => Get("OfficeGoal");
+
+    /// this month · {0:MMMM}
+    public static string OfficeThisMonth => Get("OfficeThisMonth");
+
+    /// next · {0:MMMM}
+    public static string OfficeNextMonth => Get("OfficeNextMonth");
+
+    /// later
+    public static string OfficeLater => Get("OfficeLater");
+
+    /// all decks
+    public static string OfficeAllDecks => Get("OfficeAllDecks");
+
+    /// Show one deck
+    public static string OfficeFilterTip => Get("OfficeFilterTip");
+
+    /// moved from {0}
+    public static string OfficeMovedFrom => Get("OfficeMovedFrom");
+
+    /// from {0} to {1}, {2:MMMM d}
+    public static string OfficeMove => Get("OfficeMove");
+
+    /// from {0} to later, {1:MMMM d}
+    public static string OfficeMoveLater => Get("OfficeMoveLater");
 }

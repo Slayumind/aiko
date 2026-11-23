@@ -20,8 +20,21 @@ public static class OfficeFile
 
     public const string BackupsName = "backups";
 
-    public static OfficeRead<OfficeData> ReadOffice(string? json) =>
-        Read(json, OfficeData.Empty, OfficeData.CurrentSchema, Info<OfficeData>(), data => data.Schema);
+    public static OfficeRead<OfficeData> ReadOffice(string? json)
+    {
+        var read = Read(json, OfficeData.Empty, OfficeData.CurrentSchema, Info<OfficeData>(), data => data.Schema);
+        return read with { Value = WithLists(read.Value) };
+    }
+
+    /// The source generator sets a list that the file does not have to null, not to its empty
+    /// default: a release written without "moves" would break the roadmap. Every list is there.
+    private static OfficeData WithLists(OfficeData office) => office with
+    {
+        Decks = (office.Decks ?? []).Select(d => d.Folders is null ? d with { Folders = [] } : d).ToList(),
+        Cards = (office.Cards ?? []).Select(c => c.Blocks is null || c.Comments is null ? c with { Blocks = c.Blocks ?? [], Comments = c.Comments ?? [] } : c).ToList(),
+        Releases = (office.Releases ?? []).Select(r => r.Moves is null || r.Criteria is null ? r with { Moves = r.Moves ?? [], Criteria = r.Criteria ?? [] } : r).ToList(),
+        Sessions = office.Sessions ?? [],
+    };
 
     public static OfficeRead<OfficeArchive> ReadArchive(string? json) =>
         Read(json, OfficeArchive.Empty, OfficeArchive.CurrentSchema, Info<OfficeArchive>(), archive => archive.Schema);

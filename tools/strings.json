@@ -3899,5 +3899,229 @@
       "Close the Office · Esc",
       "Закрыть Офис · Esc"
     ]
+  ],
+  [
+    "OfficeDecks",
+    [
+      "Decks",
+      "Колоды"
+    ]
+  ],
+  [
+    "OfficeFocus",
+    [
+      "Focus",
+      "Фокус"
+    ]
+  ],
+  [
+    "OfficeRoadmap",
+    [
+      "Roadmap",
+      "Роадмап"
+    ]
+  ],
+  [
+    "OfficeToday",
+    [
+      "Today",
+      "Сегодня"
+    ]
+  ],
+  [
+    "OfficeTomorrow",
+    [
+      "Tomorrow",
+      "Завтра"
+    ]
+  ],
+  [
+    "OfficeLaterThisWeek",
+    [
+      "Later this week",
+      "Позже на неделе"
+    ]
+  ],
+  [
+    "OfficePromise",
+    [
+      "promise",
+      "обещание"
+    ]
+  ],
+  [
+    "OfficeForecast",
+    [
+      "forecast",
+      "прогноз"
+    ]
+  ],
+  [
+    "OfficeIntent",
+    [
+      "intent",
+      "намерение"
+    ]
+  ],
+  [
+    "OfficeFocusDay",
+    [
+      "{0} · {1:ddd, MMMM d}",
+      "{0} · {1:ddd, d MMMM}"
+    ]
+  ],
+  [
+    "OfficeFocusUntil",
+    [
+      "{0} · until {1:ddd, MMMM d}",
+      "{0} · до {1:ddd, d MMMM}"
+    ]
+  ],
+  [
+    "OfficeFocusCount",
+    [
+      "{0} of {1} done · norm {2}",
+      "{0} из {1} готово · норма {2}"
+    ]
+  ],
+  [
+    "OfficeFocusBoth",
+    [
+      "both environments: {0} of {1}",
+      "в обеих средах {0} из {1}"
+    ]
+  ],
+  [
+    "OfficeMust",
+    [
+      "must",
+      "обязательно"
+    ]
+  ],
+  [
+    "OfficeMustOn",
+    [
+      "Mark as must",
+      "Отметить «обязательно»"
+    ]
+  ],
+  [
+    "OfficeMustOff",
+    [
+      "Take off must",
+      "Снять «обязательно»"
+    ]
+  ],
+  [
+    "OfficeFocusEmptyToday",
+    [
+      "Nothing taken for today. Drag a card from a deck or ask the agent to plan the day.",
+      "На сегодня ничего не взято. Перетащи карточку из колоды или попроси агента собрать день."
+    ]
+  ],
+  [
+    "OfficeFocusEmpty",
+    [
+      "Empty.",
+      "Пусто."
+    ]
+  ],
+  [
+    "OfficeCloseDayTip",
+    [
+      "Close the day: what is not done moves to tomorrow",
+      "Закрыть день: несделанное уйдёт на завтра"
+    ]
+  ],
+  [
+    "OfficeNoRelease",
+    [
+      "No release",
+      "Без релиза"
+    ]
+  ],
+  [
+    "OfficeTypeDebt",
+    [
+      "debt",
+      "долг"
+    ]
+  ],
+  [
+    "OfficeTypeIdea",
+    [
+      "idea",
+      "идея"
+    ]
+  ],
+  [
+    "OfficeTypeBlocker",
+    [
+      "blocker",
+      "блокер"
+    ]
+  ],
+  [
+    "OfficeGoal",
+    [
+      "goal",
+      "цель"
+    ]
+  ],
+  [
+    "OfficeThisMonth",
+    [
+      "this month · {0:MMMM}",
+      "этот месяц · {0:MMMM}"
+    ]
+  ],
+  [
+    "OfficeNextMonth",
+    [
+      "next · {0:MMMM}",
+      "следующий · {0:MMMM}"
+    ]
+  ],
+  [
+    "OfficeLater",
+    [
+      "later",
+      "позже"
+    ]
+  ],
+  [
+    "OfficeAllDecks",
+    [
+      "all decks",
+      "все колоды"
+    ]
+  ],
+  [
+    "OfficeFilterTip",
+    [
+      "Show one deck",
+      "Показать одну колоду"
+    ]
+  ],
+  [
+    "OfficeMovedFrom",
+    [
+      "moved from {0}",
+      "перенесён с {0}"
+    ]
+  ],
+  [
+    "OfficeMove",
+    [
+      "from {0} to {1}, {2:MMMM d}",
+      "с {0} на {1}, {2:d MMMM}"
+    ]
+  ],
+  [
+    "OfficeMoveLater",
+    [
+      "from {0} to later, {1:MMMM d}",
+      "с {0} в «позже», {1:d MMMM}"
+    ]
   ]
 ]

@@ -1,5 +1,14 @@
 namespace Aiko.Core.Office;
 
+/// The day against the norm (D-491): taken and done here, and taken in all environments against
+/// the sum of their norms. Both is shown only when there is another environment.
+public sealed record DayLoad(int Taken, int Done, int Norm, int BothTaken, int BothNorm, bool HasOthers)
+{
+    public bool Over => Taken > Norm;
+
+    public bool BothOver => BothTaken > BothNorm;
+}
+
 /// Focus and the day: Today is a promise, Tomorrow a forecast, later this week an intent without a
 /// day (D-492). Repeating cards come into focus by themselves (D-507). Nothing here reads a clock:
 /// the caller passes the date, so every rule is a test.
@@ -63,6 +72,21 @@ public static class OfficeDay
     {
         var today = List(office, FocusList.Today);
         return (today.Count, today.Count(c => c.Status == CardStatus.Done));
+    }
+
+    /// How full the day is against the norm of this environment and against the sum of the norms
+    /// of all environments: the capacity of the person (D-491). Going over is only shown, never refused.
+    public static DayLoad Load(OfficeData office, IEnumerable<OfficeData> others)
+    {
+        var (taken, done) = Today(office);
+        var rest = others.ToList();
+        return new DayLoad(
+            taken,
+            done,
+            office.DailyNorm,
+            taken + rest.Sum(o => Today(o).Taken),
+            office.DailyNorm + rest.Sum(o => o.DailyNorm),
+            rest.Count > 0);
     }
 
     /// The owner ends the day: what is not done goes to tomorrow (D-484).

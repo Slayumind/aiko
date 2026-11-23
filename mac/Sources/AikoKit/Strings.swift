@@ -593,6 +593,38 @@ public enum Strings {
         "OfficeNewDeckBadCode": ("This name gives no short code for the deck. Use at least two Latin or Russian letters.", "Из этого названия не выходит короткий код колоды. Нужны хотя бы две латинские или русские буквы."),
         "OfficeNewDeckCodeTaken": ("The code {0} is taken by another deck. Change the name a little.", "Код {0} уже занят другой колодой. Немного измени название."),
         "OfficeCloseTip": ("Close the Office · Esc", "Закрыть Офис · Esc"),
+        "OfficeDecks": ("Decks", "Колоды"),
+        "OfficeFocus": ("Focus", "Фокус"),
+        "OfficeRoadmap": ("Roadmap", "Роадмап"),
+        "OfficeToday": ("Today", "Сегодня"),
+        "OfficeTomorrow": ("Tomorrow", "Завтра"),
+        "OfficeLaterThisWeek": ("Later this week", "Позже на неделе"),
+        "OfficePromise": ("promise", "обещание"),
+        "OfficeForecast": ("forecast", "прогноз"),
+        "OfficeIntent": ("intent", "намерение"),
+        "OfficeFocusDay": ("{0} · {1:ddd, MMMM d}", "{0} · {1:ddd, d MMMM}"),
+        "OfficeFocusUntil": ("{0} · until {1:ddd, MMMM d}", "{0} · до {1:ddd, d MMMM}"),
+        "OfficeFocusCount": ("{0} of {1} done · norm {2}", "{0} из {1} готово · норма {2}"),
+        "OfficeFocusBoth": ("both environments: {0} of {1}", "в обеих средах {0} из {1}"),
+        "OfficeMust": ("must", "обязательно"),
+        "OfficeMustOn": ("Mark as must", "Отметить «обязательно»"),
+        "OfficeMustOff": ("Take off must", "Снять «обязательно»"),
+        "OfficeFocusEmptyToday": ("Nothing taken for today. Drag a card from a deck or ask the agent to plan the day.", "На сегодня ничего не взято. Перетащи карточку из колоды или попроси агента собрать день."),
+        "OfficeFocusEmpty": ("Empty.", "Пусто."),
+        "OfficeCloseDayTip": ("Close the day: what is not done moves to tomorrow", "Закрыть день: несделанное уйдёт на завтра"),
+        "OfficeNoRelease": ("No release", "Без релиза"),
+        "OfficeTypeDebt": ("debt", "долг"),
+        "OfficeTypeIdea": ("idea", "идея"),
+        "OfficeTypeBlocker": ("blocker", "блокер"),
+        "OfficeGoal": ("goal", "цель"),
+        "OfficeThisMonth": ("this month · {0:MMMM}", "этот месяц · {0:MMMM}"),
+        "OfficeNextMonth": ("next · {0:MMMM}", "следующий · {0:MMMM}"),
+        "OfficeLater": ("later", "позже"),
+        "OfficeAllDecks": ("all decks", "все колоды"),
+        "OfficeFilterTip": ("Show one deck", "Показать одну колоду"),
+        "OfficeMovedFrom": ("moved from {0}", "перенесён с {0}"),
+        "OfficeMove": ("from {0} to {1}, {2:MMMM d}", "с {0} на {1}, {2:d MMMM}"),
+        "OfficeMoveLater": ("from {0} to later, {1:MMMM d}", "с {0} в «позже», {1:d MMMM}"),
     ]
 
     /// Uicons by Flaticon
@@ -2253,4 +2285,100 @@ public enum Strings {
 
     /// Close the Office · Esc
     public static var officeCloseTip: String { Strings.get("OfficeCloseTip") }
+
+    /// Decks
+    public static var officeDecks: String { Strings.get("OfficeDecks") }
+
+    /// Focus
+    public static var officeFocus: String { Strings.get("OfficeFocus") }
+
+    /// Roadmap
+    public static var officeRoadmap: String { Strings.get("OfficeRoadmap") }
+
+    /// Today
+    public static var officeToday: String { Strings.get("OfficeToday") }
+
+    /// Tomorrow
+    public static var officeTomorrow: String { Strings.get("OfficeTomorrow") }
+
+    /// Later this week
+    public static var officeLaterThisWeek: String { Strings.get("OfficeLaterThisWeek") }
+
+    /// promise
+    public static var officePromise: String { Strings.get("OfficePromise") }
+
+    /// forecast
+    public static var officeForecast: String { Strings.get("OfficeForecast") }
+
+    /// intent
+    public static var officeIntent: String { Strings.get("OfficeIntent") }
+
+    /// {0} · {1:ddd, MMMM d}
+    public static var officeFocusDay: String { Strings.get("OfficeFocusDay") }
+
+    /// {0} · until {1:ddd, MMMM d}
+    public static var officeFocusUntil: String { Strings.get("OfficeFocusUntil") }
+
+    /// {0} of {1} done · norm {2}
+    public static var officeFocusCount: String { Strings.get("OfficeFocusCount") }
+
+    /// both environments: {0} of {1}
+    public static var officeFocusBoth: String { Strings.get("OfficeFocusBoth") }
+
+    /// must
+    public static var officeMust: String { Strings.get("OfficeMust") }
+
+    /// Mark as must
+    public static var officeMustOn: String { Strings.get("OfficeMustOn") }
+
+    /// Take off must
+    public static var officeMustOff: String { Strings.get("OfficeMustOff") }
+
+    /// Nothing taken for today. Drag a card from a deck or ask the agent to plan the day.
+    public static var officeFocusEmptyToday: String { Strings.get("OfficeFocusEmptyToday") }
+
+    /// Empty.
+    public static var officeFocusEmpty: String { Strings.get("OfficeFocusEmpty") }
+
+    /// Close the day: what is not done moves to tomorrow
+    public static var officeCloseDayTip: String { Strings.get("OfficeCloseDayTip") }
+
+    /// No release
+    public static var officeNoRelease: String { Strings.get("OfficeNoRelease") }
+
+    /// debt
+    public static var officeTypeDebt: String { Strings.get("OfficeTypeDebt") }
+
+    /// idea
+    public static var officeTypeIdea: String { Strings.get("OfficeTypeIdea") }
+
+    /// blocker
+    public static var officeTypeBlocker: String { Strings.get("OfficeTypeBlocker") }
+
+    /// goal
+    public static var officeGoal: String { Strings.get("OfficeGoal") }
+
+    /// this month · {0:MMMM}
+    public static var officeThisMonth: String { Strings.get("OfficeThisMonth") }
+
+    /// next · {0:MMMM}
+    public static var officeNextMonth: String { Strings.get("OfficeNextMonth") }
+
+    /// later
+    public static var officeLater: String { Strings.get("OfficeLater") }
+
+    /// all decks
+    public static var officeAllDecks: String { Strings.get("OfficeAllDecks") }
+
+    /// Show one deck
+    public static var officeFilterTip: String { Strings.get("OfficeFilterTip") }
+
+    /// moved from {0}
+    public static var officeMovedFrom: String { Strings.get("OfficeMovedFrom") }
+
+    /// from {0} to {1}, {2:MMMM d}
+    public static var officeMove: String { Strings.get("OfficeMove") }
+
+    /// from {0} to later, {1:MMMM d}
+    public static var officeMoveLater: String { Strings.get("OfficeMoveLater") }
 }
