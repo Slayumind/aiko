@@ -76,20 +76,6 @@
   <!-- A block that stands a little apart from the page. -->
   <SolidColorBrush x:Key="BlockFill" Color="#08FFFFFF" />
 
-  <!-- The colours of decks in the Office (D-476): the deck colours of the site without the three
-       status colours, plus olive, steel and indigo. "muted" and "foreground" are Muted and Ink.
-       A deck never takes a status colour. -->
-  <SolidColorBrush x:Key="DeckCoral" Color="#FFFF8270" />
-  <SolidColorBrush x:Key="DeckOlive" Color="#FFAFB15B" />
-  <SolidColorBrush x:Key="DeckLime" Color="#FFAFE773" />
-  <SolidColorBrush x:Key="DeckTeal" Color="#FF24DCC3" />
-  <SolidColorBrush x:Key="DeckCyan" Color="#FF00D3F2" />
-  <SolidColorBrush x:Key="DeckSky" Color="#FF11A9F6" />
-  <SolidColorBrush x:Key="DeckSteel" Color="#FF89B1CD" />
-  <SolidColorBrush x:Key="DeckIndigo" Color="#FF6494F2" />
-  <SolidColorBrush x:Key="DeckOrchid" Color="#FFD477CD" />
-  <SolidColorBrush x:Key="DeckLavender" Color="#FFF7BCF0" />
-  <SolidColorBrush x:Key="DeckRose" Color="#FFEB709B" />
 
   <!-- The voice of the personality: its sample in the settings and its lines in the terminal. -->
   <SolidColorBrush x:Key="VoiceInk" Color="#FFCFE9DF" />
