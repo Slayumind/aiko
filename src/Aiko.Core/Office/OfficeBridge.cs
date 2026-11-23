@@ -45,6 +45,12 @@ public static class OfficeBridge
 
     public static string ArgumentFor(OfficeBridgeMode mode) => mode == OfficeBridgeMode.Serve ? ServeArgument : StartArgument;
 
+    /// The Claude Code folder the plugin was built for, written after the mode. The plugin is built
+    /// for each environment, so the folder in its arguments is sure; whether Claude Code passes
+    /// CLAUDE_CONFIG_DIR on to a server of a plugin is not. Null for an older plugin without it.
+    public static string? ConfigDirectoryFrom(IReadOnlyList<string> args) =>
+        args.Count >= 2 && ModeFor(args) is not null && !string.IsNullOrWhiteSpace(args[1]) ? args[1] : null;
+
     /// The environment whose Claude Code folder this is, if it has an Office, and the other
     /// environment with an Office beside it.
     public static OfficeEnvironments? Locate(EnvironmentSettings settings, string configDirectory)

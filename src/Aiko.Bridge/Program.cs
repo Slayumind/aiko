@@ -32,7 +32,7 @@ if (memoryMode == MemoryBridgeMode.Serve)
 var officeMode = OfficeBridge.ModeFor(args);
 if (officeMode == OfficeBridgeMode.Serve)
 {
-    return ServeOffice();
+    return ServeOffice(OfficeBridge.ConfigDirectoryFrom(args) ?? ConfigDirectory());
 }
 
 try
@@ -51,7 +51,7 @@ try
             AnswerMemoryHook(memoryHook, input);
             break;
         case BridgeJob.Office:
-            AnswerOfficeStart(configDirectory, input);
+            AnswerOfficeStart(OfficeBridge.ConfigDirectoryFrom(args) ?? configDirectory, input);
             break;
         case BridgeJob.SessionStart:
             RemindAboutBinding(input);
@@ -275,7 +275,7 @@ static void AnswerOfficeStart(string configDirectory, string input)
 /// The MCP server with the Office tools: one JSON-RPC message per line, until Claude Code closes
 /// the input. The Office is read again for every call under its lock, because the window and
 /// the sessions of both environments change it too.
-static int ServeOffice()
+static int ServeOffice(string configDirectory)
 {
     using var stdin = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false));
     using var stdout = Console.OpenStandardOutput();
@@ -284,7 +284,7 @@ static int ServeOffice()
 
     while (stdin.ReadLine() is { } line)
     {
-        if (string.IsNullOrWhiteSpace(line) || AnswerOfficeLine(line, version, session) is not { } reply)
+        if (string.IsNullOrWhiteSpace(line) || AnswerOfficeLine(line, version, session, configDirectory) is not { } reply)
         {
             continue;
         }
@@ -296,7 +296,7 @@ static int ServeOffice()
     return 0;
 }
 
-static string? AnswerOfficeLine(string line, string version, string? session)
+static string? AnswerOfficeLine(string line, string version, string? session, string configDirectory)
 {
     var now = DateTimeOffset.Now;
     var today = DateOnly.FromDateTime(now.DateTime);
@@ -308,7 +308,7 @@ static string? AnswerOfficeLine(string line, string version, string? session)
 
     try
     {
-        if (LocateOffice(ConfigDirectory()) is not { } environments || !Directory.Exists(environments.Here.OfficeFolder))
+        if (LocateOffice(configDirectory) is not { } environments || !Directory.Exists(environments.Here.OfficeFolder))
         {
             return OfficeServer.NoOfficeReply(line);
         }
@@ -349,7 +349,7 @@ static int BuildOfficePlugin()
         var configDirectory = ConfigDirectory();
         var bridge = Environment.ProcessPath ?? throw new InvalidOperationException("the bridge does not know its own path");
 
-        var files = OfficePlugin.Files(bridge);
+        var files = OfficePlugin.Files(bridge, configDirectory);
         var hash = PersonaPlugin.ContentHash(files);
         var folder = OfficePlugin.VersionFolder(ThisComputer.Folders, configDirectory, hash);
         if (!Directory.Exists(folder))

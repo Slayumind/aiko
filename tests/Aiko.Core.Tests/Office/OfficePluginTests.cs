@@ -23,7 +23,7 @@ public class OfficePluginTests
     [Fact]
     public void The_plugin_brings_the_server_and_the_hook_at_session_start()
     {
-        var files = OfficePlugin.Files(Bridge);
+        var files = OfficePlugin.Files(Bridge, Home);
 
         Assert.Equal([".claude-plugin/plugin.json", ".mcp.json", "hooks/hooks.json"], files.Keys.Order(StringComparer.Ordinal));
 
@@ -31,10 +31,16 @@ public class OfficePluginTests
         Assert.Equal(Bridge, server.GetProperty("command").GetString());
         Assert.Equal(OfficeBridgeMode.Serve, OfficeBridge.ModeFor(Args(server)));
 
+        // The folder of the environment rides in the arguments: Claude Code may not pass
+        // CLAUDE_CONFIG_DIR on to a server of a plugin.
+        Assert.Equal(Home, OfficeBridge.ConfigDirectoryFrom(Args(server)));
+        Assert.Null(OfficeBridge.ConfigDirectoryFrom([OfficeBridge.ServeArgument]));
+
         var hooks = JsonDocument.Parse(files["hooks/hooks.json"]).RootElement.GetProperty("hooks");
         Assert.Equal(["SessionStart"], hooks.EnumerateObject().Select(p => p.Name));
         var start = Assert.Single(hooks.GetProperty("SessionStart")[0].GetProperty("hooks").EnumerateArray());
         Assert.Equal(OfficeBridgeMode.SessionStart, OfficeBridge.ModeFor(Args(start)));
+        Assert.Equal(Home, OfficeBridge.ConfigDirectoryFrom(Args(start)));
         Assert.False(start.TryGetProperty("async", out _));
 
         Assert.Equal("aiko-office", JsonDocument.Parse(files[".claude-plugin/plugin.json"]).RootElement.GetProperty("name").GetString());
