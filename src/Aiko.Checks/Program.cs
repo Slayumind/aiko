@@ -35,6 +35,10 @@ static class Program
         SettingsScene.MemoryFile = Environment.GetEnvironmentVariable("AIKO_TRY_MEMORY_FILE");
         SettingsScene.MemoryState = Environment.GetEnvironmentVariable("AIKO_TRY_MEMORY");
 
+        // AIKO_TRY_ENVIRONMENTS=<environments.json> draws the environments and their Office folders
+        // from that file; the real list is not read, and nothing is saved.
+        SettingsScene.EnvironmentsFile = Environment.GetEnvironmentVariable("AIKO_TRY_ENVIRONMENTS") is { Length: > 0 } madeUp ? madeUp : null;
+
         // A snapshot draws a window at once and reads its pixels. Anything still fading in would be
         // caught half there.
         if (args is [var first, ..] && first.StartsWith("--snapshot", StringComparison.Ordinal))

@@ -1,16 +1,19 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Shapes;
+using Aiko.Core;
 using Aiko.Core.Office;
 
 namespace Aiko.App;
 
-/// The parts of the look that several Office screens share: the colour and the icon of a deck, and
-/// the chip (D-476, D-494).
+/// What every Office screen draws the same way: the colour and the icon of a deck, the chip
+/// (D-476, D-494), a number of cards in words, and dates in the language of the window.
 static class OfficeLook
 {
-    /// The brush of a deck colour (D-476). A name the window does not know is drawn muted.
-    public static Brush DeckBrush(string color) => Tokens.Brush(color switch
+    /// The brush of one of the thirteen deck colours (D-476). An unknown name is muted.
+    public static Brush DeckBrush(string? color) => Tokens.Brush(color?.ToLowerInvariant() switch
     {
         "coral" => "DeckCoral",
         "olive" => "DeckOlive",
@@ -27,9 +30,9 @@ static class OfficeLook
         _ => "Muted",
     });
 
-    /// The icon of a deck in its colour. A key that is not in the set is drawn as modules.
-    public static FrameworkElement DeckIcon(OfficeDeck deck, GlyphSize size) =>
-        Glyph.Draw(IconSet.Paths.ContainsKey(deck.Icon) ? deck.Icon : "modules", size, DeckBrush(deck.Color));
+    /// The icon of a deck in its colour. A key that is not in the set falls back to the plain one.
+    public static Path DeckIcon(OfficeDeck? deck, GlyphSize size) =>
+        Glyph.Draw(deck is not null && IconSet.Paths.ContainsKey(deck.Icon) ? deck.Icon : "modules", size, DeckBrush(deck?.Color));
 
     /// The one chip of the window (D-494): Raised ground, Ink text 11, 18 high, 6 inside, no line.
     public static FrameworkElement Chip(string text) => new Border
@@ -57,6 +60,25 @@ static class OfficeLook
         row.Children.Add(Chip(chip));
         return row;
     }
+
+    /// "48 карточек", "1 card".
+    public static string Cards(int count) => string.Format(Form(count) switch
+    {
+        CountForm.One => Strings.OfficeCardsOne,
+        CountForm.Few => Strings.OfficeCardsFew,
+        _ => Strings.OfficeCardsMany,
+    }, count);
+
+    /// Month names and dates follow the language of the window, not of Windows: "ноябрь 2026".
+    public static CultureInfo Culture => Strings.Language == StringLanguage.Russian ? Russian : English;
+
+    /// The Russian forms count by the last digits (21 карточка); English has "one" only for 1.
+    private static CountForm Form(int count) =>
+        Strings.Language == StringLanguage.Russian ? CountForms.Of(count) : count == 1 ? CountForm.One : CountForm.Many;
+
+    private static readonly CultureInfo Russian = new("ru-RU");
+
+    private static readonly CultureInfo English = new("en-US");
 
     /// Lays out a text and its chip: the chip takes its width first, the text gets the rest.
     private sealed class ChipRow : Panel

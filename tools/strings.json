@@ -4109,5 +4109,257 @@
       "from {0} to later, {1:MMMM d}",
       "с {0} в «позже», {1:d MMMM}"
     ]
+  ],
+  [
+    "ArchiveTitle",
+    [
+      "Archive",
+      "Архив"
+    ]
+  ],
+  [
+    "ArchiveCrumbDecks",
+    [
+      "Decks /",
+      "Колоды /"
+    ]
+  ],
+  [
+    "ArchiveColumnCard",
+    [
+      "card",
+      "карточка"
+    ]
+  ],
+  [
+    "ArchiveColumnDeck",
+    [
+      "deck",
+      "колода"
+    ]
+  ],
+  [
+    "ArchiveColumnRelease",
+    [
+      "release",
+      "релиз"
+    ]
+  ],
+  [
+    "ArchiveColumnWhen",
+    [
+      "archived",
+      "в архиве"
+    ]
+  ],
+  [
+    "ArchiveSearch",
+    [
+      "Search the archive",
+      "Поиск по архиву"
+    ]
+  ],
+  [
+    "ArchiveFound",
+    [
+      "{0} of {1} found",
+      "найдено {0} из {1}"
+    ]
+  ],
+  [
+    "ArchiveNothing",
+    [
+      "No archived cards match “{0}”.",
+      "В архиве нет карточек со словами «{0}»."
+    ]
+  ],
+  [
+    "ArchiveEmpty",
+    [
+      "The archive is empty. Cards come here when you clear them after the weekly review.",
+      "Архив пуст. Сюда попадают карточки, которые ты убираешь после недельного разбора."
+    ]
+  ],
+  [
+    "ArchiveRestoreTip",
+    [
+      "Return to the deck's Done",
+      "Вернуть в «Готово» колоды"
+    ]
+  ],
+  [
+    "ArchiveDeleteTip",
+    [
+      "Delete forever",
+      "Удалить навсегда"
+    ]
+  ],
+  [
+    "ArchiveDeleteTitle",
+    [
+      "Delete this card forever?",
+      "Удалить карточку навсегда?"
+    ]
+  ],
+  [
+    "ArchiveDeleteBody",
+    [
+      "“{0}” from the {1} deck leaves the archive. You can't get it back.",
+      "«{0}» из колоды {1} исчезнет из архива. Вернуть её будет нельзя."
+    ]
+  ],
+  [
+    "ArchiveDeleteBodyNoDeck",
+    [
+      "“{0}” leaves the archive. You can't get it back.",
+      "«{0}» исчезнет из архива. Вернуть её будет нельзя."
+    ]
+  ],
+  [
+    "ArchiveDeleteConfirm",
+    [
+      "Delete",
+      "Удалить"
+    ]
+  ],
+  [
+    "ArchiveAllDecks",
+    [
+      "all decks",
+      "все колоды"
+    ]
+  ],
+  [
+    "ArchiveFilterTip",
+    [
+      "Show one deck",
+      "Показать одну колоду"
+    ]
+  ],
+  [
+    "OfficeSettingsPinnedTip",
+    [
+      "The Office folder of this environment. Aiko made it, and it can't be removed.",
+      "Папка Офиса этой среды. Aiko завела её сама, удалить её нельзя."
+    ]
+  ],
+  [
+    "OfficeSettingsSection",
+    [
+      "OFFICE",
+      "ОФИС"
+    ]
+  ],
+  [
+    "OfficeSettingsNorm",
+    [
+      "DAILY NORM",
+      "НОРМА ДНЯ"
+    ]
+  ],
+  [
+    "OfficeSettingsNormHint",
+    [
+      "How many cards you take a day in this environment.",
+      "Столько карточек ты берёшь в день в этой среде."
+    ]
+  ],
+  [
+    "OfficeSettingsNormBoth",
+    [
+      "Both together: {0}.",
+      "В двух средах вместе — {0}."
+    ]
+  ],
+  [
+    "OfficeSettingsCopies",
+    [
+      "COPIES",
+      "КОПИИ"
+    ]
+  ],
+  [
+    "OfficeSettingsCopiesHint",
+    [
+      "Once a day, kept for 30 days. The Office folder holds the Office file, the archive and the copies.",
+      "Раз в день, хранятся 30 дней. В папке Офиса — файл Офиса, архив и копии."
+    ]
+  ],
+  [
+    "OfficeSettingsNoCopies",
+    [
+      "No copies yet: the first one is made today.",
+      "Копий пока нет: первая появится сегодня."
+    ]
+  ],
+  [
+    "OfficeSettingsToday",
+    [
+      "today, {0}",
+      "сегодня, {0}"
+    ]
+  ],
+  [
+    "OfficeSettingsYesterday",
+    [
+      "yesterday, {0}",
+      "вчера, {0}"
+    ]
+  ],
+  [
+    "OfficeSettingsMore",
+    [
+      "{0} more",
+      "ещё {0}"
+    ]
+  ],
+  [
+    "OfficeSettingsRestore",
+    [
+      "Restore from copy",
+      "Восстановить из копии"
+    ]
+  ],
+  [
+    "OfficeSettingsRestoreTip",
+    [
+      "Saves a copy of the current file first",
+      "Сначала сохранит копию нынешнего файла"
+    ]
+  ],
+  [
+    "OfficeSettingsRestored",
+    [
+      "The Office is back as it was in the copy of {0}.",
+      "Офис восстановлен из копии: {0}."
+    ]
+  ],
+  [
+    "OfficeSettingsArchive",
+    [
+      "Archive: archive.json · {0}",
+      "Архив: archive.json · {0}"
+    ]
+  ],
+  [
+    "OfficeCardsOne",
+    [
+      "{0} card",
+      "{0} карточка"
+    ]
+  ],
+  [
+    "OfficeCardsFew",
+    [
+      "{0} cards",
+      "{0} карточки"
+    ]
+  ],
+  [
+    "OfficeCardsMany",
+    [
+      "{0} cards",
+      "{0} карточек"
+    ]
   ]
 ]

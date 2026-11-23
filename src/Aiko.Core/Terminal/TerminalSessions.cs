@@ -70,9 +70,12 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
     /// The list of an environment: a group for each folder that has a session in the list. The
     /// groups stand in the order their folders first appear in the file, closed sessions counted,
     /// so a group does not jump when its first session is closed. The pinned folder, the Office of
-    /// the environment (D-496), stands first and is there even with no session in it.
+    /// the environment (D-496), stands first and is there even with no session in it. A session
+    /// started there under another spelling of the path (case, a slash at the end) is in that group.
     public IReadOnlyList<SessionGroup> Groups(string environment, string? pinned = null)
     {
+        string GroupOf(string folder) => pinned is not null && RealClaude.SameFolder(folder, pinned) ? pinned : folder;
+
         var folders = new List<string>();
         if (pinned is not null)
         {
@@ -81,9 +84,9 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
 
         foreach (var session in Sessions.Where(session => session.Environment == environment))
         {
-            if (!folders.Contains(session.Folder))
+            if (!folders.Contains(GroupOf(session.Folder)))
             {
-                folders.Add(session.Folder);
+                folders.Add(GroupOf(session.Folder));
             }
         }
 
@@ -92,7 +95,7 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
             .Select(folder => new SessionGroup(
                 folder,
                 SessionName.FolderName(folder),
-                [.. open.Where(session => session.Folder == folder)]))
+                [.. open.Where(session => GroupOf(session.Folder) == folder)]))
             .Where(group => group.Sessions.Count > 0 || group.Folder == pinned)];
     }
 

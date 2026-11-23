@@ -67,11 +67,12 @@ public static class OfficeArchiving
     }
 
     /// The archive as the window lists it: newest first, found by the title of the card or of its
-    /// release as the person types (D-485).
-    public static IReadOnlyList<OfficeCard> Search(OfficeArchive archive, string? query, Func<int, string?> releaseName)
+    /// release as the person types (D-485). A deck code keeps only the cards of that deck.
+    public static IReadOnlyList<OfficeCard> Search(OfficeArchive archive, string? query, Func<int, string?> releaseName, string? deck = null)
     {
         var text = query?.Trim() ?? "";
         return archive.Cards
+            .Where(c => deck is null || string.Equals(c.Deck, deck, StringComparison.OrdinalIgnoreCase))
             .Where(c => text.Length == 0
                 || c.Title.Contains(text, StringComparison.CurrentCultureIgnoreCase)
                 || (c.Release is { } r && releaseName(r) is { } name && name.Contains(text, StringComparison.CurrentCultureIgnoreCase)))
@@ -79,4 +80,29 @@ public static class OfficeArchiving
             .ThenByDescending(c => c.Number)
             .ToList();
     }
+
+    /// The listed cards cut into months, in the order they come (D-485). The month is the one of
+    /// the clock the card was archived by: a card archived late on the 31st stays in its month.
+    public static IReadOnlyList<ArchiveMonth> Months(IReadOnlyList<OfficeCard> cards)
+    {
+        var months = new List<ArchiveMonth>();
+        var start = 0;
+        for (var i = 1; i <= cards.Count; i++)
+        {
+            if (i == cards.Count || MonthOf(cards[i]) != MonthOf(cards[start]))
+            {
+                months.Add(new ArchiveMonth(MonthOf(cards[start]), cards.Skip(start).Take(i - start).ToList()));
+                start = i;
+            }
+        }
+
+        return months;
+    }
+
+    private static DateOnly MonthOf(OfficeCard card) =>
+        card.ArchivedAt is { } at ? new DateOnly(at.Year, at.Month, 1) : DateOnly.MinValue;
 }
+
+/// The archived cards of one month. Month is its first day; a card without a date of archiving
+/// falls into DateOnly.MinValue.
+public sealed record ArchiveMonth(DateOnly Month, IReadOnlyList<OfficeCard> Cards);
