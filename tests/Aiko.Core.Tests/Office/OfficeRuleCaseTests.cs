@@ -90,6 +90,18 @@ public class OfficeRuleCaseTests
         OfficeResult result;
         switch (op)
         {
+            case "steps":
+                (OfficeBook Book, OfficeRefusal? Refusal, int Count) stepped = (book, null, 0);
+                foreach (var step in change.GetProperty("steps").EnumerateArray())
+                {
+                    stepped = Apply(Text(step, "op"), step, stepped.Book);
+                    if (stepped.Refusal is not null)
+                    {
+                        break;
+                    }
+                }
+
+                return stepped;
             case "roll":
                 return (book with { Office = OfficeDay.Roll(office, Day(change, "today")) }, null, 0);
             case "keepOnly":

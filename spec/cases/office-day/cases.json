@@ -1,5 +1,5 @@
 {
-  "comment": "The day of the Office (D-484, D-492, D-507, D-518): the roll to a new day and a new week, repeating cards that come back, a skip, the start of a repeat, and the must mark that only the owner takes out of Today. The days: 2026-11-23 is a Monday, 2026-11-30 the next one. Each case is an Office as office.json writes it (a card without created or title gets a fixed one), one change (do), and what must follow: the refusal or null, and for each card named in cards the keys it has after the change, as office.json writes them (null: the key is not there). now is 2026-11-24T10:00:00+01:00 unless do gives it.",
+  "comment": "The day of the Office (D-484, D-492, D-507, D-518, D-520): the roll to a new day and a new week, repeating cards that come back, a skip, the start of a repeat, and the must mark that only the owner takes out of Today. The days: 2026-11-23 is a Monday, 2026-11-30 the next one. Each case is an Office as office.json writes it (a card without created or title gets a fixed one), one change (do), and what must follow: the refusal or null, and for each card named in cards the keys it has after the change, as office.json writes them (null: the key is not there). now is 2026-11-24T10:00:00+01:00 unless do gives it. A steps change applies its steps in order and stops at the first refusal.",
   "cases": [
     {
       "name": "a new day keeps the promise of today and brings tomorrow in; done cards leave focus",
@@ -172,7 +172,7 @@
           "focus": {
             "list": "Today"
           },
-          "repeatsOn": null,
+          "repeatsOn": "2026-11-25",
           "doneAt": null,
           "description": "Water the plants.\n- [ ] Kitchen\n- [ ] Balcony"
         }
@@ -264,7 +264,8 @@
             "list": "Week",
             "order": 0
           },
-          "description": "- [ ] Review"
+          "description": "- [ ] Review",
+          "repeatsOn": "2026-12-07"
         }
       }
     },
@@ -368,7 +369,7 @@
           "focus": {
             "list": "Today"
           },
-          "repeatsOn": null
+          "repeatsOn": "2026-11-25"
         }
       }
     },
@@ -692,7 +693,8 @@
             "list": "Today",
             "order": 0,
             "must": true
-          }
+          },
+          "repeatsOn": "2026-12-07"
         }
       }
     },
@@ -741,7 +743,8 @@
           "focus": {
             "list": "Today",
             "order": 0
-          }
+          },
+          "repeatsOn": "2026-11-25"
         },
         "2": {
           "focus": {
@@ -792,6 +795,205 @@
             "order": 0,
             "must": true
           }
+        }
+      }
+    },
+    {
+      "name": "a weekly card left undone in later this week comes back the next Monday and the Monday after (D-520)",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "status": "Backlog",
+            "repeat": "Weekly",
+            "repeatsOn": "2026-11-30",
+            "description": "- [ ] Review"
+          }
+        ],
+        "day": "2026-11-29"
+      },
+      "do": {
+        "op": "steps",
+        "steps": [
+          {
+            "op": "roll",
+            "today": "2026-11-30"
+          },
+          {
+            "op": "roll",
+            "today": "2026-12-03"
+          },
+          {
+            "op": "roll",
+            "today": "2026-12-07"
+          },
+          {
+            "op": "roll",
+            "today": "2026-12-14"
+          }
+        ]
+      },
+      "refusal": null,
+      "cards": {
+        "1": {
+          "status": "Todo",
+          "focus": {
+            "list": "Week",
+            "order": 0
+          },
+          "repeatsOn": "2026-12-21"
+        }
+      },
+      "after": {
+        "day": "2026-12-14"
+      }
+    },
+    {
+      "name": "a daily card taken out of focus comes back tomorrow (D-520)",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "status": "Backlog",
+            "repeat": "Daily",
+            "repeatsOn": "2026-11-24"
+          }
+        ],
+        "day": "2026-11-23"
+      },
+      "do": {
+        "op": "steps",
+        "steps": [
+          {
+            "op": "roll",
+            "today": "2026-11-24"
+          },
+          {
+            "op": "clearFocus",
+            "card": 1,
+            "actor": "Owner"
+          },
+          {
+            "op": "roll",
+            "today": "2026-11-25"
+          }
+        ]
+      },
+      "refusal": null,
+      "cards": {
+        "1": {
+          "status": "Todo",
+          "focus": {
+            "list": "Today",
+            "order": 0
+          },
+          "repeatsOn": "2026-11-26"
+        }
+      }
+    },
+    {
+      "name": "a done daily card comes back once tomorrow, and done again it waits for the day after (D-520)",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "status": "Todo",
+            "repeat": "Daily",
+            "repeatsOn": "2026-11-25",
+            "focus": {
+              "list": "Today",
+              "order": 0
+            }
+          }
+        ],
+        "day": "2026-11-24"
+      },
+      "do": {
+        "op": "steps",
+        "steps": [
+          {
+            "op": "place",
+            "card": 1,
+            "status": "Done",
+            "now": "2026-11-24T10:00:00+01:00"
+          },
+          {
+            "op": "roll",
+            "today": "2026-11-25"
+          },
+          {
+            "op": "place",
+            "card": 1,
+            "status": "Done",
+            "now": "2026-11-25T10:00:00+01:00"
+          },
+          {
+            "op": "roll",
+            "today": "2026-11-25"
+          }
+        ]
+      },
+      "refusal": null,
+      "cards": {
+        "1": {
+          "status": "Done",
+          "focus": {
+            "list": "Today",
+            "order": 0
+          },
+          "repeatsOn": "2026-11-26"
+        }
+      }
+    },
+    {
+      "name": "a repeating card that lost its day in an older Office gets its next day (D-520)",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "status": "Todo",
+            "repeat": "Weekly"
+          }
+        ],
+        "day": "2026-11-24"
+      },
+      "do": {
+        "op": "roll",
+        "today": "2026-11-25"
+      },
+      "refusal": null,
+      "cards": {
+        "1": {
+          "focus": null,
+          "repeatsOn": "2026-11-30"
         }
       }
     }
