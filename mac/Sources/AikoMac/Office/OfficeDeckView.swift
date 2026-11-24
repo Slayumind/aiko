@@ -20,7 +20,7 @@ struct OfficeDeckView: View {
                 ForEach(CardStatus.allCases, id: \.self) { status in
                     DeckColumnView(status: status, rows: columns[status] ?? [], office: office, area: found?.kind == .area, model: model)
                         .overlay(alignment: .leading) {
-                            if status != .backlog { Rule(down: true) }
+                            if status != .backlog { ColumnDivider() }
                         }
                 }
             }

@@ -20,7 +20,7 @@ struct OfficeBar<Left: View, Actions: View>: View {
                     actions()
                 }
             }
-            .padding(.leading, 20)
+            .padding(.leading, Theme.pageGutter)
             .padding(.trailing, 6)
             .frame(height: Self.height)
             Rule()

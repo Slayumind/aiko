@@ -12,12 +12,7 @@ struct DeckColumnView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 8) {
-                OfficeLook.tiny(OfficeLook.head(OfficeLook.columnName(status)), Theme.quietText)
-                Spacer(minLength: 0)
-                OfficeLook.tiny("\(rows.filter { $0.kind == .card }.count)", Theme.quietText)
-            }
-            .padding(EdgeInsets(top: 10, leading: 16, bottom: 6, trailing: 16))
+            OfficeColumnHead(OfficeLook.columnName(status), count: rows.filter { $0.kind == .card }.count)
             ScrollViewReader { reader in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
@@ -107,16 +102,13 @@ private struct GroupRow: View {
     @State private var hovering = false
 
     var body: some View {
-        HStack(spacing: 8) {
+        OfficeGroupHead(count: row.count) {
             WithChip(text: title, chip: row.release != nil && area ? Strings.officeGoal : nil)
                 .onHover { hovering = $0 && row.release != nil }
                 .onTapGesture {
                     if let release = row.release?.number { model.scene?.openRelease(release) }
                 }
-            Spacer(minLength: 0)
-            OfficeLook.tiny("\(row.count)", Theme.quietText)
         }
-        .padding(EdgeInsets(top: 10, leading: 16, bottom: 3, trailing: 16))
     }
 
     private var title: Text {
@@ -205,8 +197,7 @@ struct CardFace: View {
                 .padding(.top, 1)
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 6)
+        .padding(OfficeRows.padding)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -264,8 +255,7 @@ private struct AddCardRow: View {
                     .font(Theme.mono(Theme.textBody))
                     .foregroundStyle(Theme.quietText)
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 6)
+            .padding(OfficeRows.padding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Theme.raised.opacity(hovering ? 1 : 0))
             .contentShape(Rectangle())
@@ -310,8 +300,7 @@ struct DeckDragLayer: View {
             .font(Theme.mono(Theme.textBody))
             .foregroundStyle(Theme.ink)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 6)
+            .padding(OfficeRows.padding)
             .frame(width: drag.size.width, height: drag.size.height, alignment: .topLeading)
             .background(Theme.raised)
             .floatingPanel()
