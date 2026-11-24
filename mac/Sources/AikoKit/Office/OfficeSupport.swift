@@ -60,14 +60,14 @@ extension Array {
 
 extension DateOnly {
     /// DateOnly.MinValue: the day of a card that was archived without a date.
-    static let minValue = DateOnly(1, 1, 1)
+    public static let minValue = DateOnly(1, 1, 1)
 
-    func addingDays(_ days: Int) -> DateOnly {
+    public func addingDays(_ days: Int) -> DateOnly {
         DateOnly.fromDaysSinceEpoch(daysSinceEpoch + days)
     }
 
     /// DateOnly.AddMonths: a day the new month does not have becomes its last day.
-    func addingMonths(_ months: Int) -> DateOnly {
+    public func addingMonths(_ months: Int) -> DateOnly {
         let index = year * 12 + (month - 1) + months
         let newYear = index / 12
         let newMonth = index % 12 + 1

@@ -104,6 +104,16 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     /// The Office folder a self test shows instead of the one of the environment.
     var officeFolderForCheck: String?
 
+    /// The Office of the chosen environment, watched while the window is open for the release line
+    /// at the terminal (D-497), and the scene of the windows that line opens while the Office is not
+    /// on screen (TerminalHost+OfficeLine.swift).
+    var officeWatch: OfficeStore?
+    var officeWatchChange: AnyCancellable?
+    var lineScene: OfficeScene?
+
+    /// The first message of a new session for Claude Code, until its terminal starts (D-484, D-497).
+    var firstPrompts: [String: String] = [:]
+
     /// The palette over the window while it is open, and what it finds outside Aiko (D-353).
     var paletteCover: NSView?
     let shelf = ConversationShelf()
@@ -184,6 +194,9 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     func limitsChanged() {
         state.tabs = tabs()
         state.header = header()
+        if window?.isVisible == true {
+            showOfficeLine()
+        }
     }
 
     /// A newer version is out, or stopped being out: the dot on the gear follows (D-391).
@@ -198,6 +211,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         NSApp.setActivationPolicy(.regular)
         draw()
         window.makeKeyAndOrderFront(nil)
+        showOfficeLine()
         placeWindowButtons(window)
         NSApp.activate(ignoringOtherApps: true)
         onShownChanged?(true)
@@ -211,6 +225,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
             OfficeWindow.closeAll(of: office)
         }
         sender.orderOut(nil)
+        stopOfficeLine()
         NSApp.setActivationPolicy(.accessory)
         onShownChanged?(false)
         return false
@@ -238,14 +253,20 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         draw()
     }
 
-    func start(in folder: String, kind: SessionKind) {
+    /// A new session in a folder; prompt is the first message for Claude Code, empty for none.
+    @discardableResult
+    func start(in folder: String, kind: SessionKind, prompt: String = "") -> String {
         let id = UUID().uuidString.lowercased()
         let name = SessionName.defaultName(folder, taken: sessions.namesIn(model.environment, folder))
         sessions = sessions.add(
             id: id, environment: model.environment, folder: folder, name: name, now: Self.now(), kind: kind)
+        if !prompt.isEmpty {
+            firstPrompts[id] = prompt
+        }
         save()
         model = model.toSession(id, sessions)
         draw()
+        return id
     }
 
     /// A folder from the dialog of the system, starting at the folder of the open session.
@@ -423,7 +444,8 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
                     configDirectory: config, userProfile: Store.home, environmentName: session.environment,
                     sessionId: session.id, started: session.started, hooksFile: TerminalEvents.hooksFile(),
                     onDisk: Self.conversationOnDisk(config, conversation.isEmpty ? session.id : conversation),
-                    conversationId: conversation, picturesFolder: Store.folders.picturesFolder(session.id)),
+                    conversationId: conversation, picturesFolder: Store.folders.picturesFolder(session.id),
+                    firstPrompt: firstPrompts.removeValue(forKey: session.id) ?? ""),
                 inheritedVariables: ProcessEnvironment.inheritedNames)
             arguments = plan.arguments
         }

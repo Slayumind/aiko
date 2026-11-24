@@ -32,6 +32,7 @@ struct EnvironmentPageView: View {
                 title(environment)
                 note
                 columns(environment)
+                foldersAndOffice(environment)
                 removal(environment)
             }
         }
@@ -140,10 +141,7 @@ struct EnvironmentPageView: View {
     // ---- the name, the command and the bound folders ----
 
     private func names(_ environment: AikoEnvironment) -> some View {
-        let two = state.environments.environments.count > 1
-        let isDefault = state.environments.defaultEnvironmentIn(.macOS, Store.home)?.name == environment.name
-
-        return VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
             Control.sectionLabel(Strings.nameInAiko).padding(.bottom, 6)
             NameField(text: $state.typedName, size: Theme.textBody, onCommit: state.commitName)
             Reveal(isOpen: state.nameProblem != .none) {
@@ -178,27 +176,53 @@ struct EnvironmentPageView: View {
                 }
                 .padding(.top, 5)
             }
-
-            Control.sectionLabel(Strings.sectionBoundFolders).padding(.top, 16).padding(.bottom, 6)
-            folders(environment, two: two, isDefault: isDefault)
         }
     }
 
-    /// The folders of this environment (D-394, D-398): a folder of another environment added here
-    /// moves here and says so, and one switch says which environment takes every other folder.
+    // ---- the bound folders and the Office, side by side (D-491, D-496) ----
+
+    private func foldersAndOffice(_ environment: AikoEnvironment) -> some View {
+        let two = state.environments.environments.count > 1
+        let isDefault = state.environments.defaultEnvironmentIn(.macOS, Store.home)?.name == environment.name
+
+        return VStack(alignment: .leading, spacing: 0) {
+            Control.hairline().padding(.top, 22).padding(.bottom, 18)
+            HStack(alignment: .top, spacing: 20) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Control.sectionLabel(Strings.sectionBoundFolders).padding(.bottom, 6)
+                    folders(environment, two: two, isDefault: isDefault)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .leading, spacing: 0) {
+                    if let office = EnvironmentOfficeBlock.folderForCheck ?? environment.officeFolder {
+                        EnvironmentOfficeBlock(state: state, environment: environment, folder: office)
+                            .id(office)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
+    /// The folders of this environment (D-394, D-398): the Office folder first and pinned (D-496); a
+    /// folder of another environment added here moves here and says so, and one switch says which
+    /// environment takes every other folder.
     @ViewBuilder
     private func folders(_ environment: AikoEnvironment, two: Bool, isDefault: Bool) -> some View {
         if two {
             Reveal(isOpen: !CommandFolder.isSetUp) {
                 needCommands.padding(.bottom, 8)
             }
-
+        }
+        if let office = EnvironmentOfficeBlock.folderForCheck ?? environment.officeFolder {
+            OfficeFolderRow(path: shortPath(office)).padding(.bottom, 4)
+        }
+        if two {
             VStack(alignment: .leading, spacing: 4) {
-                ForEach(environment.projectFolders.sorted { $0.caseInsensitiveCompare($1) == .orderedAscending },
-                        id: \.self) { path in
+                ForEach(others(environment), id: \.self) { path in
                     folderRow(path)
                 }
-                if environment.projectFolders.isEmpty {
+                if others(environment).isEmpty && environment.officeFolder == nil {
                     Control.rowHint(Strings.noneBound).padding(.bottom, 2)
                 }
             }
@@ -245,6 +269,13 @@ struct EnvironmentPageView: View {
         .padding(.vertical, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.hoverLayer)
+    }
+
+    /// The bound folders other than the Office folder, by name.
+    private func others(_ environment: AikoEnvironment) -> [String] {
+        environment.projectFolders
+            .filter { folder in environment.officeFolder.map { !RealClaude.sameFolder(folder, $0) } ?? true }
+            .sorted { $0.caseInsensitiveCompare($1) == .orderedAscending }
     }
 
     private var needCommands: some View {

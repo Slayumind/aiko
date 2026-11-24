@@ -28,6 +28,11 @@ extension TerminalHost {
                 guard let scene else { return }
                 OfficeWindow.open(.release(number), scene: scene, owner: self?.window)
             }
+            scene.onNewReleaseAsked = { [weak self, weak scene] deck in
+                guard let scene else { return }
+                OfficeWindow.newRelease(deck: deck, scene: scene, owner: self?.window)
+            }
+            scene.onPlanDayAsked = { [weak self] in self?.planDay(in: folder) }
             office = scene
             buildOfficeCover()
         }
@@ -52,6 +57,13 @@ extension TerminalHost {
         } else {
             closeOffice()
         }
+    }
+
+    /// A session plans the day with the agent in the Office folder (D-484); the Office closes so
+    /// the session is seen.
+    private func planDay(in folder: String) {
+        closeOffice()
+        start(in: folder, kind: .claude, prompt: Strings.officePlanDayPrompt)
     }
 
     /// Esc goes back a screen in the Office, and from its first screen back to the session. True

@@ -30,6 +30,10 @@ final class TerminalState: ObservableObject {
     @Published var updateDot = false
     @Published var stage = StageMessage.none
 
+    /// The release or lone card the chosen session works on, at the right of the terminal's top
+    /// line (D-497), with the icon of its deck.
+    @Published var officeLine: (line: SessionLine, deck: OfficeDeck?)?
+
     var onRetry: (() -> Void)?
     var onInstallPage: (() -> Void)?
 
@@ -55,4 +59,8 @@ final class TerminalState: ObservableObject {
     var onSearch: (() -> Void)?
     var onSettings: (() -> Void)?
     var onOffice: (() -> Void)?
+
+    /// The name of the release or card at the terminal opens its window; the cross unlinks.
+    var onOfficeLineOpen: (() -> Void)?
+    var onOfficeLineUnlink: (() -> Void)?
 }
