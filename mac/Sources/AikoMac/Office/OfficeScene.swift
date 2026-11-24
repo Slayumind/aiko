@@ -60,6 +60,13 @@ final class OfficeScene: ObservableObject {
     /// A release or a goal is to be opened in its own window (D-515).
     var onReleaseAsked: ((Int) -> Void)?
 
+    /// A new release is to be made in its own window, in a deck or in one chosen there (D-515).
+    var onNewReleaseAsked: ((String?) -> Void)?
+
+    /// A session is to start for a card (D-481) or for a release (D-515).
+    var onSessionAsked: ((Int) -> Void)?
+    var onReleaseSessionAsked: ((Int) -> Void)?
+
     init(store: OfficeStore, place: OfficePlace = OfficePlace(.decks)) {
         self.store = store
         self.place = place
@@ -107,6 +114,19 @@ final class OfficeScene: ObservableObject {
 
     func openRelease(_ number: Int) {
         onReleaseAsked?(number)
+    }
+
+    /// The window of a new release: the "+" of the roadmap gives its deck, or nil to choose one.
+    func newRelease(deck: String?) {
+        onNewReleaseAsked?(deck)
+    }
+
+    func startSession(_ card: Int) {
+        onSessionAsked?(card)
+    }
+
+    func startReleaseSession(_ release: Int) {
+        onReleaseSessionAsked?(release)
     }
 
     /// The scene goes off screen: the watch of the folder goes with it.

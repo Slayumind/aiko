@@ -28,6 +28,18 @@ extension TerminalHost {
                 guard let scene else { return }
                 OfficeWindow.open(.release(number), scene: scene, owner: self?.window)
             }
+            scene.onNewReleaseAsked = { [weak self, weak scene] deck in
+                guard let scene else { return }
+                OfficeWindow.newRelease(deck: deck, scene: scene, owner: self?.window)
+            }
+            scene.onSessionAsked = { [weak self, weak scene] number in
+                guard let scene else { return }
+                self?.startForCard(scene.store, number)
+            }
+            scene.onReleaseSessionAsked = { [weak self, weak scene] number in
+                guard let scene else { return }
+                self?.startForRelease(scene.store, number)
+            }
             office = scene
             buildOfficeCover()
         }
@@ -65,6 +77,27 @@ extension TerminalHost {
             closeOffice()
         }
         return true
+    }
+
+    /// A session for a card starts in the first folder of its deck, or in the Office folder when
+    /// the deck has none, and is linked to the card at once (D-481).
+    private func startForCard(_ store: OfficeStore, _ number: Int) {
+        guard let card = store.office.findCard(number) else { return }
+        let folder = OfficeDocuments.sessionFolder(store.office, deck: card.deck, officeFolder: store.folder)
+        closeOffice()
+        let session = start(in: folder, kind: .claude)
+        store.change { OfficeSessions.linkToCard($0, session, number, OfficeStore.now) }
+    }
+
+    /// A session for a release starts where a session for its cards would, and its first message
+    /// asks the agent to take the next card of the release (D-497, D-515).
+    private func startForRelease(_ store: OfficeStore, _ number: Int) {
+        guard let release = store.office.findRelease(number) else { return }
+        let folder = OfficeDocuments.sessionFolder(store.office, deck: release.deck, officeFolder: store.folder)
+        let code = store.office.findDeck(release.deck)?.code ?? release.deck
+        closeOffice()
+        let session = start(in: folder, kind: .claude, prompt: Strings.format(Strings.officeReleaseSessionPrompt, release.name, code))
+        store.change { OfficeSessions.linkToRelease($0, session, number, OfficeStore.now) }
     }
 
     private func leaveOffice() {

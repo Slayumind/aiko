@@ -104,6 +104,9 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     /// The Office folder a self test shows instead of the one of the environment.
     var officeFolderForCheck: String?
 
+    /// The first message of a session started from the Office, until Claude Code starts with it.
+    var firstPrompts: [String: String] = [:]
+
     /// The palette over the window while it is open, and what it finds outside Aiko (D-353).
     var paletteCover: NSView?
     let shelf = ConversationShelf()
@@ -238,14 +241,21 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         draw()
     }
 
-    func start(in folder: String, kind: SessionKind) {
+    /// A new session in a folder, in the environment of the window. The first message, when there
+    /// is one, goes to Claude Code as its prompt. Gives the id of the session.
+    @discardableResult
+    func start(in folder: String, kind: SessionKind, prompt: String = "") -> String {
         let id = UUID().uuidString.lowercased()
         let name = SessionName.defaultName(folder, taken: sessions.namesIn(model.environment, folder))
         sessions = sessions.add(
             id: id, environment: model.environment, folder: folder, name: name, now: Self.now(), kind: kind)
+        if !prompt.isEmpty {
+            firstPrompts[id] = prompt
+        }
         save()
         model = model.toSession(id, sessions)
         draw()
+        return id
     }
 
     /// A folder from the dialog of the system, starting at the folder of the open session.
@@ -423,7 +433,8 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
                     configDirectory: config, userProfile: Store.home, environmentName: session.environment,
                     sessionId: session.id, started: session.started, hooksFile: TerminalEvents.hooksFile(),
                     onDisk: Self.conversationOnDisk(config, conversation.isEmpty ? session.id : conversation),
-                    conversationId: conversation, picturesFolder: Store.folders.picturesFolder(session.id)),
+                    conversationId: conversation, picturesFolder: Store.folders.picturesFolder(session.id),
+                    firstPrompt: firstPrompts.removeValue(forKey: session.id) ?? ""),
                 inheritedVariables: ProcessEnvironment.inheritedNames)
             arguments = plan.arguments
         }
