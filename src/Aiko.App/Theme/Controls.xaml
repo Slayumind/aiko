@@ -352,12 +352,31 @@
     <Setter Property="Template" Value="{StaticResource FlatButtonTemplate}" />
   </Style>
 
+  <!-- The text of a ghost button fades to Ink under the mouse over the hover time (Motion.Hover),
+       as every text hover does (Widgets.FadeOnHover); it never snaps. -->
   <Style x:Key="GhostButton" TargetType="Button" BasedOn="{StaticResource SmallButton}">
-    <Setter Property="Foreground" Value="{StaticResource Muted}" />
+    <Setter Property="Foreground">
+      <Setter.Value>
+        <SolidColorBrush Color="{StaticResource MutedColor}" />
+      </Setter.Value>
+    </Setter>
     <Setter Property="BorderThickness" Value="0" />
     <Style.Triggers>
       <Trigger Property="IsMouseOver" Value="True">
-        <Setter Property="Foreground" Value="{StaticResource Ink}" />
+        <Trigger.EnterActions>
+          <BeginStoryboard>
+            <Storyboard>
+              <ColorAnimation Storyboard.TargetProperty="(Control.Foreground).(SolidColorBrush.Color)" To="{StaticResource InkColor}" Duration="0:0:0.12" />
+            </Storyboard>
+          </BeginStoryboard>
+        </Trigger.EnterActions>
+        <Trigger.ExitActions>
+          <BeginStoryboard>
+            <Storyboard>
+              <ColorAnimation Storyboard.TargetProperty="(Control.Foreground).(SolidColorBrush.Color)" To="{StaticResource MutedColor}" Duration="0:0:0.12" />
+            </Storyboard>
+          </BeginStoryboard>
+        </Trigger.ExitActions>
       </Trigger>
     </Style.Triggers>
   </Style>
@@ -370,44 +389,6 @@
   <Style x:Key="GhostDangerButton" TargetType="Button" BasedOn="{StaticResource SmallButton}">
     <Setter Property="Foreground" Value="{StaticResource Destructive}" />
     <Setter Property="BorderThickness" Value="0" />
-  </Style>
-
-  <!-- The close cross in a window header. -->
-  <Style x:Key="IconButton" TargetType="Button">
-    <Setter Property="Width" Value="28" />
-    <Setter Property="Height" Value="28" />
-    <Setter Property="Cursor" Value="Hand" />
-    <Setter Property="Background" Value="Transparent" />
-    <Setter Property="local:Motion.Press" Value="True" />
-    <Setter Property="Template">
-      <Setter.Value>
-        <ControlTemplate TargetType="Button">
-          <Grid>
-            <Border Background="Transparent" />
-            <Border x:Name="Hover" Background="{StaticResource Raised}" Opacity="0" />
-            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-          </Grid>
-          <ControlTemplate.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-              <Trigger.EnterActions>
-                <BeginStoryboard>
-                  <Storyboard>
-                    <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12" />
-                  </Storyboard>
-                </BeginStoryboard>
-              </Trigger.EnterActions>
-              <Trigger.ExitActions>
-                <BeginStoryboard>
-                  <Storyboard>
-                    <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12" />
-                  </Storyboard>
-                </BeginStoryboard>
-              </Trigger.ExitActions>
-            </Trigger>
-          </ControlTemplate.Triggers>
-        </ControlTemplate>
-      </Setter.Value>
-    </Setter>
   </Style>
 
   <!-- A tick box with its words beside it. The words are a TextBlock, so they can wrap. The box is

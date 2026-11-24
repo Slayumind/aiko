@@ -207,6 +207,14 @@ static class OfficeLook
         _ => null,
     };
 
+    /// The same words for a change made through the store: a refusal Busy says what the store
+    /// learned about the files (a spoiled file, a write that stopped halfway), not only "busy".
+    public static string? Refusal(OfficeStore store, OfficeResult result, bool goal = false) =>
+        result.Refusal == OfficeRefusal.Busy ? store.Trouble ?? Strings.OfficeBusy : Refusal(result, goal);
+
+    public static string? Refusal(OfficeStore store, OfficeBookResult result) =>
+        result.Refusal == OfficeRefusal.Busy ? store.Trouble ?? Strings.OfficeBusy : null;
+
     /// When a thing happened: "today, 19:22", "yesterday, 19:22" or "23 November, 19:22".
     public static string When(DateTimeOffset at, DateTimeOffset now)
     {

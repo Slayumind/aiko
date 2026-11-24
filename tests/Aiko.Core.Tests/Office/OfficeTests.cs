@@ -13,7 +13,7 @@ public class OfficeTests
     {
         var office = Sample();
         office = OfficeCards.Comment(office, 1, "Готово, «ёлочки» и \"кавычки\"", "agent", Now).Office;
-        office = OfficeDay.SetFocus(office, 1, FocusList.Today).Office;
+        office = OfficeDay.SetFocus(office, 1, FocusList.Today, OfficeActor.Owner).Office;
 
         var json = OfficeFile.Write(office);
         var read = OfficeFile.ReadOffice(json);
@@ -40,13 +40,13 @@ public class OfficeTests
         }
 
         office = OfficeCards.Add(office, "AIKO", "Other release", Now, OfficeActor.Owner, status: CardStatus.Todo).Office;
-        office = OfficeDay.SetFocus(office, 4, FocusList.Today).Office;
+        office = OfficeDay.SetFocus(office, 4, FocusList.Today, OfficeActor.Owner).Office;
 
-        var result = OfficeDay.FocusRelease(office, 1, FocusList.Today);
+        var result = OfficeDay.FocusRelease(office, 1, FocusList.Today, OfficeActor.Owner);
 
         Assert.Equal(2, result.Count);
         Assert.Equal(["In today", "To do one", "Backlog one"], OfficeDay.List(result.Office, FocusList.Today).Select(c => c.Title));
-        Assert.Equal(OfficeRefusal.NotFound, OfficeDay.FocusRelease(office, 9, FocusList.Today).Refusal);
+        Assert.Equal(OfficeRefusal.NotFound, OfficeDay.FocusRelease(office, 9, FocusList.Today, OfficeActor.Owner).Refusal);
     }
     /// A key the file does not have reads as the default of the model, not as the empty value of its
     /// type: a file written before the daily norm had its norm read as 0, a card without a
@@ -141,7 +141,7 @@ public class OfficeTests
     {
         var office = OfficeCards.Add(Sample(), "AIKO", "Third", Now, OfficeActor.Owner).Office;
 
-        var moved = OfficeCards.Place(office, 3, CardStatus.Backlog, Now, before: 2).Office;
+        var moved = OfficeCards.Place(office, 3, CardStatus.Backlog, Now, OfficeActor.Owner, before: 2).Office;
 
         Assert.Equal([1, 3, 2], OfficeCards.Column(moved, "AIKO", CardStatus.Backlog).Select(c => c.Number));
     }
@@ -149,11 +149,11 @@ public class OfficeTests
     [Fact]
     public void A_card_taken_into_focus_moves_to_To_do()
     {
-        var office = OfficeDay.SetFocus(Sample(), 2, FocusList.Week).Office;
+        var office = OfficeDay.SetFocus(Sample(), 2, FocusList.Week, OfficeActor.Owner).Office;
 
         Assert.Equal(CardStatus.Todo, office.FindCard(2)!.Status);
         Assert.Equal(FocusList.Week, office.FindCard(2)!.Focus!.List);
-        Assert.Equal(OfficeRefusal.DoneCard, OfficeDay.SetFocus(Done(office, 2), 2, FocusList.Today).Refusal);
+        Assert.Equal(OfficeRefusal.DoneCard, OfficeDay.SetFocus(Done(office, 2), 2, FocusList.Today, OfficeActor.Owner).Refusal);
     }
 
     [Fact]
@@ -161,9 +161,9 @@ public class OfficeTests
     {
         var office = Sample() with { Day = Monday };
         office = OfficeCards.Add(office, "AIKO", "Third", Now, OfficeActor.Owner).Office;
-        office = OfficeDay.SetFocus(office, 1, FocusList.Today).Office;
-        office = OfficeDay.SetFocus(office, 2, FocusList.Today).Office;
-        office = OfficeDay.SetFocus(office, 3, FocusList.Tomorrow).Office;
+        office = OfficeDay.SetFocus(office, 1, FocusList.Today, OfficeActor.Owner).Office;
+        office = OfficeDay.SetFocus(office, 2, FocusList.Today, OfficeActor.Owner).Office;
+        office = OfficeDay.SetFocus(office, 3, FocusList.Tomorrow, OfficeActor.Owner).Office;
         office = Done(office, 2);
 
         var tuesday = OfficeDay.Roll(office, Monday.AddDays(1));
@@ -176,7 +176,7 @@ public class OfficeTests
     [Fact]
     public void Closing_the_day_sends_what_is_not_done_to_tomorrow()
     {
-        var office = OfficeDay.SetFocus(Sample() with { Day = Monday }, 1, FocusList.Today).Office;
+        var office = OfficeDay.SetFocus(Sample() with { Day = Monday }, 1, FocusList.Today, OfficeActor.Owner).Office;
 
         var closed = OfficeDay.CloseDay(office);
 
@@ -187,7 +187,7 @@ public class OfficeTests
     [Fact]
     public void Later_this_week_is_cleared_on_a_new_week()
     {
-        var office = OfficeDay.SetFocus(Sample() with { Day = Monday }, 1, FocusList.Week).Office;
+        var office = OfficeDay.SetFocus(Sample() with { Day = Monday }, 1, FocusList.Week, OfficeActor.Owner).Office;
 
         Assert.NotNull(OfficeDay.Roll(office, Monday.AddDays(6)).FindCard(1)!.Focus);
         Assert.Null(OfficeDay.Roll(office, Monday.AddDays(7)).FindCard(1)!.Focus);
@@ -224,7 +224,7 @@ public class OfficeTests
     [Fact]
     public void A_weekly_card_comes_first_in_later_this_week_on_Monday()
     {
-        var office = OfficeDay.SetFocus(Sample() with { Day = Monday }, 1, FocusList.Week).Office;
+        var office = OfficeDay.SetFocus(Sample() with { Day = Monday }, 1, FocusList.Week, OfficeActor.Owner).Office;
         office = OfficeDay.SetRepeat(office, 2, CardRepeat.Weekly, Monday).Office;
         office = OfficeDay.Skip(office, 2, Monday).Office;
         Assert.Equal(CardStatus.Backlog, office.FindCard(2)!.Status);
@@ -238,7 +238,7 @@ public class OfficeTests
     [Fact]
     public void Only_the_owner_marks_a_card_as_must()
     {
-        var office = OfficeDay.SetFocus(Sample(), 1, FocusList.Week).Office;
+        var office = OfficeDay.SetFocus(Sample(), 1, FocusList.Week, OfficeActor.Owner).Office;
 
         Assert.Equal(OfficeRefusal.OwnerOnly, OfficeDay.SetMust(office, 1, true, OfficeActor.AgentOnRequest).Refusal);
         var must = OfficeDay.SetMust(office, 1, true, OfficeActor.Owner).Office.FindCard(1)!.Focus!;
@@ -296,6 +296,13 @@ public class OfficeTests
         Assert.Equal([2, 1], OfficeArchiving.Search(archive, "ONE", _ => null).Select(c => c.Number));
         Assert.Equal([1], OfficeArchiving.Search(archive, "cards &", r => r == 1 ? "Cards & Decks" : null).Select(c => c.Number));
     }
+
+    [Theory]
+    [InlineData(0, 0, false)]
+    [InlineData(1, 2, false)]
+    [InlineData(2, 2, true)]
+    public void Criteria_are_closed_only_when_there_are_some_and_all_are_ticked(int done, int all, bool closed) =>
+        Assert.Equal(closed, OfficeReleases.CriteriaClosed(done, all));
 
     [Fact]
     public void A_second_session_does_not_take_the_card_another_one_works_on()
@@ -377,12 +384,12 @@ public class OfficeTests
     public void The_day_load_counts_this_environment_and_both_against_their_norms()
     {
         var here = Sample() with { DailyNorm = 1 };
-        here = OfficeDay.SetFocus(here, 1, FocusList.Today).Office;
-        here = OfficeDay.SetFocus(here, 2, FocusList.Today).Office;
+        here = OfficeDay.SetFocus(here, 1, FocusList.Today, OfficeActor.Owner).Office;
+        here = OfficeDay.SetFocus(here, 2, FocusList.Today, OfficeActor.Owner).Office;
         here = Done(here, 2);
         var other = Sample() with { DailyNorm = 5 };
-        other = OfficeDay.SetFocus(other, 1, FocusList.Today).Office;
-        other = OfficeDay.SetFocus(other, 2, FocusList.Tomorrow).Office;
+        other = OfficeDay.SetFocus(other, 1, FocusList.Today, OfficeActor.Owner).Office;
+        other = OfficeDay.SetFocus(other, 2, FocusList.Tomorrow, OfficeActor.Owner).Office;
 
         var alone = OfficeDay.Load(here, []);
         var both = OfficeDay.Load(here, [other]);

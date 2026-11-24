@@ -43,7 +43,10 @@ public sealed class EnvironmentsEditor
             return;
         }
 
-        SettingsStore.SaveEnvironments(next);
+        // What is written has the Office folder of a new environment: keep that, so its page
+        // shows the Office block at once.
+        next = SettingsStore.SaveEnvironments(next);
+        Current = next;
 
         if (CommandFolder.IsSetUp && !Commands(before).SetEquals(Commands(next)))
         {
@@ -110,8 +113,7 @@ public sealed class EnvironmentsEditor
         }
 
         EnvironmentSetup.Undo();
-        Current = EnvironmentSettings.Empty;
-        SettingsStore.SaveEnvironments(Current);
+        Current = SettingsStore.SaveEnvironments(EnvironmentSettings.Empty);
         Log.Write("settings: started over");
 
         var recycled = recycleSecond && before.Second(Home) is { } second ? second.ConfigDirectories : [];

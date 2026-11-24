@@ -16,8 +16,8 @@ public static class OfficeDay
 {
     /// Takes the card into a focus list, above the card before or at the end. A card from the
     /// backlog moves to To do: focus is a plan of work. A must card leaves Today only by the
-    /// owner's hand (D-484).
-    public static OfficeResult SetFocus(OfficeData office, int number, FocusList list, int? before = null, OfficeActor actor = OfficeActor.Owner)
+    /// owner's hand (D-484), so every caller says who acts.
+    public static OfficeResult SetFocus(OfficeData office, int number, FocusList list, OfficeActor actor, int? before = null)
     {
         if (office.FindCard(number) is not { } card)
         {
@@ -49,7 +49,7 @@ public static class OfficeDay
     /// Takes every open card of a release into a focus list at once, as "focus-set --release" did on
     /// the site: To do before Backlog, each in its order in the deck. A card already in that list
     /// keeps its place. Count says how many cards came in.
-    public static OfficeResult FocusRelease(OfficeData office, int release, FocusList list)
+    public static OfficeResult FocusRelease(OfficeData office, int release, FocusList list, OfficeActor actor)
     {
         if (office.FindRelease(release) is null)
         {
@@ -64,14 +64,14 @@ public static class OfficeDay
             .ToList();
         foreach (var number in cards)
         {
-            office = SetFocus(office, number, list).Office;
+            office = SetFocus(office, number, list, actor).Office;
         }
 
         return new OfficeResult(office, Count: cards.Count, Number: release);
     }
 
     /// Takes the card out of focus. A must card stays in Today unless the owner takes it out (D-484).
-    public static OfficeResult ClearFocus(OfficeData office, int number, OfficeActor actor = OfficeActor.Owner) =>
+    public static OfficeResult ClearFocus(OfficeData office, int number, OfficeActor actor) =>
         office.FindCard(number) is not { } card ? OfficeResult.Refused(office, OfficeRefusal.NotFound)
         : KeepsMust(card, actor) ? OfficeResult.Refused(office, OfficeRefusal.OwnerOnly)
         : OfficeCards.Replace(office, card with { Focus = null });
@@ -94,7 +94,7 @@ public static class OfficeDay
         }
 
         return must && focus.List != FocusList.Today
-            ? SetMust(SetFocus(office, number, FocusList.Today).Office, number, must, actor)
+            ? SetMust(SetFocus(office, number, FocusList.Today, actor).Office, number, must, actor)
             : OfficeCards.Replace(office, card with { Focus = focus with { Must = must } });
     }
 
@@ -244,6 +244,10 @@ public static class OfficeDay
 
     /// Repeating cards whose day has come: a daily one joins Today at the end, a weekly one comes
     /// first in "later this week" (D-507). Each time starts with its checklist open again (D-518).
+    /// Only a card out of focus comes back: a card still in focus is this time, not yet done, and
+    /// keeps its ticks, its must mark and its place; its day is only used up, and the next one
+    /// is set when it is done. Arrive is not a person: it acts as the agent, so it could never take
+    /// a must card out of Today.
     private static OfficeData Arrive(OfficeData office, DateOnly today)
     {
         var due = office.Cards
@@ -252,10 +256,16 @@ public static class OfficeDay
             .ToList();
         foreach (var card in due)
         {
+            if (card.Focus is not null)
+            {
+                office = OfficeCards.Replace(office, card with { RepeatsOn = null }).Office;
+                continue;
+            }
+
             var settled = OfficeCards.Replace(office, card with { RepeatsOn = null, Description = Checklist.Reset(card.Description) }).Office;
             var list = card.Repeat == CardRepeat.Daily ? FocusList.Today : FocusList.Week;
             var first = list == FocusList.Week ? List(settled, FocusList.Week).Where(c => c.Number != card.Number).FirstOrDefault()?.Number : null;
-            office = SetFocus(settled, card.Number, list, first).Office;
+            office = SetFocus(settled, card.Number, list, OfficeActor.Agent, first).Office;
         }
 
         return office;

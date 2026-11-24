@@ -198,8 +198,8 @@ public class OfficePluginTests
     public void The_start_names_the_focus_of_the_deck_of_this_folder()
     {
         var office = OfficeServerTests.Sample();
-        office = OfficeDay.SetFocus(office, 2, FocusList.Today).Office;
-        office = OfficeDay.SetFocus(office, 1, FocusList.Week).Office;
+        office = OfficeDay.SetFocus(office, 2, FocusList.Today, OfficeActor.Owner).Office;
+        office = OfficeDay.SetFocus(office, 1, FocusList.Week, OfficeActor.Owner).Office;
 
         var text = OfficeBridge.StartText(office, "home", OfficeBridge.FolderIn("""{"cwd":"C:\\Users\\someone\\projects\\aiko\\src"}"""));
 

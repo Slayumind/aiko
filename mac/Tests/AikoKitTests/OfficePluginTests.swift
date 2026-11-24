@@ -200,8 +200,8 @@ struct OfficePluginTests {
     @Test
     func theStartNamesTheFocusOfTheDeckOfThisFolder() {
         var office = OfficeServerTests.sample()
-        office = OfficeDay.setFocus(office, 2, .today).office
-        office = OfficeDay.setFocus(office, 1, .week).office
+        office = OfficeDay.setFocus(office, 2, .today, actor: .owner).office
+        office = OfficeDay.setFocus(office, 1, .week, actor: .owner).office
 
         let text = OfficeBridge.startText(
             office, "home", OfficeBridge.folderIn(#"{"cwd":"C:\\Users\\someone\\projects\\aiko\\src"}"#))

@@ -36,6 +36,7 @@ public static class OfficeBoard
     /// A card let go in a column of the deck screen. It stays in its group (its release), so it
     /// lands above the card before of its group, or at the end of its group when before is null,
     /// which is not always the end of the column. Done keeps the checklist rule of Place (D-480).
+    /// Only the window drags, so the owner acts.
     public static OfficeResult Drop(OfficeData office, int number, CardStatus status, int? before, DateTimeOffset now)
     {
         if (office.FindCard(number) is not { } card)
@@ -45,7 +46,7 @@ public static class OfficeBoard
 
         if (before is not null)
         {
-            return OfficeCards.Place(office, number, status, now, before);
+            return OfficeCards.Place(office, number, status, now, OfficeActor.Owner, before);
         }
 
         var key = GroupOf(office, card);
@@ -53,12 +54,12 @@ public static class OfficeBoard
         var last = column.FindLastIndex(c => GroupOf(office, c) == key);
         if (last >= 0 && last + 1 < column.Count)
         {
-            return OfficeCards.Place(office, number, status, now, column[last + 1].Number);
+            return OfficeCards.Place(office, number, status, now, OfficeActor.Owner, column[last + 1].Number);
         }
 
         if (status != card.Status)
         {
-            return OfficeCards.Place(office, number, status, now);
+            return OfficeCards.Place(office, number, status, now, OfficeActor.Owner);
         }
 
         // The end of its own column: Place keeps the place of a card that stays in its column.

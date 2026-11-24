@@ -1,4 +1,5 @@
 using System.IO;
+using Aiko.Core;
 using Aiko.Core.Office;
 
 namespace Aiko.Shared;
@@ -19,15 +20,20 @@ sealed class OfficePartlyWrittenException(string written, string notWritten, Exc
 static class OfficeDisk
 {
     /// The Office as it is now, with focus brought to today. Nothing is written.
-    public static OfficeBook Read(string folder, DateOnly today)
+    public static OfficeBook Read(string folder, DateOnly today) => Read(folder, today, out _);
+
+    /// The same read, and the name of the file that could not be read as an Office (office.json or
+    /// archive.json), or null. A spoiled file reads as empty, so the caller must say so.
+    public static OfficeBook Read(string folder, DateOnly today, out string? spoiled)
     {
-        var book = ReadRaw(folder, out _, out _);
+        var book = ReadRaw(folder, out var officeSpoiled, out var archiveSpoiled);
+        spoiled = officeSpoiled ? OfficeFile.OfficeName : archiveSpoiled ? OfficeFile.ArchiveName : null;
         return book with { Office = OfficeDay.Roll(book.Office, today) };
     }
 
     /// One change made to what the files hold now. Spoiled names the file that could not be read
     /// as an Office (office.json or archive.json), or is null. A file is written only when the
-    /// change asks for it (OfficeFile.NeedsWrite); a spoiled one is kept under a .bad name before
+    /// change asks for it (OfficeFile.NeedsWrite); a spoiled one is copied under a .bad name before
     /// it is written over. The first write of a day makes the daily copy first.
     public static T Change<T>(string folder, DateOnly today, Func<OfficeBook, string?, (OfficeBook Book, T Result)> change)
     {
@@ -55,7 +61,54 @@ static class OfficeDisk
         return result;
     }
 
-    /// A change that does not care whether a file was spoiled: the window's.
+    /// The read of the window: null when the files could not be read. Trouble says in the words
+    /// of the window what is wrong, also with a book that was read: a spoiled file reads as empty.
+    public static OfficeBook? TryRead(string folder, DateOnly today, out string? trouble)
+    {
+        try
+        {
+            var book = Read(folder, today, out var spoiled);
+            trouble = spoiled is null ? null : string.Format(Strings.OfficeSpoiled, spoiled);
+            return book;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            trouble = Strings.OfficeUnread;
+            return null;
+        }
+    }
+
+    /// The change of the window: null when it was not made, and Trouble says why in its words. A
+    /// spoiled file is not written over, as the agent tools do not (OfficeServer.SpoiledReply); a
+    /// change written into one file and not the other names both, as the bridge does
+    /// (OfficeServer.PartlyWrittenReply).
+    public static T? TryChange<T>(string folder, DateOnly today, Func<OfficeBook, (OfficeBook Book, T Result)> change, out string? trouble)
+        where T : class
+    {
+        string? spoiled = null;
+        try
+        {
+            var result = Change(folder, today, (OfficeBook book, string? file) =>
+            {
+                spoiled = file;
+                return file is null ? change(book) : (book, null!);
+            });
+            trouble = spoiled is null ? null : string.Format(Strings.OfficeSpoiled, spoiled);
+            return spoiled is null ? result : null;
+        }
+        catch (OfficePartlyWrittenException e)
+        {
+            trouble = string.Format(Strings.OfficePartlyWritten, e.Written, e.NotWritten);
+            return null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            trouble = Strings.OfficeBusy;
+            return null;
+        }
+    }
+
+    /// A change that does not care whether a file was spoiled.
     public static T Change<T>(string folder, DateOnly today, Func<OfficeBook, (OfficeBook Book, T Result)> change) =>
         Change(folder, today, (OfficeBook book, string? _) => change(book));
 
@@ -119,10 +172,12 @@ static class OfficeDisk
         {
             try
             {
+                // A copy, not a move: when the write below fails, the spoiled file is still in its
+                // place, and the caller's "nothing changed" stays true.
                 if (write.Spoiled && File.Exists(write.Path))
                 {
                     var folder = Path.GetDirectoryName(write.Path)!;
-                    File.Move(write.Path, Path.Combine(folder, OfficeFile.BadName(Path.GetFileName(write.Path), Names(folder))));
+                    File.Copy(write.Path, Path.Combine(folder, OfficeFile.BadName(Path.GetFileName(write.Path), Names(folder))));
                 }
 
                 AtomicFile.Replace(write.Path, write.Text);

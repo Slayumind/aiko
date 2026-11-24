@@ -503,7 +503,7 @@ public enum OfficeTools {
                 : OfficeWords.refusal(result.refusal!, result.count, what: OfficeRefs.of(blocker)))
         }
 
-        return changed(input, result.office, OfficeWords.blocksText(result.office, result.office.findCard(blocker.number)!))
+        return changed(input, result.office, OfficeWords.blockChangeText(result.office, blocker, result.office.findCard(blocker.number)!))
     }
 
     private static func focusSet(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
@@ -773,7 +773,7 @@ public enum OfficeTools {
         }
 
         for reference in references {
-            let result = OfficeDay.setFocus(office, OfficeRefs.find(office, reference)!.number, .today)
+            let result = OfficeDay.setFocus(office, OfficeRefs.find(office, reference)!.number, .today, actor: args.actor)
             if !result.done {
                 return fail(input, "\(reference): \(OfficeWords.refusal(result.refusal!)) Nothing changed.")
             }

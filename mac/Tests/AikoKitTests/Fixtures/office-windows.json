@@ -145,7 +145,7 @@
     },
     {
       "line": "{\"jsonrpc\":\"2.0\",\"id\":5,\"method\":\"tools/call\",\"params\":{\"name\":\"office_block\",\"arguments\":{\"ref\":\"#3\",\"refs\":[\"AIKO-2\"]}}}",
-      "reply": "{\"jsonrpc\":\"2.0\",\"id\":5,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"#3 blocks AIKO-2 now.\"}],\"isError\":false}}",
+      "reply": "{\"jsonrpc\":\"2.0\",\"id\":5,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"#3 was a task and is a blocker now. #3 blocks AIKO-2 now.\"}],\"isError\":false}}",
       "changed": true
     },
     {
@@ -245,7 +245,7 @@
     },
     {
       "line": "{\"jsonrpc\":\"2.0\",\"id\":5,\"method\":\"tools/call\",\"params\":{\"name\":\"office_unblock\",\"arguments\":{\"ref\":\"#3\",\"refs\":[\"AIKO-2\"]}}}",
-      "reply": "{\"jsonrpc\":\"2.0\",\"id\":5,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"#3 blocks no card now.\"}],\"isError\":false}}",
+      "reply": "{\"jsonrpc\":\"2.0\",\"id\":5,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"#3 blocks no card now. It stays a blocker: office_edit changes its type.\"}],\"isError\":false}}",
       "changed": true
     },
     {

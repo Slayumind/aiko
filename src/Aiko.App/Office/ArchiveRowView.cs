@@ -55,7 +55,7 @@ sealed class ArchiveRowView : ContentControl
         {
             Height = OfficeArchiveView.HeaderHeight,
             Padding = new Thickness(OfficeParts.Gutter, 0, 12, 0),
-            BorderBrush = Tokens.Brush("Hairline"),
+            BorderBrush = Tokens.Brush("RowLine"),
             BorderThickness = new Thickness(0, 0, 0, 1),
             Background = Tokens.Brush("Background"),
             Child = grid,

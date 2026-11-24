@@ -239,7 +239,7 @@ public class OfficeFixtureTests
     /// The other environment: one card in its Today and one free in To do.
     private static OfficeData Work()
     {
-        var office = OfficeDay.SetFocus(OfficeServerTests.OtherOffice(), 1, FocusList.Today).Office;
+        var office = OfficeDay.SetFocus(OfficeServerTests.OtherOffice(), 1, FocusList.Today, OfficeActor.Owner).Office;
         return OfficeCards.Add(office, "KL", "Plan the term", Now, OfficeActor.Owner, "- [ ] Do", status: CardStatus.Todo).Office;
     }
 
@@ -264,18 +264,18 @@ public class OfficeFixtureTests
         office = OfficeCards.SetRelease(office, 1, 1, OfficeActor.Owner).Office;
         office = OfficeCards.Comment(office, 1, "Готово\nдва", "agent", Now).Office;
         office = OfficeCards.Block(office, 3, [2]).Office;
-        office = OfficeDay.SetFocus(office, 2, FocusList.Today).Office;
+        office = OfficeDay.SetFocus(office, 2, FocusList.Today, OfficeActor.Owner).Office;
         office = OfficeDay.SetRepeat(office, 1, CardRepeat.Weekly, Monday).Office;
-        office = OfficeCards.Place(office, 3, CardStatus.Backlog, Now, before: 1).Office;
+        office = OfficeCards.Place(office, 3, CardStatus.Backlog, Now, OfficeActor.Owner, before: 1).Office;
         office = OfficeReleases.Add(office, "FA", "Calm", "", [], OfficeActor.Owner).Office;
         office = OfficeReleases.Ship(office, 2, Now, OfficeActor.Owner, fromVersion: "0.1.0", toVersion: "0.2.0").Office;
         office = OfficeSessions.LinkToCard(office, "s-1", 2, Now).Office;
         office = OfficeSessions.LinkToRelease(office, "s-2", 1, Now).Office;
         office = OfficeDay.Skip(office, 1, Monday).Office;
-        office = OfficeCards.Place(office, 2, CardStatus.Todo, Now, before: 1).Office;
+        office = OfficeCards.Place(office, 2, CardStatus.Todo, Now, OfficeActor.Owner, before: 1).Office;
         office = OfficeCards.Add(office, "AIKO", "Third", Now, OfficeActor.Owner).Office;
         office = OfficeCards.Add(office, "AIKO", "Fourth", Now, OfficeActor.Owner).Office;
-        office = OfficeCards.Place(office, 5, CardStatus.Backlog, Now, before: 4).Office;
+        office = OfficeCards.Place(office, 5, CardStatus.Backlog, Now, OfficeActor.Owner, before: 4).Office;
         office = office with { Day = Monday, DailyNorm = 7 };
 
         var withGone = OfficeCards.Add(office, "AIKO", "Gone", Now, OfficeActor.Owner).Office;
