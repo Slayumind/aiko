@@ -98,6 +98,10 @@ public enum OfficeReleases {
             return .refused(office, .notFound)
         }
 
+        if release.shipped {
+            return .refused(office, .shipped)
+        }
+
         if !done && actor == .agent {
             return .refused(office, .ownerOnly)
         }

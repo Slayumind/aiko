@@ -32,14 +32,21 @@ public enum OfficeDay {
     public static let maxDailyNorm = 50
 
     /// Takes the card into a focus list, above the card before or at the end. A card from the
-    /// backlog moves to To do: focus is a plan of work.
-    public static func setFocus(_ office: OfficeData, _ number: Int, _ list: FocusList, before: Int? = nil) -> OfficeResult {
+    /// backlog moves to To do: focus is a plan of work. A must card leaves Today only by the
+    /// owner's hand (D-484).
+    public static func setFocus(
+        _ office: OfficeData, _ number: Int, _ list: FocusList, before: Int? = nil, actor: OfficeActor = .owner
+    ) -> OfficeResult {
         guard let card = office.findCard(number) else {
             return .refused(office, .notFound)
         }
 
         if card.status == .done {
             return .refused(office, .doneCard)
+        }
+
+        if list != .today && keepsMust(card, actor) {
+            return .refused(office, .ownerOnly)
         }
 
         var others = self.list(office, list).filter { $0.number != number }
@@ -74,12 +81,23 @@ public enum OfficeDay {
         return OfficeResult(changed, count: numbers.count, number: release)
     }
 
-    public static func clearFocus(_ office: OfficeData, _ number: Int) -> OfficeResult {
+    /// Takes the card out of focus. A must card stays in Today unless the owner takes it out (D-484).
+    public static func clearFocus(_ office: OfficeData, _ number: Int, actor: OfficeActor = .owner) -> OfficeResult {
         guard let card = office.findCard(number) else {
             return .refused(office, .notFound)
         }
 
+        if keepsMust(card, actor) {
+            return .refused(office, .ownerOnly)
+        }
+
         return OfficeCards.replace(office, card.with { $0.focus = nil })
+    }
+
+    /// The must mark is the owner's: only he sets it and only he takes a must card out of Today
+    /// before it is done (D-484). The agent may not, even on his word.
+    public static func keepsMust(_ card: OfficeCard, _ actor: OfficeActor) -> Bool {
+        actor != .owner && card.focus?.must == true
     }
 
     /// The must mark is the owner's: the agent never sets it (D-484).
@@ -238,7 +256,7 @@ public enum OfficeDay {
     }
 
     /// Repeating cards whose day has come: a daily one joins Today at the end, a weekly one comes
-    /// first in "later this week" (D-507).
+    /// first in "later this week" (D-507). Each time starts with its checklist open again (D-518).
     private static func arrive(_ office: OfficeData, _ today: DateOnly) -> OfficeData {
         let due = office.cards
             .filter { card in
@@ -248,7 +266,10 @@ public enum OfficeDay {
 
         var changed = office
         for card in due {
-            let settled = OfficeCards.replace(changed, card.with { $0.repeatsOn = nil }).office
+            let settled = OfficeCards.replace(changed, card.with {
+                $0.repeatsOn = nil
+                $0.description = Checklist.reset(card.description)
+            }).office
             let target: FocusList = card.repeats == .daily ? .today : .week
             let first = target == .week ? list(settled, .week).first { $0.number != card.number }?.number : nil
             changed = setFocus(settled, card.number, target, before: first).office

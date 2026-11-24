@@ -33,10 +33,30 @@ public class OfficeCaseTests
                 "set" => Checklist.Set(description, row.GetProperty("index").GetInt32(), row.GetProperty("done").GetBoolean()),
                 "remove" => Checklist.Remove(description, row.GetProperty("index").GetInt32()),
                 "add" => Checklist.Add(description, row.GetProperty("text").GetString()!),
+                "reset" => Checklist.Reset(description),
                 var other => throw new InvalidOperationException(other),
             };
 
             Assert.Equal(row.GetProperty("after").GetString(), after);
+        }
+    }
+
+    [Fact]
+    public void Edited_prose_keeps_the_checklist_in_its_place()
+    {
+        var cases = SpecCases.Json("office-checklist");
+        foreach (var row in cases.GetProperty("prose").EnumerateArray())
+        {
+            Assert.Equal(row.GetProperty("prose").GetString(), Checklist.Prose(row.GetProperty("description").GetString()!));
+        }
+
+        foreach (var row in cases.GetProperty("withProse").EnumerateArray())
+        {
+            var description = row.GetProperty("description").GetString()!;
+            var after = Checklist.WithProse(description, row.GetProperty("prose").GetString()!);
+
+            Assert.Equal(row.GetProperty("after").GetString(), after);
+            Assert.Equal(Checklist.Items(description), Checklist.Items(after));
         }
     }
 

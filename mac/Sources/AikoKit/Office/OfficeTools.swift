@@ -404,9 +404,9 @@ public enum OfficeTools {
             return fail(input, "Unknown status. Use Backlog, Todo or Done.")
         }
 
-        let result = OfficeCards.place(input.book.office, card.number, status, input.now)
+        let result = OfficeCards.place(input.book.office, card.number, status, input.now, actor: args.actor)
         if !result.done {
-            return refused(input, result, OfficeRefs.of(card))
+            return fail(input, cardRefusal(result, card))
         }
 
         let office = result.office
@@ -496,12 +496,13 @@ public enum OfficeTools {
                 continue
             }
 
-            let result = list.map { OfficeDay.setFocus(office, card.number, $0) } ?? OfficeDay.clearFocus(office, card.number)
+            let result = list.map { OfficeDay.setFocus(office, card.number, $0, actor: args.actor) }
+                ?? OfficeDay.clearFocus(office, card.number, actor: args.actor)
             if result.done {
                 office = result.office
                 done.append(OfficeRefs.of(card))
             } else {
-                problems.append("\(OfficeRefs.of(card)): \(OfficeWords.refusal(result.refusal!))")
+                problems.append("\(OfficeRefs.of(card)): \(cardRefusal(result, card))")
             }
         }
 
@@ -995,6 +996,13 @@ public enum OfficeTools {
 
     private static func refused(_ input: OfficeServerInput, _ result: OfficeResult, _ what: String) -> OfficeToolOutcome {
         fail(input, OfficeWords.refusal(result.refusal!, result.count, what: what))
+    }
+
+    /// A refusal about one card: a must card that would leave Today says so (D-484).
+    private static func cardRefusal(_ result: OfficeResult, _ card: OfficeCard) -> String {
+        result.refusal == .ownerOnly && card.focus?.must == true
+            ? OfficeWords.mustKept(OfficeRefs.of(card))
+            : OfficeWords.refusal(result.refusal!, result.count, what: OfficeRefs.of(card))
     }
 
     private static func trimEnd(_ text: String) -> String {

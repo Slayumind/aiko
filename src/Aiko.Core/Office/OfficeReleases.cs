@@ -82,12 +82,18 @@ public static class OfficeReleases
     public static OfficeResult RemoveCriterion(OfficeData office, int number, int criterion, OfficeActor actor) =>
         Change(office, number, actor, r => r with { Criteria = r.Criteria.Where(c => c.Id != criterion).ToList() });
 
-    /// A tick is allowed to the agent after its own check; taking a tick off is the owner's.
+    /// A tick is allowed to the agent after its own check; taking a tick off is the owner's. A
+    /// shipped release keeps its ticks as they were when it shipped (D-515).
     public static OfficeResult Tick(OfficeData office, int number, int criterion, bool done, OfficeActor actor)
     {
         if (office.FindRelease(number) is not { } release || release.Criteria.All(c => c.Id != criterion))
         {
             return OfficeResult.Refused(office, OfficeRefusal.NotFound);
+        }
+
+        if (release.Shipped)
+        {
+            return OfficeResult.Refused(office, OfficeRefusal.Shipped);
         }
 
         if (!done && actor == OfficeActor.Agent)

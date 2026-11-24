@@ -33,10 +33,29 @@ struct OfficeCaseTests {
             switch row["change"]?.stringValue {
             case "set": after = Checklist.set(description, Self.int(row["index"]), row["done"]?.boolValue ?? false)
             case "remove": after = Checklist.remove(description, Self.int(row["index"]))
+            case "reset": after = Checklist.reset(description)
             default: after = Checklist.add(description, row["text"]?.stringValue ?? "")
             }
 
             #expect(after == row["after"]?.stringValue, "\(description)")
+        }
+    }
+
+    @Test
+    func editedProseKeepsTheChecklistInItsPlace() {
+        let cases = SpecCases.json("office-checklist")
+        for row in cases["prose"]?.arrayValue ?? [] {
+            #expect(Checklist.prose(row["description"]?.stringValue ?? "") == row["prose"]?.stringValue)
+        }
+
+        let rows = cases["withProse"]?.arrayValue ?? []
+        #expect(!rows.isEmpty)
+        for row in rows {
+            let description = row["description"]?.stringValue ?? ""
+            let after = Checklist.withProse(description, row["prose"]?.stringValue ?? "")
+
+            #expect(after == row["after"]?.stringValue, "\(description)")
+            #expect(Checklist.items(after) == Checklist.items(description))
         }
     }
 
