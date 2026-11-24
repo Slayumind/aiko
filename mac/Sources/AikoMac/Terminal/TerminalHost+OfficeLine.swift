@@ -35,15 +35,18 @@ extension TerminalHost {
 
     /// The Office of the chosen environment, watched while the window is open. A link of a session
     /// that is no longer in the list goes when the watch starts.
+    ///
+    /// The open watch is taken first: this runs on every new number of the limits, and
+    /// environments.json is read only when the environment of the window changed.
     private func watchedOffice() -> OfficeStore? {
+        if let open = officeWatch, open.environment == model.environment {
+            return open
+        }
+
         let environment = Store.environments().environments.first { $0.name == model.environment }
         guard let folder = officeFolderForCheck ?? environment?.officeFolder else {
             stopOfficeLine()
             return nil
-        }
-
-        if let open = officeWatch, open.environment == model.environment {
-            return open
         }
 
         stopOfficeLine()

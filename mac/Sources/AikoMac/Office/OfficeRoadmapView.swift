@@ -63,7 +63,7 @@ struct OfficeRoadmapView: View {
         let all = model.columns(office)
         let shown = model.shown(office)
         let words = zip(OfficeRoadmapModel.order, [Strings.officePromise, Strings.officeForecast, Strings.officeIntent])
-            .map { (DocumentWords.column($0, today), $1) }
+            .map { (OfficeLook.column($0, today), $1) }
         VStack(spacing: 0) {
             OfficeBar {
                 OfficeCrumb(scene: model.scene, icon: { Glyph("flag", .medium, Theme.ink) }, name: Strings.officeRoadmap)
@@ -133,8 +133,8 @@ struct ReleaseFace: View {
                 OfficeLook.tiny(sub(deck), Theme.quietText)
                     .lineLimit(1)
                     .truncationMode(.tail)
-                if let moved = DocumentWords.movedFrom(release, today) {
-                    MovedMark(words: moved, tip: release.moves.isEmpty ? "" : DocumentWords.moves(release))
+                if let moved = OfficeLook.movedFrom(release, today) {
+                    MovedMark(words: moved, tip: release.moves.isEmpty ? "" : OfficeLook.moves(release))
                 }
             }
         }

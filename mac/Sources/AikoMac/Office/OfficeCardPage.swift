@@ -37,7 +37,7 @@ struct OfficeCardPage: View {
                             state.change(store) { OfficeCards.edit($0, number, description: description) }
                         }
                         .padding(.top, 14)
-                        if let again = DocumentWords.repeatAgain(card) {
+                        if let again = OfficeLook.repeatAgain(card) {
                             RepeatHint(words: again).padding(.top, 14)
                         }
                         checklist(card)
@@ -120,9 +120,9 @@ struct OfficeCardPage: View {
 
     private func chips(_ office: OfficeData, _ card: OfficeCard, _ deck: OfficeDeck?) -> some View {
         ChipFlow {
-            PropertyChip(key: Strings.officeChipStatus, value: DocumentWords.status(card.status)) {
+            PropertyChip(key: Strings.officeChipStatus, value: OfficeLook.status(card.status)) {
                 CardStatus.allCases.map { status in
-                    choice(DocumentWords.status(status), card.status == status) { OfficeCards.place($0, number, status, OfficeStore.now) }
+                    choice(OfficeLook.status(status), card.status == status) { OfficeCards.place($0, number, status, OfficeStore.now) }
                 }
             }
             PropertyChip(key: Strings.officeChipType, value: OfficeLook.typeWord(card.type)) {
@@ -133,10 +133,10 @@ struct OfficeCardPage: View {
             if let deck {
                 releaseChip(office, card, deck)
             }
-            PropertyChip(key: Strings.officeChipFocus, value: DocumentWords.focus(card.focus?.list), quiet: card.focus == nil) {
-                [choice(DocumentWords.focus(nil), card.focus == nil) { OfficeDay.clearFocus($0, number) }]
+            PropertyChip(key: Strings.officeChipFocus, value: OfficeLook.focus(card.focus?.list), quiet: card.focus == nil) {
+                [choice(OfficeLook.focus(nil), card.focus == nil) { OfficeDay.clearFocus($0, number) }]
                     + FocusList.allCases.map { list in
-                        choice(DocumentWords.focus(list), card.focus?.list == list) { OfficeDay.setFocus($0, number, list) }
+                        choice(OfficeLook.focus(list), card.focus?.list == list) { OfficeDay.setFocus($0, number, list) }
                     }
             }
             repeatChip(card)
@@ -168,11 +168,11 @@ struct OfficeCardPage: View {
     private func repeatChip(_ card: OfficeCard) -> some View {
         let off = card.repeats == .none
         return PropertyChip(
-            key: Strings.officeChipRepeat, value: off ? Strings.officeRepeatOff : DocumentWords.repeats(card.repeats),
+            key: Strings.officeChipRepeat, value: off ? Strings.officeRepeatOff : OfficeLook.repeats(card.repeats),
             quiet: off, icon: off ? nil : "rotate-right"
         ) {
             var rows = CardRepeat.allCases.map { repeats in
-                choice(DocumentWords.repeats(repeats), card.repeats == repeats) { OfficeDay.setRepeat($0, number, repeats, OfficeStore.today) }
+                choice(OfficeLook.repeats(repeats), card.repeats == repeats) { OfficeDay.setRepeat($0, number, repeats, OfficeStore.today) }
             }
             if !off {
                 rows.append(OfficeChoice(text: Strings.officeRepeatSkip, chosen: nil, lineAbove: true) {
@@ -219,7 +219,7 @@ struct OfficeCardPage: View {
             VStack(alignment: .leading, spacing: 0) {
                 OfficeLook.tiny(Strings.format(Strings.officeComments, card.comments.count), Theme.quietText)
                 ForEach(Array(card.comments.enumerated()), id: \.offset) { _, comment in
-                    OfficeLook.tiny(author(comment.author) + " · " + DocumentWords.when(comment.at, OfficeStore.now), Theme.quietText)
+                    OfficeLook.tiny(author(comment.author) + " · " + OfficeLook.when(comment.at, OfficeStore.now), Theme.quietText)
                         .padding(.top, 14)
                         .padding(.bottom, 2)
                     Text(comment.body)

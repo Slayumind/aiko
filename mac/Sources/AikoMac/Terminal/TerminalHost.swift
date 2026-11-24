@@ -211,6 +211,12 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         NSApp.setActivationPolicy(.regular)
         draw()
         window.makeKeyAndOrderFront(nil)
+        // An Office left open when the window closed watches its folder again and reads what
+        // agents changed meanwhile.
+        if let office {
+            office.store.watchFolder()
+            office.store.reload()
+        }
         showOfficeLine()
         placeWindowButtons(window)
         NSApp.activate(ignoringOtherApps: true)
@@ -221,8 +227,11 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     func windowShouldClose(_ sender: NSWindow) -> Bool {
         rememberPlace()
         voice?.close()
+        // The Office stays open for the next show, but it stops watching its folder: a closed
+        // window has nothing to draw (Aiko is not seen by the system when nothing changes).
         if let office {
             OfficeWindow.closeAll(of: office)
+            office.leave()
         }
         sender.orderOut(nil)
         stopOfficeLine()

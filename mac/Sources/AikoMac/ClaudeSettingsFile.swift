@@ -97,6 +97,12 @@ enum ClaudeSettingsFile {
         report(configDirectory, editor.setMemoryPermission(configDirectory, allowed: allowed))
     }
 
+    /// The rule that lets the model use the Office tools without a question, on where the
+    /// environment has an Office. The twin of ClaudeSettingsFile.SetOfficePermission.
+    static func setOfficePermission(_ configDirectory: String, allowed: Bool) -> PatchOutcome {
+        report(configDirectory, editor.setOfficePermission(configDirectory, allowed: allowed))
+    }
+
     static func tidyAfterPluginRemoval(_ configDirectory: String) -> PatchOutcome {
         report(configDirectory, editor.tidyAfterPluginRemoval(configDirectory))
     }
