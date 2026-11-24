@@ -43,8 +43,11 @@ enum Store {
         EnvironmentSettings.fromJson(readOwn(folders.environmentsFile))
     }
 
+    /// Every environment is saved with its Office folder first in its project folders (D-496), so
+    /// an environment made in the checklist or in settings has its Office from the start.
     static func saveEnvironments(_ environments: EnvironmentSettings) {
-        write(folders.environmentsFile, environments.toJson())
+        let home = FileManager.default.homeDirectoryForCurrentUser.path
+        write(folders.environmentsFile, OfficeFolders.ensure(environments, .macOS, home).settings.toJson())
     }
 
     /// Plan and sign-in per environment. Read when the card opens, not on every new number:
