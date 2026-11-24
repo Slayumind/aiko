@@ -109,7 +109,7 @@ final class IslandStrip {
         edging.layer?.addSublayer(line)
         line.fillColor = nil
         line.strokeColor = Theme.nsHairline.cgColor
-        line.lineWidth = 1
+        line.lineWidth = Theme.iconLine
         glass.addSubview(edging)
 
         panel.contentView = glass

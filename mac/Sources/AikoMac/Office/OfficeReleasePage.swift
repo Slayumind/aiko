@@ -263,10 +263,11 @@ struct NewCardRow: View {
     var body: some View {
         HStack(spacing: 8) {
             Glyph("plus", .small, Theme.quietText)
-            TextField("", text: $text, prompt: Text(hint).foregroundColor(Theme.quietText))
+            TextField("", text: $text)
                 .textFieldStyle(.plain)
                 .font(Theme.mono(Theme.textBody))
                 .foregroundStyle(Theme.ink)
+                .officeEntry(hint, empty: text.isEmpty, size: Theme.textBody)
                 .onSubmit {
                     guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
                     let title = text

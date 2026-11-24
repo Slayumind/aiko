@@ -94,10 +94,11 @@ private enum DeckTable {
         }
     }
 
-    /// The names of the columns in small quiet words, the numbers on the right.
+    /// The names of the columns in small quiet words with a capital letter (D-518), the numbers
+    /// on the right.
     static var head: some View {
         row(height: 33) {
-            name(Strings.officeDecks.lowercased()).frame(width: 196, alignment: .leading)
+            name(Strings.officeDecks).frame(width: 196, alignment: .leading)
             name(Strings.officeDecksNext).frame(maxWidth: .infinity, alignment: .leading)
             name(Strings.officeDecksCriteria).number(0)
             name(Strings.officeStatusTodo).number(1)
@@ -107,7 +108,7 @@ private enum DeckTable {
     }
 
     private static func name(_ text: String) -> some View {
-        OfficeLook.tiny(text, Theme.quietText)
+        OfficeLook.tiny(OfficeLook.head(text), Theme.quietText)
             .lineLimit(1)
             .truncationMode(.tail)
     }

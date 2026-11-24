@@ -129,7 +129,7 @@ struct VoiceSectionView: View {
                 .padding(.horizontal, 8)
                 .padding(.vertical, 5)
                 .background(Theme.raised)
-                .overlay(Rectangle().strokeBorder(Theme.hairline, lineWidth: 1))
+                .overlay(Rectangle().strokeBorder(Theme.hairline, lineWidth: Theme.iconLine))
                 FlatButton(title: model.keyMask == nil ? Strings.save : Strings.voiceKeyRemove) {
                     model.keyAction()
                 }
@@ -160,7 +160,7 @@ struct DotChoice: View {
         HStack(alignment: .top, spacing: 8) {
             // A square with a smaller square inside when chosen, the Dot of Controls.xaml.
             ZStack {
-                Rectangle().strokeBorder(Theme.hairline, lineWidth: 1)
+                Rectangle().strokeBorder(Theme.hairline, lineWidth: Theme.iconLine)
                 Rectangle().fill(Theme.ink).padding(4).opacity(chosen ? 1 : 0)
             }
             .frame(width: 16, height: 16)

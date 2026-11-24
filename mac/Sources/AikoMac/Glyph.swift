@@ -21,10 +21,21 @@ struct Glyph: View {
     let size: GlyphSize
     var tone: Color = Theme.muted
 
+    /// The path of a shape in the style of the set that is not in the set, such as the gear of the
+    /// title bar; nil for an icon of the set.
+    private var data: String?
+
     init(_ key: String, _ size: GlyphSize, _ tone: Color = Theme.muted) {
         self.key = key
         self.size = size
         self.tone = tone
+    }
+
+    /// A shape drawn like an icon of the set from its own path, at a size of the set and with the
+    /// line of the set. The gear of the title bar is one (D-512).
+    init(path data: String, name: String, _ size: GlyphSize, _ tone: Color = Theme.muted) {
+        self.init(name, size, tone)
+        self.data = data
     }
 
     /// True when the set has an icon with this name, such as the icon a deck keeps.
@@ -33,7 +44,7 @@ struct Glyph: View {
     }
 
     var body: some View {
-        let shape = GlyphShape(outline: Self.shape(key), side: size.rawValue)
+        let shape = GlyphShape(outline: Self.shape(key, data), side: size.rawValue)
         // Even-odd, as Geometry.Parse fills on Windows: the hexagon is two outlines one in the other.
         ZStack {
             shape.fill(tone, style: FillStyle(eoFill: true))
@@ -47,12 +58,12 @@ struct Glyph: View {
     /// The parsed shapes, once per icon: the deck panel shows all 52 at once.
     private static var shapes: [String: Path] = [:]
 
-    private static func shape(_ key: String) -> Path {
+    private static func shape(_ key: String, _ own: String?) -> Path {
         if let known = shapes[key] {
             return known
         }
 
-        guard let data = IconSet.paths[key] else {
+        guard let data = own ?? IconSet.paths[key] else {
             assertionFailure("No icon \(key) in assets/icons.")
             return Path()
         }

@@ -7,6 +7,13 @@ import SwiftUI
 extension OfficeLook {
     static var russian: Bool { Strings.language == .russian }
 
+    /// The head of a column starts with a capital letter, whatever the words it is made of
+    /// (D-518): "Этот месяц · ноябрь", "Card". Values in chips and section labels stay small.
+    static func head(_ words: String) -> String {
+        guard let first = words.first else { return words }
+        return first.uppercased() + words.dropFirst()
+    }
+
     /// The name of a column of the deck screen.
     static func columnName(_ status: CardStatus) -> String {
         switch status {

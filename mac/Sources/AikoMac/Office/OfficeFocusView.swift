@@ -206,12 +206,7 @@ struct OfficeFocusView: View {
                 }
             }
         case .empty(let text):
-            Text(text)
-                .font(Theme.mono(Theme.textSmall))
-                .foregroundStyle(Theme.quietText)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: 380, alignment: .leading)
-                .padding(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
+            EmptyColumnLine(text: text)
                 .modifier(ColumnPlace(column: column, line: line.line, drag: drag))
         }
     }
@@ -266,11 +261,9 @@ struct FocusCardFace: View {
         HStack(alignment: .top, spacing: 8) {
             DeckMark(deck: office.findDeck(card.deck))
             VStack(alignment: .leading, spacing: 0) {
-                OfficeLook.wrappedWithChip(
-                    card.title, chip: card.focus?.must == true && !done ? Strings.officeMust : nil,
-                    tone: done ? Theme.quietText : Theme.ink, before: marks(done))
-                    .lineSpacing(3)
-                    .fixedSize(horizontal: false, vertical: true)
+                ChipTitle(
+                    title: card.title, chip: card.focus?.must == true && !done ? Strings.officeMust : nil,
+                    tone: done ? Theme.quietText : Theme.ink, marks: marks(done))
                 if card.type != .task {
                     OfficeLook.typeTag(card.type).padding(.top, 2)
                 }
@@ -280,13 +273,13 @@ struct FocusCardFace: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func marks(_ done: Bool) -> [(String, Color)] {
-        var marks: [(String, Color)] = []
+    private func marks(_ done: Bool) -> [TitleMark] {
+        var marks: [TitleMark] = []
         if let place {
-            marks.append(("\(place). ", Theme.quietText))
+            marks.append(.place(place))
         }
         if done {
-            marks.append(("✓ ", Theme.positive))
+            marks.append(.done)
         }
         return marks
     }
