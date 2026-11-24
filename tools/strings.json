@@ -4484,15 +4484,15 @@
   [
     "OfficeSettingsSection",
     [
-      "Office",
-      "Офис"
+      "office",
+      "офис"
     ]
   ],
   [
     "OfficeSettingsNorm",
     [
-      "daily norm",
-      "норма дня"
+      "Daily norm",
+      "Норма дня"
     ]
   ],
   [
@@ -4512,8 +4512,8 @@
   [
     "OfficeSettingsCopies",
     [
-      "copies",
-      "копии"
+      "Copies",
+      "Копии"
     ]
   ],
   [

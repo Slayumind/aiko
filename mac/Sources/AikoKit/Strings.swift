@@ -676,11 +676,11 @@ public enum Strings {
         "ArchiveDeleteBody": ("“{0}” from the {1} deck leaves the archive. You can't get it back.", "«{0}» из колоды {1} исчезнет из архива. Вернуть её будет нельзя."),
         "ArchiveDeleteBodyNoDeck": ("“{0}” leaves the archive. You can't get it back.", "«{0}» исчезнет из архива. Вернуть её будет нельзя."),
         "OfficeSettingsPinnedTip": ("The Office folder of this environment. Aiko made it, and it can't be removed.", "Папка Офиса этой среды. Aiko завела её сама, удалить её нельзя."),
-        "OfficeSettingsSection": ("Office", "Офис"),
-        "OfficeSettingsNorm": ("daily norm", "норма дня"),
+        "OfficeSettingsSection": ("office", "офис"),
+        "OfficeSettingsNorm": ("Daily norm", "Норма дня"),
         "OfficeSettingsNormHint": ("How many cards you take a day in this environment.", "Столько карточек ты берёшь в день в этой среде."),
         "OfficeSettingsNormBoth": ("Both together: {0}.", "В двух средах вместе — {0}."),
-        "OfficeSettingsCopies": ("copies", "копии"),
+        "OfficeSettingsCopies": ("Copies", "Копии"),
         "OfficeSettingsCopiesHint": ("Once a day, kept for 30 days. The Office folder holds the Office file, the archive and the copies.", "Раз в день, хранятся 30 дней. В папке Офиса — файл Офиса, архив и копии."),
         "OfficeSettingsNoCopies": ("No copies yet: the first one is made today.", "Копий пока нет: первая появится сегодня."),
         "OfficeSettingsMore": ("{0} more", "ещё {0}"),
@@ -2667,10 +2667,10 @@ public enum Strings {
     /// The Office folder of this environment. Aiko made it, and it can't be removed.
     public static var officeSettingsPinnedTip: String { Strings.get("OfficeSettingsPinnedTip") }
 
-    /// Office
+    /// office
     public static var officeSettingsSection: String { Strings.get("OfficeSettingsSection") }
 
-    /// daily norm
+    /// Daily norm
     public static var officeSettingsNorm: String { Strings.get("OfficeSettingsNorm") }
 
     /// How many cards you take a day in this environment.
@@ -2679,7 +2679,7 @@ public enum Strings {
     /// Both together: {0}.
     public static var officeSettingsNormBoth: String { Strings.get("OfficeSettingsNormBoth") }
 
-    /// copies
+    /// Copies
     public static var officeSettingsCopies: String { Strings.get("OfficeSettingsCopies") }
 
     /// Once a day, kept for 30 days. The Office folder holds the Office file, the archive and th...
