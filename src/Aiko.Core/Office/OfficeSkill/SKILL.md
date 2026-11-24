@@ -40,6 +40,8 @@ only when you need it.
 
 Write in the language of the deck or of the owner. Names of products and tools stay as they are.
 Short sentences, plain words. Read the text again without the original after a translation.
+In a work deck, name a colleague as "Name S." and link a thread instead of copying it; never write
+the names or data of children or students, logins, secrets, exports or logs.
 
 **A release goal** (or the goal of an area deck) — one sentence: the result for a person, not a
 thing you ship. Test it: who will notice the change, and what will they do differently? A job
