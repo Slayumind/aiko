@@ -5,7 +5,8 @@ import Foundation
 /// picturesFolder is where the editor keeps the pictures of this session; empty for none.
 /// conversationId is the conversation to come back to when /clear replaced the first one; empty
 /// for the id of the session. onDisk: the file of the conversation is there. Claude Code writes it only after the first message, so a
-/// session that started and stopped before one has nothing to resume.
+/// session that started and stopped before one has nothing to resume. firstPrompt is the first
+/// message of a new conversation, such as "plan the day" from the Office; empty for none.
 public struct LaunchRequest: Sendable, Equatable {
     public let configDirectory: String
     public let userProfile: String
@@ -16,10 +17,12 @@ public struct LaunchRequest: Sendable, Equatable {
     public let onDisk: Bool
     public let conversationId: String
     public let picturesFolder: String
+    public let firstPrompt: String
 
     public init(
         configDirectory: String, userProfile: String, environmentName: String, sessionId: String, started: Bool,
-        hooksFile: String = "", onDisk: Bool = true, conversationId: String = "", picturesFolder: String = ""
+        hooksFile: String = "", onDisk: Bool = true, conversationId: String = "", picturesFolder: String = "",
+        firstPrompt: String = ""
     ) {
         self.configDirectory = configDirectory
         self.userProfile = userProfile
@@ -30,6 +33,7 @@ public struct LaunchRequest: Sendable, Equatable {
         self.onDisk = onDisk
         self.conversationId = conversationId
         self.picturesFolder = picturesFolder
+        self.firstPrompt = firstPrompt
     }
 }
 
@@ -67,6 +71,12 @@ public struct ClaudeLaunchPlan: Sendable, Equatable {
         // pictures without a question; an added folder would ask at every start (D-451).
         if !request.picturesFolder.isEmpty {
             arguments += ["--allowedTools", TerminalHooks.picturesRule(request.picturesFolder)]
+        }
+
+        // The first message goes last, as the prompt of Claude Code. A conversation that comes back
+        // has had its first message already.
+        if !request.firstPrompt.isEmpty && arguments[0] == "--session-id" {
+            arguments.append(request.firstPrompt)
         }
 
         var variables = environment(

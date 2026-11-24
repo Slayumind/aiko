@@ -697,6 +697,8 @@ public static class Strings
             ["OfficeCardDescription"] = ("Description", "Описание"),
             ["OfficeRepeatOff"] = ("no", "нет"),
             ["OfficeTodayAt"] = ("today, {0}", "сегодня, {0}"),
+            ["OfficePlanDayTip"] = ("Plan the day with the agent", "Собрать день с агентом"),
+            ["OfficePlanDayPrompt"] = ("Plan my day", "Собери день"),
         };
 
     public static string Get(string key) =>
@@ -2693,4 +2695,10 @@ public static class Strings
 
     /// today, {0}
     public static string OfficeTodayAt => Get("OfficeTodayAt");
+
+    /// Plan the day with the agent
+    public static string OfficePlanDayTip => Get("OfficePlanDayTip");
+
+    /// Plan my day
+    public static string OfficePlanDayPrompt => Get("OfficePlanDayPrompt");
 }

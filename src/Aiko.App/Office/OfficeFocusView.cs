@@ -15,10 +15,8 @@ namespace Aiko.App;
 /// icon and colour of its deck. Over Today: done of taken against the norm of this environment, and
 /// taken in both environments against the sum of their norms (D-491). A card is moved by dragging;
 /// a click opens it; the must chip is the owner's and is set from the menu of a card. The finish
-/// flag closes the day (D-489).
-///
-/// "Plan the day with the agent" of the mockup is not here yet: the agent tool it asks for comes
-/// with the agent tools of the Office.
+/// flag closes the day (D-489); the terminal icon starts a session that plans the day with the
+/// agent (D-484).
 sealed class OfficeFocusView : OfficeView
 {
     private static readonly FocusList[] Lists = [FocusList.Today, FocusList.Tomorrow, FocusList.Week];
@@ -72,7 +70,10 @@ sealed class OfficeFocusView : OfficeView
         var office = Store.Office;
         var today = OfficeStore.Today;
 
-        var top = OfficeHeader.Bar(OfficeHeader.Crumb(Scene, "location-crosshairs", Strings.OfficeFocus), OfficeHeader.Action("finish-flag", Strings.OfficeCloseDayTip, () => Store.Change(o => new OfficeResult(OfficeDay.CloseDay(o)))));
+        var top = OfficeHeader.Bar(
+            OfficeHeader.Crumb(Scene, "location-crosshairs", Strings.OfficeFocus),
+            OfficeHeader.Action("square-terminal", Strings.OfficePlanDayTip, Scene.PlanDay),
+            OfficeHeader.Action("finish-flag", Strings.OfficeCloseDayTip, () => Store.Change(o => new OfficeResult(OfficeDay.CloseDay(o)))));
         var columns = OfficeParts.Columns(
         [
             (Column(0, TodayHead(office, today), TodayRows(office)), 1.2),
