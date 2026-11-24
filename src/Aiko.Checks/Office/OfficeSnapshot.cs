@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -66,6 +67,13 @@ static class OfficeSnapshot
             scrolled = watch.ElapsedMilliseconds;
         }
 
+        // AIKO_TRY_DRAG=<id>,<dx>,<dy> holds that row (a card on Focus, a release on the Roadmap, a
+        // card of a deck) in the air, moved by dx and dy from its middle, for a look at the drag.
+        if (Environment.GetEnvironmentVariable("AIKO_TRY_DRAG") is { Length: > 0 } held)
+        {
+            Hold(frame, held);
+        }
+
         // AIKO_TRY_TIMING=<file> writes how long the first layout of the screen took.
         if (Environment.GetEnvironmentVariable("AIKO_TRY_TIMING") is { Length: > 0 } timing)
         {
@@ -103,6 +111,27 @@ static class OfficeSnapshot
             (create as Button)?.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
             frame.UpdateLayout();
         }
+    }
+
+    private static void Hold(FrameworkElement frame, string held)
+    {
+        var parts = held.Split(',');
+        if (parts.Length != 3 || !int.TryParse(parts[0], out var id)
+            || !double.TryParse(parts[1], CultureInfo.InvariantCulture, out var dx) || !double.TryParse(parts[2], CultureInfo.InvariantCulture, out var dy))
+        {
+            Log.Write("AIKO_TRY_DRAG: <id>,<dx>,<dy>");
+            return;
+        }
+
+        var by = new Vector(dx, dy);
+        var found = Find<Canvas>(frame, canvas => canvas.Tag is ColumnDrag drag && drag.Hold(id, by)) is not null
+            || Find<FrameworkElement>(frame, element => element.Tag is OfficeDeckView view && view.Hold(id, by)) is not null;
+        if (!found)
+        {
+            Log.Write($"AIKO_TRY_DRAG: no row {id} to hold");
+        }
+
+        frame.UpdateLayout();
     }
 
     private static T? Find<T>(DependencyObject root, Func<T, bool> wanted)

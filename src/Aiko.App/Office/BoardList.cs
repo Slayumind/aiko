@@ -78,22 +78,12 @@ static class BoardList
         }
     }
 
-    /// The row under a point of the list, with the element that draws it.
-    public static (BoardRow Row, FrameworkElement Element)? RowAt(ItemsControl list, Point point)
-    {
-        if (point.X < 0 || point.Y < 0 || point.X > list.ActualWidth || point.Y > list.ActualHeight)
-        {
-            return null;
-        }
-
-        DependencyObject? hit = list.InputHitTest(point) as DependencyObject;
-        while (hit is not null and not BoardRowHost)
-        {
-            hit = hit is Visual ? VisualTreeHelper.GetParent(hit) : LogicalTreeHelper.GetParent(hit);
-        }
-
-        return hit is BoardRowHost { Row: { } row, Child: FrameworkElement element } ? (row, element) : null;
-    }
+    /// The rows the list has built now, each with the element that holds it in the list: the one a
+    /// drag slides.
+    public static IEnumerable<(BoardRow Row, FrameworkElement Element)> Realized(ItemsControl list) =>
+        Panel(list) is { } panel
+            ? panel.Children.OfType<FrameworkElement>().Where(e => e.DataContext is BoardRow).Select(e => ((BoardRow)e.DataContext, e)).ToList()
+            : [];
 
     private static VirtualizingStackPanel? Panel(DependencyObject parent)
     {
