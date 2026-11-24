@@ -58,6 +58,27 @@ public static class OfficeFile
         Comments = (card.Comments ?? []).Select(c => c.Author is null ? c with { Author = Comment.Author } : c).ToList(),
     };
 
+    /// Whether a change writes the file. Before is the text of what was read, Rolled the same after
+    /// the day was brought to today, After the text the change gave. A file that reads well is
+    /// written when anything differs. A spoiled file read as an empty Office: it is set aside and
+    /// written over only when the change itself made something, never for a read or a refusal.
+    public static bool NeedsWrite(string before, string rolled, string after, bool spoiled) =>
+        spoiled ? after != rolled : after != before;
+
+    /// The name a spoiled file is kept under: "office.json.bad", or "office.json.2.bad" and on when
+    /// that is taken, so an older spoiled file is never written over.
+    public static string BadName(string fileName, IEnumerable<string> namesInFolder)
+    {
+        var taken = namesInFolder.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var name = fileName + ".bad";
+        for (var number = 2; taken.Contains(name); number++)
+        {
+            name = $"{fileName}.{number}.bad";
+        }
+
+        return name;
+    }
+
     /// The defaults of the model, to read them from one place.
     private static readonly OfficeDeck Deck = new() { Code = "", Name = "" };
 

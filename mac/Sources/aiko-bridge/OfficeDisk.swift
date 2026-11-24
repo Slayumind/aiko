@@ -1,10 +1,10 @@
 import AikoKit
 import Foundation
 
-/// The Office of one environment on the disk: office.json and archive.json in its folder. The app
-/// and the bridges of every session change it, each under the gate of office.json, the same lock
-/// file Windows takes. The rules are in AikoKit; this only reads and writes. The bridge part of
-/// src/Shared/OfficeDisk.cs: the daily copies are the app's job.
+/// The Office of one environment on the disk: office.json and archive.json in its folder, and the
+/// daily copies in backups/. The app and the bridges of every session change it, each under the
+/// gate of office.json, the same lock file Windows takes. The rules are in AikoKit; this only reads,
+/// writes and copies. The bridge part of src/Shared/OfficeDisk.cs: the restore is the app's job.
 enum OfficeDisk {
     /// The Office as it is now, with focus brought to today. Nothing is written.
     static func read(_ folder: String, _ today: DateOnly) throws -> OfficeBook {
@@ -13,23 +13,41 @@ enum OfficeDisk {
         return book
     }
 
-    /// One change made to what the files hold now. The files are written only when the change
-    /// gave a different text; a spoiled file is kept as .bad before it is written over.
-    static func change<T>(_ folder: String, _ today: DateOnly, _ change: (OfficeBook) -> (OfficeBook, T)) throws -> T {
-        let platform = AikoFolders.forThisMac().platform
+    /// One change made to what the files hold now. The change learns which file could not be read
+    /// as an Office (office.json or archive.json), or nil. A file is written only when the change
+    /// asks for it (OfficeFile.needsWrite); a spoiled one is kept under a .bad name before it is
+    /// written over. The first write of a day makes the daily copy first.
+    static func change<T>(_ folder: String, _ today: DateOnly, _ change: (OfficeBook, String?) -> (OfficeBook, T)) throws -> T {
         let officePath = OfficeFolders.officePath(platform, folder)
         let archivePath = OfficeFolders.archivePath(platform, folder)
         return try Disk.withLock(officePath + ".lock") {
             let before = try readRaw(folder)
             var rolled = before.book
             rolled.office = OfficeDay.roll(before.book.office, today)
-            let (after, result) = change(rolled)
+            let spoiled = before.officeSpoiled ? OfficeFile.officeName : before.archiveSpoiled ? OfficeFile.archiveName : nil
+            let (after, result) = change(rolled, spoiled)
 
-            try writeIfChanged(officePath, OfficeFile.write(before.book.office), OfficeFile.write(after.office), before.officeSpoiled)
-            try writeIfChanged(archivePath, OfficeFile.write(before.book.archive), OfficeFile.write(after.archive), before.archiveSpoiled)
+            let office = Write(
+                path: officePath, text: OfficeFile.write(after.office), spoiled: before.officeSpoiled,
+                needed: OfficeFile.needsWrite(
+                    OfficeFile.write(before.book.office), OfficeFile.write(rolled.office), OfficeFile.write(after.office),
+                    spoiled: before.officeSpoiled))
+            let archiveBefore = OfficeFile.write(before.book.archive)
+            let archive = Write(
+                path: archivePath, text: OfficeFile.write(after.archive), spoiled: before.archiveSpoiled,
+                needed: OfficeFile.needsWrite(
+                    archiveBefore, archiveBefore, OfficeFile.write(after.archive), spoiled: before.archiveSpoiled))
+            if office.needed || archive.needed {
+                try copyToday(folder, today)
+                try writeInOrder(
+                    OfficeArchiving.archiveFirst(before.book.archive, after.archive) ? [archive, office] : [office, archive])
+            }
+
             return result
         }
     }
+
+    private static var platform: PlatformConventions { AikoFolders.forThisMac().platform }
 
     private struct Raw {
         let book: OfficeBook
@@ -37,22 +55,90 @@ enum OfficeDisk {
         let archiveSpoiled: Bool
     }
 
+    /// One file a change writes: the path, the text, whether what lies there now is spoiled, and
+    /// whether it is written at all.
+    private struct Write {
+        let path: String
+        let text: String
+        let spoiled: Bool
+        let needed: Bool
+    }
+
     /// A file that is there and cannot be read throws: "no file" would let the next change write
     /// an empty Office over it.
     private static func readRaw(_ folder: String) throws -> Raw {
-        let platform = AikoFolders.forThisMac().platform
         let office = OfficeFile.readOffice(try Disk.readMemory(OfficeFolders.officePath(platform, folder)))
         let archive = OfficeFile.readArchive(try Disk.readMemory(OfficeFolders.archivePath(platform, folder)))
         return Raw(book: OfficeBook(office.value, archive.value), officeSpoiled: office.spoiled, archiveSpoiled: archive.spoiled)
     }
 
-    /// A file nobody changed stays as it is, a spoiled one too: it is set aside only when there is
-    /// something new to put in its place.
-    private static func writeIfChanged(_ path: String, _ before: String, _ after: String, _ spoiled: Bool) throws {
-        if before == after {
+    /// The first file, then the second. When the second fails after the first was written, the
+    /// caller learns which one is on the disk.
+    private static func writeInOrder(_ writes: [Write]) throws {
+        var written: String?
+        for write in writes where write.needed {
+            do {
+                if write.spoiled && FileManager.default.fileExists(atPath: write.path) {
+                    let folder = (write.path as NSString).deletingLastPathComponent
+                    let names = try FileManager.default.contentsOfDirectory(atPath: folder)
+                    let bad = (folder as NSString).appendingPathComponent(
+                        OfficeFile.badName((write.path as NSString).lastPathComponent, names))
+                    if rename(write.path, bad) != 0 {
+                        throw Bridge.Failed("could not keep \(write.path) aside")
+                    }
+                }
+
+                try Disk.writeInOneStep(FileWrite(path: write.path, text: write.text))
+                written = (write.path as NSString).lastPathComponent
+            } catch {
+                guard let written else {
+                    throw error
+                }
+
+                throw OfficePartlyWritten(written: written, notWritten: (write.path as NSString).lastPathComponent)
+            }
+        }
+    }
+
+    /// Today's copy, when there is none yet, and the clean-up of the old ones. The caller holds the lock.
+    private static func copyToday(_ folder: String, _ today: DateOnly) throws {
+        let files = FileManager.default
+        let backups = OfficeFolders.backupsPath(platform, folder)
+        let officePath = OfficeFolders.officePath(platform, folder)
+        guard files.fileExists(atPath: officePath) else {
             return
         }
 
-        try Disk.writeMemory(path, after, keepBadFile: spoiled)
+        try files.createDirectory(atPath: backups, withIntermediateDirectories: true)
+        let plan = OfficeBackups.plan(try files.contentsOfDirectory(atPath: backups), today)
+        if plan.makeToday {
+            try copyIfThere(officePath, (backups as NSString).appendingPathComponent(OfficeBackups.officeName(today)))
+            try copyIfThere(
+                OfficeFolders.archivePath(platform, folder),
+                (backups as NSString).appendingPathComponent(OfficeBackups.archiveName(today)))
+        }
+
+        for name in plan.remove {
+            try files.removeItem(atPath: (backups as NSString).appendingPathComponent(name))
+        }
     }
+
+    private static func copyIfThere(_ from: String, _ to: String) throws {
+        let files = FileManager.default
+        guard files.fileExists(atPath: from) else {
+            return
+        }
+
+        if files.fileExists(atPath: to) {
+            try files.removeItem(atPath: to)
+        }
+        try files.copyItem(atPath: from, toPath: to)
+    }
+}
+
+/// A change was written into one Office file and not into the other: the cards it moved may be in
+/// both files now, never in none (OfficeArchiving.archiveFirst).
+struct OfficePartlyWritten: Error {
+    let written: String
+    let notWritten: String
 }

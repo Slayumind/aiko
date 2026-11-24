@@ -736,14 +736,11 @@ public enum OfficeTools {
             return applyDay(input, args)
         }
 
-        var offices = [DayPlanOffice(input.environment, input.book.office, here: true)]
-        if let other = input.other?() {
-            offices.append(DayPlanOffice(other.environment, other.office, here: false))
-        }
-
+        let offices = [DayPlanOffice(input.environment, input.book.office, here: true)]
+            + others(input).map { DayPlanOffice($0.environment, $0.office, here: false) }
         let plan = OfficeDayPlan.propose(offices, input.today)
         let text = OfficeLines(
-            "Daily norm of \(offices.count > 1 ? "both environments" : "this environment"): \(plan.norm). Today holds \(plan.taken). Free: \(plan.free).\n")
+            "Daily norm of \(environments(offices.count)): \(plan.norm). Today holds \(plan.taken). Free: \(plan.free).\n")
         if plan.free == 0 {
             return say(input, text.append("Today is full. Ask the owner what to move out if he wants to take more.").text)
         }
@@ -903,15 +900,29 @@ public enum OfficeTools {
     private static func normLine(_ input: OfficeServerInput, _ office: OfficeData) -> String {
         let taken = OfficeDay.today(office).taken
         var line = "Environment \(input.environment): Today holds \(taken) of its daily norm \(office.dailyNorm)."
-        if let other = input.other?() {
-            let all = taken + OfficeDay.today(other.office).taken
-            let norm = office.dailyNorm + other.office.dailyNorm
-            line += " Both environments: \(all) of \(norm)\(all > norm ? ", over the norm" : "")."
+        let others = others(input)
+        if !others.isEmpty {
+            let load = OfficeDay.load(office, others.map(\.office))
+            let all = environments(others.count + 1)
+            line += " \(all.prefix(1).uppercased() + all.dropFirst()): \(load.bothTaken) of \(load.bothNorm)\(load.bothOver ? ", over the norm" : "")."
         } else if taken > office.dailyNorm {
             line += " That is over the norm."
         }
 
         return line
+    }
+
+    private static func others(_ input: OfficeServerInput) -> [DayPlanOffice] {
+        input.others?() ?? []
+    }
+
+    /// "this environment", "both environments" or "all 3 environments".
+    private static func environments(_ count: Int) -> String {
+        switch count {
+        case 1: return "this environment"
+        case 2: return "both environments"
+        default: return "all \(count) environments"
+        }
     }
 
     private static func reason(_ reason: DayPlanReason) -> String {

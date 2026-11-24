@@ -40,6 +40,10 @@ public enum OfficeRefusal: Sendable, Equatable {
 
     /// The card is not repeating.
     case notRepeating
+
+    /// The Office files could not be read or written just now: another program holds them, or
+    /// there are no rights. Nothing was changed.
+    case busy
 }
 
 /// What a change gave: the Office after it, or the reason it was refused. Number is the card or

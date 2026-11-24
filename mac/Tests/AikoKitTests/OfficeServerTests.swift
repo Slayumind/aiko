@@ -18,7 +18,7 @@ struct OfficeServerTests {
     ) -> OfficeServerReply {
         OfficeServer.answer(line, OfficeServerInput(
             OfficeBook(office ?? sample(), .empty), now, "0.9.0", "home",
-            session: session, folder: folder, other: { other }))
+            session: session, folder: folder, others: { other.map { [$0] } ?? [] }))
     }
 
     static func call(

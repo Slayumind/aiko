@@ -9,14 +9,14 @@ public enum OfficeBridgeMode: Sendable, Equatable {
     case sessionStart
 }
 
-/// The environment of a session and the other environment with an Office, for the shared norm.
+/// The environment of a session and the other environments with an Office, for the shared norm.
 public struct OfficeEnvironments: Sendable, Equatable {
     public let here: AikoEnvironment
-    public let other: AikoEnvironment?
+    public let others: [AikoEnvironment]
 
-    public init(_ here: AikoEnvironment, _ other: AikoEnvironment?) {
+    public init(_ here: AikoEnvironment, _ others: [AikoEnvironment]) {
         self.here = here
-        self.other = other
+        self.others = others
     }
 }
 
@@ -58,13 +58,13 @@ public enum OfficeBridge {
     }
 
     /// The environment whose Claude Code folder this is, if it has an Office, and the other
-    /// environment with an Office beside it.
+    /// environments with an Office beside it (OfficeFolders.others).
     public static func locate(_ settings: EnvironmentSettings, _ configDirectory: String) -> OfficeEnvironments? {
         guard let here = settings.environments.first(where: { $0.holds(configDirectory) }), here.officeFolder != nil else {
             return nil
         }
 
-        return OfficeEnvironments(here, settings.environments.first { $0 != here && $0.officeFolder != nil })
+        return OfficeEnvironments(here, OfficeFolders.others(settings, here))
     }
 
     /// The id Aiko's terminal gave the session, or nil outside it. Only an id of the form Aiko

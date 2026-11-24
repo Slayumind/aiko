@@ -63,7 +63,8 @@ extension Bridge {
     }
 
     /// A change that could not be written is answered as a failed tool call: the model must not
-    /// read "done" for a change that is not in the file.
+    /// read "done" for a change that is not in the file. Every error of a call ends in a reply, so
+    /// the server goes on with the next line.
     private static func answerOfficeLine(
         _ line: String, _ version: String, _ session: String?, _ configDirectory: String
     ) -> String? {
@@ -81,25 +82,35 @@ extension Bridge {
 
         var input = empty
         input.environment = environments.here.name
-        input.other = { readOtherOffice(environments.other, now.day) }
+        input.others = { readOtherOffices(environments.others, now.day) }
         do {
-            return try OfficeDisk.change(folder, now.day) { book in
+            return try OfficeDisk.change(folder, now.day) { book, spoiled in
+                // A spoiled file reads as an empty Office: the agent must neither read it nor fill it.
+                if let spoiled {
+                    return (book, OfficeServer.spoiledReply(line, spoiled))
+                }
+
                 input.book = book
                 let reply = OfficeServer.answer(line, input)
                 return (reply.book, reply.line)
             }
+        } catch let partly as OfficePartlyWritten {
+            return OfficeServer.partlyWrittenReply(line, partly.written, partly.notWritten)
         } catch {
             return OfficeServer.writeFailedReply(line)
         }
     }
 
-    /// The Office of the other environment, only read: the day plan and the shared norm need it.
-    private static func readOtherOffice(_ other: AikoEnvironment?, _ today: DateOnly) -> DayPlanOffice? {
-        guard let other, let folder = officeFolder(other), let book = try? OfficeDisk.read(folder, today) else {
-            return nil
-        }
+    /// The Offices of the other environments, only read: the day plan and the shared norm need
+    /// them. A folder that is not there or cannot be read counts as none.
+    private static func readOtherOffices(_ others: [AikoEnvironment], _ today: DateOnly) -> [DayPlanOffice] {
+        others.compactMap { other in
+            guard let folder = officeFolder(other), let book = try? OfficeDisk.read(folder, today) else {
+                return nil
+            }
 
-        return DayPlanOffice(other.name, book.office, here: false)
+            return DayPlanOffice(other.name, book.office, here: false)
+        }
     }
 
     /// The environment of the Claude Code folder this session runs in, found the same way as the

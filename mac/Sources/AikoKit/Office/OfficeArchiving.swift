@@ -63,6 +63,13 @@ public enum OfficeArchiving {
             book.archive.with { $0.cards.removeAll { $0.number == number } }))
     }
 
+    /// Which file a change writes first when it moves cards between the two: the one that receives
+    /// them. A write that stops halfway then leaves a card in both files, never in none. True when
+    /// the archive gains a card, so archive.json goes first.
+    public static func archiveFirst(_ before: OfficeArchive, _ after: OfficeArchive) -> Bool {
+        after.cards.contains { card in !before.cards.contains { $0.number == card.number } }
+    }
+
     /// Deletes a card from the archive for good, after the dialog in the window (D-485).
     public static func delete(_ book: OfficeBook, _ number: Int, _ actor: OfficeActor) -> OfficeBookResult {
         if actor == .agent {

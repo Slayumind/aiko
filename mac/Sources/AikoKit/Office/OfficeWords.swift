@@ -218,6 +218,8 @@ public enum OfficeWords {
             return "Refused: a deck code is 2 to 6 Latin letters or digits, a letter first."
         case .codeTaken:
             return "Refused: this deck code is taken."
+        case .busy:
+            return "Aiko could not read or write the Office files just now. Nothing was changed. Try again."
         case .notRepeating:
             return "Refused: the card does not repeat."
         }

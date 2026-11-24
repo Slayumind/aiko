@@ -697,6 +697,7 @@ public enum Strings {
         "OfficeBlockedMark": ("waits for a blocker", "ждёт блокер"),
         "OfficeInSession": ("now in the session «{0}»", "сейчас в сессии «{0}»"),
         "OfficeDoneRefused": ("Done needs the whole checklist closed. {0} left: tick them or delete them.", "Готово — когда закрыт весь чек-лист. Осталось пунктов: {0}. Отметь их или удали."),
+        "OfficeBusy": ("The Office files are busy right now. Nothing changed, try again.", "Файлы Офиса сейчас заняты. Ничего не изменилось — попробуй ещё раз."),
         "OfficeStatusBacklog": ("backlog", "бэклог"),
         "OfficeStatusTodo": ("to do", "сделать"),
         "OfficeStatusDone": ("done", "готово"),
@@ -2719,6 +2720,9 @@ public enum Strings {
 
     /// Done needs the whole checklist closed. {0} left: tick them or delete them.
     public static var officeDoneRefused: String { Strings.get("OfficeDoneRefused") }
+
+    /// The Office files are busy right now. Nothing changed, try again.
+    public static var officeBusy: String { Strings.get("OfficeBusy") }
 
     /// backlog
     public static var officeStatusBacklog: String { Strings.get("OfficeStatusBacklog") }
