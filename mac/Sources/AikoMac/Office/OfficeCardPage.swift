@@ -47,7 +47,7 @@ struct OfficeCardPage: View {
                         }
                         .padding(.top, 14)
                     }
-                    .padding(EdgeInsets(top: 18, leading: 22, bottom: 18, trailing: 22))
+                    .padding(EdgeInsets(top: 18, leading: Theme.pageGutter, bottom: 18, trailing: Theme.pageGutter))
                 }
             }
             .background(Theme.background)

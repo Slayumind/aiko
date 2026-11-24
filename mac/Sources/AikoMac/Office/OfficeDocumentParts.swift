@@ -56,7 +56,8 @@ struct DocumentBar<Actions: View>: View {
                         .lineLimit(1)
                         .truncationMode(.tail)
                 }
-                .padding(.horizontal, 14)
+                .padding(.leading, Theme.pageGutter)
+                .padding(.trailing, 14)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 HStack(spacing: 0) {
                     actions()
