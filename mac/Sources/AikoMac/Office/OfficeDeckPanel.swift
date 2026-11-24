@@ -54,7 +54,8 @@ final class OfficeDeckPanelModel: ObservableObject {
             if result.done {
                 onClosed?()
             } else {
-                problem = Strings.officeNewDeckNoName
+                // Busy is said by the scene over the screen, so the panel only stays open.
+                problem = result.refusal == .busy ? nil : OfficeLook.refusal(result) ?? Strings.officeNewDeckNoName
             }
             return
         }
@@ -75,6 +76,7 @@ final class OfficeDeckPanelModel: ObservableObject {
         switch result.refusal {
         case .emptyTitle: problem = Strings.officeNewDeckNoName
         case .codeTaken: problem = Strings.format(Strings.officeNewDeckCodeTaken, code)
+        case .busy: problem = nil
         default: problem = Strings.officeNewDeckBadCode
         }
     }
@@ -130,7 +132,9 @@ struct OfficeDeckPanelView: View {
             }
             .padding(.top, 16)
         }
-        .padding(EdgeInsets(top: 18, leading: 20, bottom: 16, trailing: 20))
+        // The padding of Windows plus its line of 1: the line of the floating panel here is drawn
+        // inside the frame, the PixelBorder of Windows outside its padding.
+        .padding(EdgeInsets(top: 19, leading: 20, bottom: 17, trailing: 20))
         .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -157,7 +161,9 @@ struct OfficeDeckPanelView: View {
         OfficeLook.tiny(text, Theme.quietText)
             .windowsLines(Theme.textTiny)
             .padding(.top, 14)
-            .padding(.bottom, 10)
+            // 9, not the 10 of Windows: the line of the label here is 1 point taller, and with 10 the
+            // part under each label stood 1 point lower than on Windows (measured at 2x).
+            .padding(.bottom, 9)
     }
 
     private func small(_ text: String, _ tone: Color) -> some View {
@@ -200,6 +206,8 @@ struct OfficeDeckPanelView: View {
                 IconChoice(key: key, chosen: key == model.icon) { model.icon = key }
             }
         }
+        // The last row keeps its 2 below, as each cell of the wrap panel of Windows does.
+        .padding(.bottom, 2)
     }
 
     private var colours: some View {

@@ -19,7 +19,7 @@ final class OfficeRoadmapModel: ObservableObject {
         self.scene = scene
         drag.dropped = { [weak self] number, column, before in
             self?.frozen = nil
-            self?.scene?.store.change { OfficeReleases.plan($0, number, Self.order[column], OfficeStore.today, .owner, before: before) }
+            self?.scene?.change { OfficeReleases.plan($0, number, Self.order[column], OfficeStore.today, .owner, before: before) }
         }
     }
 

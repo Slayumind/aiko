@@ -20,12 +20,20 @@ final class OfficeStore: ObservableObject {
 
     /// What went wrong with the files, in words for the screen, or nil when all is well: files
     /// that could not be read, a spoiled file, or the last change that was not written. A change
-    /// that goes through clears what that change said. The twin of OfficeStore.Trouble.
+    /// that goes through clears what that change said, and so does a clean read after someone else
+    /// wrote the files. The twin of OfficeStore.Trouble.
     @Published private(set) var trouble: String?
 
     private var readTrouble: String?
     private var changeTrouble: String?
     private var watch: JsonFolderWatch?
+
+    /// The texts of office.json and archive.json when the last change failed: the watch hears the
+    /// window's own half write too, and only a write by someone else clears what the change said.
+    private var failedWith: [String?]?
+
+    /// Someone else wrote the files after a change failed: the next clean read clears what it said.
+    private var writtenSince = false
 
     init(environment: String, folder: String) {
         self.environment = environment
@@ -46,7 +54,7 @@ final class OfficeStore: ObservableObject {
     /// Starts the watch of the folder. Call it when the Office comes on screen.
     func watchFolder() {
         if watch == nil {
-            let made = JsonFolderWatch(folder: folder) { [weak self] in self?.reload() }
+            let made = JsonFolderWatch(folder: folder) { [weak self] in self?.heard() }
             made.start()
             watch = made
             // A read that failed before is tried again when the Office comes on screen.
@@ -88,10 +96,24 @@ final class OfficeStore: ObservableObject {
         OfficeDisk.backups(folder)
     }
 
-    /// Brings the Office back from a copy; the Office as it is now is copied first.
-    func restore(_ backup: OfficeBackup) {
+    /// Brings the Office back from a copy; the Office as it is now is copied first. False when the
+    /// files could not be written; trouble says so.
+    @discardableResult
+    func restore(_ backup: OfficeBackup) -> Bool {
         let done = guarded { try OfficeDisk.restore(folder, backup, Self.today) } != nil
         changeTrouble = done ? nil : Strings.officeBusy
+        rememberFailure()
+        reload()
+        return done
+    }
+
+    /// The watch heard the folder. Files other than the ones the failed change left are a write by
+    /// someone else (an agent, or the person in another window).
+    func heard() {
+        if changeTrouble != nil && fileTexts() != failedWith {
+            writtenSince = true
+        }
+
         reload()
     }
 
@@ -109,6 +131,11 @@ final class OfficeStore: ObservableObject {
         } catch {
             Log.write("office: could not read")
             readTrouble = Strings.officeUnread
+        }
+        if writtenSince && readTrouble == nil {
+            changeTrouble = nil
+            failedWith = nil
+            writtenSince = false
         }
         let now = changeTrouble ?? readTrouble
         if now != trouble {
@@ -138,8 +165,21 @@ final class OfficeStore: ObservableObject {
         if changeTrouble != nil {
             Log.write("office: a change was not made")
         }
+        rememberFailure()
         reload()
         return result
+    }
+
+    /// Keeps the texts of the files as the failed change left them, or forgets them after a change
+    /// that went through.
+    private func rememberFailure() {
+        writtenSince = false
+        failedWith = changeTrouble == nil ? nil : fileTexts()
+    }
+
+    private func fileTexts() -> [String?] {
+        [OfficeFolders.officePath(.macOS, folder), OfficeFolders.archivePath(.macOS, folder)]
+            .map { (try? LockedFile.read($0)) ?? nil }
     }
 
     /// A file that is busy or has no rights leaves the Office as it was, with a line in the log.
