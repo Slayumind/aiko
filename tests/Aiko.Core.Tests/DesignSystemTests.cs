@@ -113,6 +113,15 @@ public class DesignSystemTests
         // A hover that jumps: a background or a layer set at once under the mouse.
         NoneMatch(@"Mouse(Enter|Leave)\s*\+=\s*\([^)]*\)\s*=>\s*[\w.]+\.(Background|Opacity)\s*=", Sources("*.cs"));
         NoneMatch(@"Mouse(Enter|Leave)\s*\+=\s*\([^)]*\)\s*=>\s*[\w.]+\.Brush\s*=", Sources("*.cs"), widgets);
+
+        // A text that snaps to another colour under the mouse: Widgets.FadeOnHover fades it.
+        NoneMatch(@"Mouse(Enter|Leave)\s*\+=\s*\([^)]*\)\s*=>\s*[\w.]+\.Foreground\s*=", Sources("*.cs"));
+        NoneMatch(@"Mouse(Enter|Leave)\s*\+=\s*\([^)]*\)\s*=>\s*\{[^}]*\.Foreground\s*=", Sources("*.cs"));
+        NoneMatch(@"(?s)<Style[^>]*TargetType=""Button""((?!</Style>).)*IsMouseOver""\s+Value=""True"">\s*<Setter\s+Property=""Foreground""", Sources("*.xaml"));
+
+        // A settings button with a square of its own: the squares are the tokens of IconAction.
+        NoneMatch(@"new Button\s*\{[^}]*(Width|Height)\s*=\s*\d", Sources("*.cs"));
+        NoneMatch(@"""IconButton""", Sources("*.cs", "*.xaml"));
     }
 
     /// The Office screens drew their columns, rows and empty words each in their own way: three left

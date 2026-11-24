@@ -14,7 +14,7 @@ struct OfficeTests {
     func theFileKeepsEveryFieldAndTheWordsAsTyped() {
         var office = Self.sample()
         office = OfficeCards.comment(office, 1, "Готово, «ёлочки» и \"кавычки\"", "agent", Self.now).office
-        office = OfficeDay.setFocus(office, 1, .today).office
+        office = OfficeDay.setFocus(office, 1, .today, actor: .owner).office
 
         let json = OfficeFile.write(office)
         let read = OfficeFile.readOffice(json)
@@ -38,13 +38,13 @@ struct OfficeTests {
         }
 
         office = OfficeCards.add(office, "AIKO", "Other release", Self.now, .owner, status: .todo).office
-        office = OfficeDay.setFocus(office, 4, .today).office
+        office = OfficeDay.setFocus(office, 4, .today, actor: .owner).office
 
-        let result = OfficeDay.focusRelease(office, 1, .today)
+        let result = OfficeDay.focusRelease(office, 1, .today, actor: .owner)
 
         #expect(result.count == 2)
         #expect(OfficeDay.list(result.office, .today).map(\.title) == ["In today", "To do one", "Backlog one"])
-        #expect(OfficeDay.focusRelease(office, 9, .today).refusal == .notFound)
+        #expect(OfficeDay.focusRelease(office, 9, .today, actor: .owner).refusal == .notFound)
     }
 
     @Test
@@ -114,27 +114,27 @@ struct OfficeTests {
     func aCardLandsAboveTheCardItIsDroppedOn() {
         let office = OfficeCards.add(Self.sample(), "AIKO", "Third", Self.now, .owner).office
 
-        let moved = OfficeCards.place(office, 3, .backlog, Self.now, before: 2).office
+        let moved = OfficeCards.place(office, 3, .backlog, Self.now, before: 2, actor: .owner).office
 
         #expect(OfficeCards.column(moved, "AIKO", .backlog).map(\.number) == [1, 3, 2])
     }
 
     @Test
     func aCardTakenIntoFocusMovesToToDo() {
-        let office = OfficeDay.setFocus(Self.sample(), 2, .week).office
+        let office = OfficeDay.setFocus(Self.sample(), 2, .week, actor: .owner).office
 
         #expect(office.findCard(2)?.status == .todo)
         #expect(office.findCard(2)?.focus?.list == .week)
-        #expect(OfficeDay.setFocus(Self.done(office, 2), 2, .today).refusal == .doneCard)
+        #expect(OfficeDay.setFocus(Self.done(office, 2), 2, .today, actor: .owner).refusal == .doneCard)
     }
 
     @Test
     func aNewDayKeepsThePromiseAndBringsTomorrowIn() {
         var office = Self.sample().with { $0.day = Self.monday }
         office = OfficeCards.add(office, "AIKO", "Third", Self.now, .owner).office
-        office = OfficeDay.setFocus(office, 1, .today).office
-        office = OfficeDay.setFocus(office, 2, .today).office
-        office = OfficeDay.setFocus(office, 3, .tomorrow).office
+        office = OfficeDay.setFocus(office, 1, .today, actor: .owner).office
+        office = OfficeDay.setFocus(office, 2, .today, actor: .owner).office
+        office = OfficeDay.setFocus(office, 3, .tomorrow, actor: .owner).office
         office = Self.done(office, 2)
 
         let tuesday = OfficeDay.roll(office, Self.monday.addingDays(1))
@@ -146,7 +146,7 @@ struct OfficeTests {
 
     @Test
     func closingTheDaySendsWhatIsNotDoneToTomorrow() {
-        let office = OfficeDay.setFocus(Self.sample().with { $0.day = Self.monday }, 1, .today).office
+        let office = OfficeDay.setFocus(Self.sample().with { $0.day = Self.monday }, 1, .today, actor: .owner).office
 
         let closed = OfficeDay.closeDay(office)
 
@@ -156,7 +156,7 @@ struct OfficeTests {
 
     @Test
     func laterThisWeekIsClearedOnANewWeek() {
-        let office = OfficeDay.setFocus(Self.sample().with { $0.day = Self.monday }, 1, .week).office
+        let office = OfficeDay.setFocus(Self.sample().with { $0.day = Self.monday }, 1, .week, actor: .owner).office
 
         #expect(OfficeDay.roll(office, Self.monday.addingDays(6)).findCard(1)?.focus != nil)
         #expect(OfficeDay.roll(office, Self.monday.addingDays(7)).findCard(1)?.focus == nil)
@@ -190,7 +190,7 @@ struct OfficeTests {
 
     @Test
     func aWeeklyCardComesFirstInLaterThisWeekOnMonday() {
-        var office = OfficeDay.setFocus(Self.sample().with { $0.day = Self.monday }, 1, .week).office
+        var office = OfficeDay.setFocus(Self.sample().with { $0.day = Self.monday }, 1, .week, actor: .owner).office
         office = OfficeDay.setRepeat(office, 2, .weekly, Self.monday).office
         office = OfficeDay.skip(office, 2, Self.monday).office
         #expect(office.findCard(2)?.status == .backlog)
@@ -203,7 +203,7 @@ struct OfficeTests {
 
     @Test
     func onlyTheOwnerMarksACardAsMust() {
-        let office = OfficeDay.setFocus(Self.sample(), 1, .week).office
+        let office = OfficeDay.setFocus(Self.sample(), 1, .week, actor: .owner).office
 
         #expect(OfficeDay.setMust(office, 1, true, .agentOnRequest).refusal == .ownerOnly)
         let must = OfficeDay.setMust(office, 1, true, .owner).office.findCard(1)?.focus
@@ -256,6 +256,13 @@ struct OfficeTests {
         #expect(OfficeArchiving.search(archive, nil, { _ in nil }).map(\.number) == [2, 3, 1])
         #expect(OfficeArchiving.search(archive, "ONE", { _ in nil }).map(\.number) == [2, 1])
         #expect(OfficeArchiving.search(archive, "cards &", { $0 == 1 ? "Cards & Decks" : nil }).map(\.number) == [1])
+    }
+
+    @Test
+    func criteriaAreClosedOnlyWhenThereAreSomeAndAllAreTicked() {
+        #expect(!OfficeReleases.criteriaClosed(0, 0))
+        #expect(!OfficeReleases.criteriaClosed(1, 2))
+        #expect(OfficeReleases.criteriaClosed(2, 2))
     }
 
     @Test
@@ -333,12 +340,12 @@ struct OfficeTests {
     @Test
     func theDayLoadCountsThisEnvironmentAndBothAgainstTheirNorms() {
         var here = Self.sample().with { $0.dailyNorm = 1 }
-        here = OfficeDay.setFocus(here, 1, .today).office
-        here = OfficeDay.setFocus(here, 2, .today).office
+        here = OfficeDay.setFocus(here, 1, .today, actor: .owner).office
+        here = OfficeDay.setFocus(here, 2, .today, actor: .owner).office
         here = Self.done(here, 2)
         var other = Self.sample().with { $0.dailyNorm = 5 }
-        other = OfficeDay.setFocus(other, 1, .today).office
-        other = OfficeDay.setFocus(other, 2, .tomorrow).office
+        other = OfficeDay.setFocus(other, 1, .today, actor: .owner).office
+        other = OfficeDay.setFocus(other, 2, .tomorrow, actor: .owner).office
 
         let alone = OfficeDay.load(here, [])
         let both = OfficeDay.load(here, [other])

@@ -38,7 +38,7 @@ struct OfficeReplyTests {
     /// The other environment: one card in its Today and one free in To do.
     static func work() -> OfficeData {
         var office = OfficeServerTests.otherOffice()
-        office = OfficeDay.setFocus(office, 1, .today).office
+        office = OfficeDay.setFocus(office, 1, .today, actor: .owner).office
         return OfficeCards.add(office, "KL", "Plan the term", OfficeServerTests.now, .owner, description: "- [ ] Do", status: .todo).office
     }
 }

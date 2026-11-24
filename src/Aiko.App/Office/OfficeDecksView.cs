@@ -137,7 +137,7 @@ sealed class OfficeDecksView : OfficeView
         {
             var title = Text(next.Name, "TextBody", "Muted", FontWeights.Normal);
             Put(grid, 1, OfficeLook.WithChip(title, row.Deck.Kind == DeckKind.Area ? Strings.OfficeGoal : null));
-            var complete = row.CriteriaAll > 0 && row.CriteriaDone == row.CriteriaAll;
+            var complete = OfficeReleases.CriteriaClosed(row.CriteriaDone, row.CriteriaAll);
             Put(grid, 2, Number($"{row.CriteriaDone}/{row.CriteriaAll}", complete ? "Positive" : "QuietText"), right: true);
         }
         else

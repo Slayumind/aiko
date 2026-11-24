@@ -184,7 +184,9 @@ static class OfficeParts
             line.Inlines.Add(new System.Windows.Documents.Run(on ? "[x] " : "[ ] ") { Foreground = Tokens.Brush(on ? "Positive" : "QuietText") });
         }
 
-        var words = new System.Windows.Documents.Run(text) { Foreground = Tokens.Brush(chosen == true ? "Ink" : "Muted") };
+        var tone = chosen == true ? "Ink" : "Muted";
+        var ink = new SolidColorBrush(((SolidColorBrush)Tokens.Brush(tone)).Color);
+        var words = new System.Windows.Documents.Run(text) { Foreground = ink };
         line.Inlines.Add(words);
         var row = new Border
         {
@@ -195,8 +197,7 @@ static class OfficeParts
             ToolTip = tip,
         };
         Widgets.LightOnHover(row);
-        row.MouseEnter += (_, _) => words.Foreground = Tokens.Brush("Ink");
-        row.MouseLeave += (_, _) => words.Foreground = Tokens.Brush(chosen == true ? "Ink" : "Muted");
+        Widgets.FadeOnHover(row, ink, tone, "Ink");
         row.MouseLeftButtonUp += (_, e) =>
         {
             e.Handled = true;

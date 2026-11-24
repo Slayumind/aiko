@@ -574,14 +574,14 @@ public enum Strings {
         "OfficeDecksEmpty": ("No decks yet. Make the first one with + above, or ask the agent in a session.", "Колод пока нет. Заведи первую через «+» наверху или попроси агента в сессии."),
         "OfficeGoal": ("goal", "цель"),
         "OfficeNewDeck": ("New deck", "Новая колода"),
-        "OfficeNewDeckName": ("Name", "Название"),
-        "OfficeNewDeckKind": ("Kind", "Вид"),
+        "OfficeNewDeckName": ("name", "название"),
+        "OfficeNewDeckKind": ("kind", "вид"),
         "OfficeDeckProduct": ("Product", "Продукт"),
         "OfficeDeckArea": ("Area", "Область"),
         "OfficeNewDeckProductHint": ("Releases with versions: Roadmap, criteria, shipping with a tag.", "Релизы с версиями: роадмап, критерии, выпуск с тегом."),
         "OfficeNewDeckAreaHint": ("Goals without versions: Roadmap, criteria, «Reached» instead of shipping.", "Цели без версий: роадмап, критерии, «Достигнута» вместо выпуска."),
-        "OfficeNewDeckIcon": ("Icon", "Значок"),
-        "OfficeNewDeckColour": ("Colour", "Цвет"),
+        "OfficeNewDeckIcon": ("icon", "значок"),
+        "OfficeNewDeckColour": ("colour", "цвет"),
         "Create": ("Create", "Создать"),
         "OfficeNewDeckNoName": ("Give the deck a name.", "Дай колоде название."),
         "OfficeNewDeckBadCode": ("This name gives no short code for the deck. Use at least two Latin or Russian letters.", "Из этого названия не выходит короткий код колоды. Нужны хотя бы две латинские или русские буквы."),
@@ -701,6 +701,9 @@ public enum Strings {
         "OfficeInSession": ("now in the session «{0}»", "сейчас в сессии «{0}»"),
         "OfficeDoneRefused": ("Done needs the whole checklist closed. {0} left: tick them or delete them.", "Готово — когда закрыт весь чек-лист. Осталось пунктов: {0}. Отметь их или удали."),
         "OfficeBusy": ("The Office files are busy right now. Nothing changed, try again.", "Файлы Офиса сейчас заняты. Ничего не изменилось — попробуй ещё раз."),
+        "OfficeUnread": ("Aiko could not read the Office files just now. Close what holds them and open the Office again.", "Aiko не смогла прочитать файлы Офиса. Закрой то, что их держит, и открой Офис снова."),
+        "OfficePartlyWritten": ("Aiko wrote {0} but could not write {1}. Moved cards may be in both files now: look at them before the next change.", "Aiko записала {0}, а {1} — нет. Перенесённые карточки могут быть теперь в обоих файлах: проверь их перед следующим изменением."),
+        "OfficeSpoiled": ("{0} of this Office is spoiled, and Aiko cannot read it. The file stays as it is and nothing changes. Fix the file, or bring back a daily copy in Settings, on the page of this environment.", "Файл {0} этого Офиса испорчен, Aiko не может его прочитать. Файл остаётся как есть, и ничего не меняется. Исправь файл или верни дневную копию в настройках, на странице этой среды."),
         "OfficeStatusBacklog": ("backlog", "бэклог"),
         "OfficeStatusTodo": ("to do", "сделать"),
         "OfficeStatusDone": ("done", "готово"),
@@ -2354,10 +2357,10 @@ public enum Strings {
     /// New deck
     public static var officeNewDeck: String { Strings.get("OfficeNewDeck") }
 
-    /// Name
+    /// name
     public static var officeNewDeckName: String { Strings.get("OfficeNewDeckName") }
 
-    /// Kind
+    /// kind
     public static var officeNewDeckKind: String { Strings.get("OfficeNewDeckKind") }
 
     /// Product
@@ -2372,10 +2375,10 @@ public enum Strings {
     /// Goals without versions: Roadmap, criteria, «Reached» instead of shipping.
     public static var officeNewDeckAreaHint: String { Strings.get("OfficeNewDeckAreaHint") }
 
-    /// Icon
+    /// icon
     public static var officeNewDeckIcon: String { Strings.get("OfficeNewDeckIcon") }
 
-    /// Colour
+    /// colour
     public static var officeNewDeckColour: String { Strings.get("OfficeNewDeckColour") }
 
     /// Create
@@ -2734,6 +2737,15 @@ public enum Strings {
 
     /// The Office files are busy right now. Nothing changed, try again.
     public static var officeBusy: String { Strings.get("OfficeBusy") }
+
+    /// Aiko could not read the Office files just now. Close what holds them and open the Office ...
+    public static var officeUnread: String { Strings.get("OfficeUnread") }
+
+    /// Aiko wrote {0} but could not write {1}. Moved cards may be in both files now: look at the...
+    public static var officePartlyWritten: String { Strings.get("OfficePartlyWritten") }
+
+    /// {0} of this Office is spoiled, and Aiko cannot read it. The file stays as it is and nothi...
+    public static var officeSpoiled: String { Strings.get("OfficeSpoiled") }
 
     /// backlog
     public static var officeStatusBacklog: String { Strings.get("OfficeStatusBacklog") }

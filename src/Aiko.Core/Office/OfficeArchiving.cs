@@ -29,7 +29,9 @@ public static class OfficeArchiving
 
     /// Brings a card back to the Done column of its deck (D-485). A card with open checklist items
     /// is not done, so it comes back to To do (D-480). A deck or a release that is gone leaves the
-    /// card in the inbox or without a release.
+    /// card in the inbox or without a release. A move that stopped halfway can leave the card in
+    /// both files (ArchiveFirst): then the card of the Office stays as it is and the archive only
+    /// lets its copy go, so the Office never holds one number twice.
     public static OfficeBookResult Restore(OfficeBook book, int number)
     {
         if (book.Archive.Cards.FirstOrDefault(c => c.Number == number) is not { } card)
@@ -37,7 +39,13 @@ public static class OfficeArchiving
             return new OfficeBookResult(book, OfficeRefusal.NotFound);
         }
 
+        var left = book.Archive with { Cards = book.Archive.Cards.Where(c => c.Number != number).ToList() };
         var office = book.Office;
+        if (office.FindCard(number) is not null)
+        {
+            return new OfficeBookResult(book with { Archive = left });
+        }
+
         var deck = office.FindDeck(card.Deck)?.Code;
         var release = card.Release is { } r && office.FindRelease(r) is { } found && found.Deck == deck ? card.Release : null;
         var status = Checklist.Open(card.Description) > 0 ? CardStatus.Todo : CardStatus.Done;
@@ -50,9 +58,7 @@ public static class OfficeArchiving
             DoneAt = status == CardStatus.Done ? card.DoneAt ?? card.ArchivedAt : null,
             Position = OfficeCards.EndOf(office, deck, status),
         };
-        return new OfficeBookResult(new OfficeBook(
-            office with { Cards = [.. office.Cards, back] },
-            book.Archive with { Cards = book.Archive.Cards.Where(c => c.Number != number).ToList() }));
+        return new OfficeBookResult(new OfficeBook(office with { Cards = [.. office.Cards, back] }, left));
     }
 
     /// Which file a change writes first when it moves cards between the two: the one that receives

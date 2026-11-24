@@ -47,7 +47,7 @@ public class OfficeToolRulesTests
     public void The_day_plan_fits_the_sum_of_both_norms_minus_what_is_taken()
     {
         var home = Office("AIKO", 4) with { DailyNorm = 2 };
-        home = OfficeDay.SetFocus(home, 1, FocusList.Today).Office;
+        home = OfficeDay.SetFocus(home, 1, FocusList.Today, OfficeActor.Owner).Office;
         var work = Office("KL", 3) with { DailyNorm = 2 };
 
         var plan = OfficeDayPlan.Propose([new("home", home, true), new("work", work, false)], Monday);
@@ -64,8 +64,8 @@ public class OfficeToolRulesTests
         office = OfficeReleases.Add(office, "AIKO", "R", "", [], OfficeActor.Owner).Office;
         office = OfficeReleases.Plan(office, 1, RoadmapColumn.ThisMonth, Monday, OfficeActor.Owner).Office;
         office = OfficeCards.SetRelease(office, 3, 1, OfficeActor.Owner).Office;
-        office = OfficeDay.SetFocus(office, 4, FocusList.Week).Office;
-        office = OfficeDay.SetFocus(office, 2, FocusList.Tomorrow).Office;
+        office = OfficeDay.SetFocus(office, 4, FocusList.Week, OfficeActor.Owner).Office;
+        office = OfficeDay.SetFocus(office, 2, FocusList.Tomorrow, OfficeActor.Owner).Office;
 
         var plan = OfficeDayPlan.Propose([new("home", office, true)], Monday);
 
@@ -80,12 +80,12 @@ public class OfficeToolRulesTests
         office = OfficeCards.Add(office, "AIKO", "Waiting", Now, OfficeActor.Owner).Office;
         office = OfficeCards.Block(office, 4, [1]).Office;
         office = OfficeCards.Done(office, 2, Now).Office;
-        office = OfficeCards.Place(office, 3, CardStatus.Backlog, Now).Office;
+        office = OfficeCards.Place(office, 3, CardStatus.Backlog, Now, OfficeActor.Owner).Office;
 
         Assert.Empty(OfficeDayPlan.Propose([new("home", office, true)], Monday).Picks);
 
         var full = Office("AIKO", 2) with { DailyNorm = 1 };
-        full = OfficeDay.SetFocus(full, 1, FocusList.Today).Office;
+        full = OfficeDay.SetFocus(full, 1, FocusList.Today, OfficeActor.Owner).Office;
         var plan = OfficeDayPlan.Propose([new("home", full, true)], Monday);
         Assert.Equal(0, plan.Free);
         Assert.Empty(plan.Picks);

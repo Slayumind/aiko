@@ -51,7 +51,7 @@ public class OfficeBoardTests
     public void The_order_inside_a_group_follows_the_place_in_the_column()
     {
         var office = Deck();
-        office = OfficeCards.Place(office, 3, CardStatus.Backlog, Now, before: 2).Office;
+        office = OfficeCards.Place(office, 3, CardStatus.Backlog, Now, OfficeActor.Owner, before: 2).Office;
 
         var group = OfficeBoard.Groups(office, "AIKO", CardStatus.Backlog, Today).Single(g => g.Release?.Number == 1);
 

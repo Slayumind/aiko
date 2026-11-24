@@ -239,6 +239,21 @@ public enum OfficeWords {
         return "\(OfficeRefs.of(blocker)) blocks \(names.joined(separator: ", ")) now."
     }
 
+    /// The answer to a block or an unblock. A block makes the card a blocker, and an unblock leaves
+    /// it one, so the agent is told when the type changed and that it stays.
+    public static func blockChangeText(_ office: OfficeData, _ before: OfficeCard, _ after: OfficeCard) -> String {
+        let text = blocksText(office, after)
+        if before.type != .blocker && after.type == .blocker {
+            return "\(OfficeRefs.of(after)) was a \(type(before.type)) and is a blocker now. \(text)"
+        }
+
+        if after.type == .blocker && after.blocks.isEmpty {
+            return text + " It stays a blocker: office_edit changes its type."
+        }
+
+        return text
+    }
+
     /// A must card stays in Today until it is done: only the owner takes it out (D-484).
     public static func mustKept(_ what: String) -> String {
         "Refused: \(what) has the owner's must mark. It stays in Today until it is done; only the owner takes it out, in the Aiko window (D-484)."
