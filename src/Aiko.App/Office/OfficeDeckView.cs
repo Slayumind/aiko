@@ -322,7 +322,7 @@ sealed partial class OfficeDeckView : OfficeView
             menu.Items.Add(Item(OfficeLook.ColumnName(status), card.Status == status, () => Move(card.Number, status, null)));
         }
 
-        menu.Items.Add(OfficeParts.ListLine());
+        menu.Items.Add(OfficeParts.MenuLine());
         (FocusList List, string Words)[] lists =
             [(FocusList.Today, Strings.OfficeMenuToday), (FocusList.Tomorrow, Strings.OfficeMenuTomorrow), (FocusList.Week, Strings.OfficeMenuWeek)];
         foreach (var (list, words) in lists)
