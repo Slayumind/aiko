@@ -40,8 +40,10 @@ sealed class OfficeCardWindow : Window
             UseAeroCaptionButtons = false,
         });
 
+        // The window draws no frame of the system, so its edge is the line of the floating panels:
+        // without it the card ran into the deck under it on the same dark ground.
         _page = new OfficeCardPage(scene, number, Close);
-        Content = _page;
+        Content = new PixelBorder { BorderBrush = Tokens.Brush("Hairline"), BorderThickness = new Thickness(1), Child = _page };
 
         scene.Store.Changed += Follow;
         scene.Unloaded += SceneLeft;
