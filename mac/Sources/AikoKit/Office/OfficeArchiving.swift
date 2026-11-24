@@ -47,7 +47,7 @@ public enum OfficeArchiving {
 
         let office = book.office
         let deck = office.findDeck(card.deck)?.code
-        let release = card.release.flatMap { office.findRelease($0)?.deck == deck ? $0 : nil }
+        let release = card.release.flatMap { number in office.findRelease(number).flatMap { $0.deck == deck ? number : nil } }
         let status: CardStatus = Checklist.open(card.description) > 0 ? .todo : .done
         let back = card.with {
             $0.archivedAt = nil

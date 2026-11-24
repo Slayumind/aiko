@@ -39,7 +39,7 @@ public static class OfficeArchiving
 
         var office = book.Office;
         var deck = office.FindDeck(card.Deck)?.Code;
-        var release = card.Release is { } r && office.FindRelease(r)?.Deck == deck ? card.Release : null;
+        var release = card.Release is { } r && office.FindRelease(r) is { } found && found.Deck == deck ? card.Release : null;
         var status = Checklist.Open(card.Description) > 0 ? CardStatus.Todo : CardStatus.Done;
         var back = card with
         {
