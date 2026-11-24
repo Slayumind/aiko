@@ -135,8 +135,8 @@ public static partial class OfficeCards
 
     /// Changes the status and the place in the column. Before is the card it lands above; null is
     /// the end of the column. Done needs a closed checklist (D-480). Backlog takes a card out of
-    /// focus, so a must card goes there only by the owner's hand (D-484).
-    public static OfficeResult Place(OfficeData office, int number, CardStatus status, DateTimeOffset now, int? before = null, OfficeActor actor = OfficeActor.Owner)
+    /// focus, so a must card goes there only by the owner's hand (D-484), and every caller says who acts.
+    public static OfficeResult Place(OfficeData office, int number, CardStatus status, DateTimeOffset now, OfficeActor actor, int? before = null)
     {
         if (office.FindCard(number) is not { } card)
         {
@@ -181,8 +181,9 @@ public static partial class OfficeCards
         return Replace(office, changed);
     }
 
+    /// Done takes no card out of focus, so it is the same change whoever makes it.
     public static OfficeResult Done(OfficeData office, int number, DateTimeOffset now) =>
-        Place(office, number, CardStatus.Done, now);
+        Place(office, number, CardStatus.Done, now, OfficeActor.Agent);
 
     public static OfficeResult Comment(OfficeData office, int number, string body, string author, DateTimeOffset now)
     {

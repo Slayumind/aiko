@@ -33,9 +33,9 @@ public enum OfficeDay {
 
     /// Takes the card into a focus list, above the card before or at the end. A card from the
     /// backlog moves to To do: focus is a plan of work. A must card leaves Today only by the
-    /// owner's hand (D-484).
+    /// owner's hand (D-484), so every caller says who acts.
     public static func setFocus(
-        _ office: OfficeData, _ number: Int, _ list: FocusList, before: Int? = nil, actor: OfficeActor = .owner
+        _ office: OfficeData, _ number: Int, _ list: FocusList, before: Int? = nil, actor: OfficeActor
     ) -> OfficeResult {
         guard let card = office.findCard(number) else {
             return .refused(office, .notFound)
@@ -63,7 +63,7 @@ public enum OfficeDay {
     /// Takes every open card of a release into a focus list at once, as "focus-set --release" did on
     /// the site: To do before Backlog, each in its order in the deck. A card already in that list
     /// keeps its place. Count says how many cards came in.
-    public static func focusRelease(_ office: OfficeData, _ release: Int, _ list: FocusList) -> OfficeResult {
+    public static func focusRelease(_ office: OfficeData, _ release: Int, _ list: FocusList, actor: OfficeActor) -> OfficeResult {
         if office.findRelease(release) == nil {
             return .refused(office, .notFound)
         }
@@ -75,14 +75,14 @@ public enum OfficeDay {
 
         var changed = office
         for number in numbers {
-            changed = setFocus(changed, number, list).office
+            changed = setFocus(changed, number, list, actor: actor).office
         }
 
         return OfficeResult(changed, count: numbers.count, number: release)
     }
 
     /// Takes the card out of focus. A must card stays in Today unless the owner takes it out (D-484).
-    public static func clearFocus(_ office: OfficeData, _ number: Int, actor: OfficeActor = .owner) -> OfficeResult {
+    public static func clearFocus(_ office: OfficeData, _ number: Int, actor: OfficeActor) -> OfficeResult {
         guard let card = office.findCard(number) else {
             return .refused(office, .notFound)
         }
@@ -111,7 +111,7 @@ public enum OfficeDay {
         }
 
         if must && focus.list != .today {
-            return setMust(setFocus(office, number, .today).office, number, must, actor)
+            return setMust(setFocus(office, number, .today, actor: actor).office, number, must, actor)
         }
 
         return OfficeCards.replace(office, card.with { $0.focus = focus.with { $0.must = must } })
@@ -257,6 +257,10 @@ public enum OfficeDay {
 
     /// Repeating cards whose day has come: a daily one joins Today at the end, a weekly one comes
     /// first in "later this week" (D-507). Each time starts with its checklist open again (D-518).
+    /// Only a card out of focus comes back: a card still in focus is this time, not yet done, and
+    /// keeps its ticks, its must mark and its place; its day is only used up, and the next one
+    /// is set when it is done. Arrive is not a person: it acts as the agent, so it could never take
+    /// a must card out of Today.
     private static func arrive(_ office: OfficeData, _ today: DateOnly) -> OfficeData {
         let due = office.cards
             .filter { card in
@@ -266,13 +270,18 @@ public enum OfficeDay {
 
         var changed = office
         for card in due {
+            if card.focus != nil {
+                changed = OfficeCards.replace(changed, card.with { $0.repeatsOn = nil }).office
+                continue
+            }
+
             let settled = OfficeCards.replace(changed, card.with {
                 $0.repeatsOn = nil
                 $0.description = Checklist.reset(card.description)
             }).office
             let target: FocusList = card.repeats == .daily ? .today : .week
             let first = target == .week ? list(settled, .week).first { $0.number != card.number }?.number : nil
-            changed = setFocus(settled, card.number, target, before: first).office
+            changed = setFocus(settled, card.number, target, before: first, actor: .agent).office
         }
 
         return changed

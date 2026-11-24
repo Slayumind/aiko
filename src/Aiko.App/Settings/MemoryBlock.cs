@@ -271,12 +271,12 @@ sealed class MemoryBlock : StackPanel
 
         var actions = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 7, 8, 0) };
         actions.Children.Add(IconButton(
-            fact.Pinned ? MemoryIcons.Lock : MemoryIcons.Unlock,
+            fact.Pinned ? "lock" : "unlock",
             fact.Pinned ? Strings.MemoryUnpin : Strings.MemoryPin,
             fact.Pinned ? "Ink" : "Muted",
             () => Apply(memory => MemoryHand.Pin(memory, fact.Id, !fact.Pinned))));
-        actions.Children.Add(IconButton(MemoryIcons.Pencil, Strings.MemoryEdit, "Muted", () => Show(() => _editing = fact.Id)));
-        actions.Children.Add(IconButton(MemoryIcons.Trash, Strings.Remove, "Muted", () => Apply(memory => MemoryHand.Remove(memory, fact.Id))));
+        actions.Children.Add(IconButton("pencil", Strings.MemoryEdit, "Muted", () => Show(() => _editing = fact.Id)));
+        actions.Children.Add(IconButton("trash", Strings.Remove, "Muted", () => Apply(memory => MemoryHand.Remove(memory, fact.Id))));
 
         var grid = new Grid();
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -596,41 +596,12 @@ sealed class MemoryBlock : StackPanel
         return button;
     }
 
-    private Button IconButton(string icon, string name, string brush, Action click)
+    /// An action of a fact: the one icon action of the window, in the square of a row, with the
+    /// small icon of the set.
+    private static Button IconButton(string icon, string name, string tone, Action click)
     {
-        var button = new Button
-        {
-            Style = StyleOf("IconButton"),
-            Width = 26,
-            Height = 26,
-            ToolTip = name,
-            Content = new Path
-            {
-                Data = Geometry.Parse("F1 " + icon),
-                Fill = Tokens.Brush(brush),
-                Stretch = Stretch.Uniform,
-                Width = 13,
-                Height = 13,
-            },
-        };
+        var button = Widgets.IconAction(icon, name, click, ActionSize.Row, tone: tone, glyph: GlyphSize.Small);
         AutomationProperties.SetName(button, name);
-        button.Click += (_, _) => click();
         return button;
     }
-}
-
-/// Icons of the slayumind set (D-278): a closed lock for a pinned fact, an open one for the rest.
-static class MemoryIcons
-{
-    public const string Lock =
-        "M19,8.276v-1.276c0-3.86-3.141-7-7-7S5,3.14,5,7v1.276c-1.742,.621-3,2.271-3,4.224v7c0,2.481,2.019,4.5,4.5,4.5h11c2.481,0,4.5-2.019,4.5-4.5v-7c0-1.953-1.258-3.602-3-4.224Zm-13-1.276c0-3.309,2.691-6,6-6s6,2.691,6,6v1.051c-.166-.019-.329-.051-.5-.051H6.5c-.171,0-.334,.032-.5,.051v-1.051Zm15,12.5c0,1.93-1.57,3.5-3.5,3.5H6.5c-1.93,0-3.5-1.57-3.5-3.5v-7c0-1.93,1.57-3.5,3.5-3.5h11c1.93,0,3.5,1.57,3.5,3.5v7Zm-8.5-5v3c0,.276-.224,.5-.5,.5s-.5-.224-.5-.5v-3c0-.276,.224-.5,.5-.5s.5,.224,.5,.5Z";
-
-    public const string Unlock =
-        "M17.5,8H6.5c-.171,0-.334,.032-.5,.051v-1.051c0-3.309,2.691-6,6-6,2.245,0,4.285,1.238,5.324,3.231,.127,.246,.431,.339,.675,.212,.244-.127,.34-.43,.212-.674-1.212-2.325-3.592-3.769-6.211-3.769-3.859,0-7,3.14-7,7v1.276c-1.742,.621-3,2.271-3,4.224v7c0,2.481,2.019,4.5,4.5,4.5h11c2.481,0,4.5-2.019,4.5-4.5v-7c0-2.481-2.019-4.5-4.5-4.5Zm3.5,11.5c0,1.93-1.57,3.5-3.5,3.5H6.5c-1.93,0-3.5-1.57-3.5-3.5v-7c0-1.93,1.57-3.5,3.5-3.5h11c1.93,0,3.5,1.57,3.5,3.5v7Zm-8.5-5v3c0,.276-.224,.5-.5,.5s-.5-.224-.5-.5v-3c0-.276,.224-.5,.5-.5s.5,.224,.5,.5Z";
-
-    public const string Pencil =
-        "M22.94,1.061c-1.368-1.367-3.76-1.365-5.124,0L1.611,17.265c-1.039,1.04-1.611,2.421-1.611,3.89v2.346c0,.276,.224,.5,.5,.5H2.846c1.47,0,2.851-.572,3.889-1.611L22.86,6.265c.579-.581,.953-1.262,1.08-1.972,.216-1.202-.148-2.381-1-3.232ZM6.028,21.682c-.85,.851-1.979,1.318-3.182,1.318H1v-1.846c0-1.202,.468-2.332,1.318-3.183L15.292,4.999l3.709,3.709L6.028,21.682ZM22.956,4.116c-.115,.642-.5,1.138-.803,1.441l-2.444,2.444-3.709-3.709,2.525-2.525c.986-.988,2.718-.99,3.709,0,.617,.617,.88,1.473,.723,2.349Z";
-
-    public const string Trash =
-        "M21.5,4h-3.551c-.252-2.244-2.139-4-4.449-4h-3c-2.31,0-4.197,1.756-4.449,4H2.5c-.276,0-.5,.224-.5,.5s.224,.5,.5,.5h1.5v14.5c0,2.481,2.019,4.5,4.5,4.5h7c2.481,0,4.5-2.019,4.5-4.5V5h1.5c.276,0,.5-.224,.5-.5s-.224-.5-.5-.5ZM10.5,1h3c1.758,0,3.204,1.308,3.449,3H7.051c.245-1.692,1.691-3,3.449-3Zm8.5,18.5c0,1.93-1.57,3.5-3.5,3.5h-7c-1.93,0-3.5-1.57-3.5-3.5V5h14v14.5ZM10,10.5v7c0,.276-.224,.5-.5,.5s-.5-.224-.5-.5v-7c0-.276,.224-.5,.5-.5s.5,.224,.5,.5Zm5,0v7c0,.276-.224,.5-.5,.5s-.5-.224-.5-.5v-7c0-.276,.224-.5,.5-.5s.5,.224,.5,.5Z";
 }

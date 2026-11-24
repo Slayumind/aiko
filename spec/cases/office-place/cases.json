@@ -414,6 +414,60 @@
           "doneAt": "2026-11-21T10:00:00+01:00"
         }
       }
+    },
+    {
+      "name": "a card that is in both files after a half-written move comes back once: the archive only lets it go",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 5,
+            "deck": "AIKO",
+            "title": "Kept",
+            "status": "Todo",
+            "position": 1
+          }
+        ]
+      },
+      "archive": [
+        {
+          "number": 5,
+          "deck": "AIKO",
+          "title": "Old",
+          "status": "Done",
+          "doneAt": "2026-11-20T10:00:00+01:00",
+          "archivedAt": "2026-11-21T10:00:00+01:00"
+        },
+        {
+          "number": 6,
+          "deck": "AIKO",
+          "status": "Done",
+          "archivedAt": "2026-11-21T10:00:00+01:00"
+        }
+      ],
+      "do": {
+        "op": "restore",
+        "card": 5
+      },
+      "refusal": null,
+      "archived": [
+        6
+      ],
+      "after": {
+        "cards": [
+          {
+            "number": 5,
+            "title": "Kept",
+            "status": "Todo",
+            "position": 1
+          }
+        ]
+      }
     }
   ]
 }

@@ -174,13 +174,13 @@ sealed class OfficeCardPage : Grid, IOfficePage
         var actions = new StackPanel { Orientation = Orientation.Horizontal };
         var open = Checklist.Open(card.Description);
         actions.Children.Add(
-            card.Status == CardStatus.Done ? IconAction("check", Strings.OfficeCardUndoneTip, () => Do(o => OfficeCards.Place(o, _number, CardStatus.Todo, OfficeStore.Now)), hoverTone: "Ink", tone: "Positive")
+            card.Status == CardStatus.Done ? IconAction("check", Strings.OfficeCardUndoneTip, () => Do(o => OfficeCards.Place(o, _number, CardStatus.Todo, OfficeStore.Now, OfficeActor.Owner)), hoverTone: "Ink", tone: "Positive")
             : open > 0 ? OffAction("check", string.Format(CultureInfo.CurrentCulture, Strings.OfficeDoneRefused, open))
             : IconAction("check", Strings.OfficeCardDoneTip, () => Do(o => OfficeCards.Done(o, _number, OfficeStore.Now)), hoverTone: "Positive"));
         actions.Children.Add(
-            card.Focus?.List == FocusList.Today ? IconAction("location-crosshairs", Strings.OfficeMenuUnfocus, () => Do(o => OfficeDay.ClearFocus(o, _number)), tone: "Ink")
+            card.Focus?.List == FocusList.Today ? IconAction("location-crosshairs", Strings.OfficeMenuUnfocus, () => Do(o => OfficeDay.ClearFocus(o, _number, OfficeActor.Owner)), tone: "Ink")
             : card.Status == CardStatus.Done ? OffAction("location-crosshairs", Strings.OfficeCardFocusTip)
-            : IconAction("location-crosshairs", Strings.OfficeCardFocusTip, () => Do(o => OfficeDay.SetFocus(o, _number, FocusList.Today))));
+            : IconAction("location-crosshairs", Strings.OfficeCardFocusTip, () => Do(o => OfficeDay.SetFocus(o, _number, FocusList.Today, OfficeActor.Owner))));
         actions.Children.Add(IconAction("square-terminal", Strings.OfficeCardSessionTip, () => _scene.StartSession(_number)));
         actions.Children.Add(IconAction("box", Strings.OfficeCardArchiveTip, Archive));
         actions.Children.Add(IconAction("trash", Strings.OfficeDelete, AskDelete, hoverTone: "Destructive"));
@@ -200,7 +200,7 @@ sealed class OfficeCardPage : Grid, IOfficePage
         var chips = new WrapPanel { Margin = new Thickness(0, 0, -8, -8) };
 
         chips.Children.Add(Chip(Strings.OfficeChipStatus, OfficeLook.StatusWord(card.Status), quiet: false, null, chip =>
-            [.. Enum.GetValues<CardStatus>().Select(s => OfficeParts.ChoiceRow(OfficeLook.StatusWord(s), card.Status == s, () => Do(o => OfficeCards.Place(o, _number, s, OfficeStore.Now))))]));
+            [.. Enum.GetValues<CardStatus>().Select(s => OfficeParts.ChoiceRow(OfficeLook.StatusWord(s), card.Status == s, () => Do(o => OfficeCards.Place(o, _number, s, OfficeStore.Now, OfficeActor.Owner))))]));
 
         chips.Children.Add(Chip(Strings.OfficeChipType, OfficeLook.TypeWord(card.Type), quiet: false, null, chip =>
             [.. Enum.GetValues<CardType>().Select(t => OfficeParts.ChoiceRow(OfficeLook.TypeWord(t), card.Type == t, () => Do(o => OfficeCards.Edit(o, _number, type: t))))]));
@@ -235,11 +235,11 @@ sealed class OfficeCardPage : Grid, IOfficePage
         {
             var rows = new List<UIElement>
             {
-                OfficeParts.ChoiceRow(OfficeLook.FocusWord(null), card.Focus is null, () => Do(o => OfficeDay.ClearFocus(o, _number))),
+                OfficeParts.ChoiceRow(OfficeLook.FocusWord(null), card.Focus is null, () => Do(o => OfficeDay.ClearFocus(o, _number, OfficeActor.Owner))),
             };
             foreach (var list in Enum.GetValues<FocusList>())
             {
-                rows.Add(OfficeParts.ChoiceRow(OfficeLook.FocusWord(list), card.Focus?.List == list, () => Do(o => OfficeDay.SetFocus(o, _number, list))));
+                rows.Add(OfficeParts.ChoiceRow(OfficeLook.FocusWord(list), card.Focus?.List == list, () => Do(o => OfficeDay.SetFocus(o, _number, list, OfficeActor.Owner))));
             }
 
             return [.. rows];
@@ -443,7 +443,10 @@ sealed class OfficeCardPage : Grid, IOfficePage
         if (result.Done)
         {
             _close();
+            return;
         }
+
+        Say(OfficeLook.Refusal(Store, result));
     }
 
     /// The question before a card goes for good (D-485).
@@ -467,7 +470,10 @@ sealed class OfficeCardPage : Grid, IOfficePage
         if (result.Done)
         {
             _close();
+            return;
         }
+
+        Say(OfficeLook.Refusal(Store, result));
     }
 
     /// One change by the person. A refusal is said under the chips until the next change.
@@ -475,8 +481,13 @@ sealed class OfficeCardPage : Grid, IOfficePage
     {
         CloseList();
         _said = null;
-        var result = Store.Change(change);
-        _said = OfficeLook.Refusal(result);
+        Say(OfficeLook.Refusal(Store, Store.Change(change)));
+    }
+
+    /// Says a refusal under the chips until the next change.
+    private void Say(string? words)
+    {
+        _said = words;
         if (_said is not null)
         {
             Refresh();

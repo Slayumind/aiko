@@ -67,7 +67,7 @@ struct OfficeCardPage: View {
         return DocumentBar(deck: deck, words: words) {
             if card.status == .done {
                 action("check", Strings.officeCardUndoneTip, hover: Theme.ink, tone: Theme.positive) {
-                    OfficeCards.place($0, number, .todo, OfficeStore.now)
+                    OfficeCards.place($0, number, .todo, OfficeStore.now, actor: .owner)
                 }
             } else if open > 0 {
                 OfficeActionOff(icon: "check", tip: Strings.format(Strings.officeDoneRefused, open))
@@ -76,11 +76,11 @@ struct OfficeCardPage: View {
             }
 
             if card.focus?.list == .today {
-                action("location-crosshairs", Strings.officeMenuUnfocus, tone: Theme.ink) { OfficeDay.clearFocus($0, number) }
+                action("location-crosshairs", Strings.officeMenuUnfocus, tone: Theme.ink) { OfficeDay.clearFocus($0, number, actor: .owner) }
             } else if card.status == .done {
                 OfficeActionOff(icon: "location-crosshairs", tip: Strings.officeCardFocusTip)
             } else {
-                action("location-crosshairs", Strings.officeCardFocusTip) { OfficeDay.setFocus($0, number, .today) }
+                action("location-crosshairs", Strings.officeCardFocusTip) { OfficeDay.setFocus($0, number, .today, actor: .owner) }
             }
 
             OfficeAction(icon: "square-terminal", tip: Strings.officeCardSessionTip) {
@@ -122,7 +122,7 @@ struct OfficeCardPage: View {
         ChipFlow {
             PropertyChip(key: Strings.officeChipStatus, value: OfficeLook.status(card.status)) {
                 CardStatus.allCases.map { status in
-                    choice(OfficeLook.status(status), card.status == status) { OfficeCards.place($0, number, status, OfficeStore.now) }
+                    choice(OfficeLook.status(status), card.status == status) { OfficeCards.place($0, number, status, OfficeStore.now, actor: .owner) }
                 }
             }
             PropertyChip(key: Strings.officeChipType, value: OfficeLook.typeWord(card.type)) {
@@ -134,9 +134,9 @@ struct OfficeCardPage: View {
                 releaseChip(office, card, deck)
             }
             PropertyChip(key: Strings.officeChipFocus, value: OfficeLook.focus(card.focus?.list), quiet: card.focus == nil) {
-                [choice(OfficeLook.focus(nil), card.focus == nil) { OfficeDay.clearFocus($0, number) }]
+                [choice(OfficeLook.focus(nil), card.focus == nil) { OfficeDay.clearFocus($0, number, actor: .owner) }]
                     + FocusList.allCases.map { list in
-                        choice(OfficeLook.focus(list), card.focus?.list == list) { OfficeDay.setFocus($0, number, list) }
+                        choice(OfficeLook.focus(list), card.focus?.list == list) { OfficeDay.setFocus($0, number, list, actor: .owner) }
                     }
             }
             repeatChip(card)

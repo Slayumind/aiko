@@ -3770,15 +3770,15 @@
   [
     "OfficeNewDeckName",
     [
-      "Name",
-      "Название"
+      "name",
+      "название"
     ]
   ],
   [
     "OfficeNewDeckKind",
     [
-      "Kind",
-      "Вид"
+      "kind",
+      "вид"
     ]
   ],
   [
@@ -3812,15 +3812,15 @@
   [
     "OfficeNewDeckIcon",
     [
-      "Icon",
-      "Значок"
+      "icon",
+      "значок"
     ]
   ],
   [
     "OfficeNewDeckColour",
     [
-      "Colour",
-      "Цвет"
+      "colour",
+      "цвет"
     ]
   ],
   [
@@ -4654,6 +4654,27 @@
     [
       "The Office files are busy right now. Nothing changed, try again.",
       "Файлы Офиса сейчас заняты. Ничего не изменилось — попробуй ещё раз."
+    ]
+  ],
+  [
+    "OfficeUnread",
+    [
+      "Aiko could not read the Office files just now. Close what holds them and open the Office again.",
+      "Aiko не смогла прочитать файлы Офиса. Закрой то, что их держит, и открой Офис снова."
+    ]
+  ],
+  [
+    "OfficePartlyWritten",
+    [
+      "Aiko wrote {0} but could not write {1}. Moved cards may be in both files now: look at them before the next change.",
+      "Aiko записала {0}, а {1} — нет. Перенесённые карточки могут быть теперь в обоих файлах: проверь их перед следующим изменением."
+    ]
+  ],
+  [
+    "OfficeSpoiled",
+    [
+      "{0} of this Office is spoiled, and Aiko cannot read it. The file stays as it is and nothing changes. Fix the file, or bring back a daily copy in Settings, on the page of this environment.",
+      "Файл {0} этого Офиса испорчен, Aiko не может его прочитать. Файл остаётся как есть, и ничего не меняется. Исправь файл или верни дневную копию в настройках, на странице этой среды."
     ]
   ],
   [

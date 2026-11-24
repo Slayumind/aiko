@@ -65,10 +65,10 @@ struct OfficeDecksTests {
         office = OfficeReleases.ship(office, 3, Self.now, .owner).office
 
         office = Self.add(office, "AIKO", "To do, in today", .todo)
-        office = OfficeDay.setFocus(office, 1, .today).office
+        office = OfficeDay.setFocus(office, 1, .today, actor: .owner).office
         office = Self.add(office, "AIKO", "To do", .todo)
         office = Self.add(office, "AIKO", "Done today", .todo)
-        office = OfficeDay.setFocus(office, 3, .today).office
+        office = OfficeDay.setFocus(office, 3, .today, actor: .owner).office
         office = OfficeCards.done(office, 3, Self.now).office
         office = Self.add(office, "AIKO", "Open blocker", .backlog, .blocker)
         office = Self.add(office, "AIKO", "Closed blocker", .done, .blocker)
