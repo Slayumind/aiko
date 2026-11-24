@@ -253,7 +253,8 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         draw()
     }
 
-    /// A new session in a folder; prompt is the first message for Claude Code, empty for none.
+    /// A new session in a folder, in the environment of the window. The first message, when there
+    /// is one, goes to Claude Code as its prompt. Gives the id of the session.
     @discardableResult
     func start(in folder: String, kind: SessionKind, prompt: String = "") -> String {
         let id = UUID().uuidString.lowercased()

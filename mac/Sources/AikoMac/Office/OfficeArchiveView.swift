@@ -208,8 +208,7 @@ private struct ArchiveMonthRow: View {
 
     private var name: String {
         guard month.month != .minValue else { return "—" }
-        let name = OfficeLook.day(month.month, "MMMM yyyy")
-        return Strings.language == .russian ? name.lowercased() : name
+        return OfficeCalendar.monthYear(month.month, russian: OfficeLook.russian)
     }
 }
 
@@ -239,7 +238,7 @@ private struct ArchiveRow: View {
         } release: {
             quiet(release ?? "—")
         } day: {
-            quiet(card.archivedAt.map { OfficeLook.day($0.day, Strings.language == .russian ? "dd.MM" : "MMM d") } ?? "—")
+            quiet(card.archivedAt.map { OfficeCalendar.shortDay($0.day, russian: OfficeLook.russian) } ?? "—")
         } actions: {
             HStack(spacing: 0) {
                 ArchiveAction(icon: "rotate-left", tip: Strings.archiveRestoreTip, hoverTone: Theme.muted) { model.restore(card) }
