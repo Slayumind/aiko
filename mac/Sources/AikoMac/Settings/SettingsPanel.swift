@@ -200,7 +200,7 @@ private struct NavItemView: View {
         .hoverLayer(hovering && !chosen)
         .background(chosen ? Theme.raised : .clear)
         .contentShape(Rectangle())
-        .onHover { hovering = $0 }
+        .onHoverFading { hovering = $0 }
         .onTapGesture(perform: pick)
     }
 }
@@ -228,7 +228,7 @@ private struct AddSecondSlot: View {
             Rectangle()
                 .strokeBorder(Theme.hairline, style: StrokeStyle(lineWidth: Theme.iconLine, dash: [4, 3])))
         .contentShape(Rectangle())
-        .onHover { hovering = $0 }
+        .onHoverFading { hovering = $0 }
         .onTapGesture(perform: press)
     }
 }

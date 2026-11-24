@@ -159,35 +159,19 @@ struct ReleaseFace: View {
     }
 }
 
-/// "all decks" in a thin frame; a press opens the menu of the decks, and the one picked stays on
-/// the screen alone.
+/// "all decks" in the shared drop-down of the archive, 150 wide; the deck picked stays on the
+/// screen alone. The twin of the filter of OfficeRoadmapView.cs.
 private struct DeckFilter: View {
     let office: OfficeData
     @Binding var deck: String?
 
-    @State private var hovering = false
-
     var body: some View {
-        FaceMenu {
-            Button(Strings.officeAllDecks) { deck = nil }
-            ForEach(office.decks, id: \.code) { item in
-                Button(item.name) { deck = item.code }
-            }
-        } face: {
-            HStack(spacing: 6) {
-                Text(office.findDeck(deck)?.name ?? Strings.officeAllDecks)
-                    .font(Theme.mono(Theme.textSmall))
-                    .foregroundStyle(Theme.muted)
-                    .lineLimit(1)
-                PathMark(data: PathMark.chevron, box: CGSize(width: 8, height: 5))
-            }
-            .padding(EdgeInsets(top: 2, leading: 8, bottom: 3, trailing: 8))
-            .frame(height: 22)
-            .background(Theme.raised.opacity(hovering ? 1 : 0))
-            .hairlineFrame()
-            .contentShape(Rectangle())
+        let decks = office.decks
+        DropDown(items: [Strings.officeAllDecks] + decks.map(\.name),
+                 index: deck.flatMap { code in decks.firstIndex { $0.code == code }.map { $0 + 1 } } ?? 0) { index in
+            deck = index == 0 ? nil : decks[index - 1].code
         }
-        .onHover { hovering = $0 }
+        .frame(width: 150)
         .tip(Strings.officeFilterTip)
     }
 }

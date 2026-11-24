@@ -104,7 +104,7 @@ private struct GroupRow: View {
     var body: some View {
         OfficeGroupHead(count: row.count) {
             WithChip(text: title, chip: row.release != nil && area ? Strings.officeGoal : nil)
-                .onHover { hovering = $0 && row.release != nil }
+                .onHoverFading { hovering = $0 && row.release != nil }
                 .onTapGesture {
                     if let release = row.release?.number { model.scene?.openRelease(release) }
                 }
@@ -130,7 +130,7 @@ private struct CardRow: View {
         CardFace(card: card, office: office)
             .background(Theme.raised.opacity(hovering ? 1 : 0))
             .contentShape(Rectangle())
-            .onHover { hovering = $0 && model.drag == nil }
+            .onHoverFading { hovering = $0 && model.drag == nil }
             .onTapGesture { model.click(card.number) }
             .contextMenu { menu }
     }
@@ -259,7 +259,7 @@ private struct AddCardRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Theme.raised.opacity(hovering ? 1 : 0))
             .contentShape(Rectangle())
-            .onHover { hovering = $0 }
+            .onHoverFading { hovering = $0 }
             .onTapGesture { model.startAdding() }
         }
     }

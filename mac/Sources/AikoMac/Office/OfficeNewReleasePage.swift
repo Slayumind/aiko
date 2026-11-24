@@ -46,7 +46,7 @@ struct OfficeNewReleasePage: View {
         let area = chosen?.kind == .area
         VStack(spacing: 0) {
             DocumentBar(deck: chosen, words: barWords(chosen, area)) {
-                OfficeAction(icon: "cross", tip: Strings.officeCardCloseTip, width: 40, height: DocumentBar<EmptyView>.height, action: close)
+                OfficeAction(icon: "cross", tip: Strings.officeCardCloseTip, action: close)
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {

@@ -82,7 +82,7 @@ struct OfficeLineLabel: View {
                 .truncationMode(.tail)
                 .frame(maxWidth: 300, alignment: .leading)
                 .contentShape(Rectangle())
-                .onHover { overName = $0 }
+                .onHoverFading { overName = $0 }
                 .onTapGesture(perform: open)
                 .tip(line.release != nil ? Strings.format(Strings.officeOpenRelease, line.name) : Strings.officeOpenCardTip)
             if line.release != nil {
@@ -93,7 +93,7 @@ struct OfficeLineLabel: View {
             Glyph("cross", .small, overCross ? Theme.ink : Theme.quietText)
                 .padding(.leading, 8)
                 .contentShape(Rectangle())
-                .onHover { overCross = $0 }
+                .onHoverFading { overCross = $0 }
                 .onTapGesture(perform: unlink)
                 .tip(Strings.officeUnlinkTip)
         }
