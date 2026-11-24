@@ -596,6 +596,7 @@ public static class OfficeTools
         var release = result.Office.FindRelease(result.Number!.Value)!;
         var text = new StringBuilder($"Made {OfficeWords.Release(result.Office, release)} in deck {release.Deck}. It stands in Later on the roadmap.");
         AppendWarnings(text, OfficeText.Title(name), release.Name.Length);
+        AppendWarnings(text, OfficeText.Criteria([.. release.Criteria.Select(c => c.Text)]), release.Criteria.Count);
         return Changed(input, result.Office, text.ToString());
     }
 
@@ -658,6 +659,12 @@ public static class OfficeTools
         if (name is not null)
         {
             AppendWarnings(text, OfficeText.Title(name), name.Trim().Length);
+        }
+
+        if (added.Count > 0 || removed.Count > 0 || reworded is not null)
+        {
+            var criteria = office.FindRelease(number)!.Criteria;
+            AppendWarnings(text, OfficeText.Criteria([.. criteria.Select(c => c.Text)]), criteria.Count);
         }
 
         return Changed(input, office, text.ToString());
