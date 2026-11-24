@@ -41,6 +41,21 @@ internal readonly record struct PixelGrid(double OriginX, double OriginY, double
 
     public double SnapY(double y) => (Math.Round(OriginY + (y * ScaleY)) - OriginY) / ScaleY;
 
+    /// The nearest centre of a pixel, in layout units. A line of one pixel through it covers that
+    /// pixel and nothing beside it.
+    public Point Centre(Point point) => new(
+        (Math.Floor(OriginX + (point.X * ScaleX)) + 0.5 - OriginX) / ScaleX,
+        (Math.Floor(OriginY + (point.Y * ScaleY)) + 0.5 - OriginY) / ScaleY);
+
+    /// A line of this thickness in layout units as a whole number of pixels, at least one. A half
+    /// rounds down, so the line of 1 is one pixel at 100, 125 and 150%, as the window is drawn
+    /// (D-506). It grows to two pixels only from 175%.
+    public static double Line(double thickness, double scale)
+    {
+        scale = Math.Abs(scale);
+        return thickness <= 0 ? 0 : Math.Max(1, Math.Round(thickness * scale, MidpointRounding.ToZero)) / scale;
+    }
+
     /// A guideline puts the first edge on a whole pixel, and the size keeps the second edge there.
     public static void Fill(DrawingContext context, Brush? brush, Rect shape)
     {

@@ -91,18 +91,10 @@ sealed class DropDown : UserControl
 
     private void Build()
     {
-        var chevron = new Path
-        {
-            Data = Geometry.Parse("M0,0 L4,4 L8,0"),
-            Stroke = Brush("Muted"),
-            StrokeThickness = 1.4,
-            Width = 8,
-            Height = 5,
-            Margin = new Thickness(8, 1, 0, 0),
-            VerticalAlignment = VerticalAlignment.Center,
-            RenderTransformOrigin = new Point(0.5, 0.5),
-            RenderTransform = _chevronTurn,
-        };
+        var chevron = Marks.Line("M0,0 L4,4 L8,0");
+        chevron.Margin = new Thickness(8, 1, 0, 0);
+        chevron.RenderTransformOrigin = new Point(0.5, 0.5);
+        chevron.RenderTransform = _chevronTurn;
 
         _chosen.FontFamily = Tokens.Mono;
         _chosen.FontSize = Tokens.Get<double>("TextSmall");
@@ -327,17 +319,9 @@ sealed class DropDown : UserControl
             VerticalAlignment = VerticalAlignment.Center,
         };
 
-        var tick = new Path
-        {
-            Data = Geometry.Parse("M0,3 L3,6 L9,0"),
-            Stroke = Brush("Ink"),
-            StrokeThickness = 1.4,
-            Width = 9,
-            Height = 6,
-            Margin = new Thickness(12, 0, 0, 0),
-            VerticalAlignment = VerticalAlignment.Center,
-            Visibility = index == _selected ? Visibility.Visible : Visibility.Hidden,
-        };
+        var tick = Glyph.Draw("check", GlyphSize.Small, "Ink");
+        tick.Margin = new Thickness(12, 0, 0, 0);
+        tick.Visibility = index == _selected ? Visibility.Visible : Visibility.Hidden;
 
         var row = new DockPanel();
         DockPanel.SetDock(tick, Dock.Right);

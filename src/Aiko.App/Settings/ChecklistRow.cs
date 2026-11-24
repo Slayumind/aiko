@@ -21,7 +21,7 @@ sealed class ChecklistRow : UserControl
     private readonly TextBlock _title = new();
     private readonly TextBlock _status = new();
     private readonly RotateTransform _chevronTurn = new();
-    private Path? _chevron;
+    private PixelMark? _chevron;
 
     /// One step at a time (D-391) the header folds nothing: the chevron goes, and so does the hand.
     public void ShowAsStep()
@@ -116,18 +116,10 @@ sealed class ChecklistRow : UserControl
         _status.Foreground = Tokens.Brush("Muted");
         _status.VerticalAlignment = VerticalAlignment.Center;
 
-        var chevron = _chevron = new Path
-        {
-            Data = Geometry.Parse("M0,0 L4,4 L8,0"),
-            Stroke = Tokens.Brush("Muted"),
-            StrokeThickness = 1.4,
-            Width = 8,
-            Height = 5,
-            Margin = new Thickness(10, 0, 0, 0),
-            VerticalAlignment = VerticalAlignment.Center,
-            RenderTransformOrigin = new Point(0.5, 0.5),
-            RenderTransform = _chevronTurn,
-        };
+        var chevron = _chevron = Marks.Line("M0,0 L4,4 L8,0");
+        chevron.Margin = new Thickness(10, 0, 0, 0);
+        chevron.RenderTransformOrigin = new Point(0.5, 0.5);
+        chevron.RenderTransform = _chevronTurn;
 
         _mark.RenderTransformOrigin = new Point(0.5, 0.5);
         _mark.RenderTransform = _markScale;
@@ -194,33 +186,26 @@ sealed class ChecklistRow : UserControl
         {
             case ItemState.Done:
                 _mark.Children.Add(new Ellipse { Fill = Tokens.Brush("Positive") });
-                _mark.Children.Add(new Path
-                {
-                    Data = Geometry.Parse("M4.5,8.2 L7,10.6 L11.6,5.6"),
-                    Stroke = Tokens.Brush("Background"),
-                    StrokeThickness = 1.8,
-                    StrokeEndLineCap = PenLineCap.Round,
-                    StrokeStartLineCap = PenLineCap.Round,
-                });
+                _mark.Children.Add(Mark("M4.5,8 L7,10.5 L11.5,5.5", "Background"));
                 break;
 
             case ItemState.Skipped:
-                _mark.Children.Add(new Ellipse { Stroke = Tokens.Brush("Hairline"), StrokeThickness = 1.4 });
-                _mark.Children.Add(new Path { Data = Geometry.Parse("M5,8 L11,8"), Stroke = Tokens.Brush("Muted"), StrokeThickness = 1.4 });
+                _mark.Children.Add(Ring("Hairline"));
+                _mark.Children.Add(Mark("M5,8 L11,8", "Muted"));
                 break;
 
             case ItemState.Locked:
-                _mark.Children.Add(new Path
-                {
-                    Data = Geometry.Parse("M5,7.5 L5,5.8 A3,3 0 0 1 11,5.8 L11,7.5 M3.8,7.5 L12.2,7.5 L12.2,13 L3.8,13 Z"),
-                    Stroke = Tokens.Brush("Muted"),
-                    StrokeThickness = 1.2,
-                });
+                _mark.Children.Add(Mark("M5,7.5 L5,5.8 A3,3 0 0 1 11,5.8 L11,7.5 M4,7.5 L12,7.5 L12,13 L4,13 Z", "Muted"));
                 break;
 
             default:
-                _mark.Children.Add(new Ellipse { Stroke = Tokens.Brush("Muted"), StrokeThickness = 1.4 });
+                _mark.Children.Add(Ring("Muted"));
                 break;
         }
     }
+
+    /// A hand-made mark in the square of 16 of the state, with the line of the window (D-506).
+    private static PixelMark Mark(string data, string tone) => new() { Data = Geometry.Parse(data), Stroke = Tokens.Brush(tone) };
+
+    private static Ellipse Ring(string tone) => new() { Stroke = Tokens.Brush(tone), StrokeThickness = Tokens.Get<double>("IconLine") };
 }

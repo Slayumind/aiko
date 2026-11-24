@@ -82,7 +82,7 @@ public partial class EnvironmentPage : UserControl
         PlanText.Text = account.PlanLabel.Length > 0 ? account.PlanLabel : "—";
         StateDot.Fill = signedIn ? Tokens.Brush("Positive") : Brushes.Transparent;
         StateDot.Stroke = signedIn ? null : Tokens.Brush("Muted");
-        StateDot.StrokeThickness = 1.5;
+        StateDot.StrokeThickness = Tokens.Get<double>("IconLine");
         StateText.Text = signedIn ? Strings.StateConnected : Strings.StateSignInNeeded;
         FolderLine.Text = ShortPath(_folder);
         SignInButton.Content = signedIn ? Strings.SignInAgain : Strings.SignIn;
@@ -171,16 +171,7 @@ public partial class EnvironmentPage : UserControl
             ToolTip = Strings.RemoveBinding,
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(8, 0, 0, 0),
-            Content = new System.Windows.Shapes.Path
-            {
-                Data = Geometry.Parse("M 0,0 L 8,8 M 8,0 L 0,8"),
-                Stroke = Tokens.Brush("Muted"),
-                StrokeThickness = 1.5,
-                StrokeStartLineCap = PenLineCap.Round,
-                StrokeEndLineCap = PenLineCap.Round,
-                Width = 8,
-                Height = 8,
-            },
+            Content = Glyph.Draw("cross", GlyphSize.Small, "Muted"),
         };
         remove.Click += (_, _) => _editor.Commit(EnvironmentEdits.Unbind(_editor.Current, folder), "unbound a folder");
 
