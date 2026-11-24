@@ -222,6 +222,12 @@ public static class OfficeWords
         _ => "Refused: the card does not repeat.",
     };
 
+    /// "AIKO-5 blocks AIKO-6, AIKO-7 now.", or that it blocks nothing.
+    public static string BlocksText(OfficeData office, OfficeCard blocker) =>
+        blocker.Blocks.Count == 0
+            ? $"{OfficeRefs.Of(blocker)} blocks no card now."
+            : $"{OfficeRefs.Of(blocker)} blocks {string.Join(", ", blocker.Blocks.Select(n => office.FindCard(n) is { } c ? OfficeRefs.Of(c) : "#" + n))} now.";
+
     /// A must card stays in Today until it is done: only the owner takes it out (D-484).
     public static string MustKept(string what) =>
         $"Refused: {what} has the owner's must mark. It stays in Today until it is done; only the owner takes it out, in the Aiko window (D-484).";

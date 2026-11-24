@@ -315,6 +315,41 @@ struct OfficeServerTests {
         #expect(!(OfficeToolList.all.first { $0.name == "office_focus_set" }?.properties.contains { $0.name == "must" } ?? true))
     }
 
+    /// A must card stays in Today until it is done: the agent cannot clear it, move it to another
+    /// list or put it into Backlog (D-484).
+    @Test(arguments: [
+        ("office_focus_set", #"{"refs":["AIKO-2"],"list":"clear"}"#),
+        ("office_focus_set", #"{"refs":["AIKO-2"],"list":"tomorrow"}"#),
+        ("office_status", #"{"ref":"AIKO-2","status":"Backlog"}"#),
+    ])
+    func theAgentKeepsAMustCardInToday(_ tool: String, _ arguments: String) {
+        let office = OfficeDay.setMust(OfficeDay.setFocus(Self.sample(), 2, .today).office, 2, true, .owner).office
+
+        let reply = Self.call(tool, arguments, office)
+
+        #expect(Self.isError(reply))
+        #expect(Self.text(reply).contains("Refused: AIKO-2 has the owner's must mark."))
+        #expect(!reply.changed)
+    }
+
+    @Test
+    func blockAndUnblockSetAndTakeOffTheLinksOfABlocker() {
+        let blocked = Self.call("office_block", ##"{"ref":"#3","refs":["AIKO-1","AIKO-2"]}"##)
+
+        #expect(Self.text(blocked) == "#3 blocks AIKO-1, AIKO-2 now.")
+        #expect(blocked.book.office.findCard(3)?.type == .blocker)
+        #expect(Self.text(Self.call("office_list", "{}", blocked.book.office)).contains("blocked"))
+
+        let loop = Self.call("office_block", ##"{"ref":"AIKO-1","refs":["#3"]}"##, blocked.book.office)
+        #expect(Self.isError(loop))
+        #expect(Self.text(loop).hasPrefix("Refused: AIKO-1 cannot block these cards"))
+        #expect(!loop.changed)
+
+        let unblocked = Self.call("office_unblock", ##"{"ref":"#3","refs":["AIKO-1"]}"##, blocked.book.office)
+        #expect(Self.text(unblocked) == "#3 blocks AIKO-2 now.")
+        #expect(Self.isError(Self.call("office_block", ##"{"ref":"#3","refs":["AIKO-9"]}"##)))
+    }
+
     // ---- the owner's word ----
 
     @Test(arguments: [
