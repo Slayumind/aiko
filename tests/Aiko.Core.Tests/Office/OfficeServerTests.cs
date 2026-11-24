@@ -9,9 +9,9 @@ public class OfficeServerTests
 {
     private static readonly DateTimeOffset Now = new(2026, 11, 23, 10, 0, 0, TimeSpan.FromHours(1));
 
-    private const string Folder = @"C:\Users\someone\projects\aiko";
+    internal const string Folder = @"C:\Users\someone\projects\aiko";
 
-    private const string Session = "s-1";
+    internal const string Session = "s-1";
 
     private static OfficeServerReply Ask(string line, OfficeData? office = null, string? session = Session, DayPlanOffice? other = null, OfficeArchive? archive = null) =>
         OfficeServer.Answer(line, new OfficeServerInput(
@@ -513,7 +513,7 @@ public class OfficeServerTests
         Assert.Equal(office.Cards, reply.Book.Office.Cards);
     }
 
-    private static OfficeData OtherOffice()
+    internal static OfficeData OtherOffice()
     {
         var office = OfficeData.Empty with { Decks = [new OfficeDeck { Code = "KL", Name = "Kodland" }], DailyNorm = 3 };
         return OfficeCards.Add(office, "KL", "Lesson", Now, OfficeActor.Owner, "- [ ] Do", status: CardStatus.Todo).Office;
