@@ -238,4 +238,13 @@ static class OfficeParts
 
     /// The line between the rows of a floating list.
     public static FrameworkElement ListLine() => new Rule { Margin = new Thickness(0, 4, 0, 4) };
+
+    /// The same line inside a context menu. A menu wraps any other element in a menu item of a
+    /// full row height, so the line came with an empty row under it; a Separator is not wrapped.
+    public static Separator MenuLine()
+    {
+        var line = new FrameworkElementFactory(typeof(Rule));
+        line.SetValue(FrameworkElement.MarginProperty, new Thickness(0, 4, 0, 4));
+        return new Separator { Template = new ControlTemplate(typeof(Separator)) { VisualTree = line }, Focusable = false };
+    }
 }
