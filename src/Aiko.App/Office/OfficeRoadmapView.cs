@@ -158,13 +158,19 @@ sealed class OfficeRoadmapView : OfficeView
         }
 
         parts.Add(deck?.Name ?? release.Deck);
+        var sub = Mono(string.Join(" · ", parts), "QuietText");
         if (release.Criteria.Count > 0)
         {
-            // In the words of the release window, so the same look means the same thing there.
-            parts.Add(string.Format(CultureInfo.CurrentCulture, Strings.OfficeCriteriaCount, release.Criteria.Count(c => c.Done), release.Criteria.Count));
+            // In the words of the release window, so the same look means the same thing there; all
+            // ticked is Positive, as in the register of decks.
+            var done = release.Criteria.Count(c => c.Done);
+            var all = release.Criteria.Count;
+            sub.Inlines.Add(new System.Windows.Documents.Run(" · "));
+            sub.Inlines.Add(OfficeLook.Span(
+                string.Format(CultureInfo.CurrentCulture, Strings.OfficeCriteriaCount, done, all),
+                OfficeReleases.CriteriaClosed(done, all) ? "Positive" : "QuietText"));
         }
 
-        var sub = Mono(string.Join(" · ", parts), "QuietText");
         sub.TextTrimming = TextTrimming.CharacterEllipsis;
         lines.Add(sub);
 

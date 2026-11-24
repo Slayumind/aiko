@@ -297,6 +297,13 @@ public class OfficeTests
         Assert.Equal([1], OfficeArchiving.Search(archive, "cards &", r => r == 1 ? "Cards & Decks" : null).Select(c => c.Number));
     }
 
+    [Theory]
+    [InlineData(0, 0, false)]
+    [InlineData(1, 2, false)]
+    [InlineData(2, 2, true)]
+    public void Criteria_are_closed_only_when_there_are_some_and_all_are_ticked(int done, int all, bool closed) =>
+        Assert.Equal(closed, OfficeReleases.CriteriaClosed(done, all));
+
     [Fact]
     public void A_second_session_does_not_take_the_card_another_one_works_on()
     {

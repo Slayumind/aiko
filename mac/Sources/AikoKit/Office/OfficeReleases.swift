@@ -250,6 +250,12 @@ public enum OfficeReleases {
         RoadmapColumn.allCases.flatMap { column(office, $0, today, deck: deck) }
     }
 
+    /// Whether every criterion has its tick: the register of decks and the roadmap then show the
+    /// count in Positive. A release without criteria has nothing closed.
+    public static func criteriaClosed(_ done: Int, _ all: Int) -> Bool {
+        all > 0 && done == all
+    }
+
     /// How many cards of a release are done, for the line at the terminal (D-497).
     public static func progress(_ office: OfficeData, _ number: Int) -> (done: Int, all: Int) {
         let cards = office.cards.filter { $0.release == number }

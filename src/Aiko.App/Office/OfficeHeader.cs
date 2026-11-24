@@ -56,8 +56,7 @@ static class OfficeHeader
         var crumb = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         var back = Text(Strings.OfficeDecks + " /", "TextBody", "QuietText", FontWeights.Normal);
         back.Cursor = Cursors.Hand;
-        back.MouseEnter += (_, _) => back.Foreground = Tokens.Brush("Ink");
-        back.MouseLeave += (_, _) => back.Foreground = Tokens.Brush("QuietText");
+        FadeOnHover(back);
         back.MouseLeftButtonUp += (_, e) =>
         {
             e.Handled = true;
