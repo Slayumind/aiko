@@ -8,6 +8,40 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+The Office moves into Aiko: decks, cards, releases and the focus of the day, in the window and in
+files on your computer. Agents in your sessions read and change the same Office with their tools.
+
+### Added
+
+- **The Office in the window.** The icon between search and settings opens it: a list of decks,
+  each deck in three columns (Backlog, To do, Done) with cards grouped by release. A card opens in
+  a window of its own, with its checklist, comments and the actions as icons. Drag a card to change
+  its column or its place.
+- **Releases with a goal and criteria.** A release has a goal and acceptance criteria and is planned
+  by month: this month is a promise, next month a forecast, later an intent. The roadmap shows the
+  releases of every deck in three columns. A release that missed its month is marked as moved. A
+  release opens in its own window, where you edit it, tick its criteria and ship it.
+- **Done means done.** A card can't be marked done while its checklist has open items, and a
+  release can't ship while a criterion has no tick. The agent tools follow the same rule.
+- **Focus and the daily norm.** Today, tomorrow and later this week, with a norm of cards per day
+  for each environment. A daily or weekly card comes back into focus by itself.
+- **Products and areas.** A deck is a product with releases, or an area with goals and no versions,
+  such as family paperwork. The pencil of a deck changes its name, kind, icon and colour.
+- **Agents work with the Office.** In every environment the agent gets the Office tools and a skill
+  on how to write goals, criteria and cards. It adds and edits cards and ticks what it checked. The
+  goal of a release, archive and delete need your word, and only you ship a release.
+- **The release of a session at the terminal.** A session linked to a release shows its name and
+  "3 of 12 done" on the terminal's frame; a click opens the release.
+- **Your data stays with you.** The Office of each environment is a file in its own folder, first in
+  the list of folders. Aiko copies it once a day and keeps 30 days of copies; restore any of them
+  from the settings. Archived cards go to a separate archive, where you bring them back or delete
+  them.
+
+### Changed
+
+- Every icon of the window has a line of one screen pixel at 100, 125 and 150%, and tick boxes in
+  the settings are text: `[x]` and `[ ]`.
+
 ## [0.6.0] - 2026-11-19
 
 Aiko gets a window. Claude Code and the command line run in it, on Windows and macOS, grouped by
