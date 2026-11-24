@@ -24,6 +24,8 @@ final class TerminalState: ObservableObject {
     /// Where each row stands in the list, for a self test that drags one.
     var rowFramesForCheck: [String: CGRect] = [:]
     @Published var settingsOpen = false
+    /// The Office is on the place of the list and the terminal (D-468): its button is lit.
+    @Published var officeOpen = false
     /// A quiet dot on the gear while a newer version is out (D-391).
     @Published var updateDot = false
     @Published var stage = StageMessage.none
@@ -52,4 +54,5 @@ final class TerminalState: ObservableObject {
     var onToggleHeader: (() -> Void)?
     var onSearch: (() -> Void)?
     var onSettings: (() -> Void)?
+    var onOffice: (() -> Void)?
 }

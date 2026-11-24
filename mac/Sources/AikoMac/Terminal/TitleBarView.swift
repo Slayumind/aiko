@@ -14,8 +14,8 @@ struct TabItem: Equatable {
 }
 
 /// The title bar of the terminal window, the twin of TerminalPanel.TitleBar.cs: the list button,
-/// the chevron of the header, the pills of the environments, the search and the settings. The
-/// window buttons of the Mac stand where Windows has its own three, on the other side.
+/// the chevron of the header, the pills of the environments, the search, the Office and the
+/// settings. The window buttons of the Mac stand where Windows has its own three, on the other side.
 struct TitleBarView: View {
     @ObservedObject var state: TerminalState
 
@@ -50,6 +50,12 @@ struct TitleBarView: View {
             Spacer(minLength: 8)
             BarButton(tip: Strings.terminalFindConversation, action: { state.onSearch?() }) {
                 LineMark(data: BarMarks.search)
+            }
+            // The Office between the magnifier and the gear (D-473), 12 as the marks of the bar
+            // (D-512), lit while the Office is open.
+            BarButton(tip: state.officeOpen ? Strings.officeCloseTip : Strings.office, lit: state.officeOpen,
+                      action: { state.onOffice?() }) {
+                Glyph("modules", .small)
             }
             BarButton(tip: state.settingsOpen ? Strings.settingsCloseTip : Strings.settings, lit: state.settingsOpen,
                       action: { state.onSettings?() }) {
