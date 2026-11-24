@@ -258,25 +258,31 @@ public enum OfficeDay {
     /// Repeating cards whose day has come: a daily one joins Today at the end, a weekly one comes
     /// first in "later this week" (D-507). Each time starts with its checklist open again (D-518).
     /// Only a card out of focus comes back: a card still in focus is this time, not yet done, and
-    /// keeps its ticks, its must mark and its place; its day is only used up, and the next one
-    /// is set when it is done. Arrive is not a person: it acts as the agent, so it could never take
-    /// a must card out of Today.
+    /// keeps its ticks, its must mark and its place. Either way the next day is set at once, so a
+    /// time that was not done comes back on its next day (D-520). Arrive is not a person: it acts
+    /// as the agent, so it could never take a must card out of Today.
     private static func arrive(_ office: OfficeData, _ today: DateOnly) -> OfficeData {
-        let due = office.cards
+        var changed = office
+        // An older Office cleared the day when the card came; such a card gets its next day here.
+        for lost in office.cards where lost.repeats != .none && lost.repeatsOn == nil && lost.status != .done {
+            changed = OfficeCards.replace(changed, lost.with { $0.repeatsOn = nextRepeat(lost.repeats, today) }).office
+        }
+
+        let due = changed.cards
             .filter { card in
                 card.repeats != .none && card.status != .done && (card.repeatsOn.map { $0 <= today } ?? false)
             }
             .sorted { $0.number < $1.number }
 
-        var changed = office
         for card in due {
+            let next = nextRepeat(card.repeats, today)
             if card.focus != nil {
-                changed = OfficeCards.replace(changed, card.with { $0.repeatsOn = nil }).office
+                changed = OfficeCards.replace(changed, card.with { $0.repeatsOn = next }).office
                 continue
             }
 
             let settled = OfficeCards.replace(changed, card.with {
-                $0.repeatsOn = nil
+                $0.repeatsOn = next
                 $0.description = Checklist.reset(card.description)
             }).office
             let target: FocusList = card.repeats == .daily ? .today : .week
