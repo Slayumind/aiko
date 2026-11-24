@@ -1,0 +1,82 @@
+import AikoKit
+import Combine
+import Foundation
+
+/// The Office of one environment for the window, the twin of OfficeStore.cs. It reads through
+/// OfficeDisk and makes every change through the core, so the window keeps the same rules as the
+/// agent tools. While the Office is on screen it watches the folder: a change an agent made in a
+/// session shows at once. When the Office closes, the watch goes with it (Aiko is not seen by the
+/// system when nothing changes).
+@MainActor
+final class OfficeStore: ObservableObject {
+    /// The name of the environment whose Office this is.
+    let environment: String
+
+    let folder: String
+
+    /// The Office and its archive as they are now, with focus on today. A screen draws from it and
+    /// draws again when it changes, by the window or by an agent.
+    @Published private(set) var book: OfficeBook
+
+    private var watch: JsonFolderWatch?
+
+    init(environment: String, folder: String) {
+        self.environment = environment
+        self.folder = folder
+        book = OfficeBook(.empty, .empty)
+        reload()
+    }
+
+    static var now: OfficeMoment { .now() }
+
+    static var today: DateOnly { now.day }
+
+    var office: OfficeData { book.office }
+
+    /// Starts the watch of the folder. Call it when the Office comes on screen.
+    func watchFolder() {
+        if watch == nil {
+            let made = JsonFolderWatch(folder: folder) { [weak self] in self?.reload() }
+            made.start()
+            watch = made
+        }
+    }
+
+    /// The Office goes off screen: the watch goes with it.
+    func leave() {
+        watch?.stop()
+        watch = nil
+    }
+
+    /// One change of the Office. A refusal changes nothing and is given back for the window to say;
+    /// a file that cannot be locked or read is a refusal too, with a line in the log.
+    @discardableResult
+    func change(_ change: (OfficeData) -> OfficeResult) -> OfficeResult {
+        let result = guarded {
+            try OfficeDisk.change(folder, Self.today) { book in
+                let changed = change(book.office)
+                return (OfficeBook(changed.office, book.archive), changed)
+            }
+        }
+        reload()
+        return result ?? .refused(office, .notFound)
+    }
+
+    /// Reads the files again; a screen is told only when something is different. A file that is
+    /// busy for a moment leaves the Office on screen as it was.
+    private func reload() {
+        if let fresh = guarded({ try OfficeDisk.read(folder, Self.today) }), fresh != book {
+            book = fresh
+        }
+    }
+
+    /// A file that is busy or has no rights leaves the Office as it was, with a line in the log.
+    private func guarded<T>(_ work: () throws -> T) -> T? {
+        do {
+            return try work()
+        } catch {
+            Log.write("office: \(error)")
+            return nil
+        }
+    }
+}

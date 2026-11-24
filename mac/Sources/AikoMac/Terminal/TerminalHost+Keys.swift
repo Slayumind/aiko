@@ -13,7 +13,7 @@ extension TerminalHost {
         keyWatch = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             let taken = MainActor.assumeIsolated { () -> Bool in
                 guard let self, event.window === self.window else { return false }
-                return self.keyPressed(event)
+                return self.officeKey(event) || self.keyPressed(event)
             }
             return taken ? nil : event
         }

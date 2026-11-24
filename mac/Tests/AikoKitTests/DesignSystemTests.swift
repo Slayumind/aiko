@@ -66,6 +66,22 @@ struct DesignSystemTests {
         #expect(found.isEmpty, "system symbols: \(found)")
     }
 
+    /// An icon of the set in the title bar is 12, as the hand-made marks beside it (D-512).
+    @Test
+    func iconsOfTheSetInTheTitleBarAreSmall() throws {
+        let bar = try #require(Self.sources["Terminal/TitleBarView.swift"])
+        let sizes = bar.matches(of: /Glyph\("[\w-]+",\s*\.(\w+)/).map { String($0.output.1) }
+        #expect(!sizes.isEmpty)
+        #expect(sizes.allSatisfy { $0 == "small" }, "icons in the title bar: \(sizes)")
+    }
+
+    /// An icon of the set is drawn by Glyph alone, at one of its three sizes (D-506).
+    @Test
+    func iconsOfTheSetAreDrawnByGlyph() {
+        let found = Self.filesMatching(#"IconSet\.paths"#, allowed: ["Glyph.swift", "IconSet.swift"])
+        #expect(found.isEmpty, "icons of the set drawn outside Glyph: \(found)")
+    }
+
     @Test
     func everyTokenIsInUse() throws {
         let theme = try #require(Self.sources["Theme.swift"])

@@ -1,0 +1,104 @@
+import AikoKit
+import SwiftUI
+
+/// The bar at the top of every Office screen and of the card, as in the mockups: what the screen is
+/// on the left, its actions as icons on the right (D-473), a hairline under it. The twin of
+/// OfficeHeader.cs: 44 high with its line, 20 inside on the left and 6 on the right. The left part
+/// takes the room the actions leave.
+struct OfficeBar<Left: View, Actions: View>: View {
+    @ViewBuilder let left: () -> Left
+    @ViewBuilder let actions: () -> Actions
+
+    static var height: CGFloat { 43 }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 0) {
+                left()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(spacing: 0) {
+                    actions()
+                }
+            }
+            .padding(.leading, 20)
+            .padding(.trailing, 6)
+            .frame(height: Self.height)
+            Rule()
+        }
+    }
+}
+
+/// The name of a screen with a number after it in quiet text: "Decks 6".
+struct OfficeTitle: View {
+    let text: String
+    var count: Int?
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(text)
+                .font(Theme.mono(Theme.textBody, weight: .medium))
+                .foregroundStyle(Theme.ink)
+            if let count {
+                Text("\(count)")
+                    .font(Theme.mono(Theme.textBody))
+                    .foregroundStyle(Theme.quietText)
+            }
+        }
+        .lineLimit(1)
+    }
+}
+
+/// "Decks / [icon] name" of a screen under the deck list. "Decks" goes back to the list.
+struct OfficeCrumb<Icon: View>: View {
+    let scene: OfficeScene?
+    @ViewBuilder let icon: () -> Icon
+    let name: String
+
+    @State private var hovering = false
+
+    var body: some View {
+        HStack(spacing: 0) {
+            Text(Strings.officeDecks + " /")
+                .font(Theme.mono(Theme.textBody))
+                .foregroundStyle(hovering ? Theme.ink : Theme.quietText)
+                .onHover { hovering = $0 }
+                .onTapGesture { scene?.go(OfficePlace(.decks)) }
+            icon()
+                .padding(.horizontal, 8)
+            Text(name)
+                .font(Theme.mono(Theme.textBody, weight: .medium))
+                .foregroundStyle(Theme.ink)
+                .truncationMode(.tail)
+        }
+        .lineLimit(1)
+    }
+}
+
+/// An action of a bar: an icon of 16 in a box, 38 by 38 unless said, in its tone. Under the mouse
+/// the box gets the Raised ground and the icon the hover tone: Ink, or Positive for done and
+/// Destructive for delete (D-479). The tip says what it does.
+struct OfficeAction: View {
+    let icon: String
+    let tip: String
+    var hoverTone = Theme.ink
+    var tone = Theme.muted
+    var width: CGFloat = 38
+    var height: CGFloat = 38
+    let action: () -> Void
+
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            Glyph(icon, .medium, hovering ? hoverTone : tone)
+                .frame(width: width, height: height)
+                .background(Theme.raised.opacity(hovering ? 1 : 0))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { inside in
+            withAnimation(Motion.curve(Motion.standard, Motion.hover)) { hovering = inside }
+        }
+        .tip(tip)
+    }
+}

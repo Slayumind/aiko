@@ -133,7 +133,7 @@ extension TerminalHost {
     /// The editor takes the keys again after a palette, a dialog or a click in the terminal: the
     /// keyboard is always there (D-354, D-369).
     func focusOpenTerminal() {
-        guard settings == nil else { return }
+        guard settings == nil, office == nil else { return }
         if !stoppedBar.isHidden {
             // Enter presses the button: the terminal of a program that ended takes no keys.
             stoppedBar.takeKeys()
