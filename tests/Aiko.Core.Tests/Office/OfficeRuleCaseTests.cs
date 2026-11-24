@@ -104,13 +104,13 @@ public class OfficeRuleCaseTests
                 result = OfficeDay.SetRepeat(office, Int(change, "card"), Enum.Parse<CardRepeat>(Text(change, "repeat")), Day(change, "today"));
                 break;
             case "setFocus":
-                result = OfficeDay.SetFocus(office, Int(change, "card"), Enum.Parse<FocusList>(Text(change, "list")), Maybe(change, "before"), actor);
+                result = OfficeDay.SetFocus(office, Int(change, "card"), Enum.Parse<FocusList>(Text(change, "list")), actor, Maybe(change, "before"));
                 break;
             case "clearFocus":
                 result = OfficeDay.ClearFocus(office, Int(change, "card"), actor);
                 break;
             case "place":
-                result = OfficeCards.Place(office, Int(change, "card"), Enum.Parse<CardStatus>(Text(change, "status")), now, Maybe(change, "before"), actor);
+                result = OfficeCards.Place(office, Int(change, "card"), Enum.Parse<CardStatus>(Text(change, "status")), now, actor, Maybe(change, "before"));
                 break;
             case "drop":
                 result = OfficeBoard.Drop(office, Int(change, "card"), Enum.Parse<CardStatus>(Text(change, "status")), Maybe(change, "before"), now);

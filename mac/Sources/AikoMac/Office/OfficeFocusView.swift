@@ -31,7 +31,7 @@ final class OfficeFocusModel: ObservableObject {
         self.scene = scene
         drag.dropped = { [weak self] number, column, before in
             self?.frozen = nil
-            self?.scene?.store.change { OfficeDay.setFocus($0, number, Self.lists[column], before: before) }
+            self?.scene?.store.change { OfficeDay.setFocus($0, number, Self.lists[column], before: before, actor: .owner) }
         }
     }
 

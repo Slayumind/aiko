@@ -41,7 +41,7 @@ struct OfficeToolRulesTests {
     @Test
     func theDayPlanFitsTheSumOfBothNormsMinusWhatIsTaken() {
         var home = Self.office("AIKO", 4).with { $0.dailyNorm = 2 }
-        home = OfficeDay.setFocus(home, 1, .today).office
+        home = OfficeDay.setFocus(home, 1, .today, actor: .owner).office
         let work = Self.office("KL", 3).with { $0.dailyNorm = 2 }
 
         let plan = OfficeDayPlan.propose([DayPlanOffice("home", home, here: true), DayPlanOffice("work", work, here: false)], Self.monday)
@@ -57,8 +57,8 @@ struct OfficeToolRulesTests {
         office = OfficeReleases.add(office, "AIKO", "R", "", [], .owner).office
         office = OfficeReleases.plan(office, 1, .thisMonth, Self.monday, .owner).office
         office = OfficeCards.setRelease(office, 3, 1, .owner).office
-        office = OfficeDay.setFocus(office, 4, .week).office
-        office = OfficeDay.setFocus(office, 2, .tomorrow).office
+        office = OfficeDay.setFocus(office, 4, .week, actor: .owner).office
+        office = OfficeDay.setFocus(office, 2, .tomorrow, actor: .owner).office
 
         let plan = OfficeDayPlan.propose([DayPlanOffice("home", office, here: true)], Self.monday)
 
@@ -72,12 +72,12 @@ struct OfficeToolRulesTests {
         office = OfficeCards.add(office, "AIKO", "Waiting", Self.now, .owner).office
         office = OfficeCards.block(office, 4, [1]).office
         office = OfficeCards.done(office, 2, Self.now).office
-        office = OfficeCards.place(office, 3, .backlog, Self.now).office
+        office = OfficeCards.place(office, 3, .backlog, Self.now, actor: .owner).office
 
         #expect(OfficeDayPlan.propose([DayPlanOffice("home", office, here: true)], Self.monday).picks.isEmpty)
 
         var full = Self.office("AIKO", 2).with { $0.dailyNorm = 1 }
-        full = OfficeDay.setFocus(full, 1, .today).office
+        full = OfficeDay.setFocus(full, 1, .today, actor: .owner).office
         let plan = OfficeDayPlan.propose([DayPlanOffice("home", full, here: true)], Self.monday)
         #expect(plan.free == 0)
         #expect(plan.picks.isEmpty)

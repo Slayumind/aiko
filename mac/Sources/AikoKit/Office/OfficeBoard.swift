@@ -39,6 +39,7 @@ public enum OfficeBoard {
     /// A card let go in a column of the deck screen. It stays in its group (its release), so it
     /// lands above the card before of its group, or at the end of its group when before is nil,
     /// which is not always the end of the column. Done keeps the checklist rule of place (D-480).
+    /// Only the window drags, so the owner acts.
     public static func drop(
         _ office: OfficeData, _ number: Int, _ status: CardStatus, _ before: Int?, _ now: OfficeMoment
     ) -> OfficeResult {
@@ -47,17 +48,17 @@ public enum OfficeBoard {
         }
 
         if before != nil {
-            return OfficeCards.place(office, number, status, now, before: before)
+            return OfficeCards.place(office, number, status, now, before: before, actor: .owner)
         }
 
         let key = groupOf(office, card)
         let column = OfficeCards.column(office, card.deck, status).filter { $0.number != number }
         if let last = column.lastIndex(where: { groupOf(office, $0) == key }), last + 1 < column.count {
-            return OfficeCards.place(office, number, status, now, before: column[last + 1].number)
+            return OfficeCards.place(office, number, status, now, before: column[last + 1].number, actor: .owner)
         }
 
         if status != card.status {
-            return OfficeCards.place(office, number, status, now)
+            return OfficeCards.place(office, number, status, now, actor: .owner)
         }
 
         // The end of its own column: place keeps the place of a card that stays in its column.
