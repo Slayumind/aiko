@@ -349,6 +349,17 @@ public class OfficeServerTests
     }
 
     [Fact]
+    public void An_idea_that_becomes_a_blocker_is_called_an_idea()
+    {
+        var office = Sample();
+        var idea = office.FindCard(3)! with { Type = CardType.Idea };
+
+        var text = OfficeWords.BlockChangeText(office, idea, idea with { Type = CardType.Blocker });
+
+        Assert.StartsWith("#3 was an idea and is a blocker now.", text);
+    }
+
+    [Fact]
     public void Block_and_unblock_set_and_take_off_the_links_of_a_blocker()
     {
         var blocked = Call("office_block", """{"ref":"#3","refs":["AIKO-1","AIKO-2"]}""");

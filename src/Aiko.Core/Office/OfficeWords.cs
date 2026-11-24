@@ -236,7 +236,7 @@ public static class OfficeWords
         var text = BlocksText(office, after);
         if (before.Type != CardType.Blocker && after.Type == CardType.Blocker)
         {
-            text = $"{OfficeRefs.Of(after)} was a {Type(before.Type)} and is a blocker now. {text}";
+            text = $"{OfficeRefs.Of(after)} was {WithArticle(Type(before.Type))} and is a blocker now. {text}";
         }
         else if (after.Type == CardType.Blocker && after.Blocks.Count == 0)
         {
@@ -245,6 +245,9 @@ public static class OfficeWords
 
         return text;
     }
+
+    /// "a task", "an idea": the article a type word takes in English.
+    private static string WithArticle(string word) => ("aeiou".Contains(word[0]) ? "an " : "a ") + word;
 
     /// A must card stays in Today until it is done: only the owner takes it out (D-484).
     public static string MustKept(string what) =>

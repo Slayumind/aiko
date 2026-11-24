@@ -239,12 +239,17 @@ public enum OfficeWords {
         return "\(OfficeRefs.of(blocker)) blocks \(names.joined(separator: ", ")) now."
     }
 
+    /// "a task", "an idea": the article a type word takes in English.
+    private static func withArticle(_ word: String) -> String {
+        ("aeiou".contains(word.first ?? "x") ? "an " : "a ") + word
+    }
+
     /// The answer to a block or an unblock. A block makes the card a blocker, and an unblock leaves
     /// it one, so the agent is told when the type changed and that it stays.
     public static func blockChangeText(_ office: OfficeData, _ before: OfficeCard, _ after: OfficeCard) -> String {
         let text = blocksText(office, after)
         if before.type != .blocker && after.type == .blocker {
-            return "\(OfficeRefs.of(after)) was a \(type(before.type)) and is a blocker now. \(text)"
+            return "\(OfficeRefs.of(after)) was \(withArticle(type(before.type))) and is a blocker now. \(text)"
         }
 
         if after.type == .blocker && after.blocks.isEmpty {
