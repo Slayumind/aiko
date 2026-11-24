@@ -74,10 +74,10 @@ public class OfficeDecksTests
         office = OfficeReleases.Ship(office, 3, Now, OfficeActor.Owner).Office;
 
         office = Add(office, "AIKO", "To do, in today", CardStatus.Todo);
-        office = OfficeDay.SetFocus(office, 1, FocusList.Today).Office;
+        office = OfficeDay.SetFocus(office, 1, FocusList.Today, OfficeActor.Owner).Office;
         office = Add(office, "AIKO", "To do", CardStatus.Todo);
         office = Add(office, "AIKO", "Done today", CardStatus.Todo);
-        office = OfficeDay.SetFocus(office, 3, FocusList.Today).Office;
+        office = OfficeDay.SetFocus(office, 3, FocusList.Today, OfficeActor.Owner).Office;
         office = OfficeCards.Done(office, 3, Now).Office;
         office = Add(office, "AIKO", "Open blocker", CardStatus.Backlog, CardType.Blocker);
         office = Add(office, "AIKO", "Closed blocker", CardStatus.Done, CardType.Blocker);

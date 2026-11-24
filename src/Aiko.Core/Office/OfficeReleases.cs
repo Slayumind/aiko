@@ -222,6 +222,10 @@ public static class OfficeReleases
          .. Column(office, RoadmapColumn.NextMonth, today, deck),
          .. Column(office, RoadmapColumn.Later, today, deck)];
 
+    /// Whether every criterion has its tick: the register of decks and the roadmap then show the
+    /// count in Positive. A release without criteria has nothing closed.
+    public static bool CriteriaClosed(int done, int all) => all > 0 && done == all;
+
     /// How many cards of a release are done, for the line at the terminal (D-497).
     public static (int Done, int All) Progress(OfficeData office, int number)
     {

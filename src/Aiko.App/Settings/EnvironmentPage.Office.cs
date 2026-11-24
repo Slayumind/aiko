@@ -6,6 +6,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using Aiko.Core;
 using Aiko.Core.Office;
+using Aiko.Shared;
 
 namespace Aiko.App;
 
@@ -73,15 +74,24 @@ public partial class EnvironmentPage
         _office = new OfficeStore(environment, Dispatcher);
         WireNorm();
 
-        OfficeBlock.Children.Add(Label(Strings.OfficeSettingsSection, "Ink", top: 0));
-        OfficeBlock.Children.Add(Label(Strings.OfficeSettingsNorm, "Muted", top: 0));
+        OfficeBlock.Children.Add(Label(Strings.OfficeSettingsSection, top: 0));
+        if (_office.Trouble is { } trouble)
+        {
+            // A spoiled or busy Office is said here too: the way back is the copies below.
+            var said = Hint(trouble);
+            said.Foreground = Tokens.Brush("Caution");
+            said.Margin = new Thickness(0, 0, 0, 12);
+            OfficeBlock.Children.Add(said);
+        }
+
+        OfficeBlock.Children.Add(Label(Strings.OfficeSettingsNorm, top: 0));
         if (!_norm.IsKeyboardFocusWithin)
         {
             _norm.Text = _office.Office.DailyNorm.ToString(CultureInfo.InvariantCulture);
         }
 
         (_norm.Parent as Panel)?.Children.Remove(_norm);
-        var hint = Hint(NormHint(environment, settings, _office.Office.DailyNorm));
+        var hint = Hint(NormHint(environment, settings, _office.Office));
         hint.Margin = new Thickness(10, 0, 0, 0);
         hint.VerticalAlignment = VerticalAlignment.Center;
         var normRow = new DockPanel();
@@ -90,7 +100,7 @@ public partial class EnvironmentPage
         normRow.Children.Add(hint);
         OfficeBlock.Children.Add(normRow);
 
-        OfficeBlock.Children.Add(Label(Strings.OfficeSettingsCopies, "Muted", top: 16));
+        OfficeBlock.Children.Add(Label(Strings.OfficeSettingsCopies, top: 16));
         OfficeBlock.Children.Add(Hint(Strings.OfficeSettingsCopiesHint));
         var backups = _office.Backups();
         if (_picked is not null && !backups.Contains(_picked))
@@ -126,30 +136,30 @@ public partial class EnvironmentPage
         OfficeBlock.Children.Add(archive);
     }
 
-    /// "How many cards you take a day here", and with two environments the sum of both norms.
-    private static string NormHint(AikoEnvironment environment, EnvironmentSettings settings, int norm)
+    /// "How many cards you take a day here", and with other environments the sum of the norms, by
+    /// the same rule the agent tools count it with (OfficeFolders.Others, OfficeDay.Load).
+    private static string NormHint(AikoEnvironment environment, EnvironmentSettings settings, OfficeData office)
     {
-        if (settings.Environments.Count < 2)
-        {
-            return Strings.OfficeSettingsNormHint;
-        }
-
-        var both = norm + settings.Environments
-            .Where(e => e.Name != environment.Name && e.OfficeFolder is not null)
-            .Sum(e => NormOf(e.OfficeFolder!));
-        return Strings.OfficeSettingsNormHint + " " + string.Format(Strings.OfficeSettingsNormBoth, both);
+        var others = OfficeFolders.Others(settings, environment)
+            .Select(e => ReadOffice(e.OfficeFolder!))
+            .ToList();
+        var load = OfficeDay.Load(office, others);
+        return load.HasOthers
+            ? Strings.OfficeSettingsNormHint + " " + string.Format(Strings.OfficeSettingsNormBoth, load.BothNorm)
+            : Strings.OfficeSettingsNormHint;
     }
 
-    private static int NormOf(string folder)
+    /// The Office of another environment, only read. One that cannot be read counts as empty, with
+    /// the norm a new Office has.
+    private static OfficeData ReadOffice(string folder)
     {
         try
         {
-            var path = OfficeFolders.OfficePath(ThisComputer.Platform, folder);
-            return File.Exists(path) ? OfficeFile.ReadOffice(File.ReadAllText(path)).Value.DailyNorm : OfficeData.DefaultDailyNorm;
+            return OfficeDisk.Read(folder, OfficeStore.Today).Office;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            return OfficeData.DefaultDailyNorm;
+            return OfficeData.Empty;
         }
     }
 
@@ -332,11 +342,15 @@ public partial class EnvironmentPage
         }
 
         var label = CopyLabel(backup);
-        office.Restore(backup);
+        var restored = office.Restore(backup);
         CopyCards.Clear();
-        _picked = null;
+        if (restored)
+        {
+            _picked = null;
+        }
+
         Fill();
-        ShowNote(string.Format(Strings.OfficeSettingsRestored, label));
+        ShowNote(restored ? string.Format(Strings.OfficeSettingsRestored, label) : Strings.OfficeBusy);
     }
 
     private StackPanel RestoreFace(bool enabled)
@@ -349,11 +363,11 @@ public partial class EnvironmentPage
         return face;
     }
 
-    private TextBlock Label(string text, string tone, double top) => new()
+    /// A label of the block in the style of the labels beside it: no tone of its own.
+    private TextBlock Label(string text, double top) => new()
     {
         Text = text,
         Style = (Style)FindResource("SectionLabel"),
-        Foreground = Tokens.Brush(tone),
         Margin = new Thickness(0, top, 0, 6),
     };
 

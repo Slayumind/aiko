@@ -31,7 +31,7 @@ sealed class OfficeFocusView : OfficeView
         : base(scene)
     {
         _drag = new ColumnDrag(_root);
-        _drag.Dropped += (number, column, before) => Store.Change(o => OfficeDay.SetFocus(o, number, Lists[column], before));
+        _drag.Dropped += (number, column, before) => Store.Change(o => OfficeDay.SetFocus(o, number, Lists[column], OfficeActor.Owner, before));
         _drag.Ended += () =>
         {
             if (_redrawAfterDrag)

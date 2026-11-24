@@ -140,6 +140,10 @@ sealed partial class TerminalHost
             _keys?.Dispose();
             _voice.Close();
             StopOfficeLine();
+
+            // The watch of the Office folder goes with the window, as when the Office closes.
+            _officeScene?.Leave();
+            _officeScene = null;
             Closed?.Invoke();
         };
 

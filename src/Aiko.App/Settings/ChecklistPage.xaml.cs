@@ -878,8 +878,7 @@ public partial class ChecklistPage : UserControl
             return;
         }
 
-        var settings = BuildSettings();
-        SettingsStore.SaveEnvironments(settings);
+        var settings = SettingsStore.SaveEnvironments(BuildSettings());
 
         var problems = ApplyAccess(settings);
         var commands = ApplyCommands(settings);

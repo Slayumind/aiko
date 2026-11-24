@@ -653,6 +653,147 @@
         "list": "Today"
       },
       "refusal": "DoneCard"
+    },
+    {
+      "name": "a weekly must card in Today, ticked half, keeps its ticks, its must and its list when its new week comes",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "status": "Todo",
+            "repeat": "Weekly",
+            "repeatsOn": "2026-11-30",
+            "description": "- [x] One\n- [ ] Two",
+            "focus": {
+              "list": "Today",
+              "order": 0,
+              "must": true
+            }
+          }
+        ],
+        "day": "2026-11-29"
+      },
+      "do": {
+        "op": "roll",
+        "today": "2026-11-30"
+      },
+      "refusal": null,
+      "cards": {
+        "1": {
+          "description": "- [x] One\n- [ ] Two",
+          "focus": {
+            "list": "Today",
+            "order": 0,
+            "must": true
+          }
+        }
+      }
+    },
+    {
+      "name": "a daily card not done yesterday stays in Today with its ticks and its place over a day change",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "status": "Todo",
+            "repeat": "Daily",
+            "repeatsOn": "2026-11-24",
+            "description": "- [x] One\n- [ ] Two",
+            "focus": {
+              "list": "Today",
+              "order": 0
+            }
+          },
+          {
+            "number": 2,
+            "deck": "AIKO",
+            "status": "Todo",
+            "focus": {
+              "list": "Today",
+              "order": 1
+            }
+          }
+        ],
+        "day": "2026-11-23"
+      },
+      "do": {
+        "op": "roll",
+        "today": "2026-11-24"
+      },
+      "refusal": null,
+      "cards": {
+        "1": {
+          "description": "- [x] One\n- [ ] Two",
+          "focus": {
+            "list": "Today",
+            "order": 0
+          }
+        },
+        "2": {
+          "focus": {
+            "list": "Today",
+            "order": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "a card in Today that starts repeating weekly keeps its place, its must and its ticks",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "status": "Todo",
+            "description": "- [x] One\n- [ ] Two",
+            "focus": {
+              "list": "Today",
+              "order": 0,
+              "must": true
+            }
+          }
+        ],
+        "day": "2026-11-24"
+      },
+      "do": {
+        "op": "setRepeat",
+        "card": 1,
+        "repeat": "Weekly",
+        "today": "2026-11-24"
+      },
+      "refusal": null,
+      "cards": {
+        "1": {
+          "repeat": "Weekly",
+          "repeatsOn": "2026-11-30",
+          "description": "- [x] One\n- [ ] Two",
+          "focus": {
+            "list": "Today",
+            "order": 0,
+            "must": true
+          }
+        }
+      }
     }
   ]
 }

@@ -45,7 +45,7 @@ struct OfficeBoardTests {
 
     @Test
     func theOrderInsideAGroupFollowsThePlaceInTheColumn() {
-        let office = OfficeCards.place(Self.deck(), 3, .backlog, Self.now, before: 2).office
+        let office = OfficeCards.place(Self.deck(), 3, .backlog, Self.now, before: 2, actor: .owner).office
 
         let group = OfficeBoard.groups(office, "AIKO", .backlog, Self.today).first { $0.release?.number == 1 }
 

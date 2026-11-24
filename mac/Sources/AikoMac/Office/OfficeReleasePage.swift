@@ -70,7 +70,7 @@ struct OfficeReleasePage: View {
                     }
                 }
                 OfficeAction(icon: "location-crosshairs", tip: area ? Strings.officeGoalFocusTip : Strings.officeReleaseFocusTip) {
-                    change(area) { OfficeDay.focusRelease($0, number, .today) }
+                    change(area) { OfficeDay.focusRelease($0, number, .today, actor: .owner) }
                 }
                 OfficeAction(icon: "square-terminal", tip: area ? Strings.officeGoalSessionTip : Strings.officeReleaseSessionTip) {
                     scene.startReleaseSession(number)
