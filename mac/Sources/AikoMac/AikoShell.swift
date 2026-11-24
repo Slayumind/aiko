@@ -237,6 +237,12 @@ final class AikoShell {
     /// the height its content asks for.
     var settingsPanelForCheck: String { terminal.settingsPanelForCheck }
 
+    /// The terminal window a self test opens the settings in. It writes nothing: no terminal.json,
+    /// no change of the Office (OfficeCheck does the same).
+    func holdTerminalStillForCheck() {
+        terminal.changingNothing = true
+    }
+
     /// Proof that the app starts, reads the snapshots and draws the icon, for a machine nobody is
     /// looking at. The shim has the same door under AIKO_SHIM_SELF_TEST.
     func selfTest(_ what: String, value: String? = nil) {
