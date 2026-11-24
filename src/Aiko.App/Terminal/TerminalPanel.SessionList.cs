@@ -459,7 +459,7 @@ sealed partial class TerminalPanel
         {
             UsedDay.Today => time,
             UsedDay.Yesterday => string.Format(CultureInfo.CurrentCulture, Strings.TerminalYesterday, time),
-            _ => used.ToString("d MMMM", CultureInfo.CurrentCulture),
+            _ => used.ToString(Strings.Language == StringLanguage.Russian ? "d MMMM" : "MMMM d", LanguageChoice.Words),
         };
     }
 }

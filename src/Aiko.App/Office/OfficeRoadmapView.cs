@@ -70,8 +70,8 @@ sealed class OfficeRoadmapView : OfficeView
         var month = today.ToDateTime(TimeOnly.MinValue);
         var columns = OfficeParts.Columns(
         [
-            (Column(office, today, 0, string.Format(CultureInfo.CurrentUICulture, Strings.OfficeThisMonth, month), Strings.OfficePromise), 1),
-            (Column(office, today, 1, string.Format(CultureInfo.CurrentUICulture, Strings.OfficeNextMonth, month.AddMonths(1)), Strings.OfficeForecast), 1),
+            (Column(office, today, 0, string.Format(OfficeLook.Culture, Strings.OfficeThisMonth, month), Strings.OfficePromise), 1),
+            (Column(office, today, 1, string.Format(OfficeLook.Culture, Strings.OfficeNextMonth, month.AddMonths(1)), Strings.OfficeForecast), 1),
             (Column(office, today, 2, Strings.OfficeLater, Strings.OfficeIntent), 1),
         ]);
 
