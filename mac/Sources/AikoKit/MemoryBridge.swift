@@ -131,7 +131,8 @@ public enum MemoryBridge {
     }
 
     /// additionalContext goes to the model; the person does not see it.
-    private static func hookOutput(_ hookEvent: String, _ context: String) -> String {
+    /// The answer of a hook that gives the model a text, for the memory and the Office hooks.
+    static func hookOutput(_ hookEvent: String, _ context: String) -> String {
         let inner = JsonObject([
             ("hookEventName", .string(hookEvent)),
             ("additionalContext", .string(context)),

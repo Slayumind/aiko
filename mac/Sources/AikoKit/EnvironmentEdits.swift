@@ -162,7 +162,8 @@ public enum EnvironmentEdits {
         _ settings: EnvironmentSettings, _ folder: String, _ environment: String
     ) -> EnvironmentSettings {
         guard find(settings, environment) != nil,
-              !folder.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+              !folder.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              !OfficeFolders.isOffice(settings, folder) else {
             return settings
         }
 
@@ -176,7 +177,12 @@ public enum EnvironmentEdits {
         return copy
     }
 
+    /// The Office folder of an environment stays bound to it (D-496).
     public static func unbind(_ settings: EnvironmentSettings, _ folder: String) -> EnvironmentSettings {
+        if OfficeFolders.isOffice(settings, folder) {
+            return settings
+        }
+
         var copy = settings
         copy.environments = settings.environments.map { each in
             var next = each
