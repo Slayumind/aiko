@@ -44,6 +44,15 @@ public static class OfficeFolders
     public static bool IsOffice(EnvironmentSettings settings, string folder) =>
         settings.Environments.Any(e => e.OfficeFolder is { } office && RealClaude.SameFolder(office, folder));
 
+    /// The other environments with an Office of their own: every one but here, and not one that
+    /// shares the Office folder of here. The window and the agent tools count "both environments"
+    /// (D-491) from this one list.
+    public static IReadOnlyList<AikoEnvironment> Others(EnvironmentSettings settings, AikoEnvironment here) =>
+        settings.Environments
+            .Where(e => e.Name != here.Name && e.OfficeFolder is { } folder
+                && !(here.OfficeFolder is { } own && RealClaude.SameFolder(folder, own)))
+            .ToList();
+
     public static string OfficePath(PlatformConventions platform, string folder) => platform.Join(folder, OfficeFile.OfficeName);
 
     public static string ArchivePath(PlatformConventions platform, string folder) => platform.Join(folder, OfficeFile.ArchiveName);

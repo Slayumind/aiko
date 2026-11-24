@@ -1,5 +1,5 @@
 {
-  "comment": "How the terminal starts Claude Code for one session in a real terminal (D-349, D-360): the arguments in order, and what changes in the environment. Claude Code chooses its own mode and model, so only the id of the conversation is passed: --session-id the first time, --resume after that, once the file of the conversation is on the disk (onDisk, true when not given). Claude Code writes it only after the first message, so a session that stopped before one starts fresh with the same id. A variable with a null value is removed. The first environment runs with CLAUDE_CONFIG_DIR removed, never pointed at .claude (D-156). The paths are Windows ones, as in shim-launch. Only what a Claude Code session leaves for its children is removed (CLAUDECODE, CLAUDE_PID, CLAUDE_EFFORT, the entry point, the session, messaging and exec path of Claude Code, and AIKO_*); the person's own settings, such as CLAUDE_CODE_GIT_BASH_PATH, stay. A shell gets the environment of its session too, so a claude typed in it runs in the same environment, but none of the variables of the session start hook. The hook of the terminal comes with --settings and its file, when the file is there (hooksFile), and the variable AIKO_TERMINAL_SESSION names the session for it. Each name comes once: a leftover that the plan sets again is set, not removed first. The pictures of the editor are not an added folder: --add-dir makes Claude Code ask at every start. /clear starts a new conversation in the same session: conversationId is the one to resume, and the session keeps its own id for its hook. picturesFolder gives the session a read-only rule for its own pictures with --allowedTools (D-451); picturesRules are those rules; a sign with a meaning in a rule becomes ?. A new conversation may have a first message (firstPrompt), such as \"plan the day\" from the Office; it goes last, and a conversation that comes back has none.",
+  "comment": "How the terminal starts Claude Code for one session in a real terminal (D-349, D-360): the arguments in order, and what changes in the environment. Claude Code chooses its own mode and model, so only the id of the conversation is passed: --session-id the first time, --resume after that, once the file of the conversation is on the disk (onDisk, true when not given). Claude Code writes it only after the first message, so a session that stopped before one starts fresh with the same id. A variable with a null value is removed. The first environment runs with CLAUDE_CONFIG_DIR removed, never pointed at .claude (D-156). The paths are Windows ones, as in shim-launch. Only what a Claude Code session leaves for its children is removed (CLAUDECODE, CLAUDE_PID, CLAUDE_EFFORT, the entry point, the session, messaging and exec path of Claude Code, and AIKO_*); the person's own settings, such as CLAUDE_CODE_GIT_BASH_PATH, stay. A shell gets the environment of its session too, so a claude typed in it runs in the same environment, but none of the variables of the session start hook. The hook of the terminal comes with --settings and its file, when the file is there (hooksFile), and the variable AIKO_TERMINAL_SESSION names the session for it. Each name comes once: a leftover that the plan sets again is set, not removed first. The pictures of the editor are not an added folder: --add-dir makes Claude Code ask at every start. /clear starts a new conversation in the same session: conversationId is the one to resume, and the session keeps its own id for its hook. picturesFolder gives the session a read-only rule for its own pictures with --allowedTools (D-451); picturesRules are those rules; a sign with a meaning in a rule becomes ?. A new conversation may have a first message (firstPrompt), such as \"plan the day\" from the Office; it goes last, after \"--\": --allowedTools takes any number of rules and would read the prompt as one more. A conversation that comes back has none.",
   "platform": "windows",
   "userProfile": "C:\\Users\\someone",
   "cases": [
@@ -327,6 +327,7 @@
       "arguments": [
         "--session-id",
         "5f0c2a8e-1b7d-4c1e-9f3a-2d6b8e4a7c10",
+        "--",
         "Plan the day"
       ],
       "variables": [
@@ -343,6 +344,42 @@
           "value": "5f0c2a8e-1b7d-4c1e-9f3a-2d6b8e4a7c10"
         }
       ],
+      "firstPrompt": "Plan the day"
+    },
+    {
+      "name": "a first message after the rule of the pictures is not read as a rule",
+      "configDirectory": "C:\\Users\\someone\\.claude-work",
+      "environment": "Work · Kodland",
+      "sessionId": "s-3",
+      "started": false,
+      "inherited": [],
+      "arguments": [
+        "--session-id",
+        "s-3",
+        "--allowedTools",
+        "Read(//c/Users/someone/AppData/Local/Aiko/pictures/s-3/**)",
+        "--",
+        "Plan the day"
+      ],
+      "variables": [
+        {
+          "name": "CLAUDE_CONFIG_DIR",
+          "value": "C:\\Users\\someone\\.claude-work"
+        },
+        {
+          "name": "AIKO_ENVIRONMENT",
+          "value": "Work · Kodland"
+        },
+        {
+          "name": "AIKO_LAUNCH",
+          "value": "terminal"
+        },
+        {
+          "name": "AIKO_TERMINAL_SESSION",
+          "value": "s-3"
+        }
+      ],
+      "picturesFolder": "C:\\Users\\someone\\AppData\\Local\\Aiko\\pictures\\s-3",
       "firstPrompt": "Plan the day"
     },
     {

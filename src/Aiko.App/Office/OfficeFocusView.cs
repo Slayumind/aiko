@@ -44,10 +44,7 @@ sealed class OfficeFocusView : OfficeView
     /// The Office folders of the other environments, read only for the count of both (D-491). The
     /// checks program gives its own.
     internal static Func<OfficeStore, IReadOnlyList<string>> OtherOffices { get; set; } = store =>
-        SettingsStore.LoadEnvironments().Environments
-            .Where(e => e.Name != store.Environment.Name && e.OfficeFolder is { } folder && !string.Equals(Path.GetFullPath(folder), Path.GetFullPath(store.Folder), StringComparison.OrdinalIgnoreCase))
-            .Select(e => e.OfficeFolder!)
-            .ToList();
+        OfficeFolders.Others(SettingsStore.LoadEnvironments(), store.Environment).Select(e => e.OfficeFolder!).ToList();
 
     public override FrameworkElement Root => _root;
 

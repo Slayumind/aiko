@@ -86,10 +86,7 @@ public enum OfficeWords {
                 : "Now in session \(holder.session): another session works on it, do not take it.")
         }
 
-        let prose = OfficeText.splitLines(card.description)
-            .filter { !isChecklistLine($0) }
-            .joined(separator: "\n")
-            .trimmedText
+        let prose = Checklist.prose(card.description)
         if !prose.isEmpty {
             text.line().line(prose)
         }
@@ -221,6 +218,8 @@ public enum OfficeWords {
             return "Refused: a deck code is 2 to 6 Latin letters or digits, a letter first."
         case .codeTaken:
             return "Refused: this deck code is taken."
+        case .busy:
+            return "Aiko could not read or write the Office files just now. Nothing was changed. Try again."
         case .notRepeating:
             return "Refused: the card does not repeat."
         }
@@ -230,14 +229,25 @@ public enum OfficeWords {
         office.findDeck(release.deck)?.kind == .area
     }
 
+    /// "AIKO-5 blocks AIKO-6, AIKO-7 now.", or that it blocks nothing.
+    public static func blocksText(_ office: OfficeData, _ blocker: OfficeCard) -> String {
+        if blocker.blocks.isEmpty {
+            return "\(OfficeRefs.of(blocker)) blocks no card now."
+        }
+
+        let names = blocker.blocks.map { number in office.findCard(number).map(OfficeRefs.of) ?? "#\(number)" }
+        return "\(OfficeRefs.of(blocker)) blocks \(names.joined(separator: ", ")) now."
+    }
+
+    /// A must card stays in Today until it is done: only the owner takes it out (D-484).
+    public static func mustKept(_ what: String) -> String {
+        "Refused: \(what) has the owner's must mark. It stays in Today until it is done; only the owner takes it out, in the Aiko window (D-484)."
+    }
+
     private static func appendChecklist(_ text: OfficeLines, _ items: [Checklist.Item]) {
         for item in items {
             text.line("  \(item.index + 1). [\(item.done ? "x" : " ")] \(item.text)")
         }
-    }
-
-    private static func isChecklistLine(_ line: String) -> Bool {
-        !Checklist.items(line).isEmpty
     }
 }
 

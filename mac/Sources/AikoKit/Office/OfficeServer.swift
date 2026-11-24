@@ -1,8 +1,8 @@
 import Foundation
 
 /// What the Office server needs for one line. Book is the Office of the environment of the session
-/// as the disk holds it now. Other reads the Office of the other environment, only when a tool
-/// needs it (the day plan and the shared norm). Session is the id Aiko's terminal gave the session,
+/// as the disk holds it now. Others reads the Offices of the other environments, only when a tool
+/// needs them (the day plan and the shared norm). Session is the id Aiko's terminal gave the session,
 /// nil outside it. Folder is where the session runs.
 public struct OfficeServerInput {
     public var book: OfficeBook
@@ -11,11 +11,11 @@ public struct OfficeServerInput {
     public var environment: String
     public var session: String?
     public var folder: String?
-    public var other: (() -> DayPlanOffice?)?
+    public var others: (() -> [DayPlanOffice])?
 
     public init(
         _ book: OfficeBook, _ now: OfficeMoment, _ version: String, _ environment: String,
-        session: String? = nil, folder: String? = nil, other: (() -> DayPlanOffice?)? = nil
+        session: String? = nil, folder: String? = nil, others: (() -> [DayPlanOffice])? = nil
     ) {
         self.book = book
         self.now = now
@@ -23,7 +23,7 @@ public struct OfficeServerInput {
         self.environment = environment
         self.session = session
         self.folder = folder
-        self.other = other
+        self.others = others
     }
 
     /// The day on the clock of the session.
@@ -97,6 +97,27 @@ public enum OfficeServer {
     /// "done" for a change that is not in the file.
     public static func writeFailedReply(_ line: String) -> String? {
         McpWire.toolFailure(line, writeFailed)
+    }
+
+    /// The answer to a tool call that failed in a way nobody foresaw: the server goes on with the
+    /// next call.
+    public static func failedReply(_ line: String) -> String? {
+        McpWire.toolFailure(line, "Aiko could not answer this call. Nothing was changed. Try again, or tell the owner if it fails again.")
+    }
+
+    /// The answer to a tool call while an Office file could not be read as an Office. The file is
+    /// kept as it is, so the agent neither reads an empty Office nor writes one over it.
+    public static func spoiledReply(_ line: String, _ file: String) -> String? {
+        McpWire.toolFailure(
+            line,
+            "Aiko could not read \(file) of this environment: the file is spoiled. It is kept as it is and nothing was changed. Tell the owner: he can fix the file or bring back a daily copy in the Office settings of Aiko.")
+    }
+
+    /// The answer to a tool call whose change was written into one file and not into the other.
+    public static func partlyWrittenReply(_ line: String, _ written: String, _ notWritten: String) -> String? {
+        McpWire.toolFailure(
+            line,
+            "Aiko wrote \(written) but could not write \(notWritten). The cards that moved may be in both files now. Read the cards again before the next change.")
     }
 
     /// The answer to a tool call in an environment Aiko does not know or without an Office folder.

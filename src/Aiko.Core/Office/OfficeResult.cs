@@ -41,6 +41,10 @@ public enum OfficeRefusal
 
     /// The card is not repeating.
     NotRepeating,
+
+    /// The Office files could not be read or written just now: another program holds them, or
+    /// there are no rights. Nothing was changed.
+    Busy,
 }
 
 /// What a change gave: the Office after it, or the reason it was refused. Number is the card or

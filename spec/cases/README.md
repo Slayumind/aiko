@@ -59,9 +59,15 @@ stamp, not a table (D-255).
 | `voice-hint/` | what the recogniser is told before it listens, and in which language (`VoiceHint`) |
 | `voice-model/` | where the speech model comes from, when each engine is ready, and how an OpenAI key is checked and shown (`VoiceModel`) |
 | `office-checklist/` | which lines of a card are its checklist, and how a tick, a removal and a new item change the text (`Checklist`) |
-| `office-backups/` | which daily copies of the Office are made, removed and offered back (`OfficeBackups`) |
+| `office-backups/` | which daily copies of the Office are made, removed and offered back, and the copy a restore makes first (`OfficeBackups`) |
+| `office-read/` | how office.json reads: a null or missing key gives the default of the model, a daily norm of 0 or less gives 5 (`OfficeFile`) |
+| `office-save/` | what a change of the Office writes: a spoiled file only for a real change, the free .bad name, the file that takes the moved cards first (`OfficeFile`, `OfficeArchiving`) |
 | `office-deck-code/` | the code of a new deck, made from its name (`OfficeDecks`) |
-| `office-release/` | a release ships only with every criterion ticked; a deleted release leaves its cards in the deck (`OfficeReleases`) |
+| `office-release/` | a release ships only with every criterion ticked, a shipped one takes no tick; a deleted release leaves its cards in the deck (`OfficeReleases`) |
+| `office-day/` | the roll to a new day and week, repeating cards that come back with an open checklist, a skip, the start of a repeat, and the must mark only the owner takes out of Today (`OfficeDay`) |
+| `office-place/` | a status by hand, a card let go on the deck screen and a card restored from the archive, with the checklist rule of done (`OfficeCards.Place`, `OfficeBoard.Drop`, `OfficeArchiving.Restore`) |
+| `office-sessions/` | a session linked to a card or a release, the card it takes next and the links of closed sessions (`OfficeSessions`) |
+| `office-day-plan/` | the proposal of "plan the day" within the norms of all environments (`OfficeDayPlan`) |
 | `office-roadmap/` | the roadmap column of a release by its month, and when it is overdue (`OfficeReleases`) |
 | `office-text/` | which titles, descriptions and comments the agent tools warn about, and how a card reference is read (`OfficeText`, `OfficeRefs`) |
 

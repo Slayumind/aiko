@@ -14,6 +14,8 @@ public enum OfficeToolList {
     public static let status = "office_status"
     public static let check = "office_check"
     public static let comment = "office_comment"
+    public static let block = "office_block"
+    public static let unblock = "office_unblock"
     public static let focusSet = "office_focus_set"
     public static let tickCriterion = "office_tick_criterion"
     public static let releaseAdd = "office_release_add"
@@ -150,6 +152,16 @@ public enum OfficeToolList {
             "Write a comment on a card: a report or where you stopped. Keep a few lines: what changed and what is left. No date in the text, the comment has its own.",
             [ref, McpProperty("body", "string", "The comment.")],
             ["ref", "body"]),
+        McpTool(
+            block,
+            "Mark a card as a blocker of other cards: a decision or questions the work waits for (D-518). The card becomes a blocker; the cards it blocks show \"blocked\" until it is done. No card blocks itself, and blocks make no loop.",
+            [ref.describing("The blocker card. " + refHelp), refs.describing("The cards it blocks. " + refsHelp)],
+            ["ref", "refs"]),
+        McpTool(
+            unblock,
+            "Take the block of a blocker off some cards, when the decision came or the link was wrong. The card stays a blocker of the rest.",
+            [ref.describing("The blocker card. " + refHelp), refs.describing("The cards it no longer blocks. " + refsHelp)],
+            ["ref", "refs"]),
         McpTool(
             focusSet,
             "Put cards into focus: today, tomorrow or week (later this week, an intent without a day), or take them out with clear. A card from the backlog moves to To do. The must mark is the owner's and is never set here.",

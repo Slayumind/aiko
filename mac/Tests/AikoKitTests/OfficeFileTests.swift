@@ -5,8 +5,9 @@ import Testing
 
 /// office.json and archive.json between the two systems: a file written on Windows reads here and
 /// is written back byte for byte, and the same steps write the same file on both. The Windows side
-/// is Fixtures/office-windows.json, written by OfficeFile.Write of Aiko.Core. Swift only: Windows
-/// has nothing to compare against.
+/// is Fixtures/office-windows.json, which OfficeFixtureTests of Aiko.Core.Tests writes with
+/// OfficeFile.Write; the steps below are its Steps one for one. Swift only: Windows has nothing to
+/// compare against.
 struct OfficeFileTests {
     static let now = OfficeMoment(2026, 11, 23, 10, 0, offsetMinutes: 60)
 

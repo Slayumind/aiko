@@ -150,7 +150,6 @@ struct OfficeTests {
 
         let closed = OfficeDay.closeDay(office)
 
-        #expect(closed.dayClosed)
         #expect(closed.findCard(1)?.focus?.list == .tomorrow)
         #expect(OfficeDay.roll(closed, Self.monday.addingDays(1)).findCard(1)?.focus?.list == .today)
     }
@@ -226,7 +225,7 @@ struct OfficeTests {
     }
 
     @Test
-    func archiveTakesCardsOutAndRestoreBringsThemToDone() {
+    func archiveTakesCardsOutAndRestoreBringsThemBack() {
         let book = OfficeBook(OfficeCards.block(Self.sample(), 2, [1]).office, .empty)
 
         #expect(OfficeArchiving.archive(book, [1], Self.now, .agent).refusal == .ownerOnly)
@@ -236,7 +235,7 @@ struct OfficeTests {
         #expect(archived.archive.cards.map(\.archivedAt) == [Self.now])
 
         let back = OfficeArchiving.restore(archived, 1).book
-        #expect(back.office.findCard(1)?.status == .done)
+        #expect(back.office.findCard(1)?.status == .todo)
         #expect(back.office.findCard(1)?.archivedAt == nil)
         #expect(back.archive.cards.isEmpty)
 

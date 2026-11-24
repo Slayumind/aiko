@@ -73,10 +73,11 @@ public struct ClaudeLaunchPlan: Sendable, Equatable {
             arguments += ["--allowedTools", TerminalHooks.picturesRule(request.picturesFolder)]
         }
 
-        // The first message goes last, as the prompt of Claude Code. A conversation that comes back
-        // has had its first message already.
+        // The first message goes last, as the prompt of Claude Code, after "--": --allowedTools takes
+        // any number of rules, and without the end of the options the prompt would be read as one
+        // more rule. A conversation that comes back has had its first message already.
         if !request.firstPrompt.isEmpty && arguments[0] == "--session-id" {
-            arguments.append(request.firstPrompt)
+            arguments += ["--", request.firstPrompt]
         }
 
         var variables = environment(

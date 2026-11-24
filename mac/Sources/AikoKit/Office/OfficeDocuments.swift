@@ -1,28 +1,10 @@
 import Foundation
 
-/// What the windows of a card and a release decide that is not a rule of the Office: the prose of a
-/// description without its checklist, the cards of a release in their order, the folder a session
-/// for a card or a release starts in, and the month a release was moved from. On Windows these live
-/// in OfficeCardPage.cs, OfficeReleasePage.cs, OfficeLook.cs and TerminalHost.Office.cs.
+/// What the windows of a card and a release decide that is not a rule of the Office: the cards of a
+/// release in their order, the folder a session for a card or a release starts in, and the month a
+/// release was moved from. On Windows these live in OfficeReleasePage.cs, OfficeLook.cs and
+/// TerminalHost.Office.cs. The prose of a description is the core's (Checklist.prose).
 public enum OfficeDocuments {
-    private static let itemLine = OfficeRegex(#"^\s*[-*]\s\[[ xX]\]"#, oneLine: true)
-
-    /// The description without its checklist lines: those are drawn as the checklist.
-    public static func prose(_ description: String) -> String {
-        lines(description).filter { !itemLine.matches($0) }.joined(separator: "\n").trimmedText
-    }
-
-    /// The new prose with the checklist lines after it, as they were.
-    public static func withChecklist(_ prose: String, _ description: String) -> String {
-        let items = lines(description).filter { itemLine.matches($0) }
-        let text = prose.trimmedText
-        if items.isEmpty {
-            return text
-        }
-
-        return (text.isEmpty ? "" : text + "\n\n") + items.joined(separator: "\n")
-    }
-
     /// The cards of a release: To do first, then Backlog, then Done, each in its place in the deck.
     public static func releaseCards(_ office: OfficeData, _ release: Int) -> [OfficeCard] {
         func rank(_ status: CardStatus) -> Int {
@@ -55,12 +37,6 @@ public enum OfficeDocuments {
     /// or the month of its last move. Nil when it was never moved.
     public static func movedFrom(_ release: OfficeRelease, _ today: DateOnly) -> String? {
         OfficeReleases.isOverdue(release, today) ? release.month : release.moves.last?.from
-    }
-
-    private static func lines(_ description: String) -> [String] {
-        description.replacingOccurrences(of: "\r\n", with: "\n")
-            .split(separator: "\n", omittingEmptySubsequences: false)
-            .map(String.init)
     }
 }
 

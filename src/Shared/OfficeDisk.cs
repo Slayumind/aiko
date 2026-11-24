@@ -3,6 +3,16 @@ using Aiko.Core.Office;
 
 namespace Aiko.Shared;
 
+/// A change was written into one Office file and not into the other: the cards it moved may be in
+/// both files now, never in none (OfficeArchiving.ArchiveFirst).
+sealed class OfficePartlyWrittenException(string written, string notWritten, Exception inner)
+    : IOException($"{written} was written, {notWritten} was not", inner)
+{
+    public string Written { get; } = written;
+
+    public string NotWritten { get; } = notWritten;
+}
+
 /// The Office of one environment on the disk: office.json and archive.json in its folder, and the
 /// daily copies in backups/. The app and the bridges of every session change it, each under the
 /// gate of office.json. The rules are in the core; this file only reads, writes and copies.
@@ -15,21 +25,39 @@ static class OfficeDisk
         return book with { Office = OfficeDay.Roll(book.Office, today) };
     }
 
-    /// One change made to what the files hold now. The files are written only when the change
-    /// gave a different text; a spoiled file is kept as .bad before it is written over.
-    public static T Change<T>(string folder, DateOnly today, Func<OfficeBook, (OfficeBook Book, T Result)> change)
+    /// One change made to what the files hold now. Spoiled names the file that could not be read
+    /// as an Office (office.json or archive.json), or is null. A file is written only when the
+    /// change asks for it (OfficeFile.NeedsWrite); a spoiled one is kept under a .bad name before
+    /// it is written over. The first write of a day makes the daily copy first.
+    public static T Change<T>(string folder, DateOnly today, Func<OfficeBook, string?, (OfficeBook Book, T Result)> change)
     {
         var officePath = OfficeFolders.OfficePath(ThisComputer.Platform, folder);
         var archivePath = OfficeFolders.ArchivePath(ThisComputer.Platform, folder);
         using var gate = FileGate.Take(officePath);
 
         var before = ReadRaw(folder, out var officeSpoiled, out var archiveSpoiled);
-        var (after, result) = change(before with { Office = OfficeDay.Roll(before.Office, today) });
+        var rolled = before with { Office = OfficeDay.Roll(before.Office, today) };
+        var spoiled = officeSpoiled ? OfficeFile.OfficeName : archiveSpoiled ? OfficeFile.ArchiveName : null;
+        var (after, result) = change(rolled, spoiled);
 
-        WriteIfChanged(officePath, OfficeFile.Write(before.Office), OfficeFile.Write(after.Office), officeSpoiled);
-        WriteIfChanged(archivePath, OfficeFile.Write(before.Archive), OfficeFile.Write(after.Archive), archiveSpoiled);
+        var office = new Write(officePath, OfficeFile.Write(after.Office), officeSpoiled,
+            OfficeFile.NeedsWrite(OfficeFile.Write(before.Office), OfficeFile.Write(rolled.Office), OfficeFile.Write(after.Office), officeSpoiled));
+        var archiveText = OfficeFile.Write(after.Archive);
+        var archive = new Write(archivePath, archiveText, archiveSpoiled,
+            OfficeFile.NeedsWrite(OfficeFile.Write(before.Archive), OfficeFile.Write(before.Archive), archiveText, archiveSpoiled));
+        if (!office.Needed && !archive.Needed)
+        {
+            return result;
+        }
+
+        CopyToday(folder, today);
+        WriteInOrder(OfficeArchiving.ArchiveFirst(before.Archive, after.Archive) ? [archive, office] : [office, archive]);
         return result;
     }
+
+    /// A change that does not care whether a file was spoiled: the window's.
+    public static T Change<T>(string folder, DateOnly today, Func<OfficeBook, (OfficeBook Book, T Result)> change) =>
+        Change(folder, today, (OfficeBook book, string? _) => change(book));
 
     /// The change of the Office alone, the way most changes go.
     public static OfficeResult Change(string folder, DateOnly today, Func<OfficeData, OfficeResult> change) =>
@@ -39,29 +67,12 @@ static class OfficeDisk
             return (book with { Office = result.Office }, result);
         });
 
-    /// Makes today's copy once and removes the copies older than 30 days.
+    /// Makes today's copy once and removes the copies older than 30 days. Aiko calls it when it
+    /// starts; the first change of a day does the same under its own gate.
     public static void Backup(string folder, DateOnly today)
     {
-        var backups = OfficeFolders.BackupsPath(ThisComputer.Platform, folder);
-        var officePath = OfficeFolders.OfficePath(ThisComputer.Platform, folder);
-        if (!File.Exists(officePath))
-        {
-            return;
-        }
-
-        Directory.CreateDirectory(backups);
-        var plan = OfficeBackups.Plan(Directory.EnumerateFiles(backups).Select(Path.GetFileName)!, today);
-        if (plan.MakeToday)
-        {
-            using var gate = FileGate.Take(officePath);
-            CopyIfThere(officePath, Path.Combine(backups, OfficeBackups.OfficeName(today)));
-            CopyIfThere(OfficeFolders.ArchivePath(ThisComputer.Platform, folder), Path.Combine(backups, OfficeBackups.ArchiveName(today)));
-        }
-
-        foreach (var name in plan.Remove)
-        {
-            File.Delete(Path.Combine(backups, name));
-        }
+        using var gate = FileGate.Take(OfficeFolders.OfficePath(ThisComputer.Platform, folder));
+        CopyToday(folder, today);
     }
 
     public static IReadOnlyList<OfficeBackup> Backups(string folder)
@@ -72,20 +83,83 @@ static class OfficeDisk
             : [];
     }
 
-    /// Brings the Office back from a copy. Today's copy is made first, so the Office as it was
-    /// before the restore can be brought back too.
+    /// Brings the Office back from a copy. The Office as it is now is copied first into a copy of
+    /// its own, so the work of the day can be brought back too.
     public static void Restore(string folder, OfficeBackup backup, DateOnly today)
     {
-        Backup(folder, today);
         var backups = OfficeFolders.BackupsPath(ThisComputer.Platform, folder);
         var officePath = OfficeFolders.OfficePath(ThisComputer.Platform, folder);
-        using var gate = FileGate.Take(officePath);
-        AtomicFile.Replace(officePath, File.ReadAllText(Path.Combine(backups, backup.OfficeName)));
         var archivePath = OfficeFolders.ArchivePath(ThisComputer.Platform, folder);
-        AtomicFile.Replace(archivePath, backup.ArchiveName is { } archive
-            ? File.ReadAllText(Path.Combine(backups, archive))
-            : OfficeFile.Write(OfficeArchive.Empty));
+        using var gate = FileGate.Take(officePath);
+
+        var office = File.ReadAllText(Path.Combine(backups, backup.OfficeName));
+        var archive = backup.ArchiveName is { } name ? File.ReadAllText(Path.Combine(backups, name)) : OfficeFile.Write(OfficeArchive.Empty);
+        if (File.Exists(officePath) || File.Exists(archivePath))
+        {
+            Directory.CreateDirectory(backups);
+            var kept = OfficeBackups.BeforeRestore(Names(backups), today);
+            CopyIfThere(officePath, Path.Combine(backups, kept.OfficeName));
+            CopyIfThere(archivePath, Path.Combine(backups, kept.ArchiveName!));
+        }
+
+        AtomicFile.Replace(officePath, office);
+        AtomicFile.Replace(archivePath, archive);
     }
+
+    /// One file a change writes: the path, the text, whether what lies there now is spoiled, and
+    /// whether it is written at all.
+    private sealed record Write(string Path, string Text, bool Spoiled, bool Needed);
+
+    /// The first file, then the second. When the second fails after the first was written, the
+    /// caller learns which one is on the disk.
+    private static void WriteInOrder(IReadOnlyList<Write> writes)
+    {
+        string? written = null;
+        foreach (var write in writes.Where(w => w.Needed))
+        {
+            try
+            {
+                if (write.Spoiled && File.Exists(write.Path))
+                {
+                    var folder = Path.GetDirectoryName(write.Path)!;
+                    File.Move(write.Path, Path.Combine(folder, OfficeFile.BadName(Path.GetFileName(write.Path), Names(folder))));
+                }
+
+                AtomicFile.Replace(write.Path, write.Text);
+                written = Path.GetFileName(write.Path);
+            }
+            catch (Exception e) when (written is not null && e is IOException or UnauthorizedAccessException)
+            {
+                throw new OfficePartlyWrittenException(written, Path.GetFileName(write.Path), e);
+            }
+        }
+    }
+
+    /// Today's copy, when there is none yet, and the clean-up of the old ones. The caller holds the gate.
+    private static void CopyToday(string folder, DateOnly today)
+    {
+        var officePath = OfficeFolders.OfficePath(ThisComputer.Platform, folder);
+        if (!File.Exists(officePath))
+        {
+            return;
+        }
+
+        var backups = OfficeFolders.BackupsPath(ThisComputer.Platform, folder);
+        Directory.CreateDirectory(backups);
+        var plan = OfficeBackups.Plan(Names(backups), today);
+        if (plan.MakeToday)
+        {
+            CopyIfThere(officePath, Path.Combine(backups, OfficeBackups.OfficeName(today)));
+            CopyIfThere(OfficeFolders.ArchivePath(ThisComputer.Platform, folder), Path.Combine(backups, OfficeBackups.ArchiveName(today)));
+        }
+
+        foreach (var name in plan.Remove)
+        {
+            File.Delete(Path.Combine(backups, name));
+        }
+    }
+
+    private static IReadOnlyList<string> Names(string folder) => Directory.EnumerateFiles(folder).Select(Path.GetFileName).ToList()!;
 
     private static OfficeBook ReadRaw(string folder, out bool officeSpoiled, out bool archiveSpoiled)
     {
@@ -97,23 +171,6 @@ static class OfficeDisk
     }
 
     private static string? ReadText(string path) => File.Exists(path) ? File.ReadAllText(path) : null;
-
-    private static void WriteIfChanged(string path, string before, string after, bool spoiled)
-    {
-        // A file nobody changed stays as it is, a spoiled one too: it is set aside only when there
-        // is something new to put in its place.
-        if (before == after)
-        {
-            return;
-        }
-
-        if (spoiled && File.Exists(path))
-        {
-            File.Move(path, path + ".bad", overwrite: true);
-        }
-
-        AtomicFile.Replace(path, after);
-    }
 
     private static void CopyIfThere(string from, string to)
     {

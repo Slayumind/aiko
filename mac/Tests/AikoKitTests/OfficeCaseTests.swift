@@ -33,10 +33,29 @@ struct OfficeCaseTests {
             switch row["change"]?.stringValue {
             case "set": after = Checklist.set(description, Self.int(row["index"]), row["done"]?.boolValue ?? false)
             case "remove": after = Checklist.remove(description, Self.int(row["index"]))
+            case "reset": after = Checklist.reset(description)
             default: after = Checklist.add(description, row["text"]?.stringValue ?? "")
             }
 
             #expect(after == row["after"]?.stringValue, "\(description)")
+        }
+    }
+
+    @Test
+    func editedProseKeepsTheChecklistInItsPlace() {
+        let cases = SpecCases.json("office-checklist")
+        for row in cases["prose"]?.arrayValue ?? [] {
+            #expect(Checklist.prose(row["description"]?.stringValue ?? "") == row["prose"]?.stringValue)
+        }
+
+        let rows = cases["withProse"]?.arrayValue ?? []
+        #expect(!rows.isEmpty)
+        for row in rows {
+            let description = row["description"]?.stringValue ?? ""
+            let after = Checklist.withProse(description, row["prose"]?.stringValue ?? "")
+
+            #expect(after == row["after"]?.stringValue, "\(description)")
+            #expect(Checklist.items(after) == Checklist.items(description))
         }
     }
 
@@ -50,13 +69,67 @@ struct OfficeCaseTests {
             #expect(plan.remove == Self.strings(row["remove"]))
         }
 
+        for row in cases["beforeRestore"]?.arrayValue ?? [] {
+            let copy = OfficeBackups.beforeRestore(Self.strings(row["names"]), Self.day(row["today"]))
+
+            #expect(copy.officeName == row["office"]?.stringValue)
+            #expect(copy.archiveName == row["archive"]?.stringValue)
+            #expect(copy.beforeRestore == Self.int(row["number"]))
+        }
+
         for row in cases["available"]?.arrayValue ?? [] {
             let expected = (row["days"]?.arrayValue ?? []).map { day in
-                OfficeBackup(Self.day(day.arrayValue?[0]), day.arrayValue?[1].stringValue ?? "", day.arrayValue?[2].stringValue)
+                OfficeBackup(
+                    Self.day(day.arrayValue?[0]), day.arrayValue?[1].stringValue ?? "", day.arrayValue?[2].stringValue,
+                    beforeRestore: Self.int(day.arrayValue?[3]))
             }
 
             #expect(OfficeBackups.available(Self.strings(row["names"])) == expected)
         }
+    }
+
+    @Test
+    func anOfficeFileReadsWithTheSameDefaults() {
+        let rows = SpecCases.json("office-read")["cases"]?.arrayValue ?? []
+        #expect(!rows.isEmpty)
+        for row in rows {
+            let read = OfficeFile.readOffice(row["json"]?.stringValue)
+            let office = read.value
+            let words = [
+                office.decks.first?.icon, office.decks.first?.color, office.decks.first?.description,
+                office.cards.first?.description, office.cards.first?.comments.first?.author, office.releases.first?.goal,
+            ]
+
+            #expect(!read.spoiled, "\(row["name"]?.stringValue ?? "")")
+            #expect(office.dailyNorm == Self.int(row["dailyNorm"]))
+            #expect(words == ["icon", "color", "deckDescription", "cardDescription", "author", "goal"].map { row[$0]?.stringValue })
+        }
+    }
+
+    @Test
+    func aChangeWritesTheSameFilesTheSameWay() {
+        let cases = SpecCases.json("office-save")
+        for row in cases["writes"]?.arrayValue ?? [] {
+            let write = OfficeFile.needsWrite(
+                row["before"]?.stringValue ?? "", row["rolled"]?.stringValue ?? "", row["after"]?.stringValue ?? "",
+                spoiled: row["spoiled"]?.boolValue ?? false)
+
+            #expect(write == row["write"]?.boolValue)
+        }
+
+        for row in cases["bad"]?.arrayValue ?? [] {
+            #expect(OfficeFile.badName(row["fileName"]?.stringValue ?? "", Self.strings(row["names"])) == row["bad"]?.stringValue)
+        }
+
+        let orders = cases["archiveFirst"]?.arrayValue ?? []
+        #expect(!orders.isEmpty)
+        for row in orders {
+            #expect(OfficeArchiving.archiveFirst(Self.archive(row["before"]), Self.archive(row["after"])) == row["first"]?.boolValue)
+        }
+    }
+
+    static func archive(_ numbers: JsonNode?) -> OfficeArchive {
+        OfficeArchive(cards: (numbers?.arrayValue ?? []).map { OfficeCard(number: int($0), title: "Card", created: now) })
     }
 
     @Test
