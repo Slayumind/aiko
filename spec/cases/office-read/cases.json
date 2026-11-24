@@ -1,0 +1,49 @@
+{
+  "comment": "How office.json reads on both platforms: a key that is null or missing reads as the default of the model (the icon modules, the colour muted, an empty description and goal, the author owner), and a daily norm of 0 or less reads as 5 (D-491). Windows gives the defaults after the read (OfficeFile.WithDefaults), the Mac in its decoder. None of these files is spoiled.",
+  "cases": [
+    {
+      "name": "every key as written",
+      "json": "{\"dailyNorm\":7,\"decks\":[{\"code\":\"AIKO\",\"name\":\"Aiko\",\"icon\":\"x\",\"color\":\"x\",\"description\":\"x\"}],\"cards\":[{\"number\":1,\"title\":\"T\",\"created\":\"2026-11-23T10:00:00+01:00\",\"description\":\"x\",\"comments\":[{\"at\":\"2026-11-23T10:00:00+01:00\",\"author\":\"x\",\"body\":\"b\"}]}],\"releases\":[{\"number\":1,\"deck\":\"AIKO\",\"name\":\"R\",\"goal\":\"x\"}]}",
+      "dailyNorm": 7,
+      "icon": "x",
+      "color": "x",
+      "deckDescription": "x",
+      "cardDescription": "x",
+      "author": "x",
+      "goal": "x"
+    },
+    {
+      "name": "null reads as the default",
+      "json": "{\"decks\":[{\"code\":\"AIKO\",\"name\":\"Aiko\",\"icon\":null,\"color\":null,\"description\":null}],\"cards\":[{\"number\":1,\"title\":\"T\",\"created\":\"2026-11-23T10:00:00+01:00\",\"description\":null,\"comments\":[{\"at\":\"2026-11-23T10:00:00+01:00\",\"author\":null,\"body\":\"b\"}]}],\"releases\":[{\"number\":1,\"deck\":\"AIKO\",\"name\":\"R\",\"goal\":null}]}",
+      "dailyNorm": 5,
+      "icon": "modules",
+      "color": "muted",
+      "deckDescription": "",
+      "cardDescription": "",
+      "author": "owner",
+      "goal": ""
+    },
+    {
+      "name": "a norm of 0 reads as 5",
+      "json": "{\"dailyNorm\":0,\"decks\":[{\"code\":\"AIKO\",\"name\":\"Aiko\",\"icon\":\"x\",\"color\":\"x\",\"description\":\"x\"}],\"cards\":[{\"number\":1,\"title\":\"T\",\"created\":\"2026-11-23T10:00:00+01:00\",\"description\":\"x\",\"comments\":[{\"at\":\"2026-11-23T10:00:00+01:00\",\"author\":\"x\",\"body\":\"b\"}]}],\"releases\":[{\"number\":1,\"deck\":\"AIKO\",\"name\":\"R\",\"goal\":\"x\"}]}",
+      "dailyNorm": 5,
+      "icon": "x",
+      "color": "x",
+      "deckDescription": "x",
+      "cardDescription": "x",
+      "author": "x",
+      "goal": "x"
+    },
+    {
+      "name": "a norm below 0 reads as 5",
+      "json": "{\"dailyNorm\":-3,\"decks\":[{\"code\":\"AIKO\",\"name\":\"Aiko\",\"icon\":\"x\",\"color\":\"x\",\"description\":\"x\"}],\"cards\":[{\"number\":1,\"title\":\"T\",\"created\":\"2026-11-23T10:00:00+01:00\",\"description\":\"x\",\"comments\":[{\"at\":\"2026-11-23T10:00:00+01:00\",\"author\":\"x\",\"body\":\"b\"}]}],\"releases\":[{\"number\":1,\"deck\":\"AIKO\",\"name\":\"R\",\"goal\":\"x\"}]}",
+      "dailyNorm": 5,
+      "icon": "x",
+      "color": "x",
+      "deckDescription": "x",
+      "cardDescription": "x",
+      "author": "x",
+      "goal": "x"
+    }
+  ]
+}

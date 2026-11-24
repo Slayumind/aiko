@@ -1,0 +1,370 @@
+{
+  "comment": "The proposal of \"plan the day\" (D-469, D-491, D-492): the cards for Today within the sum of the daily norms of all environments, less what Today already holds. The reasons in order: later this week, a release promised for this month, To do; at the same reason the environment of the session comes first. A card that is done, in the backlog, in Today or Tomorrow, or blocked by an open blocker is not offered. Each case gives the Offices of the environments (offices) instead of one Office; picks are [environment, card, reason]. Each case is an Office as office.json writes it (a card without created or title gets a fixed one), one change (do), and what must follow: the refusal or null, and for each card named in cards the keys it has after the change, as office.json writes them (null: the key is not there). now is 2026-11-24T10:00:00+01:00 unless do gives it.",
+  "cases": [
+    {
+      "name": "later this week first, then a release of this month, then To do; here before the other environment",
+      "offices": [
+        {
+          "environment": "home",
+          "here": true,
+          "office": {
+            "decks": [
+              {
+                "code": "AIKO",
+                "name": "Aiko"
+              }
+            ],
+            "cards": [
+              {
+                "number": 1,
+                "deck": "AIKO",
+                "status": "Todo",
+                "focus": {
+                  "list": "Today",
+                  "order": 0
+                }
+              },
+              {
+                "number": 2,
+                "deck": "AIKO",
+                "status": "Todo",
+                "position": 1
+              },
+              {
+                "number": 3,
+                "deck": "AIKO",
+                "status": "Backlog",
+                "type": "Blocker",
+                "blocks": [
+                  4
+                ]
+              },
+              {
+                "number": 4,
+                "deck": "AIKO",
+                "status": "Todo",
+                "position": 2
+              },
+              {
+                "number": 5,
+                "deck": "AIKO",
+                "status": "Todo",
+                "position": 3,
+                "focus": {
+                  "list": "Week",
+                  "order": 0
+                }
+              },
+              {
+                "number": 6,
+                "deck": "AIKO",
+                "status": "Todo",
+                "release": 1,
+                "position": 4
+              },
+              {
+                "number": 7,
+                "deck": "AIKO",
+                "status": "Done",
+                "position": 5
+              }
+            ],
+            "releases": [
+              {
+                "number": 1,
+                "deck": "AIKO",
+                "name": "Now",
+                "month": "2026-11"
+              }
+            ],
+            "dailyNorm": 2
+          }
+        },
+        {
+          "environment": "work",
+          "here": false,
+          "office": {
+            "decks": [
+              {
+                "code": "KL",
+                "name": "Kodland"
+              }
+            ],
+            "cards": [
+              {
+                "number": 1,
+                "deck": "KL",
+                "status": "Todo"
+              },
+              {
+                "number": 2,
+                "deck": "KL",
+                "status": "Todo",
+                "focus": {
+                  "list": "Tomorrow",
+                  "order": 0
+                }
+              }
+            ],
+            "dailyNorm": 2
+          }
+        }
+      ],
+      "do": {
+        "op": "propose",
+        "today": "2026-11-24"
+      },
+      "plan": {
+        "norm": 4,
+        "taken": 1,
+        "picks": [
+          [
+            "home",
+            5,
+            "LaterThisWeek"
+          ],
+          [
+            "home",
+            6,
+            "ReleaseThisMonth"
+          ],
+          [
+            "home",
+            2,
+            "ToDo"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "a wider norm reaches the other environment; a blocked, done, backlog or planned card is never offered",
+      "offices": [
+        {
+          "environment": "home",
+          "here": true,
+          "office": {
+            "decks": [
+              {
+                "code": "AIKO",
+                "name": "Aiko"
+              }
+            ],
+            "cards": [
+              {
+                "number": 1,
+                "deck": "AIKO",
+                "status": "Todo",
+                "focus": {
+                  "list": "Today",
+                  "order": 0
+                }
+              },
+              {
+                "number": 2,
+                "deck": "AIKO",
+                "status": "Todo",
+                "position": 1
+              },
+              {
+                "number": 3,
+                "deck": "AIKO",
+                "status": "Backlog",
+                "type": "Blocker",
+                "blocks": [
+                  4
+                ]
+              },
+              {
+                "number": 4,
+                "deck": "AIKO",
+                "status": "Todo",
+                "position": 2
+              },
+              {
+                "number": 5,
+                "deck": "AIKO",
+                "status": "Todo",
+                "position": 3,
+                "focus": {
+                  "list": "Week",
+                  "order": 0
+                }
+              },
+              {
+                "number": 6,
+                "deck": "AIKO",
+                "status": "Todo",
+                "release": 1,
+                "position": 4
+              },
+              {
+                "number": 7,
+                "deck": "AIKO",
+                "status": "Done",
+                "position": 5
+              }
+            ],
+            "releases": [
+              {
+                "number": 1,
+                "deck": "AIKO",
+                "name": "Now",
+                "month": "2026-11"
+              }
+            ],
+            "dailyNorm": 9
+          }
+        },
+        {
+          "environment": "work",
+          "here": false,
+          "office": {
+            "decks": [
+              {
+                "code": "KL",
+                "name": "Kodland"
+              }
+            ],
+            "cards": [
+              {
+                "number": 1,
+                "deck": "KL",
+                "status": "Todo"
+              },
+              {
+                "number": 2,
+                "deck": "KL",
+                "status": "Todo",
+                "focus": {
+                  "list": "Tomorrow",
+                  "order": 0
+                }
+              }
+            ],
+            "dailyNorm": 2
+          }
+        }
+      ],
+      "do": {
+        "op": "propose",
+        "today": "2026-11-24"
+      },
+      "plan": {
+        "norm": 11,
+        "taken": 1,
+        "picks": [
+          [
+            "home",
+            5,
+            "LaterThisWeek"
+          ],
+          [
+            "home",
+            6,
+            "ReleaseThisMonth"
+          ],
+          [
+            "home",
+            2,
+            "ToDo"
+          ],
+          [
+            "work",
+            1,
+            "ToDo"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "a full day offers nothing",
+      "offices": [
+        {
+          "environment": "home",
+          "here": true,
+          "office": {
+            "decks": [
+              {
+                "code": "AIKO",
+                "name": "Aiko"
+              }
+            ],
+            "cards": [
+              {
+                "number": 1,
+                "deck": "AIKO",
+                "status": "Todo",
+                "focus": {
+                  "list": "Today",
+                  "order": 0
+                }
+              },
+              {
+                "number": 2,
+                "deck": "AIKO",
+                "status": "Todo",
+                "position": 1
+              },
+              {
+                "number": 3,
+                "deck": "AIKO",
+                "status": "Backlog",
+                "type": "Blocker",
+                "blocks": [
+                  4
+                ]
+              },
+              {
+                "number": 4,
+                "deck": "AIKO",
+                "status": "Todo",
+                "position": 2
+              },
+              {
+                "number": 5,
+                "deck": "AIKO",
+                "status": "Todo",
+                "position": 3,
+                "focus": {
+                  "list": "Week",
+                  "order": 0
+                }
+              },
+              {
+                "number": 6,
+                "deck": "AIKO",
+                "status": "Todo",
+                "release": 1,
+                "position": 4
+              },
+              {
+                "number": 7,
+                "deck": "AIKO",
+                "status": "Done",
+                "position": 5
+              }
+            ],
+            "releases": [
+              {
+                "number": 1,
+                "deck": "AIKO",
+                "name": "Now",
+                "month": "2026-11"
+              }
+            ],
+            "dailyNorm": 1
+          }
+        }
+      ],
+      "do": {
+        "op": "propose",
+        "today": "2026-11-24"
+      },
+      "plan": {
+        "norm": 1,
+        "taken": 1,
+        "picks": []
+      }
+    }
+  ]
+}

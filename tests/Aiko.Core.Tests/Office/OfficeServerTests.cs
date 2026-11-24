@@ -9,9 +9,9 @@ public class OfficeServerTests
 {
     private static readonly DateTimeOffset Now = new(2026, 11, 23, 10, 0, 0, TimeSpan.FromHours(1));
 
-    private const string Folder = @"C:\Users\someone\projects\aiko";
+    internal const string Folder = @"C:\Users\someone\projects\aiko";
 
-    private const string Session = "s-1";
+    internal const string Session = "s-1";
 
     private static OfficeServerReply Ask(string line, OfficeData? office = null, string? session = Session, DayPlanOffice? other = null, OfficeArchive? archive = null) =>
         OfficeServer.Answer(line, new OfficeServerInput(
@@ -21,7 +21,7 @@ public class OfficeServerTests
             "home",
             session,
             Folder,
-            () => other));
+            () => other is null ? [] : [other]));
 
     private static OfficeServerReply Call(string tool, string arguments = "{}", OfficeData? office = null, string? session = Session, DayPlanOffice? other = null) =>
         Ask($$$"""{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"{{{tool}}}","arguments":{{{arguments}}}}}""", office, session, other);
@@ -331,6 +331,42 @@ public class OfficeServerTests
         Assert.DoesNotContain(OfficeToolList.All.Single(t => t.Name == "office_focus_set").Properties, p => p.Name == "must");
     }
 
+    /// A must card stays in Today until it is done: the agent cannot clear it, move it to another
+    /// list or put it into Backlog (D-484).
+    [Theory]
+    [InlineData("office_focus_set", """{"refs":["AIKO-2"],"list":"clear"}""")]
+    [InlineData("office_focus_set", """{"refs":["AIKO-2"],"list":"tomorrow"}""")]
+    [InlineData("office_status", """{"ref":"AIKO-2","status":"Backlog"}""")]
+    public void The_agent_keeps_a_must_card_in_today(string tool, string arguments)
+    {
+        var office = OfficeDay.SetMust(OfficeDay.SetFocus(Sample(), 2, FocusList.Today).Office, 2, true, OfficeActor.Owner).Office;
+
+        var reply = Call(tool, arguments, office);
+
+        Assert.True(IsError(reply));
+        Assert.Contains("Refused: AIKO-2 has the owner's must mark.", Text(reply));
+        Assert.False(reply.Changed);
+    }
+
+    [Fact]
+    public void Block_and_unblock_set_and_take_off_the_links_of_a_blocker()
+    {
+        var blocked = Call("office_block", """{"ref":"#3","refs":["AIKO-1","AIKO-2"]}""");
+
+        Assert.Equal("#3 blocks AIKO-1, AIKO-2 now.", Text(blocked));
+        Assert.Equal(CardType.Blocker, blocked.Book.Office.FindCard(3)!.Type);
+        Assert.Contains("blocked", Text(Call("office_list", "{}", blocked.Book.Office)));
+
+        var loop = Call("office_block", """{"ref":"AIKO-1","refs":["#3"]}""", blocked.Book.Office);
+        Assert.True(IsError(loop));
+        Assert.StartsWith("Refused: AIKO-1 cannot block these cards", Text(loop));
+        Assert.False(loop.Changed);
+
+        var unblocked = Call("office_unblock", """{"ref":"#3","refs":["AIKO-1"]}""", blocked.Book.Office);
+        Assert.Equal("#3 blocks AIKO-2 now.", Text(unblocked));
+        Assert.True(IsError(Call("office_block", """{"ref":"#3","refs":["AIKO-9"]}""")));
+    }
+
     // ---- the owner's word ----
 
     [Theory]
@@ -477,7 +513,7 @@ public class OfficeServerTests
         Assert.Equal(office.Cards, reply.Book.Office.Cards);
     }
 
-    private static OfficeData OtherOffice()
+    internal static OfficeData OtherOffice()
     {
         var office = OfficeData.Empty with { Decks = [new OfficeDeck { Code = "KL", Name = "Kodland" }], DailyNorm = 3 };
         return OfficeCards.Add(office, "KL", "Lesson", Now, OfficeActor.Owner, "- [ ] Do", status: CardStatus.Todo).Office;

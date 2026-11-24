@@ -52,7 +52,7 @@ final class OfficeStore: ObservableObject {
     }
 
     /// One change of the Office. A refusal changes nothing and is given back for the window to say;
-    /// a file that cannot be locked or read is a refusal too, with a line in the log.
+    /// a file that cannot be locked, read or written is the refusal busy, with a line in the log.
     @discardableResult
     func change(_ change: (OfficeData) -> OfficeResult) -> OfficeResult {
         let result = guarded {
@@ -62,7 +62,7 @@ final class OfficeStore: ObservableObject {
             }
         }
         reload()
-        return result ?? .refused(office, .notFound)
+        return result ?? .refused(office, .busy)
     }
 
     /// One change of the Office and its archive together, as archiving a card is.
@@ -75,7 +75,7 @@ final class OfficeStore: ObservableObject {
             }
         }
         reload()
-        return result ?? OfficeBookResult(book, refusal: .notFound)
+        return result ?? OfficeBookResult(book, refusal: .busy)
     }
 
     /// The daily copies of this Office, newest first.

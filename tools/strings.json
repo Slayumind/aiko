@@ -4650,6 +4650,13 @@
     ]
   ],
   [
+    "OfficeBusy",
+    [
+      "The Office files are busy right now. Nothing changed, try again.",
+      "Файлы Офиса сейчас заняты. Ничего не изменилось — попробуй ещё раз."
+    ]
+  ],
+  [
     "OfficeStatusBacklog",
     [
       "backlog",

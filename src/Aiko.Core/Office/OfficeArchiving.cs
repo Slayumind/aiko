@@ -27,8 +27,9 @@ public static class OfficeArchiving
         return new OfficeBookResult(new OfficeBook(office, book.Archive with { Cards = [.. book.Archive.Cards, .. archived] }));
     }
 
-    /// Brings a card back to the Done column of its deck (D-485). A deck or a release that is gone
-    /// leaves the card in the inbox or without a release.
+    /// Brings a card back to the Done column of its deck (D-485). A card with open checklist items
+    /// is not done, so it comes back to To do (D-480). A deck or a release that is gone leaves the
+    /// card in the inbox or without a release.
     public static OfficeBookResult Restore(OfficeBook book, int number)
     {
         if (book.Archive.Cards.FirstOrDefault(c => c.Number == number) is not { } card)
@@ -38,20 +39,27 @@ public static class OfficeArchiving
 
         var office = book.Office;
         var deck = office.FindDeck(card.Deck)?.Code;
-        var release = card.Release is { } r && office.FindRelease(r)?.Deck == deck ? card.Release : null;
+        var release = card.Release is { } r && office.FindRelease(r) is { } found && found.Deck == deck ? card.Release : null;
+        var status = Checklist.Open(card.Description) > 0 ? CardStatus.Todo : CardStatus.Done;
         var back = card with
         {
             ArchivedAt = null,
             Deck = deck,
             Release = release,
-            Status = CardStatus.Done,
-            DoneAt = card.DoneAt ?? card.ArchivedAt,
-            Position = OfficeCards.EndOf(office, deck, CardStatus.Done),
+            Status = status,
+            DoneAt = status == CardStatus.Done ? card.DoneAt ?? card.ArchivedAt : null,
+            Position = OfficeCards.EndOf(office, deck, status),
         };
         return new OfficeBookResult(new OfficeBook(
             office with { Cards = [.. office.Cards, back] },
             book.Archive with { Cards = book.Archive.Cards.Where(c => c.Number != number).ToList() }));
     }
+
+    /// Which file a change writes first when it moves cards between the two: the one that receives
+    /// them. A write that stops halfway then leaves a card in both files, never in none. True when
+    /// the archive gains a card, so archive.json goes first.
+    public static bool ArchiveFirst(OfficeArchive before, OfficeArchive after) =>
+        after.Cards.Any(card => before.Cards.All(c => c.Number != card.Number));
 
     /// Deletes a card from the archive for good, after the dialog in the window (D-485).
     public static OfficeBookResult Delete(OfficeBook book, int number, OfficeActor actor)

@@ -53,6 +53,19 @@ public enum OfficeFolders {
         }
     }
 
+    /// The other environments with an Office of their own: every one but here, and not one that
+    /// shares the Office folder of here. The window and the agent tools count "both environments"
+    /// (D-491) from this one list.
+    public static func others(_ settings: EnvironmentSettings, _ here: AikoEnvironment) -> [AikoEnvironment] {
+        settings.environments.filter { environment in
+            guard environment.name != here.name, let folder = environment.officeFolder else {
+                return false
+            }
+
+            return !(here.officeFolder.map { RealClaude.sameFolder(folder, $0) } ?? false)
+        }
+    }
+
     public static func officePath(_ platform: PlatformConventions, _ folder: String) -> String {
         platform.join(folder, OfficeFile.officeName)
     }

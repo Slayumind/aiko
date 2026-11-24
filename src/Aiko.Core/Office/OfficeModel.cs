@@ -191,6 +191,8 @@ public sealed record OfficeRelease
     /// Shipped for a product, reached for an area.
     public DateTimeOffset? ShippedAt { get; init; }
 
+    /// The versions and the review of a release come from the import of the site's Office: no
+    /// screen sets them yet, and they are kept so an imported release loses nothing.
     public string? FromVersion { get; init; }
 
     public string? ToVersion { get; init; }
@@ -240,9 +242,6 @@ public sealed record OfficeData
 
     /// The day focus is about. When the calendar moves past it, the day rolls over (OfficeDay).
     public DateOnly? Day { get; init; }
-
-    /// The owner ended this day by hand: Today was moved to Tomorrow.
-    public bool DayClosed { get; init; }
 
     /// How many cards a day holds in this environment (D-491).
     public int DailyNorm { get; init; } = DefaultDailyNorm;

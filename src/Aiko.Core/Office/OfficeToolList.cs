@@ -15,6 +15,8 @@ public static class OfficeToolList
     public const string Status = "office_status";
     public const string Check = "office_check";
     public const string Comment = "office_comment";
+    public const string Block = "office_block";
+    public const string Unblock = "office_unblock";
     public const string FocusSet = "office_focus_set";
     public const string TickCriterion = "office_tick_criterion";
     public const string ReleaseAdd = "office_release_add";
@@ -131,6 +133,16 @@ public static class OfficeToolList
             "Write a comment on a card: a report or where you stopped. Keep a few lines: what changed and what is left. No date in the text, the comment has its own.",
             [Ref, new("body", "string", "The comment.")],
             ["ref", "body"]),
+        new(
+            Block,
+            "Mark a card as a blocker of other cards: a decision or questions the work waits for (D-518). The card becomes a blocker; the cards it blocks show \"blocked\" until it is done. No card blocks itself, and blocks make no loop.",
+            [Ref with { Description = "The blocker card. " + RefHelp }, Refs with { Description = "The cards it blocks. " + RefsHelp }],
+            ["ref", "refs"]),
+        new(
+            Unblock,
+            "Take the block of a blocker off some cards, when the decision came or the link was wrong. The card stays a blocker of the rest.",
+            [Ref with { Description = "The blocker card. " + RefHelp }, Refs with { Description = "The cards it no longer blocks. " + RefsHelp }],
+            ["ref", "refs"]),
         new(
             FocusSet,
             "Put cards into focus: today, tomorrow or week (later this week, an intent without a day), or take them out with clear. A card from the backlog moves to To do. The must mark is the owner's and is never set here.",

@@ -146,19 +146,38 @@ public class OfficePluginTests
 
     // ---- the environment of a session ----
 
+    /// The window and the agent tools count "both environments" from one list (D-491): every other
+    /// environment with an Office, and not one that shares the folder of this Office.
     [Fact]
-    public void The_bridge_finds_the_environment_by_its_folder_and_the_other_Office()
+    public void The_other_Offices_leave_out_this_one_and_a_shared_folder()
+    {
+        var home = new AikoEnvironment("home", [Home]) { OfficeFolder = @"C:\o\home" };
+        var settings = new EnvironmentSettings(
+        [
+            home,
+            new AikoEnvironment("work", [Work]) { OfficeFolder = @"C:\o\work\" },
+            new AikoEnvironment("copy", [@"C:\Users\me\.claude-copy"]) { OfficeFolder = @"c:\O\Home" },
+            new AikoEnvironment("bare", [@"C:\Users\me\.claude-bare"]),
+        ]);
+
+        Assert.Equal(["work"], OfficeFolders.Others(settings, home).Select(e => e.Name));
+        Assert.Equal(["home", "copy"], OfficeFolders.Others(settings, settings.Environments[1]).Select(e => e.Name));
+    }
+
+    [Fact]
+    public void The_bridge_finds_the_environment_by_its_folder_and_the_other_Offices()
     {
         var settings = new EnvironmentSettings(
         [
             new AikoEnvironment("home", [Home]) { OfficeFolder = @"C:\o\home" },
             new AikoEnvironment("work", [Work]) { OfficeFolder = @"C:\o\work" },
+            new AikoEnvironment("side", [@"C:\Users\me\.claude-side"]) { OfficeFolder = @"C:\o\side" },
         ]);
 
         var found = OfficeBridge.Locate(settings, Work + @"\");
 
         Assert.Equal("work", found!.Here.Name);
-        Assert.Equal("home", found.Other!.Name);
+        Assert.Equal(["home", "side"], found.Others.Select(e => e.Name));
         Assert.Null(OfficeBridge.Locate(settings, @"C:\elsewhere\.claude"));
         Assert.Null(OfficeBridge.Locate(new EnvironmentSettings([new AikoEnvironment("home", [Home])]), Home));
     }

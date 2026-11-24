@@ -22,4 +22,9 @@
     <ProjectReference Include="..\..\src\Aiko.Core\Aiko.Core.csproj" />
   </ItemGroup>
 
+  <!-- The Office disk layer the app and the bridge share, tested on folders in the temp folder. -->
+  <ItemGroup>
+    <Compile Include="..\..\src\Shared\OfficeDisk.cs;..\..\src\Shared\FileGate.cs;..\..\src\Shared\AtomicFile.cs;..\..\src\Shared\ThisComputer.cs" Link="Shared\%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>

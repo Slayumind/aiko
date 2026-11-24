@@ -180,7 +180,6 @@ public class OfficeTests
 
         var closed = OfficeDay.CloseDay(office);
 
-        Assert.True(closed.DayClosed);
         Assert.Equal(FocusList.Tomorrow, closed.FindCard(1)!.Focus!.List);
         Assert.Equal(FocusList.Today, OfficeDay.Roll(closed, Monday.AddDays(1)).FindCard(1)!.Focus!.List);
     }
@@ -262,7 +261,7 @@ public class OfficeTests
     }
 
     [Fact]
-    public void Archive_takes_cards_out_and_restore_brings_them_to_done()
+    public void Archive_takes_cards_out_and_restore_brings_them_back()
     {
         var book = new OfficeBook(OfficeCards.Block(Sample(), 2, [1]).Office, OfficeArchive.Empty);
 
@@ -273,7 +272,7 @@ public class OfficeTests
         Assert.Equal(Now, Assert.Single(archived.Archive.Cards).ArchivedAt);
 
         var back = OfficeArchiving.Restore(archived, 1).Book;
-        Assert.Equal(CardStatus.Done, back.Office.FindCard(1)!.Status);
+        Assert.Equal(CardStatus.Todo, back.Office.FindCard(1)!.Status);
         Assert.Null(back.Office.FindCard(1)!.ArchivedAt);
         Assert.Empty(back.Archive.Cards);
 
