@@ -150,7 +150,6 @@ struct OfficeTests {
 
         let closed = OfficeDay.closeDay(office)
 
-        #expect(closed.dayClosed)
         #expect(closed.findCard(1)?.focus?.list == .tomorrow)
         #expect(OfficeDay.roll(closed, Self.monday.addingDays(1)).findCard(1)?.focus?.list == .today)
     }

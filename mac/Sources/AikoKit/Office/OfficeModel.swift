@@ -201,6 +201,8 @@ public struct OfficeRelease: Sendable, Equatable, OfficeRecord {
     /// Shipped for a product, reached for an area.
     public var shippedAt: OfficeMoment?
 
+    /// The versions and the review of a release come from the import of the site's Office: no
+    /// screen sets them yet, and they are kept so an imported release loses nothing.
     public var fromVersion: String?
     public var toVersion: String?
     public var reviewedAt: OfficeMoment?
@@ -252,9 +254,6 @@ public struct OfficeData: Sendable, Equatable, OfficeRecord {
 
     /// The day focus is about. When the calendar moves past it, the day rolls over (OfficeDay).
     public var day: DateOnly?
-
-    /// The owner ended this day by hand: Today was moved to Tomorrow.
-    public var dayClosed = false
 
     /// How many cards a day holds in this environment (D-491).
     public var dailyNorm = OfficeData.defaultDailyNorm

@@ -137,7 +137,7 @@ public static class OfficeDay
     {
         var carried = List(office, FocusList.Today).Where(c => c.Status != CardStatus.Done).ToList();
         var tomorrow = List(office, FocusList.Tomorrow).Concat(carried.Select(c => c with { Focus = c.Focus! with { List = FocusList.Tomorrow } }));
-        return Reorder(office, tomorrow.ToList()) with { DayClosed = true };
+        return Reorder(office, tomorrow.ToList());
     }
 
     /// Brings focus to this date. On a new day Tomorrow becomes Today, what was not done today stays
@@ -156,7 +156,7 @@ public static class OfficeDay
                 .Where(card => card.Focus is not null)
                 .ToList();
             var cards = office.Cards.Select(card => Shift(card, newWeek)).ToList();
-            rolled = Reorder(office with { Cards = cards }, todayList) with { DayClosed = false };
+            rolled = Reorder(office with { Cards = cards }, todayList);
         }
 
         return Arrive(rolled with { Day = today }, today);

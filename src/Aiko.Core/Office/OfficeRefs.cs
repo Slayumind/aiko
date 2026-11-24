@@ -32,10 +32,6 @@ public static partial class OfficeRefs
     /// "AIKO-571", or "#571" for a card in the inbox.
     public static string Of(OfficeCard card) => card.Deck is { } deck ? $"{deck}-{card.Number}" : $"#{card.Number}";
 
-    /// A release number as the agent may type it: 3, "3" or "#3".
-    public static int? ParseRelease(string? text) =>
-        text is not null && int.TryParse(text.Trim().TrimStart('#'), out var number) && number > 0 ? number : null;
-
     /// The deck whose folder holds this one: the folder itself or a folder inside it. The deepest
     /// match wins, so a project inside another project finds its own deck.
     public static OfficeDeck? DeckOfFolder(OfficeData office, string? folder)
