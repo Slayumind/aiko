@@ -173,7 +173,8 @@
             <TextBlock Text="{x:Static core:Strings.MoveToRecycleBin}" TextWrapping="Wrap" />
           </CheckBox>
           <local:RevealPanel x:Name="RecycleWhyPanel">
-            <TextBlock Text="{x:Static core:Strings.RecycleWhy}" Style="{StaticResource RowHint}" Margin="24,6,0,0" />
+            <!-- 30 is "[ ]" and the gap after it, so the hint stands under the words of the box. -->
+            <TextBlock Text="{x:Static core:Strings.RecycleWhy}" Style="{StaticResource RowHint}" Margin="30,6,0,0" />
           </local:RevealPanel>
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
             <Button Content="{x:Static core:Strings.Cancel}" Style="{StaticResource GhostButton}" Click="OnRemoveCancelled" />
