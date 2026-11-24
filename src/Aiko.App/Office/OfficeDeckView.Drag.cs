@@ -109,8 +109,8 @@ sealed partial class OfficeDeckView
     /// pointer moved by this much, and stays there. False when the card is not on screen.
     internal bool Hold(int number, Vector by)
     {
-        if (_drag is not null || !_shown.TryGetValue(number, out var face) || face.ActualHeight == 0
-            || _lists.Values.SelectMany(c => c.Rows).FirstOrDefault(r => r.Card?.Number == number) is not { } row)
+        // The row is the one the card's face presses with, as a drag by the mouse gets it.
+        if (_drag is not null || !_shown.TryGetValue(number, out var face) || face.ActualHeight == 0 || face.Tag is not BoardRow row)
         {
             return false;
         }

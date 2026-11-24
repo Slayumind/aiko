@@ -105,8 +105,12 @@ sealed partial class OfficeDeckView : OfficeView
                 rows.Add(new BoardRow(BoardRowKind.Group, status, group.Release?.Number, null, () => GroupRow(name, goal, count, group.Release?.Number)));
                 foreach (var card in group.Cards)
                 {
-                    var row = new BoardRow(BoardRowKind.Card, status, group.Release?.Number, card, null!);
-                    rows.Add(row with { Make = () => CardRow(office, row) });
+                    // The face presses with the row that stands in the list: a drag finds the row's
+                    // place by the row itself. A copy made with "with" was a row the list never had,
+                    // and the first move of a drag over its own column failed (smoke test 2026-11-24).
+                    BoardRow row = null!;
+                    row = new BoardRow(BoardRowKind.Card, status, group.Release?.Number, card, () => CardRow(office, row));
+                    rows.Add(row);
                 }
             }
 
@@ -223,6 +227,8 @@ sealed partial class OfficeDeckView : OfficeView
         };
         face.MouseEnter += (_, _) => face.Background = Tokens.Brush("Raised");
         face.MouseLeave += (_, _) => face.Background = Brushes.Transparent;
+        // The row a press starts a drag with; the check of the drag takes it from here too.
+        face.Tag = row;
         face.PreviewMouseLeftButtonDown += (_, e) => Press(row, face, e);
         face.MouseLeftButtonUp += (_, _) =>
         {
