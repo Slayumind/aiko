@@ -37,9 +37,9 @@ struct OfficePlace: Hashable {
 enum OfficeScreen {
     case decks(OfficeDecksModel)
     case deck(OfficeDeckModel)
-
-    /// Focus, roadmap and archive: only their bar for now (stage M2-3 of AIKO-577).
-    case bare(OfficePage)
+    case focus(OfficeFocusModel)
+    case roadmap(OfficeRoadmapModel)
+    case archive(OfficeArchiveModel)
 }
 
 /// The Office inside the terminal window, on the place of the list and the terminal, as the
@@ -67,10 +67,13 @@ final class OfficeScene: ObservableObject {
     var onSessionAsked: ((Int) -> Void)?
     var onReleaseSessionAsked: ((Int) -> Void)?
 
+    /// A session is to plan the day with the agent in the Office folder (D-484).
+    var onPlanDayAsked: (() -> Void)?
+
     init(store: OfficeStore, place: OfficePlace = OfficePlace(.decks)) {
         self.store = store
         self.place = place
-        screen = .bare(place.page)
+        screen = .focus(OfficeFocusModel(scene: nil))
         screen = makeScreen(place)
         store.watchFolder()
     }
@@ -96,7 +99,8 @@ final class OfficeScene: ObservableObject {
         switch screen {
         case .decks(let model): closed = model.escape()
         case .deck(let model): closed = model.escape()
-        case .bare: closed = false
+        case .archive(let model): closed = model.escape()
+        case .focus, .roadmap: closed = false
         }
 
         if closed {
@@ -129,6 +133,10 @@ final class OfficeScene: ObservableObject {
         onReleaseSessionAsked?(release)
     }
 
+    func planDay() {
+        onPlanDayAsked?()
+    }
+
     /// The scene goes off screen: the watch of the folder goes with it.
     func leave() {
         store.leave()
@@ -143,7 +151,9 @@ final class OfficeScene: ObservableObject {
         switch place.page {
         case .decks: return .decks(OfficeDecksModel(scene: self))
         case .deck: return .deck(OfficeDeckModel(scene: self, deck: place.deck ?? "", release: place.release))
-        default: return .bare(place.page)
+        case .focus: return .focus(OfficeFocusModel(scene: self))
+        case .roadmap: return .roadmap(OfficeRoadmapModel(scene: self))
+        case .archive: return .archive(OfficeArchiveModel(scene: self))
         }
     }
 }
@@ -157,7 +167,9 @@ struct OfficeSceneView: View {
             switch scene.screen {
             case .decks(let model): OfficeDecksView(model: model, store: scene.store)
             case .deck(let model): OfficeDeckView(model: model, store: scene.store)
-            case .bare(let page): OfficeBareView(scene: scene, page: page)
+            case .focus(let model): OfficeFocusView(model: model, drag: model.drag, store: scene.store)
+            case .roadmap(let model): OfficeRoadmapView(model: model, drag: model.drag, store: scene.store)
+            case .archive(let model): OfficeArchiveView(model: model, store: scene.store)
             }
         }
         .id(scene.place)
@@ -165,37 +177,5 @@ struct OfficeSceneView: View {
         .animation(Motion.curve(Motion.standard, Motion.expand), value: scene.place)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Theme.background)
-    }
-}
-
-/// A screen of the Office that stage M2-3 brings: for now its bar, so the way to it and back is
-/// there already.
-private struct OfficeBareView: View {
-    let scene: OfficeScene
-    let page: OfficePage
-
-    var body: some View {
-        VStack(spacing: 0) {
-            OfficeBar {
-                OfficeCrumb(scene: scene, icon: { Glyph(icon, .medium, Theme.ink) }, name: name)
-            } actions: {}
-            Spacer()
-        }
-    }
-
-    private var icon: String {
-        switch page {
-        case .focus: return "location-crosshairs"
-        case .roadmap: return "flag"
-        default: return "box"
-        }
-    }
-
-    private var name: String {
-        switch page {
-        case .focus: return Strings.officeFocus
-        case .roadmap: return Strings.officeRoadmap
-        default: return Strings.archiveTitle
-        }
     }
 }
