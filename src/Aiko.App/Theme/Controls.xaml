@@ -353,32 +353,11 @@
   </Style>
 
   <!-- The text of a ghost button fades to Ink under the mouse over the hover time (Motion.Hover),
-       as every text hover does (Widgets.FadeOnHover); it never snaps. -->
+       as every text hover does (Widgets.FadeOnHover): it never snaps, and with motion off it
+       changes at once. -->
   <Style x:Key="GhostButton" TargetType="Button" BasedOn="{StaticResource SmallButton}">
-    <Setter Property="Foreground">
-      <Setter.Value>
-        <SolidColorBrush Color="{StaticResource MutedColor}" />
-      </Setter.Value>
-    </Setter>
     <Setter Property="BorderThickness" Value="0" />
-    <Style.Triggers>
-      <Trigger Property="IsMouseOver" Value="True">
-        <Trigger.EnterActions>
-          <BeginStoryboard>
-            <Storyboard>
-              <ColorAnimation Storyboard.TargetProperty="(Control.Foreground).(SolidColorBrush.Color)" To="{StaticResource InkColor}" Duration="0:0:0.12" />
-            </Storyboard>
-          </BeginStoryboard>
-        </Trigger.EnterActions>
-        <Trigger.ExitActions>
-          <BeginStoryboard>
-            <Storyboard>
-              <ColorAnimation Storyboard.TargetProperty="(Control.Foreground).(SolidColorBrush.Color)" To="{StaticResource MutedColor}" Duration="0:0:0.12" />
-            </Storyboard>
-          </BeginStoryboard>
-        </Trigger.ExitActions>
-      </Trigger>
-    </Style.Triggers>
+    <Setter Property="local:Motion.FadeHover" Value="True" />
   </Style>
 
   <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource SmallButton}">
