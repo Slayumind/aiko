@@ -89,6 +89,24 @@ struct OfficeCaseTests {
     }
 
     @Test
+    func anOfficeFileReadsWithTheSameDefaults() {
+        let rows = SpecCases.json("office-read")["cases"]?.arrayValue ?? []
+        #expect(!rows.isEmpty)
+        for row in rows {
+            let read = OfficeFile.readOffice(row["json"]?.stringValue)
+            let office = read.value
+            let words = [
+                office.decks.first?.icon, office.decks.first?.color, office.decks.first?.description,
+                office.cards.first?.description, office.cards.first?.comments.first?.author, office.releases.first?.goal,
+            ]
+
+            #expect(!read.spoiled, "\(row["name"]?.stringValue ?? "")")
+            #expect(office.dailyNorm == Self.int(row["dailyNorm"]))
+            #expect(words == ["icon", "color", "deckDescription", "cardDescription", "author", "goal"].map { row[$0]?.stringValue })
+        }
+    }
+
+    @Test
     func aChangeWritesTheSameFilesTheSameWay() {
         let cases = SpecCases.json("office-save")
         for row in cases["writes"]?.arrayValue ?? [] {

@@ -50,19 +50,6 @@ public enum OfficeRefs {
         card.deck.map { "\($0)-\(card.number)" } ?? "#\(card.number)"
     }
 
-    /// A release number as the agent may type it: 3, "3" or "#3".
-    public static func parseRelease(_ text: String?) -> Int? {
-        guard let text else {
-            return nil
-        }
-
-        guard let number = String(text.trimmedText.drop { $0 == "#" }).integerValue, number > 0 else {
-            return nil
-        }
-
-        return number
-    }
-
     /// The deck whose folder holds this one: the folder itself or a folder inside it. The deepest
     /// match wins, so a project inside another project finds its own deck.
     public static func deckOfFolder(_ office: OfficeData, _ folder: String?) -> OfficeDeck? {

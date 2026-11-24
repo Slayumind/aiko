@@ -180,7 +180,6 @@ public class OfficeTests
 
         var closed = OfficeDay.CloseDay(office);
 
-        Assert.True(closed.DayClosed);
         Assert.Equal(FocusList.Tomorrow, closed.FindCard(1)!.Focus!.List);
         Assert.Equal(FocusList.Today, OfficeDay.Roll(closed, Monday.AddDays(1)).FindCard(1)!.Focus!.List);
     }

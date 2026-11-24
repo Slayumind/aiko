@@ -154,7 +154,7 @@ public enum OfficeDay {
         let carried = list(office, .today)
             .filter { $0.status != .done }
             .map { card in card.with { $0.focus = card.focus!.with { $0.list = .tomorrow } } }
-        return reorder(office, list(office, .tomorrow) + carried).with { $0.dayClosed = true }
+        return reorder(office, list(office, .tomorrow) + carried)
     }
 
     /// Brings focus to this date. On a new day Tomorrow becomes Today, what was not done today stays
@@ -170,7 +170,7 @@ public enum OfficeDay {
                 .map { shift($0, newWeek) }
                 .filter { $0.focus != nil }
             let cards = office.cards.map { shift($0, newWeek) }
-            rolled = reorder(office.with { $0.cards = cards }, todayList).with { $0.dayClosed = false }
+            rolled = reorder(office.with { $0.cards = cards }, todayList)
         }
 
         return arrive(rolled.with { $0.day = today }, today)

@@ -122,28 +122,6 @@ public enum OfficeCards {
         return replace(office, card.with { $0.release = release })
     }
 
-    /// Moves the card into another deck. It leaves its release, which belongs to the old deck.
-    public static func move(_ office: OfficeData, _ number: Int, _ deck: String?) -> OfficeResult {
-        guard let card = office.findCard(number) else {
-            return .refused(office, .notFound)
-        }
-
-        let code = deck.flatMap { office.findDeck($0)?.code }
-        if deck != nil && code == nil {
-            return .refused(office, .notFound)
-        }
-
-        if code == card.deck {
-            return OfficeResult(office, number: number)
-        }
-
-        return replace(office, card.with {
-            $0.deck = code
-            $0.release = nil
-            $0.position = endOf(office, code, card.status)
-        })
-    }
-
     /// Changes the status and the place in the column. Before is the card it lands above; nil is
     /// the end of the column. Done needs a closed checklist (D-480).
     public static func place(

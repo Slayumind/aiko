@@ -92,6 +92,24 @@ public class OfficeCaseTests
     }
 
     [Fact]
+    public void An_Office_file_reads_with_the_same_defaults()
+    {
+        foreach (var row in SpecCases.Json("office-read").GetProperty("cases").EnumerateArray())
+        {
+            var read = OfficeFile.ReadOffice(row.GetProperty("json").GetString());
+            var office = read.Value;
+            var deck = Assert.Single(office.Decks);
+            var card = Assert.Single(office.Cards);
+
+            Assert.False(read.Spoiled, row.GetProperty("name").GetString());
+            Assert.Equal(row.GetProperty("dailyNorm").GetInt32(), office.DailyNorm);
+            Assert.Equal(
+                Strings(row, "icon", "color", "deckDescription", "cardDescription", "author", "goal"),
+                [deck.Icon, deck.Color, deck.Description, card.Description, Assert.Single(card.Comments).Author, Assert.Single(office.Releases).Goal]);
+        }
+    }
+
+    [Fact]
     public void A_change_writes_the_same_files_the_same_way()
     {
         var cases = SpecCases.Json("office-save");
@@ -259,6 +277,8 @@ public class OfficeCaseTests
     private static int? Number(JsonElement element) => element.ValueKind == JsonValueKind.Null ? null : element.GetInt32();
 
     private static List<string> Strings(JsonElement array) => array.EnumerateArray().Select(e => e.GetString()!).ToList();
+
+    private static List<string> Strings(JsonElement row, params string[] keys) => keys.Select(k => row.GetProperty(k).GetString()!).ToList();
 
     private static DateOnly Day(JsonElement element) =>
         DateOnly.ParseExact(element.GetString()!, "yyyy-MM-dd", CultureInfo.InvariantCulture);

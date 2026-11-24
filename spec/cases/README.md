@@ -60,6 +60,7 @@ stamp, not a table (D-255).
 | `voice-model/` | where the speech model comes from, when each engine is ready, and how an OpenAI key is checked and shown (`VoiceModel`) |
 | `office-checklist/` | which lines of a card are its checklist, and how a tick, a removal and a new item change the text (`Checklist`) |
 | `office-backups/` | which daily copies of the Office are made, removed and offered back, and the copy a restore makes first (`OfficeBackups`) |
+| `office-read/` | how office.json reads: a null or missing key gives the default of the model, a daily norm of 0 or less gives 5 (`OfficeFile`) |
 | `office-save/` | what a change of the Office writes: a spoiled file only for a real change, the free .bad name, the file that takes the moved cards first (`OfficeFile`, `OfficeArchiving`) |
 | `office-deck-code/` | the code of a new deck, made from its name (`OfficeDecks`) |
 | `office-release/` | a release ships only with every criterion ticked; a deleted release leaves its cards in the deck (`OfficeReleases`) |
