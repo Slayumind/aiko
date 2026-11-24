@@ -193,6 +193,12 @@ public static class OfficeWords
             "Note: the card has no checklist. Add one line per result that can be checked with yes or no, unless the card is one small result.",
         OfficeTextWarning.LongDescription =>
             "Note: the description is longer than one or two sentences. Keep it short and move the details to the checklist or a comment.",
+        OfficeTextWarning.CriteriaCount =>
+            $"Note: the release has {length} criteria. Keep {OfficeText.CriteriaMin} to {OfficeText.CriteriaMax}: each one a result of the goal that can be checked with yes or no.",
+        OfficeTextWarning.VagueCriterion =>
+            "Note: a criterion uses a word that cannot be checked (works, better, fast, easy) and no number. Say what a person can do or see, or give a number and how it is measured.",
+        OfficeTextWarning.CalendarCriterion =>
+            "Note: a criterion waits for time to pass. A criterion is a check that can be done now.",
         _ => $"Note: the comment is long. Keep a few lines (up to {OfficeText.MaxCommentLines}): what changed and what is left.",
     };
 

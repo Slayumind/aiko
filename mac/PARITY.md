@@ -161,7 +161,7 @@ stdin, touching the disk and starting a process.
 | the facts at session start | `memory facts` | the same | `MemoryBridge.factsOutput`, `MemoryBridge.factsThatFit` |
 | a message of the person: keys and the note | `memory prompt` | the same | `MemoryBridge.onPrompt`, `MemoryEdits.touchByPrompt`, `MemoryNudge` |
 | the memory tools as an MCP server | `memory serve` | the same | `MemoryBridge.onServerLine`, `MemoryServer`, `MemoryBridge.writeFailedReply` |
-| the Office plugin | `plugin aiko-office` | not yet (AIKO-577) | `OfficePlugin` |
+| the Office plugin | `plugin aiko-office`, with the office skill from `src/Aiko.Core/Office/OfficeSkill` built in | not yet (AIKO-577): the Mac must ship the same skill files | `OfficePlugin` |
 | the Office tools as an MCP server | `--office-serve` | not yet (AIKO-577) | `OfficeServer`, `OfficeTools`, `OfficeBridge.locate` |
 | the Office at session start | `--office-start` | not yet (AIKO-577) | `OfficeBridge.startOutput` |
 | which environment a start belongs to | `claude.exe` | `aiko-shim` | `ShimLaunch.decide`, `ShimPlan.variableChanges` |

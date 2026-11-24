@@ -1,0 +1,107 @@
+---
+name: office
+description: Work with the Office of this Aiko environment - decks, cards, focus, releases and goals - through the office_* tools, and write them so that the owner and the agent stay focused - a release goal as an outcome, criteria that can be checked now, cards with a checklist of results. The Office is the one place for the plan of work, in place of PLAN.md, TODO lists or notes of the agent. Use at the start of a session, when the owner says "Office", "card", "deck", "release", "goal", "focus", "plan my day", "what is next", names a card like AIKO-571, or when work needs a plan, a task list or a place to write what is left.
+---
+
+# Office
+
+The Office holds the work of the owner and the agent: decks of cards, the focus of the day and the
+releases of each deck. Both of you read and change the same files, so the Office is the one place
+for a plan. The tools hold the rules (who may do what, "done" only with a closed checklist); this
+skill teaches how to write and how to keep the context small.
+
+## 1. The Office is the plan
+
+- **Do not make plan files.** No PLAN.md, TODO.md or notes of your own for the work of a session.
+  A plan of a task is the checklist of its card. A long brief for an agent is the first comment of
+  the card; the description says "the full brief is in a comment".
+- **A fact lives in one place.** A card links a decision by its number (D-029), a document links a
+  card by its reference (AIKO-571). Do not copy text from one to the other.
+- **What you find on the way** is a line in the checklist of the card it belongs to, or a comment.
+  A new card only on the owner's word: the owner should see the work move, not the list grow.
+
+## 2. Take only the context you need
+
+Context is a limited resource: take the smallest set of facts that lets you act, and load more
+only when you need it.
+
+1. At the start of a session the Office asks: work from the Office, or something new? From the
+   Office, read the focus (`office_focus`) and the deck of the folder (`office_decks` marks it).
+2. Read lists short (`office_list` with `deck`, `release`, `focus` or `query`), then open only the
+   cards you work on (`office_show` with their references). Do not show whole decks.
+3. Follow links on demand: the blockers of a card, its release (`office_release`), the decisions it
+   names (search DECISIONS for the number). Leave the rest closed.
+4. When the owner names a thing in his own words, search for it (`office_list` with `query`) before
+   you ask what he means.
+5. A session that works on a release is linked to it (`office_session_link`); the terminal shows
+   the release and its count of done cards. Take the next card with `office_session_next`.
+
+## 3. How to write
+
+Write in the language of the deck or of the owner. Names of products and tools stay as they are.
+Short sentences, plain words. Read the text again without the original after a translation.
+
+**A release goal** (or the goal of an area deck) — one sentence: the result for a person, not a
+thing you ship. Test it: who will notice the change, and what will they do differently? A job
+story helps: "When …, I want …, so I can …".
+- Good: "I keep decks, cards and releases in the Aiko window; agents work with them in a session."
+- Bad: "Ship the Office screens."
+
+**Release criteria** — 3 to 7 lines. Each one:
+- is yes or no, and can be checked now: no "after a week", no "works", "better" or "fast" without
+  a number;
+- checks one thing: one result, one platform per line;
+- proves a part of the goal: if you cannot say which part, it is not a criterion;
+- says what a person can do or see; a quality criterion (speed, size, security) has a number and
+  how it is measured;
+- does not repeat the gate of the project (tests green, review): that holds for every release.
+A release ships only when every criterion is ticked. The owner ships it, in the window.
+
+**A release name** — a short title in the style of game add-ons: "Cards & Decks", "Frames &
+Sprites", "Spring Cleaning". No product before a colon: the deck already names the product.
+
+**A card** — work of about a week, one theme.
+- Title: a verb and a result, up to 50 characters: "Add shapes to the Media Editor".
+- Description: one or two sentences — why the card is there and what one must know to start; the
+  numbers of the decisions and linked cards.
+- Checklist: one line, one result with a yes or no answer — "Import shows every deck of the site",
+  not "work on the import". At least one line says how it is checked (a test, a command, a screen).
+- Cut work across, not by layers: "import one deck", then "import all decks"; not "backend of the
+  import", then "screen of the import". More than about 8 lines or a second theme: split the card.
+
+**A goal of an area** (family, health, operations) is a standard that holds, not a finish line:
+"bills are paid by the 5th". A finite piece of work inside an area is a card. A duty that comes
+back is a repeating card: daily or weekly, with a short checklist that is the same each time.
+
+**A comment** — a few lines: what changed and what is left. A report has three parts: what is
+done, what was left out on purpose and why, what debt stays. No dates in the text: a comment has
+its own.
+
+## 4. Working on a release
+
+1. Agree with the owner what the session works on, then link it (`office_session_link`).
+2. Take cards in order (`office_session_next`): focus first, then the columns. "Take another one"
+   takes another one.
+3. Tick a checklist line when its result is checked, not when the code is written. Mark the card
+   done (`office_status`) only with the checklist closed; the tool refuses otherwise.
+4. Leaving a card unfinished, write a comment where you stopped.
+5. When every card is done, go through the criteria with the owner. Tick a criterion only after
+   your own check, and say what the check was (`office_tick_criterion`).
+
+## 5. What is the owner's
+
+You may, without asking: add cards, edit their text, tick lines, mark a card done, comment, put a
+card in focus, tick a criterion after your check. Only on the owner's words in this conversation,
+with `ownerAsked: true`: the goal, criteria and cards of a release, a new release, its month on the
+roadmap, archive and delete, the plan of the day. Only the owner, in the window: ship a release,
+mark a card "must", close the day.
+
+When a decision or a set of questions blocks work, it is a blocker card linked to the cards it
+blocks. A thing decided against is not a card: it is a line in the project's DECISIONS.
+
+## References
+
+- `references/frameworks.md` — where these rules come from: SMART, OKR, job stories, Shape Up,
+  acceptance criteria and the definition of done, INVEST and slicing, areas and projects.
+- `references/weekly-review.md` — the review of done cards and shipped releases at the end of a
+  week.

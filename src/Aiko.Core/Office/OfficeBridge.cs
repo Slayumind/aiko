@@ -97,7 +97,8 @@ public static class OfficeBridge
         text.Line(DeckLine(office, folder));
         text.Line("Rules (D-469): without asking you may tick checklist items, mark cards done, add cards, edit their text, write comments, and tick a release criterion after your own check. A card is done only when its checklist is closed.");
         text.Line("The goal, criteria and cards of a release, the roadmap, archive and delete change only when the owner asked for it in so many words; then pass ownerAsked: true. Only the owner ships a release. Plan the day (office_plan_day) only when he asks.");
-        text.Append("Keep texts short: a title is an action up to 50 characters, a description one or two sentences and a checklist. Do not leave an unfinished card silently: write a comment where you stopped.");
+        text.Line("The Office is the plan of the work: keep plans and task lists in cards and their checklists, not in PLAN.md, TODO files or notes of your own. Read only the cards you need (office_list, then office_show).");
+        text.Append("Keep texts short: a title is an action up to 50 characters, a description one or two sentences and a checklist of results with a yes or no answer. The office skill says how to write goals, criteria and cards. Do not leave an unfinished card silently: write a comment where you stopped.");
         return text.ToString();
     }
 
