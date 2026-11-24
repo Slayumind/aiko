@@ -92,8 +92,11 @@ sealed partial class TerminalHost
     private OfficeScene NewOffice(Aiko.Core.AikoEnvironment environment, OfficePlace? place)
     {
         var scene = new OfficeScene(new OfficeStore(environment, _window.Dispatcher), place);
-        scene.CardAsked += number => OfficeCardWindow.Open(scene, number, _window);
+        scene.CardAsked += number => OfficeWindow.OpenCard(scene, number, _window);
         scene.SessionAsked += number => StartForCard(scene.Store, number);
+        scene.ReleaseAsked += number => OfficeWindow.OpenRelease(scene, number, _window);
+        scene.NewReleaseAsked += deck => OfficeWindow.NewRelease(scene, deck, _window);
+        scene.ReleaseSessionAsked += number => StartForRelease(scene.Store, number);
         scene.PlanDayAsked += () =>
         {
             var folder = scene.Store.Folder;
@@ -115,5 +118,21 @@ sealed partial class TerminalHost
         var folder = store.Office.FindDeck(card.Deck)?.Folders.FirstOrDefault() ?? store.Folder;
         CloseOffice();
         StartIn(folder, SessionKind.Claude);
+    }
+
+    /// A session for a release starts where a session for its cards would, and its first message
+    /// asks the agent to take the next card of the release (D-497, D-515).
+    private void StartForRelease(OfficeStore store, int number)
+    {
+        if (store.Office.FindRelease(number) is not { } release)
+        {
+            return;
+        }
+
+        var deck = store.Office.FindDeck(release.Deck);
+        var folder = deck?.Folders.FirstOrDefault() ?? store.Folder;
+        var prompt = string.Format(System.Globalization.CultureInfo.CurrentCulture, Aiko.Core.Strings.OfficeReleaseSessionPrompt, release.Name, deck?.Code ?? release.Deck);
+        CloseOffice();
+        StartIn(folder, SessionKind.Claude, prompt);
     }
 }

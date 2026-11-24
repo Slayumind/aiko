@@ -1,0 +1,31 @@
+{
+  "comment": "A release ships, or a goal is reached, only when every criterion is ticked: open is the number of criteria without a tick, and the refusal names it (D-515, as D-480 for a card). A release without criteria ships. Deleting a release keeps its cards in the deck without a release; a session link to the release goes, and a link that also names a card keeps the card.",
+  "ship": [
+    { "criteria": [], "ships": true, "open": 0 },
+    { "criteria": [true, true], "ships": true, "open": 0 },
+    { "criteria": [true, false], "ships": false, "open": 1 },
+    { "criteria": [false, false, false], "ships": false, "open": 3 }
+  ],
+  "delete": {
+    "cards": [
+      { "number": 1, "release": 7 },
+      { "number": 2, "release": 7 },
+      { "number": 3, "release": 8 }
+    ],
+    "sessions": [
+      { "session": "a", "release": 7, "card": null },
+      { "session": "b", "release": 7, "card": 2 },
+      { "session": "c", "release": 8, "card": null }
+    ],
+    "release": 7,
+    "cardsAfter": [
+      { "number": 1, "release": null },
+      { "number": 2, "release": null },
+      { "number": 3, "release": 8 }
+    ],
+    "sessionsAfter": [
+      { "session": "b", "release": null, "card": 2 },
+      { "session": "c", "release": 8, "card": null }
+    ]
+  }
+}

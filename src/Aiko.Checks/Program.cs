@@ -80,6 +80,13 @@ static class Program
             return;
         }
 
+        // The window of one release, or of a new one, from an Office folder (OfficeReleaseSnapshot).
+        if (args is ["--snapshot-office-release", ..])
+        {
+            Environment.Exit(OfficeReleaseSnapshot.Run(args));
+            return;
+        }
+
         // One screen of the Office from an Office folder (OfficeSnapshot).
         if (args is ["--snapshot-office", ..])
         {

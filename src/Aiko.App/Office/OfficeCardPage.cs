@@ -15,7 +15,7 @@ namespace Aiko.App;
 /// the description with its checklist (D-480, D-493); the comments and the field of a new one. The
 /// actions are icons in the bar: done, focus for today, a session for the card, archive, delete
 /// (D-481). It draws itself again when the Office changes, also when an agent edits the card.
-sealed class OfficeCardPage : Grid
+sealed class OfficeCardPage : Grid, IOfficePage
 {
     public const double BarHeight = 38;
 
@@ -25,15 +25,15 @@ sealed class OfficeCardPage : Grid
 
     private readonly Border _bar = new();
     private readonly ScrollViewer _scroll = new() { Style = OfficeParts.StyleOf("QuietScroll"), Focusable = false };
-    private readonly TextBox _title = BareField("TextTitle", "Ink", FontWeights.Medium);
+    private readonly TextBox _title = OfficeFields.Bare("TextTitle", "Ink", FontWeights.Medium);
     private readonly Border _chips = new();
     private readonly Border _note = new();
-    private readonly TextBox _description = BareField("TextBody", "Muted", FontWeights.Normal);
+    private readonly TextBox _description = OfficeFields.Bare("TextBody", "Muted", FontWeights.Normal);
     private readonly Border _repeat = new();
     private readonly Border _checklist = new();
-    private readonly TextBox _newItem = BareField("TextBody", "Ink", FontWeights.Normal);
+    private readonly TextBox _newItem = OfficeFields.Bare("TextBody", "Ink", FontWeights.Normal);
     private readonly Border _comments = new();
-    private readonly TextBox _comment = BareField("TextBody", "Ink", FontWeights.Normal);
+    private readonly TextBox _comment = OfficeFields.Bare("TextBody", "Ink", FontWeights.Normal);
     private readonly Grid _dialogLayer = new() { Visibility = Visibility.Collapsed };
 
     private OfficeCard? _card;
@@ -69,6 +69,8 @@ sealed class OfficeCardPage : Grid
     }
 
     private OfficeStore Store => _scene.Store;
+
+    public string WindowTitle => _card?.Title ?? "";
 
     /// Esc closes the question first, then gives the window back to close.
     public bool CloseQuestion()
@@ -133,7 +135,7 @@ sealed class OfficeCardPage : Grid
     {
         var body = new StackPanel { Margin = new Thickness(22, 18, 22, 18) };
         body.Children.Add(_title);
-        foreach (var part in new FrameworkElement[] { _chips, _note, Placeholder(_description, Strings.OfficeCardDescription), _repeat, _checklist })
+        foreach (var part in new FrameworkElement[] { _chips, _note, OfficeFields.Placeholder(_description, Strings.OfficeCardDescription), _repeat, _checklist })
         {
             body.Children.Add(part);
         }
@@ -249,37 +251,13 @@ sealed class OfficeCardPage : Grid
         return chips;
     }
 
-    /// A chip of a property: its name in quiet words and its value; a click opens its list.
-    private Grid Chip(string key, string value, bool quiet, string? icon, Func<FrameworkElement, UIElement[]> choices)
-    {
-        var content = new StackPanel { Orientation = Orientation.Horizontal };
-        content.Children.Add(Mono(key, "QuietText"));
-        if (icon is not null)
-        {
-            var glyph = Glyph.Draw(icon, GlyphSize.Small, "Ink");
-            glyph.Margin = new Thickness(6, 0, 0, 0);
-            content.Children.Add(glyph);
-        }
-
-        var words = Mono(value, quiet ? "QuietText" : "Ink");
-        words.Margin = new Thickness(icon is null ? 6 : 4, 0, 0, 0);
-        content.Children.Add(words);
-
-        var hover = new Border { Background = Tokens.Brush("HoverLayer"), Opacity = 0 };
-        var chip = new Grid { Margin = new Thickness(0, 0, 8, 8), Cursor = Cursors.Hand };
-        chip.Children.Add(OfficeLook.Chip(content));
-        chip.Children.Add(hover);
-        chip.MouseEnter += (_, _) => hover.Opacity = 1;
-        chip.MouseLeave += (_, _) => hover.Opacity = 0;
-        chip.MouseLeftButtonUp += (_, _) =>
+    /// A chip of a property; the list it opens closes on the next change.
+    private Grid Chip(string key, string value, bool quiet, string? icon, Func<FrameworkElement, UIElement[]> choices) =>
+        OfficeFields.Chip(key, value, quiet, icon, choices, list =>
         {
             CloseList();
-            _list = OfficeParts.ChoiceList(chip, choices(chip));
-            PopupZoom.Fit(_list);
-            _list.IsOpen = true;
-        };
-        return chip;
-    }
+            _list = list;
+        });
 
     /// The text of the description without its checklist lines: those are drawn as the checklist.
     private static string Prose(string description) =>
@@ -344,58 +322,17 @@ sealed class OfficeCardPage : Grid
         return list;
     }
 
-    private FrameworkElement ItemRow(Aiko.Core.Office.ChecklistItem item)
-    {
-        var mark = Text(item.Done ? "[x] " : "[ ] ", "TextBody", item.Done ? "Positive" : "QuietText", FontWeights.Normal);
-        mark.VerticalAlignment = VerticalAlignment.Top;
-        var text = Text(item.Text, "TextBody", item.Done ? "Muted" : "Ink", FontWeights.Normal);
-        text.TextWrapping = TextWrapping.Wrap;
-        text.VerticalAlignment = VerticalAlignment.Top;
-
-        var cross = OfficeHeader.Action("cross", Strings.OfficeChecklistDelete, () => Do(o => OfficeCards.RemoveChecklistItem(o, _number, item.Index)), "Destructive", "QuietText", width: 24, height: 20);
-        cross.Opacity = 0;
-        cross.VerticalAlignment = VerticalAlignment.Top;
-        cross.Margin = new Thickness(0, 0, 3, 0);
-
-        var line = new DockPanel { LastChildFill = true };
-        DockPanel.SetDock(cross, Dock.Right);
-        line.Children.Add(cross);
-        DockPanel.SetDock(mark, Dock.Left);
-        line.Children.Add(mark);
-        line.Children.Add(text);
-
-        var row = new Border { Padding = new Thickness(6, 1, 0, 1), Background = Brushes.Transparent, Cursor = Cursors.Hand, Child = line };
-        row.MouseEnter += (_, _) =>
-        {
-            row.Background = Tokens.Brush("Raised");
-            cross.Opacity = 1;
-        };
-        row.MouseLeave += (_, _) =>
-        {
-            row.Background = Brushes.Transparent;
-            cross.Opacity = 0;
-        };
-        row.MouseLeftButtonUp += (_, e) =>
-        {
-            if (!cross.IsMouseOver)
-            {
-                Do(o => OfficeCards.SetChecklistItem(o, _number, item.Index, !item.Done));
-            }
-        };
-        return row;
-    }
+    private FrameworkElement ItemRow(Aiko.Core.Office.ChecklistItem item) =>
+        OfficeFields.TickRow(
+            item.Done,
+            item.Text,
+            () => Do(o => OfficeCards.SetChecklistItem(o, _number, item.Index, !item.Done)),
+            () => Do(o => OfficeCards.RemoveChecklistItem(o, _number, item.Index)),
+            Strings.OfficeChecklistDelete);
 
     /// The field of a new item at the end of the checklist: "[ ]" and the words; Enter adds it.
-    private FrameworkElement NewItemRow()
-    {
-        var mark = Text("[ ] ", "TextBody", "QuietText", FontWeights.Normal);
-        mark.VerticalAlignment = VerticalAlignment.Top;
-        var line = new DockPanel { LastChildFill = true };
-        DockPanel.SetDock(mark, Dock.Left);
-        line.Children.Add(mark);
-        line.Children.Add(Placeholder(_newItem, Strings.OfficeChecklistNew));
-        return new Border { Padding = new Thickness(6, 1, 0, 1), Child = line };
-    }
+    private FrameworkElement NewItemRow() =>
+        OfficeFields.NewTickRow(_newItem, Strings.OfficeChecklistNew, text => Do(o => OfficeCards.AddChecklistItem(o, _number, text)));
 
     private FrameworkElement? Comments(OfficeCard card)
     {
@@ -433,7 +370,7 @@ sealed class OfficeCardPage : Grid
         var row = new DockPanel { LastChildFill = true };
         DockPanel.SetDock(send, Dock.Right);
         row.Children.Add(send);
-        row.Children.Add(Placeholder(_comment, Strings.OfficeCommentField));
+        row.Children.Add(OfficeFields.Placeholder(_comment, Strings.OfficeCommentField));
         return new PixelBorder
         {
             BorderBrush = Tokens.Brush("Hairline"),
@@ -445,22 +382,7 @@ sealed class OfficeCardPage : Grid
 
     private void WireFields()
     {
-        _title.AcceptsReturn = false;
-        _title.KeyDown += (_, e) =>
-        {
-            if (e.Key == Key.Enter)
-            {
-                e.Handled = true;
-                SaveTitle();
-                Keyboard.ClearFocus();
-            }
-            else if (e.Key == Key.Escape && _card is not null && _title.Text != _card.Title)
-            {
-                e.Handled = true;
-                _title.Text = _card.Title;
-            }
-        };
-        _title.LostKeyboardFocus += (_, _) => SaveTitle();
+        OfficeFields.SaveOnLeave(_title, () => _card?.Title ?? "", title => Do(o => OfficeCards.Edit(o, _number, title: title)));
 
         _description.AcceptsReturn = true;
         _description.KeyDown += (_, e) =>
@@ -472,22 +394,6 @@ sealed class OfficeCardPage : Grid
             }
         };
         _description.LostKeyboardFocus += (_, _) => SaveDescription();
-
-        _newItem.KeyDown += (_, e) =>
-        {
-            if (e.Key == Key.Enter && _newItem.Text.Trim().Length > 0)
-            {
-                e.Handled = true;
-                var text = _newItem.Text;
-                _newItem.Text = "";
-                Do(o => OfficeCards.AddChecklistItem(o, _number, text));
-            }
-            else if (e.Key == Key.Escape && _newItem.Text.Length > 0)
-            {
-                e.Handled = true;
-                _newItem.Text = "";
-            }
-        };
 
         // Enter sends; Shift+Enter starts a new line of the comment.
         _comment.AcceptsReturn = true;
@@ -504,22 +410,6 @@ sealed class OfficeCardPage : Grid
                 _comment.Text = "";
             }
         };
-    }
-
-    private void SaveTitle()
-    {
-        if (_card is null || _title.Text.Trim() == _card.Title)
-        {
-            return;
-        }
-
-        if (_title.Text.Trim().Length == 0)
-        {
-            _title.Text = _card.Title;
-            return;
-        }
-
-        Do(o => OfficeCards.Edit(o, _number, title: _title.Text));
     }
 
     private void SaveDescription()
@@ -554,8 +444,7 @@ sealed class OfficeCardPage : Grid
         }
     }
 
-    /// The question before a card goes for good, in the look of the archive's question: a panel
-    /// over the window without a dark layer, the buttons in words (D-485).
+    /// The question before a card goes for good (D-485).
     private void AskDelete()
     {
         if (_card is not { } card)
@@ -564,46 +453,11 @@ sealed class OfficeCardPage : Grid
         }
 
         var deck = Store.Office.FindDeck(card.Deck);
-        var body = Text(
-            deck is null
-                ? string.Format(CultureInfo.CurrentCulture, Strings.OfficeCardDeleteBodyInbox, card.Title)
-                : string.Format(CultureInfo.CurrentCulture, Strings.OfficeCardDeleteBody, card.Title, deck.Name),
-            "TextBody",
-            "Muted",
-            FontWeights.Normal);
-        body.TextWrapping = TextWrapping.Wrap;
-        body.Margin = new Thickness(0, 10, 0, 0);
-
-        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 16, 0, 0) };
-        buttons.Children.Add(Flat(Strings.Cancel, () => CloseQuestion(), ghost: false));
-        var delete = Flat(Strings.OfficeDelete, Delete, ghost: false, danger: true);
-        delete.Margin = new Thickness(8, 0, 0, 0);
-        buttons.Children.Add(delete);
-
-        var content = new StackPanel();
-        content.Children.Add(Text(Strings.OfficeCardDeleteTitle, "TextBody", "Ink", FontWeights.Medium));
-        content.Children.Add(body);
-        content.Children.Add(buttons);
-
-        var panel = new FloatingPanel
-        {
-            Width = 420,
-            Padding = new Thickness(20, 18, 20, 16),
-            Margin = new Thickness(0, 120, 0, 0),
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Top,
-            Child = content,
-        };
-        _dialogLayer.Children.Clear();
-
-        // A click beside the panel goes nowhere: the question waits for its answer or Esc.
-        _dialogLayer.Background = Brushes.Transparent;
-        _dialogLayer.Children.Add(panel);
-        _dialogLayer.Visibility = Visibility.Visible;
-        Motion.PopIn(panel, above: false);
-        buttons.Children[0].Focus();
+        var body = deck is null
+            ? string.Format(CultureInfo.CurrentCulture, Strings.OfficeCardDeleteBodyInbox, card.Title)
+            : string.Format(CultureInfo.CurrentCulture, Strings.OfficeCardDeleteBody, card.Title, deck.Name);
+        OfficeFields.Ask(_dialogLayer, Strings.OfficeCardDeleteTitle, body, Strings.OfficeDelete, Delete, () => CloseQuestion());
     }
-
     private void Delete()
     {
         CloseQuestion();
@@ -634,41 +488,5 @@ sealed class OfficeCardPage : Grid
             _list.IsOpen = false;
             _list = null;
         }
-    }
-
-    /// A text field without a frame that looks like the text around it.
-    private static TextBox BareField(string size, string tone, FontWeight weight) => new()
-    {
-        FontFamily = Tokens.Mono,
-        FontSize = Tokens.Get<double>(size),
-        FontWeight = weight,
-        Foreground = Tokens.Brush(tone),
-        CaretBrush = Tokens.Brush("Ink"),
-        Background = Brushes.Transparent,
-        BorderThickness = new Thickness(0),
-        Padding = new Thickness(0),
-        TextWrapping = TextWrapping.Wrap,
-        FocusVisualStyle = null,
-    };
-
-    /// A field with quiet words in it while it is empty.
-    private static FrameworkElement Placeholder(TextBox field, string words)
-    {
-        var hint = new TextBlock
-        {
-            Text = words,
-            FontFamily = Tokens.Mono,
-            FontSize = field.FontSize,
-            Foreground = Tokens.Brush("QuietText"),
-            IsHitTestVisible = false,
-            Margin = new Thickness(2, 0, 0, 0),
-        };
-        void Show() => hint.Visibility = field.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
-        field.TextChanged += (_, _) => Show();
-        Show();
-        var grid = new Grid();
-        grid.Children.Add(field);
-        grid.Children.Add(hint);
-        return grid;
     }
 }

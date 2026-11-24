@@ -3824,7 +3824,7 @@
     ]
   ],
   [
-    "OfficeNewDeckCreate",
+    "Create",
     [
       "Create",
       "Создать"
@@ -3863,6 +3863,265 @@
     [
       "Code {0} stays: the numbers of the cards are made with it.",
       "Код {0} не меняется: на нём держатся номера карточек."
+    ]
+  ],
+  [
+    "OfficeShipRefused",
+    [
+      "Ship when every criterion is ticked. {0} left: tick them or delete them.",
+      "Выпуск — когда отмечены все критерии. Осталось: {0}. Отметь их или удали."
+    ]
+  ],
+  [
+    "OfficeReachRefused",
+    [
+      "The goal is reached when every criterion is ticked. {0} left: tick them or delete them.",
+      "Цель достигнута — когда отмечены все критерии. Осталось: {0}. Отметь их или удали."
+    ]
+  ],
+  [
+    "OfficeReleaseShipTip",
+    [
+      "Ship",
+      "Выпустить"
+    ]
+  ],
+  [
+    "OfficeGoalReachTip",
+    [
+      "Goal reached",
+      "Цель достигнута"
+    ]
+  ],
+  [
+    "OfficeReleaseFocusTip",
+    [
+      "Whole release in focus for today",
+      "Весь релиз в фокус на сегодня"
+    ]
+  ],
+  [
+    "OfficeGoalFocusTip",
+    [
+      "Whole goal in focus for today",
+      "Всю цель в фокус на сегодня"
+    ]
+  ],
+  [
+    "OfficeReleaseSessionTip",
+    [
+      "Start a session for this release",
+      "Начать сессию по релизу"
+    ]
+  ],
+  [
+    "OfficeGoalSessionTip",
+    [
+      "Start a session for this goal",
+      "Начать сессию по цели"
+    ]
+  ],
+  [
+    "OfficeReleaseSessionPrompt",
+    [
+      "Let's work on “{0}” of the deck {1}: take its next card.",
+      "Работаем над «{0}» колоды {1}: возьми следующую карточку."
+    ]
+  ],
+  [
+    "OfficeReleaseDeleteTip",
+    [
+      "Delete the release",
+      "Удалить релиз"
+    ]
+  ],
+  [
+    "OfficeGoalDeleteTip",
+    [
+      "Delete the goal",
+      "Удалить цель"
+    ]
+  ],
+  [
+    "OfficeReleaseDeleteTitle",
+    [
+      "Delete this release?",
+      "Удалить релиз?"
+    ]
+  ],
+  [
+    "OfficeGoalDeleteTitle",
+    [
+      "Delete this goal?",
+      "Удалить цель?"
+    ]
+  ],
+  [
+    "OfficeReleaseDeleteBody",
+    [
+      "“{0}” goes away. Its cards stay in the deck without a release.",
+      "«{0}» удалится. Его карточки останутся в колоде без релиза."
+    ]
+  ],
+  [
+    "OfficeGoalDeleteBody",
+    [
+      "“{0}” goes away. Its cards stay in the deck without a goal.",
+      "«{0}» удалится. Её карточки останутся в колоде без цели."
+    ]
+  ],
+  [
+    "OfficeReleaseWord",
+    [
+      "release",
+      "релиз"
+    ]
+  ],
+  [
+    "OfficeNewRelease",
+    [
+      "New release",
+      "Новый релиз"
+    ]
+  ],
+  [
+    "OfficeNewGoal",
+    [
+      "New goal",
+      "Новая цель"
+    ]
+  ],
+  [
+    "OfficeChipDeck",
+    [
+      "deck",
+      "колода"
+    ]
+  ],
+  [
+    "OfficeChipMonth",
+    [
+      "month",
+      "месяц"
+    ]
+  ],
+  [
+    "OfficeChipCards",
+    [
+      "cards",
+      "карточки"
+    ]
+  ],
+  [
+    "OfficeChipChoose",
+    [
+      "choose",
+      "выбрать"
+    ]
+  ],
+  [
+    "OfficeOf",
+    [
+      "{0} of {1}",
+      "{0} из {1}"
+    ]
+  ],
+  [
+    "OfficeCriteriaCount",
+    [
+      "criteria {0} of {1}",
+      "критерии {0} из {1}"
+    ]
+  ],
+  [
+    "OfficeCriterionNew",
+    [
+      "New criterion",
+      "Новый критерий"
+    ]
+  ],
+  [
+    "OfficeCriterionDelete",
+    [
+      "Delete criterion",
+      "Удалить критерий"
+    ]
+  ],
+  [
+    "OfficeReleaseCardsCount",
+    [
+      "cards · {0}",
+      "карточки · {0}"
+    ]
+  ],
+  [
+    "OfficeReleaseNewCard",
+    [
+      "New card in this release",
+      "Новая карточка в релизе"
+    ]
+  ],
+  [
+    "OfficeGoalNewCard",
+    [
+      "New card for this goal",
+      "Новая карточка для цели"
+    ]
+  ],
+  [
+    "OfficeReleaseName",
+    [
+      "Release name",
+      "Название релиза"
+    ]
+  ],
+  [
+    "OfficeGoalName",
+    [
+      "Goal name",
+      "Название цели"
+    ]
+  ],
+  [
+    "OfficeReleaseGoalHint",
+    [
+      "Goal: what changes when the release is out",
+      "Цель: что изменится, когда релиз выйдет"
+    ]
+  ],
+  [
+    "OfficeGoalGoalHint",
+    [
+      "What changes when the goal is reached",
+      "Что изменится, когда цель будет достигнута"
+    ]
+  ],
+  [
+    "OfficeShipped",
+    [
+      "shipped",
+      "выпущен"
+    ]
+  ],
+  [
+    "OfficeReached",
+    [
+      "reached",
+      "достигнута"
+    ]
+  ],
+  [
+    "OfficeOpenRelease",
+    [
+      "Open “{0}”",
+      "Открыть «{0}»"
+    ]
+  ],
+  [
+    "OfficeReleaseNoDeck",
+    [
+      "Choose a deck first.",
+      "Сначала выбери колоду."
     ]
   ],
   [

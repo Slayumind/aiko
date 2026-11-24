@@ -204,6 +204,8 @@ public static class OfficeWords
             "Refused: only the owner decides this (D-469). Ask him. If he asked for exactly this change in so many words, call again with ownerAsked: true.",
         OfficeRefusal.OpenChecklist =>
             $"Refused: {what ?? "the card"} has {count} open checklist item{(count == 1 ? "" : "s")}. Tick each one or remove it with office_check, then mark the card done (D-480).",
+        OfficeRefusal.OpenCriteria =>
+            $"Refused: {what ?? "the release"} has {count} criteri{(count == 1 ? "on" : "a")} without a tick. It ships only with every criterion ticked (D-515).",
         OfficeRefusal.EmptyTitle => "Refused: the text is empty.",
         OfficeRefusal.OtherDeck => "Refused: the release belongs to another deck than the card.",
         OfficeRefusal.Shipped => "Refused: this release is shipped or this goal reached. It takes no changes.",

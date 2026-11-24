@@ -179,7 +179,7 @@ sealed class OfficeNewDeckPanel : FloatingPanel
         var cancel = Flat(Strings.Cancel, () => Closed?.Invoke(), ghost: false);
         cancel.Margin = new Thickness(0, 0, 8, 0);
         row.Children.Add(cancel);
-        row.Children.Add(Flat(_editing is null ? Strings.OfficeNewDeckCreate : Strings.Save, Create, ghost: false, main: true));
+        row.Children.Add(Flat(_editing is null ? Strings.Create : Strings.Save, Create, ghost: false, main: true));
         return row;
     }
 

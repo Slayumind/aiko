@@ -109,7 +109,7 @@ static class OfficeSnapshot
                 field.Text = name;
             }
 
-            DependencyObject? create = Find<TextBlock>(frame, t => t.Text == Strings.OfficeNewDeckCreate);
+            DependencyObject? create = Find<TextBlock>(frame, t => t.Text == Strings.Create);
             while (create is not null and not Button)
             {
                 create = VisualTreeHelper.GetParent(create);
