@@ -101,8 +101,10 @@ public enum OfficeServer {
 
     /// The answer to a tool call that failed in a way nobody foresaw: the server goes on with the
     /// next call.
+    public static let failedText = "Aiko could not answer this call. Nothing was changed. Try again, or tell the owner if it fails again."
+
     public static func failedReply(_ line: String) -> String? {
-        McpWire.toolFailure(line, "Aiko could not answer this call. Nothing was changed. Try again, or tell the owner if it fails again.")
+        McpWire.toolFailure(line, failedText)
     }
 
     /// The answer to a tool call while an Office file could not be read as an Office. The file is

@@ -14,7 +14,7 @@ enum Control {
     static func sectionLabel(_ text: String) -> some View {
         Text(text)
             .font(Theme.mono(Theme.textTiny))
-            .foregroundStyle(Theme.muted)
+            .foregroundStyle(Theme.quietText)
     }
 
     static func rowName(_ text: String) -> some View {

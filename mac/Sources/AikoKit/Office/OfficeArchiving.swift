@@ -28,7 +28,8 @@ public enum OfficeArchiving {
         var archived: [OfficeCard] = []
         var seen: Set<Int> = []
         for number in numbers where seen.insert(number).inserted {
-            archived.append(office.findCard(number)!.with {
+            guard let card = office.findCard(number) else { continue }
+            archived.append(card.with {
                 $0.archivedAt = now
                 $0.focus = nil
             })
