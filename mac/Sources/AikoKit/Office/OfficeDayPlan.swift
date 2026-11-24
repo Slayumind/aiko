@@ -98,7 +98,7 @@ public enum OfficeDayPlan {
 
         let promised = free
             .filter { $0.focus == nil && $0.status == .todo && promisedRank($0) != nil }
-            .stableSorted { (promisedRank($0)!, $0.position, $0.number) < (promisedRank($1)!, $1.position, $1.number) }
+            .stableSorted { (promisedRank($0) ?? Int.max, $0.position, $0.number) < (promisedRank($1) ?? Int.max, $1.position, $1.number) }
 
         let todo = free
             .filter { $0.focus == nil && $0.status == .todo && promisedRank($0) == nil }

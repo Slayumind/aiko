@@ -119,7 +119,7 @@ public enum OfficeSessions {
 
     /// In focus first, by its list and its place there, then To do before Backlog, then the column.
     private static func order(_ card: OfficeCard) -> (Int, Int, Int, Int, Double) {
-        let list = FocusList.allCases.firstIndex(of: card.focus?.list ?? .week)!
+        let list = (card.focus?.list ?? .week).rank
         return (card.focus == nil ? 1 : 0, list, card.focus?.order ?? 0, card.status == .todo ? 0 : 1, card.position)
     }
 

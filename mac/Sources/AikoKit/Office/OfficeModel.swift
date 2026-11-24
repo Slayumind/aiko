@@ -40,7 +40,16 @@ public enum FocusList: String, Sendable, CaseIterable, Comparable {
     case week = "Week"
 
     public static func < (left: FocusList, right: FocusList) -> Bool {
-        allCases.firstIndex(of: left)! < allCases.firstIndex(of: right)!
+        left.rank < right.rank
+    }
+
+    /// The place of the list in the order Today, Tomorrow, later this week.
+    public var rank: Int {
+        switch self {
+        case .today: 0
+        case .tomorrow: 1
+        case .week: 2
+        }
     }
 }
 
