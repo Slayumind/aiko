@@ -4,7 +4,7 @@ import SwiftUI
 
 /// The thin frame around the terminal, the twin of _terminalFrame in TerminalPanel.Signal.cs: the
 /// name of the session in a gap of the top line, and at its right end the state of the session, or
-/// the limit when it is near its end (D-452). The terminal itself is AppKit and stands in the room
+/// the limit when it is near its end (D-452), or the release or card the session works on (D-497). The terminal itself is AppKit and stands in the room
 /// the host leaves inside this frame.
 struct TerminalFrameView: View {
     @ObservedObject var state: TerminalState
@@ -28,12 +28,12 @@ struct TerminalFrameView: View {
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .frame(maxWidth: 360, alignment: .leading)
+                    .allowsHitTesting(false)
             } aside: {
                 aside(row)
             } content: {
-                Color.clear
+                Color.clear.allowsHitTesting(false)
             }
-            .allowsHitTesting(false)
         }
     }
 
@@ -47,10 +47,56 @@ struct TerminalFrameView: View {
     @ViewBuilder private func aside(_ row: SessionRow) -> some View {
         let tab = state.tabs.first(where: \.selected)
         let signal = WindowSignals.of(state.groups.flatMap { $0.rows.map(\.state) }, limit: tab?.tone ?? .unknown)
+        // A limit near its end comes first; then the release or card the session works on, which
+        // stands in place of the state mark the list already shows (D-497).
         if signal == .limitNearEnd && row.state != .waiting {
             StatusMark(look: .limitNearEnd, word: Strings.format(Strings.terminalLimitMark, tab?.percent ?? 0))
+                .allowsHitTesting(false)
+        } else if let office = state.officeLine {
+            OfficeLineLabel(line: office.line, deck: office.deck, open: { state.onOfficeLineOpen?() }, unlink: { state.onOfficeLineUnlink?() })
         } else if let look = StatusLook(row.state) {
-            StatusMark(look: look)
+            StatusMark(look: look).allowsHitTesting(false)
         }
+    }
+}
+
+/// The release or lone card at the right of the terminal's top line: the deck icon, the name, for a
+/// release how many of its cards are done in quiet words, and a cross that unlinks the session. The
+/// name opens the window of the release or the card (D-497, D-498, D-515).
+struct OfficeLineLabel: View {
+    let line: SessionLine
+    let deck: OfficeDeck?
+    let open: () -> Void
+    let unlink: () -> Void
+
+    @State private var overName = false
+    @State private var overCross = false
+
+    var body: some View {
+        HStack(spacing: 0) {
+            OfficeLook.deckIcon(deck, .small).padding(.trailing, 6)
+            Text(line.name)
+                .foregroundStyle(Theme.ink)
+                .underline(overName)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .frame(maxWidth: 300, alignment: .leading)
+                .contentShape(Rectangle())
+                .onHover { overName = $0 }
+                .onTapGesture(perform: open)
+                .tip(line.release != nil ? Strings.format(Strings.officeOpenRelease, line.name) : Strings.officeOpenCardTip)
+            if line.release != nil {
+                Text(" · " + Strings.format(Strings.officeTerminalProgress, line.done, line.all))
+                    .foregroundStyle(Theme.quietText)
+                    .lineLimit(1)
+            }
+            Glyph("cross", .small, overCross ? Theme.ink : Theme.quietText)
+                .padding(.leading, 8)
+                .contentShape(Rectangle())
+                .onHover { overCross = $0 }
+                .onTapGesture(perform: unlink)
+                .tip(Strings.officeUnlinkTip)
+        }
+        .font(Theme.mono(Theme.textBody))
     }
 }

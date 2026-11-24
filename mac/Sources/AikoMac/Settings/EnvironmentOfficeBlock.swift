@@ -1,0 +1,246 @@
+import AikoKit
+import SwiftUI
+
+/// The Office folder in the list of bound folders: first, with the chip «Office» and no cross: Aiko
+/// made it, and it cannot be unbound (D-496).
+struct OfficeFolderRow: View {
+    let path: String
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(path)
+                .font(Theme.mono(Theme.textTiny))
+                .foregroundStyle(Theme.ink)
+                .lineLimit(1)
+                .truncationMode(.tail)
+            OfficeChip(text: Strings.office)
+        }
+        .frame(height: 28)
+        .padding(EdgeInsets(top: 4, leading: 10, bottom: 4, trailing: 4))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.hoverLayer)
+        .tip(Strings.officeSettingsPinnedTip)
+    }
+}
+
+/// The Office of the environment on its settings page (D-491, D-496, D-499): the daily norm, and
+/// the daily copies with a way back to one. The twin of EnvironmentPage.Office.cs.
+struct EnvironmentOfficeBlock: View {
+    /// The copy of an Office folder a self test shows instead of the one of the environment.
+    @MainActor static var folderForCheck: String?
+
+    @ObservedObject var state: SettingsState
+    @StateObject private var store: OfficeStore
+
+    /// How many copies the list shows before "N more".
+    private static let copiesShown = 4
+
+    @State private var norm = ""
+    @State private var picked: OfficeBackup?
+    @State private var allCopies = false
+    @State private var backups: [OfficeBackup] = []
+    @FocusState private var typing: Bool
+
+    init(state: SettingsState, environment: AikoEnvironment, folder: String) {
+        self.state = state
+        _store = StateObject(wrappedValue: OfficeStore(environment: environment.name, folder: folder))
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Control.sectionLabel(Strings.officeSettingsSection).foregroundStyle(Theme.ink).padding(.bottom, 6)
+            Control.sectionLabel(Strings.officeSettingsNorm).padding(.bottom, 6)
+            HStack(spacing: 10) {
+                TextField("", text: $norm)
+                    .textFieldStyle(.plain)
+                    .font(Theme.mono(Theme.textBody))
+                    .foregroundStyle(Theme.ink)
+                    .multilineTextAlignment(.center)
+                    .focused($typing)
+                    .onSubmit(commitNorm)
+                    .onChange(of: typing) { _, now in if !now { commitNorm() } }
+                    .frame(width: 44, height: 28)
+                    .hairlineFrame(typing ? Theme.muted : Theme.hairline)
+                hint(normHint)
+            }
+
+            Control.sectionLabel(Strings.officeSettingsCopies).padding(.top, 16).padding(.bottom, 6)
+            hint(Strings.officeSettingsCopiesHint)
+            if backups.isEmpty {
+                hint(Strings.officeSettingsNoCopies).padding(.top, 8)
+            } else {
+                copies.padding(.top, 8)
+            }
+
+            RestoreButton(enabled: picked != nil, press: restorePicked)
+                .padding(.top, 8)
+                .tip(Strings.officeSettingsRestoreTip)
+
+            hint(Strings.format(Strings.officeSettingsArchive, OfficeLook.cards(store.book.archive.cards.count)))
+                .padding(.top, 8)
+        }
+        .onAppear {
+            norm = "\(store.office.dailyNorm)"
+            backups = store.backups()
+        }
+        .onChange(of: store.office.dailyNorm) { _, now in if !typing { norm = "\(now)" } }
+    }
+
+    private var copies: some View {
+        let shown = allCopies ? backups : Array(backups.prefix(Self.copiesShown))
+        return VStack(spacing: 0) {
+            ForEach(shown, id: \.officeName) { backup in
+                CopyRow(text: label(backup), cards: Self.cardsIn(store.folder, backup), chosen: backup == picked) {
+                    picked = backup
+                }
+            }
+            if !allCopies && backups.count > Self.copiesShown {
+                CopyRow(text: Strings.format(Strings.officeSettingsMore, backups.count - Self.copiesShown), cards: nil, chosen: false, quiet: true) {
+                    allCopies = true
+                }
+            }
+        }
+        .hairlineFrame()
+    }
+
+    /// "How many cards you take a day here", and with two environments the sum of both norms.
+    private var normHint: String {
+        let environments = state.environments.environments
+        guard environments.count > 1 else {
+            return Strings.officeSettingsNormHint
+        }
+
+        let both = store.office.dailyNorm + environments
+            .filter { $0.name != store.environment }
+            .compactMap(\.officeFolder)
+            .map(Self.normOf)
+            .reduce(0, +)
+        return Strings.officeSettingsNormHint + " " + Strings.format(Strings.officeSettingsNormBoth, both)
+    }
+
+    private func hint(_ text: String) -> some View {
+        Text(text)
+            .font(Theme.mono(Theme.textSmall))
+            .foregroundStyle(Theme.quietText)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// A number goes to the Office file, kept between 1 and the most; anything else puts the norm
+    /// back as it was.
+    private func commitNorm() {
+        if let typed = Int(norm.trimmingCharacters(in: .whitespaces)), typed != store.office.dailyNorm {
+            store.change { OfficeDay.setDailyNorm($0, typed) }
+        }
+        norm = "\(store.office.dailyNorm)"
+    }
+
+    /// Brings the picked copy back. The Office as it is now is copied first, so this can be undone
+    /// by the next copy in the list.
+    private func restorePicked() {
+        guard let backup = picked else { return }
+        let words = label(backup)
+        store.restore(backup)
+        Self.cardCounts.removeAll()
+        picked = nil
+        backups = store.backups()
+        state.note = Strings.format(Strings.officeSettingsRestored, words)
+    }
+
+    /// "today, 09:00", "yesterday, 9:00 am", "21 ноября, 09:00": the day of the copy and the time it
+    /// was made.
+    private func label(_ backup: OfficeBackup) -> String {
+        let russian = Strings.language == .russian
+        let time = OfficeDisk.madeAt(store.folder, backup).map { made in
+            let clock = DateFormatter()
+            clock.locale = OfficeDates.locale(Strings.language)
+            clock.dateFormat = russian ? "HH:mm" : "h:mm a"
+            return clock.string(from: made).lowercased()
+        }
+
+        let today = OfficeStore.today
+        let day = backup.day == today ? Strings.officeTodayAt : backup.day == today.addingDays(-1) ? Strings.officeYesterday : nil
+        if let day {
+            return time.map { Strings.format(day, $0) }
+                ?? Strings.format(day, "").trimmingCharacters(in: CharacterSet(charactersIn: ", "))
+        }
+
+        let date = OfficeLook.day(backup.day, russian ? "d MMMM" : "MMMM d")
+        return time.map { date + ", " + $0 } ?? date
+    }
+
+    /// The number of cards in a copy, by its file: a copy never changes, so it is read once.
+    @MainActor private static var cardCounts: [String: Int] = [:]
+
+    private static func cardsIn(_ folder: String, _ backup: OfficeBackup) -> Int? {
+        let key = folder + "/" + backup.officeName
+        if let known = cardCounts[key] {
+            return known
+        }
+        let count = OfficeDisk.cardsIn(folder, backup)
+        cardCounts[key] = count
+        return count
+    }
+
+    private static func normOf(_ folder: String) -> Int {
+        (try? OfficeDisk.read(folder, OfficeStore.today))?.office.dailyNorm ?? OfficeData.defaultDailyNorm
+    }
+}
+
+/// One line of the list of copies: a light layer under the mouse, a raised one when chosen.
+private struct CopyRow: View {
+    let text: String
+    let cards: Int?
+    let chosen: Bool
+    var quiet = false
+    let pick: () -> Void
+
+    @State private var hovering = false
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(text)
+                .font(Theme.mono(Theme.textSmall))
+                .foregroundStyle(quiet ? Theme.quietText : chosen ? Theme.ink : Theme.muted)
+                .lineLimit(1)
+            Spacer(minLength: 0)
+            if let cards {
+                Text(OfficeLook.cards(cards))
+                    .font(Theme.mono(Theme.textTiny))
+                    .foregroundStyle(Theme.quietText)
+            }
+        }
+        .padding(EdgeInsets(top: 4, leading: 10, bottom: 4, trailing: 10))
+        .background(chosen ? Theme.raised : .clear)
+        .hoverLayer(hovering)
+        .contentShape(Rectangle())
+        .onHover { hovering = $0 }
+        .onTapGesture(perform: pick)
+    }
+}
+
+/// "Restore" with its icon, in the frame of a small button; quiet until a copy is picked.
+private struct RestoreButton: View {
+    let enabled: Bool
+    let press: () -> Void
+
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: { if enabled { press() } }) {
+            HStack(spacing: 8) {
+                Glyph("rotate-left", .small, enabled ? Theme.ink : Theme.quietText)
+                Text(Strings.officeSettingsRestore)
+                    .font(Theme.mono(Theme.textSmall))
+                    .foregroundStyle(enabled ? Theme.ink : Theme.quietText)
+            }
+            .padding(.horizontal, 10)
+            .frame(height: 28)
+            .hoverLayer(hovering)
+            .hairlineFrame()
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 && enabled }
+    }
+}

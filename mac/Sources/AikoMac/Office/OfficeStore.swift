@@ -24,6 +24,9 @@ final class OfficeStore: ObservableObject {
         self.environment = environment
         self.folder = folder
         book = OfficeBook(.empty, .empty)
+        // The copy of the day is made when the Office is first read that day, before anything
+        // can change it (D-499).
+        _ = guarded { try OfficeDisk.backup(folder, Self.today) }
         reload()
     }
 
@@ -60,6 +63,30 @@ final class OfficeStore: ObservableObject {
         }
         reload()
         return result ?? .refused(office, .notFound)
+    }
+
+    /// One change that moves cards between the Office and its archive.
+    @discardableResult
+    func changeBook(_ change: (OfficeBook) -> OfficeBookResult) -> OfficeBookResult {
+        let result = guarded {
+            try OfficeDisk.change(folder, Self.today) { book in
+                let changed = change(book)
+                return (changed.book, changed)
+            }
+        }
+        reload()
+        return result ?? OfficeBookResult(book, refusal: .notFound)
+    }
+
+    /// The daily copies of this Office, newest first.
+    func backups() -> [OfficeBackup] {
+        OfficeDisk.backups(folder)
+    }
+
+    /// Brings the Office back from a copy; the Office as it is now is copied first.
+    func restore(_ backup: OfficeBackup) {
+        _ = guarded { try OfficeDisk.restore(folder, backup, Self.today) }
+        reload()
     }
 
     /// Reads the files again; a screen is told only when something is different. A file that is
