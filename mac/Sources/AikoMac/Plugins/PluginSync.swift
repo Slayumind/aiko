@@ -368,7 +368,11 @@ enum PluginSync {
 
         let skillsChanged = SkillShelf.copyTo(Store.folders.marketplaceFolder)
         let path = Store.folders.marketplaceFile
-        let json = AikoMarketplace.json(command, skills: SkillShelf.shipped)
+        // The Office plugin comes from the bridge as the persona does (D-510). Without it the plan
+        // of plugins asked to install aiko-office from a marketplace that did not list it.
+        let json = AikoMarketplace.json(
+            command, skills: SkillShelf.shipped,
+            officeCommand: AikoMarketplace.officeCommand(.macOS, bridge, Store.folders))
         let before = read(path)
 
         guard before != json else {
