@@ -224,6 +224,18 @@ public class OfficeServerTests
         Assert.DoesNotContain("Note:", Text(reply));
     }
 
+    /// "inbox" names the cards without a deck in office_add as in office_list. The smoke test of
+    /// 2026-11-24 found it refused as an unknown deck.
+    [Fact]
+    public void Add_takes_inbox_as_the_cards_without_a_deck()
+    {
+        var reply = Call("office_add", """{"title":"Buy a cable","deck":"inbox"}""");
+
+        Assert.False(IsError(reply));
+        Assert.Null(reply.Book.Office.FindCard(4)!.Deck);
+        Assert.Contains("It went to the inbox.", Text(reply));
+    }
+
     /// The agent makes a duty that comes back, and changes or stops its repeat (D-471, D-507).
     [Fact]
     public void Add_and_edit_set_the_repeat_of_a_card()

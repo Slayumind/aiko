@@ -327,12 +327,15 @@ public static class OfficeTools
         var office = input.Book.Office;
         var title = args.Text("title") ?? "";
         var named = args.Text("deck");
-        if (named is not null && office.FindDeck(named) is null)
+
+        // "inbox" names the cards without a deck, as office_list reads it.
+        var inbox = named?.Trim().Equals("inbox", StringComparison.OrdinalIgnoreCase) == true;
+        if (named is not null && !inbox && office.FindDeck(named) is null)
         {
             return NoDeck(input, named);
         }
 
-        var deck = named is not null ? office.FindDeck(named)!.Code : OfficeRefs.DeckOfFolder(office, input.Folder)?.Code;
+        var deck = inbox ? null : named is not null ? office.FindDeck(named)!.Code : OfficeRefs.DeckOfFolder(office, input.Folder)?.Code;
         if (ParseType(args.Text("type")) is not { } type)
         {
             return Fail(input, "Unknown type. Use task, debt, idea or blocker.");
@@ -363,9 +366,9 @@ public static class OfficeTools
 
         var card = result.Office.FindCard(result.Number!.Value)!;
         var text = new StringBuilder($"Added {OfficeWords.CardLine(result.Office, card, input.Session)}.");
-        if (named is null)
+        if (named is null || inbox)
         {
-            text.Append(deck is null
+            text.Append(inbox ? " It went to the inbox." : deck is null
                 ? " It went to the inbox: no deck was named and this folder belongs to no deck."
                 : $" It went to {deck}, the deck of this folder.");
         }
