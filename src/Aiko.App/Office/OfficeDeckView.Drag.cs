@@ -162,7 +162,7 @@ sealed partial class OfficeDeckView
         {
             Width = face.ActualWidth,
             Height = face.ActualHeight,
-            Padding = new Thickness(16, 6, 16, 6),
+            Padding = OfficeParts.RowPadding,
             Background = Tokens.Brush("Raised"),
             RenderTransformOrigin = new Point(0.5, 0.5),
             RenderTransform = new RotateTransform(Motion.IsOn ? Tilt : 0),

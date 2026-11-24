@@ -21,7 +21,7 @@ sealed partial class OfficeDeckView : OfficeView
 
     private readonly DockPanel _root = new() { Background = Tokens.Brush("Background") };
     private readonly Border _header = new();
-    private readonly Grid _columns = new();
+    private readonly Grid _columns;
     private readonly Canvas _overlay = new() { IsHitTestVisible = false };
     private readonly Dictionary<CardStatus, Column> _lists = [];
 
@@ -40,25 +40,15 @@ sealed partial class OfficeDeckView : OfficeView
         Deck = deck;
         Release = release;
 
+        foreach (var status in Statuses)
+        {
+            _lists[status] = new Column(status);
+        }
+
+        _columns = OfficeParts.Columns([.. Statuses.Select(status => ((FrameworkElement)_lists[status].Root, 1.0))]);
         DockPanel.SetDock(_header, Dock.Top);
         _root.Children.Add(_header);
         _root.Children.Add(_columns);
-
-        for (var i = 0; i < Statuses.Length; i++)
-        {
-            _columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            var column = new Column(Statuses[i]);
-            Grid.SetColumn(column.Root, i);
-            _columns.Children.Add(column.Root);
-            _lists[Statuses[i]] = column;
-            if (i > 0)
-            {
-                // The line between two columns, on the left edge of the second.
-                var line = new Rule { Orientation = Orientation.Vertical, HorizontalAlignment = HorizontalAlignment.Left };
-                Grid.SetColumn(line, i);
-                _columns.Children.Add(line);
-            }
-        }
 
         Grid.SetColumnSpan(_overlay, Statuses.Length);
         _columns.Children.Add(_overlay);
@@ -114,7 +104,13 @@ sealed partial class OfficeDeckView : OfficeView
                 }
             }
 
-            _lists[status].Show(rows, groups.Sum(g => g.Cards.Count));
+            var total = groups.Sum(g => g.Cards.Count);
+            if (total == 0)
+            {
+                rows.Add(new BoardRow(BoardRowKind.Empty, status, null, null, () => OfficeParts.Empty(Strings.OfficeFocusEmpty)));
+            }
+
+            _lists[status].Show(rows, total);
         }
     }
 
@@ -139,21 +135,16 @@ sealed partial class OfficeDeckView : OfficeView
             left.Children.Add(new Border());
         }
 
-        var archive = OfficeHeader.Action("box", Strings.ArchiveTitle, () => Scene.Go(new OfficePlace(OfficePage.Archive)));
+        var archive = IconAction("box", Strings.ArchiveTitle, () => Scene.Go(new OfficePlace(OfficePage.Archive)));
         return deck is null
             ? OfficeHeader.Bar(left, archive)
-            : OfficeHeader.Bar(left, archive, OfficeHeader.Action("pencil", Strings.OfficeEditDeck, OpenPanel), OfficeHeader.Action("plus", Strings.OfficeNewCard, StartAdding));
+            : OfficeHeader.Bar(left, archive, IconAction("pencil", Strings.OfficeEditDeck, OpenPanel), IconAction("plus", Strings.OfficeNewCard, StartAdding));
     }
 
     /// The name of a release or a goal over its cards, and their number in this column. The name of
     /// a release opens its window (D-515).
     private FrameworkElement GroupRow(string name, bool goal, int count, int? release)
     {
-        var row = new DockPanel { LastChildFill = true, Margin = new Thickness(16, 10, 16, 3) };
-        var number = Mono(count.ToString(CultureInfo.CurrentCulture), "QuietText");
-        number.Margin = new Thickness(8, 0, 0, 0);
-        DockPanel.SetDock(number, Dock.Right);
-        row.Children.Add(number);
         var title = Mono(name, "Muted");
         title.TextTrimming = TextTrimming.CharacterEllipsis;
         if (release is { } releaseNumber)
@@ -168,8 +159,7 @@ sealed partial class OfficeDeckView : OfficeView
             };
         }
 
-        row.Children.Add(goal ? OfficeLook.WithChip(title, Strings.OfficeGoal) : title);
-        return row;
+        return OfficeParts.GroupHead(goal ? OfficeLook.WithChip(title, Strings.OfficeGoal) : title, count);
     }
 
     /// A card: its title, under it what kind it is when it is not a plain task, the blocker mark,
@@ -218,15 +208,7 @@ sealed partial class OfficeDeckView : OfficeView
             lines.Children.Add(session);
         }
 
-        var face = new Border
-        {
-            Padding = new Thickness(16, 6, 16, 6),
-            Background = Brushes.Transparent,
-            Cursor = Cursors.Hand,
-            Child = lines,
-        };
-        face.MouseEnter += (_, _) => face.Background = Tokens.Brush("Raised");
-        face.MouseLeave += (_, _) => face.Background = Brushes.Transparent;
+        var face = OfficeParts.Row(lines, OfficeParts.RowPadding);
         // The row a press starts a drag with; the check of the drag takes it from here too.
         face.Tag = row;
         face.PreviewMouseLeftButtonDown += (_, e) => Press(row, face, e);
@@ -256,9 +238,7 @@ sealed partial class OfficeDeckView : OfficeView
             var words = Text(Strings.OfficeNewCard, "TextBody", "QuietText", FontWeights.Normal);
             words.Margin = new Thickness(8, 0, 0, 0);
             row.Children.Add(words);
-            var face = new Border { Padding = new Thickness(16, 6, 16, 6), Background = Brushes.Transparent, Cursor = Cursors.Hand, Child = row };
-            face.MouseEnter += (_, _) => face.Background = Tokens.Brush("Raised");
-            face.MouseLeave += (_, _) => face.Background = Brushes.Transparent;
+            var face = OfficeParts.Row(row, OfficeParts.RowPadding);
             face.MouseLeftButtonUp += (_, _) => StartAdding();
             return face;
         }
@@ -412,17 +392,13 @@ sealed partial class OfficeDeckView : OfficeView
     /// One column: its name and the number of its cards over a virtual list of rows.
     private sealed class Column
     {
-        private readonly TextBlock _total = Mono("", "QuietText");
+        private readonly Border _head = new();
 
         public Column(CardStatus status)
         {
             Status = status;
-            var head = new DockPanel { Margin = new Thickness(16, 10, 16, 6) };
-            DockPanel.SetDock(_total, Dock.Right);
-            head.Children.Add(_total);
-            head.Children.Add(Mono(OfficeLook.ColumnName(status), "QuietText"));
-            DockPanel.SetDock(head, Dock.Top);
-            Root.Children.Add(head);
+            DockPanel.SetDock(_head, Dock.Top);
+            Root.Children.Add(_head);
             Root.Children.Add(List);
         }
 
@@ -437,7 +413,7 @@ sealed partial class OfficeDeckView : OfficeView
         /// New rows in place of the old ones, at the same scroll.
         public void Show(List<BoardRow> rows, int total)
         {
-            _total.Text = total.ToString(CultureInfo.CurrentCulture);
+            _head.Child = OfficeParts.ColumnHead(OfficeLook.ColumnName(Status), total);
             var scroll = BoardList.Scroll(List);
             var offset = scroll?.VerticalOffset ?? 0;
             Rows = rows;

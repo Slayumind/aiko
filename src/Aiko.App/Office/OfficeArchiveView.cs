@@ -30,10 +30,10 @@ sealed class OfficeArchiveView : OfficeView
     private readonly Grid _table = new();
     private readonly ItemsControl _list = new() { Focusable = false };
     private readonly ArchiveMonthRow _stuck = new() { Visibility = Visibility.Collapsed, VerticalAlignment = VerticalAlignment.Top };
-    private readonly Grid _layer = new();
+    private readonly Grid _layer = new() { Visibility = Visibility.Collapsed };
     private readonly DockPanel _filled = new();
-    private readonly TextBlock _empty = Quiet(Strings.ArchiveEmpty);
-    private readonly TextBlock _nothing = Quiet("");
+    private readonly TextBlock _empty = OfficeParts.Empty(Strings.ArchiveEmpty);
+    private readonly TextBlock _nothing = OfficeParts.Empty("");
 
     private IReadOnlyList<string> _deckCodes = [];
     private string? _deck;
@@ -65,7 +65,7 @@ sealed class OfficeArchiveView : OfficeView
         };
         _root.PreviewKeyDown += (_, e) =>
         {
-            if (e.Key == Key.Escape && _layer.Children.Count > 0)
+            if (e.Key == Key.Escape && _layer.Visibility == Visibility.Visible)
             {
                 CloseDialog();
                 e.Handled = true;
@@ -102,8 +102,8 @@ sealed class OfficeArchiveView : OfficeView
     internal void Restore(OfficeCard card) =>
         Store.ChangeBook(book => OfficeArchiving.Restore(book, card.Number));
 
-    /// The question before a card goes for good (D-485): a panel over the window without a scrim,
-    /// with its buttons in words.
+    /// The question before a card goes for good (D-485), the one question of the Office: a panel
+    /// over the window without a scrim, with its buttons in words.
     internal void AskDelete(OfficeCard card)
     {
         CloseDialog();
@@ -111,48 +111,22 @@ sealed class OfficeArchiveView : OfficeView
         RowsChanged?.Invoke();
 
         var deck = Store.Office.FindDeck(card.Deck)?.Name ?? card.Deck;
-        var body = Text(deck is null
+        var body = deck is null
             ? string.Format(Strings.ArchiveDeleteBodyNoDeck, card.Title)
-            : string.Format(Strings.ArchiveDeleteBody, card.Title, deck), "TextBody", "Muted", FontWeights.Normal);
-        body.TextWrapping = TextWrapping.Wrap;
-        body.Margin = new Thickness(0, 10, 0, 0);
-
-        var cancel = Flat(Strings.Cancel, CloseDialog, ghost: false);
-        var delete = Flat(Strings.OfficeDelete, () =>
+            : string.Format(Strings.ArchiveDeleteBody, card.Title, deck);
+        OfficeFields.Ask(_layer, Strings.ArchiveDeleteTitle, body, Strings.OfficeDelete, () =>
         {
             CloseDialog();
             Store.ChangeBook(book => OfficeArchiving.Delete(book, card.Number, OfficeActor.Owner));
-        }, ghost: false, danger: true);
-        delete.Margin = new Thickness(8, 0, 0, 0);
-        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 16, 0, 0) };
-        buttons.Children.Add(cancel);
-        buttons.Children.Add(delete);
-
-        var inside = new StackPanel();
-        inside.Children.Add(Text(Strings.ArchiveDeleteTitle, "TextBody", "Ink", FontWeights.Medium));
-        inside.Children.Add(body);
-        inside.Children.Add(buttons);
-
-        var panel = new FloatingPanel
-        {
-            Width = 420,
-            Padding = new Thickness(20, 18, 20, 16),
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Top,
-            Margin = new Thickness(0, 160, 0, 0),
-            Child = inside,
-        };
-        _layer.Children.Add(panel);
-        Motion.PopIn(panel, above: false);
-        cancel.Focus();
+        }, CloseDialog, document: false);
     }
-
     /// Raised when the lit row changes, so the rows on screen draw their light again.
     internal event Action? RowsChanged;
 
     private void CloseDialog()
     {
         _layer.Children.Clear();
+        _layer.Visibility = Visibility.Collapsed;
         if (Asked is not null)
         {
             Asked = null;
@@ -277,17 +251,6 @@ sealed class OfficeArchiveView : OfficeView
 
         _stuck.Show(month);
         _stuck.Visibility = Visibility.Visible;
-    }
-
-    private static TextBlock Quiet(string text)
-    {
-        var line = Text(text, "TextSmall", "QuietText", FontWeights.Normal);
-        line.TextWrapping = TextWrapping.Wrap;
-        line.MaxWidth = 520;
-        line.HorizontalAlignment = HorizontalAlignment.Left;
-        line.VerticalAlignment = VerticalAlignment.Top;
-        line.Margin = new Thickness(20, 18, 20, 18);
-        return line;
     }
 
     internal static readonly ResourceDictionary Controls = new()

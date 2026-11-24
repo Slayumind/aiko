@@ -86,8 +86,76 @@ public class DesignSystemTests
 
         // The title bar of the window draws search, settings and the window buttons as hand marks of
         // 12, since the set has no twins for them. An icon of the set there is 12 too: the Office
-        // icon at 16 stood out as bolder among them.
+        // icon at 16 stood out as bolder among them. This holds for the whole title bar row, not
+        // only for what goes through BarButton: the gear was a filled shape of 14 beside it.
         NoneMatch(@"BarButton\(Glyph\.Draw\([^;]*GlyphSize\.(Medium|Large)", Sources("*.cs"));
+        NoneMatch(@"GlyphSize\.(Medium|Large)|Stretch\s*=\s*Stretch\.Uniform", TitleBar());
+
+        // Every window closes by the same cross: the hand mark of the main title bar. The bar of a
+        // card or a release keeps its actions at 16, as the approved mockup has them.
+        NoneMatch(@"""M0,0 L10,10 M10,0 L0,10""", Sources("*.cs"), Path.Combine("Theme", "Marks.cs"));
+        NoneMatch(@"IconAction\(""cross""(?![^;]*ActionSize\.Row)", Sources("*.cs"));
+    }
+
+    /// The files that draw the title bar row of the main window.
+    private static IEnumerable<string> TitleBar() =>
+        Sources("TerminalPanel.cs", "TerminalPanel.TitleBar.cs", "FirstRunHost.cs");
+
+    /// Five screens had five icon buttons of their own sizes, and the archive went red at once while
+    /// the bars faded. Now one part draws them, its squares are tokens, and every hover fades.
+    [Fact]
+    public void Icon_actions_come_from_one_part()
+    {
+        var widgets = Path.Combine("Theme", "Widgets.cs");
+        NoneMatch(@"\b(width|height):\s*\d", Sources("*.cs"));
+        NoneMatch(@"OfficeHeader\.(Action|Off)\(", Sources("*.cs"));
+
+        // A hover that jumps: a background or a layer set at once under the mouse.
+        NoneMatch(@"Mouse(Enter|Leave)\s*\+=\s*\([^)]*\)\s*=>\s*[\w.]+\.(Background|Opacity)\s*=", Sources("*.cs"));
+        NoneMatch(@"Mouse(Enter|Leave)\s*\+=\s*\([^)]*\)\s*=>\s*[\w.]+\.Brush\s*=", Sources("*.cs"), widgets);
+    }
+
+    /// The Office screens drew their columns, rows and empty words each in their own way: three left
+    /// edges, two line colours, three row steps and three widths of "empty" (D-518).
+    [Fact]
+    public void Office_columns_and_rows_come_from_one_place()
+    {
+        var office = Sources("*.cs").Where(path => Name(path).StartsWith("Office" + Path.DirectorySeparatorChar, StringComparison.Ordinal)).ToList();
+        var parts = Path.Combine("Office", "OfficeParts.cs");
+
+        // A line is never the hover token, and a column divider is drawn by OfficeParts.Columns.
+        NoneMatch(@"new Rule\s*\{[^}]*""HoverLayer""", Sources("*.cs"));
+        NoneMatch(@"new Rule\s*\{[^}]*Orientation\.Vertical[^}]*HorizontalAlignment", office, parts);
+
+        // Every row of a column takes the one row padding; every empty column says it in one part.
+        NoneMatch(@"OfficeParts\.Row\([^;]*new Thickness", Sources("*.cs"));
+        NoneMatch(@"static TextBlock (Empty|Quiet)\(", Sources("*.cs"), parts);
+
+        // The page edge is the token PageGutter: no page of the Office types the old edges again. The
+        // panel of a new deck floats over the page and has the inside of a list that floats.
+        NoneMatch(@"new Thickness\((14|16|22), \d+, \1,", office, Path.Combine("Office", "OfficeNewDeckPanel.cs"));
+
+        // The question before a step for good is one panel, at a height from the tokens.
+        NoneMatch(@"new FloatingPanel\s*\{[^}]*Width\s*=\s*420", office, Path.Combine("Office", "OfficeFields.cs"));
+    }
+
+    /// The label of a section is a quiet word in lower case, in the settings as in the Office
+    /// (D-518). A label typed in capitals is refused; the head of a column has a capital letter only.
+    [Fact]
+    public void No_label_is_written_in_capitals()
+    {
+        var strings = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(App))!, "tools", "strings.json");
+        var shouted = System.Text.Json.JsonDocument.Parse(File.ReadAllText(strings)).RootElement.EnumerateArray()
+            .Where(entry => entry[1].EnumerateArray().Any(value =>
+            {
+                // The holes of a format, such as {1:MMMM}, are not words.
+                var text = Regex.Replace(value.GetString() ?? "", @"\{[^}]*\}", "");
+                var letters = text.Where(char.IsLetter).ToList();
+                return letters.Count >= 4 && letters.All(char.IsUpper);
+            }))
+            .Select(entry => entry[0].GetString())
+            .ToList();
+        Assert.True(shouted.Count == 0, string.Join(", ", shouted));
     }
 
     [Fact]
@@ -113,10 +181,30 @@ public class DesignSystemTests
         NoneMatch(@"""road-barrier""", Sources("*.cs"), look, Path.Combine("Theme", "IconSet.cs"));
     }
 
-    /// A chip is drawn from the style Chip of Controls.xaml and nowhere else (D-494).
+    /// A chip is drawn from the style Chip of Controls.xaml and nowhere else (D-494). The style is
+    /// for a PixelBorder, so its ground stands on whole pixels: a plain Border of 18 units is 22.5
+    /// px at 125%, and its top and bottom edge blurred. WPF refuses the style on a plain Border.
     [Fact]
-    public void Every_chip_comes_from_the_one_style() =>
+    public void Every_chip_comes_from_the_one_style()
+    {
         NoneMatch(@"Background\s*=\s*Tokens\.Brush\(""Raised""\),\s*Height\s*=\s*18\b", Sources("*.cs"));
+        NoneMatch(@"new Border\s*\{[^}]*""Chip""", Sources("*.cs"));
+        NoneMatch(@"<Border\b[^>]*StaticResource Chip\}", Sources("*.xaml"));
+        Assert.Matches(@"x:Key=""Chip"" TargetType=""local:PixelBorder""", File.ReadAllText(Path.Combine(App, "Theme", "Controls.xaml")));
+    }
+
+    /// A choice is text, "[x]" or "[ ]", in the settings as in the Office (D-493): no drawn boxes.
+    [Fact]
+    public void Every_choice_is_a_text_tick()
+    {
+        var controls = File.ReadAllText(Path.Combine(App, "Theme", "Controls.xaml"));
+        foreach (var style in new[] { "Tick", "Dot" })
+        {
+            var body = Regex.Match(controls, $@"<Style x:Key=""{style}"".*?</Style>", RegexOptions.Singleline).Value;
+            Assert.Contains("[x]", body);
+            Assert.DoesNotContain("PixelBorder", body);
+        }
+    }
 
     /// Two screens built in parallel each added the deck colours, and the merge kept both copies. The
     /// build does not see it; the window fails when it loads the tokens. A second copy also counts
