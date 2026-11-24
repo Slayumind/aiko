@@ -134,7 +134,8 @@ struct ReleaseFace: View {
             DeckMark(deck: deck)
             VStack(alignment: .leading, spacing: 0) {
                 ChipTitle(title: release.name, chip: deck?.kind == .area ? Strings.officeGoal : nil)
-                OfficeLook.tiny(sub(deck), Theme.quietText)
+                sub(deck)
+                    .font(Theme.mono(Theme.textTiny))
                     .lineLimit(1)
                     .truncationMode(.tail)
                 if let moved = OfficeLook.movedFrom(release, today) {
@@ -146,16 +147,23 @@ struct ReleaseFace: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func sub(_ deck: OfficeDeck?) -> String {
+    /// The place, the deck and "criteria N of N", in quiet text; the criteria in Positive when all
+    /// are ticked (OfficeReleases.criteriaClosed), as the Span of Windows.
+    private func sub(_ deck: OfficeDeck?) -> Text {
         var parts: [String] = []
         if let place {
             parts.append("\(place)")
         }
         parts.append(deck?.name ?? release.deck)
+        var line = Text(parts.joined(separator: " · ")).foregroundColor(Theme.quietText)
         if !release.criteria.isEmpty {
-            parts.append(Strings.format(Strings.officeCriteriaCount, release.criteria.filter(\.done).count, release.criteria.count))
+            let done = release.criteria.filter(\.done).count
+            let all = release.criteria.count
+            let tone = OfficeReleases.criteriaClosed(done, all) ? Theme.positive : Theme.quietText
+            line = line + Text(" · ").foregroundColor(Theme.quietText)
+                + Text(Strings.format(Strings.officeCriteriaCount, done, all)).foregroundColor(tone)
         }
-        return parts.joined(separator: " · ")
+        return line
     }
 }
 

@@ -9,23 +9,38 @@ import Foundation
 enum OfficeDisk {
     /// The Office as it is now, with focus brought to today. Nothing is written.
     static func read(_ folder: String, _ today: DateOnly) throws -> OfficeBook {
-        var book = try readRaw(folder).book
-        book.office = OfficeDay.roll(book.office, today)
-        return book
+        try readChecked(folder, today).book
     }
 
-    /// One change made to what the files hold now. The files are written only when the change asks
-    /// for it (OfficeFile.needsWrite); a spoiled file is kept under a .bad name before it is written
+    /// The read of the window: the Office, and the name of a file that could not be read as an
+    /// Office (office.json or archive.json), which reads as empty.
+    static func readChecked(_ folder: String, _ today: DateOnly) throws -> (book: OfficeBook, spoiled: String?) {
+        let raw = try readRaw(folder)
+        var book = raw.book
+        book.office = OfficeDay.roll(book.office, today)
+        return (book, raw.spoiledName)
+    }
+
+    /// A change that does not care whether a file was spoiled, as the self tests make.
+    static func change<T>(_ folder: String, _ today: DateOnly, _ change: (OfficeBook) -> (OfficeBook, T)) throws -> T {
+        try self.change(folder, today) { book, _ in change(book) }
+    }
+
+    /// One change made to what the files hold now. The change learns which file could not be read
+    /// as an Office, or nil. The files are written only when the change asks for it
+    /// (OfficeFile.needsWrite); a spoiled file is copied under a .bad name before it is written
     /// over. The first write of a day makes the daily copy first. The files go in the order of
     /// OfficeArchiving.archiveFirst.
-    static func change<T>(_ folder: String, _ today: DateOnly, _ change: (OfficeBook) -> (OfficeBook, T)) throws -> T {
+    static func change<T>(
+        _ folder: String, _ today: DateOnly, _ change: (OfficeBook, String?) -> (OfficeBook, T)
+    ) throws -> T {
         let officePath = OfficeFolders.officePath(.macOS, folder)
         let archivePath = OfficeFolders.archivePath(.macOS, folder)
         return try LockedFile.withLock(officePath) {
             let before = try readRaw(folder)
             var rolled = before.book
             rolled.office = OfficeDay.roll(before.book.office, today)
-            let (after, result) = change(rolled)
+            let (after, result) = change(rolled, before.spoiledName)
 
             let office = Write(
                 path: officePath, text: OfficeFile.write(after.office), spoiled: before.officeSpoiled,
@@ -141,9 +156,8 @@ enum OfficeDisk {
                     let names = try FileManager.default.contentsOfDirectory(atPath: folder)
                     let bad = (folder as NSString).appendingPathComponent(
                         OfficeFile.badName((write.path as NSString).lastPathComponent, names))
-                    if rename(write.path, bad) != 0 {
-                        throw LockedFile.Failed.write
-                    }
+                    // A copy, not a move: when the write below fails, office.json is still there.
+                    try FileManager.default.copyItem(atPath: write.path, toPath: bad)
                 }
 
                 try LockedFile.write(write.path, write.text, keepBadFile: false)
@@ -178,6 +192,10 @@ enum OfficeDisk {
         let book: OfficeBook
         let officeSpoiled: Bool
         let archiveSpoiled: Bool
+
+        var spoiledName: String? {
+            officeSpoiled ? OfficeFile.officeName : archiveSpoiled ? OfficeFile.archiveName : nil
+        }
     }
 
     /// A file that is there and cannot be read throws: "no file" would let the next change write an

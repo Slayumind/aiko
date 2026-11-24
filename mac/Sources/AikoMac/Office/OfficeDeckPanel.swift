@@ -154,7 +154,7 @@ struct OfficeDeckPanelView: View {
     /// Group labels of the panel: the quiet lowercase section label of the window (D-518), small
     /// and mono in QuietText, as SectionLabel on Windows.
     private func label(_ text: String) -> some View {
-        OfficeLook.tiny(text.lowercased(), Theme.quietText)
+        OfficeLook.tiny(text, Theme.quietText)
             .windowsLines(Theme.textTiny)
             .padding(.top, 14)
             .padding(.bottom, 10)

@@ -163,6 +163,14 @@ struct OfficeSceneView: View {
     @ObservedObject var scene: OfficeScene
 
     var body: some View {
+        VStack(spacing: 0) {
+            OfficeTroubleLine(store: scene.store)
+            screen
+        }
+        .background(Theme.background)
+    }
+
+    private var screen: some View {
         Group {
             switch scene.screen {
             case .decks(let model): OfficeDecksView(model: model, store: scene.store)
@@ -177,5 +185,27 @@ struct OfficeSceneView: View {
         .animation(Motion.curve(Motion.standard, Motion.expand), value: scene.place)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Theme.background)
+    }
+}
+
+/// One line over every screen while the files are in trouble (OfficeStore.trouble): the screens do
+/// not each say it. The words in Caution, the page gutter on both sides, a line under them. Gone
+/// when the files are well again. The twin of ShowTrouble in OfficeScene.cs.
+private struct OfficeTroubleLine: View {
+    @ObservedObject var store: OfficeStore
+
+    var body: some View {
+        if let words = store.trouble {
+            VStack(spacing: 0) {
+                Text(words)
+                    .font(Theme.mono(Theme.textSmall))
+                    .foregroundStyle(Theme.caution)
+                    .windowsLines(Theme.textSmall)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(EdgeInsets(top: 8, leading: Theme.pageGutter, bottom: 8, trailing: Theme.pageGutter))
+                Rule()
+            }
+        }
     }
 }
