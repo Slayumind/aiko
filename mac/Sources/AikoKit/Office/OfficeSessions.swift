@@ -1,0 +1,131 @@
+import Foundation
+
+/// The line at the terminal of a linked session: a release with done of all cards, or one card
+/// without a release (release is nil, card is its number).
+public struct SessionLine: Sendable, Equatable {
+    public let deck: String
+    public let release: Int?
+    public let card: Int?
+    public let name: String
+    public let done: Int
+    public let all: Int
+
+    public init(_ deck: String, _ release: Int?, _ card: Int?, _ name: String, _ done: Int, _ all: Int) {
+        self.deck = deck
+        self.release = release
+        self.card = card
+        self.name = name
+        self.done = done
+        self.all = all
+    }
+}
+
+/// Sessions of the terminal that work on a release, a goal, or one card without a release (D-497).
+/// The card a session works on now is marked "now in session …", and a second session on the same
+/// release does not take it (D-509).
+public enum OfficeSessions {
+    /// Links the session to the release of this card, or to the card itself when it has no release.
+    /// The card becomes the one the session works on now.
+    public static func linkToCard(_ office: OfficeData, _ session: String, _ number: Int, _ now: OfficeMoment) -> OfficeResult {
+        guard let card = office.findCard(number), let deck = card.deck else {
+            return .refused(office, .notFound)
+        }
+
+        if let holder = holderOf(office, number), holder.session != session {
+            return .refused(office, .takenBySession)
+        }
+
+        return put(office, SessionLink(session: session, deck: deck, release: card.release, card: number, since: now))
+    }
+
+    public static func linkToRelease(_ office: OfficeData, _ session: String, _ release: Int, _ now: OfficeMoment) -> OfficeResult {
+        guard let found = office.findRelease(release) else {
+            return .refused(office, .notFound)
+        }
+
+        return put(office, SessionLink(session: session, deck: found.deck, release: release, since: now))
+    }
+
+    /// The session takes another card of its release to work on now.
+    public static func take(_ office: OfficeData, _ session: String, _ number: Int) -> OfficeResult {
+        guard let link = of(office, session), let card = office.findCard(number) else {
+            return .refused(office, .notFound)
+        }
+
+        if let holder = holderOf(office, number), holder.session != session {
+            return .refused(office, .takenBySession)
+        }
+
+        if let release = link.release, card.release != release {
+            return .refused(office, .otherDeck)
+        }
+
+        return put(office, link.with { $0.card = number })
+    }
+
+    /// The cross at the terminal: the session goes on, the cards stay as they are.
+    public static func unlink(_ office: OfficeData, _ session: String) -> OfficeData {
+        office.with { $0.sessions.removeAll { $0.session == session } }
+    }
+
+    /// Links of sessions that are no longer open go away when the window counts its sessions.
+    public static func keepOnly(_ office: OfficeData, _ openSessions: Set<String>) -> OfficeData {
+        office.with { $0.sessions = office.sessions.filter { openSessions.contains($0.session) } }
+    }
+
+    public static func of(_ office: OfficeData, _ session: String) -> SessionLink? {
+        office.sessions.first { $0.session == session }
+    }
+
+    /// The session that works on this card now, if any.
+    public static func holderOf(_ office: OfficeData, _ number: Int) -> SessionLink? {
+        office.sessions.first { $0.card == number }
+    }
+
+    /// The next card of a release for the agent: first the ones in focus, then in the order of the
+    /// columns, and never one another session works on (D-497). Skip leaves out one card: on "take
+    /// another one" the agent does not get the card it works on now.
+    public static func nextCard(_ office: OfficeData, _ release: Int, _ session: String, skip: Int? = nil) -> OfficeCard? {
+        office.cards
+            .filter { $0.release == release && $0.status != .done && $0.number != skip }
+            .filter { card in holderOf(office, card.number).map { $0.session == session } ?? true }
+            .stableSorted { order($0) < order($1) }
+            .first
+    }
+
+    /// What the terminal of a session says on the right of its top line (D-497, D-498): the release
+    /// or goal with how many of its cards are done, or the title of a card without a release. Nil
+    /// when the session is not linked, or what it was linked to is gone.
+    public static func line(_ office: OfficeData, _ session: String) -> SessionLine? {
+        guard let link = of(office, session) else {
+            return nil
+        }
+
+        if let number = link.release {
+            guard let release = office.findRelease(number) else {
+                return nil
+            }
+
+            let (done, all) = OfficeReleases.progress(office, number)
+            return SessionLine(release.deck, number, nil, release.name, done, all)
+        }
+
+        guard let card = link.card, let found = office.findCard(card) else {
+            return nil
+        }
+
+        return SessionLine(link.deck, nil, card, found.title, 0, 0)
+    }
+
+    /// In focus first, by its list and its place there, then To do before Backlog, then the column.
+    private static func order(_ card: OfficeCard) -> (Int, Int, Int, Int, Double) {
+        let list = FocusList.allCases.firstIndex(of: card.focus?.list ?? .week)!
+        return (card.focus == nil ? 1 : 0, list, card.focus?.order ?? 0, card.status == .todo ? 0 : 1, card.position)
+    }
+
+    private static func put(_ office: OfficeData, _ link: SessionLink) -> OfficeResult {
+        OfficeResult(
+            office.with { $0.sessions = office.sessions.filter { $0.session != link.session } + [link] },
+            number: link.card ?? link.release)
+    }
+}

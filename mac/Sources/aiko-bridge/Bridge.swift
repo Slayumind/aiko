@@ -14,6 +14,10 @@ enum Bridge {
             return buildPersonaPlugin()
         }
 
+        if mode == .officePlugin {
+            return buildOfficePlugin()
+        }
+
         // The memory server talks over stdin for as long as the session lives. Reading the input
         // to its end, as every other job does, would wait for the session to close before the
         // first answer.
@@ -21,9 +25,15 @@ enum Bridge {
             return serveMemory()
         }
 
+        // The Office server lives as long as the session too.
+        if mode == .office(.serve) {
+            return serveOffice(officeConfigDirectory(arguments))
+        }
+
         let input = readAllInput()
         switch mode {
         case .memory(let job): answerMemoryHook(job, input)
+        case .office: answerOfficeStart(officeConfigDirectory(arguments), input)
         case .sessionStart: remindAboutBinding(input)
         // It comes with --settings, so it runs in every environment, with the personality or without it.
         case .terminalHook: recordTerminalEvent(input)
@@ -210,7 +220,7 @@ enum Bridge {
 
     /// Three numbers from the Info.plist of the app the bridge ships in. A bridge run straight
     /// out of .build has no bundle and says 0.0.0, as the Windows one does without a version.
-    private static func serverVersion() -> String {
+    static func serverVersion() -> String {
         let text = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
         let parts = text.split(separator: ".").prefix(3)
         return parts.count == 3 ? parts.joined(separator: ".") : "0.0.0"
@@ -250,7 +260,7 @@ enum Bridge {
 
     /// Every other version older than an hour. A folder still being copied by another session is
     /// far younger than that (D-201).
-    private static func clearOldPluginFolders(_ versionFolder: String) {
+    static func clearOldPluginFolders(_ versionFolder: String) {
         let parent = (versionFolder as NSString).deletingLastPathComponent
         let current = (versionFolder as NSString).lastPathComponent
         let manager = FileManager.default
@@ -271,14 +281,14 @@ enum Bridge {
     // ---- what this run belongs to ----
 
     /// Without the variable Claude Code works in ~/.claude, so the bridge does too.
-    private static func configDirectory(_ folders: AikoFolders) -> String {
+    static func configDirectory(_ folders: AikoFolders) -> String {
         ClaudeConfigFolder.resolve(
             folders.platform,
             ProcessInfo.processInfo.environment[ClaudeConfigFolder.variableName],
             NSHomeDirectory())
     }
 
-    private static func write(_ text: String) {
+    static func write(_ text: String) {
         FileHandle.standardOutput.write(Data(text.utf8))
     }
 

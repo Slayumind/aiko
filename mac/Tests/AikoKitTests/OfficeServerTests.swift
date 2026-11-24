@@ -1,0 +1,452 @@
+import Foundation
+import Testing
+
+@testable import AikoKit
+
+/// The Office server, one line in and one line out, like the memory server: the protocol shapes
+/// Claude Code reads, and the rules of D-469 as the agent meets them. The twin of
+/// OfficeServerTests in Aiko.Core.Tests.
+struct OfficeServerTests {
+    static let now = OfficeMoment(2026, 11, 23, 10, 0, offsetMinutes: 60)
+
+    static let folder = #"C:\Users\someone\projects\aiko"#
+
+    static let session = "s-1"
+
+    static func ask(
+        _ line: String, _ office: OfficeData? = nil, session: String? = session, other: DayPlanOffice? = nil
+    ) -> OfficeServerReply {
+        OfficeServer.answer(line, OfficeServerInput(
+            OfficeBook(office ?? sample(), .empty), now, "0.9.0", "home",
+            session: session, folder: folder, other: { other }))
+    }
+
+    static func call(
+        _ tool: String, _ arguments: String = "{}", _ office: OfficeData? = nil,
+        session: String? = session, other: DayPlanOffice? = nil
+    ) -> OfficeServerReply {
+        ask(
+            #"{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"\#(tool)","arguments":\#(arguments)}}"#,
+            office, session: session, other: other)
+    }
+
+    static func json(_ reply: OfficeServerReply) -> JsonNode? {
+        JsonNode.parse(reply.line)
+    }
+
+    static func text(_ reply: OfficeServerReply) -> String {
+        json(reply)?["result"]?["content"]?.arrayValue?.first?["text"]?.stringValue ?? ""
+    }
+
+    static func isError(_ reply: OfficeServerReply) -> Bool {
+        json(reply)?["result"]?["isError"]?.boolValue ?? false
+    }
+
+    /// AIKO-1 "First" in release 1 with one open item, AIKO-2 "Second" in Backlog, #3 in the inbox.
+    /// The deck AIKO has the folder of the session.
+    static func sample() -> OfficeData {
+        var office = OfficeData()
+        office.decks = [
+            OfficeDeck(code: "AIKO", name: "Aiko").with { $0.folders = [folder] }, OfficeDeck(code: "KL", name: "Kodland"),
+        ]
+        office = OfficeCards.add(office, "AIKO", "First", now, .owner, description: "Why.\n- [x] One\n- [ ] Two", status: .todo).office
+        office = OfficeCards.add(office, "AIKO", "Second", now, .owner).office
+        office = OfficeCards.add(office, nil, "Loose", now, .owner).office
+        office = OfficeReleases.add(office, "AIKO", "Aiko: Cards & Decks", "The Office in Aiko.", ["Decks work", "Cards work"], .owner).office
+        return OfficeCards.setRelease(office, 1, 1, .owner).office
+    }
+
+    static func otherOffice() -> OfficeData {
+        var office = OfficeData()
+        office.decks = [OfficeDeck(code: "KL", name: "Kodland")]
+        office.dailyNorm = 3
+        return OfficeCards.add(office, "KL", "Lesson", now, .owner, description: "- [ ] Do", status: .todo).office
+    }
+
+    // ---- the protocol ----
+
+    @Test
+    func initializeNamesTheOfficeServer() {
+        let reply = Self.ask(#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26"}}"#)
+
+        let result = Self.json(reply)?["result"]
+        #expect(result?["serverInfo"]?["name"]?.stringValue == "aiko-office")
+        #expect(result?["protocolVersion"]?.stringValue == "2025-03-26")
+        #expect(!reply.changed)
+    }
+
+    @Test
+    func toolsListHasEveryToolWithADescriptionAndASchema() {
+        let tools = Self.json(Self.ask(#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#))?["result"]?["tools"]?.arrayValue ?? []
+
+        let names = tools.compactMap { $0["name"]?.stringValue }
+        #expect(names == OfficeToolList.all.map(\.name))
+        #expect(names.contains("office_plan_day"))
+        for tool in tools {
+            #expect(tool["description"]?.stringValue?.isEmpty == false)
+            #expect(tool["inputSchema"]?["type"]?.stringValue == "object")
+            let properties = tool["inputSchema"]?["properties"]?.objectValue
+            for required in tool["inputSchema"]?["required"]?.arrayValue ?? [] {
+                #expect(properties?.contains(required.stringValue ?? "") == true)
+            }
+        }
+    }
+
+    @Test
+    func onlyTheToolsOfTheStartOfASessionAlwaysLoad() {
+        let tools = Self.json(Self.ask(#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#))?["result"]?["tools"]?.arrayValue ?? []
+
+        let always = tools.filter { $0.objectValue?.contains("_meta") == true }.compactMap { $0["name"]?.stringValue }
+        #expect(always == ["office_list", "office_show", "office_focus"])
+    }
+
+    @Test
+    func aNotificationGetsNoAnswerAndABadLineAParseError() {
+        #expect(Self.ask(#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#).line == nil)
+        #expect(Self.json(Self.ask("not json"))?["error"]?["code"]?.int64Value == -32700)
+    }
+
+    @Test
+    func onlyAToolCallReadsTheOffice() {
+        #expect(OfficeServer.readsOffice(#"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{}}"#))
+        #expect(!OfficeServer.readsOffice(#"{"jsonrpc":"2.0","id":1,"method":"tools/list"}"#))
+        #expect(!OfficeServer.readsOffice(#"{"jsonrpc":"2.0","method":"tools/call"}"#))
+    }
+
+    @Test
+    func anUnknownToolIsAnErrorAndChangesNothing() {
+        let reply = Self.call("office_fly")
+
+        #expect(Self.isError(reply))
+        #expect(!reply.changed)
+    }
+
+    // ---- reading ----
+
+    @Test
+    func listGivesShortLinesOfOpenCards() {
+        let reply = Self.call("office_list")
+
+        #expect(Self.text(reply) == "3 cards:\nAIKO-1 · First · To do · release #1 Aiko: Cards & Decks\nAIKO-2 · Second · Backlog\n#3 · Loose · Backlog")
+        #expect(!reply.changed)
+    }
+
+    @Test
+    func listFiltersByDeckStatusReleaseAndWords() {
+        #expect(Self.text(Self.call("office_list", #"{"deck":"inbox"}"#)) == "1 card:\n#3 · Loose · Backlog")
+        #expect(Self.text(Self.call("office_list", ##"{"release":"#1"}"##)).hasPrefix("1 card:\nAIKO-1"))
+        #expect(Self.text(Self.call("office_list", #"{"status":"Backlog","deck":"aiko"}"#)).hasPrefix("1 card:\nAIKO-2"))
+        #expect(Self.text(Self.call("office_list", #"{"query":"why"}"#)).hasPrefix("1 card:\nAIKO-1"))
+        #expect(Self.isError(Self.call("office_list", #"{"deck":"NOPE"}"#)))
+    }
+
+    @Test(arguments: ["AIKO-1", "aiko-1", "#1", "1"])
+    func showFindsACardByAnyFormOfItsReference(_ reference: String) {
+        let text = Self.text(Self.call("office_show", #"{"refs":["\#(reference)"]}"#))
+
+        #expect(text.hasPrefix("AIKO-1 · First"))
+        #expect(text.contains("Checklist (1 of 2 done):\n  1. [x] One\n  2. [ ] Two"))
+        #expect(text.contains("Why."))
+    }
+
+    @Test
+    func showWithTheWrongDeckFindsNothing() {
+        #expect(Self.isError(Self.call("office_show", #"{"refs":["KL-1"]}"#)))
+    }
+
+    @Test
+    func showMarksTheCardASessionWorksOn() {
+        let office = OfficeSessions.linkToCard(Self.sample(), "other", 1, Self.now).office
+
+        #expect(Self.text(Self.call("office_show", #"{"refs":["AIKO-1"]}"#, office)).contains("Now in session other: another session works on it"))
+        #expect(Self.text(Self.call("office_show", #"{"refs":["AIKO-1"]}"#, office, session: "other")).contains("Now in this session."))
+    }
+
+    @Test
+    func focusShowsTheThreeListsAndTheNormOfBothEnvironments() {
+        let office = OfficeDay.setFocus(Self.sample(), 1, .today).office
+        let work = OfficeDay.setFocus(Self.otherOffice(), 1, .today).office
+
+        let text = Self.text(Self.call("office_focus", "{}", office, other: DayPlanOffice("work", work, here: false)))
+
+        #expect(text.hasPrefix("Environment home: Today holds 1 of its daily norm 5. Both environments: 2 of 8."))
+        #expect(text.contains("Today (1):\n  AIKO-1 · First · To do · release #1 Aiko: Cards & Decks · Today"))
+        #expect(text.contains("Tomorrow (0):\n  (empty)"))
+        #expect(text.contains("Later this week (0):"))
+    }
+
+    @Test
+    func releaseShowsTheGoalCriteriaWithIdsAndTheCards() {
+        let text = Self.text(Self.call("office_release", #"{"release":1}"#))
+
+        #expect(text.contains("Cards: 0 of 1 done."))
+        #expect(text.contains("Goal: The Office in Aiko."))
+        #expect(text.contains("  1. [ ] Decks work\n  2. [ ] Cards work"))
+    }
+
+    @Test
+    func roadmapTakesTheDeckOfTheFolder() {
+        let text = Self.text(Self.call("office_roadmap"))
+
+        #expect(text.hasPrefix("Roadmap of AIKO · Aiko"))
+        #expect(text.contains("Later (1):\n  #1 Aiko: Cards & Decks · 0 of 1 cards done · criteria 0 of 2"))
+    }
+
+    // ---- cards ----
+
+    @Test
+    func addGoesToTheDeckOfTheFolderAndWarnsAboutTheForm() {
+        let reply = Self.call("office_add", #"{"title":"Write a title that is far too long for one line of a list"}"#)
+
+        let text = Self.text(reply)
+        #expect(!Self.isError(reply))
+        #expect(reply.changed)
+        #expect(text.hasPrefix("Added AIKO-4 · Write a title"))
+        #expect(text.contains("It went to AIKO, the deck of this folder."))
+        #expect(text.contains("Note: the title has 57 characters."))
+        #expect(text.contains("Note: the card has no checklist."))
+        #expect(reply.book.office.findCard(4)?.deck == "AIKO")
+    }
+
+    @Test
+    func addPutsTheChecklistIntoTheDescription() {
+        let reply = Self.call(
+            "office_add", #"{"title":"Ship the tools","deck":"KL","description":"Why it matters.","checklist":["Server","Plugin"]}"#)
+
+        #expect(reply.book.office.findCard(4)?.description == "Why it matters.\n\n- [ ] Server\n- [ ] Plugin")
+        #expect(!Self.text(reply).contains("Note:"))
+    }
+
+    /// "inbox" names the cards without a deck in office_add as in office_list. The smoke test of
+    /// 2026-11-24 found it refused as an unknown deck.
+    @Test
+    func addTakesInboxAsTheCardsWithoutADeck() {
+        let reply = Self.call("office_add", #"{"title":"Buy a cable","deck":"inbox"}"#)
+
+        #expect(!Self.isError(reply))
+        #expect(reply.book.office.findCard(4)?.deck == nil)
+        #expect(Self.text(reply).contains("It went to the inbox."))
+    }
+
+    /// The agent makes a duty that comes back, and changes or stops its repeat (D-471, D-507).
+    @Test
+    func addAndEditSetTheRepeatOfACard() {
+        let added = Self.call("office_add", #"{"title":"Pay the bills","checklist":["Paid"],"repeat":"weekly"}"#)
+        #expect(!Self.isError(added))
+        #expect(added.book.office.findCard(4)?.repeats == .weekly)
+
+        let daily = Self.call("office_edit", #"{"ref":"AIKO-1","repeat":"daily"}"#)
+        #expect(!Self.isError(daily))
+        #expect(daily.book.office.findCard(1)?.repeats == .daily)
+
+        let wrong = Self.call("office_add", #"{"title":"X","repeat":"monthly"}"#)
+        #expect(Self.isError(wrong))
+        #expect(!wrong.changed)
+    }
+
+    @Test
+    func addIntoAReleaseNeedsTheOwnersWord() {
+        let refused = Self.call("office_add", #"{"title":"X","release":1}"#)
+        let asked = Self.call("office_add", #"{"title":"X","release":1,"ownerAsked":true}"#)
+
+        #expect(Self.isError(refused))
+        #expect(Self.text(refused).contains("ownerAsked: true"))
+        #expect(!refused.changed)
+        #expect(asked.book.office.findCard(4)?.release == 1)
+    }
+
+    @Test
+    func doneIsRefusedWithTheNumberOfOpenItems() {
+        let reply = Self.call("office_status", #"{"ref":"AIKO-1","status":"Done"}"#)
+
+        #expect(Self.isError(reply))
+        #expect(!reply.changed)
+        #expect(Self.text(reply).hasPrefix("Refused: AIKO-1 has 1 open checklist item."))
+    }
+
+    @Test
+    func afterTheLastTickDoneWorksAndTheReleaseAsksForItsCriteria() {
+        let ticked = Self.call("office_check", #"{"ref":"AIKO-1","action":"tick","item":2}"#)
+        #expect(Self.text(ticked) == "AIKO-1 checklist (2 of 2 done):\n  1. [x] One\n  2. [x] Two")
+
+        let done = Self.call("office_status", #"{"ref":"1","status":"Done"}"#, ticked.book.office)
+
+        #expect(!Self.isError(done))
+        #expect(done.book.office.findCard(1)?.status == .done)
+        #expect(Self.text(done).contains("All its cards are done: offer the owner to go through the criteria"))
+    }
+
+    @Test
+    func checkAddsAndRemovesItemsAndRefusesANumberOutOfRange() {
+        let added = Self.call("office_check", #"{"ref":"AIKO-1","action":"add","text":"Three"}"#)
+        #expect(Self.text(added).contains("3. [ ] Three"))
+
+        let removed = Self.call("office_check", #"{"ref":"AIKO-1","action":"remove","item":2}"#)
+        #expect(removed.book.office.findCard(1)?.description == "Why.\n- [x] One")
+
+        #expect(Self.isError(Self.call("office_check", #"{"ref":"AIKO-1","action":"tick","item":9}"#)))
+    }
+
+    @Test
+    func aCommentIsTheAgentsAndALongOneGetsANote() {
+        let reply = Self.call("office_comment", #"{"ref":"AIKO-2","body":"1\n2\n3\n4\n5\n6\n7"}"#)
+
+        #expect(reply.book.office.findCard(2)?.comments.first?.author == "agent")
+        #expect(Self.text(reply).contains("Note: the comment is long."))
+    }
+
+    @Test
+    func editChangesTheTextAndWarnsAboutALongDescription() {
+        let reply = Self.call("office_edit", #"{"ref":"AIKO-2","description":"One. Two. Three.\n- [ ] Item"}"#)
+
+        #expect(reply.book.office.findCard(2)?.description == "One. Two. Three.\n- [ ] Item")
+        #expect(Self.text(reply).contains("Note: the description is longer than one or two sentences."))
+        #expect(Self.isError(Self.call("office_edit", #"{"ref":"AIKO-2"}"#)))
+    }
+
+    @Test
+    func focusSetTakesCardsIntoTodayAndKeepsTheMustMarkTheOwners() {
+        let reply = Self.call("office_focus_set", ##"{"refs":["AIKO-2","#3"],"list":"today"}"##)
+
+        #expect(Self.text(reply).hasPrefix("Put into Today: AIKO-2, #3."))
+        #expect(OfficeDay.list(reply.book.office, .today).map(\.number) == [2, 3])
+        #expect(OfficeDay.list(reply.book.office, .today).allSatisfy { $0.focus?.must == false })
+        #expect(reply.book.office.findCard(2)?.status == .todo)
+        #expect(!(OfficeToolList.all.first { $0.name == "office_focus_set" }?.properties.contains { $0.name == "must" } ?? true))
+    }
+
+    // ---- the owner's word ----
+
+    @Test(arguments: [
+        ("office_set_release", #"{"refs":["AIKO-2"],"release":1}"#),
+        ("office_release_edit", #"{"release":1,"name":"New name"}"#),
+        ("office_release_edit", #"{"release":1,"criterion":1,"criterionText":"Decks open"}"#),
+        ("office_release_plan", #"{"release":1,"column":"this_month"}"#),
+        ("office_release_add", #"{"deck":"AIKO","name":"Next"}"#),
+        ("office_delete", #"{"ref":"AIKO-2"}"#),
+        ("office_archive", #"{"refs":["AIKO-2"]}"#),
+    ])
+    func releaseChangesArchiveAndDeleteNeedOwnerAsked(_ tool: String, _ arguments: String) {
+        let refused = Self.call(tool, arguments)
+        #expect(Self.isError(refused))
+        #expect(Self.text(refused).hasPrefix("Refused: only the owner decides this"))
+        #expect(!refused.changed)
+
+        let asked = Self.call(tool, arguments.replacingOccurrences(of: "}", with: ",\"ownerAsked\":true}"))
+        #expect(!Self.isError(asked), "\(Self.text(asked))")
+        #expect(asked.changed)
+    }
+
+    @Test
+    func archiveMovesTheCardIntoTheArchiveFile() {
+        let reply = Self.call("office_archive", #"{"refs":["AIKO-2"],"ownerAsked":true}"#)
+
+        #expect(reply.book.office.findCard(2) == nil)
+        #expect(reply.book.archive.cards.map(\.number) == [2])
+    }
+
+    @Test
+    func shippingIsRefusedEvenWithTheOwnersWord() {
+        let reply = Self.call("office_ship", #"{"release":1,"ownerAsked":true}"#)
+
+        #expect(Self.isError(reply))
+        #expect(Self.text(reply).hasPrefix("Refused: only the owner ships a release"))
+        #expect(!reply.changed)
+    }
+
+    @Test
+    func theAgentTicksACriterionButTakesATickOffOnlyOnTheOwnersWord() {
+        let ticked = Self.call("office_tick_criterion", #"{"release":1,"criterion":2}"#)
+        #expect(ticked.book.office.findRelease(1)?.criteria[1].done == true)
+
+        #expect(Self.isError(Self.call("office_tick_criterion", #"{"release":1,"criterion":2,"done":false}"#, ticked.book.office)))
+        #expect(!Self.isError(Self.call("office_tick_criterion", #"{"release":1,"criterion":2,"done":false,"ownerAsked":true}"#, ticked.book.office)))
+    }
+
+    @Test
+    func aReleaseEditWithOneRefusedStepChangesNothing() {
+        let reply = Self.call("office_release_edit", #"{"release":1,"name":"New","criterion":9,"criterionText":"X","ownerAsked":true}"#)
+
+        #expect(Self.isError(reply))
+        #expect(!reply.changed)
+    }
+
+    // ---- the day ----
+
+    @Test
+    func planDayProposesWithinTheSumOfBothNormsAndChangesNothing() {
+        let home = Self.sample().with { $0.dailyNorm = 1 }
+        let work = Self.otherOffice().with { $0.dailyNorm = 1 }
+
+        let reply = Self.call("office_plan_day", "{}", home, other: DayPlanOffice("work", work, here: false))
+
+        let text = Self.text(reply)
+        #expect(text.hasPrefix("Daily norm of both environments: 2. Today holds 0. Free: 2."))
+        #expect(text.contains("AIKO-1 · First"))
+        #expect(text.contains("KL-1 · Lesson · To do · in To do · in the environment work, take it in a session there"))
+        #expect(!reply.changed)
+    }
+
+    @Test
+    func planDayAppliesOnlyTheRefsOfThisEnvironment() {
+        let refused = Self.call("office_plan_day", #"{"apply":true,"refs":["AIKO-1","KL-77"]}"#)
+        #expect(Self.isError(refused))
+        #expect(!refused.changed)
+
+        let applied = Self.call("office_plan_day", #"{"apply":true,"refs":["AIKO-1"]}"#)
+        #expect(OfficeDay.list(applied.book.office, .today).map(\.number) == [1])
+    }
+
+    // ---- the session ----
+
+    @Test
+    func aSessionLinksToAReleaseAndTakesItsNextCard() {
+        let reply = Self.call("office_session_link", #"{"release":1}"#)
+
+        #expect(Self.text(reply) == "This session works on release #1 Aiko: Cards & Decks now: 0 of 1 cards done. Now: AIKO-1 · First · To do · release #1 Aiko: Cards & Decks · now in this session.")
+        #expect(OfficeSessions.of(reply.book.office, Self.session)?.card == 1)
+    }
+
+    @Test
+    func nextSkipsTheCardOfAnotherSessionAndSaysWhenAllAreDone() {
+        var office = OfficeCards.setRelease(Self.sample(), 2, 1, .owner).office
+        office = OfficeSessions.linkToCard(office, "other", 1, Self.now).office
+        office = OfficeSessions.linkToRelease(office, Self.session, 1, Self.now).office
+
+        let next = Self.call("office_session_next", "{}", office)
+        #expect(Self.text(next).hasPrefix("Now: AIKO-2"))
+
+        let taken = Self.call("office_session_next", #"{"ref":"AIKO-1"}"#, office)
+        #expect(Self.isError(taken))
+        #expect(Self.text(taken).contains("another session works on AIKO-1"))
+    }
+
+    @Test
+    func anotherCardAsksForACommentOnTheOneLeft() {
+        var office = OfficeCards.setRelease(Self.sample(), 2, 1, .owner).office
+        office = OfficeSessions.linkToCard(office, Self.session, 1, Self.now).office
+
+        let text = Self.text(Self.call("office_session_next", #"{"other":true}"#, office))
+
+        #expect(text.hasPrefix("Now: AIKO-2"))
+        #expect(text.contains("Before you leave AIKO-1, write a comment on it where you stopped."))
+    }
+
+    @Test
+    func withoutASessionIdTheLinkToolsSaySo() {
+        let reply = Self.call("office_session_link", #"{"release":1}"#, session: nil)
+
+        #expect(Self.isError(reply))
+        #expect(Self.text(reply).hasPrefix("This session has no Aiko session id"))
+    }
+
+    @Test
+    func unlinkLeavesTheCardsAsTheyAre() {
+        let office = OfficeSessions.linkToCard(Self.sample(), Self.session, 1, Self.now).office
+
+        let reply = Self.call("office_session_unlink", "{}", office)
+
+        #expect(reply.book.office.sessions.isEmpty)
+        #expect(reply.book.office.cards == office.cards)
+    }
+}

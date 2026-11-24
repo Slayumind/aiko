@@ -86,11 +86,20 @@ public struct TerminalSessions: Sendable, Equatable {
 
     /// The list of an environment: a group for each folder that has a session in the list. The
     /// groups stand in the order their folders first appear in the file, closed sessions counted,
-    /// so a group does not jump when its first session is closed.
-    public func groups(_ environment: String) -> [SessionGroup] {
-        var folders: [String] = []
-        for session in sessions where session.environment == environment && !folders.contains(session.folder) {
-            folders.append(session.folder)
+    /// so a group does not jump when its first session is closed. The pinned folder, the Office of
+    /// the environment (D-496), stands first and is there even with no session in it. A session
+    /// started there under another spelling of the path (case, a slash at the end) is in that group.
+    public func groups(_ environment: String, pinned: String? = nil) -> [SessionGroup] {
+        func groupOf(_ folder: String) -> String {
+            if let pinned, RealClaude.sameFolder(folder, pinned) {
+                return pinned
+            }
+            return folder
+        }
+
+        var folders: [String] = pinned.map { [$0] } ?? []
+        for session in sessions where session.environment == environment && !folders.contains(groupOf(session.folder)) {
+            folders.append(groupOf(session.folder))
         }
 
         let inList = open(environment)
@@ -99,9 +108,9 @@ public struct TerminalSessions: Sendable, Equatable {
                 SessionGroup(
                     folder: folder,
                     name: SessionName.folderName(folder),
-                    sessions: inList.filter { $0.folder == folder })
+                    sessions: inList.filter { groupOf($0.folder) == folder })
             }
-            .filter { !$0.sessions.isEmpty }
+            .filter { !$0.sessions.isEmpty || $0.folder == pinned }
     }
 
     /// The session the window opens on: the last one, or the first of the environment.
