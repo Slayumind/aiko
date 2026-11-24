@@ -94,14 +94,14 @@ final class OfficeDeckModel: ObservableObject {
     }
 
     func move(_ number: Int, to status: CardStatus) {
-        change { OfficeCards.place($0, number, status, OfficeStore.now) }
+        change { OfficeCards.place($0, number, status, OfficeStore.now, actor: .owner) }
     }
 
     func focus(_ number: Int, _ list: FocusList?) {
         if let list {
-            change { OfficeDay.setFocus($0, number, list) }
+            change { OfficeDay.setFocus($0, number, list, actor: .owner) }
         } else {
-            change { OfficeDay.clearFocus($0, number) }
+            change { OfficeDay.clearFocus($0, number, actor: .owner) }
         }
     }
 

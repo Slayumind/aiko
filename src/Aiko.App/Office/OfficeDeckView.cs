@@ -328,14 +328,14 @@ sealed partial class OfficeDeckView : OfficeView
             [(FocusList.Today, Strings.OfficeMenuToday), (FocusList.Tomorrow, Strings.OfficeMenuTomorrow), (FocusList.Week, Strings.OfficeMenuWeek)];
         foreach (var (list, words) in lists)
         {
-            var item = Item(words, card.Focus?.List == list, () => Change(o => OfficeDay.SetFocus(o, card.Number, list)));
+            var item = Item(words, card.Focus?.List == list, () => Change(o => OfficeDay.SetFocus(o, card.Number, list, OfficeActor.Owner)));
             item.IsEnabled = card.Status != CardStatus.Done;
             menu.Items.Add(item);
         }
 
         if (card.Focus is not null)
         {
-            menu.Items.Add(Item(Strings.OfficeMenuUnfocus, null, () => Change(o => OfficeDay.ClearFocus(o, card.Number))));
+            menu.Items.Add(Item(Strings.OfficeMenuUnfocus, null, () => Change(o => OfficeDay.ClearFocus(o, card.Number, OfficeActor.Owner))));
         }
 
         menu.IsOpen = true;
@@ -357,7 +357,7 @@ sealed partial class OfficeDeckView : OfficeView
     }
 
     private void Move(int number, CardStatus status, int? before) =>
-        Change(o => OfficeCards.Place(o, number, status, OfficeStore.Now, before));
+        Change(o => OfficeCards.Place(o, number, status, OfficeStore.Now, OfficeActor.Owner, before));
 
     /// One change by the person: a refusal is said in the header until the next change.
     private void Change(Func<OfficeData, OfficeResult> change)

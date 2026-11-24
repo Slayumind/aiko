@@ -123,10 +123,11 @@ public enum OfficeCards {
     }
 
     /// Changes the status and the place in the column. Before is the card it lands above; nil is
-    /// the end of the column. Done needs a closed checklist (D-480).
+    /// the end of the column. Done needs a closed checklist (D-480). Backlog takes a card out of
+    /// focus, so a must card goes there only by the owner's hand (D-484), and every caller says who acts.
     public static func place(
         _ office: OfficeData, _ number: Int, _ status: CardStatus, _ now: OfficeMoment, before: Int? = nil,
-        actor: OfficeActor = .owner
+        actor: OfficeActor
     ) -> OfficeResult {
         guard let card = office.findCard(number) else {
             return .refused(office, .notFound)
@@ -168,8 +169,9 @@ public enum OfficeCards {
         return replace(office, changed)
     }
 
+    /// Done takes no card out of focus, so it is the same change whoever makes it.
     public static func done(_ office: OfficeData, _ number: Int, _ now: OfficeMoment) -> OfficeResult {
-        place(office, number, .done, now)
+        place(office, number, .done, now, actor: .agent)
     }
 
     public static func comment(

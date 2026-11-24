@@ -94,7 +94,7 @@ enum OfficeDocumentCheck {
 
         // Done chosen in the status list while an item is open: the page says why not.
         window.page.change(store) { OfficeCards.addChecklistItem($0, number, "One more") }
-        window.page.change(store) { OfficeCards.place($0, number, .done, OfficeStore.now) }
+        window.page.change(store) { OfficeCards.place($0, number, .done, OfficeStore.now, actor: .owner) }
         check("a refused done is said under the chips", window.page.said == Strings.format(Strings.officeDoneRefused, 1))
 
         await click(window, action: 4, of: 5)
