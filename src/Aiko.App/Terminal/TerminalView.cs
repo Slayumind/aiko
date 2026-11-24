@@ -45,4 +45,11 @@ sealed record TerminalView(
 
     /// The chosen session is a command line, not Claude Code.
     public bool Shell { get; init; }
+
+    /// The release or the card the chosen session works on, for the right of the terminal's top
+    /// line (D-497, D-498); null when the session is not linked.
+    public OfficeLineView? OfficeLine { get; init; }
 }
+
+/// The release or lone card of a session with the deck it belongs to, for its icon and colour.
+sealed record OfficeLineView(Aiko.Core.Office.SessionLine Line, Aiko.Core.Office.OfficeDeck? Deck);

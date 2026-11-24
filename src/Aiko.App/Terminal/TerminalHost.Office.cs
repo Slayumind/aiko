@@ -117,7 +117,7 @@ sealed partial class TerminalHost
 
         var folder = store.Office.FindDeck(card.Deck)?.Folders.FirstOrDefault() ?? store.Folder;
         CloseOffice();
-        StartIn(folder, SessionKind.Claude);
+        LinkNew(StartIn(folder, SessionKind.Claude, ""), (office, session) => OfficeSessions.LinkToCard(office, session, number, OfficeStore.Now));
     }
 
     /// A session for a release starts where a session for its cards would, and its first message
@@ -133,6 +133,6 @@ sealed partial class TerminalHost
         var folder = deck?.Folders.FirstOrDefault() ?? store.Folder;
         var prompt = string.Format(System.Globalization.CultureInfo.CurrentCulture, Aiko.Core.Strings.OfficeReleaseSessionPrompt, release.Name, deck?.Code ?? release.Deck);
         CloseOffice();
-        StartIn(folder, SessionKind.Claude, prompt);
+        LinkNew(StartIn(folder, SessionKind.Claude, prompt), (office, session) => OfficeSessions.LinkToRelease(office, session, number, OfficeStore.Now));
     }
 }

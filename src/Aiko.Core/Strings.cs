@@ -618,6 +618,9 @@ public static class Strings
             ["OfficeReached"] = ("reached", "достигнута"),
             ["OfficeOpenRelease"] = ("Open “{0}”", "Открыть «{0}»"),
             ["OfficeReleaseNoDeck"] = ("Choose a deck first.", "Сначала выбери колоду."),
+            ["OfficeTerminalProgress"] = ("{0} of {1} done", "{0} из {1} готово"),
+            ["OfficeUnlinkTip"] = ("Unlink from the session", "Отвязать от сессии"),
+            ["OfficeOpenCardTip"] = ("Open the card", "Открыть карточку"),
             ["OfficeCloseTip"] = ("Close the Office · Esc", "Закрыть Офис · Esc"),
             ["OfficeFocus"] = ("Focus", "Фокус"),
             ["OfficeRoadmap"] = ("Roadmap", "Роадмап"),
@@ -2496,6 +2499,15 @@ public static class Strings
 
     /// Choose a deck first.
     public static string OfficeReleaseNoDeck => Get("OfficeReleaseNoDeck");
+
+    /// {0} of {1} done
+    public static string OfficeTerminalProgress => Get("OfficeTerminalProgress");
+
+    /// Unlink from the session
+    public static string OfficeUnlinkTip => Get("OfficeUnlinkTip");
+
+    /// Open the card
+    public static string OfficeOpenCardTip => Get("OfficeOpenCardTip");
 
     /// Close the Office · Esc
     public static string OfficeCloseTip => Get("OfficeCloseTip");

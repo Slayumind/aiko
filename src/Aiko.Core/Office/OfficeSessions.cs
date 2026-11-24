@@ -1,5 +1,9 @@
 namespace Aiko.Core.Office;
 
+/// The line at the terminal of a linked session: a release with Done of All cards, or one card
+/// without a release (Release is null, Card is its number).
+public sealed record SessionLine(string Deck, int? Release, int? Card, string Name, int Done, int All);
+
 /// Sessions of the terminal that work on a release, a goal, or one card without a release (D-497).
 /// The card a session works on now is marked "now in session …", and a second session on the same
 /// release does not take it (D-509).
@@ -73,6 +77,32 @@ public static class OfficeSessions
             .ThenBy(c => c.Status == CardStatus.Todo ? 0 : 1)
             .ThenBy(c => c.Position)
             .FirstOrDefault();
+
+    /// What the terminal of a session says on the right of its top line (D-497, D-498): the release
+    /// or goal with how many of its cards are done, or the title of a card without a release. Null
+    /// when the session is not linked, or what it was linked to is gone.
+    public static SessionLine? Line(OfficeData office, string session)
+    {
+        if (Of(office, session) is not { } link)
+        {
+            return null;
+        }
+
+        if (link.Release is { } number)
+        {
+            if (office.FindRelease(number) is not { } release)
+            {
+                return null;
+            }
+
+            var (done, all) = OfficeReleases.Progress(office, number);
+            return new SessionLine(release.Deck, number, null, release.Name, done, all);
+        }
+
+        return link.Card is { } card && office.FindCard(card) is { } found
+            ? new SessionLine(link.Deck, null, card, found.Title, 0, 0)
+            : null;
+    }
 
     private static OfficeResult Put(OfficeData office, SessionLink link) =>
         new(office with { Sessions = [.. office.Sessions.Where(s => s.Session != link.Session), link] }, Number: link.Card ?? link.Release);
