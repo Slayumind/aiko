@@ -261,21 +261,14 @@ public partial class SettingsPanel : UserControl
         face.Children.Add(new Rectangle
         {
             Stroke = Tokens.Brush("Hairline"),
-            StrokeThickness = 1,
+            StrokeThickness = Tokens.Get<double>("IconLine"),
             StrokeDashArray = [4, 3],
         });
 
         var words = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(10, 8, 10, 8) };
-        words.Children.Add(new Path
-        {
-            Data = Geometry.Parse("M 5,0 L 5,10 M 0,5 L 10,5"),
-            Stroke = Tokens.Brush("Muted"),
-            StrokeThickness = 1.5,
-            Width = 10,
-            Height = 10,
-            VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(0, 0, 8, 0),
-        });
+        var plus = Glyph.Draw("plus", GlyphSize.Small, "Muted");
+        plus.Margin = new Thickness(0, 0, 8, 0);
+        words.Children.Add(plus);
         words.Children.Add(new TextBlock
         {
             Text = Strings.AddSecondEnvironment,

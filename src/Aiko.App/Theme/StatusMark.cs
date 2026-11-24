@@ -45,13 +45,14 @@ internal static class StatusMark
 
     public static FrameworkElement WaitingSign() => Marks.Pause();
 
-    public static FrameworkElement DoneSign() => SiteIcons.Draw(SiteIcons.Check, 10, "Positive");
+    public static FrameworkElement DoneSign() => Glyph.Draw("check", GlyphSize.Small, "Positive");
 
     public static FrameworkElement StoppedSign() => Marks.Line("M0,0 L8,8 M8,0 L0,8", "Destructive");
 
-    public static FrameworkElement WorkingSign() => SiteIcons.Draw(SiteIcons.Scrubber, 8, "Ink");
+    public static FrameworkElement WorkingSign() => Marks.Circle("Ink");
 
-    /// A sign with a number after it, for counts of sessions on the island and on the tabs.
+    /// A sign with a number after it, for counts of sessions on the island and on the tabs. The sign
+    /// stands in a square of the small icon size, so a number keeps its place for every sign.
     public static (StackPanel Row, TextBlock Number) Counted(FrameworkElement sign)
     {
         sign.HorizontalAlignment = HorizontalAlignment.Center;
@@ -66,7 +67,8 @@ internal static class StatusMark
             VerticalAlignment = VerticalAlignment.Center,
         };
         var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-        row.Children.Add(new Grid { Width = 12, Height = 12, Children = { sign } });
+        var square = (double)GlyphSize.Small;
+        row.Children.Add(new Grid { Width = square, Height = square, Children = { sign } });
         row.Children.Add(number);
         return (row, number);
     }
@@ -94,10 +96,10 @@ internal static class StatusMark
 
     private static FrameworkElement Sign(StatusLook look, string tone) => look switch
     {
-        StatusLook.Working => SiteIcons.Draw(SiteIcons.Scrubber, 9, tone),
-        StatusLook.Done => SiteIcons.Draw(SiteIcons.Check, 12, tone),
-        StatusLook.Stopped => SiteIcons.Draw(SiteIcons.Cross, 11, tone),
-        StatusLook.LimitNearEnd => SiteIcons.Draw(SiteIcons.FireFlame, 13, tone),
+        StatusLook.Working => Marks.Circle(tone),
+        StatusLook.Done => Glyph.Draw("check", GlyphSize.Small, tone),
+        StatusLook.Stopped => Glyph.Draw("cross", GlyphSize.Small, tone),
+        StatusLook.LimitNearEnd => Glyph.Draw("fire-flame", GlyphSize.Small, tone),
         StatusLook.Waiting => Letters("||", tone),
         _ => Letters("–", tone),
     };

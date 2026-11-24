@@ -20,14 +20,12 @@ internal class PixelBorder : Border
     protected override void OnRender(DrawingContext drawingContext)
     {
         var grid = _drawnOn = PixelGrid.Of(this);
-        var left = grid.SnapX(0);
-        var top = grid.SnapY(0);
-        var right = Math.Max(grid.SnapX(ActualWidth), left + grid.OnePixelX);
-        var bottom = Math.Max(grid.SnapY(ActualHeight), top + grid.OnePixelY);
+        var box = PixelBox(grid);
+        var (left, top, right, bottom) = (box.Left, box.Top, box.Right, box.Bottom);
 
         var line = BorderThickness;
-        var (lineLeft, lineRight) = (Across(line.Left, grid.ScaleX), Across(line.Right, grid.ScaleX));
-        var (lineTop, lineBottom) = (Across(line.Top, grid.ScaleY), Across(line.Bottom, grid.ScaleY));
+        var (lineLeft, lineRight) = (PixelGrid.Line(line.Left, grid.ScaleX), PixelGrid.Line(line.Right, grid.ScaleX));
+        var (lineTop, lineBottom) = (PixelGrid.Line(line.Top, grid.ScaleY), PixelGrid.Line(line.Bottom, grid.ScaleY));
         var width = right - left;
         var height = bottom - top;
 
@@ -60,9 +58,16 @@ internal class PixelBorder : Border
         Side(lineRight, new Rect(right - lineRight, top + lineTop, lineRight, Math.Max(0, height - lineTop - lineBottom)));
     }
 
-    /// A line is a whole number of pixels, at least one when it is there at all.
-    private static double Across(double thickness, double scale) =>
-        thickness <= 0 ? 0 : Math.Max(1, Math.Round(thickness * scale)) / scale;
+    /// The box the border fills, from pixel to pixel: its edges are rounded to the nearest pixel, and
+    /// it is at least one pixel each way.
+    protected virtual Rect PixelBox(PixelGrid grid)
+    {
+        var left = grid.SnapX(0);
+        var top = grid.SnapY(0);
+        var right = Math.Max(grid.SnapX(ActualWidth), left + grid.OnePixelX);
+        var bottom = Math.Max(grid.SnapY(ActualHeight), top + grid.OnePixelY);
+        return new Rect(left, top, right - left, bottom - top);
+    }
 
     private void RedrawWhenMoved()
     {

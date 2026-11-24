@@ -48,7 +48,7 @@ internal static class Widgets
         Height = 6,
         Fill = filled ? Tokens.Brush("Muted") : Brushes.Transparent,
         Stroke = Tokens.Brush("Muted"),
-        StrokeThickness = 1,
+        StrokeThickness = Tokens.Get<double>("IconLine"),
         VerticalAlignment = VerticalAlignment.Center,
     };
 

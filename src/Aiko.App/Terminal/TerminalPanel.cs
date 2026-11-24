@@ -114,7 +114,7 @@ sealed partial class TerminalPanel : UserControl
     private static readonly Duration Close = new(TimeSpan.FromMilliseconds(300));
     private static readonly TimeSpan PillsBack = TimeSpan.FromMilliseconds(160);
     private bool _listHidden;
-    private readonly Path _maximizeIcon = Marks.Line("");
+    private readonly PixelMark _maximizeIcon = Marks.Line("");
     private readonly Button _maximize;
 
     private TerminalView? _view;
