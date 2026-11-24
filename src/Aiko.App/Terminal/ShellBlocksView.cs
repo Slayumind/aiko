@@ -498,7 +498,7 @@ sealed class ShellBlocksView : FrameworkElement
             var corner = new Point(x + ((width - iconSize) / 2), area.Top + ((height - iconSize) / 2));
             if (icon is not null)
             {
-                Glyph.Paint(context, icon, iconSize, Muted, corner);
+                Glyph.Paint(context, icon, iconSize, Muted, corner, VisualTreeHelper.GetDpi(this).PixelsPerDip);
             }
             else
             {
