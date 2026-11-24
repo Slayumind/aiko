@@ -27,6 +27,10 @@ sealed partial class TerminalHost
     /// Enter starts it again with --resume.
     private readonly Dictionary<string, long> _exited = [];
 
+    /// The first message of a session that has not started yet, by its id: "plan the day" from the
+    /// Office. It goes to Claude Code once, at the first start.
+    private readonly Dictionary<string, string> _firstPrompts = [];
+
     /// Sessions whose terminal did not start, with why and the code Windows gave (D-421).
     private readonly Dictionary<string, (StartProblem Problem, int Code)> _problems = [];
 
@@ -504,7 +508,10 @@ sealed partial class TerminalHost
     }
 
     /// A new session in a folder, in the environment of the open tab, with no question.
-    private void StartIn(string folder, SessionKind kind)
+    private void StartIn(string folder, SessionKind kind) => StartIn(folder, kind, "");
+
+    /// The same with a first message for Claude Code; empty for none.
+    private void StartIn(string folder, SessionKind kind, string prompt)
     {
         if (Environment() is not { } environment)
         {
@@ -516,6 +523,11 @@ sealed partial class TerminalHost
         _sessions = _sessions
             .Add(id, environment.Name, folder, name, DateTimeOffset.UtcNow.ToUnixTimeSeconds(), kind)
             .Opened(id);
+        if (prompt.Length > 0)
+        {
+            _firstPrompts[id] = prompt;
+        }
+
         Save();
         Change(_model.ToSession(id, _sessions));
     }

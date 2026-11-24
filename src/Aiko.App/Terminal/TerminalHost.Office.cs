@@ -94,6 +94,12 @@ sealed partial class TerminalHost
         var scene = new OfficeScene(new OfficeStore(environment, _window.Dispatcher), place);
         scene.CardAsked += number => OfficeCardWindow.Open(scene, number, _window);
         scene.SessionAsked += number => StartForCard(scene.Store, number);
+        scene.PlanDayAsked += () =>
+        {
+            var folder = scene.Store.Folder;
+            CloseOffice();
+            StartIn(folder, SessionKind.Claude, Aiko.Core.Strings.OfficePlanDayPrompt);
+        };
         return scene;
     }
 
