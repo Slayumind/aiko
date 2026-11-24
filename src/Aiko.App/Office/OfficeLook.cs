@@ -221,15 +221,12 @@ static class OfficeLook
     }, count);
 
     /// Month names and dates follow the language of the window, not of Windows: "ноябрь 2026".
-    public static CultureInfo Culture => Strings.Language == StringLanguage.Russian ? Russian : English;
+    public static CultureInfo Culture => LanguageChoice.Words;
 
     /// The Russian forms count by the last digits (21 карточка); English has "one" only for 1.
     private static CountForm Form(int count) =>
         Strings.Language == StringLanguage.Russian ? CountForms.Of(count) : count == 1 ? CountForm.One : CountForm.Many;
 
-    private static readonly CultureInfo Russian = new("ru-RU");
-
-    private static readonly CultureInfo English = new("en-US");
 
     /// Lays out a text and its chip: the chip takes its width first, the text gets the rest.
     private sealed class ChipRow : Panel
@@ -272,12 +269,12 @@ static class OfficeLook
         var mark = Glyph.Draw("pending", GlyphSize.Small, "Caution");
         mark.Margin = new Thickness(0, 0, 5, 0);
         line.Children.Add(mark);
-        line.Children.Add(Mono(string.Format(CultureInfo.CurrentUICulture, Strings.OfficeMovedFrom, MonthName(from, genitive: true)), "Caution"));
+        line.Children.Add(Mono(string.Format(OfficeLook.Culture, Strings.OfficeMovedFrom, MonthName(from, genitive: true)), "Caution"));
         if (release.Moves.Count > 0)
         {
             line.ToolTip = string.Join("\n", release.Moves.Select(move => move.To is { } to
-                ? string.Format(CultureInfo.CurrentUICulture, Strings.OfficeMove, MonthName(move.From, genitive: true), MonthName(to, genitive: false), move.On.ToDateTime(TimeOnly.MinValue))
-                : string.Format(CultureInfo.CurrentUICulture, Strings.OfficeMoveLater, MonthName(move.From, genitive: true), move.On.ToDateTime(TimeOnly.MinValue))));
+                ? string.Format(OfficeLook.Culture, Strings.OfficeMove, MonthName(move.From, genitive: true), MonthName(to, genitive: false), move.On.ToDateTime(TimeOnly.MinValue))
+                : string.Format(OfficeLook.Culture, Strings.OfficeMoveLater, MonthName(move.From, genitive: true), move.On.ToDateTime(TimeOnly.MinValue))));
         }
 
         return line;
@@ -291,7 +288,7 @@ static class OfficeLook
             return month;
         }
 
-        var names = CultureInfo.CurrentUICulture.DateTimeFormat;
+        var names = OfficeLook.Culture.DateTimeFormat;
         return (genitive ? names.MonthGenitiveNames : names.MonthNames)[date.Month - 1];
     }
 }

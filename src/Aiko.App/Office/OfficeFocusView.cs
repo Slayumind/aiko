@@ -77,8 +77,8 @@ sealed class OfficeFocusView : OfficeView
         var columns = OfficeParts.Columns(
         [
             (Column(0, TodayHead(office, today), TodayRows(office)), 1.2),
-            (Column(1, Head(Strings.OfficeTomorrow, string.Format(CultureInfo.CurrentUICulture, Strings.OfficeFocusDay, Strings.OfficeForecast, today.AddDays(1).ToDateTime(TimeOnly.MinValue)), OfficeDay.List(office, FocusList.Tomorrow).Count), ListRows(office, FocusList.Tomorrow, 1)), 1),
-            (Column(2, Head(Strings.OfficeLaterThisWeek, string.Format(CultureInfo.CurrentUICulture, Strings.OfficeFocusUntil, Strings.OfficeIntent, OfficeDay.WeekStart(today).AddDays(6).ToDateTime(TimeOnly.MinValue)), OfficeDay.List(office, FocusList.Week).Count), ListRows(office, FocusList.Week, 2)), 1),
+            (Column(1, Head(Strings.OfficeTomorrow, string.Format(OfficeLook.Culture, Strings.OfficeFocusDay, Strings.OfficeForecast, today.AddDays(1).ToDateTime(TimeOnly.MinValue)), OfficeDay.List(office, FocusList.Tomorrow).Count), ListRows(office, FocusList.Tomorrow, 1)), 1),
+            (Column(2, Head(Strings.OfficeLaterThisWeek, string.Format(OfficeLook.Culture, Strings.OfficeFocusUntil, Strings.OfficeIntent, OfficeDay.WeekStart(today).AddDays(6).ToDateTime(TimeOnly.MinValue)), OfficeDay.List(office, FocusList.Week).Count), ListRows(office, FocusList.Week, 2)), 1),
         ]);
 
         _root.Children.Clear();
@@ -147,7 +147,7 @@ sealed class OfficeFocusView : OfficeView
             lines.Add(Mono(string.Format(CultureInfo.CurrentCulture, Strings.OfficeFocusBoth, load.BothTaken, load.BothNorm), load.BothOver ? "Caution" : "QuietText"));
         }
 
-        var when = string.Format(CultureInfo.CurrentUICulture, Strings.OfficeFocusDay, Strings.OfficePromise, today.ToDateTime(TimeOnly.MinValue));
+        var when = string.Format(OfficeLook.Culture, Strings.OfficeFocusDay, Strings.OfficePromise, today.ToDateTime(TimeOnly.MinValue));
         return Head(Strings.OfficeToday, when, null, [.. lines]);
     }
 
