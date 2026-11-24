@@ -40,7 +40,7 @@ public sealed class OfficeDiskTests : IDisposable
         Add("Monday");
         var text = File.ReadAllText(OfficePath);
 
-        OfficeDisk.Change(_folder, Monday, office => new OfficeResult(office));
+        OfficeChange(office => new OfficeResult(office));
 
         Assert.Equal(text, File.ReadAllText(OfficePath));
         Assert.False(Directory.Exists(Backups));
@@ -72,7 +72,7 @@ public sealed class OfficeDiskTests : IDisposable
         var seen = OfficeDisk.Change(_folder, Monday, (book, spoiled) => (book, spoiled));
         Assert.Equal(OfficeFile.OfficeName, seen);
         Assert.Equal("{ not an office", File.ReadAllText(OfficePath));
-        Assert.Equal(OfficeRefusal.NotFound, OfficeDisk.Change(_folder, Monday, office => OfficeCards.Done(office, 7, Now)).Refusal);
+        Assert.Equal(OfficeRefusal.NotFound, OfficeChange(office => OfficeCards.Done(office, 7, Now)).Refusal);
         Assert.Equal("{ not an office", File.ReadAllText(OfficePath));
 
         Add("New");
@@ -92,7 +92,7 @@ public sealed class OfficeDiskTests : IDisposable
 
         // A folder where the temporary file goes makes the write fail after the .bad copy.
         Directory.CreateDirectory(OfficePath + "." + Environment.ProcessId + ".tmp");
-        Assert.ThrowsAny<Exception>(() => OfficeDisk.Change(_folder, Monday, office => OfficeCards.Add(office, null, "New", Now, OfficeActor.Owner)));
+        Assert.ThrowsAny<Exception>(() => OfficeChange(office => OfficeCards.Add(office, null, "New", Now, OfficeActor.Owner)));
 
         Assert.Equal("{ not an office", File.ReadAllText(OfficePath));
     }
@@ -155,7 +155,7 @@ public sealed class OfficeDiskTests : IDisposable
 
         using (new FileStream(OfficePath, FileMode.Open, FileAccess.Read, FileShare.Read))
         {
-            var failed = Assert.Throws<OfficePartlyWrittenException>(() => OfficeDisk.Change(_folder, Monday, book =>
+            var failed = Assert.Throws<OfficePartlyWrittenException>(() => OfficeDisk.Change(_folder, Monday, (book, _) =>
             {
                 var result = OfficeArchiving.Archive(book, [1], Now, OfficeActor.Owner);
                 return (result.Book, result);
@@ -170,8 +170,48 @@ public sealed class OfficeDiskTests : IDisposable
         Assert.Equal([1], book.Archive.Cards.Select(c => c.Number));
     }
 
+    [Fact]
+    public void Both_environments_count_only_the_other_Offices_that_read_well()
+    {
+        Add("Mine");
+        OfficeChange(office => OfficeDay.SetDailyNorm(office, 3));
+        var empty = Path.Combine(_folder, "empty");
+        var spoiled = Path.Combine(_folder, "spoiled");
+        Directory.CreateDirectory(empty);
+        Directory.CreateDirectory(spoiled);
+        File.WriteAllText(Path.Combine(spoiled, OfficeFile.OfficeName), "{ not an office");
+        AikoEnvironment Other(string name, string? folder) => new(name, []) { OfficeFolder = folder };
+
+        var others = OfficeDisk.ReadOthers(
+            [Other("well", _folder), Other("gone", Path.Combine(_folder, "gone")), Other("empty", empty), Other("spoiled", spoiled), Other("none", null)],
+            Monday);
+
+        var read = Assert.Single(others);
+        Assert.Equal(("well", 3, false), (read.Environment, read.Office.DailyNorm, read.Here));
+    }
+
+    [Fact]
+    public void An_Office_that_is_busy_counts_as_none_for_both_environments()
+    {
+        Add("Mine");
+
+        using (new FileStream(OfficePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            Assert.Empty(OfficeDisk.ReadOthers([new AikoEnvironment("busy", []) { OfficeFolder = _folder }], Monday));
+        }
+    }
+
     private void Add(string title, DateOnly? day = null) =>
-        Assert.True(OfficeDisk.Change(_folder, day ?? Monday, office => OfficeCards.Add(office, null, title, Now, OfficeActor.Owner)).Done);
+        Assert.True(OfficeChange(office => OfficeCards.Add(office, null, title, Now, OfficeActor.Owner), day).Done);
+
+    /// A change of the Office alone through the one change of the disk, the way the bridge makes
+    /// it. It does not look at a spoiled file, so the tests of the .bad copy can write over one.
+    private OfficeResult OfficeChange(Func<OfficeData, OfficeResult> change, DateOnly? day = null) =>
+        OfficeDisk.Change(_folder, day ?? Monday, (OfficeBook book, string? _) =>
+        {
+            var result = change(book.Office);
+            return (book with { Office = result.Office }, result);
+        });
 
     private List<string> Titles() => OfficeDisk.Read(_folder, Monday).Office.Cards.Select(c => c.Title).ToList();
 }

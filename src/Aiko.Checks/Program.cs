@@ -299,6 +299,13 @@ static class Program
             return;
         }
 
+        // The store of the Office window on an Office of its own in the temp folder.
+        if (args is ["--try-office-store", var storeReport, ..])
+        {
+            Environment.Exit(OfficeStoreCheck.Run(storeReport));
+            return;
+        }
+
         // Picks a language on the General page with the real mouse, then puts the settings back.
         if (args is ["--try-language", ..])
         {

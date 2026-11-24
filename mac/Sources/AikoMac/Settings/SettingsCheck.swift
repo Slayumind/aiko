@@ -16,6 +16,9 @@ enum SettingsCheck {
     static var voiceEngine: VoiceEngine?
     static func run(_ what: String, value: String?, shell: AikoShell) {
         let seconds = Double(ProcessInfo.processInfo.environment["AIKO_TRY_SECONDS"] ?? "") ?? 6
+        // First of all, as OfficeCheck does: the terminal window writes neither terminal.json nor
+        // the sessions of a real Office (keepOnly) while the settings are on show.
+        shell.holdTerminalStillForCheck()
         // The Office block of an environment page shows a copy, never the Office of the environment.
         EnvironmentOfficeBlock.folderForCheck = ProcessInfo.processInfo.environment["AIKO_TRY_OFFICE"]
 

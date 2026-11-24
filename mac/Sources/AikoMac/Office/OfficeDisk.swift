@@ -21,9 +21,24 @@ enum OfficeDisk {
         return (book, raw.spoiledName)
     }
 
-    /// A change that does not care whether a file was spoiled, as the self tests make.
-    static func change<T>(_ folder: String, _ today: DateOnly, _ change: (OfficeBook) -> (OfficeBook, T)) throws -> T {
-        try self.change(folder, today) { book, _ in change(book) }
+    /// The Offices of the other environments, only read, for the count of both environments
+    /// (D-491). One rule for every caller, the twin of OfficeDisk.ReadOthers: an environment whose
+    /// office.json is not there, cannot be read or is spoiled is skipped, so it adds neither cards
+    /// nor a norm.
+    static func readOthers(_ others: [AikoEnvironment], _ today: DateOnly) -> [DayPlanOffice] {
+        others.compactMap { other in
+            other.officeFolder.flatMap { readOther($0, today) }.map { DayPlanOffice(other.name, $0, here: false) }
+        }
+    }
+
+    /// One Office of another environment by the rule of readOthers, or nil when it is skipped.
+    static func readOther(_ folder: String, _ today: DateOnly) -> OfficeData? {
+        guard let text = try? LockedFile.read(OfficeFolders.officePath(.macOS, folder)) else {
+            return nil
+        }
+
+        let office = OfficeFile.readOffice(text)
+        return office.spoiled ? nil : OfficeDay.roll(office.value, today)
     }
 
     /// One change made to what the files hold now. The change learns which file could not be read

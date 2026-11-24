@@ -4484,15 +4484,15 @@
   [
     "OfficeSettingsSection",
     [
-      "Office",
-      "Офис"
+      "office",
+      "офис"
     ]
   ],
   [
     "OfficeSettingsNorm",
     [
-      "daily norm",
-      "норма дня"
+      "Daily norm",
+      "Норма дня"
     ]
   ],
   [
@@ -4512,8 +4512,8 @@
   [
     "OfficeSettingsCopies",
     [
-      "copies",
-      "копии"
+      "Copies",
+      "Копии"
     ]
   ],
   [
@@ -4654,6 +4654,34 @@
     [
       "The Office files are busy right now. Nothing changed, try again.",
       "Файлы Офиса сейчас заняты. Ничего не изменилось — попробуй ещё раз."
+    ]
+  ],
+  [
+    "OfficeGone",
+    [
+      "This is not in the Office any more. An agent may have moved or deleted it.",
+      "Этого уже нет в Офисе. Похоже, его перенёс или удалил агент."
+    ]
+  ],
+  [
+    "OfficeShippedNoChange",
+    [
+      "The release is shipped and can no longer change.",
+      "Релиз уже выпущен, его не изменить."
+    ]
+  ],
+  [
+    "OfficeReachedNoChange",
+    [
+      "The goal is reached and can no longer change.",
+      "Цель уже достигнута, её не изменить."
+    ]
+  ],
+  [
+    "OfficeDoneNoFocus",
+    [
+      "The card is done, so it cannot go into focus.",
+      "Карточка уже готова, в фокус её не взять."
     ]
   ],
   [

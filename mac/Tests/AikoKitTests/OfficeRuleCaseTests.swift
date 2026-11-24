@@ -77,6 +77,16 @@ struct OfficeRuleCaseTests {
         let now = change["now"]?.stringValue.flatMap(OfficeMoment.parse) ?? Self.now
         let result: OfficeResult
         switch op {
+        case "steps":
+            var stepped = Applied(book: book, refusal: nil, count: 0)
+            for step in change["steps"]?.arrayValue ?? [] {
+                stepped = apply(step["op"]?.stringValue ?? "", step, stepped.book)
+                if stepped.refusal != nil {
+                    break
+                }
+            }
+
+            return stepped
         case "roll":
             return Applied(book: OfficeBook(OfficeDay.roll(office, day(change["today"])), book.archive), refusal: nil, count: 0)
         case "keepOnly":

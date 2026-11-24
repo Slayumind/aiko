@@ -309,7 +309,7 @@ sealed partial class OfficeDeckView : OfficeView
 
         _note = null;
         _addText = "";
-        Store.Change(o => OfficeCards.Add(o, Deck, title, OfficeStore.Now, OfficeActor.Owner));
+        Change(o => OfficeCards.Add(o, Deck, title, OfficeStore.Now, OfficeActor.Owner));
     }
 
     /// The menu of a card: its status and its place in focus (D-468).
@@ -364,7 +364,7 @@ sealed partial class OfficeDeckView : OfficeView
     {
         _note = null;
         var result = Store.Change(change);
-        if (result.Refusal != OfficeRefusal.Busy && OfficeLook.Refusal(result) is { } words)
+        if (OfficeLook.Refusal(result) is { } words)
         {
             _note = words;
             Refresh();

@@ -87,7 +87,7 @@ struct OfficeCardPage: View {
                 scene.startSession(number)
             }
             OfficeAction(icon: "box", tip: Strings.officeCardArchiveTip) {
-                store.changeBook { OfficeArchiving.archive($0, [number], OfficeStore.now, .owner) }
+                state.said = OfficeLook.refusal(store.changeBook { OfficeArchiving.archive($0, [number], OfficeStore.now, .owner) })
             }
             OfficeAction(icon: "trash", tip: Strings.officeDelete, hoverTone: Theme.destructive) {
                 askDelete(card, deck)
