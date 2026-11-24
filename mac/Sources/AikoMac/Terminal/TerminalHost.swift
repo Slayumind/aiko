@@ -95,6 +95,15 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     var settings: SettingsState?
     var settingsCover: NSView?
 
+    /// The Office while it is open, its scene over the list and the terminal, and the watch of the
+    /// back button of a mouse (D-468).
+    var office: OfficeScene?
+    var officeCover: NSView?
+    var officeMouseWatch: Any?
+
+    /// The Office folder a self test shows instead of the one of the environment.
+    var officeFolderForCheck: String?
+
     /// The palette over the window while it is open, and what it finds outside Aiko (D-353).
     var paletteCover: NSView?
     let shelf = ConversationShelf()
@@ -155,6 +164,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         state.onToggleList = { [weak self] in self?.toggleList() }
         state.onToggleHeader = { [weak self] in self?.toggleHeader() }
         state.onSettings = { [weak self] in self?.toggleSettings() }
+        state.onOffice = { [weak self] in self?.toggleOffice() }
         wireSessionActions()
         wirePulse()
     }
@@ -197,6 +207,9 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     func windowShouldClose(_ sender: NSWindow) -> Bool {
         rememberPlace()
         voice?.close()
+        if let office {
+            OfficeWindow.closeAll(of: office)
+        }
         sender.orderOut(nil)
         NSApp.setActivationPolicy(.accessory)
         onShownChanged?(false)
@@ -205,7 +218,9 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
 
     // ---- what the person does ----
 
+    /// A pill shows the sessions of its environment, from the Office too (D-514).
     func toEnvironment(_ name: String) {
+        closeOffice()
         model = model.toEnvironment(name, sessions)
         draw()
     }

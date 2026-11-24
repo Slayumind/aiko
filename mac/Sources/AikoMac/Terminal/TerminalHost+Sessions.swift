@@ -65,6 +65,7 @@ extension TerminalHost {
     func askToStop(_ reason: StopReason, _ answer: @escaping (Bool) -> Void) {
         stopping = (reason, answer)
         closing = nil
+        closeOffice()
         if let open = settings {
             settingsBeforeAsking = open.page
             closeSettings()

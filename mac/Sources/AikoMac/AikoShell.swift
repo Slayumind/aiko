@@ -252,6 +252,11 @@ final class AikoShell {
             return
         }
 
+        if what == "office" {
+            OfficeCheck.run(terminal, value)
+            return
+        }
+
         if what == "editor" {
             EditorCheck.run(terminal)
             return

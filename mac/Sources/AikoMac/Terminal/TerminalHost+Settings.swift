@@ -16,6 +16,7 @@ extension TerminalHost {
             return open
         }
 
+        closeOffice()
         let state = SettingsState(page: page)
         // AIKO_TRY_FIRST_RUN=1 shows the first run on a Mac that is set up, for --try-wizard.
         state.firstRun = !Store.environments().hasEnvironments
