@@ -139,6 +139,7 @@ sealed partial class TerminalHost
             _events.Dispose();
             _keys?.Dispose();
             _voice.Close();
+            StopOfficeLine();
             Closed?.Invoke();
         };
 
@@ -151,6 +152,7 @@ sealed partial class TerminalHost
             Change(_model.ToEnvironment(name, _sessions));
         };
         WireOffice();
+        WireOfficeLine();
         _panel.RowPicked += Pick;
         _panel.RowClosed += AskToClose;
         _panel.RowMoved += (id, before) =>
@@ -507,11 +509,11 @@ sealed partial class TerminalHost
     private void StartIn(string folder, SessionKind kind) => StartIn(folder, kind, "");
 
     /// The same with a first message for Claude Code; empty for none.
-    private void StartIn(string folder, SessionKind kind, string prompt)
+    private string? StartIn(string folder, SessionKind kind, string prompt)
     {
         if (Environment() is not { } environment)
         {
-            return;
+            return null;
         }
 
         var id = Guid.NewGuid().ToString();
@@ -526,6 +528,7 @@ sealed partial class TerminalHost
 
         Save();
         Change(_model.ToSession(id, _sessions));
+        return id;
     }
 
     /// The folder of a project in Explorer (D-408). False when the folder is gone from the disk:
@@ -938,6 +941,7 @@ sealed partial class TerminalHost
             Problem = session is not null && _problems.TryGetValue(session.Id, out var problem) ? problem.Problem : null,
             ProblemCode = session is not null && _problems.TryGetValue(session.Id, out var failed) ? failed.Code : 0,
             Shell = session?.Kind == SessionKind.Shell,
+            OfficeLine = OfficeLineOf(session),
         };
     }
 
