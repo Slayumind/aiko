@@ -446,7 +446,7 @@ sealed class OfficeCardPage : Grid, IOfficePage
             return;
         }
 
-        Say(OfficeLook.Refusal(Store, result));
+        Say(OfficeLook.Refusal(result));
     }
 
     /// The question before a card goes for good (D-485).
@@ -473,7 +473,7 @@ sealed class OfficeCardPage : Grid, IOfficePage
             return;
         }
 
-        Say(OfficeLook.Refusal(Store, result));
+        Say(OfficeLook.Refusal(result));
     }
 
     /// One change by the person. A refusal is said under the chips until the next change.
@@ -481,7 +481,7 @@ sealed class OfficeCardPage : Grid, IOfficePage
     {
         CloseList();
         _said = null;
-        Say(OfficeLook.Refusal(Store, Store.Change(change)));
+        Say(OfficeLook.Refusal(Store.Change(change)));
     }
 
     /// Says a refusal under the chips until the next change.

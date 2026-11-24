@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using Aiko.Core.Office;
 
 namespace Aiko.App;
 
@@ -52,6 +53,10 @@ sealed class OfficeScene : Border
     private readonly DockPanel _frame = new();
     private readonly Border _trouble = new() { Visibility = Visibility.Collapsed };
     private OfficeView? _view;
+
+    /// The refusal of the last change on a screen without a header of its own, until the next
+    /// change or another screen.
+    private string? _said;
 
     public OfficeScene(OfficeStore store, OfficePlace? place = null)
     {
@@ -141,11 +146,35 @@ sealed class OfficeScene : Border
 
     public void PlanDay() => PlanDayAsked?.Invoke();
 
+    /// One change by the person on a screen without a place of its own for words (Focus, the
+    /// roadmap, the archive): a refusal is said in the line over the screen until the next change.
+    public OfficeResult Change(Func<OfficeData, OfficeResult> change)
+    {
+        var result = Store.Change(change);
+        Say(OfficeLook.Refusal(result));
+        return result;
+    }
+
+    /// The same for a change that moves cards between the Office and its archive.
+    public OfficeBookResult ChangeBook(Func<OfficeBook, OfficeBookResult> change)
+    {
+        var result = Store.ChangeBook(change);
+        Say(OfficeLook.Refusal(result));
+        return result;
+    }
+
     /// The scene goes off screen: the watch of the folder goes with it.
     public void Leave() => Store.Dispose();
 
+    private void Say(string? words)
+    {
+        _said = words;
+        ShowTrouble();
+    }
+
     private void ShowPlace()
     {
+        _said = null;
         _view = Place.Page switch
         {
             OfficePage.Deck => new OfficeDeckView(this, Place.Deck ?? "", Place.Release),
@@ -169,10 +198,11 @@ sealed class OfficeScene : Border
     }
 
     /// The words of the trouble in the colour of waiting, the page gutter on both sides, a
-    /// hairline under them. Gone when the files are well again.
+    /// hairline under them. Gone when the files are well again. Without trouble the line says the
+    /// refusal of the last change, if a screen gave one.
     private void ShowTrouble()
     {
-        if (Store.Trouble is not { } words)
+        if ((Store.Trouble ?? _said) is not { } words)
         {
             _trouble.Visibility = Visibility.Collapsed;
             _trouble.Child = null;

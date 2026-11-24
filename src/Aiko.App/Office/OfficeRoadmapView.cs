@@ -32,7 +32,7 @@ sealed class OfficeRoadmapView : OfficeView
     {
         _drag = new ColumnDrag(_root);
         _drag.Dropped += (number, column, before) =>
-            Store.Change(o => OfficeReleases.Plan(o, number, Order[column], OfficeStore.Today, OfficeActor.Owner, before));
+            Scene.Change(o => OfficeReleases.Plan(o, number, Order[column], OfficeStore.Today, OfficeActor.Owner, before));
         _drag.Ended += () =>
         {
             if (_redrawAfterDrag)

@@ -178,15 +178,24 @@ public partial class EnvironmentPage
         }
 
         _committing = true;
-        if (int.TryParse(_norm.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var norm) && norm != office.Office.DailyNorm)
+        string? refused = null;
+        if (int.TryParse(_norm.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var norm) && norm != office.Office.DailyNorm
+            && office.Change(o => OfficeDay.SetDailyNorm(o, norm)) is { Done: false } result)
         {
-            office.Change(o => OfficeDay.SetDailyNorm(o, norm));
+            // The settings stand outside the scene of the Office, so the trouble with the files is
+            // said here, before FillOffice makes a new store that no longer knows it.
+            refused = OfficeLook.Refusal(result) ?? office.Trouble ?? Strings.OfficeBusy;
         }
 
         _norm.Text = office.Office.DailyNorm.ToString(CultureInfo.InvariantCulture);
         if (Current is { } environment)
         {
             FillOffice(environment, _editor.Current);
+        }
+
+        if (refused is not null)
+        {
+            ShowNote(refused);
         }
 
         _committing = false;

@@ -141,14 +141,21 @@ sealed class OfficeNewDeckPanel : FloatingPanel
             return;
         }
 
-        _problem.Text = result.Refusal switch
+        Problem(result.Refusal switch
         {
             OfficeRefusal.EmptyTitle => Strings.OfficeNewDeckNoName,
             OfficeRefusal.CodeTaken => string.Format(CultureInfo.CurrentCulture, Strings.OfficeNewDeckCodeTaken, code),
-            OfficeRefusal.Busy => OfficeLook.Refusal(_store, result),
+            OfficeRefusal.Busy => null,
             _ => Strings.OfficeNewDeckBadCode,
-        };
-        _problem.Visibility = Visibility.Visible;
+        });
+    }
+
+    /// Says why the deck was not made under the name. Busy is said by the scene over the screen
+    /// (OfficeLook.Refusal), so the panel only stays open.
+    private void Problem(string? words)
+    {
+        _problem.Text = words ?? "";
+        _problem.Visibility = words is null ? Visibility.Collapsed : Visibility.Visible;
         Keyboard.Focus(_name);
     }
 
@@ -162,9 +169,7 @@ sealed class OfficeNewDeckPanel : FloatingPanel
             return;
         }
 
-        _problem.Text = OfficeLook.Refusal(_store, result) ?? Strings.OfficeNewDeckNoName;
-        _problem.Visibility = Visibility.Visible;
-        Keyboard.Focus(_name);
+        Problem(result.Refusal == OfficeRefusal.Busy ? null : OfficeLook.Refusal(result) ?? Strings.OfficeNewDeckNoName);
     }
 
     /// A label of the panel in the one style of section labels: quiet lower case (D-518).

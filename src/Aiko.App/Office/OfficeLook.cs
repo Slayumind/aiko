@@ -198,22 +198,21 @@ static class OfficeLook
     };
 
     /// Why a change was refused, in words, or null when the window has nothing to say about it.
-    /// goal says the words of an area: a goal is reached, not shipped.
+    /// goal says the words of an area: a goal is reached, not shipped. Busy is not said here: the
+    /// scene says what is wrong with the files over every screen (OfficeStore.Trouble), and a
+    /// screen that said it too would say it twice.
     public static string? Refusal(OfficeResult result, bool goal = false) => result.Refusal switch
     {
         OfficeRefusal.OpenChecklist => string.Format(Culture, Strings.OfficeDoneRefused, result.Count),
         OfficeRefusal.OpenCriteria => string.Format(Culture, goal ? Strings.OfficeReachRefused : Strings.OfficeShipRefused, result.Count),
-        OfficeRefusal.Busy => Strings.OfficeBusy,
+        OfficeRefusal.Shipped => goal ? Strings.OfficeReachedNoChange : Strings.OfficeShippedNoChange,
+        OfficeRefusal.DoneCard => Strings.OfficeDoneNoFocus,
+        OfficeRefusal.NotFound => Strings.OfficeGone,
         _ => null,
     };
 
-    /// The same words for a change made through the store: a refusal Busy says what the store
-    /// learned about the files (a spoiled file, a write that stopped halfway), not only "busy".
-    public static string? Refusal(OfficeStore store, OfficeResult result, bool goal = false) =>
-        result.Refusal == OfficeRefusal.Busy ? store.Trouble ?? Strings.OfficeBusy : Refusal(result, goal);
-
-    public static string? Refusal(OfficeStore store, OfficeBookResult result) =>
-        result.Refusal == OfficeRefusal.Busy ? store.Trouble ?? Strings.OfficeBusy : null;
+    /// The same words for a change that moves cards between the Office and its archive.
+    public static string? Refusal(OfficeBookResult result) => Refusal(new OfficeResult(result.Book.Office, result.Refusal));
 
     /// When a thing happened: "today, 19:22", "yesterday, 19:22" or "23 November, 19:22".
     public static string When(DateTimeOffset at, DateTimeOffset now)

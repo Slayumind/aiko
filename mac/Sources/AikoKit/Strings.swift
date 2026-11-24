@@ -701,6 +701,10 @@ public enum Strings {
         "OfficeInSession": ("now in the session «{0}»", "сейчас в сессии «{0}»"),
         "OfficeDoneRefused": ("Done needs the whole checklist closed. {0} left: tick them or delete them.", "Готово — когда закрыт весь чек-лист. Осталось пунктов: {0}. Отметь их или удали."),
         "OfficeBusy": ("The Office files are busy right now. Nothing changed, try again.", "Файлы Офиса сейчас заняты. Ничего не изменилось — попробуй ещё раз."),
+        "OfficeGone": ("It is not in the Office any more: an agent may have moved or deleted it.", "Этого уже нет в Офисе: возможно, агент перенёс или удалил."),
+        "OfficeShippedNoChange": ("This release is shipped and does not change any more.", "Релиз уже выпущен и больше не меняется."),
+        "OfficeReachedNoChange": ("This goal is reached and does not change any more.", "Цель уже достигнута и больше не меняется."),
+        "OfficeDoneNoFocus": ("A done card does not go into focus.", "Готовая карточка в фокус не идёт."),
         "OfficeUnread": ("Aiko could not read the Office files just now. Close what holds them and open the Office again.", "Aiko не смогла прочитать файлы Офиса. Закрой то, что их держит, и открой Офис снова."),
         "OfficePartlyWritten": ("Aiko wrote {0} but could not write {1}. Moved cards may be in both files now: look at them before the next change.", "Aiko записала {0}, а {1} — нет. Перенесённые карточки могут быть теперь в обоих файлах: проверь их перед следующим изменением."),
         "OfficeSpoiled": ("{0} of this Office is spoiled, and Aiko cannot read it. The file stays as it is and nothing changes. Fix the file, or bring back a daily copy in Settings, on the page of this environment.", "Файл {0} этого Офиса испорчен, Aiko не может его прочитать. Файл остаётся как есть, и ничего не меняется. Исправь файл или верни дневную копию в настройках, на странице этой среды."),
@@ -2737,6 +2741,18 @@ public enum Strings {
 
     /// The Office files are busy right now. Nothing changed, try again.
     public static var officeBusy: String { Strings.get("OfficeBusy") }
+
+    /// It is not in the Office any more: an agent may have moved or deleted it.
+    public static var officeGone: String { Strings.get("OfficeGone") }
+
+    /// This release is shipped and does not change any more.
+    public static var officeShippedNoChange: String { Strings.get("OfficeShippedNoChange") }
+
+    /// This goal is reached and does not change any more.
+    public static var officeReachedNoChange: String { Strings.get("OfficeReachedNoChange") }
+
+    /// A done card does not go into focus.
+    public static var officeDoneNoFocus: String { Strings.get("OfficeDoneNoFocus") }
 
     /// Aiko could not read the Office files just now. Close what holds them and open the Office ...
     public static var officeUnread: String { Strings.get("OfficeUnread") }
