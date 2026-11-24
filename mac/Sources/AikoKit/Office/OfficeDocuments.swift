@@ -110,6 +110,31 @@ public enum OfficeCalendar {
         return russian ? "\(date.day) \(month)" : "\(month) \(date.day)"
     }
 
+    /// The short day of the week, as .NET writes "ddd": "вт" or "Tue".
+    public static func weekday(_ date: DateOnly, russian: Bool) -> String {
+        let names = russian ? ["пн", "вт", "ср", "чт", "пт", "сб", "вс"] : ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+        return names[date.isoWeekday - 1]
+    }
+
+    /// A day of Focus: "вт, 24 ноября" or "Tue, November 24".
+    public static func weekdayDayMonth(_ date: DateOnly, russian: Bool) -> String {
+        weekday(date, russian: russian) + ", " + dayMonth(date, russian: russian)
+    }
+
+    /// A month of the archive: "ноябрь 2026" or "November 2026".
+    public static func monthYear(_ date: DateOnly, russian: Bool) -> String {
+        "\(monthName(date.month, genitive: false, russian: russian)) \(date.year)"
+    }
+
+    /// The day a card was archived: "03.10" or "Oct 3".
+    public static func shortDay(_ date: DateOnly, russian: Bool) -> String {
+        guard !russian else {
+            return (date.day < 10 ? "0" : "") + "\(date.day)." + (date.month < 10 ? "0" : "") + "\(date.month)"
+        }
+
+        return "\(english[min(max(date.month, 1), 12) - 1].prefix(3)) \(date.day)"
+    }
+
     /// The time of a moment on the clock of now: "19:22" or "7:22 PM".
     public static func time(_ at: OfficeMoment, on now: OfficeMoment, russian: Bool) -> String {
         let local = OfficeMoment(ticks: at.ticks, offsetMinutes: now.offsetMinutes)

@@ -16,6 +16,8 @@ enum SettingsCheck {
     static var voiceEngine: VoiceEngine?
     static func run(_ what: String, value: String?, shell: AikoShell) {
         let seconds = Double(ProcessInfo.processInfo.environment["AIKO_TRY_SECONDS"] ?? "") ?? 6
+        // The Office block of an environment page shows a copy, never the Office of the environment.
+        EnvironmentOfficeBlock.folderForCheck = ProcessInfo.processInfo.environment["AIKO_TRY_OFFICE"]
 
         let state = what == "wizard"
             ? shell.openSettings(at: .checklist, item: item(value))

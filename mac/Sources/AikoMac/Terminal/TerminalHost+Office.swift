@@ -32,6 +32,7 @@ extension TerminalHost {
                 guard let scene else { return }
                 OfficeWindow.newRelease(deck: deck, scene: scene, owner: self?.window)
             }
+            scene.onPlanDayAsked = { [weak self] in self?.planDay(in: folder) }
             scene.onSessionAsked = { [weak self, weak scene] number in
                 guard let scene else { return }
                 self?.startForCard(scene.store, number)
@@ -66,6 +67,13 @@ extension TerminalHost {
         }
     }
 
+    /// A session plans the day with the agent in the Office folder (D-484); the Office closes so
+    /// the session is seen.
+    private func planDay(in folder: String) {
+        closeOffice()
+        start(in: folder, kind: .claude, prompt: Strings.officePlanDayPrompt)
+    }
+
     /// Esc goes back a screen in the Office, and from its first screen back to the session. True
     /// when the key was taken.
     func officeKey(_ event: NSEvent) -> Bool {
@@ -87,6 +95,8 @@ extension TerminalHost {
         closeOffice()
         let session = start(in: folder, kind: .claude)
         store.change { OfficeSessions.linkToCard($0, session, number, OfficeStore.now) }
+        officeWatch?.reload()
+        showOfficeLine()
     }
 
     /// A session for a release starts where a session for its cards would, and its first message
@@ -98,6 +108,8 @@ extension TerminalHost {
         closeOffice()
         let session = start(in: folder, kind: .claude, prompt: Strings.format(Strings.officeReleaseSessionPrompt, release.name, code))
         store.change { OfficeSessions.linkToRelease($0, session, number, OfficeStore.now) }
+        officeWatch?.reload()
+        showOfficeLine()
     }
 
     private func leaveOffice() {

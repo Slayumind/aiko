@@ -1,0 +1,381 @@
+import AikoKit
+import AppKit
+import SwiftUI
+
+/// One element of a column as the screen lays it out: a row with the number it drags with, or a
+/// line between rows (the name of a group, an empty text) with id nil. The key is stable over a
+/// reload, so the list keeps its rows.
+struct ColumnLine {
+    let key: String
+    let id: Int?
+}
+
+/// A row of Focus or the Roadmap in the air, and where the rows stand (D-482, D-492). The twin of
+/// ColumnDrag.cs, as the sessions and the cards are dragged: after 6 points a copy of the row lifts
+/// off, tilted a little and with a shadow, and follows the pointer. The rows of its column close
+/// up behind it; in the column under the pointer the rows slide apart where it will land, and a
+/// pale place stands in the gap. Let go, the copy glides into the gap, and the screen is told the
+/// row, the column and the row it now stands before. The arithmetic is ColumnDrag of the core.
+@MainActor
+final class ColumnDragModel: ObservableObject {
+    /// The space of the columns that the pointer and the columns are measured in.
+    nonisolated static let space = "office columns"
+
+    /// The space of the list of one column: its rows keep their places there while it scrolls.
+    nonisolated static func panelSpace(_ column: Int) -> String { "office column \(column)" }
+
+    /// How near the edge of a list the pointer scrolls it.
+    private static let edgeRoom: CGFloat = 32
+
+    struct Lifted {
+        let drag: ColumnDrag
+
+        /// The column and the place in it of every element, by its key, as the drag started.
+        let places: [String: (column: Int, at: Int)]
+
+        /// Where the pointer took the row, from its corner, and the size of the row.
+        let grab: CGSize
+        let size: CGSize
+
+        var pointer: CGPoint
+        var aim: ColumnAim?
+
+        /// Where the copy glides when it is let go; then it lies flat.
+        var landing: CGPoint?
+
+        var corner: CGPoint {
+            landing ?? CGPoint(x: pointer.x - grab.width, y: pointer.y - grab.height)
+        }
+    }
+
+    @Published private(set) var lifted: Lifted?
+
+    /// Where the columns, their lists, the moving content of the lists and the elements stand. Not
+    /// published: the views report it as they are laid out, and only the drag reads it.
+    var columns: [Int: CGRect] = [:]
+    var lists: [Int: CGRect] = [:]
+    var panels: [Int: CGRect] = [:]
+    var items: [Int: [String: CGRect]] = [:]
+    var scrollers: [Int: () -> NSScrollView?] = [:]
+
+    /// The corner of the columns in the window, from its top left, for a check that drags with the
+    /// mouse.
+    var origin = CGPoint.zero
+
+    /// The row was let go: its number, the column and the number of the row it now stands before.
+    var dropped: ((Int, Int, Int?) -> Void)?
+
+    /// When the last drag ended: the click of the same press must not open the row.
+    private var droppedAt = Date.distantPast
+
+    var dragging: Bool { lifted != nil }
+
+    /// The pointer moved with the button down on the row with this number. lines: the elements of
+    /// every column in their order, as the screen draws them now.
+    func dragged(_ id: Int, from start: CGPoint, to pointer: CGPoint, lines: [[ColumnLine]]) {
+        if lifted == nil {
+            lift(id, at: start, lines: lines)
+        }
+
+        if lifted?.landing == nil {
+            follow(pointer)
+        }
+    }
+
+    func letGo() {
+        land(drop: true)
+    }
+
+    /// A click opens the row, unless it ends a drag.
+    func click(_ open: () -> Void) {
+        if lifted == nil && Date().timeIntervalSince(droppedAt) > RowDragLook.land * 2 {
+            open()
+        }
+    }
+
+    /// How far an element stands from its place while a row is in the air.
+    func shift(_ key: String) -> CGFloat {
+        guard let lifted, let place = lifted.places[key] else { return 0 }
+        return CGFloat(lifted.drag.shift(place.column, place.at, aim: lifted.aim))
+    }
+
+    /// The dragged row itself is gone from its list: the copy and the pale place stand for it.
+    func isLifted(_ id: Int?) -> Bool {
+        id != nil && lifted?.drag.id == id
+    }
+
+    /// The pale place in the gap, in the space of the columns; nil when it is out of its list.
+    var gap: CGRect? {
+        guard let lifted, let aim = lifted.aim, let column = columns[aim.column], let panel = panels[aim.column],
+              let list = lists[aim.column] else { return nil }
+        let place = CGRect(x: column.minX, y: panel.minY + aim.gap, width: column.width, height: lifted.size.height)
+        return place.minY >= list.minY - 1 && place.maxY <= list.maxY + 1 ? place : nil
+    }
+
+    /// For a picture of the checks: the row lifts off as if it were pressed in its middle and the
+    /// pointer moved by this much, and stays there. False when the row is not on screen.
+    func holdForCheck(_ id: Int, by: CGSize, lines: [[ColumnLine]]) -> Bool {
+        guard let middle = middle(of: id, lines: lines) else { return false }
+        dragged(id, from: middle, to: CGPoint(x: middle.x + by.width, y: middle.y + by.height), lines: lines)
+        return lifted != nil
+    }
+
+    /// The middle of a row in the space of the columns.
+    func middle(of id: Int, lines: [[ColumnLine]]) -> CGPoint? {
+        for (column, inColumn) in lines.enumerated() {
+            guard let line = inColumn.first(where: { $0.id == id }), let frame = items[column]?[line.key],
+                  let panel = panels[column], let area = columns[column] else { continue }
+            return CGPoint(x: area.minX + frame.midX, y: panel.minY + frame.midY)
+        }
+        return nil
+    }
+
+    private func lift(_ id: Int, at start: CGPoint, lines: [[ColumnLine]]) {
+        var columns: [[ColumnItem]] = []
+        var places: [String: (column: Int, at: Int)] = [:]
+        for (column, inColumn) in lines.enumerated() {
+            var items: [ColumnItem] = []
+            for line in inColumn {
+                guard let frame = self.items[column]?[line.key] else { continue }
+                places[line.key] = (column, items.count)
+                items.append(ColumnItem(id: line.id, top: frame.minY, height: frame.height))
+            }
+            columns.append(items)
+        }
+
+        guard let drag = ColumnDrag.of(columns, id: id), let panel = panels[drag.from],
+              let area = self.columns[drag.from] else { return }
+        let row = columns[drag.from][drag.index]
+        let corner = CGPoint(x: area.minX, y: panel.minY + row.top)
+        lifted = Lifted(
+            drag: drag, places: places,
+            grab: CGSize(width: start.x - corner.x, height: start.y - corner.y),
+            size: CGSize(width: area.width, height: row.height),
+            pointer: start)
+    }
+
+    private func follow(_ pointer: CGPoint) {
+        guard var moved = lifted else { return }
+        moved.pointer = pointer
+        moved.aim = nil
+        if let column = columns.first(where: { $0.value.minX <= pointer.x && pointer.x < $0.value.maxX })?.key,
+           let panel = panels[column] {
+            scrollNearEdge(column, pointer)
+            let middle = pointer.y - moved.grab.height + moved.size.height / 2 - panel.minY
+            moved.aim = moved.drag.aim(column, middle: Double(middle))
+        }
+        lifted = moved
+    }
+
+    /// The copy glides into the gap, or back to its own place when the drag was lost, and goes;
+    /// then the drop is told and the rows take their new order without a slide.
+    private func land(drop: Bool) {
+        guard var landed = lifted, landed.landing == nil else { return }
+        if !drop {
+            landed.aim = nil
+        }
+
+        let spot: CGPoint?
+        if let place = gap, landed.aim != nil {
+            spot = place.origin
+        } else {
+            landed.aim = nil
+            let from = landed.drag.from
+            spot = panels[from].flatMap { panel in
+                columns[from].map { CGPoint(x: $0.minX, y: panel.minY + landed.drag.columns[from][landed.drag.index].top) }
+            }
+        }
+
+        guard let spot, !Motion.reduceMotion else {
+            finish(landed)
+            return
+        }
+
+        lifted = landed
+        withAnimation(.easeOut(duration: RowDragLook.land)) {
+            lifted?.landing = spot
+        } completion: { [weak self] in
+            self?.finish(landed)
+        }
+    }
+
+    private func finish(_ landed: Lifted) {
+        var still = Transaction()
+        still.disablesAnimations = true
+        withTransaction(still) {
+            lifted = nil
+            droppedAt = Date()
+            if let aim = landed.aim {
+                dropped?(landed.drag.id, aim.column, aim.before)
+            }
+        }
+    }
+
+    /// Near the top or the bottom edge of a list the list scrolls towards the pointer.
+    private func scrollNearEdge(_ column: Int, _ pointer: CGPoint) {
+        guard let list = lists[column], let scroll = scrollers[column]?(), let document = scroll.documentView else { return }
+        let fromTop = pointer.y - list.minY
+        let fromBottom = list.maxY - pointer.y
+        let step = fromTop >= 0 && fromTop < Self.edgeRoom ? -(Self.edgeRoom - fromTop)
+            : fromBottom >= 0 && fromBottom < Self.edgeRoom ? Self.edgeRoom - fromBottom : 0
+        guard step != 0 else { return }
+
+        let clip = scroll.contentView
+        let most = max(0, document.frame.height - clip.bounds.height)
+        var origin = clip.bounds.origin
+        origin.y = min(max(origin.y + (document.isFlipped ? step : -step), 0), most)
+        clip.scroll(to: origin)
+        scroll.reflectScrolledClipView(clip)
+    }
+}
+
+/// Columns side by side by their shares of the width, with a faint line between them, as in the
+/// mockups (OfficeParts.Columns on Windows).
+struct ShareColumns: Layout {
+    let shares: [CGFloat]
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        proposal.replacingUnspecifiedDimensions()
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let total = shares.prefix(subviews.count).reduce(0, +)
+        var left = bounds.minX
+        for (index, subview) in subviews.enumerated() {
+            let share = index < shares.count ? shares[index] : 0
+            let width = index == subviews.count - 1 ? bounds.maxX - left : (bounds.width * share / max(total, 1)).rounded()
+            subview.place(at: CGPoint(x: left, y: bounds.minY), proposal: ProposedViewSize(width: width, height: bounds.height))
+            left += width
+        }
+    }
+}
+
+/// One column of Focus or the Roadmap: its head stays, the rows scroll under it. It tells the drag
+/// where the column, its list and the moving content of the list stand.
+struct DragColumn<Head: View, Rows: View>: View {
+    let index: Int
+    let last: Bool
+    @ObservedObject var drag: ColumnDragModel
+    @ViewBuilder let head: () -> Head
+    @ViewBuilder let rows: () -> Rows
+
+    var body: some View {
+        VStack(spacing: 0) {
+            head()
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    rows()
+                }
+                .padding(.bottom, 16)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .coordinateSpace(name: ColumnDragModel.panelSpace(index))
+                .background(ScrollFinder { drag.scrollers[index] = $0 })
+                .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .named(ColumnDragModel.space)) }) { drag.panels[index] = $0 }
+            }
+            .scrollIndicators(.automatic)
+            .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .named(ColumnDragModel.space)) }) { drag.lists[index] = $0 }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .contentShape(Rectangle())
+        .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .named(ColumnDragModel.space)) }) { drag.columns[index] = $0 }
+        .overlay(alignment: .trailing) {
+            if !last {
+                Rectangle().fill(Theme.hoverLayer).frame(width: 1)
+            }
+        }
+    }
+}
+
+/// An element of a column in its place: it tells the drag where it stands in its list and slides
+/// while a row is in the air. The dragged row itself is gone while the copy stands for it.
+struct ColumnPlace: ViewModifier {
+    let column: Int
+    let line: ColumnLine
+    @ObservedObject var drag: ColumnDragModel
+
+    func body(content: Content) -> some View {
+        content
+            .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .named(ColumnDragModel.panelSpace(column))) }) { frame in
+                drag.items[column, default: [:]][line.key] = frame
+            }
+            .onDisappear { drag.items[column]?[line.key] = nil }
+            .offset(y: drag.shift(line.key))
+            .animation(Motion.curve(Motion.standard, RowDragLook.slide), value: drag.shift(line.key))
+            .opacity(drag.isLifted(line.id) ? 0 : 1)
+    }
+}
+
+/// A row that drags: a press that moves 6 points lifts it off, one that does not is a click. A row
+/// that may not move, such as a done card of Focus, only opens.
+struct DragRow<Face: View>: View {
+    let column: Int
+    let line: ColumnLine
+    let movable: Bool
+    let lines: () -> [[ColumnLine]]
+    let open: () -> Void
+    @ObservedObject var drag: ColumnDragModel
+    @ViewBuilder let face: () -> Face
+
+    @State private var hovering = false
+
+    var body: some View {
+        let row = face()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Theme.raised.opacity(hovering ? 1 : 0))
+            .contentShape(Rectangle())
+            .onHover { hovering = $0 && !drag.dragging }
+            .onTapGesture { drag.click(open) }
+            .modifier(ColumnPlace(column: column, line: line, drag: drag))
+        if movable, let id = line.id {
+            row.highPriorityGesture(
+                DragGesture(minimumDistance: RowDragLook.start, coordinateSpace: .named(ColumnDragModel.space))
+                    .onChanged { change in drag.dragged(id, from: change.startLocation, to: change.location, lines: lines()) }
+                    .onEnded { _ in drag.letGo() })
+        } else {
+            row
+        }
+    }
+}
+
+/// What a drag draws over the columns: the pale place in the gap and the tilted copy on the
+/// Raised ground with the shadow of what floats.
+struct ColumnDragLayer<Face: View>: View {
+    @ObservedObject var drag: ColumnDragModel
+    @ViewBuilder let face: (Int) -> Face
+
+    var body: some View {
+        if let lifted = drag.lifted {
+            ZStack(alignment: .topLeading) {
+                if let gap = drag.gap {
+                    face(lifted.drag.id)
+                        .frame(width: gap.width, height: gap.height, alignment: .topLeading)
+                        .opacity(RowDragLook.pale)
+                        .offset(x: gap.minX, y: gap.minY)
+                        .animation(Motion.curve(Motion.standard, RowDragLook.slide), value: gap.minY)
+                }
+                face(lifted.drag.id)
+                    .frame(width: lifted.size.width, height: lifted.size.height, alignment: .topLeading)
+                    .background(Theme.raised)
+                    .floatingPanel()
+                    .rotationEffect(.degrees(lifted.landing == nil && !Motion.reduceMotion ? RowDragLook.tilt : 0))
+                    .offset(x: lifted.corner.x, y: lifted.corner.y)
+            }
+            .allowsHitTesting(false)
+        }
+    }
+}
+
+/// A menu of the system from a plain face of our own, as the deck filter and the drop down of
+/// the settings are drawn.
+struct FaceMenu<Face: View, Items: View>: View {
+    @ViewBuilder let items: () -> Items
+    @ViewBuilder let face: () -> Face
+
+    var body: some View {
+        Menu(content: items, label: face)
+            .menuStyle(.button)
+            .buttonStyle(.plain)
+            .menuIndicator(.hidden)
+            .fixedSize()
+    }
+}
