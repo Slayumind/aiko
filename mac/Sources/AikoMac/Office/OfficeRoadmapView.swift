@@ -153,7 +153,7 @@ struct ReleaseFace: View {
         }
         parts.append(deck?.name ?? release.deck)
         if !release.criteria.isEmpty {
-            parts.append("\(release.criteria.filter(\.done).count)/\(release.criteria.count)")
+            parts.append(Strings.format(Strings.officeCriteriaCount, release.criteria.filter(\.done).count, release.criteria.count))
         }
         return parts.joined(separator: " · ")
     }
