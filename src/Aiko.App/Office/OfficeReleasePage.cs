@@ -218,8 +218,8 @@ sealed class OfficeReleasePage : Grid, IOfficePage
         var month = today.ToDateTime(TimeOnly.MinValue);
         string Column(RoadmapColumn column) => column switch
         {
-            RoadmapColumn.ThisMonth => string.Format(CultureInfo.CurrentUICulture, Strings.OfficeThisMonth, month),
-            RoadmapColumn.NextMonth => string.Format(CultureInfo.CurrentUICulture, Strings.OfficeNextMonth, month.AddMonths(1)),
+            RoadmapColumn.ThisMonth => string.Format(OfficeLook.Culture, Strings.OfficeThisMonth, month),
+            RoadmapColumn.NextMonth => string.Format(OfficeLook.Culture, Strings.OfficeNextMonth, month.AddMonths(1)),
             _ => Strings.OfficeLater,
         };
 
