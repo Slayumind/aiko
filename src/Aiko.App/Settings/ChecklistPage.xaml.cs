@@ -470,7 +470,7 @@ public partial class ChecklistPage : UserControl
 
             if (folder.LastUsed is { } used && DateTimeOffset.UtcNow - used > EnvironmentScan.RecentlyUsed)
             {
-                facts.Add(string.Format(Strings.LastSession, used.LocalDateTime.ToString("d MMMM")));
+                facts.Add(string.Format(Strings.LastSession, used.LocalDateTime.ToString(Strings.Language == StringLanguage.Russian ? "d MMMM" : "MMMM d", LanguageChoice.Words)));
             }
 
             var choice = new RadioButton
