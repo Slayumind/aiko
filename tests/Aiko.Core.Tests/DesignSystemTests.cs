@@ -70,6 +70,22 @@ public class DesignSystemTests
         Assert.True(unused.Count == 0, string.Join(", ", unused));
     }
 
+    /// The Office screens were built in parallel, and three of them drew the deck colours, the chip
+    /// and the blocker mark each in their own way. Now one file shows Office data, so a deck colour
+    /// or the blocker mark is named only there (D-476, D-486, D-494).
+    [Fact]
+    public void Deck_colours_and_the_blocker_mark_are_named_in_one_place()
+    {
+        var look = Path.Combine("Office", "OfficeLook.cs");
+        NoneMatch(@"""Deck(Coral|Olive|Lime|Teal|Cyan|Sky|Steel|Indigo|Orchid|Lavender|Rose)""", Sources("*.cs"), look);
+        NoneMatch(@"""road-barrier""", Sources("*.cs"), look, Path.Combine("Theme", "IconSet.cs"));
+    }
+
+    /// A chip is drawn from the style Chip of Controls.xaml and nowhere else (D-494).
+    [Fact]
+    public void Every_chip_comes_from_the_one_style() =>
+        NoneMatch(@"Background\s*=\s*Tokens\.Brush\(""Raised""\),\s*Height\s*=\s*18\b", Sources("*.cs"));
+
     /// Two screens built in parallel each added the deck colours, and the merge kept both copies. The
     /// build does not see it; the window fails when it loads the tokens. A second copy also counts
     /// as a use in the test above, so a token added twice and used nowhere would pass it.

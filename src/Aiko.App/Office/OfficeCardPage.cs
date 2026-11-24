@@ -24,7 +24,7 @@ sealed class OfficeCardPage : Grid
     private readonly Action _close;
 
     private readonly Border _bar = new();
-    private readonly ScrollViewer _scroll = new() { Style = CardParts.StyleOf("QuietScroll"), Focusable = false };
+    private readonly ScrollViewer _scroll = new() { Style = OfficeParts.StyleOf("QuietScroll"), Focusable = false };
     private readonly TextBox _title = BareField("TextTitle", "Ink", FontWeights.Medium);
     private readonly Border _chips = new();
     private readonly Border _note = new();
@@ -161,7 +161,7 @@ sealed class OfficeCardPage : Grid
     private FrameworkElement Bar(OfficeCard card, OfficeDeck? deck)
     {
         var who = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(14, 0, 14, 0), VerticalAlignment = VerticalAlignment.Center };
-        who.Children.Add(CardParts.DeckIcon(deck, GlyphSize.Small));
+        who.Children.Add(OfficeLook.DeckIcon(deck, GlyphSize.Small));
         var name = deck is null ? Strings.OfficeInbox + " · " + card.Number : $"{deck.Name} · {deck.Code}-{card.Number}";
         var words = Text(name, "TextSmall", "QuietText", FontWeights.Normal);
         words.Margin = new Thickness(8, 0, 0, 0);
@@ -170,18 +170,18 @@ sealed class OfficeCardPage : Grid
         var actions = new StackPanel { Orientation = Orientation.Horizontal };
         var open = Checklist.Open(card.Description);
         actions.Children.Add(
-            card.Status == CardStatus.Done ? CardParts.BarIcon("check", Strings.OfficeCardUndoneTip, 40, BarHeight, () => Do(o => OfficeCards.Place(o, _number, CardStatus.Todo, OfficeStore.Now)), "Ink", "Positive")
-            : open > 0 ? CardParts.OffIcon("check", string.Format(CultureInfo.CurrentCulture, Strings.OfficeDoneRefused, open), 40, BarHeight)
-            : CardParts.BarIcon("check", Strings.OfficeCardDoneTip, 40, BarHeight, () => Do(o => OfficeCards.Done(o, _number, OfficeStore.Now)), "Positive"));
+            card.Status == CardStatus.Done ? OfficeHeader.Action("check", Strings.OfficeCardUndoneTip, () => Do(o => OfficeCards.Place(o, _number, CardStatus.Todo, OfficeStore.Now)), "Ink", "Positive", width: 40, height: BarHeight)
+            : open > 0 ? OfficeHeader.Off("check", string.Format(CultureInfo.CurrentCulture, Strings.OfficeDoneRefused, open), 40, BarHeight)
+            : OfficeHeader.Action("check", Strings.OfficeCardDoneTip, () => Do(o => OfficeCards.Done(o, _number, OfficeStore.Now)), "Positive", width: 40, height: BarHeight));
         actions.Children.Add(
-            card.Focus?.List == FocusList.Today ? CardParts.BarIcon("location-crosshairs", Strings.OfficeCardUnfocusTip, 40, BarHeight, () => Do(o => OfficeDay.ClearFocus(o, _number)), tone: "Ink")
-            : card.Status == CardStatus.Done ? CardParts.OffIcon("location-crosshairs", Strings.OfficeCardFocusTip, 40, BarHeight)
-            : CardParts.BarIcon("location-crosshairs", Strings.OfficeCardFocusTip, 40, BarHeight, () => Do(o => OfficeDay.SetFocus(o, _number, FocusList.Today))));
-        actions.Children.Add(CardParts.BarIcon("square-terminal", Strings.OfficeCardSessionTip, 40, BarHeight, () => _scene.StartSession(_number)));
-        actions.Children.Add(CardParts.BarIcon("box", Strings.OfficeCardArchiveTip, 40, BarHeight, Archive));
-        actions.Children.Add(CardParts.BarIcon("trash", Strings.OfficeCardDeleteTip, 40, BarHeight, AskDelete, "Destructive"));
+            card.Focus?.List == FocusList.Today ? OfficeHeader.Action("location-crosshairs", Strings.OfficeMenuUnfocus, () => Do(o => OfficeDay.ClearFocus(o, _number)), tone: "Ink", width: 40, height: BarHeight)
+            : card.Status == CardStatus.Done ? OfficeHeader.Off("location-crosshairs", Strings.OfficeCardFocusTip, 40, BarHeight)
+            : OfficeHeader.Action("location-crosshairs", Strings.OfficeCardFocusTip, () => Do(o => OfficeDay.SetFocus(o, _number, FocusList.Today)), width: 40, height: BarHeight));
+        actions.Children.Add(OfficeHeader.Action("square-terminal", Strings.OfficeCardSessionTip, () => _scene.StartSession(_number), width: 40, height: BarHeight));
+        actions.Children.Add(OfficeHeader.Action("box", Strings.OfficeCardArchiveTip, Archive, width: 40, height: BarHeight));
+        actions.Children.Add(OfficeHeader.Action("trash", Strings.OfficeDelete, AskDelete, "Destructive", width: 40, height: BarHeight));
         actions.Children.Add(new Rule { Orientation = Orientation.Vertical, Margin = new Thickness(4, 9, 4, 9) });
-        actions.Children.Add(CardParts.BarIcon("cross", Strings.OfficeCardCloseTip, 40, BarHeight, _close));
+        actions.Children.Add(OfficeHeader.Action("cross", Strings.OfficeCardCloseTip, _close, width: 40, height: BarHeight));
 
         var row = new DockPanel { LastChildFill = true };
         DockPanel.SetDock(actions, Dock.Right);
@@ -195,53 +195,53 @@ sealed class OfficeCardPage : Grid
         var area = deck?.Kind == DeckKind.Area;
         var chips = new WrapPanel { Margin = new Thickness(0, 0, -8, -8) };
 
-        chips.Children.Add(Chip(Strings.OfficeChipStatus, CardParts.StatusWord(card.Status), quiet: false, null, chip =>
-            [.. Enum.GetValues<CardStatus>().Select(s => CardParts.ChoiceRow(CardParts.StatusWord(s), card.Status == s, () => Do(o => OfficeCards.Place(o, _number, s, OfficeStore.Now))))]));
+        chips.Children.Add(Chip(Strings.OfficeChipStatus, OfficeLook.StatusWord(card.Status), quiet: false, null, chip =>
+            [.. Enum.GetValues<CardStatus>().Select(s => OfficeParts.ChoiceRow(OfficeLook.StatusWord(s), card.Status == s, () => Do(o => OfficeCards.Place(o, _number, s, OfficeStore.Now))))]));
 
-        chips.Children.Add(Chip(Strings.OfficeChipType, CardParts.TypeWord(card.Type), quiet: false, null, chip =>
-            [.. Enum.GetValues<CardType>().Select(t => CardParts.ChoiceRow(CardParts.TypeWord(t), card.Type == t, () => Do(o => OfficeCards.Edit(o, _number, type: t))))]));
+        chips.Children.Add(Chip(Strings.OfficeChipType, OfficeLook.TypeWord(card.Type), quiet: false, null, chip =>
+            [.. Enum.GetValues<CardType>().Select(t => OfficeParts.ChoiceRow(OfficeLook.TypeWord(t), card.Type == t, () => Do(o => OfficeCards.Edit(o, _number, type: t))))]));
 
         if (deck is not null)
         {
             var release = card.Release is { } r ? office.FindRelease(r) : null;
             var none = area ? Strings.OfficeChipNoGoal : Strings.OfficeChipNoRelease;
-            chips.Children.Add(Chip(area ? Strings.OfficeChipGoal : Strings.OfficeChipRelease, release?.Name ?? none, quiet: release is null, null, chip =>
+            chips.Children.Add(Chip(area ? Strings.OfficeGoal : Strings.OfficeChipRelease, release?.Name ?? none, quiet: release is null, null, chip =>
             {
                 var rows = OfficeReleases.Roadmap(office, deck.Code, OfficeStore.Today)
-                    .Select(x => CardParts.ChoiceRow(x.Name, card.Release == x.Number, () => Do(o => OfficeCards.SetRelease(o, _number, x.Number, OfficeActor.Owner))))
+                    .Select(x => OfficeParts.ChoiceRow(x.Name, card.Release == x.Number, () => Do(o => OfficeCards.SetRelease(o, _number, x.Number, OfficeActor.Owner))))
                     .ToList();
-                rows.Add(CardParts.ChoiceRow(none, card.Release is null, () => Do(o => OfficeCards.SetRelease(o, _number, null, OfficeActor.Owner))));
+                rows.Add(OfficeParts.ChoiceRow(none, card.Release is null, () => Do(o => OfficeCards.SetRelease(o, _number, null, OfficeActor.Owner))));
                 return [.. rows];
             }));
         }
 
-        chips.Children.Add(Chip(Strings.OfficeChipFocus, CardParts.FocusWord(card.Focus?.List), quiet: card.Focus is null, null, chip =>
+        chips.Children.Add(Chip(Strings.OfficeChipFocus, OfficeLook.FocusWord(card.Focus?.List), quiet: card.Focus is null, null, chip =>
         {
             var rows = new List<UIElement>
             {
-                CardParts.ChoiceRow(CardParts.FocusWord(null), card.Focus is null, () => Do(o => OfficeDay.ClearFocus(o, _number))),
+                OfficeParts.ChoiceRow(OfficeLook.FocusWord(null), card.Focus is null, () => Do(o => OfficeDay.ClearFocus(o, _number))),
             };
             foreach (var list in Enum.GetValues<FocusList>())
             {
-                rows.Add(CardParts.ChoiceRow(CardParts.FocusWord(list), card.Focus?.List == list, () => Do(o => OfficeDay.SetFocus(o, _number, list))));
+                rows.Add(OfficeParts.ChoiceRow(OfficeLook.FocusWord(list), card.Focus?.List == list, () => Do(o => OfficeDay.SetFocus(o, _number, list))));
             }
 
             return [.. rows];
         }));
 
-        chips.Children.Add(Chip(Strings.OfficeChipRepeat, card.Repeat == CardRepeat.None ? Strings.OfficeRepeatOff : CardParts.RepeatWord(card.Repeat), quiet: card.Repeat == CardRepeat.None, card.Repeat == CardRepeat.None ? null : "rotate-right", chip =>
+        chips.Children.Add(Chip(Strings.OfficeChipRepeat, card.Repeat == CardRepeat.None ? Strings.OfficeRepeatOff : OfficeLook.RepeatWord(card.Repeat), quiet: card.Repeat == CardRepeat.None, card.Repeat == CardRepeat.None ? null : "rotate-right", chip =>
         {
             var rows = new List<UIElement>();
             foreach (var repeat in Enum.GetValues<CardRepeat>())
             {
-                rows.Add(CardParts.ChoiceRow(CardParts.RepeatWord(repeat), card.Repeat == repeat, () => Do(o => OfficeDay.SetRepeat(o, _number, repeat, OfficeStore.Today))));
+                rows.Add(OfficeParts.ChoiceRow(OfficeLook.RepeatWord(repeat), card.Repeat == repeat, () => Do(o => OfficeDay.SetRepeat(o, _number, repeat, OfficeStore.Today))));
             }
 
             // Skipping is only for a card that repeats: it goes away until its next time (D-507).
             if (card.Repeat != CardRepeat.None)
             {
-                rows.Add(CardParts.ListLine());
-                rows.Add(CardParts.ChoiceRow(Strings.OfficeRepeatSkip, null, () => Do(o => OfficeDay.Skip(o, _number, OfficeStore.Today))));
+                rows.Add(OfficeParts.ListLine());
+                rows.Add(OfficeParts.ChoiceRow(Strings.OfficeRepeatSkip, null, () => Do(o => OfficeDay.Skip(o, _number, OfficeStore.Today))));
             }
 
             return [.. rows];
@@ -267,14 +267,14 @@ sealed class OfficeCardPage : Grid
 
         var hover = new Border { Background = Tokens.Brush("HoverLayer"), Opacity = 0 };
         var chip = new Grid { Margin = new Thickness(0, 0, 8, 8), Cursor = Cursors.Hand };
-        chip.Children.Add(CardParts.Chip(content));
+        chip.Children.Add(OfficeLook.Chip(content));
         chip.Children.Add(hover);
         chip.MouseEnter += (_, _) => hover.Opacity = 1;
         chip.MouseLeave += (_, _) => hover.Opacity = 0;
         chip.MouseLeftButtonUp += (_, _) =>
         {
             CloseList();
-            _list = CardParts.ChoiceList(chip, choices(chip));
+            _list = OfficeParts.ChoiceList(chip, choices(chip));
             PopupZoom.Fit(_list);
             _list.IsOpen = true;
         };
@@ -352,7 +352,7 @@ sealed class OfficeCardPage : Grid
         text.TextWrapping = TextWrapping.Wrap;
         text.VerticalAlignment = VerticalAlignment.Top;
 
-        var cross = CardParts.BarIcon("cross", Strings.OfficeChecklistDelete, 24, 20, () => Do(o => OfficeCards.RemoveChecklistItem(o, _number, item.Index)), "Destructive", "QuietText");
+        var cross = OfficeHeader.Action("cross", Strings.OfficeChecklistDelete, () => Do(o => OfficeCards.RemoveChecklistItem(o, _number, item.Index)), "Destructive", "QuietText", width: 24, height: 20);
         cross.Opacity = 0;
         cross.VerticalAlignment = VerticalAlignment.Top;
         cross.Margin = new Thickness(0, 0, 3, 0);
@@ -414,7 +414,7 @@ sealed class OfficeCardPage : Grid
                 "owner" => Strings.OfficeCommentOwner,
                 var other => other,
             };
-            var by = Mono(author + " · " + CardParts.When(comment.At, OfficeStore.Now), "QuietText");
+            var by = Mono(author + " · " + OfficeLook.When(comment.At, OfficeStore.Now), "QuietText");
             by.Margin = new Thickness(0, 14, 0, 2);
             list.Children.Add(by);
             var body = Text(comment.Body, "TextBody", "Muted", FontWeights.Normal);
@@ -428,7 +428,7 @@ sealed class OfficeCardPage : Grid
     /// The field of a new comment in a thin frame, with the send icon on the right.
     private FrameworkElement CommentField()
     {
-        var send = CardParts.BarIcon("add-comment", Strings.OfficeCommentSend, 24, 20, SendComment);
+        var send = OfficeHeader.Action("add-comment", Strings.OfficeCommentSend, SendComment, width: 24, height: 20);
         send.VerticalAlignment = VerticalAlignment.Top;
         var row = new DockPanel { LastChildFill = true };
         DockPanel.SetDock(send, Dock.Right);
@@ -576,7 +576,7 @@ sealed class OfficeCardPage : Grid
 
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 16, 0, 0) };
         buttons.Children.Add(Flat(Strings.Cancel, () => CloseQuestion(), ghost: false));
-        var delete = Flat(Strings.OfficeCardDeleteConfirm, Delete, ghost: false, danger: true);
+        var delete = Flat(Strings.OfficeDelete, Delete, ghost: false, danger: true);
         delete.Margin = new Thickness(8, 0, 0, 0);
         buttons.Children.Add(delete);
 
@@ -620,7 +620,7 @@ sealed class OfficeCardPage : Grid
         CloseList();
         _said = null;
         var result = Store.Change(change);
-        _said = CardParts.Refusal(result);
+        _said = OfficeLook.Refusal(result);
         if (_said is not null)
         {
             Refresh();

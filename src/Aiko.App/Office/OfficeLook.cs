@@ -1,18 +1,23 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using Aiko.Core;
 using Aiko.Core.Office;
+using static Aiko.App.Widgets;
 
 namespace Aiko.App;
 
-/// What every Office screen draws the same way: the colour and the icon of a deck, the chip
-/// (D-476, D-494), a number of cards in words, and dates in the language of the window.
+/// How every Office screen shows the data the same way: the colour and the icon of a deck, the
+/// chip (D-476, D-494), the blocker mark (D-486), the words of statuses and types, a number of
+/// cards in words and dates in the language of the window. A screen takes these from here, so
+/// the deck list, the deck, the card, focus, roadmap and archive cannot drift apart.
 static class OfficeLook
 {
-    /// The brush of one of the thirteen deck colours (D-476). An unknown name is muted.
+    /// The brush of one of the thirteen deck colours (D-476). An unknown name is muted: a deck
+    /// never takes a status colour.
     public static Brush DeckBrush(string? color) => Tokens.Brush(color?.ToLowerInvariant() switch
     {
         "coral" => "DeckCoral",
@@ -30,19 +35,31 @@ static class OfficeLook
         _ => "Muted",
     });
 
-    /// The icon of a deck in its colour. A key that is not in the set falls back to the plain one.
-    public static Path DeckIcon(OfficeDeck? deck, GlyphSize size) =>
-        Glyph.Draw(deck is not null && IconSet.Paths.ContainsKey(deck.Icon) ? deck.Icon : "modules", size, DeckBrush(deck?.Color));
+    /// The icon of a deck in its colour. A key that is not in the set falls back to the plain one;
+    /// a card without a deck has the plain one in quiet text.
+    public static Path DeckIcon(OfficeDeck? deck, GlyphSize size) => deck is null
+        ? Glyph.Draw("modules", size, "QuietText")
+        : Glyph.Draw(IconSet.Paths.ContainsKey(deck.Icon) ? deck.Icon : "modules", size, DeckBrush(deck.Color));
 
-    /// The one chip of the window (D-494): Raised ground, Ink text 11, 18 high, 6 inside, no line.
-    public static FrameworkElement Chip(string text) => new Border
+    /// The icon of a deck at the start of a row, with the deck name as its tip.
+    public static FrameworkElement DeckMark(OfficeDeck? deck)
     {
-        Background = Tokens.Brush("Raised"),
-        Height = 18,
-        Padding = new Thickness(6, 0, 6, 0),
-        VerticalAlignment = VerticalAlignment.Center,
-        Child = Widgets.Mono(text, "Ink"),
-    };
+        var icon = DeckIcon(deck, GlyphSize.Medium);
+        icon.VerticalAlignment = VerticalAlignment.Top;
+        icon.Margin = new Thickness(0, 1, 0, 0);
+        if (deck is not null)
+        {
+            icon.ToolTip = deck.Name;
+        }
+
+        return icon;
+    }
+
+    /// The one chip of the window (D-494), from the style Chip of Controls.xaml that the settings
+    /// use too: Raised ground, Ink text 11, 18 high, 6 inside, no line.
+    public static Border Chip(UIElement content) => new() { Style = OfficeParts.StyleOf("Chip"), Child = content };
+
+    public static Border Chip(string text) => Chip(new TextBlock { Text = text, Style = OfficeParts.StyleOf("ChipText") });
 
     /// One line of text that may be cut with an ellipsis, with a chip 8 to the right of it. The chip
     /// stays whole and right after the text, also when the text is cut (D-494).
@@ -59,6 +76,138 @@ static class OfficeLook
         row.Children.Add(text);
         row.Children.Add(Chip(chip));
         return row;
+    }
+
+    /// Text that wraps, with a chip glued to its last word, so the chip never starts a line (D-494).
+    public static TextBlock WrappedWithChip(string text, string? chip, string tone, IEnumerable<Inline>? before = null)
+    {
+        var block = new TextBlock
+        {
+            FontFamily = Tokens.Mono,
+            FontSize = Tokens.Get<double>("TextBody"),
+            Foreground = Tokens.Brush(tone),
+            TextWrapping = TextWrapping.Wrap,
+        };
+
+        // The line of the mockups, 1.45 of the text: a chip of 18 fits in it and does not push
+        // its line apart from the others.
+        block.LineHeight = Math.Round(block.FontSize * 1.45);
+        block.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
+        if (before is not null)
+        {
+            block.Inlines.AddRange(before);
+        }
+
+        if (string.IsNullOrEmpty(chip))
+        {
+            block.Inlines.Add(new Run(text));
+            return block;
+        }
+
+        var cut = text.LastIndexOf(' ') + 1;
+        block.Inlines.Add(new Run(text[..cut]));
+        var tail = new StackPanel { Orientation = Orientation.Horizontal };
+        tail.Children.Add(new TextBlock
+        {
+            Text = text[cut..],
+            FontFamily = Tokens.Mono,
+            FontSize = Tokens.Get<double>("TextBody"),
+            Foreground = Tokens.Brush(tone),
+            VerticalAlignment = VerticalAlignment.Center,
+        });
+        var mark = Chip(chip);
+        mark.Margin = new Thickness(8, 0, 0, 0);
+        tail.Children.Add(mark);
+        block.Inlines.Add(new InlineUIContainer(tail) { BaselineAlignment = BaselineAlignment.Center });
+        return block;
+    }
+
+    /// A piece of a line in its own tone: the number of a place, the tick of a done card.
+    public static Run Span(string text, string tone) => new(text) { Foreground = Tokens.Brush(tone) };
+
+    /// The blocker mark (D-486): the road barrier and a word, in the colour of waiting.
+    public static FrameworkElement BlockerMark(string word)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal };
+        row.Children.Add(Barrier());
+        row.Children.Add(Mono(word, "Caution"));
+        return row;
+    }
+
+    /// The road barrier of a blocker in the colour of waiting, 4 before what follows it.
+    public static Path Barrier()
+    {
+        var barrier = Glyph.Draw("road-barrier", GlyphSize.Small, "Caution");
+        barrier.Margin = new Thickness(0, 0, 4, 0);
+        return barrier;
+    }
+
+    /// The type of a card under its title: nothing for a task, a quiet word for a debt or an idea,
+    /// the blocker mark for a blocker.
+    public static FrameworkElement? TypeTag(CardType type) => type switch
+    {
+        CardType.Task => null,
+        CardType.Blocker => BlockerMark(Strings.OfficeTypeBlocker),
+        _ => Mono(TypeWord(type), "QuietText"),
+    };
+
+    public static string ColumnName(CardStatus status) => status switch
+    {
+        CardStatus.Backlog => Strings.OfficeColumnBacklog,
+        CardStatus.Todo => Strings.OfficeColumnTodo,
+        _ => Strings.OfficeColumnDone,
+    };
+
+    /// The status as the value of a chip and a row of its list: lower case.
+    public static string StatusWord(CardStatus status) => status switch
+    {
+        CardStatus.Backlog => Strings.OfficeStatusBacklog,
+        CardStatus.Todo => Strings.OfficeStatusTodo,
+        _ => Strings.OfficeStatusDone,
+    };
+
+    public static string TypeWord(CardType type) => type switch
+    {
+        CardType.Debt => Strings.OfficeTypeDebt,
+        CardType.Idea => Strings.OfficeTypeIdea,
+        CardType.Blocker => Strings.OfficeTypeBlocker,
+        _ => Strings.OfficeTypeTask,
+    };
+
+    public static string FocusWord(FocusList? list) => list switch
+    {
+        FocusList.Today => Strings.OfficeFocusToday,
+        FocusList.Tomorrow => Strings.OfficeFocusTomorrow,
+        FocusList.Week => Strings.OfficeFocusWeek,
+        _ => Strings.OfficeFocusNone,
+    };
+
+    public static string RepeatWord(CardRepeat repeat) => repeat switch
+    {
+        CardRepeat.Daily => Strings.OfficeRepeatDaily,
+        CardRepeat.Weekly => Strings.OfficeRepeatWeekly,
+        _ => Strings.OfficeRepeatNone,
+    };
+
+    /// Why a change was refused, in words, or null when the window has nothing to say about it.
+    public static string? Refusal(OfficeResult result) => result.Refusal switch
+    {
+        OfficeRefusal.OpenChecklist => string.Format(Culture, Strings.OfficeDoneRefused, result.Count),
+        _ => null,
+    };
+
+    /// When a thing happened: "today, 19:22", "yesterday, 19:22" or "23 November, 19:22".
+    public static string When(DateTimeOffset at, DateTimeOffset now)
+    {
+        var local = at.ToLocalTime();
+        var time = local.ToString("t", Culture);
+        var days = DateOnly.FromDateTime(now.ToLocalTime().Date).DayNumber - DateOnly.FromDateTime(local.Date).DayNumber;
+        return days switch
+        {
+            <= 0 => string.Format(Culture, Strings.OfficeTodayAt, time),
+            1 => string.Format(Culture, Strings.OfficeYesterday, time),
+            _ => local.ToString(Strings.Language == StringLanguage.Russian ? "d MMMM" : "MMMM d", Culture) + ", " + time,
+        };
     }
 
     /// "48 карточек", "1 card".

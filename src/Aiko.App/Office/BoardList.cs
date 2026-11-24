@@ -36,7 +36,7 @@ static class BoardList
     public static ItemsControl Make()
     {
         var scroll = new FrameworkElementFactory(typeof(ScrollViewer), ScrollName);
-        scroll.SetValue(FrameworkElement.StyleProperty, CardParts.StyleOf("QuietScroll"));
+        scroll.SetValue(FrameworkElement.StyleProperty, OfficeParts.StyleOf("QuietScroll"));
         scroll.SetValue(ScrollViewer.CanContentScrollProperty, true);
         scroll.SetValue(UIElement.FocusableProperty, false);
         scroll.AppendChild(new FrameworkElementFactory(typeof(ItemsPresenter)));

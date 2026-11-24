@@ -18,7 +18,7 @@ sealed class OfficeRoadmapView : OfficeView
 {
     private static readonly RoadmapColumn[] Order = [RoadmapColumn.ThisMonth, RoadmapColumn.NextMonth, RoadmapColumn.Later];
 
-    private readonly Grid _root = BoardParts.Root();
+    private readonly Grid _root = OfficeParts.Root();
     private readonly ColumnDrag _drag;
     private readonly double[] _offsets = new double[3];
     private readonly List<ScrollViewer> _scrolls = [];
@@ -66,9 +66,9 @@ sealed class OfficeRoadmapView : OfficeView
             _deck = null;
         }
 
-        var top = BoardParts.Top(Scene, "flag", Strings.OfficeRoadmap, Filter(office));
+        var top = OfficeHeader.Bar(OfficeHeader.Crumb(Scene, "flag", Strings.OfficeRoadmap), Filter(office));
         var month = today.ToDateTime(TimeOnly.MinValue);
-        var columns = BoardParts.Columns(
+        var columns = OfficeParts.Columns(
         [
             (Column(office, today, 0, string.Format(CultureInfo.CurrentUICulture, Strings.OfficeThisMonth, month), Strings.OfficePromise), 1),
             (Column(office, today, 1, string.Format(CultureInfo.CurrentUICulture, Strings.OfficeNextMonth, month.AddMonths(1)), Strings.OfficeForecast), 1),
@@ -125,7 +125,7 @@ sealed class OfficeRoadmapView : OfficeView
             items.Add(item);
         }
 
-        var menu = BoardParts.Menu([.. items]);
+        var menu = OfficeParts.Menu([.. items]);
         menu.PlacementTarget = filter;
         menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
         filter.MouseLeftButtonUp += (_, e) =>
@@ -147,7 +147,7 @@ sealed class OfficeRoadmapView : OfficeView
         DockPanel.SetDock(count, Dock.Right);
         head.Children.Add(count);
         var name = Mono("", "QuietText");
-        name.Inlines.Add(BoardParts.Span(when, "Muted"));
+        name.Inlines.Add(OfficeLook.Span(when, "Muted"));
         name.Inlines.Add(new Run(" · " + kind));
         name.TextTrimming = TextTrimming.CharacterEllipsis;
         head.Children.Add(name);
@@ -171,7 +171,7 @@ sealed class OfficeRoadmapView : OfficeView
 
     private UIElement ReleaseRow(OfficeData office, OfficeRelease release, DateOnly today, int column, int? place)
     {
-        var row = BoardParts.Row(ReleaseFace(office, release, today, place), new Thickness(16, 7, 16, 7));
+        var row = OfficeParts.Row(ReleaseFace(office, release, today, place), new Thickness(16, 7, 16, 7));
         _drag.Watch(row, release.Number, column, () => Scene.Go(new OfficePlace(OfficePage.Deck, release.Deck, release.Number)), () => ReleaseFace(office, release, today, place));
         return row;
     }
@@ -183,7 +183,7 @@ sealed class OfficeRoadmapView : OfficeView
         var deck = office.FindDeck(release.Deck);
         var lines = new List<UIElement>
         {
-            BoardParts.Title(release.Name, deck?.Kind == DeckKind.Area ? Strings.OfficeGoal : null, "Ink"),
+            OfficeLook.WrappedWithChip(release.Name, deck?.Kind == DeckKind.Area ? Strings.OfficeGoal : null, "Ink"),
         };
 
         var parts = new List<string>();
@@ -207,7 +207,7 @@ sealed class OfficeRoadmapView : OfficeView
             lines.Add(moved);
         }
 
-        return BoardParts.IconLines(BoardParts.DeckMark(deck), [.. lines]);
+        return OfficeParts.IconLines(OfficeLook.DeckMark(deck), [.. lines]);
     }
 
     /// "Moved from October" in caution: a promise from a month that is over, or a release the owner
