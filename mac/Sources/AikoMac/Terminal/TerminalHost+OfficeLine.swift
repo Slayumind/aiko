@@ -10,13 +10,16 @@ extension TerminalHost {
     /// The line of the chosen session on the frame of the terminal, or none.
     func showOfficeLine() {
         state.onOfficeLineOpen = { [weak self] in self?.openOfficeLine() }
-        state.onOfficeLineUnlink = { [weak self] in self?.unlinkOfficeLine() }
         guard let session = model.session(sessions), session.kind == .claude, let store = watchedOffice(),
               let line = OfficeSessions.line(store.office, session.id) else {
+            state.onOfficeLineUnlink = nil
             state.officeLine = nil
             return
         }
 
+        // The cross unlinks the session whose line it stands on, even if the choice moves meanwhile.
+        let shownId = session.id
+        state.onOfficeLineUnlink = { [weak self] in self?.unlinkOfficeLine(shownId) }
         state.officeLine = (line, store.office.findDeck(line.deck))
     }
 
@@ -80,8 +83,8 @@ extension TerminalHost {
         }
     }
 
-    private func unlinkOfficeLine() {
-        guard let session = model.session(sessions), let store = officeWatch else { return }
-        store.change { OfficeResult(OfficeSessions.unlink($0, session.id)) }
+    private func unlinkOfficeLine(_ sessionId: String) {
+        guard let store = officeWatch else { return }
+        store.change { OfficeResult(OfficeSessions.unlink($0, sessionId)) }
     }
 }

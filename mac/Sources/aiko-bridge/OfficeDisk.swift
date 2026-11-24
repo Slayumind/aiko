@@ -133,6 +133,10 @@ enum OfficeDisk {
             try files.removeItem(atPath: to)
         }
         try files.copyItem(atPath: from, toPath: to)
+        // A copy keeps the dates of its source; the copy of today is dated today, as the app does,
+        // so the settings show when it was made.
+        let now = Date()
+        try? files.setAttributes([.creationDate: now, .modificationDate: now], ofItemAtPath: to)
     }
 }
 
