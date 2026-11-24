@@ -99,8 +99,17 @@ sealed class OfficeArchiveView : OfficeView
         }
     }
 
-    internal void Restore(OfficeCard card) =>
-        Store.ChangeBook(book => OfficeArchiving.Restore(book, card.Number));
+    /// Brings a card back from the archive. A card that is in the Office already (a move that
+    /// stopped halfway left it in both files) only leaves the archive, so its window opens: the
+    /// person sees where it is.
+    internal void Restore(OfficeCard card)
+    {
+        var there = Store.Office.FindCard(card.Number) is not null;
+        if (Scene.ChangeBook(book => OfficeArchiving.Restore(book, card.Number)).Done && there)
+        {
+            Scene.OpenCard(card.Number);
+        }
+    }
 
     /// The question before a card goes for good (D-485), the one question of the Office: a panel
     /// over the window without a scrim, with its buttons in words.
@@ -117,7 +126,7 @@ sealed class OfficeArchiveView : OfficeView
         OfficeFields.Ask(_layer, Strings.ArchiveDeleteTitle, body, Strings.OfficeDelete, () =>
         {
             CloseDialog();
-            Store.ChangeBook(book => OfficeArchiving.Delete(book, card.Number, OfficeActor.Owner));
+            Scene.ChangeBook(book => OfficeArchiving.Delete(book, card.Number, OfficeActor.Owner));
         }, CloseDialog, document: false);
     }
     /// Raised when the lit row changes, so the rows on screen draw their light again.

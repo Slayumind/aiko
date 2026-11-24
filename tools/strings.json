@@ -4657,6 +4657,34 @@
     ]
   ],
   [
+    "OfficeGone",
+    [
+      "It is not in the Office any more: an agent may have moved or deleted it.",
+      "Этого уже нет в Офисе: возможно, агент перенёс или удалил."
+    ]
+  ],
+  [
+    "OfficeShippedNoChange",
+    [
+      "This release is shipped and does not change any more.",
+      "Релиз уже выпущен и больше не меняется."
+    ]
+  ],
+  [
+    "OfficeReachedNoChange",
+    [
+      "This goal is reached and does not change any more.",
+      "Цель уже достигнута и больше не меняется."
+    ]
+  ],
+  [
+    "OfficeDoneNoFocus",
+    [
+      "A done card does not go into focus.",
+      "Готовая карточка в фокус не идёт."
+    ]
+  ],
+  [
     "OfficeUnread",
     [
       "Aiko could not read the Office files just now. Close what holds them and open the Office again.",
