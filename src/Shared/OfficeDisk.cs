@@ -27,7 +27,7 @@ static class OfficeDisk
 
     /// One change made to what the files hold now. Spoiled names the file that could not be read
     /// as an Office (office.json or archive.json), or is null. A file is written only when the
-    /// change asks for it (OfficeFile.NeedsWrite); a spoiled one is kept under a .bad name before
+    /// change asks for it (OfficeFile.NeedsWrite); a spoiled one is copied under a .bad name before
     /// it is written over. The first write of a day makes the daily copy first.
     public static T Change<T>(string folder, DateOnly today, Func<OfficeBook, string?, (OfficeBook Book, T Result)> change)
     {
@@ -119,10 +119,12 @@ static class OfficeDisk
         {
             try
             {
+                // A copy, not a move: when the write below fails, the spoiled file is still in its
+                // place, and the caller's "nothing changed" stays true.
                 if (write.Spoiled && File.Exists(write.Path))
                 {
                     var folder = Path.GetDirectoryName(write.Path)!;
-                    File.Move(write.Path, Path.Combine(folder, OfficeFile.BadName(Path.GetFileName(write.Path), Names(folder))));
+                    File.Copy(write.Path, Path.Combine(folder, OfficeFile.BadName(Path.GetFileName(write.Path), Names(folder))));
                 }
 
                 AtomicFile.Replace(write.Path, write.Text);
