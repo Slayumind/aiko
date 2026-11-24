@@ -71,7 +71,7 @@
     </RadioButton>
 
     <!-- The model: what it is now and the one thing to do with it. -->
-    <StackPanel Margin="24,10,0,0">
+    <StackPanel Margin="30,10,0,0">
       <Border x:Name="Track" Height="4" Background="{StaticResource Raised}" Visibility="Collapsed">
         <Border x:Name="TrackFill" HorizontalAlignment="Left" Background="{StaticResource Ink}" Width="0" />
       </Border>
@@ -92,7 +92,7 @@
       </StackPanel>
     </RadioButton>
 
-    <StackPanel x:Name="KeyPanel" Margin="24,12,0,0" Visibility="Collapsed">
+    <StackPanel x:Name="KeyPanel" Margin="30,12,0,0" Visibility="Collapsed">
       <local:PixelBorder BorderBrush="{StaticResource Caution}" BorderThickness="2,0,0,0" Padding="10,0,0,0">
         <TextBlock Text="{x:Static core:Strings.VoiceHonest}" Style="{StaticResource RowHint}" Foreground="{StaticResource Ink}" TextWrapping="Wrap" />
       </local:PixelBorder>

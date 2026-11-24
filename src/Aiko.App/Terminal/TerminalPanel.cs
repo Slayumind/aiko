@@ -206,7 +206,7 @@ sealed partial class TerminalPanel : UserControl
 
         _maximize = BarButton(_maximizeIcon, Strings.TerminalMaximize, () => MaximizeAsked?.Invoke());
         var minimize = BarButton(Marks.Line("M0,5 L10,5"), Strings.TerminalMinimize, () => MinimizeAsked?.Invoke());
-        var close = BarButton(Marks.Line("M0,0 L10,10 M10,0 L0,10"), Strings.TerminalCloseWindow, () => CloseAsked?.Invoke());
+        var close = BarButton(Marks.WindowClose(), Strings.TerminalCloseWindow, () => CloseAsked?.Invoke());
         Buttons = [minimize, _maximize, close];
         ShowMaximized(false);
 
@@ -239,12 +239,12 @@ sealed partial class TerminalPanel : UserControl
                 ReleaseBody();
             }
         };
-        _strip.Child = new PixelBorder
-        {
-            BorderBrush = Tokens.Brush("Hairline"),
-            BorderThickness = new Thickness(0, 0, 0, 1),
-            Child = _header.Root,
-        };
+        // The line under the header stays on the last pixel inside the strip: a frame rounds its
+        // bottom to the nearest pixel, half a pixel below the box at times, and the clip of the
+        // strip cut it pale at 100 and 150%.
+        var stripLine = new Rule { OnLastPixel = true };
+        DockPanel.SetDock(stripLine, Dock.Bottom);
+        _strip.Child = new DockPanel { Children = { stripLine, _header.Root } };
 
         _body.ColumnDefinitions.Add(_listColumn);
         _body.ColumnDefinitions.Add(new ColumnDefinition());
@@ -487,28 +487,23 @@ sealed partial class TerminalPanel : UserControl
     private const double ChevronWidth = 28;
 
     /// tip is null for a cross that only puts a thing away: what it does is plain without words.
-    private Button BarButton(UIElement icon, string? tip, Action click, double width = 40)
+    /// The one icon action of the window in its title size; a narrow mark may ask for less width.
+    private static Button BarButton(UIElement icon, string? tip, Action click, double? width = null)
     {
-        var hover = new Border { Background = Tokens.Brush("Raised"), Opacity = 0 };
-        var face = new Grid { Width = width };
-        face.Children.Add(hover);
-        face.Children.Add(new Border { Child = icon, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center });
-
-        var button = new Button
+        var button = IconAction(icon, tip, click, ActionSize.Title);
+        if (width is { } narrow)
         {
-            Content = face,
-            ToolTip = tip,
-            Focusable = false,
-            Cursor = Cursors.Hand,
-            // The highlight reaches from the top of the window to the line, as on the tabs.
-            VerticalAlignment = VerticalAlignment.Stretch,
-            Margin = new Thickness(0, 0, 4, 1),
-            Template = Bare(),
-        };
-        button.MouseEnter += (_, _) => hover.BeginAnimation(OpacityProperty, Motion.To(1, Motion.Or0(Motion.Hover), Motion.Standard));
-        button.MouseLeave += (_, _) => hover.BeginAnimation(OpacityProperty, Motion.To(0, Motion.Or0(Motion.Hover), Motion.Standard));
-        button.Click += (_, _) => click();
-        WindowChromeHit(button);
+            ((Grid)button.Content).Width = narrow;
+        }
+
+        // The title bar keeps the keyboard in the terminal and does not press in.
+        button.Focusable = false;
+        button.FocusVisualStyle = null;
+        Motion.SetPress(button, false);
+
+        // The highlight reaches from the top of the window to the line, as on the tabs.
+        button.VerticalAlignment = VerticalAlignment.Stretch;
+        button.Margin = new Thickness(0, 0, 4, 1);
         return button;
     }
 }

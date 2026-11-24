@@ -57,9 +57,9 @@ static class OfficeLook
 
     /// The one chip of the window (D-494), from the style Chip of Controls.xaml that the settings
     /// use too: Raised ground, Ink text 11, 18 high, 6 inside, no line.
-    public static Border Chip(UIElement content) => new() { Style = OfficeParts.StyleOf("Chip"), Child = content };
+    public static PixelBorder Chip(UIElement content) => new() { Style = OfficeParts.StyleOf("Chip"), Child = content };
 
-    public static Border Chip(string text) => Chip(new TextBlock { Text = text, Style = OfficeParts.StyleOf("ChipText") });
+    public static PixelBorder Chip(string text) => Chip(new TextBlock { Text = text, Style = OfficeParts.StyleOf("ChipText") });
 
     /// One line of text that may be cut with an ellipsis, with a chip 8 to the right of it. The chip
     /// stays whole and right after the text, also when the text is cut (D-494).
@@ -122,8 +122,16 @@ static class OfficeLook
         return block;
     }
 
-    /// A piece of a line in its own tone: the number of a place, the tick of a done card.
+    /// A piece of a line in its own tone, such as the number of a place.
     public static Run Span(string text, string tone) => new(text) { Foreground = Tokens.Brush(tone) };
+
+    /// The tick of a done card before its title: the check of the set, small, in Positive.
+    public static Inline Tick()
+    {
+        var check = Glyph.Draw("check", GlyphSize.Small, "Positive");
+        check.Margin = new Thickness(0, 0, 6, 0);
+        return new InlineUIContainer(check) { BaselineAlignment = BaselineAlignment.Center };
+    }
 
     /// The blocker mark (D-486): the road barrier and a word, in the colour of waiting.
     public static FrameworkElement BlockerMark(string word)

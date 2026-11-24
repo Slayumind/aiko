@@ -17,7 +17,8 @@ namespace Aiko.App;
 /// (D-481). It draws itself again when the Office changes, also when an agent edits the card.
 sealed class OfficeCardPage : Grid, IOfficePage
 {
-    public const double BarHeight = 38;
+    /// The bar of a document window is as high as its actions.
+    public static double BarHeight => Tokens.Get<double>("ActionBar");
 
     private readonly OfficeScene _scene;
     private readonly int _number;
@@ -133,7 +134,7 @@ sealed class OfficeCardPage : Grid, IOfficePage
 
     private FrameworkElement Body()
     {
-        var body = new StackPanel { Margin = new Thickness(22, 18, 22, 18) };
+        var body = new StackPanel { Margin = new Thickness(OfficeParts.Gutter, 18, OfficeParts.Gutter, 18) };
         body.Children.Add(_title);
         foreach (var part in new FrameworkElement[] { _chips, _note, OfficeFields.Placeholder(_description, Strings.OfficeCardDescription), _repeat, _checklist })
         {
@@ -154,7 +155,8 @@ sealed class OfficeCardPage : Grid, IOfficePage
             }
         }
 
-        _note.Margin = new Thickness(0, 10, 0, 0);
+        // A note belongs to the chips over it: 6, not the 14 between parts.
+        _note.Margin = new Thickness(0, 6, 0, 0);
         return body;
     }
 
@@ -162,7 +164,7 @@ sealed class OfficeCardPage : Grid, IOfficePage
     /// also the title bar the window is dragged by.
     private FrameworkElement Bar(OfficeCard card, OfficeDeck? deck)
     {
-        var who = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(14, 0, 14, 0), VerticalAlignment = VerticalAlignment.Center };
+        var who = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(OfficeParts.Gutter, 0, 14, 0), VerticalAlignment = VerticalAlignment.Center };
         who.Children.Add(OfficeLook.DeckIcon(deck, GlyphSize.Small));
         var name = deck is null ? Strings.OfficeInbox + " · " + card.Number : $"{deck.Name} · {deck.Code}-{card.Number}";
         var words = Text(name, "TextSmall", "QuietText", FontWeights.Normal);
@@ -172,18 +174,18 @@ sealed class OfficeCardPage : Grid, IOfficePage
         var actions = new StackPanel { Orientation = Orientation.Horizontal };
         var open = Checklist.Open(card.Description);
         actions.Children.Add(
-            card.Status == CardStatus.Done ? OfficeHeader.Action("check", Strings.OfficeCardUndoneTip, () => Do(o => OfficeCards.Place(o, _number, CardStatus.Todo, OfficeStore.Now)), "Ink", "Positive", width: 40, height: BarHeight)
-            : open > 0 ? OfficeHeader.Off("check", string.Format(CultureInfo.CurrentCulture, Strings.OfficeDoneRefused, open), 40, BarHeight)
-            : OfficeHeader.Action("check", Strings.OfficeCardDoneTip, () => Do(o => OfficeCards.Done(o, _number, OfficeStore.Now)), "Positive", width: 40, height: BarHeight));
+            card.Status == CardStatus.Done ? IconAction("check", Strings.OfficeCardUndoneTip, () => Do(o => OfficeCards.Place(o, _number, CardStatus.Todo, OfficeStore.Now)), hoverTone: "Ink", tone: "Positive")
+            : open > 0 ? OffAction("check", string.Format(CultureInfo.CurrentCulture, Strings.OfficeDoneRefused, open))
+            : IconAction("check", Strings.OfficeCardDoneTip, () => Do(o => OfficeCards.Done(o, _number, OfficeStore.Now)), hoverTone: "Positive"));
         actions.Children.Add(
-            card.Focus?.List == FocusList.Today ? OfficeHeader.Action("location-crosshairs", Strings.OfficeMenuUnfocus, () => Do(o => OfficeDay.ClearFocus(o, _number)), tone: "Ink", width: 40, height: BarHeight)
-            : card.Status == CardStatus.Done ? OfficeHeader.Off("location-crosshairs", Strings.OfficeCardFocusTip, 40, BarHeight)
-            : OfficeHeader.Action("location-crosshairs", Strings.OfficeCardFocusTip, () => Do(o => OfficeDay.SetFocus(o, _number, FocusList.Today)), width: 40, height: BarHeight));
-        actions.Children.Add(OfficeHeader.Action("square-terminal", Strings.OfficeCardSessionTip, () => _scene.StartSession(_number), width: 40, height: BarHeight));
-        actions.Children.Add(OfficeHeader.Action("box", Strings.OfficeCardArchiveTip, Archive, width: 40, height: BarHeight));
-        actions.Children.Add(OfficeHeader.Action("trash", Strings.OfficeDelete, AskDelete, "Destructive", width: 40, height: BarHeight));
+            card.Focus?.List == FocusList.Today ? IconAction("location-crosshairs", Strings.OfficeMenuUnfocus, () => Do(o => OfficeDay.ClearFocus(o, _number)), tone: "Ink")
+            : card.Status == CardStatus.Done ? OffAction("location-crosshairs", Strings.OfficeCardFocusTip)
+            : IconAction("location-crosshairs", Strings.OfficeCardFocusTip, () => Do(o => OfficeDay.SetFocus(o, _number, FocusList.Today))));
+        actions.Children.Add(IconAction("square-terminal", Strings.OfficeCardSessionTip, () => _scene.StartSession(_number)));
+        actions.Children.Add(IconAction("box", Strings.OfficeCardArchiveTip, Archive));
+        actions.Children.Add(IconAction("trash", Strings.OfficeDelete, AskDelete, hoverTone: "Destructive"));
         actions.Children.Add(new Rule { Orientation = Orientation.Vertical, Margin = new Thickness(4, 9, 4, 9) });
-        actions.Children.Add(OfficeHeader.Action("cross", Strings.OfficeCardCloseTip, _close, width: 40, height: BarHeight));
+        actions.Children.Add(CloseAction(Strings.OfficeCardCloseTip, _close));
 
         var row = new DockPanel { LastChildFill = true };
         DockPanel.SetDock(actions, Dock.Right);
@@ -243,7 +245,7 @@ sealed class OfficeCardPage : Grid, IOfficePage
             return [.. rows];
         }));
 
-        chips.Children.Add(Chip(Strings.OfficeChipRepeat, card.Repeat == CardRepeat.None ? Strings.OfficeRepeatOff : OfficeLook.RepeatWord(card.Repeat), quiet: card.Repeat == CardRepeat.None, card.Repeat == CardRepeat.None ? null : "rotate-right", chip =>
+        chips.Children.Add(Chip(Strings.OfficeChipRepeat, OfficeLook.RepeatWord(card.Repeat), quiet: card.Repeat == CardRepeat.None, card.Repeat == CardRepeat.None ? null : "rotate-right", chip =>
         {
             var rows = new List<UIElement>();
             foreach (var repeat in Enum.GetValues<CardRepeat>())
@@ -323,8 +325,8 @@ sealed class OfficeCardPage : Grid, IOfficePage
         }
 
         var list = new StackPanel();
-        var head = Mono(string.Format(CultureInfo.CurrentCulture, Strings.OfficeChecklistCount, items.Count(i => i.Done), items.Count), "QuietText");
-        head.Margin = new Thickness(0, 0, 0, 14);
+        var head = OfficeParts.SectionLabel(string.Format(CultureInfo.CurrentCulture, Strings.OfficeChecklistCount, items.Count(i => i.Done), items.Count));
+        head.Margin = new Thickness(0, 0, 0, OfficeParts.LabelGap);
         list.Children.Add(head);
         foreach (var item in items)
         {
@@ -354,7 +356,7 @@ sealed class OfficeCardPage : Grid, IOfficePage
         }
 
         var list = new StackPanel();
-        list.Children.Add(Mono(string.Format(CultureInfo.CurrentCulture, Strings.OfficeComments, card.Comments.Count), "QuietText"));
+        list.Children.Add(OfficeParts.SectionLabel(string.Format(CultureInfo.CurrentCulture, Strings.OfficeComments, card.Comments.Count)));
         foreach (var comment in card.Comments)
         {
             var author = comment.Author switch
@@ -364,7 +366,7 @@ sealed class OfficeCardPage : Grid, IOfficePage
                 var other => other,
             };
             var by = Mono(author + " · " + OfficeLook.When(comment.At, OfficeStore.Now), "QuietText");
-            by.Margin = new Thickness(0, 14, 0, 2);
+            by.Margin = new Thickness(0, OfficeParts.LabelGap, 0, 2);
             list.Children.Add(by);
             var body = Text(comment.Body, "TextBody", "Muted", FontWeights.Normal);
             body.TextWrapping = TextWrapping.Wrap;
@@ -377,8 +379,9 @@ sealed class OfficeCardPage : Grid, IOfficePage
     /// The field of a new comment in a thin frame, with the send icon on the right.
     private FrameworkElement CommentField()
     {
-        var send = OfficeHeader.Action("add-comment", Strings.OfficeCommentSend, SendComment, width: 24, height: 20);
+        var send = IconAction("add-comment", Strings.OfficeCommentSend, SendComment, ActionSize.Row);
         send.VerticalAlignment = VerticalAlignment.Top;
+        send.Margin = new Thickness(0, -4, 0, -4);
         var row = new DockPanel { LastChildFill = true };
         DockPanel.SetDock(send, Dock.Right);
         row.Children.Add(send);
