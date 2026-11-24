@@ -4258,13 +4258,6 @@
     ]
   ],
   [
-    "OfficeFocusEmptyToday",
-    [
-      "Nothing taken for today. Drag a card from a deck or ask the agent to plan the day.",
-      "На сегодня ничего не взято. Перетащи карточку из колоды или попроси агента собрать день."
-    ]
-  ],
-  [
     "OfficeFocusEmpty",
     [
       "Empty.",
@@ -4976,13 +4969,6 @@
     [
       "Description",
       "Описание"
-    ]
-  ],
-  [
-    "OfficeRepeatOff",
-    [
-      "no",
-      "нет"
     ]
   ],
   [

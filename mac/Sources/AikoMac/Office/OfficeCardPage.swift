@@ -168,7 +168,7 @@ struct OfficeCardPage: View {
     private func repeatChip(_ card: OfficeCard) -> some View {
         let off = card.repeats == .none
         return PropertyChip(
-            key: Strings.officeChipRepeat, value: off ? Strings.officeRepeatOff : OfficeLook.repeats(card.repeats),
+            key: Strings.officeChipRepeat, value: off ? Strings.officeRepeatNone : OfficeLook.repeats(card.repeats),
             quiet: off, icon: off ? nil : "rotate-right"
         ) {
             var rows = CardRepeat.allCases.map { repeats in

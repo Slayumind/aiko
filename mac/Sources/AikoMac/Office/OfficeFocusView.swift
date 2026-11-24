@@ -82,7 +82,7 @@ final class OfficeFocusModel: ObservableObject {
     private static func today(_ office: OfficeData) -> [FocusLine] {
         let cards = OfficeDay.list(office, .today)
         guard !cards.isEmpty else {
-            return [.empty(Strings.officeFocusEmptyToday)]
+            return [.empty(Strings.officeFocusEmpty)]
         }
 
         var order: [Int?] = []
