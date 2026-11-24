@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using Aiko.Core;
 using Aiko.Core.Office;
 using static Aiko.App.Widgets;
@@ -13,6 +14,7 @@ sealed class ArchiveRowView : ContentControl
     private ArchiveEntry? _entry;
     private OfficeArchiveView? _owner;
     private PixelBorder? _face;
+    private SolidColorBrush? _ground;
     private FrameworkElement? _actions;
     private bool _hover;
 
@@ -52,7 +54,7 @@ sealed class ArchiveRowView : ContentControl
         return new PixelBorder
         {
             Height = OfficeArchiveView.HeaderHeight,
-            Padding = new Thickness(20, 0, 12, 0),
+            Padding = new Thickness(OfficeParts.Gutter, 0, 12, 0),
             BorderBrush = Tokens.Brush("Hairline"),
             BorderThickness = new Thickness(0, 0, 0, 1),
             Background = Tokens.Brush("Background"),
@@ -66,6 +68,7 @@ sealed class ArchiveRowView : ContentControl
         Follow(_entry?.Owner);
         _actions = null;
         _face = null;
+        _ground = null;
         if (_entry is null)
         {
             Content = null;
@@ -100,45 +103,50 @@ sealed class ArchiveRowView : ContentControl
         day.HorizontalAlignment = HorizontalAlignment.Right;
         Put(grid, 6, day);
 
-        var restore = Icon(Glyph.Draw("rotate-left", GlyphSize.Medium, "Muted"));
-        restore.ToolTip = Strings.ArchiveRestoreTip;
-        restore.Click += (_, _) => _entry?.Owner.Restore(card);
-        var trashIcon = Glyph.Draw("trash", GlyphSize.Medium, "Muted");
-        var trash = Icon(trashIcon);
-        trash.ToolTip = Strings.ArchiveDeleteTip;
-        trash.MouseEnter += (_, _) => trashIcon.Brush = Tokens.Brush("Destructive");
-        trash.MouseLeave += (_, _) => trashIcon.Brush = Tokens.Brush("Muted");
-        trash.Click += (_, _) => _entry?.Owner.AskDelete(card);
+        var restore = IconAction("rotate-left", Strings.ArchiveRestoreTip, () => _entry?.Owner.Restore(card), ActionSize.Row);
+        var trash = IconAction("trash", Strings.ArchiveDeleteTip, () => _entry?.Owner.AskDelete(card), ActionSize.Row, hoverTone: "Destructive");
         var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
         actions.Children.Add(restore);
         actions.Children.Add(trash);
         _actions = actions;
         Put(grid, 8, actions);
 
+        _ground = new SolidColorBrush(((SolidColorBrush)Tokens.Brush("Raised")).Color) { Opacity = 0 };
         _face = new PixelBorder
         {
             Height = ArchiveRows.CardHeight,
-            Padding = new Thickness(20, 0, 12, 0),
+            Padding = new Thickness(OfficeParts.Gutter, 0, 12, 0),
             BorderBrush = Tokens.Brush("RowLine"),
             BorderThickness = new Thickness(0, 0, 0, 1),
+            Background = _ground,
             Child = grid,
         };
         Content = _face;
-        Light(_hover && IsMouseOver);
+        Light(_hover && IsMouseOver, now: true);
     }
 
     /// The row is lit under the mouse and while its delete dialog is open; then the actions show.
-    private void Light(bool hover)
+    /// The light fades as every hover does; a row drawn anew for another entry takes it at once.
+    private void Light(bool hover, bool now = false)
     {
         _hover = hover;
-        if (_face is null || _actions is null)
+        if (_ground is null || _actions is null)
         {
             return;
         }
 
         var on = hover || (_entry?.Card is { } card && _owner?.Asked == card.Number);
-        _face.Background = on ? Tokens.Brush("Raised") : Tokens.Brush("Background");
-        _actions.Opacity = on ? 1 : 0;
+        if (now)
+        {
+            _ground.BeginAnimation(Brush.OpacityProperty, null);
+            _ground.Opacity = on ? 1 : 0;
+            _actions.BeginAnimation(OpacityProperty, null);
+            _actions.Opacity = on ? 1 : 0;
+            return;
+        }
+
+        Widgets.Light(_ground, on);
+        Fade(_actions, on);
     }
 
     /// Listens to the view this row belongs to now, and to no other.
@@ -190,7 +198,7 @@ sealed class ArchiveMonthRow : PixelBorder
     public ArchiveMonthRow()
     {
         Height = ArchiveRows.MonthHeight;
-        Padding = new Thickness(20, 8, 20, 4);
+        Padding = new Thickness(OfficeParts.Gutter, 8, OfficeParts.Gutter, 4);
         Background = Tokens.Brush("Background");
         BorderBrush = Tokens.Brush("RowLine");
         BorderThickness = new Thickness(0, 0, 0, 1);

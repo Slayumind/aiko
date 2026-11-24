@@ -87,37 +87,104 @@ internal static class Widgets
         face.Children.Add(new Border { Padding = new Thickness(12, 0, 12, 0), Child = row, VerticalAlignment = VerticalAlignment.Center });
 
         var button = new Button { Content = face, Height = 32, Cursor = Cursors.Hand, Template = Bare(), FocusVisualStyle = FocusRing() };
-        button.MouseEnter += (_, _) => hover.BeginAnimation(UIElement.OpacityProperty, Motion.To(1, Motion.Or0(Motion.Hover), Motion.Standard));
-        button.MouseLeave += (_, _) => hover.BeginAnimation(UIElement.OpacityProperty, Motion.To(0, Motion.Or0(Motion.Hover), Motion.Standard));
+        button.MouseEnter += (_, _) => Fade(hover, on: true);
+        button.MouseLeave += (_, _) => Fade(hover, on: false);
         button.Click += (_, _) => click();
         Motion.SetPress(button, true);
         WindowChromeHit(button);
         return button;
     }
 
-    /// A button that is only an icon: 28 by 28, a light layer on hover, the same press and focus as
-    /// the other buttons (D-332).
-    internal static Button Icon(UIElement icon)
+    /// A hand mark in a button of a row, such as the buttons of a group in the list of sessions.
+    internal static Button Icon(UIElement icon) => IconAction(icon, null, null, ActionSize.Row);
+
+    /// An action of a bar or a row: an icon of the set at 16 in the square of its size, in its
+    /// tone. Under the mouse the icon takes the hover tone: Ink, or Positive for done and
+    /// Destructive for delete (D-479). The tip says what it does.
+    internal static Button IconAction(string icon, string? tip, Action click, ActionSize size = ActionSize.Bar, string hoverTone = "Ink", string tone = "Muted")
     {
-        var hover = new Border { Background = Tokens.Brush("HoverLayer"), Opacity = 0 };
-        var face = new Grid { Width = 28, Height = 28 };
-        face.Children.Add(hover);
-        // In the middle of its hover: a line left to stretch draws from the left edge.
-        if (icon is FrameworkElement drawn)
+        var ink = new SolidColorBrush(Tone(tone));
+        var button = IconAction(Glyph.Draw(icon, GlyphSize.Medium, ink), tip, click, size);
+        button.MouseEnter += (_, _) => ink.BeginAnimation(SolidColorBrush.ColorProperty, Motion.To(Tone(hoverTone), Motion.Or0(Motion.Hover)));
+        button.MouseLeave += (_, _) => ink.BeginAnimation(SolidColorBrush.ColorProperty, Motion.To(Tone(tone), Motion.Or0(Motion.Hover)));
+        return button;
+    }
+
+    /// An action that cannot be pressed now: quiet and pale, no hover, and a tip that says why
+    /// (D-480). The tip shows because the button stays enabled and only does nothing.
+    internal static Button OffAction(string icon, string tip, ActionSize size = ActionSize.Bar)
+    {
+        var (width, height) = Square(size);
+        var glyph = Glyph.Draw(icon, GlyphSize.Medium, "QuietText");
+        glyph.Opacity = 0.45;
+        var face = new Grid { Width = width, Height = height, Background = Brushes.Transparent, Children = { glyph } };
+        var button = new Button { Content = face, Cursor = Cursors.No, Template = Bare(), FocusVisualStyle = FocusRing(), ToolTip = tip };
+        WindowChromeHit(button);
+        return button;
+    }
+
+    /// The one button that is only a mark (D-332): a square from the tokens, a ground that fades in
+    /// under the mouse, the press and the focus of every button. In a bar the ground is Raised; in
+    /// a row it is the light layer, since the row under it is lit itself.
+    internal static Button IconAction(UIElement mark, string? tip, Action? click, ActionSize size)
+    {
+        var (width, height) = Square(size);
+        var ground = new Border { Background = Tokens.Brush(size == ActionSize.Row ? "HoverLayer" : "Raised"), Opacity = 0 };
+        var face = new Grid { Width = width, Height = height, Background = Brushes.Transparent };
+        face.Children.Add(ground);
+
+        // In the middle of its square: a line left to stretch draws from the left edge.
+        if (mark is FrameworkElement drawn)
         {
             drawn.HorizontalAlignment = HorizontalAlignment.Center;
             drawn.VerticalAlignment = VerticalAlignment.Center;
         }
 
-        face.Children.Add(icon);
+        face.Children.Add(mark);
+        var button = new Button { Content = face, Cursor = Cursors.Hand, Template = Bare(), FocusVisualStyle = FocusRing(), ToolTip = tip };
+        button.MouseEnter += (_, _) => Fade(ground, on: true);
+        button.MouseLeave += (_, _) => Fade(ground, on: false);
+        if (click is not null)
+        {
+            button.Click += (_, _) => click();
+        }
 
-        var button = new Button { Content = face, Cursor = Cursors.Hand, Template = Bare(), FocusVisualStyle = FocusRing() };
-        button.MouseEnter += (_, _) => hover.BeginAnimation(UIElement.OpacityProperty, Motion.To(1, Motion.Or0(Motion.Hover), Motion.Standard));
-        button.MouseLeave += (_, _) => hover.BeginAnimation(UIElement.OpacityProperty, Motion.To(0, Motion.Or0(Motion.Hover), Motion.Standard));
         Motion.SetPress(button, true);
         WindowChromeHit(button);
         return button;
     }
+
+    /// The cross that closes a window, in the square of a bar.
+    internal static Button CloseAction(string tip, Action close) => IconAction(Marks.WindowClose(), tip, close, ActionSize.Bar);
+
+    /// The square of an action. A button of the title bar is as high as the bar.
+    private static (double Width, double Height) Square(ActionSize size) => size switch
+    {
+        ActionSize.Row => (Tokens.Get<double>("ActionRow"), Tokens.Get<double>("ActionRow")),
+        ActionSize.Title => (Tokens.Get<double>("ActionTitle"), double.NaN),
+        _ => (Tokens.Get<double>("ActionBar"), Tokens.Get<double>("ActionBar")),
+    };
+
+    private static Color Tone(string tone) => ((SolidColorBrush)Tokens.Brush(tone)).Color;
+
+    /// The one hover of the window (D-161): a layer fades in under the mouse and out after it.
+    internal static void Fade(UIElement layer, bool on) =>
+        layer.BeginAnimation(UIElement.OpacityProperty, Motion.To(on ? 1 : 0, Motion.Or0(Motion.Hover), Motion.Standard));
+
+    /// A row or a chip whose ground lights under the mouse, with the same fade as a button. It
+    /// returns the ground, so a row that stays lit for another reason can light it too.
+    internal static SolidColorBrush LightOnHover(Border target, string tone = "Raised")
+    {
+        var ground = new SolidColorBrush(Tone(tone)) { Opacity = 0 };
+        target.Background = ground;
+        target.MouseEnter += (_, _) => Light(ground, on: true);
+        target.MouseLeave += (_, _) => Light(ground, on: false);
+        return ground;
+    }
+
+    /// Lights a ground made by LightOnHover, or puts it out.
+    internal static void Light(SolidColorBrush ground, bool on) =>
+        ground.BeginAnimation(Brush.OpacityProperty, Motion.To(on ? 1 : 0, Motion.Or0(Motion.Hover), Motion.Standard));
 
     internal static ControlTemplate Bare()
     {
@@ -141,4 +208,17 @@ internal static class Widgets
     /// The title bar belongs to the window for dragging; what can be pressed in it says so.
     internal static void WindowChromeHit(IInputElement element) =>
         System.Windows.Shell.WindowChrome.SetIsHitTestVisibleInChrome(element, true);
+}
+
+/// Where an icon action stands. The size of its square comes from the tokens.
+internal enum ActionSize
+{
+    /// The bar of an Office screen or of a document window.
+    Bar,
+
+    /// A row of a list or a table, or a field.
+    Row,
+
+    /// The title bar of the main window: from its top to its line.
+    Title,
 }

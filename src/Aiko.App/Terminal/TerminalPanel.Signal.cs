@@ -82,10 +82,12 @@ sealed partial class TerminalPanel
             label.Children.Add(progress);
         }
 
-        var cross = Glyph.Draw("cross", GlyphSize.Small, "QuietText");
+        // The cross turns Ink under the mouse with the fade of every hover.
+        var ink = new System.Windows.Media.SolidColorBrush(Tokens.Colour("QuietTextColor"));
+        var cross = Glyph.Draw("cross", GlyphSize.Small, ink);
         var unlink = new Border { Child = cross, Background = System.Windows.Media.Brushes.Transparent, Padding = new Thickness(8, 0, 0, 0), Cursor = Cursors.Hand, ToolTip = Strings.OfficeUnlinkTip, VerticalAlignment = VerticalAlignment.Center };
-        unlink.MouseEnter += (_, _) => cross.Brush = Tokens.Brush("Ink");
-        unlink.MouseLeave += (_, _) => cross.Brush = Tokens.Brush("QuietText");
+        unlink.MouseEnter += (_, _) => ink.BeginAnimation(System.Windows.Media.SolidColorBrush.ColorProperty, Motion.To(Tokens.Colour("InkColor"), Motion.Or0(Motion.Hover)));
+        unlink.MouseLeave += (_, _) => ink.BeginAnimation(System.Windows.Media.SolidColorBrush.ColorProperty, Motion.To(Tokens.Colour("QuietTextColor"), Motion.Or0(Motion.Hover)));
         unlink.MouseLeftButtonUp += (_, e) =>
         {
             e.Handled = true;

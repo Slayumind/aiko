@@ -22,6 +22,8 @@ sealed class OfficeRoadmapView : OfficeView
     private readonly ColumnDrag _drag;
     private readonly double[] _offsets = new double[3];
     private readonly List<ScrollViewer> _scrolls = [];
+    private readonly DropDown _filter = new() { MinWidth = 150, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center, ToolTip = Strings.OfficeFilterTip };
+    private List<string> _codes = [];
     private string? _deck;
     private bool _redrawAfterDrag;
 
@@ -37,6 +39,11 @@ sealed class OfficeRoadmapView : OfficeView
             {
                 Refresh();
             }
+        };
+        _filter.Picked += index =>
+        {
+            _deck = index == 0 ? null : _codes.ElementAtOrDefault(index - 1);
+            Refresh();
         };
     }
 
@@ -66,13 +73,13 @@ sealed class OfficeRoadmapView : OfficeView
             _deck = null;
         }
 
-        var top = OfficeHeader.Bar(OfficeHeader.Crumb(Scene, "flag", Strings.OfficeRoadmap), Filter(office), OfficeHeader.Action("plus", Strings.OfficeNewRelease, () => Scene.NewRelease(_deck)));
+        var top = OfficeHeader.Bar(OfficeHeader.Crumb(Scene, "flag", Strings.OfficeRoadmap), Filter(office), IconAction("plus", Strings.OfficeNewRelease, () => Scene.NewRelease(_deck)));
         var month = today.ToDateTime(TimeOnly.MinValue);
         var columns = OfficeParts.Columns(
         [
-            (Column(office, today, 0, string.Format(OfficeLook.Culture, Strings.OfficeThisMonth, month), Strings.OfficePromise), 1),
-            (Column(office, today, 1, string.Format(OfficeLook.Culture, Strings.OfficeNextMonth, month.AddMonths(1)), Strings.OfficeForecast), 1),
-            (Column(office, today, 2, Strings.OfficeLater, Strings.OfficeIntent), 1),
+            (Column(office, today, 0, Strings.OfficeRoadmapThisMonth, string.Format(OfficeLook.Culture, Strings.OfficeRoadmapWhen, Strings.OfficePromise, month)), 1),
+            (Column(office, today, 1, Strings.OfficeRoadmapNextMonth, string.Format(OfficeLook.Culture, Strings.OfficeRoadmapWhen, Strings.OfficeForecast, month.AddMonths(1))), 1),
+            (Column(office, today, 2, Strings.OfficeRoadmapLater, Strings.OfficeIntent), 1),
         ]);
 
         _root.Children.Clear();
@@ -86,77 +93,35 @@ sealed class OfficeRoadmapView : OfficeView
         }
     }
 
-    /// "all decks" in a thin frame; a press opens the menu of the decks, and the one picked stays
-    /// on the screen alone.
+    /// "all decks" in the drop-down of the window, as in the archive; the deck picked stays on the
+    /// screen alone. The bar is drawn anew on each change, so the drop-down leaves the old one.
     private FrameworkElement Filter(OfficeData office)
     {
-        var chosen = office.FindDeck(_deck);
-        var row = new StackPanel { Orientation = Orientation.Horizontal };
-        row.Children.Add(Text(chosen?.Name ?? Strings.OfficeAllDecks, "TextSmall", "Muted", FontWeights.Normal));
-        var chevron = Marks.Line("M0,0 L4,4 L8,0");
-        chevron.Margin = new Thickness(6, 1, 0, 0);
-        chevron.VerticalAlignment = VerticalAlignment.Center;
-        row.Children.Add(chevron);
-        var filter = new PixelBorder
-        {
-            BorderBrush = Tokens.Brush("Hairline"),
-            BorderThickness = new Thickness(1),
-            Background = System.Windows.Media.Brushes.Transparent,
-            Padding = new Thickness(8, 2, 8, 3),
-            Margin = new Thickness(0, 0, 6, 0),
-            VerticalAlignment = VerticalAlignment.Center,
-            Cursor = System.Windows.Input.Cursors.Hand,
-            ToolTip = Strings.OfficeFilterTip,
-            Child = row,
-        };
-        filter.MouseEnter += (_, _) => filter.Background = Tokens.Brush("Raised");
-        filter.MouseLeave += (_, _) => filter.Background = System.Windows.Media.Brushes.Transparent;
-
-        var items = new List<MenuItem>();
-        foreach (var deck in office.Decks.Prepend(null))
-        {
-            var item = new MenuItem { Header = deck?.Name ?? Strings.OfficeAllDecks };
-            var code = deck?.Code;
-            item.Click += (_, _) =>
-            {
-                _deck = code;
-                Refresh();
-            };
-            items.Add(item);
-        }
-
-        var menu = OfficeParts.Menu([.. items]);
-        menu.PlacementTarget = filter;
-        menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
-        filter.MouseLeftButtonUp += (_, e) =>
-        {
-            e.Handled = true;
-            menu.IsOpen = true;
-        };
-        return filter;
+        _codes = office.Decks.Select(d => d.Code).ToList();
+        _filter.Items = [Strings.OfficeAllDecks, .. office.Decks.Select(d => d.Name)];
+        _filter.SelectedIndex = _deck is null ? 0 : 1 + _codes.IndexOf(_deck);
+        (_filter.Parent as Panel)?.Children.Remove(_filter);
+        return _filter;
     }
-
-    private FrameworkElement Column(OfficeData office, DateOnly today, int index, string when, string kind)
+    private FrameworkElement Column(OfficeData office, DateOnly today, int index, string name, string when)
     {
         var all = OfficeReleases.Column(office, Order[index], today);
         var shown = all.Where(r => _deck is null || r.Deck == _deck).ToList();
 
-        // The head: "this month · November · promise" and the number of releases on the right.
-        var head = new DockPanel { Margin = new Thickness(16, 10, 16, 8) };
-        var count = Mono(shown.Count.ToString(CultureInfo.CurrentCulture), "QuietText");
-        DockPanel.SetDock(count, Dock.Right);
-        head.Children.Add(count);
-        var name = Mono("", "QuietText");
-        name.Inlines.Add(OfficeLook.Span(when, "Muted"));
-        name.Inlines.Add(new Run(" · " + kind));
-        name.TextTrimming = TextTrimming.CharacterEllipsis;
-        head.Children.Add(name);
+        // The head, as in focus: "This month", "promise · November" under it, the number of
+        // releases on the right.
+        var head = OfficeParts.ColumnHead(name, shown.Count, OfficeParts.HeadLine(when));
 
         var panel = new StackPanel { Margin = new Thickness(0, 0, 0, 16) };
         foreach (var release in shown)
         {
             int? place = Order[index] == RoadmapColumn.Later ? all.ToList().IndexOf(release) + 1 : null;
             panel.Children.Add(ReleaseRow(office, release, today, index, place));
+        }
+
+        if (shown.Count == 0)
+        {
+            panel.Children.Add(OfficeParts.Empty(Strings.OfficeFocusEmpty));
         }
 
         var scroll = new ScrollViewer { Content = panel };
@@ -171,7 +136,7 @@ sealed class OfficeRoadmapView : OfficeView
 
     private UIElement ReleaseRow(OfficeData office, OfficeRelease release, DateOnly today, int column, int? place)
     {
-        var row = OfficeParts.Row(ReleaseFace(office, release, today, place), new Thickness(16, 7, 16, 7));
+        var row = OfficeParts.Row(ReleaseFace(office, release, today, place), OfficeParts.RowPadding);
         _drag.Watch(row, release.Number, column, () => Scene.OpenRelease(release.Number), () => ReleaseFace(office, release, today, place));
         return row;
     }
@@ -195,7 +160,8 @@ sealed class OfficeRoadmapView : OfficeView
         parts.Add(deck?.Name ?? release.Deck);
         if (release.Criteria.Count > 0)
         {
-            parts.Add($"{release.Criteria.Count(c => c.Done)}/{release.Criteria.Count}");
+            // In the words of the release window, so the same look means the same thing there.
+            parts.Add(string.Format(CultureInfo.CurrentCulture, Strings.OfficeCriteriaCount, release.Criteria.Count(c => c.Done), release.Criteria.Count));
         }
 
         var sub = Mono(string.Join(" · ", parts), "QuietText");
