@@ -102,7 +102,7 @@ sealed partial class OfficeDeckView : OfficeView
                 var name = group.Release?.Name ?? (deck?.Kind == DeckKind.Area ? Strings.OfficeNoGoal : Strings.OfficeNoRelease);
                 var goal = group.Release is not null && deck?.Kind == DeckKind.Area;
                 var count = group.Cards.Count;
-                rows.Add(new BoardRow(BoardRowKind.Group, status, group.Release?.Number, null, () => GroupRow(name, goal, count)));
+                rows.Add(new BoardRow(BoardRowKind.Group, status, group.Release?.Number, null, () => GroupRow(name, goal, count, group.Release?.Number)));
                 foreach (var card in group.Cards)
                 {
                     var row = new BoardRow(BoardRowKind.Card, status, group.Release?.Number, card, null!);
@@ -141,7 +141,9 @@ sealed partial class OfficeDeckView : OfficeView
             : OfficeHeader.Bar(left, archive, OfficeHeader.Action("pencil", Strings.OfficeEditDeck, OpenPanel), OfficeHeader.Action("plus", Strings.OfficeNewCard, StartAdding));
     }
 
-    private static FrameworkElement GroupRow(string name, bool goal, int count)
+    /// The name of a release or a goal over its cards, and their number in this column. The name of
+    /// a release opens its window (D-515).
+    private FrameworkElement GroupRow(string name, bool goal, int count, int? release)
     {
         var row = new DockPanel { LastChildFill = true, Margin = new Thickness(16, 10, 16, 3) };
         var number = Mono(count.ToString(CultureInfo.CurrentCulture), "QuietText");
@@ -150,6 +152,18 @@ sealed partial class OfficeDeckView : OfficeView
         row.Children.Add(number);
         var title = Mono(name, "Muted");
         title.TextTrimming = TextTrimming.CharacterEllipsis;
+        if (release is { } releaseNumber)
+        {
+            title.Cursor = Cursors.Hand;
+            title.MouseEnter += (_, _) => title.Foreground = Tokens.Brush("Ink");
+            title.MouseLeave += (_, _) => title.Foreground = Tokens.Brush("Muted");
+            title.MouseLeftButtonUp += (_, e) =>
+            {
+                e.Handled = true;
+                Scene.OpenRelease(releaseNumber);
+            };
+        }
+
         row.Children.Add(goal ? OfficeLook.WithChip(title, Strings.OfficeGoal) : title);
         return row;
     }

@@ -109,6 +109,22 @@ sealed class OfficeScene : Border
 
     public void StartSession(int number) => SessionAsked?.Invoke(number);
 
+    /// A release or a goal is to be opened in its own window (D-515).
+    public event Action<int>? ReleaseAsked;
+
+    /// The window of a new release is to open, in this deck or in one chosen in the window.
+    public event Action<string?>? NewReleaseAsked;
+
+    /// A session is to be started for a release: in the folder of its deck, with the agent told to
+    /// take its next card.
+    public event Action<int>? ReleaseSessionAsked;
+
+    public void OpenRelease(int number) => ReleaseAsked?.Invoke(number);
+
+    public void NewRelease(string? deck) => NewReleaseAsked?.Invoke(deck);
+
+    public void StartReleaseSession(int number) => ReleaseSessionAsked?.Invoke(number);
+
     /// A session in the Office folder is to start with "plan the day": the agent reads both
     /// environments and proposes the day with its tool (D-469, D-484).
     public event Action? PlanDayAsked;

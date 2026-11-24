@@ -40,6 +40,30 @@ public static class OfficeDay
         return new OfficeResult(Reorder(office, others), Number: number);
     }
 
+    /// Takes every open card of a release into a focus list at once, as "focus-set --release" did on
+    /// the site: To do before Backlog, each in its order in the deck. A card already in that list
+    /// keeps its place. Count says how many cards came in.
+    public static OfficeResult FocusRelease(OfficeData office, int release, FocusList list)
+    {
+        if (office.FindRelease(release) is null)
+        {
+            return OfficeResult.Refused(office, OfficeRefusal.NotFound);
+        }
+
+        var cards = office.Cards
+            .Where(c => c.Release == release && c.Status != CardStatus.Done && c.Focus?.List != list)
+            .OrderBy(c => c.Status == CardStatus.Todo ? 0 : 1)
+            .ThenBy(c => c.Position)
+            .Select(c => c.Number)
+            .ToList();
+        foreach (var number in cards)
+        {
+            office = SetFocus(office, number, list).Office;
+        }
+
+        return new OfficeResult(office, Count: cards.Count, Number: release);
+    }
+
     public static OfficeResult ClearFocus(OfficeData office, int number) =>
         office.FindCard(number) is not { } card
             ? OfficeResult.Refused(office, OfficeRefusal.NotFound)

@@ -124,6 +124,71 @@ public class OfficeCaseTests
         }
     }
 
+    [Fact]
+    public void A_release_ships_only_with_every_criterion_ticked()
+    {
+        var now = new DateTimeOffset(2026, 11, 24, 10, 0, 0, TimeSpan.FromHours(1));
+        foreach (var row in SpecCases.Json("office-release").GetProperty("ship").EnumerateArray())
+        {
+            var criteria = row.GetProperty("criteria").EnumerateArray()
+                .Select((tick, i) => new ReleaseCriterion { Id = i + 1, Text = "c" + i, Done = tick.GetBoolean() })
+                .ToList();
+            var office = OfficeData.Empty with
+            {
+                Decks = [new OfficeDeck { Code = "AIKO", Name = "Aiko" }],
+                Releases = [new OfficeRelease { Number = 1, Deck = "AIKO", Name = "Cards & Decks", Criteria = criteria }],
+            };
+
+            var result = OfficeReleases.Ship(office, 1, now, OfficeActor.Owner);
+
+            Assert.Equal(row.GetProperty("ships").GetBoolean(), result.Done);
+            Assert.Equal(row.GetProperty("open").GetInt32(), result.Count);
+            Assert.Equal(result.Done ? null : OfficeRefusal.OpenCriteria, result.Refusal);
+        }
+    }
+
+    [Fact]
+    public void A_deleted_release_leaves_its_cards_in_the_deck()
+    {
+        var now = new DateTimeOffset(2026, 11, 24, 10, 0, 0, TimeSpan.FromHours(1));
+        var spec = SpecCases.Json("office-release").GetProperty("delete");
+        var office = OfficeData.Empty with
+        {
+            Decks = [new OfficeDeck { Code = "AIKO", Name = "Aiko" }],
+            Releases = [new OfficeRelease { Number = 7, Deck = "AIKO", Name = "Seven" }, new OfficeRelease { Number = 8, Deck = "AIKO", Name = "Eight" }],
+        };
+        foreach (var card in spec.GetProperty("cards").EnumerateArray())
+        {
+            office = OfficeCards.Add(office, "AIKO", "Card " + card.GetProperty("number").GetInt32(), now, OfficeActor.Owner, release: card.GetProperty("release").GetInt32()).Office;
+        }
+
+        office = office with
+        {
+            Sessions = spec.GetProperty("sessions").EnumerateArray().Select(s => new SessionLink
+            {
+                Session = s.GetProperty("session").GetString()!,
+                Deck = "AIKO",
+                Release = Number(s.GetProperty("release")),
+                Card = Number(s.GetProperty("card")),
+                Since = now,
+            }).ToList(),
+        };
+
+        var result = OfficeReleases.Delete(office, spec.GetProperty("release").GetInt32(), OfficeActor.Owner);
+
+        Assert.True(result.Done);
+        Assert.DoesNotContain(result.Office.Releases, r => r.Number == 7);
+        Assert.Equal(
+            spec.GetProperty("cardsAfter").EnumerateArray().Select(c => (c.GetProperty("number").GetInt32(), Number(c.GetProperty("release")))),
+            result.Office.Cards.Select(c => (c.Number, c.Release)));
+        Assert.Equal(
+            spec.GetProperty("sessionsAfter").EnumerateArray().Select(s => (s.GetProperty("session").GetString(), Number(s.GetProperty("release")), Number(s.GetProperty("card")))),
+            result.Office.Sessions.Select(s => ((string?)s.Session, s.Release, s.Card)));
+        Assert.Equal(OfficeRefusal.OwnerOnly, OfficeReleases.Delete(office, 7, OfficeActor.Agent).Refusal);
+    }
+
+    private static int? Number(JsonElement element) => element.ValueKind == JsonValueKind.Null ? null : element.GetInt32();
+
     private static List<string> Strings(JsonElement array) => array.EnumerateArray().Select(e => e.GetString()!).ToList();
 
     private static DateOnly Day(JsonElement element) =>

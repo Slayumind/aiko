@@ -6,24 +6,34 @@ using System.Windows.Shell;
 
 namespace Aiko.App;
 
-/// The window of one card: a document in one column (D-479, D-480, D-481). It belongs to the
-/// terminal window, has no minimize button, and closes by its cross or Esc: a minimized card would
-/// be a hidden window, and Aiko keeps a window only while it is needed. It goes when the Office
-/// closes, and when the card is archived or deleted, here or by an agent.
-sealed class OfficeCardWindow : Window
+/// What an Office window shows: the page of a card or of a release.
+interface IOfficePage
 {
-    private static readonly Dictionary<(OfficeScene Scene, int Number), OfficeCardWindow> Shown = [];
+    /// The words of the window in the taskbar and the Alt+Tab list.
+    string WindowTitle { get; }
+
+    /// Draws the page again from the store. A page whose card or release is gone closes its window.
+    void Refresh();
+
+    /// Closes the question over the page, if one is open.
+    bool CloseQuestion();
+}
+
+/// The window of one card or one release: a document in one column (D-479, D-481, D-515). It
+/// belongs to the terminal window, has no minimize button, and closes by its cross or Esc: a
+/// minimized one would be a hidden window, and Aiko keeps a window only while it is needed. It
+/// goes when the Office closes, and when what it shows is archived or deleted, here or by an agent.
+sealed class OfficeWindow : Window
+{
+    private static readonly Dictionary<(OfficeScene Scene, string Key), OfficeWindow> Shown = [];
 
     private readonly OfficeScene _scene;
-    private readonly int _number;
-    private readonly OfficeCardPage _page;
+    private readonly IOfficePage _page;
 
-    private OfficeCardWindow(OfficeScene scene, int number, Window owner)
+    private OfficeWindow(OfficeScene scene, string key, Func<Action, FrameworkElement> page, Window owner)
     {
         _scene = scene;
-        _number = number;
         Owner = owner;
-        Title = scene.Store.Office.FindCard(number)?.Title ?? "";
         Width = 640;
         Height = 680;
         MinWidth = 420;
@@ -42,12 +52,15 @@ sealed class OfficeCardWindow : Window
 
         // The window draws no frame of the system, so its edge is the line of the floating panels:
         // without it the card ran into the deck under it on the same dark ground.
-        _page = new OfficeCardPage(scene, number, Close);
-        Content = new PixelBorder { BorderBrush = Tokens.Brush("Hairline"), BorderThickness = new Thickness(1), Child = _page };
+        var content = page(Close);
+        _page = (IOfficePage)content;
+        Title = _page.WindowTitle;
+        Content = new PixelBorder { BorderBrush = Tokens.Brush("Hairline"), BorderThickness = new Thickness(1), Child = content };
 
         scene.Store.Changed += Follow;
         scene.Unloaded += SceneLeft;
         SourceInitialized += (_, _) => NoMinimize();
+
         // Esc closes the question first; a field that takes Esc back for its own text keeps it;
         // otherwise Esc closes the window.
         PreviewKeyDown += (_, e) => e.Handled = e.Key == Key.Escape && _page.CloseQuestion();
@@ -63,36 +76,50 @@ sealed class OfficeCardWindow : Window
         {
             scene.Store.Changed -= Follow;
             scene.Unloaded -= SceneLeft;
-            Shown.Remove((scene, number));
+            Shown.Remove((scene, key));
         };
     }
 
     /// Opens the window of a card, or brings the open one forward.
-    public static void Open(OfficeScene scene, int number, Window owner)
+    public static void OpenCard(OfficeScene scene, int number, Window owner)
     {
-        if (Shown.TryGetValue((scene, number), out var open))
+        if (scene.Store.Office.FindCard(number) is not null)
+        {
+            Open(scene, "card:" + number, close => new OfficeCardPage(scene, number, close), owner);
+        }
+    }
+
+    /// Opens the window of a release or a goal, or brings the open one forward.
+    public static void OpenRelease(OfficeScene scene, int number, Window owner)
+    {
+        if (scene.Store.Office.FindRelease(number) is not null)
+        {
+            Open(scene, "release:" + number, close => new OfficeReleasePage(scene, number, null, close), owner);
+        }
+    }
+
+    /// Opens the window of a new release in a deck, or in a deck chosen in the window when there is
+    /// none yet. One new release is made at a time.
+    public static void NewRelease(OfficeScene scene, string? deck, Window owner) =>
+        Open(scene, "release:new", close => new OfficeReleasePage(scene, null, deck, close), owner);
+
+    private static void Open(OfficeScene scene, string key, Func<Action, FrameworkElement> page, Window owner)
+    {
+        if (Shown.TryGetValue((scene, key), out var open))
         {
             open.Activate();
             return;
         }
 
-        if (scene.Store.Office.FindCard(number) is null)
-        {
-            return;
-        }
-
-        var window = new OfficeCardWindow(scene, number, owner);
-        Shown[(scene, number)] = window;
+        var window = new OfficeWindow(scene, key, page, owner);
+        Shown[(scene, key)] = window;
         window.Show();
     }
 
     private void Follow()
     {
         _page.Refresh();
-        if (_scene.Store.Office.FindCard(_number) is { } card)
-        {
-            Title = card.Title;
-        }
+        Title = _page.WindowTitle;
     }
 
     private void SceneLeft(object sender, RoutedEventArgs e) => Close();

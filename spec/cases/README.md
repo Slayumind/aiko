@@ -61,6 +61,7 @@ stamp, not a table (D-255).
 | `office-checklist/` | which lines of a card are its checklist, and how a tick, a removal and a new item change the text (`Checklist`) |
 | `office-backups/` | which daily copies of the Office are made, removed and offered back (`OfficeBackups`) |
 | `office-deck-code/` | the code of a new deck, made from its name (`OfficeDecks`) |
+| `office-release/` | a release ships only with every criterion ticked; a deleted release leaves its cards in the deck (`OfficeReleases`) |
 | `office-roadmap/` | the roadmap column of a release by its month, and when it is overdue (`OfficeReleases`) |
 | `office-text/` | which titles, descriptions and comments the agent tools warn about, and how a card reference is read (`OfficeText`, `OfficeRefs`) |
 

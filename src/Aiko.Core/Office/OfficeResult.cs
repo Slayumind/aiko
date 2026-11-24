@@ -16,6 +16,11 @@ public enum OfficeRefusal
     /// The card still has open checklist items; Count says how many (D-480).
     OpenChecklist,
 
+    /// The release still has criteria without a tick; Count says how many. It ships, or the goal
+    /// is reached, only with every criterion ticked, as a card is done only with its checklist
+    /// closed (D-480, D-515).
+    OpenCriteria,
+
     /// Only the owner may do this, or the agent on the owner's direct word (D-469).
     OwnerOnly,
 

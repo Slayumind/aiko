@@ -101,7 +101,8 @@ public static class OfficeReleases
         });
     }
 
-    /// Ships a release or marks a goal reached. Only the owner does it (D-497).
+    /// Ships a release or marks a goal reached. Only the owner does it (D-497), and only with every
+    /// criterion ticked, as a card is done only with its checklist closed (D-480, D-515).
     public static OfficeResult Ship(OfficeData office, int number, DateTimeOffset now, OfficeActor actor, string? fromVersion = null, string? toVersion = null)
     {
         if (actor != OfficeActor.Owner)
@@ -109,7 +110,44 @@ public static class OfficeReleases
             return OfficeResult.Refused(office, OfficeRefusal.OwnerOnly);
         }
 
+        if (office.FindRelease(number) is { Shipped: false } release && release.Criteria.Count(c => !c.Done) is var open and > 0)
+        {
+            return OfficeResult.Refused(office, OfficeRefusal.OpenCriteria, open);
+        }
+
         return Change(office, number, actor, r => r with { ShippedAt = now, FromVersion = fromVersion, ToVersion = toVersion });
+    }
+
+    /// Deletes a release or a goal that is not shipped. Its cards stay in the deck without a
+    /// release (D-515). A session that worked on the release keeps only its card, if it had one.
+    public static OfficeResult Delete(OfficeData office, int number, OfficeActor actor)
+    {
+        if (actor == OfficeActor.Agent)
+        {
+            return OfficeResult.Refused(office, OfficeRefusal.OwnerOnly);
+        }
+
+        if (office.FindRelease(number) is not { } release)
+        {
+            return OfficeResult.Refused(office, OfficeRefusal.NotFound);
+        }
+
+        if (release.Shipped)
+        {
+            return OfficeResult.Refused(office, OfficeRefusal.Shipped);
+        }
+
+        return new OfficeResult(
+            office with
+            {
+                Releases = office.Releases.Where(r => r.Number != number).ToList(),
+                Cards = office.Cards.Select(c => c.Release == number ? c with { Release = null } : c).ToList(),
+                Sessions = office.Sessions
+                    .Where(s => s.Release != number || s.Card is not null)
+                    .Select(s => s.Release == number ? s with { Release = null } : s)
+                    .ToList(),
+            },
+            Number: number);
     }
 
     /// Puts a release into a column of the roadmap, above the release before or at the end. A
