@@ -69,13 +69,49 @@ struct OfficeCaseTests {
             #expect(plan.remove == Self.strings(row["remove"]))
         }
 
+        for row in cases["beforeRestore"]?.arrayValue ?? [] {
+            let copy = OfficeBackups.beforeRestore(Self.strings(row["names"]), Self.day(row["today"]))
+
+            #expect(copy.officeName == row["office"]?.stringValue)
+            #expect(copy.archiveName == row["archive"]?.stringValue)
+            #expect(copy.beforeRestore == Self.int(row["number"]))
+        }
+
         for row in cases["available"]?.arrayValue ?? [] {
             let expected = (row["days"]?.arrayValue ?? []).map { day in
-                OfficeBackup(Self.day(day.arrayValue?[0]), day.arrayValue?[1].stringValue ?? "", day.arrayValue?[2].stringValue)
+                OfficeBackup(
+                    Self.day(day.arrayValue?[0]), day.arrayValue?[1].stringValue ?? "", day.arrayValue?[2].stringValue,
+                    beforeRestore: Self.int(day.arrayValue?[3]))
             }
 
             #expect(OfficeBackups.available(Self.strings(row["names"])) == expected)
         }
+    }
+
+    @Test
+    func aChangeWritesTheSameFilesTheSameWay() {
+        let cases = SpecCases.json("office-save")
+        for row in cases["writes"]?.arrayValue ?? [] {
+            let write = OfficeFile.needsWrite(
+                row["before"]?.stringValue ?? "", row["rolled"]?.stringValue ?? "", row["after"]?.stringValue ?? "",
+                spoiled: row["spoiled"]?.boolValue ?? false)
+
+            #expect(write == row["write"]?.boolValue)
+        }
+
+        for row in cases["bad"]?.arrayValue ?? [] {
+            #expect(OfficeFile.badName(row["fileName"]?.stringValue ?? "", Self.strings(row["names"])) == row["bad"]?.stringValue)
+        }
+
+        let orders = cases["archiveFirst"]?.arrayValue ?? []
+        #expect(!orders.isEmpty)
+        for row in orders {
+            #expect(OfficeArchiving.archiveFirst(Self.archive(row["before"]), Self.archive(row["after"])) == row["first"]?.boolValue)
+        }
+    }
+
+    static func archive(_ numbers: JsonNode?) -> OfficeArchive {
+        OfficeArchive(cards: (numbers?.arrayValue ?? []).map { OfficeCard(number: int($0), title: "Card", created: now) })
     }
 
     @Test

@@ -21,7 +21,7 @@ public class OfficeServerTests
             "home",
             session,
             Folder,
-            () => other));
+            () => other is null ? [] : [other]));
 
     private static OfficeServerReply Call(string tool, string arguments = "{}", OfficeData? office = null, string? session = Session, DayPlanOffice? other = null) =>
         Ask($$$"""{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"{{{tool}}}","arguments":{{{arguments}}}}}""", office, session, other);

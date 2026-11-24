@@ -841,14 +841,9 @@ public static class OfficeTools
             return ApplyDay(input, args);
         }
 
-        var offices = new List<DayPlanOffice> { new(input.Environment, office, Here: true) };
-        if (input.Other?.Invoke() is { } other)
-        {
-            offices.Add(other with { Here = false });
-        }
-
+        List<DayPlanOffice> offices = [new(input.Environment, office, Here: true), .. Others(input).Select(o => o with { Here = false })];
         var plan = OfficeDayPlan.Propose(offices, input.Today);
-        var text = new StringBuilder($"Daily norm of {(offices.Count > 1 ? "both environments" : "this environment")}: {plan.Norm}. Today holds {plan.Taken}. Free: {plan.Free}.\n");
+        var text = new StringBuilder($"Daily norm of {Environments(offices.Count)}: {plan.Norm}. Today holds {plan.Taken}. Free: {plan.Free}.\n");
         if (plan.Free == 0)
         {
             return Say(input, text.Append("Today is full. Ask the owner what to move out if he wants to take more.").ToString());
@@ -1044,11 +1039,11 @@ public static class OfficeTools
     {
         var taken = OfficeDay.Today(office).Taken;
         var line = new StringBuilder($"Environment {input.Environment}: Today holds {taken} of its daily norm {office.DailyNorm}.");
-        if (input.Other?.Invoke() is { } other)
+        if (Others(input) is { Count: > 0 } others)
         {
-            var all = taken + OfficeDay.Today(other.Office).Taken;
-            var norm = office.DailyNorm + other.Office.DailyNorm;
-            line.Append($" Both environments: {all} of {norm}{(all > norm ? ", over the norm" : "")}.");
+            var load = OfficeDay.Load(office, others.Select(o => o.Office));
+            var all = Environments(others.Count + 1);
+            line.Append($" {char.ToUpperInvariant(all[0])}{all[1..]}: {load.BothTaken} of {load.BothNorm}{(load.BothOver ? ", over the norm" : "")}.");
         }
         else if (taken > office.DailyNorm)
         {
@@ -1057,6 +1052,16 @@ public static class OfficeTools
 
         return line.ToString();
     }
+
+    private static IReadOnlyList<DayPlanOffice> Others(OfficeServerInput input) => input.Others?.Invoke() ?? [];
+
+    /// "this environment", "both environments" or "all 3 environments".
+    private static string Environments(int count) => count switch
+    {
+        1 => "this environment",
+        2 => "both environments",
+        _ => $"all {count} environments",
+    };
 
     private static string Reason(DayPlanReason reason) => reason switch
     {

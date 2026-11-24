@@ -219,6 +219,7 @@ public static class OfficeWords
         OfficeRefusal.TakenBySession => $"Refused: another session works on {what ?? "this card"} now. Take another card.",
         OfficeRefusal.BadCode => "Refused: a deck code is 2 to 6 Latin letters or digits, a letter first.",
         OfficeRefusal.CodeTaken => "Refused: this deck code is taken.",
+        OfficeRefusal.Busy => "Aiko could not read or write the Office files just now. Nothing was changed. Try again.",
         _ => "Refused: the card does not repeat.",
     };
 

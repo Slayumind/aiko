@@ -31,7 +31,7 @@ struct OfficeReplyTests {
     static func input(_ book: OfficeBook) -> OfficeServerInput {
         OfficeServerInput(
             book, OfficeServerTests.now, "0.9.0", "home",
-            session: OfficeServerTests.session, folder: OfficeServerTests.folder, other: { DayPlanOffice("work", work(), here: false) })
+            session: OfficeServerTests.session, folder: OfficeServerTests.folder, others: { [DayPlanOffice("work", work(), here: false)] })
     }
 
     /// The other environment: one card in its Today and one free in To do.

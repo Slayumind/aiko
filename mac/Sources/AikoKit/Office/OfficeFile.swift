@@ -50,6 +50,28 @@ public enum OfficeFile {
         text(OfficeJson.node(archive.with { $0.schema = OfficeArchive.currentSchema }))
     }
 
+    /// Whether a change writes the file. Before is the text of what was read, rolled the same after
+    /// the day was brought to today, after the text the change gave. A file that reads well is
+    /// written when anything differs. A spoiled file read as an empty Office: it is set aside and
+    /// written over only when the change itself made something, never for a read or a refusal.
+    public static func needsWrite(_ before: String, _ rolled: String, _ after: String, spoiled: Bool) -> Bool {
+        spoiled ? after != rolled : after != before
+    }
+
+    /// The name a spoiled file is kept under: "office.json.bad", or "office.json.2.bad" and on when
+    /// that is taken, so an older spoiled file is never written over.
+    public static func badName(_ fileName: String, _ namesInFolder: [String]) -> String {
+        let taken = Set(namesInFolder.map { $0.lowercased() })
+        var name = fileName + ".bad"
+        var number = 2
+        while taken.contains(name.lowercased()) {
+            name = "\(fileName).\(number).bad"
+            number += 1
+        }
+
+        return name
+    }
+
     private static func text(_ root: JsonObject) -> String {
         JsonNode.object(root).toJsonString(indented: true, escaping: .relaxed) + "\n"
     }

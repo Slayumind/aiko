@@ -1,0 +1,101 @@
+{
+  "comment": "What a change of the Office writes. writes: before is the text read from the file, rolled the same with the day brought to today, after what the change gave; a file that reads well is written when after differs from before; a spoiled file (read as an empty Office) is written only when the change itself made something (after differs from rolled), never for a read or a refusal. bad: a spoiled file is kept under the first free name of fileName.bad, fileName.2.bad, fileName.3.bad, so an older one is never written over. archiveFirst: a change that moves cards writes first the file that receives them, so a write that stops halfway leaves a card in both files, never in none; true when the archive after holds a card number the archive before did not.",
+  "writes": [
+    {
+      "before": "A",
+      "rolled": "A",
+      "after": "A",
+      "spoiled": false,
+      "write": false
+    },
+    {
+      "before": "A",
+      "rolled": "B",
+      "after": "B",
+      "spoiled": false,
+      "write": true
+    },
+    {
+      "before": "A",
+      "rolled": "A",
+      "after": "C",
+      "spoiled": false,
+      "write": true
+    },
+    {
+      "before": "E",
+      "rolled": "R",
+      "after": "R",
+      "spoiled": true,
+      "write": false
+    },
+    {
+      "before": "E",
+      "rolled": "R",
+      "after": "C",
+      "spoiled": true,
+      "write": true
+    }
+  ],
+  "bad": [
+    {
+      "fileName": "office.json",
+      "names": [
+        "office.json",
+        "archive.json"
+      ],
+      "bad": "office.json.bad"
+    },
+    {
+      "fileName": "office.json",
+      "names": [
+        "office.json",
+        "office.json.bad"
+      ],
+      "bad": "office.json.2.bad"
+    },
+    {
+      "fileName": "archive.json",
+      "names": [
+        "ARCHIVE.json.bad",
+        "archive.json.2.bad",
+        "office.json.3.bad"
+      ],
+      "bad": "archive.json.3.bad"
+    }
+  ],
+  "archiveFirst": [
+    {
+      "before": [],
+      "after": [],
+      "first": false
+    },
+    {
+      "before": [
+        3
+      ],
+      "after": [
+        3,
+        5
+      ],
+      "first": true
+    },
+    {
+      "before": [
+        3,
+        5
+      ],
+      "after": [
+        5
+      ],
+      "first": false
+    },
+    {
+      "before": [
+        3
+      ],
+      "after": [],
+      "first": false
+    }
+  ]
+}

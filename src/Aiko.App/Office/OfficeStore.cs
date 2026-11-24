@@ -55,12 +55,13 @@ sealed class OfficeStore : IDisposable
         _watcher.Start();
     }
 
-    /// One change of the Office. A refusal changes nothing and is given back for the window to say.
+    /// One change of the Office. A refusal changes nothing and is given back for the window to say;
+    /// a file that is busy or has no rights is the refusal Busy.
     public OfficeResult Change(Func<OfficeData, OfficeResult> change)
     {
         var result = Guard(() => OfficeDisk.Change(Folder, Today, change));
         Reload();
-        return result ?? OfficeResult.Refused(Office, OfficeRefusal.NotFound);
+        return result ?? OfficeResult.Refused(Office, OfficeRefusal.Busy);
     }
 
     /// One change that moves cards between the Office and its archive.
@@ -72,7 +73,7 @@ sealed class OfficeStore : IDisposable
             return (changed.Book, changed);
         }));
         Reload();
-        return result ?? new OfficeBookResult(Book, OfficeRefusal.NotFound);
+        return result ?? new OfficeBookResult(Book, OfficeRefusal.Busy);
     }
 
     public IReadOnlyList<OfficeBackup> Backups() => Guard(() => OfficeDisk.Backups(Folder)) ?? [];

@@ -55,6 +55,12 @@ public static class OfficeArchiving
             book.Archive with { Cards = book.Archive.Cards.Where(c => c.Number != number).ToList() }));
     }
 
+    /// Which file a change writes first when it moves cards between the two: the one that receives
+    /// them. A write that stops halfway then leaves a card in both files, never in none. True when
+    /// the archive gains a card, so archive.json goes first.
+    public static bool ArchiveFirst(OfficeArchive before, OfficeArchive after) =>
+        after.Cards.Any(card => before.Cards.All(c => c.Number != card.Number));
+
     /// Deletes a card from the archive for good, after the dialog in the window (D-485).
     public static OfficeBookResult Delete(OfficeBook book, int number, OfficeActor actor)
     {
