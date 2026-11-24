@@ -90,6 +90,23 @@ public class OfficeDecksTests
         Assert.Equal(new DeckRow(rows[1].Deck, null, 0, 0, 1, 0, 0), rows[1]);
     }
 
+    /// The deck panel edits a deck in place: name, kind, icon and colour change, the code and the
+    /// cards stay, and an empty name is refused.
+    [Fact]
+    public void An_edit_of_a_deck_keeps_its_code_and_cards()
+    {
+        var office = OfficeData.Empty with { Decks = [new OfficeDeck { Code = "FA", Name = "Family" }] };
+        office = Add(office, "FA", "A card", CardStatus.Todo);
+
+        var edited = OfficeCards.EditDeck(office, "FA", d => d with { Code = "NEW", Name = "Home", Kind = DeckKind.Area, Icon = "heart", Color = "olive" });
+
+        Assert.True(edited.Done);
+        var deck = Assert.Single(edited.Office.Decks);
+        Assert.Equal(("FA", "Home", DeckKind.Area, "heart", "olive"), (deck.Code, deck.Name, deck.Kind, deck.Icon, deck.Color));
+        Assert.Equal("FA", Assert.Single(edited.Office.Cards).Deck);
+        Assert.Equal(OfficeRefusal.EmptyTitle, OfficeCards.EditDeck(office, "FA", d => d with { Name = " " }).Refusal);
+    }
+
     private static OfficeData Add(OfficeData office, string deck, string title, CardStatus status, CardType type = CardType.Task) =>
         OfficeCards.Add(office, deck, title, Now, OfficeActor.Owner, type: type, status: status).Office;
 }

@@ -83,6 +83,11 @@ public class DesignSystemTests
         // Only Glyph reads the icon set, so no icon is drawn at a size or with a line of its own.
         NoneMatch(@"\bIconSet\.", Sources("*.cs"), glyph, Path.Combine("Theme", "IconSet.cs"));
         NoneMatch(@"\(GlyphSize\)\s*[\d.]|\bSiteIcons\b", Sources("*.cs"), glyph);
+
+        // The title bar of the window draws search, settings and the window buttons as hand marks of
+        // 12, since the set has no twins for them. An icon of the set there is 12 too: the Office
+        // icon at 16 stood out as bolder among them.
+        NoneMatch(@"BarButton\(Glyph\.Draw\([^;]*GlyphSize\.(Medium|Large)", Sources("*.cs"));
     }
 
     [Fact]

@@ -2239,7 +2239,7 @@
     ]
   ],
   [
-    "MemorySave",
+    "Save",
     [
       "Save",
       "Сохранить"
@@ -3651,13 +3651,6 @@
     ]
   ],
   [
-    "VoiceKeySave",
-    [
-      "Save",
-      "Сохранить"
-    ]
-  ],
-  [
     "VoiceKeyRemove",
     [
       "Remove key",
@@ -3856,6 +3849,20 @@
     [
       "The code {0} is taken by another deck. Change the name a little.",
       "Код {0} уже занят другой колодой. Немного измени название."
+    ]
+  ],
+  [
+    "OfficeEditDeck",
+    [
+      "Edit the deck",
+      "Изменить колоду"
+    ]
+  ],
+  [
+    "OfficeEditDeckCode",
+    [
+      "Code {0} stays: the numbers of the cards are made with it.",
+      "Код {0} не меняется: на нём держатся номера карточек."
     ]
   ],
   [

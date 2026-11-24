@@ -142,17 +142,13 @@ sealed partial class TerminalHost
             Closed?.Invoke();
         };
 
-        // A pill is also the way back from the settings: to the sessions of that environment.
+        // A pill is also the way back from the settings and the Office: to the sessions of that
+        // environment. The Office of another environment opens by its button after the pill.
         _panel.TabPicked += name =>
         {
             CloseSettings();
+            CloseOffice();
             Change(_model.ToEnvironment(name, _sessions));
-
-            // In the Office a pill shows the Office of that environment, on the same screen.
-            if (OfficeOpen)
-            {
-                OpenOffice(new OfficePlace(_officeScene!.Place.Page == OfficePage.Deck ? OfficePage.Decks : _officeScene.Place.Page));
-            }
         };
         WireOffice();
         _panel.RowPicked += Pick;

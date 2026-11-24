@@ -37,7 +37,7 @@ static class OfficeLook
 
     /// The icon of a deck in its colour. A key that is not in the set falls back to the plain one;
     /// a card without a deck has the plain one in quiet text.
-    public static Path DeckIcon(OfficeDeck? deck, GlyphSize size) => deck is null
+    public static GlyphMark DeckIcon(OfficeDeck? deck, GlyphSize size) => deck is null
         ? Glyph.Draw("modules", size, "QuietText")
         : Glyph.Draw(Glyph.Has(deck.Icon) ? deck.Icon : "modules", size, DeckBrush(deck.Color));
 
@@ -135,7 +135,7 @@ static class OfficeLook
     }
 
     /// The road barrier of a blocker in the colour of waiting, 4 before what follows it.
-    public static Path Barrier()
+    public static GlyphMark Barrier()
     {
         var barrier = Glyph.Draw("road-barrier", GlyphSize.Small, "Caution");
         barrier.Margin = new Thickness(0, 0, 4, 0);

@@ -63,6 +63,7 @@ sealed partial class OfficeDeckView : OfficeView
         Grid.SetColumnSpan(_overlay, Statuses.Length);
         _columns.Children.Add(_overlay);
         WireDrag();
+        WirePanel();
 
         // Opened from the terminal on a release: its group comes to the top once the lists are laid out.
         _root.Loaded += (_, _) => _root.Dispatcher.BeginInvoke(ScrollToRelease, DispatcherPriority.Loaded);
@@ -73,7 +74,7 @@ sealed partial class OfficeDeckView : OfficeView
     /// The release whose group is shown first, when the deck was opened from the terminal (D-497).
     public int? Release { get; }
 
-    public override FrameworkElement Root => _root;
+    public override FrameworkElement Root => _frame;
 
     public override void Refresh()
     {
@@ -113,8 +114,8 @@ sealed partial class OfficeDeckView : OfficeView
         }
     }
 
-    /// "Decks / [icon] Aiko" on the left, the note of a refusal, the archive and a new card on the
-    /// right (the mockup of D-477).
+    /// "Decks / [icon] Aiko" on the left, the note of a refusal, the archive, the pencil of the deck
+    /// and a new card on the right (the mockup of D-477).
     private FrameworkElement Header(OfficeDeck? deck)
     {
         var left = new DockPanel { LastChildFill = true };
@@ -137,7 +138,7 @@ sealed partial class OfficeDeckView : OfficeView
         var archive = OfficeHeader.Action("box", Strings.ArchiveTitle, () => Scene.Go(new OfficePlace(OfficePage.Archive)));
         return deck is null
             ? OfficeHeader.Bar(left, archive)
-            : OfficeHeader.Bar(left, archive, OfficeHeader.Action("plus", Strings.OfficeNewCard, StartAdding));
+            : OfficeHeader.Bar(left, archive, OfficeHeader.Action("pencil", Strings.OfficeEditDeck, OpenPanel), OfficeHeader.Action("plus", Strings.OfficeNewCard, StartAdding));
     }
 
     private static FrameworkElement GroupRow(string name, bool goal, int count)

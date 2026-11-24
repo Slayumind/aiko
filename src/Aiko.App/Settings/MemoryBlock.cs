@@ -341,7 +341,7 @@ sealed class MemoryBlock : StackPanel
         var meaningBox = Field(meaning, Strings.MemoryMeaningPlaceholder, out var meaningField);
         meaningBox.Margin = new Thickness(0, 6, 0, 0);
 
-        var saveButton = TextButton(Strings.MemorySave, "SmallButton", () => save(textField.Text, meaningField.Text));
+        var saveButton = TextButton(Strings.Save, "SmallButton", () => save(textField.Text, meaningField.Text));
         saveButton.Background = Tokens.Brush("Ink");
         saveButton.Foreground = Tokens.Brush("Background");
         var cancelButton = TextButton(Strings.Cancel, "GhostButton", () => Show(cancel));
