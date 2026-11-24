@@ -53,11 +53,12 @@ public sealed record ClaudeLaunchPlan(IReadOnlyList<string> Arguments, IReadOnly
             arguments.AddRange(["--allowedTools", TerminalHooks.PicturesRule(request.PicturesFolder)]);
         }
 
-        // The first message goes last, as the prompt of Claude Code. A conversation that comes back
-        // has had its first message already.
+        // The first message goes last, as the prompt of Claude Code, after "--": --allowedTools takes
+        // any number of rules, and without the end of the options the prompt would be read as one
+        // more rule. A conversation that comes back has had its first message already.
         if (request.FirstPrompt.Length > 0 && arguments[0] == "--session-id")
         {
-            arguments.Add(request.FirstPrompt);
+            arguments.AddRange(["--", request.FirstPrompt]);
         }
 
         var variables = Environment(request.ConfigDirectory, request.UserProfile, inheritedVariables);

@@ -47,19 +47,27 @@ public enum OfficeArchiving {
 
         let office = book.office
         let deck = office.findDeck(card.deck)?.code
-        let release = card.release.flatMap { office.findRelease($0)?.deck == deck ? $0 : nil }
+        let release = card.release.flatMap { number in office.findRelease(number).flatMap { $0.deck == deck ? number : nil } }
+        let status: CardStatus = Checklist.open(card.description) > 0 ? .todo : .done
         let back = card.with {
             $0.archivedAt = nil
             $0.deck = deck
             $0.release = release
-            $0.status = .done
-            $0.doneAt = card.doneAt ?? card.archivedAt
-            $0.position = OfficeCards.endOf(office, deck, .done)
+            $0.status = status
+            $0.doneAt = status == .done ? card.doneAt ?? card.archivedAt : nil
+            $0.position = OfficeCards.endOf(office, deck, status)
         }
 
         return OfficeBookResult(OfficeBook(
             office.with { $0.cards.append(back) },
             book.archive.with { $0.cards.removeAll { $0.number == number } }))
+    }
+
+    /// Which file a change writes first when it moves cards between the two: the one that receives
+    /// them. A write that stops halfway then leaves a card in both files, never in none. True when
+    /// the archive gains a card, so archive.json goes first.
+    public static func archiveFirst(_ before: OfficeArchive, _ after: OfficeArchive) -> Bool {
+        after.cards.contains { card in !before.cards.contains { $0.number == card.number } }
     }
 
     /// Deletes a card from the archive for good, after the dialog in the window (D-485).

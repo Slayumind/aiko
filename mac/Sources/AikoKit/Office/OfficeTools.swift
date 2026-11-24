@@ -97,6 +97,8 @@ public enum OfficeTools {
         case OfficeToolList.status: return status(input, args)
         case OfficeToolList.check: return check(input, args)
         case OfficeToolList.comment: return comment(input, args)
+        case OfficeToolList.block: return block(input, args, true)
+        case OfficeToolList.unblock: return block(input, args, false)
         case OfficeToolList.focusSet: return focusSet(input, args)
         case OfficeToolList.tickCriterion: return tickCriterion(input, args)
         case OfficeToolList.releaseAdd: return releaseAdd(input, args)
@@ -404,9 +406,9 @@ public enum OfficeTools {
             return fail(input, "Unknown status. Use Backlog, Todo or Done.")
         }
 
-        let result = OfficeCards.place(input.book.office, card.number, status, input.now)
+        let result = OfficeCards.place(input.book.office, card.number, status, input.now, actor: args.actor)
         if !result.done {
-            return refused(input, result, OfficeRefs.of(card))
+            return fail(input, cardRefusal(result, card))
         }
 
         let office = result.office
@@ -475,6 +477,35 @@ public enum OfficeTools {
         return changed(input, result.office, text.text)
     }
 
+    /// Sets or takes off the block of a blocker card (D-518). The rules are OfficeCards.block and
+    /// unblock; a missing card or a loop leaves the Office as it was.
+    private static func block(_ input: OfficeServerInput, _ args: OfficeArgs, _ block: Bool) -> OfficeToolOutcome {
+        guard let blocker = findCard(input, args) else {
+            return cardNotFound(input, args)
+        }
+
+        let references = args.list("refs")
+        if references.isEmpty {
+            return fail(input, "Name at least one card in refs.")
+        }
+
+        let office = input.book.office
+        let missing = references.filter { OfficeRefs.find(office, $0) == nil }
+        if !missing.isEmpty {
+            return fail(input, OfficeWords.refusal(.notFound, what: missing.joined(separator: ", ")))
+        }
+
+        let cards = references.map { OfficeRefs.find(office, $0)!.number }
+        let result = block ? OfficeCards.block(office, blocker.number, cards) : OfficeCards.unblock(office, blocker.number, cards)
+        if !result.done {
+            return fail(input, result.refusal == .blockLoop
+                ? "Refused: \(OfficeRefs.of(blocker)) cannot block these cards: a card does not block itself, and blocks make no loop, also through a third card."
+                : OfficeWords.refusal(result.refusal!, result.count, what: OfficeRefs.of(blocker)))
+        }
+
+        return changed(input, result.office, OfficeWords.blocksText(result.office, result.office.findCard(blocker.number)!))
+    }
+
     private static func focusSet(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
         let key = args.text("list")?.trimmedText.lowercased()
         let list = parseList(key)
@@ -496,12 +527,13 @@ public enum OfficeTools {
                 continue
             }
 
-            let result = list.map { OfficeDay.setFocus(office, card.number, $0) } ?? OfficeDay.clearFocus(office, card.number)
+            let result = list.map { OfficeDay.setFocus(office, card.number, $0, actor: args.actor) }
+                ?? OfficeDay.clearFocus(office, card.number, actor: args.actor)
             if result.done {
                 office = result.office
                 done.append(OfficeRefs.of(card))
             } else {
-                problems.append("\(OfficeRefs.of(card)): \(OfficeWords.refusal(result.refusal!))")
+                problems.append("\(OfficeRefs.of(card)): \(cardRefusal(result, card))")
             }
         }
 
@@ -704,14 +736,11 @@ public enum OfficeTools {
             return applyDay(input, args)
         }
 
-        var offices = [DayPlanOffice(input.environment, input.book.office, here: true)]
-        if let other = input.other?() {
-            offices.append(DayPlanOffice(other.environment, other.office, here: false))
-        }
-
+        let offices = [DayPlanOffice(input.environment, input.book.office, here: true)]
+            + others(input).map { DayPlanOffice($0.environment, $0.office, here: false) }
         let plan = OfficeDayPlan.propose(offices, input.today)
         let text = OfficeLines(
-            "Daily norm of \(offices.count > 1 ? "both environments" : "this environment"): \(plan.norm). Today holds \(plan.taken). Free: \(plan.free).\n")
+            "Daily norm of \(environments(offices.count)): \(plan.norm). Today holds \(plan.taken). Free: \(plan.free).\n")
         if plan.free == 0 {
             return say(input, text.append("Today is full. Ask the owner what to move out if he wants to take more.").text)
         }
@@ -871,15 +900,29 @@ public enum OfficeTools {
     private static func normLine(_ input: OfficeServerInput, _ office: OfficeData) -> String {
         let taken = OfficeDay.today(office).taken
         var line = "Environment \(input.environment): Today holds \(taken) of its daily norm \(office.dailyNorm)."
-        if let other = input.other?() {
-            let all = taken + OfficeDay.today(other.office).taken
-            let norm = office.dailyNorm + other.office.dailyNorm
-            line += " Both environments: \(all) of \(norm)\(all > norm ? ", over the norm" : "")."
+        let others = others(input)
+        if !others.isEmpty {
+            let load = OfficeDay.load(office, others.map(\.office))
+            let all = environments(others.count + 1)
+            line += " \(all.prefix(1).uppercased() + all.dropFirst()): \(load.bothTaken) of \(load.bothNorm)\(load.bothOver ? ", over the norm" : "")."
         } else if taken > office.dailyNorm {
             line += " That is over the norm."
         }
 
         return line
+    }
+
+    private static func others(_ input: OfficeServerInput) -> [DayPlanOffice] {
+        input.others?() ?? []
+    }
+
+    /// "this environment", "both environments" or "all 3 environments".
+    private static func environments(_ count: Int) -> String {
+        switch count {
+        case 1: return "this environment"
+        case 2: return "both environments"
+        default: return "all \(count) environments"
+        }
     }
 
     private static func reason(_ reason: DayPlanReason) -> String {
@@ -995,6 +1038,13 @@ public enum OfficeTools {
 
     private static func refused(_ input: OfficeServerInput, _ result: OfficeResult, _ what: String) -> OfficeToolOutcome {
         fail(input, OfficeWords.refusal(result.refusal!, result.count, what: what))
+    }
+
+    /// A refusal about one card: a must card that would leave Today says so (D-484).
+    private static func cardRefusal(_ result: OfficeResult, _ card: OfficeCard) -> String {
+        result.refusal == .ownerOnly && card.focus?.must == true
+            ? OfficeWords.mustKept(OfficeRefs.of(card))
+            : OfficeWords.refusal(result.refusal!, result.count, what: OfficeRefs.of(card))
     }
 
     private static func trimEnd(_ text: String) -> String {

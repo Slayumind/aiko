@@ -1,8 +1,8 @@
 namespace Aiko.Core.Office;
 
 /// What the Office server needs for one line. Book is the Office of the environment of the session
-/// as the disk holds it now. Other reads the Office of the other environment, only when a tool
-/// needs it (the day plan and the shared norm). Session is the id Aiko's terminal gave the session,
+/// as the disk holds it now. Others reads the Offices of the other environments, only when a tool
+/// needs them (the day plan and the shared norm). Session is the id Aiko's terminal gave the session,
 /// null outside it. Folder is where the session runs.
 public sealed record OfficeServerInput(
     OfficeBook Book,
@@ -11,7 +11,7 @@ public sealed record OfficeServerInput(
     string Environment,
     string? Session = null,
     string? Folder = null,
-    Func<DayPlanOffice?>? Other = null)
+    Func<IReadOnlyList<DayPlanOffice>>? Others = null)
 {
     public DateOnly Today => DateOnly.FromDateTime(Now.DateTime);
 }
@@ -70,6 +70,20 @@ public static class OfficeServer
     /// The answer to a tool call whose change could not be written: the model must not read
     /// "done" for a change that is not in the file.
     public static string? WriteFailedReply(string line) => McpWire.ToolFailure(line, WriteFailed);
+
+    /// The answer to a tool call that failed in a way nobody foresaw: the server goes on with the
+    /// next call.
+    public static string? FailedReply(string line) =>
+        McpWire.ToolFailure(line, "Aiko could not answer this call. Nothing was changed. Try again, or tell the owner if it fails again.");
+
+    /// The answer to a tool call while an Office file could not be read as an Office. The file is
+    /// kept as it is, so the agent neither reads an empty Office nor writes one over it.
+    public static string? SpoiledReply(string line, string file) =>
+        McpWire.ToolFailure(line, $"Aiko could not read {file} of this environment: the file is spoiled. It is kept as it is and nothing was changed. Tell the owner: he can fix the file or bring back a daily copy in the Office settings of Aiko.");
+
+    /// The answer to a tool call whose change was written into one file and not into the other.
+    public static string? PartlyWrittenReply(string line, string written, string notWritten) =>
+        McpWire.ToolFailure(line, $"Aiko wrote {written} but could not write {notWritten}. The cards that moved may be in both files now. Read the cards again before the next change.");
 
     /// The answer to a tool call in an environment Aiko does not know or without an Office folder.
     public static string? NoOfficeReply(string line) =>

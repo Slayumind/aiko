@@ -1,0 +1,419 @@
+{
+  "comment": "Where a card goes: a status by hand (Place), a card let go on the deck screen (Drop, D-477), and a card restored from the archive (D-485). Done needs a closed checklist (D-480), and so does a restore to Done; a must card goes to Backlog only by the owner's hand (D-484). archived lists the card numbers left in the archive. Each case is an Office as office.json writes it (a card without created or title gets a fixed one), one change (do), and what must follow: the refusal or null, and for each card named in cards the keys it has after the change, as office.json writes them (null: the key is not there). now is 2026-11-24T10:00:00+01:00 unless do gives it.",
+  "cases": [
+    {
+      "name": "done is refused while the checklist has open items (D-480)",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "status": "Todo",
+            "description": "- [x] One\n- [ ] Two\n- [ ] Three"
+          }
+        ]
+      },
+      "do": {
+        "op": "place",
+        "card": 1,
+        "status": "Done"
+      },
+      "refusal": "OpenChecklist",
+      "count": 2
+    },
+    {
+      "name": "a card with its checklist closed is done, and a daily one learns its next day",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "status": "Todo",
+            "repeat": "Daily",
+            "description": "- [x] One",
+            "focus": {
+              "list": "Today",
+              "order": 0
+            }
+          }
+        ]
+      },
+      "do": {
+        "op": "place",
+        "card": 1,
+        "status": "Done"
+      },
+      "refusal": null,
+      "cards": {
+        "1": {
+          "status": "Done",
+          "doneAt": "2026-11-24T10:00:00+01:00",
+          "repeatsOn": "2026-11-25",
+          "focus": {
+            "list": "Today"
+          }
+        }
+      }
+    },
+    {
+      "name": "backlog takes a card out of focus",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "status": "Todo",
+            "focus": {
+              "list": "Today",
+              "order": 0
+            }
+          }
+        ]
+      },
+      "do": {
+        "op": "place",
+        "card": 1,
+        "status": "Backlog"
+      },
+      "refusal": null,
+      "cards": {
+        "1": {
+          "status": "Backlog",
+          "focus": null
+        }
+      }
+    },
+    {
+      "name": "the agent cannot send a must card to the backlog (D-484)",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "status": "Todo",
+            "focus": {
+              "list": "Today",
+              "order": 0,
+              "must": true
+            }
+          }
+        ]
+      },
+      "do": {
+        "op": "place",
+        "card": 1,
+        "status": "Backlog",
+        "actor": "Agent"
+      },
+      "refusal": "OwnerOnly"
+    },
+    {
+      "name": "a card back from done loses its time of done",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "status": "Done",
+            "doneAt": "2026-11-23T10:00:00+01:00"
+          }
+        ]
+      },
+      "do": {
+        "op": "place",
+        "card": 1,
+        "status": "Todo",
+        "actor": "Agent"
+      },
+      "refusal": null,
+      "cards": {
+        "1": {
+          "status": "Todo",
+          "doneAt": null
+        }
+      }
+    },
+    {
+      "name": "a card let go on the board lands at the end of its group, not of the column",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "status": "Todo",
+            "release": 1,
+            "position": 1
+          },
+          {
+            "number": 2,
+            "deck": "AIKO",
+            "status": "Todo",
+            "release": 1,
+            "position": 2
+          },
+          {
+            "number": 3,
+            "deck": "AIKO",
+            "status": "Todo",
+            "position": 3
+          },
+          {
+            "number": 4,
+            "deck": "AIKO",
+            "status": "Backlog",
+            "release": 1,
+            "position": 1
+          }
+        ],
+        "releases": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "name": "Cards & Decks"
+          }
+        ]
+      },
+      "do": {
+        "op": "drop",
+        "card": 4,
+        "status": "Todo"
+      },
+      "refusal": null,
+      "cards": {
+        "4": {
+          "status": "Todo",
+          "position": 2.5
+        }
+      }
+    },
+    {
+      "name": "a card let go above another lands above it",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "status": "Todo",
+            "position": 1
+          },
+          {
+            "number": 2,
+            "deck": "AIKO",
+            "status": "Todo",
+            "position": 2
+          },
+          {
+            "number": 3,
+            "deck": "AIKO",
+            "status": "Todo",
+            "position": 3
+          }
+        ]
+      },
+      "do": {
+        "op": "drop",
+        "card": 3,
+        "status": "Todo",
+        "before": 2
+      },
+      "refusal": null,
+      "cards": {
+        "3": {
+          "position": 1.5
+        }
+      }
+    },
+    {
+      "name": "done on the board keeps the checklist rule",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "status": "Todo",
+            "description": "- [ ] Open"
+          }
+        ]
+      },
+      "do": {
+        "op": "drop",
+        "card": 1,
+        "status": "Done"
+      },
+      "refusal": "OpenChecklist",
+      "count": 1
+    },
+    {
+      "name": "a card restored from the archive with open items comes back to To do (D-480)",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "status": "Todo",
+            "position": 1
+          }
+        ],
+        "releases": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "name": "Cards & Decks"
+          }
+        ]
+      },
+      "archive": [
+        {
+          "number": 5,
+          "deck": "AIKO",
+          "status": "Done",
+          "release": 1,
+          "description": "- [ ] Left",
+          "doneAt": "2026-11-20T10:00:00+01:00",
+          "archivedAt": "2026-11-21T10:00:00+01:00"
+        }
+      ],
+      "do": {
+        "op": "restore",
+        "card": 5
+      },
+      "refusal": null,
+      "archived": [],
+      "cards": {
+        "5": {
+          "status": "Todo",
+          "release": 1,
+          "doneAt": null,
+          "archivedAt": null,
+          "position": 2
+        }
+      }
+    },
+    {
+      "name": "a card restored with its checklist closed comes back to Done",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": []
+      },
+      "archive": [
+        {
+          "number": 5,
+          "deck": "AIKO",
+          "status": "Done",
+          "description": "- [x] All",
+          "doneAt": "2026-11-20T10:00:00+01:00",
+          "archivedAt": "2026-11-21T10:00:00+01:00"
+        }
+      ],
+      "do": {
+        "op": "restore",
+        "card": 5
+      },
+      "refusal": null,
+      "archived": [],
+      "cards": {
+        "5": {
+          "status": "Done",
+          "doneAt": "2026-11-20T10:00:00+01:00"
+        }
+      }
+    },
+    {
+      "name": "a card of a deck that is gone comes back to the inbox, without its release",
+      "office": {
+        "decks": [],
+        "cards": []
+      },
+      "archive": [
+        {
+          "number": 5,
+          "deck": "OLD",
+          "status": "Done",
+          "release": 9,
+          "archivedAt": "2026-11-21T10:00:00+01:00"
+        },
+        {
+          "number": 6,
+          "deck": "OLD",
+          "status": "Done",
+          "archivedAt": "2026-11-21T10:00:00+01:00"
+        }
+      ],
+      "do": {
+        "op": "restore",
+        "card": 5
+      },
+      "refusal": null,
+      "archived": [
+        6
+      ],
+      "cards": {
+        "5": {
+          "deck": null,
+          "release": null,
+          "status": "Done",
+          "doneAt": "2026-11-21T10:00:00+01:00"
+        }
+      }
+    }
+  ]
+}

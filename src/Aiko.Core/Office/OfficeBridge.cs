@@ -15,8 +15,8 @@ public enum OfficeBridgeMode
     SessionStart,
 }
 
-/// The environment of a session and the other environment with an Office, for the shared norm.
-public sealed record OfficeEnvironments(AikoEnvironment Here, AikoEnvironment? Other);
+/// The environment of a session and the other environments with an Office, for the shared norm.
+public sealed record OfficeEnvironments(AikoEnvironment Here, IReadOnlyList<AikoEnvironment> Others);
 
 /// Every decision the bridge makes for the Office. The bridge itself reads stdin, the environment
 /// variables and the files, calls one function here and does what comes back.
@@ -52,7 +52,7 @@ public static class OfficeBridge
         args.Count >= 2 && ModeFor(args) is not null && !string.IsNullOrWhiteSpace(args[1]) ? args[1] : null;
 
     /// The environment whose Claude Code folder this is, if it has an Office, and the other
-    /// environment with an Office beside it.
+    /// environments with an Office beside it (OfficeFolders.Others).
     public static OfficeEnvironments? Locate(EnvironmentSettings settings, string configDirectory)
     {
         if (settings.Environments.FirstOrDefault(e => e.Holds(configDirectory)) is not { OfficeFolder: not null } here)
@@ -60,7 +60,7 @@ public static class OfficeBridge
             return null;
         }
 
-        return new OfficeEnvironments(here, settings.Environments.FirstOrDefault(e => e != here && e.OfficeFolder is not null));
+        return new OfficeEnvironments(here, OfficeFolders.Others(settings, here));
     }
 
     /// The id Aiko's terminal gave the session, or null outside it. Only an id of the form Aiko

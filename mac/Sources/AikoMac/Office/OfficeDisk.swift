@@ -14,8 +14,10 @@ enum OfficeDisk {
         return book
     }
 
-    /// One change made to what the files hold now. The files are written only when the change gave
-    /// a different text; a spoiled file is kept as .bad before it is written over.
+    /// One change made to what the files hold now. The files are written only when the change asks
+    /// for it (OfficeFile.needsWrite); a spoiled file is kept under a .bad name before it is written
+    /// over. The first write of a day makes the daily copy first. The files go in the order of
+    /// OfficeArchiving.archiveFirst.
     static func change<T>(_ folder: String, _ today: DateOnly, _ change: (OfficeBook) -> (OfficeBook, T)) throws -> T {
         let officePath = OfficeFolders.officePath(.macOS, folder)
         let archivePath = OfficeFolders.archivePath(.macOS, folder)
@@ -25,34 +27,31 @@ enum OfficeDisk {
             rolled.office = OfficeDay.roll(before.book.office, today)
             let (after, result) = change(rolled)
 
-            try writeIfChanged(officePath, OfficeFile.write(before.book.office), OfficeFile.write(after.office), before.officeSpoiled)
-            try writeIfChanged(archivePath, OfficeFile.write(before.book.archive), OfficeFile.write(after.archive), before.archiveSpoiled)
+            let office = Write(
+                path: officePath, text: OfficeFile.write(after.office), spoiled: before.officeSpoiled,
+                needed: OfficeFile.needsWrite(
+                    OfficeFile.write(before.book.office), OfficeFile.write(rolled.office), OfficeFile.write(after.office),
+                    spoiled: before.officeSpoiled))
+            let archiveBefore = OfficeFile.write(before.book.archive)
+            let archive = Write(
+                path: archivePath, text: OfficeFile.write(after.archive), spoiled: before.archiveSpoiled,
+                needed: OfficeFile.needsWrite(
+                    archiveBefore, archiveBefore, OfficeFile.write(after.archive), spoiled: before.archiveSpoiled))
+            if office.needed || archive.needed {
+                try copyToday(folder, today)
+                try writeInOrder(
+                    OfficeArchiving.archiveFirst(before.book.archive, after.archive) ? [archive, office] : [office, archive])
+            }
+
             return result
         }
     }
 
-    /// Makes today's copy once and removes the copies older than 30 days.
+    /// Makes today's copy once and removes the copies older than 30 days. The app calls it when it
+    /// starts; the first change of a day does the same under its own lock.
     static func backup(_ folder: String, _ today: DateOnly) throws {
-        let files = FileManager.default
-        let backups = OfficeFolders.backupsPath(.macOS, folder)
-        let officePath = OfficeFolders.officePath(.macOS, folder)
-        guard files.fileExists(atPath: officePath) else {
-            return
-        }
-
-        try files.createDirectory(atPath: backups, withIntermediateDirectories: true)
-        let plan = OfficeBackups.plan(try files.contentsOfDirectory(atPath: backups), today)
-        if plan.makeToday {
-            try LockedFile.withLock(officePath) {
-                try copyIfThere(officePath, (backups as NSString).appendingPathComponent(OfficeBackups.officeName(today)))
-                try copyIfThere(
-                    OfficeFolders.archivePath(.macOS, folder),
-                    (backups as NSString).appendingPathComponent(OfficeBackups.archiveName(today)))
-            }
-        }
-
-        for name in plan.remove {
-            try files.removeItem(atPath: (backups as NSString).appendingPathComponent(name))
+        try LockedFile.withLock(OfficeFolders.officePath(.macOS, folder)) {
+            try copyToday(folder, today)
         }
     }
 
@@ -62,21 +61,28 @@ enum OfficeDisk {
         return OfficeBackups.available(names)
     }
 
-    /// Brings the Office back from a copy. Today's copy is made first, so the Office as it was
-    /// before the restore can be brought back too.
+    /// Brings the Office back from a copy. The Office as it is now is copied first into a copy of
+    /// its own, so the work of the day can be brought back too.
     static func restore(_ folder: String, _ backup: OfficeBackup, _ today: DateOnly) throws {
-        try self.backup(folder, today)
+        let files = FileManager.default
         let backups = OfficeFolders.backupsPath(.macOS, folder)
         let officePath = OfficeFolders.officePath(.macOS, folder)
+        let archivePath = OfficeFolders.archivePath(.macOS, folder)
         try LockedFile.withLock(officePath) {
             guard let office = try LockedFile.read((backups as NSString).appendingPathComponent(backup.officeName)) else {
                 throw LockedFile.Failed.read
             }
 
             let archive = try backup.archiveName.flatMap { try LockedFile.read((backups as NSString).appendingPathComponent($0)) }
+            if files.fileExists(atPath: officePath) || files.fileExists(atPath: archivePath) {
+                try files.createDirectory(atPath: backups, withIntermediateDirectories: true)
+                let kept = OfficeBackups.beforeRestore(try files.contentsOfDirectory(atPath: backups), today)
+                try copyIfThere(officePath, (backups as NSString).appendingPathComponent(kept.officeName))
+                try copyIfThere(archivePath, (backups as NSString).appendingPathComponent(kept.archiveName ?? ""))
+            }
+
             try LockedFile.write(officePath, office, keepBadFile: false)
-            try LockedFile.write(
-                OfficeFolders.archivePath(.macOS, folder), archive ?? OfficeFile.write(OfficeArchive.empty), keepBadFile: false)
+            try LockedFile.write(archivePath, archive ?? OfficeFile.write(OfficeArchive.empty), keepBadFile: false)
         }
     }
 
@@ -90,6 +96,66 @@ enum OfficeDisk {
     static func cardsIn(_ folder: String, _ backup: OfficeBackup) -> Int? {
         let path = (OfficeFolders.backupsPath(.macOS, folder) as NSString).appendingPathComponent(backup.officeName)
         return (try? LockedFile.read(path)).flatMap { $0 }.map { OfficeFile.readOffice($0).value.cards.count }
+    }
+
+    /// Today's copy, when there is none yet, and the clean-up of the old ones. The caller holds the lock.
+    private static func copyToday(_ folder: String, _ today: DateOnly) throws {
+        let files = FileManager.default
+        let backups = OfficeFolders.backupsPath(.macOS, folder)
+        let officePath = OfficeFolders.officePath(.macOS, folder)
+        guard files.fileExists(atPath: officePath) else {
+            return
+        }
+
+        try files.createDirectory(atPath: backups, withIntermediateDirectories: true)
+        let plan = OfficeBackups.plan(try files.contentsOfDirectory(atPath: backups), today)
+        if plan.makeToday {
+            try copyIfThere(officePath, (backups as NSString).appendingPathComponent(OfficeBackups.officeName(today)))
+            try copyIfThere(
+                OfficeFolders.archivePath(.macOS, folder),
+                (backups as NSString).appendingPathComponent(OfficeBackups.archiveName(today)))
+        }
+
+        for name in plan.remove {
+            try files.removeItem(atPath: (backups as NSString).appendingPathComponent(name))
+        }
+    }
+
+    /// One file a change writes: the path, the text, whether what lies there now is spoiled, and
+    /// whether it is written at all.
+    private struct Write {
+        let path: String
+        let text: String
+        let spoiled: Bool
+        let needed: Bool
+    }
+
+    /// The first file, then the second. When the second fails after the first was written, the
+    /// caller learns which one is on the disk.
+    private static func writeInOrder(_ writes: [Write]) throws {
+        var written: String?
+        for write in writes where write.needed {
+            do {
+                if write.spoiled && FileManager.default.fileExists(atPath: write.path) {
+                    let folder = (write.path as NSString).deletingLastPathComponent
+                    let names = try FileManager.default.contentsOfDirectory(atPath: folder)
+                    let bad = (folder as NSString).appendingPathComponent(
+                        OfficeFile.badName((write.path as NSString).lastPathComponent, names))
+                    if rename(write.path, bad) != 0 {
+                        throw LockedFile.Failed.write
+                    }
+                }
+
+                try LockedFile.write(write.path, write.text, keepBadFile: false)
+                written = (write.path as NSString).lastPathComponent
+            } catch {
+                guard let written else {
+                    throw error
+                }
+
+                throw OfficePartlyWritten(written: written, notWritten: (write.path as NSString).lastPathComponent)
+            }
+        }
     }
 
     private static func copyIfThere(_ from: String, _ to: String) throws {
@@ -121,10 +187,11 @@ enum OfficeDisk {
         let archive = OfficeFile.readArchive(try LockedFile.read(OfficeFolders.archivePath(.macOS, folder)))
         return Raw(book: OfficeBook(office.value, archive.value), officeSpoiled: office.spoiled, archiveSpoiled: archive.spoiled)
     }
+}
 
-    private static func writeIfChanged(_ path: String, _ before: String, _ after: String, _ spoiled: Bool) throws {
-        if before != after {
-            try LockedFile.write(path, after, keepBadFile: spoiled)
-        }
-    }
+/// A change was written into one Office file and not into the other: the cards it moved may be in
+/// both files now, never in none (OfficeArchiving.archiveFirst).
+struct OfficePartlyWritten: Error {
+    let written: String
+    let notWritten: String
 }

@@ -284,7 +284,7 @@ static int ServeOffice(string configDirectory)
 
     while (stdin.ReadLine() is { } line)
     {
-        if (string.IsNullOrWhiteSpace(line) || AnswerOfficeLine(line, version, session, configDirectory) is not { } reply)
+        if (string.IsNullOrWhiteSpace(line) || AnswerOfficeLineSafely(line, version, session, configDirectory) is not { } reply)
         {
             continue;
         }
@@ -313,12 +313,22 @@ static string? AnswerOfficeLine(string line, string version, string? session, st
             return OfficeServer.NoOfficeReply(line);
         }
 
-        var input = empty with { Environment = environments.Here.Name, Other = () => ReadOtherOffice(environments.Other, today) };
-        return OfficeDisk.Change(environments.Here.OfficeFolder!, today, book =>
+        var input = empty with { Environment = environments.Here.Name, Others = () => ReadOtherOffices(environments.Others, today) };
+        return OfficeDisk.Change(environments.Here.OfficeFolder!, today, (book, spoiled) =>
         {
+            // A spoiled file reads as an empty Office: the agent must neither read it nor fill it.
+            if (spoiled is not null)
+            {
+                return (book, OfficeServer.SpoiledReply(line, spoiled));
+            }
+
             var reply = OfficeServer.Answer(line, input with { Book = book });
             return (reply.Book, reply.Line);
         });
+    }
+    catch (OfficePartlyWrittenException e)
+    {
+        return OfficeServer.PartlyWrittenReply(line, e.Written, e.NotWritten);
     }
     catch (Exception e) when (e is IOException or UnauthorizedAccessException)
     {
@@ -326,19 +336,43 @@ static string? AnswerOfficeLine(string line, string version, string? session, st
     }
 }
 
-/// The Office of the other environment, only read: the day plan and the shared norm need it.
-static DayPlanOffice? ReadOtherOffice(AikoEnvironment? other, DateOnly today)
+/// One line, whatever happens in it: a call that fails in a way nobody foresaw is answered as a
+/// failed tool call, and the server goes on. Without this one bad call would end the server, and
+/// the session would lose every Office tool.
+static string? AnswerOfficeLineSafely(string line, string version, string? session, string configDirectory)
 {
     try
     {
-        return other?.OfficeFolder is { } folder && Directory.Exists(folder)
-            ? new DayPlanOffice(other.Name, OfficeDisk.Read(folder, today).Office, Here: false)
-            : null;
+        return AnswerOfficeLine(line, version, session, configDirectory);
     }
-    catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+    catch (Exception e)
     {
-        return null;
+        Console.Error.WriteLine($"Aiko Office: {e.GetType().Name}");
+        return OfficeServer.FailedReply(line);
     }
+}
+
+/// The Offices of the other environments, only read: the day plan and the shared norm need them.
+/// A folder that is not there or cannot be read counts as none.
+static IReadOnlyList<DayPlanOffice> ReadOtherOffices(IReadOnlyList<AikoEnvironment> others, DateOnly today)
+{
+    var offices = new List<DayPlanOffice>();
+    foreach (var other in others)
+    {
+        try
+        {
+            if (Directory.Exists(other.OfficeFolder))
+            {
+                offices.Add(new DayPlanOffice(other.Name, OfficeDisk.Read(other.OfficeFolder!, today).Office, Here: false));
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // Read as none.
+        }
+    }
+
+    return offices;
 }
 
 /// The Office plugin for the environment of this run, the same way as the persona plugin.

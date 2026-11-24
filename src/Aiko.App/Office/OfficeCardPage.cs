@@ -112,7 +112,7 @@ sealed class OfficeCardPage : Grid, IOfficePage
 
         if (!_description.IsKeyboardFocusWithin)
         {
-            _description.Text = Prose(card.Description);
+            _description.Text = Checklist.Prose(card.Description);
         }
 
         _chips.Child = Chips(office, card, deck);
@@ -273,19 +273,6 @@ sealed class OfficeCardPage : Grid, IOfficePage
             _list = list;
         });
 
-    /// The text of the description without its checklist lines: those are drawn as the checklist.
-    private static string Prose(string description) =>
-        string.Join("\n", description.Replace("\r\n", "\n").Split('\n').Where(line => !IsItem(line))).Trim();
-
-    private static bool IsItem(string line) => System.Text.RegularExpressions.Regex.IsMatch(line, @"^\s*[-*]\s\[[ xX]\]");
-
-    /// The new prose with the checklist lines after it, as they were.
-    private static string WithChecklist(string prose, string description)
-    {
-        var items = description.Replace("\r\n", "\n").Split('\n').Where(IsItem).ToList();
-        return items.Count == 0 ? prose.Trim() : (prose.Trim().Length == 0 ? "" : prose.Trim() + "\n\n") + string.Join("\n", items);
-    }
-
     private static FrameworkElement Said(string words)
     {
         var text = Text(words, "TextSmall", "Caution", FontWeights.Normal);
@@ -402,10 +389,10 @@ sealed class OfficeCardPage : Grid, IOfficePage
         _description.AcceptsReturn = true;
         _description.KeyDown += (_, e) =>
         {
-            if (e.Key == Key.Escape && _card is not null && _description.Text != Prose(_card.Description))
+            if (e.Key == Key.Escape && _card is not null && _description.Text != Checklist.Prose(_card.Description))
             {
                 e.Handled = true;
-                _description.Text = Prose(_card.Description);
+                _description.Text = Checklist.Prose(_card.Description);
             }
         };
         _description.LostKeyboardFocus += (_, _) => SaveDescription();
@@ -429,12 +416,12 @@ sealed class OfficeCardPage : Grid, IOfficePage
 
     private void SaveDescription()
     {
-        if (_card is null || _description.Text.Trim() == Prose(_card.Description))
+        if (_card is null || _description.Text.Trim() == Checklist.Prose(_card.Description))
         {
             return;
         }
 
-        var description = WithChecklist(_description.Text, _card.Description);
+        var description = Checklist.WithProse(_card.Description, _description.Text);
         Do(o => OfficeCards.Edit(o, _number, description: description));
     }
 
