@@ -92,7 +92,7 @@ struct MemoryBlockView: View {
         .background(Theme.background)
         .overlay(
             Rectangle()
-                .strokeBorder(Theme.hairline, lineWidth: 1))
+                .strokeBorder(Theme.hairline, lineWidth: Theme.iconLine))
     }
 
     /// A row under a category: the row and the line above it both start a step to the right.
@@ -280,7 +280,7 @@ struct MemoryBlockView: View {
         .padding(.vertical, 12)
         .overlay(
             Rectangle()
-                .strokeBorder(Theme.hairline, lineWidth: 1))
+                .strokeBorder(Theme.hairline, lineWidth: Theme.iconLine))
         .padding(.top, 10)
     }
 
@@ -389,7 +389,7 @@ private struct MemoryForm: View {
             .background(Theme.raised)
             .overlay(
                 Rectangle()
-                    .strokeBorder(focus == which ? Theme.hairline : Theme.hairline, lineWidth: 1))
+                    .strokeBorder(focus == which ? Theme.hairline : Theme.hairline, lineWidth: Theme.iconLine))
     }
 }
 

@@ -87,7 +87,7 @@ struct OfficeArchiveView: View {
             }
         }
         .frame(maxHeight: .infinity, alignment: .top)
-        .officeQuestion(question(office)) { model.asked = nil }
+        .officeQuestion(question(office), top: OfficeQuestion.mainTop) { model.asked = nil }
     }
 
     private func table(_ months: [ArchiveMonth], office: OfficeData, releases: [Int: String]) -> some View {
@@ -174,13 +174,13 @@ private enum ArchiveColumns {
 private struct ArchiveHeader: View {
     var body: some View {
         ArchiveColumns.line {
-            OfficeLook.tiny(Strings.archiveColumnCard, Theme.quietText)
+            OfficeLook.tiny(OfficeLook.head(Strings.archiveColumnCard), Theme.quietText)
         } deck: {
-            OfficeLook.tiny(Strings.archiveColumnDeck, Theme.quietText)
+            OfficeLook.tiny(OfficeLook.head(Strings.archiveColumnDeck), Theme.quietText)
         } release: {
-            OfficeLook.tiny(Strings.officeChipRelease, Theme.quietText)
+            OfficeLook.tiny(OfficeLook.head(Strings.officeChipRelease), Theme.quietText)
         } day: {
-            OfficeLook.tiny(Strings.archiveColumnWhen, Theme.quietText)
+            OfficeLook.tiny(OfficeLook.head(Strings.archiveColumnWhen), Theme.quietText)
         } actions: {
             Color.clear.frame(height: 1)
         }
@@ -294,10 +294,11 @@ private struct SearchField: View {
     var body: some View {
         HStack(spacing: 8) {
             Glyph("search", .small, Theme.quietText)
-            TextField("", text: $text, prompt: Text(Strings.archiveSearch).foregroundColor(Theme.quietText))
+            TextField("", text: $text)
                 .textFieldStyle(.plain)
                 .font(Theme.mono(Theme.textSmall))
                 .foregroundStyle(Theme.ink)
+                .officeEntry(Strings.archiveSearch, empty: text.isEmpty, size: Theme.textSmall)
                 .focused($focused)
         }
         .padding(.horizontal, 8)

@@ -127,7 +127,7 @@ struct PrivacyLedger: View {
         .background(Theme.background)
         .overlay(
             Rectangle()
-                .strokeBorder(Theme.hairline, lineWidth: 1))
+                .strokeBorder(Theme.hairline, lineWidth: Theme.iconLine))
         .opacity(muted ? 0.45 : 1)
     }
 }

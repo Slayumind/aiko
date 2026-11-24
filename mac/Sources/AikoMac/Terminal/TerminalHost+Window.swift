@@ -11,7 +11,7 @@ extension TerminalHost {
     func makeWindow() -> NSWindow {
         // The bar of Aiko is the title bar (D-392): the title of the system is see-through and empty,
         // and its three buttons stand in the middle of the bar.
-        let window = NSWindow(
+        let window = InkCaretWindow(
             contentRect: NSRect(x: 0, y: 0, width: WindowPlace.defaultWidth, height: WindowPlace.defaultHeight),
             styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
             backing: .buffered,

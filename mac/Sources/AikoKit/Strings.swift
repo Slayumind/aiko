@@ -644,7 +644,6 @@ public enum Strings {
         "OfficeMust": ("must", "обязательно"),
         "OfficeMustOn": ("Mark as must", "Отметить «обязательно»"),
         "OfficeMustOff": ("Take off must", "Снять «обязательно»"),
-        "OfficeFocusEmptyToday": ("Nothing taken for today. Drag a card from a deck or ask the agent to plan the day.", "На сегодня ничего не взято. Перетащи карточку из колоды или попроси агента собрать день."),
         "OfficeFocusEmpty": ("Empty.", "Пусто."),
         "OfficeCloseDayTip": ("Close the day: what is not done moves to tomorrow", "Закрыть день: несделанное уйдёт на завтра"),
         "OfficeNoRelease": ("No release", "Без релиза"),
@@ -747,7 +746,6 @@ public enum Strings {
         "OfficeCardDeleteBodyInbox": ("“{0}” goes away. You can't get it back.", "«{0}» исчезнет. Вернуть её будет нельзя."),
         "OfficeInbox": ("Inbox", "Входящие"),
         "OfficeCardDescription": ("Description", "Описание"),
-        "OfficeRepeatOff": ("no", "нет"),
         "OfficeTodayAt": ("today, {0}", "сегодня, {0}"),
         "OfficePlanDayTip": ("Plan the day with the agent", "Собрать день с агентом"),
         "OfficePlanDayPrompt": ("Plan my day", "Собери день"),
@@ -2565,9 +2563,6 @@ public enum Strings {
     /// Take off must
     public static var officeMustOff: String { Strings.get("OfficeMustOff") }
 
-    /// Nothing taken for today. Drag a card from a deck or ask the agent to plan the day.
-    public static var officeFocusEmptyToday: String { Strings.get("OfficeFocusEmptyToday") }
-
     /// Empty.
     public static var officeFocusEmpty: String { Strings.get("OfficeFocusEmpty") }
 
@@ -2873,9 +2868,6 @@ public enum Strings {
 
     /// Description
     public static var officeCardDescription: String { Strings.get("OfficeCardDescription") }
-
-    /// no
-    public static var officeRepeatOff: String { Strings.get("OfficeRepeatOff") }
 
     /// today, {0}
     public static var officeTodayAt: String { Strings.get("OfficeTodayAt") }

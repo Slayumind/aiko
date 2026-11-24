@@ -66,13 +66,46 @@ struct DesignSystemTests {
         #expect(found.isEmpty, "system symbols: \(found)")
     }
 
-    /// An icon of the set in the title bar is 12, as the hand-made marks beside it (D-512).
+    /// An icon of the set in the title bar is 12, as the hand-made marks beside it (D-512). The
+    /// gear is drawn like an icon of the set from its own path, and is 12 too.
     @Test
     func iconsOfTheSetInTheTitleBarAreSmall() throws {
         let bar = try #require(Self.sources["Terminal/TitleBarView.swift"])
-        let sizes = bar.matches(of: /Glyph\("[\w-]+",\s*\.(\w+)/).map { String($0.output.1) }
-        #expect(!sizes.isEmpty)
+        let sizes = bar.matches(of: /Glyph\((?:"[\w-]+"|path:[^)]*?"[\w-]+"),\s*\.(\w+)/).map { String($0.output.1) }
+        #expect(sizes.count >= 2)
         #expect(sizes.allSatisfy { $0 == "small" }, "icons in the title bar: \(sizes)")
+    }
+
+    /// Every line of a mark, a frame or an icon is the token Theme.iconLine, 1 point (D-506). A
+    /// thickness typed as a number is refused, as StrokeThickness on Windows. BarMarks keeps the
+    /// thin line of the marks of the bar as its own token, the twin of Marks.cs. The terminal
+    /// output draws its own blocks, as it does its own colours.
+    @Test
+    func lineThicknessComesFromTheToken() {
+        let found = Self.filesMatching(
+            #"lineWidth:\s*[\d.]|lineWidth\s*=\s*[\d.]|lineWidth:\s*CGFloat\s*=\s*[\d.]|setLineWidth\(\s*[\d.]"#,
+            allowed: ["Theme.swift", "Glyph.swift", "Terminal/BarMarks.swift", "Terminal/ShellBlocksView.swift"])
+        #expect(found.isEmpty, "line thickness typed as a number: \(found)")
+    }
+
+    /// A chip is drawn by officeChipFace and nowhere else (D-494): 18 high on the Raised ground.
+    @Test
+    func everyChipWearsTheOneFace() {
+        let found = Self.filesMatching(
+            #"\.frame\(height:\s*18\)\s*\.background\(Theme\.raised\)"#, allowed: ["Office/OfficeLook.swift"])
+        #expect(found.isEmpty, "chips drawn on their own: \(found)")
+    }
+
+    /// The Office screens show a deck colour and the blocker mark only through OfficeLook (D-476,
+    /// D-486), so two screens cannot draw them in two ways.
+    @Test
+    func deckColoursAndTheBlockerMarkAreNamedInOnePlace() {
+        let colours = Self.filesMatching(
+            #"Theme\.deck(Coral|Olive|Lime|Teal|Cyan|Sky|Steel|Indigo|Orchid|Lavender|Rose)\b"#,
+            allowed: ["Office/OfficeLook.swift", "Theme.swift"])
+        #expect(colours.isEmpty, "deck colours outside OfficeLook: \(colours)")
+        let barrier = Self.filesMatching(#""road-barrier""#, allowed: ["Office/OfficeLook.swift", "IconSet.swift"])
+        #expect(barrier.isEmpty, "the blocker mark outside OfficeLook: \(barrier)")
     }
 
     /// An icon of the set is drawn by Glyph alone, at one of its three sizes (D-506).

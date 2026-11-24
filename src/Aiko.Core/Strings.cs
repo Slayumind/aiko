@@ -637,7 +637,6 @@ public static class Strings
             ["OfficeMust"] = ("must", "обязательно"),
             ["OfficeMustOn"] = ("Mark as must", "Отметить «обязательно»"),
             ["OfficeMustOff"] = ("Take off must", "Снять «обязательно»"),
-            ["OfficeFocusEmptyToday"] = ("Nothing taken for today. Drag a card from a deck or ask the agent to plan the day.", "На сегодня ничего не взято. Перетащи карточку из колоды или попроси агента собрать день."),
             ["OfficeFocusEmpty"] = ("Empty.", "Пусто."),
             ["OfficeCloseDayTip"] = ("Close the day: what is not done moves to tomorrow", "Закрыть день: несделанное уйдёт на завтра"),
             ["OfficeNoRelease"] = ("No release", "Без релиза"),
@@ -740,7 +739,6 @@ public static class Strings
             ["OfficeCardDeleteBodyInbox"] = ("“{0}” goes away. You can't get it back.", "«{0}» исчезнет. Вернуть её будет нельзя."),
             ["OfficeInbox"] = ("Inbox", "Входящие"),
             ["OfficeCardDescription"] = ("Description", "Описание"),
-            ["OfficeRepeatOff"] = ("no", "нет"),
             ["OfficeTodayAt"] = ("today, {0}", "сегодня, {0}"),
             ["OfficePlanDayTip"] = ("Plan the day with the agent", "Собрать день с агентом"),
             ["OfficePlanDayPrompt"] = ("Plan my day", "Собери день"),
@@ -2561,9 +2559,6 @@ public static class Strings
     /// Take off must
     public static string OfficeMustOff => Get("OfficeMustOff");
 
-    /// Nothing taken for today. Drag a card from a deck or ask the agent to plan the day.
-    public static string OfficeFocusEmptyToday => Get("OfficeFocusEmptyToday");
-
     /// Empty.
     public static string OfficeFocusEmpty => Get("OfficeFocusEmpty");
 
@@ -2869,9 +2864,6 @@ public static class Strings
 
     /// Description
     public static string OfficeCardDescription => Get("OfficeCardDescription");
-
-    /// no
-    public static string OfficeRepeatOff => Get("OfficeRepeatOff");
 
     /// today, {0}
     public static string OfficeTodayAt => Get("OfficeTodayAt");

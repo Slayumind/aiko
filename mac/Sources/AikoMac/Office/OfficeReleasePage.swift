@@ -108,8 +108,8 @@ struct OfficeReleasePage: View {
     private func note(_ release: OfficeRelease) -> some View {
         if let said = state.said {
             SaidLine(words: said).padding(.top, 6)
-        } else if let moved = DocumentWords.movedFrom(release, OfficeStore.today) {
-            MovedMark(words: moved, tip: DocumentWords.moves(release)).padding(.top, 6)
+        } else if let moved = OfficeLook.movedFrom(release, OfficeStore.today) {
+            MovedMark(words: moved, tip: OfficeLook.moves(release)).padding(.top, 6)
         }
     }
 
@@ -198,9 +198,9 @@ private struct ReleaseChips: View {
                 PropertyChip(key: Strings.officeChipMonth, value: area ? Strings.officeReached : Strings.officeShipped)
             } else {
                 let now = OfficeReleases.columnOf(release, today)
-                PropertyChip(key: Strings.officeChipMonth, value: DocumentWords.column(now, today)) {
+                PropertyChip(key: Strings.officeChipMonth, value: OfficeLook.column(now, today)) {
                     RoadmapColumn.allCases.map { column in
-                        OfficeChoice(text: DocumentWords.column(column, today), chosen: column == now) { plan(column) }
+                        OfficeChoice(text: OfficeLook.column(column, today), chosen: column == now) { plan(column) }
                     }
                 }
             }
@@ -232,7 +232,7 @@ private struct ReleaseCardRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
-            OfficeLook.tiny(DocumentWords.status(card.status), Theme.quietText)
+            OfficeLook.tiny(OfficeLook.status(card.status), Theme.quietText)
                 .frame(width: 72, alignment: .leading)
                 .padding(.top, 2)
             Text(card.title)
@@ -263,10 +263,11 @@ struct NewCardRow: View {
     var body: some View {
         HStack(spacing: 8) {
             Glyph("plus", .small, Theme.quietText)
-            TextField("", text: $text, prompt: Text(hint).foregroundColor(Theme.quietText))
+            TextField("", text: $text)
                 .textFieldStyle(.plain)
                 .font(Theme.mono(Theme.textBody))
                 .foregroundStyle(Theme.ink)
+                .officeEntry(hint, empty: text.isEmpty, size: Theme.textBody)
                 .onSubmit {
                     guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
                     let title = text

@@ -39,6 +39,8 @@ struct EnvironmentOfficeBlock: View {
     @State private var picked: OfficeBackup?
     @State private var allCopies = false
     @State private var backups: [OfficeBackup] = []
+    /// The norms of the other environments, read when their list changes, not on every draw.
+    @State private var otherNorms = 0
     @FocusState private var typing: Bool
 
     init(state: SettingsState, environment: AikoEnvironment, folder: String) {
@@ -82,7 +84,9 @@ struct EnvironmentOfficeBlock: View {
         .onAppear {
             norm = "\(store.office.dailyNorm)"
             backups = store.backups()
+            otherNorms = Self.normsOf(otherFolders)
         }
+        .onChange(of: otherFolders) { _, now in otherNorms = Self.normsOf(now) }
         .onChange(of: store.office.dailyNorm) { _, now in if !typing { norm = "\(now)" } }
     }
 
@@ -110,11 +114,7 @@ struct EnvironmentOfficeBlock: View {
             return Strings.officeSettingsNormHint
         }
 
-        let both = store.office.dailyNorm + environments
-            .filter { $0.name != store.environment }
-            .compactMap(\.officeFolder)
-            .map(Self.normOf)
-            .reduce(0, +)
+        let both = store.office.dailyNorm + otherNorms
         return Strings.officeSettingsNormHint + " " + Strings.format(Strings.officeSettingsNormBoth, both)
     }
 
@@ -180,6 +180,17 @@ struct EnvironmentOfficeBlock: View {
         let count = OfficeDisk.cardsIn(folder, backup)
         cardCounts[key] = count
         return count
+    }
+
+    /// The Office folders of the other environments. Only settings in memory, no disk.
+    private var otherFolders: [String] {
+        state.environments.environments
+            .filter { $0.name != store.environment }
+            .compactMap(\.officeFolder)
+    }
+
+    private static func normsOf(_ folders: [String]) -> Int {
+        folders.map(normOf).reduce(0, +)
     }
 
     private static func normOf(_ folder: String) -> Int {
