@@ -62,8 +62,7 @@ struct OfficeRoadmapView: View {
         let today = OfficeStore.today
         let all = model.columns(office)
         let shown = model.shown(office)
-        let words = zip(OfficeRoadmapModel.order, [Strings.officePromise, Strings.officeForecast, Strings.officeIntent])
-            .map { (OfficeLook.column($0, today), $1) }
+        let heads = Self.heads(today)
         VStack(spacing: 0) {
             OfficeBar {
                 OfficeCrumb(scene: model.scene, icon: { Glyph("flag", .medium, Theme.ink) }, name: Strings.officeRoadmap)
@@ -74,7 +73,9 @@ struct OfficeRoadmapView: View {
             ShareColumns(shares: [1, 1, 1]) {
                 ForEach(0..<3, id: \.self) { index in
                     DragColumn(index: index, last: index == 2, drag: drag) {
-                        head(words[index].0, words[index].1, count: shown[index].count)
+                        OfficeColumnHead(heads[index].name, count: shown[index].count) {
+                            OfficeHeadLine(text: heads[index].when)
+                        }
                     } rows: {
                         if shown[index].isEmpty {
                             EmptyColumnLine()
@@ -103,17 +104,19 @@ struct OfficeRoadmapView: View {
         .frame(maxHeight: .infinity, alignment: .top)
     }
 
-    /// "this month · November · promise" and the number of releases on the right.
-    private func head(_ when: String, _ kind: String, count: Int) -> some View {
-        HStack(spacing: 8) {
-            (Text(OfficeLook.head(when)).foregroundColor(Theme.muted) + Text(" · " + kind).foregroundColor(Theme.quietText))
-                .font(Theme.mono(Theme.textTiny))
-                .lineLimit(1)
-                .truncationMode(.tail)
-            Spacer(minLength: 0)
-            OfficeLook.tiny("\(count)", Theme.quietText)
-        }
-        .padding(EdgeInsets(top: 10, leading: 16, bottom: 8, trailing: 16))
+    /// The heads of the three columns, as in focus: "This month" with "promise · November" under
+    /// it, "Next month" with "forecast · December", and "Later" with "intent".
+    private static func heads(_ today: DateOnly) -> [(name: String, when: String)] {
+        let next = today.month % 12 + 1
+        return [
+            (Strings.officeRoadmapThisMonth, OfficeCalendar.fill(Strings.officeRoadmapWhen, [
+                Strings.officePromise, OfficeCalendar.monthName(today.month, genitive: false, russian: OfficeLook.russian),
+            ])),
+            (Strings.officeRoadmapNextMonth, OfficeCalendar.fill(Strings.officeRoadmapWhen, [
+                Strings.officeForecast, OfficeCalendar.monthName(next, genitive: false, russian: OfficeLook.russian),
+            ])),
+            (Strings.officeRoadmapLater, Strings.officeIntent),
+        ]
     }
 }
 
@@ -139,7 +142,7 @@ struct ReleaseFace: View {
                 }
             }
         }
-        .padding(EdgeInsets(top: 7, leading: 16, bottom: 7, trailing: 16))
+        .padding(OfficeRows.padding)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 

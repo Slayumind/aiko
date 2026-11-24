@@ -66,13 +66,7 @@ struct OfficeDecksView: View {
     }
 
     private var empty: some View {
-        Text(Strings.officeDecksEmpty)
-            .font(Theme.mono(Theme.textSmall))
-            .foregroundStyle(Theme.quietText)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: 420, alignment: .leading)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 18)
+        EmptyColumnLine(text: Strings.officeDecksEmpty)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
@@ -88,17 +82,17 @@ private enum DeckTable {
     static func row<Cells: View>(height: CGFloat, @ViewBuilder _ cells: () -> Cells) -> some View {
         VStack(spacing: 0) {
             HStack(spacing: 12) { cells() }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, Theme.pageGutter)
                 .frame(height: height)
             Rectangle().fill(Theme.rowLine).frame(height: 1)
         }
     }
 
-    /// The names of the columns in small quiet words with a capital letter (D-518), the numbers
-    /// on the right.
+    /// The names of the columns in small quiet words in lower case, as every table head (D-518), the
+    /// numbers on the right.
     static var head: some View {
         row(height: 33) {
-            name(Strings.officeDecks).frame(width: 196, alignment: .leading)
+            name(Strings.officeDecks.lowercased()).frame(width: 196, alignment: .leading)
             name(Strings.officeDecksNext).frame(maxWidth: .infinity, alignment: .leading)
             name(Strings.officeDecksCriteria).number(0)
             name(Strings.officeStatusTodo).number(1)
@@ -108,7 +102,7 @@ private enum DeckTable {
     }
 
     private static func name(_ text: String) -> some View {
-        OfficeLook.tiny(OfficeLook.head(text), Theme.quietText)
+        OfficeLook.tiny(text, Theme.quietText)
             .lineLimit(1)
             .truncationMode(.tail)
     }

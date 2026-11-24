@@ -280,7 +280,7 @@ struct DragColumn<Head: View, Rows: View>: View {
         .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .named(ColumnDragModel.space)) }) { drag.columns[index] = $0 }
         .overlay(alignment: .trailing) {
             if !last {
-                Rectangle().fill(Theme.hoverLayer).frame(width: 1)
+                ColumnDivider()
             }
         }
     }

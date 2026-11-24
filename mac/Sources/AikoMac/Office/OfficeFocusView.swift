@@ -187,12 +187,9 @@ struct OfficeFocusView: View {
     @ViewBuilder private func row(_ column: Int, _ line: FocusLine, _ office: OfficeData) -> some View {
         switch line {
         case .group(_, let name, let count):
-            HStack(spacing: 8) {
+            OfficeGroupHead(count: count) {
                 OfficeLook.tiny(name, Theme.muted).lineLimit(1).truncationMode(.tail)
-                Spacer(minLength: 0)
-                OfficeLook.tiny("\(count)", Theme.quietText)
             }
-            .padding(EdgeInsets(top: 10, leading: 16, bottom: 3, trailing: 16))
             .modifier(ColumnPlace(column: column, line: line.line, drag: drag))
         case .card(let card, let place):
             DragRow(column: column, line: line.line, movable: card.status != .done,
@@ -212,31 +209,22 @@ struct OfficeFocusView: View {
     }
 
     /// The name of a column, its kind and day under it, and on the right how many cards it holds.
-    private func head<Below: View>(_ name: String, _ when: String, count: Int?, @ViewBuilder below: () -> Below = { EmptyView() }) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8) {
-                Text(name)
-                    .font(Theme.mono(Theme.textBody, weight: .medium))
-                    .foregroundStyle(Theme.ink)
-                Spacer(minLength: 0)
-                if let count, count > 0 {
-                    OfficeLook.tiny("\(count)", Theme.quietText)
-                }
-            }
-            OfficeLook.tiny(when, Theme.quietText).padding(.top, 2)
+    private func head<Below: View>(_ name: String, _ when: String, count: Int?, @ViewBuilder below: @escaping () -> Below = { EmptyView() }) -> some View {
+        OfficeColumnHead(name, count: count) {
+            OfficeHeadLine(text: when)
             below()
         }
-        .lineLimit(1)
-        .padding(EdgeInsets(top: 12, leading: 16, bottom: 6, trailing: 16))
     }
 
     private func todayHead(_ office: OfficeData, _ today: DateOnly) -> some View {
         let load = model.dayLoad(office)
         return head(Strings.officeToday, OfficeCalendar.fill(Strings.officeFocusDay, [Strings.officePromise, OfficeCalendar.weekdayDayMonth(today, russian: OfficeLook.russian)]), count: nil) {
             OfficeLook.tiny(Strings.format(Strings.officeFocusCount, load.done, load.taken, load.norm), load.over ? Theme.caution : Theme.quietText)
-                .padding(.top, 6)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .padding(.top, OfficeRows.step)
             if load.hasOthers {
-                OfficeLook.tiny(Strings.format(Strings.officeFocusBoth, load.bothTaken, load.bothNorm), load.bothOver ? Theme.caution : Theme.quietText)
+                OfficeHeadLine(text: Strings.format(Strings.officeFocusBoth, load.bothTaken, load.bothNorm), tone: load.bothOver ? Theme.caution : Theme.quietText)
             }
         }
     }
@@ -269,7 +257,7 @@ struct FocusCardFace: View {
                 }
             }
         }
-        .padding(EdgeInsets(top: 5, leading: 16, bottom: 5, trailing: 16))
+        .padding(OfficeRows.padding)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 

@@ -115,6 +115,22 @@ struct DesignSystemTests {
         #expect(found.isEmpty, "icons of the set drawn outside Glyph: \(found)")
     }
 
+    /// The columns of the Office come from OfficeParts (D-518), as on Windows: the screens with
+    /// columns draw their heads with OfficeColumnHead, a line between columns is the line of a
+    /// table and never the hover token, and no page of the Office types the old edges again.
+    @Test
+    func officeColumnsComeFromOnePlace() {
+        for screen in ["Office/OfficeDeckRows.swift", "Office/OfficeFocusView.swift", "Office/OfficeRoadmapView.swift"] {
+            let text = Self.sources[screen] ?? ""
+            #expect(text.contains("OfficeColumnHead("), "\(screen) draws its column heads on its own")
+            #expect(!text.contains("Theme.textBody, weight: .medium"), "\(screen) draws a column name on its own")
+        }
+        let hover = Self.filesMatching(#"Theme\.hoverLayer\)\.frame\((width|height):\s*1\)"#)
+        #expect(hover.isEmpty, "a line in the hover token: \(hover)")
+        let edges = Self.filesMatching(#"leading:\s*(14|16|22),[^)]*trailing:\s*\1\)"#)
+        #expect(edges.isEmpty, "an old page edge: \(edges)")
+    }
+
     @Test
     func everyTokenIsInUse() throws {
         let theme = try #require(Self.sources["Theme.swift"])
