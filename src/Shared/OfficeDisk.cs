@@ -78,6 +78,37 @@ static class OfficeDisk
         }
     }
 
+    /// The Offices of the other environments, only read, for the count of both environments and
+    /// the day plan (D-491). One rule for every caller: an environment whose office.json is not
+    /// there, cannot be read or is spoiled is skipped, so it adds neither cards nor a norm.
+    public static IReadOnlyList<DayPlanOffice> ReadOthers(IEnumerable<AikoEnvironment> others, DateOnly today) =>
+        others
+            .Select(other => other.OfficeFolder is { } folder && ReadOther(folder, today) is { } office
+                ? new DayPlanOffice(other.Name, office, Here: false)
+                : null)
+            .OfType<DayPlanOffice>()
+            .ToList();
+
+    /// One Office of another environment by the rule of ReadOthers, or null when it is skipped.
+    public static OfficeData? ReadOther(string folder, DateOnly today)
+    {
+        try
+        {
+            var path = OfficeFolders.OfficePath(ThisComputer.Platform, folder);
+            if (!File.Exists(path))
+            {
+                return null;
+            }
+
+            var office = OfficeFile.ReadOffice(File.ReadAllText(path));
+            return office.Spoiled ? null : OfficeDay.Roll(office.Value, today);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
     /// The change of the window: null when it was not made, and Trouble says why in its words. A
     /// spoiled file is not written over, as the agent tools do not (OfficeServer.SpoiledReply); a
     /// change written into one file and not the other names both, as the bridge does
@@ -107,18 +138,6 @@ static class OfficeDisk
             return null;
         }
     }
-
-    /// A change that does not care whether a file was spoiled.
-    public static T Change<T>(string folder, DateOnly today, Func<OfficeBook, (OfficeBook Book, T Result)> change) =>
-        Change(folder, today, (OfficeBook book, string? _) => change(book));
-
-    /// The change of the Office alone, the way most changes go.
-    public static OfficeResult Change(string folder, DateOnly today, Func<OfficeData, OfficeResult> change) =>
-        Change(folder, today, book =>
-        {
-            var result = change(book.Office);
-            return (book with { Office = result.Office }, result);
-        });
 
     /// Makes today's copy once and removes the copies older than 30 days. Aiko calls it when it
     /// starts; the first change of a day does the same under its own gate.

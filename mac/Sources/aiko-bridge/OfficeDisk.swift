@@ -13,6 +13,21 @@ enum OfficeDisk {
         return book
     }
 
+    /// The Offices of the other environments, only read: the day plan and the shared norm need
+    /// them. One rule for every caller, the twin of OfficeDisk.ReadOthers: an environment whose
+    /// office.json is not there, cannot be read or is spoiled is skipped.
+    static func readOthers(_ others: [AikoEnvironment], _ today: DateOnly) -> [DayPlanOffice] {
+        others.compactMap { other in
+            guard let folder = other.officeFolder,
+                  let text = try? Disk.readMemory(OfficeFolders.officePath(platform, folder)) else {
+                return nil
+            }
+
+            let office = OfficeFile.readOffice(text)
+            return office.spoiled ? nil : DayPlanOffice(other.name, OfficeDay.roll(office.value, today), here: false)
+        }
+    }
+
     /// One change made to what the files hold now. The change learns which file could not be read
     /// as an Office (office.json or archive.json), or nil. A file is written only when the change
     /// asks for it (OfficeFile.needsWrite); a spoiled one is copied under a .bad name before it is

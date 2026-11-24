@@ -82,7 +82,7 @@ extension Bridge {
 
         var input = empty
         input.environment = environments.here.name
-        input.others = { readOtherOffices(environments.others, now.day) }
+        input.others = { OfficeDisk.readOthers(environments.others, now.day) }
         do {
             return try OfficeDisk.change(folder, now.day) { book, spoiled in
                 // A spoiled file reads as an empty Office: the agent must neither read it nor fill it.
@@ -114,18 +114,6 @@ extension Bridge {
 
         let domain = (error as NSError).domain
         return domain == NSPOSIXErrorDomain || domain == NSCocoaErrorDomain
-    }
-
-    /// The Offices of the other environments, only read: the day plan and the shared norm need
-    /// them. A folder that is not there or cannot be read counts as none.
-    private static func readOtherOffices(_ others: [AikoEnvironment], _ today: DateOnly) -> [DayPlanOffice] {
-        others.compactMap { other in
-            guard let folder = officeFolder(other), let book = try? OfficeDisk.read(folder, today) else {
-                return nil
-            }
-
-            return DayPlanOffice(other.name, book.office, here: false)
-        }
     }
 
     /// The environment of the Claude Code folder this session runs in, found the same way as the
