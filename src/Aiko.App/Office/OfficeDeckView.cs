@@ -359,12 +359,13 @@ sealed partial class OfficeDeckView : OfficeView
     private void Move(int number, CardStatus status, int? before) =>
         Change(o => OfficeCards.Place(o, number, status, OfficeStore.Now, OfficeActor.Owner, before));
 
-    /// One change by the person: a refusal is said in the header until the next change.
+    /// One change by the person: a refusal is said in the header until the next change. Trouble
+    /// with the files is said by the scene over every screen, not here.
     private void Change(Func<OfficeData, OfficeResult> change)
     {
         _note = null;
         var result = Store.Change(change);
-        if (OfficeLook.Refusal(result) is { } words)
+        if (result.Refusal != OfficeRefusal.Busy && OfficeLook.Refusal(result) is { } words)
         {
             _note = words;
             Refresh();

@@ -145,6 +145,7 @@ sealed class OfficeNewDeckPanel : FloatingPanel
         {
             OfficeRefusal.EmptyTitle => Strings.OfficeNewDeckNoName,
             OfficeRefusal.CodeTaken => string.Format(CultureInfo.CurrentCulture, Strings.OfficeNewDeckCodeTaken, code),
+            OfficeRefusal.Busy => OfficeLook.Refusal(_store, result),
             _ => Strings.OfficeNewDeckBadCode,
         };
         _problem.Visibility = Visibility.Visible;
@@ -161,17 +162,18 @@ sealed class OfficeNewDeckPanel : FloatingPanel
             return;
         }
 
-        _problem.Text = Strings.OfficeNewDeckNoName;
+        _problem.Text = OfficeLook.Refusal(_store, result) ?? Strings.OfficeNewDeckNoName;
         _problem.Visibility = Visibility.Visible;
         Keyboard.Focus(_name);
     }
 
-    private static TextBlock Label(string text)
+    /// A label of the panel in the one style of section labels: quiet lower case (D-518).
+    private static TextBlock Label(string text) => new()
     {
-        var label = Mono(text.ToUpper(CultureInfo.CurrentCulture), "Muted");
-        label.Margin = new Thickness(0, 14, 0, 10);
-        return label;
-    }
+        Text = text,
+        Style = OfficeParts.StyleOf("SectionLabel"),
+        Margin = new Thickness(0, 14, 0, 10),
+    };
 
     private FrameworkElement Buttons()
     {

@@ -98,6 +98,56 @@ public sealed class OfficeDiskTests : IDisposable
     }
 
     [Fact]
+    public void The_window_neither_writes_over_a_spoiled_Office_nor_reads_it_as_well()
+    {
+        File.WriteAllText(OfficePath, "{ not an office");
+
+        var book = OfficeDisk.TryRead(_folder, Monday, out var seen);
+        Assert.NotNull(book);
+        Assert.Equal(string.Format(Strings.OfficeSpoiled, OfficeFile.OfficeName), seen);
+
+        var made = OfficeDisk.TryChange(_folder, Monday, b =>
+        {
+            var result = OfficeCards.Add(b.Office, null, "New", Now, OfficeActor.Owner);
+            return (b with { Office = result.Office }, result);
+        }, out var trouble);
+
+        Assert.Null(made);
+        Assert.Equal(string.Format(Strings.OfficeSpoiled, OfficeFile.OfficeName), trouble);
+        Assert.Equal("{ not an office", File.ReadAllText(OfficePath));
+        Assert.False(File.Exists(OfficePath + ".bad"));
+    }
+
+    [Fact]
+    public void The_window_learns_which_file_a_half_written_move_wrote_and_that_a_busy_file_is_busy()
+    {
+        Add("To archive");
+
+        using (new FileStream(OfficePath, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            var made = OfficeDisk.TryChange(_folder, Monday, book =>
+            {
+                var result = OfficeArchiving.Archive(book, [1], Now, OfficeActor.Owner);
+                return (result.Book, result);
+            }, out var trouble);
+
+            Assert.Null(made);
+            Assert.Equal(string.Format(Strings.OfficePartlyWritten, OfficeFile.ArchiveName, OfficeFile.OfficeName), trouble);
+        }
+
+        using (new FileStream(OfficePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            Assert.Null(OfficeDisk.TryRead(_folder, Monday, out var unread));
+            Assert.Equal(Strings.OfficeUnread, unread);
+            Assert.Null(OfficeDisk.TryChange(_folder, Monday, book => (book, "made"), out var busy));
+            Assert.Equal(Strings.OfficeBusy, busy);
+        }
+
+        Assert.NotNull(OfficeDisk.TryRead(_folder, Monday, out var well));
+        Assert.Null(well);
+    }
+
+    [Fact]
     public void Archiving_writes_the_archive_first_and_says_when_the_Office_was_not_written()
     {
         Add("To archive");
