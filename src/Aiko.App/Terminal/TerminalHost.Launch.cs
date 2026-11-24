@@ -172,7 +172,8 @@ sealed partial class TerminalHost
                 config, home, environment.Name, session.Id, session.Started, TerminalEvents.HooksFile(),
                 session.Started && ConversationOnDisk(config, conversation.Length > 0 ? conversation : session.Id),
                 conversation,
-                ThisComputer.Folders.PicturesFolder(session.Id)),
+                ThisComputer.Folders.PicturesFolder(session.Id),
+                _firstPrompts.Remove(session.Id, out var prompt) ? prompt : ""),
             inherited);
         var voice = ((System.Windows.Media.SolidColorBrush)Tokens.Brush("VoiceInk")).Color;
         return new PtyLaunch(CommandLine(claude, claudePlan.Arguments), folder, Variables(claudePlan))

@@ -704,6 +704,8 @@ public enum Strings {
         "OfficeCardDescription": ("Description", "Описание"),
         "OfficeRepeatOff": ("no", "нет"),
         "OfficeTodayAt": ("today, {0}", "сегодня, {0}"),
+        "OfficePlanDayTip": ("Plan the day with the agent", "Собрать день с агентом"),
+        "OfficePlanDayPrompt": ("Plan my day", "Собери день"),
     ]
 
     /// Uicons by Flaticon
@@ -2697,4 +2699,10 @@ public enum Strings {
 
     /// today, {0}
     public static var officeTodayAt: String { Strings.get("OfficeTodayAt") }
+
+    /// Plan the day with the agent
+    public static var officePlanDayTip: String { Strings.get("OfficePlanDayTip") }
+
+    /// Plan my day
+    public static var officePlanDayPrompt: String { Strings.get("OfficePlanDayPrompt") }
 }

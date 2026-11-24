@@ -109,6 +109,12 @@ sealed class OfficeScene : Border
 
     public void StartSession(int number) => SessionAsked?.Invoke(number);
 
+    /// A session in the Office folder is to start with "plan the day": the agent reads both
+    /// environments and proposes the day with its tool (D-469, D-484).
+    public event Action? PlanDayAsked;
+
+    public void PlanDay() => PlanDayAsked?.Invoke();
+
     /// The scene goes off screen: the watch of the folder goes with it.
     public void Leave() => Store.Dispose();
 
