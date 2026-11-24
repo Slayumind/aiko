@@ -227,6 +227,16 @@ public enum OfficeWords {
         office.findDeck(release.deck)?.kind == .area
     }
 
+    /// "AIKO-5 blocks AIKO-6, AIKO-7 now.", or that it blocks nothing.
+    public static func blocksText(_ office: OfficeData, _ blocker: OfficeCard) -> String {
+        if blocker.blocks.isEmpty {
+            return "\(OfficeRefs.of(blocker)) blocks no card now."
+        }
+
+        let names = blocker.blocks.map { number in office.findCard(number).map(OfficeRefs.of) ?? "#\(number)" }
+        return "\(OfficeRefs.of(blocker)) blocks \(names.joined(separator: ", ")) now."
+    }
+
     /// A must card stays in Today until it is done: only the owner takes it out (D-484).
     public static func mustKept(_ what: String) -> String {
         "Refused: \(what) has the owner's must mark. It stays in Today until it is done; only the owner takes it out, in the Aiko window (D-484)."

@@ -97,6 +97,8 @@ public enum OfficeTools {
         case OfficeToolList.status: return status(input, args)
         case OfficeToolList.check: return check(input, args)
         case OfficeToolList.comment: return comment(input, args)
+        case OfficeToolList.block: return block(input, args, true)
+        case OfficeToolList.unblock: return block(input, args, false)
         case OfficeToolList.focusSet: return focusSet(input, args)
         case OfficeToolList.tickCriterion: return tickCriterion(input, args)
         case OfficeToolList.releaseAdd: return releaseAdd(input, args)
@@ -473,6 +475,35 @@ public enum OfficeTools {
         let text = OfficeLines("Comment written on \(OfficeRefs.of(card)).")
         appendWarnings(text, OfficeText.comment(body))
         return changed(input, result.office, text.text)
+    }
+
+    /// Sets or takes off the block of a blocker card (D-518). The rules are OfficeCards.block and
+    /// unblock; a missing card or a loop leaves the Office as it was.
+    private static func block(_ input: OfficeServerInput, _ args: OfficeArgs, _ block: Bool) -> OfficeToolOutcome {
+        guard let blocker = findCard(input, args) else {
+            return cardNotFound(input, args)
+        }
+
+        let references = args.list("refs")
+        if references.isEmpty {
+            return fail(input, "Name at least one card in refs.")
+        }
+
+        let office = input.book.office
+        let missing = references.filter { OfficeRefs.find(office, $0) == nil }
+        if !missing.isEmpty {
+            return fail(input, OfficeWords.refusal(.notFound, what: missing.joined(separator: ", ")))
+        }
+
+        let cards = references.map { OfficeRefs.find(office, $0)!.number }
+        let result = block ? OfficeCards.block(office, blocker.number, cards) : OfficeCards.unblock(office, blocker.number, cards)
+        if !result.done {
+            return fail(input, result.refusal == .blockLoop
+                ? "Refused: \(OfficeRefs.of(blocker)) cannot block these cards: a card does not block itself, and blocks make no loop, also through a third card."
+                : OfficeWords.refusal(result.refusal!, result.count, what: OfficeRefs.of(blocker)))
+        }
+
+        return changed(input, result.office, OfficeWords.blocksText(result.office, result.office.findCard(blocker.number)!))
     }
 
     private static func focusSet(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {

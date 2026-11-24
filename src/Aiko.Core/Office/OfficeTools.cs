@@ -86,6 +86,8 @@ public static class OfficeTools
             OfficeToolList.Status => Status(input, args),
             OfficeToolList.Check => Check(input, args),
             OfficeToolList.Comment => Comment(input, args),
+            OfficeToolList.Block => Block(input, args, block: true),
+            OfficeToolList.Unblock => Block(input, args, block: false),
             OfficeToolList.FocusSet => FocusSet(input, args),
             OfficeToolList.TickCriterion => TickCriterion(input, args),
             OfficeToolList.ReleaseAdd => ReleaseAdd(input, args),
@@ -535,6 +537,40 @@ public static class OfficeTools
         var text = new StringBuilder($"Comment written on {OfficeRefs.Of(card)}.");
         AppendWarnings(text, OfficeText.Comment(body));
         return Changed(input, result.Office, text.ToString());
+    }
+
+    /// Sets or takes off the block of a blocker card (D-518). The rules are OfficeCards.Block and
+    /// Unblock; a missing card or a loop leaves the Office as it was.
+    private static OfficeToolOutcome Block(OfficeServerInput input, OfficeArgs args, bool block)
+    {
+        if (FindCard(input, args) is not { } blocker)
+        {
+            return CardNotFound(input, args);
+        }
+
+        var refs = args.List("refs");
+        if (refs.Count == 0)
+        {
+            return Fail(input, "Name at least one card in refs.");
+        }
+
+        var office = input.Book.Office;
+        var missing = refs.Where(r => OfficeRefs.Find(office, r) is null).ToList();
+        if (missing.Count > 0)
+        {
+            return Fail(input, OfficeWords.Refusal(OfficeRefusal.NotFound, what: string.Join(", ", missing)));
+        }
+
+        var cards = refs.Select(r => OfficeRefs.Find(office, r)!.Number).ToList();
+        var result = block ? OfficeCards.Block(office, blocker.Number, cards) : OfficeCards.Unblock(office, blocker.Number, cards);
+        if (!result.Done)
+        {
+            return Fail(input, result.Refusal == OfficeRefusal.BlockLoop
+                ? $"Refused: {OfficeRefs.Of(blocker)} cannot block these cards: a card does not block itself, and blocks make no loop, also through a third card."
+                : OfficeWords.Refusal(result.Refusal!.Value, result.Count, OfficeRefs.Of(blocker)));
+        }
+
+        return Changed(input, result.Office, OfficeWords.BlocksText(result.Office, result.Office.FindCard(blocker.Number)!));
     }
 
     private static OfficeToolOutcome FocusSet(OfficeServerInput input, OfficeArgs args)
