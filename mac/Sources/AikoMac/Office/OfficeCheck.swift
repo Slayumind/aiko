@@ -144,7 +144,7 @@ enum OfficeCheck {
 
         host.openOffice()
         let before = host.office?.store.office.cards.count ?? 0
-        _ = try? OfficeDisk.change(folder, OfficeStore.today) { book in
+        _ = try? OfficeDisk.change(folder, OfficeStore.today) { book, _ in
             let added = OfficeCards.add(book.office, deck, "Written by an agent", OfficeStore.now, .owner)
             return (OfficeBook(added.office, book.archive), added)
         }

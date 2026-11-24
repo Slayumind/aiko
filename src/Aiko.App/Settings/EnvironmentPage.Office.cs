@@ -137,30 +137,14 @@ public partial class EnvironmentPage
     }
 
     /// "How many cards you take a day here", and with other environments the sum of the norms, by
-    /// the same rule the agent tools count it with (OfficeFolders.Others, OfficeDay.Load).
+    /// the same rule the agent tools count it with (OfficeFolders.Others, OfficeDisk.ReadOthers).
     private static string NormHint(AikoEnvironment environment, EnvironmentSettings settings, OfficeData office)
     {
-        var others = OfficeFolders.Others(settings, environment)
-            .Select(e => ReadOffice(e.OfficeFolder!))
-            .ToList();
+        var others = OfficeDisk.ReadOthers(OfficeFolders.Others(settings, environment), OfficeStore.Today).Select(o => o.Office);
         var load = OfficeDay.Load(office, others);
         return load.HasOthers
             ? Strings.OfficeSettingsNormHint + " " + string.Format(Strings.OfficeSettingsNormBoth, load.BothNorm)
             : Strings.OfficeSettingsNormHint;
-    }
-
-    /// The Office of another environment, only read. One that cannot be read counts as empty, with
-    /// the norm a new Office has.
-    private static OfficeData ReadOffice(string folder)
-    {
-        try
-        {
-            return OfficeDisk.Read(folder, OfficeStore.Today).Office;
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            return OfficeData.Empty;
-        }
     }
 
     private void WireNorm()

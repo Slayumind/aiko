@@ -58,14 +58,8 @@ final class OfficeFocusModel: ObservableObject {
         }
 
         let folders = store.map(Self.otherOffices) ?? []
-        let others = folders.compactMap { folder -> OfficeData? in
-            do {
-                return try OfficeDisk.read(folder, OfficeStore.today).office
-            } catch {
-                Log.write("office focus: \(error)")
-                return nil
-            }
-        }
+        // The rule the agent tools count by (OfficeDisk.readOthers): a missing or unreadable Office counts as none.
+        let others = folders.compactMap { OfficeDisk.readOther($0, OfficeStore.today) }
         let fresh = OfficeDay.load(office, others)
         load = (office, fresh)
         return fresh

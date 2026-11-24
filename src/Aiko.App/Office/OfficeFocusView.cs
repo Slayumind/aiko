@@ -127,24 +127,10 @@ sealed class OfficeFocusView : OfficeView
         return Head(Strings.OfficeToday, when, null, [.. lines]);
     }
 
-    /// The days of the other environments, read only. A folder that cannot be read counts as none.
-    private IReadOnlyList<OfficeData> OtherDays(DateOnly today)
-    {
-        var days = new List<OfficeData>();
-        foreach (var folder in OtherOffices(Store))
-        {
-            try
-            {
-                days.Add(OfficeDisk.Read(folder, today).Office);
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-            {
-                Log.Write($"office focus: {e.GetType().Name}");
-            }
-        }
-
-        return days;
-    }
+    /// The days of the other environments, read only, by the rule the agent tools count them
+    /// with (OfficeDisk.ReadOthers): a missing or unreadable Office counts as none.
+    private IReadOnlyList<OfficeData> OtherDays(DateOnly today) =>
+        OtherOffices(Store).Select(folder => OfficeDisk.ReadOther(folder, today)).OfType<OfficeData>().ToList();
 
     /// Today: the cards grouped by release or goal, as in a deck; a group comes where its first card
     /// stands, so the order of the day stays.

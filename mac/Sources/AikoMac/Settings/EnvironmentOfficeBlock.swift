@@ -41,8 +41,8 @@ struct EnvironmentOfficeBlock: View {
     @State private var backups: [OfficeBackup] = []
     /// When each copy was made, read with the list, not on every draw.
     @State private var madeTimes: [String: Date] = [:]
-    /// The norms of the other environments, read when their list changes, not on every draw.
-    @State private var otherNorms = 0
+    /// The Offices of the other environments, read when their list changes, not on every draw.
+    @State private var otherOffices: [OfficeData] = []
     @FocusState private var typing: Bool
 
     init(state: SettingsState, environment: AikoEnvironment, folder: String) {
@@ -86,9 +86,9 @@ struct EnvironmentOfficeBlock: View {
         .onAppear {
             norm = "\(store.office.dailyNorm)"
             readBackups()
-            otherNorms = Self.normsOf(otherFolders)
+            otherOffices = Self.read(others)
         }
-        .onChange(of: otherFolders) { _, now in otherNorms = Self.normsOf(now) }
+        .onChange(of: others) { _, now in otherOffices = Self.read(now) }
         .onChange(of: store.office.dailyNorm) { _, now in if !typing { norm = "\(now)" } }
     }
 
@@ -109,15 +109,13 @@ struct EnvironmentOfficeBlock: View {
         .hairlineFrame()
     }
 
-    /// "How many cards you take a day here", and with two environments the sum of both norms.
+    /// "How many cards you take a day here", and with other environments the sum of the norms, by
+    /// the same rule the agent tools count it with (OfficeFolders.others, OfficeDisk.readOthers).
     private var normHint: String {
-        let environments = state.environments.environments
-        guard environments.count > 1 else {
-            return Strings.officeSettingsNormHint
-        }
-
-        let both = store.office.dailyNorm + otherNorms
-        return Strings.officeSettingsNormHint + " " + Strings.format(Strings.officeSettingsNormBoth, both)
+        let load = OfficeDay.load(store.office, otherOffices)
+        return load.hasOthers
+            ? Strings.officeSettingsNormHint + " " + Strings.format(Strings.officeSettingsNormBoth, load.bothNorm)
+            : Strings.officeSettingsNormHint
     }
 
     private func hint(_ text: String) -> some View {
@@ -192,19 +190,19 @@ struct EnvironmentOfficeBlock: View {
         return count
     }
 
-    /// The Office folders of the other environments. Only settings in memory, no disk.
-    private var otherFolders: [String] {
-        state.environments.environments
-            .filter { $0.name != store.environment }
-            .compactMap(\.officeFolder)
+    /// The other environments with an Office, by the rule of the agent tools. Only settings in
+    /// memory, no disk.
+    private var others: [AikoEnvironment] {
+        let settings = state.environments
+        guard let here = settings.environments.first(where: { $0.name == store.environment }) else {
+            return []
+        }
+
+        return OfficeFolders.others(settings, here)
     }
 
-    private static func normsOf(_ folders: [String]) -> Int {
-        folders.map(normOf).reduce(0, +)
-    }
-
-    private static func normOf(_ folder: String) -> Int {
-        (try? OfficeDisk.read(folder, OfficeStore.today))?.office.dailyNorm ?? OfficeData.defaultDailyNorm
+    private static func read(_ others: [AikoEnvironment]) -> [OfficeData] {
+        OfficeDisk.readOthers(others, OfficeStore.today).map(\.office)
     }
 }
 
