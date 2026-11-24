@@ -62,6 +62,19 @@ final class OfficeStore: ObservableObject {
         return result ?? .refused(office, .notFound)
     }
 
+    /// One change of the Office and its archive together, as archiving a card is.
+    @discardableResult
+    func changeBook(_ change: (OfficeBook) -> OfficeBookResult) -> OfficeBookResult {
+        let result = guarded {
+            try OfficeDisk.change(folder, Self.today) { book in
+                let changed = change(book)
+                return (changed.book, changed)
+            }
+        }
+        reload()
+        return result ?? OfficeBookResult(book, refusal: .notFound)
+    }
+
     /// Reads the files again; a screen is told only when something is different. A file that is
     /// busy for a moment leaves the Office on screen as it was.
     private func reload() {
