@@ -293,7 +293,9 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
 
     /// The list from the core, and the terminal of the chosen session on the stage.
     func draw() {
-        let environments = Store.environments().environments.map(\.name)
+        let all = Store.environments().environments
+        let environments = all.map(\.name)
+        let officeFolder = officeFolderForCheck ?? all.first { $0.name == model.environment }?.officeFolder
         state.environments = environments
         state.environment = model.environment
         state.chosen = model.sessionId
@@ -311,7 +313,8 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         state.header = header()
         // A row being dragged keeps the list as it is until the copy has landed (D-400).
         if state.dragging == nil {
-            state.groups = SessionRows.of(sessions, model.environment) { [weak self] id in self?.live(id) }
+            state.groups = SessionRows.of(
+                sessions, model.environment, live: { [weak self] id in self?.live(id) }, pinned: officeFolder)
         }
         stageCover?.isHidden = state.stage == .none
         for view in terminals.values where view !== shown {
@@ -320,6 +323,10 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         showEditor(for: model.session(sessions), terminal: shown)
         markSeen()
         notice()
+        // The line follows the chosen session and environment, as the view of Windows does in Draw.
+        if window?.isVisible == true {
+            showOfficeLine()
+        }
 
         guard let terminal = shown else {
             showShell(for: nil, terminal: nil)
