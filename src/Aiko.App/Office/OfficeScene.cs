@@ -44,10 +44,13 @@ abstract class OfficeView
 
 /// The Office inside the terminal window, on the place of the list and the terminal, as the
 /// settings are (D-468). It shows the Office of the environment whose pill is chosen. The way back is
-/// the lit Office button, a pill or Esc.
+/// the lit Office button, a pill or Esc. Over every screen stands one line when the files are
+/// in trouble (OfficeStore.Trouble): the screens do not each say it.
 sealed class OfficeScene : Border
 {
     private readonly Stack<OfficePlace> _back = new();
+    private readonly DockPanel _frame = new();
+    private readonly Border _trouble = new() { Visibility = Visibility.Collapsed };
     private OfficeView? _view;
 
     public OfficeScene(OfficeStore store, OfficePlace? place = null)
@@ -56,7 +59,14 @@ sealed class OfficeScene : Border
         Background = Tokens.Brush("Background");
         Focusable = true;
         FocusVisualStyle = null;
-        Store.Changed += () => _view?.Refresh();
+        DockPanel.SetDock(_trouble, Dock.Top);
+        _frame.Children.Add(_trouble);
+        Child = _frame;
+        Store.Changed += () =>
+        {
+            _view?.Refresh();
+            ShowTrouble();
+        };
         Store.Watch();
         Place = place ?? new OfficePlace(OfficePage.Decks);
         ShowPlace();
@@ -145,10 +155,38 @@ sealed class OfficeScene : Border
             _ => new OfficeDecksView(this),
         };
         _view.Refresh();
-        Child = _view.Root;
+        if (_frame.Children.Count > 1)
+        {
+            _frame.Children.RemoveAt(1);
+        }
+
+        _frame.Children.Add(_view.Root);
+        ShowTrouble();
         if (Motion.IsOn)
         {
-            Child.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, Motion.Expand) { EasingFunction = Motion.Standard });
+            _view.Root.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, Motion.Expand) { EasingFunction = Motion.Standard });
         }
+    }
+
+    /// The words of the trouble in the colour of waiting, the page gutter on both sides, a
+    /// hairline under them. Gone when the files are well again.
+    private void ShowTrouble()
+    {
+        if (Store.Trouble is not { } words)
+        {
+            _trouble.Visibility = Visibility.Collapsed;
+            _trouble.Child = null;
+            return;
+        }
+
+        var text = Widgets.Text(words, "TextSmall", "Caution", FontWeights.Normal);
+        text.TextWrapping = TextWrapping.Wrap;
+        var line = new DockPanel();
+        var rule = new Rule();
+        DockPanel.SetDock(rule, Dock.Bottom);
+        line.Children.Add(rule);
+        line.Children.Add(new Border { Padding = new Thickness(OfficeParts.Gutter, 8, OfficeParts.Gutter, 8), Child = text });
+        _trouble.Child = line;
+        _trouble.Visibility = Visibility.Visible;
     }
 }

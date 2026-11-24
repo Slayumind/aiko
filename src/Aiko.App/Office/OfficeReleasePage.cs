@@ -455,6 +455,13 @@ sealed class OfficeReleasePage : Grid, IOfficePage
         {
             _close();
             _scene.OpenRelease(number);
+            return;
+        }
+
+        if (OfficeLook.Refusal(Store, result, Area) is { } words)
+        {
+            _said = words;
+            Refresh();
         }
     }
 
@@ -494,7 +501,7 @@ sealed class OfficeReleasePage : Grid, IOfficePage
         CloseList();
         _said = null;
         var result = Store.Change(change);
-        _said = OfficeLook.Refusal(result, Area);
+        _said = OfficeLook.Refusal(Store, result, Area);
         if (_said is not null)
         {
             Refresh();
