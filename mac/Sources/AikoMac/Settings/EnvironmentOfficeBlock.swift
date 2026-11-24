@@ -52,9 +52,22 @@ struct EnvironmentOfficeBlock: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Control.sectionLabel(Strings.officeSettingsSection).foregroundStyle(Theme.ink).padding(.bottom, 6)
-            Control.sectionLabel(Strings.officeSettingsNorm).padding(.bottom, 6)
-            HStack(spacing: 10) {
+            // One quiet section label, as «bound folders» beside it (D-519); the norm and the copies
+            // are rows under it, in the rhythm of that column.
+            Control.sectionLabel(Strings.officeSettingsSection).padding(.bottom, 6)
+            if let trouble = store.trouble {
+                // A spoiled or busy Office is said here too: the way back is the copies below.
+                Text(trouble)
+                    .font(Theme.mono(Theme.textSmall))
+                    .foregroundStyle(Theme.caution)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.bottom, 8)
+            }
+            HStack(spacing: 12) {
+                Control.rowName(Strings.officeSettingsNorm)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 12)
                 TextField("", text: $norm)
                     .textFieldStyle(.plain)
                     .font(Theme.mono(Theme.textBody))
@@ -65,11 +78,14 @@ struct EnvironmentOfficeBlock: View {
                     .onChange(of: typing) { _, now in if !now { commitNorm() } }
                     .frame(width: 44, height: 28)
                     .hairlineFrame(typing ? Theme.muted : Theme.hairline)
-                hint(normHint)
             }
+            .frame(height: 28)
+            hint(normHint).padding(.top, 5)
 
-            Control.sectionLabel(Strings.officeSettingsCopies).padding(.top, 16).padding(.bottom, 6)
-            hint(Strings.officeSettingsCopiesHint)
+            Control.rowName(Strings.officeSettingsCopies)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 14)
+            hint(Strings.officeSettingsCopiesHint).padding(.top, 5)
             if backups.isEmpty {
                 hint(Strings.officeSettingsNoCopies).padding(.top, 8)
             } else {
@@ -130,7 +146,11 @@ struct EnvironmentOfficeBlock: View {
     /// back as it was.
     private func commitNorm() {
         if let typed = Int(norm.trimmingCharacters(in: .whitespaces)), typed != store.office.dailyNorm {
-            store.change { OfficeDay.setDailyNorm($0, typed) }
+            let result = store.change { OfficeDay.setDailyNorm($0, typed) }
+            if !result.done {
+                // The settings stand outside the scene of the Office, so the trouble is said here.
+                state.note = OfficeLook.refusal(result) ?? store.trouble ?? Strings.officeBusy
+            }
         }
         norm = "\(store.office.dailyNorm)"
     }
@@ -140,11 +160,13 @@ struct EnvironmentOfficeBlock: View {
     private func restorePicked() {
         guard let backup = picked else { return }
         let words = label(backup)
-        store.restore(backup)
+        let restored = store.restore(backup)
         Self.cardCounts.removeAll()
-        picked = nil
+        if restored {
+            picked = nil
+        }
         readBackups()
-        state.note = Strings.format(Strings.officeSettingsRestored, words)
+        state.note = restored ? Strings.format(Strings.officeSettingsRestored, words) : Strings.officeBusy
     }
 
     /// The list of copies and the times they were made: the disk is read here, once per change.
