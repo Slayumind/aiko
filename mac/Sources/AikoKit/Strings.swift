@@ -571,14 +571,9 @@ public enum Strings {
         "OfficeDecks": ("Decks", "Колоды"),
         "OfficeDecksNext": ("next up", "ближайшее"),
         "OfficeDecksCriteria": ("criteria", "критерии"),
-        "OfficeDecksTodo": ("to do", "сделать"),
-        "OfficeDecksToday": ("today", "сегодня"),
         "OfficeDecksBlockers": ("blockers", "блокеры"),
         "OfficeDecksEmpty": ("No decks yet. Make the first one with + above, or ask the agent in a session.", "Колод пока нет. Заведи первую через «+» наверху или попроси агента в сессии."),
         "OfficeGoal": ("goal", "цель"),
-        "OfficeFocusTip": ("Focus", "Фокус"),
-        "OfficeRoadmapTip": ("Roadmap", "Роадмап"),
-        "OfficeArchiveTip": ("Archive", "Архив"),
         "OfficeNewDeck": ("New deck", "Новая колода"),
         "OfficeNewDeckName": ("Name", "Название"),
         "OfficeNewDeckKind": ("Kind", "Вид"),
@@ -624,10 +619,8 @@ public enum Strings {
         "OfficeMove": ("from {0} to {1}, {2:MMMM d}", "с {0} на {1}, {2:d MMMM}"),
         "OfficeMoveLater": ("from {0} to later, {1:MMMM d}", "с {0} в «позже», {1:d MMMM}"),
         "ArchiveTitle": ("Archive", "Архив"),
-        "ArchiveCrumbDecks": ("Decks /", "Колоды /"),
         "ArchiveColumnCard": ("card", "карточка"),
         "ArchiveColumnDeck": ("deck", "колода"),
-        "ArchiveColumnRelease": ("release", "релиз"),
         "ArchiveColumnWhen": ("archived", "в архиве"),
         "ArchiveSearch": ("Search the archive", "Поиск по архиву"),
         "ArchiveFound": ("{0} of {1} found", "найдено {0} из {1}"),
@@ -638,9 +631,6 @@ public enum Strings {
         "ArchiveDeleteTitle": ("Delete this card forever?", "Удалить карточку навсегда?"),
         "ArchiveDeleteBody": ("“{0}” from the {1} deck leaves the archive. You can't get it back.", "«{0}» из колоды {1} исчезнет из архива. Вернуть её будет нельзя."),
         "ArchiveDeleteBodyNoDeck": ("“{0}” leaves the archive. You can't get it back.", "«{0}» исчезнет из архива. Вернуть её будет нельзя."),
-        "ArchiveDeleteConfirm": ("Delete", "Удалить"),
-        "ArchiveAllDecks": ("all decks", "все колоды"),
-        "ArchiveFilterTip": ("Show one deck", "Показать одну колоду"),
         "OfficeSettingsPinnedTip": ("The Office folder of this environment. Aiko made it, and it can't be removed.", "Папка Офиса этой среды. Aiko завела её сама, удалить её нельзя."),
         "OfficeSettingsSection": ("OFFICE", "ОФИС"),
         "OfficeSettingsNorm": ("DAILY NORM", "НОРМА ДНЯ"),
@@ -649,8 +639,6 @@ public enum Strings {
         "OfficeSettingsCopies": ("COPIES", "КОПИИ"),
         "OfficeSettingsCopiesHint": ("Once a day, kept for 30 days. The Office folder holds the Office file, the archive and the copies.", "Раз в день, хранятся 30 дней. В папке Офиса — файл Офиса, архив и копии."),
         "OfficeSettingsNoCopies": ("No copies yet: the first one is made today.", "Копий пока нет: первая появится сегодня."),
-        "OfficeSettingsToday": ("today, {0}", "сегодня, {0}"),
-        "OfficeSettingsYesterday": ("yesterday, {0}", "вчера, {0}"),
         "OfficeSettingsMore": ("{0} more", "ещё {0}"),
         "OfficeSettingsRestore": ("Restore from copy", "Восстановить из копии"),
         "OfficeSettingsRestoreTip": ("Saves a copy of the current file first", "Сначала сохранит копию нынешнего файла"),
@@ -663,10 +651,7 @@ public enum Strings {
         "OfficeColumnTodo": ("To do", "Сделать"),
         "OfficeColumnDone": ("Done", "Готово"),
         "OfficeNoGoal": ("No goal", "Без цели"),
-        "OfficeGoalChip": ("goal", "цель"),
         "OfficeNewCard": ("New card", "Новая карточка"),
-        "OfficeDeckCrumb": ("Decks", "Колоды"),
-        "OfficeDeckArchiveTip": ("Archive", "Архив"),
         "OfficeTypeTask": ("task", "задача"),
         "OfficeBlockedMark": ("waits for a blocker", "ждёт блокер"),
         "OfficeInSession": ("now in the session «{0}»", "сейчас в сессии «{0}»"),
@@ -686,7 +671,6 @@ public enum Strings {
         "OfficeChipStatus": ("status", "статус"),
         "OfficeChipType": ("type", "тип"),
         "OfficeChipRelease": ("release", "релиз"),
-        "OfficeChipGoal": ("goal", "цель"),
         "OfficeChipFocus": ("focus", "фокус"),
         "OfficeChipRepeat": ("repeat", "повтор"),
         "OfficeChipNoRelease": ("no release", "без релиза"),
@@ -709,15 +693,13 @@ public enum Strings {
         "OfficeCardDoneTip": ("Done", "Готово"),
         "OfficeCardUndoneTip": ("Back to To do", "Вернуть в «Сделать»"),
         "OfficeCardFocusTip": ("Focus for today", "В фокус на сегодня"),
-        "OfficeCardUnfocusTip": ("Out of focus", "Убрать из фокуса"),
         "OfficeCardSessionTip": ("Start a session for this card", "Начать сессию по карточке"),
         "OfficeCardArchiveTip": ("Archive", "В архив"),
-        "OfficeCardDeleteTip": ("Delete", "Удалить"),
+        "OfficeDelete": ("Delete", "Удалить"),
         "OfficeCardCloseTip": ("Close · Esc", "Закрыть · Esc"),
         "OfficeCardDeleteTitle": ("Delete this card?", "Удалить карточку?"),
         "OfficeCardDeleteBody": ("“{0}” from the {1} deck goes away. You can't get it back.", "«{0}» из колоды {1} исчезнет. Вернуть её будет нельзя."),
         "OfficeCardDeleteBodyInbox": ("“{0}” goes away. You can't get it back.", "«{0}» исчезнет. Вернуть её будет нельзя."),
-        "OfficeCardDeleteConfirm": ("Delete", "Удалить"),
         "OfficeInbox": ("Inbox", "Входящие"),
         "OfficeCardDescription": ("Description", "Описание"),
         "OfficeRepeatOff": ("no", "нет"),
@@ -2317,12 +2299,6 @@ public enum Strings {
     /// criteria
     public static var officeDecksCriteria: String { Strings.get("OfficeDecksCriteria") }
 
-    /// to do
-    public static var officeDecksTodo: String { Strings.get("OfficeDecksTodo") }
-
-    /// today
-    public static var officeDecksToday: String { Strings.get("OfficeDecksToday") }
-
     /// blockers
     public static var officeDecksBlockers: String { Strings.get("OfficeDecksBlockers") }
 
@@ -2331,15 +2307,6 @@ public enum Strings {
 
     /// goal
     public static var officeGoal: String { Strings.get("OfficeGoal") }
-
-    /// Focus
-    public static var officeFocusTip: String { Strings.get("OfficeFocusTip") }
-
-    /// Roadmap
-    public static var officeRoadmapTip: String { Strings.get("OfficeRoadmapTip") }
-
-    /// Archive
-    public static var officeArchiveTip: String { Strings.get("OfficeArchiveTip") }
 
     /// New deck
     public static var officeNewDeck: String { Strings.get("OfficeNewDeck") }
@@ -2476,17 +2443,11 @@ public enum Strings {
     /// Archive
     public static var archiveTitle: String { Strings.get("ArchiveTitle") }
 
-    /// Decks /
-    public static var archiveCrumbDecks: String { Strings.get("ArchiveCrumbDecks") }
-
     /// card
     public static var archiveColumnCard: String { Strings.get("ArchiveColumnCard") }
 
     /// deck
     public static var archiveColumnDeck: String { Strings.get("ArchiveColumnDeck") }
-
-    /// release
-    public static var archiveColumnRelease: String { Strings.get("ArchiveColumnRelease") }
 
     /// archived
     public static var archiveColumnWhen: String { Strings.get("ArchiveColumnWhen") }
@@ -2518,15 +2479,6 @@ public enum Strings {
     /// “{0}” leaves the archive. You can't get it back.
     public static var archiveDeleteBodyNoDeck: String { Strings.get("ArchiveDeleteBodyNoDeck") }
 
-    /// Delete
-    public static var archiveDeleteConfirm: String { Strings.get("ArchiveDeleteConfirm") }
-
-    /// all decks
-    public static var archiveAllDecks: String { Strings.get("ArchiveAllDecks") }
-
-    /// Show one deck
-    public static var archiveFilterTip: String { Strings.get("ArchiveFilterTip") }
-
     /// The Office folder of this environment. Aiko made it, and it can't be removed.
     public static var officeSettingsPinnedTip: String { Strings.get("OfficeSettingsPinnedTip") }
 
@@ -2550,12 +2502,6 @@ public enum Strings {
 
     /// No copies yet: the first one is made today.
     public static var officeSettingsNoCopies: String { Strings.get("OfficeSettingsNoCopies") }
-
-    /// today, {0}
-    public static var officeSettingsToday: String { Strings.get("OfficeSettingsToday") }
-
-    /// yesterday, {0}
-    public static var officeSettingsYesterday: String { Strings.get("OfficeSettingsYesterday") }
 
     /// {0} more
     public static var officeSettingsMore: String { Strings.get("OfficeSettingsMore") }
@@ -2593,17 +2539,8 @@ public enum Strings {
     /// No goal
     public static var officeNoGoal: String { Strings.get("OfficeNoGoal") }
 
-    /// goal
-    public static var officeGoalChip: String { Strings.get("OfficeGoalChip") }
-
     /// New card
     public static var officeNewCard: String { Strings.get("OfficeNewCard") }
-
-    /// Decks
-    public static var officeDeckCrumb: String { Strings.get("OfficeDeckCrumb") }
-
-    /// Archive
-    public static var officeDeckArchiveTip: String { Strings.get("OfficeDeckArchiveTip") }
 
     /// task
     public static var officeTypeTask: String { Strings.get("OfficeTypeTask") }
@@ -2661,9 +2598,6 @@ public enum Strings {
 
     /// release
     public static var officeChipRelease: String { Strings.get("OfficeChipRelease") }
-
-    /// goal
-    public static var officeChipGoal: String { Strings.get("OfficeChipGoal") }
 
     /// focus
     public static var officeChipFocus: String { Strings.get("OfficeChipFocus") }
@@ -2731,9 +2665,6 @@ public enum Strings {
     /// Focus for today
     public static var officeCardFocusTip: String { Strings.get("OfficeCardFocusTip") }
 
-    /// Out of focus
-    public static var officeCardUnfocusTip: String { Strings.get("OfficeCardUnfocusTip") }
-
     /// Start a session for this card
     public static var officeCardSessionTip: String { Strings.get("OfficeCardSessionTip") }
 
@@ -2741,7 +2672,7 @@ public enum Strings {
     public static var officeCardArchiveTip: String { Strings.get("OfficeCardArchiveTip") }
 
     /// Delete
-    public static var officeCardDeleteTip: String { Strings.get("OfficeCardDeleteTip") }
+    public static var officeDelete: String { Strings.get("OfficeDelete") }
 
     /// Close · Esc
     public static var officeCardCloseTip: String { Strings.get("OfficeCardCloseTip") }
@@ -2754,9 +2685,6 @@ public enum Strings {
 
     /// “{0}” goes away. You can't get it back.
     public static var officeCardDeleteBodyInbox: String { Strings.get("OfficeCardDeleteBodyInbox") }
-
-    /// Delete
-    public static var officeCardDeleteConfirm: String { Strings.get("OfficeCardDeleteConfirm") }
 
     /// Inbox
     public static var officeInbox: String { Strings.get("OfficeInbox") }

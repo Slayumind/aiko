@@ -475,10 +475,12 @@
     </Setter>
   </Style>
 
-  <!-- A plan name or a count: mono on a faint plate. -->
+  <!-- The one chip of the window (D-494): Raised ground, Ink text 11, 18 high, 6 inside, no line.
+       OfficeLook.Chip builds the same chip in code from this style. -->
   <Style x:Key="Chip" TargetType="Border">
-    <Setter Property="Background" Value="{StaticResource HoverLayer}" />
-    <Setter Property="Padding" Value="6,1" />
+    <Setter Property="Background" Value="{StaticResource Raised}" />
+    <Setter Property="Height" Value="18" />
+    <Setter Property="Padding" Value="6,0" />
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
 
@@ -486,6 +488,7 @@
     <Setter Property="FontFamily" Value="{StaticResource Mono}" />
     <Setter Property="FontSize" Value="{StaticResource TextTiny}" />
     <Setter Property="Foreground" Value="{StaticResource Ink}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
 
   <!-- One item of a side menu: the chosen one sits on a lighter plate. -->

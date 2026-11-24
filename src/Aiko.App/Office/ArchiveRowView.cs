@@ -45,7 +45,7 @@ sealed class ArchiveRowView : ContentControl
         var grid = Columns();
         Put(grid, 0, Small(Strings.ArchiveColumnCard));
         Put(grid, 2, Small(Strings.ArchiveColumnDeck));
-        Put(grid, 4, Small(Strings.ArchiveColumnRelease));
+        Put(grid, 4, Small(Strings.OfficeChipRelease));
         var when = Small(Strings.ArchiveColumnWhen);
         when.HorizontalAlignment = HorizontalAlignment.Right;
         Put(grid, 6, when);

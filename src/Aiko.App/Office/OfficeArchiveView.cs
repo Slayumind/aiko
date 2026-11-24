@@ -26,7 +26,7 @@ sealed class OfficeArchiveView : OfficeView
     private readonly TextBlock _count = Text("", "TextBody", "QuietText", FontWeights.Normal);
     private readonly TextBox _search = new();
     private readonly TextBlock _searchHint = Text(Strings.ArchiveSearch, "TextSmall", "QuietText", FontWeights.Normal);
-    private readonly DropDown _filter = new() { MinWidth = 150, Margin = new Thickness(8, 0, 0, 0), ToolTip = Strings.ArchiveFilterTip };
+    private readonly DropDown _filter = new() { MinWidth = 150, Margin = new Thickness(8, 0, 0, 0), ToolTip = Strings.OfficeFilterTip };
     private readonly Grid _table = new();
     private readonly ItemsControl _list = new() { Focusable = false };
     private readonly ArchiveMonthRow _stuck = new() { Visibility = Visibility.Collapsed, VerticalAlignment = VerticalAlignment.Top };
@@ -42,17 +42,13 @@ sealed class OfficeArchiveView : OfficeView
 
     public OfficeArchiveView(OfficeScene scene) : base(scene)
     {
-        _root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(44) });
         _root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         _root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 
         _root.Children.Add(Top());
-        var line = new Rule();
-        Grid.SetRow(line, 1);
-        _root.Children.Add(line);
-        Grid.SetRow(_table, 2);
+        Grid.SetRow(_table, 1);
         _root.Children.Add(_table);
-        Grid.SetRowSpan(_layer, 3);
+        Grid.SetRowSpan(_layer, 2);
         _root.Children.Add(_layer);
 
         BuildList();
@@ -87,7 +83,7 @@ sealed class OfficeArchiveView : OfficeView
         var office = Store.Office;
         var decks = office.Decks.Where(d => Store.Archive.Cards.Any(c => string.Equals(c.Deck, d.Code, StringComparison.OrdinalIgnoreCase))).ToList();
         _deckCodes = decks.Select(d => d.Code).ToList();
-        _filter.Items = [Strings.ArchiveAllDecks, .. decks.Select(d => d.Name)];
+        _filter.Items = [Strings.OfficeAllDecks, .. decks.Select(d => d.Name)];
         if (_deck is not null && !_deckCodes.Contains(_deck, StringComparer.OrdinalIgnoreCase))
         {
             _deck = null;
@@ -122,7 +118,7 @@ sealed class OfficeArchiveView : OfficeView
         body.Margin = new Thickness(0, 10, 0, 0);
 
         var cancel = Flat(Strings.Cancel, CloseDialog, ghost: false);
-        var delete = Flat(Strings.ArchiveDeleteConfirm, () =>
+        var delete = Flat(Strings.OfficeDelete, () =>
         {
             CloseDialog();
             Store.ChangeBook(book => OfficeArchiving.Delete(book, card.Number, OfficeActor.Owner));
@@ -166,28 +162,10 @@ sealed class OfficeArchiveView : OfficeView
 
     private FrameworkElement Top()
     {
-        var back = new StackPanel { Orientation = Orientation.Horizontal, Background = Brushes.Transparent, Cursor = Cursors.Hand };
-        back.Children.Add(Text(Strings.ArchiveCrumbDecks, "TextBody", "QuietText", FontWeights.Normal));
-        back.MouseLeftButtonUp += (_, _) => Scene.Go(new OfficePlace(OfficePage.Decks));
-
-        var crumb = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        crumb.Children.Add(back);
-        var box = Glyph.Draw("box", GlyphSize.Medium, "Ink");
-        box.Margin = new Thickness(8, 0, 8, 0);
-        crumb.Children.Add(box);
-        crumb.Children.Add(Text(Strings.ArchiveTitle, "TextBody", "Ink", FontWeights.Medium));
-        _count.Margin = new Thickness(12, 0, 0, 0);
-        crumb.Children.Add(_count);
-
-        var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
         right.Children.Add(SearchField());
         right.Children.Add(_filter);
-
-        var top = new DockPanel { Margin = new Thickness(20, 0, 12, 0), LastChildFill = false };
-        DockPanel.SetDock(right, Dock.Right);
-        top.Children.Add(right);
-        top.Children.Add(crumb);
-        return top;
+        return OfficeHeader.Bar(OfficeHeader.Crumb(Scene, "box", Strings.ArchiveTitle, _count), right);
     }
 
     private FrameworkElement SearchField()

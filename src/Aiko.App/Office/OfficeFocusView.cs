@@ -23,7 +23,7 @@ sealed class OfficeFocusView : OfficeView
 {
     private static readonly FocusList[] Lists = [FocusList.Today, FocusList.Tomorrow, FocusList.Week];
 
-    private readonly Grid _root = BoardParts.Root();
+    private readonly Grid _root = OfficeParts.Root();
     private readonly ColumnDrag _drag;
     private readonly double[] _offsets = new double[3];
     private readonly List<ScrollViewer> _scrolls = [];
@@ -72,9 +72,8 @@ sealed class OfficeFocusView : OfficeView
         var office = Store.Office;
         var today = OfficeStore.Today;
 
-        var top = BoardParts.Top(Scene, "location-crosshairs", Strings.OfficeFocus,
-            BoardParts.TopButton("finish-flag", Strings.OfficeCloseDayTip, () => Store.Change(o => new OfficeResult(OfficeDay.CloseDay(o)))));
-        var columns = BoardParts.Columns(
+        var top = OfficeHeader.Bar(OfficeHeader.Crumb(Scene, "location-crosshairs", Strings.OfficeFocus), OfficeHeader.Action("finish-flag", Strings.OfficeCloseDayTip, () => Store.Change(o => new OfficeResult(OfficeDay.CloseDay(o)))));
+        var columns = OfficeParts.Columns(
         [
             (Column(0, TodayHead(office, today), TodayRows(office)), 1.2),
             (Column(1, Head(Strings.OfficeTomorrow, string.Format(CultureInfo.CurrentUICulture, Strings.OfficeFocusDay, Strings.OfficeForecast, today.AddDays(1).ToDateTime(TimeOnly.MinValue)), OfficeDay.List(office, FocusList.Tomorrow).Count), ListRows(office, FocusList.Tomorrow, 1)), 1),
@@ -220,7 +219,7 @@ sealed class OfficeFocusView : OfficeView
     /// with the must chip, and the type under it.
     private UIElement CardRow(OfficeData office, OfficeCard card, int column, int? place)
     {
-        var row = BoardParts.Row(CardFace(office, card, place), new Thickness(16, 5, 16, 5));
+        var row = OfficeParts.Row(CardFace(office, card, place), new Thickness(16, 5, 16, 5));
         var done = card.Status == CardStatus.Done;
         _drag.Watch(row, card.Number, column, () => Scene.OpenCard(card.Number), done ? null : () => CardFace(office, card, place));
         if (!done)
@@ -228,7 +227,7 @@ sealed class OfficeFocusView : OfficeView
             var must = card.Focus?.Must == true;
             var item = new MenuItem { Header = must ? Strings.OfficeMustOff : Strings.OfficeMustOn };
             item.Click += (_, _) => Store.Change(o => OfficeDay.SetMust(o, card.Number, !must, OfficeActor.Owner));
-            row.ContextMenu = BoardParts.Menu(item);
+            row.ContextMenu = OfficeParts.Menu(item);
         }
 
         return row;
@@ -240,22 +239,22 @@ sealed class OfficeFocusView : OfficeView
         var before = new List<Inline>();
         if (place is { } n)
         {
-            before.Add(BoardParts.Span($"{n}. ", "QuietText"));
+            before.Add(OfficeLook.Span($"{n}. ", "QuietText"));
         }
 
         if (done)
         {
-            before.Add(BoardParts.Span("✓ ", "Positive"));
+            before.Add(OfficeLook.Span("✓ ", "Positive"));
         }
 
-        var title = BoardParts.Title(card.Title, card.Focus?.Must == true && !done ? Strings.OfficeMust : null, done ? "QuietText" : "Ink", before);
+        var title = OfficeLook.WrappedWithChip(card.Title, card.Focus?.Must == true && !done ? Strings.OfficeMust : null, done ? "QuietText" : "Ink", before);
         var lines = new List<UIElement> { title };
-        if (BoardParts.TypeTag(card.Type) is { } tag)
+        if (OfficeLook.TypeTag(card.Type) is { } tag)
         {
             tag.Margin = new Thickness(0, 2, 0, 0);
             lines.Add(tag);
         }
 
-        return BoardParts.IconLines(BoardParts.DeckMark(office.FindDeck(card.Deck)), [.. lines]);
+        return OfficeParts.IconLines(OfficeLook.DeckMark(office.FindDeck(card.Deck)), [.. lines]);
     }
 }
