@@ -26,6 +26,10 @@ static class OfficeFields
         Padding = new Thickness(0),
         TextWrapping = TextWrapping.Wrap,
         FocusVisualStyle = null,
+
+        // The text of a TextBox starts 2 inside it, for the caret: this puts the text on the edge
+        // of the column, as the labels and lines around it.
+        Margin = new Thickness(-2, 0, -2, 0),
     };
 
     /// A field with quiet words in it while it is empty.
@@ -38,7 +42,7 @@ static class OfficeFields
             FontSize = field.FontSize,
             Foreground = Tokens.Brush("QuietText"),
             IsHitTestVisible = false,
-            Margin = new Thickness(2, 0, 0, 0),
+            Margin = new Thickness(field.Margin.Left + 2, 0, 0, 0),
         };
         void Show() => hint.Visibility = field.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         field.TextChanged += (_, _) => Show();
@@ -74,11 +78,11 @@ static class OfficeFields
             return chip;
         }
 
-        var hover = new Border { Background = Tokens.Brush("HoverLayer"), Opacity = 0 };
+        var hover = new PixelBorder { Background = Tokens.Brush("HoverLayer"), Opacity = 0, IsHitTestVisible = false };
         chip.Cursor = Cursors.Hand;
         chip.Children.Add(hover);
-        chip.MouseEnter += (_, _) => hover.Opacity = 1;
-        chip.MouseLeave += (_, _) => hover.Opacity = 0;
+        chip.MouseEnter += (_, _) => Fade(hover, on: true);
+        chip.MouseLeave += (_, _) => Fade(hover, on: false);
         chip.MouseLeftButtonUp += (_, _) =>
         {
             var list = OfficeParts.ChoiceList(chip, choices(chip));
@@ -99,10 +103,12 @@ static class OfficeFields
         words.TextWrapping = TextWrapping.Wrap;
         words.VerticalAlignment = VerticalAlignment.Top;
 
-        var cross = OfficeHeader.Action("cross", removeTip, remove, "Destructive", "QuietText", width: 24, height: 20);
+        // The square of a row action, taken out of the height of the line: the line stays as high
+        // as its text.
+        var cross = IconAction("cross", removeTip, remove, ActionSize.Row, "Destructive", "QuietText");
         cross.Opacity = 0;
         cross.VerticalAlignment = VerticalAlignment.Top;
-        cross.Margin = new Thickness(0, 0, 3, 0);
+        cross.Margin = new Thickness(0, -4, 0, -4);
 
         var line = new DockPanel { LastChildFill = true };
         DockPanel.SetDock(cross, Dock.Right);
@@ -111,17 +117,11 @@ static class OfficeFields
         line.Children.Add(mark);
         line.Children.Add(words);
 
-        var row = new Border { Padding = new Thickness(6, 1, 0, 1), Background = Brushes.Transparent, Cursor = Cursors.Hand, Child = line };
-        row.MouseEnter += (_, _) =>
-        {
-            row.Background = Tokens.Brush("Raised");
-            cross.Opacity = 1;
-        };
-        row.MouseLeave += (_, _) =>
-        {
-            row.Background = Brushes.Transparent;
-            cross.Opacity = 0;
-        };
+        var row = Outdented(line, 1);
+        row.Cursor = Cursors.Hand;
+        LightOnHover(row);
+        row.MouseEnter += (_, _) => Fade(cross, on: true);
+        row.MouseLeave += (_, _) => Fade(cross, on: false);
         row.MouseLeftButtonUp += (_, _) =>
         {
             if (!cross.IsMouseOver)
@@ -158,14 +158,29 @@ static class OfficeFields
         DockPanel.SetDock(mark, Dock.Left);
         line.Children.Add(mark);
         line.Children.Add(Placeholder(field, hint));
-        return new Border { Padding = new Thickness(6, 1, 0, 1), Child = line };
+
+        // In a slot of its own: the page sets the gap above it, the row keeps its outdent.
+        return new Border { Child = Outdented(line, 1) };
     }
+
+    /// How far the ground of a row of a document reaches past the column on each side.
+    public const double Outdent = 6;
+
+    /// A row of a document whose text stands on the edge of the column, as its section label does,
+    /// while its lit ground reaches Outdent past the edge on both sides.
+    public static Border Outdented(UIElement child, double step) => new()
+    {
+        Child = child,
+        Padding = new Thickness(Outdent, step, Outdent, step),
+        Margin = new Thickness(-Outdent, 0, -Outdent, 0),
+    };
 
     /// The question before something goes for good, in the look of the archive's question: a panel
     /// over the page without a dark layer, the buttons in words (D-485). A click beside the panel
     /// goes nowhere: the question waits for its answer or Esc. The layer is the page's own, and
-    /// the page empties it to close the question.
-    public static void Ask(Grid layer, string title, string body, string yes, Action answered, Action cancel)
+    /// the page empties it to close the question. It stands QuestionTop from the top of the main
+    /// window, or QuestionTopDocument in a document window, which is shorter.
+    public static void Ask(Grid layer, string title, string body, string yes, Action answered, Action cancel, bool document = true)
     {
         var words = Text(body, "TextBody", "Muted", FontWeights.Normal);
         words.TextWrapping = TextWrapping.Wrap;
@@ -186,7 +201,7 @@ static class OfficeFields
         {
             Width = 420,
             Padding = new Thickness(20, 18, 20, 16),
-            Margin = new Thickness(0, 120, 0, 0),
+            Margin = new Thickness(0, Tokens.Get<double>(document ? "QuestionTopDocument" : "QuestionTop"), 0, 0),
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Top,
             Child = content,

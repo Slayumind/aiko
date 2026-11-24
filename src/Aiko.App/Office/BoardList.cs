@@ -14,6 +14,9 @@ enum BoardRowKind
     Group,
 
     Card,
+
+    /// The words of a column without cards (D-518).
+    Empty,
 }
 
 /// One row of a column of the deck screen. Make draws it: the list asks only for the rows that are

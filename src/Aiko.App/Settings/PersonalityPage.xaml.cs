@@ -101,7 +101,7 @@ public partial class PersonalityPage : UserControl
         var plan = ClaudeAccounts.Read(folder).PlanLabel;
         if (plan.Length > 0)
         {
-            title.Children.Add(new Border
+            title.Children.Add(new PixelBorder
             {
                 Style = (Style)FindResource("Chip"),
                 Child = new TextBlock { Text = plan, Style = (Style)FindResource("ChipText") },

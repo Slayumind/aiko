@@ -36,6 +36,14 @@ static class Glyph
         HorizontalAlignment = HorizontalAlignment.Center,
     };
 
+    /// A shape of the user's set kept among the tokens, such as the gear, drawn as an icon of the set.
+    public static GlyphMark Draw(Geometry shape, GlyphSize size, string tone) => new(shape, (double)size)
+    {
+        Brush = Tokens.Brush(tone),
+        VerticalAlignment = VerticalAlignment.Center,
+        HorizontalAlignment = HorizontalAlignment.Center,
+    };
+
     /// Draws an icon of the set straight into a drawing, for a view that paints itself, such as the
     /// blocks of the shell. The side is a GlyphSize times the zoom of that view, in layout units;
     /// scale is the pixels of the screen in one layout unit.

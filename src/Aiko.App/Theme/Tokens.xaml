@@ -51,7 +51,8 @@
   <SolidColorBrush x:Key="DeckLavender" Color="#FFF7BCF0" />
   <SolidColorBrush x:Key="DeckRose" Color="#FFEB709B" />
 
-  <!-- The faint line between the rows of a table, such as the register of decks. -->
+  <!-- The faint line between the rows of a table, such as the register of decks, and between the
+       columns of an Office screen. -->
   <SolidColorBrush x:Key="RowLine" Color="#12FFFFFF" />
 
   <!-- The box around a step that cannot be undone, and around a warning. -->
@@ -89,6 +90,24 @@
 
   <!-- The visible line of every icon at every size (D-506): the window is drawn with lines of 1 px. -->
   <sys:Double x:Key="IconLine">1</sys:Double>
+
+  <!-- The thickness of every rule between two parts of a screen: one pixel at every zoom (D-506). -->
+  <sys:Double x:Key="RuleLine">1</sys:Double>
+
+  <!-- The left and right edge of a page: the bar of an Office screen, its columns, its tables and
+       the bar and body of a document window all start their text this far from the edge. -->
+  <sys:Double x:Key="PageGutter">20</sys:Double>
+
+  <!-- The square of an icon action: in a bar of a screen or a document, in a row of a list, and
+       the width of a button of the title bar, which reaches from the top to the line. -->
+  <sys:Double x:Key="ActionBar">38</sys:Double>
+  <sys:Double x:Key="ActionRow">28</sys:Double>
+  <sys:Double x:Key="ActionTitle">40</sys:Double>
+
+  <!-- How far from the top a question before a step for good stands: in the main window, and in a
+       document window, which is shorter. -->
+  <sys:Double x:Key="QuestionTop">160</sys:Double>
+  <sys:Double x:Key="QuestionTopDocument">120</sys:Double>
 
   <!-- Only floating things get a shadow, and only this one. -->
   <DropShadowEffect x:Key="CardShadow" BlurRadius="24" ShadowDepth="8" Direction="270"

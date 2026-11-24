@@ -245,7 +245,7 @@ sealed class MemoryBlock : StackPanel
             var keys = new WrapPanel { Margin = new Thickness(0, 5, 0, 0) };
             foreach (var key in fact.Keys)
             {
-                keys.Children.Add(new Border
+                keys.Children.Add(new PixelBorder
                 {
                     Style = StyleOf("Chip"),
                     Margin = new Thickness(0, 0, 8, 4),
