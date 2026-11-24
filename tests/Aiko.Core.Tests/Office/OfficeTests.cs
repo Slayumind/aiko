@@ -294,6 +294,20 @@ public class OfficeTests
         Assert.Null(OfficeSessions.Of(OfficeSessions.KeepOnly(office, new HashSet<string> { "s2" }), "s1"));
     }
 
+    /// The terminal says the release with its cards done, or the title of a card without a release,
+    /// and nothing for a session without a link (D-497, D-498).
+    [Fact]
+    public void The_terminal_line_names_the_release_or_the_lone_card()
+    {
+        var office = OfficeSessions.LinkToRelease(Sample(), "s1", 1, Now).Office;
+        office = OfficeSessions.LinkToCard(office, "s2", 2, Now).Office;
+
+        Assert.Equal(new SessionLine("AIKO", 1, null, "Aiko: Cards & Decks", 0, 1), OfficeSessions.Line(office, "s1"));
+        Assert.Equal(new SessionLine("AIKO", null, 2, "Second", 0, 0), OfficeSessions.Line(office, "s2"));
+        Assert.Null(OfficeSessions.Line(office, "s3"));
+        Assert.Null(OfficeSessions.Line(OfficeReleases.Delete(office, 1, OfficeActor.Owner).Office, "s1"));
+    }
+
     [Fact]
     public void Every_environment_gets_its_Office_folder_first_and_keeps_it_bound()
     {

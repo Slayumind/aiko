@@ -51,7 +51,7 @@ static class TerminalSnapshot
         var now = DateTimeOffset.Now;
         var seconds = now.ToUnixTimeSeconds();
         var active = part == "header-work" ? "Work · Kodland" : "Aiko";
-        panel.Show(new TerminalView(
+        var view = new TerminalView(
             [new TabView("Aiko", active == "Aiko", 0, 42, LimitTone.Normal, Done: 1), new TabView("Work · Kodland", active != "Aiko", 1, 82, LimitTone.Caution, Stopped: 1)],
             Header(part, active, now),
             [
@@ -76,9 +76,19 @@ static class TerminalSnapshot
             MainView.Terminal,
             null,
             null,
-            now));
+            now);
+
+        // "frame-release" and "frame-card": the session works on a release or on a lone card (D-497, D-498).
+        var deck = new Aiko.Core.Office.OfficeDeck { Code = "AIKO", Name = "Aiko", Icon = "aiko", Color = "indigo" };
+        view = part switch
+        {
+            "frame-release" => view with { OfficeLine = new OfficeLineView(new Aiko.Core.Office.SessionLine("AIKO", 44, null, "Cards & Decks", 3, 12), deck) },
+            "frame-card" => view with { OfficeLine = new OfficeLineView(new Aiko.Core.Office.SessionLine("AIKO", null, 380, "Не вставлять подсказки при тишине в диктовке", 0, 0), deck) },
+            _ => view,
+        };
+        panel.Show(view);
         panel.ShowGroupHoverForSnapshot();
-        if (part == "frame")
+        if (part?.StartsWith("frame", StringComparison.Ordinal) == true)
         {
             Prepare(panel.Editor, shell: false);
             panel.ShowTerminalFramesForSnapshot();
