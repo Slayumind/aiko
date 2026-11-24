@@ -86,6 +86,18 @@ public sealed class OfficeDiskTests : IDisposable
     }
 
     [Fact]
+    public void A_spoiled_Office_stays_in_its_place_when_the_first_write_fails()
+    {
+        File.WriteAllText(OfficePath, "{ not an office");
+
+        // A folder where the temporary file goes makes the write fail after the .bad copy.
+        Directory.CreateDirectory(OfficePath + "." + Environment.ProcessId + ".tmp");
+        Assert.ThrowsAny<Exception>(() => OfficeDisk.Change(_folder, Monday, office => OfficeCards.Add(office, null, "New", Now, OfficeActor.Owner)));
+
+        Assert.Equal("{ not an office", File.ReadAllText(OfficePath));
+    }
+
+    [Fact]
     public void Archiving_writes_the_archive_first_and_says_when_the_Office_was_not_written()
     {
         Add("To archive");
