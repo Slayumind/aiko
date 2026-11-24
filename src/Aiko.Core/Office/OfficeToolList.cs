@@ -140,7 +140,7 @@ public static class OfficeToolList
             "Make a release of a product or a goal of an area, with its goal and acceptance criteria." + OwnersWord,
             [
                 new("deck", "string", "The deck code."),
-                new("name", "string", "A short name in English, like an expansion: \"Office: Cards & Decks\"."),
+                new("name", "string", "A short name in English, like an expansion: \"Cards & Decks\". No product before a colon: the deck names it."),
                 new("goal", "string", "The goal in one or two sentences."),
                 new("criteria", "array", "Acceptance criteria: checks that can be done now.", ItemType: "string"),
                 OwnerAsked,

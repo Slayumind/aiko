@@ -125,6 +125,18 @@ public class OfficeCaseTests
     }
 
     [Fact]
+    public void Release_criteria_warn_the_same_way()
+    {
+        foreach (var row in SpecCases.Json("office-text").GetProperty("criteria").EnumerateArray())
+        {
+            var criteria = Strings(row.GetProperty("criteria"));
+            var expected = Strings(row.GetProperty("warnings"));
+
+            Assert.Equal(expected, OfficeText.Criteria(criteria).Select(w => w.ToString()).ToList());
+        }
+    }
+
+    [Fact]
     public void A_release_ships_only_with_every_criterion_ticked()
     {
         var now = new DateTimeOffset(2026, 11, 24, 10, 0, 0, TimeSpan.FromHours(1));

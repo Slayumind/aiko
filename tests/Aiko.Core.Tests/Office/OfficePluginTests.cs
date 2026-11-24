@@ -20,12 +20,35 @@ public class OfficePluginTests
 
     // ---- the plugin files ----
 
+    private static readonly string[] Skill = ["skills/office/SKILL.md", "skills/office/references/frameworks.md", "skills/office/references/weekly-review.md"];
+
+    /// The office skill comes with the tools, whole: its front matter names it, and every file it
+    /// points to is in the plugin. The repository copy is the one that is built in.
+    [Fact]
+    public void The_plugin_brings_the_office_skill_with_its_references()
+    {
+        var files = OfficePlugin.Files(Bridge, Home);
+        var skill = files["skills/office/SKILL.md"];
+
+        Assert.StartsWith("---\nname: office\ndescription: ", skill);
+        foreach (var reference in System.Text.RegularExpressions.Regex.Matches(skill, @"(references/[\w-]+\.md)").Select(m => m.Groups[1].Value))
+        {
+            Assert.Contains("skills/office/" + reference, files.Keys);
+        }
+
+        var folder = Path.Combine(SpecCases.Repository(), "src", "Aiko.Core", "Office", "OfficeSkill");
+        foreach (var path in Skill)
+        {
+            Assert.Equal(File.ReadAllText(Path.Combine(folder, path["skills/office/".Length..])).Replace("\r\n", "\n"), files[path]);
+        }
+    }
+
     [Fact]
     public void The_plugin_brings_the_server_and_the_hook_at_session_start()
     {
         var files = OfficePlugin.Files(Bridge, Home);
 
-        Assert.Equal([".claude-plugin/plugin.json", ".mcp.json", "hooks/hooks.json"], files.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal([".claude-plugin/plugin.json", ".mcp.json", "hooks/hooks.json", .. Skill], files.Keys.Order(StringComparer.Ordinal));
 
         var server = JsonDocument.Parse(files[".mcp.json"]).RootElement.GetProperty("mcpServers").GetProperty("office");
         Assert.Equal(Bridge, server.GetProperty("command").GetString());

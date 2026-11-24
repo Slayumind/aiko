@@ -10,6 +10,10 @@
          repository, and the build carries it into the assembly. A copy typed into the code would
          be one more place to forget on the day the owner makes the real key. -->
     <EmbeddedResource Include="..\..\update-public-key.pem" LogicalName="update-public-key.pem" />
+
+    <!-- The office skill goes with the Office tools in the aiko-office plugin, so an environment
+         with the tools always has the skill, also with the skills of Aiko turned off. -->
+    <EmbeddedResource Include="Office\OfficeSkill\**\*.md" LogicalName="aiko-office/skills/office/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

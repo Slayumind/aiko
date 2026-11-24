@@ -1,5 +1,5 @@
 {
-  "comment": "The form of Office texts the agent tools warn about (D-473), and the card references they read. A title over 50 characters warns. A description warns without a checklist (not for an idea) and with more than two sentences of prose: checklist items, list lines, headings and a 'Links:' line are not prose. A sentence ends with '.', '!', '?' or '…' before a space or the end. A comment warns over 6 non-empty lines or 600 characters. Lengths are UTF-16 units. A reference is 'DECK-number', '#number' or 'number'; the deck is upper-cased, and anything else is null.",
+  "comment": "The form of Office texts the agent tools warn about (D-473), and the card references they read. A title over 50 characters warns. A description warns without a checklist (not for an idea) and with more than two sentences of prose: checklist items, list lines, headings and a 'Links:' line are not prose. A sentence ends with '.', '!', '?' or '…' before a space or the end. A comment warns over 6 non-empty lines or 600 characters. Lengths are UTF-16 units. Release criteria warn when there are fewer than 3 or more than 7, when one uses a word that cannot be checked (works, better, fast, easy; работает, лучше, быстро, удобно) and has no digit, and when one waits for time to pass (within a week, через неделю). A reference is 'DECK-number', '#number' or 'number'; the deck is upper-cased, and anything else is null.",
   "titles": [
     { "title": "Build the agent tools", "warn": false },
     { "title": "12345678901234567890123456789012345678901234567890", "warn": false },
@@ -40,5 +40,16 @@
     { "text": "#0", "deck": null, "number": null },
     { "text": "1AIKO-5", "deck": null, "number": null },
     { "text": "AIKO-5x", "deck": null, "number": null }
+  ],
+  "criteria": [
+    { "criteria": ["Decks open", "Cards open", "Releases open"], "warnings": [] },
+    { "criteria": ["Decks open", "Cards open"], "warnings": ["CriteriaCount"] },
+    { "criteria": ["a", "b", "c", "d", "e", "f", "g", "h"], "warnings": ["CriteriaCount"] },
+    { "criteria": ["The import works", "Cards open", "Decks open"], "warnings": ["VagueCriterion"] },
+    { "criteria": ["Архив открывается быстро", "Карточки видны", "Колоды видны"], "warnings": ["VagueCriterion"] },
+    { "criteria": ["The archive opens faster than 2 s with 1000 cards", "Cards open", "Decks open"], "warnings": [] },
+    { "criteria": ["No crash within a week", "Cards open", "Decks open"], "warnings": ["CalendarCriterion"] },
+    { "criteria": ["Через неделю ошибок нет", "Карточки видны", "Колоды видны"], "warnings": ["CalendarCriterion"] },
+    { "criteria": ["Workspace is clean", "Cards open", "Decks open"], "warnings": [] }
   ]
 }
