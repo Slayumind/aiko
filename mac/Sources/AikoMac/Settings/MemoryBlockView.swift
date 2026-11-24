@@ -361,7 +361,7 @@ private struct MemoryForm: View {
             field($meaning, Strings.memoryMeaningPlaceholder, .meaning).padding(.top, 6)
 
             HStack(spacing: 4) {
-                FlatButton(title: Strings.memorySave, look: .primary, enabled: canSave && fits && hasText) {
+                FlatButton(title: Strings.save, look: .primary, enabled: canSave && fits && hasText) {
                     save(text, meaning)
                 }
                 FlatButton(title: Strings.cancel, look: .ghost, press: cancel)

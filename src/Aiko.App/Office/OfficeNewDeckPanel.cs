@@ -12,9 +12,13 @@ namespace Aiko.App;
 /// The panel "New deck" over the register of decks (D-500, D-508): a name, the kind Product or Area
 /// with its hint (D-471), one of the 52 deck icons and one of the 13 deck colours. The code of the
 /// deck is made from the name by the core; a refusal is said in words under the name.
+///
+/// The same panel edits a deck that is there. Its code stays: the numbers of its cards are made with
+/// it. A product that becomes an area shows its releases as goals, and back.
 sealed class OfficeNewDeckPanel : FloatingPanel
 {
     private readonly OfficeStore _store;
+    private readonly OfficeDeck? _editing;
     private readonly TextBox _name = new();
     private readonly TextBlock _problem = Text("", "TextSmall", "Caution", FontWeights.Normal);
     private readonly TextBlock _hint = Text("", "TextSmall", "QuietText", FontWeights.Normal);
@@ -25,13 +29,22 @@ sealed class OfficeNewDeckPanel : FloatingPanel
     private string _icon = "modules";
     private string _color;
 
-    public OfficeNewDeckPanel(OfficeStore store)
+    public OfficeNewDeckPanel(OfficeStore store, OfficeDeck? editing = null)
     {
         _store = store;
+        _editing = editing;
 
         // A new deck takes the first colour no deck has yet, so decks stay apart from the start.
         var used = store.Office.Decks.Select(d => d.Color).ToHashSet();
         _color = OfficeDecks.Colors.FirstOrDefault(c => !used.Contains(c)) ?? OfficeDecks.Colors[0];
+        if (editing is not null)
+        {
+            _name.Text = editing.Name;
+            _name.CaretIndex = _name.Text.Length;
+            _kind = editing.Kind;
+            _icon = editing.Icon;
+            _color = editing.Color;
+        }
 
         Width = 520;
         HorizontalAlignment = HorizontalAlignment.Center;
@@ -49,10 +62,17 @@ sealed class OfficeNewDeckPanel : FloatingPanel
         _hint.Margin = new Thickness(0, 10, 0, 0);
 
         var body = new StackPanel();
-        body.Children.Add(Text(Strings.OfficeNewDeck, "TextBody", "Ink", FontWeights.Medium));
+        body.Children.Add(Text(editing is null ? Strings.OfficeNewDeck : Strings.OfficeEditDeck, "TextBody", "Ink", FontWeights.Medium));
         body.Children.Add(Label(Strings.OfficeNewDeckName));
         body.Children.Add(_name);
         body.Children.Add(_problem);
+        if (editing is not null)
+        {
+            var code = Text(string.Format(CultureInfo.CurrentCulture, Strings.OfficeEditDeckCode, editing.Code), "TextSmall", "QuietText", FontWeights.Normal);
+            code.TextWrapping = TextWrapping.Wrap;
+            code.Margin = new Thickness(0, 6, 0, 0);
+            body.Children.Add(code);
+        }
         body.Children.Add(Label(Strings.OfficeNewDeckKind));
         body.Children.Add(new PixelBorder
         {
@@ -103,6 +123,12 @@ sealed class OfficeNewDeckPanel : FloatingPanel
 
     private void Create()
     {
+        if (_editing is not null)
+        {
+            Save(_editing);
+            return;
+        }
+
         var name = _name.Text.Trim();
         var code = name.Length == 0 ? "" : OfficeDecks.CodeFor(_store.Office, name) ?? "";
         var deck = new OfficeDeck { Code = code, Name = name, Kind = _kind, Icon = _icon, Color = _color };
@@ -125,6 +151,21 @@ sealed class OfficeNewDeckPanel : FloatingPanel
         Keyboard.Focus(_name);
     }
 
+    private void Save(OfficeDeck deck)
+    {
+        var name = _name.Text.Trim();
+        var result = _store.Change(office => OfficeCards.EditDeck(office, deck.Code, d => d with { Name = name, Kind = _kind, Icon = _icon, Color = _color }));
+        if (result.Done)
+        {
+            Closed?.Invoke();
+            return;
+        }
+
+        _problem.Text = Strings.OfficeNewDeckNoName;
+        _problem.Visibility = Visibility.Visible;
+        Keyboard.Focus(_name);
+    }
+
     private static TextBlock Label(string text)
     {
         var label = Mono(text.ToUpper(CultureInfo.CurrentCulture), "Muted");
@@ -138,7 +179,7 @@ sealed class OfficeNewDeckPanel : FloatingPanel
         var cancel = Flat(Strings.Cancel, () => Closed?.Invoke(), ghost: false);
         cancel.Margin = new Thickness(0, 0, 8, 0);
         row.Children.Add(cancel);
-        row.Children.Add(Flat(Strings.OfficeNewDeckCreate, Create, ghost: false, main: true));
+        row.Children.Add(Flat(_editing is null ? Strings.OfficeNewDeckCreate : Strings.Save, Create, ghost: false, main: true));
         return row;
     }
 
@@ -226,10 +267,9 @@ sealed class OfficeNewDeckPanel : FloatingPanel
     private static void Hover(Button button, Grid face)
     {
         var layer = (UIElement)face.Children[0];
-        var icon = (System.Windows.Shapes.Path)face.Children[1];
+        var icon = (GlyphMark)face.Children[1];
         var ink = new SolidColorBrush(Tokens.Colour("MutedColor"));
-        icon.Fill = ink;
-        icon.Stroke = ink;
+        icon.Brush = ink;
         button.MouseEnter += (_, _) =>
         {
             layer.BeginAnimation(OpacityProperty, Motion.To(1, Motion.Or0(Motion.Hover), Motion.Standard));

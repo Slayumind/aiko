@@ -130,7 +130,7 @@ struct VoiceSectionView: View {
                 .padding(.vertical, 5)
                 .background(Theme.raised)
                 .overlay(Rectangle().strokeBorder(Theme.hairline, lineWidth: 1))
-                FlatButton(title: model.keyMask == nil ? Strings.voiceKeySave : Strings.voiceKeyRemove) {
+                FlatButton(title: model.keyMask == nil ? Strings.save : Strings.voiceKeyRemove) {
                     model.keyAction()
                 }
                 .padding(.leading, 8)

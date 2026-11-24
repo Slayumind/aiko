@@ -52,6 +52,13 @@ static class OfficeSnapshot
             OpenNewDeck(frame, deck);
         }
 
+        // AIKO_TRY_EDIT=1 on a deck opens its panel by the pencil, for a look at the deck edit.
+        if (page == OfficePage.Deck && Environment.GetEnvironmentVariable("AIKO_TRY_EDIT") == "1")
+        {
+            Find<Button>(frame, b => Equals(b.ToolTip, Strings.OfficeEditDeck))?.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            frame.UpdateLayout();
+        }
+
         // AIKO_TRY_SCROLL=<pixels> scrolls the longest list of the screen down, for a look at what
         // stays in place.
         long? scrolled = null;

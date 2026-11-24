@@ -219,7 +219,7 @@ public partial class TerminalPage : UserControl
         KeyMask.Text = stored is null ? "" : VoiceModel.MaskKey(stored);
         KeyMask.Visibility = stored is null ? Visibility.Collapsed : Visibility.Visible;
         KeyBox.Visibility = stored is null ? Visibility.Visible : Visibility.Collapsed;
-        KeyAction.Content = stored is null ? Strings.VoiceKeySave : Strings.VoiceKeyRemove;
+        KeyAction.Content = stored is null ? Strings.Save : Strings.VoiceKeyRemove;
     }
 
     private void OnKeyBoxKey(object sender, KeyEventArgs e)

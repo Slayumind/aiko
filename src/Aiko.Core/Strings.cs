@@ -352,7 +352,7 @@ public static class Strings
             ["MemoryPin"] = ("Pin", "Закрепить"),
             ["MemoryUnpin"] = ("Unpin", "Открепить"),
             ["MemoryEdit"] = ("Edit", "Править"),
-            ["MemorySave"] = ("Save", "Сохранить"),
+            ["Save"] = ("Save", "Сохранить"),
             ["MemoryCount"] = ("{0} of {1}", "{0} из {1}"),
             ["MemoryFactPlaceholder"] = ("The fact, one thought", "Факт, одна мысль"),
             ["MemoryMeaningPlaceholder"] = ("What it changes in the answers (optional)", "Что это меняет в ответах (необязательно)"),
@@ -552,7 +552,6 @@ public static class Strings
             ["VoiceHonest"] = ("This data goes there: the recording of your voice and the names of the folders, branches and files of the sessions where you dictate.", "Туда отправляются данные: запись голоса и имена папок, веток и файлов сессий, в которых ты диктуешь."),
             ["VoiceMicPurpose"] = ("Aiko turns the microphone on only while you dictate. Speech is turned into text locally with Whisper. If you chose OpenAI in the settings, this data goes there: the recording of your voice and the names of the folders, branches and files of the sessions where you dictate.", "Aiko включает микрофон, только пока ты диктуешь. Речь распознаётся локально с помощью Whisper. Если в настройках выбран OpenAI, туда отправляются данные: запись голоса и имена папок, веток и файлов сессий, в которых ты диктуешь."),
             ["VoiceKeyLabel"] = ("Key", "Ключ"),
-            ["VoiceKeySave"] = ("Save", "Сохранить"),
             ["VoiceKeyRemove"] = ("Remove key", "Удалить ключ"),
             ["VoiceKeyBad"] = ("This does not look like an OpenAI key: it starts with sk-.", "Это не похоже на ключ OpenAI: он начинается с sk-."),
             ["VoiceKeyNotSaved"] = ("Windows did not save the key.", "Windows не сохранила ключ."),
@@ -580,6 +579,8 @@ public static class Strings
             ["OfficeNewDeckNoName"] = ("Give the deck a name.", "Дай колоде название."),
             ["OfficeNewDeckBadCode"] = ("This name gives no short code for the deck. Use at least two Latin or Russian letters.", "Из этого названия не выходит короткий код колоды. Нужны хотя бы две латинские или русские буквы."),
             ["OfficeNewDeckCodeTaken"] = ("The code {0} is taken by another deck. Change the name a little.", "Код {0} уже занят другой колодой. Немного измени название."),
+            ["OfficeEditDeck"] = ("Edit the deck", "Изменить колоду"),
+            ["OfficeEditDeckCode"] = ("Code {0} stays: the numbers of the cards are made with it.", "Код {0} не меняется: на нём держатся номера карточек."),
             ["OfficeCloseTip"] = ("Close the Office · Esc", "Закрыть Офис · Esc"),
             ["OfficeFocus"] = ("Focus", "Фокус"),
             ["OfficeRoadmap"] = ("Roadmap", "Роадмап"),
@@ -1662,7 +1663,7 @@ public static class Strings
     public static string MemoryEdit => Get("MemoryEdit");
 
     /// Save
-    public static string MemorySave => Get("MemorySave");
+    public static string Save => Get("Save");
 
     /// {0} of {1}
     public static string MemoryCount => Get("MemoryCount");
@@ -2261,9 +2262,6 @@ public static class Strings
     /// Key
     public static string VoiceKeyLabel => Get("VoiceKeyLabel");
 
-    /// Save
-    public static string VoiceKeySave => Get("VoiceKeySave");
-
     /// Remove key
     public static string VoiceKeyRemove => Get("VoiceKeyRemove");
 
@@ -2344,6 +2342,12 @@ public static class Strings
 
     /// The code {0} is taken by another deck. Change the name a little.
     public static string OfficeNewDeckCodeTaken => Get("OfficeNewDeckCodeTaken");
+
+    /// Edit the deck
+    public static string OfficeEditDeck => Get("OfficeEditDeck");
+
+    /// Code {0} stays: the numbers of the cards are made with it.
+    public static string OfficeEditDeckCode => Get("OfficeEditDeckCode");
 
     /// Close the Office · Esc
     public static string OfficeCloseTip => Get("OfficeCloseTip");

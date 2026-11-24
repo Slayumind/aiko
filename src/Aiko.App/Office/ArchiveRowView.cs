@@ -106,8 +106,8 @@ sealed class ArchiveRowView : ContentControl
         var trashIcon = Glyph.Draw("trash", GlyphSize.Medium, "Muted");
         var trash = Icon(trashIcon);
         trash.ToolTip = Strings.ArchiveDeleteTip;
-        trash.MouseEnter += (_, _) => trashIcon.Fill = trashIcon.Stroke = Tokens.Brush("Destructive");
-        trash.MouseLeave += (_, _) => trashIcon.Fill = trashIcon.Stroke = Tokens.Brush("Muted");
+        trash.MouseEnter += (_, _) => trashIcon.Brush = Tokens.Brush("Destructive");
+        trash.MouseLeave += (_, _) => trashIcon.Brush = Tokens.Brush("Muted");
         trash.Click += (_, _) => _entry?.Owner.AskDelete(card);
         var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
         actions.Children.Add(restore);

@@ -195,7 +195,7 @@ sealed partial class TerminalPanel : UserControl
         // where a click lands and does not reach towards the pills.
         _chevron = BarButton(_chevronMark, Strings.TerminalShowLimits, () => HeaderToggled?.Invoke(), ChevronWidth);
         _search = BarButton(Marks.Line("M4.5,0.5 A4,4 0 1 1 4.49,0.5 Z M7.6,7.6 L11,11"), Strings.TerminalFindConversation, () => PaletteAsked?.Invoke());
-        _office = BarButton(Glyph.Draw("modules", GlyphSize.Medium, "Muted"), Strings.Office, () => OfficeAsked?.Invoke());
+        _office = BarButton(Glyph.Draw("modules", GlyphSize.Small, "Muted"), Strings.Office, () => OfficeAsked?.Invoke());
         ((Grid)_office.Content).Children.Insert(0, _officeLit);
         _gear = BarButton(GearIcon(), Strings.Settings, () => SettingsAsked?.Invoke());
         ((Grid)_gear.Content).Children.Insert(0, _gearLit);
