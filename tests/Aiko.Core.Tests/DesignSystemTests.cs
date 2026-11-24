@@ -47,6 +47,12 @@ public class DesignSystemTests
     public void Text_sizes_come_from_tokens() =>
         NoneMatch(@"FontSize\s*=\s*""?\d", Sources("*.xaml", "*.cs"), Path.Combine("Theme", "Tokens.xaml"));
 
+    /// A context menu wraps any element that is not a menu item or a separator in a row of full
+    /// height: a plain line came with an empty row under it. A line in a menu is MenuLine.
+    [Fact]
+    public void A_line_in_a_menu_is_a_separator() =>
+        NoneMatch(@"\.Items\.Add\((OfficeParts\.ListLine|new Rule)\b", Sources("*.cs"));
+
     [Fact]
     public void Corners_are_never_rounded() =>
         NoneMatch("CornerRadius", Sources("*.xaml", "*.cs"));
