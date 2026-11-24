@@ -100,7 +100,7 @@ extension NSBezierPath {
 struct PathMark: View {
     let data: String
     let box: CGSize
-    var lineWidth: CGFloat = 1.4
+    var lineWidth: CGFloat = Theme.iconLine
     var tone: Color = Theme.muted
 
     var body: some View {

@@ -76,6 +76,9 @@ struct OfficeRoadmapView: View {
                     DragColumn(index: index, last: index == 2, drag: drag) {
                         head(words[index].0, words[index].1, count: shown[index].count)
                     } rows: {
+                        if shown[index].isEmpty {
+                            EmptyColumnLine()
+                        }
                         ForEach(shown[index], id: \.number) { release in
                             let place = OfficeRoadmapModel.order[index] == .later ? all[index].firstIndex(of: release).map { $0 + 1 } : nil
                             DragRow(column: index, line: ColumnLine(key: "release:\(release.number)", id: release.number), movable: true,
@@ -103,7 +106,7 @@ struct OfficeRoadmapView: View {
     /// "this month · November · promise" and the number of releases on the right.
     private func head(_ when: String, _ kind: String, count: Int) -> some View {
         HStack(spacing: 8) {
-            (Text(when).foregroundColor(Theme.muted) + Text(" · " + kind).foregroundColor(Theme.quietText))
+            (Text(OfficeLook.head(when)).foregroundColor(Theme.muted) + Text(" · " + kind).foregroundColor(Theme.quietText))
                 .font(Theme.mono(Theme.textTiny))
                 .lineLimit(1)
                 .truncationMode(.tail)
@@ -127,9 +130,7 @@ struct ReleaseFace: View {
         HStack(alignment: .top, spacing: 8) {
             DeckMark(deck: deck)
             VStack(alignment: .leading, spacing: 0) {
-                OfficeLook.wrappedWithChip(release.name, chip: deck?.kind == .area ? Strings.officeGoal : nil, tone: Theme.ink)
-                    .lineSpacing(3)
-                    .fixedSize(horizontal: false, vertical: true)
+                ChipTitle(title: release.name, chip: deck?.kind == .area ? Strings.officeGoal : nil)
                 OfficeLook.tiny(sub(deck), Theme.quietText)
                     .lineLimit(1)
                     .truncationMode(.tail)

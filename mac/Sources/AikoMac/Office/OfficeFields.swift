@@ -22,10 +22,11 @@ struct BareField: View {
     @FocusState private var focused: Bool
 
     var body: some View {
-        TextField("", text: $text, prompt: Text(placeholder).foregroundColor(Theme.quietText), axis: .vertical)
+        TextField("", text: $text, axis: .vertical)
             .textFieldStyle(.plain)
             .font(Theme.mono(size, weight: weight))
             .foregroundStyle(tone)
+            .officeEntry(placeholder, empty: text.isEmpty, size: size, weight: weight)
             // 2 in from the text around it, as the words of a text box on Windows.
             .padding(.leading, 2)
             .focused($focused)
@@ -44,6 +45,35 @@ struct BareField: View {
             save(trimmed)
         }
         focused = false
+    }
+}
+
+extension View {
+    /// The look of every Office field: the placeholder in QuietText as a Text of its
+    /// own over the empty field, as Placeholder on Windows. The prompt of a
+    /// TextField took the grey of the system, #474747, not our colour.
+    func officeEntry(_ placeholder: String, empty: Bool, size: CGFloat, weight: Font.Weight = .regular) -> some View {
+        overlay(alignment: .topLeading) {
+            if empty && !placeholder.isEmpty {
+                Text(placeholder)
+                    .font(Theme.mono(size, weight: weight))
+                    .foregroundStyle(Theme.quietText)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+}
+
+/// A window whose fields show the caret in Ink, as CaretBrush = Ink on Windows. SwiftUI types
+/// through a field editor of its own that it makes when a field takes the keyboard, so the colour
+/// is given each time a text view becomes the first responder. Without it the caret was the blue
+/// of the system.
+class InkCaretWindow: NSWindow {
+    override func makeFirstResponder(_ responder: NSResponder?) -> Bool {
+        let taken = super.makeFirstResponder(responder)
+        (firstResponder as? NSTextView)?.insertionPointColor = Theme.nsInk
+        return taken
     }
 }
 
@@ -169,9 +199,7 @@ struct PropertyChip: View {
                 .padding(.leading, icon == nil ? 6 : 4)
         }
         .lineLimit(1)
-        .padding(.horizontal, 6)
-        .frame(height: 18)
-        .background(Theme.raised)
+        .officeChipFace()
         .overlay(Theme.hoverLayer.opacity(hovering ? 1 : 0))
         .contentShape(Rectangle())
         .onHover { hovering = $0 && choices != nil }
@@ -206,9 +234,10 @@ struct TickRow: View {
                 .padding(.trailing, 3)
         }
         .font(Theme.mono(Theme.textBody))
-        .padding(.leading, 6)
         .padding(.vertical, 1)
-        .background(Theme.raised.opacity(hovering ? 1 : 0))
+        // The text stands under its section label; the light of the mouse reaches 6 into the
+        // margin, as on Windows (D-518).
+        .background(Theme.raised.opacity(hovering ? 1 : 0).padding(.leading, -6))
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
         .onTapGesture(perform: tick)
@@ -226,9 +255,10 @@ struct NewTickRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
             Text("[ ] ").foregroundStyle(Theme.quietText)
-            TextField("", text: $text, prompt: Text(hint).foregroundColor(Theme.quietText))
+            TextField("", text: $text)
                 .textFieldStyle(.plain)
                 .foregroundStyle(Theme.ink)
+                .officeEntry(hint, empty: text.isEmpty, size: Theme.textBody)
                 .onSubmit {
                     guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
                     let line = text
@@ -238,7 +268,6 @@ struct NewTickRow: View {
                 .onExitCommand { text = "" }
         }
         .font(Theme.mono(Theme.textBody))
-        .padding(.leading, 6)
         .padding(.vertical, 1)
     }
 }
@@ -250,12 +279,22 @@ struct OfficeQuestion {
     let body: String
     let yes: String
     let answered: () -> Void
+
+    /// How far the panel stands from the top of a document window.
+    static let documentTop: CGFloat = 120
+
+    /// How far the panel stands from the top of the Office in the main window.
+    static let mainTop: CGFloat = 160
 }
 
 extension View {
     /// The question over the page while it is asked. A click beside the panel goes nowhere: the
     /// question waits for its answer, Cancel or Esc.
-    func officeQuestion(_ question: OfficeQuestion?, cancel: @escaping () -> Void) -> some View {
+    ///
+    /// One rule on both platforms: the panel stands 120 from the top in a document window (card,
+    /// release) and 160 in the main window, as the approved mockup of the archive.
+    func officeQuestion(_ question: OfficeQuestion?, top: CGFloat = OfficeQuestion.documentTop,
+                        cancel: @escaping () -> Void) -> some View {
         overlay(alignment: .top) {
             if let question {
                 ZStack(alignment: .top) {
@@ -271,15 +310,15 @@ extension View {
                             .padding(.top, 10)
                         HStack(spacing: 8) {
                             Spacer()
-                            FlatButton(title: Strings.cancel, press: cancel)
-                            FlatButton(title: question.yes, look: .danger, press: question.answered)
+                            WindowButton(title: Strings.cancel, press: cancel)
+                            WindowButton(title: question.yes, look: .danger, press: question.answered)
                         }
                         .padding(.top, 16)
                     }
                     .padding(EdgeInsets(top: 18, leading: 20, bottom: 16, trailing: 20))
                     .frame(width: 420)
                     .floatingPanel()
-                    .padding(.top, 120)
+                    .padding(.top, top)
                 }
                 .onExitCommand(perform: cancel)
             }

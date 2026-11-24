@@ -147,10 +147,11 @@ struct DraftField: View {
     @FocusState private var focused: Bool
 
     var body: some View {
-        TextField("", text: $text, prompt: Text(placeholder).foregroundColor(Theme.quietText), axis: .vertical)
+        TextField("", text: $text, axis: .vertical)
             .textFieldStyle(.plain)
             .font(Theme.mono(size, weight: weight))
             .foregroundStyle(tone)
+            .officeEntry(placeholder, empty: text.isEmpty, size: size, weight: weight)
             // 2 in from the text around it, as the words of a text box on Windows.
             .padding(.leading, 2)
             .focused($focused)
@@ -185,10 +186,11 @@ struct CommentField: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
-            TextField("", text: $text, prompt: Text(Strings.officeCommentField).foregroundColor(Theme.quietText), axis: .vertical)
+            TextField("", text: $text, axis: .vertical)
                 .textFieldStyle(.plain)
                 .font(Theme.mono(Theme.textBody))
                 .foregroundStyle(Theme.ink)
+                .officeEntry(Strings.officeCommentField, empty: text.isEmpty, size: Theme.textBody)
                 .onSubmit(sendText)
                 .onExitCommand { text = "" }
                 .padding(.top, 1)

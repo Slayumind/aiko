@@ -213,7 +213,7 @@ private struct AddSecondSlot: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            PathMark(data: PathMark.plus, box: CGSize(width: 10, height: 10), lineWidth: 1.5)
+            PathMark(data: PathMark.plus, box: CGSize(width: 10, height: 10), lineWidth: Theme.iconLine)
             Text(Strings.addSecondEnvironment)
                 .font(Theme.mono(Theme.textSmall))
                 .foregroundStyle(hovering ? Theme.ink : Theme.muted)
@@ -226,7 +226,7 @@ private struct AddSecondSlot: View {
         .hoverLayer(hovering)
         .overlay(
             Rectangle()
-                .strokeBorder(Theme.hairline, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+                .strokeBorder(Theme.hairline, style: StrokeStyle(lineWidth: Theme.iconLine, dash: [4, 3])))
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
         .onTapGesture(perform: press)

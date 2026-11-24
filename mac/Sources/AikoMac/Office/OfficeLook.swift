@@ -64,10 +64,18 @@ struct OfficeChip: View {
             .font(Theme.mono(Theme.textTiny))
             .foregroundStyle(Theme.ink)
             .lineLimit(1)
-            .padding(.horizontal, 6)
+            .officeChipFace()
+            .fixedSize()
+    }
+}
+
+extension View {
+    /// The face of every chip (D-494), the style Chip of Windows: 6 inside on both sides, 18 high,
+    /// on the Raised ground, no line. A chip of a value and a chip of a property both wear it.
+    func officeChipFace() -> some View {
+        padding(.horizontal, 6)
             .frame(height: 18)
             .background(Theme.raised)
-            .fixedSize()
     }
 }
 
