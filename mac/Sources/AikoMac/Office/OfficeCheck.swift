@@ -9,8 +9,9 @@ import SwiftUI
 ///
 /// What: decks, newdeck, deck (AIKO_TRY_DECK, AIKO_TRY_EDIT=1 opens the pencil's panel,
 /// AIKO_TRY_DRAG=<card>,<dx>,<dy> holds a card in the air), parts (the shared parts of the document
-/// windows), the screens of OfficeScreensCheck (focus, roadmap, archive, timing, line), or nothing
-/// for the run with the mouse, which changes the copy and writes what it saw.
+/// windows), card, release, newrelease and documents (OfficeDocumentCheck), the screens of
+/// OfficeScreensCheck (focus, roadmap, archive, timing, line), or nothing for the run with the
+/// mouse, which changes the copy and writes what it saw.
 /// AIKO_TRY_SECONDS holds a picture on screen.
 @MainActor
 enum OfficeCheck {
@@ -49,6 +50,12 @@ enum OfficeCheck {
                 PartsWindow.show(over: host.window)
             case let screen? where OfficeScreensCheck.shown.contains(screen):
                 await OfficeScreensCheck.show(host, screen, variables)
+            case "card", "release", "newrelease":
+                await OfficeDocumentCheck.show(host, what ?? "", variables)
+            case "documents":
+                await OfficeDocumentCheck.run(host, folder: folder)
+                NSApp.terminate(nil)
+                return
             default:
                 await withTheMouse(host, deck: deck, folder: folder)
                 NSApp.terminate(nil)

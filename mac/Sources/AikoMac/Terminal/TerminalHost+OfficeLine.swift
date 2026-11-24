@@ -33,35 +33,6 @@ extension TerminalHost {
         state.officeLine = nil
     }
 
-    /// The new session of a card or a release works on it from its first message (D-481, D-497).
-    /// The session is linked in the Office of the chosen environment.
-    func linkNewSession(_ session: String, _ link: (OfficeData, String) -> OfficeResult) {
-        watchedOffice()?.change { link($0, session) }
-        showOfficeLine()
-    }
-
-    /// A session for a card starts in the first folder of its deck, or in the Office folder when the
-    /// deck has none, and works on the card (D-481).
-    func startForCard(_ store: OfficeStore, _ number: Int) {
-        guard let card = store.office.findCard(number) else { return }
-        let folder = store.office.findDeck(card.deck)?.folders.first ?? store.folder
-        closeOffice()
-        let session = start(in: folder, kind: .claude)
-        linkNewSession(session) { OfficeSessions.linkToCard($0, $1, number, OfficeStore.now) }
-    }
-
-    /// A session for a release starts where a session for its cards would, and its first message
-    /// asks the agent to take the next card of the release (D-497, D-515).
-    func startForRelease(_ store: OfficeStore, _ number: Int) {
-        guard let release = store.office.findRelease(number) else { return }
-        let deck = store.office.findDeck(release.deck)
-        let folder = deck?.folders.first ?? store.folder
-        let prompt = Strings.format(Strings.officeReleaseSessionPrompt, release.name, deck?.code ?? release.deck)
-        closeOffice()
-        let session = start(in: folder, kind: .claude, prompt: prompt)
-        linkNewSession(session) { OfficeSessions.linkToRelease($0, $1, number, OfficeStore.now) }
-    }
-
     /// The Office of the chosen environment, watched while the window is open. A link of a session
     /// that is no longer in the list goes when the watch starts.
     private func watchedOffice() -> OfficeStore? {

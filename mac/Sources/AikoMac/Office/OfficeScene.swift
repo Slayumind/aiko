@@ -60,8 +60,12 @@ final class OfficeScene: ObservableObject {
     /// A release or a goal is to be opened in its own window (D-515).
     var onReleaseAsked: ((Int) -> Void)?
 
-    /// A new release is to be made in its window, in the deck of the filter or in none (D-515).
+    /// A new release is to be made in its own window, in a deck or in one chosen there (D-515).
     var onNewReleaseAsked: ((String?) -> Void)?
+
+    /// A session is to start for a card (D-481) or for a release (D-515).
+    var onSessionAsked: ((Int) -> Void)?
+    var onReleaseSessionAsked: ((Int) -> Void)?
 
     /// A session is to plan the day with the agent in the Office folder (D-484).
     var onPlanDayAsked: (() -> Void)?
@@ -116,8 +120,17 @@ final class OfficeScene: ObservableObject {
         onReleaseAsked?(number)
     }
 
-    func newRelease(_ deck: String?) {
+    /// The window of a new release: the "+" of the roadmap gives its deck, or nil to choose one.
+    func newRelease(deck: String?) {
         onNewReleaseAsked?(deck)
+    }
+
+    func startSession(_ card: Int) {
+        onSessionAsked?(card)
+    }
+
+    func startReleaseSession(_ release: Int) {
+        onReleaseSessionAsked?(release)
     }
 
     func planDay() {

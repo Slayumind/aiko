@@ -3,46 +3,32 @@ import Testing
 
 @testable import AikoKit
 
-/// The rules behind Focus and the Roadmap on the Mac: the days and months in the words of the
-/// window, as .NET writes them on Windows, and the arithmetic of dragging a row between columns,
-/// which Windows keeps in ColumnDrag.cs.
+/// The rules behind Focus, the Roadmap and the archive on the Mac: the days and months in the words
+/// of the window, as .NET writes them on Windows, and the arithmetic of dragging a row between
+/// columns, which Windows keeps in ColumnDrag.cs.
 struct OfficeScreensTests {
     static let tuesday = DateOnly(2026, 11, 24)
 
     // ---- days and months ----
 
     @Test
-    func aDayNextToItsNumberTakesTheGenitiveInRussian() {
-        #expect(OfficeDates.format(Self.tuesday, "ddd, d MMMM", .russian) == "вт, 24 ноября")
-        #expect(OfficeDates.format(Self.tuesday, "ddd, MMMM d", .english) == "Tue, November 24")
+    func aDayOfFocusHasItsWeekdayInLowerCaseInRussian() {
+        #expect(OfficeCalendar.weekdayDayMonth(Self.tuesday, russian: true) == "вт, 24 ноября")
+        #expect(OfficeCalendar.weekdayDayMonth(Self.tuesday, russian: false) == "Tue, November 24")
+        #expect(OfficeCalendar.weekday(DateOnly(2026, 11, 29), russian: true) == "вс")
     }
 
     @Test
-    func aMonthAloneIsInTheNominative() {
-        #expect(OfficeDates.format(Self.tuesday, "MMMM", .russian) == "ноябрь")
-        #expect(OfficeDates.format(Self.tuesday, "MMMM yyyy", .russian) == "ноябрь 2026")
-        #expect(OfficeDates.format(Self.tuesday, "MMMM", .english) == "November")
+    func aMonthOfTheArchiveIsInTheNominative() {
+        #expect(OfficeCalendar.monthYear(Self.tuesday, russian: true) == "ноябрь 2026")
+        #expect(OfficeCalendar.monthYear(Self.tuesday, russian: false) == "November 2026")
     }
 
     @Test
     func theShortDayOfTheArchive() {
-        #expect(OfficeDates.format(DateOnly(2026, 10, 3), "dd.MM", .russian) == "03.10")
-        #expect(OfficeDates.format(DateOnly(2026, 10, 3), "MMM d", .english) == "Oct 3")
-    }
-
-    @Test
-    func aTextOfStringsTakesItsWordsAndDays() {
-        let text = "{0} · {1:ddd, d MMMM}"
-        #expect(OfficeDates.fill(text, [.text("обещание"), .day(Self.tuesday)], .russian) == "обещание · вт, 24 ноября")
-        #expect(OfficeDates.fill("{0} of {1}", [.text("3")], .english) == "3 of {1}")
-    }
-
-    @Test
-    func aMonthOfTheRoadmapHasBothForms() {
-        #expect(OfficeDates.monthName("2026-10", genitive: true, .russian) == "октября")
-        #expect(OfficeDates.monthName("2026-10", genitive: false, .russian) == "октябрь")
-        #expect(OfficeDates.monthName("2026-10", genitive: true, .english) == "October")
-        #expect(OfficeDates.monthName("later", genitive: true, .english) == "later")
+        #expect(OfficeCalendar.shortDay(DateOnly(2026, 10, 3), russian: true) == "03.10")
+        #expect(OfficeCalendar.shortDay(DateOnly(2026, 12, 24), russian: true) == "24.12")
+        #expect(OfficeCalendar.shortDay(DateOnly(2026, 10, 3), russian: false) == "Oct 3")
     }
 
     // ---- the drag between columns ----

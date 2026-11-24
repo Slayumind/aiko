@@ -184,16 +184,17 @@ enum OfficeScreensCheck {
             check("the copy has two archived cards", false)
         }
 
-        // A new session of a card: its line follows it. The folder of the session is not there, so
-        // nothing starts.
-        if let card = host.office?.store.office.cards.first(where: { $0.status != .done }) {
-            let missing = (NSTemporaryDirectory() as NSString).appendingPathComponent("aiko-try-office-\(UUID().uuidString)")
-            let session = host.startForCheck(in: missing, kind: .claude) ?? ""
-            host.linkNewSession(session) { OfficeSessions.linkToCard($0, $1, card.number, OfficeStore.now) }
-            check("a new session of a card has its line at the terminal", host.state.officeLine?.line.card == card.number
-                || host.state.officeLine?.line.release == card.release)
+        // A new session of a card: its line follows it. The folders of the decks of the copy are
+        // not on this Mac, so nothing starts.
+        if let scene = host.office, let card = scene.store.office.cards.first(where: {
+               $0.status != .done && $0.release == nil && OfficeSessions.holderOf(scene.store.office, $0.number) == nil
+           }) {
+            scene.startSession(card.number)
+            try? await Task.sleep(for: .seconds(1))
+            check("a new session of a card has its line at the terminal",
+                  host.state.officeLine?.line.card == card.number)
             host.state.onOfficeLineUnlink?()
-            try? await Task.sleep(for: .milliseconds(300))
+            try? await Task.sleep(for: .milliseconds(500))
             check("the cross unlinks the session", host.state.officeLine == nil)
         }
     }

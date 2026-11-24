@@ -194,7 +194,7 @@ struct EnvironmentPageView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 VStack(alignment: .leading, spacing: 0) {
-                    if let office = EnvironmentOfficeBlock.folderForCheck ?? environment.officeFolder {
+                    if let office = officeFolder(environment) {
                         EnvironmentOfficeBlock(state: state, environment: environment, folder: office)
                             .id(office)
                     }
@@ -214,7 +214,7 @@ struct EnvironmentPageView: View {
                 needCommands.padding(.bottom, 8)
             }
         }
-        if let office = EnvironmentOfficeBlock.folderForCheck ?? environment.officeFolder {
+        if let office = officeFolder(environment) {
             OfficeFolderRow(path: shortPath(office)).padding(.bottom, 4)
         }
         if two {
@@ -222,7 +222,7 @@ struct EnvironmentPageView: View {
                 ForEach(others(environment), id: \.self) { path in
                     folderRow(path)
                 }
-                if others(environment).isEmpty && environment.officeFolder == nil {
+                if others(environment).isEmpty && officeFolder(environment) == nil {
                     Control.rowHint(Strings.noneBound).padding(.bottom, 2)
                 }
             }
@@ -271,10 +271,15 @@ struct EnvironmentPageView: View {
         .background(Theme.hoverLayer)
     }
 
+    /// The Office folder of the environment, or the copy a self test shows instead.
+    private func officeFolder(_ environment: AikoEnvironment) -> String? {
+        EnvironmentOfficeBlock.folderForCheck ?? environment.officeFolder
+    }
+
     /// The bound folders other than the Office folder, by name.
     private func others(_ environment: AikoEnvironment) -> [String] {
         environment.projectFolders
-            .filter { folder in environment.officeFolder.map { !RealClaude.sameFolder(folder, $0) } ?? true }
+            .filter { folder in officeFolder(environment).map { !RealClaude.sameFolder(folder, $0) } ?? true }
             .sorted { $0.caseInsensitiveCompare($1) == .orderedAscending }
     }
 

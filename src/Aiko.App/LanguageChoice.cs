@@ -27,4 +27,12 @@ static class LanguageChoice
         // Dates and numbers stay with Windows on purpose. Somebody reading Aiko in English on a
         // Russian computer still wants their own clock, and the card is full of times.
     }
+
+    /// The culture of the words of the window. A month written as a word goes with it, not with
+    /// Windows: "again in the week of ноября 30" was an English sentence with Russian months.
+    public static CultureInfo Words => Strings.Language == StringLanguage.Russian ? Russian : English;
+
+    private static readonly CultureInfo Russian = new("ru-RU");
+
+    private static readonly CultureInfo English = new("en-US");
 }

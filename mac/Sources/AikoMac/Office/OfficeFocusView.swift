@@ -154,12 +154,12 @@ struct OfficeFocusView: View {
                 column(0, lines, office) { todayHead(office, today) }
                 column(1, lines, office) {
                     head(Strings.officeTomorrow,
-                         OfficeLook.dated(Strings.officeFocusDay, .text(Strings.officeForecast), .day(today.addingDays(1))),
+                         OfficeCalendar.fill(Strings.officeFocusDay, [Strings.officeForecast, OfficeCalendar.weekdayDayMonth(today.addingDays(1), russian: OfficeLook.russian)]),
                          count: OfficeDay.list(office, .tomorrow).count)
                 }
                 column(2, lines, office) {
                     head(Strings.officeLaterThisWeek,
-                         OfficeLook.dated(Strings.officeFocusUntil, .text(Strings.officeIntent), .day(OfficeDay.weekStart(today).addingDays(6))),
+                         OfficeCalendar.fill(Strings.officeFocusUntil, [Strings.officeIntent, OfficeCalendar.weekdayDayMonth(OfficeDay.weekStart(today).addingDays(6), russian: OfficeLook.russian)]),
                          count: OfficeDay.list(office, .week).count)
                 }
             }
@@ -237,7 +237,7 @@ struct OfficeFocusView: View {
 
     private func todayHead(_ office: OfficeData, _ today: DateOnly) -> some View {
         let load = model.dayLoad(office)
-        return head(Strings.officeToday, OfficeLook.dated(Strings.officeFocusDay, .text(Strings.officePromise), .day(today)), count: nil) {
+        return head(Strings.officeToday, OfficeCalendar.fill(Strings.officeFocusDay, [Strings.officePromise, OfficeCalendar.weekdayDayMonth(today, russian: OfficeLook.russian)]), count: nil) {
             OfficeLook.tiny(Strings.format(Strings.officeFocusCount, load.done, load.taken, load.norm), load.over ? Theme.caution : Theme.quietText)
                 .padding(.top, 6)
             if load.hasOthers {

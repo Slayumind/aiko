@@ -62,17 +62,14 @@ struct OfficeRoadmapView: View {
         let today = OfficeStore.today
         let all = model.columns(office)
         let shown = model.shown(office)
-        let words = [
-            (OfficeLook.dated(Strings.officeThisMonth, .day(today)), Strings.officePromise),
-            (OfficeLook.dated(Strings.officeNextMonth, .day(today.addingMonths(1))), Strings.officeForecast),
-            (Strings.officeLater, Strings.officeIntent),
-        ]
+        let words = zip(OfficeRoadmapModel.order, [Strings.officePromise, Strings.officeForecast, Strings.officeIntent])
+            .map { (DocumentWords.column($0, today), $1) }
         VStack(spacing: 0) {
             OfficeBar {
                 OfficeCrumb(scene: model.scene, icon: { Glyph("flag", .medium, Theme.ink) }, name: Strings.officeRoadmap)
             } actions: {
                 DeckFilter(office: office, deck: $model.deck).padding(.trailing, 6)
-                OfficeAction(icon: "plus", tip: Strings.officeNewRelease) { model.scene?.newRelease(office.findDeck(model.deck)?.code) }
+                OfficeAction(icon: "plus", tip: Strings.officeNewRelease) { model.scene?.newRelease(deck: office.findDeck(model.deck)?.code) }
             }
             ShareColumns(shares: [1, 1, 1]) {
                 ForEach(0..<3, id: \.self) { index in
@@ -136,7 +133,9 @@ struct ReleaseFace: View {
                 OfficeLook.tiny(sub(deck), Theme.quietText)
                     .lineLimit(1)
                     .truncationMode(.tail)
-                MovedMark(release: release, today: today)
+                if let moved = DocumentWords.movedFrom(release, today) {
+                    MovedMark(words: moved, tip: release.moves.isEmpty ? "" : DocumentWords.moves(release))
+                }
             }
         }
         .padding(EdgeInsets(top: 7, leading: 16, bottom: 7, trailing: 16))

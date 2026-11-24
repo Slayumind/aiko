@@ -7,13 +7,15 @@ import SwiftUI
 /// OfficeFields.cs.
 
 /// A text field without a frame that looks like the text around it. It saves on Enter and when it
-/// loses the keyboard, and goes back to the saved text on Esc; an empty text is not saved.
+/// loses the keyboard, and goes back to the saved text on Esc; an empty text is not saved unless
+/// emptyAllowed, as for the words of a description. Option+Return starts a new line.
 struct BareField: View {
     let saved: String
     var size = Theme.textBody
     var tone = Theme.ink
     var weight = Font.Weight.regular
     var placeholder = ""
+    var emptyAllowed = false
     let save: (String) -> Void
 
     @State private var text = ""
@@ -24,6 +26,8 @@ struct BareField: View {
             .textFieldStyle(.plain)
             .font(Theme.mono(size, weight: weight))
             .foregroundStyle(tone)
+            // 2 in from the text around it, as the words of a text box on Windows.
+            .padding(.leading, 2)
             .focused($focused)
             .onAppear { text = saved }
             .onChange(of: saved) { _, now in if !focused { text = now } }
@@ -34,7 +38,7 @@ struct BareField: View {
 
     private func finish() {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        if trimmed.isEmpty {
+        if trimmed.isEmpty && !emptyAllowed {
             text = saved
         } else if trimmed != saved {
             save(trimmed)
@@ -50,6 +54,9 @@ struct OfficeChoice: Identifiable {
     let text: String
     let chosen: Bool?
     var tip = ""
+
+    /// A line above the row parts it from the choices before it, as "skip this time" of a repeat.
+    var lineAbove = false
     let pick: () -> Void
 
     /// The words of a row are its name: no two rows of one list say the same.
@@ -89,6 +96,9 @@ extension View {
                             .onTapGesture { float.close() }
                         VStack(alignment: .leading, spacing: 0) {
                             ForEach(float.choices) { choice in
+                                if choice.lineAbove {
+                                    Rule().padding(.vertical, 4)
+                                }
                                 FloatRow(choice: choice) { float.close() }
                             }
                         }

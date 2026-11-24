@@ -209,9 +209,21 @@ sealed class OfficeCardPage : Grid, IOfficePage
             var none = area ? Strings.OfficeChipNoGoal : Strings.OfficeChipNoRelease;
             chips.Children.Add(Chip(area ? Strings.OfficeGoal : Strings.OfficeChipRelease, release?.Name ?? none, quiet: release is null, null, chip =>
             {
-                var rows = OfficeReleases.Roadmap(office, deck.Code, OfficeStore.Today)
-                    .Select(x => OfficeParts.ChoiceRow(x.Name, card.Release == x.Number, () => Do(o => OfficeCards.SetRelease(o, _number, x.Number, OfficeActor.Owner))))
-                    .ToList();
+                var rows = new List<UIElement>();
+
+                // The release of the card opens in its own window from here (D-515).
+                if (release is not null)
+                {
+                    rows.Add(OfficeParts.ChoiceRow(string.Format(OfficeLook.Culture, Strings.OfficeOpenRelease, release.Name), null, () =>
+                    {
+                        CloseList();
+                        _scene.OpenRelease(release.Number);
+                    }));
+                    rows.Add(OfficeParts.ListLine());
+                }
+
+                rows.AddRange(OfficeReleases.Roadmap(office, deck.Code, OfficeStore.Today)
+                    .Select(x => OfficeParts.ChoiceRow(x.Name, card.Release == x.Number, () => Do(o => OfficeCards.SetRelease(o, _number, x.Number, OfficeActor.Owner)))));
                 rows.Add(OfficeParts.ChoiceRow(none, card.Release is null, () => Do(o => OfficeCards.SetRelease(o, _number, null, OfficeActor.Owner))));
                 return [.. rows];
             }));
@@ -287,7 +299,7 @@ sealed class OfficeCardPage : Grid, IOfficePage
             return null;
         }
 
-        var culture = CultureInfo.CurrentCulture;
+        var culture = LanguageChoice.Words;
         var day = Strings.Language == StringLanguage.Russian ? "d MMMM" : "MMMM d";
         var words = card.Repeat == CardRepeat.Daily
             ? string.Format(culture, Strings.OfficeRepeatAgainDay, on.ToString(day, culture))

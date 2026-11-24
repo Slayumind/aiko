@@ -2,17 +2,9 @@ import AikoKit
 import SwiftUI
 
 /// What Focus, the Roadmap and the archive show the same way as on Windows: a title that wraps
-/// with the chip after its last word, the type under a card, the moved mark of a release, and the
-/// days and months in the words of the window.
+/// with the chip after its last word, the type under a card and the count of cards in words.
 extension OfficeLook {
-    /// A text of strings.json with its words and days filled in the language of the window.
-    static func dated(_ text: String, _ values: DatedValue...) -> String {
-        OfficeDates.fill(text, values, Strings.language)
-    }
-
-    static func day(_ day: DateOnly, _ pattern: String) -> String {
-        OfficeDates.format(day, pattern, Strings.language)
-    }
+    static var russian: Bool { Strings.language == .russian }
 
     /// "48 карточек", "1 card": the Russian forms count by the last digits (21 карточка).
     static func cards(_ count: Int) -> String {
@@ -61,42 +53,6 @@ extension OfficeLook {
         case .task: EmptyView()
         case .blocker: BlockerMark(word: Strings.officeTypeBlocker)
         default: tiny(typeWord(type), Theme.quietText)
-        }
-    }
-
-    /// The month of a release that was a promise of a month that is over, or the month the owner
-    /// last moved it from; nil when it never moved.
-    static func movedFrom(_ release: OfficeRelease, _ today: DateOnly) -> String? {
-        OfficeReleases.isOverdue(release, today) ? release.month : release.moves.last?.from
-    }
-
-    /// Every move of a release, one a line, for the tip of the moved mark.
-    static func moves(_ release: OfficeRelease) -> String {
-        release.moves.map { move in
-            let from = OfficeDates.monthName(move.from, genitive: true, Strings.language)
-            if let to = move.to {
-                return dated(Strings.officeMove, .text(from), .text(OfficeDates.monthName(to, genitive: false, Strings.language)), .day(move.on))
-            }
-            return dated(Strings.officeMoveLater, .text(from), .day(move.on))
-        }.joined(separator: "\n")
-    }
-}
-
-/// "moved from October" in Caution with the clock mark; its tip holds every move.
-struct MovedMark: View {
-    let release: OfficeRelease
-    let today: DateOnly
-
-    var body: some View {
-        if let from = OfficeLook.movedFrom(release, today) {
-            HStack(spacing: 5) {
-                Glyph("pending", .small, Theme.caution)
-                OfficeLook.tiny(
-                    Strings.format(Strings.officeMovedFrom, OfficeDates.monthName(from, genitive: true, Strings.language)),
-                    Theme.caution)
-            }
-            .padding(.top, 2)
-            .tip(release.moves.isEmpty ? "" : OfficeLook.moves(release))
         }
     }
 }

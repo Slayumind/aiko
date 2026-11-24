@@ -150,12 +150,12 @@ struct EnvironmentOfficeBlock: View {
     /// "today, 09:00", "yesterday, 9:00 am", "21 ноября, 09:00": the day of the copy and the time it
     /// was made.
     private func label(_ backup: OfficeBackup) -> String {
-        let russian = Strings.language == .russian
+        let russian = OfficeLook.russian
         let time = OfficeDisk.madeAt(store.folder, backup).map { made in
-            let clock = DateFormatter()
-            clock.locale = OfficeDates.locale(Strings.language)
-            clock.dateFormat = russian ? "HH:mm" : "h:mm a"
-            return clock.string(from: made).lowercased()
+            let at = OfficeMoment(
+                ticks: Int64(made.timeIntervalSince1970 * Double(OfficeMoment.ticksPerSecond)),
+                offsetMinutes: TimeZone.current.secondsFromGMT(for: made) / 60)
+            return OfficeCalendar.time(at, on: at, russian: russian).lowercased()
         }
 
         let today = OfficeStore.today
@@ -165,7 +165,7 @@ struct EnvironmentOfficeBlock: View {
                 ?? Strings.format(day, "").trimmingCharacters(in: CharacterSet(charactersIn: ", "))
         }
 
-        let date = OfficeLook.day(backup.day, russian ? "d MMMM" : "MMMM d")
+        let date = OfficeCalendar.dayMonth(backup.day, russian: russian)
         return time.map { date + ", " + $0 } ?? date
     }
 
