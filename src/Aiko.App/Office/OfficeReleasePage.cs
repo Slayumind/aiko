@@ -157,7 +157,7 @@ sealed class OfficeReleasePage : Grid, IOfficePage
         _newCardRow = NewCardRow();
         _buttons = Buttons();
 
-        var body = new StackPanel { Margin = new Thickness(22, 18, 22, 18) };
+        var body = new StackPanel { Margin = new Thickness(OfficeParts.Gutter, 18, OfficeParts.Gutter, 18) };
         body.Children.Add(OfficeFields.Placeholder(_title, Area ? Strings.OfficeGoalName : Strings.OfficeReleaseName));
         foreach (var part in new[] { _chips, _note, OfficeFields.Placeholder(_goal, Area ? Strings.OfficeGoalGoalHint : Strings.OfficeReleaseGoalHint), _criteria, _newCriterionRow, _cards, _newCardRow, _buttons })
         {
@@ -174,7 +174,7 @@ sealed class OfficeReleasePage : Grid, IOfficePage
     /// bar the window is dragged by.
     private FrameworkElement Bar(OfficeData office, OfficeDeck? deck)
     {
-        var who = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(14, 0, 14, 0), VerticalAlignment = VerticalAlignment.Center };
+        var who = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(OfficeParts.Gutter, 0, 14, 0), VerticalAlignment = VerticalAlignment.Center };
         who.Children.Add(OfficeLook.DeckIcon(deck, GlyphSize.Small));
         var kind = New ? (Area ? Strings.OfficeNewGoal : Strings.OfficeNewRelease).ToLower(CultureInfo.CurrentCulture) : Area ? Strings.OfficeGoal : Strings.OfficeReleaseWord;
         var words = Text(deck is null ? kind : $"{deck.Name} · {kind}", "TextSmall", "QuietText", FontWeights.Normal);
@@ -187,15 +187,15 @@ sealed class OfficeReleasePage : Grid, IOfficePage
             var open = release.Criteria.Count(c => !c.Done);
             var shipTip = Area ? Strings.OfficeGoalReachTip : Strings.OfficeReleaseShipTip;
             actions.Children.Add(open > 0
-                ? OfficeHeader.Off("trophy", OfficeLook.Refusal(OfficeResult.Refused(office, OfficeRefusal.OpenCriteria, open), Area)!, 40, OfficeCardPage.BarHeight)
-                : OfficeHeader.Action("trophy", shipTip, Ship, "Positive", width: 40, height: OfficeCardPage.BarHeight));
-            actions.Children.Add(OfficeHeader.Action("location-crosshairs", Area ? Strings.OfficeGoalFocusTip : Strings.OfficeReleaseFocusTip, () => Do(o => OfficeDay.FocusRelease(o, release.Number, FocusList.Today)), width: 40, height: OfficeCardPage.BarHeight));
-            actions.Children.Add(OfficeHeader.Action("square-terminal", Area ? Strings.OfficeGoalSessionTip : Strings.OfficeReleaseSessionTip, () => _scene.StartReleaseSession(release.Number), width: 40, height: OfficeCardPage.BarHeight));
-            actions.Children.Add(OfficeHeader.Action("trash", Area ? Strings.OfficeGoalDeleteTip : Strings.OfficeReleaseDeleteTip, AskDelete, "Destructive", width: 40, height: OfficeCardPage.BarHeight));
+                ? OffAction("trophy", OfficeLook.Refusal(OfficeResult.Refused(office, OfficeRefusal.OpenCriteria, open), Area)!)
+                : IconAction("trophy", shipTip, Ship, hoverTone: "Positive"));
+            actions.Children.Add(IconAction("location-crosshairs", Area ? Strings.OfficeGoalFocusTip : Strings.OfficeReleaseFocusTip, () => Do(o => OfficeDay.FocusRelease(o, release.Number, FocusList.Today))));
+            actions.Children.Add(IconAction("square-terminal", Area ? Strings.OfficeGoalSessionTip : Strings.OfficeReleaseSessionTip, () => _scene.StartReleaseSession(release.Number)));
+            actions.Children.Add(IconAction("trash", Area ? Strings.OfficeGoalDeleteTip : Strings.OfficeReleaseDeleteTip, AskDelete, hoverTone: "Destructive"));
             actions.Children.Add(new Rule { Orientation = Orientation.Vertical, Margin = new Thickness(4, 9, 4, 9) });
         }
 
-        actions.Children.Add(OfficeHeader.Action("cross", Strings.OfficeCardCloseTip, _close, width: 40, height: OfficeCardPage.BarHeight));
+        actions.Children.Add(CloseAction(Strings.OfficeCardCloseTip, _close));
 
         var row = new DockPanel { LastChildFill = true };
         DockPanel.SetDock(actions, Dock.Right);
@@ -289,8 +289,8 @@ sealed class OfficeReleasePage : Grid, IOfficePage
 
         var list = new StackPanel();
         var done = _release?.Criteria.Count(c => c.Done) ?? 0;
-        var head = Mono(string.Format(CultureInfo.CurrentCulture, Strings.OfficeCriteriaCount, done, rows.Count), "QuietText");
-        head.Margin = new Thickness(0, 0, 0, 14);
+        var head = OfficeParts.SectionLabel(string.Format(CultureInfo.CurrentCulture, Strings.OfficeCriteriaCount, done, rows.Count));
+        head.Margin = new Thickness(0, 0, 0, OfficeParts.LabelGap);
         list.Children.Add(head);
         foreach (var row in rows)
         {
@@ -328,8 +328,8 @@ sealed class OfficeReleasePage : Grid, IOfficePage
             .ThenBy(c => c.Position)
             .ToList();
         var list = new StackPanel();
-        var head = Mono(string.Format(CultureInfo.CurrentCulture, Strings.OfficeReleaseCardsCount, cards.Count), "QuietText");
-        head.Margin = new Thickness(0, 0, 0, 10);
+        var head = OfficeParts.SectionLabel(string.Format(CultureInfo.CurrentCulture, Strings.OfficeReleaseCardsCount, cards.Count));
+        head.Margin = new Thickness(0, 0, 0, OfficeParts.LabelGap);
         list.Children.Add(head);
         foreach (var card in cards)
         {
@@ -360,7 +360,9 @@ sealed class OfficeReleasePage : Grid, IOfficePage
         line.Children.Add(reference);
         line.Children.Add(title);
 
-        var row = OfficeParts.Row(line, new Thickness(6, 2, 6, 2));
+        var row = OfficeFields.Outdented(line, 2);
+        row.Cursor = Cursors.Hand;
+        LightOnHover(row);
         row.MouseLeftButtonUp += (_, _) => _scene.OpenCard(card.Number);
         return row;
     }
@@ -391,7 +393,7 @@ sealed class OfficeReleasePage : Grid, IOfficePage
         DockPanel.SetDock(plus, Dock.Left);
         line.Children.Add(plus);
         line.Children.Add(OfficeFields.Placeholder(_newCard, Area ? Strings.OfficeGoalNewCard : Strings.OfficeReleaseNewCard));
-        return new Border { Padding = new Thickness(6, 2, 6, 2), Child = line };
+        return new Border { Child = OfficeFields.Outdented(line, 2) };
     }
 
     private FrameworkElement Buttons()
