@@ -4676,5 +4676,19 @@
       "today, {0}",
       "сегодня, {0}"
     ]
+  ],
+  [
+    "OfficePlanDayTip",
+    [
+      "Plan the day with the agent",
+      "Собрать день с агентом"
+    ]
+  ],
+  [
+    "OfficePlanDayPrompt",
+    [
+      "Plan my day",
+      "Собери день"
+    ]
   ]
 ]
