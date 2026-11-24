@@ -452,7 +452,7 @@ public static class OfficeTools
             return Fail(input, "Unknown status. Use Backlog, Todo or Done.");
         }
 
-        var result = OfficeCards.Place(input.Book.Office, card.Number, status, input.Now, actor: args.Actor);
+        var result = OfficeCards.Place(input.Book.Office, card.Number, status, input.Now, args.Actor);
         if (!result.Done)
         {
             return Fail(input, CardRefusal(result, card));
@@ -570,7 +570,7 @@ public static class OfficeTools
                 : OfficeWords.Refusal(result.Refusal!.Value, result.Count, OfficeRefs.Of(blocker)));
         }
 
-        return Changed(input, result.Office, OfficeWords.BlocksText(result.Office, result.Office.FindCard(blocker.Number)!));
+        return Changed(input, result.Office, OfficeWords.BlockChangeText(result.Office, blocker, result.Office.FindCard(blocker.Number)!));
     }
 
     private static OfficeToolOutcome FocusSet(OfficeServerInput input, OfficeArgs args)
@@ -600,7 +600,7 @@ public static class OfficeTools
             }
 
             var result = list is { } target
-                ? OfficeDay.SetFocus(office, card.Number, target, actor: args.Actor)
+                ? OfficeDay.SetFocus(office, card.Number, target, args.Actor)
                 : OfficeDay.ClearFocus(office, card.Number, args.Actor);
             if (result.Done)
             {
@@ -883,7 +883,7 @@ public static class OfficeTools
 
         foreach (var reference in refs)
         {
-            var result = OfficeDay.SetFocus(office, OfficeRefs.Find(office, reference)!.Number, FocusList.Today);
+            var result = OfficeDay.SetFocus(office, OfficeRefs.Find(office, reference)!.Number, FocusList.Today, args.Actor);
             if (!result.Done)
             {
                 return Fail(input, $"{reference}: {OfficeWords.Refusal(result.Refusal!.Value)} Nothing changed.");
