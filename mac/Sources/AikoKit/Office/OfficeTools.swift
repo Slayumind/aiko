@@ -84,41 +84,58 @@ public enum OfficeTools {
     public static let defaultLimit = 40
 
     public static func call(_ tool: String?, _ arguments: JsonObject?, _ input: OfficeServerInput) -> OfficeToolOutcome {
-        let args = OfficeArgs(arguments)
+        do {
+            return try dispatch(tool, OfficeArgs(arguments), input)
+        } catch {
+            return fail(input, OfficeServer.failedText)
+        }
+    }
+
+    /// A value the tool expects to be there, as an earlier check of the same tool made sure. If a
+    /// bug breaks that check, the call fails with words in place of stopping the whole server: Swift
+    /// cannot catch a force unwrap, as C# catches a null reference.
+    private static func sure<Value>(_ value: Value?) throws -> Value {
+        guard let value else { throw OfficeToolSlip() }
+        return value
+    }
+
+    private struct OfficeToolSlip: Error {}
+
+    private static func dispatch(_ tool: String?, _ args: OfficeArgs, _ input: OfficeServerInput) throws -> OfficeToolOutcome {
         switch tool {
-        case OfficeToolList.decks: return decks(input)
-        case OfficeToolList.list: return list(input, args)
-        case OfficeToolList.show: return show(input, args)
-        case OfficeToolList.focus: return focus(input, args)
-        case OfficeToolList.release: return release(input, args)
-        case OfficeToolList.roadmap: return roadmap(input, args)
-        case OfficeToolList.add: return add(input, args)
-        case OfficeToolList.edit: return edit(input, args)
-        case OfficeToolList.status: return status(input, args)
-        case OfficeToolList.check: return check(input, args)
-        case OfficeToolList.comment: return comment(input, args)
-        case OfficeToolList.block: return block(input, args, true)
-        case OfficeToolList.unblock: return block(input, args, false)
-        case OfficeToolList.focusSet: return focusSet(input, args)
-        case OfficeToolList.tickCriterion: return tickCriterion(input, args)
-        case OfficeToolList.releaseAdd: return releaseAdd(input, args)
-        case OfficeToolList.releaseEdit: return releaseEdit(input, args)
-        case OfficeToolList.setRelease: return setRelease(input, args)
-        case OfficeToolList.releasePlan: return releasePlan(input, args)
-        case OfficeToolList.ship: return ship(input, args)
-        case OfficeToolList.archive: return archive(input, args)
-        case OfficeToolList.delete: return delete(input, args)
-        case OfficeToolList.planDay: return planDay(input, args)
-        case OfficeToolList.sessionLink: return sessionLink(input, args)
-        case OfficeToolList.sessionNext: return sessionNext(input, args)
-        case OfficeToolList.sessionUnlink: return sessionUnlink(input)
+        case OfficeToolList.decks: return try decks(input)
+        case OfficeToolList.list: return try list(input, args)
+        case OfficeToolList.show: return try show(input, args)
+        case OfficeToolList.focus: return try focus(input, args)
+        case OfficeToolList.release: return try release(input, args)
+        case OfficeToolList.roadmap: return try roadmap(input, args)
+        case OfficeToolList.add: return try add(input, args)
+        case OfficeToolList.edit: return try edit(input, args)
+        case OfficeToolList.status: return try status(input, args)
+        case OfficeToolList.check: return try check(input, args)
+        case OfficeToolList.comment: return try comment(input, args)
+        case OfficeToolList.block: return try block(input, args, true)
+        case OfficeToolList.unblock: return try block(input, args, false)
+        case OfficeToolList.focusSet: return try focusSet(input, args)
+        case OfficeToolList.tickCriterion: return try tickCriterion(input, args)
+        case OfficeToolList.releaseAdd: return try releaseAdd(input, args)
+        case OfficeToolList.releaseEdit: return try releaseEdit(input, args)
+        case OfficeToolList.setRelease: return try setRelease(input, args)
+        case OfficeToolList.releasePlan: return try releasePlan(input, args)
+        case OfficeToolList.ship: return try ship(input, args)
+        case OfficeToolList.archive: return try archive(input, args)
+        case OfficeToolList.delete: return try delete(input, args)
+        case OfficeToolList.planDay: return try planDay(input, args)
+        case OfficeToolList.sessionLink: return try sessionLink(input, args)
+        case OfficeToolList.sessionNext: return try sessionNext(input, args)
+        case OfficeToolList.sessionUnlink: return try sessionUnlink(input)
         default: return fail(input, "Unknown tool \(tool ?? "").")
         }
     }
 
     // ---- reading ----
 
-    private static func decks(_ input: OfficeServerInput) -> OfficeToolOutcome {
+    private static func decks(_ input: OfficeServerInput) throws -> OfficeToolOutcome {
         let office = input.book.office
         let here = OfficeRefs.deckOfFolder(office, input.folder)
         let text = OfficeLines()
@@ -145,7 +162,7 @@ public enum OfficeTools {
         return say(input, text.text)
     }
 
-    private static func list(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+    private static func list(_ input: OfficeServerInput, _ args: OfficeArgs) throws -> OfficeToolOutcome {
         let office = input.book.office
         var cards = office.cards
 
@@ -205,7 +222,7 @@ public enum OfficeTools {
         return say(input, text.text)
     }
 
-    private static func show(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+    private static func show(_ input: OfficeServerInput, _ args: OfficeArgs) throws -> OfficeToolOutcome {
         let references = refs(args)
         if references.isEmpty {
             return fail(input, "Name at least one card in refs.")
@@ -220,7 +237,7 @@ public enum OfficeTools {
         return OfficeToolOutcome(parts.joined(separator: "\n\n---\n\n"), isError: allMissing, book: input.book, changed: false)
     }
 
-    private static func focus(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+    private static func focus(_ input: OfficeServerInput, _ args: OfficeArgs) throws -> OfficeToolOutcome {
         let office = input.book.office
         var deck: String?
         if let wanted = args.text("deck") {
@@ -251,7 +268,7 @@ public enum OfficeTools {
         return say(input, text.text)
     }
 
-    private static func release(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+    private static func release(_ input: OfficeServerInput, _ args: OfficeArgs) throws -> OfficeToolOutcome {
         let office = input.book.office
         guard let number = args.number("release"), let release = office.findRelease(number) else {
             return fail(input, OfficeWords.refusal(.notFound, what: "release " + numberText(args.number("release"))))
@@ -260,7 +277,7 @@ public enum OfficeTools {
         return say(input, OfficeWords.releaseDetails(office, release, input.today, input.session))
     }
 
-    private static func roadmap(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+    private static func roadmap(_ input: OfficeServerInput, _ args: OfficeArgs) throws -> OfficeToolOutcome {
         let office = input.book.office
         let wanted = args.text("deck")
         let found = if let wanted { office.findDeck(wanted) } else { OfficeRefs.deckOfFolder(office, input.folder) }
@@ -293,7 +310,7 @@ public enum OfficeTools {
 
     // ---- cards ----
 
-    private static func add(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+    private static func add(_ input: OfficeServerInput, _ args: OfficeArgs) throws -> OfficeToolOutcome {
         let office = input.book.office
         let title = args.text("title") ?? ""
         let named = args.text("deck")
@@ -304,7 +321,7 @@ public enum OfficeTools {
             return noDeck(input, named)
         }
 
-        let deck = inbox ? nil : named.map { office.findDeck($0)!.code } ?? OfficeRefs.deckOfFolder(office, input.folder)?.code
+        let deck = inbox ? nil : try named.map { try sure(office.findDeck($0)).code } ?? OfficeRefs.deckOfFolder(office, input.folder)?.code
         guard let type = parseType(args.text("type")) else {
             return fail(input, "Unknown type. Use task, debt, idea or blocker.")
         }
@@ -322,15 +339,15 @@ public enum OfficeTools {
             office, deck, title, input.now, args.actor,
             description: description, type: type, status: status, release: args.number("release"))
         if !result.done {
-            return refused(input, result, "release " + numberText(args.number("release")))
+            return try refused(input, result, "release " + numberText(args.number("release")))
         }
 
-        let number = result.number!
+        let number = try sure(result.number)
         if repeats != .none {
             result = OfficeDay.setRepeat(result.office, number, repeats, input.today)
         }
 
-        let card = result.office.findCard(number)!
+        let card = try sure(result.office.findCard(number))
         let text = OfficeLines("Added \(OfficeWords.cardLine(result.office, card, input.session)).")
         if named == nil || inbox {
             if inbox {
@@ -347,7 +364,7 @@ public enum OfficeTools {
         return changed(input, result.office, text.text)
     }
 
-    private static func edit(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+    private static func edit(_ input: OfficeServerInput, _ args: OfficeArgs) throws -> OfficeToolOutcome {
         guard let card = findCard(input, args) else {
             return cardNotFound(input, args)
         }
@@ -377,14 +394,14 @@ public enum OfficeTools {
             ? OfficeResult(input.book.office, number: card.number)
             : OfficeCards.edit(input.book.office, card.number, title: title, description: description, type: type)
         if result.done, let repeatText {
-            result = OfficeDay.setRepeat(result.office, card.number, parseRepeat(repeatText)!, input.today)
+            result = OfficeDay.setRepeat(result.office, card.number, try sure(parseRepeat(repeatText)), input.today)
         }
 
         if !result.done {
-            return refused(input, result, OfficeRefs.of(card))
+            return try refused(input, result, OfficeRefs.of(card))
         }
 
-        let after = result.office.findCard(card.number)!
+        let after = try sure(result.office.findCard(card.number))
         let text = OfficeLines("Changed \(OfficeWords.cardLine(result.office, after, input.session)).")
         if let title {
             appendWarnings(text, OfficeText.title(title), after.title.unitCount)
@@ -397,7 +414,7 @@ public enum OfficeTools {
         return changed(input, result.office, text.text)
     }
 
-    private static func status(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+    private static func status(_ input: OfficeServerInput, _ args: OfficeArgs) throws -> OfficeToolOutcome {
         guard let card = findCard(input, args) else {
             return cardNotFound(input, args)
         }
@@ -408,7 +425,7 @@ public enum OfficeTools {
 
         let result = OfficeCards.place(input.book.office, card.number, status, input.now, actor: args.actor)
         if !result.done {
-            return fail(input, cardRefusal(result, card))
+            return try fail(input, cardRefusal(result, card))
         }
 
         let office = result.office
@@ -426,7 +443,7 @@ public enum OfficeTools {
         return changed(input, office, text.text)
     }
 
-    private static func check(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+    private static func check(_ input: OfficeServerInput, _ args: OfficeArgs) throws -> OfficeToolOutcome {
         guard let card = findCard(input, args) else {
             return cardNotFound(input, args)
         }
@@ -456,12 +473,12 @@ public enum OfficeTools {
             return fail(input, "Unknown action. Use tick, untick, add or remove.")
         }
 
-        return result.done
-            ? changed(input, result.office, OfficeWords.checklistText(result.office.findCard(card.number)!))
+        return try result.done
+            ? changed(input, result.office, OfficeWords.checklistText(try sure(result.office.findCard(card.number))))
             : refused(input, result, OfficeRefs.of(card))
     }
 
-    private static func comment(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+    private static func comment(_ input: OfficeServerInput, _ args: OfficeArgs) throws -> OfficeToolOutcome {
         guard let card = findCard(input, args) else {
             return cardNotFound(input, args)
         }
@@ -469,7 +486,7 @@ public enum OfficeTools {
         let body = args.text("body") ?? ""
         let result = OfficeCards.comment(input.book.office, card.number, body, author, input.now)
         if !result.done {
-            return refused(input, result, OfficeRefs.of(card))
+            return try refused(input, result, OfficeRefs.of(card))
         }
 
         let text = OfficeLines("Comment written on \(OfficeRefs.of(card)).")
@@ -479,7 +496,7 @@ public enum OfficeTools {
 
     /// Sets or takes off the block of a blocker card (D-518). The rules are OfficeCards.block and
     /// unblock; a missing card or a loop leaves the Office as it was.
-    private static func block(_ input: OfficeServerInput, _ args: OfficeArgs, _ block: Bool) -> OfficeToolOutcome {
+    private static func block(_ input: OfficeServerInput, _ args: OfficeArgs, _ block: Bool) throws -> OfficeToolOutcome {
         guard let blocker = findCard(input, args) else {
             return cardNotFound(input, args)
         }
@@ -495,18 +512,18 @@ public enum OfficeTools {
             return fail(input, OfficeWords.refusal(.notFound, what: missing.joined(separator: ", ")))
         }
 
-        let cards = references.map { OfficeRefs.find(office, $0)!.number }
+        let cards = try references.map { try sure(OfficeRefs.find(office, $0)).number }
         let result = block ? OfficeCards.block(office, blocker.number, cards) : OfficeCards.unblock(office, blocker.number, cards)
         if !result.done {
             return fail(input, result.refusal == .blockLoop
                 ? "Refused: \(OfficeRefs.of(blocker)) cannot block these cards: a card does not block itself, and blocks make no loop, also through a third card."
-                : OfficeWords.refusal(result.refusal!, result.count, what: OfficeRefs.of(blocker)))
+                : OfficeWords.refusal(try sure(result.refusal), result.count, what: OfficeRefs.of(blocker)))
         }
 
-        return changed(input, result.office, OfficeWords.blockChangeText(result.office, blocker, result.office.findCard(blocker.number)!))
+        return changed(input, result.office, OfficeWords.blockChangeText(result.office, blocker, try sure(result.office.findCard(blocker.number))))
     }
 
-    private static func focusSet(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+    private static func focusSet(_ input: OfficeServerInput, _ args: OfficeArgs) throws -> OfficeToolOutcome {
         let key = args.text("list")?.trimmedText.lowercased()
         let list = parseList(key)
         if list == nil && key != "clear" {
@@ -533,7 +550,7 @@ public enum OfficeTools {
                 office = result.office
                 done.append(OfficeRefs.of(card))
             } else {
-                problems.append("\(OfficeRefs.of(card)): \(cardRefusal(result, card))")
+                try problems.append("\(OfficeRefs.of(card)): \(cardRefusal(result, card))")
             }
         }
 
@@ -557,32 +574,32 @@ public enum OfficeTools {
 
     // ---- releases ----
 
-    private static func tickCriterion(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+    private static func tickCriterion(_ input: OfficeServerInput, _ args: OfficeArgs) throws -> OfficeToolOutcome {
         let number = args.number("release") ?? 0
         let criterion = args.number("criterion") ?? 0
         let done = args.maybeFlag("done") ?? true
         let result = OfficeReleases.tick(input.book.office, number, criterion, done, args.actor)
-        return result.done
+        return try result.done
             ? changed(input, result.office, "Criterion \(criterion) of release #\(number) is \(done ? "ticked" : "not ticked") now.")
             : refused(input, result, "criterion \(criterion) of release #\(number)")
     }
 
-    private static func releaseAdd(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+    private static func releaseAdd(_ input: OfficeServerInput, _ args: OfficeArgs) throws -> OfficeToolOutcome {
         let deck = args.text("deck") ?? ""
         let name = args.text("name") ?? ""
         let result = OfficeReleases.add(input.book.office, deck, name, args.text("goal") ?? "", args.list("criteria"), args.actor)
         if !result.done {
-            return refused(input, result, "deck " + deck)
+            return try refused(input, result, "deck " + deck)
         }
 
-        let release = result.office.findRelease(result.number!)!
+        let release = try sure(result.office.findRelease(try sure(result.number)))
         let text = OfficeLines("Made \(OfficeWords.release(result.office, release)) in deck \(release.deck). It stands in Later on the roadmap.")
         appendWarnings(text, OfficeText.title(name), release.name.unitCount)
         appendWarnings(text, OfficeText.criteria(release.criteria.map(\.text)), release.criteria.count)
         return changed(input, result.office, text.text)
     }
 
-    private static func releaseEdit(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+    private static func releaseEdit(_ input: OfficeServerInput, _ args: OfficeArgs) throws -> OfficeToolOutcome {
         let number = args.number("release") ?? 0
         let actor = args.actor
         let name = args.text("name")
@@ -622,26 +639,26 @@ public enum OfficeTools {
         for step in steps {
             let result = step(office)
             if !result.done {
-                return refused(input, result, "release \(number)")
+                return try refused(input, result, "release \(number)")
             }
 
             office = result.office
         }
 
-        let text = OfficeLines("Changed.\n").append(OfficeWords.releaseDetails(office, office.findRelease(number)!, input.today, input.session))
+        let text = OfficeLines("Changed.\n").append(OfficeWords.releaseDetails(office, try sure(office.findRelease(number)), input.today, input.session))
         if let name {
             appendWarnings(text, OfficeText.title(name), name.trimmedText.unitCount)
         }
 
         if !added.isEmpty || !removed.isEmpty || reworded != nil {
-            let criteria = office.findRelease(number)!.criteria
+            let criteria = try sure(office.findRelease(number)).criteria
             appendWarnings(text, OfficeText.criteria(criteria.map(\.text)), criteria.count)
         }
 
         return changed(input, office, text.text)
     }
 
-    private static func setRelease(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+    private static func setRelease(_ input: OfficeServerInput, _ args: OfficeArgs) throws -> OfficeToolOutcome {
         let references = refs(args)
         if references.isEmpty {
             return fail(input, "Name at least one card in refs.")
@@ -660,18 +677,18 @@ public enum OfficeTools {
 
             let result = OfficeCards.setRelease(office, card.number, release, args.actor)
             if !result.done {
-                return refused(input, result, release.map { "release \($0)" } ?? OfficeRefs.of(card))
+                return try refused(input, result, release.map { "release \($0)" } ?? OfficeRefs.of(card))
             }
 
             office = result.office
         }
 
         let names = references.joined(separator: ", ")
-        return changed(input, office, release.map { "Put into \(OfficeWords.release(office, office.findRelease($0)!)): \(names)." }
+        return changed(input, office, try release.map { "Put into \(OfficeWords.release(office, try sure(office.findRelease($0)))): \(names)." }
             ?? "Taken out of their releases: \(names).")
     }
 
-    private static func releasePlan(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+    private static func releasePlan(_ input: OfficeServerInput, _ args: OfficeArgs) throws -> OfficeToolOutcome {
         let column: RoadmapColumn
         switch args.text("column")?.trimmedText.lowercased() {
         case "this_month": column = .thisMonth
@@ -682,23 +699,23 @@ public enum OfficeTools {
 
         let number = args.number("release") ?? 0
         let result = OfficeReleases.plan(input.book.office, number, column, input.today, args.actor)
-        return result.done
+        return try result.done
             ? changed(input, result.office, "Release #\(number) stands in \(OfficeWords.column(column)) now.")
             : refused(input, result, "release \(number)")
     }
 
     /// The core refuses the agent always: shipping is the owner's, in the window (D-497).
-    private static func ship(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+    private static func ship(_ input: OfficeServerInput, _ args: OfficeArgs) throws -> OfficeToolOutcome {
         let number = args.number("release") ?? 0
         let result = OfficeReleases.ship(input.book.office, number, input.now, .agentOnRequest)
-        return result.refusal == .ownerOnly
+        return try result.refusal == .ownerOnly
             ? fail(input, "Refused: only the owner ships a release or marks a goal reached, in the Aiko window. Go through the criteria with him (office_release), then tell him it is ready.")
             : refused(input, result, "release \(number)")
     }
 
     // ---- archive and delete ----
 
-    private static func archive(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+    private static func archive(_ input: OfficeServerInput, _ args: OfficeArgs) throws -> OfficeToolOutcome {
         let references = refs(args)
         let cards = references.map { OfficeRefs.find(input.book.office, $0) }
         if references.isEmpty || cards.contains(where: { $0 == nil }) {
@@ -709,7 +726,7 @@ public enum OfficeTools {
         let found = cards.compactMap { $0 }
         let result = OfficeArchiving.archive(input.book, found.map(\.number), input.now, args.actor)
         guard result.done else {
-            return fail(input, OfficeWords.refusal(result.refusal!))
+            return fail(input, OfficeWords.refusal(try sure(result.refusal)))
         }
 
         let names = found.map(OfficeRefs.of).joined(separator: ", ")
@@ -718,22 +735,22 @@ public enum OfficeTools {
             isError: false, book: result.book, changed: true)
     }
 
-    private static func delete(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+    private static func delete(_ input: OfficeServerInput, _ args: OfficeArgs) throws -> OfficeToolOutcome {
         guard let card = findCard(input, args) else {
             return cardNotFound(input, args)
         }
 
         let result = OfficeCards.delete(input.book.office, card.number, args.actor)
-        return result.done
+        return try result.done
             ? changed(input, result.office, "Deleted \(OfficeRefs.of(card)) · \(card.title).")
             : refused(input, result, OfficeRefs.of(card))
     }
 
     // ---- the day ----
 
-    private static func planDay(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+    private static func planDay(_ input: OfficeServerInput, _ args: OfficeArgs) throws -> OfficeToolOutcome {
         if args.flag("apply") {
-            return applyDay(input, args)
+            return try applyDay(input, args)
         }
 
         let offices = [DayPlanOffice(input.environment, input.book.office, here: true)]
@@ -760,7 +777,7 @@ public enum OfficeTools {
         return say(input, text.text)
     }
 
-    private static func applyDay(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+    private static func applyDay(_ input: OfficeServerInput, _ args: OfficeArgs) throws -> OfficeToolOutcome {
         let references = refs(args)
         if references.isEmpty {
             return fail(input, "With apply: true, give the refs the owner took. Nothing changed.")
@@ -773,9 +790,9 @@ public enum OfficeTools {
         }
 
         for reference in references {
-            let result = OfficeDay.setFocus(office, OfficeRefs.find(office, reference)!.number, .today, actor: args.actor)
+            let result = OfficeDay.setFocus(office, try sure(OfficeRefs.find(office, reference)).number, .today, actor: args.actor)
             if !result.done {
-                return fail(input, "\(reference): \(OfficeWords.refusal(result.refusal!)) Nothing changed.")
+                return fail(input, "\(reference): \(OfficeWords.refusal(try sure(result.refusal))) Nothing changed.")
             }
 
             office = result.office
@@ -786,7 +803,7 @@ public enum OfficeTools {
 
     // ---- the session ----
 
-    private static func sessionLink(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+    private static func sessionLink(_ input: OfficeServerInput, _ args: OfficeArgs) throws -> OfficeToolOutcome {
         guard let session = input.session else {
             return noSession(input)
         }
@@ -804,12 +821,12 @@ public enum OfficeTools {
 
             result = OfficeSessions.linkToCard(office, session, card.number, input.now)
             if !result.done {
-                return refused(input, result, OfficeRefs.of(card))
+                return try refused(input, result, OfficeRefs.of(card))
             }
         } else if let number = args.number("release") {
             result = OfficeSessions.linkToRelease(office, session, number, input.now)
             if !result.done {
-                return refused(input, result, "release \(number)")
+                return try refused(input, result, "release \(number)")
             }
 
             if let next = OfficeSessions.nextCard(result.office, number, session) {
@@ -819,10 +836,10 @@ public enum OfficeTools {
             return fail(input, "Give a release or a card ref to link this session to.")
         }
 
-        return changed(input, result.office, linkText(result.office, session))
+        return try changed(input, result.office, linkText(result.office, session))
     }
 
-    private static func sessionNext(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+    private static func sessionNext(_ input: OfficeServerInput, _ args: OfficeArgs) throws -> OfficeToolOutcome {
         guard let session = input.session else {
             return noSession(input)
         }
@@ -858,7 +875,7 @@ public enum OfficeTools {
 
         let result = OfficeSessions.take(office, session, next.number)
         if !result.done {
-            return result.refusal == .otherDeck
+            return try result.refusal == .otherDeck
                 ? fail(input, "\(OfficeRefs.of(next)) is not in release #\(release), the release of this session.")
                 : refused(input, result, OfficeRefs.of(next))
         }
@@ -872,7 +889,7 @@ public enum OfficeTools {
         return changed(input, result.office, text.text)
     }
 
-    private static func sessionUnlink(_ input: OfficeServerInput) -> OfficeToolOutcome {
+    private static func sessionUnlink(_ input: OfficeServerInput) throws -> OfficeToolOutcome {
         guard let session = input.session else {
             return noSession(input)
         }
@@ -882,8 +899,8 @@ public enum OfficeTools {
             : changed(input, OfficeSessions.unlink(input.book.office, session), "Unlinked. The session goes on, and the cards stay as they are.")
     }
 
-    private static func linkText(_ office: OfficeData, _ session: String) -> String {
-        let link = OfficeSessions.of(office, session)!
+    private static func linkText(_ office: OfficeData, _ session: String) throws -> String {
+        let link = try sure(OfficeSessions.of(office, session))
         let card = link.card.flatMap { office.findCard($0) }
         if let number = link.release, let release = office.findRelease(number) {
             let (done, all) = OfficeReleases.progress(office, number)
@@ -891,7 +908,7 @@ public enum OfficeTools {
             return "This session works on \(OfficeWords.release(office, release)) now: \(done) of \(all) cards done.\(now)"
         }
 
-        return "This session works on \(OfficeWords.cardLine(office, card!, session)), a card without a release."
+        return "This session works on \(OfficeWords.cardLine(office, try sure(card), session)), a card without a release."
     }
 
     // ---- helpers ----
@@ -1036,15 +1053,15 @@ public enum OfficeTools {
         OfficeToolOutcome(trimEnd(text), isError: false, book: input.book.with { $0.office = office }, changed: true)
     }
 
-    private static func refused(_ input: OfficeServerInput, _ result: OfficeResult, _ what: String) -> OfficeToolOutcome {
-        fail(input, OfficeWords.refusal(result.refusal!, result.count, what: what))
+    private static func refused(_ input: OfficeServerInput, _ result: OfficeResult, _ what: String) throws -> OfficeToolOutcome {
+        fail(input, OfficeWords.refusal(try sure(result.refusal), result.count, what: what))
     }
 
     /// A refusal about one card: a must card that would leave Today says so (D-484).
-    private static func cardRefusal(_ result: OfficeResult, _ card: OfficeCard) -> String {
+    private static func cardRefusal(_ result: OfficeResult, _ card: OfficeCard) throws -> String {
         result.refusal == .ownerOnly && card.focus?.must == true
             ? OfficeWords.mustKept(OfficeRefs.of(card))
-            : OfficeWords.refusal(result.refusal!, result.count, what: OfficeRefs.of(card))
+            : OfficeWords.refusal(try sure(result.refusal), result.count, what: OfficeRefs.of(card))
     }
 
     private static func trimEnd(_ text: String) -> String {
