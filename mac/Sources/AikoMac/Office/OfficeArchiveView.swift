@@ -121,12 +121,7 @@ struct OfficeArchiveView: View {
     }
 
     private func quiet(_ text: String) -> some View {
-        Text(text)
-            .font(Theme.mono(Theme.textSmall))
-            .foregroundStyle(Theme.quietText)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: 520, alignment: .leading)
-            .padding(EdgeInsets(top: 18, leading: 20, bottom: 18, trailing: 20))
+        EmptyColumnLine(text: text)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
@@ -165,7 +160,7 @@ private enum ArchiveColumns {
             actions().frame(width: Self.actions, alignment: .trailing)
         }
         .lineLimit(1)
-        .padding(.leading, 20)
+        .padding(.leading, Theme.pageGutter)
         .padding(.trailing, 12)
     }
 }
@@ -174,13 +169,13 @@ private enum ArchiveColumns {
 private struct ArchiveHeader: View {
     var body: some View {
         ArchiveColumns.line {
-            OfficeLook.tiny(OfficeLook.head(Strings.archiveColumnCard), Theme.quietText)
+            OfficeLook.tiny(Strings.archiveColumnCard, Theme.quietText)
         } deck: {
-            OfficeLook.tiny(OfficeLook.head(Strings.archiveColumnDeck), Theme.quietText)
+            OfficeLook.tiny(Strings.archiveColumnDeck, Theme.quietText)
         } release: {
-            OfficeLook.tiny(OfficeLook.head(Strings.officeChipRelease), Theme.quietText)
+            OfficeLook.tiny(Strings.officeChipRelease, Theme.quietText)
         } day: {
-            OfficeLook.tiny(OfficeLook.head(Strings.archiveColumnWhen), Theme.quietText)
+            OfficeLook.tiny(Strings.archiveColumnWhen, Theme.quietText)
         } actions: {
             Color.clear.frame(height: 1)
         }
@@ -200,7 +195,7 @@ private struct ArchiveMonthRow: View {
             Spacer(minLength: 0)
             OfficeLook.tiny("\(month.cards.count)", Theme.quietText)
         }
-        .padding(EdgeInsets(top: 8, leading: 20, bottom: 4, trailing: 20))
+        .padding(EdgeInsets(top: 8, leading: Theme.pageGutter, bottom: 4, trailing: Theme.pageGutter))
         .frame(height: ArchiveColumns.monthHeight)
         .background(Theme.background)
         .overlay(alignment: .bottom) { Rectangle().fill(Theme.rowLine).frame(height: 1) }

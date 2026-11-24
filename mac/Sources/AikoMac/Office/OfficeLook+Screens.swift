@@ -25,21 +25,6 @@ struct DeckMark: View {
     }
 }
 
-/// What an empty column says (D-518): «Пусто.», the words of an empty list of Focus, in quiet
-/// text where the first row would stand.
-struct EmptyColumnLine: View {
-    var text = Strings.officeFocusEmpty
-
-    var body: some View {
-        Text(text)
-            .font(Theme.mono(Theme.textSmall))
-            .foregroundStyle(Theme.quietText)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: 380, alignment: .leading)
-            .padding(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
-    }
-}
-
 /// A mark before a wrapped title: the place of a card in quiet text, or the done tick of the set.
 enum TitleMark {
     case place(Int)
