@@ -101,13 +101,30 @@ internal static class Widgets
     /// An action of a bar or a row: an icon of the set at 16 in the square of its size, in its
     /// tone. Under the mouse the icon takes the hover tone: Ink, or Positive for done and
     /// Destructive for delete (D-479). The tip says what it does.
-    internal static Button IconAction(string icon, string? tip, Action click, ActionSize size = ActionSize.Bar, string hoverTone = "Ink", string tone = "Muted")
+    /// A row of settings takes the small icon (12) in its square; a bar and the Office rows the
+    /// middle one (16).
+    internal static Button IconAction(string icon, string? tip, Action click, ActionSize size = ActionSize.Bar, string hoverTone = "Ink", string tone = "Muted", GlyphSize glyph = GlyphSize.Medium)
     {
         var ink = new SolidColorBrush(Tone(tone));
-        var button = IconAction(Glyph.Draw(icon, GlyphSize.Medium, ink), tip, click, size);
-        button.MouseEnter += (_, _) => ink.BeginAnimation(SolidColorBrush.ColorProperty, Motion.To(Tone(hoverTone), Motion.Or0(Motion.Hover)));
-        button.MouseLeave += (_, _) => ink.BeginAnimation(SolidColorBrush.ColorProperty, Motion.To(Tone(tone), Motion.Or0(Motion.Hover)));
+        var button = IconAction(Glyph.Draw(icon, glyph, ink), tip, click, size);
+        FadeOnHover(button, ink, tone, hoverTone);
         return button;
+    }
+
+    /// The one hover of a text or an icon colour: it fades from its tone to the hover tone over
+    /// Motion.Hover and back, never snaps. The brush must be the element's own, not a token.
+    internal static void FadeOnHover(UIElement target, SolidColorBrush ink, string tone, string hoverTone)
+    {
+        target.MouseEnter += (_, _) => ink.BeginAnimation(SolidColorBrush.ColorProperty, Motion.To(Tone(hoverTone), Motion.Or0(Motion.Hover)));
+        target.MouseLeave += (_, _) => ink.BeginAnimation(SolidColorBrush.ColorProperty, Motion.To(Tone(tone), Motion.Or0(Motion.Hover)));
+    }
+
+    /// A text that takes the hover tone under the mouse with the one fade (FadeOnHover).
+    internal static void FadeOnHover(TextBlock text, string tone = "QuietText", string hoverTone = "Ink")
+    {
+        var ink = new SolidColorBrush(Tone(tone));
+        text.Foreground = ink;
+        FadeOnHover(text, ink, tone, hoverTone);
     }
 
     /// An action that cannot be pressed now: quiet and pale, no hover, and a tip that says why

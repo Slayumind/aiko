@@ -165,15 +165,9 @@ public partial class EnvironmentPage : UserControl
             ToolTip = folder,
         };
 
-        var remove = new Button
-        {
-            Style = (Style)FindResource("IconButton"),
-            ToolTip = Strings.RemoveBinding,
-            VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(8, 0, 0, 0),
-            Content = Glyph.Draw("cross", GlyphSize.Small, "Muted"),
-        };
-        remove.Click += (_, _) => _editor.Commit(EnvironmentEdits.Unbind(_editor.Current, folder), "unbound a folder");
+        var remove = Widgets.IconAction("cross", Strings.RemoveBinding, () => _editor.Commit(EnvironmentEdits.Unbind(_editor.Current, folder), "unbound a folder"), ActionSize.Row, glyph: GlyphSize.Small);
+        remove.VerticalAlignment = VerticalAlignment.Center;
+        remove.Margin = new Thickness(8, 0, 0, 0);
 
         var line = new DockPanel();
         DockPanel.SetDock(remove, Dock.Right);

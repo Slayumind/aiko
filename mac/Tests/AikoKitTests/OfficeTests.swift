@@ -259,6 +259,13 @@ struct OfficeTests {
     }
 
     @Test
+    func criteriaAreClosedOnlyWhenThereAreSomeAndAllAreTicked() {
+        #expect(!OfficeReleases.criteriaClosed(0, 0))
+        #expect(!OfficeReleases.criteriaClosed(1, 2))
+        #expect(OfficeReleases.criteriaClosed(2, 2))
+    }
+
+    @Test
     func aSecondSessionDoesNotTakeTheCardAnotherOneWorksOn() {
         var office = OfficeCards.setRelease(Self.sample(), 2, 1, .owner).office
         office = OfficeSessions.linkToCard(office, "s1", 1, Self.now).office

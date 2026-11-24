@@ -150,8 +150,7 @@ sealed partial class OfficeDeckView : OfficeView
         if (release is { } releaseNumber)
         {
             title.Cursor = Cursors.Hand;
-            title.MouseEnter += (_, _) => title.Foreground = Tokens.Brush("Ink");
-            title.MouseLeave += (_, _) => title.Foreground = Tokens.Brush("Muted");
+            FadeOnHover(title, tone: "Muted");
             title.MouseLeftButtonUp += (_, e) =>
             {
                 e.Handled = true;
