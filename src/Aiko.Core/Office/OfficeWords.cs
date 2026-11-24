@@ -94,8 +94,7 @@ public static class OfficeWords
                 : $"Now in session {holder.Session}: another session works on it, do not take it.");
         }
 
-        var prose = string.Join("\n", card.Description.Replace("\r\n", "\n").Split('\n')
-            .Where(line => !IsChecklistLine(line))).Trim();
+        var prose = Checklist.Prose(card.Description);
         if (prose.Length > 0)
         {
             text.Line().Line(prose);
@@ -223,6 +222,10 @@ public static class OfficeWords
         _ => "Refused: the card does not repeat.",
     };
 
+    /// A must card stays in Today until it is done: only the owner takes it out (D-484).
+    public static string MustKept(string what) =>
+        $"Refused: {what} has the owner's must mark. It stays in Today until it is done; only the owner takes it out, in the Aiko window (D-484).";
+
     private static void AppendChecklist(StringBuilder text, IReadOnlyList<ChecklistItem> items)
     {
         foreach (var item in items)
@@ -230,8 +233,6 @@ public static class OfficeWords
             text.Line($"  {item.Index + 1}. [{(item.Done ? "x" : " ")}] {item.Text}");
         }
     }
-
-    private static bool IsChecklistLine(string line) => Checklist.Items(line).Count > 0;
 }
 
 /// Lines end with "\n" on every system. AppendLine would write "\r\n" on Windows, and the same

@@ -27,8 +27,9 @@ public static class OfficeArchiving
         return new OfficeBookResult(new OfficeBook(office, book.Archive with { Cards = [.. book.Archive.Cards, .. archived] }));
     }
 
-    /// Brings a card back to the Done column of its deck (D-485). A deck or a release that is gone
-    /// leaves the card in the inbox or without a release.
+    /// Brings a card back to the Done column of its deck (D-485). A card with open checklist items
+    /// is not done, so it comes back to To do (D-480). A deck or a release that is gone leaves the
+    /// card in the inbox or without a release.
     public static OfficeBookResult Restore(OfficeBook book, int number)
     {
         if (book.Archive.Cards.FirstOrDefault(c => c.Number == number) is not { } card)
@@ -39,14 +40,15 @@ public static class OfficeArchiving
         var office = book.Office;
         var deck = office.FindDeck(card.Deck)?.Code;
         var release = card.Release is { } r && office.FindRelease(r)?.Deck == deck ? card.Release : null;
+        var status = Checklist.Open(card.Description) > 0 ? CardStatus.Todo : CardStatus.Done;
         var back = card with
         {
             ArchivedAt = null,
             Deck = deck,
             Release = release,
-            Status = CardStatus.Done,
-            DoneAt = card.DoneAt ?? card.ArchivedAt,
-            Position = OfficeCards.EndOf(office, deck, CardStatus.Done),
+            Status = status,
+            DoneAt = status == CardStatus.Done ? card.DoneAt ?? card.ArchivedAt : null,
+            Position = OfficeCards.EndOf(office, deck, status),
         };
         return new OfficeBookResult(new OfficeBook(
             office with { Cards = [.. office.Cards, back] },

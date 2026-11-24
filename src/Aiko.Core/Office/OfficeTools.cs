@@ -450,10 +450,10 @@ public static class OfficeTools
             return Fail(input, "Unknown status. Use Backlog, Todo or Done.");
         }
 
-        var result = OfficeCards.Place(input.Book.Office, card.Number, status, input.Now);
+        var result = OfficeCards.Place(input.Book.Office, card.Number, status, input.Now, actor: args.Actor);
         if (!result.Done)
         {
-            return Refused(input, result, OfficeRefs.Of(card));
+            return Fail(input, CardRefusal(result, card));
         }
 
         var office = result.Office;
@@ -563,7 +563,9 @@ public static class OfficeTools
                 continue;
             }
 
-            var result = list is { } target ? OfficeDay.SetFocus(office, card.Number, target) : OfficeDay.ClearFocus(office, card.Number);
+            var result = list is { } target
+                ? OfficeDay.SetFocus(office, card.Number, target, actor: args.Actor)
+                : OfficeDay.ClearFocus(office, card.Number, args.Actor);
             if (result.Done)
             {
                 office = result.Office;
@@ -571,7 +573,7 @@ public static class OfficeTools
             }
             else
             {
-                problems.Add($"{OfficeRefs.Of(card)}: {OfficeWords.Refusal(result.Refusal!.Value)}");
+                problems.Add($"{OfficeRefs.Of(card)}: {CardRefusal(result, card)}");
             }
         }
 
@@ -1098,4 +1100,10 @@ public static class OfficeTools
 
     private static OfficeToolOutcome Refused(OfficeServerInput input, OfficeResult result, string what) =>
         Fail(input, OfficeWords.Refusal(result.Refusal!.Value, result.Count, what));
+
+    /// A refusal about one card: a must card that would leave Today says so (D-484).
+    private static string CardRefusal(OfficeResult result, OfficeCard card) =>
+        result.Refusal == OfficeRefusal.OwnerOnly && card.Focus?.Must == true
+            ? OfficeWords.MustKept(OfficeRefs.Of(card))
+            : OfficeWords.Refusal(result.Refusal!.Value, result.Count, OfficeRefs.Of(card));
 }

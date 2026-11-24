@@ -147,10 +147,15 @@ public enum OfficeCards {
     /// Changes the status and the place in the column. Before is the card it lands above; nil is
     /// the end of the column. Done needs a closed checklist (D-480).
     public static func place(
-        _ office: OfficeData, _ number: Int, _ status: CardStatus, _ now: OfficeMoment, before: Int? = nil
+        _ office: OfficeData, _ number: Int, _ status: CardStatus, _ now: OfficeMoment, before: Int? = nil,
+        actor: OfficeActor = .owner
     ) -> OfficeResult {
         guard let card = office.findCard(number) else {
             return .refused(office, .notFound)
+        }
+
+        if status == .backlog && OfficeDay.keepsMust(card, actor) {
+            return .refused(office, .ownerOnly)
         }
 
         let open = Checklist.open(card.description)

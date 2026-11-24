@@ -15,8 +15,9 @@ public sealed record DayLoad(int Taken, int Done, int Norm, int BothTaken, int B
 public static class OfficeDay
 {
     /// Takes the card into a focus list, above the card before or at the end. A card from the
-    /// backlog moves to To do: focus is a plan of work.
-    public static OfficeResult SetFocus(OfficeData office, int number, FocusList list, int? before = null)
+    /// backlog moves to To do: focus is a plan of work. A must card leaves Today only by the
+    /// owner's hand (D-484).
+    public static OfficeResult SetFocus(OfficeData office, int number, FocusList list, int? before = null, OfficeActor actor = OfficeActor.Owner)
     {
         if (office.FindCard(number) is not { } card)
         {
@@ -26,6 +27,11 @@ public static class OfficeDay
         if (card.Status == CardStatus.Done)
         {
             return OfficeResult.Refused(office, OfficeRefusal.DoneCard);
+        }
+
+        if (list != FocusList.Today && KeepsMust(card, actor))
+        {
+            return OfficeResult.Refused(office, OfficeRefusal.OwnerOnly);
         }
 
         var others = List(office, list).Where(c => c.Number != number).ToList();
@@ -64,10 +70,15 @@ public static class OfficeDay
         return new OfficeResult(office, Count: cards.Count, Number: release);
     }
 
-    public static OfficeResult ClearFocus(OfficeData office, int number) =>
-        office.FindCard(number) is not { } card
-            ? OfficeResult.Refused(office, OfficeRefusal.NotFound)
-            : OfficeCards.Replace(office, card with { Focus = null });
+    /// Takes the card out of focus. A must card stays in Today unless the owner takes it out (D-484).
+    public static OfficeResult ClearFocus(OfficeData office, int number, OfficeActor actor = OfficeActor.Owner) =>
+        office.FindCard(number) is not { } card ? OfficeResult.Refused(office, OfficeRefusal.NotFound)
+        : KeepsMust(card, actor) ? OfficeResult.Refused(office, OfficeRefusal.OwnerOnly)
+        : OfficeCards.Replace(office, card with { Focus = null });
+
+    /// The must mark is the owner's: only he sets it and only he takes a must card out of Today
+    /// before it is done (D-484). The agent may not, even on his word.
+    public static bool KeepsMust(OfficeCard card, OfficeActor actor) => actor != OfficeActor.Owner && card.Focus?.Must == true;
 
     /// The must mark is the owner's: the agent never sets it (D-484).
     public static OfficeResult SetMust(OfficeData office, int number, bool must, OfficeActor actor)
@@ -232,7 +243,7 @@ public static class OfficeDay
     }
 
     /// Repeating cards whose day has come: a daily one joins Today at the end, a weekly one comes
-    /// first in "later this week" (D-507).
+    /// first in "later this week" (D-507). Each time starts with its checklist open again (D-518).
     private static OfficeData Arrive(OfficeData office, DateOnly today)
     {
         var due = office.Cards
@@ -241,7 +252,7 @@ public static class OfficeDay
             .ToList();
         foreach (var card in due)
         {
-            var settled = OfficeCards.Replace(office, card with { RepeatsOn = null }).Office;
+            var settled = OfficeCards.Replace(office, card with { RepeatsOn = null, Description = Checklist.Reset(card.Description) }).Office;
             var list = card.Repeat == CardRepeat.Daily ? FocusList.Today : FocusList.Week;
             var first = list == FocusList.Week ? List(settled, FocusList.Week).Where(c => c.Number != card.Number).FirstOrDefault()?.Number : null;
             office = SetFocus(settled, card.Number, list, first).Office;

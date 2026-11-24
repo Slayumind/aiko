@@ -86,10 +86,7 @@ public enum OfficeWords {
                 : "Now in session \(holder.session): another session works on it, do not take it.")
         }
 
-        let prose = OfficeText.splitLines(card.description)
-            .filter { !isChecklistLine($0) }
-            .joined(separator: "\n")
-            .trimmedText
+        let prose = Checklist.prose(card.description)
         if !prose.isEmpty {
             text.line().line(prose)
         }
@@ -230,14 +227,15 @@ public enum OfficeWords {
         office.findDeck(release.deck)?.kind == .area
     }
 
+    /// A must card stays in Today until it is done: only the owner takes it out (D-484).
+    public static func mustKept(_ what: String) -> String {
+        "Refused: \(what) has the owner's must mark. It stays in Today until it is done; only the owner takes it out, in the Aiko window (D-484)."
+    }
+
     private static func appendChecklist(_ text: OfficeLines, _ items: [Checklist.Item]) {
         for item in items {
             text.line("  \(item.index + 1). [\(item.done ? "x" : " ")] \(item.text)")
         }
-    }
-
-    private static func isChecklistLine(_ line: String) -> Bool {
-        !Checklist.items(line).isEmpty
     }
 }
 

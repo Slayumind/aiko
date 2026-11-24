@@ -30,10 +30,10 @@ struct OfficeCardPage: View {
                             SaidLine(words: said).padding(.top, 10)
                         }
                         BareField(
-                            saved: OfficeDocuments.prose(card.description), tone: Theme.muted,
+                            saved: Checklist.prose(card.description), tone: Theme.muted,
                             placeholder: Strings.officeCardDescription, emptyAllowed: true
                         ) { prose in
-                            let description = OfficeDocuments.withChecklist(prose, card.description)
+                            let description = Checklist.withProse(card.description, prose)
                             state.change(store) { OfficeCards.edit($0, number, description: description) }
                         }
                         .padding(.top, 14)
