@@ -43,15 +43,8 @@ public partial class EnvironmentPage
             TextTrimming = TextTrimming.CharacterEllipsis,
             VerticalAlignment = VerticalAlignment.Center,
         };
-        var chip = new PixelBorder
-        {
-            Background = Tokens.Brush("Raised"),
-            Height = 18,
-            Padding = new Thickness(6, 0, 6, 0),
-            Margin = new Thickness(8, 0, 0, 0),
-            VerticalAlignment = VerticalAlignment.Center,
-            Child = new TextBlock { Text = Strings.Office, Style = (Style)FindResource("ChipText"), VerticalAlignment = VerticalAlignment.Center },
-        };
+        var chip = OfficeLook.Chip(Strings.Office);
+        chip.Margin = new Thickness(8, 0, 0, 0);
 
         // The chip stands right after the path; a long path is cut before the chip goes.
         var line = new DockPanel { Height = 28, HorizontalAlignment = HorizontalAlignment.Left };
@@ -281,8 +274,8 @@ public partial class EnvironmentPage
             ? (russian ? at.ToString("HH:mm", culture) : at.ToString("h:mm tt", culture).ToLowerInvariant())
             : null;
         var today = OfficeStore.Today;
-        var day = backup.Day == today ? Strings.OfficeSettingsToday
-            : backup.Day == today.AddDays(-1) ? Strings.OfficeSettingsYesterday
+        var day = backup.Day == today ? Strings.OfficeTodayAt
+            : backup.Day == today.AddDays(-1) ? Strings.OfficeYesterday
             : null;
         if (day is not null)
         {

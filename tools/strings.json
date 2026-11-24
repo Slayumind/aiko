@@ -3747,20 +3747,6 @@
     ]
   ],
   [
-    "OfficeDecksTodo",
-    [
-      "to do",
-      "сделать"
-    ]
-  ],
-  [
-    "OfficeDecksToday",
-    [
-      "today",
-      "сегодня"
-    ]
-  ],
-  [
     "OfficeDecksBlockers",
     [
       "blockers",
@@ -3779,27 +3765,6 @@
     [
       "goal",
       "цель"
-    ]
-  ],
-  [
-    "OfficeFocusTip",
-    [
-      "Focus",
-      "Фокус"
-    ]
-  ],
-  [
-    "OfficeRoadmapTip",
-    [
-      "Roadmap",
-      "Роадмап"
-    ]
-  ],
-  [
-    "OfficeArchiveTip",
-    [
-      "Archive",
-      "Архив"
     ]
   ],
   [
@@ -4118,13 +4083,6 @@
     ]
   ],
   [
-    "ArchiveCrumbDecks",
-    [
-      "Decks /",
-      "Колоды /"
-    ]
-  ],
-  [
     "ArchiveColumnCard",
     [
       "card",
@@ -4136,13 +4094,6 @@
     [
       "deck",
       "колода"
-    ]
-  ],
-  [
-    "ArchiveColumnRelease",
-    [
-      "release",
-      "релиз"
     ]
   ],
   [
@@ -4216,27 +4167,6 @@
     ]
   ],
   [
-    "ArchiveDeleteConfirm",
-    [
-      "Delete",
-      "Удалить"
-    ]
-  ],
-  [
-    "ArchiveAllDecks",
-    [
-      "all decks",
-      "все колоды"
-    ]
-  ],
-  [
-    "ArchiveFilterTip",
-    [
-      "Show one deck",
-      "Показать одну колоду"
-    ]
-  ],
-  [
     "OfficeSettingsPinnedTip",
     [
       "The Office folder of this environment. Aiko made it, and it can't be removed.",
@@ -4290,20 +4220,6 @@
     [
       "No copies yet: the first one is made today.",
       "Копий пока нет: первая появится сегодня."
-    ]
-  ],
-  [
-    "OfficeSettingsToday",
-    [
-      "today, {0}",
-      "сегодня, {0}"
-    ]
-  ],
-  [
-    "OfficeSettingsYesterday",
-    [
-      "yesterday, {0}",
-      "вчера, {0}"
     ]
   ],
   [
@@ -4391,31 +4307,10 @@
     ]
   ],
   [
-    "OfficeGoalChip",
-    [
-      "goal",
-      "цель"
-    ]
-  ],
-  [
     "OfficeNewCard",
     [
       "New card",
       "Новая карточка"
-    ]
-  ],
-  [
-    "OfficeDeckCrumb",
-    [
-      "Decks",
-      "Колоды"
-    ]
-  ],
-  [
-    "OfficeDeckArchiveTip",
-    [
-      "Archive",
-      "Архив"
     ]
   ],
   [
@@ -4549,13 +4444,6 @@
     [
       "release",
       "релиз"
-    ]
-  ],
-  [
-    "OfficeChipGoal",
-    [
-      "goal",
-      "цель"
     ]
   ],
   [
@@ -4713,13 +4601,6 @@
     ]
   ],
   [
-    "OfficeCardUnfocusTip",
-    [
-      "Out of focus",
-      "Убрать из фокуса"
-    ]
-  ],
-  [
     "OfficeCardSessionTip",
     [
       "Start a session for this card",
@@ -4734,7 +4615,7 @@
     ]
   ],
   [
-    "OfficeCardDeleteTip",
+    "OfficeDelete",
     [
       "Delete",
       "Удалить"
@@ -4766,13 +4647,6 @@
     [
       "“{0}” goes away. You can't get it back.",
       "«{0}» исчезнет. Вернуть её будет нельзя."
-    ]
-  ],
-  [
-    "OfficeCardDeleteConfirm",
-    [
-      "Delete",
-      "Удалить"
     ]
   ],
   [

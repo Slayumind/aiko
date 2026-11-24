@@ -117,49 +117,27 @@ sealed partial class OfficeDeckView : OfficeView
     /// right (the mockup of D-477).
     private FrameworkElement Header(OfficeDeck? deck)
     {
-        var crumb = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        var back = Text(Strings.OfficeDeckCrumb + " /", "TextBody", "QuietText", FontWeights.Normal);
-        back.Cursor = Cursors.Hand;
-        back.MouseEnter += (_, _) => back.Foreground = Tokens.Brush("Ink");
-        back.MouseLeave += (_, _) => back.Foreground = Tokens.Brush("QuietText");
-        back.MouseLeftButtonUp += (_, _) => Scene.Go(new OfficePlace(OfficePage.Decks));
-        crumb.Children.Add(back);
-        var icon = CardParts.DeckIcon(deck, GlyphSize.Medium);
-        icon.Margin = new Thickness(8, 0, 8, 0);
-        crumb.Children.Add(icon);
-        crumb.Children.Add(Text(deck?.Name ?? Deck, "TextBody", "Ink", FontWeights.Medium));
-
-        var actions = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        actions.Children.Add(CardParts.BarIcon("box", Strings.OfficeDeckArchiveTip, 38, 38, () => Scene.Go(new OfficePlace(OfficePage.Archive))));
-        if (deck is not null)
-        {
-            actions.Children.Add(CardParts.BarIcon("plus", Strings.OfficeNewCard, 38, 38, StartAdding));
-        }
-
-        var row = new DockPanel { LastChildFill = true };
-        DockPanel.SetDock(actions, Dock.Right);
-        row.Children.Add(actions);
+        var left = new DockPanel { LastChildFill = true };
+        var crumb = OfficeHeader.Crumb(Scene, OfficeLook.DeckIcon(deck, GlyphSize.Medium), deck?.Name ?? Deck);
         DockPanel.SetDock(crumb, Dock.Left);
-        row.Children.Add(crumb);
+        left.Children.Add(crumb);
         if (_note is { } note)
         {
             var said = Text(note, "TextSmall", "Caution", FontWeights.Normal);
             said.TextTrimming = TextTrimming.CharacterEllipsis;
             said.Margin = new Thickness(16, 0, 12, 0);
             said.ToolTip = note;
-            row.Children.Add(said);
+            left.Children.Add(said);
         }
         else
         {
-            row.Children.Add(new Border());
+            left.Children.Add(new Border());
         }
 
-        var bar = new DockPanel();
-        var line = new Rule();
-        DockPanel.SetDock(line, Dock.Bottom);
-        bar.Children.Add(line);
-        bar.Children.Add(new Border { Height = 43, Padding = new Thickness(20, 0, 6, 0), Child = row });
-        return bar;
+        var archive = OfficeHeader.Action("box", Strings.ArchiveTitle, () => Scene.Go(new OfficePlace(OfficePage.Archive)));
+        return deck is null
+            ? OfficeHeader.Bar(left, archive)
+            : OfficeHeader.Bar(left, archive, OfficeHeader.Action("plus", Strings.OfficeNewCard, StartAdding));
     }
 
     private static FrameworkElement GroupRow(string name, bool goal, int count)
@@ -171,7 +149,7 @@ sealed partial class OfficeDeckView : OfficeView
         row.Children.Add(number);
         var title = Mono(name, "Muted");
         title.TextTrimming = TextTrimming.CharacterEllipsis;
-        row.Children.Add(goal ? CardParts.WithChip(title, Strings.OfficeGoalChip) : title);
+        row.Children.Add(goal ? OfficeLook.WithChip(title, Strings.OfficeGoal) : title);
         return row;
     }
 
@@ -188,16 +166,16 @@ sealed partial class OfficeDeckView : OfficeView
         var marks = new StackPanel { Orientation = Orientation.Horizontal };
         if (card.Type == CardType.Blocker)
         {
-            marks.Children.Add(CardParts.BlockerMark(Strings.OfficeTypeBlocker));
+            marks.Children.Add(OfficeLook.BlockerMark(Strings.OfficeTypeBlocker));
         }
         else if (card.Type != CardType.Task)
         {
-            marks.Children.Add(Mono(CardParts.TypeWord(card.Type), "QuietText"));
+            marks.Children.Add(Mono(OfficeLook.TypeWord(card.Type), "QuietText"));
         }
 
         if (OfficeBoard.IsBlocked(office, card.Number))
         {
-            var mark = CardParts.BlockerMark(Strings.OfficeBlockedMark);
+            var mark = OfficeLook.BlockerMark(Strings.OfficeBlockedMark);
             mark.Margin = new Thickness(marks.Children.Count > 0 ? 8 : 0, 0, 0, 0);
             marks.Children.Add(mark);
         }
@@ -337,14 +315,14 @@ sealed partial class OfficeDeckView : OfficeView
     /// The menu of a card: its status and its place in focus (D-468).
     private void Menu(OfficeCard card, FrameworkElement target)
     {
-        var menu = new ContextMenu { Style = CardParts.StyleOf(typeof(ContextMenu)), PlacementTarget = target };
-        menu.Resources[typeof(MenuItem)] = CardParts.StyleOf(typeof(MenuItem));
+        var menu = new ContextMenu { Style = OfficeParts.StyleOf(typeof(ContextMenu)), PlacementTarget = target };
+        menu.Resources[typeof(MenuItem)] = OfficeParts.StyleOf(typeof(MenuItem));
         foreach (var status in Statuses)
         {
-            menu.Items.Add(Item(CardParts.ColumnName(status), card.Status == status, () => Move(card.Number, status, null)));
+            menu.Items.Add(Item(OfficeLook.ColumnName(status), card.Status == status, () => Move(card.Number, status, null)));
         }
 
-        menu.Items.Add(CardParts.ListLine());
+        menu.Items.Add(OfficeParts.ListLine());
         (FocusList List, string Words)[] lists =
             [(FocusList.Today, Strings.OfficeMenuToday), (FocusList.Tomorrow, Strings.OfficeMenuTomorrow), (FocusList.Week, Strings.OfficeMenuWeek)];
         foreach (var (list, words) in lists)
@@ -385,7 +363,7 @@ sealed partial class OfficeDeckView : OfficeView
     {
         _note = null;
         var result = Store.Change(change);
-        if (CardParts.Refusal(result) is { } words)
+        if (OfficeLook.Refusal(result) is { } words)
         {
             _note = words;
             Refresh();
@@ -421,7 +399,7 @@ sealed partial class OfficeDeckView : OfficeView
             var head = new DockPanel { Margin = new Thickness(16, 10, 16, 6) };
             DockPanel.SetDock(_total, Dock.Right);
             head.Children.Add(_total);
-            head.Children.Add(Mono(CardParts.ColumnName(status), "QuietText"));
+            head.Children.Add(Mono(OfficeLook.ColumnName(status), "QuietText"));
             DockPanel.SetDock(head, Dock.Top);
             Root.Children.Add(head);
             Root.Children.Add(List);
