@@ -50,6 +50,28 @@ public enum OfficeFile {
         text(OfficeJson.node(archive.with { $0.schema = OfficeArchive.currentSchema }))
     }
 
+    /// Whether a change writes the file. Before is the text of what was read, rolled the same after
+    /// the day was brought to today, after the text the change gave. A file that reads well is
+    /// written when anything differs. A spoiled file read as an empty Office: it is set aside and
+    /// written over only when the change itself made something, never for a read or a refusal.
+    public static func needsWrite(_ before: String, _ rolled: String, _ after: String, spoiled: Bool) -> Bool {
+        spoiled ? after != rolled : after != before
+    }
+
+    /// The name a spoiled file is kept under: "office.json.bad", or "office.json.2.bad" and on when
+    /// that is taken, so an older spoiled file is never written over.
+    public static func badName(_ fileName: String, _ namesInFolder: [String]) -> String {
+        let taken = Set(namesInFolder.map { $0.lowercased() })
+        var name = fileName + ".bad"
+        var number = 2
+        while taken.contains(name.lowercased()) {
+            name = "\(fileName).\(number).bad"
+            number += 1
+        }
+
+        return name
+    }
+
     private static func text(_ root: JsonObject) -> String {
         JsonNode.object(root).toJsonString(indented: true, escaping: .relaxed) + "\n"
     }
@@ -91,7 +113,6 @@ enum OfficeJson {
         ]
         add(&members, "day", office.day.map { .string($0.text) })
         members += [
-            ("dayClosed", .bool(office.dayClosed)),
             ("dailyNorm", int(office.dailyNorm)),
             ("sessions", .array(office.sessions.map { .object(node($0)) })),
             ("firstFreeCard", int(office.firstFreeCard)),
@@ -213,8 +234,9 @@ enum OfficeJson {
         office.cards = try fields.list("cards", card)
         office.releases = try fields.list("releases", release)
         office.day = try fields.nullable("day", Value.day)
-        office.dayClosed = try fields.optional("dayClosed", Value.bool) ?? office.dayClosed
-        office.dailyNorm = try fields.optional("dailyNorm", Value.int) ?? office.dailyNorm
+        // A norm of 0 or less reads as the default, as OfficeFile.WithDefaults does on Windows.
+        let norm = try fields.optional("dailyNorm", Value.int) ?? office.dailyNorm
+        office.dailyNorm = norm > 0 ? norm : OfficeData.defaultDailyNorm
         office.sessions = try fields.list("sessions", session)
         return office
     }
@@ -229,10 +251,10 @@ enum OfficeJson {
     private static func deck(_ node: JsonNode) throws -> OfficeDeck {
         let fields = try Fields(node)
         var deck = OfficeDeck(code: try fields.required("code", Value.string), name: try fields.required("name", Value.string))
-        deck.icon = try fields.optional("icon", Value.string) ?? deck.icon
-        deck.color = try fields.optional("color", Value.string) ?? deck.color
+        deck.icon = try fields.nullable("icon", Value.string) ?? deck.icon
+        deck.color = try fields.nullable("color", Value.string) ?? deck.color
         deck.kind = try fields.optional("kind", Value.enumCase) ?? deck.kind
-        deck.description = try fields.optional("description", Value.string) ?? deck.description
+        deck.description = try fields.nullable("description", Value.string) ?? deck.description
         deck.folders = try fields.list("folders", Value.string)
         return deck
     }
@@ -244,7 +266,7 @@ enum OfficeJson {
             deck: try fields.nullable("deck", Value.string),
             title: try fields.required("title", Value.string),
             created: try fields.required("created", Value.moment))
-        card.description = try fields.optional("description", Value.string) ?? card.description
+        card.description = try fields.nullable("description", Value.string) ?? card.description
         card.status = try fields.optional("status", Value.enumCase) ?? card.status
         card.type = try fields.optional("type", Value.enumCase) ?? card.type
         card.release = try fields.nullable("release", Value.int)
@@ -271,7 +293,7 @@ enum OfficeJson {
         let fields = try Fields(node)
         return OfficeComment(
             at: try fields.required("at", Value.moment),
-            author: try fields.optional("author", Value.string) ?? "owner",
+            author: try fields.nullable("author", Value.string) ?? "owner",
             body: try fields.required("body", Value.string))
     }
 
@@ -281,7 +303,7 @@ enum OfficeJson {
             number: try fields.required("number", Value.int),
             deck: try fields.required("deck", Value.string),
             name: try fields.required("name", Value.string))
-        release.goal = try fields.optional("goal", Value.string) ?? release.goal
+        release.goal = try fields.nullable("goal", Value.string) ?? release.goal
         release.criteria = try fields.list("criteria", criterion)
         release.month = try fields.nullable("month", Value.string)
         release.order = try fields.optional("order", Value.int) ?? release.order

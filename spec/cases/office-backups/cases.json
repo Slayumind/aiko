@@ -1,12 +1,19 @@
 {
-  "comment": "Copies of the Office: office-YYYY-MM-DD.json and archive-YYYY-MM-DD.json in the backups folder. One copy a day; copies older than 30 days (counting today) are removed. Other files are never touched. available lists the days that can be brought back, newest first, with the archive copy when it is there.",
+  "comment": "Copies of the Office: office-YYYY-MM-DD.json and archive-YYYY-MM-DD.json in the backups folder. One copy a day; copies older than 30 days (counting today) are removed. Other files are never touched. A restore first keeps the Office of the moment in a copy of its own, office-YYYY-MM-DD-before-restore-N.json with its archive, N counting from 1 on each day (beforeRestore gives the next one); these copies are removed after 30 days too. available lists the copies that can be brought back, newest first, with the archive copy when it is there: on one day the copies before a restore come before the daily copy, the highest number first; the fourth value is that number, 0 for the daily copy.",
   "plans": [
     { "today": "2026-11-23", "names": [], "make": true, "remove": [] },
     { "today": "2026-11-23", "names": ["office-2026-11-23.json"], "make": false, "remove": [] },
-    { "today": "2026-11-23", "names": ["office-2026-10-25.json", "office-2026-10-24.json", "archive-2026-10-24.json", "notes.txt", "office-bad.json"], "make": true, "remove": ["office-2026-10-24.json", "archive-2026-10-24.json"] }
+    { "today": "2026-11-23", "names": ["office-2026-10-25.json", "office-2026-10-24.json", "archive-2026-10-24.json", "notes.txt", "office-bad.json"], "make": true, "remove": ["office-2026-10-24.json", "archive-2026-10-24.json"] },
+    { "today": "2026-11-23", "names": ["office-2026-10-24-before-restore-1.json", "archive-2026-10-24-before-restore-1.json", "office-2026-10-25-before-restore-2.json", "office-2026-10-24-before-restore-x.json", "office-2026-11-23-before-restore-1.json"], "make": true, "remove": ["office-2026-10-24-before-restore-1.json", "archive-2026-10-24-before-restore-1.json"] }
+  ],
+  "beforeRestore": [
+    { "today": "2026-11-23", "names": [], "office": "office-2026-11-23-before-restore-1.json", "archive": "archive-2026-11-23-before-restore-1.json", "number": 1 },
+    { "today": "2026-11-23", "names": ["office-2026-11-23.json", "office-2026-11-23-before-restore-1.json", "office-2026-11-23-before-restore-2.json", "office-2026-11-22-before-restore-5.json"], "office": "office-2026-11-23-before-restore-3.json", "archive": "archive-2026-11-23-before-restore-3.json", "number": 3 }
   ],
   "available": [
     { "names": ["office-2026-11-20.json", "archive-2026-11-20.json", "office-2026-11-22.json", "archive-2026-11-21.json", "x.json"],
-      "days": [["2026-11-22", "office-2026-11-22.json", null], ["2026-11-20", "office-2026-11-20.json", "archive-2026-11-20.json"]] }
+      "days": [["2026-11-22", "office-2026-11-22.json", null, 0], ["2026-11-20", "office-2026-11-20.json", "archive-2026-11-20.json", 0]] },
+    { "names": ["office-2026-11-23.json", "office-2026-11-23-before-restore-1.json", "archive-2026-11-23-before-restore-1.json", "office-2026-11-23-before-restore-2.json", "office-2026-11-22.json"],
+      "days": [["2026-11-23", "office-2026-11-23-before-restore-2.json", null, 2], ["2026-11-23", "office-2026-11-23-before-restore-1.json", "archive-2026-11-23-before-restore-1.json", 1], ["2026-11-23", "office-2026-11-23.json", null, 0], ["2026-11-22", "office-2026-11-22.json", null, 0]] }
   ]
 }

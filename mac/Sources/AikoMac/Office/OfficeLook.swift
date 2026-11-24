@@ -43,6 +43,7 @@ enum OfficeLook {
         switch result.refusal {
         case .openChecklist: return Strings.format(Strings.officeDoneRefused, result.count)
         case .openCriteria: return Strings.format(goal ? Strings.officeReachRefused : Strings.officeShipRefused, result.count)
+        case .busy: return Strings.officeBusy
         default: return nil
         }
     }

@@ -99,7 +99,7 @@ roadmap, archive and delete, the plan of the day. Only the owner, in the window:
 mark a card "must", close the day.
 
 When a decision or a set of questions blocks work, it is a blocker card linked to the cards it
-blocks. A thing decided against is not a card: it is a line in the project's DECISIONS.
+blocks: set the link with `office_block`, take it off with `office_unblock`. A thing decided against is not a card: it is a line in the project's DECISIONS.
 
 ## References
 

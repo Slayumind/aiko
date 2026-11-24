@@ -94,8 +94,7 @@ public static class OfficeWords
                 : $"Now in session {holder.Session}: another session works on it, do not take it.");
         }
 
-        var prose = string.Join("\n", card.Description.Replace("\r\n", "\n").Split('\n')
-            .Where(line => !IsChecklistLine(line))).Trim();
+        var prose = Checklist.Prose(card.Description);
         if (prose.Length > 0)
         {
             text.Line().Line(prose);
@@ -220,8 +219,19 @@ public static class OfficeWords
         OfficeRefusal.TakenBySession => $"Refused: another session works on {what ?? "this card"} now. Take another card.",
         OfficeRefusal.BadCode => "Refused: a deck code is 2 to 6 Latin letters or digits, a letter first.",
         OfficeRefusal.CodeTaken => "Refused: this deck code is taken.",
+        OfficeRefusal.Busy => "Aiko could not read or write the Office files just now. Nothing was changed. Try again.",
         _ => "Refused: the card does not repeat.",
     };
+
+    /// "AIKO-5 blocks AIKO-6, AIKO-7 now.", or that it blocks nothing.
+    public static string BlocksText(OfficeData office, OfficeCard blocker) =>
+        blocker.Blocks.Count == 0
+            ? $"{OfficeRefs.Of(blocker)} blocks no card now."
+            : $"{OfficeRefs.Of(blocker)} blocks {string.Join(", ", blocker.Blocks.Select(n => office.FindCard(n) is { } c ? OfficeRefs.Of(c) : "#" + n))} now.";
+
+    /// A must card stays in Today until it is done: only the owner takes it out (D-484).
+    public static string MustKept(string what) =>
+        $"Refused: {what} has the owner's must mark. It stays in Today until it is done; only the owner takes it out, in the Aiko window (D-484).";
 
     private static void AppendChecklist(StringBuilder text, IReadOnlyList<ChecklistItem> items)
     {
@@ -230,8 +240,6 @@ public static class OfficeWords
             text.Line($"  {item.Index + 1}. [{(item.Done ? "x" : " ")}] {item.Text}");
         }
     }
-
-    private static bool IsChecklistLine(string line) => Checklist.Items(line).Count > 0;
 }
 
 /// Lines end with "\n" on every system. AppendLine would write "\r\n" on Windows, and the same

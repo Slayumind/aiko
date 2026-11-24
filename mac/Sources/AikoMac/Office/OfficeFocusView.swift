@@ -10,10 +10,12 @@ final class OfficeFocusModel: ObservableObject {
     /// The Office folders of the other environments, read only for the count of both (D-491). The
     /// check gives its own.
     static var otherOffices: (OfficeStore) -> [String] = { store in
-        Store.environments().environments
-            .filter { $0.name != store.environment }
-            .compactMap(\.officeFolder)
-            .filter { !RealClaude.sameFolder($0, store.folder) }
+        let settings = Store.environments()
+        guard let here = settings.environments.first(where: { $0.name == store.environment }) else {
+            return []
+        }
+
+        return OfficeFolders.others(settings, here).compactMap(\.officeFolder)
     }
 
     weak var scene: OfficeScene?

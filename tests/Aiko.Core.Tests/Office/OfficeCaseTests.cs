@@ -33,10 +33,30 @@ public class OfficeCaseTests
                 "set" => Checklist.Set(description, row.GetProperty("index").GetInt32(), row.GetProperty("done").GetBoolean()),
                 "remove" => Checklist.Remove(description, row.GetProperty("index").GetInt32()),
                 "add" => Checklist.Add(description, row.GetProperty("text").GetString()!),
+                "reset" => Checklist.Reset(description),
                 var other => throw new InvalidOperationException(other),
             };
 
             Assert.Equal(row.GetProperty("after").GetString(), after);
+        }
+    }
+
+    [Fact]
+    public void Edited_prose_keeps_the_checklist_in_its_place()
+    {
+        var cases = SpecCases.Json("office-checklist");
+        foreach (var row in cases.GetProperty("prose").EnumerateArray())
+        {
+            Assert.Equal(row.GetProperty("prose").GetString(), Checklist.Prose(row.GetProperty("description").GetString()!));
+        }
+
+        foreach (var row in cases.GetProperty("withProse").EnumerateArray())
+        {
+            var description = row.GetProperty("description").GetString()!;
+            var after = Checklist.WithProse(description, row.GetProperty("prose").GetString()!);
+
+            Assert.Equal(row.GetProperty("after").GetString(), after);
+            Assert.Equal(Checklist.Items(description), Checklist.Items(after));
         }
     }
 
@@ -52,15 +72,70 @@ public class OfficeCaseTests
             Assert.Equal(Strings(row.GetProperty("remove")), plan.Remove);
         }
 
+        foreach (var row in cases.GetProperty("beforeRestore").EnumerateArray())
+        {
+            var copy = OfficeBackups.BeforeRestore(Strings(row.GetProperty("names")), Day(row.GetProperty("today")));
+
+            Assert.Equal(
+                (row.GetProperty("office").GetString(), row.GetProperty("archive").GetString(), row.GetProperty("number").GetInt32()),
+                (copy.OfficeName, copy.ArchiveName, copy.BeforeRestore));
+        }
+
         foreach (var row in cases.GetProperty("available").EnumerateArray())
         {
             var expected = row.GetProperty("days").EnumerateArray()
-                .Select(d => new OfficeBackup(Day(d[0]), d[1].GetString()!, d[2].ValueKind == JsonValueKind.Null ? null : d[2].GetString()))
+                .Select(d => new OfficeBackup(Day(d[0]), d[1].GetString()!, d[2].ValueKind == JsonValueKind.Null ? null : d[2].GetString(), d[3].GetInt32()))
                 .ToList();
 
             Assert.Equal(expected, OfficeBackups.Available(Strings(row.GetProperty("names"))));
         }
     }
+
+    [Fact]
+    public void An_Office_file_reads_with_the_same_defaults()
+    {
+        foreach (var row in SpecCases.Json("office-read").GetProperty("cases").EnumerateArray())
+        {
+            var read = OfficeFile.ReadOffice(row.GetProperty("json").GetString());
+            var office = read.Value;
+            var deck = Assert.Single(office.Decks);
+            var card = Assert.Single(office.Cards);
+
+            Assert.False(read.Spoiled, row.GetProperty("name").GetString());
+            Assert.Equal(row.GetProperty("dailyNorm").GetInt32(), office.DailyNorm);
+            Assert.Equal(
+                Strings(row, "icon", "color", "deckDescription", "cardDescription", "author", "goal"),
+                [deck.Icon, deck.Color, deck.Description, card.Description, Assert.Single(card.Comments).Author, Assert.Single(office.Releases).Goal]);
+        }
+    }
+
+    [Fact]
+    public void A_change_writes_the_same_files_the_same_way()
+    {
+        var cases = SpecCases.Json("office-save");
+        foreach (var row in cases.GetProperty("writes").EnumerateArray())
+        {
+            var write = OfficeFile.NeedsWrite(
+                row.GetProperty("before").GetString()!, row.GetProperty("rolled").GetString()!, row.GetProperty("after").GetString()!, row.GetProperty("spoiled").GetBoolean());
+
+            Assert.Equal(row.GetProperty("write").GetBoolean(), write);
+        }
+
+        foreach (var row in cases.GetProperty("bad").EnumerateArray())
+        {
+            Assert.Equal(row.GetProperty("bad").GetString(), OfficeFile.BadName(row.GetProperty("fileName").GetString()!, Strings(row.GetProperty("names"))));
+        }
+
+        foreach (var row in cases.GetProperty("archiveFirst").EnumerateArray())
+        {
+            Assert.Equal(row.GetProperty("first").GetBoolean(), OfficeArchiving.ArchiveFirst(Archive(row.GetProperty("before")), Archive(row.GetProperty("after"))));
+        }
+    }
+
+    private static OfficeArchive Archive(JsonElement numbers) => new()
+    {
+        Cards = numbers.EnumerateArray().Select(n => new OfficeCard { Number = n.GetInt32(), Title = "Card", Created = DateTimeOffset.UnixEpoch }).ToList(),
+    };
 
     [Fact]
     public void Roadmap_columns_are_the_same()
@@ -202,6 +277,8 @@ public class OfficeCaseTests
     private static int? Number(JsonElement element) => element.ValueKind == JsonValueKind.Null ? null : element.GetInt32();
 
     private static List<string> Strings(JsonElement array) => array.EnumerateArray().Select(e => e.GetString()!).ToList();
+
+    private static List<string> Strings(JsonElement row, params string[] keys) => keys.Select(k => row.GetProperty(k).GetString()!).ToList();
 
     private static DateOnly Day(JsonElement element) =>
         DateOnly.ParseExact(element.GetString()!, "yyyy-MM-dd", CultureInfo.InvariantCulture);

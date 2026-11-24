@@ -133,32 +133,19 @@ public static partial class OfficeCards
         return Replace(office, card with { Release = release });
     }
 
-    /// Moves the card into another deck. It leaves its release, which belongs to the old deck.
-    public static OfficeResult Move(OfficeData office, int number, string? deck)
-    {
-        if (office.FindCard(number) is not { } card)
-        {
-            return OfficeResult.Refused(office, OfficeRefusal.NotFound);
-        }
-
-        var code = deck is null ? null : office.FindDeck(deck)?.Code;
-        if (deck is not null && code is null)
-        {
-            return OfficeResult.Refused(office, OfficeRefusal.NotFound);
-        }
-
-        return code == card.Deck
-            ? new OfficeResult(office, Number: number)
-            : Replace(office, card with { Deck = code, Release = null, Position = EndOf(office, code, card.Status) });
-    }
-
     /// Changes the status and the place in the column. Before is the card it lands above; null is
-    /// the end of the column. Done needs a closed checklist (D-480).
-    public static OfficeResult Place(OfficeData office, int number, CardStatus status, DateTimeOffset now, int? before = null)
+    /// the end of the column. Done needs a closed checklist (D-480). Backlog takes a card out of
+    /// focus, so a must card goes there only by the owner's hand (D-484).
+    public static OfficeResult Place(OfficeData office, int number, CardStatus status, DateTimeOffset now, int? before = null, OfficeActor actor = OfficeActor.Owner)
     {
         if (office.FindCard(number) is not { } card)
         {
             return OfficeResult.Refused(office, OfficeRefusal.NotFound);
+        }
+
+        if (status == CardStatus.Backlog && OfficeDay.KeepsMust(card, actor))
+        {
+            return OfficeResult.Refused(office, OfficeRefusal.OwnerOnly);
         }
 
         if (status == CardStatus.Done && card.Status != CardStatus.Done && Checklist.Open(card.Description) is > 0 and var open)

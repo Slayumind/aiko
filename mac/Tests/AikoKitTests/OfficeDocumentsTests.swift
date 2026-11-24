@@ -3,42 +3,11 @@ import Testing
 
 @testable import AikoKit
 
-/// What the windows of a card and a release decide: the prose of a description, the order of the
-/// cards of a release, the folder of a session, the month a release moved from and the dates in
-/// words.
+/// What the windows of a card and a release decide: the order of the cards of a release, the folder
+/// of a session, the month a release moved from and the dates in words. The prose of a description
+/// is a shared case (office-checklist).
 struct OfficeDocumentsTests {
     static let now = OfficeMoment(2026, 11, 24, 19, 22, offsetMinutes: 60)
-
-    // ---- The description ----
-
-    @Test
-    func theProseLeavesOutTheChecklistLines() {
-        let description = "Why it matters.\nSecond line.\n\n- [x] One\n- [ ] Two\n* [X] Three"
-
-        #expect(OfficeDocuments.prose(description) == "Why it matters.\nSecond line.")
-        #expect(OfficeDocuments.prose("- [ ] Only an item") == "")
-        #expect(OfficeDocuments.prose("") == "")
-    }
-
-    @Test
-    func newProseKeepsTheChecklistAfterIt() {
-        let description = "Old words.\r\n\r\n- [x] One\r\n- [ ] Two"
-
-        #expect(OfficeDocuments.withChecklist(" New words. ", description) == "New words.\n\n- [x] One\n- [ ] Two")
-        #expect(OfficeDocuments.withChecklist("", description) == "- [x] One\n- [ ] Two")
-        #expect(OfficeDocuments.withChecklist("Just words.", "Old.") == "Just words.")
-    }
-
-    /// The prose saved back with its checklist gives the same checklist: an edit of the words never
-    /// ticks, adds or loses an item.
-    @Test
-    func anEditOfTheProseKeepsTheChecklist() {
-        let description = "Why.\n- [x] One\n- [ ] Two"
-        let edited = OfficeDocuments.withChecklist("Why now.", description)
-
-        #expect(Checklist.items(edited) == Checklist.items(description))
-        #expect(OfficeDocuments.prose(edited) == "Why now.")
-    }
 
     // ---- The release ----
 

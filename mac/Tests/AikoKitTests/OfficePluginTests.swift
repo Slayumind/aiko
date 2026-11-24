@@ -158,17 +158,34 @@ struct OfficePluginTests {
 
     // ---- the environment of a session ----
 
+    /// The window and the agent tools count "both environments" from one list (D-491): every other
+    /// environment with an Office, and not one that shares the folder of this Office.
     @Test
-    func theBridgeFindsTheEnvironmentByItsFolderAndTheOtherOffice() {
+    func theOtherOfficesLeaveOutThisOneAndASharedFolder() {
+        let home = AikoEnvironment("home", [Self.home], officeFolder: #"C:\o\home"#)
+        let settings = EnvironmentSettings([
+            home,
+            AikoEnvironment("work", [Self.work], officeFolder: #"C:\o\work\"#),
+            AikoEnvironment("copy", [#"C:\Users\me\.claude-copy"#], officeFolder: #"c:\O\Home"#),
+            AikoEnvironment("bare", [#"C:\Users\me\.claude-bare"#]),
+        ])
+
+        #expect(OfficeFolders.others(settings, home).map(\.name) == ["work"])
+        #expect(OfficeFolders.others(settings, settings.environments[1]).map(\.name) == ["home", "copy"])
+    }
+
+    @Test
+    func theBridgeFindsTheEnvironmentByItsFolderAndTheOtherOffices() {
         let settings = EnvironmentSettings([
             AikoEnvironment("home", [Self.home], officeFolder: #"C:\o\home"#),
             AikoEnvironment("work", [Self.work], officeFolder: #"C:\o\work"#),
+            AikoEnvironment("side", [#"C:\Users\me\.claude-side"#], officeFolder: #"C:\o\side"#),
         ])
 
         let found = OfficeBridge.locate(settings, Self.work + #"\"#)
 
         #expect(found?.here.name == "work")
-        #expect(found?.other?.name == "home")
+        #expect(found?.others.map(\.name) == ["home", "side"])
         #expect(OfficeBridge.locate(settings, #"C:\elsewhere\.claude"#) == nil)
         #expect(OfficeBridge.locate(EnvironmentSettings([AikoEnvironment("home", [Self.home])]), Self.home) == nil)
     }
