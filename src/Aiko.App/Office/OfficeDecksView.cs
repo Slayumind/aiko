@@ -53,23 +53,12 @@ sealed class OfficeDecksView : OfficeView
         var office = Store.Office;
         _bar.Content = OfficeHeader.Bar(
             OfficeHeader.Title(Strings.OfficeDecks, office.Decks.Count),
-            OfficeHeader.Action("location-crosshairs", Strings.OfficeFocus, () => Scene.Go(new OfficePlace(OfficePage.Focus))),
-            OfficeHeader.Action("flag", Strings.OfficeRoadmap, () => Scene.Go(new OfficePlace(OfficePage.Roadmap))),
-            OfficeHeader.Action("box", Strings.ArchiveTitle, () => Scene.Go(new OfficePlace(OfficePage.Archive))),
-            OfficeHeader.Action("plus", Strings.OfficeNewDeck, OpenPanel));
+            IconAction("location-crosshairs", Strings.OfficeFocus, () => Scene.Go(new OfficePlace(OfficePage.Focus))),
+            IconAction("flag", Strings.OfficeRoadmap, () => Scene.Go(new OfficePlace(OfficePage.Roadmap))),
+            IconAction("box", Strings.ArchiveTitle, () => Scene.Go(new OfficePlace(OfficePage.Archive))),
+            IconAction("plus", Strings.OfficeNewDeck, OpenPanel));
 
-        _table.Content = office.Decks.Count == 0 ? Empty() : Table(OfficeDecks.Register(office, OfficeStore.Today));
-    }
-
-    private static FrameworkElement Empty()
-    {
-        var text = Text(Strings.OfficeDecksEmpty, "TextSmall", "QuietText", FontWeights.Normal);
-        text.TextWrapping = TextWrapping.Wrap;
-        text.MaxWidth = 420;
-        text.HorizontalAlignment = HorizontalAlignment.Left;
-        text.VerticalAlignment = VerticalAlignment.Top;
-        text.Margin = new Thickness(20, 18, 20, 18);
-        return text;
+        _table.Content = office.Decks.Count == 0 ? OfficeParts.Empty(Strings.OfficeDecksEmpty) : Table(OfficeDecks.Register(office, OfficeStore.Today));
     }
 
     private FrameworkElement Table(IReadOnlyList<DeckRow> rows)
@@ -87,7 +76,7 @@ sealed class OfficeDecksView : OfficeView
     /// Six columns as in the mockup: 196, the rest, 60, 68, 60 and 60, with 12 between them.
     private static Grid Columns()
     {
-        var grid = new Grid { Margin = new Thickness(20, 0, 20, 0) };
+        var grid = new Grid { Margin = new Thickness(OfficeParts.Gutter, 0, OfficeParts.Gutter, 0) };
         double[] widths = [196, 0, 60, 68, 60, 60];
         for (var i = 0; i < widths.Length; i++)
         {
@@ -179,8 +168,8 @@ sealed class OfficeDecksView : OfficeView
             FocusVisualStyle = FocusRing(),
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
         };
-        button.MouseEnter += (_, _) => hover.BeginAnimation(UIElement.OpacityProperty, Motion.To(1, Motion.Or0(Motion.Hover), Motion.Standard));
-        button.MouseLeave += (_, _) => hover.BeginAnimation(UIElement.OpacityProperty, Motion.To(0, Motion.Or0(Motion.Hover), Motion.Standard));
+        button.MouseEnter += (_, _) => Fade(hover, on: true);
+        button.MouseLeave += (_, _) => Fade(hover, on: false);
         var code = row.Deck.Code;
         button.Click += (_, _) => Scene.Go(new OfficePlace(OfficePage.Deck, code));
         return button;

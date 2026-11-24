@@ -377,16 +377,9 @@ sealed partial class TerminalPanel
     /// The list icon: a frame with a column on its left.
     private static FrameworkElement ListIcon() => Marks.Line("M1.5,1.5 L12.5,1.5 L12.5,11.5 L1.5,11.5 Z M5,1.5 L5,11.5");
 
-    /// The gear of the project's icon set.
-    private static FrameworkElement GearIcon() => new Path
-    {
-        Data = Tokens.Get<Geometry>("GearPath"),
-        Fill = Tokens.Brush("Muted"),
-        Stretch = Stretch.Uniform,
-        Width = 14,
-        Height = 14,
-        VerticalAlignment = VerticalAlignment.Center,
-    };
+    /// The gear of the project's icon set, at 12 with the line of the window, as the search and
+    /// the Office icon beside it (D-512).
+    private static FrameworkElement GearIcon() => Glyph.Draw(Tokens.Get<Geometry>("GearPath"), GlyphSize.Small, "Muted");
 
     /// The list of a narrow window under its button: opened with the pop-in, closed at once.
     private void ToggleListPopup()

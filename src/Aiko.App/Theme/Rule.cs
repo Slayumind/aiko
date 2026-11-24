@@ -31,12 +31,28 @@ internal sealed class Rule : PixelBorder
         }
     }
 
+    /// A line across at the bottom of a box that clips, such as the header that grows: it takes
+    /// the last whole pixel inside its box. A line of one pixel in a box of one unit that starts
+    /// between two pixels reaches half a pixel out of the box, and the clip cut it pale.
+    public bool OnLastPixel { get; init; }
+
     /// The thin side is as thick as a line of the window, from the pixel where the line starts.
     protected override Rect PixelBox(PixelGrid grid)
     {
         var box = base.PixelBox(grid);
-        return Orientation == Orientation.Horizontal
-            ? box with { Height = PixelGrid.Line(Tokens.Get<double>("IconLine"), grid.ScaleY) }
-            : box with { Width = PixelGrid.Line(Tokens.Get<double>("IconLine"), grid.ScaleX) };
+        if (Orientation == Orientation.Vertical)
+        {
+            return box with { Width = PixelGrid.Line(Tokens.Get<double>("RuleLine"), grid.ScaleX) };
+        }
+
+        var height = PixelGrid.Line(Tokens.Get<double>("RuleLine"), grid.ScaleY);
+        if (!OnLastPixel)
+        {
+            return box with { Height = height };
+        }
+
+        // A tiny step back, so a bottom that is a whole pixel in floating point stays that pixel.
+        var bottom = (Math.Floor(grid.OriginY + (ActualHeight * grid.ScaleY) + 1e-6) - grid.OriginY) / grid.ScaleY;
+        return box with { Y = bottom - height, Height = height };
     }
 }
