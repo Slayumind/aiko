@@ -47,6 +47,10 @@ public static class OfficeToolList
 
     private static readonly McpProperty ReleaseNumber = new("release", "integer", "The number of a release or a goal, as office_roadmap shows it (#3 is 3).");
 
+    /// A duty that comes back (D-471, D-507): daily goes into Today by itself, weekly into Later
+    /// this week on Monday; none stops it.
+    private static readonly McpProperty RepeatArg = new("repeat", "string", "A duty that comes back: daily goes into Today by itself, weekly into Later this week each Monday; none stops it.", Enum: ["none", "daily", "weekly"]);
+
     public static readonly IReadOnlyList<McpTool> All =
     [
         new(Decks, "List the decks (projects) of the Office of this environment: code, name, kind, open cards and folders. Marks the deck of the folder this session runs in.", [], []),
@@ -91,18 +95,20 @@ public static class OfficeToolList
                 new("checklist", "array", "Checklist items, one result each.", ItemType: "string"),
                 new("type", "string", "task by default.", Enum: ["task", "debt", "idea", "blocker"]),
                 new("status", "string", "Backlog by default.", Enum: ["Backlog", "Todo"]),
+                RepeatArg,
                 ReleaseNumber with { Description = "Put the card into this release or goal." + OwnersWord },
                 OwnerAsked,
             ],
             ["title"]),
         new(
             Edit,
-            "Change the title, the description or the type of a card. The description replaces the old one whole, checklist lines included: read the card first.",
+            "Change the title, the description, the type or the repeat of a card. The description replaces the old one whole, checklist lines included: read the card first.",
             [
                 Ref,
                 new("title", "string", "The new title, at most 50 characters."),
                 new("description", "string", "The new description with its checklist lines \"- [ ] …\"."),
                 new("type", "string", "The new type.", Enum: ["task", "debt", "idea", "blocker"]),
+                RepeatArg,
             ],
             ["ref"]),
         new(
