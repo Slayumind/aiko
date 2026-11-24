@@ -103,6 +103,7 @@ final class AikoShell {
             return
         }
 
+        StartupChores.prepareOffices()
         StartupChores.repairOurStatusLines(environments)
         StartupChores.refreshPluginsAndCommands(environments)
         StartupChores.clearStaleActivity()

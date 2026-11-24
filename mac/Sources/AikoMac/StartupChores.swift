@@ -23,6 +23,27 @@ enum StartupChores {
         }
     }
 
+    /// Every environment has its Office folder (D-496). An environment from before the Office gets
+    /// one here; then the folder is made, and the copy of the day is taken. Without it the Office
+    /// button had no folder to open (smoke test 2026-11-24).
+    static func prepareOffices() {
+        let home = FileManager.default.homeDirectoryForCurrentUser.path
+        let (ensured, changed) = OfficeFolders.ensure(Store.environments(), .macOS, home)
+        if changed {
+            Store.saveEnvironments(ensured)
+        }
+
+        for environment in ensured.environments {
+            guard let folder = environment.officeFolder else { continue }
+            do {
+                try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+                try OfficeDisk.backup(folder, OfficeStore.today)
+            } catch {
+                Log.write("the Office folder of \(environment.name) could not be prepared: \(type(of: error))")
+            }
+        }
+    }
+
     /// A session that never sent SessionEnd leaves its file behind (D-206). A day later it goes.
     static func clearStaleActivity() {
         let folder = Store.folders.activityFolder
