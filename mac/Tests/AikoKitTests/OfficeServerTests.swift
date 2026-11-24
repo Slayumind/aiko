@@ -333,6 +333,16 @@ struct OfficeServerTests {
     }
 
     @Test
+    func anIdeaThatBecomesABlockerIsCalledAnIdea() {
+        let office = Self.sample()
+        let idea = office.findCard(3)!.with { $0.type = .idea }
+
+        let text = OfficeWords.blockChangeText(office, idea, idea.with { $0.type = .blocker })
+
+        #expect(text.hasPrefix("#3 was an idea and is a blocker now."))
+    }
+
+    @Test
     func blockAndUnblockSetAndTakeOffTheLinksOfABlocker() {
         let blocked = Self.call("office_block", ##"{"ref":"#3","refs":["AIKO-1","AIKO-2"]}"##)
 
