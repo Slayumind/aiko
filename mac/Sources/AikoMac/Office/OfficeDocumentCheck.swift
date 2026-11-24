@@ -36,6 +36,12 @@ enum OfficeDocumentCheck {
         if variables["AIKO_TRY_ASK"] == "1" {
             if case .card = document { press(window, action: 4, of: 5) } else { press(window, action: 3, of: 4) }
         }
+        if document == .newRelease {
+            // The name field has the keyboard from the start: its caret is Ink, not the blue of
+            // the system.
+            let caret = (window.firstResponder as? NSTextView)?.insertionPointColor.usingColorSpace(.sRGB)
+            check("the caret of a field is Ink", caret != nil && caret == Theme.nsInk.usingColorSpace(.sRGB))
+        }
         let box = Screens.box(window.frame)
         Log.write("self test: office document at \(box.x),\(box.y) size \(box.width)x\(box.height)")
     }

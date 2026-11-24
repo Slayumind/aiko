@@ -69,8 +69,8 @@ sealed class OfficeFocusView : OfficeView
 
         var top = OfficeHeader.Bar(
             OfficeHeader.Crumb(Scene, "location-crosshairs", Strings.OfficeFocus),
-            OfficeHeader.Action("square-terminal", Strings.OfficePlanDayTip, Scene.PlanDay),
-            OfficeHeader.Action("finish-flag", Strings.OfficeCloseDayTip, () => Store.Change(o => new OfficeResult(OfficeDay.CloseDay(o)))));
+            IconAction("square-terminal", Strings.OfficePlanDayTip, Scene.PlanDay),
+            IconAction("finish-flag", Strings.OfficeCloseDayTip, () => Store.Change(o => new OfficeResult(OfficeDay.CloseDay(o)))));
         var columns = OfficeParts.Columns(
         [
             (Column(0, TodayHead(office, today), TodayRows(office)), 1.2),
@@ -109,39 +109,18 @@ sealed class OfficeFocusView : OfficeView
     }
 
     /// The name of a column, its kind and day under it, and on the right how many cards it holds.
-    private static FrameworkElement Head(string name, string when, int? count, params UIElement[] below)
-    {
-        var first = new DockPanel();
-        if (count is { } n && n > 0)
-        {
-            var number = Mono(n.ToString(CultureInfo.CurrentCulture), "QuietText");
-            DockPanel.SetDock(number, Dock.Right);
-            first.Children.Add(number);
-        }
-
-        first.Children.Add(Text(name, "TextBody", "Ink", FontWeights.Medium));
-        var head = new StackPanel { Margin = new Thickness(16, 12, 16, 6) };
-        head.Children.Add(first);
-        var kind = Mono(when, "QuietText");
-        kind.Margin = new Thickness(0, 2, 0, 0);
-        head.Children.Add(kind);
-        foreach (var line in below)
-        {
-            head.Children.Add(line);
-        }
-
-        return head;
-    }
+    private static FrameworkElement Head(string name, string when, int? count, params UIElement[] below) =>
+        OfficeParts.ColumnHead(name, count, [OfficeParts.HeadLine(when), .. below]);
 
     private FrameworkElement TodayHead(OfficeData office, DateOnly today)
     {
         var load = OfficeDay.Load(office, OtherDays(today));
-        var count = Mono(string.Format(CultureInfo.CurrentCulture, Strings.OfficeFocusCount, load.Done, load.Taken, load.Norm), load.Over ? "Caution" : "QuietText");
-        count.Margin = new Thickness(0, 6, 0, 0);
+        var count = OfficeParts.HeadLine(string.Format(CultureInfo.CurrentCulture, Strings.OfficeFocusCount, load.Done, load.Taken, load.Norm), load.Over ? "Caution" : "QuietText");
+        count.Margin = new Thickness(0, OfficeParts.RowStep, 0, 0);
         var lines = new List<UIElement> { count };
         if (load.HasOthers)
         {
-            lines.Add(Mono(string.Format(CultureInfo.CurrentCulture, Strings.OfficeFocusBoth, load.BothTaken, load.BothNorm), load.BothOver ? "Caution" : "QuietText"));
+            lines.Add(OfficeParts.HeadLine(string.Format(CultureInfo.CurrentCulture, Strings.OfficeFocusBoth, load.BothTaken, load.BothNorm), load.BothOver ? "Caution" : "QuietText"));
         }
 
         var when = string.Format(OfficeLook.Culture, Strings.OfficeFocusDay, Strings.OfficePromise, today.ToDateTime(TimeOnly.MinValue));
@@ -174,21 +153,16 @@ sealed class OfficeFocusView : OfficeView
         var cards = OfficeDay.List(office, FocusList.Today);
         if (cards.Count == 0)
         {
-            return [Empty(Strings.OfficeFocusEmptyToday)];
+            return [OfficeParts.Empty(Strings.OfficeFocusEmpty)];
         }
 
         var rows = new List<UIElement>();
         foreach (var group in cards.GroupBy(c => c.Release is { } r && office.FindRelease(r) is not null ? r : (int?)null))
         {
             var name = group.Key is { } number ? office.FindRelease(number)!.Name : Strings.OfficeNoRelease;
-            var line = new DockPanel { Margin = new Thickness(16, 10, 16, 3) };
-            var count = Mono(group.Count().ToString(CultureInfo.CurrentCulture), "QuietText");
-            DockPanel.SetDock(count, Dock.Right);
-            line.Children.Add(count);
             var title = Mono(name, "Muted");
             title.TextTrimming = TextTrimming.CharacterEllipsis;
-            line.Children.Add(title);
-            rows.Add(line);
+            rows.Add(OfficeParts.GroupHead(title, group.Count()));
             rows.AddRange(group.Select(card => CardRow(office, card, 0, null)));
         }
 
@@ -199,25 +173,15 @@ sealed class OfficeFocusView : OfficeView
     {
         var cards = OfficeDay.List(office, list);
         return cards.Count == 0
-            ? [Empty(Strings.OfficeFocusEmpty)]
+            ? [OfficeParts.Empty(Strings.OfficeFocusEmpty)]
             : cards.Select((card, i) => CardRow(office, card, column, list == FocusList.Week ? i + 1 : null)).ToList<UIElement>();
-    }
-
-    private static TextBlock Empty(string text)
-    {
-        var empty = Text(text, "TextSmall", "QuietText", FontWeights.Normal);
-        empty.TextWrapping = TextWrapping.Wrap;
-        empty.Margin = new Thickness(16, 10, 16, 10);
-        empty.MaxWidth = 380;
-        empty.HorizontalAlignment = HorizontalAlignment.Left;
-        return empty;
     }
 
     /// A card: the icon of its deck, the place in "later this week", a tick when done, the title
     /// with the must chip, and the type under it.
     private UIElement CardRow(OfficeData office, OfficeCard card, int column, int? place)
     {
-        var row = OfficeParts.Row(CardFace(office, card, place), new Thickness(16, 5, 16, 5));
+        var row = OfficeParts.Row(CardFace(office, card, place), OfficeParts.RowPadding);
         var done = card.Status == CardStatus.Done;
         _drag.Watch(row, card.Number, column, () => Scene.OpenCard(card.Number), done ? null : () => CardFace(office, card, place));
         if (!done)
@@ -242,7 +206,7 @@ sealed class OfficeFocusView : OfficeView
 
         if (done)
         {
-            before.Add(OfficeLook.Span("✓ ", "Positive"));
+            before.Add(OfficeLook.Tick());
         }
 
         var title = OfficeLook.WrappedWithChip(card.Title, card.Focus?.Must == true && !done ? Strings.OfficeMust : null, done ? "QuietText" : "Ink", before);

@@ -62,7 +62,7 @@ struct EnvironmentPageView: View {
     private var note: some View {
         Reveal(isOpen: !state.note.isEmpty) {
             HStack(alignment: .top, spacing: 8) {
-                PathMark(data: PathMark.saved, box: CGSize(width: 10, height: 8), lineWidth: 1.5, tone: Theme.positive)
+                PathMark(data: PathMark.saved, box: CGSize(width: 10, height: 8), lineWidth: Theme.iconLine, tone: Theme.positive)
                     .padding(.top, 4)
                 Text(state.note)
                     .font(Theme.mono(Theme.textSmall))
@@ -103,7 +103,7 @@ struct EnvironmentPageView: View {
                     Control.rowNote(Strings.planLabel)
                     Chip(text: account.planLabel.isEmpty ? "—" : account.planLabel)
                     Circle()
-                        .strokeBorder(signedIn ? .clear : Theme.muted, lineWidth: 1.5)
+                        .strokeBorder(signedIn ? .clear : Theme.muted, lineWidth: Theme.iconLine)
                         .background(Circle().fill(signedIn ? Theme.positive : .clear))
                         .frame(width: 6, height: 6)
                     Control.rowHint(signedIn ? Strings.stateConnected : Strings.stateSignInNeeded)
@@ -115,7 +115,7 @@ struct EnvironmentPageView: View {
             .background(Theme.blockFill)
             .overlay(
                 Rectangle()
-                    .strokeBorder(Theme.hairline, lineWidth: 1))
+                    .strokeBorder(Theme.hairline, lineWidth: Theme.iconLine))
 
             Control.rowNote(shortPath(folder)).padding(.leading, 2).padding(.top, 6)
 
@@ -257,7 +257,7 @@ struct EnvironmentPageView: View {
                 MarkButton(help: Strings.removeBinding, press: {
                     state.editor.commit(EnvironmentEdits.unbind(state.environments, path), "unbound a folder")
                 }) {
-                    PathMark(data: PathMark.cross, box: CGSize(width: 8, height: 8), lineWidth: 1.5)
+                    PathMark(data: PathMark.cross, box: CGSize(width: 8, height: 8), lineWidth: Theme.iconLine)
                 }
             }
             if let moved, RealClaude.sameFolder(moved.folder, path) {

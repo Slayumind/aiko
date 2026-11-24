@@ -37,24 +37,6 @@ enum OfficeLook {
         return Glyph(Glyph.has(deck.icon) ? deck.icon : "modules", size, deckColour(deck.color))
     }
 
-    /// The name of a column of the deck screen.
-    static func columnName(_ status: CardStatus) -> String {
-        switch status {
-        case .backlog: return Strings.officeColumnBacklog
-        case .todo: return Strings.officeColumnTodo
-        case .done: return Strings.officeColumnDone
-        }
-    }
-
-    static func typeWord(_ type: CardType) -> String {
-        switch type {
-        case .debt: return Strings.officeTypeDebt
-        case .idea: return Strings.officeTypeIdea
-        case .blocker: return Strings.officeTypeBlocker
-        case .task: return Strings.officeTypeTask
-        }
-    }
-
     /// Why a change was refused, in words, or nil when the window has nothing to say about it.
     /// goal says the words of an area: a goal is reached, not shipped.
     static func refusal(_ result: OfficeResult, goal: Bool = false) -> String? {
@@ -83,10 +65,18 @@ struct OfficeChip: View {
             .font(Theme.mono(Theme.textTiny))
             .foregroundStyle(Theme.ink)
             .lineLimit(1)
-            .padding(.horizontal, 6)
+            .officeChipFace()
+            .fixedSize()
+    }
+}
+
+extension View {
+    /// The face of every chip (D-494), the style Chip of Windows: 6 inside on both sides, 18 high,
+    /// on the Raised ground, no line. A chip of a value and a chip of a property both wear it.
+    func officeChipFace() -> some View {
+        padding(.horizontal, 6)
             .frame(height: 18)
             .background(Theme.raised)
-            .fixedSize()
     }
 }
 

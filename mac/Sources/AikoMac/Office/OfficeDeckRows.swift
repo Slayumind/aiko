@@ -13,7 +13,7 @@ struct DeckColumnView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
-                OfficeLook.tiny(OfficeLook.columnName(status), Theme.quietText)
+                OfficeLook.tiny(OfficeLook.head(OfficeLook.columnName(status)), Theme.quietText)
                 Spacer(minLength: 0)
                 OfficeLook.tiny("\(rows.filter { $0.kind == .card }.count)", Theme.quietText)
             }
@@ -23,6 +23,9 @@ struct DeckColumnView: View {
                     LazyVStack(alignment: .leading, spacing: 0) {
                         ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
                             BoardRowView(status: status, index: index, row: row, rows: rows, office: office, area: area, model: model)
+                        }
+                        if !rows.contains(where: { $0.kind == .card }) {
+                            EmptyColumnLine()
                         }
                     }
                     .background(ScrollFinder { model.places.scrollers[status] = $0 })

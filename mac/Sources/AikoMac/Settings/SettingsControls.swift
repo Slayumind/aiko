@@ -68,7 +68,7 @@ extension View {
 
     /// A hairline frame on the edge of the view, square as every frame of the new look.
     func hairlineFrame(_ colour: Color = Theme.hairline) -> some View {
-        overlay(Rectangle().strokeBorder(colour, lineWidth: 1))
+        overlay(Rectangle().strokeBorder(colour, lineWidth: Theme.iconLine))
     }
 }
 
@@ -206,7 +206,7 @@ struct FlatButton: View {
         Button(action: { if enabled { press() } }) {
             HStack(spacing: 6) {
                 if plus {
-                    PathMark(data: PathMark.plus, box: CGSize(width: 10, height: 10), lineWidth: 1.2, tone: words)
+                    PathMark(data: PathMark.plus, box: CGSize(width: 10, height: 10), lineWidth: Theme.iconLine, tone: words)
                 }
                 Text(title).font(Theme.mono(Theme.textSmall, weight: look == .primary ? .medium : .regular))
             }
@@ -289,7 +289,7 @@ struct Tick: View {
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
             ZStack {
-                Rectangle().strokeBorder(Theme.hairline, lineWidth: 1.5)
+                Rectangle().strokeBorder(Theme.hairline, lineWidth: Theme.iconLine)
                 if isOn {
                     Rectangle().fill(Theme.ink)
                     Path { path in
@@ -297,7 +297,7 @@ struct Tick: View {
                         path.addLine(to: CGPoint(x: 7, y: 11))
                         path.addLine(to: CGPoint(x: 12, y: 5))
                     }
-                    .stroke(Theme.background, style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round))
+                    .stroke(Theme.background, style: StrokeStyle(lineWidth: Theme.iconLine, lineCap: .round, lineJoin: .round))
                 }
             }
             .frame(width: 16, height: 16)
@@ -401,7 +401,7 @@ struct SavedMark: View {
 
     var body: some View {
         HStack(spacing: 5) {
-            PathMark(data: PathMark.saved, box: CGSize(width: 10, height: 8), lineWidth: 1.5, tone: Theme.positive)
+            PathMark(data: PathMark.saved, box: CGSize(width: 10, height: 8), lineWidth: Theme.iconLine, tone: Theme.positive)
             Text(Strings.saved)
                 .font(Theme.mono(Theme.textSmall))
                 .foregroundStyle(Theme.muted)

@@ -137,8 +137,16 @@ final class AikoShell {
         } else if !changingNothing, !showTerminalOnce(), app.openTerminalAtStartup, LoginItem.isEnabled() {
             // macOS cannot tell a start at login from a start by hand, so while Aiko starts at
             // login the switch opens the window at every start; Windows only at the start with it.
-            terminal.show()
+            showTerminal()
         }
+    }
+
+    /// The open header shows the plan of each environment, read when the window opens, as on
+    /// Windows. readAccounts was left without a caller when the card went (D-425), so the header
+    /// never had the plan.
+    private func showTerminal() {
+        numbers.readAccounts()
+        terminal.show()
     }
 
     /// The terminal window opens by itself once, when Aiko is set up (D-350). Says whether it
@@ -149,7 +157,7 @@ final class AikoShell {
 
         app.terminalShown = true
         Store.saveSettings(app)
-        terminal.show()
+        showTerminal()
         return true
     }
 
@@ -426,7 +434,7 @@ final class AikoShell {
         if Store.environments().environments.isEmpty {
             _ = openSettings(at: nil)
         } else {
-            terminal.show()
+            showTerminal()
         }
     }
 
