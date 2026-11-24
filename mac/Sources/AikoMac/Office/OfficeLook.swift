@@ -37,24 +37,6 @@ enum OfficeLook {
         return Glyph(Glyph.has(deck.icon) ? deck.icon : "modules", size, deckColour(deck.color))
     }
 
-    /// The name of a column of the deck screen.
-    static func columnName(_ status: CardStatus) -> String {
-        switch status {
-        case .backlog: return Strings.officeColumnBacklog
-        case .todo: return Strings.officeColumnTodo
-        case .done: return Strings.officeColumnDone
-        }
-    }
-
-    static func typeWord(_ type: CardType) -> String {
-        switch type {
-        case .debt: return Strings.officeTypeDebt
-        case .idea: return Strings.officeTypeIdea
-        case .blocker: return Strings.officeTypeBlocker
-        case .task: return Strings.officeTypeTask
-        }
-    }
-
     /// Why a change was refused, in words, or nil when the window has nothing to say about it.
     /// goal says the words of an area: a goal is reached, not shipped.
     static func refusal(_ result: OfficeResult, goal: Bool = false) -> String? {
