@@ -6,7 +6,8 @@ import Testing
 /// Every reply of the Office server is the same line on both systems: the agent reads the same
 /// words on Windows and on the Mac. Fixtures/office-windows.json holds the lines OfficeServer.Answer
 /// gave on Windows for one book passed through every call, the reply of each call holding the
-/// Office for the next. Swift only: it compares the Mac against those lines.
+/// Office for the next; OfficeFixtureTests of Aiko.Core.Tests writes it again whenever a reply
+/// changes. Swift only: it compares the Mac against those lines.
 struct OfficeReplyTests {
     @Test
     func everyReplyIsTheLineWindowsGave() {
