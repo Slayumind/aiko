@@ -66,6 +66,15 @@ extension View {
         modifier(HoverFade(shown: shown, colour: colour))
     }
 
+    /// The one hover of the window (D-161): what the mouse changes fades in and out with the hover
+    /// curve, as Fade on Windows, and never snaps. A bare onHover that sets a state is refused by
+    /// the design tests.
+    func onHoverFading(_ set: @escaping (Bool) -> Void) -> some View {
+        onHover { inside in
+            withAnimation(Motion.curve(Motion.standard, Motion.hover)) { set(inside) }
+        }
+    }
+
     /// A hairline frame on the edge of the view, square as every frame of the new look.
     func hairlineFrame(_ colour: Color = Theme.hairline) -> some View {
         overlay(Rectangle().strokeBorder(colour, lineWidth: Theme.iconLine))
@@ -103,7 +112,7 @@ struct AikoSwitch: View {
         .padding(.vertical, 3)
         .opacity(enabled ? 1 : 0.5)
         .contentShape(Rectangle())
-        .onHover { hovering = $0 && enabled }
+        .onHoverFading { hovering = $0 && enabled }
         .onTapGesture { if enabled { set(!isOn) } }
     }
 
@@ -149,7 +158,7 @@ struct SegmentBar<Value: Hashable>: View {
                 .hoverLayer(hovering && !chosen)
                 .background(chosen ? Theme.raised : .clear)
                 .contentShape(Rectangle())
-                .onHover { hovering = $0 }
+                .onHoverFading { hovering = $0 }
                 .onTapGesture(perform: pick)
         }
     }
@@ -171,7 +180,7 @@ struct PickCard<Content: View>: View {
             .background(chosen ? Theme.raised : .clear)
             .hairlineFrame()
             .contentShape(Rectangle())
-            .onHover { hovering = $0 }
+            .onHoverFading { hovering = $0 }
             .onTapGesture(perform: pick)
     }
 }
@@ -219,7 +228,7 @@ struct FlatButton: View {
         }
         .buttonStyle(.plain)
         .opacity(enabled ? 1 : 0.5)
-        .onHover { hovering = $0 && enabled }
+        .onHoverFading { hovering = $0 && enabled }
     }
 
     private var words: Color {
@@ -255,7 +264,7 @@ struct LinkButton: View {
                 .underline(true, color: hovering ? Theme.ink : Theme.hairline)
         }
         .buttonStyle(.plain)
-        .onHover { hovering = $0 }
+        .onHoverFading { hovering = $0 }
     }
 }
 
@@ -276,7 +285,7 @@ struct MarkButton<Mark: View>: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .onHover { hovering = $0 }
+        .onHoverFading { hovering = $0 }
         .tip(help)
     }
 }

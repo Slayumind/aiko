@@ -305,7 +305,7 @@ struct HoverLayer: ViewModifier {
     func body(content: Content) -> some View {
         content
             .hoverLayer(hovered)
-            .onHover { hovered = $0 }
+            .onHoverFading { hovered = $0 }
     }
 }
 

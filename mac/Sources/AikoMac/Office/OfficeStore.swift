@@ -18,6 +18,13 @@ final class OfficeStore: ObservableObject {
     /// draws again when it changes, by the window or by an agent.
     @Published private(set) var book: OfficeBook
 
+    /// What went wrong with the files, in words for the screen, or nil when all is well: files
+    /// that could not be read, a spoiled file, or the last change that was not written. A change
+    /// that goes through clears what that change said. The twin of OfficeStore.Trouble.
+    @Published private(set) var trouble: String?
+
+    private var readTrouble: String?
+    private var changeTrouble: String?
     private var watch: JsonFolderWatch?
 
     init(environment: String, folder: String) {
@@ -42,6 +49,10 @@ final class OfficeStore: ObservableObject {
             let made = JsonFolderWatch(folder: folder) { [weak self] in self?.reload() }
             made.start()
             watch = made
+            // A read that failed before is tried again when the Office comes on screen.
+            if readTrouble != nil {
+                reload()
+            }
         }
     }
 
@@ -51,30 +62,24 @@ final class OfficeStore: ObservableObject {
         watch = nil
     }
 
-    /// One change of the Office. A refusal changes nothing and is given back for the window to say;
-    /// a file that cannot be locked, read or written is the refusal busy, with a line in the log.
+    /// One change of the Office. A refusal changes nothing and is given back for the window to say.
+    /// A file that is busy, has no rights or is spoiled is the refusal busy, and trouble says which.
     @discardableResult
     func change(_ change: (OfficeData) -> OfficeResult) -> OfficeResult {
-        let result = guarded {
-            try OfficeDisk.change(folder, Self.today) { book in
-                let changed = change(book.office)
-                return (OfficeBook(changed.office, book.archive), changed)
-            }
+        let result = write { book in
+            let changed = change(book.office)
+            return (OfficeBook(changed.office, book.archive), changed)
         }
-        reload()
         return result ?? .refused(office, .busy)
     }
 
     /// One change of the Office and its archive together, as archiving a card is.
     @discardableResult
     func changeBook(_ change: (OfficeBook) -> OfficeBookResult) -> OfficeBookResult {
-        let result = guarded {
-            try OfficeDisk.change(folder, Self.today) { book in
-                let changed = change(book)
-                return (changed.book, changed)
-            }
+        let result = write { book in
+            let changed = change(book)
+            return (changed.book, changed)
         }
-        reload()
         return result ?? OfficeBookResult(book, refusal: .busy)
     }
 
@@ -85,17 +90,56 @@ final class OfficeStore: ObservableObject {
 
     /// Brings the Office back from a copy; the Office as it is now is copied first.
     func restore(_ backup: OfficeBackup) {
-        _ = guarded { try OfficeDisk.restore(folder, backup, Self.today) }
+        let done = guarded { try OfficeDisk.restore(folder, backup, Self.today) } != nil
+        changeTrouble = done ? nil : Strings.officeBusy
         reload()
     }
 
-    /// Reads the files again; a screen is told only when something is different. A file that is
-    /// busy for a moment leaves the Office on screen as it was. Another store of the same folder
-    /// calls it after its own change, so it need not wait for the watch.
+    /// Reads the files again; a screen is told only when something is different. A read that fails
+    /// keeps the Office as it was last read and says so in trouble: an empty Office never takes the
+    /// place of one that could not be read. Another store of the same folder calls it after its own
+    /// change, so it need not wait for the watch.
     func reload() {
-        if let fresh = guarded({ try OfficeDisk.read(folder, Self.today) }), fresh != book {
-            book = fresh
+        do {
+            let (fresh, spoiled) = try OfficeDisk.readChecked(folder, Self.today)
+            readTrouble = spoiled.map { Strings.format(Strings.officeSpoiled, $0) }
+            if fresh != book {
+                book = fresh
+            }
+        } catch {
+            Log.write("office: could not read")
+            readTrouble = Strings.officeUnread
         }
+        let now = changeTrouble ?? readTrouble
+        if now != trouble {
+            trouble = now
+        }
+    }
+
+    /// One change under the lock of the Office, the twin of OfficeDisk.TryChange: nil when it was
+    /// not made. A spoiled file is not written over, as the agent tools do not.
+    private func write<T>(_ change: (OfficeBook) -> (OfficeBook, T)) -> T? {
+        var spoiled: String?
+        var result: T?
+        do {
+            let made: T? = try OfficeDisk.change(folder, Self.today) { book, file in
+                spoiled = file
+                guard file == nil else { return (book, nil) }
+                let (changed, outcome) = change(book)
+                return (changed, outcome)
+            }
+            changeTrouble = spoiled.map { Strings.format(Strings.officeSpoiled, $0) }
+            result = spoiled == nil ? made : nil
+        } catch let partly as OfficePartlyWritten {
+            changeTrouble = Strings.format(Strings.officePartlyWritten, partly.written, partly.notWritten)
+        } catch {
+            changeTrouble = Strings.officeBusy
+        }
+        if changeTrouble != nil {
+            Log.write("office: a change was not made")
+        }
+        reload()
+        return result
     }
 
     /// A file that is busy or has no rights leaves the Office as it was, with a line in the log.

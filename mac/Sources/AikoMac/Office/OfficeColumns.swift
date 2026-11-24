@@ -323,7 +323,7 @@ struct DragRow<Face: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Theme.raised.opacity(hovering ? 1 : 0))
             .contentShape(Rectangle())
-            .onHover { hovering = $0 && !drag.dragging }
+            .onHoverFading { hovering = $0 && !drag.dragging }
             .onTapGesture { drag.click(open) }
             .modifier(ColumnPlace(column: column, line: line, drag: drag))
         if movable, let id = line.id {
@@ -362,20 +362,5 @@ struct ColumnDragLayer<Face: View>: View {
             }
             .allowsHitTesting(false)
         }
-    }
-}
-
-/// A menu of the system from a plain face of our own, as the deck filter and the drop down of
-/// the settings are drawn.
-struct FaceMenu<Face: View, Items: View>: View {
-    @ViewBuilder let items: () -> Items
-    @ViewBuilder let face: () -> Face
-
-    var body: some View {
-        Menu(content: items, label: face)
-            .menuStyle(.button)
-            .buttonStyle(.plain)
-            .menuIndicator(.hidden)
-            .fixedSize()
     }
 }

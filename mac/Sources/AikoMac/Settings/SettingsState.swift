@@ -18,12 +18,14 @@ final class EnvironmentsEditor {
     var commandsInstalled: Bool { CommandFolder.isSetUp }
 
     /// The line in the log names the change, never the environment: names are the person's words.
-    func commit(_ next: EnvironmentSettings, _ what: String) {
-        guard next != current else { return }
+    func commit(_ wanted: EnvironmentSettings, _ what: String) {
+        guard wanted != current else { return }
 
+        // In memory the settings as they were written, with the Office folder of each environment,
+        // so the next change starts from the file and not from an older copy.
         let before = current
+        let next = Store.saveEnvironments(wanted)
         current = next
-        Store.saveEnvironments(next)
 
         if CommandFolder.isSetUp && commands(before) != commands(next) {
             CommandFolder.sync(next)
