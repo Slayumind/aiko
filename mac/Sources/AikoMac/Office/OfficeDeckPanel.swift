@@ -124,8 +124,8 @@ struct OfficeDeckPanelView: View {
             colours
             HStack(spacing: 8) {
                 Spacer()
-                FlatButton(title: Strings.cancel) { model.onClosed?() }
-                FlatButton(title: model.editing == nil ? Strings.create : Strings.save, look: .primary) { model.finish() }
+                WindowButton(title: Strings.cancel) { model.onClosed?() }
+                WindowButton(title: model.editing == nil ? Strings.create : Strings.save, look: .main) { model.finish() }
             }
             .padding(.top, 16)
         }
@@ -169,6 +169,8 @@ struct OfficeDeckPanelView: View {
             kind(.product, Strings.officeDeckProduct)
             kind(.area, Strings.officeDeckArea)
         }
+        // The line stands outside the parts, as the PixelBorder of Windows: 25 high, not 23.
+        .padding(1)
         .hairlineFrame()
     }
 
@@ -178,7 +180,8 @@ struct OfficeDeckPanelView: View {
             .font(Theme.mono(Theme.textBody))
             .foregroundStyle(on ? Theme.ink : Theme.quietText)
             .padding(.horizontal, 14)
-            .padding(.vertical, 3)
+            // 3 above and below a line of 17, as the text of WPF: the parts are 23, the switch 25.
+            .frame(height: 23)
             .background(on ? Theme.raised : .clear)
             .contentShape(Rectangle())
             .onTapGesture { model.kind = value }
@@ -202,7 +205,7 @@ struct OfficeDeckPanelView: View {
                     // The chosen colour has a line of Ink 2 points away from it.
                     .overlay {
                         if name == model.color {
-                            Rectangle().strokeBorder(Theme.ink, lineWidth: 1).padding(-3)
+                            Rectangle().strokeBorder(Theme.ink, lineWidth: Theme.iconLine).padding(-3)
                         }
                     }
                     .contentShape(Rectangle())

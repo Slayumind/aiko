@@ -126,7 +126,7 @@ final class MainButton: NSView {
             bounds.fill()
         }
         let edge = NSBezierPath(rect: bounds.insetBy(dx: 0.5, dy: 0.5))
-        edge.lineWidth = 1
+        edge.lineWidth = Theme.iconLine
         Theme.nsMuted.setStroke()
         edge.stroke()
         let size = title.size()

@@ -226,22 +226,22 @@
   [
     "SectionWhenClosed",
     [
-      "WHEN THE WINDOW IS CLOSED",
-      "КОГДА ОКНО ЗАКРЫТО"
+      "when the window is closed",
+      "когда окно закрыто"
     ]
   ],
   [
     "SectionStartupAndUpdates",
     [
-      "STARTUP AND UPDATES",
-      "ЗАПУСК И ОБНОВЛЕНИЯ"
+      "startup and updates",
+      "запуск и обновления"
     ]
   ],
   [
     "SectionLanguage",
     [
-      "LANGUAGE",
-      "ЯЗЫК"
+      "language",
+      "язык"
     ]
   ],
   [
@@ -590,15 +590,15 @@
   [
     "WizardTheLine",
     [
-      "THE LINE AIKO ADDS",
-      "СТРОКА, КОТОРУЮ ДОБАВИТ AIKO"
+      "the line Aiko adds",
+      "строка, которую добавит Aiko"
     ]
   ],
   [
     "WizardTheFiles",
     [
-      "FILES AIKO CHANGES",
-      "ФАЙЛЫ, КОТОРЫЕ ИЗМЕНЯТСЯ"
+      "files Aiko changes",
+      "файлы, которые изменятся"
     ]
   ],
   [
@@ -750,22 +750,22 @@
   [
     "GroupFirst",
     [
-      "ENVIRONMENT 1",
-      "СРЕДА 1"
+      "environment 1",
+      "среда 1"
     ]
   ],
   [
     "GroupSecond",
     [
-      "ENVIRONMENT 2",
-      "СРЕДА 2"
+      "environment 2",
+      "среда 2"
     ]
   ],
   [
     "GroupShared",
     [
-      "SHARED",
-      "ОБЩЕЕ"
+      "shared",
+      "общее"
     ]
   ],
   [
@@ -1030,8 +1030,8 @@
   [
     "NameInAiko",
     [
-      "NAME IN AIKO",
-      "ИМЯ В AIKO"
+      "name in Aiko",
+      "имя в Aiko"
     ]
   ],
   [
@@ -1121,8 +1121,8 @@
   [
     "CmdFor",
     [
-      "COMMAND · {0}",
-      "КОМАНДА · {0}"
+      "command · {0}",
+      "команда · {0}"
     ]
   ],
   [
@@ -1212,8 +1212,8 @@
   [
     "PathLineMac",
     [
-      "THE LINE AIKO ADDS TO ~/.ZSHRC",
-      "СТРОКА, КОТОРУЮ AIKO ДОБАВИТ В ~/.ZSHRC"
+      "the line Aiko adds to ~/.zshrc",
+      "строка, которую Aiko добавит в ~/.zshrc"
     ]
   ],
   [
@@ -1324,8 +1324,8 @@
   [
     "SectionAccount",
     [
-      "ACCOUNT",
-      "АККАУНТ"
+      "account",
+      "аккаунт"
     ]
   ],
   [
@@ -1352,8 +1352,8 @@
   [
     "SectionCommand",
     [
-      "COMMAND",
-      "КОМАНДА"
+      "command",
+      "команда"
     ]
   ],
   [
@@ -1408,8 +1408,8 @@
   [
     "SectionBoundFolders",
     [
-      "BOUND FOLDERS",
-      "ПРИВЯЗАННЫЕ ПАПКИ"
+      "bound folders",
+      "привязанные папки"
     ]
   ],
   [
@@ -1548,15 +1548,15 @@
   [
     "SectionAccess",
     [
-      "ACCESS TO THE LIMITS",
-      "ДОСТУП К ЛИМИТАМ"
+      "access to the limits",
+      "доступ к лимитам"
     ]
   ],
   [
     "SectionDiagnostics",
     [
-      "DIAGNOSTICS",
-      "ДИАГНОСТИКА"
+      "diagnostics",
+      "диагностика"
     ]
   ],
   [
@@ -1772,8 +1772,8 @@
   [
     "SectionConnection",
     [
-      "CONNECTION TO SLAYUMIND.ORG",
-      "СВЯЗЬ С SLAYUMIND.ORG"
+      "connection to slayumind.org",
+      "связь с slayumind.org"
     ]
   ],
   [
@@ -1793,8 +1793,8 @@
   [
     "SectionWhatIsSent",
     [
-      "WHAT IS SENT",
-      "ЧТО ОТПРАВЛЯЕТСЯ"
+      "what is sent",
+      "что отправляется"
     ]
   ],
   [
@@ -1856,8 +1856,8 @@
   [
     "SectionNeverSent",
     [
-      "WHAT NEVER LEAVES",
-      "ЧТО НЕ ОТПРАВЛЯЕТСЯ НИКОГДА"
+      "what never leaves",
+      "что не отправляется никогда"
     ]
   ],
   [
@@ -1961,8 +1961,8 @@
   [
     "SectionWhereAikoIsOn",
     [
-      "WHERE AIKO IS ON",
-      "ГДЕ AIKO ВКЛЮЧЕНА"
+      "where Aiko is on",
+      "где Aiko включена"
     ]
   ],
   [
@@ -1996,8 +1996,8 @@
   [
     "SectionTemperament",
     [
-      "TEMPERAMENT",
-      "ТЕМПЕРАМЕНТ"
+      "temperament",
+      "темперамент"
     ]
   ],
   [
@@ -2059,8 +2059,8 @@
   [
     "SectionSampleReply",
     [
-      "HOW SHE'LL ANSWER",
-      "ТАК ОНА ОТВЕТИТ"
+      "how she'll answer",
+      "так она ответит"
     ]
   ],
   [
@@ -2150,8 +2150,8 @@
   [
     "SectionMemory",
     [
-      "MEMORY · {0} OF {1}",
-      "ПАМЯТЬ · {0} ИЗ {1}"
+      "memory · {0} of {1}",
+      "память · {0} из {1}"
     ]
   ],
   [
@@ -2353,22 +2353,22 @@
   [
     "SectionSkills",
     [
-      "SKILLS · {0}",
-      "НАВЫКИ · {0}"
+      "skills · {0}",
+      "навыки · {0}"
     ]
   ],
   [
     "SkillDomainProjects",
     [
-      "PROJECT MANAGEMENT",
-      "УПРАВЛЕНИЕ ПРОЕКТАМИ"
+      "project management",
+      "управление проектами"
     ]
   ],
   [
     "SkillDomainGames",
     [
-      "GAME DEVELOPMENT",
-      "РАЗРАБОТКА ИГР"
+      "game development",
+      "разработка игр"
     ]
   ],
   [
@@ -3465,8 +3465,8 @@
   [
     "NotifyLabel",
     [
-      "NOTIFICATIONS",
-      "УВЕДОМЛЕНИЯ"
+      "notifications",
+      "уведомления"
     ]
   ],
   [
@@ -3492,8 +3492,8 @@
   [
     "ZoomLabel",
     [
-      "WINDOW ZOOM",
-      "МАСШТАБ ОКНА"
+      "window zoom",
+      "масштаб окна"
     ]
   ],
   [
@@ -3527,8 +3527,8 @@
   [
     "VoiceLanguageLabel",
     [
-      "SPEECH LANGUAGE",
-      "ЯЗЫК РЕЧИ"
+      "speech language",
+      "язык речи"
     ]
   ],
   [
@@ -3541,8 +3541,8 @@
   [
     "VoiceEngineLabel",
     [
-      "RECOGNITION",
-      "РАСПОЗНАВАНИЕ"
+      "recognition",
+      "распознавание"
     ]
   ],
   [
@@ -4258,13 +4258,6 @@
     ]
   ],
   [
-    "OfficeFocusEmptyToday",
-    [
-      "Nothing taken for today. Drag a card from a deck or ask the agent to plan the day.",
-      "На сегодня ничего не взято. Перетащи карточку из колоды или попроси агента собрать день."
-    ]
-  ],
-  [
     "OfficeFocusEmpty",
     [
       "Empty.",
@@ -4325,6 +4318,34 @@
     [
       "later",
       "позже"
+    ]
+  ],
+  [
+    "OfficeRoadmapThisMonth",
+    [
+      "This month",
+      "Этот месяц"
+    ]
+  ],
+  [
+    "OfficeRoadmapNextMonth",
+    [
+      "Next month",
+      "Следующий месяц"
+    ]
+  ],
+  [
+    "OfficeRoadmapLater",
+    [
+      "Later",
+      "Позже"
+    ]
+  ],
+  [
+    "OfficeRoadmapWhen",
+    [
+      "{0} · {1:MMMM}",
+      "{0} · {1:MMMM}"
     ]
   ],
   [
@@ -4463,15 +4484,15 @@
   [
     "OfficeSettingsSection",
     [
-      "OFFICE",
-      "ОФИС"
+      "Office",
+      "Офис"
     ]
   ],
   [
     "OfficeSettingsNorm",
     [
-      "DAILY NORM",
-      "НОРМА ДНЯ"
+      "daily norm",
+      "норма дня"
     ]
   ],
   [
@@ -4491,8 +4512,8 @@
   [
     "OfficeSettingsCopies",
     [
-      "COPIES",
-      "КОПИИ"
+      "copies",
+      "копии"
     ]
   ],
   [
@@ -4659,8 +4680,8 @@
   [
     "OfficeFocusNone",
     [
-      "not taken",
-      "не взята"
+      "not set",
+      "не задан"
     ]
   ],
   [
@@ -4771,8 +4792,8 @@
   [
     "OfficeRepeatNone",
     [
-      "don't repeat",
-      "не повторять"
+      "no",
+      "нет"
     ]
   ],
   [
@@ -4955,13 +4976,6 @@
     [
       "Description",
       "Описание"
-    ]
-  ],
-  [
-    "OfficeRepeatOff",
-    [
-      "no",
-      "нет"
     ]
   ],
   [

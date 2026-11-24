@@ -65,9 +65,9 @@ public static class Strings
             ["SettingsCloseTip"] = ("Close settings · Esc", "Закрыть настройки · Esc"),
             ["QuitAiko"] = ("Quit Aiko", "Выйти из Aiko"),
             ["CheckUpdatesToggle"] = ("Check for updates", "Проверять обновления"),
-            ["SectionWhenClosed"] = ("WHEN THE WINDOW IS CLOSED", "КОГДА ОКНО ЗАКРЫТО"),
-            ["SectionStartupAndUpdates"] = ("STARTUP AND UPDATES", "ЗАПУСК И ОБНОВЛЕНИЯ"),
-            ["SectionLanguage"] = ("LANGUAGE", "ЯЗЫК"),
+            ["SectionWhenClosed"] = ("when the window is closed", "когда окно закрыто"),
+            ["SectionStartupAndUpdates"] = ("startup and updates", "запуск и обновления"),
+            ["SectionLanguage"] = ("language", "язык"),
             ["DirectMode"] = ("Direct mode", "Прямой режим"),
             ["DirectModeWhat"] = ("In direct mode, Aiko asks Anthropic for your limits itself. That needs the token Claude Code keeps on this computer: Aiko reads it before each request and never saves it. Turn it on if you work in the IDE panel or in Claude Desktop, where there's no status line.", "В прямом режиме Aiko спрашивает лимиты у Anthropic сама. Для этого нужен токен, который Claude Code хранит на этом компьютере: Aiko читает его перед каждым запросом и нигде не сохраняет. Включи, если работаешь в панели IDE или в Claude Desktop — там строки состояния нет."),
             ["DirectModeMac"] = ("Direct mode is on Windows only. On macOS Claude Code keeps the token in the Keychain, and Aiko does not read it, so the IDE panel and Claude Desktop stay without numbers here.", "Прямой режим есть только на Windows. На macOS Claude Code держит токен в Связке ключей, а Aiko её не читает, поэтому панель IDE и Claude Desktop здесь остаются без цифр."),
@@ -117,8 +117,8 @@ public static class Strings
             ["StepBack"] = ("Back", "Назад"),
             ["StepNext"] = ("Next", "Дальше"),
             ["WizardAccessExplain"] = ("Claude Code sends its limits to a status line. Aiko adds one line to the settings file of each environment. If you already have a status line, Aiko runs it and shows what it prints.", "Claude Code отдаёт лимиты строке состояния. Aiko добавит одну строку в файл настроек каждой среды. Если у тебя уже есть своя строка состояния, Aiko запустит её и покажет её вывод."),
-            ["WizardTheLine"] = ("THE LINE AIKO ADDS", "СТРОКА, КОТОРУЮ ДОБАВИТ AIKO"),
-            ["WizardTheFiles"] = ("FILES AIKO CHANGES", "ФАЙЛЫ, КОТОРЫЕ ИЗМЕНЯТСЯ"),
+            ["WizardTheLine"] = ("the line Aiko adds", "строка, которую добавит Aiko"),
+            ["WizardTheFiles"] = ("files Aiko changes", "файлы, которые изменятся"),
             ["WizardBackupNote"] = ("Aiko keeps a copy of each file next to it. Removing Aiko puts everything back.", "Aiko сохранит копию каждого файла рядом с ним. Удалишь Aiko — всё вернётся как было."),
             ["WizardBridgeNotFound"] = ("Aiko can't find its bridge program.", "Aiko не нашла свою программу-посредник."),
             ["WizardUpdatesVersion"] = ("Once a day, Aiko asks slayumind.org for the latest version.", "Раз в сутки Aiko спрашивает у slayumind.org свежую версию."),
@@ -139,9 +139,9 @@ public static class Strings
             ["ChecklistTitle"] = ("Set up Aiko", "Настройка Aiko"),
             ["WizardWelcome"] = ("Aiko is a window for your Claude Code sessions. An environment is one Claude account with its own project folders.", "Aiko — окно для твоих сессий Claude Code. Среда — это один аккаунт Claude со своими папками проектов."),
             ["ChecklistCount"] = ("{0} of {1} done", "готово {0} из {1}"),
-            ["GroupFirst"] = ("ENVIRONMENT 1", "СРЕДА 1"),
-            ["GroupSecond"] = ("ENVIRONMENT 2", "СРЕДА 2"),
-            ["GroupShared"] = ("SHARED", "ОБЩЕЕ"),
+            ["GroupFirst"] = ("environment 1", "среда 1"),
+            ["GroupSecond"] = ("environment 2", "среда 2"),
+            ["GroupShared"] = ("shared", "общее"),
             ["ItemInstall"] = ("Install Claude Code", "Установить Claude Code"),
             ["ItemAccount"] = ("Account", "Аккаунт"),
             ["ItemSecond"] = ("Pick or create", "Выбрать или создать"),
@@ -179,7 +179,7 @@ public static class Strings
             ["SignIn"] = ("Sign in", "Войти"),
             ["LoginHow"] = ("Aiko opened Claude Code in a new window. Sign in there, and Aiko moves on by itself.", "Aiko открыла Claude Code в новом окне. Войди там — дальше Aiko всё сделает сама."),
             ["LoginNever"] = ("Aiko never sees a password or a token, only that the account is connected.", "Aiko не видит ни пароля, ни токена — только то, что аккаунт подключён."),
-            ["NameInAiko"] = ("NAME IN AIKO", "ИМЯ В AIKO"),
+            ["NameInAiko"] = ("name in Aiko", "имя в Aiko"),
             ["PlanLabel"] = ("Plan", "План"),
             ["Env2LeadFound"] = ("Aiko found more Claude Code folders. Pick the one for your second environment, or create a new one.", "Aiko нашла ещё папки Claude Code. Выбери ту, что станет второй средой, или создай новую."),
             ["Env2LeadNew"] = ("The second environment is a separate folder with its own account. Name it and Aiko creates the folder.", "Вторая среда — отдельная папка со своим аккаунтом. Назови её, и Aiko создаст папку."),
@@ -192,7 +192,7 @@ public static class Strings
             ["AccessAdd"] = ("Add the line", "Добавить строку"),
             ["CmdLead"] = ("A command starts Claude Code in the right environment. It works in PowerShell, cmd and Git Bash.", "Команда запускает Claude Code сразу под нужной средой. Работает в PowerShell, cmd и Git Bash."),
             ["CmdLeadMac"] = ("A command starts Claude Code in the right environment. It works in Terminal and in any zsh shell.", "Команда запускает Claude Code сразу в нужной среде. Работает в Терминале и в любой оболочке zsh."),
-            ["CmdFor"] = ("COMMAND · {0}", "КОМАНДА · {0}"),
+            ["CmdFor"] = ("command · {0}", "команда · {0}"),
             ["CmdFollows"] = ("Follows the environment name.", "Меняется вместе с именем среды."),
             ["CmdOwn"] = ("Your own command: renaming doesn't change it.", "Своя команда: переименование её не трогает."),
             ["CmdByName"] = ("Use the name", "По имени среды"),
@@ -205,7 +205,7 @@ public static class Strings
             ["FnRemove"] = ("Turn off {0}", "Выключить {0}"),
             ["FnBackup"] = ("A copy of the profile stays next to it. Removing Aiko brings the functions back.", "Копия профиля останется рядом. Удалишь Aiko — функции вернутся."),
             ["PathNote"] = ("Aiko puts its folder at the start of PATH so every terminal finds the commands. Restart open terminals and your IDE.", "Aiko поставит свою папку в начало PATH, чтобы команды нашлись в любом терминале. Открытые терминалы и IDE нужно перезапустить."),
-            ["PathLineMac"] = ("THE LINE AIKO ADDS TO ~/.ZSHRC", "СТРОКА, КОТОРУЮ AIKO ДОБАВИТ В ~/.ZSHRC"),
+            ["PathLineMac"] = ("the line Aiko adds to ~/.zshrc", "строка, которую Aiko добавит в ~/.zshrc"),
             ["PathNoteMac"] = ("macOS puts a folder of your own on PATH only when your shell profile says so, so Aiko adds this line to ~/.zshrc. A copy of the file stays next to it, and removing Aiko takes the line out. Terminals that are already open keep the PATH they started with.", "macOS добавляет твою папку в PATH, только если об этом сказано в профиле оболочки, поэтому Aiko допишет эту строку в ~/.zshrc. Рядом останется копия файла, а при удалении Aiko строка уйдёт. Уже открытые терминалы сохранят прежний PATH."),
             ["PathAdd"] = ("Add to PATH", "Добавить в PATH"),
             ["NoCommands"] = ("No commands", "Без команд"),
@@ -221,11 +221,11 @@ public static class Strings
             ["AddSecondEnvironment"] = ("Add a second environment", "Добавить вторую среду"),
             ["Saved"] = ("Saved", "Сохранено"),
             ["ByDefault"] = ("default", "по умолчанию"),
-            ["SectionAccount"] = ("ACCOUNT", "АККАУНТ"),
+            ["SectionAccount"] = ("account", "аккаунт"),
             ["EmailLabel"] = ("Email", "Почта"),
             ["SignInAgain"] = ("Sign in again", "Войти заново"),
             ["ClaudeOpened"] = ("Claude Code opened in a new window.", "Claude Code открылся в новом окне."),
-            ["SectionCommand"] = ("COMMAND", "КОМАНДА"),
+            ["SectionCommand"] = ("command", "команда"),
             ["CmdShells"] = ("PowerShell · cmd · Git Bash", "PowerShell · cmd · Git Bash"),
             ["CmdShellsMac"] = ("zsh · bash", "zsh · bash"),
             ["CmdKept"] = ("The command stays the same, since your terminals and scripts know it.", "Команда осталась прежней: терминалы и скрипты её знают."),
@@ -233,7 +233,7 @@ public static class Strings
             ["NameEmpty"] = ("Enter a name.", "Впиши имя."),
             ["NameTooLong"] = ("Up to 40 characters.", "Не длиннее 40 знаков."),
             ["NameTaken"] = ("The other environment has this name.", "Это имя уже у другой среды."),
-            ["SectionBoundFolders"] = ("BOUND FOLDERS", "ПРИВЯЗАННЫЕ ПАПКИ"),
+            ["SectionBoundFolders"] = ("bound folders", "привязанные папки"),
             ["NoneBound"] = ("No folders.", "Ни одной папки."),
             ["DefaultForRest"] = ("Every other folder opens here", "Все остальные папки — сюда"),
             ["FolderMovedFrom"] = ("Moved here from {0}", "Перенесена сюда из {0}"),
@@ -253,8 +253,8 @@ public static class Strings
             ["RemoveBinding"] = ("Remove binding", "Убрать привязку"),
             ["FoldersOneEnvironment"] = ("Bindings matter once you have two environments. Right now every folder runs in {0}.", "Привязка нужна, когда сред две. Сейчас все папки работают в {0}."),
             ["FoldersNeedCommands"] = ("Bindings work through the launch commands, and those aren't set up yet.", "Привязки работают через команды запуска, а они пока не включены."),
-            ["SectionAccess"] = ("ACCESS TO THE LIMITS", "ДОСТУП К ЛИМИТАМ"),
-            ["SectionDiagnostics"] = ("DIAGNOSTICS", "ДИАГНОСТИКА"),
+            ["SectionAccess"] = ("access to the limits", "доступ к лимитам"),
+            ["SectionDiagnostics"] = ("diagnostics", "диагностика"),
             ["DiagnosticsWhat"] = ("Version and settings for a bug report. No tokens and no email addresses.", "Версия и настройки для сообщения об ошибке. Токенов и почты там нет."),
             ["DiagnosticsCopied"] = ("Diagnostics copied.", "Диагностика скопирована."),
             ["SetupDone"] = ("Environments are set up.", "Среды настроены."),
@@ -285,10 +285,10 @@ public static class Strings
             ["NavPrivacy"] = ("Privacy", "Приватность"),
             ["NavPrivacyStatsOn"] = ("statistics: on", "статистика: включена"),
             ["NavPrivacyStatsOff"] = ("statistics: off", "статистика: выключена"),
-            ["SectionConnection"] = ("CONNECTION TO SLAYUMIND.ORG", "СВЯЗЬ С SLAYUMIND.ORG"),
+            ["SectionConnection"] = ("connection to slayumind.org", "связь с slayumind.org"),
             ["SendStatsToggle"] = ("Send anonymous statistics", "Отправлять анонимную статистику"),
             ["SendStatsWhat"] = ("The same request says that one copy ran today. The author of Aiko sees numbers and nothing else.", "Тем же запросом Aiko сообщает, что одна копия сегодня работала. Автор Aiko видит только числа."),
-            ["SectionWhatIsSent"] = ("WHAT IS SENT", "ЧТО ОТПРАВЛЯЕТСЯ"),
+            ["SectionWhatIsSent"] = ("what is sent", "что отправляется"),
             ["SentVersion"] = ("the version of Aiko: whether updates arrive", "версия Aiko: доходят ли обновления"),
             ["SentWindows"] = ("the version of Windows: what to test first", "версия Windows: что проверять первым"),
             ["SentMacOS"] = ("the version of macOS: what to test first", "версия macOS: что проверять первым"),
@@ -297,7 +297,7 @@ public static class Strings
             ["SentMonthFlag"] = ("the first run this month", "первый запуск в этом месяце"),
             ["SentPersona"] = ("the personality is on in at least one environment", "личность включена хотя бы в одной среде"),
             ["NothingSentYet"] = ("None of this is sent right now.", "Сейчас ничего из этого не отправляется."),
-            ["SectionNeverSent"] = ("WHAT NEVER LEAVES", "ЧТО НЕ ОТПРАВЛЯЕТСЯ НИКОГДА"),
+            ["SectionNeverSent"] = ("what never leaves", "что не отправляется никогда"),
             ["NeverSentWhat"] = ("Your name, email, project folders, limits, token, session texts and what the memory holds. The site doesn't read or store the IP address.", "Имя, почта, папки проектов, лимиты, токен, тексты сессий и содержимое памяти. IP-адрес сайт не читает и не хранит."),
             ["StatsKeptFor"] = ("The records are deleted after 90 days.", "Записи удаляются через 90 дней."),
             ["ResetInstallId"] = ("Reset ID", "Сбросить ID"),
@@ -312,12 +312,12 @@ public static class Strings
             ["StatsStateOn"] = ("on", "включена"),
             ["StatsStateOff"] = ("off", "выключена"),
             ["StatsStateUnset"] = ("not chosen", "не выбрано"),
-            ["SectionWhereAikoIsOn"] = ("WHERE AIKO IS ON", "ГДЕ AIKO ВКЛЮЧЕНА"),
+            ["SectionWhereAikoIsOn"] = ("where Aiko is on", "где Aiko включена"),
             ["AikoOnNote"] = ("Her character, her skills and her memory come together. Works in new sessions; open sessions finish the way they started.", "Характер, навыки и память включаются вместе. Действует в новых сессиях; открытые доработают как были."),
             ["AikoOnWhat"] = ("Where Aiko is on, she reads each message you send to keep her memory fresh, and adds one line to that environment's settings.json: a permission for her two memory tools. Turning her off does not erase the memory.", "Там, где Aiko включена, она читает каждое твоё сообщение, чтобы память не устаревала, и добавляет в settings.json этой среды одну строку: разрешение на два своих инструмента памяти. Выключение память не стирает."),
             ["SkillsWhere"] = ("Skills work in the environments where Aiko is on.", "Навыки работают в тех средах, где Aiko включена."),
             ["PersonaOwnStyle"] = ("While the personality is on, your style {0} doesn't work. Turn it off and it comes back.", "Пока личность включена, твой стиль {0} не работает. Выключишь — вернётся."),
-            ["SectionTemperament"] = ("TEMPERAMENT", "ТЕМПЕРАМЕНТ"),
+            ["SectionTemperament"] = ("temperament", "темперамент"),
             ["TemperamentQuiet"] = ("Quiet", "Тихий"),
             ["TemperamentNormal"] = ("Normal", "Обычный"),
             ["TemperamentBright"] = ("Bright", "Яркий"),
@@ -326,7 +326,7 @@ public static class Strings
             ["TemperamentNormalAbout"] = ("A short interjection at the start, a quick verdict at the end. Japanese words now and then.", "Короткое междометие в начале, оценка в конце. Японские слова — изредка."),
             ["TemperamentBrightAbout"] = ("An interjection in every answer, game metaphors, Japanese words more often.", "Междометие в каждом ответе, игровые метафоры, японские слова чаще."),
             ["TemperamentMusouAbout"] = ("Everything at full. In code, commits, files and errors she still stays quiet.", "Всё на максимум. В коде, коммитах, файлах и ошибках она всё равно молчит."),
-            ["SectionSampleReply"] = ("HOW SHE'LL ANSWER", "ТАК ОНА ОТВЕТИТ"),
+            ["SectionSampleReply"] = ("how she'll answer", "так она ответит"),
             ["SampleQuestion"] = ("Why does the reset countdown show 0 minutes?", "Почему отсчёт до сброса показывает 0 минут?"),
             ["SampleBody"] = ("The limits test passed by luck: rounding went down, so a reset at 14:59:30 showed as “in 0 min”. I fixed ResetCountdown and added a test for the edge.", "Тест на разбор лимитов проходил случайно: округление шло вниз, и сброс в 14:59:30 показывался как «через 0 мин». Поправила ResetCountdown и добавила тест на край."),
             ["SampleBodyBright"] = ("The limits test passed by luck: rounding went down, so a reset at 14:59:30 hid behind “in 0 min”, like a mimic chest in Dark Souls. I fixed ResetCountdown and added a test for the edge.", "Тест на разбор лимитов проходил случайно: округление шло вниз, и сброс в 14:59:30 прятался за «через 0 мин», как мимик-сундук в Dark Souls. Поправила ResetCountdown и добавила тест на край."),
@@ -339,7 +339,7 @@ public static class Strings
             ["SampleCloseBright"] = ("お疲れ様!", "お疲れ様!"),
             ["SampleCloseMusou"] = ("よし、行くぞ! On to the next one", "よし、行くぞ! Дальше"),
             ["SampleCommit"] = ("The commit for this fix has no character:", "Коммит к этой правке — без характера:"),
-            ["SectionMemory"] = ("MEMORY · {0} OF {1}", "ПАМЯТЬ · {0} ИЗ {1}"),
+            ["SectionMemory"] = ("memory · {0} of {1}", "память · {0} из {1}"),
             ["MemoryAdd"] = ("Add a fact", "Добавить факт"),
             ["MemoryCategoryYou"] = ("You", "Ты"),
             ["MemoryCategoryWork"] = ("How to work with me", "Как со мной работать"),
@@ -368,9 +368,9 @@ public static class Strings
             ["MemoryEmpty"] = ("Memory is empty. Aiko saves the first fact when you tell her something about yourself: who you are, how to work with you, what you work on. You can also add a fact here.", "Память пуста. Aiko запишет первый факт, когда в разговоре прозвучит что-то о тебе: кто ты, как с тобой работать, над чем ты работаешь. Факт можно добавить и здесь."),
             ["MemoryFull"] = ("This section is full. Remove a fact to add a new one.", "Раздел заполнен. Удали факт, чтобы добавить новый."),
             ["MemoryWriteFailed"] = ("Aiko could not write the memory file. Nothing changed.", "Aiko не смогла записать файл памяти. Ничего не изменилось."),
-            ["SectionSkills"] = ("SKILLS · {0}", "НАВЫКИ · {0}"),
-            ["SkillDomainProjects"] = ("PROJECT MANAGEMENT", "УПРАВЛЕНИЕ ПРОЕКТАМИ"),
-            ["SkillDomainGames"] = ("GAME DEVELOPMENT", "РАЗРАБОТКА ИГР"),
+            ["SectionSkills"] = ("skills · {0}", "навыки · {0}"),
+            ["SkillDomainProjects"] = ("project management", "управление проектами"),
+            ["SkillDomainGames"] = ("game development", "разработка игр"),
             ["SkillAikoInterface"] = ("Any web interface that looks designed, not generated: the product's own look, an audit, every state, motion and reactions.", "Любой веб-интерфейс, который выглядит сделанным дизайнером: свой вид продукта, аудит, все состояния, анимации и реакции."),
             ["SkillAikoCopy"] = ("Texts that sound like a person wrote them: UI, README, release notes. Russian and English.", "Тексты, которые звучат как написанные человеком: интерфейс, README, заметки к релизу. На русском и английском."),
             ["SkillAikoReleaseGate"] = ("Checks a release before it ships: what can't be undone, how to roll back, GO or NO-GO.", "Проверяет релиз до выката: что необратимо, как откатить, GO или NO-GO."),
@@ -526,17 +526,17 @@ public static class Strings
             ["NavTerminal"] = ("Window", "Окно"),
             ["NavVoiceOn"] = ("notifications, voice on", "уведомления, голос включён"),
             ["NavVoiceOff"] = ("notifications, voice off", "уведомления, голос выключен"),
-            ["NotifyLabel"] = ("NOTIFICATIONS", "УВЕДОМЛЕНИЯ"),
+            ["NotifyLabel"] = ("notifications", "уведомления"),
             ["NotifyWhat"] = ("The tray icon, the taskbar button and the island show how many agents wait, have finished or stopped. A number goes when you open that session.", "Значок в трее, кнопка в панели задач и остров показывают, сколько агентов ждут, закончили или остановились. Число уходит, когда ты открываешь эту сессию."),
             ["NotifySound"] = ("A sound when the agent has a question", "Звук, когда у агента вопрос"),
-            ["ZoomLabel"] = ("WINDOW ZOOM", "МАСШТАБ ОКНА"),
+            ["ZoomLabel"] = ("window zoom", "масштаб окна"),
             ["ZoomWhat"] = ("Text, icons and the terminal change size together. In the terminal window: C⁠t⁠r⁠l⁠+⁠= and C⁠t⁠r⁠l⁠+⁠-, and C⁠t⁠r⁠l⁠+⁠0 brings back 115%.", "Текст, значки и терминал меняются вместе. В окне терминала — C⁠t⁠r⁠l⁠+⁠= и C⁠t⁠r⁠l⁠+⁠-, а C⁠t⁠r⁠l⁠+⁠0 возвращает 115 %."),
             ["ZoomStep"] = ("{0}%", "{0} %"),
             ["VoiceToggle"] = ("Voice input", "Голосовой ввод"),
             ["VoiceToggleWhat"] = ("Ctrl+Shift+Space or the microphone button in the editor.", "Ctrl+Shift+Space или кнопка микрофона в редакторе."),
-            ["VoiceLanguageLabel"] = ("SPEECH LANGUAGE", "ЯЗЫК РЕЧИ"),
+            ["VoiceLanguageLabel"] = ("speech language", "язык речи"),
             ["VoiceLanguageWhat"] = ("Whisper on your computer listens for this language. OpenAI hears the language by itself.", "Whisper на компьютере слушает этот язык. OpenAI узнаёт язык сам."),
-            ["VoiceEngineLabel"] = ("RECOGNITION", "РАСПОЗНАВАНИЕ"),
+            ["VoiceEngineLabel"] = ("recognition", "распознавание"),
             ["VoiceLocalTitle"] = ("On this computer", "На компьютере"),
             ["VoiceLocalWhat"] = ("Whisper small. Free, and the sound stays on this computer.", "Whisper small. Бесплатно, звук не уходит с компьютера."),
             ["VoiceModelWillDownload"] = ("The speech model, {0} MB, downloads when you turn this on.", "Модель распознавания, {0} МБ, скачается при включении."),
@@ -637,7 +637,6 @@ public static class Strings
             ["OfficeMust"] = ("must", "обязательно"),
             ["OfficeMustOn"] = ("Mark as must", "Отметить «обязательно»"),
             ["OfficeMustOff"] = ("Take off must", "Снять «обязательно»"),
-            ["OfficeFocusEmptyToday"] = ("Nothing taken for today. Drag a card from a deck or ask the agent to plan the day.", "На сегодня ничего не взято. Перетащи карточку из колоды или попроси агента собрать день."),
             ["OfficeFocusEmpty"] = ("Empty.", "Пусто."),
             ["OfficeCloseDayTip"] = ("Close the day: what is not done moves to tomorrow", "Закрыть день: несделанное уйдёт на завтра"),
             ["OfficeNoRelease"] = ("No release", "Без релиза"),
@@ -647,6 +646,10 @@ public static class Strings
             ["OfficeThisMonth"] = ("this month · {0:MMMM}", "этот месяц · {0:MMMM}"),
             ["OfficeNextMonth"] = ("next · {0:MMMM}", "следующий · {0:MMMM}"),
             ["OfficeLater"] = ("later", "позже"),
+            ["OfficeRoadmapThisMonth"] = ("This month", "Этот месяц"),
+            ["OfficeRoadmapNextMonth"] = ("Next month", "Следующий месяц"),
+            ["OfficeRoadmapLater"] = ("Later", "Позже"),
+            ["OfficeRoadmapWhen"] = ("{0} · {1:MMMM}", "{0} · {1:MMMM}"),
             ["OfficeAllDecks"] = ("all decks", "все колоды"),
             ["OfficeFilterTip"] = ("Show one deck", "Показать одну колоду"),
             ["OfficeMovedFrom"] = ("moved from {0}", "перенесён с {0}"),
@@ -666,11 +669,11 @@ public static class Strings
             ["ArchiveDeleteBody"] = ("“{0}” from the {1} deck leaves the archive. You can't get it back.", "«{0}» из колоды {1} исчезнет из архива. Вернуть её будет нельзя."),
             ["ArchiveDeleteBodyNoDeck"] = ("“{0}” leaves the archive. You can't get it back.", "«{0}» исчезнет из архива. Вернуть её будет нельзя."),
             ["OfficeSettingsPinnedTip"] = ("The Office folder of this environment. Aiko made it, and it can't be removed.", "Папка Офиса этой среды. Aiko завела её сама, удалить её нельзя."),
-            ["OfficeSettingsSection"] = ("OFFICE", "ОФИС"),
-            ["OfficeSettingsNorm"] = ("DAILY NORM", "НОРМА ДНЯ"),
+            ["OfficeSettingsSection"] = ("Office", "Офис"),
+            ["OfficeSettingsNorm"] = ("daily norm", "норма дня"),
             ["OfficeSettingsNormHint"] = ("How many cards you take a day in this environment.", "Столько карточек ты берёшь в день в этой среде."),
             ["OfficeSettingsNormBoth"] = ("Both together: {0}.", "В двух средах вместе — {0}."),
-            ["OfficeSettingsCopies"] = ("COPIES", "КОПИИ"),
+            ["OfficeSettingsCopies"] = ("copies", "копии"),
             ["OfficeSettingsCopiesHint"] = ("Once a day, kept for 30 days. The Office folder holds the Office file, the archive and the copies.", "Раз в день, хранятся 30 дней. В папке Офиса — файл Офиса, архив и копии."),
             ["OfficeSettingsNoCopies"] = ("No copies yet: the first one is made today.", "Копий пока нет: первая появится сегодня."),
             ["OfficeSettingsMore"] = ("{0} more", "ещё {0}"),
@@ -694,7 +697,7 @@ public static class Strings
             ["OfficeStatusBacklog"] = ("backlog", "бэклог"),
             ["OfficeStatusTodo"] = ("to do", "сделать"),
             ["OfficeStatusDone"] = ("done", "готово"),
-            ["OfficeFocusNone"] = ("not taken", "не взята"),
+            ["OfficeFocusNone"] = ("not set", "не задан"),
             ["OfficeFocusToday"] = ("today", "сегодня"),
             ["OfficeFocusTomorrow"] = ("tomorrow", "завтра"),
             ["OfficeFocusWeek"] = ("later this week", "позже на неделе"),
@@ -710,7 +713,7 @@ public static class Strings
             ["OfficeChipRepeat"] = ("repeat", "повтор"),
             ["OfficeChipNoRelease"] = ("no release", "без релиза"),
             ["OfficeChipNoGoal"] = ("no goal", "без цели"),
-            ["OfficeRepeatNone"] = ("don't repeat", "не повторять"),
+            ["OfficeRepeatNone"] = ("no", "нет"),
             ["OfficeRepeatDaily"] = ("every day", "каждый день"),
             ["OfficeRepeatWeekly"] = ("once a week", "раз в неделю"),
             ["OfficeRepeatSkip"] = ("skip this time", "пропустить этот раз"),
@@ -737,7 +740,6 @@ public static class Strings
             ["OfficeCardDeleteBodyInbox"] = ("“{0}” goes away. You can't get it back.", "«{0}» исчезнет. Вернуть её будет нельзя."),
             ["OfficeInbox"] = ("Inbox", "Входящие"),
             ["OfficeCardDescription"] = ("Description", "Описание"),
-            ["OfficeRepeatOff"] = ("no", "нет"),
             ["OfficeTodayAt"] = ("today, {0}", "сегодня, {0}"),
             ["OfficePlanDayTip"] = ("Plan the day with the agent", "Собрать день с агентом"),
             ["OfficePlanDayPrompt"] = ("Plan my day", "Собери день"),
@@ -842,13 +844,13 @@ public static class Strings
     /// Check for updates
     public static string CheckUpdatesToggle => Get("CheckUpdatesToggle");
 
-    /// WHEN THE WINDOW IS CLOSED
+    /// when the window is closed
     public static string SectionWhenClosed => Get("SectionWhenClosed");
 
-    /// STARTUP AND UPDATES
+    /// startup and updates
     public static string SectionStartupAndUpdates => Get("SectionStartupAndUpdates");
 
-    /// LANGUAGE
+    /// language
     public static string SectionLanguage => Get("SectionLanguage");
 
     /// Direct mode
@@ -998,10 +1000,10 @@ public static class Strings
     /// Claude Code sends its limits to a status line. Aiko adds one line to the settings file of...
     public static string WizardAccessExplain => Get("WizardAccessExplain");
 
-    /// THE LINE AIKO ADDS
+    /// the line Aiko adds
     public static string WizardTheLine => Get("WizardTheLine");
 
-    /// FILES AIKO CHANGES
+    /// files Aiko changes
     public static string WizardTheFiles => Get("WizardTheFiles");
 
     /// Aiko keeps a copy of each file next to it. Removing Aiko puts everything back.
@@ -1064,13 +1066,13 @@ public static class Strings
     /// {0} of {1} done
     public static string ChecklistCount => Get("ChecklistCount");
 
-    /// ENVIRONMENT 1
+    /// environment 1
     public static string GroupFirst => Get("GroupFirst");
 
-    /// ENVIRONMENT 2
+    /// environment 2
     public static string GroupSecond => Get("GroupSecond");
 
-    /// SHARED
+    /// shared
     public static string GroupShared => Get("GroupShared");
 
     /// Install Claude Code
@@ -1184,7 +1186,7 @@ public static class Strings
     /// Aiko never sees a password or a token, only that the account is connected.
     public static string LoginNever => Get("LoginNever");
 
-    /// NAME IN AIKO
+    /// name in Aiko
     public static string NameInAiko => Get("NameInAiko");
 
     /// Plan
@@ -1223,7 +1225,7 @@ public static class Strings
     /// A command starts Claude Code in the right environment. It works in Terminal and in any zs...
     public static string CmdLeadMac => Get("CmdLeadMac");
 
-    /// COMMAND · {0}
+    /// command · {0}
     public static string CmdFor => Get("CmdFor");
 
     /// Follows the environment name.
@@ -1262,7 +1264,7 @@ public static class Strings
     /// Aiko puts its folder at the start of PATH so every terminal finds the commands. Restart o...
     public static string PathNote => Get("PathNote");
 
-    /// THE LINE AIKO ADDS TO ~/.ZSHRC
+    /// the line Aiko adds to ~/.zshrc
     public static string PathLineMac => Get("PathLineMac");
 
     /// macOS puts a folder of your own on PATH only when your shell profile says so, so Aiko add...
@@ -1310,7 +1312,7 @@ public static class Strings
     /// default
     public static string ByDefault => Get("ByDefault");
 
-    /// ACCOUNT
+    /// account
     public static string SectionAccount => Get("SectionAccount");
 
     /// Email
@@ -1322,7 +1324,7 @@ public static class Strings
     /// Claude Code opened in a new window.
     public static string ClaudeOpened => Get("ClaudeOpened");
 
-    /// COMMAND
+    /// command
     public static string SectionCommand => Get("SectionCommand");
 
     /// PowerShell · cmd · Git Bash
@@ -1346,7 +1348,7 @@ public static class Strings
     /// The other environment has this name.
     public static string NameTaken => Get("NameTaken");
 
-    /// BOUND FOLDERS
+    /// bound folders
     public static string SectionBoundFolders => Get("SectionBoundFolders");
 
     /// No folders.
@@ -1406,10 +1408,10 @@ public static class Strings
     /// Bindings work through the launch commands, and those aren't set up yet.
     public static string FoldersNeedCommands => Get("FoldersNeedCommands");
 
-    /// ACCESS TO THE LIMITS
+    /// access to the limits
     public static string SectionAccess => Get("SectionAccess");
 
-    /// DIAGNOSTICS
+    /// diagnostics
     public static string SectionDiagnostics => Get("SectionDiagnostics");
 
     /// Version and settings for a bug report. No tokens and no email addresses.
@@ -1502,7 +1504,7 @@ public static class Strings
     /// statistics: off
     public static string NavPrivacyStatsOff => Get("NavPrivacyStatsOff");
 
-    /// CONNECTION TO SLAYUMIND.ORG
+    /// connection to slayumind.org
     public static string SectionConnection => Get("SectionConnection");
 
     /// Send anonymous statistics
@@ -1511,7 +1513,7 @@ public static class Strings
     /// The same request says that one copy ran today. The author of Aiko sees numbers and nothin...
     public static string SendStatsWhat => Get("SendStatsWhat");
 
-    /// WHAT IS SENT
+    /// what is sent
     public static string SectionWhatIsSent => Get("SectionWhatIsSent");
 
     /// the version of Aiko: whether updates arrive
@@ -1538,7 +1540,7 @@ public static class Strings
     /// None of this is sent right now.
     public static string NothingSentYet => Get("NothingSentYet");
 
-    /// WHAT NEVER LEAVES
+    /// what never leaves
     public static string SectionNeverSent => Get("SectionNeverSent");
 
     /// Your name, email, project folders, limits, token, session texts and what the memory holds...
@@ -1583,7 +1585,7 @@ public static class Strings
     /// not chosen
     public static string StatsStateUnset => Get("StatsStateUnset");
 
-    /// WHERE AIKO IS ON
+    /// where Aiko is on
     public static string SectionWhereAikoIsOn => Get("SectionWhereAikoIsOn");
 
     /// Her character, her skills and her memory come together. Works in new sessions; open sessi...
@@ -1598,7 +1600,7 @@ public static class Strings
     /// While the personality is on, your style {0} doesn't work. Turn it off and it comes back.
     public static string PersonaOwnStyle => Get("PersonaOwnStyle");
 
-    /// TEMPERAMENT
+    /// temperament
     public static string SectionTemperament => Get("SectionTemperament");
 
     /// Quiet
@@ -1625,7 +1627,7 @@ public static class Strings
     /// Everything at full. In code, commits, files and errors she still stays quiet.
     public static string TemperamentMusouAbout => Get("TemperamentMusouAbout");
 
-    /// HOW SHE'LL ANSWER
+    /// how she'll answer
     public static string SectionSampleReply => Get("SectionSampleReply");
 
     /// Why does the reset countdown show 0 minutes?
@@ -1664,7 +1666,7 @@ public static class Strings
     /// The commit for this fix has no character:
     public static string SampleCommit => Get("SampleCommit");
 
-    /// MEMORY · {0} OF {1}
+    /// memory · {0} of {1}
     public static string SectionMemory => Get("SectionMemory");
 
     /// Add a fact
@@ -1751,13 +1753,13 @@ public static class Strings
     /// Aiko could not write the memory file. Nothing changed.
     public static string MemoryWriteFailed => Get("MemoryWriteFailed");
 
-    /// SKILLS · {0}
+    /// skills · {0}
     public static string SectionSkills => Get("SectionSkills");
 
-    /// PROJECT MANAGEMENT
+    /// project management
     public static string SkillDomainProjects => Get("SkillDomainProjects");
 
-    /// GAME DEVELOPMENT
+    /// game development
     public static string SkillDomainGames => Get("SkillDomainGames");
 
     /// Any web interface that looks designed, not generated: the product's own look, an audit, e...
@@ -2225,7 +2227,7 @@ public static class Strings
     /// notifications, voice off
     public static string NavVoiceOff => Get("NavVoiceOff");
 
-    /// NOTIFICATIONS
+    /// notifications
     public static string NotifyLabel => Get("NotifyLabel");
 
     /// The tray icon, the taskbar button and the island show how many agents wait, have finished...
@@ -2234,7 +2236,7 @@ public static class Strings
     /// A sound when the agent has a question
     public static string NotifySound => Get("NotifySound");
 
-    /// WINDOW ZOOM
+    /// window zoom
     public static string ZoomLabel => Get("ZoomLabel");
 
     /// Text, icons and the terminal change size together. In the terminal window: C⁠t⁠r⁠l⁠+⁠= an...
@@ -2249,13 +2251,13 @@ public static class Strings
     /// Ctrl+Shift+Space or the microphone button in the editor.
     public static string VoiceToggleWhat => Get("VoiceToggleWhat");
 
-    /// SPEECH LANGUAGE
+    /// speech language
     public static string VoiceLanguageLabel => Get("VoiceLanguageLabel");
 
     /// Whisper on your computer listens for this language. OpenAI hears the language by itself.
     public static string VoiceLanguageWhat => Get("VoiceLanguageWhat");
 
-    /// RECOGNITION
+    /// recognition
     public static string VoiceEngineLabel => Get("VoiceEngineLabel");
 
     /// On this computer
@@ -2558,9 +2560,6 @@ public static class Strings
     /// Take off must
     public static string OfficeMustOff => Get("OfficeMustOff");
 
-    /// Nothing taken for today. Drag a card from a deck or ask the agent to plan the day.
-    public static string OfficeFocusEmptyToday => Get("OfficeFocusEmptyToday");
-
     /// Empty.
     public static string OfficeFocusEmpty => Get("OfficeFocusEmpty");
 
@@ -2587,6 +2586,18 @@ public static class Strings
 
     /// later
     public static string OfficeLater => Get("OfficeLater");
+
+    /// This month
+    public static string OfficeRoadmapThisMonth => Get("OfficeRoadmapThisMonth");
+
+    /// Next month
+    public static string OfficeRoadmapNextMonth => Get("OfficeRoadmapNextMonth");
+
+    /// Later
+    public static string OfficeRoadmapLater => Get("OfficeRoadmapLater");
+
+    /// {0} · {1:MMMM}
+    public static string OfficeRoadmapWhen => Get("OfficeRoadmapWhen");
 
     /// all decks
     public static string OfficeAllDecks => Get("OfficeAllDecks");
@@ -2645,10 +2656,10 @@ public static class Strings
     /// The Office folder of this environment. Aiko made it, and it can't be removed.
     public static string OfficeSettingsPinnedTip => Get("OfficeSettingsPinnedTip");
 
-    /// OFFICE
+    /// Office
     public static string OfficeSettingsSection => Get("OfficeSettingsSection");
 
-    /// DAILY NORM
+    /// daily norm
     public static string OfficeSettingsNorm => Get("OfficeSettingsNorm");
 
     /// How many cards you take a day in this environment.
@@ -2657,7 +2668,7 @@ public static class Strings
     /// Both together: {0}.
     public static string OfficeSettingsNormBoth => Get("OfficeSettingsNormBoth");
 
-    /// COPIES
+    /// copies
     public static string OfficeSettingsCopies => Get("OfficeSettingsCopies");
 
     /// Once a day, kept for 30 days. The Office folder holds the Office file, the archive and th...
@@ -2729,7 +2740,7 @@ public static class Strings
     /// done
     public static string OfficeStatusDone => Get("OfficeStatusDone");
 
-    /// not taken
+    /// not set
     public static string OfficeFocusNone => Get("OfficeFocusNone");
 
     /// today
@@ -2777,7 +2788,7 @@ public static class Strings
     /// no goal
     public static string OfficeChipNoGoal => Get("OfficeChipNoGoal");
 
-    /// don't repeat
+    /// no
     public static string OfficeRepeatNone => Get("OfficeRepeatNone");
 
     /// every day
@@ -2857,9 +2868,6 @@ public static class Strings
 
     /// Description
     public static string OfficeCardDescription => Get("OfficeCardDescription");
-
-    /// no
-    public static string OfficeRepeatOff => Get("OfficeRepeatOff");
 
     /// today, {0}
     public static string OfficeTodayAt => Get("OfficeTodayAt");

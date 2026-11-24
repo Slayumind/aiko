@@ -22,6 +22,10 @@ static class Marks
     /// a third of its square, so at the smallest size of an icon its line would be 1.5 px.
     public static FrameworkElement Circle(string tone) => Line("M4,0 A4,4 0 1 1 4,8 A4,4 0 1 1 4,0 Z", tone);
 
+    /// The cross that closes a window: the main window and the window of a card or a release draw
+    /// the same one, a hand mark of 10 in the thin line of the window.
+    public static PixelMark WindowClose() => Line("M0,0 L10,10 M10,0 L0,10");
+
     /// A mark of thin lines in a colour of the palette, one pixel wide at every zoom (D-506).
     public static PixelMark Line(string data, string tone = "Muted") => new()
     {

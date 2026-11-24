@@ -556,7 +556,7 @@ struct ChecklistRowView<Content: View>: View {
         .background(hovering && state != .locked && !step ? Theme.hoverLayer : .clear)
         .overlay(
             Rectangle()
-                .strokeBorder(Theme.hairline, lineWidth: 1))
+                .strokeBorder(Theme.hairline, lineWidth: Theme.iconLine))
         .opacity(state == .locked ? 0.55 : 1)
         .padding(.bottom, 6)
     }
@@ -599,18 +599,18 @@ struct ChecklistRowView<Content: View>: View {
         case .done:
             ZStack {
                 Circle().fill(Theme.positive)
-                PathMark(data: "M4.5,8.2 L7,10.6 L11.6,5.6", box: CGSize(width: 16, height: 16), lineWidth: 1.8, tone: Theme.background)
+                PathMark(data: "M4.5,8.2 L7,10.6 L11.6,5.6", box: CGSize(width: 16, height: 16), lineWidth: Theme.iconLine, tone: Theme.background)
             }
         case .skipped:
             ZStack {
-                Circle().strokeBorder(Theme.hairline, lineWidth: 1.4)
+                Circle().strokeBorder(Theme.hairline, lineWidth: Theme.iconLine)
                 Rectangle().fill(Theme.muted).frame(width: 6, height: 1.4)
             }
         case .locked:
             PathMark(data: "M5,7.5 L5,5.8 A3,3 0 0 1 11,5.8 L11,7.5 M3.8,7.5 L12.2,7.5 L12.2,13 L3.8,13 Z",
-                     box: CGSize(width: 16, height: 16), lineWidth: 1.2)
+                     box: CGSize(width: 16, height: 16), lineWidth: Theme.iconLine)
         case .open:
-            Circle().strokeBorder(Theme.muted, lineWidth: 1.4)
+            Circle().strokeBorder(Theme.muted, lineWidth: Theme.iconLine)
         }
     }
 }

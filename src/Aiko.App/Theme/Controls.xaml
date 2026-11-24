@@ -12,12 +12,13 @@
     <ResourceDictionary Source="pack://application:,,,/Aiko.App;component/Theme/Tokens.xaml" />
   </ResourceDictionary.MergedDictionaries>
 
-  <!-- Group labels on the site are small, mono and in capitals. The capitals are typed in, since
-       WPF has no text transform. -->
+  <!-- The label of a section of a page (D-518): a quiet word in lower case, small and mono, in the
+       settings as in the windows of the Office. The head of a column is the other kind: a name with
+       a capital letter (OfficeParts.ColumnHead). -->
   <Style x:Key="SectionLabel" TargetType="TextBlock">
     <Setter Property="FontFamily" Value="{StaticResource Mono}" />
     <Setter Property="FontSize" Value="{StaticResource TextTiny}" />
-    <Setter Property="Foreground" Value="{StaticResource Muted}" />
+    <Setter Property="Foreground" Value="{StaticResource QuietText}" />
     <Setter Property="Margin" Value="0,16,0,6" />
   </Style>
 
@@ -440,7 +441,8 @@
     </Setter>
   </Style>
 
-  <!-- One of a few choices, the pair of Tick: a square with a smaller square inside when chosen. -->
+  <!-- One of a few choices, the pair of Tick, and drawn as text the same way (D-493): [x] in green
+       for the chosen one, [ ] in quiet grey for the others. -->
   <Style x:Key="Dot" TargetType="RadioButton">
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="Foreground" Value="{StaticResource Ink}" />
@@ -454,15 +456,15 @@
               <ColumnDefinition Width="Auto" />
               <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-            <Grid Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Top" local:Motion.Press="True">
-              <local:PixelBorder BorderBrush="{StaticResource Hairline}" BorderThickness="1" />
-              <Border x:Name="Chosen" Margin="4" Background="{StaticResource Ink}" Opacity="0" />
-            </Grid>
+            <!-- 22 wide, so the words start 30 in: the lines under a choice stand there too. -->
+            <TextBlock x:Name="Box" Text="[ ]" Foreground="{StaticResource QuietText}" Margin="0,0,8,0" Width="22"
+                       VerticalAlignment="Top" local:Motion.Press="True" />
             <ContentPresenter Grid.Column="1" VerticalAlignment="Top" />
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsChecked" Value="True">
-              <Setter TargetName="Chosen" Property="Opacity" Value="1" />
+              <Setter TargetName="Box" Property="Text" Value="[x]" />
+              <Setter TargetName="Box" Property="Foreground" Value="{StaticResource Positive}" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
               <Setter Property="Opacity" Value="0.45" />
@@ -474,8 +476,10 @@
   </Style>
 
   <!-- The one chip of the window (D-494): Raised ground, Ink text 11, 18 high, 6 inside, no line.
-       OfficeLook.Chip builds the same chip in code from this style. -->
-  <Style x:Key="Chip" TargetType="Border">
+       OfficeLook.Chip builds the same chip in code from this style. It is a PixelBorder, so its
+       ground stands on whole pixels: 18 units are 22.5 px at 125%, and a plain Border blurred the
+       top and bottom edge. -->
+  <Style x:Key="Chip" TargetType="local:PixelBorder">
     <Setter Property="Background" Value="{StaticResource Raised}" />
     <Setter Property="Height" Value="18" />
     <Setter Property="Padding" Value="6,0" />

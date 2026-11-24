@@ -206,7 +206,7 @@ struct PersonalityPageView: View {
         .background(Theme.background)
         .overlay(
             Rectangle()
-                .strokeBorder(Theme.hairline, lineWidth: 1))
+                .strokeBorder(Theme.hairline, lineWidth: Theme.iconLine))
     }
 
     /// The colour comes in rather than being set here and overridden from outside: a Text that

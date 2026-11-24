@@ -201,7 +201,8 @@ final class MicButton: NSView {
         context.scaleBy(x: scale, y: scale)
         context.addPath(BarMarks.path(Self.icon).cgPath)
         context.setStrokeColor((recording ? Theme.nsDestructive : Theme.nsMuted).cgColor)
-        context.setLineWidth(1.95)
+        // The line of the set: 1 point after the scale of the 24 unit icon.
+        context.setLineWidth(Theme.iconLine / scale)
         context.setLineCap(.round)
         context.setLineJoin(.round)
         context.strokePath()
