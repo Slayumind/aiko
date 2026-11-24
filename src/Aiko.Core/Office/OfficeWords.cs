@@ -229,6 +229,23 @@ public static class OfficeWords
             ? $"{OfficeRefs.Of(blocker)} blocks no card now."
             : $"{OfficeRefs.Of(blocker)} blocks {string.Join(", ", blocker.Blocks.Select(n => office.FindCard(n) is { } c ? OfficeRefs.Of(c) : "#" + n))} now.";
 
+    /// The answer to a block or an unblock. A block makes the card a blocker, and an unblock leaves
+    /// it one, so the agent is told when the type changed and that it stays.
+    public static string BlockChangeText(OfficeData office, OfficeCard before, OfficeCard after)
+    {
+        var text = BlocksText(office, after);
+        if (before.Type != CardType.Blocker && after.Type == CardType.Blocker)
+        {
+            text = $"{OfficeRefs.Of(after)} was a {Type(before.Type)} and is a blocker now. {text}";
+        }
+        else if (after.Type == CardType.Blocker && after.Blocks.Count == 0)
+        {
+            text += " It stays a blocker: office_edit changes its type.";
+        }
+
+        return text;
+    }
+
     /// A must card stays in Today until it is done: only the owner takes it out (D-484).
     public static string MustKept(string what) =>
         $"Refused: {what} has the owner's must mark. It stays in Today until it is done; only the owner takes it out, in the Aiko window (D-484).";

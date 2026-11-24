@@ -164,8 +164,8 @@ struct OfficeServerTests {
 
     @Test
     func focusShowsTheThreeListsAndTheNormOfBothEnvironments() {
-        let office = OfficeDay.setFocus(Self.sample(), 1, .today).office
-        let work = OfficeDay.setFocus(Self.otherOffice(), 1, .today).office
+        let office = OfficeDay.setFocus(Self.sample(), 1, .today, actor: .owner).office
+        let work = OfficeDay.setFocus(Self.otherOffice(), 1, .today, actor: .owner).office
 
         let text = Self.text(Self.call("office_focus", "{}", office, other: DayPlanOffice("work", work, here: false)))
 
@@ -323,7 +323,7 @@ struct OfficeServerTests {
         ("office_status", #"{"ref":"AIKO-2","status":"Backlog"}"#),
     ])
     func theAgentKeepsAMustCardInToday(_ tool: String, _ arguments: String) {
-        let office = OfficeDay.setMust(OfficeDay.setFocus(Self.sample(), 2, .today).office, 2, true, .owner).office
+        let office = OfficeDay.setMust(OfficeDay.setFocus(Self.sample(), 2, .today, actor: .owner).office, 2, true, .owner).office
 
         let reply = Self.call(tool, arguments, office)
 
@@ -336,7 +336,7 @@ struct OfficeServerTests {
     func blockAndUnblockSetAndTakeOffTheLinksOfABlocker() {
         let blocked = Self.call("office_block", ##"{"ref":"#3","refs":["AIKO-1","AIKO-2"]}"##)
 
-        #expect(Self.text(blocked) == "#3 blocks AIKO-1, AIKO-2 now.")
+        #expect(Self.text(blocked) == "#3 was a task and is a blocker now. #3 blocks AIKO-1, AIKO-2 now.")
         #expect(blocked.book.office.findCard(3)?.type == .blocker)
         #expect(Self.text(Self.call("office_list", "{}", blocked.book.office)).contains("blocked"))
 
@@ -347,6 +347,10 @@ struct OfficeServerTests {
 
         let unblocked = Self.call("office_unblock", ##"{"ref":"#3","refs":["AIKO-1"]}"##, blocked.book.office)
         #expect(Self.text(unblocked) == "#3 blocks AIKO-2 now.")
+        #expect(Self.text(Self.call("office_block", ##"{"ref":"#3","refs":["AIKO-1"]}"##, unblocked.book.office)) == "#3 blocks AIKO-2, AIKO-1 now.")
+        let free = Self.call("office_unblock", ##"{"ref":"#3","refs":["AIKO-1","AIKO-2"]}"##, blocked.book.office)
+        #expect(Self.text(free) == "#3 blocks no card now. It stays a blocker: office_edit changes its type.")
+        #expect(free.book.office.findCard(3)?.type == .blocker)
         #expect(Self.isError(Self.call("office_block", ##"{"ref":"#3","refs":["AIKO-9"]}"##)))
     }
 

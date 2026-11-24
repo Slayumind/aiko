@@ -168,8 +168,8 @@ public class OfficeServerTests
     [Fact]
     public void Focus_shows_the_three_lists_and_the_norm_of_both_environments()
     {
-        var office = OfficeDay.SetFocus(Sample(), 1, FocusList.Today).Office;
-        var work = OfficeDay.SetFocus(OtherOffice(), 1, FocusList.Today).Office;
+        var office = OfficeDay.SetFocus(Sample(), 1, FocusList.Today, OfficeActor.Owner).Office;
+        var work = OfficeDay.SetFocus(OtherOffice(), 1, FocusList.Today, OfficeActor.Owner).Office;
 
         var text = Text(Call("office_focus", office: office, other: new DayPlanOffice("work", work, false)));
 
@@ -339,7 +339,7 @@ public class OfficeServerTests
     [InlineData("office_status", """{"ref":"AIKO-2","status":"Backlog"}""")]
     public void The_agent_keeps_a_must_card_in_today(string tool, string arguments)
     {
-        var office = OfficeDay.SetMust(OfficeDay.SetFocus(Sample(), 2, FocusList.Today).Office, 2, true, OfficeActor.Owner).Office;
+        var office = OfficeDay.SetMust(OfficeDay.SetFocus(Sample(), 2, FocusList.Today, OfficeActor.Owner).Office, 2, true, OfficeActor.Owner).Office;
 
         var reply = Call(tool, arguments, office);
 
@@ -353,7 +353,7 @@ public class OfficeServerTests
     {
         var blocked = Call("office_block", """{"ref":"#3","refs":["AIKO-1","AIKO-2"]}""");
 
-        Assert.Equal("#3 blocks AIKO-1, AIKO-2 now.", Text(blocked));
+        Assert.Equal("#3 was a task and is a blocker now. #3 blocks AIKO-1, AIKO-2 now.", Text(blocked));
         Assert.Equal(CardType.Blocker, blocked.Book.Office.FindCard(3)!.Type);
         Assert.Contains("blocked", Text(Call("office_list", "{}", blocked.Book.Office)));
 
@@ -364,6 +364,10 @@ public class OfficeServerTests
 
         var unblocked = Call("office_unblock", """{"ref":"#3","refs":["AIKO-1"]}""", blocked.Book.Office);
         Assert.Equal("#3 blocks AIKO-2 now.", Text(unblocked));
+        Assert.Equal("#3 blocks AIKO-2, AIKO-1 now.", Text(Call("office_block", """{"ref":"#3","refs":["AIKO-1"]}""", unblocked.Book.Office)));
+        var free = Call("office_unblock", """{"ref":"#3","refs":["AIKO-1","AIKO-2"]}""", blocked.Book.Office);
+        Assert.Equal("#3 blocks no card now. It stays a blocker: office_edit changes its type.", Text(free));
+        Assert.Equal(CardType.Blocker, free.Book.Office.FindCard(3)!.Type);
         Assert.True(IsError(Call("office_block", """{"ref":"#3","refs":["AIKO-9"]}""")));
     }
 
