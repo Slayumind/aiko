@@ -48,6 +48,18 @@ enum OfficeLook {
         }
     }
 
+    /// The height of a line of text of this size on Windows: WPF lays Geist Mono in lines of 1.3
+    /// of the size, on whole pixels (11 in 14, 12 in 16, 13 in 17).
+    static func windowsLine(_ size: CGFloat) -> CGFloat {
+        (size * 1.3).rounded()
+    }
+
+    /// The height of a line of text of this size here, as SwiftUI lays it.
+    static func macLine(_ size: CGFloat) -> CGFloat {
+        let font = Theme.monoFont(size)
+        return ceil(font.ascender - font.descender + font.leading)
+    }
+
     /// Small mono words, the Mono of Widgets.cs: quiet names, counts and marks.
     static func tiny(_ text: String, _ tone: Color) -> some View {
         Text(text)
@@ -116,5 +128,14 @@ struct Barrier: View {
     var body: some View {
         Glyph("road-barrier", .small, Theme.caution)
             .padding(.trailing, 4)
+    }
+}
+
+extension View {
+    /// Lines of text as high as on Windows: the room SwiftUI lacks goes half above and half below
+    /// every line, so a panel of labels and hints keeps the rhythm of its twin.
+    func windowsLines(_ size: CGFloat) -> some View {
+        let extra = OfficeLook.windowsLine(size) - OfficeLook.macLine(size)
+        return lineSpacing(max(0, extra)).padding(.vertical, extra / 2)
     }
 }
