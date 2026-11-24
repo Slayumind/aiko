@@ -532,12 +532,49 @@ static class Program
                 panel.Height = 640 - 44;
             }
 
+            if (Environment.GetEnvironmentVariable("AIKO_TRY_UNFOLD") is { Length: > 0 } unfold)
+            {
+                UnfoldAll(panel, tick: unfold != "plain");
+            }
+
             Snapshot.Write(panel, settingsPath);
             return;
         }
 
         Log.Write($"Aiko.Checks: no check is called {string.Join(" ", args)}");
         Environment.Exit(2);
+    }
+
+    /// AIKO_TRY_UNFOLD=1 with --snapshot-settings: every folded part of the page opens, such as the
+    /// questions before a restart or a removal, and the first tick box there is ticked.
+    /// AIKO_TRY_UNFOLD=plain opens them and ticks nothing. So both looks of a tick box can be seen.
+    private static void UnfoldAll(FrameworkElement page, bool tick)
+    {
+        page.Measure(new Size(page.Width, double.IsNaN(page.Height) ? double.PositiveInfinity : page.Height));
+        page.Arrange(new Rect(page.DesiredSize));
+        page.UpdateLayout();
+
+        var ticked = !tick;
+        void Open(DependencyObject part)
+        {
+            if (part is RevealPanel reveal)
+            {
+                reveal.IsOpen = true;
+            }
+
+            if (part is System.Windows.Controls.CheckBox box && !ticked && box.Style == box.TryFindResource("Tick"))
+            {
+                box.IsChecked = true;
+                ticked = true;
+            }
+
+            for (var i = 0; i < VisualTreeHelper.GetChildrenCount(part); i++)
+            {
+                Open(VisualTreeHelper.GetChild(part, i));
+            }
+        }
+
+        Open(page);
     }
 
     /// --try-pty: a command that prints for a few seconds, closed after the first output. The output

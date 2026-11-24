@@ -39,7 +39,7 @@ static class OfficeLook
     /// a card without a deck has the plain one in quiet text.
     public static Path DeckIcon(OfficeDeck? deck, GlyphSize size) => deck is null
         ? Glyph.Draw("modules", size, "QuietText")
-        : Glyph.Draw(IconSet.Paths.ContainsKey(deck.Icon) ? deck.Icon : "modules", size, DeckBrush(deck.Color));
+        : Glyph.Draw(Glyph.Has(deck.Icon) ? deck.Icon : "modules", size, DeckBrush(deck.Color));
 
     /// The icon of a deck at the start of a row, with the deck name as its tip.
     public static FrameworkElement DeckMark(OfficeDeck? deck)

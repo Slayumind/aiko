@@ -54,7 +54,7 @@ sealed partial class TerminalEditor : UserControl, IDictationField
     private readonly TextBlock _noticeLink = Widgets.Text("", "TextBody", "Ink", FontWeights.Normal);
     private readonly Button _mic;
     private readonly Ellipse _micBack = new() { Width = 24, Height = 24, Fill = Brushes.Transparent };
-    private readonly Shape _micIcon = MicIcon();
+    private readonly PixelMark _micIcon = MicIcon();
     private readonly ChoicePopup _choices;
 
     private EditorSession? _session;

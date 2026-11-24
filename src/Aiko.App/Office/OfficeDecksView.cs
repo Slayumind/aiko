@@ -190,7 +190,7 @@ sealed class OfficeDecksView : OfficeView
     private static FrameworkElement Lined(FrameworkElement row)
     {
         var lined = new DockPanel();
-        var line = new PixelBorder { Background = Tokens.Brush("RowLine"), Height = 1 };
+        var line = new Rule { Background = Tokens.Brush("RowLine") };
         DockPanel.SetDock(line, Dock.Bottom);
         lined.Children.Add(line);
         lined.Children.Add(row);

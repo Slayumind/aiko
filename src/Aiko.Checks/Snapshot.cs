@@ -11,17 +11,24 @@ namespace Aiko.Checks;
 /// ever seen in a window of its own: this is how it gets looked at after a change.
 static class Snapshot
 {
-    public static void Write(FrameworkElement content, string path, int scale = 2)
+    public static void Write(FrameworkElement content, string path, double scale = 2)
     {
+        scale = ScaleAsked() ?? scale;
+
         // The panel background goes under it, otherwise the shadow would hang over nothing.
         var ground = new Border { Background = Tokens.Brush("Background"), Child = content };
+
+        // The parts that draw on whole pixels ask the screen for its scale. Here the picture is the
+        // screen, so it gets the scale of the picture, and a line of one pixel stays one pixel.
+        VisualTreeHelper.SetRootDpi(ground, new DpiScale(scale, scale));
+        DrawAgain(ground);
         ground.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         ground.Arrange(new Rect(ground.DesiredSize));
         ground.UpdateLayout();
         // Parts of the new look draw again once their final place on the pixels is known.
         ground.UpdateLayout();
 
-        // Twice the size, so the small numbers stay readable on the picture.
+        // Twice the size by default, so the small numbers stay readable on the picture.
         var bitmap = new RenderTargetBitmap(
             (int)Math.Ceiling(ground.DesiredSize.Width * scale),
             (int)Math.Ceiling(ground.DesiredSize.Height * scale),
@@ -35,4 +42,25 @@ static class Snapshot
         using var file = File.Create(path);
         encoder.Save(file);
     }
+
+    /// A screen may have drawn its parts before it came here, with the scale of this computer.
+    private static void DrawAgain(DependencyObject part)
+    {
+        if (part is UIElement element)
+        {
+            element.InvalidateMeasure();
+            element.InvalidateVisual();
+        }
+
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(part); i++)
+        {
+            DrawAgain(VisualTreeHelper.GetChild(part, i));
+        }
+    }
+
+    /// AIKO_TRY_SCALE=1.25 draws any snapshot as a screen at 125% would show it, for a look at how
+    /// thin lines fall on the pixels at 100, 125 and 150%.
+    private static double? ScaleAsked() =>
+        double.TryParse(Environment.GetEnvironmentVariable("AIKO_TRY_SCALE"), System.Globalization.NumberStyles.Float,
+            System.Globalization.CultureInfo.InvariantCulture, out var scale) && scale > 0 ? scale : null;
 }

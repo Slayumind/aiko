@@ -40,8 +40,6 @@ sealed class ShellBlocksView : FrameworkElement
     private static readonly Brush Match = Brush(0x4A, 0x4A, 0x4A);
     private static readonly Brush MatchNow = Caution;
 
-    private static readonly Geometry CopyIcon = Icon(SiteIcons.Copy);
-    private static readonly Geometry CheckIcon = Icon(SiteIcons.Check);
     private static readonly Geometry FoldIcon = Icon("M2.5,17 L12,7.5 L21.5,17");
     private static readonly Geometry UnfoldIcon = Icon("M2.5,7 L12,16.5 L21.5,7");
     private static readonly Geometry ExplainIcon = Icon("M6.5,8 A5.5,5.5 0 1 1 15.1,12.5 C13.1,13.9 12,15 12,17 M12,21 L12,21.6");
@@ -465,28 +463,31 @@ sealed class ShellBlocksView : FrameworkElement
     private double DrawButtons(DrawingContext context, ShellBlock block, double right, double top, double dpi)
     {
         var key = block.StartedAt;
-        var buttons = new List<(Geometry Icon, bool Line, Action Act)>
+        // Copy and its tick are icons of the set; fold and explain are lines drawn here.
+        var buttons = new List<(string? Icon, Geometry? Line, Action Act)>
         {
-            (_copied == key ? CheckIcon : CopyIcon, false, () => Copy(block)),
+            (_copied == key ? "check" : "copy", null, () => Copy(block)),
         };
         if (block.LineCount > 0)
         {
-            buttons.Add((_folded.Contains(key) ? UnfoldIcon : FoldIcon, true, () => Fold(block)));
+            buttons.Add((null, _folded.Contains(key) ? UnfoldIcon : FoldIcon, () => Fold(block)));
         }
 
         if (block.Failed)
         {
-            buttons.Add((ExplainIcon, true, () => Explain(block)));
+            buttons.Add((null, ExplainIcon, () => Explain(block)));
         }
 
-        var iconSize = 14 * _scale;
+        var iconSize = (double)GlyphSize.Medium * _scale;
         var width = 26 * _scale;
         var height = Math.Min(LineHeight, 20 * _scale);
-        var pen = new Pen(Muted, 1.3 * 24 / iconSize);
+
+        // The lines are drawn on a grid of 24 scaled to the icon, so the pen is scaled back to IconLine.
+        var pen = new Pen(Muted, Tokens.Get<double>("IconLine") * 24 / iconSize);
         var x = right;
         for (var i = buttons.Count - 1; i >= 0; i--)
         {
-            var (icon, isLine, act) = buttons[i];
+            var (icon, line, act) = buttons[i];
             x -= width;
             var area = new Rect(x, top + ((LineHeight - height) / 2), width, height);
             if (_pointerOnButton && area.Contains(_pointer))
@@ -494,11 +495,20 @@ sealed class ShellBlocksView : FrameworkElement
                 context.DrawRectangle(ButtonLit, null, area);
             }
 
-            context.PushTransform(new TranslateTransform(x + ((width - iconSize) / 2), area.Top + ((height - iconSize) / 2)));
-            context.PushTransform(new ScaleTransform(iconSize / 24, iconSize / 24));
-            context.DrawGeometry(isLine ? null : Muted, isLine ? pen : null, icon);
-            context.Pop();
-            context.Pop();
+            var corner = new Point(x + ((width - iconSize) / 2), area.Top + ((height - iconSize) / 2));
+            if (icon is not null)
+            {
+                Glyph.Paint(context, icon, iconSize, Muted, corner);
+            }
+            else
+            {
+                context.PushTransform(new TranslateTransform(corner.X, corner.Y));
+                context.PushTransform(new ScaleTransform(iconSize / 24, iconSize / 24));
+                context.DrawGeometry(null, pen, line);
+                context.Pop();
+                context.Pop();
+            }
+
             _buttons.Add((area, act));
             x -= 2 * _scale;
         }
