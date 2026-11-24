@@ -52,6 +52,10 @@ final class OfficeScene: ObservableObject {
     @Published private(set) var place: OfficePlace
     @Published private(set) var screen: OfficeScreen
 
+    /// The refusal of the last change on a screen without a place of its own for words, until the
+    /// next change or another screen.
+    @Published private(set) var said: String?
+
     private var back: [OfficePlace] = []
 
     /// A card is to be opened in its own window (D-479).
@@ -137,12 +141,30 @@ final class OfficeScene: ObservableObject {
         onPlanDayAsked?()
     }
 
+    /// One change by the person on a screen without a place of its own for words (Focus, the
+    /// roadmap, the archive): a refusal is said in the line over the screen until the next change.
+    @discardableResult
+    func change(_ change: (OfficeData) -> OfficeResult) -> OfficeResult {
+        let result = store.change(change)
+        said = OfficeLook.refusal(result)
+        return result
+    }
+
+    /// The same for a change that moves cards between the Office and its archive.
+    @discardableResult
+    func changeBook(_ change: (OfficeBook) -> OfficeBookResult) -> OfficeBookResult {
+        let result = store.changeBook(change)
+        said = OfficeLook.refusal(result)
+        return result
+    }
+
     /// The scene goes off screen: the watch of the folder goes with it.
     func leave() {
         store.leave()
     }
 
     private func show(_ next: OfficePlace) {
+        said = nil
         place = next
         screen = makeScreen(next)
     }
@@ -164,7 +186,7 @@ struct OfficeSceneView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            OfficeTroubleLine(store: scene.store)
+            OfficeTroubleLine(store: scene.store, scene: scene)
             screen
         }
         .background(Theme.background)
@@ -190,12 +212,14 @@ struct OfficeSceneView: View {
 
 /// One line over every screen while the files are in trouble (OfficeStore.trouble): the screens do
 /// not each say it. The words in Caution, the page gutter on both sides, a line under them. Gone
-/// when the files are well again. The twin of ShowTrouble in OfficeScene.cs.
+/// when the files are well again. Without trouble it says the refusal of the last change, if a
+/// screen gave one. The twin of ShowTrouble in OfficeScene.cs.
 private struct OfficeTroubleLine: View {
     @ObservedObject var store: OfficeStore
+    @ObservedObject var scene: OfficeScene
 
     var body: some View {
-        if let words = store.trouble {
+        if let words = store.trouble ?? scene.said {
             VStack(spacing: 0) {
                 Text(words)
                     .font(Theme.mono(Theme.textSmall))

@@ -31,7 +31,7 @@ final class OfficeFocusModel: ObservableObject {
         self.scene = scene
         drag.dropped = { [weak self] number, column, before in
             self?.frozen = nil
-            self?.scene?.store.change { OfficeDay.setFocus($0, number, Self.lists[column], before: before, actor: .owner) }
+            self?.scene?.change { OfficeDay.setFocus($0, number, Self.lists[column], before: before, actor: .owner) }
         }
     }
 
@@ -66,11 +66,11 @@ final class OfficeFocusModel: ObservableObject {
     }
 
     func setMust(_ number: Int, _ must: Bool) {
-        store?.change { OfficeDay.setMust($0, number, must, .owner) }
+        scene?.change { OfficeDay.setMust($0, number, must, .owner) }
     }
 
     func closeDay() {
-        store?.change { OfficeResult(OfficeDay.closeDay($0)) }
+        scene?.change { OfficeResult(OfficeDay.closeDay($0)) }
     }
 
     /// Today: the cards grouped by release or goal; a group comes where its first card stands, so
