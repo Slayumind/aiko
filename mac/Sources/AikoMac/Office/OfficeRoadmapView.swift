@@ -63,7 +63,7 @@ struct OfficeRoadmapView: View {
         let all = model.columns(office)
         let shown = model.shown(office)
         let words = zip(OfficeRoadmapModel.order, [Strings.officePromise, Strings.officeForecast, Strings.officeIntent])
-            .map { (DocumentWords.column($0, today), $1) }
+            .map { (OfficeLook.column($0, today), $1) }
         VStack(spacing: 0) {
             OfficeBar {
                 OfficeCrumb(scene: model.scene, icon: { Glyph("flag", .medium, Theme.ink) }, name: Strings.officeRoadmap)
@@ -76,6 +76,9 @@ struct OfficeRoadmapView: View {
                     DragColumn(index: index, last: index == 2, drag: drag) {
                         head(words[index].0, words[index].1, count: shown[index].count)
                     } rows: {
+                        if shown[index].isEmpty {
+                            EmptyColumnLine()
+                        }
                         ForEach(shown[index], id: \.number) { release in
                             let place = OfficeRoadmapModel.order[index] == .later ? all[index].firstIndex(of: release).map { $0 + 1 } : nil
                             DragRow(column: index, line: ColumnLine(key: "release:\(release.number)", id: release.number), movable: true,
@@ -103,7 +106,7 @@ struct OfficeRoadmapView: View {
     /// "this month · November · promise" and the number of releases on the right.
     private func head(_ when: String, _ kind: String, count: Int) -> some View {
         HStack(spacing: 8) {
-            (Text(when).foregroundColor(Theme.muted) + Text(" · " + kind).foregroundColor(Theme.quietText))
+            (Text(OfficeLook.head(when)).foregroundColor(Theme.muted) + Text(" · " + kind).foregroundColor(Theme.quietText))
                 .font(Theme.mono(Theme.textTiny))
                 .lineLimit(1)
                 .truncationMode(.tail)
@@ -127,14 +130,12 @@ struct ReleaseFace: View {
         HStack(alignment: .top, spacing: 8) {
             DeckMark(deck: deck)
             VStack(alignment: .leading, spacing: 0) {
-                OfficeLook.wrappedWithChip(release.name, chip: deck?.kind == .area ? Strings.officeGoal : nil, tone: Theme.ink)
-                    .lineSpacing(3)
-                    .fixedSize(horizontal: false, vertical: true)
+                ChipTitle(title: release.name, chip: deck?.kind == .area ? Strings.officeGoal : nil)
                 OfficeLook.tiny(sub(deck), Theme.quietText)
                     .lineLimit(1)
                     .truncationMode(.tail)
-                if let moved = DocumentWords.movedFrom(release, today) {
-                    MovedMark(words: moved, tip: release.moves.isEmpty ? "" : DocumentWords.moves(release))
+                if let moved = OfficeLook.movedFrom(release, today) {
+                    MovedMark(words: moved, tip: release.moves.isEmpty ? "" : OfficeLook.moves(release))
                 }
             }
         }

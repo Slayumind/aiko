@@ -59,7 +59,8 @@ struct TitleBarView: View {
             }
             BarButton(tip: state.settingsOpen ? Strings.settingsCloseTip : Strings.settings, lit: state.settingsOpen,
                       action: { state.onSettings?() }) {
-                FilledMark(data: BarMarks.gear, size: 14)
+                // 12 with the line of the set, as the magnifier and the Office icon (D-512).
+                Glyph(path: BarMarks.gear, name: "bar-gear", .small)
             }
             .overlay(alignment: .topTrailing) {
                 // A quiet dot while a newer version is out (D-391); the General page says which.

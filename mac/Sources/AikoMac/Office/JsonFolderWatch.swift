@@ -8,7 +8,8 @@ import Foundation
 final class JsonFolderWatch {
     private let folder: String
     private let changed: () -> Void
-    private var stream: FSEventStreamRef?
+    /// Not isolated so that deinit can reach it; it is only set and used on the main queue.
+    private nonisolated(unsafe) var stream: FSEventStreamRef?
 
     /// The folder with its links followed, as FSEvents names it: /var is /private/var on a Mac.
     private var real = ""
@@ -45,6 +46,14 @@ final class JsonFolderWatch {
         FSEventStreamSetDispatchQueue(made, .main)
         FSEventStreamStart(made)
         stream = made
+    }
+
+    /// A guard: an owner that forgot stop() must not leave a stream that calls into freed memory.
+    deinit {
+        guard let stream else { return }
+        FSEventStreamStop(stream)
+        FSEventStreamInvalidate(stream)
+        FSEventStreamRelease(stream)
     }
 
     func stop() {

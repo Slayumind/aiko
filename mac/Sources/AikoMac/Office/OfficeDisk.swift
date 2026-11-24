@@ -102,6 +102,10 @@ enum OfficeDisk {
             try files.removeItem(atPath: to)
         }
         try files.copyItem(atPath: from, toPath: to)
+        // copyItem keeps the dates of the source, so the copy of the day said the time the Office
+        // was first made. The copy gets its own time: madeAt reads it in the settings.
+        let now = Date()
+        try? files.setAttributes([.creationDate: now, .modificationDate: now], ofItemAtPath: to)
     }
 
     private struct Raw {

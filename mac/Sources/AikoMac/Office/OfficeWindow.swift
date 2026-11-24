@@ -16,7 +16,7 @@ enum OfficeDocument: Hashable {
 /// only while it is needed. It goes when the Office closes, and when what it shows is gone, here or
 /// by an agent. One window per card or release; opening it again brings it forward.
 @MainActor
-final class OfficeWindow: NSWindow, NSWindowDelegate {
+final class OfficeWindow: InkCaretWindow, NSWindowDelegate {
     private struct Key: Hashable {
         let scene: ObjectIdentifier
         let document: OfficeDocument

@@ -109,8 +109,8 @@ struct OfficeNewReleasePage: View {
     private var buttons: some View {
         HStack(spacing: 8) {
             Spacer()
-            FlatButton(title: Strings.cancel, press: close)
-            FlatButton(title: Strings.create, look: .primary, press: create)
+            WindowButton(title: Strings.cancel, press: close)
+            WindowButton(title: Strings.create, look: .main, press: create)
         }
     }
 }
