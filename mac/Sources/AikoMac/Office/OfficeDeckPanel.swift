@@ -106,6 +106,7 @@ struct OfficeDeckPanelView: View {
             Text(model.editing == nil ? Strings.officeNewDeck : Strings.officeEditDeck)
                 .font(Theme.mono(Theme.textBody, weight: .medium))
                 .foregroundStyle(Theme.ink)
+                .windowsLines(Theme.textBody)
             label(Strings.officeNewDeckName)
             nameField
             if let problem = model.problem {
@@ -141,6 +142,8 @@ struct OfficeDeckPanelView: View {
             .focused($nameFocused)
             .onSubmit { model.finish() }
             .onChange(of: model.name) { model.typed() }
+            // A line of 17 and 6 inside a line of 1, as the text box of Windows: 31 high.
+            .frame(height: OfficeLook.windowsLine(Theme.textBody))
             .padding(.horizontal, 10)
             .padding(.vertical, 7)
             .background(Theme.background)
@@ -148,9 +151,11 @@ struct OfficeDeckPanelView: View {
             .onAppear { nameFocused = true }
     }
 
-    /// Group labels of the panel: small, mono and in capitals, as on Windows.
+    /// Group labels of the panel: the quiet lowercase section label of the window (D-518), small
+    /// and mono in QuietText, as SectionLabel on Windows.
     private func label(_ text: String) -> some View {
-        OfficeLook.tiny(text.uppercased(), Theme.muted)
+        OfficeLook.tiny(text.lowercased(), Theme.quietText)
+            .windowsLines(Theme.textTiny)
             .padding(.top, 14)
             .padding(.bottom, 10)
     }
@@ -159,6 +164,7 @@ struct OfficeDeckPanelView: View {
         Text(text)
             .font(Theme.mono(Theme.textSmall))
             .foregroundStyle(tone)
+            .windowsLines(Theme.textSmall)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, 6)
     }
@@ -213,7 +219,9 @@ struct OfficeDeckPanelView: View {
                     .tip(name)
             }
         }
+        // 2 above and 4 below, as the margins of the colours on Windows.
         .padding(.top, 2)
+        .padding(.bottom, 4)
     }
 }
 

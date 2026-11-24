@@ -34,6 +34,7 @@ struct OfficeColumnHead<Below: View>: View {
                     .foregroundStyle(Theme.ink)
                     .lineLimit(1)
                     .truncationMode(.tail)
+                    .windowsLines(Theme.textBody)
                 Spacer(minLength: 0)
                 if let count {
                     OfficeLook.tiny("\(count)", Theme.quietText)
@@ -56,6 +57,7 @@ struct OfficeHeadLine: View {
         OfficeLook.tiny(text, tone)
             .lineLimit(1)
             .truncationMode(.tail)
+            .windowsLines(Theme.textTiny)
             .padding(.top, 2)
     }
 }
