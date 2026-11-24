@@ -29,13 +29,17 @@ public struct AikoEnvironment: Sendable, Equatable {
     /// Project folders bound to this environment. Claude Code started inside them runs here.
     public var projectFolders: [String]
 
+    /// The folder of this environment's Office (D-496). It is also the first project folder.
+    public var officeFolder: String?
+
     public init(
         _ name: String,
         _ configDirectories: [String],
         directMode: Bool = false,
         persona: Bool = false,
         customCommand: String? = nil,
-        projectFolders: [String] = []
+        projectFolders: [String] = [],
+        officeFolder: String? = nil
     ) {
         self.name = name
         self.configDirectories = configDirectories
@@ -43,6 +47,7 @@ public struct AikoEnvironment: Sendable, Equatable {
         self.persona = persona
         self.customCommand = customCommand
         self.projectFolders = projectFolders
+        self.officeFolder = officeFolder
     }
 
     public var command: String { customCommand ?? LaunchCommand.fromEnvironmentName(name) }
@@ -75,7 +80,8 @@ public struct EnvironmentSettings: Sendable, Equatable {
     /// 2 added custom commands, project folders and the default environment. A file of schema 1
     /// reads as before, with none of them set.
     /// 3 added the persona flag. Older files read with the persona off.
-    public static let currentSchema = 3
+    /// 4 added the Office folder. Older files get one when Aiko starts (OfficeFolders.ensure).
+    public static let currentSchema = 4
 
     /// The tray has a ring and a dot, so Aiko keeps two environments (D-152).
     public static let maxEnvironments = 2
@@ -165,6 +171,7 @@ public struct EnvironmentSettings: Sendable, Equatable {
             }
 
             let command = object["command"]?.stringValue
+            let office = object["officeFolder"]?.stringValue
             var environment = AikoEnvironment(
                 name,
                 directories.compactMap(\.stringValue),
@@ -173,7 +180,8 @@ public struct EnvironmentSettings: Sendable, Equatable {
                 customCommand: (command?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true) ? nil : command,
                 projectFolders: (object["projectFolders"]?.arrayValue ?? [])
                     .compactMap(\.stringValue)
-                    .filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty })
+                    .filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty },
+                officeFolder: (office?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true) ? nil : office)
             environment.providers = providersFrom(object["providers"]?.arrayValue)
             return environment
         }
@@ -224,6 +232,9 @@ public struct EnvironmentSettings: Sendable, Equatable {
             }
             if environment.providers != AikoEnvironment.defaultProviders {
                 file["providers"] = .array(environment.providers.map { JsonNode.string($0.rawValue) })
+            }
+            if let office = environment.officeFolder {
+                file["officeFolder"] = .string(office)
             }
             return .object(file)
         })

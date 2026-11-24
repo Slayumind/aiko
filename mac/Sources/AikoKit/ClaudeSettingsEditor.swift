@@ -107,8 +107,13 @@ public struct ClaudeSettingsEditor {
         change(configDirectory) { patch.setMemoryPermission($0, allowed: allowed) }
     }
 
+    /// The permission for the Office tools, written where the environment has an Office.
+    public func setOfficePermission(_ configDirectory: String, allowed: Bool) -> PatchOutcome {
+        change(configDirectory) { patch.setOfficePermission($0, allowed: allowed) }
+    }
+
     /// Everything of Aiko's in the file: the status line, the hook, the plugins, the marketplace
-    /// and the permission for the memory tools.
+    /// and the permissions for the memory and the Office tools.
     public func remove(_ configDirectory: String) -> PatchOutcome {
         // A copy is only ever made of a file that was already there. No copy means Aiko made this
         // file itself, from nothing, the day it added its line.
@@ -117,8 +122,8 @@ public struct ClaudeSettingsEditor {
         let outcome = change(configDirectory) { json in
             let withoutBridge = patch.removeBridge(json)
             let withoutPlugins = patch.removePlugins(withoutBridge ?? json) ?? withoutBridge
-            let clean = patch.setMemoryPermission(withoutPlugins ?? json, allowed: false)
-            return clean ?? withoutPlugins
+            let withoutMemory = patch.setMemoryPermission(withoutPlugins ?? json, allowed: false) ?? withoutPlugins
+            return patch.setOfficePermission(withoutMemory ?? json, allowed: false) ?? withoutMemory
         }
 
         if outcome.changed {

@@ -72,6 +72,11 @@ cp ../src/Aiko.App/Assets/Sounds/waiting.wav "$app/Contents/Resources/"
 cp "$products/aiko-bridge" "$app/Contents/MacOS/Aiko.Bridge"
 cp "$products/aiko-shim" "$app/Contents/MacOS/claude"
 
+# The office skill of the aiko-office plugin, the resource of AikoKit. Plain files in Resources: the
+# bridge inside the app finds them there (OfficePlugin.skillFolder), and the signature seals them as
+# any other resource. The files are the same for both kinds of Mac.
+cp -R ".build/arm64-apple-macosx/release/AikoMac_AikoKit.bundle/OfficeSkill" "$app/Contents/Resources/"
+
 # The fonts of the design system, the same files the Windows build carries. Without them Aiko
 # still reads: the system font takes over.
 fonts="../src/Aiko.App/Assets/Fonts"

@@ -25,6 +25,12 @@ public enum BridgeMode: Sendable, Equatable {
     /// "memory rules|facts|prompt|serve": the three memory hooks and the memory server.
     case memory(MemoryBridgeMode)
 
+    /// "plugin aiko-office": write the Office plugin and print its folder.
+    case officePlugin
+
+    /// "--office-serve" and "--office-start": the Office server and its session start hook.
+    case office(OfficeBridgeMode)
+
     /// No argument we know: the status line.
     case statusLine
 
@@ -35,6 +41,14 @@ public enum BridgeMode: Sendable, Equatable {
 
         if let job = MemoryBridge.modeFor(arguments) {
             return .memory(job)
+        }
+
+        if OfficePlugin.isRequest(arguments) {
+            return .officePlugin
+        }
+
+        if let job = OfficeBridge.modeFor(arguments) {
+            return .office(job)
         }
 
         switch arguments.first {
@@ -213,6 +227,18 @@ public enum BridgeWork {
         let files = PersonaPlugin.files(persona.temperament, bridgePath)
         let folder = PersonaPluginOutput.versionFolder(
             folders, configDirectory, PersonaPlugin.contentHash(files))
+        return PersonaPluginBuild(folder: folder, files: files)
+    }
+
+    /// The Office plugin for this environment, the same way as the persona plugin: the folder is
+    /// named after the hash of its content.
+    public static func officePlugin(
+        folders: AikoFolders,
+        configDirectory: String,
+        bridgePath: String
+    ) -> PersonaPluginBuild {
+        let files = OfficePlugin.files(bridgePath, configDirectory)
+        let folder = OfficePlugin.versionFolder(folders, configDirectory, PersonaPlugin.contentHash(files))
         return PersonaPluginBuild(folder: folder, files: files)
     }
 }

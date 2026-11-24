@@ -90,9 +90,12 @@ public struct RowGroup: Sendable, Equatable {
 ///
 /// The twin of SessionRows.cs.
 public enum SessionRows {
-    /// live gives the terminal of a session, or nil when none was started.
-    public static func of(_ sessions: TerminalSessions, _ environment: String, live: (String) -> LiveTerminal?) -> [RowGroup] {
-        sessions.groups(environment).map { group in
+    /// live gives the terminal of a session, or nil when none was started. pinned is the Office
+    /// folder of the environment: its group comes first, also with no rows (D-496).
+    public static func of(
+        _ sessions: TerminalSessions, _ environment: String, live: (String) -> LiveTerminal?, pinned: String? = nil
+    ) -> [RowGroup] {
+        sessions.groups(environment, pinned: pinned).map { group in
             RowGroup(folder: group.folder, name: group.name, rows: group.sessions.map { row($0, live($0.id)) })
         }
     }

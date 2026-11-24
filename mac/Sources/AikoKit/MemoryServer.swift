@@ -18,7 +18,7 @@ public struct MemoryServerReply: Sendable, Equatable {
 ///
 /// Nothing here reads stdin, a file or a clock. The bridge reads a line, reads the memory file,
 /// calls `answer`, writes the file when it changed and prints the line. So every rule of the
-/// protocol can be tested as "this line in, that line out".
+/// protocol can be tested as "this line in, that line out". The lines themselves are McpWire's.
 public enum MemoryServer {
     public static let name = "aiko-memory"
 
@@ -27,176 +27,95 @@ public enum MemoryServer {
     public static let forgetTool = "forget"
 
     /// The protocol we answer with when the client names none.
-    public static let defaultProtocol = "2025-06-18"
-
-    private static let parseError = -32700
-
-    private static let methodNotFound = -32601
+    public static let defaultProtocol = McpWire.defaultProtocol
 
     public static func answer(
         _ line: String, _ memory: MemoryFile, _ today: DateOnly, _ version: String
     ) -> MemoryServerReply {
-        guard let request = JsonNode.parse(line)?.objectValue else {
-            return unchanged(memory, error("null", parseError, "Parse error"))
+        guard let request = McpWire.parse(line) else {
+            return unchanged(memory, McpWire.parseErrorLine())
         }
 
         // A message without an id is a notification: the protocol forbids an answer.
-        guard let id = idIn(line, request) else {
+        guard let id = request.id else {
             return unchanged(memory, nil)
         }
 
-        let parameters = request["params"]?.objectValue
-        switch request["method"]?.stringValue {
+        switch request.method {
         case "initialize":
-            return unchanged(memory, result(id, hello(parameters, version)))
+            return unchanged(memory, McpWire.result(id, McpWire.hello(request.params, name, version)))
         case "ping":
-            return unchanged(memory, result(id, JsonObject()))
+            return unchanged(memory, McpWire.result(id, JsonObject()))
         case "tools/list":
-            return unchanged(memory, result(id, tools()))
+            return unchanged(memory, McpWire.result(id, McpWire.tools(tools)))
         case "tools/call":
-            return call(id, parameters, memory, today)
+            return call(id, request.params, memory, today)
         default:
-            return unchanged(memory, error(id, methodNotFound, "Method not found"))
+            return unchanged(memory, McpWire.error(id, McpWire.methodNotFound, "Method not found"))
         }
     }
 
     /// A tool result that says the call failed, for the request in this line. Nil when the line
     /// is not a request, so there is nobody to answer.
     public static func toolFailure(_ line: String, _ text: String) -> String? {
-        guard let request = JsonNode.parse(line)?.objectValue, let id = idIn(line, request) else {
-            return nil
-        }
-
-        return result(id, toolText(text, isError: true))
-    }
-
-    /// The id as it was written: a number stays a number, a string stays a string, and both keep
-    /// the exact text the client sent.
-    private static func idIn(_ line: String, _ request: JsonObject) -> String? {
-        guard request.contains("id") else {
-            return nil
-        }
-
-        return JsonRawText.members(line)?.last { $0.key == "id" }?.value ?? "null"
+        McpWire.toolFailure(line, text)
     }
 
     private static func call(
         _ id: String, _ parameters: JsonObject?, _ memory: MemoryFile, _ today: DateOnly
     ) -> MemoryServerReply {
-        let arguments = parameters?["arguments"]?.objectValue
-        let tool = parameters?["name"]?.stringValue
+        let arguments = McpWire.arguments(parameters)
+        let tool = McpWire.text(parameters, "name")
 
         let edit: MemoryEdit
         switch tool {
         case rememberTool:
             edit = MemoryEdits.remember(memory, requestFrom(arguments), today)
         case forgetTool:
-            edit = MemoryEdits.forget(memory, arguments?["id"]?.stringValue)
+            edit = MemoryEdits.forget(memory, McpWire.text(arguments, "id"))
         default:
-            return unchanged(memory, result(id, toolText("Unknown tool \(tool ?? "").", isError: true)))
+            return unchanged(memory, McpWire.toolResult(id, "Unknown tool \(tool ?? "").", isError: true))
         }
 
         return MemoryServerReply(
-            line: result(id, toolText(edit.reply, isError: false)), memory: edit.memory, changed: edit.changed)
+            line: McpWire.toolResult(id, edit.reply, isError: false), memory: edit.memory, changed: edit.changed)
     }
 
     /// An argument of the wrong type is read as missing: the model gets an answer about the fact
     /// and not about JSON.
     private static func requestFrom(_ arguments: JsonObject?) -> MemoryRequest {
         MemoryRequest(
-            id: arguments?["id"]?.stringValue,
-            category: arguments?["category"]?.stringValue,
-            text: arguments?["fact"]?.stringValue,
-            meaning: arguments?["meaning"]?.stringValue,
-            pin: arguments?["pin"]?.boolValue,
-            keys: arguments?["keys"]?.arrayValue.map { $0.compactMap(\.stringValue) })
+            id: McpWire.text(arguments, "id"),
+            category: McpWire.text(arguments, "category"),
+            text: McpWire.text(arguments, "fact"),
+            meaning: McpWire.text(arguments, "meaning"),
+            pin: McpWire.flag(arguments, "pin"),
+            keys: McpWire.strings(arguments, "keys"))
     }
 
-    private static func hello(_ parameters: JsonObject?, _ version: String) -> JsonObject {
-        JsonObject([
-            ("protocolVersion", .string(parameters?["protocolVersion"]?.stringValue ?? defaultProtocol)),
-            ("capabilities", .object(JsonObject([("tools", .object(JsonObject()))]))),
-            ("serverInfo", .object(JsonObject([("name", .string(name)), ("version", .string(version))]))),
-        ])
-    }
-
-    private static func tools() -> JsonObject {
-        let remember = tool(
+    // Both always load. Without it Claude Code defers a tool, and the model must search for it
+    // before the first call. A memory that costs a search is a memory the model skips.
+    private static let tools = [
+        McpTool(
             rememberTool,
             "Save a new fact about the user to Aiko memory, or refresh an existing one by id.",
-            required: "category",
-            properties: [
-                property("category", "string", categoryHelp, enumValues: MemoryRules.categories.map(MemoryRules.nameOf)),
-                property("fact", "string", factHelp),
-                property("meaning", "string", "Short note in English: what this changes in your answers."),
-                property("id", "string", "Id of an existing fact (F12) to refresh or reword it."),
-                property("pin", "boolean", "Pinned facts are never forgotten."),
-                property("keys", "array", keysHelp, itemsAreStrings: true),
-            ])
-        let forget = tool(
+            [
+                McpProperty("category", "string", categoryHelp, enumValues: MemoryRules.categories.map(MemoryRules.nameOf)),
+                McpProperty("fact", "string", factHelp),
+                McpProperty("meaning", "string", "Short note in English: what this changes in your answers."),
+                McpProperty("id", "string", "Id of an existing fact (F12) to refresh or reword it."),
+                McpProperty("pin", "boolean", "Pinned facts are never forgotten."),
+                McpProperty("keys", "array", keysHelp, itemType: "string", maxItems: MemoryRules.maxKeys),
+            ],
+            ["category"],
+            alwaysLoad: true),
+        McpTool(
             forgetTool,
             "Remove a fact from Aiko memory by id.",
-            required: "id",
-            properties: [property("id", "string", "Id of the fact to forget.")])
-
-        return JsonObject([("tools", .array([remember, forget]))])
-    }
-
-    private static func tool(
-        _ name: String, _ description: String, required: String, properties: [(String, JsonNode)]
-    ) -> JsonNode {
-        .object(JsonObject([
-            ("name", .string(name)),
-            ("description", .string(description)),
-            ("inputSchema", .object(JsonObject([
-                ("type", .string("object")),
-                ("properties", .object(JsonObject(properties))),
-                ("required", .array([.string(required)])),
-            ]))),
-
-            // Without this Claude Code defers the tool, and the model must search for it before
-            // the first call. A memory that costs a search is a memory the model skips.
-            ("_meta", .object(JsonObject([("anthropic/alwaysLoad", .bool(true))]))),
-        ]))
-    }
-
-    private static func property(
-        _ name: String, _ type: String, _ description: String,
-        enumValues: [String]? = nil, itemsAreStrings: Bool = false
-    ) -> (String, JsonNode) {
-        var members: [(String, JsonNode)] = [("type", .string(type)), ("description", .string(description))]
-        if let enumValues {
-            members.append(("enum", .array(enumValues.map(JsonNode.string))))
-        }
-
-        if itemsAreStrings {
-            members.append(("items", .object(JsonObject([("type", .string("string"))]))))
-            members.append(("maxItems", .number(String(MemoryRules.maxKeys))))
-        }
-
-        return (name, .object(JsonObject(members)))
-    }
-
-    private static func toolText(_ text: String, isError: Bool) -> JsonObject {
-        JsonObject([
-            ("content", .array([.object(JsonObject([("type", .string("text")), ("text", .string(text))]))])),
-            ("isError", .bool(isError)),
-        ])
-    }
-
-    private static func result(_ id: String, _ body: JsonObject) -> String {
-        message(id, "result", body)
-    }
-
-    private static func error(_ id: String, _ code: Int, _ text: String) -> String {
-        message(id, "error", JsonObject([("code", .number(String(code))), ("message", .string(text))]))
-    }
-
-    /// One line per message, and Cyrillic stays readable in the replies the model reads. The id
-    /// is put in as text, because a JsonNode would write it again its own way.
-    private static func message(_ id: String, _ name: String, _ body: JsonObject) -> String {
-        "{\"jsonrpc\":\"2.0\",\"id\":\(id),\"\(name)\":" + JsonNode.object(body).toJsonString(escaping: .relaxed) + "}"
-    }
+            [McpProperty("id", "string", "Id of the fact to forget.")],
+            ["id"],
+            alwaysLoad: true),
+    ]
 
     private static func unchanged(_ memory: MemoryFile, _ line: String?) -> MemoryServerReply {
         MemoryServerReply(line: line, memory: memory, changed: false)
