@@ -43,7 +43,7 @@ struct DocumentBar<Actions: View>: View {
     let words: String
     @ViewBuilder let actions: () -> Actions
 
-    static var height: CGFloat { 38 }
+    static var height: CGFloat { Theme.actionBar }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -79,13 +79,10 @@ struct DocumentBar<Actions: View>: View {
 struct OfficeActionOff: View {
     let icon: String
     let tip: String
-    var width: CGFloat = 40
-    var height: CGFloat = DocumentBar<EmptyView>.height
-
     var body: some View {
         Glyph(icon, .medium, Theme.quietText)
             .opacity(0.45)
-            .frame(width: width, height: height)
+            .frame(width: Theme.actionBar, height: Theme.actionBar)
             .contentShape(Rectangle())
             .onHover { inside in
                 (inside ? NSCursor.operationNotAllowed : NSCursor.arrow).set()
@@ -196,7 +193,9 @@ struct CommentField: View {
                 .onExitCommand { text = "" }
                 .padding(.top, 1)
                 .padding(.leading, 2)
-            OfficeAction(icon: "add-comment", tip: Strings.officeCommentSend, width: 24, height: 20, action: sendText)
+            // The square of a row action, taken out of the height of the line, as on Windows.
+            OfficeAction(icon: "add-comment", tip: Strings.officeCommentSend, size: .row, action: sendText)
+                .padding(.vertical, -4)
         }
         .padding(EdgeInsets(top: 6, leading: 10, bottom: 6, trailing: 4))
         .hairlineFrame()

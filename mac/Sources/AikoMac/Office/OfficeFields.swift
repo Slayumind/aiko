@@ -27,8 +27,7 @@ struct BareField: View {
             .font(Theme.mono(size, weight: weight))
             .foregroundStyle(tone)
             .officeEntry(placeholder, empty: text.isEmpty, size: size, weight: weight)
-            // 2 in from the text around it, as the words of a text box on Windows.
-            .padding(.leading, 2)
+            // On the gutter with the text around it: Windows takes the inset of its text box back.
             .focused($focused)
             .onAppear { text = saved }
             .onChange(of: saved) { _, now in if !focused { text = now } }
@@ -158,7 +157,7 @@ private struct FloatRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Theme.raised.opacity(hovering ? 1 : 0))
             .contentShape(Rectangle())
-            .onHover { hovering = $0 }
+            .onHoverFading { hovering = $0 }
             .onTapGesture {
                 closed()
                 choice.pick()
@@ -202,7 +201,7 @@ struct PropertyChip: View {
         .officeChipFace()
         .overlay(Theme.hoverLayer.opacity(hovering ? 1 : 0))
         .contentShape(Rectangle())
-        .onHover { hovering = $0 && choices != nil }
+        .onHoverFading { hovering = $0 && choices != nil }
         .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .named(OfficeFloat.space)) }) { frame = $0 }
         .onTapGesture {
             if let choices { float.show(under: frame, choices()) }
@@ -229,9 +228,11 @@ struct TickRow: View {
                 .foregroundStyle(done ? Theme.muted : Theme.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            OfficeAction(icon: "cross", tip: removeTip, hoverTone: Theme.destructive, tone: Theme.quietText, width: 24, height: 20, action: remove)
+            // The square of a row action, taken out of the height of the line: the line stays as
+            // high as its text, as on Windows.
+            OfficeAction(icon: "cross", tip: removeTip, hoverTone: Theme.destructive, tone: Theme.quietText, size: .row, action: remove)
+                .padding(.vertical, -4)
                 .opacity(hovering ? 1 : 0)
-                .padding(.trailing, 3)
         }
         .font(Theme.mono(Theme.textBody))
         .padding(.vertical, 1)
@@ -239,7 +240,7 @@ struct TickRow: View {
         // margin, as on Windows (D-518).
         .background(Theme.raised.opacity(hovering ? 1 : 0).padding(.leading, -6))
         .contentShape(Rectangle())
-        .onHover { hovering = $0 }
+        .onHoverFading { hovering = $0 }
         .onTapGesture(perform: tick)
     }
 }

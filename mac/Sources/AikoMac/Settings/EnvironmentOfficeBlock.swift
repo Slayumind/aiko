@@ -235,7 +235,7 @@ private struct CopyRow: View {
         .background(chosen ? Theme.raised : .clear)
         .hoverLayer(hovering)
         .contentShape(Rectangle())
-        .onHover { hovering = $0 }
+        .onHoverFading { hovering = $0 }
         .onTapGesture(perform: pick)
     }
 }
@@ -262,6 +262,6 @@ private struct RestoreButton: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .onHover { hovering = $0 && enabled }
+        .onHoverFading { hovering = $0 && enabled }
     }
 }

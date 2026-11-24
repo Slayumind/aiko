@@ -411,7 +411,7 @@ private struct MemoryIconButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .onHover { hovering = $0 }
+        .onHoverFading { hovering = $0 }
         .tip(name)
         .accessibilityLabel(name)
     }

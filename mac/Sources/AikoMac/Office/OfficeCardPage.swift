@@ -83,17 +83,17 @@ struct OfficeCardPage: View {
                 action("location-crosshairs", Strings.officeCardFocusTip) { OfficeDay.setFocus($0, number, .today) }
             }
 
-            OfficeAction(icon: "square-terminal", tip: Strings.officeCardSessionTip, width: 40, height: DocumentBar<EmptyView>.height) {
+            OfficeAction(icon: "square-terminal", tip: Strings.officeCardSessionTip) {
                 scene.startSession(number)
             }
-            OfficeAction(icon: "box", tip: Strings.officeCardArchiveTip, width: 40, height: DocumentBar<EmptyView>.height) {
+            OfficeAction(icon: "box", tip: Strings.officeCardArchiveTip) {
                 store.changeBook { OfficeArchiving.archive($0, [number], OfficeStore.now, .owner) }
             }
-            OfficeAction(icon: "trash", tip: Strings.officeDelete, hoverTone: Theme.destructive, width: 40, height: DocumentBar<EmptyView>.height) {
+            OfficeAction(icon: "trash", tip: Strings.officeDelete, hoverTone: Theme.destructive) {
                 askDelete(card, deck)
             }
             DocumentBar<EmptyView>.divider
-            OfficeAction(icon: "cross", tip: Strings.officeCardCloseTip, width: 40, height: DocumentBar<EmptyView>.height, action: close)
+            OfficeAction(icon: "cross", tip: Strings.officeCardCloseTip, action: close)
         }
     }
 
@@ -101,7 +101,7 @@ struct OfficeCardPage: View {
         _ icon: String, _ tip: String, hover: Color = Theme.ink, tone: Color = Theme.muted,
         _ change: @escaping (OfficeData) -> OfficeResult
     ) -> OfficeAction {
-        OfficeAction(icon: icon, tip: tip, hoverTone: hover, tone: tone, width: 40, height: DocumentBar<EmptyView>.height) {
+        OfficeAction(icon: icon, tip: tip, hoverTone: hover, tone: tone) {
             state.change(store, change)
         }
     }

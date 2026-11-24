@@ -61,7 +61,7 @@ struct OfficeCrumb<Icon: View>: View {
             Text(Strings.officeDecks + " /")
                 .font(Theme.mono(Theme.textBody))
                 .foregroundStyle(hovering ? Theme.ink : Theme.quietText)
-                .onHover { hovering = $0 }
+                .onHoverFading { hovering = $0 }
                 .onTapGesture { scene?.go(OfficePlace(.decks)) }
             icon()
                 .padding(.horizontal, 8)
@@ -74,16 +74,29 @@ struct OfficeCrumb<Icon: View>: View {
     }
 }
 
-/// An action of a bar: an icon of 16 in a box, 38 by 38 unless said, in its tone. Under the mouse
-/// the box gets the Raised ground and the icon the hover tone: Ink, or Positive for done and
-/// Destructive for delete (D-479). The tip says what it does.
+/// The square of an icon action, the twin of ActionSize on Windows: a bar action is 38 by 38 on
+/// the Raised ground, a row action 28 by 28 on the light layer, since the row under it is lit.
+enum ActionSize {
+    case bar
+    case row
+
+    var side: CGFloat {
+        switch self {
+        case .bar: Theme.actionBar
+        case .row: Theme.actionRow
+        }
+    }
+}
+
+/// An action of a bar or a row: an icon of 16 in its square, in its tone. Under the mouse the
+/// square gets its ground and the icon the hover tone: Ink, or Positive for done and Destructive
+/// for delete (D-479). The tip says what it does.
 struct OfficeAction: View {
     let icon: String
     let tip: String
     var hoverTone = Theme.ink
     var tone = Theme.muted
-    var width: CGFloat = 38
-    var height: CGFloat = 38
+    var size = ActionSize.bar
     let action: () -> Void
 
     @State private var hovering = false
@@ -91,8 +104,8 @@ struct OfficeAction: View {
     var body: some View {
         Button(action: action) {
             Glyph(icon, .medium, hovering ? hoverTone : tone)
-                .frame(width: width, height: height)
-                .background(Theme.raised.opacity(hovering ? 1 : 0))
+                .frame(width: size.side, height: size.side)
+                .background(ground.opacity(hovering ? 1 : 0))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -100,5 +113,9 @@ struct OfficeAction: View {
             withAnimation(Motion.curve(Motion.standard, Motion.hover)) { hovering = inside }
         }
         .tip(tip)
+    }
+
+    private var ground: Color {
+        size == .row ? Theme.hoverLayer : Theme.raised
     }
 }

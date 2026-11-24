@@ -236,8 +236,8 @@ private struct ArchiveRow: View {
             quiet(card.archivedAt.map { OfficeCalendar.shortDay($0.day, russian: OfficeLook.russian) } ?? "—")
         } actions: {
             HStack(spacing: 0) {
-                ArchiveAction(icon: "rotate-left", tip: Strings.archiveRestoreTip, hoverTone: Theme.muted) { model.restore(card) }
-                ArchiveAction(icon: "trash", tip: Strings.archiveDeleteTip, hoverTone: Theme.destructive) { model.asked = card }
+                OfficeAction(icon: "rotate-left", tip: Strings.archiveRestoreTip, hoverTone: Theme.muted, size: .row) { model.restore(card) }
+                OfficeAction(icon: "trash", tip: Strings.archiveDeleteTip, hoverTone: Theme.destructive, size: .row) { model.asked = card }
             }
             .opacity(lit ? 1 : 0)
         }
@@ -245,7 +245,7 @@ private struct ArchiveRow: View {
         .overlay(alignment: .bottom) { Rectangle().fill(Theme.rowLine).frame(height: 1) }
         .background(lit ? Theme.raised : Theme.background)
         .contentShape(Rectangle())
-        .onHover { hovering = $0 }
+        .onHoverFading { hovering = $0 }
     }
 
     private func quiet(_ text: String) -> some View {
@@ -254,28 +254,6 @@ private struct ArchiveRow: View {
             .foregroundStyle(Theme.quietText)
             .truncationMode(.tail)
             .tip(text)
-    }
-}
-
-/// An icon button of a row, 28 by 28 with the light layer under the mouse.
-private struct ArchiveAction: View {
-    let icon: String
-    let tip: String
-    let hoverTone: Color
-    let action: () -> Void
-
-    @State private var hovering = false
-
-    var body: some View {
-        Button(action: action) {
-            Glyph(icon, .medium, hovering ? hoverTone : Theme.muted)
-                .frame(width: 28, height: 28)
-                .hoverLayer(hovering)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .onHover { hovering = $0 }
-        .tip(tip)
     }
 }
 

@@ -157,7 +157,7 @@ private struct TabMark: View {
 /// the window to the line under the bar, as on the tabs, and stays while what it opens is open.
 struct BarButton<Mark: View>: View {
     let tip: String
-    var width: CGFloat = 40
+    var width = Theme.actionTitle
     var lit = false
     var trailing: CGFloat = 4
     let action: () -> Void

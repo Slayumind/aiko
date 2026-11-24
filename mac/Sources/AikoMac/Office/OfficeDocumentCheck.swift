@@ -210,7 +210,7 @@ enum OfficeDocumentCheck {
     }
 
     /// Presses an action of the bar, counted from the first of all: done or ship is 0. The actions
-    /// stand 40 wide at the right, before the line (9) and the cross (40).
+    /// stand ActionBar wide at the right, before the line (9) and the cross.
     private static func click(_ window: OfficeWindow, action: Int, of all: Int) async {
         press(window, action: action, of: all)
         try? await Task.sleep(for: .milliseconds(500))
@@ -218,7 +218,8 @@ enum OfficeDocumentCheck {
 
     private static func press(_ window: OfficeWindow, action: Int, of all: Int) {
         guard let content = window.contentView else { return }
-        let x = content.bounds.width - 40 - 9 - CGFloat(all - action) * 40 + 20
+        let side = Theme.actionBar
+        let x = content.bounds.width - side - 9 - CGFloat(all - action) * side + side / 2
         let point = NSPoint(x: x, y: content.bounds.height - DocumentBar<EmptyView>.height / 2)
         for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
             if let event = NSEvent.mouseEvent(

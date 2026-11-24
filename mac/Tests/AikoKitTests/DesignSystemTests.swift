@@ -131,6 +131,27 @@ struct DesignSystemTests {
         #expect(edges.isEmpty, "an old page edge: \(edges)")
     }
 
+    /// An icon action takes its square from the tokens through ActionSize (ActionBar 38, ActionRow
+    /// 28, ActionTitle 40), as IconAction on Windows: no screen types the size of one again.
+    @Test
+    func iconActionsTakeTheirSquareFromTheTokens() {
+        let typed = Self.filesMatching(#"OfficeAction(Off)?\([^\n]*\b(width|height):"#)
+        #expect(typed.isEmpty, "an icon action with a size of its own: \(typed)")
+        let squares = Self.filesMatching(
+            #"\.frame\(width:\s*(38|40),\s*height:\s*(38|40|DocumentBar)"#, allowed: ["Theme.swift"])
+        #expect(squares.isEmpty, "a square of a bar action typed as a number: \(squares)")
+        let own = Self.filesMatching(#"struct ArchiveAction\b"#)
+        #expect(own.isEmpty, "a row action of its own: \(own)")
+    }
+
+    /// What the mouse changes fades in and out (D-161): a state set straight from onHover snaps.
+    /// onHoverFading sets it inside the hover animation.
+    @Test
+    func hoverNeverSnaps() {
+        let found = Self.filesMatching(#"\.onHover\s*\{\s*\w+\s*=\s*\$0"#)
+        #expect(found.isEmpty, "a hover that snaps: \(found)")
+    }
+
     @Test
     func everyTokenIsInUse() throws {
         let theme = try #require(Self.sources["Theme.swift"])
