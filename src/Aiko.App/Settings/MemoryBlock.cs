@@ -248,7 +248,7 @@ sealed class MemoryBlock : StackPanel
                 keys.Children.Add(new Border
                 {
                     Style = StyleOf("Chip"),
-                    Margin = new Thickness(0, 0, 4, 0),
+                    Margin = new Thickness(0, 0, 8, 4),
                     Child = new TextBlock { Text = key, Style = StyleOf("ChipText") },
                 });
             }

@@ -53,9 +53,9 @@ sealed class OfficeDecksView : OfficeView
         var office = Store.Office;
         _bar.Content = OfficeHeader.Bar(
             OfficeHeader.Title(Strings.OfficeDecks, office.Decks.Count),
-            OfficeHeader.Action("location-crosshairs", Strings.OfficeFocusTip, () => Scene.Go(new OfficePlace(OfficePage.Focus))),
-            OfficeHeader.Action("flag", Strings.OfficeRoadmapTip, () => Scene.Go(new OfficePlace(OfficePage.Roadmap))),
-            OfficeHeader.Action("box", Strings.OfficeArchiveTip, () => Scene.Go(new OfficePlace(OfficePage.Archive))),
+            OfficeHeader.Action("location-crosshairs", Strings.OfficeFocus, () => Scene.Go(new OfficePlace(OfficePage.Focus))),
+            OfficeHeader.Action("flag", Strings.OfficeRoadmap, () => Scene.Go(new OfficePlace(OfficePage.Roadmap))),
+            OfficeHeader.Action("box", Strings.ArchiveTitle, () => Scene.Go(new OfficePlace(OfficePage.Archive))),
             OfficeHeader.Action("plus", Strings.OfficeNewDeck, OpenPanel));
 
         _table.Content = office.Decks.Count == 0 ? Empty() : Table(OfficeDecks.Register(office, OfficeStore.Today));
@@ -117,7 +117,7 @@ sealed class OfficeDecksView : OfficeView
         string[] names =
         [
             Strings.OfficeDecks.ToLower(CultureInfo.CurrentCulture), Strings.OfficeDecksNext, Strings.OfficeDecksCriteria,
-            Strings.OfficeDecksTodo, Strings.OfficeDecksToday, Strings.OfficeDecksBlockers,
+            Strings.OfficeStatusTodo, Strings.OfficeFocusToday, Strings.OfficeDecksBlockers,
         ];
         for (var i = 0; i < names.Length; i++)
         {
@@ -161,9 +161,7 @@ sealed class OfficeDecksView : OfficeView
         if (row.Blockers > 0)
         {
             var mark = new StackPanel { Orientation = Orientation.Horizontal };
-            var barrier = Glyph.Draw("road-barrier", GlyphSize.Small, "Caution");
-            barrier.Margin = new Thickness(0, 0, 4, 0);
-            mark.Children.Add(barrier);
+            mark.Children.Add(OfficeLook.Barrier());
             mark.Children.Add(Number(Count(row.Blockers), "Caution"));
             Put(grid, 5, mark, right: true);
         }

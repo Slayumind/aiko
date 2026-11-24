@@ -564,14 +564,9 @@ public static class Strings
             ["OfficeDecks"] = ("Decks", "Колоды"),
             ["OfficeDecksNext"] = ("next up", "ближайшее"),
             ["OfficeDecksCriteria"] = ("criteria", "критерии"),
-            ["OfficeDecksTodo"] = ("to do", "сделать"),
-            ["OfficeDecksToday"] = ("today", "сегодня"),
             ["OfficeDecksBlockers"] = ("blockers", "блокеры"),
             ["OfficeDecksEmpty"] = ("No decks yet. Make the first one with + above, or ask the agent in a session.", "Колод пока нет. Заведи первую через «+» наверху или попроси агента в сессии."),
             ["OfficeGoal"] = ("goal", "цель"),
-            ["OfficeFocusTip"] = ("Focus", "Фокус"),
-            ["OfficeRoadmapTip"] = ("Roadmap", "Роадмап"),
-            ["OfficeArchiveTip"] = ("Archive", "Архив"),
             ["OfficeNewDeck"] = ("New deck", "Новая колода"),
             ["OfficeNewDeckName"] = ("Name", "Название"),
             ["OfficeNewDeckKind"] = ("Kind", "Вид"),
@@ -617,10 +612,8 @@ public static class Strings
             ["OfficeMove"] = ("from {0} to {1}, {2:MMMM d}", "с {0} на {1}, {2:d MMMM}"),
             ["OfficeMoveLater"] = ("from {0} to later, {1:MMMM d}", "с {0} в «позже», {1:d MMMM}"),
             ["ArchiveTitle"] = ("Archive", "Архив"),
-            ["ArchiveCrumbDecks"] = ("Decks /", "Колоды /"),
             ["ArchiveColumnCard"] = ("card", "карточка"),
             ["ArchiveColumnDeck"] = ("deck", "колода"),
-            ["ArchiveColumnRelease"] = ("release", "релиз"),
             ["ArchiveColumnWhen"] = ("archived", "в архиве"),
             ["ArchiveSearch"] = ("Search the archive", "Поиск по архиву"),
             ["ArchiveFound"] = ("{0} of {1} found", "найдено {0} из {1}"),
@@ -631,9 +624,6 @@ public static class Strings
             ["ArchiveDeleteTitle"] = ("Delete this card forever?", "Удалить карточку навсегда?"),
             ["ArchiveDeleteBody"] = ("“{0}” from the {1} deck leaves the archive. You can't get it back.", "«{0}» из колоды {1} исчезнет из архива. Вернуть её будет нельзя."),
             ["ArchiveDeleteBodyNoDeck"] = ("“{0}” leaves the archive. You can't get it back.", "«{0}» исчезнет из архива. Вернуть её будет нельзя."),
-            ["ArchiveDeleteConfirm"] = ("Delete", "Удалить"),
-            ["ArchiveAllDecks"] = ("all decks", "все колоды"),
-            ["ArchiveFilterTip"] = ("Show one deck", "Показать одну колоду"),
             ["OfficeSettingsPinnedTip"] = ("The Office folder of this environment. Aiko made it, and it can't be removed.", "Папка Офиса этой среды. Aiko завела её сама, удалить её нельзя."),
             ["OfficeSettingsSection"] = ("OFFICE", "ОФИС"),
             ["OfficeSettingsNorm"] = ("DAILY NORM", "НОРМА ДНЯ"),
@@ -642,8 +632,6 @@ public static class Strings
             ["OfficeSettingsCopies"] = ("COPIES", "КОПИИ"),
             ["OfficeSettingsCopiesHint"] = ("Once a day, kept for 30 days. The Office folder holds the Office file, the archive and the copies.", "Раз в день, хранятся 30 дней. В папке Офиса — файл Офиса, архив и копии."),
             ["OfficeSettingsNoCopies"] = ("No copies yet: the first one is made today.", "Копий пока нет: первая появится сегодня."),
-            ["OfficeSettingsToday"] = ("today, {0}", "сегодня, {0}"),
-            ["OfficeSettingsYesterday"] = ("yesterday, {0}", "вчера, {0}"),
             ["OfficeSettingsMore"] = ("{0} more", "ещё {0}"),
             ["OfficeSettingsRestore"] = ("Restore from copy", "Восстановить из копии"),
             ["OfficeSettingsRestoreTip"] = ("Saves a copy of the current file first", "Сначала сохранит копию нынешнего файла"),
@@ -656,10 +644,7 @@ public static class Strings
             ["OfficeColumnTodo"] = ("To do", "Сделать"),
             ["OfficeColumnDone"] = ("Done", "Готово"),
             ["OfficeNoGoal"] = ("No goal", "Без цели"),
-            ["OfficeGoalChip"] = ("goal", "цель"),
             ["OfficeNewCard"] = ("New card", "Новая карточка"),
-            ["OfficeDeckCrumb"] = ("Decks", "Колоды"),
-            ["OfficeDeckArchiveTip"] = ("Archive", "Архив"),
             ["OfficeTypeTask"] = ("task", "задача"),
             ["OfficeBlockedMark"] = ("waits for a blocker", "ждёт блокер"),
             ["OfficeInSession"] = ("now in the session «{0}»", "сейчас в сессии «{0}»"),
@@ -679,7 +664,6 @@ public static class Strings
             ["OfficeChipStatus"] = ("status", "статус"),
             ["OfficeChipType"] = ("type", "тип"),
             ["OfficeChipRelease"] = ("release", "релиз"),
-            ["OfficeChipGoal"] = ("goal", "цель"),
             ["OfficeChipFocus"] = ("focus", "фокус"),
             ["OfficeChipRepeat"] = ("repeat", "повтор"),
             ["OfficeChipNoRelease"] = ("no release", "без релиза"),
@@ -702,15 +686,13 @@ public static class Strings
             ["OfficeCardDoneTip"] = ("Done", "Готово"),
             ["OfficeCardUndoneTip"] = ("Back to To do", "Вернуть в «Сделать»"),
             ["OfficeCardFocusTip"] = ("Focus for today", "В фокус на сегодня"),
-            ["OfficeCardUnfocusTip"] = ("Out of focus", "Убрать из фокуса"),
             ["OfficeCardSessionTip"] = ("Start a session for this card", "Начать сессию по карточке"),
             ["OfficeCardArchiveTip"] = ("Archive", "В архив"),
-            ["OfficeCardDeleteTip"] = ("Delete", "Удалить"),
+            ["OfficeDelete"] = ("Delete", "Удалить"),
             ["OfficeCardCloseTip"] = ("Close · Esc", "Закрыть · Esc"),
             ["OfficeCardDeleteTitle"] = ("Delete this card?", "Удалить карточку?"),
             ["OfficeCardDeleteBody"] = ("“{0}” from the {1} deck goes away. You can't get it back.", "«{0}» из колоды {1} исчезнет. Вернуть её будет нельзя."),
             ["OfficeCardDeleteBodyInbox"] = ("“{0}” goes away. You can't get it back.", "«{0}» исчезнет. Вернуть её будет нельзя."),
-            ["OfficeCardDeleteConfirm"] = ("Delete", "Удалить"),
             ["OfficeInbox"] = ("Inbox", "Входящие"),
             ["OfficeCardDescription"] = ("Description", "Описание"),
             ["OfficeRepeatOff"] = ("no", "нет"),
@@ -2313,12 +2295,6 @@ public static class Strings
     /// criteria
     public static string OfficeDecksCriteria => Get("OfficeDecksCriteria");
 
-    /// to do
-    public static string OfficeDecksTodo => Get("OfficeDecksTodo");
-
-    /// today
-    public static string OfficeDecksToday => Get("OfficeDecksToday");
-
     /// blockers
     public static string OfficeDecksBlockers => Get("OfficeDecksBlockers");
 
@@ -2327,15 +2303,6 @@ public static class Strings
 
     /// goal
     public static string OfficeGoal => Get("OfficeGoal");
-
-    /// Focus
-    public static string OfficeFocusTip => Get("OfficeFocusTip");
-
-    /// Roadmap
-    public static string OfficeRoadmapTip => Get("OfficeRoadmapTip");
-
-    /// Archive
-    public static string OfficeArchiveTip => Get("OfficeArchiveTip");
 
     /// New deck
     public static string OfficeNewDeck => Get("OfficeNewDeck");
@@ -2472,17 +2439,11 @@ public static class Strings
     /// Archive
     public static string ArchiveTitle => Get("ArchiveTitle");
 
-    /// Decks /
-    public static string ArchiveCrumbDecks => Get("ArchiveCrumbDecks");
-
     /// card
     public static string ArchiveColumnCard => Get("ArchiveColumnCard");
 
     /// deck
     public static string ArchiveColumnDeck => Get("ArchiveColumnDeck");
-
-    /// release
-    public static string ArchiveColumnRelease => Get("ArchiveColumnRelease");
 
     /// archived
     public static string ArchiveColumnWhen => Get("ArchiveColumnWhen");
@@ -2514,15 +2475,6 @@ public static class Strings
     /// “{0}” leaves the archive. You can't get it back.
     public static string ArchiveDeleteBodyNoDeck => Get("ArchiveDeleteBodyNoDeck");
 
-    /// Delete
-    public static string ArchiveDeleteConfirm => Get("ArchiveDeleteConfirm");
-
-    /// all decks
-    public static string ArchiveAllDecks => Get("ArchiveAllDecks");
-
-    /// Show one deck
-    public static string ArchiveFilterTip => Get("ArchiveFilterTip");
-
     /// The Office folder of this environment. Aiko made it, and it can't be removed.
     public static string OfficeSettingsPinnedTip => Get("OfficeSettingsPinnedTip");
 
@@ -2546,12 +2498,6 @@ public static class Strings
 
     /// No copies yet: the first one is made today.
     public static string OfficeSettingsNoCopies => Get("OfficeSettingsNoCopies");
-
-    /// today, {0}
-    public static string OfficeSettingsToday => Get("OfficeSettingsToday");
-
-    /// yesterday, {0}
-    public static string OfficeSettingsYesterday => Get("OfficeSettingsYesterday");
 
     /// {0} more
     public static string OfficeSettingsMore => Get("OfficeSettingsMore");
@@ -2589,17 +2535,8 @@ public static class Strings
     /// No goal
     public static string OfficeNoGoal => Get("OfficeNoGoal");
 
-    /// goal
-    public static string OfficeGoalChip => Get("OfficeGoalChip");
-
     /// New card
     public static string OfficeNewCard => Get("OfficeNewCard");
-
-    /// Decks
-    public static string OfficeDeckCrumb => Get("OfficeDeckCrumb");
-
-    /// Archive
-    public static string OfficeDeckArchiveTip => Get("OfficeDeckArchiveTip");
 
     /// task
     public static string OfficeTypeTask => Get("OfficeTypeTask");
@@ -2657,9 +2594,6 @@ public static class Strings
 
     /// release
     public static string OfficeChipRelease => Get("OfficeChipRelease");
-
-    /// goal
-    public static string OfficeChipGoal => Get("OfficeChipGoal");
 
     /// focus
     public static string OfficeChipFocus => Get("OfficeChipFocus");
@@ -2727,9 +2661,6 @@ public static class Strings
     /// Focus for today
     public static string OfficeCardFocusTip => Get("OfficeCardFocusTip");
 
-    /// Out of focus
-    public static string OfficeCardUnfocusTip => Get("OfficeCardUnfocusTip");
-
     /// Start a session for this card
     public static string OfficeCardSessionTip => Get("OfficeCardSessionTip");
 
@@ -2737,7 +2668,7 @@ public static class Strings
     public static string OfficeCardArchiveTip => Get("OfficeCardArchiveTip");
 
     /// Delete
-    public static string OfficeCardDeleteTip => Get("OfficeCardDeleteTip");
+    public static string OfficeDelete => Get("OfficeDelete");
 
     /// Close · Esc
     public static string OfficeCardCloseTip => Get("OfficeCardCloseTip");
@@ -2750,9 +2681,6 @@ public static class Strings
 
     /// “{0}” goes away. You can't get it back.
     public static string OfficeCardDeleteBodyInbox => Get("OfficeCardDeleteBodyInbox");
-
-    /// Delete
-    public static string OfficeCardDeleteConfirm => Get("OfficeCardDeleteConfirm");
 
     /// Inbox
     public static string OfficeInbox => Get("OfficeInbox");
