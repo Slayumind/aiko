@@ -582,12 +582,49 @@ public enum Strings {
         "OfficeNewDeckAreaHint": ("Goals without versions: Roadmap, criteria, «Reached» instead of shipping.", "Цели без версий: роадмап, критерии, «Достигнута» вместо выпуска."),
         "OfficeNewDeckIcon": ("Icon", "Значок"),
         "OfficeNewDeckColour": ("Colour", "Цвет"),
-        "OfficeNewDeckCreate": ("Create", "Создать"),
+        "Create": ("Create", "Создать"),
         "OfficeNewDeckNoName": ("Give the deck a name.", "Дай колоде название."),
         "OfficeNewDeckBadCode": ("This name gives no short code for the deck. Use at least two Latin or Russian letters.", "Из этого названия не выходит короткий код колоды. Нужны хотя бы две латинские или русские буквы."),
         "OfficeNewDeckCodeTaken": ("The code {0} is taken by another deck. Change the name a little.", "Код {0} уже занят другой колодой. Немного измени название."),
         "OfficeEditDeck": ("Edit the deck", "Изменить колоду"),
         "OfficeEditDeckCode": ("Code {0} stays: the numbers of the cards are made with it.", "Код {0} не меняется: на нём держатся номера карточек."),
+        "OfficeShipRefused": ("Ship when every criterion is ticked. {0} left: tick them or delete them.", "Выпуск — когда отмечены все критерии. Осталось: {0}. Отметь их или удали."),
+        "OfficeReachRefused": ("The goal is reached when every criterion is ticked. {0} left: tick them or delete them.", "Цель достигнута — когда отмечены все критерии. Осталось: {0}. Отметь их или удали."),
+        "OfficeReleaseShipTip": ("Ship", "Выпустить"),
+        "OfficeGoalReachTip": ("Goal reached", "Цель достигнута"),
+        "OfficeReleaseFocusTip": ("Whole release in focus for today", "Весь релиз в фокус на сегодня"),
+        "OfficeGoalFocusTip": ("Whole goal in focus for today", "Всю цель в фокус на сегодня"),
+        "OfficeReleaseSessionTip": ("Start a session for this release", "Начать сессию по релизу"),
+        "OfficeGoalSessionTip": ("Start a session for this goal", "Начать сессию по цели"),
+        "OfficeReleaseSessionPrompt": ("Let's work on “{0}” of the deck {1}: take its next card.", "Работаем над «{0}» колоды {1}: возьми следующую карточку."),
+        "OfficeReleaseDeleteTip": ("Delete the release", "Удалить релиз"),
+        "OfficeGoalDeleteTip": ("Delete the goal", "Удалить цель"),
+        "OfficeReleaseDeleteTitle": ("Delete this release?", "Удалить релиз?"),
+        "OfficeGoalDeleteTitle": ("Delete this goal?", "Удалить цель?"),
+        "OfficeReleaseDeleteBody": ("“{0}” goes away. Its cards stay in the deck without a release.", "«{0}» удалится. Его карточки останутся в колоде без релиза."),
+        "OfficeGoalDeleteBody": ("“{0}” goes away. Its cards stay in the deck without a goal.", "«{0}» удалится. Её карточки останутся в колоде без цели."),
+        "OfficeReleaseWord": ("release", "релиз"),
+        "OfficeNewRelease": ("New release", "Новый релиз"),
+        "OfficeNewGoal": ("New goal", "Новая цель"),
+        "OfficeChipDeck": ("deck", "колода"),
+        "OfficeChipMonth": ("month", "месяц"),
+        "OfficeChipCards": ("cards", "карточки"),
+        "OfficeChipChoose": ("choose", "выбрать"),
+        "OfficeOf": ("{0} of {1}", "{0} из {1}"),
+        "OfficeCriteriaCount": ("criteria {0} of {1}", "критерии {0} из {1}"),
+        "OfficeCriterionNew": ("New criterion", "Новый критерий"),
+        "OfficeCriterionDelete": ("Delete criterion", "Удалить критерий"),
+        "OfficeReleaseCardsCount": ("cards · {0}", "карточки · {0}"),
+        "OfficeReleaseNewCard": ("New card in this release", "Новая карточка в релизе"),
+        "OfficeGoalNewCard": ("New card for this goal", "Новая карточка для цели"),
+        "OfficeReleaseName": ("Release name", "Название релиза"),
+        "OfficeGoalName": ("Goal name", "Название цели"),
+        "OfficeReleaseGoalHint": ("Goal: what changes when the release is out", "Цель: что изменится, когда релиз выйдет"),
+        "OfficeGoalGoalHint": ("What changes when the goal is reached", "Что изменится, когда цель будет достигнута"),
+        "OfficeShipped": ("shipped", "выпущен"),
+        "OfficeReached": ("reached", "достигнута"),
+        "OfficeOpenRelease": ("Open “{0}”", "Открыть «{0}»"),
+        "OfficeReleaseNoDeck": ("Choose a deck first.", "Сначала выбери колоду."),
         "OfficeCloseTip": ("Close the Office · Esc", "Закрыть Офис · Esc"),
         "OfficeFocus": ("Focus", "Фокус"),
         "OfficeRoadmap": ("Roadmap", "Роадмап"),
@@ -2336,7 +2373,7 @@ public enum Strings {
     public static var officeNewDeckColour: String { Strings.get("OfficeNewDeckColour") }
 
     /// Create
-    public static var officeNewDeckCreate: String { Strings.get("OfficeNewDeckCreate") }
+    public static var create: String { Strings.get("Create") }
 
     /// Give the deck a name.
     public static var officeNewDeckNoName: String { Strings.get("OfficeNewDeckNoName") }
@@ -2352,6 +2389,117 @@ public enum Strings {
 
     /// Code {0} stays: the numbers of the cards are made with it.
     public static var officeEditDeckCode: String { Strings.get("OfficeEditDeckCode") }
+
+    /// Ship when every criterion is ticked. {0} left: tick them or delete them.
+    public static var officeShipRefused: String { Strings.get("OfficeShipRefused") }
+
+    /// The goal is reached when every criterion is ticked. {0} left: tick them or delete them.
+    public static var officeReachRefused: String { Strings.get("OfficeReachRefused") }
+
+    /// Ship
+    public static var officeReleaseShipTip: String { Strings.get("OfficeReleaseShipTip") }
+
+    /// Goal reached
+    public static var officeGoalReachTip: String { Strings.get("OfficeGoalReachTip") }
+
+    /// Whole release in focus for today
+    public static var officeReleaseFocusTip: String { Strings.get("OfficeReleaseFocusTip") }
+
+    /// Whole goal in focus for today
+    public static var officeGoalFocusTip: String { Strings.get("OfficeGoalFocusTip") }
+
+    /// Start a session for this release
+    public static var officeReleaseSessionTip: String { Strings.get("OfficeReleaseSessionTip") }
+
+    /// Start a session for this goal
+    public static var officeGoalSessionTip: String { Strings.get("OfficeGoalSessionTip") }
+
+    /// Let's work on “{0}” of the deck {1}: take its next card.
+    public static var officeReleaseSessionPrompt: String { Strings.get("OfficeReleaseSessionPrompt") }
+
+    /// Delete the release
+    public static var officeReleaseDeleteTip: String { Strings.get("OfficeReleaseDeleteTip") }
+
+    /// Delete the goal
+    public static var officeGoalDeleteTip: String { Strings.get("OfficeGoalDeleteTip") }
+
+    /// Delete this release?
+    public static var officeReleaseDeleteTitle: String { Strings.get("OfficeReleaseDeleteTitle") }
+
+    /// Delete this goal?
+    public static var officeGoalDeleteTitle: String { Strings.get("OfficeGoalDeleteTitle") }
+
+    /// “{0}” goes away. Its cards stay in the deck without a release.
+    public static var officeReleaseDeleteBody: String { Strings.get("OfficeReleaseDeleteBody") }
+
+    /// “{0}” goes away. Its cards stay in the deck without a goal.
+    public static var officeGoalDeleteBody: String { Strings.get("OfficeGoalDeleteBody") }
+
+    /// release
+    public static var officeReleaseWord: String { Strings.get("OfficeReleaseWord") }
+
+    /// New release
+    public static var officeNewRelease: String { Strings.get("OfficeNewRelease") }
+
+    /// New goal
+    public static var officeNewGoal: String { Strings.get("OfficeNewGoal") }
+
+    /// deck
+    public static var officeChipDeck: String { Strings.get("OfficeChipDeck") }
+
+    /// month
+    public static var officeChipMonth: String { Strings.get("OfficeChipMonth") }
+
+    /// cards
+    public static var officeChipCards: String { Strings.get("OfficeChipCards") }
+
+    /// choose
+    public static var officeChipChoose: String { Strings.get("OfficeChipChoose") }
+
+    /// {0} of {1}
+    public static var officeOf: String { Strings.get("OfficeOf") }
+
+    /// criteria {0} of {1}
+    public static var officeCriteriaCount: String { Strings.get("OfficeCriteriaCount") }
+
+    /// New criterion
+    public static var officeCriterionNew: String { Strings.get("OfficeCriterionNew") }
+
+    /// Delete criterion
+    public static var officeCriterionDelete: String { Strings.get("OfficeCriterionDelete") }
+
+    /// cards · {0}
+    public static var officeReleaseCardsCount: String { Strings.get("OfficeReleaseCardsCount") }
+
+    /// New card in this release
+    public static var officeReleaseNewCard: String { Strings.get("OfficeReleaseNewCard") }
+
+    /// New card for this goal
+    public static var officeGoalNewCard: String { Strings.get("OfficeGoalNewCard") }
+
+    /// Release name
+    public static var officeReleaseName: String { Strings.get("OfficeReleaseName") }
+
+    /// Goal name
+    public static var officeGoalName: String { Strings.get("OfficeGoalName") }
+
+    /// Goal: what changes when the release is out
+    public static var officeReleaseGoalHint: String { Strings.get("OfficeReleaseGoalHint") }
+
+    /// What changes when the goal is reached
+    public static var officeGoalGoalHint: String { Strings.get("OfficeGoalGoalHint") }
+
+    /// shipped
+    public static var officeShipped: String { Strings.get("OfficeShipped") }
+
+    /// reached
+    public static var officeReached: String { Strings.get("OfficeReached") }
+
+    /// Open “{0}”
+    public static var officeOpenRelease: String { Strings.get("OfficeOpenRelease") }
+
+    /// Choose a deck first.
+    public static var officeReleaseNoDeck: String { Strings.get("OfficeReleaseNoDeck") }
 
     /// Close the Office · Esc
     public static var officeCloseTip: String { Strings.get("OfficeCloseTip") }

@@ -12,8 +12,8 @@ namespace Aiko.App;
 /// priority (D-474, D-482). Releases and goals of all decks of the environment, each with the icon
 /// and colour of its deck; a goal of an area has the goal chip. A filter keeps one deck. A release
 /// is moved by dragging; a promise from a month that is over stays in this month with the moved
-/// mark in caution, and the moves of a release are in the tip of that mark. A click opens the deck
-/// at the release.
+/// mark in caution, and the moves of a release are in the tip of that mark. A click opens the
+/// window of the release, and + opens a new one (D-515).
 sealed class OfficeRoadmapView : OfficeView
 {
     private static readonly RoadmapColumn[] Order = [RoadmapColumn.ThisMonth, RoadmapColumn.NextMonth, RoadmapColumn.Later];
@@ -66,7 +66,7 @@ sealed class OfficeRoadmapView : OfficeView
             _deck = null;
         }
 
-        var top = OfficeHeader.Bar(OfficeHeader.Crumb(Scene, "flag", Strings.OfficeRoadmap), Filter(office));
+        var top = OfficeHeader.Bar(OfficeHeader.Crumb(Scene, "flag", Strings.OfficeRoadmap), Filter(office), OfficeHeader.Action("plus", Strings.OfficeNewRelease, () => Scene.NewRelease(_deck)));
         var month = today.ToDateTime(TimeOnly.MinValue);
         var columns = OfficeParts.Columns(
         [
@@ -172,7 +172,7 @@ sealed class OfficeRoadmapView : OfficeView
     private UIElement ReleaseRow(OfficeData office, OfficeRelease release, DateOnly today, int column, int? place)
     {
         var row = OfficeParts.Row(ReleaseFace(office, release, today, place), new Thickness(16, 7, 16, 7));
-        _drag.Watch(row, release.Number, column, () => Scene.Go(new OfficePlace(OfficePage.Deck, release.Deck, release.Number)), () => ReleaseFace(office, release, today, place));
+        _drag.Watch(row, release.Number, column, () => Scene.OpenRelease(release.Number), () => ReleaseFace(office, release, today, place));
         return row;
     }
 
@@ -202,48 +202,11 @@ sealed class OfficeRoadmapView : OfficeView
         sub.TextTrimming = TextTrimming.CharacterEllipsis;
         lines.Add(sub);
 
-        if (Moved(release, today) is { } moved)
+        if (OfficeLook.Moved(release, today) is { } moved)
         {
             lines.Add(moved);
         }
 
         return OfficeParts.IconLines(OfficeLook.DeckMark(deck), [.. lines]);
-    }
-
-    /// "Moved from October" in caution: a promise from a month that is over, or a release the owner
-    /// moved. The tip holds every move.
-    private static FrameworkElement? Moved(OfficeRelease release, DateOnly today)
-    {
-        var from = OfficeReleases.IsOverdue(release, today) ? release.Month : release.Moves.LastOrDefault()?.From;
-        if (from is null)
-        {
-            return null;
-        }
-
-        var line = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 2, 0, 0) };
-        var mark = Glyph.Draw("pending", GlyphSize.Small, "Caution");
-        mark.Margin = new Thickness(0, 0, 5, 0);
-        line.Children.Add(mark);
-        line.Children.Add(Mono(string.Format(CultureInfo.CurrentUICulture, Strings.OfficeMovedFrom, MonthName(from, genitive: true)), "Caution"));
-        if (release.Moves.Count > 0)
-        {
-            line.ToolTip = string.Join("\n", release.Moves.Select(move => move.To is { } to
-                ? string.Format(CultureInfo.CurrentUICulture, Strings.OfficeMove, MonthName(move.From, genitive: true), MonthName(to, genitive: false), move.On.ToDateTime(TimeOnly.MinValue))
-                : string.Format(CultureInfo.CurrentUICulture, Strings.OfficeMoveLater, MonthName(move.From, genitive: true), move.On.ToDateTime(TimeOnly.MinValue))));
-        }
-
-        return line;
-    }
-
-    /// The name of a month of the roadmap ("2026-10"): "октября" after "с", "ноябрь" after "на".
-    private static string MonthName(string month, bool genitive)
-    {
-        if (!DateOnly.TryParseExact(month + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
-        {
-            return month;
-        }
-
-        var names = CultureInfo.CurrentUICulture.DateTimeFormat;
-        return (genitive ? names.MonthGenitiveNames : names.MonthNames)[date.Month - 1];
     }
 }

@@ -24,6 +24,30 @@ public class OfficeTests
         Assert.Equal(json, OfficeFile.Write(read.Value));
     }
 
+    /// The whole release in focus for today: its open cards, To do before Backlog, each in its
+    /// place in the deck. A done card stays out, and a card already in Today keeps its place.
+    [Fact]
+    public void A_release_goes_into_focus_with_its_open_cards()
+    {
+        var office = OfficeData.Empty with
+        {
+            Decks = [new OfficeDeck { Code = "AIKO", Name = "Aiko" }],
+            Releases = [new OfficeRelease { Number = 1, Deck = "AIKO", Name = "Cards & Decks" }],
+        };
+        foreach (var (title, status) in new[] { ("Backlog one", CardStatus.Backlog), ("To do one", CardStatus.Todo), ("Done one", CardStatus.Done), ("In today", CardStatus.Todo) })
+        {
+            office = OfficeCards.Add(office, "AIKO", title, Now, OfficeActor.Owner, status: status, release: 1).Office;
+        }
+
+        office = OfficeCards.Add(office, "AIKO", "Other release", Now, OfficeActor.Owner, status: CardStatus.Todo).Office;
+        office = OfficeDay.SetFocus(office, 4, FocusList.Today).Office;
+
+        var result = OfficeDay.FocusRelease(office, 1, FocusList.Today);
+
+        Assert.Equal(2, result.Count);
+        Assert.Equal(["In today", "To do one", "Backlog one"], OfficeDay.List(result.Office, FocusList.Today).Select(c => c.Title));
+        Assert.Equal(OfficeRefusal.NotFound, OfficeDay.FocusRelease(office, 9, FocusList.Today).Refusal);
+    }
     [Fact]
     public void A_file_that_is_not_an_Office_or_from_a_newer_Aiko_is_spoiled()
     {

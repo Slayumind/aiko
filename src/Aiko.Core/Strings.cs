@@ -575,12 +575,49 @@ public static class Strings
             ["OfficeNewDeckAreaHint"] = ("Goals without versions: Roadmap, criteria, «Reached» instead of shipping.", "Цели без версий: роадмап, критерии, «Достигнута» вместо выпуска."),
             ["OfficeNewDeckIcon"] = ("Icon", "Значок"),
             ["OfficeNewDeckColour"] = ("Colour", "Цвет"),
-            ["OfficeNewDeckCreate"] = ("Create", "Создать"),
+            ["Create"] = ("Create", "Создать"),
             ["OfficeNewDeckNoName"] = ("Give the deck a name.", "Дай колоде название."),
             ["OfficeNewDeckBadCode"] = ("This name gives no short code for the deck. Use at least two Latin or Russian letters.", "Из этого названия не выходит короткий код колоды. Нужны хотя бы две латинские или русские буквы."),
             ["OfficeNewDeckCodeTaken"] = ("The code {0} is taken by another deck. Change the name a little.", "Код {0} уже занят другой колодой. Немного измени название."),
             ["OfficeEditDeck"] = ("Edit the deck", "Изменить колоду"),
             ["OfficeEditDeckCode"] = ("Code {0} stays: the numbers of the cards are made with it.", "Код {0} не меняется: на нём держатся номера карточек."),
+            ["OfficeShipRefused"] = ("Ship when every criterion is ticked. {0} left: tick them or delete them.", "Выпуск — когда отмечены все критерии. Осталось: {0}. Отметь их или удали."),
+            ["OfficeReachRefused"] = ("The goal is reached when every criterion is ticked. {0} left: tick them or delete them.", "Цель достигнута — когда отмечены все критерии. Осталось: {0}. Отметь их или удали."),
+            ["OfficeReleaseShipTip"] = ("Ship", "Выпустить"),
+            ["OfficeGoalReachTip"] = ("Goal reached", "Цель достигнута"),
+            ["OfficeReleaseFocusTip"] = ("Whole release in focus for today", "Весь релиз в фокус на сегодня"),
+            ["OfficeGoalFocusTip"] = ("Whole goal in focus for today", "Всю цель в фокус на сегодня"),
+            ["OfficeReleaseSessionTip"] = ("Start a session for this release", "Начать сессию по релизу"),
+            ["OfficeGoalSessionTip"] = ("Start a session for this goal", "Начать сессию по цели"),
+            ["OfficeReleaseSessionPrompt"] = ("Let's work on “{0}” of the deck {1}: take its next card.", "Работаем над «{0}» колоды {1}: возьми следующую карточку."),
+            ["OfficeReleaseDeleteTip"] = ("Delete the release", "Удалить релиз"),
+            ["OfficeGoalDeleteTip"] = ("Delete the goal", "Удалить цель"),
+            ["OfficeReleaseDeleteTitle"] = ("Delete this release?", "Удалить релиз?"),
+            ["OfficeGoalDeleteTitle"] = ("Delete this goal?", "Удалить цель?"),
+            ["OfficeReleaseDeleteBody"] = ("“{0}” goes away. Its cards stay in the deck without a release.", "«{0}» удалится. Его карточки останутся в колоде без релиза."),
+            ["OfficeGoalDeleteBody"] = ("“{0}” goes away. Its cards stay in the deck without a goal.", "«{0}» удалится. Её карточки останутся в колоде без цели."),
+            ["OfficeReleaseWord"] = ("release", "релиз"),
+            ["OfficeNewRelease"] = ("New release", "Новый релиз"),
+            ["OfficeNewGoal"] = ("New goal", "Новая цель"),
+            ["OfficeChipDeck"] = ("deck", "колода"),
+            ["OfficeChipMonth"] = ("month", "месяц"),
+            ["OfficeChipCards"] = ("cards", "карточки"),
+            ["OfficeChipChoose"] = ("choose", "выбрать"),
+            ["OfficeOf"] = ("{0} of {1}", "{0} из {1}"),
+            ["OfficeCriteriaCount"] = ("criteria {0} of {1}", "критерии {0} из {1}"),
+            ["OfficeCriterionNew"] = ("New criterion", "Новый критерий"),
+            ["OfficeCriterionDelete"] = ("Delete criterion", "Удалить критерий"),
+            ["OfficeReleaseCardsCount"] = ("cards · {0}", "карточки · {0}"),
+            ["OfficeReleaseNewCard"] = ("New card in this release", "Новая карточка в релизе"),
+            ["OfficeGoalNewCard"] = ("New card for this goal", "Новая карточка для цели"),
+            ["OfficeReleaseName"] = ("Release name", "Название релиза"),
+            ["OfficeGoalName"] = ("Goal name", "Название цели"),
+            ["OfficeReleaseGoalHint"] = ("Goal: what changes when the release is out", "Цель: что изменится, когда релиз выйдет"),
+            ["OfficeGoalGoalHint"] = ("What changes when the goal is reached", "Что изменится, когда цель будет достигнута"),
+            ["OfficeShipped"] = ("shipped", "выпущен"),
+            ["OfficeReached"] = ("reached", "достигнута"),
+            ["OfficeOpenRelease"] = ("Open “{0}”", "Открыть «{0}»"),
+            ["OfficeReleaseNoDeck"] = ("Choose a deck first.", "Сначала выбери колоду."),
             ["OfficeCloseTip"] = ("Close the Office · Esc", "Закрыть Офис · Esc"),
             ["OfficeFocus"] = ("Focus", "Фокус"),
             ["OfficeRoadmap"] = ("Roadmap", "Роадмап"),
@@ -2332,7 +2369,7 @@ public static class Strings
     public static string OfficeNewDeckColour => Get("OfficeNewDeckColour");
 
     /// Create
-    public static string OfficeNewDeckCreate => Get("OfficeNewDeckCreate");
+    public static string Create => Get("Create");
 
     /// Give the deck a name.
     public static string OfficeNewDeckNoName => Get("OfficeNewDeckNoName");
@@ -2348,6 +2385,117 @@ public static class Strings
 
     /// Code {0} stays: the numbers of the cards are made with it.
     public static string OfficeEditDeckCode => Get("OfficeEditDeckCode");
+
+    /// Ship when every criterion is ticked. {0} left: tick them or delete them.
+    public static string OfficeShipRefused => Get("OfficeShipRefused");
+
+    /// The goal is reached when every criterion is ticked. {0} left: tick them or delete them.
+    public static string OfficeReachRefused => Get("OfficeReachRefused");
+
+    /// Ship
+    public static string OfficeReleaseShipTip => Get("OfficeReleaseShipTip");
+
+    /// Goal reached
+    public static string OfficeGoalReachTip => Get("OfficeGoalReachTip");
+
+    /// Whole release in focus for today
+    public static string OfficeReleaseFocusTip => Get("OfficeReleaseFocusTip");
+
+    /// Whole goal in focus for today
+    public static string OfficeGoalFocusTip => Get("OfficeGoalFocusTip");
+
+    /// Start a session for this release
+    public static string OfficeReleaseSessionTip => Get("OfficeReleaseSessionTip");
+
+    /// Start a session for this goal
+    public static string OfficeGoalSessionTip => Get("OfficeGoalSessionTip");
+
+    /// Let's work on “{0}” of the deck {1}: take its next card.
+    public static string OfficeReleaseSessionPrompt => Get("OfficeReleaseSessionPrompt");
+
+    /// Delete the release
+    public static string OfficeReleaseDeleteTip => Get("OfficeReleaseDeleteTip");
+
+    /// Delete the goal
+    public static string OfficeGoalDeleteTip => Get("OfficeGoalDeleteTip");
+
+    /// Delete this release?
+    public static string OfficeReleaseDeleteTitle => Get("OfficeReleaseDeleteTitle");
+
+    /// Delete this goal?
+    public static string OfficeGoalDeleteTitle => Get("OfficeGoalDeleteTitle");
+
+    /// “{0}” goes away. Its cards stay in the deck without a release.
+    public static string OfficeReleaseDeleteBody => Get("OfficeReleaseDeleteBody");
+
+    /// “{0}” goes away. Its cards stay in the deck without a goal.
+    public static string OfficeGoalDeleteBody => Get("OfficeGoalDeleteBody");
+
+    /// release
+    public static string OfficeReleaseWord => Get("OfficeReleaseWord");
+
+    /// New release
+    public static string OfficeNewRelease => Get("OfficeNewRelease");
+
+    /// New goal
+    public static string OfficeNewGoal => Get("OfficeNewGoal");
+
+    /// deck
+    public static string OfficeChipDeck => Get("OfficeChipDeck");
+
+    /// month
+    public static string OfficeChipMonth => Get("OfficeChipMonth");
+
+    /// cards
+    public static string OfficeChipCards => Get("OfficeChipCards");
+
+    /// choose
+    public static string OfficeChipChoose => Get("OfficeChipChoose");
+
+    /// {0} of {1}
+    public static string OfficeOf => Get("OfficeOf");
+
+    /// criteria {0} of {1}
+    public static string OfficeCriteriaCount => Get("OfficeCriteriaCount");
+
+    /// New criterion
+    public static string OfficeCriterionNew => Get("OfficeCriterionNew");
+
+    /// Delete criterion
+    public static string OfficeCriterionDelete => Get("OfficeCriterionDelete");
+
+    /// cards · {0}
+    public static string OfficeReleaseCardsCount => Get("OfficeReleaseCardsCount");
+
+    /// New card in this release
+    public static string OfficeReleaseNewCard => Get("OfficeReleaseNewCard");
+
+    /// New card for this goal
+    public static string OfficeGoalNewCard => Get("OfficeGoalNewCard");
+
+    /// Release name
+    public static string OfficeReleaseName => Get("OfficeReleaseName");
+
+    /// Goal name
+    public static string OfficeGoalName => Get("OfficeGoalName");
+
+    /// Goal: what changes when the release is out
+    public static string OfficeReleaseGoalHint => Get("OfficeReleaseGoalHint");
+
+    /// What changes when the goal is reached
+    public static string OfficeGoalGoalHint => Get("OfficeGoalGoalHint");
+
+    /// shipped
+    public static string OfficeShipped => Get("OfficeShipped");
+
+    /// reached
+    public static string OfficeReached => Get("OfficeReached");
+
+    /// Open “{0}”
+    public static string OfficeOpenRelease => Get("OfficeOpenRelease");
+
+    /// Choose a deck first.
+    public static string OfficeReleaseNoDeck => Get("OfficeReleaseNoDeck");
 
     /// Close the Office · Esc
     public static string OfficeCloseTip => Get("OfficeCloseTip");
