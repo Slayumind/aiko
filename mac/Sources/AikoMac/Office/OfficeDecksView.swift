@@ -156,7 +156,7 @@ private struct DeckRowView: View {
     /// An empty cell is an empty text, so the cells after it keep their columns.
     @ViewBuilder private var criteria: some View {
         if row.next != nil {
-            let complete = row.criteriaAll > 0 && row.criteriaDone == row.criteriaAll
+            let complete = OfficeReleases.criteriaClosed(row.criteriaDone, row.criteriaAll)
             words("\(row.criteriaDone)/\(row.criteriaAll)", complete ? Theme.positive : Theme.quietText)
         } else {
             words("", Theme.quietText)

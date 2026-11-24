@@ -59,32 +59,29 @@ struct OfficeReleasePage: View {
     private func bar(_ release: OfficeRelease, _ deck: OfficeDeck?, _ area: Bool) -> some View {
         let kind = area ? Strings.officeGoal : Strings.officeReleaseWord
         let open = release.criteria.filter { !$0.done }.count
-        let height = DocumentBar<EmptyView>.height
         return DocumentBar(deck: deck, words: deck.map { "\($0.name) · \(kind)" } ?? kind) {
             if !release.shipped {
                 if open > 0 {
                     OfficeActionOff(icon: "trophy", tip: OfficeLook.refusal(.refused(store.office, .openCriteria, count: open), goal: area) ?? "")
                 } else {
                     OfficeAction(icon: "trophy", tip: area ? Strings.officeGoalReachTip : Strings.officeReleaseShipTip,
-                                 hoverTone: Theme.positive, width: 40, height: height) {
+                                 hoverTone: Theme.positive) {
                         change(area) { OfficeReleases.ship($0, number, OfficeStore.now, .owner) }
                     }
                 }
-                OfficeAction(icon: "location-crosshairs", tip: area ? Strings.officeGoalFocusTip : Strings.officeReleaseFocusTip,
-                             width: 40, height: height) {
+                OfficeAction(icon: "location-crosshairs", tip: area ? Strings.officeGoalFocusTip : Strings.officeReleaseFocusTip) {
                     change(area) { OfficeDay.focusRelease($0, number, .today, actor: .owner) }
                 }
-                OfficeAction(icon: "square-terminal", tip: area ? Strings.officeGoalSessionTip : Strings.officeReleaseSessionTip,
-                             width: 40, height: height) {
+                OfficeAction(icon: "square-terminal", tip: area ? Strings.officeGoalSessionTip : Strings.officeReleaseSessionTip) {
                     scene.startReleaseSession(number)
                 }
                 OfficeAction(icon: "trash", tip: area ? Strings.officeGoalDeleteTip : Strings.officeReleaseDeleteTip,
-                             hoverTone: Theme.destructive, width: 40, height: height) {
+                             hoverTone: Theme.destructive) {
                     askDelete(release, area)
                 }
                 DocumentBar<EmptyView>.divider
             }
-            OfficeAction(icon: "cross", tip: Strings.officeCardCloseTip, width: 40, height: height, action: close)
+            OfficeAction(icon: "cross", tip: Strings.officeCardCloseTip, action: close)
         }
     }
 
@@ -248,7 +245,7 @@ private struct ReleaseCardRow: View {
         .padding(.vertical, 2)
         .background(Theme.raised.opacity(hovering ? 1 : 0))
         .contentShape(Rectangle())
-        .onHover { hovering = $0 }
+        .onHoverFading { hovering = $0 }
         .onTapGesture(perform: open)
     }
 }

@@ -15,7 +15,7 @@ enum OfficeDisk {
 
     /// One change made to what the files hold now. The change learns which file could not be read
     /// as an Office (office.json or archive.json), or nil. A file is written only when the change
-    /// asks for it (OfficeFile.needsWrite); a spoiled one is kept under a .bad name before it is
+    /// asks for it (OfficeFile.needsWrite); a spoiled one is copied under a .bad name before it is
     /// written over. The first write of a day makes the daily copy first.
     static func change<T>(_ folder: String, _ today: DateOnly, _ change: (OfficeBook, String?) -> (OfficeBook, T)) throws -> T {
         let officePath = OfficeFolders.officePath(platform, folder)
@@ -83,9 +83,8 @@ enum OfficeDisk {
                     let names = try FileManager.default.contentsOfDirectory(atPath: folder)
                     let bad = (folder as NSString).appendingPathComponent(
                         OfficeFile.badName((write.path as NSString).lastPathComponent, names))
-                    if rename(write.path, bad) != 0 {
-                        throw Bridge.Failed("could not keep \(write.path) aside")
-                    }
+                    // A copy, not a move: when the write below fails, office.json is still there.
+                    try FileManager.default.copyItem(atPath: write.path, toPath: bad)
                 }
 
                 try Disk.writeInOneStep(FileWrite(path: write.path, text: write.text))
@@ -133,6 +132,10 @@ enum OfficeDisk {
             try files.removeItem(atPath: to)
         }
         try files.copyItem(atPath: from, toPath: to)
+        // A copy keeps the dates of its source; the copy of today is dated today, as the app does,
+        // so the settings show when it was made.
+        let now = Date()
+        try? files.setAttributes([.creationDate: now, .modificationDate: now], ofItemAtPath: to)
     }
 }
 

@@ -96,9 +96,24 @@ extension Bridge {
             }
         } catch let partly as OfficePartlyWritten {
             return OfficeServer.partlyWrittenReply(line, partly.written, partly.notWritten)
-        } catch {
+        } catch where isDiskError(error) {
             return OfficeServer.writeFailedReply(line)
+        } catch {
+            // A failure nobody foresaw: the call fails, and the server goes on with the next line,
+            // as AnswerOfficeLineSafely does on Windows. Only the kind of error goes to the log.
+            FileHandle.standardError.write(Data("Aiko Office: \(type(of: error))\n".utf8))
+            return OfficeServer.failedReply(line)
         }
+    }
+
+    /// An error of the disk or of the lock: the change is not in the file.
+    private static func isDiskError(_ error: Error) -> Bool {
+        if error is Failed || error is CocoaError {
+            return true
+        }
+
+        let domain = (error as NSError).domain
+        return domain == NSPOSIXErrorDomain || domain == NSCocoaErrorDomain
     }
 
     /// The Offices of the other environments, only read: the day plan and the shared norm need

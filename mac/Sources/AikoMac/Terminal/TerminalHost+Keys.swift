@@ -109,7 +109,9 @@ extension TerminalHost {
     ]
 
     private func goRound(_ step: Int) {
-        let next = model.toNeighbour(step, sessions)
+        let officeFolder = officeFolderForCheck
+            ?? Store.environments().environments.first { $0.name == model.environment }?.officeFolder
+        let next = model.toNeighbour(step, sessions, pinned: officeFolder)
         guard next.sessionId != nil, next != model else { return }
         model = next
         draw()

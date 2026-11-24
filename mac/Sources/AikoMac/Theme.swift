@@ -155,6 +155,12 @@ enum Theme {
     /// document windows of the Office start their text here.
     static let pageGutter: CGFloat = 20
 
+    /// The squares of an icon action (ActionBar, ActionRow, ActionTitle): an action of a bar, an
+    /// action inside a row, and a button of the title bar, as wide as this and as high as the bar.
+    static let actionBar: CGFloat = 38
+    static let actionRow: CGFloat = 28
+    static let actionTitle: CGFloat = 40
+
     /// Only floating things get a shadow, and only this one. WPF measures the blur across the whole
     /// soft edge and SwiftUI from the middle out, so the radius is half of the 24 in Tokens.xaml.
     static let shadowBlur: CGFloat = 24

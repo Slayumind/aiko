@@ -589,7 +589,7 @@ struct ChecklistRowView<Content: View>: View {
         }
         .frame(minHeight: 22)
         .contentShape(Rectangle())
-        .onHover { hovering = $0 }
+        .onHoverFading { hovering = $0 }
         .onTapGesture { if state != .locked { press() } }
     }
 

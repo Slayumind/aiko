@@ -39,6 +39,8 @@ struct EnvironmentOfficeBlock: View {
     @State private var picked: OfficeBackup?
     @State private var allCopies = false
     @State private var backups: [OfficeBackup] = []
+    /// When each copy was made, read with the list, not on every draw.
+    @State private var madeTimes: [String: Date] = [:]
     /// The norms of the other environments, read when their list changes, not on every draw.
     @State private var otherNorms = 0
     @FocusState private var typing: Bool
@@ -83,7 +85,7 @@ struct EnvironmentOfficeBlock: View {
         }
         .onAppear {
             norm = "\(store.office.dailyNorm)"
-            backups = store.backups()
+            readBackups()
             otherNorms = Self.normsOf(otherFolders)
         }
         .onChange(of: otherFolders) { _, now in otherNorms = Self.normsOf(now) }
@@ -143,15 +145,23 @@ struct EnvironmentOfficeBlock: View {
         store.restore(backup)
         Self.cardCounts.removeAll()
         picked = nil
-        backups = store.backups()
+        readBackups()
         state.note = Strings.format(Strings.officeSettingsRestored, words)
+    }
+
+    /// The list of copies and the times they were made: the disk is read here, once per change.
+    private func readBackups() {
+        backups = store.backups()
+        madeTimes = Dictionary(uniqueKeysWithValues: backups.compactMap { backup in
+            OfficeDisk.madeAt(store.folder, backup).map { (backup.officeName, $0) }
+        })
     }
 
     /// "today, 09:00", "yesterday, 9:00 am", "21 ноября, 09:00": the day of the copy and the time it
     /// was made.
     private func label(_ backup: OfficeBackup) -> String {
         let russian = OfficeLook.russian
-        let time = OfficeDisk.madeAt(store.folder, backup).map { made in
+        let time = madeTimes[backup.officeName].map { made in
             let at = OfficeMoment(
                 ticks: Int64(made.timeIntervalSince1970 * Double(OfficeMoment.ticksPerSecond)),
                 offsetMinutes: TimeZone.current.secondsFromGMT(for: made) / 60)
@@ -225,7 +235,7 @@ private struct CopyRow: View {
         .background(chosen ? Theme.raised : .clear)
         .hoverLayer(hovering)
         .contentShape(Rectangle())
-        .onHover { hovering = $0 }
+        .onHoverFading { hovering = $0 }
         .onTapGesture(perform: pick)
     }
 }
@@ -252,6 +262,6 @@ private struct RestoreButton: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .onHover { hovering = $0 && enabled }
+        .onHoverFading { hovering = $0 && enabled }
     }
 }
