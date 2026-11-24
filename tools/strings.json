@@ -4659,29 +4659,29 @@
   [
     "OfficeGone",
     [
-      "It is not in the Office any more: an agent may have moved or deleted it.",
-      "Этого уже нет в Офисе: возможно, агент перенёс или удалил."
+      "This is not in the Office any more. An agent may have moved or deleted it.",
+      "Этого уже нет в Офисе. Похоже, его перенёс или удалил агент."
     ]
   ],
   [
     "OfficeShippedNoChange",
     [
-      "This release is shipped and does not change any more.",
-      "Релиз уже выпущен и больше не меняется."
+      "The release is shipped and can no longer change.",
+      "Релиз уже выпущен, его не изменить."
     ]
   ],
   [
     "OfficeReachedNoChange",
     [
-      "This goal is reached and does not change any more.",
-      "Цель уже достигнута и больше не меняется."
+      "The goal is reached and can no longer change.",
+      "Цель уже достигнута, её не изменить."
     ]
   ],
   [
     "OfficeDoneNoFocus",
     [
-      "A done card does not go into focus.",
-      "Готовая карточка в фокус не идёт."
+      "The card is done, so it cannot go into focus.",
+      "Карточка уже готова, в фокус её не взять."
     ]
   ],
   [
