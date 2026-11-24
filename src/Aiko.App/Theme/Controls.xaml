@@ -409,7 +409,9 @@
     </Setter>
   </Style>
 
-  <!-- A tick box with its words beside it. The words are a TextBlock, so they can wrap. -->
+  <!-- A tick box with its words beside it. The words are a TextBlock, so they can wrap. The box is
+       text, as in the checklist of a card (D-493): [x] in green when ticked, [ ] in quiet grey when
+       not. The whole row takes the click, and the keyboard focus ring is the one of every control. -->
   <Style x:Key="Tick" TargetType="CheckBox">
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="Foreground" Value="{StaticResource Ink}" />
@@ -423,18 +425,14 @@
               <ColumnDefinition Width="Auto" />
               <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-            <Grid Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Top" local:Motion.Press="True">
-              <local:PixelBorder BorderBrush="{StaticResource Hairline}" BorderThickness="1.5" />
-              <Border x:Name="Fill" Background="{StaticResource Ink}" Opacity="0" />
-              <Path x:Name="Mark" Data="M 4,8 L 7,11 L 12,5" Stroke="{StaticResource Background}" StrokeThickness="1.6"
-                    StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Opacity="0" />
-            </Grid>
+            <TextBlock x:Name="Box" Text="[ ]" Foreground="{StaticResource QuietText}" Margin="0,0,8,0"
+                       VerticalAlignment="Top" local:Motion.Press="True" />
             <ContentPresenter Grid.Column="1" VerticalAlignment="Center" />
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsChecked" Value="True">
-              <Setter TargetName="Fill" Property="Opacity" Value="1" />
-              <Setter TargetName="Mark" Property="Opacity" Value="1" />
+              <Setter TargetName="Box" Property="Text" Value="[x]" />
+              <Setter TargetName="Box" Property="Foreground" Value="{StaticResource Positive}" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
