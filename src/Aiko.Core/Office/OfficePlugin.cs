@@ -22,13 +22,35 @@ public static class OfficePlugin
     /// a hash, so the clean-up of old persona versions leaves it alone.
     public const string FolderName = "office";
 
-    public static IReadOnlyDictionary<string, string> Files(string bridgeExePath, string configDirectory) =>
-        new SortedDictionary<string, string>(StringComparer.Ordinal)
+    public static IReadOnlyDictionary<string, string> Files(string bridgeExePath, string configDirectory)
+    {
+        var files = new SortedDictionary<string, string>(StringComparer.Ordinal)
         {
             [".claude-plugin/plugin.json"] = Manifest(),
             [".mcp.json"] = Servers(bridgeExePath, configDirectory),
             ["hooks/hooks.json"] = Hooks(bridgeExePath, configDirectory),
         };
+        foreach (var (path, text) in SkillFiles())
+        {
+            files[path] = text;
+        }
+
+        return files;
+    }
+
+    /// The office skill: how to write goals, criteria and cards, and how to keep the context
+    /// small. Its files live in Office/OfficeSkill beside this code and are built into the core.
+    public static IEnumerable<(string Path, string Text)> SkillFiles()
+    {
+        var assembly = typeof(OfficePlugin).Assembly;
+        const string prefix = "aiko-office/";
+        foreach (var name in assembly.GetManifestResourceNames().Where(n => n.StartsWith(prefix + "skills/", StringComparison.Ordinal)).Order(StringComparer.Ordinal))
+        {
+            using var stream = assembly.GetManifestResourceStream(name)!;
+            using var reader = new StreamReader(stream);
+            yield return (name[prefix.Length..].Replace('\\', '/'), reader.ReadToEnd().Replace("\r\n", "\n"));
+        }
+    }
 
     /// Whether the command asks for this plugin: "plugin aiko-office".
     public static bool IsRequest(IReadOnlyList<string> args) => args is [PersonaPluginOutput.Verb, Name];

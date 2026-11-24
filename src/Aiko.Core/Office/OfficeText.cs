@@ -16,6 +16,16 @@ public enum OfficeTextWarning
 
     /// The comment has more than MaxCommentLines lines or MaxCommentLength characters.
     LongComment,
+
+    /// A release has fewer than CriteriaMin or more than CriteriaMax criteria.
+    CriteriaCount,
+
+    /// A criterion says "works", "better", "fast" or "easy" and has no number: it cannot be checked.
+    VagueCriterion,
+
+    /// A criterion waits for time to pass ("within a week"): a criterion is a check that can be
+    /// done now.
+    CalendarCriterion,
 }
 
 /// The form of Office texts (D-473): titles, descriptions and comments are short, so a person and
@@ -55,6 +65,36 @@ public static partial class OfficeText
         return warnings;
     }
 
+    /// A release proves its goal with 3 to 7 criteria (release criteria after Johanna Rothman).
+    public const int CriteriaMin = 3;
+
+    public const int CriteriaMax = 7;
+
+    /// The criteria of a release. Each one is a yes or no check that can be done now; a quality
+    /// criterion carries a number. Words that cannot be checked are allowed beside a number:
+    /// "opens faster than 2 s" is a criterion.
+    public static IReadOnlyList<OfficeTextWarning> Criteria(IReadOnlyList<string> criteria)
+    {
+        var texts = criteria.Where(c => !string.IsNullOrWhiteSpace(c)).ToList();
+        var warnings = new List<OfficeTextWarning>();
+        if (texts.Count is < CriteriaMin or > CriteriaMax)
+        {
+            warnings.Add(OfficeTextWarning.CriteriaCount);
+        }
+
+        if (texts.Any(c => VagueWord().IsMatch(c) && !Digit().IsMatch(c)))
+        {
+            warnings.Add(OfficeTextWarning.VagueCriterion);
+        }
+
+        if (texts.Any(c => CalendarWindow().IsMatch(c)))
+        {
+            warnings.Add(OfficeTextWarning.CalendarCriterion);
+        }
+
+        return warnings;
+    }
+
     public static IReadOnlyList<OfficeTextWarning> Comment(string? body)
     {
         var text = (body ?? "").Trim();
@@ -88,4 +128,13 @@ public static partial class OfficeText
 
     [GeneratedRegex(@"[.!?…]+(?=\s|$)")]
     private static partial Regex SentenceEnd();
+
+    [GeneratedRegex(@"(?<!\w)(works?|working|better|faster|fast|easy|easier|nice|properly|correctly|intuitive|user-friendly|работает|работают|лучше|быстр\w*|удобн\w*|хорош\w*|нормальн\w*|правильно|корректно|интуитивн\w*)(?!\w)", RegexOptions.IgnoreCase)]
+    private static partial Regex VagueWord();
+
+    [GeneratedRegex(@"\d")]
+    private static partial Regex Digit();
+
+    [GeneratedRegex(@"(?<!\w)(within|for|after)\s+(a|an|one|two|three|\d+)\s+(day|days|week|weeks|month|months)(?!\w)|(?<!\w)(в течение|через|спустя)\s+(\d+\s+)?(дн\w*|недел\w*|месяц\w*)(?!\w)", RegexOptions.IgnoreCase)]
+    private static partial Regex CalendarWindow();
 }
