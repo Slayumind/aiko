@@ -1,5 +1,7 @@
 using System.Globalization;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 using Aiko.Core;
 using Aiko.Core.Terminal;
 
@@ -27,7 +29,8 @@ sealed partial class TerminalPanel
     private void ShowFrameLabels(TerminalView view, SessionRow? row, WindowSignal signal, int? percent)
     {
         var limit = signal == WindowSignal.LimitNearEnd && row?.State != RowState.Waiting;
-        var key = string.Join('\n', view.SessionName, row?.State, limit, percent);
+        var line = view.OfficeLine;
+        var key = string.Join('\n', view.SessionName, row?.State, limit, percent, line?.Line, line?.Deck?.Color, line?.Deck?.Icon);
         if (key == _frameLabels)
         {
             return;
@@ -38,10 +41,65 @@ sealed partial class TerminalPanel
         title.TextTrimming = TextTrimming.CharacterEllipsis;
         title.MaxWidth = 360;
         _terminalFrame.Title = title;
+        // A limit near its end comes first; then the release or card the session works on, which
+        // stands in place of the state mark the list already shows (D-497).
         _terminalFrame.Aside = limit
             ? StatusMark.Create(StatusLook.LimitNearEnd, string.Format(CultureInfo.CurrentCulture, Strings.TerminalLimitMark, percent ?? 0))
+            : line is not null ? OfficeLineLabel(line)
             : row is null ? null : StatusMark.Of(row.State);
     }
+
+    /// The release or lone card at the right of the terminal's top line: the deck icon, the name,
+    /// for a release how many of its cards are done in quiet words, and a cross that unlinks the
+    /// session. The name opens the window of the release or the card (D-497, D-498, D-515).
+    private FrameworkElement OfficeLineLabel(OfficeLineView view)
+    {
+        var line = view.Line;
+        var label = new StackPanel { Orientation = Orientation.Horizontal };
+        var icon = OfficeLook.DeckIcon(view.Deck, GlyphSize.Small);
+        icon.Margin = new Thickness(0, 0, 6, 0);
+        label.Children.Add(icon);
+
+        var name = Widgets.Text(line.Name, "TextBody", "Ink", FontWeights.Normal);
+        name.TextTrimming = TextTrimming.CharacterEllipsis;
+        name.MaxWidth = 300;
+        name.Cursor = Cursors.Hand;
+        name.ToolTip = line.Release is not null
+            ? string.Format(CultureInfo.CurrentCulture, Strings.OfficeOpenRelease, line.Name)
+            : Strings.OfficeOpenCardTip;
+        name.MouseEnter += (_, _) => name.TextDecorations = TextDecorations.Underline;
+        name.MouseLeave += (_, _) => name.TextDecorations = null;
+        name.MouseLeftButtonUp += (_, e) =>
+        {
+            e.Handled = true;
+            OfficeLineOpened?.Invoke();
+        };
+        label.Children.Add(name);
+
+        if (line.Release is not null)
+        {
+            var progress = Widgets.Text(" · " + string.Format(CultureInfo.CurrentCulture, Strings.OfficeTerminalProgress, line.Done, line.All), "TextBody", "QuietText", FontWeights.Normal);
+            label.Children.Add(progress);
+        }
+
+        var cross = Glyph.Draw("cross", GlyphSize.Small, "QuietText");
+        var unlink = new Border { Child = cross, Background = System.Windows.Media.Brushes.Transparent, Padding = new Thickness(8, 0, 0, 0), Cursor = Cursors.Hand, ToolTip = Strings.OfficeUnlinkTip, VerticalAlignment = VerticalAlignment.Center };
+        unlink.MouseEnter += (_, _) => cross.Brush = Tokens.Brush("Ink");
+        unlink.MouseLeave += (_, _) => cross.Brush = Tokens.Brush("QuietText");
+        unlink.MouseLeftButtonUp += (_, e) =>
+        {
+            e.Handled = true;
+            OfficeLineUnlinked?.Invoke();
+        };
+        label.Children.Add(unlink);
+        return label;
+    }
+
+    /// The name of the release or card at the terminal was clicked.
+    public event Action? OfficeLineOpened;
+
+    /// The cross of the release or card at the terminal was clicked.
+    public event Action? OfficeLineUnlinked;
 
     /// For the snapshot: the frames of the terminal and the editor, with no real terminal in them.
     internal void ShowTerminalFramesForSnapshot()

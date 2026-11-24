@@ -625,6 +625,9 @@ public enum Strings {
         "OfficeReached": ("reached", "достигнута"),
         "OfficeOpenRelease": ("Open “{0}”", "Открыть «{0}»"),
         "OfficeReleaseNoDeck": ("Choose a deck first.", "Сначала выбери колоду."),
+        "OfficeTerminalProgress": ("{0} of {1} done", "{0} из {1} готово"),
+        "OfficeUnlinkTip": ("Unlink from the session", "Отвязать от сессии"),
+        "OfficeOpenCardTip": ("Open the card", "Открыть карточку"),
         "OfficeCloseTip": ("Close the Office · Esc", "Закрыть Офис · Esc"),
         "OfficeFocus": ("Focus", "Фокус"),
         "OfficeRoadmap": ("Roadmap", "Роадмап"),
@@ -2500,6 +2503,15 @@ public enum Strings {
 
     /// Choose a deck first.
     public static var officeReleaseNoDeck: String { Strings.get("OfficeReleaseNoDeck") }
+
+    /// {0} of {1} done
+    public static var officeTerminalProgress: String { Strings.get("OfficeTerminalProgress") }
+
+    /// Unlink from the session
+    public static var officeUnlinkTip: String { Strings.get("OfficeUnlinkTip") }
+
+    /// Open the card
+    public static var officeOpenCardTip: String { Strings.get("OfficeOpenCardTip") }
 
     /// Close the Office · Esc
     public static var officeCloseTip: String { Strings.get("OfficeCloseTip") }

@@ -4125,6 +4125,27 @@
     ]
   ],
   [
+    "OfficeTerminalProgress",
+    [
+      "{0} of {1} done",
+      "{0} из {1} готово"
+    ]
+  ],
+  [
+    "OfficeUnlinkTip",
+    [
+      "Unlink from the session",
+      "Отвязать от сессии"
+    ]
+  ],
+  [
+    "OfficeOpenCardTip",
+    [
+      "Open the card",
+      "Открыть карточку"
+    ]
+  ],
+  [
     "OfficeCloseTip",
     [
       "Close the Office · Esc",
