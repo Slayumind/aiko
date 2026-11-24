@@ -676,11 +676,11 @@ public enum Strings {
         "ArchiveDeleteBody": ("“{0}” from the {1} deck leaves the archive. You can't get it back.", "«{0}» из колоды {1} исчезнет из архива. Вернуть её будет нельзя."),
         "ArchiveDeleteBodyNoDeck": ("“{0}” leaves the archive. You can't get it back.", "«{0}» исчезнет из архива. Вернуть её будет нельзя."),
         "OfficeSettingsPinnedTip": ("The Office folder of this environment. Aiko made it, and it can't be removed.", "Папка Офиса этой среды. Aiko завела её сама, удалить её нельзя."),
-        "OfficeSettingsSection": ("Office", "Офис"),
-        "OfficeSettingsNorm": ("daily norm", "норма дня"),
+        "OfficeSettingsSection": ("office", "офис"),
+        "OfficeSettingsNorm": ("Daily norm", "Норма дня"),
         "OfficeSettingsNormHint": ("How many cards you take a day in this environment.", "Столько карточек ты берёшь в день в этой среде."),
         "OfficeSettingsNormBoth": ("Both together: {0}.", "В двух средах вместе — {0}."),
-        "OfficeSettingsCopies": ("copies", "копии"),
+        "OfficeSettingsCopies": ("Copies", "Копии"),
         "OfficeSettingsCopiesHint": ("Once a day, kept for 30 days. The Office folder holds the Office file, the archive and the copies.", "Раз в день, хранятся 30 дней. В папке Офиса — файл Офиса, архив и копии."),
         "OfficeSettingsNoCopies": ("No copies yet: the first one is made today.", "Копий пока нет: первая появится сегодня."),
         "OfficeSettingsMore": ("{0} more", "ещё {0}"),
@@ -701,6 +701,10 @@ public enum Strings {
         "OfficeInSession": ("now in the session «{0}»", "сейчас в сессии «{0}»"),
         "OfficeDoneRefused": ("Done needs the whole checklist closed. {0} left: tick them or delete them.", "Готово — когда закрыт весь чек-лист. Осталось пунктов: {0}. Отметь их или удали."),
         "OfficeBusy": ("The Office files are busy right now. Nothing changed, try again.", "Файлы Офиса сейчас заняты. Ничего не изменилось — попробуй ещё раз."),
+        "OfficeGone": ("This is not in the Office any more. An agent may have moved or deleted it.", "Этого уже нет в Офисе. Похоже, его перенёс или удалил агент."),
+        "OfficeShippedNoChange": ("The release is shipped and can no longer change.", "Релиз уже выпущен, его не изменить."),
+        "OfficeReachedNoChange": ("The goal is reached and can no longer change.", "Цель уже достигнута, её не изменить."),
+        "OfficeDoneNoFocus": ("The card is done, so it cannot go into focus.", "Карточка уже готова, в фокус её не взять."),
         "OfficeUnread": ("Aiko could not read the Office files just now. Close what holds them and open the Office again.", "Aiko не смогла прочитать файлы Офиса. Закрой то, что их держит, и открой Офис снова."),
         "OfficePartlyWritten": ("Aiko wrote {0} but could not write {1}. Moved cards may be in both files now: look at them before the next change.", "Aiko записала {0}, а {1} — нет. Перенесённые карточки могут быть теперь в обоих файлах: проверь их перед следующим изменением."),
         "OfficeSpoiled": ("{0} of this Office is spoiled, and Aiko cannot read it. The file stays as it is and nothing changes. Fix the file, or bring back a daily copy in Settings, on the page of this environment.", "Файл {0} этого Офиса испорчен, Aiko не может его прочитать. Файл остаётся как есть, и ничего не меняется. Исправь файл или верни дневную копию в настройках, на странице этой среды."),
@@ -2663,10 +2667,10 @@ public enum Strings {
     /// The Office folder of this environment. Aiko made it, and it can't be removed.
     public static var officeSettingsPinnedTip: String { Strings.get("OfficeSettingsPinnedTip") }
 
-    /// Office
+    /// office
     public static var officeSettingsSection: String { Strings.get("OfficeSettingsSection") }
 
-    /// daily norm
+    /// Daily norm
     public static var officeSettingsNorm: String { Strings.get("OfficeSettingsNorm") }
 
     /// How many cards you take a day in this environment.
@@ -2675,7 +2679,7 @@ public enum Strings {
     /// Both together: {0}.
     public static var officeSettingsNormBoth: String { Strings.get("OfficeSettingsNormBoth") }
 
-    /// copies
+    /// Copies
     public static var officeSettingsCopies: String { Strings.get("OfficeSettingsCopies") }
 
     /// Once a day, kept for 30 days. The Office folder holds the Office file, the archive and th...
@@ -2737,6 +2741,18 @@ public enum Strings {
 
     /// The Office files are busy right now. Nothing changed, try again.
     public static var officeBusy: String { Strings.get("OfficeBusy") }
+
+    /// This is not in the Office any more. An agent may have moved or deleted it.
+    public static var officeGone: String { Strings.get("OfficeGone") }
+
+    /// The release is shipped and can no longer change.
+    public static var officeShippedNoChange: String { Strings.get("OfficeShippedNoChange") }
+
+    /// The goal is reached and can no longer change.
+    public static var officeReachedNoChange: String { Strings.get("OfficeReachedNoChange") }
+
+    /// The card is done, so it cannot go into focus.
+    public static var officeDoneNoFocus: String { Strings.get("OfficeDoneNoFocus") }
 
     /// Aiko could not read the Office files just now. Close what holds them and open the Office ...
     public static var officeUnread: String { Strings.get("OfficeUnread") }

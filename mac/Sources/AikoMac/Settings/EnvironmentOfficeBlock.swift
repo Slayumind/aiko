@@ -41,8 +41,8 @@ struct EnvironmentOfficeBlock: View {
     @State private var backups: [OfficeBackup] = []
     /// When each copy was made, read with the list, not on every draw.
     @State private var madeTimes: [String: Date] = [:]
-    /// The norms of the other environments, read when their list changes, not on every draw.
-    @State private var otherNorms = 0
+    /// The Offices of the other environments, read when their list changes, not on every draw.
+    @State private var otherOffices: [OfficeData] = []
     @FocusState private var typing: Bool
 
     init(state: SettingsState, environment: AikoEnvironment, folder: String) {
@@ -52,9 +52,22 @@ struct EnvironmentOfficeBlock: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Control.sectionLabel(Strings.officeSettingsSection).foregroundStyle(Theme.ink).padding(.bottom, 6)
-            Control.sectionLabel(Strings.officeSettingsNorm).padding(.bottom, 6)
-            HStack(spacing: 10) {
+            // One quiet section label, as «bound folders» beside it (D-519); the norm and the copies
+            // are rows under it, in the rhythm of that column.
+            Control.sectionLabel(Strings.officeSettingsSection).padding(.bottom, 6)
+            if let trouble = store.trouble {
+                // A spoiled or busy Office is said here too: the way back is the copies below.
+                Text(trouble)
+                    .font(Theme.mono(Theme.textSmall))
+                    .foregroundStyle(Theme.caution)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.bottom, 8)
+            }
+            HStack(spacing: 12) {
+                Control.rowName(Strings.officeSettingsNorm)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 12)
                 TextField("", text: $norm)
                     .textFieldStyle(.plain)
                     .font(Theme.mono(Theme.textBody))
@@ -65,11 +78,14 @@ struct EnvironmentOfficeBlock: View {
                     .onChange(of: typing) { _, now in if !now { commitNorm() } }
                     .frame(width: 44, height: 28)
                     .hairlineFrame(typing ? Theme.muted : Theme.hairline)
-                hint(normHint)
             }
+            .frame(height: 28)
+            hint(normHint).padding(.top, 5)
 
-            Control.sectionLabel(Strings.officeSettingsCopies).padding(.top, 16).padding(.bottom, 6)
-            hint(Strings.officeSettingsCopiesHint)
+            Control.rowName(Strings.officeSettingsCopies)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 14)
+            hint(Strings.officeSettingsCopiesHint).padding(.top, 5)
             if backups.isEmpty {
                 hint(Strings.officeSettingsNoCopies).padding(.top, 8)
             } else {
@@ -86,9 +102,9 @@ struct EnvironmentOfficeBlock: View {
         .onAppear {
             norm = "\(store.office.dailyNorm)"
             readBackups()
-            otherNorms = Self.normsOf(otherFolders)
+            otherOffices = Self.read(others)
         }
-        .onChange(of: otherFolders) { _, now in otherNorms = Self.normsOf(now) }
+        .onChange(of: others) { _, now in otherOffices = Self.read(now) }
         .onChange(of: store.office.dailyNorm) { _, now in if !typing { norm = "\(now)" } }
     }
 
@@ -109,15 +125,13 @@ struct EnvironmentOfficeBlock: View {
         .hairlineFrame()
     }
 
-    /// "How many cards you take a day here", and with two environments the sum of both norms.
+    /// "How many cards you take a day here", and with other environments the sum of the norms, by
+    /// the same rule the agent tools count it with (OfficeFolders.others, OfficeDisk.readOthers).
     private var normHint: String {
-        let environments = state.environments.environments
-        guard environments.count > 1 else {
-            return Strings.officeSettingsNormHint
-        }
-
-        let both = store.office.dailyNorm + otherNorms
-        return Strings.officeSettingsNormHint + " " + Strings.format(Strings.officeSettingsNormBoth, both)
+        let load = OfficeDay.load(store.office, otherOffices)
+        return load.hasOthers
+            ? Strings.officeSettingsNormHint + " " + Strings.format(Strings.officeSettingsNormBoth, load.bothNorm)
+            : Strings.officeSettingsNormHint
     }
 
     private func hint(_ text: String) -> some View {
@@ -132,7 +146,11 @@ struct EnvironmentOfficeBlock: View {
     /// back as it was.
     private func commitNorm() {
         if let typed = Int(norm.trimmingCharacters(in: .whitespaces)), typed != store.office.dailyNorm {
-            store.change { OfficeDay.setDailyNorm($0, typed) }
+            let result = store.change { OfficeDay.setDailyNorm($0, typed) }
+            if !result.done {
+                // The settings stand outside the scene of the Office, so the trouble is said here.
+                state.note = OfficeLook.refusal(result) ?? store.trouble ?? Strings.officeBusy
+            }
         }
         norm = "\(store.office.dailyNorm)"
     }
@@ -142,11 +160,13 @@ struct EnvironmentOfficeBlock: View {
     private func restorePicked() {
         guard let backup = picked else { return }
         let words = label(backup)
-        store.restore(backup)
+        let restored = store.restore(backup)
         Self.cardCounts.removeAll()
-        picked = nil
+        if restored {
+            picked = nil
+        }
         readBackups()
-        state.note = Strings.format(Strings.officeSettingsRestored, words)
+        state.note = restored ? Strings.format(Strings.officeSettingsRestored, words) : Strings.officeBusy
     }
 
     /// The list of copies and the times they were made: the disk is read here, once per change.
@@ -192,19 +212,19 @@ struct EnvironmentOfficeBlock: View {
         return count
     }
 
-    /// The Office folders of the other environments. Only settings in memory, no disk.
-    private var otherFolders: [String] {
-        state.environments.environments
-            .filter { $0.name != store.environment }
-            .compactMap(\.officeFolder)
+    /// The other environments with an Office, by the rule of the agent tools. Only settings in
+    /// memory, no disk.
+    private var others: [AikoEnvironment] {
+        let settings = state.environments
+        guard let here = settings.environments.first(where: { $0.name == store.environment }) else {
+            return []
+        }
+
+        return OfficeFolders.others(settings, here)
     }
 
-    private static func normsOf(_ folders: [String]) -> Int {
-        folders.map(normOf).reduce(0, +)
-    }
-
-    private static func normOf(_ folder: String) -> Int {
-        (try? OfficeDisk.read(folder, OfficeStore.today))?.office.dailyNorm ?? OfficeData.defaultDailyNorm
+    private static func read(_ others: [AikoEnvironment]) -> [OfficeData] {
+        OfficeDisk.readOthers(others, OfficeStore.today).map(\.office)
     }
 }
 

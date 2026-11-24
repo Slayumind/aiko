@@ -198,7 +198,7 @@ enum OfficeDocumentCheck {
     /// has heard it.
     private static func asAgent(_ folder: String, _ store: OfficeStore, _ change: @escaping (OfficeData) -> OfficeResult) async {
         let before = store.book
-        _ = try? OfficeDisk.change(folder, OfficeStore.today) { book in
+        _ = try? OfficeDisk.change(folder, OfficeStore.today) { book, _ in
             let changed = change(book.office)
             return (OfficeBook(changed.office, book.archive), changed)
         }

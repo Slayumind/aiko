@@ -245,24 +245,31 @@ public static class OfficeDay
     /// Repeating cards whose day has come: a daily one joins Today at the end, a weekly one comes
     /// first in "later this week" (D-507). Each time starts with its checklist open again (D-518).
     /// Only a card out of focus comes back: a card still in focus is this time, not yet done, and
-    /// keeps its ticks, its must mark and its place; its day is only used up, and the next one
-    /// is set when it is done. Arrive is not a person: it acts as the agent, so it could never take
-    /// a must card out of Today.
+    /// keeps its ticks, its must mark and its place. Either way the next day is set at once, so a
+    /// time that was not done comes back on its next day (D-520). Arrive is not a person: it acts
+    /// as the agent, so it could never take a must card out of Today.
     private static OfficeData Arrive(OfficeData office, DateOnly today)
     {
+        // An older Office cleared the day when the card came; such a card gets its next day here.
+        foreach (var lost in office.Cards.Where(c => c.Repeat != CardRepeat.None && c.RepeatsOn is null && c.Status != CardStatus.Done).ToList())
+        {
+            office = OfficeCards.Replace(office, lost with { RepeatsOn = NextRepeat(lost.Repeat, today) }).Office;
+        }
+
         var due = office.Cards
             .Where(c => c.Repeat != CardRepeat.None && c.RepeatsOn is { } on && on <= today && c.Status != CardStatus.Done)
             .OrderBy(c => c.Number)
             .ToList();
         foreach (var card in due)
         {
+            var next = NextRepeat(card.Repeat, today);
             if (card.Focus is not null)
             {
-                office = OfficeCards.Replace(office, card with { RepeatsOn = null }).Office;
+                office = OfficeCards.Replace(office, card with { RepeatsOn = next }).Office;
                 continue;
             }
 
-            var settled = OfficeCards.Replace(office, card with { RepeatsOn = null, Description = Checklist.Reset(card.Description) }).Office;
+            var settled = OfficeCards.Replace(office, card with { RepeatsOn = next, Description = Checklist.Reset(card.Description) }).Office;
             var list = card.Repeat == CardRepeat.Daily ? FocusList.Today : FocusList.Week;
             var first = list == FocusList.Week ? List(settled, FocusList.Week).Where(c => c.Number != card.Number).FirstOrDefault()?.Number : null;
             office = SetFocus(settled, card.Number, list, OfficeActor.Agent, first).Office;

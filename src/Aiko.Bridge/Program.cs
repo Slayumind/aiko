@@ -313,7 +313,7 @@ static string? AnswerOfficeLine(string line, string version, string? session, st
             return OfficeServer.NoOfficeReply(line);
         }
 
-        var input = empty with { Environment = environments.Here.Name, Others = () => ReadOtherOffices(environments.Others, today) };
+        var input = empty with { Environment = environments.Here.Name, Others = () => OfficeDisk.ReadOthers(environments.Others, today) };
         return OfficeDisk.Change(environments.Here.OfficeFolder!, today, (book, spoiled) =>
         {
             // A spoiled file reads as an empty Office: the agent must neither read it nor fill it.
@@ -350,29 +350,6 @@ static string? AnswerOfficeLineSafely(string line, string version, string? sessi
         Console.Error.WriteLine($"Aiko Office: {e.GetType().Name}");
         return OfficeServer.FailedReply(line);
     }
-}
-
-/// The Offices of the other environments, only read: the day plan and the shared norm need them.
-/// A folder that is not there or cannot be read counts as none.
-static IReadOnlyList<DayPlanOffice> ReadOtherOffices(IReadOnlyList<AikoEnvironment> others, DateOnly today)
-{
-    var offices = new List<DayPlanOffice>();
-    foreach (var other in others)
-    {
-        try
-        {
-            if (Directory.Exists(other.OfficeFolder))
-            {
-                offices.Add(new DayPlanOffice(other.Name, OfficeDisk.Read(other.OfficeFolder!, today).Office, Here: false));
-            }
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            // Read as none.
-        }
-    }
-
-    return offices;
 }
 
 /// The Office plugin for the environment of this run, the same way as the persona plugin.

@@ -21,6 +21,13 @@ sealed class OfficeStore : IDisposable
     private string? _readTrouble;
     private string? _changeTrouble;
 
+    /// The texts of the files when the last change failed, by file name: the watch hears the
+    /// window's own half write too, and only a write by someone else clears what the change said.
+    private Dictionary<string, string?>? _failedWith;
+
+    /// Someone else wrote the files after a change failed: the next clean read clears what it said.
+    private bool _writtenSince;
+
     public OfficeStore(AikoEnvironment environment, Dispatcher dispatcher)
     {
         Environment = environment;
@@ -40,8 +47,9 @@ sealed class OfficeStore : IDisposable
     public static DateTimeOffset Now => DateTimeOffset.Now;
 
     /// The Office as it is now, with focus on today. Read once per change. A read that fails keeps
-    /// the Office as it was last read and is tried again on the next look: an empty Office is never
-    /// kept in place of one that could not be read.
+    /// the Office as it was last read, and is tried again after the next change or the next write
+    /// the watch hears, not on every look: an empty Office is never kept in place of one that
+    /// could not be read.
     public OfficeBook Book
     {
         get
@@ -61,7 +69,8 @@ sealed class OfficeStore : IDisposable
 
     /// What went wrong with the files, in words for the screen, or null when all is well: a file
     /// that could not be read, a spoiled file, or the last change that was not written. A change
-    /// that goes through clears what that change said.
+    /// that goes through clears what that change said, and so does a clean read after someone else
+    /// wrote the files.
     public string? Trouble
     {
         get
@@ -81,8 +90,8 @@ sealed class OfficeStore : IDisposable
 
         Directory.CreateDirectory(Folder);
         _watcher = new JsonFolderWatcher(Folder);
-        _watcher.Written += (_, _) => _dispatcher.BeginInvoke(Reload);
-        _watcher.Removed += _ => _dispatcher.BeginInvoke(Reload);
+        _watcher.Written += (name, text) => _dispatcher.BeginInvoke(() => Heard(name, text));
+        _watcher.Removed += name => _dispatcher.BeginInvoke(() => Heard(name, null));
         _watcher.Start();
     }
 
@@ -114,6 +123,7 @@ sealed class OfficeStore : IDisposable
             return true;
         });
         _changeTrouble = done ? null : Strings.OfficeBusy;
+        RememberFailure();
         Reload();
         return done;
     }
@@ -130,11 +140,37 @@ sealed class OfficeStore : IDisposable
         Changed?.Invoke();
     }
 
+    /// The watch heard a file. A text other than the one the failed change left is a write by
+    /// someone else (an agent, or the person in another window).
+    internal void Heard(string name, string? text)
+    {
+        if (_changeTrouble is not null && !(_failedWith?.TryGetValue(name, out var left) == true && left == text))
+        {
+            _writtenSince = true;
+        }
+
+        Reload();
+    }
+
+    /// Keeps the texts of the files as the failed change left them, or forgets them after a
+    /// change that went through.
+    private void RememberFailure()
+    {
+        _writtenSince = false;
+        _failedWith = _changeTrouble is null ? null : new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase)
+        {
+            [OfficeFile.OfficeName] = JsonFolderWatcher.ReadText(OfficeFolders.OfficePath(ThisComputer.Platform, Folder)),
+            [OfficeFile.ArchiveName] = JsonFolderWatcher.ReadText(OfficeFolders.ArchivePath(ThisComputer.Platform, Folder)),
+        };
+    }
+
     private static OfficeBook Empty => new(OfficeData.Empty, OfficeArchive.Empty);
 
     private void Read()
     {
+        // A failed read is fresh too: the next change or write the watch hears reads again.
         var book = OfficeDisk.TryRead(Folder, Today, out _readTrouble);
+        _fresh = true;
         if (book is null)
         {
             Log.Write("office: could not read");
@@ -142,7 +178,12 @@ sealed class OfficeStore : IDisposable
         }
 
         _copy = book;
-        _fresh = true;
+        if (_writtenSince && _readTrouble is null)
+        {
+            _changeTrouble = null;
+            _failedWith = null;
+            _writtenSince = false;
+        }
     }
 
     /// One change under the gate of the Office (OfficeDisk.TryChange). Null when it was not made.
@@ -155,6 +196,7 @@ sealed class OfficeStore : IDisposable
             Log.Write("office: a change was not made");
         }
 
+        RememberFailure();
         Reload();
         return result;
     }

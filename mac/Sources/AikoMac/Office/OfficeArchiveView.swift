@@ -19,13 +19,20 @@ final class OfficeArchiveModel: ObservableObject {
 
     var store: OfficeStore? { scene?.store }
 
+    /// Brings a card back from the archive. A card that is in the Office already (a move that
+    /// stopped halfway left it in both files) only leaves the archive, so its window opens: the
+    /// person sees where it is.
     func restore(_ card: OfficeCard) {
-        store?.changeBook { OfficeArchiving.restore($0, card.number) }
+        guard let scene else { return }
+        let there = scene.store.office.findCard(card.number) != nil
+        if scene.changeBook({ OfficeArchiving.restore($0, card.number) }).done && there {
+            scene.openCard(card.number)
+        }
     }
 
     func delete(_ card: OfficeCard) {
         asked = nil
-        store?.changeBook { OfficeArchiving.delete($0, card.number, .owner) }
+        scene?.changeBook { OfficeArchiving.delete($0, card.number, .owner) }
     }
 
     func escape() -> Bool {

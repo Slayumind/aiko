@@ -31,7 +31,7 @@ final class OfficeFocusModel: ObservableObject {
         self.scene = scene
         drag.dropped = { [weak self] number, column, before in
             self?.frozen = nil
-            self?.scene?.store.change { OfficeDay.setFocus($0, number, Self.lists[column], before: before, actor: .owner) }
+            self?.scene?.change { OfficeDay.setFocus($0, number, Self.lists[column], before: before, actor: .owner) }
         }
     }
 
@@ -58,25 +58,19 @@ final class OfficeFocusModel: ObservableObject {
         }
 
         let folders = store.map(Self.otherOffices) ?? []
-        let others = folders.compactMap { folder -> OfficeData? in
-            do {
-                return try OfficeDisk.read(folder, OfficeStore.today).office
-            } catch {
-                Log.write("office focus: \(error)")
-                return nil
-            }
-        }
+        // The rule the agent tools count by (OfficeDisk.readOthers): a missing or unreadable Office counts as none.
+        let others = folders.compactMap { OfficeDisk.readOther($0, OfficeStore.today) }
         let fresh = OfficeDay.load(office, others)
         load = (office, fresh)
         return fresh
     }
 
     func setMust(_ number: Int, _ must: Bool) {
-        store?.change { OfficeDay.setMust($0, number, must, .owner) }
+        scene?.change { OfficeDay.setMust($0, number, must, .owner) }
     }
 
     func closeDay() {
-        store?.change { OfficeResult(OfficeDay.closeDay($0)) }
+        scene?.change { OfficeResult(OfficeDay.closeDay($0)) }
     }
 
     /// Today: the cards grouped by release or goal; a group comes where its first card stands, so

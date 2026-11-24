@@ -38,14 +38,23 @@ enum OfficeLook {
     }
 
     /// Why a change was refused, in words, or nil when the window has nothing to say about it.
-    /// goal says the words of an area: a goal is reached, not shipped.
+    /// goal says the words of an area: a goal is reached, not shipped. Busy is not said here: the
+    /// scene says what is wrong with the files over every screen (OfficeStore.trouble), and a
+    /// screen that said it too would say it twice.
     static func refusal(_ result: OfficeResult, goal: Bool = false) -> String? {
         switch result.refusal {
         case .openChecklist: return Strings.format(Strings.officeDoneRefused, result.count)
         case .openCriteria: return Strings.format(goal ? Strings.officeReachRefused : Strings.officeShipRefused, result.count)
-        case .busy: return Strings.officeBusy
+        case .shipped: return goal ? Strings.officeReachedNoChange : Strings.officeShippedNoChange
+        case .doneCard: return Strings.officeDoneNoFocus
+        case .notFound: return Strings.officeGone
         default: return nil
         }
+    }
+
+    /// The same words for a change that moves cards between the Office and its archive.
+    static func refusal(_ result: OfficeBookResult) -> String? {
+        refusal(OfficeResult(result.book.office, refusal: result.refusal))
     }
 
     /// The height of a line of text of this size on Windows: WPF lays Geist Mono in lines of 1.3
