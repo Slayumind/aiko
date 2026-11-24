@@ -1,0 +1,1003 @@
+import Foundation
+
+/// What one tool call gave: the text for the model, whether it is a refusal or an error, and the
+/// Office after it. Changed is false for a call that gave back the book it got, as on Windows,
+/// where the server compares the two books by reference.
+public struct OfficeToolOutcome: Sendable, Equatable {
+    public let text: String
+    public let isError: Bool
+    public let book: OfficeBook
+    public let changed: Bool
+
+    public init(_ text: String, isError: Bool, book: OfficeBook, changed: Bool) {
+        self.text = text
+        self.isError = isError
+        self.book = book
+        self.changed = changed
+    }
+}
+
+/// The arguments of a tool call. Numbers may come as numbers or as text ("3", "#3"), and a list
+/// may come as one string: the model is not always exact, and a refusal for the form helps nobody.
+public struct OfficeArgs: Sendable {
+    public let object: JsonObject?
+
+    public init(_ object: JsonObject?) {
+        self.object = object
+    }
+
+    /// The text of a key when it has more than white space in it, as it was given.
+    public func text(_ name: String) -> String? {
+        guard let text = McpWire.text(object, name), !text.isBlankText else { return nil }
+        return text
+    }
+
+    public func flag(_ name: String) -> Bool {
+        McpWire.flag(object, name) == true
+    }
+
+    public func maybeFlag(_ name: String) -> Bool? {
+        McpWire.flag(object, name)
+    }
+
+    public func number(_ name: String) -> Int? {
+        guard let node = object?[name] else {
+            return nil
+        }
+
+        if case .string(let text) = node {
+            return String(text.trimmedText.drop { $0 == "#" }).integerValue
+        }
+
+        return node.int64Value.flatMap { Int32(exactly: $0) }.map(Int.init)
+    }
+
+    public func list(_ name: String) -> [String] {
+        switch object?[name] {
+        case .string(let text)?:
+            return [text]
+        case .array(let items)?:
+            return items
+                .compactMap { item -> String? in
+                    switch item {
+                    case .string(let text): return text
+                    case .number(let text): return text
+                    default: return nil
+                    }
+                }
+                .filter { !$0.isBlankText }
+        default:
+            return []
+        }
+    }
+
+    /// The owner's word (D-469): the agent says the owner asked for this change in so many words.
+    public var actor: OfficeActor {
+        flag("ownerAsked") ? .agentOnRequest : .agent
+    }
+}
+
+/// The Office tools. Each reads its arguments, calls the Office core and says the result in plain
+/// words. No rule is decided here: a refusal always comes from the core (D-469).
+public enum OfficeTools {
+    public static let author = "agent"
+    public static let defaultLimit = 40
+
+    public static func call(_ tool: String?, _ arguments: JsonObject?, _ input: OfficeServerInput) -> OfficeToolOutcome {
+        let args = OfficeArgs(arguments)
+        switch tool {
+        case OfficeToolList.decks: return decks(input)
+        case OfficeToolList.list: return list(input, args)
+        case OfficeToolList.show: return show(input, args)
+        case OfficeToolList.focus: return focus(input, args)
+        case OfficeToolList.release: return release(input, args)
+        case OfficeToolList.roadmap: return roadmap(input, args)
+        case OfficeToolList.add: return add(input, args)
+        case OfficeToolList.edit: return edit(input, args)
+        case OfficeToolList.status: return status(input, args)
+        case OfficeToolList.check: return check(input, args)
+        case OfficeToolList.comment: return comment(input, args)
+        case OfficeToolList.focusSet: return focusSet(input, args)
+        case OfficeToolList.tickCriterion: return tickCriterion(input, args)
+        case OfficeToolList.releaseAdd: return releaseAdd(input, args)
+        case OfficeToolList.releaseEdit: return releaseEdit(input, args)
+        case OfficeToolList.setRelease: return setRelease(input, args)
+        case OfficeToolList.releasePlan: return releasePlan(input, args)
+        case OfficeToolList.ship: return ship(input, args)
+        case OfficeToolList.archive: return archive(input, args)
+        case OfficeToolList.delete: return delete(input, args)
+        case OfficeToolList.planDay: return planDay(input, args)
+        case OfficeToolList.sessionLink: return sessionLink(input, args)
+        case OfficeToolList.sessionNext: return sessionNext(input, args)
+        case OfficeToolList.sessionUnlink: return sessionUnlink(input)
+        default: return fail(input, "Unknown tool \(tool ?? "").")
+        }
+    }
+
+    // ---- reading ----
+
+    private static func decks(_ input: OfficeServerInput) -> OfficeToolOutcome {
+        let office = input.book.office
+        let here = OfficeRefs.deckOfFolder(office, input.folder)
+        let text = OfficeLines()
+        if office.decks.isEmpty {
+            text.line("The Office has no decks yet. Cards without a deck go to the inbox.")
+        }
+
+        for deck in office.decks {
+            let open = office.cards.filter { $0.deck == deck.code && $0.status != .done }.count
+            let today = office.cards.filter { $0.deck == deck.code && $0.focus?.list == .today }.count
+            let kind = deck.kind == .area ? "area" : "product"
+            let mark = deck == here ? " · the deck of this folder" : ""
+            text.line("\(deck.code) · \(deck.name) · \(kind) · \(open) open, \(today) in Today\(mark)")
+            if !deck.folders.isEmpty {
+                text.line("  folders: " + deck.folders.joined(separator: "; "))
+            }
+        }
+
+        let inbox = office.cards.filter { $0.deck == nil && $0.status != .done }.count
+        if inbox > 0 {
+            text.line("Inbox: \(inbox) open cards without a deck.")
+        }
+
+        return say(input, text.text)
+    }
+
+    private static func list(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+        let office = input.book.office
+        var cards = office.cards
+
+        if let deck = args.text("deck") {
+            if deck.trimmedText.sameIgnoringCase("inbox") {
+                cards = cards.filter { $0.deck == nil }
+            } else if let named = office.findDeck(deck) {
+                cards = cards.filter { $0.deck == named.code }
+            } else {
+                return noDeck(input, deck)
+            }
+        }
+
+        let status = args.text("status")?.trimmedText.lowercased() ?? "open"
+        if status == "open" {
+            cards = cards.filter { $0.status != .done }
+        } else if let wanted = parseStatus(status) {
+            cards = cards.filter { $0.status == wanted }
+        } else if status != "all" {
+            return fail(input, "Unknown status \(status). Use open, Backlog, Todo, Done or all.")
+        }
+
+        if let release = args.number("release") {
+            cards = cards.filter { $0.release == release }
+        }
+
+        if let focus = args.text("focus") {
+            let key = focus.trimmedText.lowercased()
+            if key == "any" {
+                cards = cards.filter { $0.focus != nil }
+            } else if let list = parseList(key) {
+                cards = cards.filter { $0.focus?.list == list }
+            } else {
+                return fail(input, "Unknown focus \(focus). Use today, tomorrow, week or any.")
+            }
+        }
+
+        if let query = args.text("query")?.trimmedText {
+            cards = cards.filter { contains($0.title, query) || contains($0.description, query) }
+        }
+
+        let found = cards.stableSorted { listOrder($0) < listOrder($1) }
+        if found.isEmpty {
+            return say(input, "No cards match.")
+        }
+
+        let limit = min(max(args.number("limit") ?? defaultLimit, 1), 500)
+        let text = OfficeLines("\(found.count) card\(found.count == 1 ? "" : "s"):\n")
+        for card in found.prefix(limit) {
+            text.line(OfficeWords.cardLine(office, card, input.session))
+        }
+
+        if found.count > limit {
+            text.line("… and \(found.count - limit) more. Narrow the filter or raise the limit.")
+        }
+
+        return say(input, text.text)
+    }
+
+    private static func show(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+        let references = refs(args)
+        if references.isEmpty {
+            return fail(input, "Name at least one card in refs.")
+        }
+
+        let office = input.book.office
+        let parts = references.map { reference in
+            OfficeRefs.find(office, reference).map { OfficeWords.cardDetails(office, $0, input.session) }
+                ?? OfficeWords.refusal(.notFound, what: reference)
+        }
+        let allMissing = references.allSatisfy { OfficeRefs.find(office, $0) == nil }
+        return OfficeToolOutcome(parts.joined(separator: "\n\n---\n\n"), isError: allMissing, book: input.book, changed: false)
+    }
+
+    private static func focus(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+        let office = input.book.office
+        var deck: String?
+        if let wanted = args.text("deck") {
+            guard let found = office.findDeck(wanted) else {
+                return noDeck(input, wanted)
+            }
+
+            deck = found.code
+        }
+
+        let text = OfficeLines(normLine(input, office)).line()
+        for list in FocusList.allCases {
+            let cards = OfficeDay.list(office, list).filter { deck == nil || $0.deck == deck }
+            text.line().line("\(OfficeWords.list(list)) (\(cards.count)):")
+            if cards.isEmpty {
+                text.line("  (empty)")
+            }
+
+            for card in cards {
+                text.line("  " + OfficeWords.cardLine(office, card, input.session))
+            }
+        }
+
+        if OfficeDay.list(office, .today).isEmpty {
+            text.line().line("Today is empty. Ask the owner what to take into it, or offer to plan the day (office_plan_day).")
+        }
+
+        return say(input, text.text)
+    }
+
+    private static func release(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+        let office = input.book.office
+        guard let number = args.number("release"), let release = office.findRelease(number) else {
+            return fail(input, OfficeWords.refusal(.notFound, what: "release " + numberText(args.number("release"))))
+        }
+
+        return say(input, OfficeWords.releaseDetails(office, release, input.today, input.session))
+    }
+
+    private static func roadmap(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+        let office = input.book.office
+        let wanted = args.text("deck")
+        let found = if let wanted { office.findDeck(wanted) } else { OfficeRefs.deckOfFolder(office, input.folder) }
+        guard let deck = found else {
+            if let wanted {
+                return noDeck(input, wanted)
+            }
+
+            return fail(input, "Name a deck: this folder belongs to none. Decks: " + deckCodes(office) + ".")
+        }
+
+        let text = OfficeLines("Roadmap of \(deck.code) · \(deck.name)\n")
+        for column in RoadmapColumn.allCases {
+            let releases = OfficeReleases.column(office, column, input.today, deck: deck.code)
+            text.line().line("\(OfficeWords.column(column)) (\(releases.count)):")
+            if releases.isEmpty {
+                text.line("  (empty)")
+            }
+
+            for release in releases {
+                let (done, all) = OfficeReleases.progress(office, release.number)
+                let overdue = OfficeReleases.isOverdue(release, input.today) ? " · overdue, promised for \(release.month ?? "")" : ""
+                let ticked = release.criteria.filter(\.done).count
+                text.line("  #\(release.number) \(release.name) · \(done) of \(all) cards done · criteria \(ticked) of \(release.criteria.count)\(overdue)")
+            }
+        }
+
+        return say(input, text.text)
+    }
+
+    // ---- cards ----
+
+    private static func add(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+        let office = input.book.office
+        let title = args.text("title") ?? ""
+        let named = args.text("deck")
+
+        // "inbox" names the cards without a deck, as office_list reads it.
+        let inbox = named?.trimmedText.sameIgnoringCase("inbox") == true
+        if let named, !inbox, office.findDeck(named) == nil {
+            return noDeck(input, named)
+        }
+
+        let deck = inbox ? nil : named.map { office.findDeck($0)!.code } ?? OfficeRefs.deckOfFolder(office, input.folder)?.code
+        guard let type = parseType(args.text("type")) else {
+            return fail(input, "Unknown type. Use task, debt, idea or blocker.")
+        }
+
+        guard let status = parseStatus(args.text("status") ?? "Backlog"), status != .done else {
+            return fail(input, "A new card goes to Backlog or To do. Add it, finish the work, then mark it done with office_status.")
+        }
+
+        guard let repeats = parseRepeat(args.text("repeat")) else {
+            return fail(input, "Unknown repeat. Use none, daily or weekly.")
+        }
+
+        let description = args.list("checklist").reduce(args.text("description") ?? "", Checklist.add)
+        var result = OfficeCards.add(
+            office, deck, title, input.now, args.actor,
+            description: description, type: type, status: status, release: args.number("release"))
+        if !result.done {
+            return refused(input, result, "release " + numberText(args.number("release")))
+        }
+
+        let number = result.number!
+        if repeats != .none {
+            result = OfficeDay.setRepeat(result.office, number, repeats, input.today)
+        }
+
+        let card = result.office.findCard(number)!
+        let text = OfficeLines("Added \(OfficeWords.cardLine(result.office, card, input.session)).")
+        if named == nil || inbox {
+            if inbox {
+                text.append(" It went to the inbox.")
+            } else if let deck {
+                text.append(" It went to \(deck), the deck of this folder.")
+            } else {
+                text.append(" It went to the inbox: no deck was named and this folder belongs to no deck.")
+            }
+        }
+
+        appendWarnings(text, OfficeText.title(title), card.title.unitCount)
+        appendWarnings(text, OfficeText.description(card.description, card.type))
+        return changed(input, result.office, text.text)
+    }
+
+    private static func edit(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+        guard let card = findCard(input, args) else {
+            return cardNotFound(input, args)
+        }
+
+        let title = args.text("title")
+        let description = McpWire.text(args.object, "description")
+        let typeText = args.text("type")
+        let repeatText = args.text("repeat")
+        if title == nil && description == nil && typeText == nil && repeatText == nil {
+            return fail(input, "Nothing to change: give a title, a description, a type or a repeat.")
+        }
+
+        if let repeatText, parseRepeat(repeatText) == nil {
+            return fail(input, "Unknown repeat. Use none, daily or weekly.")
+        }
+
+        var type: CardType?
+        if let typeText {
+            guard let parsed = parseType(typeText) else {
+                return fail(input, "Unknown type. Use task, debt, idea or blocker.")
+            }
+
+            type = parsed
+        }
+
+        var result = title == nil && description == nil && type == nil
+            ? OfficeResult(input.book.office, number: card.number)
+            : OfficeCards.edit(input.book.office, card.number, title: title, description: description, type: type)
+        if result.done, let repeatText {
+            result = OfficeDay.setRepeat(result.office, card.number, parseRepeat(repeatText)!, input.today)
+        }
+
+        if !result.done {
+            return refused(input, result, OfficeRefs.of(card))
+        }
+
+        let after = result.office.findCard(card.number)!
+        let text = OfficeLines("Changed \(OfficeWords.cardLine(result.office, after, input.session)).")
+        if let title {
+            appendWarnings(text, OfficeText.title(title), after.title.unitCount)
+        }
+
+        if description != nil || type != nil {
+            appendWarnings(text, OfficeText.description(after.description, after.type))
+        }
+
+        return changed(input, result.office, text.text)
+    }
+
+    private static func status(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+        guard let card = findCard(input, args) else {
+            return cardNotFound(input, args)
+        }
+
+        guard let status = parseStatus(args.text("status")) else {
+            return fail(input, "Unknown status. Use Backlog, Todo or Done.")
+        }
+
+        let result = OfficeCards.place(input.book.office, card.number, status, input.now)
+        if !result.done {
+            return refused(input, result, OfficeRefs.of(card))
+        }
+
+        let office = result.office
+        let text = OfficeLines("\(OfficeRefs.of(card)) is \(OfficeWords.status(status)) now.")
+        if status == .done, let number = card.release, let release = office.findRelease(number) {
+            let (done, all) = OfficeReleases.progress(office, number)
+            text.append(" \(OfficeWords.release(office, release)): \(done) of \(all) cards done.")
+            if done == all {
+                text.append(" All its cards are done: offer the owner to go through the criteria (office_release \(number)). Only he ships it.")
+            } else if let session = input.session, OfficeSessions.of(office, session)?.release == number {
+                text.append(" Take the next card with office_session_next.")
+            }
+        }
+
+        return changed(input, office, text.text)
+    }
+
+    private static func check(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+        guard let card = findCard(input, args) else {
+            return cardNotFound(input, args)
+        }
+
+        let office = input.book.office
+        let action = args.text("action")?.trimmedText.lowercased()
+        let result: OfficeResult
+        switch action {
+        case "add":
+            guard let text = args.text("text") else {
+                return fail(input, "Give the text of the new item.")
+            }
+
+            result = OfficeCards.addChecklistItem(office, card.number, text)
+        case "tick", "untick", "remove":
+            let count = Checklist.items(card.description).count
+            guard let item = args.number("item"), item >= 1, item <= count else {
+                return fail(input, count == 0
+                    ? "\(OfficeRefs.of(card)) has no checklist."
+                    : "Give an item number from 1 to \(count), as office_show numbers them.")
+            }
+
+            result = action == "remove"
+                ? OfficeCards.removeChecklistItem(office, card.number, item - 1)
+                : OfficeCards.setChecklistItem(office, card.number, item - 1, action == "tick")
+        default:
+            return fail(input, "Unknown action. Use tick, untick, add or remove.")
+        }
+
+        return result.done
+            ? changed(input, result.office, OfficeWords.checklistText(result.office.findCard(card.number)!))
+            : refused(input, result, OfficeRefs.of(card))
+    }
+
+    private static func comment(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+        guard let card = findCard(input, args) else {
+            return cardNotFound(input, args)
+        }
+
+        let body = args.text("body") ?? ""
+        let result = OfficeCards.comment(input.book.office, card.number, body, author, input.now)
+        if !result.done {
+            return refused(input, result, OfficeRefs.of(card))
+        }
+
+        let text = OfficeLines("Comment written on \(OfficeRefs.of(card)).")
+        appendWarnings(text, OfficeText.comment(body))
+        return changed(input, result.office, text.text)
+    }
+
+    private static func focusSet(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+        let key = args.text("list")?.trimmedText.lowercased()
+        let list = parseList(key)
+        if list == nil && key != "clear" {
+            return fail(input, "Unknown list. Use today, tomorrow, week or clear.")
+        }
+
+        let references = refs(args)
+        if references.isEmpty {
+            return fail(input, "Name at least one card in refs.")
+        }
+
+        var office = input.book.office
+        var done: [String] = []
+        var problems: [String] = []
+        for reference in references {
+            guard let card = OfficeRefs.find(office, reference) else {
+                problems.append(OfficeWords.refusal(.notFound, what: reference))
+                continue
+            }
+
+            let result = list.map { OfficeDay.setFocus(office, card.number, $0) } ?? OfficeDay.clearFocus(office, card.number)
+            if result.done {
+                office = result.office
+                done.append(OfficeRefs.of(card))
+            } else {
+                problems.append("\(OfficeRefs.of(card)): \(OfficeWords.refusal(result.refusal!))")
+            }
+        }
+
+        let text = OfficeLines()
+        if !done.isEmpty {
+            text.append(list.map { "Put into \(OfficeWords.list($0)): " } ?? "Taken out of focus: ")
+                .append(done.joined(separator: ", "))
+                .line(".")
+        }
+
+        for problem in problems {
+            text.line(problem)
+        }
+
+        if list == .today && !done.isEmpty {
+            text.append(normLine(input, office))
+        }
+
+        return done.isEmpty ? fail(input, text.text) : changed(input, office, text.text)
+    }
+
+    // ---- releases ----
+
+    private static func tickCriterion(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+        let number = args.number("release") ?? 0
+        let criterion = args.number("criterion") ?? 0
+        let done = args.maybeFlag("done") ?? true
+        let result = OfficeReleases.tick(input.book.office, number, criterion, done, args.actor)
+        return result.done
+            ? changed(input, result.office, "Criterion \(criterion) of release #\(number) is \(done ? "ticked" : "not ticked") now.")
+            : refused(input, result, "criterion \(criterion) of release #\(number)")
+    }
+
+    private static func releaseAdd(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+        let deck = args.text("deck") ?? ""
+        let name = args.text("name") ?? ""
+        let result = OfficeReleases.add(input.book.office, deck, name, args.text("goal") ?? "", args.list("criteria"), args.actor)
+        if !result.done {
+            return refused(input, result, "deck " + deck)
+        }
+
+        let release = result.office.findRelease(result.number!)!
+        let text = OfficeLines("Made \(OfficeWords.release(result.office, release)) in deck \(release.deck). It stands in Later on the roadmap.")
+        appendWarnings(text, OfficeText.title(name), release.name.unitCount)
+        appendWarnings(text, OfficeText.criteria(release.criteria.map(\.text)), release.criteria.count)
+        return changed(input, result.office, text.text)
+    }
+
+    private static func releaseEdit(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+        let number = args.number("release") ?? 0
+        let actor = args.actor
+        let name = args.text("name")
+        let goal = McpWire.text(args.object, "goal")
+        let added = args.list("addCriteria")
+        let removed = args.list("removeCriteria")
+        let reworded = args.number("criterion")
+        let newWords = args.text("criterionText")
+        if name == nil && goal == nil && added.isEmpty && removed.isEmpty && reworded == nil {
+            return fail(input, "Nothing to change: give a name, a goal or criteria.")
+        }
+
+        if reworded != nil && newWords == nil {
+            return fail(input, "Give the new words of the criterion in criterionText.")
+        }
+
+        // One change after another; any refusal leaves the release as it was.
+        var steps: [(OfficeData) -> OfficeResult] = []
+        if name != nil || goal != nil {
+            steps.append { OfficeReleases.edit($0, number, actor, name: name, goal: goal) }
+        }
+
+        steps += added.map { text in { OfficeReleases.addCriterion($0, number, text, actor) } }
+        if let reworded, let newWords {
+            steps.append { OfficeReleases.editCriterion($0, number, reworded, newWords, actor) }
+        }
+
+        for item in removed {
+            guard let criterion = item.integerValue else {
+                return fail(input, "Criterion ids are numbers; \(item) is not one.")
+            }
+
+            steps.append { OfficeReleases.removeCriterion($0, number, criterion, actor) }
+        }
+
+        var office = input.book.office
+        for step in steps {
+            let result = step(office)
+            if !result.done {
+                return refused(input, result, "release \(number)")
+            }
+
+            office = result.office
+        }
+
+        let text = OfficeLines("Changed.\n").append(OfficeWords.releaseDetails(office, office.findRelease(number)!, input.today, input.session))
+        if let name {
+            appendWarnings(text, OfficeText.title(name), name.trimmedText.unitCount)
+        }
+
+        if !added.isEmpty || !removed.isEmpty || reworded != nil {
+            let criteria = office.findRelease(number)!.criteria
+            appendWarnings(text, OfficeText.criteria(criteria.map(\.text)), criteria.count)
+        }
+
+        return changed(input, office, text.text)
+    }
+
+    private static func setRelease(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+        let references = refs(args)
+        if references.isEmpty {
+            return fail(input, "Name at least one card in refs.")
+        }
+
+        guard let wanted = args.number("release"), wanted >= 0 else {
+            return fail(input, "Give the release number, or 0 to take the cards out.")
+        }
+
+        let release = wanted == 0 ? nil : wanted
+        var office = input.book.office
+        for reference in references {
+            guard let card = OfficeRefs.find(office, reference) else {
+                return fail(input, OfficeWords.refusal(.notFound, what: reference))
+            }
+
+            let result = OfficeCards.setRelease(office, card.number, release, args.actor)
+            if !result.done {
+                return refused(input, result, release.map { "release \($0)" } ?? OfficeRefs.of(card))
+            }
+
+            office = result.office
+        }
+
+        let names = references.joined(separator: ", ")
+        return changed(input, office, release.map { "Put into \(OfficeWords.release(office, office.findRelease($0)!)): \(names)." }
+            ?? "Taken out of their releases: \(names).")
+    }
+
+    private static func releasePlan(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+        let column: RoadmapColumn
+        switch args.text("column")?.trimmedText.lowercased() {
+        case "this_month": column = .thisMonth
+        case "next_month": column = .nextMonth
+        case "later": column = .later
+        default: return fail(input, "Unknown column. Use this_month, next_month or later.")
+        }
+
+        let number = args.number("release") ?? 0
+        let result = OfficeReleases.plan(input.book.office, number, column, input.today, args.actor)
+        return result.done
+            ? changed(input, result.office, "Release #\(number) stands in \(OfficeWords.column(column)) now.")
+            : refused(input, result, "release \(number)")
+    }
+
+    /// The core refuses the agent always: shipping is the owner's, in the window (D-497).
+    private static func ship(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+        let number = args.number("release") ?? 0
+        let result = OfficeReleases.ship(input.book.office, number, input.now, .agentOnRequest)
+        return result.refusal == .ownerOnly
+            ? fail(input, "Refused: only the owner ships a release or marks a goal reached, in the Aiko window. Go through the criteria with him (office_release), then tell him it is ready.")
+            : refused(input, result, "release \(number)")
+    }
+
+    // ---- archive and delete ----
+
+    private static func archive(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+        let references = refs(args)
+        let cards = references.map { OfficeRefs.find(input.book.office, $0) }
+        if references.isEmpty || cards.contains(where: { $0 == nil }) {
+            let missing = zip(references, cards).filter { $0.1 == nil }.map(\.0)
+            return fail(input, OfficeWords.refusal(.notFound, what: missing.joined(separator: ", ")))
+        }
+
+        let found = cards.compactMap { $0 }
+        let result = OfficeArchiving.archive(input.book, found.map(\.number), input.now, args.actor)
+        guard result.done else {
+            return fail(input, OfficeWords.refusal(result.refusal!))
+        }
+
+        let names = found.map(OfficeRefs.of).joined(separator: ", ")
+        return OfficeToolOutcome(
+            "Archived: \(names). The owner can bring them back from the archive in the window.",
+            isError: false, book: result.book, changed: true)
+    }
+
+    private static func delete(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+        guard let card = findCard(input, args) else {
+            return cardNotFound(input, args)
+        }
+
+        let result = OfficeCards.delete(input.book.office, card.number, args.actor)
+        return result.done
+            ? changed(input, result.office, "Deleted \(OfficeRefs.of(card)) · \(card.title).")
+            : refused(input, result, OfficeRefs.of(card))
+    }
+
+    // ---- the day ----
+
+    private static func planDay(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+        if args.flag("apply") {
+            return applyDay(input, args)
+        }
+
+        var offices = [DayPlanOffice(input.environment, input.book.office, here: true)]
+        if let other = input.other?() {
+            offices.append(DayPlanOffice(other.environment, other.office, here: false))
+        }
+
+        let plan = OfficeDayPlan.propose(offices, input.today)
+        let text = OfficeLines(
+            "Daily norm of \(offices.count > 1 ? "both environments" : "this environment"): \(plan.norm). Today holds \(plan.taken). Free: \(plan.free).\n")
+        if plan.free == 0 {
+            return say(input, text.append("Today is full. Ask the owner what to move out if he wants to take more.").text)
+        }
+
+        if plan.picks.isEmpty {
+            return say(input, text.append("Nothing is ready to propose: no card in Later this week or To do is free. Ask the owner what to take.").text)
+        }
+
+        text.line("Proposal for Today:")
+        for pick in plan.picks {
+            let source = offices.first { $0.environment == pick.environment }!.office
+            let place = pick.here ? "" : " · in the environment \(pick.environment), take it in a session there"
+            text.line("  \(OfficeWords.cardLine(source, pick.card)) · \(reason(pick.reason))\(place)")
+        }
+
+        text.append("Show this to the owner. After he agrees, call office_plan_day with apply: true and the refs he took from this environment.")
+        return say(input, text.text)
+    }
+
+    private static func applyDay(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+        let references = refs(args)
+        if references.isEmpty {
+            return fail(input, "With apply: true, give the refs the owner took. Nothing changed.")
+        }
+
+        var office = input.book.office
+        let missing = references.filter { OfficeRefs.find(office, $0) == nil }
+        if !missing.isEmpty {
+            return fail(input, "Not in the Office of this environment: \(missing.joined(separator: ", ")). Take those in a session of their environment. Nothing changed.")
+        }
+
+        for reference in references {
+            let result = OfficeDay.setFocus(office, OfficeRefs.find(office, reference)!.number, .today)
+            if !result.done {
+                return fail(input, "\(reference): \(OfficeWords.refusal(result.refusal!)) Nothing changed.")
+            }
+
+            office = result.office
+        }
+
+        return changed(input, office, "Put into Today: \(references.joined(separator: ", ")).\n\(normLine(input, office))")
+    }
+
+    // ---- the session ----
+
+    private static func sessionLink(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+        guard let session = input.session else {
+            return noSession(input)
+        }
+
+        let office = input.book.office
+        var result: OfficeResult
+        if let reference = args.text("ref") {
+            guard let card = OfficeRefs.find(office, reference) else {
+                return fail(input, OfficeWords.refusal(.notFound, what: reference))
+            }
+
+            if card.deck == nil {
+                return fail(input, "\(OfficeRefs.of(card)) is in the inbox. Put it into a deck first (ask the owner which one).")
+            }
+
+            result = OfficeSessions.linkToCard(office, session, card.number, input.now)
+            if !result.done {
+                return refused(input, result, OfficeRefs.of(card))
+            }
+        } else if let number = args.number("release") {
+            result = OfficeSessions.linkToRelease(office, session, number, input.now)
+            if !result.done {
+                return refused(input, result, "release \(number)")
+            }
+
+            if let next = OfficeSessions.nextCard(result.office, number, session) {
+                result = OfficeSessions.take(result.office, session, next.number)
+            }
+        } else {
+            return fail(input, "Give a release or a card ref to link this session to.")
+        }
+
+        return changed(input, result.office, linkText(result.office, session))
+    }
+
+    private static func sessionNext(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+        guard let session = input.session else {
+            return noSession(input)
+        }
+
+        let office = input.book.office
+        guard let link = OfficeSessions.of(office, session) else {
+            return fail(input, "This session is not linked. Link it with office_session_link first.")
+        }
+
+        guard let release = link.release else {
+            let current = link.card.flatMap { office.findCard($0) }.map(OfficeRefs.of) ?? "a card"
+            return fail(input, "This session works on \(current), a card without a release. Link it to a release or another card to go on.")
+        }
+
+        let leaving = link.card.flatMap { office.findCard($0) }.flatMap { $0.status == .done ? nil : $0 }
+        let next: OfficeCard?
+        if let reference = args.text("ref") {
+            guard let named = OfficeRefs.find(office, reference) else {
+                return fail(input, OfficeWords.refusal(.notFound, what: reference))
+            }
+
+            next = named
+        } else {
+            next = OfficeSessions.nextCard(office, release, session, skip: args.flag("other") ? link.card : nil)
+        }
+
+        guard let next else {
+            let (done, all) = OfficeReleases.progress(office, release)
+            return say(input, done == all
+                ? "All \(all) cards of release #\(release) are done. Offer the owner to go through the criteria (office_release \(release)). Only he ships it."
+                : "No other card is free: the open cards of the release are held by other sessions.")
+        }
+
+        let result = OfficeSessions.take(office, session, next.number)
+        if !result.done {
+            return result.refusal == .otherDeck
+                ? fail(input, "\(OfficeRefs.of(next)) is not in release #\(release), the release of this session.")
+                : refused(input, result, OfficeRefs.of(next))
+        }
+
+        let line = OfficeWords.cardLine(result.office, next, session)
+        let text = OfficeLines(next.number == leaving?.number ? "Go on with \(line): it is not done yet." : "Now: \(line).")
+        if let leaving, leaving.number != next.number {
+            text.append(" Before you leave \(OfficeRefs.of(leaving)), write a comment on it where you stopped.")
+        }
+
+        return changed(input, result.office, text.text)
+    }
+
+    private static func sessionUnlink(_ input: OfficeServerInput) -> OfficeToolOutcome {
+        guard let session = input.session else {
+            return noSession(input)
+        }
+
+        return OfficeSessions.of(input.book.office, session) == nil
+            ? say(input, "This session was not linked.")
+            : changed(input, OfficeSessions.unlink(input.book.office, session), "Unlinked. The session goes on, and the cards stay as they are.")
+    }
+
+    private static func linkText(_ office: OfficeData, _ session: String) -> String {
+        let link = OfficeSessions.of(office, session)!
+        let card = link.card.flatMap { office.findCard($0) }
+        if let number = link.release, let release = office.findRelease(number) {
+            let (done, all) = OfficeReleases.progress(office, number)
+            let now = card.map { " Now: \(OfficeWords.cardLine(office, $0, session))." } ?? " No open card is free in it."
+            return "This session works on \(OfficeWords.release(office, release)) now: \(done) of \(all) cards done.\(now)"
+        }
+
+        return "This session works on \(OfficeWords.cardLine(office, card!, session)), a card without a release."
+    }
+
+    // ---- helpers ----
+
+    /// "Environment home: Today holds 3 of its daily norm 5. Both environments: 6 of 9."
+    private static func normLine(_ input: OfficeServerInput, _ office: OfficeData) -> String {
+        let taken = OfficeDay.today(office).taken
+        var line = "Environment \(input.environment): Today holds \(taken) of its daily norm \(office.dailyNorm)."
+        if let other = input.other?() {
+            let all = taken + OfficeDay.today(other.office).taken
+            let norm = office.dailyNorm + other.office.dailyNorm
+            line += " Both environments: \(all) of \(norm)\(all > norm ? ", over the norm" : "")."
+        } else if taken > office.dailyNorm {
+            line += " That is over the norm."
+        }
+
+        return line
+    }
+
+    private static func reason(_ reason: DayPlanReason) -> String {
+        switch reason {
+        case .laterThisWeek: return "planned for later this week"
+        case .releaseThisMonth: return "its release is promised this month"
+        case .toDo: return "in To do"
+        }
+    }
+
+    /// The order of office_list: decks by code with the inbox last, To do, Backlog, Done, then the
+    /// place in the column.
+    private static func listOrder(_ card: OfficeCard) -> (Int, String, Int, Double, Int) {
+        let status: Int
+        switch card.status {
+        case .todo: status = 0
+        case .backlog: status = 1
+        case .done: status = 2
+        }
+
+        return (card.deck == nil ? 1 : 0, card.deck ?? "", status, card.position, card.number)
+    }
+
+    private static func refs(_ args: OfficeArgs) -> [String] {
+        let refs = args.list("refs")
+        return refs.isEmpty ? args.list("ref") : refs
+    }
+
+    private static func findCard(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeCard? {
+        OfficeRefs.find(input.book.office, args.text("ref"))
+    }
+
+    private static func cardNotFound(_ input: OfficeServerInput, _ args: OfficeArgs) -> OfficeToolOutcome {
+        fail(input, OfficeWords.refusal(.notFound, what: args.text("ref") ?? "no ref given"))
+    }
+
+    private static func noDeck(_ input: OfficeServerInput, _ deck: String) -> OfficeToolOutcome {
+        fail(input, "No deck \(deck). Decks: \(deckCodes(input.book.office)).")
+    }
+
+    private static func noSession(_ input: OfficeServerInput) -> OfficeToolOutcome {
+        fail(input, "This session has no Aiko session id: links work only in sessions of the Aiko terminal. Work on the card without a link.")
+    }
+
+    private static func deckCodes(_ office: OfficeData) -> String {
+        office.decks.isEmpty ? "none yet" : office.decks.map(\.code).joined(separator: ", ")
+    }
+
+    /// A number in a sentence, or nothing, as C# puts a null into a string.
+    private static func numberText(_ number: Int?) -> String {
+        number.map(String.init) ?? ""
+    }
+
+    /// StringComparison.OrdinalIgnoreCase for a part of a text.
+    private static func contains(_ text: String, _ part: String) -> Bool {
+        text.range(of: part, options: [.caseInsensitive]) != nil
+    }
+
+    private static func parseStatus(_ text: String?) -> CardStatus? {
+        switch text?.trimmedText.lowercased().replacingOccurrences(of: " ", with: "") {
+        case "backlog": return .backlog
+        case "todo": return .todo
+        case "done": return .done
+        default: return nil
+        }
+    }
+
+    private static func parseType(_ text: String?) -> CardType? {
+        switch text?.trimmedText.lowercased() ?? "task" {
+        case "task": return .task
+        case "debt": return .debt
+        case "idea": return .idea
+        case "blocker": return .blocker
+        default: return nil
+        }
+    }
+
+    private static func parseRepeat(_ text: String?) -> CardRepeat? {
+        switch text?.trimmedText.lowercased() ?? "none" {
+        case "none": return CardRepeat.none
+        case "daily": return .daily
+        case "weekly": return .weekly
+        default: return nil
+        }
+    }
+
+    private static func parseList(_ text: String?) -> FocusList? {
+        switch text {
+        case "today": return .today
+        case "tomorrow": return .tomorrow
+        case "week": return .week
+        default: return nil
+        }
+    }
+
+    private static func appendWarnings(_ text: OfficeLines, _ warnings: [OfficeTextWarning], _ length: Int = 0) {
+        for warning in warnings {
+            text.append("\n" + OfficeWords.warning(warning, length))
+        }
+    }
+
+    private static func say(_ input: OfficeServerInput, _ text: String) -> OfficeToolOutcome {
+        OfficeToolOutcome(trimEnd(text), isError: false, book: input.book, changed: false)
+    }
+
+    private static func fail(_ input: OfficeServerInput, _ text: String) -> OfficeToolOutcome {
+        OfficeToolOutcome(trimEnd(text), isError: true, book: input.book, changed: false)
+    }
+
+    private static func changed(_ input: OfficeServerInput, _ office: OfficeData, _ text: String) -> OfficeToolOutcome {
+        OfficeToolOutcome(trimEnd(text), isError: false, book: input.book.with { $0.office = office }, changed: true)
+    }
+
+    private static func refused(_ input: OfficeServerInput, _ result: OfficeResult, _ what: String) -> OfficeToolOutcome {
+        fail(input, OfficeWords.refusal(result.refusal!, result.count, what: what))
+    }
+
+    private static func trimEnd(_ text: String) -> String {
+        OfficeLines(text).trimmedEnd
+    }
+}

@@ -1,0 +1,129 @@
+import AikoKit
+import Foundation
+
+/// The jobs of the aiko-office plugin: its build, its server and its hook at session start. What to
+/// answer is decided in `OfficeServer` and `OfficeBridge`; this finds the Office of the session,
+/// reads it under its lock and writes it back. The twin of the Office part of Aiko.Bridge.
+extension Bridge {
+    /// The Claude Code folder the plugin was built for, or the one this run belongs to for an older
+    /// plugin without it in the arguments.
+    static func officeConfigDirectory(_ arguments: [String]) -> String {
+        OfficeBridge.configDirectoryFrom(arguments) ?? configDirectory(AikoFolders.forThisMac())
+    }
+
+    /// The session start hook of the Office plugin: a few lines for the model. Nothing at all when
+    /// this folder is not an environment with an Office or its Office cannot be read.
+    static func answerOfficeStart(_ configDirectory: String, _ input: String) {
+        guard let environments = locateOffice(configDirectory), let folder = officeFolder(environments.here),
+              let office = try? OfficeDisk.read(folder, OfficeMoment.now().day).office else {
+            return
+        }
+
+        write(OfficeBridge.startOutput(office, environments.here.name, OfficeBridge.folderIn(input)))
+    }
+
+    /// The MCP server with the Office tools: one JSON-RPC message per line, until Claude Code closes
+    /// the input. The Office is read again for every call under its lock, because the window and
+    /// the sessions of both environments change it too.
+    static func serveOffice(_ configDirectory: String) -> Int32 {
+        let version = serverVersion()
+        let session = OfficeBridge.sessionId(ProcessInfo.processInfo.environment[TerminalEvent.sessionVariable])
+
+        while let line = readLine(strippingNewline: true) {
+            let blank = line.allSatisfy { $0.isWhitespace }
+            if !blank, let reply = answerOfficeLine(line, version, session, configDirectory) {
+                write(reply + "\n")
+            }
+        }
+
+        return 0
+    }
+
+    /// The Office plugin for the environment of this run, the same way as the persona plugin.
+    static func buildOfficePlugin() -> Int32 {
+        do {
+            let folders = AikoFolders.forThisMac()
+            guard let bridge = Bundle.main.executablePath else {
+                throw Failed("the bridge does not know its own path")
+            }
+
+            let build = BridgeWork.officePlugin(
+                folders: folders, configDirectory: configDirectory(folders), bridgePath: bridge)
+            if !FileManager.default.fileExists(atPath: build.folder) {
+                try Disk.writeFolderInOneStep(build.folder, build.files)
+            }
+
+            clearOldPluginFolders(build.folder)
+            write(build.folder + "\n")
+            return 0
+        } catch {
+            FileHandle.standardError.write(Data("Aiko could not build the Office plugin: \(error)\n".utf8))
+            return 1
+        }
+    }
+
+    /// A change that could not be written is answered as a failed tool call: the model must not
+    /// read "done" for a change that is not in the file.
+    private static func answerOfficeLine(
+        _ line: String, _ version: String, _ session: String?, _ configDirectory: String
+    ) -> String? {
+        let now = OfficeMoment.now()
+        let empty = OfficeServerInput(
+            OfficeBook(.empty, .empty), now, version, "",
+            session: session, folder: FileManager.default.currentDirectoryPath)
+        if !OfficeServer.readsOffice(line) {
+            return OfficeServer.answer(line, empty).line
+        }
+
+        guard let environments = locateOffice(configDirectory), let folder = officeFolder(environments.here) else {
+            return OfficeServer.noOfficeReply(line)
+        }
+
+        var input = empty
+        input.environment = environments.here.name
+        input.other = { readOtherOffice(environments.other, now.day) }
+        do {
+            return try OfficeDisk.change(folder, now.day) { book in
+                input.book = book
+                let reply = OfficeServer.answer(line, input)
+                return (reply.book, reply.line)
+            }
+        } catch {
+            return OfficeServer.writeFailedReply(line)
+        }
+    }
+
+    /// The Office of the other environment, only read: the day plan and the shared norm need it.
+    private static func readOtherOffice(_ other: AikoEnvironment?, _ today: DateOnly) -> DayPlanOffice? {
+        guard let other, let folder = officeFolder(other), let book = try? OfficeDisk.read(folder, today) else {
+            return nil
+        }
+
+        return DayPlanOffice(other.name, book.office, here: false)
+    }
+
+    /// The environment of the Claude Code folder this session runs in, found the same way as the
+    /// status line finds it: by CLAUDE_CONFIG_DIR, or ~/.claude without it.
+    private static func locateOffice(_ configDirectory: String) -> OfficeEnvironments? {
+        OfficeBridge.locate(loadEnvironments(), configDirectory)
+    }
+
+    /// The environments Aiko knows: the real file, or the copy AIKO_TRY_ENVIRONMENTS names for a
+    /// manual run against a copy of an Office.
+    private static func loadEnvironments() -> EnvironmentSettings {
+        let tried = ProcessInfo.processInfo.environment[OfficeBridge.environmentsFileVariable] ?? ""
+        let path = tried.isEmpty ? AikoFolders.forThisMac().environmentsFile : tried
+        return EnvironmentSettings.fromJson(Disk.readIfThere(path))
+    }
+
+    /// The Office folder of an environment, when it is there on the disk.
+    private static func officeFolder(_ environment: AikoEnvironment?) -> String? {
+        var isFolder: ObjCBool = false
+        guard let folder = environment?.officeFolder,
+              FileManager.default.fileExists(atPath: folder, isDirectory: &isFolder), isFolder.boolValue else {
+            return nil
+        }
+
+        return folder
+    }
+}

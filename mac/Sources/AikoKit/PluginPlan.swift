@@ -105,12 +105,17 @@ public struct PluginState: Sendable, Equatable {
 /// Which of Aiko's plugins a folder should have, and the steps from what it has (D-197, D-234).
 public enum PluginPlan {
     /// Where Aiko is on: the persona plugin, which also carries the memory, and the skills plugin
-    /// if this Aiko ships any skills. Where she is off: nothing. The three are not switched apart
-    /// (D-285).
+    /// if this Aiko ships any skills. Where she is off: neither. The three are not switched apart
+    /// (D-285). The Office plugin goes to every environment with an Office folder, with the
+    /// persona or without it: the Office is the environment's, not Aiko's character.
     public static func desired(
         _ environment: AikoEnvironment, skills: [String]
     ) -> Set<String> {
         var desired: Set<String> = []
+        if environment.officeFolder != nil {
+            desired.insert(AikoMarketplace.pluginId(OfficePlugin.name))
+        }
+
         guard environment.persona else {
             return desired
         }
@@ -127,6 +132,7 @@ public enum PluginPlan {
     public static func isRetired(_ pluginId: String) -> Bool {
         AikoMarketplace.isOurs(pluginId)
             && pluginId != AikoMarketplace.pluginId(PersonaPlugin.name)
+            && pluginId != AikoMarketplace.pluginId(OfficePlugin.name)
             && pluginId != AikoMarketplace.pluginId(SkillCatalog.pluginName)
     }
 

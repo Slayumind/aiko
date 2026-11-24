@@ -90,7 +90,7 @@ public enum EnvironmentEdits {
 
     /// The command an environment brings into the checklist as the person's own. Once commands are
     /// installed the one in use is kept, the same rule as a rename in settings (D-180), so going
-    /// through the checklist again cannot quietly turn aiko-work into aiko-work-kodland.
+    /// through the checklist again cannot quietly turn aiko-work into aiko-work-kodiaks.
     public static func startingCommand(_ existing: AikoEnvironment?, commandsInstalled: Bool) -> String? {
         guard let existing else { return nil }
         return existing.customCommand ?? (commandsInstalled ? existing.command : nil)
@@ -162,7 +162,8 @@ public enum EnvironmentEdits {
         _ settings: EnvironmentSettings, _ folder: String, _ environment: String
     ) -> EnvironmentSettings {
         guard find(settings, environment) != nil,
-              !folder.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+              !folder.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              !OfficeFolders.isOffice(settings, folder) else {
             return settings
         }
 
@@ -176,7 +177,12 @@ public enum EnvironmentEdits {
         return copy
     }
 
+    /// The Office folder of an environment stays bound to it (D-496).
     public static func unbind(_ settings: EnvironmentSettings, _ folder: String) -> EnvironmentSettings {
+        if OfficeFolders.isOffice(settings, folder) {
+            return settings
+        }
+
         var copy = settings
         copy.environments = settings.environments.map { each in
             var next = each

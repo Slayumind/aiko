@@ -1,0 +1,251 @@
+import Foundation
+
+/// The names, descriptions and input schemas of the Office tools. The three tools of the start of
+/// a session always load; the others Claude Code may defer until the model looks for them.
+public enum OfficeToolList {
+    public static let decks = "office_decks"
+    public static let list = "office_list"
+    public static let show = "office_show"
+    public static let focus = "office_focus"
+    public static let release = "office_release"
+    public static let roadmap = "office_roadmap"
+    public static let add = "office_add"
+    public static let edit = "office_edit"
+    public static let status = "office_status"
+    public static let check = "office_check"
+    public static let comment = "office_comment"
+    public static let focusSet = "office_focus_set"
+    public static let tickCriterion = "office_tick_criterion"
+    public static let releaseAdd = "office_release_add"
+    public static let releaseEdit = "office_release_edit"
+    public static let setRelease = "office_set_release"
+    public static let releasePlan = "office_release_plan"
+    public static let ship = "office_ship"
+    public static let archive = "office_archive"
+    public static let delete = "office_delete"
+    public static let planDay = "office_plan_day"
+    public static let sessionLink = "office_session_link"
+    public static let sessionNext = "office_session_next"
+    public static let sessionUnlink = "office_session_unlink"
+
+    private static let refHelp = "A card reference: AIKO-571, #571 or 571."
+
+    private static let refsHelp = "Card references: AIKO-571, #571 or 571."
+
+    private static let ownerAskedHelp =
+        "True only when the owner asked for exactly this change in so many words in this conversation. Never set it on your own judgement."
+
+    private static let ownersWord =
+        " This is the owner's decision (D-469): call it only when he asked for it, and pass ownerAsked: true."
+
+    private static let ownerAsked = McpProperty("ownerAsked", "boolean", ownerAskedHelp)
+
+    private static let ref = McpProperty("ref", "string", refHelp)
+
+    private static let refs = McpProperty("refs", "array", refsHelp, itemType: "string")
+
+    private static let releaseNumber = McpProperty(
+        "release", "integer", "The number of a release or a goal, as office_roadmap shows it (#3 is 3).")
+
+    /// A duty that comes back (D-471, D-507): daily goes into Today by itself, weekly into Later
+    /// this week on Monday; none stops it.
+    private static let repeatArgument = McpProperty(
+        "repeat", "string",
+        "A duty that comes back: daily goes into Today by itself, weekly into Later this week each Monday; none stops it.",
+        enumValues: ["none", "daily", "weekly"])
+
+    private static let types = ["task", "debt", "idea", "blocker"]
+
+    public static let all: [McpTool] = reading + cards + releases + day
+
+    private static let reading = [
+        McpTool(
+            decks,
+            "List the decks (projects) of the Office of this environment: code, name, kind, open cards and folders. Marks the deck of the folder this session runs in.",
+            [], []),
+        McpTool(
+            list,
+            "List cards of the Office as short lines: reference, title, status, release, focus. Without filters it lists the open cards of all decks.",
+            [
+                McpProperty("deck", "string", "A deck code such as AIKO, or \"inbox\" for cards without a deck."),
+                McpProperty(
+                    "status", "string", "Which cards: open (Backlog and To do, the default), Backlog, Todo, Done or all.",
+                    enumValues: ["open", "Backlog", "Todo", "Done", "all"]),
+                releaseNumber.describing("Only the cards of this release or goal."),
+                McpProperty(
+                    "focus", "string", "Only the cards in this focus list, or in any of them.",
+                    enumValues: ["today", "tomorrow", "week", "any"]),
+                McpProperty("query", "string", "Words to find in the title or the description."),
+                McpProperty("limit", "integer", "At most this many lines, 40 by default."),
+            ],
+            [],
+            alwaysLoad: true),
+        McpTool(
+            show,
+            "Show whole cards: deck, type, status, release, focus, description, the numbered checklist, blockers, comments and whether a session works on it now.",
+            [refs],
+            ["refs"],
+            alwaysLoad: true),
+        McpTool(
+            focus,
+            "Show focus: Today (a promise), Tomorrow (a forecast) and Later this week (an intent, the order is the priority), with the daily norm of this environment and of both environments together.",
+            [McpProperty("deck", "string", "Only the cards of this deck.")],
+            [],
+            alwaysLoad: true),
+        McpTool(
+            release,
+            "Show a release or a goal: goal, criteria with their ids and ticks, roadmap column and its cards.",
+            [releaseNumber], ["release"]),
+        McpTool(
+            roadmap,
+            "Show the roadmap of a deck: releases or goals that are not shipped, in the columns This month (a promise), Next month (a forecast) and Later.",
+            [McpProperty("deck", "string", "A deck code. Without it, the deck of the folder this session runs in.")],
+            []),
+    ]
+
+    private static let cards = [
+        McpTool(
+            add,
+            "Add a card. Write the title as an action, at most 50 characters; the description is one or two sentences, and the checklist has one line per result that can be checked.",
+            [
+                McpProperty("title", "string", "An action that starts with a verb, at most 50 characters, in the language of the deck."),
+                McpProperty("deck", "string", "A deck code. Without it, the deck of the folder this session runs in, or the inbox."),
+                McpProperty("description", "string", "One or two sentences: why the card exists and what to know to start."),
+                McpProperty("checklist", "array", "Checklist items, one result each.", itemType: "string"),
+                McpProperty("type", "string", "task by default.", enumValues: types),
+                McpProperty("status", "string", "Backlog by default.", enumValues: ["Backlog", "Todo"]),
+                repeatArgument,
+                releaseNumber.describing("Put the card into this release or goal." + ownersWord),
+                ownerAsked,
+            ],
+            ["title"]),
+        McpTool(
+            edit,
+            "Change the title, the description, the type or the repeat of a card. The description replaces the old one whole, checklist lines included: read the card first.",
+            [
+                ref,
+                McpProperty("title", "string", "The new title, at most 50 characters."),
+                McpProperty("description", "string", "The new description with its checklist lines \"- [ ] …\"."),
+                McpProperty("type", "string", "The new type.", enumValues: types),
+                repeatArgument,
+            ],
+            ["ref"]),
+        McpTool(
+            status,
+            "Move a card to Backlog, To do or Done. Done is refused while the checklist has open items: tick or remove them first.",
+            [ref, McpProperty("status", "string", "The new status.", enumValues: ["Backlog", "Todo", "Done"])],
+            ["ref", "status"]),
+        McpTool(
+            check,
+            "Change the checklist of a card: tick or untick an item, add one, or remove one. Items are numbered from 1 as office_show shows them.",
+            [
+                ref,
+                McpProperty("action", "string", "What to do.", enumValues: ["tick", "untick", "add", "remove"]),
+                McpProperty("item", "integer", "The number of the item, for tick, untick and remove."),
+                McpProperty("text", "string", "The text of a new item, for add."),
+            ],
+            ["ref", "action"]),
+        McpTool(
+            comment,
+            "Write a comment on a card: a report or where you stopped. Keep a few lines: what changed and what is left. No date in the text, the comment has its own.",
+            [ref, McpProperty("body", "string", "The comment.")],
+            ["ref", "body"]),
+        McpTool(
+            focusSet,
+            "Put cards into focus: today, tomorrow or week (later this week, an intent without a day), or take them out with clear. A card from the backlog moves to To do. The must mark is the owner's and is never set here.",
+            [refs, McpProperty("list", "string", "Where the cards go.", enumValues: ["today", "tomorrow", "week", "clear"])],
+            ["refs", "list"]),
+    ]
+
+    private static let releases = [
+        McpTool(
+            tickCriterion,
+            "Tick an acceptance criterion of a release after you checked it yourself. Taking a tick off is the owner's decision.",
+            [
+                releaseNumber,
+                McpProperty("criterion", "integer", "The id of the criterion, as office_release shows it."),
+                McpProperty("done", "boolean", "False takes the tick off; only with ownerAsked."),
+                ownerAsked,
+            ],
+            ["release", "criterion"]),
+        McpTool(
+            releaseAdd,
+            "Make a release of a product or a goal of an area, with its goal and acceptance criteria." + ownersWord,
+            [
+                McpProperty("deck", "string", "The deck code."),
+                McpProperty(
+                    "name", "string",
+                    "A short name in English, like an expansion: \"Cards & Decks\". No product before a colon: the deck names it."),
+                McpProperty("goal", "string", "The goal in one or two sentences."),
+                McpProperty("criteria", "array", "Acceptance criteria: checks that can be done now.", itemType: "string"),
+                ownerAsked,
+            ],
+            ["deck", "name", "ownerAsked"]),
+        McpTool(
+            releaseEdit,
+            "Change a release or a goal: its name, goal or criteria." + ownersWord,
+            [
+                releaseNumber,
+                McpProperty("name", "string", "The new name."),
+                McpProperty("goal", "string", "The new goal."),
+                McpProperty("addCriteria", "array", "New criteria.", itemType: "string"),
+                McpProperty("criterion", "integer", "The id of a criterion to reword, with criterionText."),
+                McpProperty("criterionText", "string", "The new words of that criterion."),
+                McpProperty("removeCriteria", "array", "Ids of criteria to remove.", itemType: "integer"),
+                ownerAsked,
+            ],
+            ["release", "ownerAsked"]),
+        McpTool(
+            setRelease,
+            "Put cards into a release or goal of their deck, or take them out with release 0." + ownersWord,
+            [refs, releaseNumber.describing("The release or goal number, or 0 to take the cards out."), ownerAsked],
+            ["refs", "release", "ownerAsked"]),
+        McpTool(
+            releasePlan,
+            "Move a release or goal to a column of the roadmap: this_month, next_month or later." + ownersWord,
+            [
+                releaseNumber,
+                McpProperty("column", "string", "The roadmap column.", enumValues: ["this_month", "next_month", "later"]),
+                ownerAsked,
+            ],
+            ["release", "column", "ownerAsked"]),
+        McpTool(
+            ship,
+            "Ship a release or mark a goal reached. Only the owner does this, in the Aiko window: this tool always refuses and says so.",
+            [releaseNumber],
+            ["release"]),
+        McpTool(archive, "Move cards to the archive of this environment." + ownersWord, [refs, ownerAsked], ["refs", "ownerAsked"]),
+        McpTool(delete, "Delete a card for good." + ownersWord, [ref, ownerAsked], ["ref", "ownerAsked"]),
+    ]
+
+    private static let day = [
+        McpTool(
+            planDay,
+            "Plan the day when the owner asks for it: reads the Offices of both environments and proposes cards for Today within the sum of both daily norms. Only Today is planned, never a weekday. Without apply it changes nothing; after the owner agrees, call it with apply: true and the refs he took.",
+            [
+                McpProperty("apply", "boolean", "True puts the given refs into Today of this environment."),
+                refs.describing("With apply: the cards the owner took, in their order. " + refsHelp),
+            ],
+            []),
+        McpTool(
+            sessionLink,
+            "Link this session to a release or goal, or to one card without a release, when you and the owner agreed on the work (D-497). A card with a release links the session to its release and starts with that card.",
+            [
+                releaseNumber.describing("The release or goal to work on."),
+                ref.describing("A card to start with. " + refHelp),
+            ],
+            []),
+        McpTool(
+            sessionNext,
+            "Take the next card of the release this session works on: focus first, then the order of the columns, never a card another session holds. Before you leave an unfinished card, write a comment where you stopped.",
+            [
+                McpProperty("other", "boolean", "True when the owner asked for another card than the current one."),
+                ref.describing("A card of the release to take instead of the next one. " + refHelp),
+            ],
+            []),
+        McpTool(
+            sessionUnlink,
+            "Unlink this session from its release or card. The session goes on and the cards stay as they are.",
+            [], []),
+    ]
+}

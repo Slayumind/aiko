@@ -1,0 +1,124 @@
+import Foundation
+
+/// One row of the register of decks (D-475): the deck, its nearest release or goal and the counts
+/// the owner reads at a glance.
+public struct DeckRow: Sendable, Equatable {
+    public let deck: OfficeDeck
+    public let next: OfficeRelease?
+    public let criteriaDone: Int
+    public let criteriaAll: Int
+    public let todo: Int
+    public let today: Int
+    public let blockers: Int
+
+    public init(
+        _ deck: OfficeDeck, _ next: OfficeRelease?, _ criteriaDone: Int, _ criteriaAll: Int,
+        _ todo: Int, _ today: Int, _ blockers: Int
+    ) {
+        self.deck = deck
+        self.next = next
+        self.criteriaDone = criteriaDone
+        self.criteriaAll = criteriaAll
+        self.todo = todo
+        self.today = today
+        self.blockers = blockers
+    }
+}
+
+/// The register of decks and what a new deck may look like: its icon, its colour and its code.
+public enum OfficeDecks {
+    /// The 52 icons a deck may have, the keys of assets/icons/DECK-KEYS.txt.
+    public static let icons = [
+        "add-block", "add-comment", "aiko", "audit-alt", "book-bookmark", "briefcase-blank", "center", "chart-tree",
+        "chess-rook-alt", "comment", "comment-block", "copy", "design", "dice-alt", "file", "file-add",
+        "file-material", "file-pdf", "file-upload", "fire-flame", "flag", "folder-open", "galaxy-alt", "gallery",
+        "gamepad", "hand", "hand-close", "heart", "hexagon", "home-heart", "house-medical", "image",
+        "key", "location-crosshairs", "modules", "move-material", "multiple", "paint-roller", "pencil", "pharmacy",
+        "play", "plus", "print", "screen", "search", "star", "swatchbook", "table",
+        "trash", "trophy", "ufo", "users",
+    ]
+
+    /// The 13 deck colours (D-476). The colours of statuses are not among them on purpose.
+    public static let colors = [
+        "coral", "olive", "lime", "teal", "cyan", "sky", "steel", "indigo", "orchid", "lavender", "rose", "muted", "foreground",
+    ]
+
+    private static let maxCode = 6
+    private static let maxLetters = 4
+
+    /// One row per deck, in the order of the decks. The nearest release or goal is the first one of
+    /// the deck's roadmap; "today" counts the cards of the deck taken for today, done ones included,
+    /// as the mockup does; blockers are the open blocker cards of the deck.
+    public static func register(_ office: OfficeData, _ today: DateOnly) -> [DeckRow] {
+        let inToday = OfficeDay.list(office, .today)
+        return office.decks.map { deck in
+            let next = OfficeReleases.roadmap(office, deck.code, today).first
+            return DeckRow(
+                deck,
+                next,
+                next?.criteria.filter(\.done).count ?? 0,
+                next?.criteria.count ?? 0,
+                OfficeCards.column(office, deck.code, .todo).count,
+                inToday.filter { $0.deck == deck.code }.count,
+                office.cards.filter { $0.deck == deck.code && $0.type == .blocker && $0.status != .done }.count)
+        }
+    }
+
+    /// A free code for a new deck, made from its name: the first letters of its words ("Code
+    /// Crawler" is CC), or the first four letters of a name of one word ("Aiko" is AIKO). Russian
+    /// letters are written in Latin ones. A taken code gets a digit: CC2. Nil when the name gives
+    /// fewer than two letters or every digit is taken.
+    public static func codeFor(_ office: OfficeData, _ name: String) -> String? {
+        let words = latin(name)
+            .split(separator: " ")
+            .map { String($0.drop { $0.isASCII && $0.isNumber }) }
+            .filter { !$0.isEmpty }
+
+        let code: String
+        switch words.count {
+        case 0: code = ""
+        case 1: code = String(words[0].prefix(maxLetters))
+        default: code = String(words.prefix(maxCode).map { $0.first! })
+        }
+
+        if code.count < 2 {
+            return nil
+        }
+
+        if office.findDeck(code) == nil {
+            return code
+        }
+
+        let stem = code.count < maxCode ? code : String(code.prefix(maxCode - 1))
+        return (2...9).map { stem + String($0) }.first { office.findDeck($0) == nil }
+    }
+
+    /// The name in capital Latin letters and digits, words split by spaces.
+    private static func latin(_ name: String) -> String {
+        var text = ""
+        for whole in name.lowercased().unicodeScalars {
+            if let latin = russian[whole] {
+                text += latin
+                continue
+            }
+
+            // "é" is "e" with a mark: the letter stays, the mark goes.
+            for letter in String(whole).decomposedStringWithCanonicalMapping.unicodeScalars {
+                if ("a"..."z").contains(letter) || ("0"..."9").contains(letter) {
+                    text.unicodeScalars.append(letter)
+                } else if letter.properties.generalCategory != .nonspacingMark {
+                    text += " "
+                }
+            }
+        }
+
+        return text.uppercased()
+    }
+
+    private static let russian: [Unicode.Scalar: String] = [
+        "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ё": "e", "ж": "zh", "з": "z",
+        "и": "i", "й": "y", "к": "k", "л": "l", "м": "m", "н": "n", "о": "o", "п": "p",
+        "р": "r", "с": "s", "т": "t", "у": "u", "ф": "f", "х": "kh", "ц": "ts", "ч": "ch",
+        "ш": "sh", "щ": "shch", "ъ": "", "ы": "y", "ь": "", "э": "e", "ю": "yu", "я": "ya",
+    ]
+}

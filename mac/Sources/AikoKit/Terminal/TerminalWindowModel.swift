@@ -69,8 +69,9 @@ public struct TerminalWindowModel: Sendable, Equatable {
 
     /// Ctrl+Tab and Ctrl+Shift+Tab (D-353): the next or the previous session of the environment in
     /// the order of the list, round at the ends. With no session chosen the first or the last.
-    public func toNeighbour(_ step: Int, _ sessions: TerminalSessions) -> TerminalWindowModel {
-        let order = sessions.groups(environment).flatMap(\.sessions).map(\.id)
+    /// pinned is the folder the list shows first, the Office of the environment.
+    public func toNeighbour(_ step: Int, _ sessions: TerminalSessions, pinned: String? = nil) -> TerminalWindowModel {
+        let order = sessions.groups(environment, pinned: pinned).flatMap(\.sessions).map(\.id)
         guard !order.isEmpty else {
             return self
         }

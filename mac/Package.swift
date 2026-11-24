@@ -19,8 +19,10 @@ let package = Package(
         .package(url: "https://github.com/migueldeicaza/SwiftTerm", exact: "1.20.0"),
     ],
     targets: [
-        // The core: the same rules as Aiko.Core on Windows, with no AppKit and no SwiftUI.
-        .target(name: "AikoKit"),
+        // The core: the same rules as Aiko.Core on Windows, with no AppKit and no SwiftUI. The office
+        // skill rides in it as a folder, the copy of src/Aiko.Core/Office/OfficeSkill that Windows
+        // builds in; OfficePluginTests keeps the two the same.
+        .target(name: "AikoKit", resources: [.copy("Office/OfficeSkill")]),
         .executableTarget(name: "aiko-bridge", dependencies: ["AikoKit"]),
         .executableTarget(name: "aiko-shim", dependencies: ["AikoKit"]),
         // whisper.cpp for voice input, the same release b5454 (1.9.5) Windows ships (D-427). A
@@ -34,6 +36,7 @@ let package = Package(
             dependencies: ["AikoKit", "whisper", .product(name: "SwiftTerm", package: "SwiftTerm")],
             // The framework sits in Contents/Frameworks of the bundle, as in every Mac app.
             linkerSettings: [.unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"])]),
-        .testTarget(name: "AikoKitTests", dependencies: ["AikoKit"]),
+        // Fixtures are read by the path of the test file, as the case files in spec/cases are.
+        .testTarget(name: "AikoKitTests", dependencies: ["AikoKit"], exclude: ["Fixtures"]),
     ]
 )
