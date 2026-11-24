@@ -174,16 +174,15 @@ sealed partial class TerminalEditor
         }
     }
 
-    /// The microphone of the slayumind set, in a 24 box (D-315).
-    private static Shape MicIcon() => new System.Windows.Shapes.Path
+    /// A microphone drawn by hand, 15 across (D-315), with the line of every icon (D-506). The
+    /// microphone of the icon set is drawn on a grid of 960 with thicker lines, so Glyph cannot bring
+    /// its line to 1 px.
+    private static PixelMark MicIcon()
     {
-        Data = Geometry.Parse("M12,1.5 A4,4 0 0 1 16,5.5 V10.5 A4,4 0 0 1 8,10.5 V5.5 A4,4 0 0 1 12,1.5 Z M4.5,11 A7.5,7.5 0 0 0 19.5,11 M12,18.5 V22.5 M8.5,22.5 H15.5"),
-        Stroke = Tokens.Brush("Muted"),
-        StrokeThickness = 1.95,
-        StrokeStartLineCap = PenLineCap.Round,
-        StrokeEndLineCap = PenLineCap.Round,
-        StrokeLineJoin = PenLineJoin.Round,
-    };
+        var mic = Marks.Line("M7.5,1 A2.5,2.5 0 0 1 10,3.5 V6.5 A2.5,2.5 0 0 1 5,6.5 V3.5 A2.5,2.5 0 0 1 7.5,1 Z M3,7 A4.5,4.5 0 0 0 12,7 M7.5,11.5 V14 M5.5,14 H9.5");
+        mic.HorizontalAlignment = HorizontalAlignment.Center;
+        return mic;
+    }
 
     private const double BarLow = 2;
     private const double BarHigh = 14;
@@ -211,12 +210,10 @@ sealed partial class TerminalEditor
     private Button MicButton()
     {
         var hover = new Ellipse { Width = 24, Height = 24, Fill = Tokens.Brush("HoverLayer"), Opacity = 0 };
-        var icon = new Canvas { Width = 24, Height = 24 };
-        icon.Children.Add(_micIcon);
         var face = new Grid { Width = 24, Height = 24 };
         face.Children.Add(_micBack);
         face.Children.Add(hover);
-        face.Children.Add(new Viewbox { Width = 15, Height = 15, Child = icon });
+        face.Children.Add(_micIcon);
 
         var button = new Button
         {

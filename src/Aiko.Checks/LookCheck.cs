@@ -36,6 +36,7 @@ static class LookCheck
         CheckIslandEdge(Check, ScreenEdge.Top);
         CheckIslandHeights(Check);
         CheckCrispLines(Check);
+        CheckRuleThickness(Check);
         CheckFrameTitle(Check);
         CheckGhost(Check, Path.ChangeExtension(reportPath, ".ghost.png"));
 
@@ -188,6 +189,37 @@ static class LookCheck
         var soft = Enumerable.Range(0, 200).Count(x => row[(x * 4) + 1] is > 8 and < 247);
         window.Close();
         check("lines stay sharp at 115%", soft == 0, $"{soft} blurred columns");
+    }
+
+    /// A rule is one pixel thick at 100, 125 and 150%, wherever it falls. A rule of 1 unit at 125%
+    /// covers 1.25 pixels, and when its fill was rounded to whole pixels it came out 2 pixels thick
+    /// at some places (D-506). Ten rules stand a fifth of a unit apart, so every place is tried.
+    private static void CheckRuleThickness(Action<string, bool, string> check)
+    {
+        foreach (var scale in new[] { 1.0, 1.25, 1.5 })
+        {
+            var holder = new Canvas { Width = 40, Height = 200, Background = Brushes.Black };
+            for (var i = 0; i < 10; i++)
+            {
+                var rule = new Rule { Width = 20, Background = Brushes.White };
+                Canvas.SetTop(rule, 5 + (i * 15.2));
+                holder.Children.Add(rule);
+            }
+
+            VisualTreeHelper.SetRootDpi(holder, new DpiScale(scale, scale));
+            holder.Measure(new Size(40, 200));
+            holder.Arrange(new Rect(0, 0, 40, 200));
+            holder.UpdateLayout();
+
+            var height = (int)Math.Ceiling(200 * scale);
+            var bitmap = new RenderTargetBitmap((int)Math.Ceiling(40 * scale), height, 96 * scale, 96 * scale, PixelFormats.Pbgra32);
+            bitmap.Render(holder);
+            var column = new byte[height * 4];
+            bitmap.CopyPixels(new Int32Rect((int)(10 * scale), 0, 1, height), column, 4, 0);
+            var lit = Enumerable.Range(0, height).Count(y => column[(y * 4) + 1] > 8);
+            var soft = Enumerable.Range(0, height).Count(y => column[(y * 4) + 1] is > 8 and < 247);
+            check($"ten rules are ten pixels at {scale * 100:0}%", lit == 10 && soft == 0, $"{lit} lit, {soft} blurred");
+        }
     }
 
     /// Along a side the island is a little taller, so it looks as high as along the top.

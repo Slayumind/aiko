@@ -582,18 +582,9 @@ sealed class MemoryBlock : StackPanel
     private static StackPanel WithPlus(string text)
     {
         var content = new StackPanel { Orientation = Orientation.Horizontal };
-        content.Children.Add(new Path
-        {
-            Data = Geometry.Parse("M 5,0 L 5,10 M 0,5 L 10,5"),
-            Stroke = Tokens.Brush("Ink"),
-            StrokeThickness = 1.2,
-            StrokeStartLineCap = PenLineCap.Round,
-            StrokeEndLineCap = PenLineCap.Round,
-            Width = 10,
-            Height = 10,
-            VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(0, 0, 6, 0),
-        });
+        var plus = Glyph.Draw("plus", GlyphSize.Small, "Ink");
+        plus.Margin = new Thickness(0, 0, 6, 0);
+        content.Children.Add(plus);
         content.Children.Add(new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center });
         return content;
     }

@@ -96,7 +96,9 @@ internal sealed class TitledFrame : PixelElement
             }
         }
 
-        void Down(double x) => FillOnPixels(drawingContext, Line, new Rect(x, top, grid.OnePixelX, bottom - top + grid.OnePixelY));
+        // The sides stand between the top and the bottom line. Over them, the see-through line was
+        // drawn twice at the corners and looked brighter there.
+        void Down(double x) => FillOnPixels(drawingContext, Line, new Rect(x, top + grid.OnePixelY, grid.OnePixelX, Math.Max(0, bottom - top - grid.OnePixelY)));
 
         var end = right + grid.OnePixelX;
         var from = left;

@@ -56,6 +56,33 @@ public class DesignSystemTests
     {
         NoneMatch(@"<Border\b[^>]*\b(BorderThickness=""(?!0"")|Height=""1""|Width=""1"")", Sources("*.xaml"), Path.Combine("Island", "IslandPanel.xaml"));
         NoneMatch(@"new Border\s*\{[^}]*\b(BorderThickness\s*=|Height\s*=\s*1\b|Width\s*=\s*1\b)", Sources("*.cs"));
+
+        // A line is a Rule: a filled box of 1 unit is 1 or 2 pixels thick at 125% by where it falls.
+        NoneMatch(@"new PixelBorder\s*\{[^}]*\b(Height|Width)\s*=\s*1\b", Sources("*.cs"));
+        NoneMatch(@"<local:PixelBorder\b[^>]*\b(Height|Width)=""1""", Sources("*.xaml"));
+    }
+
+    /// Every icon of the window goes through Glyph, and every line of an icon or a mark is the token
+    /// IconLine, 1 px (D-506). A thickness or an icon size typed as a number is refused.
+    [Fact]
+    public void Icon_lines_and_sizes_come_from_tokens()
+    {
+        var glyph = Path.Combine("Theme", "Glyph.cs");
+        var allowed = new[]
+        {
+            glyph,
+            Path.Combine("Theme", "Tokens.xaml"),
+
+            // The badge of the tray icon is drawn for the taskbar at the size Windows asks for. Its
+            // gap grows with the icon, and it is not a line of the window.
+            "BadgeDrawing.cs",
+        };
+        NoneMatch(@"StrokeThickness\s*=\s*""?[\d.]", Sources("*.xaml", "*.cs"), allowed);
+        NoneMatch(@"new Pen\([^,()]+,\s*[\d.]", Sources("*.cs"), allowed);
+
+        // Only Glyph reads the icon set, so no icon is drawn at a size or with a line of its own.
+        NoneMatch(@"\bIconSet\.", Sources("*.cs"), glyph, Path.Combine("Theme", "IconSet.cs"));
+        NoneMatch(@"\(GlyphSize\)\s*[\d.]|\bSiteIcons\b", Sources("*.cs"), glyph);
     }
 
     [Fact]
