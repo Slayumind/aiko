@@ -344,11 +344,21 @@ public static class OfficeTools
             return Fail(input, "A new card goes to Backlog or To do. Add it, finish the work, then mark it done with office_status.");
         }
 
+        if (ParseRepeat(args.Text("repeat")) is not { } repeat)
+        {
+            return Fail(input, "Unknown repeat. Use none, daily or weekly.");
+        }
+
         var description = args.List("checklist").Aggregate(args.Text("description") ?? "", Checklist.Add);
         var result = OfficeCards.Add(office, deck, title, input.Now, args.Actor, description, type, status.Value, args.Number("release"));
         if (!result.Done)
         {
             return Refused(input, result, "release " + args.Number("release"));
+        }
+
+        if (repeat != CardRepeat.None)
+        {
+            result = OfficeDay.SetRepeat(result.Office, result.Number!.Value, repeat, input.Today) with { Number = result.Number };
         }
 
         var card = result.Office.FindCard(result.Number!.Value)!;
@@ -375,9 +385,15 @@ public static class OfficeTools
         var title = args.Text("title");
         var description = McpWire.Text(args.Element, "description");
         var typeText = args.Text("type");
-        if (title is null && description is null && typeText is null)
+        var repeatText = args.Text("repeat");
+        if (title is null && description is null && typeText is null && repeatText is null)
         {
-            return Fail(input, "Nothing to change: give a title, a description or a type.");
+            return Fail(input, "Nothing to change: give a title, a description, a type or a repeat.");
+        }
+
+        if (repeatText is not null && ParseRepeat(repeatText) is null)
+        {
+            return Fail(input, "Unknown repeat. Use none, daily or weekly.");
         }
 
         CardType? type = null;
@@ -391,7 +407,14 @@ public static class OfficeTools
             type = parsed;
         }
 
-        var result = OfficeCards.Edit(input.Book.Office, card.Number, title, description, type);
+        var result = title is null && description is null && type is null
+            ? new OfficeResult(input.Book.Office, Number: card.Number)
+            : OfficeCards.Edit(input.Book.Office, card.Number, title, description, type);
+        if (result.Done && repeatText is not null)
+        {
+            result = OfficeDay.SetRepeat(result.Office, card.Number, ParseRepeat(repeatText)!.Value, input.Today);
+        }
+
         if (!result.Done)
         {
             return Refused(input, result, OfficeRefs.Of(card));
@@ -1036,6 +1059,14 @@ public static class OfficeTools
         "debt" => CardType.Debt,
         "idea" => CardType.Idea,
         "blocker" => CardType.Blocker,
+        _ => null,
+    };
+
+    private static CardRepeat? ParseRepeat(string? text) => (text?.Trim().ToLowerInvariant() ?? "none") switch
+    {
+        "none" => CardRepeat.None,
+        "daily" => CardRepeat.Daily,
+        "weekly" => CardRepeat.Weekly,
         _ => null,
     };
 

@@ -224,6 +224,23 @@ public class OfficeServerTests
         Assert.DoesNotContain("Note:", Text(reply));
     }
 
+    /// The agent makes a duty that comes back, and changes or stops its repeat (D-471, D-507).
+    [Fact]
+    public void Add_and_edit_set_the_repeat_of_a_card()
+    {
+        var added = Call("office_add", """{"title":"Pay the bills","checklist":["Paid"],"repeat":"weekly"}""");
+        Assert.False(IsError(added));
+        Assert.Equal(CardRepeat.Weekly, added.Book.Office.FindCard(4)!.Repeat);
+
+        var daily = Call("office_edit", """{"ref":"AIKO-1","repeat":"daily"}""");
+        Assert.False(IsError(daily));
+        Assert.Equal(CardRepeat.Daily, daily.Book.Office.FindCard(1)!.Repeat);
+
+        var wrong = Call("office_add", """{"title":"X","repeat":"monthly"}""");
+        Assert.True(IsError(wrong));
+        Assert.False(wrong.Changed);
+    }
+
     [Fact]
     public void Add_into_a_release_needs_the_owners_word()
     {
