@@ -390,8 +390,8 @@ struct DropDown: View {
                 Spacer(minLength: 4)
                 PathMark(data: PathMark.chevron, box: CGSize(width: 8, height: 5))
             }
-            .padding(.horizontal, 8)
-            .frame(height: 28)
+            .padding(.horizontal, 10)
+            .frame(height: 30)
             .hairlineFrame()
         }
         // A borderless menu draws an arrow of its own before the label and drops the plate the
