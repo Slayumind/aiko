@@ -48,6 +48,25 @@ public class OfficeTests
         Assert.Equal(["In today", "To do one", "Backlog one"], OfficeDay.List(result.Office, FocusList.Today).Select(c => c.Title));
         Assert.Equal(OfficeRefusal.NotFound, OfficeDay.FocusRelease(office, 9, FocusList.Today).Refusal);
     }
+    /// A key the file does not have reads as the default of the model, not as the empty value of its
+    /// type: a file written before the daily norm had its norm read as 0, a card without a
+    /// description lost the key on the next write. The Mac port found it (2026-11-24).
+    [Fact]
+    public void A_missing_key_reads_as_the_default_of_the_model()
+    {
+        var office = OfficeFile.ReadOffice("""
+            { "schema": 1, "decks": [{ "code": "AIKO", "name": "Aiko" }],
+              "cards": [{ "number": 1, "title": "T", "created": "2026-11-23T10:00:00+00:00" }] }
+            """).Value;
+        var defaults = new OfficeDeck { Code = "X", Name = "X" };
+
+        Assert.Equal(OfficeData.DefaultDailyNorm, office.DailyNorm);
+        Assert.Equal("", office.FindCard(1)!.Description);
+        Assert.Equal((defaults.Icon, defaults.Color, defaults.Kind), (office.Decks[0].Icon, office.Decks[0].Color, office.Decks[0].Kind));
+        Assert.Equal(OfficeFile.Write(OfficeFile.ReadOffice(OfficeFile.Write(office)).Value), OfficeFile.Write(office));
+        Assert.Contains("\"description\": \"\"", OfficeFile.Write(office));
+    }
+
     [Fact]
     public void A_file_that_is_not_an_Office_or_from_a_newer_Aiko_is_spoiled()
     {

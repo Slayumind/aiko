@@ -23,22 +23,45 @@ public static class OfficeFile
     public static OfficeRead<OfficeData> ReadOffice(string? json)
     {
         var read = Read(json, OfficeData.Empty, OfficeData.CurrentSchema, Info<OfficeData>(), data => data.Schema);
-        return read with { Value = WithLists(read.Value) };
+        return read with { Value = WithDefaults(read.Value) };
     }
 
-    /// The source generator sets a list that the file does not have to null, not to its empty
-    /// default: a release written without "moves" would break the roadmap. Every list is there.
-    private static OfficeData WithLists(OfficeData office) => office with
+    public static OfficeRead<OfficeArchive> ReadArchive(string? json)
     {
-        Decks = (office.Decks ?? []).Select(d => d.Folders is null ? d with { Folders = [] } : d).ToList(),
-        Cards = (office.Cards ?? []).Select(c => c.Blocks is null || c.Comments is null ? c with { Blocks = c.Blocks ?? [], Comments = c.Comments ?? [] } : c).ToList(),
-        Releases = (office.Releases ?? []).Select(r => r.Moves is null || r.Criteria is null ? r with { Moves = r.Moves ?? [], Criteria = r.Criteria ?? [] } : r).ToList(),
+        var read = Read(json, OfficeArchive.Empty, OfficeArchive.CurrentSchema, Info<OfficeArchive>(), archive => archive.Schema);
+        return read with { Value = read.Value with { Cards = (read.Value.Cards ?? []).Select(WithDefaults).ToList() } };
+    }
+
+    /// The source generator sets a key that the file does not have to the empty value of its type,
+    /// not to the default of the model: a release written without "moves" broke the roadmap, a file
+    /// written before the daily norm read with a norm of 0, a card without a description lost the
+    /// key on the next write. Every key gets the default of the model here.
+    private static OfficeData WithDefaults(OfficeData office) => office with
+    {
+        Decks = (office.Decks ?? []).Select(d => d with
+        {
+            Icon = d.Icon ?? Deck.Icon,
+            Color = d.Color ?? Deck.Color,
+            Description = d.Description ?? "",
+            Folders = d.Folders ?? [],
+        }).ToList(),
+        Cards = (office.Cards ?? []).Select(WithDefaults).ToList(),
+        Releases = (office.Releases ?? []).Select(r => r with { Goal = r.Goal ?? "", Moves = r.Moves ?? [], Criteria = r.Criteria ?? [] }).ToList(),
         Sessions = office.Sessions ?? [],
+        DailyNorm = office.DailyNorm > 0 ? office.DailyNorm : OfficeData.DefaultDailyNorm,
     };
 
-    public static OfficeRead<OfficeArchive> ReadArchive(string? json) =>
-        Read(json, OfficeArchive.Empty, OfficeArchive.CurrentSchema, Info<OfficeArchive>(), archive => archive.Schema);
+    private static OfficeCard WithDefaults(OfficeCard card) => card with
+    {
+        Description = card.Description ?? "",
+        Blocks = card.Blocks ?? [],
+        Comments = (card.Comments ?? []).Select(c => c.Author is null ? c with { Author = Comment.Author } : c).ToList(),
+    };
 
+    /// The defaults of the model, to read them from one place.
+    private static readonly OfficeDeck Deck = new() { Code = "", Name = "" };
+
+    private static readonly OfficeComment Comment = new() { Body = "", At = default };
     public static string Write(OfficeData data) =>
         JsonSerializer.Serialize(data with { Schema = OfficeData.CurrentSchema, NextCard = data.FirstFreeCard, NextRelease = data.FirstFreeRelease }, Info<OfficeData>())
         + Environment.NewLine;
