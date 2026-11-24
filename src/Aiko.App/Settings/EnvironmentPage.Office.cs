@@ -74,34 +74,39 @@ public partial class EnvironmentPage
         _office = new OfficeStore(environment, Dispatcher);
         WireNorm();
 
+        // One quiet section label, as «bound folders» beside it (D-519); the norm and the copies are
+        // rows under it, in the rhythm of that column.
         OfficeBlock.Children.Add(Label(Strings.OfficeSettingsSection, top: 0));
         if (_office.Trouble is { } trouble)
         {
             // A spoiled or busy Office is said here too: the way back is the copies below.
             var said = Hint(trouble);
             said.Foreground = Tokens.Brush("Caution");
-            said.Margin = new Thickness(0, 0, 0, 12);
+            said.Margin = new Thickness(0, 0, 0, 8);
             OfficeBlock.Children.Add(said);
         }
 
-        OfficeBlock.Children.Add(Label(Strings.OfficeSettingsNorm, top: 0));
         if (!_norm.IsKeyboardFocusWithin)
         {
             _norm.Text = _office.Office.DailyNorm.ToString(CultureInfo.InvariantCulture);
         }
 
         (_norm.Parent as Panel)?.Children.Remove(_norm);
-        var hint = Hint(NormHint(environment, settings, _office.Office));
-        hint.Margin = new Thickness(10, 0, 0, 0);
-        hint.VerticalAlignment = VerticalAlignment.Center;
-        var normRow = new DockPanel();
-        DockPanel.SetDock(_norm, Dock.Left);
+        var normRow = new DockPanel { Height = 28 };
+        DockPanel.SetDock(_norm, Dock.Right);
         normRow.Children.Add(_norm);
-        normRow.Children.Add(hint);
+        normRow.Children.Add(RowName(Strings.OfficeSettingsNorm));
         OfficeBlock.Children.Add(normRow);
+        var hint = Hint(NormHint(environment, settings, _office.Office));
+        hint.Margin = new Thickness(0, 5, 0, 0);
+        OfficeBlock.Children.Add(hint);
 
-        OfficeBlock.Children.Add(Label(Strings.OfficeSettingsCopies, top: 16));
-        OfficeBlock.Children.Add(Hint(Strings.OfficeSettingsCopiesHint));
+        var copies = RowName(Strings.OfficeSettingsCopies);
+        copies.Margin = new Thickness(0, 14, 0, 0);
+        OfficeBlock.Children.Add(copies);
+        var copiesHint = Hint(Strings.OfficeSettingsCopiesHint);
+        copiesHint.Margin = new Thickness(0, 5, 0, 0);
+        OfficeBlock.Children.Add(copiesHint);
         var backups = _office.Backups();
         if (_picked is not null && !backups.Contains(_picked))
         {
@@ -363,6 +368,9 @@ public partial class EnvironmentPage
         Style = (Style)FindResource("SectionLabel"),
         Margin = new Thickness(0, top, 0, 6),
     };
+
+    /// The name of a row, as «Every other folder opens here» in the column beside it.
+    private TextBlock RowName(string text) => new() { Text = text, Style = (Style)FindResource("RowName"), TextWrapping = TextWrapping.Wrap };
 
     private TextBlock Hint(string text) => new() { Text = text, Style = (Style)FindResource("RowHint"), Foreground = Tokens.Brush("QuietText") };
 }

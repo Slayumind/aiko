@@ -669,11 +669,11 @@ public static class Strings
             ["ArchiveDeleteBody"] = ("“{0}” from the {1} deck leaves the archive. You can't get it back.", "«{0}» из колоды {1} исчезнет из архива. Вернуть её будет нельзя."),
             ["ArchiveDeleteBodyNoDeck"] = ("“{0}” leaves the archive. You can't get it back.", "«{0}» исчезнет из архива. Вернуть её будет нельзя."),
             ["OfficeSettingsPinnedTip"] = ("The Office folder of this environment. Aiko made it, and it can't be removed.", "Папка Офиса этой среды. Aiko завела её сама, удалить её нельзя."),
-            ["OfficeSettingsSection"] = ("Office", "Офис"),
-            ["OfficeSettingsNorm"] = ("daily norm", "норма дня"),
+            ["OfficeSettingsSection"] = ("office", "офис"),
+            ["OfficeSettingsNorm"] = ("Daily norm", "Норма дня"),
             ["OfficeSettingsNormHint"] = ("How many cards you take a day in this environment.", "Столько карточек ты берёшь в день в этой среде."),
             ["OfficeSettingsNormBoth"] = ("Both together: {0}.", "В двух средах вместе — {0}."),
-            ["OfficeSettingsCopies"] = ("copies", "копии"),
+            ["OfficeSettingsCopies"] = ("Copies", "Копии"),
             ["OfficeSettingsCopiesHint"] = ("Once a day, kept for 30 days. The Office folder holds the Office file, the archive and the copies.", "Раз в день, хранятся 30 дней. В папке Офиса — файл Офиса, архив и копии."),
             ["OfficeSettingsNoCopies"] = ("No copies yet: the first one is made today.", "Копий пока нет: первая появится сегодня."),
             ["OfficeSettingsMore"] = ("{0} more", "ещё {0}"),
@@ -2663,10 +2663,10 @@ public static class Strings
     /// The Office folder of this environment. Aiko made it, and it can't be removed.
     public static string OfficeSettingsPinnedTip => Get("OfficeSettingsPinnedTip");
 
-    /// Office
+    /// office
     public static string OfficeSettingsSection => Get("OfficeSettingsSection");
 
-    /// daily norm
+    /// Daily norm
     public static string OfficeSettingsNorm => Get("OfficeSettingsNorm");
 
     /// How many cards you take a day in this environment.
@@ -2675,7 +2675,7 @@ public static class Strings
     /// Both together: {0}.
     public static string OfficeSettingsNormBoth => Get("OfficeSettingsNormBoth");
 
-    /// copies
+    /// Copies
     public static string OfficeSettingsCopies => Get("OfficeSettingsCopies");
 
     /// Once a day, kept for 30 days. The Office folder holds the Office file, the archive and th...
