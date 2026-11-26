@@ -187,8 +187,8 @@ sealed class OfficeReleasePage : Grid, IOfficePage
             var open = release.Criteria.Count(c => !c.Done);
             var shipTip = Area ? Strings.OfficeGoalReachTip : Strings.OfficeReleaseShipTip;
             actions.Children.Add(open > 0
-                ? OffAction("trophy", OfficeLook.Refusal(OfficeResult.Refused(office, OfficeRefusal.OpenCriteria, open), Area)!)
-                : IconAction("trophy", shipTip, Ship, hoverTone: "Positive"));
+                ? OffAction("rocket-lunch", OfficeLook.Refusal(OfficeResult.Refused(office, OfficeRefusal.OpenCriteria, open), Area)!)
+                : IconAction("rocket-lunch", shipTip, Ship, hoverTone: "Positive"));
             actions.Children.Add(IconAction("location-crosshairs", Area ? Strings.OfficeGoalFocusTip : Strings.OfficeReleaseFocusTip, () => Do(o => OfficeDay.FocusRelease(o, release.Number, FocusList.Today, OfficeActor.Owner))));
             actions.Children.Add(IconAction("square-terminal", Area ? Strings.OfficeGoalSessionTip : Strings.OfficeReleaseSessionTip, () => _scene.StartReleaseSession(release.Number)));
             actions.Children.Add(IconAction("trash", Area ? Strings.OfficeGoalDeleteTip : Strings.OfficeReleaseDeleteTip, AskDelete, hoverTone: "Destructive"));
@@ -212,7 +212,9 @@ sealed class OfficeReleasePage : Grid, IOfficePage
         Func<FrameworkElement, UIElement[]>? decks = New && !_deckGiven
             ? _ => [.. office.Decks.Select(d => OfficeParts.ChoiceRow(d.Name, d.Code == _deck, () => PickDeck(d.Code)))]
             : null;
-        chips.Children.Add(Chip(Strings.OfficeChipDeck, deck?.Name ?? Strings.OfficeChipChoose, deck is null, decks));
+        chips.Children.Add(!New && deck is not null
+            ? OfficeFields.LinkChip(Strings.OfficeChipDeck, deck.Name, Strings.OfficeChipDeckTip, () => OpenDeck(deck.Code))
+            : Chip(Strings.OfficeChipDeck, deck?.Name ?? Strings.OfficeChipChoose, deck is null, decks));
 
         var today = OfficeStore.Today;
         var month = today.ToDateTime(TimeOnly.MinValue);
@@ -254,6 +256,14 @@ sealed class OfficeReleasePage : Grid, IOfficePage
             CloseList();
             _list = list;
         });
+
+    /// The Office under the window goes to the deck, and the main window comes forward. This window
+    /// stays open beside it.
+    private void OpenDeck(string code)
+    {
+        _scene.Go(new OfficePlace(OfficePage.Deck, code));
+        Window.GetWindow(this)?.Owner?.Activate();
+    }
 
     private void PickDeck(string code)
     {
@@ -467,9 +477,11 @@ sealed class OfficeReleasePage : Grid, IOfficePage
 
     private void Ship()
     {
-        if (_release is { } release)
+        // A shipped release has nothing left to do in its window: it closes, and the release is
+        // still there in the roadmap and the archive.
+        if (_release is { } release && Do(o => OfficeReleases.Ship(o, release.Number, OfficeStore.Now, OfficeActor.Owner)).Done)
         {
-            Do(o => OfficeReleases.Ship(o, release.Number, OfficeStore.Now, OfficeActor.Owner));
+            _close();
         }
     }
 
@@ -496,7 +508,7 @@ sealed class OfficeReleasePage : Grid, IOfficePage
     }
 
     /// One change by the person. A refusal is said under the chips until the next change.
-    private void Do(Func<OfficeData, OfficeResult> change)
+    private OfficeResult Do(Func<OfficeData, OfficeResult> change)
     {
         CloseList();
         _said = null;
@@ -506,6 +518,8 @@ sealed class OfficeReleasePage : Grid, IOfficePage
         {
             Refresh();
         }
+
+        return result;
     }
 
     private void CloseList()
