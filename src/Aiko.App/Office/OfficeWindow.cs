@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
@@ -33,7 +32,6 @@ sealed class OfficeWindow : Window
 
     private readonly OfficeScene _scene;
     private readonly IOfficePage _page;
-    private readonly PixelBorder _edge;
 
     private OfficeWindow(OfficeScene scene, string key, Func<Action, FrameworkElement> page, Window owner)
     {
@@ -53,6 +51,10 @@ sealed class OfficeWindow : Window
             ResizeBorderThickness = new Thickness(6),
             GlassFrameThickness = new Thickness(0),
             UseAeroCaptionButtons = false,
+
+            // The default radius gives the window a rounded region that cuts the corners of its
+            // line (AIKO-583). Square, the line goes round all four corners.
+            CornerRadius = new CornerRadius(0),
         });
 
         // The window draws no frame of the system, so its edge is the line of the floating panels:
@@ -60,8 +62,7 @@ sealed class OfficeWindow : Window
         var content = page(Close);
         _page = (IOfficePage)content;
         Title = _page.WindowTitle;
-        _edge = new PixelBorder { BorderBrush = Tokens.Brush("Hairline"), BorderThickness = new Thickness(1), Child = content };
-        Content = _edge;
+        Content = new PixelBorder { BorderBrush = Tokens.Brush("Hairline"), BorderThickness = new Thickness(1), Child = content };
 
         scene.Store.Changed += Follow;
         scene.Unloaded += SceneLeft;
@@ -69,7 +70,6 @@ sealed class OfficeWindow : Window
         {
             var source = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
             source?.AddHook(RefuseSizeCommands);
-            UseSystemEdge();
         };
         StateChanged += (_, _) =>
         {
@@ -168,27 +168,4 @@ sealed class OfficeWindow : Window
 
         return IntPtr.Zero;
     }
-
-    private const int BorderColour = 34; // DWMWA_BORDER_COLOR, Windows 11
-
-    /// Windows 11 rounds the corners of the window and cuts a square edge drawn inside it. There the
-    /// window takes the rounded edge of the system, as the terminal window does, in the colour of the
-    /// hairline. Where the system cannot colour its edge, the window keeps its own line.
-    private void UseSystemEdge()
-    {
-        // The hairline is see-through; the edge of the system is not, so it takes the colour the
-        // hairline has over the ground of the window.
-        var line = Tokens.Colour("HairlineColor");
-        var ground = Tokens.Colour("BackgroundColor");
-        int Over(byte top, byte under) => (int)Math.Round(under + ((top - under) * line.A / 255.0));
-        var colourRef = Over(line.R, ground.R) | (Over(line.G, ground.G) << 8) | (Over(line.B, ground.B) << 16);
-        var handle = new WindowInteropHelper(this).Handle;
-        if (DwmSetWindowAttribute(handle, BorderColour, ref colourRef, sizeof(int)) == 0)
-        {
-            _edge.BorderThickness = new Thickness(0);
-        }
-    }
-
-    [DllImport("dwmapi.dll")]
-    private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
 }

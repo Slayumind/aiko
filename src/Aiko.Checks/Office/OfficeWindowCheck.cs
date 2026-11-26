@@ -101,6 +101,23 @@ static class OfficeWindowCheck
         }
 
         Picture(releaseWindow, Path.Combine(outFolder, "release-active.png"));
+
+        // On the dark ground of the Office the edge and the round corners cannot be measured. The
+        // page under the window hides for a moment over a bright ground; it is not unloaded, so the
+        // windows stay open.
+        scene.Visibility = Visibility.Hidden;
+        var ground = owner.Background;
+        owner.Background = Brushes.Magenta;
+        await Task.Delay(400);
+        if (Picture(releaseWindow, Path.Combine(outFolder, "release-edge.png")) is { } edge)
+        {
+            problems.AddRange(EdgeProblems(edge));
+        }
+
+        owner.Background = ground;
+        scene.Visibility = Visibility.Visible;
+        await Task.Delay(300);
+
         var close = FindClose(releaseWindow);
         if (close is null)
         {
@@ -182,22 +199,64 @@ static class OfficeWindowCheck
         return null;
     }
 
+    private const int Around = 12;
+
+    /// The window has a line on all four sides and in all four corners: on the bright ground no pixel
+    /// of its edge is the ground, and none is the dark of the page. A rounded corner of the system
+    /// shows the ground there; a window with no edge shows the page.
+    private static IEnumerable<string> EdgeProblems(BitmapSource picture)
+    {
+        var width = picture.PixelWidth;
+        var height = picture.PixelHeight;
+        var pixels = new byte[width * height * 4];
+        picture.CopyPixels(pixels, width * 4, 0);
+        Color At(int x, int y)
+        {
+            var i = ((y * width) + x) * 4;
+            return Color.FromRgb(pixels[i + 2], pixels[i + 1], pixels[i]);
+        }
+
+        var page = Tokens.Colour("BackgroundColor");
+        int left = Around, top = Around, right = width - Around - 1, bottom = height - Around - 1;
+        var spots = new (string Name, int X, int Y)[]
+        {
+            ("left side", left, height / 2), ("right side", right, height / 2),
+            ("top side", width / 2, top), ("bottom side", width / 2, bottom),
+            ("top left corner", left, top), ("top right corner", right, top),
+            ("bottom left corner", left, bottom), ("bottom right corner", right, bottom),
+        };
+        foreach (var (name, x, y) in spots)
+        {
+            var colour = At(x, y);
+            Say($"edge: {name} {colour}");
+            if (colour == Colors.Magenta)
+            {
+                yield return $"the {name} shows the ground behind the window";
+            }
+            else if (colour.R == page.R && colour.G == page.G && colour.B == page.B)
+            {
+                yield return $"the {name} has no line";
+            }
+        }
+    }
+
     /// The window and 12 pixels around it, as the screen shows it, frame of the system included.
-    private static void Picture(Window window, string path)
+    private static BitmapSource? Picture(Window window, string path)
     {
         GetWindowRect(new WindowInteropHelper(window).Handle, out var rect);
-        const int around = 12;
+        const int around = Around;
         var picture = ScreenPicture.Of(new Int32Rect(rect.Left - around, rect.Top - around, rect.Right - rect.Left + (2 * around), rect.Bottom - rect.Top + (2 * around)));
         if (picture is null)
         {
             Say("no picture of the screen");
-            return;
+            return null;
         }
 
         var encoder = new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(picture));
         using var file = File.Create(path);
         encoder.Save(file);
+        return picture;
     }
 
     private static void Press(Button button) =>
