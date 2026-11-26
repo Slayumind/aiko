@@ -8,6 +8,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Aiko.App;
 using Aiko.Core;
+using Aiko.Core.Office;
 
 namespace Aiko.Checks;
 
@@ -16,7 +17,8 @@ namespace Aiko.Checks;
 /// of the screen with the frame of the system, which a snapshot of the page cannot show, and says in
 /// the log which window is active after each step. It never moves the mouse: the cross is pressed
 /// through its automation peer, so a game or another app on the screen gets no click. It stops when
-/// the owner cannot come to the front, as under a game in full screen. Use a copy of the Office folder.
+/// the owner cannot come to the front, as under a game in full screen. It works on its own copy of
+/// the Office folder in the out folder, because at the end it deletes the release as an agent does.
 static class OfficeWindowCheck
 {
     public static int Run(string[] args)
@@ -29,8 +31,10 @@ static class OfficeWindowCheck
         }
 
         Directory.CreateDirectory(outFolder);
+        folder = CopyOffice(folder, Path.Combine(outFolder, "office"));
         var application = Tips.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
         var environment = new AikoEnvironment("Check", ["check"]) { OfficeFolder = folder };
+        var agent = new OfficeStore(environment, Dispatcher.CurrentDispatcher);
         var scene = new OfficeScene(new OfficeStore(environment, Dispatcher.CurrentDispatcher), new OfficePlace(OfficePage.Decks));
         var owner = new Window
         {
@@ -51,6 +55,7 @@ static class OfficeWindowCheck
             try
             {
                 await Run(scene, owner, release, card, outFolder, problems);
+                await DeleteAsAgent(scene, agent, owner, release, problems);
                 result = problems.Count == 0 ? 0 : 1;
             }
             catch (Exception error)
@@ -138,6 +143,38 @@ static class OfficeWindowCheck
             problems.Add($"{shownWhileMinimized} windows stay on screen while the owner is minimized");
         }
 
+        // The bar drags the window, and the cross on it stays a button.
+        var handle = new WindowInteropHelper(releaseWindow).Handle;
+        GetWindowRect(handle, out var frame);
+        var onBar = HitTest(handle, (frame.Left + frame.Right) / 2, frame.Top + 10);
+        var crossCentre = close.PointToScreen(new Point(close.ActualWidth / 2, close.ActualHeight / 2));
+        var onCross = HitTest(handle, (int)crossCentre.X, (int)crossCentre.Y);
+        Say($"drag: bar is {onBar}, cross is {onCross}");
+        if (onBar != Caption)
+        {
+            problems.Add($"the bar is hit test {onBar}, not the caption: the window cannot be dragged");
+        }
+
+        if (onCross != Client)
+        {
+            problems.Add($"the cross is hit test {onCross}, not the client: it cannot be clicked");
+        }
+
+        // No minimize or maximize: not from the system menu or the keyboard, and not by a drag to
+        // the top of the screen.
+        SendMessage(handle, SystemCommand, MaximizeCommand, IntPtr.Zero);
+        SendMessage(handle, SystemCommand, MinimizeCommand, IntPtr.Zero);
+        await Task.Delay(300);
+        var afterCommands = releaseWindow.WindowState;
+        releaseWindow.WindowState = WindowState.Maximized;
+        await Task.Delay(300);
+        var afterDrag = releaseWindow.WindowState;
+        Say($"size: after the commands {afterCommands}, after a drag to the top {afterDrag}, visible {IsWindowVisible(handle)}");
+        if (afterCommands != WindowState.Normal || afterDrag != WindowState.Normal || !IsWindowVisible(handle))
+        {
+            problems.Add("the window changed its size state or hid");
+        }
+
         // The cross closes the release window only; the owner is the active window after it.
         releaseWindow.Activate();
         await Task.Delay(400);
@@ -174,6 +211,58 @@ static class OfficeWindowCheck
             }
         }
     }
+
+    /// An agent in another process deletes the release on the owner's word: its window closes, and
+    /// Aiko stays in front.
+    private static async Task DeleteAsAgent(OfficeScene scene, OfficeStore agent, Window owner, int release, List<string> problems)
+    {
+        OfficeWindow.OpenRelease(scene, release, owner);
+        await Task.Delay(600);
+        if (Opened().Count != 1)
+        {
+            problems.Add("the release window did not open again before the delete");
+            return;
+        }
+
+        var result = agent.Change(office => OfficeReleases.Delete(office, release, OfficeActor.AgentOnRequest));
+        await Task.Delay(1500);
+        var foreground = GetForegroundWindow();
+        Say($"deleted by an agent: done {result.Done}, {Opened().Count} windows left, foreground is {(foreground == new WindowInteropHelper(owner).Handle ? "owner" : "another app")}");
+        if (!result.Done)
+        {
+            problems.Add("the agent could not delete the release");
+        }
+        else if (Opened().Count != 0)
+        {
+            problems.Add("the window of a deleted release stays open");
+        }
+    }
+
+    private static string CopyOffice(string from, string to)
+    {
+        if (Directory.Exists(to))
+        {
+            Directory.Delete(to, recursive: true);
+        }
+
+        Directory.CreateDirectory(to);
+        foreach (var file in Directory.GetFiles(from, "*.json"))
+        {
+            File.Copy(file, Path.Combine(to, Path.GetFileName(file)));
+        }
+
+        return to;
+    }
+
+    private const int SystemCommand = 0x0112; // WM_SYSCOMMAND
+    private const int HitTestMessage = 0x0084; // WM_NCHITTEST
+    private static readonly IntPtr MinimizeCommand = 0xF020;
+    private static readonly IntPtr MaximizeCommand = 0xF030;
+    private const int Client = 1; // HTCLIENT
+    private const int Caption = 2; // HTCAPTION
+
+    private static int HitTest(IntPtr window, int x, int y) =>
+        (int)SendMessage(window, HitTestMessage, IntPtr.Zero, (IntPtr)((y << 16) | (x & 0xFFFF)));
 
     private static List<OfficeWindow> Opened() => [.. Application.Current.Windows.OfType<OfficeWindow>()];
 
@@ -281,5 +370,7 @@ static class OfficeWindowCheck
 
     [DllImport("user32.dll")]
     private static extern bool GetWindowRect(IntPtr window, out Rect rect);
+    [DllImport("user32.dll")]
+    private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr wParam, IntPtr lParam);
 #pragma warning restore SYSLIB1054
 }
