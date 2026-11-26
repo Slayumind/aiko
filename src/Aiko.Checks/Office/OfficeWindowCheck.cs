@@ -2,6 +2,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -55,7 +56,9 @@ static class OfficeWindowCheck
             try
             {
                 await Run(scene, owner, release, card, outFolder, problems);
+                var deck = scene.Store.Office.FindRelease(release)?.Deck;
                 await DeleteAsAgent(scene, agent, owner, release, problems);
+                await OpenDeckAndShip(scene, owner, deck, problems);
                 result = problems.Count == 0 ? 0 : 1;
             }
             catch (Exception error)
@@ -236,6 +239,90 @@ static class OfficeWindowCheck
         {
             problems.Add("the window of a deleted release stays open");
         }
+    }
+
+    /// A release with every criterion ticked: its deck chip opens the deck under the window and
+    /// brings Aiko forward, and the rocket ships it and closes its window.
+    private static async Task OpenDeckAndShip(OfficeScene scene, Window owner, string? deck, List<string> problems)
+    {
+        if (deck is null)
+        {
+            problems.Add("the release has no deck");
+            return;
+        }
+
+        var added = scene.Store.Change(office => OfficeReleases.Add(office, deck, "Ship check", "A release to ship.", ["One"], OfficeActor.Owner));
+        var number = added.Office.Releases.Max(r => r.Number);
+        scene.Store.Change(office => OfficeReleases.Tick(office, number, 1, done: true, OfficeActor.Owner));
+        scene.Go(new OfficePlace(OfficePage.Decks));
+        OfficeWindow.OpenRelease(scene, number, owner);
+        await Task.Delay(600);
+        if (Opened().FirstOrDefault() is not { } window)
+        {
+            problems.Add("the window of the new release did not open");
+            return;
+        }
+
+        var chip = Find<FrameworkElement>(window, e => e.ToolTip is string tip && tip == Strings.OfficeChipDeckTip);
+        if (chip is null)
+        {
+            problems.Add("no deck chip");
+            return;
+        }
+
+        chip.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonUpEvent });
+        await Task.Delay(600);
+        var foreground = GetForegroundWindow();
+        Say($"deck chip: place {scene.Place.Page} {scene.Place.Deck}, foreground is {(foreground == new WindowInteropHelper(owner).Handle ? "owner" : "another")}, {Opened().Count} windows");
+        if (scene.Place.Page != OfficePage.Deck || scene.Place.Deck != deck)
+        {
+            problems.Add("the deck chip did not open the deck");
+        }
+
+        if (foreground != new WindowInteropHelper(owner).Handle)
+        {
+            problems.Add("Aiko did not come forward after the deck chip");
+        }
+
+        var rocket = Find<Button>(window, b => b.ToolTip is string tip && tip == Strings.OfficeReleaseShipTip);
+        if (rocket is null)
+        {
+            problems.Add("no ship button on a release with every criterion ticked");
+            return;
+        }
+
+        Press(rocket);
+        await Task.Delay(800);
+        var shipped = scene.Store.Office.FindRelease(number) is { Shipped: true };
+        Say($"ship: shipped {shipped}, {Opened().Count} windows left");
+        if (!shipped)
+        {
+            problems.Add("the rocket did not ship the release");
+        }
+
+        if (Opened().Count != 0)
+        {
+            problems.Add("the window of a shipped release stays open");
+        }
+    }
+
+    private static T? Find<T>(DependencyObject root, Func<T, bool> match)
+        where T : DependencyObject
+    {
+        if (root is T found && match(found))
+        {
+            return found;
+        }
+
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            if (Find(VisualTreeHelper.GetChild(root, i), match) is { } inner)
+            {
+                return inner;
+            }
+        }
+
+        return null;
     }
 
     private static string CopyOffice(string from, string to)
