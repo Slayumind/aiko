@@ -607,6 +607,7 @@ public enum Strings {
         "OfficeNewRelease": ("New release", "Новый релиз"),
         "OfficeNewGoal": ("New goal", "Новая цель"),
         "OfficeChipDeck": ("deck", "колода"),
+        "OfficeChipDeckTip": ("Open the deck", "Открыть колоду"),
         "OfficeChipMonth": ("month", "месяц"),
         "OfficeChipCards": ("cards", "карточки"),
         "OfficeChipChoose": ("choose", "выбрать"),
@@ -2459,6 +2460,9 @@ public enum Strings {
 
     /// deck
     public static var officeChipDeck: String { Strings.get("OfficeChipDeck") }
+
+    /// Open the deck
+    public static var officeChipDeckTip: String { Strings.get("OfficeChipDeckTip") }
 
     /// month
     public static var officeChipMonth: String { Strings.get("OfficeChipMonth") }

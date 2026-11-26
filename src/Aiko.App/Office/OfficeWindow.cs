@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
@@ -20,9 +19,13 @@ interface IOfficePage
 }
 
 /// The window of one card or one release: a document in one column (D-479, D-481, D-515). It
-/// belongs to the terminal window, has no minimize button, and closes by its cross or Esc: a
-/// minimized one would be a hidden window, and Aiko keeps a window only while it is needed. It
+/// belongs to the terminal window, cannot be minimized or maximized, and closes by its cross or Esc:
+/// a minimized one would be a hidden window, and Aiko keeps a window only while it is needed. It
 /// goes when the Office closes, and when what it shows is archived or deleted, here or by an agent.
+///
+/// It keeps the styles of an ordinary window, as the terminal window does. Taking the minimize and
+/// maximize boxes off the style after the window was made let Windows draw its own caption buttons
+/// and frame line over the bar (AIKO-583), so the window refuses these commands instead.
 sealed class OfficeWindow : Window
 {
     private static readonly Dictionary<(OfficeScene Scene, string Key), OfficeWindow> Shown = [];
@@ -48,6 +51,10 @@ sealed class OfficeWindow : Window
             ResizeBorderThickness = new Thickness(6),
             GlassFrameThickness = new Thickness(0),
             UseAeroCaptionButtons = false,
+
+            // The default radius gives the window a rounded region that cuts the corners of its
+            // line (AIKO-583). Square, the line goes round all four corners.
+            CornerRadius = new CornerRadius(0),
         });
 
         // The window draws no frame of the system, so its edge is the line of the floating panels:
@@ -59,7 +66,28 @@ sealed class OfficeWindow : Window
 
         scene.Store.Changed += Follow;
         scene.Unloaded += SceneLeft;
-        SourceInitialized += (_, _) => NoMinimize();
+        SourceInitialized += (_, _) =>
+        {
+            var source = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
+            source?.AddHook(RefuseSizeCommands);
+        };
+        StateChanged += (_, _) =>
+        {
+            if (WindowState != WindowState.Normal)
+            {
+                WindowState = WindowState.Normal;
+            }
+        };
+
+        // When an active owned window closes, Windows may give the focus to another app, and Aiko
+        // goes behind it. The owner takes the focus back first.
+        Closing += (_, _) =>
+        {
+            if (IsActive)
+            {
+                Owner?.Activate();
+            }
+        };
 
         // Esc closes the question first; a field that takes Esc back for its own text keeps it;
         // otherwise Esc closes the window.
@@ -124,21 +152,20 @@ sealed class OfficeWindow : Window
 
     private void SceneLeft(object sender, RoutedEventArgs e) => Close();
 
-    private const int StyleIndex = -16;
-    private const long MinimizeBox = 0x00020000;
-    private const long MaximizeBox = 0x00010000;
+    private const int SystemCommand = 0x0112;
+    private const int CommandMask = 0xFFF0;
+    private const int Minimize = 0xF020;
+    private const int Maximize = 0xF030;
 
-    /// The window has no minimize and no maximize, also not from the keyboard or the system menu.
-    private void NoMinimize()
+    /// No minimize and no maximize, also not from the keyboard, the system menu or a double click on
+    /// the bar. A drag to the top of the screen is put back to normal by StateChanged.
+    private IntPtr RefuseSizeCommands(IntPtr window, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
-        var handle = new WindowInteropHelper(this).Handle;
-        var style = (long)GetWindowLongPtr(handle, StyleIndex);
-        SetWindowLongPtr(handle, StyleIndex, (IntPtr)(style & ~MinimizeBox & ~MaximizeBox));
+        if (message == SystemCommand && ((int)wParam & CommandMask) is Minimize or Maximize)
+        {
+            handled = true;
+        }
+
+        return IntPtr.Zero;
     }
-
-    [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
-    private static extern IntPtr GetWindowLongPtr(IntPtr window, int index);
-
-    [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
-    private static extern IntPtr SetWindowLongPtr(IntPtr window, int index, IntPtr value);
 }

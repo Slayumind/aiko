@@ -78,19 +78,34 @@ static class OfficeFields
             return chip;
         }
 
-        var hover = new PixelBorder { Background = Tokens.Brush("HoverLayer"), Opacity = 0, IsHitTestVisible = false };
-        chip.Cursor = Cursors.Hand;
-        chip.Children.Add(hover);
-        chip.MouseEnter += (_, _) => Fade(hover, on: true);
-        chip.MouseLeave += (_, _) => Fade(hover, on: false);
-        chip.MouseLeftButtonUp += (_, _) =>
+        Clickable(chip, () =>
         {
             var list = OfficeParts.ChoiceList(chip, choices(chip));
             PopupZoom.Fit(list);
             opened?.Invoke(list);
             list.IsOpen = true;
-        };
+        });
         return chip;
+    }
+
+    /// A chip that goes somewhere on a click, as the deck of a release opens its deck. It lights
+    /// under the mouse as a chip with a list does.
+    public static Grid LinkChip(string key, string value, string tip, Action open)
+    {
+        var chip = Chip(key, value, quiet: false, null, null);
+        chip.ToolTip = tip;
+        Clickable(chip, open);
+        return chip;
+    }
+
+    private static void Clickable(Grid chip, Action click)
+    {
+        var hover = new PixelBorder { Background = Tokens.Brush("HoverLayer"), Opacity = 0, IsHitTestVisible = false };
+        chip.Cursor = Cursors.Hand;
+        chip.Children.Add(hover);
+        chip.MouseEnter += (_, _) => Fade(hover, on: true);
+        chip.MouseLeave += (_, _) => Fade(hover, on: false);
+        chip.MouseLeftButtonUp += (_, _) => click();
     }
 
     /// "[x] text" in Positive or "[ ] text" in QuietText (D-493). A click on the line ticks it;

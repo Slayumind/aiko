@@ -228,6 +228,20 @@ static class Program
             Environment.Exit(keys.Problem == PatchProblem.None ? 0 : 1);
             return;
         }
+        // Opens the real windows of a card and a release and drives them with the real mouse.
+        if (args is ["--try-office-window", ..])
+        {
+            Environment.Exit(OfficeWindowCheck.Run(args));
+            return;
+        }
+
+        // Draws the circle of the "working" sign on the pixels of every zoom and checks it stays round.
+        if (args is ["--try-pixel-circle", ..])
+        {
+            Environment.Exit(PixelCircleCheck.Run());
+            return;
+        }
+
         // Opens a drop-down in a small window and clicks it with the real mouse.
         if (args is ["--try-dropdown", ..])
         {

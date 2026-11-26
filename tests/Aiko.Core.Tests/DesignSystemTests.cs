@@ -53,9 +53,11 @@ public class DesignSystemTests
     public void A_line_in_a_menu_is_a_separator() =>
         NoneMatch(@"\.Items\.Add\((OfficeParts\.ListLine|new Rule)\b", Sources("*.cs"));
 
+    /// A radius of zero is allowed: WindowChrome rounds a window by default, and the Office windows
+    /// set it to zero to stay square.
     [Fact]
     public void Corners_are_never_rounded() =>
-        NoneMatch("CornerRadius", Sources("*.xaml", "*.cs"));
+        NoneMatch(@"CornerRadius(?!\s*=\s*new CornerRadius\(0\)|\(0\))", Sources("*.xaml", "*.cs"));
 
     [Fact]
     public void Every_drawn_line_stands_on_whole_pixels()
