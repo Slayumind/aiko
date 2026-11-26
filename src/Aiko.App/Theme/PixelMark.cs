@@ -61,7 +61,7 @@ internal sealed class PixelMark : PixelElement
 
     /// A copy of the shape whose points stand on the centres of pixels. The control points of a
     /// curve stay where they are: only the ends of a line have to meet the pixels.
-    private static PathGeometry OnPixels(Geometry data, PixelGrid grid)
+    internal static PathGeometry OnPixels(Geometry data, PixelGrid grid)
     {
         var shape = PathGeometry.CreateFromGeometry(data);
         foreach (var figure in shape.Figures)
@@ -80,6 +80,11 @@ internal sealed class PixelMark : PixelElement
                 {
                     arc.Point = last + (arc.Point - lastBefore);
                 }
+                else if (segment is ArcSegment moved)
+                {
+                    moved.Point = grid.Centre(moved.Point);
+                    moved.Size = KeepShape(moved.Size, endBefore - lastBefore, moved.Point - last);
+                }
                 else
                 {
                     MoveEnds(segment, grid);
@@ -92,6 +97,21 @@ internal sealed class PixelMark : PixelElement
         return shape;
     }
 
+    /// The radius of an arc grows or shrinks with the line between its ends. When the ends move to
+    /// the pixels, a half circle of radius 4 can get ends 7.8 apart at 115%; with the old radius the
+    /// arc bulged past a half, and the "working" circle turned into an oval.
+    private static Size KeepShape(Size size, Vector chordBefore, Vector chordAfter)
+    {
+        var before = chordBefore.Length;
+        if (before == 0)
+        {
+            return size;
+        }
+
+        var ratio = chordAfter.Length / before;
+        return new Size(size.Width * ratio, size.Height * ratio);
+    }
+
     private static void MoveEnds(PathSegment segment, PixelGrid grid)
     {
         switch (segment)
@@ -101,9 +121,6 @@ internal sealed class PixelMark : PixelElement
                 break;
             case PolyLineSegment lines:
                 MoveEvery(lines.Points, 1, grid);
-                break;
-            case ArcSegment arc:
-                arc.Point = grid.Centre(arc.Point);
                 break;
             case QuadraticBezierSegment quadratic:
                 quadratic.Point2 = grid.Centre(quadratic.Point2);

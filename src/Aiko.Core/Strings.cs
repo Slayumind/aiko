@@ -600,6 +600,7 @@ public static class Strings
             ["OfficeNewRelease"] = ("New release", "Новый релиз"),
             ["OfficeNewGoal"] = ("New goal", "Новая цель"),
             ["OfficeChipDeck"] = ("deck", "колода"),
+            ["OfficeChipDeckTip"] = ("Open the deck", "Открыть колоду"),
             ["OfficeChipMonth"] = ("month", "месяц"),
             ["OfficeChipCards"] = ("cards", "карточки"),
             ["OfficeChipChoose"] = ("choose", "выбрать"),
@@ -2455,6 +2456,9 @@ public static class Strings
 
     /// deck
     public static string OfficeChipDeck => Get("OfficeChipDeck");
+
+    /// Open the deck
+    public static string OfficeChipDeckTip => Get("OfficeChipDeckTip");
 
     /// month
     public static string OfficeChipMonth => Get("OfficeChipMonth");
