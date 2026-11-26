@@ -20,7 +20,8 @@ files on your computer. Agents in your sessions read and change the same Office 
 - **Releases with a goal and criteria.** A release has a goal and acceptance criteria and is planned
   by month: this month is a promise, next month a forecast, later an intent. The roadmap shows the
   releases of every deck in three columns. A release that missed its month is marked as moved. A
-  release opens in its own window, where you edit it, tick its criteria and ship it.
+  release opens in its own window, where you edit it, tick its criteria and ship it. The window
+  closes once the release ships, and its deck opens from the window in one click.
 - **Done means done.** A card can't be marked done while its checklist has open items, and a
   release can't ship while a criterion has no tick. The agent tools follow the same rule.
 - **Focus and the daily norm.** Today, tomorrow and later this week, with a norm of cards per day
