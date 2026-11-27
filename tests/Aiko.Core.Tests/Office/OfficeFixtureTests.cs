@@ -184,6 +184,27 @@ public class OfficeFixtureTests
         """,
         """
         {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"office_fly","arguments":{}}}
+        """,
+        """
+        {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"office_deck_add","arguments":{"name":"Kodland"}}}
+        """,
+        """
+        {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"office_deck_add","arguments":{"name":"Семья и дом","kind":"area","icon":"home-heart","color":"rose","description":"Счета и документы.","ownerAsked":true}}}
+        """,
+        """
+        {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"office_deck_add","arguments":{"name":"Kodland","icon":"rocket","ownerAsked":true}}}
+        """,
+        """
+        {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"office_deck_add","arguments":{"name":"№ 1","ownerAsked":true}}}
+        """,
+        """
+        {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"office_deck_edit","arguments":{"deck":"aiko","name":"Aiko app","kind":"product","color":"olive","ownerAsked":true}}}
+        """,
+        """
+        {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"office_deck_edit","arguments":{"deck":"AIKO","ownerAsked":true}}}
+        """,
+        """
+        {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"office_decks","arguments":{}}}
         """
     ];
 

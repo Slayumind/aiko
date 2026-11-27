@@ -34,7 +34,7 @@ public class OfficeDecksTests
         foreach (var name in new[] { "Aiko", "Aiko", "Здоровье", "Product Market Fit", "2D Art" })
         {
             var code = OfficeDecks.CodeFor(office, name)!;
-            var result = OfficeCards.AddDeck(office, new OfficeDeck { Code = code, Name = name });
+            var result = OfficeCards.AddDeck(office, new OfficeDeck { Code = code, Name = name }, OfficeActor.Owner);
             Assert.True(result.Done, $"{name}: {result.Refusal}");
             office = result.Office;
         }
@@ -98,13 +98,13 @@ public class OfficeDecksTests
         var office = OfficeData.Empty with { Decks = [new OfficeDeck { Code = "FA", Name = "Family" }] };
         office = Add(office, "FA", "A card", CardStatus.Todo);
 
-        var edited = OfficeCards.EditDeck(office, "FA", d => d with { Code = "NEW", Name = "Home", Kind = DeckKind.Area, Icon = "heart", Color = "olive" });
+        var edited = OfficeCards.EditDeck(office, "FA", d => d with { Code = "NEW", Name = "Home", Kind = DeckKind.Area, Icon = "heart", Color = "olive" }, OfficeActor.Owner);
 
         Assert.True(edited.Done);
         var deck = Assert.Single(edited.Office.Decks);
         Assert.Equal(("FA", "Home", DeckKind.Area, "heart", "olive"), (deck.Code, deck.Name, deck.Kind, deck.Icon, deck.Color));
         Assert.Equal("FA", Assert.Single(edited.Office.Cards).Deck);
-        Assert.Equal(OfficeRefusal.EmptyTitle, OfficeCards.EditDeck(office, "FA", d => d with { Name = " " }).Refusal);
+        Assert.Equal(OfficeRefusal.EmptyTitle, OfficeCards.EditDeck(office, "FA", d => d with { Name = " " }, OfficeActor.Owner).Refusal);
     }
 
     private static OfficeData Add(OfficeData office, string deck, string title, CardStatus status, CardType type = CardType.Task) =>

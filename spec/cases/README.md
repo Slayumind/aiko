@@ -63,6 +63,7 @@ stamp, not a table (D-255).
 | `office-read/` | how office.json reads: a null or missing key gives the default of the model, a daily norm of 0 or less gives 5 (`OfficeFile`) |
 | `office-save/` | what a change of the Office writes: a spoiled file only for a real change, the free .bad name, the file that takes the moved cards first (`OfficeFile`, `OfficeArchiving`) |
 | `office-deck-code/` | the code of a new deck, made from its name (`OfficeDecks`) |
+| `office-deck/` | a new deck and an edit of one: the agent needs the owner's word, an edit keeps the code and the cards (`OfficeCards.AddDeck`, `OfficeCards.EditDeck`) |
 | `office-release/` | a release ships only with every criterion ticked, a shipped one takes no tick; a deleted release leaves its cards in the deck (`OfficeReleases`) |
 | `office-day/` | the roll to a new day and week, repeating cards that come back with an open checklist, a skip, the start of a repeat, and the must mark only the owner takes out of Today (`OfficeDay`) |
 | `office-place/` | a status by hand, a card let go on the deck screen and a card restored from the archive, with the checklist rule of done (`OfficeCards.Place`, `OfficeBoard.Drop`, `OfficeArchiving.Restore`) |

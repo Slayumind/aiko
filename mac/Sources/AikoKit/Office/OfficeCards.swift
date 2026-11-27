@@ -6,7 +6,13 @@ import Foundation
 public enum OfficeCards {
     private static let deckCode = OfficeRegex("^[A-Z][A-Z0-9]{1,5}$")
 
-    public static func addDeck(_ office: OfficeData, _ deck: OfficeDeck) -> OfficeResult {
+    /// A new deck. The decks are the frame of the Office: the agent adds one only when the owner
+    /// asked for it (D-469).
+    public static func addDeck(_ office: OfficeData, _ deck: OfficeDeck, _ actor: OfficeActor) -> OfficeResult {
+        if actor == .agent {
+            return .refused(office, .ownerOnly)
+        }
+
         let code = deck.code.trimmedText.uppercased()
         if !deckCode.matches(code) {
             return .refused(office, .badCode)
@@ -27,7 +33,15 @@ public enum OfficeCards {
         return OfficeResult(office.with { $0.decks.append(added) })
     }
 
-    public static func editDeck(_ office: OfficeData, _ code: String, _ change: (OfficeDeck) -> OfficeDeck) -> OfficeResult {
+    /// A change of the name, kind, icon, colour or description of a deck; its code stays. As with a
+    /// new deck, the agent changes one only when the owner asked for it.
+    public static func editDeck(
+        _ office: OfficeData, _ code: String, _ actor: OfficeActor, _ change: (OfficeDeck) -> OfficeDeck
+    ) -> OfficeResult {
+        if actor == .agent {
+            return .refused(office, .ownerOnly)
+        }
+
         guard let deck = office.findDeck(code) else {
             return .refused(office, .notFound)
         }

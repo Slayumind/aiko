@@ -5,6 +5,8 @@ namespace Aiko.Core.Office;
 public static class OfficeToolList
 {
     public const string Decks = "office_decks";
+    public const string DeckAdd = "office_deck_add";
+    public const string DeckEdit = "office_deck_edit";
     public const string List = "office_list";
     public const string Show = "office_show";
     public const string Focus = "office_focus";
@@ -53,9 +55,43 @@ public static class OfficeToolList
     /// this week on Monday; none stops it.
     private static readonly McpProperty RepeatArg = new("repeat", "string", "A duty that comes back: daily goes into Today by itself, weekly into Later this week each Monday; none stops it.", Enum: ["none", "daily", "weekly"]);
 
+    private static readonly McpProperty DeckKindArg = new("kind", "string", "A product has releases and versions; an area (family, health, operations) has goals without versions.", Enum: ["product", "area"]);
+
+    private static readonly McpProperty DeckIconArg = new("icon", "string", "An icon of the deck from the set of the window.", Enum: [.. OfficeDecks.Icons]);
+
+    private static readonly McpProperty DeckColorArg = new("color", "string", "A colour of the deck from the set of the window.", Enum: [.. OfficeDecks.Colors]);
+
+    private static readonly McpProperty DeckDescriptionArg = new("description", "string", "Up to 2000 characters. First a paragraph for a person, in the owner's voice: what the project is and why he needs it. Then, after an empty line, for the agent: where the repository and documents are, the stack, the branches.");
+
     public static readonly IReadOnlyList<McpTool> All =
     [
         new(Decks, "List the decks (projects) of the Office of this environment: code, name, kind, open cards and folders. Marks the deck of the folder this session runs in.", [], []),
+        new(
+            DeckAdd,
+            "Make a deck: a product with releases or an area with goals." + OwnersWord,
+            [
+                new("name", "string", "The name of the product or the area, as the owner calls it."),
+                new("code", "string", "2 to 6 Latin letters or digits, a letter first. Without it, a free code made from the name. The code stays for good: the numbers of the cards are made with it."),
+                DeckKindArg with { Description = DeckKindArg.Description + " product by default." },
+                DeckIconArg,
+                DeckColorArg,
+                DeckDescriptionArg,
+                OwnerAsked,
+            ],
+            ["name", "ownerAsked"]),
+        new(
+            DeckEdit,
+            "Change the name, kind, icon, colour or description of a deck. Its code stays." + OwnersWord,
+            [
+                new("deck", "string", "The deck code."),
+                new("name", "string", "The new name."),
+                DeckKindArg,
+                DeckIconArg,
+                DeckColorArg,
+                DeckDescriptionArg with { Description = "The new description; it replaces the old one whole. " + DeckDescriptionArg.Description },
+                OwnerAsked,
+            ],
+            ["deck", "ownerAsked"]),
         new(
             List,
             "List cards of the Office as short lines: reference, title, status, release, focus. Without filters it lists the open cards of all decks.",
