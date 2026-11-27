@@ -171,7 +171,7 @@ sealed class OfficeDecksView : OfficeView
         button.MouseEnter += (_, _) => Fade(hover, on: true);
         button.MouseLeave += (_, _) => Fade(hover, on: false);
         var code = row.Deck.Code;
-        button.Click += (_, _) => Scene.Go(new OfficePlace(OfficePage.Deck, code));
+        button.Click += (_, _) => Scene.Go(new OfficePlace(OfficePage.Deck, code, Environment: Store.Environment.Name));
         return button;
     }
 

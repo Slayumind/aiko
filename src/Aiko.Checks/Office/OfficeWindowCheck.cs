@@ -56,7 +56,7 @@ static class OfficeWindowCheck
             try
             {
                 await Run(scene, owner, release, card, outFolder, problems);
-                var deck = scene.Store.Office.FindRelease(release)?.Deck;
+                var deck = scene.Stores[0].Office.FindRelease(release)?.Deck;
                 await DeleteAsAgent(scene, agent, owner, release, problems);
                 await OpenDeckAndShip(scene, owner, deck, problems);
                 result = problems.Count == 0 ? 0 : 1;
@@ -88,11 +88,11 @@ static class OfficeWindowCheck
 
         // A release, then a card, then the same release again: it comes forward, and there is no
         // second window of it.
-        OfficeWindow.OpenRelease(scene, release, owner);
+        OfficeWindow.OpenRelease(scene, scene.Stores[0], release, owner);
         await Task.Delay(600);
-        OfficeWindow.OpenCard(scene, card, owner);
+        OfficeWindow.OpenCard(scene, scene.Stores[0], card, owner);
         await Task.Delay(600);
-        OfficeWindow.OpenRelease(scene, release, owner);
+        OfficeWindow.OpenRelease(scene, scene.Stores[0], release, owner);
         await Task.Delay(600);
         var windows = Opened();
         Say($"open: {windows.Count} windows, active '{Active()?.Title}'");
@@ -219,7 +219,7 @@ static class OfficeWindowCheck
     /// Aiko stays in front.
     private static async Task DeleteAsAgent(OfficeScene scene, OfficeStore agent, Window owner, int release, List<string> problems)
     {
-        OfficeWindow.OpenRelease(scene, release, owner);
+        OfficeWindow.OpenRelease(scene, scene.Stores[0], release, owner);
         await Task.Delay(600);
         if (Opened().Count != 1)
         {
@@ -251,11 +251,11 @@ static class OfficeWindowCheck
             return;
         }
 
-        var added = scene.Store.Change(office => OfficeReleases.Add(office, deck, "Ship check", "A release to ship.", ["One"], OfficeActor.Owner));
+        var added = scene.Stores[0].Change(office => OfficeReleases.Add(office, deck, "Ship check", "A release to ship.", ["One"], OfficeActor.Owner));
         var number = added.Office.Releases.Max(r => r.Number);
-        scene.Store.Change(office => OfficeReleases.Tick(office, number, 1, done: true, OfficeActor.Owner));
+        scene.Stores[0].Change(office => OfficeReleases.Tick(office, number, 1, done: true, OfficeActor.Owner));
         scene.Go(new OfficePlace(OfficePage.Decks));
-        OfficeWindow.OpenRelease(scene, number, owner);
+        OfficeWindow.OpenRelease(scene, scene.Stores[0], number, owner);
         await Task.Delay(600);
         if (Opened().FirstOrDefault() is not { } window)
         {
@@ -293,7 +293,7 @@ static class OfficeWindowCheck
 
         Press(rocket);
         await Task.Delay(800);
-        var shipped = scene.Store.Office.FindRelease(number) is { Shipped: true };
+        var shipped = scene.Stores[0].Office.FindRelease(number) is { Shipped: true };
         Say($"ship: shipped {shipped}, {Opened().Count} windows left");
         if (!shipped)
         {

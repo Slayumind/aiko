@@ -31,7 +31,7 @@ sealed class OfficeFocusView : OfficeView
         : base(scene)
     {
         _drag = new ColumnDrag(_root);
-        _drag.Dropped += (number, column, before) => Scene.Change(o => OfficeDay.SetFocus(o, number, Lists[column], OfficeActor.Owner, before));
+        _drag.Dropped += (number, column, before) => Scene.Change(Store, o => OfficeDay.SetFocus(o, number, Lists[column], OfficeActor.Owner, before));
         _drag.Ended += () =>
         {
             if (_redrawAfterDrag)
@@ -70,7 +70,7 @@ sealed class OfficeFocusView : OfficeView
         var top = OfficeHeader.Bar(
             OfficeHeader.Crumb(Scene, "location-crosshairs", Strings.OfficeFocus),
             IconAction("square-terminal", Strings.OfficePlanDayTip, Scene.PlanDay),
-            IconAction("finish-flag", Strings.OfficeCloseDayTip, () => Scene.Change(o => new OfficeResult(OfficeDay.CloseDay(o)))));
+            IconAction("finish-flag", Strings.OfficeCloseDayTip, () => Scene.Change(Store, o => new OfficeResult(OfficeDay.CloseDay(o)))));
         var columns = OfficeParts.Columns(
         [
             (Column(0, TodayHead(office, today), TodayRows(office)), 1.2),
@@ -169,12 +169,12 @@ sealed class OfficeFocusView : OfficeView
     {
         var row = OfficeParts.Row(CardFace(office, card, place), OfficeParts.RowPadding);
         var done = card.Status == CardStatus.Done;
-        _drag.Watch(row, card.Number, column, () => Scene.OpenCard(card.Number), done ? null : () => CardFace(office, card, place));
+        _drag.Watch(row, card.Number, column, () => Scene.OpenCard(Store, card.Number), done ? null : () => CardFace(office, card, place));
         if (!done)
         {
             var must = card.Focus?.Must == true;
             var item = new MenuItem { Header = must ? Strings.OfficeMustOff : Strings.OfficeMustOn };
-            item.Click += (_, _) => Scene.Change(o => OfficeDay.SetMust(o, card.Number, !must, OfficeActor.Owner));
+            item.Click += (_, _) => Scene.Change(Store, o => OfficeDay.SetMust(o, card.Number, !must, OfficeActor.Owner));
             row.ContextMenu = OfficeParts.Menu(item);
         }
 

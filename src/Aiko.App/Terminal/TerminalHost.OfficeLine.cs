@@ -85,21 +85,27 @@ sealed partial class TerminalHost
             return;
         }
 
-        var scene = _officeScene ?? (_lineScene ??= NewOffice(environment, null));
+        if ((_officeScene ?? (_lineScene ??= NewOffice(null))) is not { } scene)
+        {
+            return;
+        }
+
+        var own = scene.StoreOf(environment.Name);
         if (line.Release is { } release)
         {
-            OfficeWindow.OpenRelease(scene, release, _window);
+            OfficeWindow.OpenRelease(scene, own, release, _window);
         }
         else if (line.Card is { } card)
         {
-            OfficeWindow.OpenCard(scene, card, _window);
+            OfficeWindow.OpenCard(scene, own, card, _window);
         }
     }
 
     /// The new session of a card or a release works on it from its first message (D-481, D-497).
-    private void LinkNew(string? session, Func<OfficeData, string, OfficeResult> link)
+    /// The link goes into the Office of the card's environment: the window shows both (D-521).
+    private static void LinkNew(OfficeStore store, string? session, Func<OfficeData, string, OfficeResult> link)
     {
-        if (session is not null && OfficeWatch() is { } store)
+        if (session is not null)
         {
             store.Change(office => link(office, session));
         }

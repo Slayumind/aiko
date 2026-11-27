@@ -105,9 +105,9 @@ sealed class OfficeArchiveView : OfficeView
     internal void Restore(OfficeCard card)
     {
         var there = Store.Office.FindCard(card.Number) is not null;
-        if (Scene.ChangeBook(book => OfficeArchiving.Restore(book, card.Number)).Done && there)
+        if (Scene.ChangeBook(Store, book => OfficeArchiving.Restore(book, card.Number)).Done && there)
         {
-            Scene.OpenCard(card.Number);
+            Scene.OpenCard(Store, card.Number);
         }
     }
 
@@ -126,7 +126,7 @@ sealed class OfficeArchiveView : OfficeView
         OfficeFields.Ask(_layer, Strings.ArchiveDeleteTitle, body, Strings.OfficeDelete, () =>
         {
             CloseDialog();
-            Scene.ChangeBook(book => OfficeArchiving.Delete(book, card.Number, OfficeActor.Owner));
+            Scene.ChangeBook(Store, book => OfficeArchiving.Delete(book, card.Number, OfficeActor.Owner));
         }, CloseDialog, document: false);
     }
     /// Raised when the lit row changes, so the rows on screen draw their light again.

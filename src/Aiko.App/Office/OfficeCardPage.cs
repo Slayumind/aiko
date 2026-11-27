@@ -45,9 +45,10 @@ sealed class OfficeCardPage : Grid, IOfficePage
     /// The list of a chip while it is open.
     private System.Windows.Controls.Primitives.Popup? _list;
 
-    public OfficeCardPage(OfficeScene scene, int number, Action close)
+    public OfficeCardPage(OfficeScene scene, OfficeStore store, int number, Action close)
     {
         _scene = scene;
+        Store = store;
         _number = number;
         _close = close;
         Background = Tokens.Brush("Background");
@@ -69,7 +70,8 @@ sealed class OfficeCardPage : Grid, IOfficePage
         Refresh();
     }
 
-    private OfficeStore Store => _scene.Store;
+    /// The store of the environment the card lives in.
+    private OfficeStore Store { get; }
 
     public string WindowTitle => _card?.Title ?? "";
 
@@ -181,7 +183,7 @@ sealed class OfficeCardPage : Grid, IOfficePage
             card.Focus?.List == FocusList.Today ? IconAction("location-crosshairs", Strings.OfficeMenuUnfocus, () => Do(o => OfficeDay.ClearFocus(o, _number, OfficeActor.Owner)), tone: "Ink")
             : card.Status == CardStatus.Done ? OffAction("location-crosshairs", Strings.OfficeCardFocusTip)
             : IconAction("location-crosshairs", Strings.OfficeCardFocusTip, () => Do(o => OfficeDay.SetFocus(o, _number, FocusList.Today, OfficeActor.Owner))));
-        actions.Children.Add(IconAction("square-terminal", Strings.OfficeCardSessionTip, () => _scene.StartSession(_number)));
+        actions.Children.Add(IconAction("square-terminal", Strings.OfficeCardSessionTip, () => _scene.StartSession(Store, _number)));
         actions.Children.Add(IconAction("box", Strings.OfficeCardArchiveTip, Archive));
         actions.Children.Add(IconAction("trash", Strings.OfficeDelete, AskDelete, hoverTone: "Destructive"));
         actions.Children.Add(new Rule { Orientation = Orientation.Vertical, Margin = new Thickness(4, 9, 4, 9) });
@@ -219,7 +221,7 @@ sealed class OfficeCardPage : Grid, IOfficePage
                     rows.Add(OfficeParts.ChoiceRow(string.Format(OfficeLook.Culture, Strings.OfficeOpenRelease, release.Name), null, () =>
                     {
                         CloseList();
-                        _scene.OpenRelease(release.Number);
+                        _scene.OpenRelease(Store, release.Number);
                     }));
                     rows.Add(OfficeParts.ListLine());
                 }

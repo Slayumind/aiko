@@ -32,7 +32,7 @@ sealed class OfficeRoadmapView : OfficeView
     {
         _drag = new ColumnDrag(_root);
         _drag.Dropped += (number, column, before) =>
-            Scene.Change(o => OfficeReleases.Plan(o, number, Order[column], OfficeStore.Today, OfficeActor.Owner, before));
+            Scene.Change(Store, o => OfficeReleases.Plan(o, number, Order[column], OfficeStore.Today, OfficeActor.Owner, before));
         _drag.Ended += () =>
         {
             if (_redrawAfterDrag)
@@ -73,7 +73,7 @@ sealed class OfficeRoadmapView : OfficeView
             _deck = null;
         }
 
-        var top = OfficeHeader.Bar(OfficeHeader.Crumb(Scene, "flag", Strings.OfficeRoadmap), Filter(office), IconAction("plus", Strings.OfficeNewRelease, () => Scene.NewRelease(_deck)));
+        var top = OfficeHeader.Bar(OfficeHeader.Crumb(Scene, "flag", Strings.OfficeRoadmap), Filter(office), IconAction("plus", Strings.OfficeNewRelease, () => Scene.NewRelease(Store, _deck)));
         var month = today.ToDateTime(TimeOnly.MinValue);
         var columns = OfficeParts.Columns(
         [
@@ -137,7 +137,7 @@ sealed class OfficeRoadmapView : OfficeView
     private UIElement ReleaseRow(OfficeData office, OfficeRelease release, DateOnly today, int column, int? place)
     {
         var row = OfficeParts.Row(ReleaseFace(office, release, today, place), OfficeParts.RowPadding);
-        _drag.Watch(row, release.Number, column, () => Scene.OpenRelease(release.Number), () => ReleaseFace(office, release, today, place));
+        _drag.Watch(row, release.Number, column, () => Scene.OpenRelease(Store, release.Number), () => ReleaseFace(office, release, today, place));
         return row;
     }
 

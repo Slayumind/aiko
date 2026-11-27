@@ -154,7 +154,7 @@ sealed partial class OfficeDeckView : OfficeView
             title.MouseLeftButtonUp += (_, e) =>
             {
                 e.Handled = true;
-                Scene.OpenRelease(releaseNumber);
+                Scene.OpenRelease(Store, releaseNumber);
             };
         }
 
@@ -215,7 +215,7 @@ sealed partial class OfficeDeckView : OfficeView
         {
             if (!SwallowClick())
             {
-                Scene.OpenCard(card.Number);
+                Scene.OpenCard(Store, card.Number);
             }
         };
         face.MouseRightButtonUp += (_, e) =>

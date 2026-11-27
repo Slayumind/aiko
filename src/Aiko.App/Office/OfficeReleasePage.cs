@@ -47,14 +47,15 @@ sealed class OfficeReleasePage : Grid, IOfficePage
     private string? _said;
     private Popup? _list;
 
-    public OfficeReleasePage(OfficeScene scene, int? number, string? deck, Action close)
+    public OfficeReleasePage(OfficeScene scene, OfficeStore store, int? number, string? deck, Action close)
     {
         _scene = scene;
+        _store = store;
         _number = number;
         _deck = deck;
         _deckGiven = deck is not null;
         _close = close;
-        _release = number is { } known ? scene.Store.Office.FindRelease(known) : null;
+        _release = number is { } known ? store.Office.FindRelease(known) : null;
         Background = Tokens.Brush("Background");
 
         var page = new DockPanel();
@@ -78,7 +79,11 @@ sealed class OfficeReleasePage : Grid, IOfficePage
         }
     }
 
-    private OfficeStore Store => _scene.Store;
+    /// The store of the environment of the release. A new release without a deck takes the store
+    /// of the deck chosen for it.
+    private OfficeStore _store;
+
+    private OfficeStore Store => _store;
 
     private bool New => _number is null;
 
@@ -190,7 +195,7 @@ sealed class OfficeReleasePage : Grid, IOfficePage
                 ? OffAction("rocket-lunch", OfficeLook.Refusal(OfficeResult.Refused(office, OfficeRefusal.OpenCriteria, open), Area)!)
                 : IconAction("rocket-lunch", shipTip, Ship, hoverTone: "Positive"));
             actions.Children.Add(IconAction("location-crosshairs", Area ? Strings.OfficeGoalFocusTip : Strings.OfficeReleaseFocusTip, () => Do(o => OfficeDay.FocusRelease(o, release.Number, FocusList.Today, OfficeActor.Owner))));
-            actions.Children.Add(IconAction("square-terminal", Area ? Strings.OfficeGoalSessionTip : Strings.OfficeReleaseSessionTip, () => _scene.StartReleaseSession(release.Number)));
+            actions.Children.Add(IconAction("square-terminal", Area ? Strings.OfficeGoalSessionTip : Strings.OfficeReleaseSessionTip, () => _scene.StartReleaseSession(Store, release.Number)));
             actions.Children.Add(IconAction("trash", Area ? Strings.OfficeGoalDeleteTip : Strings.OfficeReleaseDeleteTip, AskDelete, hoverTone: "Destructive"));
             actions.Children.Add(new Rule { Orientation = Orientation.Vertical, Margin = new Thickness(4, 9, 4, 9) });
         }
@@ -210,7 +215,7 @@ sealed class OfficeReleasePage : Grid, IOfficePage
     {
         var chips = new WrapPanel { Margin = new Thickness(0, 0, -8, -8) };
         Func<FrameworkElement, UIElement[]>? decks = New && !_deckGiven
-            ? _ => [.. office.Decks.Select(d => OfficeParts.ChoiceRow(d.Name, d.Code == _deck, () => PickDeck(d.Code)))]
+            ? _ => [.. _scene.Stores.SelectMany(store => store.Office.Decks.Select(d => OfficeParts.ChoiceRow(d.Name, d.Code == _deck, () => PickDeck(store, d.Code))))]
             : null;
         chips.Children.Add(!New && deck is not null
             ? OfficeFields.LinkChip(Strings.OfficeChipDeck, deck.Name, Strings.OfficeChipDeckTip, () => OpenDeck(deck.Code))
@@ -261,13 +266,14 @@ sealed class OfficeReleasePage : Grid, IOfficePage
     /// stays open beside it.
     private void OpenDeck(string code)
     {
-        _scene.Go(new OfficePlace(OfficePage.Deck, code));
+        _scene.Go(new OfficePlace(OfficePage.Deck, code, Environment: Store.Environment.Name));
         Window.GetWindow(this)?.Owner?.Activate();
     }
 
-    private void PickDeck(string code)
+    private void PickDeck(OfficeStore store, string code)
     {
         CloseList();
+        _store = store;
         _deck = code;
         _said = null;
         Refresh();
@@ -373,7 +379,7 @@ sealed class OfficeReleasePage : Grid, IOfficePage
         var row = OfficeFields.Outdented(line, 2);
         row.Cursor = Cursors.Hand;
         LightOnHover(row);
-        row.MouseLeftButtonUp += (_, _) => _scene.OpenCard(card.Number);
+        row.MouseLeftButtonUp += (_, _) => _scene.OpenCard(Store, card.Number);
         return row;
     }
 
@@ -464,7 +470,7 @@ sealed class OfficeReleasePage : Grid, IOfficePage
         if (result is { Done: true, Number: { } number })
         {
             _close();
-            _scene.OpenRelease(number);
+            _scene.OpenRelease(Store, number);
             return;
         }
 
