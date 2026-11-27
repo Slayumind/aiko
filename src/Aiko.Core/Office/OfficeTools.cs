@@ -661,7 +661,8 @@ public static class OfficeTools
         }
 
         var given = args.Text("code");
-        var code = given ?? OfficeDecks.CodeFor(office, name) ?? "";
+        var elsewhere = Others(input).SelectMany(o => o.Office.Decks.Select(d => d.Code)).ToHashSet(StringComparer.Ordinal);
+        var code = given ?? OfficeDecks.CodeFor(office, name, elsewhere) ?? "";
         var deck = new OfficeDeck
         {
             Code = code,
@@ -671,7 +672,7 @@ public static class OfficeTools
             Color = args.Text("color")?.Trim() ?? "muted",
             Description = args.Text("description")?.Trim() ?? "",
         };
-        var result = OfficeCards.AddDeck(office, deck, args.Actor);
+        var result = OfficeCards.AddDeck(office, deck, args.Actor, elsewhere);
         if (result.Refusal == OfficeRefusal.BadCode && given is null)
         {
             // No code was given, and the name made none: an empty name, or one with fewer than two

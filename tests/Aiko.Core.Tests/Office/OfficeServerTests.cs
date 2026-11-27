@@ -435,6 +435,21 @@ public class OfficeServerTests
         Assert.False(reply.Changed);
     }
 
+    /// One code is one deck in the whole Office (D-529): a code of the other environment is taken.
+    [Fact]
+    public void Deck_add_skips_and_refuses_a_code_of_the_other_environment()
+    {
+        var work = OfficeData.Empty with { Decks = [new OfficeDeck { Code = "SP", Name = "Small Projects" }] };
+        var other = new DayPlanOffice("work", work, false);
+
+        var made = Call("office_deck_add", """{"name":"Small Projects","ownerAsked":true}""", other: other);
+        var given = Call("office_deck_add", """{"name":"Clocks","code":"SP","ownerAsked":true}""", other: other);
+
+        Assert.Equal("SP2", made.Book.Office.Decks[^1].Code);
+        Assert.True(IsError(given));
+        Assert.StartsWith("Refused: this deck code is taken.", Text(given));
+    }
+
     [Fact]
     public void Deck_edit_changes_only_what_it_is_given_and_keeps_the_code()
     {

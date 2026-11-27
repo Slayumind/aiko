@@ -596,13 +596,14 @@ public enum OfficeTools {
         }
 
         let given = args.text("code")
-        let code = given ?? OfficeDecks.codeFor(office, name) ?? ""
+        let elsewhere = Set(others(input).flatMap { $0.office.decks.map(\.code) })
+        let code = given ?? OfficeDecks.codeFor(office, name, elsewhere: elsewhere) ?? ""
         var deck = OfficeDeck(code: code, name: name)
         deck.kind = parseKind(args.text("kind")) ?? .product
         deck.icon = args.text("icon")?.trimmedText ?? "modules"
         deck.color = args.text("color")?.trimmedText ?? "muted"
         deck.description = args.text("description")?.trimmedText ?? ""
-        let result = OfficeCards.addDeck(office, deck, args.actor)
+        let result = OfficeCards.addDeck(office, deck, args.actor, elsewhere: elsewhere)
         if result.refusal == .badCode && given == nil {
             // No code was given, and the name made none: an empty name, or one with fewer than two
             // Latin letters.

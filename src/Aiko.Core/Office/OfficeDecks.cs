@@ -57,9 +57,11 @@ public static class OfficeDecks
 
     /// A free code for a new deck, made from its name: the first letters of its words ("Code
     /// Crawler" is CC), or the first four letters of a name of one word ("Aiko" is AIKO). Russian
-    /// letters are written in Latin ones. A taken code gets a digit: CC2. Null when the name gives
-    /// fewer than two letters or every digit is taken.
-    public static string? CodeFor(OfficeData office, string name)
+    /// letters are written in Latin ones. A taken code gets a digit: CC2. A code is taken in this
+    /// Office and in the Offices of the other environments (elsewhere): one code means one deck in
+    /// the whole Office (D-529). Null when the name gives fewer than two letters or every digit is
+    /// taken.
+    public static string? CodeFor(OfficeData office, string name, IReadOnlyCollection<string>? elsewhere = null)
     {
         var words = Latin(name)
             .Split(' ', StringSplitOptions.RemoveEmptyEntries)
@@ -77,7 +79,8 @@ public static class OfficeDecks
             return null;
         }
 
-        if (office.FindDeck(code) is null)
+        bool Free(string candidate) => office.FindDeck(candidate) is null && elsewhere?.Contains(candidate) != true;
+        if (Free(code))
         {
             return code;
         }
@@ -85,7 +88,7 @@ public static class OfficeDecks
         var stem = code.Length < MaxCode ? code : code[..(MaxCode - 1)];
         return Enumerable.Range(2, 8)
             .Select(n => stem + n.ToString(CultureInfo.InvariantCulture))
-            .FirstOrDefault(candidate => office.FindDeck(candidate) is null);
+            .FirstOrDefault(Free);
     }
 
     private const int MaxCode = 6;
