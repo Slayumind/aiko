@@ -76,6 +76,8 @@ public static class OfficeTools
         return tool switch
         {
             OfficeToolList.Decks => Decks(input),
+            OfficeToolList.DeckAdd => DeckAdd(input, args),
+            OfficeToolList.DeckEdit => DeckEdit(input, args),
             OfficeToolList.List => List(input, args),
             OfficeToolList.Show => Show(input, args),
             OfficeToolList.Focus => Focus(input, args),
@@ -646,6 +648,111 @@ public static class OfficeTools
             ? Changed(input, result.Office, $"Criterion {criterion} of release #{number} is {(done ? "ticked" : "not ticked")} now.")
             : Refused(input, result, $"criterion {criterion} of release #{number}");
     }
+
+    // ---- decks ----
+
+    private static OfficeToolOutcome DeckAdd(OfficeServerInput input, OfficeArgs args)
+    {
+        var office = input.Book.Office;
+        var name = args.Text("name") ?? "";
+        if (DeckLook(args) is { } wrong)
+        {
+            return Fail(input, wrong);
+        }
+
+        var given = args.Text("code");
+        var code = given ?? OfficeDecks.CodeFor(office, name) ?? "";
+        var deck = new OfficeDeck
+        {
+            Code = code,
+            Name = name,
+            Kind = ParseKind(args.Text("kind")) ?? DeckKind.Product,
+            Icon = args.Text("icon")?.Trim() ?? "modules",
+            Color = args.Text("color")?.Trim() ?? "muted",
+            Description = args.Text("description")?.Trim() ?? "",
+        };
+        var result = OfficeCards.AddDeck(office, deck, args.Actor);
+        if (result.Refusal == OfficeRefusal.BadCode && given is null)
+        {
+            // No code was given, and the name made none: an empty name, or one with fewer than two
+            // Latin letters.
+            return name.Trim().Length == 0
+                ? Refused(input, OfficeResult.Refused(office, OfficeRefusal.EmptyTitle), "deck")
+                : Fail(input, "No free code can be made from this name. Give a code: 2 to 6 Latin letters or digits, a letter first.");
+        }
+
+        if (!result.Done)
+        {
+            return Refused(input, result, "deck " + code);
+        }
+
+        var made = result.Office.Decks[^1];
+        return Changed(input, result.Office, $"Made the deck {DeckLine(made)}. Its code {made.Code} stays for good: the cards are numbered {made.Code}-1, {made.Code}-2 and so on.");
+    }
+
+    private static OfficeToolOutcome DeckEdit(OfficeServerInput input, OfficeArgs args)
+    {
+        var code = args.Text("deck") ?? "";
+        var name = args.Text("name");
+        var kind = args.Text("kind");
+        var icon = args.Text("icon")?.Trim();
+        var color = args.Text("color")?.Trim();
+        var description = McpWire.Text(args.Element, "description");
+        if (name is null && kind is null && icon is null && color is null && description is null)
+        {
+            return Fail(input, "Nothing to change: give a name, a kind, an icon, a colour or a description.");
+        }
+
+        if (DeckLook(args) is { } wrong)
+        {
+            return Fail(input, wrong);
+        }
+
+        var result = OfficeCards.EditDeck(
+            input.Book.Office,
+            code,
+            d => d with
+            {
+                Name = name ?? d.Name,
+                Kind = ParseKind(kind) ?? d.Kind,
+                Icon = icon ?? d.Icon,
+                Color = color ?? d.Color,
+                Description = description?.Trim() ?? d.Description,
+            },
+            args.Actor);
+        return result.Done
+            ? Changed(input, result.Office, $"The deck is {DeckLine(result.Office.FindDeck(code)!)} now.")
+            : Refused(input, result, "deck " + code);
+    }
+
+    /// A kind, an icon or a colour the window does not know is a mistake of the call: it says what
+    /// there is to choose from.
+    private static string? DeckLook(OfficeArgs args)
+    {
+        if (args.Text("kind") is { } kind && ParseKind(kind) is null)
+        {
+            return $"No kind {kind}. A deck is a product or an area.";
+        }
+
+        if (args.Text("icon")?.Trim() is { } icon && !OfficeDecks.Icons.Contains(icon))
+        {
+            return $"No icon {icon}. Icons: {string.Join(", ", OfficeDecks.Icons)}.";
+        }
+
+        return args.Text("color")?.Trim() is { } color && !OfficeDecks.Colors.Contains(color)
+            ? $"No colour {color}. Colours: {string.Join(", ", OfficeDecks.Colors)}."
+            : null;
+    }
+
+    private static string DeckLine(OfficeDeck deck) =>
+        $"{deck.Code} · {deck.Name} · {(deck.Kind == DeckKind.Area ? "area" : "product")} · icon {deck.Icon} · colour {deck.Color}";
+
+    private static DeckKind? ParseKind(string? text) => text?.Trim().ToLowerInvariant() switch
+    {
+        "product" => DeckKind.Product,
+        "area" => DeckKind.Area,
+        _ => null,
+    };
 
     private static OfficeToolOutcome ReleaseAdd(OfficeServerInput input, OfficeArgs args)
     {

@@ -134,7 +134,7 @@ sealed class OfficeNewDeckPanel : FloatingPanel
         var deck = new OfficeDeck { Code = code, Name = name, Kind = _kind, Icon = _icon, Color = _color };
         var result = name.Length == 0
             ? OfficeResult.Refused(_store.Office, OfficeRefusal.EmptyTitle)
-            : _store.Change(office => OfficeCards.AddDeck(office, deck));
+            : _store.Change(office => OfficeCards.AddDeck(office, deck, OfficeActor.Owner));
         if (result.Done)
         {
             Closed?.Invoke();
@@ -162,7 +162,7 @@ sealed class OfficeNewDeckPanel : FloatingPanel
     private void Save(OfficeDeck deck)
     {
         var name = _name.Text.Trim();
-        var result = _store.Change(office => OfficeCards.EditDeck(office, deck.Code, d => d with { Name = name, Kind = _kind, Icon = _icon, Color = _color }));
+        var result = _store.Change(office => OfficeCards.EditDeck(office, deck.Code, d => d with { Name = name, Kind = _kind, Icon = _icon, Color = _color }, OfficeActor.Owner));
         if (result.Done)
         {
             Closed?.Invoke();

@@ -42,7 +42,7 @@ final class OfficeDeckPanelModel: ObservableObject {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         if let editing {
             let result = store.change { office in
-                OfficeCards.editDeck(office, editing.code) { deck in
+                OfficeCards.editDeck(office, editing.code, .owner) { deck in
                     var changed = deck
                     changed.name = trimmed
                     changed.kind = kind
@@ -67,7 +67,7 @@ final class OfficeDeckPanelModel: ObservableObject {
         deck.color = color
         let result = trimmed.isEmpty
             ? OfficeResult.refused(store.office, .emptyTitle)
-            : store.change { OfficeCards.addDeck($0, deck) }
+            : store.change { OfficeCards.addDeck($0, deck, .owner) }
         if result.done {
             onClosed?()
             return

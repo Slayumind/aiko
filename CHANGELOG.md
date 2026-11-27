@@ -29,8 +29,9 @@ files on your computer. Agents in your sessions read and change the same Office 
 - **Products and areas.** A deck is a product with releases, or an area with goals and no versions,
   such as family paperwork. The pencil of a deck changes its name, kind, icon and colour.
 - **Agents work with the Office.** In every environment the agent gets the Office tools and a skill
-  on how to write goals, criteria and cards. It adds and edits cards and ticks what it checked. The
-  goal of a release, archive and delete need your word, and only you ship a release.
+  on how to write goals, criteria and cards. It adds and edits cards and ticks what it checked. New
+  decks and changes of a deck, the goal of a release, archive and delete need your word, and only
+  you ship a release.
 - **The release of a session at the terminal.** A session linked to a release shows its name and
   "3 of 12 done" on the terminal's frame; a click opens the release.
 - **Your data stays with you.** The Office of each environment is a file in its own folder, first in
