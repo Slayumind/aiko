@@ -49,7 +49,11 @@ MAC_TAIL = '''    ]
 '''
 
 
-def paths_of(svg):
+def paths_of(name, svg):
+    # Glyph takes one unit of the grid for the line of the icon. An icon traced on another grid,
+    # such as 960, has a line of many units and is drawn almost twice as bold.
+    if 'viewBox="0 0 24 24"' not in svg:
+        raise SystemExit("not on the 24 grid: " + name + ". Scale its path to viewBox 0 0 24 24.")
     found = re.findall(r'\sd="([^"]+)"', svg)
     if not found:
         raise SystemExit("no path in an icon: " + svg[:80])
@@ -66,7 +70,7 @@ def main():
     icons = []
     for name in names:
         with open(os.path.join(ICONS, name), encoding="utf-8") as f:
-            icons.append((name[:-4], paths_of(f.read())))
+            icons.append((name[:-4], paths_of(name, f.read())))
 
     windows = HEAD + "".join('        ["%s"] = "%s",\n' % icon for icon in icons) + TAIL
     mac = MAC_HEAD + "".join('        "%s": "%s",\n' % icon for icon in icons) + MAC_TAIL
