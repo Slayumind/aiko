@@ -74,7 +74,7 @@ sealed class StackedColumns
         {
             if (Grouped)
             {
-                groups.Children.Add(OfficeParts.EnvironmentHead(store.Environment.Name, right(store), panels.Count == 0));
+                groups.Children.Add(OfficeParts.EnvironmentHead(store.Environment.Name, right(store), lined: panels.Count > 0));
             }
 
             var panel = new StackPanel();

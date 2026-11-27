@@ -569,6 +569,7 @@ public static class Strings
             ["OfficeNewDeck"] = ("New deck", "Новая колода"),
             ["OfficeNewDeckName"] = ("name", "название"),
             ["OfficeNewDeckKind"] = ("kind", "вид"),
+            ["OfficeNewDeckEnvironment"] = ("environment", "среда"),
             ["OfficeDeckProduct"] = ("Product", "Продукт"),
             ["OfficeDeckArea"] = ("Area", "Область"),
             ["OfficeNewDeckProductHint"] = ("Releases with versions: Roadmap, criteria, shipping with a tag.", "Релизы с версиями: роадмап, критерии, выпуск с тегом."),
@@ -2364,6 +2365,9 @@ public static class Strings
 
     /// kind
     public static string OfficeNewDeckKind => Get("OfficeNewDeckKind");
+
+    /// environment
+    public static string OfficeNewDeckEnvironment => Get("OfficeNewDeckEnvironment");
 
     /// Product
     public static string OfficeDeckProduct => Get("OfficeDeckProduct");

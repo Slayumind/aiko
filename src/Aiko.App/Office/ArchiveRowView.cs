@@ -78,7 +78,15 @@ sealed class ArchiveRowView : ContentControl
         if (_entry.Card is not { } card)
         {
             var month = new ArchiveMonthRow();
-            month.Show(_entry.Month);
+            if (_entry.Environment is { } name)
+            {
+                month.ShowEnvironment(name, _entry.Found);
+            }
+            else
+            {
+                month.Show(_entry.Month);
+            }
+
             Content = month;
             return;
         }
@@ -103,8 +111,8 @@ sealed class ArchiveRowView : ContentControl
         day.HorizontalAlignment = HorizontalAlignment.Right;
         Put(grid, 6, day);
 
-        var restore = IconAction("rotate-left", Strings.ArchiveRestoreTip, () => _entry?.Owner.Restore(card), ActionSize.Row);
-        var trash = IconAction("trash", Strings.ArchiveDeleteTip, () => _entry?.Owner.AskDelete(card), ActionSize.Row, hoverTone: "Destructive");
+        var restore = IconAction("rotate-left", Strings.ArchiveRestoreTip, () => _entry?.Owner.Restore(_entry.Store, card), ActionSize.Row);
+        var trash = IconAction("trash", Strings.ArchiveDeleteTip, () => _entry?.Owner.AskDelete(_entry.Store, card), ActionSize.Row, hoverTone: "Destructive");
         var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
         actions.Children.Add(restore);
         actions.Children.Add(trash);
@@ -135,7 +143,7 @@ sealed class ArchiveRowView : ContentControl
             return;
         }
 
-        var on = hover || (_entry?.Card is { } card && _owner?.Asked == card.Number);
+        var on = hover || (_entry?.Card is { } card && _owner?.Asked == (_entry.Store, card.Number));
         if (now)
         {
             _ground.BeginAnimation(Brush.OpacityProperty, null);
@@ -209,8 +217,17 @@ sealed class ArchiveMonthRow : PixelBorder
         Child = row;
     }
 
+    /// The name of an environment over its months, in Ink so it stands apart from a month (D-528).
+    public void ShowEnvironment(string name, int count)
+    {
+        _name.Text = name;
+        _name.Foreground = Tokens.Brush("Ink");
+        _count.Text = count.ToString(OfficeLook.Culture);
+    }
+
     public void Show(ArchiveMonth month)
     {
+        _name.Foreground = Tokens.Brush("Muted");
         var name = month.Month == DateOnly.MinValue ? "—" : month.Month.ToString("MMMM yyyy", OfficeLook.Culture);
         _name.Text = Strings.Language == StringLanguage.Russian ? name.ToLower(OfficeLook.Culture) : name;
         _count.Text = month.Cards.Count.ToString(OfficeLook.Culture);

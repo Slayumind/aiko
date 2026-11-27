@@ -576,6 +576,7 @@ public enum Strings {
         "OfficeNewDeck": ("New deck", "Новая колода"),
         "OfficeNewDeckName": ("name", "название"),
         "OfficeNewDeckKind": ("kind", "вид"),
+        "OfficeNewDeckEnvironment": ("environment", "среда"),
         "OfficeDeckProduct": ("Product", "Продукт"),
         "OfficeDeckArea": ("Area", "Область"),
         "OfficeNewDeckProductHint": ("Releases with versions: Roadmap, criteria, shipping with a tag.", "Релизы с версиями: роадмап, критерии, выпуск с тегом."),
@@ -2368,6 +2369,9 @@ public enum Strings {
 
     /// kind
     public static var officeNewDeckKind: String { Strings.get("OfficeNewDeckKind") }
+
+    /// environment
+    public static var officeNewDeckEnvironment: String { Strings.get("OfficeNewDeckEnvironment") }
 
     /// Product
     public static var officeDeckProduct: String { Strings.get("OfficeDeckProduct") }

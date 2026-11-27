@@ -110,9 +110,9 @@ static class OfficeParts
     }
 
     /// The name of an environment over its cards in a column, when the Office shows two (D-528), and
-    /// on the right what its group counts. Every group after the first is set apart by the line of a
-    /// table, as the columns are.
-    public static FrameworkElement EnvironmentHead(string name, FrameworkElement right, bool first)
+    /// on the right what its group counts. lined sets the group apart by the line of a table, as in
+    /// the columns of Focus; a table, whose rows have lines of their own, needs none.
+    public static FrameworkElement EnvironmentHead(string name, FrameworkElement right, bool lined)
     {
         var row = new DockPanel { LastChildFill = true, Margin = new Thickness(Gutter, 10, Gutter, 3) };
         right.Margin = new Thickness(8, 0, 0, 0);
@@ -121,7 +121,7 @@ static class OfficeParts
         var title = Widgets.Mono(name, "Muted");
         title.TextTrimming = TextTrimming.CharacterEllipsis;
         row.Children.Add(title);
-        return first
+        return !lined
             ? row
             : new PixelBorder { BorderBrush = Tokens.Brush("RowLine"), BorderThickness = new Thickness(0, 1, 0, 0), Margin = new Thickness(0, 8, 0, 0), Child = row };
     }
