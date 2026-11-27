@@ -104,6 +104,8 @@ public enum OfficeTools {
     private static func dispatch(_ tool: String?, _ args: OfficeArgs, _ input: OfficeServerInput) throws -> OfficeToolOutcome {
         switch tool {
         case OfficeToolList.decks: return try decks(input)
+        case OfficeToolList.deckAdd: return try deckAdd(input, args)
+        case OfficeToolList.deckEdit: return try deckEdit(input, args)
         case OfficeToolList.list: return try list(input, args)
         case OfficeToolList.show: return try show(input, args)
         case OfficeToolList.focus: return try focus(input, args)
@@ -582,6 +584,105 @@ public enum OfficeTools {
         return try result.done
             ? changed(input, result.office, "Criterion \(criterion) of release #\(number) is \(done ? "ticked" : "not ticked") now.")
             : refused(input, result, "criterion \(criterion) of release #\(number)")
+    }
+
+    // ---- decks ----
+
+    private static func deckAdd(_ input: OfficeServerInput, _ args: OfficeArgs) throws -> OfficeToolOutcome {
+        let office = input.book.office
+        let name = args.text("name") ?? ""
+        if let wrong = deckLook(args) {
+            return fail(input, wrong)
+        }
+
+        let given = args.text("code")
+        let code = given ?? OfficeDecks.codeFor(office, name) ?? ""
+        var deck = OfficeDeck(code: code, name: name)
+        deck.kind = parseKind(args.text("kind")) ?? .product
+        deck.icon = args.text("icon")?.trimmedText ?? "modules"
+        deck.color = args.text("color")?.trimmedText ?? "muted"
+        deck.description = args.text("description")?.trimmedText ?? ""
+        let result = OfficeCards.addDeck(office, deck, args.actor)
+        if result.refusal == .badCode && given == nil {
+            // No code was given, and the name made none: an empty name, or one with fewer than two
+            // Latin letters.
+            if name.trimmedText.isEmpty {
+                return try refused(input, .refused(office, .emptyTitle), "deck")
+            }
+
+            return fail(input, "No free code can be made from this name. Give a code: 2 to 6 Latin letters or digits, a letter first.")
+        }
+
+        if !result.done {
+            return try refused(input, result, "deck " + code)
+        }
+
+        let made = try sure(result.office.decks.last)
+        return changed(
+            input, result.office,
+            "Made the deck \(deckLine(made)). Its code \(made.code) stays for good: the cards are numbered \(made.code)-1, \(made.code)-2 and so on.")
+    }
+
+    private static func deckEdit(_ input: OfficeServerInput, _ args: OfficeArgs) throws -> OfficeToolOutcome {
+        let code = args.text("deck") ?? ""
+        let name = args.text("name")
+        let kind = args.text("kind")
+        let icon = args.text("icon")?.trimmedText
+        let color = args.text("color")?.trimmedText
+        let description = McpWire.text(args.object, "description")
+        if name == nil && kind == nil && icon == nil && color == nil && description == nil {
+            return fail(input, "Nothing to change: give a name, a kind, an icon, a colour or a description.")
+        }
+
+        if let wrong = deckLook(args) {
+            return fail(input, wrong)
+        }
+
+        let result = OfficeCards.editDeck(input.book.office, code, args.actor) { deck in
+            deck.with {
+                $0.name = name ?? deck.name
+                $0.kind = parseKind(kind) ?? deck.kind
+                $0.icon = icon ?? deck.icon
+                $0.color = color ?? deck.color
+                $0.description = description?.trimmedText ?? deck.description
+            }
+        }
+        if !result.done {
+            return try refused(input, result, "deck " + code)
+        }
+
+        let deck = try sure(result.office.findDeck(code))
+        return changed(input, result.office, "The deck is \(deckLine(deck)) now.")
+    }
+
+    /// A kind, an icon or a colour the window does not know is a mistake of the call: it says what
+    /// there is to choose from.
+    private static func deckLook(_ args: OfficeArgs) -> String? {
+        if let kind = args.text("kind"), parseKind(kind) == nil {
+            return "No kind \(kind). A deck is a product or an area."
+        }
+
+        if let icon = args.text("icon")?.trimmedText, !OfficeDecks.icons.contains(icon) {
+            return "No icon \(icon). Icons: \(OfficeDecks.icons.joined(separator: ", "))."
+        }
+
+        if let color = args.text("color")?.trimmedText, !OfficeDecks.colors.contains(color) {
+            return "No colour \(color). Colours: \(OfficeDecks.colors.joined(separator: ", "))."
+        }
+
+        return nil
+    }
+
+    private static func deckLine(_ deck: OfficeDeck) -> String {
+        "\(deck.code) · \(deck.name) · \(deck.kind == .area ? "area" : "product") · icon \(deck.icon) · colour \(deck.color)"
+    }
+
+    private static func parseKind(_ text: String?) -> DeckKind? {
+        switch text?.trimmedText.lowercased() {
+        case "product": return .product
+        case "area": return .area
+        default: return nil
+        }
     }
 
     private static func releaseAdd(_ input: OfficeServerInput, _ args: OfficeArgs) throws -> OfficeToolOutcome {

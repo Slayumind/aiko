@@ -374,6 +374,8 @@ struct OfficeServerTests {
         ("office_release_add", #"{"deck":"AIKO","name":"Next"}"#),
         ("office_delete", #"{"ref":"AIKO-2"}"#),
         ("office_archive", #"{"refs":["AIKO-2"]}"#),
+        ("office_deck_add", #"{"name":"Kodland"}"#),
+        ("office_deck_edit", #"{"deck":"AIKO","name":"Aiko app"}"#),
     ])
     func releaseChangesArchiveAndDeleteNeedOwnerAsked(_ tool: String, _ arguments: String) {
         let refused = Self.call(tool, arguments)
@@ -384,6 +386,58 @@ struct OfficeServerTests {
         let asked = Self.call(tool, arguments.replacingOccurrences(of: "}", with: ",\"ownerAsked\":true}"))
         #expect(!Self.isError(asked), "\(Self.text(asked))")
         #expect(asked.changed)
+    }
+
+    /// A deck made by the agent gets a code from its name when none is given, and the look the
+    /// window would give it (2026-11-27: the agent could not make a deck at all).
+    @Test
+    func deckAddMakesADeckWithACodeFromItsName() {
+        let reply = Self.call(
+            "office_deck_add",
+            #"{"name":"Code Crawler","kind":"product","icon":"gamepad","color":"teal","description":"My game.","ownerAsked":true}"#)
+
+        #expect(!Self.isError(reply), "\(Self.text(reply))")
+        let deck = reply.book.office.decks.last
+        #expect(deck?.code == "CC" && deck?.name == "Code Crawler" && deck?.kind == .product)
+        #expect(deck?.icon == "gamepad" && deck?.color == "teal" && deck?.description == "My game.")
+        #expect(Self.text(reply) == "Made the deck CC · Code Crawler · product · icon gamepad · colour teal. Its code CC stays for good: the cards are numbered CC-1, CC-2 and so on.")
+    }
+
+    @Test(arguments: [
+        (#"{"name":"Kodland","code":"AIKO","ownerAsked":true}"#, "Refused: this deck code is taken."),
+        (#"{"name":" ","ownerAsked":true}"#, "Refused: the text is empty."),
+        (#"{"name":"№ 1","ownerAsked":true}"#, "No free code can be made from this name. Give a code: 2 to 6 Latin letters or digits, a letter first."),
+        (#"{"name":"Kodland","icon":"rocket","ownerAsked":true}"#, "No icon rocket. Icons: "),
+        (#"{"name":"Kodland","color":"red","ownerAsked":true}"#, "No colour red. Colours: coral, "),
+        (#"{"name":"Kodland","kind":"game","ownerAsked":true}"#, "No kind game. A deck is a product or an area."),
+    ])
+    func deckAddSaysWhatIsWrong(_ arguments: String, _ start: String) {
+        let reply = Self.call("office_deck_add", arguments)
+
+        #expect(Self.isError(reply))
+        #expect(Self.text(reply).hasPrefix(start), "\(Self.text(reply))")
+        #expect(!reply.changed)
+    }
+
+    @Test
+    func deckEditChangesOnlyWhatItIsGivenAndKeepsTheCode() {
+        let reply = Self.call("office_deck_edit", #"{"deck":"aiko","kind":"area","color":"olive","ownerAsked":true}"#)
+
+        #expect(!Self.isError(reply), "\(Self.text(reply))")
+        let deck = reply.book.office.findDeck("AIKO")
+        #expect(deck?.code == "AIKO" && deck?.name == "Aiko" && deck?.kind == .area && deck?.color == "olive")
+        #expect(Self.text(reply).hasPrefix("The deck is AIKO · Aiko · area · icon "))
+    }
+
+    @Test(arguments: [
+        (#"{"deck":"AIKO","ownerAsked":true}"#, "Nothing to change: give a name, a kind, an icon, a colour or a description."),
+        (#"{"deck":"NOPE","name":"X","ownerAsked":true}"#, "Not found: deck NOPE."),
+    ])
+    func deckEditSaysWhatIsWrong(_ arguments: String, _ start: String) {
+        let reply = Self.call("office_deck_edit", arguments)
+
+        #expect(Self.isError(reply))
+        #expect(Self.text(reply).hasPrefix(start), "\(Self.text(reply))")
     }
 
     @Test

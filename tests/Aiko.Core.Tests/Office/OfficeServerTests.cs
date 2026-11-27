@@ -392,6 +392,8 @@ public class OfficeServerTests
     [InlineData("office_release_add", """{"deck":"AIKO","name":"Next"}""")]
     [InlineData("office_delete", """{"ref":"AIKO-2"}""")]
     [InlineData("office_archive", """{"refs":["AIKO-2"]}""")]
+    [InlineData("office_deck_add", """{"name":"Kodland"}""")]
+    [InlineData("office_deck_edit", """{"deck":"AIKO","name":"Aiko app"}""")]
     public void Release_changes_archive_and_delete_need_ownerAsked(string tool, string arguments)
     {
         var refused = Call(tool, arguments);
@@ -402,6 +404,57 @@ public class OfficeServerTests
         var asked = Call(tool, arguments.Replace("}", ",\"ownerAsked\":true}"));
         Assert.False(IsError(asked), Text(asked));
         Assert.True(asked.Changed);
+    }
+
+    /// A deck made by the agent gets a code from its name when none is given, and the look the
+    /// window would give it (2026-11-27: the agent could not make a deck at all).
+    [Fact]
+    public void Deck_add_makes_a_deck_with_a_code_from_its_name()
+    {
+        var reply = Call("office_deck_add", """{"name":"Code Crawler","kind":"product","icon":"gamepad","color":"teal","description":"My game.","ownerAsked":true}""");
+
+        Assert.False(IsError(reply), Text(reply));
+        var deck = reply.Book.Office.Decks[^1];
+        Assert.Equal(("CC", "Code Crawler", DeckKind.Product, "gamepad", "teal", "My game."), (deck.Code, deck.Name, deck.Kind, deck.Icon, deck.Color, deck.Description));
+        Assert.Equal("Made the deck CC · Code Crawler · product · icon gamepad · colour teal. Its code CC stays for good: the cards are numbered CC-1, CC-2 and so on.", Text(reply));
+    }
+
+    [Theory]
+    [InlineData("""{"name":"Kodland","code":"AIKO","ownerAsked":true}""", "Refused: this deck code is taken.")]
+    [InlineData("""{"name":" ","ownerAsked":true}""", "Refused: the text is empty.")]
+    [InlineData("""{"name":"№ 1","ownerAsked":true}""", "No free code can be made from this name. Give a code: 2 to 6 Latin letters or digits, a letter first.")]
+    [InlineData("""{"name":"Kodland","icon":"rocket","ownerAsked":true}""", "No icon rocket. Icons: ")]
+    [InlineData("""{"name":"Kodland","color":"red","ownerAsked":true}""", "No colour red. Colours: coral, ")]
+    [InlineData("""{"name":"Kodland","kind":"game","ownerAsked":true}""", "No kind game. A deck is a product or an area.")]
+    public void Deck_add_says_what_is_wrong(string arguments, string start)
+    {
+        var reply = Call("office_deck_add", arguments);
+
+        Assert.True(IsError(reply));
+        Assert.StartsWith(start, Text(reply));
+        Assert.False(reply.Changed);
+    }
+
+    [Fact]
+    public void Deck_edit_changes_only_what_it_is_given_and_keeps_the_code()
+    {
+        var reply = Call("office_deck_edit", """{"deck":"aiko","kind":"area","color":"olive","ownerAsked":true}""");
+
+        Assert.False(IsError(reply), Text(reply));
+        var deck = reply.Book.Office.FindDeck("AIKO")!;
+        Assert.Equal(("AIKO", "Aiko", DeckKind.Area, "olive"), (deck.Code, deck.Name, deck.Kind, deck.Color));
+        Assert.StartsWith("The deck is AIKO · Aiko · area · icon ", Text(reply));
+    }
+
+    [Theory]
+    [InlineData("""{"deck":"AIKO","ownerAsked":true}""", "Nothing to change: give a name, a kind, an icon, a colour or a description.")]
+    [InlineData("""{"deck":"NOPE","name":"X","ownerAsked":true}""", "Not found: deck NOPE.")]
+    public void Deck_edit_says_what_is_wrong(string arguments, string start)
+    {
+        var reply = Call("office_deck_edit", arguments);
+
+        Assert.True(IsError(reply));
+        Assert.StartsWith(start, Text(reply));
     }
 
     [Fact]

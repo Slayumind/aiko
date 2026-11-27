@@ -91,9 +91,9 @@ public class OfficeTests
     {
         var office = Sample();
 
-        Assert.Equal(OfficeRefusal.BadCode, OfficeCards.AddDeck(office, new OfficeDeck { Code = "1A", Name = "X" }).Refusal);
-        Assert.Equal(OfficeRefusal.CodeTaken, OfficeCards.AddDeck(office, new OfficeDeck { Code = "aiko", Name = "X" }).Refusal);
-        Assert.Equal("KL", OfficeCards.AddDeck(office, new OfficeDeck { Code = "kl", Name = "Kodland" }).Office.Decks[^1].Code);
+        Assert.Equal(OfficeRefusal.BadCode, OfficeCards.AddDeck(office, new OfficeDeck { Code = "1A", Name = "X" }, OfficeActor.Owner).Refusal);
+        Assert.Equal(OfficeRefusal.CodeTaken, OfficeCards.AddDeck(office, new OfficeDeck { Code = "aiko", Name = "X" }, OfficeActor.Owner).Refusal);
+        Assert.Equal("KL", OfficeCards.AddDeck(office, new OfficeDeck { Code = "kl", Name = "Kodland" }, OfficeActor.Owner).Office.Decks[^1].Code);
     }
 
     [Fact]

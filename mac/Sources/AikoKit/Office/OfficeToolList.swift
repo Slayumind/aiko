@@ -4,6 +4,8 @@ import Foundation
 /// a session always load; the others Claude Code may defer until the model looks for them.
 public enum OfficeToolList {
     public static let decks = "office_decks"
+    public static let deckAdd = "office_deck_add"
+    public static let deckEdit = "office_deck_edit"
     public static let list = "office_list"
     public static let show = "office_show"
     public static let focus = "office_focus"
@@ -58,6 +60,21 @@ public enum OfficeToolList {
 
     private static let types = ["task", "debt", "idea", "blocker"]
 
+    private static let deckKindArgument = McpProperty(
+        "kind", "string",
+        "A product has releases and versions; an area (family, health, operations) has goals without versions.",
+        enumValues: ["product", "area"])
+
+    private static let deckIconArgument = McpProperty(
+        "icon", "string", "An icon of the deck from the set of the window.", enumValues: OfficeDecks.icons)
+
+    private static let deckColorArgument = McpProperty(
+        "color", "string", "A colour of the deck from the set of the window.", enumValues: OfficeDecks.colors)
+
+    private static let deckDescriptionArgument = McpProperty(
+        "description", "string",
+        "Up to 2000 characters. First a paragraph for a person, in the owner's voice: what the project is and why he needs it. Then, after an empty line, for the agent: where the repository and documents are, the stack, the branches.")
+
     public static let all: [McpTool] = reading + cards + releases + day
 
     private static let reading = [
@@ -65,6 +82,35 @@ public enum OfficeToolList {
             decks,
             "List the decks (projects) of the Office of this environment: code, name, kind, open cards and folders. Marks the deck of the folder this session runs in.",
             [], []),
+        McpTool(
+            deckAdd,
+            "Make a deck: a product with releases or an area with goals." + ownersWord,
+            [
+                McpProperty("name", "string", "The name of the product or the area, as the owner calls it."),
+                McpProperty(
+                    "code", "string",
+                    "2 to 6 Latin letters or digits, a letter first. Without it, a free code made from the name. The code stays for good: the numbers of the cards are made with it."),
+                deckKindArgument.describing(deckKindArgument.description + " product by default."),
+                deckIconArgument,
+                deckColorArgument,
+                deckDescriptionArgument,
+                ownerAsked,
+            ],
+            ["name", "ownerAsked"]),
+        McpTool(
+            deckEdit,
+            "Change the name, kind, icon, colour or description of a deck. Its code stays." + ownersWord,
+            [
+                McpProperty("deck", "string", "The deck code."),
+                McpProperty("name", "string", "The new name."),
+                deckKindArgument,
+                deckIconArgument,
+                deckColorArgument,
+                deckDescriptionArgument.describing(
+                    "The new description; it replaces the old one whole. " + deckDescriptionArgument.description),
+                ownerAsked,
+            ],
+            ["deck", "ownerAsked"]),
         McpTool(
             list,
             "List cards of the Office as short lines: reference, title, status, release, focus. Without filters it lists the open cards of all decks.",

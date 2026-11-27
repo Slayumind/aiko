@@ -4,8 +4,8 @@ import Testing
 @testable import AikoKit
 
 /// The rules of the day, of the place of a card, of sessions, of the day plan and of ticks, from
-/// spec/cases/office-day, office-place, office-sessions, office-day-plan and the ticks of
-/// office-release. A case is an Office as office.json writes it, one change and what must follow;
+/// spec/cases/office-day, office-place, office-sessions, office-day-plan, office-deck and the ticks
+/// of office-release. A case is an Office as office.json writes it, one change and what must follow;
 /// OfficeRuleCaseTests in Aiko.Core.Tests reads the same files the same way.
 struct OfficeRuleCaseTests {
     static let now = OfficeMoment(2026, 11, 24, 10, 0, offsetMinutes: 60)
@@ -13,6 +13,7 @@ struct OfficeRuleCaseTests {
     @Test(arguments: [
         ("office-day", "cases"), ("office-place", "cases"), ("office-sessions", "cases"), ("office-day-plan", "cases"),
         ("office-release", "tick"),
+        ("office-deck", "cases"),
     ])
     func aChangeGivesTheSameOfficeOnBothPlatforms(_ folder: String, _ key: String) {
         let rows = SpecCases.json(folder)[key]?.arrayValue ?? []
@@ -109,6 +110,20 @@ struct OfficeRuleCaseTests {
             result = OfficeBoard.drop(office, int(change["card"]), enumCase(change["status"]), maybe(change["before"]), now)
         case "tick":
             result = OfficeReleases.tick(office, int(change["release"]), int(change["criterion"]), change["done"]?.boolValue ?? false, actor)
+        case "addDeck":
+            result = OfficeCards.addDeck(office, readDeck(change["deck"]), actor)
+        case "editDeck":
+            let edit = readDeck(change["change"], code: "X")
+            result = OfficeCards.editDeck(office, text(change["code"]), actor) { deck in
+                deck.with {
+                    $0.code = edit.code
+                    $0.name = edit.name
+                    $0.kind = edit.kind
+                    $0.icon = edit.icon
+                    $0.color = edit.color
+                    $0.description = edit.description
+                }
+            }
         case "linkToCard":
             result = OfficeSessions.linkToCard(office, text(change["session"]), int(change["card"]), now)
         case "take":
@@ -167,6 +182,16 @@ struct OfficeRuleCaseTests {
         let read = OfficeFile.readOffice(withCardDefaults(node?.objectValue ?? JsonObject()))
         #expect(!read.spoiled)
         return read.value
+    }
+
+    /// A deck as office.json writes it; an edit may leave out its code.
+    private static func readDeck(_ node: JsonNode?, code: String = "") -> OfficeDeck {
+        var deck = node?.objectValue ?? JsonObject()
+        if deck["code"] == nil {
+            deck["code"] = .string(code)
+        }
+        let office = JsonObject([("decks", .array([.object(deck)])), ("cards", .array([])), ("releases", .array([]))])
+        return readOffice(.object(office)).decks[0]
     }
 
     private static func readArchive(_ cards: JsonNode) -> OfficeArchive {

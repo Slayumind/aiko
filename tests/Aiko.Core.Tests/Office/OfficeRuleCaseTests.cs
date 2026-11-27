@@ -6,8 +6,8 @@ using Aiko.Core.Office;
 namespace Aiko.Core.Tests.Office;
 
 /// The rules of the day, of the place of a card, of sessions, of the day plan and of ticks, from
-/// spec/cases/office-day, office-place, office-sessions, office-day-plan and the ticks of
-/// office-release. A case is an Office as office.json writes it, one change and what must follow;
+/// spec/cases/office-day, office-place, office-sessions, office-day-plan, office-deck and the ticks
+/// of office-release. A case is an Office as office.json writes it, one change and what must follow;
 /// OfficeRuleCaseTests on the Mac reads the same files the same way.
 public class OfficeRuleCaseTests
 {
@@ -19,6 +19,7 @@ public class OfficeRuleCaseTests
     [InlineData("office-sessions", "cases")]
     [InlineData("office-day-plan", "cases")]
     [InlineData("office-release", "tick")]
+    [InlineData("office-deck", "cases")]
     public void A_change_gives_the_same_Office_on_both_platforms(string folder, string key)
     {
         var rows = SpecCases.Json(folder).GetProperty(key).EnumerateArray().ToList();
@@ -130,6 +131,13 @@ public class OfficeRuleCaseTests
             case "tick":
                 result = OfficeReleases.Tick(office, Int(change, "release"), Int(change, "criterion"), change.GetProperty("done").GetBoolean(), actor);
                 break;
+            case "addDeck":
+                result = OfficeCards.AddDeck(office, ReadDeck(change.GetProperty("deck")), actor);
+                break;
+            case "editDeck":
+                var edit = ReadDeck(change.GetProperty("change"), "X");
+                result = OfficeCards.EditDeck(office, Text(change, "code"), d => d with { Code = edit.Code, Name = edit.Name, Kind = edit.Kind, Icon = edit.Icon, Color = edit.Color, Description = edit.Description }, actor);
+                break;
             case "linkToCard":
                 result = OfficeSessions.LinkToCard(office, Text(change, "session"), Int(change, "card"), now);
                 break;
@@ -198,6 +206,15 @@ public class OfficeRuleCaseTests
         var read = OfficeFile.ReadArchive(WithCardDefaults(new JsonObject { ["cards"] = JsonNode.Parse(cards.GetRawText()) }).ToJsonString());
         Assert.False(read.Spoiled);
         return read.Value;
+    }
+
+    /// A deck as office.json writes it; an edit may leave out its code.
+    private static OfficeDeck ReadDeck(JsonElement deck, string code = "")
+    {
+        var node = JsonNode.Parse(deck.GetRawText())!.AsObject();
+        node["code"] ??= code;
+        var office = new JsonObject { ["decks"] = new JsonArray(node), ["cards"] = new JsonArray(), ["releases"] = new JsonArray() };
+        return ReadOffice(JsonDocument.Parse(office.ToJsonString()).RootElement).Decks[0];
     }
 
     /// A card of a case may leave out its title and the moment it was made.

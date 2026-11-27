@@ -1,0 +1,213 @@
+{
+  "comment": "The decks are the frame of the Office: the agent adds a deck or changes one only when the owner asked for it in so many words (actor AgentOnRequest); without that the change is refused as OwnerOnly and nothing changes (D-469). The owner does it in the window. An edit keeps the code of the deck and its cards, whatever code the change gives. These cases are in the form of office-day.",
+  "cases": [
+    {
+      "name": "the agent does not add a deck on its own",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "status": "Todo"
+          }
+        ],
+        "releases": []
+      },
+      "do": {
+        "op": "addDeck",
+        "deck": {
+          "code": "KL",
+          "name": "Kodland"
+        },
+        "actor": "Agent"
+      },
+      "refusal": "OwnerOnly"
+    },
+    {
+      "name": "the agent adds a deck when the owner asked",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "status": "Todo"
+          }
+        ],
+        "releases": []
+      },
+      "do": {
+        "op": "addDeck",
+        "deck": {
+          "code": "kl",
+          "name": " Kodland ",
+          "kind": "Area",
+          "icon": "briefcase-blank",
+          "color": "teal"
+        },
+        "actor": "AgentOnRequest"
+      },
+      "refusal": null,
+      "after": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          },
+          {
+            "code": "KL",
+            "name": "Kodland",
+            "kind": "Area",
+            "icon": "briefcase-blank",
+            "color": "teal"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the agent does not change a deck on its own",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "status": "Todo"
+          }
+        ],
+        "releases": []
+      },
+      "do": {
+        "op": "editDeck",
+        "code": "AIKO",
+        "change": {
+          "name": "Aiko app"
+        },
+        "actor": "Agent"
+      },
+      "refusal": "OwnerOnly"
+    },
+    {
+      "name": "an edit on the owner's word keeps the code and the cards",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "status": "Todo"
+          }
+        ],
+        "releases": []
+      },
+      "do": {
+        "op": "editDeck",
+        "code": "aiko",
+        "change": {
+          "code": "NEW",
+          "name": "Aiko app",
+          "kind": "Area",
+          "icon": "heart",
+          "color": "olive",
+          "description": "Mine."
+        },
+        "actor": "AgentOnRequest"
+      },
+      "refusal": null,
+      "after": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko app",
+            "kind": "Area",
+            "icon": "heart",
+            "color": "olive",
+            "description": "Mine."
+          }
+        ]
+      },
+      "cards": {
+        "1": {
+          "deck": "AIKO"
+        }
+      }
+    },
+    {
+      "name": "an edit to an empty name is refused",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "status": "Todo"
+          }
+        ],
+        "releases": []
+      },
+      "do": {
+        "op": "editDeck",
+        "code": "AIKO",
+        "change": {
+          "name": " "
+        },
+        "actor": "Owner"
+      },
+      "refusal": "EmptyTitle"
+    },
+    {
+      "name": "an edit of a deck that is not there is refused",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "status": "Todo"
+          }
+        ],
+        "releases": []
+      },
+      "do": {
+        "op": "editDeck",
+        "code": "KL",
+        "change": {
+          "name": "Kodland"
+        },
+        "actor": "AgentOnRequest"
+      },
+      "refusal": "NotFound"
+    }
+  ]
+}

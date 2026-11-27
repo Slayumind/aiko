@@ -28,7 +28,7 @@ struct OfficeDecksTests {
         var office = OfficeData()
         for name in ["Aiko", "Aiko", "Здоровье", "Product Market Fit", "2D Art"] {
             let code = OfficeDecks.codeFor(office, name) ?? ""
-            let result = OfficeCards.addDeck(office, OfficeDeck(code: code, name: name))
+            let result = OfficeCards.addDeck(office, OfficeDeck(code: code, name: name), .owner)
             #expect(result.done, "\(name): \(String(describing: result.refusal))")
             office = result.office
         }
@@ -89,7 +89,7 @@ struct OfficeDecksTests {
         office.decks = [OfficeDeck(code: "FA", name: "Family")]
         office = Self.add(office, "FA", "A card", .todo)
 
-        let edited = OfficeCards.editDeck(office, "FA") { deck in
+        let edited = OfficeCards.editDeck(office, "FA", .owner) { deck in
             deck.with {
                 $0.code = "NEW"
                 $0.name = "Home"
@@ -104,7 +104,7 @@ struct OfficeDecksTests {
         #expect(edited.office.decks.count == 1)
         #expect(deck?.code == "FA" && deck?.name == "Home" && deck?.kind == .area && deck?.icon == "heart" && deck?.color == "olive")
         #expect(edited.office.cards.map(\.deck) == ["FA"])
-        #expect(OfficeCards.editDeck(office, "FA") { $0.with { $0.name = " " } }.refusal == .emptyTitle)
+        #expect(OfficeCards.editDeck(office, "FA", .owner) { $0.with { $0.name = " " } }.refusal == .emptyTitle)
     }
 
     static func add(

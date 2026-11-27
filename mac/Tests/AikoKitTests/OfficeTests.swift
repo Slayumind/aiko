@@ -68,9 +68,9 @@ struct OfficeTests {
     func aDeckCodeIsTwoToSixLettersOrDigitsWithALetterFirst() {
         let office = Self.sample()
 
-        #expect(OfficeCards.addDeck(office, OfficeDeck(code: "1A", name: "X")).refusal == .badCode)
-        #expect(OfficeCards.addDeck(office, OfficeDeck(code: "aiko", name: "X")).refusal == .codeTaken)
-        #expect(OfficeCards.addDeck(office, OfficeDeck(code: "kl", name: "Kodland")).office.decks.last?.code == "KL")
+        #expect(OfficeCards.addDeck(office, OfficeDeck(code: "1A", name: "X"), .owner).refusal == .badCode)
+        #expect(OfficeCards.addDeck(office, OfficeDeck(code: "aiko", name: "X"), .owner).refusal == .codeTaken)
+        #expect(OfficeCards.addDeck(office, OfficeDeck(code: "kl", name: "Kodland"), .owner).office.decks.last?.code == "KL")
     }
 
     @Test
