@@ -642,6 +642,7 @@ public enum Strings {
         "OfficeFocusUntil": ("{0} · until {1:ddd, MMMM d}", "{0} · до {1:ddd, d MMMM}"),
         "OfficeFocusCount": ("{0} of {1} done · norm {2}", "{0} из {1} готово · норма {2}"),
         "OfficeFocusBoth": ("both environments: {0} of {1}", "в обеих средах {0} из {1}"),
+        "OfficeFocusGroup": ("{0} of {1} · norm {2}", "{0} из {1} · норма {2}"),
         "OfficeMust": ("must", "обязательно"),
         "OfficeMustOn": ("Mark as must", "Отметить «обязательно»"),
         "OfficeMustOff": ("Take off must", "Снять «обязательно»"),
@@ -2565,6 +2566,9 @@ public enum Strings {
 
     /// both environments: {0} of {1}
     public static var officeFocusBoth: String { Strings.get("OfficeFocusBoth") }
+
+    /// {0} of {1} · norm {2}
+    public static var officeFocusGroup: String { Strings.get("OfficeFocusGroup") }
 
     /// must
     public static var officeMust: String { Strings.get("OfficeMust") }

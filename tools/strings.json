@@ -4244,6 +4244,13 @@
     ]
   ],
   [
+    "OfficeFocusGroup",
+    [
+      "{0} of {1} · norm {2}",
+      "{0} из {1} · норма {2}"
+    ]
+  ],
+  [
     "OfficeMust",
     [
       "must",

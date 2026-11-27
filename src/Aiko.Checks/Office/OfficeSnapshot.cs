@@ -28,10 +28,11 @@ static class OfficeSnapshot
         var width = args.Length > 5 && double.TryParse(args[5], out var w) ? w : 1200;
         var height = args.Length > 6 && double.TryParse(args[6], out var h) ? h : 760;
 
-        // The Office of the other environment, for the count of both on Focus: given, or none. The
+        // The Office of the other environment: given, or none. With it the scene shows both
+        // environments, as the window does (D-521), the first one named Aiko and the other Work. The
         // snapshot never reads the settings of this computer.
         var other = args.Length > 7 && args[7] != "-" ? args[7] : null;
-        OfficeFocusView.OtherOffices = _ => other is null ? [] : [other];
+        OfficeFocusView.OtherOffices = _ => [];
 
         // States of the archive for a picture: AIKO_TRY_SEARCH=<text> types into its search,
         // AIKO_TRY_ASK=<card number> opens the delete dialog of that card.
@@ -39,8 +40,16 @@ static class OfficeSnapshot
         OfficeArchiveView.TryAsk = int.TryParse(Environment.GetEnvironmentVariable("AIKO_TRY_ASK"), out var ask) ? ask : null;
 
         var watch = System.Diagnostics.Stopwatch.StartNew();
-        var environment = new AikoEnvironment("Snapshot", ["snapshot"]) { OfficeFolder = folder };
-        var scene = new OfficeScene(new OfficeStore(environment, Dispatcher.CurrentDispatcher), new OfficePlace(page, deck));
+        var environment = new AikoEnvironment(other is null ? "Snapshot" : "Aiko", ["snapshot"]) { OfficeFolder = folder };
+        List<OfficeStore> stores = [new OfficeStore(environment, Dispatcher.CurrentDispatcher)];
+        if (other is not null)
+        {
+            stores.Add(new OfficeStore(new AikoEnvironment("Work", ["snapshot-work"]) { OfficeFolder = other }, Dispatcher.CurrentDispatcher));
+        }
+
+        // A deck is looked up in every environment: its code is one in the whole Office (D-529).
+        var home = deck is null ? null : stores.FirstOrDefault(store => store.Office.FindDeck(deck) is not null)?.Environment.Name;
+        var scene = new OfficeScene(stores, new OfficePlace(page, deck, Environment: home));
         var frame = new Border { Width = width, Height = height, Child = scene };
         frame.Measure(new Size(width, height));
         frame.Arrange(new Rect(0, 0, width, height));
