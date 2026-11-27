@@ -7,8 +7,15 @@ namespace Aiko.Core.Office;
 /// "no done with an open checklist" holds for both (D-480).
 public static partial class OfficeCards
 {
-    public static OfficeResult AddDeck(OfficeData office, OfficeDeck deck)
+    /// A new deck. The decks are the frame of the Office: the agent adds one only when the owner
+    /// asked for it (D-469).
+    public static OfficeResult AddDeck(OfficeData office, OfficeDeck deck, OfficeActor actor)
     {
+        if (actor == OfficeActor.Agent)
+        {
+            return OfficeResult.Refused(office, OfficeRefusal.OwnerOnly);
+        }
+
         var code = deck.Code.Trim().ToUpperInvariant();
         if (!DeckCode().IsMatch(code))
         {
@@ -28,8 +35,15 @@ public static partial class OfficeCards
         return new OfficeResult(office with { Decks = [.. office.Decks, deck with { Code = code, Name = deck.Name.Trim() }] });
     }
 
-    public static OfficeResult EditDeck(OfficeData office, string code, Func<OfficeDeck, OfficeDeck> change)
+    /// A change of the name, kind, icon, colour or description of a deck; its code stays. As with a
+    /// new deck, the agent changes one only when the owner asked for it.
+    public static OfficeResult EditDeck(OfficeData office, string code, Func<OfficeDeck, OfficeDeck> change, OfficeActor actor)
     {
+        if (actor == OfficeActor.Agent)
+        {
+            return OfficeResult.Refused(office, OfficeRefusal.OwnerOnly);
+        }
+
         if (office.FindDeck(code) is not { } deck)
         {
             return OfficeResult.Refused(office, OfficeRefusal.NotFound);

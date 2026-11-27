@@ -94,8 +94,9 @@ its own.
 
 You may, without asking: add cards, edit their text, tick lines, mark a card done, comment, put a
 card in focus, tick a criterion after your check. Only on the owner's words in this conversation,
-with `ownerAsked: true`: the goal, criteria and cards of a release, a new release, its month on the
-roadmap, archive and delete, the plan of the day. Only the owner, in the window: ship a release,
+with `ownerAsked: true`: a new deck and a change of a deck (`office_deck_add`, `office_deck_edit`),
+the goal, criteria and cards of a release, a new release, its month on the roadmap, archive and
+delete, the plan of the day. Only the owner, in the window: ship a release,
 mark a card "must", close the day.
 
 When a decision or a set of questions blocks work, it is a blocker card linked to the cards it
