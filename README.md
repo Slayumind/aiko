@@ -66,6 +66,7 @@ called `aiko`, so you call a skill by its full name:
 | `/aiko:drive` | documents from Google Drive read into the work, project files put onto Drive |
 | `/aiko:envoy` | an errand to a colleague in a work chat: Aiko talks to them herself and brings back what is outside the task |
 | `/aiko:roadmap` | a shared roadmap for several teams: domains and owners, releases in month windows, one queue to the team everyone needs |
+| `/aiko:pulse` | a weekly count of how much people discuss your topics on Reddit, Hacker News, Bluesky, Telegram and Wikipedia, read-only |
 
 **Game development**
 
