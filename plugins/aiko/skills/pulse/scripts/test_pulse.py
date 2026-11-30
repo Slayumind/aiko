@@ -101,6 +101,7 @@ class SourceTests(unittest.TestCase):
         http = FakeHttp([("https://api.bsky.app/", (200, {"hitsTotal": 42, "posts": [{"likeCount": 2}], "cursor": None}))])
         start, end = pulse.week_window(WEEK)
         self.assertEqual(pulse.bluesky_count(http, {"queries": ["edtech"]}, start, end), {"posts": 42, "likes": 2})
+        self.assertEqual(len(http.calls), 1, "never asks for a second page: anonymous search refuses it")
 
     def test_telegram_counts_only_matching_posts_inside_the_week(self):
         page = tg_page([

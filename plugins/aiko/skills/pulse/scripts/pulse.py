@@ -182,28 +182,21 @@ def hn_count(http, conf, start, end):
     return {"stories": stories, "points": points, "comments": comments}
 
 
-def bluesky_count(http, conf, start, end, max_pages=3):
+def bluesky_count(http, conf, start, end):
+    """One request per query. Anonymous search answers 403 to a second page (checked 2026-11-30),
+    and the first page already carries hitsTotal, the number of posts in the window (capped at 10 000).
+    Likes are summed over the first 100 posts only."""
     posts, likes = 0, 0
     iso = lambda d: d.strftime("%Y-%m-%dT%H:%M:%SZ")
     for q in conf.get("queries", []):
-        cursor, counted = None, 0
-        total = None
-        for _ in range(max_pages):
-            params = {"q": q, "since": iso(start), "until": iso(end), "limit": "100", "sort": "latest"}
-            if conf.get("lang"):
-                params["lang"] = conf["lang"]
-            if cursor:
-                params["cursor"] = cursor
-            data = http.json("https://api.bsky.app/xrpc/app.bsky.feed.searchPosts?" + urllib.parse.urlencode(params))
-            if total is None and isinstance(data.get("hitsTotal"), int):
-                total = data["hitsTotal"]
-            batch = data.get("posts", [])
-            counted += len(batch)
-            likes += sum(int(p.get("likeCount") or 0) for p in batch)
-            cursor = data.get("cursor")
-            if not cursor or not batch:
-                break
-        posts += total if total is not None else counted
+        params = {"q": q, "since": iso(start), "until": iso(end), "limit": "100", "sort": "latest"}
+        if conf.get("lang"):
+            params["lang"] = conf["lang"]
+        data = http.json("https://api.bsky.app/xrpc/app.bsky.feed.searchPosts?" + urllib.parse.urlencode(params))
+        batch = data.get("posts", [])
+        total = data.get("hitsTotal")
+        posts += total if isinstance(total, int) else len(batch)
+        likes += sum(int(p.get("likeCount") or 0) for p in batch)
     return {"posts": posts, "likes": likes}
 
 

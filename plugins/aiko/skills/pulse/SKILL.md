@@ -81,7 +81,7 @@ A source with fewer than 3 posts a week is noise: mark it, do not draw a line fr
 |---|---|---|---|
 | Reddit | free app, read-only | posts and comments in the week per subreddit and query | Without OAuth every request is blocked (403). Access is by request: Reddit Help, "Data Access Request", role "developer". Search works by relevance windows, so very old weeks are partial. |
 | Hacker News (Algolia) | none | stories, points, comments in the week | Fuzzy search: the script quotes the query and turns typo tolerance off. |
-| Bluesky | none | post count (`hitsTotal`, up to 10 000) and likes | Use `api.bsky.app`; `public.api.bsky.app` answers 403. |
+| Bluesky | none | post count (`hitsTotal`, up to 10 000) and likes | Use `api.bsky.app`; `public.api.bsky.app` answers 403. Without login only the first page of a search is given (a second page is 403), so the script reads `hitsTotal` from the first page. |
 | Telegram | none | posts with the query and their views, per public channel | Reads the public preview `t.me/s/<channel>`; a wrong channel name redirects. Only public channels. |
 | Wikipedia | none | page views of articles in the week | Daily data with one day of delay; weekly granularity is not offered, the script sums days. |
 
