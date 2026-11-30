@@ -188,6 +188,13 @@ def hn_count(http, conf, start, end):
     return {"stories": stories, "points": points, "comments": comments}
 
 
+def phrase(q):
+    """Bluesky searches words, not phrases: "game ban" also finds a football player's 2-game ban.
+    A query of several words goes in quotes so the words must stand together."""
+    q = q.strip()
+    return f'"{q}"' if " " in q and not q.startswith('"') else q
+
+
 def bluesky_count(http, conf, start, end):
     """One request per query. Anonymous search answers 403 to a second page (checked 2026-11-30),
     and the first page already carries hitsTotal, the number of posts in the window (capped at 10 000).
@@ -195,12 +202,12 @@ def bluesky_count(http, conf, start, end):
     posts, likes = 0, 0
     iso = lambda d: d.strftime("%Y-%m-%dT%H:%M:%SZ")
     for q in conf.get("queries", []):
-        params = {"q": q, "since": iso(start), "until": iso(end), "limit": "100", "sort": "latest"}
+        params = {"q": phrase(q), "since": iso(start), "until": iso(end), "limit": "100", "sort": "latest"}
         if conf.get("lang"):
             params["lang"] = conf["lang"]
         data = http.json("https://api.bsky.app/xrpc/app.bsky.feed.searchPosts?" + urllib.parse.urlencode(params))
         batch = data.get("posts", [])
-        total = data.get("hitsTotal")
+        total = data.get("hitsTotal")  # capped at 10 000: a topic at the cap cannot rise further
         posts += total if isinstance(total, int) else len(batch)
         likes += sum(int(p.get("likeCount") or 0) for p in batch)
     return {"posts": posts, "likes": likes}
@@ -353,7 +360,7 @@ def check_keys(topics, week_id, sources, http):
         bs = t.get("bluesky") if "bluesky" in sources else None
         if bs:
             for q in bs.get("queries", []):
-                params = {"q": q, "since": start.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                params = {"q": phrase(q), "since": start.strftime("%Y-%m-%dT%H:%M:%SZ"),
                           "until": end.strftime("%Y-%m-%dT%H:%M:%SZ"), "limit": "3", "sort": "latest"}
                 if bs.get("lang"):
                     params["lang"] = bs["lang"]

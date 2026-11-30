@@ -153,6 +153,13 @@ class SourceTests(unittest.TestCase):
         self.assertEqual(pulse.bluesky_count(http, {"queries": ["edtech"]}, start, end), {"posts": 42, "likes": 2})
         self.assertEqual(len(http.calls), 1, "never asks for a second page: anonymous search refuses it")
 
+    def test_bluesky_quotes_a_phrase(self):
+        http = FakeHttp([("https://api.bsky.app/", (200, {"hitsTotal": 1, "posts": []}))])
+        start, end = pulse.week_window(WEEK)
+        pulse.bluesky_count(http, {"queries": ["game ban", "EHR"]}, start, end)
+        self.assertIn("q=%22game+ban%22", http.calls[0][0])
+        self.assertIn("q=EHR&", http.calls[1][0])
+
     def test_telegram_counts_only_matching_posts_inside_the_week(self):
         page = tg_page([
             (10, "2026-11-25T10:00:00+00:00", "1.2K", "Студия объявила <b>увольнения</b>"),
