@@ -100,13 +100,19 @@ class Http:
         if wait > 0:
             time.sleep(wait)
         req = urllib.request.Request(url, data=data, headers={"User-Agent": USER_AGENT, **(headers or {})})
-        try:
-            with urllib.request.urlopen(req, timeout=30) as resp:
-                return resp.status, resp.read().decode("utf-8", "replace")
-        except urllib.error.HTTPError as e:
-            return e.code, ""
-        finally:
-            self._last = time.monotonic()
+        for attempt in (1, 2):
+            try:
+                with urllib.request.urlopen(req, timeout=30) as resp:
+                    return resp.status, resp.read().decode("utf-8", "replace")
+            except urllib.error.HTTPError as e:
+                return e.code, ""
+            except (urllib.error.URLError, TimeoutError, ConnectionError, OSError):
+                # A dropped connection or a timeout: wait and try once more, then report status 0.
+                if attempt == 2:
+                    return 0, ""
+                time.sleep(max(self.pause, 1) * 5)
+            finally:
+                self._last = time.monotonic()
 
     def json(self, url, headers=None, data=None):
         status, body = self.fetch(url, headers, data)
@@ -321,17 +327,25 @@ def main(argv=None):
     sources = [s for s in args.sources.split(",") if s in SOURCES]
     http, env = Http(args.pause), load_env(args.env)
     weeks = week_range(args.week)
-    results = [run(topics, w, sources, env, http) for w in weeks]
-    result = results[0] if len(results) == 1 else {"weeks": results}
-    text = json.dumps(result, ensure_ascii=False, indent=1)
-    if args.out:
-        with open(args.out, "w", encoding="utf-8") as f:
-            f.write(text)
+    results = []
+    for w in weeks:
+        results.append(run(topics, w, sources, env, http))
+        if args.out:  # write after every week, so a crash keeps what is done
+            save(args.out, results)
+    if not args.out:
+        print(json.dumps(results[0] if len(results) == 1 else {"weeks": results}, ensure_ascii=False, indent=1))
+    else:
         errors = sum(len(r["errors"]) for r in results)
         print(f"{args.week}: {len(topics)} topics, {len(weeks)} weeks, {errors} errors -> {args.out}")
-    else:
-        print(text)
     return 0
+
+
+def save(path, results):
+    doc = results[0] if len(results) == 1 else {"weeks": results}
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(json.dumps(doc, ensure_ascii=False, indent=1))
+    os.replace(tmp, path)
 
 
 if __name__ == "__main__":

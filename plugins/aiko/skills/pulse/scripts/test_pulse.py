@@ -71,6 +71,26 @@ class CacheTests(unittest.TestCase):
         self.assertEqual(len(calls), 1)
 
 
+class NetworkTests(unittest.TestCase):
+    def test_a_dropped_connection_becomes_status_zero_after_one_retry(self):
+        import urllib.error
+        http = pulse.Http(pause=0)
+        calls = []
+        def boom(*a, **k):
+            calls.append(1)
+            raise urllib.error.URLError("timed out")
+        orig = pulse.urllib.request.urlopen
+        pulse.urllib.request.urlopen = boom
+        orig_sleep = pulse.time.sleep
+        pulse.time.sleep = lambda s: None
+        try:
+            self.assertEqual(http.fetch("https://example.org/x"), (0, ""))
+        finally:
+            pulse.urllib.request.urlopen = orig
+            pulse.time.sleep = orig_sleep
+        self.assertEqual(len(calls), 2)
+
+
 class EnvTests(unittest.TestCase):
     def test_env_file_skips_comments_and_empty_values_stay_empty(self):
         with tempfile.TemporaryDirectory() as d:
