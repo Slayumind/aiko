@@ -1,0 +1,157 @@
+"""Tests for pulse.py. Run from this folder: python -m unittest. No network is used."""
+
+import contextlib
+import datetime as dt
+import io
+import json
+import os
+import tempfile
+import unittest
+
+import pulse
+
+WEEK = "2026-W48"  # 2026-11-23 .. 2026-11-29 UTC
+IN_WEEK = dt.datetime(2026, 11, 25, 12, tzinfo=dt.timezone.utc).timestamp()
+BEFORE_WEEK = dt.datetime(2026, 11, 20, 12, tzinfo=dt.timezone.utc).timestamp()
+
+
+class FakeHttp(pulse.Http):
+    """Answers by URL prefix and records every request."""
+
+    def __init__(self, routes):
+        super().__init__(pause=0)
+        self.routes = routes
+        self.calls = []
+
+    def fetch(self, url, headers=None, data=None):
+        self.calls.append((url, headers or {}, data))
+        for prefix, answer in self.routes:
+            if url.startswith(prefix):
+                status, body = answer(url) if callable(answer) else answer
+                return status, body if isinstance(body, str) else json.dumps(body)
+        return 404, ""
+
+
+def tg_page(messages):
+    blocks = []
+    for msg_id, iso, views, text in messages:
+        blocks.append(
+            f'<div class="tgme_widget_message" data-post="chan/{msg_id}">'
+            f'<div class="tgme_widget_message_text js-message_text" dir="auto">{text}</div>'
+            f'<span class="tgme_widget_message_views">{views}</span>'
+            f'<time datetime="{iso}" class="time">x</time></div>')
+    return "<html>" + "".join(blocks) + "</html>"
+
+
+class WeekTests(unittest.TestCase):
+    def test_week_window_is_monday_to_monday_utc(self):
+        start, end = pulse.week_window(WEEK)
+        self.assertEqual(start.isoformat(), "2026-11-23T00:00:00+00:00")
+        self.assertEqual(end.isoformat(), "2026-11-30T00:00:00+00:00")
+
+    def test_bad_week_is_rejected(self):
+        with self.assertRaises(ValueError):
+            pulse.week_window("2026-48")
+
+
+class EnvTests(unittest.TestCase):
+    def test_env_file_skips_comments_and_empty_values_stay_empty(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, ".env")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("# comment\nREDDIT_CLIENT_ID=abc\nREDDIT_CLIENT_SECRET=\n")
+            old = {k: os.environ.pop(k, None) for k in ("REDDIT_CLIENT_ID", "REDDIT_CLIENT_SECRET")}
+            try:
+                env = pulse.load_env(path)
+            finally:
+                for k, v in old.items():
+                    if v is not None:
+                        os.environ[k] = v
+        self.assertEqual(env["REDDIT_CLIENT_ID"], "abc")
+        self.assertEqual(env["REDDIT_CLIENT_SECRET"], "")
+
+
+class SourceTests(unittest.TestCase):
+    def test_hn_sums_hits_points_and_comments(self):
+        http = FakeHttp([("https://hn.algolia.com/", (200, {"nbHits": 3, "hits": [
+            {"points": 10, "num_comments": 4}, {"points": None, "num_comments": 1}]}))])
+        start, end = pulse.week_window(WEEK)
+        self.assertEqual(pulse.hn_count(http, {"queries": ["layoffs"]}, start, end),
+                         {"stories": 3, "points": 10, "comments": 5})
+        self.assertIn("created_at_i%3E%3D", http.calls[0][0])
+
+    def test_bluesky_prefers_hits_total(self):
+        http = FakeHttp([("https://api.bsky.app/", (200, {"hitsTotal": 42, "posts": [{"likeCount": 2}], "cursor": None}))])
+        start, end = pulse.week_window(WEEK)
+        self.assertEqual(pulse.bluesky_count(http, {"queries": ["edtech"]}, start, end), {"posts": 42, "likes": 2})
+
+    def test_telegram_counts_only_matching_posts_inside_the_week(self):
+        page = tg_page([
+            (10, "2026-11-25T10:00:00+00:00", "1.2K", "Студия объявила <b>увольнения</b>"),
+            (9, "2026-11-24T10:00:00+00:00", "500", "Новый трейлер"),
+            (8, "2026-11-20T10:00:00+00:00", "900", "Сокращения и увольнения"),
+        ])
+        http = FakeHttp([("https://t.me/s/", (200, page))])
+        start, end = pulse.week_window(WEEK)
+        self.assertEqual(pulse.telegram_count(http, {"channels": ["chan"], "queries": ["увольн"]}, start, end),
+                         {"posts": 1, "views": 1200})
+        self.assertEqual(len(http.calls), 1, "stops paging once a page reaches before the week")
+
+    def test_wikipedia_sums_daily_views_and_skips_missing_articles(self):
+        http = FakeHttp([
+            ("https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Missing",
+             (404, "")),
+            ("https://wikimedia.org/", (200, {"items": [{"views": 100}, {"views": 50}]})),
+        ])
+        start, end = pulse.week_window(WEEK)
+        conf = {"articles": [{"title": "Grand Theft Auto VI"}, {"title": "Missing"}]}
+        self.assertEqual(pulse.wikipedia_count(http, conf, start, end), {"views": 150})
+        self.assertIn("/daily/20261123/20261129", http.calls[0][0])
+
+    def test_reddit_counts_posts_in_window_once(self):
+        listing = {"data": {"after": None, "children": [
+            {"data": {"id": "a", "created_utc": IN_WEEK, "num_comments": 7}},
+            {"data": {"id": "b", "created_utc": BEFORE_WEEK, "num_comments": 99}},
+        ]}}
+        http = FakeHttp([("https://oauth.reddit.com/", (200, listing))])
+        start, end = pulse.week_window(WEEK)
+        conf = {"subreddits": ["gamedev"], "queries": ["layoffs", "laid off"]}
+        self.assertEqual(pulse.reddit_count(http, "token", conf, start, end), {"posts": 1, "comments": 7})
+
+
+class RunTests(unittest.TestCase):
+    def test_missing_reddit_keys_become_an_error_and_other_sources_still_run(self):
+        http = FakeHttp([("https://hn.algolia.com/", (200, {"nbHits": 1, "hits": []}))])
+        topics = [{"id": "jobs", "reddit": {"subreddits": ["gamedev"], "queries": ["layoffs"]},
+                   "hn": {"queries": ["layoffs"]}}]
+        result = pulse.run(topics, WEEK, ["reddit", "hn"], {}, http)
+        self.assertEqual(result["topics"]["jobs"], {"hn": {"stories": 1, "points": 0, "comments": 0}})
+        self.assertTrue(any(e.startswith("reddit:") for e in result["errors"]))
+
+    def test_secrets_never_reach_the_output(self):
+        token_answer = (200, {"access_token": "tok"})
+        listing = (200, {"data": {"after": None, "children": []}})
+        http = FakeHttp([("https://www.reddit.com/api/v1/access_token", token_answer),
+                         ("https://oauth.reddit.com/", listing)])
+        env = {"REDDIT_CLIENT_ID": "id-SECRET-1", "REDDIT_CLIENT_SECRET": "sec-SECRET-2"}
+        topics = [{"id": "jobs", "reddit": {"subreddits": ["gamedev"], "queries": ["x"]}}]
+        out = json.dumps(pulse.run(topics, WEEK, ["reddit"], env, http))
+        self.assertNotIn("SECRET", out)
+        self.assertNotIn("tok", out)
+
+    def test_main_writes_the_result_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            topics = os.path.join(d, "topics.json")
+            out = os.path.join(d, "out.json")
+            with open(topics, "w", encoding="utf-8") as f:
+                json.dump({"topics": [{"id": "t"}]}, f)
+            with contextlib.redirect_stdout(io.StringIO()):
+                code = pulse.main(["--topics", topics, "--week", WEEK, "--out", out,
+                                   "--env", os.path.join(d, "none.env"), "--sources", "hn"])
+            self.assertEqual(code, 0)
+            with open(out, encoding="utf-8") as f:
+                self.assertEqual(json.load(f)["topics"], {"t": {}})
+
+
+if __name__ == "__main__":
+    unittest.main()

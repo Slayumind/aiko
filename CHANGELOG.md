@@ -13,6 +13,9 @@ files on your computer. Agents in your sessions read and change the same Office 
 
 ### Added
 
+- **The pulse skill.** `/aiko:pulse` counts each week how much people discuss your topics on
+  Reddit, Hacker News, Bluesky, public Telegram channels and Wikipedia. It only reads and keeps only
+  numbers, so you can tell a lasting trend from a one-week spike.
 - **The Office in the window.** The icon between search and settings opens it: a list of decks,
   each deck in three columns (Backlog, To do, Done) with cards grouped by release. A card opens in
   a window of its own, with its checklist, comments and the actions as icons. Drag a card to change
