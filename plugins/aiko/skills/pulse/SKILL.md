@@ -39,7 +39,17 @@ How to pick keys so the numbers mean something:
 
 Keep the keys next to the trend they belong to, in the project's own files, so they change together.
 
-## 2. Run it
+## 2. Check the keys first
+
+```bash
+python -I "<skill base directory>/scripts/pulse.py" --topics topics.json --week 2026-W48 --check-keys
+```
+
+It prints up to 3 matches per key with the words around them. A short stem catches other words:
+"ии" (AI in Russian) matches inside «компании», "омс" inside «Томск», "хит" inside «архитектура».
+Fix such keys before a long run: a wrong key makes a confident, wrong line.
+
+## 3. Run it
 
 ```bash
 python -I "<skill base directory>/scripts/pulse.py" --topics topics.json --week 2026-W48 --out pulse-2026-W48.json
@@ -50,10 +60,13 @@ python -I "<skill base directory>/scripts/pulse.py" --topics topics.json --week 
 - `--sources hn,bluesky` - run only some sources. Without Reddit keys, Reddit is skipped and named in
   `errors`; the other sources still run.
 - `--pause 1.0` - seconds between requests. Keep it at 1 or more: these are free services.
+- `--week 2026-W41..2026-W48` - a range of weeks for history. The file is saved after every week, and a
+  line on stderr says how many weeks are done and about how long the rest will take. Measure the first
+  week before you promise a time: one week of 24 topics is about 2.5 minutes.
 
 The skill's base directory is shown when the skill loads. Tests: `python -m unittest` in `scripts/`.
 
-## 3. Read the result
+## 4. Read the result
 
 ```json
 {"week": "2026-W48", "from": "2026-11-23", "to": "2026-11-29",
@@ -64,9 +77,16 @@ The skill's base directory is shown when the skill loads. Tests: `python -m unit
 ```
 
 Raw numbers from different sources cannot be added: Reddit is large, Hacker News is small. Compare
-**each source with itself**:
+**each source with itself**. `scripts/index.py` does it:
 
-1. Keep a history of weeks. For each topic and source, take the median of the last 8 weeks.
+```bash
+python -I "<skill base directory>/scripts/index.py" pulse-*.json --out pulse-index.json
+```
+
+Files merge by week, topic and source, so a re-run of one failed source adds to the rest. The method:
+
+1. For each topic and source, take the median over all weeks. A week where the source failed is a gap,
+   not a zero.
 2. Index = this week / median × 100. 100 is a usual week; 200 is twice as much talk.
 3. The topic's pulse is the median of its source indexes. A median keeps one noisy source from
    deciding alone.

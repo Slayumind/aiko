@@ -91,6 +91,36 @@ class NetworkTests(unittest.TestCase):
         self.assertEqual(len(calls), 2)
 
 
+class CheckKeysTests(unittest.TestCase):
+    def test_check_keys_shows_the_word_a_stem_caught(self):
+        page = tg_page([(5, "2026-11-25T10:00:00+00:00", "10", "Выручка компании выросла")])
+        http = FakeHttp([("https://t.me/s/", (200, page))])
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            pulse.check_keys([{"id": "ai", "telegram": {"channels": ["chan"], "queries": ["ии"]}}], WEEK, ["telegram"], http)
+        self.assertIn("компании", out.getvalue())
+
+
+class IndexTests(unittest.TestCase):
+    def test_failed_week_is_a_gap_not_a_zero(self):
+        import index
+        weeks = [{"week": f"2026-W4{i}", "topics": {"t": {"bluesky": {"posts": 10}}}} for i in range(1, 4)]
+        weeks.append({"week": "2026-W44", "topics": {"t": {}}})
+        result = index.build(weeks)
+        self.assertEqual(result["trends"]["t"]["index"], [100, 100, 100, None])
+
+    def test_later_file_adds_a_source_without_wiping_others(self):
+        import index
+        with tempfile.TemporaryDirectory() as d:
+            a, b = os.path.join(d, "a.json"), os.path.join(d, "b.json")
+            with open(a, "w", encoding="utf-8") as f:
+                json.dump({"week": WEEK, "topics": {"t": {"hn": {"stories": 3}}}}, f)
+            with open(b, "w", encoding="utf-8") as f:
+                json.dump({"week": WEEK, "topics": {"t": {"bluesky": {"posts": 9}}}}, f)
+            merged = index.load_weeks([a, b])
+        self.assertEqual(set(merged[0]["topics"]["t"]), {"hn", "bluesky"})
+
+
 class EnvTests(unittest.TestCase):
     def test_env_file_skips_comments_and_empty_values_stay_empty(self):
         with tempfile.TemporaryDirectory() as d:

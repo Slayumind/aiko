@@ -313,6 +313,66 @@ def run(topics, week_id, sources, env, http):
     return result
 
 
+def _snippet(text, q, width=40):
+    i = text.lower().find(q.lower())
+    if i < 0:
+        return text[:width * 2].replace("\n", " ")
+    return "..." + text[max(0, i - width):i + len(q) + width].replace("\n", " ") + "..."
+
+
+def check_keys(topics, week_id, sources, http):
+    """Print a few matches for every key, so a key that catches other words shows up before a long run.
+    Example: the stem "ии" also matches inside "компании"; "омс" matches inside "Томск"."""
+    start, end = week_window(week_id)
+    out = sys.stdout
+    for t in topics:
+        print(f"== {t['id']}", file=out)
+        tg = t.get("telegram") if "telegram" in sources else None
+        if tg:
+            for channel in tg.get("channels", []):
+                status, page = http.fetch(f"https://t.me/s/{urllib.parse.quote(channel)}")
+                msgs = telegram_parse(page) if status == 200 else []
+                for q in tg.get("queries", []):
+                    hits = [m[3] for m in msgs if q.lower() in m[3].lower()][:3]
+                    print(f"  telegram {channel} {q!r}: {len(hits)} on the first page", file=out)
+                    for h in hits:
+                        print(f"    {_snippet(h, q)}", file=out)
+        hn = t.get("hn") if "hn" in sources else None
+        if hn:
+            for q in hn.get("queries", []):
+                params = {"query": f'"{q}"', "tags": "story", "typoTolerance": "false", "hitsPerPage": "3",
+                          "numericFilters": f"created_at_i>={int(start.timestamp())},created_at_i<{int(end.timestamp())}"}
+                try:
+                    data = http.json("https://hn.algolia.com/api/v1/search?" + urllib.parse.urlencode(params))
+                except SourceError as e:
+                    print(f"  hn {q!r}: {e}", file=out)
+                    continue
+                print(f"  hn {q!r}: {data.get('nbHits', 0)} stories", file=out)
+                for h in data.get("hits", [])[:3]:
+                    print(f"    {h.get('title', '')[:100]}", file=out)
+        bs = t.get("bluesky") if "bluesky" in sources else None
+        if bs:
+            for q in bs.get("queries", []):
+                params = {"q": q, "since": start.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                          "until": end.strftime("%Y-%m-%dT%H:%M:%SZ"), "limit": "3", "sort": "latest"}
+                if bs.get("lang"):
+                    params["lang"] = bs["lang"]
+                try:
+                    data = http.json("https://api.bsky.app/xrpc/app.bsky.feed.searchPosts?" + urllib.parse.urlencode(params))
+                except SourceError as e:
+                    print(f"  bluesky {q!r}: {e}", file=out)
+                    continue
+                print(f"  bluesky {q!r}: {data.get('hitsTotal', '?')} posts", file=out)
+                for p in data.get("posts", [])[:3]:
+                    print(f"    {_snippet(p.get('record', {}).get('text', ''), q.split()[0])}", file=out)
+        wk = t.get("wikipedia") if "wikipedia" in sources else None
+        if wk:
+            for a in wk.get("articles", []):
+                one = wikipedia_count(http, {"articles": [a]}, start, end)
+                note = "" if one["views"] else "  <- no views: check the title, a redirect has none"
+                print(f"  wikipedia {a.get('lang', 'en')}:{a['title']}: {one['views']} views{note}", file=out)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--topics", required=True, help="JSON file with {'topics': [...]}")
@@ -321,15 +381,25 @@ def main(argv=None):
     ap.add_argument("--env", default=".env", help="file with REDDIT_CLIENT_ID and REDDIT_CLIENT_SECRET")
     ap.add_argument("--sources", default=",".join(SOURCES))
     ap.add_argument("--pause", type=float, default=1.0, help="seconds between requests")
+    ap.add_argument("--check-keys", action="store_true",
+                    help="show 3 matches per key for the last week instead of counting; run before the first count")
     args = ap.parse_args(argv)
     with open(args.topics, encoding="utf-8") as f:
         topics = json.load(f)["topics"]
     sources = [s for s in args.sources.split(",") if s in SOURCES]
     http, env = Http(args.pause), load_env(args.env)
     weeks = week_range(args.week)
+    if args.check_keys:
+        check_keys(topics, weeks[-1], sources, http)
+        return 0
     results = []
-    for w in weeks:
+    began = time.monotonic()
+    for k, w in enumerate(weeks, 1):
         results.append(run(topics, w, sources, env, http))
+        spent = (time.monotonic() - began) / 60
+        left = spent / k * (len(weeks) - k)
+        print(f"week {k} of {len(weeks)} ({w}) done, {spent:.1f} min so far, about {left:.0f} min left",
+              file=sys.stderr, flush=True)
         if args.out:  # write after every week, so a crash keeps what is done
             save(args.out, results)
     if not args.out:
