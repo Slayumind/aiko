@@ -54,6 +54,23 @@ class WeekTests(unittest.TestCase):
             pulse.week_window("2026-48")
 
 
+class RangeTests(unittest.TestCase):
+    def test_week_range_crosses_a_year(self):
+        self.assertEqual(pulse.week_range("2026-W52..2027-W02"), ["2026-W52", "2026-W53", "2027-W01", "2027-W02"])
+
+    def test_single_week(self):
+        self.assertEqual(pulse.week_range("2026-W48"), ["2026-W48"])
+
+
+class CacheTests(unittest.TestCase):
+    def test_same_get_is_fetched_once(self):
+        http = pulse.Http(pause=0)
+        calls = []
+        http._fetch = lambda url, headers=None, data=None: calls.append(url) or (200, "x")
+        http.fetch("https://t.me/s/chan"); http.fetch("https://t.me/s/chan")
+        self.assertEqual(len(calls), 1)
+
+
 class EnvTests(unittest.TestCase):
     def test_env_file_skips_comments_and_empty_values_stay_empty(self):
         with tempfile.TemporaryDirectory() as d:

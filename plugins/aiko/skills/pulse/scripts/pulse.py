@@ -46,6 +46,19 @@ def week_window(week_id):
     return start, start + dt.timedelta(days=7)
 
 
+def week_range(spec):
+    """'2026-W48' -> ['2026-W48']; '2026-W41..2026-W48' -> every ISO week in between."""
+    first, _, last = spec.partition("..")
+    start, _ = week_window(first)
+    end, _ = week_window(last or first)
+    out = []
+    while start <= end:
+        y, w, _ = start.isocalendar()
+        out.append(f"{y}-W{w:02d}")
+        start += dt.timedelta(days=7)
+    return out
+
+
 def load_env(path):
     """Read KEY=VALUE lines. Comments and empty lines are skipped. Values are never printed."""
     values = {}
@@ -71,8 +84,18 @@ class Http:
     def __init__(self, pause=1.0):
         self.pause = pause
         self._last = 0.0
+        self._cache = {}  # GET answers of this run, so a channel page is read once for many topics and weeks
 
     def fetch(self, url, headers=None, data=None):
+        key = None if data is not None or headers else url
+        if key in self._cache:
+            return self._cache[key]
+        result = self._fetch(url, headers, data)
+        if key and result[0] == 200:
+            self._cache[key] = result
+        return result
+
+    def _fetch(self, url, headers=None, data=None):
         wait = self.pause - (time.monotonic() - self._last)
         if wait > 0:
             time.sleep(wait)
@@ -217,7 +240,7 @@ def telegram_parse(page):
     return out
 
 
-def telegram_count(http, conf, start, end, max_pages=10):
+def telegram_count(http, conf, start, end, max_pages=40):
     queries = [q.lower() for q in conf.get("queries", [])]
     posts, views = 0, 0
     for channel in conf.get("channels", []):
@@ -294,7 +317,7 @@ def run(topics, week_id, sources, env, http):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--topics", required=True, help="JSON file with {'topics': [...]}")
-    ap.add_argument("--week", required=True, help="ISO week, e.g. 2026-W48")
+    ap.add_argument("--week", required=True, help="ISO week, e.g. 2026-W48, or a range 2026-W41..2026-W48")
     ap.add_argument("--out", help="write the result here; default: print to stdout")
     ap.add_argument("--env", default=".env", help="file with REDDIT_CLIENT_ID and REDDIT_CLIENT_SECRET")
     ap.add_argument("--sources", default=",".join(SOURCES))
@@ -303,12 +326,16 @@ def main(argv=None):
     with open(args.topics, encoding="utf-8") as f:
         topics = json.load(f)["topics"]
     sources = [s for s in args.sources.split(",") if s in SOURCES]
-    result = run(topics, args.week, sources, load_env(args.env), Http(args.pause))
+    http, env = Http(args.pause), load_env(args.env)
+    weeks = week_range(args.week)
+    results = [run(topics, w, sources, env, http) for w in weeks]
+    result = results[0] if len(results) == 1 else {"weeks": results}
     text = json.dumps(result, ensure_ascii=False, indent=1)
     if args.out:
         with open(args.out, "w", encoding="utf-8") as f:
             f.write(text)
-        print(f"{args.week}: {len(result['topics'])} topics, {len(result['errors'])} errors -> {args.out}")
+        errors = sum(len(r["errors"]) for r in results)
+        print(f"{args.week}: {len(topics)} topics, {len(weeks)} weeks, {errors} errors -> {args.out}")
     else:
         print(text)
     return 0
