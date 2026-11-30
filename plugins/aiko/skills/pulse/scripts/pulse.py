@@ -384,6 +384,10 @@ def main(argv=None):
     ap.add_argument("--check-keys", action="store_true",
                     help="show 3 matches per key for the last week instead of counting; run before the first count")
     args = ap.parse_args(argv)
+    # Post texts carry emoji; a Windows console in cp1251 cannot print them and the run would stop.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     with open(args.topics, encoding="utf-8") as f:
         topics = json.load(f)["topics"]
     sources = [s for s in args.sources.split(",") if s in SOURCES]
