@@ -8,13 +8,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-The Office moves into Aiko: decks, cards, releases and the focus of the day, in the window and in
+The Office moves into Aiko: decks, cards, releases and the plan of the day, in the window and in
 files on your computer. Agents in your sessions read and change the same Office with their tools.
 
 ### Added
 
-- **The Office in the window.** The icon between search and settings opens it: a list of decks,
-  each deck in three columns (Backlog, To do, Done) with cards grouped by release. A card opens in
+- **The Office in the window.** Its sections are tabs in the title bar, after your environments:
+  Today, Roadmap, Decks and Archive. Each deck in three columns (Backlog, To do, Done) with cards grouped by release. A card opens in
   a window of its own, with its checklist, comments and the actions as icons. Drag a card to change
   its column or its place.
 - **Releases with a goal and criteria.** A release has a goal and acceptance criteria and is planned
@@ -24,8 +24,9 @@ files on your computer. Agents in your sessions read and change the same Office 
   closes once the release ships, and its deck opens from the window in one click.
 - **Done means done.** A card can't be marked done while its checklist has open items, and a
   release can't ship while a criterion has no tick. The agent tools follow the same rule.
-- **Focus and the daily norm.** Today, tomorrow and later this week, with a norm of cards per day
-  for each environment. A daily or weekly card comes back into focus by itself.
+- **Today and the daily norm.** A card can be for today, for tomorrow or for later this week, with
+  a norm of cards per day for each environment. What you did not finish yesterday stays in Today. A
+  daily or weekly card comes back to Today by itself.
 - **Products and areas.** A deck is a product with releases, or an area with goals and no versions,
   such as family paperwork. The pencil of a deck changes its name, kind, icon and colour.
 - **Agents work with the Office.** In every environment the agent gets the Office tools and a skill
@@ -38,17 +39,27 @@ files on your computer. Agents in your sessions read and change the same Office 
   the list of folders. Aiko copies it once a day and keeps 30 days of copies; restore any of them
   from the settings. Archived cards go to a separate archive, where you bring them back or delete
   them.
-- **Both environments in one Office.** Focus, the roadmap, the decks and the archive show your
+- **Both environments in one Office.** Today, the roadmap, the decks and the archive show your
   personal and your work environment at once, one under the other, each with its own norm of the
   day. A new deck asks which environment it goes to.
 
 ### Changed
 
+- **One row of tabs in the title bar.** Your environments, each with its 5-hour percent and marks of
+  sessions that wait, then a line, then the sections of the Office. Hold the pointer on an
+  environment to see its limits. The tabs get shorter in a narrower window. Below 720 pixels the
+  session list leaves its column: click the chosen environment to open it.
 - A session closes from its row: a cross shows on hover, and a tick next to it confirms. Two
   clicks, and a double click closes nothing.
 - The release line at the terminal counts the ticked criteria of the release, not the cards done.
 - Every icon of the window has a line of one screen pixel at 100, 125 and 150%, and tick boxes in
   the settings are text: `[x]` and `[ ]`.
+
+### Removed
+
+- The arrow that opened the limits of all environments under the title bar: each tab shows its own
+  limits on hover now.
+- The button that hid the session list, and Ctrl+Shift+B.
 
 ### Fixed
 
