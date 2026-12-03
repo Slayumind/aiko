@@ -94,12 +94,12 @@ public static class OfficeToolList
             ["deck", "ownerAsked"]),
         new(
             List,
-            "List cards of the Office as short lines: reference, title, status, release, focus. Without filters it lists the open cards of all decks.",
+            "List cards of the Office as short lines: reference, title, status, release, date. Without filters it lists the open cards of all decks.",
             [
                 new("deck", "string", "A deck code such as AIKO, or \"inbox\" for cards without a deck."),
                 new("status", "string", "Which cards: open (Backlog and To do, the default), Backlog, Todo, Done or all.", Enum: ["open", "Backlog", "Todo", "Done", "all"]),
                 ReleaseNumber with { Description = "Only the cards of this release or goal." },
-                new("focus", "string", "Only the cards in this focus list, or in any of them.", Enum: ["today", "tomorrow", "week", "any"]),
+                new("focus", "string", "Only the cards for this day, or for any day.", Enum: ["today", "tomorrow", "week", "any"]),
                 new("query", "string", "Words to find in the title or the description."),
                 new("limit", "integer", "At most this many lines, 40 by default."),
             ],
@@ -107,13 +107,13 @@ public static class OfficeToolList
             AlwaysLoad: true),
         new(
             Show,
-            "Show whole cards: deck, type, status, release, focus, description, the numbered checklist, blockers, comments and whether a session works on it now.",
+            "Show whole cards: deck, type, status, release, date (today, tomorrow, later this week), description, the numbered checklist, blockers, comments and whether a session works on it now.",
             [Refs],
             ["refs"],
             AlwaysLoad: true),
         new(
             Focus,
-            "Show focus: Today (a promise), Tomorrow (a forecast) and Later this week (an intent, the order is the priority), with the daily norm of this environment and of both environments together.",
+            "Show the cards by date: Today (a promise), Tomorrow (a forecast) and Later this week (an intent, the order is the priority), with the daily norm of this environment and of both environments together.",
             [new("deck", "string", "Only the cards of this deck.")],
             [],
             AlwaysLoad: true),
@@ -181,7 +181,7 @@ public static class OfficeToolList
             ["ref", "refs"]),
         new(
             FocusSet,
-            "Put cards into focus: today, tomorrow or week (later this week, an intent without a day), or take them out with clear. A card from the backlog moves to To do. The must mark is the owner's and is never set here.",
+            "Give cards a date: today, tomorrow or week (later this week, an intent without a day), or take the date away with clear. A card from the backlog moves to To do. The must mark is the owner's and is never set here.",
             [Refs, new("list", "string", "Where the cards go.", Enum: ["today", "tomorrow", "week", "clear"])],
             ["refs", "list"]),
         new(
@@ -246,7 +246,7 @@ public static class OfficeToolList
             []),
         new(
             SessionNext,
-            "Take the next card of the release this session works on: focus first, then the order of the columns, never a card another session holds. Before you leave an unfinished card, write a comment where you stopped.",
+            "Take the next card of the release this session works on: cards for today first, then the order of the columns, never a card another session holds. Before you leave an unfinished card, write a comment where you stopped.",
             [
                 new("other", "boolean", "True when the owner asked for another card than the current one."),
                 Ref with { Description = "A card of the release to take instead of the next one. " + RefHelp },

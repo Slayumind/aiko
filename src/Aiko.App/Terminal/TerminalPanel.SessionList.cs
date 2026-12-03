@@ -76,7 +76,7 @@ sealed partial class TerminalPanel
             // Drawn anew while open too, so it takes the zoom here and not only on opening.
             _listPopup.Child = new FloatingPanel
             {
-                LayoutTransform = PopupZoom.Of(_listToggle),
+                LayoutTransform = PopupZoom.Of(this),
                 Width = ListWidth + 20,
                 MaxHeight = 480,
                 Margin = new Thickness(0, 4, 12, 12),
@@ -86,7 +86,7 @@ sealed partial class TerminalPanel
         else
         {
             _listPopup.IsOpen = false;
-            SlideList(_listHidden ? 0 : ListWidth);
+            SlideList(ListWidth);
             // The list keeps its width while its column slides, so it is cut, not squeezed.
             holder.Width = ListWidth;
             holder.HorizontalAlignment = HorizontalAlignment.Left;
@@ -540,9 +540,9 @@ sealed partial class TerminalPanel
 
     internal bool RenamingForCheck => _renaming is not null;
 
-    /// The pills end before the gear: for --try-rename, which also looks at the title bar.
-    internal bool PillsClearOfButtonsForCheck =>
-        _pills.Root.TranslatePoint(new Point(_pills.Root.ActualWidth, 0), _bar).X <= _right.TranslatePoint(new Point(0, 0), _bar).X + 0.5;
+    /// The tabs end before the gear: for --try-rename, which also looks at the title bar.
+    internal bool TabsClearOfButtonsForCheck =>
+        _tabs.Root.TranslatePoint(new Point(_tabs.Root.ActualWidth, 0), _bar).X <= _right.TranslatePoint(new Point(0, 0), _bar).X + 0.5;
 
     /// For --try-rename: the first row of the list, and how lit its hover is now.
     internal FrameworkElement? FirstRowForCheck => _rows.Children.OfType<Border>().FirstOrDefault();

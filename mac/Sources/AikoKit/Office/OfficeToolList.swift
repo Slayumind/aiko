@@ -113,7 +113,7 @@ public enum OfficeToolList {
             ["deck", "ownerAsked"]),
         McpTool(
             list,
-            "List cards of the Office as short lines: reference, title, status, release, focus. Without filters it lists the open cards of all decks.",
+            "List cards of the Office as short lines: reference, title, status, release, date. Without filters it lists the open cards of all decks.",
             [
                 McpProperty("deck", "string", "A deck code such as AIKO, or \"inbox\" for cards without a deck."),
                 McpProperty(
@@ -121,7 +121,7 @@ public enum OfficeToolList {
                     enumValues: ["open", "Backlog", "Todo", "Done", "all"]),
                 releaseNumber.describing("Only the cards of this release or goal."),
                 McpProperty(
-                    "focus", "string", "Only the cards in this focus list, or in any of them.",
+                    "focus", "string", "Only the cards for this day, or for any day.",
                     enumValues: ["today", "tomorrow", "week", "any"]),
                 McpProperty("query", "string", "Words to find in the title or the description."),
                 McpProperty("limit", "integer", "At most this many lines, 40 by default."),
@@ -130,13 +130,13 @@ public enum OfficeToolList {
             alwaysLoad: true),
         McpTool(
             show,
-            "Show whole cards: deck, type, status, release, focus, description, the numbered checklist, blockers, comments and whether a session works on it now.",
+            "Show whole cards: deck, type, status, release, date (today, tomorrow, later this week), description, the numbered checklist, blockers, comments and whether a session works on it now.",
             [refs],
             ["refs"],
             alwaysLoad: true),
         McpTool(
             focus,
-            "Show focus: Today (a promise), Tomorrow (a forecast) and Later this week (an intent, the order is the priority), with the daily norm of this environment and of both environments together.",
+            "Show the cards by date: Today (a promise), Tomorrow (a forecast) and Later this week (an intent, the order is the priority), with the daily norm of this environment and of both environments together.",
             [McpProperty("deck", "string", "Only the cards of this deck.")],
             [],
             alwaysLoad: true),
@@ -210,7 +210,7 @@ public enum OfficeToolList {
             ["ref", "refs"]),
         McpTool(
             focusSet,
-            "Put cards into focus: today, tomorrow or week (later this week, an intent without a day), or take them out with clear. A card from the backlog moves to To do. The must mark is the owner's and is never set here.",
+            "Give cards a date: today, tomorrow or week (later this week, an intent without a day), or take the date away with clear. A card from the backlog moves to To do. The must mark is the owner's and is never set here.",
             [refs, McpProperty("list", "string", "Where the cards go.", enumValues: ["today", "tomorrow", "week", "clear"])],
             ["refs", "list"]),
     ]
@@ -295,7 +295,7 @@ public enum OfficeToolList {
             []),
         McpTool(
             sessionNext,
-            "Take the next card of the release this session works on: focus first, then the order of the columns, never a card another session holds. Before you leave an unfinished card, write a comment where you stopped.",
+            "Take the next card of the release this session works on: cards for today first, then the order of the columns, never a card another session holds. Before you leave an unfinished card, write a comment where you stopped.",
             [
                 McpProperty("other", "boolean", "True when the owner asked for another card than the current one."),
                 ref.describing("A card of the release to take instead of the next one. " + refHelp),

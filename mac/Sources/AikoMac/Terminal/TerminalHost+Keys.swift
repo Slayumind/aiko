@@ -73,8 +73,6 @@ extension TerminalHost {
             pickFolderQuickly()
         case .palette:
             openSessionPalette()
-        case .toggleList:
-            toggleList()
         case .nextSession:
             goRound(1)
         case .previousSession:

@@ -114,11 +114,11 @@ public static class OfficeBridge
             .ToList();
         if (today.Count == 0)
         {
-            return $"This folder is the deck {deck.Code} · {deck.Name}. Its focus for today is empty: if the owner works from the Office, ask what to take into it.";
+            return $"This folder is the deck {deck.Code} · {deck.Name}. Nothing in it is for today: if the owner works from the Office, ask what to take for today.";
         }
 
         var cards = string.Join("; ", today.Take(StartCards).Select(c => $"{OfficeRefs.Of(c)} {c.Title}{(c.Focus!.Must ? " (must)" : "")}"));
         var more = today.Count > StartCards ? $" and {today.Count - StartCards} more" : "";
-        return $"This folder is the deck {deck.Code} · {deck.Name}. Its focus for today: {cards}{more}. Offer these as the work from the Office.";
+        return $"This folder is the deck {deck.Code} · {deck.Name}. Its cards for today: {cards}{more}. Offer these as the work from the Office.";
     }
 }

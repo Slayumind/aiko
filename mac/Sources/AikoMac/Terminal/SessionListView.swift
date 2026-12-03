@@ -372,17 +372,14 @@ enum SessionListWords {
     }
 }
 
-/// The list of a narrow window, open under its button over the terminal (D-376), the twin of the
-/// pop-in of TerminalPanel.SessionList.cs: the same list in a card, the left edges together as in
-/// every drop-down of Aiko. A click outside closes it.
+/// The list of a narrow window, open under the tab of its environment over the terminal (D-376,
+/// D-535), the twin of the pop-in of TerminalPanel.SessionList.cs: the same list in a card, the
+/// left edges together as in every drop-down of Aiko. A click outside closes it.
 struct ListPopView: View {
     @ObservedObject var state: TerminalState
 
-    /// Where the list button stands in the bar: after the window buttons, as in TitleBarView.
-    static let left: CGFloat = TitleBarView.windowButtons + 6
-
-    /// The bottom of the list button: the bar is 44 high and the button 28, in its middle.
-    static let top: CGFloat = (TitleBarView.height + 28) / 2
+    /// The list stands under the bar, at the left edge of the tab of its environment (D-535).
+    static let top: CGFloat = TitleBarView.height
 
     /// The list is built only while it is open. Kept hidden in the window, it was laid out again on
     /// every change of the window, and with Geist Mono its layout never settled while the window
@@ -404,7 +401,7 @@ struct ListPopView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .floatingPanel()
                 .padding(.top, Self.top + 4)
-                .padding(.leading, Self.left)
+                .padding(.leading, state.listPopLeft)
                 .padding(.bottom, 12)
         }
     }

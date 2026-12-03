@@ -37,7 +37,7 @@ Five projects and one test project:
 To look at a window without running the whole app:
 
 ```
-dotnet run --project src/Aiko.Checks -- --snapshot-terminal window.png header
+dotnet run --project src/Aiko.Checks -- --snapshot-terminal window.png limits
 ```
 
 There are also `--snapshot-icon`, `--snapshot-island`,

@@ -70,13 +70,6 @@ sealed partial class TerminalHost
                 return true;
             case TerminalKeyAction.Find:
                 return OpenTerminal()?.OpenFind() == true;
-            case TerminalKeyAction.ToggleList:
-                if (_panel.ToggleListFromKeys())
-                {
-                    Remember(settings => settings with { SessionListHidden = !settings.SessionListHidden });
-                }
-
-                return true;
             case TerminalKeyAction.NextSession:
                 GoRound(1);
                 return true;

@@ -1,5 +1,6 @@
 import AikoKit
 import AppKit
+import Combine
 import SwiftUI
 
 /// The Office inside the terminal window (D-468): it comes on the place of the list and the
@@ -32,7 +33,6 @@ extension TerminalHost {
                 guard let scene else { return }
                 OfficeWindow.newRelease(deck: deck, scene: scene, owner: self?.window)
             }
-            scene.onPlanDayAsked = { [weak self] in self?.planDay(in: folder) }
             scene.onSessionAsked = { [weak self, weak scene] number in
                 guard let scene else { return }
                 self?.startForCard(scene.store, number)
@@ -42,6 +42,8 @@ extension TerminalHost {
                 self?.startForRelease(scene.store, number)
             }
             office = scene
+            // The lit section among the tabs follows the screen.
+            officePlaceWatch = scene.$place.sink { [weak self] place in self?.state.office = place.page }
             buildOfficeCover()
         }
 
@@ -56,22 +58,6 @@ extension TerminalHost {
         guard office != nil else { return }
         leaveOffice()
         draw()
-    }
-
-    /// The Office button opens the Office and closes it again.
-    func toggleOffice() {
-        if office == nil {
-            openOffice()
-        } else {
-            closeOffice()
-        }
-    }
-
-    /// A session plans the day with the agent in the Office folder (D-484); the Office closes so
-    /// the session is seen.
-    private func planDay(in folder: String) {
-        closeOffice()
-        start(in: folder, kind: .claude, prompt: Strings.officePlanDayPrompt)
     }
 
     /// Esc goes back a screen in the Office, and from its first screen back to the session. True
@@ -123,7 +109,8 @@ extension TerminalHost {
             NSEvent.removeMonitor(watch)
             officeMouseWatch = nil
         }
-        state.officeOpen = false
+        officePlaceWatch = nil
+        state.office = nil
     }
 
     /// The scene over the list and the terminal, under the title bar.
@@ -139,7 +126,6 @@ extension TerminalHost {
             cover.bottomAnchor.constraint(equalTo: root.bottomAnchor),
         ])
         officeCover = cover
-        state.officeOpen = true
 
         // The side button "back" of a mouse goes back a screen, as in a browser.
         officeMouseWatch = NSEvent.addLocalMonitorForEvents(matching: .otherMouseDown) { [weak self] event in

@@ -146,8 +146,8 @@ sealed partial class TerminalHost
             Closed?.Invoke();
         };
 
-        // A pill is also the way back from the settings and the Office: to the sessions of that
-        // environment. The Office of another environment opens by its button after the pill.
+        // The tab of an environment is also the way back from the settings and the Office: to the
+        // sessions of that environment. A section opens the Office there (D-535).
         _panel.TabPicked += name =>
         {
             CloseSettings();
@@ -178,8 +178,8 @@ sealed partial class TerminalHost
         WireEditor();
         _panel.ResumeAsked += Resume;
         _panel.AskAnswered += Answer;
-        _panel.HeaderToggled += () => Remember(settings => settings with { HeaderOpen = !settings.HeaderOpen });
-        _panel.ListToggled += () => Remember(settings => settings with { SessionListHidden = !settings.SessionListHidden });
+        _panel.SectionPicked += page => OpenOffice(new OfficePlace(page));
+        _panel.LimitsAsked = LimitsOf;
         _panel.SignInAsked += SignIn;
         _panel.SettingsAsked += () =>
         {
@@ -909,7 +909,7 @@ sealed partial class TerminalHost
         var now = DateTimeOffset.Now;
         return new TerminalView(
             [.. _settings.Environments.Select(environment => Tab(environment.Name, now))],
-            Header(now),
+            _officeScene?.Place.Page,
             SessionRows.For(_sessions, _model.Environment, Live, Environment()?.OfficeFolder),
             _model.Environment,
             session?.Id,
@@ -940,34 +940,12 @@ sealed partial class TerminalHost
             SessionRows.Stopped(_sessions, environment, Live));
     }
 
-    /// The open header (D-373, D-376). The card is read only when the header is open: it is the
-    /// same model the card of limits draws.
-    private HeaderView Header(DateTimeOffset now)
-    {
-        var app = SettingsStore.Load();
-        if (!app.HeaderOpen)
-        {
-            return new HeaderView(false, app.SessionListHidden, []);
-        }
-
-        var blocks = _cardOf().Blocks;
-        var columns = HeaderStrip.Columns(
-            [.. _settings.Environments.Select(environment => new HeaderInput(
-                environment.Name,
-                _limitsOf(environment.Name),
-                SessionRows.Waiting(_sessions, environment.Name, Live)))],
-            _model.Environment,
-            now);
-
-        return new HeaderView(true, app.SessionListHidden, [.. columns.Select(column =>
-        {
-            var environment = _settings.Environments.First(item => item.Name == column.Environment);
-            return new HeaderColumnView(
-                column,
-                column.Active ? blocks.FirstOrDefault(block => block.Name == column.Environment) : null,
-                environment.DirectMode);
-        })]);
-    }
+    /// The card of limits of an environment, read when the mouse rests on its tab (D-535): the
+    /// same model the card of limits of the tray draws.
+    private LimitCardView? LimitsOf(string name) =>
+        _settings.Environments.FirstOrDefault(environment => environment.Name == name) is { } environment
+            ? new LimitCardView(name, _cardOf().Blocks.FirstOrDefault(block => block.Name == name), environment.DirectMode)
+            : null;
 
 
     private void Save()

@@ -120,7 +120,7 @@ struct DesignSystemTests {
     /// table and never the hover token, and no page of the Office types the old edges again.
     @Test
     func officeColumnsComeFromOnePlace() {
-        for screen in ["Office/OfficeDeckRows.swift", "Office/OfficeFocusView.swift", "Office/OfficeRoadmapView.swift"] {
+        for screen in ["Office/OfficeDeckRows.swift", "Office/OfficeTodayView.swift", "Office/OfficeRoadmapView.swift"] {
             let text = Self.sources[screen] ?? ""
             #expect(text.contains("OfficeColumnHead("), "\(screen) draws its column heads on its own")
             #expect(!text.contains("Theme.textBody, weight: .medium"), "\(screen) draws a column name on its own")

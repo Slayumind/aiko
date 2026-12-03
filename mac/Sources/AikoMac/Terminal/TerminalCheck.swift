@@ -24,9 +24,9 @@ enum TerminalCheck {
             Log.write("self test: terminal window \(host.barForCheck)")
             Log.write("self test: terminal window \(host.rowsForCheck)")
             Log.write("self test: terminal window loader: at the start \(loaderAtStart), after the first letter \(host.loaderShownForCheck)")
-            host.showHeaderForCheck(true)
-            Log.write("self test: terminal window \(host.headerForCheck)")
-            host.showHeaderForCheck(false)
+            host.openLimits(host.state.environment)
+            Log.write("self test: terminal window card of limits=\(host.state.limits?.item.environment ?? "none")")
+            host.closeLimits()
             narrow(host)
             places(host)
             keys(host)
@@ -83,7 +83,7 @@ enum TerminalCheck {
             }
         }
 
-        fullWith("full screen with the header", { host.showHeaderForCheck(true) }, { host.showHeaderForCheck(false) }) {
+        fullWith("full screen with the card of limits", { host.openLimits(host.state.environment) }, { host.closeLimits() }) {
             fullWith("with the settings", { host.openSettings(at: .general) }, { host.closeSettings() }) {
                 fullWith("narrow", { host.resizeForCheck(width: 640) }, { host.resizeForCheck(width: width) }) {
                     window.miniaturize(nil)
@@ -232,24 +232,21 @@ enum TerminalCheck {
         }
     }
 
-    /// Below 720 points the list leaves its column for the pop-in under its button, and the list
-    /// button opens and closes it without touching the setting; wide again, the column is back
-    /// (D-376).
+    /// Below 720 points the list leaves its column for the pop-in under the tab of its environment,
+    /// and a click on the chosen environment opens it (D-376, D-535); wide again, the column is back.
     private static func narrow(_ host: TerminalHost) {
         let before = host.windowWidthForCheck
-        let hiddenBefore = Store.settings().sessionListHidden
         host.resizeForCheck(width: 640)
         let narrow = host.state.narrow && host.listWidthForCheck == 0
-        host.toggleList()
+        host.pickEnvironment(host.state.environment)
         let opened = host.state.listPopOpen && host.listPopShownForCheck
         host.choose(host.state.chosen ?? "")
         let closedByPick = !host.state.listPopOpen && !host.listPopShownForCheck
-        let settingKept = Store.settings().sessionListHidden == hiddenBefore
         host.resizeForCheck(width: max(before, 1000))
-        let wide = !host.state.narrow && (host.listWidthForCheck > 0) != hiddenBefore
+        let wide = !host.state.narrow && host.listWidthForCheck > 0
         host.resizeForCheck(width: before)
-        Log.write("self test: terminal window narrow: list leaves its column=\(narrow), the button opens it=\(opened), "
-            + "a pick closes it=\(closedByPick), the setting kept=\(settingKept), wide again=\(wide)")
+        Log.write("self test: terminal window narrow: list leaves its column=\(narrow), the chosen tab opens it=\(opened), "
+            + "a pick closes it=\(closedByPick), wide again=\(wide)")
     }
 
     /// Three command lines in one folder, the first held half way down, for a picture of the drag.
@@ -264,12 +261,12 @@ enum TerminalCheck {
         }
     }
 
-    /// AIKO_TRY_VIEW puts the window in one state for a snapshot: header, settings, search,
-    /// folders, the editor (editor-shell, editor-compose, editor-mention, editor-voice) or stopped. Nothing is written: the
-    /// header opens without the setting.
+    /// AIKO_TRY_VIEW puts the window in one state for a snapshot: limits, settings, search,
+    /// folders, narrow, narrow-list, the editor (editor-shell, editor-compose, editor-mention,
+    /// editor-voice) or stopped. Nothing is written.
     private static func hold(_ host: TerminalHost, _ view: String?) {
         switch view {
-        case "header": host.showHeaderForCheck(true)
+        case "limits": host.openLimits(host.state.environment)
         case "settings": host.openSettings(at: .general)
         case "search": host.openSessionPalette()
         case "folders": host.pickFolderQuickly()
@@ -279,7 +276,7 @@ enum TerminalCheck {
         case "full-screen": host.window?.toggleFullScreen(nil)
         case "narrow-list":
             host.resizeForCheck(width: 640)
-            host.toggleList()
+            host.pickEnvironment(host.state.environment)
         case "editor-shell", "editor-compose", "editor-mention": holdEditor(host, view ?? "")
         case "editor-voice": holdVoice(host)
         case "stopped": holdStopped(host)

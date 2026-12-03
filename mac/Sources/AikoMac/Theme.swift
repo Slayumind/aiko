@@ -19,7 +19,6 @@ enum Theme {
         static let destructive = Rgba(0xFF, 0x64, 0x67)
         static let limitSoft = Rgba(0xC9, 0xB6, 0xFF)
         static let limitStrong = Rgba(0x9D, 0x7B, 0xFF)
-        static let cardFill = Rgba(0x17, 0x17, 0x17)
         static let quietText = Rgba(0x7A, 0x7A, 0x7A)
         static let barTrack = Rgba(0x4D, 0x4D, 0x4D)
         static let voiceInk = Rgba(0xCF, 0xE9, 0xDF)
@@ -57,7 +56,6 @@ enum Theme {
     /// (D-440). The violets are outside the site palette by the owner's decision.
     static let limitSoft = colour(Swatch.limitSoft)
     static let limitStrong = colour(Swatch.limitStrong)
-    static let cardFill = colour(Swatch.cardFill)
     static let quietText = colour(Swatch.quietText)
     static let barTrack = colour(Swatch.barTrack)
 

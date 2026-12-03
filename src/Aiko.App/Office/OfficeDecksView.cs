@@ -53,12 +53,7 @@ sealed class OfficeDecksView : OfficeView
     public override void Refresh()
     {
         var count = Scene.Stores.Sum(store => store.Office.Decks.Count);
-        _bar.Content = OfficeHeader.Bar(
-            OfficeHeader.Title(Strings.OfficeDecks, count),
-            IconAction("location-crosshairs", Strings.OfficeFocus, () => Scene.Go(new OfficePlace(OfficePage.Focus))),
-            IconAction("flag", Strings.OfficeRoadmap, () => Scene.Go(new OfficePlace(OfficePage.Roadmap))),
-            IconAction("box", Strings.ArchiveTitle, () => Scene.Go(new OfficePlace(OfficePage.Archive))),
-            IconAction("plus", Strings.OfficeNewDeck, OpenPanel));
+        _bar.Content = OfficeHeader.Bar(new Border(), IconAction("plus", Strings.OfficeNewDeck, OpenPanel));
 
         _table.Content = count == 0 ? OfficeParts.Empty(Strings.OfficeDecksEmpty) : Table();
     }

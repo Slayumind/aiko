@@ -13,18 +13,18 @@ import SwiftUI
 /// frame of the terminal with the line of the sessions try-release and try-card of the copy).
 @MainActor
 enum OfficeScreensCheck {
-    static let shown: Set<String> = ["focus", "roadmap", "archive", "timing", "line"]
+    static let shown: Set<String> = ["today", "roadmap", "archive", "timing", "line"]
 
     /// The copy alone: the count of both environments reads only the folder the check names.
     static func prepare(_ variables: [String: String]) {
         let other = variables["AIKO_TRY_OTHER_OFFICE"]
-        OfficeFocusModel.otherOffices = { _ in other.map { [$0] } ?? [] }
+        OfficeTodayModel.otherOffices = { _ in other.map { [$0] } ?? [] }
     }
 
     static func show(_ host: TerminalHost, _ what: String, _ variables: [String: String]) async {
         switch what {
-        case "focus":
-            host.openOffice(at: OfficePlace(.focus))
+        case "today":
+            host.openOffice(at: OfficePlace(.today))
             await hold(host, variables)
         case "roadmap":
             host.openOffice(at: OfficePlace(.roadmap))
@@ -58,7 +58,7 @@ enum OfficeScreensCheck {
     private static func columns(_ host: TerminalHost) -> (ColumnDragModel, [[ColumnLine]])? {
         guard let office = host.office?.store.office else { return nil }
         switch host.office?.screen {
-        case .focus(let model): return (model.drag, model.columnLines(office))
+        case .today(let model): return (model.drag, model.columnLines(office))
         case .roadmap(let model): return (model.drag, model.columnLines(office))
         default: return nil
         }
@@ -140,16 +140,16 @@ enum OfficeScreensCheck {
 
     // ---- the run with the mouse ----
 
-    /// Drags on Focus and the Roadmap with real events, restores and deletes in the archive, and
+    /// Drags on Today and the Roadmap with real events, restores and deletes in the archive, and
     /// links a new session; the copy changes.
     static func withTheMouse(_ host: TerminalHost, folder: String) async {
-        host.openOffice(at: OfficePlace(.focus))
+        host.openOffice(at: OfficePlace(.today))
         try? await Task.sleep(for: .seconds(1))
         check("the copy of today was made when the Office was read",
               host.office.map { !$0.store.backups().isEmpty } ?? false)
         if let store = host.office?.store,
            let card = OfficeDay.list(store.office, .today).first(where: { $0.status != .done }),
-           case .focus(let model) = host.office?.screen {
+           case .today(let model) = host.office?.screen {
             let tomorrow = (model.drag.columns[1]?.midX ?? 0) - (model.drag.columns[0]?.midX ?? 0)
             await drag(host, model.drag, card.number, lines: { model.columnLines(store.office) }, by: CGSize(width: tomorrow, height: 0))
             check("a card dragged to Tomorrow lands there", store.office.findCard(card.number)?.focus?.list == .tomorrow)

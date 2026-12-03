@@ -471,8 +471,6 @@ public static class Strings
             ["ShellFind"] = ("Find in the output", "Найти в выводе"),
             ["ShellFindCount"] = ("{0} of {1}", "{0} из {1}"),
             ["ShellFindNone"] = ("Nothing found", "Не нашлось"),
-            ["TerminalTabWaitingOne"] = ("{0} waiting", "{0} ждёт"),
-            ["TerminalTabWaitingMany"] = ("{0} waiting", "{0} ждут"),
             ["TerminalYesterday"] = ("Yesterday, {0}", "Вчера, {0}"),
             ["TerminalQuitTitle"] = ("Some sessions are still running", "Часть сессий ещё работает"),
             ["TerminalQuitBody"] = ("If you quit Aiko now, Claude Code and the command lines in its window stop.", "Если выйти из Aiko сейчас, Claude Code и командные строки в её окне остановятся."),
@@ -492,12 +490,9 @@ public static class Strings
             ["TerminalMinimize"] = ("Minimize", "Свернуть"),
             ["TerminalMaximize"] = ("Maximize", "Развернуть"),
             ["TerminalRestore"] = ("Restore", "Восстановить"),
-            ["TerminalSessionList"] = ("Session list · Ctrl+Shift+B", "Список сессий · Ctrl+Shift+B"),
             ["TerminalFindConversation"] = ("Search sessions · Ctrl+Shift+K", "Поиск сессий · Ctrl+Shift+K"),
             ["TerminalKeysClaude"] = ("Ctrl+G editor · Ctrl+Shift+Space voice · Ctrl+Shift+K find a conversation", "Ctrl+G редактор · Ctrl+Shift+Space голос · Ctrl+Shift+K найти разговор"),
             ["TerminalKeysShell"] = ("# ask for a command · Ctrl+Shift+F find in the output · Ctrl+Shift+K find a conversation", "# подсказка команды · Ctrl+Shift+F найти в выводе · Ctrl+Shift+K найти разговор"),
-            ["TerminalShowLimits"] = ("Show the limits of the environments", "Показать лимиты сред"),
-            ["TerminalHideLimits"] = ("Hide the limits", "Скрыть лимиты"),
             ["CardShortSession"] = ("5 h", "5 ч"),
             ["CardShortWeek"] = ("wk", "нед"),
             ["TerminalDirectOn"] = ("direct mode on", "прямой режим вкл"),
@@ -583,8 +578,8 @@ public static class Strings
             ["OfficeReachRefused"] = ("The goal is reached when every criterion is ticked. {0} left: tick them or delete them.", "Цель достигнута — когда отмечены все критерии. Осталось: {0}. Отметь их или удали."),
             ["OfficeReleaseShipTip"] = ("Ship", "Выпустить"),
             ["OfficeGoalReachTip"] = ("Goal reached", "Цель достигнута"),
-            ["OfficeReleaseFocusTip"] = ("Whole release in focus for today", "Весь релиз в фокус на сегодня"),
-            ["OfficeGoalFocusTip"] = ("Whole goal in focus for today", "Всю цель в фокус на сегодня"),
+            ["OfficeReleaseFocusTip"] = ("Whole release for today", "Весь релиз на сегодня"),
+            ["OfficeGoalFocusTip"] = ("Whole goal for today", "Всю цель на сегодня"),
             ["OfficeReleaseSessionTip"] = ("Start a session for this release", "Начать сессию по релизу"),
             ["OfficeGoalSessionTip"] = ("Start a session for this goal", "Начать сессию по цели"),
             ["OfficeReleaseSessionPrompt"] = ("Let's work on “{0}” of the deck {1}: take its next card.", "Работаем над «{0}» колоды {1}: возьми следующую карточку."),
@@ -619,8 +614,6 @@ public static class Strings
             ["OfficeReleaseNoDeck"] = ("Choose a deck first.", "Сначала выбери колоду."),
             ["OfficeUnlinkTip"] = ("Unlink from the session", "Отвязать от сессии"),
             ["OfficeOpenCardTip"] = ("Open the card", "Открыть карточку"),
-            ["OfficeCloseTip"] = ("Close the Office · Esc", "Закрыть Офис · Esc"),
-            ["OfficeFocus"] = ("Focus", "Фокус"),
             ["OfficeRoadmap"] = ("Roadmap", "Роадмап"),
             ["OfficeToday"] = ("Today", "Сегодня"),
             ["OfficeTomorrow"] = ("Tomorrow", "Завтра"),
@@ -637,7 +630,6 @@ public static class Strings
             ["OfficeMustOn"] = ("Mark as must", "Отметить «обязательно»"),
             ["OfficeMustOff"] = ("Take off must", "Снять «обязательно»"),
             ["OfficeFocusEmpty"] = ("Empty.", "Пусто."),
-            ["OfficeCloseDayTip"] = ("Close the day: what is not done moves to tomorrow", "Закрыть день: несделанное уйдёт на завтра"),
             ["OfficeNoRelease"] = ("No release", "Без релиза"),
             ["OfficeTypeDebt"] = ("debt", "долг"),
             ["OfficeTypeIdea"] = ("idea", "идея"),
@@ -696,26 +688,27 @@ public static class Strings
             ["OfficeGone"] = ("This is not in the Office any more. An agent may have moved or deleted it.", "Этого уже нет в Офисе. Похоже, его перенёс или удалил агент."),
             ["OfficeShippedNoChange"] = ("The release is shipped and can no longer change.", "Релиз уже выпущен, его не изменить."),
             ["OfficeReachedNoChange"] = ("The goal is reached and can no longer change.", "Цель уже достигнута, её не изменить."),
-            ["OfficeDoneNoFocus"] = ("The card is done, so it cannot go into focus.", "Карточка уже готова, в фокус её не взять."),
+            ["OfficeDoneNoFocus"] = ("The card is done, so it needs no date.", "Карточка уже готова, срок ей не нужен."),
             ["OfficeUnread"] = ("Aiko could not read the Office files just now. Close what holds them and open the Office again.", "Aiko не смогла прочитать файлы Офиса. Закрой то, что их держит, и открой Офис снова."),
             ["OfficePartlyWritten"] = ("Aiko wrote {0} but could not write {1}. Moved cards may be in both files now: look at them before the next change.", "Aiko записала {0}, а {1} — нет. Перенесённые карточки могут быть теперь в обоих файлах: проверь их перед следующим изменением."),
             ["OfficeSpoiled"] = ("{0} of this Office is spoiled, and Aiko cannot read it. The file stays as it is and nothing changes. Fix the file, or bring back a daily copy in Settings, on the page of this environment.", "Файл {0} этого Офиса испорчен, Aiko не может его прочитать. Файл остаётся как есть, и ничего не меняется. Исправь файл или верни дневную копию в настройках, на странице этой среды."),
             ["OfficeStatusBacklog"] = ("backlog", "бэклог"),
             ["OfficeStatusTodo"] = ("to do", "сделать"),
             ["OfficeStatusDone"] = ("done", "готово"),
-            ["OfficeFocusNone"] = ("not set", "не задан"),
+            ["OfficeFocusNone"] = ("no date", "без срока"),
             ["OfficeFocusToday"] = ("today", "сегодня"),
             ["OfficeFocusTomorrow"] = ("tomorrow", "завтра"),
             ["OfficeFocusWeek"] = ("later this week", "позже на неделе"),
-            ["OfficeMenuToday"] = ("Focus: Today", "Фокус: «Сегодня»"),
-            ["OfficeMenuTomorrow"] = ("Focus: Tomorrow", "Фокус: «Завтра»"),
-            ["OfficeMenuWeek"] = ("Focus: Later this week", "Фокус: «Позже на неделе»"),
-            ["OfficeMenuUnfocus"] = ("Out of focus", "Убрать из фокуса"),
+            ["OfficeMenuToday"] = ("For today", "На сегодня"),
+            ["OfficeMenuTomorrow"] = ("For tomorrow", "На завтра"),
+            ["OfficeMenuWeek"] = ("Later this week", "Позже на неделе"),
+            ["OfficeMenuUnfocus"] = ("No date", "Без срока"),
             ["OfficeMenuOpen"] = ("Open", "Открыть"),
             ["OfficeChipStatus"] = ("status", "статус"),
             ["OfficeChipType"] = ("type", "тип"),
             ["OfficeChipRelease"] = ("release", "релиз"),
-            ["OfficeChipFocus"] = ("focus", "фокус"),
+            ["OfficeChipFocus"] = ("when", "срок"),
+            ["OfficeChipNoDate"] = ("none", "нет"),
             ["OfficeChipRepeat"] = ("repeat", "повтор"),
             ["OfficeChipNoRelease"] = ("no release", "без релиза"),
             ["OfficeChipNoGoal"] = ("no goal", "без цели"),
@@ -736,7 +729,7 @@ public static class Strings
             ["OfficeYesterday"] = ("yesterday, {0}", "вчера, {0}"),
             ["OfficeCardDoneTip"] = ("Done", "Готово"),
             ["OfficeCardUndoneTip"] = ("Back to To do", "Вернуть в «Сделать»"),
-            ["OfficeCardFocusTip"] = ("Focus for today", "В фокус на сегодня"),
+            ["OfficeCardFocusTip"] = ("For today", "На сегодня"),
             ["OfficeCardSessionTip"] = ("Start a session for this card", "Начать сессию по карточке"),
             ["OfficeCardArchiveTip"] = ("Archive", "В архив"),
             ["OfficeDelete"] = ("Delete", "Удалить"),
@@ -747,8 +740,6 @@ public static class Strings
             ["OfficeInbox"] = ("Inbox", "Входящие"),
             ["OfficeCardDescription"] = ("Description", "Описание"),
             ["OfficeTodayAt"] = ("today, {0}", "сегодня, {0}"),
-            ["OfficePlanDayTip"] = ("Plan the day with the agent", "Собрать день с агентом"),
-            ["OfficePlanDayPrompt"] = ("Plan my day", "Собери день"),
         };
 
     public static string Get(string key) =>
@@ -2068,12 +2059,6 @@ public static class Strings
     /// Nothing found
     public static string ShellFindNone => Get("ShellFindNone");
 
-    /// {0} waiting
-    public static string TerminalTabWaitingOne => Get("TerminalTabWaitingOne");
-
-    /// {0} waiting
-    public static string TerminalTabWaitingMany => Get("TerminalTabWaitingMany");
-
     /// Yesterday, {0}
     public static string TerminalYesterday => Get("TerminalYesterday");
 
@@ -2131,9 +2116,6 @@ public static class Strings
     /// Restore
     public static string TerminalRestore => Get("TerminalRestore");
 
-    /// Session list · Ctrl+Shift+B
-    public static string TerminalSessionList => Get("TerminalSessionList");
-
     /// Search sessions · Ctrl+Shift+K
     public static string TerminalFindConversation => Get("TerminalFindConversation");
 
@@ -2142,12 +2124,6 @@ public static class Strings
 
     /// # ask for a command · Ctrl+Shift+F find in the output · Ctrl+Shift+K find a conversation
     public static string TerminalKeysShell => Get("TerminalKeysShell");
-
-    /// Show the limits of the environments
-    public static string TerminalShowLimits => Get("TerminalShowLimits");
-
-    /// Hide the limits
-    public static string TerminalHideLimits => Get("TerminalHideLimits");
 
     /// 5 h
     public static string CardShortSession => Get("CardShortSession");
@@ -2404,10 +2380,10 @@ public static class Strings
     /// Goal reached
     public static string OfficeGoalReachTip => Get("OfficeGoalReachTip");
 
-    /// Whole release in focus for today
+    /// Whole release for today
     public static string OfficeReleaseFocusTip => Get("OfficeReleaseFocusTip");
 
-    /// Whole goal in focus for today
+    /// Whole goal for today
     public static string OfficeGoalFocusTip => Get("OfficeGoalFocusTip");
 
     /// Start a session for this release
@@ -2512,12 +2488,6 @@ public static class Strings
     /// Open the card
     public static string OfficeOpenCardTip => Get("OfficeOpenCardTip");
 
-    /// Close the Office · Esc
-    public static string OfficeCloseTip => Get("OfficeCloseTip");
-
-    /// Focus
-    public static string OfficeFocus => Get("OfficeFocus");
-
     /// Roadmap
     public static string OfficeRoadmap => Get("OfficeRoadmap");
 
@@ -2565,9 +2535,6 @@ public static class Strings
 
     /// Empty.
     public static string OfficeFocusEmpty => Get("OfficeFocusEmpty");
-
-    /// Close the day: what is not done moves to tomorrow
-    public static string OfficeCloseDayTip => Get("OfficeCloseDayTip");
 
     /// No release
     public static string OfficeNoRelease => Get("OfficeNoRelease");
@@ -2743,7 +2710,7 @@ public static class Strings
     /// The goal is reached and can no longer change.
     public static string OfficeReachedNoChange => Get("OfficeReachedNoChange");
 
-    /// The card is done, so it cannot go into focus.
+    /// The card is done, so it needs no date.
     public static string OfficeDoneNoFocus => Get("OfficeDoneNoFocus");
 
     /// Aiko could not read the Office files just now. Close what holds them and open the Office ...
@@ -2764,7 +2731,7 @@ public static class Strings
     /// done
     public static string OfficeStatusDone => Get("OfficeStatusDone");
 
-    /// not set
+    /// no date
     public static string OfficeFocusNone => Get("OfficeFocusNone");
 
     /// today
@@ -2776,16 +2743,16 @@ public static class Strings
     /// later this week
     public static string OfficeFocusWeek => Get("OfficeFocusWeek");
 
-    /// Focus: Today
+    /// For today
     public static string OfficeMenuToday => Get("OfficeMenuToday");
 
-    /// Focus: Tomorrow
+    /// For tomorrow
     public static string OfficeMenuTomorrow => Get("OfficeMenuTomorrow");
 
-    /// Focus: Later this week
+    /// Later this week
     public static string OfficeMenuWeek => Get("OfficeMenuWeek");
 
-    /// Out of focus
+    /// No date
     public static string OfficeMenuUnfocus => Get("OfficeMenuUnfocus");
 
     /// Open
@@ -2800,8 +2767,11 @@ public static class Strings
     /// release
     public static string OfficeChipRelease => Get("OfficeChipRelease");
 
-    /// focus
+    /// when
     public static string OfficeChipFocus => Get("OfficeChipFocus");
+
+    /// none
+    public static string OfficeChipNoDate => Get("OfficeChipNoDate");
 
     /// repeat
     public static string OfficeChipRepeat => Get("OfficeChipRepeat");
@@ -2863,7 +2833,7 @@ public static class Strings
     /// Back to To do
     public static string OfficeCardUndoneTip => Get("OfficeCardUndoneTip");
 
-    /// Focus for today
+    /// For today
     public static string OfficeCardFocusTip => Get("OfficeCardFocusTip");
 
     /// Start a session for this card
@@ -2895,10 +2865,4 @@ public static class Strings
 
     /// today, {0}
     public static string OfficeTodayAt => Get("OfficeTodayAt");
-
-    /// Plan the day with the agent
-    public static string OfficePlanDayTip => Get("OfficePlanDayTip");
-
-    /// Plan my day
-    public static string OfficePlanDayPrompt => Get("OfficePlanDayPrompt");
 }

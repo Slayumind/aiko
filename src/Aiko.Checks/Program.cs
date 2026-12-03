@@ -386,6 +386,13 @@ static class Program
             return;
         }
 
+        // The one row of tabs in the title bar: --try-title-tabs <report>
+        if (args is ["--try-title-tabs", var titleTabsReport, ..])
+        {
+            Environment.Exit(TerminalTitleTabsCheck.Run(titleTabsReport));
+            return;
+        }
+
         // Whether closing a session from its row takes two clicks: --try-row-close <report>
         if (args is ["--try-row-close", var rowCloseReport, ..])
         {

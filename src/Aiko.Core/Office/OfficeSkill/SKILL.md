@@ -1,12 +1,12 @@
 ---
 name: office
-description: Work with the Office of this Aiko environment - decks, cards, focus, releases and goals - through the office_* tools, and write them so that the owner and the agent stay focused - a release goal as an outcome, criteria that can be checked now, cards with a checklist of results. The Office is the one place for the plan of work, in place of PLAN.md, TODO lists or notes of the agent. Use at the start of a session, when the owner says "Office", "card", "deck", "release", "goal", "focus", "plan my day", "what is next", names a card like AIKO-571, or when work needs a plan, a task list or a place to write what is left.
+description: Work with the Office of this Aiko environment - decks, cards, what is for today, releases and goals - through the office_* tools, and write them so that the owner and the agent stay focused - a release goal as an outcome, criteria that can be checked now, cards with a checklist of results. The Office is the one place for the plan of work, in place of PLAN.md, TODO lists or notes of the agent. Use at the start of a session, when the owner says "Office", "card", "deck", "release", "goal", "today", "focus", "plan my day", "what is next", names a card like AIKO-571, or when work needs a plan, a task list or a place to write what is left.
 ---
 
 # Office
 
-The Office holds the work of the owner and the agent: decks of cards, the focus of the day and the
-releases of each deck. Both of you read and change the same files, so the Office is the one place
+The Office holds the work of the owner and the agent: decks of cards, the cards for today,
+tomorrow and later this week, and the releases of each deck. Both of you read and change the same files, so the Office is the one place
 for a plan. The tools hold the rules (who may do what, "done" only with a closed checklist); this
 skill teaches how to write and how to keep the context small.
 
@@ -20,13 +20,17 @@ skill teaches how to write and how to keep the context small.
 - **What you find on the way** is a line in the checklist of the card it belongs to, or a comment.
   A new card only on the owner's word: the owner should see the work move, not the list grow.
 
+- **A day is a date, not a mode.** A card is for today, for tomorrow or for later this week, or
+  it has no date. The tools still call this focus (`office_focus`, `office_focus_set`). A card for
+  today that is not done stays for today the next day.
+
 ## 2. Take only the context you need
 
 Context is a limited resource: take the smallest set of facts that lets you act, and load more
 only when you need it.
 
 1. At the start of a session the Office asks: work from the Office, or something new? From the
-   Office, read the focus (`office_focus`) and the deck of the folder (`office_decks` marks it).
+   Office, read what is for today (`office_focus`) and the deck of the folder (`office_decks` marks it).
 2. Read lists short (`office_list` with `deck`, `release`, `focus` or `query`), then open only the
    cards you work on (`office_show` with their references). Do not show whole decks.
 3. Follow links on demand: the blockers of a card, its release (`office_release`), the decisions it
@@ -82,7 +86,7 @@ its own.
 ## 4. Working on a release
 
 1. Agree with the owner what the session works on, then link it (`office_session_link`).
-2. Take cards in order (`office_session_next`): focus first, then the columns. "Take another one"
+2. Take cards in order (`office_session_next`): cards for today first, then the columns. "Take another one"
    takes another one.
 3. Tick a checklist line when its result is checked, not when the code is written. Mark the card
    done (`office_status`) only with the checklist closed; the tool refuses otherwise.
@@ -93,11 +97,11 @@ its own.
 ## 5. What is the owner's
 
 You may, without asking: add cards, edit their text, tick lines, mark a card done, comment, put a
-card in focus, tick a criterion after your check. Only on the owner's words in this conversation,
+card on a day, tick a criterion after your check. Only on the owner's words in this conversation,
 with `ownerAsked: true`: a new deck and a change of a deck (`office_deck_add`, `office_deck_edit`),
 the goal, criteria and cards of a release, a new release, its month on the roadmap, archive and
 delete, the plan of the day. Only the owner, in the window: ship a release,
-mark a card "must", close the day.
+mark a card "must".
 
 When a decision or a set of questions blocks work, it is a blocker card linked to the cards it
 blocks: set the link with `office_block`, take it off with `office_unblock`. A thing decided against is not a card: it is a line in the project's DECISIONS.

@@ -14,7 +14,6 @@ public enum TerminalKeyAction: String, Sendable, Equatable {
     case newSessionQuickly
     case palette
     case find
-    case toggleList
     case nextSession
     case previousSession
     case voice
@@ -64,7 +63,6 @@ public enum TerminalKeys {
         case ("K", true): return .palette
         // The search in the output of a command line (D-358).
         case ("F", true): return .find
-        case ("B", true): return .toggleList
         case ("Tab", false): return .nextSession
         case ("Tab", true): return .previousSession
         case ("Space", true): return .voice

@@ -58,7 +58,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     /// Set by a self test: nothing is written to terminal.json.
     var changingNothing = false
 
-    /// The limits of an environment, as the menu bar icon has them: the ring and percentage of its pill.
+    /// The limits of an environment, as the menu bar icon has them: the percentage of its tab.
     let limitsOf: (String) -> LimitSnapshot?
 
     /// The width of the session list, as TerminalPanel.ListWidth.
@@ -119,16 +119,24 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     /// The messages in place of the terminal. Hidden while the terminal shows, so it takes no click.
     var stageCover: NSView?
 
-    /// The list of a narrow window under its button, over everything else; hidden while closed,
-    /// so it takes no click (D-376).
+    /// The list of a narrow window under the tab of its environment, over everything else; hidden
+    /// while closed, so it takes no click (D-376, D-535).
     var listPop: NSView?
     var listPopWatch: AnyCancellable?
 
-    /// The words of every environment, as the menu bar icon has them: the active card of the header.
+    /// The words of every environment, as the menu bar icon has them: the card of limits of a tab.
     let cardOf: () -> CardModel
 
-    /// The strip of the open header and its height, which grows and folds (D-373).
-    var headerHeight: NSLayoutConstraint?
+    /// The card of limits under the tab of an environment (D-535), the edge it stands at, and the
+    /// waits before it opens and closes. The pointer on the card keeps it open.
+    var limitsPop: NSView?
+    var limitsLeading: NSLayoutConstraint?
+    var limitsOpen: Task<Void, Never>?
+    var limitsClose: Task<Void, Never>?
+    var limitsHovered = false
+
+    /// The screen of the open Office, for its lit section among the tabs.
+    var officePlaceWatch: AnyCancellable?
 
     /// The editor under the terminal and the line of keys under it (D-354, AIKO-505).
     let editor = EditorView()
@@ -161,17 +169,17 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         let environments = Store.environments().environments.map(\.name)
         model = TerminalWindowModel.opened(Store.terminal(), environments)
         super.init()
-        state.onEnvironment = { [weak self] name in self?.toEnvironment(name) }
+        state.onEnvironment = { [weak self] name in self?.pickEnvironment(name) }
         state.onChoose = { [weak self] id in self?.choose(id) }
         state.onMove = { [weak self] id, before in self?.move(id, before: before) }
         state.onDragEnded = { [weak self] in self?.draw() }
         state.onNew = { [weak self] folder, kind in self?.start(in: folder, kind: kind) }
         state.onNewInOtherFolder = { [weak self] in self?.pickFolderQuickly() }
         state.onSearch = { [weak self] in self?.openSessionPalette() }
-        state.onToggleList = { [weak self] in self?.toggleList() }
-        state.onToggleHeader = { [weak self] in self?.toggleHeader() }
         state.onSettings = { [weak self] in self?.toggleSettings() }
-        state.onOffice = { [weak self] in self?.toggleOffice() }
+        state.onSection = { [weak self] page in self?.openOffice(at: OfficePlace(page)) }
+        state.onTabHover = { [weak self] name, inside in self?.hoverTab(name, inside) }
+        state.onLimitsHover = { [weak self] inside in self?.hoverLimits(inside) }
         wireSessionActions()
         wirePulse()
     }
@@ -187,10 +195,9 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     /// A setting was saved: the shell follows it while the settings are still open.
     var onSettingsChanged: (() -> Void)?
 
-    /// New numbers arrived: the pills show them.
+    /// New numbers arrived: the tabs show them.
     func limitsChanged() {
         state.tabs = tabs()
-        state.header = header()
         if window?.isVisible == true {
             showOfficeLine()
         }
@@ -307,7 +314,6 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
 
         // The rows after the terminal is started: a session that starts now is running in its row.
         state.tabs = tabs()
-        state.header = header()
         // A row being dragged keeps the list as it is until the copy has landed (D-400).
         if state.dragging == nil {
             state.groups = SessionRows.of(
@@ -378,31 +384,6 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
                 tone: badge?.tone ?? .unknown,
                 done: SessionRows.done(sessions, environment.name) { [weak self] id in self?.live(id) },
                 stopped: SessionRows.stopped(sessions, environment.name) { [weak self] id in self?.live(id) })
-        }
-    }
-
-    /// The open header (D-373, D-376): the active environment first. The words are read only while
-    /// the header is open.
-    func header() -> [HeaderColumnItem] {
-        guard state.headerOpen else { return [] }
-
-        let environments = Store.environments().environments
-        let blocks = cardOf().blocks
-        let columns = HeaderStrip.columns(
-            environments.map { environment in
-                HeaderInput(
-                    environment: environment.name,
-                    limits: limitsOf(environment.name),
-                    waiting: SessionRows.waiting(sessions, environment.name) { [weak self] id in self?.live(id) })
-            },
-            model.environment,
-            Date())
-
-        return columns.map { column in
-            HeaderColumnItem(
-                column: column,
-                block: column.active ? blocks.first { $0.name == column.environment } : nil,
-                direct: environments.first { $0.name == column.environment }?.directMode ?? false)
         }
     }
 
@@ -594,21 +575,6 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         guard let panel = settingsCover else { return "none" }
         return "frame \(Int(panel.frame.width))x\(Int(panel.frame.height)), "
             + "bounds \(Int(panel.bounds.width))x\(Int(panel.bounds.height)), fitting \(Int(panel.fittingSize.height))"
-    }
-
-    /// Opens or folds the header without writing the setting.
-    func showHeaderForCheck(_ open: Bool) {
-        state.headerOpen = open
-        state.header = header()
-        placeHeader(animated: false)
-    }
-
-    /// The columns of the header, the active one first, and the height of its strip.
-    var headerForCheck: String {
-        let columns = state.header.map { item in
-            "\(item.column.environment)\(item.column.active ? " active, \(item.block?.rows.count ?? 0) rows" : "")"
-        }
-        return "header [\(columns.joined(separator: "; "))], strip \(Int(headerHeight?.constant ?? -1))"
     }
 
     /// Where the bar and the window buttons stand, in points from the top of the window.

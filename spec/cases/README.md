@@ -27,7 +27,6 @@ stamp, not a table (D-255).
 | `memory-limits/` | how long a fact may be with its meaning and keys (`MemoryRules`) |
 | `launch-plan/` | the arguments and the environment of the Claude Code a conversation starts (`ClaudeLaunchPlan`) |
 | `limit-badge/` | which limit the title bar of the terminal names (`LimitBadge`) |
-| `header-strip/` | the order and the numbers of the open header of the terminal window (`HeaderStrip`) |
 | `shell-ask/` | what a command line asks Claude Code and how it reads the answer, and the link under a Ctrl+click (`ShellAsk`, `ShellLink`) |
 | `shell-screen/` | how the output of a command line is laid out and cut into one block per command by the marks of shell integration, from real recordings of three shells (`ShellScreen`, `ShellBlocks`, `VtParser`) |
 | `notices/` | which change of a session plays the sound, and the counts and the one sign of the tray and the taskbar button (`Notices`, `SessionCounts`) |
@@ -44,6 +43,7 @@ stamp, not a table (D-255).
 | `session-search/` | what the palette of sessions finds, in three groups (`SessionSearch`) |
 | `text-match/` | how the lists of the terminal match what is typed, and the quick pick of a folder for a new session (`TextMatch`) |
 | `terminal-title/` | what a session does, read from the title the terminal shows (`TerminalTitle`) |
+| `title-tabs/` | how the tabs of the title bar shrink with the window: whole names and section words, the first part of a name and icons, the first letters of a name (`TitleTabs`, `EnvironmentInitial.Letters`, D-535) |
 | `terminal-events/` | what a hook of the terminal says a session is doing (`TerminalEvent`) |
 | `terminal-copy/` | text copied out of a terminal: rows wrapped by the width joined again, the shared indent gone (`TerminalCopy`) |
 | `editor/` | what a key does in the editor under the terminal, what a send writes, the history of a command line and Tab for a path (`EditorKeys`) |

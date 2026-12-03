@@ -2,8 +2,8 @@ import AikoKit
 import AppKit
 import SwiftUI
 
-/// The window of the terminal: the title bar of Aiko over the title of the system, the column of
-/// sessions that slides away, and the stage of the terminal. The twin of TerminalPanel.cs and its
+/// The window of the terminal: the title bar of Aiko over the title of the system, with one row
+/// of tabs (D-535), the column of sessions, and the stage of the terminal. The twin of TerminalPanel.cs and its
 /// title bar (TerminalPanel.TitleBar.cs).
 extension TerminalHost {
     // ---- the window ----
@@ -25,17 +25,10 @@ extension TerminalHost {
         window.delegate = self
         place(window, sessions.window)
 
-        let settings = Store.settings()
-        state.headerOpen = settings.headerOpen
-        state.listHidden = settings.sessionListHidden
-
         let bar = zoomed(TitleBarView(state: state))
         let list = zoomed(SessionListView(state: state))
         listView = list
         self.bar = bar
-        let strip = zoomed(HeaderStripView(state: state))
-        strip.wantsLayer = true
-        strip.layer?.masksToBounds = true
         let cover = zoomed(StageView(state: state))
         stageCover = cover
         let listHolder = NSView()
@@ -45,10 +38,9 @@ extension TerminalHost {
         stage.layer?.backgroundColor = Theme.nsBackground.cgColor
 
         let root = NSView()
-        for view in [bar, strip, listHolder, list, stage, cover] as [NSView] {
+        for view in [bar, listHolder, list, stage, cover] as [NSView] {
             view.translatesAutoresizingMaskIntoConstraints = false
         }
-        root.addSubview(strip)
         root.addSubview(listHolder)
         listHolder.addSubview(list)
         root.addSubview(stage)
@@ -61,9 +53,15 @@ extension TerminalHost {
         listPop = pop
         listPopWatch = state.$listPopOpen.sink { [weak pop] open in pop?.isHidden = !open }
 
+        // The card of limits stands under the bar at the left edge of its tab, as large as it is.
+        let limits = zoomed(LimitsPopView(state: state))
+        limits.translatesAutoresizingMaskIntoConstraints = false
+        root.addSubview(limits)
+        limitsPop = limits
+        let limitsLeading = limits.leadingAnchor.constraint(equalTo: root.leadingAnchor)
+        self.limitsLeading = limitsLeading
+
         // The list keeps its width while its column slides, so it is cut, not squeezed.
-        let stripHeight = strip.heightAnchor.constraint(equalToConstant: 0)
-        headerHeight = stripHeight
         let listWidth = listHolder.widthAnchor.constraint(equalToConstant: 0)
         listWidthConstraint = listWidth
         let barHeight = bar.heightAnchor.constraint(equalToConstant: 0)
@@ -74,12 +72,8 @@ extension TerminalHost {
             bar.trailingAnchor.constraint(equalTo: root.trailingAnchor),
             bar.topAnchor.constraint(equalTo: root.topAnchor),
             barHeight,
-            strip.leadingAnchor.constraint(equalTo: root.leadingAnchor),
-            strip.trailingAnchor.constraint(equalTo: root.trailingAnchor),
-            strip.topAnchor.constraint(equalTo: bar.bottomAnchor),
-            stripHeight,
             listHolder.leadingAnchor.constraint(equalTo: root.leadingAnchor),
-            listHolder.topAnchor.constraint(equalTo: strip.bottomAnchor),
+            listHolder.topAnchor.constraint(equalTo: bar.bottomAnchor),
             listHolder.bottomAnchor.constraint(equalTo: root.bottomAnchor),
             listWidth,
             list.leadingAnchor.constraint(equalTo: listHolder.leadingAnchor),
@@ -88,7 +82,7 @@ extension TerminalHost {
             listInner,
             stage.leadingAnchor.constraint(equalTo: listHolder.trailingAnchor),
             stage.trailingAnchor.constraint(equalTo: root.trailingAnchor),
-            stage.topAnchor.constraint(equalTo: strip.bottomAnchor),
+            stage.topAnchor.constraint(equalTo: bar.bottomAnchor),
             stage.bottomAnchor.constraint(equalTo: root.bottomAnchor),
             cover.leadingAnchor.constraint(equalTo: stage.leadingAnchor),
             cover.trailingAnchor.constraint(equalTo: stage.trailingAnchor),
@@ -98,6 +92,8 @@ extension TerminalHost {
             pop.trailingAnchor.constraint(equalTo: root.trailingAnchor),
             pop.topAnchor.constraint(equalTo: root.topAnchor),
             pop.bottomAnchor.constraint(equalTo: root.bottomAnchor),
+            limits.topAnchor.constraint(equalTo: bar.bottomAnchor),
+            limitsLeading,
         ])
         window.contentView = root
         self.window = window
@@ -137,8 +133,8 @@ extension TerminalHost {
     /// and a height of 50.6 was put back and set again for ever.
     var barHeight: CGFloat { (TitleBarView.height * zoom).rounded() }
 
-    /// Everything that has a size in the window takes the zoom: the bar, the list, the header, the
-    /// views of SwiftUI, the window buttons and the font of the terminal.
+    /// Everything that has a size in the window takes the zoom: the bar, the list, the card of
+    /// limits, the views of SwiftUI, the window buttons and the font of the terminal.
     func applyZoom() {
         let zoom = self.zoom
         zoomFollowers = zoomFollowers.filter { $0(zoom) }
@@ -147,7 +143,7 @@ extension TerminalHost {
         zoomedSizes?.list.constant = Self.listWidth * zoom
         followWidth()
         placeList(animated: false)
-        placeHeader(animated: false)
+        limitsLeading?.constant = state.limitsLeft * zoom
         let font = Self.terminalFont()
         for terminal in terminals.values where terminal.font != font {
             terminal.font = font
@@ -206,10 +202,17 @@ extension TerminalHost {
     }
 
     /// Below WindowPlace.narrowBelow, in points of the window before the zoom, as on Windows: the
-    /// list leaves its column for the pop-in under its button (D-376).
+    /// list leaves its column for the pop-in under the tab of its environment (D-376, D-535). The
+    /// tabs take the form TitleTabs gives this width.
     func followWidth() {
         guard let width = window?.contentView?.bounds.width, width > 0 else { return }
-        let narrow = WindowPlace.isNarrow(Double(width / zoom))
+        let points = Double(width / zoom)
+        let form = TitleTabs.form(for: points)
+        if form != state.form {
+            state.form = form
+        }
+
+        let narrow = WindowPlace.isNarrow(points)
         guard narrow != state.narrow else { return }
         state.narrow = narrow
         state.listPopOpen = false
@@ -220,49 +223,91 @@ extension TerminalHost {
         if let window { placeWindowButtons(window) }
     }
 
-    /// The list button hides the column of sessions or shows it again (D-376), and remembers it.
-    func toggleList() {
-        // A narrow window only opens or closes its list; the wide one remembers the column.
-        if state.narrow {
+    // ---- the tabs ----
+
+    /// A click on an environment shows its sessions, as PickEnvironment on Windows. In a narrow
+    /// window the list has no column: a click on the environment already shown opens it under its
+    /// tab (D-535).
+    func pickEnvironment(_ name: String) {
+        closeLimits()
+        if state.narrow && name == model.environment && office == nil && settings == nil {
+            state.listPopLeft = state.tabFrames[name]?.minX ?? 0
             state.listPopOpen.toggle()
             return
         }
-        var settings = Store.settings()
-        settings.sessionListHidden.toggle()
-        Store.saveSettings(settings)
-        state.listHidden = settings.sessionListHidden
-        placeList(animated: true)
+
+        toEnvironment(name)
     }
 
-    /// The chevron opens the header with the limits or folds it (D-373), and remembers it.
-    func toggleHeader() {
-        var settings = Store.settings()
-        settings.headerOpen.toggle()
-        Store.saveSettings(settings)
-        state.headerOpen = settings.headerOpen
-        state.header = header()
-        placeHeader(animated: true)
-    }
+    /// The pointer came onto the tab of an environment or left it. The card opens after the wait
+    /// of a tip, or at once when the card of another one is open; it closes a moment after the
+    /// pointer left both the tab and the card, so the way between them is free.
+    func hoverTab(_ name: String, _ inside: Bool) {
+        limitsOpen?.cancel()
+        guard inside else {
+            closeLimitsSoon()
+            return
+        }
 
-    /// The header opens in place and the body moves down: nothing covers a real terminal.
-    func placeHeader(animated: Bool) {
-        let height = state.headerOpen ? HeaderStripView.height * zoom : 0
-        guard let constraint = headerHeight, constraint.constant != height else { return }
-        if animated && !Motion.reduceMotion {
-            NSAnimationContext.runAnimationGroup { context in
-                context.duration = 0.32
-                context.timingFunction = CAMediaTimingFunction(name: .easeOut)
-                context.allowsImplicitAnimation = true
-                constraint.animator().constant = height
-                window?.contentView?.layoutSubtreeIfNeeded()
-            }
-        } else {
-            constraint.constant = height
+        limitsClose?.cancel()
+        if state.limits != nil {
+            openLimits(name)
+            return
+        }
+
+        limitsOpen = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled else { return }
+            self?.openLimits(name)
         }
     }
 
+    func hoverLimits(_ inside: Bool) {
+        limitsHovered = inside
+        if inside {
+            limitsClose?.cancel()
+        } else {
+            closeLimitsSoon()
+        }
+    }
+
+    private func closeLimitsSoon() {
+        limitsClose?.cancel()
+        limitsClose = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(200))
+            guard !Task.isCancelled, let self, !self.limitsHovered else { return }
+            self.closeLimits()
+        }
+    }
+
+    /// The card of limits of an environment, from the same words the card of the menu bar draws.
+    func openLimits(_ name: String) {
+        guard let environment = Store.environments().environments.first(where: { $0.name == name }),
+              let window else { return }
+        let chosen = name == model.environment
+        let block = cardOf().blocks.first { $0.name == name }
+        let tone = state.tabs.first { $0.name == name }?.tone ?? .unknown
+        let signal = chosen ? WindowSignals.of(state.groups.flatMap { $0.rows.map(\.state) }, limit: tone) : .quiet
+        let left = state.tabFrames[name]?.minX ?? 0
+        let room = window.frame.width / zoom - left - 24
+        state.limitsLeft = left
+        limitsLeading?.constant = left * zoom
+        state.limits = LimitsPop(
+            item: LimitCardItem(environment: name, block: block, direct: environment.directMode),
+            width: LimitCardView.widthFor(room),
+            signal: signal,
+            percent: state.tabs.first { $0.name == name }?.percent)
+    }
+
+    func closeLimits() {
+        limitsOpen?.cancel()
+        limitsClose?.cancel()
+        limitsHovered = false
+        state.limits = nil
+    }
+
     func placeList(animated: Bool) {
-        let width = state.listHidden || state.narrow ? 0 : Self.listWidth * zoom
+        let width = state.narrow ? 0 : Self.listWidth * zoom
         guard let constraint = listWidthConstraint, constraint.constant != width else { return }
         if animated && !Motion.reduceMotion {
             NSAnimationContext.runAnimationGroup { context in

@@ -73,7 +73,7 @@ public enum OfficeWords {
         }
 
         if let focus = card.focus {
-            text.line("Focus: \(list(focus.list))\(focus.must ? ", must (the owner's mark)" : "")")
+            text.line("Date: \(list(focus.list))\(focus.must ? ", must (the owner's mark)" : "")")
         }
 
         if card.repeats != .none {
@@ -211,7 +211,7 @@ public enum OfficeWords {
         case .blockLoop:
             return "Refused: a blocker that blocks other cards keeps its type."
         case .doneCard:
-            return "Refused: a done card does not go into focus."
+            return "Refused: a done card needs no date."
         case .takenBySession:
             return "Refused: another session works on \(what ?? "this card") now. Take another card."
         case .badCode:

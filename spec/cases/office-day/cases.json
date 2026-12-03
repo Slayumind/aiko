@@ -631,7 +631,7 @@
       }
     },
     {
-      "name": "a done card does not go into focus",
+      "name": "a done card needs no date",
       "office": {
         "decks": [
           {

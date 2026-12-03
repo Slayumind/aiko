@@ -151,7 +151,8 @@ sealed class OfficeArchiveView : OfficeView
         var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
         right.Children.Add(SearchField());
         right.Children.Add(_filter);
-        return OfficeHeader.Bar(OfficeHeader.Crumb(Scene, "box", Strings.ArchiveTitle, _count), right);
+        _count.VerticalAlignment = VerticalAlignment.Center;
+        return OfficeHeader.Bar(_count, right);
     }
 
     private FrameworkElement SearchField()
