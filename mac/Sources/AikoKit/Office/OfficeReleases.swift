@@ -256,7 +256,7 @@ public enum OfficeReleases {
         all > 0 && done == all
     }
 
-    /// How many cards of a release are done, for the line at the terminal (D-497).
+    /// How many cards of a release are done, for the release window and the tools of the agent.
     public static func progress(_ office: OfficeData, _ number: Int) -> (done: Int, all: Int) {
         let cards = office.cards.filter { $0.release == number }
         return (cards.filter { $0.status == .done }.count, cards.count)

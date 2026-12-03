@@ -4139,13 +4139,6 @@
     ]
   ],
   [
-    "OfficeTerminalProgress",
-    [
-      "{0} of {1} done",
-      "{0} из {1} готово"
-    ]
-  ],
-  [
     "OfficeUnlinkTip",
     [
       "Unlink from the session",

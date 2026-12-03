@@ -44,6 +44,7 @@ files on your computer. Agents in your sessions read and change the same Office 
 
 ### Changed
 
+- The release line at the terminal counts the ticked criteria of the release, not the cards done.
 - Every icon of the window has a line of one screen pixel at 100, 125 and 150%, and tick boxes in
   the settings are text: `[x]` and `[ ]`.
 
