@@ -145,16 +145,6 @@ struct OfficeTests {
     }
 
     @Test
-    func closingTheDaySendsWhatIsNotDoneToTomorrow() {
-        let office = OfficeDay.setFocus(Self.sample().with { $0.day = Self.monday }, 1, .today, actor: .owner).office
-
-        let closed = OfficeDay.closeDay(office)
-
-        #expect(closed.findCard(1)?.focus?.list == .tomorrow)
-        #expect(OfficeDay.roll(closed, Self.monday.addingDays(1)).findCard(1)?.focus?.list == .today)
-    }
-
-    @Test
     func laterThisWeekIsClearedOnANewWeek() {
         let office = OfficeDay.setFocus(Self.sample().with { $0.day = Self.monday }, 1, .week, actor: .owner).office
 

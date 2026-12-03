@@ -10,16 +10,15 @@ using static Aiko.App.Widgets;
 
 namespace Aiko.App;
 
-/// Focus: Today is a promise, Tomorrow a forecast, later this week an intent without a day; the
-/// order there is the priority (D-484, D-492). Cards of all decks, each with the icon and colour of
+/// Today, the section of the title bar (D-534, D-535): Today is a promise, Tomorrow a forecast, later
+/// this week an intent without a day; the order there is the priority (D-484, D-492). Cards of all decks, each with the icon and colour of
 /// its deck. With two environments every column holds a group of each, one under the other, and
 /// each group says its own count against its own norm; over Today stands what both took against the
 /// sum of their norms (D-491, D-525, D-528). With one environment Today groups its cards by release,
 /// and its head says done of taken against the norm. A card is moved by dragging, within its own
 /// environment (StackedColumns, D-529). A click opens a card; the must chip is the owner's and is set
-/// from the menu of a card. The finish flag closes the day of every environment (D-489);
-/// the terminal icon starts a session that plans the day with the agent (D-484).
-sealed class OfficeFocusView : OfficeView
+/// from the menu of a card. The screen has no row of its own: its section in the title bar names it.
+sealed class OfficeTodayView : OfficeView
 {
     private static readonly FocusList[] Lists = [FocusList.Today, FocusList.Tomorrow, FocusList.Week];
 
@@ -27,7 +26,7 @@ sealed class OfficeFocusView : OfficeView
     private readonly StackedColumns _columns;
     private bool _redrawAfterDrag;
 
-    public OfficeFocusView(OfficeScene scene)
+    public OfficeTodayView(OfficeScene scene)
         : base(scene)
     {
         _columns = new StackedColumns(
@@ -64,10 +63,6 @@ sealed class OfficeFocusView : OfficeView
         _columns.Begin();
 
         var today = OfficeStore.Today;
-        var top = OfficeHeader.Bar(
-            OfficeHeader.Crumb(Scene, "location-crosshairs", Strings.OfficeFocus),
-            IconAction("square-terminal", Strings.OfficePlanDayTip, Scene.PlanDay),
-            IconAction("finish-flag", Strings.OfficeCloseDayTip, CloseDay));
         var columns = OfficeParts.Columns(
         [
             (_columns.Column(TodayHead(today), TodayRows, TodayGroup), 1.2),
@@ -76,19 +71,9 @@ sealed class OfficeFocusView : OfficeView
         ]);
 
         _root.Children.Clear();
-        _root.Children.Add(top);
         Grid.SetRow(columns, 1);
         _root.Children.Add(columns);
         _columns.End(_root);
-    }
-
-    /// The day ends in every environment at once: the day is one for the person (D-521).
-    private void CloseDay()
-    {
-        foreach (var store in Scene.Stores)
-        {
-            Scene.Change(store, o => new OfficeResult(OfficeDay.CloseDay(o)));
-        }
     }
 
     /// The cards of a list in all environments, for the number in the head of a column.

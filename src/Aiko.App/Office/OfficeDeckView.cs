@@ -114,8 +114,8 @@ sealed partial class OfficeDeckView : OfficeView
         }
     }
 
-    /// "Decks / [icon] Aiko" on the left, the note of a refusal, the archive, the pencil of the deck
-    /// and a new card on the right (the mockup of D-477).
+    /// "Decks / [icon] Aiko" on the left, the note of a refusal, the pencil of the deck and a new card
+    /// on the right (the mockup of D-477). The archive is a section of the title bar (D-535).
     private FrameworkElement Header(OfficeDeck? deck)
     {
         var left = new DockPanel { LastChildFill = true };
@@ -135,10 +135,9 @@ sealed partial class OfficeDeckView : OfficeView
             left.Children.Add(new Border());
         }
 
-        var archive = IconAction("box", Strings.ArchiveTitle, () => Scene.Go(new OfficePlace(OfficePage.Archive)));
         return deck is null
-            ? OfficeHeader.Bar(left, archive)
-            : OfficeHeader.Bar(left, archive, IconAction("pencil", Strings.OfficeEditDeck, OpenPanel), IconAction("plus", Strings.OfficeNewCard, StartAdding));
+            ? OfficeHeader.Bar(left)
+            : OfficeHeader.Bar(left, IconAction("pencil", Strings.OfficeEditDeck, OpenPanel), IconAction("plus", Strings.OfficeNewCard, StartAdding));
     }
 
     /// The name of a release or a goal over its cards, and their number in this column. The name of

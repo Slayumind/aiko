@@ -1,280 +1,284 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Shapes;
+using System.Windows.Threading;
 using Aiko.Core;
 using Aiko.Core.Terminal;
 using static Aiko.App.Widgets;
 
 namespace Aiko.App;
 
-/// The title bar of the window: the list button, the header, the search, the settings and the window buttons.
+/// The title bar of the window (D-535): one row of tabs, the environments, a line from top to
+/// bottom and the sections of the Office; then the search, the settings and the window buttons.
 sealed partial class TerminalPanel
 {
-    /// The room of the pills: the left column without the two buttons before them.
-    private void FitPills()
-    {
-        var before = _listToggle.ActualWidth + _listToggle.Margin.Left + _listToggle.Margin.Right
-            + _chevron.ActualWidth + _chevron.Margin.Left + _chevron.Margin.Right;
-        _pills.Fit(_bar.ActualWidth - _right.ActualWidth - before);
-    }
+    /// The sections of the Office in the order of the row, with the icons of the set.
+    private static readonly (OfficePage Page, string Icon, Func<string> Word)[] Sections =
+    [
+        (OfficePage.Today, "play", () => Strings.OfficeToday),
+        (OfficePage.Roadmap, "flag", () => Strings.OfficeRoadmap),
+        (OfficePage.Decks, "cards-blank", () => Strings.OfficeDecks),
+        (OfficePage.Archive, "box", () => Strings.ArchiveTitle),
+    ];
+
+    /// The card of limits opens when the mouse rests on a tab as long as a tip waits, and closes a
+    /// moment after the mouse left both the tab and the card, so the way between them is free.
+    private readonly DispatcherTimer _limitsOpen = new() { Interval = TimeSpan.FromMilliseconds(400) };
+    private readonly DispatcherTimer _limitsClose = new() { Interval = TimeSpan.FromMilliseconds(200) };
+
+    /// The environment whose tab the mouse is on or came from, and the tabs of the environments as
+    /// they are drawn now: the row is drawn anew on every event.
+    private string? _limitsFor;
+    private readonly Dictionary<string, FrameworkElement> _environmentTabs = [];
+    private readonly Dictionary<string, TabMarks> _tabMarks = [];
+    private readonly Dictionary<OfficePage, FrameworkElement> _sectionTabs = [];
+
+    /// The room of the tabs: the left column of the bar.
+    private void FitTabs() => _tabs.Fit(_bar.ActualWidth - _right.ActualWidth);
 
     private void ShowBar(TerminalView view)
     {
-        var selected = view.Tabs.ToList().FindIndex(tab => tab.Selected);
-        _pills.Show([.. view.Tabs.Select(Tab)], selected, view.Environment);
+        _environmentTabs.Clear();
+        _sectionTabs.Clear();
+        var tabs = new List<TitleTab>();
+        foreach (var tab in view.Tabs)
+        {
+            tabs.Add(EnvironmentTab(tab, view));
+        }
+
+        tabs.Add(new TitleTab(Cut(), null, "cut", Environment: false));
+        foreach (var section in Sections)
+        {
+            tabs.Add(SectionTab(section, view.Office == section.Page || (section.Page == OfficePage.Decks && view.Office == OfficePage.Deck)));
+        }
+
+        var selected = view.Office is { } page
+            ? view.Tabs.Count + 1 + Array.FindIndex(Sections, section => section.Page == (page == OfficePage.Deck ? OfficePage.Decks : page))
+            : view.Tabs.ToList().FindIndex(tab => tab.Selected);
+        _tabs.Show(tabs, selected, view.Office is { } open ? "office:" + open : view.Environment);
 
         _right.Children.Clear();
         _right.Children.Add(_search);
-        _right.Children.Add(_office);
         _right.Children.Add(_gear);
         foreach (var button in Buttons)
         {
             _right.Children.Add(button);
         }
 
-        _listHidden = view.Header.ListHidden;
-        _chevron.ToolTip = view.Header.Open ? Strings.TerminalHideLimits : Strings.TerminalShowLimits;
-        // Only the mark turns: the highlight of the button stays where it is.
-        _chevronMark.RenderTransformOrigin = new Point(0.5, 0.5);
-        _chevronMark.RenderTransform = _chevronTurn;
-        var turn = view.Header.Open ? 180 : 0;
-        if (!Motion.IsOn)
-        {
-            _chevronTurn.BeginAnimation(RotateTransform.AngleProperty, null);
-            _chevronTurn.Angle = turn;
-        }
-        else if (_chevronTurn.Angle != turn)
-        {
-            // In step with the header that opens or folds.
-            _chevronTurn.BeginAnimation(RotateTransform.AngleProperty, Motion.To(turn, view.Header.Open ? Grow : Close, Motion.Standard));
-        }
-        ShowStrip(view);
+        _search.Visibility = SearchVisibility();
     }
 
-    /// The header opens in place and the terminal moves down: nothing covers a real terminal.
-    ///
-    /// The terminal is a window of its own inside this one: moved on every frame, it lags behind the
-    /// software drawing of WPF and jerks. So while the header moves, the terminal is a picture of
-    /// itself (TerminalSurface.ShowStill), and the body under the header keeps one height.
-    ///
-    /// The body stands still while the header moves over it (FollowStrip). Opening: the header grows
-    /// over the top of the picture, then the body takes its place and height under it once. Closing:
-    /// the body is in its final place and height from the start, and the folding header uncovers it.
-    /// The real terminal comes back when the header stands.
-    private void ShowStrip(TerminalView view)
+    /// The search finds sessions: it stands only while they are shown.
+    private Visibility SearchVisibility() =>
+        _view?.Office is null && _settingsHost.Content is null && !_firstRun ? Visibility.Visible : Visibility.Collapsed;
+
+    /// The tab of an environment: its name as much as fits (TitleTabs), the limit closer to its
+    /// end in the colour of its tone, and the sessions that want attention. The limit and the
+    /// marks never shrink. The mouse on it opens the card of its limits.
+    private TitleTab EnvironmentTab(TabView tab, TerminalView view)
     {
-        if (!view.Header.Open)
+        var row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        var lit = tab.Selected && view.Office is null;
+
+        // One weight for every tab: the chosen one differs by colour and its background only, so
+        // a tab keeps its width when it is chosen. The name and its number are runs of one text,
+        // so they stand on one baseline.
+        var name = Text(TitleTabs.Label(tab.Name, _form), "TextBody", lit ? "Ink" : "Muted", FontWeights.Medium);
+        if (tab.Percent is { } percent)
         {
-            if (_stripFor is null)
-            {
-                return;
-            }
-
-            _stripFor = null;
-            if (!Motion.IsOn || !IsLoaded)
-            {
-                HideStrip();
-                _pills.Hide(false, Close);
-                return;
-            }
-
-            ShowStills(true);
-            HoldBody(_strip.ActualHeight);
-            FollowStrip();
-            _header.FadeOut(Fold);
-            _pills.Hide(false, Close, after: PillsBack);
-            var shrink = new System.Windows.Media.Animation.DoubleAnimation(_strip.ActualHeight, 0, Close) { EasingFunction = Motion.Standard };
-            shrink.Completed += (_, _) =>
-            {
-                // Opened again while it was closing: the new header stays.
-                if (_stripFor is null)
-                {
-                    HideStrip();
-                    ShowLiveAfterLayout();
-                }
-            };
-            _strip.BeginAnimation(HeightProperty, shrink);
-            return;
+            AddNumber(name, percent.ToString(CultureInfo.CurrentCulture) + "%", PercentTone(tab.Tone));
         }
 
-        var first = _stripFor is null;
-        var moved = _stripFor != view.Environment;
-        _stripFor = view.Environment;
-        var motion = first ? HeaderMotion.Open : moved ? HeaderMotion.Switch : HeaderMotion.None;
+        row.Children.Add(name);
+        var numbers = name.Inlines.Skip(1).OfType<System.Windows.Documents.Run>().Select(run => (Run: run, Text: run.Text)).ToList();
 
-        // A window that opens with the header already open shows it at once: it has no width yet
-        // to measure the header against, and nothing to grow from.
-        var grow = first && Motion.IsOn && IsLoaded && ActualWidth > 0;
-        var from = _strip.Visibility == Visibility.Visible ? _strip.ActualHeight : 0;
-        _header.Show(view.Header, first && !grow ? HeaderMotion.None : motion, SignalOf(view), view.Tabs.FirstOrDefault(tab => tab.Selected)?.Percent);
-        _strip.Visibility = Visibility.Visible;
-        if (motion == HeaderMotion.Switch && Motion.IsOn && IsLoaded)
+        if (!_tabMarks.TryGetValue(tab.Name, out var marks))
         {
-            HoldForSwitch();
+            marks = new TabMarks();
+            _tabMarks[tab.Name] = marks;
         }
 
-        // Pills are the closed header and cards the open one (D-376): the pills give way.
-        _pills.Hide(true, Grow);
+        (marks.Root.Parent as Panel)?.Children.Remove(marks.Root);
+        row.Children.Add(marks.Root);
+        marks.Show(tab.Waiting, tab.Done, tab.Stopped);
 
-        if (!grow)
+        var side = _form == TitleTabForm.Letters ? 6 : 12;
+        var back = new Border
         {
-            if (first)
-            {
-                StopStrip();
-                ReleaseBody();
-            }
-
-            return;
-        }
-
-        // From where it is to its own height: measured once, then left to size itself.
-        ShowStills(true);
-        StopStrip();
-        _strip.Measure(new Size(ActualWidth, double.PositiveInfinity));
-        var height = _strip.DesiredSize.Height;
-        HoldBody(0);
-        _strip.Height = from;
-        var growing = new System.Windows.Media.Animation.DoubleAnimation(from, height, Grow) { EasingFunction = Motion.Standard };
-        growing.Completed += (_, _) =>
-        {
-            // Closed again while it was growing: the fold has taken over.
-            if (_stripFor is null)
-            {
-                return;
-            }
-
-            StopStrip();
-            ReleaseBody();
-            ShowLiveAfterLayout();
+            Padding = new Thickness(side, 0, side, 0),
+            Background = Brushes.Transparent,
+            Cursor = Cursors.Hand,
+            Child = row,
         };
-        _strip.BeginAnimation(HeightProperty, growing);
-        FollowStrip();
-    }
-
-    /// The header is gone, and the terminal takes its place.
-    private void HideStrip()
-    {
-        StopStrip();
-        _strip.Visibility = Visibility.Collapsed;
-        _header.Clear();
-        ReleaseBody();
-    }
-
-    /// The open terminal as a picture while the header moves, or live again.
-    private void ShowStills(bool still)
-    {
-        foreach (var terminal in _terminals.Children.OfType<TerminalSurface>())
+        back.MouseLeftButtonUp += (_, _) => PickEnvironment(tab, back);
+        back.MouseEnter += (_, _) => HoverLimits(tab.Name);
+        back.MouseLeave += (_, _) =>
         {
-            if (still)
+            _limitsOpen.Stop();
+            _limitsClose.Start();
+        };
+        WindowChromeHit(back);
+        _environmentTabs[tab.Name] = back;
+
+        // In a small room the tab keeps only its name: the card under the mouse still has it all.
+        void Bare(bool bare)
+        {
+            foreach (var (run, text) in numbers)
             {
-                terminal.ShowStill();
-            }
-            else
-            {
-                terminal.ShowLive();
-            }
-        }
-    }
-
-    /// The real terminal comes back after the layout has put it in its new place and size, so it
-    /// does not flash for a frame where the picture was.
-    private void ShowLiveAfterLayout() => Dispatcher.BeginInvoke(() =>
-    {
-        if (!_strip.HasAnimatedProperties)
-        {
-            ShowStills(false);
-        }
-    }, System.Windows.Threading.DispatcherPriority.Loaded);
-
-    /// Two environments with a different number of limit rows: the header moves to its new height
-    /// with the swap, and the body is held as when the header opens (taller) or closes (lower), so
-    /// the terminal changes its size once.
-    private void HoldForSwitch()
-    {
-        _strip.Measure(new Size(ActualWidth, double.PositiveInfinity));
-        var change = _header.SwitchHeightChange;
-        if (Math.Abs(change) >= 0.5)
-        {
-            HoldBody(change < 0 ? -change : 0);
-        }
-    }
-
-    /// The header sizes itself again.
-    private void StopStrip()
-    {
-        _strip.BeginAnimation(HeightProperty, null);
-        _strip.Height = double.NaN;
-        ShiftBody(0);
-    }
-
-    /// The body moves back by this much, and the list of sessions comes forward by as much.
-    private void ShiftBody(double back)
-    {
-        _bodyShift.Y = -back;
-        _listShift.Y = back;
-    }
-
-    /// While the header grows or folds, the body is moved back by its height on every frame, so the
-    /// picture of the terminal does not move: the header passes over it. Opening, the terminal takes
-    /// its place under the header once, when the header stands; folding, it is in its place from the
-    /// start and the header uncovers it (D-390).
-    private void FollowStrip()
-    {
-        void OnFrame(object? sender, EventArgs e)
-        {
-            if (!_strip.HasAnimatedProperties)
-            {
-                CompositionTarget.Rendering -= OnFrame;
-                ShiftBody(0);
-                return;
+                run.Text = bare ? "" : text;
             }
 
-            ShiftBody(double.IsNaN(_strip.Height) ? _strip.ActualHeight : _strip.Height);
+            marks.Root.Visibility = bare ? Visibility.Collapsed : Visibility.Visible;
         }
 
-        CompositionTarget.Rendering -= OnFrame;
-        CompositionTarget.Rendering += OnFrame;
+        return new TitleTab(back, name, tab.Name, Environment: true, Bare);
     }
 
-    /// The body keeps its height plus extra while the header moves, so it reaches the bottom of the
-    /// window while it is moved back under the header. When it is held already it keeps that
-    /// height: the one the terminal has now.
-    private void HoldBody(double extra)
+    /// A click on an environment shows its sessions. In a narrow window the list has no column: a
+    /// click on the environment already shown opens it under its tab (D-535).
+    private void PickEnvironment(TabView tab, FrameworkElement element)
     {
-        if (!double.IsNaN(_body.Height) || _body.ActualHeight <= 0)
+        CloseLimits();
+        if (_narrow && tab.Selected && _view?.Office is null && _settingsHost.Content is null)
         {
-            return;
-        }
-
-        _body.VerticalAlignment = VerticalAlignment.Top;
-        _body.Height = _body.ActualHeight + extra;
-    }
-
-    /// The body fills the rest of the window again: on opening, this is the one resize of the
-    /// terminal.
-    private void ReleaseBody()
-    {
-        _body.Height = double.NaN;
-        _body.VerticalAlignment = VerticalAlignment.Stretch;
-    }
-
-    /// Ctrl+Shift+B. True when the wide window should remember a hidden or shown column; a narrow
-    /// window only opens or closes its list.
-    public bool ToggleListFromKeys()
-    {
-        if (_narrow)
-        {
+            _listPopup.PlacementTarget = element;
             PopupZoom.Fit(_listPopup);
             ToggleListPopup();
-            return false;
+            return;
         }
 
-        return true;
+        TabPicked?.Invoke(tab.Name);
     }
+
+    /// The tone of the limit in a tab: quiet while it is far from its end, in the colour of the
+    /// limit from 70 and 90 percent.
+    private static Brush PercentTone(LimitTone tone) =>
+        tone is LimitTone.Caution or LimitTone.Critical ? Tokens.ToneBrush(tone) : Tokens.Brush("Muted");
+
+    /// The line between the environments and the Office: from the top of the window to the line
+    /// under the bar, as thick as the frames.
+    private static FrameworkElement Cut() => new Rule
+    {
+        Orientation = Orientation.Vertical,
+        Margin = new Thickness(8, 0, 8, 1),
+        VerticalAlignment = VerticalAlignment.Stretch,
+    };
+
+    /// The tab of a section of the Office: its icon, and its word in a wide window; the word goes
+    /// to the tip when there is no room for it.
+    private TitleTab SectionTab((OfficePage Page, string Icon, Func<string> Word) section, bool lit)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        row.Children.Add(Glyph.Draw(section.Icon, GlyphSize.Small, lit ? "Ink" : "Muted"));
+        TextBlock? word = null;
+        if (TitleTabs.SectionWords(_form))
+        {
+            word = Text(section.Word(), "TextBody", lit ? "Ink" : "Muted", FontWeights.Medium);
+            word.Margin = new Thickness(8, 0, 0, 0);
+            row.Children.Add(word);
+        }
+
+        var side = _form == TitleTabForm.Letters ? 6 : 12;
+        var back = new Border
+        {
+            Padding = new Thickness(side, 0, side, 0),
+            Background = Brushes.Transparent,
+            Cursor = Cursors.Hand,
+            Child = row,
+            ToolTip = word is null ? section.Word() : null,
+        };
+        back.MouseLeftButtonUp += (_, _) => SectionPicked?.Invoke(section.Page);
+        WindowChromeHit(back);
+        _sectionTabs[section.Page] = back;
+        return new TitleTab(back, word, "office:" + section.Page, Environment: false);
+    }
+
+    // ---- the card of limits ----
+
+    private void WireLimitsCard()
+    {
+        _limitsOpen.Tick += (_, _) =>
+        {
+            _limitsOpen.Stop();
+            OpenLimits();
+        };
+        _limitsClose.Tick += (_, _) =>
+        {
+            _limitsClose.Stop();
+            var onTab = _limitsFor is { } name && _environmentTabs.TryGetValue(name, out var tab) && tab.IsMouseOver;
+            if (!onTab && _limitsPopup.Child?.IsMouseOver != true)
+            {
+                CloseLimits();
+            }
+        };
+    }
+
+    /// The mouse came on the tab of an environment: its card opens after a moment, or at once when
+    /// the card of another one is open already.
+    private void HoverLimits(string environment)
+    {
+        _limitsClose.Stop();
+        var moved = _limitsFor != environment;
+        _limitsFor = environment;
+        if (_limitsPopup.IsOpen)
+        {
+            if (moved)
+            {
+                OpenLimits();
+            }
+
+            return;
+        }
+
+        _limitsOpen.Stop();
+        _limitsOpen.Start();
+    }
+
+    private void OpenLimits()
+    {
+        if (_limitsFor is not { } name || !_environmentTabs.TryGetValue(name, out var tab) || LimitsAsked?.Invoke(name) is not { } limits || _view is not { } view)
+        {
+            return;
+        }
+
+        var chosen = name == view.Environment;
+        var signal = chosen ? SignalOf(view) : WindowSignal.Quiet;
+        var percent = view.Tabs.FirstOrDefault(item => item.Name == name)?.Percent;
+        var card = LimitCard.Build(limits, LimitCard.WidthFor(ActualWidth - 24), signal, percent, environment => SignInAsked?.Invoke(environment));
+        card.LayoutTransform = PopupZoom.Of(this);
+        card.Margin = new Thickness(0, 4, 12, 12);
+        card.MouseLeave += (_, _) => _limitsClose.Start();
+        card.MouseEnter += (_, _) => _limitsClose.Stop();
+        _limitsPopup.PlacementTarget = tab;
+        _limitsPopup.Child = card;
+        if (!_limitsPopup.IsOpen)
+        {
+            Motion.OpenPopup(_limitsPopup, card, above: false);
+        }
+    }
+
+    private void CloseLimits()
+    {
+        _limitsOpen.Stop();
+        _limitsClose.Stop();
+        _limitsPopup.IsOpen = false;
+        _limitsPopup.Child = null;
+    }
+
+    /// For --try-title-tabs: the tab of an environment or a section as drawn now, and the card.
+    internal FrameworkElement? EnvironmentTabForCheck(string environment) => _environmentTabs.GetValueOrDefault(environment);
+
+    internal FrameworkElement? SectionTabForCheck(OfficePage page) => _sectionTabs.GetValueOrDefault(page);
+
+    internal bool LimitsOpenForCheck => _limitsPopup.IsOpen;
+
+    internal bool ListPopupOpenForCheck => _listPopup.IsOpen;
+
+    internal bool SearchShownForCheck => _search.Visibility == Visibility.Visible;
+
+    // ---- the list of a narrow window ----
 
     /// The column of sessions grows or shrinks to its new width; the terminal follows its edge.
     private void SlideList(double width)
@@ -304,84 +308,11 @@ sealed partial class TerminalPanel
         _list.BeginAnimation(WidthProperty, slide);
     }
 
-    private void ToggleList()
-    {
-        if (_narrow)
-        {
-            PopupZoom.Fit(_listPopup);
-            ToggleListPopup();
-            return;
-        }
-
-        ListToggled?.Invoke();
-    }
-
-    private readonly Dictionary<string, TabMarks> _tabMarks = [];
-
-    /// The pill of an environment (D-376): the ring and percentage of its limit, its name, and the
-    /// sessions that want attention. In a narrow window a pill that is not chosen keeps the ring and
-    /// the marks; the name and the number move to the tooltip.
-    private Pill Tab(TabView tab)
-    {
-        TextBlock? label = null;
-        var small = _narrow && !tab.Selected;
-        var percent = tab.Percent is { } known ? known.ToString(CultureInfo.CurrentCulture) + "%" : null;
-        var row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-
-        // The mark is a part of the pill: a click on it picks the environment, as anywhere on the
-        // pill. Only the chevron opens the header (D-407): the ring stood right after the chevron,
-        // and a click on the first pill opened the header instead.
-        row.Children.Add(Marks.Ring(tab.Percent, tab.Tone, 14, 2));
-
-        if (!small)
-        {
-            // One weight for every pill: the chosen one differs by colour and its background only,
-            // so a pill keeps its width when it is chosen and the background lands on it.
-            // The name and its numbers are runs of one text, so they stand on one baseline: two
-            // texts of 13 and 11 units, each centred, put the smaller one a pixel higher.
-            var name = Text(tab.Name, "TextBody", tab.Selected ? "Ink" : "Muted", FontWeights.Medium);
-            name.Margin = new Thickness(6, 0, 0, 0);
-            if (percent is not null)
-            {
-                AddNumber(name, percent, "Muted");
-            }
-
-            row.Children.Add(name);
-            label = name;
-        }
-
-        if (!_tabMarks.TryGetValue(tab.Name, out var marks))
-        {
-            marks = new TabMarks();
-            _tabMarks[tab.Name] = marks;
-        }
-
-        (marks.Root.Parent as Panel)?.Children.Remove(marks.Root);
-        row.Children.Add(marks.Root);
-        marks.Show(tab.Waiting, tab.Done, tab.Stopped);
-
-        var back = new Border
-        {
-            Padding = new Thickness(small ? 8 : 10, 0, small ? 8 : 12, 0),
-            Margin = new Thickness(0, 0, 4, 0),
-            Background = Brushes.Transparent,
-            Cursor = Cursors.Hand,
-            Child = row,
-            ToolTip = small ? (percent is null ? tab.Name : tab.Name + " · " + percent) : null,
-        };
-        back.MouseLeftButtonUp += (_, _) => TabPicked?.Invoke(tab.Name);
-        WindowChromeHit(back);
-        return new Pill(back, label, tab.Name);
-    }
-
-    /// The list icon: a frame with a column on its left.
-    private static FrameworkElement ListIcon() => Marks.Line("M1.5,1.5 L12.5,1.5 L12.5,11.5 L1.5,11.5 Z M5,1.5 L5,11.5");
-
-    /// The gear of the project's icon set, at 12 with the line of the window, as the search and
-    /// the Office icon beside it (D-512).
+    /// The gear of the project's icon set, at 12 with the line of the window, as the search beside
+    /// it (D-512).
     private static FrameworkElement GearIcon() => Glyph.Draw(Tokens.Get<Geometry>("GearPath"), GlyphSize.Small, "Muted");
 
-    /// The list of a narrow window under its button: opened with the pop-in, closed at once.
+    /// The list of a narrow window under its tab: opened with the pop-in, closed at once.
     private void ToggleListPopup()
     {
         if (_listPopup.IsOpen || _listPopup.Child is not FrameworkElement list)

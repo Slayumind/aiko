@@ -132,14 +132,6 @@ public static class OfficeDay
     public static OfficeResult SetDailyNorm(OfficeData office, int norm) =>
         new(office with { DailyNorm = Math.Clamp(norm, 1, MaxDailyNorm) });
 
-    /// The owner ends the day: what is not done goes to tomorrow (D-484).
-    public static OfficeData CloseDay(OfficeData office)
-    {
-        var carried = List(office, FocusList.Today).Where(c => c.Status != CardStatus.Done).ToList();
-        var tomorrow = List(office, FocusList.Tomorrow).Concat(carried.Select(c => c with { Focus = c.Focus! with { List = FocusList.Tomorrow } }));
-        return Reorder(office, tomorrow.ToList());
-    }
-
     /// Brings focus to this date. On a new day Tomorrow becomes Today, what was not done today stays
     /// in Today, done cards leave focus, and on a new week "later this week" is cleared. Then the
     /// repeating cards whose day has come step in. Safe to call on every read.

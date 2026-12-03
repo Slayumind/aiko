@@ -86,12 +86,6 @@ public sealed record AppSettings
     /// What a start with Windows opens: only the tray, or the terminal window too (D-350).
     public bool OpenTerminalAtStartup { get; init; }
 
-    /// The header of the terminal window stays open until it is closed, across starts (D-373).
-    public bool HeaderOpen { get; init; }
-
-    /// The list of sessions was hidden with its icon or Ctrl+B (D-376).
-    public bool SessionListHidden { get; init; }
-
     /// The zoom of the terminal window in percent, one of WindowZoom.Steps (D-384). Read it through
     /// WindowZoom.Read: a hand-edited file may hold anything.
     public int WindowZoom { get; init; } = Terminal.WindowZoom.Default;

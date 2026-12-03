@@ -15,7 +15,6 @@ public enum TerminalKeyAction
     NewSessionQuickly,
     Palette,
     Find,
-    ToggleList,
     NextSession,
     PreviousSession,
     Voice,
@@ -65,9 +64,6 @@ public static class TerminalKeys
 
             // The search in the output of a command line (D-358); Claude Code keeps its own keys.
             ("F", true) => TerminalKeyAction.Find,
-
-            // Ctrl+B belongs to Claude Code (a command to the background) and to bash (D-376).
-            ("B", true) => TerminalKeyAction.ToggleList,
 
             ("Tab", false) => TerminalKeyAction.NextSession,
             ("Tab", true) => TerminalKeyAction.PreviousSession,

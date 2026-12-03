@@ -33,6 +33,7 @@ sealed partial class TerminalHost
             return;
         }
 
+        Draw();
         Show();
         _window.Focus();
         _officeScene.Focus();
@@ -55,18 +56,6 @@ sealed partial class TerminalHost
 
     private void WireOffice()
     {
-        _panel.OfficeAsked += () =>
-        {
-            if (OfficeOpen)
-            {
-                CloseOffice();
-            }
-            else
-            {
-                OpenOffice();
-            }
-        };
-
         // Esc goes back a screen in the Office, and from its first screen back to the session.
         _window.KeyDown += (_, e) =>
         {
@@ -106,12 +95,9 @@ sealed partial class TerminalHost
         scene.ReleaseAsked += (store, number) => OfficeWindow.OpenRelease(scene, store, number, _window);
         scene.NewReleaseAsked += (store, deck) => OfficeWindow.NewRelease(scene, store, deck, _window);
         scene.ReleaseSessionAsked += StartForRelease;
-        scene.PlanDayAsked += () =>
-        {
-            var folder = (scene.Stores.FirstOrDefault(store => store.Environment.Name == Environment()?.Name) ?? scene.Stores[0]).Folder;
-            CloseOffice();
-            StartIn(folder, SessionKind.Claude, Aiko.Core.Strings.OfficePlanDayPrompt);
-        };
+
+        // The lit section in the title bar follows the screen.
+        scene.PlaceChanged += () => Draw();
         return scene;
     }
 

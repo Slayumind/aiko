@@ -68,7 +68,7 @@ sealed class OfficeRoadmapView : OfficeView
 
         // A new release goes to the environment of the deck the filter keeps, or to the first one.
         var owner = Scene.Stores.FirstOrDefault(store => _deck is not null && store.Office.FindDeck(_deck) is not null) ?? Scene.Stores[0];
-        var top = OfficeHeader.Bar(OfficeHeader.Crumb(Scene, "flag", Strings.OfficeRoadmap), Filter(decks), IconAction("plus", Strings.OfficeNewRelease, () => Scene.NewRelease(owner, _deck)));
+        var top = OfficeHeader.Bar(new Border(), Filter(decks), IconAction("plus", Strings.OfficeNewRelease, () => Scene.NewRelease(owner, _deck)));
         var month = today.ToDateTime(TimeOnly.MinValue);
         var columns = OfficeParts.Columns(
         [

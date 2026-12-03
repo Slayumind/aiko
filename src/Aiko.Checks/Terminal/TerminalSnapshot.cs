@@ -10,9 +10,11 @@ namespace Aiko.Checks;
 [System.Runtime.Versioning.SupportedOSPlatform("windows10.0.17763")]
 static class TerminalSnapshot
 {
-    /// --snapshot-terminal out.png [palette | folders | loader | header | header-work | narrow |
-    /// narrow-header | nolist | frame | settings | settings-personality | settings-terminal | settings-privacy |
-    /// settings-general]. The settings read the real settings of this computer, as the window does.
+    /// --snapshot-terminal out.png [palette | folders | loader | limits | limits-work | narrow | w720 |
+    /// w480 | work-w480 | office | office-w720 | office-w480 | frame | settings | settings-personality |
+    /// settings-terminal | settings-privacy | settings-general]. narrow is 600 wide, w720 and w480 as
+    /// wide as they say; office lights the section Today. The settings read the real settings of this
+    /// computer, as the window does.
     public static void Write(string path, string? part)
     {
         if (part == "loader")
@@ -33,6 +35,12 @@ static class TerminalSnapshot
             return;
         }
 
+        if (part is "limits" or "limits-work")
+        {
+            Snapshot.Write(Limits(part == "limits" ? "Aiko" : "Work · Kodiaks"), path);
+            return;
+        }
+
         if (part is "palette" or "folders")
         {
             Snapshot.Write(Palette(part == "folders"), path);
@@ -46,14 +54,18 @@ static class TerminalSnapshot
     /// same one on the screen.
     public static TerminalPanel Window(string? part)
     {
-        var narrow = part?.StartsWith("narrow", StringComparison.Ordinal) == true;
-        var panel = new TerminalPanel { Width = narrow ? 600 : 1000, Height = 620 };
+        var width = part?.EndsWith("w480", StringComparison.Ordinal) == true ? 480
+            : part?.EndsWith("w720", StringComparison.Ordinal) == true ? 720
+            : part?.StartsWith("narrow", StringComparison.Ordinal) == true ? 600
+            : 1000;
+        var panel = new TerminalPanel { Width = width, Height = 620 };
         var now = DateTimeOffset.Now;
         var seconds = now.ToUnixTimeSeconds();
-        var active = part == "header-work" ? "Work · Kodiaks" : "Aiko";
+        // "work-…": the second environment is the chosen one.
+        var active = part?.StartsWith("work", StringComparison.Ordinal) == true ? "Work · Kodiaks" : "Aiko";
         var view = new TerminalView(
             [new TabView("Aiko", active == "Aiko", 0, 42, LimitTone.Normal, Done: 1), new TabView("Work · Kodiaks", active != "Aiko", 1, 82, LimitTone.Caution, Stopped: 1)],
-            Header(part, active, now),
+            part?.StartsWith("office", StringComparison.Ordinal) == true ? OfficePage.Today : null,
             [
                 // "office": the Office folder first, with no session yet (D-496).
                 .. part == "office" ? new[] { new RowGroup("C:\\Users\\me\\Aiko\\office-aiko", "office-aiko", []) } : [],
@@ -113,15 +125,11 @@ static class TerminalSnapshot
         return panel;
     }
 
-    /// The header of the snapshot: open for "header", "header-work" and "narrow-header", the list
-    /// hidden for "nolist". The limits are made up, the words are the card's own.
-    private static HeaderView Header(string? part, string active, DateTimeOffset now)
+    /// The card of limits that opens over the tab of an environment (D-535). The limits are made up,
+    /// the words are the card's own.
+    private static System.Windows.FrameworkElement Limits(string environment)
     {
-        var open = part is "header" or "header-work" or "narrow-header";
-        if (!open)
-        {
-            return new HeaderView(false, part == "nolist", []);
-        }
+        var now = DateTimeOffset.Now;
 
         // Aiko spoke just now, so it shows "working now", and it carries the weekly limit of the heavy
         // model; Work went quiet a few minutes back and has only the two usual windows.
@@ -143,14 +151,15 @@ static class TerminalSnapshot
             now,
             accounts: new Dictionary<string, CardAccount> { ["Aiko"] = new("Max 5x", true), ["Work · Kodiaks"] = new("Team", true) });
 
-        var columns = HeaderStrip.Columns(
-            [new HeaderInput("Aiko", limits["Aiko"], 0), new HeaderInput("Work · Kodiaks", limits["Work · Kodiaks"], 1)],
-            active,
-            now);
-        return new HeaderView(true, false, [.. columns.Select(column => new HeaderColumnView(
-            column,
-            column.Active ? card.Blocks.First(block => block.Name == column.Environment) : null,
-            false))]);
+        var view = new LimitCardView(environment, card.Blocks.First(block => block.Name == environment), false);
+        var signal = environment == "Aiko" ? WindowSignal.Working : WindowSignal.Quiet;
+        var frame = new System.Windows.Controls.Border
+        {
+            Padding = new System.Windows.Thickness(16),
+            Background = Tokens.Brush("Background"),
+            Child = LimitCard.Build(view, LimitCard.Width, signal, 42, _ => { }),
+        };
+        return frame;
     }
 
     private static void Prepare(TerminalEditor editor, bool shell)

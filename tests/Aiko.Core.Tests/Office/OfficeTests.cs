@@ -174,17 +174,6 @@ public class OfficeTests
     }
 
     [Fact]
-    public void Closing_the_day_sends_what_is_not_done_to_tomorrow()
-    {
-        var office = OfficeDay.SetFocus(Sample() with { Day = Monday }, 1, FocusList.Today, OfficeActor.Owner).Office;
-
-        var closed = OfficeDay.CloseDay(office);
-
-        Assert.Equal(FocusList.Tomorrow, closed.FindCard(1)!.Focus!.List);
-        Assert.Equal(FocusList.Today, OfficeDay.Roll(closed, Monday.AddDays(1)).FindCard(1)!.Focus!.List);
-    }
-
-    [Fact]
     public void Later_this_week_is_cleared_on_a_new_week()
     {
         var office = OfficeDay.SetFocus(Sample() with { Day = Monday }, 1, FocusList.Week, OfficeActor.Owner).Office;

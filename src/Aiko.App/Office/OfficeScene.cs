@@ -5,17 +5,18 @@ using Aiko.Core.Office;
 
 namespace Aiko.App;
 
-/// The screens of the Office (D-468, D-473).
+/// The screens of the Office (D-468, D-473). Four of them are the sections in the title bar of the
+/// window (D-535); a deck opens from Decks.
 enum OfficePage
 {
-    /// The register of all decks: the first screen (D-475).
+    /// The register of all decks (D-475).
     Decks,
 
     /// One deck: three columns of statuses, cards grouped by releases (D-477).
     Deck,
 
-    /// Today, Tomorrow and later this week (D-492).
-    Focus,
+    /// The cards for today, tomorrow and later this week (D-492, D-534).
+    Today,
 
     /// This month, next month and later (D-482).
     Roadmap,
@@ -47,8 +48,8 @@ abstract class OfficeView
 
 /// The Office inside the terminal window, on the place of the list and the terminal, as the
 /// settings are (D-468). It shows the Offices of all environments at once (D-521): one store per
-/// environment, in the order of the settings, each with its own files. The way back is the lit Office
-/// button, a pill or Esc. Over every screen stands one line when the files are in trouble
+/// environment, in the order of the settings, each with its own files. The way back is the tab of an
+/// environment or Esc. Over every screen stands one line when the files are in trouble
 /// (OfficeStore.Trouble): the screens do not each say it.
 sealed class OfficeScene : Border
 {
@@ -163,13 +164,10 @@ sealed class OfficeScene : Border
 
     public void StartReleaseSession(OfficeStore store, int number) => ReleaseSessionAsked?.Invoke(store, number);
 
-    /// A session in the Office folder is to start with "plan the day": the agent reads both
-    /// environments and proposes the day with its tool (D-469, D-484).
-    public event Action? PlanDayAsked;
+    /// The scene went to another screen: the tab of its section is lit in the title bar.
+    public event Action? PlaceChanged;
 
-    public void PlanDay() => PlanDayAsked?.Invoke();
-
-    /// One change by the person on a screen without a place of its own for words (Focus, the
+    /// One change by the person on a screen without a place of its own for words (Today, the
     /// roadmap, the archive): a refusal is said in the line over the screen until the next change.
     public OfficeResult Change(OfficeStore store, Func<OfficeData, OfficeResult> change)
     {
@@ -207,7 +205,7 @@ sealed class OfficeScene : Border
         _view = Place.Page switch
         {
             OfficePage.Deck => new OfficeDeckView(this, Place.Deck ?? "", Place.Release),
-            OfficePage.Focus => new OfficeFocusView(this),
+            OfficePage.Today => new OfficeTodayView(this),
             OfficePage.Roadmap => new OfficeRoadmapView(this),
             OfficePage.Archive => new OfficeArchiveView(this),
             _ => new OfficeDecksView(this),
@@ -220,6 +218,7 @@ sealed class OfficeScene : Border
 
         _frame.Children.Add(_view.Root);
         ShowTrouble();
+        PlaceChanged?.Invoke();
         if (Motion.IsOn)
         {
             _view.Root.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, Motion.Expand) { EasingFunction = Motion.Standard });

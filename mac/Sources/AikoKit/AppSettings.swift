@@ -76,12 +76,6 @@ public struct AppSettings: Sendable, Equatable {
     /// What a start with the system opens: only the menu bar, or the terminal window too (D-350).
     public var openTerminalAtStartup = false
 
-    /// The header of the terminal window stays open until it is closed, across starts (D-373).
-    public var headerOpen = false
-
-    /// The list of sessions was hidden with its icon or Cmd+B (D-376).
-    public var sessionListHidden = false
-
     /// The zoom of the terminal window in percent, one of WindowZoom.steps (D-384). Read it through
     /// WindowZoom.read: a hand-edited file may hold anything.
     public var windowZoom = WindowZoom.defaultZoom
@@ -136,8 +130,6 @@ public struct AppSettings: Sendable, Equatable {
         if let value = root["voiceInput"]?.boolValue { settings.voiceInput = value }
         if let value = root["terminalShown"]?.boolValue { settings.terminalShown = value }
         if let value = root["openTerminalAtStartup"]?.boolValue { settings.openTerminalAtStartup = value }
-        if let value = root["headerOpen"]?.boolValue { settings.headerOpen = value }
-        if let value = root["sessionListHidden"]?.boolValue { settings.sessionListHidden = value }
         if let value = root["windowZoom"]?.int64Value { settings.windowZoom = Int(value) }
         if let value = root["notifySound"]?.boolValue { settings.notifySound = value }
 
@@ -174,8 +166,6 @@ public struct AppSettings: Sendable, Equatable {
             ("voiceLanguage", .string(voiceLanguage.rawValue)),
             ("terminalShown", .bool(terminalShown)),
             ("openTerminalAtStartup", .bool(openTerminalAtStartup)),
-            ("headerOpen", .bool(headerOpen)),
-            ("sessionListHidden", .bool(sessionListHidden)),
             ("windowZoom", .number(String(windowZoom))),
             ("notifySound", .bool(notifySound)),
         ])

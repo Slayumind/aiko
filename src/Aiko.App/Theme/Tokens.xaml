@@ -26,12 +26,10 @@
        sessions (D-440). The violets are outside the site palette by the owner's decision. -->
   <Color x:Key="LimitSoftColor">#FFC9B6FF</Color>
   <Color x:Key="LimitStrongColor">#FF9D7BFF</Color>
-  <Color x:Key="CardFillColor">#FF171717</Color>
   <Color x:Key="QuietTextColor">#FF7A7A7A</Color>
   <Color x:Key="BarTrackColor">#FF4D4D4D</Color>
   <SolidColorBrush x:Key="LimitSoft" Color="{StaticResource LimitSoftColor}" />
   <SolidColorBrush x:Key="LimitStrong" Color="{StaticResource LimitStrongColor}" />
-  <SolidColorBrush x:Key="CardFill" Color="{StaticResource CardFillColor}" />
   <SolidColorBrush x:Key="QuietText" Color="{StaticResource QuietTextColor}" />
   <SolidColorBrush x:Key="BarTrack" Color="{StaticResource BarTrackColor}" />
 

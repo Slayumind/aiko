@@ -12,14 +12,14 @@ namespace Aiko.Checks;
 
 /// --snapshot-office out.png <office folder> <page> [deck] [width] [height] [other office]: one screen of the Office
 /// drawn from the files of an Office folder, the way the window shows it. Nothing is written to the
-/// folder: the screen only reads. Pages: Decks, Deck, Focus, Roadmap, Archive.
+/// folder: the screen only reads. Pages: Decks, Deck, Today, Roadmap, Archive.
 static class OfficeSnapshot
 {
     public static int Run(string[] args)
     {
         if (args is not [_, var path, var folder, var pageName, ..] || !Enum.TryParse<OfficePage>(pageName, ignoreCase: true, out var page))
         {
-            Log.Write("--snapshot-office: out.png <office folder> <Decks | Deck | Focus | Roadmap | Archive> [deck] [width] [height] [other office folder]");
+            Log.Write("--snapshot-office: out.png <office folder> <Decks | Deck | Today | Roadmap | Archive> [deck] [width] [height] [other office folder]");
             return 1;
         }
 
@@ -32,7 +32,7 @@ static class OfficeSnapshot
         // environments, as the window does (D-521), the first one named Aiko and the other Work. The
         // snapshot never reads the settings of this computer.
         var other = args.Length > 7 && args[7] != "-" ? args[7] : null;
-        OfficeFocusView.OtherOffices = _ => [];
+        OfficeTodayView.OtherOffices = _ => [];
 
         // States of the archive for a picture: AIKO_TRY_SEARCH=<text> types into its search,
         // AIKO_TRY_ASK=<card number> opens the delete dialog of that card.
@@ -83,7 +83,7 @@ static class OfficeSnapshot
             scrolled = watch.ElapsedMilliseconds;
         }
 
-        // AIKO_TRY_DRAG=<id>,<dx>,<dy> holds that row (a card on Focus, a release on the Roadmap, a
+        // AIKO_TRY_DRAG=<id>,<dx>,<dy> holds that row (a card on Today, a release on the Roadmap, a
         // card of a deck) in the air, moved by dx and dy from its middle, for a look at the drag.
         if (Environment.GetEnvironmentVariable("AIKO_TRY_DRAG") is { Length: > 0 } held)
         {

@@ -23,7 +23,7 @@
     { "key": "T", "shift": false, "state": {}, "action": "None" },
     { "key": "K", "shift": true, "state": {}, "action": "Palette" },
     { "key": "F", "shift": true, "state": {}, "action": "Find" },
-    { "key": "B", "shift": true, "state": {}, "action": "ToggleList" },
+    { "key": "B", "shift": true, "state": {}, "action": "None" },
     { "key": "B", "shift": false, "state": {}, "action": "None" },
     { "key": "Tab", "shift": false, "state": {}, "action": "NextSession" },
     { "key": "Tab", "shift": true, "state": {}, "action": "PreviousSession" },

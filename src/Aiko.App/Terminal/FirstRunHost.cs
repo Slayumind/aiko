@@ -70,7 +70,7 @@ sealed class FirstRunHost
     /// A title bar with no environments yet: the window buttons and nothing to switch.
     private static TerminalView Empty() => new(
         [],
-        new HeaderView(false, true, []),
+        null,
         [],
         string.Empty,
         null,
