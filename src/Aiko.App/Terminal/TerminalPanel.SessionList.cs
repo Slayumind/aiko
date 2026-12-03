@@ -291,7 +291,7 @@ sealed partial class TerminalPanel
             HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Center,
             // The squares are taller than the line of the name; the line keeps its height.
-            Margin = new Thickness(8, -6, -6, -6),
+            Margin = new Thickness(8, -3, -3, -3),
         };
         buttons.SetBinding(UIElement.VisibilityProperty, new System.Windows.Data.Binding(nameof(Opacity)) { Source = hover, Converter = new LightMap(light => light > 0 ? Visibility.Visible : Visibility.Collapsed) });
         buttons.SetBinding(UIElement.OpacityProperty, new System.Windows.Data.Binding(nameof(Opacity)) { Source = hover });
@@ -324,13 +324,23 @@ sealed partial class TerminalPanel
             buttons.Children.Clear();
             if (!asking)
             {
-                buttons.Children.Add(IconAction("cross", Strings.TerminalCloseSession, () => Ask(lit: false), ActionSize.Row, hoverTone: "Destructive"));
+                buttons.Children.Add(Quiet("cross", Strings.TerminalCloseSession, () => Ask(lit: false), "Destructive"));
                 return;
             }
 
             var tip = SessionRows.Runs(row.State) ? Strings.TerminalStopAndClose : Strings.TerminalCloseSession;
-            buttons.Children.Add(IconAction("check", tip, Close, ActionSize.Row, hoverTone: "Destructive"));
-            buttons.Children.Add(IconAction("rotate-left", Strings.Cancel, Back, ActionSize.Row));
+            buttons.Children.Add(Quiet("check", tip, Close, "Destructive"));
+            buttons.Children.Add(Quiet("rotate-left", Strings.Cancel, Back, "Ink"));
+        }
+
+        /// A button the size of the buttons of a folder: a square of 22 with a small icon.
+        private static Button Quiet(string icon, string tip, Action click, string hoverTone)
+        {
+            var button = IconAction(icon, tip, click, ActionSize.Row, hoverTone, glyph: GlyphSize.Small);
+            var face = (FrameworkElement)button.Content;
+            face.Width = 22;
+            face.Height = 22;
+            return button;
         }
 
         /// lit: asked from the menu of the row, where the mouse may already be off the row.
