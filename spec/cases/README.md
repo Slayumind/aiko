@@ -44,6 +44,7 @@ stamp, not a table (D-255).
 | `session-search/` | what the palette of sessions finds, in three groups (`SessionSearch`) |
 | `text-match/` | how the lists of the terminal match what is typed, and the quick pick of a folder for a new session (`TextMatch`) |
 | `terminal-title/` | what a session does, read from the title the terminal shows (`TerminalTitle`) |
+| `title-tabs/` | how the tabs of the title bar shrink with the window: whole names and section words, the first part of a name and icons, the first letters of a name (`TitleTabs`, `EnvironmentInitial.Letters`, D-535) |
 | `terminal-events/` | what a hook of the terminal says a session is doing (`TerminalEvent`) |
 | `terminal-copy/` | text copied out of a terminal: rows wrapped by the width joined again, the shared indent gone (`TerminalCopy`) |
 | `editor/` | what a key does in the editor under the terminal, what a send writes, the history of a command line and Tab for a path (`EditorKeys`) |
