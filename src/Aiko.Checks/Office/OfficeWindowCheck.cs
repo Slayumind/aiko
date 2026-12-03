@@ -347,7 +347,8 @@ static class OfficeWindowCheck
             problems.Add("Aiko did not come forward after the deck chip");
         }
 
-        var rocket = Find<Button>(window, b => b.ToolTip is string tip && tip == Strings.OfficeReleaseShipTip);
+        // A goal of an area is reached with the same rocket under its own tip.
+        var rocket = Find<Button>(window, b => b.ToolTip is string tip && (tip == Strings.OfficeReleaseShipTip || tip == Strings.OfficeGoalReachTip));
         if (rocket is null)
         {
             problems.Add("no ship button on a release with every criterion ticked");
