@@ -281,21 +281,21 @@ private struct SessionRowView: View {
         HStack(spacing: 0) {
             if asking {
                 OfficeAction(icon: "check", tip: SessionRows.runs(row.state) ? Strings.terminalStopAndClose : Strings.terminalCloseSession,
-                             hoverTone: Theme.destructive, size: .row) {
+                             hoverTone: Theme.destructive, size: .quiet) {
                     asking = false
                     state.onClose?(row.id)
                 }
-                OfficeAction(icon: "rotate-left", tip: Strings.cancel, size: .row) { asking = false }
+                OfficeAction(icon: "rotate-left", tip: Strings.cancel, size: .quiet) { asking = false }
             } else {
-                OfficeAction(icon: "cross", tip: Strings.terminalCloseSession, hoverTone: Theme.destructive, size: .row) {
+                OfficeAction(icon: "cross", tip: Strings.terminalCloseSession, hoverTone: Theme.destructive, size: .quiet) {
                     asking = true
                 }
             }
         }
         .padding(.leading, 8)
         // The squares are taller than the line of the name; the line keeps its height.
-        .padding(.vertical, -6)
-        .padding(.trailing, -6)
+        .padding(.vertical, -3)
+        .padding(.trailing, -3)
         .onExitCommand { asking = false }
     }
 
