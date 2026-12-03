@@ -97,6 +97,7 @@ sealed class OfficeNewDeckPanel : FloatingPanel
 
         Child = new ScrollViewer
         {
+            Style = OfficeParts.StyleOf("QuietScroll"),
             Content = body,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,

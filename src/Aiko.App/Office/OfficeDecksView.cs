@@ -20,6 +20,7 @@ sealed class OfficeDecksView : OfficeView
     private readonly ContentControl _bar = new() { Focusable = false };
     private readonly ScrollViewer _table = new()
     {
+        Style = OfficeParts.StyleOf("QuietScroll"),
         VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
         HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
         Focusable = false,

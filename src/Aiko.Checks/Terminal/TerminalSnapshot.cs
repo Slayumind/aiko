@@ -69,6 +69,10 @@ static class TerminalSnapshot
                     new SessionRow("c1", "Weapon balance", RowState.Asleep, "", seconds - 90000),
                     new SessionRow("c2", "Installer build", RowState.Stopped, "", seconds),
                 ]),
+                // "list-long": the list scrolls, so a lit row meets the scroll bar.
+                .. part == "list-long"
+                    ? new[] { new RowGroup("C:\\work\\kodiaks", "kodiaks", [.. Enumerable.Range(1, 24).Select(n => new SessionRow($"k{n}", $"Reply about the workshop {n}", RowState.Read, "", seconds))]) }
+                    : [],
             ],
             active,
             "a1",
