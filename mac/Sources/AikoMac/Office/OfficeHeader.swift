@@ -79,16 +79,19 @@ struct OfficeCrumb<Icon: View>: View {
 enum ActionSize {
     case bar
     case row
+    /// A quiet button of a list, as small as the buttons of a folder.
+    case quiet
 
     var side: CGFloat {
         switch self {
         case .bar: Theme.actionBar
         case .row: Theme.actionRow
+        case .quiet: 22
         }
     }
 }
 
-/// An action of a bar or a row: an icon of 16 in its square, in its tone. Under the mouse the
+/// An action of a bar or a row: an icon of 16 in its square (12 when quiet), in its tone. Under the mouse the
 /// square gets its ground and the icon the hover tone: Ink, or Positive for done and Destructive
 /// for delete (D-479). The tip says what it does.
 struct OfficeAction: View {
@@ -103,7 +106,7 @@ struct OfficeAction: View {
 
     var body: some View {
         Button(action: action) {
-            Glyph(icon, .medium, hovering ? hoverTone : tone)
+            Glyph(icon, size == .quiet ? .small : .medium, hovering ? hoverTone : tone)
                 .frame(width: size.side, height: size.side)
                 .background(ground.opacity(hovering ? 1 : 0))
                 .contentShape(Rectangle())
@@ -116,6 +119,6 @@ struct OfficeAction: View {
     }
 
     private var ground: Color {
-        size == .row ? Theme.hoverLayer : Theme.raised
+        size == .bar ? Theme.raised : Theme.hoverLayer
     }
 }
