@@ -101,7 +101,7 @@
   <!-- The square of an icon action: in a bar of a screen or a document, in a row of a list, and
        the width of a button of the title bar, which reaches from the top to the line. -->
   <sys:Double x:Key="ActionBar">38</sys:Double>
-  <sys:Double x:Key="ActionRow">28</sys:Double>
+  <sys:Double x:Key="ActionRow">22</sys:Double>
   <sys:Double x:Key="ActionTitle">40</sys:Double>
 
   <!-- How far from the top a question before a step for good stands: in the main window, and in a

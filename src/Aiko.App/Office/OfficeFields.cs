@@ -123,7 +123,7 @@ static class OfficeFields
         var cross = IconAction("cross", removeTip, remove, ActionSize.Row, "Destructive", "QuietText");
         cross.Opacity = 0;
         cross.VerticalAlignment = VerticalAlignment.Top;
-        cross.Margin = new Thickness(0, -4, 0, -4);
+        cross.Margin = new Thickness(0, -1, 0, -1);
 
         var line = new DockPanel { LastChildFill = true };
         DockPanel.SetDock(cross, Dock.Right);

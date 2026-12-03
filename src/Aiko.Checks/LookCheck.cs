@@ -70,22 +70,9 @@ static class LookCheck
         var terminal = new Microsoft.Terminal.Wpf.TerminalControl();
         inside.Children.Add(terminal);
         window.UpdateLayout();
-        var bar = Descendants(terminal).OfType<ScrollBar>().FirstOrDefault();
+        var bar = Tree.Walk(terminal).OfType<ScrollBar>().FirstOrDefault();
         check("the scroll bar of the terminal takes the style of the window", bar is not null && ReferenceEquals(bar.Style, thin), "");
         window.Close();
-    }
-
-    private static IEnumerable<DependencyObject> Descendants(DependencyObject parent)
-    {
-        for (var at = 0; at < VisualTreeHelper.GetChildrenCount(parent); at++)
-        {
-            var child = VisualTreeHelper.GetChild(parent, at);
-            yield return child;
-            foreach (var deeper in Descendants(child))
-            {
-                yield return deeper;
-            }
-        }
     }
 
     /// A label that goes away leaves a whole line, with no change of the frame's size to redraw it.

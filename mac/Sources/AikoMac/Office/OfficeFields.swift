@@ -231,7 +231,7 @@ struct TickRow: View {
             // The square of a row action, taken out of the height of the line: the line stays as
             // high as its text, as on Windows.
             OfficeAction(icon: "cross", tip: removeTip, hoverTone: Theme.destructive, tone: Theme.quietText, size: .row, action: remove)
-                .padding(.vertical, -4)
+                .padding(.vertical, -1)
                 .opacity(hovering ? 1 : 0)
         }
         .font(Theme.mono(Theme.textBody))

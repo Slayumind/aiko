@@ -98,14 +98,15 @@ internal static class Widgets
     /// A hand mark in a button of a row, such as the buttons of a group in the list of sessions.
     internal static Button Icon(UIElement icon) => IconAction(icon, null, null, ActionSize.Row);
 
-    /// An action of a bar or a row: an icon of the set at 16 in the square of its size, in its
-    /// tone. Under the mouse the icon takes the hover tone: Ink, or Positive for done and
-    /// Destructive for delete (D-479). The tip says what it does.
-    /// A row of settings takes the small icon (12) in its square; a bar and the Office rows the
-    /// middle one (16).
-    internal static Button IconAction(string icon, string? tip, Action click, ActionSize size = ActionSize.Bar, string hoverTone = "Ink", string tone = "Muted", GlyphSize glyph = GlyphSize.Medium)
+    /// An action of a bar or a row: an icon of the set in the square of its size, in its tone.
+    /// Under the mouse the icon takes the hover tone: Ink, or Positive for done and Destructive for
+    /// delete (D-479). The tip says what it does. The size of the square chooses the icon (D-536):
+    /// a bar takes 16, a row and the title bar 12, so a button inside a line of text is never
+    /// bigger than the buttons beside it.
+    internal static Button IconAction(string icon, string? tip, Action click, ActionSize size = ActionSize.Bar, string hoverTone = "Ink", string tone = "Muted")
     {
         var ink = new SolidColorBrush(Tone(tone));
+        var glyph = size == ActionSize.Bar ? GlyphSize.Medium : GlyphSize.Small;
         var button = IconAction(Glyph.Draw(icon, glyph, ink), tip, click, size);
         FadeOnHover(button, ink, tone, hoverTone);
         return button;

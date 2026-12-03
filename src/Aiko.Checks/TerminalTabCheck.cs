@@ -57,7 +57,7 @@ static class TerminalTabCheck
                 },
             };
 
-            var child = Descendants(terminal).OfType<HwndHost>().Select(host => host.Handle).FirstOrDefault(handle => handle != IntPtr.Zero);
+            var child = Tree.Walk(terminal).OfType<HwndHost>().Select(host => host.Handle).FirstOrDefault(handle => handle != IntPtr.Zero);
             Check("the terminal has a window of its own", child != IntPtr.Zero);
 
             PostMessage(child, KeyDown, Tab, IntPtr.Zero);
@@ -80,19 +80,6 @@ static class TerminalTabCheck
         };
         application.Run();
         return failed ? 1 : 0;
-    }
-
-    private static IEnumerable<DependencyObject> Descendants(DependencyObject parent)
-    {
-        for (var at = 0; at < System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent); at++)
-        {
-            var child = System.Windows.Media.VisualTreeHelper.GetChild(parent, at);
-            yield return child;
-            foreach (var deeper in Descendants(child))
-            {
-                yield return deeper;
-            }
-        }
     }
 
     [DllImport("user32.dll")]

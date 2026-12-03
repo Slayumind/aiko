@@ -600,7 +600,7 @@ sealed class MemoryBlock : StackPanel
     /// small icon of the set.
     private static Button IconButton(string icon, string name, string tone, Action click)
     {
-        var button = Widgets.IconAction(icon, name, click, ActionSize.Row, tone: tone, glyph: GlyphSize.Small);
+        var button = Widgets.IconAction(icon, name, click, ActionSize.Row, tone: tone);
         AutomationProperties.SetName(button, name);
         return button;
     }

@@ -127,8 +127,14 @@ public class DesignSystemTests
         NoneMatch(@"Mouse(Enter|Leave)\s*\+=\s*\([^)]*\)\s*=>\s*\{[^}]*\.Foreground\s*=", Sources("*.cs"));
         NoneMatch(@"(?s)<Style[^>]*TargetType=""Button""((?!</Style>).)*IsMouseOver""\s+Value=""True"">\s*<Setter\s+Property=""Foreground""", Sources("*.xaml"));
 
-        // A settings button with a square of its own: the squares are the tokens of IconAction.
-        NoneMatch(@"new Button\s*\{[^}]*(Width|Height)\s*=\s*\d", Sources("*.cs"));
+        // A button with a square of its own: the squares are the tokens of IconAction. A text
+        // button with a style keeps its own height.
+        NoneMatch(@"new Button\s*\{(?![^}]*Style\s*=)[^}]*\b(Width|Height)\s*=\s*\d", Sources("*.cs"), widgets);
+
+        // A button inside a row made bigger or smaller by hand: the size of the square chooses
+        // its icon (D-536), so a row never gets an icon of 16 again.
+        NoneMatch(@"\bglyph:\s*GlyphSize", Sources("*.cs"));
+        NoneMatch(@"face\.(Width|Height)\s*=", Sources("*.cs"));
         NoneMatch(@"""IconButton""", Sources("*.cs", "*.xaml"));
     }
 

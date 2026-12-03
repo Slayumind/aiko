@@ -64,7 +64,7 @@ static class OfficeSnapshot
         // AIKO_TRY_EDIT=1 on a deck opens its panel by the pencil, for a look at the deck edit.
         if (page == OfficePage.Deck && Environment.GetEnvironmentVariable("AIKO_TRY_EDIT") == "1")
         {
-            Find<Button>(frame, b => Equals(b.ToolTip, Strings.OfficeEditDeck))?.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            Tree.Find<Button>(frame, b => Equals(b.ToolTip, Strings.OfficeEditDeck))?.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
             frame.UpdateLayout();
         }
 
@@ -74,7 +74,7 @@ static class OfficeSnapshot
         if (double.TryParse(Environment.GetEnvironmentVariable("AIKO_TRY_SCROLL"), out var scroll))
         {
             watch.Restart();
-            if (Longest(frame) is { } viewer)
+            if (Tree.Walk(frame).OfType<ScrollViewer>().MaxBy(viewer => viewer.ScrollableHeight) is { } viewer)
             {
                 viewer.ScrollToVerticalOffset(scroll);
                 frame.UpdateLayout();
@@ -109,16 +109,16 @@ static class OfficeSnapshot
         frame.Measure(new Size(frame.Width, frame.Height));
         frame.Arrange(new Rect(0, 0, frame.Width, frame.Height));
         frame.UpdateLayout();
-        Find<Button>(frame, b => Equals(b.ToolTip, Strings.OfficeNewDeck))?.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        Tree.Find<Button>(frame, b => Equals(b.ToolTip, Strings.OfficeNewDeck))?.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
         frame.UpdateLayout();
         if (deck.Split('=', 2) is [_, var name])
         {
-            if (Find<TextBox>(frame, _ => true) is { } field)
+            if (Tree.Find<TextBox>(frame, _ => true) is { } field)
             {
                 field.Text = name;
             }
 
-            DependencyObject? create = Find<TextBlock>(frame, t => t.Text == Strings.Create);
+            DependencyObject? create = Tree.Find<TextBlock>(frame, t => t.Text == Strings.Create);
             while (create is not null and not Button)
             {
                 create = VisualTreeHelper.GetParent(create);
@@ -140,48 +140,13 @@ static class OfficeSnapshot
         }
 
         var by = new Vector(dx, dy);
-        var found = Find<Canvas>(frame, canvas => canvas.Tag is ColumnDrag drag && drag.Hold(id, by)) is not null
-            || Find<FrameworkElement>(frame, element => element.Tag is OfficeDeckView view && view.Hold(id, by)) is not null;
+        var found = Tree.Find<Canvas>(frame, canvas => canvas.Tag is ColumnDrag drag && drag.Hold(id, by)) is not null
+            || Tree.Find<FrameworkElement>(frame, element => element.Tag is OfficeDeckView view && view.Hold(id, by)) is not null;
         if (!found)
         {
             Log.Write($"AIKO_TRY_DRAG: no row {id} to hold");
         }
 
         frame.UpdateLayout();
-    }
-
-    private static T? Find<T>(DependencyObject root, Func<T, bool> wanted)
-        where T : DependencyObject
-    {
-        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
-        {
-            var child = VisualTreeHelper.GetChild(root, i);
-            if (child is T found && wanted(found))
-            {
-                return found;
-            }
-
-            if (Find(child, wanted) is { } deeper)
-            {
-                return deeper;
-            }
-        }
-
-        return null;
-    }
-
-    private static ScrollViewer? Longest(DependencyObject root)
-    {
-        ScrollViewer? best = root as ScrollViewer;
-        for (var i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(root); i++)
-        {
-            if (Longest(System.Windows.Media.VisualTreeHelper.GetChild(root, i)) is { } found
-                && (best is null || found.ScrollableHeight > best.ScrollableHeight))
-            {
-                best = found;
-            }
-        }
-
-        return best;
     }
 }
