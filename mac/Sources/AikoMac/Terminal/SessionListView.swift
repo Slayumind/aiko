@@ -281,13 +281,13 @@ private struct SessionRowView: View {
         HStack(spacing: 0) {
             if asking {
                 OfficeAction(icon: "check", tip: SessionRows.runs(row.state) ? Strings.terminalStopAndClose : Strings.terminalCloseSession,
-                             hoverTone: Theme.destructive, size: .quiet) {
+                             hoverTone: Theme.destructive, size: .row) {
                     asking = false
                     state.onClose?(row.id)
                 }
-                OfficeAction(icon: "rotate-left", tip: Strings.cancel, size: .quiet) { asking = false }
+                OfficeAction(icon: "rotate-left", tip: Strings.cancel, size: .row) { asking = false }
             } else {
-                OfficeAction(icon: "cross", tip: Strings.terminalCloseSession, hoverTone: Theme.destructive, size: .quiet) {
+                OfficeAction(icon: "cross", tip: Strings.terminalCloseSession, hoverTone: Theme.destructive, size: .row) {
                     asking = true
                 }
             }

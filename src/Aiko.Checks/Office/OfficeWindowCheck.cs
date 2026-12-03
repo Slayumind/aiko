@@ -146,7 +146,7 @@ static class OfficeWindowCheck
         scene.Visibility = Visibility.Visible;
         await Task.Delay(300);
 
-        var close = FindClose(releaseWindow);
+        var close = Tree.Find<Button>(releaseWindow, button => button.ToolTip as string == Strings.OfficeCardCloseTip);
         if (close is null)
         {
             problems.Add("no close button");
@@ -326,7 +326,7 @@ static class OfficeWindowCheck
             return;
         }
 
-        var chip = Find<FrameworkElement>(window, e => e.ToolTip is string tip && tip == Strings.OfficeChipDeckTip);
+        var chip = Tree.Find<FrameworkElement>(window, e => e.ToolTip is string tip && tip == Strings.OfficeChipDeckTip);
         if (chip is null)
         {
             problems.Add("no deck chip");
@@ -348,7 +348,7 @@ static class OfficeWindowCheck
         }
 
         // A goal of an area is reached with the same rocket under its own tip.
-        var rocket = Find<Button>(window, b => b.ToolTip is string tip && (tip == Strings.OfficeReleaseShipTip || tip == Strings.OfficeGoalReachTip));
+        var rocket = Tree.Find<Button>(window, b => b.ToolTip is string tip && (tip == Strings.OfficeReleaseShipTip || tip == Strings.OfficeGoalReachTip));
         if (rocket is null)
         {
             problems.Add("no ship button on a release with every criterion ticked");
@@ -368,25 +368,6 @@ static class OfficeWindowCheck
         {
             problems.Add("the window of a shipped release stays open");
         }
-    }
-
-    private static T? Find<T>(DependencyObject root, Func<T, bool> match)
-        where T : DependencyObject
-    {
-        if (root is T found && match(found))
-        {
-            return found;
-        }
-
-        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
-        {
-            if (Find(VisualTreeHelper.GetChild(root, i), match) is { } inner)
-            {
-                return inner;
-            }
-        }
-
-        return null;
     }
 
     private static string CopyOffice(string from, string to)
@@ -420,24 +401,6 @@ static class OfficeWindowCheck
     private static Window? Active() => Application.Current.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);
 
     private static void Say(string line) => Log.Write("--try-office-window: " + line);
-
-    private static Button? FindClose(DependencyObject root)
-    {
-        if (root is Button { ToolTip: string tip } button && tip == Strings.OfficeCardCloseTip)
-        {
-            return button;
-        }
-
-        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
-        {
-            if (FindClose(VisualTreeHelper.GetChild(root, i)) is { } found)
-            {
-                return found;
-            }
-        }
-
-        return null;
-    }
 
     private const int Around = 12;
 

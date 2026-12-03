@@ -158,7 +158,7 @@ enum Theme {
     /// The squares of an icon action (ActionBar, ActionRow, ActionTitle): an action of a bar, an
     /// action inside a row, and a button of the title bar, as wide as this and as high as the bar.
     static let actionBar: CGFloat = 38
-    static let actionRow: CGFloat = 28
+    static let actionRow: CGFloat = 22
     static let actionTitle: CGFloat = 40
 
     /// Only floating things get a shadow, and only this one. WPF measures the blur across the whole

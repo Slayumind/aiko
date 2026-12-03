@@ -165,7 +165,7 @@ public partial class EnvironmentPage : UserControl
             ToolTip = folder,
         };
 
-        var remove = Widgets.IconAction("cross", Strings.RemoveBinding, () => _editor.Commit(EnvironmentEdits.Unbind(_editor.Current, folder), "unbound a folder"), ActionSize.Row, glyph: GlyphSize.Small);
+        var remove = Widgets.IconAction("cross", Strings.RemoveBinding, () => _editor.Commit(EnvironmentEdits.Unbind(_editor.Current, folder), "unbound a folder"), ActionSize.Row);
         remove.VerticalAlignment = VerticalAlignment.Center;
         remove.Margin = new Thickness(8, 0, 0, 0);
 

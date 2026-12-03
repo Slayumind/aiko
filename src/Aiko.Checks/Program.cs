@@ -590,7 +590,7 @@ static class Program
         page.UpdateLayout();
 
         var ticked = !tick;
-        void Open(DependencyObject part)
+        foreach (var part in Tree.Walk(page))
         {
             if (part is RevealPanel reveal)
             {
@@ -602,14 +602,7 @@ static class Program
                 box.IsChecked = true;
                 ticked = true;
             }
-
-            for (var i = 0; i < VisualTreeHelper.GetChildrenCount(part); i++)
-            {
-                Open(VisualTreeHelper.GetChild(part, i));
-            }
         }
-
-        Open(page);
     }
 
     /// --try-pty: a command that prints for a few seconds, closed after the first output. The output

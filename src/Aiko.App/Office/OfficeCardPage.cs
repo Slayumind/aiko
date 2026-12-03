@@ -370,7 +370,7 @@ sealed class OfficeCardPage : Grid, IOfficePage
     {
         var send = IconAction("add-comment", Strings.OfficeCommentSend, SendComment, ActionSize.Row);
         send.VerticalAlignment = VerticalAlignment.Top;
-        send.Margin = new Thickness(0, -4, 0, -4);
+        send.Margin = new Thickness(0, -1, 0, -1);
         var row = new DockPanel { LastChildFill = true };
         DockPanel.SetDock(send, Dock.Right);
         row.Children.Add(send);

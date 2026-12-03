@@ -13,6 +13,7 @@ namespace Aiko.Checks;
 /// holds the list of the snapshot. The mouse comes onto the row "Меню значка" and its cross asks;
 /// leaving the row, Esc and a list drawn anew with the mouse away take the question back; only
 /// the tick closes the session. Nothing reaches other windows or the desktop.
+[System.Runtime.Versioning.SupportedOSPlatform("windows10.0.17763")]
 static class TerminalRowCloseCheck
 {
     private const string RowName = "Меню значка";
@@ -94,12 +95,12 @@ static class TerminalRowCloseCheck
 
     /// The ground of the row: the element with the menu of the row.
     private static FrameworkElement Row(DependencyObject panel) =>
-        Descendants(panel).OfType<Border>().First(border => border.ContextMenu is not null
-            && Descendants(border).OfType<TextBlock>().Any(text => text.Text == RowName));
+        Tree.Walk(panel).OfType<Border>().First(border => border.ContextMenu is not null
+            && Tree.Walk(border).OfType<TextBlock>().Any(text => text.Text == RowName));
 
     /// The button of the row with this tip that can be seen now.
     private static ButtonBase? Shown(DependencyObject row, string tip) =>
-        Descendants(row).OfType<ButtonBase>().FirstOrDefault(button => button.ToolTip as string == tip && button.IsVisible);
+        Tree.Walk(row).OfType<ButtonBase>().FirstOrDefault(button => button.ToolTip as string == tip && button.IsVisible);
 
     private static void Enter(UIElement row) =>
         row.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, 0) { RoutedEvent = Mouse.MouseEnterEvent });
@@ -109,17 +110,4 @@ static class TerminalRowCloseCheck
 
     private static void Click(ButtonBase? button) =>
         button?.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
-
-    private static IEnumerable<DependencyObject> Descendants(DependencyObject parent)
-    {
-        for (var at = 0; at < VisualTreeHelper.GetChildrenCount(parent); at++)
-        {
-            var child = VisualTreeHelper.GetChild(parent, at);
-            yield return child;
-            foreach (var deeper in Descendants(child))
-            {
-                yield return deeper;
-            }
-        }
-    }
 }

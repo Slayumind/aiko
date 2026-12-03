@@ -245,32 +245,13 @@ static class ShellCheck
     private static void Press(string tip)
     {
         var window = Application.Current.Windows.OfType<TerminalWindow>().FirstOrDefault();
-        if (window is null || Find(window, tip) is not { } button)
+        if (window is null || Tree.Find<System.Windows.Controls.Button>(window, b => b.ToolTip as string == tip && b.IsVisible) is not { } button)
         {
             Log.Write($"--try-shell: no button with the tip {tip}");
             return;
         }
 
         ((System.Windows.Automation.Provider.IInvokeProvider)new System.Windows.Automation.Peers.ButtonAutomationPeer(button).GetPattern(System.Windows.Automation.Peers.PatternInterface.Invoke)).Invoke();
-    }
-
-    private static System.Windows.Controls.Button? Find(DependencyObject parent, string tip)
-    {
-        for (var i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent); i++)
-        {
-            var child = System.Windows.Media.VisualTreeHelper.GetChild(parent, i);
-            if (child is System.Windows.Controls.Button { ToolTip: string text } button && text == tip && button.IsVisible)
-            {
-                return button;
-            }
-
-            if (Find(child, tip) is { } found)
-            {
-                return found;
-            }
-        }
-
-        return null;
     }
 
     /// The menu waits inside Windows until something is picked, so the keys are sent from a timer

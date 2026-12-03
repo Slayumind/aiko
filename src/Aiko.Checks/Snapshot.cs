@@ -44,17 +44,12 @@ static class Snapshot
     }
 
     /// A screen may have drawn its parts before it came here, with the scale of this computer.
-    private static void DrawAgain(DependencyObject part)
+    private static void DrawAgain(DependencyObject root)
     {
-        if (part is UIElement element)
+        foreach (var element in Tree.Walk(root).OfType<UIElement>())
         {
             element.InvalidateMeasure();
             element.InvalidateVisual();
-        }
-
-        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(part); i++)
-        {
-            DrawAgain(VisualTreeHelper.GetChild(part, i));
         }
     }
 

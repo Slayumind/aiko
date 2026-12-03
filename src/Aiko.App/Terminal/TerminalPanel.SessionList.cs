@@ -108,9 +108,6 @@ sealed partial class TerminalPanel
         {
             var button = Icon(Marks.Line(icon));
             button.ToolTip = tip;
-            var face = (FrameworkElement)button.Content;
-            face.Width = 22;
-            face.Height = 22;
             button.Click += (_, _) => click(button);
             // The keyboard reaches them too: a button in focus is shown.
             button.GotKeyboardFocus += (_, _) => Fade(buttons, 1);
@@ -324,23 +321,13 @@ sealed partial class TerminalPanel
             buttons.Children.Clear();
             if (!asking)
             {
-                buttons.Children.Add(Quiet("cross", Strings.TerminalCloseSession, () => Ask(lit: false), "Destructive"));
+                buttons.Children.Add(IconAction("cross", Strings.TerminalCloseSession, () => Ask(lit: false), ActionSize.Row, "Destructive"));
                 return;
             }
 
             var tip = SessionRows.Runs(row.State) ? Strings.TerminalStopAndClose : Strings.TerminalCloseSession;
-            buttons.Children.Add(Quiet("check", tip, Close, "Destructive"));
-            buttons.Children.Add(Quiet("rotate-left", Strings.Cancel, Back, "Ink"));
-        }
-
-        /// A button the size of the buttons of a folder: a square of 22 with a small icon.
-        private static Button Quiet(string icon, string tip, Action click, string hoverTone)
-        {
-            var button = IconAction(icon, tip, click, ActionSize.Row, hoverTone, glyph: GlyphSize.Small);
-            var face = (FrameworkElement)button.Content;
-            face.Width = 22;
-            face.Height = 22;
-            return button;
+            buttons.Children.Add(IconAction("check", tip, Close, ActionSize.Row, "Destructive"));
+            buttons.Children.Add(IconAction("rotate-left", Strings.Cancel, Back, ActionSize.Row));
         }
 
         /// lit: asked from the menu of the row, where the mouse may already be off the row.
