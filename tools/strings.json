@@ -3072,20 +3072,6 @@
     ]
   ],
   [
-    "TerminalTabWaitingOne",
-    [
-      "{0} waiting",
-      "{0} ждёт"
-    ]
-  ],
-  [
-    "TerminalTabWaitingMany",
-    [
-      "{0} waiting",
-      "{0} ждут"
-    ]
-  ],
-  [
     "TerminalYesterday",
     [
       "Yesterday, {0}",

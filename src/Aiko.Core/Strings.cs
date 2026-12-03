@@ -471,8 +471,6 @@ public static class Strings
             ["ShellFind"] = ("Find in the output", "Найти в выводе"),
             ["ShellFindCount"] = ("{0} of {1}", "{0} из {1}"),
             ["ShellFindNone"] = ("Nothing found", "Не нашлось"),
-            ["TerminalTabWaitingOne"] = ("{0} waiting", "{0} ждёт"),
-            ["TerminalTabWaitingMany"] = ("{0} waiting", "{0} ждут"),
             ["TerminalYesterday"] = ("Yesterday, {0}", "Вчера, {0}"),
             ["TerminalQuitTitle"] = ("Some sessions are still running", "Часть сессий ещё работает"),
             ["TerminalQuitBody"] = ("If you quit Aiko now, Claude Code and the command lines in its window stop.", "Если выйти из Aiko сейчас, Claude Code и командные строки в её окне остановятся."),
@@ -2060,12 +2058,6 @@ public static class Strings
 
     /// Nothing found
     public static string ShellFindNone => Get("ShellFindNone");
-
-    /// {0} waiting
-    public static string TerminalTabWaitingOne => Get("TerminalTabWaitingOne");
-
-    /// {0} waiting
-    public static string TerminalTabWaitingMany => Get("TerminalTabWaitingMany");
 
     /// Yesterday, {0}
     public static string TerminalYesterday => Get("TerminalYesterday");
