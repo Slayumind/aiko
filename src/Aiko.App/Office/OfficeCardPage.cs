@@ -180,9 +180,9 @@ sealed class OfficeCardPage : Grid, IOfficePage
             : open > 0 ? OffAction("check", string.Format(CultureInfo.CurrentCulture, Strings.OfficeDoneRefused, open))
             : IconAction("check", Strings.OfficeCardDoneTip, () => Do(o => OfficeCards.Done(o, _number, OfficeStore.Now)), hoverTone: "Positive"));
         actions.Children.Add(
-            card.Focus?.List == FocusList.Today ? IconAction("location-crosshairs", Strings.OfficeMenuUnfocus, () => Do(o => OfficeDay.ClearFocus(o, _number, OfficeActor.Owner)), tone: "Ink")
-            : card.Status == CardStatus.Done ? OffAction("location-crosshairs", Strings.OfficeCardFocusTip)
-            : IconAction("location-crosshairs", Strings.OfficeCardFocusTip, () => Do(o => OfficeDay.SetFocus(o, _number, FocusList.Today, OfficeActor.Owner))));
+            card.Focus?.List == FocusList.Today ? IconAction("play", Strings.OfficeMenuUnfocus, () => Do(o => OfficeDay.ClearFocus(o, _number, OfficeActor.Owner)), tone: "Ink")
+            : card.Status == CardStatus.Done ? OffAction("play", Strings.OfficeCardFocusTip)
+            : IconAction("play", Strings.OfficeCardFocusTip, () => Do(o => OfficeDay.SetFocus(o, _number, FocusList.Today, OfficeActor.Owner))));
         actions.Children.Add(IconAction("square-terminal", Strings.OfficeCardSessionTip, () => _scene.StartSession(Store, _number)));
         actions.Children.Add(IconAction("box", Strings.OfficeCardArchiveTip, Archive));
         actions.Children.Add(IconAction("trash", Strings.OfficeDelete, AskDelete, hoverTone: "Destructive"));
@@ -233,7 +233,7 @@ sealed class OfficeCardPage : Grid, IOfficePage
             }));
         }
 
-        chips.Children.Add(Chip(Strings.OfficeChipFocus, OfficeLook.FocusWord(card.Focus?.List), quiet: card.Focus is null, null, chip =>
+        chips.Children.Add(Chip(Strings.OfficeChipFocus, card.Focus is { } focus ? OfficeLook.FocusWord(focus.List) : Strings.OfficeChipNoDate, quiet: card.Focus is null, null, chip =>
         {
             var rows = new List<UIElement>
             {

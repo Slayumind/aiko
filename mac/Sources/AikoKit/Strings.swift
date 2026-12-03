@@ -499,12 +499,9 @@ public enum Strings {
         "TerminalMinimize": ("Minimize", "Свернуть"),
         "TerminalMaximize": ("Maximize", "Развернуть"),
         "TerminalRestore": ("Restore", "Восстановить"),
-        "TerminalSessionList": ("Session list · Cmd+Shift+B", "Список сессий · Cmd+Shift+B"),
         "TerminalFindConversation": ("Search sessions · Cmd+Shift+K", "Поиск сессий · Cmd+Shift+K"),
         "TerminalKeysClaude": ("Cmd+G editor · Cmd+Shift+Space voice · Cmd+Shift+K find a conversation", "Cmd+G редактор · Cmd+Shift+Space голос · Cmd+Shift+K найти разговор"),
         "TerminalKeysShell": ("# ask for a command · Cmd+Shift+F find in the output · Cmd+Shift+K find a conversation", "# подсказка команды · Cmd+Shift+F найти в выводе · Cmd+Shift+K найти разговор"),
-        "TerminalShowLimits": ("Show the limits of the environments", "Показать лимиты сред"),
-        "TerminalHideLimits": ("Hide the limits", "Скрыть лимиты"),
         "CardShortSession": ("5 h", "5 ч"),
         "CardShortWeek": ("wk", "нед"),
         "TerminalDirectOn": ("direct mode on", "прямой режим вкл"),
@@ -590,8 +587,8 @@ public enum Strings {
         "OfficeReachRefused": ("The goal is reached when every criterion is ticked. {0} left: tick them or delete them.", "Цель достигнута — когда отмечены все критерии. Осталось: {0}. Отметь их или удали."),
         "OfficeReleaseShipTip": ("Ship", "Выпустить"),
         "OfficeGoalReachTip": ("Goal reached", "Цель достигнута"),
-        "OfficeReleaseFocusTip": ("Whole release in focus for today", "Весь релиз в фокус на сегодня"),
-        "OfficeGoalFocusTip": ("Whole goal in focus for today", "Всю цель в фокус на сегодня"),
+        "OfficeReleaseFocusTip": ("Whole release for today", "Весь релиз на сегодня"),
+        "OfficeGoalFocusTip": ("Whole goal for today", "Всю цель на сегодня"),
         "OfficeReleaseSessionTip": ("Start a session for this release", "Начать сессию по релизу"),
         "OfficeGoalSessionTip": ("Start a session for this goal", "Начать сессию по цели"),
         "OfficeReleaseSessionPrompt": ("Let's work on “{0}” of the deck {1}: take its next card.", "Работаем над «{0}» колоды {1}: возьми следующую карточку."),
@@ -626,8 +623,6 @@ public enum Strings {
         "OfficeReleaseNoDeck": ("Choose a deck first.", "Сначала выбери колоду."),
         "OfficeUnlinkTip": ("Unlink from the session", "Отвязать от сессии"),
         "OfficeOpenCardTip": ("Open the card", "Открыть карточку"),
-        "OfficeCloseTip": ("Close the Office · Esc", "Закрыть Офис · Esc"),
-        "OfficeFocus": ("Focus", "Фокус"),
         "OfficeRoadmap": ("Roadmap", "Роадмап"),
         "OfficeToday": ("Today", "Сегодня"),
         "OfficeTomorrow": ("Tomorrow", "Завтра"),
@@ -644,7 +639,6 @@ public enum Strings {
         "OfficeMustOn": ("Mark as must", "Отметить «обязательно»"),
         "OfficeMustOff": ("Take off must", "Снять «обязательно»"),
         "OfficeFocusEmpty": ("Empty.", "Пусто."),
-        "OfficeCloseDayTip": ("Close the day: what is not done moves to tomorrow", "Закрыть день: несделанное уйдёт на завтра"),
         "OfficeNoRelease": ("No release", "Без релиза"),
         "OfficeTypeDebt": ("debt", "долг"),
         "OfficeTypeIdea": ("idea", "идея"),
@@ -703,26 +697,27 @@ public enum Strings {
         "OfficeGone": ("This is not in the Office any more. An agent may have moved or deleted it.", "Этого уже нет в Офисе. Похоже, его перенёс или удалил агент."),
         "OfficeShippedNoChange": ("The release is shipped and can no longer change.", "Релиз уже выпущен, его не изменить."),
         "OfficeReachedNoChange": ("The goal is reached and can no longer change.", "Цель уже достигнута, её не изменить."),
-        "OfficeDoneNoFocus": ("The card is done, so it cannot go into focus.", "Карточка уже готова, в фокус её не взять."),
+        "OfficeDoneNoFocus": ("The card is done, so it needs no date.", "Карточка уже готова, срок ей не нужен."),
         "OfficeUnread": ("Aiko could not read the Office files just now. Close what holds them and open the Office again.", "Aiko не смогла прочитать файлы Офиса. Закрой то, что их держит, и открой Офис снова."),
         "OfficePartlyWritten": ("Aiko wrote {0} but could not write {1}. Moved cards may be in both files now: look at them before the next change.", "Aiko записала {0}, а {1} — нет. Перенесённые карточки могут быть теперь в обоих файлах: проверь их перед следующим изменением."),
         "OfficeSpoiled": ("{0} of this Office is spoiled, and Aiko cannot read it. The file stays as it is and nothing changes. Fix the file, or bring back a daily copy in Settings, on the page of this environment.", "Файл {0} этого Офиса испорчен, Aiko не может его прочитать. Файл остаётся как есть, и ничего не меняется. Исправь файл или верни дневную копию в настройках, на странице этой среды."),
         "OfficeStatusBacklog": ("backlog", "бэклог"),
         "OfficeStatusTodo": ("to do", "сделать"),
         "OfficeStatusDone": ("done", "готово"),
-        "OfficeFocusNone": ("not set", "не задан"),
+        "OfficeFocusNone": ("no date", "без срока"),
         "OfficeFocusToday": ("today", "сегодня"),
         "OfficeFocusTomorrow": ("tomorrow", "завтра"),
         "OfficeFocusWeek": ("later this week", "позже на неделе"),
-        "OfficeMenuToday": ("Focus: Today", "Фокус: «Сегодня»"),
-        "OfficeMenuTomorrow": ("Focus: Tomorrow", "Фокус: «Завтра»"),
-        "OfficeMenuWeek": ("Focus: Later this week", "Фокус: «Позже на неделе»"),
-        "OfficeMenuUnfocus": ("Out of focus", "Убрать из фокуса"),
+        "OfficeMenuToday": ("For today", "На сегодня"),
+        "OfficeMenuTomorrow": ("For tomorrow", "На завтра"),
+        "OfficeMenuWeek": ("Later this week", "Позже на неделе"),
+        "OfficeMenuUnfocus": ("No date", "Без срока"),
         "OfficeMenuOpen": ("Open", "Открыть"),
         "OfficeChipStatus": ("status", "статус"),
         "OfficeChipType": ("type", "тип"),
         "OfficeChipRelease": ("release", "релиз"),
-        "OfficeChipFocus": ("focus", "фокус"),
+        "OfficeChipFocus": ("when", "срок"),
+        "OfficeChipNoDate": ("none", "нет"),
         "OfficeChipRepeat": ("repeat", "повтор"),
         "OfficeChipNoRelease": ("no release", "без релиза"),
         "OfficeChipNoGoal": ("no goal", "без цели"),
@@ -743,7 +738,7 @@ public enum Strings {
         "OfficeYesterday": ("yesterday, {0}", "вчера, {0}"),
         "OfficeCardDoneTip": ("Done", "Готово"),
         "OfficeCardUndoneTip": ("Back to To do", "Вернуть в «Сделать»"),
-        "OfficeCardFocusTip": ("Focus for today", "В фокус на сегодня"),
+        "OfficeCardFocusTip": ("For today", "На сегодня"),
         "OfficeCardSessionTip": ("Start a session for this card", "Начать сессию по карточке"),
         "OfficeCardArchiveTip": ("Archive", "В архив"),
         "OfficeDelete": ("Delete", "Удалить"),
@@ -754,8 +749,6 @@ public enum Strings {
         "OfficeInbox": ("Inbox", "Входящие"),
         "OfficeCardDescription": ("Description", "Описание"),
         "OfficeTodayAt": ("today, {0}", "сегодня, {0}"),
-        "OfficePlanDayTip": ("Plan the day with the agent", "Собрать день с агентом"),
-        "OfficePlanDayPrompt": ("Plan my day", "Собери день"),
     ]
 
     /// Uicons by Flaticon
@@ -2135,9 +2128,6 @@ public enum Strings {
     /// Restore
     public static var terminalRestore: String { Strings.get("TerminalRestore") }
 
-    /// Session list · Cmd+Shift+B
-    public static var terminalSessionList: String { Strings.get("TerminalSessionList") }
-
     /// Search sessions · Cmd+Shift+K
     public static var terminalFindConversation: String { Strings.get("TerminalFindConversation") }
 
@@ -2146,12 +2136,6 @@ public enum Strings {
 
     /// # ask for a command · Cmd+Shift+F find in the output · Cmd+Shift+K find a conversation
     public static var terminalKeysShell: String { Strings.get("TerminalKeysShell") }
-
-    /// Show the limits of the environments
-    public static var terminalShowLimits: String { Strings.get("TerminalShowLimits") }
-
-    /// Hide the limits
-    public static var terminalHideLimits: String { Strings.get("TerminalHideLimits") }
 
     /// 5 h
     public static var cardShortSession: String { Strings.get("CardShortSession") }
@@ -2408,10 +2392,10 @@ public enum Strings {
     /// Goal reached
     public static var officeGoalReachTip: String { Strings.get("OfficeGoalReachTip") }
 
-    /// Whole release in focus for today
+    /// Whole release for today
     public static var officeReleaseFocusTip: String { Strings.get("OfficeReleaseFocusTip") }
 
-    /// Whole goal in focus for today
+    /// Whole goal for today
     public static var officeGoalFocusTip: String { Strings.get("OfficeGoalFocusTip") }
 
     /// Start a session for this release
@@ -2516,12 +2500,6 @@ public enum Strings {
     /// Open the card
     public static var officeOpenCardTip: String { Strings.get("OfficeOpenCardTip") }
 
-    /// Close the Office · Esc
-    public static var officeCloseTip: String { Strings.get("OfficeCloseTip") }
-
-    /// Focus
-    public static var officeFocus: String { Strings.get("OfficeFocus") }
-
     /// Roadmap
     public static var officeRoadmap: String { Strings.get("OfficeRoadmap") }
 
@@ -2569,9 +2547,6 @@ public enum Strings {
 
     /// Empty.
     public static var officeFocusEmpty: String { Strings.get("OfficeFocusEmpty") }
-
-    /// Close the day: what is not done moves to tomorrow
-    public static var officeCloseDayTip: String { Strings.get("OfficeCloseDayTip") }
 
     /// No release
     public static var officeNoRelease: String { Strings.get("OfficeNoRelease") }
@@ -2747,7 +2722,7 @@ public enum Strings {
     /// The goal is reached and can no longer change.
     public static var officeReachedNoChange: String { Strings.get("OfficeReachedNoChange") }
 
-    /// The card is done, so it cannot go into focus.
+    /// The card is done, so it needs no date.
     public static var officeDoneNoFocus: String { Strings.get("OfficeDoneNoFocus") }
 
     /// Aiko could not read the Office files just now. Close what holds them and open the Office ...
@@ -2768,7 +2743,7 @@ public enum Strings {
     /// done
     public static var officeStatusDone: String { Strings.get("OfficeStatusDone") }
 
-    /// not set
+    /// no date
     public static var officeFocusNone: String { Strings.get("OfficeFocusNone") }
 
     /// today
@@ -2780,16 +2755,16 @@ public enum Strings {
     /// later this week
     public static var officeFocusWeek: String { Strings.get("OfficeFocusWeek") }
 
-    /// Focus: Today
+    /// For today
     public static var officeMenuToday: String { Strings.get("OfficeMenuToday") }
 
-    /// Focus: Tomorrow
+    /// For tomorrow
     public static var officeMenuTomorrow: String { Strings.get("OfficeMenuTomorrow") }
 
-    /// Focus: Later this week
+    /// Later this week
     public static var officeMenuWeek: String { Strings.get("OfficeMenuWeek") }
 
-    /// Out of focus
+    /// No date
     public static var officeMenuUnfocus: String { Strings.get("OfficeMenuUnfocus") }
 
     /// Open
@@ -2804,8 +2779,11 @@ public enum Strings {
     /// release
     public static var officeChipRelease: String { Strings.get("OfficeChipRelease") }
 
-    /// focus
+    /// when
     public static var officeChipFocus: String { Strings.get("OfficeChipFocus") }
+
+    /// none
+    public static var officeChipNoDate: String { Strings.get("OfficeChipNoDate") }
 
     /// repeat
     public static var officeChipRepeat: String { Strings.get("OfficeChipRepeat") }
@@ -2867,7 +2845,7 @@ public enum Strings {
     /// Back to To do
     public static var officeCardUndoneTip: String { Strings.get("OfficeCardUndoneTip") }
 
-    /// Focus for today
+    /// For today
     public static var officeCardFocusTip: String { Strings.get("OfficeCardFocusTip") }
 
     /// Start a session for this card
@@ -2899,10 +2877,4 @@ public enum Strings {
 
     /// today, {0}
     public static var officeTodayAt: String { Strings.get("OfficeTodayAt") }
-
-    /// Plan the day with the agent
-    public static var officePlanDayTip: String { Strings.get("OfficePlanDayTip") }
-
-    /// Plan my day
-    public static var officePlanDayPrompt: String { Strings.get("OfficePlanDayPrompt") }
 }

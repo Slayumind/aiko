@@ -69,7 +69,7 @@ struct OfficeReleasePage: View {
                         change(area) { OfficeReleases.ship($0, number, OfficeStore.now, .owner) }
                     }
                 }
-                OfficeAction(icon: "location-crosshairs", tip: area ? Strings.officeGoalFocusTip : Strings.officeReleaseFocusTip) {
+                OfficeAction(icon: "play", tip: area ? Strings.officeGoalFocusTip : Strings.officeReleaseFocusTip) {
                     change(area) { OfficeDay.focusRelease($0, number, .today, actor: .owner) }
                 }
                 OfficeAction(icon: "square-terminal", tip: area ? Strings.officeGoalSessionTip : Strings.officeReleaseSessionTip) {
