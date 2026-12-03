@@ -63,6 +63,10 @@ public sealed record RowGroup(string Folder, string Name, IReadOnlyList<SessionR
 /// The list of sessions of one environment as rows, and the count for the tab of the environment.
 public static class SessionRows
 {
+    /// Whether the program of a session with this state still runs: closing the session then
+    /// stops it, and the tick that closes it says so (D-531).
+    public static bool Runs(RowState state) => state is not (RowState.Asleep or RowState.Stopped);
+
     /// live gives the terminal of a session, or null when none was started. pinned is the Office
     /// folder of the environment: its group comes first, also with no rows (D-496).
     public static IReadOnlyList<RowGroup> For(TerminalSessions sessions, string environment, Func<string, LiveTerminal?> live, string? pinned = null) =>

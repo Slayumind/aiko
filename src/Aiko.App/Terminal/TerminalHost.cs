@@ -54,7 +54,6 @@ sealed partial class TerminalHost
 
     private TerminalSessions _sessions;
     private TerminalWindowModel _model;
-    private string? _closing;
     private bool _quitting;
 
     /// A step that stops every session waits for the person's answer: why, and what runs after a yes.
@@ -158,7 +157,8 @@ sealed partial class TerminalHost
         WireOffice();
         WireOfficeLine();
         _panel.RowPicked += Pick;
-        _panel.RowClosed += AskToClose;
+        // The row has asked already: its cross turns into a tick and a way back (D-531).
+        _panel.RowClosed += CloseSession;
         _panel.RowMoved += (id, before) =>
         {
             _sessions = _sessions.Moved(id, before);
@@ -333,7 +333,6 @@ sealed partial class TerminalHost
         }
 
         _stopping = (reason, step);
-        _closing = null;
         if (_settingsPanel is { } settings)
         {
             _settingsBeforeAsking = settings.CurrentPage;
@@ -570,25 +569,10 @@ sealed partial class TerminalHost
         return dialog.ShowDialog(_window) == true ? dialog.FolderName : null;
     }
 
-    private void AskToClose(string id)
-    {
-        if (_terminals.TryGetValue(id, out var terminal) && terminal.IsRunning)
-        {
-            _closing = id;
-            _stopping = null;
-            Draw();
-            return;
-        }
-
-        CloseSession(id);
-    }
-
     private void Answer(bool stop)
     {
-        var id = _closing;
         var stopping = _stopping;
         var settingsPage = _settingsBeforeAsking;
-        _closing = null;
         _stopping = null;
         _settingsBeforeAsking = null;
 
@@ -609,10 +593,6 @@ sealed partial class TerminalHost
             }
 
             leaving.Step();
-        }
-        else if (stop && id is not null)
-        {
-            CloseSession(id);
         }
         else if (stopping is not null && settingsPage is not null)
         {
@@ -924,9 +904,7 @@ sealed partial class TerminalHost
 
         AskView? ask = _stopping is { } stopping && StopQuestion.For(stopping.Reason) is var question
             ? new AskView(question.Title, question.Body, question.Stop, question.Keep)
-            : _closing is { } id && _sessions.Find(id) is { } closing
-                ? new AskView(string.Format(Strings.TerminalCloseTitle, closing.Name), Strings.TerminalCloseBody, Strings.TerminalStopAndClose, Strings.TerminalKeepOpen)
-                : null;
+            : null;
 
         var now = DateTimeOffset.Now;
         return new TerminalView(

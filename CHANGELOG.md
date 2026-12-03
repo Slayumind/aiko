@@ -44,6 +44,8 @@ files on your computer. Agents in your sessions read and change the same Office 
 
 ### Changed
 
+- A session closes from its row: a cross shows on hover, and a tick next to it confirms. Two
+  clicks, and a double click closes nothing.
 - The release line at the terminal counts the ticked criteria of the release, not the cards done.
 - Every icon of the window has a line of one screen pixel at 100, 125 and 150%, and tick boxes in
   the settings are text: `[x]` and `[ ]`.

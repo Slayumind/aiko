@@ -3093,20 +3093,6 @@
     ]
   ],
   [
-    "TerminalCloseTitle",
-    [
-      "Session “{0}” is still running",
-      "Сессия «{0}» ещё работает"
-    ]
-  ],
-  [
-    "TerminalCloseBody",
-    [
-      "If you close it now, the program in it stops.",
-      "Если закрыть её сейчас, программа в ней остановится."
-    ]
-  ],
-  [
     "TerminalQuitTitle",
     [
       "Some sessions are still running",
@@ -3209,13 +3195,6 @@
     [
       "Stop and close",
       "Остановить и закрыть"
-    ]
-  ],
-  [
-    "TerminalKeepOpen",
-    [
-      "Keep open",
-      "Не закрывать"
     ]
   ],
   [

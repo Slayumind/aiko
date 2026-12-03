@@ -37,7 +37,7 @@ final class TerminalState: ObservableObject {
     var onRetry: (() -> Void)?
     var onInstallPage: (() -> Void)?
 
-    /// The answer to the question before closing: true stops the program.
+    /// The answer to the question before stopping: true stops the programs.
     var onAnswer: ((Bool) -> Void)?
 
     var onEnvironment: ((String) -> Void)?

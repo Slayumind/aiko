@@ -474,8 +474,6 @@ public static class Strings
             ["TerminalTabWaitingOne"] = ("{0} waiting", "{0} ждёт"),
             ["TerminalTabWaitingMany"] = ("{0} waiting", "{0} ждут"),
             ["TerminalYesterday"] = ("Yesterday, {0}", "Вчера, {0}"),
-            ["TerminalCloseTitle"] = ("Session “{0}” is still running", "Сессия «{0}» ещё работает"),
-            ["TerminalCloseBody"] = ("If you close it now, the program in it stops.", "Если закрыть её сейчас, программа в ней остановится."),
             ["TerminalQuitTitle"] = ("Some sessions are still running", "Часть сессий ещё работает"),
             ["TerminalQuitBody"] = ("If you quit Aiko now, Claude Code and the command lines in its window stop.", "Если выйти из Aiko сейчас, Claude Code и командные строки в её окне остановятся."),
             ["TerminalStopAndQuit"] = ("Stop and quit", "Остановить и выйти"),
@@ -491,7 +489,6 @@ public static class Strings
             ["TerminalStopAndStartOver"] = ("Stop and start over", "Остановить и начать заново"),
             ["TerminalDontStartOver"] = ("Don’t start over", "Не начинать заново"),
             ["TerminalStopAndClose"] = ("Stop and close", "Остановить и закрыть"),
-            ["TerminalKeepOpen"] = ("Keep open", "Не закрывать"),
             ["TerminalMinimize"] = ("Minimize", "Свернуть"),
             ["TerminalMaximize"] = ("Maximize", "Развернуть"),
             ["TerminalRestore"] = ("Restore", "Восстановить"),
@@ -2080,12 +2077,6 @@ public static class Strings
     /// Yesterday, {0}
     public static string TerminalYesterday => Get("TerminalYesterday");
 
-    /// Session “{0}” is still running
-    public static string TerminalCloseTitle => Get("TerminalCloseTitle");
-
-    /// If you close it now, the program in it stops.
-    public static string TerminalCloseBody => Get("TerminalCloseBody");
-
     /// Some sessions are still running
     public static string TerminalQuitTitle => Get("TerminalQuitTitle");
 
@@ -2130,9 +2121,6 @@ public static class Strings
 
     /// Stop and close
     public static string TerminalStopAndClose => Get("TerminalStopAndClose");
-
-    /// Keep open
-    public static string TerminalKeepOpen => Get("TerminalKeepOpen");
 
     /// Minimize
     public static string TerminalMinimize => Get("TerminalMinimize");

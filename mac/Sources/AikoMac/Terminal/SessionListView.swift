@@ -196,12 +196,16 @@ private struct GroupHeader: View {
 }
 
 /// One session: the kind, the name and the state on top, the time or the deed under them. A double
-/// click on the name changes it in place; the menu of the row renames or closes it.
+/// click on the name changes it in place; the menu of the row renames or closes it. On hover a
+/// quiet cross takes the place of the state; a click turns it into a tick that closes and an arrow
+/// back (D-531), the twin of CloseActions in TerminalPanel.SessionList.cs.
 private struct SessionRowView: View {
     let row: SessionRow
     let chosen: Bool
     @ObservedObject var state: TerminalState
 
+    @State private var hovered = false
+    @State private var asking = false
     @State private var renaming = false
     @State private var newName = ""
     @FocusState private var fieldFocused: Bool
@@ -235,7 +239,10 @@ private struct SessionRowView: View {
                         .onTapGesture(count: 2) { startRename() }
                 }
                 Spacer(minLength: 0)
-                RowMark(state: row.state)
+                ZStack(alignment: .trailing) {
+                    RowMark(state: row.state).opacity(hovered ? 0 : 1)
+                    if hovered { closeActions }
+                }
             }
             let second = SessionListWords.secondLine(row, Date())
             if !second.isEmpty {
@@ -249,15 +256,47 @@ private struct SessionRowView: View {
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 8)
-        .modifier(HoverLayer())
+        .hoverLayer(hovered)
+        .onHoverFading { inside in
+            hovered = inside
+            // The mouse went away from the row: the question of closing is dropped.
+            if !inside { asking = false }
+        }
         .background(chosen ? Theme.raised : Color.clear)
         .padding(.vertical, 1)
         .contentShape(Rectangle())
         .onTapGesture { state.onChoose?(row.id) }
         .contextMenu {
             Button(Strings.terminalRenameSession) { startRename() }
-            Button(Strings.terminalCloseSession) { state.onClose?(row.id) }
+            Button(Strings.terminalCloseSession) {
+                hovered = true
+                asking = true
+            }
         }
+    }
+
+    /// The cross, or after a click on it the tick that closes and the arrow back. The tick stands
+    /// left of the place of the cross, so a double click lands on the arrow and closes nothing.
+    @ViewBuilder private var closeActions: some View {
+        HStack(spacing: 0) {
+            if asking {
+                OfficeAction(icon: "check", tip: SessionRows.runs(row.state) ? Strings.terminalStopAndClose : Strings.terminalCloseSession,
+                             hoverTone: Theme.destructive, size: .row) {
+                    asking = false
+                    state.onClose?(row.id)
+                }
+                OfficeAction(icon: "rotate-left", tip: Strings.cancel, size: .row) { asking = false }
+            } else {
+                OfficeAction(icon: "cross", tip: Strings.terminalCloseSession, hoverTone: Theme.destructive, size: .row) {
+                    asking = true
+                }
+            }
+        }
+        .padding(.leading, 8)
+        // The squares are taller than the line of the name; the line keeps its height.
+        .padding(.vertical, -6)
+        .padding(.trailing, -6)
+        .onExitCommand { asking = false }
     }
 
     /// What runs in the session (D-362): the mark of Claude Code or "$".

@@ -1101,6 +1101,12 @@ public class SharedCaseTests
         {
             Assert.Equal(row[3].GetString(), Camel(SessionRows.DayOf(row[0].GetInt64(), row[1].GetInt64(), row[2].GetInt32())));
         }
+
+        foreach (var row in cases.GetProperty("runs").EnumerateArray())
+        {
+            var state = Enum.Parse<RowState>(row[0].GetString()!, ignoreCase: true);
+            Assert.Equal(row[1].GetBoolean(), SessionRows.Runs(state));
+        }
     }
 
     [Fact]

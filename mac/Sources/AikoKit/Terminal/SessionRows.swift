@@ -90,6 +90,12 @@ public struct RowGroup: Sendable, Equatable {
 ///
 /// The twin of SessionRows.cs.
 public enum SessionRows {
+    /// Whether the program of a session with this state still runs: closing the session then
+    /// stops it, and the tick that closes it says so (D-531).
+    public static func runs(_ state: RowState) -> Bool {
+        state != .asleep && state != .stopped
+    }
+
     /// live gives the terminal of a session, or nil when none was started. pinned is the Office
     /// folder of the environment: its group comes first, also with no rows (D-496).
     public static func of(
