@@ -99,7 +99,7 @@ enum OfficeCheck {
 
     private static func withTheMouse(_ host: TerminalHost, deck: String, folder: String) async {
         host.openOffice()
-        check("the Office opens on the deck list", host.state.officeOpen && host.office?.place == OfficePlace(.decks))
+        check("the Office opens on the deck list", host.state.office == .decks && host.office?.place == OfficePlace(.decks))
 
         host.office?.go(OfficePlace(.deck, deck: deck))
         try? await Task.sleep(for: .seconds(1))
@@ -136,11 +136,11 @@ enum OfficeCheck {
         _ = press(host, escape: true)
         check("Esc goes back to the deck list", host.office?.place == OfficePlace(.decks))
         _ = press(host, escape: true)
-        check("Esc on the first screen goes back to the sessions", host.office == nil && !host.state.officeOpen)
+        check("Esc on the first screen goes back to the sessions", host.office == nil && host.state.office == nil)
 
-        host.toggleOffice()
-        host.toEnvironment(host.model.environment)
-        check("a pill goes back to the sessions (D-514)", host.office == nil)
+        host.openOffice()
+        host.pickEnvironment(host.model.environment)
+        check("the tab of an environment goes back to the sessions (D-514)", host.office == nil)
 
         host.openOffice()
         let before = host.office?.store.office.cards.count ?? 0

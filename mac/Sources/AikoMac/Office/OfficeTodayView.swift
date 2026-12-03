@@ -1,10 +1,10 @@
 import AikoKit
 import SwiftUI
 
-/// What Focus holds besides the Office: the row in the air, the lists kept still while it is
+/// What Today holds besides the Office: the row in the air, the lists kept still while it is
 /// there, and the load of the day with the other environment.
 @MainActor
-final class OfficeFocusModel: ObservableObject {
+final class OfficeTodayModel: ObservableObject {
     static let lists: [FocusList] = [.today, .tomorrow, .week]
 
     /// The Office folders of the other environments, read only for the count of both (D-491). The
@@ -69,10 +69,6 @@ final class OfficeFocusModel: ObservableObject {
         scene?.change { OfficeDay.setMust($0, number, must, .owner) }
     }
 
-    func closeDay() {
-        scene?.change { OfficeResult(OfficeDay.closeDay($0)) }
-    }
-
     /// Today: the cards grouped by release or goal; a group comes where its first card stands, so
     /// the order of the day stays.
     private static func today(_ office: OfficeData) -> [FocusLine] {
@@ -107,7 +103,7 @@ final class OfficeFocusModel: ObservableObject {
     }
 }
 
-/// One element of a list of Focus: the name of a group with its count, a card with its place in
+/// One element of a list of Today: the name of a group with its count, a card with its place in
 /// "later this week", or the text of an empty list.
 enum FocusLine {
     case group(Int?, String, Int)
@@ -123,15 +119,15 @@ enum FocusLine {
     }
 }
 
-/// Focus: Today is a promise, Tomorrow a forecast, later this week an intent without a day; the
-/// order there is the priority (D-484, D-492). Cards of all decks of the environment, each with the
-/// icon and colour of its deck. Over Today: done of taken against the norm of this environment, and
-/// taken in both environments against the sum of their norms (D-491). A card is moved by
-/// dragging; a click opens it; the must chip is the owner's and is set from the menu of a card. The
-/// finish flag closes the day (D-489); the terminal icon starts a session that plans the day with
-/// the agent (D-484). The twin of OfficeFocusView.cs.
-struct OfficeFocusView: View {
-    @ObservedObject var model: OfficeFocusModel
+/// Today, the section of the title bar (D-534, D-535): Today is a promise, Tomorrow a forecast,
+/// later this week an intent without a day; the order there is the priority (D-484, D-492). Cards
+/// of all decks of the environment, each with the icon and colour of its deck. Over Today: done of
+/// taken against the norm of this environment, and taken in both environments against the sum of
+/// their norms (D-491). A card is moved by dragging; a click opens it; the must chip is the owner's
+/// and is set from the menu of a card. The screen has no row of its own: its name is its tab. The
+/// twin of OfficeTodayView.cs.
+struct OfficeTodayView: View {
+    @ObservedObject var model: OfficeTodayModel
     @ObservedObject var drag: ColumnDragModel
     @ObservedObject var store: OfficeStore
 
@@ -140,12 +136,6 @@ struct OfficeFocusView: View {
         let today = OfficeStore.today
         let lines = model.lines(office)
         VStack(spacing: 0) {
-            OfficeBar {
-                OfficeCrumb(scene: model.scene, icon: { Glyph("location-crosshairs", .medium, Theme.ink) }, name: Strings.officeFocus)
-            } actions: {
-                OfficeAction(icon: "square-terminal", tip: Strings.officePlanDayTip) { model.scene?.planDay() }
-                OfficeAction(icon: "finish-flag", tip: Strings.officeCloseDayTip) { model.closeDay() }
-            }
             ShareColumns(shares: [1.2, 1, 1]) {
                 column(0, lines, office) { todayHead(office, today) }
                 column(1, lines, office) {

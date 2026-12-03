@@ -41,11 +41,8 @@ struct OfficeDecksView: View {
     var body: some View {
         VStack(spacing: 0) {
             OfficeBar {
-                OfficeTitle(text: Strings.officeDecks, count: store.office.decks.count)
+                EmptyView()
             } actions: {
-                OfficeAction(icon: "location-crosshairs", tip: Strings.officeFocus) { go(OfficePlace(.focus)) }
-                OfficeAction(icon: "flag", tip: Strings.officeRoadmap) { go(OfficePlace(.roadmap)) }
-                OfficeAction(icon: "box", tip: Strings.archiveTitle) { go(OfficePlace(.archive)) }
                 OfficeAction(icon: "plus", tip: Strings.officeNewDeck) { model.openPanel() }
             }
             if store.office.decks.isEmpty {

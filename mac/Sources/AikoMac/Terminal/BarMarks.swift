@@ -8,8 +8,6 @@ enum BarMarks {
     /// The width of every thin line, as Marks.LineWidth.
     static let lineWidth: CGFloat = 0.75
 
-    static let list = "M1.5,1.5 L12.5,1.5 L12.5,11.5 L1.5,11.5 Z M5,1.5 L5,11.5"
-    static let chevron = "M0,0 L4,4 L8,0"
     static let search = "M4.5,0.5 A4,4 0 1 1 4.49,0.5 Z M7.6,7.6 L11,11"
     static let pause = "M0.5,0.5 L0.5,9.5 M4.5,0.5 L4.5,9.5"
 
@@ -74,30 +72,5 @@ struct FilledMark: View {
             .applying(CGAffineTransform(scaleX: scale, y: scale))
             .fill(tone)
             .frame(width: box.width * scale, height: box.height * scale)
-    }
-}
-
-/// The ring of an environment in a pill or a header column, as Marks.Ring: the grey track, and the
-/// arc of the percentage over it. Nothing known yet is the track alone.
-struct RingMark: View {
-    let percent: Int?
-    let tone: LimitTone
-    var size: CGFloat = 14
-    var thickness: CGFloat = 2
-
-    var body: some View {
-        ZStack {
-            Circle()
-                .inset(by: thickness / 2)
-                .stroke(Theme.colour(RingArt.track), lineWidth: thickness)
-            if let percent, percent > 0 {
-                Circle()
-                    .inset(by: thickness / 2)
-                    .trim(from: 0, to: min(1, Double(percent) / 100))
-                    .stroke(Theme.tone(tone), style: StrokeStyle(lineWidth: thickness, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-            }
-        }
-        .frame(width: size, height: size)
     }
 }

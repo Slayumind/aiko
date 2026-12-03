@@ -1,8 +1,9 @@
 import AikoKit
 import SwiftUI
 
-/// The bar at the top of every Office screen and of the card, as in the mockups: what the screen is
-/// on the left, its actions as icons on the right (D-473), a hairline under it. The twin of
+/// The row at the top of an Office screen and of the card: what the screen holds on the left, its
+/// actions as icons on the right (D-473), a hairline under it. The name of a section is its tab in
+/// the title bar (D-535), so a row has only what the section needs; Today has none. The twin of
 /// OfficeHeader.cs: 44 high with its line, 20 inside on the left and 6 on the right. The left part
 /// takes the room the actions leave.
 struct OfficeBar<Left: View, Actions: View>: View {
@@ -28,27 +29,7 @@ struct OfficeBar<Left: View, Actions: View>: View {
     }
 }
 
-/// The name of a screen with a number after it in quiet text: "Decks 6".
-struct OfficeTitle: View {
-    let text: String
-    var count: Int?
-
-    var body: some View {
-        HStack(spacing: 8) {
-            Text(text)
-                .font(Theme.mono(Theme.textBody, weight: .medium))
-                .foregroundStyle(Theme.ink)
-            if let count {
-                Text("\(count)")
-                    .font(Theme.mono(Theme.textBody))
-                    .foregroundStyle(Theme.quietText)
-            }
-        }
-        .lineLimit(1)
-    }
-}
-
-/// "Decks / [icon] name" of a screen under the deck list. "Decks" goes back to the list.
+/// "Decks / [icon] name" of a deck. "Decks" goes back to the list.
 struct OfficeCrumb<Icon: View>: View {
     let scene: OfficeScene?
     @ViewBuilder let icon: () -> Icon
