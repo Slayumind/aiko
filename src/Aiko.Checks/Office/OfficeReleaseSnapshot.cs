@@ -27,7 +27,7 @@ static class OfficeReleaseSnapshot
 
         var environment = new AikoEnvironment("Snapshot", ["snapshot"]) { OfficeFolder = folder };
         var scene = new OfficeScene(new OfficeStore(environment, Dispatcher.CurrentDispatcher), new OfficePlace(OfficePage.Decks));
-        var page = new OfficeReleasePage(scene, number, deck, () => Log.Write($"--snapshot-office-release: no release {which}"));
+        var page = new OfficeReleasePage(scene, scene.Stores[0], number, deck, () => Log.Write($"--snapshot-office-release: no release {which}"));
         var frame = new Border { Width = width, Height = height, Child = page };
         Snapshot.Write(frame, path, scale: 1);
         scene.Leave();

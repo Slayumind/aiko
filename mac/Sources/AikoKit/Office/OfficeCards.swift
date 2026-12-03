@@ -8,7 +8,9 @@ public enum OfficeCards {
 
     /// A new deck. The decks are the frame of the Office: the agent adds one only when the owner
     /// asked for it (D-469).
-    public static func addDeck(_ office: OfficeData, _ deck: OfficeDeck, _ actor: OfficeActor) -> OfficeResult {
+    public static func addDeck(
+        _ office: OfficeData, _ deck: OfficeDeck, _ actor: OfficeActor, elsewhere: Set<String>? = nil
+    ) -> OfficeResult {
         if actor == .agent {
             return .refused(office, .ownerOnly)
         }
@@ -18,7 +20,9 @@ public enum OfficeCards {
             return .refused(office, .badCode)
         }
 
-        if office.findDeck(code) != nil {
+        // A code taken in another environment is taken too: one code means one deck in the whole
+        // Office (D-529).
+        if office.findDeck(code) != nil || elsewhere?.contains(code) == true {
             return .refused(office, .codeTaken)
         }
 

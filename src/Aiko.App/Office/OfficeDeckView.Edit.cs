@@ -38,7 +38,7 @@ sealed partial class OfficeDeckView
             return;
         }
 
-        _panel = new OfficeNewDeckPanel(Store, deck);
+        _panel = new OfficeNewDeckPanel([Store], deck);
         _panel.Closed += ClosePanel;
         _over.Children.Add(_panel);
         _over.Visibility = Visibility.Visible;

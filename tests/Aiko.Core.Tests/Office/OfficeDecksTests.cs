@@ -22,8 +22,10 @@ public class OfficeDecksTests
             };
             var name = row.GetProperty("name").GetString()!;
             var expected = row.GetProperty("code").GetString();
+            var elsewhere = row.TryGetProperty("elsewhere", out var other) ? other.EnumerateArray().Select(e => e.GetString()!).ToList() : null;
+            var made = OfficeDecks.CodeFor(office, name, elsewhere);
 
-            Assert.True(expected == OfficeDecks.CodeFor(office, name), $"{name}: {OfficeDecks.CodeFor(office, name)}, not {expected}");
+            Assert.True(expected == made, $"{name}: {made}, not {expected}");
         }
     }
 

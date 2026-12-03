@@ -569,6 +569,7 @@ public static class Strings
             ["OfficeNewDeck"] = ("New deck", "Новая колода"),
             ["OfficeNewDeckName"] = ("name", "название"),
             ["OfficeNewDeckKind"] = ("kind", "вид"),
+            ["OfficeNewDeckEnvironment"] = ("environment", "среда"),
             ["OfficeDeckProduct"] = ("Product", "Продукт"),
             ["OfficeDeckArea"] = ("Area", "Область"),
             ["OfficeNewDeckProductHint"] = ("Releases with versions: Roadmap, criteria, shipping with a tag.", "Релизы с версиями: роадмап, критерии, выпуск с тегом."),
@@ -635,6 +636,7 @@ public static class Strings
             ["OfficeFocusUntil"] = ("{0} · until {1:ddd, MMMM d}", "{0} · до {1:ddd, d MMMM}"),
             ["OfficeFocusCount"] = ("{0} of {1} done · norm {2}", "{0} из {1} готово · норма {2}"),
             ["OfficeFocusBoth"] = ("both environments: {0} of {1}", "в обеих средах {0} из {1}"),
+            ["OfficeFocusGroup"] = ("{0} of {1} · norm {2}", "{0} из {1} · норма {2}"),
             ["OfficeMust"] = ("must", "обязательно"),
             ["OfficeMustOn"] = ("Mark as must", "Отметить «обязательно»"),
             ["OfficeMustOff"] = ("Take off must", "Снять «обязательно»"),
@@ -2364,6 +2366,9 @@ public static class Strings
     /// kind
     public static string OfficeNewDeckKind => Get("OfficeNewDeckKind");
 
+    /// environment
+    public static string OfficeNewDeckEnvironment => Get("OfficeNewDeckEnvironment");
+
     /// Product
     public static string OfficeDeckProduct => Get("OfficeDeckProduct");
 
@@ -2561,6 +2566,9 @@ public static class Strings
 
     /// both environments: {0} of {1}
     public static string OfficeFocusBoth => Get("OfficeFocusBoth");
+
+    /// {0} of {1} · norm {2}
+    public static string OfficeFocusGroup => Get("OfficeFocusGroup");
 
     /// must
     public static string OfficeMust => Get("OfficeMust");

@@ -111,7 +111,7 @@ struct OfficeRuleCaseTests {
         case "tick":
             result = OfficeReleases.tick(office, int(change["release"]), int(change["criterion"]), change["done"]?.boolValue ?? false, actor)
         case "addDeck":
-            result = OfficeCards.addDeck(office, readDeck(change["deck"]), actor)
+            result = OfficeCards.addDeck(office, readDeck(change["deck"]), actor, elsewhere: change["elsewhere"]?.arrayValue.map { Set($0.compactMap(\.stringValue)) })
         case "editDeck":
             let edit = readDeck(change["change"], code: "X")
             result = OfficeCards.editDeck(office, text(change["code"]), actor) { deck in

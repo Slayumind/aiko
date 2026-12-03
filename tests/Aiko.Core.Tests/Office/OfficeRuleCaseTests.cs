@@ -132,7 +132,7 @@ public class OfficeRuleCaseTests
                 result = OfficeReleases.Tick(office, Int(change, "release"), Int(change, "criterion"), change.GetProperty("done").GetBoolean(), actor);
                 break;
             case "addDeck":
-                result = OfficeCards.AddDeck(office, ReadDeck(change.GetProperty("deck")), actor);
+                result = OfficeCards.AddDeck(office, ReadDeck(change.GetProperty("deck")), actor, change.TryGetProperty("elsewhere", out var elsewhere) ? elsewhere.EnumerateArray().Select(e => e.GetString()!).ToList() : null);
                 break;
             case "editDeck":
                 var edit = ReadDeck(change.GetProperty("change"), "X");

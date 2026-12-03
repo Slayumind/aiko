@@ -28,14 +28,14 @@ interface IOfficePage
 /// and frame line over the bar (AIKO-583), so the window refuses these commands instead.
 sealed class OfficeWindow : Window
 {
+    /// The open windows by scene, environment and what they show: each environment counts its own
+    /// cards, so card 12 of one is not card 12 of the other.
     private static readonly Dictionary<(OfficeScene Scene, string Key), OfficeWindow> Shown = [];
 
-    private readonly OfficeScene _scene;
     private readonly IOfficePage _page;
 
-    private OfficeWindow(OfficeScene scene, string key, Func<Action, FrameworkElement> page, Window owner)
+    private OfficeWindow(OfficeScene scene, OfficeStore store, string key, Func<Action, FrameworkElement> page, Window owner)
     {
-        _scene = scene;
         Owner = owner;
         Width = 640;
         Height = 680;
@@ -64,7 +64,7 @@ sealed class OfficeWindow : Window
         Title = _page.WindowTitle;
         Content = new PixelBorder { BorderBrush = Tokens.Brush("Hairline"), BorderThickness = new Thickness(1), Child = content };
 
-        scene.Store.Changed += Follow;
+        store.Changed += Follow;
         scene.Unloaded += SceneLeft;
         SourceInitialized += (_, _) =>
         {
@@ -102,36 +102,36 @@ sealed class OfficeWindow : Window
         };
         Closed += (_, _) =>
         {
-            scene.Store.Changed -= Follow;
+            store.Changed -= Follow;
             scene.Unloaded -= SceneLeft;
             Shown.Remove((scene, key));
         };
     }
 
-    /// Opens the window of a card, or brings the open one forward.
-    public static void OpenCard(OfficeScene scene, int number, Window owner)
+    /// Opens the window of a card of an environment, or brings the open one forward.
+    public static void OpenCard(OfficeScene scene, OfficeStore store, int number, Window owner)
     {
-        if (scene.Store.Office.FindCard(number) is not null)
+        if (store.Office.FindCard(number) is not null)
         {
-            Open(scene, "card:" + number, close => new OfficeCardPage(scene, number, close), owner);
+            Open(scene, store, store.Environment.Name + ":card:" + number, close => new OfficeCardPage(scene, store, number, close), owner);
         }
     }
 
     /// Opens the window of a release or a goal, or brings the open one forward.
-    public static void OpenRelease(OfficeScene scene, int number, Window owner)
+    public static void OpenRelease(OfficeScene scene, OfficeStore store, int number, Window owner)
     {
-        if (scene.Store.Office.FindRelease(number) is not null)
+        if (store.Office.FindRelease(number) is not null)
         {
-            Open(scene, "release:" + number, close => new OfficeReleasePage(scene, number, null, close), owner);
+            Open(scene, store, store.Environment.Name + ":release:" + number, close => new OfficeReleasePage(scene, store, number, null, close), owner);
         }
     }
 
     /// Opens the window of a new release in a deck, or in a deck chosen in the window when there is
     /// none yet. One new release is made at a time.
-    public static void NewRelease(OfficeScene scene, string? deck, Window owner) =>
-        Open(scene, "release:new", close => new OfficeReleasePage(scene, null, deck, close), owner);
+    public static void NewRelease(OfficeScene scene, OfficeStore store, string? deck, Window owner) =>
+        Open(scene, store, "release:new", close => new OfficeReleasePage(scene, store, null, deck, close), owner);
 
-    private static void Open(OfficeScene scene, string key, Func<Action, FrameworkElement> page, Window owner)
+    private static void Open(OfficeScene scene, OfficeStore store, string key, Func<Action, FrameworkElement> page, Window owner)
     {
         if (Shown.TryGetValue((scene, key), out var open))
         {
@@ -139,7 +139,7 @@ sealed class OfficeWindow : Window
             return;
         }
 
-        var window = new OfficeWindow(scene, key, page, owner);
+        var window = new OfficeWindow(scene, store, key, page, owner);
         Shown[(scene, key)] = window;
         window.Show();
     }

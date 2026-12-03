@@ -20,6 +20,11 @@ namespace Aiko.Checks;
 /// through its automation peer, so a game or another app on the screen gets no click. It stops when
 /// the owner cannot come to the front, as under a game in full screen. It works on its own copy of
 /// the Office folder in the out folder, because at the end it deletes the release as an agent does.
+///
+/// With [other office folder] [other card number] the scene shows two environments (D-521): the
+/// card of the other one opens in its own window beside a card of the first with the same number,
+/// and a change by an agent in the other environment reaches its window and leaves the files of the
+/// first as they were.
 static class OfficeWindowCheck
 {
     public static int Run(string[] args)
@@ -27,7 +32,7 @@ static class OfficeWindowCheck
         if (args is not [_, var folder, var releaseText, var cardText, var outFolder, ..]
             || !int.TryParse(releaseText, out var release) || !int.TryParse(cardText, out var card))
         {
-            Log.Write("--try-office-window: <office folder> <release number> <card number> <out folder>");
+            Log.Write("--try-office-window: <office folder> <release number> <card number> <out folder> [other office folder] [other card number]");
             return 1;
         }
 
@@ -36,7 +41,17 @@ static class OfficeWindowCheck
         var application = Tips.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
         var environment = new AikoEnvironment("Check", ["check"]) { OfficeFolder = folder };
         var agent = new OfficeStore(environment, Dispatcher.CurrentDispatcher);
-        var scene = new OfficeScene(new OfficeStore(environment, Dispatcher.CurrentDispatcher), new OfficePlace(OfficePage.Decks));
+        List<OfficeStore> stores = [new OfficeStore(environment, Dispatcher.CurrentDispatcher)];
+        OfficeStore? otherAgent = null;
+        var otherCard = 0;
+        if (args is [_, _, _, _, _, var otherFolder, var otherCardText, ..] && int.TryParse(otherCardText, out otherCard))
+        {
+            var other = new AikoEnvironment("Other", ["other"]) { OfficeFolder = CopyOffice(otherFolder, Path.Combine(outFolder, "office-other")) };
+            stores.Add(new OfficeStore(other, Dispatcher.CurrentDispatcher));
+            otherAgent = new OfficeStore(other, Dispatcher.CurrentDispatcher);
+        }
+
+        var scene = new OfficeScene(stores, new OfficePlace(OfficePage.Decks));
         var owner = new Window
         {
             Title = "Owner",
@@ -56,7 +71,12 @@ static class OfficeWindowCheck
             try
             {
                 await Run(scene, owner, release, card, outFolder, problems);
-                var deck = scene.Store.Office.FindRelease(release)?.Deck;
+                if (otherAgent is not null)
+                {
+                    await TwoEnvironments(scene, otherAgent, owner, card, otherCard, problems);
+                }
+
+                var deck = scene.Stores[0].Office.FindRelease(release)?.Deck;
                 await DeleteAsAgent(scene, agent, owner, release, problems);
                 await OpenDeckAndShip(scene, owner, deck, problems);
                 result = problems.Count == 0 ? 0 : 1;
@@ -88,11 +108,11 @@ static class OfficeWindowCheck
 
         // A release, then a card, then the same release again: it comes forward, and there is no
         // second window of it.
-        OfficeWindow.OpenRelease(scene, release, owner);
+        OfficeWindow.OpenRelease(scene, scene.Stores[0], release, owner);
         await Task.Delay(600);
-        OfficeWindow.OpenCard(scene, card, owner);
+        OfficeWindow.OpenCard(scene, scene.Stores[0], card, owner);
         await Task.Delay(600);
-        OfficeWindow.OpenRelease(scene, release, owner);
+        OfficeWindow.OpenRelease(scene, scene.Stores[0], release, owner);
         await Task.Delay(600);
         var windows = Opened();
         Say($"open: {windows.Count} windows, active '{Active()?.Title}'");
@@ -217,9 +237,52 @@ static class OfficeWindowCheck
 
     /// An agent in another process deletes the release on the owner's word: its window closes, and
     /// Aiko stays in front.
+    /// A card of each environment in its own window, the same number allowed: a number alone does
+    /// not name a card. An agent renames the card of the other environment; its window follows, and
+    /// the file of the first environment stays as it was.
+    private static async Task TwoEnvironments(OfficeScene scene, OfficeStore otherAgent, Window owner, int card, int otherCard, List<string> problems)
+    {
+        var first = scene.Stores[0];
+        var other = scene.Stores[1];
+        var firstFile = Path.Combine(first.Folder, "office.json");
+        var before = File.ReadAllText(firstFile);
+        OfficeWindow.OpenCard(scene, first, card, owner);
+        await Task.Delay(600);
+        OfficeWindow.OpenCard(scene, other, otherCard, owner);
+        await Task.Delay(600);
+        var windows = Opened();
+        Say($"two environments: {windows.Count} windows: {string.Join(" | ", windows.Select(w => w.Title))}");
+        if (windows.Count != 2)
+        {
+            problems.Add($"{windows.Count} windows for a card of each environment");
+        }
+
+        const string Renamed = "Renamed by the check";
+        var result = otherAgent.Change(office => OfficeCards.Edit(office, otherCard, title: Renamed));
+        await Task.Delay(1500);
+        var titles = Opened().Select(w => w.Title).ToList();
+        Say($"renamed in the other environment: done {result.Done}, windows: {string.Join(" | ", titles)}");
+        if (!result.Done || !titles.Contains(Renamed))
+        {
+            problems.Add("the window of the other environment's card did not follow the change");
+        }
+
+        if (first.Office.FindCard(card)?.Title == Renamed || File.ReadAllText(firstFile) != before)
+        {
+            problems.Add("a change in the other environment touched the first one");
+        }
+
+        foreach (var window in Opened())
+        {
+            window.Close();
+        }
+
+        await Task.Delay(300);
+    }
+
     private static async Task DeleteAsAgent(OfficeScene scene, OfficeStore agent, Window owner, int release, List<string> problems)
     {
-        OfficeWindow.OpenRelease(scene, release, owner);
+        OfficeWindow.OpenRelease(scene, scene.Stores[0], release, owner);
         await Task.Delay(600);
         if (Opened().Count != 1)
         {
@@ -251,11 +314,11 @@ static class OfficeWindowCheck
             return;
         }
 
-        var added = scene.Store.Change(office => OfficeReleases.Add(office, deck, "Ship check", "A release to ship.", ["One"], OfficeActor.Owner));
+        var added = scene.Stores[0].Change(office => OfficeReleases.Add(office, deck, "Ship check", "A release to ship.", ["One"], OfficeActor.Owner));
         var number = added.Office.Releases.Max(r => r.Number);
-        scene.Store.Change(office => OfficeReleases.Tick(office, number, 1, done: true, OfficeActor.Owner));
+        scene.Stores[0].Change(office => OfficeReleases.Tick(office, number, 1, done: true, OfficeActor.Owner));
         scene.Go(new OfficePlace(OfficePage.Decks));
-        OfficeWindow.OpenRelease(scene, number, owner);
+        OfficeWindow.OpenRelease(scene, scene.Stores[0], number, owner);
         await Task.Delay(600);
         if (Opened().FirstOrDefault() is not { } window)
         {
@@ -284,7 +347,8 @@ static class OfficeWindowCheck
             problems.Add("Aiko did not come forward after the deck chip");
         }
 
-        var rocket = Find<Button>(window, b => b.ToolTip is string tip && tip == Strings.OfficeReleaseShipTip);
+        // A goal of an area is reached with the same rocket under its own tip.
+        var rocket = Find<Button>(window, b => b.ToolTip is string tip && (tip == Strings.OfficeReleaseShipTip || tip == Strings.OfficeGoalReachTip));
         if (rocket is null)
         {
             problems.Add("no ship button on a release with every criterion ticked");
@@ -293,7 +357,7 @@ static class OfficeWindowCheck
 
         Press(rocket);
         await Task.Delay(800);
-        var shipped = scene.Store.Office.FindRelease(number) is { Shipped: true };
+        var shipped = scene.Stores[0].Office.FindRelease(number) is { Shipped: true };
         Say($"ship: shipped {shipped}, {Opened().Count} windows left");
         if (!shipped)
         {

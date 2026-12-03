@@ -109,6 +109,23 @@ static class OfficeParts
         return row;
     }
 
+    /// The name of an environment over its cards in a column, when the Office shows two (D-528), and
+    /// on the right what its group counts. lined sets the group apart by the line of a table, as in
+    /// the columns of Focus; a table, whose rows have lines of their own, needs none.
+    public static FrameworkElement EnvironmentHead(string name, FrameworkElement right, bool lined)
+    {
+        var row = new DockPanel { LastChildFill = true, Margin = new Thickness(Gutter, 10, Gutter, 3) };
+        right.Margin = new Thickness(8, 0, 0, 0);
+        DockPanel.SetDock(right, Dock.Right);
+        row.Children.Add(right);
+        var title = Widgets.Mono(name, "Muted");
+        title.TextTrimming = TextTrimming.CharacterEllipsis;
+        row.Children.Add(title);
+        return !lined
+            ? row
+            : new PixelBorder { BorderBrush = Tokens.Brush("RowLine"), BorderThickness = new Thickness(0, 1, 0, 0), Margin = new Thickness(0, 8, 0, 0), Child = row };
+    }
+
     /// The label of a section of a page (D-518): a quiet word in lower case, such as "checklist 3
     /// of 12" over the checklist. The style SectionLabel of the settings is the same.
     public static TextBlock SectionLabel(string text) => new() { Text = text, Style = StyleOf("SectionLabel"), Margin = new Thickness(0) };

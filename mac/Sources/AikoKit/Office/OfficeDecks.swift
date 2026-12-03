@@ -66,9 +66,11 @@ public enum OfficeDecks {
 
     /// A free code for a new deck, made from its name: the first letters of its words ("Code
     /// Crawler" is CC), or the first four letters of a name of one word ("Aiko" is AIKO). Russian
-    /// letters are written in Latin ones. A taken code gets a digit: CC2. Nil when the name gives
-    /// fewer than two letters or every digit is taken.
-    public static func codeFor(_ office: OfficeData, _ name: String) -> String? {
+    /// letters are written in Latin ones. A taken code gets a digit: CC2. A code is taken in this
+    /// Office and in the Offices of the other environments (elsewhere): one code means one deck in
+    /// the whole Office (D-529). Nil when the name gives fewer than two letters or every digit is
+    /// taken.
+    public static func codeFor(_ office: OfficeData, _ name: String, elsewhere: Set<String>? = nil) -> String? {
         let words = latin(name)
             .split(separator: " ")
             .map { String($0.drop { $0.isASCII && $0.isNumber }) }
@@ -85,12 +87,16 @@ public enum OfficeDecks {
             return nil
         }
 
-        if office.findDeck(code) == nil {
+        func free(_ candidate: String) -> Bool {
+            office.findDeck(candidate) == nil && elsewhere?.contains(candidate) != true
+        }
+
+        if free(code) {
             return code
         }
 
         let stem = code.count < maxCode ? code : String(code.prefix(maxCode - 1))
-        return (2...9).map { stem + String($0) }.first { office.findDeck($0) == nil }
+        return (2...9).map { stem + String($0) }.first(where: free)
     }
 
     /// The name in capital Latin letters and digits, words split by spaces.

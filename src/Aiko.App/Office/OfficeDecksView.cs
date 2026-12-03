@@ -11,8 +11,9 @@ namespace Aiko.App;
 
 /// The register of all decks, the first screen of the Office (D-475, D-476): one row per deck with
 /// its nearest release or goal, the criteria of it, the cards to do, the cards of today and the open
-/// blockers. A click on a row opens the deck. The bar has focus, the roadmap, the archive and a new
-/// deck (D-483).
+/// blockers. With two environments the decks of each stand under its name, one environment under the
+/// other, as on Focus (D-528, D-529). A click on a row opens the deck. The bar has focus, the
+/// roadmap, the archive and a new deck (D-483).
 sealed class OfficeDecksView : OfficeView
 {
     private readonly Grid _root = new() { Background = Brushes.Transparent };
@@ -50,24 +51,36 @@ sealed class OfficeDecksView : OfficeView
 
     public override void Refresh()
     {
-        var office = Store.Office;
+        var count = Scene.Stores.Sum(store => store.Office.Decks.Count);
         _bar.Content = OfficeHeader.Bar(
-            OfficeHeader.Title(Strings.OfficeDecks, office.Decks.Count),
+            OfficeHeader.Title(Strings.OfficeDecks, count),
             IconAction("location-crosshairs", Strings.OfficeFocus, () => Scene.Go(new OfficePlace(OfficePage.Focus))),
             IconAction("flag", Strings.OfficeRoadmap, () => Scene.Go(new OfficePlace(OfficePage.Roadmap))),
             IconAction("box", Strings.ArchiveTitle, () => Scene.Go(new OfficePlace(OfficePage.Archive))),
             IconAction("plus", Strings.OfficeNewDeck, OpenPanel));
 
-        _table.Content = office.Decks.Count == 0 ? OfficeParts.Empty(Strings.OfficeDecksEmpty) : Table(OfficeDecks.Register(office, OfficeStore.Today));
+        _table.Content = count == 0 ? OfficeParts.Empty(Strings.OfficeDecksEmpty) : Table();
     }
 
-    private FrameworkElement Table(IReadOnlyList<DeckRow> rows)
+    /// One head for the table, then the decks of each environment; with two, each group under the
+    /// name of its environment and the number of its decks.
+    private FrameworkElement Table()
     {
         var table = new StackPanel();
         table.Children.Add(HeadRow());
-        foreach (var row in rows)
+        foreach (var store in Scene.Stores)
         {
-            table.Children.Add(Row(row));
+            var rows = OfficeDecks.Register(store.Office, OfficeStore.Today);
+            if (Scene.Stores.Count > 1)
+            {
+                var number = Mono(Count(rows.Count), "QuietText");
+                table.Children.Add(OfficeParts.EnvironmentHead(store.Environment.Name, number, lined: false));
+            }
+
+            foreach (var row in rows)
+            {
+                table.Children.Add(Row(store, row));
+            }
         }
 
         return table;
@@ -118,7 +131,7 @@ sealed class OfficeDecksView : OfficeView
         return Lined(grid);
     }
 
-    private Button Row(DeckRow row)
+    private Button Row(OfficeStore store, DeckRow row)
     {
         var grid = Columns();
         grid.Height = 41;
@@ -171,7 +184,7 @@ sealed class OfficeDecksView : OfficeView
         button.MouseEnter += (_, _) => Fade(hover, on: true);
         button.MouseLeave += (_, _) => Fade(hover, on: false);
         var code = row.Deck.Code;
-        button.Click += (_, _) => Scene.Go(new OfficePlace(OfficePage.Deck, code));
+        button.Click += (_, _) => Scene.Go(new OfficePlace(OfficePage.Deck, code, Environment: store.Environment.Name));
         return button;
     }
 
@@ -198,7 +211,7 @@ sealed class OfficeDecksView : OfficeView
             return;
         }
 
-        _panel = new OfficeNewDeckPanel(Store);
+        _panel = new OfficeNewDeckPanel(Scene.Stores);
         _panel.Closed += ClosePanel;
         _over.Children.Add(_panel);
         _over.Visibility = Visibility.Visible;

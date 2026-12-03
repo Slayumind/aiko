@@ -24,18 +24,20 @@ enum OfficePage
     Archive,
 }
 
-/// Where the Office is: a screen, the deck of the Deck screen, and the release to show first.
-sealed record OfficePlace(OfficePage Page, string? Deck = null, int? Release = null);
+/// Where the Office is: a screen, the deck of the Deck screen with the environment it lives in, and
+/// the release to show first. A screen of all environments has no environment.
+sealed record OfficePlace(OfficePage Page, string? Deck = null, int? Release = null, string? Environment = null);
 
-/// One screen of the Office. It draws itself from the store of the scene, and draws itself again
-/// when the Office changes, by the window or by an agent.
+/// One screen of the Office. It draws itself from the stores of the scene, and draws itself again
+/// when the Office of any environment changes, by the window or by an agent.
 abstract class OfficeView
 {
     protected OfficeView(OfficeScene scene) => Scene = scene;
 
     protected OfficeScene Scene { get; }
 
-    protected OfficeStore Store => Scene.Store;
+    /// The store of the environment of the place: the one of the deck on the Deck screen.
+    protected OfficeStore Store => Scene.StoreOf(Scene.Place.Environment);
 
     public abstract FrameworkElement Root { get; }
 
@@ -44,9 +46,10 @@ abstract class OfficeView
 }
 
 /// The Office inside the terminal window, on the place of the list and the terminal, as the
-/// settings are (D-468). It shows the Office of the environment whose pill is chosen. The way back is
-/// the lit Office button, a pill or Esc. Over every screen stands one line when the files are
-/// in trouble (OfficeStore.Trouble): the screens do not each say it.
+/// settings are (D-468). It shows the Offices of all environments at once (D-521): one store per
+/// environment, in the order of the settings, each with its own files. The way back is the lit Office
+/// button, a pill or Esc. Over every screen stands one line when the files are in trouble
+/// (OfficeStore.Trouble): the screens do not each say it.
 sealed class OfficeScene : Border
 {
     private readonly Stack<OfficePlace> _back = new();
@@ -59,20 +62,34 @@ sealed class OfficeScene : Border
     private string? _said;
 
     public OfficeScene(OfficeStore store, OfficePlace? place = null)
+        : this([store], place)
     {
-        Store = store;
+    }
+
+    public OfficeScene(IReadOnlyList<OfficeStore> stores, OfficePlace? place = null)
+    {
+        if (stores.Count == 0)
+        {
+            throw new ArgumentException("The Office needs at least one environment.", nameof(stores));
+        }
+
+        Stores = stores;
         Background = Tokens.Brush("Background");
         Focusable = true;
         FocusVisualStyle = null;
         DockPanel.SetDock(_trouble, Dock.Top);
         _frame.Children.Add(_trouble);
         Child = _frame;
-        Store.Changed += () =>
+        foreach (var store in Stores)
         {
-            _view?.Refresh();
-            ShowTrouble();
-        };
-        Store.Watch();
+            store.Changed += () =>
+            {
+                _view?.Refresh();
+                ShowTrouble();
+            };
+            store.Watch();
+        }
+
         Place = place ?? new OfficePlace(OfficePage.Decks);
         ShowPlace();
         PreviewMouseDown += (_, e) =>
@@ -86,17 +103,23 @@ sealed class OfficeScene : Border
         };
     }
 
-    public OfficeStore Store { get; }
+    /// The stores of all environments, the first environment of the settings first.
+    public IReadOnlyList<OfficeStore> Stores { get; }
+
+    /// The store of an environment by its name, or the first one for a name it does not know.
+    public OfficeStore StoreOf(string? environment) =>
+        Stores.FirstOrDefault(store => store.Environment.Name == environment) ?? Stores[0];
 
     public OfficePlace Place { get; private set; }
 
     public bool CanGoBack => _back.Count > 0;
 
-    /// A card is to be opened in its own window (D-479).
-    public event Action<int>? CardAsked;
+    /// A card of an environment is to be opened in its own window (D-479). A number alone does not
+    /// name a card: each environment counts its own.
+    public event Action<OfficeStore, int>? CardAsked;
 
     /// A session is to be started for a card: in the folder of its deck, on its release (D-481, D-497).
-    public event Action<int>? SessionAsked;
+    public event Action<OfficeStore, int>? SessionAsked;
 
     public void Go(OfficePlace place)
     {
@@ -120,25 +143,25 @@ sealed class OfficeScene : Border
         }
     }
 
-    public void OpenCard(int number) => CardAsked?.Invoke(number);
+    public void OpenCard(OfficeStore store, int number) => CardAsked?.Invoke(store, number);
 
-    public void StartSession(int number) => SessionAsked?.Invoke(number);
+    public void StartSession(OfficeStore store, int number) => SessionAsked?.Invoke(store, number);
 
     /// A release or a goal is to be opened in its own window (D-515).
-    public event Action<int>? ReleaseAsked;
+    public event Action<OfficeStore, int>? ReleaseAsked;
 
     /// The window of a new release is to open, in this deck or in one chosen in the window.
-    public event Action<string?>? NewReleaseAsked;
+    public event Action<OfficeStore, string?>? NewReleaseAsked;
 
     /// A session is to be started for a release: in the folder of its deck, with the agent told to
     /// take its next card.
-    public event Action<int>? ReleaseSessionAsked;
+    public event Action<OfficeStore, int>? ReleaseSessionAsked;
 
-    public void OpenRelease(int number) => ReleaseAsked?.Invoke(number);
+    public void OpenRelease(OfficeStore store, int number) => ReleaseAsked?.Invoke(store, number);
 
-    public void NewRelease(string? deck) => NewReleaseAsked?.Invoke(deck);
+    public void NewRelease(OfficeStore store, string? deck) => NewReleaseAsked?.Invoke(store, deck);
 
-    public void StartReleaseSession(int number) => ReleaseSessionAsked?.Invoke(number);
+    public void StartReleaseSession(OfficeStore store, int number) => ReleaseSessionAsked?.Invoke(store, number);
 
     /// A session in the Office folder is to start with "plan the day": the agent reads both
     /// environments and proposes the day with its tool (D-469, D-484).
@@ -148,23 +171,29 @@ sealed class OfficeScene : Border
 
     /// One change by the person on a screen without a place of its own for words (Focus, the
     /// roadmap, the archive): a refusal is said in the line over the screen until the next change.
-    public OfficeResult Change(Func<OfficeData, OfficeResult> change)
+    public OfficeResult Change(OfficeStore store, Func<OfficeData, OfficeResult> change)
     {
-        var result = Store.Change(change);
+        var result = store.Change(change);
         Say(OfficeLook.Refusal(result));
         return result;
     }
 
     /// The same for a change that moves cards between the Office and its archive.
-    public OfficeBookResult ChangeBook(Func<OfficeBook, OfficeBookResult> change)
+    public OfficeBookResult ChangeBook(OfficeStore store, Func<OfficeBook, OfficeBookResult> change)
     {
-        var result = Store.ChangeBook(change);
+        var result = store.ChangeBook(change);
         Say(OfficeLook.Refusal(result));
         return result;
     }
 
-    /// The scene goes off screen: the watch of the folder goes with it.
-    public void Leave() => Store.Dispose();
+    /// The scene goes off screen: the watch of every folder goes with it.
+    public void Leave()
+    {
+        foreach (var store in Stores)
+        {
+            store.Dispose();
+        }
+    }
 
     private void Say(string? words)
     {
@@ -199,10 +228,13 @@ sealed class OfficeScene : Border
 
     /// The words of the trouble in the colour of waiting, the page gutter on both sides, a
     /// hairline under them. Gone when the files are well again. Without trouble the line says the
-    /// refusal of the last change, if a screen gave one.
+    /// refusal of the last change, if a screen gave one. With two environments the trouble names the
+    /// one whose files it is about.
     private void ShowTrouble()
     {
-        if ((Store.Trouble ?? _said) is not { } words)
+        var troubled = Stores.FirstOrDefault(store => store.Trouble is not null);
+        var trouble = troubled is null ? null : Stores.Count > 1 ? troubled.Environment.Name + ": " + troubled.Trouble : troubled.Trouble;
+        if ((trouble ?? _said) is not { } words)
         {
             _trouble.Visibility = Visibility.Collapsed;
             _trouble.Child = null;

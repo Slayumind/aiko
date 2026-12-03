@@ -9,16 +9,19 @@ using static Aiko.App.Widgets;
 
 namespace Aiko.App;
 
-/// The panel "New deck" over the register of decks (D-500, D-508): a name, the kind Product or Area
-/// with its hint (D-471), one of the 52 deck icons and one of the 13 deck colours. The code of the
-/// deck is made from the name by the core; a refusal is said in words under the name.
+/// The panel "New deck" over the register of decks (D-500, D-508): a name, the environment the deck
+/// lives in when the Office shows two (D-529), the kind Product or Area with its hint (D-471), one of
+/// the 52 deck icons and one of the 13 deck colours. The code of the deck is made from the name by
+/// the core, free in every environment; a refusal is said in words under the name.
 ///
 /// The same panel edits a deck that is there. Its code stays: the numbers of its cards are made with
 /// it. A product that becomes an area shows its releases as goals, and back.
 sealed class OfficeNewDeckPanel : FloatingPanel
 {
-    private readonly OfficeStore _store;
+    private readonly IReadOnlyList<OfficeStore> _stores;
     private readonly OfficeDeck? _editing;
+    private readonly StackPanel _environments = new() { Orientation = Orientation.Horizontal };
+    private OfficeStore _store;
     private readonly TextBox _name = new();
     private readonly TextBlock _problem = Text("", "TextSmall", "Caution", FontWeights.Normal);
     private readonly TextBlock _hint = Text("", "TextSmall", "QuietText", FontWeights.Normal);
@@ -29,13 +32,16 @@ sealed class OfficeNewDeckPanel : FloatingPanel
     private string _icon = "modules";
     private string _color;
 
-    public OfficeNewDeckPanel(OfficeStore store, OfficeDeck? editing = null)
+    /// stores: the environments a new deck may go to, the first one chosen. A deck that is edited
+    /// stays in its own: give its store alone.
+    public OfficeNewDeckPanel(IReadOnlyList<OfficeStore> stores, OfficeDeck? editing = null)
     {
-        _store = store;
+        _stores = stores;
+        _store = stores[0];
         _editing = editing;
 
         // A new deck takes the first colour no deck has yet, so decks stay apart from the start.
-        var used = store.Office.Decks.Select(d => d.Color).ToHashSet();
+        var used = stores.SelectMany(store => store.Office.Decks).Select(d => d.Color).ToHashSet();
         _color = OfficeDecks.Colors.FirstOrDefault(c => !used.Contains(c)) ?? OfficeDecks.Colors[0];
         if (editing is not null)
         {
@@ -73,14 +79,14 @@ sealed class OfficeNewDeckPanel : FloatingPanel
             code.Margin = new Thickness(0, 6, 0, 0);
             body.Children.Add(code);
         }
-        body.Children.Add(Label(Strings.OfficeNewDeckKind));
-        body.Children.Add(new PixelBorder
+        if (editing is null && stores.Count > 1)
         {
-            BorderBrush = Tokens.Brush("Hairline"),
-            BorderThickness = new Thickness(1),
-            HorizontalAlignment = HorizontalAlignment.Left,
-            Child = _kinds,
-        });
+            body.Children.Add(Label(Strings.OfficeNewDeckEnvironment));
+            body.Children.Add(Switch(_environments));
+        }
+
+        body.Children.Add(Label(Strings.OfficeNewDeckKind));
+        body.Children.Add(Switch(_kinds));
         body.Children.Add(_hint);
         body.Children.Add(Label(Strings.OfficeNewDeckIcon));
         body.Children.Add(_icons);
@@ -111,6 +117,7 @@ sealed class OfficeNewDeckPanel : FloatingPanel
             }
         };
 
+        DrawEnvironments();
         DrawKinds();
         DrawIcons();
         DrawColors();
@@ -130,11 +137,12 @@ sealed class OfficeNewDeckPanel : FloatingPanel
         }
 
         var name = _name.Text.Trim();
-        var code = name.Length == 0 ? "" : OfficeDecks.CodeFor(_store.Office, name) ?? "";
+        var elsewhere = _stores.Where(store => store != _store).SelectMany(store => store.Office.Decks.Select(d => d.Code)).ToHashSet(StringComparer.Ordinal);
+        var code = name.Length == 0 ? "" : OfficeDecks.CodeFor(_store.Office, name, elsewhere) ?? "";
         var deck = new OfficeDeck { Code = code, Name = name, Kind = _kind, Icon = _icon, Color = _color };
         var result = name.Length == 0
             ? OfficeResult.Refused(_store.Office, OfficeRefusal.EmptyTitle)
-            : _store.Change(office => OfficeCards.AddDeck(office, deck, OfficeActor.Owner));
+            : _store.Change(office => OfficeCards.AddDeck(office, deck, OfficeActor.Owner, elsewhere));
         if (result.Done)
         {
             Closed?.Invoke();
@@ -190,29 +198,53 @@ sealed class OfficeNewDeckPanel : FloatingPanel
         return row;
     }
 
+    /// A switch of parts in a hairline, as Product or Area is.
+    private static PixelBorder Switch(Panel parts) => new()
+    {
+        BorderBrush = Tokens.Brush("Hairline"),
+        BorderThickness = new Thickness(1),
+        HorizontalAlignment = HorizontalAlignment.Left,
+        Child = parts,
+    };
+
+    /// The environments by their names, the chosen one lit.
+    private void DrawEnvironments()
+    {
+        _environments.Children.Clear();
+        foreach (var store in _stores)
+        {
+            _environments.Children.Add(SwitchPart(store.Environment.Name, store == _store, () =>
+            {
+                _store = store;
+                DrawEnvironments();
+            }));
+        }
+    }
+
     /// Product or Area, a switch of two parts; the hint under it says what the kind has.
     private void DrawKinds()
     {
         _kinds.Children.Clear();
-        _kinds.Children.Add(KindPart(DeckKind.Product, Strings.OfficeDeckProduct));
-        _kinds.Children.Add(KindPart(DeckKind.Area, Strings.OfficeDeckArea));
+        _kinds.Children.Add(SwitchPart(Strings.OfficeDeckProduct, _kind == DeckKind.Product, () => PickKind(DeckKind.Product)));
+        _kinds.Children.Add(SwitchPart(Strings.OfficeDeckArea, _kind == DeckKind.Area, () => PickKind(DeckKind.Area)));
         _hint.Text = _kind == DeckKind.Product ? Strings.OfficeNewDeckProductHint : Strings.OfficeNewDeckAreaHint;
     }
 
-    private Button KindPart(DeckKind kind, string text)
+    private void PickKind(DeckKind kind)
     {
-        var on = kind == _kind;
+        _kind = kind;
+        DrawKinds();
+    }
+
+    private static Button SwitchPart(string text, bool on, Action pick)
+    {
         var face = new Border
         {
             Background = on ? Tokens.Brush("Raised") : Brushes.Transparent,
             Padding = new Thickness(14, 3, 14, 3),
             Child = Text(text, "TextBody", on ? "Ink" : "QuietText", FontWeights.Normal),
         };
-        return Choice(face, () =>
-        {
-            _kind = kind;
-            DrawKinds();
-        });
+        return Choice(face, pick);
     }
 
     private void DrawIcons()

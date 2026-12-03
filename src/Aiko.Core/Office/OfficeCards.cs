@@ -9,7 +9,7 @@ public static partial class OfficeCards
 {
     /// A new deck. The decks are the frame of the Office: the agent adds one only when the owner
     /// asked for it (D-469).
-    public static OfficeResult AddDeck(OfficeData office, OfficeDeck deck, OfficeActor actor)
+    public static OfficeResult AddDeck(OfficeData office, OfficeDeck deck, OfficeActor actor, IReadOnlyCollection<string>? elsewhere = null)
     {
         if (actor == OfficeActor.Agent)
         {
@@ -22,7 +22,9 @@ public static partial class OfficeCards
             return OfficeResult.Refused(office, OfficeRefusal.BadCode);
         }
 
-        if (office.FindDeck(code) is not null)
+        // A code taken in another environment is taken too: one code means one deck in the whole
+        // Office (D-529).
+        if (office.FindDeck(code) is not null || elsewhere?.Contains(code) == true)
         {
             return OfficeResult.Refused(office, OfficeRefusal.CodeTaken);
         }

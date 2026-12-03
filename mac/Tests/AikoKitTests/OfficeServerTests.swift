@@ -419,6 +419,21 @@ struct OfficeServerTests {
         #expect(!reply.changed)
     }
 
+    /// One code is one deck in the whole Office (D-529): a code of the other environment is taken.
+    @Test
+    func deckAddSkipsAndRefusesACodeOfTheOtherEnvironment() {
+        var work = OfficeData()
+        work.decks = [OfficeDeck(code: "SP", name: "Small Projects")]
+        let other = DayPlanOffice("work", work, here: false)
+
+        let made = Self.call("office_deck_add", #"{"name":"Small Projects","ownerAsked":true}"#, other: other)
+        let given = Self.call("office_deck_add", #"{"name":"Clocks","code":"SP","ownerAsked":true}"#, other: other)
+
+        #expect(made.book.office.decks.last?.code == "SP2")
+        #expect(Self.isError(given))
+        #expect(Self.text(given).hasPrefix("Refused: this deck code is taken."), "\(Self.text(given))")
+    }
+
     @Test
     func deckEditChangesOnlyWhatItIsGivenAndKeepsTheCode() {
         let reply = Self.call("office_deck_edit", #"{"deck":"aiko","kind":"area","color":"olive","ownerAsked":true}"#)

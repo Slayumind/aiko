@@ -1,5 +1,5 @@
 {
-  "comment": "The decks are the frame of the Office: the agent adds a deck or changes one only when the owner asked for it in so many words (actor AgentOnRequest); without that the change is refused as OwnerOnly and nothing changes (D-469). The owner does it in the window. An edit keeps the code of the deck and its cards, whatever code the change gives. These cases are in the form of office-day.",
+  "comment": "The decks are the frame of the Office: the agent adds a deck or changes one only when the owner asked for it in so many words (actor AgentOnRequest); without that the change is refused as OwnerOnly and nothing changes (D-469). The owner does it in the window. An edit keeps the code of the deck and its cards, whatever code the change gives. These cases are in the form of office-day. A code is one deck in the whole Office: a code taken in another environment (elsewhere) is taken here too (D-529).",
   "cases": [
     {
       "name": "the agent does not add a deck on its own",
@@ -74,6 +74,32 @@
           }
         ]
       }
+    },
+    {
+      "name": "a code taken in the other environment is taken",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [],
+        "releases": []
+      },
+      "do": {
+        "op": "addDeck",
+        "deck": {
+          "code": "KL",
+          "name": "Kodiaks"
+        },
+        "actor": "Owner",
+        "elsewhere": [
+          "KL",
+          "SP"
+        ]
+      },
+      "refusal": "CodeTaken"
     },
     {
       "name": "the agent does not change a deck on its own",

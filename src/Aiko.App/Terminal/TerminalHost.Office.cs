@@ -11,28 +11,26 @@ sealed partial class TerminalHost
 
     public bool OfficeOpen => _officeScene is not null;
 
-    /// Opens the Office of the chosen environment at a place, or moves the open one there. The
+    /// Opens the Office of all environments at a place, or moves the open one there (D-521). The
     /// settings close: one scene stands on the place of the terminal at a time.
     public void OpenOffice(OfficePlace? place = null)
     {
         CloseSettings();
-        if (Environment() is not { OfficeFolder: not null } environment)
-        {
-            return;
-        }
-
-        if (_officeScene is { } open && open.Store.Environment.Name == environment.Name)
+        if (_officeScene is { } open)
         {
             if (place is not null)
             {
                 open.Go(place);
             }
         }
+        else if (NewOffice(place) is { } scene)
+        {
+            _officeScene = scene;
+            _panel.ShowOffice(_officeScene);
+        }
         else
         {
-            _officeScene?.Leave();
-            _officeScene = NewOffice(environment, place ?? _officeScene?.Place);
-            _panel.ShowOffice(_officeScene);
+            return;
         }
 
         Show();
@@ -89,17 +87,28 @@ sealed partial class TerminalHost
         };
     }
 
-    private OfficeScene NewOffice(Aiko.Core.AikoEnvironment environment, OfficePlace? place)
+    /// The Office of every environment that has an Office folder, in the order of the settings, or
+    /// null when none has.
+    private OfficeScene? NewOffice(OfficePlace? place)
     {
-        var scene = new OfficeScene(new OfficeStore(environment, _window.Dispatcher), place);
-        scene.CardAsked += number => OfficeWindow.OpenCard(scene, number, _window);
-        scene.SessionAsked += number => StartForCard(scene.Store, number);
-        scene.ReleaseAsked += number => OfficeWindow.OpenRelease(scene, number, _window);
-        scene.NewReleaseAsked += deck => OfficeWindow.NewRelease(scene, deck, _window);
-        scene.ReleaseSessionAsked += number => StartForRelease(scene.Store, number);
+        var stores = _settings.Environments
+            .Where(environment => environment.OfficeFolder is not null)
+            .Select(environment => new OfficeStore(environment, _window.Dispatcher))
+            .ToList();
+        if (stores.Count == 0)
+        {
+            return null;
+        }
+
+        var scene = new OfficeScene(stores, place);
+        scene.CardAsked += (store, number) => OfficeWindow.OpenCard(scene, store, number, _window);
+        scene.SessionAsked += StartForCard;
+        scene.ReleaseAsked += (store, number) => OfficeWindow.OpenRelease(scene, store, number, _window);
+        scene.NewReleaseAsked += (store, deck) => OfficeWindow.NewRelease(scene, store, deck, _window);
+        scene.ReleaseSessionAsked += StartForRelease;
         scene.PlanDayAsked += () =>
         {
-            var folder = scene.Store.Folder;
+            var folder = (scene.Stores.FirstOrDefault(store => store.Environment.Name == Environment()?.Name) ?? scene.Stores[0]).Folder;
             CloseOffice();
             StartIn(folder, SessionKind.Claude, Aiko.Core.Strings.OfficePlanDayPrompt);
         };
@@ -117,7 +126,7 @@ sealed partial class TerminalHost
 
         var folder = store.Office.FindDeck(card.Deck)?.Folders.FirstOrDefault() ?? store.Folder;
         CloseOffice();
-        LinkNew(StartIn(folder, SessionKind.Claude, ""), (office, session) => OfficeSessions.LinkToCard(office, session, number, OfficeStore.Now));
+        LinkNew(store, StartIn(folder, SessionKind.Claude, ""), (office, session) => OfficeSessions.LinkToCard(office, session, number, OfficeStore.Now));
     }
 
     /// A session for a release starts where a session for its cards would, and its first message
@@ -133,6 +142,6 @@ sealed partial class TerminalHost
         var folder = deck?.Folders.FirstOrDefault() ?? store.Folder;
         var prompt = string.Format(System.Globalization.CultureInfo.CurrentCulture, Aiko.Core.Strings.OfficeReleaseSessionPrompt, release.Name, deck?.Code ?? release.Deck);
         CloseOffice();
-        LinkNew(StartIn(folder, SessionKind.Claude, prompt), (office, session) => OfficeSessions.LinkToRelease(office, session, number, OfficeStore.Now));
+        LinkNew(store, StartIn(folder, SessionKind.Claude, prompt), (office, session) => OfficeSessions.LinkToRelease(office, session, number, OfficeStore.Now));
     }
 }

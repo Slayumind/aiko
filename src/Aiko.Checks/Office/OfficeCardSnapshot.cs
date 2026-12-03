@@ -25,7 +25,7 @@ static class OfficeCardSnapshot
 
         var environment = new AikoEnvironment("Snapshot", ["snapshot"]) { OfficeFolder = folder };
         var scene = new OfficeScene(new OfficeStore(environment, Dispatcher.CurrentDispatcher), new OfficePlace(OfficePage.Decks));
-        var page = new OfficeCardPage(scene, number, () => Log.Write($"--snapshot-office-card: no card {number}"));
+        var page = new OfficeCardPage(scene, scene.Stores[0], number, () => Log.Write($"--snapshot-office-card: no card {number}"));
         var frame = new Border { Width = width, Height = height, Child = page };
         Snapshot.Write(frame, path, scale: 1);
         scene.Leave();

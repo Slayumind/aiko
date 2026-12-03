@@ -38,6 +38,9 @@ files on your computer. Agents in your sessions read and change the same Office 
   the list of folders. Aiko copies it once a day and keeps 30 days of copies; restore any of them
   from the settings. Archived cards go to a separate archive, where you bring them back or delete
   them.
+- **Both environments in one Office.** Focus, the roadmap, the decks and the archive show your
+  personal and your work environment at once, one under the other, each with its own norm of the
+  day. A new deck asks which environment it goes to.
 
 ### Changed
 
