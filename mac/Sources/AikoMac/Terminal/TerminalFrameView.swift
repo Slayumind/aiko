@@ -85,8 +85,9 @@ struct OfficeLineLabel: View {
                 .onHoverFading { overName = $0 }
                 .onTapGesture(perform: open)
                 .tip(line.release != nil ? Strings.format(Strings.officeOpenRelease, line.name) : Strings.officeOpenCardTip)
-            if line.release != nil {
-                Text(" · " + Strings.format(Strings.officeTerminalProgress, line.done, line.all))
+            // Criteria ticked of all (D-530); a release without criteria shows only its name.
+            if line.release != nil, line.all > 0 {
+                Text(" · " + Strings.format(Strings.officeOf, line.done, line.all))
                     .foregroundStyle(Theme.quietText)
                     .lineLimit(1)
             }

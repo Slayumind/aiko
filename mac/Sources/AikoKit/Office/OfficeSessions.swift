@@ -93,9 +93,9 @@ public enum OfficeSessions {
             .first
     }
 
-    /// What the terminal of a session says on the right of its top line (D-497, D-498): the release
-    /// or goal with how many of its cards are done, or the title of a card without a release. Nil
-    /// when the session is not linked, or what it was linked to is gone.
+    /// What the terminal of a session says on the right of its top line (D-497, D-498, D-530): the
+    /// release or goal with how many of its criteria are ticked, or the title of a card without a
+    /// release. Nil when the session is not linked, or what it was linked to is gone.
     public static func line(_ office: OfficeData, _ session: String) -> SessionLine? {
         guard let link = of(office, session) else {
             return nil
@@ -106,8 +106,8 @@ public enum OfficeSessions {
                 return nil
             }
 
-            let (done, all) = OfficeReleases.progress(office, number)
-            return SessionLine(release.deck, number, nil, release.name, done, all)
+            let done = release.criteria.filter(\.done).count
+            return SessionLine(release.deck, number, nil, release.name, done, release.criteria.count)
         }
 
         guard let card = link.card, let found = office.findCard(card) else {

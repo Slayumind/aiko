@@ -78,9 +78,9 @@ public static class OfficeSessions
             .ThenBy(c => c.Position)
             .FirstOrDefault();
 
-    /// What the terminal of a session says on the right of its top line (D-497, D-498): the release
-    /// or goal with how many of its cards are done, or the title of a card without a release. Null
-    /// when the session is not linked, or what it was linked to is gone.
+    /// What the terminal of a session says on the right of its top line (D-497, D-498, D-530): the
+    /// release or goal with how many of its criteria are ticked, or the title of a card without a
+    /// release. Null when the session is not linked, or what it was linked to is gone.
     public static SessionLine? Line(OfficeData office, string session)
     {
         if (Of(office, session) is not { } link)
@@ -95,8 +95,7 @@ public static class OfficeSessions
                 return null;
             }
 
-            var (done, all) = OfficeReleases.Progress(office, number);
-            return new SessionLine(release.Deck, number, null, release.Name, done, all);
+            return new SessionLine(release.Deck, number, null, release.Name, release.Criteria.Count(c => c.Done), release.Criteria.Count);
         }
 
         return link.Card is { } card && office.FindCard(card) is { } found

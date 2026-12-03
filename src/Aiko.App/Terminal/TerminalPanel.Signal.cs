@@ -76,9 +76,10 @@ sealed partial class TerminalPanel
         };
         label.Children.Add(name);
 
-        if (line.Release is not null)
+        // Criteria ticked of all (D-530); a release without criteria shows only its name.
+        if (line.Release is not null && line.All > 0)
         {
-            var progress = Widgets.Text(" · " + string.Format(CultureInfo.CurrentCulture, Strings.OfficeTerminalProgress, line.Done, line.All), "TextBody", "QuietText", FontWeights.Normal);
+            var progress = Widgets.Text(" · " + string.Format(CultureInfo.CurrentCulture, Strings.OfficeOf, line.Done, line.All), "TextBody", "QuietText", FontWeights.Normal);
             label.Children.Add(progress);
         }
 
