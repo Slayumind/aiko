@@ -220,7 +220,21 @@ sealed class OfficeArchiveView : OfficeView
         {
             _scroll = e.OriginalSource as ScrollViewer ?? _scroll;
             StickMonth(e.VerticalOffset);
+            FollowBar(head);
         }));
+    }
+
+    /// The scroll bar has a column of its own beside the rows, so the titles of the columns and the
+    /// month that stays on top give it the same room: their columns stay over the columns of the rows.
+    private void FollowBar(FrameworkElement head)
+    {
+        // The width from the style: the bar may not be arranged yet when the list first scrolls.
+        var bar = _scroll is { ComputedVerticalScrollBarVisibility: Visibility.Visible }
+            && _scroll.Template?.FindName("PART_VerticalScrollBar", _scroll) is FrameworkElement shown
+            ? shown.Width + shown.Margin.Left + shown.Margin.Right
+            : 0;
+        head.Margin = new Thickness(0, 0, bar, 0);
+        _stuck.Margin = new Thickness(0, 0, bar, 0);
     }
 
     /// Fills the table from the archives of every environment, the search and the deck filter.

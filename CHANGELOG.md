@@ -48,6 +48,10 @@ files on your computer. Agents in your sessions read and change the same Office 
 - Every icon of the window has a line of one screen pixel at 100, 125 and 150%, and tick boxes in
   the settings are text: `[x]` and `[ ]`.
 
+### Fixed
+
+- A lit row in a list no longer runs under the scroll bar: the bar has its own room beside the rows.
+
 ## [0.6.0] - 2026-11-19
 
 Aiko gets a window. Claude Code and the command line run in it, on Windows and macOS, grouped by
