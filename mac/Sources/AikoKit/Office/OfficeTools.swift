@@ -198,7 +198,7 @@ public enum OfficeTools {
             } else if let list = parseList(key) {
                 cards = cards.filter { $0.focus?.list == list }
             } else {
-                return fail(input, "Unknown focus \(focus). Use today, tomorrow, week or any.")
+                return fail(input, "Unknown day \(focus). Use today, tomorrow, week or any.")
             }
         }
 
@@ -558,7 +558,7 @@ public enum OfficeTools {
 
         let text = OfficeLines()
         if !done.isEmpty {
-            text.append(list.map { "Put into \(OfficeWords.list($0)): " } ?? "Taken out of focus: ")
+            text.append(list.map { "Put into \(OfficeWords.list($0)): " } ?? "Date taken away: ")
                 .append(done.joined(separator: ", "))
                 .line(".")
         }

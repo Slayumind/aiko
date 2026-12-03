@@ -204,7 +204,7 @@ public class OfficePluginTests
         var text = OfficeBridge.StartText(office, "home", OfficeBridge.FolderIn("""{"cwd":"C:\\Users\\someone\\projects\\aiko\\src"}"""));
 
         Assert.Contains("do we work from the Office or on something new?", text);
-        Assert.Contains("This folder is the deck AIKO · Aiko. Its focus for today: AIKO-2 Second.", text);
+        Assert.Contains("This folder is the deck AIKO · Aiko. Its cards for today: AIKO-2 Second.", text);
         Assert.Contains("ownerAsked: true", text);
         Assert.Contains("Only the owner ships a release.", text);
     }
@@ -214,7 +214,7 @@ public class OfficePluginTests
     {
         var office = OfficeServerTests.Sample();
 
-        Assert.Contains("Its focus for today is empty", OfficeBridge.StartText(office, "home", @"C:\Users\someone\projects\aiko"));
+        Assert.Contains("Nothing in it is for today", OfficeBridge.StartText(office, "home", @"C:\Users\someone\projects\aiko"));
         Assert.Contains("This folder belongs to no deck.", OfficeBridge.StartText(office, "home", @"C:\Temp"));
     }
 

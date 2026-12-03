@@ -103,13 +103,13 @@ public enum OfficeBridge {
 
         let today = OfficeDay.list(office, .today).filter { $0.deck == deck.code && $0.status != .done }
         if today.isEmpty {
-            return "This folder is the deck \(deck.code) · \(deck.name). Its focus for today is empty: if the owner works from the Office, ask what to take into it."
+            return "This folder is the deck \(deck.code) · \(deck.name). Nothing in it is for today: if the owner works from the Office, ask what to take for today."
         }
 
         let cards = today.prefix(startCards)
             .map { "\(OfficeRefs.of($0)) \($0.title)\($0.focus!.must ? " (must)" : "")" }
             .joined(separator: "; ")
         let more = today.count > startCards ? " and \(today.count - startCards) more" : ""
-        return "This folder is the deck \(deck.code) · \(deck.name). Its focus for today: \(cards)\(more). Offer these as the work from the Office."
+        return "This folder is the deck \(deck.code) · \(deck.name). Its cards for today: \(cards)\(more). Offer these as the work from the Office."
     }
 }

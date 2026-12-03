@@ -79,7 +79,7 @@ public static class OfficeWords
 
         if (card.Focus is { } focus)
         {
-            text.Line($"Focus: {List(focus.List)}{(focus.Must ? ", must (the owner's mark)" : "")}");
+            text.Line($"Date: {List(focus.List)}{(focus.Must ? ", must (the owner's mark)" : "")}");
         }
 
         if (card.Repeat != CardRepeat.None)
@@ -215,7 +215,7 @@ public static class OfficeWords
         OfficeRefusal.OtherDeck => "Refused: the release belongs to another deck than the card.",
         OfficeRefusal.Shipped => "Refused: this release is shipped or this goal reached. It takes no changes.",
         OfficeRefusal.BlockLoop => "Refused: a blocker that blocks other cards keeps its type.",
-        OfficeRefusal.DoneCard => "Refused: a done card does not go into focus.",
+        OfficeRefusal.DoneCard => "Refused: a done card needs no date.",
         OfficeRefusal.TakenBySession => $"Refused: another session works on {what ?? "this card"} now. Take another card.",
         OfficeRefusal.BadCode => "Refused: a deck code is 2 to 6 Latin letters or digits, a letter first.",
         OfficeRefusal.CodeTaken => "Refused: this deck code is taken.",

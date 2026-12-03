@@ -207,7 +207,7 @@ struct OfficePluginTests {
             office, "home", OfficeBridge.folderIn(#"{"cwd":"C:\\Users\\someone\\projects\\aiko\\src"}"#))
 
         #expect(text.contains("do we work from the Office or on something new?"))
-        #expect(text.contains("This folder is the deck AIKO · Aiko. Its focus for today: AIKO-2 Second."))
+        #expect(text.contains("This folder is the deck AIKO · Aiko. Its cards for today: AIKO-2 Second."))
         #expect(text.contains("ownerAsked: true"))
         #expect(text.contains("Only the owner ships a release."))
     }
@@ -216,7 +216,7 @@ struct OfficePluginTests {
     func theStartAsksWhatToTakeWhenTheFocusIsEmptyOrTheFolderHasNoDeck() {
         let office = OfficeServerTests.sample()
 
-        #expect(OfficeBridge.startText(office, "home", #"C:\Users\someone\projects\aiko"#).contains("Its focus for today is empty"))
+        #expect(OfficeBridge.startText(office, "home", #"C:\Users\someone\projects\aiko"#).contains("Nothing in it is for today"))
         #expect(OfficeBridge.startText(office, "home", #"C:\Temp"#).contains("This folder belongs to no deck."))
     }
 

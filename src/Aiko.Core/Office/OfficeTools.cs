@@ -192,7 +192,7 @@ public static class OfficeTools
             }
             else
             {
-                return Fail(input, $"Unknown focus {focus}. Use today, tomorrow, week or any.");
+                return Fail(input, $"Unknown day {focus}. Use today, tomorrow, week or any.");
             }
         }
 
@@ -618,7 +618,7 @@ public static class OfficeTools
         var text = new StringBuilder();
         if (done.Count > 0)
         {
-            text.Append(list is { } l ? $"Put into {OfficeWords.List(l)}: " : "Taken out of focus: ").Append(string.Join(", ", done)).Line(".");
+            text.Append(list is { } l ? $"Put into {OfficeWords.List(l)}: " : "Date taken away: ").Append(string.Join(", ", done)).Line(".");
         }
 
         foreach (var problem in problems)
