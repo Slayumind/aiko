@@ -153,8 +153,9 @@ sealed partial class TerminalPanel
     /// The list is drawn anew on every change of a session, so the row under the mouse is a new
     /// element each time. Starting dark, its hover came in again and the row blinked. So the area
     /// remembers that the mouse is over it, and its new copy starts lit; if the mouse left in the
-    /// meantime, the light fades. mayFade says whether the light may go when the mouse leaves.
-    private void KeepLit(FrameworkElement area, UIElement light, string key, Func<bool>? mayFade = null)
+    /// meantime, the light fades. mayFade says whether the light may go when the mouse leaves;
+    /// faded runs each time the light goes.
+    private void KeepLit(FrameworkElement area, UIElement light, string key, Func<bool>? mayFade = null, Action? faded = null)
     {
         if (_lit == key)
         {
@@ -164,6 +165,7 @@ sealed partial class TerminalPanel
                 if (!area.IsMouseOver && (mayFade?.Invoke() ?? true))
                 {
                     Fade(light, 0);
+                    faded?.Invoke();
                     if (_lit == key)
                     {
                         _lit = null;
@@ -193,12 +195,21 @@ sealed partial class TerminalPanel
             if (mayFade?.Invoke() ?? true)
             {
                 Fade(light, 0);
+                faded?.Invoke();
             }
         };
     }
 
     private static void Fade(UIElement element, double to) =>
         element.BeginAnimation(OpacityProperty, Motion.To(to, Motion.Or0(Motion.Hover), Motion.Standard));
+
+    /// For the snapshot: the row of this session drawn as if under the mouse, with its cross or,
+    /// asking, with the tick and the arrow back. Takes effect on the next Show.
+    internal void LightRowForSnapshot(string id, bool asking)
+    {
+        _lit = "row:" + id;
+        _confirming = asking ? id : null;
+    }
 
     /// For the snapshot: the buttons of the first group shown, and the hover of its first button.
     internal void ShowGroupHoverForSnapshot()
@@ -228,6 +239,7 @@ sealed partial class TerminalPanel
         };
 
         var hover = new Border { Background = Tokens.Brush("HoverLayer"), Opacity = 0 };
+        var actions = CloseActions(row, top, hover);
         var face = new Grid();
         face.Children.Add(hover);
         face.Children.Add(new Border { Padding = new Thickness(18, 8, 18, 8), Child = lines });
@@ -238,9 +250,11 @@ sealed partial class TerminalPanel
             Background = selected ? Tokens.Brush("Raised") : Brushes.Transparent,
             Cursor = Cursors.Hand,
             Child = face,
-            ContextMenu = RowMenu(row.Id, () => Rename(row, top, name)),
+            ContextMenu = RowMenu(() => Rename(row, top, name), () => actions.Ask(lit: true)),
         };
-        KeepLit(back, hover, "row:" + row.Id);
+        // The light of the row goes, so the question of closing goes with it: the mouse left the
+        // row, or was gone when the list was drawn anew.
+        KeepLit(back, hover, "row:" + row.Id, faded: actions.Back);
         _drag.Watch(back, row.Id, folder, () => RowLines(row, now, whole: true).Lines);
         back.MouseLeftButtonUp += (_, _) =>
         {
@@ -254,6 +268,113 @@ sealed partial class TerminalPanel
             RowPicked?.Invoke(row.Id);
         };
         return back;
+    }
+
+    /// The session whose row asks now whether to close it. The list is drawn anew on every change
+    /// of a session, so the question is kept here and the new row asks it again.
+    private string? _confirming;
+
+    /// Takes back the question of closing, for Esc: the list is drawn anew without it.
+    private Action? _dropQuestion;
+
+    /// The close of a row (D-531): on hover a quiet cross takes the place of the state mark, and a
+    /// click on it turns it into a tick that closes and an arrow that keeps the session. The tick
+    /// stands left of the place of the cross, so a double click lands on the arrow and closes
+    /// nothing. The buttons show while the row is lit: they follow the light of the row.
+    private RowClose CloseActions(SessionRow row, DockPanel top, Border hover)
+    {
+        var mark = (FrameworkElement)top.Children[0];
+        top.Children.Remove(mark);
+        var buttons = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Center,
+            // The squares are taller than the line of the name; the line keeps its height.
+            Margin = new Thickness(8, -6, -6, -6),
+        };
+        buttons.SetBinding(UIElement.VisibilityProperty, new System.Windows.Data.Binding(nameof(Opacity)) { Source = hover, Converter = new LightMap(light => light > 0 ? Visibility.Visible : Visibility.Collapsed) });
+        buttons.SetBinding(UIElement.OpacityProperty, new System.Windows.Data.Binding(nameof(Opacity)) { Source = hover });
+        mark.SetBinding(UIElement.OpacityProperty, new System.Windows.Data.Binding(nameof(Opacity)) { Source = hover, Converter = new LightMap(light => 1 - light) });
+
+        var end = new Grid { Children = { mark, buttons } };
+        DockPanel.SetDock(end, Dock.Right);
+        top.Children.Insert(0, end);
+
+        var close = new RowClose(this, row, hover, buttons);
+        close.Show(_confirming == row.Id);
+        return close;
+    }
+
+    /// Esc takes back the question of closing while the keys are with the window, not the terminal.
+    private void DropQuestionOnEsc(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape && _dropQuestion is { } drop)
+        {
+            e.Handled = true;
+            drop();
+        }
+    }
+
+    /// The buttons of one row and what they do: the cross, then the tick and the arrow back.
+    private sealed class RowClose(TerminalPanel panel, SessionRow row, Border hover, StackPanel buttons)
+    {
+        public void Show(bool asking)
+        {
+            buttons.Children.Clear();
+            if (!asking)
+            {
+                buttons.Children.Add(IconAction("cross", Strings.TerminalCloseSession, () => Ask(lit: false), ActionSize.Row, hoverTone: "Destructive"));
+                return;
+            }
+
+            var tip = SessionRows.Runs(row.State) ? Strings.TerminalStopAndClose : Strings.TerminalCloseSession;
+            buttons.Children.Add(IconAction("check", tip, Close, ActionSize.Row, hoverTone: "Destructive"));
+            buttons.Children.Add(IconAction("rotate-left", Strings.Cancel, Back, ActionSize.Row));
+        }
+
+        /// lit: asked from the menu of the row, where the mouse may already be off the row.
+        public void Ask(bool lit)
+        {
+            panel._confirming = row.Id;
+            panel._dropQuestion = Back;
+            if (lit)
+            {
+                panel._lit = "row:" + row.Id;
+                hover.BeginAnimation(OpacityProperty, null);
+                hover.Opacity = 1;
+            }
+
+            Show(asking: true);
+        }
+
+        public void Back()
+        {
+            if (panel._confirming != row.Id)
+            {
+                return;
+            }
+
+            panel._confirming = null;
+            panel._dropQuestion = null;
+            Show(asking: false);
+        }
+
+        private void Close()
+        {
+            panel._confirming = null;
+            panel._dropQuestion = null;
+            panel.RowClosed?.Invoke(row.Id);
+        }
+    }
+
+    /// A light of a row turned into another value: the buttons show while the row is lit, and
+    /// the state mark gives way to them.
+    private sealed class LightMap(Func<double, object> map) : System.Windows.Data.IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => map((double)value);
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
     }
 
     /// What a row says: the kind, the name and the state on top, the time or the deed under them.
@@ -297,14 +418,14 @@ sealed partial class TerminalPanel
         return (lines, top, name);
     }
 
-    private ContextMenu RowMenu(string id, Action rename)
+    private ContextMenu RowMenu(Action rename, Action close)
     {
         var name = new MenuItem { Header = Strings.TerminalRenameSession };
         name.Click += (_, _) => rename();
-        var close = new MenuItem { Header = Strings.TerminalCloseSession };
-        close.Click += (_, _) => RowClosed?.Invoke(id);
+        var closing = new MenuItem { Header = Strings.TerminalCloseSession };
+        closing.Click += (_, _) => close();
         // A menu set on an element is not in its tree, so the styles of the panel are handed to it.
-        var menu = new ContextMenu { Items = { name, close }, Style = (Style)FindResource(typeof(ContextMenu)) };
+        var menu = new ContextMenu { Items = { name, closing }, Style = (Style)FindResource(typeof(ContextMenu)) };
         menu.Resources[typeof(MenuItem)] = FindResource(typeof(MenuItem));
         return menu;
     }

@@ -386,6 +386,13 @@ static class Program
             return;
         }
 
+        // Whether closing a session from its row takes two clicks: --try-row-close <report>
+        if (args is ["--try-row-close", var rowCloseReport, ..])
+        {
+            Environment.Exit(TerminalRowCloseCheck.Run(rowCloseReport));
+            return;
+        }
+
         // Whether Tab in a terminal reaches the program before WPF: --try-tab <report>
         if (args is ["--try-tab", var tabReport, ..])
         {

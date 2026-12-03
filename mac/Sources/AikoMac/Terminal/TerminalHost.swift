@@ -44,9 +44,6 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     /// Why a session has no terminal, until it is started again (D-421).
     var problems: [String: StartProblem] = [:]
 
-    /// The running session the person asked to close: the question stands until it is answered.
-    var closing: String?
-
     /// A step that stops sessions waits for the person's answer (D-351): why, and what to do
     /// with the answer.
     var stopping: (reason: StopReason, answer: (Bool) -> Void)?
@@ -351,16 +348,12 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         focusOpenTerminal()
     }
 
-    /// What stands in place of the terminal: the question before closing first, then the empty
+    /// What stands in place of the terminal: the question before stopping first, then the empty
     /// environment, then why the chosen session has no terminal (D-421).
     func stageMessage() -> StageMessage {
         if let stopping {
             let question = StopQuestion.of(stopping.reason)
             return .ask(title: question.title, body: question.body, stop: question.stop, keep: question.keep)
-        }
-        if let id = closing, let session = sessions.find(id) {
-            return .ask(title: Strings.format(Strings.terminalCloseTitle, session.name), body: Strings.terminalCloseBody,
-                        stop: Strings.terminalStopAndClose, keep: Strings.terminalKeepOpen)
         }
         guard model.view(sessions) == .terminal, let session = model.session(sessions) else {
             return .noSessions(environment: model.environment)

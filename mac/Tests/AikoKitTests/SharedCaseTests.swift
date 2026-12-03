@@ -1073,6 +1073,13 @@ struct SharedCaseTests {
                 parts[0].int64Value ?? 0, parts[1].int64Value ?? 0, offsetMinutes: Int(parts[2].int64Value ?? 0))
             #expect(String(describing: day) == parts[3].stringValue, "\(row.toJsonString(escaping: .relaxed))")
         }
+
+        let states: [RowState] = [.working, .waiting, .done, .read, .asleep, .stopped]
+        for row in cases["runs"]?.arrayValue ?? [] {
+            let parts = row.arrayValue ?? []
+            let state = states.first { String(describing: $0) == parts[0].stringValue }
+            #expect(state.map(SessionRows.runs) == parts[1].boolValue, "\(row.toJsonString(escaping: .relaxed))")
+        }
     }
 
     @Test

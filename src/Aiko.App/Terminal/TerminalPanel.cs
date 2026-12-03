@@ -173,6 +173,7 @@ sealed partial class TerminalPanel : UserControl
         FontFamily = Tokens.Mono;
         Focusable = false;
         PreviewMouseDown += EndRenameOnPressAway;
+        PreviewKeyDown += DropQuestionOnEsc;
 
         // Every scroll bar of the window is the thin one of the settings: the list, the feed and
         // the field.
@@ -449,6 +450,9 @@ sealed partial class TerminalPanel : UserControl
         _maximizeIcon.Data = Geometry.Parse(maximized ? "M0,2.5 L7.5,2.5 L7.5,10 L0,10 Z M2.5,2.5 L2.5,0 L10,0 L10,7.5 L7.5,7.5" : "M0,0 L10,0 L10,10 L0,10 Z");
         _maximize.ToolTip = maximized ? Strings.TerminalRestore : Strings.TerminalMaximize;
     }
+
+    /// What the panel shows now, for a check that draws it anew as a change of a session does.
+    internal TerminalView? ShownView => _view;
 
     public void Show(TerminalView view)
     {

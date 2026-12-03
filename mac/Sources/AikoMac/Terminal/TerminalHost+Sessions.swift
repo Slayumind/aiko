@@ -9,7 +9,8 @@ extension TerminalHost {
 
     func wireSessionActions() {
         state.onRename = { [weak self] id, name in self?.rename(id, name) }
-        state.onClose = { [weak self] id in self?.askToClose(id) }
+        // The row has asked already: its cross turns into a tick and a way back (D-531).
+        state.onClose = { [weak self] id in self?.closeSession(id) }
         state.onAnswer = { [weak self] stop in self?.answer(stop) }
         state.onOpenFolder = { folder in Self.openFolder(folder) }
         state.onRetry = { [weak self] in self?.retry() }
@@ -26,22 +27,9 @@ extension TerminalHost {
         draw()
     }
 
-    /// A session that still runs asks first; one that does not leaves at once.
-    func askToClose(_ id: String) {
-        if let terminal = terminals[id], terminal.process.running {
-            closing = id
-            stopping = nil
-            draw()
-            return
-        }
-        closeSession(id)
-    }
-
     func answer(_ stop: Bool) {
-        let id = closing
         let asked = stopping
         let page = settingsBeforeAsking
-        closing = nil
         stopping = nil
         settingsBeforeAsking = nil
         if let asked {
@@ -49,8 +37,6 @@ extension TerminalHost {
             if !stop {
                 if let page { openSettings(at: page) } else { draw() }
             }
-        } else if stop, let id {
-            closeSession(id)
         } else {
             draw()
         }
@@ -64,7 +50,6 @@ extension TerminalHost {
     /// forward with the question, and the answer says whether Aiko quits.
     func askToStop(_ reason: StopReason, _ answer: @escaping (Bool) -> Void) {
         stopping = (reason, answer)
-        closing = nil
         closeOffice()
         if let open = settings {
             settingsBeforeAsking = open.page

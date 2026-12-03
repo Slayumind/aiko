@@ -90,6 +90,13 @@ static class TerminalSnapshot
             "frame-card" => view with { OfficeLine = new OfficeLineView(new Aiko.Core.Office.SessionLine("AIKO", null, 380, "Не вставлять подсказки при тишине в диктовке", 0, 0), deck) },
             _ => view,
         };
+        // "row-close" and "row-ask": the row "Меню значка" under the mouse, with the cross or with
+        // the tick and the arrow back (D-531).
+        if (part is "row-close" or "row-ask")
+        {
+            panel.LightRowForSnapshot("a3", asking: part == "row-ask");
+        }
+
         panel.Show(view);
         panel.ShowGroupHoverForSnapshot();
         if (part?.StartsWith("frame", StringComparison.Ordinal) == true)
