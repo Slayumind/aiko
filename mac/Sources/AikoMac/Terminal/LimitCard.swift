@@ -28,7 +28,7 @@ struct LimitsPopView: View {
             LimitCardView(item: pop.item, width: pop.width, signal: pop.signal, percent: pop.percent) { environment in
                 state.onSignIn?(environment)
             }
-            .padding(.top, 4)
+            // It stands on the line under the bar, with no gap (D-541).
             .padding(.trailing, 12)
             .padding(.bottom, 12)
             .onHover { inside in state.onLimitsHover?(inside) }

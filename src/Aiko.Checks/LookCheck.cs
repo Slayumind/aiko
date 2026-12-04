@@ -37,6 +37,7 @@ static class LookCheck
         CheckIslandHeights(Check);
         CheckCrispLines(Check);
         CheckRuleThickness(Check);
+        CheckTitleEdge(Check);
         CheckFrameTitle(Check);
         CheckGhost(Check, Path.ChangeExtension(reportPath, ".ghost.png"));
 
@@ -206,6 +207,39 @@ static class LookCheck
             var lit = Enumerable.Range(0, height).Count(y => column[(y * 4) + 1] > 8);
             var soft = Enumerable.Range(0, height).Count(y => column[(y * 4) + 1] is > 8 and < 247);
             check($"ten rules are ten pixels at {scale * 100:0}%", lit == 10 && soft == 0, $"{lit} lit, {soft} blurred");
+        }
+    }
+
+    /// The cut between the environments and the Office has no room of its own: the ground of a
+    /// chosen tab touches it, at 100, 125 and 150% (D-541). It had 8 units on each side, so the
+    /// ground of Today stopped short of it.
+    private static void CheckTitleEdge(Action<string, bool, string> check)
+    {
+        foreach (var scale in new[] { 1.0, 1.25, 1.5 })
+        {
+            var panel = TerminalSnapshot.Window("office");
+            VisualTreeHelper.SetRootDpi(panel, new DpiScale(scale, scale));
+            panel.Measure(new Size(1000, 300));
+            panel.Arrange(new Rect(0, 0, 1000, 300));
+            panel.UpdateLayout();
+
+            var width = (int)Math.Ceiling(1000 * scale);
+            var bitmap = new RenderTargetBitmap(width, (int)Math.Ceiling(60 * scale), 96 * scale, 96 * scale, PixelFormats.Pbgra32);
+            bitmap.Render(panel);
+            byte[] Row(double y)
+            {
+                var row = new byte[width * 4];
+                bitmap.CopyPixels(new Int32Rect(0, (int)(y * scale), width, 1), row, width * 4, 0);
+                return row;
+            }
+
+            var rows = new[] { Row(4), Row(20), Row(36) };
+            int Green(int x) => rows[1][(x * 4) + 1];
+
+            // The cut is the one line that runs down the whole bar; Today, after it, is lit.
+            var cut = Enumerable.Range(1, width - 2).FirstOrDefault(x => rows.All(row => row[(x * 4) + 1] > 0x30));
+            var after = cut > 0 ? Green(cut + 1) : 0;
+            check($"the chosen tab touches the cut at {scale * 100:0}%", cut > 0 && after is >= 0x20 and <= 0x30, $"cut {cut}, then {after:x2}");
         }
     }
 

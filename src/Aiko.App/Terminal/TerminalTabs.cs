@@ -191,8 +191,13 @@ sealed class TerminalTabs
             return;
         }
 
-        var x = tab.TranslatePoint(new Point(0, 0), Root).X;
-        var width = tab.ActualWidth - tab.Margin.Right;
+        // The edges go out to whole pixels: at 150% a tab may start in the middle of a pixel, and
+        // a half lit pixel stood between the ground and the cut as a thin dark seam (D-541).
+        var scale = VisualTreeHelper.GetDpi(Root).DpiScaleX;
+        var left = tab.TranslatePoint(new Point(0, 0), Root).X;
+        var right = left + tab.ActualWidth - tab.Margin.Right;
+        var x = Math.Floor((left * scale) + 1e-6) / scale;
+        var width = (Math.Ceiling((right * scale) - 1e-6) / scale) - x;
         if (!slide || !Motion.IsOn || _back.Opacity == 0)
         {
             // A redraw while the background slides lets the slide finish.

@@ -46,9 +46,9 @@ static class TerminalTitleTabsCheck
             Check("a section asks for its screen of the Office", sections is [OfficePage.Today, OfficePage.Archive]);
 
             Enter(wide.EnvironmentTabForCheck(Other));
-            await Task.Delay(100);
-            Check("the card of limits waits a moment", !wide.LimitsOpenForCheck);
-            await Task.Delay(600);
+            await Task.Delay(500);
+            Check("the card of limits waits as long as a tip, so a mouse passing by opens nothing", !wide.LimitsOpenForCheck);
+            await Task.Delay(500);
             Check("the mouse resting on an environment opens the card of its limits", wide.LimitsOpenForCheck);
             Leave(wide.EnvironmentTabForCheck(Other));
             await Task.Delay(400);

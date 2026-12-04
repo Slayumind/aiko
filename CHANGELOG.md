@@ -57,6 +57,9 @@ files on your computer. Agents in your sessions read and change the same Office 
 - One hover in the whole window. Under the pointer, words and icons slowly get brighter. Rows and
   buttons no longer get a grey ground: a grey ground now means only "chosen". The tabs in the title
   bar react to the pointer too.
+- The chosen tab in the title bar now meets the line between environments and the Office, and the
+  card of limits stands right on the line under the bar. The card opens after the pointer rests on
+  a tab for a moment, so it no longer jumps out when the pointer only passes by.
 
 ### Removed
 

@@ -79,7 +79,7 @@ sealed partial class TerminalPanel
                 LayoutTransform = PopupZoom.Of(this),
                 Width = ListWidth + 20,
                 MaxHeight = 480,
-                Margin = new Thickness(0, 4, 12, 12),
+                Margin = UnderBar,
                 Child = holder,
             };
         }
