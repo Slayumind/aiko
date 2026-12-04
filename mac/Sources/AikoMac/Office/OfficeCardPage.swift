@@ -76,7 +76,7 @@ struct OfficeCardPage: View {
             }
 
             if card.focus?.list == .today {
-                action("play", Strings.officeMenuUnfocus, tone: Theme.ink) { OfficeDay.clearFocus($0, number, actor: .owner) }
+                action("play", Strings.officeMenuUnfocus) { OfficeDay.clearFocus($0, number, actor: .owner) }
             } else if card.status == .done {
                 OfficeActionOff(icon: "play", tip: Strings.officeCardFocusTip)
             } else {
@@ -224,7 +224,7 @@ struct OfficeCardPage: View {
                         .padding(.bottom, 2)
                     Text(comment.body)
                         .font(Theme.mono(Theme.textBody))
-                        .foregroundStyle(Theme.muted)
+                        .foregroundStyle(Lit(Theme.muted))
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .textSelection(.enabled)
@@ -252,7 +252,7 @@ private struct RepeatHint: View {
             Glyph("rotate-right", .small, Theme.quietText)
             Text(words)
                 .font(Theme.mono(Theme.textSmall))
-                .foregroundStyle(Theme.quietText)
+                .foregroundStyle(Lit(Theme.quietText))
         }
     }
 }

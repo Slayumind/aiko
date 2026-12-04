@@ -255,7 +255,7 @@ sealed class OfficeNewDeckPanel : FloatingPanel
         {
             var on = key == _icon;
             var face = new Grid { Width = 32, Height = 28, Margin = new Thickness(0, 0, 2, 2) };
-            face.Children.Add(new Border { Background = Tokens.Brush(on ? "Raised" : "HoverLayer"), Opacity = on ? 1 : 0 });
+            face.Children.Add(new Border { Background = on ? Tokens.Brush("Raised") : Brushes.Transparent });
             face.Children.Add(Glyph.Draw(key, GlyphSize.Medium, on ? "Ink" : "Muted"));
             var button = Choice(face, () =>
             {
@@ -303,22 +303,12 @@ sealed class OfficeNewDeckPanel : FloatingPanel
         return button;
     }
 
-    /// The light layer under the mouse, and Ink for the icon, as the other icon buttons have.
+    /// The icon grows brighter under the mouse, as every icon button does (D-540).
     private static void Hover(Button button, Grid face)
     {
-        var layer = (UIElement)face.Children[0];
-        var icon = (GlyphMark)face.Children[1];
-        var ink = new SolidColorBrush(Tokens.Colour("MutedColor"));
-        icon.Brush = ink;
-        button.MouseEnter += (_, _) =>
-        {
-            layer.BeginAnimation(OpacityProperty, Motion.To(1, Motion.Or0(Motion.Hover), Motion.Standard));
-            ink.BeginAnimation(SolidColorBrush.ColorProperty, Motion.To(Tokens.Colour("InkColor"), Motion.Or0(Motion.Hover)));
-        };
-        button.MouseLeave += (_, _) =>
-        {
-            layer.BeginAnimation(OpacityProperty, Motion.To(0, Motion.Or0(Motion.Hover), Motion.Standard));
-            ink.BeginAnimation(SolidColorBrush.ColorProperty, Motion.To(Tokens.Colour("MutedColor"), Motion.Or0(Motion.Hover)));
-        };
+        var light = App.Hover.Light();
+        App.Hover.Brighten(face, light);
+        button.MouseEnter += (_, _) => App.Hover.Fade(light, on: true);
+        button.MouseLeave += (_, _) => App.Hover.Fade(light, on: false);
     }
 }

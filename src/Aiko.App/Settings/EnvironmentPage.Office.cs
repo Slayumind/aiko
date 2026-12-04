@@ -54,7 +54,7 @@ public partial class EnvironmentPage
         line.Children.Add(path);
         return new Border
         {
-            Background = Tokens.Brush("HoverLayer"),
+            Background = Tokens.Brush("SoftFill"),
             Padding = new Thickness(10, 4, 4, 4),
             Margin = new Thickness(0, 0, 0, 4),
             ToolTip = Strings.OfficeSettingsPinnedTip,
@@ -251,10 +251,9 @@ public partial class EnvironmentPage
         return row;
     }
 
-    /// One line of the list of copies: a light layer under the mouse, a raised one when chosen.
+    /// One line of the list of copies: brighter words under the mouse (D-540), raised when chosen.
     private static Grid Row(TextBlock text, TextBlock? aside, bool chosen)
     {
-        var hover = new Border { Background = Tokens.Brush("HoverLayer"), Opacity = 0 };
         var line = new DockPanel { Margin = new Thickness(10, 4, 10, 4) };
         if (aside is not null)
         {
@@ -264,10 +263,8 @@ public partial class EnvironmentPage
 
         line.Children.Add(text);
         var row = new Grid { Background = chosen ? Tokens.Brush("Raised") : Brushes.Transparent, Cursor = Cursors.Hand };
-        row.Children.Add(hover);
         row.Children.Add(line);
-        row.MouseEnter += (_, _) => hover.BeginAnimation(OpacityProperty, Motion.To(1, Motion.Or0(Motion.Hover), Motion.Standard));
-        row.MouseLeave += (_, _) => hover.BeginAnimation(OpacityProperty, Motion.To(0, Motion.Or0(Motion.Hover), Motion.Standard));
+        Hover.On(row);
         return row;
     }
 

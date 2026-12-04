@@ -128,7 +128,7 @@ private struct CardRow: View {
 
     var body: some View {
         CardFace(card: card, office: office)
-            .background(Theme.raised.opacity(hovering ? 1 : 0))
+            .lit(hovering)
             .contentShape(Rectangle())
             .onHoverFading { hovering = $0 && model.drag == nil }
             .onTapGesture { model.click(card.number) }
@@ -253,11 +253,11 @@ private struct AddCardRow: View {
                 Glyph("plus", .small, Theme.quietText)
                 Text(Strings.officeNewCard)
                     .font(Theme.mono(Theme.textBody))
-                    .foregroundStyle(Theme.quietText)
+                    .foregroundStyle(Lit(Theme.quietText))
             }
             .padding(OfficeRows.padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.raised.opacity(hovering ? 1 : 0))
+            .lit(hovering)
             .contentShape(Rectangle())
             .onHoverFading { hovering = $0 }
             .onTapGesture { model.startAdding() }
@@ -276,7 +276,7 @@ struct DeckDragLayer: View {
             ZStack(alignment: .topLeading) {
                 if let lit = drag.lit, let column = model.places.columns[lit] {
                     Rectangle()
-                        .fill(Theme.hoverLayer)
+                        .fill(Theme.softFill)
                         .frame(width: column.width, height: column.height)
                         .offset(x: column.minX, y: column.minY)
                 }

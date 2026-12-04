@@ -105,7 +105,7 @@ struct PathMark: View {
 
     var body: some View {
         BarMarks.path(data)
-            .stroke(tone, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
+            .stroke(Lit(tone), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
             .frame(width: box.width, height: box.height)
     }
 

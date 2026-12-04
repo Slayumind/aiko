@@ -54,6 +54,9 @@ files on your computer. Agents in your sessions read and change the same Office 
 - The release line at the terminal counts the ticked criteria of the release, not the cards done.
 - Every icon of the window has a line of one screen pixel at 100, 125 and 150%, and tick boxes in
   the settings are text: `[x]` and `[ ]`.
+- One hover in the whole window. Under the pointer, words and icons slowly get brighter. Rows and
+  buttons no longer get a grey ground: a grey ground now means only "chosen". The tabs in the title
+  bar react to the pointer too.
 
 ### Removed
 

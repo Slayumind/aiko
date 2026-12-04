@@ -180,7 +180,7 @@ sealed class OfficeCardPage : Grid, IOfficePage
             : open > 0 ? OffAction("check", string.Format(CultureInfo.CurrentCulture, Strings.OfficeDoneRefused, open))
             : IconAction("check", Strings.OfficeCardDoneTip, () => Do(o => OfficeCards.Done(o, _number, OfficeStore.Now)), hoverTone: "Positive"));
         actions.Children.Add(
-            card.Focus?.List == FocusList.Today ? IconAction("play", Strings.OfficeMenuUnfocus, () => Do(o => OfficeDay.ClearFocus(o, _number, OfficeActor.Owner)), tone: "Ink")
+            card.Focus?.List == FocusList.Today ? IconAction("play", Strings.OfficeMenuUnfocus, () => Do(o => OfficeDay.ClearFocus(o, _number, OfficeActor.Owner)))
             : card.Status == CardStatus.Done ? OffAction("play", Strings.OfficeCardFocusTip)
             : IconAction("play", Strings.OfficeCardFocusTip, () => Do(o => OfficeDay.SetFocus(o, _number, FocusList.Today, OfficeActor.Owner))));
         actions.Children.Add(IconAction("square-terminal", Strings.OfficeCardSessionTip, () => _scene.StartSession(Store, _number)));

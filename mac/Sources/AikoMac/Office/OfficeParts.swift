@@ -84,7 +84,7 @@ struct EmptyColumnLine: View {
     var body: some View {
         Text(text)
             .font(Theme.mono(Theme.textSmall))
-            .foregroundStyle(Theme.quietText)
+            .foregroundStyle(Lit(Theme.quietText))
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: 420, alignment: .leading)
             .padding(EdgeInsets(top: 12, leading: Theme.pageGutter, bottom: 12, trailing: Theme.pageGutter))

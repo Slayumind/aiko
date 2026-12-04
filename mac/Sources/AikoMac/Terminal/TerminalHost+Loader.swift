@@ -57,7 +57,7 @@ private struct LoaderView: View {
             }
             Text(Strings.terminalStarting)
                 .font(Theme.mono(Theme.textBody))
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(Lit(Theme.muted))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Theme.background)

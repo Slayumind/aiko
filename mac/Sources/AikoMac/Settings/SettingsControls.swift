@@ -14,7 +14,7 @@ enum Control {
     static func sectionLabel(_ text: String) -> some View {
         Text(text)
             .font(Theme.mono(Theme.textTiny))
-            .foregroundStyle(Theme.quietText)
+            .foregroundStyle(Lit(Theme.quietText))
     }
 
     static func rowName(_ text: String) -> some View {
@@ -27,13 +27,13 @@ enum Control {
     static func rowNote(_ text: String) -> some View {
         Text(text)
             .font(Theme.mono(Theme.textTiny))
-            .foregroundStyle(Theme.muted)
+            .foregroundStyle(Lit(Theme.muted))
     }
 
     static func rowHint(_ text: String) -> some View {
         Text(text)
             .font(Theme.mono(Theme.textSmall))
-            .foregroundStyle(Theme.muted)
+            .foregroundStyle(Lit(Theme.muted))
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -49,23 +49,7 @@ enum Control {
     }
 }
 
-/// The light layer under the mouse, which fades in and out the same everywhere.
-private struct HoverFade: ViewModifier {
-    let shown: Bool
-    let colour: Color
-
-    func body(content: Content) -> some View {
-        content
-            .background(colour.opacity(shown ? 1 : 0))
-            .animation(Motion.curve(Motion.standard, Motion.hover), value: shown)
-    }
-}
-
 extension View {
-    func hoverLayer(_ shown: Bool, colour: Color = Theme.hoverLayer) -> some View {
-        modifier(HoverFade(shown: shown, colour: colour))
-    }
-
     /// The one hover of the window (D-161): what the mouse changes fades in and out with the hover
     /// curve, as Fade on Windows, and never snaps. A bare onHover that sets a state is refused by
     /// the design tests.
@@ -91,7 +75,7 @@ struct Chip: View {
             .foregroundStyle(Theme.ink)
             .padding(.horizontal, 6)
             .padding(.vertical, 1)
-            .background(Theme.hoverLayer)
+            .background(Theme.softFill)
     }
 }
 
@@ -155,7 +139,7 @@ struct SegmentBar<Value: Hashable>: View {
                 .foregroundStyle(chosen || hovering ? Theme.ink : Theme.muted)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 5)
-                .hoverLayer(hovering && !chosen)
+                .lit(hovering && !chosen)
                 .background(chosen ? Theme.raised : .clear)
                 .contentShape(Rectangle())
                 .onHoverFading { hovering = $0 }
@@ -176,7 +160,7 @@ struct PickCard<Content: View>: View {
         content()
             .padding(11)
             .frame(maxWidth: .infinity)
-            .hoverLayer(hovering)
+            .lit(hovering)
             .background(chosen ? Theme.raised : .clear)
             .hairlineFrame()
             .contentShape(Rectangle())
@@ -222,7 +206,7 @@ struct FlatButton: View {
                 .foregroundStyle(words)
                 .padding(.horizontal, look == .quiet ? 12 : 10)
                 .frame(height: look == .quiet ? 32 : 28)
-                .hoverLayer(hovering)
+                .lit(hovering)
                 .hairlineFrame(line)
                 .contentShape(Rectangle())
         }
@@ -281,7 +265,7 @@ struct MarkButton<Mark: View>: View {
         Button(action: press) {
             mark()
                 .frame(width: 28, height: 28)
-                .hoverLayer(hovering, colour: Theme.raised)
+                .lit(hovering)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -413,7 +397,7 @@ struct SavedMark: View {
             PathMark(data: PathMark.saved, box: CGSize(width: 10, height: 8), lineWidth: Theme.iconLine, tone: Theme.positive)
             Text(Strings.saved)
                 .font(Theme.mono(Theme.textSmall))
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(Lit(Theme.muted))
         }
         .opacity(shown ? 1 : 0)
         .animation(Motion.curve(Motion.standard, shown ? Motion.hover : Motion.settle), value: shown)

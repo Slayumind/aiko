@@ -56,7 +56,7 @@ extension View {
             if empty && !placeholder.isEmpty {
                 Text(placeholder)
                     .font(Theme.mono(size, weight: weight))
-                    .foregroundStyle(Theme.quietText)
+                    .foregroundStyle(Lit(Theme.quietText))
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
@@ -155,7 +155,7 @@ private struct FloatRow: View {
             .padding(.trailing, 14)
             .padding(.vertical, 4)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.raised.opacity(hovering ? 1 : 0))
+            .lit(hovering)
             .contentShape(Rectangle())
             .onHoverFading { hovering = $0 }
             .onTapGesture {
@@ -199,7 +199,7 @@ struct PropertyChip: View {
         }
         .lineLimit(1)
         .officeChipFace()
-        .overlay(Theme.hoverLayer.opacity(hovering ? 1 : 0))
+        .lit(hovering)
         .contentShape(Rectangle())
         .onHoverFading { hovering = $0 && choices != nil }
         .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .named(OfficeFloat.space)) }) { frame = $0 }
@@ -223,9 +223,9 @@ struct TickRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
             Text(done ? "[x] " : "[ ] ")
-                .foregroundStyle(done ? Theme.positive : Theme.quietText)
+                .foregroundStyle(done ? Lit(Theme.positive) : Lit(Theme.quietText))
             Text(text)
-                .foregroundStyle(done ? Theme.muted : Theme.ink)
+                .foregroundStyle(Lit(done ? Theme.muted : Theme.ink))
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             // The square of a row action, taken out of the height of the line: the line stays as
@@ -236,9 +236,8 @@ struct TickRow: View {
         }
         .font(Theme.mono(Theme.textBody))
         .padding(.vertical, 1)
-        // The text stands under its section label; the light of the mouse reaches 6 into the
-        // margin, as on Windows (D-518).
-        .background(Theme.raised.opacity(hovering ? 1 : 0).padding(.leading, -6))
+        // Under the mouse the words grow brighter and the cross comes; no ground (D-540).
+        .lit(hovering)
         .contentShape(Rectangle())
         .onHoverFading { hovering = $0 }
         .onTapGesture(perform: tick)
@@ -255,7 +254,7 @@ struct NewTickRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
-            Text("[ ] ").foregroundStyle(Theme.quietText)
+            Text("[ ] ").foregroundStyle(Lit(Theme.quietText))
             TextField("", text: $text)
                 .textFieldStyle(.plain)
                 .foregroundStyle(Theme.ink)
@@ -306,7 +305,7 @@ extension View {
                             .foregroundStyle(Theme.ink)
                         Text(question.body)
                             .font(Theme.mono(Theme.textBody))
-                            .foregroundStyle(Theme.muted)
+                            .foregroundStyle(Lit(Theme.muted))
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.top, 10)
                         HStack(spacing: 8) {

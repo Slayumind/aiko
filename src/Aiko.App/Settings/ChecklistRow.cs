@@ -15,7 +15,7 @@ namespace Aiko.App;
 sealed class ChecklistRow : UserControl
 {
     private readonly PixelBorder _frame = new();
-    private readonly Border _hover = new();
+    private readonly FrameworkElement _hover = Hover.Light();
     private readonly Grid _mark = new() { Width = 16, Height = 16 };
     private readonly ScaleTransform _markScale = new(1, 1);
     private readonly TextBlock _title = new();
@@ -152,13 +152,9 @@ sealed class ChecklistRow : UserControl
         stack.Children.Add(header);
         stack.Children.Add(_reveal);
 
-        _hover.Background = Tokens.Brush("HoverLayer");
-        _hover.Opacity = 0;
-        _hover.IsHitTestVisible = false;
-
         var layers = new Grid();
-        layers.Children.Add(_hover);
         layers.Children.Add(new Border { Padding = new Thickness(12, 10, 12, 10), Child = stack });
+        Hover.Brighten(header, _hover);
 
         _frame.BorderBrush = Tokens.Brush("Hairline");
         _frame.BorderThickness = new Thickness(1);
@@ -169,10 +165,10 @@ sealed class ChecklistRow : UserControl
         {
             if (_state is not ItemState.Locked)
             {
-                _hover.BeginAnimation(OpacityProperty, Motion.To(1, Motion.Hover, Motion.Standard));
+                Hover.Fade(_hover, on: true);
             }
         };
-        header.MouseLeave += (_, _) => _hover.BeginAnimation(OpacityProperty, Motion.To(0, Motion.Hover, Motion.Standard));
+        header.MouseLeave += (_, _) => Hover.Fade(_hover, on: false);
 
         Content = _frame;
         State = _state;

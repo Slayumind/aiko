@@ -88,7 +88,7 @@ struct OfficeLineLabel: View {
             // Criteria ticked of all (D-530); a release without criteria shows only its name.
             if line.release != nil, line.all > 0 {
                 Text(" · " + Strings.format(Strings.officeOf, line.done, line.all))
-                    .foregroundStyle(Theme.quietText)
+                    .foregroundStyle(Lit(Theme.quietText))
                     .lineLimit(1)
             }
             Glyph("cross", .small, overCross ? Theme.ink : Theme.quietText)

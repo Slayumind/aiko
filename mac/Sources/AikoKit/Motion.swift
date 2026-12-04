@@ -7,7 +7,9 @@ import Foundation
 /// an animation that has finished leaves no timer behind.
 public enum Motion {
     public static let press = 0.090
-    public static let hover = 0.120
+    /// The one hover (D-540): words and icons grow brighter over this time, as the names of the
+    /// tabs in the title bar do when one is chosen.
+    public static let hover = 0.240
     public static let expand = 0.180
     public static let settle = 0.280
 

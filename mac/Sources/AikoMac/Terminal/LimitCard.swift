@@ -66,7 +66,7 @@ struct LimitCardView: View {
                     if block.rows.isEmpty {
                         Text(block.note)
                             .font(Theme.mono(Theme.textSmall))
-                            .foregroundStyle(Theme.muted)
+                            .foregroundStyle(Lit(Theme.muted))
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.top, 4)
                     }
@@ -140,7 +140,7 @@ struct LimitCardView: View {
 
         return Text(parts.joined(separator: " · "))
             .font(Theme.mono(Theme.textSmall))
-            .foregroundStyle(Theme.muted)
+            .foregroundStyle(Lit(Theme.muted))
             .lineLimit(1)
             .truncationMode(.tail)
             .padding(.top, 8)
@@ -158,7 +158,7 @@ private struct LimitLine: View {
         GridRow {
             Text(compact ? row.shortName : row.name)
                 .font(Theme.mono(Theme.textSmall))
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(Lit(Theme.muted))
                 .lineLimit(1)
                 .padding(.trailing, 12)
             // The bar grows from the left edge a moment after the card comes in. The height of the
@@ -181,7 +181,7 @@ private struct LimitLine: View {
             // on Windows, and the bar gives way.
             Text(row.countdown)
                 .font(Theme.mono(Theme.textTiny))
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(Lit(Theme.muted))
                 .fixedSize()
                 .frame(minWidth: 64, alignment: .leading)
                 .padding(.leading, 12)

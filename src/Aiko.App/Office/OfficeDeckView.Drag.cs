@@ -47,7 +47,7 @@ sealed partial class OfficeDeckView
     /// The pale place in the gap, and the light over a column of another status whose group is not
     /// on screen: there is no gap to show then, only where the card goes.
     private readonly Rectangle _place = new() { Opacity = PaleOpacity, Visibility = Visibility.Collapsed };
-    private readonly Border _lit = new() { Background = Tokens.Brush("HoverLayer"), Visibility = Visibility.Collapsed };
+    private readonly Border _lit = new() { Background = Tokens.Brush("SoftFill"), Visibility = Visibility.Collapsed };
 
     private (BoardRow Row, FrameworkElement Face, Point From)? _press;
     private Drag? _drag;

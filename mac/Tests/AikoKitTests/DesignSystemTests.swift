@@ -152,6 +152,23 @@ struct DesignSystemTests {
         #expect(found.isEmpty, "a hover that snaps: \(found)")
     }
 
+    /// The one hover (D-540), the twin of Hover_never_lays_a_ground: under the mouse words and icons
+    /// grow brighter through Lit, and nothing lays a ground. A ground means "chosen".
+    @Test
+    func hoverNeverLaysAGround() {
+        let grounds = Self.filesMatching(#"\b(hoverLayer|HoverLayer|nsHoverLayer)\b|Theme\.(raised|softFill)\.opacity\((hovering|hovered)\b"#)
+        #expect(grounds.isEmpty, "a ground under the mouse: \(grounds)")
+        let own = Self.filesMatching(#"easeOut\(duration:\s*0\.12\)"#)
+        #expect(own.isEmpty, "a hover with a time of its own: \(own)")
+    }
+
+    /// Brightness says "under the mouse" (D-540), so a state is never told by a brighter icon.
+    @Test
+    func iconActionsKeepOneTone() {
+        let found = Self.filesMatching(#"action\("[\w-]+",[^\n]*tone:\s*Theme\.ink"#)
+        #expect(found.isEmpty, "an action told apart by Ink: \(found)")
+    }
+
     @Test
     func everyTokenIsInUse() throws {
         let theme = try #require(Self.sources["Theme.swift"])

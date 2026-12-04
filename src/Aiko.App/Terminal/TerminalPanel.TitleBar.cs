@@ -120,6 +120,7 @@ sealed partial class TerminalPanel
             _limitsClose.Start();
         };
         WindowChromeHit(back);
+        Hover.On(back);
         _environmentTabs[tab.Name] = back;
 
         // In a small room the tab keeps only its name: the card under the mouse still has it all.
@@ -191,6 +192,7 @@ sealed partial class TerminalPanel
         };
         back.MouseLeftButtonUp += (_, _) => SectionPicked?.Invoke(section.Page);
         WindowChromeHit(back);
+        Hover.On(back);
         _sectionTabs[section.Page] = back;
         return new TitleTab(back, word, "office:" + section.Page, Environment: false);
     }

@@ -107,9 +107,7 @@ sealed class DropDown : UserControl
         row.Children.Add(chevron);
         row.Children.Add(_chosen);
 
-        var hover = new Border { Background = Brush("HoverLayer"), Opacity = 0 };
         var face = new Grid();
-        face.Children.Add(hover);
         face.Children.Add(new Border { Padding = new Thickness(10, 0, 10, 0), Child = row });
 
         _button.Height = 30;
@@ -119,8 +117,11 @@ sealed class DropDown : UserControl
         _button.BorderThickness = new Thickness(1);
         _button.Cursor = Cursors.Hand;
         _button.Child = face;
-        _button.MouseEnter += (_, _) => hover.BeginAnimation(OpacityProperty, Motion.To(1, Motion.Hover, Motion.Standard));
-        _button.MouseLeave += (_, _) => hover.BeginAnimation(OpacityProperty, Motion.To(0, Motion.Hover, Motion.Standard));
+        // Under the mouse the chevron and the line of the field grow brighter (D-540).
+        var light = Hover.Light();
+        Hover.Brighten(_button, light);
+        _button.MouseEnter += (_, _) => Hover.Fade(light, on: true);
+        _button.MouseLeave += (_, _) => Hover.Fade(light, on: false);
         // The list opens on the press, not the release, as native menus and Radix do: a press,
         // a slide to an item and a release picks it.
         _button.MouseLeftButtonDown += (_, e) =>

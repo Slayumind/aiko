@@ -233,8 +233,8 @@ struct OfficeDeckPanelView: View {
     }
 }
 
-/// One icon of the panel: the chosen one on Raised in Ink, the others Muted with the light layer
-/// and Ink under the mouse.
+/// One icon of the panel: the chosen one on Raised in Ink, the others Muted and Ink under the
+/// mouse (D-540).
 private struct IconChoice: View {
     let key: String
     let chosen: Bool
@@ -245,7 +245,7 @@ private struct IconChoice: View {
     var body: some View {
         Glyph(key, .medium, chosen || hovering ? Theme.ink : Theme.muted)
             .frame(width: 32, height: 28)
-            .background(chosen ? Theme.raised : Theme.hoverLayer.opacity(hovering ? 1 : 0))
+            .background(chosen ? Theme.raised : .clear)
             .contentShape(Rectangle())
             .onHover { inside in
                 withAnimation(Motion.curve(Motion.standard, Motion.hover)) { hovering = inside }

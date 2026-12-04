@@ -209,10 +209,8 @@ sealed partial class TerminalEditor
     /// A round button with the mic, tinted red while it records (D-315).
     private Button MicButton()
     {
-        var hover = new Ellipse { Width = 24, Height = 24, Fill = Tokens.Brush("HoverLayer"), Opacity = 0 };
         var face = new Grid { Width = 24, Height = 24 };
         face.Children.Add(_micBack);
-        face.Children.Add(hover);
         face.Children.Add(_micIcon);
 
         var button = new Button
@@ -226,8 +224,11 @@ sealed partial class TerminalEditor
             Visibility = Visibility.Collapsed,
             Template = new ControlTemplate(typeof(Button)) { VisualTree = new FrameworkElementFactory(typeof(ContentPresenter)) },
         };
-        button.MouseEnter += (_, _) => hover.BeginAnimation(OpacityProperty, Motion.To(1, Motion.Or0(Motion.Hover), Motion.Standard));
-        button.MouseLeave += (_, _) => hover.BeginAnimation(OpacityProperty, Motion.To(0, Motion.Or0(Motion.Hover), Motion.Standard));
+        // The mic grows brighter under the mouse (D-540); its red while it records stays.
+        var light = Hover.Light();
+        Hover.Brighten(face, light);
+        button.MouseEnter += (_, _) => Hover.Fade(light, on: true);
+        button.MouseLeave += (_, _) => Hover.Fade(light, on: false);
         button.Click += (_, _) => VoicePressed?.Invoke();
         return button;
     }

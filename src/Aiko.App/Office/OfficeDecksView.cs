@@ -164,10 +164,10 @@ sealed class OfficeDecksView : OfficeView
             Put(grid, 5, mark, right: true);
         }
 
-        var hover = new Border { Background = Tokens.Brush("Raised"), Opacity = 0 };
         var face = new Grid { Background = Brushes.Transparent };
-        face.Children.Add(hover);
         face.Children.Add(Lined(grid));
+        var light = Hover.Light();
+        Hover.Brighten(face, light);
 
         var button = new Button
         {
@@ -177,8 +177,8 @@ sealed class OfficeDecksView : OfficeView
             FocusVisualStyle = FocusRing(),
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
         };
-        button.MouseEnter += (_, _) => Fade(hover, on: true);
-        button.MouseLeave += (_, _) => Fade(hover, on: false);
+        button.MouseEnter += (_, _) => Hover.Fade(light, on: true);
+        button.MouseLeave += (_, _) => Hover.Fade(light, on: false);
         var code = row.Deck.Code;
         button.Click += (_, _) => Scene.Go(new OfficePlace(OfficePage.Deck, code, Environment: store.Environment.Name));
         return button;

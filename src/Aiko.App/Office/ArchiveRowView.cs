@@ -14,7 +14,7 @@ sealed class ArchiveRowView : ContentControl
     private ArchiveEntry? _entry;
     private OfficeArchiveView? _owner;
     private PixelBorder? _face;
-    private SolidColorBrush? _ground;
+    private FrameworkElement? _light;
     private FrameworkElement? _actions;
     private bool _hover;
 
@@ -68,7 +68,7 @@ sealed class ArchiveRowView : ContentControl
         Follow(_entry?.Owner);
         _actions = null;
         _face = null;
-        _ground = null;
+        _light = null;
         if (_entry is null)
         {
             Content = null;
@@ -119,26 +119,28 @@ sealed class ArchiveRowView : ContentControl
         _actions = actions;
         Put(grid, 8, actions);
 
-        _ground = new SolidColorBrush(((SolidColorBrush)Tokens.Brush("Raised")).Color) { Opacity = 0 };
         _face = new PixelBorder
         {
             Height = ArchiveRows.CardHeight,
             Padding = new Thickness(OfficeParts.Gutter, 0, 12, 0),
             BorderBrush = Tokens.Brush("RowLine"),
             BorderThickness = new Thickness(0, 0, 0, 1),
-            Background = _ground,
+            Background = Brushes.Transparent,
             Child = grid,
         };
+        _light = Hover.Light();
+        Hover.Brighten(grid, _light);
         Content = _face;
         Light(_hover && IsMouseOver, now: true);
     }
 
-    /// The row is lit under the mouse and while its delete dialog is open; then the actions show.
-    /// The light fades as every hover does; a row drawn anew for another entry takes it at once.
+    /// The row is lit under the mouse and while its delete dialog is open: its words grow brighter
+    /// and the actions show (D-540). The light fades as every hover does; a row drawn anew for
+    /// another entry takes it at once.
     private void Light(bool hover, bool now = false)
     {
         _hover = hover;
-        if (_ground is null || _actions is null)
+        if (_light is null || _actions is null)
         {
             return;
         }
@@ -146,14 +148,14 @@ sealed class ArchiveRowView : ContentControl
         var on = hover || (_entry?.Card is { } card && _owner?.Asked == (_entry.Store, card.Number));
         if (now)
         {
-            _ground.BeginAnimation(Brush.OpacityProperty, null);
-            _ground.Opacity = on ? 1 : 0;
+            _light.BeginAnimation(OpacityProperty, null);
+            _light.Opacity = on ? 1 : 0;
             _actions.BeginAnimation(OpacityProperty, null);
             _actions.Opacity = on ? 1 : 0;
             return;
         }
 
-        Widgets.Light(_ground, on);
+        Hover.Fade(_light, on);
         Fade(_actions, on);
     }
 

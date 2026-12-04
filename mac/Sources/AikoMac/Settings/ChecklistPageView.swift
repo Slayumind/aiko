@@ -164,13 +164,13 @@ struct ChecklistPageView: View {
                 HStack(spacing: 0) {
                     Text(Strings.installFailedLead)
                         .font(Theme.mono(Theme.textSmall))
-                        .foregroundStyle(Theme.muted)
+                        .foregroundStyle(Lit(Theme.muted))
                     LinkButton(title: Strings.installFailedLink) {
                         if let url = URL(string: TerminalHost.claudeInstallPage) { NSWorkspace.shared.open(url) }
                     }
                     Text(".")
                         .font(Theme.mono(Theme.textSmall))
-                        .foregroundStyle(Theme.muted)
+                        .foregroundStyle(Lit(Theme.muted))
                 }
                 .padding(.top, 6)
                 Control.rowName(Strings.waitInstall).padding(.top, 8)
@@ -553,7 +553,7 @@ struct ChecklistRowView<Content: View>: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
-        .background(hovering && state != .locked && !step ? Theme.hoverLayer : .clear)
+        .lit(hovering && state != .locked && !step)
         .overlay(
             Rectangle()
                 .strokeBorder(Theme.hairline, lineWidth: Theme.iconLine))
@@ -577,7 +577,7 @@ struct ChecklistRowView<Content: View>: View {
 
             Text(status)
                 .font(Theme.mono(Theme.textTiny))
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(Lit(Theme.muted))
                 .lineLimit(1)
 
             if !step {
