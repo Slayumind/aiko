@@ -64,6 +64,7 @@ files on your computer. Agents in your sessions read and change the same Office 
 ### Fixed
 
 - A lit row in a list no longer runs under the scroll bar: the bar has its own room beside the rows.
+- A session that asks you a question with choices, or shows a plan to approve, now shows that it waits: in its row and on the tab of its environment.
 
 ## [0.6.0] - 2026-11-19
 
