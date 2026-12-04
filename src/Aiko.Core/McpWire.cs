@@ -20,7 +20,8 @@ public sealed record McpTool(
     string Description,
     IReadOnlyList<McpProperty> Properties,
     IReadOnlyList<string> Required,
-    bool AlwaysLoad = false);
+    bool AlwaysLoad = false,
+    bool ReadOnly = false);
 
 /// The JSON-RPC lines of an MCP server over stdio, one message per line. The memory server and
 /// the Office server both write their answers here, so the shapes Claude Code reads are the same.
@@ -173,6 +174,14 @@ public static class McpWire
 
         writer.WriteEndArray();
         writer.WriteEndObject();
+
+        // Claude Code runs a tool in plan mode only when it says it only reads (D-544).
+        if (tool.ReadOnly)
+        {
+            writer.WriteStartObject("annotations");
+            writer.WriteBoolean("readOnlyHint", true);
+            writer.WriteEndObject();
+        }
 
         if (tool.AlwaysLoad)
         {

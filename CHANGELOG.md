@@ -69,6 +69,8 @@ files on your computer. Agents in your sessions read and change the same Office 
   ways to go on. You choose, then it takes a card.
 - The ground of the chosen Office tab now reaches the line before it at every screen scale and
   window zoom. At 150% a dark pixel stayed between them.
+- In plan mode the agent reads the Office without asking you each time: the tools that only read
+  it now say so to Claude Code. Tools that change the Office still ask while you plan.
 - The name of an environment tab grows brighter under the mouse again after you pick another tab.
   Only its percent did.
 - The card of limits no longer jumps while a session works: it stays under the tab of its

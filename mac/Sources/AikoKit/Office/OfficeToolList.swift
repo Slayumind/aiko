@@ -75,7 +75,12 @@ public enum OfficeToolList {
         "description", "string",
         "Up to 2000 characters. First a paragraph for a person, in the owner's voice: what the project is and why he needs it. Then, after an empty line, for the agent: where the repository and documents are, the stack, the branches.")
 
-    public static let all: [McpTool] = reading + cards + releases + day
+    /// The tools that only read the Office. They say so, and Claude Code runs them in plan mode
+    /// by the rule that allows them; without it every one asked while the owner planned (D-544).
+    private static let readingNames: Set<String> = [decks, list, show, focus, release, roadmap]
+
+    public static let all: [McpTool] = (reading + cards + releases + day)
+        .map { readingNames.contains($0.name) ? $0.onlyReading() : $0 }
 
     private static let reading = [
         McpTool(

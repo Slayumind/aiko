@@ -89,6 +89,19 @@ public class OfficeServerTests
         Assert.Equal(["office_list", "office_show", "office_focus"], always);
     }
 
+    /// Claude Code runs a tool in plan mode only when it says it only reads (D-544): the six tools
+    /// that read the Office say so, and every tool that changes it does not.
+    [Fact]
+    public void Only_the_tools_that_read_say_they_only_read()
+    {
+        var tools = Json(Ask("""{"jsonrpc":"2.0","id":2,"method":"tools/list"}""")).GetProperty("result").GetProperty("tools");
+
+        var reading = tools.EnumerateArray()
+            .Where(t => t.TryGetProperty("annotations", out var notes) && notes.GetProperty("readOnlyHint").GetBoolean())
+            .Select(t => t.GetProperty("name").GetString());
+        Assert.Equal(["office_decks", "office_list", "office_show", "office_focus", "office_release", "office_roadmap"], reading);
+    }
+
     [Fact]
     public void A_notification_gets_no_answer_and_a_bad_line_a_parse_error()
     {
