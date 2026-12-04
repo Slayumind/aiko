@@ -57,6 +57,11 @@ public sealed record TerminalEvent(TerminalEventKind Kind, string Detail, long A
 
     private static readonly HashSet<string> QuestionNotifications = ["elicitation_dialog", "agent_needs_input"];
 
+    /// Tools that stop the turn until the person answers: a question with choices and a plan to
+    /// approve. Claude Code calls neither PermissionRequest nor a notification for them, so their
+    /// start is the only sign that the session waits (RESEARCH, D-539).
+    private static readonly HashSet<string> QuestionTools = ["AskUserQuestion", "ExitPlanMode"];
+
     public bool IsWaiting => Kind is TerminalEventKind.AsksPermission or TerminalEventKind.AsksQuestion;
 
     /// The turn is over.
@@ -136,6 +141,7 @@ public sealed record TerminalEvent(TerminalEventKind Kind, string Detail, long A
 
     private static (TerminalEventKind Kind, string Detail) ToolEvent(string tool, JsonObject? input) => tool switch
     {
+        _ when QuestionTools.Contains(tool) => (TerminalEventKind.AsksQuestion, ""),
         "Read" or "NotebookRead" => (TerminalEventKind.Reading, FileOf(input)),
         "Edit" or "MultiEdit" or "Write" or "NotebookEdit" => (TerminalEventKind.Editing, FileOf(input)),
         "Bash" or "PowerShell" => (TerminalEventKind.Running, FirstLine(Text(input, "command"))),
