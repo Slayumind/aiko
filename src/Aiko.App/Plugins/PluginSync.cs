@@ -63,11 +63,13 @@ static class PluginSync
 
         // The permission for the memory tools goes with Aiko: on where she is on, off where she is
         // off. Where the rule is already right this only reads the file.
-        // The permission for the Office tools goes with the Office of the environment.
+        // The permission for the Office tools goes with the Office of the environment, and a
+        // second environment does not read the CLAUDE.md of the first (D-543).
         foreach (var folder in folders)
         {
             ClaudeSettingsFile.SetMemoryPermission(folder.Folder, folder.Environment.Persona);
             ClaudeSettingsFile.SetOfficePermission(folder.Folder, folder.Environment.OfficeFolder is not null);
+            ClaudeSettingsFile.SetClaudeMdExclude(folder.Folder);
         }
 
         // With nothing wanted anywhere and nothing of ours installed, Aiko writes nothing at all.

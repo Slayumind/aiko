@@ -1,0 +1,124 @@
+{
+  "comment": "The line Aiko keeps in claudeMdExcludes of an environment other than environment 1, so its sessions do not read the CLAUDE.md of environment 1 a second time (D-543). wanted: the line for a config folder, or null. patch: the list after the patch; expect null means the key is gone, changed false means the file is left as it is.",
+  "wanted": [
+    {
+      "folder": "C:\\Users\\a\\.claude",
+      "home": "C:\\Users\\a",
+      "ownFile": true,
+      "entry": null
+    },
+    {
+      "folder": "c:\\users\\A\\.Claude\\",
+      "home": "C:\\Users\\a",
+      "ownFile": true,
+      "entry": null
+    },
+    {
+      "folder": "C:\\Users\\a\\.claude-work",
+      "home": "C:\\Users\\a",
+      "ownFile": true,
+      "entry": "C:/Users/a/.claude/CLAUDE.md"
+    },
+    {
+      "folder": "C:\\Users\\a\\.claude-work",
+      "home": "C:\\Users\\a",
+      "ownFile": false,
+      "entry": null
+    },
+    {
+      "folder": "D:\\claude\\work",
+      "home": "C:\\Users\\a\\",
+      "ownFile": true,
+      "entry": "C:/Users/a/.claude/CLAUDE.md"
+    },
+    {
+      "folder": "/Users/a/.claude-work",
+      "home": "/Users/a",
+      "ownFile": true,
+      "entry": "/Users/a/.claude/CLAUDE.md"
+    },
+    {
+      "folder": "/Users/a/.claude/",
+      "home": "/Users/a/",
+      "ownFile": true,
+      "entry": null
+    }
+  ],
+  "patch": [
+    {
+      "settings": "{}",
+      "entry": "C:/Users/a/.claude/CLAUDE.md",
+      "changed": true,
+      "expect": [
+        "C:/Users/a/.claude/CLAUDE.md"
+      ]
+    },
+    {
+      "settings": "{\"claudeMdExcludes\":null}",
+      "entry": "C:/Users/a/.claude/CLAUDE.md",
+      "changed": true,
+      "expect": [
+        "C:/Users/a/.claude/CLAUDE.md"
+      ]
+    },
+    {
+      "settings": "{\"claudeMdExcludes\":[\"**/other/CLAUDE.md\"]}",
+      "entry": "C:/Users/a/.claude/CLAUDE.md",
+      "changed": true,
+      "expect": [
+        "**/other/CLAUDE.md",
+        "C:/Users/a/.claude/CLAUDE.md"
+      ]
+    },
+    {
+      "settings": "{\"claudeMdExcludes\":[\"C:/Users/a/.claude/CLAUDE.md\"]}",
+      "entry": "C:/Users/a/.claude/CLAUDE.md",
+      "changed": false,
+      "expect": [
+        "C:/Users/a/.claude/CLAUDE.md"
+      ]
+    },
+    {
+      "settings": "{\"claudeMdExcludes\":[\"D:/old/.claude/CLAUDE.md\"]}",
+      "entry": "C:/Users/a/.claude/CLAUDE.md",
+      "changed": true,
+      "expect": [
+        "C:/Users/a/.claude/CLAUDE.md"
+      ]
+    },
+    {
+      "settings": "{\"claudeMdExcludes\":\"C:/x/CLAUDE.md\"}",
+      "entry": "C:/Users/a/.claude/CLAUDE.md",
+      "changed": false,
+      "expect": null
+    },
+    {
+      "settings": "{\"claudeMdExcludes\":[\"C:/Users/a/.claude/CLAUDE.md\"]}",
+      "entry": null,
+      "changed": true,
+      "expect": null
+    },
+    {
+      "settings": "{\"claudeMdExcludes\":[\"**/other/CLAUDE.md\", \"C:/Users/a/.claude/CLAUDE.md\"]}",
+      "entry": null,
+      "changed": true,
+      "expect": [
+        "**/other/CLAUDE.md"
+      ]
+    },
+    {
+      "settings": "{}",
+      "entry": null,
+      "changed": false,
+      "expect": null
+    },
+    {
+      "settings": "{\"claudeMdExcludes\":[\"C:/Users/a/.claude-work/CLAUDE.md\"]}",
+      "entry": null,
+      "changed": false,
+      "expect": [
+        "C:/Users/a/.claude-work/CLAUDE.md"
+      ]
+    }
+  ]
+}

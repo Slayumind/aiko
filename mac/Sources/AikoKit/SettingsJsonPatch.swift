@@ -187,6 +187,40 @@ public struct SettingsJsonPatch: Sendable {
         setPermission(settingsJson, OfficePlugin.permission, allowed: allowed)
     }
 
+    /// Sets the line of ours in claudeMdExcludes (D-543): entry is the line the environment needs,
+    /// or nil for none. A line of ours for another home folder is replaced, the lines of the
+    /// person stay, and a list of a shape we do not know is left as it is.
+    public func setClaudeMdExclude(_ settingsJson: String, entry: String?) -> String? {
+        guard var root = parseObject(settingsJson) else {
+            return nil
+        }
+
+        let node = present(root[ClaudeMdExclude.key])
+        if node != nil && node?.arrayValue == nil {
+            return nil
+        }
+
+        var list = node?.arrayValue ?? []
+        let stale = list.contains { ClaudeMdExclude.isOurs($0.stringValue) && $0.stringValue != entry }
+        let missing = entry != nil && !list.contains { $0.stringValue == entry }
+        if !stale && !missing {
+            return nil
+        }
+
+        list.removeAll { ClaudeMdExclude.isOurs($0.stringValue) && $0.stringValue != entry }
+        if missing, let entry {
+            list.append(.string(entry))
+        }
+
+        if list.isEmpty {
+            _ = root.remove(ClaudeMdExclude.key)
+        } else {
+            root[ClaudeMdExclude.key] = .array(list)
+        }
+
+        return write(root)
+    }
+
     public func hasMemoryPermission(_ settingsJson: String) -> Bool {
         parseObject(settingsJson).map { hasPermission($0, PersonaPlugin.memoryPermission) } ?? false
     }
@@ -226,6 +260,9 @@ public struct SettingsJsonPatch: Sendable {
         }
         if let marketplaces = root[SettingsJsonPatch.extraMarketplacesKey]?.objectValue,
            marketplaces.contains(AikoMarketplace.name) {
+            return true
+        }
+        if root[ClaudeMdExclude.key]?.arrayValue?.contains(where: { ClaudeMdExclude.isOurs($0.stringValue) }) == true {
             return true
         }
         return hasPermission(root, PersonaPlugin.memoryPermission) || hasPermission(root, OfficePlugin.permission)
