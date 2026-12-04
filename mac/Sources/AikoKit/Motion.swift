@@ -11,6 +11,10 @@ public enum Motion {
     /// tabs in the title bar do when one is chosen.
     public static let hover = 0.240
     public static let expand = 0.180
+
+    /// A card that opens when the pointer rests on something waits as long as a tip, so it does
+    /// not jump out while the pointer only passes by (D-541).
+    public static let tipDelay = 0.800
     public static let settle = 0.280
 
     public static let pressedScale = 0.97

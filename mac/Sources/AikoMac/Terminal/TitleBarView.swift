@@ -47,11 +47,11 @@ struct TitleBarView: View {
                     environmentTab(tab)
                 }
                 // The line between the environments and the Office: from the top of the window to
-                // the line under the bar, as thick as the frames.
+                // the line under the bar, as thick as the frames. It has no room of its own, so the
+                // ground of a chosen tab on either side touches it (D-541).
                 Rectangle()
                     .fill(Theme.hairline)
                     .frame(width: 1)
-                    .padding(.horizontal, 8)
                     .padding(.bottom, 1)
                 ForEach(Self.sections) { section in
                     sectionTab(section)

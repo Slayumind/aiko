@@ -21,6 +21,10 @@ namespace Aiko.App;
 sealed partial class TerminalPanel : UserControl
 {
     public const double BarHeight = 44;
+
+    /// What opens from a tab, the card of limits and the list of a narrow window, stands on the
+    /// line under the bar with no gap (D-541); the rest is room for its shadow.
+    private static readonly Thickness UnderBar = new(0, 0, 12, 12);
     private const double ListWidth = 252;
 
     /// The title bar has the ground of the window.

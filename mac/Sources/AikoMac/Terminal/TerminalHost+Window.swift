@@ -256,7 +256,7 @@ extension TerminalHost {
         }
 
         limitsOpen = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .milliseconds(400))
+            try? await Task.sleep(for: .seconds(Motion.tipDelay))
             guard !Task.isCancelled else { return }
             self?.openLimits(name)
         }

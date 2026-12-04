@@ -19,6 +19,10 @@ static class Motion
     public static readonly Duration Expand = new(TimeSpan.FromMilliseconds(180));
     public static readonly Duration Settle = new(TimeSpan.FromMilliseconds(280));
 
+    /// A card that opens when the mouse rests on something waits as long as a tip, so it does not
+    /// jump out while the mouse only passes by (D-541).
+    public static readonly TimeSpan TipDelay = TimeSpan.FromMilliseconds(800);
+
     /// A panel that opens by its height, as the panel "Tasks" above the field (D-342).
     public static readonly Duration Unfold = new(TimeSpan.FromMilliseconds(400));
 

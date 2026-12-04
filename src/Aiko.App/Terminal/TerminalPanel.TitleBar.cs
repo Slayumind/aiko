@@ -25,7 +25,7 @@ sealed partial class TerminalPanel
 
     /// The card of limits opens when the mouse rests on a tab as long as a tip waits, and closes a
     /// moment after the mouse left both the tab and the card, so the way between them is free.
-    private readonly DispatcherTimer _limitsOpen = new() { Interval = TimeSpan.FromMilliseconds(400) };
+    private readonly DispatcherTimer _limitsOpen = new() { Interval = Motion.TipDelay };
     private readonly DispatcherTimer _limitsClose = new() { Interval = TimeSpan.FromMilliseconds(200) };
 
     /// The environment whose tab the mouse is on or came from, and the tabs of the environments as
@@ -159,11 +159,12 @@ sealed partial class TerminalPanel
         tone is LimitTone.Caution or LimitTone.Critical ? Tokens.ToneBrush(tone) : Tokens.Brush("Muted");
 
     /// The line between the environments and the Office: from the top of the window to the line
-    /// under the bar, as thick as the frames.
+    /// under the bar, as thick as the frames. It has no room of its own, so the ground of a chosen
+    /// tab on either side touches it (D-541).
     private static FrameworkElement Cut() => new Rule
     {
         Orientation = Orientation.Vertical,
-        Margin = new Thickness(8, 0, 8, 1),
+        Margin = new Thickness(0, 0, 0, 1),
         VerticalAlignment = VerticalAlignment.Stretch,
     };
 
@@ -250,7 +251,7 @@ sealed partial class TerminalPanel
         var percent = view.Tabs.FirstOrDefault(item => item.Name == name)?.Percent;
         var card = LimitCard.Build(limits, LimitCard.WidthFor(ActualWidth - 24), signal, percent, environment => SignInAsked?.Invoke(environment));
         card.LayoutTransform = PopupZoom.Of(this);
-        card.Margin = new Thickness(0, 4, 12, 12);
+        card.Margin = UnderBar;
         card.MouseLeave += (_, _) => _limitsClose.Start();
         card.MouseEnter += (_, _) => _limitsClose.Stop();
         _limitsPopup.PlacementTarget = tab;
