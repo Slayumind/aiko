@@ -3,9 +3,10 @@ import AppKit
 import SwiftUI
 
 /// The thin frame around the terminal, the twin of _terminalFrame in TerminalPanel.Signal.cs: the
-/// name of the session in a gap of the top line, and at its right end the state of the session, or
-/// the limit when it is near its end (D-452), or the release or card the session works on (D-497). The terminal itself is AppKit and stands in the room
-/// the host leaves inside this frame.
+/// name of the session in a gap of the top line, and at its right end the state of the session or
+/// the release or card the session works on (D-497). Near the end of a limit the line and the name
+/// turn quiet violet (D-537). The terminal itself is AppKit and stands in the room the host leaves
+/// inside this frame.
 struct TerminalFrameView: View {
     @ObservedObject var state: TerminalState
 
@@ -21,10 +22,10 @@ struct TerminalFrameView: View {
 
     var body: some View {
         if shown, let row {
-            TitledFrame(padding: EdgeInsets()) {
+            TitledFrame(padding: EdgeInsets(), line: LimitTint.line(state.nearLimit)) {
                 Text(row.name)
                     .font(Theme.mono(Theme.textBody))
-                    .foregroundStyle(Theme.ink)
+                    .foregroundStyle(LimitTint.name(state.nearLimit))
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .frame(maxWidth: 360, alignment: .leading)
@@ -34,6 +35,7 @@ struct TerminalFrameView: View {
             } content: {
                 Color.clear.allowsHitTesting(false)
             }
+            .limitTint(state.nearLimit)
         }
     }
 
@@ -45,14 +47,9 @@ struct TerminalFrameView: View {
     }
 
     @ViewBuilder private func aside(_ row: SessionRow) -> some View {
-        let tab = state.tabs.first(where: \.selected)
-        let signal = WindowSignals.of(state.groups.flatMap { $0.rows.map(\.state) }, limit: tab?.tone ?? .unknown)
-        // A limit near its end comes first; then the release or card the session works on, which
-        // stands in place of the state mark the list already shows (D-497).
-        if signal == .limitNearEnd && row.state != .waiting {
-            StatusMark(look: .limitNearEnd, word: Strings.format(Strings.terminalLimitMark, tab?.percent ?? 0))
-                .allowsHitTesting(false)
-        } else if let office = state.officeLine {
+        // The release or card the session works on stands in place of the state mark the list
+        // already shows (D-497), in its own colours also near the end of a limit.
+        if let office = state.officeLine {
             OfficeLineLabel(line: office.line, deck: office.deck, open: { state.onOfficeLineOpen?() }, unlink: { state.onOfficeLineUnlink?() })
         } else if let look = StatusLook(row.state) {
             StatusMark(look: look).allowsHitTesting(false)

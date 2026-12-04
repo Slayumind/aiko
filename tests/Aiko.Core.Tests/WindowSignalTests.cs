@@ -12,11 +12,22 @@ public class WindowSignalTests
         {
             var sessions = row.GetProperty("sessions").EnumerateArray()
                 .Select(state => Enum.Parse<RowState>(state.GetString()!, ignoreCase: true));
-            var limit = Enum.Parse<LimitTone>(row.GetProperty("limit").GetString()!, ignoreCase: true);
 
             Assert.Equal(
                 Enum.Parse<WindowSignal>(row.GetProperty("signal").GetString()!, ignoreCase: true),
-                WindowSignals.Of(sessions, limit));
+                WindowSignals.Of(sessions));
+        }
+    }
+
+    [Fact]
+    public void Every_case_finds_the_same_environment_near_its_limit()
+    {
+        foreach (var row in SpecCases.Json("window-signal").GetProperty("nearLimit").EnumerateArray())
+        {
+            var tone = Enum.Parse<LimitTone>(row.GetProperty("tone").GetString()!, ignoreCase: true);
+            Assert.True(
+                row.GetProperty("nearLimit").GetBoolean() == WindowSignals.NearLimit(tone, row.GetProperty("office").GetBoolean()),
+                row.GetProperty("name").GetString());
         }
     }
 }

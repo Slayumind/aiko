@@ -60,6 +60,11 @@ files on your computer. Agents in your sessions read and change the same Office 
 - The chosen tab in the title bar now meets the line between environments and the Office, and the
   card of limits stands right on the line under the bar. The card opens after the pointer rests on
   a tab for a moment, so it no longer jumps out when the pointer only passes by.
+- **A quiet violet near the end of a limit.** From 90%, the name of the chosen environment, the
+  frame of the terminal and the words of the session list turn violet. Icons and states keep their
+  colours. The "limit N%" badge is gone from the frame and from the card of limits: the percent is
+  on the tab already.
+- Sleeping sessions are quiet in the list, so the ones at work stand out.
 
 ### Removed
 

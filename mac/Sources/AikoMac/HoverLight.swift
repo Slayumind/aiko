@@ -37,6 +37,8 @@ struct Lit: ShapeStyle {
         case Theme.quietText: return Theme.muted
         case Theme.muted: return Theme.ink
         case Theme.hairline: return Theme.muted
+        case Theme.limitQuiet: return Theme.limitMuted
+        case Theme.limitMuted: return Theme.limitSoft
         default: return nil
         }
     }

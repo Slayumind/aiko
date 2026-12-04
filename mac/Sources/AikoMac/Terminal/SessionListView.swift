@@ -56,6 +56,7 @@ struct SessionListView: View {
         .overlay(alignment: .trailing) {
             if !inCard { Rule(down: true) }
         }
+        .limitTint(state.nearLimit)
     }
 
     // ---- moving a session in its folder (D-400, D-401), the twin of RowDrag.cs ----
@@ -134,7 +135,10 @@ struct SessionListView: View {
 
     /// One button under the list: the quick pick of a folder, with its key (D-353).
     private var newSession: some View {
-        WindowButton(title: Strings.terminalNewSession, look: .outlined, plus: true, aside: Strings.terminalNewSessionKey) {
+        WindowButton(
+            title: Strings.terminalNewSession, look: .outlined, plus: true, aside: Strings.terminalNewSessionKey,
+            words: LimitTint.name(state.nearLimit), asideTone: LimitTint.second(state.nearLimit)
+        ) {
             state.onNewInOtherFolder?()
         }
         .padding(8)
@@ -153,7 +157,7 @@ private struct GroupHeader: View {
         HStack(spacing: 0) {
             Text(group.name)
                 .font(Theme.mono(Theme.textTiny))
-                .foregroundStyle(Lit(Theme.muted))
+                .foregroundStyle(Lit(LimitTint.folder(state.nearLimit)))
                 .lineLimit(1)
                 .truncationMode(.tail)
             Spacer(minLength: 4)
@@ -210,6 +214,8 @@ private struct SessionRowView: View {
     @State private var newName = ""
     @FocusState private var fieldFocused: Bool
 
+    private var quiet: Bool { SessionRows.quiet(row.state) }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 0) {
@@ -231,9 +237,10 @@ private struct SessionRowView: View {
                             if !focused && renaming { finishRename(keep: true) }
                         }
                 } else {
+                    // Violet near the end of a limit (D-537), quiet for a sleeping session (D-538).
                     Text(row.name)
                         .font(Theme.mono(Theme.textBody))
-                        .foregroundStyle(Theme.ink)
+                        .foregroundStyle(Lit(quiet ? LimitTint.asleep(state.nearLimit) : LimitTint.name(state.nearLimit)))
                         .lineLimit(1)
                         .truncationMode(.tail)
                         .onTapGesture(count: 2) { startRename() }
@@ -248,7 +255,7 @@ private struct SessionRowView: View {
             if !second.isEmpty {
                 Text(second)
                     .font(Theme.mono(Theme.textSmall))
-                    .foregroundStyle(Lit(Theme.muted))
+                    .foregroundStyle(Lit(quiet ? LimitTint.asleep(state.nearLimit) : LimitTint.second(state.nearLimit)))
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .padding(.leading, 22)

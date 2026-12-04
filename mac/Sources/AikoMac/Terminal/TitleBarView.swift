@@ -84,6 +84,7 @@ struct TitleBarView: View {
         .overlay(alignment: .bottom) { Rule() }
         .animation(Motion.reduceMotion ? nil : .easeOut(duration: 0.24), value: state.environment)
         .animation(Motion.reduceMotion ? nil : .easeOut(duration: 0.24), value: state.office)
+        .limitTint(state.nearLimit)
     }
 
     private var side: CGFloat { state.form == .letters ? 6 : 12 }
@@ -146,7 +147,7 @@ struct TitleBarView: View {
     private func label(_ tab: TabItem, lit: Bool, bare: Bool) -> Text {
         let name = Text(TitleTabs.label(tab.name, state.form))
             .font(Theme.mono(Theme.textBody, weight: .medium))
-            .foregroundStyle(Lit(lit ? Theme.ink : Theme.muted))
+            .foregroundStyle(Lit(lit ? LimitTint.name(state.nearLimit) : Theme.muted))
         if let percent = tab.percent, !bare {
             // Quiet while the limit is far from its end, in the colour of the limit from 70 and 90.
             let tone = tab.tone == .caution || tab.tone == .critical ? Theme.tone(tab.tone) : Theme.muted

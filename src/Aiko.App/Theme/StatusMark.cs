@@ -14,7 +14,6 @@ internal enum StatusLook
     Done,
     Asleep,
     Stopped,
-    LimitNearEnd,
 }
 
 /// A state is always a sign and a word, never a colour alone (D-441). Green, orange and red belong
@@ -90,7 +89,6 @@ internal static class StatusMark
         StatusLook.Done => "Positive",
         StatusLook.Waiting => "Caution",
         StatusLook.Stopped => "Destructive",
-        StatusLook.LimitNearEnd => "LimitStrong",
         _ => "QuietText",
     };
 
@@ -99,7 +97,6 @@ internal static class StatusMark
         StatusLook.Working => Marks.Circle(tone),
         StatusLook.Done => Glyph.Draw("check", GlyphSize.Small, tone),
         StatusLook.Stopped => Glyph.Draw("cross", GlyphSize.Small, tone),
-        StatusLook.LimitNearEnd => Glyph.Draw("fire-flame", GlyphSize.Small, tone),
         StatusLook.Waiting => Letters("||", tone),
         _ => Letters("–", tone),
     };

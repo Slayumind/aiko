@@ -34,7 +34,6 @@ public static class Strings
         new Dictionary<string, (string English, string Russian)>
         {
             ["IconsCredit"] = ("Uicons by Flaticon", "Uicons by Flaticon"),
-            ["TerminalLimitMark"] = ("limit {0}%", "лимит {0}%"),
             ["SwitchOff"] = ("Off", "Выкл"),
             ["SwitchOn"] = ("On", "Вкл"),
             ["CardSession"] = ("5 hours", "5 часов"),
@@ -747,9 +746,6 @@ public static class Strings
 
     /// Uicons by Flaticon
     public static string IconsCredit => Get("IconsCredit");
-
-    /// limit {0}%
-    public static string TerminalLimitMark => Get("TerminalLimitMark");
 
     /// Off
     public static string SwitchOff => Get("SwitchOff");

@@ -49,8 +49,9 @@ sealed partial class TerminalPanel
 
         // One button under the list: the quick pick of a folder, with its key (D-353).
         var key = Mono(Strings.TerminalNewSessionKey, "Muted");
+        key.Foreground = _tint.Second;
         key.Margin = new Thickness(12, 0, 0, 0);
-        var newSession = Flat(Strings.TerminalNewSession, () => CreateAsked?.Invoke(), ghost: false, plus: true, aside: key);
+        var newSession = Flat(Strings.TerminalNewSession, () => CreateAsked?.Invoke(), ghost: false, plus: true, aside: key, words: _tint.Name);
         newSession.HorizontalAlignment = HorizontalAlignment.Stretch;
         newSession.HorizontalContentAlignment = HorizontalAlignment.Stretch;
         var create = new Border { Margin = new Thickness(8), Child = newSession };
@@ -119,6 +120,7 @@ sealed partial class TerminalPanel
         DockPanel.SetDock(buttons, Dock.Right);
         header.Children.Add(buttons);
         var name = Mono(group.Name, "Muted");
+        name.Foreground = _tint.Folder;
         name.TextTrimming = TextTrimming.CharacterEllipsis;
         header.Children.Add(name);
         KeepLit(header, buttons, "group:" + group.Folder, () => !buttons.IsKeyboardFocusWithin);
@@ -378,7 +380,9 @@ sealed partial class TerminalPanel
 
     /// What a row says: the kind, the name and the state on top, the time or the deed under them.
     /// whole: for the card that is dragged, with the name in full instead of cut to the list.
-    private static (StackPanel Lines, DockPanel Top, TextBlock Name) RowLines(SessionRow row, DateTimeOffset now, bool whole)
+    /// The words take the brushes of LimitTint: violet near the end of a limit (D-537), quiet for a
+    /// sleeping session (D-538). The marks keep their own colours.
+    private (StackPanel Lines, DockPanel Top, TextBlock Name) RowLines(SessionRow row, DateTimeOffset now, bool whole)
     {
         var top = new DockPanel();
         var mark = Mark(row.State);
@@ -393,7 +397,9 @@ sealed partial class TerminalPanel
         ((FrameworkElement)kind).HorizontalAlignment = HorizontalAlignment.Center;
         DockPanel.SetDock(kindBox, Dock.Left);
         top.Children.Add(kindBox);
+        var quiet = SessionRows.Quiet(row.State);
         var name = Text(row.Name, "TextBody", "Ink", FontWeights.Normal);
+        name.Foreground = quiet ? _tint.Asleep : _tint.Name;
         name.TextTrimming = TextTrimming.CharacterEllipsis;
         if (whole)
         {
@@ -408,6 +414,7 @@ sealed partial class TerminalPanel
         if (second.Length > 0)
         {
             var line = Text(second, "TextSmall", "Muted", FontWeights.Normal);
+            line.Foreground = quiet ? _tint.Asleep : _tint.Second;
             line.TextTrimming = TextTrimming.CharacterEllipsis;
             // Under the name, past the mark of the kind.
             line.Margin = new Thickness(22, 3, 0, 0);

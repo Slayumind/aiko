@@ -10,12 +10,11 @@ struct LimitCardItem: Equatable {
 }
 
 /// The card of limits as the window shows it: its limits, its width in the room of the window, and
-/// the state and limit of the chosen environment (quiet and nil for another one).
+/// the state of the chosen environment (quiet for another one).
 struct LimitsPop: Equatable {
     let item: LimitCardItem
     let width: CGFloat
     let signal: WindowSignal
-    let percent: Int?
 }
 
 /// The card under the tab of an environment, in its own view over the terminal: the window holds
@@ -25,7 +24,7 @@ struct LimitsPopView: View {
 
     var body: some View {
         if let pop = state.limits {
-            LimitCardView(item: pop.item, width: pop.width, signal: pop.signal, percent: pop.percent) { environment in
+            LimitCardView(item: pop.item, width: pop.width, signal: pop.signal) { environment in
                 state.onSignIn?(environment)
             }
             // It stands on the line under the bar, with no gap (D-541).
@@ -42,10 +41,9 @@ struct LimitsPopView: View {
 struct LimitCardView: View {
     let item: LimitCardItem
     let width: CGFloat
-    /// The state and limit of the chosen environment; another one passes quiet and nil, and its
-    /// card says only what its own card of limits says.
+    /// The state of the chosen environment; another one passes quiet, and its card says only what
+    /// its own card of limits says.
     let signal: WindowSignal
-    let percent: Int?
     let onSignIn: (String) -> Void
 
     static let width: CGFloat = 460
@@ -114,13 +112,11 @@ struct LimitCardView: View {
         .frame(height: 20)
     }
 
-    /// The state as a sign and a word, as HeadState on Windows: a question first, then a limit near
-    /// its end, a stopped session, then whether it works (D-452).
+    /// The state as a sign and a word, as HeadState on Windows: a question first, then a stopped
+    /// session, then whether it works (D-452). The limit is in the rows under it (D-537).
     private func headState(_ block: EnvironmentBlock) -> StatusMark? {
         switch signal {
         case .waiting: return StatusMark(look: .waiting)
-        case .limitNearEnd:
-            return StatusMark(look: .limitNearEnd, word: Strings.format(Strings.terminalLimitMark, percent ?? 0))
         case .stopped: return StatusMark(look: .stopped)
         case .working where !block.showsHalo: return StatusMark(look: .working)
         default: break
