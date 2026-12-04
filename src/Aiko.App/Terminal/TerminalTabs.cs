@@ -86,10 +86,12 @@ sealed class TerminalTabs
             if (moved && Motion.IsOn && (tab.Key == chosen || tab.Key == before))
             {
                 Recolour(tab.Key, label, tab.Key == chosen ? "Muted" : "Ink");
+                Relight(tab, label);
             }
             else if (_fading.TryGetValue(tab.Key, out var brush))
             {
                 label.Foreground = brush;
+                Relight(tab, label);
             }
         }
 
@@ -99,6 +101,16 @@ sealed class TerminalTabs
             Refit?.Invoke();
             Place(selected, moved);
         }, DispatcherPriority.Loaded);
+    }
+
+    /// The name took a brush of its own, so the hover of the tab follows that brush now: bound to
+    /// the brush it had, the hover lit only the percent beside the name (D-540).
+    private static void Relight(TitleTab tab, TextBlock label)
+    {
+        if (tab.Light is { } light)
+        {
+            Hover.Brighten(label, light);
+        }
     }
 
     /// The name goes from the colour it had to the one its tab gives it now (Muted and Ink), on a
@@ -254,4 +266,4 @@ sealed class TerminalTabs
 /// One tab of the row: its element, the name in it whose colour follows the choice (null for an
 /// icon or the line), its key, and whether it is an environment, which may give way in a small room.
 /// Bare(true) leaves only the name of an environment, Bare(false) brings its numbers back.
-sealed record TitleTab(FrameworkElement Element, TextBlock? Label, string Key, bool Environment, Action<bool>? Bare = null);
+sealed record TitleTab(FrameworkElement Element, TextBlock? Label, string Key, bool Environment, Action<bool>? Bare = null, UIElement? Light = null);

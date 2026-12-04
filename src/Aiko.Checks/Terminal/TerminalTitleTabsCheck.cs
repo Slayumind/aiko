@@ -47,6 +47,7 @@ static class TerminalTitleTabsCheck
 
             Enter(wide.EnvironmentTabForCheck(Other));
             await Task.Delay(500);
+            Check("under the mouse the name of an environment grows brighter", NameOf(wide.EnvironmentTabForCheck(Other)) == Tokens.Colour("InkColor"));
             Check("the card of limits waits as long as a tip, so a mouse passing by opens nothing", !wide.LimitsOpenForCheck);
             await Task.Delay(500);
             Check("the mouse resting on an environment opens the card of its limits", wide.LimitsOpenForCheck);
@@ -63,6 +64,12 @@ static class TerminalTitleTabsCheck
             wide.Show(wide.ShownView! with { Office = OfficePage.Today });
             await Task.Delay(300);
             Check("the search goes while the Office is shown", !wide.SearchShownForCheck);
+
+            // The tab that was chosen fades to muted on a brush of its own; the mouse still lights it.
+            Enter(wide.EnvironmentTabForCheck(Chosen));
+            await Task.Delay(600);
+            Check("a tab that was chosen a moment ago grows brighter under the mouse too", NameOf(wide.EnvironmentTabForCheck(Chosen)) == Tokens.Colour("InkColor"));
+            Leave(wide.EnvironmentTabForCheck(Chosen));
             wideWindow.Close();
 
             // The narrow window: the list opens under the tab of the chosen environment.
@@ -106,6 +113,11 @@ static class TerminalTitleTabsCheck
 
     private static void Up(UIElement? tab) =>
         tab?.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonUpEvent });
+
+    /// The colour of the name of a tab as it is drawn now.
+    private static System.Windows.Media.Color NameOf(FrameworkElement? tab) =>
+        (tab is null ? null : Tree.Walk(tab).OfType<System.Windows.Controls.TextBlock>().FirstOrDefault())?.Foreground
+            is System.Windows.Media.SolidColorBrush solid ? solid.Color : default;
 
     private static void Enter(UIElement? tab) =>
         tab?.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, 0) { RoutedEvent = Mouse.MouseEnterEvent });
