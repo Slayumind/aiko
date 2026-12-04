@@ -242,6 +242,32 @@
       }
     },
     {
+      "name": "a question asked with a tool waits for the person",
+      "input": {
+        "hook_event_name": "PreToolUse",
+        "session_id": "s",
+        "tool_name": "AskUserQuestion",
+        "tool_input": { "questions": [{ "question": "secret words" }] }
+      },
+      "event": {
+        "kind": "asksQuestion",
+        "detail": ""
+      }
+    },
+    {
+      "name": "a plan shown for approval waits for the person",
+      "input": {
+        "hook_event_name": "PreToolUse",
+        "session_id": "s",
+        "tool_name": "ExitPlanMode",
+        "tool_input": { "plan": "secret words" }
+      },
+      "event": {
+        "kind": "asksQuestion",
+        "detail": ""
+      }
+    },
+    {
       "name": "the idle reminder changes nothing",
       "input": {
         "hook_event_name": "Notification",
