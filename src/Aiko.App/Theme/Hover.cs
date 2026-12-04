@@ -82,12 +82,21 @@ internal static class Hover
     /// muted, and the violets of a limit near its end climb the same way (D-537). Every other
     /// colour is a state, a deck or already the brightest, and stays.
     internal static Color? Step(Color colour) =>
-        colour == Tokens.Colour("QuietTextColor") ? Tokens.Colour("MutedColor")
-        : colour == Tokens.Colour("MutedColor") ? Tokens.Colour("InkColor")
-        : colour == Tokens.Colour("HairlineColor") ? Tokens.Colour("MutedColor")
-        : colour == Tokens.Colour("LimitQuietColor") ? Tokens.Colour("LimitMutedColor")
-        : colour == Tokens.Colour("LimitMutedColor") ? Tokens.Colour("LimitSoftColor")
+        Is(colour, "QuietTextColor") ? Tokens.Colour("MutedColor")
+        : Is(colour, "MutedColor") ? Tokens.Colour("InkColor")
+        : Is(colour, "HairlineColor") ? Tokens.Colour("MutedColor")
+        : Is(colour, "LimitQuietColor") ? Tokens.Colour("LimitMutedColor")
+        : Is(colour, "LimitMutedColor") ? Tokens.Colour("LimitSoftColor")
         : null;
+
+    /// The same colour as the token, by its four bytes. A colour that came out of an animation
+    /// keeps the fractions of scRGB, and == told it apart from its token: the name of a tab that
+    /// faded to Muted did not light up under the mouse.
+    private static bool Is(Color colour, string token)
+    {
+        var other = Tokens.Colour(token);
+        return colour.A == other.A && colour.R == other.R && colour.G == other.G && colour.B == other.B;
+    }
 
     // ---- Hover.Template: the same hover for a control drawn by a XAML template ----
 

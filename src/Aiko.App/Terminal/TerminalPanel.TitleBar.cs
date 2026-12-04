@@ -127,7 +127,7 @@ sealed partial class TerminalPanel
             _limitsClose.Start();
         };
         WindowChromeHit(back);
-        Hover.On(back);
+        var light = Hover.On(back);
         _environmentTabs[tab.Name] = back;
 
         // In a small room the tab keeps only its name: the card under the mouse still has it all.
@@ -141,7 +141,7 @@ sealed partial class TerminalPanel
             marks.Root.Visibility = bare ? Visibility.Collapsed : Visibility.Visible;
         }
 
-        return new TitleTab(back, name, tab.Name, Environment: true, Bare);
+        return new TitleTab(back, name, tab.Name, Environment: true, Bare, light);
     }
 
     /// A click on an environment shows its sessions. In a narrow window the list has no column: a
@@ -200,9 +200,9 @@ sealed partial class TerminalPanel
         };
         back.MouseLeftButtonUp += (_, _) => SectionPicked?.Invoke(section.Page);
         WindowChromeHit(back);
-        Hover.On(back);
+        var light = Hover.On(back);
         _sectionTabs[section.Page] = back;
-        return new TitleTab(back, word, "office:" + section.Page, Environment: false);
+        return new TitleTab(back, word, "office:" + section.Page, Environment: false, Light: light);
     }
 
     /// The row is drawn anew on every event, so an open card of limits or list of sessions would
