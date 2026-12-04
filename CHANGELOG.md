@@ -67,6 +67,11 @@ files on your computer. Agents in your sessions read and change the same Office 
 - Sleeping sessions are quiet in the list, so the ones at work stand out.
 - A session started on a release first looks at where the work stopped and offers two or three
   ways to go on. You choose, then it takes a card.
+- The ground of the chosen Office tab now reaches the line before it at every screen scale and
+  window zoom. At 150% a dark pixel stayed between them.
+- The card of limits no longer jumps while a session works: it stays under the tab of its
+  environment when the title bar is drawn again. The list of sessions in a narrow window does the
+  same.
 - A second environment no longer reads the CLAUDE.md of the first one. Claude Code finds that file
   in your home folder and used to load it into every session of the second environment, once more
   next to its own instructions. Aiko now adds that one file to `claudeMdExcludes` of the second
