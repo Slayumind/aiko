@@ -171,7 +171,6 @@ sealed partial class TerminalPanel
     private static FrameworkElement Cut() => new Rule
     {
         Orientation = Orientation.Vertical,
-        Margin = new Thickness(0, 0, 0, 1),
         VerticalAlignment = VerticalAlignment.Stretch,
     };
 

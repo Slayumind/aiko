@@ -29,8 +29,8 @@ sealed class TerminalTabs
     {
         _back = new Border
         {
-            // From the top edge of the window down to the line under the title bar.
-            Margin = new Thickness(0, 0, 0, 1),
+            // From the top edge of the window down to the bottom of the bar: the line under the bar
+            // is drawn over its last pixel.
             Background = Tokens.Brush("Raised"),
             HorizontalAlignment = HorizontalAlignment.Left,
             VerticalAlignment = VerticalAlignment.Stretch,
