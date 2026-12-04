@@ -581,7 +581,7 @@ public static class Strings
             ["OfficeGoalFocusTip"] = ("Whole goal for today", "Всю цель на сегодня"),
             ["OfficeReleaseSessionTip"] = ("Start a session for this release", "Начать сессию по релизу"),
             ["OfficeGoalSessionTip"] = ("Start a session for this goal", "Начать сессию по цели"),
-            ["OfficeReleaseSessionPrompt"] = ("Let's work on “{0}” of the deck {1}: take its next card.", "Работаем над «{0}» колоды {1}: возьми следующую карточку."),
+            ["OfficeReleaseSessionPrompt"] = ("Let's work on “{0}” of the deck {1}. First look at where we stopped: the cards in work, their checklists and last comments, the open criteria. Then offer two or three ways to go on and wait for my choice.", "Работаем над «{0}» колоды {1}. Сначала посмотри, на чём мы остановились: карточки в работе, их чек-листы и последние комментарии, открытые критерии. Потом предложи два-три способа продолжить и дождись, что я выберу."),
             ["OfficeReleaseDeleteTip"] = ("Delete the release", "Удалить релиз"),
             ["OfficeGoalDeleteTip"] = ("Delete the goal", "Удалить цель"),
             ["OfficeReleaseDeleteTitle"] = ("Delete this release?", "Удалить релиз?"),
@@ -2388,7 +2388,7 @@ public static class Strings
     /// Start a session for this goal
     public static string OfficeGoalSessionTip => Get("OfficeGoalSessionTip");
 
-    /// Let's work on “{0}” of the deck {1}: take its next card.
+    /// Let's work on “{0}” of the deck {1}. First look at where we stopped: the cards in work, t...
     public static string OfficeReleaseSessionPrompt => Get("OfficeReleaseSessionPrompt");
 
     /// Delete the release

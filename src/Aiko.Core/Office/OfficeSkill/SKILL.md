@@ -38,7 +38,8 @@ only when you need it.
 4. When the owner names a thing in his own words, search for it (`office_list` with `query`) before
    you ask what he means.
 5. A session that works on a release is linked to it (`office_session_link`); the terminal shows
-   the release and its count of done cards. Take the next card with `office_session_next`.
+   the release and its count of ticked criteria. It starts with a review of where the work stopped
+   and two or three ways to go on; the owner chooses (section 4).
 
 ## 3. How to write
 
@@ -85,9 +86,11 @@ its own.
 
 ## 4. Working on a release
 
-1. Agree with the owner what the session works on, then link it (`office_session_link`).
-2. Take cards in order (`office_session_next`): cards for today first, then the columns. "Take another one"
-   takes another one.
+1. Start with a review: the cards in work with their checklists and last comments, and the open
+   criteria (`office_release`). Offer two or three ways to go on, your recommendation first, and
+   wait for the owner's choice. Then link the session (`office_session_link`).
+2. Take the card the owner chose, or the next in order (`office_session_next`): cards for today
+   first, then the columns. "Take another one" takes another one.
 3. Tick a checklist line when its result is checked, not when the code is written. Mark the card
    done (`office_status`) only with the checklist closed; the tool refuses otherwise.
 4. Leaving a card unfinished, write a comment where you stopped.
