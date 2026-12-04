@@ -17,7 +17,17 @@ internal sealed class TitledFrame : PixelElement
 
     public Thickness Padding { get; init; } = new(12, 8, 12, 10);
 
-    public Brush Line { get; init; } = Tokens.Brush("Hairline");
+    public Brush Line
+    {
+        get => _line;
+        set
+        {
+            _line = value;
+            InvalidateVisual();
+        }
+    }
+
+    private Brush _line = Tokens.Brush("Hairline");
 
     public UIElement? Title
     {

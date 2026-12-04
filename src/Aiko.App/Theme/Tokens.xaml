@@ -26,6 +26,11 @@
        sessions (D-440). The violets are outside the site palette by the owner's decision. -->
   <Color x:Key="LimitSoftColor">#FFC9B6FF</Color>
   <Color x:Key="LimitStrongColor">#FF9D7BFF</Color>
+  <!-- The quiet violet of an environment near the end of its limit (D-537): the second lines of
+       the session list, the names of folders and sleeping sessions, the frame of the terminal. -->
+  <Color x:Key="LimitMutedColor">#FFA596CF</Color>
+  <Color x:Key="LimitQuietColor">#FF7D70A8</Color>
+  <Color x:Key="LimitLineColor">#BF9D7BFF</Color>
   <Color x:Key="QuietTextColor">#FF7A7A7A</Color>
   <Color x:Key="BarTrackColor">#FF4D4D4D</Color>
   <SolidColorBrush x:Key="LimitSoft" Color="{StaticResource LimitSoftColor}" />

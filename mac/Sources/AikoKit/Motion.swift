@@ -17,6 +17,9 @@ public enum Motion {
     public static let tipDelay = 0.800
     public static let settle = 0.280
 
+    /// A panel that opens by its height, and the violet of a limit near its end (D-537).
+    public static let unfold = 0.400
+
     public static let pressedScale = 0.97
     public static let appearShift = 4.0
 

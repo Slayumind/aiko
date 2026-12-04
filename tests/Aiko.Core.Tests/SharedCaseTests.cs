@@ -1070,6 +1070,12 @@ public class SharedCaseTests
             var state = Enum.Parse<RowState>(row[0].GetString()!, ignoreCase: true);
             Assert.Equal(row[1].GetBoolean(), SessionRows.Runs(state));
         }
+
+        foreach (var row in cases.GetProperty("quiet").EnumerateArray())
+        {
+            var state = Enum.Parse<RowState>(row[0].GetString()!, ignoreCase: true);
+            Assert.Equal(row[1].GetBoolean(), SessionRows.Quiet(state));
+        }
     }
 
     [Fact]

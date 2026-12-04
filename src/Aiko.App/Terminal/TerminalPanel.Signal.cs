@@ -15,22 +15,24 @@ sealed partial class TerminalPanel
     private readonly TitledFrame _editorFrame = new() { Padding = new Thickness(0), Margin = new Thickness(12, 10, 12, 0) };
     private string? _frameLabels;
 
+    private readonly LimitTint _tint = new();
+
     private static WindowSignal SignalOf(TerminalView view) => WindowSignals.Of(
-        view.Groups.SelectMany(group => group.Rows).Select(row => row.State),
-        view.Tabs.FirstOrDefault(tab => tab.Selected)?.Tone ?? LimitTone.Unknown);
+        view.Groups.SelectMany(group => group.Rows).Select(row => row.State));
 
     private void ShowSignal(TerminalView view)
     {
-        var tab = view.Tabs.FirstOrDefault(candidate => candidate.Selected);
+        // Near the end of a limit the frame, its title and the list turn quiet violet (D-537).
+        _terminalFrame.Line = _tint.Line;
+        _tint.Set(view.NearLimit);
         var row = view.Groups.SelectMany(group => group.Rows).FirstOrDefault(candidate => candidate.Id == view.SessionId);
-        ShowFrameLabels(view, row, SignalOf(view), tab?.Percent);
+        ShowFrameLabels(view, row);
     }
 
-    private void ShowFrameLabels(TerminalView view, SessionRow? row, WindowSignal signal, int? percent)
+    private void ShowFrameLabels(TerminalView view, SessionRow? row)
     {
-        var limit = signal == WindowSignal.LimitNearEnd && row?.State != RowState.Waiting;
         var line = view.OfficeLine;
-        var key = string.Join('\n', view.SessionName, row?.State, limit, percent, line?.Line, line?.Deck?.Color, line?.Deck?.Icon);
+        var key = string.Join('\n', view.SessionName, row?.State, line?.Line, line?.Deck?.Color, line?.Deck?.Icon);
         if (key == _frameLabels)
         {
             return;
@@ -38,14 +40,13 @@ sealed partial class TerminalPanel
 
         _frameLabels = key;
         var title = Widgets.Text(view.SessionName ?? "", "TextBody", "Ink", FontWeights.Normal);
+        title.Foreground = _tint.Name;
         title.TextTrimming = TextTrimming.CharacterEllipsis;
         title.MaxWidth = 360;
         _terminalFrame.Title = title;
-        // A limit near its end comes first; then the release or card the session works on, which
-        // stands in place of the state mark the list already shows (D-497).
-        _terminalFrame.Aside = limit
-            ? StatusMark.Create(StatusLook.LimitNearEnd, string.Format(CultureInfo.CurrentCulture, Strings.TerminalLimitMark, percent ?? 0))
-            : line is not null ? OfficeLineLabel(line)
+        // The release or card the session works on stands in place of the state mark the list
+        // already shows (D-497), in its own colours also near the end of a limit.
+        _terminalFrame.Aside = line is not null ? OfficeLineLabel(line)
             : row is null ? null : StatusMark.Of(row.State);
     }
 

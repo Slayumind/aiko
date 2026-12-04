@@ -7,13 +7,6 @@
     ]
   ],
   [
-    "TerminalLimitMark",
-    [
-      "limit {0}%",
-      "лимит {0}%"
-    ]
-  ],
-  [
     "SwitchOff",
     [
       "Off",

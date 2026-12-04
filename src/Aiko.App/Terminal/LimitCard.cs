@@ -35,15 +35,15 @@ static class LimitCard
     /// The width of the card in a room of this width: whole when it fits, never under the minimum.
     public static double WidthFor(double room) => Math.Clamp(room, MinWidth, Width);
 
-    /// signal and percent are the state and limit of the chosen environment; another one passes
-    /// Quiet and null, and its card says only what its own card of limits says.
-    public static FrameworkElement Build(LimitCardView card, double width, WindowSignal signal, int? percent, Action<string> signIn)
+    /// signal is the state of the chosen environment; another one passes Quiet, and its card says
+    /// only what its own card of limits says.
+    public static FrameworkElement Build(LimitCardView card, double width, WindowSignal signal, Action<string> signIn)
     {
         var compact = width < CompactBelow;
         var stack = new StackPanel();
         // The names, resets and tone words of the rows share their widths, so the bars line up.
         Grid.SetIsSharedSizeScope(stack, true);
-        stack.Children.Add(Head(card, signIn, signal, percent));
+        stack.Children.Add(Head(card, signIn, signal));
 
         if (card.Block is { } block)
         {
@@ -70,7 +70,7 @@ static class LimitCard
 
     /// The name, and at the right end what the environment does, or "Sign in" when its account is
     /// not connected.
-    private static FrameworkElement Head(LimitCardView card, Action<string> signIn, WindowSignal signal, int? percent)
+    private static FrameworkElement Head(LimitCardView card, Action<string> signIn, WindowSignal signal)
     {
         var head = new DockPanel { Height = 20, LastChildFill = true };
         if (card.Block is { NeedsSignIn: true })
@@ -90,7 +90,7 @@ static class LimitCard
             head.Children.Add(link);
         }
 
-        if (card.Block is { } block && HeadState(block, signal, percent) is { } state)
+        if (card.Block is { } block && HeadState(block, signal) is { } state)
         {
             state.Margin = new Thickness(12, 0, 0, 0);
             state.VerticalAlignment = VerticalAlignment.Center;
@@ -105,16 +105,14 @@ static class LimitCard
         return head;
     }
 
-    /// The state as a sign and a word: a question first, then a limit near its end, a stopped
-    /// session, then whether it works (D-452).
-    private static FrameworkElement? HeadState(EnvironmentBlock block, WindowSignal signal, int? percent)
+    /// The state as a sign and a word: a question first, then a stopped session, then whether it
+    /// works (D-452). The limit is in the rows under it, so the head does not repeat it (D-537).
+    private static FrameworkElement? HeadState(EnvironmentBlock block, WindowSignal signal)
     {
         switch (signal)
         {
             case WindowSignal.Waiting:
                 return StatusMark.Create(StatusLook.Waiting, Strings.TerminalWaiting);
-            case WindowSignal.LimitNearEnd:
-                return StatusMark.Create(StatusLook.LimitNearEnd, string.Format(CultureInfo.CurrentCulture, Strings.TerminalLimitMark, percent ?? 0));
             case WindowSignal.Stopped:
                 return StatusMark.Of(RowState.Stopped);
             case WindowSignal.Working when !block.ShowsHalo:

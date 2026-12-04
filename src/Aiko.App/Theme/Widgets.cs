@@ -55,7 +55,8 @@ internal static class Widgets
     /// One button for the whole window: every button is outlined. The main action has the brighter
     /// line, the ghost one has none.
     /// aside stands at the right end of the button, such as the key of its action.
-    internal static Button Flat(string text, Action click, bool ghost, bool main = false, bool danger = false, bool plus = false, UIElement? aside = null, string? mark = null)
+    /// words: a brush of the caller for the words, such as the violet of a limit near its end.
+    internal static Button Flat(string text, Action click, bool ghost, bool main = false, bool danger = false, bool plus = false, UIElement? aside = null, string? mark = null, Brush? words = null)
     {
         var row = new DockPanel();
         var ink = danger ? "Destructive" : ghost ? "Muted" : "Ink";
@@ -73,7 +74,13 @@ internal static class Widgets
             row.Children.Add(sign);
         }
 
-        row.Children.Add(Text(text, "TextBody", ink, main ? FontWeights.Medium : FontWeights.Normal));
+        var label = Text(text, "TextBody", ink, main ? FontWeights.Medium : FontWeights.Normal);
+        if (words is not null)
+        {
+            label.Foreground = words;
+        }
+
+        row.Children.Add(label);
 
         var face = new Grid();
         face.Children.Add(new PixelBorder

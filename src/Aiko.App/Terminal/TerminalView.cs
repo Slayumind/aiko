@@ -28,6 +28,9 @@ sealed record TerminalView(
     TerminalSurface? Terminal,
     DateTimeOffset Now)
 {
+    /// The environment shown is near the end of its limit: its texts turn quiet violet (D-537).
+    public bool NearLimit => WindowSignals.NearLimit(Tabs.FirstOrDefault(tab => tab.Selected)?.Tone ?? LimitTone.Unknown, Office is not null);
+
     /// Claude Code of the chosen session ended by itself: Enter starts it again (D-351).
     public bool Stopped { get; init; }
 

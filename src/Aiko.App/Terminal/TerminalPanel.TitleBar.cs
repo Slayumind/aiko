@@ -86,6 +86,12 @@ sealed partial class TerminalPanel
         // a tab keeps its width when it is chosen. The name and its number are runs of one text,
         // so they stand on one baseline.
         var name = Text(TitleTabs.Label(tab.Name, _form), "TextBody", lit ? "Ink" : "Muted", FontWeights.Medium);
+        if (lit)
+        {
+            // The chosen environment near the end of its limit: its name turns quiet violet (D-537).
+            name.Foreground = _tint.Name;
+        }
+
         if (tab.Percent is { } percent)
         {
             AddNumber(name, percent.ToString(CultureInfo.CurrentCulture) + "%", PercentTone(tab.Tone));
@@ -248,8 +254,7 @@ sealed partial class TerminalPanel
 
         var chosen = name == view.Environment;
         var signal = chosen ? SignalOf(view) : WindowSignal.Quiet;
-        var percent = view.Tabs.FirstOrDefault(item => item.Name == name)?.Percent;
-        var card = LimitCard.Build(limits, LimitCard.WidthFor(ActualWidth - 24), signal, percent, environment => SignInAsked?.Invoke(environment));
+        var card = LimitCard.Build(limits, LimitCard.WidthFor(ActualWidth - 24), signal, environment => SignInAsked?.Invoke(environment));
         card.LayoutTransform = PopupZoom.Of(this);
         card.Margin = UnderBar;
         card.MouseLeave += (_, _) => _limitsClose.Start();

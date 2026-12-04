@@ -67,6 +67,10 @@ public static class SessionRows
     /// stops it, and the tick that closes it says so (D-531).
     public static bool Runs(RowState state) => state is not (RowState.Asleep or RowState.Stopped);
 
+    /// Whether the name and the second line of a row are quiet: a sleeping session steps back, as
+    /// the names of the folders do (D-538).
+    public static bool Quiet(RowState state) => state == RowState.Asleep;
+
     /// live gives the terminal of a session, or null when none was started. pinned is the Office
     /// folder of the environment: its group comes first, also with no rows (D-496).
     public static IReadOnlyList<RowGroup> For(TerminalSessions sessions, string environment, Func<string, LiveTerminal?> live, string? pinned = null) =>

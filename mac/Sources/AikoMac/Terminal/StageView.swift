@@ -133,6 +133,10 @@ struct WindowButton: View {
     var look = Look.outlined
     var plus = false
     var aside: String?
+    /// The colours of the words and the key, when the caller gives its own, such as the violet of a
+    /// limit near its end (D-537).
+    var words: Color?
+    var asideTone: Color?
     let press: () -> Void
 
     var body: some View {
@@ -145,11 +149,11 @@ struct WindowButton: View {
                 }
                 Text(title)
                     .font(Theme.mono(Theme.textBody, weight: look == .main ? .medium : .regular))
-                    .foregroundStyle(ink)
+                    .foregroundStyle(Lit(words ?? ink))
                     .lineLimit(1)
                 if let aside {
                     Spacer(minLength: 12)
-                    Text(aside).font(Theme.mono(Theme.textTiny)).foregroundStyle(Lit(Theme.muted))
+                    Text(aside).font(Theme.mono(Theme.textTiny)).foregroundStyle(Lit(asideTone ?? Theme.muted))
                 }
             }
             .padding(.horizontal, 12)

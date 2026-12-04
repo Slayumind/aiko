@@ -38,7 +38,6 @@ struct TerminalRulesTests {
         switch name {
         case "working": .working
         case "stopped": .stopped
-        case "limitNearEnd": .limitNearEnd
         case "waiting": .waiting
         default: .quiet
         }
@@ -48,8 +47,17 @@ struct TerminalRulesTests {
     func everyWindowSignalCaseGivesTheSameSignal() {
         for row in SpecCases.json("window-signal")["signals"]?.arrayValue ?? [] {
             let sessions = (row["sessions"]?.arrayValue ?? []).compactMap(\.stringValue).map(Self.rowState)
-            let limit = Self.tone(row["limit"]?.stringValue ?? "")
-            #expect(WindowSignals.of(sessions, limit: limit) == Self.signal(row["signal"]?.stringValue ?? ""))
+            #expect(WindowSignals.of(sessions) == Self.signal(row["signal"]?.stringValue ?? ""))
+        }
+    }
+
+    @Test
+    func everyCaseFindsTheSameEnvironmentNearItsLimit() {
+        for row in SpecCases.json("window-signal")["nearLimit"]?.arrayValue ?? [] {
+            let tone = Self.tone(row["tone"]?.stringValue ?? "")
+            #expect(
+                WindowSignals.nearLimit(tone, office: row["office"]?.boolValue ?? false) == row["nearLimit"]?.boolValue,
+                "\(row["name"]?.stringValue ?? "")")
         }
     }
 

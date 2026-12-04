@@ -63,8 +63,10 @@ static class TerminalSnapshot
         var seconds = now.ToUnixTimeSeconds();
         // "work-…": the second environment is the chosen one.
         var active = part?.StartsWith("work", StringComparison.Ordinal) == true ? "Work · Kodiaks" : "Aiko";
+        // "frame-near": the chosen environment is at 91 %, near the end of its limit (D-537).
+        var near = part?.StartsWith("frame-near", StringComparison.Ordinal) == true;
         var view = new TerminalView(
-            [new TabView("Aiko", active == "Aiko", 0, 42, LimitTone.Normal, Done: 1), new TabView("Work · Kodiaks", active != "Aiko", 1, 82, LimitTone.Caution, Stopped: 1)],
+            [new TabView("Aiko", active == "Aiko", 0, near ? 91 : 42, near ? LimitTone.Critical : LimitTone.Normal, Done: 1), new TabView("Work · Kodiaks", active != "Aiko", 1, 82, LimitTone.Caution, Stopped: 1)],
             part?.StartsWith("office", StringComparison.Ordinal) == true ? OfficePage.Today : null,
             [
                 // "office": the Office folder first, with no session yet (D-496).
@@ -98,7 +100,7 @@ static class TerminalSnapshot
         var deck = new Aiko.Core.Office.OfficeDeck { Code = "AIKO", Name = "Aiko", Icon = "aiko", Color = "indigo" };
         view = part switch
         {
-            "frame-release" => view with { OfficeLine = new OfficeLineView(new Aiko.Core.Office.SessionLine("AIKO", 44, null, "Cards & Decks", 2, 5), deck) },
+            "frame-release" or "frame-near-release" => view with { OfficeLine = new OfficeLineView(new Aiko.Core.Office.SessionLine("AIKO", 44, null, "Cards & Decks", 2, 5), deck) },
             "frame-card" => view with { OfficeLine = new OfficeLineView(new Aiko.Core.Office.SessionLine("AIKO", null, 380, "Не вставлять подсказки при тишине в диктовке", 0, 0), deck) },
             _ => view,
         };
@@ -157,7 +159,7 @@ static class TerminalSnapshot
         {
             Padding = new System.Windows.Thickness(16),
             Background = Tokens.Brush("Background"),
-            Child = LimitCard.Build(view, LimitCard.Width, signal, 42, _ => { }),
+            Child = LimitCard.Build(view, LimitCard.Width, signal, _ => { }),
         };
         return frame;
     }

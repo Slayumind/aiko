@@ -1042,6 +1042,12 @@ struct SharedCaseTests {
             let state = states.first { String(describing: $0) == parts[0].stringValue }
             #expect(state.map(SessionRows.runs) == parts[1].boolValue, "\(row.toJsonString(escaping: .relaxed))")
         }
+
+        for row in cases["quiet"]?.arrayValue ?? [] {
+            let parts = row.arrayValue ?? []
+            let state = states.first { String(describing: $0) == parts[0].stringValue }
+            #expect(state.map(SessionRows.quiet) == parts[1].boolValue, "\(row.toJsonString(escaping: .relaxed))")
+        }
     }
 
     @Test

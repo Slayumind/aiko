@@ -96,6 +96,12 @@ public enum SessionRows {
         state != .asleep && state != .stopped
     }
 
+    /// Whether the name and the second line of a row are quiet: a sleeping session steps back, as
+    /// the names of the folders do (D-538).
+    public static func quiet(_ state: RowState) -> Bool {
+        state == .asleep
+    }
+
     /// live gives the terminal of a session, or nil when none was started. pinned is the Office
     /// folder of the environment: its group comes first, also with no rows (D-496).
     public static func of(

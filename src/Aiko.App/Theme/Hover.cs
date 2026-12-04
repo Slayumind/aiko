@@ -79,11 +79,14 @@ internal static class Hover
     }
 
     /// One step brighter: the quiet text becomes muted, muted becomes ink, a hairline becomes
-    /// muted. Every other colour is a state, a deck or already ink, and stays.
+    /// muted, and the violets of a limit near its end climb the same way (D-537). Every other
+    /// colour is a state, a deck or already the brightest, and stays.
     internal static Color? Step(Color colour) =>
         colour == Tokens.Colour("QuietTextColor") ? Tokens.Colour("MutedColor")
         : colour == Tokens.Colour("MutedColor") ? Tokens.Colour("InkColor")
         : colour == Tokens.Colour("HairlineColor") ? Tokens.Colour("MutedColor")
+        : colour == Tokens.Colour("LimitQuietColor") ? Tokens.Colour("LimitMutedColor")
+        : colour == Tokens.Colour("LimitMutedColor") ? Tokens.Colour("LimitSoftColor")
         : null;
 
     // ---- Hover.Template: the same hover for a control drawn by a XAML template ----
@@ -151,7 +154,7 @@ internal static class Hover
                 return values[0];
             }
 
-            return new SolidColorBrush((Color)new Blend(brush.Color, bright).Convert(level, typeof(Color), null!, culture));
+            return new SolidColorBrush(Mix(brush.Color, bright, level));
         }
 
         public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture) =>
@@ -160,32 +163,44 @@ internal static class Hover
 
     private static void Bind(DependencyObject element, DependencyProperty property, UIElement light)
     {
-        // Only a colour set on the element itself: an inherited one belongs to its parent.
-        if (element.ReadLocalValue(property) is not SolidColorBrush brush || Step(brush.Color) is not { } bright)
+        // Only a colour set on the element itself: an inherited one belongs to its parent. The
+        // brush may change, as the violet of a limit near its end does (LimitTint): the colour
+        // follows it and is one step brighter at the level of the light.
+        if (element.ReadLocalValue(property) is not SolidColorBrush brush || (brush.IsFrozen && Step(brush.Color) is null))
         {
             return;
         }
 
         var own = new SolidColorBrush(brush.Color);
-        BindingOperations.SetBinding(own, SolidColorBrush.ColorProperty, new Binding(nameof(UIElement.Opacity))
+        BindingOperations.SetBinding(own, SolidColorBrush.ColorProperty, new MultiBinding
         {
-            Source = light,
-            Converter = new Blend(brush.Color, bright),
+            Bindings =
+            {
+                new Binding(nameof(SolidColorBrush.Color)) { Source = brush },
+                new Binding(nameof(UIElement.Opacity)) { Source = light },
+            },
+            Converter = new StepBlend(),
         });
         element.SetValue(property, own);
     }
 
-    /// The colour between the tone and its brighter step, at the level of the light.
-    private sealed class Blend(Color from, Color to) : IValueConverter
+    /// The colour of the brush, one step brighter at the level of the light.
+    private sealed class StepBlend : IMultiValueConverter
     {
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
-        {
-            var level = Math.Clamp((double)value, 0, 1);
-            byte Mix(byte a, byte b) => (byte)Math.Round(a + ((b - a) * level));
-            return Color.FromArgb(Mix(from.A, to.A), Mix(from.R, to.R), Mix(from.G, to.G), Mix(from.B, to.B));
-        }
+        public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture) =>
+            values[0] is Color colour && values[1] is double level
+                ? Step(colour) is { } bright ? Mix(colour, bright, level) : colour
+                : DependencyProperty.UnsetValue;
 
-        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+        public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture) =>
             throw new NotSupportedException();
+    }
+
+    /// The colour between two, at a level from 0 to 1.
+    private static Color Mix(Color from, Color to, double level)
+    {
+        level = Math.Clamp(level, 0, 1);
+        byte Part(byte a, byte b) => (byte)Math.Round(a + ((b - a) * level));
+        return Color.FromArgb(Part(from.A, to.A), Part(from.R, to.R), Part(from.G, to.G), Part(from.B, to.B));
     }
 }

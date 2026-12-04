@@ -35,7 +35,6 @@ static class LookSheet
                      (StatusLook.Done, "готово"),
                      (StatusLook.Asleep, "спит"),
                      (StatusLook.Stopped, "остановилась"),
-                     (StatusLook.LimitNearEnd, "лимит 93%"),
                  })
         {
             var mark = StatusMark.Create(look, word);

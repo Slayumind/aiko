@@ -18,6 +18,9 @@ enum Theme {
         static let caution = Rgba(0xFE, 0x9A, 0x00)
         static let destructive = Rgba(0xFF, 0x64, 0x67)
         static let limitSoft = Rgba(0xC9, 0xB6, 0xFF)
+        static let limitMuted = Rgba(0xA5, 0x96, 0xCF)
+        static let limitQuiet = Rgba(0x7D, 0x70, 0xA8)
+        static let limitLine = Rgba(0x9D, 0x7B, 0xFF, alpha: 0xBF / 255.0)
         static let limitStrong = Rgba(0x9D, 0x7B, 0xFF)
         static let quietText = Rgba(0x7A, 0x7A, 0x7A)
         static let barTrack = Rgba(0x4D, 0x4D, 0x4D)
@@ -55,6 +58,12 @@ enum Theme {
     /// Limits have their own violet scale, so green, orange and red speak only about sessions
     /// (D-440). The violets are outside the site palette by the owner's decision.
     static let limitSoft = colour(Swatch.limitSoft)
+
+    /// The quiet violet of an environment near the end of its limit (D-537): the second lines of
+    /// the session list, the names of folders and sleeping sessions, the frame of the terminal.
+    static let limitMuted = colour(Swatch.limitMuted)
+    static let limitQuiet = colour(Swatch.limitQuiet)
+    static let limitLine = colour(Swatch.limitLine)
     static let limitStrong = colour(Swatch.limitStrong)
     static let quietText = colour(Swatch.quietText)
     static let barTrack = colour(Swatch.barTrack)

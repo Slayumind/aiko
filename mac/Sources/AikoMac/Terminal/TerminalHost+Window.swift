@@ -286,8 +286,7 @@ extension TerminalHost {
               let window else { return }
         let chosen = name == model.environment
         let block = cardOf().blocks.first { $0.name == name }
-        let tone = state.tabs.first { $0.name == name }?.tone ?? .unknown
-        let signal = chosen ? WindowSignals.of(state.groups.flatMap { $0.rows.map(\.state) }, limit: tone) : .quiet
+        let signal = chosen ? WindowSignals.of(state.groups.flatMap { $0.rows.map(\.state) }) : .quiet
         let left = state.tabFrames[name]?.minX ?? 0
         let room = window.frame.width / zoom - left - 24
         state.limitsLeft = left
@@ -295,8 +294,7 @@ extension TerminalHost {
         state.limits = LimitsPop(
             item: LimitCardItem(environment: name, block: block, direct: environment.directMode),
             width: LimitCardView.widthFor(room),
-            signal: signal,
-            percent: state.tabs.first { $0.name == name }?.percent)
+            signal: signal)
     }
 
     func closeLimits() {
