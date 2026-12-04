@@ -55,6 +55,9 @@ sealed class TerminalTabs
     }
 
     private int _selected = -1;
+    /// The key of the line between the environments and the Office.
+    public const string CutKey = "cut";
+
     private IReadOnlyList<TitleTab> _shown = [];
 
     public Grid Root { get; } = new() { VerticalAlignment = VerticalAlignment.Stretch };
@@ -184,6 +187,16 @@ sealed class TerminalTabs
         return tab.DesiredSize.Width;
     }
 
+    /// A place on the row moved to the edge of a screen pixel. PixelGrid counts the scale of the
+    /// screen with the zoom of the window (D-384).
+    private double ToWholePixel(double x, bool up)
+    {
+        var grid = PixelGrid.Of(Root);
+        var device = grid.OriginX + (x * grid.ScaleX);
+        var whole = up ? Math.Ceiling(device - 1e-6) : Math.Floor(device + 1e-6);
+        return (whole - grid.OriginX) / grid.ScaleX;
+    }
+
     private void Place(int selected, bool slide)
     {
         if (selected < 0 || selected >= _row.Children.Count || _row.Children[selected] is not FrameworkElement tab || tab.ActualWidth == 0)
@@ -193,11 +206,21 @@ sealed class TerminalTabs
 
         // The edges go out to whole pixels: at 150% a tab may start in the middle of a pixel, and
         // a half lit pixel stood between the ground and the cut as a thin dark seam (D-541).
-        var scale = VisualTreeHelper.GetDpi(Root).DpiScaleX;
         var left = tab.TranslatePoint(new Point(0, 0), Root).X;
         var right = left + tab.ActualWidth - tab.Margin.Right;
-        var x = Math.Floor((left * scale) + 1e-6) / scale;
-        var width = (Math.Ceiling((right * scale) - 1e-6) / scale) - x;
+
+        // The cut is 1 unit wide and draws one pixel: at 150%, rounded, its room is 2 pixels and
+        // the second stayed dark before the tab after it. The ground of that tab starts under the
+        // cut, and the cut draws its line over it.
+        var underCut = selected > 0 && _shown[selected - 1].Key == CutKey && _row.Children[selected - 1] is FrameworkElement;
+        if (underCut)
+        {
+            left = ((FrameworkElement)_row.Children[selected - 1]).TranslatePoint(new Point(0, 0), Root).X;
+        }
+
+        // Under the cut the ground starts at the pixel of its line, never on the pixel before it.
+        var x = ToWholePixel(left, up: underCut);
+        var width = ToWholePixel(right, up: true) - x;
         if (!slide || !Motion.IsOn || _back.Opacity == 0)
         {
             // A redraw while the background slides lets the slide finish.

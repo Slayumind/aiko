@@ -50,6 +50,9 @@ static class TerminalTitleTabsCheck
             Check("the card of limits waits as long as a tip, so a mouse passing by opens nothing", !wide.LimitsOpenForCheck);
             await Task.Delay(500);
             Check("the mouse resting on an environment opens the card of its limits", wide.LimitsOpenForCheck);
+            wide.Show(wide.ShownView!);
+            await Task.Delay(200);
+            Check("a redraw of the bar keeps the card on the tab as drawn now", wide.LimitsOnTabForCheck(Other));
             Leave(wide.EnvironmentTabForCheck(Other));
             await Task.Delay(400);
             Check("leaving the tab closes the card", !wide.LimitsOpenForCheck);

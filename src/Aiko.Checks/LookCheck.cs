@@ -215,21 +215,26 @@ static class LookCheck
     /// ground of Today stopped short of it.
     private static void CheckTitleEdge(Action<string, bool, string> check)
     {
-        foreach (var scale in new[] { 1.0, 1.25, 1.5 })
+        // The scale of the screen and the zoom of the window together make a pixel (D-384).
+        foreach (var (scale, zoom) in new[] { (1.0, 1.0), (1.25, 1.0), (1.5, 1.0), (1.5, 1.3), (1.25, 1.1) })
         {
             var panel = TerminalSnapshot.Window("office");
-            VisualTreeHelper.SetRootDpi(panel, new DpiScale(scale, scale));
-            panel.Measure(new Size(1000, 300));
-            panel.Arrange(new Rect(0, 0, 1000, 300));
-            panel.UpdateLayout();
+            panel.LayoutTransform = zoom == 1 ? Transform.Identity : new ScaleTransform(zoom, zoom);
+            // Rounded to whole units, as the terminal window is (TerminalWindow).
+            var root = new Border { Child = panel, UseLayoutRounding = true };
+            VisualTreeHelper.SetRootDpi(root, new DpiScale(scale, scale));
+            root.Measure(new Size(1000 * zoom, 300 * zoom));
+            root.Arrange(new Rect(0, 0, 1000 * zoom, 300 * zoom));
+            root.UpdateLayout();
 
-            var width = (int)Math.Ceiling(1000 * scale);
-            var bitmap = new RenderTargetBitmap(width, (int)Math.Ceiling(60 * scale), 96 * scale, 96 * scale, PixelFormats.Pbgra32);
-            bitmap.Render(panel);
+            var pixel = scale * zoom;
+            var width = (int)Math.Ceiling(1000 * pixel);
+            var bitmap = new RenderTargetBitmap(width, (int)Math.Ceiling(60 * pixel), 96 * scale, 96 * scale, PixelFormats.Pbgra32);
+            bitmap.Render(root);
             byte[] Row(double y)
             {
                 var row = new byte[width * 4];
-                bitmap.CopyPixels(new Int32Rect(0, (int)(y * scale), width, 1), row, width * 4, 0);
+                bitmap.CopyPixels(new Int32Rect(0, (int)(y * pixel), width, 1), row, width * 4, 0);
                 return row;
             }
 
@@ -239,7 +244,9 @@ static class LookCheck
             // The cut is the one line that runs down the whole bar; Today, after it, is lit.
             var cut = Enumerable.Range(1, width - 2).FirstOrDefault(x => rows.All(row => row[(x * 4) + 1] > 0x30));
             var after = cut > 0 ? Green(cut + 1) : 0;
-            check($"the chosen tab touches the cut at {scale * 100:0}%", cut > 0 && after is >= 0x20 and <= 0x30, $"cut {cut}, then {after:x2}");
+            // Before the cut only the soft edge of its own line, never the ground (0x26).
+            var before = cut > 0 ? Green(cut - 1) : 0;
+            check($"the chosen tab touches the cut at {scale * 100:0}% with a zoom of {zoom * 100:0}%", cut > 0 && after is >= 0x20 and <= 0x30 && before < 0x20, $"cut {cut}, then {string.Join(" ", Enumerable.Range(cut - 2, 7).Select(x => Green(x).ToString("x2")))}");
         }
     }
 

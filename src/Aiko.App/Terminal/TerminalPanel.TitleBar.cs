@@ -48,7 +48,7 @@ sealed partial class TerminalPanel
             tabs.Add(EnvironmentTab(tab, view));
         }
 
-        tabs.Add(new TitleTab(Cut(), null, "cut", Environment: false));
+        tabs.Add(new TitleTab(Cut(), null, TerminalTabs.CutKey, Environment: false));
         foreach (var section in Sections)
         {
             tabs.Add(SectionTab(section, view.Office == section.Page || (section.Page == OfficePage.Decks && view.Office == OfficePage.Deck)));
@@ -58,6 +58,7 @@ sealed partial class TerminalPanel
             ? view.Tabs.Count + 1 + Array.FindIndex(Sections, section => section.Page == (page == OfficePage.Deck ? OfficePage.Decks : page))
             : view.Tabs.ToList().FindIndex(tab => tab.Selected);
         _tabs.Show(tabs, selected, view.Office is { } open ? "office:" + open : view.Environment);
+        Dispatcher.BeginInvoke(() => Reanchor(view), DispatcherPriority.Loaded);
 
         _right.Children.Clear();
         _right.Children.Add(_search);
@@ -204,6 +205,46 @@ sealed partial class TerminalPanel
         return new TitleTab(back, word, "office:" + section.Page, Environment: false);
     }
 
+    /// The row is drawn anew on every event, so an open card of limits or list of sessions would
+    /// stay tied to a tab that is gone and stand where WPF puts a popup without a place. It moves
+    /// to the new tab of its environment instead.
+    private void Reanchor(TerminalView view)
+    {
+        if (_limitsPopup.IsOpen)
+        {
+            if (_limitsFor is { } name && _environmentTabs.TryGetValue(name, out var tab))
+            {
+                Anchor(_limitsPopup, tab);
+            }
+            else
+            {
+                CloseLimits();
+            }
+        }
+
+        if (_listPopup.IsOpen && view.Tabs.FirstOrDefault(tab => tab.Selected) is { } chosen
+            && _environmentTabs.TryGetValue(chosen.Name, out var list))
+        {
+            Anchor(_listPopup, list);
+        }
+    }
+
+    private static void Anchor(System.Windows.Controls.Primitives.Popup popup, FrameworkElement tab)
+    {
+        if (ReferenceEquals(popup.PlacementTarget, tab))
+        {
+            return;
+        }
+
+        popup.PlacementTarget = tab;
+
+        // A new target alone does not move an open popup; a change of its offset makes it place
+        // itself again.
+        var offset = popup.HorizontalOffset;
+        popup.HorizontalOffset = offset + 1;
+        popup.HorizontalOffset = offset;
+    }
+
     // ---- the card of limits ----
 
     private void WireLimitsCard()
@@ -281,6 +322,10 @@ sealed partial class TerminalPanel
     internal FrameworkElement? SectionTabForCheck(OfficePage page) => _sectionTabs.GetValueOrDefault(page);
 
     internal bool LimitsOpenForCheck => _limitsPopup.IsOpen;
+
+    /// The card stands on the tab of its environment that the bar shows now, not on one drawn before.
+    internal bool LimitsOnTabForCheck(string environment) =>
+        _environmentTabs.TryGetValue(environment, out var tab) && ReferenceEquals(_limitsPopup.PlacementTarget, tab) && tab.IsVisible;
 
     internal bool ListPopupOpenForCheck => _listPopup.IsOpen;
 
