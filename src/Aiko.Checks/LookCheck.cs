@@ -247,6 +247,22 @@ static class LookCheck
             // Before the cut only the soft edge of its own line, never the ground (0x26).
             var before = cut > 0 ? Green(cut - 1) : 0;
             check($"the chosen tab touches the cut at {scale * 100:0}% with a zoom of {zoom * 100:0}%", cut > 0 && after is >= 0x20 and <= 0x30 && before < 0x20, $"cut {cut}, then {string.Join(" ", Enumerable.Range(cut - 2, 7).Select(x => Green(x).ToString("x2")))}");
+
+            // A card under a tab starts at the bottom of the bar: the line under the bar is its last
+            // pixel, and the ground of the chosen tab runs down to the line (D-541).
+            var column = cut + (int)(8 * pixel);
+            var bottom = (int)Math.Ceiling((TerminalPanel.BarHeight * pixel) - 1e-6);
+            byte Down(int y)
+            {
+                var one = new byte[4];
+                bitmap.CopyPixels(new Int32Rect(column, y, 1, 1), one, 4, 0);
+                return one[1];
+            }
+
+            var lineRow = Enumerable.Range(bottom - 4, 4).LastOrDefault(y => Down(y) > 0x30);
+            check($"the line under the bar is its last pixel at {scale * 100:0}% with a zoom of {zoom * 100:0}%",
+                cut > 0 && lineRow == bottom - 1 && Down(lineRow - 1) is >= 0x20 and <= 0x30,
+                $"bottom {bottom}, rows {string.Join(" ", Enumerable.Range(bottom - 4, 6).Select(y => Down(y).ToString("x2")))}");
         }
     }
 

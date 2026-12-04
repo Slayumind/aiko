@@ -187,7 +187,9 @@ sealed partial class TerminalPanel : UserControl
         _bar.Children.Add(_tabs.Root);
         Grid.SetColumn(_right, 1);
         _bar.Children.Add(_right);
-        var hairline = new Rule { VerticalAlignment = VerticalAlignment.Bottom };
+        // The line takes the last pixel of the bar: a card or a list under a tab starts right after
+        // it. At 150% its room is two pixels, and drawn on the first it left a dark one under it (D-541).
+        var hairline = new Rule { VerticalAlignment = VerticalAlignment.Bottom, OnLastPixel = true };
         Grid.SetColumnSpan(hairline, 2);
         _bar.Children.Add(hairline);
         _tabs.Refit = FitTabs;
