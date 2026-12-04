@@ -134,7 +134,7 @@ private struct DeckRowView: View {
             (row.today > 0 ? words("\(row.today)", Theme.ink) : words("·", Theme.quietText)).number(2)
             blockers.number(3)
         }
-        .background(Theme.raised.opacity(hovering ? 1 : 0))
+        .lit(hovering)
         .contentShape(Rectangle())
         .onHover { inside in
             withAnimation(Motion.curve(Motion.standard, Motion.hover)) { hovering = inside }

@@ -153,7 +153,7 @@ private struct GroupHeader: View {
         HStack(spacing: 0) {
             Text(group.name)
                 .font(Theme.mono(Theme.textTiny))
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(Lit(Theme.muted))
                 .lineLimit(1)
                 .truncationMode(.tail)
             Spacer(minLength: 4)
@@ -178,7 +178,7 @@ private struct GroupHeader: View {
         .contentShape(Rectangle())
         .tip(group.folder)
         .onHover { inside in
-            withAnimation(Motion.reduceMotion ? nil : .easeOut(duration: 0.12)) { hovered = inside }
+            withAnimation(Motion.curve(Motion.standard, Motion.hover)) { hovered = inside }
             if !inside { gone = false }
         }
     }
@@ -187,7 +187,7 @@ private struct GroupHeader: View {
         Button(action: action) {
             LineMark(data: data)
                 .frame(width: 22, height: 22)
-                .modifier(HoverLayer())
+                .modifier(HoverLight())
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -248,7 +248,7 @@ private struct SessionRowView: View {
             if !second.isEmpty {
                 Text(second)
                     .font(Theme.mono(Theme.textSmall))
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(Lit(Theme.muted))
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .padding(.leading, 22)
@@ -256,7 +256,7 @@ private struct SessionRowView: View {
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 8)
-        .hoverLayer(hovered)
+        .lit(hovered)
         .onHoverFading { inside in
             hovered = inside
             // The mouse went away from the row: the question of closing is dropped.
@@ -302,7 +302,7 @@ private struct SessionRowView: View {
     /// What runs in the session (D-362): the mark of Claude Code or "$".
     @ViewBuilder private var kind: some View {
         if row.kind == .shell {
-            Text("$").font(Theme.mono(Theme.textTiny)).foregroundStyle(Theme.muted)
+            Text("$").font(Theme.mono(Theme.textTiny)).foregroundStyle(Lit(Theme.muted))
         } else {
             LineMark(data: "M6,1 L6,11 M1,6 L11,6 M2.5,2.5 L9.5,9.5 M9.5,2.5 L2.5,9.5")
         }
@@ -337,16 +337,6 @@ private struct RowMark: View {
     }
 }
 
-/// A soft layer under the mouse, as the hover borders of Windows.
-struct HoverLayer: ViewModifier {
-    @State private var hovered = false
-
-    func body(content: Content) -> some View {
-        content
-            .hoverLayer(hovered)
-            .onHoverFading { hovered = $0 }
-    }
-}
 
 /// The words of the second line, the twin of SecondLine and UsedWords in TerminalPanel.SessionList.cs.
 enum SessionListWords {

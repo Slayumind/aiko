@@ -13,7 +13,9 @@ namespace Aiko.App;
 static class Motion
 {
     public static readonly Duration Press = new(TimeSpan.FromMilliseconds(90));
-    public static readonly Duration Hover = new(TimeSpan.FromMilliseconds(120));
+    /// The one hover (D-540): words and icons grow brighter over this time, as the names of the
+    /// tabs in the title bar do when one is chosen.
+    public static readonly Duration Hover = new(TimeSpan.FromMilliseconds(240));
     public static readonly Duration Expand = new(TimeSpan.FromMilliseconds(180));
     public static readonly Duration Settle = new(TimeSpan.FromMilliseconds(280));
 
@@ -85,29 +87,6 @@ static class Motion
         var animation = To(value, duration, easing);
         scale.BeginAnimation(ScaleTransform.ScaleXProperty, animation);
         scale.BeginAnimation(ScaleTransform.ScaleYProperty, animation);
-    }
-
-    // ---- Motion.FadeHover: the text of a control set up in XAML fades from Muted to Ink ----
-
-    public static readonly DependencyProperty FadeHoverProperty = DependencyProperty.RegisterAttached(
-        "FadeHover", typeof(bool), typeof(Motion), new PropertyMetadata(false, OnFadeHoverChanged));
-
-    public static bool GetFadeHover(DependencyObject element) => (bool)element.GetValue(FadeHoverProperty);
-
-    public static void SetFadeHover(DependencyObject element, bool value) => element.SetValue(FadeHoverProperty, value);
-
-    /// The control gets a brush of its own, so the one text hover (Widgets.FadeOnHover) can fade
-    /// it over Motion.Hover, or change it at once when motion is off.
-    private static void OnFadeHoverChanged(DependencyObject target, DependencyPropertyChangedEventArgs e)
-    {
-        if (target is not System.Windows.Controls.Control control || e.NewValue is not true)
-        {
-            return;
-        }
-
-        var ink = new SolidColorBrush(((SolidColorBrush)Tokens.Brush("Muted")).Color);
-        control.Foreground = ink;
-        Widgets.FadeOnHover(control, ink, "Muted", "Ink");
     }
 
     // ---- Motion.Appear: fades in and rises a few pixels when it becomes visible ----

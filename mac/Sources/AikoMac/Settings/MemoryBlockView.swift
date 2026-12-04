@@ -118,7 +118,7 @@ struct MemoryBlockView: View {
 
             Text(count)
                 .font(Theme.mono(Theme.textSmall))
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(Lit(Theme.muted))
                 .frame(width: 48, alignment: .trailing)
         }
         .padding(.horizontal, 14)
@@ -378,7 +378,7 @@ private struct MemoryForm: View {
     /// A field that grows with its text, with a grey line that says what goes into it while it
     /// is empty.
     private func field(_ value: Binding<String>, _ placeholder: String, _ which: Field) -> some View {
-        TextField("", text: value, prompt: Text(placeholder).foregroundStyle(Theme.muted), axis: .vertical)
+        TextField("", text: value, prompt: Text(placeholder).foregroundStyle(Lit(Theme.muted)), axis: .vertical)
             .textFieldStyle(.plain)
             .font(Theme.mono(Theme.textBody))
             .foregroundStyle(Theme.ink)

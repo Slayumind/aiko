@@ -183,7 +183,7 @@ public partial class EnvironmentPage : UserControl
 
         return new Border
         {
-            Background = Tokens.Brush("HoverLayer"),
+            Background = Tokens.Brush("SoftFill"),
             Padding = new Thickness(10, 4, 4, 4),
             Margin = new Thickness(0, 0, 0, 4),
             Child = inside,

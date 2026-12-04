@@ -114,6 +114,7 @@
        lightness are what the site uses for hover, and a tinted "on" would blend into it. -->
   <Style x:Key="Segment" TargetType="RadioButton">
     <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="local:Hover.Template" Value="True" />
     <Setter Property="FontFamily" Value="{StaticResource Mono}" />
     <Setter Property="FontSize" Value="{StaticResource TextSmall}" />
     <Setter Property="Foreground" Value="{StaticResource Muted}" />
@@ -122,27 +123,9 @@
         <ControlTemplate TargetType="RadioButton">
           <Grid>
             <Border x:Name="Back" Background="Transparent" />
-            <Border x:Name="Hover" Background="{StaticResource HoverLayer}" Opacity="0" />
-            <ContentPresenter Margin="10,5" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <ContentPresenter x:Name="Content" Margin="10,5" HorizontalAlignment="Center" VerticalAlignment="Center" />
           </Grid>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-              <Setter Property="Foreground" Value="{StaticResource Ink}" />
-              <Trigger.EnterActions>
-                <BeginStoryboard>
-                  <Storyboard>
-                    <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12" />
-                  </Storyboard>
-                </BeginStoryboard>
-              </Trigger.EnterActions>
-              <Trigger.ExitActions>
-                <BeginStoryboard>
-                  <Storyboard>
-                    <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12" />
-                  </Storyboard>
-                </BeginStoryboard>
-              </Trigger.ExitActions>
-            </Trigger>
             <Trigger Property="IsChecked" Value="True">
               <Setter TargetName="Back" Property="Background" Value="{StaticResource Raised}" />
               <Setter Property="Foreground" Value="{StaticResource Ink}" />
@@ -183,6 +166,7 @@
        and not read. -->
   <Style x:Key="PlaceCard" TargetType="RadioButton">
     <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="local:Hover.Template" Value="True" />
     <Setter Property="local:Motion.Press" Value="True" />
     <Setter Property="Template">
       <Setter.Value>
@@ -190,26 +174,9 @@
           <Grid>
             <local:PixelBorder x:Name="Back" Background="Transparent"
                     BorderBrush="{StaticResource Hairline}" BorderThickness="1" />
-            <Border x:Name="Hover" Background="{StaticResource HoverLayer}" Opacity="0" />
-            <ContentPresenter Margin="11" />
+            <ContentPresenter x:Name="Content" Margin="11" />
           </Grid>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-              <Trigger.EnterActions>
-                <BeginStoryboard>
-                  <Storyboard>
-                    <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12" />
-                  </Storyboard>
-                </BeginStoryboard>
-              </Trigger.EnterActions>
-              <Trigger.ExitActions>
-                <BeginStoryboard>
-                  <Storyboard>
-                    <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12" />
-                  </Storyboard>
-                </BeginStoryboard>
-              </Trigger.ExitActions>
-            </Trigger>
             <Trigger Property="IsChecked" Value="True">
               <Setter TargetName="Back" Property="Background" Value="{StaticResource Raised}" />
               <Setter TargetName="Back" Property="BorderBrush" Value="{StaticResource Hairline}" />
@@ -267,6 +234,8 @@
 
   <Style x:Key="QuietButton" TargetType="Button">
     <Setter Property="Height" Value="32" />
+    <Setter Property="BorderBrush" Value="{StaticResource Hairline}" />
+    <Setter Property="local:Hover.Template" Value="True" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="FontFamily" Value="{StaticResource Mono}" />
     <Setter Property="FontSize" Value="{StaticResource TextSmall}" />
@@ -276,27 +245,10 @@
       <Setter.Value>
         <ControlTemplate TargetType="Button">
           <Grid>
-            <local:PixelBorder BorderBrush="{StaticResource Hairline}" BorderThickness="1" />
-            <Border x:Name="Hover" Background="{StaticResource HoverLayer}" Opacity="0" />
-            <ContentPresenter Margin="12,0" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <local:PixelBorder x:Name="Line" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" />
+            <ContentPresenter x:Name="Content" Margin="12,0" HorizontalAlignment="Center" VerticalAlignment="Center" />
           </Grid>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-              <Trigger.EnterActions>
-                <BeginStoryboard>
-                  <Storyboard>
-                    <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12" />
-                  </Storyboard>
-                </BeginStoryboard>
-              </Trigger.EnterActions>
-              <Trigger.ExitActions>
-                <BeginStoryboard>
-                  <Storyboard>
-                    <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12" />
-                  </Storyboard>
-                </BeginStoryboard>
-              </Trigger.ExitActions>
-            </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
@@ -305,32 +257,16 @@
 
   <!--
     The small buttons of the settings window. One template for all of them: a thin line in the
-    button's BorderBrush, no fill, and one light layer on hover. A ghost button has no line.
+    button's BorderBrush and no fill. Under the mouse the words and the line grow one step brighter
+    (Hover.Template, D-540). A ghost button has no line.
   -->
   <ControlTemplate x:Key="FlatButtonTemplate" TargetType="Button">
     <Grid>
-      <local:PixelBorder Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+      <local:PixelBorder x:Name="Line" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
               BorderThickness="{TemplateBinding BorderThickness}" />
-      <Border x:Name="Hover" Background="{StaticResource HoverLayer}" Opacity="0" />
-      <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+      <ContentPresenter x:Name="Content" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" />
     </Grid>
     <ControlTemplate.Triggers>
-      <Trigger Property="IsMouseOver" Value="True">
-        <Trigger.EnterActions>
-          <BeginStoryboard>
-            <Storyboard>
-              <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12" />
-            </Storyboard>
-          </BeginStoryboard>
-        </Trigger.EnterActions>
-        <Trigger.ExitActions>
-          <BeginStoryboard>
-            <Storyboard>
-              <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12" />
-            </Storyboard>
-          </BeginStoryboard>
-        </Trigger.ExitActions>
-      </Trigger>
       <Trigger Property="IsEnabled" Value="False">
         <Setter Property="Opacity" Value="0.5" />
       </Trigger>
@@ -349,15 +285,14 @@
     <Setter Property="BorderBrush" Value="{StaticResource Hairline}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="local:Motion.Press" Value="True" />
+    <Setter Property="local:Hover.Template" Value="True" />
     <Setter Property="Template" Value="{StaticResource FlatButtonTemplate}" />
   </Style>
 
-  <!-- The text of a ghost button fades to Ink under the mouse over the hover time (Motion.Hover),
-       as every text hover does (Widgets.FadeOnHover): it never snaps, and with motion off it
-       changes at once. -->
+  <!-- A ghost button is muted and grows to Ink under the mouse, as every hover does (D-540). -->
   <Style x:Key="GhostButton" TargetType="Button" BasedOn="{StaticResource SmallButton}">
     <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="local:Motion.FadeHover" Value="True" />
+    <Setter Property="Foreground" Value="{StaticResource Muted}" />
   </Style>
 
   <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource SmallButton}">
@@ -456,6 +391,7 @@
   <!-- One item of a side menu: the chosen one sits on a lighter plate. -->
   <Style x:Key="NavItem" TargetType="RadioButton">
     <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="local:Hover.Template" Value="True" />
     <Setter Property="FontFamily" Value="{StaticResource Mono}" />
     <Setter Property="FontSize" Value="{StaticResource TextBody}" />
     <Setter Property="Foreground" Value="{StaticResource Muted}" />
@@ -466,27 +402,9 @@
         <ControlTemplate TargetType="RadioButton">
           <Grid>
             <Border x:Name="Back" Background="Transparent" />
-            <Border x:Name="Hover" Background="{StaticResource HoverLayer}" Opacity="0" />
-            <ContentPresenter Margin="18,7" />
+            <ContentPresenter x:Name="Content" Margin="18,7" />
           </Grid>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-              <Setter Property="Foreground" Value="{StaticResource Ink}" />
-              <Trigger.EnterActions>
-                <BeginStoryboard>
-                  <Storyboard>
-                    <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12" />
-                  </Storyboard>
-                </BeginStoryboard>
-              </Trigger.EnterActions>
-              <Trigger.ExitActions>
-                <BeginStoryboard>
-                  <Storyboard>
-                    <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12" />
-                  </Storyboard>
-                </BeginStoryboard>
-              </Trigger.ExitActions>
-            </Trigger>
             <Trigger Property="IsChecked" Value="True">
               <Setter TargetName="Back" Property="Background" Value="{StaticResource Raised}" />
               <Setter Property="Foreground" Value="{StaticResource Ink}" />
@@ -523,20 +441,28 @@
     <Setter Property="OverridesDefaultStyle" Value="True" />
     <Setter Property="FontFamily" Value="{StaticResource Mono}" />
     <Setter Property="FontSize" Value="{StaticResource TextBody}" />
-    <Setter Property="Foreground" Value="{StaticResource Ink}" />
+    <Setter Property="Foreground" Value="{StaticResource Muted}" />
     <Setter Property="Cursor" Value="Hand" />
+    <!-- Under the mouse the words grow to Ink (D-540); the ground marks only the item chosen with
+         the keys. -->
+    <Setter Property="local:Hover.Template" Value="True" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="MenuItem">
           <Border x:Name="Back" Height="30" Padding="10,0,10,0" Background="Transparent">
-            <ContentPresenter ContentSource="Header" VerticalAlignment="Center" RecognizesAccessKey="True" />
+            <ContentPresenter x:Name="Content" ContentSource="Header" VerticalAlignment="Center" RecognizesAccessKey="True" />
           </Border>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsHighlighted" Value="True">
+            <MultiTrigger>
+              <MultiTrigger.Conditions>
+                <Condition Property="IsHighlighted" Value="True" />
+                <Condition Property="IsMouseOver" Value="False" />
+              </MultiTrigger.Conditions>
               <Setter TargetName="Back" Property="Background" Value="{StaticResource Raised}" />
-            </Trigger>
+              <Setter Property="Foreground" Value="{StaticResource Ink}" />
+            </MultiTrigger>
             <Trigger Property="IsEnabled" Value="False">
-              <Setter Property="Foreground" Value="{StaticResource Muted}" />
+              <Setter Property="Foreground" Value="{StaticResource QuietText}" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>

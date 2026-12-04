@@ -65,7 +65,7 @@ struct OfficeArchiveView: View {
             OfficeBar {
                 Text(count(archive, found: found.count, inDeck: inDeck))
                     .font(Theme.mono(Theme.textBody))
-                    .foregroundStyle(Theme.quietText)
+                    .foregroundStyle(Lit(Theme.quietText))
                     .lineLimit(1)
             } actions: {
                 SearchField(text: $model.search)
@@ -254,7 +254,7 @@ private struct ArchiveRow: View {
     private func quiet(_ text: String) -> some View {
         Text(text)
             .font(Theme.mono(Theme.textBody))
-            .foregroundStyle(Theme.quietText)
+            .foregroundStyle(Lit(Theme.quietText))
             .truncationMode(.tail)
             .tip(text)
     }

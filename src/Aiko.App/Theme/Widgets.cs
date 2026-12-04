@@ -75,7 +75,6 @@ internal static class Widgets
 
         row.Children.Add(Text(text, "TextBody", ink, main ? FontWeights.Medium : FontWeights.Normal));
 
-        var hover = new Border { Background = Tokens.Brush("HoverLayer"), Opacity = 0 };
         var face = new Grid();
         face.Children.Add(new PixelBorder
         {
@@ -83,12 +82,14 @@ internal static class Widgets
             BorderBrush = ghost ? Brushes.Transparent : Tokens.Brush(danger ? "Destructive" : main ? "Muted" : "Hairline"),
             BorderThickness = new Thickness(1),
         });
-        face.Children.Add(hover);
         face.Children.Add(new Border { Padding = new Thickness(12, 0, 12, 0), Child = row, VerticalAlignment = VerticalAlignment.Center });
 
+        // Under the mouse the words, the mark and the outline grow one step brighter (D-540).
         var button = new Button { Content = face, Height = 32, Cursor = Cursors.Hand, Template = Bare(), FocusVisualStyle = FocusRing() };
-        button.MouseEnter += (_, _) => Fade(hover, on: true);
-        button.MouseLeave += (_, _) => Fade(hover, on: false);
+        var light = Hover.Light();
+        Hover.Brighten(face, light);
+        button.MouseEnter += (_, _) => Hover.Fade(light, on: true);
+        button.MouseLeave += (_, _) => Hover.Fade(light, on: false);
         button.Click += (_, _) => click();
         Motion.SetPress(button, true);
         WindowChromeHit(button);
@@ -107,7 +108,7 @@ internal static class Widgets
     {
         var ink = new SolidColorBrush(Tone(tone));
         var glyph = size == ActionSize.Bar ? GlyphSize.Medium : GlyphSize.Small;
-        var button = IconAction(Glyph.Draw(icon, glyph, ink), tip, click, size);
+        var button = IconAction(Glyph.Draw(icon, glyph, ink), tip, click, size, brighten: false);
         FadeOnHover(button, ink, tone, hoverTone);
         return button;
     }
@@ -141,15 +142,14 @@ internal static class Widgets
         return button;
     }
 
-    /// The one button that is only a mark (D-332): a square from the tokens, a ground that fades in
-    /// under the mouse, the press and the focus of every button. In a bar the ground is Raised; in
-    /// a row it is the light layer, since the row under it is lit itself.
-    internal static Button IconAction(UIElement mark, string? tip, Action? click, ActionSize size)
+    /// The one button that is only a mark (D-332): a square from the tokens, the press and the focus
+    /// of every button. Under the mouse the mark grows brighter and nothing lays a ground under it
+    /// (D-540): a row it stands in may be lit or chosen itself. brighten: false for a mark that
+    /// fades with a brush of its own (FadeOnHover).
+    internal static Button IconAction(UIElement mark, string? tip, Action? click, ActionSize size, bool brighten = true)
     {
         var (width, height) = Square(size);
-        var ground = new Border { Background = Tokens.Brush(size == ActionSize.Row ? "HoverLayer" : "Raised"), Opacity = 0 };
         var face = new Grid { Width = width, Height = height, Background = Brushes.Transparent };
-        face.Children.Add(ground);
 
         // In the middle of its square: a line left to stretch draws from the left edge.
         if (mark is FrameworkElement drawn)
@@ -160,8 +160,14 @@ internal static class Widgets
 
         face.Children.Add(mark);
         var button = new Button { Content = face, Cursor = Cursors.Hand, Template = Bare(), FocusVisualStyle = FocusRing(), ToolTip = tip };
-        button.MouseEnter += (_, _) => Fade(ground, on: true);
-        button.MouseLeave += (_, _) => Fade(ground, on: false);
+        if (brighten)
+        {
+            var light = Hover.Light();
+            Hover.Brighten(face, light);
+            button.MouseEnter += (_, _) => Hover.Fade(light, on: true);
+            button.MouseLeave += (_, _) => Hover.Fade(light, on: false);
+        }
+
         if (click is not null)
         {
             button.Click += (_, _) => click();
@@ -185,24 +191,19 @@ internal static class Widgets
 
     private static Color Tone(string tone) => ((SolidColorBrush)Tokens.Brush(tone)).Color;
 
-    /// The one hover of the window (D-161): a layer fades in under the mouse and out after it.
-    internal static void Fade(UIElement layer, bool on) =>
-        layer.BeginAnimation(UIElement.OpacityProperty, Motion.To(on ? 1 : 0, Motion.Or0(Motion.Hover), Motion.Standard));
+    /// Shows or hides a part over the hover time, such as the cross of a row that comes with the
+    /// mouse. The light of the hover itself is Hover.Fade.
+    internal static void Fade(UIElement part, bool on) =>
+        part.BeginAnimation(UIElement.OpacityProperty, Motion.To(on ? 1 : 0, Motion.Or0(Motion.Hover), Motion.Standard));
 
-    /// A row or a chip whose ground lights under the mouse, with the same fade as a button. It
-    /// returns the ground, so a row that stays lit for another reason can light it too.
-    internal static SolidColorBrush LightOnHover(Border target, string tone = "Raised")
+    /// A row or a chip that grows brighter under the mouse (D-540). It returns the light, so a row
+    /// that stays lit for another reason can light it too (Hover.Fade). The target gets a clear
+    /// background, so the mouse finds it between its words.
+    internal static FrameworkElement LightOnHover(Border target)
     {
-        var ground = new SolidColorBrush(Tone(tone)) { Opacity = 0 };
-        target.Background = ground;
-        target.MouseEnter += (_, _) => Light(ground, on: true);
-        target.MouseLeave += (_, _) => Light(ground, on: false);
-        return ground;
+        target.Background ??= Brushes.Transparent;
+        return Hover.On(target);
     }
-
-    /// Lights a ground made by LightOnHover, or puts it out.
-    internal static void Light(SolidColorBrush ground, bool on) =>
-        ground.BeginAnimation(Brush.OpacityProperty, Motion.To(on ? 1 : 0, Motion.Or0(Motion.Hover), Motion.Standard));
 
     internal static ControlTemplate Bare()
     {

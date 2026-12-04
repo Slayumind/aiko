@@ -113,6 +113,8 @@ struct TitleBarView: View {
                 }
             }
             .contentShape(Rectangle())
+            // Under the mouse the name and the icon grow brighter, as everywhere (D-540).
+            .modifier(HoverLight())
         }
         .buttonStyle(.plain)
         .padding(.bottom, 1)
@@ -144,11 +146,11 @@ struct TitleBarView: View {
     private func label(_ tab: TabItem, lit: Bool, bare: Bool) -> Text {
         let name = Text(TitleTabs.label(tab.name, state.form))
             .font(Theme.mono(Theme.textBody, weight: .medium))
-            .foregroundColor(lit ? Theme.ink : Theme.muted)
+            .foregroundStyle(Lit(lit ? Theme.ink : Theme.muted))
         if let percent = tab.percent, !bare {
             // Quiet while the limit is far from its end, in the colour of the limit from 70 and 90.
             let tone = tab.tone == .caution || tab.tone == .critical ? Theme.tone(tab.tone) : Theme.muted
-            return name + Text(" \(percent)%").font(Theme.mono(Theme.textTiny)).foregroundColor(tone)
+            return name + Text(" \(percent)%").font(Theme.mono(Theme.textTiny)).foregroundStyle(Lit(tone))
         }
         return name
     }
@@ -164,7 +166,7 @@ struct TitleBarView: View {
                 if words {
                     Text(section.word)
                         .font(Theme.mono(Theme.textBody, weight: .medium))
-                        .foregroundStyle(lit ? Theme.ink : Theme.muted)
+                        .foregroundStyle(Lit(lit ? Theme.ink : Theme.muted))
                         .lineLimit(1)
                 }
             }
@@ -176,6 +178,8 @@ struct TitleBarView: View {
                 }
             }
             .contentShape(Rectangle())
+            // Under the mouse the name and the icon grow brighter, as everywhere (D-540).
+            .modifier(HoverLight())
         }
         .buttonStyle(.plain)
         .padding(.bottom, 1)
@@ -214,8 +218,9 @@ private struct TabMark: View {
     }
 }
 
-/// A button of the bar, as BarButton on Windows: the plate under the mouse reaches from the top of
-/// the window to the line under the bar, as on the tabs, and stays while what it opens is open.
+/// A button of the bar, as BarButton on Windows: under the mouse its mark grows brighter (D-540).
+/// While what it opens is open, a plate reaches from the top of the window to the line under the
+/// bar, as on the tabs.
 struct BarButton<Mark: View>: View {
     let tip: String
     var width = Theme.actionTitle
@@ -231,15 +236,14 @@ struct BarButton<Mark: View>: View {
             mark()
                 .frame(width: width)
                 .frame(maxHeight: .infinity)
-                .background(Theme.raised.opacity(lit || hovered ? 1 : 0))
+                .lit(hovered)
+                .background(Theme.raised.opacity(lit ? 1 : 0))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .padding(.trailing, trailing)
         .padding(.bottom, 1)
-        .onHover { inside in
-            withAnimation(Motion.reduceMotion ? nil : .easeOut(duration: 0.12)) { hovered = inside }
-        }
+        .onHoverFading { hovered = $0 }
         .tip(tip)
     }
 }

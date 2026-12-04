@@ -52,7 +52,7 @@ struct DocumentBar<Actions: View>: View {
                     OfficeLook.deckIcon(deck, .small)
                     Text(words)
                         .font(Theme.mono(Theme.textSmall))
-                        .foregroundStyle(Theme.quietText)
+                        .foregroundStyle(Lit(Theme.quietText))
                         .lineLimit(1)
                         .truncationMode(.tail)
                 }

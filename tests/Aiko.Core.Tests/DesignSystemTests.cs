@@ -138,6 +138,31 @@ public class DesignSystemTests
         NoneMatch(@"""IconButton""", Sources("*.cs", "*.xaml"));
     }
 
+    /// The one hover (D-540): under the mouse words and icons grow brighter, and nothing lays a
+    /// ground. A ground means "chosen", so a hover ground made a lit row look chosen and put a
+    /// second plate under the cross of a lit row.
+    [Fact]
+    public void Hover_never_lays_a_ground()
+    {
+        var hover = Path.Combine("Theme", "Hover.cs");
+        NoneMatch(@"\bHoverLayer\b", Sources("*.cs", "*.xaml"));
+        NoneMatch(@"Storyboard\.TargetName=""Hover""", Sources("*.xaml"));
+        NoneMatch(@"IsHighlighted""\s+Value=""True""\s*>\s*<Setter[^>]*Background", Sources("*.xaml"));
+
+        // A ground that fades in with the mouse, written by hand instead of Hover.
+        NoneMatch(@"Mouse(Enter|Leave)\s*\+=[^;]*OpacityProperty", Sources("*.cs"), hover, Path.Combine("Theme", "Widgets.cs"));
+        NoneMatch(@"\bFadeHover\b", Sources("*.cs", "*.xaml"));
+
+        // One time for every hover: no number of its own in a storyboard.
+        NoneMatch(@"Duration=""0:0:0\.\d+""", Sources("*.xaml"));
+    }
+
+    /// Brightness says "under the mouse" (D-540), so a state is never told by a brighter icon: the
+    /// play of a card in Today looked like a button stuck under the mouse.
+    [Fact]
+    public void Icon_actions_keep_one_tone() =>
+        NoneMatch(@"IconAction\([^;]*tone:\s*""Ink""", Sources("*.cs"));
+
     /// The Office screens drew their columns, rows and empty words each in their own way: three left
     /// edges, two line colours, three row steps and three widths of "empty" (D-518).
     [Fact]

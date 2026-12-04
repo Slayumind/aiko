@@ -84,7 +84,7 @@ struct PaletteView: View {
             // Russian keys are longer than the card: they go on, never cut at its edge.
             Text(state.keys)
                 .font(Theme.mono(Theme.textTiny))
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(Lit(Theme.muted))
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 14)
                 .padding(.top, 8)
@@ -101,7 +101,7 @@ struct PaletteView: View {
                 if state.query.isEmpty {
                     Text(state.hint)
                         .font(Theme.mono(Theme.textBody))
-                        .foregroundStyle(Theme.muted)
+                        .foregroundStyle(Lit(Theme.muted))
                         .padding(.leading, 2)
                         .allowsHitTesting(false)
                 }
@@ -132,7 +132,7 @@ struct PaletteView: View {
                         if !group.title.isEmpty {
                             Text(group.title)
                                 .font(Theme.mono(Theme.textTiny))
-                                .foregroundStyle(Theme.muted)
+                                .foregroundStyle(Lit(Theme.muted))
                                 .padding(.horizontal, 8)
                                 .padding(.top, 8)
                                 .padding(.bottom, 4)
@@ -166,14 +166,14 @@ struct PaletteView: View {
                 if !row.meta.isEmpty {
                     Text(row.meta)
                         .font(Theme.mono(Theme.textSmall))
-                        .foregroundStyle(Theme.muted)
+                        .foregroundStyle(Lit(Theme.muted))
                         .lineLimit(1)
                 }
             }
             if !row.snippet.isEmpty {
                 Self.marked(row.snippet)
                     .font(Theme.mono(Theme.textSmall))
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(Lit(Theme.muted))
                     .lineLimit(1)
                     .truncationMode(.tail)
             }

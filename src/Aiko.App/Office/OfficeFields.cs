@@ -100,11 +100,9 @@ static class OfficeFields
 
     private static void Clickable(Grid chip, Action click)
     {
-        var hover = new PixelBorder { Background = Tokens.Brush("HoverLayer"), Opacity = 0, IsHitTestVisible = false };
         chip.Cursor = Cursors.Hand;
-        chip.Children.Add(hover);
-        chip.MouseEnter += (_, _) => Fade(hover, on: true);
-        chip.MouseLeave += (_, _) => Fade(hover, on: false);
+        chip.Background ??= Brushes.Transparent;
+        Hover.On(chip);
         chip.MouseLeftButtonUp += (_, _) => click();
     }
 

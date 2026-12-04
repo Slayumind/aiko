@@ -1,0 +1,191 @@
+using System.Globalization;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Media;
+using System.Windows.Shapes;
+
+namespace Aiko.App;
+
+/// The one hover of the window (D-540): under the mouse the texts, icons and lines of an element
+/// grow one step brighter, quiet to muted and muted to ink, over Motion.Hover. Nothing lays a
+/// ground under them: a ground means "chosen". Colours of states and decks keep their own, and a
+/// button inside keeps its own hover.
+internal static class Hover
+{
+    /// How lit an element is, from 0 to 1. Its opacity is the level: the fade of every hover
+    /// animates it, and what Brighten bound follows. It is never drawn.
+    internal static FrameworkElement Light() => new Border { Opacity = 0, IsHitTestVisible = false };
+
+    /// Lights the element under the mouse: its texts, icons and lines fade one step brighter.
+    /// Returns the light, so a row that stays lit for another reason can light it too.
+    internal static FrameworkElement On(FrameworkElement target)
+    {
+        var light = Light();
+        Brighten(target, light);
+        target.MouseEnter += (_, _) => Fade(light, on: true);
+        target.MouseLeave += (_, _) => Fade(light, on: false);
+        return light;
+    }
+
+    /// The fade of every hover: the light goes on or off over Motion.Hover.
+    internal static void Fade(UIElement light, bool on) =>
+        light.BeginAnimation(UIElement.OpacityProperty, Motion.To(on ? 1 : 0, Motion.Or0(Motion.Hover), Motion.Standard));
+
+    /// Binds the neutral colours under scope to the light. Call it once the content is in place,
+    /// and with the content of a button, not the button: a button inside scope is skipped.
+    internal static void Brighten(DependencyObject scope, UIElement light)
+    {
+        switch (scope)
+        {
+            // A button has its own hover; the one of the row would take its icon away from it.
+            case ButtonBase:
+                return;
+            case TextBlock text:
+                Bind(text, TextBlock.ForegroundProperty, light);
+                foreach (var inline in text.Inlines)
+                {
+                    if (inline is Run run)
+                    {
+                        Bind(run, TextElement.ForegroundProperty, light);
+                    }
+                }
+
+                break;
+            case GlyphMark glyph:
+                Bind(glyph, GlyphMark.BrushProperty, light);
+                break;
+            case PixelMark mark:
+                Bind(mark, PixelMark.StrokeProperty, light);
+                break;
+            case Shape shape:
+                Bind(shape, Shape.StrokeProperty, light);
+                Bind(shape, Shape.FillProperty, light);
+                break;
+            case Border border:
+                Bind(border, Border.BorderBrushProperty, light);
+                break;
+        }
+
+        foreach (var child in LogicalTreeHelper.GetChildren(scope))
+        {
+            if (child is DependencyObject element)
+            {
+                Brighten(element, light);
+            }
+        }
+    }
+
+    /// One step brighter: the quiet text becomes muted, muted becomes ink, a hairline becomes
+    /// muted. Every other colour is a state, a deck or already ink, and stays.
+    internal static Color? Step(Color colour) =>
+        colour == Tokens.Colour("QuietTextColor") ? Tokens.Colour("MutedColor")
+        : colour == Tokens.Colour("MutedColor") ? Tokens.Colour("InkColor")
+        : colour == Tokens.Colour("HairlineColor") ? Tokens.Colour("MutedColor")
+        : null;
+
+    // ---- Hover.Template: the same hover for a control drawn by a XAML template ----
+
+    /// Set on a style: the part named Content takes the control's foreground one step brighter
+    /// under the mouse, and the part named Line its border. They follow the control, so a chosen
+    /// state set by a trigger still shows.
+    public static readonly DependencyProperty TemplateProperty = DependencyProperty.RegisterAttached(
+        "Template", typeof(bool), typeof(Hover), new PropertyMetadata(false, OnTemplateChanged));
+
+    public static bool GetTemplate(DependencyObject element) => (bool)element.GetValue(TemplateProperty);
+
+    public static void SetTemplate(DependencyObject element, bool value) => element.SetValue(TemplateProperty, value);
+
+    private static readonly DependencyProperty LightProperty = DependencyProperty.RegisterAttached(
+        "Light", typeof(FrameworkElement), typeof(Hover));
+
+    private static void OnTemplateChanged(DependencyObject target, DependencyPropertyChangedEventArgs e)
+    {
+        if (target is not Control control || e.NewValue is not true)
+        {
+            return;
+        }
+
+        var light = Light();
+        control.SetValue(LightProperty, light);
+        control.MouseEnter += (_, _) => Fade(light, on: true);
+        control.MouseLeave += (_, _) => Fade(light, on: false);
+        control.Loaded += (_, _) => Follow(control, light);
+    }
+
+    /// Binds the parts of the template once it is applied; Loaded may come again later.
+    private static void Follow(Control control, FrameworkElement light)
+    {
+        if (control.Template?.FindName("Content", control) is FrameworkElement content
+            && !BindingOperations.IsDataBound(content, TextElement.ForegroundProperty))
+        {
+            content.SetBinding(TextElement.ForegroundProperty, Following(control, Control.ForegroundProperty, light));
+        }
+
+        if (control.Template?.FindName("Line", control) is Border line
+            && !BindingOperations.IsDataBound(line, Border.BorderBrushProperty))
+        {
+            line.SetBinding(Border.BorderBrushProperty, Following(control, Control.BorderBrushProperty, light));
+        }
+    }
+
+    private static MultiBinding Following(Control control, DependencyProperty property, FrameworkElement light) => new()
+    {
+        Bindings =
+        {
+            new Binding(property.Name) { Source = control },
+            new Binding(nameof(UIElement.Opacity)) { Source = light },
+        },
+        Converter = new FollowBlend(),
+    };
+
+    /// The control's own brush, one step brighter at the level of the light.
+    private sealed class FollowBlend : IMultiValueConverter
+    {
+        public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
+        {
+            if (values[0] is not SolidColorBrush brush || values[1] is not double level || Step(brush.Color) is not { } bright)
+            {
+                return values[0];
+            }
+
+            return new SolidColorBrush((Color)new Blend(brush.Color, bright).Convert(level, typeof(Color), null!, culture));
+        }
+
+        public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture) =>
+            throw new NotSupportedException();
+    }
+
+    private static void Bind(DependencyObject element, DependencyProperty property, UIElement light)
+    {
+        // Only a colour set on the element itself: an inherited one belongs to its parent.
+        if (element.ReadLocalValue(property) is not SolidColorBrush brush || Step(brush.Color) is not { } bright)
+        {
+            return;
+        }
+
+        var own = new SolidColorBrush(brush.Color);
+        BindingOperations.SetBinding(own, SolidColorBrush.ColorProperty, new Binding(nameof(UIElement.Opacity))
+        {
+            Source = light,
+            Converter = new Blend(brush.Color, bright),
+        });
+        element.SetValue(property, own);
+    }
+
+    /// The colour between the tone and its brighter step, at the level of the light.
+    private sealed class Blend(Color from, Color to) : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            var level = Math.Clamp((double)value, 0, 1);
+            byte Mix(byte a, byte b) => (byte)Math.Round(a + ((b - a) * level));
+            return Color.FromArgb(Mix(from.A, to.A), Mix(from.R, to.R), Mix(from.G, to.G), Mix(from.B, to.B));
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+            throw new NotSupportedException();
+    }
+}

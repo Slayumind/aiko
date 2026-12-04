@@ -73,7 +73,7 @@ enum OfficeLook {
     static func tiny(_ text: String, _ tone: Color) -> some View {
         Text(text)
             .font(Theme.mono(Theme.textTiny))
-            .foregroundStyle(tone)
+            .foregroundStyle(Lit(tone))
     }
 }
 

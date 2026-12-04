@@ -145,8 +145,8 @@ static class OfficeParts
         return empty;
     }
 
-    /// A row that lights up under the mouse, as the rows of the mockups do, with the fade of every
-    /// hover. Rows of a column take RowPadding.
+    /// A row whose words grow brighter under the mouse, with the fade of every hover (D-540). Rows
+    /// of a column take RowPadding.
     public static Border Row(UIElement child, Thickness padding)
     {
         var row = new Border { Child = child, Padding = padding, Cursor = Cursors.Hand };
@@ -202,8 +202,7 @@ static class OfficeParts
         }
 
         var tone = chosen == true ? "Ink" : "Muted";
-        var ink = new SolidColorBrush(((SolidColorBrush)Tokens.Brush(tone)).Color);
-        var words = new System.Windows.Documents.Run(text) { Foreground = ink };
+        var words = new System.Windows.Documents.Run(text) { Foreground = Tokens.Brush(tone) };
         line.Inlines.Add(words);
         var row = new Border
         {
@@ -214,7 +213,6 @@ static class OfficeParts
             ToolTip = tip,
         };
         Widgets.LightOnHover(row);
-        Widgets.FadeOnHover(row, ink, tone, "Ink");
         row.MouseLeftButtonUp += (_, e) =>
         {
             e.Handled = true;

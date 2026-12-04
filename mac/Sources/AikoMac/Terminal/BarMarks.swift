@@ -52,7 +52,7 @@ struct LineMark: View {
         let box = path.boundingRect
         path
             .offsetBy(dx: -box.minX, dy: -box.minY)
-            .stroke(tone, style: StrokeStyle(lineWidth: BarMarks.lineWidth, lineCap: .round, lineJoin: .round))
+            .stroke(Lit(tone), style: StrokeStyle(lineWidth: BarMarks.lineWidth, lineCap: .round, lineJoin: .round))
             .frame(width: box.width, height: box.height)
     }
 }

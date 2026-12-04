@@ -215,7 +215,7 @@ sealed partial class TerminalPanel
             && header.Children[0] is StackPanel { Children: [Button first, ..] } buttons)
         {
             buttons.Opacity = 1;
-            ((Panel)first.Content).Children.OfType<Border>().First().Opacity = 1;
+            first.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, 0) { RoutedEvent = Mouse.MouseEnterEvent });
         }
     }
 
@@ -235,11 +235,13 @@ sealed partial class TerminalPanel
             }
         };
 
-        var hover = new Border { Background = Tokens.Brush("HoverLayer"), Opacity = 0 };
+        // Under the mouse the words of the row grow brighter and the cross comes (D-540); only the
+        // chosen row has a ground.
+        var hover = Hover.Light();
         var actions = CloseActions(row, top, hover);
         var face = new Grid();
-        face.Children.Add(hover);
         face.Children.Add(new Border { Padding = new Thickness(18, 8, 18, 8), Child = lines });
+        Hover.Brighten(face, hover);
 
         var back = new Border
         {
@@ -278,7 +280,7 @@ sealed partial class TerminalPanel
     /// click on it turns it into a tick that closes and an arrow that keeps the session. The tick
     /// stands left of the place of the cross, so a double click lands on the arrow and closes
     /// nothing. The buttons show while the row is lit: they follow the light of the row.
-    private RowClose CloseActions(SessionRow row, DockPanel top, Border hover)
+    private RowClose CloseActions(SessionRow row, DockPanel top, FrameworkElement hover)
     {
         var mark = (FrameworkElement)top.Children[0];
         top.Children.Remove(mark);
@@ -314,7 +316,7 @@ sealed partial class TerminalPanel
     }
 
     /// The buttons of one row and what they do: the cross, then the tick and the arrow back.
-    private sealed class RowClose(TerminalPanel panel, SessionRow row, Border hover, StackPanel buttons)
+    private sealed class RowClose(TerminalPanel panel, SessionRow row, FrameworkElement hover, StackPanel buttons)
     {
         public void Show(bool asking)
         {

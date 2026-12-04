@@ -67,7 +67,7 @@ struct StageView: View {
                 .padding(.bottom, 8)
             Text(body)
                 .font(Theme.mono(Theme.textBody))
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(Lit(Theme.muted))
                 .lineSpacing(5)
                 .fixedSize(horizontal: false, vertical: true)
             button()
@@ -93,7 +93,7 @@ struct StageView: View {
                     .padding(.bottom, 6)
                 Text(body)
                     .font(Theme.mono(Theme.textBody))
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(Lit(Theme.muted))
                     .lineSpacing(4)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 8) {
@@ -149,12 +149,12 @@ struct WindowButton: View {
                     .lineLimit(1)
                 if let aside {
                     Spacer(minLength: 12)
-                    Text(aside).font(Theme.mono(Theme.textTiny)).foregroundStyle(Theme.muted)
+                    Text(aside).font(Theme.mono(Theme.textTiny)).foregroundStyle(Lit(Theme.muted))
                 }
             }
             .padding(.horizontal, 12)
             .frame(height: 32)
-            .modifier(HoverLayer())
+            .modifier(HoverLight())
             .hairlineFrame(line)
             .contentShape(Rectangle())
         }

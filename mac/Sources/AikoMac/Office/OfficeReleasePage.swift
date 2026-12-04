@@ -243,7 +243,7 @@ private struct ReleaseCardRow: View {
         }
         .padding(.horizontal, 6)
         .padding(.vertical, 2)
-        .background(Theme.raised.opacity(hovering ? 1 : 0))
+        .lit(hovering)
         .contentShape(Rectangle())
         .onHoverFading { hovering = $0 }
         .onTapGesture(perform: open)

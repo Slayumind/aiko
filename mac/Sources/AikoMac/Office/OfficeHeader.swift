@@ -70,9 +70,10 @@ enum ActionSize {
 }
 
 /// An action of a bar or a row: an icon in its square, in its tone. The size chooses the icon
-/// (D-536): 16 in a bar, 12 in a row, so a button inside a line of text is never bigger. Under the mouse the
-/// square gets its ground and the icon the hover tone: Ink, or Positive for done and Destructive
-/// for delete (D-479). The tip says what it does.
+/// (D-536): 16 in a bar, 12 in a row, so a button inside a line of text is never bigger. Under the
+/// mouse the icon takes the hover tone, with no ground (D-540): Ink, or Positive for done and
+/// Destructive for delete (D-479). The tip says what it does. Its light is its own, so a lit row
+/// does not light it.
 struct OfficeAction: View {
     let icon: String
     let tip: String
@@ -87,17 +88,13 @@ struct OfficeAction: View {
         Button(action: action) {
             Glyph(icon, size == .bar ? .medium : .small, hovering ? hoverTone : tone)
                 .frame(width: size.side, height: size.side)
-                .background(ground.opacity(hovering ? 1 : 0))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .lit(false)
         .onHover { inside in
             withAnimation(Motion.curve(Motion.standard, Motion.hover)) { hovering = inside }
         }
         .tip(tip)
-    }
-
-    private var ground: Color {
-        size == .bar ? Theme.raised : Theme.hoverLayer
     }
 }

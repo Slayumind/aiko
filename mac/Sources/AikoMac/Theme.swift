@@ -28,7 +28,7 @@ enum Theme {
         static let cautionZoneLine = Rgba(0xFE, 0x9A, 0x00, alpha: 0x38 / 255.0)
         static let scrim = Rgba(0x0A, 0x0A, 0x0A, alpha: 0x99 / 255.0)
         static let hairline = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x38 / 255.0)
-        static let hoverLayer = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x12 / 255.0)
+        static let softFill = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x12 / 255.0)
         static let blockFill = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x08 / 255.0)
         static let rowLine = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x12 / 255.0)
         static let deckCoral = Rgba(0xFF, 0x82, 0x70)
@@ -72,8 +72,9 @@ enum Theme {
     /// card and the raised surface without becoming a line of their own colour.
     static let hairline = colour(Swatch.hairline)
 
-    /// Hover lightens whatever is under it by this much, as a layer that fades in.
-    static let hoverLayer = colour(Swatch.hoverLayer)
+    /// A place a little lighter than the page: a pinned folder, a chip, the column a dragged card
+    /// goes to. Never under the mouse: the hover only brightens words and icons (D-540).
+    static let softFill = colour(Swatch.softFill)
 
 
     /// A block that stands a little apart from the page.
@@ -134,7 +135,6 @@ enum Theme {
     static var nsMuted: NSColor { nsColour(Swatch.muted) }
     static var nsRaised: NSColor { nsColour(Swatch.raised) }
     static var nsHairline: NSColor { nsColour(Swatch.hairline) }
-    static var nsHoverLayer: NSColor { nsColour(Swatch.hoverLayer) }
     static var nsDestructive: NSColor { nsColour(Swatch.destructive) }
     static var nsCaution: NSColor { nsColour(Swatch.caution) }
 

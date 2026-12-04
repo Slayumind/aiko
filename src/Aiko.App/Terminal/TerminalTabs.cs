@@ -11,7 +11,8 @@ namespace Aiko.App;
 [System.Runtime.Versioning.SupportedOSPlatform("windows10.0.17763")]
 sealed class TerminalTabs
 {
-    /// The background slides to the chosen tab, and the names change their colour, in this time.
+    /// The background slides to the chosen tab in this time. The names change their colour over
+    /// the time of every hover (Motion.Hover), the fade the whole window takes (D-540).
     private static readonly Duration Slide = new(TimeSpan.FromMilliseconds(240));
 
     /// The names whose colour is still on its way, by tab. The tabs are drawn again on every event;
@@ -105,7 +106,7 @@ sealed class TerminalTabs
         var brush = new SolidColorBrush(((SolidColorBrush)Tokens.Brush(from)).Color);
         label.Foreground = brush;
         _fading[key] = brush;
-        var fade = new ColorAnimation(to, Slide) { EasingFunction = Motion.Standard };
+        var fade = new ColorAnimation(to, Motion.Or0(Motion.Hover)) { EasingFunction = Motion.Standard };
         fade.Completed += (_, _) =>
         {
             if (_fading.TryGetValue(key, out var current) && ReferenceEquals(current, brush))
