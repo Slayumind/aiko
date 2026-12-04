@@ -37,13 +37,24 @@ public struct McpTool: Sendable, Equatable {
     public let properties: [McpProperty]
     public let required: [String]
     public let alwaysLoad: Bool
+    /// The tool only reads: Claude Code runs it in plan mode by the rule that allows it (D-544).
+    public let readOnly: Bool
 
-    public init(_ name: String, _ description: String, _ properties: [McpProperty], _ required: [String], alwaysLoad: Bool = false) {
+    public init(
+        _ name: String, _ description: String, _ properties: [McpProperty], _ required: [String],
+        alwaysLoad: Bool = false, readOnly: Bool = false
+    ) {
         self.name = name
         self.description = description
         self.properties = properties
         self.required = required
         self.alwaysLoad = alwaysLoad
+        self.readOnly = readOnly
+    }
+
+    /// The same tool, marked as one that only reads.
+    public func onlyReading() -> McpTool {
+        McpTool(name, description, properties, required, alwaysLoad: alwaysLoad, readOnly: true)
     }
 }
 
@@ -155,6 +166,10 @@ public enum McpWire {
                 ("required", .array(tool.required.map(JsonNode.string))),
             ]))),
         ]
+        // Claude Code runs a tool in plan mode only when it says it only reads (D-544).
+        if tool.readOnly {
+            members.append(("annotations", .object(JsonObject([("readOnlyHint", .bool(true))]))))
+        }
         if tool.alwaysLoad {
             members.append(("_meta", .object(JsonObject([("anthropic/alwaysLoad", .bool(true))]))))
         }

@@ -100,6 +100,16 @@ struct OfficeServerTests {
         #expect(always == ["office_list", "office_show", "office_focus"])
     }
 
+    /// Claude Code runs a tool in plan mode only when it says it only reads (D-544): the six tools
+    /// that read the Office say so, and every tool that changes it does not.
+    @Test
+    func onlyTheToolsThatReadSayTheyOnlyRead() {
+        let tools = Self.json(Self.ask(#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#))?["result"]?["tools"]?.arrayValue ?? []
+
+        let reading = tools.filter { $0["annotations"]?["readOnlyHint"]?.boolValue == true }.compactMap { $0["name"]?.stringValue }
+        #expect(reading == ["office_decks", "office_list", "office_show", "office_focus", "office_release", "office_roadmap"])
+    }
+
     @Test
     func aNotificationGetsNoAnswerAndABadLineAParseError() {
         #expect(Self.ask(#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#).line == nil)
