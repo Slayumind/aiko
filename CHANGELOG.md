@@ -65,6 +65,8 @@ files on your computer. Agents in your sessions read and change the same Office 
   colours. The "limit N%" badge is gone from the frame and from the card of limits: the percent is
   on the tab already.
 - Sleeping sessions are quiet in the list, so the ones at work stand out.
+- A session started on a release first looks at where the work stopped and offers two or three
+  ways to go on. You choose, then it takes a card.
 
 ### Removed
 
