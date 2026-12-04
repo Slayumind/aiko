@@ -233,11 +233,13 @@ enum PluginSync {
 
         // The permission for the memory tools goes with Aiko: on where she is on, off where she is
         // off. Where the rule is already right this only reads the file.
-        // The permission for the Office tools goes with the Office of the environment.
+        // The permission for the Office tools goes with the Office of the environment, and a
+        // second environment does not read the CLAUDE.md of the first (D-543).
         for folder in folders {
             _ = ClaudeSettingsFile.setMemoryPermission(folder.folder, allowed: folder.environment.persona)
             _ = ClaudeSettingsFile.setOfficePermission(
                 folder.folder, allowed: folder.environment.officeFolder != nil)
+            _ = ClaudeSettingsFile.setClaudeMdExclude(folder.folder)
         }
 
         // With the persona off everywhere and nothing of ours installed, Aiko writes nothing at all.

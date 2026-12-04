@@ -231,6 +231,52 @@ public static class SettingsJsonPatch
     public static bool TrySetOfficePermission(string settingsJson, bool allowed, out string patched) =>
         TrySetPermission(settingsJson, Office.OfficePlugin.Permission, allowed, out patched);
 
+    /// Sets the line of ours in claudeMdExcludes (D-543): entry is the line the environment needs,
+    /// or null for none. A line of ours for another home folder is replaced, the lines of the
+    /// person stay, and a list of a shape we do not know is left as it is.
+    public static bool TrySetClaudeMdExclude(string settingsJson, string? entry, out string patched)
+    {
+        patched = settingsJson;
+        if (!TryParseObject(settingsJson, out var root) || root![ClaudeMdExclude.Key] is not (null or JsonArray))
+        {
+            return false;
+        }
+
+        var list = root[ClaudeMdExclude.Key] as JsonArray;
+        var stale = list?.Where(node => ClaudeMdExclude.IsOurs(Text(node)) && Text(node) != entry).ToList() ?? [];
+        var missing = entry is not null && list?.Any(node => Text(node) == entry) != true;
+        if (stale.Count == 0 && !missing)
+        {
+            return false;
+        }
+
+        if (list is null)
+        {
+            root[ClaudeMdExclude.Key] = list = [];
+        }
+
+        foreach (var node in stale)
+        {
+            list.Remove(node);
+        }
+
+        if (missing)
+        {
+            list.Add(entry);
+        }
+
+        if (list.Count == 0)
+        {
+            root.Remove(ClaudeMdExclude.Key);
+        }
+
+        patched = Write(root);
+        return true;
+    }
+
+    private static string? Text(JsonNode? node) =>
+        node is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
+
     public static bool HasMemoryPermission(string settingsJson) =>
         TryParseObject(settingsJson, out var root) && OurPermissions(root!, PersonaPlugin.MemoryPermission).Any();
 
@@ -339,7 +385,8 @@ public static class SettingsJsonPatch
             || (root[EnabledPluginsKey] is JsonObject enabled && enabled.Any(p => AikoMarketplace.IsOurs(p.Key)))
             || (root[ExtraMarketplacesKey] is JsonObject marketplaces && marketplaces.ContainsKey(AikoMarketplace.Name))
             || OurPermissions(root, PersonaPlugin.MemoryPermission).Any()
-            || OurPermissions(root, Office.OfficePlugin.Permission).Any();
+            || OurPermissions(root, Office.OfficePlugin.Permission).Any()
+            || (root[ClaudeMdExclude.Key] is JsonArray excludes && excludes.Any(node => ClaudeMdExclude.IsOurs(Text(node))));
     }
 
     private static bool DropIfEmpty(JsonObject root, string key) =>

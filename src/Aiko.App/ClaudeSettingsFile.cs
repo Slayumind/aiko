@@ -78,6 +78,36 @@ static class ClaudeSettingsFile
     public static PatchOutcome SetOfficePermission(string configDirectory, bool allowed) =>
         Report(configDirectory, InTurn(() => Editor.SetOfficePermission(configDirectory, allowed)));
 
+    /// The line that keeps the CLAUDE.md of environment 1 out of a second environment (D-543).
+    public static PatchOutcome SetClaudeMdExclude(string configDirectory)
+    {
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var entry = ClaudeMdExclude.Wanted(configDirectory, home, OwnClaudeMd(configDirectory, home));
+        return Report(configDirectory, InTurn(() => Editor.SetClaudeMdExclude(configDirectory, entry)));
+    }
+
+    /// The folder has a CLAUDE.md of its own: a file, not a link to the one of environment 1.
+    private static bool OwnClaudeMd(string configDirectory, string home)
+    {
+        var file = new FileInfo(Path.Combine(configDirectory, ClaudeMdExclude.FileName));
+        if (!file.Exists)
+        {
+            return false;
+        }
+
+        try
+        {
+            var target = file.ResolveLinkTarget(returnFinalTarget: true)?.FullName ?? file.FullName;
+            var first = Path.GetFullPath(Path.Combine(home, ClaudeConfigFolder.DefaultFolderName, ClaudeMdExclude.FileName));
+            return !string.Equals(Path.GetFullPath(target), first, StringComparison.OrdinalIgnoreCase);
+        }
+        catch (IOException)
+        {
+            // A link that cannot be followed: treated as no file of its own, so nothing is taken away.
+            return false;
+        }
+    }
+
     public static PatchOutcome TidyAfterPluginRemoval(string configDirectory) =>
         Report(configDirectory, InTurn(() => Editor.TidyAfterPluginRemoval(configDirectory)));
 

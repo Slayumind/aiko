@@ -67,6 +67,10 @@ files on your computer. Agents in your sessions read and change the same Office 
 - Sleeping sessions are quiet in the list, so the ones at work stand out.
 - A session started on a release first looks at where the work stopped and offers two or three
   ways to go on. You choose, then it takes a card.
+- A second environment no longer reads the CLAUDE.md of the first one. Claude Code finds that file
+  in your home folder and used to load it into every session of the second environment, once more
+  next to its own instructions. Aiko now adds that one file to `claudeMdExcludes` of the second
+  environment, but only when it has a CLAUDE.md of its own.
 
 ### Removed
 
