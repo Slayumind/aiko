@@ -475,9 +475,12 @@ public enum OfficeTools {
             return fail(input, "Unknown action. Use tick, untick, add or remove.")
         }
 
-        return try result.done
-            ? changed(input, result.office, OfficeWords.checklistText(try sure(result.office.findCard(card.number))))
-            : refused(input, result, OfficeRefs.of(card))
+        guard result.done else {
+            return try refused(input, result, OfficeRefs.of(card))
+        }
+
+        let followed = input.session.map { OfficeSessions.follow(result.office, $0, card.number) } ?? result.office
+        return try changed(input, followed, OfficeWords.checklistText(sure(followed.findCard(card.number))))
     }
 
     private static func comment(_ input: OfficeServerInput, _ args: OfficeArgs) throws -> OfficeToolOutcome {

@@ -144,6 +144,9 @@ public class OfficeRuleCaseTests
             case "take":
                 result = OfficeSessions.Take(office, Text(change, "session"), Int(change, "card"));
                 break;
+            case "follow":
+                result = new OfficeResult(OfficeSessions.Follow(office, Text(change, "session"), Int(change, "card")));
+                break;
             default:
                 throw new InvalidOperationException("Unknown change " + op);
         }

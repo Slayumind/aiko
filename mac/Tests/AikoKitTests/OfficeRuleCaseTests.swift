@@ -128,6 +128,8 @@ struct OfficeRuleCaseTests {
             result = OfficeSessions.linkToCard(office, text(change["session"]), int(change["card"]), now)
         case "take":
             result = OfficeSessions.take(office, text(change["session"]), int(change["card"]))
+        case "follow":
+            result = OfficeResult(OfficeSessions.follow(office, text(change["session"]), int(change["card"])))
         default:
             Issue.record("Unknown change \(op)")
             return Applied(book: book, refusal: nil, count: 0)

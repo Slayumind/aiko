@@ -76,7 +76,8 @@ files on your computer. Agents in your sessions read and change the same Office 
 - A session started on a release first looks at where the work stopped and offers two or three
   ways to go on. You choose, then it takes a card.
 - After the conversation is compacted, the agent again sees the release, its open criteria and the
-  card it works on, and does not ask again where the work comes from.
+  card it works on, and does not ask again where the work comes from. The card it works on is the
+  last one whose checklist it changed; a done card is not shown.
 - The ground of the chosen Office tab now reaches the line before it at every screen scale and
   window zoom. At 150% a dark pixel stayed between them.
 - In plan mode the agent reads the Office without asking you each time: the tools that only read
