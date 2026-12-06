@@ -51,7 +51,12 @@ sample answer for each level. She stays quiet where it matters: code, commits, f
 error explanations, security warnings, dangerous actions and bad news are written in a plain neutral
 voice. The switch works in new sessions; open sessions finish the way they started.
 
-With the personality come sixteen skills, with one switch for all of them. They live in one plugin
+With the personality comes a working agreement. At the start of each session the agent reads how
+you work together: which language goes where, plain text, nothing pushed, released or sent to people
+without your yes, the plan in the Office, the stages of the work. A project's own CLAUDE.md can add
+to it or make it stricter.
+
+With the personality also come nineteen skills, with one switch for all of them. They live in one plugin
 called `aiko`, so you call a skill by its full name:
 
 **Project management**
@@ -62,6 +67,9 @@ called `aiko`, so you call a skill by its full name:
 | `/aiko:interface` | any web interface that looks designed for its product: the product's own look, an audit, every state at real widths, motion and reactions |
 | `/aiko:docs-hygiene` | a state file built from measured facts, a decision log, duplicates and contradictions found |
 | `/aiko:release-gate` | a check before a release: GO or NO-GO, irreversible changes, rollout and rollback |
+| `/aiko:work-cycle` | work from a goal to a release: the stages, which decisions come to you, debugging, polish and the weekly review |
+| `/aiko:git-flow` | commits, branches, versions and tags by one set of rules, a version bump only at release |
+| `/aiko:research` | facts for a decision that can be checked: quotes, checked links, a second look |
 | `/aiko:calendar` | a day planned around Google Calendar, free time found, events added after your yes |
 | `/aiko:drive` | documents from Google Drive read into the work, project files put onto Drive |
 | `/aiko:envoy` | an errand to a colleague in a work chat: Aiko talks to them herself and brings back what is outside the task |
