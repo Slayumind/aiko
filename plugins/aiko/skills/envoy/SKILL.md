@@ -1,6 +1,7 @@
 ---
 name: envoy
 description: Go on an errand for the user - help a colleague in Slack or another work chat yourself, as Aiko, from the user's account. Takes a short mandate from the user first (who, what, what is allowed, until when), introduces itself to the colleague, asks questions in one batch, checks the thread for answers on a schedule, does the work with the tools of the session, and brings anything outside the mandate back to the user. Use when the user says "help X with Y", "go to X and sort it out", "talk to X yourself", «помоги Насте с …», «сходи к Илье», «договорись с …», or forwards a colleague's request and asks you to handle it.
+disable-model-invocation: true
 ---
 
 # aiko envoy

@@ -1,6 +1,7 @@
 ---
 name: blender-to-unity
 description: Move meshes from Blender into Unity without mirrored, rotated or flat-shaded surprises - the pose a part should arrive in, FBX export and import settings, the measured axis rule for anything computed from coordinates, a gentle blend of normals, cutting shared geometry between modules, and the bpy and bmesh traps that fail silently. Includes export and normals scripts. Use when exporting or re-exporting an FBX for Unity, building modular pieces, or when an imported mesh sits wrong, looks mirrored or loses its shading.
+disable-model-invocation: true
 ---
 
 # aiko blender to unity

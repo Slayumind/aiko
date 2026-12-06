@@ -34,7 +34,8 @@ struct PersonalityPageView: View {
          "roadmap": Strings.skillAikoRoadmap,
          "work-cycle": Strings.skillAikoWorkCycle,
          "git-flow": Strings.skillAikoGitFlow,
-         "research": Strings.skillAikoResearch]
+         "research": Strings.skillAikoResearch,
+         "more-skills": Strings.skillAikoMoreSkills]
     }
 
     private var aikoIsOnSomewhere: Bool { state.environments.environments.contains(where: \.persona) }

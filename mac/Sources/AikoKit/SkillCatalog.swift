@@ -24,7 +24,7 @@ public enum SkillCatalog {
     public static let pluginName = "aiko"
 
     public static let groups: [SkillGroup] = [
-        SkillGroup(domain: .projects, skills: ["copy", "interface", "docs-hygiene", "release-gate", "work-cycle", "git-flow", "research", "calendar", "drive", "envoy", "roadmap"]),
+        SkillGroup(domain: .projects, skills: ["copy", "interface", "docs-hygiene", "release-gate", "work-cycle", "git-flow", "research", "calendar", "drive", "envoy", "roadmap", "more-skills"]),
         SkillGroup(
             domain: .games,
             skills: ["gamedesign-research", "balance", "playtest", "polishing", "blender-to-unity", "texturing", "glb-for-web", "palette"]),

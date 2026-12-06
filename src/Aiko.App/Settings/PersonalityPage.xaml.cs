@@ -32,6 +32,7 @@ public partial class PersonalityPage : UserControl
         ["work-cycle"] = Strings.SkillAikoWorkCycle,
         ["git-flow"] = Strings.SkillAikoGitFlow,
         ["research"] = Strings.SkillAikoResearch,
+        ["more-skills"] = Strings.SkillAikoMoreSkills,
     };
 
     private readonly EnvironmentsEditor _editor;

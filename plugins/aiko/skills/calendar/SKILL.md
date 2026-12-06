@@ -1,6 +1,7 @@
 ---
 name: calendar
 description: Plan the day around the calendar, find free time and create or move events in Google Calendar through a connected calendar tool. Knows the traps of the Google Calendar connector - free windows that ignore the requested length and range, time zone labels that disagree with the offset, and invitations sent by default. Use when the user asks "what do I have today", "plan my day", "find an hour for X this week", "put X in my calendar", "move the meeting", or wants project work placed into free time.
+disable-model-invocation: true
 ---
 
 # aiko calendar
