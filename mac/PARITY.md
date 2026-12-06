@@ -46,6 +46,7 @@ a row cannot change in one core and stay as it was in the other. See `spec/cases
 | PersonaPrompt.cs | PersonaPrompt.swift, PersonaPlugin.swift | 33 | 33 | the prompt text and the plugin files hash the same in both languages |
 | PersonaPluginOutput.cs | PersonaPluginOutput.swift | 7 | 7 | |
 | PersonaPlugin.cs and PersonaPluginOutput.cs with the memory | PersonaPlugin.swift, PersonaPluginOutput.swift | 13 | 13 | PersonaPluginMemoryTests: the memory hooks and the server the plugin always carries, and the `synced` note with the hash of the plugin Claude Code last took |
+| WorkingAgreement.cs | WorkingAgreement.swift | 12 | 12 | the working agreement, a third SessionStart hook of the persona plugin, so it comes with the persona switch (D-285). WorkingAgreementTests: the hook, the argument `agreement`, the hook answer, the hook limit, and the Mac copies of `WorkingAgreement.md` and of the office skill byte for byte the Windows ones. Windows builds the text into its core; SwiftPM cannot take files from outside the package, so `Sources/AikoKit/WorkingAgreement.md` is a copy, a resource of AikoKit, carried by the app in `Contents/Resources/WorkingAgreement.md`. Swift answers nil and the bridge prints nothing when the resource is missing; Windows always has it built in |
 | SkillCatalog.cs | SkillCatalog.swift | 3 | 3 | |
 | SkillPlugin.cs | SkillPlugin.swift | 17 | 17 | |
 | ClaudeAccount.cs | ClaudeAccount.swift | 16 | 16 | 2 of them are about ClaudeConfigFolder, as in the xUnit file |
@@ -69,7 +70,7 @@ a row cannot change in one core and stay as it was in the other. See `spec/cases
 | ClaudeConfigFolder.cs | ClaudeConfigFolder.swift | 7 | 7 | |
 | ClaudeInstall.cs | ClaudeInstall.swift | 7 | 7 | |
 | ShimLaunch.cs, RealClaude.cs, UserPathList.cs | ShimLaunch.swift, RealClaude.swift, UserPathList.swift | 22 | 16 | the other 6 C# cases are about PowerShellProfile; what the shim sets in the environment of Claude Code is `VariableChanges` on both sides, with 4 cases each |
-| BridgeWork.cs | BridgeWork.swift | 31 | 35 | what one run of the bridge does: which job it was started for, the snapshot to write, the activity file of a session and the reminder at session start. `Aiko.Bridge/Program.cs` only reads stdin and the disk and does what the answers say. Both have the hook of the terminal (`terminal-event`). The same numbers within a minute are not written again (D-432). The persona plugin folder stays in `PersonaPluginOutput` on Windows |
+| BridgeWork.cs | BridgeWork.swift | 32 | 36 | what one run of the bridge does: which job it was started for, the snapshot to write, the activity file of a session and the reminder at session start. `Aiko.Bridge/Program.cs` only reads stdin and the disk and does what the answers say. Both have the hook of the terminal (`terminal-event`). The same numbers within a minute are not written again (D-432). The persona plugin folder stays in `PersonaPluginOutput` on Windows |
 | BridgeCommand.cs | BridgeCommand.swift | 29 | 29 | BridgeCommandTests (11) and BridgeRecognitionTests (18) |
 | CommandLinks.cs | CommandLinks.swift | 3 | 3 | |
 | AikoMarketplace.cs | AikoMarketplace.swift | — | — | its cases sit in PluginPlanTests and SkillPluginTests |
@@ -163,6 +164,7 @@ stdin, touching the disk and starting a process.
 | the facts at session start | `memory facts` | the same | `MemoryBridge.factsOutput`, `MemoryBridge.factsThatFit` |
 | a message of the person: keys and the note | `memory prompt` | the same | `MemoryBridge.onPrompt`, `MemoryEdits.touchByPrompt`, `MemoryNudge` |
 | the memory tools as an MCP server | `memory serve` | the same | `MemoryBridge.onServerLine`, `MemoryServer`, `MemoryBridge.writeFailedReply` |
+| the working agreement at session start | `agreement`, with the text from `src/Aiko.Core/WorkingAgreement.md` built in | the same, with the copy in `Contents/Resources/WorkingAgreement.md` | `BridgeWork.workingAgreement`, `WorkingAgreement.hookOutput` |
 | the Office plugin | `plugin aiko-office`, with the office skill from `src/Aiko.Core/Office/OfficeSkill` built in | the same, with the copy of the skill in `Contents/Resources/OfficeSkill` | `BridgeWork.officePlugin`, `OfficePlugin` |
 | the Office tools as an MCP server | `--office-serve` | the same, OfficeJobs.swift and OfficeDisk.swift of the bridge | `OfficeServer`, `OfficeTools`, `OfficeBridge.locate`; an error of the disk or the lock answers `writeFailedReply`, any other thrown error `failedReply` (AnswerOfficeLineSafely). A trap in Swift (a force unwrap) still ends the server; it cannot be caught as an exception |
 | the Office at session start | `--office-start` | the same | `OfficeBridge.startOutput` |

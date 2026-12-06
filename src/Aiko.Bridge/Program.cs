@@ -50,6 +50,9 @@ try
         case BridgeJob.Memory when memoryMode is { } memoryHook:
             AnswerMemoryHook(memoryHook, input);
             break;
+        case BridgeJob.WorkingAgreement:
+            WriteOutput(WorkingAgreement.HookOutput());
+            break;
         case BridgeJob.Office:
             AnswerOfficeStart(OfficeBridge.ConfigDirectoryFrom(args) ?? configDirectory, input);
             break;
