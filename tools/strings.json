@@ -2477,6 +2477,27 @@
     ]
   ],
   [
+    "SkillAikoWorkCycle",
+    [
+      "Takes work from a goal to a release: the stages, which decisions come to you, debugging, polish and the weekly review.",
+      "Ведёт работу от цели до релиза: стадии, какие решения приходят к тебе, дебаг, полишинг и разбор недели."
+    ]
+  ],
+  [
+    "SkillAikoGitFlow",
+    [
+      "Commits, branches and versions by one set of rules: plain messages, a branch per feature, a new version only at release.",
+      "Коммиты, ветки и версии по одним правилам: простые сообщения, ветка на фичу, новая версия только на релизе."
+    ]
+  ],
+  [
+    "SkillAikoResearch",
+    [
+      "Collects facts for a decision so that each one can be checked: quotes, checked links and a second look.",
+      "Собирает факты для решения так, чтобы каждый можно было проверить: цитаты, проверенные ссылки и второй взгляд."
+    ]
+  ],
+  [
     "ItemMeetAiko",
     [
       "Meet Aiko",

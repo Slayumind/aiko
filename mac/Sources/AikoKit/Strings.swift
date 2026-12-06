@@ -393,6 +393,9 @@ public enum Strings {
         "SkillAikoDrive": ("Reads documents from Google Drive and puts project files onto Drive.", "Берёт документы с Google Drive в работу и кладёт файлы проекта на Drive."),
         "SkillAikoEnvoy": ("Takes your errand to a colleague in a work chat and helps them as Aiko. Brings anything outside the task back to you.", "Идёт с твоим поручением к коллеге в рабочий чат и помогает сама, как Айко. Всё, что за рамками задачи, несёт тебе."),
         "SkillAikoRoadmap": ("Builds a shared roadmap for several teams: domains and owners, releases in month windows and one queue to the team everyone needs.", "Собирает общий роадмап нескольких команд: домены и владельцы, релизы по окнам месяцев и одна очередь к команде, которая нужна всем."),
+        "SkillAikoWorkCycle": ("Takes work from a goal to a release: the stages, which decisions come to you, debugging, polish and the weekly review.", "Ведёт работу от цели до релиза: стадии, какие решения приходят к тебе, дебаг, полишинг и разбор недели."),
+        "SkillAikoGitFlow": ("Commits, branches and versions by one set of rules: plain messages, a branch per feature, a new version only at release.", "Коммиты, ветки и версии по одним правилам: простые сообщения, ветка на фичу, новая версия только на релизе."),
+        "SkillAikoResearch": ("Collects facts for a decision so that each one can be checked: quotes, checked links and a second look.", "Собирает факты для решения так, чтобы каждый можно было проверить: цитаты, проверенные ссылки и второй взгляд."),
         "ItemMeetAiko": ("Meet Aiko", "Познакомься с Aiko"),
         "MeetAikoLead": ("Aiko can talk in your Claude Code sessions in her own voice. She brings her skills and a small memory about you. In code and commits she stays quiet.", "Aiko может отвечать в твоих сессиях Claude Code своим голосом. С ней приходят её навыки и небольшая память о тебе. В коде и коммитах она молчит."),
         "MeetAikoSettings": ("The temperament, the mood, the skills and the memory are on the Personality page. It works in new sessions.", "Темперамент, настроение, навыки и память — на странице «Личность». Действует в новых сессиях."),
@@ -1806,6 +1809,15 @@ public enum Strings {
 
     /// Builds a shared roadmap for several teams: domains and owners, releases in month windows ...
     public static var skillAikoRoadmap: String { Strings.get("SkillAikoRoadmap") }
+
+    /// Takes work from a goal to a release: the stages, which decisions come to you, debugging, ...
+    public static var skillAikoWorkCycle: String { Strings.get("SkillAikoWorkCycle") }
+
+    /// Commits, branches and versions by one set of rules: plain messages, a branch per feature,...
+    public static var skillAikoGitFlow: String { Strings.get("SkillAikoGitFlow") }
+
+    /// Collects facts for a decision so that each one can be checked: quotes, checked links and ...
+    public static var skillAikoResearch: String { Strings.get("SkillAikoResearch") }
 
     /// Meet Aiko
     public static var itemMeetAiko: String { Strings.get("ItemMeetAiko") }

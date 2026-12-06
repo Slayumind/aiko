@@ -29,6 +29,9 @@ public partial class PersonalityPage : UserControl
         ["drive"] = Strings.SkillAikoDrive,
         ["envoy"] = Strings.SkillAikoEnvoy,
         ["roadmap"] = Strings.SkillAikoRoadmap,
+        ["work-cycle"] = Strings.SkillAikoWorkCycle,
+        ["git-flow"] = Strings.SkillAikoGitFlow,
+        ["research"] = Strings.SkillAikoResearch,
     };
 
     private readonly EnvironmentsEditor _editor;
