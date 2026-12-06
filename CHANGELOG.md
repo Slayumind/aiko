@@ -89,8 +89,8 @@ files on your computer. Agents in your sessions read and change the same Office 
   next to its own instructions. Aiko now adds that one file to `claudeMdExcludes` of the second
   environment, but only when it has a CLAUDE.md of its own.
 - The Office skill now says how to group work: one card for one topic, not one card for each small
-  task. What is not for now gets deleted, not parked, and a release goes into the focus of the day
-  as a whole.
+  task. What is not for now gets deleted, not parked, and "today we work on X" puts X in
+  today's focus.
 - `/aiko:docs-hygiene` now also says which fact goes to the Office or the team wiki, and in which
   language each document is written.
 
