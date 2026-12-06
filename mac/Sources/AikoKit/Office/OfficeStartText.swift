@@ -44,7 +44,7 @@ public enum OfficeStartText {
         var sections: [StartSection] = [
             .fixed(intro(start.environment)),
             .fixed(opening(start, linked: work != nil)),
-            .fixed(deckLine(office, start.folder)),
+            .fixed(deckLine(office, start.folder, goesOn: start.goesOn)),
         ]
         if let work {
             sections.append(.fitting { room in OfficeWorkNow.fit(office, work, room) })
@@ -83,14 +83,20 @@ public enum OfficeStartText {
             : "The conversation was compacted or resumed: do not ask again where the work comes from, go on with the work \(linked ? "below" : "of this conversation")."
     }
 
-    private static func deckLine(_ office: OfficeData, _ folder: String?) -> String {
+    /// The deck of this folder and its cards for today. When the conversation goes on, the line
+    /// only names them: the advice to ask or to offer would undo "do not ask again" (D-547).
+    private static func deckLine(_ office: OfficeData, _ folder: String?, goesOn: Bool) -> String {
         guard let deck = OfficeRefs.deckOfFolder(office, folder) else {
-            return "This folder belongs to no deck. If the owner works from the Office, ask which deck or card; office_decks lists them."
+            return goesOn
+                ? "This folder belongs to no deck."
+                : "This folder belongs to no deck. If the owner works from the Office, ask which deck or card; office_decks lists them."
         }
 
         let today = OfficeDay.list(office, .today).filter { $0.deck == deck.code && $0.status != .done }
         if today.isEmpty {
-            return "This folder is the deck \(deck.code) · \(deck.name). Nothing in it is for today: if the owner works from the Office, ask what to take for today."
+            return goesOn
+                ? "This folder is the deck \(deck.code) · \(deck.name). Nothing in it is for today."
+                : "This folder is the deck \(deck.code) · \(deck.name). Nothing in it is for today: if the owner works from the Office, ask what to take for today."
         }
 
         let limit = OfficeBridge.startCards
@@ -98,7 +104,8 @@ public enum OfficeStartText {
             .map { "\(OfficeRefs.of($0)) \($0.title)\($0.focus!.must ? " (must)" : "")" }
             .joined(separator: "; ")
         let more = today.count > limit ? " and \(today.count - limit) more" : ""
-        return "This folder is the deck \(deck.code) · \(deck.name). Its cards for today: \(cards)\(more). Offer these as the work from the Office."
+        let line = "This folder is the deck \(deck.code) · \(deck.name). Its cards for today: \(cards)\(more)."
+        return goesOn ? line : line + " Offer these as the work from the Office."
     }
 
     /// The rules of D-469 in a few lines.

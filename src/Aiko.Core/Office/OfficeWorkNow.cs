@@ -55,10 +55,15 @@ public static class OfficeWorkNow
             }
         }
 
-        return room > 1 ? text[..(room - 1)] + "…" : null;
+        return room > 1 ? Prefix(text, room - 1) + "…" : null;
     }
 
-    public static string Cut(string body) => body.Length <= CommentMax ? body : body[..(CommentMax - 1)] + "…";
+    public static string Cut(string body) => body.Length <= CommentMax ? body : Prefix(body, CommentMax - 1) + "…";
+
+    /// The first units of a text, one fewer when the last would be the first half of an emoji:
+    /// half a character cannot go into JSON.
+    private static string Prefix(string text, int units) =>
+        text[..(units > 0 && char.IsHighSurrogate(text[units - 1]) ? units - 1 : units)];
 
     private static string Text(OfficeData office, WorkNow work, Trim trim)
     {

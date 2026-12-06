@@ -59,6 +59,17 @@ public class OfficeStartTests
         Assert.DoesNotContain(new string('c', OfficeWorkNow.CommentMax), text);
     }
 
+    /// A cut between the two halves of an emoji leaves half a character, which JSON cannot carry.
+    [Fact]
+    public void A_cut_never_splits_an_emoji()
+    {
+        var body = new string('c', OfficeWorkNow.CommentMax - 2) + "\U0001F600" + "tail";
+
+        var cut = OfficeWorkNow.Cut(body);
+
+        Assert.Equal(new string('c', OfficeWorkNow.CommentMax - 2) + "…", cut);
+    }
+
     [Fact]
     public void The_work_block_leaves_out_the_last_comment_first()
     {

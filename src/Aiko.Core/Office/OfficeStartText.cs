@@ -30,7 +30,7 @@ public static class OfficeStartText
         {
             StartSection.Fixed(Intro(start.Environment)),
             StartSection.Fixed(Opening(start, work is not null)),
-            StartSection.Fixed(DeckLine(office, start.Folder)),
+            StartSection.Fixed(DeckLine(office, start.Folder, start.GoesOn)),
         };
         if (work is not null)
         {
@@ -72,11 +72,15 @@ public static class OfficeStartText
             ? "Before the work starts, ask the owner one short question: do we work from the Office or on something new?"
             : $"The conversation was compacted or resumed: do not ask again where the work comes from, go on with the work {(linked ? "below" : "of this conversation")}.";
 
-    private static string DeckLine(OfficeData office, string? folder)
+    /// The deck of this folder and its cards for today. When the conversation goes on, the line
+    /// only names them: the advice to ask or to offer would undo "do not ask again" (D-547).
+    private static string DeckLine(OfficeData office, string? folder, bool goesOn)
     {
         if (OfficeRefs.DeckOfFolder(office, folder) is not { } deck)
         {
-            return "This folder belongs to no deck. If the owner works from the Office, ask which deck or card; office_decks lists them.";
+            return goesOn
+                ? "This folder belongs to no deck."
+                : "This folder belongs to no deck. If the owner works from the Office, ask which deck or card; office_decks lists them.";
         }
 
         var today = OfficeDay.List(office, FocusList.Today)
@@ -84,12 +88,15 @@ public static class OfficeStartText
             .ToList();
         if (today.Count == 0)
         {
-            return $"This folder is the deck {deck.Code} · {deck.Name}. Nothing in it is for today: if the owner works from the Office, ask what to take for today.";
+            return goesOn
+                ? $"This folder is the deck {deck.Code} · {deck.Name}. Nothing in it is for today."
+                : $"This folder is the deck {deck.Code} · {deck.Name}. Nothing in it is for today: if the owner works from the Office, ask what to take for today.";
         }
 
         var cards = string.Join("; ", today.Take(OfficeBridge.StartCards).Select(c => $"{OfficeRefs.Of(c)} {c.Title}{(c.Focus!.Must ? " (must)" : "")}"));
         var more = today.Count > OfficeBridge.StartCards ? $" and {today.Count - OfficeBridge.StartCards} more" : "";
-        return $"This folder is the deck {deck.Code} · {deck.Name}. Its cards for today: {cards}{more}. Offer these as the work from the Office.";
+        var line = $"This folder is the deck {deck.Code} · {deck.Name}. Its cards for today: {cards}{more}.";
+        return goesOn ? line : line + " Offer these as the work from the Office.";
     }
 
     /// The rules of D-469 in a few lines.

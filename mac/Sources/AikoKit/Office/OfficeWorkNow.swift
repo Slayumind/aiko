@@ -60,9 +60,15 @@ public enum OfficeWorkNow {
         body.unitCount <= commentMax ? body : prefix(body, commentMax - 1) + "…"
     }
 
-    /// The first units of a text, as text[..units] on Windows.
+    /// The first units of a text, one fewer when the last would be the first half of an emoji:
+    /// half a character cannot go into JSON. The same units as Prefix on Windows.
     private static func prefix(_ text: String, _ units: Int) -> String {
-        String(decoding: Array(text.utf16.prefix(units)), as: UTF16.self)
+        var head = Array(text.utf16.prefix(units))
+        if let last = head.last, UTF16.isLeadSurrogate(last) {
+            head.removeLast()
+        }
+
+        return String(decoding: head, as: UTF16.self)
     }
 
     private static func text(_ office: OfficeData, _ work: WorkNow, _ trim: Trim) -> String {

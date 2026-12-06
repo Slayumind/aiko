@@ -53,6 +53,16 @@ struct OfficeStartTests {
         #expect(!text.contains(String(repeating: "c", count: OfficeWorkNow.commentMax)))
     }
 
+    /// A cut between the two halves of an emoji leaves half a character, which JSON cannot carry.
+    @Test
+    func aCutNeverSplitsAnEmoji() {
+        let body = String(repeating: "c", count: OfficeWorkNow.commentMax - 2) + "\u{1F600}" + "tail"
+
+        let cut = OfficeWorkNow.cut(body)
+
+        #expect(cut == String(repeating: "c", count: OfficeWorkNow.commentMax - 2) + "…")
+    }
+
     @Test
     func theWorkBlockLeavesOutTheLastCommentFirst() throws {
         let office = Self.linked(comment: "Stopped at the tests")
