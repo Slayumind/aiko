@@ -64,7 +64,17 @@ Answer each with **yes**, **no** or **not checked**, and why. Skip the ones that
 13. The manual checks the project promises (clean-machine install and uninstall, upgrade from the last
     version, a smoke test on staging) were done for this build, not for an older one.
 
-## 4. Four axes
+## 4. Review the change on two axes
+
+Report the two apart. A change can follow every rule and still miss the goal.
+
+- **Standards.** The project's rules from `CLAUDE.md` / `AGENTS.md`, code style, tests for new
+  behaviour, docs updated in the same change.
+- **Spec.** Does the change do what the release goal and its acceptance criteria say? Take each
+  criterion and name the evidence: a test, a command output, a commit, a check by the user. A criterion
+  with no evidence is "not checked", not "yes".
+
+## 5. Four risk axes
 
 - **Stability.** What can break for a user, and what happens then. New failure modes, removed
   fallbacks, changed defaults.
@@ -77,14 +87,24 @@ Answer each with **yes**, **no** or **not checked**, and why. Skip the ones that
 
 Details and questions per axis: `references/axes.md`.
 
-## 5. Report
+## 6. Report
 
 1. **GO** or **NO-GO** on the first line, with the one reason that decides it.
-2. **Irreversible changes**, named: migrations, deleted data, public URLs or names, published package
+2. **Door and blast radius**, one line: a one-way door (cannot be undone: data migration, published
+   package, public tag, sent message) or a two-way door, and who or what is hit if it goes wrong.
+3. **Irreversible changes**, named: migrations, deleted data, public URLs or names, published package
    versions. For each one-off script: before or after the migration, before or after traffic.
-3. **Rollout order**, starting with the backup or snapshot when there is data.
-4. **Rollback plan**, with what is lost said out loud.
-5. The checklist from section 3 with yes, no or not checked.
-6. **Release note draft** by role: what changes for a user, for an admin. No internal file names.
+4. **Rollout order**, starting with the backup or snapshot when there is data.
+5. **Rollback plan**, with what is lost said out loud.
+6. The checklist from section 3 with yes, no or not checked.
+7. **Standards** and **spec** from section 4, as two separate lists; spec has one line per criterion
+   with its evidence.
+8. **Release note draft** by role: what changes for a user, for an admin. No internal file names.
 
 Doubt about a migration is settled on a copy of the data **before** the merge, not after.
+
+## 7. After GO: point to the next steps
+
+End the report with the steps that follow, as `aiko:work-cycle` lists them under "Shipping": the
+user's yes, the project's release steps, the tails, and then the user ships the release in the
+Office. Name them; do not do them.
