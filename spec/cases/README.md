@@ -71,6 +71,7 @@ stamp, not a table (D-255).
 | `office-sessions/` | a session linked to a card or a release, the card it takes next and the links of closed sessions (`OfficeSessions`) |
 | `office-day-plan/` | the proposal of "plan the day" within the norms of all environments (`OfficeDayPlan`) |
 | `office-roadmap/` | the roadmap column of a release by its month, and when it is overdue (`OfficeReleases`) |
+| `office-start/` | the text of the Office hook at session start: the question or, after /compact and resume, the word to go on, and the work of a session linked to a release or a card (`OfficeStartText`, `OfficeWorkNow`, D-547) |
 | `office-text/` | which titles, descriptions and comments the agent tools warn about, and how a card reference is read (`OfficeText`, `OfficeRefs`) |
 
 A path in these files is written for the platform the case names. Windows cases keep the

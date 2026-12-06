@@ -201,7 +201,7 @@ public class OfficePluginTests
         office = OfficeDay.SetFocus(office, 2, FocusList.Today, OfficeActor.Owner).Office;
         office = OfficeDay.SetFocus(office, 1, FocusList.Week, OfficeActor.Owner).Office;
 
-        var text = OfficeBridge.StartText(office, "home", OfficeBridge.FolderIn("""{"cwd":"C:\\Users\\someone\\projects\\aiko\\src"}"""));
+        var text = OfficeBridge.StartText(office, new OfficeStart("home", OfficeBridge.FolderIn("""{"cwd":"C:\\Users\\someone\\projects\\aiko\\src"}""")));
 
         Assert.Contains("do we work from the Office or on something new?", text);
         Assert.Contains("This folder is the deck AIKO · Aiko. Its cards for today: AIKO-2 Second.", text);
@@ -214,14 +214,14 @@ public class OfficePluginTests
     {
         var office = OfficeServerTests.Sample();
 
-        Assert.Contains("Nothing in it is for today", OfficeBridge.StartText(office, "home", @"C:\Users\someone\projects\aiko"));
-        Assert.Contains("This folder belongs to no deck.", OfficeBridge.StartText(office, "home", @"C:\Temp"));
+        Assert.Contains("Nothing in it is for today", OfficeBridge.StartText(office, new OfficeStart("home", @"C:\Users\someone\projects\aiko")));
+        Assert.Contains("This folder belongs to no deck.", OfficeBridge.StartText(office, new OfficeStart("home", @"C:\Temp")));
     }
 
     [Fact]
     public void The_start_is_a_session_start_hook_output()
     {
-        var output = JsonDocument.Parse(OfficeBridge.StartOutput(OfficeData.Empty, "home", null)).RootElement.GetProperty("hookSpecificOutput");
+        var output = JsonDocument.Parse(OfficeBridge.StartOutput(OfficeData.Empty, new OfficeStart("home"))).RootElement.GetProperty("hookSpecificOutput");
 
         Assert.Equal("SessionStart", output.GetProperty("hookEventName").GetString());
         Assert.StartsWith("Aiko Office:", output.GetProperty("additionalContext").GetString());

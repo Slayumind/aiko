@@ -11,15 +11,17 @@ extension Bridge {
         OfficeBridge.configDirectoryFrom(arguments) ?? configDirectory(AikoFolders.forThisMac())
     }
 
-    /// The session start hook of the Office plugin: a few lines for the model. Nothing at all when
-    /// this folder is not an environment with an Office or its Office cannot be read.
+    /// The session start hook of the Office plugin: a few lines for the model, and the work of the
+    /// session when Aiko's terminal linked it (D-547). Nothing at all when this folder is not an
+    /// environment with an Office or its Office cannot be read.
     static func answerOfficeStart(_ configDirectory: String, _ input: String) {
         guard let environments = locateOffice(configDirectory), let folder = officeFolder(environments.here),
               let office = try? OfficeDisk.read(folder, OfficeMoment.now().day).office else {
             return
         }
 
-        write(OfficeBridge.startOutput(office, environments.here.name, OfficeBridge.folderIn(input)))
+        let session = ProcessInfo.processInfo.environment[TerminalEvent.sessionVariable]
+        write(OfficeBridge.startOutput(office, OfficeBridge.startFrom(environments.here.name, input, session)))
     }
 
     /// The MCP server with the Office tools: one JSON-RPC message per line, until Claude Code closes
