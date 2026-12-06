@@ -10,6 +10,9 @@ public enum BridgeJob
     /// "memory rules|facts|prompt|serve": the three memory hooks and the memory server.
     Memory,
 
+    /// "agreement": the SessionStart hook that gives the model the working agreement.
+    WorkingAgreement,
+
     /// "plugin aiko-office": write the Office plugin and print its folder.
     OfficePlugin,
 
@@ -61,6 +64,11 @@ public static class BridgeWork
         if (MemoryBridge.ModeFor(arguments) is not null)
         {
             return BridgeJob.Memory;
+        }
+
+        if (WorkingAgreement.IsRequest(arguments))
+        {
+            return BridgeJob.WorkingAgreement;
         }
 
         if (Office.OfficePlugin.IsRequest(arguments))

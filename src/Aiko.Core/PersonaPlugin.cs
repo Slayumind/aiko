@@ -30,8 +30,8 @@ public static class PersonaPlugin
     public const string MemoryPermission = "mcp__plugin_" + Name + "_" + MemoryServer;
 
     /// Relative path with forward slashes → file content. The plugin is all of Aiko in a session
-    /// except her skills: the style she talks in, the hooks behind her face, the memory hooks and
-    /// the server with the remember and forget tools (D-285).
+    /// except her skills: the style she talks in, the hooks behind her face, the memory hooks, the
+    /// server with the remember and forget tools (D-285) and the working agreement.
     public static IReadOnlyDictionary<string, string> Files(Temperament temperament, string bridgeExePath) =>
         new SortedDictionary<string, string>(StringComparer.Ordinal)
         {
@@ -68,7 +68,8 @@ public static class PersonaPlugin
     ///
     /// The memory hooks are not async: their output is what the model must read, the rules and the
     /// facts at the start of a session and the reminder beside a message. The rules and the facts
-    /// are two hooks because Claude Code cuts each hook output on its own.
+    /// are two hooks because Claude Code cuts each hook output on its own. The working agreement is
+    /// a third hook at the start, waited for too, for the same reasons.
     private static string Hooks(string bridgeExePath)
     {
         var events = new JsonObject();
@@ -88,7 +89,8 @@ public static class PersonaPlugin
             {
                 ["hooks"] = new JsonArray(
                     MemoryHook(bridgeExePath, MemoryBridgeMode.Rules),
-                    MemoryHook(bridgeExePath, MemoryBridgeMode.Facts)),
+                    MemoryHook(bridgeExePath, MemoryBridgeMode.Facts),
+                    AgreementHook(bridgeExePath)),
             });
 
         return new JsonObject { ["hooks"] = events }.ToJsonString(Indented) + "\n";
@@ -107,6 +109,13 @@ public static class PersonaPlugin
         ["type"] = "command",
         ["command"] = bridgeExePath,
         ["args"] = new JsonArray(MemoryBridge.Argument, MemoryBridge.ArgumentFor(mode)),
+    };
+
+    private static JsonObject AgreementHook(string bridgeExePath) => new()
+    {
+        ["type"] = "command",
+        ["command"] = bridgeExePath,
+        ["args"] = new JsonArray(WorkingAgreement.Argument),
     };
 
     private static string Servers(string bridgeExePath) =>

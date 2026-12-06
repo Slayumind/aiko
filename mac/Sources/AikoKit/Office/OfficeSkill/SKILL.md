@@ -75,6 +75,24 @@ Sprites", "Spring Cleaning". No product before a colon: the deck already names t
   not "work on the import". At least one line says how it is checked (a test, a command, a screen).
 - Cut work across, not by layers: "import one deck", then "import all decks"; not "backend of the
   import", then "screen of the import". More than about 8 lines or a second theme: split the card.
+- Group by meaning, not by type: the title names one theme as an action, and every line fits it.
+  "Ideas of the project" or "various debts" share only a type. A line with no neighbours is its own
+  card.
+
+**What is not for now is deleted, not parked.** The roadmap holds only releases with a near plan. A
+card with no near plan is deleted on the owner's word; it goes to the archive only when it holds the
+owner's thoughts.
+
+**New cards during work come only from the owner's word.** What you find on the way is a line in the
+card or in the report. Close more than you open: the owner should see movement, not a growing list.
+
+**Focus follows the talk.** "Today we work on X" asks to put X in focus for today: do it and say so
+in one line. Plan the whole day (`office_plan_day`) only when asked.
+
+**A deck description** — up to 2000 characters. The first paragraph is for a person, in the owner's
+voice: what the project is and why it matters to them. After an empty line, for the agent: where the
+repository and documents are, the stack in one line, branches and gate, what goes into the deck. No
+state, task lists, secrets or server addresses.
 
 **A goal of an area** (family, health, operations) is a standard that holds, not a finish line:
 "bills are paid by the 5th". A finite piece of work inside an area is a card. A duty that comes

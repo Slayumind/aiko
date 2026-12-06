@@ -77,6 +77,10 @@ cp "$products/aiko-shim" "$app/Contents/MacOS/claude"
 # any other resource. The files are the same for both kinds of Mac.
 cp -R ".build/arm64-apple-macosx/release/AikoMac_AikoKit.bundle/OfficeSkill" "$app/Contents/Resources/"
 
+# The working agreement of the persona plugin, the other resource of AikoKit, for the same reasons
+# (WorkingAgreement.resourceURL).
+cp ".build/arm64-apple-macosx/release/AikoMac_AikoKit.bundle/WorkingAgreement.md" "$app/Contents/Resources/"
+
 # The fonts of the design system, the same files the Windows build carries. Without them Aiko
 # still reads: the system font takes over.
 fonts="../src/Aiko.App/Assets/Fonts"

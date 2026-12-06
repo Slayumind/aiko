@@ -14,6 +14,10 @@
     <!-- The office skill goes with the Office tools in the aiko-office plugin, so an environment
          with the tools always has the skill, also with the skills of Aiko turned off. -->
     <EmbeddedResource Include="Office\OfficeSkill\**\*.md" LogicalName="aiko-office/skills/office/%(RecursiveDir)%(Filename)%(Extension)" />
+
+    <!-- The working agreement goes with the persona: one switch turns on her character, her
+         skills, her memory and this text. mac/Sources/AikoKit has a copy of the same file. -->
+    <EmbeddedResource Include="WorkingAgreement.md" LogicalName="working-agreement.md" />
   </ItemGroup>
 
 </Project>

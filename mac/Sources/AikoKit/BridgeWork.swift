@@ -25,6 +25,9 @@ public enum BridgeMode: Sendable, Equatable {
     /// "memory rules|facts|prompt|serve": the three memory hooks and the memory server.
     case memory(MemoryBridgeMode)
 
+    /// "agreement": the SessionStart hook that gives the model the working agreement.
+    case workingAgreement
+
     /// "plugin aiko-office": write the Office plugin and print its folder.
     case officePlugin
 
@@ -41,6 +44,10 @@ public enum BridgeMode: Sendable, Equatable {
 
         if let job = MemoryBridge.modeFor(arguments) {
             return .memory(job)
+        }
+
+        if WorkingAgreement.isRequest(arguments) {
+            return .workingAgreement
         }
 
         if OfficePlugin.isRequest(arguments) {

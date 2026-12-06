@@ -42,6 +42,14 @@ files on your computer. Agents in your sessions read and change the same Office 
 - **Both environments in one Office.** Today, the roadmap, the decks and the archive show your
   personal and your work environment at once, one under the other, each with its own norm of the
   day. A new deck asks which environment it goes to.
+- **A working agreement comes with the personality.** At the start of every session the agent reads
+  how you work together: which language goes where, plain text, no push, release or message to
+  people without your yes, the plan in the Office, the stages of the work. A project's own
+  CLAUDE.md can add to it or make it stricter. Turn the personality off, and the agreement goes
+  with it.
+- **Three new skills:** `/aiko:work-cycle` takes work from a goal to a release, `/aiko:git-flow`
+  keeps commits, branches and versions to one set of rules, and `/aiko:research` collects facts for
+  a decision so that each one can be checked.
 
 ### Changed
 
@@ -80,6 +88,11 @@ files on your computer. Agents in your sessions read and change the same Office 
   in your home folder and used to load it into every session of the second environment, once more
   next to its own instructions. Aiko now adds that one file to `claudeMdExcludes` of the second
   environment, but only when it has a CLAUDE.md of its own.
+- The Office skill now says how to group work: one card for one topic, not one card for each small
+  task. What is not for now gets deleted, not parked, and "today we work on X" puts X in
+  today's focus.
+- `/aiko:docs-hygiene` now also says which fact goes to the Office or the team wiki, and in which
+  language each document is written.
 
 ### Removed
 

@@ -33,6 +33,7 @@ enum Bridge {
         let input = readAllInput()
         switch mode {
         case .memory(let job): answerMemoryHook(job, input)
+        case .workingAgreement: if let output = WorkingAgreement.hookOutput() { write(output) }
         case .office: answerOfficeStart(officeConfigDirectory(arguments), input)
         case .sessionStart: remindAboutBinding(input)
         // It comes with --settings, so it runs in every environment, with the personality or without it.

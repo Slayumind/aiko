@@ -60,6 +60,11 @@ struct BridgeWorkTests {
         #expect(BridgeMode.forArguments(["memory", argument, "ignored"]) == .memory(job))
     }
 
+    @Test
+    func theWorkingAgreementIsToldApartByItsArgument() {
+        #expect(BridgeMode.forArguments(["agreement"]) == .workingAgreement)
+    }
+
     @Test(arguments: [["memory"], ["memory", "erase"]])
     func aMemoryJobNobodyKnowsIsTheStatusLineAsOnWindows(arguments: [String]) {
         #expect(BridgeMode.forArguments(arguments) == .statusLine)

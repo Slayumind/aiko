@@ -46,9 +46,10 @@ struct PersonaPluginMemoryTests {
     func theRulesAndTheFactsAreTwoHooksAtTheStartOfASession() throws {
         let start = hooksOf(try hooks(withMemory), "SessionStart")
 
-        #expect(start.count == 2)
+        // The third one is the working agreement (WorkingAgreementTests).
+        #expect(start.count == 3)
         #expect(MemoryBridge.modeFor(args(start.first)) == .rules)
-        #expect(MemoryBridge.modeFor(args(start.last)) == .facts)
+        #expect(MemoryBridge.modeFor(args(start.dropFirst().first)) == .facts)
     }
 
     @Test
@@ -65,7 +66,7 @@ struct PersonaPluginMemoryTests {
         let events = try hooks(withMemory)
         let memoryHooks = hooksOf(events, "SessionStart") + hooksOf(events, "UserPromptSubmit").suffix(1)
 
-        #expect(memoryHooks.count == 3)
+        #expect(memoryHooks.count == 4)
         for hook in memoryHooks {
             #expect(hook["async"] == nil)
             #expect(hook["type"]?.stringValue == "command")
