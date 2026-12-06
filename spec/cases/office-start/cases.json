@@ -1,5 +1,5 @@
 {
-  "comment": "The text of the Office hook at session start (D-468, D-547). Every case reads the one Office below in the environment \"home\". session is the id Aiko's terminal gives the session, or null outside its terminal; input is the input of the hook as Claude Code gives it (cwd and source). has lists parts the text must hold, lacks parts it must not hold. s-release works on release #7 and its card 12, s-release-only on release #7 with no card in work yet, s-card on card 20 without a release, s-free is not linked. After compact or resume the agent is not asked again where the work comes from, and a linked session gets the block of the work it does now: the release with its goal and open criteria, the card with its checklist and its last comment. Ticked criteria are never shown. The cut of a long comment and the trim when the text is over the hook limit are tests in each language. After compact or resume the deck line only names the deck and its cards for today, with no advice to ask or to offer.",
+  "comment": "The text of the Office hook at session start (D-468, D-547). Every case reads the one Office below in the environment \"home\". session is the id Aiko's terminal gives the session, or null outside its terminal; input is the input of the hook as Claude Code gives it (cwd and source). has lists parts the text must hold, lacks parts it must not hold. s-release works on release #7 and its card 12, s-release-only on release #7 with no card in work yet, s-done on release #7 and its card 14, which is done, s-card on card 20 without a release, s-free is not linked. After compact or resume the agent is not asked again where the work comes from, and a linked session gets the block of the work it does now: the release with its goal and open criteria, the card with its checklist and its last comment. Ticked criteria are never shown. The cut of a long comment and the trim when the text is over the hook limit are tests in each language. After compact or resume the deck line only names the deck and its cards for today, with no advice to ask or to offer. A done card is not the card in work.",
   "environment": "home",
   "office": {
     "decks": [
@@ -56,6 +56,15 @@
             "body": "Loose comment"
           }
         ]
+      },
+      {
+        "number": 14,
+        "deck": "AIKO",
+        "title": "Card that is done",
+        "description": "- [x] Done step",
+        "status": "Done",
+        "release": 7,
+        "created": "2026-12-01T09:00:00+01:00"
       }
     ],
     "releases": [
@@ -99,6 +108,13 @@
         "session": "s-card",
         "deck": "AIKO",
         "card": 20,
+        "since": "2026-12-06T09:00:00+01:00"
+      },
+      {
+        "session": "s-done",
+        "deck": "AIKO",
+        "release": 7,
+        "card": 14,
         "since": "2026-12-06T09:00:00+01:00"
       }
     ]
@@ -188,6 +204,28 @@
         "ask what to take",
         "Offer these",
         "If the owner works from the Office"
+      ]
+    },
+    {
+      "name": "linked to a release whose card in work is done, compact",
+      "session": "s-done",
+      "input": {
+        "cwd": "C:\\work\\aiko",
+        "source": "compact"
+      },
+      "has": [
+        "go on with the work below.",
+        "Work now:\nThis session works on release #7 Card survives compaction",
+        "  3. Open criterion three\nNo card is in work yet."
+      ],
+      "lacks": [
+        "do we work from the Office or on something new?",
+        "Card in work:",
+        "Criterion that is ticked",
+        "ask what to take",
+        "Offer these",
+        "If the owner works from the Office",
+        "Card that is done"
       ]
     },
     {

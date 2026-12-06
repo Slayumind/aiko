@@ -560,6 +560,19 @@ struct OfficeServerTests {
         #expect(text.contains("Before you leave AIKO-1, write a comment on it where you stopped."))
     }
 
+    /// The start text after a compaction names the card the agent works on, not the one it was linked to.
+    @Test
+    func aChangeInAChecklistMovesTheLinkAndACommentDoesNot() {
+        var office = OfficeCards.setRelease(Self.sample(), 2, 1, .owner).office
+        office = OfficeSessions.linkToCard(office, Self.session, 1, Self.now).office
+
+        let checkedOff = Self.call("office_check", #"{"ref":"AIKO-2","action":"add","text":"Step"}"#, office).book.office
+        #expect(OfficeSessions.of(checkedOff, Self.session)?.card == 2)
+
+        let commented = Self.call("office_comment", #"{"ref":"AIKO-1","body":"Stopped here."}"#, checkedOff).book.office
+        #expect(OfficeSessions.of(commented, Self.session)?.card == 2)
+    }
+
     @Test
     func withoutASessionIdTheLinkToolsSaySo() {
         let reply = Self.call("office_session_link", #"{"release":1}"#, session: nil)

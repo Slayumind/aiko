@@ -32,7 +32,7 @@ public enum OfficeWorkNow {
                 return nil
             }
 
-            return WorkNow(release: release, card: link.card.flatMap { office.findCard($0) })
+            return WorkNow(release: release, card: link.card.flatMap { office.findCard($0) }.flatMap { $0.status == .done ? nil : $0 })
         }
 
         guard let loose = link.card, let found = office.findCard(loose) else {

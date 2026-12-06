@@ -517,9 +517,13 @@ public static class OfficeTools
             return Fail(input, "Unknown action. Use tick, untick, add or remove.");
         }
 
-        return result.Done
-            ? Changed(input, result.Office, OfficeWords.ChecklistText(result.Office.FindCard(card.Number)!))
-            : Refused(input, result, OfficeRefs.Of(card));
+        if (!result.Done)
+        {
+            return Refused(input, result, OfficeRefs.Of(card));
+        }
+
+        var followed = input.Session is { } session ? OfficeSessions.Follow(result.Office, session, card.Number) : result.Office;
+        return Changed(input, followed, OfficeWords.ChecklistText(followed.FindCard(card.Number)!));
     }
 
     private static OfficeToolOutcome Comment(OfficeServerInput input, OfficeArgs args)

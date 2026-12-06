@@ -589,6 +589,20 @@ public class OfficeServerTests
         Assert.Contains("Before you leave AIKO-1, write a comment on it where you stopped.", text);
     }
 
+    /// The start text after a compaction names the card the agent works on, not the one it was linked to.
+    [Fact]
+    public void A_change_in_a_checklist_moves_the_link_and_a_comment_does_not()
+    {
+        var office = OfficeCards.SetRelease(Sample(), 2, 1, OfficeActor.Owner).Office;
+        office = OfficeSessions.LinkToCard(office, Session, 1, Now).Office;
+
+        var checkedOff = Call("office_check", """{"ref":"AIKO-2","action":"add","text":"Step"}""", office).Book.Office;
+        Assert.Equal(2, OfficeSessions.Of(checkedOff, Session)!.Card);
+
+        var commented = Call("office_comment", """{"ref":"AIKO-1","body":"Stopped here."}""", checkedOff).Book.Office;
+        Assert.Equal(2, OfficeSessions.Of(commented, Session)!.Card);
+    }
+
     [Fact]
     public void Without_a_session_id_the_link_tools_say_so()
     {

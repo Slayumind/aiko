@@ -49,6 +49,24 @@ public static class OfficeSessions
             : Put(office, link with { Card = number });
     }
 
+    /// The link follows the work (D-548): a change in the checklist of an open card of the session's
+    /// release makes it the card of now, so the start text after a compaction names the right card.
+    /// A done card, a card of another release, a card another session holds and a link to one card
+    /// without a release leave the links as they are. A comment does not move the link: the agent
+    /// writes one on the card it leaves.
+    public static OfficeData Follow(OfficeData office, string session, int number)
+    {
+        if (Of(office, session) is not { Release: { } release } link
+            || office.FindCard(number) is not { Status: not CardStatus.Done } card
+            || card.Release != release
+            || HolderOf(office, number) is { } holder && holder.Session != session)
+        {
+            return office;
+        }
+
+        return office with { Sessions = office.Sessions.Select(s => s.Session == session ? link with { Card = number } : s).ToList() };
+    }
+
     /// The cross at the terminal: the session goes on, the cards stay as they are.
     public static OfficeData Unlink(OfficeData office, string session) =>
         office with { Sessions = office.Sessions.Where(s => s.Session != session).ToList() };

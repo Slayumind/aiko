@@ -3,8 +3,8 @@ using System.Text;
 
 namespace Aiko.Core.Office;
 
-/// What a linked session works on: a release with the card in work (null before the first one),
-/// or one card without a release (Release is null).
+/// What a linked session works on: a release with the card in work (null before the first one and
+/// after it is done), or one card without a release (Release is null).
 public sealed record WorkNow(OfficeRelease? Release, OfficeCard? Card);
 
 /// The block "work now" of the start text (D-547): the release with its goal and open criteria, and
@@ -34,7 +34,7 @@ public static class OfficeWorkNow
         if (link.Release is { } number)
         {
             return office.FindRelease(number) is { } release
-                ? new WorkNow(release, link.Card is { } card ? office.FindCard(card) : null)
+                ? new WorkNow(release, link.Card is { } card && office.FindCard(card) is { Status: not CardStatus.Done } open ? open : null)
                 : null;
         }
 
