@@ -67,11 +67,12 @@ struct DesignSystemTests {
     }
 
     /// An icon of the set in the title bar is 12, as the hand-made marks beside it (D-512). The
-    /// gear is drawn like an icon of the set from its own path, and is 12 too.
+    /// gear is drawn like an icon of the set from its own path, and is 12 too. A name may come from a
+    /// variable, as the icon of a section.
     @Test
     func iconsOfTheSetInTheTitleBarAreSmall() throws {
         let bar = try #require(Self.sources["Terminal/TitleBarView.swift"])
-        let sizes = bar.matches(of: /Glyph\((?:"[\w-]+"|path:[^)]*?"[\w-]+"),\s*\.(\w+)/).map { String($0.output.1) }
+        let sizes = bar.matches(of: /Glyph\((?:"[\w-]+"|[\w.]+|path:[^)]*?"[\w-]+"),\s*\.(\w+)/).map { String($0.output.1) }
         #expect(sizes.count >= 2)
         #expect(sizes.allSatisfy { $0 == "small" }, "icons in the title bar: \(sizes)")
     }
