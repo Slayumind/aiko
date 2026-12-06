@@ -1,4 +1,3 @@
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Aiko.Core.Terminal;
@@ -69,56 +68,36 @@ public static class OfficeBridge
         TerminalEvent.FileName(variable) is null ? null : variable;
 
     /// The folder a hook runs for, from the "cwd" of its input.
-    public static string? FolderIn(string? hookInput)
+    public static string? FolderIn(string? hookInput) => TextIn(hookInput, "cwd");
+
+    /// Why a session started, from the "source" of the input of its start hook: "startup",
+    /// "resume", "clear" or "compact".
+    public static string? SourceIn(string? hookInput) => TextIn(hookInput, "source");
+
+    /// What the start hook knows: its input and the variable Aiko's terminal sets for the session.
+    public static OfficeStart StartFrom(string environment, string? hookInput, string? sessionVariable) =>
+        new(environment, FolderIn(hookInput), SourceIn(hookInput), SessionId(sessionVariable));
+
+    public static string StartOutput(OfficeData office, OfficeStart start) =>
+        MemoryBridge.HookOutput("SessionStart", StartText(office, start));
+
+    /// What the model learns at the start of a session: the tools are there, the first question to
+    /// the owner, the focus of the deck of this folder, the work of a linked session and the rules
+    /// of D-469 in a few lines (OfficeStartText).
+    public static string StartText(OfficeData office, OfficeStart start) => OfficeStartText.Write(office, start);
+
+    private static string? TextIn(string? hookInput, string key)
     {
         try
         {
             return hookInput is { Length: > 0 } && JsonNode.Parse(hookInput) is JsonObject root
-                && root["cwd"] is JsonValue value && value.TryGetValue<string>(out var cwd)
-                    ? cwd
+                && root[key] is JsonValue value && value.TryGetValue<string>(out var text)
+                    ? text
                     : null;
         }
         catch (JsonException)
         {
             return null;
         }
-    }
-
-    public static string StartOutput(OfficeData office, string environment, string? folder) =>
-        MemoryBridge.HookOutput("SessionStart", StartText(office, environment, folder));
-
-    /// What the model learns at the start of a session: the tools are there, the first question to
-    /// the owner, the focus of the deck of this folder, and the rules of D-469 in a few lines.
-    public static string StartText(OfficeData office, string environment, string? folder)
-    {
-        var text = new StringBuilder();
-        text.Line($"Aiko Office: the environment \"{environment}\" has an Office of decks, cards and releases. The office_* tools read and change it: office_focus, office_list, office_show, office_add, office_status, office_check, office_comment and others.");
-        text.Line("Before the work starts, ask the owner one short question: do we work from the Office or on something new?");
-        text.Line(DeckLine(office, folder));
-        text.Line("Rules (D-469): without asking you may tick checklist items, mark cards done, add cards, edit their text, write comments, and tick a release criterion after your own check. A card is done only when its checklist is closed.");
-        text.Line("The goal, criteria and cards of a release, the roadmap, archive and delete change only when the owner asked for it in so many words; then pass ownerAsked: true. Only the owner ships a release. Plan the day (office_plan_day) only when he asks.");
-        text.Line("The Office is the plan of the work: keep plans and task lists in cards and their checklists, not in PLAN.md, TODO files or notes of your own. Read only the cards you need (office_list, then office_show).");
-        text.Append("Keep texts short: a title is an action up to 50 characters, a description one or two sentences and a checklist of results with a yes or no answer. The office skill says how to write goals, criteria and cards. Do not leave an unfinished card silently: write a comment where you stopped.");
-        return text.ToString();
-    }
-
-    private static string DeckLine(OfficeData office, string? folder)
-    {
-        if (OfficeRefs.DeckOfFolder(office, folder) is not { } deck)
-        {
-            return "This folder belongs to no deck. If the owner works from the Office, ask which deck or card; office_decks lists them.";
-        }
-
-        var today = OfficeDay.List(office, FocusList.Today)
-            .Where(c => c.Deck == deck.Code && c.Status != CardStatus.Done)
-            .ToList();
-        if (today.Count == 0)
-        {
-            return $"This folder is the deck {deck.Code} · {deck.Name}. Nothing in it is for today: if the owner works from the Office, ask what to take for today.";
-        }
-
-        var cards = string.Join("; ", today.Take(StartCards).Select(c => $"{OfficeRefs.Of(c)} {c.Title}{(c.Focus!.Must ? " (must)" : "")}"));
-        var more = today.Count > StartCards ? $" and {today.Count - StartCards} more" : "";
-        return $"This folder is the deck {deck.Code} · {deck.Name}. Its cards for today: {cards}{more}. Offer these as the work from the Office.";
     }
 }

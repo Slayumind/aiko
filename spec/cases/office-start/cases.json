@@ -1,0 +1,220 @@
+{
+  "comment": "The text of the Office hook at session start (D-468, D-547). Every case reads the one Office below in the environment \"home\". session is the id Aiko's terminal gives the session, or null outside its terminal; input is the input of the hook as Claude Code gives it (cwd and source). has lists parts the text must hold, lacks parts it must not hold. s-release works on release #7 and its card 12, s-release-only on release #7 with no card in work yet, s-card on card 20 without a release, s-free is not linked. After compact or resume the agent is not asked again where the work comes from, and a linked session gets the block of the work it does now: the release with its goal and open criteria, the card with its checklist and its last comment. Ticked criteria are never shown. The cut of a long comment and the trim when the text is over the hook limit are tests in each language.",
+  "environment": "home",
+  "office": {
+    "decks": [
+      {
+        "code": "AIKO",
+        "name": "Aiko",
+        "folders": ["C:\\work\\aiko"]
+      }
+    ],
+    "cards": [
+      {
+        "number": 12,
+        "deck": "AIKO",
+        "title": "Card in the release",
+        "description": "Keep the card after a compaction.\n- [x] Closed step\n- [ ] Open step",
+        "status": "Todo",
+        "release": 7,
+        "created": "2026-12-01T09:00:00+01:00",
+        "comments": [
+          {
+            "at": "2026-12-05T10:00:00+01:00",
+            "author": "agent",
+            "body": "First comment"
+          },
+          {
+            "at": "2026-12-05T18:00:00+01:00",
+            "author": "agent",
+            "body": "Stopped at the tests"
+          }
+        ]
+      },
+      {
+        "number": 13,
+        "deck": "AIKO",
+        "title": "Other card of the release",
+        "description": "- [ ] Other step",
+        "status": "Backlog",
+        "release": 7,
+        "created": "2026-12-01T09:00:00+01:00"
+      },
+      {
+        "number": 20,
+        "deck": "AIKO",
+        "title": "Loose card",
+        "description": "- [ ] Loose step",
+        "status": "Todo",
+        "created": "2026-12-01T09:00:00+01:00",
+        "comments": [
+          {
+            "at": "2026-12-04T09:30:00+01:00",
+            "author": "owner",
+            "body": "Loose comment"
+          }
+        ]
+      }
+    ],
+    "releases": [
+      {
+        "number": 7,
+        "deck": "AIKO",
+        "name": "Card survives compaction",
+        "goal": "After a compaction the agent goes on with its card.",
+        "criteria": [
+          { "id": 1, "text": "Criterion that is ticked", "done": true },
+          { "id": 2, "text": "Open criterion two" },
+          { "id": 3, "text": "Open criterion three" }
+        ]
+      }
+    ],
+    "sessions": [
+      { "session": "s-release", "deck": "AIKO", "release": 7, "card": 12, "since": "2026-12-06T09:00:00+01:00" },
+      { "session": "s-release-only", "deck": "AIKO", "release": 7, "since": "2026-12-06T09:00:00+01:00" },
+      { "session": "s-card", "deck": "AIKO", "card": 20, "since": "2026-12-06T09:00:00+01:00" }
+    ]
+  },
+  "cases": [
+    {
+      "name": "linked to a release, startup: the question stays and the work follows",
+      "session": "s-release",
+      "input": { "cwd": "C:\\work\\aiko", "source": "startup" },
+      "has": [
+        "Aiko Office: the environment \"home\"",
+        "do we work from the Office or on something new?",
+        "This folder is the deck AIKO · Aiko.",
+        "Work now:\nThis session works on release #7 Card survives compaction\nGoal: After a compaction the agent goes on with its card.\nOpen criteria:\n  2. Open criterion two\n  3. Open criterion three\nCard in work: AIKO-12 · Card in the release\nChecklist (1 of 2 done):\n  1. [x] Closed step\n  2. [ ] Open step\nLast comment, 2026-12-05 18:00 agent: Stopped at the tests\n",
+        "Rules (D-469)"
+      ],
+      "lacks": ["compacted or resumed", "Criterion that is ticked", "First comment", "Other card of the release"]
+    },
+    {
+      "name": "linked to a release, compact: no question, the work follows",
+      "session": "s-release",
+      "input": { "cwd": "C:\\work\\aiko", "source": "compact" },
+      "has": [
+        "The conversation was compacted or resumed: do not ask again where the work comes from, go on with the work below.",
+        "Work now:\nThis session works on release #7 Card survives compaction",
+        "  2. Open criterion two",
+        "Card in work: AIKO-12 · Card in the release",
+        "  2. [ ] Open step",
+        "Last comment, 2026-12-05 18:00 agent: Stopped at the tests",
+        "Rules (D-469)"
+      ],
+      "lacks": ["do we work from the Office or on something new?", "Criterion that is ticked", "First comment"]
+    },
+    {
+      "name": "linked to a release, resume: the same as after compact",
+      "session": "s-release",
+      "input": { "cwd": "C:\\work\\aiko", "source": "resume" },
+      "has": [
+        "The conversation was compacted or resumed: do not ask again where the work comes from, go on with the work below.",
+        "Card in work: AIKO-12 · Card in the release"
+      ],
+      "lacks": ["do we work from the Office or on something new?", "Criterion that is ticked"]
+    },
+    {
+      "name": "linked to a release with no card in work yet, compact",
+      "session": "s-release-only",
+      "input": { "cwd": "C:\\work\\aiko", "source": "compact" },
+      "has": [
+        "go on with the work below.",
+        "Work now:\nThis session works on release #7 Card survives compaction",
+        "  3. Open criterion three\nNo card is in work yet."
+      ],
+      "lacks": ["do we work from the Office or on something new?", "Card in work:", "Criterion that is ticked"]
+    },
+    {
+      "name": "linked to a card, startup",
+      "session": "s-card",
+      "input": { "cwd": "C:\\work\\aiko", "source": "startup" },
+      "has": [
+        "do we work from the Office or on something new?",
+        "Work now:\nThis session works on the card AIKO-20 · Loose card\nChecklist (0 of 1 done):\n  1. [ ] Loose step\nLast comment, 2026-12-04 09:30 owner: Loose comment\n"
+      ],
+      "lacks": ["compacted or resumed", "release #7", "Open criteria:"]
+    },
+    {
+      "name": "linked to a card, compact",
+      "session": "s-card",
+      "input": { "cwd": "C:\\work\\aiko", "source": "compact" },
+      "has": [
+        "go on with the work below.",
+        "This session works on the card AIKO-20 · Loose card",
+        "Last comment, 2026-12-04 09:30 owner: Loose comment"
+      ],
+      "lacks": ["do we work from the Office or on something new?", "release #7"]
+    },
+    {
+      "name": "linked to a card, resume",
+      "session": "s-card",
+      "input": { "cwd": "C:\\work\\aiko", "source": "resume" },
+      "has": ["go on with the work below.", "This session works on the card AIKO-20 · Loose card"],
+      "lacks": ["do we work from the Office or on something new?"]
+    },
+    {
+      "name": "not linked, startup: the text as before",
+      "session": "s-free",
+      "input": { "cwd": "C:\\work\\aiko", "source": "startup" },
+      "has": ["do we work from the Office or on something new?", "This folder is the deck AIKO · Aiko.", "Rules (D-469)"],
+      "lacks": ["Work now:", "compacted or resumed"]
+    },
+    {
+      "name": "not linked, compact: no question and no work block",
+      "session": "s-free",
+      "input": { "cwd": "C:\\work\\aiko", "source": "compact" },
+      "has": ["The conversation was compacted or resumed: do not ask again where the work comes from, go on with the work of this conversation."],
+      "lacks": ["do we work from the Office or on something new?", "Work now:", "go on with the work below."]
+    },
+    {
+      "name": "not linked, resume",
+      "session": "s-free",
+      "input": { "cwd": "C:\\work\\aiko", "source": "resume" },
+      "has": ["go on with the work of this conversation."],
+      "lacks": ["do we work from the Office or on something new?", "Work now:"]
+    },
+    {
+      "name": "outside the terminal of Aiko, startup: the text as before",
+      "session": null,
+      "input": { "cwd": "C:\\work\\aiko", "source": "startup" },
+      "has": ["do we work from the Office or on something new?", "This folder is the deck AIKO · Aiko."],
+      "lacks": ["Work now:", "compacted or resumed"]
+    },
+    {
+      "name": "outside the terminal of Aiko, compact: no question, no link to read",
+      "session": null,
+      "input": { "cwd": "C:\\work\\aiko", "source": "compact" },
+      "has": ["go on with the work of this conversation."],
+      "lacks": ["do we work from the Office or on something new?", "Work now:"]
+    },
+    {
+      "name": "outside the terminal of Aiko, resume",
+      "session": null,
+      "input": { "cwd": "C:\\work\\aiko", "source": "resume" },
+      "has": ["go on with the work of this conversation."],
+      "lacks": ["do we work from the Office or on something new?", "Work now:"]
+    },
+    {
+      "name": "clear starts a new conversation: the question again",
+      "session": "s-release",
+      "input": { "cwd": "C:\\work\\aiko", "source": "clear" },
+      "has": ["do we work from the Office or on something new?", "Card in work: AIKO-12 · Card in the release"],
+      "lacks": ["compacted or resumed"]
+    },
+    {
+      "name": "an input without a source reads as a start",
+      "session": "s-card",
+      "input": { "cwd": "C:\\work\\aiko" },
+      "has": ["do we work from the Office or on something new?", "This session works on the card AIKO-20 · Loose card"],
+      "lacks": ["compacted or resumed"]
+    },
+    {
+      "name": "a session id the terminal of Aiko does not give is no session",
+      "session": "not an id!",
+      "input": { "cwd": "C:\\work\\aiko", "source": "compact" },
+      "has": ["go on with the work of this conversation."],
+      "lacks": ["Work now:"]
+    }
+  ]
+}

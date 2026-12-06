@@ -262,8 +262,9 @@ static string ConfigDirectory() =>
         Environment.GetEnvironmentVariable(ClaudeConfigFolder.VariableName),
         Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
 
-/// The session start hook of the Office plugin: a few lines for the model. Nothing at all when
-/// this folder is not an environment with an Office.
+/// The session start hook of the Office plugin: a few lines for the model, and the work of the
+/// session when Aiko's terminal linked it (D-547). Nothing at all when this folder is not an
+/// environment with an Office.
 static void AnswerOfficeStart(string configDirectory, string input)
 {
     if (LocateOffice(configDirectory) is not { } environments || !Directory.Exists(environments.Here.OfficeFolder))
@@ -272,7 +273,8 @@ static void AnswerOfficeStart(string configDirectory, string input)
     }
 
     var office = OfficeDisk.Read(environments.Here.OfficeFolder!, DateOnly.FromDateTime(DateTime.Now)).Office;
-    WriteOutput(OfficeBridge.StartOutput(office, environments.Here.Name, OfficeBridge.FolderIn(input)));
+    var session = Environment.GetEnvironmentVariable(Aiko.Core.Terminal.TerminalEvent.SessionVariable);
+    WriteOutput(OfficeBridge.StartOutput(office, OfficeBridge.StartFrom(environments.Here.Name, input, session)));
 }
 
 /// The MCP server with the Office tools: one JSON-RPC message per line, until Claude Code closes
