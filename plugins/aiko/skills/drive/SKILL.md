@@ -1,6 +1,7 @@
 ---
 name: drive
 description: Bring a document from Google Drive into the work, or put a file from the project onto Drive, through a connected Drive tool. Knows the traps of the Google Drive connector - text and Markdown files that the reader tool cannot open, uploads silently turned into Google Docs, files that cannot be overwritten, and sharing that emails people. Use when the user says "take the doc X from Drive", "read my notes on Drive", "find the spec on Drive", "upload this to Drive", "save the report to Drive", or pastes a Drive link.
+disable-model-invocation: true
 ---
 
 # aiko drive

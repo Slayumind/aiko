@@ -119,6 +119,24 @@ struct SkillPluginTests {
     }
 
     @Test
+    func moreSkillsPointsToEverySkillThatStartsOnlyByCommand() throws {
+        let skills = Self.pluginFolder().appendingPathComponent(SkillPlugin.skillsFolder)
+        func text(_ name: String) throws -> String {
+            try String(contentsOf: skills.appendingPathComponent(name).appendingPathComponent("SKILL.md"), encoding: .utf8)
+                .replacingOccurrences(of: "\r\n", with: "\n")
+        }
+        let byCommand = try Self.shippedSkills().filter { try text($0).contains("\ndisable-model-invocation: true\n") }
+        let router = try text("more-skills")
+        let pattern = try NSRegularExpression(pattern: "`/aiko:([a-z0-9-]+)`")
+        let listed = pattern.matches(in: router, range: NSRange(router.startIndex..., in: router))
+            .compactMap { Range($0.range(at: 1), in: router).map { String(router[$0]) } }
+            .sorted()
+
+        #expect(byCommand.count == 11)
+        #expect(byCommand == listed)
+    }
+
+    @Test
     func thePublicMarketplaceListsTheOnePlugin() throws {
         let path = Self.repository().appendingPathComponent(".claude-plugin/marketplace.json")
         let json = try #require(JsonNode.parse(try String(contentsOf: path, encoding: .utf8)))

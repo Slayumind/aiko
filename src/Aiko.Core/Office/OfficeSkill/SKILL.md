@@ -18,7 +18,8 @@ skill teaches how to write and how to keep the context small.
 - **A fact lives in one place.** A card links a decision by its number (D-029), a document links a
   card by its reference (AIKO-571). Do not copy text from one to the other.
 - **What you find on the way** is a line in the checklist of the card it belongs to, or a comment.
-  A new card only on the owner's word: the owner should see the work move, not the list grow.
+  A new card only on the owner's word. Close more than you open: the owner should see the work
+  move, not the list grow.
 
 - **A day is a date, not a mode.** A card is for today, for tomorrow or for later this week, or
   it has no date. The tools still call this focus (`office_focus`, `office_focus_set`). A card for
@@ -40,6 +41,13 @@ only when you need it.
 5. A session that works on a release is linked to it (`office_session_link`); the terminal shows
    the release and its count of ticked criteria. It starts with a review of where the work stopped
    and two or three ways to go on; the owner chooses (section 4).
+
+**When a phase ends** (a card done, a plan agreed, the context getting long), take the first way
+that fits:
+1. Go on in the same session: the next piece needs what is already in the context.
+2. `/clear` and start fresh from a handover (section 4): the next piece is new, or the context is long.
+3. Give the next piece to a subagent: it stands apart, and only its result matters here.
+4. `/compact`, as the last resort: the work has no clean point to stop at.
 
 ## 3. How to write
 
@@ -83,9 +91,6 @@ Sprites", "Spring Cleaning". No product before a colon: the deck already names t
 card with no near plan is deleted on the owner's word; it goes to the archive only when it holds the
 owner's thoughts.
 
-**New cards during work come only from the owner's word.** What you find on the way is a line in the
-card or in the report. Close more than you open: the owner should see movement, not a growing list.
-
 **Focus follows the talk.** "Today we work on X" asks to put X in focus for today: do it and say so
 in one line. Plan the whole day (`office_plan_day`) only when asked.
 
@@ -111,7 +116,9 @@ its own.
    first, then the columns. "Take another one" takes another one.
 3. Tick a checklist line when its result is checked, not when the code is written. Mark the card
    done (`office_status`) only with the checklist closed; the tool refuses otherwise.
-4. Leaving a card unfinished, write a comment where you stopped.
+4. **Hand over** before `/clear` or when you leave a card unfinished: a comment on the card with
+   what is done, where to start, decisions by number and files by path. Give links, not copies
+   of their content. The next session starts by reading that comment.
 5. When every card is done, go through the criteria with the owner. Tick a criterion only after
    your own check, and say what the check was (`office_tick_criterion`).
 
@@ -126,6 +133,13 @@ mark a card "must".
 
 When a decision or a set of questions blocks work, it is a blocker card linked to the cards it
 blocks: set the link with `office_block`, take it off with `office_unblock`. A thing decided against is not a card: it is a line in the project's DECISIONS.
+
+**Ask in rounds** at stage 2 of a release and in any plan with open questions. A round has up to
+3–4 questions. Put your recommended answer first and word the question so that "yes" accepts it:
+"Keep one menu for both platforms? I recommend yes: …". When the client has a question tool, ask
+one decision at a time with it. Ask only what the documents and the code do not answer. Stop
+when no questions are left, not at a set number. The answers go to the project's DECISIONS, and
+the cards link them by number.
 
 ## References
 

@@ -48,7 +48,7 @@ a row cannot change in one core and stay as it was in the other. See `spec/cases
 | PersonaPlugin.cs and PersonaPluginOutput.cs with the memory | PersonaPlugin.swift, PersonaPluginOutput.swift | 13 | 13 | PersonaPluginMemoryTests: the memory hooks and the server the plugin always carries, and the `synced` note with the hash of the plugin Claude Code last took |
 | WorkingAgreement.cs | WorkingAgreement.swift | 12 | 12 | the working agreement, a third SessionStart hook of the persona plugin, so it comes with the persona switch (D-285). WorkingAgreementTests: the hook, the argument `agreement`, the hook answer, the hook limit, and the Mac copies of `WorkingAgreement.md` and of the office skill byte for byte the Windows ones. Windows builds the text into its core; SwiftPM cannot take files from outside the package, so `Sources/AikoKit/WorkingAgreement.md` is a copy, a resource of AikoKit, carried by the app in `Contents/Resources/WorkingAgreement.md`. Swift answers nil and the bridge prints nothing when the resource is missing; Windows always has it built in |
 | SkillCatalog.cs | SkillCatalog.swift | 3 | 3 | |
-| SkillPlugin.cs | SkillPlugin.swift | 17 | 17 | |
+| SkillPlugin.cs | SkillPlugin.swift | 18 | 18 | |
 | ClaudeAccount.cs | ClaudeAccount.swift | 16 | 16 | 2 of them are about ClaudeConfigFolder, as in the xUnit file |
 | FaceArt.cs | FaceArt.swift | 63 | 63 | every one of the 28 pictures hashes the same in both languages |
 | SettingsJsonPatch.cs | SettingsJsonPatch.swift | 20 | 26 | the 6 extra come from SessionReminderTests; a method answers "nothing to change" with nil instead of a bool and an out parameter |

@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 
 namespace Aiko.Core.Tests;
 
@@ -106,6 +107,22 @@ public class SkillPluginTests
         Assert.Contains($"\nname: {name}\n", skill);
         Assert.Contains("\ndescription: ", skill);
         Assert.DoesNotContain("slayumind", skill, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void More_skills_points_to_every_skill_that_starts_only_by_command()
+    {
+        var skillsFolder = Path.Combine(PluginFolder(), SkillPlugin.SkillsFolder);
+        var byCommand = Directory.GetDirectories(skillsFolder)
+            .Select(folder => Path.GetFileName(folder))
+            .Where(name => System.IO.File.ReadAllText(Path.Combine(skillsFolder, name, "SKILL.md")).ReplaceLineEndings("\n").Contains("\ndisable-model-invocation: true\n"))
+            .Order(StringComparer.Ordinal)
+            .ToList();
+        var router = System.IO.File.ReadAllText(Path.Combine(skillsFolder, "more-skills", "SKILL.md"));
+        var listed = Regex.Matches(router, @"`/aiko:([a-z0-9-]+)`").Select(m => m.Groups[1].Value).Order(StringComparer.Ordinal).ToList();
+
+        Assert.Equal(11, byCommand.Count);
+        Assert.Equal(byCommand, listed);
     }
 
     [Fact]

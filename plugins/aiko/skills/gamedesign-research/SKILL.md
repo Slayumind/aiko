@@ -1,6 +1,7 @@
 ---
 name: gamedesign-research
 description: Research one game mechanic across 30-40 games and turn it into a large illustrated review page, then build interactive stands on request so the user can feel how each system plays. Use when the user wants to study how other games solve a mechanic (party AI tactics, crafting, stealth detection, deck building, dialogue systems, economy, anything), asks "which games do X", wants references before designing a feature, or wants to play with a mechanic before coding it.
+disable-model-invocation: true
 ---
 
 # aiko gamedesign research

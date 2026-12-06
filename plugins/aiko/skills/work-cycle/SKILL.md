@@ -99,10 +99,16 @@ A release with all criteria ticked ships right away, without waiting for the wee
 
 ## Debugging
 
-- Touch no code until the mechanism is explained. Reproduce it; name the input that breaks it; give
-  `file:line`; keep what you saw apart from what you guess.
+- Touch no code until the mechanism is explained. Name the input that breaks it; give `file:line`;
+  keep what you saw apart from what you guess.
+- **First a command that turns red on the bug**: a failing test or a one-line repro. Write it before
+  any fix. The fix is done when the same command turns green.
 - Check known traps first: RESEARCH, `CLAUDE.md`.
-- A failing test, then the fix. Other smells go to the report, not into this fix.
+- **Write 3–5 hypotheses.** Rule them out one by one, the cheapest check first. Note what each check
+  showed.
+- **Tag temporary debug logs** with one tag, for example `[dbg-<topic>]`. Before the commit, search
+  for the tag and remove every line with it.
+- Other smells go to the report, not into this fix.
 - After two or three approaches fail, stop and report what you ruled out and why.
 
 ## Polishing in classes
