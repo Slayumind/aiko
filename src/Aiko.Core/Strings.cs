@@ -743,6 +743,24 @@ public static class Strings
             ["OfficeInbox"] = ("Inbox", "Входящие"),
             ["OfficeCardDescription"] = ("Description", "Описание"),
             ["OfficeTodayAt"] = ("today, {0}", "сегодня, {0}"),
+            ["OfficePlan"] = ("Plan", "План"),
+            ["OfficeDashboard"] = ("Dashboard", "Дашборд"),
+            ["OfficeSearchTip"] = ("Search · /", "Поиск · /"),
+            ["KeysSearch"] = ("search", "поиск"),
+            ["KeysCancel"] = ("cancel", "отмена"),
+            ["KeysDelete"] = ("delete", "удалить"),
+            ["KeysDeleteForever"] = ("delete forever", "удалить навсегда"),
+            ["KeysClose"] = ("close", "закрыть"),
+            ["KeysHold"] = ("{0} 2s", "{0} 2с"),
+            ["KeysMore"] = ("{0} · {1} more", "{0} · ещё {1}"),
+            ["HoldStripCaption"] = ("Delete forever", "Удалить навсегда"),
+            ["SignYourTurn"] = ("waits for you", "ждёт тебя"),
+            ["SignPermission"] = ("waits for permission", "ждёт разрешения"),
+            ["SignQuestion"] = ("the agent asks", "агент задал вопрос"),
+            ["SignNotAccepted"] = ("not accepted by the judge", "не принят судьёй"),
+            ["SignBlocked"] = ("blocked", "заблокирована"),
+            ["SignOpen"] = ("open", "открыто"),
+            ["SignDone"] = ("done", "сделано"),
         };
 
     public static string Get(string key) =>
@@ -2877,4 +2895,58 @@ public static class Strings
 
     /// today, {0}
     public static string OfficeTodayAt => Get("OfficeTodayAt");
+
+    /// Plan
+    public static string OfficePlan => Get("OfficePlan");
+
+    /// Dashboard
+    public static string OfficeDashboard => Get("OfficeDashboard");
+
+    /// Search · /
+    public static string OfficeSearchTip => Get("OfficeSearchTip");
+
+    /// search
+    public static string KeysSearch => Get("KeysSearch");
+
+    /// cancel
+    public static string KeysCancel => Get("KeysCancel");
+
+    /// delete
+    public static string KeysDelete => Get("KeysDelete");
+
+    /// delete forever
+    public static string KeysDeleteForever => Get("KeysDeleteForever");
+
+    /// close
+    public static string KeysClose => Get("KeysClose");
+
+    /// {0} 2s
+    public static string KeysHold => Get("KeysHold");
+
+    /// {0} · {1} more
+    public static string KeysMore => Get("KeysMore");
+
+    /// Delete forever
+    public static string HoldStripCaption => Get("HoldStripCaption");
+
+    /// waits for you
+    public static string SignYourTurn => Get("SignYourTurn");
+
+    /// waits for permission
+    public static string SignPermission => Get("SignPermission");
+
+    /// the agent asks
+    public static string SignQuestion => Get("SignQuestion");
+
+    /// not accepted by the judge
+    public static string SignNotAccepted => Get("SignNotAccepted");
+
+    /// blocked
+    public static string SignBlocked => Get("SignBlocked");
+
+    /// open
+    public static string SignOpen => Get("SignOpen");
+
+    /// done
+    public static string SignDone => Get("SignDone");
 }

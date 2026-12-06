@@ -1048,6 +1048,12 @@ struct SharedCaseTests {
             let state = states.first { String(describing: $0) == parts[0].stringValue }
             #expect(state.map(SessionRows.quiet) == parts[1].boolValue, "\(row.toJsonString(escaping: .relaxed))")
         }
+
+        for row in cases["first"]?.arrayValue ?? [] {
+            let opens = TerminalWindowModel.opensOnDashboard(
+                running: Int(row["running"]?.int64Value ?? -1), office: row["office"]?.boolValue ?? false)
+            #expect(opens == row["dashboard"]?.boolValue, "\(row.toJsonString(escaping: .relaxed))")
+        }
     }
 
     @Test

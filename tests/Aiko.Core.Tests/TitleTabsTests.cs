@@ -35,4 +35,13 @@ public class TitleTabsTests
             Assert.Equal(row.GetProperty("words").GetBoolean(), TitleTabs.SectionWords(form));
         }
     }
+
+    [Fact]
+    public void The_sections_stand_in_the_order_of_the_cases_with_their_icons()
+    {
+        var rows = SpecCases.Json("title-tabs").GetProperty("sections").EnumerateArray()
+            .Select(row => (Enum.Parse<TitleSection>(row.GetProperty("section").GetString()!), row.GetProperty("icon").GetString()!));
+
+        Assert.Equal(rows, TitleTabs.Sections);
+    }
 }

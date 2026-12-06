@@ -750,6 +750,24 @@ public enum Strings {
         "OfficeInbox": ("Inbox", "Входящие"),
         "OfficeCardDescription": ("Description", "Описание"),
         "OfficeTodayAt": ("today, {0}", "сегодня, {0}"),
+        "OfficePlan": ("Plan", "План"),
+        "OfficeDashboard": ("Dashboard", "Дашборд"),
+        "OfficeSearchTip": ("Search · /", "Поиск · /"),
+        "KeysSearch": ("search", "поиск"),
+        "KeysCancel": ("cancel", "отмена"),
+        "KeysDelete": ("delete", "удалить"),
+        "KeysDeleteForever": ("delete forever", "удалить навсегда"),
+        "KeysClose": ("close", "закрыть"),
+        "KeysHold": ("{0} 2s", "{0} 2с"),
+        "KeysMore": ("{0} · {1} more", "{0} · ещё {1}"),
+        "HoldStripCaption": ("Delete forever", "Удалить навсегда"),
+        "SignYourTurn": ("waits for you", "ждёт тебя"),
+        "SignPermission": ("waits for permission", "ждёт разрешения"),
+        "SignQuestion": ("the agent asks", "агент задал вопрос"),
+        "SignNotAccepted": ("not accepted by the judge", "не принят судьёй"),
+        "SignBlocked": ("blocked", "заблокирована"),
+        "SignOpen": ("open", "открыто"),
+        "SignDone": ("done", "сделано"),
     ]
 
     /// Uicons by Flaticon
@@ -2881,4 +2899,58 @@ public enum Strings {
 
     /// today, {0}
     public static var officeTodayAt: String { Strings.get("OfficeTodayAt") }
+
+    /// Plan
+    public static var officePlan: String { Strings.get("OfficePlan") }
+
+    /// Dashboard
+    public static var officeDashboard: String { Strings.get("OfficeDashboard") }
+
+    /// Search · /
+    public static var officeSearchTip: String { Strings.get("OfficeSearchTip") }
+
+    /// search
+    public static var keysSearch: String { Strings.get("KeysSearch") }
+
+    /// cancel
+    public static var keysCancel: String { Strings.get("KeysCancel") }
+
+    /// delete
+    public static var keysDelete: String { Strings.get("KeysDelete") }
+
+    /// delete forever
+    public static var keysDeleteForever: String { Strings.get("KeysDeleteForever") }
+
+    /// close
+    public static var keysClose: String { Strings.get("KeysClose") }
+
+    /// {0} 2s
+    public static var keysHold: String { Strings.get("KeysHold") }
+
+    /// {0} · {1} more
+    public static var keysMore: String { Strings.get("KeysMore") }
+
+    /// Delete forever
+    public static var holdStripCaption: String { Strings.get("HoldStripCaption") }
+
+    /// waits for you
+    public static var signYourTurn: String { Strings.get("SignYourTurn") }
+
+    /// waits for permission
+    public static var signPermission: String { Strings.get("SignPermission") }
+
+    /// the agent asks
+    public static var signQuestion: String { Strings.get("SignQuestion") }
+
+    /// not accepted by the judge
+    public static var signNotAccepted: String { Strings.get("SignNotAccepted") }
+
+    /// blocked
+    public static var signBlocked: String { Strings.get("SignBlocked") }
+
+    /// open
+    public static var signOpen: String { Strings.get("SignOpen") }
+
+    /// done
+    public static var signDone: String { Strings.get("SignDone") }
 }

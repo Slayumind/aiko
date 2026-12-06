@@ -130,6 +130,11 @@ struct TerminalRulesTests {
             let form = TitleTabForm(rawValue: row["form"]?.stringValue ?? "") ?? .full
             #expect(TitleTabs.sectionWords(form) == row["words"]?.boolValue)
         }
+
+        let sections = (cases["sections"]?.arrayValue ?? []).map { row in
+            "\(row["section"]?.stringValue ?? ""):\(row["icon"]?.stringValue ?? "")"
+        }
+        #expect(sections == TitleTabs.sections.map { "\($0.section.rawValue):\($0.icon)" })
     }
 
     // ---- window-zoom ----

@@ -1,0 +1,51 @@
+using System.Globalization;
+
+namespace Aiko.Core.Series;
+
+/// How a pair of the keys line looks (DESIGN, «Строка клавиш»).
+public enum KeyTone
+{
+    /// The key muted, the verb quiet.
+    Normal,
+
+    /// The action is ready now: key and verb in ink.
+    Ready,
+
+    /// The action cannot be done yet: the pair at 45 % and its verb says how much is left.
+    Closed,
+
+    /// Delete and close: red always, so the danger shows before the press (D-552).
+    Danger,
+}
+
+/// One pair of the keys line at the bottom of a screen or a window: the key and one or two words
+/// of what it does. A pair is also a button: a click does what the key does. A pair that Holds
+/// confirms only while the key or the mouse is held for two seconds (HoldToConfirm, D-557).
+public sealed record KeyPair(string Key, string Verb, KeyTone Tone = KeyTone.Normal, bool Holds = false);
+
+/// The pairs that come back on many screens, in the words of the strings.
+public static class KeyPairs
+{
+    /// "/ search": the search in the title bar (D-555).
+    public static KeyPair Search => new("/", Strings.KeysSearch);
+
+    /// "Esc cancel": the way out of a question.
+    public static KeyPair Cancel => new("Esc", Strings.KeysCancel);
+
+    /// "Del delete": red always, it only opens the question.
+    public static KeyPair Delete => new("Del", Strings.KeysDelete, KeyTone.Danger);
+
+    /// "Enter 2s delete forever": the answer to the red strip, held for two seconds.
+    public static KeyPair HoldToDelete => Held("Enter", Strings.KeysDeleteForever);
+
+    /// "Enter 2s close": the answer to "close?" on a session row, held for two seconds.
+    public static KeyPair HoldToClose => Held("Enter", Strings.KeysClose);
+
+    /// A red pair that confirms only while held: "Enter 2s close".
+    public static KeyPair Held(string key, string verb) =>
+        new(string.Format(CultureInfo.InvariantCulture, Strings.KeysHold, key), verb, KeyTone.Danger, Holds: true);
+
+    /// A pair that is not open yet says how much is left: "D done · 4 more".
+    public static KeyPair Closed(string key, string verb, int left) =>
+        new(key, string.Format(CultureInfo.InvariantCulture, Strings.KeysMore, verb, left), KeyTone.Closed);
+}

@@ -1,5 +1,5 @@
 {
-  "about": "How the tabs of the title bar shrink with the width of the window (D-535, TitleTabs). From 1000 the environments keep their whole names and the sections of the Office show words; from 600 an environment shows the part of its name before ' · ' and the sections only icons; below 600 an environment shows the first letters of its words.",
+  "about": "How the tabs of the title bar shrink with the width of the window (D-535, TitleTabs). From 1000 the environments keep their whole names and the sections of the Office show words; from 600 an environment shows the part of its name before ' · ' and the sections only icons; below 600 an environment shows the first letters of its words. sections: the sections of the Office in the order of the row, with their icons (D-549).",
   "forms": [
     { "width": 1400, "form": "Full" },
     { "width": 1000, "form": "Full" },
@@ -27,5 +27,10 @@
     { "form": "Full", "words": true },
     { "form": "Short", "words": false },
     { "form": "Letters", "words": false }
+  ],
+  "sections": [
+    { "section": "Plan", "icon": "play" },
+    { "section": "Decks", "icon": "cards-blank" },
+    { "section": "Dashboard", "icon": "poll-vertical" }
   ]
 }

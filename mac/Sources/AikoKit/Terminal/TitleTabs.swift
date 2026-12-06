@@ -10,6 +10,14 @@ public enum TitleTabForm: String, Sendable {
     case letters = "Letters"
 }
 
+/// The sections of the Office in the title bar (D-549): the plan of the days and months, the
+/// register of decks, the dashboard of what was done. The twin of TitleSection in TitleTabs.cs.
+public enum TitleSection: String, Sendable, CaseIterable {
+    case plan = "Plan"
+    case decks = "Decks"
+    case dashboard = "Dashboard"
+}
+
 /// The tabs of the title bar: the environments, a line, the sections of the Office. They shrink
 /// with the window; the limit and the counts of sessions never do. Rows: spec/cases/title-tabs. The
 /// twin of TitleTabs.cs.
@@ -21,6 +29,13 @@ public enum TitleTabs {
     public static let shortFrom = 600.0
 
     private static let partMark = " · "
+
+    /// The sections in the order of the row, each with the icon of the set it shows.
+    public static let sections: [(section: TitleSection, icon: String)] = [
+        (.plan, "play"),
+        (.decks, "cards-blank"),
+        (.dashboard, "poll-vertical"),
+    ]
 
     public static func form(for width: Double) -> TitleTabForm {
         width >= fullFrom ? .full : width >= shortFrom ? .short : .letters

@@ -1076,6 +1076,12 @@ public class SharedCaseTests
             var state = Enum.Parse<RowState>(row[0].GetString()!, ignoreCase: true);
             Assert.Equal(row[1].GetBoolean(), SessionRows.Quiet(state));
         }
+
+        foreach (var row in cases.GetProperty("first").EnumerateArray())
+        {
+            var opens = TerminalWindowModel.OpensOnDashboard(row.GetProperty("running").GetInt32(), row.GetProperty("office").GetBoolean());
+            Assert.True(opens == row.GetProperty("dashboard").GetBoolean(), row.GetRawText());
+        }
     }
 
     [Fact]

@@ -41,6 +41,12 @@ public struct TerminalWindowModel: Sendable, Equatable {
         return TerminalWindowModel(environment: environment, sessionId: sessions.toOpen(environment)?.id)
     }
 
+    /// A new window opens on the dashboard of the Office while no session runs (D-549): there is
+    /// no conversation to come back to. Without an Office it opens on the sessions.
+    public static func opensOnDashboard(running: Int, office: Bool) -> Bool {
+        running == 0 && office
+    }
+
     public func view(_ sessions: TerminalSessions) -> MainView {
         session(sessions) != nil ? .terminal : .noSessions
     }
