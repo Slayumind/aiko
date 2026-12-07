@@ -18,7 +18,7 @@ static class LookSheet
         {
             Height = 96,
             Title = Label("Голос в редактор", "Ink"),
-            Aside = SignMark.WithWord(StateSign.Permission, "ждёт"),
+            Aside = SignMark.WithWord(StateSign.AsksYou, "ждёт"),
             Content = Label("> добавь голосовой ввод в редактор", "Ink"),
         });
         sheet.Children.Add(Gap());

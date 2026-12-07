@@ -220,6 +220,21 @@
       }
     },
     {
+      "name": "a plan to approve asked as a permission stays a question (D-580)",
+      "input": {
+        "hook_event_name": "PermissionRequest",
+        "session_id": "s",
+        "tool_name": "ExitPlanMode",
+        "tool_input": {
+          "plan": "# Plan"
+        }
+      },
+      "event": {
+        "kind": "asksQuestion",
+        "detail": ""
+      }
+    },
+    {
       "name": "the permission notification changes nothing",
       "input": {
         "hook_event_name": "Notification",

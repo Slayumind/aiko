@@ -459,7 +459,6 @@ public enum Strings {
         "TerminalFolderGoneShell": ("There is nowhere to open the command line.", "Командную строку негде открыть."),
         "TerminalRemoveFromList": ("Remove from the list", "Убрать из списка"),
         "TerminalWorking": ("working", "работает"),
-        "TerminalWaiting": ("waiting", "ждёт"),
         "TerminalDone": ("done", "готово"),
         "TerminalAsleep": ("asleep", "спит"),
         "TerminalStopped": ("stopped", "остановилась"),
@@ -755,9 +754,8 @@ public enum Strings {
         "KeysHold": ("{0} {1}s", "{0} {1}с"),
         "KeysMore": ("{0} · {1} more", "{0} · ещё {1}"),
         "HoldStripCaption": ("Delete forever", "Удалить навсегда"),
-        "SignYourTurn": ("waits for you", "ждёт тебя"),
-        "SignPermission": ("waits for permission", "ждёт разрешения"),
-        "SignQuestion": ("the agent asks", "агент задал вопрос"),
+        "SignYourTurn": ("your move", "твой ход"),
+        "SignAsksYou": ("asks you", "спрашивает тебя"),
         "SignNotAccepted": ("not accepted by the judge", "не принят судьёй"),
         "SignBlocked": ("blocked", "заблокирована"),
         "SignOpen": ("open", "открыто"),
@@ -916,9 +914,6 @@ public enum Strings {
         "DashWaitingTitle": ("Waiting for you · {0}", "Ждут тебя · {0}"),
         "DashWaitingNone": ("Waiting for you", "Ждут тебя"),
         "DashNobodyWaits": ("Nobody is waiting now.", "Сейчас никто не ждёт."),
-        "DashWaitPermission": ("permission", "разрешение"),
-        "DashWaitQuestion": ("question", "вопрос"),
-        "DashWaitYourTurn": ("your turn", "твой ход"),
         "DashAgeHours": ("{0}h", "{0}ч"),
         "DashAgeDays": ("{0}d", "{0}д"),
         "DashDayClosed": ("{0}, {1} · closed {2}", "{0}, {1} · закрыто {2}"),
@@ -2248,9 +2243,6 @@ public enum Strings {
     /// working
     public static var terminalWorking: String { Strings.get("TerminalWorking") }
 
-    /// waiting
-    public static var terminalWaiting: String { Strings.get("TerminalWaiting") }
-
     /// done
     public static var terminalDone: String { Strings.get("TerminalDone") }
 
@@ -3136,14 +3128,11 @@ public enum Strings {
     /// Delete forever
     public static var holdStripCaption: String { Strings.get("HoldStripCaption") }
 
-    /// waits for you
+    /// your move
     public static var signYourTurn: String { Strings.get("SignYourTurn") }
 
-    /// waits for permission
-    public static var signPermission: String { Strings.get("SignPermission") }
-
-    /// the agent asks
-    public static var signQuestion: String { Strings.get("SignQuestion") }
+    /// asks you
+    public static var signAsksYou: String { Strings.get("SignAsksYou") }
 
     /// not accepted by the judge
     public static var signNotAccepted: String { Strings.get("SignNotAccepted") }
@@ -3618,15 +3607,6 @@ public enum Strings {
 
     /// Nobody is waiting now.
     public static var dashNobodyWaits: String { Strings.get("DashNobodyWaits") }
-
-    /// permission
-    public static var dashWaitPermission: String { Strings.get("DashWaitPermission") }
-
-    /// question
-    public static var dashWaitQuestion: String { Strings.get("DashWaitQuestion") }
-
-    /// your turn
-    public static var dashWaitYourTurn: String { Strings.get("DashWaitYourTurn") }
 
     /// {0}h
     public static var dashAgeHours: String { Strings.get("DashAgeHours") }

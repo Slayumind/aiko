@@ -55,9 +55,6 @@ public sealed record LiveTerminal(TerminalActivity Activity, string Line)
 {
     /// When the terminal came to its activity, in seconds since 1970; zero when nothing is known.
     public long Since { get; init; }
-
-    /// Claude Code asked a question, not for a permission: the row shows `?` (D-552).
-    public bool Asks { get; init; }
 }
 
 public sealed record SessionRow(string Id, string Name, RowState State, string Line, long LastUsed)
@@ -67,9 +64,6 @@ public sealed record SessionRow(string Id, string Name, RowState State, string L
     /// Since when the row is in its state, in seconds since 1970: for a sleeping session when it
     /// was used last. Zero when nothing is known.
     public long Since { get; init; }
-
-    /// A waiting row whose agent asked a question.
-    public bool Asks { get; init; }
 }
 
 /// How long a row is in its state, in the one unit the right of the row shows (D-557).
@@ -97,13 +91,11 @@ public static class SessionRows
     /// the names of the folders do (D-538).
     public static bool Quiet(RowState state) => state == RowState.Asleep;
 
-    /// The sign left of the name (D-552): a waiting row whose agent asked a question is `?`,
-    /// every other state takes the sign of StateSigns.
-    public static Series.StateSign? Sign(SessionRow row) =>
-        row.State == RowState.Waiting && row.Asks ? Series.StateSign.Question : Series.StateSigns.Of(row.State);
+    /// The sign left of the name (D-552), from the one table of StateSigns.
+    public static Series.StateSign? Sign(SessionRow row) => Series.StateSigns.Of(row.State);
 
     /// The time at the right of a row (D-557): how long it waits for the person, for the signs
-    /// `~ || ? x`, or how long it sleeps, for `-`. A working row and a row with no sign show
+    /// `~ ? /`, or how long it sleeps, for `-`. A working row and a row with no sign show
     /// nothing: the sign already says "now". Null when there is nothing to show.
     /// Rows: spec/cases/terminal-window, "times".
     public static WaitTime? Time(SessionRow row, long nowSeconds)
@@ -193,7 +185,6 @@ public static class SessionRows
         {
             Kind = session.Kind,
             Since = asleep ? session.LastUsed : terminal?.Since ?? 0,
-            Asks = terminal?.Asks ?? false,
         };
     }
 }

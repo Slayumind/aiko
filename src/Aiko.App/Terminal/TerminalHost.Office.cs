@@ -133,7 +133,7 @@ sealed partial class TerminalHost
         scene.SessionOpenAsked += GoToSession;
         scene.SessionEnvironment = id => _sessions.Find(id) is { Closed: false } session ? session.Environment : null;
         scene.SessionSign = id => _sessions.Find(id) is { Closed: false } && Live(id) is var live
-            ? StateSigns.OfSession(live?.Activity, live?.Asks ?? false)
+            ? StateSigns.OfSession(live?.Activity)
             : null;
 
         scene.FindConversations = FindConversations;
@@ -185,9 +185,9 @@ sealed partial class TerminalHost
             {
                 var last = _lastEvents.GetValueOrDefault(session.Id);
                 var since = _exited.TryGetValue(session.Id, out var stopped) ? stopped : last?.At ?? 0;
-                return new LiveSession(session.Id, session.Name, Counted(session.Id)!.Value, last?.Kind, last?.Detail ?? "", since);
+                return new LiveSession(session.Id, session.Name, Counted(session.Id)!.Value, last?.Detail ?? "", since);
             })
-            .Where(session => DashWaiting.SignOf(session.Activity, session.Event) is not null)];
+            .Where(session => DashWaiting.SignOf(session.Activity) is not null)];
 
     /// A row of «Ждут тебя» was opened: the window leaves the Office for that session.
     private void OpenFromOffice(string id)
@@ -262,8 +262,8 @@ sealed partial class TerminalHost
             .ToDictionary(row => row.Id);
         return
         [
-            .. found.Open.Select(hit => new SearchConversation(hit, rows.TryGetValue(hit.Id, out var row) ? SessionRows.Sign(row) : StateSign.Asleep)),
-            .. found.Closed.Concat(found.Outside).Select(hit => new SearchConversation(hit, StateSign.Asleep)),
+            .. found.Open.Select(hit => new SearchConversation(hit, rows.TryGetValue(hit.Id, out var row) ? SessionRows.Sign(row) : StateSigns.OfSession(null))),
+            .. found.Closed.Concat(found.Outside).Select(hit => new SearchConversation(hit, StateSigns.OfSession(null))),
         ];
     }
 

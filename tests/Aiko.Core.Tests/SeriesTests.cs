@@ -54,7 +54,7 @@ public class SeriesTests
         foreach (var row in Cases.GetProperty("session").EnumerateArray())
         {
             TerminalActivity? activity = row[0].ValueKind == JsonValueKind.Null ? null : Enum.Parse<TerminalActivity>(row[0].GetString()!);
-            Assert.True(StateSigns.OfSession(activity, row[1].GetBoolean()).ToString() == row[2].GetString(), row.GetRawText());
+            Assert.True(StateSigns.OfSession(activity).ToString() == row[1].GetString(), row.GetRawText());
         }
     }
 
@@ -79,6 +79,30 @@ public class SeriesTests
             .Where(path => System.Text.RegularExpressions.Regex.IsMatch(File.ReadAllText(path), @"StateSigns\.Of\(|StateSign\.(Blocked|Open)\b"))
             .Select(Path.GetFileName);
         Assert.Empty(found);
+    }
+
+    /// The tab, the island, the card of the limits and the rows show a session with the same sign,
+    /// because the window takes it from one table (D-580): no file of the window names the sign of
+    /// a session by hand.
+    [Fact]
+    public void The_window_takes_the_sign_of_a_session_only_from_the_table()
+    {
+        var app = Path.Combine(SpecCases.Repository(), "src", "Aiko.App");
+        var found = Directory.EnumerateFiles(app, "*.cs", SearchOption.AllDirectories)
+            .Where(path => !path.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
+            .SelectMany(path => File.ReadLines(path).Select((line, at) => (Path.GetFileName(path), line.Trim(), at + 1)))
+            .Where(entry => !entry.Item2.StartsWith("///", StringComparison.Ordinal))
+            .Where(entry => System.Text.RegularExpressions.Regex.IsMatch(entry.Item2, "StateSign[.](AsksYou|YourTurn|Stopped|Working|Asleep)[^A-Za-z]"))
+            .Select(entry => $"{entry.Item1}:{entry.Item3}");
+        Assert.Empty(found);
+    }
+
+    /// One meaning, one sign (D-571, D-580): no two signs share the word the person reads.
+    [Fact]
+    public void No_two_signs_share_a_word()
+    {
+        var words = Enum.GetValues<StateSign>().Select(StateSigns.Word).ToList();
+        Assert.Equal(words.Count, words.Distinct(StringComparer.Ordinal).Count());
     }
 
     [Fact]
