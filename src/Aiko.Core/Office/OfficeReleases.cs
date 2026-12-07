@@ -101,6 +101,12 @@ public static class OfficeReleases
             return OfficeResult.Refused(office, OfficeRefusal.OwnerOnly);
         }
 
+        // An open blocker holds its criterion; the other criteria take their ticks (D-564).
+        if (done && Holders(office, number, criterion) is var held and > 0)
+        {
+            return OfficeResult.Refused(office, OfficeRefusal.HeldCriterion, held);
+        }
+
         return Replace(office, release with
         {
             Criteria = release.Criteria.Select(c => c.Id == criterion ? c with { Done = done } : c).ToList(),
@@ -262,4 +268,9 @@ public static class OfficeReleases
 
     private static OfficeResult Replace(OfficeData office, OfficeRelease release) =>
         new(office with { Releases = office.Releases.Select(r => r.Number == release.Number ? release : r).ToList() }, Number: release.Number);
+
+    /// The open blockers that hold a criterion of a release: cards of the type blocker, not done,
+    /// that name this release and this criterion (D-564).
+    public static int Holders(OfficeData office, int release, int criterion) =>
+        office.Cards.Count(card => card.Type == CardType.Blocker && card.Status != CardStatus.Done && card.Release == release && card.Criterion == criterion);
 }

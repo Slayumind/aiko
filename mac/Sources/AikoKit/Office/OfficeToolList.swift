@@ -272,8 +272,12 @@ public enum OfficeToolList {
             ["release", "ownerAsked"]),
         McpTool(
             setRelease,
-            "Put cards into a release or goal of their deck, or take them out with release 0." + ownersWord,
-            [refs, releaseNumber.describing("The release or goal number, or 0 to take the cards out."), ownerAsked],
+            "Put cards into a release or goal of any deck of their environment, or take them out with release 0. A card may name the criterion it serves: a blocker on a criterion holds that criterion until the blocker is done (D-564)." + ownersWord,
+            [
+                refs, releaseNumber.describing("The release or goal number, or 0 to take the cards out."),
+                McpProperty("criterion", "integer", "The id of a criterion of the release, as office_release shows it. A blocker holds it."),
+                ownerAsked,
+            ],
             ["refs", "release", "ownerAsked"]),
         McpTool(
             releasePlan,

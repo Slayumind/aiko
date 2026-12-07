@@ -212,7 +212,9 @@ public static class OfficeWords
         OfficeRefusal.OpenCriteria =>
             $"Refused: {what ?? "the release"} has {count} criteri{(count == 1 ? "on" : "a")} without a tick. It ships only with every criterion ticked (D-515).",
         OfficeRefusal.EmptyTitle => "Refused: the text is empty.",
-        OfficeRefusal.OtherDeck => "Refused: the release belongs to another deck than the card.",
+        OfficeRefusal.OtherDeck => "Refused: the card is not in the release of this session.",
+        OfficeRefusal.HeldCriterion =>
+            $"Refused: {count} open blocker{(count == 1 ? " holds" : "s hold")} this criterion. Close the blocker first, or take it off the criterion with office_set_release (D-564).",
         OfficeRefusal.Shipped => "Refused: this release is shipped or this goal reached. It takes no changes.",
         OfficeRefusal.BlockLoop => "Refused: a blocker that blocks other cards keeps its type.",
         OfficeRefusal.DoneCard => "Refused: a done card needs no date.",

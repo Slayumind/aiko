@@ -868,7 +868,7 @@ public static class OfficeTools
                 return Fail(input, OfficeWords.Refusal(OfficeRefusal.NotFound, what: reference));
             }
 
-            var result = OfficeCards.SetRelease(office, card.Number, release, args.Actor);
+            var result = OfficeCards.SetRelease(office, card.Number, release, args.Actor, args.Number("criterion"));
             if (!result.Done)
             {
                 return Refused(input, result, release is null ? OfficeRefs.Of(card) : "release " + release);

@@ -780,7 +780,7 @@ public enum OfficeTools {
                 return fail(input, OfficeWords.refusal(.notFound, what: reference))
             }
 
-            let result = OfficeCards.setRelease(office, card.number, release, args.actor)
+            let result = OfficeCards.setRelease(office, card.number, release, args.actor, criterion: args.number("criterion"))
             if !result.done {
                 return try refused(input, result, release.map { "release \($0)" } ?? OfficeRefs.of(card))
             }

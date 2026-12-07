@@ -131,8 +131,12 @@ public struct OfficeCard: Sendable, Equatable, OfficeRecord {
     public var status = CardStatus.backlog
     public var type = CardType.task
 
-    /// The number of a release or a goal of the same deck.
+    /// The number of a release or a goal, of this deck or of another one (D-564).
     public var release: Int?
+
+    /// The id of the criterion of its release this card serves. A blocker holds that criterion: it
+    /// takes no tick while the blocker is open; the other criteria do (D-564).
+    public var criterion: Int?
 
     public var repeats = CardRepeat.none
 

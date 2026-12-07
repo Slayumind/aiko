@@ -3831,6 +3831,13 @@
     ]
   ],
   [
+    "OfficeCriterionHeld",
+    [
+      "An open blocker holds this criterion. Close the blocker first.",
+      "Критерий держит открытый блокер. Сначала закрой блокер."
+    ]
+  ],
+  [
     "OfficeShipRefused",
     [
       "Ship when every criterion is ticked. {0} left: tick them or delete them.",

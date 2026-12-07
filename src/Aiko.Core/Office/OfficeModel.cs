@@ -120,8 +120,12 @@ public sealed record OfficeCard
 
     public CardType Type { get; init; } = CardType.Task;
 
-    /// The number of a release or a goal of the same deck.
+    /// The number of a release or a goal, of this deck or of another one (D-564).
     public int? Release { get; init; }
+
+    /// The id of the criterion of its release this card serves. A blocker holds that criterion: it
+    /// takes no tick while the blocker is open; the other criteria do (D-564).
+    public int? Criterion { get; init; }
 
     public CardRepeat Repeat { get; init; } = CardRepeat.None;
 

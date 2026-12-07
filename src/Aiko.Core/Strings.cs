@@ -576,6 +576,7 @@ public static class Strings
             ["OfficeNewDeckCodeTaken"] = ("The code {0} is taken by another deck. Change the name a little.", "Код {0} уже занят другой колодой. Немного измени название."),
             ["OfficeEditDeck"] = ("Edit the deck", "Изменить колоду"),
             ["OfficeEditDeckCode"] = ("Code {0} stays: the numbers of the cards are made with it.", "Код {0} не меняется: на нём держатся номера карточек."),
+            ["OfficeCriterionHeld"] = ("An open blocker holds this criterion. Close the blocker first.", "Критерий держит открытый блокер. Сначала закрой блокер."),
             ["OfficeShipRefused"] = ("Ship when every criterion is ticked. {0} left: tick them or delete them.", "Выпуск — когда отмечены все критерии. Осталось: {0}. Отметь их или удали."),
             ["OfficeReachRefused"] = ("The goal is reached when every criterion is ticked. {0} left: tick them or delete them.", "Цель достигнута — когда отмечены все критерии. Осталось: {0}. Отметь их или удали."),
             ["OfficeReleaseShipTip"] = ("Ship", "Выпустить"),
@@ -2636,6 +2637,9 @@ public static class Strings
 
     /// Code {0} stays: the numbers of the cards are made with it.
     public static string OfficeEditDeckCode => Get("OfficeEditDeckCode");
+
+    /// An open blocker holds this criterion. Close the blocker first.
+    public static string OfficeCriterionHeld => Get("OfficeCriterionHeld");
 
     /// Ship when every criterion is ticked. {0} left: tick them or delete them.
     public static string OfficeShipRefused => Get("OfficeShipRefused");

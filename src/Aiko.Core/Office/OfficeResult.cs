@@ -24,8 +24,11 @@ public enum OfficeRefusal
     /// Only the owner may do this, or the agent on the owner's direct word (D-469).
     OwnerOnly,
 
-    /// The release belongs to another deck than the card.
+    /// The card is not in the release of the session.
     OtherDeck,
+
+    /// An open blocker holds the criterion; Count says how many (D-564).
+    HeldCriterion,
 
     /// The release is shipped or the goal reached: it takes no changes.
     Shipped,
