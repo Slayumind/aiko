@@ -78,19 +78,19 @@ static class ShellCheck
         shell.ClickIconForCheck();
         var clickOpens = await Until(() => environments == 0 ? shell.SettingsShownForCheck : shell.TerminalShownForCheck);
 
-        // ---- the buttons of the title bar, pressed as a mouse presses them: the magnifier opens one
-        // palette, the gear opens the settings and closes them ----
+        // ---- with no session running the window opens on the dashboard of the Office (D-549) ----
+        var office = SettingsStore.LoadEnvironments().Environments.Any(environment => environment.OfficeFolder is not null);
+        var dashboard = environments == 0 || shell.OfficePageForCheck == (office ? OfficePage.Dashboard : null);
+
+        // ---- the buttons of the title bar, pressed as a mouse presses them: the magnifier opens the
+        // search of the Office; the gear opens the settings and closes them ----
         var gear = true;
         var search = true;
         var (iconsSeen, iconsAlive) = (0, true);
         if (environments > 0)
         {
-            var before = shell.PaletteForCheck.Opened;
-            Press(Strings.TerminalFindConversation);
-            search = await Until(() => shell.PaletteForCheck.Open);
-            await Task.Delay(300);
-            search &= shell.PaletteForCheck.Opened == before + 1;
-            shell.ClosePaletteForCheck();
+            Press(Strings.OfficeSearchTip);
+            search = await Until(() => shell.OfficePageForCheck == OfficePage.Search);
 
             Press(Strings.Settings);
             gear = await Until(() => shell.SettingsShownForCheck);
@@ -129,11 +129,11 @@ static class ShellCheck
         var back = (home == AikoPlace.Island) == (shell.IslandForCheck is not null);
 
         Log.Write($"--try-shell: tips={tips}, settings in the terminal window={oneWindow}, gone when closed={settingsGone}, icon={icon}, "
-            + $"a click on the icon opens the window={clickOpens}, the gear={gear}, the magnifier={search}, button icons={iconsSeen} alive={iconsAlive}, the menu opens settings={menu}, "
+            + $"a click on the icon opens the window={clickOpens}, on the dashboard={dashboard}, the gear={gear}, the magnifier={search}, button icons={iconsSeen} alive={iconsAlive}, the menu opens settings={menu}, "
             + $"face came={faceCame} and went={faceWent}, island={island}, a click on the island opens the window={islandOpens}, "
             + $"back home={back}");
 
-        return tips && oneWindow && settingsGone && icon && clickOpens && gear && search && iconsAlive && menu && faceCame && faceWent && island && islandOpens && back;
+        return tips && oneWindow && settingsGone && icon && clickOpens && dashboard && gear && search && iconsAlive && menu && faceCame && faceWent && island && islandOpens && back;
     }
 
     /// The icons of the taskbar button during a face. Every picture the button gave Windows has a pixel

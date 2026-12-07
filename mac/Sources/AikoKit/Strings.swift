@@ -320,7 +320,7 @@ public enum Strings {
         "StatsStateUnset": ("not chosen", "не выбрано"),
         "SectionWhereAikoIsOn": ("where Aiko is on", "где Aiko включена"),
         "AikoOnNote": ("Her character, her skills and her memory come together. Works in new sessions; open sessions finish the way they started.", "Характер, навыки и память включаются вместе. Действует в новых сессиях; открытые доработают как были."),
-        "AikoOnWhat": ("Where Aiko is on, she reads each message you send to keep her memory fresh, and adds one line to that environment's settings.json: a permission for her two memory tools. Turning her off does not erase the memory.", "Там, где Aiko включена, она читает каждое твоё сообщение, чтобы память не устаревала, и добавляет в settings.json этой среды одну строку: разрешение на два своих инструмента памяти. Выключение память не стирает."),
+        "AikoOnWhat": ("The memory updates right in your sessions: Aiko reads your messages in your own Claude Code account, so it takes a little of your limit. In this environment's settings.json she adds one line: a permission for her two memory tools. Turning her off does not erase the memory.", "Память обновляется прямо в твоих сессиях: Aiko читает твои сообщения в твоём же аккаунте Claude Code, поэтому на это уходит немного лимита. В settings.json этой среды она добавляет одну строку — разрешение на два своих инструмента памяти. Выключение память не стирает."),
         "SkillsWhere": ("Skills work in the environments where Aiko is on.", "Навыки работают в тех средах, где Aiko включена."),
         "PersonaOwnStyle": ("While the personality is on, your style {0} doesn't work. Turn it off and it comes back.", "Пока личность включена, твой стиль {0} не работает. Выключишь — вернётся."),
         "SectionTemperament": ("temperament", "темперамент"),
@@ -566,7 +566,7 @@ public enum Strings {
         "OfficeDecksNext": ("next up", "ближайшее"),
         "OfficeDecksCriteria": ("criteria", "критерии"),
         "OfficeDecksBlockers": ("blockers", "блокеры"),
-        "OfficeDecksEmpty": ("No decks yet. Make the first one with + above, or ask the agent in a session.", "Колод пока нет. Заведи первую через «+» наверху или попроси агента в сессии."),
+        "OfficeDecksEmpty": ("No decks yet. Make the first one with N, or ask the agent in a session.", "Колод пока нет. Заведи первую клавишей N или попроси агента в сессии."),
         "OfficeGoal": ("goal", "цель"),
         "OfficeNewDeck": ("New deck", "Новая колода"),
         "OfficeNewDeckName": ("name", "название"),
@@ -635,10 +635,7 @@ public enum Strings {
         "OfficeFocusUntil": ("{0} · until {1:ddd, MMMM d}", "{0} · до {1:ddd, d MMMM}"),
         "OfficeFocusCount": ("{0} of {1} done · norm {2}", "{0} из {1} готово · норма {2}"),
         "OfficeFocusBoth": ("both environments: {0} of {1}", "в обеих средах {0} из {1}"),
-        "OfficeFocusGroup": ("{0} of {1} · norm {2}", "{0} из {1} · норма {2}"),
         "OfficeMust": ("must", "обязательно"),
-        "OfficeMustOn": ("Mark as must", "Отметить «обязательно»"),
-        "OfficeMustOff": ("Take off must", "Снять «обязательно»"),
         "OfficeFocusEmpty": ("Empty.", "Пусто."),
         "OfficeNoRelease": ("No release", "Без релиза"),
         "OfficeTypeDebt": ("debt", "долг"),
@@ -750,6 +747,270 @@ public enum Strings {
         "OfficeInbox": ("Inbox", "Входящие"),
         "OfficeCardDescription": ("Description", "Описание"),
         "OfficeTodayAt": ("today, {0}", "сегодня, {0}"),
+        "OfficePlan": ("Plan", "План"),
+        "OfficeDashboard": ("Dashboard", "Дашборд"),
+        "OfficeSearchTip": ("Search · /", "Поиск · /"),
+        "KeysSearch": ("search", "поиск"),
+        "KeysCancel": ("cancel", "отмена"),
+        "KeysDelete": ("delete", "удалить"),
+        "KeysDeleteForever": ("delete forever", "удалить навсегда"),
+        "KeysClose": ("close", "закрыть"),
+        "KeysHold": ("{0} 2s", "{0} 2с"),
+        "KeysMore": ("{0} · {1} more", "{0} · ещё {1}"),
+        "HoldStripCaption": ("Delete forever", "Удалить навсегда"),
+        "SignYourTurn": ("waits for you", "ждёт тебя"),
+        "SignPermission": ("waits for permission", "ждёт разрешения"),
+        "SignQuestion": ("the agent asks", "агент задал вопрос"),
+        "SignNotAccepted": ("not accepted by the judge", "не принят судьёй"),
+        "SignBlocked": ("blocked", "заблокирована"),
+        "SignOpen": ("open", "открыто"),
+        "SignDone": ("done", "сделано"),
+        "PlanTakenForWeek": ("Taken for the week", "Взято на неделю"),
+        "PlanBothEnvironments": ("both environments", "обе среды"),
+        "PlanReleasesAndGoals": ("Releases and goals", "Релизы и цели"),
+        "PlanMonthAndOn": ("{0} and later", "{0} и дальше"),
+        "PlanScaleDay": ("day", "день"),
+        "PlanScaleMonth": ("month", "месяц"),
+        "PlanMonthNow": ("{0} · now", "{0} · идёт"),
+        "PlanCountOf": ("{0} of {1}", "{0} из {1}"),
+        "PlanEmptyDay": ("Empty. Drag a card here.", "Пусто. Перетащи сюда карточку."),
+        "PlanEmptyMonth": ("Empty. Drag a release here.", "Пусто. Перетащи сюда релиз."),
+        "PlanEmptyColumn": ("Empty. Drag a row here from another column.", "Пусто. Перетащи сюда строку из другой колонки."),
+        "PlanGoalMeta": ("goal · {0}", "цель · {0}"),
+        "PlanTodayDate": ("Today, {0}", "Сегодня, {0}"),
+        "PlanDateFormat": ("ddd, MMMM d", "ddd d MMMM"),
+        "PlanTaken": ("Taken", "Взято"),
+        "PlanDone": ("Done", "Сделано"),
+        "PlanFree": ("Free", "Свободно"),
+        "PlanDecks": ("Decks", "Колоды"),
+        "PlanColumnToday": ("today", "сегодня"),
+        "PlanColumnWeek": ("week", "неделя"),
+        "PlanColumnMonth": ("month", "месяц"),
+        "PlanColumnAll": ("all", "всего"),
+        "PlanOther": ("Other", "Другое"),
+        "PlanReleases": ("Releases", "Релизов"),
+        "PlanGoalsCount": ("{0} · goals {1}", "{0} · целей {1}"),
+        "PlanCriteria": ("Criteria", "Критерии"),
+        "PlanCards": ("Cards", "Карточки"),
+        "PlanNoChecklist": ("The card has no checklist.", "У карточки нет чек-листа."),
+        "PlanRelease": ("release", "релиз"),
+        "PlanGoal": ("goal", "цель"),
+        "PlanInWeek": ("In the week's plan · {0}", "В плане на неделю · {0}"),
+        "PlanDeckWeek": ("{0} · week", "{0} · неделя"),
+        "PlanDeckMonths": ("{0} · by month", "{0} · по месяцам"),
+        "PlanKeyScale": ("scale", "масштаб"),
+        "PlanKeyOpen": ("open", "открыть"),
+        "PlanKeyClear": ("clear", "снять выбор"),
+        "SettingsKeysClose": ("close settings", "закрыть настройки"),
+        "SettingsKeyCheckUpdates": ("check for updates", "проверить обновления"),
+        "SettingsKeyInstall": ("install {0}", "установить {0}"),
+        "SettingsKeyRestartAiko": ("restart Aiko", "перезапустить Aiko"),
+        "SettingsKeyDownloadPage": ("open download page", "открыть страницу загрузки"),
+        "SettingsKeyCheckAccess": ("check access", "проверить доступ"),
+        "SettingsKeySetUpAccess": ("set it up", "настроить"),
+        "SettingsKeyCopy": ("copy", "скопировать"),
+        "SettingsKeyStartOver": ("start over", "начать заново"),
+        "SettingsKeyRemoveAiko": ("remove Aiko", "удалить Aiko"),
+        "SettingsKeyQuit": ("quit Aiko", "выйти из Aiko"),
+        "SettingsKeySignIn": ("sign in", "войти"),
+        "SettingsKeySignInAgain": ("sign in again", "войти заново"),
+        "SettingsKeyAddFolder": ("add", "добавить"),
+        "SettingsKeyUnbind": ("unbind", "убрать"),
+        "SettingsKeyRemoveBinding": ("remove binding", "убрать привязку"),
+        "SettingsKeySetUpCommands": ("set up environments", "настроить среды"),
+        "SettingsKeyRename": ("rename to {0}", "переименовать в {0}"),
+        "SettingsKeyRestore": ("restore from copy", "восстановить из копии"),
+        "SettingsKeyRemoveEnvironment": ("remove environment", "удалить среду"),
+        "SettingsKeyDownloadModel": ("download", "скачать"),
+        "SettingsKeyStopModel": ("stop", "остановить"),
+        "SettingsKeyRemoveModel": ("remove model", "удалить модель"),
+        "SettingsKeySaveKey": ("save key", "сохранить ключ"),
+        "SettingsKeyRemoveKey": ("remove key", "удалить ключ"),
+        "SettingsKeyAddFact": ("add a fact", "добавить факт"),
+        "SettingsKeyOpenFile": ("open file", "открыть файл"),
+        "SettingsKeyErase": ("erase", "стереть"),
+        "SettingsKeyEraseMemory": ("erase memory", "стереть память"),
+        "SettingsKeyResetId": ("reset ID", "сбросить ID"),
+        "SettingsKeyOpenPrivacy": ("open PRIVACY.md", "открыть PRIVACY.md"),
+        "SettingsUnbindAsk": ("{0} no longer opens in {1}: Claude Code there starts in the environment that takes every other folder.", "Папка {0} больше не будет открываться в {1}: в ней запустится среда, куда идут все остальные папки."),
+        "SettingsModelAsk": ("The model leaves this computer, {0} MB. To dictate on the computer, it has to download again.", "Модель уйдёт с этого компьютера, {0} МБ. Чтобы диктовать на компьютере, её придётся скачать снова."),
+        "SettingsKeyAsk": ("The key leaves the Windows Credential Manager. To recognise through OpenAI, you will enter it again.", "Ключ уйдёт из Диспетчера учётных данных Windows. Чтобы распознавать через OpenAI, его нужно будет ввести снова."),
+        "SectionCharacter": ("character · temperament", "характер · темперамент"),
+        "SectionRemembers": ("what she remembers about you · {0} of {1}", "что она о тебе помнит · {0} из {1}"),
+        "SectionCanDo": ("what she can do · skills · {0}", "что она умеет · навыки · {0}"),
+        "VoiceLabel": ("voice", "голос"),
+        "OfficeFocusGroup": ("{0} of {1} · norm {2}", "{0} из {1} · норма {2}"),
+        "KeysSession": ("session", "сессия"),
+        "KeysToSession": ("to session", "в сессию"),
+        "KeysItem": ("item", "пункт"),
+        "KeysDone": ("done", "готово"),
+        "KeysUndone": ("not done", "не готово"),
+        "KeysCriterion": ("criterion", "критерий"),
+        "KeysShip": ("ship", "выпустить"),
+        "KeysReach": ("reached", "достигнута"),
+        "KeysDeck": ("deck", "колода"),
+        "OfficeWindowCard": ("card", "карточка"),
+        "OfficePropDeck": ("Deck", "Колода"),
+        "OfficePropRelease": ("Release", "Релиз"),
+        "OfficePropGoal": ("Goal", "Цель"),
+        "OfficePropWhen": ("When", "Когда"),
+        "OfficePropSession": ("Session", "Сессия"),
+        "OfficePropMonth": ("Month", "Месяц"),
+        "OfficePropCards": ("Cards", "Карточки"),
+        "OfficePropRepeat": ("Repeat", "Повтор"),
+        "OfficeNoSession": ("none", "нет"),
+        "OfficeChecklistHead": ("Checklist", "Чек-лист"),
+        "OfficeCriteriaHead": ("Criteria", "Критерии"),
+        "OfficeTickedOf": ("{0} of {1} ticked", "отмечено {0} из {1}"),
+        "OfficeCommentsHead": ("Comments", "Комментарии"),
+        "OfficeNoComments": ("No comments yet. C to write the first.", "Комментариев нет. C — написать первый."),
+        "OfficeDoneAt": ("Done at {0}", "Готово в {0}"),
+        "OfficeDoneOn": ("Done on {0}", "Готово {0}"),
+        "OfficeShippedOn": ("Shipped on {0}", "Выпущен {0}"),
+        "OfficeReachedOn": ("Reached on {0}", "Достигнута {0}"),
+        "OfficeQuoted": ("“{0}”", "«{0}»"),
+        "OfficeCardDeleteStrip": ("Card {0} can't be brought back.", "Карточку {0} вернуть будет нельзя."),
+        "OfficeReleaseDeleteStrip": ("Release {0} and its {1} can't be brought back.", "Релиз {0} и его {1} вернуть будет нельзя."),
+        "OfficeReleaseDeleteStripBare": ("Release {0} can't be brought back.", "Релиз {0} вернуть будет нельзя."),
+        "OfficeGoalDeleteStrip": ("Goal {0} and its {1} can't be brought back.", "Цель {0} и её {1} вернуть будет нельзя."),
+        "OfficeGoalDeleteStripBare": ("Goal {0} can't be brought back.", "Цель {0} вернуть будет нельзя."),
+        "OfficeCriteriaOne": ("{0} criterion", "{0} критерий"),
+        "OfficeCriteriaFew": ("{0} criteria", "{0} критерия"),
+        "OfficeCriteriaMany": ("{0} criteria", "{0} критериев"),
+        "OfficeStayOne": ("{0} card stays in the deck without {1}.", "{0} карточка останется в колоде без {1}."),
+        "OfficeStayFew": ("{0} cards stay in the deck without {1}.", "{0} карточки останутся в колоде без {1}."),
+        "OfficeStayMany": ("{0} cards stay in the deck without {1}.", "{0} карточек останутся в колоде без {1}."),
+        "OfficeWithoutRelease": ("a release", "релиза"),
+        "OfficeWithoutGoal": ("a goal", "цели"),
+        "KeysArchive": ("archive", "в архив"),
+        "OfficePropStatus": ("Status", "Статус"),
+        "OfficePropType": ("Type", "Тип"),
+        "OfficeChangeRelease": ("change", "сменить"),
+        "OfficeAllToday": ("all for today", "все на сегодня"),
+        "KeysFold": ("collapse", "свернуть"),
+        "KeysUnfold": ("expand", "развернуть"),
+        "KeysNew": ("new", "новая"),
+        "KeysRename": ("rename", "переименовать"),
+        "KeysFind": ("find", "найти"),
+        "KeysSave": ("save", "сохранить"),
+        "KeysKeep": ("keep", "оставить"),
+        "KeysDictate": ("dictate", "надиктовать"),
+        "KeysEditor": ("editor", "редактор"),
+        "KeysAskCommand": ("ask for a command", "подсказка команды"),
+        "KeysFindInOutput": ("find in the output", "найти в выводе"),
+        "SpanHours": ("{0}h", "{0} ч"),
+        "SpanDays": ("{0}d", "{0} д"),
+        "TerminalCloseAsk": ("close?", "закрыть?"),
+        "TerminalStopAndCloseAsk": ("stop and close?", "остановить и закрыть?"),
+        "TerminalEmptyTitle": ("No open sessions in {0}", "Открытых сессий в {0} нет"),
+        "TerminalEmptyBody": ("New: Cmd+Shift+T, or point at a folder and press \"+\". Closed ones: search, Cmd+Shift+K.", "Новая — Cmd+Shift+T, или наведи на папку и нажми «+». Закрытые — в поиске, Cmd+Shift+K."),
+        "DashScaleWeek": ("7 days", "7 дней"),
+        "DashScaleQuarter": ("90 days", "90 дней"),
+        "DashDoneWeek": ("Done in 7 days", "Сделано за 7 дней"),
+        "DashShippedQuarter": ("Shipped in 90 days", "Выпущено за 90 дней"),
+        "DashReleasesOne": ("{0} release", "{0} релиз"),
+        "DashReleasesFew": ("{0} releases", "{0} релиза"),
+        "DashReleasesMany": ("{0} releases", "{0} релизов"),
+        "DashShippedOne": ("{0} release", "{0} выпуск"),
+        "DashShippedFew": ("{0} releases", "{0} выпуска"),
+        "DashShippedMany": ("{0} releases", "{0} выпусков"),
+        "DashDayFormat": ("ddd d", "ddd d"),
+        "DashLongDateFormat": ("MMMM d", "d MMMM"),
+        "DashDoneNorm": ("{0} · norm {1}", "{0} · норма {1}"),
+        "DashDoneShipped": ("{0} · releases {1}", "{0} · выпусков {1}"),
+        "DashSpendNotKept": ("Spend: the session log is not kept yet.", "Расход: журнал сессий ещё не ведётся."),
+        "DashDecksWeek": ("Decks in 7 days", "Колоды за 7 дней"),
+        "DashDecksQuarter": ("Decks in 90 days", "Колоды за 90 дней"),
+        "DashColumnDone": ("done", "сделано"),
+        "DashColumnSpend": ("spend", "расход"),
+        "DashEmptyWindow": ("Nothing was closed in this window.", "В этом окне ничего не закрыто."),
+        "DashWaitingTitle": ("Waiting for you · {0}", "Ждут тебя · {0}"),
+        "DashWaitingNone": ("Waiting for you", "Ждут тебя"),
+        "DashNobodyWaits": ("Nobody is waiting now.", "Сейчас никто не ждёт."),
+        "DashWaitPermission": ("permission", "разрешение"),
+        "DashWaitQuestion": ("question", "вопрос"),
+        "DashWaitYourTurn": ("your turn", "твой ход"),
+        "DashAgeHours": ("{0}h", "{0} ч"),
+        "DashAgeDays": ("{0}d", "{0} д"),
+        "DashDayClosed": ("{0}, {1} · closed {2}", "{0}, {1} · закрыто {2}"),
+        "DashEmptyDay": ("No cards were closed on this day.", "В этот день карточек не закрывали."),
+        "DashEmptyMonth": ("Nothing was shipped this month.", "В этом месяце ничего не выпущено."),
+        "DashShippedOn": ("shipped {0}", "выпущен {0}"),
+        "DashDeckWeek": ("{0} in 7 days", "{0} за 7 дней"),
+        "DashDeckQuarter": ("{0} in 90 days", "{0} за 90 дней"),
+        "DashKeyBack": ("back", "назад"),
+        "DashKeyForward": ("forward", "вперёд"),
+        "DecksColumnDeck": ("Deck", "Колода"),
+        "DecksColumnNow": ("now", "сейчас"),
+        "DecksAreas": ("{0} · areas {1}", "{0} · областей {1}"),
+        "DecksCount": ("Decks", "Колод"),
+        "DecksOpen": ("Open", "Открыто"),
+        "DecksInWork": ("In work", "В работе"),
+        "DecksInWorkValue": ("{0} releases and goals", "{0} релизов и целей"),
+        "DecksShipped": ("Shipped", "Выпущено"),
+        "DecksArea": ("area", "область"),
+        "DecksProduct": ("product", "продукт"),
+        "DecksReleasesCount": ("Releases · {0}", "Релизы · {0}"),
+        "DecksGoalsCount": ("Goals · {0}", "Цели · {0}"),
+        "DecksNoReleases": ("No releases.", "Релизов нет."),
+        "DecksNoGoals": ("No goals.", "Целей нет."),
+        "DecksShippedCount": ("Releases shipped: {0}.", "Выпущено релизов: {0}."),
+        "DecksReachedCount": ("Goals reached: {0}.", "Достигнуто целей: {0}."),
+        "DecksKeyOpenDeck": ("open deck", "открыть колоду"),
+        "DecksKeyNewDeck": ("new deck", "новая колода"),
+        "DeckSubtitle": ("deck · {0}", "колода · {0}"),
+        "DeckGoals": ("Goals", "Цели"),
+        "DeckReleases": ("Releases", "Релизы"),
+        "DeckShippedList": ("Shipped {0}: {1}.", "Выпущено {0}: {1}."),
+        "DeckReachedList": ("Reached {0}: {1}.", "Достигнуто {0}: {1}."),
+        "DeckLater": ("later", "позже"),
+        "DeckKeyNewCard": ("new card", "новая карточка"),
+        "DeckKeyEdit": ("edit", "изменить"),
+        "DeckKeyBack": ("to decks", "к колодам"),
+        "SearchFound": ("{0} found", "найдено {0}"),
+        "SearchFoundTitle": ("Found {0}", "Найдено {0}"),
+        "SearchRecent": ("{0} recent and archived", "недавние и архив {0}"),
+        "SearchFilterAll": ("all", "все"),
+        "SearchConversations": ("Conversations", "Разговоры"),
+        "SearchReleases": ("Releases", "Релизы"),
+        "SearchCards": ("Cards", "Карточки"),
+        "SearchArchive": ("Archive", "Архив"),
+        "SearchNothing": ("Nothing found in the conversations, releases and cards of both environments or in the archive.", "Ничего не нашлось в разговорах, релизах, карточках обеих сред и в архиве."),
+        "SearchNothingOne": ("Nothing found in the conversations, releases, cards or the archive.", "Ничего не нашлось в разговорах, релизах, карточках и в архиве."),
+        "SearchMore": ("and {0} more", "и ещё {0}"),
+        "SearchArchivedHead": ("{0} · archive", "{0} · архив"),
+        "SearchRemoved": ("Archived", "Убрана"),
+        "SearchColumn": ("Column", "Колонка"),
+        "SearchComments": ("Comments", "Комментарии"),
+        "SearchChecklist": ("Checklist · {0} of {1}", "Чек-лист · {0} из {1}"),
+        "SearchLastComment": ("Last comment · {0}", "Последний комментарий · {0}"),
+        "SearchStatus": ("Status", "Статус"),
+        "SearchReleaseHead": ("{0} · release · {1}", "{0} · релиз · {1}"),
+        "SearchGoalHead": ("{0} · goal · {1}", "{0} · цель · {1}"),
+        "SearchLater": ("later", "позже"),
+        "SearchConversationHead": ("{0} · {1} · conversation", "{0} · {1} · разговор"),
+        "SearchLast": ("Last", "Последний"),
+        "SearchState": ("State", "Состояние"),
+        "SearchStarted": ("From", "Откуда"),
+        "SearchFirstMessage": ("First message", "Первое сообщение"),
+        "SearchContinue": ("Enter opens the conversation in its environment and goes on with it.", "Enter открывает разговор в своей среде и продолжает его."),
+        "SearchReturned": ("Back in “{0}” of {1}, where it was before the archive, at {2}.", "Вернулась в «{0}» колоды {1}, где была до архива, в {2}."),
+        "SearchReturnedNoDeck": ("Back in “{0}”, where it was before the archive, at {1}.", "Вернулась в «{0}», где была до архива, в {1}."),
+        "SearchDelete": ("The card {0} and its {1} can't come back.", "Карточку {0} и её {1} вернуть будет нельзя."),
+        "SearchDeleteBare": ("The card {0} can't come back.", "Карточку {0} вернуть будет нельзя."),
+        "SearchCommentsOne": ("{0} comment", "{0} комментарий"),
+        "SearchCommentsFew": ("{0} comments", "{0} комментария"),
+        "SearchCommentsMany": ("{0} comments", "{0} комментариев"),
+        "SearchRowDate": ("{1} {0}", "{0} {1}"),
+        "SearchDayFormat": ("MMMM d", "d MMMM"),
+        "SearchKeyPick": ("select", "выбрать"),
+        "SearchKeyGroup": ("group", "группа"),
+        "SearchKeyBack": ("back", "назад"),
+        "SearchKeyRestore": ("return", "вернуть"),
+        "SearchQuoted": ("“{0}”", "«{0}»"),
+        "KeysNewRelease": ("new release", "новый релиз"),
+        "KeysNewGoal": ("new goal", "новая цель"),
+        "KeysComment": ("comment", "комментарий"),
     ]
 
     /// Uicons by Flaticon
@@ -1592,7 +1853,7 @@ public enum Strings {
     /// Her character, her skills and her memory come together. Works in new sessions; open sessi...
     public static var aikoOnNote: String { Strings.get("AikoOnNote") }
 
-    /// Where Aiko is on, she reads each message you send to keep her memory fresh, and adds one ...
+    /// The memory updates right in your sessions: Aiko reads your messages in your own Claude Co...
     public static var aikoOnWhat: String { Strings.get("AikoOnWhat") }
 
     /// Skills work in the environments where Aiko is on.
@@ -2330,7 +2591,7 @@ public enum Strings {
     /// blockers
     public static var officeDecksBlockers: String { Strings.get("OfficeDecksBlockers") }
 
-    /// No decks yet. Make the first one with + above, or ask the agent in a session.
+    /// No decks yet. Make the first one with N, or ask the agent in a session.
     public static var officeDecksEmpty: String { Strings.get("OfficeDecksEmpty") }
 
     /// goal
@@ -2537,17 +2798,8 @@ public enum Strings {
     /// both environments: {0} of {1}
     public static var officeFocusBoth: String { Strings.get("OfficeFocusBoth") }
 
-    /// {0} of {1} · norm {2}
-    public static var officeFocusGroup: String { Strings.get("OfficeFocusGroup") }
-
     /// must
     public static var officeMust: String { Strings.get("OfficeMust") }
-
-    /// Mark as must
-    public static var officeMustOn: String { Strings.get("OfficeMustOn") }
-
-    /// Take off must
-    public static var officeMustOff: String { Strings.get("OfficeMustOff") }
 
     /// Empty.
     public static var officeFocusEmpty: String { Strings.get("OfficeFocusEmpty") }
@@ -2881,4 +3133,796 @@ public enum Strings {
 
     /// today, {0}
     public static var officeTodayAt: String { Strings.get("OfficeTodayAt") }
+
+    /// Plan
+    public static var officePlan: String { Strings.get("OfficePlan") }
+
+    /// Dashboard
+    public static var officeDashboard: String { Strings.get("OfficeDashboard") }
+
+    /// Search · /
+    public static var officeSearchTip: String { Strings.get("OfficeSearchTip") }
+
+    /// search
+    public static var keysSearch: String { Strings.get("KeysSearch") }
+
+    /// cancel
+    public static var keysCancel: String { Strings.get("KeysCancel") }
+
+    /// delete
+    public static var keysDelete: String { Strings.get("KeysDelete") }
+
+    /// delete forever
+    public static var keysDeleteForever: String { Strings.get("KeysDeleteForever") }
+
+    /// close
+    public static var keysClose: String { Strings.get("KeysClose") }
+
+    /// {0} 2s
+    public static var keysHold: String { Strings.get("KeysHold") }
+
+    /// {0} · {1} more
+    public static var keysMore: String { Strings.get("KeysMore") }
+
+    /// Delete forever
+    public static var holdStripCaption: String { Strings.get("HoldStripCaption") }
+
+    /// waits for you
+    public static var signYourTurn: String { Strings.get("SignYourTurn") }
+
+    /// waits for permission
+    public static var signPermission: String { Strings.get("SignPermission") }
+
+    /// the agent asks
+    public static var signQuestion: String { Strings.get("SignQuestion") }
+
+    /// not accepted by the judge
+    public static var signNotAccepted: String { Strings.get("SignNotAccepted") }
+
+    /// blocked
+    public static var signBlocked: String { Strings.get("SignBlocked") }
+
+    /// open
+    public static var signOpen: String { Strings.get("SignOpen") }
+
+    /// done
+    public static var signDone: String { Strings.get("SignDone") }
+
+    /// Taken for the week
+    public static var planTakenForWeek: String { Strings.get("PlanTakenForWeek") }
+
+    /// both environments
+    public static var planBothEnvironments: String { Strings.get("PlanBothEnvironments") }
+
+    /// Releases and goals
+    public static var planReleasesAndGoals: String { Strings.get("PlanReleasesAndGoals") }
+
+    /// {0} and later
+    public static var planMonthAndOn: String { Strings.get("PlanMonthAndOn") }
+
+    /// day
+    public static var planScaleDay: String { Strings.get("PlanScaleDay") }
+
+    /// month
+    public static var planScaleMonth: String { Strings.get("PlanScaleMonth") }
+
+    /// {0} · now
+    public static var planMonthNow: String { Strings.get("PlanMonthNow") }
+
+    /// {0} of {1}
+    public static var planCountOf: String { Strings.get("PlanCountOf") }
+
+    /// Empty. Drag a card here.
+    public static var planEmptyDay: String { Strings.get("PlanEmptyDay") }
+
+    /// Empty. Drag a release here.
+    public static var planEmptyMonth: String { Strings.get("PlanEmptyMonth") }
+
+    /// Empty. Drag a row here from another column.
+    public static var planEmptyColumn: String { Strings.get("PlanEmptyColumn") }
+
+    /// goal · {0}
+    public static var planGoalMeta: String { Strings.get("PlanGoalMeta") }
+
+    /// Today, {0}
+    public static var planTodayDate: String { Strings.get("PlanTodayDate") }
+
+    /// ddd, MMMM d
+    public static var planDateFormat: String { Strings.get("PlanDateFormat") }
+
+    /// Taken
+    public static var planTaken: String { Strings.get("PlanTaken") }
+
+    /// Done
+    public static var planDone: String { Strings.get("PlanDone") }
+
+    /// Free
+    public static var planFree: String { Strings.get("PlanFree") }
+
+    /// Decks
+    public static var planDecks: String { Strings.get("PlanDecks") }
+
+    /// today
+    public static var planColumnToday: String { Strings.get("PlanColumnToday") }
+
+    /// week
+    public static var planColumnWeek: String { Strings.get("PlanColumnWeek") }
+
+    /// month
+    public static var planColumnMonth: String { Strings.get("PlanColumnMonth") }
+
+    /// all
+    public static var planColumnAll: String { Strings.get("PlanColumnAll") }
+
+    /// Other
+    public static var planOther: String { Strings.get("PlanOther") }
+
+    /// Releases
+    public static var planReleases: String { Strings.get("PlanReleases") }
+
+    /// {0} · goals {1}
+    public static var planGoalsCount: String { Strings.get("PlanGoalsCount") }
+
+    /// Criteria
+    public static var planCriteria: String { Strings.get("PlanCriteria") }
+
+    /// Cards
+    public static var planCards: String { Strings.get("PlanCards") }
+
+    /// The card has no checklist.
+    public static var planNoChecklist: String { Strings.get("PlanNoChecklist") }
+
+    /// release
+    public static var planRelease: String { Strings.get("PlanRelease") }
+
+    /// goal
+    public static var planGoal: String { Strings.get("PlanGoal") }
+
+    /// In the week's plan · {0}
+    public static var planInWeek: String { Strings.get("PlanInWeek") }
+
+    /// {0} · week
+    public static var planDeckWeek: String { Strings.get("PlanDeckWeek") }
+
+    /// {0} · by month
+    public static var planDeckMonths: String { Strings.get("PlanDeckMonths") }
+
+    /// scale
+    public static var planKeyScale: String { Strings.get("PlanKeyScale") }
+
+    /// open
+    public static var planKeyOpen: String { Strings.get("PlanKeyOpen") }
+
+    /// clear
+    public static var planKeyClear: String { Strings.get("PlanKeyClear") }
+
+    /// close settings
+    public static var settingsKeysClose: String { Strings.get("SettingsKeysClose") }
+
+    /// check for updates
+    public static var settingsKeyCheckUpdates: String { Strings.get("SettingsKeyCheckUpdates") }
+
+    /// install {0}
+    public static var settingsKeyInstall: String { Strings.get("SettingsKeyInstall") }
+
+    /// restart Aiko
+    public static var settingsKeyRestartAiko: String { Strings.get("SettingsKeyRestartAiko") }
+
+    /// open download page
+    public static var settingsKeyDownloadPage: String { Strings.get("SettingsKeyDownloadPage") }
+
+    /// check access
+    public static var settingsKeyCheckAccess: String { Strings.get("SettingsKeyCheckAccess") }
+
+    /// set it up
+    public static var settingsKeySetUpAccess: String { Strings.get("SettingsKeySetUpAccess") }
+
+    /// copy
+    public static var settingsKeyCopy: String { Strings.get("SettingsKeyCopy") }
+
+    /// start over
+    public static var settingsKeyStartOver: String { Strings.get("SettingsKeyStartOver") }
+
+    /// remove Aiko
+    public static var settingsKeyRemoveAiko: String { Strings.get("SettingsKeyRemoveAiko") }
+
+    /// quit Aiko
+    public static var settingsKeyQuit: String { Strings.get("SettingsKeyQuit") }
+
+    /// sign in
+    public static var settingsKeySignIn: String { Strings.get("SettingsKeySignIn") }
+
+    /// sign in again
+    public static var settingsKeySignInAgain: String { Strings.get("SettingsKeySignInAgain") }
+
+    /// add
+    public static var settingsKeyAddFolder: String { Strings.get("SettingsKeyAddFolder") }
+
+    /// unbind
+    public static var settingsKeyUnbind: String { Strings.get("SettingsKeyUnbind") }
+
+    /// remove binding
+    public static var settingsKeyRemoveBinding: String { Strings.get("SettingsKeyRemoveBinding") }
+
+    /// set up environments
+    public static var settingsKeySetUpCommands: String { Strings.get("SettingsKeySetUpCommands") }
+
+    /// rename to {0}
+    public static var settingsKeyRename: String { Strings.get("SettingsKeyRename") }
+
+    /// restore from copy
+    public static var settingsKeyRestore: String { Strings.get("SettingsKeyRestore") }
+
+    /// remove environment
+    public static var settingsKeyRemoveEnvironment: String { Strings.get("SettingsKeyRemoveEnvironment") }
+
+    /// download
+    public static var settingsKeyDownloadModel: String { Strings.get("SettingsKeyDownloadModel") }
+
+    /// stop
+    public static var settingsKeyStopModel: String { Strings.get("SettingsKeyStopModel") }
+
+    /// remove model
+    public static var settingsKeyRemoveModel: String { Strings.get("SettingsKeyRemoveModel") }
+
+    /// save key
+    public static var settingsKeySaveKey: String { Strings.get("SettingsKeySaveKey") }
+
+    /// remove key
+    public static var settingsKeyRemoveKey: String { Strings.get("SettingsKeyRemoveKey") }
+
+    /// add a fact
+    public static var settingsKeyAddFact: String { Strings.get("SettingsKeyAddFact") }
+
+    /// open file
+    public static var settingsKeyOpenFile: String { Strings.get("SettingsKeyOpenFile") }
+
+    /// erase
+    public static var settingsKeyErase: String { Strings.get("SettingsKeyErase") }
+
+    /// erase memory
+    public static var settingsKeyEraseMemory: String { Strings.get("SettingsKeyEraseMemory") }
+
+    /// reset ID
+    public static var settingsKeyResetId: String { Strings.get("SettingsKeyResetId") }
+
+    /// open PRIVACY.md
+    public static var settingsKeyOpenPrivacy: String { Strings.get("SettingsKeyOpenPrivacy") }
+
+    /// {0} no longer opens in {1}: Claude Code there starts in the environment that takes every ...
+    public static var settingsUnbindAsk: String { Strings.get("SettingsUnbindAsk") }
+
+    /// The model leaves this computer, {0} MB. To dictate on the computer, it has to download ag...
+    public static var settingsModelAsk: String { Strings.get("SettingsModelAsk") }
+
+    /// The key leaves the Windows Credential Manager. To recognise through OpenAI, you will ente...
+    public static var settingsKeyAsk: String { Strings.get("SettingsKeyAsk") }
+
+    /// character · temperament
+    public static var sectionCharacter: String { Strings.get("SectionCharacter") }
+
+    /// what she remembers about you · {0} of {1}
+    public static var sectionRemembers: String { Strings.get("SectionRemembers") }
+
+    /// what she can do · skills · {0}
+    public static var sectionCanDo: String { Strings.get("SectionCanDo") }
+
+    /// voice
+    public static var voiceLabel: String { Strings.get("VoiceLabel") }
+
+    /// {0} of {1} · norm {2}
+    public static var officeFocusGroup: String { Strings.get("OfficeFocusGroup") }
+
+    /// session
+    public static var keysSession: String { Strings.get("KeysSession") }
+
+    /// to session
+    public static var keysToSession: String { Strings.get("KeysToSession") }
+
+    /// item
+    public static var keysItem: String { Strings.get("KeysItem") }
+
+    /// done
+    public static var keysDone: String { Strings.get("KeysDone") }
+
+    /// not done
+    public static var keysUndone: String { Strings.get("KeysUndone") }
+
+    /// criterion
+    public static var keysCriterion: String { Strings.get("KeysCriterion") }
+
+    /// ship
+    public static var keysShip: String { Strings.get("KeysShip") }
+
+    /// reached
+    public static var keysReach: String { Strings.get("KeysReach") }
+
+    /// deck
+    public static var keysDeck: String { Strings.get("KeysDeck") }
+
+    /// card
+    public static var officeWindowCard: String { Strings.get("OfficeWindowCard") }
+
+    /// Deck
+    public static var officePropDeck: String { Strings.get("OfficePropDeck") }
+
+    /// Release
+    public static var officePropRelease: String { Strings.get("OfficePropRelease") }
+
+    /// Goal
+    public static var officePropGoal: String { Strings.get("OfficePropGoal") }
+
+    /// When
+    public static var officePropWhen: String { Strings.get("OfficePropWhen") }
+
+    /// Session
+    public static var officePropSession: String { Strings.get("OfficePropSession") }
+
+    /// Month
+    public static var officePropMonth: String { Strings.get("OfficePropMonth") }
+
+    /// Cards
+    public static var officePropCards: String { Strings.get("OfficePropCards") }
+
+    /// Repeat
+    public static var officePropRepeat: String { Strings.get("OfficePropRepeat") }
+
+    /// none
+    public static var officeNoSession: String { Strings.get("OfficeNoSession") }
+
+    /// Checklist
+    public static var officeChecklistHead: String { Strings.get("OfficeChecklistHead") }
+
+    /// Criteria
+    public static var officeCriteriaHead: String { Strings.get("OfficeCriteriaHead") }
+
+    /// {0} of {1} ticked
+    public static var officeTickedOf: String { Strings.get("OfficeTickedOf") }
+
+    /// Comments
+    public static var officeCommentsHead: String { Strings.get("OfficeCommentsHead") }
+
+    /// No comments yet. C to write the first.
+    public static var officeNoComments: String { Strings.get("OfficeNoComments") }
+
+    /// Done at {0}
+    public static var officeDoneAt: String { Strings.get("OfficeDoneAt") }
+
+    /// Done on {0}
+    public static var officeDoneOn: String { Strings.get("OfficeDoneOn") }
+
+    /// Shipped on {0}
+    public static var officeShippedOn: String { Strings.get("OfficeShippedOn") }
+
+    /// Reached on {0}
+    public static var officeReachedOn: String { Strings.get("OfficeReachedOn") }
+
+    /// “{0}”
+    public static var officeQuoted: String { Strings.get("OfficeQuoted") }
+
+    /// Card {0} can't be brought back.
+    public static var officeCardDeleteStrip: String { Strings.get("OfficeCardDeleteStrip") }
+
+    /// Release {0} and its {1} can't be brought back.
+    public static var officeReleaseDeleteStrip: String { Strings.get("OfficeReleaseDeleteStrip") }
+
+    /// Release {0} can't be brought back.
+    public static var officeReleaseDeleteStripBare: String { Strings.get("OfficeReleaseDeleteStripBare") }
+
+    /// Goal {0} and its {1} can't be brought back.
+    public static var officeGoalDeleteStrip: String { Strings.get("OfficeGoalDeleteStrip") }
+
+    /// Goal {0} can't be brought back.
+    public static var officeGoalDeleteStripBare: String { Strings.get("OfficeGoalDeleteStripBare") }
+
+    /// {0} criterion
+    public static var officeCriteriaOne: String { Strings.get("OfficeCriteriaOne") }
+
+    /// {0} criteria
+    public static var officeCriteriaFew: String { Strings.get("OfficeCriteriaFew") }
+
+    /// {0} criteria
+    public static var officeCriteriaMany: String { Strings.get("OfficeCriteriaMany") }
+
+    /// {0} card stays in the deck without {1}.
+    public static var officeStayOne: String { Strings.get("OfficeStayOne") }
+
+    /// {0} cards stay in the deck without {1}.
+    public static var officeStayFew: String { Strings.get("OfficeStayFew") }
+
+    /// {0} cards stay in the deck without {1}.
+    public static var officeStayMany: String { Strings.get("OfficeStayMany") }
+
+    /// a release
+    public static var officeWithoutRelease: String { Strings.get("OfficeWithoutRelease") }
+
+    /// a goal
+    public static var officeWithoutGoal: String { Strings.get("OfficeWithoutGoal") }
+
+    /// archive
+    public static var keysArchive: String { Strings.get("KeysArchive") }
+
+    /// Status
+    public static var officePropStatus: String { Strings.get("OfficePropStatus") }
+
+    /// Type
+    public static var officePropType: String { Strings.get("OfficePropType") }
+
+    /// change
+    public static var officeChangeRelease: String { Strings.get("OfficeChangeRelease") }
+
+    /// all for today
+    public static var officeAllToday: String { Strings.get("OfficeAllToday") }
+
+    /// collapse
+    public static var keysFold: String { Strings.get("KeysFold") }
+
+    /// expand
+    public static var keysUnfold: String { Strings.get("KeysUnfold") }
+
+    /// new
+    public static var keysNew: String { Strings.get("KeysNew") }
+
+    /// rename
+    public static var keysRename: String { Strings.get("KeysRename") }
+
+    /// find
+    public static var keysFind: String { Strings.get("KeysFind") }
+
+    /// save
+    public static var keysSave: String { Strings.get("KeysSave") }
+
+    /// keep
+    public static var keysKeep: String { Strings.get("KeysKeep") }
+
+    /// dictate
+    public static var keysDictate: String { Strings.get("KeysDictate") }
+
+    /// editor
+    public static var keysEditor: String { Strings.get("KeysEditor") }
+
+    /// ask for a command
+    public static var keysAskCommand: String { Strings.get("KeysAskCommand") }
+
+    /// find in the output
+    public static var keysFindInOutput: String { Strings.get("KeysFindInOutput") }
+
+    /// {0}h
+    public static var spanHours: String { Strings.get("SpanHours") }
+
+    /// {0}d
+    public static var spanDays: String { Strings.get("SpanDays") }
+
+    /// close?
+    public static var terminalCloseAsk: String { Strings.get("TerminalCloseAsk") }
+
+    /// stop and close?
+    public static var terminalStopAndCloseAsk: String { Strings.get("TerminalStopAndCloseAsk") }
+
+    /// No open sessions in {0}
+    public static var terminalEmptyTitle: String { Strings.get("TerminalEmptyTitle") }
+
+    /// New: Cmd+Shift+T, or point at a folder and press "+". Closed ones: search, Cmd+Shift+K.
+    public static var terminalEmptyBody: String { Strings.get("TerminalEmptyBody") }
+
+    /// 7 days
+    public static var dashScaleWeek: String { Strings.get("DashScaleWeek") }
+
+    /// 90 days
+    public static var dashScaleQuarter: String { Strings.get("DashScaleQuarter") }
+
+    /// Done in 7 days
+    public static var dashDoneWeek: String { Strings.get("DashDoneWeek") }
+
+    /// Shipped in 90 days
+    public static var dashShippedQuarter: String { Strings.get("DashShippedQuarter") }
+
+    /// {0} release
+    public static var dashReleasesOne: String { Strings.get("DashReleasesOne") }
+
+    /// {0} releases
+    public static var dashReleasesFew: String { Strings.get("DashReleasesFew") }
+
+    /// {0} releases
+    public static var dashReleasesMany: String { Strings.get("DashReleasesMany") }
+
+    /// {0} release
+    public static var dashShippedOne: String { Strings.get("DashShippedOne") }
+
+    /// {0} releases
+    public static var dashShippedFew: String { Strings.get("DashShippedFew") }
+
+    /// {0} releases
+    public static var dashShippedMany: String { Strings.get("DashShippedMany") }
+
+    /// ddd d
+    public static var dashDayFormat: String { Strings.get("DashDayFormat") }
+
+    /// MMMM d
+    public static var dashLongDateFormat: String { Strings.get("DashLongDateFormat") }
+
+    /// {0} · norm {1}
+    public static var dashDoneNorm: String { Strings.get("DashDoneNorm") }
+
+    /// {0} · releases {1}
+    public static var dashDoneShipped: String { Strings.get("DashDoneShipped") }
+
+    /// Spend: the session log is not kept yet.
+    public static var dashSpendNotKept: String { Strings.get("DashSpendNotKept") }
+
+    /// Decks in 7 days
+    public static var dashDecksWeek: String { Strings.get("DashDecksWeek") }
+
+    /// Decks in 90 days
+    public static var dashDecksQuarter: String { Strings.get("DashDecksQuarter") }
+
+    /// done
+    public static var dashColumnDone: String { Strings.get("DashColumnDone") }
+
+    /// spend
+    public static var dashColumnSpend: String { Strings.get("DashColumnSpend") }
+
+    /// Nothing was closed in this window.
+    public static var dashEmptyWindow: String { Strings.get("DashEmptyWindow") }
+
+    /// Waiting for you · {0}
+    public static var dashWaitingTitle: String { Strings.get("DashWaitingTitle") }
+
+    /// Waiting for you
+    public static var dashWaitingNone: String { Strings.get("DashWaitingNone") }
+
+    /// Nobody is waiting now.
+    public static var dashNobodyWaits: String { Strings.get("DashNobodyWaits") }
+
+    /// permission
+    public static var dashWaitPermission: String { Strings.get("DashWaitPermission") }
+
+    /// question
+    public static var dashWaitQuestion: String { Strings.get("DashWaitQuestion") }
+
+    /// your turn
+    public static var dashWaitYourTurn: String { Strings.get("DashWaitYourTurn") }
+
+    /// {0}h
+    public static var dashAgeHours: String { Strings.get("DashAgeHours") }
+
+    /// {0}d
+    public static var dashAgeDays: String { Strings.get("DashAgeDays") }
+
+    /// {0}, {1} · closed {2}
+    public static var dashDayClosed: String { Strings.get("DashDayClosed") }
+
+    /// No cards were closed on this day.
+    public static var dashEmptyDay: String { Strings.get("DashEmptyDay") }
+
+    /// Nothing was shipped this month.
+    public static var dashEmptyMonth: String { Strings.get("DashEmptyMonth") }
+
+    /// shipped {0}
+    public static var dashShippedOn: String { Strings.get("DashShippedOn") }
+
+    /// {0} in 7 days
+    public static var dashDeckWeek: String { Strings.get("DashDeckWeek") }
+
+    /// {0} in 90 days
+    public static var dashDeckQuarter: String { Strings.get("DashDeckQuarter") }
+
+    /// back
+    public static var dashKeyBack: String { Strings.get("DashKeyBack") }
+
+    /// forward
+    public static var dashKeyForward: String { Strings.get("DashKeyForward") }
+
+    /// Deck
+    public static var decksColumnDeck: String { Strings.get("DecksColumnDeck") }
+
+    /// now
+    public static var decksColumnNow: String { Strings.get("DecksColumnNow") }
+
+    /// {0} · areas {1}
+    public static var decksAreas: String { Strings.get("DecksAreas") }
+
+    /// Decks
+    public static var decksCount: String { Strings.get("DecksCount") }
+
+    /// Open
+    public static var decksOpen: String { Strings.get("DecksOpen") }
+
+    /// In work
+    public static var decksInWork: String { Strings.get("DecksInWork") }
+
+    /// {0} releases and goals
+    public static var decksInWorkValue: String { Strings.get("DecksInWorkValue") }
+
+    /// Shipped
+    public static var decksShipped: String { Strings.get("DecksShipped") }
+
+    /// area
+    public static var decksArea: String { Strings.get("DecksArea") }
+
+    /// product
+    public static var decksProduct: String { Strings.get("DecksProduct") }
+
+    /// Releases · {0}
+    public static var decksReleasesCount: String { Strings.get("DecksReleasesCount") }
+
+    /// Goals · {0}
+    public static var decksGoalsCount: String { Strings.get("DecksGoalsCount") }
+
+    /// No releases.
+    public static var decksNoReleases: String { Strings.get("DecksNoReleases") }
+
+    /// No goals.
+    public static var decksNoGoals: String { Strings.get("DecksNoGoals") }
+
+    /// Releases shipped: {0}.
+    public static var decksShippedCount: String { Strings.get("DecksShippedCount") }
+
+    /// Goals reached: {0}.
+    public static var decksReachedCount: String { Strings.get("DecksReachedCount") }
+
+    /// open deck
+    public static var decksKeyOpenDeck: String { Strings.get("DecksKeyOpenDeck") }
+
+    /// new deck
+    public static var decksKeyNewDeck: String { Strings.get("DecksKeyNewDeck") }
+
+    /// deck · {0}
+    public static var deckSubtitle: String { Strings.get("DeckSubtitle") }
+
+    /// Goals
+    public static var deckGoals: String { Strings.get("DeckGoals") }
+
+    /// Releases
+    public static var deckReleases: String { Strings.get("DeckReleases") }
+
+    /// Shipped {0}: {1}.
+    public static var deckShippedList: String { Strings.get("DeckShippedList") }
+
+    /// Reached {0}: {1}.
+    public static var deckReachedList: String { Strings.get("DeckReachedList") }
+
+    /// later
+    public static var deckLater: String { Strings.get("DeckLater") }
+
+    /// new card
+    public static var deckKeyNewCard: String { Strings.get("DeckKeyNewCard") }
+
+    /// edit
+    public static var deckKeyEdit: String { Strings.get("DeckKeyEdit") }
+
+    /// to decks
+    public static var deckKeyBack: String { Strings.get("DeckKeyBack") }
+
+    /// {0} found
+    public static var searchFound: String { Strings.get("SearchFound") }
+
+    /// Found {0}
+    public static var searchFoundTitle: String { Strings.get("SearchFoundTitle") }
+
+    /// {0} recent and archived
+    public static var searchRecent: String { Strings.get("SearchRecent") }
+
+    /// all
+    public static var searchFilterAll: String { Strings.get("SearchFilterAll") }
+
+    /// Conversations
+    public static var searchConversations: String { Strings.get("SearchConversations") }
+
+    /// Releases
+    public static var searchReleases: String { Strings.get("SearchReleases") }
+
+    /// Cards
+    public static var searchCards: String { Strings.get("SearchCards") }
+
+    /// Archive
+    public static var searchArchive: String { Strings.get("SearchArchive") }
+
+    /// Nothing found in the conversations, releases and cards of both environments or in the arc...
+    public static var searchNothing: String { Strings.get("SearchNothing") }
+
+    /// Nothing found in the conversations, releases, cards or the archive.
+    public static var searchNothingOne: String { Strings.get("SearchNothingOne") }
+
+    /// and {0} more
+    public static var searchMore: String { Strings.get("SearchMore") }
+
+    /// {0} · archive
+    public static var searchArchivedHead: String { Strings.get("SearchArchivedHead") }
+
+    /// Archived
+    public static var searchRemoved: String { Strings.get("SearchRemoved") }
+
+    /// Column
+    public static var searchColumn: String { Strings.get("SearchColumn") }
+
+    /// Comments
+    public static var searchComments: String { Strings.get("SearchComments") }
+
+    /// Checklist · {0} of {1}
+    public static var searchChecklist: String { Strings.get("SearchChecklist") }
+
+    /// Last comment · {0}
+    public static var searchLastComment: String { Strings.get("SearchLastComment") }
+
+    /// Status
+    public static var searchStatus: String { Strings.get("SearchStatus") }
+
+    /// {0} · release · {1}
+    public static var searchReleaseHead: String { Strings.get("SearchReleaseHead") }
+
+    /// {0} · goal · {1}
+    public static var searchGoalHead: String { Strings.get("SearchGoalHead") }
+
+    /// later
+    public static var searchLater: String { Strings.get("SearchLater") }
+
+    /// {0} · {1} · conversation
+    public static var searchConversationHead: String { Strings.get("SearchConversationHead") }
+
+    /// Last
+    public static var searchLast: String { Strings.get("SearchLast") }
+
+    /// State
+    public static var searchState: String { Strings.get("SearchState") }
+
+    /// From
+    public static var searchStarted: String { Strings.get("SearchStarted") }
+
+    /// First message
+    public static var searchFirstMessage: String { Strings.get("SearchFirstMessage") }
+
+    /// Enter opens the conversation in its environment and goes on with it.
+    public static var searchContinue: String { Strings.get("SearchContinue") }
+
+    /// Back in “{0}” of {1}, where it was before the archive, at {2}.
+    public static var searchReturned: String { Strings.get("SearchReturned") }
+
+    /// Back in “{0}”, where it was before the archive, at {1}.
+    public static var searchReturnedNoDeck: String { Strings.get("SearchReturnedNoDeck") }
+
+    /// The card {0} and its {1} can't come back.
+    public static var searchDelete: String { Strings.get("SearchDelete") }
+
+    /// The card {0} can't come back.
+    public static var searchDeleteBare: String { Strings.get("SearchDeleteBare") }
+
+    /// {0} comment
+    public static var searchCommentsOne: String { Strings.get("SearchCommentsOne") }
+
+    /// {0} comments
+    public static var searchCommentsFew: String { Strings.get("SearchCommentsFew") }
+
+    /// {0} comments
+    public static var searchCommentsMany: String { Strings.get("SearchCommentsMany") }
+
+    /// {1} {0}
+    public static var searchRowDate: String { Strings.get("SearchRowDate") }
+
+    /// MMMM d
+    public static var searchDayFormat: String { Strings.get("SearchDayFormat") }
+
+    /// select
+    public static var searchKeyPick: String { Strings.get("SearchKeyPick") }
+
+    /// group
+    public static var searchKeyGroup: String { Strings.get("SearchKeyGroup") }
+
+    /// back
+    public static var searchKeyBack: String { Strings.get("SearchKeyBack") }
+
+    /// return
+    public static var searchKeyRestore: String { Strings.get("SearchKeyRestore") }
+
+    /// “{0}”
+    public static var searchQuoted: String { Strings.get("SearchQuoted") }
+
+    /// new release
+    public static var keysNewRelease: String { Strings.get("KeysNewRelease") }
+
+    /// new goal
+    public static var keysNewGoal: String { Strings.get("KeysNewGoal") }
+
+    /// comment
+    public static var keysComment: String { Strings.get("KeysComment") }
 }

@@ -888,7 +888,7 @@ struct SharedCaseTests {
         for row in SpecCases.json("terminal-sessions")["scenarios"]?.arrayValue ?? [] {
             let described = Self.sessionsDescribed(row)
 
-            for part in ["saved", "groups", "toOpen"] {
+            for part in ["saved", "groups", "toOpen"] where row[part] != nil {
                 #expect(
                     described[part] == row[part],
                     "\(row["name"]?.stringValue ?? ""), \(part): \(described[part]?.toJsonString(escaping: .relaxed) ?? "")")
@@ -938,7 +938,7 @@ struct SharedCaseTests {
         let environment = row["environment"]?.stringValue ?? ""
         return node([
             ("saved", JsonNode.parse(sessions.toJson()) ?? .null),
-            ("groups", .array(sessions.groups(environment).map { group in
+            ("groups", .array(sessions.groups(environment, pinned: row["pinned"]?.stringValue, bound: strings(row["bound"])).map { group in
                 node([
                     ("folder", .string(group.folder)), ("name", .string(group.name)),
                     ("sessions", .array(group.sessions.map { .string($0.name) })),
@@ -1048,6 +1048,67 @@ struct SharedCaseTests {
             let state = states.first { String(describing: $0) == parts[0].stringValue }
             #expect(state.map(SessionRows.quiet) == parts[1].boolValue, "\(row.toJsonString(escaping: .relaxed))")
         }
+
+        for row in cases["first"]?.arrayValue ?? [] {
+            let opens = TerminalWindowModel.opensOnDashboard(
+                running: Int(row["running"]?.int64Value ?? -1), office: row["office"]?.boolValue ?? false,
+                placeAsked: row["asked"]?.boolValue ?? false)
+            #expect(opens == row["dashboard"]?.boolValue, "\(row.toJsonString(escaping: .relaxed))")
+        }
+    }
+
+    @Test
+    func everyRowHasTheSameSignAndTime() {
+        let cases = SpecCases.json("terminal-window")
+        let states: [RowState] = [.working, .waiting, .done, .read, .asleep, .stopped]
+
+        func rowOf(_ parts: [JsonNode], since: Int64 = 0) -> SessionRow {
+            var row = SessionRow(
+                id: "r", name: "row", state: states.first { String(describing: $0) == parts[0].stringValue } ?? .read,
+                line: "", lastUsed: 0)
+            row.asks = parts[1].boolValue ?? false
+            row.since = since
+            return row
+        }
+
+        for row in cases["signs"]?.arrayValue ?? [] {
+            let parts = row.arrayValue ?? []
+            #expect(SessionRows.sign(rowOf(parts))?.rawValue == parts[2].stringValue, "\(row.toJsonString(escaping: .relaxed))")
+        }
+
+        for row in cases["times"]?.arrayValue ?? [] {
+            let parts = row.arrayValue ?? []
+            let time = SessionRows.time(rowOf(parts, since: parts[2].int64Value ?? 0), now: parts[3].int64Value ?? 0)
+            #expect(time?.unit.rawValue == parts[4].stringValue, "\(row.toJsonString(escaping: .relaxed))")
+            #expect(Int64(time?.count ?? 0) == parts[5].int64Value, "\(row.toJsonString(escaping: .relaxed))")
+        }
+    }
+
+    @Test
+    func everyKeysLineOfTheSessionsHasTheSamePairs() {
+        let cases = SpecCases.json("terminal-window")
+
+        func pairs(_ keys: [SessionKey]) -> JsonNode {
+            .array(keys.map { key in
+                .array([
+                    .string(key.action.rawValue),
+                    key.pair.holds ? .null : .string(key.pair.key.replacingOccurrences(of: "Cmd+", with: "")),
+                    .string(key.pair.tone.rawValue),
+                ])
+            })
+        }
+
+        for row in cases["keys"]?.arrayValue ?? [] {
+            let mode = ListMode.allCases.first { $0.rawValue.lowercased() == row["mode"]?.stringValue?.lowercased() } ?? .browse
+            let keys = SessionKeys.of(
+                mode, hasSession: row["hasSession"]?.boolValue ?? false, folded: row["folded"]?.boolValue ?? false)
+            #expect(pairs(keys) == row["pairs"], "\(row.toJsonString(escaping: .relaxed))")
+        }
+
+        for row in cases["inputKeys"]?.arrayValue ?? [] {
+            let keys = SessionKeys.input(row["kind"]?.stringValue == "shell" ? .shell : .claude)
+            #expect(pairs(keys) == row["pairs"], "\(row.toJsonString(escaping: .relaxed))")
+        }
     }
 
     @Test
@@ -1105,11 +1166,15 @@ struct SharedCaseTests {
         var steps: [JsonNode] = []
 
         func note() {
-            steps.append(node([
+            var pairs: [(String, JsonNode)] = [
                 ("environment", .string(window.environment)),
                 ("session", text(window.session(sessions)?.id)),
                 ("view", .string(String(describing: window.view(sessions)))),
-            ]))
+            ]
+            if window.listFolded {
+                pairs.append(("folded", .bool(true)))
+            }
+            steps.append(node(pairs))
         }
 
         note()
@@ -1120,6 +1185,7 @@ struct SharedCaseTests {
             case "environment": window = window.toEnvironment(what, sessions)
             case "session": window = window.toSession(what, sessions)
             case "next": window = window.toNeighbour(Int(what) ?? 0, sessions)
+            case "fold": window = window.toggledList()
             default:
                 sessions = sessions.close(what)
                 window = window.after(sessions)

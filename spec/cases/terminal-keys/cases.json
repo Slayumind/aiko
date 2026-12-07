@@ -1,5 +1,5 @@
 {
-  "about": "What Ctrl and a key do in the terminal window (TerminalKeys). The state is the window when the key comes; a missing field is false.",
+  "about": "What Ctrl and a key do in the terminal window (TerminalKeys). The state is the window when the key comes; a missing field is false. plain: a key without Ctrl that the window takes before the program (TerminalKeys.Plain), only F2.",
   "keys": [
     { "key": "Comma", "shift": false, "state": {}, "action": "ToggleSettings" },
     { "key": "Comma", "shift": false, "state": { "settingsOpen": true }, "action": "ToggleSettings" },
@@ -24,11 +24,23 @@
     { "key": "K", "shift": true, "state": {}, "action": "Palette" },
     { "key": "F", "shift": true, "state": {}, "action": "Find" },
     { "key": "B", "shift": true, "state": {}, "action": "None" },
-    { "key": "B", "shift": false, "state": {}, "action": "None" },
+    { "key": "B", "shift": false, "state": {}, "action": "ToggleList" },
+    { "key": "B", "shift": false, "state": { "inTerminal": true, "claudeSession": true }, "action": "ToggleList" },
+    { "key": "B", "shift": false, "state": { "settingsOpen": true }, "action": "None" },
+    { "key": "W", "shift": true, "state": {}, "action": "CloseSession" },
+    { "key": "W", "shift": false, "state": {}, "action": "None" },
+    { "key": "W", "shift": true, "state": { "settingsOpen": true }, "action": "None" },
     { "key": "Tab", "shift": false, "state": {}, "action": "NextSession" },
     { "key": "Tab", "shift": true, "state": {}, "action": "PreviousSession" },
     { "key": "Space", "shift": true, "state": {}, "action": "Voice" },
     { "key": "Space", "shift": false, "state": {}, "action": "None" },
     { "key": "K", "shift": true, "state": { "settingsOpen": true }, "action": "None" }
+  ],
+  "plain": [
+    { "key": "F2", "state": {}, "action": "Rename" },
+    { "key": "F2", "state": { "inTerminal": true }, "action": "Rename" },
+    { "key": "F2", "state": { "settingsOpen": true }, "action": "None" },
+    { "key": "F3", "state": {}, "action": "None" },
+    { "key": "Enter", "state": {}, "action": "None" }
   ]
 }

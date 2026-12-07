@@ -6,6 +6,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using Aiko.Core;
 using Aiko.Core.Office;
+using Aiko.Core.Series;
 using Aiko.Shared;
 
 namespace Aiko.App;
@@ -124,16 +125,10 @@ public partial class EnvironmentPage
             OfficeBlock.Children.Add(CopyList(backups));
         }
 
-        var restore = new Button
-        {
-            Style = (Style)FindResource("SmallButton"),
-            Margin = new Thickness(0, 8, 0, 0),
-            IsEnabled = _picked is not null,
-            ToolTip = Strings.OfficeSettingsRestoreTip,
-            Content = RestoreFace(_picked is not null),
-        };
-        ToolTipService.SetShowOnDisabled(restore, true);
-        restore.Click += (_, _) => RestorePicked();
+        var restore = Keys.Pair(SettingsKeys.Restore(_picked is not null), Key.R, RestorePicked);
+        restore.ToolTip = Strings.OfficeSettingsRestoreTip;
+        restore.HorizontalAlignment = HorizontalAlignment.Right;
+        restore.Margin = new Thickness(0, 8, 0, 0);
         OfficeBlock.Children.Add(restore);
 
         var archive = Hint(string.Format(Strings.OfficeSettingsArchive, OfficeLook.Cards(_office.Archive.Cards.Count)));
@@ -346,16 +341,6 @@ public partial class EnvironmentPage
 
         Fill();
         ShowNote(restored ? string.Format(Strings.OfficeSettingsRestored, label) : Strings.OfficeBusy);
-    }
-
-    private StackPanel RestoreFace(bool enabled)
-    {
-        var face = new StackPanel { Orientation = Orientation.Horizontal };
-        var icon = Glyph.Draw("rotate-left", GlyphSize.Small, enabled ? "Ink" : "QuietText");
-        icon.Margin = new Thickness(0, 0, 8, 0);
-        face.Children.Add(icon);
-        face.Children.Add(new TextBlock { Text = Strings.OfficeSettingsRestore, VerticalAlignment = VerticalAlignment.Center, Foreground = Tokens.Brush(enabled ? "Ink" : "QuietText") });
-        return face;
     }
 
     /// A label of the block in the style of the labels beside it: no tone of its own.

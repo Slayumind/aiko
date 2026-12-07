@@ -1,0 +1,110 @@
+{
+  "comment": "The Plan (D-549, D-551): the boards of the day and the month scale of two Offices, the selection and the moves. offices are as office.json writes them (a card without created or title gets a fixed one). A board names its deck order (the biggest deck first, a tie in the order the decks first come, the cards without a deck, \"\", last) and per column its rows as environment:number grouped by deck, its count, done, norm (null without one), over, and its bar as [group or null for a free place, width, step]. A release from a month that is over stands in this month, a shipped one is not there. must: the rows of cards marked must and not done. lit: which rows stay bright for a selection (pick: card:env:n, release:env:n, deck:CODE, column:i, or null). newIn: the deck a new release from the month scale goes to for a selection (null: chosen in its window). rescale: the selection after the day scale turns to the month. before: where a row of an environment lands when let go above a row of a column of the day board. moves: a drag into a column, and what the card or release has then.",
+  "today": "2026-12-07",
+  "offices": [
+    {
+      "environment": "Aiko",
+      "office": {
+        "dailyNorm": 3,
+        "decks": [
+          { "code": "SL", "name": "Slayumind" },
+          { "code": "ADMIN", "name": "Family", "kind": "Area" }
+        ],
+        "cards": [
+          { "number": 1, "deck": "SL", "status": "Done", "release": 10, "description": "- [x] one\n- [x] two", "focus": { "list": "Today", "order": 1, "must": true } },
+          { "number": 2, "deck": "SL", "status": "Todo", "release": 10, "focus": { "list": "Today", "order": 0, "must": true } },
+          { "number": 3, "status": "Todo", "focus": { "list": "Today", "order": 2 } },
+          { "number": 4, "deck": "ADMIN", "status": "Todo", "release": 11, "focus": { "list": "Week", "order": 0 } },
+          { "number": 5, "deck": "SL", "status": "Todo", "blocks": [2] }
+        ],
+        "releases": [
+          { "number": 10, "deck": "SL", "name": "Small Fixes", "month": "2026-11", "criteria": [ { "id": 1, "text": "a", "done": true }, { "id": 2, "text": "b" } ] },
+          { "number": 11, "deck": "ADMIN", "name": "Roots", "month": "2027-01", "criteria": [ { "id": 1, "text": "a" } ] },
+          { "number": 12, "deck": "SL", "name": "Layers" },
+          { "number": 13, "deck": "SL", "name": "Shipped", "month": "2026-12", "shippedAt": "2026-12-01T10:00:00+01:00" }
+        ]
+      }
+    },
+    {
+      "environment": "Work",
+      "office": {
+        "dailyNorm": 2,
+        "decks": [ { "code": "GPA", "name": "Garden Planner App" } ],
+        "cards": [
+          { "number": 1, "deck": "GPA", "status": "Todo", "focus": { "list": "Today", "order": 0 } },
+          { "number": 2, "deck": "GPA", "status": "Todo", "release": 1, "focus": { "list": "Tomorrow", "order": 0 } }
+        ],
+        "releases": [
+          { "number": 1, "deck": "GPA", "name": "Engine", "month": "2026-12", "criteria": [ { "id": 1, "text": "a", "done": true }, { "id": 2, "text": "b", "done": true }, { "id": 3, "text": "c", "done": true }, { "id": 4, "text": "d" } ] }
+        ]
+      }
+    }
+  ],
+  "day": {
+    "decks": ["SL", "GPA", "ADMIN", ""],
+    "norm": 5,
+    "taken": 4,
+    "done": 1,
+    "free": 1,
+    "loads": [["Aiko", 3, 3], ["Work", 1, 2]],
+    "deckLines": [["SL", 2, 2], ["GPA", 1, 2], ["ADMIN", 0, 1], ["", 1, 1]],
+    "signs": { "Aiko:1": "Done", "Aiko:2": "Blocked", "Aiko:3": "Open" },
+    "must": ["Aiko:2"],
+    "columns": [
+      { "rows": ["Aiko:2", "Aiko:1", "Work:1", "Aiko:3"], "count": 4, "done": 1, "norm": 5, "over": false, "bar": [["SL", 1, 0], ["SL", 1, 4], ["GPA", 1, 0], ["", 1, 0], [null, 1, 0]] },
+      { "rows": ["Work:2"], "count": 1, "done": 0, "norm": 5, "over": false, "bar": [["GPA", 1, 0], [null, 1, 0], [null, 1, 0], [null, 1, 0], [null, 1, 0]] },
+      { "rows": ["Aiko:4"], "count": 1, "done": 0, "norm": null, "over": false, "bar": [["ADMIN", 1, 0]] }
+    ]
+  },
+  "month": {
+    "decks": ["SL", "ADMIN", "GPA"],
+    "releases": 2,
+    "goals": 0,
+    "ticked": 4,
+    "criteria": 6,
+    "goalRows": ["Aiko:11"],
+    "columns": [
+      { "rows": ["Aiko:10", "Work:1"], "count": 2, "done": 0, "norm": null, "over": false, "bar": [["SL", 1, 2], ["GPA", 1, 3]] },
+      { "rows": ["Aiko:11"], "count": 1, "done": 0, "norm": null, "over": false, "bar": [["ADMIN", 1, 0]] },
+      { "rows": ["Aiko:12"], "count": 1, "done": 0, "norm": null, "over": false, "bar": [["SL", 1, 0]] }
+    ]
+  },
+  "lit": [
+    { "scale": "Day", "pick": null, "rows": ["Aiko:2", "Aiko:1", "Work:1", "Aiko:3", "Work:2", "Aiko:4"] },
+    { "scale": "Day", "pick": "card:Aiko:1", "rows": ["Aiko:1"] },
+    { "scale": "Day", "pick": "release:Aiko:10", "rows": ["Aiko:2", "Aiko:1"] },
+    { "scale": "Day", "pick": "deck:SL", "rows": ["Aiko:2", "Aiko:1"] },
+    { "scale": "Day", "pick": "column:1", "rows": ["Work:2"] },
+    { "scale": "Month", "pick": "release:Work:1", "rows": ["Work:1"] },
+    { "scale": "Month", "pick": "deck:ADMIN", "rows": ["Aiko:11"] },
+    { "scale": "Month", "pick": "card:Aiko:1", "rows": [] }
+  ],
+  "newIn": [
+    ["release:Aiko:10", "SL"],
+    ["release:Work:1", "GPA"],
+    ["deck:ADMIN", "ADMIN"],
+    ["column:0", null],
+    [null, null]
+  ],
+  "rescale": [
+    ["card:Aiko:1", "release:Aiko:10"],
+    ["card:Aiko:3", null],
+    ["column:0", null],
+    ["deck:GPA", "deck:GPA"],
+    ["release:Work:1", "release:Work:1"],
+    [null, null]
+  ],
+  "before": [
+    { "moved": "Work:2", "column": 0, "letGo": "Aiko:1", "before": 1 },
+    { "moved": "Aiko:4", "column": 0, "letGo": "Aiko:2", "before": 2 },
+    { "moved": "Aiko:4", "column": 0, "letGo": "Work:1", "before": 3 },
+    { "moved": "Aiko:2", "column": 0, "letGo": "Aiko:2", "before": 1 },
+    { "moved": "Aiko:4", "column": 0, "letGo": null, "before": null }
+  ],
+  "moves": [
+    { "environment": "Aiko", "scale": "Day", "number": 4, "column": 0, "focus": "Today", "month": null },
+    { "environment": "Work", "scale": "Day", "number": 2, "column": 2, "focus": "Week", "month": null },
+    { "environment": "Aiko", "scale": "Month", "number": 12, "column": 1, "focus": null, "month": "2027-01" },
+    { "environment": "Aiko", "scale": "Month", "number": 11, "column": 2, "focus": null, "month": null }
+  ]
+}

@@ -312,3 +312,58 @@ sealed class OfficeNewDeckPanel : FloatingPanel
         button.MouseLeave += (_, _) => App.Hover.Fade(light, on: false);
     }
 }
+
+/// The layer of the deck panel over a screen: the register opens it for a new deck (N), a deck for
+/// its edit (E). A click beside the panel closes it, as a menu does; the focus goes back to the scene.
+sealed class DeckPanelLayer
+{
+    private readonly Grid _over = new() { Background = Brushes.Transparent, Visibility = Visibility.Collapsed };
+    private readonly OfficeScene _scene;
+    private OfficeNewDeckPanel? _panel;
+
+    /// host: the screen; the layer goes over all of it.
+    public DeckPanelLayer(Panel host, OfficeScene scene)
+    {
+        _scene = scene;
+        host.Children.Add(_over);
+        _over.MouseDown += (_, e) =>
+        {
+            if (e.OriginalSource == _over)
+            {
+                Close();
+            }
+        };
+    }
+
+    public bool IsOpen => _panel is not null;
+
+    /// Opens this panel, or brings the focus back to the open one.
+    public void Open(OfficeNewDeckPanel panel)
+    {
+        if (_panel is not null)
+        {
+            _panel.FocusName();
+            return;
+        }
+
+        _panel = panel;
+        _panel.Closed += Close;
+        _over.Children.Add(_panel);
+        _over.Visibility = Visibility.Visible;
+        Motion.Appear(_panel);
+        _panel.FocusName();
+    }
+
+    private void Close()
+    {
+        if (_panel is null)
+        {
+            return;
+        }
+
+        _over.Children.Clear();
+        _over.Visibility = Visibility.Collapsed;
+        _panel = null;
+        _scene.Focus();
+    }
+}

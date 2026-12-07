@@ -52,6 +52,17 @@ static class TerminalRenameCheck
             Check("the field has the keys or the change ended", panel.RenameFieldFocusedForCheck || !panel.RenamingForCheck);
             PressAway(panel);
 
+            // A second F2 while a name changes keeps the change going: the half name is not saved.
+            var renamed = 0;
+            panel.RowRenamed += (_, _) => renamed++;
+            panel.StartRename();
+            await Task.Delay(300);
+            panel.TypeInRenameForCheck("Rep");
+            panel.StartRename();
+            await Task.Delay(300);
+            Check("a second F2 during a change saves nothing", panel.RenamingForCheck && renamed == 0);
+            PressAway(panel);
+
             // Another environment while a name changes: its list comes.
             panel.StartRenameForCheck();
             panel.Show(View("Aiko"));

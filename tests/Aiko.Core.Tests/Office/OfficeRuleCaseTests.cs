@@ -197,14 +197,14 @@ public class OfficeRuleCaseTests
         _ => actual is { } same && same.ValueKind == expected.ValueKind && same.ToString() == expected.ToString(),
     };
 
-    private static OfficeData ReadOffice(JsonElement office)
+    internal static OfficeData ReadOffice(JsonElement office)
     {
         var read = OfficeFile.ReadOffice(WithCardDefaults(office).ToJsonString());
         Assert.False(read.Spoiled);
         return read.Value;
     }
 
-    private static OfficeArchive ReadArchive(JsonElement cards)
+    internal static OfficeArchive ReadArchive(JsonElement cards)
     {
         var read = OfficeFile.ReadArchive(WithCardDefaults(new JsonObject { ["cards"] = JsonNode.Parse(cards.GetRawText()) }).ToJsonString());
         Assert.False(read.Spoiled);

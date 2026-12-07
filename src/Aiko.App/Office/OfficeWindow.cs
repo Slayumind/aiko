@@ -16,6 +16,13 @@ interface IOfficePage
 
     /// Closes the question over the page, if one is open.
     bool CloseQuestion();
+
+    /// A key went down in the window: true when the page did something with it. typing: a field
+    /// that takes text has the keyboard.
+    bool PressKey(Key key, ModifierKeys modifiers, bool repeat, bool typing);
+
+    /// A key went up, for a hold of Enter.
+    void ReleaseKey(Key key);
 }
 
 /// The window of one card or one release: a document in one column (D-479, D-481, D-515). It
@@ -38,7 +45,7 @@ sealed class OfficeWindow : Window
     {
         Owner = owner;
         Width = 640;
-        Height = 680;
+        Height = 560;
         MinWidth = 420;
         MinHeight = 320;
         ShowInTaskbar = false;
@@ -47,7 +54,7 @@ sealed class OfficeWindow : Window
         UseLayoutRounding = true;
         WindowChrome.SetWindowChrome(this, new WindowChrome
         {
-            CaptionHeight = OfficeCardPage.BarHeight,
+            CaptionHeight = OfficeDocumentPage.BarHeight,
             ResizeBorderThickness = new Thickness(6),
             GlassFrameThickness = new Thickness(0),
             UseAeroCaptionButtons = false,
@@ -90,8 +97,11 @@ sealed class OfficeWindow : Window
         };
 
         // Esc closes the question first; a field that takes Esc back for its own text keeps it;
-        // otherwise Esc closes the window.
-        PreviewKeyDown += (_, e) => e.Handled = e.Key == Key.Escape && _page.CloseQuestion();
+        // otherwise Esc closes the window. The other keys of the keys line go to the page.
+        PreviewKeyDown += (_, e) => e.Handled = e.Key == Key.Escape
+            ? _page.CloseQuestion()
+            : _page.PressKey(e.Key, Keyboard.Modifiers, e.IsRepeat, Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase);
+        PreviewKeyUp += (_, e) => _page.ReleaseKey(e.Key);
         KeyDown += (_, e) =>
         {
             if (e.Key == Key.Escape && !e.Handled)

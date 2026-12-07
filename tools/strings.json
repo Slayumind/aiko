@@ -1968,8 +1968,8 @@
   [
     "AikoOnWhat",
     [
-      "Where Aiko is on, she reads each message you send to keep her memory fresh, and adds one line to that environment's settings.json: a permission for her two memory tools. Turning her off does not erase the memory.",
-      "Там, где Aiko включена, она читает каждое твоё сообщение, чтобы память не устаревала, и добавляет в settings.json этой среды одну строку: разрешение на два своих инструмента памяти. Выключение память не стирает."
+      "The memory updates right in your sessions: Aiko reads your messages in your own Claude Code account, so it takes a little of your limit. In this environment's settings.json she adds one line: a permission for her two memory tools. Turning her off does not erase the memory.",
+      "Память обновляется прямо в твоих сессиях: Aiko читает твои сообщения в твоём же аккаунте Claude Code, поэтому на это уходит немного лимита. В settings.json этой среды она добавляет одну строку — разрешение на два своих инструмента памяти. Выключение память не стирает."
     ]
   ],
   [
@@ -3714,8 +3714,8 @@
   [
     "OfficeDecksEmpty",
     [
-      "No decks yet. Make the first one with + above, or ask the agent in a session.",
-      "Колод пока нет. Заведи первую через «+» наверху или попроси агента в сессии."
+      "No decks yet. Make the first one with N, or ask the agent in a session.",
+      "Колод пока нет. Заведи первую клавишей N или попроси агента в сессии."
     ]
   ],
   [
@@ -4195,31 +4195,10 @@
     ]
   ],
   [
-    "OfficeFocusGroup",
-    [
-      "{0} of {1} · norm {2}",
-      "{0} из {1} · норма {2}"
-    ]
-  ],
-  [
     "OfficeMust",
     [
       "must",
       "обязательно"
-    ]
-  ],
-  [
-    "OfficeMustOn",
-    [
-      "Mark as must",
-      "Отметить «обязательно»"
-    ]
-  ],
-  [
-    "OfficeMustOff",
-    [
-      "Take off must",
-      "Снять «обязательно»"
     ]
   ],
   [
@@ -4997,6 +4976,1854 @@
     [
       "today, {0}",
       "сегодня, {0}"
+    ]
+  ],
+  [
+    "OfficePlan",
+    [
+      "Plan",
+      "План"
+    ]
+  ],
+  [
+    "OfficeDashboard",
+    [
+      "Dashboard",
+      "Дашборд"
+    ]
+  ],
+  [
+    "OfficeSearchTip",
+    [
+      "Search · /",
+      "Поиск · /"
+    ]
+  ],
+  [
+    "KeysSearch",
+    [
+      "search",
+      "поиск"
+    ]
+  ],
+  [
+    "KeysCancel",
+    [
+      "cancel",
+      "отмена"
+    ]
+  ],
+  [
+    "KeysDelete",
+    [
+      "delete",
+      "удалить"
+    ]
+  ],
+  [
+    "KeysDeleteForever",
+    [
+      "delete forever",
+      "удалить навсегда"
+    ]
+  ],
+  [
+    "KeysClose",
+    [
+      "close",
+      "закрыть"
+    ]
+  ],
+  [
+    "KeysHold",
+    [
+      "{0} 2s",
+      "{0} 2с"
+    ]
+  ],
+  [
+    "KeysMore",
+    [
+      "{0} · {1} more",
+      "{0} · ещё {1}"
+    ]
+  ],
+  [
+    "HoldStripCaption",
+    [
+      "Delete forever",
+      "Удалить навсегда"
+    ]
+  ],
+  [
+    "SignYourTurn",
+    [
+      "waits for you",
+      "ждёт тебя"
+    ]
+  ],
+  [
+    "SignPermission",
+    [
+      "waits for permission",
+      "ждёт разрешения"
+    ]
+  ],
+  [
+    "SignQuestion",
+    [
+      "the agent asks",
+      "агент задал вопрос"
+    ]
+  ],
+  [
+    "SignNotAccepted",
+    [
+      "not accepted by the judge",
+      "не принят судьёй"
+    ]
+  ],
+  [
+    "SignBlocked",
+    [
+      "blocked",
+      "заблокирована"
+    ]
+  ],
+  [
+    "SignOpen",
+    [
+      "open",
+      "открыто"
+    ]
+  ],
+  [
+    "SignDone",
+    [
+      "done",
+      "сделано"
+    ]
+  ],
+  [
+    "PlanTakenForWeek",
+    [
+      "Taken for the week",
+      "Взято на неделю"
+    ]
+  ],
+  [
+    "PlanBothEnvironments",
+    [
+      "both environments",
+      "обе среды"
+    ]
+  ],
+  [
+    "PlanReleasesAndGoals",
+    [
+      "Releases and goals",
+      "Релизы и цели"
+    ]
+  ],
+  [
+    "PlanMonthAndOn",
+    [
+      "{0} and later",
+      "{0} и дальше"
+    ]
+  ],
+  [
+    "PlanScaleDay",
+    [
+      "day",
+      "день"
+    ]
+  ],
+  [
+    "PlanScaleMonth",
+    [
+      "month",
+      "месяц"
+    ]
+  ],
+  [
+    "PlanMonthNow",
+    [
+      "{0} · now",
+      "{0} · идёт"
+    ]
+  ],
+  [
+    "PlanCountOf",
+    [
+      "{0} of {1}",
+      "{0} из {1}"
+    ]
+  ],
+  [
+    "PlanEmptyDay",
+    [
+      "Empty. Drag a card here.",
+      "Пусто. Перетащи сюда карточку."
+    ]
+  ],
+  [
+    "PlanEmptyMonth",
+    [
+      "Empty. Drag a release here.",
+      "Пусто. Перетащи сюда релиз."
+    ]
+  ],
+  [
+    "PlanEmptyColumn",
+    [
+      "Empty. Drag a row here from another column.",
+      "Пусто. Перетащи сюда строку из другой колонки."
+    ]
+  ],
+  [
+    "PlanGoalMeta",
+    [
+      "goal · {0}",
+      "цель · {0}"
+    ]
+  ],
+  [
+    "PlanTodayDate",
+    [
+      "Today, {0}",
+      "Сегодня, {0}"
+    ]
+  ],
+  [
+    "PlanDateFormat",
+    [
+      "ddd, MMMM d",
+      "ddd d MMMM"
+    ]
+  ],
+  [
+    "PlanTaken",
+    [
+      "Taken",
+      "Взято"
+    ]
+  ],
+  [
+    "PlanDone",
+    [
+      "Done",
+      "Сделано"
+    ]
+  ],
+  [
+    "PlanFree",
+    [
+      "Free",
+      "Свободно"
+    ]
+  ],
+  [
+    "PlanDecks",
+    [
+      "Decks",
+      "Колоды"
+    ]
+  ],
+  [
+    "PlanColumnToday",
+    [
+      "today",
+      "сегодня"
+    ]
+  ],
+  [
+    "PlanColumnWeek",
+    [
+      "week",
+      "неделя"
+    ]
+  ],
+  [
+    "PlanColumnMonth",
+    [
+      "month",
+      "месяц"
+    ]
+  ],
+  [
+    "PlanColumnAll",
+    [
+      "all",
+      "всего"
+    ]
+  ],
+  [
+    "PlanOther",
+    [
+      "Other",
+      "Другое"
+    ]
+  ],
+  [
+    "PlanReleases",
+    [
+      "Releases",
+      "Релизов"
+    ]
+  ],
+  [
+    "PlanGoalsCount",
+    [
+      "{0} · goals {1}",
+      "{0} · целей {1}"
+    ]
+  ],
+  [
+    "PlanCriteria",
+    [
+      "Criteria",
+      "Критерии"
+    ]
+  ],
+  [
+    "PlanCards",
+    [
+      "Cards",
+      "Карточки"
+    ]
+  ],
+  [
+    "PlanNoChecklist",
+    [
+      "The card has no checklist.",
+      "У карточки нет чек-листа."
+    ]
+  ],
+  [
+    "PlanRelease",
+    [
+      "release",
+      "релиз"
+    ]
+  ],
+  [
+    "PlanGoal",
+    [
+      "goal",
+      "цель"
+    ]
+  ],
+  [
+    "PlanInWeek",
+    [
+      "In the week's plan · {0}",
+      "В плане на неделю · {0}"
+    ]
+  ],
+  [
+    "PlanDeckWeek",
+    [
+      "{0} · week",
+      "{0} · неделя"
+    ]
+  ],
+  [
+    "PlanDeckMonths",
+    [
+      "{0} · by month",
+      "{0} · по месяцам"
+    ]
+  ],
+  [
+    "PlanKeyScale",
+    [
+      "scale",
+      "масштаб"
+    ]
+  ],
+  [
+    "PlanKeyOpen",
+    [
+      "open",
+      "открыть"
+    ]
+  ],
+  [
+    "PlanKeyClear",
+    [
+      "clear",
+      "снять выбор"
+    ]
+  ],
+  [
+    "SettingsKeysClose",
+    [
+      "close settings",
+      "закрыть настройки"
+    ]
+  ],
+  [
+    "SettingsKeyCheckUpdates",
+    [
+      "check for updates",
+      "проверить обновления"
+    ]
+  ],
+  [
+    "SettingsKeyInstall",
+    [
+      "install {0}",
+      "установить {0}"
+    ]
+  ],
+  [
+    "SettingsKeyRestartAiko",
+    [
+      "restart Aiko",
+      "перезапустить Aiko"
+    ]
+  ],
+  [
+    "SettingsKeyDownloadPage",
+    [
+      "open download page",
+      "открыть страницу загрузки"
+    ]
+  ],
+  [
+    "SettingsKeyCheckAccess",
+    [
+      "check access",
+      "проверить доступ"
+    ]
+  ],
+  [
+    "SettingsKeySetUpAccess",
+    [
+      "set it up",
+      "настроить"
+    ]
+  ],
+  [
+    "SettingsKeyCopy",
+    [
+      "copy",
+      "скопировать"
+    ]
+  ],
+  [
+    "SettingsKeyStartOver",
+    [
+      "start over",
+      "начать заново"
+    ]
+  ],
+  [
+    "SettingsKeyRemoveAiko",
+    [
+      "remove Aiko",
+      "удалить Aiko"
+    ]
+  ],
+  [
+    "SettingsKeyQuit",
+    [
+      "quit Aiko",
+      "выйти из Aiko"
+    ]
+  ],
+  [
+    "SettingsKeySignIn",
+    [
+      "sign in",
+      "войти"
+    ]
+  ],
+  [
+    "SettingsKeySignInAgain",
+    [
+      "sign in again",
+      "войти заново"
+    ]
+  ],
+  [
+    "SettingsKeyAddFolder",
+    [
+      "add",
+      "добавить"
+    ]
+  ],
+  [
+    "SettingsKeyUnbind",
+    [
+      "unbind",
+      "убрать"
+    ]
+  ],
+  [
+    "SettingsKeyRemoveBinding",
+    [
+      "remove binding",
+      "убрать привязку"
+    ]
+  ],
+  [
+    "SettingsKeySetUpCommands",
+    [
+      "set up environments",
+      "настроить среды"
+    ]
+  ],
+  [
+    "SettingsKeyRename",
+    [
+      "rename to {0}",
+      "переименовать в {0}"
+    ]
+  ],
+  [
+    "SettingsKeyRestore",
+    [
+      "restore from copy",
+      "восстановить из копии"
+    ]
+  ],
+  [
+    "SettingsKeyRemoveEnvironment",
+    [
+      "remove environment",
+      "удалить среду"
+    ]
+  ],
+  [
+    "SettingsKeyDownloadModel",
+    [
+      "download",
+      "скачать"
+    ]
+  ],
+  [
+    "SettingsKeyStopModel",
+    [
+      "stop",
+      "остановить"
+    ]
+  ],
+  [
+    "SettingsKeyRemoveModel",
+    [
+      "remove model",
+      "удалить модель"
+    ]
+  ],
+  [
+    "SettingsKeySaveKey",
+    [
+      "save key",
+      "сохранить ключ"
+    ]
+  ],
+  [
+    "SettingsKeyRemoveKey",
+    [
+      "remove key",
+      "удалить ключ"
+    ]
+  ],
+  [
+    "SettingsKeyAddFact",
+    [
+      "add a fact",
+      "добавить факт"
+    ]
+  ],
+  [
+    "SettingsKeyOpenFile",
+    [
+      "open file",
+      "открыть файл"
+    ]
+  ],
+  [
+    "SettingsKeyErase",
+    [
+      "erase",
+      "стереть"
+    ]
+  ],
+  [
+    "SettingsKeyEraseMemory",
+    [
+      "erase memory",
+      "стереть память"
+    ]
+  ],
+  [
+    "SettingsKeyResetId",
+    [
+      "reset ID",
+      "сбросить ID"
+    ]
+  ],
+  [
+    "SettingsKeyOpenPrivacy",
+    [
+      "open PRIVACY.md",
+      "открыть PRIVACY.md"
+    ]
+  ],
+  [
+    "SettingsUnbindAsk",
+    [
+      "{0} no longer opens in {1}: Claude Code there starts in the environment that takes every other folder.",
+      "Папка {0} больше не будет открываться в {1}: в ней запустится среда, куда идут все остальные папки."
+    ]
+  ],
+  [
+    "SettingsModelAsk",
+    [
+      "The model leaves this computer, {0} MB. To dictate on the computer, it has to download again.",
+      "Модель уйдёт с этого компьютера, {0} МБ. Чтобы диктовать на компьютере, её придётся скачать снова."
+    ]
+  ],
+  [
+    "SettingsKeyAsk",
+    [
+      "The key leaves the Windows Credential Manager. To recognise through OpenAI, you will enter it again.",
+      "Ключ уйдёт из Диспетчера учётных данных Windows. Чтобы распознавать через OpenAI, его нужно будет ввести снова."
+    ]
+  ],
+  [
+    "SectionCharacter",
+    [
+      "character · temperament",
+      "характер · темперамент"
+    ]
+  ],
+  [
+    "SectionRemembers",
+    [
+      "what she remembers about you · {0} of {1}",
+      "что она о тебе помнит · {0} из {1}"
+    ]
+  ],
+  [
+    "SectionCanDo",
+    [
+      "what she can do · skills · {0}",
+      "что она умеет · навыки · {0}"
+    ]
+  ],
+  [
+    "VoiceLabel",
+    [
+      "voice",
+      "голос"
+    ]
+  ],
+  [
+    "OfficeFocusGroup",
+    [
+      "{0} of {1} · norm {2}",
+      "{0} из {1} · норма {2}"
+    ]
+  ],
+  [
+    "KeysSession",
+    [
+      "session",
+      "сессия"
+    ]
+  ],
+  [
+    "KeysToSession",
+    [
+      "to session",
+      "в сессию"
+    ]
+  ],
+  [
+    "KeysItem",
+    [
+      "item",
+      "пункт"
+    ]
+  ],
+  [
+    "KeysDone",
+    [
+      "done",
+      "готово"
+    ]
+  ],
+  [
+    "KeysUndone",
+    [
+      "not done",
+      "не готово"
+    ]
+  ],
+  [
+    "KeysCriterion",
+    [
+      "criterion",
+      "критерий"
+    ]
+  ],
+  [
+    "KeysShip",
+    [
+      "ship",
+      "выпустить"
+    ]
+  ],
+  [
+    "KeysReach",
+    [
+      "reached",
+      "достигнута"
+    ]
+  ],
+  [
+    "KeysDeck",
+    [
+      "deck",
+      "колода"
+    ]
+  ],
+  [
+    "OfficeWindowCard",
+    [
+      "card",
+      "карточка"
+    ]
+  ],
+  [
+    "OfficePropDeck",
+    [
+      "Deck",
+      "Колода"
+    ]
+  ],
+  [
+    "OfficePropRelease",
+    [
+      "Release",
+      "Релиз"
+    ]
+  ],
+  [
+    "OfficePropGoal",
+    [
+      "Goal",
+      "Цель"
+    ]
+  ],
+  [
+    "OfficePropWhen",
+    [
+      "When",
+      "Когда"
+    ]
+  ],
+  [
+    "OfficePropSession",
+    [
+      "Session",
+      "Сессия"
+    ]
+  ],
+  [
+    "OfficePropMonth",
+    [
+      "Month",
+      "Месяц"
+    ]
+  ],
+  [
+    "OfficePropCards",
+    [
+      "Cards",
+      "Карточки"
+    ]
+  ],
+  [
+    "OfficePropRepeat",
+    [
+      "Repeat",
+      "Повтор"
+    ]
+  ],
+  [
+    "OfficeNoSession",
+    [
+      "none",
+      "нет"
+    ]
+  ],
+  [
+    "OfficeChecklistHead",
+    [
+      "Checklist",
+      "Чек-лист"
+    ]
+  ],
+  [
+    "OfficeCriteriaHead",
+    [
+      "Criteria",
+      "Критерии"
+    ]
+  ],
+  [
+    "OfficeTickedOf",
+    [
+      "{0} of {1} ticked",
+      "отмечено {0} из {1}"
+    ]
+  ],
+  [
+    "OfficeCommentsHead",
+    [
+      "Comments",
+      "Комментарии"
+    ]
+  ],
+  [
+    "OfficeNoComments",
+    [
+      "No comments yet. C to write the first.",
+      "Комментариев нет. C — написать первый."
+    ]
+  ],
+  [
+    "OfficeDoneAt",
+    [
+      "Done at {0}",
+      "Готово в {0}"
+    ]
+  ],
+  [
+    "OfficeDoneOn",
+    [
+      "Done on {0}",
+      "Готово {0}"
+    ]
+  ],
+  [
+    "OfficeShippedOn",
+    [
+      "Shipped on {0}",
+      "Выпущен {0}"
+    ]
+  ],
+  [
+    "OfficeReachedOn",
+    [
+      "Reached on {0}",
+      "Достигнута {0}"
+    ]
+  ],
+  [
+    "OfficeQuoted",
+    [
+      "“{0}”",
+      "«{0}»"
+    ]
+  ],
+  [
+    "OfficeCardDeleteStrip",
+    [
+      "Card {0} can't be brought back.",
+      "Карточку {0} вернуть будет нельзя."
+    ]
+  ],
+  [
+    "OfficeReleaseDeleteStrip",
+    [
+      "Release {0} and its {1} can't be brought back.",
+      "Релиз {0} и его {1} вернуть будет нельзя."
+    ]
+  ],
+  [
+    "OfficeReleaseDeleteStripBare",
+    [
+      "Release {0} can't be brought back.",
+      "Релиз {0} вернуть будет нельзя."
+    ]
+  ],
+  [
+    "OfficeGoalDeleteStrip",
+    [
+      "Goal {0} and its {1} can't be brought back.",
+      "Цель {0} и её {1} вернуть будет нельзя."
+    ]
+  ],
+  [
+    "OfficeGoalDeleteStripBare",
+    [
+      "Goal {0} can't be brought back.",
+      "Цель {0} вернуть будет нельзя."
+    ]
+  ],
+  [
+    "OfficeCriteriaOne",
+    [
+      "{0} criterion",
+      "{0} критерий"
+    ]
+  ],
+  [
+    "OfficeCriteriaFew",
+    [
+      "{0} criteria",
+      "{0} критерия"
+    ]
+  ],
+  [
+    "OfficeCriteriaMany",
+    [
+      "{0} criteria",
+      "{0} критериев"
+    ]
+  ],
+  [
+    "OfficeStayOne",
+    [
+      "{0} card stays in the deck without {1}.",
+      "{0} карточка останется в колоде без {1}."
+    ]
+  ],
+  [
+    "OfficeStayFew",
+    [
+      "{0} cards stay in the deck without {1}.",
+      "{0} карточки останутся в колоде без {1}."
+    ]
+  ],
+  [
+    "OfficeStayMany",
+    [
+      "{0} cards stay in the deck without {1}.",
+      "{0} карточек останутся в колоде без {1}."
+    ]
+  ],
+  [
+    "OfficeWithoutRelease",
+    [
+      "a release",
+      "релиза"
+    ]
+  ],
+  [
+    "OfficeWithoutGoal",
+    [
+      "a goal",
+      "цели"
+    ]
+  ],
+  [
+    "KeysArchive",
+    [
+      "archive",
+      "в архив"
+    ]
+  ],
+  [
+    "OfficePropStatus",
+    [
+      "Status",
+      "Статус"
+    ]
+  ],
+  [
+    "OfficePropType",
+    [
+      "Type",
+      "Тип"
+    ]
+  ],
+  [
+    "OfficeChangeRelease",
+    [
+      "change",
+      "сменить"
+    ]
+  ],
+  [
+    "OfficeAllToday",
+    [
+      "all for today",
+      "все на сегодня"
+    ]
+  ],
+  [
+    "KeysFold",
+    [
+      "collapse",
+      "свернуть"
+    ]
+  ],
+  [
+    "KeysUnfold",
+    [
+      "expand",
+      "развернуть"
+    ]
+  ],
+  [
+    "KeysNew",
+    [
+      "new",
+      "новая"
+    ]
+  ],
+  [
+    "KeysRename",
+    [
+      "rename",
+      "переименовать"
+    ]
+  ],
+  [
+    "KeysFind",
+    [
+      "find",
+      "найти"
+    ]
+  ],
+  [
+    "KeysSave",
+    [
+      "save",
+      "сохранить"
+    ]
+  ],
+  [
+    "KeysKeep",
+    [
+      "keep",
+      "оставить"
+    ]
+  ],
+  [
+    "KeysDictate",
+    [
+      "dictate",
+      "надиктовать"
+    ]
+  ],
+  [
+    "KeysEditor",
+    [
+      "editor",
+      "редактор"
+    ]
+  ],
+  [
+    "KeysAskCommand",
+    [
+      "ask for a command",
+      "подсказка команды"
+    ]
+  ],
+  [
+    "KeysFindInOutput",
+    [
+      "find in the output",
+      "найти в выводе"
+    ]
+  ],
+  [
+    "SpanHours",
+    [
+      "{0}h",
+      "{0} ч"
+    ]
+  ],
+  [
+    "SpanDays",
+    [
+      "{0}d",
+      "{0} д"
+    ]
+  ],
+  [
+    "TerminalCloseAsk",
+    [
+      "close?",
+      "закрыть?"
+    ]
+  ],
+  [
+    "TerminalStopAndCloseAsk",
+    [
+      "stop and close?",
+      "остановить и закрыть?"
+    ]
+  ],
+  [
+    "TerminalEmptyTitle",
+    [
+      "No open sessions in {0}",
+      "Открытых сессий в {0} нет"
+    ]
+  ],
+  [
+    "TerminalEmptyBody",
+    [
+      "New: Ctrl+Shift+T, or point at a folder and press \"+\". Closed ones: search, Ctrl+Shift+K.",
+      "Новая — Ctrl+Shift+T, или наведи на папку и нажми «+». Закрытые — в поиске, Ctrl+Shift+K."
+    ]
+  ],
+  [
+    "DashScaleWeek",
+    [
+      "7 days",
+      "7 дней"
+    ]
+  ],
+  [
+    "DashScaleQuarter",
+    [
+      "90 days",
+      "90 дней"
+    ]
+  ],
+  [
+    "DashDoneWeek",
+    [
+      "Done in 7 days",
+      "Сделано за 7 дней"
+    ]
+  ],
+  [
+    "DashShippedQuarter",
+    [
+      "Shipped in 90 days",
+      "Выпущено за 90 дней"
+    ]
+  ],
+  [
+    "DashReleasesOne",
+    [
+      "{0} release",
+      "{0} релиз"
+    ]
+  ],
+  [
+    "DashReleasesFew",
+    [
+      "{0} releases",
+      "{0} релиза"
+    ]
+  ],
+  [
+    "DashReleasesMany",
+    [
+      "{0} releases",
+      "{0} релизов"
+    ]
+  ],
+  [
+    "DashShippedOne",
+    [
+      "{0} release",
+      "{0} выпуск"
+    ]
+  ],
+  [
+    "DashShippedFew",
+    [
+      "{0} releases",
+      "{0} выпуска"
+    ]
+  ],
+  [
+    "DashShippedMany",
+    [
+      "{0} releases",
+      "{0} выпусков"
+    ]
+  ],
+  [
+    "DashDayFormat",
+    [
+      "ddd d",
+      "ddd d"
+    ]
+  ],
+  [
+    "DashLongDateFormat",
+    [
+      "MMMM d",
+      "d MMMM"
+    ]
+  ],
+  [
+    "DashDoneNorm",
+    [
+      "{0} · norm {1}",
+      "{0} · норма {1}"
+    ]
+  ],
+  [
+    "DashDoneShipped",
+    [
+      "{0} · releases {1}",
+      "{0} · выпусков {1}"
+    ]
+  ],
+  [
+    "DashSpendNotKept",
+    [
+      "Spend: the session log is not kept yet.",
+      "Расход: журнал сессий ещё не ведётся."
+    ]
+  ],
+  [
+    "DashDecksWeek",
+    [
+      "Decks in 7 days",
+      "Колоды за 7 дней"
+    ]
+  ],
+  [
+    "DashDecksQuarter",
+    [
+      "Decks in 90 days",
+      "Колоды за 90 дней"
+    ]
+  ],
+  [
+    "DashColumnDone",
+    [
+      "done",
+      "сделано"
+    ]
+  ],
+  [
+    "DashColumnSpend",
+    [
+      "spend",
+      "расход"
+    ]
+  ],
+  [
+    "DashEmptyWindow",
+    [
+      "Nothing was closed in this window.",
+      "В этом окне ничего не закрыто."
+    ]
+  ],
+  [
+    "DashWaitingTitle",
+    [
+      "Waiting for you · {0}",
+      "Ждут тебя · {0}"
+    ]
+  ],
+  [
+    "DashWaitingNone",
+    [
+      "Waiting for you",
+      "Ждут тебя"
+    ]
+  ],
+  [
+    "DashNobodyWaits",
+    [
+      "Nobody is waiting now.",
+      "Сейчас никто не ждёт."
+    ]
+  ],
+  [
+    "DashWaitPermission",
+    [
+      "permission",
+      "разрешение"
+    ]
+  ],
+  [
+    "DashWaitQuestion",
+    [
+      "question",
+      "вопрос"
+    ]
+  ],
+  [
+    "DashWaitYourTurn",
+    [
+      "your turn",
+      "твой ход"
+    ]
+  ],
+  [
+    "DashAgeHours",
+    [
+      "{0}h",
+      "{0} ч"
+    ]
+  ],
+  [
+    "DashAgeDays",
+    [
+      "{0}d",
+      "{0} д"
+    ]
+  ],
+  [
+    "DashDayClosed",
+    [
+      "{0}, {1} · closed {2}",
+      "{0}, {1} · закрыто {2}"
+    ]
+  ],
+  [
+    "DashEmptyDay",
+    [
+      "No cards were closed on this day.",
+      "В этот день карточек не закрывали."
+    ]
+  ],
+  [
+    "DashEmptyMonth",
+    [
+      "Nothing was shipped this month.",
+      "В этом месяце ничего не выпущено."
+    ]
+  ],
+  [
+    "DashShippedOn",
+    [
+      "shipped {0}",
+      "выпущен {0}"
+    ]
+  ],
+  [
+    "DashDeckWeek",
+    [
+      "{0} in 7 days",
+      "{0} за 7 дней"
+    ]
+  ],
+  [
+    "DashDeckQuarter",
+    [
+      "{0} in 90 days",
+      "{0} за 90 дней"
+    ]
+  ],
+  [
+    "DashKeyBack",
+    [
+      "back",
+      "назад"
+    ]
+  ],
+  [
+    "DashKeyForward",
+    [
+      "forward",
+      "вперёд"
+    ]
+  ],
+  [
+    "DecksColumnDeck",
+    [
+      "Deck",
+      "Колода"
+    ]
+  ],
+  [
+    "DecksColumnNow",
+    [
+      "now",
+      "сейчас"
+    ]
+  ],
+  [
+    "DecksAreas",
+    [
+      "{0} · areas {1}",
+      "{0} · областей {1}"
+    ]
+  ],
+  [
+    "DecksCount",
+    [
+      "Decks",
+      "Колод"
+    ]
+  ],
+  [
+    "DecksOpen",
+    [
+      "Open",
+      "Открыто"
+    ]
+  ],
+  [
+    "DecksInWork",
+    [
+      "In work",
+      "В работе"
+    ]
+  ],
+  [
+    "DecksInWorkValue",
+    [
+      "{0} releases and goals",
+      "{0} релизов и целей"
+    ]
+  ],
+  [
+    "DecksShipped",
+    [
+      "Shipped",
+      "Выпущено"
+    ]
+  ],
+  [
+    "DecksArea",
+    [
+      "area",
+      "область"
+    ]
+  ],
+  [
+    "DecksProduct",
+    [
+      "product",
+      "продукт"
+    ]
+  ],
+  [
+    "DecksReleasesCount",
+    [
+      "Releases · {0}",
+      "Релизы · {0}"
+    ]
+  ],
+  [
+    "DecksGoalsCount",
+    [
+      "Goals · {0}",
+      "Цели · {0}"
+    ]
+  ],
+  [
+    "DecksNoReleases",
+    [
+      "No releases.",
+      "Релизов нет."
+    ]
+  ],
+  [
+    "DecksNoGoals",
+    [
+      "No goals.",
+      "Целей нет."
+    ]
+  ],
+  [
+    "DecksShippedCount",
+    [
+      "Releases shipped: {0}.",
+      "Выпущено релизов: {0}."
+    ]
+  ],
+  [
+    "DecksReachedCount",
+    [
+      "Goals reached: {0}.",
+      "Достигнуто целей: {0}."
+    ]
+  ],
+  [
+    "DecksKeyOpenDeck",
+    [
+      "open deck",
+      "открыть колоду"
+    ]
+  ],
+  [
+    "DecksKeyNewDeck",
+    [
+      "new deck",
+      "новая колода"
+    ]
+  ],
+  [
+    "DeckSubtitle",
+    [
+      "deck · {0}",
+      "колода · {0}"
+    ]
+  ],
+  [
+    "DeckGoals",
+    [
+      "Goals",
+      "Цели"
+    ]
+  ],
+  [
+    "DeckReleases",
+    [
+      "Releases",
+      "Релизы"
+    ]
+  ],
+  [
+    "DeckShippedList",
+    [
+      "Shipped {0}: {1}.",
+      "Выпущено {0}: {1}."
+    ]
+  ],
+  [
+    "DeckReachedList",
+    [
+      "Reached {0}: {1}.",
+      "Достигнуто {0}: {1}."
+    ]
+  ],
+  [
+    "DeckLater",
+    [
+      "later",
+      "позже"
+    ]
+  ],
+  [
+    "DeckKeyNewCard",
+    [
+      "new card",
+      "новая карточка"
+    ]
+  ],
+  [
+    "DeckKeyEdit",
+    [
+      "edit",
+      "изменить"
+    ]
+  ],
+  [
+    "DeckKeyBack",
+    [
+      "to decks",
+      "к колодам"
+    ]
+  ],
+  [
+    "SearchFound",
+    [
+      "{0} found",
+      "найдено {0}"
+    ]
+  ],
+  [
+    "SearchFoundTitle",
+    [
+      "Found {0}",
+      "Найдено {0}"
+    ]
+  ],
+  [
+    "SearchRecent",
+    [
+      "{0} recent and archived",
+      "недавние и архив {0}"
+    ]
+  ],
+  [
+    "SearchFilterAll",
+    [
+      "all",
+      "все"
+    ]
+  ],
+  [
+    "SearchConversations",
+    [
+      "Conversations",
+      "Разговоры"
+    ]
+  ],
+  [
+    "SearchReleases",
+    [
+      "Releases",
+      "Релизы"
+    ]
+  ],
+  [
+    "SearchCards",
+    [
+      "Cards",
+      "Карточки"
+    ]
+  ],
+  [
+    "SearchArchive",
+    [
+      "Archive",
+      "Архив"
+    ]
+  ],
+  [
+    "SearchNothing",
+    [
+      "Nothing found in the conversations, releases and cards of both environments or in the archive.",
+      "Ничего не нашлось в разговорах, релизах, карточках обеих сред и в архиве."
+    ]
+  ],
+  [
+    "SearchNothingOne",
+    [
+      "Nothing found in the conversations, releases, cards or the archive.",
+      "Ничего не нашлось в разговорах, релизах, карточках и в архиве."
+    ]
+  ],
+  [
+    "SearchMore",
+    [
+      "and {0} more",
+      "и ещё {0}"
+    ]
+  ],
+  [
+    "SearchArchivedHead",
+    [
+      "{0} · archive",
+      "{0} · архив"
+    ]
+  ],
+  [
+    "SearchRemoved",
+    [
+      "Archived",
+      "Убрана"
+    ]
+  ],
+  [
+    "SearchColumn",
+    [
+      "Column",
+      "Колонка"
+    ]
+  ],
+  [
+    "SearchComments",
+    [
+      "Comments",
+      "Комментарии"
+    ]
+  ],
+  [
+    "SearchChecklist",
+    [
+      "Checklist · {0} of {1}",
+      "Чек-лист · {0} из {1}"
+    ]
+  ],
+  [
+    "SearchLastComment",
+    [
+      "Last comment · {0}",
+      "Последний комментарий · {0}"
+    ]
+  ],
+  [
+    "SearchStatus",
+    [
+      "Status",
+      "Статус"
+    ]
+  ],
+  [
+    "SearchReleaseHead",
+    [
+      "{0} · release · {1}",
+      "{0} · релиз · {1}"
+    ]
+  ],
+  [
+    "SearchGoalHead",
+    [
+      "{0} · goal · {1}",
+      "{0} · цель · {1}"
+    ]
+  ],
+  [
+    "SearchLater",
+    [
+      "later",
+      "позже"
+    ]
+  ],
+  [
+    "SearchConversationHead",
+    [
+      "{0} · {1} · conversation",
+      "{0} · {1} · разговор"
+    ]
+  ],
+  [
+    "SearchLast",
+    [
+      "Last",
+      "Последний"
+    ]
+  ],
+  [
+    "SearchState",
+    [
+      "State",
+      "Состояние"
+    ]
+  ],
+  [
+    "SearchStarted",
+    [
+      "From",
+      "Откуда"
+    ]
+  ],
+  [
+    "SearchFirstMessage",
+    [
+      "First message",
+      "Первое сообщение"
+    ]
+  ],
+  [
+    "SearchContinue",
+    [
+      "Enter opens the conversation in its environment and goes on with it.",
+      "Enter открывает разговор в своей среде и продолжает его."
+    ]
+  ],
+  [
+    "SearchReturned",
+    [
+      "Back in “{0}” of {1}, where it was before the archive, at {2}.",
+      "Вернулась в «{0}» колоды {1}, где была до архива, в {2}."
+    ]
+  ],
+  [
+    "SearchReturnedNoDeck",
+    [
+      "Back in “{0}”, where it was before the archive, at {1}.",
+      "Вернулась в «{0}», где была до архива, в {1}."
+    ]
+  ],
+  [
+    "SearchDelete",
+    [
+      "The card {0} and its {1} can't come back.",
+      "Карточку {0} и её {1} вернуть будет нельзя."
+    ]
+  ],
+  [
+    "SearchDeleteBare",
+    [
+      "The card {0} can't come back.",
+      "Карточку {0} вернуть будет нельзя."
+    ]
+  ],
+  [
+    "SearchCommentsOne",
+    [
+      "{0} comment",
+      "{0} комментарий"
+    ]
+  ],
+  [
+    "SearchCommentsFew",
+    [
+      "{0} comments",
+      "{0} комментария"
+    ]
+  ],
+  [
+    "SearchCommentsMany",
+    [
+      "{0} comments",
+      "{0} комментариев"
+    ]
+  ],
+  [
+    "SearchRowDate",
+    [
+      "{1} {0}",
+      "{0} {1}"
+    ]
+  ],
+  [
+    "SearchDayFormat",
+    [
+      "MMMM d",
+      "d MMMM"
+    ]
+  ],
+  [
+    "SearchKeyPick",
+    [
+      "select",
+      "выбрать"
+    ]
+  ],
+  [
+    "SearchKeyGroup",
+    [
+      "group",
+      "группа"
+    ]
+  ],
+  [
+    "SearchKeyBack",
+    [
+      "back",
+      "назад"
+    ]
+  ],
+  [
+    "SearchKeyRestore",
+    [
+      "return",
+      "вернуть"
+    ]
+  ],
+  [
+    "SearchQuoted",
+    [
+      "“{0}”",
+      "«{0}»"
+    ]
+  ],
+  [
+    "KeysNewRelease",
+    [
+      "new release",
+      "новый релиз"
+    ]
+  ],
+  [
+    "KeysNewGoal",
+    [
+      "new goal",
+      "новая цель"
+    ]
+  ],
+  [
+    "KeysComment",
+    [
+      "comment",
+      "комментарий"
     ]
   ]
 ]

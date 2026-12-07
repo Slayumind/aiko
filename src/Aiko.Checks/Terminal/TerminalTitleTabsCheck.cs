@@ -10,8 +10,8 @@ namespace Aiko.Checks;
 /// window of the snapshot, wide and narrow. A section opens the Office there; the mouse on an
 /// environment opens the card of its limits, and leaving it closes the card; in a narrow window a
 /// click on the chosen environment opens the list under its tab, and a click on another one picks
-/// it; the search stands only while the sessions are shown. Nothing reaches other windows or the
-/// desktop.
+/// it; the search stands on every screen and is lit on the search, where no section is. Nothing
+/// reaches other windows or the desktop.
 [System.Runtime.Versioning.SupportedOSPlatform("windows10.0.17763")]
 static class TerminalTitleTabsCheck
 {
@@ -41,9 +41,9 @@ static class TerminalTitleTabsCheck
             await Task.Delay(500);
 
             Check("the search stands while the sessions are shown", wide.SearchShownForCheck);
-            Up(wide.SectionTabForCheck(OfficePage.Today));
-            Up(wide.SectionTabForCheck(OfficePage.Archive));
-            Check("a section asks for its screen of the Office", sections is [OfficePage.Today, OfficePage.Archive]);
+            Up(wide.SectionTabForCheck(OfficePage.Plan));
+            Up(wide.SectionTabForCheck(OfficePage.Dashboard));
+            Check("a section asks for its screen of the Office", sections is [OfficePage.Plan, OfficePage.Dashboard]);
 
             Enter(wide.EnvironmentTabForCheck(Other));
             await Task.Delay(500);
@@ -61,9 +61,16 @@ static class TerminalTitleTabsCheck
             Up(wide.EnvironmentTabForCheck(Chosen));
             Check("in a wide window a click on the chosen environment picks it, with no list", picked is [Chosen] && !wide.ListPopupOpenForCheck);
 
-            wide.Show(wide.ShownView! with { Office = OfficePage.Today });
+            wide.Show(wide.ShownView! with { Office = OfficePage.Plan });
             await Task.Delay(300);
-            Check("the search goes while the Office is shown", !wide.SearchShownForCheck);
+            Check("the search stays while the Office is shown", wide.SearchShownForCheck && !wide.SearchLitForCheck);
+
+            wide.Show(wide.ShownView! with { Office = OfficePage.Search });
+            await Task.Delay(300);
+            Check("on the search the magnifier is lit and no section is", wide.SearchLitForCheck
+                && TerminalPanel.Sections.All(section => NameOf(wide.SectionTabForCheck(section.Page)) != Tokens.Colour("InkColor")));
+            wide.Show(wide.ShownView! with { Office = OfficePage.Plan });
+            await Task.Delay(300);
 
             // The tab that was chosen fades to muted on a brush of its own; the mouse still lights it.
             Enter(wide.EnvironmentTabForCheck(Chosen));

@@ -94,6 +94,14 @@ static class Program
             return;
         }
 
+        // The shared parts of the screens of the series on one sheet: --snapshot-series out.png
+        if (args is ["--snapshot-series", var seriesPath, ..])
+        {
+            _ = Tips.Install(new Application());
+            SeriesSheet.Write(seriesPath);
+            return;
+        }
+
         // Every part of the new look on one sheet: --snapshot-look out.png [100 | 115 | 130]
         if (args is ["--snapshot-look", var lookPath, ..])
         {
@@ -393,7 +401,7 @@ static class Program
             return;
         }
 
-        // Whether closing a session from its row takes two clicks: --try-row-close <report>
+        // Whether a session closes only by a hold of two seconds (D-557): --try-row-close <report>
         if (args is ["--try-row-close", var rowCloseReport, ..])
         {
             Environment.Exit(TerminalRowCloseCheck.Run(rowCloseReport));
@@ -493,10 +501,11 @@ static class Program
             return;
         }
 
-        // The terminal window on made up sessions: --snapshot-terminal out.png [palette | folders | loader]
+        // The terminal window on made up sessions: --snapshot-terminal out.png [folders | loader];
+        // a screen of the Office in the whole window: office:<page>[:deck] <office folder> [other office folder]
         if (args is ["--snapshot-terminal", var terminalPath, ..])
         {
-            TerminalSnapshot.Write(terminalPath, args.Length > 2 ? args[2] : null);
+            TerminalSnapshot.Write(terminalPath, args.Length > 2 ? args[2] : null, args[Math.Min(3, args.Length)..]);
             return;
         }
 
@@ -567,16 +576,21 @@ static class Program
                 "env2" => new SettingsPanel().EnvironmentPage(1),
                 _ => page,
             });
-            // The place the settings have in a terminal window of 1040 by 640.
-            panel.Width = 1040;
+            // The place the settings have in a terminal window of 1000 by 620, as on the mockup (D-558).
+            panel.Width = 1000;
             if (args is not [.., "tall"])
             {
-                panel.Height = 640 - 44;
+                panel.Height = 620 - 44;
             }
 
             if (Environment.GetEnvironmentVariable("AIKO_TRY_UNFOLD") is { Length: > 0 } unfold)
             {
                 UnfoldAll(panel, tick: unfold != "plain");
+            }
+
+            if (Environment.GetEnvironmentVariable("AIKO_TRY_ASK") is { Length: > 0 } ask)
+            {
+                AskOnPage(panel, ask);
             }
 
             Snapshot.Write(panel, settingsPath);
@@ -585,6 +599,22 @@ static class Program
 
         Log.Write($"Aiko.Checks: no check is called {string.Join(" ", args)}");
         Environment.Exit(2);
+    }
+
+    /// AIKO_TRY_ASK=n with --snapshot-settings: the n-th question of the page opens, its red strip
+    /// under its block and the held answer in the keys line (D-558). "last" opens the last one.
+    private static void AskOnPage(FrameworkElement page, string which)
+    {
+        page.Measure(new Size(page.Width, double.IsNaN(page.Height) ? double.PositiveInfinity : page.Height));
+        page.Arrange(new Rect(page.DesiredSize));
+        page.UpdateLayout();
+
+        var questions = Tree.Walk(page).OfType<SettingsQuestion>().ToList();
+        var at = which == "last" ? questions.Count - 1 : int.TryParse(which, out var n) ? n - 1 : 0;
+        if (at >= 0 && at < questions.Count)
+        {
+            questions[at].Ask();
+        }
     }
 
     /// AIKO_TRY_UNFOLD=1 with --snapshot-settings: every folded part of the page opens, such as the

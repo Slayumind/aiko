@@ -5,29 +5,40 @@ using Aiko.Core.Office;
 
 namespace Aiko.App;
 
-/// The screens of the Office (D-468, D-473). Four of them are the sections in the title bar of the
-/// window (D-535); a deck opens from Decks.
+/// The screens of the Office (D-468, D-549). Plan, Decks and Dashboard are the sections in the
+/// title bar of the window; a deck opens from Decks; the search opens from the magnifier or by /
+/// (D-555).
 enum OfficePage
 {
-    /// The register of all decks (D-475).
+    /// The day and the month: cards by today, tomorrow and later this week, releases by month
+    /// (D-549).
+    Plan,
+
+    /// The register of all decks (D-475, D-554).
     Decks,
 
     /// One deck: three columns of statuses, cards grouped by releases (D-477).
     Deck,
 
-    /// The cards for today, tomorrow and later this week (D-492, D-534).
-    Today,
+    /// What was done and what is planned, the limits, what waits for the owner (D-550).
+    Dashboard,
 
-    /// This month, next month and later (D-482).
-    Roadmap,
-
-    /// The archive of all decks of the environment (D-485).
-    Archive,
+    /// The search of the title bar: conversations, releases, cards and the archive (D-555).
+    Search,
 }
 
 /// Where the Office is: a screen, the deck of the Deck screen with the environment it lives in, and
-/// the release to show first. A screen of all environments has no environment.
-sealed record OfficePlace(OfficePage Page, string? Deck = null, int? Release = null, string? Environment = null);
+/// the release to show first. A screen of all environments has no environment. Filter is the group
+/// the search opens on: Ctrl+Shift+K opens it on the conversations (D-557).
+sealed record OfficePlace(OfficePage Page, string? Deck = null, int? Release = null, string? Environment = null, SearchGroup? Filter = null);
+
+/// What the Office sees of the window around it, for the dashboard (D-549): the latest limits of an
+/// environment by its name, the sessions that run now, and the way to open one. The scene of a
+/// check has none of them.
+sealed record OfficeLive(Func<string, Aiko.Core.LimitSnapshot?> Limits, Func<IReadOnlyList<LiveSession>> Sessions, Action<string> OpenSession)
+{
+    public static readonly OfficeLive None = new(_ => null, () => [], _ => { });
+}
 
 /// One screen of the Office. It draws itself from the stores of the scene, and draws itself again
 /// when the Office of any environment changes, by the window or by an agent.
@@ -67,7 +78,7 @@ sealed class OfficeScene : Border
     {
     }
 
-    public OfficeScene(IReadOnlyList<OfficeStore> stores, OfficePlace? place = null)
+    public OfficeScene(IReadOnlyList<OfficeStore> stores, OfficePlace? place = null, OfficeLive? live = null)
     {
         if (stores.Count == 0)
         {
@@ -75,6 +86,7 @@ sealed class OfficeScene : Border
         }
 
         Stores = stores;
+        Live = live ?? OfficeLive.None;
         Background = Tokens.Brush("Background");
         Focusable = true;
         FocusVisualStyle = null;
@@ -112,6 +124,12 @@ sealed class OfficeScene : Border
         Stores.FirstOrDefault(store => store.Environment.Name == environment) ?? Stores[0];
 
     public OfficePlace Place { get; private set; }
+
+    /// The limits and the sessions of the window, for the dashboard.
+    public OfficeLive Live { get; }
+
+    /// The sessions of the window changed: the dashboard says again who waits.
+    public void SessionsChanged() => (_view as OfficeDashboardView)?.SessionsChanged();
 
     public bool CanGoBack => _back.Count > 0;
 
@@ -160,15 +178,37 @@ sealed class OfficeScene : Border
 
     public void OpenRelease(OfficeStore store, int number) => ReleaseAsked?.Invoke(store, number);
 
+    /// The conversations of all environments that the session search finds for a query (D-556),
+    /// with the sign of each session. The window gives them; until it does the search finds none.
+    public Func<string, IReadOnlyList<SearchConversation>> FindConversations { get; set; } = _ => [];
+
+    /// A conversation the search chose is to go on in its own environment, as the palette did.
+    public event Action<string>? ConversationAsked;
+
+    public void OpenConversation(string id) => ConversationAsked?.Invoke(id);
+
+    /// The conversations were read again: the screen finds once more.
+    public void ConversationsRead() => _view?.Refresh();
+
     public void NewRelease(OfficeStore store, string? deck) => NewReleaseAsked?.Invoke(store, deck);
 
     public void StartReleaseSession(OfficeStore store, int number) => ReleaseSessionAsked?.Invoke(store, number);
 
+    /// The open session of this id is to come forward, in place of a second one for the same work.
+    public event Action<string>? SessionOpenAsked;
+
+    public void OpenSession(string session) => SessionOpenAsked?.Invoke(session);
+
+    /// The environment of an open session by its id, or null when it is not open. The window of a
+    /// card says where its linked session runs. Without a terminal around it (a snapshot), every
+    /// link counts as open, in the environment of its Office.
+    public Func<string, string?>? SessionEnvironment { get; set; }
+
     /// The scene went to another screen: the tab of its section is lit in the title bar.
     public event Action? PlaceChanged;
 
-    /// One change by the person on a screen without a place of its own for words (Today, the
-    /// roadmap, the archive): a refusal is said in the line over the screen until the next change.
+    /// One change by the person on a screen without a place of its own for words (the plan, the
+    /// search): a refusal is said in the line over the screen until the next change.
     public OfficeResult Change(OfficeStore store, Func<OfficeData, OfficeResult> change)
     {
         var result = store.Change(change);
@@ -205,9 +245,9 @@ sealed class OfficeScene : Border
         _view = Place.Page switch
         {
             OfficePage.Deck => new OfficeDeckView(this, Place.Deck ?? "", Place.Release),
-            OfficePage.Today => new OfficeTodayView(this),
-            OfficePage.Roadmap => new OfficeRoadmapView(this),
-            OfficePage.Archive => new OfficeArchiveView(this),
+            OfficePage.Plan => new OfficePlanView(this),
+            OfficePage.Dashboard => new OfficeDashboardView(this),
+            OfficePage.Search => new OfficeSearchView(this),
             _ => new OfficeDecksView(this),
         };
         _view.Refresh();

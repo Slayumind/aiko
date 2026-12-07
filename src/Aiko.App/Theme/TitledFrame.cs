@@ -14,6 +14,7 @@ internal sealed class TitledFrame : PixelElement
     private UIElement? _title;
     private UIElement? _aside;
     private UIElement? _content;
+    private UIElement? _backdrop;
 
     public Thickness Padding { get; init; } = new(12, 8, 12, 10);
 
@@ -47,6 +48,14 @@ internal sealed class TitledFrame : PixelElement
         set => Replace(ref _content, value);
     }
 
+    /// What lies inside the lines, under the content and the padding: the red fill of a hold
+    /// (HoldStrip). It reaches every line of the frame.
+    public UIElement? Backdrop
+    {
+        get => _backdrop;
+        set => Replace(ref _backdrop, value);
+    }
+
     /// Styles and resources of the window reach the content through this list.
     protected override System.Collections.IEnumerator LogicalChildren => _parts.GetEnumerator();
 
@@ -58,6 +67,7 @@ internal sealed class TitledFrame : PixelElement
     {
         var free = new Size(double.PositiveInfinity, double.PositiveInfinity);
         _aside?.Measure(free);
+        _backdrop?.Measure(default);
         var besideTitle = (2 * TitleLeft) + (_aside is null ? 0 : _aside.DesiredSize.Width + (2 * GapAroundLabel));
         _title?.Measure(new Size(Math.Max(0, availableSize.Width - besideTitle), double.PositiveInfinity));
         var top = LabelHeight();
@@ -80,6 +90,12 @@ internal sealed class TitledFrame : PixelElement
         {
             var left = Math.Max(0, finalSize.Width - TitleLeft - _aside.DesiredSize.Width);
             _aside.Arrange(new Rect(new Point(left, 0), _aside.DesiredSize));
+        }
+
+        if (_backdrop is not null)
+        {
+            var line = top / 2;
+            _backdrop.Arrange(new Rect(1, line + 1, Math.Max(0, finalSize.Width - 2), Math.Max(0, finalSize.Height - line - 2)));
         }
 
         _content?.Arrange(new Rect(
@@ -145,7 +161,8 @@ internal sealed class TitledFrame : PixelElement
         slot = value;
         if (value is not null)
         {
-            _parts.Add(value);
+            // The backdrop is drawn first, so everything else stands over it.
+            _parts.Insert(ReferenceEquals(slot, _backdrop) ? 0 : _parts.Count, value);
             AddVisualChild(value);
             AddLogicalChild(value);
         }

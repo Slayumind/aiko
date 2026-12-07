@@ -11,17 +11,37 @@ using static Aiko.App.Widgets;
 namespace Aiko.App;
 
 /// The title bar of the window (D-535): one row of tabs, the environments, a line from top to
-/// bottom and the sections of the Office; then the search, the settings and the window buttons.
+/// bottom and the sections of the Office, Plan, Decks and Dashboard (D-549); then the search, the
+/// settings and the window buttons.
 sealed partial class TerminalPanel
 {
-    /// The sections of the Office in the order of the row, with the icons of the set.
-    private static readonly (OfficePage Page, string Icon, Func<string> Word)[] Sections =
-    [
-        (OfficePage.Today, "play", () => Strings.OfficeToday),
-        (OfficePage.Roadmap, "flag", () => Strings.OfficeRoadmap),
-        (OfficePage.Decks, "cards-blank", () => Strings.OfficeDecks),
-        (OfficePage.Archive, "box", () => Strings.ArchiveTitle),
-    ];
+    /// The sections of the Office in the order of the row (TitleTabs.Sections), with the icons of
+    /// the set.
+    internal static readonly (OfficePage Page, string Icon, Func<string> Word)[] Sections =
+        [.. TitleTabs.Sections.Select(section => (PageOf(section.Section), section.Icon, WordOf(section.Section)))];
+
+    private static OfficePage PageOf(TitleSection section) => section switch
+    {
+        TitleSection.Plan => OfficePage.Plan,
+        TitleSection.Decks => OfficePage.Decks,
+        _ => OfficePage.Dashboard,
+    };
+
+    private static Func<string> WordOf(TitleSection section) => section switch
+    {
+        TitleSection.Plan => () => Strings.OfficePlan,
+        TitleSection.Decks => () => Strings.OfficeDecks,
+        _ => () => Strings.OfficeDashboard,
+    };
+
+    /// The section lit for a screen of the Office: a deck is in Decks, and the search lights only
+    /// the magnifier.
+    private static OfficePage? SectionOf(OfficePage? page) => page switch
+    {
+        OfficePage.Deck => OfficePage.Decks,
+        OfficePage.Search => null,
+        _ => page,
+    };
 
     /// The card of limits opens when the mouse rests on a tab as long as a tip waits, and closes a
     /// moment after the mouse left both the tab and the card, so the way between them is free.
@@ -49,14 +69,15 @@ sealed partial class TerminalPanel
         }
 
         tabs.Add(new TitleTab(Cut(), null, TerminalTabs.CutKey, Environment: false));
+        var lit = SectionOf(view.Office);
         foreach (var section in Sections)
         {
-            tabs.Add(SectionTab(section, view.Office == section.Page || (section.Page == OfficePage.Decks && view.Office == OfficePage.Deck)));
+            tabs.Add(SectionTab(section, lit == section.Page));
         }
 
-        var selected = view.Office is { } page
-            ? view.Tabs.Count + 1 + Array.FindIndex(Sections, section => section.Page == (page == OfficePage.Deck ? OfficePage.Decks : page))
-            : view.Tabs.ToList().FindIndex(tab => tab.Selected);
+        var selected = view.Office is null
+            ? view.Tabs.ToList().FindIndex(tab => tab.Selected)
+            : lit is { } litPage ? view.Tabs.Count + 1 + Array.FindIndex(Sections, s => s.Page == litPage) : -1;
         _tabs.Show(tabs, selected, view.Office is { } open ? "office:" + open : view.Environment);
         Dispatcher.BeginInvoke(() => Reanchor(view), DispatcherPriority.Loaded);
 
@@ -69,11 +90,15 @@ sealed partial class TerminalPanel
         }
 
         _search.Visibility = SearchVisibility();
+        // The open search is lit as a pressed segment, its magnifier in ink.
+        var searching = view.Office == OfficePage.Search;
+        _searchLit.Visibility = searching ? Visibility.Visible : Visibility.Collapsed;
+        _searchMark.Brush = searching ? Tokens.Brush("Ink") : _searchInk;
     }
 
-    /// The search finds sessions: it stands only while they are shown.
-    private Visibility SearchVisibility() =>
-        _view?.Office is null && _settingsHost.Content is null && !_firstRun ? Visibility.Visible : Visibility.Collapsed;
+    /// The search of the title bar (D-555) stands on every screen; only the first run has nothing
+    /// to search.
+    private Visibility SearchVisibility() => _firstRun ? Visibility.Collapsed : Visibility.Visible;
 
     /// The tab of an environment: its name as much as fits (TitleTabs), the limit closer to its
     /// end in the colour of its tone, and the sessions that want attention. The limit and the
@@ -86,6 +111,7 @@ sealed partial class TerminalPanel
         // One weight for every tab: the chosen one differs by colour and its background only, so
         // a tab keeps its width when it is chosen. The name and its number are runs of one text,
         // so they stand on one baseline.
+        // The name is muted, as its limit beside it: one hover step (D-540) brings it to ink.
         var name = Text(TitleTabs.Label(tab.Name, _form), "TextBody", lit ? "Ink" : "Muted", FontWeights.Medium);
         if (lit)
         {
@@ -111,7 +137,8 @@ sealed partial class TerminalPanel
         row.Children.Add(marks.Root);
         marks.Show(tab.Waiting, tab.Done, tab.Stopped);
 
-        var side = _form == TitleTabForm.Letters ? 6 : 12;
+        // An environment has more room around it than a section, as on the mockups of the series.
+        var side = _form == TitleTabForm.Letters ? 6 : 16;
         var back = new Border
         {
             Padding = new Thickness(side, 0, side, 0),
@@ -160,7 +187,7 @@ sealed partial class TerminalPanel
         TabPicked?.Invoke(tab.Name);
     }
 
-    /// The tone of the limit in a tab: quiet while it is far from its end, in the colour of the
+    /// The tone of the limit in a tab: muted while it is far from its end, in the colour of the
     /// limit from 70 and 90 percent.
     private static Brush PercentTone(LimitTone tone) =>
         tone is LimitTone.Caution or LimitTone.Critical ? Tokens.ToneBrush(tone) : Tokens.Brush("Muted");
@@ -179,11 +206,12 @@ sealed partial class TerminalPanel
     private TitleTab SectionTab((OfficePage Page, string Icon, Func<string> Word) section, bool lit)
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        row.Children.Add(Glyph.Draw(section.Icon, GlyphSize.Small, lit ? "Ink" : "Muted"));
+        var tone = lit ? "Ink" : "QuietText";
+        row.Children.Add(Glyph.Draw(section.Icon, GlyphSize.Medium, tone));
         TextBlock? word = null;
         if (TitleTabs.SectionWords(_form))
         {
-            word = Text(section.Word(), "TextBody", lit ? "Ink" : "Muted", FontWeights.Medium);
+            word = Text(section.Word(), "TextBody", tone, FontWeights.Medium);
             word.Margin = new Thickness(8, 0, 0, 0);
             row.Children.Add(word);
         }
@@ -330,6 +358,8 @@ sealed partial class TerminalPanel
 
     internal bool SearchShownForCheck => _search.Visibility == Visibility.Visible;
 
+    internal bool SearchLitForCheck => _searchLit.Visibility == Visibility.Visible;
+
     // ---- the list of a narrow window ----
 
     /// The column of sessions grows or shrinks to its new width; the terminal follows its edge.
@@ -360,9 +390,28 @@ sealed partial class TerminalPanel
         _list.BeginAnimation(WidthProperty, slide);
     }
 
-    /// The gear of the project's icon set, at 12 with the line of the window, as the search beside
-    /// it (D-512).
-    private static FrameworkElement GearIcon() => Glyph.Draw(Tokens.Get<Geometry>("GearPath"), GlyphSize.Small, "Muted");
+    /// The gear of the project's icon set, at 16 with the line of the window, as the search and the
+    /// sections beside it (D-512, mock-dash).
+    private static FrameworkElement GearIcon() => Glyph.Draw(Tokens.Get<Geometry>("GearPath"), GlyphSize.Medium, "Muted");
+
+    /// Ctrl+B in a narrow window: the list has no column there, so it opens under the tab of its
+    /// environment, or closes. False in a wide window, where Ctrl+B folds the column.
+    public bool ToggleListUnderTab()
+    {
+        if (!_narrow)
+        {
+            return false;
+        }
+
+        if (_view?.Tabs.FirstOrDefault(tab => tab.Selected) is { } chosen && _environmentTabs.TryGetValue(chosen.Name, out var tab))
+        {
+            _listPopup.PlacementTarget = tab;
+            PopupZoom.Fit(_listPopup);
+            ToggleListPopup();
+        }
+
+        return true;
+    }
 
     /// The list of a narrow window under its tab: opened with the pop-in, closed at once.
     private void ToggleListPopup()

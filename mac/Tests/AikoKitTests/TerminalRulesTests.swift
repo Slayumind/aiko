@@ -130,6 +130,11 @@ struct TerminalRulesTests {
             let form = TitleTabForm(rawValue: row["form"]?.stringValue ?? "") ?? .full
             #expect(TitleTabs.sectionWords(form) == row["words"]?.boolValue)
         }
+
+        let sections = (cases["sections"]?.arrayValue ?? []).map { row in
+            "\(row["section"]?.stringValue ?? ""):\(row["icon"]?.stringValue ?? "")"
+        }
+        #expect(sections == TitleTabs.sections.map { "\($0.section.rawValue):\($0.icon)" })
     }
 
     // ---- window-zoom ----
@@ -186,6 +191,24 @@ struct TerminalRulesTests {
             let action = TerminalKeys.action(
                 row["key"]?.stringValue ?? "",
                 shift: row["shift"]?.boolValue ?? false,
+                TerminalKeyState(
+                    settingsOpen: flag("settingsOpen"),
+                    claudeSession: flag("claudeSession"),
+                    inTerminal: flag("inTerminal"),
+                    hasSelection: flag("hasSelection")))
+            let expected = row["action"]?.stringValue ?? ""
+            #expect(action.rawValue == expected.prefix(1).lowercased() + expected.dropFirst(), "\(row["key"]?.stringValue ?? "")")
+        }
+    }
+
+    @Test
+    func everyPlainKeyOfTheTableDoesWhatTheRowSays() {
+        for row in SpecCases.json("terminal-keys")["plain"]?.arrayValue ?? [] {
+            let state = row["state"]
+            func flag(_ name: String) -> Bool { state?[name]?.boolValue ?? false }
+
+            let action = TerminalKeys.plain(
+                row["key"]?.stringValue ?? "",
                 TerminalKeyState(
                     settingsOpen: flag("settingsOpen"),
                     claudeSession: flag("claudeSession"),

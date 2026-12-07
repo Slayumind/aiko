@@ -92,12 +92,11 @@ public class DesignSystemTests
         NoneMatch(@"\bIconSet\.", Sources("*.cs"), glyph, Path.Combine("Theme", "IconSet.cs"));
         NoneMatch(@"\(GlyphSize\)\s*[\d.]|\bSiteIcons\b", Sources("*.cs"), glyph);
 
-        // The title bar of the window draws search, settings and the window buttons as hand marks of
-        // 12, since the set has no twins for them. An icon of the set there is 12 too: the Office
-        // icon at 16 stood out as bolder among them. This holds for the whole title bar row, not
-        // only for what goes through BarButton: the gear was a filled shape of 14 beside it.
-        NoneMatch(@"BarButton\(Glyph\.Draw\([^;]*GlyphSize\.(Medium|Large)", Sources("*.cs"));
-        NoneMatch(@"GlyphSize\.(Medium|Large)|Stretch\s*=\s*Stretch\.Uniform", TitleBar());
+        // The title bar of the window draws its icons of the set at 16, as the mockups of the day
+        // screens have them (D-549): the sections, the search and the gear, one size for the whole
+        // row, so none stands out as bolder. The window buttons stay hand marks of 10.
+        NoneMatch(@"BarButton\(Glyph\.Draw\([^;]*GlyphSize\.(Small|Large)", Sources("*.cs"));
+        NoneMatch(@"GlyphSize\.(Small|Large)|Stretch\s*=\s*Stretch\.Uniform", TitleBar());
 
         // Every window closes by the same cross: the hand mark of the main title bar. The bar of a
         // card or a release keeps its actions at 16, as the approved mockup has them.
@@ -171,7 +170,7 @@ public class DesignSystemTests
         var office = Sources("*.cs").Where(path => Name(path).StartsWith("Office" + Path.DirectorySeparatorChar, StringComparison.Ordinal)).ToList();
         var parts = Path.Combine("Office", "OfficeParts.cs");
 
-        // A line is never the hover token, and a column divider is drawn by OfficeParts.Columns.
+        // A line is never the hover token, and no Office screen draws a column divider of its own.
         NoneMatch(@"new Rule\s*\{[^}]*""HoverLayer""", Sources("*.cs"));
         NoneMatch(@"new Rule\s*\{[^}]*Orientation\.Vertical[^}]*HorizontalAlignment", office, parts);
 

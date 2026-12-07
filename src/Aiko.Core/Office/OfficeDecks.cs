@@ -1,18 +1,55 @@
 using System.Globalization;
 using System.Text;
+using Aiko.Core.Series;
 
 namespace Aiko.Core.Office;
 
-/// One row of the register of decks (D-475): the deck, its nearest release or goal and the counts
-/// the owner reads at a glance.
-public sealed record DeckRow(
-    OfficeDeck Deck,
-    OfficeRelease? Next,
-    int CriteriaDone,
-    int CriteriaAll,
-    int Todo,
-    int Today,
-    int Blockers);
+/// A deck by its environment and its code. A code is one deck in the whole Office (D-529), but two
+/// Offices made apart may still both have it: the environment tells them apart.
+public sealed record DeckId(string Environment, string Code);
+
+/// One deck in the register of decks (D-554): the cards by status, the releases or goals that are
+/// not shipped in roadmap order, how many are shipped, and Now, the release or goal of this month:
+/// the first of this month's column of the roadmap, a promise from a month that is over included.
+public sealed record DeckLine(string Environment, OfficeDeck Deck, int Backlog, int Todo, int Done, IReadOnlyList<OfficeRelease> Releases, int Shipped, OfficeRelease? Now)
+{
+    public bool Area => Deck.Kind == DeckKind.Area;
+
+    public DeckId Id => new(Environment, Deck.Code);
+
+    public int Ticked => Now?.Criteria.Count(c => c.Done) ?? 0;
+
+    public int Criteria => Now?.Criteria.Count ?? 0;
+
+    /// The bar of Now: one division per criterion in the colour of the deck, a ticked one at full
+    /// brightness (D-551). Empty without Now.
+    public IReadOnlyList<BarBlock> Bar => Now is null ? [] : StepBars.Layout([.. Now.Criteria.Select(c => new BarItem(Deck.Code, c.Done ? 1 : 0))]);
+}
+
+/// The decks of one environment, in the order of its Office.
+public sealed record DeckEnvironment(string Environment, IReadOnlyList<DeckLine> Decks);
+
+/// The register of the decks of all environments and its summary for the panel.
+public sealed record DecksRegister(IReadOnlyList<DeckEnvironment> Environments)
+{
+    public IReadOnlyList<DeckLine> Decks => [.. Environments.SelectMany(environment => environment.Decks)];
+
+    public int Count => Environments.Sum(environment => environment.Decks.Count);
+
+    public int Areas => Decks.Count(deck => deck.Area);
+
+    /// The cards not done: backlog and to do.
+    public int Open => Decks.Sum(deck => deck.Backlog + deck.Todo);
+
+    public int Todo => Decks.Sum(deck => deck.Todo);
+
+    /// The releases and goals not shipped.
+    public int InWork => Decks.Sum(deck => deck.Releases.Count);
+
+    public int Shipped => Decks.Sum(deck => deck.Shipped);
+
+    public DeckLine? Find(DeckId? id) => id is null ? null : Decks.FirstOrDefault(deck => deck.Id == id);
+}
 
 /// The register of decks and what a new deck may look like: its icon, its colour and its code.
 public static class OfficeDecks
@@ -35,24 +72,41 @@ public static class OfficeDecks
         "coral", "olive", "lime", "teal", "cyan", "sky", "steel", "indigo", "orchid", "lavender", "rose", "muted", "foreground",
     ];
 
-    /// One row per deck, in the order of the decks. The nearest release or goal is the first one of
-    /// the deck's roadmap; "today" counts the cards of the deck taken for today, done ones included,
-    /// as the mockup does; blockers are the open blocker cards of the deck.
-    public static IReadOnlyList<DeckRow> Register(OfficeData office, DateOnly today)
+    /// The register of decks (D-554): the decks of every environment in the order of its Office.
+    /// Cases: spec/cases/office-decks.
+    public static DecksRegister Register(IReadOnlyList<PlanOffice> offices, DateOnly today) =>
+        new([.. offices.Select(source => new DeckEnvironment(source.Environment, [.. source.Office.Decks.Select(deck => Line(source, deck, today))]))]);
+
+    private static DeckLine Line(PlanOffice source, OfficeDeck deck, DateOnly today)
     {
-        var inToday = OfficeDay.List(office, FocusList.Today);
-        return office.Decks.Select(deck =>
+        var office = source.Office;
+        int Count(CardStatus status) => OfficeCards.Column(office, deck.Code, status).Count;
+        return new DeckLine(
+            source.Environment,
+            deck,
+            Count(CardStatus.Backlog),
+            Count(CardStatus.Todo),
+            Count(CardStatus.Done),
+            OfficeReleases.Roadmap(office, deck.Code, today),
+            office.Releases.Count(r => r.Deck == deck.Code && r.Shipped),
+            OfficeReleases.Column(office, RoadmapColumn.ThisMonth, today, deck.Code).FirstOrDefault());
+    }
+
+    /// The first sentence of a deck's description, for the panels of the decks: a description goes
+    /// on in markdown for the agent, the panel says only what the deck is. The first line up to the
+    /// end of its first sentence, or the whole first line.
+    public static string Lead(string description)
+    {
+        var line = description.Trim().Split('\n')[0].Trim();
+        for (var at = 0; at < line.Length; at++)
         {
-            var next = OfficeReleases.Roadmap(office, deck.Code, today).FirstOrDefault();
-            return new DeckRow(
-                deck,
-                next,
-                next?.Criteria.Count(c => c.Done) ?? 0,
-                next?.Criteria.Count ?? 0,
-                OfficeCards.Column(office, deck.Code, CardStatus.Todo).Count,
-                inToday.Count(c => c.Deck == deck.Code),
-                office.Cards.Count(c => c.Deck == deck.Code && c.Type == CardType.Blocker && c.Status != CardStatus.Done));
-        }).ToList();
+            if (line[at] is '.' or '!' or '?' && (at + 1 == line.Length || char.IsWhiteSpace(line[at + 1])))
+            {
+                return line[..(at + 1)];
+            }
+        }
+
+        return line;
     }
 
     /// A free code for a new deck, made from its name: the first letters of its words ("Code

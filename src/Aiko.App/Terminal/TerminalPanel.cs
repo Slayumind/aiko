@@ -50,9 +50,14 @@ sealed partial class TerminalPanel : UserControl
     private readonly Popup _palettePopup = new() { StaysOpen = false, AllowsTransparency = true, Placement = PlacementMode.Relative };
     private readonly Button _gear;
 
-    /// The magnifier left of the gear: the palette of conversations (D-421). It searches sessions,
-    /// so it stands only while the sessions are shown.
+    /// The magnifier left of the gear: the search of the title bar (D-555). It stands on every
+    /// screen and is lit while the search is open.
     private readonly Button _search;
+    private readonly Border _searchLit = new() { Background = Tokens.Brush("Raised"), Visibility = Visibility.Collapsed };
+    private readonly GlyphMark _searchMark = Glyph.Draw("search", GlyphSize.Medium, "Muted");
+
+    /// The line of the magnifier as the hover drew it: it comes back when the search closes.
+    private readonly Brush _searchInk;
 
     /// The Office, while it is open, on the place of the list and the terminal, as the settings.
     private readonly ContentControl _officeHost = new() { Visibility = Visibility.Collapsed, Focusable = false, HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch };
@@ -78,8 +83,9 @@ sealed partial class TerminalPanel : UserControl
     /// The settings, while they are open, on the place of the list and the terminal.
     private readonly ContentControl _settingsHost = new() { Visibility = Visibility.Collapsed, Focusable = false, HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch };
 
-    /// Everything under the title bar: the list and the terminal.
-    private readonly Grid _body = new();
+    /// Everything under the title bar: the list and the terminal, and the keys line under both.
+    private readonly DockPanel _body = new();
+    private readonly Grid _columns = new();
     private readonly PixelMark _maximizeIcon = Marks.Line("");
     private readonly Button _maximize;
 
@@ -109,18 +115,6 @@ sealed partial class TerminalPanel : UserControl
     /// The editor under the terminal (D-354): the keyboard is always here.
     public TerminalEditor Editor { get; } = new();
 
-    /// The keys of the chosen session, one quiet line under it (D-421): the editor, voice and the
-    /// palette for Claude Code; the request, the search in the output and the palette for a command
-    /// line. Nothing else in the window names them.
-    private readonly TextBlock _keys = new()
-    {
-        FontFamily = Tokens.Mono,
-        FontSize = Tokens.Get<double>("TextTiny"),
-        Foreground = Tokens.Brush("Muted"),
-        TextTrimming = TextTrimming.CharacterEllipsis,
-        Margin = new Thickness(16, 4, 16, 6),
-    };
-
     /// Whether the open session has room for the editor: a terminal that runs.
     private bool _editorRoom;
 
@@ -145,7 +139,7 @@ sealed partial class TerminalPanel : UserControl
         FontFamily = Tokens.Mono;
         Focusable = false;
         PreviewMouseDown += EndRenameOnPressAway;
-        PreviewKeyDown += DropQuestionOnEsc;
+        WireKeys();
 
         // Every scroll bar of the window is the thin one of the settings: the list, the feed and
         // the field.
@@ -159,7 +153,9 @@ sealed partial class TerminalPanel : UserControl
         // same thin one by its type.
         Resources[typeof(System.Windows.Controls.Primitives.ScrollBar)] = Resources["ThinScrollBar"];
 
-        _search = BarButton(Marks.Line("M4.5,0.5 A4,4 0 1 1 4.49,0.5 Z M7.6,7.6 L11,11"), Strings.TerminalFindConversation, () => PaletteAsked?.Invoke());
+        _search = BarButton(_searchMark, Strings.OfficeSearchTip, () => SearchAsked?.Invoke());
+        ((Grid)_search.Content).Children.Insert(0, _searchLit);
+        _searchInk = _searchMark.Brush!;
         _gear = BarButton(GearIcon(), Strings.Settings, () => SettingsAsked?.Invoke());
         ((Grid)_gear.Content).Children.Insert(0, _gearLit);
         ((Grid)_gear.Content).Children.Add(_gearDot);
@@ -195,14 +191,17 @@ sealed partial class TerminalPanel : UserControl
         _tabs.Refit = FitTabs;
         _bar.SizeChanged += (_, _) => FitTabs();
 
-        _body.ColumnDefinitions.Add(_listColumn);
-        _body.ColumnDefinitions.Add(new ColumnDefinition());
+        _columns.ColumnDefinitions.Add(_listColumn);
+        _columns.ColumnDefinitions.Add(new ColumnDefinition());
         var listSide = new Grid();
         listSide.Children.Add(_list);
         listSide.Children.Add(new Rule { Orientation = Orientation.Vertical, HorizontalAlignment = HorizontalAlignment.Right });
-        _body.Children.Add(listSide);
+        _columns.Children.Add(listSide);
         Grid.SetColumn(_main, 1);
-        _body.Children.Add(_main);
+        _columns.Children.Add(_main);
+        DockPanel.SetDock(_sessionKeys, Dock.Bottom);
+        _body.Children.Add(_sessionKeys);
+        _body.Children.Add(_columns);
 
         var all = new DockPanel();
         DockPanel.SetDock(_bar, Dock.Top);
@@ -226,8 +225,8 @@ sealed partial class TerminalPanel : UserControl
         _loader.Visibility = Visibility.Collapsed;
         _terminals.Children.Add(_loader);
         var terminalSide = new DockPanel();
-        DockPanel.SetDock(_keys, Dock.Bottom);
-        terminalSide.Children.Add(_keys);
+        DockPanel.SetDock(_inputKeys, Dock.Bottom);
+        terminalSide.Children.Add(_inputKeys);
         DockPanel.SetDock(_stopped, Dock.Bottom);
         terminalSide.Children.Add(_stopped);
         _editorFrame.Content = Editor;
@@ -287,7 +286,7 @@ sealed partial class TerminalPanel : UserControl
     public event Action<bool>? AskAnswered;
     public event Action? MinimizeAsked;
 
-    /// The tab of a section of the Office: Today, Roadmap, Decks or Archive (D-535).
+    /// The tab of a section of the Office: Plan, Decks or Dashboard (D-535, D-549).
     public event Action<OfficePage>? SectionPicked;
 
     /// The card of limits of an environment, read when its tab is under the mouse; null when the
@@ -297,8 +296,8 @@ sealed partial class TerminalPanel : UserControl
     /// The gear in the title bar.
     public event Action? SettingsAsked;
 
-    /// The magnifier in the title bar.
-    public event Action? PaletteAsked;
+    /// The magnifier in the title bar: the search (D-555).
+    public event Action? SearchAsked;
 
     /// "Start again" on a session whose terminal did not start.
     public event Action? RetryAsked;
@@ -318,18 +317,13 @@ sealed partial class TerminalPanel : UserControl
     public void ShowSettings(FrameworkElement? settings)
     {
         // The way back is in the title bar: a tab, the lit gear, or Esc, which the tip of the gear
-        // names. The menu of the settings is as wide as the list, so the edge between them does
-        // not move. The first run has no session to go back to and nothing to switch: its title bar
-        // keeps only the window buttons (D-394).
+        // and the keys line of the settings name. The first run has no session to go back to and
+        // nothing to switch: its title bar keeps only the window buttons (D-394).
         if (settings is SettingsPanel { IsFirstRun: true })
         {
             _firstRun = true;
             _gear.Visibility = Visibility.Collapsed;
             _tabs.Root.Visibility = Visibility.Collapsed;
-        }
-        else if (settings is SettingsPanel panel)
-        {
-            panel.FitMenu(ListWidth);
         }
 
         _settingsHost.Content = settings;
@@ -404,6 +398,7 @@ sealed partial class TerminalPanel : UserControl
         ShowBar(view);
         ShowSignal(view);
         ShowList(view);
+        ShowKeys(view);
         ShowMain(view);
     }
 
@@ -414,12 +409,12 @@ sealed partial class TerminalPanel : UserControl
 
     // ---- small parts ----
 
-    /// A number after the name of a tab, in the small mono type of Mono and on the name's baseline.
-    /// The space before it is a mono space of the same size, about six units, as the gap was.
+    /// A number after the name of a tab, in Mono of the name's size and on its baseline, as the
+    /// mockups of the series have it. The space before it is a mono space of the same size.
     private static void AddNumber(TextBlock name, string number, Brush tone)
     {
         var family = Tokens.Mono;
-        var size = Tokens.Get<double>("TextTiny");
+        var size = name.FontSize;
         name.Inlines.Add(new System.Windows.Documents.Run(" ") { FontFamily = family, FontSize = size });
         name.Inlines.Add(new System.Windows.Documents.Run(number)
         {

@@ -59,16 +59,13 @@ sealed partial class TerminalPanel
         // A program that ended takes no text: the bar to continue it stands in place of the editor.
         _editorRoom = terminal is not null && !view.Stopped;
         ShowEditor();
-        var kind = view.Groups.SelectMany(group => group.Rows).FirstOrDefault(row => row.Id == view.SessionId)?.Kind;
-        _keys.Text = kind == SessionKind.Shell ? Strings.TerminalKeysShell : Strings.TerminalKeysClaude;
+        ShowInputKeys(view.Shell ? SessionKind.Shell : SessionKind.Claude);
+        _inputKeys.Visibility = _editorRoom ? Visibility.Visible : Visibility.Collapsed;
 
         UIElement content = terminal is not null ? _terminalSide
             : view.Ask is { } ask ? Ask(ask)
             : view.Main == MainView.Terminal ? NotStarted(view)
-            : Message(
-                string.Format(CultureInfo.CurrentCulture, Strings.TerminalNoSessionsTitle, view.Environment),
-                Strings.TerminalNoSessionsBody,
-                Flat(Strings.TerminalCreateSession, () => CreateAsked?.Invoke(), ghost: false, main: true, plus: true));
+            : NoSessions(view.Environment);
 
         // The terminals stay in the tree from one draw to the next: taken out and put back, each
         // would build its window again.
@@ -113,6 +110,23 @@ sealed partial class TerminalPanel
     }
 
     private string? _shownTerminal;
+
+    /// An environment with no open session: two lines in place of the terminal, what to do and
+    /// where the closed ones are (D-557). No buttons and no pictures: the keys line has the keys.
+    private static StackPanel NoSessions(string environment)
+    {
+        var title = Text(string.Format(CultureInfo.CurrentCulture, Strings.TerminalEmptyTitle, environment), "TextBody", "Ink", FontWeights.Medium);
+        title.TextWrapping = TextWrapping.Wrap;
+        var body = Text(Strings.TerminalEmptyBody, "TextSmall", "QuietText", FontWeights.Normal);
+        body.TextWrapping = TextWrapping.Wrap;
+        body.Margin = new Thickness(0, 4, 0, 0);
+        return new StackPanel
+        {
+            Margin = new Thickness(20, 14, 20, 14),
+            VerticalAlignment = VerticalAlignment.Top,
+            Children = { title, body },
+        };
+    }
 
     /// A session without its terminal says why and what to do about it (D-421).
     private UIElement NotStarted(TerminalView view)

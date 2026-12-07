@@ -1,0 +1,135 @@
+import Foundation
+import Testing
+
+@testable import AikoKit
+
+/// The shared parts of the screens of the series, by the rows of spec/cases/series: the state
+/// signs, the steps of brightness, the divisions of a flat bar and the hold that confirms. The twin
+/// of SeriesTests.cs.
+struct SeriesTests {
+    private static var cases: JsonObject { SpecCases.json("series") }
+
+    @Test
+    func everySignHasTheTextToneAndCountOfTheCases() {
+        let rows = Self.cases["signs"]?.arrayValue ?? []
+
+        #expect(rows.count == StateSign.allCases.count)
+        for row in rows {
+            let sign = StateSign(rawValue: row["sign"]?.stringValue ?? "")
+            #expect(sign.map(StateSigns.text) == row["text"]?.stringValue)
+            #expect(sign.map(StateSigns.tone)?.rawValue == row["tone"]?.stringValue)
+            #expect(sign.map(StateSigns.needsYou) == row["counted"]?.boolValue)
+            #expect(!(sign.map(StateSigns.word) ?? "").isEmpty)
+        }
+    }
+
+    @Test
+    func everySessionRowGetsTheSignOfTheCases() {
+        let states: [RowState] = [.working, .waiting, .done, .read, .asleep, .stopped]
+        for row in Self.cases["rows"]?.arrayValue ?? [] {
+            let parts = row.arrayValue ?? []
+            let state = states.first { String(describing: $0) == parts[0].stringValue }
+            #expect(state.flatMap(StateSigns.of)?.rawValue == parts[1].stringValue, "\(row.toJsonString(escaping: .relaxed))")
+        }
+    }
+
+    @Test(arguments: [(false, false, StateSign.open), (true, false, .done), (false, true, .blocked), (true, true, .done)])
+    func aCardIsDoneBlockedOrOpen(done: Bool, blocked: Bool, sign: StateSign) {
+        #expect(StateSigns.of(done: done, blocked: blocked) == sign)
+    }
+
+    @Test
+    func everyProgressTakesTheStepOfTheCases() {
+        for row in Self.cases["steps"]?.arrayValue ?? [] {
+            let parts = row.arrayValue ?? []
+            #expect(StepBars.level(parts[0].doubleValue ?? -1) == Int(parts[1].int64Value ?? -1), "\(row.toJsonString(escaping: .relaxed))")
+        }
+
+        for row in Self.cases["counted"]?.arrayValue ?? [] {
+            let parts = row.arrayValue ?? []
+            let level = StepBars.level(done: Int(parts[0].int64Value ?? 0), total: Int(parts[1].int64Value ?? 0))
+            #expect(level == Int(parts[2].int64Value ?? -1), "\(row.toJsonString(escaping: .relaxed))")
+        }
+    }
+
+    @Test(arguments: [(0, 0), (1, 25), (2, 50), (3, 75), (4, 100)])
+    func aStepIsAQuarter(level: Int, percent: Int) {
+        #expect(StepBars.percent(level) == percent)
+    }
+
+    @Test
+    func everyColumnIsDividedAsTheCases() {
+        for row in Self.cases["bars"]?.arrayValue ?? [] {
+            let items = (row["items"]?.arrayValue ?? []).map { item -> BarItem in
+                let parts = item.arrayValue ?? []
+                return BarItem(parts[0].stringValue ?? "", parts[1].doubleValue ?? 0)
+            }
+            let blocks = StepBars.layout(items, free: Int(row["free"]?.int64Value ?? 0))
+
+            let expected = (row["blocks"]?.arrayValue ?? []).map { block -> String in
+                let parts = block.arrayValue ?? []
+                return "\(parts[0].stringValue ?? "free") \(parts[1].int64Value ?? 0) \(parts[2].int64Value ?? 0)"
+            }
+            #expect(blocks.map { "\($0.group ?? "free") \($0.width) \($0.level)" } == expected, "\(row["name"]?.stringValue ?? "")")
+        }
+    }
+
+    @Test
+    func aBlockOfAGroupNamesEveryItemOfIt() {
+        let items = (0..<30).map { BarItem($0 % 2 == 0 ? "A" : "B", 1) }
+
+        let blocks = StepBars.layout(items)
+
+        #expect(blocks[0].items == (0..<15).map { $0 * 2 })
+        #expect(!blocks[0].free)
+    }
+
+    @Test
+    func everyHoldEndsAsTheCases() {
+        for row in Self.cases["hold"]?.arrayValue ?? [] {
+            let start = Date(timeIntervalSince1970: 0)
+            var now = start
+            let hold = HoldToConfirm { now }
+            for step in row["events"]?.arrayValue ?? [] {
+                let parts = step.arrayValue ?? []
+                now = start.addingTimeInterval(parts[1].doubleValue ?? 0)
+                switch parts[0].stringValue {
+                case "press": hold.press()
+                case "release": hold.release()
+                default: hold.tick()
+                }
+            }
+
+            let name = row["name"]?.stringValue ?? ""
+            #expect(abs(hold.progress - (row["progress"]?.doubleValue ?? -1)) < 1e-9, "\(name): \(hold.progress)")
+            #expect(hold.confirmed == row["confirmed"]?.boolValue, "\(name)")
+        }
+    }
+
+    @Test
+    func aHoldConfirmsOnce() {
+        var now = Date(timeIntervalSince1970: 0)
+        let hold = HoldToConfirm { now }
+        hold.press()
+        now = now.addingTimeInterval(HoldToConfirm.length)
+
+        #expect(hold.tick())
+        #expect(!hold.tick())
+        #expect(!hold.holding)
+    }
+
+    @Test
+    func aClosedPairSaysHowMuchIsLeftAndAHeldOneIsRed() {
+        let closed = KeyPairs.closed("D", "done", left: 4)
+        let held = KeyPairs.holdToDelete
+
+        #expect(closed.tone == .closed)
+        #expect(closed.verb.contains("4"))
+        #expect(closed.verb.hasPrefix("done"))
+        #expect(held.tone == .danger)
+        #expect(held.holds)
+        #expect(held.key.hasPrefix("Enter"))
+        #expect(KeyPairs.delete.tone == .danger)
+        #expect(!KeyPairs.delete.holds)
+    }
+}

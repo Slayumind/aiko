@@ -94,6 +94,7 @@ sealed partial class TerminalHost
                 }
             };
             _keys.Dropped += Dropped;
+            _keys.PlainKey = PlainKeyPressed;
             _keys.TerminalTab = shift =>
             {
                 // Tab takes the grey hint of Claude Code, Shift+Tab changes its mode.
@@ -175,6 +176,8 @@ sealed partial class TerminalHost
         _panel.GroupCreateAsked += StartIn;
         _panel.FolderOpenAsked = OpenInExplorer;
         _panel.PaletteClosed += FocusOpenTerminal;
+        _panel.KeysBackAsked += FocusOpenTerminal;
+        _panel.KeyAsked += KeyPairPressed;
         WireEditor();
         _panel.ResumeAsked += Resume;
         _panel.AskAnswered += Answer;
@@ -192,10 +195,15 @@ sealed partial class TerminalHost
                 OpenSettings();
             }
         };
-        _panel.PaletteAsked += OpenSessionPalette;
+        _panel.SearchAsked += OpenSearch;
         _panel.RetryAsked += RetryStart;
         _panel.InstallPageAsked += () => Process.Start(new ProcessStartInfo(ClaudeInstallPage) { UseShellExecute = true });
         _panel.LogAsked += () => Process.Start(new ProcessStartInfo(Log.FilePath) { UseShellExecute = true });
+
+        // The keys of a settings page and of its question come first (D-558): a letter the page
+        // takes, Enter held for its question, Esc that closes the question and not the settings.
+        _window.PreviewKeyDown += (_, e) => e.Handled |= _settingsPanel?.KeyDownInWindow(e) == true;
+        _window.PreviewKeyUp += (_, e) => e.Handled |= _settingsPanel?.KeyUpInWindow(e) == true;
 
         // Esc from anywhere in the settings, a text field included: what was typed is applied on the
         // way out, the same as leaving the field.
@@ -259,6 +267,7 @@ sealed partial class TerminalHost
 
     public void Show()
     {
+        OpenOnDashboardOnce();
         Draw(evenHidden: true);
         _window.Show();
         _window.Activate();
@@ -755,9 +764,9 @@ sealed partial class TerminalHost
 
     private LiveTerminal? Live(string id)
     {
-        if (_exited.ContainsKey(id))
+        if (_exited.TryGetValue(id, out var exitedAt))
         {
-            return new LiveTerminal(TerminalActivity.Exited, "");
+            return new LiveTerminal(TerminalActivity.Exited, "") { Since = exitedAt / 1000 };
         }
 
         if (!_terminals.TryGetValue(id, out var terminal) || !terminal.IsRunning)
@@ -767,8 +776,13 @@ sealed partial class TerminalHost
 
         var last = _lastEvents.GetValueOrDefault(id);
         var activity = TerminalPulse.Of(_titles.GetValueOrDefault(id), last, _seenAt.GetValueOrDefault(id), _answeredAt.GetValueOrDefault(id));
-        // The end of a turn says nothing the mark does not: the line shows the time again.
-        return new LiveTerminal(activity, last is null || last.Kind == TerminalEventKind.Finished ? "" : EventLine(last));
+        // The end of a turn says nothing the sign does not. The time at the right of a row counts
+        // from the event that made the session wait for the person (D-557).
+        return new LiveTerminal(activity, last is null || last.Kind == TerminalEventKind.Finished ? "" : EventLine(last))
+        {
+            Since = last?.At / 1000 ?? 0,
+            Asks = last?.Kind == TerminalEventKind.AsksQuestion,
+        };
     }
 
     /// The second line of a row (D-352): what the session did last, in the words of the person.
@@ -824,6 +838,7 @@ sealed partial class TerminalHost
         }
 
         _panel.Show(View());
+        _officeScene?.SessionsChanged();
         Notice();
     }
 
@@ -910,7 +925,7 @@ sealed partial class TerminalHost
         return new TerminalView(
             [.. _settings.Environments.Select(environment => Tab(environment.Name, now))],
             _officeScene?.Place.Page,
-            SessionRows.For(_sessions, _model.Environment, Live, Environment()?.OfficeFolder),
+            SessionRows.For(_sessions, _model.Environment, Live, Environment()?.OfficeFolder, Environment()?.ProjectFolders),
             _model.Environment,
             session?.Id,
             session?.Name,
@@ -924,6 +939,7 @@ sealed partial class TerminalHost
             ProblemCode = session is not null && _problems.TryGetValue(session.Id, out var failed) ? failed.Code : 0,
             Shell = session?.Kind == SessionKind.Shell,
             OfficeLine = OfficeLineOf(session),
+            ListFolded = _model.ListFolded,
         };
     }
 

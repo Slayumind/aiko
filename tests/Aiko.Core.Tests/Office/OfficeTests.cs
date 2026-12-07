@@ -261,7 +261,7 @@ public class OfficeTests
         Assert.Equal(Now, Assert.Single(archived.Archive.Cards).ArchivedAt);
 
         var back = OfficeArchiving.Restore(archived, 1).Book;
-        Assert.Equal(CardStatus.Todo, back.Office.FindCard(1)!.Status);
+        Assert.Equal(book.Office.FindCard(1)!.Status, back.Office.FindCard(1)!.Status);
         Assert.Null(back.Office.FindCard(1)!.ArchivedAt);
         Assert.Empty(back.Archive.Cards);
 

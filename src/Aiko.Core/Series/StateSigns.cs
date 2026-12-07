@@ -1,0 +1,112 @@
+using Aiko.Core.Terminal;
+
+namespace Aiko.Core.Series;
+
+/// The state of a row: one sign left of its name, in every list, on the island and on the tabs
+/// (D-552). The word of the state is only in the tip of the sign.
+public enum StateSign
+{
+    /// `*` a session works.
+    Working,
+
+    /// `-` a session sleeps: no program runs.
+    Asleep,
+
+    /// `~` the agent made its move and waits for the person.
+    YourTurn,
+
+    /// `||` a session waits for a permission.
+    Permission,
+
+    /// `?` the agent asked a question.
+    Question,
+
+    /// `x` a session stopped by itself.
+    Stopped,
+
+    /// `!` a checklist item the judge did not accept.
+    NotAccepted,
+
+    /// `#` a card is blocked.
+    Blocked,
+
+    /// `[ ]` an item or a card is open.
+    Open,
+
+    /// `[x]` an item or a card is done.
+    Done,
+}
+
+/// The colour of a sign, one palette for all (D-552): Caution means the person is needed, Positive
+/// means done, Muted means it goes on, Quiet means rest. Red is never a state: it is only delete and
+/// close.
+public enum SignTone
+{
+    Muted,
+    Quiet,
+    Caution,
+    Positive,
+}
+
+/// The one table of the state signs: the characters, the colour and the word of the tip.
+/// Rows: spec/cases/series, "signs".
+public static class StateSigns
+{
+    public static string Text(StateSign sign) => sign switch
+    {
+        StateSign.Working => "*",
+        StateSign.Asleep => "-",
+        StateSign.YourTurn => "~",
+        StateSign.Permission => "||",
+        StateSign.Question => "?",
+        StateSign.Stopped => "x",
+        StateSign.NotAccepted => "!",
+        StateSign.Blocked => "#",
+        StateSign.Open => "[ ]",
+        _ => "[x]",
+    };
+
+    public static SignTone Tone(StateSign sign) => sign switch
+    {
+        StateSign.Working => SignTone.Muted,
+        StateSign.Asleep or StateSign.Open => SignTone.Quiet,
+        StateSign.Done => SignTone.Positive,
+        _ => SignTone.Caution,
+    };
+
+    /// The word of the state, for the tip of the sign.
+    public static string Word(StateSign sign) => sign switch
+    {
+        StateSign.Working => Strings.TerminalWorking,
+        StateSign.Asleep => Strings.TerminalAsleep,
+        StateSign.YourTurn => Strings.SignYourTurn,
+        StateSign.Permission => Strings.SignPermission,
+        StateSign.Question => Strings.SignQuestion,
+        StateSign.Stopped => Strings.TerminalStopped,
+        StateSign.NotAccepted => Strings.SignNotAccepted,
+        StateSign.Blocked => Strings.SignBlocked,
+        StateSign.Open => Strings.SignOpen,
+        _ => Strings.SignDone,
+    };
+
+    /// The island and the tabs of the environments count only the signs where the person is
+    /// needed: `~ || ? x`.
+    public static bool NeedsYou(StateSign sign) =>
+        sign is StateSign.YourTurn or StateSign.Permission or StateSign.Question or StateSign.Stopped;
+
+    /// The sign of a session row. A row the person has seen has none, as before. A waiting row is
+    /// a permission: the hook does not tell a question apart yet.
+    public static StateSign? Of(RowState state) => state switch
+    {
+        RowState.Working => StateSign.Working,
+        RowState.Waiting => StateSign.Permission,
+        RowState.Done => StateSign.YourTurn,
+        RowState.Asleep => StateSign.Asleep,
+        RowState.Stopped => StateSign.Stopped,
+        _ => null,
+    };
+
+    /// The sign of a card or a checklist item: done, blocked or open.
+    public static StateSign Of(bool done, bool blocked = false) =>
+        done ? StateSign.Done : blocked ? StateSign.Blocked : StateSign.Open;
+}

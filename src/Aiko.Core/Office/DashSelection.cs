@@ -1,0 +1,85 @@
+using Aiko.Core.Series;
+
+namespace Aiko.Core.Office;
+
+/// What can be selected on the dashboard.
+public enum DashPickKind
+{
+    /// A day or a month, by its label.
+    Column,
+
+    /// A card or a release, by its division or its line in the panel.
+    Item,
+
+    /// A deck, by its line in the table or the head of its group in a list.
+    Deck,
+}
+
+/// One selection of the dashboard. Column is set for a column, Item for a card or a release, Deck
+/// for a deck.
+public sealed record DashPick(DashPickKind Kind, int Column = -1, PlanKey? Item = null, string? Deck = null)
+{
+    public static DashPick OfColumn(int column) => new(DashPickKind.Column, Column: column);
+
+    public static DashPick OfItem(PlanKey item) => new(DashPickKind.Item, Item: item);
+
+    public static DashPick OfDeck(string deck) => new(DashPickKind.Deck, Deck: deck);
+}
+
+/// The selection of the dashboard (D-550, DESIGN «Поведение»): a click selects, a click on the same
+/// thing, on empty space or Esc clears it. The selected keeps its colour and the rest fades to
+/// BarTrack. A roll of the window or a change of scale clears it. Cases:
+/// spec/cases/office-dashboard.
+public static class DashSelection
+{
+    /// A click on a thing: it is selected, or cleared when it was selected already.
+    public static DashPick? Toggle(DashPick? current, DashPick picked) => current == picked ? null : picked;
+
+    /// Whether an item stays in its colour: always without a selection.
+    public static bool Lit(DashPick? pick, DashItem item) => pick?.Kind switch
+    {
+        null => true,
+        DashPickKind.Column => item.Column == pick.Column,
+        DashPickKind.Item => item.Key == pick.Item,
+        _ => item.Deck == pick.Deck,
+    };
+
+    /// Whether a division stays in its colour: when any item it stands for is lit.
+    public static bool Lit(DashPick? pick, DashColumn column, BarBlock block)
+    {
+        var items = column.Items;
+        return block.Items.Any(at => Lit(pick, items[at]));
+    }
+
+    /// How many items of a column stay lit.
+    public static int LitCount(DashPick? pick, DashColumn column) => column.Items.Count(item => Lit(pick, item));
+
+    /// The number over a column: all of it, or «lit / all» while a selection dims some of it.
+    public static string CountText(DashPick? pick, DashColumn column)
+    {
+        var lit = LitCount(pick, column);
+        return pick is null || column.Count == 0 || lit == column.Count
+            ? column.Count.ToString(System.Globalization.CultureInfo.InvariantCulture)
+            : string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} / {1}", lit, column.Count);
+    }
+
+    /// What a click on a division selects: its item, or its deck when the division stands for
+    /// many items of one deck (D-551).
+    public static DashPick OfBlock(DashColumn column, BarBlock block) =>
+        block.Items.Count == 1 ? DashPick.OfItem(column.Items[block.Items[0]].Key) : DashPick.OfDeck(block.Group ?? "");
+
+    /// What Enter opens: the selected card or release, nothing else.
+    public static PlanKey? Openable(DashPick? pick) => pick?.Kind == DashPickKind.Item ? pick.Item : null;
+
+    /// The pairs of the keys line: Tab scale, ← back, → forward (closed while the window ends
+    /// today), Enter open, Esc clear the selection, / search.
+    public static IReadOnlyList<KeyPair> Keys(DashBoard board) =>
+    [
+        new("Tab", Strings.PlanKeyScale),
+        new("←", Strings.DashKeyBack),
+        new("→", Strings.DashKeyForward, board.CanGoForward ? KeyTone.Normal : KeyTone.Closed),
+        new("Enter", Strings.PlanKeyOpen),
+        new("Esc", Strings.PlanKeyClear),
+        KeyPairs.Search,
+    ];
+}

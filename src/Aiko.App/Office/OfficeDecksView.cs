@@ -5,226 +5,345 @@ using System.Windows.Input;
 using System.Windows.Media;
 using Aiko.Core;
 using Aiko.Core.Office;
-using static Aiko.App.Widgets;
+using Aiko.Core.Series;
 
 namespace Aiko.App;
 
-/// The register of all decks, the first screen of the Office (D-475, D-476): one row per deck with
-/// its nearest release or goal, the criteria of it, the cards to do, the cards of today and the open
-/// blockers. With two environments the decks of each stand under its name, one environment under the
-/// other, as on Focus (D-528, D-529). A click on a row opens the deck. The bar has focus, the
-/// roadmap, the archive and a new deck (D-483).
+/// The register of decks, the section «Колоды» of the title bar (D-554): the decks of every
+/// environment under its name, in the order of its Office, each with its icon in its colour, its
+/// cards by status and «сейчас», the release or goal of this month with the bar of its criteria. The
+/// head of the columns stands in its own row over a hairline; the rows scroll under it. A click
+/// selects a deck and the panel at the right shows it; Enter or a double click opens it. N opens the
+/// panel of a new deck.
 sealed class OfficeDecksView : OfficeView
 {
-    private readonly Grid _root = new() { Background = Brushes.Transparent };
-    private readonly ContentControl _bar = new() { Focusable = false };
-    private readonly ScrollViewer _table = new()
+    /// The page edge of the stage and the columns of the table, as on the mockup: the deck, three
+    /// counts, the bar and the words of «сейчас».
+    private const double Edge = 24;
+    private const double NameWidth = 180;
+    private const double CountWidth = 50;
+    private const double BarWidth = 100;
+    private const double CellGap = 10;
+
+    /// The rows run nearer the scroll bar than the heads, as on the mockup: the words of «сейчас»
+    /// get the room.
+    private const double RowsRight = 8;
+
+    private readonly Grid _root = new() { Background = Tokens.Brush("Background") };
+    private readonly StageSplit _split = new();
+    private readonly KeysLine _keys = new();
+    private readonly DeckPanelLayer _layer;
+    private readonly PlanLook _look;
+    private readonly ScrollViewer _scroll = new()
     {
-        Style = OfficeParts.StyleOf("QuietScroll"),
-        VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-        HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
         Focusable = false,
+        Style = OfficeParts.StyleOf("QuietScroll"),
+        VerticalScrollBarVisibility = ScrollBarVisibility.Visible,
+        HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
     };
 
-    private readonly Grid _over = new() { Background = Brushes.Transparent, Visibility = Visibility.Collapsed };
-    private OfficeNewDeckPanel? _panel;
+    private DecksRegister _register = new([]);
+    private DeckId? _pick;
+    private string? _door = TryPick;
+    private bool _opened;
 
-    public OfficeDecksView(OfficeScene scene) : base(scene)
+    public OfficeDecksView(OfficeScene scene)
+        : base(scene)
     {
-        var page = new DockPanel();
-        DockPanel.SetDock(_bar, Dock.Top);
-        page.Children.Add(_bar);
-        page.Children.Add(_table);
-        _root.Children.Add(page);
-        _root.Children.Add(_over);
-
-        // A click beside the panel closes it, as a menu does.
-        _over.MouseDown += (_, e) =>
+        _look = new PlanLook(Scene.Stores);
+        var screen = new DockPanel { LastChildFill = true };
+        DockPanel.SetDock(_keys, Dock.Bottom);
+        screen.Children.Add(_keys);
+        screen.Children.Add(_split);
+        _root.Children.Add(screen);
+        _layer = new DeckPanelLayer(_root, Scene);
+        _root.Loaded += (_, _) => Scene.PreviewKeyDown += OnKey;
+        _root.Unloaded += (_, _) => Scene.PreviewKeyDown -= OnKey;
+        if (TryNewDeck)
         {
-            if (e.OriginalSource == _over)
-            {
-                ClosePanel();
-            }
-        };
+            NewDeck();
+        }
     }
+
+    /// For a picture of the checks: the code of the deck selected when the screen opens, and the panel
+    /// of a new deck open.
+    internal static string? TryPick { get; set; }
+
+    internal static bool TryNewDeck { get; set; }
 
     public override FrameworkElement Root => _root;
 
     public override void Refresh()
     {
-        var count = Scene.Stores.Sum(store => store.Office.Decks.Count);
-        _bar.Content = OfficeHeader.Bar(new Border(), IconAction("plus", Strings.OfficeNewDeck, OpenPanel));
+        var offices = Scene.Stores.Select(store => new PlanOffice(store.Environment.Name, store.Office)).ToList();
+        _register = OfficeDecks.Register(offices, OfficeStore.Today);
+        if (_door is { } door)
+        {
+            _pick = _register.Decks.FirstOrDefault(line => line.Deck.Code == door)?.Id;
+            _door = null;
+        }
 
-        _table.Content = count == 0 ? OfficeParts.Empty(Strings.OfficeDecksEmpty) : Table();
+        if (_pick is not null && _register.Find(_pick) is null)
+        {
+            _pick = null;
+        }
+
+        Draw();
     }
 
-    /// One head for the table, then the decks of each environment; with two, each group under the
-    /// name of its environment and the number of its decks.
-    private FrameworkElement Table()
+    private void Draw()
     {
-        var table = new StackPanel();
-        table.Children.Add(HeadRow());
-        foreach (var store in Scene.Stores)
+        var offset = _scroll.VerticalOffset;
+        var stage = new DockPanel { Background = Brushes.Transparent, LastChildFill = true };
+        var head = Head();
+        DockPanel.SetDock(head, Dock.Top);
+        stage.Children.Add(head);
+        var heads = Heads();
+        DockPanel.SetDock(heads, Dock.Top);
+        stage.Children.Add(heads);
+        _scroll.Content = _register.Count == 0 ? Empty() : Rows();
+        // The scroll keeps its offset from one drawing to the next: it leaves the stage drawn before.
+        (_scroll.Parent as Panel)?.Children.Remove(_scroll);
+        stage.Children.Add(_scroll);
+        stage.MouseLeftButtonUp += (_, e) =>
         {
-            var rows = OfficeDecks.Register(store.Office, OfficeStore.Today);
-            if (Scene.Stores.Count > 1)
+            // A click on empty space clears the selection.
+            if (!e.Handled && _pick is not null)
             {
-                var number = Mono(Count(rows.Count), "QuietText");
-                table.Children.Add(OfficeParts.EnvironmentHead(store.Environment.Name, number, lined: false));
+                Select(null);
+            }
+        };
+        _split.Stage = stage;
+        _split.Panel = new DecksPanel(_look).Register(_register, _pick, Scene.Stores.Count > 1);
+        _keys.Show([.. DeckSelection.RegisterKeys(_pick is not null).Select(pair => new KeyAction(pair, KeyRun(pair.Key)))]);
+        _scroll.ScrollToVerticalOffset(offset);
+    }
+
+    /// «Колоды  12 · обе среды».
+    private FrameworkElement Head()
+    {
+        var line = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(Edge, 18, Edge, 16) };
+        line.Children.Add(Widgets.Text(Strings.OfficeDecks, "TextBody", "Ink", FontWeights.Medium));
+        var count = _register.Count.ToString(CultureInfo.CurrentCulture) + (Scene.Stores.Count > 1 ? " · " + Strings.PlanBothEnvironments : "");
+        var quiet = PlanLook.Body(count, "QuietText");
+        quiet.Margin = new Thickness(14, 0, 0, 0);
+        line.Children.Add(quiet);
+        return line;
+    }
+
+    /// «Колода | бэклог сделать готово | сейчас» in their own row, a hairline from edge to edge
+    /// under it.
+    private static FrameworkElement Heads()
+    {
+        var row = Table();
+        row.Margin = new Thickness(Edge, 0, Edge, 16);
+        Put(row, 0, PlanLook.Small(Strings.DecksColumnDeck, "QuietText"));
+        Put(row, 1, Centered(PlanLook.Small(Strings.OfficeStatusBacklog, "QuietText")));
+        Put(row, 2, Centered(PlanLook.Small(Strings.OfficeStatusTodo, "QuietText")));
+        Put(row, 3, Centered(PlanLook.Small(Strings.OfficeStatusDone, "QuietText")));
+        var now = PlanLook.Small(Strings.DecksColumnNow, "QuietText");
+        Put(row, 4, now);
+        Grid.SetColumnSpan(now, 3);
+        var block = new DockPanel();
+        var rule = new Rule();
+        DockPanel.SetDock(rule, Dock.Bottom);
+        block.Children.Add(rule);
+        block.Children.Add(row);
+        return block;
+    }
+
+    private FrameworkElement Empty()
+    {
+        var words = PlanLook.Small(Strings.OfficeDecksEmpty, "QuietText");
+        words.TextWrapping = TextWrapping.Wrap;
+        words.Margin = new Thickness(Edge, 10, Edge, 16);
+        return words;
+    }
+
+    /// The decks under the name of their environment; with one environment, without the name.
+    private StackPanel Rows()
+    {
+        var rows = new StackPanel { Background = Brushes.Transparent, Margin = new Thickness(Edge, 2, RowsRight, 16) };
+        foreach (var environment in _register.Environments.Where(e => e.Decks.Count > 0))
+        {
+            if (_register.Environments.Count > 1)
+            {
+                var name = PlanLook.Small(environment.Environment, "QuietText");
+                name.Margin = new Thickness(0, 14, 0, 4);
+                rows.Children.Add(name);
             }
 
-            foreach (var row in rows)
+            foreach (var line in environment.Decks)
             {
-                table.Children.Add(Row(store, row));
+                rows.Children.Add(Row(line));
             }
         }
 
-        return table;
+        return rows;
     }
 
-    /// Six columns as in the mockup: 196, the rest, 60, 68, 60 and 60, with 12 between them.
-    private static Grid Columns()
+    /// One deck: icon and name, the three counts, the bar and the words of «сейчас». Selected, the
+    /// name is in brackets; the other decks fade to BarTrack.
+    private Grid Row(DeckLine line)
     {
-        var grid = new Grid { Margin = new Thickness(OfficeParts.Gutter, 0, OfficeParts.Gutter, 0) };
-        double[] widths = [196, 0, 60, 68, 60, 60];
-        for (var i = 0; i < widths.Length; i++)
+        var lit = DeckSelection.Lit(_pick, line);
+        var selected = _pick == line.Id;
+        var row = Table();
+        row.Background = Brushes.Transparent;
+        row.Cursor = Cursors.Hand;
+        row.Margin = new Thickness(0, 3, 0, 3);
+
+        var deck = new DockPanel();
+        var icon = _look.DeckIcon(line.Deck.Code);
+        icon.Margin = new Thickness(0, 0, PlanLook.TableIconGap, 0);
+        if (!lit && icon is GlyphMark mark)
         {
-            if (i > 0)
+            mark.Brush = Tokens.Brush("BarTrack");
+        }
+
+        DockPanel.SetDock(icon, Dock.Left);
+        deck.Children.Add(icon);
+        var name = PlanLook.Small(BracketChoice.Bracketed(line.Deck.Name, selected), lit ? "Ink" : "BarTrack");
+        name.FontWeight = FontWeights.Medium;
+        name.TextTrimming = TextTrimming.CharacterEllipsis;
+        deck.Children.Add(name);
+        Put(row, 0, deck);
+        string[] counts = [Count(line.Backlog), Count(line.Todo), Count(line.Done)];
+        for (var at = 0; at < counts.Length; at++)
+        {
+            Put(row, at + 1, Centered(PlanLook.Small(counts[at], lit ? "Muted" : "BarTrack")));
+        }
+
+        if (line.Now is { } now)
+        {
+            var bar = new FlatBar { Height = 8, Background = Tokens.Brush("Background"), VerticalAlignment = VerticalAlignment.Center };
+            bar.Show(FlatBar.From(line.Bar, _ => OfficeLook.DeckBrush(line.Deck.Color), _ => lit));
+            Put(row, 4, bar);
+            Put(row, 5, Now(line, now, lit));
+        }
+
+        row.ToolTip = line.Deck.Name;
+        row.PreviewMouseLeftButtonDown += (_, e) =>
+        {
+            if (e.ClickCount == 2)
             {
-                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(12) });
+                _opened = true;
+                Open(line.Id);
+            }
+        };
+        PlanLook.OnClick(row, () =>
+        {
+            if (_opened)
+            {
+                _opened = false;
+                return;
             }
 
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = widths[i] == 0 ? new GridLength(1, GridUnitType.Star) : new GridLength(widths[i]) });
+            Select(line.Id);
+        });
+        return row;
+    }
+
+    /// «Walls & Floors · цель · 0/4»: the name muted, the rest quiet.
+    private static TextBlock Now(DeckLine line, OfficeRelease now, bool lit)
+    {
+        var ratio = string.Format(CultureInfo.InvariantCulture, "{0}/{1}", line.Ticked, line.Criteria);
+        var rest = " · " + (line.Area ? string.Format(CultureInfo.CurrentCulture, Strings.PlanGoalMeta, ratio) : ratio);
+        var text = PlanLook.Small("", "QuietText");
+        text.Inlines.Add(new System.Windows.Documents.Run(now.Name) { Foreground = Tokens.Brush(lit ? "Muted" : "BarTrack") });
+        text.Inlines.Add(new System.Windows.Documents.Run(rest) { Foreground = Tokens.Brush(lit ? "QuietText" : "BarTrack") });
+        text.TextTrimming = TextTrimming.CharacterEllipsis;
+        text.ToolTip = now.Name + rest;
+        return text;
+    }
+
+    /// The columns of the table: the deck, three counts, the bar and the words, 10 apart.
+    private static Grid Table()
+    {
+        var grid = new Grid();
+        double[] widths = [NameWidth, CountWidth, CountWidth, CountWidth, BarWidth, 0];
+        for (var at = 0; at < widths.Length; at++)
+        {
+            if (at > 0)
+            {
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(CellGap) });
+            }
+
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = widths[at] == 0 ? new GridLength(1, GridUnitType.Star) : new GridLength(widths[at]) });
         }
 
         return grid;
     }
 
-    private static void Put(Grid grid, int column, FrameworkElement cell, bool right = false)
+    private static void Put(Grid grid, int column, FrameworkElement cell)
     {
         cell.VerticalAlignment = VerticalAlignment.Center;
-        cell.HorizontalAlignment = right ? HorizontalAlignment.Right : HorizontalAlignment.Stretch;
         Grid.SetColumn(cell, column * 2);
         grid.Children.Add(cell);
     }
 
-    private static FrameworkElement HeadRow()
+    private static TextBlock Centered(TextBlock text)
     {
-        var grid = Columns();
-        grid.Height = 33;
-        string[] names =
-        [
-            Strings.OfficeDecks.ToLower(CultureInfo.CurrentCulture), Strings.OfficeDecksNext, Strings.OfficeDecksCriteria,
-            Strings.OfficeStatusTodo, Strings.OfficeFocusToday, Strings.OfficeDecksBlockers,
-        ];
-        for (var i = 0; i < names.Length; i++)
-        {
-            var name = Mono(names[i], "QuietText");
-            name.TextTrimming = TextTrimming.CharacterEllipsis;
-            Put(grid, i, name, right: i > 1);
-        }
-
-        return Lined(grid);
+        text.TextAlignment = TextAlignment.Center;
+        return text;
     }
-
-    private Button Row(OfficeStore store, DeckRow row)
-    {
-        var grid = Columns();
-        grid.Height = 41;
-
-        var deck = new DockPanel { LastChildFill = true };
-        var icon = OfficeLook.DeckIcon(row.Deck, GlyphSize.Medium);
-        icon.Margin = new Thickness(0, 0, 10, 0);
-        DockPanel.SetDock(icon, Dock.Left);
-        deck.Children.Add(icon);
-        var name = Text(row.Deck.Name, "TextBody", "Ink", FontWeights.Normal);
-        name.TextTrimming = TextTrimming.CharacterEllipsis;
-        deck.Children.Add(name);
-        Put(grid, 0, deck);
-
-        if (row.Next is { } next)
-        {
-            var title = Text(next.Name, "TextBody", "Muted", FontWeights.Normal);
-            Put(grid, 1, OfficeLook.WithChip(title, row.Deck.Kind == DeckKind.Area ? Strings.OfficeGoal : null));
-            var complete = OfficeReleases.CriteriaClosed(row.CriteriaDone, row.CriteriaAll);
-            Put(grid, 2, Number($"{row.CriteriaDone}/{row.CriteriaAll}", complete ? "Positive" : "QuietText"), right: true);
-        }
-        else
-        {
-            Put(grid, 1, Text("—", "TextBody", "QuietText", FontWeights.Normal));
-        }
-
-        Put(grid, 3, row.Todo > 0 ? Number(Count(row.Todo), "Ink") : Number("0", "QuietText"), right: true);
-        Put(grid, 4, row.Today > 0 ? Number(Count(row.Today), "Ink") : Number("·", "QuietText"), right: true);
-        if (row.Blockers > 0)
-        {
-            var mark = new StackPanel { Orientation = Orientation.Horizontal };
-            mark.Children.Add(OfficeLook.Barrier());
-            mark.Children.Add(Number(Count(row.Blockers), "Caution"));
-            Put(grid, 5, mark, right: true);
-        }
-
-        var face = new Grid { Background = Brushes.Transparent };
-        face.Children.Add(Lined(grid));
-        var light = Hover.Light();
-        Hover.Brighten(face, light);
-
-        var button = new Button
-        {
-            Content = face,
-            Cursor = Cursors.Hand,
-            Template = Bare(),
-            FocusVisualStyle = FocusRing(),
-            HorizontalContentAlignment = HorizontalAlignment.Stretch,
-        };
-        button.MouseEnter += (_, _) => Hover.Fade(light, on: true);
-        button.MouseLeave += (_, _) => Hover.Fade(light, on: false);
-        var code = row.Deck.Code;
-        button.Click += (_, _) => Scene.Go(new OfficePlace(OfficePage.Deck, code, Environment: store.Environment.Name));
-        return button;
-    }
-
-    /// A row with the faint line of a table under it.
-    private static FrameworkElement Lined(FrameworkElement row)
-    {
-        var lined = new DockPanel();
-        var line = new Rule { Background = Tokens.Brush("RowLine") };
-        DockPanel.SetDock(line, Dock.Bottom);
-        lined.Children.Add(line);
-        lined.Children.Add(row);
-        return lined;
-    }
-
-    private static TextBlock Number(string text, string tone) => Text(text, "TextBody", tone, FontWeights.Normal);
 
     private static string Count(int number) => number.ToString(CultureInfo.CurrentCulture);
 
-    private void OpenPanel()
+    private void Select(DeckId? deck)
     {
-        if (_panel is not null)
-        {
-            _panel.FocusName();
-            return;
-        }
-
-        _panel = new OfficeNewDeckPanel(Scene.Stores);
-        _panel.Closed += ClosePanel;
-        _over.Children.Add(_panel);
-        _over.Visibility = Visibility.Visible;
-        Motion.Appear(_panel);
-        _panel.FocusName();
+        _pick = deck is null ? null : DeckSelection.Toggle(_pick, deck);
+        Draw();
     }
 
-    private void ClosePanel()
+    private void Open(DeckId deck)
     {
-        if (_panel is null)
+        if (_register.Find(deck) is not null)
+        {
+            Scene.Go(new OfficePlace(OfficePage.Deck, deck.Code, Environment: deck.Environment));
+        }
+    }
+
+    private void NewDeck() => _layer.Open(new OfficeNewDeckPanel(Scene.Stores));
+
+    private Action KeyRun(string key) => key switch
+    {
+        "Enter" => () =>
+        {
+            if (_pick is not null)
+            {
+                Open(_pick);
+            }
+        }
+        ,
+        "N" => NewDeck,
+        "Esc" => () => Select(null),
+        _ => () => Scene.Go(new OfficePlace(OfficePage.Search)),
+    };
+
+    /// Enter opens the selected deck, N a new one, Esc clears the selection; with nothing selected
+    /// Esc goes on to the window.
+    private void OnKey(object sender, KeyEventArgs e)
+    {
+        if (e.Handled || e.OriginalSource is TextBox || _layer.IsOpen || Keyboard.Modifiers != ModifierKeys.None)
         {
             return;
         }
 
-        _over.Children.Clear();
-        _over.Visibility = Visibility.Collapsed;
-        _panel = null;
-        Scene.Focus();
+        switch (e.Key)
+        {
+            case Key.Enter when _pick is not null:
+                Open(_pick);
+                e.Handled = true;
+                break;
+            case Key.N:
+                NewDeck();
+                e.Handled = true;
+                break;
+            case Key.Escape when DeckSelection.Escape(_pick is not null, onDeck: false) == DeckEscape.Clear:
+                Select(null);
+                e.Handled = true;
+                break;
+        }
     }
 }

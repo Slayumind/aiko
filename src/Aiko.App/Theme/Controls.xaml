@@ -142,13 +142,7 @@
     <Setter Property="BorderThickness" Value="1" />
   </Style>
 
-  <!-- The box around a step that cannot be undone, and around a warning. -->
-  <Style x:Key="DangerBox" TargetType="Border">
-    <Setter Property="Background" Value="{StaticResource DangerZone}" />
-    <Setter Property="BorderBrush" Value="{StaticResource DangerZoneLine}" />
-    <Setter Property="BorderThickness" Value="1" />
-  </Style>
-
+  <!-- The box around a warning. -->
   <Style x:Key="CautionBox" TargetType="Border">
     <Setter Property="Background" Value="{StaticResource CautionZone}" />
     <Setter Property="BorderBrush" Value="{StaticResource CautionZoneLine}" />
@@ -293,16 +287,6 @@
   <Style x:Key="GhostButton" TargetType="Button" BasedOn="{StaticResource SmallButton}">
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="Foreground" Value="{StaticResource Muted}" />
-  </Style>
-
-  <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource SmallButton}">
-    <Setter Property="Foreground" Value="{StaticResource Destructive}" />
-    <Setter Property="BorderBrush" Value="{StaticResource Destructive}" />
-  </Style>
-
-  <Style x:Key="GhostDangerButton" TargetType="Button" BasedOn="{StaticResource SmallButton}">
-    <Setter Property="Foreground" Value="{StaticResource Destructive}" />
-    <Setter Property="BorderThickness" Value="0" />
   </Style>
 
   <!-- A tick box with its words beside it. The words are a TextBlock, so they can wrap. The box is
@@ -508,6 +492,29 @@
             <ScrollContentPresenter CanContentScroll="{TemplateBinding CanContentScroll}"
                                     Margin="{TemplateBinding Padding}" />
             <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Column="1" Style="{StaticResource ThinScrollBar}"
+                       Margin="3,8,3,8"
+                       Value="{TemplateBinding VerticalOffset}" Maximum="{TemplateBinding ScrollableHeight}"
+                       ViewportSize="{TemplateBinding ViewportHeight}"
+                       Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" />
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- The scroll of a panel with room of its own on the right, as the panel of a screen of the
+       series: the bar stands in that room over the content, so a panel that grows long keeps the
+       width of its text and its red strip (mock-sr). -->
+  <Style x:Key="OverlayScroll" TargetType="ScrollViewer">
+    <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ScrollViewer">
+          <Grid>
+            <ScrollContentPresenter CanContentScroll="{TemplateBinding CanContentScroll}"
+                                    Margin="{TemplateBinding Padding}" />
+            <ScrollBar x:Name="PART_VerticalScrollBar" HorizontalAlignment="Right" Style="{StaticResource ThinScrollBar}"
                        Margin="3,8,3,8"
                        Value="{TemplateBinding VerticalOffset}" Maximum="{TemplateBinding ScrollableHeight}"
                        ViewportSize="{TemplateBinding ViewportHeight}"

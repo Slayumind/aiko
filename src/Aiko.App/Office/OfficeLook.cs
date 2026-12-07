@@ -61,23 +61,6 @@ static class OfficeLook
 
     public static PixelBorder Chip(string text) => Chip(new TextBlock { Text = text, Style = OfficeParts.StyleOf("ChipText") });
 
-    /// One line of text that may be cut with an ellipsis, with a chip 8 to the right of it. The chip
-    /// stays whole and right after the text, also when the text is cut (D-494).
-    public static FrameworkElement WithChip(TextBlock text, string? chip)
-    {
-        text.TextTrimming = TextTrimming.CharacterEllipsis;
-        text.TextWrapping = TextWrapping.NoWrap;
-        if (chip is null)
-        {
-            return text;
-        }
-
-        var row = new ChipRow();
-        row.Children.Add(text);
-        row.Children.Add(Chip(chip));
-        return row;
-    }
-
     /// Text that wraps, with a chip glued to its last word, so the chip never starts a line (D-494).
     public static TextBlock WrappedWithChip(string text, string? chip, string tone, IEnumerable<Inline>? before = null)
     {
@@ -166,7 +149,7 @@ static class OfficeLook
         _ => Strings.OfficeColumnDone,
     };
 
-    /// The status as the value of a chip and a row of its list: lower case.
+    /// The status as a word of a choice: lower case.
     public static string StatusWord(CardStatus status) => status switch
     {
         CardStatus.Backlog => Strings.OfficeStatusBacklog,
@@ -229,11 +212,22 @@ static class OfficeLook
     }
 
     /// "48 карточек", "1 card".
-    public static string Cards(int count) => string.Format(Form(count) switch
+    public static string Cards(int count) => Counted(count, Strings.OfficeCardsOne, Strings.OfficeCardsFew, Strings.OfficeCardsMany);
+
+    /// A number with the form of its word: one of the three formats, as the language counts.
+    public static string Counted(int count, string one, string few, string many) => string.Format(Form(count) switch
     {
-        CountForm.One => Strings.OfficeCardsOne,
-        CountForm.Few => Strings.OfficeCardsFew,
-        _ => Strings.OfficeCardsMany,
+        CountForm.One => one,
+        CountForm.Few => few,
+        _ => many,
+    }, count);
+
+    /// «2 комментария», "2 comments".
+    public static string Comments(int count) => string.Format(Form(count) switch
+    {
+        CountForm.One => Strings.SearchCommentsOne,
+        CountForm.Few => Strings.SearchCommentsFew,
+        _ => Strings.SearchCommentsMany,
     }, count);
 
     /// Month names and dates follow the language of the window, not of Windows: "ноябрь 2026".
@@ -243,68 +237,15 @@ static class OfficeLook
     private static CountForm Form(int count) =>
         Strings.Language == StringLanguage.Russian ? CountForms.Of(count) : count == 1 ? CountForm.One : CountForm.Many;
 
-
-    /// Lays out a text and its chip: the chip takes its width first, the text gets the rest.
-    private sealed class ChipRow : Panel
-    {
-        private const double Gap = 8;
-
-        protected override Size MeasureOverride(Size availableSize)
-        {
-            var chip = Children[1];
-            chip.Measure(availableSize);
-            var room = Math.Max(0, availableSize.Width - chip.DesiredSize.Width - Gap);
-            Children[0].Measure(new Size(room, availableSize.Height));
-            return new Size(
-                Children[0].DesiredSize.Width + Gap + chip.DesiredSize.Width,
-                Math.Max(Children[0].DesiredSize.Height, chip.DesiredSize.Height));
-        }
-
-        protected override Size ArrangeOverride(Size finalSize)
-        {
-            var text = Children[0];
-            var chip = Children[1];
-            var textWidth = Math.Min(text.DesiredSize.Width, Math.Max(0, finalSize.Width - chip.DesiredSize.Width - Gap));
-            text.Arrange(new Rect(0, (finalSize.Height - text.DesiredSize.Height) / 2, textWidth, text.DesiredSize.Height));
-            chip.Arrange(new Rect(textWidth + Gap, (finalSize.Height - chip.DesiredSize.Height) / 2, chip.DesiredSize.Width, chip.DesiredSize.Height));
-            return finalSize;
-        }
-    }
-
-    /// "Moved from October" in caution: a promise from a month that is over, or a release the owner
-    /// moved. The tip holds every move.
-    public static FrameworkElement? Moved(OfficeRelease release, DateOnly today)
-    {
-        var from = OfficeReleases.IsOverdue(release, today) ? release.Month : release.Moves.LastOrDefault()?.From;
-        if (from is null)
-        {
-            return null;
-        }
-
-        var line = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 2, 0, 0) };
-        var mark = Glyph.Draw("pending", GlyphSize.Small, "Caution");
-        mark.Margin = new Thickness(0, 0, 5, 0);
-        line.Children.Add(mark);
-        line.Children.Add(Mono(string.Format(OfficeLook.Culture, Strings.OfficeMovedFrom, MonthName(from, genitive: true)), "Caution"));
-        if (release.Moves.Count > 0)
-        {
-            line.ToolTip = string.Join("\n", release.Moves.Select(move => move.To is { } to
-                ? string.Format(OfficeLook.Culture, Strings.OfficeMove, MonthName(move.From, genitive: true), MonthName(to, genitive: false), move.On.ToDateTime(TimeOnly.MinValue))
-                : string.Format(OfficeLook.Culture, Strings.OfficeMoveLater, MonthName(move.From, genitive: true), move.On.ToDateTime(TimeOnly.MinValue))));
-        }
-
-        return line;
-    }
-
-    /// The name of a month of the roadmap ("2026-10"): "октября" after "с", "ноябрь" after "на".
-    public static string MonthName(string month, bool genitive)
+    /// The name of a month of the roadmap ("2026-10") in the language of the window, as the
+    /// release window shows it: "декабрь".
+    public static string MonthName(string month)
     {
         if (!DateOnly.TryParseExact(month + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
         {
             return month;
         }
 
-        var names = OfficeLook.Culture.DateTimeFormat;
-        return (genitive ? names.MonthGenitiveNames : names.MonthNames)[date.Month - 1];
+        return Culture.DateTimeFormat.MonthNames[date.Month - 1];
     }
 }

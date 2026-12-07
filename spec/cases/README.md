@@ -44,7 +44,10 @@ stamp, not a table (D-255).
 | `session-search/` | what the palette of sessions finds, in three groups (`SessionSearch`) |
 | `text-match/` | how the lists of the terminal match what is typed, and the quick pick of a folder for a new session (`TextMatch`) |
 | `terminal-title/` | what a session does, read from the title the terminal shows (`TerminalTitle`) |
-| `title-tabs/` | how the tabs of the title bar shrink with the window: whole names and section words, the first part of a name and icons, the first letters of a name (`TitleTabs`, `EnvironmentInitial.Letters`, D-535) |
+| `series/` | the shared parts of the screens of the series: the state signs and their colours, the steps of brightness of a progress, the divisions of a column of a flat bar, the hold that confirms a delete or a close (`StateSigns`, `StepBars`, `HoldToConfirm`, D-551, D-552, D-557) |
+| `face-shuffle/` | the next face of the chibi at the title of the Personality page for a roll, and how long it stays (`FaceShuffle`, D-558) |
+| `document-keys/` | the keys line of the card and release windows: which pairs, which are ready or wait with a count, the key that does each, the words of the red strip before a release goes, and the line of a linked session (`DocumentKeys`, D-553) |
+| `title-tabs/` | how the tabs of the title bar shrink with the window: whole names and section words, the first part of a name and icons, the first letters of a name; the sections of the Office in their order with their icons (`TitleTabs`, `EnvironmentInitial.Letters`, D-535, D-549) |
 | `terminal-events/` | what a hook of the terminal says a session is doing (`TerminalEvent`) |
 | `terminal-copy/` | text copied out of a terminal: rows wrapped by the width joined again, the shared indent gone (`TerminalCopy`) |
 | `editor/` | what a key does in the editor under the terminal, what a send writes, the history of a command line and Tab for a path (`EditorKeys`) |
@@ -52,7 +55,7 @@ stamp, not a table (D-255).
 | `terminal-keys/` | what Ctrl and a key do in the terminal window, with Shift or without, and when the key is left to the program (`TerminalKeys`); Ctrl on Windows, Cmd on the Mac |
 | `terminal-sessions/` | the list of sessions as the file `terminal.json`: adding, closing, moving, and what a broken file reads as (`TerminalSessions`) |
 | `session-name/` | the name of a session with an empty name field, and how a name and a folder are kept (`SessionName`) |
-| `terminal-window/` | the rows of the list of sessions, the process to stop before a fifth one starts, where the window opens and what is chosen in it (`SessionRows`, `ProcessCap`, `WindowPlace`, `TerminalWindowModel`) |
+| `terminal-window/` | the rows of the list of sessions, the process to stop before a fifth one starts, where the window opens and what is chosen in it, and when a new window opens on the dashboard (`SessionRows`, `ProcessCap`, `WindowPlace`, `TerminalWindowModel`) |
 | `transcript-path/` | where that file is (`TranscriptPath`) |
 | `file-link/` | which words look like a file with a line, and where a link leads (`FileLink`, `LinkTarget`) |
 | `voice-input/` | what a press, Esc and the mic do to a recording, and what the line under the input and the mic button show (`VoiceInput`) |
@@ -70,6 +73,10 @@ stamp, not a table (D-255).
 | `office-place/` | a status by hand, a card let go on the deck screen and a card restored from the archive, with the checklist rule of done (`OfficeCards.Place`, `OfficeBoard.Drop`, `OfficeArchiving.Restore`) |
 | `office-sessions/` | a session linked to a card or a release, the card it takes next and the links of closed sessions (`OfficeSessions`) |
 | `office-day-plan/` | the proposal of "plan the day" within the norms of all environments (`OfficeDayPlan`) |
+| `office-dashboard/` | the dashboard: the boards of the 7 days and the 90 days window, the summary of today, the selection, the roll and the sessions that wait (`OfficeDashboard`, `DashSelection`, `DashWaiting`, D-550) |
+| `office-decks/` | the register of decks and the deck screen: counts, «сейчас», groups by release with the shipped ones folded, where a dragged card lands, the selection, Esc and the keys lines (`OfficeDecks`, `OfficeBoard`, `DeckSelection`, D-554) |
+| `office-plan/` | the Plan: the boards of both scales, the selection, the change of scale and the moves of a drag (`OfficePlan`, `PlanSelection`, D-549) |
+| `office-search/` | the search of the title bar: what it finds in conversations, releases, cards and the archive of two environments, the filter, the arrows, Esc and the keys line (`SearchFinding`, `SearchMoves`, D-555) |
 | `office-roadmap/` | the roadmap column of a release by its month, and when it is overdue (`OfficeReleases`) |
 | `office-start/` | the text of the Office hook at session start: the question or, after /compact and resume, the word to go on, and the work of a session linked to a release or a card (`OfficeStartText`, `OfficeWorkNow`, D-547) |
 | `office-text/` | which titles, descriptions and comments the agent tools warn about, and how a card reference is read (`OfficeText`, `OfficeRefs`) |

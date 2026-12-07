@@ -13,6 +13,15 @@ public enum TitleTabForm
     Letters,
 }
 
+/// The sections of the Office in the title bar (D-549): the plan of the days and months, the
+/// register of decks, the dashboard of what was done.
+public enum TitleSection
+{
+    Plan,
+    Decks,
+    Dashboard,
+}
+
 /// The tabs of the title bar: the environments, a line, the sections of the Office. They shrink
 /// with the window; the limit and the counts of sessions never do. Rows: spec/cases/title-tabs.
 public static class TitleTabs
@@ -24,6 +33,14 @@ public static class TitleTabs
     public const double ShortFrom = 600;
 
     private const string PartMark = " · ";
+
+    /// The sections in the order of the row, each with the icon of the set it shows.
+    public static IReadOnlyList<(TitleSection Section, string Icon)> Sections { get; } =
+    [
+        (TitleSection.Plan, "play"),
+        (TitleSection.Decks, "cards-blank"),
+        (TitleSection.Dashboard, "poll-vertical"),
+    ];
 
     public static TitleTabForm FormFor(double width) =>
         width >= FullFrom ? TitleTabForm.Full : width >= ShortFrom ? TitleTabForm.Short : TitleTabForm.Letters;

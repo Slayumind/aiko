@@ -1,0 +1,504 @@
+using System.Globalization;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using Aiko.Core;
+using Aiko.Core.Office;
+using Aiko.Core.Series;
+
+namespace Aiko.App;
+
+/// The search of the title bar (D-555): / or the magnifier turns the screen into it. The query line,
+/// the filter row under a hairline, and what was found in groups: conversations, releases, cards
+/// and the archive last, the match brighter in the titles. The panel at the right shows the
+/// selected or, with nothing selected, how many each group found. A card of the archive is returned
+/// to its column with R or deleted with Del after the red strip. Esc clears the selection, then the
+/// query, then goes back. The core finds and decides the keys (SearchFinding, SearchMoves); this
+/// draws and listens.
+sealed class OfficeSearchView : OfficeView
+{
+    private const double Edge = 24;
+
+    private readonly Grid _root = new() { Background = Tokens.Brush("Background") };
+    private readonly StageSplit _split = new();
+    private readonly KeysLine _keys = new();
+    private readonly SearchLook _look;
+    private readonly ScrollViewer _scroll = new()
+    {
+        Focusable = false,
+        Style = OfficeParts.StyleOf("QuietScroll"),
+        VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+        HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+    };
+
+    private string _query = TryQuery ?? "";
+    private SearchGroup? _only;
+    private SearchKey? _pick;
+    private HoldStrip? _strip;
+    private SearchReturn? _returned;
+    private SearchFound _found = new("", []);
+    private Dictionary<string, SearchConversation> _conversations = [];
+    private FrameworkElement? _pickedRow;
+
+    public OfficeSearchView(OfficeScene scene)
+        : base(scene)
+    {
+        _look = new SearchLook(new PlanLook(Scene.Stores));
+        _only = scene.Place.Filter;
+        var screen = new DockPanel { LastChildFill = true };
+        DockPanel.SetDock(_keys, Dock.Bottom);
+        screen.Children.Add(_keys);
+        screen.Children.Add(_split);
+        _root.Children.Add(screen);
+        _root.Loaded += (_, _) =>
+        {
+            Scene.PreviewKeyDown += OnKey;
+            Scene.PreviewKeyUp += OnKeyUp;
+            Scene.PreviewTextInput += OnText;
+        };
+        _root.Unloaded += (_, _) =>
+        {
+            Scene.PreviewKeyDown -= OnKey;
+            Scene.PreviewKeyUp -= OnKeyUp;
+            Scene.PreviewTextInput -= OnText;
+        };
+    }
+
+    /// For a picture of the checks: the query typed, the row selected as «Archive:Work:394» or the
+    /// first of a group as «Conversations:first» (TryPick), and the card of the archive asked about (TryAsk) or returned (TryReturn, which
+    /// writes: use a copy of the folders). In Aiko all stay empty.
+    internal static string? TryQuery { get; set; }
+
+    internal static string? TryPick { get; set; }
+
+    internal static int? TryAsk { get; set; }
+
+    internal static int? TryReturn { get; set; }
+
+    public override FrameworkElement Root => _root;
+
+    private bool Asking => _strip is not null;
+
+    public override void Refresh()
+    {
+        Find();
+        OpenDoors();
+        Draw();
+    }
+
+    private void Find()
+    {
+        var conversations = Scene.FindConversations(_query);
+        _conversations = conversations.GroupBy(found => found.Hit.Id).ToDictionary(group => group.Key, group => group.First());
+        var offices = Scene.Stores.Select(store => new SearchOffice(store.Environment.Name, store.Office, store.Archive)).ToList();
+        _found = SearchFinding.Find(_query, offices, conversations);
+        _only = SearchMoves.Filter(_found, _only);
+        var kept = SearchMoves.Keep(SearchMoves.Shown(_found, _only), _pick);
+        _pick = kept ?? (_returned?.Key == _pick ? _pick : null);
+        if (!SearchMoves.Archived(_pick))
+        {
+            _strip = null;
+        }
+    }
+
+    /// The doors of the checks, once: a row selected, or a card of the archive asked about or
+    /// returned.
+    private void OpenDoors()
+    {
+        var items = _found.Groups.SelectMany(group => group.Items).ToList();
+        var item = TryPick is { } pick ? items.FirstOrDefault(i => $"{i.Group}:{i.Key.Environment}:{i.Key.Id}" == pick || $"{i.Group}:first" == pick)
+            : (TryAsk ?? TryReturn) is { } number ? items.FirstOrDefault(i => i.Group == SearchGroup.Archive && i.Key.Number == number)
+            : null;
+        if (item is null)
+        {
+            // The conversations may come later: the door stays open until its row is there.
+            return;
+        }
+
+        var (ask, back) = (TryAsk is not null, TryReturn is not null);
+        TryPick = null;
+        TryAsk = TryReturn = null;
+
+        _pick = item.Key;
+        if (ask)
+        {
+            Ask();
+        }
+        else if (back)
+        {
+            Restore();
+        }
+    }
+
+    private void Draw()
+    {
+        _pickedRow = null;
+        var stage = new DockPanel { Background = Brushes.Transparent, LastChildFill = true };
+        var head = _look.QueryLine(_query, _found, Scene.Stores.Count > 1);
+        head.Margin = new Thickness(Edge, 18, Edge, 16);
+        DockPanel.SetDock(head, Dock.Top);
+        stage.Children.Add(head);
+        if (_found.Groups.Count > 0)
+        {
+            var filters = FilterRow();
+            DockPanel.SetDock(filters, Dock.Top);
+            stage.Children.Add(filters);
+        }
+
+        (_scroll.Parent as Panel)?.Children.Remove(_scroll);
+        _scroll.Content = Rows();
+        stage.Children.Add(_scroll);
+        stage.MouseLeftButtonUp += (_, e) =>
+        {
+            if (!e.Handled && !OfficePlanView.InScrollBar(e.OriginalSource as DependencyObject))
+            {
+                Select(null);
+            }
+        };
+        _split.Stage = stage;
+        _split.Panel = new SearchPanel(_look, Scene.Stores).Show(_found, Picked(), _pick is null ? null : Conversation(_pick), _returned, _strip, Scene.Stores.Count > 1);
+        _keys.Show([.. SearchMoves.Keys(_pick, Asking).Select(pair => new KeyAction(pair, KeyRun(pair), pair.Holds ? () => _strip?.Release() : null))]);
+        if (_pickedRow is { } row)
+        {
+            row.Loaded += (_, _) => row.BringIntoView();
+        }
+    }
+
+    /// «[все] 4  разговоры 1  релизы 1 …» with a hairline from edge to edge under it.
+    private FrameworkElement FilterRow()
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(Edge, 0, Edge, 16) };
+        row.Children.Add(_look.Filter(Strings.SearchFilterAll, _found.Count, _only is null, () => Narrow(null)));
+        foreach (var group in SearchMoves.Groups(_found))
+        {
+            var filter = _look.Filter(SearchLook.GroupName(group).ToLower(OfficeLook.Culture), _found.CountOf(group), _only == group, () => Narrow(group));
+            filter.Margin = new Thickness(18, 0, 0, 0);
+            row.Children.Add(filter);
+        }
+
+        var block = new DockPanel();
+        var rule = new Rule();
+        DockPanel.SetDock(rule, Dock.Bottom);
+        block.Children.Add(rule);
+        block.Children.Add(row);
+        return block;
+    }
+
+    /// The groups and their rows, or the one line of nothing found.
+    private StackPanel Rows()
+    {
+        var panel = new StackPanel { Background = Brushes.Transparent, Margin = new Thickness(Edge, 10, Edge - 6, 16) };
+        if (_found.Groups.Count == 0)
+        {
+            var none = PlanLook.Small(Nothing(), "QuietText");
+            none.TextWrapping = TextWrapping.Wrap;
+            panel.Margin = new Thickness(Edge, 8, Edge, 16);
+            panel.Children.Add(none);
+            return panel;
+        }
+
+        foreach (var group in _found.Groups.Where(group => _only is null || group.Group == _only))
+        {
+            panel.Children.Add(_look.GroupHead(group, first: panel.Children.Count == 0));
+            var rows = group.Rows(alone: _only is not null);
+            foreach (var item in rows)
+            {
+                panel.Children.Add(Row(item));
+            }
+
+            if (group.Total > rows.Count)
+            {
+                panel.Children.Add(_look.More(group.Total - rows.Count));
+            }
+        }
+
+        return panel;
+    }
+
+    private FrameworkElement Row(SearchItem item)
+    {
+        var selected = item.Key == _pick;
+        var row = _look.Row(item, Where(item), lit: _pick is null || selected, selected);
+        if (selected)
+        {
+            _pickedRow = row;
+        }
+
+        row.MouseLeftButtonUp += (_, e) =>
+        {
+            e.Handled = true;
+            Select(selected ? null : item.Key);
+        };
+        row.PreviewMouseLeftButtonDown += (_, e) =>
+        {
+            if (e.ClickCount == 2)
+            {
+                e.Handled = true;
+                _pick = item.Key;
+                Open();
+            }
+        };
+        return row;
+    }
+
+    /// The words at the right of a row: «Work · kodiaks», «Small Projects · декабрь»,
+    /// «Small Projects · бэклог», «Garden Planner App».
+    private string Where(SearchItem item) => item.Group switch
+    {
+        SearchGroup.Conversations => item.Key.Environment + " · " + item.Folder,
+        SearchGroup.Releases => _look.DeckName(item.Deck) + " · " + SearchLook.MonthWord(item.Month),
+        SearchGroup.Cards => _look.DeckName(item.Deck) + " · " + SearchLook.StatusWord(item.Status),
+        _ => _look.DeckName(item.Deck),
+    };
+
+    private string Nothing() =>
+        _found.Empty ? Strings.ArchiveEmpty : Scene.Stores.Count > 1 ? Strings.SearchNothing : Strings.SearchNothingOne;
+
+    private SearchItem? Picked() =>
+        _pick is null ? null : _found.Groups.SelectMany(group => group.Items).FirstOrDefault(item => item.Key == _pick);
+
+    private SearchConversation? Conversation(SearchKey key) =>
+        key.Group == SearchGroup.Conversations ? _conversations.GetValueOrDefault(key.Id) : null;
+
+    private void Select(SearchKey? key)
+    {
+        _pick = key;
+        _strip = null;
+        Draw();
+    }
+
+    private void Narrow(SearchGroup? group)
+    {
+        _only = group;
+        _pick = SearchMoves.Keep(SearchMoves.Shown(_found, _only), _pick);
+        _strip = null;
+        _scroll.ScrollToTop();
+        Draw();
+    }
+
+    private void Type(string query)
+    {
+        _query = query;
+        _returned = null;
+        _scroll.ScrollToTop();
+        Refresh();
+    }
+
+    private Action KeyRun(KeyPair pair) => pair.Key switch
+    {
+        "↑↓" => () => Step(1),
+        "Enter" => Open,
+        "Tab" => () => Narrow(SearchMoves.NextFilter(_found, _only)),
+        "R" => Restore,
+        "Del" => Ask,
+        "Esc" => Esc,
+        // The held pair of the red strip: «Enter 2с удалить навсегда».
+        _ => () => _strip?.Press(),
+    };
+
+    private void Step(int by)
+    {
+        _pick = SearchMoves.Step(SearchMoves.Shown(_found, _only), _pick, by);
+        _strip = null;
+        Draw();
+    }
+
+    /// Enter: a conversation goes on in its environment; a card or a release opens its window. A
+    /// card of the archive has no window: the panel is all of it.
+    private void Open()
+    {
+        if (_pick is not { } key)
+        {
+            return;
+        }
+
+        var store = Scene.StoreOf(key.Environment);
+        switch (key.Group)
+        {
+            case SearchGroup.Conversations:
+                Scene.OpenConversation(key.Id);
+                break;
+            case SearchGroup.Releases:
+                Scene.OpenRelease(store, key.Number);
+                break;
+            case SearchGroup.Cards:
+                Scene.OpenCard(store, key.Number);
+                break;
+        }
+    }
+
+    /// R: the card goes back to the column it stood in before the archive (D-555), and stays
+    /// selected in the cards. A card that is in the Office already (a move that stopped halfway
+    /// left it in both files) only leaves the archive, so its window opens: the person sees where
+    /// it is.
+    private void Restore()
+    {
+        if (!SearchMoves.Archived(_pick) || _pick is not { } key)
+        {
+            return;
+        }
+
+        var store = Scene.StoreOf(key.Environment);
+        if (store.Archive.Cards.FirstOrDefault(card => card.Number == key.Number) is not { } archived)
+        {
+            return;
+        }
+
+        var there = store.Office.FindCard(key.Number) is not null;
+        _returned = new SearchReturn(key with { Group = SearchGroup.Cards }, archived, OfficeStore.Now);
+        _pick = _returned.Key;
+        if (!Scene.ChangeBook(store, book => OfficeArchiving.Restore(book, key.Number)).Done)
+        {
+            _returned = null;
+            _pick = key;
+            return;
+        }
+
+        if (there)
+        {
+            _returned = null;
+            Scene.OpenCard(store, key.Number);
+        }
+
+        Refresh();
+    }
+
+    /// Del: the red strip in the panel asks; Enter held for two seconds deletes for good.
+    private void Ask()
+    {
+        if (!SearchMoves.Archived(_pick) || _pick is not { } key)
+        {
+            return;
+        }
+
+        var store = Scene.StoreOf(key.Environment);
+        if (store.Archive.Cards.FirstOrDefault(card => card.Number == key.Number) is not { } card)
+        {
+            return;
+        }
+
+        var words = card.Comments.Count == 0
+            ? Strings.SearchDeleteBare
+            : string.Format(CultureInfo.CurrentCulture, Strings.SearchDelete, "{0}", OfficeLook.Comments(card.Comments.Count));
+        _strip = new HoldStrip(words, string.Format(CultureInfo.CurrentCulture, Strings.SearchQuoted, card.Title));
+        _strip.Confirmed += () =>
+        {
+            _strip = null;
+            _pick = null;
+            Scene.ChangeBook(store, book => OfficeArchiving.Delete(book, key.Number, OfficeActor.Owner));
+            Refresh();
+        };
+        Draw();
+    }
+
+    private void Esc()
+    {
+        switch (SearchMoves.Esc(Asking, _pick, _query))
+        {
+            case SearchEsc.Cancel:
+                _strip?.Release();
+                _strip = null;
+                Draw();
+                break;
+            case SearchEsc.ClearSelection:
+                Select(null);
+                break;
+            case SearchEsc.ClearQuery:
+                Type("");
+                break;
+            default:
+                GoBack();
+                break;
+        }
+    }
+
+    /// The last Esc belongs to the window: it goes back a screen, or from the first screen of the
+    /// Office back to the session. A click on «Esc назад» hands it the same key.
+    private void GoBack()
+    {
+        if (PresentationSource.FromVisual(Scene) is not { } source)
+        {
+            Scene.Back();
+            return;
+        }
+
+        Scene.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.Escape) { RoutedEvent = Keyboard.KeyDownEvent });
+    }
+
+    private void OnKey(object sender, KeyEventArgs e)
+    {
+        if (e.Handled || e.OriginalSource is TextBox || Keyboard.Modifiers.HasFlag(ModifierKeys.Alt))
+        {
+            return;
+        }
+
+        var plain = Keyboard.Modifiers == ModifierKeys.None;
+        e.Handled = e.Key switch
+        {
+            Key.Down or Key.Up => Run(() => Step(e.Key == Key.Down ? 1 : -1)),
+            Key.Tab when plain => Run(() => Narrow(SearchMoves.NextFilter(_found, _only))),
+            Key.Enter when Asking => Run(() =>
+            {
+                if (!e.IsRepeat)
+                {
+                    _strip!.Press();
+                }
+            }),
+            Key.Enter => Run(Open),
+            Key.Escape when SearchMoves.Esc(Asking, _pick, _query) != SearchEsc.Back => Run(Esc),
+            Key.Delete when SearchMoves.Archived(_pick) && !Asking => Run(Ask),
+            Key.R when plain && SearchMoves.Archived(_pick) && !Asking => Run(Restore),
+            Key.Back when !Asking => Run(() => Type(Keyboard.Modifiers.HasFlag(ModifierKeys.Control) ? WithoutLastWord(_query) : _query.Length > 0 ? _query[..^1] : "")),
+            Key.V when Keyboard.Modifiers == ModifierKeys.Control && !Asking => Run(Paste),
+            _ => false,
+        };
+    }
+
+    private void OnKeyUp(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter && Asking)
+        {
+            _strip!.Release();
+            e.Handled = true;
+        }
+    }
+
+    /// A letter typed anywhere on the screen goes into the query. A held key of a question takes no
+    /// letters.
+    private void OnText(object sender, TextCompositionEventArgs e)
+    {
+        if (e.Handled || e.OriginalSource is TextBox || Asking || e.Text.Length == 0 || e.Text.Any(char.IsControl))
+        {
+            return;
+        }
+
+        e.Handled = true;
+        Type(_query + e.Text);
+    }
+
+    private void Paste()
+    {
+        if (Clipboard.ContainsText())
+        {
+            Type(_query + Aiko.Core.Terminal.TextMatch.OneLine(Clipboard.GetText()));
+        }
+    }
+
+    private static string WithoutLastWord(string query)
+    {
+        var text = query.TrimEnd();
+        var space = text.LastIndexOf(' ');
+        return space < 0 ? "" : text[..(space + 1)];
+    }
+
+    private static bool Run(Action action)
+    {
+        action();
+        return true;
+    }
+}
+
+/// A card returned from the archive on this screen: where it is now, the copy the archive had, and
+/// when it came back.
+sealed record SearchReturn(SearchKey Key, OfficeCard Archived, DateTimeOffset At);

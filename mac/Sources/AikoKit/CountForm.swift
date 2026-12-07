@@ -21,4 +21,9 @@ public enum CountForm: Sendable, Equatable {
         default: return .many
         }
     }
+
+    /// The form in the language of the strings: the Russian rule, or "one" only for 1 in English.
+    public static func inLanguage(_ count: Int64) -> CountForm {
+        Strings.language == .russian ? of(count) : count.magnitude == 1 ? .one : .many
+    }
 }

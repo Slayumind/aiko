@@ -186,10 +186,8 @@ sealed class AikoShell : IDisposable
     /// The terminal window is open.
     public bool TerminalShownForCheck => _terminal is not null;
 
-    /// The palette of sessions is open, and how many times it opened since the window was made.
-    public (bool Open, int Opened) PaletteForCheck => _terminal?.PaletteForCheck ?? (false, 0);
-
-    public void ClosePaletteForCheck() => _terminal?.ClosePaletteForCheck();
+    /// The screen of the Office open in the window, or null (D-549, D-555).
+    public OfficePage? OfficePageForCheck => _terminal?.OfficePageForCheck;
 
     /// Every picture the taskbar button of the window gives Windows from now on, with the two icons
     /// made of it; null stops.
