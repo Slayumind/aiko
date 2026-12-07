@@ -6,7 +6,8 @@ namespace Aiko.App;
 /// A screen of the series (DESIGN, «Экран — картинка и панель справа»): the picture on the left,
 /// a hairline from top to bottom, and the panel on the right, 280 wide. Without a selection the
 /// panel is the summary of the screen; with one, only the list of what is selected. The panel
-/// scrolls as a whole with the thin bar of the window. The keys line goes under the split.
+/// scrolls as a whole with the thin bar of the window, which stands in its right room and takes
+/// no width from its text. The keys line goes under the split.
 ///
 ///     var split = new StageSplit { Stage = picture, Panel = summary };
 ///     var screen = new DockPanel();
@@ -21,6 +22,7 @@ sealed class StageSplit : Grid
     private readonly ScrollViewer _panel = new()
     {
         Focusable = false,
+        Style = OfficeParts.StyleOf("OverlayScroll"),
         VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
         HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
     };

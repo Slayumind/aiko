@@ -93,7 +93,7 @@ sealed class DecksPanel(PlanLook look)
 
         if (board.Releases.Count > 0)
         {
-            yield return PlanLook.Label(board.Area ? Strings.DeckGoals : Strings.PlanReleases);
+            yield return PlanLook.Label(board.Area ? Strings.DeckGoals : Strings.DeckReleases);
         }
 
         foreach (var release in board.Releases)

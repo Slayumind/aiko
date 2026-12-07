@@ -33,7 +33,9 @@ sealed class SearchLook(PlanLook plan)
     public FrameworkElement QueryLine(string query, SearchFound found, bool both)
     {
         var line = new StackPanel { Orientation = Orientation.Horizontal };
-        line.Children.Add(PlanLook.Body("› " + query, "Ink"));
+        var typed = PlanLook.Body("› " + query, "Ink");
+        typed.FontWeight = FontWeights.Medium;
+        line.Children.Add(typed);
         line.Children.Add(new Border
         {
             Width = 7,
@@ -125,14 +127,15 @@ sealed class SearchLook(PlanLook plan)
         return grid;
     }
 
-    /// The title cut at the matches: the match in ink, the rest in its tone.
+    /// The title cut at the matches: the match in ink and the medium weight, so it stands out of a
+    /// dim title too; the rest in its tone.
     public static TextBlock Title(IReadOnlyList<TextPart> parts, string tone)
     {
         var text = PlanLook.Small("", tone);
         text.TextTrimming = TextTrimming.CharacterEllipsis;
         foreach (var part in parts)
         {
-            text.Inlines.Add(part.Match ? new Run(part.Text) { Foreground = Tokens.Brush("Ink") } : new Run(part.Text));
+            text.Inlines.Add(part.Match ? new Run(part.Text) { Foreground = Tokens.Brush("Ink"), FontWeight = FontWeights.Medium } : new Run(part.Text));
         }
 
         return text;

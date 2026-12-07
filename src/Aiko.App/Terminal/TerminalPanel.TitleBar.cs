@@ -93,7 +93,7 @@ sealed partial class TerminalPanel
         // The open search is lit as a pressed segment, its magnifier in ink.
         var searching = view.Office == OfficePage.Search;
         _searchLit.Visibility = searching ? Visibility.Visible : Visibility.Collapsed;
-        _searchMark.Stroke = searching ? Tokens.Brush("Ink") : _searchInk;
+        _searchMark.Brush = searching ? Tokens.Brush("Ink") : _searchInk;
     }
 
     /// The search of the title bar (D-555) stands on every screen; only the first run has nothing
@@ -111,7 +111,8 @@ sealed partial class TerminalPanel
         // One weight for every tab: the chosen one differs by colour and its background only, so
         // a tab keeps its width when it is chosen. The name and its number are runs of one text,
         // so they stand on one baseline.
-        var name = Text(TitleTabs.Label(tab.Name, _form), "TextBody", lit ? "Ink" : "Muted", FontWeights.Medium);
+        // The name is quiet and its limit muted beside it, so the number reads first (mock-dash).
+        var name = Text(TitleTabs.Label(tab.Name, _form), "TextBody", lit ? "Ink" : "QuietText", FontWeights.Medium);
         if (lit)
         {
             // The chosen environment near the end of its limit: its name turns quiet violet (D-537).
@@ -186,7 +187,7 @@ sealed partial class TerminalPanel
         TabPicked?.Invoke(tab.Name);
     }
 
-    /// The tone of the limit in a tab: quiet while it is far from its end, in the colour of the
+    /// The tone of the limit in a tab: muted while it is far from its end, in the colour of the
     /// limit from 70 and 90 percent.
     private static Brush PercentTone(LimitTone tone) =>
         tone is LimitTone.Caution or LimitTone.Critical ? Tokens.ToneBrush(tone) : Tokens.Brush("Muted");
@@ -205,11 +206,12 @@ sealed partial class TerminalPanel
     private TitleTab SectionTab((OfficePage Page, string Icon, Func<string> Word) section, bool lit)
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        row.Children.Add(Glyph.Draw(section.Icon, GlyphSize.Small, lit ? "Ink" : "Muted"));
+        var tone = lit ? "Ink" : "QuietText";
+        row.Children.Add(Glyph.Draw(section.Icon, GlyphSize.Medium, tone));
         TextBlock? word = null;
         if (TitleTabs.SectionWords(_form))
         {
-            word = Text(section.Word(), "TextBody", lit ? "Ink" : "Muted", FontWeights.Medium);
+            word = Text(section.Word(), "TextBody", tone, FontWeights.Medium);
             word.Margin = new Thickness(8, 0, 0, 0);
             row.Children.Add(word);
         }
@@ -388,9 +390,9 @@ sealed partial class TerminalPanel
         _list.BeginAnimation(WidthProperty, slide);
     }
 
-    /// The gear of the project's icon set, at 12 with the line of the window, as the search beside
-    /// it (D-512).
-    private static FrameworkElement GearIcon() => Glyph.Draw(Tokens.Get<Geometry>("GearPath"), GlyphSize.Small, "Muted");
+    /// The gear of the project's icon set, at 16 with the line of the window, as the search and the
+    /// sections beside it (D-512, mock-dash).
+    private static FrameworkElement GearIcon() => Glyph.Draw(Tokens.Get<Geometry>("GearPath"), GlyphSize.Medium, "Muted");
 
     /// The list of a narrow window under its tab: opened with the pop-in, closed at once.
     private void ToggleListPopup()

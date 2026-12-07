@@ -26,6 +26,10 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
     /// The room between a deck icon and its name.
     public const double IconGap = 8;
 
+    /// The room between a deck icon and its name in a table, as the register of decks: the
+    /// mockups keep 6 there.
+    public const double TableIconGap = 6;
+
     /// The deck of a code in any environment: a code is one deck in the whole Office (D-529).
     public OfficeDeck? Deck(string code) =>
         code.Length == 0 ? null : stores.Select(store => store.Office.FindDeck(code)).FirstOrDefault(deck => deck is not null);
@@ -36,7 +40,7 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
     /// The icon of a deck in its colour; «Другое» has the box in Muted.
     public FrameworkElement DeckIcon(string code)
     {
-        var icon = Deck(code) is { } deck ? OfficeLook.DeckIcon(deck, GlyphSize.Small) : Glyph.Draw("box", GlyphSize.Small, "Muted");
+        var icon = Deck(code) is { } deck ? OfficeLook.DeckIcon(deck, GlyphSize.List) : Glyph.Draw("box", GlyphSize.List, "Muted");
         icon.Margin = new Thickness(0, 0, IconGap, 0);
         return icon;
     }
@@ -51,9 +55,13 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
         DockPanel.SetDock(number, Dock.Right);
         row.Children.Add(number);
         var icon = DeckIcon(code);
+
+        // The name stands over the titles of the rows below it, past their signs.
+        icon.Margin = new Thickness(0, 0, SignWidth + SignGap - (double)GlyphSize.List, 0);
         DockPanel.SetDock(icon, Dock.Left);
         row.Children.Add(icon);
         var name = Small(BracketChoice.Bracketed(DeckName(code), selected), selected ? "Ink" : "Muted");
+        name.FontWeight = FontWeights.Medium;
         name.TextTrimming = TextTrimming.CharacterEllipsis;
         row.Children.Add(name);
         if (!selected)
@@ -172,14 +180,18 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
     }
 
     /// A word and its value in ink, as «Взято 10 из 10»; over the norm, in the colour of waiting.
-    /// wordWidth is the column of the words: the search has longer ones.
+    /// wordWidth is the column of the words: the search has longer ones. The word stands at the
+    /// first line of a value that wraps.
     public static FrameworkElement Pair(string word, string value, bool over = false, double wordWidth = 82)
     {
         var grid = new Grid();
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(wordWidth) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        grid.Children.Add(Body(word, "QuietText"));
+        var label = Body(word, "QuietText");
+        label.VerticalAlignment = VerticalAlignment.Top;
+        grid.Children.Add(label);
         var text = Body(value, over ? "Caution" : "Ink");
+        text.VerticalAlignment = VerticalAlignment.Top;
         Grid.SetColumn(text, 1);
         grid.Children.Add(text);
         return grid;
