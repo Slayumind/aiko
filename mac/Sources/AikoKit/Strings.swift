@@ -396,7 +396,6 @@ public enum Strings {
         "SkillAikoWorkCycle": ("Takes work from a goal to a release: the stages, which decisions come to you, debugging, polish and the weekly review.", "Ведёт работу от цели до релиза: стадии, какие решения приходят к тебе, дебаг, полишинг и разбор недели."),
         "SkillAikoGitFlow": ("Commits, branches and versions by one set of rules: plain messages, a branch per feature, a new version only at release.", "Коммиты, ветки и версии по одним правилам: простые сообщения, ветка на фичу, новая версия только на релизе."),
         "SkillAikoResearch": ("Collects facts for a decision so that each one can be checked: quotes, checked links and a second look.", "Собирает факты для решения так, чтобы каждый можно было проверить: цитаты, проверенные ссылки и второй взгляд."),
-        "SkillAikoMoreSkills": ("Points to the skills that start only by your command: games, 3D, calendar, Drive, roadmap, errands and polishing.", "Подсказывает навыки, которые включаются только твоей командой: игры, 3D, календарь, Drive, роадмап, поручения и полишинг."),
         "ItemMeetAiko": ("Meet Aiko", "Познакомься с Aiko"),
         "MeetAikoLead": ("Aiko can talk in your Claude Code sessions in her own voice. She brings her skills and a small memory about you. In code and commits she stays quiet.", "Aiko может отвечать в твоих сессиях Claude Code своим голосом. С ней приходят её навыки и небольшая память о тебе. В коде и коммитах она молчит."),
         "MeetAikoSettings": ("The temperament, the mood, the skills and the memory are on the Personality page. It works in new sessions.", "Темперамент, настроение, навыки и память — на странице «Личность». Действует в новых сессиях."),
@@ -2080,9 +2079,6 @@ public enum Strings {
 
     /// Collects facts for a decision so that each one can be checked: quotes, checked links and ...
     public static var skillAikoResearch: String { Strings.get("SkillAikoResearch") }
-
-    /// Points to the skills that start only by your command: games, 3D, calendar, Drive, roadmap...
-    public static var skillAikoMoreSkills: String { Strings.get("SkillAikoMoreSkills") }
 
     /// Meet Aiko
     public static var itemMeetAiko: String { Strings.get("ItemMeetAiko") }

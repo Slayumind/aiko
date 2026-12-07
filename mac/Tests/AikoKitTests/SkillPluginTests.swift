@@ -118,22 +118,15 @@ struct SkillPluginTests {
         #expect(!skill.lowercased().contains("slayumind"))
     }
 
+    /// A skill that starts only by command is one the agent does not know about (AIKO-633).
     @Test
-    func moreSkillsPointsToEverySkillThatStartsOnlyByCommand() throws {
+    func everyShippedSkillIsSeenByTheAgent() throws {
         let skills = Self.pluginFolder().appendingPathComponent(SkillPlugin.skillsFolder)
-        func text(_ name: String) throws -> String {
-            try String(contentsOf: skills.appendingPathComponent(name).appendingPathComponent("SKILL.md"), encoding: .utf8)
+        for name in try Self.shippedSkills() {
+            let skill = try String(contentsOf: skills.appendingPathComponent(name).appendingPathComponent("SKILL.md"), encoding: .utf8)
                 .replacingOccurrences(of: "\r\n", with: "\n")
+            #expect(!skill.contains("\ndisable-model-invocation:"), "\(name)")
         }
-        let byCommand = try Self.shippedSkills().filter { try text($0).contains("\ndisable-model-invocation: true\n") }
-        let router = try text("more-skills")
-        let pattern = try NSRegularExpression(pattern: "`/aiko:([a-z0-9-]+)`")
-        let listed = pattern.matches(in: router, range: NSRange(router.startIndex..., in: router))
-            .compactMap { Range($0.range(at: 1), in: router).map { String(router[$0]) } }
-            .sorted()
-
-        #expect(byCommand.count == 11)
-        #expect(byCommand == listed)
     }
 
     @Test

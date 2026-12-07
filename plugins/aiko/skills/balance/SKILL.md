@@ -1,7 +1,6 @@
 ---
 name: balance
 description: Balance the numbers of a game from one anchor resource - find the resource everything else can be priced in (usually health or the win condition), price items, cards and abilities in it, build progression curves with rounding and hand-made spikes, compare classes by a relative anchor, choose the scale of numbers so there is room to grow, map how systems feed each other with named economy patterns, and tune a number by letting agents of different skill play. Includes a curve, audit, class budget and depth calculator. Use when setting the first numbers of a game, pricing a new item, card or ability, when a table of weapons, enemies or classes "feels off", when one option makes others useless, when a parameter such as enemy speed or a cost has to be picked so that skill matters, or before adding content to a game that is already out.
-disable-model-invocation: true
 ---
 
 # aiko balance
