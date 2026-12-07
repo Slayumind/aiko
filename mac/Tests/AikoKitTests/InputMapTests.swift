@@ -49,4 +49,11 @@ struct InputMapTests {
         #expect(SettingsKeys.removeEnvironment.key == "Del")
         #expect(SettingsKeys.rename("x").key == "F2")
     }
+
+    /// A text names a key as {key:action}, filled from the map (D-576).
+    @Test func aTextTakesItsKeysFromTheMap() {
+        #expect(InputMap.fill("Search · {key:search}") == "Search · " + InputMap.key(.search))
+        #expect(InputMap.fill("{key:Back} close") == InputMap.key(.back) + " close")
+        #expect(InputMap.fill("{key:nothing}") == "{key:nothing}")
+    }
 }

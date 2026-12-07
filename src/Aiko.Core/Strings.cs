@@ -61,7 +61,7 @@ public static class Strings
             ["MenuShowInRing"] = ("Show {0} in the ring", "Показать в кольце: {0}"),
             ["MenuOpen"] = ("Open", "Открыть"),
             ["Settings"] = ("Settings", "Настройки"),
-            ["SettingsCloseTip"] = ("Close settings · Esc", "Закрыть настройки · Esc"),
+            ["SettingsCloseTip"] = ("Close settings · {key:back}", "Закрыть настройки · {key:back}"),
             ["QuitAiko"] = ("Quit Aiko", "Выйти из Aiko"),
             ["CheckUpdatesToggle"] = ("Check for updates", "Проверять обновления"),
             ["SectionWhenClosed"] = ("when the window is closed", "когда окно закрыто"),
@@ -394,29 +394,29 @@ public static class Strings
             ["MeetAikoSettings"] = ("The temperament, the mood, the skills and the memory are on the Personality page. It works in new sessions.", "Темперамент, настроение, навыки и память — на странице «Личность». Действует в новых сессиях."),
             ["MeetAikoTurnOn"] = ("Turn on in {0}", "Включить в среде {0}"),
             ["StateOn"] = ("on", "включена"),
-            ["TerminalEditorHintPassing"] = ("Keys go to the menu of Claude Code · **Enter** or **Esc** ends it", "Клавиши уходят в меню Claude Code · **Enter** или **Esc** — закончить"),
-            ["TerminalEditorHintCompose"] = ("**Enter** into the line of Claude Code · **Shift+Enter** new line · **Esc** close", "**Enter** вставить в строку Claude Code · **Shift+Enter** новая строка · **Esc** закрыть"),
-            ["TerminalEditorHintShellText"] = ("**Enter** run · **Tab** path · **Shift+Enter** new line", "**Enter** выполнить · **Tab** путь · **Shift+Enter** новая строка"),
-            ["TerminalEditorHintShellEmpty"] = ("The field is empty: **↑ ↓** history, other keys go straight to the terminal", "Поле пустое — **↑ ↓** история, остальные клавиши идут прямо в терминал"),
-            ["TerminalEditorHintText"] = ("**Enter** send · **Shift+Enter** new line · **Ctrl+Shift+Space** voice", "**Enter** отправить · **Shift+Enter** новая строка · **Ctrl+Shift+Space** голос"),
+            ["TerminalEditorHintPassing"] = ("Keys go to the menu of Claude Code · **{key:open}** or **{key:back}** ends it", "Клавиши уходят в меню Claude Code · **{key:open}** или **{key:back}** — закончить"),
+            ["TerminalEditorHintCompose"] = ("**{key:open}** into the line of Claude Code · **{key:newLine}** new line · **{key:back}** close", "**{key:open}** вставить в строку Claude Code · **{key:newLine}** новая строка · **{key:back}** закрыть"),
+            ["TerminalEditorHintShellText"] = ("**{key:open}** run · **{key:complete}** path · **{key:newLine}** new line", "**{key:open}** выполнить · **{key:complete}** путь · **{key:newLine}** новая строка"),
+            ["TerminalEditorHintShellEmpty"] = ("The field is empty: **{key:pick}** history, other keys go straight to the terminal", "Поле пустое — **{key:pick}** история, остальные клавиши идут прямо в терминал"),
+            ["TerminalEditorHintText"] = ("**{key:open}** send · **{key:newLine}** new line · **{key:dictate}** voice", "**{key:open}** отправить · **{key:newLine}** новая строка · **{key:dictate}** голос"),
             ["TerminalEditorHintEmpty"] = ("The field is empty: keys go straight to the terminal", "Поле пустое — клавиши идут прямо в терминал"),
             ["TerminalEditorPicture"] = ("picture {0}", "картинка {0}"),
             ["TerminalEditorPlaceholder"] = ("Type or say", "Напиши или скажи"),
             ["TerminalSearchHint"] = ("Find a session", "Найти сессию"),
-            ["TerminalSearchKeys"] = ("↑ ↓ choose · Enter open · Esc close", "↑ ↓ выбрать · Enter открыть · Esc закрыть"),
+            ["TerminalSearchKeys"] = ("{key:pick} choose · {key:open} open · {key:back} close", "{key:pick} выбрать · {key:open} открыть · {key:back} закрыть"),
             ["TerminalSearchOpen"] = ("Open", "Открытые"),
             ["TerminalSearchClosed"] = ("Closed", "Закрытые"),
             ["TerminalSearchOutside"] = ("Started outside Aiko", "Начаты вне Aiko"),
             ["TerminalSourceTerminal"] = ("terminal", "терминал"),
             ["TerminalSourceOther"] = ("other app", "другая программа"),
             ["TerminalNewSession"] = ("New session", "Новая сессия"),
-            ["TerminalNewSessionKey"] = ("Ctrl+Shift+T", "Ctrl+Shift+T"),
+            ["TerminalNewSessionKey"] = ("{key:newSession}", "{key:newSession}"),
             ["TerminalGroupNewSession"] = ("New session of Claude Code in this folder", "Новая сессия Claude Code в этой папке"),
             ["TerminalGroupNewShell"] = ("Command line in this folder", "Командная строка в этой папке"),
             ["TerminalGroupOpenFolder"] = ("Open the folder", "Открыть папку"),
             ["TerminalFolderGone"] = ("This folder is no longer on the disk", "Этой папки больше нет на диске"),
             ["TerminalPickFolderHint"] = ("Folder for the new session", "Папка для новой сессии"),
-            ["TerminalPickFolderKeys"] = ("↑ ↓ choose · Enter Claude Code · Ctrl+Enter command line · Esc close", "↑ ↓ выбрать · Enter Claude Code · Ctrl+Enter командная строка · Esc закрыть"),
+            ["TerminalPickFolderKeys"] = ("{key:pick} choose · {key:open} Claude Code · {key:openShell} command line · {key:back} close", "{key:pick} выбрать · {key:open} Claude Code · {key:openShell} командная строка · {key:back} закрыть"),
             ["TerminalPickOtherFolder"] = ("Another folder…", "Другая папка…"),
             ["TerminalEventThinking"] = ("thinking", "думает"),
             ["TerminalEventReading"] = ("reading {0}", "читает {0}"),
@@ -467,7 +467,7 @@ public static class Strings
             ["ShellExplain"] = ("Explain", "Объяснить"),
             ["ShellExplaining"] = ("Asking Claude Code…", "Спрашиваю Claude Code…"),
             ["ShellExplainFailed"] = ("Claude Code did not answer. Press Explain again in a minute.", "Claude Code не ответил. Нажми «Объяснить» ещё раз через минуту."),
-            ["ShellSuggestion"] = ("{0}   **Tab** take", "{0}   **Tab** взять"),
+            ["ShellSuggestion"] = ("{0}   **{key:complete}** take", "{0}   **{key:complete}** взять"),
             ["ShellSuggestFailed"] = ("Claude Code did not answer. Edit the request to ask again.", "Claude Code не ответил. Поправь запрос, чтобы спросить снова."),
             ["ShellSuggesting"] = ("Looking for a command…", "Ищу команду…"),
             ["ShellFind"] = ("Find in the output", "Найти в выводе"),
@@ -492,20 +492,20 @@ public static class Strings
             ["TerminalMinimize"] = ("Minimize", "Свернуть"),
             ["TerminalMaximize"] = ("Maximize", "Развернуть"),
             ["TerminalRestore"] = ("Restore", "Восстановить"),
-            ["TerminalKeysClaude"] = ("Ctrl+G editor · Ctrl+Shift+Space voice · Ctrl+Shift+K search", "Ctrl+G редактор · Ctrl+Shift+Space голос · Ctrl+Shift+K поиск"),
-            ["TerminalKeysShell"] = ("# ask for a command · Ctrl+Shift+F find in the output · Ctrl+Shift+K search", "# подсказка команды · Ctrl+Shift+F найти в выводе · Ctrl+Shift+K поиск"),
+            ["TerminalKeysClaude"] = ("{key:editor} editor · {key:dictate} voice · {key:search} search", "{key:editor} редактор · {key:dictate} голос · {key:search} поиск"),
+            ["TerminalKeysShell"] = ("{key:askCommand} ask for a command · {key:findInOutput} find in the output · {key:search} search", "{key:askCommand} подсказка команды · {key:findInOutput} найти в выводе · {key:search} поиск"),
             ["CardShortSession"] = ("5h", "5ч"),
             ["CardShortWeek"] = ("wk", "нед"),
             ["TerminalDirectOn"] = ("direct mode on", "прямой режим вкл"),
             ["TerminalDirectOff"] = ("direct mode off", "прямой режим выкл"),
             ["TerminalCloseWindow"] = ("Close", "Закрыть"),
-            ["VoiceButtonTip"] = ("Voice input · Ctrl+Shift+Space", "Голосовой ввод · Ctrl+Shift+Space"),
-            ["VoiceStopTip"] = ("Finish recording · Ctrl+Shift+Space", "Закончить запись · Ctrl+Shift+Space"),
+            ["VoiceButtonTip"] = ("Voice input · {key:dictate}", "Голосовой ввод · {key:dictate}"),
+            ["VoiceStopTip"] = ("Finish recording · {key:dictate}", "Закончить запись · {key:dictate}"),
             ["VoiceWarming"] = ("starting the mic", "микрофон включается"),
             ["VoiceListening"] = ("listening {0}", "слушаю {0}"),
             ["VoiceFinishing"] = ("finishing", "дописываю"),
             ["VoiceOnComputer"] = ("on this computer", "на компьютере"),
-            ["VoiceCancelHint"] = ("Esc to cancel", "Esc — отменить"),
+            ["VoiceCancelHint"] = ("{key:back} to cancel", "{key:back} — отменить"),
             ["VoiceNoMic"] = ("No microphone found. Plug one in or allow access to it.", "Микрофон не найден. Подключи его или разреши доступ к нему."),
             ["VoiceNoMicLink"] = ("Windows Settings", "Параметры Windows"),
             ["DockBadgesOffMac"] = ("macOS does not let Aiko put the number on its Dock icon.", "macOS не даёт Aiko ставить число на значок в Dock."),
@@ -526,7 +526,7 @@ public static class Strings
             ["ZoomWhat"] = ("Text, icons and the terminal change size together. In the terminal window: C⁠t⁠r⁠l⁠+⁠= and C⁠t⁠r⁠l⁠+⁠-, and C⁠t⁠r⁠l⁠+⁠0 brings back 115%.", "Текст, значки и терминал меняются вместе. В окне терминала — C⁠t⁠r⁠l⁠+⁠= и C⁠t⁠r⁠l⁠+⁠-, а C⁠t⁠r⁠l⁠+⁠0 возвращает 115%."),
             ["ZoomStep"] = ("{0}%", "{0}%"),
             ["VoiceToggle"] = ("Voice input", "Голосовой ввод"),
-            ["VoiceToggleWhat"] = ("Ctrl+Shift+Space or the microphone button in the editor.", "Ctrl+Shift+Space или кнопка микрофона в редакторе."),
+            ["VoiceToggleWhat"] = ("{key:dictate} or the microphone button in the editor.", "{key:dictate} или кнопка микрофона в редакторе."),
             ["VoiceLanguageLabel"] = ("speech language", "язык речи"),
             ["VoiceLanguageWhat"] = ("Whisper on your computer listens for this language. OpenAI hears the language by itself.", "Whisper на компьютере слушает этот язык. OpenAI узнаёт язык сам."),
             ["VoiceEngineLabel"] = ("recognition", "распознавание"),
@@ -731,7 +731,7 @@ public static class Strings
             ["OfficeCardSessionTip"] = ("Start a session for this card", "Начать сессию по карточке"),
             ["OfficeCardArchiveTip"] = ("Archive", "В архив"),
             ["OfficeDelete"] = ("Delete", "Удалить"),
-            ["OfficeCardCloseTip"] = ("Close · Esc", "Закрыть · Esc"),
+            ["OfficeCardCloseTip"] = ("Close · {key:back}", "Закрыть · {key:back}"),
             ["OfficeCardDeleteTitle"] = ("Delete this card?", "Удалить карточку?"),
             ["OfficeCardDeleteBody"] = ("“{0}” from the {1} deck goes away. You can't get it back.", "«{0}» из колоды {1} исчезнет. Вернуть её будет нельзя."),
             ["OfficeCardDeleteBodyInbox"] = ("“{0}” goes away. You can't get it back.", "«{0}» исчезнет. Вернуть её будет нельзя."),
@@ -740,7 +740,7 @@ public static class Strings
             ["OfficeTodayAt"] = ("today, {0}", "сегодня, {0}"),
             ["OfficePlan"] = ("Plan", "План"),
             ["OfficeDashboard"] = ("Dashboard", "Дашборд"),
-            ["OfficeSearchTip"] = ("Search · Ctrl+Shift+K", "Поиск · Ctrl+Shift+K"),
+            ["OfficeSearchTip"] = ("Search · {key:search}", "Поиск · {key:search}"),
             ["KeysSearch"] = ("search", "поиск"),
             ["KeysCancel"] = ("cancel", "отмена"),
             ["KeysDelete"] = ("delete", "удалить"),
@@ -890,7 +890,7 @@ public static class Strings
             ["TerminalCloseAsk"] = ("close?", "закрыть?"),
             ["TerminalStopAndCloseAsk"] = ("stop and close?", "остановить и закрыть?"),
             ["TerminalEmptyTitle"] = ("No open sessions in {0}", "Открытых сессий в {0} нет"),
-            ["TerminalEmptyBody"] = ("New: Ctrl+Shift+T, or point at a folder and press \"+\". Closed ones: search, Ctrl+Shift+K.", "Новая — Ctrl+Shift+T, или наведи на папку и нажми «+». Закрытые — в поиске, Ctrl+Shift+K."),
+            ["TerminalEmptyBody"] = ("New: {key:newSession}, or point at a folder and press \"+\". Closed ones: search, {key:search}.", "Новая — {key:newSession}, или наведи на папку и нажми «+». Закрытые — в поиске, {key:search}."),
             ["DashScaleWeek"] = ("7 days", "7 дней"),
             ["DashScaleQuarter"] = ("90 days", "90 дней"),
             ["DashDoneWeek"] = ("Done in 7 days", "Сделано за 7 дней"),
@@ -972,7 +972,7 @@ public static class Strings
             ["SearchState"] = ("State", "Состояние"),
             ["SearchStarted"] = ("From", "Откуда"),
             ["SearchFirstMessage"] = ("First message", "Первое сообщение"),
-            ["SearchContinue"] = ("Enter opens the conversation in its environment and goes on with it.", "Enter открывает разговор в своей среде и продолжает его."),
+            ["SearchContinue"] = ("{key:open} opens the conversation in its environment and goes on with it.", "{key:open} открывает разговор в своей среде и продолжает его."),
             ["SearchReturned"] = ("Back in “{0}” of {1}, where it was before the archive, at {2}.", "Вернулась в «{0}» колоды {1}, где была до архива, в {2}."),
             ["SearchReturnedNoDeck"] = ("Back in “{0}”, where it was before the archive, at {1}.", "Вернулась в «{0}», где была до архива, в {1}."),
             ["SearchDelete"] = ("The card {0} and its {1} can't come back.", "Карточку {0} и её {1} вернуть будет нельзя."),
@@ -1079,8 +1079,8 @@ public static class Strings
     /// Settings
     public static string Settings => Get("Settings");
 
-    /// Close settings · Esc
-    public static string SettingsCloseTip => Get("SettingsCloseTip");
+    /// Close settings · {key:back}
+    public static string SettingsCloseTip => Series.InputMap.Fill(Get("SettingsCloseTip"));
 
     /// Quit Aiko
     public static string QuitAiko => Get("QuitAiko");
@@ -2078,20 +2078,20 @@ public static class Strings
     /// on
     public static string StateOn => Get("StateOn");
 
-    /// Keys go to the menu of Claude Code · **Enter** or **Esc** ends it
-    public static string TerminalEditorHintPassing => Get("TerminalEditorHintPassing");
+    /// Keys go to the menu of Claude Code · **{key:open}** or **{key:back}** ends it
+    public static string TerminalEditorHintPassing => Series.InputMap.Fill(Get("TerminalEditorHintPassing"));
 
-    /// **Enter** into the line of Claude Code · **Shift+Enter** new line · **Esc** close
-    public static string TerminalEditorHintCompose => Get("TerminalEditorHintCompose");
+    /// **{key:open}** into the line of Claude Code · **{key:newLine}** new line · **{key:back}**...
+    public static string TerminalEditorHintCompose => Series.InputMap.Fill(Get("TerminalEditorHintCompose"));
 
-    /// **Enter** run · **Tab** path · **Shift+Enter** new line
-    public static string TerminalEditorHintShellText => Get("TerminalEditorHintShellText");
+    /// **{key:open}** run · **{key:complete}** path · **{key:newLine}** new line
+    public static string TerminalEditorHintShellText => Series.InputMap.Fill(Get("TerminalEditorHintShellText"));
 
-    /// The field is empty: **↑ ↓** history, other keys go straight to the terminal
-    public static string TerminalEditorHintShellEmpty => Get("TerminalEditorHintShellEmpty");
+    /// The field is empty: **{key:pick}** history, other keys go straight to the terminal
+    public static string TerminalEditorHintShellEmpty => Series.InputMap.Fill(Get("TerminalEditorHintShellEmpty"));
 
-    /// **Enter** send · **Shift+Enter** new line · **Ctrl+Shift+Space** voice
-    public static string TerminalEditorHintText => Get("TerminalEditorHintText");
+    /// **{key:open}** send · **{key:newLine}** new line · **{key:dictate}** voice
+    public static string TerminalEditorHintText => Series.InputMap.Fill(Get("TerminalEditorHintText"));
 
     /// The field is empty: keys go straight to the terminal
     public static string TerminalEditorHintEmpty => Get("TerminalEditorHintEmpty");
@@ -2105,8 +2105,8 @@ public static class Strings
     /// Find a session
     public static string TerminalSearchHint => Get("TerminalSearchHint");
 
-    /// ↑ ↓ choose · Enter open · Esc close
-    public static string TerminalSearchKeys => Get("TerminalSearchKeys");
+    /// {key:pick} choose · {key:open} open · {key:back} close
+    public static string TerminalSearchKeys => Series.InputMap.Fill(Get("TerminalSearchKeys"));
 
     /// Open
     public static string TerminalSearchOpen => Get("TerminalSearchOpen");
@@ -2126,8 +2126,8 @@ public static class Strings
     /// New session
     public static string TerminalNewSession => Get("TerminalNewSession");
 
-    /// Ctrl+Shift+T
-    public static string TerminalNewSessionKey => Get("TerminalNewSessionKey");
+    /// {key:newSession}
+    public static string TerminalNewSessionKey => Series.InputMap.Fill(Get("TerminalNewSessionKey"));
 
     /// New session of Claude Code in this folder
     public static string TerminalGroupNewSession => Get("TerminalGroupNewSession");
@@ -2144,8 +2144,8 @@ public static class Strings
     /// Folder for the new session
     public static string TerminalPickFolderHint => Get("TerminalPickFolderHint");
 
-    /// ↑ ↓ choose · Enter Claude Code · Ctrl+Enter command line · Esc close
-    public static string TerminalPickFolderKeys => Get("TerminalPickFolderKeys");
+    /// {key:pick} choose · {key:open} Claude Code · {key:openShell} command line · {key:back} close
+    public static string TerminalPickFolderKeys => Series.InputMap.Fill(Get("TerminalPickFolderKeys"));
 
     /// Another folder…
     public static string TerminalPickOtherFolder => Get("TerminalPickOtherFolder");
@@ -2297,8 +2297,8 @@ public static class Strings
     /// Claude Code did not answer. Press Explain again in a minute.
     public static string ShellExplainFailed => Get("ShellExplainFailed");
 
-    /// {0}   **Tab** take
-    public static string ShellSuggestion => Get("ShellSuggestion");
+    /// {0}   **{key:complete}** take
+    public static string ShellSuggestion => Series.InputMap.Fill(Get("ShellSuggestion"));
 
     /// Claude Code did not answer. Edit the request to ask again.
     public static string ShellSuggestFailed => Get("ShellSuggestFailed");
@@ -2372,11 +2372,11 @@ public static class Strings
     /// Restore
     public static string TerminalRestore => Get("TerminalRestore");
 
-    /// Ctrl+G editor · Ctrl+Shift+Space voice · Ctrl+Shift+K search
-    public static string TerminalKeysClaude => Get("TerminalKeysClaude");
+    /// {key:editor} editor · {key:dictate} voice · {key:search} search
+    public static string TerminalKeysClaude => Series.InputMap.Fill(Get("TerminalKeysClaude"));
 
-    /// # ask for a command · Ctrl+Shift+F find in the output · Ctrl+Shift+K search
-    public static string TerminalKeysShell => Get("TerminalKeysShell");
+    /// {key:askCommand} ask for a command · {key:findInOutput} find in the output · {key:search}...
+    public static string TerminalKeysShell => Series.InputMap.Fill(Get("TerminalKeysShell"));
 
     /// 5h
     public static string CardShortSession => Get("CardShortSession");
@@ -2393,11 +2393,11 @@ public static class Strings
     /// Close
     public static string TerminalCloseWindow => Get("TerminalCloseWindow");
 
-    /// Voice input · Ctrl+Shift+Space
-    public static string VoiceButtonTip => Get("VoiceButtonTip");
+    /// Voice input · {key:dictate}
+    public static string VoiceButtonTip => Series.InputMap.Fill(Get("VoiceButtonTip"));
 
-    /// Finish recording · Ctrl+Shift+Space
-    public static string VoiceStopTip => Get("VoiceStopTip");
+    /// Finish recording · {key:dictate}
+    public static string VoiceStopTip => Series.InputMap.Fill(Get("VoiceStopTip"));
 
     /// starting the mic
     public static string VoiceWarming => Get("VoiceWarming");
@@ -2411,8 +2411,8 @@ public static class Strings
     /// on this computer
     public static string VoiceOnComputer => Get("VoiceOnComputer");
 
-    /// Esc to cancel
-    public static string VoiceCancelHint => Get("VoiceCancelHint");
+    /// {key:back} to cancel
+    public static string VoiceCancelHint => Series.InputMap.Fill(Get("VoiceCancelHint"));
 
     /// No microphone found. Plug one in or allow access to it.
     public static string VoiceNoMic => Get("VoiceNoMic");
@@ -2474,8 +2474,8 @@ public static class Strings
     /// Voice input
     public static string VoiceToggle => Get("VoiceToggle");
 
-    /// Ctrl+Shift+Space or the microphone button in the editor.
-    public static string VoiceToggleWhat => Get("VoiceToggleWhat");
+    /// {key:dictate} or the microphone button in the editor.
+    public static string VoiceToggleWhat => Series.InputMap.Fill(Get("VoiceToggleWhat"));
 
     /// speech language
     public static string VoiceLanguageLabel => Get("VoiceLanguageLabel");
@@ -3089,8 +3089,8 @@ public static class Strings
     /// Delete
     public static string OfficeDelete => Get("OfficeDelete");
 
-    /// Close · Esc
-    public static string OfficeCardCloseTip => Get("OfficeCardCloseTip");
+    /// Close · {key:back}
+    public static string OfficeCardCloseTip => Series.InputMap.Fill(Get("OfficeCardCloseTip"));
 
     /// Delete this card?
     public static string OfficeCardDeleteTitle => Get("OfficeCardDeleteTitle");
@@ -3116,8 +3116,8 @@ public static class Strings
     /// Dashboard
     public static string OfficeDashboard => Get("OfficeDashboard");
 
-    /// Search · Ctrl+Shift+K
-    public static string OfficeSearchTip => Get("OfficeSearchTip");
+    /// Search · {key:search}
+    public static string OfficeSearchTip => Series.InputMap.Fill(Get("OfficeSearchTip"));
 
     /// search
     public static string KeysSearch => Get("KeysSearch");
@@ -3566,8 +3566,8 @@ public static class Strings
     /// No open sessions in {0}
     public static string TerminalEmptyTitle => Get("TerminalEmptyTitle");
 
-    /// New: Ctrl+Shift+T, or point at a folder and press "+". Closed ones: search, Ctrl+Shift+K.
-    public static string TerminalEmptyBody => Get("TerminalEmptyBody");
+    /// New: {key:newSession}, or point at a folder and press "+". Closed ones: search, {key:sear...
+    public static string TerminalEmptyBody => Series.InputMap.Fill(Get("TerminalEmptyBody"));
 
     /// 7 days
     public static string DashScaleWeek => Get("DashScaleWeek");
@@ -3812,8 +3812,8 @@ public static class Strings
     /// First message
     public static string SearchFirstMessage => Get("SearchFirstMessage");
 
-    /// Enter opens the conversation in its environment and goes on with it.
-    public static string SearchContinue => Get("SearchContinue");
+    /// {key:open} opens the conversation in its environment and goes on with it.
+    public static string SearchContinue => Series.InputMap.Fill(Get("SearchContinue"));
 
     /// Back in “{0}” of {1}, where it was before the archive, at {2}.
     public static string SearchReturned => Get("SearchReturned");

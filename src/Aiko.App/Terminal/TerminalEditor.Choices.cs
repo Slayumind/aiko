@@ -8,6 +8,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using Aiko.Core;
+using Aiko.Core.Series;
 using Aiko.Core.Terminal;
 using Path = System.IO.Path;
 
@@ -18,15 +19,16 @@ sealed partial class TerminalEditor
 {
     private bool OnChoiceKey(Key key)
     {
-        switch (key)
+        // The list takes a choice with the key of «open» or of «complete», as Claude Code does.
+        switch (InputKeys.NameOf(key, ModifierKeys.None) is { } name ? InputMap.ActionOf(name, [InputAction.Pick, InputAction.Open, InputAction.Complete, InputAction.Back]) : null)
         {
-            case Key.Up or Key.Down:
-                _choices.Move(key == Key.Down ? 1 : -1);
+            case InputAction.Pick:
+                _choices.Move(InputKeys.Step(key));
                 return true;
-            case Key.Enter or Key.Tab:
+            case InputAction.Open or InputAction.Complete:
                 Choose(_choices.Lit);
                 return true;
-            case Key.Escape:
+            case InputAction.Back:
                 _choices.Close();
                 return true;
             default:

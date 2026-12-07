@@ -4,6 +4,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using Aiko.Core;
+using Aiko.Core.Series;
 using static Aiko.App.Widgets;
 
 namespace Aiko.App;
@@ -155,13 +156,13 @@ static class OfficeFields
 
         field.KeyDown += (_, e) =>
         {
-            if (e.Key == Key.Enter)
+            if (InputKeys.IsKey(e.Key, InputAction.Open))
             {
                 e.Handled = true;
                 Save();
                 Keyboard.ClearFocus();
             }
-            else if (e.Key == Key.Escape && field.Text != saved())
+            else if (InputKeys.IsKey(e.Key, InputAction.Back) && field.Text != saved())
             {
                 e.Handled = true;
                 field.Text = saved();

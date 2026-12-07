@@ -4,6 +4,7 @@ using System.Windows.Input;
 using System.Windows.Threading;
 using Aiko.Core;
 using Aiko.Core.Office;
+using Aiko.Core.Series;
 using static Aiko.App.Widgets;
 
 namespace Aiko.App;
@@ -69,12 +70,12 @@ sealed partial class OfficeDeckView
         field.TextChanged += (_, _) => _addText = field.Text;
         field.KeyDown += (_, e) =>
         {
-            if (e.Key == Key.Enter)
+            if (InputKeys.IsKey(e.Key, InputAction.Open))
             {
                 e.Handled = true;
                 AddCard(field.Text);
             }
-            else if (e.Key == Key.Escape)
+            else if (InputKeys.IsKey(e.Key, InputAction.Back))
             {
                 e.Handled = true;
                 StopAdding();

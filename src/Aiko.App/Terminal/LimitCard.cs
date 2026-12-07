@@ -112,7 +112,7 @@ static class LimitCard
         switch (signal)
         {
             case WindowSignal.Waiting:
-                return SignMark.WithWord(Aiko.Core.Series.StateSign.Permission, Strings.TerminalWaiting);
+                return SignMark.WithWord(Aiko.Core.Series.StateSign.Question, Strings.TerminalWaiting);
             case WindowSignal.Stopped:
                 return SignMark.WithWord(Aiko.Core.Series.StateSign.Stopped, Strings.TerminalStopped);
             case WindowSignal.Working when !block.ShowsHalo:

@@ -73,11 +73,56 @@ public partial class InputMapTests
         var core = Path.Combine(SpecCases.Repository(), "src", "Aiko.Core");
         var found = Directory.EnumerateFiles(core, "*.cs", SearchOption.AllDirectories)
             .Where(path => !path.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
-            .Where(path => Path.GetFileName(path) != "InputMap.cs" && Path.GetFileName(path) != "TerminalKeys.cs")
+            .Where(path => Path.GetFileName(path) != "InputMap.cs")
             .Where(path => HandKey().IsMatch(File.ReadAllText(path)))
             .Select(Path.GetFileName);
         Assert.Empty(found);
     }
+
+    /// The window reacts to a key only through the map (D-576): no file of the window compares a key
+    /// of the keyboard by hand. The files left out turn keys into the keys of another table.
+    [Fact]
+    public void No_file_of_the_window_reads_a_key_by_hand()
+    {
+        string[] translators =
+        [
+            // The one adapter from the keyboard to the map.
+            "InputKeys.cs",
+
+            // Keys passed on to the program in the terminal, by the table of the core (EditorKeys).
+            "TerminalEditor.Keys.cs",
+
+            // The keys of a Windows drop-down list: F4, Home, End, the pages.
+            "DropDown.cs",
+        ];
+        var app = Path.Combine(SpecCases.Repository(), "src", "Aiko.App");
+        var found = Directory.EnumerateFiles(app, "*.cs", SearchOption.AllDirectories)
+            .Where(path => !path.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
+            .Where(path => !translators.Contains(Path.GetFileName(path)))
+            .SelectMany(path => File.ReadLines(path).Select((line, at) => (Path.GetFileName(path), line, at + 1)))
+            .Where(entry => RawKey().IsMatch(entry.line))
+            .Select(entry => $"{entry.Item1}:{entry.Item3}");
+        Assert.Empty(found);
+    }
+
+    /// A text names a key as {key:action}; every such hole names an action of the map (D-576).
+    [Fact]
+    public void Every_key_in_a_text_comes_from_the_map()
+    {
+        Assert.Equal("Search · " + InputMap.Key(InputAction.Search), InputMap.Fill("Search · {key:search}"));
+        Assert.Equal(InputMap.Key(InputAction.Back) + " close", InputMap.Fill("{key:Back} close"));
+        var strings = File.ReadAllText(Path.Combine(SpecCases.Repository(), "tools", "strings.json"));
+        var holes = KeyHole().Matches(strings).Select(hole => hole.Groups[1].Value).Distinct().ToList();
+        Assert.NotEmpty(holes);
+        Assert.All(holes, name => Assert.True(Enum.TryParse<InputAction>(name, ignoreCase: true, out _), name));
+    }
+
+    /// A key of the keyboard compared by hand: Key.Enter, Key.F, System.Windows.Input.Key.Escape.
+    [GeneratedRegex(@"(?:(?<![\w.])|(?<=Input\.))Key\.(Enter|Escape|Tab|Up|Down|Left|Right|Delete|Space|F\d+|Home|End|PageUp|PageDown|[A-Z]|D\d|Oem\w+|NumPad\d|Add|Subtract)\b")]
+    private static partial Regex RawKey();
+
+    [GeneratedRegex(@"\{key:(\w+)\}")]
+    private static partial Regex KeyHole();
 
     /// A pair or a held pair with a quoted key: new("N", …), new KeyPair("Esc", …), Held("Enter", ….
     [GeneratedRegex(@"(new(\s*KeyPair)?|Held)\(""(Enter|Esc|Tab|Del|Space|F2|/|←|→|↑↓|[A-Z]|Ctrl\+[^""]*|Shift\+[^""]*)""")]

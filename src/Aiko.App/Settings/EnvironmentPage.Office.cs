@@ -159,7 +159,7 @@ public partial class EnvironmentPage
         _norm.Padding = new Thickness(0);
         _norm.KeyDown += (_, e) =>
         {
-            if (e.Key == Key.Enter)
+            if (InputKeys.IsKey(e.Key, InputAction.Open))
             {
                 CommitNorm();
                 e.Handled = true;

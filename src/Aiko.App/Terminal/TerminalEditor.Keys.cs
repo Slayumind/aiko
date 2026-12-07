@@ -8,6 +8,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using Aiko.Core;
+using Aiko.Core.Series;
 using Aiko.Core.Terminal;
 using Path = System.IO.Path;
 
@@ -38,13 +39,13 @@ sealed partial class TerminalEditor
     {
         if (_dictating)
         {
-            if (key == Key.Escape)
+            if (InputKeys.IsKey(key, InputAction.Back))
             {
                 VoiceCancelled?.Invoke();
                 return true;
             }
 
-            if (key == Key.Enter)
+            if (InputKeys.IsKey(key, InputAction.Open))
             {
                 // The second press of Enter ends the recording: the words go into the field, not out.
                 VoicePressed?.Invoke();
@@ -59,7 +60,7 @@ sealed partial class TerminalEditor
         var alt = modifiers.HasFlag(ModifierKeys.Alt);
 
         // Tab takes the proposed command into the field; it never runs by itself (D-363).
-        if (key == Key.Tab && !control && !shift && !alt && _suggestion is { } proposed)
+        if (InputKeys.NameOf(key, modifiers) == InputMap.Key(InputAction.Complete) && _suggestion is { } proposed)
         {
             _suggestion = null;
             _text.Text = proposed;

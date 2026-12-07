@@ -5,6 +5,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using Aiko.Core;
 using Aiko.Core.Office;
+using Aiko.Core.Series;
 using static Aiko.App.Widgets;
 
 namespace Aiko.App;
@@ -106,12 +107,12 @@ sealed class OfficeNewDeckPanel : FloatingPanel
 
         PreviewKeyDown += (_, e) =>
         {
-            if (e.Key == Key.Escape)
+            if (InputKeys.IsKey(e.Key, InputAction.Back))
             {
                 e.Handled = true;
                 Closed?.Invoke();
             }
-            else if (e.Key == Key.Enter && e.OriginalSource == _name)
+            else if (InputKeys.IsKey(e.Key, InputAction.Open) && e.OriginalSource == _name)
             {
                 e.Handled = true;
                 Create();

@@ -40,48 +40,69 @@ public struct TerminalKeyState: Sendable, Equatable {
     }
 }
 
-/// The table of the keys of the terminal window. Keys are named without the platform: a letter, a
-/// digit, or Comma, Plus, Minus, Tab, Space. Rows: spec/cases/terminal-keys.
+/// What the keys of the terminal window do. The keys come from the input map (D-576): this table
+/// only says when an action of the window works. Keys are named without the platform: a letter, a
+/// digit, or Comma, Plus, Minus, Tab, Space. Rows: spec/cases/terminal-keys. The twin of TerminalKeys.cs.
 public enum TerminalKeys {
+    /// The actions of the window that a key with Cmd starts.
+    private static let window: [InputAction] = [
+        .settings, .editor, .paste, .copySelection, .copy, .zoomIn, .zoomOut, .zoomReset, .newSession, .search,
+        .findInOutput, .nextSession, .previousSession, .dictate, .togglePanel, .closeSession,
+    ]
+
     public static func action(_ key: String, shift: Bool, _ state: TerminalKeyState) -> TerminalKeyAction {
-        // Cmd+, opens the settings and closes them (D-374).
-        if key == "Comma" && !shift {
+        // Cmd+= and Cmd++ are one key of the keyboard, with Shift or without (D-384).
+        let name = InputMap.mod + "+" + (shift && key != "Plus" ? "Shift+" : "") + bare(key)
+        let action = InputMap.actionOf(name, window)
+
+        // The settings open and close with their key at any time (D-374).
+        if action == .settings {
             return .toggleSettings
         }
 
         // While the settings are open the keys of the sessions wait; zoom still works.
-        if state.settingsOpen && !["Plus", "Minus", "0"].contains(key) {
+        if state.settingsOpen && ![.zoomIn, .zoomOut, .zoomReset].contains(action) {
             return .none
         }
 
-        switch (key, shift) {
+        switch action {
         // A long text for Claude Code in the editor (D-370).
-        case ("G", false) where state.claudeSession: return .compose
+        case .editor where state.claudeSession: return .compose
         // A picture goes as a picture, a file as its path, text as text (D-370).
-        case ("V", false) where state.inTerminal: return .paste
+        case .paste where state.inTerminal: return .paste
         // With a selection the key copies; without one it goes to the program.
-        case ("C", false) where state.inTerminal && state.hasSelection: return .copy
-        case ("C", true): return .copy
-        case ("Plus", _): return .zoomIn
-        case ("Minus", false): return .zoomOut
-        case ("0", false): return .zoomReset
-        case ("T", true): return .newSessionQuickly
-        case ("K", true): return .palette
+        case .copySelection where state.inTerminal && state.hasSelection: return .copy
+        case .copy: return .copy
+        case .zoomIn: return .zoomIn
+        case .zoomOut: return .zoomOut
+        case .zoomReset: return .zoomReset
+        case .newSession: return .newSessionQuickly
+        case .search: return .palette
         // The search in the output of a command line (D-358).
-        case ("F", true): return .find
-        case ("Tab", false): return .nextSession
-        case ("Tab", true): return .previousSession
-        case ("Space", true): return .voice
+        case .findInOutput: return .find
+        case .nextSession: return .nextSession
+        case .previousSession: return .previousSession
+        case .dictate: return .voice
         // The keys of the session list, named in the keys line at the bottom (D-557, D-558).
-        case ("B", false): return .toggleList
-        case ("W", true): return .closeSession
+        case .togglePanel: return .toggleList
+        case .closeSession: return .closeSession
         default: return .none
         }
     }
 
-    /// A key without Cmd that the window takes before the program: only F2, the name of the chosen
-    /// session (D-557). Rows: spec/cases/terminal-keys, "plain".
+    /// A key without Cmd that the window takes before the program: only the key of a new name of
+    /// the chosen session (D-557). Rows: spec/cases/terminal-keys, "plain".
     public static func plain(_ key: String, _ state: TerminalKeyState) -> TerminalKeyAction {
-        key == "F2" && !state.settingsOpen ? .rename : .none
+        key == InputMap.key(.rename) && !state.settingsOpen ? .rename : .none
+    }
+
+    /// The name of a key in the input map: Comma, Plus and Minus are written as the signs.
+    private static func bare(_ key: String) -> String {
+        switch key {
+        case "Comma": ","
+        case "Plus": "+"
+        case "Minus": "-"
+        default: key
+        }
     }
 }

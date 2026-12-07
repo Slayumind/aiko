@@ -5,6 +5,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using Aiko.Core;
 using Aiko.Core.Office;
+using Aiko.Core.Series;
 using static Aiko.App.Widgets;
 
 namespace Aiko.App;
@@ -201,24 +202,25 @@ sealed class OfficeReleasePage : OfficeDocumentPage
             return false;
         }
 
-        if (key == Key.F)
+        var action = InputKeys.NameOf(key, Keyboard.Modifiers) is { } name ? InputMap.ActionOf(name, [InputAction.Today, InputAction.RemoveItem, InputAction.Pick]) : null;
+        if (action == InputAction.Today)
         {
             FocusToday();
             return true;
         }
 
-        if (key == Key.Delete && (Keyboard.Modifiers & ModifierKeys.Control) != 0)
+        if (action == InputAction.RemoveItem)
         {
             RemoveCriterion(_current);
             return true;
         }
 
-        if (key is not (Key.Up or Key.Down) || open is not { Criteria.Count: > 0 } release)
+        if (action != InputAction.Pick || open is not { Criteria.Count: > 0 } release)
         {
             return false;
         }
 
-        _current = Math.Clamp(_current + (key == Key.Up ? -1 : 1), 0, release.Criteria.Count - 1);
+        _current = Math.Clamp(_current + InputKeys.Step(key), 0, release.Criteria.Count - 1);
         Refresh();
         BringIntoSight(_criteria.Children[_current] as FrameworkElement);
         return true;
@@ -404,14 +406,14 @@ sealed class OfficeReleasePage : OfficeDocumentPage
     {
         _newCard.KeyDown += (_, e) =>
         {
-            if (e.Key == Key.Enter && _newCard.Text.Trim().Length > 0 && _release is { } release)
+            if (InputKeys.IsKey(e.Key, InputAction.Open) && _newCard.Text.Trim().Length > 0 && _release is { } release)
             {
                 e.Handled = true;
                 var title = _newCard.Text;
                 _newCard.Text = "";
                 Change(o => OfficeCards.Add(o, release.Deck, title, OfficeStore.Now, OfficeActor.Owner, release: release.Number));
             }
-            else if (e.Key == Key.Escape && _newCard.Text.Length > 0)
+            else if (InputKeys.IsKey(e.Key, InputAction.Back) && _newCard.Text.Length > 0)
             {
                 e.Handled = true;
                 _newCard.Text = "";
@@ -438,14 +440,14 @@ sealed class OfficeReleasePage : OfficeDocumentPage
     {
         _newCriterion.KeyDown += (_, e) =>
         {
-            if (e.Key == Key.Enter && _newCriterion.Text.Trim().Length > 0)
+            if (InputKeys.IsKey(e.Key, InputAction.Open) && _newCriterion.Text.Trim().Length > 0)
             {
                 e.Handled = true;
                 var text = _newCriterion.Text;
                 _newCriterion.Text = "";
                 AddCriterion(text);
             }
-            else if (e.Key == Key.Escape && _newCriterion.Text.Length > 0)
+            else if (InputKeys.IsKey(e.Key, InputAction.Back) && _newCriterion.Text.Length > 0)
             {
                 e.Handled = true;
                 _newCriterion.Text = "";

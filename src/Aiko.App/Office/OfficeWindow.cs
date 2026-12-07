@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Shell;
+using Aiko.Core.Series;
 
 namespace Aiko.App;
 
@@ -98,13 +99,13 @@ sealed class OfficeWindow : Window
 
         // Esc closes the question first; a field that takes Esc back for its own text keeps it;
         // otherwise Esc closes the window. The other keys of the keys line go to the page.
-        PreviewKeyDown += (_, e) => e.Handled = e.Key == Key.Escape
+        PreviewKeyDown += (_, e) => e.Handled = InputKeys.IsKey(e.Key, InputAction.Back)
             ? _page.CloseQuestion()
             : _page.PressKey(e.Key, Keyboard.Modifiers, e.IsRepeat, Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase);
         PreviewKeyUp += (_, e) => _page.ReleaseKey(e.Key);
         KeyDown += (_, e) =>
         {
-            if (e.Key == Key.Escape && !e.Handled)
+            if (InputKeys.IsKey(e.Key, InputAction.Back) && !e.Handled)
             {
                 e.Handled = true;
                 Close();

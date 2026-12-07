@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using Aiko.Core;
+using Aiko.Core.Series;
 using Aiko.Core.Terminal;
 
 namespace Aiko.App;
@@ -232,7 +233,7 @@ sealed partial class TerminalHost
         // way out, the same as leaving the field.
         _window.KeyDown += (_, e) =>
         {
-            if (e.Key == System.Windows.Input.Key.Escape && !e.Handled && SettingsOpen)
+            if (InputKeys.IsKey(e.Key, InputAction.Back) && !e.Handled && SettingsOpen)
             {
                 e.Handled = true;
                 CloseSettings();

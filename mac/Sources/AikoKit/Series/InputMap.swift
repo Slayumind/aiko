@@ -30,6 +30,19 @@ public enum InputAction: String, CaseIterable, Sendable {
     case dictate
     case editor
     case askCommand
+    case settings
+    case paste
+    case copy
+    case copySelection
+    case zoomIn
+    case zoomOut
+    case zoomReset
+    case nextSession
+    case previousSession
+    case removeItem
+    case openShell
+    case newLine
+    case complete
     case update
     case access
     case signIn
@@ -78,6 +91,19 @@ public enum InputMap {
         case .dictate: mod + "+Shift+Space"
         case .editor: mod + "+G"
         case .askCommand: "#"
+        case .settings: mod + "+,"
+        case .paste: mod + "+V"
+        case .copy: mod + "+Shift+C"
+        case .copySelection: mod + "+C"
+        case .zoomIn: mod + "++"
+        case .zoomOut: mod + "+-"
+        case .zoomReset: mod + "+0"
+        case .nextSession: mod + "+Tab"
+        case .previousSession: mod + "+Shift+Tab"
+        case .removeItem: mod + "+Del"
+        case .openShell: mod + "+Enter"
+        case .newLine: "Shift+Enter"
+        case .complete: "Tab"
         case .update: "U"
         case .access: "L"
         case .signIn: "L"
@@ -101,5 +127,24 @@ public enum InputMap {
     /// The action of a key on a screen that offers these actions, or nil.
     public static func actionOf(_ key: String, _ offered: [InputAction]) -> InputAction? {
         offered.first { Self.key($0) == key }
+    }
+
+    /// A text with {key:search} in it, filled with the keys of the actions (D-576). The twin of
+    /// InputMap.Fill.
+    public static func fill(_ text: String) -> String {
+        var filled = text
+        var from = filled.startIndex
+        while let open = filled.range(of: "{key:", range: from..<filled.endIndex),
+              let close = filled[open.upperBound...].firstIndex(of: "}") {
+            let name = String(filled[open.upperBound..<close]).lowercased()
+            guard let action = InputAction.allCases.first(where: { $0.rawValue.lowercased() == name }) else {
+                from = filled.index(after: close)
+                continue
+            }
+            let key = key(action)
+            filled.replaceSubrange(open.lowerBound...close, with: key)
+            from = filled.index(open.lowerBound, offsetBy: key.count)
+        }
+        return filled
     }
 }

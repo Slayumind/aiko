@@ -106,6 +106,58 @@
       "key": "#"
     },
     {
+      "action": "settings",
+      "key": "Ctrl+,"
+    },
+    {
+      "action": "paste",
+      "key": "Ctrl+V"
+    },
+    {
+      "action": "copy",
+      "key": "Ctrl+Shift+C"
+    },
+    {
+      "action": "copySelection",
+      "key": "Ctrl+C"
+    },
+    {
+      "action": "zoomIn",
+      "key": "Ctrl++"
+    },
+    {
+      "action": "zoomOut",
+      "key": "Ctrl+-"
+    },
+    {
+      "action": "zoomReset",
+      "key": "Ctrl+0"
+    },
+    {
+      "action": "nextSession",
+      "key": "Ctrl+Tab"
+    },
+    {
+      "action": "previousSession",
+      "key": "Ctrl+Shift+Tab"
+    },
+    {
+      "action": "removeItem",
+      "key": "Ctrl+Del"
+    },
+    {
+      "action": "openShell",
+      "key": "Ctrl+Enter"
+    },
+    {
+      "action": "newLine",
+      "key": "Shift+Enter"
+    },
+    {
+      "action": "complete",
+      "key": "Tab"
+    },
+    {
       "action": "update",
       "key": "U"
     },
@@ -192,6 +244,20 @@
       "switchView",
       "restore",
       "delete",
+      "back",
+      "paste"
+    ],
+    "palette": [
+      "pick",
+      "open",
+      "openShell",
+      "back"
+    ],
+    "editor": [
+      "open",
+      "newLine",
+      "complete",
+      "pick",
       "back"
     ],
     "card": [
@@ -201,14 +267,19 @@
       "archive",
       "delete",
       "back",
-      "comment"
+      "comment",
+      "pick",
+      "removeItem"
     ],
     "release": [
       "open",
       "tick",
       "ship",
       "delete",
-      "back"
+      "back",
+      "pick",
+      "removeItem",
+      "today"
     ],
     "sessions": [
       "open",

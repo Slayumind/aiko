@@ -4,6 +4,7 @@ using System.Windows.Input;
 using System.Windows.Threading;
 using Aiko.Core;
 using Aiko.Core.Office;
+using Aiko.Core.Series;
 using static Aiko.App.Widgets;
 
 namespace Aiko.App;
@@ -109,7 +110,7 @@ abstract class OfficeDocumentPage : Grid, IOfficePage
     /// Enter went up: a hold that has not lasted its two seconds ends with nothing done.
     public void ReleaseKey(Key key)
     {
-        if (key == Key.Enter)
+        if (InputKeys.IsKey(key, InputAction.Open))
         {
             _strip?.Release();
         }
@@ -261,7 +262,7 @@ abstract class OfficeDocumentPage : Grid, IOfficePage
     }
 
     /// Ctrl+Del takes the current item or criterion out.
-    protected static bool IsCtrlDelete(Key key, ModifierKeys modifiers) => key == Key.Delete && modifiers == ModifierKeys.Control;
+    protected static bool IsCtrlDelete(Key key, ModifierKeys modifiers) => InputKeys.NameOf(key, modifiers) == InputMap.Key(InputAction.RemoveItem);
 
     /// The name of a key as the keys line writes it, from the input map (D-567). Keys are places on
     /// the keyboard, so D, S and A are the same keys in a Russian layout: в, ы and ф.
