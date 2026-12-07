@@ -10,13 +10,15 @@ using Aiko.Core.Series;
 
 namespace Aiko.App;
 
-/// One deck (D-554): three columns of statuses with their counts and no bars, the cards grouped by
-/// release in roadmap order, «Без релиза» after them, and at the end of «Готово» the shipped
-/// releases folded into one line each. The heads stand in their own row over a hairline; the rows
-/// scroll under it in one scroll. A click selects a card or a release, the rest fades and the panel
-/// at the right shows the selected; Enter or a double click opens its window. A card is dragged
-/// between the columns and inside its group. N types a new card at the top of the backlog, E edits
-/// the deck, Esc clears the selection and then goes back to the register.
+/// One deck (D-554, D-588): five columns of the row, Today to Done, with their counts and no bars,
+/// the cards grouped by release in roadmap order, «Без релиза» after them, and at the end of
+/// «Готово» the shipped releases folded into one line each. The heads stand in their own row over a
+/// hairline; the rows scroll under it in one scroll. A column keeps a width that reads: in a narrow
+/// window the board scrolls sideways, heads and rows together, and the vertical bar stays at the
+/// right edge of the stage. A click selects a card or a release, the rest fades and the panel at the
+/// right shows the selected. A card is dragged between the columns and inside its group, or moved
+/// with Shift+←→. N types a new card at the top of Later, E edits the deck, Esc clears the
+/// selection and then goes back to the register.
 sealed partial class OfficeDeckView : OfficeView
 {
     /// The room between two columns, and the page edge of the stage, as on the Plan.
@@ -27,6 +29,9 @@ sealed partial class OfficeDeckView : OfficeView
     /// so the columns keep the widths of their heads.
     private const double FlatScroll = 12;
 
+    /// The narrowest a column of the row gets before the board scrolls sideways (mock-hz).
+    private const double MinColumn = 180;
+
     private readonly Grid _root = new() { Background = Tokens.Brush("Background") };
     private readonly StageSplit _split;
     private readonly KeysLine _keys = new();
@@ -36,10 +41,21 @@ sealed partial class OfficeDeckView : OfficeView
     private readonly ScrollViewer _scroll = new()
     {
         Focusable = false,
-        Style = OfficeParts.StyleOf("QuietScroll"),
+        Style = OfficeParts.StyleOf("BoardScroll"),
         VerticalScrollBarVisibility = ScrollBarVisibility.Visible,
-        HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+        HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
     };
+
+    /// The heads ride the sideways offset of the rows and never scroll up or down.
+    private readonly ScrollViewer _headScroll = new()
+    {
+        Focusable = false,
+        VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
+        HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden,
+    };
+
+    private Grid? _headGrid;
+    private Grid? _rowGrid;
 
     /// The cards on screen, by the id the drag knows them by.
     private readonly List<DeckCard> _shown = [];
@@ -85,6 +101,14 @@ sealed partial class OfficeDeckView : OfficeView
             _root.Dispatcher.BeginInvoke(ShowRelease, DispatcherPriority.Loaded);
         };
         _root.Unloaded += (_, _) => Scene.PreviewKeyDown -= OnKey;
+        _scroll.ScrollChanged += (_, e) =>
+        {
+            _headScroll.ScrollToHorizontalOffset(_scroll.HorizontalOffset);
+            if (e.ViewportWidthChange != 0)
+            {
+                FitColumns();
+            }
+        };
 
         // Opened on a card or a release (D-497, D-579): it is selected, in the panel, and the group
         // of a release comes into view.
@@ -193,50 +217,79 @@ sealed partial class OfficeDeckView : OfficeView
         return line;
     }
 
-    /// «Бэклог 20 | Сделать 14 | Готово 18» in their own row, a hairline from edge to edge under it.
-    private static FrameworkElement Heads(DeckBoard board)
+    /// «Сегодня 2 из 6 | Завтра 8 | На неделе 5 | Позже 12 | Готово 51» in their own row, a hairline
+    /// from edge to edge under it. The row rides the sideways scroll of the board.
+    private FrameworkElement Heads(DeckBoard board)
     {
-        var row = ThreeColumns([.. board.Columns.Select(ColumnHead)]);
-        row.Margin = new Thickness(Edge, 0, Edge, 16);
+        _headGrid = BoardColumns([.. board.Columns.Select(ColumnHead)]);
+        _headGrid.Margin = new Thickness(Edge, 0, Edge, 16);
+        _headGrid.HorizontalAlignment = HorizontalAlignment.Left;
+        _headScroll.Content = _headGrid;
+        (_headScroll.Parent as Panel)?.Children.Remove(_headScroll);
         var block = new DockPanel();
         var rule = new Rule();
         DockPanel.SetDock(rule, Dock.Bottom);
         block.Children.Add(rule);
-        block.Children.Add(row);
+        block.Children.Add(_headScroll);
         return block;
     }
 
+    /// The name of the column and its count; Today counts its done cards of the day too: «2 из 6».
     private static FrameworkElement ColumnHead(DeckColumn column)
     {
         var top = new DockPanel();
-        var number = PlanLook.Small(column.Count.ToString(CultureInfo.CurrentCulture), "Muted");
+        var count = column.When == Horizon.Today && column.Count > 0
+            ? PlanLook.CountOf(column.Done, column.Count)
+            : column.Total.ToString(CultureInfo.CurrentCulture);
+        var number = PlanLook.Small(count, "Muted");
         DockPanel.SetDock(number, Dock.Right);
         top.Children.Add(number);
-        var label = PlanLook.Small(OfficeLook.ColumnName(column.Status), "QuietText");
+        var label = PlanLook.Small(OfficeLook.WhenName(column.When), "QuietText");
         label.TextTrimming = TextTrimming.CharacterEllipsis;
         top.Children.Add(label);
         return top;
     }
 
-    /// The rows of the three columns in one scroll.
+    /// The rows of the five columns in one scroll.
     private Grid Columns(DeckBoard board)
     {
-        var grid = ThreeColumns([.. board.Columns.Select((column, at) => (FrameworkElement)ColumnRows(column, at))]);
-        grid.Margin = new Thickness(Edge, 10, Edge - FlatScroll, 16);
-        return grid;
+        _rowGrid = BoardColumns([.. board.Columns.Select((column, at) => (FrameworkElement)ColumnRows(board, column, at))]);
+        _rowGrid.Margin = new Thickness(Edge, 10, Edge - FlatScroll, 16);
+        _rowGrid.HorizontalAlignment = HorizontalAlignment.Left;
+        FitColumns();
+        return _rowGrid;
     }
 
-    private StackPanel ColumnRows(DeckColumn column, int index)
+    /// The columns share the width of the stage, and never get narrower than MinColumn: past that
+    /// the board is wider than the stage and scrolls sideways.
+    private void FitColumns()
+    {
+        if (_rowGrid is null || _headGrid is null || _board is null)
+        {
+            return;
+        }
+
+        var columns = _board.Columns.Count;
+        var least = (columns * MinColumn) + ((columns - 1) * ColumnGap);
+        var room = _scroll.ViewportWidth > 0 ? _scroll.ViewportWidth - Edge - (Edge - FlatScroll) : least;
+        var width = Math.Max(least, room);
+        _rowGrid.Width = width;
+        _headGrid.Width = width;
+    }
+
+    private StackPanel ColumnRows(DeckBoard board, DeckColumn column, int index)
     {
         var panel = new StackPanel { Background = Brushes.Transparent };
-        if (column.Status == CardStatus.Backlog && _adding)
+        if (column.When == Horizon.Later && _adding)
         {
             panel.Children.Add(AddField());
         }
 
-        if (column.Count == 0 && column.Shipped.Count == 0)
+        if (column.Count == 0 && column.Shipped.Count == 0 && !(column.When == Horizon.Later && _adding))
         {
-            panel.Children.Add(PlanLook.Small(Strings.OfficeFocusEmpty, "QuietText"));
+            var empty = PlanLook.Small(InputMap.Fill(EmptyWords(board, column.When)), "QuietText");
+            empty.TextWrapping = TextWrapping.Wrap;
+            panel.Children.Add(empty);
         }
 
         foreach (var group in column.Groups)
@@ -313,7 +366,7 @@ sealed partial class OfficeDeckView : OfficeView
     {
         var lit = DeckSelection.Lit(_pick, card);
         var selected = _pick is not null && lit;
-        var element = PlanLook.Row(card.Sign, card.Card.Title, card.Card.Status == CardStatus.Done, card.Meta, lit, selected);
+        var element = PlanLook.Row(card.Sign, card.Card.Title, card.Card.Done, card.Meta, lit, selected);
         if (_pick == DeckPick.OfCard(card.Card.Number))
         {
             _selectedRow = element;
@@ -335,7 +388,7 @@ sealed partial class OfficeDeckView : OfficeView
     /// The card in the air while it is dragged: bright, and without the step around it.
     private static FrameworkElement Copy(DeckCard card)
     {
-        var copy = PlanLook.Row(card.Sign, card.Card.Title, card.Card.Status == CardStatus.Done, card.Meta, lit: true, selected: true);
+        var copy = PlanLook.Row(card.Sign, card.Card.Title, card.Card.Done, card.Meta, lit: true, selected: true);
         copy.Margin = default;
         return copy;
     }
@@ -363,8 +416,19 @@ sealed partial class OfficeDeckView : OfficeView
         return grid;
     }
 
-    /// Three columns of one width with the gap between them, for the heads and for the rows.
-    private static Grid ThreeColumns(IReadOnlyList<FrameworkElement> columns)
+    /// Why a column is empty and what to do (AIKO-623, D-588). A deck without a single card says it
+    /// once, in Later, where a new card goes.
+    private static string EmptyWords(DeckBoard board, Horizon when) => when switch
+    {
+        Horizon.Today => Strings.DeckEmptyToday,
+        Horizon.Tomorrow => Strings.OfficeEmptyTomorrow,
+        Horizon.Week => Strings.DeckEmptyWeek,
+        Horizon.Later => board.Total == 0 ? Strings.DeckEmptyDeck : Strings.DeckEmptyLater,
+        _ => Strings.DeckEmptyDone,
+    };
+
+    /// The columns of one width with the gap between them, for the heads and for the rows.
+    private static Grid BoardColumns(IReadOnlyList<FrameworkElement> columns)
     {
         var grid = new Grid();
         for (var at = 0; at < columns.Count; at++)
@@ -416,20 +480,20 @@ sealed partial class OfficeDeckView : OfficeView
         IntoSight(_selectedRow);
     }
 
-    /// A card was let go in a column: it takes that status and stays in its group, above the card of
-    /// its group it was let go before. Let go where it was, nothing changes.
+    /// A card was let go in a column: it takes that place of the row and stays in its group, above
+    /// the card of its group it was let go before. Let go where it was, nothing changes.
     private void Dropped(int id, int column, int? beforeId)
     {
         var card = _shown[id];
-        var status = OfficeBoard.Statuses[column];
+        var when = OfficeBoard.Row[column];
         var target = _board!.Columns[column];
         var before = OfficeBoard.Before(target, card, beforeId is { } at ? _shown[at].Card.Number : null);
-        if (status == card.Card.Status && before == target.NextInGroup(card))
+        if (when == card.Card.When && before == target.NextInGroup(card))
         {
             return;
         }
 
-        Scene.Change(Store, office => OfficeBoard.Drop(office, card.Card.Number, status, before, OfficeStore.Now));
+        Scene.Change(Store, office => OfficeBoard.Drop(office, card.Card.Number, when, before, OfficeStore.Now));
         _redrawAfterDrag = true;
     }
 
@@ -480,7 +544,7 @@ sealed partial class OfficeDeckView : OfficeView
             return;
         }
 
-        if (PageKey(e, _split.Panel as OfficeDocumentPage) || StepKey(e))
+        if (PageKey(e, _split.Panel as OfficeDocumentPage) || StepKey(e) || MoveKey(e))
         {
             e.Handled = true;
             return;

@@ -265,12 +265,12 @@ sealed class OfficeSearchView : OfficeView
     }
 
     /// The words at the right of a row: «Work · kodiaks», «Small Projects · декабрь»,
-    /// «Small Projects · бэклог», «Garden Planner App».
+    /// «Small Projects · позже», «Garden Planner App».
     private string Where(SearchItem item) => item.Group switch
     {
         SearchGroup.Conversations => item.Key.Environment + " · " + item.Folder,
         SearchGroup.Releases => _look.DeckName(item.Deck) + " · " + SearchLook.MonthWord(item.Month),
-        SearchGroup.Cards => _look.DeckName(item.Deck) + " · " + SearchLook.StatusWord(item.Status),
+        SearchGroup.Cards => _look.DeckName(item.Deck) + " · " + (item.Horizon is { } when ? OfficeLook.WhenWord(when) : ""),
         _ => _look.DeckName(item.Deck),
     };
 

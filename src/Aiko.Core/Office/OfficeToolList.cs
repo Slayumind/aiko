@@ -14,12 +14,11 @@ public static class OfficeToolList
     public const string Roadmap = "office_roadmap";
     public const string Add = "office_add";
     public const string Edit = "office_edit";
-    public const string Status = "office_status";
+    public const string Move = "office_move";
     public const string Check = "office_check";
     public const string Comment = "office_comment";
     public const string Block = "office_block";
     public const string Unblock = "office_unblock";
-    public const string FocusSet = "office_focus_set";
     public const string TickCriterion = "office_tick_criterion";
     public const string ReleaseAdd = "office_release_add";
     public const string ReleaseEdit = "office_release_edit";
@@ -47,13 +46,19 @@ public static class OfficeToolList
 
     private static readonly McpProperty Ref = new("ref", "string", RefHelp);
 
+    private static readonly McpProperty OverNorm = new("overNorm", "boolean", "True only after the owner agreed to take one more card into a full Today.");
+
     private static readonly McpProperty Refs = new("refs", "array", RefsHelp, ItemType: "string");
 
     private static readonly McpProperty ReleaseNumber = new("release", "integer", "The number of a release or a goal, as office_roadmap shows it (#3 is 3).");
 
-    /// A duty that comes back (D-471, D-507): daily goes into Today by itself, weekly into Later
-    /// this week on Monday; none stops it.
-    private static readonly McpProperty RepeatArg = new("repeat", "string", "A duty that comes back: daily goes into Today by itself, weekly into Later this week each Monday; none stops it.", Enum: ["none", "daily", "weekly"]);
+    /// A duty that comes back (D-471, D-507): daily goes into Today by itself, weekly into This week
+    /// on Monday; none stops it.
+    private static readonly McpProperty RepeatArg = new("repeat", "string", "A duty that comes back: daily goes into Today by itself, weekly into This week each Monday; none stops it.", Enum: ["none", "daily", "weekly"]);
+
+    /// The row of a card (D-575, D-588): one field from a promise to the queue, and done at its end.
+    private const string RowHelp =
+        "When the card is done, one row: today (a promise, work goes), tomorrow (a forecast), week (an intent: what we end the week with), later (the queue of the deck, the order is the priority), done.";
 
     private static readonly McpProperty DeckKindArg = new("kind", "string", "A product has releases and versions; an area (family, health, operations) has goals without versions.", Enum: ["product", "area"]);
 
@@ -94,12 +99,11 @@ public static class OfficeToolList
             ["deck", "ownerAsked"]),
         new(
             List,
-            "List cards of the Office as short lines: reference, title, status, release, date. Without filters it lists the open cards of all decks.",
+            "List cards of the Office as short lines: reference, title, when, release. Without filters it lists the open cards of all decks.",
             [
                 new("deck", "string", "A deck code such as AIKO, or \"inbox\" for cards without a deck."),
-                new("status", "string", "Which cards: open (Backlog and To do, the default), Backlog, Todo, Done or all.", Enum: ["open", "Backlog", "Todo", "Done", "all"]),
+                new("when", "string", "Which cards: open (all but done, the default), one place of the row, or all. " + RowHelp, Enum: ["open", "today", "tomorrow", "week", "later", "done", "all"]),
                 ReleaseNumber with { Description = "Only the cards of this release or goal." },
-                new("focus", "string", "Only the cards for this day, or for any day.", Enum: ["today", "tomorrow", "week", "any"]),
                 new("query", "string", "Words to find in the title or the description."),
                 new("limit", "integer", "At most this many lines, 40 by default."),
             ],
@@ -107,13 +111,13 @@ public static class OfficeToolList
             AlwaysLoad: true),
         new(
             Show,
-            "Show whole cards: deck, type, status, release, date (today, tomorrow, later this week), description, the numbered checklist, blockers, comments and whether a session works on it now.",
+            "Show whole cards: deck, type, when (today, tomorrow, this week, later, done), release, description, the numbered checklist, blockers, comments and whether a session works on it now.",
             [Refs],
             ["refs"],
             AlwaysLoad: true),
         new(
             Focus,
-            "Show the cards by date: Today (a promise), Tomorrow (a forecast) and Later this week (an intent, the order is the priority), with the daily norm of this environment and of both environments together.",
+            "Show the near part of the row: Today (a promise), Tomorrow (a forecast) and This week (an intent, the order is the priority), with the daily norm of this environment and of both environments together.",
             [new("deck", "string", "Only the cards of this deck.")],
             [],
             AlwaysLoad: true),
@@ -132,7 +136,7 @@ public static class OfficeToolList
                 new("description", "string", "One or two sentences: why the card exists and what to know to start."),
                 new("checklist", "array", "Checklist items, one result each.", ItemType: "string"),
                 new("type", "string", "task by default.", Enum: ["task", "debt", "idea", "blocker"]),
-                new("status", "string", "Backlog by default.", Enum: ["Backlog", "Todo"]),
+                new("when", "string", "later by default. " + RowHelp, Enum: ["today", "tomorrow", "week", "later"]),
                 RepeatArg,
                 ReleaseNumber with { Description = "Put the card into this release or goal." + OwnersWord },
                 OwnerAsked,
@@ -150,10 +154,10 @@ public static class OfficeToolList
             ],
             ["ref"]),
         new(
-            Status,
-            "Move a card to Backlog, To do or Done. Done is refused while the checklist has open items: tick or remove them first.",
-            [Ref, new("status", "string", "The new status.", Enum: ["Backlog", "Todo", "Done"])],
-            ["ref", "status"]),
+            Move,
+            "Move cards along the row: today, tomorrow, week, later or done. Done is refused while the checklist has open items: tick or remove them first. A done card moved back is open again.",
+            [Refs, new("when", "string", RowHelp, Enum: ["today", "tomorrow", "week", "later", "done"])],
+            ["refs", "when"]),
         new(
             Check,
             "Change the checklist of a card: tick or untick an item, add one, or remove one. Items are numbered from 1 as office_show shows them.",
@@ -179,11 +183,6 @@ public static class OfficeToolList
             "Take the block of a blocker off some cards, when the decision came or the link was wrong. The card stays a blocker of the rest.",
             [Ref with { Description = "The blocker card. " + RefHelp }, Refs with { Description = "The cards it no longer blocks. " + RefsHelp }],
             ["ref", "refs"]),
-        new(
-            FocusSet,
-            "Give cards a date: today, tomorrow or week (later this week, an intent without a day), or take the date away with clear. A card from the backlog moves to To do. The must mark is the owner's and is never set here.",
-            [Refs, new("list", "string", "Where the cards go.", Enum: ["today", "tomorrow", "week", "clear"])],
-            ["refs", "list"]),
         new(
             TickCriterion,
             "Tick an acceptance criterion of a release after you checked it yourself. Taking a tick off is the owner's decision.",
@@ -241,15 +240,16 @@ public static class OfficeToolList
             []),
         new(
             SessionLink,
-            "Link this session to a release or goal, or to one card without a release, when you and the owner agreed on the work (D-497). A card with a release links the session to its release and starts with that card.",
-            [ReleaseNumber with { Description = "The release or goal to work on." }, Ref with { Description = "A card to start with. " + RefHelp }],
+            "Link this session to a release or goal, or to one card without a release, when you and the owner agreed on the work (D-497). A card with a release links the session to its release and starts with that card. The card the session takes comes into Today; when Today already holds the daily norm, the tool refuses: ask the owner, then call again with overNorm: true.",
+            [ReleaseNumber with { Description = "The release or goal to work on." }, Ref with { Description = "A card to start with. " + RefHelp }, OverNorm],
             []),
         new(
             SessionNext,
-            "Take the next card of the release this session works on: cards for today first, then the order of the columns, never a card another session holds. Before you leave an unfinished card, write a comment where you stopped.",
+            "Take the next card of the release this session works on: in the order of the row, nearest first, never a card another session holds. The card comes into Today. Before you leave an unfinished card, write a comment where you stopped.",
             [
                 new("other", "boolean", "True when the owner asked for another card than the current one."),
                 Ref with { Description = "A card of the release to take instead of the next one. " + RefHelp },
+                OverNorm,
             ],
             []),
         new(SessionUnlink, "Unlink this session from its release or card. The session goes on and the cards stay as they are.", [], []),

@@ -36,8 +36,13 @@ public enum OfficeRefusal
     /// Blocking would make a loop, or a card would block itself.
     BlockLoop,
 
-    /// A done card cannot go into focus.
-    DoneCard,
+    /// A step along the row past its end, or a step of a done card: «done» is a decision of its
+    /// own (D-588).
+    Edge,
+
+    /// Today already holds the daily norm: the agent asks the owner before it takes one more card
+    /// (D-588).
+    TodayFull,
 
     /// Another session already works on this card (D-497).
     TakenBySession,

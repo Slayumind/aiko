@@ -45,6 +45,9 @@ public enum InputAction
     /// Put the cards of a release into Today.
     Today,
 
+    /// One step of the selected card or release along its row: nearer or farther (D-588).
+    Step,
+
     Comment,
     Search,
 
@@ -124,6 +127,7 @@ public static partial class InputMap
         InputAction.Done => "D",
         InputAction.Ship => "S",
         InputAction.Today => "F",
+        InputAction.Step => "Shift+←→",
         InputAction.Comment => "C",
         InputAction.Search => Mod + "+Shift+K",
         InputAction.NewSession => Mod + "+Shift+T",

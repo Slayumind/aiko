@@ -35,9 +35,7 @@ public class OfficeDecksCaseTests
             {
                 var name = deck.GetProperty("code").GetString()!;
                 Assert.Equal(name, line.Deck.Code);
-                Assert.True(deck.GetProperty("backlog").GetInt32() == line.Backlog, name);
-                Assert.True(deck.GetProperty("todo").GetInt32() == line.Todo, name);
-                Assert.True(deck.GetProperty("done").GetInt32() == line.Done, name);
+                Assert.True(deck.GetProperty("counts").EnumerateArray().Select(c => c.GetInt32()).SequenceEqual(line.Counts), name);
                 Assert.Equal(Numbers(deck.GetProperty("releases")), line.Releases.Select(r => (int?)r.Number));
                 Assert.True(deck.GetProperty("shipped").GetInt32() == line.Shipped, name);
                 Assert.True(Maybe(deck.GetProperty("now")) == line.Now?.Number, name);
@@ -68,7 +66,7 @@ public class OfficeDecksCaseTests
         Assert.Equal(columns.Count, board.Columns.Count);
         foreach (var (want, column) in columns.Zip(board.Columns))
         {
-            Assert.Equal(want.GetProperty("status").GetString(), column.Status.ToString());
+            Assert.Equal(want.GetProperty("when").GetString(), column.When.ToString());
             Assert.Equal(
                 want.GetProperty("groups").EnumerateArray().Select(g => Maybe(g[0]) + ":" + string.Join(",", Numbers(g[1]))),
                 column.Groups.Select(g => g.Release?.Number + ":" + string.Join(",", g.Cards.Select(c => c.Card.Number))));
@@ -76,11 +74,9 @@ public class OfficeDecksCaseTests
                 want.GetProperty("shipped").EnumerateArray().Select(s => (s[0].GetInt32(), s[1].GetInt32())),
                 column.Shipped.Select(s => (s.Release.Number, s.Cards)));
             Assert.Equal(want.GetProperty("count").GetInt32(), column.Count);
+            Assert.Equal(want.GetProperty("total").GetInt32(), column.Total);
         }
 
-        Assert.Equal(expected.GetProperty("backlog").GetInt32(), board.Backlog);
-        Assert.Equal(expected.GetProperty("todo").GetInt32(), board.Todo);
-        Assert.Equal(expected.GetProperty("done").GetInt32(), board.Done);
         Assert.Equal(expected.GetProperty("total").GetInt32(), board.Total);
         Assert.Equal(Numbers(expected.GetProperty("releases")), board.Releases.Select(r => (int?)r.Number));
         Assert.Equal(Numbers(expected.GetProperty("shippedReleases")), board.Shipped.Select(r => (int?)r.Number));

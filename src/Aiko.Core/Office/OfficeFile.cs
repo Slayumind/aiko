@@ -22,13 +22,13 @@ public static class OfficeFile
 
     public static OfficeRead<OfficeData> ReadOffice(string? json)
     {
-        var read = Read(json, OfficeData.Empty, OfficeData.CurrentSchema, Info<OfficeData>(), data => data.Schema);
+        var read = Read(OfficeMigration.ToHorizons(json), OfficeData.Empty, OfficeData.CurrentSchema, Info<OfficeData>(), data => data.Schema);
         return read with { Value = WithDefaults(read.Value) };
     }
 
     public static OfficeRead<OfficeArchive> ReadArchive(string? json)
     {
-        var read = Read(json, OfficeArchive.Empty, OfficeArchive.CurrentSchema, Info<OfficeArchive>(), archive => archive.Schema);
+        var read = Read(OfficeMigration.ToHorizons(json), OfficeArchive.Empty, OfficeArchive.CurrentSchema, Info<OfficeArchive>(), archive => archive.Schema);
         return read with { Value = read.Value with { Cards = (read.Value.Cards ?? []).Select(WithDefaults).ToList() } };
     }
 

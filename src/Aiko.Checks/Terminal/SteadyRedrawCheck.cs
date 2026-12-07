@@ -106,7 +106,7 @@ static class SteadyRedrawCheck
                 Check($"a click on the section already open draws nothing anew ({made.Count}: {Names(made)})", made.Count == 0);
 
                 before = Elements(scene);
-                store.Change(o => OfficeCards.Add(o, null, "Steady check", OfficeStore.Now, OfficeActor.Owner, status: CardStatus.Todo));
+                store.Change(o => OfficeCards.Add(o, null, "Steady check", OfficeStore.Now, OfficeActor.Owner, when: Horizon.Today));
                 await Task.Delay(800);
                 made = Elements(scene).Except(before, ReferenceEqualityComparer.Instance).ToList();
                 Check("a new card draws the screen again", made.Count > 0);

@@ -17,7 +17,6 @@
         "deck": "AIKO",
         "title": "Card in the release",
         "description": "Keep the card after a compaction.\n- [x] Closed step\n- [ ] Open step",
-        "status": "Todo",
         "release": 7,
         "created": "2026-12-01T09:00:00+01:00",
         "comments": [
@@ -31,23 +30,25 @@
             "author": "agent",
             "body": "Stopped at the tests"
           }
-        ]
+        ],
+        "when": "Later",
+        "order": 0
       },
       {
         "number": 13,
         "deck": "AIKO",
         "title": "Other card of the release",
         "description": "- [ ] Other step",
-        "status": "Backlog",
         "release": 7,
-        "created": "2026-12-01T09:00:00+01:00"
+        "created": "2026-12-01T09:00:00+01:00",
+        "when": "Later",
+        "order": 2
       },
       {
         "number": 20,
         "deck": "AIKO",
         "title": "Loose card",
         "description": "- [ ] Loose step",
-        "status": "Todo",
         "created": "2026-12-01T09:00:00+01:00",
         "comments": [
           {
@@ -55,16 +56,19 @@
             "author": "owner",
             "body": "Loose comment"
           }
-        ]
+        ],
+        "when": "Later",
+        "order": 1
       },
       {
         "number": 14,
         "deck": "AIKO",
         "title": "Card that is done",
         "description": "- [x] Done step",
-        "status": "Done",
         "release": 7,
-        "created": "2026-12-01T09:00:00+01:00"
+        "created": "2026-12-01T09:00:00+01:00",
+        "when": "Done",
+        "order": 0
       }
     ],
     "releases": [

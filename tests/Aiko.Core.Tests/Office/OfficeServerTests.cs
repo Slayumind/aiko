@@ -34,7 +34,7 @@ public class OfficeServerTests
     private static bool IsError(OfficeServerReply reply) =>
         Json(reply).GetProperty("result").GetProperty("isError").GetBoolean();
 
-    /// AIKO-1 "First" in release 1 with one open item, AIKO-2 "Second" in Backlog, #3 in the inbox.
+    /// AIKO-1 "First" in release 1 with one open item, AIKO-2 "Second" in Later, #3 in the inbox.
     /// The deck AIKO has the folder of the session.
     internal static OfficeData Sample()
     {
@@ -42,7 +42,7 @@ public class OfficeServerTests
         {
             Decks = [new OfficeDeck { Code = "AIKO", Name = "Aiko", Folders = [Folder] }, new OfficeDeck { Code = "KL", Name = "Kodiaks" }],
         };
-        office = OfficeCards.Add(office, "AIKO", "First", Now, OfficeActor.Owner, "Why.\n- [x] One\n- [ ] Two", status: CardStatus.Todo).Office;
+        office = OfficeCards.Add(office, "AIKO", "First", Now, OfficeActor.Owner, "Why.\n- [x] One\n- [ ] Two").Office;
         office = OfficeCards.Add(office, "AIKO", "Second", Now, OfficeActor.Owner).Office;
         office = OfficeCards.Add(office, null, "Loose", Now, OfficeActor.Owner).Office;
         office = OfficeReleases.Add(office, "AIKO", "Aiko: Cards & Decks", "The Office in Aiko.", ["Decks work", "Cards work"], OfficeActor.Owner).Office;
@@ -134,7 +134,7 @@ public class OfficeServerTests
         var reply = Call("office_list");
 
         Assert.Equal(
-            "3 cards:\nAIKO-1 · First · To do · release #1 Aiko: Cards & Decks\nAIKO-2 · Second · Backlog\n#3 · Loose · Backlog",
+            "3 cards:\nAIKO-1 · First · Later · release #1 Aiko: Cards & Decks\nAIKO-2 · Second · Later\n#3 · Loose · Later",
             Text(reply));
         Assert.False(reply.Changed);
     }
@@ -142,9 +142,10 @@ public class OfficeServerTests
     [Fact]
     public void List_filters_by_deck_status_release_and_words()
     {
-        Assert.Equal("1 card:\n#3 · Loose · Backlog", Text(Call("office_list", """{"deck":"inbox"}""")));
+        Assert.Equal("1 card:\n#3 · Loose · Later", Text(Call("office_list", """{"deck":"inbox"}""")));
         Assert.StartsWith("1 card:\nAIKO-1", Text(Call("office_list", """{"release":"#1"}""")));
-        Assert.StartsWith("1 card:\nAIKO-2", Text(Call("office_list", """{"status":"Backlog","deck":"aiko"}""")));
+        Assert.StartsWith("2 cards:\nAIKO-1", Text(Call("office_list", """{"when":"later","deck":"aiko"}""")));
+        Assert.Equal("No cards match.", Text(Call("office_list", """{"when":"done","deck":"aiko"}""")));
         Assert.StartsWith("1 card:\nAIKO-1", Text(Call("office_list", """{"query":"why"}""")));
         Assert.True(IsError(Call("office_list", """{"deck":"NOPE"}""")));
     }
@@ -181,15 +182,15 @@ public class OfficeServerTests
     [Fact]
     public void Focus_shows_the_three_lists_and_the_norm_of_both_environments()
     {
-        var office = OfficeDay.SetFocus(Sample(), 1, FocusList.Today, OfficeActor.Owner).Office;
-        var work = OfficeDay.SetFocus(OtherOffice(), 1, FocusList.Today, OfficeActor.Owner).Office;
+        var office = OfficeCards.Move(Sample(), 1, Horizon.Today, Now).Office;
+        var work = OfficeCards.Move(OtherOffice(), 1, Horizon.Today, Now).Office;
 
         var text = Text(Call("office_focus", office: office, other: new DayPlanOffice("work", work, false)));
 
         Assert.StartsWith("Environment home: Today holds 1 of its daily norm 5. Both environments: 2 of 8.", text);
-        Assert.Contains("Today (1):\n  AIKO-1 · First · To do · release #1 Aiko: Cards & Decks · Today", text);
+        Assert.Contains("Today (1):\n  AIKO-1 · First · Today · release #1 Aiko: Cards & Decks", text);
         Assert.Contains("Tomorrow (0):\n  (empty)", text);
-        Assert.Contains("Later this week (0):", text);
+        Assert.Contains("This week (0):", text);
     }
 
     [Fact]
@@ -281,7 +282,7 @@ public class OfficeServerTests
     [Fact]
     public void Done_is_refused_with_the_number_of_open_items()
     {
-        var reply = Call("office_status", """{"ref":"AIKO-1","status":"Done"}""");
+        var reply = Call("office_move", """{"refs":["AIKO-1"],"when":"done"}""");
 
         Assert.True(IsError(reply));
         Assert.False(reply.Changed);
@@ -294,10 +295,10 @@ public class OfficeServerTests
         var ticked = Call("office_check", """{"ref":"AIKO-1","action":"tick","item":2}""");
         Assert.Equal("AIKO-1 checklist (2 of 2 done):\n  1. [x] One\n  2. [x] Two", Text(ticked));
 
-        var done = Call("office_status", """{"ref":"1","status":"Done"}""", ticked.Book.Office);
+        var done = Call("office_move", """{"refs":["1"],"when":"done"}""", ticked.Book.Office);
 
         Assert.False(IsError(done));
-        Assert.Equal(CardStatus.Done, done.Book.Office.FindCard(1)!.Status);
+        Assert.Equal(Horizon.Done, done.Book.Office.FindCard(1)!.When);
         Assert.Contains("All its cards are done: offer the owner to go through the criteria", Text(done));
     }
 
@@ -333,32 +334,16 @@ public class OfficeServerTests
     }
 
     [Fact]
-    public void Focus_set_takes_cards_into_today_and_keeps_the_must_mark_the_owners()
+    public void Move_takes_cards_along_the_row()
     {
-        var reply = Call("office_focus_set", """{"refs":["AIKO-2","#3"],"list":"today"}""");
+        var reply = Call("office_move", """{"refs":["AIKO-2","#3"],"when":"today"}""");
 
-        Assert.StartsWith("Put into Today: AIKO-2, #3.", Text(reply));
-        Assert.Equal([2, 3], OfficeDay.List(reply.Book.Office, FocusList.Today).Select(c => c.Number));
-        Assert.All(OfficeDay.List(reply.Book.Office, FocusList.Today), c => Assert.False(c.Focus!.Must));
-        Assert.Equal(CardStatus.Todo, reply.Book.Office.FindCard(2)!.Status);
-        Assert.DoesNotContain(OfficeToolList.All.Single(t => t.Name == "office_focus_set").Properties, p => p.Name == "must");
-    }
+        Assert.StartsWith("Today: AIKO-2, #3.", Text(reply));
+        Assert.Equal([2, 3], OfficeDay.List(reply.Book.Office, Horizon.Today).Select(c => c.Number));
 
-    /// A must card stays in Today until it is done: the agent cannot clear it, move it to another
-    /// list or put it into Backlog (D-484).
-    [Theory]
-    [InlineData("office_focus_set", """{"refs":["AIKO-2"],"list":"clear"}""")]
-    [InlineData("office_focus_set", """{"refs":["AIKO-2"],"list":"tomorrow"}""")]
-    [InlineData("office_status", """{"ref":"AIKO-2","status":"Backlog"}""")]
-    public void The_agent_keeps_a_must_card_in_today(string tool, string arguments)
-    {
-        var office = OfficeDay.SetMust(OfficeDay.SetFocus(Sample(), 2, FocusList.Today, OfficeActor.Owner).Office, 2, true, OfficeActor.Owner).Office;
-
-        var reply = Call(tool, arguments, office);
-
-        Assert.True(IsError(reply));
-        Assert.Contains("Refused: AIKO-2 has the owner's must mark.", Text(reply));
-        Assert.False(reply.Changed);
+        var later = Call("office_move", """{"refs":["AIKO-2"],"when":"later"}""", reply.Book.Office);
+        Assert.Equal(Horizon.Later, later.Book.Office.FindCard(2)!.When);
+        Assert.True(IsError(Call("office_move", """{"refs":["AIKO-2"],"when":"someday"}""")));
     }
 
     [Fact]
@@ -528,7 +513,8 @@ public class OfficeServerTests
     [Fact]
     public void Plan_day_proposes_within_the_sum_of_both_norms_and_changes_nothing()
     {
-        var home = Sample() with { DailyNorm = 1 };
+        // Only AIKO-1 stays free here: the second card and the inbox one are planned for tomorrow.
+        var home = OfficeCards.Move(OfficeCards.Move(Sample(), 2, Horizon.Tomorrow, Now).Office, 3, Horizon.Tomorrow, Now).Office with { DailyNorm = 1 };
         var work = OtherOffice() with { DailyNorm = 1 };
 
         var reply = Call("office_plan_day", office: home, other: new DayPlanOffice("work", work, false));
@@ -536,7 +522,7 @@ public class OfficeServerTests
         var text = Text(reply);
         Assert.StartsWith("Daily norm of both environments: 2. Today holds 0. Free: 2.", text);
         Assert.Contains("AIKO-1 · First", text);
-        Assert.Contains("KL-1 · Lesson · To do · in To do · in the environment work, take it in a session there", text);
+        Assert.Contains("KL-1 · Lesson · Later · first in the queue of Later · in the environment work, take it in a session there", text);
         Assert.False(reply.Changed);
     }
 
@@ -548,7 +534,7 @@ public class OfficeServerTests
         Assert.False(refused.Changed);
 
         var applied = Call("office_plan_day", """{"apply":true,"refs":["AIKO-1"]}""");
-        Assert.Equal([1], OfficeDay.List(applied.Book.Office, FocusList.Today).Select(c => c.Number));
+        Assert.Equal([1], OfficeDay.List(applied.Book.Office, Horizon.Today).Select(c => c.Number));
     }
 
     // ---- the session ----
@@ -558,7 +544,7 @@ public class OfficeServerTests
     {
         var reply = Call("office_session_link", """{"release":1}""");
 
-        Assert.Equal("This session works on release #1 Aiko: Cards & Decks now: 0 of 1 cards done. Now: AIKO-1 · First · To do · release #1 Aiko: Cards & Decks · now in this session.", Text(reply));
+        Assert.Equal("This session works on release #1 Aiko: Cards & Decks now: 0 of 1 cards done. Now: AIKO-1 · First · Today · release #1 Aiko: Cards & Decks · now in this session.", Text(reply));
         Assert.Equal(1, OfficeSessions.Of(reply.Book.Office, Session)!.Card);
     }
 
@@ -626,6 +612,6 @@ public class OfficeServerTests
     internal static OfficeData OtherOffice()
     {
         var office = OfficeData.Empty with { Decks = [new OfficeDeck { Code = "KL", Name = "Kodiaks" }], DailyNorm = 3 };
-        return OfficeCards.Add(office, "KL", "Lesson", Now, OfficeActor.Owner, "- [ ] Do", status: CardStatus.Todo).Office;
+        return OfficeCards.Add(office, "KL", "Lesson", Now, OfficeActor.Owner, "- [ ] Do").Office;
     }
 }

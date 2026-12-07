@@ -117,6 +117,33 @@ abstract class OfficeView
         return true;
     }
 
+    /// Shift+←→: the selected card one step along the row of horizons, a release one column of the
+    /// months (D-588). The change refuses at an end of the row and for a done card; the selection
+    /// stays on what moved.
+    protected bool MoveKey(KeyEventArgs e)
+    {
+        if (!InputKeys.Is(e, Aiko.Core.Series.InputAction.Step) || Selected is null)
+        {
+            return false;
+        }
+
+        Move(InputKeys.Turn(e.Key));
+        return true;
+    }
+
+    /// One step of the selected along its row, from the screen or from the page in the panel.
+    private void Move(int direction)
+    {
+        if (Selected is not { } work)
+        {
+            return;
+        }
+
+        Scene.Change(work.Store, office => work.Kind == WorkKind.Card
+            ? OfficeDay.Step(office, work.Number, direction, OfficeStore.Now)
+            : OfficePlan.Step(office, PlanScale.Month, work.Number, direction, OfficeStore.Now));
+    }
+
     /// The row selected by a step comes into sight once the screen is drawn.
     protected static void IntoSight(FrameworkElement? row) =>
         row?.Dispatcher.BeginInvoke(() => row.BringIntoView(), System.Windows.Threading.DispatcherPriority.Loaded);
@@ -185,6 +212,7 @@ abstract class OfficeView
     {
         page.KeysChanged += DrawKeys;
         page.Stepped += Step;
+        page.Moved += Move;
         return page;
     }
 

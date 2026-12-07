@@ -82,7 +82,7 @@ sealed class OfficeCardPage : OfficeDocumentPage
         _card = card;
         var office = Store.Office;
         var deck = office.FindDeck(card.Deck);
-        var done = card.Status == CardStatus.Done;
+        var done = card.Done;
         Where(Store.Environment.Name + " · " + Strings.OfficeWindowCard);
         if (!_title.IsKeyboardFocusWithin)
         {
@@ -128,7 +128,7 @@ sealed class OfficeCardPage : OfficeDocumentPage
         }
 
         var open = Checklist.Items(card.Description).Count(i => !i.Done);
-        return DocumentKeys.Card(new CardWindowState(open, card.Status == CardStatus.Done, Session() is not null, Deleting));
+        return DocumentKeys.Card(new CardWindowState(open, card.Done, Session() is not null, Deleting));
     }
 
     protected override void Do(DocumentAction action)
@@ -148,7 +148,7 @@ sealed class OfficeCardPage : OfficeDocumentPage
                 Change(o => OfficeCards.Done(o, _number, OfficeStore.Now));
                 break;
             case DocumentAction.Undone:
-                Change(o => OfficeCards.Place(o, _number, CardStatus.Todo, OfficeStore.Now, OfficeActor.Owner));
+                Change(o => OfficeCards.Move(o, _number, Horizon.Today, OfficeStore.Now));
                 break;
             case DocumentAction.Archive:
                 Archive();
@@ -196,7 +196,7 @@ sealed class OfficeCardPage : OfficeDocumentPage
         }
     }
 
-    /// The pairs: deck, release, when, session, then status, type and repeat.
+    /// The pairs: deck, release, when, session, then type and repeat.
     private void ShowProperties(OfficeData office, OfficeCard card, OfficeDeck? deck)
     {
         _properties.Children.Clear();
@@ -209,7 +209,6 @@ sealed class OfficeCardPage : OfficeDocumentPage
 
         Add(Strings.OfficePropWhen, When(card));
         Add(Strings.OfficePropSession, SessionLine());
-        Add(Strings.OfficePropStatus, Choice(Enum.GetValues<CardStatus>(), card.Status, OfficeLook.StatusWord, s => Change(o => OfficeCards.Place(o, _number, s, OfficeStore.Now, OfficeActor.Owner))));
         Add(Strings.OfficePropType, Choice(Enum.GetValues<CardType>(), card.Type, OfficeLook.TypeWord, type => Change(o => OfficeCards.Edit(o, _number, type: type))));
         Add(Strings.OfficePropRepeat, Repeat(card));
 
@@ -225,34 +224,22 @@ sealed class OfficeCardPage : OfficeDocumentPage
         }
     }
 
-    /// «[сегодня] завтра позже на неделе»: a click on a word puts the card there, a click on the
-    /// chosen one takes the date away. A card taken for a day that is not done has «обязательно»
-    /// after the days.
+    /// «[сегодня] завтра на неделе позже»: the row of the card (D-588); a click on a word moves it
+    /// there. A done card shows «готово» chosen, «готово сегодня» on the day it was done; a click on
+    /// another word opens it again. Done itself is D, after the checklist.
     private WrapPanel When(OfficeCard card)
     {
-        FocusList[] lists = [FocusList.Today, FocusList.Tomorrow, FocusList.Week];
-        var chosen = card.Focus is { } focus ? Array.IndexOf(lists, focus.List) : -1;
-        var choice = new BracketChoice([.. lists.Select(l => OfficeLook.FocusWord(l))], chosen, clears: true);
-        choice.Picked += at => Change(at < 0
-            ? o => OfficeDay.ClearFocus(o, _number, OfficeActor.Owner)
-            : o => OfficeDay.SetFocus(o, _number, lists[at], OfficeActor.Owner));
-        var row = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Left, Children = { choice } };
-        if (card.Focus is { } taken && card.Status != CardStatus.Done)
+        Horizon[] row = card.Done ? [.. OfficeDay.Steps, Horizon.Done] : OfficeDay.Steps;
+        var words = row.Select(when => when == Horizon.Done && OfficeDay.DoneOn(card, Store.Office.Day) ? Strings.OfficeWhenDoneToday : OfficeLook.WhenWord(when));
+        var choice = new BracketChoice([.. words], Array.IndexOf(row, card.When), clears: false);
+        choice.Picked += at =>
         {
-            row.Children.Add(Aside(Must(taken)));
-        }
-
-        return row;
-    }
-
-    /// «[обязательно]» when the owner marked the card, the word alone when not; a click turns it
-    /// over. A must card stays in today until it is done (D-484); a card of another day goes to
-    /// today with the mark.
-    private BracketChoice Must(CardFocus focus)
-    {
-        var must = new BracketChoice([Strings.OfficeMust], focus.Must ? 0 : -1, clears: true);
-        must.Picked += at => Change(o => OfficeDay.SetMust(o, _number, at == 0, OfficeActor.Owner));
-        return must;
+            if (at >= 0 && row[at] != card.When)
+            {
+                Change(o => OfficeCards.Move(o, _number, row[at], OfficeStore.Now));
+            }
+        };
+        return new WrapPanel { HorizontalAlignment = HorizontalAlignment.Left, Children = { choice } };
     }
 
     /// A choice of all values of a property in brackets: «бэклог [сделать] готово».
@@ -383,7 +370,7 @@ sealed class OfficeCardPage : OfficeDocumentPage
 
     private void RemoveItem(int index)
     {
-        if (_card is not { Status: not CardStatus.Done } card || Checklist.Items(card.Description) is not { Count: > 0 } items || index >= items.Count)
+        if (_card is not { Done: false } card || Checklist.Items(card.Description) is not { Count: > 0 } items || index >= items.Count)
         {
             return;
         }
@@ -412,7 +399,7 @@ sealed class OfficeCardPage : OfficeDocumentPage
         foreach (var item in items)
         {
             var at = _items.Children.Count;
-            var done = _card?.Status == CardStatus.Done;
+            var done = _card?.Done == true;
             var line = DocumentParts.Ticked(item.Done, item.Text, "Muted", () => Tick(at), done ? null : () => RemoveItem(at), Strings.OfficeChecklistDelete);
             if (at > 0)
             {
@@ -569,7 +556,7 @@ sealed class OfficeCardPage : OfficeDocumentPage
     /// A done card keeps its checklist as it was.
     private void Tick(int index)
     {
-        if (_card is not { Status: not CardStatus.Done } card || Checklist.Items(card.Description) is not { Count: > 0 } items || index >= items.Count)
+        if (_card is not { Done: false } card || Checklist.Items(card.Description) is not { Count: > 0 } items || index >= items.Count)
         {
             return;
         }

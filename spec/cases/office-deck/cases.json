@@ -14,7 +14,8 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Todo"
+            "when": "Later",
+            "order": 0
           }
         ],
         "releases": []
@@ -42,7 +43,8 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Todo"
+            "when": "Later",
+            "order": 0
           }
         ],
         "releases": []
@@ -114,7 +116,8 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Todo"
+            "when": "Later",
+            "order": 0
           }
         ],
         "releases": []
@@ -142,7 +145,8 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Todo"
+            "when": "Later",
+            "order": 0
           }
         ],
         "releases": []
@@ -192,7 +196,8 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Todo"
+            "when": "Later",
+            "order": 0
           }
         ],
         "releases": []
@@ -220,7 +225,8 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Todo"
+            "when": "Later",
+            "order": 0
           }
         ],
         "releases": []

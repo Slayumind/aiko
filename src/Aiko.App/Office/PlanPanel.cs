@@ -10,7 +10,7 @@ namespace Aiko.App;
 /// The panel at the right of the Plan (DESIGN, «Экран — картинка и панель справа») for a deck or a
 /// column selected. A card or a release stands in the panel as itself (OfficeDocumentPage, D-579);
 /// without a selection there is no panel (D-572). The words are the words of the mockup.
-sealed class PlanPanel(PlanLook look, IReadOnlyList<string> columnNames, Action<PlanPick> select)
+sealed class PlanPanel(PlanLook look, IReadOnlyList<string> columnNames, int carried, Action<PlanPick> select)
 {
     /// The inside of the panel of the series, as on the mockups: 16 at the sides, 18 above and below.
     private const double Side = 16;
@@ -67,7 +67,9 @@ sealed class PlanPanel(PlanLook look, IReadOnlyList<string> columnNames, Action<
         yield return PlanLook.Label(columnNames[index] + " · " + column.Count.ToString(CultureInfo.CurrentCulture), first: true);
         if (column.Count == 0)
         {
-            yield return PlanLook.Small(Strings.PlanEmptyColumn, "Muted");
+            var empty = PlanLook.Small(PlanLook.EmptyWords(board.Scale, index, carried), "Muted");
+            empty.TextWrapping = TextWrapping.Wrap;
+            yield return empty;
         }
 
         foreach (var group in column.Groups)

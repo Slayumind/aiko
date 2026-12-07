@@ -1,5 +1,5 @@
 {
-  "comment": "The register of decks and the deck screen (D-554). offices are as office.json writes them (a card without created or title gets a fixed one). register: per environment its decks in Office order as code, backlog, todo, done, the releases not shipped in roadmap order, shipped, now (the first of this month's roadmap column, a promise from a month that is over first; null without one), ticked and criteria of now, and the bar of now as [group, width, step]. summary: the count of decks of the register. board: one deck, its columns as status, groups ([release or null, [cards]]), the shipped releases folded in Done ([release, done cards]) and count; the cards by status of the whole deck, the releases not shipped and the shipped ones from the newest; signs and meta of cards, meta of groups. before: where a card dragged into a column of the board lands ([moved, column, let go before, lands above]); next: the card after one in its group of a column. lit: the cards that stay bright for a pick of the deck (card:n, release:n or null) and the decks of the register for a pick (environment:code or null; the same code in another environment is another deck); on: whether a pick is on the deck. keys: the keys of the keys lines; escape: [selected, on a deck, what Esc does]. lead: a description and its first sentence.",
+  "comment": "The register of decks and the deck screen (D-554). offices are as office.json writes them (a card without created or title gets a fixed one). register: per environment its decks in Office order as code, counts (the cards in each horizon of the row: today with the ones done today, tomorrow, week, later, done), the releases not shipped in roadmap order, shipped, now (the first of this month's roadmap column, a promise from a month that is over first; null without one), ticked and criteria of now, and the bar of now as [group, width, step]. summary: the count of decks of the register. board: one deck (D-588), its columns as the horizons of the row, groups ([release or null, [cards]]), the shipped releases folded in Done ([release, done cards]), count (the cards it shows) and total (with the folded ones, the number of its head); the cards of the whole deck, the releases not shipped and the shipped ones from the newest; signs and meta of cards, meta of groups. before: where a card dragged into a column of the board lands ([moved, column, let go before, lands above]); next: the card after one in its group of a column. lit: the cards that stay bright for a pick of the deck (card:n, release:n or null) and the decks of the register for a pick (environment:code or null; the same code in another environment is another deck); on: whether a pick is on the deck. keys: the keys of the keys lines; escape: [selected, on a deck, what Esc does]. lead: a description and its first sentence.",
   "today": "2026-12-07",
   "offices": [
     {
@@ -11,17 +11,17 @@
           { "code": "SL", "name": "Slayumind" }
         ],
         "cards": [
-          { "number": 1, "deck": "AIKO", "status": "Backlog", "release": 10, "description": "- [x] a\n- [ ] b" },
-          { "number": 2, "deck": "AIKO", "status": "Backlog" },
-          { "number": 3, "deck": "AIKO", "status": "Todo", "release": 10 },
-          { "number": 4, "deck": "AIKO", "status": "Done", "release": 10, "description": "- [x] a" },
-          { "number": 5, "deck": "AIKO", "status": "Todo", "type": "Blocker", "blocks": [3] },
-          { "number": 6, "deck": "AIKO", "status": "Done", "release": 13 },
-          { "number": 7, "deck": "AIKO", "status": "Done", "release": 13 },
-          { "number": 8, "deck": "AIKO", "status": "Backlog", "release": 13 },
-          { "number": 9, "deck": "AIKO", "status": "Backlog", "release": 11 },
-          { "number": 10, "deck": "AIKO", "status": "Backlog" },
-          { "number": 20, "deck": "FA", "status": "Todo", "release": 20 }
+          { "number": 1, "deck": "AIKO", "release": 10, "description": "- [x] a\n- [ ] b", "when": "Later", "order": 3 },
+          { "number": 2, "deck": "AIKO", "when": "Later", "order": 4 },
+          { "number": 3, "deck": "AIKO", "release": 10, "when": "Today", "order": 0 },
+          { "number": 4, "deck": "AIKO", "release": 10, "description": "- [x] a", "when": "Done", "order": 0 },
+          { "number": 5, "deck": "AIKO", "type": "Blocker", "blocks": [3], "when": "Week", "order": 0 },
+          { "number": 6, "deck": "AIKO", "release": 13, "when": "Done", "order": 0 },
+          { "number": 7, "deck": "AIKO", "release": 13, "when": "Done", "order": 0 },
+          { "number": 8, "deck": "AIKO", "release": 13, "when": "Later", "order": 5 },
+          { "number": 9, "deck": "AIKO", "release": 11, "when": "Later", "order": 6 },
+          { "number": 10, "deck": "AIKO", "when": "Later", "order": 7 },
+          { "number": 20, "deck": "FA", "release": 20, "when": "Week", "order": 1 }
         ],
         "releases": [
           { "number": 10, "deck": "AIKO", "name": "Maps", "month": "2026-12", "order": 0, "criteria": [ { "id": 1, "text": "a", "done": true }, { "id": 2, "text": "b" } ] },
@@ -37,7 +37,7 @@
       "environment": "Work",
       "office": {
         "decks": [ { "code": "GPA", "name": "Garden Planner App" } ],
-        "cards": [ { "number": 1, "deck": "GPA", "status": "Todo" } ],
+        "cards": [{ "number": 1, "deck": "GPA", "when": "Today", "order": 0 }],
         "releases": []
       }
     }
@@ -46,15 +46,15 @@
     {
       "environment": "Aiko",
       "decks": [
-        { "code": "AIKO", "backlog": 5, "todo": 2, "done": 3, "releases": [12, 10, 11], "shipped": 2, "now": 12, "ticked": 1, "criteria": 1, "bar": [["AIKO", 1, 4]] },
-        { "code": "FA", "backlog": 0, "todo": 1, "done": 0, "releases": [20], "shipped": 0, "now": 20, "ticked": 1, "criteria": 3, "bar": [["FA", 1, 0], ["FA", 1, 0], ["FA", 1, 4]] },
-        { "code": "SL", "backlog": 0, "todo": 0, "done": 0, "releases": [], "shipped": 0, "now": null, "ticked": 0, "criteria": 0, "bar": [] }
+        { "code": "AIKO", "counts": [1, 0, 1, 5, 3], "releases": [12, 10, 11], "shipped": 2, "now": 12, "ticked": 1, "criteria": 1, "bar": [["AIKO", 1, 4]] },
+        { "code": "FA", "counts": [0, 0, 1, 0, 0], "releases": [20], "shipped": 0, "now": 20, "ticked": 1, "criteria": 3, "bar": [["FA", 1, 0], ["FA", 1, 0], ["FA", 1, 4]] },
+        { "code": "SL", "counts": [0, 0, 0, 0, 0], "releases": [], "shipped": 0, "now": null, "ticked": 0, "criteria": 0, "bar": [] }
       ]
     },
     {
       "environment": "Work",
       "decks": [
-        { "code": "GPA", "backlog": 0, "todo": 1, "done": 0, "releases": [], "shipped": 0, "now": null, "ticked": 0, "criteria": 0, "bar": [] }
+        { "code": "GPA", "counts": [1, 0, 0, 0, 0], "releases": [], "shipped": 0, "now": null, "ticked": 0, "criteria": 0, "bar": [] }
       ]
     }
   ],
@@ -62,13 +62,12 @@
   "board": {
     "deck": "AIKO",
     "columns": [
-      { "status": "Backlog", "groups": [[10, [1]], [11, [9]], [null, [2, 10]], [13, [8]]], "shipped": [], "count": 5 },
-      { "status": "Todo", "groups": [[10, [3]], [null, [5]]], "shipped": [], "count": 2 },
-      { "status": "Done", "groups": [[10, [4]]], "shipped": [[14, 0], [13, 2]], "count": 1 }
+      { "when": "Today", "groups": [[10, [3]]], "shipped": [], "count": 1, "total": 1 },
+      { "when": "Tomorrow", "groups": [], "shipped": [], "count": 0, "total": 0 },
+      { "when": "Week", "groups": [[null, [5]]], "shipped": [], "count": 1, "total": 1 },
+      { "when": "Later", "groups": [[10, [1]], [11, [9]], [null, [2, 10]], [13, [8]]], "shipped": [], "count": 5, "total": 5 },
+      { "when": "Done", "groups": [[10, [4]]], "shipped": [[14, 0], [13, 2]], "count": 1, "total": 3 }
     ],
-    "backlog": 5,
-    "todo": 2,
-    "done": 3,
     "total": 10,
     "releases": [12, 10, 11],
     "shippedReleases": [14, 13],
@@ -77,23 +76,23 @@
     "groupMeta": { "10": "1/2", "null": null }
   },
   "before": [
-    [2, 0, 1, 10],
-    [10, 0, 2, 2],
-    [10, 0, 8, null],
-    [2, 0, null, null],
-    [3, 0, 9, null],
-    [3, 0, 1, 1]
+    [2, 3, 1, 10],
+    [10, 3, 2, 2],
+    [10, 3, 8, null],
+    [2, 3, null, null],
+    [3, 3, 9, null],
+    [3, 3, 1, 1]
   ],
   "next": [
-    [0, 2, 10],
-    [0, 10, null],
-    [0, 1, null],
-    [1, 3, null]
+    [3, 2, 10],
+    [3, 10, null],
+    [3, 1, null],
+    [0, 3, null]
   ],
   "lit": [
-    { "pick": null, "cards": [1, 9, 2, 10, 8, 3, 5, 4] },
+    { "pick": null, "cards": [3, 5, 1, 9, 2, 10, 8, 4] },
     { "pick": "card:1", "cards": [1] },
-    { "pick": "release:10", "cards": [1, 3, 4] },
+    { "pick": "release:10", "cards": [3, 1, 4] },
     { "pick": "release:13", "cards": [8] }
   ],
   "litDecks": [

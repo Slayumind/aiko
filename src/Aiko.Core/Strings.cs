@@ -618,7 +618,7 @@ public static class Strings
             ["OfficeRoadmap"] = ("Roadmap", "Роадмап"),
             ["OfficeToday"] = ("Today", "Сегодня"),
             ["OfficeTomorrow"] = ("Tomorrow", "Завтра"),
-            ["OfficeLaterThisWeek"] = ("Later this week", "Позже на неделе"),
+            ["OfficeWeek"] = ("This week", "На неделе"),
             ["OfficePromise"] = ("promise", "обещание"),
             ["OfficeForecast"] = ("forecast", "прогноз"),
             ["OfficeIntent"] = ("intent", "намерение"),
@@ -626,15 +626,20 @@ public static class Strings
             ["OfficeFocusUntil"] = ("{0} · until {1:ddd, MMMM d}", "{0} · до {1:ddd, d MMMM}"),
             ["OfficeFocusCount"] = ("{0} of {1} done · norm {2}", "{0} из {1} готово · норма {2}"),
             ["OfficeFocusBoth"] = ("both environments: {0} of {1}", "в обеих средах {0} из {1}"),
-            ["OfficeMust"] = ("must", "обязательно"),
-            ["OfficeFocusEmpty"] = ("Empty.", "Пусто."),
             ["OfficeNoRelease"] = ("No release", "Без релиза"),
             ["OfficeTypeDebt"] = ("debt", "долг"),
             ["OfficeTypeIdea"] = ("idea", "идея"),
             ["OfficeTypeBlocker"] = ("blocker", "блокер"),
             ["OfficeThisMonth"] = ("this month · {0:MMMM}", "этот месяц · {0:MMMM}"),
             ["OfficeNextMonth"] = ("next · {0:MMMM}", "следующий · {0:MMMM}"),
-            ["OfficeLater"] = ("later", "позже"),
+            ["OfficeLater"] = ("Later", "Позже"),
+            ["OfficeDone"] = ("Done", "Готово"),
+            ["OfficeWhenToday"] = ("today", "сегодня"),
+            ["OfficeWhenTomorrow"] = ("tomorrow", "завтра"),
+            ["OfficeWhenWeek"] = ("this week", "на неделе"),
+            ["OfficeWhenLater"] = ("later", "позже"),
+            ["OfficeWhenDone"] = ("done", "готово"),
+            ["OfficeWhenDoneToday"] = ("done today", "готово сегодня"),
             ["OfficeRoadmapThisMonth"] = ("This month", "Этот месяц"),
             ["OfficeRoadmapNextMonth"] = ("Next month", "Следующий месяц"),
             ["OfficeRoadmapLater"] = ("Later", "Позже"),
@@ -673,9 +678,6 @@ public static class Strings
             ["OfficeCardsOne"] = ("{0} card", "{0} карточка"),
             ["OfficeCardsFew"] = ("{0} cards", "{0} карточки"),
             ["OfficeCardsMany"] = ("{0} cards", "{0} карточек"),
-            ["OfficeColumnBacklog"] = ("Backlog", "Бэклог"),
-            ["OfficeColumnTodo"] = ("To do", "Сделать"),
-            ["OfficeColumnDone"] = ("Done", "Готово"),
             ["OfficeNoGoal"] = ("No goal", "Без цели"),
             ["OfficeNewCard"] = ("New card", "Новая карточка"),
             ["OfficeTypeTask"] = ("task", "задача"),
@@ -685,20 +687,11 @@ public static class Strings
             ["OfficeGone"] = ("This is not in the Office any more. An agent may have moved or deleted it.", "Этого уже нет в Офисе. Похоже, его перенёс или удалил агент."),
             ["OfficeShippedNoChange"] = ("The release is shipped and can no longer change.", "Релиз уже выпущен, его не изменить."),
             ["OfficeReachedNoChange"] = ("The goal is reached and can no longer change.", "Цель уже достигнута, её не изменить."),
-            ["OfficeDoneNoFocus"] = ("The card is done, so it needs no date.", "Карточка уже готова, срок ей не нужен."),
             ["OfficeUnread"] = ("Aiko could not read the Office files just now. Close what holds them and open the Office again.", "Aiko не смогла прочитать файлы Офиса. Закрой то, что их держит, и открой Офис снова."),
             ["OfficePartlyWritten"] = ("Aiko wrote {0} but could not write {1}. Moved cards may be in both files now: look at them before the next change.", "Aiko записала {0}, а {1} — нет. Перенесённые карточки могут быть теперь в обоих файлах: проверь их перед следующим изменением."),
             ["OfficeSpoiled"] = ("{0} of this Office is spoiled, and Aiko cannot read it. The file stays as it is and nothing changes. Fix the file, or bring back a daily copy in Settings, on the page of this environment.", "Файл {0} этого Офиса испорчен, Aiko не может его прочитать. Файл остаётся как есть, и ничего не меняется. Исправь файл или верни дневную копию в настройках, на странице этой среды."),
-            ["OfficeStatusBacklog"] = ("backlog", "бэклог"),
-            ["OfficeStatusTodo"] = ("to do", "сделать"),
-            ["OfficeStatusDone"] = ("done", "готово"),
-            ["OfficeFocusNone"] = ("no date", "без срока"),
-            ["OfficeFocusToday"] = ("today", "сегодня"),
-            ["OfficeFocusTomorrow"] = ("tomorrow", "завтра"),
-            ["OfficeFocusWeek"] = ("later this week", "позже на неделе"),
             ["OfficeMenuToday"] = ("For today", "На сегодня"),
             ["OfficeMenuTomorrow"] = ("For tomorrow", "На завтра"),
-            ["OfficeMenuWeek"] = ("Later this week", "Позже на неделе"),
             ["OfficeMenuUnfocus"] = ("No date", "Без срока"),
             ["OfficeMenuOpen"] = ("Open", "Открыть"),
             ["OfficeChipStatus"] = ("status", "статус"),
@@ -725,7 +718,7 @@ public static class Strings
             ["OfficeCommentOwner"] = ("you", "ты"),
             ["OfficeYesterday"] = ("yesterday, {0}", "вчера, {0}"),
             ["OfficeCardDoneTip"] = ("Done", "Готово"),
-            ["OfficeCardUndoneTip"] = ("Back to To do", "Вернуть в «Сделать»"),
+            ["OfficeCardUndoneTip"] = ("Back to Today", "Вернуть в «Сегодня»"),
             ["OfficeCardFocusTip"] = ("For today", "На сегодня"),
             ["OfficeCardSessionTip"] = ("Start a session for this card", "Начать сессию по карточке"),
             ["OfficeCardArchiveTip"] = ("Archive", "В архив"),
@@ -760,10 +753,21 @@ public static class Strings
             ["PlanScaleDay"] = ("day", "день"),
             ["PlanScaleMonth"] = ("month", "месяц"),
             ["PlanMonthNow"] = ("{0} · now", "{0} · идёт"),
+            ["PlanMonthThis"] = ("This month · {0}", "Этот месяц · {0}"),
+            ["PlanMonthNext"] = ("Next · {0}", "Следующий · {0}"),
             ["PlanCountOf"] = ("{0} of {1}", "{0} из {1}"),
-            ["PlanEmptyDay"] = ("Empty. Drag a card here.", "Пусто. Перетащи сюда карточку."),
-            ["PlanEmptyMonth"] = ("Empty. Drag a release here.", "Пусто. Перетащи сюда релиз."),
-            ["PlanEmptyColumn"] = ("Empty. Drag a row here from another column.", "Пусто. Перетащи сюда строку из другой колонки."),
+            ["DeckEmptyToday"] = ("Nothing for today in this deck. Drag a card here, or pick one and press {key:step}.", "На сегодня из колоды ничего. Перетащи сюда карточку или выбери её и нажми {key:step}."),
+            ["OfficeEmptyTomorrow"] = ("Nothing for tomorrow. Drag a card here.", "На завтра ничего. Перетащи сюда карточку."),
+            ["DeckEmptyWeek"] = ("Nothing for this week. Drag a card here from Later.", "На неделю ничего. Перетащи сюда карточку из «Позже»."),
+            ["DeckEmptyLater"] = ("The queue is empty. {key:new} makes a new card.", "Очередь пуста. {key:new} — новая карточка."),
+            ["DeckEmptyDeck"] = ("No cards in this deck yet. {key:new} makes one, or ask the agent in a session to lay out the work.", "В колоде пока нет карточек. {key:new} — новая карточка, или попроси агента в сессии разложить работу."),
+            ["DeckEmptyDone"] = ("No closed cards yet. A card comes here with {key:done} once its checklist is closed.", "Закрытых карточек пока нет. Карточка приходит сюда по {key:done}, когда чек-лист закрыт."),
+            ["PlanEmptyToday"] = ("Nothing for today. Drag a card from Tomorrow or This week, or open a deck: its queue is in Later.", "На сегодня ничего. Перетащи карточку из «Завтра» или «На неделе» или открой колоду: там очередь «Позже»."),
+            ["PlanEmptyWeek"] = ("Nothing for this week. Drag a card here, or take one from Later in its deck.", "На неделю ничего. Перетащи сюда карточку или возьми её из «Позже» в колоде."),
+            ["PlanWeekCarried"] = ("The week starts clean. What was not done last week went first into Later of its deck: {0}.", "Неделя началась с чистого листа. Незакрытое с прошлой недели — первым в «Позже» своих колод: {0}."),
+            ["PlanEmptyThisMonth"] = ("No releases this month. Drag one here from Next or Later.", "На этот месяц релизов нет. Перетащи сюда релиз из «Следующий» или «Позже»."),
+            ["PlanEmptyNextMonth"] = ("Nothing for next month. Drag a release here.", "На следующий месяц ничего. Перетащи сюда релиз."),
+            ["PlanEmptyLaterMonths"] = ("No plans further out. {key:newRelease} makes a new release.", "Дальше планов нет. {key:newRelease} — новый релиз."),
             ["PlanGoalMeta"] = ("goal · {0}", "цель · {0}"),
             ["PlanTodayDate"] = ("Today, {0}", "Сегодня, {0}"),
             ["PlanDone"] = ("Done", "Сделано"),
@@ -860,13 +864,13 @@ public static class Strings
             ["OfficeWithoutRelease"] = ("a release", "релиза"),
             ["OfficeWithoutGoal"] = ("a goal", "цели"),
             ["KeysArchive"] = ("archive", "в архив"),
-            ["OfficePropStatus"] = ("Status", "Статус"),
             ["OfficePropType"] = ("Type", "Тип"),
             ["OfficeChangeRelease"] = ("change", "сменить"),
             ["OfficeAllToday"] = ("all for today", "все на сегодня"),
             ["KeysFold"] = ("collapse", "свернуть"),
             ["KeysUnfold"] = ("expand", "развернуть"),
             ["KeysNew"] = ("new", "новая"),
+            ["KeysStep"] = ("move", "сдвинуть"),
             ["KeysRename"] = ("rename", "переименовать"),
             ["KeysSave"] = ("save", "сохранить"),
             ["KeysKeep"] = ("keep", "оставить"),
@@ -921,6 +925,11 @@ public static class Strings
             ["DashKeyBack"] = ("back", "назад"),
             ["DashKeyForward"] = ("forward", "вперёд"),
             ["DecksColumnDeck"] = ("Deck", "Колода"),
+            ["DecksColumnToday"] = ("today", "сег"),
+            ["DecksColumnTomorrow"] = ("tmrw", "зав"),
+            ["DecksColumnWeek"] = ("week", "нед"),
+            ["DecksColumnLater"] = ("later", "позже"),
+            ["DecksColumnDone"] = ("done", "готово"),
             ["DecksColumnNow"] = ("now", "сейчас"),
             ["DecksShipped"] = ("Shipped", "Выпущено"),
             ["DecksArea"] = ("area", "область"),
@@ -952,11 +961,9 @@ public static class Strings
             ["SearchMore"] = ("and {0} more", "и ещё {0}"),
             ["SearchArchivedHead"] = ("{0} · archive", "{0} · архив"),
             ["SearchRemoved"] = ("Archived", "Убрана"),
-            ["SearchColumn"] = ("Column", "Колонка"),
             ["SearchComments"] = ("Comments", "Комментарии"),
             ["SearchChecklist"] = ("Checklist · {0} of {1}", "Чек-лист · {0} из {1}"),
             ["SearchLastComment"] = ("Last comment · {0}", "Последний комментарий · {0}"),
-            ["SearchStatus"] = ("Status", "Статус"),
             ["SearchLater"] = ("later", "позже"),
             ["SearchConversationHead"] = ("{0} · {1} · conversation", "{0} · {1} · разговор"),
             ["SearchLast"] = ("Last", "Последний"),
@@ -2741,8 +2748,8 @@ public static class Strings
     /// Tomorrow
     public static string OfficeTomorrow => Get("OfficeTomorrow");
 
-    /// Later this week
-    public static string OfficeLaterThisWeek => Get("OfficeLaterThisWeek");
+    /// This week
+    public static string OfficeWeek => Get("OfficeWeek");
 
     /// promise
     public static string OfficePromise => Get("OfficePromise");
@@ -2765,12 +2772,6 @@ public static class Strings
     /// both environments: {0} of {1}
     public static string OfficeFocusBoth => Get("OfficeFocusBoth");
 
-    /// must
-    public static string OfficeMust => Get("OfficeMust");
-
-    /// Empty.
-    public static string OfficeFocusEmpty => Get("OfficeFocusEmpty");
-
     /// No release
     public static string OfficeNoRelease => Get("OfficeNoRelease");
 
@@ -2789,8 +2790,29 @@ public static class Strings
     /// next · {0:MMMM}
     public static string OfficeNextMonth => Get("OfficeNextMonth");
 
-    /// later
+    /// Later
     public static string OfficeLater => Get("OfficeLater");
+
+    /// Done
+    public static string OfficeDone => Get("OfficeDone");
+
+    /// today
+    public static string OfficeWhenToday => Get("OfficeWhenToday");
+
+    /// tomorrow
+    public static string OfficeWhenTomorrow => Get("OfficeWhenTomorrow");
+
+    /// this week
+    public static string OfficeWhenWeek => Get("OfficeWhenWeek");
+
+    /// later
+    public static string OfficeWhenLater => Get("OfficeWhenLater");
+
+    /// done
+    public static string OfficeWhenDone => Get("OfficeWhenDone");
+
+    /// done today
+    public static string OfficeWhenDoneToday => Get("OfficeWhenDoneToday");
 
     /// This month
     public static string OfficeRoadmapThisMonth => Get("OfficeRoadmapThisMonth");
@@ -2906,15 +2928,6 @@ public static class Strings
     /// {0} cards
     public static string OfficeCardsMany => Get("OfficeCardsMany");
 
-    /// Backlog
-    public static string OfficeColumnBacklog => Get("OfficeColumnBacklog");
-
-    /// To do
-    public static string OfficeColumnTodo => Get("OfficeColumnTodo");
-
-    /// Done
-    public static string OfficeColumnDone => Get("OfficeColumnDone");
-
     /// No goal
     public static string OfficeNoGoal => Get("OfficeNoGoal");
 
@@ -2942,9 +2955,6 @@ public static class Strings
     /// The goal is reached and can no longer change.
     public static string OfficeReachedNoChange => Get("OfficeReachedNoChange");
 
-    /// The card is done, so it needs no date.
-    public static string OfficeDoneNoFocus => Get("OfficeDoneNoFocus");
-
     /// Aiko could not read the Office files just now. Close what holds them and open the Office ...
     public static string OfficeUnread => Get("OfficeUnread");
 
@@ -2954,35 +2964,11 @@ public static class Strings
     /// {0} of this Office is spoiled, and Aiko cannot read it. The file stays as it is and nothi...
     public static string OfficeSpoiled => Get("OfficeSpoiled");
 
-    /// backlog
-    public static string OfficeStatusBacklog => Get("OfficeStatusBacklog");
-
-    /// to do
-    public static string OfficeStatusTodo => Get("OfficeStatusTodo");
-
-    /// done
-    public static string OfficeStatusDone => Get("OfficeStatusDone");
-
-    /// no date
-    public static string OfficeFocusNone => Get("OfficeFocusNone");
-
-    /// today
-    public static string OfficeFocusToday => Get("OfficeFocusToday");
-
-    /// tomorrow
-    public static string OfficeFocusTomorrow => Get("OfficeFocusTomorrow");
-
-    /// later this week
-    public static string OfficeFocusWeek => Get("OfficeFocusWeek");
-
     /// For today
     public static string OfficeMenuToday => Get("OfficeMenuToday");
 
     /// For tomorrow
     public static string OfficeMenuTomorrow => Get("OfficeMenuTomorrow");
-
-    /// Later this week
-    public static string OfficeMenuWeek => Get("OfficeMenuWeek");
 
     /// No date
     public static string OfficeMenuUnfocus => Get("OfficeMenuUnfocus");
@@ -3062,7 +3048,7 @@ public static class Strings
     /// Done
     public static string OfficeCardDoneTip => Get("OfficeCardDoneTip");
 
-    /// Back to To do
+    /// Back to Today
     public static string OfficeCardUndoneTip => Get("OfficeCardUndoneTip");
 
     /// For today
@@ -3167,17 +3153,50 @@ public static class Strings
     /// {0} · now
     public static string PlanMonthNow => Get("PlanMonthNow");
 
+    /// This month · {0}
+    public static string PlanMonthThis => Get("PlanMonthThis");
+
+    /// Next · {0}
+    public static string PlanMonthNext => Get("PlanMonthNext");
+
     /// {0} of {1}
     public static string PlanCountOf => Get("PlanCountOf");
 
-    /// Empty. Drag a card here.
-    public static string PlanEmptyDay => Get("PlanEmptyDay");
+    /// Nothing for today in this deck. Drag a card here, or pick one and press {key:step}.
+    public static string DeckEmptyToday => Series.InputMap.Fill(Get("DeckEmptyToday"));
 
-    /// Empty. Drag a release here.
-    public static string PlanEmptyMonth => Get("PlanEmptyMonth");
+    /// Nothing for tomorrow. Drag a card here.
+    public static string OfficeEmptyTomorrow => Get("OfficeEmptyTomorrow");
 
-    /// Empty. Drag a row here from another column.
-    public static string PlanEmptyColumn => Get("PlanEmptyColumn");
+    /// Nothing for this week. Drag a card here from Later.
+    public static string DeckEmptyWeek => Get("DeckEmptyWeek");
+
+    /// The queue is empty. {key:new} makes a new card.
+    public static string DeckEmptyLater => Series.InputMap.Fill(Get("DeckEmptyLater"));
+
+    /// No cards in this deck yet. {key:new} makes one, or ask the agent in a session to lay out ...
+    public static string DeckEmptyDeck => Series.InputMap.Fill(Get("DeckEmptyDeck"));
+
+    /// No closed cards yet. A card comes here with {key:done} once its checklist is closed.
+    public static string DeckEmptyDone => Series.InputMap.Fill(Get("DeckEmptyDone"));
+
+    /// Nothing for today. Drag a card from Tomorrow or This week, or open a deck: its queue is i...
+    public static string PlanEmptyToday => Get("PlanEmptyToday");
+
+    /// Nothing for this week. Drag a card here, or take one from Later in its deck.
+    public static string PlanEmptyWeek => Get("PlanEmptyWeek");
+
+    /// The week starts clean. What was not done last week went first into Later of its deck: {0}.
+    public static string PlanWeekCarried => Get("PlanWeekCarried");
+
+    /// No releases this month. Drag one here from Next or Later.
+    public static string PlanEmptyThisMonth => Get("PlanEmptyThisMonth");
+
+    /// Nothing for next month. Drag a release here.
+    public static string PlanEmptyNextMonth => Get("PlanEmptyNextMonth");
+
+    /// No plans further out. {key:newRelease} makes a new release.
+    public static string PlanEmptyLaterMonths => Series.InputMap.Fill(Get("PlanEmptyLaterMonths"));
 
     /// goal · {0}
     public static string PlanGoalMeta => Get("PlanGoalMeta");
@@ -3467,9 +3486,6 @@ public static class Strings
     /// archive
     public static string KeysArchive => Get("KeysArchive");
 
-    /// Status
-    public static string OfficePropStatus => Get("OfficePropStatus");
-
     /// Type
     public static string OfficePropType => Get("OfficePropType");
 
@@ -3487,6 +3503,9 @@ public static class Strings
 
     /// new
     public static string KeysNew => Get("KeysNew");
+
+    /// move
+    public static string KeysStep => Get("KeysStep");
 
     /// rename
     public static string KeysRename => Get("KeysRename");
@@ -3650,6 +3669,21 @@ public static class Strings
     /// Deck
     public static string DecksColumnDeck => Get("DecksColumnDeck");
 
+    /// today
+    public static string DecksColumnToday => Get("DecksColumnToday");
+
+    /// tmrw
+    public static string DecksColumnTomorrow => Get("DecksColumnTomorrow");
+
+    /// week
+    public static string DecksColumnWeek => Get("DecksColumnWeek");
+
+    /// later
+    public static string DecksColumnLater => Get("DecksColumnLater");
+
+    /// done
+    public static string DecksColumnDone => Get("DecksColumnDone");
+
     /// now
     public static string DecksColumnNow => Get("DecksColumnNow");
 
@@ -3743,9 +3777,6 @@ public static class Strings
     /// Archived
     public static string SearchRemoved => Get("SearchRemoved");
 
-    /// Column
-    public static string SearchColumn => Get("SearchColumn");
-
     /// Comments
     public static string SearchComments => Get("SearchComments");
 
@@ -3754,9 +3785,6 @@ public static class Strings
 
     /// Last comment · {0}
     public static string SearchLastComment => Get("SearchLastComment");
-
-    /// Status
-    public static string SearchStatus => Get("SearchStatus");
 
     /// later
     public static string SearchLater => Get("SearchLater");

@@ -4125,10 +4125,10 @@
     ]
   ],
   [
-    "OfficeLaterThisWeek",
+    "OfficeWeek",
     [
-      "Later this week",
-      "Позже на неделе"
+      "This week",
+      "На неделе"
     ]
   ],
   [
@@ -4181,20 +4181,6 @@
     ]
   ],
   [
-    "OfficeMust",
-    [
-      "must",
-      "обязательно"
-    ]
-  ],
-  [
-    "OfficeFocusEmpty",
-    [
-      "Empty.",
-      "Пусто."
-    ]
-  ],
-  [
     "OfficeNoRelease",
     [
       "No release",
@@ -4239,8 +4225,57 @@
   [
     "OfficeLater",
     [
+      "Later",
+      "Позже"
+    ]
+  ],
+  [
+    "OfficeDone",
+    [
+      "Done",
+      "Готово"
+    ]
+  ],
+  [
+    "OfficeWhenToday",
+    [
+      "today",
+      "сегодня"
+    ]
+  ],
+  [
+    "OfficeWhenTomorrow",
+    [
+      "tomorrow",
+      "завтра"
+    ]
+  ],
+  [
+    "OfficeWhenWeek",
+    [
+      "this week",
+      "на неделе"
+    ]
+  ],
+  [
+    "OfficeWhenLater",
+    [
       "later",
       "позже"
+    ]
+  ],
+  [
+    "OfficeWhenDone",
+    [
+      "done",
+      "готово"
+    ]
+  ],
+  [
+    "OfficeWhenDoneToday",
+    [
+      "done today",
+      "готово сегодня"
     ]
   ],
   [
@@ -4510,27 +4545,6 @@
     ]
   ],
   [
-    "OfficeColumnBacklog",
-    [
-      "Backlog",
-      "Бэклог"
-    ]
-  ],
-  [
-    "OfficeColumnTodo",
-    [
-      "To do",
-      "Сделать"
-    ]
-  ],
-  [
-    "OfficeColumnDone",
-    [
-      "Done",
-      "Готово"
-    ]
-  ],
-  [
     "OfficeNoGoal",
     [
       "No goal",
@@ -4594,13 +4608,6 @@
     ]
   ],
   [
-    "OfficeDoneNoFocus",
-    [
-      "The card is done, so it needs no date.",
-      "Карточка уже готова, срок ей не нужен."
-    ]
-  ],
-  [
     "OfficeUnread",
     [
       "Aiko could not read the Office files just now. Close what holds them and open the Office again.",
@@ -4622,55 +4629,6 @@
     ]
   ],
   [
-    "OfficeStatusBacklog",
-    [
-      "backlog",
-      "бэклог"
-    ]
-  ],
-  [
-    "OfficeStatusTodo",
-    [
-      "to do",
-      "сделать"
-    ]
-  ],
-  [
-    "OfficeStatusDone",
-    [
-      "done",
-      "готово"
-    ]
-  ],
-  [
-    "OfficeFocusNone",
-    [
-      "no date",
-      "без срока"
-    ]
-  ],
-  [
-    "OfficeFocusToday",
-    [
-      "today",
-      "сегодня"
-    ]
-  ],
-  [
-    "OfficeFocusTomorrow",
-    [
-      "tomorrow",
-      "завтра"
-    ]
-  ],
-  [
-    "OfficeFocusWeek",
-    [
-      "later this week",
-      "позже на неделе"
-    ]
-  ],
-  [
     "OfficeMenuToday",
     [
       "For today",
@@ -4682,13 +4640,6 @@
     [
       "For tomorrow",
       "На завтра"
-    ]
-  ],
-  [
-    "OfficeMenuWeek",
-    [
-      "Later this week",
-      "Позже на неделе"
     ]
   ],
   [
@@ -4876,8 +4827,8 @@
   [
     "OfficeCardUndoneTip",
     [
-      "Back to To do",
-      "Вернуть в «Сделать»"
+      "Back to Today",
+      "Вернуть в «Сегодня»"
     ]
   ],
   [
@@ -5119,6 +5070,20 @@
     ]
   ],
   [
+    "PlanMonthThis",
+    [
+      "This month · {0}",
+      "Этот месяц · {0}"
+    ]
+  ],
+  [
+    "PlanMonthNext",
+    [
+      "Next · {0}",
+      "Следующий · {0}"
+    ]
+  ],
+  [
     "PlanCountOf",
     [
       "{0} of {1}",
@@ -5126,24 +5091,87 @@
     ]
   ],
   [
-    "PlanEmptyDay",
+    "DeckEmptyToday",
     [
-      "Empty. Drag a card here.",
-      "Пусто. Перетащи сюда карточку."
+      "Nothing for today in this deck. Drag a card here, or pick one and press {key:step}.",
+      "На сегодня из колоды ничего. Перетащи сюда карточку или выбери её и нажми {key:step}."
     ]
   ],
   [
-    "PlanEmptyMonth",
+    "OfficeEmptyTomorrow",
     [
-      "Empty. Drag a release here.",
-      "Пусто. Перетащи сюда релиз."
+      "Nothing for tomorrow. Drag a card here.",
+      "На завтра ничего. Перетащи сюда карточку."
     ]
   ],
   [
-    "PlanEmptyColumn",
+    "DeckEmptyWeek",
     [
-      "Empty. Drag a row here from another column.",
-      "Пусто. Перетащи сюда строку из другой колонки."
+      "Nothing for this week. Drag a card here from Later.",
+      "На неделю ничего. Перетащи сюда карточку из «Позже»."
+    ]
+  ],
+  [
+    "DeckEmptyLater",
+    [
+      "The queue is empty. {key:new} makes a new card.",
+      "Очередь пуста. {key:new} — новая карточка."
+    ]
+  ],
+  [
+    "DeckEmptyDeck",
+    [
+      "No cards in this deck yet. {key:new} makes one, or ask the agent in a session to lay out the work.",
+      "В колоде пока нет карточек. {key:new} — новая карточка, или попроси агента в сессии разложить работу."
+    ]
+  ],
+  [
+    "DeckEmptyDone",
+    [
+      "No closed cards yet. A card comes here with {key:done} once its checklist is closed.",
+      "Закрытых карточек пока нет. Карточка приходит сюда по {key:done}, когда чек-лист закрыт."
+    ]
+  ],
+  [
+    "PlanEmptyToday",
+    [
+      "Nothing for today. Drag a card from Tomorrow or This week, or open a deck: its queue is in Later.",
+      "На сегодня ничего. Перетащи карточку из «Завтра» или «На неделе» или открой колоду: там очередь «Позже»."
+    ]
+  ],
+  [
+    "PlanEmptyWeek",
+    [
+      "Nothing for this week. Drag a card here, or take one from Later in its deck.",
+      "На неделю ничего. Перетащи сюда карточку или возьми её из «Позже» в колоде."
+    ]
+  ],
+  [
+    "PlanWeekCarried",
+    [
+      "The week starts clean. What was not done last week went first into Later of its deck: {0}.",
+      "Неделя началась с чистого листа. Незакрытое с прошлой недели — первым в «Позже» своих колод: {0}."
+    ]
+  ],
+  [
+    "PlanEmptyThisMonth",
+    [
+      "No releases this month. Drag one here from Next or Later.",
+      "На этот месяц релизов нет. Перетащи сюда релиз из «Следующий» или «Позже»."
+    ]
+  ],
+  [
+    "PlanEmptyNextMonth",
+    [
+      "Nothing for next month. Drag a release here.",
+      "На следующий месяц ничего. Перетащи сюда релиз."
+    ]
+  ],
+  [
+    "PlanEmptyLaterMonths",
+    [
+      "No plans further out. {key:newRelease} makes a new release.",
+      "Дальше планов нет. {key:newRelease} — новый релиз."
     ]
   ],
   [
@@ -5819,13 +5847,6 @@
     ]
   ],
   [
-    "OfficePropStatus",
-    [
-      "Status",
-      "Статус"
-    ]
-  ],
-  [
     "OfficePropType",
     [
       "Type",
@@ -5865,6 +5886,13 @@
     [
       "new",
       "новая"
+    ]
+  ],
+  [
+    "KeysStep",
+    [
+      "move",
+      "сдвинуть"
     ]
   ],
   [
@@ -6246,6 +6274,41 @@
     ]
   ],
   [
+    "DecksColumnToday",
+    [
+      "today",
+      "сег"
+    ]
+  ],
+  [
+    "DecksColumnTomorrow",
+    [
+      "tmrw",
+      "зав"
+    ]
+  ],
+  [
+    "DecksColumnWeek",
+    [
+      "week",
+      "нед"
+    ]
+  ],
+  [
+    "DecksColumnLater",
+    [
+      "later",
+      "позже"
+    ]
+  ],
+  [
+    "DecksColumnDone",
+    [
+      "done",
+      "готово"
+    ]
+  ],
+  [
     "DecksColumnNow",
     [
       "now",
@@ -6463,13 +6526,6 @@
     ]
   ],
   [
-    "SearchColumn",
-    [
-      "Column",
-      "Колонка"
-    ]
-  ],
-  [
     "SearchComments",
     [
       "Comments",
@@ -6488,13 +6544,6 @@
     [
       "Last comment · {0}",
       "Последний комментарий · {0}"
-    ]
-  ],
-  [
-    "SearchStatus",
-    [
-      "Status",
-      "Статус"
     ]
   ],
   [

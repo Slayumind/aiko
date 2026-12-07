@@ -128,18 +128,30 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
         return grid;
     }
 
-    /// The meta of a row: «обязательно» for a must card not done yet, nothing for another card, «N/M»
-    /// of the criteria of a release, «цель · N/M» of a goal.
+    /// The meta of a row: nothing for a card, «N/M» of the criteria of a release, «цель · N/M» of a
+    /// goal.
     public static string? Meta(PlanRow row, PlanScale scale)
     {
         if (scale == PlanScale.Day)
         {
-            return row.Must ? Strings.OfficeMust : null;
+            return null;
         }
 
         var count = Ratio(row);
         return row.Goal ? string.Format(CultureInfo.CurrentCulture, Strings.PlanGoalMeta, count) : count;
     }
+
+    /// Why a column of the Plan is empty and what to do (AIKO-623, D-588). An empty week right after
+    /// a new week says that its unfinished cards went first into Later.
+    public static string EmptyWords(PlanScale scale, int column, int carried) => (scale, column) switch
+    {
+        (PlanScale.Day, 0) => Strings.PlanEmptyToday,
+        (PlanScale.Day, 1) => Strings.OfficeEmptyTomorrow,
+        (PlanScale.Day, _) => carried > 0 ? string.Format(CultureInfo.CurrentCulture, Strings.PlanWeekCarried, carried) : Strings.PlanEmptyWeek,
+        (_, 0) => Strings.PlanEmptyThisMonth,
+        (_, 1) => Strings.PlanEmptyNextMonth,
+        _ => InputMap.Fill(Strings.PlanEmptyLaterMonths),
+    };
 
     /// The month of a release inside a line, as each language writes it: «декабрь», "December";
     /// «позже» for a release without a month.

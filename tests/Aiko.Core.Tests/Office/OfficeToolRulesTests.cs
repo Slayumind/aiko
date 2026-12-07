@@ -47,7 +47,7 @@ public class OfficeToolRulesTests
     public void The_day_plan_fits_the_sum_of_both_norms_minus_what_is_taken()
     {
         var home = Office("AIKO", 4) with { DailyNorm = 2 };
-        home = OfficeDay.SetFocus(home, 1, FocusList.Today, OfficeActor.Owner).Office;
+        home = OfficeCards.Move(home, 1, Horizon.Today, Now).Office;
         var work = Office("KL", 3) with { DailyNorm = 2 };
 
         var plan = OfficeDayPlan.Propose([new("home", home, true), new("work", work, false)], Monday);
@@ -58,34 +58,34 @@ public class OfficeToolRulesTests
     }
 
     [Fact]
-    public void The_day_plan_takes_later_this_week_first_then_releases_of_this_month_then_to_do()
+    public void The_day_plan_takes_the_week_first_then_releases_of_this_month_then_the_queue_of_Later()
     {
         var office = Office("AIKO", 4) with { DailyNorm = 9 };
         office = OfficeReleases.Add(office, "AIKO", "R", "", [], OfficeActor.Owner).Office;
         office = OfficeReleases.Plan(office, 1, RoadmapColumn.ThisMonth, Monday, OfficeActor.Owner).Office;
         office = OfficeCards.SetRelease(office, 3, 1, OfficeActor.Owner).Office;
-        office = OfficeDay.SetFocus(office, 4, FocusList.Week, OfficeActor.Owner).Office;
-        office = OfficeDay.SetFocus(office, 2, FocusList.Tomorrow, OfficeActor.Owner).Office;
+        office = OfficeCards.Move(office, 4, Horizon.Week, Now).Office;
+        office = OfficeCards.Move(office, 2, Horizon.Tomorrow, Now).Office;
 
         var plan = OfficeDayPlan.Propose([new("home", office, true)], Monday);
 
         Assert.Equal([4, 3, 1], plan.Picks.Select(p => p.Card.Number));
-        Assert.Equal([DayPlanReason.LaterThisWeek, DayPlanReason.ReleaseThisMonth, DayPlanReason.ToDo], plan.Picks.Select(p => p.Reason));
+        Assert.Equal([DayPlanReason.Week, DayPlanReason.ReleaseThisMonth, DayPlanReason.Later], plan.Picks.Select(p => p.Reason));
     }
 
     [Fact]
-    public void The_day_plan_leaves_out_blocked_done_and_backlog_cards_and_a_full_day()
+    public void The_day_plan_leaves_out_blocked_done_and_tomorrow_cards_and_a_full_day()
     {
         var office = Office("AIKO", 3);
-        office = OfficeCards.Add(office, "AIKO", "Waiting", Now, OfficeActor.Owner).Office;
+        office = OfficeCards.Add(office, "AIKO", "Waiting", Now, OfficeActor.Owner, when: Horizon.Tomorrow).Office;
         office = OfficeCards.Block(office, 4, [1]).Office;
         office = OfficeCards.Done(office, 2, Now).Office;
-        office = OfficeCards.Place(office, 3, CardStatus.Backlog, Now, OfficeActor.Owner).Office;
+        office = OfficeCards.Move(office, 3, Horizon.Tomorrow, Now).Office;
 
         Assert.Empty(OfficeDayPlan.Propose([new("home", office, true)], Monday).Picks);
 
         var full = Office("AIKO", 2) with { DailyNorm = 1 };
-        full = OfficeDay.SetFocus(full, 1, FocusList.Today, OfficeActor.Owner).Office;
+        full = OfficeCards.Move(full, 1, Horizon.Today, Now).Office;
         var plan = OfficeDayPlan.Propose([new("home", full, true)], Monday);
         Assert.Equal(0, plan.Free);
         Assert.Empty(plan.Picks);
@@ -117,13 +117,13 @@ public class OfficeToolRulesTests
         Assert.Equal(2, OfficeSessions.NextCard(office, 1, "s", skip: 1)!.Number);
     }
 
-    /// A deck with this many cards in To do, each with a closed checklist.
+    /// A deck with this many cards in Later, each with a closed checklist.
     private static OfficeData Office(string deck, int cards)
     {
         var office = OfficeData.Empty with { Decks = [new OfficeDeck { Code = deck, Name = deck }] };
         for (var i = 1; i <= cards; i++)
         {
-            office = OfficeCards.Add(office, deck, "Card " + i, Now, OfficeActor.Owner, "- [x] Item", status: CardStatus.Todo).Office;
+            office = OfficeCards.Add(office, deck, "Card " + i, Now, OfficeActor.Owner, "- [x] Item").Office;
         }
 
         return office;

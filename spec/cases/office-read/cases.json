@@ -1,5 +1,5 @@
 {
-  "comment": "How office.json reads on both platforms: a key that is null or missing reads as the default of the model (the icon modules, the colour muted, an empty description and goal, the author owner), and a daily norm of 0 or less reads as 5 (D-491). Windows gives the defaults after the read (OfficeFile.WithDefaults), the Mac in its decoder. None of these files is spoiled.",
+  "comment": "How office.json reads on both platforms: a key that is null or missing reads as the default of the model (the icon modules, the colour muted, an empty description and goal, the author owner), and a daily norm of 0 or less reads as 5 (D-491). Windows gives the defaults after the read (OfficeFile.WithDefaults), the Mac in its decoder. None of these files is spoiled. migrate: a file of schema 1 (a status, a focus with a must mark, a place in the column) turned into schema 2 (D-588) before it is read: a card in focus keeps its day and its order there; Backlog and To do without a day go to Later, To do first, each in its old place; a done card stays done with its order in Today, so a card done today keeps its place there; the must mark and the keys status, focus and position are gone. cards gives when and order of each card; a file already of schema 2, or a card that has its when, stays as it is.",
   "cases": [
     {
       "name": "every key as written",
@@ -44,6 +44,56 @@
       "cardDescription": "x",
       "author": "x",
       "goal": "x"
+    }
+  ],
+  "migrate": [
+    {
+      "name": "every kind of card of schema 1",
+      "json": "{\"schema\":1,\"decks\":[{\"code\":\"AIKO\",\"name\":\"Aiko\"}],\"cards\":[{\"number\":1,\"title\":\"T\",\"created\":\"2026-11-23T10:00:00+01:00\",\"deck\":\"AIKO\",\"status\":\"Backlog\",\"position\":1},{\"number\":2,\"title\":\"T\",\"created\":\"2026-11-23T10:00:00+01:00\",\"deck\":\"AIKO\",\"status\":\"Todo\",\"position\":5},{\"number\":3,\"title\":\"T\",\"created\":\"2026-11-23T10:00:00+01:00\",\"deck\":\"AIKO\",\"status\":\"Todo\",\"position\":2,\"focus\":{\"list\":\"Today\",\"order\":1,\"must\":true}},{\"number\":4,\"title\":\"T\",\"created\":\"2026-11-23T10:00:00+01:00\",\"deck\":\"AIKO\",\"status\":\"Done\",\"position\":9,\"focus\":{\"list\":\"Today\",\"order\":0},\"doneAt\":\"2026-11-23T09:00:00+01:00\"},{\"number\":5,\"title\":\"T\",\"created\":\"2026-11-23T10:00:00+01:00\",\"deck\":\"AIKO\",\"status\":\"Done\",\"position\":3},{\"number\":6,\"title\":\"T\",\"created\":\"2026-11-23T10:00:00+01:00\",\"deck\":\"AIKO\",\"status\":\"Backlog\",\"position\":0},{\"number\":7,\"title\":\"T\",\"created\":\"2026-11-23T10:00:00+01:00\",\"deck\":\"AIKO\",\"status\":\"Todo\",\"position\":1,\"focus\":{\"list\":\"Week\",\"order\":2}},{\"number\":8,\"title\":\"T\",\"created\":\"2026-11-23T10:00:00+01:00\",\"status\":\"Todo\",\"position\":0}]}",
+      "cards": {
+        "1": [
+          "Later",
+          3
+        ],
+        "2": [
+          "Later",
+          1
+        ],
+        "3": [
+          "Today",
+          1
+        ],
+        "4": [
+          "Done",
+          0
+        ],
+        "5": [
+          "Done",
+          3
+        ],
+        "6": [
+          "Later",
+          2
+        ],
+        "7": [
+          "Week",
+          2
+        ],
+        "8": [
+          "Later",
+          0
+        ]
+      }
+    },
+    {
+      "name": "a file of schema 2 stays as it is",
+      "json": "{\"schema\":2,\"decks\":[{\"code\":\"AIKO\",\"name\":\"Aiko\"}],\"cards\":[{\"number\":1,\"title\":\"T\",\"created\":\"2026-11-23T10:00:00+01:00\",\"deck\":\"AIKO\",\"when\":\"Week\",\"order\":3}]}",
+      "cards": {
+        "1": [
+          "Week",
+          3
+        ]
+      }
     }
   ]
 }

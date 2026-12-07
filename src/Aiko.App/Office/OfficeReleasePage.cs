@@ -330,13 +330,14 @@ sealed class OfficeReleasePage : OfficeDocumentPage
 
         var cards = office.Cards
             .Where(c => c.Release == release.Number)
-            .OrderBy(c => c.Status switch { CardStatus.Todo => 0, CardStatus.Backlog => 1, _ => 2 })
-            .ThenBy(c => c.Position)
+            .OrderBy(c => c.When)
+            .ThenBy(c => c.Order)
+            .ThenBy(c => c.Number)
             .ToList();
         Fill(_cardsHead, cards.Count == 0 ? null : CardsHead(release, cards));
         foreach (var card in cards)
         {
-            var line = DocumentParts.Ticked(card.Status == CardStatus.Done, card.Title, "Muted", () => Scene.OpenCard(Store, card.Number));
+            var line = DocumentParts.Ticked(card.Done, card.Title, "Muted", () => Scene.OpenCard(Store, card.Number));
             if (_cards.Children.Count > 0)
             {
                 line.Margin = new Thickness(0, 3, 0, 0);
@@ -350,7 +351,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
     private FrameworkElement CardsHead(OfficeRelease release, IReadOnlyList<OfficeCard> cards)
     {
         var head = new StackPanel { Orientation = Orientation.Horizontal };
-        head.Children.Add(DocumentParts.Head(Strings.OfficePropCards, string.Format(CultureInfo.InvariantCulture, Strings.OfficeOf, cards.Count(c => c.Status == CardStatus.Done), cards.Count)));
+        head.Children.Add(DocumentParts.Head(Strings.OfficePropCards, string.Format(CultureInfo.InvariantCulture, Strings.OfficeOf, cards.Count(c => c.Done), cards.Count)));
         if (!release.Shipped)
         {
             var today = DocumentParts.Link(Strings.OfficeAllToday, "QuietText", FocusToday);
@@ -365,11 +366,11 @@ sealed class OfficeReleasePage : OfficeDocumentPage
     {
         if (_release is { Shipped: false } release)
         {
-            Change(o => OfficeDay.FocusRelease(o, release.Number, FocusList.Today, OfficeActor.Owner));
+            Change(o => OfficeDay.MoveRelease(o, release.Number, Horizon.Today, OfficeStore.Now));
         }
     }
 
-    /// «[ ] Новая карточка в релизе»: Enter makes the card in the backlog of the deck, in this
+    /// «[ ] Новая карточка в релизе»: Enter makes the card in Later of the deck, in this
     /// release.
     private FrameworkElement NewCardRow()
     {

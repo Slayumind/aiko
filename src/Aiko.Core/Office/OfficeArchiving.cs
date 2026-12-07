@@ -20,15 +20,15 @@ public static class OfficeArchiving
         var archived = new List<OfficeCard>();
         foreach (var number in numbers.Distinct())
         {
-            archived.Add(office.FindCard(number)! with { ArchivedAt = now, Focus = null });
+            archived.Add(office.FindCard(number)! with { ArchivedAt = now });
             office = OfficeCards.Without(office, number);
         }
 
         return new OfficeBookResult(new OfficeBook(office, book.Archive with { Cards = [.. book.Archive.Cards, .. archived] }));
     }
 
-    /// Brings a card back to the column of its deck it stood in before the archive (D-555). A done
-    /// card with open checklist items is not done, so it comes back to To do (D-480). A deck or a release that is gone leaves the
+    /// Brings a card back to the horizon it stood in before the archive (D-555), at its end. A done
+    /// card with open checklist items is not done, so it comes back to Later (D-480). A deck or a release that is gone leaves the
     /// card in the inbox or without a release. A move that stopped halfway can leave the card in
     /// both files (ArchiveFirst): then the card of the Office stays as it is and the archive only
     /// lets its copy go, so the Office never holds one number twice.
@@ -48,15 +48,15 @@ public static class OfficeArchiving
 
         var deck = office.FindDeck(card.Deck)?.Code;
         var release = card.Release is { } r && office.FindRelease(r) is { } found && found.Deck == deck ? card.Release : null;
-        var status = card.Status == CardStatus.Done && Checklist.Open(card.Description) > 0 ? CardStatus.Todo : card.Status;
+        var when = card.Done && Checklist.Open(card.Description) > 0 ? Horizon.Later : card.When;
         var back = card with
         {
             ArchivedAt = null,
             Deck = deck,
             Release = release,
-            Status = status,
-            DoneAt = status == CardStatus.Done ? card.DoneAt ?? card.ArchivedAt : null,
-            Position = OfficeCards.EndOf(office, deck, status),
+            When = when,
+            DoneAt = when == Horizon.Done ? card.DoneAt ?? card.ArchivedAt : null,
+            Order = OfficeDay.End(office, when),
         };
         return new OfficeBookResult(new OfficeBook(office with { Cards = [.. office.Cards, back] }, left));
     }

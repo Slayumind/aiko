@@ -21,7 +21,7 @@ sealed class OfficeDecksView : OfficeView
     /// counts, the bar and the words of «сейчас».
     private const double Edge = 24;
     private const double NameWidth = 180;
-    private const double CountWidth = 50;
+    private const double CountWidth = 46;
     private const double BarWidth = 100;
     private const double CellGap = 10;
 
@@ -147,18 +147,21 @@ sealed class OfficeDecksView : OfficeView
         return line;
     }
 
-    /// «Колода | бэклог сделать готово | сейчас» in their own row, a hairline from edge to edge
-    /// under it.
+    /// «Колода | сег зав нед позже готово | сейчас» in their own row, a hairline from edge to edge
+    /// under it: the five places of the row (D-588).
     private static FrameworkElement Heads()
     {
         var row = Table();
         row.Margin = new Thickness(Edge, 0, Edge, 16);
         Put(row, 0, PlanLook.Small(Strings.DecksColumnDeck, "QuietText"));
-        Put(row, 1, Centered(PlanLook.Small(Strings.OfficeStatusBacklog, "QuietText")));
-        Put(row, 2, Centered(PlanLook.Small(Strings.OfficeStatusTodo, "QuietText")));
-        Put(row, 3, Centered(PlanLook.Small(Strings.OfficeStatusDone, "QuietText")));
+        string[] heads = [Strings.DecksColumnToday, Strings.DecksColumnTomorrow, Strings.DecksColumnWeek, Strings.DecksColumnLater, Strings.DecksColumnDone];
+        for (var at = 0; at < heads.Length; at++)
+        {
+            Put(row, at + 1, Centered(PlanLook.Small(heads[at], "QuietText")));
+        }
+
         var now = PlanLook.Small(Strings.DecksColumnNow, "QuietText");
-        Put(row, 4, now);
+        Put(row, 6, now);
         Grid.SetColumnSpan(now, 3);
         var block = new DockPanel();
         var rule = new Rule();
@@ -198,7 +201,8 @@ sealed class OfficeDecksView : OfficeView
         return rows;
     }
 
-    /// One deck: icon and name, the three counts, the bar and the words of «сейчас». Selected, the
+    /// One deck: icon and name, the five counts of the row (a zero is a quiet dot), the bar and the
+    /// words of «сейчас». Selected, the
     /// name is in brackets; the other decks fade to BarTrack.
     private Grid Row(DeckLine line)
     {
@@ -224,18 +228,18 @@ sealed class OfficeDecksView : OfficeView
         name.TextTrimming = TextTrimming.CharacterEllipsis;
         deck.Children.Add(name);
         Put(row, 0, deck);
-        string[] counts = [Count(line.Backlog), Count(line.Todo), Count(line.Done)];
-        for (var at = 0; at < counts.Length; at++)
+        for (var at = 0; at < line.Counts.Count; at++)
         {
-            Put(row, at + 1, Centered(PlanLook.Small(counts[at], lit ? "Muted" : "BarTrack")));
+            var count = line.Counts[at];
+            Put(row, at + 1, Centered(PlanLook.Small(count == 0 ? "·" : Count(count), lit && count > 0 ? "Muted" : "BarTrack")));
         }
 
         if (line.Now is { } now)
         {
             var bar = new FlatBar { Height = 8, Background = Tokens.Brush("Background"), VerticalAlignment = VerticalAlignment.Center };
             bar.Show(FlatBar.From(line.Bar, _ => OfficeLook.DeckBrush(line.Deck.Color), _ => lit));
-            Put(row, 4, bar);
-            Put(row, 5, Now(line, now, lit));
+            Put(row, 6, bar);
+            Put(row, 7, Now(line, now, lit));
         }
 
         row.ToolTip = line.Deck.Name;
@@ -277,7 +281,7 @@ sealed class OfficeDecksView : OfficeView
     private static Grid Table()
     {
         var grid = new Grid();
-        double[] widths = [NameWidth, CountWidth, CountWidth, CountWidth, BarWidth, 0];
+        double[] widths = [NameWidth, CountWidth, CountWidth, CountWidth, CountWidth, CountWidth, BarWidth, 0];
         for (var at = 0; at < widths.Length; at++)
         {
             if (at > 0)

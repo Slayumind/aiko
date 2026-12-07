@@ -12,6 +12,9 @@ public enum DocumentAction
     /// Selects the neighbour row of the screen: the screen does it, not the page (D-585).
     Neighbor,
 
+    /// One step of the card or release along its row: the screen does it, as for a neighbour (D-588).
+    Step,
+
     /// Opens the field of a new comment.
     Comment,
 
@@ -63,9 +66,10 @@ public sealed record ReleaseWindowState(int Criteria, int Open, bool Shipped, bo
 /// spec/cases/document-keys.
 public static class DocumentKeys
 {
-    /// "Ctrl+Enter to session", "↑↓ card", done, "C comment", "E edit", "A archive", "Del delete",
-    /// "Esc clear" (mock-go). A done card goes back ("D not done"); its checklist stays as it was
-    /// done. Done waits for the whole checklist and says how many items are open.
+    /// "Ctrl+Enter to session", "↑↓ card", "Shift+←→ move", done, "C comment", "E edit",
+    /// "A archive", "Del delete", "Esc clear" (mock-go, D-588). A done card goes back ("D not done")
+    /// and takes no step; its checklist stays as it was done. Done waits for the whole checklist and
+    /// says how many items are open.
     public static IReadOnlyList<DocumentKey> Card(CardWindowState card)
     {
         if (card.Deleting)
@@ -74,6 +78,11 @@ public static class DocumentKeys
         }
 
         var keys = new List<DocumentKey> { SessionKey(card.InSession), NeighborKey(Strings.KeysCard) };
+        if (!card.Done)
+        {
+            keys.Add(StepKey);
+        }
+
         keys.Add(card.Done
             ? new(new KeyPair(InputMap.Key(InputAction.Done), Strings.KeysUndone), DocumentAction.Undone)
             : new(Waiting(InputMap.Key(InputAction.Done), Strings.KeysDone, card.Open), DocumentAction.Done));
@@ -85,8 +94,8 @@ public static class DocumentKeys
         return keys;
     }
 
-    /// "Ctrl+Enter to session", "↑↓ release", ship, "E edit", "Del delete", "Esc clear". Ship
-    /// waits for every criterion (D-515); a shipped release only opens its deck.
+    /// "Ctrl+Enter to session", "↑↓ release", "Shift+←→ move", ship, "E edit", "Del delete",
+    /// "Esc clear". Ship waits for every criterion (D-515); a shipped release only opens its deck.
     public static IReadOnlyList<DocumentKey> Release(ReleaseWindowState release)
     {
         if (release.Deleting)
@@ -99,7 +108,7 @@ public static class DocumentKeys
             return [new(new KeyPair(InputMap.Key(InputAction.Open), Strings.KeysDeck), DocumentAction.Deck), CloseKey];
         }
 
-        var keys = new List<DocumentKey> { SessionKey(release.InSession), NeighborKey(release.Goal ? Strings.KeysGoal : Strings.KeysRelease) };
+        var keys = new List<DocumentKey> { SessionKey(release.InSession), NeighborKey(release.Goal ? Strings.KeysGoal : Strings.KeysRelease), StepKey };
         keys.Add(new(Waiting(InputMap.Key(InputAction.Ship), release.Goal ? Strings.KeysReach : Strings.KeysShip, release.Open), DocumentAction.Ship));
         keys.Add(EditKey);
         keys.Add(new(KeyPairs.Delete, DocumentAction.Delete));
@@ -146,6 +155,9 @@ public static class DocumentKeys
 
     /// "↑↓ card": the neighbour row of the screen, the same key as on the screen without a selection.
     private static DocumentKey NeighborKey(string row) => new(InputMap.Pair(InputAction.Pick, row), DocumentAction.Neighbor);
+
+    /// "Shift+←→ move": one step along the row of horizons or of months (D-588).
+    private static DocumentKey StepKey => new(InputMap.Pair(InputAction.Step, Strings.KeysStep), DocumentAction.Step);
 
     private static DocumentKey ArchiveKey => new(new KeyPair(InputMap.Key(InputAction.Archive), Strings.KeysArchive), DocumentAction.Archive);
 

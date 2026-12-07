@@ -8,9 +8,9 @@
   ],
   "delete": {
     "cards": [
-      { "number": 1, "release": 7 },
-      { "number": 2, "release": 7 },
-      { "number": 3, "release": 8 }
+      { "number": 1, "release": 7, "when": "Later", "order": 0 },
+      { "number": 2, "release": 7, "when": "Later", "order": 1 },
+      { "number": 3, "release": 8, "when": "Later", "order": 2 }
     ],
     "sessions": [
       { "session": "a", "release": 7, "card": null },
@@ -209,15 +209,7 @@
           }
         ],
         "cards": [
-          {
-            "number": 5,
-            "deck": "SP",
-            "title": "Waits for the API",
-            "type": "Blocker",
-            "status": "Todo",
-            "release": 1,
-            "criterion": 2
-          }
+          { "number": 5, "deck": "SP", "title": "Waits for the API", "type": "Blocker", "release": 1, "criterion": 2, "when": "Later", "order": 0 }
         ],
         "releases": [
           {
@@ -262,15 +254,7 @@
           }
         ],
         "cards": [
-          {
-            "number": 5,
-            "deck": "SP",
-            "title": "Waits for the API",
-            "type": "Blocker",
-            "status": "Todo",
-            "release": 1,
-            "criterion": 2
-          }
+          { "number": 5, "deck": "SP", "title": "Waits for the API", "type": "Blocker", "release": 1, "criterion": 2, "when": "Later", "order": 0 }
         ],
         "releases": [
           {
@@ -329,15 +313,7 @@
           }
         ],
         "cards": [
-          {
-            "number": 5,
-            "deck": "SP",
-            "title": "Waits for the API",
-            "type": "Blocker",
-            "status": "Done",
-            "release": 1,
-            "criterion": 2
-          }
+          { "number": 5, "deck": "SP", "title": "Waits for the API", "type": "Blocker", "release": 1, "criterion": 2, "when": "Done", "order": 0 }
         ],
         "releases": [
           {

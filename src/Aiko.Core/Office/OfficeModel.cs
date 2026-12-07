@@ -2,16 +2,20 @@ using System.Text.Json.Serialization;
 
 namespace Aiko.Core.Office;
 
-/// The status of a card: the three columns of a deck.
-[JsonConverter(typeof(JsonStringEnumConverter<CardStatus>))]
-public enum CardStatus
+/// When a card is done (D-575, D-588): one row from a promise to an intent, and done at its end.
+/// Today is a promise (work goes), Tomorrow a forecast, Week an intent for the end of the week,
+/// Later the queue of the deck, where the order is the priority.
+[JsonConverter(typeof(JsonStringEnumConverter<Horizon>))]
+public enum Horizon
 {
-    Backlog,
-    Todo,
+    Today,
+    Tomorrow,
+    Week,
+    Later,
     Done,
 }
 
-/// What kind of work a card is. A type is not a status: a blocker is still in some column.
+/// What kind of work a card is. A type is not a horizon: a blocker still stands in some column.
 [JsonConverter(typeof(JsonStringEnumConverter<CardType>))]
 public enum CardType
 {
@@ -38,17 +42,6 @@ public enum CardRepeat
     None,
     Daily,
     Weekly,
-}
-
-/// The three columns of focus: a promise, a forecast and an intent without a day (D-492).
-[JsonConverter(typeof(JsonStringEnumConverter<FocusList>))]
-public enum FocusList
-{
-    Today,
-    Tomorrow,
-
-    /// "Later this week": the order is the priority.
-    Week,
 }
 
 /// Who asks for a change. The agent may not change a release or delete anything without the
@@ -93,17 +86,6 @@ public sealed record OfficeComment
     public required string Body { get; init; }
 }
 
-/// Where a card stands in focus. Order is the place in its list.
-public sealed record CardFocus
-{
-    public required FocusList List { get; init; }
-
-    /// Only the owner sets it. A must card stays in Today until it is done (D-484).
-    public bool Must { get; init; }
-
-    public int Order { get; init; }
-}
-
 public sealed record OfficeCard
 {
     public required int Number { get; init; }
@@ -116,7 +98,7 @@ public sealed record OfficeCard
     /// Markdown. Lines "- [ ]" and "- [x]" are the checklist.
     public string Description { get; init; } = "";
 
-    public CardStatus Status { get; init; } = CardStatus.Backlog;
+    public Horizon When { get; init; } = Horizon.Later;
 
     public CardType Type { get; init; } = CardType.Task;
 
@@ -132,10 +114,9 @@ public sealed record OfficeCard
     /// When a repeating card comes back. Set when it is done or skipped.
     public DateOnly? RepeatsOn { get; init; }
 
-    public CardFocus? Focus { get; init; }
-
-    /// The place in its column. Smaller is higher.
-    public double Position { get; init; }
+    /// The place in its horizon, in the whole environment: smaller is higher. A deck shows its own
+    /// cards in this order.
+    public double Order { get; init; }
 
     /// The cards this blocker blocks.
     public IReadOnlyList<int> Blocks { get; init; } = [];
@@ -148,6 +129,9 @@ public sealed record OfficeCard
 
     /// Set only in the archive file.
     public DateTimeOffset? ArchivedAt { get; init; }
+
+    [JsonIgnore]
+    public bool Done => When == Horizon.Done;
 }
 
 public sealed record ReleaseCriterion
@@ -225,7 +209,9 @@ public sealed record SessionLink
 /// The Office of one environment, as it lies in office.json.
 public sealed record OfficeData
 {
-    public const int CurrentSchema = 1;
+    /// 2: one horizon instead of a status and a focus (D-588). A file of schema 1 is turned into
+    /// it on read (OfficeMigration).
+    public const int CurrentSchema = 2;
 
     public const int DefaultDailyNorm = 5;
 
@@ -250,6 +236,11 @@ public sealed record OfficeData
     /// How many cards a day holds in this environment (D-491).
     public int DailyNorm { get; init; } = DefaultDailyNorm;
 
+    /// How many open cards of the week the last new week sent first into Later (D-588): the empty
+    /// week of the Plan says so until the next new week. Not written while it is 0.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int Carried { get; init; }
+
     public IReadOnlyList<SessionLink> Sessions { get; init; } = [];
 
     public OfficeDeck? FindDeck(string? code) =>
@@ -267,7 +258,7 @@ public sealed record OfficeData
 /// The archive of one environment, a file of its own beside the Office (D-487).
 public sealed record OfficeArchive
 {
-    public const int CurrentSchema = 1;
+    public const int CurrentSchema = OfficeData.CurrentSchema;
 
     public static readonly OfficeArchive Empty = new();
 

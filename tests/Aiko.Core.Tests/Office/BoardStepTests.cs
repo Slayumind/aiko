@@ -47,9 +47,9 @@ public class BoardStepTests
         {
           "decks": [{ "code": "AIKO", "name": "Aiko" }],
           "cards": [
-            { "number": 1, "deck": "AIKO", "status": "Todo", "position": 1, "release": 7, "focus": { "list": "Today", "order": 0 } },
-            { "number": 2, "deck": "AIKO", "status": "Todo", "position": 2, "focus": { "list": "Today", "order": 1 } },
-            { "number": 3, "deck": "AIKO", "status": "Done", "position": 3, "focus": { "list": "Tomorrow", "order": 0 } }
+            { "number": 1, "deck": "AIKO", "release": 7, "when": "Today", "order": 0 },
+            { "number": 2, "deck": "AIKO", "when": "Today", "order": 1 },
+            { "number": 3, "deck": "AIKO", "when": "Tomorrow", "order": 0 }
           ],
           "releases": [{ "number": 7, "deck": "AIKO", "name": "Nori", "criteria": [] }]
         }

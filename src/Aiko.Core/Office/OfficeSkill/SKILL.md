@@ -5,8 +5,8 @@ description: Work with the Office of Aiko, every environment at once - decks, ca
 
 # Office
 
-The Office holds the work of the owner and the agent: decks of cards, the cards for today,
-tomorrow and later this week, and the releases of each deck. Both of you read and change the same files, so the Office is the one place
+The Office holds the work of the owner and the agent: decks of cards, each card on one row from
+today to later, and the releases of each deck. Both of you read and change the same files, so the Office is the one place
 for a plan. The tools hold the rules (who may do what, "done" only with a closed checklist); this
 skill teaches how to write and how to keep the context small.
 
@@ -21,9 +21,11 @@ skill teaches how to write and how to keep the context small.
   A new card only on the owner's word. Close more than you open: the owner should see the work
   move, not the list grow.
 
-- **A day is a date, not a mode.** A card is for today, for tomorrow or for later this week, or
-  it has no date. The tools still call this focus (`office_focus`, `office_focus_set`). A card for
-  today that is not done stays for today the next day.
+- **Plans are intents, not dates.** A card has one field, when, on one row: today (a promise, work
+  goes), tomorrow (a forecast), week (an intent: what we end the week with), later (the queue of the
+  deck, the order is the priority), done. `office_move` moves cards along it. A card for today that
+  is not done stays for today the next day; what is not done of the week goes first in later on
+  Monday. A release has the same row by months: this month, next month, later, shipped.
 
 ## 2. Take only the context you need
 
@@ -32,7 +34,7 @@ only when you need it.
 
 1. At the start of a session the Office asks: work from the Office, or something new? From the
    Office, read what is for today (`office_focus`) and the deck of the folder (`office_decks` marks it).
-2. Read lists short (`office_list` with `deck`, `release`, `focus` or `query`), then open only the
+2. Read lists short (`office_list` with `deck`, `release`, `when` or `query`), then open only the
    cards you work on (`office_show` with their references). Do not show whole decks.
 3. Follow links on demand: the blockers of a card, its release (`office_release`), the decisions it
    names (search DECISIONS for the number). Leave the rest closed.
@@ -96,8 +98,9 @@ Sprites", "Spring Cleaning". No product before a colon: the deck already names t
 card with no near plan is deleted on the owner's word; it goes to the archive only when it holds the
 owner's thoughts.
 
-**Focus follows the talk.** "Today we work on X" asks to put X in focus for today: do it and say so
-in one line. Plan the whole day (`office_plan_day`) only when asked.
+**The row follows the talk.** "Today we work on X" asks to put X into today: do it and say so in
+one line. A session that takes a card puts it into today; when today is already full, the tool
+refuses and you ask the owner first. Plan the whole day (`office_plan_day`) only when asked.
 
 **A deck description** — up to 2000 characters. The first paragraph is for a person, in the owner's
 voice: what the project is and why it matters to them. After an empty line, for the agent: where the
@@ -117,10 +120,10 @@ its own.
 1. Start with a review: the cards in work with their checklists and last comments, and the open
    criteria (`office_release`). Offer two or three ways to go on, your recommendation first, and
    wait for the owner's choice. Then link the session (`office_session_link`).
-2. Take the card the owner chose, or the next in order (`office_session_next`): cards for today
-   first, then the columns. "Take another one" takes another one.
+2. Take the card the owner chose, or the next in order (`office_session_next`): in the order
+   of the row, nearest first. "Take another one" takes another one.
 3. Tick a checklist line when its result is checked, not when the code is written. Mark the card
-   done (`office_status`) only with the checklist closed; the tool refuses otherwise.
+   done (`office_move` with `when: done`) only with the checklist closed; the tool refuses otherwise.
 4. **Hand over** before `/clear` or when you leave a card unfinished: a comment on the card with
    what is done, where to start, decisions by number and files by path. Give links, not copies
    of their content. The next session starts by reading that comment.
@@ -129,12 +132,11 @@ its own.
 
 ## 5. What is the owner's
 
-You may, without asking: add cards, edit their text, tick lines, mark a card done, comment, put a
-card on a day, tick a criterion after your check. Only on the owner's words in this conversation,
+You may, without asking: add cards, edit their text, tick lines, mark a card done, comment, move a
+card along the row, tick a criterion after your check. Only on the owner's words in this conversation,
 with `ownerAsked: true`: a new deck and a change of a deck (`office_deck_add`, `office_deck_edit`),
 the goal, criteria and cards of a release, a new release, its month on the roadmap, archive and
-delete, the plan of the day. Only the owner, in the window: ship a release,
-mark a card "must".
+delete, the plan of the day. Only the owner, in the window: ship a release.
 
 When a decision or a set of questions blocks work, it is a blocker card linked to the cards it
 blocks: set the link with `office_block`, take it off with `office_unblock`. A thing decided against is not a card: it is a line in the project's DECISIONS.

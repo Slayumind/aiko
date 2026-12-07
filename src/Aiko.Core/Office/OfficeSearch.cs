@@ -35,7 +35,7 @@ public sealed record SearchKey(SearchGroup Group, string Environment, string Id)
 
 /// One row of the search. Title is cut at the matches, so they can be drawn brighter. Sign is the
 /// state left of the title; a release has Count there instead, its criteria as «0/6». Deck is the
-/// code of the deck, Folder the folder of a conversation, Status the column of a card, Month the
+/// code of the deck, Folder the folder of a conversation, Horizon where a card stands in the row, Month the
 /// month of a release. When is the date at the right.
 public sealed record SearchItem(
     SearchKey Key,
@@ -44,7 +44,7 @@ public sealed record SearchItem(
     string? Count,
     string? Deck,
     string? Folder,
-    CardStatus? Status,
+    Horizon? Horizon,
     DateOnly? Month,
     DateTimeOffset? When)
 {
@@ -167,11 +167,11 @@ public static class SearchFinding
         return new SearchItem(
             new SearchKey(group, source.Environment, Id(card.Number)),
             title ?? Plain(card.Title),
-            StateSigns.OfWork(card.Status == CardStatus.Done, blocked, group == SearchGroup.Cards ? OfficeSessions.SignOf(source.Office, WorkKind.Card, card.Number, source.Sessions) : null),
+            StateSigns.OfWork(card.Done, blocked, group == SearchGroup.Cards ? OfficeSessions.SignOf(source.Office, WorkKind.Card, card.Number, source.Sessions) : null),
             null,
             card.Deck,
             null,
-            card.Status,
+            card.When,
             null,
             when);
     }

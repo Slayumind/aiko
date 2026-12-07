@@ -109,6 +109,30 @@ public class OfficeCaseTests
         }
     }
 
+    /// A file of schema 1 reads as schema 2, without a loss (D-588); spec/cases/office-read, migrate.
+    [Fact]
+    public void An_old_file_turns_into_horizons_without_a_loss()
+    {
+        foreach (var row in SpecCases.Json("office-read").GetProperty("migrate").EnumerateArray())
+        {
+            var name = row.GetProperty("name").GetString()!;
+            var read = OfficeFile.ReadOffice(row.GetProperty("json").GetString());
+            Assert.False(read.Spoiled, name);
+            foreach (var expected in row.GetProperty("cards").EnumerateObject())
+            {
+                var card = read.Value.FindCard(int.Parse(expected.Name, System.Globalization.CultureInfo.InvariantCulture))!;
+                Assert.True(
+                    (expected.Value[0].GetString(), expected.Value[1].GetDouble()) == (card.When.ToString(), card.Order),
+                    $"{name}: card {card.Number} is {card.When} {card.Order}");
+            }
+
+            var written = OfficeFile.Write(read.Value);
+            Assert.DoesNotContain("\"status\"", written);
+            Assert.DoesNotContain("\"focus\"", written);
+            Assert.Contains($"\"schema\": {OfficeData.CurrentSchema}", written);
+        }
+    }
+
     [Fact]
     public void A_change_writes_the_same_files_the_same_way()
     {

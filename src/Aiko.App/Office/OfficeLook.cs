@@ -142,19 +142,24 @@ static class OfficeLook
         _ => Mono(TypeWord(type), "QuietText"),
     };
 
-    public static string ColumnName(CardStatus status) => status switch
+    /// The name of a place of the row as the head of a column: «Сегодня» … «Готово» (D-588).
+    public static string WhenName(Horizon when) => when switch
     {
-        CardStatus.Backlog => Strings.OfficeColumnBacklog,
-        CardStatus.Todo => Strings.OfficeColumnTodo,
-        _ => Strings.OfficeColumnDone,
+        Horizon.Today => Strings.OfficeToday,
+        Horizon.Tomorrow => Strings.OfficeTomorrow,
+        Horizon.Week => Strings.OfficeWeek,
+        Horizon.Later => Strings.OfficeLater,
+        _ => Strings.OfficeDone,
     };
 
-    /// The status as a word of a choice: lower case.
-    public static string StatusWord(CardStatus status) => status switch
+    /// The place of the row as a word of a line or a choice: lower case.
+    public static string WhenWord(Horizon when) => when switch
     {
-        CardStatus.Backlog => Strings.OfficeStatusBacklog,
-        CardStatus.Todo => Strings.OfficeStatusTodo,
-        _ => Strings.OfficeStatusDone,
+        Horizon.Today => Strings.OfficeWhenToday,
+        Horizon.Tomorrow => Strings.OfficeWhenTomorrow,
+        Horizon.Week => Strings.OfficeWhenWeek,
+        Horizon.Later => Strings.OfficeWhenLater,
+        _ => Strings.OfficeWhenDone,
     };
 
     public static string TypeWord(CardType type) => type switch
@@ -163,14 +168,6 @@ static class OfficeLook
         CardType.Idea => Strings.OfficeTypeIdea,
         CardType.Blocker => Strings.OfficeTypeBlocker,
         _ => Strings.OfficeTypeTask,
-    };
-
-    public static string FocusWord(FocusList? list) => list switch
-    {
-        FocusList.Today => Strings.OfficeFocusToday,
-        FocusList.Tomorrow => Strings.OfficeFocusTomorrow,
-        FocusList.Week => Strings.OfficeFocusWeek,
-        _ => Strings.OfficeFocusNone,
     };
 
     public static string RepeatWord(CardRepeat repeat) => repeat switch
@@ -190,7 +187,6 @@ static class OfficeLook
         OfficeRefusal.OpenCriteria => string.Format(Culture, goal ? Strings.OfficeReachRefused : Strings.OfficeShipRefused, result.Count),
         OfficeRefusal.Shipped => goal ? Strings.OfficeReachedNoChange : Strings.OfficeShippedNoChange,
         OfficeRefusal.HeldCriterion => Strings.OfficeCriterionHeld,
-        OfficeRefusal.DoneCard => Strings.OfficeDoneNoFocus,
         OfficeRefusal.NotFound => Strings.OfficeGone,
         _ => null,
     };

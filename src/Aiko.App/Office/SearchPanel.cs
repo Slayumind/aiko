@@ -96,7 +96,7 @@ sealed class SearchPanel(SearchLook look, IReadOnlyList<OfficeStore> stores)
             yield break;
         }
 
-        var column = SearchLook.ColumnName(card.Status);
+        var column = OfficeLook.WhenName(card.When);
         yield return Group(card.Deck, look.DeckName(card.Deck) + " · " + column);
         yield return Title(card.Title);
         var time = returned.At.ToLocalTime().ToString("t", OfficeLook.Culture);
@@ -121,7 +121,7 @@ sealed class SearchPanel(SearchLook look, IReadOnlyList<OfficeStore> stores)
             yield return Pair(Strings.SearchRemoved, SearchLook.Day(at));
         }
 
-        yield return Pair(Strings.SearchColumn, SearchLook.ColumnName(card.Status));
+        yield return Pair(Strings.OfficePropWhen, OfficeLook.WhenWord(card.When));
         yield return Pair(Strings.SearchComments, card.Comments.Count.ToString(CultureInfo.CurrentCulture));
         if (strip is not null)
         {
@@ -246,8 +246,8 @@ sealed class SearchPanel(SearchLook look, IReadOnlyList<OfficeStore> stores)
         string[] words =
         [
             .. Enum.GetValues<SearchGroup>().Select(SearchLook.GroupName),
-            Strings.SearchRemoved, Strings.SearchColumn, Strings.SearchComments, Strings.PlanCriteria,
-            Strings.PlanCards, Strings.SearchLast, Strings.SearchState, Strings.SearchStatus,
+            Strings.SearchRemoved, Strings.OfficePropWhen, Strings.SearchComments, Strings.PlanCriteria,
+            Strings.PlanCards, Strings.SearchLast, Strings.SearchState,
         ];
         var typeface = new Typeface(Tokens.Mono, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
         var size = Tokens.Get<double>("TextBody");

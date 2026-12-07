@@ -8,9 +8,9 @@
           { "code": "SP", "name": "Small Projects" }
         ],
         "cards": [
-          { "number": 1, "deck": "SP", "title": "Build the Nori model", "status": "Backlog", "created": "2026-11-25T10:00:00+01:00" },
-          { "number": 2, "deck": "SP", "title": "Render poses", "status": "Done", "description": "- [x] Nori in five poses", "created": "2026-11-20T10:00:00+01:00", "doneAt": "2026-12-01T10:00:00+01:00" },
-          { "number": 3, "deck": "SP", "title": "Pick the light", "status": "Todo", "blocks": [1], "created": "2026-11-28T10:00:00+01:00" }
+          { "number": 1, "deck": "SP", "title": "Build the Nori model", "created": "2026-11-25T10:00:00+01:00", "when": "Later", "order": 1 },
+          { "number": 2, "deck": "SP", "title": "Render poses", "description": "- [x] Nori in five poses", "created": "2026-11-20T10:00:00+01:00", "doneAt": "2026-12-01T10:00:00+01:00", "when": "Done", "order": 0 },
+          { "number": 3, "deck": "SP", "title": "Pick the light", "blocks": [1], "created": "2026-11-28T10:00:00+01:00", "when": "Later", "order": 0 }
         ],
         "releases": [
           { "number": 7, "deck": "SP", "name": "Character Sheet", "goal": "Agents render Nori in any pose.", "month": "2026-12", "criteria": [ { "id": 1, "text": "a", "done": true }, { "id": 2, "text": "b" } ] }
@@ -30,8 +30,8 @@
         ]
       },
       "archive": [
-        { "number": 394, "deck": "GPA", "title": "Old Nori sketch", "status": "Todo", "archivedAt": "2026-11-25T10:46:57+01:00" },
-        { "number": 390, "deck": "GPA", "title": "Notes", "status": "Done", "release": 4, "archivedAt": "2026-11-26T10:00:00+01:00" }
+        { "number": 394, "deck": "GPA", "title": "Old Nori sketch", "archivedAt": "2026-11-25T10:46:57+01:00", "when": "Later", "order": 0 },
+        { "number": 390, "deck": "GPA", "title": "Notes", "release": 4, "archivedAt": "2026-11-26T10:00:00+01:00", "when": "Done", "order": 0 }
       ]
     }
   ],

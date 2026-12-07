@@ -66,6 +66,9 @@ abstract class OfficeDocumentPage : Grid
     /// ↑ (−1) or ↓ (+1): the screen selects the neighbour row, and the page of it takes the panel.
     public event Action<int>? Stepped;
 
+    /// Shift+← (−1) or Shift+→ (+1): the screen moves the card or release along its row (D-588).
+    public event Action<int>? Moved;
+
     /// The pairs of the page for the keys line of the screen, each with what it does.
     public IReadOnlyList<KeyAction> KeyActions =>
         [.. Keys().Select(key => new KeyAction(key.Pair, () => Press(key), key.Pair.Holds ? () => _strip?.Release() : null))];
@@ -109,10 +112,14 @@ abstract class OfficeDocumentPage : Grid
             return false;
         }
 
-        // ↑↓ repeat as a list does; a held key of another pair does nothing twice.
+        // ↑↓ and Shift+←→ repeat as a list does; a held key of another pair does nothing twice.
         if (action == DocumentAction.Neighbor)
         {
             Stepped?.Invoke(InputKeys.Step(key));
+        }
+        else if (action == DocumentAction.Step)
+        {
+            Moved?.Invoke(InputKeys.Turn(key));
         }
         else if (!repeat || action == DocumentAction.DeleteForever)
         {
@@ -234,6 +241,9 @@ abstract class OfficeDocumentPage : Grid
                 break;
             case DocumentAction.Neighbor:
                 Stepped?.Invoke(1);
+                break;
+            case DocumentAction.Step:
+                Moved?.Invoke(1);
                 break;
             default:
                 Do(action);

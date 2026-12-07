@@ -1,8 +1,8 @@
 {
-  "comment": "Sessions of the terminal that work on a release or a card (D-497, D-509, D-548): a link through a card, another card of the same release, the next card for the agent (focus first, then To do, then Backlog, each in its order, never a card another session holds; skip leaves out one card), the link that follows the work (follow: a change in the checklist of an open card of the release makes it the card of now, unless another session holds it), and the links of closed sessions. sessions lists every link after the change, each with the keys given; next is the number of the next card or null. Each case is an Office as office.json writes it (a card without created or title gets a fixed one), one change (do), and what must follow: the refusal or null, and for each card named in cards the keys it has after the change, as office.json writes them (null: the key is not there). now is 2026-11-24T10:00:00+01:00 unless do gives it. holder: the open session that works on a card or a release (one place for Ctrl+Enter and the sign of a row); open lists the sessions still open, holder is the session or null. A card has the open session that holds it; a release the first of its open sessions by since.",
+  "comment": "Sessions of the terminal that work on a release or a card (D-497, D-509, D-548): a link through a card, another card of the same release, the next card for the agent (in the order of the row, nearest first, each horizon in its order, never a card another session holds; skip leaves out one card), the link that follows the work (follow: a change in the checklist of an open card of the release makes it the card of now, unless another session holds it), and the links of closed sessions. sessions lists every link after the change, each with the keys given; next is the number of the next card or null. Each case is an Office as office.json writes it (a card without created or title gets a fixed one), one change (do), and what must follow: the refusal or null, and for each card named in cards the keys it has after the change, as office.json writes them (null: the key is not there). now is 2026-11-24T10:00:00+01:00 unless do gives it. holder: the open session that works on a card or a release (one place for Ctrl+Enter and the sign of a row); open lists the sessions still open, holder is the session or null. A card has the open session that holds it; a release the first of its open sessions by since.",
   "cases": [
     {
-      "name": "a card links the session to its release and becomes the card of now",
+      "name": "a card links the session to its release, becomes the card of now and comes into Today (D-588)",
       "office": {
         "decks": [
           {
@@ -14,52 +14,44 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Backlog",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 2
           },
           {
             "number": 2,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 2,
-            "focus": {
-              "list": "Week",
-              "order": 0
-            }
+            "when": "Week",
+            "order": 0
           },
           {
             "number": 3,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 0
           },
           {
             "number": 4,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 3,
-            "focus": {
-              "list": "Today",
-              "order": 0
-            }
+            "when": "Today",
+            "order": 0
           },
           {
             "number": 5,
             "deck": "AIKO",
-            "status": "Done",
             "release": 1,
-            "position": 4
+            "when": "Done",
+            "order": 4
           },
           {
             "number": 6,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 2,
-            "position": 5
+            "when": "Later",
+            "order": 1
           }
         ],
         "releases": [
@@ -104,7 +96,12 @@
           "release": 1,
           "card": 3
         }
-      ]
+      ],
+      "cards": {
+        "3": {
+          "when": "Today"
+        }
+      }
     },
     {
       "name": "a card another session works on is not taken",
@@ -119,52 +116,44 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Backlog",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 2
           },
           {
             "number": 2,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 2,
-            "focus": {
-              "list": "Week",
-              "order": 0
-            }
+            "when": "Week",
+            "order": 0
           },
           {
             "number": 3,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 0
           },
           {
             "number": 4,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 3,
-            "focus": {
-              "list": "Today",
-              "order": 0
-            }
+            "when": "Today",
+            "order": 0
           },
           {
             "number": 5,
             "deck": "AIKO",
-            "status": "Done",
             "release": 1,
-            "position": 4
+            "when": "Done",
+            "order": 4
           },
           {
             "number": 6,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 2,
-            "position": 5
+            "when": "Later",
+            "order": 1
           }
         ],
         "releases": [
@@ -197,7 +186,7 @@
       "refusal": "TakenBySession"
     },
     {
-      "name": "a session takes another card of its release",
+      "name": "a session takes another card of its release, and it comes into Today",
       "office": {
         "decks": [
           {
@@ -209,52 +198,44 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Backlog",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 2
           },
           {
             "number": 2,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 2,
-            "focus": {
-              "list": "Week",
-              "order": 0
-            }
+            "when": "Week",
+            "order": 0
           },
           {
             "number": 3,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 0
           },
           {
             "number": 4,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 3,
-            "focus": {
-              "list": "Today",
-              "order": 0
-            }
+            "when": "Today",
+            "order": 0
           },
           {
             "number": 5,
             "deck": "AIKO",
-            "status": "Done",
             "release": 1,
-            "position": 4
+            "when": "Done",
+            "order": 4
           },
           {
             "number": 6,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 2,
-            "position": 5
+            "when": "Later",
+            "order": 1
           }
         ],
         "releases": [
@@ -305,7 +286,12 @@
           "release": 1,
           "card": 1
         }
-      ]
+      ],
+      "cards": {
+        "1": {
+          "when": "Today"
+        }
+      }
     },
     {
       "name": "a card of another release is not taken",
@@ -320,52 +306,44 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Backlog",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 2
           },
           {
             "number": 2,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 2,
-            "focus": {
-              "list": "Week",
-              "order": 0
-            }
+            "when": "Week",
+            "order": 0
           },
           {
             "number": 3,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 0
           },
           {
             "number": 4,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 3,
-            "focus": {
-              "list": "Today",
-              "order": 0
-            }
+            "when": "Today",
+            "order": 0
           },
           {
             "number": 5,
             "deck": "AIKO",
-            "status": "Done",
             "release": 1,
-            "position": 4
+            "when": "Done",
+            "order": 4
           },
           {
             "number": 6,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 2,
-            "position": 5
+            "when": "Later",
+            "order": 1
           }
         ],
         "releases": [
@@ -398,7 +376,7 @@
       "refusal": "OtherDeck"
     },
     {
-      "name": "the next card is the one in focus, never one another session holds",
+      "name": "the next card is the nearest in the row, never one another session holds",
       "office": {
         "decks": [
           {
@@ -410,52 +388,44 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Backlog",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 2
           },
           {
             "number": 2,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 2,
-            "focus": {
-              "list": "Week",
-              "order": 0
-            }
+            "when": "Week",
+            "order": 0
           },
           {
             "number": 3,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 0
           },
           {
             "number": 4,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 3,
-            "focus": {
-              "list": "Today",
-              "order": 0
-            }
+            "when": "Today",
+            "order": 0
           },
           {
             "number": 5,
             "deck": "AIKO",
-            "status": "Done",
             "release": 1,
-            "position": 4
+            "when": "Done",
+            "order": 4
           },
           {
             "number": 6,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 2,
-            "position": 5
+            "when": "Later",
+            "order": 1
           }
         ],
         "releases": [
@@ -488,7 +458,7 @@
       "next": 2
     },
     {
-      "name": "without focus, To do comes before Backlog",
+      "name": "then Later in its order",
       "office": {
         "decks": [
           {
@@ -500,52 +470,44 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Backlog",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 2
           },
           {
             "number": 2,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 2,
-            "focus": {
-              "list": "Week",
-              "order": 0
-            }
+            "when": "Week",
+            "order": 0
           },
           {
             "number": 3,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 0
           },
           {
             "number": 4,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 3,
-            "focus": {
-              "list": "Today",
-              "order": 0
-            }
+            "when": "Today",
+            "order": 0
           },
           {
             "number": 5,
             "deck": "AIKO",
-            "status": "Done",
             "release": 1,
-            "position": 4
+            "when": "Done",
+            "order": 4
           },
           {
             "number": 6,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 2,
-            "position": 5
+            "when": "Later",
+            "order": 1
           }
         ],
         "releases": [
@@ -591,52 +553,44 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Backlog",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 2
           },
           {
             "number": 2,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 2,
-            "focus": {
-              "list": "Week",
-              "order": 0
-            }
+            "when": "Week",
+            "order": 0
           },
           {
             "number": 3,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 0
           },
           {
             "number": 4,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 3,
-            "focus": {
-              "list": "Today",
-              "order": 0
-            }
+            "when": "Today",
+            "order": 0
           },
           {
             "number": 5,
             "deck": "AIKO",
-            "status": "Done",
             "release": 1,
-            "position": 4
+            "when": "Done",
+            "order": 4
           },
           {
             "number": 6,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 2,
-            "position": 5
+            "when": "Later",
+            "order": 1
           }
         ],
         "releases": [
@@ -681,8 +635,9 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Done",
-            "release": 1
+            "release": 1,
+            "when": "Done",
+            "order": 0
           }
         ],
         "releases": [
@@ -767,37 +722,37 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 0
           },
           {
             "number": 2,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 2
+            "when": "Later",
+            "order": 1
           },
           {
             "number": 3,
             "deck": "AIKO",
-            "status": "Done",
             "release": 1,
-            "position": 3
+            "when": "Done",
+            "order": 3
           },
           {
             "number": 4,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 2,
-            "position": 4
+            "when": "Later",
+            "order": 2
           },
           {
             "number": 5,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 5
+            "when": "Later",
+            "order": 3
           }
         ],
         "releases": [
@@ -877,37 +832,37 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 0
           },
           {
             "number": 2,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 2
+            "when": "Later",
+            "order": 1
           },
           {
             "number": 3,
             "deck": "AIKO",
-            "status": "Done",
             "release": 1,
-            "position": 3
+            "when": "Done",
+            "order": 3
           },
           {
             "number": 4,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 2,
-            "position": 4
+            "when": "Later",
+            "order": 2
           },
           {
             "number": 5,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 5
+            "when": "Later",
+            "order": 3
           }
         ],
         "releases": [
@@ -987,37 +942,37 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 0
           },
           {
             "number": 2,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 2
+            "when": "Later",
+            "order": 1
           },
           {
             "number": 3,
             "deck": "AIKO",
-            "status": "Done",
             "release": 1,
-            "position": 3
+            "when": "Done",
+            "order": 3
           },
           {
             "number": 4,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 2,
-            "position": 4
+            "when": "Later",
+            "order": 2
           },
           {
             "number": 5,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 5
+            "when": "Later",
+            "order": 3
           }
         ],
         "releases": [
@@ -1097,37 +1052,37 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 0
           },
           {
             "number": 2,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 2
+            "when": "Later",
+            "order": 1
           },
           {
             "number": 3,
             "deck": "AIKO",
-            "status": "Done",
             "release": 1,
-            "position": 3
+            "when": "Done",
+            "order": 3
           },
           {
             "number": 4,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 2,
-            "position": 4
+            "when": "Later",
+            "order": 2
           },
           {
             "number": 5,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 5
+            "when": "Later",
+            "order": 3
           }
         ],
         "releases": [
@@ -1207,37 +1162,37 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 0
           },
           {
             "number": 2,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 2
+            "when": "Later",
+            "order": 1
           },
           {
             "number": 3,
             "deck": "AIKO",
-            "status": "Done",
             "release": 1,
-            "position": 3
+            "when": "Done",
+            "order": 3
           },
           {
             "number": 4,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 2,
-            "position": 4
+            "when": "Later",
+            "order": 2
           },
           {
             "number": 5,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 5
+            "when": "Later",
+            "order": 3
           }
         ],
         "releases": [
@@ -1317,37 +1272,37 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 0
           },
           {
             "number": 2,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 2
+            "when": "Later",
+            "order": 1
           },
           {
             "number": 3,
             "deck": "AIKO",
-            "status": "Done",
             "release": 1,
-            "position": 3
+            "when": "Done",
+            "order": 3
           },
           {
             "number": 4,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 2,
-            "position": 4
+            "when": "Later",
+            "order": 2
           },
           {
             "number": 5,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 5
+            "when": "Later",
+            "order": 3
           }
         ],
         "releases": [
@@ -1427,22 +1382,22 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 0
           },
           {
             "number": 2,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 2
+            "when": "Later",
+            "order": 1
           },
           {
             "number": 3,
             "deck": "AIKO",
-            "status": "Todo",
-            "position": 3
+            "when": "Later",
+            "order": 2
           }
         ],
         "releases": [
@@ -1499,22 +1454,22 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 0
           },
           {
             "number": 2,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 2
+            "when": "Later",
+            "order": 1
           },
           {
             "number": 3,
             "deck": "AIKO",
-            "status": "Todo",
-            "position": 3
+            "when": "Later",
+            "order": 2
           }
         ],
         "releases": [
@@ -1571,22 +1526,22 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 0
           },
           {
             "number": 2,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 2
+            "when": "Later",
+            "order": 1
           },
           {
             "number": 3,
             "deck": "AIKO",
-            "status": "Todo",
-            "position": 3
+            "when": "Later",
+            "order": 2
           }
         ],
         "releases": [
@@ -1643,22 +1598,22 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 0
           },
           {
             "number": 2,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 2
+            "when": "Later",
+            "order": 1
           },
           {
             "number": 3,
             "deck": "AIKO",
-            "status": "Todo",
-            "position": 3
+            "when": "Later",
+            "order": 2
           }
         ],
         "releases": [
@@ -1715,22 +1670,22 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 0
           },
           {
             "number": 2,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 2
+            "when": "Later",
+            "order": 1
           },
           {
             "number": 3,
             "deck": "AIKO",
-            "status": "Todo",
-            "position": 3
+            "when": "Later",
+            "order": 2
           }
         ],
         "releases": [
@@ -1786,15 +1741,15 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 0
           },
           {
             "number": 2,
             "deck": "AIKO",
-            "status": "Todo",
-            "position": 2
+            "when": "Later",
+            "order": 1
           }
         ],
         "releases": [
@@ -1843,15 +1798,15 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 0
           },
           {
             "number": 2,
             "deck": "AIKO",
-            "status": "Todo",
-            "position": 2
+            "when": "Later",
+            "order": 1
           }
         ],
         "releases": [

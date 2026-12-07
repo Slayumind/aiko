@@ -17,7 +17,8 @@ public enum WorkKind
 public static class OfficeSessions
 {
     /// Links the session to the release of this card, or to the card itself when it has no release.
-    /// The card becomes the one the session works on now.
+    /// The card becomes the one the session works on now, and work on it goes today: it comes last
+    /// into Today (D-588). The agent tool asks the owner first when Today is full.
     public static OfficeResult LinkToCard(OfficeData office, string session, int number, DateTimeOffset now)
     {
         if (office.FindCard(number) is not { Deck: { } deck } card)
@@ -30,16 +31,24 @@ public static class OfficeSessions
             return OfficeResult.Refused(office, OfficeRefusal.TakenBySession);
         }
 
-        return Put(office, new SessionLink { Session = session, Deck = deck, Release = card.Release, Card = number, Since = now });
+        return Put(IntoToday(office, number, now), new SessionLink { Session = session, Deck = deck, Release = card.Release, Card = number, Since = now });
     }
+
+    /// Whether linking this card would put one more card into Today: it is open and not there yet.
+    public static bool ComesIntoToday(OfficeData office, int number) =>
+        office.FindCard(number) is { Done: false, When: not Horizon.Today };
+
+    private static OfficeData IntoToday(OfficeData office, int number, DateTimeOffset now) =>
+        ComesIntoToday(office, number) ? OfficeCards.Move(office, number, Horizon.Today, now).Office : office;
 
     public static OfficeResult LinkToRelease(OfficeData office, string session, int release, DateTimeOffset now) =>
         office.FindRelease(release) is not { } found
             ? OfficeResult.Refused(office, OfficeRefusal.NotFound)
             : Put(office, new SessionLink { Session = session, Deck = found.Deck, Release = release, Since = now });
 
-    /// The session takes another card of its release to work on now.
-    public static OfficeResult Take(OfficeData office, string session, int number)
+    /// The session takes another card of its release to work on now; it comes into Today, as on a
+    /// link (D-588).
+    public static OfficeResult Take(OfficeData office, string session, int number, DateTimeOffset now)
     {
         if (Of(office, session) is not { } link || office.FindCard(number) is not { } card)
         {
@@ -53,7 +62,7 @@ public static class OfficeSessions
 
         return link.Release is { } release && card.Release != release
             ? OfficeResult.Refused(office, OfficeRefusal.OtherDeck)
-            : Put(office, link with { Card = number });
+            : Put(IntoToday(office, number, now), link with { Card = number });
     }
 
     /// The link follows the work (D-548): a change in the checklist of an open card of the session's
@@ -64,7 +73,7 @@ public static class OfficeSessions
     public static OfficeData Follow(OfficeData office, string session, int number)
     {
         if (Of(office, session) is not { Release: { } release } link
-            || office.FindCard(number) is not { Status: not CardStatus.Done } card
+            || office.FindCard(number) is not { Done: false } card
             || card.Release != release
             || HolderOf(office, number) is { } holder && holder.Session != session)
         {
@@ -103,18 +112,16 @@ public static class OfficeSessions
     private static bool OnRelease(OfficeData office, SessionLink link, int release) =>
         link.Release == release || (link.Card is { } card && office.FindCard(card)?.Release == release);
 
-    /// The next card of a release for the agent: first the ones in focus, then in the order of the
-    /// columns, and never one another session works on (D-497). Skip leaves out one card: on "take
+    /// The next card of a release for the agent: in the order of the row, nearest first, and never
+    /// one another session works on (D-497). Skip leaves out one card: on "take
     /// another one" the agent does not get the card it works on now.
     public static OfficeCard? NextCard(OfficeData office, int release, string session, int? skip = null) =>
         office.Cards
-            .Where(c => c.Release == release && c.Status != CardStatus.Done && c.Number != skip)
+            .Where(c => c.Release == release && !c.Done && c.Number != skip)
             .Where(c => HolderOf(office, c.Number) is not { } holder || holder.Session == session)
-            .OrderBy(c => c.Focus is null ? 1 : 0)
-            .ThenBy(c => c.Focus?.List ?? FocusList.Week)
-            .ThenBy(c => c.Focus?.Order ?? 0)
-            .ThenBy(c => c.Status == CardStatus.Todo ? 0 : 1)
-            .ThenBy(c => c.Position)
+            .OrderBy(c => c.When)
+            .ThenBy(c => c.Order)
+            .ThenBy(c => c.Number)
             .FirstOrDefault();
 
     /// What the terminal of a session says on the right of its top line (D-497, D-498, D-530): the

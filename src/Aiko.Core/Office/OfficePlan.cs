@@ -26,7 +26,7 @@ public sealed record PlanRow(
     PlanKey Key,
     string Deck,
     int Column,
-    int Order,
+    double Order,
     string Title,
     StateSign? Sign,
     int Ticked,
@@ -35,9 +35,6 @@ public sealed record PlanRow(
     PlanKey? Release)
 {
     public bool Done => Sign == StateSign.Done;
-
-    /// A card the owner marked «обязательно» for today that is not done yet (D-484).
-    public bool Must { get; init; }
 }
 
 /// The rows of one deck in one column.
@@ -67,14 +64,14 @@ public sealed record PlanBoard(PlanScale Scale, IReadOnlyList<PlanColumn> Column
     public PlanRow? Find(PlanKey key) => Rows.FirstOrDefault(row => row.Key == key);
 }
 
-/// The Plan (D-549): in the day scale the cards of all environments for today, tomorrow and later
-/// this week; in the month scale the releases and goals for this month, the next one and later. A
+/// The Plan (D-549): in the day scale the cards of all environments for today, tomorrow and the
+/// week, the near part of the row (D-588); in the month scale the releases and goals for this month, the next one and later. A
 /// release not shipped in its month stands in this month without a mark (D-551). Rows are grouped
 /// by deck, in one order for the whole scale: the biggest deck first, «Другое» last. Over today and
 /// tomorrow stands the norm of the day of all environments (D-491). Cases: spec/cases/office-plan.
 public static class OfficePlan
 {
-    public static readonly FocusList[] Days = [FocusList.Today, FocusList.Tomorrow, FocusList.Week];
+    public static readonly Horizon[] Days = OfficeDay.Near;
 
     public static readonly RoadmapColumn[] Months = [RoadmapColumn.ThisMonth, RoadmapColumn.NextMonth, RoadmapColumn.Later];
 
@@ -84,22 +81,43 @@ public static class OfficePlan
         var decks = DeckOrder(rows);
         var norm = offices.Sum(o => o.Office.DailyNorm);
         var columns = Enumerable.Range(0, Days.Length)
-            .Select(index => Column(rows, decks, scale, index, scale == PlanScale.Day && Days[index] != FocusList.Week ? norm : null))
+            .Select(index => Column(rows, decks, scale, index, scale == PlanScale.Day && Days[index] != Horizon.Week ? norm : null))
             .ToList();
         return new PlanBoard(scale, columns, decks, norm);
     }
 
-    /// On Sunday the week is over: «later this week» stands only while it still holds a card. It is
+    /// On Sunday the week is over: «На неделе» stands only while it still holds a card. It is
     /// the last column, so the numbers of the others stay as they are (D-567).
     public static bool Hides(PlanScale scale, PlanColumn column, DateOnly today) =>
-        scale == PlanScale.Day && Days[column.Index] == FocusList.Week && today.DayOfWeek == DayOfWeek.Sunday && column.Count == 0;
+        scale == PlanScale.Day && Days[column.Index] == Horizon.Week && today.DayOfWeek == DayOfWeek.Sunday && column.Count == 0;
 
-    /// A row dragged into a column: a card goes to that day of focus, a release to that month,
-    /// above the row before or at the end. The owner moves them.
-    public static OfficeResult Move(OfficeData office, PlanScale scale, int number, int column, DateOnly today, int? before = null) =>
+    /// A row dragged into a column: a card goes to that horizon, a release to that month, above the
+    /// row before or at the end. The owner moves them.
+    public static OfficeResult Move(OfficeData office, PlanScale scale, int number, int column, DateTimeOffset now, int? before = null) =>
         scale == PlanScale.Day
-            ? OfficeDay.SetFocus(office, number, Days[column], OfficeActor.Owner, before)
-            : OfficeReleases.Plan(office, number, Months[column], today, OfficeActor.Owner, before);
+            ? OfficeCards.Move(office, number, Days[column], now, before)
+            : OfficeReleases.Plan(office, number, Months[column], DateOnly.FromDateTime(now.DateTime), OfficeActor.Owner, before);
+
+    /// Shift+←→ on the Plan (D-588): a card one step along the row, so past Week it leaves the Plan
+    /// for Later; a release one column of the roadmap. The owner moves them.
+    public static OfficeResult Step(OfficeData office, PlanScale scale, int number, int direction, DateTimeOffset now)
+    {
+        if (scale == PlanScale.Day)
+        {
+            return OfficeDay.Step(office, number, direction, now);
+        }
+
+        var today = DateOnly.FromDateTime(now.DateTime);
+        if (office.FindRelease(number) is not { } release)
+        {
+            return OfficeResult.Refused(office, OfficeRefusal.NotFound);
+        }
+
+        var at = Array.IndexOf(Months, OfficeReleases.ColumnOf(release, today)) + Math.Sign(direction);
+        return release.Shipped || at < 0 || at >= Months.Length
+            ? OfficeResult.Refused(office, OfficeRefusal.Edge)
+            : OfficeReleases.Plan(office, number, Months[at], today, OfficeActor.Owner);
+    }
 
     /// The row a dragged one lands above, in the numbers of its own environment: the first row of
     /// the same environment at or after the row it was let go before. Null is the end.
@@ -155,16 +173,13 @@ public static class OfficePlan
                 new PlanKey(source.Environment, card.Number),
                 card.Deck ?? "",
                 column,
-                card.Focus!.Order,
+                card.Order,
                 card.Title,
-                StateSigns.OfWork(card.Status == CardStatus.Done, blocked, OfficeSessions.SignOf(office, WorkKind.Card, card.Number, source.Sessions)),
+                StateSigns.OfWork(card.Done, blocked, OfficeSessions.SignOf(office, WorkKind.Card, card.Number, source.Sessions)),
                 checklist.Count(item => item.Done),
                 checklist.Count,
                 Goal: false,
-                release)
-            {
-                Must = card.Focus!.Must && card.Status != CardStatus.Done,
-            };
+                release);
         }));
     }
 
