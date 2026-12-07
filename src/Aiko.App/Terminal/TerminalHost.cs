@@ -32,6 +32,10 @@ sealed partial class TerminalHost
     /// Office. It goes to Claude Code once, at the first start.
     private readonly Dictionary<string, string> _firstPrompts = [];
 
+    /// The new sessions that start in the plan mode of Claude Code: a card or a release opened from
+    /// the Office (D-564).
+    private readonly HashSet<string> _planning = [];
+
     /// Sessions whose terminal did not start, with why and the code Windows gave (D-421).
     private readonly Dictionary<string, (StartProblem Problem, int Code)> _problems = [];
 
@@ -554,8 +558,9 @@ sealed partial class TerminalHost
     /// A new session in a folder, in the environment of the open tab, with no question.
     private void StartIn(string folder, SessionKind kind) => StartIn(folder, kind, "");
 
-    /// The same with a first message for Claude Code; empty for none.
-    private string? StartIn(string folder, SessionKind kind, string prompt)
+    /// The same with a first message for Claude Code; empty for none. planning: the session starts
+    /// in the plan mode, as a session of the Office does.
+    private string? StartIn(string folder, SessionKind kind, string prompt, bool planning = false)
     {
         if (Environment() is not { } environment)
         {
@@ -570,6 +575,11 @@ sealed partial class TerminalHost
         if (prompt.Length > 0)
         {
             _firstPrompts[id] = prompt;
+        }
+
+        if (planning)
+        {
+            _planning.Add(id);
         }
 
         Save();

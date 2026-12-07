@@ -440,7 +440,8 @@ public class SharedCaseTests
                 !row.TryGetProperty("onDisk", out var onDisk) || onDisk.GetBoolean(),
                 row.TryGetProperty("conversationId", out var conversation) ? conversation.GetString()! : "",
                 row.TryGetProperty("picturesFolder", out var pictures) ? pictures.GetString()! : "",
-                row.TryGetProperty("firstPrompt", out var prompt) ? prompt.GetString()! : "");
+                row.TryGetProperty("firstPrompt", out var prompt) ? prompt.GetString()! : "",
+                row.TryGetProperty("planning", out var planning) && planning.GetBoolean());
 
             var plan = ClaudeLaunchPlan.For(request, Strings(row.GetProperty("inherited")));
 

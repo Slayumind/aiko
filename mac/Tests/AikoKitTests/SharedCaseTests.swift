@@ -456,7 +456,8 @@ struct SharedCaseTests {
                 hooksFile: row["hooksFile"]?.stringValue ?? "",
                 onDisk: row["onDisk"]?.boolValue ?? true, conversationId: row["conversationId"]?.stringValue ?? "",
                 picturesFolder: row["picturesFolder"]?.stringValue ?? "",
-                firstPrompt: row["firstPrompt"]?.stringValue ?? "")
+                firstPrompt: row["firstPrompt"]?.stringValue ?? "",
+                planning: row["planning"]?.boolValue ?? false)
 
             let plan = ClaudeLaunchPlan.forRequest(platform, request, inheritedVariables: Self.strings(row["inherited"]))
             let name = row["name"]?.stringValue ?? ""
