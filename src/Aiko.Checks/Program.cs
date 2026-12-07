@@ -94,6 +94,14 @@ static class Program
             return;
         }
 
+        // The shared parts of the screens of the series on one sheet: --snapshot-series out.png
+        if (args is ["--snapshot-series", var seriesPath, ..])
+        {
+            _ = Tips.Install(new Application());
+            SeriesSheet.Write(seriesPath);
+            return;
+        }
+
         // Every part of the new look on one sheet: --snapshot-look out.png [100 | 115 | 130]
         if (args is ["--snapshot-look", var lookPath, ..])
         {
@@ -493,10 +501,11 @@ static class Program
             return;
         }
 
-        // The terminal window on made up sessions: --snapshot-terminal out.png [palette | folders | loader]
+        // The terminal window on made up sessions: --snapshot-terminal out.png [palette | folders | loader];
+        // a screen of the Office in the whole window: office:<page>[:deck] <office folder> [other office folder]
         if (args is ["--snapshot-terminal", var terminalPath, ..])
         {
-            TerminalSnapshot.Write(terminalPath, args.Length > 2 ? args[2] : null);
+            TerminalSnapshot.Write(terminalPath, args.Length > 2 ? args[2] : null, args[Math.Min(3, args.Length)..]);
             return;
         }
 

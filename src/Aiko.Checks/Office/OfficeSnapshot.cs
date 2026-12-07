@@ -12,14 +12,16 @@ namespace Aiko.Checks;
 
 /// --snapshot-office out.png <office folder> <page> [deck] [width] [height] [other office]: one screen of the Office
 /// drawn from the files of an Office folder, the way the window shows it. Nothing is written to the
-/// folder: the screen only reads. Pages: Decks, Deck, Today, Roadmap, Archive.
+/// folder: the screen only reads. Pages: Plan, Decks, Deck, Dashboard, Search. The same screens in the
+/// whole window, title bar included: --snapshot-terminal out.png office:<page>[:deck] <office folder>
+/// [other office folder] (TerminalSnapshot).
 static class OfficeSnapshot
 {
     public static int Run(string[] args)
     {
         if (args is not [_, var path, var folder, var pageName, ..] || !Enum.TryParse<OfficePage>(pageName, ignoreCase: true, out var page))
         {
-            Log.Write("--snapshot-office: out.png <office folder> <Decks | Deck | Today | Roadmap | Archive> [deck] [width] [height] [other office folder]");
+            Log.Write("--snapshot-office: out.png <office folder> <Plan | Decks | Deck | Dashboard | Search> [deck] [width] [height] [other office folder]");
             return 1;
         }
 
@@ -32,24 +34,10 @@ static class OfficeSnapshot
         // environments, as the window does (D-521), the first one named Aiko and the other Work. The
         // snapshot never reads the settings of this computer.
         var other = args.Length > 7 && args[7] != "-" ? args[7] : null;
-        OfficeTodayView.OtherOffices = _ => [];
-
-        // States of the archive for a picture: AIKO_TRY_SEARCH=<text> types into its search,
-        // AIKO_TRY_ASK=<card number> opens the delete dialog of that card.
-        OfficeArchiveView.TrySearch = Environment.GetEnvironmentVariable("AIKO_TRY_SEARCH");
-        OfficeArchiveView.TryAsk = int.TryParse(Environment.GetEnvironmentVariable("AIKO_TRY_ASK"), out var ask) ? ask : null;
+        OpenDoors();
 
         var watch = System.Diagnostics.Stopwatch.StartNew();
-        var environment = new AikoEnvironment(other is null ? "Snapshot" : "Aiko", ["snapshot"]) { OfficeFolder = folder };
-        List<OfficeStore> stores = [new OfficeStore(environment, Dispatcher.CurrentDispatcher)];
-        if (other is not null)
-        {
-            stores.Add(new OfficeStore(new AikoEnvironment("Work", ["snapshot-work"]) { OfficeFolder = other }, Dispatcher.CurrentDispatcher));
-        }
-
-        // A deck is looked up in every environment: its code is one in the whole Office (D-529).
-        var home = deck is null ? null : stores.FirstOrDefault(store => store.Office.FindDeck(deck) is not null)?.Environment.Name;
-        var scene = new OfficeScene(stores, new OfficePlace(page, deck, Environment: home));
+        var scene = Scene(folder, other, page, deck);
         var frame = new Border { Width = width, Height = height, Child = scene };
         frame.Measure(new Size(width, height));
         frame.Arrange(new Rect(0, 0, width, height));
@@ -99,6 +87,32 @@ static class OfficeSnapshot
         Snapshot.Write(frame, path, scale: 1);
         scene.Leave();
         return 0;
+    }
+
+    /// The states of the screens for a picture, from the AIKO_TRY_ variables: AIKO_TRY_SEARCH=<text>
+    /// types into the search of the archive, AIKO_TRY_ASK=<card number> opens its delete dialog. The
+    /// other Offices of Today are only the ones given.
+    public static void OpenDoors()
+    {
+        OfficeTodayView.OtherOffices = _ => [];
+        OfficeArchiveView.TrySearch = Environment.GetEnvironmentVariable("AIKO_TRY_SEARCH");
+        OfficeArchiveView.TryAsk = int.TryParse(Environment.GetEnvironmentVariable("AIKO_TRY_ASK"), out var ask) ? ask : null;
+    }
+
+    /// The scene of one or two Office folders at a page, as the window opens it. With the other
+    /// folder the first environment is named Aiko and the other Work, as on the mockups (D-521).
+    public static OfficeScene Scene(string folder, string? other, OfficePage page, string? deck)
+    {
+        var environment = new AikoEnvironment(other is null ? "Snapshot" : "Aiko", ["snapshot"]) { OfficeFolder = folder };
+        List<OfficeStore> stores = [new OfficeStore(environment, Dispatcher.CurrentDispatcher)];
+        if (other is not null)
+        {
+            stores.Add(new OfficeStore(new AikoEnvironment("Work", ["snapshot-work"]) { OfficeFolder = other }, Dispatcher.CurrentDispatcher));
+        }
+
+        // A deck is looked up in every environment: its code is one in the whole Office (D-529).
+        var home = deck is null ? null : stores.FirstOrDefault(store => store.Office.FindDeck(deck) is not null)?.Environment.Name;
+        return new OfficeScene(stores, new OfficePlace(page, deck, Environment: home));
     }
 
     /// The deck "+new" draws the register with the panel "New deck" open. "+new=Q" also types Q as

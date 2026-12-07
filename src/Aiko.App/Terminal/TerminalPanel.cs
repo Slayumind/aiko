@@ -50,9 +50,14 @@ sealed partial class TerminalPanel : UserControl
     private readonly Popup _palettePopup = new() { StaysOpen = false, AllowsTransparency = true, Placement = PlacementMode.Relative };
     private readonly Button _gear;
 
-    /// The magnifier left of the gear: the palette of conversations (D-421). It searches sessions,
-    /// so it stands only while the sessions are shown.
+    /// The magnifier left of the gear: the search of the title bar (D-555). It stands on every
+    /// screen and is lit while the search is open.
     private readonly Button _search;
+    private readonly Border _searchLit = new() { Background = Tokens.Brush("Raised"), Visibility = Visibility.Collapsed };
+    private readonly PixelMark _searchMark = Marks.Line("M4.5,0.5 A4,4 0 1 1 4.49,0.5 Z M7.6,7.6 L11,11");
+
+    /// The line of the magnifier as the hover drew it: it comes back when the search closes.
+    private readonly Brush _searchInk;
 
     /// The Office, while it is open, on the place of the list and the terminal, as the settings.
     private readonly ContentControl _officeHost = new() { Visibility = Visibility.Collapsed, Focusable = false, HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch };
@@ -159,7 +164,9 @@ sealed partial class TerminalPanel : UserControl
         // same thin one by its type.
         Resources[typeof(System.Windows.Controls.Primitives.ScrollBar)] = Resources["ThinScrollBar"];
 
-        _search = BarButton(Marks.Line("M4.5,0.5 A4,4 0 1 1 4.49,0.5 Z M7.6,7.6 L11,11"), Strings.TerminalFindConversation, () => PaletteAsked?.Invoke());
+        _search = BarButton(_searchMark, Strings.OfficeSearchTip, () => SearchAsked?.Invoke());
+        ((Grid)_search.Content).Children.Insert(0, _searchLit);
+        _searchInk = _searchMark.Stroke!;
         _gear = BarButton(GearIcon(), Strings.Settings, () => SettingsAsked?.Invoke());
         ((Grid)_gear.Content).Children.Insert(0, _gearLit);
         ((Grid)_gear.Content).Children.Add(_gearDot);
@@ -287,7 +294,7 @@ sealed partial class TerminalPanel : UserControl
     public event Action<bool>? AskAnswered;
     public event Action? MinimizeAsked;
 
-    /// The tab of a section of the Office: Today, Roadmap, Decks or Archive (D-535).
+    /// The tab of a section of the Office: Plan, Decks or Dashboard (D-535, D-549).
     public event Action<OfficePage>? SectionPicked;
 
     /// The card of limits of an environment, read when its tab is under the mouse; null when the
@@ -297,8 +304,8 @@ sealed partial class TerminalPanel : UserControl
     /// The gear in the title bar.
     public event Action? SettingsAsked;
 
-    /// The magnifier in the title bar.
-    public event Action? PaletteAsked;
+    /// The magnifier in the title bar: the search (D-555).
+    public event Action? SearchAsked;
 
     /// "Start again" on a session whose terminal did not start.
     public event Action? RetryAsked;

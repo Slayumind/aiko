@@ -192,7 +192,7 @@ sealed partial class TerminalHost
                 OpenSettings();
             }
         };
-        _panel.PaletteAsked += OpenSessionPalette;
+        _panel.SearchAsked += OpenSearch;
         _panel.RetryAsked += RetryStart;
         _panel.InstallPageAsked += () => Process.Start(new ProcessStartInfo(ClaudeInstallPage) { UseShellExecute = true });
         _panel.LogAsked += () => Process.Start(new ProcessStartInfo(Log.FilePath) { UseShellExecute = true });
@@ -259,6 +259,7 @@ sealed partial class TerminalHost
 
     public void Show()
     {
+        OpenOnDashboardOnce();
         Draw(evenHidden: true);
         _window.Show();
         _window.Activate();

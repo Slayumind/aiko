@@ -5,24 +5,26 @@ using Aiko.Core.Office;
 
 namespace Aiko.App;
 
-/// The screens of the Office (D-468, D-473). Four of them are the sections in the title bar of the
-/// window (D-535); a deck opens from Decks.
+/// The screens of the Office (D-468, D-549). Plan, Decks and Dashboard are the sections in the
+/// title bar of the window; a deck opens from Decks; the search opens from the magnifier or by /
+/// (D-555).
 enum OfficePage
 {
-    /// The register of all decks (D-475).
+    /// The day and the month: cards by today, tomorrow and later this week, releases by month
+    /// (D-549). Until its screen is built, the screen of today.
+    Plan,
+
+    /// The register of all decks (D-475, D-554).
     Decks,
 
     /// One deck: three columns of statuses, cards grouped by releases (D-477).
     Deck,
 
-    /// The cards for today, tomorrow and later this week (D-492, D-534).
-    Today,
+    /// What was done and what is planned, the limits, what waits for the owner (D-550).
+    Dashboard,
 
-    /// This month, next month and later (D-482).
-    Roadmap,
-
-    /// The archive of all decks of the environment (D-485).
-    Archive,
+    /// The search of the title bar, archive included (D-555). Until its screen is built, the archive.
+    Search,
 }
 
 /// Where the Office is: a screen, the deck of the Deck screen with the environment it lives in, and
@@ -167,8 +169,8 @@ sealed class OfficeScene : Border
     /// The scene went to another screen: the tab of its section is lit in the title bar.
     public event Action? PlaceChanged;
 
-    /// One change by the person on a screen without a place of its own for words (Today, the
-    /// roadmap, the archive): a refusal is said in the line over the screen until the next change.
+    /// One change by the person on a screen without a place of its own for words (the plan, the
+    /// search): a refusal is said in the line over the screen until the next change.
     public OfficeResult Change(OfficeStore store, Func<OfficeData, OfficeResult> change)
     {
         var result = store.Change(change);
@@ -205,9 +207,9 @@ sealed class OfficeScene : Border
         _view = Place.Page switch
         {
             OfficePage.Deck => new OfficeDeckView(this, Place.Deck ?? "", Place.Release),
-            OfficePage.Today => new OfficeTodayView(this),
-            OfficePage.Roadmap => new OfficeRoadmapView(this),
-            OfficePage.Archive => new OfficeArchiveView(this),
+            OfficePage.Plan => new OfficeTodayView(this),
+            OfficePage.Dashboard => new OfficeDashboardView(this),
+            OfficePage.Search => new OfficeArchiveView(this),
             _ => new OfficeDecksView(this),
         };
         _view.Refresh();

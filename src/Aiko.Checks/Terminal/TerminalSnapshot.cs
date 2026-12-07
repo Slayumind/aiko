@@ -14,9 +14,21 @@ static class TerminalSnapshot
     /// w480 | work-w480 | office | office-w720 | office-w480 | frame | settings | settings-personality |
     /// settings-terminal | settings-privacy | settings-general]. narrow is 600 wide, w720 and w480 as
     /// wide as they say; office lights the section Today. The settings read the real settings of this
-    /// computer, as the window does.
-    public static void Write(string path, string? part)
+    /// computer, as the window does. office:<page>[:deck] with an Office folder after it, and the
+    /// folder of a second environment, draws that screen of the Office in the whole window
+    /// (OfficeWindow).
+    public static void Write(string path, string? part, string[] rest)
     {
+        if (part?.StartsWith("office:", StringComparison.Ordinal) == true)
+        {
+            if (OfficeWindow(part, rest) is { } office)
+            {
+                Snapshot.Write(office, path);
+            }
+
+            return;
+        }
+
         if (part == "loader")
         {
             Snapshot.Write(new System.Windows.Controls.Border
@@ -67,7 +79,7 @@ static class TerminalSnapshot
         var near = part?.StartsWith("frame-near", StringComparison.Ordinal) == true;
         var view = new TerminalView(
             [new TabView("Aiko", active == "Aiko", 0, near ? 91 : 42, near ? LimitTone.Critical : LimitTone.Normal, Done: 1), new TabView("Work · Kodiaks", active != "Aiko", 1, 82, LimitTone.Caution, Stopped: 1)],
-            part?.StartsWith("office", StringComparison.Ordinal) == true ? OfficePage.Today : null,
+            part?.StartsWith("office", StringComparison.Ordinal) == true ? OfficePage.Plan : null,
             [
                 // "office": the Office folder first, with no session yet (D-496).
                 .. part == "office" ? new[] { new RowGroup("C:\\Users\\me\\Aiko\\office-aiko", "office-aiko", []) } : [],
@@ -124,6 +136,42 @@ static class TerminalSnapshot
             panel.ShowSettings(new SettingsPanel(part.Length > 9 ? part[9..] : null));
         }
 
+        return panel;
+    }
+
+    /// A screen of the Office drawn from real Office folders inside the whole window, title bar
+    /// included, so a screen can be laid beside its mockup: office:Plan, office:Deck:AIKO,
+    /// office:Search. The tabs are Aiko at 42 % and Work at 82 %, as on the mockups, with no
+    /// sessions. 1000 by 620 as the mockups; AIKO_TRY_WIDTH and AIKO_TRY_HEIGHT change it. The
+    /// doors of --snapshot-office work here too (OfficeSnapshot.OpenDoors).
+    public static TerminalPanel? OfficeWindow(string part, string[] folders)
+    {
+        var bits = part.Split(':');
+        if (bits.Length < 2 || !Enum.TryParse<OfficePage>(bits[1], ignoreCase: true, out var page) || folders.Length == 0)
+        {
+            Log.Write("--snapshot-terminal: out.png office:<Plan | Decks | Deck | Dashboard | Search>[:deck] <office folder> [other office folder]");
+            return null;
+        }
+
+        static double Size(string name, double fallback) =>
+            double.TryParse(Environment.GetEnvironmentVariable(name), out var size) ? size : fallback;
+
+        // The screens read their pictures by pack addresses, which need the application.
+        if (System.Windows.Application.Current is null)
+        {
+            _ = Tips.Install(new System.Windows.Application());
+        }
+
+        OfficeSnapshot.OpenDoors();
+        var scene = OfficeSnapshot.Scene(folders[0], folders.Length > 1 ? folders[1] : null, page, bits.Length > 2 ? bits[2] : null);
+        var panel = new TerminalPanel { Width = Size("AIKO_TRY_WIDTH", 1000), Height = Size("AIKO_TRY_HEIGHT", 620) };
+        TabView[] tabs =
+        [
+            new("Aiko", true, 0, 42, LimitTone.Normal),
+            new("Work", false, 0, 82, LimitTone.Caution),
+        ];
+        panel.Show(new TerminalView(tabs, page, [], "Aiko", null, null, MainView.NoSessions, null, null, DateTimeOffset.Now));
+        panel.ShowOffice(scene);
         return panel;
     }
 

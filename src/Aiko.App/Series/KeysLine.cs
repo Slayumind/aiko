@@ -1,0 +1,132 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using Aiko.Core.Series;
+
+namespace Aiko.App;
+
+/// A pair of the keys line and what it does. Run is the action of the key. For a pair that Holds,
+/// Run starts the hold when the mouse goes down on it and Release ends it when the mouse goes up,
+/// as the key down and the key up do.
+sealed record KeyAction(KeyPair Pair, Action Run, Action? Release = null);
+
+/// The keys line at the bottom of a screen or a window (DESIGN, «Строка клавиш»): a hairline over
+/// it, then the pairs «key verb» 16 px apart, the key muted and the verb quiet. Ready is ink,
+/// Closed stands at 45 %, Danger is red always. Every pair is a button: a click does what its key
+/// does, and under the mouse the pair grows brighter with the one fade. The line never wraps; what
+/// does not fit is cut at the right edge.
+///
+///     var keys = new KeysLine();
+///     keys.Show([new KeyAction(KeyPairs.Search, OpenSearch), new KeyAction(KeyPairs.Cancel, Back)]);
+///     DockPanel.SetDock(keys, Dock.Bottom);
+sealed class KeysLine : DockPanel
+{
+    public const double LineHeight = 28;
+
+    /// The room between two pairs, and between a key and its verb.
+    public const double PairGap = 16;
+    public const double KeyGap = 6;
+
+    /// A pair that is not open yet.
+    public const double ClosedOpacity = 0.45;
+
+    private readonly StackPanel _pairs = new()
+    {
+        Orientation = Orientation.Horizontal,
+        VerticalAlignment = VerticalAlignment.Center,
+    };
+
+    public KeysLine()
+    {
+        Height = LineHeight;
+        Background = Tokens.Brush("Background");
+        ClipToBounds = true;
+        LastChildFill = true;
+        var rule = new Rule();
+        SetDock(rule, Dock.Top);
+        Children.Add(rule);
+        var gutter = Tokens.Get<double>("PageGutter");
+        Children.Add(new Border { Padding = new Thickness(gutter, 0, gutter, 0), Child = _pairs });
+    }
+
+    /// The pairs as they are now: the line is drawn anew.
+    public void Show(IReadOnlyList<KeyAction> actions)
+    {
+        _pairs.Children.Clear();
+        foreach (var action in actions)
+        {
+            var pair = Pair(action);
+            if (_pairs.Children.Count > 0)
+            {
+                pair.Margin = new Thickness(PairGap, 0, 0, 0);
+            }
+
+            _pairs.Children.Add(pair);
+        }
+    }
+
+    /// One pair as a button with no frame: the key and the verb, in the tones of the pair.
+    public static FrameworkElement Pair(KeyAction action)
+    {
+        var (keyTone, verbTone, hoverTone) = Tones(action.Pair.Tone);
+        var key = Ink(keyTone);
+        var verb = Ink(verbTone);
+        var keyText = Widgets.Text(action.Pair.Key, "TextSmall", keyTone, FontWeights.Normal);
+        keyText.Foreground = key;
+        var verbText = Widgets.Text(action.Pair.Verb, "TextSmall", verbTone, FontWeights.Normal);
+        verbText.Foreground = verb;
+        verbText.Margin = new Thickness(KeyGap, 0, 0, 0);
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Children = { keyText, verbText } };
+
+        var pair = new Border
+        {
+            Background = Brushes.Transparent,
+            Cursor = Cursors.Hand,
+            Child = row,
+            VerticalAlignment = VerticalAlignment.Center,
+            Opacity = action.Pair.Tone == KeyTone.Closed ? ClosedOpacity : 1,
+        };
+        Widgets.FadeOnHover(pair, key, keyTone, hoverTone);
+        Widgets.FadeOnHover(pair, verb, verbTone, hoverTone);
+        Wire(pair, action);
+        return pair;
+    }
+
+    /// The key, the verb and the hover of each tone: under the mouse both take the hover tone.
+    private static (string Key, string Verb, string Hover) Tones(KeyTone tone) => tone switch
+    {
+        KeyTone.Ready => ("Ink", "Ink", "Ink"),
+        KeyTone.Danger => ("Destructive", "Destructive", "DestructiveLight"),
+        _ => ("Muted", "QuietText", "Ink"),
+    };
+
+    /// A brush of the pair's own, so its hover can fade it.
+    private static SolidColorBrush Ink(string tone) => new(((SolidColorBrush)Tokens.Brush(tone)).Color);
+
+    /// A plain pair runs on the click; a held one starts on the press and ends when the mouse goes
+    /// up.
+    private static void Wire(Border pair, KeyAction action)
+    {
+        if (!action.Pair.Holds)
+        {
+            pair.MouseLeftButtonUp += (_, e) =>
+            {
+                e.Handled = true;
+                action.Run();
+            };
+            return;
+        }
+
+        pair.MouseLeftButtonDown += (_, e) =>
+        {
+            e.Handled = true;
+            pair.CaptureMouse();
+            action.Run();
+        };
+
+        // The hold ends when the mouse goes up, on the pair or beside it: the capture keeps it here.
+        pair.MouseLeftButtonUp += (_, _) => pair.ReleaseMouseCapture();
+        pair.LostMouseCapture += (_, _) => action.Release?.Invoke();
+    }
+}

@@ -211,7 +211,15 @@ sealed class TerminalTabs
 
     private void Place(int selected, bool slide)
     {
-        if (selected < 0 || selected >= _row.Children.Count || _row.Children[selected] is not FrameworkElement tab || tab.ActualWidth == 0)
+        // Nothing of the row is chosen, as on the search: the ground goes.
+        if (selected < 0)
+        {
+            _back.BeginAnimation(UIElement.OpacityProperty, null);
+            _back.Opacity = 0;
+            return;
+        }
+
+        if (selected >= _row.Children.Count || _row.Children[selected] is not FrameworkElement tab || tab.ActualWidth == 0)
         {
             return;
         }

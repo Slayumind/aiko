@@ -9,7 +9,49 @@ sealed partial class TerminalHost
 {
     private OfficeScene? _officeScene;
 
+    /// The window has been shown once: the dashboard opens only the first time (D-549).
+    private bool _shownOnce;
+
     public bool OfficeOpen => _officeScene is not null;
+
+    /// Whether some environment has an Office folder.
+    private bool HasOffice => _settings.Environments.Any(environment => environment.OfficeFolder is not null);
+
+    /// A new window opens on the dashboard while no session runs (D-549); later shows keep what the
+    /// window shows.
+    private void OpenOnDashboardOnce()
+    {
+        if (_shownOnce)
+        {
+            return;
+        }
+
+        _shownOnce = true;
+        var running = _terminals.Values.Count(terminal => terminal.IsRunning);
+        if (TerminalWindowModel.OpensOnDashboard(running, HasOffice) && NewOffice(new OfficePlace(OfficePage.Dashboard)) is { } scene)
+        {
+            _officeScene = scene;
+            _panel.ShowOffice(scene);
+            _window.Dispatcher.BeginInvoke(() => scene.Focus(), System.Windows.Threading.DispatcherPriority.Input);
+        }
+    }
+
+    /// The magnifier and / (D-555): the search of the Office. Without an Office it is the palette of
+    /// sessions, the search there is.
+    private void OpenSearch()
+    {
+        if (HasOffice)
+        {
+            OpenOffice(new OfficePlace(OfficePage.Search));
+        }
+        else
+        {
+            OpenSessionPalette();
+        }
+    }
+
+    /// For --try-shell: the screen of the Office that is open, or null.
+    internal OfficePage? OfficePageForCheck => _officeScene?.Place.Page;
 
     /// Opens the Office of all environments at a place, or moves the open one there (D-521). The
     /// settings close: one scene stands on the place of the terminal at a time.
@@ -56,6 +98,17 @@ sealed partial class TerminalHost
 
     private void WireOffice()
     {
+        // / opens the search on a screen of the Office (D-555). A field that takes text keeps it,
+        // and the sessions keep / for the commands of Claude Code.
+        _window.TextInput += (_, e) =>
+        {
+            if (e.Text == "/" && !e.Handled && _officeScene is not null)
+            {
+                e.Handled = true;
+                OpenSearch();
+            }
+        };
+
         // Esc goes back a screen in the Office, and from its first screen back to the session.
         _window.KeyDown += (_, e) =>
         {
