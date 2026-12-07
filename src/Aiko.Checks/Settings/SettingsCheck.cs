@@ -15,16 +15,16 @@ static class SettingsCheck
     public static int Run()
     {
         var original = SettingsStore.LoadEnvironments();
-        if (original.Environments.Count < 2 || Core.EnvironmentEdits.Bindings(original).Count == 0)
+        if (original.Environments.Count < 2 || Movable(original) is null)
         {
-            Log.Write("--try-settings: needs two environments and a bound folder");
+            Log.Write("--try-settings: needs two environments and a bound folder that is not an Office folder");
             return 1;
         }
 
         var application = Tips.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
         // The real window, not a stand-in: a drop-down list is a window of its own, and whether it
         // shows above its owner depends on the owner.
-        var first = Core.EnvironmentEdits.Bindings(original)[0];
+        var first = Movable(original)!;
         var otherFolder = original.Environments.First(e => e.Name != first.Environment).ConfigDirectories[0];
         var panel = new SettingsPanel("env:" + otherFolder);
         var window = Window(panel);
@@ -66,7 +66,7 @@ static class SettingsCheck
     private static async Task<bool> Walk(SettingsPanel panel, Core.EnvironmentSettings original)
     {
         // ---- a folder added on the page of the other environment moves there, and says so ----
-        var first = Core.EnvironmentEdits.Bindings(original)[0];
+        var first = Movable(original)!;
         var names = original.Environments.Select(e => e.Name).ToList();
         var other = names.First(n => n != first.Environment);
 
@@ -135,6 +135,11 @@ static class SettingsCheck
         Log.Write($"--try-settings: folder moved={moved}, renamed with the command kept={kept}, suggestion shown right={suggested}, checklist kept everything={unchanged}, note shown={noteShown}");
         return moved && kept && suggested && unchanged && noteShown;
     }
+
+    /// The first bound folder that can move to another environment. An Office folder stays with its
+    /// environment (D-496), and it is first by name on a computer where the Office lives in ~/Aiko.
+    private static Core.Binding? Movable(Core.EnvironmentSettings settings) =>
+        Core.EnvironmentEdits.Bindings(settings).FirstOrDefault(binding => !Core.Office.OfficeFolders.IsOffice(settings, binding.Folder));
 
     /// The settings as they stand in the terminal window, in a window of that size: the checks
     /// use the real pages with the real mouse.
