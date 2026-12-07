@@ -361,8 +361,18 @@ public partial class SettingsPanel : UserControl
 
     // ---- the pages ----
 
+    /// The old page lies over the new one and fades, as the screens of the Office do (D-566): no
+    /// empty frame between two pages.
+    private Crossfade? _pageFade;
+
     private void ShowPage(string key, bool animate)
     {
+        if (animate && PageScroll.Parent is Grid grid)
+        {
+            _pageFade ??= new Crossfade(grid, column: 1);
+            _pageFade.Keep(PageScroll);
+        }
+
         LeaveCurrentPage();
 
         var page = MakePage(key);
@@ -377,13 +387,6 @@ public partial class SettingsPanel : UserControl
         PageScroll.ScrollToTop();
         UseKeys((page as IKeyedPage)?.Keys);
 
-        if (animate && Motion.IsOn)
-        {
-            var shift = new TranslateTransform(8, 0);
-            page.RenderTransform = shift;
-            page.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, Motion.Expand) { EasingFunction = Motion.Standard });
-            shift.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(8, 0, Motion.Settle) { EasingFunction = Motion.Standard });
-        }
     }
 
     private FrameworkElement? MakePage(string key)

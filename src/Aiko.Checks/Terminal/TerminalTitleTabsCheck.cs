@@ -101,7 +101,7 @@ static class TerminalTitleTabsCheck
         return failed ? 1 : 0;
     }
 
-    private static (TerminalPanel Panel, Window Window) Open(string? part)
+    internal static (TerminalPanel Panel, Window Window) Open(string? part)
     {
         var panel = TerminalSnapshot.Window(part);
         var window = new Window

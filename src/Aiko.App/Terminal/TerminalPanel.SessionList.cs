@@ -28,6 +28,8 @@ sealed partial class TerminalPanel
         {
             if (view.Environment == _renamingIn)
             {
+                // Not drawn now: the next view must draw the list, even if it is the same.
+                _partsGate.Forget();
                 return;
             }
 
@@ -37,6 +39,7 @@ sealed partial class TerminalPanel
         // A row being dragged stands still too: the list comes when it is let go.
         if (_drag.Dragging)
         {
+            _partsGate.Forget();
             return;
         }
 
