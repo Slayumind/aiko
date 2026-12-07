@@ -121,7 +121,7 @@ sealed partial class OfficeDeckView : OfficeView
         }
 
         _redrawAfterDrag = false;
-        _board = OfficeBoard.Board(Store.Office, Deck, OfficeStore.Today);
+        _board = OfficeBoard.Board(Store.Office, Deck, OfficeStore.Today, Scene.SessionSign);
         if (_board is null || !DeckSelection.On(_pick, _board))
         {
             _pick = null;

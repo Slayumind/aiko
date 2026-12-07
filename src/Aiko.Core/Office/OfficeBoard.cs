@@ -69,7 +69,7 @@ public static class OfficeBoard
     /// The deck screen of D-554: the groups of Groups in each column, but in Done the cards of a
     /// shipped release fold into one line per release. Null when the deck is not in this Office.
     /// Cases: spec/cases/office-decks.
-    public static DeckBoard? Board(OfficeData office, string deck, DateOnly today)
+    public static DeckBoard? Board(OfficeData office, string deck, DateOnly today, Func<string, StateSign?>? sessions = null)
     {
         if (office.FindDeck(deck) is not { } found)
         {
@@ -81,7 +81,7 @@ public static class OfficeBoard
             .OrderByDescending(r => r.ShippedAt)
             .ThenByDescending(r => r.Number)
             .ToList();
-        var columns = Statuses.Select(status => Column(office, found.Code, status, shipped, today)).ToList();
+        var columns = Statuses.Select(status => Column(office, found.Code, status, shipped, today, sessions)).ToList();
         int Count(CardStatus status) => OfficeCards.Column(office, found.Code, status).Count;
         return new DeckBoard(found, columns, Count(CardStatus.Backlog), Count(CardStatus.Todo), Count(CardStatus.Done), OfficeReleases.Roadmap(office, found.Code, today), shipped);
     }
@@ -169,12 +169,12 @@ public static class OfficeBoard
         }
     }
 
-    private static DeckColumn Column(OfficeData office, string deck, CardStatus status, IReadOnlyList<OfficeRelease> shipped, DateOnly today)
+    private static DeckColumn Column(OfficeData office, string deck, CardStatus status, IReadOnlyList<OfficeRelease> shipped, DateOnly today, Func<string, StateSign?>? sessions)
     {
         var fold = status == CardStatus.Done;
         var groups = Groups(office, deck, status, today)
             .Where(group => !fold || group.Release?.Shipped != true)
-            .Select(group => new DeckGroup(group.Release, [.. group.Cards.Select(card => Card(office, card, group.Release?.Number))]))
+            .Select(group => new DeckGroup(group.Release, [.. group.Cards.Select(card => Card(office, card, group.Release?.Number, sessions))]))
             .ToList();
         IReadOnlyList<DeckShipped> folded = fold
             ? [.. shipped.Select(release => new DeckShipped(release, office.Cards.Count(c => c.Deck == deck && c.Status == CardStatus.Done && GroupOf(office, c) == release.Number)))]
@@ -182,9 +182,10 @@ public static class OfficeBoard
         return new DeckColumn(status, groups, folded);
     }
 
-    private static DeckCard Card(OfficeData office, OfficeCard card, int? group)
+    private static DeckCard Card(OfficeData office, OfficeCard card, int? group, Func<string, StateSign?>? sessions)
     {
         var checklist = Checklist.Items(card.Description);
-        return new DeckCard(card, StateSigns.Of(card.Status == CardStatus.Done, IsBlocked(office, card.Number)), checklist.Count(i => i.Done), checklist.Count, group);
+        var session = OfficeSessions.SignOf(office, WorkKind.Card, card.Number, sessions);
+        return new DeckCard(card, StateSigns.OfWork(card.Status == CardStatus.Done, IsBlocked(office, card.Number), session), checklist.Count(i => i.Done), checklist.Count, group);
     }
 }

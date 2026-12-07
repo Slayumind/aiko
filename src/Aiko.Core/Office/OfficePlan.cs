@@ -9,8 +9,12 @@ public enum PlanScale
     Month,
 }
 
-/// The Office of one environment as the Plan sees it, under the name of the environment.
-public sealed record PlanOffice(string Environment, OfficeData Office);
+/// The Office of one environment as the Plan sees it, under the name of the environment. Sessions
+/// gives the sign of an open session by its id (OfficeSessions.SignOf), null without a window.
+public sealed record PlanOffice(string Environment, OfficeData Office)
+{
+    public Func<string, StateSign?>? Sessions { get; init; }
+}
 
 /// A card or a release of one environment: each environment counts its own numbers.
 public sealed record PlanKey(string Environment, int Number);
@@ -153,7 +157,7 @@ public static class OfficePlan
                 column,
                 card.Focus!.Order,
                 card.Title,
-                StateSigns.Of(card.Status == CardStatus.Done, blocked),
+                StateSigns.OfWork(card.Status == CardStatus.Done, blocked, OfficeSessions.SignOf(office, WorkKind.Card, card.Number, source.Sessions)),
                 checklist.Count(item => item.Done),
                 checklist.Count,
                 Goal: false,
@@ -173,7 +177,7 @@ public static class OfficePlan
             column,
             order,
             release.Name,
-            Sign: null,
+            OfficeSessions.SignOf(office, WorkKind.Release, release.Number, source.Sessions),
             release.Criteria.Count(c => c.Done),
             release.Criteria.Count,
             office.FindDeck(release.Deck)?.Kind == DeckKind.Area,

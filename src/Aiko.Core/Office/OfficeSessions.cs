@@ -137,6 +137,11 @@ public static class OfficeSessions
             : null;
     }
 
+    /// The sign of the open session that works on a card or a release, or null without one. signs
+    /// gives the sign of a session by its id, null for one that is not open.
+    public static Series.StateSign? SignOf(OfficeData office, WorkKind kind, int number, Func<string, Series.StateSign?>? signs) =>
+        signs is not null && Holder(office, kind, number, id => signs(id) is not null) is { } link ? signs(link.Session) : null;
+
     private static OfficeResult Put(OfficeData office, SessionLink link) =>
         new(office with { Sessions = [.. office.Sessions.Where(s => s.Session != link.Session), link] }, Number: link.Card ?? link.Release);
 }

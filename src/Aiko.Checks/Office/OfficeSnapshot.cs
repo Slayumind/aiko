@@ -158,6 +158,12 @@ static class OfficeSnapshot
         // A deck is looked up in every environment: its code is one in the whole Office (D-529).
         var home = deck is null ? null : stores.FirstOrDefault(store => store.Office.FindDeck(deck) is not null)?.Environment.Name;
         var scene = new OfficeScene(stores, new OfficePlace(page, deck, Environment: home), live, Panes(page));
+
+        // AIKO_TRY_SESSION_SIGN=YourTurn: every linked session is open and shows that sign (D-578).
+        if (Enum.TryParse<Aiko.Core.Series.StateSign>(Environment.GetEnvironmentVariable("AIKO_TRY_SESSION_SIGN"), out var sessionSign))
+        {
+            scene.SessionSign = _ => sessionSign;
+        }
         if (Environment.GetEnvironmentVariable("AIKO_TRY_CONVERSATIONS") is { Length: > 0 } configs)
         {
             var folders = stores.Zip(configs.Split(';'), (store, config) => (store.Environment.Name, config)).ToList();

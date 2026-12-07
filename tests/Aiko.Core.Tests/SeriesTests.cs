@@ -47,13 +47,39 @@ public class SeriesTests
         }
     }
 
-    [Theory]
-    [InlineData(false, false, StateSign.Open)]
-    [InlineData(true, false, StateSign.Done)]
-    [InlineData(false, true, StateSign.Blocked)]
-    [InlineData(true, true, StateSign.Done)]
-    public void A_card_is_done_blocked_or_open(bool done, bool blocked, StateSign sign) =>
-        Assert.Equal(sign, StateSigns.Of(done, blocked));
+    /// A card or a release with an open session shows what the session does, seen or not (D-578).
+    [Fact]
+    public void An_open_session_gets_the_sign_of_the_cases()
+    {
+        foreach (var row in Cases.GetProperty("session").EnumerateArray())
+        {
+            TerminalActivity? activity = row[0].ValueKind == JsonValueKind.Null ? null : Enum.Parse<TerminalActivity>(row[0].GetString()!);
+            Assert.True(StateSigns.OfSession(activity, row[1].GetBoolean()).ToString() == row[2].GetString(), row.GetRawText());
+        }
+    }
+
+    [Fact]
+    public void A_card_or_release_gets_the_sign_of_the_cases()
+    {
+        foreach (var row in Cases.GetProperty("work").EnumerateArray())
+        {
+            StateSign? session = row[2].ValueKind == JsonValueKind.Null ? null : Enum.Parse<StateSign>(row[2].GetString()!);
+            Assert.True(StateSigns.OfWork(row[0].GetBoolean(), row[1].GetBoolean(), session).ToString() == row[3].GetString(), row.GetRawText());
+        }
+    }
+
+    /// The sign of a card or a release comes from one place, so a session sign cannot be missing on
+    /// one screen (D-578): the core of the Office never names Blocked or Open for a row itself.
+    [Fact]
+    public void The_Office_takes_the_sign_of_a_card_only_from_OfWork()
+    {
+        var office = Path.Combine(SpecCases.Repository(), "src", "Aiko.Core", "Office");
+        var found = Directory.EnumerateFiles(office, "*.cs", SearchOption.AllDirectories)
+            .Where(path => !path.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
+            .Where(path => System.Text.RegularExpressions.Regex.IsMatch(File.ReadAllText(path), @"StateSigns\.Of\(|StateSign\.(Blocked|Open)\b"))
+            .Select(Path.GetFileName);
+        Assert.Empty(found);
+    }
 
     [Fact]
     public void Every_progress_takes_the_step_of_the_cases()

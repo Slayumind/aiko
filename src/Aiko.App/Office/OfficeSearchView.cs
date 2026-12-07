@@ -101,7 +101,7 @@ sealed class OfficeSearchView : OfficeView
     {
         var conversations = Scene.FindConversations(_query);
         _conversations = conversations.GroupBy(found => found.Hit.Id).ToDictionary(group => group.Key, group => group.First());
-        var offices = Scene.Stores.Select(store => new SearchOffice(store.Environment.Name, store.Office, store.Archive)).ToList();
+        var offices = Scene.Stores.Select(store => new SearchOffice(store.Environment.Name, store.Office, store.Archive) { Sessions = Scene.SessionSign }).ToList();
         _found = SearchFinding.Find(_query, offices, conversations);
         _only = SearchMoves.Filter(_found, _only);
         var kept = SearchMoves.Keep(SearchMoves.Shown(_found, _only), _pick);

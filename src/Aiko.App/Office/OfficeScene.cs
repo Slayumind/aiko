@@ -201,8 +201,33 @@ sealed class OfficeScene : Border
         return true;
     }
 
-    /// The sessions of the window changed: the dashboard says again who waits.
-    public void SessionsChanged() => (_view as OfficeDashboardView)?.SessionsChanged();
+    /// The sessions of the window changed: the dashboard says again who waits, and a screen whose
+    /// rows carry the sign of a session draws again when one of those signs changed (D-578).
+    public void SessionsChanged()
+    {
+        (_view as OfficeDashboardView)?.SessionsChanged();
+        Redraw();
+    }
+
+    /// The sign of an open session by its id, for the row of the card or release it works on, or
+    /// null when it is not open (StateSigns.OfSession). The window gives it; without a window the
+    /// rows carry no session sign. Given after the first screen was drawn, it draws it again.
+    public Func<string, Aiko.Core.Series.StateSign?>? SessionSign
+    {
+        get => _sessionSign;
+        set
+        {
+            _sessionSign = value;
+            Redraw();
+        }
+    }
+
+    private Func<string, Aiko.Core.Series.StateSign?>? _sessionSign;
+
+    /// The signs of the sessions linked in the Offices: a part of what the screen is drawn from.
+    private string Signs() => SessionSign is not { } sign
+        ? ""
+        : string.Join(",", Stores.SelectMany(store => store.Office.Sessions).Select(link => link.Session + "=" + sign(link.Session)));
 
     public bool CanGoBack => _back.Count > 0;
 
@@ -345,7 +370,7 @@ sealed class OfficeScene : Border
 
     private void Redraw()
     {
-        if (_drawn.Changed(Place, Stores.Select(store => store.Book).ToList(), Stores.Select(store => store.Trouble).ToList()))
+        if (_drawn.Changed(Place, Stores.Select(store => store.Book).ToList(), Stores.Select(store => store.Trouble).ToList(), Signs()))
         {
             _view?.Refresh();
         }
@@ -353,7 +378,7 @@ sealed class OfficeScene : Border
 
     private void ShowPlace()
     {
-        _drawn.Changed(Place, Stores.Select(store => store.Book).ToList(), Stores.Select(store => store.Trouble).ToList());
+        _drawn.Changed(Place, Stores.Select(store => store.Book).ToList(), Stores.Select(store => store.Trouble).ToList(), Signs());
         // The old screen lies over the new one and fades: no empty frame between them, and nothing
         // of another screen shows through (D-566).
         _switch.Keep(_frame);

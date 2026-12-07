@@ -82,7 +82,7 @@ sealed class OfficeDecksView : OfficeView
 
     public override void Refresh()
     {
-        var offices = Scene.Stores.Select(store => new PlanOffice(store.Environment.Name, store.Office)).ToList();
+        var offices = Scene.Stores.Select(store => new PlanOffice(store.Environment.Name, store.Office) { Sessions = Scene.SessionSign }).ToList();
         _register = OfficeDecks.Register(offices, OfficeStore.Today);
         if (_door is { } door)
         {

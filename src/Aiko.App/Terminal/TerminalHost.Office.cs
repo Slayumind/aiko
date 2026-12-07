@@ -135,6 +135,9 @@ sealed partial class TerminalHost
         scene.ReleaseSessionAsked += StartForRelease;
         scene.SessionOpenAsked += GoToSession;
         scene.SessionEnvironment = id => _sessions.Find(id) is { Closed: false } session ? session.Environment : null;
+        scene.SessionSign = id => _sessions.Find(id) is { Closed: false } && Live(id) is var live
+            ? StateSigns.OfSession(live?.Activity, live?.Asks ?? false)
+            : null;
 
         scene.FindConversations = FindConversations;
         scene.ConversationAsked += id =>
