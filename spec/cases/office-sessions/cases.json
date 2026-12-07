@@ -1772,6 +1772,119 @@
         ]
       },
       "holder": "late"
+    },
+    {
+      "name": "holder: a release has the session of its card even when the link names the card only",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "status": "Todo",
+            "release": 1,
+            "position": 1
+          },
+          {
+            "number": 2,
+            "deck": "AIKO",
+            "status": "Todo",
+            "position": 2
+          }
+        ],
+        "releases": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "name": "Cards & Decks"
+          }
+        ],
+        "sessions": [
+          {
+            "session": "card-only",
+            "deck": "AIKO",
+            "card": 1,
+            "since": "2026-11-24T09:00:00+01:00"
+          },
+          {
+            "session": "lone",
+            "deck": "AIKO",
+            "card": 2,
+            "since": "2026-11-24T08:00:00+01:00"
+          }
+        ]
+      },
+      "do": {
+        "op": "holder",
+        "kind": "Release",
+        "number": 1,
+        "open": [
+          "card-only",
+          "lone"
+        ]
+      },
+      "holder": "card-only"
+    },
+    {
+      "name": "holder: a session of a card without a release is no session of a release",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "status": "Todo",
+            "release": 1,
+            "position": 1
+          },
+          {
+            "number": 2,
+            "deck": "AIKO",
+            "status": "Todo",
+            "position": 2
+          }
+        ],
+        "releases": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "name": "Cards & Decks"
+          }
+        ],
+        "sessions": [
+          {
+            "session": "card-only",
+            "deck": "AIKO",
+            "card": 1,
+            "since": "2026-11-24T09:00:00+01:00"
+          },
+          {
+            "session": "lone",
+            "deck": "AIKO",
+            "card": 2,
+            "since": "2026-11-24T08:00:00+01:00"
+          }
+        ]
+      },
+      "do": {
+        "op": "holder",
+        "kind": "Release",
+        "number": 1,
+        "open": [
+          "lone"
+        ]
+      },
+      "holder": null
     }
   ]
 }
