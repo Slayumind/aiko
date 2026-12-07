@@ -15,9 +15,11 @@ public enum InputAction
     /// The other view of the screen: day or month, week or 90 days, the next group of the search.
     SwitchView,
 
-    /// Back in time and forward in time on the dashboard; up and down a list.
+    /// Back in time and forward in time on the dashboard.
     Earlier,
     Later,
+
+    /// The neighbour row of a list or a board, up or down (D-585).
     Pick,
 
     /// The new main thing of the screen: a card, a deck, a folder, a fact.
@@ -33,9 +35,6 @@ public enum InputAction
     Rename,
     Delete,
     Archive,
-
-    /// Tick an item of a checklist or a criterion.
-    Tick,
 
     /// Mark a card done, or not done again.
     Done,
@@ -71,9 +70,6 @@ public enum InputAction
     ZoomReset,
     NextSession,
     PreviousSession,
-
-    /// Take the current item of a checklist or a criterion out.
-    RemoveItem,
 
     /// Start a command line where Enter starts Claude Code.
     OpenShell,
@@ -125,7 +121,6 @@ public static partial class InputMap
         InputAction.Rename => "F2",
         InputAction.Delete => "Del",
         InputAction.Archive => "A",
-        InputAction.Tick => "Space",
         InputAction.Done => "D",
         InputAction.Ship => "S",
         InputAction.Today => "F",
@@ -147,7 +142,6 @@ public static partial class InputMap
         InputAction.ZoomReset => Mod + "+0",
         InputAction.NextSession => Mod + "+Tab",
         InputAction.PreviousSession => Mod + "+Shift+Tab",
-        InputAction.RemoveItem => Mod + "+Del",
         InputAction.OpenShell => Mod + "+Enter",
         InputAction.ToSession => Mod + "+Enter",
         InputAction.NewLine => "Shift+Enter",

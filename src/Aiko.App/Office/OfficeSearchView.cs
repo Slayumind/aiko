@@ -327,7 +327,7 @@ sealed class OfficeSearchView : OfficeView
         _ => () => _strip?.Press(),
     };
 
-    private void Step(int by)
+    protected override void Step(int by)
     {
         _pick = SearchMoves.Step(SearchMoves.Shown(_found, _only), _pick, by);
         _strip = null;

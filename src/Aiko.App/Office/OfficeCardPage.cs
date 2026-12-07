@@ -11,8 +11,8 @@ namespace Aiko.App;
 
 /// The window of a card (mock-cw2, D-479, D-553): the title; the properties as pairs — the deck and
 /// the release open with a click, «when» is chosen in brackets, the session says where it runs; the
-/// description; the checklist with its flat bar, an item ticked by a click or Space; the comments,
-/// C writes one. The actions are pairs of the keys line (DocumentKeys). Done is a moment: the
+/// description; the checklist with its flat bar, an item ticked by a click; the comments, C writes
+/// one. The actions are pairs of the keys line (DocumentKeys). Done is a moment: the
 /// divisions light up one by one and the title gets «[x]». It draws itself again when the Office
 /// changes, also when an agent edits the card.
 sealed class OfficeCardPage : OfficeDocumentPage
@@ -40,7 +40,6 @@ sealed class OfficeCardPage : OfficeDocumentPage
     private bool _gone;
     private bool? _wasDone;
     private int _lit = int.MaxValue;
-    private int _current;
     private bool _writing;
     private string? _refusal;
 
@@ -102,7 +101,6 @@ sealed class OfficeCardPage : OfficeDocumentPage
         Fill(_said, _refusal is null ? null : DocumentParts.Line(_refusal, "Caution"));
 
         var items = Checklist.Items(card.Description);
-        _current = Math.Clamp(_current, 0, Math.Max(0, items.Count - 1));
         ShowChecklist(items, deck);
         _newItemRow!.Visibility = done ? Visibility.Collapsed : Visibility.Visible;
         ShowComments(card);
@@ -129,8 +127,8 @@ sealed class OfficeCardPage : OfficeDocumentPage
             return [];
         }
 
-        var items = Checklist.Items(card.Description);
-        return DocumentKeys.Card(new CardWindowState(items.Count, items.Count(i => !i.Done), card.Status == CardStatus.Done, Session() is not null, Deleting));
+        var open = Checklist.Items(card.Description).Count(i => !i.Done);
+        return DocumentKeys.Card(new CardWindowState(open, card.Status == CardStatus.Done, Session() is not null, Deleting));
     }
 
     protected override void Do(DocumentAction action)
@@ -140,8 +138,11 @@ sealed class OfficeCardPage : OfficeDocumentPage
             case DocumentAction.Session:
                 Scene.EnterSession(Store, WorkKind.Card, _number);
                 break;
-            case DocumentAction.Tick:
-                Tick(_current);
+            case DocumentAction.Comment:
+                WriteComment();
+                break;
+            case DocumentAction.Edit:
+                EditField(_title);
                 break;
             case DocumentAction.Done:
                 Change(o => OfficeCards.Done(o, _number, OfficeStore.Now));
@@ -168,32 +169,6 @@ sealed class OfficeCardPage : OfficeDocumentPage
         }
 
         Say(OfficeLook.Refusal(result));
-    }
-
-    /// ↑ and ↓ move the current item, Ctrl+Del takes it out, C opens the field of a new comment.
-    protected override bool OwnKey(Key key)
-    {
-        if (Deleting)
-        {
-            return false;
-        }
-
-        switch (InputKeys.NameOf(key, Keyboard.Modifiers) is { } name ? InputMap.ActionOf(name, [InputAction.Pick, InputAction.RemoveItem, InputAction.Comment]) : null)
-        {
-            case InputAction.Pick when _card is { } card && Checklist.Items(card.Description).Count > 0:
-                _current += InputKeys.Step(key);
-                Refresh();
-                BringIntoSight(_items.Children.Count > _current ? _items.Children[_current] as FrameworkElement : null);
-                return true;
-            case InputAction.RemoveItem:
-                RemoveItem(_current);
-                return true;
-            case InputAction.Comment:
-                WriteComment();
-                return true;
-            default:
-                return false;
-        }
     }
 
     private void BuildBody()
@@ -427,7 +402,7 @@ sealed class OfficeCardPage : OfficeDocumentPage
     private string? EnvironmentOf(SessionLink link) =>
         Scene.SessionEnvironment is { } lookup ? lookup(link.Session) : Store.Environment.Name;
 
-    /// «Чек-лист 0 из 4», the bar, and the items; the current one is ink.
+    /// «Чек-лист 0 из 4», the bar, and the items; a click ticks one, the cross takes it out.
     private void ShowChecklist(IReadOnlyList<Aiko.Core.Office.ChecklistItem> items, OfficeDeck? deck)
     {
         Fill(_checklistHead, items.Count == 0 ? null : DocumentParts.Head(Strings.OfficeChecklistHead, string.Format(CultureInfo.InvariantCulture, Strings.OfficeOf, items.Count(i => i.Done), items.Count)));
@@ -438,11 +413,7 @@ sealed class OfficeCardPage : OfficeDocumentPage
         {
             var at = _items.Children.Count;
             var done = _card?.Status == CardStatus.Done;
-            var line = DocumentParts.Ticked(item.Done, item.Text, "Muted", at == _current, () =>
-            {
-                _current = at;
-                Tick(at);
-            }, done ? null : () => RemoveItem(at), Strings.OfficeChecklistDelete);
+            var line = DocumentParts.Ticked(item.Done, item.Text, "Muted", () => Tick(at), done ? null : () => RemoveItem(at), Strings.OfficeChecklistDelete);
             if (at > 0)
             {
                 line.Margin = new Thickness(0, 3, 0, 0);
@@ -452,11 +423,11 @@ sealed class OfficeCardPage : OfficeDocumentPage
         }
     }
 
-    /// «Комментарии 2» with «C комментарий» at the right and the comments, or the line that says C
-    /// writes the first one.
+    /// «Комментарии 2» and the comments, or the line that says C writes the first one; «C
+    /// комментарий» stands in the keys line.
     private void ShowComments(OfficeCard card)
     {
-        Fill(_commentsHead, CommentsHead(card.Comments.Count));
+        Fill(_commentsHead, DocumentParts.Head(Strings.OfficeCommentsHead, card.Comments.Count.ToString(CultureInfo.InvariantCulture)));
         _comments.Children.Clear();
         if (card.Comments.Count == 0)
         {
@@ -477,20 +448,6 @@ sealed class OfficeCardPage : OfficeDocumentPage
             _comments.Children.Add(by);
             _comments.Children.Add(DocumentParts.Line(comment.Body, "Muted"));
         }
-    }
-
-    private DockPanel CommentsHead(int count)
-    {
-        var head = new DockPanel { LastChildFill = true };
-        if (DocumentKeys.CommentPair(count) is { } pair)
-        {
-            var write = KeysLine.Pair(new KeyAction(pair, WriteComment));
-            DockPanel.SetDock(write, Dock.Right);
-            head.Children.Add(write);
-        }
-
-        head.Children.Add(DocumentParts.Head(Strings.OfficeCommentsHead, count.ToString(CultureInfo.InvariantCulture)));
-        return head;
     }
 
     /// «Готово в 16:20» today, «Готово 6 декабря» on another day.

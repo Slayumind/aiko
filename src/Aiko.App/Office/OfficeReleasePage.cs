@@ -12,7 +12,7 @@ namespace Aiko.App;
 
 /// The window of a release or a goal (mock-rw2, D-515, D-553), the same window as a card's: the
 /// name; the properties as pairs — the deck opens with a click, the month is chosen in brackets, the
-/// cards done, the session; the goal; the criteria with their flat bar, ticked by a click or Space;
+/// cards done, the session; the goal; the criteria with their flat bar, ticked by a click;
 /// the cards of the release, a click opens one. The actions are pairs of the keys line
 /// (DocumentKeys): S ships when every criterion is ticked. Ship is a moment: the divisions light up
 /// one by one and the name gets «[x]»; the window stays and says when it shipped.
@@ -49,7 +49,6 @@ sealed class OfficeReleasePage : OfficeDocumentPage
     private bool _gone;
     private bool? _wasShipped;
     private int _lit = int.MaxValue;
-    private int _current;
     private string? _refusal;
     private Popup? _list;
 
@@ -161,8 +160,8 @@ sealed class OfficeReleasePage : OfficeDocumentPage
             case DocumentAction.Session:
                 Scene.EnterSession(Store, WorkKind.Release, release.Number);
                 break;
-            case DocumentAction.Tick:
-                Tick(_current);
+            case DocumentAction.Edit:
+                EditField(_title);
                 break;
             case DocumentAction.Ship:
                 Change(o => OfficeReleases.Ship(o, release.Number, OfficeStore.Now, OfficeActor.Owner));
@@ -192,35 +191,15 @@ sealed class OfficeReleasePage : OfficeDocumentPage
         }
     }
 
-    /// ↑ and ↓ move the current criterion, Ctrl+Del takes it out, F puts the release into today.
+    /// F puts the cards of the release into today.
     protected override bool OwnKey(Key key)
     {
-        if (Deleting || _release is not { } open)
+        if (Deleting || _release is null || InputKeys.NameOf(key, Keyboard.Modifiers) is not { } name || InputMap.ActionOf(name, [InputAction.Today]) is null)
         {
             return false;
         }
 
-        var action = InputKeys.NameOf(key, Keyboard.Modifiers) is { } name ? InputMap.ActionOf(name, [InputAction.Today, InputAction.RemoveItem, InputAction.Pick]) : null;
-        if (action == InputAction.Today)
-        {
-            FocusToday();
-            return true;
-        }
-
-        if (action == InputAction.RemoveItem)
-        {
-            RemoveCriterion(_current);
-            return true;
-        }
-
-        if (action != InputAction.Pick || open is not { Criteria.Count: > 0 } release)
-        {
-            return false;
-        }
-
-        _current = Math.Clamp(_current + InputKeys.Step(key), 0, release.Criteria.Count - 1);
-        Refresh();
-        BringIntoSight(_criteria.Children[_current] as FrameworkElement);
+        FocusToday();
         return true;
     }
 
@@ -315,27 +294,21 @@ sealed class OfficeReleasePage : OfficeDocumentPage
     private string? EnvironmentOf(SessionLink link) =>
         Scene.SessionEnvironment is { } lookup ? lookup(link.Session) : Store.Environment.Name;
 
-    /// «Критерии отмечено 3 из 4», the bar and the criteria. As in the checklist of a card, the
-    /// current criterion, which ↑, ↓ and Space work on, is ink and the others are muted; a shipped
-    /// release has no current one. A new release shows the criteria typed so far.
+    /// «Критерии отмечено 3 из 4», the bar and the criteria: a click ticks one, the cross takes it
+    /// out; a shipped release keeps them in ink. A new release shows the criteria typed so far.
     private void ShowCriteria(OfficeDeck? deck)
     {
         var ticks = _release?.Criteria.Select(c => (c.Done, c.Text)).ToList() ?? [.. _drafts.Select(d => (false, d))];
         Fill(_criteriaHead, ticks.Count == 0 ? null : DocumentParts.Head(Strings.OfficeCriteriaHead, string.Format(CultureInfo.InvariantCulture, Strings.OfficeTickedOf, ticks.Count(t => t.Done), ticks.Count)));
         _bar.Visibility = ticks.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
         _bar.Show(DocumentParts.Divisions(ticks.Select(t => t.Done), OfficeLook.DeckBrush(deck?.Color), _lit));
-        _current = Math.Clamp(_current, 0, Math.Max(0, ticks.Count - 1));
         _criteria.Children.Clear();
         foreach (var (done, text) in ticks)
         {
             var at = _criteria.Children.Count;
             var line = _release is { } release
-                ? DocumentParts.Ticked(done, text, release.Shipped ? "Ink" : "Muted", current: !release.Shipped && at == _current, () =>
-                {
-                    _current = at;
-                    Tick(at);
-                }, release.Shipped ? null : () => RemoveCriterion(at), Strings.OfficeCriterionDelete)
-                : DocumentParts.Ticked(done, text, "Ink", current: false, null, () => RemoveDraft(at), Strings.OfficeCriterionDelete);
+                ? DocumentParts.Ticked(done, text, release.Shipped ? "Ink" : "Muted", () => Tick(at), release.Shipped ? null : () => RemoveCriterion(at), Strings.OfficeCriterionDelete)
+                : DocumentParts.Ticked(done, text, "Ink", null, () => RemoveDraft(at), Strings.OfficeCriterionDelete);
             if (at > 0)
             {
                 line.Margin = new Thickness(0, 3, 0, 0);
@@ -363,7 +336,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
         Fill(_cardsHead, cards.Count == 0 ? null : CardsHead(release, cards));
         foreach (var card in cards)
         {
-            var line = DocumentParts.Ticked(card.Status == CardStatus.Done, card.Title, "Muted", current: false, () => Scene.OpenCard(Store, card.Number));
+            var line = DocumentParts.Ticked(card.Status == CardStatus.Done, card.Title, "Muted", () => Scene.OpenCard(Store, card.Number));
             if (_cards.Children.Count > 0)
             {
                 line.Margin = new Thickness(0, 3, 0, 0);

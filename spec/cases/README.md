@@ -34,6 +34,7 @@ stamp, not a table (D-255).
 | `window-signal/` | which state colours the terminal window: a question, a limit near its end, a stopped session or work |
 | `voice-tint/` | the colour of the voice of the personality in the terminal output |
 | `window-zoom/` | the steps of the zoom of the terminal window and the font of the terminal at each (`WindowZoom`) |
+| `board-step/` | ↑ and ↓ on the Plan, a deck and the dashboard: the neighbour row in the order a person reads the board (`BoardStep`, D-585) |
 | `card-words/` | the words of the limits in both languages: the name of a window, the percent, the word of a tone, the reset, the pace and how fresh the numbers are (`CardText`) |
 | `count-query/` | the query of the daily version check: the version only with counting off, six fields with it on (`CountQuery`) |
 | `claude-md-exclude/` | the line in `claudeMdExcludes` that keeps the CLAUDE.md of environment 1 out of a second environment, and how the list is patched (`ClaudeMdExclude`, `SettingsJsonPatch`) |
@@ -49,7 +50,7 @@ stamp, not a table (D-255).
 | `input-map/` | one key per action on every screen: the key of each action and the actions each screen offers, no two on one key (`InputMap`, D-567) |
 | `pane-widths/` | the width of a side panel: what it shows in a window, where a drag of its line ends, the pair of Ctrl+B in the keys line and the widths kept in `terminal.json` (`PaneWidths`, `TerminalSessions`, D-560) |
 | `office-route/` | where a tool call of the Office works: the environment it names or the one of its deck, and the calls that answer from every environment (`OfficeRoute`, D-563) |
-| `document-keys/` | the keys line of the card and release windows: which pairs, which are ready or wait with a count, the key that does each, the words of the red strip before a release goes, and the line of a linked session (`DocumentKeys`, D-553) |
+| `document-keys/` | the keys line of a card or a release in the panel: which pairs, which are ready or wait with a count, the key that does each, the words of the red strip before a release goes, and the line of a linked session (`DocumentKeys`, D-553, D-585) |
 | `title-tabs/` | how the tabs of the title bar shrink with the window: whole names and section words, the first part of a name and icons, the first letters of a name; the sections of the Office in their order with their icons (`TitleTabs`, `EnvironmentInitial.Letters`, D-535, D-549) |
 | `terminal-events/` | what a hook of the terminal says a session is doing (`TerminalEvent`) |
 | `terminal-copy/` | text copied out of a terminal: rows wrapped by the width joined again, the shared indent gone (`TerminalCopy`) |

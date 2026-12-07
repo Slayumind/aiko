@@ -5511,6 +5511,20 @@
     ]
   ],
   [
+    "KeysCard",
+    [
+      "card",
+      "карточка"
+    ]
+  ],
+  [
+    "KeysEdit",
+    [
+      "edit",
+      "изменить"
+    ]
+  ],
+  [
     "KeysDone",
     [
       "done",
@@ -5529,6 +5543,20 @@
     [
       "criterion",
       "критерий"
+    ]
+  ],
+  [
+    "KeysRelease",
+    [
+      "release",
+      "релиз"
+    ]
+  ],
+  [
+    "KeysGoal",
+    [
+      "goal",
+      "цель"
     ]
   ],
   [

@@ -84,9 +84,29 @@ public partial class InputMapTests
         Assert.All(lines(false), line => Assert.Equal(KeyPairs.ToSession(false), line[0]));
         Assert.All(lines(true), line => Assert.Equal(KeyPairs.ToSession(true), line[0]));
         Assert.All(lines(null), line => Assert.DoesNotContain(line, pair => pair.Key == InputMap.Key(InputAction.ToSession)));
-        Assert.Equal(KeyPairs.ToSession(false), DocumentKeys.Card(new CardWindowState(0, 0, false, false, false))[0].Pair);
+        Assert.Equal(KeyPairs.ToSession(false), DocumentKeys.Card(new CardWindowState(0, false, false, false))[0].Pair);
         Assert.NotEqual(KeyPairs.ToSession(false).Verb, KeyPairs.ToSession(true).Verb);
     }
+
+    /// The card and the release in the panel offer only the actions of their screens in the cases
+    /// (D-585): no pair ticks a current item, and ↑↓ select the neighbour row of the screen.
+    [Fact]
+    public void The_card_and_release_lines_offer_only_the_actions_of_their_screens()
+    {
+        IEnumerable<KeyPair> card = [.. new[] { false, true }.SelectMany(done => new[] { false, true }.SelectMany(deleting =>
+            DocumentKeys.Card(new CardWindowState(2, done, false, deleting)).Select(k => k.Pair)))];
+        IEnumerable<KeyPair> release = [.. new[] { false, true }.SelectMany(shipped => new[] { false, true }.SelectMany(deleting =>
+            DocumentKeys.Release(new ReleaseWindowState(2, 1, shipped, false, false, deleting)).Select(k => k.Pair)))];
+
+        Assert.All(card, pair => Assert.Contains(pair.Key.Split(' ')[0], ScreenKeys("card")));
+        Assert.All(release, pair => Assert.Contains(pair.Key.Split(' ')[0], ScreenKeys("release")));
+        Assert.Contains(InputMap.Key(InputAction.Pick), ScreenKeys("plan"));
+        Assert.Contains(InputMap.Key(InputAction.Pick), ScreenKeys("deck"));
+        Assert.Contains(InputMap.Key(InputAction.Pick), ScreenKeys("dashboard"));
+    }
+
+    private static HashSet<string> ScreenKeys(string screen) =>
+        [.. Cases.GetProperty("screens").GetProperty(screen).EnumerateArray().Select(action => InputMap.Key(ActionOf(action.GetString()!)))];
 
     /// The Office has no windows of its own (D-579): a card and a release stand in the panel of the
     /// screen, and the window has one keys line.

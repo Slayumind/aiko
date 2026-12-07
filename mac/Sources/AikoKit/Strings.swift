@@ -823,9 +823,13 @@ public enum Strings {
         "KeysSession": ("to session", "в сессию"),
         "KeysToSession": ("to session · running", "в сессию · идёт"),
         "KeysItem": ("item", "пункт"),
+        "KeysCard": ("card", "карточка"),
+        "KeysEdit": ("edit", "изменить"),
         "KeysDone": ("done", "готово"),
         "KeysUndone": ("not done", "не готово"),
         "KeysCriterion": ("criterion", "критерий"),
+        "KeysRelease": ("release", "релиз"),
+        "KeysGoal": ("goal", "цель"),
         "KeysShip": ("ship", "выпустить"),
         "KeysReach": ("reached", "достигнута"),
         "KeysDeck": ("deck", "колода"),
@@ -3335,6 +3339,12 @@ public enum Strings {
     /// item
     public static var keysItem: String { Strings.get("KeysItem") }
 
+    /// card
+    public static var keysCard: String { Strings.get("KeysCard") }
+
+    /// edit
+    public static var keysEdit: String { Strings.get("KeysEdit") }
+
     /// done
     public static var keysDone: String { Strings.get("KeysDone") }
 
@@ -3343,6 +3353,12 @@ public enum Strings {
 
     /// criterion
     public static var keysCriterion: String { Strings.get("KeysCriterion") }
+
+    /// release
+    public static var keysRelease: String { Strings.get("KeysRelease") }
+
+    /// goal
+    public static var keysGoal: String { Strings.get("KeysGoal") }
 
     /// ship
     public static var keysShip: String { Strings.get("KeysShip") }
