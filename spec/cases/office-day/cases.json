@@ -82,6 +82,9 @@
         "1": {
           "when": "Week"
         }
+      },
+      "after": {
+        "carried": null
       }
     },
     {
@@ -123,6 +126,9 @@
           "when": "Later",
           "order": 0
         }
+      },
+      "after": {
+        "carried": 1
       }
     },
     {

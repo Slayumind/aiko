@@ -130,7 +130,11 @@ public static class OfficeDay
                 .Where(c => c.Done && c.Repeat != CardRepeat.None && c.RepeatsOn is not null)
                 .Select((card, index) => card with { When = Horizon.Later, DoneAt = null, Order = end + index });
             var changed = promise.Concat(back).Concat(waiting).ToDictionary(c => c.Number);
-            rolled = office with { Cards = office.Cards.Select(c => changed.TryGetValue(c.Number, out var moved) ? moved : c).ToList() };
+            rolled = office with
+            {
+                Cards = office.Cards.Select(c => changed.TryGetValue(c.Number, out var moved) ? moved : c).ToList(),
+                Carried = newWeek ? missed.Count : office.Carried,
+            };
         }
 
         return Arrive(rolled with { Day = today }, today);

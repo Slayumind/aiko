@@ -236,6 +236,11 @@ public sealed record OfficeData
     /// How many cards a day holds in this environment (D-491).
     public int DailyNorm { get; init; } = DefaultDailyNorm;
 
+    /// How many open cards of the week the last new week sent first into Later (D-588): the empty
+    /// week of the Plan says so until the next new week. Not written while it is 0.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int Carried { get; init; }
+
     public IReadOnlyList<SessionLink> Sessions { get; init; } = [];
 
     public OfficeDeck? FindDeck(string? code) =>
