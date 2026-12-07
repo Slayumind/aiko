@@ -796,6 +796,46 @@ public static class Strings
             ["PlanKeyScale"] = ("scale", "масштаб"),
             ["PlanKeyOpen"] = ("open", "открыть"),
             ["PlanKeyClear"] = ("clear", "снять выбор"),
+            ["SearchFound"] = ("{0} found", "найдено {0}"),
+            ["SearchFoundTitle"] = ("Found {0}", "Найдено {0}"),
+            ["SearchInArchive"] = ("{0} in the archive", "в архиве {0}"),
+            ["SearchFilterAll"] = ("all", "все"),
+            ["SearchConversations"] = ("Conversations", "Разговоры"),
+            ["SearchReleases"] = ("Releases", "Релизы"),
+            ["SearchCards"] = ("Cards", "Карточки"),
+            ["SearchArchive"] = ("Archive", "Архив"),
+            ["SearchNothing"] = ("Nothing found in the conversations, releases and cards of both environments or in the archive.", "Ничего не нашлось в разговорах, релизах, карточках обеих сред и в архиве."),
+            ["SearchNothingOne"] = ("Nothing found in the conversations, releases, cards or the archive.", "Ничего не нашлось в разговорах, релизах, карточках и в архиве."),
+            ["SearchMore"] = ("and {0} more", "и ещё {0}"),
+            ["SearchArchivedHead"] = ("{0} · archive", "{0} · архив"),
+            ["SearchRemoved"] = ("Archived", "Убрана"),
+            ["SearchColumn"] = ("Column", "Колонка"),
+            ["SearchComments"] = ("Comments", "Комментарии"),
+            ["SearchChecklist"] = ("Checklist · {0} of {1}", "Чек-лист · {0} из {1}"),
+            ["SearchLastComment"] = ("Last comment · {0}", "Последний комментарий · {0}"),
+            ["SearchStatus"] = ("Status", "Статус"),
+            ["SearchReleaseHead"] = ("{0} · release · {1}", "{0} · релиз · {1}"),
+            ["SearchGoalHead"] = ("{0} · goal · {1}", "{0} · цель · {1}"),
+            ["SearchLater"] = ("later", "позже"),
+            ["SearchConversationHead"] = ("{0} · {1} · conversation", "{0} · {1} · разговор"),
+            ["SearchLast"] = ("Last", "Последний"),
+            ["SearchState"] = ("State", "Состояние"),
+            ["SearchStarted"] = ("Started in", "Начат"),
+            ["SearchFirstMessage"] = ("First message", "Первое сообщение"),
+            ["SearchContinue"] = ("Enter opens the conversation in its environment and goes on with it.", "Enter открывает разговор в своей среде и продолжает его."),
+            ["SearchReturned"] = ("Back in “{0}” of {1}, where it was before the archive, at {2}.", "Вернулась в «{0}» колоды {1}, где была до архива, в {2}."),
+            ["SearchReturnedNoDeck"] = ("Back in “{0}”, where it was before the archive, at {1}.", "Вернулась в «{0}», где была до архива, в {1}."),
+            ["SearchDelete"] = ("The card {0} and its {1} can't come back.", "Карточку {0} и её {1} вернуть будет нельзя."),
+            ["SearchDeleteBare"] = ("The card {0} can't come back.", "Карточку {0} вернуть будет нельзя."),
+            ["SearchCommentsOne"] = ("{0} comment", "{0} комментарий"),
+            ["SearchCommentsFew"] = ("{0} comments", "{0} комментария"),
+            ["SearchCommentsMany"] = ("{0} comments", "{0} комментариев"),
+            ["SearchRowDate"] = ("MMM d", "d MMM"),
+            ["SearchDayFormat"] = ("MMMM d", "d MMMM"),
+            ["SearchKeyPick"] = ("select", "выбрать"),
+            ["SearchKeyGroup"] = ("group", "группа"),
+            ["SearchKeyBack"] = ("back", "назад"),
+            ["SearchKeyRestore"] = ("return", "вернуть"),
         };
 
     public static string Get(string key) =>
@@ -3089,4 +3129,124 @@ public static class Strings
 
     /// clear
     public static string PlanKeyClear => Get("PlanKeyClear");
+
+    /// {0} found
+    public static string SearchFound => Get("SearchFound");
+
+    /// Found {0}
+    public static string SearchFoundTitle => Get("SearchFoundTitle");
+
+    /// {0} in the archive
+    public static string SearchInArchive => Get("SearchInArchive");
+
+    /// all
+    public static string SearchFilterAll => Get("SearchFilterAll");
+
+    /// Conversations
+    public static string SearchConversations => Get("SearchConversations");
+
+    /// Releases
+    public static string SearchReleases => Get("SearchReleases");
+
+    /// Cards
+    public static string SearchCards => Get("SearchCards");
+
+    /// Archive
+    public static string SearchArchive => Get("SearchArchive");
+
+    /// Nothing found in the conversations, releases and cards of both environments or in the arc...
+    public static string SearchNothing => Get("SearchNothing");
+
+    /// Nothing found in the conversations, releases, cards or the archive.
+    public static string SearchNothingOne => Get("SearchNothingOne");
+
+    /// and {0} more
+    public static string SearchMore => Get("SearchMore");
+
+    /// {0} · archive
+    public static string SearchArchivedHead => Get("SearchArchivedHead");
+
+    /// Archived
+    public static string SearchRemoved => Get("SearchRemoved");
+
+    /// Column
+    public static string SearchColumn => Get("SearchColumn");
+
+    /// Comments
+    public static string SearchComments => Get("SearchComments");
+
+    /// Checklist · {0} of {1}
+    public static string SearchChecklist => Get("SearchChecklist");
+
+    /// Last comment · {0}
+    public static string SearchLastComment => Get("SearchLastComment");
+
+    /// Status
+    public static string SearchStatus => Get("SearchStatus");
+
+    /// {0} · release · {1}
+    public static string SearchReleaseHead => Get("SearchReleaseHead");
+
+    /// {0} · goal · {1}
+    public static string SearchGoalHead => Get("SearchGoalHead");
+
+    /// later
+    public static string SearchLater => Get("SearchLater");
+
+    /// {0} · {1} · conversation
+    public static string SearchConversationHead => Get("SearchConversationHead");
+
+    /// Last
+    public static string SearchLast => Get("SearchLast");
+
+    /// State
+    public static string SearchState => Get("SearchState");
+
+    /// Started in
+    public static string SearchStarted => Get("SearchStarted");
+
+    /// First message
+    public static string SearchFirstMessage => Get("SearchFirstMessage");
+
+    /// Enter opens the conversation in its environment and goes on with it.
+    public static string SearchContinue => Get("SearchContinue");
+
+    /// Back in “{0}” of {1}, where it was before the archive, at {2}.
+    public static string SearchReturned => Get("SearchReturned");
+
+    /// Back in “{0}”, where it was before the archive, at {1}.
+    public static string SearchReturnedNoDeck => Get("SearchReturnedNoDeck");
+
+    /// The card {0} and its {1} can't come back.
+    public static string SearchDelete => Get("SearchDelete");
+
+    /// The card {0} can't come back.
+    public static string SearchDeleteBare => Get("SearchDeleteBare");
+
+    /// {0} comment
+    public static string SearchCommentsOne => Get("SearchCommentsOne");
+
+    /// {0} comments
+    public static string SearchCommentsFew => Get("SearchCommentsFew");
+
+    /// {0} comments
+    public static string SearchCommentsMany => Get("SearchCommentsMany");
+
+    /// MMM d
+    public static string SearchRowDate => Get("SearchRowDate");
+
+    /// MMMM d
+    public static string SearchDayFormat => Get("SearchDayFormat");
+
+    /// select
+    public static string SearchKeyPick => Get("SearchKeyPick");
+
+    /// group
+    public static string SearchKeyGroup => Get("SearchKeyGroup");
+
+    /// back
+    public static string SearchKeyBack => Get("SearchKeyBack");
+
+    /// return
+    public static string SearchKeyRestore => Get("SearchKeyRestore");
 }

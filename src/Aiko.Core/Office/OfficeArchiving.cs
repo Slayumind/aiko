@@ -27,8 +27,8 @@ public static class OfficeArchiving
         return new OfficeBookResult(new OfficeBook(office, book.Archive with { Cards = [.. book.Archive.Cards, .. archived] }));
     }
 
-    /// Brings a card back to the Done column of its deck (D-485). A card with open checklist items
-    /// is not done, so it comes back to To do (D-480). A deck or a release that is gone leaves the
+    /// Brings a card back to the column of its deck it stood in before the archive (D-555). A done
+    /// card with open checklist items is not done, so it comes back to To do (D-480). A deck or a release that is gone leaves the
     /// card in the inbox or without a release. A move that stopped halfway can leave the card in
     /// both files (ArchiveFirst): then the card of the Office stays as it is and the archive only
     /// lets its copy go, so the Office never holds one number twice.
@@ -48,7 +48,7 @@ public static class OfficeArchiving
 
         var deck = office.FindDeck(card.Deck)?.Code;
         var release = card.Release is { } r && office.FindRelease(r) is { } found && found.Deck == deck ? card.Release : null;
-        var status = Checklist.Open(card.Description) > 0 ? CardStatus.Todo : CardStatus.Done;
+        var status = card.Status == CardStatus.Done && Checklist.Open(card.Description) > 0 ? CardStatus.Todo : card.Status;
         var back = card with
         {
             ArchivedAt = null,

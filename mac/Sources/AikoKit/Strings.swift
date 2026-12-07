@@ -803,6 +803,46 @@ public enum Strings {
         "PlanKeyScale": ("scale", "масштаб"),
         "PlanKeyOpen": ("open", "открыть"),
         "PlanKeyClear": ("clear", "снять выбор"),
+        "SearchFound": ("{0} found", "найдено {0}"),
+        "SearchFoundTitle": ("Found {0}", "Найдено {0}"),
+        "SearchInArchive": ("{0} in the archive", "в архиве {0}"),
+        "SearchFilterAll": ("all", "все"),
+        "SearchConversations": ("Conversations", "Разговоры"),
+        "SearchReleases": ("Releases", "Релизы"),
+        "SearchCards": ("Cards", "Карточки"),
+        "SearchArchive": ("Archive", "Архив"),
+        "SearchNothing": ("Nothing found in the conversations, releases and cards of both environments or in the archive.", "Ничего не нашлось в разговорах, релизах, карточках обеих сред и в архиве."),
+        "SearchNothingOne": ("Nothing found in the conversations, releases, cards or the archive.", "Ничего не нашлось в разговорах, релизах, карточках и в архиве."),
+        "SearchMore": ("and {0} more", "и ещё {0}"),
+        "SearchArchivedHead": ("{0} · archive", "{0} · архив"),
+        "SearchRemoved": ("Archived", "Убрана"),
+        "SearchColumn": ("Column", "Колонка"),
+        "SearchComments": ("Comments", "Комментарии"),
+        "SearchChecklist": ("Checklist · {0} of {1}", "Чек-лист · {0} из {1}"),
+        "SearchLastComment": ("Last comment · {0}", "Последний комментарий · {0}"),
+        "SearchStatus": ("Status", "Статус"),
+        "SearchReleaseHead": ("{0} · release · {1}", "{0} · релиз · {1}"),
+        "SearchGoalHead": ("{0} · goal · {1}", "{0} · цель · {1}"),
+        "SearchLater": ("later", "позже"),
+        "SearchConversationHead": ("{0} · {1} · conversation", "{0} · {1} · разговор"),
+        "SearchLast": ("Last", "Последний"),
+        "SearchState": ("State", "Состояние"),
+        "SearchStarted": ("Started in", "Начат"),
+        "SearchFirstMessage": ("First message", "Первое сообщение"),
+        "SearchContinue": ("Enter opens the conversation in its environment and goes on with it.", "Enter открывает разговор в своей среде и продолжает его."),
+        "SearchReturned": ("Back in “{0}” of {1}, where it was before the archive, at {2}.", "Вернулась в «{0}» колоды {1}, где была до архива, в {2}."),
+        "SearchReturnedNoDeck": ("Back in “{0}”, where it was before the archive, at {1}.", "Вернулась в «{0}», где была до архива, в {1}."),
+        "SearchDelete": ("The card {0} and its {1} can't come back.", "Карточку {0} и её {1} вернуть будет нельзя."),
+        "SearchDeleteBare": ("The card {0} can't come back.", "Карточку {0} вернуть будет нельзя."),
+        "SearchCommentsOne": ("{0} comment", "{0} комментарий"),
+        "SearchCommentsFew": ("{0} comments", "{0} комментария"),
+        "SearchCommentsMany": ("{0} comments", "{0} комментариев"),
+        "SearchRowDate": ("MMM d", "d MMM"),
+        "SearchDayFormat": ("MMMM d", "d MMMM"),
+        "SearchKeyPick": ("select", "выбрать"),
+        "SearchKeyGroup": ("group", "группа"),
+        "SearchKeyBack": ("back", "назад"),
+        "SearchKeyRestore": ("return", "вернуть"),
     ]
 
     /// Uicons by Flaticon
@@ -3093,4 +3133,124 @@ public enum Strings {
 
     /// clear
     public static var planKeyClear: String { Strings.get("PlanKeyClear") }
+
+    /// {0} found
+    public static var searchFound: String { Strings.get("SearchFound") }
+
+    /// Found {0}
+    public static var searchFoundTitle: String { Strings.get("SearchFoundTitle") }
+
+    /// {0} in the archive
+    public static var searchInArchive: String { Strings.get("SearchInArchive") }
+
+    /// all
+    public static var searchFilterAll: String { Strings.get("SearchFilterAll") }
+
+    /// Conversations
+    public static var searchConversations: String { Strings.get("SearchConversations") }
+
+    /// Releases
+    public static var searchReleases: String { Strings.get("SearchReleases") }
+
+    /// Cards
+    public static var searchCards: String { Strings.get("SearchCards") }
+
+    /// Archive
+    public static var searchArchive: String { Strings.get("SearchArchive") }
+
+    /// Nothing found in the conversations, releases and cards of both environments or in the arc...
+    public static var searchNothing: String { Strings.get("SearchNothing") }
+
+    /// Nothing found in the conversations, releases, cards or the archive.
+    public static var searchNothingOne: String { Strings.get("SearchNothingOne") }
+
+    /// and {0} more
+    public static var searchMore: String { Strings.get("SearchMore") }
+
+    /// {0} · archive
+    public static var searchArchivedHead: String { Strings.get("SearchArchivedHead") }
+
+    /// Archived
+    public static var searchRemoved: String { Strings.get("SearchRemoved") }
+
+    /// Column
+    public static var searchColumn: String { Strings.get("SearchColumn") }
+
+    /// Comments
+    public static var searchComments: String { Strings.get("SearchComments") }
+
+    /// Checklist · {0} of {1}
+    public static var searchChecklist: String { Strings.get("SearchChecklist") }
+
+    /// Last comment · {0}
+    public static var searchLastComment: String { Strings.get("SearchLastComment") }
+
+    /// Status
+    public static var searchStatus: String { Strings.get("SearchStatus") }
+
+    /// {0} · release · {1}
+    public static var searchReleaseHead: String { Strings.get("SearchReleaseHead") }
+
+    /// {0} · goal · {1}
+    public static var searchGoalHead: String { Strings.get("SearchGoalHead") }
+
+    /// later
+    public static var searchLater: String { Strings.get("SearchLater") }
+
+    /// {0} · {1} · conversation
+    public static var searchConversationHead: String { Strings.get("SearchConversationHead") }
+
+    /// Last
+    public static var searchLast: String { Strings.get("SearchLast") }
+
+    /// State
+    public static var searchState: String { Strings.get("SearchState") }
+
+    /// Started in
+    public static var searchStarted: String { Strings.get("SearchStarted") }
+
+    /// First message
+    public static var searchFirstMessage: String { Strings.get("SearchFirstMessage") }
+
+    /// Enter opens the conversation in its environment and goes on with it.
+    public static var searchContinue: String { Strings.get("SearchContinue") }
+
+    /// Back in “{0}” of {1}, where it was before the archive, at {2}.
+    public static var searchReturned: String { Strings.get("SearchReturned") }
+
+    /// Back in “{0}”, where it was before the archive, at {1}.
+    public static var searchReturnedNoDeck: String { Strings.get("SearchReturnedNoDeck") }
+
+    /// The card {0} and its {1} can't come back.
+    public static var searchDelete: String { Strings.get("SearchDelete") }
+
+    /// The card {0} can't come back.
+    public static var searchDeleteBare: String { Strings.get("SearchDeleteBare") }
+
+    /// {0} comment
+    public static var searchCommentsOne: String { Strings.get("SearchCommentsOne") }
+
+    /// {0} comments
+    public static var searchCommentsFew: String { Strings.get("SearchCommentsFew") }
+
+    /// {0} comments
+    public static var searchCommentsMany: String { Strings.get("SearchCommentsMany") }
+
+    /// MMM d
+    public static var searchRowDate: String { Strings.get("SearchRowDate") }
+
+    /// MMMM d
+    public static var searchDayFormat: String { Strings.get("SearchDayFormat") }
+
+    /// select
+    public static var searchKeyPick: String { Strings.get("SearchKeyPick") }
+
+    /// group
+    public static var searchKeyGroup: String { Strings.get("SearchKeyGroup") }
+
+    /// back
+    public static var searchKeyBack: String { Strings.get("SearchKeyBack") }
+
+    /// return
+    public static var searchKeyRestore: String { Strings.get("SearchKeyRestore") }
 }
