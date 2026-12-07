@@ -207,7 +207,7 @@ sealed partial class TerminalHost
     }
 
     /// A session for a card starts in the first folder of its deck, or in the Office folder when the
-    /// deck has none (D-481).
+    /// deck has none (D-481), in the plan mode: the agent reads the card and proposes a plan first (D-564).
     private void StartForCard(OfficeStore store, int number)
     {
         if (store.Office.FindCard(number) is not { } card)
@@ -217,7 +217,7 @@ sealed partial class TerminalHost
 
         var folder = store.Office.FindDeck(card.Deck)?.Folders.FirstOrDefault() ?? store.Folder;
         CloseOffice();
-        LinkNew(store, StartIn(folder, SessionKind.Claude, ""), (office, session) => OfficeSessions.LinkToCard(office, session, number, OfficeStore.Now));
+        LinkNew(store, StartIn(folder, SessionKind.Claude, "", planning: true), (office, session) => OfficeSessions.LinkToCard(office, session, number, OfficeStore.Now));
     }
 
     /// A session for a release starts where a session for its cards would, and its first message
@@ -233,7 +233,7 @@ sealed partial class TerminalHost
         var folder = deck?.Folders.FirstOrDefault() ?? store.Folder;
         var prompt = string.Format(System.Globalization.CultureInfo.CurrentCulture, Aiko.Core.Strings.OfficeReleaseSessionPrompt, release.Name, deck?.Code ?? release.Deck);
         CloseOffice();
-        LinkNew(store, StartIn(folder, SessionKind.Claude, prompt), (office, session) => OfficeSessions.LinkToRelease(office, session, number, OfficeStore.Now));
+        LinkNew(store, StartIn(folder, SessionKind.Claude, prompt, planning: true), (office, session) => OfficeSessions.LinkToRelease(office, session, number, OfficeStore.Now));
     }
 
     /// The conversations Claude Code keeps in the folders of the environments, read in the
