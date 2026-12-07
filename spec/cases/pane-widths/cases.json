@@ -1,0 +1,62 @@
+{
+  "comment": "The width of a side panel (D-560): the list of sessions and the panel on the right of each screen of the Office. defaults: the width of each panel before any drag and its key in terminal.json. shown: [pane, saved width or null, window width, width shown]: kept between min and maxShare of the window, a window too narrow for both still gives min. dropped: [width the line was dragged to, window width, folded, width]: under foldBelow the panel folds away. toggle: [keys of a line, folded, keys after]: the pair Ctrl+B (Cmd+B on the Mac) stands just before / search, or at the end of a line without it; its verb is Fold, or Unfold while the panel is folded. file: what terminal.json keeps under panes: widths in whole units, only the panels this version knows, nothing at or under zero.",
+  "min": 200,
+  "maxShare": 0.45,
+  "foldBelow": 120,
+  "defaults": [
+    ["Sessions", "sessions", 252],
+    ["Plan", "plan", 280],
+    ["Decks", "decks", 280],
+    ["Deck", "deck", 280],
+    ["Dashboard", "dashboard", 280],
+    ["Search", "search", 280]
+  ],
+  "shown": [
+    ["Dashboard", null, 1400, 280],
+    ["Sessions", null, 1400, 252],
+    ["Dashboard", 420, 1400, 420],
+    ["Dashboard", 900, 1400, 630],
+    ["Dashboard", 420, 800, 360],
+    ["Dashboard", 150, 1400, 200],
+    ["Sessions", 300, 300, 200],
+    ["Plan", 280.6, 1400, 281]
+  ],
+  "dropped": [
+    [119, 1400, true, 0],
+    [120, 1400, false, 200],
+    [0, 1400, true, 0],
+    [-40, 1400, true, 0],
+    [180, 1400, false, 200],
+    [333.4, 1400, false, 333],
+    [1000, 1400, false, 630],
+    [500, 900, false, 405]
+  ],
+  "toggle": [
+    [["Tab", "Enter", "Esc", "/"], false, [["Tab", null], ["Enter", null], ["Esc", null], ["B", "Fold"], ["/", null]]],
+    [["Enter", "N", "/"], true, [["Enter", null], ["N", null], ["B", "Unfold"], ["/", null]]],
+    [["↑↓", "Enter", "Tab", "Esc"], false, [["↑↓", null], ["Enter", null], ["Tab", null], ["Esc", null], ["B", "Fold"]]],
+    [[], false, [["B", "Fold"]]]
+  ],
+  "file": [
+    {
+      "name": "widths in whole units",
+      "json": "{\"schemaVersion\":1,\"sessions\":[],\"panes\":{\"dashboard\":360.6,\"sessions\":300}}",
+      "panes": {"dashboard": 361, "sessions": 300}
+    },
+    {
+      "name": "an unknown panel, a zero, a word and a negative width are dropped",
+      "json": "{\"schemaVersion\":1,\"sessions\":[],\"panes\":{\"timeline\":300,\"plan\":0,\"deck\":\"wide\",\"search\":-20,\"decks\":240}}",
+      "panes": {"decks": 240}
+    },
+    {
+      "name": "no panes: every panel keeps its default",
+      "json": "{\"schemaVersion\":1,\"sessions\":[]}",
+      "panes": {}
+    },
+    {
+      "name": "panes that are not an object",
+      "json": "{\"schemaVersion\":1,\"sessions\":[],\"panes\":[300]}",
+      "panes": {}
+    }
+  ]
+}

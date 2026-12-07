@@ -63,6 +63,10 @@ public struct TerminalSessions: Sendable, Equatable {
     /// Where the window stood when it was closed. Nil until it was closed once.
     public private(set) var window: WindowPlace?
 
+    /// The widths the person gave the side panels by a drag of their lines, by the key of the
+    /// panel (PaneWidths.key). A panel that is not here has its default width (D-560).
+    public private(set) var panes: [String: Double] = [:]
+
     /// The number of the shape of the file. A newer Aiko that changes the shape writes a higher one.
     public static let schemaVersion = 1
 
@@ -295,6 +299,35 @@ public struct TerminalSessions: Sendable, Equatable {
         return next
     }
 
+    /// The width the person gave a side panel, or nil when it keeps its default.
+    public func paneWidth(_ pane: Pane) -> Double? { panes[PaneWidths.key(pane)] }
+
+    /// A side panel was dragged to this width. It is kept in whole units; a width that is not a
+    /// width at all changes nothing.
+    public func withPane(_ pane: Pane, _ width: Double) -> TerminalSessions {
+        guard width.isFinite, width > 0 else {
+            return self
+        }
+        var next = self
+        next.panes[PaneWidths.key(pane)] = width.rounded()
+        return next
+    }
+
+    /// Only the panels this version knows, each with a width above zero; the rest is dropped.
+    private static func panesIn(_ node: JsonNode?) -> [String: Double] {
+        guard let node, node.isObject else {
+            return [:]
+        }
+        var panes: [String: Double] = [:]
+        for pane in Pane.allCases {
+            let key = PaneWidths.key(pane)
+            if let width = node[key]?.doubleValue, width.isFinite, width > 0 {
+                panes[key] = width.rounded()
+            }
+        }
+        return panes
+    }
+
     /// A place in the file needs all four numbers; a width or a height of zero or less is no place.
     private static func placeIn(_ node: JsonNode?) -> WindowPlace? {
         guard let node, node.isObject,
@@ -379,6 +412,7 @@ public struct TerminalSessions: Sendable, Equatable {
             lastId: sessions.contains { $0.id == last && !$0.closed } ? last : nil,
             window: placeIn(root["window"]))
         read.kept = kept
+        read.panes = panesIn(root["panes"])
         return read
     }
 
@@ -418,6 +452,13 @@ public struct TerminalSessions: Sendable, Equatable {
             place["height"] = .number(String(Int64(window.height)))
             place["maximized"] = .bool(window.maximized)
             root["window"] = .object(place)
+        }
+        if !panes.isEmpty {
+            var widths = JsonObject()
+            for (key, width) in panes.sorted(by: { $0.key < $1.key }) {
+                widths[key] = .number(String(Int64(width)))
+            }
+            root["panes"] = .object(widths)
         }
 
         return JsonNode.object(root).toJsonString(indented: true, escaping: .relaxed) + "\n"

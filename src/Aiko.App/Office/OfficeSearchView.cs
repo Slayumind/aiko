@@ -21,7 +21,7 @@ sealed class OfficeSearchView : OfficeView
     private const double Edge = 24;
 
     private readonly Grid _root = new() { Background = Tokens.Brush("Background") };
-    private readonly StageSplit _split = new();
+    private readonly StageSplit _split;
     private readonly KeysLine _keys = new();
     private readonly SearchLook _look;
     private readonly ScrollViewer _scroll = new()
@@ -44,6 +44,8 @@ sealed class OfficeSearchView : OfficeView
     public OfficeSearchView(OfficeScene scene)
         : base(scene)
     {
+        _split = new StageSplit(Pane.Search, scene.Panes);
+        _split.FoldChanged += Refresh;
         _look = new SearchLook(new PlanLook(Scene.Stores));
         _only = scene.Place.Filter;
         var screen = new DockPanel { LastChildFill = true };
@@ -77,6 +79,8 @@ sealed class OfficeSearchView : OfficeView
     internal static int? TryReturn { get; set; }
 
     public override FrameworkElement Root => _root;
+
+    public override StageSplit Split => _split;
 
     private bool Asking => _strip is not null;
 
@@ -158,7 +162,10 @@ sealed class OfficeSearchView : OfficeView
         };
         _split.Stage = stage;
         _split.Panel = new SearchPanel(_look, Scene.Stores).Show(_found, Picked(), _pick is null ? null : Conversation(_pick), _returned, _strip, Scene.Stores.Count > 1);
-        _keys.Show([.. SearchMoves.Keys(_pick, Asking).Select(pair => new KeyAction(pair, KeyRun(pair), pair.Holds ? () => _strip?.Release() : null))]);
+        // A question keeps its own line; the panel pair joins every other one.
+        KeyAction Act(KeyPair pair) => new(pair, KeyRun(pair), pair.Holds ? () => _strip?.Release() : null);
+        var pairs = SearchMoves.Keys(_pick, Asking);
+        _keys.Show(Asking ? [.. pairs.Select(Act)] : _split.Keys(pairs, Act));
         if (_pickedRow is { } row)
         {
             row.Loaded += (_, _) => row.BringIntoView();

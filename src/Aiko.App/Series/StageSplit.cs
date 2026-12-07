@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using Aiko.Core.Series;
 
 namespace Aiko.App;
 
@@ -9,15 +10,17 @@ namespace Aiko.App;
 /// scrolls as a whole with the thin bar of the window, which stands in its right room and takes
 /// no width from its text. The keys line goes under the split.
 ///
-///     var split = new StageSplit { Stage = picture, Panel = summary };
-///     var screen = new DockPanel();
-///     DockPanel.SetDock(keys, Dock.Bottom);
-///     screen.Children.Add(keys);
-///     screen.Children.Add(split);
+/// The hairline is a handle (D-560): a drag sets the width of the panel by the rule of
+/// PaneWidths, each screen its own, kept in terminal.json; let go far to the right, the panel
+/// folds away. Ctrl+B folds it and brings it back; a double click on the line gives the default
+/// width again.
+///
+///     var split = new StageSplit(Pane.Plan, scene.Panes) { Stage = picture, Panel = summary };
+///     keys.Show(split.Keys(pairs, pair => new KeyAction(pair, Run(pair.Key))));
 sealed class StageSplit : Grid
 {
-    public const double PanelWidth = 280;
-
+    private readonly Pane _pane;
+    private readonly PaneMemory _memory;
     private readonly ContentControl _stage = new() { Focusable = false, HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch };
     private readonly ScrollViewer _panel = new()
     {
@@ -25,17 +28,47 @@ sealed class StageSplit : Grid
         Style = OfficeParts.StyleOf("OverlayScroll"),
         VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
         HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+        HorizontalAlignment = HorizontalAlignment.Left,
     };
 
-    public StageSplit()
+    private readonly Grid _side = new();
+    private readonly SlidingWidth _slide;
+    private readonly PaneDivider _divider;
+
+    public StageSplit(Pane pane, PaneMemory memory)
     {
+        _pane = pane;
+        _memory = memory;
+        _slide = new SlidingWidth(_side);
         ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(PanelWidth) });
+        ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         Children.Add(_stage);
-        var line = new Rule { Orientation = Orientation.Vertical, HorizontalAlignment = HorizontalAlignment.Right };
-        Children.Add(line);
-        SetColumn(_panel, 1);
-        Children.Add(_panel);
+
+        // The line goes with the panel: folded, nothing is left at the right edge.
+        _side.Children.Add(_panel);
+        _side.Children.Add(new Rule { Orientation = Orientation.Vertical, HorizontalAlignment = HorizontalAlignment.Left });
+        SetColumn(_side, 1);
+        Children.Add(_side);
+
+        _divider = new PaneDivider(panelOnRight: true) { StartWidth = () => _side.ActualWidth };
+        _divider.Dragging += width => Drag(width, dropped: false);
+        _divider.Dropped += width => Drag(width, dropped: true);
+        _divider.Reset += () =>
+        {
+            _memory.Save(_pane, PaneWidths.Default(_pane));
+            Place(slide: true);
+        };
+        SetColumn(_divider, 1);
+        Children.Add(_divider);
+
+        SizeChanged += (_, e) =>
+        {
+            if (e.WidthChanged)
+            {
+                Place(slide: false);
+            }
+        };
+        Place(slide: false);
     }
 
     /// The picture: the chart, the columns of the plan, the list of the search.
@@ -59,4 +92,59 @@ sealed class StageSplit : Grid
 
     /// The scroll of the panel, for a screen that keeps its place when the panel is drawn again.
     public ScrollViewer PanelScroll => _panel;
+
+    /// Ctrl+B folded the panel away, or a drag let go far to the right.
+    public bool Folded => _memory.Folded(_pane);
+
+    /// The panel folded away or came back: the keys line says Ctrl+B the other way now.
+    public event Action? FoldChanged;
+
+    /// Ctrl+B: the panel folds away, or comes back at its width.
+    public void ToggleFold()
+    {
+        _memory.Fold(_pane, !Folded);
+        Place(slide: true);
+        FoldChanged?.Invoke();
+    }
+
+    /// The keys line of the screen with the pair of Ctrl+B in it, before "/ search".
+    public IReadOnlyList<KeyAction> Keys(IReadOnlyList<KeyPair> pairs, Func<KeyPair, KeyAction> act) =>
+        [.. PaneWidths.WithToggle(pairs, Folded).Select(pair => pair.Key == "Ctrl+B" ? new KeyAction(pair, ToggleFold) : act(pair))];
+
+    private double Shown => PaneWidths.Shown(_pane, _memory.Saved(_pane), ActualWidth);
+
+    /// The panel at its width, or folded; its content keeps the whole width while it slides.
+    private void Place(bool slide)
+    {
+        var width = Shown;
+        _panel.Width = width;
+        _divider.Visibility = Folded ? Visibility.Collapsed : Visibility.Visible;
+        _slide.To(Folded ? 0 : width, slide);
+    }
+
+    private void Drag(double width, bool dropped)
+    {
+        var drop = PaneWidths.Dropped(width, ActualWidth);
+        if (!dropped)
+        {
+            if (!drop.Folded)
+            {
+                _panel.Width = drop.Width;
+            }
+
+            _slide.To(drop.Width, slide: false);
+            return;
+        }
+
+        if (drop.Folded)
+        {
+            _memory.Fold(_pane, true);
+            Place(slide: false);
+            FoldChanged?.Invoke();
+            return;
+        }
+
+        _memory.Save(_pane, drop.Width);
+        Place(slide: false);
+    }
 }

@@ -121,6 +121,25 @@ static class OfficeSnapshot
         OfficeSearchView.TryReturn = Number("AIKO_TRY_RETURN");
     }
 
+    /// AIKO_TRY_PANE=<width> gives the panel on the right of the screen the width a drag would,
+    /// AIKO_TRY_PANE=folded folds it away as Ctrl+B does (D-560).
+    private static PaneMemory Panes(OfficePage page)
+    {
+        var panes = new PaneMemory();
+        var pane = Enum.Parse<Aiko.Core.Series.Pane>(page.ToString());
+        var asked = Environment.GetEnvironmentVariable("AIKO_TRY_PANE");
+        if (asked == "folded")
+        {
+            panes.Fold(pane, true);
+        }
+        else if (double.TryParse(asked, System.Globalization.CultureInfo.InvariantCulture, out var width))
+        {
+            panes.Save(pane, width);
+        }
+
+        return panes;
+    }
+
     private static int? Number(string name) => int.TryParse(Environment.GetEnvironmentVariable(name), out var number) ? number : null;
 
     /// The scene of one or two Office folders at a page, as the window opens it. With the other
@@ -138,7 +157,7 @@ static class OfficeSnapshot
 
         // A deck is looked up in every environment: its code is one in the whole Office (D-529).
         var home = deck is null ? null : stores.FirstOrDefault(store => store.Office.FindDeck(deck) is not null)?.Environment.Name;
-        var scene = new OfficeScene(stores, new OfficePlace(page, deck, Environment: home), live);
+        var scene = new OfficeScene(stores, new OfficePlace(page, deck, Environment: home), live, Panes(page));
         if (Environment.GetEnvironmentVariable("AIKO_TRY_CONVERSATIONS") is { Length: > 0 } configs)
         {
             var folders = stores.Zip(configs.Split(';'), (store, config) => (store.Environment.Name, config)).ToList();

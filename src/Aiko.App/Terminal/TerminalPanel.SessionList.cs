@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using Aiko.Core;
+using Aiko.Core.Series;
 using Aiko.Core.Terminal;
 using static Aiko.App.Widgets;
 
@@ -78,7 +79,7 @@ sealed partial class TerminalPanel
             _listPopup.Child = new FloatingPanel
             {
                 LayoutTransform = PopupZoom.Of(this),
-                Width = ListWidth + 20,
+                Width = PaneWidths.Default(Pane.Sessions) + 20,
                 MaxHeight = 480,
                 Margin = UnderBar,
                 Child = holder,
@@ -89,9 +90,11 @@ sealed partial class TerminalPanel
             _listPopup.IsOpen = false;
             // Ctrl+B folds the list away and the terminal takes the whole width (D-558).
             SlideList(view.ListFolded ? 0 : ListWidth);
+            _listDivider.Visibility = view.ListFolded ? Visibility.Collapsed : Visibility.Visible;
             // The list keeps its width while its column slides, so it is cut, not squeezed.
             holder.Width = ListWidth;
             holder.HorizontalAlignment = HorizontalAlignment.Left;
+            _listHolder = holder;
             _list.Children.Add(holder);
         }
     }
@@ -631,5 +634,59 @@ sealed partial class TerminalPanel
             UsedDay.Yesterday => string.Format(CultureInfo.CurrentCulture, Strings.TerminalYesterday, time),
             _ => used.ToString(Strings.Language == StringLanguage.Russian ? "d MMMM" : "MMMM d", LanguageChoice.Words),
         };
+    }
+
+    // ---- the width of the list (D-560) ----
+
+    private ScrollViewer? _listHolder;
+
+    /// The widths of the side panels of the window; the host gives the one it keeps in terminal.json.
+    public PaneMemory Panes { get; set; } = new();
+
+    /// The line of the list was let go far to the left: the list folds away, as Ctrl+B does.
+    public event Action? ListFoldAsked;
+
+    /// The width of the list in this window: the one the person gave it, kept by the rule.
+    private double ListWidth => PaneWidths.Shown(Pane.Sessions, Panes.Saved(Pane.Sessions), ActualWidth);
+
+    /// The window changed its width or the list got its default back: the list stands at its width.
+    private void ShowListWidth()
+    {
+        if (_narrow || _view is not { ListFolded: false })
+        {
+            return;
+        }
+
+        var width = ListWidth;
+        if (_listHolder is { } holder)
+        {
+            holder.Width = width;
+        }
+
+        _listSlide.To(width, slide: false);
+    }
+
+    private void DragList(double width, bool dropped)
+    {
+        var drop = PaneWidths.Dropped(width, ActualWidth);
+        if (!dropped)
+        {
+            if (!drop.Folded && _listHolder is { } holder)
+            {
+                holder.Width = drop.Width;
+            }
+
+            _listSlide.To(drop.Width, slide: false);
+            return;
+        }
+
+        if (drop.Folded)
+        {
+            ListFoldAsked?.Invoke();
+            return;
+        }
+
+        Panes.Save(Pane.Sessions, drop.Width);
+        ShowListWidth();
     }
 }

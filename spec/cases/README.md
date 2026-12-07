@@ -46,6 +46,7 @@ stamp, not a table (D-255).
 | `terminal-title/` | what a session does, read from the title the terminal shows (`TerminalTitle`) |
 | `series/` | the shared parts of the screens of the series: the state signs and their colours, the steps of brightness of a progress, the divisions of a column of a flat bar, the hold that confirms a delete or a close (`StateSigns`, `StepBars`, `HoldToConfirm`, D-551, D-552, D-557) |
 | `face-shuffle/` | the next face of the chibi at the title of the Personality page for a roll, and how long it stays (`FaceShuffle`, D-558) |
+| `pane-widths/` | the width of a side panel: what it shows in a window, where a drag of its line ends, the pair of Ctrl+B in the keys line and the widths kept in `terminal.json` (`PaneWidths`, `TerminalSessions`, D-560) |
 | `document-keys/` | the keys line of the card and release windows: which pairs, which are ready or wait with a count, the key that does each, the words of the red strip before a release goes, and the line of a linked session (`DocumentKeys`, D-553) |
 | `title-tabs/` | how the tabs of the title bar shrink with the window: whole names and section words, the first part of a name and icons, the first letters of a name; the sections of the Office in their order with their icons (`TitleTabs`, `EnvironmentInitial.Letters`, D-535, D-549) |
 | `terminal-events/` | what a hook of the terminal says a session is doing (`TerminalEvent`) |
