@@ -156,10 +156,11 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
     }
 
     /// A word and its value in ink, as «Взято 10 из 10»; over the norm, in the colour of waiting.
-    public static FrameworkElement Pair(string word, string value, bool over = false)
+    /// wordWidth is the column of the words: the search has longer ones.
+    public static FrameworkElement Pair(string word, string value, bool over = false, double wordWidth = 82)
     {
         var grid = new Grid();
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(82) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(wordWidth) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.Children.Add(Body(word, "QuietText"));
         var text = Body(value, over ? "Caution" : "Ink");

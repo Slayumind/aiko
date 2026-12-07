@@ -66,7 +66,7 @@ sealed partial class TerminalHost
                 PickFolderQuickly();
                 return true;
             case TerminalKeyAction.Palette:
-                OpenSessionPalette();
+                OpenConversationSearch();
                 return true;
             case TerminalKeyAction.Find:
                 return OpenTerminal()?.OpenFind() == true;

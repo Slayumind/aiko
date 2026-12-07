@@ -6,11 +6,11 @@ namespace Aiko.Checks;
 
 /// The terminal window on made up sessions, drawn into a file for a look at it (/look). No program
 /// runs and nothing is read or written: the list shows every state of a row, the first folder
-/// with its buttons and the hover of "+", and the palette is drawn on its own.
+/// with its buttons and the hover of "+", and the quick pick of a folder is drawn on its own.
 [System.Runtime.Versioning.SupportedOSPlatform("windows10.0.17763")]
 static class TerminalSnapshot
 {
-    /// --snapshot-terminal out.png [palette | folders | loader | limits | limits-work | narrow | w720 |
+    /// --snapshot-terminal out.png [folders | loader | limits | limits-work | narrow | w720 |
     /// w480 | work-w480 | office | office-w720 | office-w480 | frame | settings | settings-personality |
     /// settings-terminal | settings-privacy | settings-general]. narrow is 600 wide, w720 and w480 as
     /// wide as they say; office lights the section Today. The settings read the real settings of this
@@ -53,9 +53,9 @@ static class TerminalSnapshot
             return;
         }
 
-        if (part is "palette" or "folders")
+        if (part == "folders")
         {
-            Snapshot.Write(Palette(part == "folders"), path);
+            Snapshot.Write(Folders(), path);
             return;
         }
 
@@ -254,32 +254,16 @@ static class TerminalSnapshot
         };
     }
 
-    private static PaletteView Palette(bool folders)
-    {
-        static List<TextPart> Marked(string before, string match, string after) =>
-            [new(before, false), new(match, true), new(after, false)];
-
-        return folders
-            ? new PaletteView(Strings.TerminalPickFolderHint, Strings.TerminalPickFolderKeys, _ =>
+    /// The quick pick of a folder for a new session (D-350), on made up folders.
+    private static PaletteView Folders() =>
+        new(Strings.TerminalPickFolderHint, Strings.TerminalPickFolderKeys, _ =>
+        [
+            new PaletteGroup("",
             [
-                new PaletteGroup("",
-                [
-                    new PaletteRow("1", [new("aiko", false)], "personal projects", []),
-                    new PaletteRow("2", [new("code-crawler", false)], "games", []),
-                    new PaletteRow("3", [new("clocks", false)], "kodiaks", []),
-                ]),
-                new PaletteGroup("", [new PaletteRow("0", [new(Strings.TerminalPickOtherFolder, false)], "", [], Quiet: true)]),
-            ])
-            : new PaletteView(Strings.TerminalSearchHint, Strings.TerminalSearchKeys, _ =>
-            [
-                new PaletteGroup(Strings.TerminalSearchOpen, [new PaletteRow("1", Marked("", "Голос", " в редактор"), "Aiko · aiko · 14:02", [])]),
-                new PaletteGroup(Strings.TerminalSearchClosed, [new PaletteRow("2", Marked("", "Голос", ": перевод диктовки"), "Aiko · aiko · 24 октября", [], Quiet: true)]),
-                new PaletteGroup(Strings.TerminalSearchOutside,
-                [
-                    new PaletteRow("3", [new("Почини эхо подсказки", false)], Strings.TerminalSourceTerminal + " · aiko · 23 октября",
-                        Marked("…эхо подсказки в ", "голос", "овом вводе"), Quiet: true),
-                    new PaletteRow("4", Marked("", "Голос", " на маке: замер Whisper"), "VS Code · aiko · 15 октября", [], Quiet: true),
-                ]),
-            ]);
-    }
+                new PaletteRow("1", [new("aiko", false)], "personal projects", []),
+                new PaletteRow("2", [new("code-crawler", false)], "games", []),
+                new PaletteRow("3", [new("clocks", false)], "kodiaks", []),
+            ]),
+            new PaletteGroup("", [new PaletteRow("0", [new(Strings.TerminalPickOtherFolder, false)], "", [], Quiet: true)]),
+        ]);
 }

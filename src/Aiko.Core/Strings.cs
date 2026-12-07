@@ -820,7 +820,7 @@ public static class Strings
             ["SearchConversationHead"] = ("{0} · {1} · conversation", "{0} · {1} · разговор"),
             ["SearchLast"] = ("Last", "Последний"),
             ["SearchState"] = ("State", "Состояние"),
-            ["SearchStarted"] = ("Started in", "Начат"),
+            ["SearchStarted"] = ("From", "Откуда"),
             ["SearchFirstMessage"] = ("First message", "Первое сообщение"),
             ["SearchContinue"] = ("Enter opens the conversation in its environment and goes on with it.", "Enter открывает разговор в своей среде и продолжает его."),
             ["SearchReturned"] = ("Back in “{0}” of {1}, where it was before the archive, at {2}.", "Вернулась в «{0}» колоды {1}, где была до архива, в {2}."),
@@ -830,12 +830,13 @@ public static class Strings
             ["SearchCommentsOne"] = ("{0} comment", "{0} комментарий"),
             ["SearchCommentsFew"] = ("{0} comments", "{0} комментария"),
             ["SearchCommentsMany"] = ("{0} comments", "{0} комментариев"),
-            ["SearchRowDate"] = ("MMM d", "d MMM"),
+            ["SearchRowDate"] = ("{1} {0}", "{0} {1}"),
             ["SearchDayFormat"] = ("MMMM d", "d MMMM"),
             ["SearchKeyPick"] = ("select", "выбрать"),
             ["SearchKeyGroup"] = ("group", "группа"),
             ["SearchKeyBack"] = ("back", "назад"),
             ["SearchKeyRestore"] = ("return", "вернуть"),
+            ["SearchQuoted"] = ("“{0}”", "«{0}»"),
         };
 
     public static string Get(string key) =>
@@ -3202,7 +3203,7 @@ public static class Strings
     /// State
     public static string SearchState => Get("SearchState");
 
-    /// Started in
+    /// From
     public static string SearchStarted => Get("SearchStarted");
 
     /// First message
@@ -3232,7 +3233,7 @@ public static class Strings
     /// {0} comments
     public static string SearchCommentsMany => Get("SearchCommentsMany");
 
-    /// MMM d
+    /// {1} {0}
     public static string SearchRowDate => Get("SearchRowDate");
 
     /// MMMM d
@@ -3249,4 +3250,7 @@ public static class Strings
 
     /// return
     public static string SearchKeyRestore => Get("SearchKeyRestore");
+
+    /// “{0}”
+    public static string SearchQuoted => Get("SearchQuoted");
 }
