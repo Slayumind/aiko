@@ -966,6 +966,7 @@ public enum Strings {
         "DeckLater": ("later", "позже"),
         "DeckKeyNewCard": ("new card", "новая карточка"),
         "DeckKeyEdit": ("edit", "изменить"),
+        "DeckKeySession": ("new session", "новая сессия"),
         "DeckKeyBack": ("to decks", "к колодам"),
         "SearchFound": ("{0} found", "найдено {0}"),
         "SearchFoundTitle": ("Found {0}", "Найдено {0}"),
@@ -3790,6 +3791,9 @@ public enum Strings {
 
     /// edit
     public static var deckKeyEdit: String { Strings.get("DeckKeyEdit") }
+
+    /// new session
+    public static var deckKeySession: String { Strings.get("DeckKeySession") }
 
     /// to decks
     public static var deckKeyBack: String { Strings.get("DeckKeyBack") }

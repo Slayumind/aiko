@@ -959,6 +959,7 @@ public static class Strings
             ["DeckLater"] = ("later", "позже"),
             ["DeckKeyNewCard"] = ("new card", "новая карточка"),
             ["DeckKeyEdit"] = ("edit", "изменить"),
+            ["DeckKeySession"] = ("new session", "новая сессия"),
             ["DeckKeyBack"] = ("to decks", "к колодам"),
             ["SearchFound"] = ("{0} found", "найдено {0}"),
             ["SearchFoundTitle"] = ("Found {0}", "Найдено {0}"),
@@ -3786,6 +3787,9 @@ public static class Strings
 
     /// edit
     public static string DeckKeyEdit => Get("DeckKeyEdit");
+
+    /// new session
+    public static string DeckKeySession => Get("DeckKeySession");
 
     /// to decks
     public static string DeckKeyBack => Get("DeckKeyBack");

@@ -6512,6 +6512,13 @@
     ]
   ],
   [
+    "DeckKeySession",
+    [
+      "new session",
+      "новая сессия"
+    ]
+  ],
+  [
     "DeckKeyBack",
     [
       "to decks",

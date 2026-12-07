@@ -17,6 +17,9 @@ sealed partial class OfficeDeckView
     private bool _adding;
     private string _addText = "";
 
+    /// S: a new empty session in the folder of the deck, for a task the owner says himself (D-565).
+    private void StartSession() => Scene.StartDeckSession(Store, Deck);
+
     private void Edit()
     {
         if (Store.Office.FindDeck(Deck) is { } deck)

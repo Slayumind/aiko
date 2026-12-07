@@ -140,6 +140,7 @@ sealed partial class TerminalHost
         var scene = new OfficeScene(stores, place, new OfficeLive(_limitsOf, LiveSessions, OpenFromOffice), _panes);
         scene.CardAsked += (store, number) => OfficeWindow.OpenCard(scene, store, number, _window);
         scene.SessionAsked += StartForCard;
+        scene.DeckSessionAsked += StartForDeck;
         scene.ReleaseAsked += (store, number) => OfficeWindow.OpenRelease(scene, store, number, _window);
         scene.NewReleaseAsked += (store, deck) => OfficeWindow.NewRelease(scene, store, deck, _window);
         scene.ReleaseSessionAsked += StartForRelease;
@@ -218,6 +219,18 @@ sealed partial class TerminalHost
         var folder = store.Office.FindDeck(card.Deck)?.Folders.FirstOrDefault() ?? store.Folder;
         CloseOffice();
         LinkNew(store, StartIn(folder, SessionKind.Claude, "", planning: true), (office, session) => OfficeSessions.LinkToCard(office, session, number, OfficeStore.Now));
+    }
+
+    /// S on a deck: a new session in the first folder of the deck, or in the Office folder when it
+    /// has none, with no first message and no plan mode, for a task the owner says himself (D-565).
+    private void StartForDeck(OfficeStore store, string code)
+    {
+        var folder = store.Office.FindDeck(code)?.Folders.FirstOrDefault() ?? store.Folder;
+        CloseOffice();
+
+        // The session belongs to the environment of the deck, whichever tab was open.
+        _model = _model.ToEnvironment(store.Environment.Name, _sessions);
+        StartIn(folder, SessionKind.Claude);
     }
 
     /// A session for a release starts where a session for its cards would, and its first message
