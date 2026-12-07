@@ -499,9 +499,8 @@ public enum Strings {
         "TerminalMinimize": ("Minimize", "Свернуть"),
         "TerminalMaximize": ("Maximize", "Развернуть"),
         "TerminalRestore": ("Restore", "Восстановить"),
-        "TerminalFindConversation": ("Search sessions · Cmd+Shift+K", "Поиск сессий · Cmd+Shift+K"),
-        "TerminalKeysClaude": ("Cmd+G editor · Cmd+Shift+Space voice · Cmd+Shift+K find a conversation", "Cmd+G редактор · Cmd+Shift+Space голос · Cmd+Shift+K найти разговор"),
-        "TerminalKeysShell": ("# ask for a command · Cmd+Shift+F find in the output · Cmd+Shift+K find a conversation", "# подсказка команды · Cmd+Shift+F найти в выводе · Cmd+Shift+K найти разговор"),
+        "TerminalKeysClaude": ("Cmd+G editor · Cmd+Shift+Space voice · Cmd+Shift+K search", "Cmd+G редактор · Cmd+Shift+Space голос · Cmd+Shift+K поиск"),
+        "TerminalKeysShell": ("# ask for a command · Cmd+Shift+F find in the output · Cmd+Shift+K search", "# подсказка команды · Cmd+Shift+F найти в выводе · Cmd+Shift+K поиск"),
         "CardShortSession": ("5h", "5ч"),
         "CardShortWeek": ("wk", "нед"),
         "TerminalDirectOn": ("direct mode on", "прямой режим вкл"),
@@ -748,7 +747,7 @@ public enum Strings {
         "OfficeTodayAt": ("today, {0}", "сегодня, {0}"),
         "OfficePlan": ("Plan", "План"),
         "OfficeDashboard": ("Dashboard", "Дашборд"),
-        "OfficeSearchTip": ("Search · /", "Поиск · /"),
+        "OfficeSearchTip": ("Search · Cmd+Shift+K", "Поиск · Cmd+Shift+K"),
         "KeysSearch": ("search", "поиск"),
         "KeysCancel": ("cancel", "отмена"),
         "KeysDelete": ("delete", "удалить"),
@@ -879,7 +878,6 @@ public enum Strings {
         "KeysUnfold": ("expand", "развернуть"),
         "KeysNew": ("new", "новая"),
         "KeysRename": ("rename", "переименовать"),
-        "KeysFind": ("find", "найти"),
         "KeysSave": ("save", "сохранить"),
         "KeysKeep": ("keep", "оставить"),
         "KeysDictate": ("dictate", "надиктовать"),
@@ -2378,13 +2376,10 @@ public enum Strings {
     /// Restore
     public static var terminalRestore: String { Strings.get("TerminalRestore") }
 
-    /// Search sessions · Cmd+Shift+K
-    public static var terminalFindConversation: String { Strings.get("TerminalFindConversation") }
-
-    /// Cmd+G editor · Cmd+Shift+Space voice · Cmd+Shift+K find a conversation
+    /// Cmd+G editor · Cmd+Shift+Space voice · Cmd+Shift+K search
     public static var terminalKeysClaude: String { Strings.get("TerminalKeysClaude") }
 
-    /// # ask for a command · Cmd+Shift+F find in the output · Cmd+Shift+K find a conversation
+    /// # ask for a command · Cmd+Shift+F find in the output · Cmd+Shift+K search
     public static var terminalKeysShell: String { Strings.get("TerminalKeysShell") }
 
     /// 5h
@@ -3125,7 +3120,7 @@ public enum Strings {
     /// Dashboard
     public static var officeDashboard: String { Strings.get("OfficeDashboard") }
 
-    /// Search · /
+    /// Search · Cmd+Shift+K
     public static var officeSearchTip: String { Strings.get("OfficeSearchTip") }
 
     /// search
@@ -3517,9 +3512,6 @@ public enum Strings {
 
     /// rename
     public static var keysRename: String { Strings.get("KeysRename") }
-
-    /// find
-    public static var keysFind: String { Strings.get("KeysFind") }
 
     /// save
     public static var keysSave: String { Strings.get("KeysSave") }

@@ -13,6 +13,6 @@ struct MacKeysTests {
 
     @Test func theKeysSayCmd() {
         #expect(Strings.table["TerminalNewSessionKey"]?.english == "Cmd+Shift+T")
-        #expect(Strings.table["TerminalFindConversation"]?.russian == "Поиск сессий · Cmd+Shift+K")
+        #expect(Strings.table["OfficeSearchTip"]?.russian == "Поиск · Cmd+Shift+K")
     }
 }

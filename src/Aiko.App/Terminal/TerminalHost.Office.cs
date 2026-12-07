@@ -93,17 +93,6 @@ sealed partial class TerminalHost
 
     private void WireOffice()
     {
-        // / opens the search on a screen of the Office (D-555). A field that takes text keeps it,
-        // and the sessions keep / for the commands of Claude Code.
-        _window.TextInput += (_, e) =>
-        {
-            if (e.Text == "/" && !e.Handled && _officeScene is not null)
-            {
-                e.Handled = true;
-                OpenSearch();
-            }
-        };
-
         // Esc goes back a screen in the Office, and from its first screen back to the session.
         _window.KeyDown += (_, e) =>
         {

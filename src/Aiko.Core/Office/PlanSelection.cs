@@ -84,7 +84,7 @@ public static class PlanSelection
         _ => null,
     };
 
-    /// The pairs of the keys line of the Plan: Tab scale, / search, and with a selection Enter open
+    /// The pairs of the keys line of the Plan: Tab scale, Ctrl+Shift+K search, and with a selection Enter open
     /// and Esc clear it: the line says only what can be done now (D-572). The month scale adds R new
     /// release, as a deck does (D-567), or new goal when it goes to an area.
     public static IReadOnlyList<KeyPair> Keys(PlanScale scale, bool selected, bool goal = false) =>

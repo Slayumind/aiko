@@ -32,8 +32,8 @@
     [500, 900, false, 405]
   ],
   "toggle": [
-    [["Tab", "Enter", "Esc", "/"], false, [["Tab", null], ["Enter", null], ["Esc", null], ["B", "Fold"], ["/", null]]],
-    [["Enter", "N", "/"], true, [["Enter", null], ["N", null], ["B", "Unfold"], ["/", null]]],
+    [["Tab", "Enter", "Esc", "Ctrl+Shift+K"], false, [["Tab", null], ["Enter", null], ["Esc", null], ["B", "Fold"], ["Ctrl+Shift+K", null]]],
+    [["Enter", "N", "Ctrl+Shift+K"], true, [["Enter", null], ["N", null], ["B", "Unfold"], ["Ctrl+Shift+K", null]]],
     [["↑↓", "Enter", "Tab", "Esc"], false, [["↑↓", null], ["Enter", null], ["Tab", null], ["Esc", null], ["B", "Fold"]]],
     [[], false, [["B", "Fold"]]]
   ],

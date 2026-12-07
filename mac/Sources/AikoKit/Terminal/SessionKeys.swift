@@ -98,5 +98,5 @@ public enum SessionKeys {
 
     private static var newPair: SessionKey { SessionKey(.new, KeyPair(newKey, Strings.keysNew)) }
 
-    private static var findPair: SessionKey { SessionKey(.find, KeyPair(InputMap.key(.findConversation), Strings.keysFind)) }
+    private static var findPair: SessionKey { SessionKey(.find, KeyPairs.search) }
 }

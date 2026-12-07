@@ -492,9 +492,8 @@ public static class Strings
             ["TerminalMinimize"] = ("Minimize", "Свернуть"),
             ["TerminalMaximize"] = ("Maximize", "Развернуть"),
             ["TerminalRestore"] = ("Restore", "Восстановить"),
-            ["TerminalFindConversation"] = ("Search sessions · Ctrl+Shift+K", "Поиск сессий · Ctrl+Shift+K"),
-            ["TerminalKeysClaude"] = ("Ctrl+G editor · Ctrl+Shift+Space voice · Ctrl+Shift+K find a conversation", "Ctrl+G редактор · Ctrl+Shift+Space голос · Ctrl+Shift+K найти разговор"),
-            ["TerminalKeysShell"] = ("# ask for a command · Ctrl+Shift+F find in the output · Ctrl+Shift+K find a conversation", "# подсказка команды · Ctrl+Shift+F найти в выводе · Ctrl+Shift+K найти разговор"),
+            ["TerminalKeysClaude"] = ("Ctrl+G editor · Ctrl+Shift+Space voice · Ctrl+Shift+K search", "Ctrl+G редактор · Ctrl+Shift+Space голос · Ctrl+Shift+K поиск"),
+            ["TerminalKeysShell"] = ("# ask for a command · Ctrl+Shift+F find in the output · Ctrl+Shift+K search", "# подсказка команды · Ctrl+Shift+F найти в выводе · Ctrl+Shift+K поиск"),
             ["CardShortSession"] = ("5h", "5ч"),
             ["CardShortWeek"] = ("wk", "нед"),
             ["TerminalDirectOn"] = ("direct mode on", "прямой режим вкл"),
@@ -741,7 +740,7 @@ public static class Strings
             ["OfficeTodayAt"] = ("today, {0}", "сегодня, {0}"),
             ["OfficePlan"] = ("Plan", "План"),
             ["OfficeDashboard"] = ("Dashboard", "Дашборд"),
-            ["OfficeSearchTip"] = ("Search · /", "Поиск · /"),
+            ["OfficeSearchTip"] = ("Search · Ctrl+Shift+K", "Поиск · Ctrl+Shift+K"),
             ["KeysSearch"] = ("search", "поиск"),
             ["KeysCancel"] = ("cancel", "отмена"),
             ["KeysDelete"] = ("delete", "удалить"),
@@ -872,7 +871,6 @@ public static class Strings
             ["KeysUnfold"] = ("expand", "развернуть"),
             ["KeysNew"] = ("new", "новая"),
             ["KeysRename"] = ("rename", "переименовать"),
-            ["KeysFind"] = ("find", "найти"),
             ["KeysSave"] = ("save", "сохранить"),
             ["KeysKeep"] = ("keep", "оставить"),
             ["KeysDictate"] = ("dictate", "надиктовать"),
@@ -2374,13 +2372,10 @@ public static class Strings
     /// Restore
     public static string TerminalRestore => Get("TerminalRestore");
 
-    /// Search sessions · Ctrl+Shift+K
-    public static string TerminalFindConversation => Get("TerminalFindConversation");
-
-    /// Ctrl+G editor · Ctrl+Shift+Space voice · Ctrl+Shift+K find a conversation
+    /// Ctrl+G editor · Ctrl+Shift+Space voice · Ctrl+Shift+K search
     public static string TerminalKeysClaude => Get("TerminalKeysClaude");
 
-    /// # ask for a command · Ctrl+Shift+F find in the output · Ctrl+Shift+K find a conversation
+    /// # ask for a command · Ctrl+Shift+F find in the output · Ctrl+Shift+K search
     public static string TerminalKeysShell => Get("TerminalKeysShell");
 
     /// 5h
@@ -3121,7 +3116,7 @@ public static class Strings
     /// Dashboard
     public static string OfficeDashboard => Get("OfficeDashboard");
 
-    /// Search · /
+    /// Search · Ctrl+Shift+K
     public static string OfficeSearchTip => Get("OfficeSearchTip");
 
     /// search
@@ -3513,9 +3508,6 @@ public static class Strings
 
     /// rename
     public static string KeysRename => Get("KeysRename");
-
-    /// find
-    public static string KeysFind => Get("KeysFind");
 
     /// save
     public static string KeysSave => Get("KeysSave");

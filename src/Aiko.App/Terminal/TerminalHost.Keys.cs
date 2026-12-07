@@ -71,7 +71,17 @@ sealed partial class TerminalHost
 
                 return true;
             case TerminalKeyAction.Palette:
-                OpenConversationSearch();
+                // One key for the search (D-574): in the Office it looks through everything, from
+                // a session it starts on the conversations.
+                if (_officeScene is not null)
+                {
+                    OpenSearch();
+                }
+                else
+                {
+                    OpenConversationSearch();
+                }
+
                 return true;
             case TerminalKeyAction.Find:
                 return OpenTerminal()?.OpenFind() == true;

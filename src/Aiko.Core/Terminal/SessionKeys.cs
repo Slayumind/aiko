@@ -101,5 +101,5 @@ public static class SessionKeys
 
     private static SessionKey New => new(SessionKeyAction.New, new KeyPair(NewKey, Strings.KeysNew));
 
-    private static SessionKey Find => new(SessionKeyAction.Find, new KeyPair(InputMap.Key(InputAction.FindConversation), Strings.KeysFind));
+    private static SessionKey Find => new(SessionKeyAction.Find, KeyPairs.Search);
 }
