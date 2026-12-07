@@ -9,6 +9,9 @@ static class DashLook
     /// The label of a day column: «вс 30», "Sun 30".
     public static string Day(DateOnly day) => At(day).ToString(Strings.DashDayFormat, OfficeLook.Culture);
 
+    /// The short name of the day of the week: «пн», "Mon".
+    public static string Weekday(DateOnly day) => At(day).ToString("ddd", OfficeLook.Culture);
+
     /// «6 декабря», "December 6".
     public static string LongDate(DateOnly day) => At(day).ToString(Strings.DashLongDateFormat, OfficeLook.Culture);
 

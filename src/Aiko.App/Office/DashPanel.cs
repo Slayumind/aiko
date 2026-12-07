@@ -151,14 +151,14 @@ sealed class DashPanel(PlanLook look, IReadOnlyList<DashOffice> offices, Action<
         return grid;
     }
 
-    /// A day or a month: «вс 6, 6 декабря · закрыто 16» or «декабрь · 2 выпуска», and its list by
+    /// A day or a month: «вс, 6 декабря · закрыто 16» or «декабрь · 2 выпуска», and its list by
     /// deck.
     private IEnumerable<FrameworkElement> Column(DashBoard board, int index)
     {
         var column = board.Columns[index];
         var week = board.Scale == DashScale.Week;
         var title = week
-            ? string.Format(CultureInfo.CurrentCulture, Strings.DashDayClosed, DashLook.Day(column.Day), DashLook.LongDate(column.Day), column.Count)
+            ? string.Format(CultureInfo.CurrentCulture, Strings.DashDayClosed, DashLook.Weekday(column.Day), DashLook.LongDate(column.Day), column.Count)
             : DashLook.Month(column.Day) + " · " + OfficeLook.Counted(column.Count, Strings.DashShippedOne, Strings.DashShippedFew, Strings.DashShippedMany);
         yield return PlanLook.Label(title, first: true);
         if (column.Count == 0)
@@ -166,7 +166,9 @@ sealed class DashPanel(PlanLook look, IReadOnlyList<DashOffice> offices, Action<
             yield return Note(week ? Strings.DashEmptyDay : Strings.DashEmptyMonth);
         }
 
-        foreach (var line in ByDeck(column.Groups, board.Scale, null))
+        // One deck closed the whole day: the title already says its count.
+        var counted = column.Groups.Count(group => group.Items.Count > 0) > 1;
+        foreach (var line in ByDeck(column.Groups, board.Scale, null, counted))
         {
             yield return line;
         }
@@ -178,18 +180,18 @@ sealed class DashPanel(PlanLook look, IReadOnlyList<DashOffice> offices, Action<
         var format = board.Scale == DashScale.Week ? Strings.DashDeckWeek : Strings.DashDeckQuarter;
         yield return PlanLook.Label(string.Format(CultureInfo.CurrentCulture, format, look.DeckName(deck)), first: true);
         var items = board.Items.Where(item => item.Deck == deck).OrderBy(item => item.At).ToList();
-        foreach (var line in ByDeck([new DashGroup(deck, items)], board.Scale, deck))
+        foreach (var line in ByDeck([new DashGroup(deck, items)], board.Scale, deck, counted: true))
         {
             yield return line;
         }
     }
 
     /// The groups of a list: the head of each deck, a click selects the deck, then its lines.
-    private IEnumerable<FrameworkElement> ByDeck(IReadOnlyList<DashGroup> groups, DashScale scale, string? picked)
+    private IEnumerable<FrameworkElement> ByDeck(IReadOnlyList<DashGroup> groups, DashScale scale, string? picked, bool counted)
     {
         foreach (var group in groups.Where(group => group.Items.Count > 0))
         {
-            yield return look.DeckHead(group.Deck, group.Items.Count, group.Deck == picked, () => select(DashPick.OfDeck(group.Deck)));
+            yield return look.DeckHead(group.Deck, counted ? group.Items.Count : null, group.Deck == picked, () => select(DashPick.OfDeck(group.Deck)));
             foreach (var item in group.Items)
             {
                 yield return Line(item, scale);
