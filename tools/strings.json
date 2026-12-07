@@ -4573,13 +4573,6 @@
     ]
   ],
   [
-    "OfficeInSession",
-    [
-      "now in the session «{0}»",
-      "сейчас в сессии «{0}»"
-    ]
-  ],
-  [
     "OfficeDoneRefused",
     [
       "Done needs the whole checklist closed. {0} left: tick them or delete them.",

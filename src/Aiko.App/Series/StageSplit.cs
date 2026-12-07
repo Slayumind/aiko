@@ -34,6 +34,8 @@ sealed class StageSplit : Grid
     private readonly Grid _side = new();
     private readonly SlidingWidth _slide;
     private readonly PaneDivider _divider;
+    private readonly Crossfade _stageFade;
+    private readonly Crossfade _panelFade;
 
     public StageSplit(Pane pane, PaneMemory memory)
     {
@@ -43,9 +45,11 @@ sealed class StageSplit : Grid
         ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         Children.Add(_stage);
+        _stageFade = new Crossfade(this, column: 0);
 
         // The line goes with the panel: folded, nothing is left at the right edge.
         _side.Children.Add(_panel);
+        _panelFade = new Crossfade(_side);
         _side.Children.Add(new Rule { Orientation = Orientation.Vertical, HorizontalAlignment = HorizontalAlignment.Left });
         SetColumn(_side, 1);
         Children.Add(_side);
@@ -75,7 +79,16 @@ sealed class StageSplit : Grid
     public UIElement? Stage
     {
         get => _stage.Content as UIElement;
-        set => _stage.Content = value;
+        set
+        {
+            // A new picture fades in over the old one, as a selection does (D-566).
+            if (_stage.Content is not null)
+            {
+                _stageFade.Keep(_stage);
+            }
+
+            _stage.Content = value;
+        }
     }
 
     /// The panel on the right: the summary or the selected. It keeps no scroll of its own: a new
@@ -85,6 +98,11 @@ sealed class StageSplit : Grid
         get => _panel.Content as UIElement;
         set
         {
+            if (_panel.Content is not null)
+            {
+                _panelFade.Keep(_panel);
+            }
+
             _panel.Content = value;
             _panel.ScrollToTop();
         }
