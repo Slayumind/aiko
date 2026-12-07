@@ -103,6 +103,7 @@ static class OfficeKeysCheck
             await EnterSession(scene, stores, report, Check);
             await CardInPanel(scene, window, Check);
             await Arrows(scene, stores, window, report, Check);
+            await ReleaseFromCard(scene, stores, report, Check);
 
             window.Close();
 
@@ -274,6 +275,47 @@ static class OfficeKeysCheck
         {
             report.Add("  nothing done in the week of the dashboard: ↓ there not checked");
         }
+    }
+
+    /// The release of a card is three actions away (D-586): a click on it in the panel of the card
+    /// selects it on the Plan in the month scale, Ctrl+Enter is its pair, and the Plan opens in that
+    /// scale again after another screen.
+    private static async Task ReleaseFromCard(OfficeScene scene, List<OfficeStore> stores, List<string> report, Action<string, bool> check)
+    {
+        var offices = stores.Select(store => new PlanOffice(store.Environment.Name, store.Office)).ToList();
+        var month = OfficePlan.Board(offices, PlanScale.Month, OfficeStore.Today);
+        var row = OfficePlan.Board(offices, PlanScale.Day, OfficeStore.Today).Rows.FirstOrDefault(r => r.Release is { } release && month.Find(release) is not null);
+        if (row?.Release is not { } key)
+        {
+            report.Add("  no card of a planned release in the Plan: the way to a release not checked");
+            return;
+        }
+
+        var name = scene.StoreOf(key.Environment).Office.FindRelease(key.Number)!.Name;
+        OfficePlanView.TryPick = $"card:{row.Key.Environment}:{row.Key.Number}";
+        scene.Go(new OfficePlace(OfficePage.Dashboard));
+        scene.Go(new OfficePlace(OfficePage.Plan));
+        await Task.Delay(400);
+        OfficePlanView.TryPick = null;
+        var link = Split(scene)?.Panel is { } panel ? Tree.Walk(panel).OfType<TextBlock>().FirstOrDefault(text => text.Text == name) : null;
+        check($"the panel of the card names its release «{name}»", link is not null);
+        if (link is null)
+        {
+            return;
+        }
+
+        link.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonUpEvent });
+        await Task.Delay(400);
+        var shows = Split(scene)?.Panel is OfficeReleasePage page && page.Shows(scene.StoreOf(key.Environment), key.Number);
+        check($"a click on it selects the release on the Plan (now {scene.Place.Page})", scene.Place.Page == OfficePage.Plan && shows);
+        check("the release offers Ctrl+Enter to session", SessionPair(scene) is not null);
+
+        scene.Go(new OfficePlace(OfficePage.Dashboard));
+        await Task.Delay(300);
+        scene.Go(new OfficePlace(OfficePage.Plan));
+        await Task.Delay(400);
+        check("the Plan opens again in the month scale", scene.PlanScale == PlanScale.Month);
+        scene.PlanScale = PlanScale.Day;
     }
 
     /// The verbs of the pairs of the keys lines on the screen.

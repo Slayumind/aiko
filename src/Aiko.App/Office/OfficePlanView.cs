@@ -38,7 +38,7 @@ sealed class OfficePlanView : OfficeView
     };
 
     private readonly List<PlanRow> _shown = [];
-    private PlanScale _scale = TryScale;
+    private PlanScale _scale;
     private PlanPick? _pick;
 
     /// The row of the selected card or release as last drawn: a step brings it into sight.
@@ -70,6 +70,7 @@ sealed class OfficePlanView : OfficeView
         };
         _root.Loaded += (_, _) => Scene.PreviewKeyDown += OnKey;
         _root.Unloaded += (_, _) => Scene.PreviewKeyDown -= OnKey;
+        _scale = scene.PlanScale;
         _pick = TryPick is { } door ? Door(door) : null;
     }
 
@@ -360,6 +361,25 @@ sealed class OfficePlanView : OfficeView
         Draw();
     }
 
+    /// The release of the card in the panel: the Plan goes to the month scale with it selected, so
+    /// Ctrl+Enter goes into its session from there (D-586). A release not in the months is opened
+    /// on its deck.
+    public override bool SelectRelease(OfficeStore store, int number)
+    {
+        var key = new PlanKey(store.Environment.Name, number);
+        if (_month.Find(key) is null)
+        {
+            return false;
+        }
+
+        _split.FadeNext();
+        _scale = Scene.PlanScale = PlanScale.Month;
+        _pick = PlanPick.OfRelease(key);
+        _scroll.ScrollToTop();
+        Draw();
+        return true;
+    }
+
     /// ↑↓: the neighbour row of the columns shown, set and not toggled, so the edge keeps it.
     protected override void Step(int step)
     {
@@ -379,6 +399,7 @@ sealed class OfficePlanView : OfficeView
 
         _pick = PlanSelection.Rescale(_pick, Board);
         _scale = scale;
+        Scene.PlanScale = scale;
         _scroll.ScrollToTop();
         Draw();
     }
