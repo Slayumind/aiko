@@ -96,9 +96,6 @@ files on your computer. Agents in your sessions read and change the same Office 
   today's focus.
 - `/aiko:docs-hygiene` now also says which fact goes to the Office or the team wiki, and in which
   language each document is written.
-- **Rare skills start only by your command.** The skills for games, 3D, calendar, Drive, roadmap,
-  errands and polishing no longer sit in every session. The new `/aiko:more-skills` knows them and
-  names the command that fits your task. You type it, and the skill starts.
 - The Office skill asks questions in rounds of three or four at most, with its recommended answer
   first, so "yes" accepts it. Before `/clear` or when it leaves a card unfinished, it hands the work
   over in a comment on the card. When a piece of work ends, it picks how to go on: in the same
