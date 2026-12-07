@@ -777,18 +777,8 @@ public enum Strings {
         "PlanEmptyColumn": ("Empty. Drag a row here from another column.", "Пусто. Перетащи сюда строку из другой колонки."),
         "PlanGoalMeta": ("goal · {0}", "цель · {0}"),
         "PlanTodayDate": ("Today, {0}", "Сегодня, {0}"),
-        "PlanDateFormat": ("ddd, MMMM d", "ddd d MMMM"),
-        "PlanTaken": ("Taken", "Взято"),
         "PlanDone": ("Done", "Сделано"),
-        "PlanFree": ("Free", "Свободно"),
-        "PlanDecks": ("Decks", "Колоды"),
-        "PlanColumnToday": ("today", "сегодня"),
-        "PlanColumnWeek": ("week", "неделя"),
-        "PlanColumnMonth": ("month", "месяц"),
-        "PlanColumnAll": ("all", "всего"),
         "PlanOther": ("Other", "Другое"),
-        "PlanReleases": ("Releases", "Релизов"),
-        "PlanGoalsCount": ("{0} · goals {1}", "{0} · целей {1}"),
         "PlanCriteria": ("Criteria", "Критерии"),
         "PlanCards": ("Cards", "Карточки"),
         "PlanNoChecklist": ("The card has no checklist.", "У карточки нет чек-листа."),
@@ -838,7 +828,6 @@ public enum Strings {
         "SectionRemembers": ("what she remembers about you · {0} of {1}", "что она о тебе помнит · {0} из {1}"),
         "SectionCanDo": ("what she can do · skills · {0}", "что она умеет · навыки · {0}"),
         "VoiceLabel": ("voice", "голос"),
-        "OfficeFocusGroup": ("{0} of {1} · norm {2}", "{0} из {1} · норма {2}"),
         "KeysSession": ("session", "сессия"),
         "KeysToSession": ("to session", "в сессию"),
         "KeysItem": ("item", "пункт"),
@@ -949,11 +938,6 @@ public enum Strings {
         "DashKeyForward": ("forward", "вперёд"),
         "DecksColumnDeck": ("Deck", "Колода"),
         "DecksColumnNow": ("now", "сейчас"),
-        "DecksAreas": ("{0} · areas {1}", "{0} · областей {1}"),
-        "DecksCount": ("Decks", "Колод"),
-        "DecksOpen": ("Open", "Открыто"),
-        "DecksInWork": ("In work", "В работе"),
-        "DecksInWorkValue": ("{0} releases and goals", "{0} релизов и целей"),
         "DecksShipped": ("Shipped", "Выпущено"),
         "DecksArea": ("area", "область"),
         "DecksProduct": ("product", "продукт"),
@@ -966,10 +950,6 @@ public enum Strings {
         "DecksKeyOpenDeck": ("open deck", "открыть колоду"),
         "DecksKeyNewDeck": ("new deck", "новая колода"),
         "DeckSubtitle": ("deck · {0}", "колода · {0}"),
-        "DeckGoals": ("Goals", "Цели"),
-        "DeckReleases": ("Releases", "Релизы"),
-        "DeckShippedList": ("Shipped {0}: {1}.", "Выпущено {0}: {1}."),
-        "DeckReachedList": ("Reached {0}: {1}.", "Достигнуто {0}: {1}."),
         "DeckLater": ("later", "позже"),
         "DeckKeyNewCard": ("new card", "новая карточка"),
         "DeckKeyEdit": ("edit", "изменить"),
@@ -3232,41 +3212,11 @@ public enum Strings {
     /// Today, {0}
     public static var planTodayDate: String { Strings.get("PlanTodayDate") }
 
-    /// ddd, MMMM d
-    public static var planDateFormat: String { Strings.get("PlanDateFormat") }
-
-    /// Taken
-    public static var planTaken: String { Strings.get("PlanTaken") }
-
     /// Done
     public static var planDone: String { Strings.get("PlanDone") }
 
-    /// Free
-    public static var planFree: String { Strings.get("PlanFree") }
-
-    /// Decks
-    public static var planDecks: String { Strings.get("PlanDecks") }
-
-    /// today
-    public static var planColumnToday: String { Strings.get("PlanColumnToday") }
-
-    /// week
-    public static var planColumnWeek: String { Strings.get("PlanColumnWeek") }
-
-    /// month
-    public static var planColumnMonth: String { Strings.get("PlanColumnMonth") }
-
-    /// all
-    public static var planColumnAll: String { Strings.get("PlanColumnAll") }
-
     /// Other
     public static var planOther: String { Strings.get("PlanOther") }
-
-    /// Releases
-    public static var planReleases: String { Strings.get("PlanReleases") }
-
-    /// {0} · goals {1}
-    public static var planGoalsCount: String { Strings.get("PlanGoalsCount") }
 
     /// Criteria
     public static var planCriteria: String { Strings.get("PlanCriteria") }
@@ -3414,9 +3364,6 @@ public enum Strings {
 
     /// voice
     public static var voiceLabel: String { Strings.get("VoiceLabel") }
-
-    /// {0} of {1} · norm {2}
-    public static var officeFocusGroup: String { Strings.get("OfficeFocusGroup") }
 
     /// session
     public static var keysSession: String { Strings.get("KeysSession") }
@@ -3748,21 +3695,6 @@ public enum Strings {
     /// now
     public static var decksColumnNow: String { Strings.get("DecksColumnNow") }
 
-    /// {0} · areas {1}
-    public static var decksAreas: String { Strings.get("DecksAreas") }
-
-    /// Decks
-    public static var decksCount: String { Strings.get("DecksCount") }
-
-    /// Open
-    public static var decksOpen: String { Strings.get("DecksOpen") }
-
-    /// In work
-    public static var decksInWork: String { Strings.get("DecksInWork") }
-
-    /// {0} releases and goals
-    public static var decksInWorkValue: String { Strings.get("DecksInWorkValue") }
-
     /// Shipped
     public static var decksShipped: String { Strings.get("DecksShipped") }
 
@@ -3798,18 +3730,6 @@ public enum Strings {
 
     /// deck · {0}
     public static var deckSubtitle: String { Strings.get("DeckSubtitle") }
-
-    /// Goals
-    public static var deckGoals: String { Strings.get("DeckGoals") }
-
-    /// Releases
-    public static var deckReleases: String { Strings.get("DeckReleases") }
-
-    /// Shipped {0}: {1}.
-    public static var deckShippedList: String { Strings.get("DeckShippedList") }
-
-    /// Reached {0}: {1}.
-    public static var deckReachedList: String { Strings.get("DeckReachedList") }
 
     /// later
     public static var deckLater: String { Strings.get("DeckLater") }

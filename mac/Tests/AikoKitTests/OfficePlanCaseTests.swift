@@ -43,16 +43,11 @@ struct OfficePlanCaseTests {
     }
 
     @Test
-    func theDayCountsTodayAgainstTheNormOfBothEnvironments() {
+    func theDayHasTheNormOfBothEnvironmentsAndTheSignsOfItsCards() {
         let expected = Self.cases["day"]
         let board = Self.board(.day)
 
         #expect(Self.int(expected?["norm"]) == board.norm)
-        #expect(Self.int(expected?["taken"]) == board.taken)
-        #expect(Self.int(expected?["done"]) == board.done)
-        #expect(Self.int(expected?["free"]) == board.free)
-        #expect(Self.triples(expected?["loads"]) == board.loads.map { "\($0.environment) \($0.taken) \($0.norm)" })
-        #expect(Self.triples(expected?["deckLines"]) == board.deckLines.map { "\($0.deck) \($0.first) \($0.all)" })
         let signs = expected?["signs"]?.objectValue ?? JsonObject()
         for name in signs.keys {
             #expect(board.rows.first { Self.name($0) == name }?.sign?.rawValue == signs[name]?.stringValue)
@@ -62,14 +57,10 @@ struct OfficePlanCaseTests {
     }
 
     @Test
-    func theMonthCountsReleasesGoalsAndCriteriaOfThisMonth() {
+    func theMonthShowsTheGoalsOfThisMonthWithoutSigns() {
         let expected = Self.cases["month"]
         let board = Self.board(.month)
 
-        #expect(Self.int(expected?["releases"]) == board.releases)
-        #expect(Self.int(expected?["goals"]) == board.goals)
-        #expect(Self.int(expected?["ticked"]) == board.ticked)
-        #expect(Self.int(expected?["criteria"]) == board.criteria)
         #expect(Self.strings(expected?["goalRows"]) == board.rows.filter(\.goal).map(Self.name))
         #expect(board.rows.allSatisfy { $0.sign == nil })
     }
@@ -148,10 +139,12 @@ struct OfficePlanCaseTests {
         #expect(PlanSelection.openable(.ofRelease(card)) == card)
         #expect(PlanSelection.openable(.ofDeck("SL")) == nil)
         #expect(PlanSelection.openable(nil) == nil)
-        #expect(PlanSelection.keys(.day).map(\.key) == ["Tab", "Enter", "Esc", "/"])
-        #expect(PlanSelection.keys(.month).map(\.key) == ["Tab", "Enter", "R", "Esc", "/"])
-        #expect(PlanSelection.keys(.month)[2].verb == Strings.keysNewRelease)
-        #expect(PlanSelection.keys(.month, goal: true)[2].verb == Strings.keysNewGoal)
+        #expect(PlanSelection.keys(.day, selected: false).map(\.key) == ["Tab", "/"])
+        #expect(PlanSelection.keys(.day, selected: true).map(\.key) == ["Tab", "Enter", "Esc", "/"])
+        #expect(PlanSelection.keys(.month, selected: false).map(\.key) == ["Tab", "R", "/"])
+        #expect(PlanSelection.keys(.month, selected: true).map(\.key) == ["Tab", "Enter", "R", "Esc", "/"])
+        #expect(PlanSelection.keys(.month, selected: true)[2].verb == Strings.keysNewRelease)
+        #expect(PlanSelection.keys(.month, selected: true, goal: true)[2].verb == Strings.keysNewGoal)
     }
 
     @Test
@@ -188,13 +181,6 @@ struct OfficePlanCaseTests {
 
     private static func strings(_ node: JsonNode?) -> [String] {
         (node?.arrayValue ?? []).map { $0.stringValue ?? "" }
-    }
-
-    private static func triples(_ node: JsonNode?) -> [String] {
-        (node?.arrayValue ?? []).map { item in
-            let parts = item.arrayValue ?? []
-            return "\(parts[0].stringValue ?? "") \(int(parts[1])) \(int(parts[2]))"
-        }
     }
 
     private static func int(_ node: JsonNode?) -> Int {

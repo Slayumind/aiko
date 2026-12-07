@@ -415,6 +415,13 @@ static class Program
             return;
         }
 
+        // The keys of the Office as a person presses them, on copies: --try-office-keys <report> <office folder>...
+        if (args is ["--try-office-keys", var keysReport, ..] && args.Length > 2)
+        {
+            Environment.Exit(OfficeKeysCheck.Run(keysReport, args[2..]));
+            return;
+        }
+
         // What is left under a terminal when it hides (D-568): --try-ground <report>
         if (args is ["--try-ground", var groundReport, ..])
         {

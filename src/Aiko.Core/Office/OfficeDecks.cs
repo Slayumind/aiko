@@ -29,24 +29,12 @@ public sealed record DeckLine(string Environment, OfficeDeck Deck, int Backlog, 
 /// The decks of one environment, in the order of its Office.
 public sealed record DeckEnvironment(string Environment, IReadOnlyList<DeckLine> Decks);
 
-/// The register of the decks of all environments and its summary for the panel.
+/// The register of the decks of all environments.
 public sealed record DecksRegister(IReadOnlyList<DeckEnvironment> Environments)
 {
     public IReadOnlyList<DeckLine> Decks => [.. Environments.SelectMany(environment => environment.Decks)];
 
     public int Count => Environments.Sum(environment => environment.Decks.Count);
-
-    public int Areas => Decks.Count(deck => deck.Area);
-
-    /// The cards not done: backlog and to do.
-    public int Open => Decks.Sum(deck => deck.Backlog + deck.Todo);
-
-    public int Todo => Decks.Sum(deck => deck.Todo);
-
-    /// The releases and goals not shipped.
-    public int InWork => Decks.Sum(deck => deck.Releases.Count);
-
-    public int Shipped => Decks.Sum(deck => deck.Shipped);
 
     public DeckLine? Find(DeckId? id) => id is null ? null : Decks.FirstOrDefault(deck => deck.Id == id);
 }

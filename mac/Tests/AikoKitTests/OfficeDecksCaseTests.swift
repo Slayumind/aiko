@@ -51,16 +51,9 @@ struct OfficeDecksCaseTests {
     }
 
     @Test
-    func theSummaryCountsDecksAreasOpenCardsAndReleases() {
+    func theRegisterCountsItsDecks() {
         let register = OfficeDecks.register(Self.offices(), Self.today)
-        let summary = Self.cases["summary"]
-
-        #expect(Self.int(summary?["count"]) == register.count)
-        #expect(Self.int(summary?["areas"]) == register.areas)
-        #expect(Self.int(summary?["open"]) == register.open)
-        #expect(Self.int(summary?["todo"]) == register.todo)
-        #expect(Self.int(summary?["inWork"]) == register.inWork)
-        #expect(Self.int(summary?["shipped"]) == register.shipped)
+        #expect(Self.int(Self.cases["summary"]?["count"]) == register.count)
     }
 
     @Test

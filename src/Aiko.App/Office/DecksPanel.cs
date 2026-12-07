@@ -7,25 +7,25 @@ using Aiko.Core.Office;
 namespace Aiko.App;
 
 /// The panel at the right of the register of decks and of a deck (D-554, DESIGN «Экран — картинка и
-/// панель справа»): without a selection the summary of the screen, with one only what is selected.
-/// The words are the words of the mockup.
+/// панель справа»): only what is selected. Without a selection there is no panel (D-572). The words
+/// are the words of the mockup.
 sealed class DecksPanel(PlanLook look)
 {
     /// The inside of the panel of the series, as on the mockups: 16 at the sides, 18 above and below.
     private const double Side = 16;
     private const double Top = 18;
 
-    /// The register: the summary of all decks, or the selected deck.
-    public FrameworkElement Register(DecksRegister register, DeckId? picked, bool both) =>
-        Stack(register.Find(picked) is { } line ? Deck(line) : Summary(register, both));
+    /// The selected deck of the register, or null without one.
+    public FrameworkElement? Register(DecksRegister register, DeckId? picked) =>
+        register.Find(picked) is { } line ? Stack(Deck(line)) : null;
 
-    /// A deck: its description and releases, or the selected release or card.
-    public FrameworkElement Deck(DeckBoard board, DeckPick? pick, Action<DeckPick> select) => Stack(pick?.Kind switch
+    /// The selected release or card of a deck, or null without one.
+    public FrameworkElement? Deck(DeckBoard board, DeckPick? pick) => pick?.Kind switch
     {
-        DeckPickKind.Card when board.Find(pick.Number) is { } card => Card(board, card),
-        DeckPickKind.Release when board.Releases.Concat(board.Shipped).FirstOrDefault(r => r.Number == pick.Number) is { } release => Release(board, release),
-        _ => DeckSummary(board, select),
-    });
+        DeckPickKind.Card when board.Find(pick.Number) is { } card => Stack(Card(board, card)),
+        DeckPickKind.Release when board.Releases.Concat(board.Shipped).FirstOrDefault(r => r.Number == pick.Number) is { } release => Stack(Release(board, release)),
+        _ => null,
+    };
 
     private static StackPanel Stack(IEnumerable<FrameworkElement> parts)
     {
@@ -41,17 +41,6 @@ sealed class DecksPanel(PlanLook look)
         }
 
         return panel;
-    }
-
-    /// «Колоды · обе среды»: the decks and areas, the open cards, to do, in work and shipped.
-    private static IEnumerable<FrameworkElement> Summary(DecksRegister register, bool both)
-    {
-        yield return PlanLook.Label(both ? Strings.OfficeDecks + " · " + Strings.PlanBothEnvironments : Strings.OfficeDecks, first: true);
-        yield return PlanLook.Pair(Strings.DecksCount, string.Format(CultureInfo.CurrentCulture, Strings.DecksAreas, register.Count, register.Areas));
-        yield return PlanLook.Pair(Strings.DecksOpen, Number(register.Open));
-        yield return PlanLook.Pair(Strings.OfficeColumnTodo, Number(register.Todo));
-        yield return PlanLook.Pair(Strings.DecksInWork, string.Format(CultureInfo.CurrentCulture, Strings.DecksInWorkValue, register.InWork));
-        yield return PlanLook.Pair(Strings.DecksShipped, Number(register.Shipped));
     }
 
     /// A deck of the register: its kind, description, cards by status and releases or goals.
@@ -72,39 +61,12 @@ sealed class DecksPanel(PlanLook look)
 
         foreach (var release in line.Releases)
         {
-            yield return ReleaseLine(release, null);
+            yield return ReleaseLine(release);
         }
 
         if (line.Shipped > 0)
         {
             yield return Afterword(string.Format(CultureInfo.CurrentCulture, line.Area ? Strings.DecksReachedCount : Strings.DecksShippedCount, line.Shipped));
-        }
-    }
-
-    /// A deck without a selection: «Aiko · продукт», the description, the cards by status, the
-    /// releases not shipped and the names of the shipped ones.
-    private IEnumerable<FrameworkElement> DeckSummary(DeckBoard board, Action<DeckPick> select)
-    {
-        yield return PlanLook.Label(board.Deck.Name + " · " + Kind(board.Area), first: true);
-        foreach (var part in About(board.Deck, board.Backlog, board.Todo, board.Done))
-        {
-            yield return part;
-        }
-
-        if (board.Releases.Count > 0)
-        {
-            yield return PlanLook.Label(board.Area ? Strings.DeckGoals : Strings.DeckReleases);
-        }
-
-        foreach (var release in board.Releases)
-        {
-            yield return ReleaseLine(release, () => select(DeckPick.OfRelease(release.Number)));
-        }
-
-        if (board.Shipped.Count > 0)
-        {
-            var names = string.Join(", ", board.Shipped.Select(r => r.Name));
-            yield return Afterword(string.Format(CultureInfo.CurrentCulture, board.Area ? Strings.DeckReachedList : Strings.DeckShippedList, board.Shipped.Count, names));
         }
     }
 
@@ -159,10 +121,10 @@ sealed class DecksPanel(PlanLook look)
     }
 
     /// «13/28  Cards & Decks · декабрь»: a click selects the release when it can.
-    private static FrameworkElement ReleaseLine(OfficeRelease release, Action? click)
+    private static FrameworkElement ReleaseLine(OfficeRelease release)
     {
         var count = string.Format(CultureInfo.InvariantCulture, "{0}/{1}", release.Criteria.Count(c => c.Done), release.Criteria.Count);
-        var line = PlanLook.Line(count, "QuietText", release.Name + " · " + PlanLook.MonthWord(release.Month), click);
+        var line = PlanLook.Line(count, "QuietText", release.Name + " · " + PlanLook.MonthWord(release.Month), null);
         line.Margin = new Thickness(0, 4, 0, 0);
         return line;
     }

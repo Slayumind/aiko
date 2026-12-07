@@ -770,18 +770,8 @@ public static class Strings
             ["PlanEmptyColumn"] = ("Empty. Drag a row here from another column.", "Пусто. Перетащи сюда строку из другой колонки."),
             ["PlanGoalMeta"] = ("goal · {0}", "цель · {0}"),
             ["PlanTodayDate"] = ("Today, {0}", "Сегодня, {0}"),
-            ["PlanDateFormat"] = ("ddd, MMMM d", "ddd d MMMM"),
-            ["PlanTaken"] = ("Taken", "Взято"),
             ["PlanDone"] = ("Done", "Сделано"),
-            ["PlanFree"] = ("Free", "Свободно"),
-            ["PlanDecks"] = ("Decks", "Колоды"),
-            ["PlanColumnToday"] = ("today", "сегодня"),
-            ["PlanColumnWeek"] = ("week", "неделя"),
-            ["PlanColumnMonth"] = ("month", "месяц"),
-            ["PlanColumnAll"] = ("all", "всего"),
             ["PlanOther"] = ("Other", "Другое"),
-            ["PlanReleases"] = ("Releases", "Релизов"),
-            ["PlanGoalsCount"] = ("{0} · goals {1}", "{0} · целей {1}"),
             ["PlanCriteria"] = ("Criteria", "Критерии"),
             ["PlanCards"] = ("Cards", "Карточки"),
             ["PlanNoChecklist"] = ("The card has no checklist.", "У карточки нет чек-листа."),
@@ -831,7 +821,6 @@ public static class Strings
             ["SectionRemembers"] = ("what she remembers about you · {0} of {1}", "что она о тебе помнит · {0} из {1}"),
             ["SectionCanDo"] = ("what she can do · skills · {0}", "что она умеет · навыки · {0}"),
             ["VoiceLabel"] = ("voice", "голос"),
-            ["OfficeFocusGroup"] = ("{0} of {1} · norm {2}", "{0} из {1} · норма {2}"),
             ["KeysSession"] = ("session", "сессия"),
             ["KeysToSession"] = ("to session", "в сессию"),
             ["KeysItem"] = ("item", "пункт"),
@@ -942,11 +931,6 @@ public static class Strings
             ["DashKeyForward"] = ("forward", "вперёд"),
             ["DecksColumnDeck"] = ("Deck", "Колода"),
             ["DecksColumnNow"] = ("now", "сейчас"),
-            ["DecksAreas"] = ("{0} · areas {1}", "{0} · областей {1}"),
-            ["DecksCount"] = ("Decks", "Колод"),
-            ["DecksOpen"] = ("Open", "Открыто"),
-            ["DecksInWork"] = ("In work", "В работе"),
-            ["DecksInWorkValue"] = ("{0} releases and goals", "{0} релизов и целей"),
             ["DecksShipped"] = ("Shipped", "Выпущено"),
             ["DecksArea"] = ("area", "область"),
             ["DecksProduct"] = ("product", "продукт"),
@@ -959,10 +943,6 @@ public static class Strings
             ["DecksKeyOpenDeck"] = ("open deck", "открыть колоду"),
             ["DecksKeyNewDeck"] = ("new deck", "новая колода"),
             ["DeckSubtitle"] = ("deck · {0}", "колода · {0}"),
-            ["DeckGoals"] = ("Goals", "Цели"),
-            ["DeckReleases"] = ("Releases", "Релизы"),
-            ["DeckShippedList"] = ("Shipped {0}: {1}.", "Выпущено {0}: {1}."),
-            ["DeckReachedList"] = ("Reached {0}: {1}.", "Достигнуто {0}: {1}."),
             ["DeckLater"] = ("later", "позже"),
             ["DeckKeyNewCard"] = ("new card", "новая карточка"),
             ["DeckKeyEdit"] = ("edit", "изменить"),
@@ -3228,41 +3208,11 @@ public static class Strings
     /// Today, {0}
     public static string PlanTodayDate => Get("PlanTodayDate");
 
-    /// ddd, MMMM d
-    public static string PlanDateFormat => Get("PlanDateFormat");
-
-    /// Taken
-    public static string PlanTaken => Get("PlanTaken");
-
     /// Done
     public static string PlanDone => Get("PlanDone");
 
-    /// Free
-    public static string PlanFree => Get("PlanFree");
-
-    /// Decks
-    public static string PlanDecks => Get("PlanDecks");
-
-    /// today
-    public static string PlanColumnToday => Get("PlanColumnToday");
-
-    /// week
-    public static string PlanColumnWeek => Get("PlanColumnWeek");
-
-    /// month
-    public static string PlanColumnMonth => Get("PlanColumnMonth");
-
-    /// all
-    public static string PlanColumnAll => Get("PlanColumnAll");
-
     /// Other
     public static string PlanOther => Get("PlanOther");
-
-    /// Releases
-    public static string PlanReleases => Get("PlanReleases");
-
-    /// {0} · goals {1}
-    public static string PlanGoalsCount => Get("PlanGoalsCount");
 
     /// Criteria
     public static string PlanCriteria => Get("PlanCriteria");
@@ -3410,9 +3360,6 @@ public static class Strings
 
     /// voice
     public static string VoiceLabel => Get("VoiceLabel");
-
-    /// {0} of {1} · norm {2}
-    public static string OfficeFocusGroup => Get("OfficeFocusGroup");
 
     /// session
     public static string KeysSession => Get("KeysSession");
@@ -3744,21 +3691,6 @@ public static class Strings
     /// now
     public static string DecksColumnNow => Get("DecksColumnNow");
 
-    /// {0} · areas {1}
-    public static string DecksAreas => Get("DecksAreas");
-
-    /// Decks
-    public static string DecksCount => Get("DecksCount");
-
-    /// Open
-    public static string DecksOpen => Get("DecksOpen");
-
-    /// In work
-    public static string DecksInWork => Get("DecksInWork");
-
-    /// {0} releases and goals
-    public static string DecksInWorkValue => Get("DecksInWorkValue");
-
     /// Shipped
     public static string DecksShipped => Get("DecksShipped");
 
@@ -3794,18 +3726,6 @@ public static class Strings
 
     /// deck · {0}
     public static string DeckSubtitle => Get("DeckSubtitle");
-
-    /// Goals
-    public static string DeckGoals => Get("DeckGoals");
-
-    /// Releases
-    public static string DeckReleases => Get("DeckReleases");
-
-    /// Shipped {0}: {1}.
-    public static string DeckShippedList => Get("DeckShippedList");
-
-    /// Reached {0}: {1}.
-    public static string DeckReachedList => Get("DeckReachedList");
 
     /// later
     public static string DeckLater => Get("DeckLater");

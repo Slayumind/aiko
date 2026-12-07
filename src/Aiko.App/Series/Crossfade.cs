@@ -49,11 +49,23 @@ sealed class Crossfade
             PixelFormats.Pbgra32);
 
         // Through a brush, so the picture starts at the corner of the area and not at its place in
-        // the window.
+        // the window. The brush takes exactly the box of the area, one to one: left to itself it
+        // stretches what is drawn inside over the whole picture, and a short text in a wide panel
+        // came out stretched across it for the moment of the fade.
+        var brush = new VisualBrush(area)
+        {
+            Stretch = Stretch.None,
+            AlignmentX = AlignmentX.Left,
+            AlignmentY = AlignmentY.Top,
+            ViewboxUnits = BrushMappingMode.Absolute,
+            Viewbox = new Rect(size),
+            ViewportUnits = BrushMappingMode.Absolute,
+            Viewport = new Rect(size),
+        };
         var drawn = new DrawingVisual();
         using (var context = drawn.RenderOpen())
         {
-            context.DrawRectangle(new VisualBrush(area), null, new Rect(size));
+            context.DrawRectangle(brush, null, new Rect(size));
         }
 
         picture.Render(drawn);

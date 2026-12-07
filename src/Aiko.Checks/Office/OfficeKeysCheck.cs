@@ -1,0 +1,151 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Threading;
+using Aiko.App;
+using Aiko.Core;
+using Aiko.Core.Office;
+
+namespace Aiko.Checks;
+
+/// --try-office-keys: the keys of the Office as a person presses them, on copies of the Offices. The
+/// register without a pick has no panel (D-572); a click picks a deck, its panel comes, and Enter
+/// opens it; a deck picked in the Plan opens with Enter too. The keys go to the element that has
+/// the keyboard, as a real press does, so a screen that loses the keyboard after a click fails here.
+static class OfficeKeysCheck
+{
+    public static int Run(string reportPath, IReadOnlyList<string> officeFolders)
+    {
+        var report = new List<string>();
+        var failed = false;
+        void Check(string what, bool ok)
+        {
+            failed |= !ok;
+            report.Add($"{(ok ? "PASS" : "FAIL")} {what}");
+        }
+
+        var application = Tips.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
+        application.Startup += async (_, _) =>
+        {
+            // Every Office named, as the window holds both environments.
+            var stores = new List<OfficeStore>();
+            var copies = new List<string>();
+            foreach (var (folder, at) in officeFolders.Select((folder, at) => (folder, at)))
+            {
+                var copy = Path.Combine(Path.GetTempPath(), "aiko-keys-office-" + at);
+                if (Directory.Exists(copy))
+                {
+                    Directory.Delete(copy, recursive: true);
+                }
+
+                Directory.CreateDirectory(copy);
+                foreach (var file in Directory.GetFiles(folder, "*.json"))
+                {
+                    File.Copy(file, Path.Combine(copy, Path.GetFileName(file)));
+                }
+
+                copies.Add(copy);
+                stores.Add(new OfficeStore(new AikoEnvironment("Keys" + at, ["keys" + at]) { OfficeFolder = copy }, Dispatcher.CurrentDispatcher));
+            }
+
+            var scene = new OfficeScene(stores, new OfficePlace(OfficePage.Decks));
+            var window = new Window { Left = -10000, Top = -10000, Width = 1300, Height = 800, ShowInTaskbar = false, ShowActivated = true, WindowStyle = WindowStyle.None, Content = scene };
+            window.Show();
+            window.Activate();
+            scene.Focus();
+            await Task.Delay(600);
+
+            // Nothing picked: no panel at the right (D-572).
+            Check("the register without a pick has no panel", Split(scene)?.Panel is null);
+
+            // A click on the first deck of the register, then Enter.
+            var row = Tree.Walk(scene).OfType<Grid>().FirstOrDefault(grid => grid.ToolTip is string && grid.Cursor == Cursors.Hand);
+            Check("the register has a deck row to click", row is not null);
+            if (row is not null)
+            {
+                // A real press of the mouse gives the keyboard to the nearest list that scrolls.
+                var list = Ancestors(row).OfType<ScrollViewer>().FirstOrDefault();
+                report.Add($"  a list that scrolls holds the row: {list is not null}, takes the keyboard: {list?.Focus()}");
+                Click(row);
+                await Task.Delay(300);
+                report.Add($"  the list is still on the screen: {list is not null && PresentationSource.FromVisual(list) is not null}");
+                report.Add($"  keyboard after the click: {Describe(Keyboard.FocusedElement)}");
+                Check("a picked deck shows its panel", Split(scene)?.Panel is not null);
+                Press(Key.Enter);
+                await Task.Delay(500);
+                Check($"Enter on a picked deck opens it (now {scene.Place.Page})", scene.Place.Page == OfficePage.Deck);
+            }
+
+            // The Plan with a deck picked: Enter opens the deck (D-572).
+            var deck = stores.SelectMany(store => store.Office.Decks).FirstOrDefault(d => d.Code.Length > 0)?.Code;
+            if (deck is not null)
+            {
+                OfficePlanView.TryPick = "deck:" + deck;
+                scene.Go(new OfficePlace(OfficePage.Plan));
+                await Task.Delay(500);
+                OfficePlanView.TryPick = null;
+                scene.Focus();
+                Press(Key.Enter);
+                await Task.Delay(500);
+                Check($"Enter on a deck picked in the Plan opens it (now {scene.Place.Page} {scene.Place.Deck})", scene.Place.Page == OfficePage.Deck && scene.Place.Deck == deck);
+            }
+
+            window.Close();
+            foreach (var store in stores)
+            {
+                store.Dispose();
+            }
+
+            foreach (var copy in copies)
+            {
+                Directory.Delete(copy, recursive: true);
+            }
+            File.WriteAllLines(reportPath, report);
+            application.Shutdown();
+        };
+        application.Run();
+        return failed ? 1 : 0;
+    }
+
+    /// A press and a release of the left button over the element, as the mouse sends them.
+    private static void Click(UIElement element)
+    {
+        element.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.PreviewMouseLeftButtonDownEvent });
+        element.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonDownEvent });
+        element.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonUpEvent });
+    }
+
+    /// The key to the element that has the keyboard, the preview first, as a real press goes.
+    private static void Press(Key key)
+    {
+        if (Keyboard.FocusedElement is not UIElement target || PresentationSource.FromVisual(target) is not { } source)
+        {
+            return;
+        }
+
+        var preview = new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, key) { RoutedEvent = Keyboard.PreviewKeyDownEvent };
+        target.RaiseEvent(preview);
+        if (!preview.Handled)
+        {
+            target.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, key) { RoutedEvent = Keyboard.KeyDownEvent });
+        }
+    }
+
+    private static StageSplit? Split(DependencyObject scene) => Tree.Walk(scene).OfType<StageSplit>().FirstOrDefault();
+
+    private static IEnumerable<DependencyObject> Ancestors(DependencyObject child)
+    {
+        for (var at = System.Windows.Media.VisualTreeHelper.GetParent(child); at is not null; at = System.Windows.Media.VisualTreeHelper.GetParent(at))
+        {
+            yield return at;
+        }
+    }
+
+    private static string Describe(IInputElement? element) => element switch
+    {
+        null => "nobody",
+        FrameworkElement named => named.GetType().Name + (named.Name.Length > 0 ? "#" + named.Name : ""),
+        _ => element.GetType().Name,
+    };
+}

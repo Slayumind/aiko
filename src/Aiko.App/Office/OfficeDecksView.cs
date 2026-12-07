@@ -118,7 +118,7 @@ sealed class OfficeDecksView : OfficeView
             }
         };
         _split.Stage = stage;
-        _split.Panel = new DecksPanel(_look).Register(_register, _pick, Scene.Stores.Count > 1);
+        _split.Panel = new DecksPanel(_look).Register(_register, _pick);
         _keys.Show(_split.Keys(DeckSelection.RegisterKeys(_pick is not null), pair => new KeyAction(pair, KeyRun(pair.Key))));
         _scroll.ScrollToVerticalOffset(offset);
     }
