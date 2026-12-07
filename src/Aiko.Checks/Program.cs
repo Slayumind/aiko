@@ -576,16 +576,21 @@ static class Program
                 "env2" => new SettingsPanel().EnvironmentPage(1),
                 _ => page,
             });
-            // The place the settings have in a terminal window of 1040 by 640.
-            panel.Width = 1040;
+            // The place the settings have in a terminal window of 1000 by 620, as on the mockup (D-558).
+            panel.Width = 1000;
             if (args is not [.., "tall"])
             {
-                panel.Height = 640 - 44;
+                panel.Height = 620 - 44;
             }
 
             if (Environment.GetEnvironmentVariable("AIKO_TRY_UNFOLD") is { Length: > 0 } unfold)
             {
                 UnfoldAll(panel, tick: unfold != "plain");
+            }
+
+            if (Environment.GetEnvironmentVariable("AIKO_TRY_ASK") is { Length: > 0 } ask)
+            {
+                AskOnPage(panel, ask);
             }
 
             Snapshot.Write(panel, settingsPath);
@@ -594,6 +599,22 @@ static class Program
 
         Log.Write($"Aiko.Checks: no check is called {string.Join(" ", args)}");
         Environment.Exit(2);
+    }
+
+    /// AIKO_TRY_ASK=n with --snapshot-settings: the n-th question of the page opens, its red strip
+    /// under its block and the held answer in the keys line (D-558). "last" opens the last one.
+    private static void AskOnPage(FrameworkElement page, string which)
+    {
+        page.Measure(new Size(page.Width, double.IsNaN(page.Height) ? double.PositiveInfinity : page.Height));
+        page.Arrange(new Rect(page.DesiredSize));
+        page.UpdateLayout();
+
+        var questions = Tree.Walk(page).OfType<SettingsQuestion>().ToList();
+        var at = which == "last" ? questions.Count - 1 : int.TryParse(which, out var n) ? n - 1 : 0;
+        if (at >= 0 && at < questions.Count)
+        {
+            questions[at].Ask();
+        }
     }
 
     /// AIKO_TRY_UNFOLD=1 with --snapshot-settings: every folded part of the page opens, such as the

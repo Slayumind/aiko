@@ -197,6 +197,11 @@ sealed partial class TerminalHost
         _panel.InstallPageAsked += () => Process.Start(new ProcessStartInfo(ClaudeInstallPage) { UseShellExecute = true });
         _panel.LogAsked += () => Process.Start(new ProcessStartInfo(Log.FilePath) { UseShellExecute = true });
 
+        // The keys of a settings page and of its question come first (D-558): a letter the page
+        // takes, Enter held for its question, Esc that closes the question and not the settings.
+        _window.PreviewKeyDown += (_, e) => e.Handled |= _settingsPanel?.KeyDownInWindow(e) == true;
+        _window.PreviewKeyUp += (_, e) => e.Handled |= _settingsPanel?.KeyUpInWindow(e) == true;
+
         // Esc from anywhere in the settings, a text field included: what was typed is applied on the
         // way out, the same as leaving the field.
         _window.KeyDown += (_, e) =>
