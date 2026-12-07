@@ -43,7 +43,6 @@ sealed partial class TerminalPanel
         var title = Widgets.Text(view.SessionName ?? "", "TextSmall", "Ink", FontWeights.Medium);
         title.Foreground = _tint.Name;
         title.TextTrimming = TextTrimming.CharacterEllipsis;
-        title.MaxWidth = 360;
         _terminalFrame.Title = title;
         // The release or card the session works on, in its own colours also near the end of a
         // limit (D-497). The state is only the sign in the list (D-552).
@@ -56,14 +55,16 @@ sealed partial class TerminalPanel
     private FrameworkElement OfficeLineLabel(OfficeLineView view)
     {
         var line = view.Line;
-        var label = new StackPanel { Orientation = Orientation.Horizontal };
+        // A dock, not a stack: when the frame gives it less than its width, the name is cut and the
+        // icon, the count and the cross stay whole.
+        var label = new DockPanel();
         var icon = OfficeLook.DeckIcon(view.Deck, GlyphSize.Small);
         icon.Margin = new Thickness(0, 0, 6, 0);
+        DockPanel.SetDock(icon, Dock.Left);
         label.Children.Add(icon);
 
         var name = Widgets.Text(line.Name, "TextSmall", "Ink", FontWeights.Medium);
         name.TextTrimming = TextTrimming.CharacterEllipsis;
-        name.MaxWidth = 300;
         name.Cursor = Cursors.Hand;
         name.ToolTip = line.Release is not null
             ? string.Format(CultureInfo.CurrentCulture, Strings.OfficeOpenRelease, line.Name)
@@ -75,13 +76,12 @@ sealed partial class TerminalPanel
             e.Handled = true;
             OfficeLineOpened?.Invoke();
         };
-        label.Children.Add(name);
 
         // Criteria ticked of all (D-530); a release without criteria shows only its name.
+        TextBlock? progress = null;
         if (line.Release is not null && line.All > 0)
         {
-            var progress = Widgets.Text(" · " + string.Format(CultureInfo.CurrentCulture, Strings.OfficeOf, line.Done, line.All), "TextSmall", "QuietText", FontWeights.Normal);
-            label.Children.Add(progress);
+            progress = Widgets.Text(" · " + string.Format(CultureInfo.CurrentCulture, Strings.OfficeOf, line.Done, line.All), "TextSmall", "QuietText", FontWeights.Normal);
         }
 
         // The cross turns Ink under the mouse with the fade of every hover.
@@ -95,7 +95,16 @@ sealed partial class TerminalPanel
             e.Handled = true;
             OfficeLineUnlinked?.Invoke();
         };
+        DockPanel.SetDock(unlink, Dock.Right);
         label.Children.Add(unlink);
+        if (progress is not null)
+        {
+            DockPanel.SetDock(progress, Dock.Right);
+            label.Children.Add(progress);
+        }
+
+        // The name goes last: it fills what is left and is cut first.
+        label.Children.Add(name);
         return label;
     }
 
