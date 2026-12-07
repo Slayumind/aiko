@@ -166,14 +166,6 @@ static class OfficeLook
         _ => Strings.OfficeColumnDone,
     };
 
-    /// The status as the value of a chip and a row of its list: lower case.
-    public static string StatusWord(CardStatus status) => status switch
-    {
-        CardStatus.Backlog => Strings.OfficeStatusBacklog,
-        CardStatus.Todo => Strings.OfficeStatusTodo,
-        _ => Strings.OfficeStatusDone,
-    };
-
     public static string TypeWord(CardType type) => type switch
     {
         CardType.Debt => Strings.OfficeTypeDebt,

@@ -1,0 +1,165 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using Aiko.Core.Series;
+
+namespace Aiko.App;
+
+/// The parts of the card and release windows (mock-cw2, mock-rw2): lines of the small type at the
+/// line height of the mockups, properties as «key value» pairs, the head of a section with its count,
+/// a ticked line with its sign, and the flat bar of a checklist. All words are 12 px; the steps
+/// between parts are those of the mockup.
+static class DocumentParts
+{
+    /// The line height of the windows: 1.45 of the type, as on the mockups.
+    public const double LineFactor = 1.45;
+
+    /// The column of the keys of the properties, 6 characters, and the room after it.
+    public const double KeyColumn = 72;
+    public const double KeyGap = 10;
+
+    /// The room between the sign of a ticked line and its words.
+    public const double SignGap = 6;
+
+    /// A text of the small type at the line height of the windows, wrapped.
+    public static TextBlock Line(string text, string tone, string size = "TextSmall")
+    {
+        var line = Widgets.Text(text, size, tone, FontWeights.Normal);
+        line.TextWrapping = TextWrapping.Wrap;
+        line.LineHeight = Tokens.Get<double>(size) * LineFactor;
+        line.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
+        line.VerticalAlignment = VerticalAlignment.Top;
+        return line;
+    }
+
+    /// The widest a paragraph runs: 60 characters of the mockups' type, which is narrower than ours.
+    public const double ParagraphWidth = 544;
+
+    /// A field of a paragraph, the description or the goal: the line height of the windows and no
+    /// wider than ParagraphWidth.
+    public static void Paragraph(TextBox field)
+    {
+        field.SetValue(TextBlock.LineHeightProperty, field.FontSize * LineFactor);
+        field.SetValue(TextBlock.LineStackingStrategyProperty, LineStackingStrategy.BlockLineHeight);
+        field.MaxWidth = ParagraphWidth;
+        field.HorizontalAlignment = HorizontalAlignment.Left;
+    }
+
+    /// The title of a card or a release: the line height of the mockups, 1.45 of its type.
+    public static void Title(TextBox field)
+    {
+        field.SetValue(TextBlock.LineHeightProperty, field.FontSize * LineFactor);
+        field.SetValue(TextBlock.LineStackingStrategyProperty, LineStackingStrategy.BlockLineHeight);
+    }
+
+    /// A line that grows brighter under the mouse and does something on a click: the deck, the
+    /// release, a card of a release.
+    public static TextBlock Link(string text, string tone, Action click)
+    {
+        var line = Line(text, tone);
+        Clickable(line, tone, click);
+        return line;
+    }
+
+    /// The pair of a property: the key quiet in its column, the value beside it.
+    public static FrameworkElement Property(string key, UIElement value)
+    {
+        var grid = new Grid();
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(KeyColumn + KeyGap) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        grid.Children.Add(Line(key, "QuietText"));
+        Grid.SetColumn(value, 1);
+        grid.Children.Add(value);
+        return grid;
+    }
+
+    /// The deck of a card or a release: its icon in its colour and its name; a click opens it.
+    public static FrameworkElement Deck(Aiko.Core.Office.OfficeDeck? deck, string name, Action? open)
+    {
+        var icon = OfficeLook.DeckIcon(deck, GlyphSize.Small);
+        icon.Width = icon.Height = 14;
+        icon.Margin = new Thickness(0, 0, 6, 0);
+        var words = Line(name, "Muted");
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Background = Brushes.Transparent, HorizontalAlignment = HorizontalAlignment.Left, Children = { icon, words } };
+        if (open is not null)
+        {
+            row.Cursor = Cursors.Hand;
+            row.ToolTip = Aiko.Core.Strings.OfficeChipDeckTip;
+            var ink = new SolidColorBrush(((SolidColorBrush)Tokens.Brush("Muted")).Color);
+            words.Foreground = ink;
+            Widgets.FadeOnHover(row, ink, "Muted", "Ink");
+            row.MouseLeftButtonUp += (_, e) =>
+            {
+                e.Handled = true;
+                open();
+            };
+        }
+
+        return row;
+    }
+
+    /// The head of a section: its name quiet, then its count, 8 apart: «Чек-лист 0 из 4».
+    public static FrameworkElement Head(string name, string count)
+    {
+        var words = Line(name, "QuietText");
+        var number = Line(count, "QuietText");
+        number.Margin = new Thickness(8, 0, 0, 0);
+        return new StackPanel { Orientation = Orientation.Horizontal, Children = { words, number } };
+    }
+
+    /// A ticked line: «[ ]» quiet or «[x]» positive in the column of signs, the words beside it.
+    /// Current lines and lines under the mouse are ink, the others take their tone.
+    public static FrameworkElement Ticked(bool done, string text, string tone, bool current, Action? click)
+    {
+        var sign = SignMark.Create(done ? StateSign.Done : StateSign.Open);
+        sign.VerticalAlignment = VerticalAlignment.Top;
+        sign.LineHeight = Tokens.Get<double>("TextSmall") * LineFactor;
+        sign.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
+        var words = Line(text, current ? "Ink" : tone);
+        words.Margin = new Thickness(SignGap, 0, 0, 0);
+        var row = new DockPanel { LastChildFill = true, Background = Brushes.Transparent };
+        DockPanel.SetDock(sign, Dock.Left);
+        row.Children.Add(sign);
+        row.Children.Add(words);
+        if (click is not null)
+        {
+            row.Cursor = Cursors.Hand;
+            if (!current && tone != "Ink")
+            {
+                var ink = new SolidColorBrush(((SolidColorBrush)Tokens.Brush(tone)).Color);
+                words.Foreground = ink;
+                Widgets.FadeOnHover(row, ink, tone, "Ink");
+            }
+
+            row.MouseLeftButtonUp += (_, e) =>
+            {
+                e.Handled = true;
+                click();
+            };
+        }
+
+        return row;
+    }
+
+    /// The bar over a checklist or the criteria: one division per line in the colour of the deck,
+    /// a ticked one bright and an open one at the first step (D-551). lit: how many of the ticked
+    /// ones are lit yet, for the moment of done.
+    public static IReadOnlyList<FlatDivision> Divisions(IEnumerable<bool> ticks, Brush deck, int lit = int.MaxValue)
+    {
+        var shown = 0;
+        return [.. ticks.Select(done => new FlatDivision(deck, done && shown++ < lit ? StepBars.Levels - 1 : 0))];
+    }
+
+    private static void Clickable(TextBlock text, string tone, Action click)
+    {
+        text.Cursor = Cursors.Hand;
+        text.Background = Brushes.Transparent;
+        Widgets.FadeOnHover(text, tone, "Ink");
+        text.MouseLeftButtonUp += (_, e) =>
+        {
+            e.Handled = true;
+            click();
+        };
+    }
+}

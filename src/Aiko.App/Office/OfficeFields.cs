@@ -8,9 +8,9 @@ using static Aiko.App.Widgets;
 
 namespace Aiko.App;
 
-/// The parts of a document window of the Office, shared by the card and the release: a field
-/// that looks like the text around it, a chip of a property with its list, a ticked line and the
-/// field of a new line (D-479, D-480, D-493).
+/// The fields of a document window of the Office, shared by the card and the release: a field
+/// that looks like the text around it, a chip with its list for the deck of a new release, and the
+/// question of the archive (D-479, D-485).
 static class OfficeFields
 {
     /// A text field without a frame that looks like the text around it.
@@ -88,16 +88,6 @@ static class OfficeFields
         return chip;
     }
 
-    /// A chip that goes somewhere on a click, as the deck of a release opens its deck. It lights
-    /// under the mouse as a chip with a list does.
-    public static Grid LinkChip(string key, string value, string tip, Action open)
-    {
-        var chip = Chip(key, value, quiet: false, null, null);
-        chip.ToolTip = tip;
-        Clickable(chip, open);
-        return chip;
-    }
-
     private static void Clickable(Grid chip, Action click)
     {
         chip.Cursor = Cursors.Hand;
@@ -105,88 +95,6 @@ static class OfficeFields
         Hover.On(chip);
         chip.MouseLeftButtonUp += (_, _) => click();
     }
-
-    /// "[x] text" in Positive or "[ ] text" in QuietText (D-493). A click on the line ticks it;
-    /// the cross on the right, shown under the mouse, takes it out (D-480).
-    public static FrameworkElement TickRow(bool done, string text, Action tick, Action remove, string removeTip)
-    {
-        var mark = Text(done ? "[x] " : "[ ] ", "TextBody", done ? "Positive" : "QuietText", FontWeights.Normal);
-        mark.VerticalAlignment = VerticalAlignment.Top;
-        var words = Text(text, "TextBody", done ? "Muted" : "Ink", FontWeights.Normal);
-        words.TextWrapping = TextWrapping.Wrap;
-        words.VerticalAlignment = VerticalAlignment.Top;
-
-        // The square of a row action, taken out of the height of the line: the line stays as high
-        // as its text.
-        var cross = IconAction("cross", removeTip, remove, ActionSize.Row, "Destructive", "QuietText");
-        cross.Opacity = 0;
-        cross.VerticalAlignment = VerticalAlignment.Top;
-        cross.Margin = new Thickness(0, -1, 0, -1);
-
-        var line = new DockPanel { LastChildFill = true };
-        DockPanel.SetDock(cross, Dock.Right);
-        line.Children.Add(cross);
-        DockPanel.SetDock(mark, Dock.Left);
-        line.Children.Add(mark);
-        line.Children.Add(words);
-
-        var row = Outdented(line, 1);
-        row.Cursor = Cursors.Hand;
-        LightOnHover(row);
-        row.MouseEnter += (_, _) => Fade(cross, on: true);
-        row.MouseLeave += (_, _) => Fade(cross, on: false);
-        row.MouseLeftButtonUp += (_, _) =>
-        {
-            if (!cross.IsMouseOver)
-            {
-                tick();
-            }
-        };
-        return row;
-    }
-
-    /// The field of a new line at the end of a ticked list: "[ ]" and the words. Enter adds the
-    /// line and empties the field; Esc empties it.
-    public static FrameworkElement NewTickRow(TextBox field, string hint, Action<string> add)
-    {
-        field.KeyDown += (_, e) =>
-        {
-            if (e.Key == Key.Enter && field.Text.Trim().Length > 0)
-            {
-                e.Handled = true;
-                var text = field.Text;
-                field.Text = "";
-                add(text);
-            }
-            else if (e.Key == Key.Escape && field.Text.Length > 0)
-            {
-                e.Handled = true;
-                field.Text = "";
-            }
-        };
-
-        var mark = Text("[ ] ", "TextBody", "QuietText", FontWeights.Normal);
-        mark.VerticalAlignment = VerticalAlignment.Top;
-        var line = new DockPanel { LastChildFill = true };
-        DockPanel.SetDock(mark, Dock.Left);
-        line.Children.Add(mark);
-        line.Children.Add(Placeholder(field, hint));
-
-        // In a slot of its own: the page sets the gap above it, the row keeps its outdent.
-        return new Border { Child = Outdented(line, 1) };
-    }
-
-    /// How far the ground of a row of a document reaches past the column on each side.
-    public const double Outdent = 6;
-
-    /// A row of a document whose text stands on the edge of the column, as its section label does,
-    /// while its lit ground reaches Outdent past the edge on both sides.
-    public static Border Outdented(UIElement child, double step) => new()
-    {
-        Child = child,
-        Padding = new Thickness(Outdent, step, Outdent, step),
-        Margin = new Thickness(-Outdent, 0, -Outdent, 0),
-    };
 
     /// The question before something goes for good, in the look of the archive's question: a panel
     /// over the page without a dark layer, the buttons in words (D-485). A click beside the panel

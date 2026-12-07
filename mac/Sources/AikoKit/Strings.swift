@@ -768,6 +768,48 @@ public enum Strings {
         "SignBlocked": ("blocked", "заблокирована"),
         "SignOpen": ("open", "открыто"),
         "SignDone": ("done", "сделано"),
+        "KeysSession": ("session", "сессия"),
+        "KeysToSession": ("to session", "в сессию"),
+        "KeysItem": ("item", "пункт"),
+        "KeysDone": ("done", "готово"),
+        "KeysUndone": ("not done", "не готово"),
+        "KeysCriterion": ("criterion", "критерий"),
+        "KeysShip": ("ship", "выпустить"),
+        "KeysReach": ("reached", "достигнута"),
+        "KeysDeck": ("deck", "колода"),
+        "OfficeWindowCard": ("card", "карточка"),
+        "OfficePropDeck": ("Deck", "Колода"),
+        "OfficePropRelease": ("Release", "Релиз"),
+        "OfficePropGoal": ("Goal", "Цель"),
+        "OfficePropWhen": ("When", "Когда"),
+        "OfficePropSession": ("Session", "Сессия"),
+        "OfficePropMonth": ("Month", "Месяц"),
+        "OfficePropCards": ("Cards", "Карточки"),
+        "OfficePropRepeat": ("Repeat", "Повтор"),
+        "OfficeNoSession": ("none", "нет"),
+        "OfficeChecklistHead": ("Checklist", "Чек-лист"),
+        "OfficeCriteriaHead": ("Criteria", "Критерии"),
+        "OfficeTickedOf": ("{0} of {1} ticked", "отмечено {0} из {1}"),
+        "OfficeCommentsHead": ("Comments", "Комментарии"),
+        "OfficeNoComments": ("No comments yet. C to write the first.", "Комментариев нет. C — написать первый."),
+        "OfficeDoneAt": ("Done at {0}", "Готово в {0}"),
+        "OfficeDoneOn": ("Done on {0}", "Готово {0}"),
+        "OfficeShippedOn": ("Shipped on {0}", "Выпущен {0}"),
+        "OfficeReachedOn": ("Reached on {0}", "Достигнута {0}"),
+        "OfficeQuoted": ("“{0}”", "«{0}»"),
+        "OfficeCardDeleteStrip": ("Card {0} can't be brought back.", "Карточку {0} вернуть будет нельзя."),
+        "OfficeReleaseDeleteStrip": ("Release {0} and its {1} can't be brought back.", "Релиз {0} и его {1} вернуть будет нельзя."),
+        "OfficeReleaseDeleteStripBare": ("Release {0} can't be brought back.", "Релиз {0} вернуть будет нельзя."),
+        "OfficeGoalDeleteStrip": ("Goal {0} and its {1} can't be brought back.", "Цель {0} и её {1} вернуть будет нельзя."),
+        "OfficeGoalDeleteStripBare": ("Goal {0} can't be brought back.", "Цель {0} вернуть будет нельзя."),
+        "OfficeCriteriaOne": ("{0} criterion", "{0} критерий"),
+        "OfficeCriteriaFew": ("{0} criteria", "{0} критерия"),
+        "OfficeCriteriaMany": ("{0} criteria", "{0} критериев"),
+        "OfficeStayOne": ("{0} card stays in the deck without {1}.", "{0} карточка останется в колоде без {1}."),
+        "OfficeStayFew": ("{0} cards stay in the deck without {1}.", "{0} карточки останутся в колоде без {1}."),
+        "OfficeStayMany": ("{0} cards stay in the deck without {1}.", "{0} карточек останутся в колоде без {1}."),
+        "OfficeWithoutRelease": ("a release", "релиза"),
+        "OfficeWithoutGoal": ("a goal", "цели"),
     ]
 
     /// Uicons by Flaticon
@@ -2953,4 +2995,130 @@ public enum Strings {
 
     /// done
     public static var signDone: String { Strings.get("SignDone") }
+
+    /// session
+    public static var keysSession: String { Strings.get("KeysSession") }
+
+    /// to session
+    public static var keysToSession: String { Strings.get("KeysToSession") }
+
+    /// item
+    public static var keysItem: String { Strings.get("KeysItem") }
+
+    /// done
+    public static var keysDone: String { Strings.get("KeysDone") }
+
+    /// not done
+    public static var keysUndone: String { Strings.get("KeysUndone") }
+
+    /// criterion
+    public static var keysCriterion: String { Strings.get("KeysCriterion") }
+
+    /// ship
+    public static var keysShip: String { Strings.get("KeysShip") }
+
+    /// reached
+    public static var keysReach: String { Strings.get("KeysReach") }
+
+    /// deck
+    public static var keysDeck: String { Strings.get("KeysDeck") }
+
+    /// card
+    public static var officeWindowCard: String { Strings.get("OfficeWindowCard") }
+
+    /// Deck
+    public static var officePropDeck: String { Strings.get("OfficePropDeck") }
+
+    /// Release
+    public static var officePropRelease: String { Strings.get("OfficePropRelease") }
+
+    /// Goal
+    public static var officePropGoal: String { Strings.get("OfficePropGoal") }
+
+    /// When
+    public static var officePropWhen: String { Strings.get("OfficePropWhen") }
+
+    /// Session
+    public static var officePropSession: String { Strings.get("OfficePropSession") }
+
+    /// Month
+    public static var officePropMonth: String { Strings.get("OfficePropMonth") }
+
+    /// Cards
+    public static var officePropCards: String { Strings.get("OfficePropCards") }
+
+    /// Repeat
+    public static var officePropRepeat: String { Strings.get("OfficePropRepeat") }
+
+    /// none
+    public static var officeNoSession: String { Strings.get("OfficeNoSession") }
+
+    /// Checklist
+    public static var officeChecklistHead: String { Strings.get("OfficeChecklistHead") }
+
+    /// Criteria
+    public static var officeCriteriaHead: String { Strings.get("OfficeCriteriaHead") }
+
+    /// {0} of {1} ticked
+    public static var officeTickedOf: String { Strings.get("OfficeTickedOf") }
+
+    /// Comments
+    public static var officeCommentsHead: String { Strings.get("OfficeCommentsHead") }
+
+    /// No comments yet. C to write the first.
+    public static var officeNoComments: String { Strings.get("OfficeNoComments") }
+
+    /// Done at {0}
+    public static var officeDoneAt: String { Strings.get("OfficeDoneAt") }
+
+    /// Done on {0}
+    public static var officeDoneOn: String { Strings.get("OfficeDoneOn") }
+
+    /// Shipped on {0}
+    public static var officeShippedOn: String { Strings.get("OfficeShippedOn") }
+
+    /// Reached on {0}
+    public static var officeReachedOn: String { Strings.get("OfficeReachedOn") }
+
+    /// “{0}”
+    public static var officeQuoted: String { Strings.get("OfficeQuoted") }
+
+    /// Card {0} can't be brought back.
+    public static var officeCardDeleteStrip: String { Strings.get("OfficeCardDeleteStrip") }
+
+    /// Release {0} and its {1} can't be brought back.
+    public static var officeReleaseDeleteStrip: String { Strings.get("OfficeReleaseDeleteStrip") }
+
+    /// Release {0} can't be brought back.
+    public static var officeReleaseDeleteStripBare: String { Strings.get("OfficeReleaseDeleteStripBare") }
+
+    /// Goal {0} and its {1} can't be brought back.
+    public static var officeGoalDeleteStrip: String { Strings.get("OfficeGoalDeleteStrip") }
+
+    /// Goal {0} can't be brought back.
+    public static var officeGoalDeleteStripBare: String { Strings.get("OfficeGoalDeleteStripBare") }
+
+    /// {0} criterion
+    public static var officeCriteriaOne: String { Strings.get("OfficeCriteriaOne") }
+
+    /// {0} criteria
+    public static var officeCriteriaFew: String { Strings.get("OfficeCriteriaFew") }
+
+    /// {0} criteria
+    public static var officeCriteriaMany: String { Strings.get("OfficeCriteriaMany") }
+
+    /// {0} card stays in the deck without {1}.
+    public static var officeStayOne: String { Strings.get("OfficeStayOne") }
+
+    /// {0} cards stay in the deck without {1}.
+    public static var officeStayFew: String { Strings.get("OfficeStayFew") }
+
+    /// {0} cards stay in the deck without {1}.
+    public static var officeStayMany: String { Strings.get("OfficeStayMany") }
+
+    /// a release
+    public static var officeWithoutRelease: String { Strings.get("OfficeWithoutRelease") }
+
+    /// a goal
+    public static var officeWithoutGoal: String { Strings.get("OfficeWithoutGoal") }
 }

@@ -1,71 +1,57 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Documents;
 using System.Windows.Input;
-using System.Windows.Media;
 using Aiko.Core;
 using Aiko.Core.Office;
 using static Aiko.App.Widgets;
 
 namespace Aiko.App;
 
-/// What the window of a card shows: a document in one column (D-479). The title, a row of chips
-/// for the status, the type, the release, the focus and the repeat, each changed by a click (D-507);
-/// the description with its checklist (D-480, D-493); the comments and the field of a new one. The
-/// actions are icons in the bar: done, focus for today, a session for the card, archive, delete
-/// (D-481). It draws itself again when the Office changes, also when an agent edits the card.
-sealed class OfficeCardPage : Grid, IOfficePage
+/// The window of a card (mock-cw2, D-479, D-553): the title; the properties as pairs — the deck and
+/// the release open with a click, «when» is chosen in brackets, the session says where it runs; the
+/// description; the checklist with its flat bar, an item ticked by a click or Space; the comments,
+/// C writes one. The actions are pairs of the keys line (DocumentKeys). Done is a moment: the
+/// divisions light up one by one and the title gets «[x]». It draws itself again when the Office
+/// changes, also when an agent edits the card.
+sealed class OfficeCardPage : OfficeDocumentPage
 {
-    /// The bar of a document window is as high as its actions.
-    public static double BarHeight => Tokens.Get<double>("ActionBar");
-
-    private readonly OfficeScene _scene;
     private readonly int _number;
-    private readonly Action _close;
 
-    private readonly Border _bar = new();
-    private readonly ScrollViewer _scroll = new() { Style = OfficeParts.StyleOf("QuietScroll"), Focusable = false };
+    private readonly TextBlock _doneMark = Text("[x]", "TextTitle", "Positive", FontWeights.Normal);
     private readonly TextBox _title = OfficeFields.Bare("TextTitle", "Ink", FontWeights.Medium);
-    private readonly Border _chips = new();
-    private readonly Border _note = new();
-    private readonly TextBox _description = OfficeFields.Bare("TextBody", "Muted", FontWeights.Normal);
-    private readonly Border _repeat = new();
-    private readonly Border _checklist = new();
-    private readonly TextBox _newItem = OfficeFields.Bare("TextBody", "Ink", FontWeights.Normal);
-    private readonly Border _comments = new();
-    private readonly TextBox _comment = OfficeFields.Bare("TextBody", "Ink", FontWeights.Normal);
-    private readonly Grid _dialogLayer = new() { Visibility = Visibility.Collapsed };
+    private readonly Border _doneLine = new() { Margin = new Thickness(0, 10, 0, 8) };
+    private readonly StackPanel _properties = new();
+    private readonly Border _said = new() { Margin = new Thickness(0, 8, 0, 0) };
+    private readonly TextBox _description = OfficeFields.Bare("TextSmall", "Muted", FontWeights.Normal);
+    private readonly Border _checklistHead = new() { Margin = new Thickness(0, 16, 0, 0) };
+    private readonly FlatBar _bar = new() { Height = 8, Margin = new Thickness(0, 8, 0, 8) };
+    private readonly StackPanel _items = new() { Margin = new Thickness(0, 4, 0, 0) };
+    private readonly TextBox _newItem = OfficeFields.Bare("TextSmall", "Ink", FontWeights.Normal);
+    private readonly Border _commentsHead = new() { Margin = new Thickness(0, 16, 0, 0) };
+    private readonly StackPanel _comments = new() { Margin = new Thickness(0, 4, 0, 0) };
+    private readonly TextBox _comment = OfficeFields.Bare("TextSmall", "Ink", FontWeights.Normal);
+    private readonly FrameworkElement _commentField;
+    private readonly FrameworkElement _descriptionField;
+    private FrameworkElement? _newItemRow;
 
     private OfficeCard? _card;
     private bool _gone;
-    private FrameworkElement? _newItemRow;
-    private string? _said;
-
-    /// The list of a chip while it is open.
-    private System.Windows.Controls.Primitives.Popup? _list;
+    private bool? _wasDone;
+    private int _lit = int.MaxValue;
+    private int _current;
+    private bool _writing;
+    private string? _refusal;
 
     public OfficeCardPage(OfficeScene scene, OfficeStore store, int number, Action close)
+        : base(scene, close)
     {
-        _scene = scene;
         Store = store;
         _number = number;
-        _close = close;
-        Background = Tokens.Brush("Background");
-
-        var page = new DockPanel();
-        var bar = new DockPanel { Height = BarHeight + 1 };
-        var line = new Rule();
-        DockPanel.SetDock(line, Dock.Bottom);
-        bar.Children.Add(line);
-        bar.Children.Add(_bar);
-        DockPanel.SetDock(bar, Dock.Top);
-        page.Children.Add(bar);
-        page.Children.Add(_scroll);
-        Children.Add(page);
-        Children.Add(_dialogLayer);
-
-        _scroll.Content = Body();
+        _descriptionField = OfficeFields.Placeholder(_description, Strings.OfficeCardDescription);
+        _descriptionField.Margin = new Thickness(0, 16, 0, 6);
+        _commentField = CommentField();
+        BuildBody();
         WireFields();
         Refresh();
     }
@@ -73,23 +59,10 @@ sealed class OfficeCardPage : Grid, IOfficePage
     /// The store of the environment the card lives in.
     private OfficeStore Store { get; }
 
-    public string WindowTitle => _card?.Title ?? "";
-
-    /// Esc closes the question first, then gives the window back to close.
-    public bool CloseQuestion()
-    {
-        if (_dialogLayer.Visibility != Visibility.Visible)
-        {
-            return false;
-        }
-
-        _dialogLayer.Visibility = Visibility.Collapsed;
-        _dialogLayer.Children.Clear();
-        return true;
-    }
+    public override string WindowTitle => _card?.Title ?? "";
 
     /// Draws the card again from the store. A field the person types in keeps its text.
-    public void Refresh()
+    public override void Refresh()
     {
         if (Store.Office.FindCard(_number) is not { } card)
         {
@@ -97,7 +70,7 @@ sealed class OfficeCardPage : Grid, IOfficePage
             if (!_gone)
             {
                 _gone = true;
-                _close();
+                CloseWindow();
             }
 
             return;
@@ -106,7 +79,8 @@ sealed class OfficeCardPage : Grid, IOfficePage
         _card = card;
         var office = Store.Office;
         var deck = office.FindDeck(card.Deck);
-        _bar.Child = Bar(card, deck);
+        var done = card.Status == CardStatus.Done;
+        Where(Store.Environment.Name + " · " + Strings.OfficeWindowCard);
         if (!_title.IsKeyboardFocusWithin)
         {
             _title.Text = card.Title;
@@ -117,235 +91,218 @@ sealed class OfficeCardPage : Grid, IOfficePage
             _description.Text = Checklist.Prose(card.Description);
         }
 
-        _chips.Child = Chips(office, card, deck);
-        Fill(_note, _said is null ? null : Said(_said));
-        Fill(_repeat, RepeatHint(card));
-        Fill(_checklist, ChecklistItems(card));
+        _doneMark.Visibility = done ? Visibility.Visible : Visibility.Collapsed;
+        Fill(_doneLine, done && card.DoneAt is { } at ? DocumentParts.Line(DoneWords(at), "Muted") : null);
+        _properties.Margin = new Thickness(0, done && card.DoneAt is not null ? 0 : 14, 0, 0);
+        ShowProperties(office, card, deck);
+        Fill(_said, _refusal is null ? null : DocumentParts.Line(_refusal, "Caution"));
 
-        // The field of a new item stands right under the items, as one more line of the list.
-        _newItemRow!.Margin = new Thickness(0, _checklist.Child is null ? 14 : 0, 0, 0);
-        Fill(_comments, Comments(card));
-    }
+        var items = Checklist.Items(card.Description);
+        _current = Math.Clamp(_current, 0, Math.Max(0, items.Count - 1));
+        ShowChecklist(items, deck);
+        _newItemRow!.Visibility = done ? Visibility.Collapsed : Visibility.Visible;
+        ShowComments(card);
 
-    /// A part with nothing to show takes no room.
-    private static void Fill(Border slot, FrameworkElement? child)
-    {
-        slot.Child = child;
-        slot.Visibility = child is null ? Visibility.Collapsed : Visibility.Visible;
-    }
-
-    private FrameworkElement Body()
-    {
-        var body = new StackPanel { Margin = new Thickness(OfficeParts.Gutter, 18, OfficeParts.Gutter, 18) };
-        body.Children.Add(_title);
-        foreach (var part in new FrameworkElement[] { _chips, _note, OfficeFields.Placeholder(_description, Strings.OfficeCardDescription), _repeat, _checklist })
+        // Done is a moment when it happens while the window is open (mock-judge).
+        if (_wasDone == false && done)
         {
-            body.Children.Add(part);
-        }
-
-        _newItemRow = NewItemRow();
-        body.Children.Add(_newItemRow);
-        body.Children.Add(_comments);
-        body.Children.Add(CommentField());
-
-        // 14 between the parts, as in the mockup; an empty part takes no room.
-        foreach (FrameworkElement part in body.Children)
-        {
-            if (part != _title)
+            var ticked = items.Count(i => i.Done);
+            LightOneByOne(ticked, lit =>
             {
-                part.Margin = new Thickness(0, 14, 0, 0);
-            }
+                _lit = lit;
+                _bar.Show(DocumentParts.Divisions(items.Select(i => i.Done), OfficeLook.DeckBrush(deck?.Color), lit));
+            });
         }
 
-        // A note belongs to the chips over it: 6, not the 14 between parts.
-        _note.Margin = new Thickness(0, 6, 0, 0);
-        return body;
+        _wasDone = done;
+        ShowKeys();
     }
 
-    /// The bar of the window: the deck and the card on the left, the actions on the right. It is
-    /// also the title bar the window is dragged by.
-    private FrameworkElement Bar(OfficeCard card, OfficeDeck? deck)
+    protected override IReadOnlyList<DocumentKey> Keys()
     {
-        var who = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(OfficeParts.Gutter, 0, 14, 0), VerticalAlignment = VerticalAlignment.Center };
-        who.Children.Add(OfficeLook.DeckIcon(deck, GlyphSize.Small));
-        var name = deck is null ? Strings.OfficeInbox + " · " + card.Number : $"{deck.Name} · {deck.Code}-{card.Number}";
-        var words = Text(name, "TextSmall", "QuietText", FontWeights.Normal);
-        words.Margin = new Thickness(8, 0, 0, 0);
-        who.Children.Add(words);
+        if (_card is not { } card)
+        {
+            return [];
+        }
 
-        var actions = new StackPanel { Orientation = Orientation.Horizontal };
-        var open = Checklist.Open(card.Description);
-        actions.Children.Add(
-            card.Status == CardStatus.Done ? IconAction("check", Strings.OfficeCardUndoneTip, () => Do(o => OfficeCards.Place(o, _number, CardStatus.Todo, OfficeStore.Now, OfficeActor.Owner)), hoverTone: "Ink", tone: "Positive")
-            : open > 0 ? OffAction("check", string.Format(CultureInfo.CurrentCulture, Strings.OfficeDoneRefused, open))
-            : IconAction("check", Strings.OfficeCardDoneTip, () => Do(o => OfficeCards.Done(o, _number, OfficeStore.Now)), hoverTone: "Positive"));
-        actions.Children.Add(
-            card.Focus?.List == FocusList.Today ? IconAction("play", Strings.OfficeMenuUnfocus, () => Do(o => OfficeDay.ClearFocus(o, _number, OfficeActor.Owner)))
-            : card.Status == CardStatus.Done ? OffAction("play", Strings.OfficeCardFocusTip)
-            : IconAction("play", Strings.OfficeCardFocusTip, () => Do(o => OfficeDay.SetFocus(o, _number, FocusList.Today, OfficeActor.Owner))));
-        actions.Children.Add(IconAction("square-terminal", Strings.OfficeCardSessionTip, () => _scene.StartSession(Store, _number)));
-        actions.Children.Add(IconAction("box", Strings.OfficeCardArchiveTip, Archive));
-        actions.Children.Add(IconAction("trash", Strings.OfficeDelete, AskDelete, hoverTone: "Destructive"));
-        actions.Children.Add(new Rule { Orientation = Orientation.Vertical, Margin = new Thickness(4, 9, 4, 9) });
-        actions.Children.Add(CloseAction(Strings.OfficeCardCloseTip, _close));
-
-        var row = new DockPanel { LastChildFill = true };
-        DockPanel.SetDock(actions, Dock.Right);
-        row.Children.Add(actions);
-        row.Children.Add(who);
-        return row;
+        var items = Checklist.Items(card.Description);
+        return DocumentKeys.Card(new CardWindowState(items.Count, items.Count(i => !i.Done), card.Status == CardStatus.Done, Session() is not null, Deleting));
     }
 
-    private FrameworkElement Chips(OfficeData office, OfficeCard card, OfficeDeck? deck)
+    protected override void Do(DocumentAction action)
     {
-        var area = deck?.Kind == DeckKind.Area;
-        var chips = new WrapPanel { Margin = new Thickness(0, 0, -8, -8) };
+        switch (action)
+        {
+            case DocumentAction.Session when Session() is { } link:
+                Scene.OpenSession(link.Session);
+                break;
+            case DocumentAction.Session:
+                Scene.StartSession(Store, _number);
+                break;
+            case DocumentAction.Tick:
+                Tick(_current);
+                break;
+            case DocumentAction.Done:
+                Change(o => OfficeCards.Done(o, _number, OfficeStore.Now));
+                break;
+            case DocumentAction.Undone:
+                Change(o => OfficeCards.Place(o, _number, CardStatus.Todo, OfficeStore.Now, OfficeActor.Owner));
+                break;
+        }
+    }
 
-        chips.Children.Add(Chip(Strings.OfficeChipStatus, OfficeLook.StatusWord(card.Status), quiet: false, null, chip =>
-            [.. Enum.GetValues<CardStatus>().Select(s => OfficeParts.ChoiceRow(OfficeLook.StatusWord(s), card.Status == s, () => Do(o => OfficeCards.Place(o, _number, s, OfficeStore.Now, OfficeActor.Owner))))]));
+    protected override (string Text, string Name)? StripWords() =>
+        _card is { } card ? (DocumentKeys.CardDeleteWords, DocumentKeys.Quoted(card.Title)) : null;
 
-        chips.Children.Add(Chip(Strings.OfficeChipType, OfficeLook.TypeWord(card.Type), quiet: false, null, chip =>
-            [.. Enum.GetValues<CardType>().Select(t => OfficeParts.ChoiceRow(OfficeLook.TypeWord(t), card.Type == t, () => Do(o => OfficeCards.Edit(o, _number, type: t))))]));
+    protected override void DeleteForever()
+    {
+        var result = Store.Change(o => OfficeCards.Delete(o, _number, OfficeActor.Owner));
+        if (result.Done)
+        {
+            CloseWindow();
+            return;
+        }
 
+        Say(OfficeLook.Refusal(result));
+    }
+
+    /// ↑ and ↓ move the current item, C opens the field of a new comment.
+    protected override bool OwnKey(Key key)
+    {
+        if (Deleting)
+        {
+            return false;
+        }
+
+        switch (key)
+        {
+            case Key.Up or Key.Down when _card is { } card && Checklist.Items(card.Description).Count > 0:
+                _current += key == Key.Up ? -1 : 1;
+                Refresh();
+                BringIntoSight(_items.Children.Count > _current ? _items.Children[_current] as FrameworkElement : null);
+                return true;
+            case Key.C:
+                WriteComment();
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private void BuildBody()
+    {
+        DocumentParts.Title(_title);
+        DocumentParts.Paragraph(_description);
+        _doneMark.Margin = new Thickness(0, 0, 10, 0);
+        _doneMark.VerticalAlignment = VerticalAlignment.Top;
+        var title = new DockPanel { LastChildFill = true };
+        DockPanel.SetDock(_doneMark, Dock.Left);
+        title.Children.Add(_doneMark);
+        title.Children.Add(_title);
+
+        var newItem = new DockPanel { LastChildFill = true, Margin = new Thickness(0, 3, 0, 0) };
+        _newItemRow = newItem;
+        var mark = SignMark.Create(Aiko.Core.Series.StateSign.Open);
+        mark.Margin = new Thickness(0, 0, DocumentParts.SignGap, 0);
+        DockPanel.SetDock(mark, Dock.Left);
+        newItem.Children.Add(mark);
+        newItem.Children.Add(OfficeFields.Placeholder(_newItem, Strings.OfficeChecklistNew));
+
+        foreach (var part in new FrameworkElement[] { title, _doneLine, _properties, _said, _descriptionField, _checklistHead, _bar, _items, newItem, _commentsHead, _comments, _commentField })
+        {
+            Body.Children.Add(part);
+        }
+    }
+
+    /// The pairs: deck, release, when, session, and repeat for a card that comes again.
+    private void ShowProperties(OfficeData office, OfficeCard card, OfficeDeck? deck)
+    {
+        _properties.Children.Clear();
+        Add(Strings.OfficePropDeck, DocumentParts.Deck(deck, deck?.Name ?? Strings.OfficeInbox, deck is null ? null : () => OpenDeck(deck.Code)));
         if (deck is not null)
         {
             var release = card.Release is { } r ? office.FindRelease(r) : null;
-            var none = area ? Strings.OfficeChipNoGoal : Strings.OfficeChipNoRelease;
-            chips.Children.Add(Chip(area ? Strings.OfficeGoal : Strings.OfficeChipRelease, release?.Name ?? none, quiet: release is null, null, chip =>
-            {
-                var rows = new List<UIElement>();
-
-                // The release of the card opens in its own window from here (D-515).
-                if (release is not null)
-                {
-                    rows.Add(OfficeParts.ChoiceRow(string.Format(OfficeLook.Culture, Strings.OfficeOpenRelease, release.Name), null, () =>
-                    {
-                        CloseList();
-                        _scene.OpenRelease(Store, release.Number);
-                    }));
-                    rows.Add(OfficeParts.ListLine());
-                }
-
-                rows.AddRange(OfficeReleases.Roadmap(office, deck.Code, OfficeStore.Today)
-                    .Select(x => OfficeParts.ChoiceRow(x.Name, card.Release == x.Number, () => Do(o => OfficeCards.SetRelease(o, _number, x.Number, OfficeActor.Owner)))));
-                rows.Add(OfficeParts.ChoiceRow(none, card.Release is null, () => Do(o => OfficeCards.SetRelease(o, _number, null, OfficeActor.Owner))));
-                return [.. rows];
-            }));
+            Add(deck.Kind == DeckKind.Area ? Strings.OfficePropGoal : Strings.OfficePropRelease, release is null
+                ? new TextBlock()
+                : DocumentParts.Link(release.Name, "Muted", () => Scene.OpenRelease(Store, release.Number)));
         }
 
-        chips.Children.Add(Chip(Strings.OfficeChipFocus, card.Focus is { } focus ? OfficeLook.FocusWord(focus.List) : Strings.OfficeChipNoDate, quiet: card.Focus is null, null, chip =>
+        Add(Strings.OfficePropWhen, When(card));
+        Add(Strings.OfficePropSession, SessionLine());
+        if (card.Repeat != CardRepeat.None)
         {
-            var rows = new List<UIElement>
-            {
-                OfficeParts.ChoiceRow(OfficeLook.FocusWord(null), card.Focus is null, () => Do(o => OfficeDay.ClearFocus(o, _number, OfficeActor.Owner))),
-            };
-            foreach (var list in Enum.GetValues<FocusList>())
-            {
-                rows.Add(OfficeParts.ChoiceRow(OfficeLook.FocusWord(list), card.Focus?.List == list, () => Do(o => OfficeDay.SetFocus(o, _number, list, OfficeActor.Owner))));
-            }
-
-            return [.. rows];
-        }));
-
-        chips.Children.Add(Chip(Strings.OfficeChipRepeat, OfficeLook.RepeatWord(card.Repeat), quiet: card.Repeat == CardRepeat.None, card.Repeat == CardRepeat.None ? null : "rotate-right", chip =>
-        {
-            var rows = new List<UIElement>();
-            foreach (var repeat in Enum.GetValues<CardRepeat>())
-            {
-                rows.Add(OfficeParts.ChoiceRow(OfficeLook.RepeatWord(repeat), card.Repeat == repeat, () => Do(o => OfficeDay.SetRepeat(o, _number, repeat, OfficeStore.Today))));
-            }
-
-            // Skipping is only for a card that repeats: it goes away until its next time (D-507).
-            if (card.Repeat != CardRepeat.None)
-            {
-                rows.Add(OfficeParts.ListLine());
-                rows.Add(OfficeParts.ChoiceRow(Strings.OfficeRepeatSkip, null, () => Do(o => OfficeDay.Skip(o, _number, OfficeStore.Today))));
-            }
-
-            return [.. rows];
-        }));
-        return chips;
-    }
-
-    /// A chip of a property; the list it opens closes on the next change.
-    private Grid Chip(string key, string value, bool quiet, string? icon, Func<FrameworkElement, UIElement[]> choices) =>
-        OfficeFields.Chip(key, value, quiet, icon, choices, list =>
-        {
-            CloseList();
-            _list = list;
-        });
-
-    private static FrameworkElement Said(string words)
-    {
-        var text = Text(words, "TextSmall", "Caution", FontWeights.Normal);
-        text.TextWrapping = TextWrapping.Wrap;
-        return text;
-    }
-
-    /// When a repeating card comes again (D-507): a day for a daily one, a week for a weekly one.
-    private static FrameworkElement? RepeatHint(OfficeCard card)
-    {
-        if (card.Repeat == CardRepeat.None || card.RepeatsOn is not { } on)
-        {
-            return null;
+            Add(Strings.OfficePropRepeat, DocumentParts.Line(OfficeLook.RepeatWord(card.Repeat), "Muted"));
         }
 
-        var culture = LanguageChoice.Words;
-        var day = Strings.Language == StringLanguage.Russian ? "d MMMM" : "MMMM d";
-        var words = card.Repeat == CardRepeat.Daily
-            ? string.Format(culture, Strings.OfficeRepeatAgainDay, on.ToString(day, culture))
-            : string.Format(culture, Strings.OfficeRepeatAgainWeek, OfficeDay.WeekStart(on).ToString(day, culture), OfficeDay.WeekStart(on).AddDays(6).ToString(day, culture));
-        var row = new StackPanel { Orientation = Orientation.Horizontal };
-        row.Children.Add(Glyph.Draw("rotate-right", GlyphSize.Small, "QuietText"));
-        var text = Text(words, "TextSmall", "QuietText", FontWeights.Normal);
-        text.Margin = new Thickness(6, 0, 0, 0);
-        row.Children.Add(text);
-        return row;
+        void Add(string key, UIElement value)
+        {
+            var row = DocumentParts.Property(key, value);
+            if (_properties.Children.Count > 0)
+            {
+                row.Margin = new Thickness(0, 4, 0, 0);
+            }
+
+            _properties.Children.Add(row);
+        }
     }
 
-    /// "checklist 3 of 12" and the items: "[x]" in Positive, "[ ]" in QuietText (D-493). A click
-    /// ticks an item; the cross on the right takes it out (D-480).
-    private FrameworkElement? ChecklistItems(OfficeCard card)
+    /// «[сегодня] завтра позже на неделе»: a click on a word puts the card there.
+    private BracketChoice When(OfficeCard card)
     {
-        var items = Checklist.Items(card.Description);
-        if (items.Count == 0)
-        {
-            return null;
-        }
+        FocusList[] lists = [FocusList.Today, FocusList.Tomorrow, FocusList.Week];
+        var chosen = card.Focus is { } focus ? Array.IndexOf(lists, focus.List) : -1;
+        var choice = new BracketChoice([.. lists.Select(l => OfficeLook.FocusWord(l))], chosen) { HorizontalAlignment = HorizontalAlignment.Left };
+        choice.Picked += at => Change(o => OfficeDay.SetFocus(o, _number, lists[at], OfficeActor.Owner));
+        return choice;
+    }
 
-        var list = new StackPanel();
-        var head = OfficeParts.SectionLabel(string.Format(CultureInfo.CurrentCulture, Strings.OfficeChecklistCount, items.Count(i => i.Done), items.Count));
-        head.Margin = new Thickness(0, 0, 0, OfficeParts.LabelGap);
-        list.Children.Add(head);
+    /// «нет», or the environment of the linked session and how long it works on the card.
+    private TextBlock SessionLine() => Session() is { } link
+        ? DocumentParts.Line(DocumentKeys.Session(EnvironmentOf(link)!, OfficeStore.Now - link.Since), "Ink")
+        : DocumentParts.Line(Strings.OfficeNoSession, "Muted");
+
+    /// The open session that works on this card now (D-509).
+    private SessionLink? Session() =>
+        OfficeSessions.HolderOf(Store.Office, _number) is { } link && EnvironmentOf(link) is not null ? link : null;
+
+    private string? EnvironmentOf(SessionLink link) =>
+        Scene.SessionEnvironment is { } lookup ? lookup(link.Session) : Store.Environment.Name;
+
+    /// «Чек-лист 0 из 4», the bar, and the items; the current one is ink.
+    private void ShowChecklist(IReadOnlyList<Aiko.Core.Office.ChecklistItem> items, OfficeDeck? deck)
+    {
+        Fill(_checklistHead, items.Count == 0 ? null : DocumentParts.Head(Strings.OfficeChecklistHead, string.Format(CultureInfo.InvariantCulture, Strings.OfficeOf, items.Count(i => i.Done), items.Count)));
+        _bar.Visibility = items.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+        _bar.Show(DocumentParts.Divisions(items.Select(i => i.Done), OfficeLook.DeckBrush(deck?.Color), _lit));
+        _items.Children.Clear();
         foreach (var item in items)
         {
-            list.Children.Add(ItemRow(item));
-        }
+            var at = _items.Children.Count;
+            var line = DocumentParts.Ticked(item.Done, item.Text, "Muted", at == _current, () =>
+            {
+                _current = at;
+                Tick(at);
+            });
+            if (at > 0)
+            {
+                line.Margin = new Thickness(0, 3, 0, 0);
+            }
 
-        return list;
+            _items.Children.Add(line);
+        }
     }
 
-    private FrameworkElement ItemRow(Aiko.Core.Office.ChecklistItem item) =>
-        OfficeFields.TickRow(
-            item.Done,
-            item.Text,
-            () => Do(o => OfficeCards.SetChecklistItem(o, _number, item.Index, !item.Done)),
-            () => Do(o => OfficeCards.RemoveChecklistItem(o, _number, item.Index)),
-            Strings.OfficeChecklistDelete);
-
-    /// The field of a new item at the end of the checklist: "[ ]" and the words; Enter adds it.
-    private FrameworkElement NewItemRow() =>
-        OfficeFields.NewTickRow(_newItem, Strings.OfficeChecklistNew, text => Do(o => OfficeCards.AddChecklistItem(o, _number, text)));
-
-    private FrameworkElement? Comments(OfficeCard card)
+    /// «Комментарии 2» and the comments, or the line that says C writes the first one.
+    private void ShowComments(OfficeCard card)
     {
+        Fill(_commentsHead, DocumentParts.Head(Strings.OfficeCommentsHead, card.Comments.Count.ToString(CultureInfo.InvariantCulture)));
+        _comments.Children.Clear();
         if (card.Comments.Count == 0)
         {
-            return null;
+            _comments.Children.Add(DocumentParts.Link(Strings.OfficeNoComments, "Muted", WriteComment));
+            return;
         }
 
-        var list = new StackPanel();
-        list.Children.Add(OfficeParts.SectionLabel(string.Format(CultureInfo.CurrentCulture, Strings.OfficeComments, card.Comments.Count)));
         foreach (var comment in card.Comments)
         {
             var author = comment.Author switch
@@ -354,39 +311,53 @@ sealed class OfficeCardPage : Grid, IOfficePage
                 "owner" => Strings.OfficeCommentOwner,
                 var other => other,
             };
-            var by = Mono(author + " · " + OfficeLook.When(comment.At, OfficeStore.Now), "QuietText");
-            by.Margin = new Thickness(0, OfficeParts.LabelGap, 0, 2);
-            list.Children.Add(by);
-            var body = Text(comment.Body, "TextBody", "Muted", FontWeights.Normal);
-            body.TextWrapping = TextWrapping.Wrap;
-            list.Children.Add(body);
+            var by = DocumentParts.Line(author + " · " + OfficeLook.When(comment.At, OfficeStore.Now), "QuietText");
+            by.Margin = new Thickness(0, _comments.Children.Count == 0 ? 0 : 8, 0, 0);
+            _comments.Children.Add(by);
+            _comments.Children.Add(DocumentParts.Line(comment.Body, "Muted"));
         }
-
-        return list;
     }
 
-    /// The field of a new comment in a thin frame, with the send icon on the right.
-    private FrameworkElement CommentField()
+    /// «Готово в 16:20» today, «Готово 6 декабря» on another day.
+    private static string DoneWords(DateTimeOffset at)
     {
-        var send = IconAction("add-comment", Strings.OfficeCommentSend, SendComment, ActionSize.Row);
-        send.VerticalAlignment = VerticalAlignment.Top;
-        send.Margin = new Thickness(0, -1, 0, -1);
-        var row = new DockPanel { LastChildFill = true };
-        DockPanel.SetDock(send, Dock.Right);
-        row.Children.Add(send);
-        row.Children.Add(OfficeFields.Placeholder(_comment, Strings.OfficeCommentField));
-        return new PixelBorder
-        {
-            BorderBrush = Tokens.Brush("Hairline"),
-            BorderThickness = new Thickness(1),
-            Padding = new Thickness(10, 6, 4, 6),
-            Child = row,
-        };
+        var local = at.ToLocalTime();
+        var culture = OfficeLook.Culture;
+        return local.Date == OfficeStore.Now.ToLocalTime().Date
+            ? string.Format(culture, Strings.OfficeDoneAt, local.ToString("t", culture))
+            : string.Format(culture, Strings.OfficeDoneOn, local.ToString(Strings.Language == StringLanguage.Russian ? "d MMMM" : "MMMM d", culture));
+    }
+
+    /// The field of a new comment in a thin frame. It shows on C and goes when it is sent or left
+    /// empty with Esc.
+    private FrameworkElement CommentField() => new PixelBorder
+    {
+        BorderBrush = Tokens.Brush("Hairline"),
+        BorderThickness = new Thickness(1),
+        Padding = new Thickness(10, 6, 10, 6),
+        Margin = new Thickness(0, 8, 0, 0),
+        Visibility = Visibility.Collapsed,
+        Child = OfficeFields.Placeholder(_comment, Strings.OfficeCommentField),
+    };
+
+    private void WriteComment()
+    {
+        _writing = true;
+        _commentField.Visibility = Visibility.Visible;
+        Dispatcher.BeginInvoke(() => Keyboard.Focus(_comment), System.Windows.Threading.DispatcherPriority.Input);
+    }
+
+    private void StopWriting()
+    {
+        _writing = false;
+        _comment.Text = "";
+        _commentField.Visibility = Visibility.Collapsed;
+        Keyboard.ClearFocus();
     }
 
     private void WireFields()
     {
-        OfficeFields.SaveOnLeave(_title, () => _card?.Title ?? "", title => Do(o => OfficeCards.Edit(o, _number, title: title)));
+        OfficeFields.SaveOnLeave(_title, () => _card?.Title ?? "", title => Change(o => OfficeCards.Edit(o, _number, title: title)));
 
         _description.AcceptsReturn = true;
         _description.KeyDown += (_, e) =>
@@ -399,7 +370,24 @@ sealed class OfficeCardPage : Grid, IOfficePage
         };
         _description.LostKeyboardFocus += (_, _) => SaveDescription();
 
-        // Enter sends; Shift+Enter starts a new line of the comment.
+        // Enter adds the item and empties the field; Esc empties it.
+        _newItem.KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Enter && _newItem.Text.Trim().Length > 0)
+            {
+                e.Handled = true;
+                var text = _newItem.Text;
+                _newItem.Text = "";
+                Change(o => OfficeCards.AddChecklistItem(o, _number, text));
+            }
+            else if (e.Key == Key.Escape && _newItem.Text.Length > 0)
+            {
+                e.Handled = true;
+                _newItem.Text = "";
+            }
+        };
+
+        // Enter sends; Shift+Enter starts a new line of the comment; Esc empties it, then closes it.
         _comment.AcceptsReturn = true;
         _comment.PreviewKeyDown += (_, e) =>
         {
@@ -408,10 +396,17 @@ sealed class OfficeCardPage : Grid, IOfficePage
                 e.Handled = true;
                 SendComment();
             }
-            else if (e.Key == Key.Escape && _comment.Text.Length > 0)
+            else if (e.Key == Key.Escape && _writing)
             {
                 e.Handled = true;
-                _comment.Text = "";
+                if (_comment.Text.Length > 0)
+                {
+                    _comment.Text = "";
+                }
+                else
+                {
+                    StopWriting();
+                }
             }
         };
     }
@@ -424,7 +419,7 @@ sealed class OfficeCardPage : Grid, IOfficePage
         }
 
         var description = Checklist.WithProse(_card.Description, _description.Text);
-        Do(o => OfficeCards.Edit(o, _number, description: description));
+        Change(o => OfficeCards.Edit(o, _number, description: description));
     }
 
     private void SendComment()
@@ -435,73 +430,42 @@ sealed class OfficeCardPage : Grid, IOfficePage
         }
 
         var body = _comment.Text;
-        _comment.Text = "";
-        Do(o => OfficeCards.Comment(o, _number, body, "owner", OfficeStore.Now));
+        StopWriting();
+        Change(o => OfficeCards.Comment(o, _number, body, "owner", OfficeStore.Now));
     }
 
-    private void Archive()
+    /// A done card keeps its checklist as it was.
+    private void Tick(int index)
     {
-        var result = Store.ChangeBook(book => OfficeArchiving.Archive(book, [_number], OfficeStore.Now, OfficeActor.Owner));
-        if (result.Done)
-        {
-            _close();
-            return;
-        }
-
-        Say(OfficeLook.Refusal(result));
-    }
-
-    /// The question before a card goes for good (D-485).
-    private void AskDelete()
-    {
-        if (_card is not { } card)
+        if (_card is not { Status: not CardStatus.Done } card || Checklist.Items(card.Description) is not { Count: > 0 } items || index >= items.Count)
         {
             return;
         }
 
-        var deck = Store.Office.FindDeck(card.Deck);
-        var body = deck is null
-            ? string.Format(CultureInfo.CurrentCulture, Strings.OfficeCardDeleteBodyInbox, card.Title)
-            : string.Format(CultureInfo.CurrentCulture, Strings.OfficeCardDeleteBody, card.Title, deck.Name);
-        OfficeFields.Ask(_dialogLayer, Strings.OfficeCardDeleteTitle, body, Strings.OfficeDelete, Delete, () => CloseQuestion());
-    }
-    private void Delete()
-    {
-        CloseQuestion();
-        var result = Store.Change(o => OfficeCards.Delete(o, _number, OfficeActor.Owner));
-        if (result.Done)
-        {
-            _close();
-            return;
-        }
-
-        Say(OfficeLook.Refusal(result));
+        var item = items[index];
+        Change(o => OfficeCards.SetChecklistItem(o, _number, item.Index, !item.Done));
     }
 
-    /// One change by the person. A refusal is said under the chips until the next change.
-    private void Do(Func<OfficeData, OfficeResult> change)
+    /// The Office under the window goes to the deck, and the main window comes forward.
+    private void OpenDeck(string code)
     {
-        CloseList();
-        _said = null;
+        Scene.Go(new OfficePlace(OfficePage.Deck, code, Environment: Store.Environment.Name));
+        Window.GetWindow(this)?.Owner?.Activate();
+    }
+
+    /// One change by the person. A refusal is said under the properties until the next change.
+    private void Change(Func<OfficeData, OfficeResult> change)
+    {
+        _refusal = null;
         Say(OfficeLook.Refusal(Store.Change(change)));
     }
 
-    /// Says a refusal under the chips until the next change.
     private void Say(string? words)
     {
-        _said = words;
-        if (_said is not null)
+        _refusal = words;
+        if (_refusal is not null)
         {
             Refresh();
-        }
-    }
-
-    private void CloseList()
-    {
-        if (_list is not null)
-        {
-            _list.IsOpen = false;
-            _list = null;
         }
     }
 }

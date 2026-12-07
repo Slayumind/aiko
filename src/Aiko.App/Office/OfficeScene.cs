@@ -166,6 +166,16 @@ sealed class OfficeScene : Border
 
     public void StartReleaseSession(OfficeStore store, int number) => ReleaseSessionAsked?.Invoke(store, number);
 
+    /// The open session of this id is to come forward, in place of a second one for the same work.
+    public event Action<string>? SessionOpenAsked;
+
+    public void OpenSession(string session) => SessionOpenAsked?.Invoke(session);
+
+    /// The environment of an open session by its id, or null when it is not open. The window of a
+    /// card says where its linked session runs. Without a terminal around it (a snapshot), every
+    /// link counts as open, in the environment of its Office.
+    public Func<string, string?>? SessionEnvironment { get; set; }
+
     /// The scene went to another screen: the tab of its section is lit in the title bar.
     public event Action? PlaceChanged;
 

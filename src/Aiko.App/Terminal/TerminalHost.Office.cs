@@ -148,10 +148,25 @@ sealed partial class TerminalHost
         scene.ReleaseAsked += (store, number) => OfficeWindow.OpenRelease(scene, store, number, _window);
         scene.NewReleaseAsked += (store, deck) => OfficeWindow.NewRelease(scene, store, deck, _window);
         scene.ReleaseSessionAsked += StartForRelease;
+        scene.SessionOpenAsked += GoToSession;
+        scene.SessionEnvironment = id => _sessions.Find(id) is { Closed: false } session ? session.Environment : null;
 
         // The lit section in the title bar follows the screen.
         scene.PlaceChanged += () => Draw();
         return scene;
+    }
+
+    /// Enter in the window of a card or a release whose session is open: that session comes
+    /// forward, in its environment, and no second one starts.
+    private void GoToSession(string id)
+    {
+        if (_sessions.Find(id) is not { Closed: false } session)
+        {
+            return;
+        }
+
+        CloseOffice();
+        Change(_model.ToEnvironment(session.Environment, _sessions).ToSession(id, _sessions));
     }
 
     /// A session for a card starts in the first folder of its deck, or in the Office folder when the
