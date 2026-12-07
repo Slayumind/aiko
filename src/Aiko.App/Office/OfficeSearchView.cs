@@ -84,6 +84,12 @@ sealed class OfficeSearchView : OfficeView
 
     private bool Asking => _strip is not null;
 
+    /// A card or a release of the Office; a conversation and a card of the archive have no session
+    /// to go into here.
+    protected override OfficeWork? Selected => _pick is { } key && !Asking && key.Group is SearchGroup.Cards or SearchGroup.Releases
+        ? new OfficeWork(Scene.StoreOf(key.Environment), key.Group == SearchGroup.Cards ? WorkKind.Card : WorkKind.Release, key.Number)
+        : null;
+
     public override void Refresh()
     {
         Find();
@@ -164,7 +170,7 @@ sealed class OfficeSearchView : OfficeView
         _split.Panel = new SearchPanel(_look, Scene.Stores).Show(_found, Picked(), _pick is null ? null : Conversation(_pick), _returned, _strip, Scene.Stores.Count > 1);
         // A question keeps its own line; the panel pair joins every other one.
         KeyAction Act(KeyPair pair) => new(pair, KeyRun(pair), pair.Holds ? () => _strip?.Release() : null);
-        var pairs = SearchMoves.Keys(_pick, Asking);
+        var pairs = SearchMoves.Keys(_pick, Asking, SessionRuns);
         _keys.Show(Asking ? [.. pairs.Select(Act)] : _split.Keys(pairs, Act));
         if (_pickedRow is { } row)
         {
@@ -297,10 +303,11 @@ sealed class OfficeSearchView : OfficeView
     private static InputAction[] Heard => [.. Offered, InputAction.Paste];
 
     private static readonly InputAction[] Offered =
-        [InputAction.Pick, InputAction.Open, InputAction.SwitchView, InputAction.Restore, InputAction.Delete, InputAction.Back];
+        [InputAction.ToSession, InputAction.Pick, InputAction.Open, InputAction.SwitchView, InputAction.Restore, InputAction.Delete, InputAction.Back];
 
     private Action KeyRun(KeyPair pair) => (pair.Holds ? null : InputMap.ActionOf(pair.Key, Offered)) switch
     {
+        InputAction.ToSession => () => EnterSession(),
         InputAction.Pick => () => Step(1),
         InputAction.Open => Open,
         InputAction.SwitchView => () => Narrow(SearchMoves.NextFilter(_found, _only)),
@@ -449,6 +456,7 @@ sealed class OfficeSearchView : OfficeView
 
         e.Handled = InputKeys.Of(e, Heard) switch
         {
+            InputAction.ToSession => EnterSession(),
             InputAction.Pick => Run(() => Step(InputKeys.Step(e.Key))),
             InputAction.SwitchView => Run(() => Narrow(SearchMoves.NextFilter(_found, _only))),
             InputAction.Open when Asking => Run(() =>

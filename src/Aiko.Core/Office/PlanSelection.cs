@@ -86,9 +86,11 @@ public static class PlanSelection
 
     /// The pairs of the keys line of the Plan: Tab scale, Ctrl+Shift+K search, and with a selection Enter open
     /// and Esc clear it: the line says only what can be done now (D-572). The month scale adds R new
-    /// release, as a deck does (D-567), or new goal when it goes to an area.
-    public static IReadOnlyList<KeyPair> Keys(PlanScale scale, bool selected, bool goal = false) =>
+    /// release, as a deck does (D-567), or new goal when it goes to an area. A selected card or
+    /// release puts Ctrl+Enter to session first; session is null for any other selection.
+    public static IReadOnlyList<KeyPair> Keys(PlanScale scale, bool selected, bool goal = false, bool? session = null) =>
     [
+        .. KeyPairs.SessionFirst(session),
         new(InputMap.Key(InputAction.SwitchView), Strings.PlanKeyScale),
         .. selected ? [new KeyPair(InputMap.Key(InputAction.Open), Strings.PlanKeyOpen)] : Array.Empty<KeyPair>(),
         .. scale == PlanScale.Month ? [new KeyPair(InputMap.Key(InputAction.NewRelease), goal ? Strings.KeysNewGoal : Strings.KeysNewRelease)] : Array.Empty<KeyPair>(),

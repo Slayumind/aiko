@@ -820,8 +820,8 @@ public static class Strings
             ["SectionRemembers"] = ("what she remembers about you · {0} of {1}", "что она о тебе помнит · {0} из {1}"),
             ["SectionCanDo"] = ("what she can do · skills · {0}", "что она умеет · навыки · {0}"),
             ["VoiceLabel"] = ("voice", "голос"),
-            ["KeysSession"] = ("session", "сессия"),
-            ["KeysToSession"] = ("to session", "в сессию"),
+            ["KeysSession"] = ("to session", "в сессию"),
+            ["KeysToSession"] = ("to session · running", "в сессию · идёт"),
             ["KeysItem"] = ("item", "пункт"),
             ["KeysDone"] = ("done", "готово"),
             ["KeysUndone"] = ("not done", "не готово"),
@@ -3356,10 +3356,10 @@ public static class Strings
     /// voice
     public static string VoiceLabel => Get("VoiceLabel");
 
-    /// session
+    /// to session
     public static string KeysSession => Get("KeysSession");
 
-    /// to session
+    /// to session · running
     public static string KeysToSession => Get("KeysToSession");
 
     /// item

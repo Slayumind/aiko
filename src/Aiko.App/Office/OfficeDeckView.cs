@@ -108,6 +108,10 @@ sealed partial class OfficeDeckView : OfficeView
 
     public override StageSplit Split => _split;
 
+    protected override OfficeWork? Selected => _pick is { } pick
+        ? new OfficeWork(Store, pick.Kind == DeckPickKind.Card ? WorkKind.Card : WorkKind.Release, pick.Number)
+        : null;
+
     public override void Refresh()
     {
         if (_drag.Dragging)
@@ -156,7 +160,7 @@ sealed partial class OfficeDeckView : OfficeView
             }
         };
         _split.Stage = stage;
-        _keys.Show(_split.Keys(DeckSelection.DeckKeys(_pick is not null, _board?.Area == true), pair => new KeyAction(pair, KeyRun(pair.Key))));
+        _keys.Show(_split.Keys(DeckSelection.DeckKeys(_pick is not null, _board?.Area == true, SessionRuns), pair => new KeyAction(pair, KeyRun(pair.Key))));
         _scroll.ScrollToVerticalOffset(offset);
     }
 
@@ -436,6 +440,7 @@ sealed partial class OfficeDeckView : OfficeView
     /// session, is heard by the window itself.
     private Action KeyRun(string key) => InputMap.ActionOf(key, Offered) switch
     {
+        InputAction.ToSession => () => EnterSession(),
         InputAction.Open => OpenSelected,
         InputAction.New => StartAdding,
         InputAction.NewRelease => NewRelease,
@@ -446,13 +451,25 @@ sealed partial class OfficeDeckView : OfficeView
     };
 
     private static readonly InputAction[] Offered =
-        [InputAction.Open, InputAction.New, InputAction.NewRelease, InputAction.Edit, InputAction.Back, InputAction.NewSession, InputAction.Search];
+        [InputAction.ToSession, InputAction.Open, InputAction.New, InputAction.NewRelease, InputAction.Edit, InputAction.Back, InputAction.NewSession, InputAction.Search];
 
-    /// Enter opens the selected, N types a new card, R opens the window of a new release of the deck,
-    /// E edits the deck, Esc clears the selection or goes back to the register.
+    /// Ctrl+Enter goes into the session of the selected, Enter opens it, N types a new card, R opens
+    /// the window of a new release of the deck, E edits the deck, Esc clears the selection or goes
+    /// back to the register.
     private void OnKey(object sender, KeyEventArgs e)
     {
-        if (e.Handled || e.OriginalSource is TextBox || _layer.IsOpen || Keyboard.Modifiers != ModifierKeys.None)
+        if (e.Handled || e.OriginalSource is TextBox || _layer.IsOpen)
+        {
+            return;
+        }
+
+        if (InputKeys.Is(e, InputAction.ToSession))
+        {
+            e.Handled = EnterSession();
+            return;
+        }
+
+        if (Keyboard.Modifiers != ModifierKeys.None)
         {
             return;
         }

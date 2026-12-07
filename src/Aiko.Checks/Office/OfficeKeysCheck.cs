@@ -98,6 +98,8 @@ static class OfficeKeysCheck
                 Check($"Enter on a deck picked in the Plan opens it (now {scene.Place.Page} {scene.Place.Deck})", scene.Place.Page == OfficePage.Deck && scene.Place.Deck == deck);
             }
 
+            await EnterSession(scene, stores, report, Check);
+
             window.Close();
 
             foreach (var store in stores)
@@ -114,6 +116,56 @@ static class OfficeKeysCheck
         };
         application.Run();
         return failed ? 1 : 0;
+    }
+
+    /// Ctrl+Enter on a card picked in the Plan, by its pair of the keys line (the pair runs what the
+    /// key runs): without a session one starts; with an open one linked to it, that one comes
+    /// forward and no second one starts, and the pair says it runs.
+    private static async Task EnterSession(OfficeScene scene, List<OfficeStore> stores, List<string> report, Action<string, bool> check)
+    {
+        var offices = stores.Select(store => new PlanOffice(store.Environment.Name, store.Office)).ToList();
+        if (OfficePlan.Board(offices, PlanScale.Day, OfficeStore.Today).Rows.FirstOrDefault() is not { } row)
+        {
+            report.Add("  no card in the Plan: Ctrl+Enter not checked");
+            return;
+        }
+
+        var started = 0;
+        var opened = new List<string>();
+        scene.SessionAsked += (_, _) => started++;
+        scene.SessionOpenAsked += opened.Add;
+        scene.SessionEnvironment = id => id == "live" ? "Elsewhere" : null;
+
+        OfficePlanView.TryPick = $"card:{row.Key.Environment}:{row.Key.Number}";
+        scene.Go(new OfficePlace(OfficePage.Plan));
+        await Task.Delay(400);
+        OfficePlanView.TryPick = null;
+        check("a picked card offers Ctrl+Enter to session", SessionPair(scene)?.Verb == Strings.KeysSession);
+        Run(SessionPair(scene));
+        check($"Ctrl+Enter without a session starts one (started {started}, opened {opened.Count})", started == 1 && opened.Count == 0);
+
+        var store = scene.StoreOf(row.Key.Environment);
+        store.Change(office => OfficeSessions.LinkToCard(office, "live", row.Key.Number, OfficeStore.Now));
+        await Task.Delay(400);
+        check("a card with an open session says it runs", SessionPair(scene)?.Verb == Strings.KeysToSession);
+        Run(SessionPair(scene));
+        check($"Ctrl+Enter with an open session goes to it (started {started}, opened {string.Join(",", opened)})", started == 1 && opened.SequenceEqual(["live"]));
+    }
+
+    /// The pair of Ctrl+Enter in the keys line of the screen, with its verb.
+    private static (TextBlock Key, string Verb)? SessionPair(DependencyObject scene) =>
+        Tree.Walk(scene).OfType<KeysLine>().SelectMany(line => Tree.Walk(line).OfType<TextBlock>())
+            .Where(text => text.Text == Aiko.Core.Series.InputMap.Key(Aiko.Core.Series.InputAction.ToSession))
+            .Select(text => ((TextBlock Key, string Verb)?)(text, ((StackPanel)text.Parent).Children.OfType<TextBlock>().Last().Text))
+            .FirstOrDefault();
+
+    /// A click on a pair runs what its key runs.
+    private static void Run((TextBlock Key, string Verb)? pair)
+    {
+        if (pair is { } found && Ancestors(found.Key).OfType<Border>().FirstOrDefault() is { } button)
+        {
+            button.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonUpEvent });
+        }
     }
 
     /// A press and a release of the left button over the element, as the mouse sends them.

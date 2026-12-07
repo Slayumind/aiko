@@ -78,6 +78,10 @@ public enum InputAction
     /// Start a command line where Enter starts Claude Code.
     OpenShell,
 
+    /// Go into the session of the selected card or release: the open one, or a new one when none
+    /// runs. The palette, where Ctrl+Enter starts a command line, is never on the same screen.
+    ToSession,
+
     /// A new line in a text: Shift+Enter.
     NewLine,
 
@@ -145,6 +149,7 @@ public static partial class InputMap
         InputAction.PreviousSession => Mod + "+Shift+Tab",
         InputAction.RemoveItem => Mod + "+Del",
         InputAction.OpenShell => Mod + "+Enter",
+        InputAction.ToSession => Mod + "+Enter",
         InputAction.NewLine => "Shift+Enter",
         InputAction.Complete => "Tab",
         InputAction.Update => "U",

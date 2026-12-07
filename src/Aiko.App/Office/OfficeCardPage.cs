@@ -137,11 +137,8 @@ sealed class OfficeCardPage : OfficeDocumentPage
     {
         switch (action)
         {
-            case DocumentAction.Session when Session() is { } link:
-                Scene.OpenSession(link.Session);
-                break;
             case DocumentAction.Session:
-                Scene.StartSession(Store, _number);
+                Scene.EnterSession(Store, WorkKind.Card, _number);
                 break;
             case DocumentAction.Tick:
                 Tick(_current);
@@ -425,8 +422,7 @@ sealed class OfficeCardPage : OfficeDocumentPage
         : DocumentParts.Line(Strings.OfficeNoSession, "Muted");
 
     /// The open session that works on this card now (D-509).
-    private SessionLink? Session() =>
-        OfficeSessions.HolderOf(Store.Office, _number) is { } link && EnvironmentOf(link) is not null ? link : null;
+    private SessionLink? Session() => Scene.SessionOf(Store, WorkKind.Card, _number);
 
     private string? EnvironmentOf(SessionLink link) =>
         Scene.SessionEnvironment is { } lookup ? lookup(link.Session) : Store.Environment.Name;

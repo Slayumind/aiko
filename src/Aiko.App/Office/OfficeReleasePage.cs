@@ -157,11 +157,8 @@ sealed class OfficeReleasePage : OfficeDocumentPage
 
         switch (action)
         {
-            case DocumentAction.Session when Session() is { } link:
-                Scene.OpenSession(link.Session);
-                break;
             case DocumentAction.Session:
-                Scene.StartReleaseSession(Store, release.Number);
+                Scene.EnterSession(Store, WorkKind.Release, release.Number);
                 break;
             case DocumentAction.Tick:
                 Tick(_current);
@@ -312,9 +309,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
     }
 
     /// The open session that works on this release, the one that came first.
-    private SessionLink? Session() => _release is { } release
-        ? Store.Office.Sessions.Where(s => s.Release == release.Number && EnvironmentOf(s) is not null).OrderBy(s => s.Since).FirstOrDefault()
-        : null;
+    private SessionLink? Session() => _release is { } release ? Scene.SessionOf(Store, WorkKind.Release, release.Number) : null;
 
     private string? EnvironmentOf(SessionLink link) =>
         Scene.SessionEnvironment is { } lookup ? lookup(link.Session) : Store.Environment.Name;

@@ -68,6 +68,11 @@ sealed class OfficeDashboardView : OfficeView
 
     public override StageSplit Split => _split;
 
+    /// A card in the week, a release in the quarter.
+    protected override OfficeWork? Selected => DashSelection.Openable(_pick) is { } key
+        ? new OfficeWork(Scene.StoreOf(key.Environment), _scale == DashScale.Week ? WorkKind.Card : WorkKind.Release, key.Number)
+        : null;
+
     private IReadOnlyList<DashOffice> Offices =>
         [.. Scene.Stores.Select(store => new DashOffice(store.Environment.Name, store.Office, store.Archive))];
 
@@ -115,7 +120,7 @@ sealed class OfficeDashboardView : OfficeView
         var limits = Scene.Stores.Select(store => DashWaiting.Limit(store.Environment.Name, Scene.Live.Limits(store.Environment.Name), now)).ToList();
         var panel = new DashPanel(_look, offices, Select, OpenWaiting);
         _split.Panel = panel.Show(_board, _pick, OfficeDashboard.Today(offices, _scale, now), limits, _waiting, now);
-        _keys.Show(_split.Keys(DashSelection.Keys(_board), pair => new KeyAction(pair, KeyRun(pair.Key))));
+        _keys.Show(_split.Keys(DashSelection.Keys(_board, SessionRuns), pair => new KeyAction(pair, KeyRun(pair.Key))));
     }
 
     /// «Сделано за 7 дней · 46 карточек · 30 ноября — 6 декабря» or «Выпущено за 90 дней · 16
@@ -287,12 +292,13 @@ sealed class OfficeDashboardView : OfficeView
     }
 
     private static readonly InputAction[] Offered =
-        [InputAction.SwitchView, InputAction.Earlier, InputAction.Later, InputAction.Open, InputAction.Back, InputAction.Search];
+        [InputAction.ToSession, InputAction.SwitchView, InputAction.Earlier, InputAction.Later, InputAction.Open, InputAction.Back, InputAction.Search];
 
     private Action KeyRun(string key) => Run(InputMap.ActionOf(key, Offered));
 
     private Action Run(InputAction? action) => action switch
     {
+        InputAction.ToSession => () => EnterSession(),
         InputAction.SwitchView => () => Rescale(_scale == DashScale.Week ? DashScale.Quarter : DashScale.Week),
         InputAction.Earlier => () => Roll(1),
         InputAction.Later => () => Roll(-1),
@@ -329,13 +335,14 @@ sealed class OfficeDashboardView : OfficeView
     /// with nothing selected Esc goes on to the window, which goes back a screen.
     private void OnKey(object sender, KeyEventArgs e)
     {
-        if (e.Handled || e.OriginalSource is TextBox || Keyboard.Modifiers != ModifierKeys.None)
+        if (e.Handled || e.OriginalSource is TextBox)
         {
             return;
         }
 
         var run = InputKeys.Of(e, Offered) switch
         {
+            InputAction.ToSession when Selected is null => null,
             InputAction.Back when _pick is null => null,
             InputAction.Search or null => null,
             var action => Run(action),

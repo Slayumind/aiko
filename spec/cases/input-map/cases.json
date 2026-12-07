@@ -150,6 +150,10 @@
       "key": "Ctrl+Enter"
     },
     {
+      "action": "toSession",
+      "key": "Ctrl+Enter"
+    },
+    {
       "action": "newLine",
       "key": "Shift+Enter"
     },
@@ -208,6 +212,7 @@
   ],
   "screens": {
     "dashboard": [
+      "toSession",
       "switchView",
       "earlier",
       "later",
@@ -216,6 +221,7 @@
       "search"
     ],
     "plan": [
+      "toSession",
       "switchView",
       "open",
       "newRelease",
@@ -229,6 +235,7 @@
       "search"
     ],
     "deck": [
+      "toSession",
       "open",
       "new",
       "newRelease",
@@ -239,6 +246,7 @@
       "search"
     ],
     "search": [
+      "toSession",
       "pick",
       "open",
       "switchView",
@@ -261,6 +269,7 @@
       "back"
     ],
     "card": [
+      "toSession",
       "open",
       "done",
       "tick",
@@ -272,6 +281,7 @@
       "removeItem"
     ],
     "release": [
+      "toSession",
       "open",
       "tick",
       "ship",
