@@ -566,7 +566,7 @@ public enum Strings {
         "OfficeDecksNext": ("next up", "ближайшее"),
         "OfficeDecksCriteria": ("criteria", "критерии"),
         "OfficeDecksBlockers": ("blockers", "блокеры"),
-        "OfficeDecksEmpty": ("No decks yet. Make the first one with + above, or ask the agent in a session.", "Колод пока нет. Заведи первую через «+» наверху или попроси агента в сессии."),
+        "OfficeDecksEmpty": ("No decks yet. Make the first one with N, or ask the agent in a session.", "Колод пока нет. Заведи первую клавишей N или попроси агента в сессии."),
         "OfficeGoal": ("goal", "цель"),
         "OfficeNewDeck": ("New deck", "Новая колода"),
         "OfficeNewDeckName": ("name", "название"),
@@ -803,6 +803,32 @@ public enum Strings {
         "PlanKeyScale": ("scale", "масштаб"),
         "PlanKeyOpen": ("open", "открыть"),
         "PlanKeyClear": ("clear", "снять выбор"),
+        "DecksColumnDeck": ("Deck", "Колода"),
+        "DecksColumnNow": ("now", "сейчас"),
+        "DecksAreas": ("{0} · areas {1}", "{0} · областей {1}"),
+        "DecksCount": ("Decks", "Колод"),
+        "DecksOpen": ("Open", "Открыто"),
+        "DecksInWork": ("In work", "В работе"),
+        "DecksInWorkValue": ("{0} releases and goals", "{0} релизов и целей"),
+        "DecksShipped": ("Shipped", "Выпущено"),
+        "DecksArea": ("area", "область"),
+        "DecksProduct": ("product", "продукт"),
+        "DecksReleasesCount": ("Releases · {0}", "Релизы · {0}"),
+        "DecksGoalsCount": ("Goals · {0}", "Цели · {0}"),
+        "DecksNoReleases": ("No releases.", "Релизов нет."),
+        "DecksNoGoals": ("No goals.", "Целей нет."),
+        "DecksShippedCount": ("Releases shipped: {0}.", "Выпущено релизов: {0}."),
+        "DecksReachedCount": ("Goals reached: {0}.", "Достигнуто целей: {0}."),
+        "DecksKeyOpenDeck": ("open deck", "открыть колоду"),
+        "DecksKeyNewDeck": ("new deck", "новая колода"),
+        "DeckSubtitle": ("deck · {0}", "колода · {0}"),
+        "DeckGoals": ("Goals", "Цели"),
+        "DeckShippedList": ("Shipped {0}: {1}.", "Выпущено {0}: {1}."),
+        "DeckReachedList": ("Reached {0}: {1}.", "Достигнуто {0}: {1}."),
+        "DeckLater": ("later", "позже"),
+        "DeckKeyNewCard": ("new card", "новая карточка"),
+        "DeckKeyEdit": ("edit", "изменить"),
+        "DeckKeyBack": ("to decks", "к колодам"),
     ]
 
     /// Uicons by Flaticon
@@ -2383,7 +2409,7 @@ public enum Strings {
     /// blockers
     public static var officeDecksBlockers: String { Strings.get("OfficeDecksBlockers") }
 
-    /// No decks yet. Make the first one with + above, or ask the agent in a session.
+    /// No decks yet. Make the first one with N, or ask the agent in a session.
     public static var officeDecksEmpty: String { Strings.get("OfficeDecksEmpty") }
 
     /// goal
@@ -3093,4 +3119,82 @@ public enum Strings {
 
     /// clear
     public static var planKeyClear: String { Strings.get("PlanKeyClear") }
+
+    /// Deck
+    public static var decksColumnDeck: String { Strings.get("DecksColumnDeck") }
+
+    /// now
+    public static var decksColumnNow: String { Strings.get("DecksColumnNow") }
+
+    /// {0} · areas {1}
+    public static var decksAreas: String { Strings.get("DecksAreas") }
+
+    /// Decks
+    public static var decksCount: String { Strings.get("DecksCount") }
+
+    /// Open
+    public static var decksOpen: String { Strings.get("DecksOpen") }
+
+    /// In work
+    public static var decksInWork: String { Strings.get("DecksInWork") }
+
+    /// {0} releases and goals
+    public static var decksInWorkValue: String { Strings.get("DecksInWorkValue") }
+
+    /// Shipped
+    public static var decksShipped: String { Strings.get("DecksShipped") }
+
+    /// area
+    public static var decksArea: String { Strings.get("DecksArea") }
+
+    /// product
+    public static var decksProduct: String { Strings.get("DecksProduct") }
+
+    /// Releases · {0}
+    public static var decksReleasesCount: String { Strings.get("DecksReleasesCount") }
+
+    /// Goals · {0}
+    public static var decksGoalsCount: String { Strings.get("DecksGoalsCount") }
+
+    /// No releases.
+    public static var decksNoReleases: String { Strings.get("DecksNoReleases") }
+
+    /// No goals.
+    public static var decksNoGoals: String { Strings.get("DecksNoGoals") }
+
+    /// Releases shipped: {0}.
+    public static var decksShippedCount: String { Strings.get("DecksShippedCount") }
+
+    /// Goals reached: {0}.
+    public static var decksReachedCount: String { Strings.get("DecksReachedCount") }
+
+    /// open deck
+    public static var decksKeyOpenDeck: String { Strings.get("DecksKeyOpenDeck") }
+
+    /// new deck
+    public static var decksKeyNewDeck: String { Strings.get("DecksKeyNewDeck") }
+
+    /// deck · {0}
+    public static var deckSubtitle: String { Strings.get("DeckSubtitle") }
+
+    /// Goals
+    public static var deckGoals: String { Strings.get("DeckGoals") }
+
+    /// Shipped {0}: {1}.
+    public static var deckShippedList: String { Strings.get("DeckShippedList") }
+
+    /// Reached {0}: {1}.
+    public static var deckReachedList: String { Strings.get("DeckReachedList") }
+
+    /// later
+    public static var deckLater: String { Strings.get("DeckLater") }
+
+    /// new card
+    public static var deckKeyNewCard: String { Strings.get("DeckKeyNewCard") }
+
+    /// edit
+    public static var deckKeyEdit: String { Strings.get("DeckKeyEdit") }
+
+    /// to decks
+    public static var deckKeyBack: String { Strings.get("DeckKeyBack") }
 }

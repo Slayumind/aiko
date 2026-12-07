@@ -171,7 +171,7 @@ public class DesignSystemTests
         var office = Sources("*.cs").Where(path => Name(path).StartsWith("Office" + Path.DirectorySeparatorChar, StringComparison.Ordinal)).ToList();
         var parts = Path.Combine("Office", "OfficeParts.cs");
 
-        // A line is never the hover token, and a column divider is drawn by OfficeParts.Columns.
+        // A line is never the hover token, and no Office screen draws a column divider of its own.
         NoneMatch(@"new Rule\s*\{[^}]*""HoverLayer""", Sources("*.cs"));
         NoneMatch(@"new Rule\s*\{[^}]*Orientation\.Vertical[^}]*HorizontalAlignment", office, parts);
 

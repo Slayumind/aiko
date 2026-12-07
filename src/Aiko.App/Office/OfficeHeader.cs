@@ -34,24 +34,4 @@ static class OfficeHeader
         bar.Children.Add(new Border { Height = 43, Padding = new Thickness(OfficeParts.Gutter, 0, 6, 0), Child = row });
         return bar;
     }
-
-    /// "Decks / [icon] name" of a deck. "Decks" goes back to the list.
-    public static FrameworkElement Crumb(OfficeScene scene, FrameworkElement icon, string name)
-    {
-        var crumb = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        var back = Text(Strings.OfficeDecks + " /", "TextBody", "QuietText", FontWeights.Normal);
-        back.Cursor = Cursors.Hand;
-        FadeOnHover(back);
-        back.MouseLeftButtonUp += (_, e) =>
-        {
-            e.Handled = true;
-            scene.Go(new OfficePlace(OfficePage.Decks));
-        };
-        crumb.Children.Add(back);
-        icon.Margin = new Thickness(8, 0, 8, 0);
-        icon.VerticalAlignment = VerticalAlignment.Center;
-        crumb.Children.Add(icon);
-        crumb.Children.Add(Text(name, "TextBody", "Ink", FontWeights.Medium));
-        return crumb;
-    }
 }

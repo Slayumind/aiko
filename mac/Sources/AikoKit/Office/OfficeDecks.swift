@@ -25,6 +25,69 @@ public struct DeckRow: Sendable, Equatable {
     }
 }
 
+/// One deck in the register of decks (D-554): the cards by status, the releases or goals that are
+/// not shipped in roadmap order, how many are shipped, and now, the release or goal of this month:
+/// the first of this month's column of the roadmap, a promise from a month that is over included.
+/// The twin of DeckLine in OfficeDecks.cs.
+public struct DeckLine: Sendable, Equatable {
+    public let environment: String
+    public let deck: OfficeDeck
+    public let backlog: Int
+    public let todo: Int
+    public let done: Int
+    public let releases: [OfficeRelease]
+    public let shipped: Int
+    public let now: OfficeRelease?
+
+    public var area: Bool { deck.kind == .area }
+
+    public var ticked: Int { now?.criteria.filter(\.done).count ?? 0 }
+
+    public var criteria: Int { now?.criteria.count ?? 0 }
+
+    /// The bar of now: one division per criterion in the colour of the deck, a ticked one at full
+    /// brightness (D-551). Empty without now.
+    public var bar: [BarBlock] {
+        guard let now else {
+            return []
+        }
+
+        return StepBars.layout(now.criteria.map { BarItem(deck.code, $0.done ? 1 : 0) })
+    }
+}
+
+/// The decks of one environment, in the order of its Office.
+public struct DeckEnvironment: Sendable, Equatable {
+    public let environment: String
+    public let decks: [DeckLine]
+}
+
+/// The register of the decks of all environments and its summary for the panel. The twin of
+/// DecksRegister in OfficeDecks.cs.
+public struct DecksRegister: Sendable, Equatable {
+    public let environments: [DeckEnvironment]
+
+    public var decks: [DeckLine] { environments.flatMap(\.decks) }
+
+    public var count: Int { environments.map(\.decks.count).reduce(0, +) }
+
+    public var areas: Int { decks.filter(\.area).count }
+
+    /// The cards not done: backlog and to do.
+    public var open: Int { decks.map { $0.backlog + $0.todo }.reduce(0, +) }
+
+    public var todo: Int { decks.map(\.todo).reduce(0, +) }
+
+    /// The releases and goals not shipped.
+    public var inWork: Int { decks.map(\.releases.count).reduce(0, +) }
+
+    public var shipped: Int { decks.map(\.shipped).reduce(0, +) }
+
+    public func find(_ code: String) -> DeckLine? {
+        decks.first { $0.deck.code == code }
+    }
+}
+
 /// The register of decks and what a new deck may look like: its icon, its colour and its code.
 public enum OfficeDecks {
     /// The 52 icons a deck may have, the keys of assets/icons/DECK-KEYS.txt.
@@ -62,6 +125,46 @@ public enum OfficeDecks {
                 inToday.filter { $0.deck == deck.code }.count,
                 office.cards.filter { $0.deck == deck.code && $0.type == .blocker && $0.status != .done }.count)
         }
+    }
+
+    /// The register of decks (D-554): the decks of every environment in the order of its Office.
+    /// The Mac still draws the register of D-475 with register(office, today) until its screen of
+    /// D-554 is built. Cases: spec/cases/office-decks.
+    public static func register(_ offices: [PlanOffice], _ today: DateOnly) -> DecksRegister {
+        DecksRegister(environments: offices.map { source in
+            DeckEnvironment(environment: source.environment, decks: source.office.decks.map { line(source, $0, today) })
+        })
+    }
+
+    /// The first sentence of a deck's description, for the panels of the decks: a description goes
+    /// on in markdown for the agent, the panel says only what the deck is. The first line up to the
+    /// end of its first sentence, or the whole first line.
+    public static func lead(_ description: String) -> String {
+        let trimmed = description.trimmingCharacters(in: .whitespacesAndNewlines)
+        // A CR LF is one Character in Swift: a line ends at any newline, as Split and Trim do in C#.
+        let first = trimmed.split(maxSplits: 1, omittingEmptySubsequences: false, whereSeparator: \.isNewline).first.map(String.init) ?? ""
+        let line = Array(first.trimmingCharacters(in: .whitespacesAndNewlines))
+        for at in line.indices where ".!?".contains(line[at]) {
+            if at + 1 == line.count || line[at + 1].isWhitespace {
+                return String(line[...at])
+            }
+        }
+
+        return String(line)
+    }
+
+    private static func line(_ source: PlanOffice, _ deck: OfficeDeck, _ today: DateOnly) -> DeckLine {
+        let office = source.office
+        func count(_ status: CardStatus) -> Int { OfficeCards.column(office, deck.code, status).count }
+        return DeckLine(
+            environment: source.environment,
+            deck: deck,
+            backlog: count(.backlog),
+            todo: count(.todo),
+            done: count(.done),
+            releases: OfficeReleases.roadmap(office, deck.code, today),
+            shipped: office.releases.filter { $0.deck == deck.code && $0.shipped }.count,
+            now: OfficeReleases.column(office, .thisMonth, today, deck: deck.code).first)
     }
 
     /// A free code for a new deck, made from its name: the first letters of its words ("Code

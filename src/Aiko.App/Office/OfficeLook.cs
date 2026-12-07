@@ -61,23 +61,6 @@ static class OfficeLook
 
     public static PixelBorder Chip(string text) => Chip(new TextBlock { Text = text, Style = OfficeParts.StyleOf("ChipText") });
 
-    /// One line of text that may be cut with an ellipsis, with a chip 8 to the right of it. The chip
-    /// stays whole and right after the text, also when the text is cut (D-494).
-    public static FrameworkElement WithChip(TextBlock text, string? chip)
-    {
-        text.TextTrimming = TextTrimming.CharacterEllipsis;
-        text.TextWrapping = TextWrapping.NoWrap;
-        if (chip is null)
-        {
-            return text;
-        }
-
-        var row = new ChipRow();
-        row.Children.Add(text);
-        row.Children.Add(Chip(chip));
-        return row;
-    }
-
     /// Text that wraps, with a chip glued to its last word, so the chip never starts a line (D-494).
     public static TextBlock WrappedWithChip(string text, string? chip, string tone, IEnumerable<Inline>? before = null)
     {
@@ -242,32 +225,4 @@ static class OfficeLook
     /// The Russian forms count by the last digits (21 карточка); English has "one" only for 1.
     private static CountForm Form(int count) =>
         Strings.Language == StringLanguage.Russian ? CountForms.Of(count) : count == 1 ? CountForm.One : CountForm.Many;
-
-
-    /// Lays out a text and its chip: the chip takes its width first, the text gets the rest.
-    private sealed class ChipRow : Panel
-    {
-        private const double Gap = 8;
-
-        protected override Size MeasureOverride(Size availableSize)
-        {
-            var chip = Children[1];
-            chip.Measure(availableSize);
-            var room = Math.Max(0, availableSize.Width - chip.DesiredSize.Width - Gap);
-            Children[0].Measure(new Size(room, availableSize.Height));
-            return new Size(
-                Children[0].DesiredSize.Width + Gap + chip.DesiredSize.Width,
-                Math.Max(Children[0].DesiredSize.Height, chip.DesiredSize.Height));
-        }
-
-        protected override Size ArrangeOverride(Size finalSize)
-        {
-            var text = Children[0];
-            var chip = Children[1];
-            var textWidth = Math.Min(text.DesiredSize.Width, Math.Max(0, finalSize.Width - chip.DesiredSize.Width - Gap));
-            text.Arrange(new Rect(0, (finalSize.Height - text.DesiredSize.Height) / 2, textWidth, text.DesiredSize.Height));
-            chip.Arrange(new Rect(textWidth + Gap, (finalSize.Height - chip.DesiredSize.Height) / 2, chip.DesiredSize.Width, chip.DesiredSize.Height));
-            return finalSize;
-        }
-    }
 }
