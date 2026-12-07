@@ -38,12 +38,12 @@ public static class KeyPairs
     /// "Enter 2s delete forever": the answer to the red strip, held for two seconds.
     public static KeyPair HoldToDelete => Held("Enter", Strings.KeysDeleteForever);
 
-    /// "Enter 2s close": the answer to "close?" on a session row, held for two seconds.
-    public static KeyPair HoldToClose => Held("Enter", Strings.KeysClose);
+    /// "Enter 1s close": the answer to "close?" on a session row, held for one second (D-561).
+    public static KeyPair HoldToClose => Held("Enter", Strings.KeysClose, HoldToConfirm.CloseLength);
 
-    /// A red pair that confirms only while held: "Enter 2s close".
-    public static KeyPair Held(string key, string verb) =>
-        new(string.Format(CultureInfo.InvariantCulture, Strings.KeysHold, key), verb, KeyTone.Danger, Holds: true);
+    /// A red pair that confirms only while held: "Enter 2s delete", two seconds unless told.
+    public static KeyPair Held(string key, string verb, TimeSpan? length = null) =>
+        new(string.Format(CultureInfo.InvariantCulture, Strings.KeysHold, key, (int)(length ?? HoldToConfirm.Length).TotalSeconds), verb, KeyTone.Danger, Holds: true);
 
     /// A pair that is not open yet says how much is left: "D done · 4 more".
     public static KeyPair Closed(string key, string verb, int left) =>

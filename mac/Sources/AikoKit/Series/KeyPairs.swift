@@ -43,12 +43,12 @@ public enum KeyPairs {
     /// "Enter 2s delete forever": the answer to the red strip, held for two seconds.
     public static var holdToDelete: KeyPair { held("Enter", Strings.keysDeleteForever) }
 
-    /// "Enter 2s close": the answer to "close?" on a session row, held for two seconds.
-    public static var holdToClose: KeyPair { held("Enter", Strings.keysClose) }
+    /// "Enter 1s close": the answer to "close?" on a session row, held for one second (D-561).
+    public static var holdToClose: KeyPair { held("Enter", Strings.keysClose, length: HoldToConfirm.closeLength) }
 
-    /// A red pair that confirms only while held: "Enter 2s close".
-    public static func held(_ key: String, _ verb: String) -> KeyPair {
-        KeyPair(Strings.format(Strings.keysHold, key), verb, tone: .danger, holds: true)
+    /// A red pair that confirms only while held: "Enter 2s delete", two seconds unless told.
+    public static func held(_ key: String, _ verb: String, length: TimeInterval? = nil) -> KeyPair {
+        KeyPair(Strings.format(Strings.keysHold, key, Int(length ?? HoldToConfirm.length)), verb, tone: .danger, holds: true)
     }
 
     /// A pair that is not open yet says how much is left: "D done · 4 more".

@@ -755,7 +755,7 @@ public enum Strings {
         "KeysDelete": ("delete", "удалить"),
         "KeysDeleteForever": ("delete forever", "удалить навсегда"),
         "KeysClose": ("close", "закрыть"),
-        "KeysHold": ("{0} 2s", "{0} 2с"),
+        "KeysHold": ("{0} {1}s", "{0} {1}с"),
         "KeysMore": ("{0} · {1} more", "{0} · ещё {1}"),
         "HoldStripCaption": ("Delete forever", "Удалить навсегда"),
         "SignYourTurn": ("waits for you", "ждёт тебя"),
@@ -3158,7 +3158,7 @@ public enum Strings {
     /// close
     public static var keysClose: String { Strings.get("KeysClose") }
 
-    /// {0} 2s
+    /// {0} {1}s
     public static var keysHold: String { Strings.get("KeysHold") }
 
     /// {0} · {1} more

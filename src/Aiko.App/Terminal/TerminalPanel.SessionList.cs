@@ -323,7 +323,7 @@ sealed partial class TerminalPanel
     private HoldFill? _closeFill;
 
     /// Ctrl+Shift+W or the red pair: the row of the chosen session turns red and asks. Only Enter
-    /// held for two seconds, or the mouse held on the red pair, closes it; the keys come to the
+    /// held for one second (D-561), or the mouse held on the red pair, closes it; the keys come to the
     /// window for that, away from the terminal.
     public void AskClose()
     {
@@ -333,7 +333,8 @@ sealed partial class TerminalPanel
         }
 
         _closing = id;
-        _closeFill = new HoldFill();
+        // A closed session can be found again: one second is enough (D-561).
+        _closeFill = new HoldFill(HoldToConfirm.CloseLength);
         _closeFill.Confirmed += () => Close(id);
         ShowList(view);
         ShowKeys(view);

@@ -89,7 +89,8 @@ struct SeriesTests {
         for row in Self.cases["hold"]?.arrayValue ?? [] {
             let start = Date(timeIntervalSince1970: 0)
             var now = start
-            let hold = HoldToConfirm { now }
+            // A row with seconds holds that long: one second closes a session (D-561).
+            let hold = HoldToConfirm(length: row["seconds"]?.doubleValue) { now }
             for step in row["events"]?.arrayValue ?? [] {
                 let parts = step.arrayValue ?? []
                 now = start.addingTimeInterval(parts[1].doubleValue ?? 0)
