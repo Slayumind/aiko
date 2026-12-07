@@ -25,6 +25,10 @@ sealed class OfficeDecksView : OfficeView
     private const double BarWidth = 100;
     private const double CellGap = 10;
 
+    /// The rows run nearer the scroll bar than the heads, as on the mockup: the words of «сейчас»
+    /// get the room.
+    private const double RowsRight = 8;
+
     private readonly Grid _root = new() { Background = Tokens.Brush("Background") };
     private readonly StageSplit _split = new();
     private readonly KeysLine _keys = new();
@@ -150,7 +154,7 @@ sealed class OfficeDecksView : OfficeView
     /// The decks under the name of their environment; with one environment, without the name.
     private StackPanel Rows()
     {
-        var rows = new StackPanel { Background = Brushes.Transparent, Margin = new Thickness(Edge, 2, Edge - 6, 16) };
+        var rows = new StackPanel { Background = Brushes.Transparent, Margin = new Thickness(Edge, 2, RowsRight, 16) };
         foreach (var environment in _register.Environments.Where(e => e.Decks.Count > 0))
         {
             if (_register.Environments.Count > 1)
