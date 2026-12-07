@@ -221,7 +221,7 @@ sealed partial class TerminalHost
         LinkNew(store, StartIn(folder, SessionKind.Claude, "", planning: true), (office, session) => OfficeSessions.LinkToCard(office, session, number, OfficeStore.Now));
     }
 
-    /// S on a deck: a new session in the first folder of the deck, or in the Office folder when it
+    /// Ctrl+Shift+T on a deck: a new session in the first folder of the deck, or in the Office folder when it
     /// has none, with no first message and no plan mode, for a task the owner says himself (D-565).
     private void StartForDeck(OfficeStore store, string code)
     {

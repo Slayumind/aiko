@@ -138,6 +138,18 @@ sealed class OfficeScene : Border
     /// Ctrl+B: the panel on the right of the screen folds away or comes back.
     public void TogglePanel() => _view?.Split.ToggleFold();
 
+    /// Ctrl+Shift+T on a deck starts its session; elsewhere the key is the window's (D-565).
+    public bool StartDeckSessionHere()
+    {
+        if (_view is not OfficeDeckView deck)
+        {
+            return false;
+        }
+
+        deck.StartSession();
+        return true;
+    }
+
     /// The sessions of the window changed: the dashboard says again who waits.
     public void SessionsChanged() => (_view as OfficeDashboardView)?.SessionsChanged();
 
@@ -176,7 +188,7 @@ sealed class OfficeScene : Border
 
     public void StartSession(OfficeStore store, int number) => SessionAsked?.Invoke(store, number);
 
-    /// S on a deck: a new empty session in the folder of the deck, without a first message (D-565).
+    /// A new empty session in the folder of a deck, without a first message (D-565).
     public event Action<OfficeStore, string>? DeckSessionAsked;
 
     public void StartDeckSession(OfficeStore store, string deck) => DeckSessionAsked?.Invoke(store, deck);

@@ -102,7 +102,7 @@ public enum DeckSelection {
             KeyPair("R", area ? Strings.keysNewGoal : Strings.keysNewRelease),
             KeyPair("E", Strings.deckKeyEdit),
             KeyPair("Esc", selected ? Strings.planKeyClear : Strings.deckKeyBack),
-            KeyPair("S", Strings.deckKeySession),
+            KeyPair(SessionKeys.newKey, Strings.deckKeySession),
             KeyPairs.search,
         ]
     }

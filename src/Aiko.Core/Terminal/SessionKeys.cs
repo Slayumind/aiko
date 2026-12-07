@@ -97,7 +97,10 @@ public static class SessionKeys
             new(SessionKeyAction.Compose, new KeyPair(Mod + "+G", Strings.KeysEditor)),
         ];
 
-    private static SessionKey New => new(SessionKeyAction.New, new KeyPair(Mod + "+Shift+T", Strings.KeysNew));
+    /// The key of a new session on every screen: the list of sessions and a deck (D-565).
+    public const string NewKey = Mod + "+Shift+T";
+
+    private static SessionKey New => new(SessionKeyAction.New, new KeyPair(NewKey, Strings.KeysNew));
 
     private static SessionKey Find => new(SessionKeyAction.Find, new KeyPair(Mod + "+Shift+K", Strings.KeysFind));
 }

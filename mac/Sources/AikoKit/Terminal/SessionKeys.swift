@@ -94,7 +94,10 @@ public enum SessionKeys {
             ]
     }
 
-    private static var newPair: SessionKey { SessionKey(.new, KeyPair(mod + "+Shift+T", Strings.keysNew)) }
+    /// The key of a new session on every screen: the list of sessions and a deck (D-565).
+    public static let newKey = mod + "+Shift+T"
+
+    private static var newPair: SessionKey { SessionKey(.new, KeyPair(newKey, Strings.keysNew)) }
 
     private static var findPair: SessionKey { SessionKey(.find, KeyPair(mod + "+Shift+K", Strings.keysFind)) }
 }

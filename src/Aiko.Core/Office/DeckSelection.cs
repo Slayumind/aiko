@@ -80,8 +80,8 @@ public static class DeckSelection
     ];
 
     /// The keys line of a deck: Enter open, N new card, R new release (new goal in an area), E edit
-    /// the deck, Esc clear or back to the decks, S a new empty session in the folder of the deck
-    /// (D-565), / search.
+    /// the deck, Esc clear or back to the decks, Ctrl+Shift+T a new empty session in the folder of the
+    /// deck, the key of a new session everywhere (D-565), / search.
     public static IReadOnlyList<KeyPair> DeckKeys(bool selected, bool area = false) =>
     [
         new("Enter", Strings.PlanKeyOpen),
@@ -89,7 +89,7 @@ public static class DeckSelection
         new("R", area ? Strings.KeysNewGoal : Strings.KeysNewRelease),
         new("E", Strings.DeckKeyEdit),
         new("Esc", selected ? Strings.PlanKeyClear : Strings.DeckKeyBack),
-        new("S", Strings.DeckKeySession),
+        new(Aiko.Core.Terminal.SessionKeys.NewKey, Strings.DeckKeySession),
         KeyPairs.Search,
     ];
 }

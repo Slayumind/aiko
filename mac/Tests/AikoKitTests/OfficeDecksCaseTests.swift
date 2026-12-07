@@ -164,8 +164,10 @@ struct OfficeDecksCaseTests {
 
         #expect(Self.strings(keys?["register"]) == DeckSelection.registerKeys(selected: false).map(\.key))
         #expect(Self.strings(keys?["registerSelected"]) == DeckSelection.registerKeys(selected: true).map(\.key))
-        #expect(Self.strings(keys?["deck"]) == DeckSelection.deckKeys(selected: false).map(\.key))
-        #expect(Self.strings(keys?["deck"]) == DeckSelection.deckKeys(selected: true).map(\.key))
+        // The keys of the cases are those of Windows: Cmd on the Mac is Ctrl there.
+        let windows = { (keys: [KeyPair]) in keys.map { $0.key.replacingOccurrences(of: "Cmd+", with: "Ctrl+") } }
+        #expect(Self.strings(keys?["deck"]) == windows(DeckSelection.deckKeys(selected: false)))
+        #expect(Self.strings(keys?["deck"]) == windows(DeckSelection.deckKeys(selected: true)))
         #expect(DeckSelection.registerKeys(selected: false)[0].verb == Strings.planKeyOpen)
         #expect(DeckSelection.registerKeys(selected: true)[0].verb == Strings.decksKeyOpenDeck)
         #expect(DeckSelection.deckKeys(selected: false)[4].verb == Strings.deckKeyBack)

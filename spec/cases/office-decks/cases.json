@@ -111,7 +111,7 @@
   "keys": {
     "register": ["Enter", "N", "/"],
     "registerSelected": ["Enter", "N", "Esc", "/"],
-    "deck": ["Enter", "N", "R", "E", "Esc", "S", "/"]
+    "deck": ["Enter", "N", "R", "E", "Esc", "Ctrl+Shift+T", "/"]
   },
   "escape": [
     [true, false, "Clear"],
