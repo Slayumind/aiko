@@ -27,9 +27,10 @@
     </ResourceDictionary>
   </UserControl.Resources>
 
+  <!-- A story in four parts (D-558): where she is on, her character, what she remembers, what she can do. -->
   <StackPanel>
     <StackPanel Orientation="Horizontal">
-      <Image x:Name="HeaderFace" Width="24" Height="24" Margin="0,0,10,0" VerticalAlignment="Center" />
+      <ContentControl x:Name="FaceHost" Width="26" Height="26" Margin="0,0,10,0" VerticalAlignment="Center" Focusable="False" />
       <TextBlock Text="{x:Static core:Strings.NavPersonality}" Style="{StaticResource PageTitle}" VerticalAlignment="Center" />
     </StackPanel>
 
@@ -38,25 +39,9 @@
       <StackPanel x:Name="EnvironmentRows" />
     </local:PixelBorder>
     <TextBlock Text="{x:Static core:Strings.AikoOnNote}" Style="{StaticResource RowHint}" Margin="0,8,0,0" />
-    <TextBlock Text="{x:Static core:Strings.AikoOnWhat}" Style="{StaticResource RowHint}" Margin="0,4,0,0" />
 
-    <!-- The memory itself: quotas, facts and what a person may do to them (MemoryBlock.cs). -->
-    <local:MemoryBlock Margin="0,22,0,0" />
-
-    <TextBlock Text="{x:Static core:Strings.SectionTemperament}" Style="{StaticResource SectionLabel}" Margin="0,22,0,8" />
-    <local:PixelBorder Style="{StaticResource SegmentBar}">
-      <StackPanel x:Name="TemperamentChoice" Orientation="Horizontal">
-        <RadioButton Style="{StaticResource Segment}" GroupName="Temperament" Tag="Quiet"
-                     Content="{x:Static core:Strings.TemperamentQuiet}" Checked="OnTemperamentChanged" />
-        <RadioButton Style="{StaticResource Segment}" GroupName="Temperament" Tag="Normal"
-                     Content="{x:Static core:Strings.TemperamentNormal}" Checked="OnTemperamentChanged" />
-        <RadioButton Style="{StaticResource Segment}" GroupName="Temperament" Tag="Bright"
-                     Content="{x:Static core:Strings.TemperamentBright}" Checked="OnTemperamentChanged" />
-        <!-- The same word in every language, with a plain gloss after it (D-421). -->
-        <RadioButton Style="{StaticResource Segment}" GroupName="Temperament" Tag="Musou"
-                     Content="{x:Static core:Strings.TemperamentMusou}" Checked="OnTemperamentChanged" />
-      </StackPanel>
-    </local:PixelBorder>
+    <TextBlock Text="{x:Static core:Strings.SectionCharacter}" Style="{StaticResource SectionLabel}" Margin="0,22,0,8" />
+    <ContentControl x:Name="TemperamentChoice" HorizontalAlignment="Left" Focusable="False" />
     <TextBlock x:Name="TemperamentAbout" Style="{StaticResource RowHint}" Margin="0,8,0,0" />
 
     <TextBlock Text="{x:Static core:Strings.SectionSampleReply}" Style="{StaticResource SectionLabel}" Margin="0,22,0,8" />
@@ -82,9 +67,11 @@
       <Run x:Name="SampleCommitLine" Foreground="{StaticResource Ink}" />
     </TextBlock>
 
-    <TextBlock x:Name="SkillsTitle" Style="{StaticResource SectionLabel}" Margin="0,22,0,8" />
-    <!-- One box per domain, so the groups read apart. The first label brings its own gap. -->
-    <StackPanel x:Name="SkillGroups" Margin="0,-18,0,0" />
-    <TextBlock Text="{x:Static core:Strings.SkillsWhere}" Style="{StaticResource RowHint}" Margin="0,8,0,0" />
+    <!-- The memory itself: quotas, facts and what a person may do to them (MemoryBlock.cs). -->
+    <ContentControl x:Name="MemoryHost" Margin="0,22,0,0" Focusable="False" />
+
+    <TextBlock x:Name="SkillsTitle" Style="{StaticResource SectionLabel}" Margin="0,22,0,0" />
+    <StackPanel x:Name="SkillGroups" />
+    <TextBlock Text="{x:Static core:Strings.SkillsWhere}" Style="{StaticResource RowHint}" Margin="0,10,0,0" />
   </StackPanel>
 </UserControl>

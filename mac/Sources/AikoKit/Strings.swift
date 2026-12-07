@@ -805,6 +805,7 @@ public enum Strings {
         "SectionCharacter": ("character · temperament", "характер · темперамент"),
         "SectionRemembers": ("what she remembers about you · {0} of {1}", "что она о тебе помнит · {0} из {1}"),
         "SectionCanDo": ("what she can do · skills · {0}", "что она умеет · навыки · {0}"),
+        "VoiceLabel": ("voice", "голос"),
     ]
 
     /// Uicons by Flaticon
@@ -3101,4 +3102,7 @@ public enum Strings {
 
     /// what she can do · skills · {0}
     public static var sectionCanDo: String { Strings.get("SectionCanDo") }
+
+    /// voice
+    public static var voiceLabel: String { Strings.get("VoiceLabel") }
 }

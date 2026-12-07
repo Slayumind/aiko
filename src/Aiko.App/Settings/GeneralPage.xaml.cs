@@ -459,7 +459,7 @@ public partial class GeneralPage : UserControl, IKeyedPage
     private void ShowAccessPair(bool offeringToAdd)
     {
         _offeringToAdd = offeringToAdd;
-        AccessPair.Content = Keys.Pair(SettingsKeys.Access(offeringToAdd), Key.L, CheckAccess);
+        AccessPair.Content = Keys.Pair(SettingsKeys.Access(offeringToAdd), Key.L, CheckOrAddAccess);
     }
 
     private static List<string> FoldersWithoutOurLine() =>
@@ -470,7 +470,7 @@ public partial class GeneralPage : UserControl, IKeyedPage
 
     /// The first press only looks. The second one writes, and the button says so before it does:
     /// this is somebody else's settings file, and pressing "check" should never change it.
-    private void CheckAccess()
+    private void CheckOrAddAccess()
     {
         if (!_offeringToAdd)
         {

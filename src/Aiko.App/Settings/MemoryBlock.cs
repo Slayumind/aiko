@@ -6,11 +6,13 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using Aiko.Core;
+using Aiko.Core.Series;
 
 namespace Aiko.App;
 
 /// The memory on the Personality page (D-278): four categories with their quotas, each opening
-/// into its facts, and everything a person may do to a fact by hand.
+/// into its facts, and everything a person may do to a fact by hand. The actions of the whole
+/// memory are pairs «key action» under the list, erasing asks with a red strip (D-558).
 ///
 /// What to show is decided in Aiko.Core.MemoryPage and what a click does in Aiko.Core.MemoryHand.
 /// This class draws and wires. It is rebuilt whole after every change: the list is short, and a
@@ -27,13 +29,18 @@ sealed class MemoryBlock : StackPanel
     /// The category of the fact being typed in, or null when the form is closed.
     private MemoryCategory? _adding;
 
-    private bool _erasing;
+    private readonly PageKeys _keys;
+    private readonly SettingsQuestion _erase;
 
     /// What went wrong with the last click, in the person's words. Shown once, above the buttons.
     private string? _problem;
 
-    public MemoryBlock()
+    public MemoryBlock(PageKeys keys)
     {
+        _keys = keys;
+        _erase = new SettingsQuestion(keys, Strings.SettingsKeyEraseMemory, "");
+        _erase.Opening += () => _erase.SetWords(Strings.MemoryEraseAsk, MemoryPage.From(_memory).Count.ToString(System.Globalization.CultureInfo.CurrentCulture));
+        _erase.Confirmed += () => Apply(MemoryHand.EraseAll, then: _open.Clear);
         TryState();
         Build();
 
@@ -52,10 +59,14 @@ sealed class MemoryBlock : StackPanel
         _open.UnionWith(MemoryRules.Categories);
         _editing = state == "edit" ? _memory.In(MemoryCategory.Work).FirstOrDefault()?.Id : null;
         _adding = state == "add" ? MemoryCategory.Work : null;
-        _erasing = state == "erase";
         if (state is "add" or "erase")
         {
             _open.Clear();
+        }
+
+        if (state == "erase")
+        {
+            Loaded += (_, _) => _erase.Ask();
         }
     }
 
@@ -92,35 +103,20 @@ sealed class MemoryBlock : StackPanel
             Children.Add(Warning(_problem));
         }
 
-        Children.Add(_erasing ? EraseQuestion(page) : Foot(page));
+        Children.Add(Foot(page));
+        Children.Add(Hint(Strings.AikoOnWhat, new Thickness(0, 6, 0, 0)));
+        (_erase.Parent as Panel)?.Children.Remove(_erase);
+        Children.Add(_erase);
     }
 
-    // ---- the head: the count and "Add a fact" ----
+    // ---- the head: what she remembers and how much ----
 
-    private Grid Head(MemoryPage page)
+    private TextBlock Head(MemoryPage page) => new()
     {
-        var grid = new Grid { Margin = new Thickness(0, 0, 0, 8) };
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        grid.Children.Add(new TextBlock
-        {
-            Text = string.Format(Strings.SectionMemory, page.Count, page.Capacity),
-            Style = StyleOf("SectionLabel"),
-            Margin = new Thickness(0),
-            VerticalAlignment = VerticalAlignment.Center,
-        });
-
-        // While a new fact is being typed the button would open what is already open.
-        if (_adding is null)
-        {
-            var add = TextButton(Strings.MemoryAdd, "SmallButton", () => Show(() => _adding = FirstWithRoom(page)));
-            add.Content = WithPlus(Strings.MemoryAdd);
-            Grid.SetColumn(add, 1);
-            grid.Children.Add(add);
-        }
-
-        return grid;
-    }
+        Text = string.Format(Strings.SectionRemembers, page.Count, page.Capacity),
+        Style = StyleOf("SectionLabel"),
+        Margin = new Thickness(0, 0, 0, 8),
+    };
 
     /// The form opens on "How to work with me": that is what people most often tell by hand.
     private static MemoryCategory FirstWithRoom(MemoryPage page) =>
@@ -181,7 +177,7 @@ sealed class MemoryBlock : StackPanel
 
         grid.Children.Add(new TextBlock { Text = Title(section.Category), Style = StyleOf("RowName"), FontSize = Tokens.Get<double>("TextBody") });
 
-        var bar = new Grid { Height = 4, VerticalAlignment = VerticalAlignment.Center };
+        var bar = new Grid { Height = 2, VerticalAlignment = VerticalAlignment.Center };
         bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Math.Min(section.Count, section.Quota), GridUnitType.Star) });
         bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Math.Max(section.Quota - section.Count, 0), GridUnitType.Star) });
         bar.Children.Add(new Border { Background = Tokens.Brush("Raised") });
@@ -410,70 +406,32 @@ sealed class MemoryBlock : StackPanel
 
     // ---- the foot ----
 
-    private Grid Foot(MemoryPage page)
+    /// The note on the left; on the right «A add a fact», «O open file» and the red «Del erase».
+    private DockPanel Foot(MemoryPage page)
     {
         var note = page.Empty ? Strings.MemoryEmpty
             : _adding is not null ? Strings.MemoryAnyLanguageNote
             : Strings.MemoryEnglishNote;
 
-        var buttons = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top };
-        buttons.Children.Add(TextButton(Strings.MemoryOpenFile, "SmallButton", OpenFile));
+        var pairs = new List<FrameworkElement>();
 
-        // Nothing to erase in an empty memory, so no button that would do nothing.
-        if (!page.Empty)
+        // While a new fact is being typed the pair would open what is already open.
+        if (_adding is null)
         {
-            var erase = TextButton(Strings.MemoryErase, "GhostDangerButton", () => Show(() => _erasing = true));
-            erase.Margin = new Thickness(6, 0, 0, 0);
-            buttons.Children.Add(erase);
+            pairs.Add(_keys.Pair(SettingsKeys.AddFact, Key.A, () => Show(() => _adding = FirstWithRoom(page))));
         }
 
-        var grid = new Grid { Margin = new Thickness(0, 10, 0, 0) };
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        grid.Children.Add(Hint(note, new Thickness(0, 0, 16, 0)));
-        Grid.SetColumn(buttons, 1);
-        grid.Children.Add(buttons);
-        return grid;
-    }
+        pairs.Add(_keys.Pair(SettingsKeys.OpenMemoryFile, Key.O, OpenFile));
 
-    /// Asked in place of the buttons, not in a window of its own. It says what goes and that it
-    /// does not come back, with the number, before the person presses anything red.
-    private Border EraseQuestion(MemoryPage page)
-    {
-        var buttons = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        buttons.Children.Add(TextButton(Strings.MemoryErase, "DangerButton", () => Apply(MemoryHand.EraseAll, then: () =>
+        // Nothing to erase in an empty memory, so no pair that would do nothing.
+        if (!page.Empty)
         {
-            _erasing = false;
-            _open.Clear();
-        })));
-        var cancel = TextButton(Strings.Cancel, "GhostButton", () => Show(() => _erasing = false));
-        cancel.Margin = new Thickness(4, 0, 0, 0);
-        buttons.Children.Add(cancel);
+            pairs.Add(_keys.Pair(SettingsKeys.EraseMemory, Key.Delete, _erase.Ask));
+        }
 
-        var question = new TextBlock
-        {
-            Text = string.Format(Strings.MemoryEraseAsk, page.Count),
-            Style = StyleOf("RowHint"),
-            Foreground = Tokens.Brush("Ink"),
-            VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(0, 0, 16, 0),
-        };
-
-        var grid = new Grid();
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        grid.Children.Add(question);
-        Grid.SetColumn(buttons, 1);
-        grid.Children.Add(buttons);
-
-        return new PixelBorder
-        {
-            BorderBrush = Tokens.Brush("Hairline"),
-            BorderThickness = new Thickness(1),
-            Padding = new Thickness(14, 12, 12, 12),
-            Margin = new Thickness(0, 10, 0, 0),
-            Child = grid,
-        };
+        var foot = PageLines.Line(Hint(note, new Thickness(0)), [.. pairs]);
+        foot.Margin = new Thickness(0, 8, 0, 0);
+        return foot;
     }
 
     private void OpenFile()
@@ -577,17 +535,6 @@ sealed class MemoryBlock : StackPanel
         Margin = new Thickness(0, 10, 0, 0),
         Child = new TextBlock { Text = text, Style = StyleOf("RowHint"), Foreground = Tokens.Brush("Ink") },
     };
-
-    /// A plus and the words, for the one button that makes something new.
-    private static StackPanel WithPlus(string text)
-    {
-        var content = new StackPanel { Orientation = Orientation.Horizontal };
-        var plus = Glyph.Draw("plus", GlyphSize.Small, "Ink");
-        plus.Margin = new Thickness(0, 0, 6, 0);
-        content.Children.Add(plus);
-        content.Children.Add(new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center });
-        return content;
-    }
 
     private static Button TextButton(string text, string style, Action click)
     {

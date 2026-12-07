@@ -798,6 +798,7 @@ public static class Strings
             ["SectionCharacter"] = ("character · temperament", "характер · темперамент"),
             ["SectionRemembers"] = ("what she remembers about you · {0} of {1}", "что она о тебе помнит · {0} из {1}"),
             ["SectionCanDo"] = ("what she can do · skills · {0}", "что она умеет · навыки · {0}"),
+            ["VoiceLabel"] = ("voice", "голос"),
         };
 
     public static string Get(string key) =>
@@ -3097,4 +3098,7 @@ public static class Strings
 
     /// what she can do · skills · {0}
     public static string SectionCanDo => Get("SectionCanDo");
+
+    /// voice
+    public static string VoiceLabel => Get("VoiceLabel");
 }
