@@ -112,15 +112,15 @@ static class LimitCard
         switch (signal)
         {
             case WindowSignal.Waiting:
-                return StatusMark.Create(StatusLook.Waiting, Strings.TerminalWaiting);
+                return SignMark.WithWord(Aiko.Core.Series.StateSign.Permission, Strings.TerminalWaiting);
             case WindowSignal.Stopped:
-                return StatusMark.Of(RowState.Stopped);
+                return SignMark.WithWord(Aiko.Core.Series.StateSign.Stopped, Strings.TerminalStopped);
             case WindowSignal.Working when !block.ShowsHalo:
-                return StatusMark.Of(RowState.Working);
+                return SignMark.WithWord(Aiko.Core.Series.StateSign.Working, Strings.TerminalWorking);
         }
 
         return block.ShowsHalo
-            ? StatusMark.Create(block.StateDot == StateDot.Filled && block.StateIsBright ? StatusLook.Working : StatusLook.Asleep, block.State)
+            ? SignMark.WithWord(block.StateDot == StateDot.Filled && block.StateIsBright ? Aiko.Core.Series.StateSign.Working : Aiko.Core.Series.StateSign.Asleep, block.State)
             : null;
     }
 

@@ -238,7 +238,7 @@ sealed partial class TerminalHost
     /// Every session the Office starts: in the first folder of the deck, or in the Office folder when
     /// the deck has none (D-481), and in the environment of that Office, whichever tab was open
     /// (D-570). The window leaves the Office for the session.
-    private string? StartForOffice(OfficeStore store, string deck, string prompt, bool planning)
+    private string? StartForOffice(OfficeStore store, string? deck, string prompt, bool planning)
     {
         var folder = store.Office.FindDeck(deck)?.Folders.FirstOrDefault() ?? store.Folder;
         CloseOffice();

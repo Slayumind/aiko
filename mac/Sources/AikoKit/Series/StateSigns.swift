@@ -1,7 +1,9 @@
 import Foundation
 
 /// The state of a row: one sign left of its name, in every list, on the island and on the tabs
-/// (D-552). The word of the state is only in the tip of the sign. The twin of StateSign in
+/// (D-552). Every sign is one character, and no two signs share it (D-571). In a row it stands in
+/// brackets, «[~]», a column three characters wide; in a count on the island and the tabs it stands
+/// alone. The word of the state is only in the tip of the sign. The twin of StateSign in
 /// StateSigns.cs.
 public enum StateSign: String, Sendable, CaseIterable {
     /// `*` a session works.
@@ -10,19 +12,19 @@ public enum StateSign: String, Sendable, CaseIterable {
     case asleep = "Asleep"
     /// `~` the agent made its move and waits for the person.
     case yourTurn = "YourTurn"
-    /// `||` a session waits for a permission.
+    /// `|` a session waits for a permission.
     case permission = "Permission"
     /// `?` the agent asked a question.
     case question = "Question"
-    /// `x` a session stopped by itself.
+    /// `/` a session stopped by itself.
     case stopped = "Stopped"
     /// `!` a checklist item the judge did not accept.
     case notAccepted = "NotAccepted"
     /// `#` a card is blocked.
     case blocked = "Blocked"
-    /// `[ ]` an item or a card is open.
+    /// ` ` an item or a card is open: «[ ]» in a row.
     case open = "Open"
-    /// `[x]` an item or a card is done.
+    /// `x` an item or a card is done: «[x]» in a row.
     case done = "Done"
 }
 
@@ -35,7 +37,7 @@ public enum SignTone: String, Sendable {
     case positive = "Positive"
 }
 
-/// The one table of the state signs: the characters, the colour and the word of the tip.
+/// The one table of the state signs: the character, the colour and the word of the tip.
 /// Rows: spec/cases/series, "signs". The twin of StateSigns.cs.
 public enum StateSigns {
     public static func text(_ sign: StateSign) -> String {
@@ -43,14 +45,19 @@ public enum StateSigns {
         case .working: "*"
         case .asleep: "-"
         case .yourTurn: "~"
-        case .permission: "||"
+        case .permission: "|"
         case .question: "?"
-        case .stopped: "x"
+        case .stopped: "/"
         case .notAccepted: "!"
         case .blocked: "#"
-        case .open: "[ ]"
-        case .done: "[x]"
+        case .open: " "
+        case .done: "x"
         }
+    }
+
+    /// The sign as a row shows it: in brackets, as wide as «[x]».
+    public static func inRow(_ sign: StateSign) -> String {
+        "[" + text(sign) + "]"
     }
 
     public static func tone(_ sign: StateSign) -> SignTone {
@@ -79,7 +86,7 @@ public enum StateSigns {
     }
 
     /// The island and the tabs of the environments count only the signs where the person is
-    /// needed: `~ || ? x`.
+    /// needed: `~ | ? /`.
     public static func needsYou(_ sign: StateSign) -> Bool {
         [.yourTurn, .permission, .question, .stopped].contains(sign)
     }

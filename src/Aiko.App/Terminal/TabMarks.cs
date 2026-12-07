@@ -4,8 +4,9 @@ using System.Windows.Controls;
 namespace Aiko.App;
 
 /// The sessions of an environment that want attention, on its tab: waiting, done and stopped, each
-/// a sign of the list of sessions with its number, `|| 1 ~ 2 x 1` (D-567). A mark unfolds and folds as the marks of the island do. It is kept between
-/// the drawings of the tab, so the motion goes on when the tab is drawn anew.
+/// a sign of the list of sessions with its number, `| 1 ~ 2 / 1` (D-567, D-571). A mark unfolds and
+/// folds as the marks of the island do. It is kept between the drawings of the tab, so the motion
+/// goes on when the tab is drawn anew.
 sealed class TabMarks
 {
     private readonly (UnfoldPanel Panel, TextBlock Number) _waiting;
@@ -15,9 +16,9 @@ sealed class TabMarks
 
     public TabMarks()
     {
-        _waiting = Mark(Sign(Aiko.Core.Series.StateSign.Permission));
-        _done = Mark(Sign(Aiko.Core.Series.StateSign.YourTurn));
-        _stopped = Mark(Sign(Aiko.Core.Series.StateSign.Stopped));
+        _waiting = Mark(Aiko.Core.Series.StateSign.Permission);
+        _done = Mark(Aiko.Core.Series.StateSign.YourTurn);
+        _stopped = Mark(Aiko.Core.Series.StateSign.Stopped);
     }
 
     public StackPanel Root { get; } = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
@@ -44,17 +45,10 @@ sealed class TabMarks
         }
     }
 
-    /// The sign as the list draws it, as wide as itself: the tab has no column of marks.
-    private static FrameworkElement Sign(Aiko.Core.Series.StateSign state)
+    /// The sign of the list alone, without brackets: a count has no column of marks.
+    private (UnfoldPanel, TextBlock) Mark(Aiko.Core.Series.StateSign sign)
     {
-        var sign = SignMark.Create(state);
-        sign.Width = double.NaN;
-        return sign;
-    }
-
-    private (UnfoldPanel, TextBlock) Mark(FrameworkElement sign)
-    {
-        var (row, number) = StatusMark.Counted(sign);
+        var (row, number) = SignMark.Counted(sign);
         row.Margin = new Thickness(8, 0, 0, 0);
         var panel = new UnfoldPanel { Child = row, VerticalAlignment = VerticalAlignment.Center };
         Root.Children.Add(panel);

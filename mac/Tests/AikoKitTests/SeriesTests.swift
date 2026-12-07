@@ -17,10 +17,20 @@ struct SeriesTests {
         for row in rows {
             let sign = StateSign(rawValue: row["sign"]?.stringValue ?? "")
             #expect(sign.map(StateSigns.text) == row["text"]?.stringValue)
+            #expect(sign.map(StateSigns.inRow) == row["row"]?.stringValue)
             #expect(sign.map(StateSigns.tone)?.rawValue == row["tone"]?.stringValue)
             #expect(sign.map(StateSigns.needsYou) == row["counted"]?.boolValue)
             #expect(!(sign.map(StateSigns.word) ?? "").isEmpty)
         }
+    }
+
+    /// No two states look alike (D-571): one character each, never the same, so «[x]» is only done.
+    @Test
+    func everySignIsOneCharacterOfItsOwn() {
+        let texts = StateSign.allCases.map(StateSigns.text)
+
+        #expect(texts.allSatisfy { $0.count == 1 })
+        #expect(Set(texts).count == texts.count)
     }
 
     @Test

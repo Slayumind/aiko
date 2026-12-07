@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using Aiko.Core;
+using Aiko.Core.Series;
 using Aiko.Core.Terminal;
 
 namespace Aiko.App;
@@ -247,9 +248,10 @@ public partial class IslandPanel : UserControl
         return new PathGeometry([figure]);
     }
 
-    /// "Waits" with an orange pause, "done" with a green tick, "stopped" with a red cross and "work"
-    /// with a grey dot, as in the list of sessions; each in a field of 12 with its number 4 units after
-    /// it; 12 units after the rings, in the same row. With no session to count the island is as it was.
+    /// The signs of the list of sessions, alone, each with its number (D-571): «|» waits for a
+    /// permission, «~» your turn, «/» stopped, «*» works; each in a field of 12 with its number 4
+    /// units after it; 12 units after the rings, in the same row. With no session to count the island
+    /// is as it was.
     private void DrawSessions()
     {
         Sessions.Children.Clear();
@@ -257,27 +259,27 @@ public partial class IslandPanel : UserControl
         Sessions.Margin = _sessions.IsEmpty ? new Thickness(0) : new Thickness(12, 0, 0, 0);
         if (_sessions.Waiting > 0)
         {
-            _waitingMark = AddMark(StatusMark.WaitingSign(), _sessions.Waiting);
+            _waitingMark = AddMark(StateSign.Permission, _sessions.Waiting);
             _waitingMark.Cursor = System.Windows.Input.Cursors.Hand;
         }
 
         if (_sessions.Done > 0)
         {
-            AddMark(StatusMark.DoneSign(), _sessions.Done);
+            AddMark(StateSign.YourTurn, _sessions.Done);
         }
 
         if (_sessions.Stopped > 0)
         {
-            AddMark(StatusMark.StoppedSign(), _sessions.Stopped);
+            AddMark(StateSign.Stopped, _sessions.Stopped);
         }
 
         if (_sessions.Working > 0)
         {
-            AddMark(StatusMark.WorkingSign(), _sessions.Working);
+            AddMark(StateSign.Working, _sessions.Working);
         }
     }
 
-    private FrameworkElement AddMark(FrameworkElement sign, int count)
+    private FrameworkElement AddMark(StateSign sign, int count)
     {
         var mark = SessionMark(sign, count);
         if (Sessions.Children.Count > 0)
@@ -289,9 +291,9 @@ public partial class IslandPanel : UserControl
         return mark;
     }
 
-    private static FrameworkElement SessionMark(FrameworkElement sign, int count)
+    private static FrameworkElement SessionMark(StateSign sign, int count)
     {
-        var (row, number) = StatusMark.Counted(sign);
+        var (row, number) = SignMark.Counted(sign);
         number.Text = count.ToString(System.Globalization.CultureInfo.CurrentCulture);
         return row;
     }

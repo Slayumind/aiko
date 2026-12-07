@@ -20,10 +20,21 @@ public class SeriesTests
         {
             var sign = Enum.Parse<StateSign>(row.GetProperty("sign").GetString()!);
             Assert.True(StateSigns.Text(sign) == row.GetProperty("text").GetString(), row.GetRawText());
+            Assert.True(StateSigns.InRow(sign) == row.GetProperty("row").GetString(), row.GetRawText());
             Assert.True(StateSigns.Tone(sign).ToString() == row.GetProperty("tone").GetString(), row.GetRawText());
             Assert.True(StateSigns.NeedsYou(sign) == row.GetProperty("counted").GetBoolean(), row.GetRawText());
             Assert.False(string.IsNullOrWhiteSpace(StateSigns.Word(sign)));
         }
+    }
+
+    /// No two states look alike (D-571): one character each, never the same, so «[x]» is only done.
+    [Fact]
+    public void Every_sign_is_one_character_of_its_own()
+    {
+        var texts = Enum.GetValues<StateSign>().Select(StateSigns.Text).ToList();
+
+        Assert.All(texts, text => Assert.Equal(1, text.Length));
+        Assert.Equal(texts.Count, texts.Distinct(StringComparer.Ordinal).Count());
     }
 
     [Fact]
