@@ -122,7 +122,7 @@ abstract class OfficeView
     /// stays on what moved.
     protected bool MoveKey(KeyEventArgs e)
     {
-        if (!InputKeys.Is(e, Aiko.Core.Series.InputAction.Step) || Selected is not { } work)
+        if (!InputKeys.Is(e, Aiko.Core.Series.InputAction.Step) || Selected is null)
         {
             return false;
         }
