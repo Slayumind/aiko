@@ -520,7 +520,7 @@ public static class Strings
             ["NavVoiceOff"] = ("notifications, voice off", "уведомления, голос выключен"),
             ["NotifyLabel"] = ("notifications", "уведомления"),
             ["NotifyWhat"] = ("The tray icon, the taskbar button and the island show how many agents wait, have finished or stopped. A number goes when you open that session.", "Значок в трее, кнопка в панели задач и остров показывают, сколько агентов ждут, закончили или остановились. Число уходит, когда ты открываешь эту сессию."),
-            ["NotifySound"] = ("A sound when the agent has a question", "Звук, когда у агента вопрос"),
+            ["NotifySound"] = ("A sound when a session needs you or stops", "Звук, когда сессия ждёт тебя или остановилась"),
             ["ZoomLabel"] = ("window zoom", "масштаб окна"),
             ["ZoomWhat"] = ("Text, icons and the terminal change size together. In the terminal window: C⁠t⁠r⁠l⁠+⁠= and C⁠t⁠r⁠l⁠+⁠-, and C⁠t⁠r⁠l⁠+⁠0 brings back 115%.", "Текст, значки и терминал меняются вместе. В окне терминала — C⁠t⁠r⁠l⁠+⁠= и C⁠t⁠r⁠l⁠+⁠-, а C⁠t⁠r⁠l⁠+⁠0 возвращает 115%."),
             ["ZoomStep"] = ("{0}%", "{0}%"),
@@ -747,7 +747,7 @@ public static class Strings
             ["KeysHold"] = ("{0} {1}s", "{0} {1}с"),
             ["KeysMore"] = ("{0} · {1} more", "{0} · ещё {1}"),
             ["HoldStripCaption"] = ("Delete forever", "Удалить навсегда"),
-            ["SignYourTurn"] = ("your move", "твой ход"),
+            ["SignYourTurn"] = ("free", "свободен"),
             ["SignAsksYou"] = ("asks you", "спрашивает тебя"),
             ["SignNotAccepted"] = ("not accepted by the judge", "не принят судьёй"),
             ["SignBlocked"] = ("blocked", "заблокирована"),
@@ -2443,7 +2443,7 @@ public static class Strings
     /// The tray icon, the taskbar button and the island show how many agents wait, have finished...
     public static string NotifyWhat => Get("NotifyWhat");
 
-    /// A sound when the agent has a question
+    /// A sound when a session needs you or stops
     public static string NotifySound => Get("NotifySound");
 
     /// window zoom
@@ -3124,7 +3124,7 @@ public static class Strings
     /// Delete forever
     public static string HoldStripCaption => Get("HoldStripCaption");
 
-    /// your move
+    /// free
     public static string SignYourTurn => Get("SignYourTurn");
 
     /// asks you

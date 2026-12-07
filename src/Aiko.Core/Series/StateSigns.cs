@@ -39,15 +39,16 @@ public enum StateSign
     Done,
 }
 
-/// The colour of a sign, one palette for all (D-552): Caution means the person is needed, Positive
-/// means done, Muted means it goes on, Quiet means rest. Red is never a state: it is only delete and
-/// close.
+/// The colour of a sign answers one question, is the person needed here (D-584): Quiet nothing
+/// happens, Positive it goes on or ended without the person, Caution it waits for the person,
+/// Critical a problem that will not go on by itself. Red is danger and problems: a state as well
+/// as a delete. The tones are in the order of their importance.
 public enum SignTone
 {
-    Muted,
     Quiet,
-    Caution,
     Positive,
+    Caution,
+    Critical,
 }
 
 /// The one table of the state signs: the character, the colour and the word of the tip.
@@ -72,11 +73,21 @@ public static class StateSigns
 
     public static SignTone Tone(StateSign sign) => sign switch
     {
-        StateSign.Working => SignTone.Muted,
-        StateSign.Asleep or StateSign.Open => SignTone.Quiet,
-        StateSign.Done => SignTone.Positive,
-        _ => SignTone.Caution,
+        StateSign.Working or StateSign.YourTurn or StateSign.Done => SignTone.Positive,
+        StateSign.AsksYou => SignTone.Caution,
+        StateSign.Stopped or StateSign.Blocked or StateSign.NotAccepted => SignTone.Critical,
+        _ => SignTone.Quiet,
     };
+
+    /// The order of the signs where the person is counted (D-584): red first, then yellow, then
+    /// green. Tabs, the island, «Ждут тебя», the tray and the sound all take it from here.
+    public static IReadOnlyList<StateSign> ByImportance(IEnumerable<StateSign> signs) =>
+        [.. signs.OrderByDescending(sign => Tone(sign))];
+
+    /// The most important of the signs, or null for none. Null, not the first sign of the enum: an
+    /// empty list once made a quiet window look as if it worked.
+    public static StateSign? MostImportant(IEnumerable<StateSign> signs) =>
+        ByImportance(signs).Cast<StateSign?>().FirstOrDefault();
 
     /// The word of the state, for the tip of the sign.
     public static string Word(StateSign sign) => sign switch

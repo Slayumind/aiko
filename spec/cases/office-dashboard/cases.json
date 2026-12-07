@@ -130,8 +130,8 @@
   "waiting": [
     ["s4", "Stopped", "Stopped one", "<1m · stopped"],
     ["s1", "AsksYou", "git push origin main", "4m · asks you · Voice"],
-    ["s3", "YourTurn", "Cards", "20m · your move"],
-    ["s2", "AsksYou", "Balance", "1h · asks you"]
+    ["s2", "AsksYou", "Balance", "1h · asks you"],
+    ["s3", "YourTurn", "Cards", "20m · free"]
   ],
   "ages": [[0, "<1m"], [59999, "<1m"], [60000, "1m"], [3599999, "59m"], [3600000, "1h"], [86400000, "1d"], [-5, "<1m"]]
 }

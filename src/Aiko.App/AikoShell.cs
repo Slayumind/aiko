@@ -347,13 +347,13 @@ sealed class AikoShell : IDisposable
         _tray.ShowBadge(counts.Badge);
     }
 
-    /// The sound of a session that starts to wait. A check changes nothing for the person, so it
-    /// plays none.
-    private void PlayWaiting()
+    /// The sound of the sign a session came to (D-584). A check changes nothing for the person, so
+    /// it plays none.
+    private void PlayNotice(Aiko.Core.Series.StateSign sign)
     {
         if (!_changingNothing)
         {
-            NoticeSound.Play();
+            NoticeSound.Play(sign);
         }
     }
 
@@ -470,7 +470,7 @@ sealed class AikoShell : IDisposable
             }
         };
         terminal.OnTaskbarChanged += FollowTerminal;
-        terminal.WaitingStarted += PlayWaiting;
+        terminal.NoticeAsked += PlayNotice;
         terminal.SessionsChanged += ShowSessions;
         // Changes apply at once (D-179): the tray or the island, direct mode and our access follow
         // each one while the settings are still open.

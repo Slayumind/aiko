@@ -1,17 +1,84 @@
 {
-  "comment": "What the colour of the terminal window says about the chosen environment: a question first, then a stopped session, then work. A limit near its end does not colour the window: from 90 % the texts of the chosen environment turn quiet violet instead (D-537). nearLimit: the environment shown is near its end when its tone is critical and the Office is not open.",
+  "comment": "What the colour of the terminal window says about the chosen environment: a stopped session first, then a question, then work, in the one order of the signs (D-584). A limit near its end does not colour the window: from 90 % the texts of the chosen environment turn quiet violet instead (D-537). nearLimit: the environment shown is near its end when its tone is critical and the Office is not open.",
   "signals": [
-    { "name": "nothing runs", "sessions": ["done", "read", "asleep"], "signal": "quiet" },
-    { "name": "no sessions", "sessions": [], "signal": "quiet" },
-    { "name": "a session works", "sessions": ["working", "asleep"], "signal": "working" },
-    { "name": "a stopped session goes before work", "sessions": ["working", "stopped"], "signal": "stopped" },
-    { "name": "a question goes first", "sessions": ["working", "stopped", "waiting"], "signal": "waiting" }
+    {
+      "name": "nothing runs",
+      "sessions": [
+        "done",
+        "read",
+        "asleep"
+      ],
+      "signal": "quiet"
+    },
+    {
+      "name": "no sessions",
+      "sessions": [],
+      "signal": "quiet"
+    },
+    {
+      "name": "a session works",
+      "sessions": [
+        "working",
+        "asleep"
+      ],
+      "signal": "working"
+    },
+    {
+      "name": "a stopped session goes before work",
+      "sessions": [
+        "working",
+        "stopped"
+      ],
+      "signal": "stopped"
+    },
+    {
+      "name": "a stopped session goes first, before a question",
+      "sessions": [
+        "working",
+        "stopped",
+        "waiting"
+      ],
+      "signal": "stopped"
+    },
+    {
+      "name": "a question goes before work",
+      "sessions": [
+        "working",
+        "waiting"
+      ],
+      "signal": "waiting"
+    }
   ],
   "nearLimit": [
-    { "name": "90 % in the chosen environment", "tone": "critical", "office": false, "nearLimit": true },
-    { "name": "89 % is still the warning", "tone": "caution", "office": false, "nearLimit": false },
-    { "name": "far from the end", "tone": "normal", "office": false, "nearLimit": false },
-    { "name": "no numbers yet", "tone": "unknown", "office": false, "nearLimit": false },
-    { "name": "the Office is open: no environment is chosen", "tone": "critical", "office": true, "nearLimit": false }
+    {
+      "name": "90 % in the chosen environment",
+      "tone": "critical",
+      "office": false,
+      "nearLimit": true
+    },
+    {
+      "name": "89 % is still the warning",
+      "tone": "caution",
+      "office": false,
+      "nearLimit": false
+    },
+    {
+      "name": "far from the end",
+      "tone": "normal",
+      "office": false,
+      "nearLimit": false
+    },
+    {
+      "name": "no numbers yet",
+      "tone": "unknown",
+      "office": false,
+      "nearLimit": false
+    },
+    {
+      "name": "the Office is open: no environment is chosen",
+      "tone": "critical",
+      "office": true,
+      "nearLimit": false
+    }
   ]
 }

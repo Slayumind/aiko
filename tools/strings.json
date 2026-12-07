@@ -3429,8 +3429,8 @@
   [
     "NotifySound",
     [
-      "A sound when the agent has a question",
-      "Звук, когда у агента вопрос"
+      "A sound when a session needs you or stops",
+      "Звук, когда сессия ждёт тебя или остановилась"
     ]
   ],
   [
@@ -5030,8 +5030,8 @@
   [
     "SignYourTurn",
     [
-      "your move",
-      "твой ход"
+      "free",
+      "свободен"
     ]
   ],
   [
