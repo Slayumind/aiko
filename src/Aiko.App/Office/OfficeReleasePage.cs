@@ -35,6 +35,8 @@ sealed class OfficeReleasePage : OfficeDocumentPage
     private readonly FrameworkElement _newCriterionRow;
     private readonly Border _cardsHead = new() { Margin = new Thickness(0, 16, 0, 0) };
     private readonly StackPanel _cards = new() { Margin = new Thickness(0, 4, 0, 0) };
+    private readonly TextBox _newCard = OfficeFields.Bare("TextSmall", "Ink", FontWeights.Normal);
+    private readonly FrameworkElement _newCardRow;
     private readonly FrameworkElement _buttons;
 
     /// The criteria of a new release before it is made.
@@ -59,6 +61,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
         _deckGiven = deck is not null;
         _release = number is { } known ? store.Office.FindRelease(known) : null;
         _newCriterionRow = NewCriterionRow();
+        _newCardRow = NewCardRow();
         _buttons = Buttons();
         BuildBody();
         WireFields();
@@ -122,6 +125,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
         Fill(_said, _refusal is null ? null : DocumentParts.Line(_refusal, "Caution"));
         ShowCriteria(deck);
         _newCriterionRow.Visibility = shipped ? Visibility.Collapsed : Visibility.Visible;
+        _newCardRow.Visibility = _release is { Shipped: false } ? Visibility.Visible : Visibility.Collapsed;
         ShowCards(office);
         _buttons.Visibility = New ? Visibility.Visible : Visibility.Collapsed;
 
@@ -189,10 +193,27 @@ sealed class OfficeReleasePage : OfficeDocumentPage
         }
     }
 
-    /// ↑ and ↓ move the current criterion.
+    /// ↑ and ↓ move the current criterion, Ctrl+Del takes it out, F puts the release into today.
     protected override bool OwnKey(Key key)
     {
-        if (Deleting || key is not (Key.Up or Key.Down) || _release is not { Criteria.Count: > 0 } release)
+        if (Deleting || _release is not { } open)
+        {
+            return false;
+        }
+
+        if (key == Key.F)
+        {
+            FocusToday();
+            return true;
+        }
+
+        if (key == Key.Delete && (Keyboard.Modifiers & ModifierKeys.Control) != 0)
+        {
+            RemoveCriterion(_current);
+            return true;
+        }
+
+        if (key is not (Key.Up or Key.Down) || open is not { Criteria.Count: > 0 } release)
         {
             return false;
         }
@@ -217,7 +238,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
         var goal = OfficeFields.Placeholder(_goal, Area ? Strings.OfficeGoalGoalHint : Strings.OfficeReleaseGoalHint);
         goal.Margin = new Thickness(0, 16, 0, 6);
         _buttons.Margin = new Thickness(0, 16, 0, 0);
-        foreach (var part in new[] { title, _shippedLine, _properties, _said, goal, _criteriaHead, _bar, _criteria, _newCriterionRow, _cardsHead, _cards, _buttons })
+        foreach (var part in new[] { title, _shippedLine, _properties, _said, goal, _criteriaHead, _bar, _criteria, _newCriterionRow, _cardsHead, _cards, _newCardRow, _buttons })
         {
             Body.Children.Add(part);
         }
@@ -309,11 +330,13 @@ sealed class OfficeReleasePage : OfficeDocumentPage
         foreach (var (done, text) in ticks)
         {
             var at = _criteria.Children.Count;
-            var line = DocumentParts.Ticked(done, text, "Ink", current: false, _release is null ? null : () =>
-            {
-                _current = at;
-                Tick(at);
-            });
+            var line = _release is { } release
+                ? DocumentParts.Ticked(done, text, "Ink", current: false, () =>
+                {
+                    _current = at;
+                    Tick(at);
+                }, release.Shipped ? null : () => RemoveCriterion(at), Strings.OfficeCriterionDelete)
+                : DocumentParts.Ticked(done, text, "Ink", current: false, null, () => RemoveDraft(at), Strings.OfficeCriterionDelete);
             if (at > 0)
             {
                 line.Margin = new Thickness(0, 3, 0, 0);
@@ -338,7 +361,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
             .OrderBy(c => c.Status switch { CardStatus.Todo => 0, CardStatus.Backlog => 1, _ => 2 })
             .ThenBy(c => c.Position)
             .ToList();
-        Fill(_cardsHead, cards.Count == 0 ? null : DocumentParts.Head(Strings.OfficePropCards, string.Format(CultureInfo.InvariantCulture, Strings.OfficeOf, cards.Count(c => c.Status == CardStatus.Done), cards.Count)));
+        Fill(_cardsHead, cards.Count == 0 ? null : CardsHead(release, cards));
         foreach (var card in cards)
         {
             var line = DocumentParts.Ticked(card.Status == CardStatus.Done, card.Title, "Muted", current: false, () => Scene.OpenCard(Store, card.Number));
@@ -349,6 +372,64 @@ sealed class OfficeReleasePage : OfficeDocumentPage
 
             _cards.Children.Add(line);
         }
+    }
+
+    /// «Карточки 2 из 3», and «все на сегодня» that puts the open cards into today (F does it too).
+    private FrameworkElement CardsHead(OfficeRelease release, IReadOnlyList<OfficeCard> cards)
+    {
+        var head = new StackPanel { Orientation = Orientation.Horizontal };
+        head.Children.Add(DocumentParts.Head(Strings.OfficePropCards, string.Format(CultureInfo.InvariantCulture, Strings.OfficeOf, cards.Count(c => c.Status == CardStatus.Done), cards.Count)));
+        if (!release.Shipped)
+        {
+            var today = DocumentParts.Link(Strings.OfficeAllToday, "QuietText", FocusToday);
+            today.Margin = new Thickness(16, 0, 0, 0);
+            head.Children.Add(today);
+        }
+
+        return head;
+    }
+
+    private void FocusToday()
+    {
+        if (_release is { Shipped: false } release)
+        {
+            Change(o => OfficeDay.FocusRelease(o, release.Number, FocusList.Today, OfficeActor.Owner));
+        }
+    }
+
+    /// «[ ] Новая карточка в релизе»: Enter makes the card in the backlog of the deck, in this
+    /// release.
+    private FrameworkElement NewCardRow()
+    {
+        _newCard.KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Enter && _newCard.Text.Trim().Length > 0 && _release is { } release)
+            {
+                e.Handled = true;
+                var title = _newCard.Text;
+                _newCard.Text = "";
+                Change(o => OfficeCards.Add(o, release.Deck, title, OfficeStore.Now, OfficeActor.Owner, release: release.Number));
+            }
+            else if (e.Key == Key.Escape && _newCard.Text.Length > 0)
+            {
+                e.Handled = true;
+                _newCard.Text = "";
+            }
+        };
+
+        return NewLine(_newCard, Area ? Strings.OfficeGoalNewCard : Strings.OfficeReleaseNewCard);
+    }
+
+    /// The field of a new line at the end of a list: «[ ]» and the words.
+    private static FrameworkElement NewLine(TextBox field, string hint)
+    {
+        var mark = SignMark.Create(Aiko.Core.Series.StateSign.Open);
+        mark.Margin = new Thickness(0, 0, DocumentParts.SignGap, 0);
+        var row = new DockPanel { LastChildFill = true, Margin = new Thickness(0, 3, 0, 0) };
+        DockPanel.SetDock(mark, Dock.Left);
+        row.Children.Add(mark);
+        row.Children.Add(OfficeFields.Placeholder(field, hint));
+        return row;
     }
 
     /// «[ ] Новый критерий»: Enter adds it, to the release or to the drafts of a new one.
@@ -370,13 +451,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
             }
         };
 
-        var mark = SignMark.Create(Aiko.Core.Series.StateSign.Open);
-        mark.Margin = new Thickness(0, 0, DocumentParts.SignGap, 0);
-        var row = new DockPanel { LastChildFill = true, Margin = new Thickness(0, 3, 0, 0) };
-        DockPanel.SetDock(mark, Dock.Left);
-        row.Children.Add(mark);
-        row.Children.Add(OfficeFields.Placeholder(_newCriterion, Strings.OfficeCriterionNew));
-        return row;
+        return NewLine(_newCriterion, Strings.OfficeCriterionNew);
     }
 
     private FrameworkElement Buttons()
@@ -418,6 +493,21 @@ sealed class OfficeReleasePage : OfficeDocumentPage
         }
 
         _drafts.Add(text.Trim());
+        Refresh();
+    }
+
+    private void RemoveCriterion(int index)
+    {
+        if (_release is { Shipped: false } release && index < release.Criteria.Count)
+        {
+            var criterion = release.Criteria[index];
+            Change(o => OfficeReleases.RemoveCriterion(o, release.Number, criterion.Id, OfficeActor.Owner));
+        }
+    }
+
+    private void RemoveDraft(int index)
+    {
+        _drafts.RemoveAt(index);
         Refresh();
     }
 

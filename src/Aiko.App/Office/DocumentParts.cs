@@ -110,7 +110,8 @@ static class DocumentParts
 
     /// A ticked line: «[ ]» quiet or «[x]» positive in the column of signs, the words beside it.
     /// Current lines and lines under the mouse are ink, the others take their tone.
-    public static FrameworkElement Ticked(bool done, string text, string tone, bool current, Action? click)
+    /// remove: the cross that shows on the right under the mouse and takes the line out (D-480).
+    public static FrameworkElement Ticked(bool done, string text, string tone, bool current, Action? click, Action? remove = null, string? removeTip = null)
     {
         var sign = SignMark.Create(done ? StateSign.Done : StateSign.Open);
         sign.VerticalAlignment = VerticalAlignment.Top;
@@ -134,12 +135,36 @@ static class DocumentParts
 
             row.MouseLeftButtonUp += (_, e) =>
             {
+                if (e.OriginalSource is DependencyObject source && FindButton(source) is not null)
+                {
+                    return;
+                }
+
                 e.Handled = true;
                 click();
             };
         }
 
-        return row;
+        if (remove is null)
+        {
+            return row;
+        }
+
+        // The cross lies over the end of the line and takes no room of its own: the words wrap as
+        // they do without it.
+        var line = new Grid { Background = Brushes.Transparent, Children = { row } };
+        line.Children.Add(RemoveCross(line, remove, removeTip));
+        return line;
+    }
+
+    private static Button? FindButton(DependencyObject? element)
+    {
+        while (element is not null and not Button)
+        {
+            element = VisualTreeHelper.GetParent(element) ?? LogicalTreeHelper.GetParent(element);
+        }
+
+        return element as Button;
     }
 
     /// The bar over a checklist or the criteria: one division per line in the colour of the deck,
@@ -149,6 +174,20 @@ static class DocumentParts
     {
         var shown = 0;
         return [.. ticks.Select(done => new FlatDivision(deck, done && shown++ < lit ? StepBars.Levels - 1 : 0))];
+    }
+
+    /// The cross of a line, shown under the mouse: the square of a row
+    /// action, taken out of the height of the line, so the line stays as high as its text.
+    private static Button RemoveCross(Grid row, Action remove, string? tip)
+    {
+        var cross = Widgets.IconAction("cross", tip, remove, ActionSize.Row, "Destructive", "QuietText");
+        cross.Opacity = 0;
+        cross.HorizontalAlignment = HorizontalAlignment.Right;
+        cross.VerticalAlignment = VerticalAlignment.Top;
+        cross.Margin = new Thickness(0, -2, 0, -2);
+        row.MouseEnter += (_, _) => Widgets.Fade(cross, on: true);
+        row.MouseLeave += (_, _) => Widgets.Fade(cross, on: false);
+        return cross;
     }
 
     private static void Clickable(TextBlock text, string tone, Action click)

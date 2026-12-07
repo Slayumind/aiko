@@ -803,6 +803,11 @@ public static class Strings
             ["OfficeStayMany"] = ("{0} cards stay in the deck without {1}.", "{0} карточек останутся в колоде без {1}."),
             ["OfficeWithoutRelease"] = ("a release", "релиза"),
             ["OfficeWithoutGoal"] = ("a goal", "цели"),
+            ["KeysArchive"] = ("archive", "в архив"),
+            ["OfficePropStatus"] = ("Status", "Статус"),
+            ["OfficePropType"] = ("Type", "Тип"),
+            ["OfficeChangeRelease"] = ("change", "сменить"),
+            ["OfficeAllToday"] = ("all for today", "все на сегодня"),
         };
 
     public static string Get(string key) =>
@@ -3117,4 +3122,19 @@ public static class Strings
 
     /// a goal
     public static string OfficeWithoutGoal => Get("OfficeWithoutGoal");
+
+    /// archive
+    public static string KeysArchive => Get("KeysArchive");
+
+    /// Status
+    public static string OfficePropStatus => Get("OfficePropStatus");
+
+    /// Type
+    public static string OfficePropType => Get("OfficePropType");
+
+    /// change
+    public static string OfficeChangeRelease => Get("OfficeChangeRelease");
+
+    /// all for today
+    public static string OfficeAllToday => Get("OfficeAllToday");
 }

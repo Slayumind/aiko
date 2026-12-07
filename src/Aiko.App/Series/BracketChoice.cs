@@ -18,12 +18,16 @@ sealed class BracketChoice : StackPanel
     public const double WordGap = 8;
 
     private readonly string _size;
+    private readonly bool _clears;
 
-    public BracketChoice(IReadOnlyList<string> words, int chosen, string size = "TextSmall")
+    /// clears: a click on the chosen word takes the choice away, and Picked says -1. The date of a
+    /// card can be none.
+    public BracketChoice(IReadOnlyList<string> words, int chosen, string size = "TextSmall", bool clears = false)
     {
         Orientation = Orientation.Horizontal;
         VerticalAlignment = VerticalAlignment.Center;
         _size = size;
+        _clears = clears;
         Words = words;
         Show(chosen);
     }
@@ -32,7 +36,8 @@ sealed class BracketChoice : StackPanel
 
     public int Chosen { get; private set; }
 
-    /// A word other than the chosen one was clicked: its place in Words.
+    /// A word other than the chosen one was clicked: its place in Words; -1 when a choice that
+    /// clears lost its word.
     public event Action<int>? Picked;
 
     /// Draws the words with another one chosen, as a key that changes the scale does.
@@ -59,18 +64,19 @@ sealed class BracketChoice : StackPanel
     private FrameworkElement Word(int at, bool chosen)
     {
         var text = Widgets.Text(Bracketed(Words[at], chosen), _size, chosen ? "Ink" : "Muted", FontWeights.Normal);
-        if (chosen)
+        if (chosen && !_clears)
         {
             return text;
         }
 
         var back = new Border { Background = Brushes.Transparent, Cursor = Cursors.Hand, Child = text };
         Hover.On(back);
+        var picked = chosen ? -1 : at;
         back.MouseLeftButtonUp += (_, e) =>
         {
             e.Handled = true;
-            Show(at);
-            Picked?.Invoke(at);
+            Show(picked);
+            Picked?.Invoke(picked);
         };
         return back;
     }

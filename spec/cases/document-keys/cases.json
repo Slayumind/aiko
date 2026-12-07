@@ -4,37 +4,37 @@
     {
       "name": "before the start: done waits for four items",
       "state": { "items": 4, "open": 4, "done": false, "session": false, "deleting": false },
-      "ru": [["Enter", "сессия", "Normal"], ["Space", "пункт", "Normal"], ["D", "готово · ещё 4", "Closed"], ["Del", "удалить", "Danger"], ["Esc", "закрыть", "Normal"]],
-      "en": [["Enter", "session", "Normal"], ["Space", "item", "Normal"], ["D", "done · 4 more", "Closed"], ["Del", "delete", "Danger"], ["Esc", "close", "Normal"]],
-      "actions": ["Session", "Tick", "Done", "Delete", "Close"]
+      "ru": [["Enter", "сессия", "Normal"], ["Space", "пункт", "Normal"], ["D", "готово · ещё 4", "Closed"], ["A", "в архив", "Normal"], ["Del", "удалить", "Danger"], ["Esc", "закрыть", "Normal"]],
+      "en": [["Enter", "session", "Normal"], ["Space", "item", "Normal"], ["D", "done · 4 more", "Closed"], ["A", "archive", "Normal"], ["Del", "delete", "Danger"], ["Esc", "close", "Normal"]],
+      "actions": ["Session", "Tick", "Done", "Archive", "Delete", "Close"]
     },
     {
       "name": "a session works on it: Enter goes there",
       "state": { "items": 4, "open": 1, "done": false, "session": true, "deleting": false },
-      "ru": [["Enter", "в сессию", "Normal"], ["Space", "пункт", "Normal"], ["D", "готово · ещё 1", "Closed"], ["Del", "удалить", "Danger"], ["Esc", "закрыть", "Normal"]],
-      "en": [["Enter", "to session", "Normal"], ["Space", "item", "Normal"], ["D", "done · 1 more", "Closed"], ["Del", "delete", "Danger"], ["Esc", "close", "Normal"]],
-      "actions": ["Session", "Tick", "Done", "Delete", "Close"]
+      "ru": [["Enter", "в сессию", "Normal"], ["Space", "пункт", "Normal"], ["D", "готово · ещё 1", "Closed"], ["A", "в архив", "Normal"], ["Del", "удалить", "Danger"], ["Esc", "закрыть", "Normal"]],
+      "en": [["Enter", "to session", "Normal"], ["Space", "item", "Normal"], ["D", "done · 1 more", "Closed"], ["A", "archive", "Normal"], ["Del", "delete", "Danger"], ["Esc", "close", "Normal"]],
+      "actions": ["Session", "Tick", "Done", "Archive", "Delete", "Close"]
     },
     {
       "name": "every item ticked: done is ready",
       "state": { "items": 4, "open": 0, "done": false, "session": false, "deleting": false },
-      "ru": [["Enter", "сессия", "Normal"], ["Space", "пункт", "Normal"], ["D", "готово", "Ready"], ["Del", "удалить", "Danger"], ["Esc", "закрыть", "Normal"]],
-      "en": [["Enter", "session", "Normal"], ["Space", "item", "Normal"], ["D", "done", "Ready"], ["Del", "delete", "Danger"], ["Esc", "close", "Normal"]],
-      "actions": ["Session", "Tick", "Done", "Delete", "Close"]
+      "ru": [["Enter", "сессия", "Normal"], ["Space", "пункт", "Normal"], ["D", "готово", "Ready"], ["A", "в архив", "Normal"], ["Del", "удалить", "Danger"], ["Esc", "закрыть", "Normal"]],
+      "en": [["Enter", "session", "Normal"], ["Space", "item", "Normal"], ["D", "done", "Ready"], ["A", "archive", "Normal"], ["Del", "delete", "Danger"], ["Esc", "close", "Normal"]],
+      "actions": ["Session", "Tick", "Done", "Archive", "Delete", "Close"]
     },
     {
       "name": "no checklist: no Space, done is ready",
       "state": { "items": 0, "open": 0, "done": false, "session": false, "deleting": false },
-      "ru": [["Enter", "сессия", "Normal"], ["D", "готово", "Ready"], ["Del", "удалить", "Danger"], ["Esc", "закрыть", "Normal"]],
-      "en": [["Enter", "session", "Normal"], ["D", "done", "Ready"], ["Del", "delete", "Danger"], ["Esc", "close", "Normal"]],
-      "actions": ["Session", "Done", "Delete", "Close"]
+      "ru": [["Enter", "сессия", "Normal"], ["D", "готово", "Ready"], ["A", "в архив", "Normal"], ["Del", "удалить", "Danger"], ["Esc", "закрыть", "Normal"]],
+      "en": [["Enter", "session", "Normal"], ["D", "done", "Ready"], ["A", "archive", "Normal"], ["Del", "delete", "Danger"], ["Esc", "close", "Normal"]],
+      "actions": ["Session", "Done", "Archive", "Delete", "Close"]
     },
     {
-      "name": "done: it can only go back",
+      "name": "done: it can only go back or to the archive",
       "state": { "items": 4, "open": 0, "done": true, "session": false, "deleting": false },
-      "ru": [["Enter", "сессия", "Normal"], ["D", "не готово", "Normal"], ["Esc", "закрыть", "Normal"]],
-      "en": [["Enter", "session", "Normal"], ["D", "not done", "Normal"], ["Esc", "close", "Normal"]],
-      "actions": ["Session", "Undone", "Close"]
+      "ru": [["Enter", "сессия", "Normal"], ["D", "не готово", "Normal"], ["A", "в архив", "Normal"], ["Esc", "закрыть", "Normal"]],
+      "en": [["Enter", "session", "Normal"], ["D", "not done", "Normal"], ["A", "archive", "Normal"], ["Esc", "close", "Normal"]],
+      "actions": ["Session", "Undone", "Archive", "Close"]
     },
     {
       "name": "the strip asks",
@@ -90,7 +90,8 @@
     { "card": { "items": 4, "open": 4, "done": false, "session": false, "deleting": true }, "key": "Enter", "action": "DeleteForever" },
     { "card": { "items": 4, "open": 4, "done": false, "session": false, "deleting": true }, "key": "Esc", "action": "Cancel" },
     { "card": { "items": 4, "open": 4, "done": false, "session": false, "deleting": true }, "key": "Space", "action": null },
-    { "card": { "items": 4, "open": 4, "done": false, "session": false, "deleting": false }, "key": "S", "action": null }
+    { "card": { "items": 4, "open": 4, "done": false, "session": false, "deleting": false }, "key": "S", "action": null },
+    { "card": { "items": 4, "open": 0, "done": true, "session": false, "deleting": false }, "key": "A", "action": "Archive" }
   ],
   "strip": [
     { "criteria": 4, "cards": 3, "goal": false, "ru": "Релиз {0} и его 4 критерия вернуть будет нельзя. 3 карточки останутся в колоде без релиза.", "en": "Release {0} and its 4 criteria can't be brought back. 3 cards stay in the deck without a release." },

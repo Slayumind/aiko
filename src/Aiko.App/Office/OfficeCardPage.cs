@@ -43,6 +43,9 @@ sealed class OfficeCardPage : OfficeDocumentPage
     private bool _writing;
     private string? _refusal;
 
+    /// The list of releases while it is open.
+    private System.Windows.Controls.Primitives.Popup? _list;
+
     public OfficeCardPage(OfficeScene scene, OfficeStore store, int number, Action close)
         : base(scene, close)
     {
@@ -148,6 +151,9 @@ sealed class OfficeCardPage : OfficeDocumentPage
             case DocumentAction.Undone:
                 Change(o => OfficeCards.Place(o, _number, CardStatus.Todo, OfficeStore.Now, OfficeActor.Owner));
                 break;
+            case DocumentAction.Archive:
+                Archive();
+                break;
         }
     }
 
@@ -166,7 +172,7 @@ sealed class OfficeCardPage : OfficeDocumentPage
         Say(OfficeLook.Refusal(result));
     }
 
-    /// ↑ and ↓ move the current item, C opens the field of a new comment.
+    /// ↑ and ↓ move the current item, Ctrl+Del takes it out, C opens the field of a new comment.
     protected override bool OwnKey(Key key)
     {
         if (Deleting)
@@ -180,6 +186,9 @@ sealed class OfficeCardPage : OfficeDocumentPage
                 _current += key == Key.Up ? -1 : 1;
                 Refresh();
                 BringIntoSight(_items.Children.Count > _current ? _items.Children[_current] as FrameworkElement : null);
+                return true;
+            case Key.Delete when (Keyboard.Modifiers & ModifierKeys.Control) != 0:
+                RemoveItem(_current);
                 return true;
             case Key.C:
                 WriteComment();
@@ -214,7 +223,7 @@ sealed class OfficeCardPage : OfficeDocumentPage
         }
     }
 
-    /// The pairs: deck, release, when, session, and repeat for a card that comes again.
+    /// The pairs: deck, release, when, session, then status, type and repeat.
     private void ShowProperties(OfficeData office, OfficeCard card, OfficeDeck? deck)
     {
         _properties.Children.Clear();
@@ -222,17 +231,14 @@ sealed class OfficeCardPage : OfficeDocumentPage
         if (deck is not null)
         {
             var release = card.Release is { } r ? office.FindRelease(r) : null;
-            Add(deck.Kind == DeckKind.Area ? Strings.OfficePropGoal : Strings.OfficePropRelease, release is null
-                ? new TextBlock()
-                : DocumentParts.Link(release.Name, "Muted", () => Scene.OpenRelease(Store, release.Number)));
+            Add(deck.Kind == DeckKind.Area ? Strings.OfficePropGoal : Strings.OfficePropRelease, ReleaseLine(office, deck, release));
         }
 
         Add(Strings.OfficePropWhen, When(card));
         Add(Strings.OfficePropSession, SessionLine());
-        if (card.Repeat != CardRepeat.None)
-        {
-            Add(Strings.OfficePropRepeat, DocumentParts.Line(OfficeLook.RepeatWord(card.Repeat), "Muted"));
-        }
+        Add(Strings.OfficePropStatus, Choice(Enum.GetValues<CardStatus>(), card.Status, OfficeLook.StatusWord, s => Change(o => OfficeCards.Place(o, _number, s, OfficeStore.Now, OfficeActor.Owner))));
+        Add(Strings.OfficePropType, Choice(Enum.GetValues<CardType>(), card.Type, OfficeLook.TypeWord, type => Change(o => OfficeCards.Edit(o, _number, type: type))));
+        Add(Strings.OfficePropRepeat, Repeat(card));
 
         void Add(string key, UIElement value)
         {
@@ -246,14 +252,133 @@ sealed class OfficeCardPage : OfficeDocumentPage
         }
     }
 
-    /// «[сегодня] завтра позже на неделе»: a click on a word puts the card there.
+    /// «[сегодня] завтра позже на неделе»: a click on a word puts the card there, a click on the
+    /// chosen one takes the date away.
     private BracketChoice When(OfficeCard card)
     {
         FocusList[] lists = [FocusList.Today, FocusList.Tomorrow, FocusList.Week];
         var chosen = card.Focus is { } focus ? Array.IndexOf(lists, focus.List) : -1;
-        var choice = new BracketChoice([.. lists.Select(l => OfficeLook.FocusWord(l))], chosen) { HorizontalAlignment = HorizontalAlignment.Left };
-        choice.Picked += at => Change(o => OfficeDay.SetFocus(o, _number, lists[at], OfficeActor.Owner));
+        var choice = new BracketChoice([.. lists.Select(l => OfficeLook.FocusWord(l))], chosen, clears: true) { HorizontalAlignment = HorizontalAlignment.Left };
+        choice.Picked += at => Change(at < 0
+            ? o => OfficeDay.ClearFocus(o, _number, OfficeActor.Owner)
+            : o => OfficeDay.SetFocus(o, _number, lists[at], OfficeActor.Owner));
         return choice;
+    }
+
+    /// A choice of all values of a property in brackets: «бэклог [сделать] готово».
+    private static BracketChoice Choice<T>(T[] values, T now, Func<T, string> word, Action<T> pick)
+    {
+        var choice = new BracketChoice([.. values.Select(word)], Array.IndexOf(values, now)) { HorizontalAlignment = HorizontalAlignment.Left };
+        choice.Picked += at => pick(values[at]);
+        return choice;
+    }
+
+    /// «[нет] каждый день раз в неделю», and for a card that repeats when it comes again and a
+    /// skip of this time (D-507).
+    private StackPanel Repeat(OfficeCard card)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal };
+        row.Children.Add(Choice(Enum.GetValues<CardRepeat>(), card.Repeat, OfficeLook.RepeatWord, repeat => Change(o => OfficeDay.SetRepeat(o, _number, repeat, OfficeStore.Today))));
+        if (card.Repeat != CardRepeat.None)
+        {
+            if (RepeatHint(card) is { } hint)
+            {
+                row.Children.Add(Aside(DocumentParts.Line(hint, "QuietText")));
+            }
+
+            row.Children.Add(Aside(DocumentParts.Link(Strings.OfficeRepeatSkip, "QuietText", () => Change(o => OfficeDay.Skip(o, _number, OfficeStore.Today)))));
+        }
+
+        return row;
+    }
+
+    /// The release by its name, which opens its window, and «сменить», which lists the releases of
+    /// the deck and «без релиза».
+    private StackPanel ReleaseLine(OfficeData office, OfficeDeck deck, OfficeRelease? release)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal };
+        if (release is not null)
+        {
+            row.Children.Add(DocumentParts.Link(release.Name, "Muted", () => Scene.OpenRelease(Store, release.Number)));
+        }
+
+        TextBlock? change = null;
+        change = DocumentParts.Link(Strings.OfficeChangeRelease, "QuietText", () => ReleaseList(change!, office, deck));
+        row.Children.Add(release is null ? change : Aside(change));
+        return row;
+    }
+
+    private void ReleaseList(FrameworkElement under, OfficeData office, OfficeDeck deck)
+    {
+        var none = deck.Kind == DeckKind.Area ? Strings.OfficeChipNoGoal : Strings.OfficeChipNoRelease;
+        var rows = OfficeReleases.Roadmap(office, deck.Code, OfficeStore.Today)
+            .Select(x => (UIElement)OfficeParts.ChoiceRow(x.Name, _card?.Release == x.Number, () => SetRelease(x.Number)))
+            .Append(OfficeParts.ChoiceRow(none, _card?.Release is null, () => SetRelease(null)));
+        CloseList();
+        _list = OfficeParts.ChoiceList(under, rows);
+        PopupZoom.Fit(_list);
+        _list.IsOpen = true;
+    }
+
+    private void SetRelease(int? release)
+    {
+        CloseList();
+        Change(o => OfficeCards.SetRelease(o, _number, release, OfficeActor.Owner));
+    }
+
+    private void CloseList()
+    {
+        if (_list is not null)
+        {
+            _list.IsOpen = false;
+            _list = null;
+        }
+    }
+
+    /// Quiet words after a value, 16 apart.
+    private static FrameworkElement Aside(FrameworkElement words)
+    {
+        words.Margin = new Thickness(16, 0, 0, 0);
+        return words;
+    }
+
+    /// When a repeating card comes again: a day for a daily one, a week for a weekly one.
+    private static string? RepeatHint(OfficeCard card)
+    {
+        if (card.RepeatsOn is not { } on)
+        {
+            return null;
+        }
+
+        var culture = OfficeLook.Culture;
+        var day = Strings.Language == StringLanguage.Russian ? "d MMMM" : "MMMM d";
+        var week = OfficeDay.WeekStart(on);
+        return card.Repeat == CardRepeat.Daily
+            ? string.Format(culture, Strings.OfficeRepeatAgainDay, on.ToString(day, culture))
+            : string.Format(culture, Strings.OfficeRepeatAgainWeek, week.ToString(day, culture), week.AddDays(6).ToString(day, culture));
+    }
+
+    /// The card goes to the archive and its window closes; the search brings it back (D-555).
+    private void Archive()
+    {
+        var result = Store.ChangeBook(book => OfficeArchiving.Archive(book, [_number], OfficeStore.Now, OfficeActor.Owner));
+        if (result.Done)
+        {
+            CloseWindow();
+            return;
+        }
+
+        Say(OfficeLook.Refusal(result));
+    }
+
+    private void RemoveItem(int index)
+    {
+        if (_card is not { Status: not CardStatus.Done } card || Checklist.Items(card.Description) is not { Count: > 0 } items || index >= items.Count)
+        {
+            return;
+        }
+
+        Change(o => OfficeCards.RemoveChecklistItem(o, _number, items[index].Index));
     }
 
     /// «нет», or the environment of the linked session and how long it works on the card.
@@ -278,11 +403,12 @@ sealed class OfficeCardPage : OfficeDocumentPage
         foreach (var item in items)
         {
             var at = _items.Children.Count;
+            var done = _card?.Status == CardStatus.Done;
             var line = DocumentParts.Ticked(item.Done, item.Text, "Muted", at == _current, () =>
             {
                 _current = at;
                 Tick(at);
-            });
+            }, done ? null : () => RemoveItem(at), Strings.OfficeChecklistDelete);
             if (at > 0)
             {
                 line.Margin = new Thickness(0, 3, 0, 0);

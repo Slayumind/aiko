@@ -13,6 +13,8 @@ public enum DocumentAction: String, Sendable, Equatable {
     case ship = "Ship"
     /// Opens the deck of a shipped release.
     case deck = "Deck"
+    /// Moves the card to the archive, from where the search brings it back (D-555).
+    case archive = "Archive"
     /// Asks with the red strip before a delete.
     case delete = "Delete"
     /// The answer to the strip, held for two seconds.
@@ -75,8 +77,8 @@ public struct ReleaseWindowState: Sendable, Equatable {
 /// The keys line of the card and release windows (mock-cw2, mock-rw2, D-553) and the words of
 /// their red strip. Rows: spec/cases/document-keys. The twin of DocumentKeys.cs.
 public enum DocumentKeys {
-    /// "Enter session" … "Esc close". A done card can only go back: "D not done". Done waits for
-    /// the whole checklist and says how many items are open.
+    /// "Enter session" … "Esc close". A done card can only go back ("D not done") or go to the
+    /// archive. Done waits for the whole checklist and says how many items are open.
     public static func card(_ card: CardWindowState) -> [DocumentKey] {
         if card.deleting {
             return asking
@@ -85,12 +87,14 @@ public enum DocumentKeys {
         var keys = [sessionKey(card.inSession)]
         if card.done {
             keys.append(DocumentKey(KeyPair("D", Strings.keysUndone), .undone))
+            keys.append(archiveKey)
         } else {
             if card.items > 0 {
                 keys.append(DocumentKey(KeyPair("Space", Strings.keysItem), .tick))
             }
 
             keys.append(DocumentKey(waiting("D", Strings.keysDone, card.open), .done))
+            keys.append(archiveKey)
             keys.append(DocumentKey(KeyPairs.delete, .delete))
         }
 
@@ -120,7 +124,7 @@ public enum DocumentKeys {
         return keys
     }
 
-    /// The action of a key pressed in the window: "Enter", "Space", "D", "S", "Del" or "Esc". A
+    /// The action of a key pressed in the window: "Enter", "Space", "D", "S", "A", "Del" or "Esc". A
     /// held pair answers to its key too ("Enter 2s"). Nil when the line has no open pair for it.
     public static func actionOf(_ keys: [DocumentKey], _ key: String) -> DocumentAction? {
         keys.first { $0.open && ($0.pair.key == key || ($0.pair.holds && $0.pair.key.hasPrefix(key + " "))) }?.action
@@ -163,6 +167,8 @@ public enum DocumentKeys {
     private static var asking: [DocumentKey] {
         [DocumentKey(KeyPairs.holdToDelete, .deleteForever), DocumentKey(KeyPairs.cancel, .cancel)]
     }
+
+    private static var archiveKey: DocumentKey { DocumentKey(KeyPair("A", Strings.keysArchive), .archive) }
 
     private static var closeKey: DocumentKey { DocumentKey(KeyPair("Esc", Strings.keysClose), .close) }
 

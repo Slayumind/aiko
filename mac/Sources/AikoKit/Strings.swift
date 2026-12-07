@@ -810,6 +810,11 @@ public enum Strings {
         "OfficeStayMany": ("{0} cards stay in the deck without {1}.", "{0} карточек останутся в колоде без {1}."),
         "OfficeWithoutRelease": ("a release", "релиза"),
         "OfficeWithoutGoal": ("a goal", "цели"),
+        "KeysArchive": ("archive", "в архив"),
+        "OfficePropStatus": ("Status", "Статус"),
+        "OfficePropType": ("Type", "Тип"),
+        "OfficeChangeRelease": ("change", "сменить"),
+        "OfficeAllToday": ("all for today", "все на сегодня"),
     ]
 
     /// Uicons by Flaticon
@@ -3121,4 +3126,19 @@ public enum Strings {
 
     /// a goal
     public static var officeWithoutGoal: String { Strings.get("OfficeWithoutGoal") }
+
+    /// archive
+    public static var keysArchive: String { Strings.get("KeysArchive") }
+
+    /// Status
+    public static var officePropStatus: String { Strings.get("OfficePropStatus") }
+
+    /// Type
+    public static var officePropType: String { Strings.get("OfficePropType") }
+
+    /// change
+    public static var officeChangeRelease: String { Strings.get("OfficeChangeRelease") }
+
+    /// all for today
+    public static var officeAllToday: String { Strings.get("OfficeAllToday") }
 }

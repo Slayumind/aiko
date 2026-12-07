@@ -5418,5 +5418,40 @@
       "a goal",
       "цели"
     ]
+  ],
+  [
+    "KeysArchive",
+    [
+      "archive",
+      "в архив"
+    ]
+  ],
+  [
+    "OfficePropStatus",
+    [
+      "Status",
+      "Статус"
+    ]
+  ],
+  [
+    "OfficePropType",
+    [
+      "Type",
+      "Тип"
+    ]
+  ],
+  [
+    "OfficeChangeRelease",
+    [
+      "change",
+      "сменить"
+    ]
+  ],
+  [
+    "OfficeAllToday",
+    [
+      "all for today",
+      "все на сегодня"
+    ]
   ]
 ]

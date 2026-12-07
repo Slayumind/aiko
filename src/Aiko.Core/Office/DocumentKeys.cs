@@ -21,6 +21,9 @@ public enum DocumentAction
     /// Opens the deck of a shipped release.
     Deck,
 
+    /// Moves the card to the archive, from where the search brings it back (D-555).
+    Archive,
+
     /// Asks with the red strip before a delete.
     Delete,
 
@@ -54,8 +57,8 @@ public sealed record ReleaseWindowState(int Criteria, int Open, bool Shipped, bo
 /// spec/cases/document-keys.
 public static class DocumentKeys
 {
-    /// "Enter session" … "Esc close". A done card can only go back: "D not done". Done waits for
-    /// the whole checklist and says how many items are open.
+    /// "Enter session" … "Esc close". A done card can only go back ("D not done") or go to the
+    /// archive. Done waits for the whole checklist and says how many items are open.
     public static IReadOnlyList<DocumentKey> Card(CardWindowState card)
     {
         if (card.Deleting)
@@ -67,6 +70,7 @@ public static class DocumentKeys
         if (card.Done)
         {
             keys.Add(new(new KeyPair("D", Strings.KeysUndone), DocumentAction.Undone));
+            keys.Add(ArchiveKey);
         }
         else
         {
@@ -76,6 +80,7 @@ public static class DocumentKeys
             }
 
             keys.Add(new(Waiting("D", Strings.KeysDone, card.Open), DocumentAction.Done));
+            keys.Add(ArchiveKey);
             keys.Add(new(KeyPairs.Delete, DocumentAction.Delete));
         }
 
@@ -109,7 +114,7 @@ public static class DocumentKeys
         return keys;
     }
 
-    /// The action of a key pressed in the window: "Enter", "Space", "D", "S", "Del" or "Esc". A
+    /// The action of a key pressed in the window: "Enter", "Space", "D", "S", "A", "Del" or "Esc". A
     /// held pair answers to its key too ("Enter 2s"). Null when the line has no open pair for it.
     public static DocumentAction? ActionOf(IReadOnlyList<DocumentKey> keys, string key) =>
         keys.FirstOrDefault(k => k.Open && (k.Pair.Key == key || (k.Pair.Holds && k.Pair.Key.StartsWith(key + " ", StringComparison.Ordinal))))?.Action;
@@ -142,6 +147,8 @@ public static class DocumentKeys
 
     private static IReadOnlyList<DocumentKey> Asking =>
         [new(KeyPairs.HoldToDelete, DocumentAction.DeleteForever), new(KeyPairs.Cancel, DocumentAction.Cancel)];
+
+    private static DocumentKey ArchiveKey => new(new KeyPair("A", Strings.KeysArchive), DocumentAction.Archive);
 
     private static DocumentKey CloseKey => new(new KeyPair("Esc", Strings.KeysClose), DocumentAction.Close);
 
