@@ -280,10 +280,13 @@ public partial class SettingsPanel : UserControl
         content.Children.Add(new TextBlock { Text = title, TextTrimming = TextTrimming.CharacterEllipsis });
         if (sub is not null)
         {
+            // The second line says quietly what is inside (D-558).
             content.Children.Add(new TextBlock
             {
                 Text = sub,
                 Style = (Style)FindResource("RowNote"),
+                FontSize = Tokens.Get<double>("TextSmall"),
+                Foreground = Tokens.Brush("QuietText"),
                 Margin = new Thickness(0, 1, 0, 0),
             });
         }
