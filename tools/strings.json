@@ -6818,26 +6818,5 @@
       "comment",
       "комментарий"
     ]
-  ],
-  [
-    "OfficePropMust",
-    [
-      "Must",
-      "Обязательно"
-    ]
-  ],
-  [
-    "OfficeMustNo",
-    [
-      "no",
-      "нет"
-    ]
-  ],
-  [
-    "OfficeMustYes",
-    [
-      "yes",
-      "да"
-    ]
   ]
 ]

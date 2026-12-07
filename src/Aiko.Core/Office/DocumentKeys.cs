@@ -24,9 +24,6 @@ public enum DocumentAction
     /// Moves the card to the archive, from where the search brings it back (D-555).
     Archive,
 
-    /// Opens the field of a new comment.
-    Comment,
-
     /// Asks with the red strip before a delete.
     Delete,
 
@@ -47,9 +44,9 @@ public sealed record DocumentKey(KeyPair Pair, DocumentAction Action)
 }
 
 /// What the keys line of a card window needs to know: how many items the checklist has and how
-/// many are open, whether the card is done, whether a session works on it, whether the red strip
-/// asks before a delete, and how many comments it has.
-public sealed record CardWindowState(int Items, int Open, bool Done, bool InSession, bool Deleting, int Comments = 0);
+/// many are open, whether the card is done, whether a session works on it, and whether the red
+/// strip asks before a delete.
+public sealed record CardWindowState(int Items, int Open, bool Done, bool InSession, bool Deleting);
 
 /// The same for a release or a goal: its criteria, whether it is shipped (reached), whether it is a
 /// goal of an area, whether a session works on it and whether the strip asks.
@@ -61,8 +58,7 @@ public sealed record ReleaseWindowState(int Criteria, int Open, bool Shipped, bo
 public static class DocumentKeys
 {
     /// "Enter session" … "Esc close". A done card goes back ("D not done"); its checklist stays as
-    /// it was done. Done waits for the whole checklist and says how many items are open. "C comment"
-    /// shows once there are comments: before, the empty list says C itself.
+    /// it was done. Done waits for the whole checklist and says how many items are open.
     public static IReadOnlyList<DocumentKey> Card(CardWindowState card)
     {
         if (card.Deleting)
@@ -86,11 +82,6 @@ public static class DocumentKeys
         }
 
         keys.Add(ArchiveKey);
-        if (card.Comments > 0)
-        {
-            keys.Add(new(new KeyPair("C", Strings.KeysComment), DocumentAction.Comment));
-        }
-
         keys.Add(new(KeyPairs.Delete, DocumentAction.Delete));
         keys.Add(CloseKey);
         return keys;
@@ -122,7 +113,11 @@ public static class DocumentKeys
         return keys;
     }
 
-    /// The action of a key pressed in the window: "Enter", "Space", "D", "S", "A", "C", "Del" or "Esc". A
+    /// "C comment" at the head of the comments once there are some; before, the empty list says C
+    /// itself. The keys line has no room for it in a window of 640.
+    public static KeyPair? CommentPair(int comments) => comments > 0 ? new KeyPair("C", Strings.KeysComment) : null;
+
+    /// The action of a key pressed in the window: "Enter", "Space", "D", "S", "A", "Del" or "Esc". A
     /// held pair answers to its key too ("Enter 2s"). Null when the line has no open pair for it.
     public static DocumentAction? ActionOf(IReadOnlyList<DocumentKey> keys, string key) =>
         keys.FirstOrDefault(k => k.Open && (k.Pair.Key == key || (k.Pair.Holds && k.Pair.Key.StartsWith(key + " ", StringComparison.Ordinal))))?.Action;

@@ -317,9 +317,9 @@ sealed class OfficeReleasePage : OfficeDocumentPage
     private string? EnvironmentOf(SessionLink link) =>
         Scene.SessionEnvironment is { } lookup ? lookup(link.Session) : Store.Environment.Name;
 
-    /// «Критерии отмечено 3 из 4», the bar and the criteria; the current criterion, which ↑, ↓ and
-    /// Space work on, is marked as the current item of a card is. A new release shows the criteria
-    /// typed so far.
+    /// «Критерии отмечено 3 из 4», the bar and the criteria. As in the checklist of a card, the
+    /// current criterion, which ↑, ↓ and Space work on, is ink and the others are muted; a shipped
+    /// release has no current one. A new release shows the criteria typed so far.
     private void ShowCriteria(OfficeDeck? deck)
     {
         var ticks = _release?.Criteria.Select(c => (c.Done, c.Text)).ToList() ?? [.. _drafts.Select(d => (false, d))];
@@ -332,7 +332,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
         {
             var at = _criteria.Children.Count;
             var line = _release is { } release
-                ? DocumentParts.Ticked(done, text, "Ink", current: !release.Shipped && at == _current, () =>
+                ? DocumentParts.Ticked(done, text, release.Shipped ? "Ink" : "Muted", current: !release.Shipped && at == _current, () =>
                 {
                     _current = at;
                     Tick(at);

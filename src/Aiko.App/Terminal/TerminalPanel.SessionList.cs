@@ -593,6 +593,15 @@ sealed partial class TerminalPanel
     /// For --try-rename: the field of a change of a name has the keys, so leaving it ends the change.
     internal bool RenameFieldFocusedForCheck => _renameField?.IsKeyboardFocused == true;
 
+    /// For --try-rename: types into the field of a change of a name.
+    internal void TypeInRenameForCheck(string text)
+    {
+        if (_renameField is { } field)
+        {
+            field.Text = text;
+        }
+    }
+
     /// For --try-row-close: the session whose row asks now, and how full its hold is.
     internal string? ClosingForCheck => _closing;
 

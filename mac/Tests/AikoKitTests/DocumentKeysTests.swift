@@ -63,6 +63,19 @@ struct DocumentKeysTests {
     }
 
     @Test(arguments: [(StringLanguage.english, "en"), (StringLanguage.russian, "ru")])
+    func theCommentsHaveTheirPairOnceThereAreSome(language: StringLanguage, column: String) {
+        Strings.language = language
+        defer { Strings.language = .english }
+
+        for row in Self.cases["comment"]?.arrayValue ?? [] {
+            let pair = DocumentKeys.commentPair(Int(row["comments"]?.int64Value ?? 0))
+            let expected = row[column]?.arrayValue
+            #expect(pair?.key == expected?.first?.stringValue, "\(row.toJsonString(escaping: .relaxed))")
+            #expect(pair?.verb == expected?.last?.stringValue, "\(row.toJsonString(escaping: .relaxed))")
+        }
+    }
+
+    @Test(arguments: [(StringLanguage.english, "en"), (StringLanguage.russian, "ru")])
     func aLinkedSessionSaysItsEnvironmentAndHowLong(language: StringLanguage, column: String) {
         Strings.language = language
         defer { Strings.language = .english }
@@ -87,8 +100,7 @@ struct DocumentKeysTests {
             open: Int(state?["open"]?.int64Value ?? 0),
             done: state?["done"]?.boolValue ?? false,
             inSession: state?["session"]?.boolValue ?? false,
-            deleting: state?["deleting"]?.boolValue ?? false,
-            comments: Int(state?["comments"]?.int64Value ?? 0))
+            deleting: state?["deleting"]?.boolValue ?? false)
     }
 
     private func same(_ row: JsonNode, _ column: String, _ keys: [DocumentKey]) {

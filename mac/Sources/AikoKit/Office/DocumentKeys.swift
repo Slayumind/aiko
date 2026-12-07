@@ -15,8 +15,6 @@ public enum DocumentAction: String, Sendable, Equatable {
     case deck = "Deck"
     /// Moves the card to the archive, from where the search brings it back (D-555).
     case archive = "Archive"
-    /// Opens the field of a new comment.
-    case comment = "Comment"
     /// Asks with the red strip before a delete.
     case delete = "Delete"
     /// The answer to the strip, held for two seconds.
@@ -47,15 +45,13 @@ public struct CardWindowState: Sendable, Equatable {
     public let done: Bool
     public let inSession: Bool
     public let deleting: Bool
-    public let comments: Int
 
-    public init(items: Int, open: Int, done: Bool, inSession: Bool, deleting: Bool, comments: Int = 0) {
+    public init(items: Int, open: Int, done: Bool, inSession: Bool, deleting: Bool) {
         self.items = items
         self.open = open
         self.done = done
         self.inSession = inSession
         self.deleting = deleting
-        self.comments = comments
     }
 }
 
@@ -100,13 +96,15 @@ public enum DocumentKeys {
         }
 
         keys.append(archiveKey)
-        if card.comments > 0 {
-            keys.append(DocumentKey(KeyPair("C", Strings.keysComment), .comment))
-        }
-
         keys.append(DocumentKey(KeyPairs.delete, .delete))
         keys.append(closeKey)
         return keys
+    }
+
+    /// "C comment" at the head of the comments once there are some; before, the empty list says C
+    /// itself. The keys line has no room for it in a window of 640. The twin of CommentPair.
+    public static func commentPair(_ comments: Int) -> KeyPair? {
+        comments > 0 ? KeyPair("C", Strings.keysComment) : nil
     }
 
     /// "Enter session" … "Esc close". Ship waits for every criterion (D-515); a shipped release

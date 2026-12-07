@@ -135,6 +135,8 @@ sealed partial class OfficeDeckView : OfficeView
             DockPanel.SetDock(heads, Dock.Top);
             stage.Children.Add(heads);
             _scroll.Content = Columns(board);
+            // The scroll keeps its offset from one drawing to the next: it leaves the stage drawn before.
+            (_scroll.Parent as Panel)?.Children.Remove(_scroll);
             stage.Children.Add(_scroll);
             _split.Panel = new DecksPanel(_look).Deck(board, _pick, pick => Select(pick));
         }

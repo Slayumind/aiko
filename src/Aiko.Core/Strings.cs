@@ -1003,9 +1003,6 @@ public static class Strings
             ["KeysNewRelease"] = ("new release", "новый релиз"),
             ["KeysNewGoal"] = ("new goal", "новая цель"),
             ["KeysComment"] = ("comment", "комментарий"),
-            ["OfficePropMust"] = ("Must", "Обязательно"),
-            ["OfficeMustNo"] = ("no", "нет"),
-            ["OfficeMustYes"] = ("yes", "да"),
         };
 
     public static string Get(string key) =>
@@ -3920,13 +3917,4 @@ public static class Strings
 
     /// comment
     public static string KeysComment => Get("KeysComment");
-
-    /// Must
-    public static string OfficePropMust => Get("OfficePropMust");
-
-    /// no
-    public static string OfficeMustNo => Get("OfficeMustNo");
-
-    /// yes
-    public static string OfficeMustYes => Get("OfficeMustYes");
 }

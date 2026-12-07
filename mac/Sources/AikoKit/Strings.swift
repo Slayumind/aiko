@@ -1010,9 +1010,6 @@ public enum Strings {
         "KeysNewRelease": ("new release", "новый релиз"),
         "KeysNewGoal": ("new goal", "новая цель"),
         "KeysComment": ("comment", "комментарий"),
-        "OfficePropMust": ("Must", "Обязательно"),
-        "OfficeMustNo": ("no", "нет"),
-        "OfficeMustYes": ("yes", "да"),
     ]
 
     /// Uicons by Flaticon
@@ -3924,13 +3921,4 @@ public enum Strings {
 
     /// comment
     public static var keysComment: String { Strings.get("KeysComment") }
-
-    /// Must
-    public static var officePropMust: String { Strings.get("OfficePropMust") }
-
-    /// no
-    public static var officeMustNo: String { Strings.get("OfficeMustNo") }
-
-    /// yes
-    public static var officeMustYes: String { Strings.get("OfficeMustYes") }
 }
