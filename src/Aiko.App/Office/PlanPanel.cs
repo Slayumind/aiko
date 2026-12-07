@@ -7,23 +7,27 @@ using Aiko.Core.Series;
 
 namespace Aiko.App;
 
-/// The panel at the right of the Plan (DESIGN, «Экран — картинка и панель справа»): without a
-/// selection the summary of the day or of the month with the table of decks; with one, only what is
-/// selected: a card, a release, a deck or a column. The words are the words of the mockup.
+/// The panel at the right of the Plan (DESIGN, «Экран — картинка и панель справа»): only what is
+/// selected, a card, a release, a deck or a column. Without a selection there is no panel (D-572).
+/// The words are the words of the mockup.
 sealed class PlanPanel(PlanLook look, IReadOnlyList<OfficeStore> stores, IReadOnlyList<string> columnNames, Action<PlanPick> select)
 {
     /// The inside of the panel of the series, as on the mockups: 16 at the sides, 18 above and below.
     private const double Side = 16;
     private const double Top = 18;
 
-    /// The panel for the board and the selection. day is the board of the day scale: a release
-    /// lists its cards in the week's plan in both scales.
-    public FrameworkElement Show(PlanBoard board, PlanBoard day, PlanPick? pick, DateOnly today)
+    /// The panel of the selection, or null without one. day is the board of the day scale: a
+    /// release lists its cards in the week's plan in both scales.
+    public FrameworkElement? Show(PlanBoard board, PlanBoard day, PlanPick? pick)
     {
-        var panel = new StackPanel { Margin = new Thickness(Side, Top, Side, Top) };
-        var parts = pick?.Kind switch
+        if (pick is null)
         {
-            null => board.Scale == PlanScale.Day ? DaySummary(board, today) : MonthSummary(board),
+            return null;
+        }
+
+        var panel = new StackPanel { Margin = new Thickness(Side, Top, Side, Top) };
+        var parts = pick.Kind switch
+        {
             PlanPickKind.Card => Card(pick.Item!),
             PlanPickKind.Release => Release(pick.Item!, day),
             PlanPickKind.Deck => Deck(board, pick.Deck!),
@@ -40,52 +44,6 @@ sealed class PlanPanel(PlanLook look, IReadOnlyList<OfficeStore> stores, IReadOn
         }
 
         return panel;
-    }
-
-    private IEnumerable<FrameworkElement> DaySummary(PlanBoard board, DateOnly today)
-    {
-        var date = today.ToDateTime(TimeOnly.MinValue).ToString(Strings.PlanDateFormat, OfficeLook.Culture);
-        yield return PlanLook.Label(string.Format(CultureInfo.CurrentCulture, Strings.PlanTodayDate, date), first: true);
-        yield return PlanLook.Pair(Strings.PlanTaken, PlanLook.WithNorm(board.Taken, board.Norm), board.Over);
-        yield return PlanLook.Pair(Strings.PlanDone, board.Done.ToString(CultureInfo.CurrentCulture));
-        yield return PlanLook.Pair(Strings.PlanFree, board.Free.ToString(CultureInfo.CurrentCulture));
-        foreach (var load in board.Loads)
-        {
-            yield return PlanLook.Pair(load.Environment, PlanLook.WithNorm(load.Taken, load.Norm), load.Over);
-        }
-
-        foreach (var line in DeckTable(board, Strings.PlanColumnToday, Strings.PlanColumnWeek))
-        {
-            yield return line;
-        }
-    }
-
-    private IEnumerable<FrameworkElement> MonthSummary(PlanBoard board)
-    {
-        yield return PlanLook.Label(columnNames[0], first: true);
-        yield return PlanLook.Pair(Strings.PlanReleases, string.Format(CultureInfo.CurrentCulture, Strings.PlanGoalsCount, board.Releases, board.Goals));
-        yield return PlanLook.Pair(Strings.PlanCriteria, PlanLook.CountOf(board.Ticked, board.Criteria));
-        foreach (var line in DeckTable(board, Strings.PlanColumnMonth, Strings.PlanColumnAll))
-        {
-            yield return line;
-        }
-    }
-
-    /// The decks of the scale with their rows in the first column and in all; a click selects one.
-    private IEnumerable<FrameworkElement> DeckTable(PlanBoard board, string first, string all)
-    {
-        var head = look.TableLine(null, Strings.PlanDecks, first, all, null);
-        head.Margin = new Thickness(0, 30, 0, 2);
-        yield return head;
-        foreach (var line in board.DeckLines)
-        {
-            yield return look.TableLine(
-                line.Deck,
-                look.DeckName(line.Deck),
-                line.First.ToString(CultureInfo.CurrentCulture),
-                line.All.ToString(CultureInfo.CurrentCulture),
-                () => select(PlanPick.OfDeck(line.Deck)));
-        }
     }
 
     /// A card: its deck and release, its title and its checklist.

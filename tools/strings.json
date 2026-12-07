@@ -5189,20 +5189,6 @@
     ]
   ],
   [
-    "PlanDateFormat",
-    [
-      "ddd, MMMM d",
-      "ddd d MMMM"
-    ]
-  ],
-  [
-    "PlanTaken",
-    [
-      "Taken",
-      "Взято"
-    ]
-  ],
-  [
     "PlanDone",
     [
       "Done",
@@ -5210,66 +5196,10 @@
     ]
   ],
   [
-    "PlanFree",
-    [
-      "Free",
-      "Свободно"
-    ]
-  ],
-  [
-    "PlanDecks",
-    [
-      "Decks",
-      "Колоды"
-    ]
-  ],
-  [
-    "PlanColumnToday",
-    [
-      "today",
-      "сегодня"
-    ]
-  ],
-  [
-    "PlanColumnWeek",
-    [
-      "week",
-      "неделя"
-    ]
-  ],
-  [
-    "PlanColumnMonth",
-    [
-      "month",
-      "месяц"
-    ]
-  ],
-  [
-    "PlanColumnAll",
-    [
-      "all",
-      "всего"
-    ]
-  ],
-  [
     "PlanOther",
     [
       "Other",
       "Другое"
-    ]
-  ],
-  [
-    "PlanReleases",
-    [
-      "Releases",
-      "Релизов"
-    ]
-  ],
-  [
-    "PlanGoalsCount",
-    [
-      "{0} · goals {1}",
-      "{0} · целей {1}"
     ]
   ],
   [
@@ -5613,13 +5543,6 @@
     [
       "voice",
       "голос"
-    ]
-  ],
-  [
-    "OfficeFocusGroup",
-    [
-      "{0} of {1} · norm {2}",
-      "{0} из {1} · норма {2}"
     ]
   ],
   [
@@ -6393,41 +6316,6 @@
     ]
   ],
   [
-    "DecksAreas",
-    [
-      "{0} · areas {1}",
-      "{0} · областей {1}"
-    ]
-  ],
-  [
-    "DecksCount",
-    [
-      "Decks",
-      "Колод"
-    ]
-  ],
-  [
-    "DecksOpen",
-    [
-      "Open",
-      "Открыто"
-    ]
-  ],
-  [
-    "DecksInWork",
-    [
-      "In work",
-      "В работе"
-    ]
-  ],
-  [
-    "DecksInWorkValue",
-    [
-      "{0} releases and goals",
-      "{0} релизов и целей"
-    ]
-  ],
-  [
     "DecksShipped",
     [
       "Shipped",
@@ -6509,34 +6397,6 @@
     [
       "deck · {0}",
       "колода · {0}"
-    ]
-  ],
-  [
-    "DeckGoals",
-    [
-      "Goals",
-      "Цели"
-    ]
-  ],
-  [
-    "DeckReleases",
-    [
-      "Releases",
-      "Релизы"
-    ]
-  ],
-  [
-    "DeckShippedList",
-    [
-      "Shipped {0}: {1}.",
-      "Выпущено {0}: {1}."
-    ]
-  ],
-  [
-    "DeckReachedList",
-    [
-      "Reached {0}: {1}.",
-      "Достигнуто {0}: {1}."
     ]
   ],
   [

@@ -86,18 +86,6 @@ public struct DecksRegister: Sendable, Equatable {
 
     public var count: Int { environments.map(\.decks.count).reduce(0, +) }
 
-    public var areas: Int { decks.filter(\.area).count }
-
-    /// The cards not done: backlog and to do.
-    public var open: Int { decks.map { $0.backlog + $0.todo }.reduce(0, +) }
-
-    public var todo: Int { decks.map(\.todo).reduce(0, +) }
-
-    /// The releases and goals not shipped.
-    public var inWork: Int { decks.map(\.releases.count).reduce(0, +) }
-
-    public var shipped: Int { decks.map(\.shipped).reduce(0, +) }
-
     public func find(_ id: DeckId?) -> DeckLine? {
         guard let id else {
             return nil

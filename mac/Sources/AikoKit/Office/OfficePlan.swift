@@ -75,63 +75,19 @@ public struct PlanColumn: Sendable, Equatable {
     public var over: Bool { norm.map { count > $0 } ?? false }
 }
 
-/// What one environment took for today against its own norm.
-public struct PlanLoad: Sendable, Equatable {
-    public let environment: String
-    public let taken: Int
-    public let norm: Int
-
-    public var over: Bool { taken > norm }
-}
-
-/// One line of the table of decks in the panel: the rows of a deck in the first column and in all.
-public struct PlanDeckLine: Sendable, Equatable {
-    public let deck: String
-    public let first: Int
-    public let all: Int
-}
-
-/// The Plan in one scale: three columns, the deck order of the whole scale, the norm of the day of
-/// all environments and what each of them took for today. The twin of PlanBoard in OfficePlan.cs.
+/// The Plan in one scale: three columns, the deck order of the whole scale and the norm of the day
+/// of all environments. The twin of PlanBoard in OfficePlan.cs.
 public struct PlanBoard: Sendable, Equatable {
     public let scale: PlanScale
     public let columns: [PlanColumn]
     public let decks: [String]
     public let norm: Int
-    public let loads: [PlanLoad]
 
     public var rows: [PlanRow] { columns.flatMap(\.rows) }
 
     public func find(_ key: PlanKey) -> PlanRow? {
         rows.first { $0.key == key }
     }
-
-    /// Today's cards against the norm of all environments: taken, done and free.
-    public var taken: Int { columns[0].count }
-
-    public var done: Int { columns[0].done }
-
-    public var free: Int { max(0, norm - taken) }
-
-    public var over: Bool { taken > norm }
-
-    /// The table of decks, in the deck order of the scale, «Другое» last.
-    public var deckLines: [PlanDeckLine] {
-        let first = columns[0].rows
-        let all = rows
-        return decks.map { deck in
-            PlanDeckLine(deck: deck, first: first.filter { $0.deck == deck }.count, all: all.filter { $0.deck == deck }.count)
-        }
-    }
-
-    /// The month in progress: its releases, its goals and their criteria.
-    public var releases: Int { columns[0].rows.filter { !$0.goal }.count }
-
-    public var goals: Int { columns[0].rows.filter(\.goal).count }
-
-    public var ticked: Int { columns[0].rows.map(\.ticked).reduce(0, +) }
-
-    public var criteria: Int { columns[0].rows.map(\.total).reduce(0, +) }
 }
 
 /// The Plan (D-549): in the day scale the cards of all environments for today, tomorrow and later
@@ -152,8 +108,7 @@ public enum OfficePlan {
         let columns = days.indices.map { index in
             column(rows, decks, scale, index, norm: scale == .day && days[index] != .week ? norm : nil)
         }
-        let loads = offices.map { PlanLoad(environment: $0.environment, taken: OfficeDay.today($0.office).taken, norm: $0.office.dailyNorm) }
-        return PlanBoard(scale: scale, columns: columns, decks: decks, norm: norm, loads: loads)
+        return PlanBoard(scale: scale, columns: columns, decks: decks, norm: norm)
     }
 
     /// On Sunday the week is over: «later this week» stands only while it still holds a card. It is

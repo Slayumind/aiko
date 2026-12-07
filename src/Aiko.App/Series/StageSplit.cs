@@ -5,8 +5,8 @@ using Aiko.Core.Series;
 namespace Aiko.App;
 
 /// A screen of the series (DESIGN, «Экран — картинка и панель справа»): the picture on the left,
-/// a hairline from top to bottom, and the panel on the right, 280 wide. Without a selection the
-/// panel is the summary of the screen; with one, only the list of what is selected. The panel
+/// a hairline from top to bottom, and the panel on the right, 280 wide. A screen without a panel
+/// (nothing selected in the Plan or on a deck, D-572) gives the picture the whole width. The panel
 /// scrolls as a whole with the thin bar of the window, which stands in its right room and takes
 /// no width from its text. The keys line goes under the split.
 ///
@@ -93,20 +93,22 @@ sealed class StageSplit : Grid
         }
     }
 
-    /// The panel on the right: the summary or the selected. It keeps no scroll of its own: a new
-    /// panel starts from the top.
+    /// The panel on the right, or null for none: then the side and its line are gone. It keeps no
+    /// scroll of its own: a new panel starts from the top.
     public UIElement? Panel
     {
         get => _panel.Content as UIElement;
         set
         {
-            if (_panel.Content is not null && _fadeNext)
+            if (_panel.Content is not null && value is not null && _fadeNext)
             {
                 _panelFade.Keep(_panel);
             }
 
             _panel.Content = value;
             _panel.ScrollToTop();
+            _side.Visibility = value is null ? Visibility.Collapsed : Visibility.Visible;
+            Place(slide: false);
         }
     }
 
@@ -132,14 +134,22 @@ sealed class StageSplit : Grid
     /// Ctrl+B: the panel folds away, or comes back at its width.
     public void ToggleFold()
     {
+        // No panel, nothing to fold: Ctrl+B must not fold away a panel that is not there yet.
+        if (Panel is null)
+        {
+            return;
+        }
+
         _memory.Fold(_pane, !Folded);
         Place(slide: true);
         FoldChanged?.Invoke();
     }
 
-    /// The keys line of the screen with the pair of Ctrl+B in it, before "/ search".
-    public IReadOnlyList<KeyAction> Keys(IReadOnlyList<KeyPair> pairs, Func<KeyPair, KeyAction> act) =>
-        [.. PaneWidths.WithToggle(pairs, Folded).Select(pair => pair.Key == InputMap.Key(InputAction.TogglePanel) ? new KeyAction(pair, ToggleFold) : act(pair))];
+    /// The keys line of the screen with the pair of Ctrl+B in it, before "/ search"; without a panel
+    /// there is nothing to fold, and no Ctrl+B.
+    public IReadOnlyList<KeyAction> Keys(IReadOnlyList<KeyPair> pairs, Func<KeyPair, KeyAction> act) => Panel is null
+        ? [.. pairs.Select(act)]
+        : [.. PaneWidths.WithToggle(pairs, Folded).Select(pair => pair.Key == InputMap.Key(InputAction.TogglePanel) ? new KeyAction(pair, ToggleFold) : act(pair))];
 
     private double Shown => PaneWidths.Shown(_pane, _memory.Saved(_pane), ActualWidth);
 
@@ -148,7 +158,7 @@ sealed class StageSplit : Grid
     {
         var width = Shown;
         _panel.Width = width;
-        _divider.Visibility = Folded ? Visibility.Collapsed : Visibility.Visible;
+        _divider.Visibility = Folded || Panel is null ? Visibility.Collapsed : Visibility.Visible;
         _slide.To(Folded ? 0 : width, slide);
     }
 

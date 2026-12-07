@@ -43,21 +43,12 @@ public class OfficePlanCaseTests
     }
 
     [Fact]
-    public void The_day_counts_today_against_the_norm_of_both_environments()
+    public void The_day_has_the_norm_of_both_environments_and_the_signs_of_its_cards()
     {
         var expected = Cases.GetProperty("day");
         var board = Board(PlanScale.Day);
 
         Assert.Equal(expected.GetProperty("norm").GetInt32(), board.Norm);
-        Assert.Equal(expected.GetProperty("taken").GetInt32(), board.Taken);
-        Assert.Equal(expected.GetProperty("done").GetInt32(), board.Done);
-        Assert.Equal(expected.GetProperty("free").GetInt32(), board.Free);
-        Assert.Equal(
-            expected.GetProperty("loads").EnumerateArray().Select(l => (l[0].GetString()!, l[1].GetInt32(), l[2].GetInt32())),
-            board.Loads.Select(l => (l.Environment, l.Taken, l.Norm)));
-        Assert.Equal(
-            expected.GetProperty("deckLines").EnumerateArray().Select(l => (l[0].GetString()!, l[1].GetInt32(), l[2].GetInt32())),
-            board.DeckLines.Select(l => (l.Deck, l.First, l.All)));
         foreach (var sign in expected.GetProperty("signs").EnumerateObject())
         {
             Assert.Equal(Enum.Parse<StateSign>(sign.Value.GetString()!), board.Rows.Single(r => Name(r) == sign.Name).Sign);
@@ -67,15 +58,11 @@ public class OfficePlanCaseTests
     }
 
     [Fact]
-    public void The_month_counts_releases_goals_and_criteria_of_this_month()
+    public void The_month_shows_the_goals_of_this_month_without_signs()
     {
         var expected = Cases.GetProperty("month");
         var board = Board(PlanScale.Month);
 
-        Assert.Equal(expected.GetProperty("releases").GetInt32(), board.Releases);
-        Assert.Equal(expected.GetProperty("goals").GetInt32(), board.Goals);
-        Assert.Equal(expected.GetProperty("ticked").GetInt32(), board.Ticked);
-        Assert.Equal(expected.GetProperty("criteria").GetInt32(), board.Criteria);
         Assert.Equal(Strings(expected.GetProperty("goalRows")), board.Rows.Where(r => r.Goal).Select(Name));
         Assert.All(board.Rows, row => Assert.Null(row.Sign));
     }
@@ -168,10 +155,12 @@ public class OfficePlanCaseTests
         Assert.Equal(card, PlanSelection.Openable(PlanPick.OfRelease(card)));
         Assert.Null(PlanSelection.Openable(PlanPick.OfDeck("SL")));
         Assert.Null(PlanSelection.Openable(null));
-        Assert.Equal(["Tab", "Enter", "Esc", "/"], PlanSelection.Keys(PlanScale.Day).Select(pair => pair.Key));
-        Assert.Equal(["Tab", "Enter", "R", "Esc", "/"], PlanSelection.Keys(PlanScale.Month).Select(pair => pair.Key));
-        Assert.Equal(Aiko.Core.Strings.KeysNewRelease, PlanSelection.Keys(PlanScale.Month)[2].Verb);
-        Assert.Equal(Aiko.Core.Strings.KeysNewGoal, PlanSelection.Keys(PlanScale.Month, goal: true)[2].Verb);
+        Assert.Equal(["Tab", "/"], PlanSelection.Keys(PlanScale.Day, selected: false).Select(pair => pair.Key));
+        Assert.Equal(["Tab", "Enter", "Esc", "/"], PlanSelection.Keys(PlanScale.Day, selected: true).Select(pair => pair.Key));
+        Assert.Equal(["Tab", "R", "/"], PlanSelection.Keys(PlanScale.Month, selected: false).Select(pair => pair.Key));
+        Assert.Equal(["Tab", "Enter", "R", "Esc", "/"], PlanSelection.Keys(PlanScale.Month, selected: true).Select(pair => pair.Key));
+        Assert.Equal(Aiko.Core.Strings.KeysNewRelease, PlanSelection.Keys(PlanScale.Month, selected: true)[2].Verb);
+        Assert.Equal(Aiko.Core.Strings.KeysNewGoal, PlanSelection.Keys(PlanScale.Month, selected: true, goal: true)[2].Verb);
     }
 
     [Fact]

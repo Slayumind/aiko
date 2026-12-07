@@ -49,7 +49,7 @@ public partial class InputMapTests
         var mapped = Enum.GetValues<InputAction>().Select(InputMap.Key).ToHashSet();
         IEnumerable<KeyPair> lines =
         [
-            .. PlanSelection.Keys(PlanScale.Day), .. PlanSelection.Keys(PlanScale.Month),
+            .. PlanSelection.Keys(PlanScale.Day, selected: true), .. PlanSelection.Keys(PlanScale.Month, selected: true),
             .. DeckSelection.DeckKeys(selected: true), .. DeckSelection.RegisterKeys(selected: true),
             .. SessionKeys.For(ListMode.Browse, hasSession: true, folded: false).Select(k => k.Pair), .. SessionKeys.Input(SessionKind.Claude).Select(k => k.Pair),
             SettingsKeys.StartOver, SettingsKeys.AddFolder, SettingsKeys.AddFact, SettingsKeys.RemoveEnvironment, SettingsKeys.Rename("x"),
@@ -60,7 +60,7 @@ public partial class InputMapTests
     [Fact]
     public void The_same_action_has_the_same_key_on_the_plan_and_on_a_deck()
     {
-        Assert.Equal(DeckSelection.DeckKeys(selected: false).Single(p => p.Verb == Strings.KeysNewRelease).Key, PlanSelection.Keys(PlanScale.Month).Single(p => p.Verb == Strings.KeysNewRelease).Key);
+        Assert.Equal(DeckSelection.DeckKeys(selected: false).Single(p => p.Verb == Strings.KeysNewRelease).Key, PlanSelection.Keys(PlanScale.Month, selected: false).Single(p => p.Verb == Strings.KeysNewRelease).Key);
         Assert.Equal(SessionKeys.NewKey, DeckSelection.DeckKeys(selected: false).Single(p => p.Verb == Strings.DeckKeySession).Key);
         Assert.Equal("Del", SettingsKeys.RemoveEnvironment.Key);
         Assert.Equal("F2", SettingsKeys.Rename("x").Key);

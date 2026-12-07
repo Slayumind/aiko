@@ -44,7 +44,7 @@ struct InputMapTests {
     @Test
     func theSameActionHasTheSameKeyOnThePlanAndOnADeck() {
         let deck = DeckSelection.deckKeys(selected: false)
-        #expect(deck.first { $0.verb == Strings.keysNewRelease }?.key == PlanSelection.keys(.month).first { $0.verb == Strings.keysNewRelease }?.key)
+        #expect(deck.first { $0.verb == Strings.keysNewRelease }?.key == PlanSelection.keys(.month, selected: false).first { $0.verb == Strings.keysNewRelease }?.key)
         #expect(deck.first { $0.verb == Strings.deckKeySession }?.key == SessionKeys.newKey)
         #expect(SettingsKeys.removeEnvironment.key == "Del")
         #expect(SettingsKeys.rename("x").key == "F2")

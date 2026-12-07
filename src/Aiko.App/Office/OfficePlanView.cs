@@ -130,8 +130,8 @@ sealed class OfficePlanView : OfficeView
             }
         };
         _split.Stage = stage;
-        _split.Panel = new PlanPanel(_look, Scene.Stores, names, pick => Select(pick)).Show(board, _day, _pick, OfficeStore.Today);
-        _keys.Show(_split.Keys(PlanSelection.Keys(_scale, NewReleaseDeck() is { } deck && _look.Deck(deck)?.Kind == DeckKind.Area), pair => new KeyAction(pair, KeyRun(pair.Key))));
+        _split.Panel = new PlanPanel(_look, Scene.Stores, names, pick => Select(pick)).Show(board, _day, _pick);
+        _keys.Show(_split.Keys(PlanSelection.Keys(_scale, _pick is not null, NewReleaseDeck() is { } deck && _look.Deck(deck)?.Kind == DeckKind.Area), pair => new KeyAction(pair, KeyRun(pair.Key))));
         _scroll.ScrollToVerticalOffset(offset);
     }
 
@@ -407,8 +407,16 @@ sealed class OfficePlanView : OfficeView
         Scene.NewRelease(store, deck);
     }
 
+    /// Enter opens what is selected: a card or a release in its window, a deck on its own screen.
     private void OpenSelected()
     {
+        if (_pick is { Kind: PlanPickKind.Deck, Deck: { Length: > 0 } deck }
+            && Scene.Stores.FirstOrDefault(store => store.Office.FindDeck(deck) is not null) is { } owner)
+        {
+            Scene.Go(new OfficePlace(OfficePage.Deck, deck, Environment: owner.Environment.Name));
+            return;
+        }
+
         if (PlanSelection.Openable(_pick) is not { } key)
         {
             return;

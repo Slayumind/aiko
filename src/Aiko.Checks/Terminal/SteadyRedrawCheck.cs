@@ -1,6 +1,7 @@
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Threading;
 using Aiko.App;
 using Aiko.Core;
@@ -52,6 +53,23 @@ static class SteadyRedrawCheck
 
             window.Close();
 
+            // A fading picture is the screen one to one (D-572): a short text in a wide area stays as
+            // it is, not stretched over the whole picture.
+            var host = new Grid { Width = 300, Height = 200, Background = System.Windows.Media.Brushes.Black };
+            var area = new Border { Width = 300, Height = 200, Background = System.Windows.Media.Brushes.Black, Child = new TextBlock { Text = "ab", Foreground = System.Windows.Media.Brushes.White, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top } };
+            host.Children.Add(area);
+            var fade = new Crossfade(host);
+            var shot = new Window { Left = -10000, Top = -10000, SizeToContent = SizeToContent.WidthAndHeight, ShowInTaskbar = false, ShowActivated = false, WindowStyle = WindowStyle.None, Content = host };
+            shot.Show();
+            await Task.Delay(300);
+            fade.Keep(area);
+            var ghost = Tree.Walk(host).OfType<System.Windows.Controls.Image>().FirstOrDefault()?.Source as System.Windows.Media.Imaging.BitmapSource;
+            var truth = new System.Windows.Media.Imaging.RenderTargetBitmap(ghost?.PixelWidth ?? 1, ghost?.PixelHeight ?? 1, ghost?.DpiX ?? 96, ghost?.DpiY ?? 96, System.Windows.Media.PixelFormats.Pbgra32);
+            truth.Render(area);
+            var differ = ghost is null ? -1 : Differ(ghost, truth);
+            Check($"the picture of a fade is the area one to one ({differ} pixels differ)", differ == 0);
+            shot.Close();
+
             // The Office, on a copy: a file saved with the same text and a click on the section
             // already open leave the screen as it is; a new card draws it.
             if (officeFolder is not null)
@@ -102,6 +120,28 @@ static class SteadyRedrawCheck
         };
         application.Run();
         return failed ? 1 : 0;
+    }
+
+    /// How many pixels of two pictures of one size differ.
+    private static int Differ(System.Windows.Media.Imaging.BitmapSource a, System.Windows.Media.Imaging.BitmapSource b)
+    {
+        if (a.PixelWidth != b.PixelWidth || a.PixelHeight != b.PixelHeight)
+        {
+            return int.MaxValue;
+        }
+
+        var stride = a.PixelWidth * 4;
+        var one = new byte[stride * a.PixelHeight];
+        var two = new byte[stride * b.PixelHeight];
+        a.CopyPixels(one, stride, 0);
+        b.CopyPixels(two, stride, 0);
+        var count = 0;
+        for (var at = 0; at < one.Length; at += 4)
+        {
+            count += one[at] != two[at] || one[at + 1] != two[at + 1] || one[at + 2] != two[at + 2] ? 1 : 0;
+        }
+
+        return count;
     }
 
     private static List<object> Elements(DependencyObject root) => [.. Tree.Walk(root).Cast<object>()];

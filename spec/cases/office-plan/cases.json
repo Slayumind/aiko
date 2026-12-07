@@ -43,11 +43,6 @@
   "day": {
     "decks": ["SL", "GPA", "ADMIN", ""],
     "norm": 5,
-    "taken": 4,
-    "done": 1,
-    "free": 1,
-    "loads": [["Aiko", 3, 3], ["Work", 1, 2]],
-    "deckLines": [["SL", 2, 2], ["GPA", 1, 2], ["ADMIN", 0, 1], ["", 1, 1]],
     "signs": { "Aiko:1": "Done", "Aiko:2": "Blocked", "Aiko:3": "Open" },
     "must": ["Aiko:2"],
     "columns": [
@@ -58,10 +53,6 @@
   },
   "month": {
     "decks": ["SL", "ADMIN", "GPA"],
-    "releases": 2,
-    "goals": 0,
-    "ticked": 4,
-    "criteria": 6,
     "goalRows": ["Aiko:11"],
     "columns": [
       { "rows": ["Aiko:10", "Work:1"], "count": 2, "done": 0, "norm": null, "over": false, "bar": [["SL", 1, 2], ["GPA", 1, 3]] },

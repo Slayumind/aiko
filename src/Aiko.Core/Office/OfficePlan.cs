@@ -54,44 +54,13 @@ public sealed record PlanColumn(int Index, IReadOnlyList<PlanGroup> Groups, int?
     public bool Over => Norm is { } norm && Count > norm;
 }
 
-/// What one environment took for today against its own norm.
-public sealed record PlanLoad(string Environment, int Taken, int Norm)
-{
-    public bool Over => Taken > Norm;
-}
-
-/// One line of the table of decks in the panel: the rows of a deck in the first column and in all.
-public sealed record PlanDeckLine(string Deck, int First, int All);
-
-/// The Plan in one scale: three columns, the deck order of the whole scale, the norm of the day of
-/// all environments and what each of them took for today.
-public sealed record PlanBoard(PlanScale Scale, IReadOnlyList<PlanColumn> Columns, IReadOnlyList<string> Decks, int Norm, IReadOnlyList<PlanLoad> Loads)
+/// The Plan in one scale: three columns, the deck order of the whole scale and the norm of the day
+/// of all environments.
+public sealed record PlanBoard(PlanScale Scale, IReadOnlyList<PlanColumn> Columns, IReadOnlyList<string> Decks, int Norm)
 {
     public IReadOnlyList<PlanRow> Rows => [.. Columns.SelectMany(column => column.Rows)];
 
     public PlanRow? Find(PlanKey key) => Rows.FirstOrDefault(row => row.Key == key);
-
-    /// Today's cards against the norm of all environments: taken, done and free.
-    public int Taken => Columns[0].Count;
-
-    public int Done => Columns[0].Done;
-
-    public int Free => Math.Max(0, Norm - Taken);
-
-    public bool Over => Taken > Norm;
-
-    /// The table of decks, in the deck order of the scale, «Другое» last.
-    public IReadOnlyList<PlanDeckLine> DeckLines =>
-        [.. Decks.Select(deck => new PlanDeckLine(deck, Columns[0].Rows.Count(row => row.Deck == deck), Rows.Count(row => row.Deck == deck)))];
-
-    /// The month in progress: its releases, its goals and their criteria.
-    public int Releases => Columns[0].Rows.Count(row => !row.Goal);
-
-    public int Goals => Columns[0].Rows.Count(row => row.Goal);
-
-    public int Ticked => Columns[0].Rows.Sum(row => row.Ticked);
-
-    public int Criteria => Columns[0].Rows.Sum(row => row.Total);
 }
 
 /// The Plan (D-549): in the day scale the cards of all environments for today, tomorrow and later
@@ -113,8 +82,7 @@ public static class OfficePlan
         var columns = Enumerable.Range(0, Days.Length)
             .Select(index => Column(rows, decks, scale, index, scale == PlanScale.Day && Days[index] != FocusList.Week ? norm : null))
             .ToList();
-        var loads = offices.Select(o => new PlanLoad(o.Environment, OfficeDay.Today(o.Office).Taken, o.Office.DailyNorm)).ToList();
-        return new PlanBoard(scale, columns, decks, norm, loads);
+        return new PlanBoard(scale, columns, decks, norm);
     }
 
     /// On Sunday the week is over: «later this week» stands only while it still holds a card. It is
