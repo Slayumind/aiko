@@ -2556,8 +2556,8 @@
   [
     "TerminalEditorHintShellEmpty",
     [
-      "Empty: **↑ ↓** history; **Enter**, **Esc**, **Tab** go to the terminal",
-      "Пусто: **↑ ↓** история; **Enter**, **Esc**, **Tab** уходят в терминал"
+      "The field is empty: **↑ ↓** history, other keys go straight to the terminal",
+      "Поле пустое — **↑ ↓** история, остальные клавиши идут прямо в терминал"
     ]
   ],
   [
@@ -2570,8 +2570,8 @@
   [
     "TerminalEditorHintEmpty",
     [
-      "Empty: **arrows**, **Enter**, **Esc**, **Shift+Tab** go to the terminal",
-      "Пусто: **стрелки**, **Enter**, **Esc**, **Shift+Tab** уходят в терминал"
+      "The field is empty: keys go straight to the terminal",
+      "Поле пустое — клавиши идут прямо в терминал"
     ]
   ],
   [

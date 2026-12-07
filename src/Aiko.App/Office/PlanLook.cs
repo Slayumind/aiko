@@ -158,6 +158,9 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
     /// «7 из 10».
     public static string CountOf(int part, int all) => string.Format(CultureInfo.CurrentCulture, Strings.PlanCountOf, part, all);
 
+    /// «8 · норма 10»: what is taken against the norm of the day. «из» is only for done of all (D-567).
+    public static string WithNorm(int count, int norm) => string.Format(CultureInfo.CurrentCulture, Strings.DashDoneNorm, count, norm);
+
     /// A text of the small type, 12, in the line of the mockups.
     public static TextBlock Small(string text, string tone) => Lined(Widgets.Text(text, "TextSmall", tone, FontWeights.Normal));
 

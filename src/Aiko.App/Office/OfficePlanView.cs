@@ -162,7 +162,7 @@ sealed class OfficePlanView : OfficeView
     /// hairline from edge to edge under the row.
     private FrameworkElement Heads(PlanBoard board, IReadOnlyList<string> names)
     {
-        var row = ThreeColumns(board.Columns.Select(column => ColumnHead(board, column, names[column.Index])).ToList());
+        var row = ThreeColumns(Shown(board).Select(column => ColumnHead(board, column, names[column.Index])).ToList());
         row.Margin = new Thickness(Edge, 0, Edge, 0);
         var block = new DockPanel();
         var rule = new Rule();
@@ -205,7 +205,7 @@ sealed class OfficePlanView : OfficeView
     /// The rows of the three columns in one scroll, grouped by deck.
     private Grid Columns(PlanBoard board)
     {
-        var columns = board.Columns.Select(column => (FrameworkElement)ColumnRows(board, column)).ToList();
+        var columns = Shown(board).Select(column => (FrameworkElement)ColumnRows(board, column)).ToList();
         var grid = ThreeColumns(columns);
         grid.Margin = new Thickness(Edge, 10, Edge - FlatScroll, 16);
         return grid;
@@ -292,6 +292,9 @@ sealed class OfficePlanView : OfficeView
     }
 
     /// Three columns of one width with the gap between them, for the heads and for the rows.
+    /// The columns the screen draws: on Sunday an empty «later this week» is not one of them.
+    private static IEnumerable<PlanColumn> Shown(PlanBoard board) => board.Columns.Where(column => !OfficePlan.Hides(board.Scale, column, OfficeStore.Today));
+
     private static Grid ThreeColumns(IReadOnlyList<FrameworkElement> columns)
     {
         var grid = new Grid();

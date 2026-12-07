@@ -404,9 +404,9 @@ public enum Strings {
         "TerminalEditorHintPassing": ("Keys go to the menu of Claude Code · **Enter** or **Esc** ends it", "Клавиши уходят в меню Claude Code · **Enter** или **Esc** — закончить"),
         "TerminalEditorHintCompose": ("**Enter** into the line of Claude Code · **Shift+Enter** new line · **Esc** close", "**Enter** вставить в строку Claude Code · **Shift+Enter** новая строка · **Esc** закрыть"),
         "TerminalEditorHintShellText": ("**Enter** run · **Tab** path · **Shift+Enter** new line", "**Enter** выполнить · **Tab** путь · **Shift+Enter** новая строка"),
-        "TerminalEditorHintShellEmpty": ("Empty: **↑ ↓** history; **Enter**, **Esc**, **Tab** go to the terminal", "Пусто: **↑ ↓** история; **Enter**, **Esc**, **Tab** уходят в терминал"),
+        "TerminalEditorHintShellEmpty": ("The field is empty: **↑ ↓** history, other keys go straight to the terminal", "Поле пустое — **↑ ↓** история, остальные клавиши идут прямо в терминал"),
         "TerminalEditorHintText": ("**Enter** send · **Shift+Enter** new line · **Cmd+Shift+Space** voice", "**Enter** отправить · **Shift+Enter** новая строка · **Cmd+Shift+Space** голос"),
-        "TerminalEditorHintEmpty": ("Empty: **arrows**, **Enter**, **Esc**, **Shift+Tab** go to the terminal", "Пусто: **стрелки**, **Enter**, **Esc**, **Shift+Tab** уходят в терминал"),
+        "TerminalEditorHintEmpty": ("The field is empty: keys go straight to the terminal", "Поле пустое — клавиши идут прямо в терминал"),
         "TerminalEditorPicture": ("picture {0}", "картинка {0}"),
         "TerminalEditorPlaceholder": ("Type or say", "Напиши или скажи"),
         "TerminalSearchHint": ("Find a session", "Найти сессию"),
@@ -2105,13 +2105,13 @@ public enum Strings {
     /// **Enter** run · **Tab** path · **Shift+Enter** new line
     public static var terminalEditorHintShellText: String { Strings.get("TerminalEditorHintShellText") }
 
-    /// Empty: **↑ ↓** history; **Enter**, **Esc**, **Tab** go to the terminal
+    /// The field is empty: **↑ ↓** history, other keys go straight to the terminal
     public static var terminalEditorHintShellEmpty: String { Strings.get("TerminalEditorHintShellEmpty") }
 
     /// **Enter** send · **Shift+Enter** new line · **Cmd+Shift+Space** voice
     public static var terminalEditorHintText: String { Strings.get("TerminalEditorHintText") }
 
-    /// Empty: **arrows**, **Enter**, **Esc**, **Shift+Tab** go to the terminal
+    /// The field is empty: keys go straight to the terminal
     public static var terminalEditorHintEmpty: String { Strings.get("TerminalEditorHintEmpty") }
 
     /// picture {0}
