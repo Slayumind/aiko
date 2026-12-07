@@ -31,6 +31,10 @@ public sealed record DeckColumn(Horizon When, IReadOnlyList<DeckGroup> Groups, I
     /// The cards the column shows: the folded ones of shipped releases are not counted.
     public int Count => Groups.Sum(group => group.Cards.Count);
 
+    /// The cards of the column with the folded ones of shipped releases: the number of its head, the
+    /// same as the register of decks counts.
+    public int Total => Count + Shipped.Sum(shipped => shipped.Cards);
+
     /// The cards of the column that are done: in Today, the ones done today.
     public int Done => Groups.Sum(group => group.Cards.Count(card => card.Card.Done));
 

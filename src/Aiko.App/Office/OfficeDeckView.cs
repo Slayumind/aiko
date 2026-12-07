@@ -101,8 +101,14 @@ sealed partial class OfficeDeckView : OfficeView
             _root.Dispatcher.BeginInvoke(ShowRelease, DispatcherPriority.Loaded);
         };
         _root.Unloaded += (_, _) => Scene.PreviewKeyDown -= OnKey;
-        _scroll.ScrollChanged += (_, _) => _headScroll.ScrollToHorizontalOffset(_scroll.HorizontalOffset);
-        _scroll.SizeChanged += (_, _) => FitColumns();
+        _scroll.ScrollChanged += (_, e) =>
+        {
+            _headScroll.ScrollToHorizontalOffset(_scroll.HorizontalOffset);
+            if (e.ViewportWidthChange != 0)
+            {
+                FitColumns();
+            }
+        };
 
         // Opened on a card or a release (D-497, D-579): it is selected, in the panel, and the group
         // of a release comes into view.
@@ -234,7 +240,7 @@ sealed partial class OfficeDeckView : OfficeView
         var top = new DockPanel();
         var count = column.When == Horizon.Today && column.Count > 0
             ? PlanLook.CountOf(column.Done, column.Count)
-            : column.Count.ToString(CultureInfo.CurrentCulture);
+            : column.Total.ToString(CultureInfo.CurrentCulture);
         var number = PlanLook.Small(count, "Muted");
         DockPanel.SetDock(number, Dock.Right);
         top.Children.Add(number);

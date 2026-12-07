@@ -1,5 +1,5 @@
 {
-  "comment": "The register of decks and the deck screen (D-554). offices are as office.json writes them (a card without created or title gets a fixed one). register: per environment its decks in Office order as code, counts (the cards in each horizon of the row: today with the ones done today, tomorrow, week, later, done), the releases not shipped in roadmap order, shipped, now (the first of this month's roadmap column, a promise from a month that is over first; null without one), ticked and criteria of now, and the bar of now as [group, width, step]. summary: the count of decks of the register. board: one deck (D-588), its columns as the horizons of the row, groups ([release or null, [cards]]), the shipped releases folded in Done ([release, done cards]) and count; the cards of the whole deck, the releases not shipped and the shipped ones from the newest; signs and meta of cards, meta of groups. before: where a card dragged into a column of the board lands ([moved, column, let go before, lands above]); next: the card after one in its group of a column. lit: the cards that stay bright for a pick of the deck (card:n, release:n or null) and the decks of the register for a pick (environment:code or null; the same code in another environment is another deck); on: whether a pick is on the deck. keys: the keys of the keys lines; escape: [selected, on a deck, what Esc does]. lead: a description and its first sentence.",
+  "comment": "The register of decks and the deck screen (D-554). offices are as office.json writes them (a card without created or title gets a fixed one). register: per environment its decks in Office order as code, counts (the cards in each horizon of the row: today with the ones done today, tomorrow, week, later, done), the releases not shipped in roadmap order, shipped, now (the first of this month's roadmap column, a promise from a month that is over first; null without one), ticked and criteria of now, and the bar of now as [group, width, step]. summary: the count of decks of the register. board: one deck (D-588), its columns as the horizons of the row, groups ([release or null, [cards]]), the shipped releases folded in Done ([release, done cards]), count (the cards it shows) and total (with the folded ones, the number of its head); the cards of the whole deck, the releases not shipped and the shipped ones from the newest; signs and meta of cards, meta of groups. before: where a card dragged into a column of the board lands ([moved, column, let go before, lands above]); next: the card after one in its group of a column. lit: the cards that stay bright for a pick of the deck (card:n, release:n or null) and the decks of the register for a pick (environment:code or null; the same code in another environment is another deck); on: whether a pick is on the deck. keys: the keys of the keys lines; escape: [selected, on a deck, what Esc does]. lead: a description and its first sentence.",
   "today": "2026-12-07",
   "offices": [
     {
@@ -62,11 +62,11 @@
   "board": {
     "deck": "AIKO",
     "columns": [
-      { "when": "Today", "groups": [[10, [3]]], "shipped": [], "count": 1 },
-      { "when": "Tomorrow", "groups": [], "shipped": [], "count": 0 },
-      { "when": "Week", "groups": [[null, [5]]], "shipped": [], "count": 1 },
-      { "when": "Later", "groups": [[10, [1]], [11, [9]], [null, [2, 10]], [13, [8]]], "shipped": [], "count": 5 },
-      { "when": "Done", "groups": [[10, [4]]], "shipped": [[14, 0], [13, 2]], "count": 1 }
+      { "when": "Today", "groups": [[10, [3]]], "shipped": [], "count": 1, "total": 1 },
+      { "when": "Tomorrow", "groups": [], "shipped": [], "count": 0, "total": 0 },
+      { "when": "Week", "groups": [[null, [5]]], "shipped": [], "count": 1, "total": 1 },
+      { "when": "Later", "groups": [[10, [1]], [11, [9]], [null, [2, 10]], [13, [8]]], "shipped": [], "count": 5, "total": 5 },
+      { "when": "Done", "groups": [[10, [4]]], "shipped": [[14, 0], [13, 2]], "count": 1, "total": 3 }
     ],
     "total": 10,
     "releases": [12, 10, 11],

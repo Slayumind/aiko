@@ -74,6 +74,7 @@ public class OfficeDecksCaseTests
                 want.GetProperty("shipped").EnumerateArray().Select(s => (s[0].GetInt32(), s[1].GetInt32())),
                 column.Shipped.Select(s => (s.Release.Number, s.Cards)));
             Assert.Equal(want.GetProperty("count").GetInt32(), column.Count);
+            Assert.Equal(want.GetProperty("total").GetInt32(), column.Total);
         }
 
         Assert.Equal(expected.GetProperty("total").GetInt32(), board.Total);
