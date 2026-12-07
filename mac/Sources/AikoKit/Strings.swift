@@ -754,7 +754,7 @@ public enum Strings {
         "KeysHold": ("{0} {1}s", "{0} {1}с"),
         "KeysMore": ("{0} · {1} more", "{0} · ещё {1}"),
         "HoldStripCaption": ("Delete forever", "Удалить навсегда"),
-        "SignYourTurn": ("your move", "твой ход"),
+        "SignYourTurn": ("ready for more", "готов продолжить"),
         "SignAsksYou": ("asks you", "спрашивает тебя"),
         "SignNotAccepted": ("not accepted by the judge", "не принят судьёй"),
         "SignBlocked": ("blocked", "заблокирована"),
@@ -3128,7 +3128,7 @@ public enum Strings {
     /// Delete forever
     public static var holdStripCaption: String { Strings.get("HoldStripCaption") }
 
-    /// your move
+    /// ready for more
     public static var signYourTurn: String { Strings.get("SignYourTurn") }
 
     /// asks you
