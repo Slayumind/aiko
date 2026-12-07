@@ -101,7 +101,7 @@ sealed class OfficePlanView : OfficeView
 
     private void Build()
     {
-        var offices = Scene.Stores.Select(store => new PlanOffice(store.Environment.Name, store.Office)).ToList();
+        var offices = Scene.Stores.Select(store => new PlanOffice(store.Environment.Name, store.Office) { Sessions = Scene.SessionSign }).ToList();
         _day = OfficePlan.Board(offices, PlanScale.Day, OfficeStore.Today);
         _month = OfficePlan.Board(offices, PlanScale.Month, OfficeStore.Today);
     }

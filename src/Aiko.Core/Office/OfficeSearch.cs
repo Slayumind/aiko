@@ -18,8 +18,12 @@ public enum SearchGroup
 /// for a session the person has read.
 public sealed record SearchConversation(SearchHit Hit, StateSign? Sign);
 
-/// The Office and the archive of one environment, as the search reads them.
-public sealed record SearchOffice(string Environment, OfficeData Office, OfficeArchive Archive);
+/// The Office and the archive of one environment, as the search reads them. Sessions gives the
+/// sign of an open session by its id (OfficeSessions.SignOf), null without a window.
+public sealed record SearchOffice(string Environment, OfficeData Office, OfficeArchive Archive)
+{
+    public Func<string, StateSign?>? Sessions { get; init; }
+}
 
 /// What a found thing is: its group, its environment and its id, the number of a card or a release
 /// or the id of a conversation.
@@ -125,15 +129,16 @@ public static class SearchFinding
         Ordered(offices.SelectMany(source => source.Office.Releases
             .Select(release => (Release: release, Title: TextMatch.Parts(release.Name, wanted)))
             .Where(found => found.Title is not null || Has(found.Release.Goal, wanted))
-            .Select(found => (ReleaseItem(source.Environment, found.Release, found.Title), found.Title is not null))));
+            .Select(found => (ReleaseItem(source, found.Release, found.Title), found.Title is not null))));
 
-    private static SearchItem ReleaseItem(string environment, OfficeRelease release, IReadOnlyList<TextPart>? title)
+    /// A release has its criteria as «0/6» left of the name; with an open session, its sign too.
+    private static SearchItem ReleaseItem(SearchOffice source, OfficeRelease release, IReadOnlyList<TextPart>? title)
     {
         var ticked = release.Criteria.Count(criterion => criterion.Done);
         return new SearchItem(
-            new SearchKey(SearchGroup.Releases, environment, Id(release.Number)),
+            new SearchKey(SearchGroup.Releases, source.Environment, Id(release.Number)),
             title ?? Plain(release.Name),
-            null,
+            OfficeSessions.SignOf(source.Office, WorkKind.Release, release.Number, source.Sessions),
             string.Format(CultureInfo.InvariantCulture, "{0}/{1}", ticked, release.Criteria.Count),
             release.Deck,
             null,
@@ -162,7 +167,7 @@ public static class SearchFinding
         return new SearchItem(
             new SearchKey(group, source.Environment, Id(card.Number)),
             title ?? Plain(card.Title),
-            StateSigns.Of(card.Status == CardStatus.Done, blocked),
+            StateSigns.OfWork(card.Status == CardStatus.Done, blocked, group == SearchGroup.Cards ? OfficeSessions.SignOf(source.Office, WorkKind.Card, card.Number, source.Sessions) : null),
             null,
             card.Deck,
             null,

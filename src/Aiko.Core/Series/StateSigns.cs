@@ -111,7 +111,24 @@ public static class StateSigns
         _ => null,
     };
 
-    /// The sign of a card or a checklist item: done, blocked or open.
-    public static StateSign Of(bool done, bool blocked = false) =>
-        done ? StateSign.Done : blocked ? StateSign.Blocked : StateSign.Open;
+    /// The sign of a checklist item: done or open.
+    public static StateSign Of(bool done) => done ? StateSign.Done : StateSign.Open;
+
+    /// What an open session is doing, for the row of the card or release it works on. Unlike the
+    /// list of sessions it does not care whether the person has seen it: a card says that its
+    /// session waits for the person as long as it does. No terminal is a session asleep.
+    public static StateSign OfSession(TerminalActivity? activity, bool asks = false) => activity switch
+    {
+        null => StateSign.Asleep,
+        TerminalActivity.Working => StateSign.Working,
+        TerminalActivity.Waiting => asks ? StateSign.Question : StateSign.Permission,
+        TerminalActivity.Exited => StateSign.Stopped,
+        _ => StateSign.YourTurn,
+    };
+
+    /// The sign of a card or a release, the one place every screen takes it from: done stays
+    /// done; an open session puts its sign where [ ] or # stood; then blocked; then open.
+    /// Rows: spec/cases/series, "work".
+    public static StateSign OfWork(bool done, bool blocked, StateSign? session = null) =>
+        done ? StateSign.Done : session ?? (blocked ? StateSign.Blocked : StateSign.Open);
 }

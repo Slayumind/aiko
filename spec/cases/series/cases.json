@@ -1,5 +1,5 @@
 {
-  "about": "The shared parts of the screens of the series (DESIGN, «Направление экранов»). signs: the state signs of D-552 and D-571, their one character, the form of a row in brackets, their colour and whether the island and the tabs count them; rows: the sign of a session row by its state, null for none. steps: progress from 0 to 1 and its step of brightness, 0 to 4 (0, 25, 50, 75, 100 %, D-551); only a whole thing reaches the last step. counted: done of total and its step. bars: the divisions of one column, given as the group and progress of each item and the free places of the norm; past 24 divisions one division per group, as wide as its count, as bright as its mean progress; each block is [group or null for free, width, step]. hold: a hold of Enter or the mouse on a red pair, as events at seconds; progress is how full the strip is after the last event, confirmed whether the step was done (D-557).",
+  "about": "The shared parts of the screens of the series (DESIGN, «Направление экранов»). signs: the state signs of D-552 and D-571, their one character, the form of a row in brackets, their colour and whether the island and the tabs count them; rows: the sign of a session row by its state, null for none. steps: progress from 0 to 1 and its step of brightness, 0 to 4 (0, 25, 50, 75, 100 %, D-551); only a whole thing reaches the last step. counted: done of total and its step. bars: the divisions of one column, given as the group and progress of each item and the free places of the norm; past 24 divisions one division per group, as wide as its count, as bright as its mean progress; each block is [group or null for free, width, step]. hold: a hold of Enter or the mouse on a red pair, as events at seconds; progress is how full the strip is after the last event, confirmed whether the step was done (D-557). session: what an open session does as the row of its card or release shows it, [activity or null for no terminal, asks, sign]; whether the person saw it does not matter (D-578). work: the sign of a card or a release, [done, blocked, session sign or null, sign]: done stays done, a session sign comes before blocked and open.",
   "signs": [
     {
       "sign": "Working",
@@ -728,5 +728,92 @@
       "progress": 0.5,
       "confirmed": false
     }
+  ],
+  "session": [
+    [
+      null,
+      false,
+      "Asleep"
+    ],
+    [
+      "Working",
+      false,
+      "Working"
+    ],
+    [
+      "Waiting",
+      false,
+      "Permission"
+    ],
+    [
+      "Waiting",
+      true,
+      "Question"
+    ],
+    [
+      "Done",
+      false,
+      "YourTurn"
+    ],
+    [
+      "Idle",
+      false,
+      "YourTurn"
+    ],
+    [
+      "Exited",
+      false,
+      "Stopped"
+    ]
+  ],
+  "work": [
+    [
+      false,
+      false,
+      null,
+      "Open"
+    ],
+    [
+      true,
+      false,
+      null,
+      "Done"
+    ],
+    [
+      false,
+      true,
+      null,
+      "Blocked"
+    ],
+    [
+      true,
+      true,
+      null,
+      "Done"
+    ],
+    [
+      false,
+      false,
+      "Working",
+      "Working"
+    ],
+    [
+      false,
+      true,
+      "YourTurn",
+      "YourTurn"
+    ],
+    [
+      true,
+      false,
+      "Working",
+      "Done"
+    ],
+    [
+      false,
+      false,
+      "Asleep",
+      "Asleep"
+    ]
   ]
 }
