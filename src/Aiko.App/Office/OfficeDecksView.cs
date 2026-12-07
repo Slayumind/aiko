@@ -34,7 +34,7 @@ sealed class OfficeDecksView : OfficeView
     {
         Focusable = false,
         Style = OfficeParts.StyleOf("QuietScroll"),
-        VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+        VerticalScrollBarVisibility = ScrollBarVisibility.Visible,
         HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
     };
 

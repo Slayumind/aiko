@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
+using Aiko.Core;
 using Aiko.Core.Office;
 using static Aiko.App.Widgets;
 
@@ -55,7 +56,7 @@ sealed partial class OfficeDeckView
         Scene.Change(Store, office => OfficeCards.Add(office, Deck, title, OfficeStore.Now, OfficeActor.Owner));
     }
 
-    /// The field of the new card's title, with the room of a row around it.
+    /// The field of the new card's title with its quiet hint, and the room of a row around it.
     private FrameworkElement AddField()
     {
         var field = new TextBox { Text = _addText, MaxLength = 300 };
@@ -95,6 +96,16 @@ sealed partial class OfficeDeckView
             Keyboard.Focus(field);
             field.CaretIndex = field.Text.Length;
         };
-        return new Border { Margin = new Thickness(0, 8, 0, 3), Child = field };
+        var hint = PlanLook.Small(Strings.OfficeNewCard, "QuietText");
+        hint.IsHitTestVisible = false;
+        hint.VerticalAlignment = VerticalAlignment.Center;
+        hint.Margin = new Thickness(field.Padding.Left + 2, 0, 0, 0);
+        void ShowHint() => hint.Visibility = field.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+        field.TextChanged += (_, _) => ShowHint();
+        ShowHint();
+        var place = new Grid { Margin = new Thickness(0, 8, 0, 3) };
+        place.Children.Add(field);
+        place.Children.Add(hint);
+        return place;
     }
 }

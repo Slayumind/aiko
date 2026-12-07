@@ -93,7 +93,8 @@ static class OfficeSnapshot
     /// AIKO_TRY_PLAN_SCALE=month opens the Plan in the month scale; AIKO_TRY_PLAN_PICK selects on it
     /// «card:Aiko:592», «release:Work:64», «deck:SL» or «column:1». AIKO_TRY_DECKS_PICK=<code> selects
     /// a deck of the register, AIKO_TRY_DECK_PICK=card:<n> or release:<n> a card or a release of a
-    /// deck, AIKO_TRY_EDIT=1 opens the deck panel on a deck.
+    /// deck, AIKO_TRY_EDIT=1 opens the deck panel on a deck, AIKO_TRY_NEW_CARD=1 the field of a new
+    /// card.
     public static void OpenDoors()
     {
         OfficePlanView.TryScale = Environment.GetEnvironmentVariable("AIKO_TRY_PLAN_SCALE") is "month" or "Month" ? Aiko.Core.Office.PlanScale.Month : Aiko.Core.Office.PlanScale.Day;
@@ -103,6 +104,7 @@ static class OfficeSnapshot
         OfficeDecksView.TryPick = Environment.GetEnvironmentVariable("AIKO_TRY_DECKS_PICK");
         OfficeDeckView.TryPick = Environment.GetEnvironmentVariable("AIKO_TRY_DECK_PICK");
         OfficeDeckView.TryEdit = Environment.GetEnvironmentVariable("AIKO_TRY_EDIT") == "1";
+        OfficeDeckView.TryAdding = Environment.GetEnvironmentVariable("AIKO_TRY_NEW_CARD") == "1";
     }
 
     /// The scene of one or two Office folders at a page, as the window opens it. With the other

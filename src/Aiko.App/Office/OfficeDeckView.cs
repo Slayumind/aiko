@@ -35,7 +35,7 @@ sealed partial class OfficeDeckView : OfficeView
     {
         Focusable = false,
         Style = OfficeParts.StyleOf("QuietScroll"),
-        VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+        VerticalScrollBarVisibility = ScrollBarVisibility.Visible,
         HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
     };
 
@@ -86,13 +86,17 @@ sealed partial class OfficeDeckView : OfficeView
         {
             Edit();
         }
+
+        _adding = TryAdding;
     }
 
     /// For a picture of the checks: what is selected when the deck opens, as «card:592» or
-    /// «release:64», and the deck panel open on the deck.
+    /// «release:64», the deck panel open on the deck, and the field of a new card open.
     internal static string? TryPick { get; set; }
 
     internal static bool TryEdit { get; set; }
+
+    internal static bool TryAdding { get; set; }
 
     public string Deck { get; }
 
