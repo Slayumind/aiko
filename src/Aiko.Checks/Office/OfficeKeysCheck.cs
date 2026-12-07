@@ -92,8 +92,8 @@ static class OfficeKeysCheck
                 scene.Go(new OfficePlace(OfficePage.Plan));
                 await Task.Delay(500);
                 OfficePlanView.TryPick = null;
-                scene.Focus();
-                Press(Key.Enter);
+                Keyboard.ClearFocus();
+                Press(Key.Enter, window);
                 await Task.Delay(500);
                 Check($"Enter on a deck picked in the Plan opens it (now {scene.Place.Page} {scene.Place.Deck})", scene.Place.Page == OfficePage.Deck && scene.Place.Deck == deck);
             }
