@@ -94,6 +94,10 @@ abstract class OfficeView
     /// Draws the keys line of the screen again: the pairs of the page changed.
     protected abstract void DrawKeys();
 
+    /// A release asked for from the panel of a card: a screen that shows releases selects it in
+    /// place and answers true; the others let the scene open its deck.
+    public virtual bool SelectRelease(OfficeStore store, int number) => false;
+
     /// ↑ (−1) or ↓ (+1): the neighbour row of the screen is selected (D-585), from the screen or
     /// from the page in the panel. The search steps through its own rows; the register of decks
     /// has no card or release to step to.
@@ -370,8 +374,18 @@ sealed class OfficeScene : Border
     /// open on, and nothing happens.
     public void OpenCard(OfficeStore store, int number) => Go(PlaceOf(store.Office, store.Environment.Name, WorkKind.Card, number));
 
-    /// A release or a goal opens on its deck the same way.
-    public void OpenRelease(OfficeStore store, int number) => Go(PlaceOf(store.Office, store.Environment.Name, WorkKind.Release, number));
+    /// A release or a goal opens on its deck the same way, unless the screen shows it in place: the
+    /// Plan selects it in the month scale (D-586).
+    public void OpenRelease(OfficeStore store, int number)
+    {
+        if (_view?.SelectRelease(store, number) != true)
+        {
+            Go(PlaceOf(store.Office, store.Environment.Name, WorkKind.Release, number));
+        }
+    }
+
+    /// The scale the Plan was left in: it opens there again while the window lives (D-586).
+    public PlanScale PlanScale { get; set; } = OfficePlanView.TryScale;
 
     /// The Deck screen with a card or a release of an environment selected; the Plan when it has no
     /// deck.
