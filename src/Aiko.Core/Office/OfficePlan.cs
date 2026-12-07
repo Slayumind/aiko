@@ -117,6 +117,11 @@ public static class OfficePlan
         return new PlanBoard(scale, columns, decks, norm, loads);
     }
 
+    /// On Sunday the week is over: «later this week» stands only while it still holds a card. It is
+    /// the last column, so the numbers of the others stay as they are (D-567).
+    public static bool Hides(PlanScale scale, PlanColumn column, DateOnly today) =>
+        scale == PlanScale.Day && Days[column.Index] == FocusList.Week && today.DayOfWeek == DayOfWeek.Sunday && column.Count == 0;
+
     /// A row dragged into a column: a card goes to that day of focus, a release to that month,
     /// above the row before or at the end. The owner moves them.
     public static OfficeResult Move(OfficeData office, PlanScale scale, int number, int column, DateOnly today, int? before = null) =>

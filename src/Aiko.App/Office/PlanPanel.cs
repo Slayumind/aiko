@@ -46,12 +46,12 @@ sealed class PlanPanel(PlanLook look, IReadOnlyList<OfficeStore> stores, IReadOn
     {
         var date = today.ToDateTime(TimeOnly.MinValue).ToString(Strings.PlanDateFormat, OfficeLook.Culture);
         yield return PlanLook.Label(string.Format(CultureInfo.CurrentCulture, Strings.PlanTodayDate, date), first: true);
-        yield return PlanLook.Pair(Strings.PlanTaken, PlanLook.CountOf(board.Taken, board.Norm), board.Over);
+        yield return PlanLook.Pair(Strings.PlanTaken, PlanLook.WithNorm(board.Taken, board.Norm), board.Over);
         yield return PlanLook.Pair(Strings.PlanDone, board.Done.ToString(CultureInfo.CurrentCulture));
         yield return PlanLook.Pair(Strings.PlanFree, board.Free.ToString(CultureInfo.CurrentCulture));
         foreach (var load in board.Loads)
         {
-            yield return PlanLook.Pair(load.Environment, PlanLook.CountOf(load.Taken, load.Norm), load.Over);
+            yield return PlanLook.Pair(load.Environment, PlanLook.WithNorm(load.Taken, load.Norm), load.Over);
         }
 
         foreach (var line in DeckTable(board, Strings.PlanColumnToday, Strings.PlanColumnWeek))

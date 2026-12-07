@@ -156,6 +156,12 @@ public enum OfficePlan {
         return PlanBoard(scale: scale, columns: columns, decks: decks, norm: norm, loads: loads)
     }
 
+    /// On Sunday the week is over: «later this week» stands only while it still holds a card. It is
+    /// the last column, so the numbers of the others stay as they are (D-567).
+    public static func hides(_ scale: PlanScale, _ column: PlanColumn, _ today: DateOnly) -> Bool {
+        scale == .day && days[column.index] == .week && today.isoWeekday == 7 && column.count == 0
+    }
+
     /// A row dragged into a column: a card goes to that day of focus, a release to that month,
     /// above the row before or at the end. The owner moves them.
     public static func move(
