@@ -17,11 +17,12 @@ public class OfficeSessionSignTests
             { "number": 2, "deck": "AIKO", "status": "Done", "position": 2, "focus": { "list": "Today", "order": 1 } },
             { "number": 3, "deck": "AIKO", "status": "Todo", "position": 3, "focus": { "list": "Today", "order": 2 } }
           ],
-          "releases": [],
+          "releases": [{ "number": 7, "deck": "AIKO", "name": "Nori", "criteria": [{ "id": 1, "text": "a", "done": true }, { "id": 2, "text": "b" }] }],
           "sessions": [
             { "session": "live", "deck": "AIKO", "card": 1, "since": "2026-12-07T09:00:00+01:00" },
             { "session": "done", "deck": "AIKO", "card": 2, "since": "2026-12-07T09:00:00+01:00" },
-            { "session": "closed", "deck": "AIKO", "card": 3, "since": "2026-12-07T09:00:00+01:00" }
+            { "session": "closed", "deck": "AIKO", "card": 3, "since": "2026-12-07T09:00:00+01:00" },
+            { "session": "live", "deck": "AIKO", "release": 7, "since": "2026-12-07T09:00:00+01:00" }
           ]
         }
         """).RootElement);
@@ -47,5 +48,16 @@ public class OfficeSessionSignTests
 
         Assert.Equal(StateSign.YourTurn, withWindow.Find(new PlanKey("Aiko", 1))?.Sign);
         Assert.Equal(StateSign.Open, without.Find(new PlanKey("Aiko", 1))?.Sign);
+    }
+
+    /// A release in the search keeps «1/2» with the sign of its session beside it (D-583).
+    [Fact]
+    public void A_release_in_the_search_has_its_sign_and_its_count()
+    {
+        var found = SearchFinding.Find("nori", [new SearchOffice("Aiko", Office(), OfficeArchive.Empty) { Sessions = Signs }], []);
+        var release = Assert.Single(Assert.Single(found.Groups).Items);
+
+        Assert.Equal(StateSign.YourTurn, release.Sign);
+        Assert.Equal("1/2", release.Count);
     }
 }
