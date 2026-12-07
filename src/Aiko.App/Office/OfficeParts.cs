@@ -88,15 +88,6 @@ static class OfficeParts
         return head;
     }
 
-    /// A quiet line under the name of a column, in the type of a section label.
-    public static TextBlock HeadLine(string text, string tone = "QuietText")
-    {
-        var line = Widgets.Mono(text, tone);
-        line.Margin = new Thickness(0, 2, 0, 0);
-        line.TextTrimming = TextTrimming.CharacterEllipsis;
-        return line;
-    }
-
     /// The name of a release or a goal over its cards in a column, and their number on the right.
     public static DockPanel GroupHead(FrameworkElement title, int count)
     {
@@ -153,43 +144,6 @@ static class OfficeParts
         Widgets.LightOnHover(row);
         return row;
     }
-    /// Icon and text in two columns: 18 for the icon, 8 between, the text under each other.
-    public static Grid IconLines(FrameworkElement icon, params UIElement[] lines)
-    {
-        var grid = new Grid();
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(18) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        icon.HorizontalAlignment = HorizontalAlignment.Left;
-        grid.Children.Add(icon);
-        for (var i = 0; i < lines.Length; i++)
-        {
-            grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            if (lines[i] is FrameworkElement line)
-            {
-                line.Margin = new Thickness(8, line.Margin.Top, 0, 0);
-            }
-
-            Grid.SetColumn(lines[i], 1);
-            Grid.SetRow(lines[i], i);
-            grid.Children.Add(lines[i]);
-        }
-
-        return grid;
-    }
-
-    /// A menu of the window for a row.
-    public static ContextMenu Menu(params MenuItem[] items)
-    {
-        var menu = new ContextMenu { Style = (Style)Controls[typeof(ContextMenu)] };
-        menu.Resources[typeof(MenuItem)] = Controls[typeof(MenuItem)];
-        foreach (var item in items)
-        {
-            menu.Items.Add(item);
-        }
-
-        return menu;
-    }
-
     /// A row of a list that floats over the window (the repeat list of the mockup): "[x] text" with
     /// the mark in Positive for the chosen one and QuietText for the others (D-493), Raised under
     /// the mouse.

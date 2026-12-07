@@ -207,7 +207,7 @@ sealed class OfficeScene : Border
         _view = Place.Page switch
         {
             OfficePage.Deck => new OfficeDeckView(this, Place.Deck ?? "", Place.Release),
-            OfficePage.Plan => new OfficeTodayView(this),
+            OfficePage.Plan => new OfficePlanView(this),
             OfficePage.Dashboard => new OfficeDashboardView(this),
             OfficePage.Search => new OfficeArchiveView(this),
             _ => new OfficeDecksView(this),

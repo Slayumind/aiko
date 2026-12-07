@@ -1,0 +1,273 @@
+using System.Globalization;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using Aiko.Core;
+using Aiko.Core.Office;
+using Aiko.Core.Series;
+
+namespace Aiko.App;
+
+/// The small parts the Plan draws in its columns and in its panel, in the look of the series
+/// (DESIGN, «Направление экранов»): a deck with its icon in its colour, a row with its sign, a
+/// quiet label, a pair of a word and a value, a line of the table of decks.
+sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
+{
+    /// The column of signs: «[x]» in the small type.
+    public const double SignWidth = 22;
+
+    /// The column of signs of the lines of the panel: «16/20».
+    public const double LineSignWidth = 40;
+
+    /// The room between the sign and the text of a row.
+    public const double SignGap = 6;
+
+    /// The room between a deck icon and its name.
+    public const double IconGap = 8;
+
+    /// The deck of a code in any environment: a code is one deck in the whole Office (D-529).
+    public OfficeDeck? Deck(string code) =>
+        code.Length == 0 ? null : stores.Select(store => store.Office.FindDeck(code)).FirstOrDefault(deck => deck is not null);
+
+    /// The name of a deck; the cards without a deck are «Другое».
+    public string DeckName(string code) => code.Length == 0 ? Strings.PlanOther : Deck(code)?.Name ?? code;
+
+    /// The icon of a deck in its colour; «Другое» has the box in Muted.
+    public FrameworkElement DeckIcon(string code)
+    {
+        var icon = Deck(code) is { } deck ? OfficeLook.DeckIcon(deck, GlyphSize.Small) : Glyph.Draw("box", GlyphSize.Small, "Muted");
+        icon.Margin = new Thickness(0, 0, IconGap, 0);
+        return icon;
+    }
+
+    /// The head of a deck group: its icon, its name and its count on the right. Selected, the name
+    /// is in brackets and ink.
+    public FrameworkElement DeckHead(string code, int count, bool selected, Action click)
+    {
+        var row = new DockPanel { Background = Brushes.Transparent, Cursor = Cursors.Hand, Margin = new Thickness(0, 8, 0, 3) };
+        var number = Small(count.ToString(CultureInfo.CurrentCulture), "QuietText");
+        number.Margin = new Thickness(8, 0, 0, 0);
+        DockPanel.SetDock(number, Dock.Right);
+        row.Children.Add(number);
+        var icon = DeckIcon(code);
+        DockPanel.SetDock(icon, Dock.Left);
+        row.Children.Add(icon);
+        var name = Small(BracketChoice.Bracketed(DeckName(code), selected), selected ? "Ink" : "Muted");
+        name.TextTrimming = TextTrimming.CharacterEllipsis;
+        row.Children.Add(name);
+        if (!selected)
+        {
+            Brighten(row, name, "Muted");
+        }
+
+        OnClick(row, click);
+        return row;
+    }
+
+    /// A row of a column: the sign, the title that wraps and the meta on the right. Dim rows fade
+    /// to BarTrack; under the mouse a title grows one step brighter.
+    public static Grid Row(PlanRow row, string? meta, bool lit, bool selected)
+    {
+        var grid = new Grid { Background = Brushes.Transparent, Cursor = Cursors.Hand, Margin = new Thickness(0, 2, 0, 2) };
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(SignWidth + SignGap) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+        if (row.Sign is { } sign)
+        {
+            var mark = Lined(SignMark.Create(sign));
+            mark.HorizontalAlignment = HorizontalAlignment.Left;
+            mark.VerticalAlignment = VerticalAlignment.Top;
+            if (!lit)
+            {
+                mark.Foreground = Tokens.Brush("BarTrack");
+            }
+
+            grid.Children.Add(mark);
+        }
+
+        var tone = !lit ? "BarTrack" : selected ? "Ink" : row.Done ? "QuietText" : "Muted";
+        var title = Small(row.Title, tone);
+        title.TextWrapping = TextWrapping.Wrap;
+        title.VerticalAlignment = VerticalAlignment.Top;
+        Grid.SetColumn(title, 1);
+        grid.Children.Add(title);
+        if (!selected)
+        {
+            Brighten(grid, title, tone, lit ? "Ink" : "Muted");
+        }
+
+        if (meta is not null)
+        {
+            var right = Small(meta, lit ? "QuietText" : "BarTrack");
+            right.VerticalAlignment = VerticalAlignment.Top;
+            right.Margin = new Thickness(SignGap, 0, 0, 0);
+            Grid.SetColumn(right, 2);
+            grid.Children.Add(right);
+        }
+
+        grid.ToolTip = row.Title;
+        return grid;
+    }
+
+    /// The meta of a row: nothing for a card, «N/M» of the criteria of a release, «цель · N/M» of a
+    /// goal.
+    public static string? Meta(PlanRow row, PlanScale scale)
+    {
+        if (scale == PlanScale.Day)
+        {
+            return null;
+        }
+
+        var count = Ratio(row);
+        return row.Goal ? string.Format(CultureInfo.CurrentCulture, Strings.PlanGoalMeta, count) : count;
+    }
+
+    /// «13/28».
+    public static string Ratio(PlanRow row) => string.Format(CultureInfo.InvariantCulture, "{0}/{1}", row.Ticked, row.Total);
+
+    /// «7 из 10».
+    public static string CountOf(int part, int all) => string.Format(CultureInfo.CurrentCulture, Strings.PlanCountOf, part, all);
+
+    /// A text of the small type, 12, in the line of the mockups.
+    public static TextBlock Small(string text, string tone) => Lined(Widgets.Text(text, "TextSmall", tone, FontWeights.Normal));
+
+    /// A text of the body type, 13: the words of the panel.
+    public static TextBlock Body(string text, string tone) => Lined(Widgets.Text(text, "TextBody", tone, FontWeights.Normal));
+
+    /// The line of the mockups, 1.45 of the text, so wrapped titles and lists breathe as there.
+    public static TextBlock Lined(TextBlock text)
+    {
+        text.LineHeight = Math.Round(text.FontSize * LineShare);
+        text.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
+        return text;
+    }
+
+    private const double LineShare = 1.45;
+
+    /// A quiet label of the panel, such as «Критерии», with the step above it.
+    public static TextBlock Label(string text, bool first = false)
+    {
+        var label = Body(text, "QuietText");
+        label.Margin = new Thickness(0, first ? 0 : 12, 0, 0);
+        label.TextWrapping = TextWrapping.Wrap;
+        return label;
+    }
+
+    /// A word and its value in ink, as «Взято 10 из 10»; over the norm, in the colour of waiting.
+    public static FrameworkElement Pair(string word, string value, bool over = false)
+    {
+        var grid = new Grid();
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(82) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        grid.Children.Add(Body(word, "QuietText"));
+        var text = Body(value, over ? "Caution" : "Ink");
+        Grid.SetColumn(text, 1);
+        grid.Children.Add(text);
+        return grid;
+    }
+
+    /// A line of the table of decks: the name with its icon, and two numbers on the right. The head
+    /// of the table is quiet and does not click.
+    public FrameworkElement TableLine(string? code, string name, string first, string all, Action? click)
+    {
+        var head = click is null;
+        var grid = new Grid { Background = Brushes.Transparent, Margin = new Thickness(0, 6, 0, 2) };
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(60) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(52) });
+        var left = new DockPanel();
+        if (code is not null)
+        {
+            var icon = DeckIcon(code);
+            icon.Margin = new Thickness(0, 0, SignGap, 0);
+            DockPanel.SetDock(icon, Dock.Left);
+            left.Children.Add(icon);
+        }
+
+        var label = Small(name, head ? "QuietText" : "Muted");
+        label.TextTrimming = TextTrimming.CharacterEllipsis;
+        left.Children.Add(label);
+        grid.Children.Add(left);
+        AddNumber(grid, first, 1, head);
+        AddNumber(grid, all, 2, head);
+        if (click is not null)
+        {
+            grid.Cursor = Cursors.Hand;
+            Brighten(grid, label, "Muted");
+            OnClick(grid, click);
+        }
+
+        return grid;
+    }
+
+    /// A line of a list in the panel: the sign or the count of the criteria in its column, the title
+    /// muted and ink under the mouse.
+    public static FrameworkElement Line(string sign, string signTone, string title, Action? click)
+    {
+        var grid = new Grid { Background = Brushes.Transparent };
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(LineSignWidth + SignGap) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        var mark = Small(sign, signTone);
+        mark.Width = LineSignWidth;
+        mark.TextAlignment = TextAlignment.Center;
+        mark.VerticalAlignment = VerticalAlignment.Top;
+        grid.Children.Add(mark);
+        var text = Small(title, "Muted");
+        text.TextWrapping = TextWrapping.Wrap;
+        Grid.SetColumn(text, 1);
+        grid.Children.Add(text);
+        if (click is not null)
+        {
+            grid.Cursor = Cursors.Hand;
+            Brighten(grid, text, "Muted");
+            OnClick(grid, click);
+        }
+
+        return grid;
+    }
+
+    /// An item of a checklist or of the criteria: the sign and the text in ink.
+    public static FrameworkElement Item(bool done, string text)
+    {
+        var grid = new Grid();
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(SignWidth + SignGap) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        var mark = Lined(SignMark.Create(done ? StateSign.Done : StateSign.Open));
+        mark.HorizontalAlignment = HorizontalAlignment.Left;
+        mark.VerticalAlignment = VerticalAlignment.Top;
+        grid.Children.Add(mark);
+        var words = Small(text, "Ink");
+        words.TextWrapping = TextWrapping.Wrap;
+        Grid.SetColumn(words, 1);
+        grid.Children.Add(words);
+        return grid;
+    }
+
+    /// A click on an element: the mouse went up on it.
+    public static void OnClick(UIElement element, Action click)
+    {
+        element.MouseLeftButtonUp += (_, e) =>
+        {
+            e.Handled = true;
+            click();
+        };
+    }
+
+    private static void AddNumber(Grid grid, string text, int column, bool head)
+    {
+        var number = Small(text, head ? "QuietText" : "Ink");
+        number.HorizontalAlignment = HorizontalAlignment.Right;
+        Grid.SetColumn(number, column);
+        grid.Children.Add(number);
+    }
+
+    /// The text grows one step brighter while the mouse is over the element, with the one fade.
+    private static void Brighten(UIElement over, TextBlock text, string tone, string hover = "Ink")
+    {
+        var ink = new SolidColorBrush(((SolidColorBrush)Tokens.Brush(tone)).Color);
+        text.Foreground = ink;
+        Widgets.FadeOnHover(over, ink, tone, hover);
+    }
+}

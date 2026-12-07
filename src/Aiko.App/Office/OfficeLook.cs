@@ -270,41 +270,4 @@ static class OfficeLook
             return finalSize;
         }
     }
-
-    /// "Moved from October" in caution: a promise from a month that is over, or a release the owner
-    /// moved. The tip holds every move.
-    public static FrameworkElement? Moved(OfficeRelease release, DateOnly today)
-    {
-        var from = OfficeReleases.IsOverdue(release, today) ? release.Month : release.Moves.LastOrDefault()?.From;
-        if (from is null)
-        {
-            return null;
-        }
-
-        var line = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 2, 0, 0) };
-        var mark = Glyph.Draw("pending", GlyphSize.Small, "Caution");
-        mark.Margin = new Thickness(0, 0, 5, 0);
-        line.Children.Add(mark);
-        line.Children.Add(Mono(string.Format(OfficeLook.Culture, Strings.OfficeMovedFrom, MonthName(from, genitive: true)), "Caution"));
-        if (release.Moves.Count > 0)
-        {
-            line.ToolTip = string.Join("\n", release.Moves.Select(move => move.To is { } to
-                ? string.Format(OfficeLook.Culture, Strings.OfficeMove, MonthName(move.From, genitive: true), MonthName(to, genitive: false), move.On.ToDateTime(TimeOnly.MinValue))
-                : string.Format(OfficeLook.Culture, Strings.OfficeMoveLater, MonthName(move.From, genitive: true), move.On.ToDateTime(TimeOnly.MinValue))));
-        }
-
-        return line;
-    }
-
-    /// The name of a month of the roadmap ("2026-10"): "октября" after "с", "ноябрь" after "на".
-    public static string MonthName(string month, bool genitive)
-    {
-        if (!DateOnly.TryParseExact(month + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
-        {
-            return month;
-        }
-
-        var names = OfficeLook.Culture.DateTimeFormat;
-        return (genitive ? names.MonthGenitiveNames : names.MonthNames)[date.Month - 1];
-    }
 }

@@ -197,7 +197,7 @@ public class OfficeRuleCaseTests
         _ => actual is { } same && same.ValueKind == expected.ValueKind && same.ToString() == expected.ToString(),
     };
 
-    private static OfficeData ReadOffice(JsonElement office)
+    internal static OfficeData ReadOffice(JsonElement office)
     {
         var read = OfficeFile.ReadOffice(WithCardDefaults(office).ToJsonString());
         Assert.False(read.Spoiled);
