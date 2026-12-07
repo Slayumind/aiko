@@ -92,11 +92,16 @@ public static class OfficeSessions
     /// The open session that works on a card or a release, the one place that answers it for every
     /// screen: Ctrl+Enter goes to it in place of starting a second one, and its sign stands on the
     /// row. A card has the session that holds it now (D-509); a release has the first of its open
-    /// sessions. isOpen leaves out the links of sessions that are no longer open. Cases:
-    /// spec/cases/office-sessions, "holder".
+    /// sessions, also one linked to a card of it only, as the office_session_link tool links. isOpen
+    /// leaves out the links of sessions that are no longer open. Cases: spec/cases/office-sessions,
+    /// "holder".
     public static SessionLink? Holder(OfficeData office, WorkKind kind, int number, Func<string, bool> isOpen) => kind == WorkKind.Card
         ? office.Sessions.FirstOrDefault(s => s.Card == number && isOpen(s.Session))
-        : office.Sessions.Where(s => s.Release == number && isOpen(s.Session)).OrderBy(s => s.Since).FirstOrDefault();
+        : office.Sessions.Where(s => OnRelease(office, s, number) && isOpen(s.Session)).OrderBy(s => s.Since).FirstOrDefault();
+
+    /// Whether a link works on a release: named in the link, or through the card it holds.
+    private static bool OnRelease(OfficeData office, SessionLink link, int release) =>
+        link.Release == release || (link.Card is { } card && office.FindCard(card)?.Release == release);
 
     /// The next card of a release for the agent: first the ones in focus, then in the order of the
     /// columns, and never one another session works on (D-497). Skip leaves out one card: on "take
