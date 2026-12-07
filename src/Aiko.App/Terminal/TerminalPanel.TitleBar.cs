@@ -363,32 +363,7 @@ sealed partial class TerminalPanel
     // ---- the list of a narrow window ----
 
     /// The column of sessions grows or shrinks to its new width; the terminal follows its edge.
-    private void SlideList(double width)
-    {
-        // The window is drawn again on every event: only a new width starts the slide.
-        if (width == _listTarget && !double.IsNaN(_list.Width))
-        {
-            return;
-        }
-
-        _listTarget = width;
-        _list.ClipToBounds = true;
-        var from = double.IsNaN(_list.Width) ? width : _list.ActualWidth;
-        if (from == width || !Motion.IsOn || !IsLoaded)
-        {
-            _list.BeginAnimation(WidthProperty, null);
-            _list.Width = width;
-            return;
-        }
-
-        var slide = new System.Windows.Media.Animation.DoubleAnimation(from, width, Motion.Settle) { EasingFunction = Motion.Standard };
-        slide.Completed += (_, _) =>
-        {
-            _list.BeginAnimation(WidthProperty, null);
-            _list.Width = width;
-        };
-        _list.BeginAnimation(WidthProperty, slide);
-    }
+    private void SlideList(double width) => _listSlide.To(width);
 
     /// The gear of the project's icon set, at 16 with the line of the window, as the search and the
     /// sections beside it (D-512, mock-dash).

@@ -30,7 +30,7 @@ sealed class OfficeDashboardView : OfficeView
     private const double MonthDivision = 30;
 
     private readonly Grid _root = new() { Background = Tokens.Brush("Background") };
-    private readonly StageSplit _split = new();
+    private readonly StageSplit _split;
     private readonly KeysLine _keys = new();
     private readonly PlanLook _look;
 
@@ -44,6 +44,8 @@ sealed class OfficeDashboardView : OfficeView
     public OfficeDashboardView(OfficeScene scene)
         : base(scene)
     {
+        _split = new StageSplit(Pane.Dashboard, scene.Panes);
+        _split.FoldChanged += Refresh;
         _look = new PlanLook(Scene.Stores);
         var screen = new DockPanel { LastChildFill = true };
         DockPanel.SetDock(_keys, Dock.Bottom);
@@ -64,6 +66,8 @@ sealed class OfficeDashboardView : OfficeView
     internal static string? TryPick { get; set; }
 
     public override FrameworkElement Root => _root;
+
+    public override StageSplit Split => _split;
 
     private IReadOnlyList<DashOffice> Offices =>
         [.. Scene.Stores.Select(store => new DashOffice(store.Environment.Name, store.Office, store.Archive))];
@@ -112,7 +116,7 @@ sealed class OfficeDashboardView : OfficeView
         var limits = Scene.Stores.Select(store => DashWaiting.Limit(store.Environment.Name, Scene.Live.Limits(store.Environment.Name), now)).ToList();
         var panel = new DashPanel(_look, offices, Select, OpenWaiting);
         _split.Panel = panel.Show(_board, _pick, OfficeDashboard.Today(offices, _scale, now), limits, _waiting, now);
-        _keys.Show([.. DashSelection.Keys(_board).Select(pair => new KeyAction(pair, KeyRun(pair.Key)))]);
+        _keys.Show(_split.Keys(DashSelection.Keys(_board), pair => new KeyAction(pair, KeyRun(pair.Key))));
     }
 
     /// «Сделано за 7 дней · 46 карточек · 30 ноября — 6 декабря» or «Выпущено за 90 дней · 16

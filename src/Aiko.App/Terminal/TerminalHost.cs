@@ -20,6 +20,7 @@ sealed partial class TerminalHost
     private readonly Func<string, LimitSnapshot?> _limitsOf;
     private readonly Func<CardModel> _cardOf;
     private readonly TerminalPanel _panel = new();
+    private readonly PaneMemory _panes;
     private readonly TerminalWindow _window;
     private readonly Dictionary<string, TerminalSurface> _terminals = [];
 
@@ -74,6 +75,21 @@ sealed partial class TerminalHost
         _limitsOf = limitsOf;
         _cardOf = cardOf;
         _model = TerminalWindowModel.Opened(sessions, [.. settings.Environments.Select(environment => environment.Name)]);
+
+        // The widths of the side panels go to terminal.json as the line is let go (D-560).
+        _panes = new PaneMemory(pane => _sessions.PaneWidth(pane), (pane, width) =>
+        {
+            _sessions = _sessions.WithPane(pane, width);
+            Save();
+        });
+        _panel.Panes = _panes;
+        _panel.ListFoldAsked += () =>
+        {
+            if (!_model.ListFolded)
+            {
+                Change(_model.ToggledList());
+            }
+        };
 
         _window = new TerminalWindow(_panel, WindowPlace.Fit(sessions.Window, WorkAreas.All()));
         Button = new TaskbarButton(_window, iconRows);

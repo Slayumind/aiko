@@ -130,10 +130,17 @@ sealed partial class TerminalHost
     }
 
     /// Ctrl+B: the list folds away or comes back. A narrow window has no column for the list, so
-    /// there Ctrl+B opens it under the tab of its environment, or closes it.
+    /// there Ctrl+B opens it under the tab of its environment, or closes it. On a screen of the
+    /// Office it folds the panel on the right of the screen (D-560).
     private void ToggleList()
     {
-        if (_officeScene is not null || SettingsOpen || _panel.ToggleListUnderTab())
+        if (_officeScene is { } scene)
+        {
+            scene.TogglePanel();
+            return;
+        }
+
+        if (SettingsOpen || _panel.ToggleListUnderTab())
         {
             return;
         }

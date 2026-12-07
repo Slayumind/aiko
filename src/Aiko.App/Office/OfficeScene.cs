@@ -55,6 +55,9 @@ abstract class OfficeView
 
     /// Draws the screen again from the store. Keeps the scroll and what is selected when it can.
     public abstract void Refresh();
+
+    /// The picture and the panel on the right of the screen, whose panel Ctrl+B folds (D-560).
+    public abstract StageSplit Split { get; }
 }
 
 /// The Office inside the terminal window, on the place of the list and the terminal, as the
@@ -78,7 +81,7 @@ sealed class OfficeScene : Border
     {
     }
 
-    public OfficeScene(IReadOnlyList<OfficeStore> stores, OfficePlace? place = null, OfficeLive? live = null)
+    public OfficeScene(IReadOnlyList<OfficeStore> stores, OfficePlace? place = null, OfficeLive? live = null, PaneMemory? panes = null)
     {
         if (stores.Count == 0)
         {
@@ -87,6 +90,7 @@ sealed class OfficeScene : Border
 
         Stores = stores;
         Live = live ?? OfficeLive.None;
+        Panes = panes ?? new PaneMemory();
         Background = Tokens.Brush("Background");
         Focusable = true;
         FocusVisualStyle = null;
@@ -127,6 +131,12 @@ sealed class OfficeScene : Border
 
     /// The limits and the sessions of the window, for the dashboard.
     public OfficeLive Live { get; }
+
+    /// The widths of the panels on the right of the screens and which are folded (D-560).
+    public PaneMemory Panes { get; }
+
+    /// Ctrl+B: the panel on the right of the screen folds away or comes back.
+    public void TogglePanel() => _view?.Split.ToggleFold();
 
     /// The sessions of the window changed: the dashboard says again who waits.
     public void SessionsChanged() => (_view as OfficeDashboardView)?.SessionsChanged();

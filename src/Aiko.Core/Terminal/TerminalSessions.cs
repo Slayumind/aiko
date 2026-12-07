@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using Aiko.Core.Series;
 
 namespace Aiko.Core.Terminal;
 
@@ -50,6 +51,10 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
 
     /// Where the window stood when it was closed. Null until it was closed once.
     public WindowPlace? Window { get; init; }
+
+    /// The widths the person gave the side panels by a drag of their lines, by the key of the
+    /// panel (PaneWidths.Key). A panel that is not here has its default width (D-560).
+    public IReadOnlyDictionary<string, double> Panes { get; init; } = new Dictionary<string, double>();
 
     /// The number of the shape of the file. A newer Aiko that changes the shape writes a higher one.
     public const int SchemaVersion = 1;
@@ -246,6 +251,22 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
     public TerminalSessions Placed(WindowPlace place) =>
         Whole(place) is { } whole ? this with { Window = whole } : this;
 
+    /// The width the person gave a side panel, or null when it keeps its default.
+    public double? PaneWidth(Pane pane) => Panes.TryGetValue(PaneWidths.Key(pane), out var width) ? width : null;
+
+    /// A side panel was dragged to this width. It is kept in whole units; a width that is not a
+    /// width at all changes nothing.
+    public TerminalSessions WithPane(Pane pane, double width)
+    {
+        if (!double.IsFinite(width) || width <= 0)
+        {
+            return this;
+        }
+
+        var panes = new Dictionary<string, double>(Panes) { [PaneWidths.Key(pane)] = Round(width) };
+        return this with { Panes = panes };
+    }
+
     /// The person dragged a session to another place in its folder: it now stands just before the
     /// session "before", or last in the folder when "before" is null (D-400). Only the sessions of
     /// that folder trade places, in the places they had in the list, so the order of the folders
@@ -320,6 +341,7 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
             return new TerminalSessions(sessions, sessions.Any(session => session.Id == last && !session.Closed) ? last : null)
             {
                 Window = root.TryGetProperty("window", out var window) ? PlaceIn(window) : null,
+                Panes = root.TryGetProperty("panes", out var panes) ? PanesIn(panes) : new Dictionary<string, double>(),
                 Kept = kept,
             };
         }
@@ -383,6 +405,16 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
                 writer.WriteBoolean("maximized", window.Maximized);
                 writer.WriteEndObject();
             }
+            if (Panes.Count > 0)
+            {
+                writer.WriteStartObject("panes");
+                foreach (var (key, width) in Panes.OrderBy(pane => pane.Key, StringComparer.Ordinal))
+                {
+                    writer.WriteNumber(key, (long)width);
+                }
+
+                writer.WriteEndObject();
+            }
             writer.WriteEndObject();
         }
 
@@ -438,6 +470,27 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
         return Number("left") is { } left && Number("top") is { } top && Number("width") is { } width && Number("height") is { } height
             ? Whole(new WindowPlace(left, top, width, height, Flag(node, "maximized")))
             : null;
+    }
+
+    /// Only the panels this version knows, each with a width above zero; the rest is dropped.
+    private static Dictionary<string, double> PanesIn(JsonElement node)
+    {
+        var panes = new Dictionary<string, double>();
+        if (node.ValueKind != JsonValueKind.Object)
+        {
+            return panes;
+        }
+
+        foreach (var pane in Enum.GetValues<Pane>())
+        {
+            var key = PaneWidths.Key(pane);
+            if (node.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.Number && value.TryGetDouble(out var width) && double.IsFinite(width) && width > 0)
+            {
+                panes[key] = Round(width);
+            }
+        }
+
+        return panes;
     }
 
     private static WindowPlace? Whole(WindowPlace place)

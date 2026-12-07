@@ -30,7 +30,7 @@ sealed class OfficeDecksView : OfficeView
     private const double RowsRight = 8;
 
     private readonly Grid _root = new() { Background = Tokens.Brush("Background") };
-    private readonly StageSplit _split = new();
+    private readonly StageSplit _split;
     private readonly KeysLine _keys = new();
     private readonly DeckPanelLayer _layer;
     private readonly PlanLook _look;
@@ -50,6 +50,8 @@ sealed class OfficeDecksView : OfficeView
     public OfficeDecksView(OfficeScene scene)
         : base(scene)
     {
+        _split = new StageSplit(Pane.Decks, scene.Panes);
+        _split.FoldChanged += Refresh;
         _look = new PlanLook(Scene.Stores);
         var screen = new DockPanel { LastChildFill = true };
         DockPanel.SetDock(_keys, Dock.Bottom);
@@ -72,6 +74,8 @@ sealed class OfficeDecksView : OfficeView
     internal static bool TryNewDeck { get; set; }
 
     public override FrameworkElement Root => _root;
+
+    public override StageSplit Split => _split;
 
     public override void Refresh()
     {
@@ -115,7 +119,7 @@ sealed class OfficeDecksView : OfficeView
         };
         _split.Stage = stage;
         _split.Panel = new DecksPanel(_look).Register(_register, _pick, Scene.Stores.Count > 1);
-        _keys.Show([.. DeckSelection.RegisterKeys(_pick is not null).Select(pair => new KeyAction(pair, KeyRun(pair.Key)))]);
+        _keys.Show(_split.Keys(DeckSelection.RegisterKeys(_pick is not null), pair => new KeyAction(pair, KeyRun(pair.Key))));
         _scroll.ScrollToVerticalOffset(offset);
     }
 

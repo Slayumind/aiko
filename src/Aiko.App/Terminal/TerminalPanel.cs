@@ -6,6 +6,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using Aiko.Core;
+using Aiko.Core.Series;
 using Aiko.Core.Terminal;
 using static Aiko.App.Widgets;
 
@@ -25,15 +26,15 @@ sealed partial class TerminalPanel : UserControl
     /// What opens from a tab, the card of limits and the list of a narrow window, stands on the
     /// line under the bar with no gap (D-541); the rest is room for its shadow.
     private static readonly Thickness UnderBar = new(0, 0, 12, 12);
-    private const double ListWidth = 252;
 
     /// The title bar has the ground of the window.
     private readonly Grid _bar = new() { Height = BarHeight, Background = Tokens.Brush("Background") };
     private readonly TerminalTabs _tabs = new();
     private readonly StackPanel _right = new() { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
     private readonly ColumnDefinition _listColumn = new() { Width = GridLength.Auto };
-    private double _listTarget = double.NaN;
     private readonly DockPanel _list = new();
+    private readonly SlidingWidth _listSlide;
+    private readonly PaneDivider _listDivider;
     private readonly StackPanel _rows = new();
 
     /// The rows with a layer over them for the line of a drag (D-400).
@@ -123,6 +124,23 @@ sealed partial class TerminalPanel : UserControl
 
     public TerminalPanel()
     {
+        _listSlide = new SlidingWidth(_list);
+        _listDivider = new PaneDivider(panelOnRight: false) { StartWidth = () => _list.ActualWidth };
+        _listDivider.Dragging += width => DragList(width, dropped: false);
+        _listDivider.Dropped += width => DragList(width, dropped: true);
+        _listDivider.Reset += () =>
+        {
+            Panes.Save(Pane.Sessions, PaneWidths.Default(Pane.Sessions));
+            ShowListWidth();
+        };
+        SizeChanged += (_, e) =>
+        {
+            if (e.WidthChanged)
+            {
+                ShowListWidth();
+            }
+        };
+
         _drag = new RowDrag(_rows);
         _drag.Moved += (id, before) => RowMoved?.Invoke(id, before);
 
@@ -197,6 +215,7 @@ sealed partial class TerminalPanel : UserControl
         listSide.Children.Add(_list);
         listSide.Children.Add(new Rule { Orientation = Orientation.Vertical, HorizontalAlignment = HorizontalAlignment.Right });
         _columns.Children.Add(listSide);
+        listSide.Children.Add(_listDivider);
         Grid.SetColumn(_main, 1);
         _columns.Children.Add(_main);
         DockPanel.SetDock(_sessionKeys, Dock.Bottom);

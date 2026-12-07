@@ -137,7 +137,7 @@ sealed partial class TerminalHost
             return null;
         }
 
-        var scene = new OfficeScene(stores, place, new OfficeLive(_limitsOf, LiveSessions, OpenFromOffice));
+        var scene = new OfficeScene(stores, place, new OfficeLive(_limitsOf, LiveSessions, OpenFromOffice), _panes);
         scene.CardAsked += (store, number) => OfficeWindow.OpenCard(scene, store, number, _window);
         scene.SessionAsked += StartForCard;
         scene.ReleaseAsked += (store, number) => OfficeWindow.OpenRelease(scene, store, number, _window);

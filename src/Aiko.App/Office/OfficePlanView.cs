@@ -25,7 +25,7 @@ sealed class OfficePlanView : OfficeView
     private const double Edge = 24;
 
     private readonly Grid _root = new() { Background = Tokens.Brush("Background") };
-    private readonly StageSplit _split = new();
+    private readonly StageSplit _split;
     private readonly KeysLine _keys = new();
     private readonly ColumnDrag _drag;
     private readonly PlanLook _look;
@@ -48,6 +48,8 @@ sealed class OfficePlanView : OfficeView
     public OfficePlanView(OfficeScene scene)
         : base(scene)
     {
+        _split = new StageSplit(Pane.Plan, scene.Panes);
+        _split.FoldChanged += Refresh;
         _look = new PlanLook(Scene.Stores);
         var screen = new DockPanel { LastChildFill = true };
         DockPanel.SetDock(_keys, Dock.Bottom);
@@ -75,6 +77,8 @@ sealed class OfficePlanView : OfficeView
     internal static string? TryPick { get; set; }
 
     public override FrameworkElement Root => _root;
+
+    public override StageSplit Split => _split;
 
     private PlanBoard Board => _scale == PlanScale.Day ? _day : _month;
 
@@ -127,7 +131,7 @@ sealed class OfficePlanView : OfficeView
         };
         _split.Stage = stage;
         _split.Panel = new PlanPanel(_look, Scene.Stores, names, pick => Select(pick)).Show(board, _day, _pick, OfficeStore.Today);
-        _keys.Show([.. PlanSelection.Keys(_scale, NewReleaseDeck() is { } deck && _look.Deck(deck)?.Kind == DeckKind.Area).Select(pair => new KeyAction(pair, KeyRun(pair.Key)))]);
+        _keys.Show(_split.Keys(PlanSelection.Keys(_scale, NewReleaseDeck() is { } deck && _look.Deck(deck)?.Kind == DeckKind.Area), pair => new KeyAction(pair, KeyRun(pair.Key))));
         _scroll.ScrollToVerticalOffset(offset);
     }
 

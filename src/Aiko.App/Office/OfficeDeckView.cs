@@ -6,6 +6,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using Aiko.Core;
 using Aiko.Core.Office;
+using Aiko.Core.Series;
 
 namespace Aiko.App;
 
@@ -27,7 +28,7 @@ sealed partial class OfficeDeckView : OfficeView
     private const double FlatScroll = 12;
 
     private readonly Grid _root = new() { Background = Tokens.Brush("Background") };
-    private readonly StageSplit _split = new();
+    private readonly StageSplit _split;
     private readonly KeysLine _keys = new();
     private readonly ColumnDrag _drag;
     private readonly DeckPanelLayer _layer;
@@ -55,6 +56,8 @@ sealed partial class OfficeDeckView : OfficeView
     public OfficeDeckView(OfficeScene scene, string deck, int? release)
         : base(scene)
     {
+        _split = new StageSplit(Pane.Deck, scene.Panes);
+        _split.FoldChanged += Refresh;
         Deck = deck;
         _openedOn = release;
         _look = new PlanLook(Scene.Stores);
@@ -102,6 +105,8 @@ sealed partial class OfficeDeckView : OfficeView
     public string Deck { get; }
 
     public override FrameworkElement Root => _root;
+
+    public override StageSplit Split => _split;
 
     public override void Refresh()
     {
@@ -151,7 +156,7 @@ sealed partial class OfficeDeckView : OfficeView
             }
         };
         _split.Stage = stage;
-        _keys.Show([.. DeckSelection.DeckKeys(_pick is not null, _board?.Area == true).Select(pair => new KeyAction(pair, KeyRun(pair.Key)))]);
+        _keys.Show(_split.Keys(DeckSelection.DeckKeys(_pick is not null, _board?.Area == true), pair => new KeyAction(pair, KeyRun(pair.Key))));
         _scroll.ScrollToVerticalOffset(offset);
     }
 

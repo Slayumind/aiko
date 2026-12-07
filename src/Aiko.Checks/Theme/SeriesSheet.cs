@@ -55,7 +55,7 @@ static class SeriesSheet
 
         var choice = new BracketChoice(["день", "месяц"], 0) { Margin = new Thickness(20, 4, 20, 10) };
         sheet.Children.Add(choice);
-        sheet.Children.Add(new StageSplit
+        sheet.Children.Add(new StageSplit(Pane.Plan, new PaneMemory())
         {
             Height = 120,
             Stage = Widgets.Text("stage", "TextSmall", "QuietText", FontWeights.Normal),
