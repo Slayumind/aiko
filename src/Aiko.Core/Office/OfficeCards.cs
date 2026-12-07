@@ -57,8 +57,8 @@ public static partial class OfficeCards
             : new OfficeResult(office with { Decks = office.Decks.Select(d => d == deck ? changed : d).ToList() });
     }
 
-    /// A new card goes to the end of its column. A card for a release joins it only when the owner
-    /// asked: the make-up of a release is his (D-469).
+    /// A new card goes to the end of its horizon, Later when none is said (D-588). A card for a
+    /// release joins it only when the owner asked: the make-up of a release is his (D-469).
     public static OfficeResult Add(
         OfficeData office,
         string? deck,
@@ -67,7 +67,7 @@ public static partial class OfficeCards
         OfficeActor actor,
         string description = "",
         CardType type = CardType.Task,
-        CardStatus status = CardStatus.Backlog,
+        Horizon when = Horizon.Later,
         int? release = null)
     {
         if (string.IsNullOrWhiteSpace(title))
@@ -93,11 +93,11 @@ public static partial class OfficeCards
             Title = title.Trim(),
             Description = description.Trim(),
             Type = type,
-            Status = status,
+            When = when,
             Release = release,
-            Position = EndOf(office, code, status),
+            Order = OfficeDay.End(office, when),
             Created = now,
-            DoneAt = status == CardStatus.Done ? now : null,
+            DoneAt = when == Horizon.Done ? now : null,
         };
         return new OfficeResult(office with { Cards = [.. office.Cards, card], NextCard = card.Number + 1 }, Number: card.Number);
     }
@@ -156,57 +156,48 @@ public static partial class OfficeCards
         return Replace(office, card with { Release = release, Criterion = release is null ? null : criterion });
     }
 
-    /// Changes the status and the place in the column. Before is the card it lands above; null is
-    /// the end of the column. Done needs a closed checklist (D-480). Backlog takes a card out of
-    /// focus, so a must card goes there only by the owner's hand (D-484), and every caller says who acts.
-    public static OfficeResult Place(OfficeData office, int number, CardStatus status, DateTimeOffset now, OfficeActor actor, int? before = null)
+    /// Moves a card to a horizon (D-588), above the card before in it or at its end; a card that
+    /// stays in its horizon with no before keeps its place. Done needs a closed checklist (D-480)
+    /// and keeps the order, so a card done today keeps its place in Today until the day is over. A
+    /// card that leaves Done is open again. Now is the time of «done».
+    public static OfficeResult Move(OfficeData office, int number, Horizon when, DateTimeOffset now, int? before = null)
     {
         if (office.FindCard(number) is not { } card)
         {
             return OfficeResult.Refused(office, OfficeRefusal.NotFound);
         }
 
-        if (status == CardStatus.Backlog && OfficeDay.KeepsMust(card, actor))
-        {
-            return OfficeResult.Refused(office, OfficeRefusal.OwnerOnly);
-        }
-
-        if (status == CardStatus.Done && card.Status != CardStatus.Done && Checklist.Open(card.Description) is > 0 and var open)
+        if (when == Horizon.Done && !card.Done && Checklist.Open(card.Description) is > 0 and var open)
         {
             return OfficeResult.Refused(office, OfficeRefusal.OpenChecklist, open);
         }
 
-        var position = before is { } above && office.FindCard(above) is { } next && next.Deck == card.Deck && next.Status == status
+        var order = before is { } above && office.FindCard(above) is { } next && next.Number != number && next.When == when
             ? Between(office, card, next)
-            : card.Status == status && before is null ? card.Position : EndOf(office, card.Deck, status);
+            : card.When == when && before is null ? card.Order
+            : when == Horizon.Done ? card.Order
+            : OfficeDay.End(office, when);
 
-        var changed = card with { Status = status, Position = position };
-        if (status == CardStatus.Done && card.Status != CardStatus.Done)
+        var changed = card with { When = when, Order = order };
+        if (when == Horizon.Done && !card.Done)
         {
             changed = changed with
             {
                 DoneAt = now,
-                RepeatsOn = OfficeDay.NextRepeat(card.Repeat, DateOnly.FromDateTime(now.Date)),
+                RepeatsOn = OfficeDay.NextRepeat(card.Repeat, DateOnly.FromDateTime(now.DateTime)),
             };
         }
-        else if (status != CardStatus.Done)
+        else if (when != Horizon.Done)
         {
             changed = changed with { DoneAt = null };
-        }
-
-        // A card out of the columns of work leaves focus, except a done one: it stays with its tick
-        // until the day is over (D-484).
-        if (status == CardStatus.Backlog)
-        {
-            changed = changed with { Focus = null };
         }
 
         return Replace(office, changed);
     }
 
-    /// Done takes no card out of focus, so it is the same change whoever makes it.
+    /// Marks a card done: the same change whoever makes it.
     public static OfficeResult Done(OfficeData office, int number, DateTimeOffset now) =>
-        Place(office, number, CardStatus.Done, now, OfficeActor.Agent);
+        Move(office, number, Horizon.Done, now);
 
     public static OfficeResult Comment(OfficeData office, int number, string body, string author, DateTimeOffset now)
     {
@@ -259,7 +250,7 @@ public static partial class OfficeCards
 
     /// The open blockers of a card.
     public static IReadOnlyList<OfficeCard> BlockersOf(OfficeData office, int number) =>
-        office.Cards.Where(c => c.Blocks.Contains(number) && c.Status != CardStatus.Done).ToList();
+        office.Cards.Where(c => c.Blocks.Contains(number) && !c.Done).ToList();
 
     /// Deleting a card is the owner's word (D-469). It also leaves the lists of the blockers.
     public static OfficeResult Delete(OfficeData office, int number, OfficeActor actor)
@@ -274,14 +265,6 @@ public static partial class OfficeCards
             : new OfficeResult(Without(office, number), Number: number);
     }
 
-    /// The cards of one column in their order.
-    public static IReadOnlyList<OfficeCard> Column(OfficeData office, string? deck, CardStatus status) =>
-        office.Cards
-            .Where(c => c.Deck == deck && c.Status == status)
-            .OrderBy(c => c.Position)
-            .ThenBy(c => c.Number)
-            .ToList();
-
     internal static OfficeData Without(OfficeData office, int number) =>
         office with
         {
@@ -295,9 +278,6 @@ public static partial class OfficeCards
     internal static OfficeResult Replace(OfficeData office, OfficeCard card) =>
         new(office with { Cards = office.Cards.Select(c => c.Number == card.Number ? card : c).ToList() }, Number: card.Number);
 
-    internal static double EndOf(OfficeData office, string? deck, CardStatus status) =>
-        office.Cards.Where(c => c.Deck == deck && c.Status == status).Select(c => c.Position).DefaultIfEmpty(0).Max() + 1;
-
     private static OfficeRefusal? ReleaseProblem(OfficeData office, int number, OfficeActor actor) =>
         actor == OfficeActor.Agent ? OfficeRefusal.OwnerOnly
         : office.FindRelease(number) is not { } release ? OfficeRefusal.NotFound
@@ -309,14 +289,16 @@ public static partial class OfficeCards
             ? OfficeResult.Refused(office, OfficeRefusal.NotFound)
             : Replace(office, card with { Description = change(card.Description) });
 
+    /// The order between the card next and the card just above it in its horizon, in the whole
+    /// environment: a deck shows its own cards in the same order.
     private static double Between(OfficeData office, OfficeCard moving, OfficeCard next)
     {
-        var above = Column(office, next.Deck, next.Status)
-            .Where(c => c.Number != moving.Number && c.Position < next.Position)
-            .Select(c => c.Position)
-            .DefaultIfEmpty(next.Position - 2)
+        var above = office.Cards
+            .Where(c => c.When == next.When && c.Number != moving.Number && (c.Order < next.Order || (c.Order == next.Order && c.Number < next.Number)))
+            .Select(c => c.Order)
+            .DefaultIfEmpty(next.Order - 2)
             .Max();
-        return (above + next.Position) / 2;
+        return above == next.Order ? next.Order - 0.5 : (above + next.Order) / 2;
     }
 
     /// Whether the cards that start blocks lead to target through the blocks between them.

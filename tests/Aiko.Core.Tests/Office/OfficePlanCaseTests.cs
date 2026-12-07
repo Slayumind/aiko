@@ -54,7 +54,6 @@ public class OfficePlanCaseTests
             Assert.Equal(Enum.Parse<StateSign>(sign.Value.GetString()!), board.Rows.Single(r => Name(r) == sign.Name).Sign);
         }
 
-        Assert.Equal(Strings(expected.GetProperty("must")), board.Rows.Where(r => r.Must).Select(Name));
     }
 
     [Fact]
@@ -122,12 +121,12 @@ public class OfficePlanCaseTests
             var office = offices.Single(o => o.Environment == row.GetProperty("environment").GetString()).Office;
             var number = row.GetProperty("number").GetInt32();
             var scale = Enum.Parse<PlanScale>(row.GetProperty("scale").GetString()!);
-            var result = OfficePlan.Move(office, scale, number, row.GetProperty("column").GetInt32(), Today);
+            var result = OfficePlan.Move(office, scale, number, row.GetProperty("column").GetInt32(), new DateTimeOffset(Today.ToDateTime(new TimeOnly(10, 0)), TimeSpan.Zero));
 
             Assert.Null(result.Refusal);
             if (scale == PlanScale.Day)
             {
-                Assert.Equal(row.GetProperty("focus").GetString(), result.Office.FindCard(number)!.Focus?.List.ToString());
+                Assert.Equal(row.GetProperty("when").GetString(), result.Office.FindCard(number)!.When.ToString());
             }
             else
             {

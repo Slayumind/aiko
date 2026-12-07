@@ -7,18 +7,14 @@ namespace Aiko.Core.Office;
 /// a refusal says why and what to do next.
 public static class OfficeWords
 {
-    public static string Status(CardStatus status) => status switch
+    /// The words of the row (D-588), the same for the agent as for the window.
+    public static string When(Horizon when) => when switch
     {
-        CardStatus.Backlog => "Backlog",
-        CardStatus.Todo => "To do",
+        Horizon.Today => "Today",
+        Horizon.Tomorrow => "Tomorrow",
+        Horizon.Week => "This week",
+        Horizon.Later => "Later",
         _ => "Done",
-    };
-
-    public static string List(FocusList list) => list switch
-    {
-        FocusList.Today => "Today",
-        FocusList.Tomorrow => "Tomorrow",
-        _ => "Later this week",
     };
 
     public static string Column(RoadmapColumn column) => column switch
@@ -34,22 +30,13 @@ public static class OfficeWords
     public static string Release(OfficeData office, OfficeRelease release) =>
         $"{(office.FindDeck(release.Deck)?.Kind == DeckKind.Area ? "goal" : "release")} #{release.Number} {release.Name}";
 
-    /// One short line: reference, title, status, release, and marks for focus and blockers.
+    /// One short line: reference, title, when, release, and a mark for blockers.
     public static string CardLine(OfficeData office, OfficeCard card, string? session = null)
     {
-        var line = new StringBuilder($"{OfficeRefs.Of(card)} · {card.Title} · {Status(card.Status)}");
+        var line = new StringBuilder($"{OfficeRefs.Of(card)} · {card.Title} · {When(card.When)}");
         if (card.Release is { } number && office.FindRelease(number) is { } release)
         {
             line.Append(" · ").Append(Release(office, release));
-        }
-
-        if (card.Focus is { } focus)
-        {
-            line.Append(" · ").Append(List(focus.List));
-            if (focus.Must)
-            {
-                line.Append(" (must)");
-            }
         }
 
         if (OfficeCards.BlockersOf(office, card.Number).Count > 0)
@@ -71,15 +58,10 @@ public static class OfficeWords
     {
         var text = new StringBuilder();
         text.Line($"{OfficeRefs.Of(card)} · {card.Title}");
-        text.Line($"Deck: {card.Deck ?? "inbox"} · type: {Type(card.Type)} · status: {Status(card.Status)}");
+        text.Line($"Deck: {card.Deck ?? "inbox"} · type: {Type(card.Type)} · when: {When(card.When)}");
         if (card.Release is { } number && office.FindRelease(number) is { } release)
         {
             text.Line($"In {Release(office, release)}");
-        }
-
-        if (card.Focus is { } focus)
-        {
-            text.Line($"Date: {List(focus.List)}{(focus.Must ? ", must (the owner's mark)" : "")}");
         }
 
         if (card.Repeat != CardRepeat.None)
@@ -171,7 +153,7 @@ public static class OfficeWords
         }
 
         var cards = office.Cards.Where(c => c.Release == release.Number)
-            .OrderBy(c => c.Status == CardStatus.Done ? 1 : 0).ThenBy(c => c.Position).ToList();
+            .OrderBy(c => c.When).ThenBy(c => c.Order).ThenBy(c => c.Number).ToList();
         if (cards.Count > 0)
         {
             text.Line().Line("Cards:");
@@ -217,7 +199,9 @@ public static class OfficeWords
             $"Refused: {count} open blocker{(count == 1 ? " holds" : "s hold")} this criterion. Close the blocker first, or take it off the criterion with office_set_release (D-564).",
         OfficeRefusal.Shipped => "Refused: this release is shipped or this goal reached. It takes no changes.",
         OfficeRefusal.BlockLoop => "Refused: a blocker that blocks other cards keeps its type.",
-        OfficeRefusal.DoneCard => "Refused: a done card needs no date.",
+        OfficeRefusal.Edge => "Refused: the card is at the end of the row, or done. Mark it done with office_move when: done, or move a done card back by its name.",
+        OfficeRefusal.TodayFull =>
+            $"Today is full: {what}. Ask the owner whether to take one more card today. If he says yes, call again with overNorm: true (D-588).",
         OfficeRefusal.TakenBySession => $"Refused: another session works on {what ?? "this card"} now. Take another card.",
         OfficeRefusal.BadCode => "Refused: a deck code is 2 to 6 Latin letters or digits, a letter first.",
         OfficeRefusal.CodeTaken => "Refused: this deck code is taken.",
@@ -250,10 +234,6 @@ public static class OfficeWords
 
     /// "a task", "an idea": the article a type word takes in English.
     private static string WithArticle(string word) => ("aeiou".Contains(word[0]) ? "an " : "a ") + word;
-
-    /// A must card stays in Today until it is done: only the owner takes it out (D-484).
-    public static string MustKept(string what) =>
-        $"Refused: {what} has the owner's must mark. It stays in Today until it is done; only the owner takes it out, in the Aiko window (D-484).";
 
     private static void AppendChecklist(StringBuilder text, IReadOnlyList<ChecklistItem> items)
     {

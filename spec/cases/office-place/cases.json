@@ -1,5 +1,5 @@
 {
-  "comment": "Where a card goes: a status by hand (Place), a card let go on the deck screen (Drop, D-477), and a card restored from the archive to the column it stood in before (D-485, D-555). Done needs a closed checklist (D-480), and so does a restore to Done; a must card goes to Backlog only by the owner's hand (D-484). archived lists the card numbers left in the archive. Each case is an Office as office.json writes it (a card without created or title gets a fixed one), one change (do), and what must follow: the refusal or null, and for each card named in cards the keys it has after the change, as office.json writes them (null: the key is not there). now is 2026-11-24T10:00:00+01:00 unless do gives it.",
+  "comment": "Where a card goes: a horizon of the row by hand (Move, D-588), a card let go on the deck screen (Drop, D-477), and a card restored from the archive to the horizon it stood in before (D-485, D-555). Done needs a closed checklist (D-480), and so does a restore to Done. archived lists the card numbers left in the archive. Each case is an Office as office.json writes it (a card without created or title gets a fixed one), one change (do), and what must follow: the refusal or null, and for each card named in cards the keys it has after the change, as office.json writes them (null: the key is not there). now is 2026-11-24T10:00:00+01:00 unless do gives it.",
   "cases": [
     {
       "name": "done is refused while the checklist has open items (D-480)",
@@ -14,21 +14,22 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Todo",
-            "description": "- [x] One\n- [ ] Two\n- [ ] Three"
+            "description": "- [x] One\n- [ ] Two\n- [ ] Three",
+            "when": "Later",
+            "order": 0
           }
         ]
       },
       "do": {
-        "op": "place",
+        "op": "move",
         "card": 1,
-        "status": "Done"
+        "when": "Done"
       },
       "refusal": "OpenChecklist",
       "count": 2
     },
     {
-      "name": "a card with its checklist closed is done, and a daily one learns its next day",
+      "name": "a card with its checklist closed is done, keeps its place in Today until the day is over, and a daily one learns its next day",
       "office": {
         "decks": [
           {
@@ -40,35 +41,30 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Todo",
             "repeat": "Daily",
             "description": "- [x] One",
-            "focus": {
-              "list": "Today",
-              "order": 0
-            }
+            "when": "Today",
+            "order": 0
           }
         ]
       },
       "do": {
-        "op": "place",
+        "op": "move",
         "card": 1,
-        "status": "Done"
+        "when": "Done"
       },
       "refusal": null,
       "cards": {
         "1": {
-          "status": "Done",
+          "when": "Done",
+          "order": 0,
           "doneAt": "2026-11-24T10:00:00+01:00",
-          "repeatsOn": "2026-11-25",
-          "focus": {
-            "list": "Today"
-          }
+          "repeatsOn": "2026-11-25"
         }
       }
     },
     {
-      "name": "backlog takes a card out of focus",
+      "name": "Later takes a card out of the near row",
       "office": {
         "decks": [
           {
@@ -80,29 +76,25 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Todo",
-            "focus": {
-              "list": "Today",
-              "order": 0
-            }
+            "when": "Today",
+            "order": 0
           }
         ]
       },
       "do": {
-        "op": "place",
+        "op": "move",
         "card": 1,
-        "status": "Backlog"
+        "when": "Later"
       },
       "refusal": null,
       "cards": {
         "1": {
-          "status": "Backlog",
-          "focus": null
+          "when": "Later"
         }
       }
     },
     {
-      "name": "the agent cannot send a must card to the backlog (D-484)",
+      "name": "a card back from done is open again and loses its time of done",
       "office": {
         "decks": [
           {
@@ -114,51 +106,21 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Todo",
-            "focus": {
-              "list": "Today",
-              "order": 0,
-              "must": true
-            }
+            "doneAt": "2026-11-23T10:00:00+01:00",
+            "when": "Done",
+            "order": 0
           }
         ]
       },
       "do": {
-        "op": "place",
+        "op": "move",
         "card": 1,
-        "status": "Backlog",
-        "actor": "Agent"
-      },
-      "refusal": "OwnerOnly"
-    },
-    {
-      "name": "a card back from done loses its time of done",
-      "office": {
-        "decks": [
-          {
-            "code": "AIKO",
-            "name": "Aiko"
-          }
-        ],
-        "cards": [
-          {
-            "number": 1,
-            "deck": "AIKO",
-            "status": "Done",
-            "doneAt": "2026-11-23T10:00:00+01:00"
-          }
-        ]
-      },
-      "do": {
-        "op": "place",
-        "card": 1,
-        "status": "Todo",
-        "actor": "Agent"
+        "when": "Today"
       },
       "refusal": null,
       "cards": {
         "1": {
-          "status": "Todo",
+          "when": "Today",
           "doneAt": null
         }
       }
@@ -176,29 +138,29 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 1
+            "when": "Week",
+            "order": 0
           },
           {
             "number": 2,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 2
+            "when": "Week",
+            "order": 1
           },
           {
             "number": 3,
             "deck": "AIKO",
-            "status": "Todo",
-            "position": 3
+            "when": "Week",
+            "order": 2
           },
           {
             "number": 4,
             "deck": "AIKO",
-            "status": "Backlog",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 3
           }
         ],
         "releases": [
@@ -212,13 +174,13 @@
       "do": {
         "op": "drop",
         "card": 4,
-        "status": "Todo"
+        "when": "Week"
       },
       "refusal": null,
       "cards": {
         "4": {
-          "status": "Todo",
-          "position": 2.5
+          "when": "Week",
+          "order": 1.5
         }
       }
     },
@@ -235,33 +197,34 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Todo",
-            "position": 1
+            "when": "Week",
+            "order": 0
           },
           {
             "number": 2,
             "deck": "AIKO",
-            "status": "Todo",
-            "position": 2
+            "when": "Week",
+            "order": 1
           },
           {
             "number": 3,
             "deck": "AIKO",
-            "status": "Todo",
-            "position": 3
+            "when": "Week",
+            "order": 2
           }
         ]
       },
       "do": {
         "op": "drop",
         "card": 3,
-        "status": "Todo",
-        "before": 2
+        "before": 2,
+        "when": "Week"
       },
       "refusal": null,
       "cards": {
         "3": {
-          "position": 1.5
+          "when": "Week",
+          "order": 0.5
         }
       }
     },
@@ -278,21 +241,22 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Todo",
-            "description": "- [ ] Open"
+            "description": "- [ ] Open",
+            "when": "Later",
+            "order": 0
           }
         ]
       },
       "do": {
         "op": "drop",
         "card": 1,
-        "status": "Done"
+        "when": "Done"
       },
       "refusal": "OpenChecklist",
       "count": 1
     },
     {
-      "name": "a card restored from the archive with open items comes back to To do (D-480)",
+      "name": "a card restored from the archive with open items comes back to Later (D-480)",
       "office": {
         "decks": [
           {
@@ -304,8 +268,8 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Todo",
-            "position": 1
+            "when": "Later",
+            "order": 0
           }
         ],
         "releases": [
@@ -320,11 +284,12 @@
         {
           "number": 5,
           "deck": "AIKO",
-          "status": "Done",
           "release": 1,
           "description": "- [ ] Left",
           "doneAt": "2026-11-20T10:00:00+01:00",
-          "archivedAt": "2026-11-21T10:00:00+01:00"
+          "archivedAt": "2026-11-21T10:00:00+01:00",
+          "when": "Done",
+          "order": 0
         }
       ],
       "do": {
@@ -335,11 +300,11 @@
       "archived": [],
       "cards": {
         "5": {
-          "status": "Todo",
+          "when": "Later",
           "release": 1,
           "doneAt": null,
           "archivedAt": null,
-          "position": 2
+          "order": 1
         }
       }
     },
@@ -358,10 +323,11 @@
         {
           "number": 5,
           "deck": "AIKO",
-          "status": "Done",
           "description": "- [x] All",
           "doneAt": "2026-11-20T10:00:00+01:00",
-          "archivedAt": "2026-11-21T10:00:00+01:00"
+          "archivedAt": "2026-11-21T10:00:00+01:00",
+          "when": "Done",
+          "order": 0
         }
       ],
       "do": {
@@ -372,13 +338,13 @@
       "archived": [],
       "cards": {
         "5": {
-          "status": "Done",
+          "when": "Done",
           "doneAt": "2026-11-20T10:00:00+01:00"
         }
       }
     },
     {
-      "name": "a card restored from the archive comes back to the column it stood in before (D-555)",
+      "name": "a card restored from the archive comes back to the horizon it stood in before (D-555)",
       "office": {
         "decks": [
           {
@@ -390,8 +356,8 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Backlog",
-            "position": 1
+            "when": "Later",
+            "order": 0
           }
         ]
       },
@@ -399,9 +365,10 @@
         {
           "number": 5,
           "deck": "AIKO",
-          "status": "Backlog",
           "description": "- [ ] Left",
-          "archivedAt": "2026-11-21T10:00:00+01:00"
+          "archivedAt": "2026-11-21T10:00:00+01:00",
+          "when": "Later",
+          "order": 0
         }
       ],
       "do": {
@@ -412,10 +379,10 @@
       "archived": [],
       "cards": {
         "5": {
-          "status": "Backlog",
+          "when": "Later",
           "doneAt": null,
           "archivedAt": null,
-          "position": 2
+          "order": 1
         }
       }
     },
@@ -429,15 +396,17 @@
         {
           "number": 5,
           "deck": "OLD",
-          "status": "Done",
           "release": 9,
-          "archivedAt": "2026-11-21T10:00:00+01:00"
+          "archivedAt": "2026-11-21T10:00:00+01:00",
+          "when": "Done",
+          "order": 0
         },
         {
           "number": 6,
           "deck": "OLD",
-          "status": "Done",
-          "archivedAt": "2026-11-21T10:00:00+01:00"
+          "archivedAt": "2026-11-21T10:00:00+01:00",
+          "when": "Done",
+          "order": 0
         }
       ],
       "do": {
@@ -452,7 +421,7 @@
         "5": {
           "deck": null,
           "release": null,
-          "status": "Done",
+          "when": "Done",
           "doneAt": "2026-11-21T10:00:00+01:00"
         }
       }
@@ -471,8 +440,8 @@
             "number": 5,
             "deck": "AIKO",
             "title": "Kept",
-            "status": "Todo",
-            "position": 1
+            "when": "Later",
+            "order": 0
           }
         ]
       },
@@ -481,15 +450,17 @@
           "number": 5,
           "deck": "AIKO",
           "title": "Old",
-          "status": "Done",
           "doneAt": "2026-11-20T10:00:00+01:00",
-          "archivedAt": "2026-11-21T10:00:00+01:00"
+          "archivedAt": "2026-11-21T10:00:00+01:00",
+          "when": "Done",
+          "order": 0
         },
         {
           "number": 6,
           "deck": "AIKO",
-          "status": "Done",
-          "archivedAt": "2026-11-21T10:00:00+01:00"
+          "archivedAt": "2026-11-21T10:00:00+01:00",
+          "when": "Done",
+          "order": 0
         }
       ],
       "do": {
@@ -505,8 +476,8 @@
           {
             "number": 5,
             "title": "Kept",
-            "status": "Todo",
-            "position": 1
+            "when": "Later",
+            "order": 0
           }
         ]
       }

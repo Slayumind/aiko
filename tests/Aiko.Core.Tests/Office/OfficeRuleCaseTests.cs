@@ -125,17 +125,14 @@ public class OfficeRuleCaseTests
             case "setRepeat":
                 result = OfficeDay.SetRepeat(office, Int(change, "card"), Enum.Parse<CardRepeat>(Text(change, "repeat")), Day(change, "today"));
                 break;
-            case "setFocus":
-                result = OfficeDay.SetFocus(office, Int(change, "card"), Enum.Parse<FocusList>(Text(change, "list")), actor, Maybe(change, "before"));
+            case "move":
+                result = OfficeCards.Move(office, Int(change, "card"), Enum.Parse<Horizon>(Text(change, "when")), now, Maybe(change, "before"));
                 break;
-            case "clearFocus":
-                result = OfficeDay.ClearFocus(office, Int(change, "card"), actor);
-                break;
-            case "place":
-                result = OfficeCards.Place(office, Int(change, "card"), Enum.Parse<CardStatus>(Text(change, "status")), now, actor, Maybe(change, "before"));
+            case "step":
+                result = OfficeDay.Step(office, Int(change, "card"), Int(change, "direction"), now);
                 break;
             case "drop":
-                result = OfficeBoard.Drop(office, Int(change, "card"), Enum.Parse<CardStatus>(Text(change, "status")), Maybe(change, "before"), now);
+                result = OfficeBoard.Drop(office, Int(change, "card"), Enum.Parse<Horizon>(Text(change, "when")), Maybe(change, "before"), now);
                 break;
             case "tick":
                 result = OfficeReleases.Tick(office, Int(change, "release"), Int(change, "criterion"), change.GetProperty("done").GetBoolean(), actor);
@@ -151,7 +148,7 @@ public class OfficeRuleCaseTests
                 result = OfficeSessions.LinkToCard(office, Text(change, "session"), Int(change, "card"), now);
                 break;
             case "take":
-                result = OfficeSessions.Take(office, Text(change, "session"), Int(change, "card"));
+                result = OfficeSessions.Take(office, Text(change, "session"), Int(change, "card"), now);
                 break;
             case "follow":
                 result = new OfficeResult(OfficeSessions.Follow(office, Text(change, "session"), Int(change, "card")));

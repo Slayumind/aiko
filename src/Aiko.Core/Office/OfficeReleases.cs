@@ -236,7 +236,7 @@ public static class OfficeReleases
     public static (int Done, int All) Progress(OfficeData office, int number)
     {
         var cards = office.Cards.Where(c => c.Release == number).ToList();
-        return (cards.Count(c => c.Status == CardStatus.Done), cards.Count);
+        return (cards.Count(c => c.Done), cards.Count);
     }
 
     public static string Month(DateOnly date) => date.ToString(MonthFormat, CultureInfo.InvariantCulture);
@@ -272,5 +272,5 @@ public static class OfficeReleases
     /// The open blockers that hold a criterion of a release: cards of the type blocker, not done,
     /// that name this release and this criterion (D-564).
     public static int Holders(OfficeData office, int release, int criterion) =>
-        office.Cards.Count(card => card.Type == CardType.Blocker && card.Status != CardStatus.Done && card.Release == release && card.Criterion == criterion);
+        office.Cards.Count(card => card.Type == CardType.Blocker && !card.Done && card.Release == release && card.Criterion == criterion);
 }

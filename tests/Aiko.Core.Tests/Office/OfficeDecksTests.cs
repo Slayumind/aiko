@@ -60,7 +60,7 @@ public class OfficeDecksTests
     public void An_edit_of_a_deck_keeps_its_code_and_cards()
     {
         var office = OfficeData.Empty with { Decks = [new OfficeDeck { Code = "FA", Name = "Family" }] };
-        office = Add(office, "FA", "A card", CardStatus.Todo);
+        office = Add(office, "FA", "A card", Horizon.Today);
 
         var edited = OfficeCards.EditDeck(office, "FA", d => d with { Code = "NEW", Name = "Home", Kind = DeckKind.Area, Icon = "heart", Color = "olive" }, OfficeActor.Owner);
 
@@ -71,6 +71,6 @@ public class OfficeDecksTests
         Assert.Equal(OfficeRefusal.EmptyTitle, OfficeCards.EditDeck(office, "FA", d => d with { Name = " " }, OfficeActor.Owner).Refusal);
     }
 
-    private static OfficeData Add(OfficeData office, string deck, string title, CardStatus status, CardType type = CardType.Task) =>
-        OfficeCards.Add(office, deck, title, Now, OfficeActor.Owner, type: type, status: status).Office;
+    private static OfficeData Add(OfficeData office, string deck, string title, Horizon when, CardType type = CardType.Task) =>
+        OfficeCards.Add(office, deck, title, Now, OfficeActor.Owner, type: type, when: when).Office;
 }

@@ -64,7 +64,7 @@ public static class OfficeStartText
     }
 
     private static string Intro(string environment) =>
-        $"Aiko Office: the environment \"{environment}\" has an Office of decks, cards and releases. The office_* tools read and change it: office_focus, office_list, office_show, office_add, office_status, office_check, office_comment and others.";
+        $"Aiko Office: the environment \"{environment}\" has an Office of decks, cards and releases. The office_* tools read and change it: office_focus, office_list, office_show, office_add, office_move, office_check, office_comment and others.";
 
     /// The first question to the owner (D-468), or after a compaction the word to go on (D-547).
     private static string Opening(OfficeStart start, bool linked) =>
@@ -83,8 +83,8 @@ public static class OfficeStartText
                 : "This folder belongs to no deck. If the owner works from the Office, ask which deck or card; office_decks lists them.";
         }
 
-        var today = OfficeDay.List(office, FocusList.Today)
-            .Where(c => c.Deck == deck.Code && c.Status != CardStatus.Done)
+        var today = OfficeDay.Open(office, Horizon.Today)
+            .Where(c => c.Deck == deck.Code)
             .ToList();
         if (today.Count == 0)
         {
@@ -93,7 +93,7 @@ public static class OfficeStartText
                 : $"This folder is the deck {deck.Code} · {deck.Name}. Nothing in it is for today: if the owner works from the Office, ask what to take for today.";
         }
 
-        var cards = string.Join("; ", today.Take(OfficeBridge.StartCards).Select(c => $"{OfficeRefs.Of(c)} {c.Title}{(c.Focus!.Must ? " (must)" : "")}"));
+        var cards = string.Join("; ", today.Take(OfficeBridge.StartCards).Select(c => $"{OfficeRefs.Of(c)} {c.Title}"));
         var more = today.Count > OfficeBridge.StartCards ? $" and {today.Count - OfficeBridge.StartCards} more" : "";
         var line = $"This folder is the deck {deck.Code} · {deck.Name}. Its cards for today: {cards}{more}.";
         return goesOn ? line : line + " Offer these as the work from the Office.";

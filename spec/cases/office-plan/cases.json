@@ -1,21 +1,22 @@
 {
-  "comment": "The Plan (D-549, D-551): the boards of the day and the month scale of two Offices, the selection and the moves. offices are as office.json writes them (a card without created or title gets a fixed one). A board names its deck order (the biggest deck first, a tie in the order the decks first come, the cards without a deck, \"\", last) and per column its rows as environment:number grouped by deck, its count, done, norm (null without one), over, and its bar as [group or null for a free place, width, step]. A release from a month that is over stands in this month, a shipped one is not there. must: the rows of cards marked must and not done. lit: which rows stay bright for a selection (pick: card:env:n, release:env:n, deck:CODE, column:i, or null). newIn: the deck a new release from the month scale goes to for a selection (null: chosen in its window). rescale: the selection after the day scale turns to the month. before: where a row of an environment lands when let go above a row of a column of the day board. moves: a drag into a column, and what the card or release has then.",
+  "comment": "The Plan (D-549, D-551): the boards of the day and the month scale of two Offices (the day scale shows the near part of the row, D-588; a card done today stands in Today with its tick), the selection and the moves. offices are as office.json writes them (a card without created or title gets a fixed one). A board names its deck order (the biggest deck first, a tie in the order the decks first come, the cards without a deck, \"\", last) and per column its rows as environment:number grouped by deck, its count, done, norm (null without one), over, and its bar as [group or null for a free place, width, step]. A release from a month that is over stands in this month, a shipped one is not there. lit: which rows stay bright for a selection (pick: card:env:n, release:env:n, deck:CODE, column:i, or null). newIn: the deck a new release from the month scale goes to for a selection (null: chosen in its window). rescale: the selection after the day scale turns to the month. before: where a row of an environment lands when let go above a row of a column of the day board. moves: a drag into a column, and what the card or release has then.",
   "today": "2026-12-07",
   "offices": [
     {
       "environment": "Aiko",
       "office": {
+        "day": "2026-12-07",
         "dailyNorm": 3,
         "decks": [
           { "code": "SL", "name": "Slayumind" },
           { "code": "ADMIN", "name": "Family", "kind": "Area" }
         ],
         "cards": [
-          { "number": 1, "deck": "SL", "status": "Done", "release": 10, "description": "- [x] one\n- [x] two", "focus": { "list": "Today", "order": 1, "must": true } },
-          { "number": 2, "deck": "SL", "status": "Todo", "release": 10, "focus": { "list": "Today", "order": 0, "must": true } },
-          { "number": 3, "status": "Todo", "focus": { "list": "Today", "order": 2 } },
-          { "number": 4, "deck": "ADMIN", "status": "Todo", "release": 11, "focus": { "list": "Week", "order": 0 } },
-          { "number": 5, "deck": "SL", "status": "Todo", "blocks": [2] }
+          { "number": 1, "deck": "SL", "release": 10, "description": "- [x] one\n- [x] two", "doneAt": "2026-12-07T09:00:00+01:00", "when": "Done", "order": 1 },
+          { "number": 2, "deck": "SL", "release": 10, "when": "Today", "order": 0 },
+          { "number": 3, "when": "Today", "order": 2 },
+          { "number": 4, "deck": "ADMIN", "release": 11, "when": "Week", "order": 0 },
+          { "number": 5, "deck": "SL", "blocks": [2], "when": "Later", "order": 0 }
         ],
         "releases": [
           { "number": 10, "deck": "SL", "name": "Small Fixes", "month": "2026-11", "criteria": [ { "id": 1, "text": "a", "done": true }, { "id": 2, "text": "b" } ] },
@@ -31,8 +32,8 @@
         "dailyNorm": 2,
         "decks": [ { "code": "GPA", "name": "Garden Planner App" } ],
         "cards": [
-          { "number": 1, "deck": "GPA", "status": "Todo", "focus": { "list": "Today", "order": 0 } },
-          { "number": 2, "deck": "GPA", "status": "Todo", "release": 1, "focus": { "list": "Tomorrow", "order": 0 } }
+          { "number": 1, "deck": "GPA", "when": "Today", "order": 0 },
+          { "number": 2, "deck": "GPA", "release": 1, "when": "Tomorrow", "order": 0 }
         ],
         "releases": [
           { "number": 1, "deck": "GPA", "name": "Engine", "month": "2026-12", "criteria": [ { "id": 1, "text": "a", "done": true }, { "id": 2, "text": "b", "done": true }, { "id": 3, "text": "c", "done": true }, { "id": 4, "text": "d" } ] }
@@ -44,7 +45,6 @@
     "decks": ["SL", "GPA", "ADMIN", ""],
     "norm": 5,
     "signs": { "Aiko:1": "Done", "Aiko:2": "Blocked", "Aiko:3": "Open" },
-    "must": ["Aiko:2"],
     "columns": [
       { "rows": ["Aiko:2", "Aiko:1", "Work:1", "Aiko:3"], "count": 4, "done": 1, "norm": 5, "over": false, "bar": [["SL", 1, 0], ["SL", 1, 4], ["GPA", 1, 0], ["", 1, 0], [null, 1, 0]] },
       { "rows": ["Work:2"], "count": 1, "done": 0, "norm": 5, "over": false, "bar": [["GPA", 1, 0], [null, 1, 0], [null, 1, 0], [null, 1, 0], [null, 1, 0]] },
@@ -93,9 +93,9 @@
     { "moved": "Aiko:4", "column": 0, "letGo": null, "before": null }
   ],
   "moves": [
-    { "environment": "Aiko", "scale": "Day", "number": 4, "column": 0, "focus": "Today", "month": null },
-    { "environment": "Work", "scale": "Day", "number": 2, "column": 2, "focus": "Week", "month": null },
-    { "environment": "Aiko", "scale": "Month", "number": 12, "column": 1, "focus": null, "month": "2027-01" },
-    { "environment": "Aiko", "scale": "Month", "number": 11, "column": 2, "focus": null, "month": null }
+    { "environment": "Aiko", "scale": "Day", "number": 4, "column": 0, "when": "Today", "month": null },
+    { "environment": "Work", "scale": "Day", "number": 2, "column": 2, "when": "Week", "month": null },
+    { "environment": "Aiko", "scale": "Month", "number": 12, "column": 1, "month": "2027-01" },
+    { "environment": "Aiko", "scale": "Month", "number": 11, "column": 2, "month": null }
   ]
 }

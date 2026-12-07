@@ -34,7 +34,7 @@ public static class OfficeWorkNow
         if (link.Release is { } number)
         {
             return office.FindRelease(number) is { } release
-                ? new WorkNow(release, link.Card is { } card && office.FindCard(card) is { Status: not CardStatus.Done } open ? open : null)
+                ? new WorkNow(release, link.Card is { } card && office.FindCard(card) is { Done: false } open ? open : null)
                 : null;
         }
 

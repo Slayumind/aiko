@@ -11,12 +11,12 @@
           { "code": "AIKO", "name": "Aiko" }
         ],
         "cards": [
-          { "number": 1, "deck": "SL", "status": "Done", "release": 10, "doneAt": "2026-12-07T09:00:00+01:00" },
-          { "number": 2, "deck": "SL", "status": "Done", "doneAt": "2026-12-06T23:30:00+00:00" },
-          { "number": 3, "deck": "AIKO", "status": "Done", "doneAt": "2026-12-03T12:00:00+01:00" },
-          { "number": 4, "status": "Done", "doneAt": "2026-12-03T13:00:00+01:00" },
-          { "number": 5, "deck": "SL", "status": "Todo" },
-          { "number": 6, "deck": "SL", "status": "Done", "doneAt": "2026-11-30T12:00:00+01:00" }
+          { "number": 1, "deck": "SL", "release": 10, "doneAt": "2026-12-07T09:00:00+01:00", "when": "Done", "order": 0 },
+          { "number": 2, "deck": "SL", "doneAt": "2026-12-06T23:30:00+00:00", "when": "Done", "order": 0 },
+          { "number": 3, "deck": "AIKO", "doneAt": "2026-12-03T12:00:00+01:00", "when": "Done", "order": 0 },
+          { "number": 4, "doneAt": "2026-12-03T13:00:00+01:00", "when": "Done", "order": 0 },
+          { "number": 5, "deck": "SL", "when": "Later", "order": 0 },
+          { "number": 6, "deck": "SL", "doneAt": "2026-11-30T12:00:00+01:00", "when": "Done", "order": 0 }
         ],
         "releases": [
           { "number": 10, "deck": "SL", "name": "Layers", "toVersion": "v1.0", "shippedAt": "2026-12-02T10:00:00+01:00" },
@@ -26,7 +26,7 @@
         ]
       },
       "archive": [
-        { "number": 7, "deck": "AIKO", "status": "Done", "release": 11, "doneAt": "2026-12-01T10:00:00+01:00", "archivedAt": "2026-12-02T10:00:00+01:00" }
+        { "number": 7, "deck": "AIKO", "release": 11, "doneAt": "2026-12-01T10:00:00+01:00", "archivedAt": "2026-12-02T10:00:00+01:00", "when": "Done", "order": 0 }
       ]
     },
     {
@@ -35,8 +35,8 @@
         "dailyNorm": 2,
         "decks": [ { "code": "GPA", "name": "Garden Planner App" } ],
         "cards": [
-          { "number": 1, "deck": "GPA", "status": "Done", "doneAt": "2026-12-03T15:00:00+01:00" },
-          { "number": 2, "deck": "GPA", "status": "Done", "doneAt": "2026-12-07T08:00:00+01:00" }
+          { "number": 1, "deck": "GPA", "doneAt": "2026-12-03T15:00:00+01:00", "when": "Done", "order": 0 },
+          { "number": 2, "deck": "GPA", "doneAt": "2026-12-07T08:00:00+01:00", "when": "Done", "order": 0 }
         ],
         "releases": [
           { "number": 1, "deck": "GPA", "name": "Engine", "shippedAt": "2026-10-05T10:00:00+01:00" }

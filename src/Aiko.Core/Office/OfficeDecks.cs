@@ -11,8 +11,14 @@ public sealed record DeckId(string Environment, string Code);
 /// One deck in the register of decks (D-554): the cards by status, the releases or goals that are
 /// not shipped in roadmap order, how many are shipped, and Now, the release or goal of this month:
 /// the first of this month's column of the roadmap, a promise from a month that is over included.
-public sealed record DeckLine(string Environment, OfficeDeck Deck, int Backlog, int Todo, int Done, IReadOnlyList<OfficeRelease> Releases, int Shipped, OfficeRelease? Now)
+/// Counts are the cards of the deck in each horizon of the row (D-588), in the order of
+/// OfficeBoard.Row; Today holds the cards done today.
+public sealed record DeckLine(string Environment, OfficeDeck Deck, IReadOnlyList<int> Counts, IReadOnlyList<OfficeRelease> Releases, int Shipped, OfficeRelease? Now)
 {
+    public int Count(Horizon when) => Counts[Array.IndexOf(OfficeBoard.Row, when)];
+
+    public int Total => Counts.Sum();
+
     public bool Area => Deck.Kind == DeckKind.Area;
 
     public DeckId Id => new(Environment, Deck.Code);
@@ -68,13 +74,10 @@ public static class OfficeDecks
     private static DeckLine Line(PlanOffice source, OfficeDeck deck, DateOnly today)
     {
         var office = source.Office;
-        int Count(CardStatus status) => OfficeCards.Column(office, deck.Code, status).Count;
         return new DeckLine(
             source.Environment,
             deck,
-            Count(CardStatus.Backlog),
-            Count(CardStatus.Todo),
-            Count(CardStatus.Done),
+            [.. OfficeBoard.Row.Select(when => OfficeBoard.Cards(office, deck.Code, when).Count)],
             OfficeReleases.Roadmap(office, deck.Code, today),
             office.Releases.Count(r => r.Deck == deck.Code && r.Shipped),
             OfficeReleases.Column(office, RoadmapColumn.ThisMonth, today, deck.Code).FirstOrDefault());

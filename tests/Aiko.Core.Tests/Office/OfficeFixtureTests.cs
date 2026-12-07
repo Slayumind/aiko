@@ -93,7 +93,7 @@ public class OfficeFixtureTests
         {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"office_edit","arguments":{"ref":"AIKO-77","title":"Short"}}}
         """,
         """
-        {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"office_status","arguments":{"ref":"AIKO-1","status":"Done"}}}
+        {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"office_move","arguments":{"refs":["AIKO-1"],"when":"done"}}}
         """,
         """
         {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"office_check","arguments":{"ref":"AIKO-1","action":"tick","item":2}}}
@@ -102,7 +102,7 @@ public class OfficeFixtureTests
         {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"office_check","arguments":{"ref":"AIKO-2","action":"tick","item":1}}}
         """,
         """
-        {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"office_status","arguments":{"ref":"AIKO-1","status":"Done"}}}
+        {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"office_move","arguments":{"refs":["AIKO-1"],"when":"done"}}}
         """,
         """
         {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"office_comment","arguments":{"ref":"AIKO-2","body":"Stopped at the server.\nLeft: the plugin."}}}
@@ -114,13 +114,13 @@ public class OfficeFixtureTests
         {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"office_block","arguments":{"ref":"AIKO-2","refs":["#3"]}}}
         """,
         """
-        {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"office_focus_set","arguments":{"refs":["AIKO-2","#3","#99"],"list":"today"}}}
+        {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"office_move","arguments":{"refs":["AIKO-2","#3","#99"],"when":"today"}}}
         """,
         """
-        {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"office_focus_set","arguments":{"refs":["AIKO-1"],"list":"week"}}}
+        {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"office_move","arguments":{"refs":["AIKO-1"],"when":"week"}}}
         """,
         """
-        {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"office_focus_set","arguments":{"refs":["#3"],"list":"clear"}}}
+        {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"office_move","arguments":{"refs":["#3"],"when":"later"}}}
         """,
         """
         {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"office_tick_criterion","arguments":{"release":1,"criterion":1}}}
@@ -257,11 +257,11 @@ public class OfficeFixtureTests
     private static OfficeServerInput Input(OfficeBook book) =>
         new(book, Now, "0.9.0", "home", OfficeServerTests.Session, OfficeServerTests.Folder, () => [new DayPlanOffice("work", Work(), Here: false)]);
 
-    /// The other environment: one card in its Today and one free in To do.
+    /// The other environment: one card in its Today and one free in Later.
     private static OfficeData Work()
     {
-        var office = OfficeDay.SetFocus(OfficeServerTests.OtherOffice(), 1, FocusList.Today, OfficeActor.Owner).Office;
-        return OfficeCards.Add(office, "KL", "Plan the term", Now, OfficeActor.Owner, "- [ ] Do", status: CardStatus.Todo).Office;
+        var office = OfficeCards.Move(OfficeServerTests.OtherOffice(), 1, Horizon.Today, Now).Office;
+        return OfficeCards.Add(office, "KL", "Plan the term", Now, OfficeActor.Owner, "- [ ] Do").Office;
     }
 
     /// The steps of OfficeFileTests.steps() on the Mac, one for one.
@@ -276,7 +276,7 @@ public class OfficeFixtureTests
             ],
         };
         office = OfficeCards.Add(office, "AIKO", "First «ёлочки»", Now, OfficeActor.Owner, "Why.\n- [x] One\n- [ ] Two").Office;
-        office = OfficeCards.Add(office, "AIKO", "Second", Now.AddTicks(1_234_500), OfficeActor.Owner, status: CardStatus.Todo).Office;
+        office = OfficeCards.Add(office, "AIKO", "Second", Now.AddTicks(1_234_500), OfficeActor.Owner).Office;
         office = OfficeCards.Add(office, null, "Loose", new DateTimeOffset(2026, 11, 23, 9, 0, 0, TimeSpan.Zero), OfficeActor.Owner, type: CardType.Idea).Office;
         office = OfficeReleases.Add(office, "AIKO", "Cards & Decks", "The Office.", ["Decks work", "Cards work"], OfficeActor.Owner).Office;
         office = OfficeReleases.Plan(office, 1, RoadmapColumn.ThisMonth, new DateOnly(2026, 10, 5), OfficeActor.Owner).Office;
@@ -285,18 +285,18 @@ public class OfficeFixtureTests
         office = OfficeCards.SetRelease(office, 1, 1, OfficeActor.Owner).Office;
         office = OfficeCards.Comment(office, 1, "Готово\nдва", "agent", Now).Office;
         office = OfficeCards.Block(office, 3, [2]).Office;
-        office = OfficeDay.SetFocus(office, 2, FocusList.Today, OfficeActor.Owner).Office;
+        office = OfficeCards.Move(office, 2, Horizon.Today, Now).Office;
         office = OfficeDay.SetRepeat(office, 1, CardRepeat.Weekly, Monday).Office;
-        office = OfficeCards.Place(office, 3, CardStatus.Backlog, Now, OfficeActor.Owner, before: 1).Office;
+        office = OfficeCards.Move(office, 3, Horizon.Later, Now, before: 1).Office;
         office = OfficeReleases.Add(office, "FA", "Calm", "", [], OfficeActor.Owner).Office;
         office = OfficeReleases.Ship(office, 2, Now, OfficeActor.Owner, fromVersion: "0.1.0", toVersion: "0.2.0").Office;
         office = OfficeSessions.LinkToCard(office, "s-1", 2, Now).Office;
         office = OfficeSessions.LinkToRelease(office, "s-2", 1, Now).Office;
         office = OfficeDay.Skip(office, 1, Monday).Office;
-        office = OfficeCards.Place(office, 2, CardStatus.Todo, Now, OfficeActor.Owner, before: 1).Office;
+        office = OfficeCards.Move(office, 2, Horizon.Later, Now, before: 1).Office;
         office = OfficeCards.Add(office, "AIKO", "Third", Now, OfficeActor.Owner).Office;
         office = OfficeCards.Add(office, "AIKO", "Fourth", Now, OfficeActor.Owner).Office;
-        office = OfficeCards.Place(office, 5, CardStatus.Backlog, Now, OfficeActor.Owner, before: 4).Office;
+        office = OfficeCards.Move(office, 5, Horizon.Later, Now, before: 4).Office;
         office = office with { Day = Monday, DailyNorm = 7 };
 
         var withGone = OfficeCards.Add(office, "AIKO", "Gone", Now, OfficeActor.Owner).Office;

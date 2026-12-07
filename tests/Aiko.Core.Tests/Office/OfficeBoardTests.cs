@@ -14,7 +14,7 @@ public class OfficeBoardTests
         var office = Deck();
         office = OfficeReleases.Plan(office, 2, RoadmapColumn.ThisMonth, Today, OfficeActor.Owner).Office;
 
-        var groups = OfficeBoard.Groups(office, "AIKO", CardStatus.Backlog, Today);
+        var groups = OfficeBoard.Groups(office, "AIKO", Horizon.Later, Today);
 
         // Release 2 is this month, release 1 later: the roadmap puts 2 first.
         Assert.Equal([2, 1, (int?)null], groups.Select(g => g.Release?.Number));
@@ -28,13 +28,13 @@ public class OfficeBoardTests
         var office = Deck();
         office = OfficeReleases.Add(office, "AIKO", "Old", "", [], OfficeActor.Owner).Office;
         office = OfficeReleases.Add(office, "AIKO", "New", "", [], OfficeActor.Owner).Office;
-        office = OfficeCards.Add(office, "AIKO", "Old card", Now, OfficeActor.Owner, status: CardStatus.Done, release: 3).Office;
-        office = OfficeCards.Add(office, "AIKO", "New card", Now, OfficeActor.Owner, status: CardStatus.Done, release: 4).Office;
-        office = OfficeCards.Add(office, "AIKO", "Done loose card", Now, OfficeActor.Owner, status: CardStatus.Done).Office;
+        office = OfficeCards.Add(office, "AIKO", "Old card", Now, OfficeActor.Owner, when: Horizon.Done, release: 3).Office;
+        office = OfficeCards.Add(office, "AIKO", "New card", Now, OfficeActor.Owner, when: Horizon.Done, release: 4).Office;
+        office = OfficeCards.Add(office, "AIKO", "Done loose card", Now, OfficeActor.Owner, when: Horizon.Done).Office;
         office = OfficeReleases.Ship(office, 3, Now.AddDays(-10), OfficeActor.Owner).Office;
         office = OfficeReleases.Ship(office, 4, Now, OfficeActor.Owner).Office;
 
-        var groups = OfficeBoard.Groups(office, "AIKO", CardStatus.Done, Today);
+        var groups = OfficeBoard.Groups(office, "AIKO", Horizon.Done, Today);
 
         Assert.Equal([null, 4, (int?)3], groups.Select(g => g.Release?.Number));
     }
@@ -42,7 +42,7 @@ public class OfficeBoardTests
     [Fact]
     public void A_group_with_no_cards_in_the_column_is_not_shown()
     {
-        var groups = OfficeBoard.Groups(Deck(), "AIKO", CardStatus.Todo, Today);
+        var groups = OfficeBoard.Groups(Deck(), "AIKO", Horizon.Today, Today);
 
         Assert.Empty(groups);
     }
@@ -51,9 +51,9 @@ public class OfficeBoardTests
     public void The_order_inside_a_group_follows_the_place_in_the_column()
     {
         var office = Deck();
-        office = OfficeCards.Place(office, 3, CardStatus.Backlog, Now, OfficeActor.Owner, before: 2).Office;
+        office = OfficeCards.Move(office, 3, Horizon.Later, Now, before: 2).Office;
 
-        var group = OfficeBoard.Groups(office, "AIKO", CardStatus.Backlog, Today).Single(g => g.Release?.Number == 1);
+        var group = OfficeBoard.Groups(office, "AIKO", Horizon.Later, Today).Single(g => g.Release?.Number == 1);
 
         Assert.Equal(["Other later card", "Later card"], group.Cards.Select(c => c.Title));
     }
@@ -61,13 +61,13 @@ public class OfficeBoardTests
     [Fact]
     public void A_card_let_go_at_the_end_of_its_group_lands_after_its_group_not_at_the_end_of_the_column()
     {
-        // Backlog by place: 1 (none), 2 and 3 (release 1), 4 (release 2).
+        // Later by order: 1 (none), 2 and 3 (release 1), 4 (release 2).
         var office = Deck();
 
-        var dropped = OfficeBoard.Drop(office, 2, CardStatus.Backlog, null, Now);
+        var dropped = OfficeBoard.Drop(office, 2, Horizon.Later, null, Now);
 
         Assert.True(dropped.Done);
-        Assert.Equal([1, 3, 2, 4], OfficeCards.Column(dropped.Office, "AIKO", CardStatus.Backlog).Select(c => c.Number));
+        Assert.Equal([1, 3, 2, 4], OfficeBoard.Cards(dropped.Office, "AIKO", Horizon.Later).Select(c => c.Number));
     }
 
     [Fact]
@@ -75,24 +75,24 @@ public class OfficeBoardTests
     {
         var office = Deck();
 
-        var dropped = OfficeBoard.Drop(office, 4, CardStatus.Backlog, null, Now).Office;
-        dropped = OfficeBoard.Drop(dropped, 1, CardStatus.Backlog, null, Now).Office;
+        var dropped = OfficeBoard.Drop(office, 4, Horizon.Later, null, Now).Office;
+        dropped = OfficeBoard.Drop(dropped, 1, Horizon.Later, null, Now).Office;
 
-        Assert.Equal([2, 3, 4, 1], OfficeCards.Column(dropped, "AIKO", CardStatus.Backlog).Select(c => c.Number));
+        Assert.Equal([2, 3, 4, 1], OfficeBoard.Cards(dropped, "AIKO", Horizon.Later).Select(c => c.Number));
     }
 
     [Fact]
-    public void A_card_let_go_in_another_column_changes_its_status_and_keeps_the_checklist_rule()
+    public void A_card_let_go_in_another_column_changes_its_horizon_and_keeps_the_checklist_rule()
     {
         var office = Deck();
         office = OfficeCards.Edit(office, 2, description: "- [ ] Open").Office;
 
-        var refused = OfficeBoard.Drop(office, 2, CardStatus.Done, null, Now);
-        var moved = OfficeBoard.Drop(office, 3, CardStatus.Todo, null, Now);
+        var refused = OfficeBoard.Drop(office, 2, Horizon.Done, null, Now);
+        var moved = OfficeBoard.Drop(office, 3, Horizon.Today, null, Now);
 
         Assert.Equal(OfficeRefusal.OpenChecklist, refused.Refusal);
         Assert.Equal(1, refused.Count);
-        Assert.Equal(CardStatus.Todo, moved.Office.FindCard(3)!.Status);
+        Assert.Equal(Horizon.Today, moved.Office.FindCard(3)!.When);
     }
 
     [Fact]
@@ -102,7 +102,7 @@ public class OfficeBoardTests
         office = OfficeReleases.Add(office, "CC", "Crawler release", "", [], OfficeActor.Owner).Office;
         office = office with { Cards = office.Cards.Select(c => c.Number == 1 ? c with { Release = 3 } : c).ToList() };
 
-        var groups = OfficeBoard.Groups(office, "AIKO", CardStatus.Backlog, Today);
+        var groups = OfficeBoard.Groups(office, "AIKO", Horizon.Later, Today);
 
         Assert.Null(OfficeBoard.GroupOf(office, office.FindCard(1)!));
         Assert.Contains(groups, g => g.Release is null && g.Cards.Any(c => c.Number == 1));
