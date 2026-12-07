@@ -78,6 +78,10 @@ so the colleague and the user see at once who is speaking.
 - **Emoji are optional.** Where the messenger has no emoji, or the place is formal (email, an
   official channel), the name in bold and the quote block are enough. Where there is no quote block
   either, the name at the start still goes.
+- **An empty line inside the quote is `>` and a no-break space** (U+00A0). The Slack connector
+  drops a bare `>` line, so the parts of the message stick together; a zero-width space gives a gap
+  that is too tall. The connector's read-back does not show these gaps either: check the look on a
+  screenshot from the user, not in the text it returns.
 - **One face, only at the start.** It is a mark, not decoration: no other emoji in the text.
 
 ## 4. The first message

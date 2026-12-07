@@ -53,6 +53,10 @@ files on your computer. Agents in your sessions read and change the same Office 
 
 ### Changed
 
+- The `copy` skill aims at a text people understand on the first read. Before it writes, the agent
+  lists the words the reader never saw. It keeps who acts, what was before and why, and a reader
+  who was not in the work can check the text. Hiding that an AI helped is no longer the goal.
+- In an errand, an empty line inside a Slack quote now shows as a gap.
 - The `work-cycle` skill asks for the proof before the features: a bench or a measurement that a
   decision names is built first, and review only checks a diff. When work goes in circles, a
   loop retro finds why before the next round.
