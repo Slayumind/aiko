@@ -502,4 +502,27 @@
     </Setter>
   </Style>
 
+  <!-- The scroll of a panel with room of its own on the right, as the panel of a screen of the
+       series: the bar stands in that room over the content, so a panel that grows long keeps the
+       width of its text and its red strip (mock-sr). -->
+  <Style x:Key="OverlayScroll" TargetType="ScrollViewer">
+    <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ScrollViewer">
+          <Grid>
+            <ScrollContentPresenter CanContentScroll="{TemplateBinding CanContentScroll}"
+                                    Margin="{TemplateBinding Padding}" />
+            <ScrollBar x:Name="PART_VerticalScrollBar" HorizontalAlignment="Right" Style="{StaticResource ThinScrollBar}"
+                       Margin="3,8,3,8"
+                       Value="{TemplateBinding VerticalOffset}" Maximum="{TemplateBinding ScrollableHeight}"
+                       ViewportSize="{TemplateBinding ViewportHeight}"
+                       Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" />
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
 </ResourceDictionary>

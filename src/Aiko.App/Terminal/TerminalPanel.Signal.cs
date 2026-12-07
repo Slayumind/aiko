@@ -39,7 +39,8 @@ sealed partial class TerminalPanel
         }
 
         _frameLabels = key;
-        var title = Widgets.Text(view.SessionName ?? "", "TextSmall", "Ink", FontWeights.Normal);
+        // The title and the release beside it in the medium weight, as the mockups of the series.
+        var title = Widgets.Text(view.SessionName ?? "", "TextSmall", "Ink", FontWeights.Medium);
         title.Foreground = _tint.Name;
         title.TextTrimming = TextTrimming.CharacterEllipsis;
         title.MaxWidth = 360;
@@ -60,7 +61,7 @@ sealed partial class TerminalPanel
         icon.Margin = new Thickness(0, 0, 6, 0);
         label.Children.Add(icon);
 
-        var name = Widgets.Text(line.Name, "TextSmall", "Ink", FontWeights.Normal);
+        var name = Widgets.Text(line.Name, "TextSmall", "Ink", FontWeights.Medium);
         name.TextTrimming = TextTrimming.CharacterEllipsis;
         name.MaxWidth = 300;
         name.Cursor = Cursors.Hand;

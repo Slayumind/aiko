@@ -33,17 +33,12 @@ static class DocumentParts
         return line;
     }
 
-    /// The widest a paragraph runs: 60 characters of the mockups' type, which is narrower than ours.
-    public const double ParagraphWidth = 544;
-
-    /// A field of a paragraph, the description or the goal: the line height of the windows and no
-    /// wider than ParagraphWidth.
+    /// A field of a paragraph, the description or the goal: the line height of the windows, and
+    /// as wide as the checklist under it, so both wrap at one edge (mock-cw2).
     public static void Paragraph(TextBox field)
     {
         field.SetValue(TextBlock.LineHeightProperty, field.FontSize * LineFactor);
         field.SetValue(TextBlock.LineStackingStrategyProperty, LineStackingStrategy.BlockLineHeight);
-        field.MaxWidth = ParagraphWidth;
-        field.HorizontalAlignment = HorizontalAlignment.Left;
     }
 
     /// The title of a card or a release: the line height of the mockups, 1.45 of its type.

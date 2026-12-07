@@ -54,7 +54,7 @@ sealed partial class TerminalPanel : UserControl
     /// screen and is lit while the search is open.
     private readonly Button _search;
     private readonly Border _searchLit = new() { Background = Tokens.Brush("Raised"), Visibility = Visibility.Collapsed };
-    private readonly PixelMark _searchMark = Marks.Line("M4.5,0.5 A4,4 0 1 1 4.49,0.5 Z M7.6,7.6 L11,11");
+    private readonly GlyphMark _searchMark = Glyph.Draw("search", GlyphSize.Medium, "Muted");
 
     /// The line of the magnifier as the hover drew it: it comes back when the search closes.
     private readonly Brush _searchInk;
@@ -155,7 +155,7 @@ sealed partial class TerminalPanel : UserControl
 
         _search = BarButton(_searchMark, Strings.OfficeSearchTip, () => SearchAsked?.Invoke());
         ((Grid)_search.Content).Children.Insert(0, _searchLit);
-        _searchInk = _searchMark.Stroke!;
+        _searchInk = _searchMark.Brush!;
         _gear = BarButton(GearIcon(), Strings.Settings, () => SettingsAsked?.Invoke());
         ((Grid)_gear.Content).Children.Insert(0, _gearLit);
         ((Grid)_gear.Content).Children.Add(_gearDot);
@@ -409,12 +409,12 @@ sealed partial class TerminalPanel : UserControl
 
     // ---- small parts ----
 
-    /// A number after the name of a tab, in the small mono type of Mono and on the name's baseline.
-    /// The space before it is a mono space of the same size, about six units, as the gap was.
+    /// A number after the name of a tab, in Mono of the name's size and on its baseline, as the
+    /// mockups of the series have it. The space before it is a mono space of the same size.
     private static void AddNumber(TextBlock name, string number, Brush tone)
     {
         var family = Tokens.Mono;
-        var size = Tokens.Get<double>("TextTiny");
+        var size = name.FontSize;
         name.Inlines.Add(new System.Windows.Documents.Run(" ") { FontFamily = family, FontSize = size });
         name.Inlines.Add(new System.Windows.Documents.Run(number)
         {

@@ -205,8 +205,9 @@ sealed class OfficePlanView : OfficeView
         return grid;
     }
 
-    /// The width of the thin scroll bar: it stands in the right edge of the stage.
-    private const double FlatScroll = 6;
+    /// The thin scroll bar with its room on both sides: it stands in the right edge of the stage,
+    /// so the columns keep the widths of their heads.
+    private const double FlatScroll = 12;
 
     private StackPanel ColumnRows(PlanBoard board, PlanColumn column)
     {

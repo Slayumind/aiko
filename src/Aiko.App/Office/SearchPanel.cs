@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Windows.Media;
 using Aiko.Core;
 using Aiko.Core.Office;
 using Aiko.Core.Series;
@@ -18,8 +19,14 @@ sealed class SearchPanel(SearchLook look, IReadOnlyList<OfficeStore> stores)
     private const double Side = 16;
     private const double Top = 18;
 
-    /// The column of the words of the pairs, 7.5em of the panel type as on the mockup.
-    private const double WordWidth = 108;
+    /// The column of the words of the pairs, 7.5em of the panel type as on the mockup. A language
+    /// with a longer word, as "Conversations", widens it, so every value keeps its gap.
+    private const double MockWordWidth = 108;
+
+    /// The room between the longest word and its value.
+    private const double WordGap = 14;
+
+    private static double WordWidth => Math.Max(MockWordWidth, Math.Ceiling(LongestWord()) + WordGap);
 
     public FrameworkElement Show(SearchFound found, SearchItem? item, SearchConversation? conversation, SearchReturn? returned, HoldStrip? strip, bool both)
     {
@@ -277,6 +284,20 @@ sealed class SearchPanel(SearchLook look, IReadOnlyList<OfficeStore> stores)
     }
 
     private static FrameworkElement Pair(string word, string value) => PlanLook.Pair(word, value, wordWidth: WordWidth);
+
+    /// The widest word of the pairs of the panel in the panel type.
+    private static double LongestWord()
+    {
+        string[] words =
+        [
+            .. Enum.GetValues<SearchGroup>().Select(SearchLook.GroupName),
+            Strings.SearchRemoved, Strings.SearchColumn, Strings.SearchComments, Strings.PlanCriteria,
+            Strings.PlanCards, Strings.SearchLast, Strings.SearchState, Strings.SearchStatus,
+        ];
+        var typeface = new Typeface(Tokens.Mono, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+        var size = Tokens.Get<double>("TextBody");
+        return words.Max(word => new FormattedText(word, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, typeface, size, System.Windows.Media.Brushes.Black, 1.0).WidthIncludingTrailingWhitespace);
+    }
 
     private static string Capital(string words) => words.Length == 0 ? words : char.ToUpper(words[0], OfficeLook.Culture) + words[1..];
 

@@ -962,6 +962,7 @@ public enum Strings {
         "DecksKeyNewDeck": ("new deck", "новая колода"),
         "DeckSubtitle": ("deck · {0}", "колода · {0}"),
         "DeckGoals": ("Goals", "Цели"),
+        "DeckReleases": ("Releases", "Релизы"),
         "DeckShippedList": ("Shipped {0}: {1}.", "Выпущено {0}: {1}."),
         "DeckReachedList": ("Reached {0}: {1}.", "Достигнуто {0}: {1}."),
         "DeckLater": ("later", "позже"),
@@ -3776,6 +3777,9 @@ public enum Strings {
 
     /// Goals
     public static var deckGoals: String { Strings.get("DeckGoals") }
+
+    /// Releases
+    public static var deckReleases: String { Strings.get("DeckReleases") }
 
     /// Shipped {0}: {1}.
     public static var deckShippedList: String { Strings.get("DeckShippedList") }

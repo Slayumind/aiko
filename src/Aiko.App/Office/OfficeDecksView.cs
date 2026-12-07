@@ -186,6 +186,7 @@ sealed class OfficeDecksView : OfficeView
 
         var deck = new DockPanel();
         var icon = _look.DeckIcon(line.Deck.Code);
+        icon.Margin = new Thickness(0, 0, PlanLook.TableIconGap, 0);
         if (!lit && icon is GlyphMark mark)
         {
             mark.Brush = Tokens.Brush("BarTrack");
@@ -194,6 +195,7 @@ sealed class OfficeDecksView : OfficeView
         DockPanel.SetDock(icon, Dock.Left);
         deck.Children.Add(icon);
         var name = PlanLook.Small(BracketChoice.Bracketed(line.Deck.Name, selected), lit ? "Ink" : "BarTrack");
+        name.FontWeight = FontWeights.Medium;
         name.TextTrimming = TextTrimming.CharacterEllipsis;
         deck.Children.Add(name);
         Put(row, 0, deck);

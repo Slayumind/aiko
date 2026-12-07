@@ -16,6 +16,9 @@ sealed partial class TerminalPanel
     /// The room left of the column of signs, so the sign stands under the name of the folder.
     private const double RowLeft = 14;
 
+    /// The room right of the time of a row.
+    private const double RowRight = 18;
+
     private void ShowList(TerminalView view)
     {
         // While a name is being changed the list stands still: a new list would take the field
@@ -239,7 +242,7 @@ sealed partial class TerminalPanel
             face.Children.Add(_closeFill!);
         }
 
-        face.Children.Add(new Border { Padding = new Thickness(RowLeft, 7, 18, 7), Child = line });
+        face.Children.Add(new Border { Padding = new Thickness(RowLeft, 7, RowRight, 7), Child = line });
         if (!asking)
         {
             Hover.Brighten(face, hover);
@@ -431,15 +434,19 @@ sealed partial class TerminalPanel
     {
         var field = new TextBox { Text = row.Name, MaxLength = 100 };
         Field(field);
-        field.Padding = new Thickness(4, 1, 4, 1);
-        field.Margin = new Thickness(2, -2, 0, -2);
+        field.Padding = new Thickness(0, 1, 0, 1);
         // The field takes the whole row: the time at the right steps aside while the name changes.
         foreach (var other in line.Children.OfType<UIElement>().Skip(1).ToList())
         {
             line.Children.Remove(other);
         }
 
-        line.Children.Add(field);
+        // The field runs over the right room of the row to the edge of the list, so the whole name
+        // shows with its block caret after it (mock-ss-2).
+        field.CaretIndex = field.Text.Length;
+        var cell = BlockCaret.Around(field);
+        cell.Margin = new Thickness(2, -2, 1 - RowRight, -2);
+        line.Children.Add(cell);
         _renaming = row.Id;
         _renamingIn = _view?.Environment;
         _renameField = field;

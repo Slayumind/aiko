@@ -13,7 +13,7 @@ sealed record KeyAction(KeyPair Pair, Action Run, Action? Release = null);
 
 /// The keys line at the bottom of a screen or a window (DESIGN, «Строка клавиш»): a hairline over
 /// it, then the pairs «key verb» 16 px apart, the key muted and the verb quiet. Ready is ink,
-/// Closed stands at 45 %, Danger is red always. Every pair is a button: a click does what its key
+/// Closed keeps its key as any key and only its verb stands at 45 %, Danger is red always. Every pair is a button: a click does what its key
 /// does, and under the mouse the pair grows brighter with the one fade. The line never wraps; what
 /// does not fit is cut at the right edge.
 ///
@@ -28,7 +28,7 @@ sealed class KeysLine : DockPanel
     public const double PairGap = 16;
     public const double KeyGap = 6;
 
-    /// A pair that is not open yet.
+    /// The verb of a pair that is not open yet.
     public const double ClosedOpacity = 0.45;
 
     private readonly StackPanel _pairs = new()
@@ -77,6 +77,7 @@ sealed class KeysLine : DockPanel
         var verbText = Widgets.Text(action.Pair.Verb, "TextSmall", verbTone, FontWeights.Normal);
         verbText.Foreground = verb;
         verbText.Margin = new Thickness(KeyGap, 0, 0, 0);
+        verbText.Opacity = action.Pair.Tone == KeyTone.Closed ? ClosedOpacity : 1;
         var row = new StackPanel { Orientation = Orientation.Horizontal, Children = { keyText, verbText } };
 
         var pair = new Border
@@ -85,7 +86,6 @@ sealed class KeysLine : DockPanel
             Cursor = Cursors.Hand,
             Child = row,
             VerticalAlignment = VerticalAlignment.Center,
-            Opacity = action.Pair.Tone == KeyTone.Closed ? ClosedOpacity : 1,
         };
         Widgets.FadeOnHover(pair, key, keyTone, hoverTone);
         Widgets.FadeOnHover(pair, verb, verbTone, hoverTone);

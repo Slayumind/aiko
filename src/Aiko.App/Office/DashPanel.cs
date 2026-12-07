@@ -76,17 +76,12 @@ sealed class DashPanel(PlanLook look, IReadOnlyList<DashOffice> offices, Action<
         }
     }
 
-    /// «Aiko  42% · сброс через 2 ч 23 м»: near the end of the limit in the colour of the tab.
+    /// «Aiko  42% · сброс через 2 ч 23 м» in ink: only the tab of the title bar takes the colour of
+    /// a limit near its end (mock-dash).
     private static FrameworkElement Limit(DashLimit limit)
     {
         var pair = (Grid)PlanLook.Pair(limit.Environment, limit.Text);
-        var value = pair.Children.OfType<TextBlock>().Last();
-        value.TextWrapping = TextWrapping.Wrap;
-        if (limit.Tone is LimitTone.Caution or LimitTone.Critical)
-        {
-            value.Foreground = Tokens.ToneBrush(limit.Tone);
-        }
-
+        pair.Children.OfType<TextBlock>().Last().TextWrapping = TextWrapping.Wrap;
         return pair;
     }
 

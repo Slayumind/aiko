@@ -115,7 +115,7 @@ sealed partial class TerminalPanel
     /// where the closed ones are (D-557). No buttons and no pictures: the keys line has the keys.
     private static StackPanel NoSessions(string environment)
     {
-        var title = Text(string.Format(CultureInfo.CurrentCulture, Strings.TerminalEmptyTitle, environment), "TextBody", "Ink", FontWeights.Normal);
+        var title = Text(string.Format(CultureInfo.CurrentCulture, Strings.TerminalEmptyTitle, environment), "TextBody", "Ink", FontWeights.Medium);
         title.TextWrapping = TextWrapping.Wrap;
         var body = Text(Strings.TerminalEmptyBody, "TextSmall", "QuietText", FontWeights.Normal);
         body.TextWrapping = TextWrapping.Wrap;

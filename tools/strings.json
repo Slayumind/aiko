@@ -6484,6 +6484,13 @@
     ]
   ],
   [
+    "DeckReleases",
+    [
+      "Releases",
+      "Релизы"
+    ]
+  ],
+  [
     "DeckShippedList",
     [
       "Shipped {0}: {1}.",
