@@ -72,8 +72,12 @@ public static class PlanSelection
         _ => pick,
     };
 
-    /// What Enter opens: the selected card or release, nothing else.
-    public static PlanKey? Openable(PlanPick? pick) => pick?.Kind is PlanPickKind.Card or PlanPickKind.Release ? pick.Item : null;
+    /// The selected card or release: what stands in the panel and what Ctrl+Enter goes into.
+    public static PlanKey? Work(PlanPick? pick) => pick?.Kind is PlanPickKind.Card or PlanPickKind.Release ? pick.Item : null;
+
+    /// The deck Enter opens: a selected deck, nothing else (a card or a release is in the panel
+    /// already, D-579). The keys line offers Enter only when it opens something.
+    public static string? Opens(PlanPick? pick) => pick is { Kind: PlanPickKind.Deck, Deck: { Length: > 0 } deck } ? deck : null;
 
     /// The deck a new release from the month scale goes to: the selected deck, or the deck of the
     /// selected release. Null without one, and for the cards without a deck.
@@ -84,17 +88,18 @@ public static class PlanSelection
         _ => null,
     };
 
-    /// The pairs of the keys line of the Plan: Tab scale, Ctrl+Shift+K search, and with a selection Enter open
-    /// and Esc clear it: the line says only what can be done now (D-572). The month scale adds R new
-    /// release, as a deck does (D-567), or new goal when it goes to an area. A selected card or
-    /// release puts Ctrl+Enter to session first; session is null for any other selection.
-    public static IReadOnlyList<KeyPair> Keys(PlanScale scale, bool selected, bool goal = false, bool? session = null) =>
+    /// The pairs of the keys line of the Plan: Tab scale, Ctrl+Shift+K search, Enter only when it
+    /// opens a deck, Esc with any selection: the line says only what can be done now (D-572). The
+    /// month scale adds R new release, as a deck does (D-567), or new goal when it goes to an area.
+    /// A selected card or release puts Ctrl+Enter to session first; session is null for any other
+    /// selection.
+    public static IReadOnlyList<KeyPair> Keys(PlanScale scale, PlanPick? pick, bool goal = false, bool? session = null) =>
     [
         .. KeyPairs.SessionFirst(session),
         new(InputMap.Key(InputAction.SwitchView), Strings.PlanKeyScale),
-        .. selected ? [new KeyPair(InputMap.Key(InputAction.Open), Strings.PlanKeyOpen)] : Array.Empty<KeyPair>(),
+        .. Opens(pick) is not null ? [new KeyPair(InputMap.Key(InputAction.Open), Strings.PlanKeyOpen)] : Array.Empty<KeyPair>(),
         .. scale == PlanScale.Month ? [new KeyPair(InputMap.Key(InputAction.NewRelease), goal ? Strings.KeysNewGoal : Strings.KeysNewRelease)] : Array.Empty<KeyPair>(),
-        .. selected ? [new KeyPair(InputMap.Key(InputAction.Back), Strings.PlanKeyClear)] : Array.Empty<KeyPair>(),
+        .. pick is not null ? [new KeyPair(InputMap.Key(InputAction.Back), Strings.PlanKeyClear)] : Array.Empty<KeyPair>(),
         KeyPairs.Search,
     ];
 }

@@ -147,20 +147,26 @@ public class OfficePlanCaseTests
     }
 
     [Fact]
-    public void Enter_opens_only_a_card_or_a_release()
+    public void Enter_is_offered_only_where_it_opens_a_deck()
     {
         var card = new PlanKey("Aiko", 1);
+        var deck = PlanPick.OfDeck("SL");
+        var column = PlanPick.OfColumn(0);
 
-        Assert.Equal(card, PlanSelection.Openable(PlanPick.OfCard(card)));
-        Assert.Equal(card, PlanSelection.Openable(PlanPick.OfRelease(card)));
-        Assert.Null(PlanSelection.Openable(PlanPick.OfDeck("SL")));
-        Assert.Null(PlanSelection.Openable(null));
-        Assert.Equal(["Tab", "Ctrl+Shift+K"], PlanSelection.Keys(PlanScale.Day, selected: false).Select(pair => pair.Key));
-        Assert.Equal(["Tab", "Enter", "Esc", "Ctrl+Shift+K"], PlanSelection.Keys(PlanScale.Day, selected: true).Select(pair => pair.Key));
-        Assert.Equal(["Tab", "R", "Ctrl+Shift+K"], PlanSelection.Keys(PlanScale.Month, selected: false).Select(pair => pair.Key));
-        Assert.Equal(["Tab", "Enter", "R", "Esc", "Ctrl+Shift+K"], PlanSelection.Keys(PlanScale.Month, selected: true).Select(pair => pair.Key));
-        Assert.Equal(Aiko.Core.Strings.KeysNewRelease, PlanSelection.Keys(PlanScale.Month, selected: true)[2].Verb);
-        Assert.Equal(Aiko.Core.Strings.KeysNewGoal, PlanSelection.Keys(PlanScale.Month, selected: true, goal: true)[2].Verb);
+        Assert.Equal(card, PlanSelection.Work(PlanPick.OfCard(card)));
+        Assert.Equal(card, PlanSelection.Work(PlanPick.OfRelease(card)));
+        Assert.Null(PlanSelection.Work(deck));
+        Assert.Equal("SL", PlanSelection.Opens(deck));
+        Assert.Null(PlanSelection.Opens(column));
+        Assert.Null(PlanSelection.Opens(PlanPick.OfDeck("")));
+        Assert.Null(PlanSelection.Opens(PlanPick.OfCard(card)));
+        Assert.Equal(["Tab", "Ctrl+Shift+K"], PlanSelection.Keys(PlanScale.Day, null).Select(pair => pair.Key));
+        Assert.Equal(["Tab", "Enter", "Esc", "Ctrl+Shift+K"], PlanSelection.Keys(PlanScale.Day, deck).Select(pair => pair.Key));
+        Assert.Equal(["Tab", "Esc", "Ctrl+Shift+K"], PlanSelection.Keys(PlanScale.Day, column).Select(pair => pair.Key));
+        Assert.Equal(["Tab", "R", "Ctrl+Shift+K"], PlanSelection.Keys(PlanScale.Month, null).Select(pair => pair.Key));
+        Assert.Equal(["Tab", "Enter", "R", "Esc", "Ctrl+Shift+K"], PlanSelection.Keys(PlanScale.Month, deck).Select(pair => pair.Key));
+        Assert.Equal(Aiko.Core.Strings.KeysNewRelease, PlanSelection.Keys(PlanScale.Month, deck)[2].Verb);
+        Assert.Equal(Aiko.Core.Strings.KeysNewGoal, PlanSelection.Keys(PlanScale.Month, deck, goal: true)[2].Verb);
     }
 
     [Fact]

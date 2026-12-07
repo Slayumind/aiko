@@ -80,7 +80,7 @@ sealed class OfficePlanView : OfficeView
 
     public override StageSplit Split => _split;
 
-    protected override OfficeWork? Selected => PlanSelection.Openable(_pick) is { } key
+    protected override OfficeWork? Selected => PlanSelection.Work(_pick) is { } key
         ? new OfficeWork(Scene.StoreOf(key.Environment), _pick!.Kind == PlanPickKind.Card ? WorkKind.Card : WorkKind.Release, key.Number)
         : null;
 
@@ -141,7 +141,7 @@ sealed class OfficePlanView : OfficeView
 
     /// The pairs of the card or release in the panel, or the keys of the Plan (D-579).
     protected override void DrawKeys() =>
-        _keys.Show(PageKeys(_split.Panel as OfficeDocumentPage) ?? _split.Keys(PlanSelection.Keys(_scale, _pick is not null, NewReleaseDeck() is { } deck && _look.Deck(deck)?.Kind == DeckKind.Area, SessionRuns), pair => new KeyAction(pair, KeyRun(pair.Key))));
+        _keys.Show(PageKeys(_split.Panel as OfficeDocumentPage) ?? _split.Keys(PlanSelection.Keys(_scale, _pick, NewReleaseDeck() is { } deck && _look.Deck(deck)?.Kind == DeckKind.Area, SessionRuns), pair => new KeyAction(pair, KeyRun(pair.Key))));
 
     protected override void ClearSelection()
     {
@@ -411,7 +411,7 @@ sealed class OfficePlanView : OfficeView
     /// panel already (D-579).
     private void OpenSelected()
     {
-        if (_pick is { Kind: PlanPickKind.Deck, Deck: { Length: > 0 } deck }
+        if (PlanSelection.Opens(_pick) is { } deck
             && Scene.Stores.FirstOrDefault(store => store.Office.FindDeck(deck) is not null) is { } owner)
         {
             Scene.Go(new OfficePlace(OfficePage.Deck, deck, Environment: owner.Environment.Name));
@@ -447,7 +447,7 @@ sealed class OfficePlanView : OfficeView
                 NewRelease();
                 e.Handled = true;
                 break;
-            case InputAction.Open when _pick is not null:
+            case InputAction.Open when PlanSelection.Opens(_pick) is not null:
                 OpenSelected();
                 e.Handled = true;
                 break;
