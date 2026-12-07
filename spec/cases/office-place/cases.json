@@ -1,5 +1,5 @@
 {
-  "comment": "Where a card goes: a status by hand (Place), a card let go on the deck screen (Drop, D-477), and a card restored from the archive (D-485). Done needs a closed checklist (D-480), and so does a restore to Done; a must card goes to Backlog only by the owner's hand (D-484). archived lists the card numbers left in the archive. Each case is an Office as office.json writes it (a card without created or title gets a fixed one), one change (do), and what must follow: the refusal or null, and for each card named in cards the keys it has after the change, as office.json writes them (null: the key is not there). now is 2026-11-24T10:00:00+01:00 unless do gives it.",
+  "comment": "Where a card goes: a status by hand (Place), a card let go on the deck screen (Drop, D-477), and a card restored from the archive to the column it stood in before (D-485, D-555). Done needs a closed checklist (D-480), and so does a restore to Done; a must card goes to Backlog only by the owner's hand (D-484). archived lists the card numbers left in the archive. Each case is an Office as office.json writes it (a card without created or title gets a fixed one), one change (do), and what must follow: the refusal or null, and for each card named in cards the keys it has after the change, as office.json writes them (null: the key is not there). now is 2026-11-24T10:00:00+01:00 unless do gives it.",
   "cases": [
     {
       "name": "done is refused while the checklist has open items (D-480)",
@@ -374,6 +374,48 @@
         "5": {
           "status": "Done",
           "doneAt": "2026-11-20T10:00:00+01:00"
+        }
+      }
+    },
+    {
+      "name": "a card restored from the archive comes back to the column it stood in before (D-555)",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "status": "Backlog",
+            "position": 1
+          }
+        ]
+      },
+      "archive": [
+        {
+          "number": 5,
+          "deck": "AIKO",
+          "status": "Backlog",
+          "description": "- [ ] Left",
+          "archivedAt": "2026-11-21T10:00:00+01:00"
+        }
+      ],
+      "do": {
+        "op": "restore",
+        "card": 5
+      },
+      "refusal": null,
+      "archived": [],
+      "cards": {
+        "5": {
+          "status": "Backlog",
+          "doneAt": null,
+          "archivedAt": null,
+          "position": 2
         }
       }
     },

@@ -39,10 +39,11 @@ public enum OfficeArchiving {
         return OfficeBookResult(OfficeBook(office, book.archive.with { $0.cards += archived }))
     }
 
-    /// Brings a card back to the Done column of its deck (D-485). A deck or a release that is gone
-    /// leaves the card in the inbox or without a release. A move that stopped halfway can leave the
-    /// card in both files (archiveFirst): then the card of the Office stays as it is and the archive
-    /// only lets its copy go, so the Office never holds one number twice.
+    /// Brings a card back to the column of its deck it stood in before the archive (D-555). A done
+    /// card with open checklist items is not done, so it comes back to To do (D-480). A deck or a
+    /// release that is gone leaves the card in the inbox or without a release. A move that stopped
+    /// halfway can leave the card in both files (archiveFirst): then the card of the Office stays as
+    /// it is and the archive only lets its copy go, so the Office never holds one number twice.
     public static func restore(_ book: OfficeBook, _ number: Int) -> OfficeBookResult {
         guard let card = book.archive.cards.first(where: { $0.number == number }) else {
             return OfficeBookResult(book, refusal: .notFound)
@@ -56,7 +57,7 @@ public enum OfficeArchiving {
 
         let deck = office.findDeck(card.deck)?.code
         let release = card.release.flatMap { number in office.findRelease(number).flatMap { $0.deck == deck ? number : nil } }
-        let status: CardStatus = Checklist.open(card.description) > 0 ? .todo : .done
+        let status: CardStatus = card.status == .done && Checklist.open(card.description) > 0 ? .todo : card.status
         let back = card.with {
             $0.archivedAt = nil
             $0.deck = deck

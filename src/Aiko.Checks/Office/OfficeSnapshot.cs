@@ -7,6 +7,9 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using Aiko.App;
 using Aiko.Core;
+using Aiko.Core.Office;
+using Aiko.Core.Series;
+using Aiko.Core.Terminal;
 
 namespace Aiko.Checks;
 
@@ -89,7 +92,10 @@ static class OfficeSnapshot
     }
 
     /// The states of the screens for a picture, from the AIKO_TRY_ variables: AIKO_TRY_SEARCH=<text>
-    /// types into the search of the archive, AIKO_TRY_ASK=<card number> opens its delete dialog.
+    /// types into the search, AIKO_TRY_PICK=<group:environment:id> selects a row of it, as
+    /// «Archive:Work:394» or «Releases:Aiko:12»,
+    /// AIKO_TRY_ASK=<card number> asks with the red strip to delete it, and AIKO_TRY_RETURN=<card
+    /// number> returns it to its column, which writes: use it on a copy of the folders.
     /// AIKO_TRY_PLAN_SCALE=month opens the Plan in the month scale; AIKO_TRY_PLAN_PICK selects on it
     /// «card:Aiko:592», «release:Work:64», «deck:SL» or «column:1». AIKO_TRY_DECKS_PICK=<code> selects
     /// a deck of the register, AIKO_TRY_DECK_PICK=card:<n> or release:<n> a card or a release of a
@@ -99,9 +105,6 @@ static class OfficeSnapshot
     {
         OfficePlanView.TryScale = Environment.GetEnvironmentVariable("AIKO_TRY_PLAN_SCALE") is "month" or "Month" ? Aiko.Core.Office.PlanScale.Month : Aiko.Core.Office.PlanScale.Day;
         OfficePlanView.TryPick = Environment.GetEnvironmentVariable("AIKO_TRY_PLAN_PICK");
-        OfficeArchiveView.TrySearch = Environment.GetEnvironmentVariable("AIKO_TRY_SEARCH");
-        OfficeArchiveView.TryAsk = int.TryParse(Environment.GetEnvironmentVariable("AIKO_TRY_ASK"), out var ask) ? ask : null;
-
         // AIKO_TRY_DASH_SCALE=quarter opens the dashboard on 90 days, AIKO_TRY_DASH_BACK=<n> rolls
         // its window n days or months back, AIKO_TRY_DASH_PICK selects «column:6», «card:Aiko:592»,
         // «release:Work:64» or «deck:SL».
@@ -112,10 +115,18 @@ static class OfficeSnapshot
         OfficeDeckView.TryPick = Environment.GetEnvironmentVariable("AIKO_TRY_DECK_PICK");
         OfficeDeckView.TryEdit = Environment.GetEnvironmentVariable("AIKO_TRY_EDIT") == "1";
         OfficeDeckView.TryAdding = Environment.GetEnvironmentVariable("AIKO_TRY_NEW_CARD") == "1";
+        OfficeSearchView.TryQuery = Environment.GetEnvironmentVariable("AIKO_TRY_SEARCH");
+        OfficeSearchView.TryPick = Environment.GetEnvironmentVariable("AIKO_TRY_PICK");
+        OfficeSearchView.TryAsk = Number("AIKO_TRY_ASK");
+        OfficeSearchView.TryReturn = Number("AIKO_TRY_RETURN");
     }
+
+    private static int? Number(string name) => int.TryParse(Environment.GetEnvironmentVariable(name), out var number) ? number : null;
 
     /// The scene of one or two Office folders at a page, as the window opens it. With the other
     /// folder the first environment is named Aiko and the other Work, as on the mockups (D-521).
+    /// AIKO_TRY_CONVERSATIONS=<config folder>;<config folder> gives the search the conversations
+    /// Claude Code keeps there, one folder per environment in their order, as the window reads them.
     public static OfficeScene Scene(string folder, string? other, OfficePage page, string? deck, OfficeLive? live = null)
     {
         var environment = new AikoEnvironment(other is null ? "Snapshot" : "Aiko", ["snapshot"]) { OfficeFolder = folder };
@@ -127,12 +138,25 @@ static class OfficeSnapshot
 
         // A deck is looked up in every environment: its code is one in the whole Office (D-529).
         var home = deck is null ? null : stores.FirstOrDefault(store => store.Office.FindDeck(deck) is not null)?.Environment.Name;
-        return new OfficeScene(stores, new OfficePlace(page, deck, Environment: home), live);
+        var scene = new OfficeScene(stores, new OfficePlace(page, deck, Environment: home), live);
+        if (Environment.GetEnvironmentVariable("AIKO_TRY_CONVERSATIONS") is { Length: > 0 } configs)
+        {
+            var folders = stores.Zip(configs.Split(';'), (store, config) => (store.Environment.Name, config)).ToList();
+            var conversations = new ConversationShelf().LoadAsync(folders).GetAwaiter().GetResult();
+            scene.FindConversations = query => [.. Conversations(SessionSearch.Find(TerminalSessions.Empty, conversations, query))];
+            scene.ConversationsRead();
+        }
+
+        return scene;
     }
 
-    /// The deck "+new" draws the register with the panel "New deck" open (OfficeDecksView.TryNewDeck).
-    /// "+new=Q" also types Q as the name and presses Create, to see the words of a refusal. Use it
-    /// only with a name the core refuses: a good name makes the deck in the folder.
+    /// The conversations found, none of them a session of Aiko: all asleep.
+    private static IEnumerable<SearchConversation> Conversations(SearchResult found) =>
+        found.Open.Concat(found.Closed).Concat(found.Outside).Select(hit => new SearchConversation(hit, StateSign.Asleep));
+
+    /// The deck "+new" draws the register with the panel "New deck" open. "+new=Q" also types Q as
+    /// the name and presses Create, to see the words of a refusal. Use it only with a name the core
+    /// refuses: a good name makes the deck in the folder.
     private static void TypeNewDeck(FrameworkElement frame, string deck)
     {
         if (deck.Split('=', 2) is [_, var name])

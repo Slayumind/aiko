@@ -222,6 +222,14 @@ static class OfficeLook
         _ => many,
     }, count);
 
+    /// «2 комментария», "2 comments".
+    public static string Comments(int count) => string.Format(Form(count) switch
+    {
+        CountForm.One => Strings.SearchCommentsOne,
+        CountForm.Few => Strings.SearchCommentsFew,
+        _ => Strings.SearchCommentsMany,
+    }, count);
+
     /// Month names and dates follow the language of the window, not of Windows: "ноябрь 2026".
     public static CultureInfo Culture => LanguageChoice.Words;
 

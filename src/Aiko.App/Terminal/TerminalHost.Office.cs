@@ -1,4 +1,6 @@
+using Aiko.Core;
 using Aiko.Core.Office;
+using Aiko.Core.Series;
 using Aiko.Core.Terminal;
 
 namespace Aiko.App;
@@ -36,19 +38,11 @@ sealed partial class TerminalHost
         }
     }
 
-    /// The magnifier and / (D-555): the search of the Office. Without an Office it is the palette of
-    /// sessions, the search there is.
-    private void OpenSearch()
-    {
-        if (HasOffice)
-        {
-            OpenOffice(new OfficePlace(OfficePage.Search));
-        }
-        else
-        {
-            OpenSessionPalette();
-        }
-    }
+    /// The magnifier and / (D-555): the search of the Office. Ctrl+Shift+K opens it on the
+    /// conversations, where the palette of sessions was (D-557).
+    private void OpenSearch() => OpenOffice(new OfficePlace(OfficePage.Search));
+
+    private void OpenConversationSearch() => OpenOffice(new OfficePlace(OfficePage.Search, Filter: SearchGroup.Conversations));
 
     /// For --try-shell: the screen of the Office that is open, or null.
     internal OfficePage? OfficePageForCheck => _officeScene?.Place.Page;
@@ -151,8 +145,28 @@ sealed partial class TerminalHost
         scene.SessionOpenAsked += GoToSession;
         scene.SessionEnvironment = id => _sessions.Find(id) is { Closed: false } session ? session.Environment : null;
 
-        // The lit section in the title bar follows the screen.
-        scene.PlaceChanged += () => Draw();
+        scene.FindConversations = FindConversations;
+        scene.ConversationAsked += id =>
+        {
+            CloseOffice();
+            OpenFound(id);
+        };
+
+        // The lit section in the title bar follows the screen; the search reads the conversations
+        // again each time it opens.
+        scene.PlaceChanged += () =>
+        {
+            Draw();
+            if (scene.Place.Page == OfficePage.Search)
+            {
+                ReadConversations(scene);
+            }
+        };
+        if (scene.Place.Page == OfficePage.Search)
+        {
+            ReadConversations(scene);
+        }
+
         return scene;
     }
 
@@ -219,5 +233,63 @@ sealed partial class TerminalHost
         var prompt = string.Format(System.Globalization.CultureInfo.CurrentCulture, Aiko.Core.Strings.OfficeReleaseSessionPrompt, release.Name, deck?.Code ?? release.Deck);
         CloseOffice();
         LinkNew(store, StartIn(folder, SessionKind.Claude, prompt), (office, session) => OfficeSessions.LinkToRelease(office, session, number, OfficeStore.Now));
+    }
+
+    /// The conversations Claude Code keeps in the folders of the environments, read in the
+    /// background (D-353): the search finds the sessions of Aiko at once and the rest as soon as
+    /// they are read.
+    private async void ReadConversations(OfficeScene scene)
+    {
+        var home = System.Environment.GetFolderPath(System.Environment.SpecialFolder.UserProfile);
+        var folders = _settings.Environments
+            .Select(environment => (environment.Name, environment.ConfigDirectories.FirstOrDefault() ?? ClaudeConfigFolder.Resolve(null, home)))
+            .ToList();
+        _conversations = await _shelf.LoadAsync(folders);
+        if (ReferenceEquals(_officeScene, scene))
+        {
+            scene.ConversationsRead();
+        }
+    }
+
+    /// What the session search finds for the search of the Office, open sessions with the sign of
+    /// their row, closed ones and the ones started outside Aiko asleep.
+    private IReadOnlyList<SearchConversation> FindConversations(string query)
+    {
+        var found = SessionSearch.Find(_sessions, _conversations, query);
+        var states = _settings.Environments
+            .SelectMany(environment => SessionRows.For(_sessions, environment.Name, Live))
+            .SelectMany(group => group.Rows)
+            .ToDictionary(row => row.Id, row => row.State);
+        return
+        [
+            .. found.Open.Select(hit => new SearchConversation(hit, states.TryGetValue(hit.Id, out var state) ? StateSigns.Of(state) : StateSign.Asleep)),
+            .. found.Closed.Concat(found.Outside).Select(hit => new SearchConversation(hit, StateSign.Asleep)),
+        ];
+    }
+
+    /// A conversation the search chose: a session of the list opens, a closed one comes back, and a
+    /// conversation started outside Aiko joins the list and continues with --resume.
+    private void OpenFound(string id)
+    {
+        var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
+        // A conversation a session went on in opens that session, never a second one beside it.
+        id = _sessions.OwnerOfConversation(id)?.Id ?? id;
+        if (_sessions.Find(id) is not null)
+        {
+            _sessions = _sessions.Reopen(id, now);
+        }
+        else if (_conversations.FirstOrDefault(conversation => conversation.Id == id) is { } conversation)
+        {
+            _sessions = _sessions.Found(conversation, now);
+        }
+
+        if (_sessions.Find(id) is not { } session)
+        {
+            return;
+        }
+
+        Save();
+        Change(_model.ToEnvironment(session.Environment, _sessions).ToSession(id, _sessions));
     }
 }

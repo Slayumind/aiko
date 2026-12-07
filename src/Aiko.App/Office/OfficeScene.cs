@@ -23,13 +23,14 @@ enum OfficePage
     /// What was done and what is planned, the limits, what waits for the owner (D-550).
     Dashboard,
 
-    /// The search of the title bar, archive included (D-555). Until its screen is built, the archive.
+    /// The search of the title bar: conversations, releases, cards and the archive (D-555).
     Search,
 }
 
 /// Where the Office is: a screen, the deck of the Deck screen with the environment it lives in, and
-/// the release to show first. A screen of all environments has no environment.
-sealed record OfficePlace(OfficePage Page, string? Deck = null, int? Release = null, string? Environment = null);
+/// the release to show first. A screen of all environments has no environment. Filter is the group
+/// the search opens on: Ctrl+Shift+K opens it on the conversations (D-557).
+sealed record OfficePlace(OfficePage Page, string? Deck = null, int? Release = null, string? Environment = null, SearchGroup? Filter = null);
 
 /// What the Office sees of the window around it, for the dashboard (D-549): the latest limits of an
 /// environment by its name, the sessions that run now, and the way to open one. The scene of a
@@ -177,6 +178,18 @@ sealed class OfficeScene : Border
 
     public void OpenRelease(OfficeStore store, int number) => ReleaseAsked?.Invoke(store, number);
 
+    /// The conversations of all environments that the session search finds for a query (D-556),
+    /// with the sign of each session. The window gives them; until it does the search finds none.
+    public Func<string, IReadOnlyList<SearchConversation>> FindConversations { get; set; } = _ => [];
+
+    /// A conversation the search chose is to go on in its own environment, as the palette did.
+    public event Action<string>? ConversationAsked;
+
+    public void OpenConversation(string id) => ConversationAsked?.Invoke(id);
+
+    /// The conversations were read again: the screen finds once more.
+    public void ConversationsRead() => _view?.Refresh();
+
     public void NewRelease(OfficeStore store, string? deck) => NewReleaseAsked?.Invoke(store, deck);
 
     public void StartReleaseSession(OfficeStore store, int number) => ReleaseSessionAsked?.Invoke(store, number);
@@ -234,7 +247,7 @@ sealed class OfficeScene : Border
             OfficePage.Deck => new OfficeDeckView(this, Place.Deck ?? "", Place.Release),
             OfficePage.Plan => new OfficePlanView(this),
             OfficePage.Dashboard => new OfficeDashboardView(this),
-            OfficePage.Search => new OfficeArchiveView(this),
+            OfficePage.Search => new OfficeSearchView(this),
             _ => new OfficeDecksView(this),
         };
         _view.Refresh();

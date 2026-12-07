@@ -501,7 +501,7 @@ static class Program
             return;
         }
 
-        // The terminal window on made up sessions: --snapshot-terminal out.png [palette | folders | loader];
+        // The terminal window on made up sessions: --snapshot-terminal out.png [folders | loader];
         // a screen of the Office in the whole window: office:<page>[:deck] <office folder> [other office folder]
         if (args is ["--snapshot-terminal", var terminalPath, ..])
         {

@@ -76,6 +76,7 @@ stamp, not a table (D-255).
 | `office-dashboard/` | the dashboard: the boards of the 7 days and the 90 days window, the summary of today, the selection, the roll and the sessions that wait (`OfficeDashboard`, `DashSelection`, `DashWaiting`, D-550) |
 | `office-decks/` | the register of decks and the deck screen: counts, «сейчас», groups by release with the shipped ones folded, where a dragged card lands, the selection, Esc and the keys lines (`OfficeDecks`, `OfficeBoard`, `DeckSelection`, D-554) |
 | `office-plan/` | the Plan: the boards of both scales, the selection, the change of scale and the moves of a drag (`OfficePlan`, `PlanSelection`, D-549) |
+| `office-search/` | the search of the title bar: what it finds in conversations, releases, cards and the archive of two environments, the filter, the arrows, Esc and the keys line (`SearchFinding`, `SearchMoves`, D-555) |
 | `office-roadmap/` | the roadmap column of a release by its month, and when it is overdue (`OfficeReleases`) |
 | `office-start/` | the text of the Office hook at session start: the question or, after /compact and resume, the word to go on, and the work of a session linked to a release or a card (`OfficeStartText`, `OfficeWorkNow`, D-547) |
 | `office-text/` | which titles, descriptions and comments the agent tools warn about, and how a card reference is read (`OfficeText`, `OfficeRefs`) |

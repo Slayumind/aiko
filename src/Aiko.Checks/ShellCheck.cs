@@ -83,19 +83,14 @@ static class ShellCheck
         var dashboard = environments == 0 || shell.OfficePageForCheck == (office ? OfficePage.Dashboard : null);
 
         // ---- the buttons of the title bar, pressed as a mouse presses them: the magnifier opens the
-        // search of the Office, or the palette of sessions where no environment has an Office; the
-        // gear opens the settings and closes them ----
+        // search of the Office; the gear opens the settings and closes them ----
         var gear = true;
         var search = true;
         var (iconsSeen, iconsAlive) = (0, true);
         if (environments > 0)
         {
-            var before = shell.PaletteForCheck.Opened;
             Press(Strings.OfficeSearchTip);
-            search = await Until(() => shell.OfficePageForCheck == OfficePage.Search || shell.PaletteForCheck.Open);
-            await Task.Delay(300);
-            search &= shell.OfficePageForCheck == OfficePage.Search || shell.PaletteForCheck.Opened == before + 1;
-            shell.ClosePaletteForCheck();
+            search = await Until(() => shell.OfficePageForCheck == OfficePage.Search);
 
             Press(Strings.Settings);
             gear = await Until(() => shell.SettingsShownForCheck);

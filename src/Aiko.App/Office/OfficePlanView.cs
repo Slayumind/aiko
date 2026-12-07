@@ -273,6 +273,7 @@ sealed class OfficePlanView : OfficeView
         Select(PlanSelection.OfRow(row, _scale));
     }
 
+    /// Whether a click came from a scroll bar: a click there keeps the selection.
     internal static bool InScrollBar(DependencyObject? element)
     {
         while (element is not null and not System.Windows.Controls.Primitives.ScrollBar)

@@ -6524,5 +6524,292 @@
       "to decks",
       "к колодам"
     ]
+  ],
+  [
+    "SearchFound",
+    [
+      "{0} found",
+      "найдено {0}"
+    ]
+  ],
+  [
+    "SearchFoundTitle",
+    [
+      "Found {0}",
+      "Найдено {0}"
+    ]
+  ],
+  [
+    "SearchInArchive",
+    [
+      "{0} in the archive",
+      "в архиве {0}"
+    ]
+  ],
+  [
+    "SearchFilterAll",
+    [
+      "all",
+      "все"
+    ]
+  ],
+  [
+    "SearchConversations",
+    [
+      "Conversations",
+      "Разговоры"
+    ]
+  ],
+  [
+    "SearchReleases",
+    [
+      "Releases",
+      "Релизы"
+    ]
+  ],
+  [
+    "SearchCards",
+    [
+      "Cards",
+      "Карточки"
+    ]
+  ],
+  [
+    "SearchArchive",
+    [
+      "Archive",
+      "Архив"
+    ]
+  ],
+  [
+    "SearchNothing",
+    [
+      "Nothing found in the conversations, releases and cards of both environments or in the archive.",
+      "Ничего не нашлось в разговорах, релизах, карточках обеих сред и в архиве."
+    ]
+  ],
+  [
+    "SearchNothingOne",
+    [
+      "Nothing found in the conversations, releases, cards or the archive.",
+      "Ничего не нашлось в разговорах, релизах, карточках и в архиве."
+    ]
+  ],
+  [
+    "SearchMore",
+    [
+      "and {0} more",
+      "и ещё {0}"
+    ]
+  ],
+  [
+    "SearchArchivedHead",
+    [
+      "{0} · archive",
+      "{0} · архив"
+    ]
+  ],
+  [
+    "SearchRemoved",
+    [
+      "Archived",
+      "Убрана"
+    ]
+  ],
+  [
+    "SearchColumn",
+    [
+      "Column",
+      "Колонка"
+    ]
+  ],
+  [
+    "SearchComments",
+    [
+      "Comments",
+      "Комментарии"
+    ]
+  ],
+  [
+    "SearchChecklist",
+    [
+      "Checklist · {0} of {1}",
+      "Чек-лист · {0} из {1}"
+    ]
+  ],
+  [
+    "SearchLastComment",
+    [
+      "Last comment · {0}",
+      "Последний комментарий · {0}"
+    ]
+  ],
+  [
+    "SearchStatus",
+    [
+      "Status",
+      "Статус"
+    ]
+  ],
+  [
+    "SearchReleaseHead",
+    [
+      "{0} · release · {1}",
+      "{0} · релиз · {1}"
+    ]
+  ],
+  [
+    "SearchGoalHead",
+    [
+      "{0} · goal · {1}",
+      "{0} · цель · {1}"
+    ]
+  ],
+  [
+    "SearchLater",
+    [
+      "later",
+      "позже"
+    ]
+  ],
+  [
+    "SearchConversationHead",
+    [
+      "{0} · {1} · conversation",
+      "{0} · {1} · разговор"
+    ]
+  ],
+  [
+    "SearchLast",
+    [
+      "Last",
+      "Последний"
+    ]
+  ],
+  [
+    "SearchState",
+    [
+      "State",
+      "Состояние"
+    ]
+  ],
+  [
+    "SearchStarted",
+    [
+      "From",
+      "Откуда"
+    ]
+  ],
+  [
+    "SearchFirstMessage",
+    [
+      "First message",
+      "Первое сообщение"
+    ]
+  ],
+  [
+    "SearchContinue",
+    [
+      "Enter opens the conversation in its environment and goes on with it.",
+      "Enter открывает разговор в своей среде и продолжает его."
+    ]
+  ],
+  [
+    "SearchReturned",
+    [
+      "Back in “{0}” of {1}, where it was before the archive, at {2}.",
+      "Вернулась в «{0}» колоды {1}, где была до архива, в {2}."
+    ]
+  ],
+  [
+    "SearchReturnedNoDeck",
+    [
+      "Back in “{0}”, where it was before the archive, at {1}.",
+      "Вернулась в «{0}», где была до архива, в {1}."
+    ]
+  ],
+  [
+    "SearchDelete",
+    [
+      "The card {0} and its {1} can't come back.",
+      "Карточку {0} и её {1} вернуть будет нельзя."
+    ]
+  ],
+  [
+    "SearchDeleteBare",
+    [
+      "The card {0} can't come back.",
+      "Карточку {0} вернуть будет нельзя."
+    ]
+  ],
+  [
+    "SearchCommentsOne",
+    [
+      "{0} comment",
+      "{0} комментарий"
+    ]
+  ],
+  [
+    "SearchCommentsFew",
+    [
+      "{0} comments",
+      "{0} комментария"
+    ]
+  ],
+  [
+    "SearchCommentsMany",
+    [
+      "{0} comments",
+      "{0} комментариев"
+    ]
+  ],
+  [
+    "SearchRowDate",
+    [
+      "{1} {0}",
+      "{0} {1}"
+    ]
+  ],
+  [
+    "SearchDayFormat",
+    [
+      "MMMM d",
+      "d MMMM"
+    ]
+  ],
+  [
+    "SearchKeyPick",
+    [
+      "select",
+      "выбрать"
+    ]
+  ],
+  [
+    "SearchKeyGroup",
+    [
+      "group",
+      "группа"
+    ]
+  ],
+  [
+    "SearchKeyBack",
+    [
+      "back",
+      "назад"
+    ]
+  ],
+  [
+    "SearchKeyRestore",
+    [
+      "return",
+      "вернуть"
+    ]
+  ],
+  [
+    "SearchQuoted",
+    [
+      "“{0}”",
+      "«{0}»"
+    ]
   ]
 ]
