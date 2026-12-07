@@ -1,0 +1,137 @@
+{
+  "comment": "The dashboard (D-550, D-551): the boards of the 7 days and the 90 days window of two Offices, the summary of today, the selection, the roll of the window and the sessions that wait. offices are as office.json and archive.json write them (a card without created or title gets a fixed one). A day is counted on the clock of now: a card done at 23:30 UTC on 6 December is done on 7 December at +01:00. A board names its first and last day, its count, its deck order (the most items first, a tie in the order the decks first come, the cards without a deck, \"\", last), its table of decks («Другое» last and always there) and per column its day, now, monday (a Monday that is not the first column), its items as environment:number grouped by deck, and its bar as [deck, width, step]. lit: the items that stay in colour for a selection (pick: column:i, item:env:n, deck:CODE or null) on the 7 days board, and the number over each column. toggle: [current, clicked, after]. open: what Enter opens. roll: [back, step, after]. forward: the tone of the pair → for a window back n. waiting: the sessions that need the owner, the newest first, as [session, sign, what, meta] in English; ages: [milliseconds, words].",
+  "now": "2026-12-07T10:00:00+01:00",
+  "offices": [
+    {
+      "environment": "Aiko",
+      "office": {
+        "dailyNorm": 3,
+        "decks": [
+          { "code": "SL", "name": "Slayumind" },
+          { "code": "AIKO", "name": "Aiko" }
+        ],
+        "cards": [
+          { "number": 1, "deck": "SL", "status": "Done", "release": 10, "doneAt": "2026-12-07T09:00:00+01:00" },
+          { "number": 2, "deck": "SL", "status": "Done", "doneAt": "2026-12-06T23:30:00+00:00" },
+          { "number": 3, "deck": "AIKO", "status": "Done", "doneAt": "2026-12-03T12:00:00+01:00" },
+          { "number": 4, "status": "Done", "doneAt": "2026-12-03T13:00:00+01:00" },
+          { "number": 5, "deck": "SL", "status": "Todo" },
+          { "number": 6, "deck": "SL", "status": "Done", "doneAt": "2026-11-30T12:00:00+01:00" }
+        ],
+        "releases": [
+          { "number": 10, "deck": "SL", "name": "Layers", "toVersion": "v1.0", "shippedAt": "2026-12-02T10:00:00+01:00" },
+          { "number": 11, "deck": "AIKO", "name": "Frames", "shippedAt": "2026-11-20T10:00:00+01:00" },
+          { "number": 12, "deck": "SL", "name": "Old", "shippedAt": "2026-09-15T10:00:00+01:00" },
+          { "number": 13, "deck": "SL", "name": "Later" }
+        ]
+      },
+      "archive": [
+        { "number": 7, "deck": "AIKO", "status": "Done", "release": 11, "doneAt": "2026-12-01T10:00:00+01:00", "archivedAt": "2026-12-02T10:00:00+01:00" }
+      ]
+    },
+    {
+      "environment": "Work",
+      "office": {
+        "dailyNorm": 2,
+        "decks": [ { "code": "GPA", "name": "Garden Planner App" } ],
+        "cards": [
+          { "number": 1, "deck": "GPA", "status": "Done", "doneAt": "2026-12-03T15:00:00+01:00" },
+          { "number": 2, "deck": "GPA", "status": "Done", "doneAt": "2026-12-07T08:00:00+01:00" }
+        ],
+        "releases": [
+          { "number": 1, "deck": "GPA", "name": "Engine", "shippedAt": "2026-10-05T10:00:00+01:00" }
+        ]
+      },
+      "archive": []
+    }
+  ],
+  "boards": [
+    {
+      "scale": "Week", "back": 0, "first": "2026-12-01", "last": "2026-12-07", "count": 7, "canGoForward": false,
+      "decks": ["SL", "AIKO", "GPA", ""],
+      "deckLines": [["SL", 2], ["AIKO", 2], ["GPA", 2], ["", 1]],
+      "columns": [
+        { "day": "2026-12-01", "now": false, "monday": false, "items": ["Aiko:7"], "bar": [["AIKO", 1, 4]] },
+        { "day": "2026-12-02", "now": false, "monday": false, "items": [], "bar": [] },
+        { "day": "2026-12-03", "now": false, "monday": false, "items": ["Aiko:3", "Work:1", "Aiko:4"], "bar": [["AIKO", 1, 4], ["GPA", 1, 4], ["", 1, 4]] },
+        { "day": "2026-12-04", "now": false, "monday": false, "items": [], "bar": [] },
+        { "day": "2026-12-05", "now": false, "monday": false, "items": [], "bar": [] },
+        { "day": "2026-12-06", "now": false, "monday": false, "items": [], "bar": [] },
+        { "day": "2026-12-07", "now": true, "monday": true, "items": ["Aiko:2", "Aiko:1", "Work:2"], "bar": [["SL", 1, 4], ["SL", 1, 4], ["GPA", 1, 4]] }
+      ]
+    },
+    {
+      "scale": "Week", "back": 1, "first": "2026-11-30", "last": "2026-12-06", "count": 5, "canGoForward": true,
+      "decks": ["AIKO", "SL", "GPA", ""],
+      "deckLines": [["AIKO", 2], ["SL", 1], ["GPA", 1], ["", 1]],
+      "columns": [
+        { "day": "2026-11-30", "now": false, "monday": false, "items": ["Aiko:6"], "bar": [["SL", 1, 4]] },
+        { "day": "2026-12-01", "now": false, "monday": false, "items": ["Aiko:7"], "bar": [["AIKO", 1, 4]] },
+        { "day": "2026-12-02", "now": false, "monday": false, "items": [], "bar": [] },
+        { "day": "2026-12-03", "now": false, "monday": false, "items": ["Aiko:3", "Work:1", "Aiko:4"], "bar": [["AIKO", 1, 4], ["GPA", 1, 4], ["", 1, 4]] },
+        { "day": "2026-12-04", "now": false, "monday": false, "items": [], "bar": [] },
+        { "day": "2026-12-05", "now": false, "monday": false, "items": [], "bar": [] },
+        { "day": "2026-12-06", "now": false, "monday": false, "items": [], "bar": [] }
+      ]
+    },
+    {
+      "scale": "Quarter", "back": 0, "first": "2026-10-01", "last": "2026-12-01", "count": 3, "canGoForward": false,
+      "decks": ["SL", "AIKO", "GPA"],
+      "deckLines": [["SL", 1], ["AIKO", 1], ["GPA", 1], ["", 0]],
+      "columns": [
+        { "day": "2026-10-01", "now": false, "monday": false, "items": ["Work:1"], "bar": [["GPA", 1, 4]] },
+        { "day": "2026-11-01", "now": false, "monday": false, "items": ["Aiko:11"], "bar": [["AIKO", 1, 4]] },
+        { "day": "2026-12-01", "now": true, "monday": false, "items": ["Aiko:10"], "bar": [["SL", 1, 4]] }
+      ]
+    },
+    {
+      "scale": "Quarter", "back": 1, "first": "2026-09-01", "last": "2026-11-01", "count": 3, "canGoForward": true,
+      "decks": ["AIKO", "SL", "GPA"],
+      "deckLines": [["AIKO", 1], ["SL", 1], ["GPA", 1], ["", 0]],
+      "columns": [
+        { "day": "2026-09-01", "now": false, "monday": false, "items": ["Aiko:12"], "bar": [["SL", 1, 4]] },
+        { "day": "2026-10-01", "now": false, "monday": false, "items": ["Work:1"], "bar": [["GPA", 1, 4]] },
+        { "day": "2026-11-01", "now": false, "monday": false, "items": ["Aiko:11"], "bar": [["AIKO", 1, 4]] }
+      ]
+    }
+  ],
+  "today": [
+    { "scale": "Week", "done": 3, "norm": 5, "shipped": 1 },
+    { "scale": "Quarter", "done": 7, "norm": 5, "shipped": 1 }
+  ],
+  "lit": [
+    { "pick": null, "items": ["Aiko:7", "Aiko:3", "Work:1", "Aiko:4", "Aiko:2", "Aiko:1", "Work:2"], "counts": ["1", "0", "3", "0", "0", "0", "3"] },
+    { "pick": "column:2", "items": ["Aiko:3", "Work:1", "Aiko:4"], "counts": ["0 / 1", "0", "3", "0", "0", "0", "0 / 3"] },
+    { "pick": "item:Aiko:1", "items": ["Aiko:1"], "counts": ["0 / 1", "0", "0 / 3", "0", "0", "0", "1 / 3"] },
+    { "pick": "deck:SL", "items": ["Aiko:2", "Aiko:1"], "counts": ["0 / 1", "0", "0 / 3", "0", "0", "0", "2 / 3"] }
+  ],
+  "toggle": [
+    ["deck:SL", "deck:SL", null],
+    ["deck:SL", "column:1", "column:1"],
+    [null, "item:Work:2", "item:Work:2"]
+  ],
+  "open": [
+    ["item:Aiko:1", "Aiko:1"],
+    ["deck:SL", null],
+    ["column:0", null],
+    [null, null]
+  ],
+  "roll": [[0, 1, 1], [1, -1, 0], [0, -1, 0], [3, -1, 2]],
+  "forward": [[0, "Closed"], [1, "Normal"]],
+  "waitingNow": 1000000000,
+  "sessions": [
+    { "id": "s1", "name": "Voice", "activity": "Waiting", "event": "AsksPermission", "detail": "git push origin main", "since": 999760000 },
+    { "id": "s2", "name": "Balance", "activity": "Waiting", "event": "AsksQuestion", "detail": "", "since": 996280000 },
+    { "id": "s3", "name": "Cards", "activity": "Done", "event": "Finished", "detail": "", "since": 998800000 },
+    { "id": "s4", "name": "Stopped one", "activity": "Exited", "event": null, "detail": "", "since": 999970000 },
+    { "id": "s5", "name": "Busy", "activity": "Working", "event": "Editing", "detail": "a.cs", "since": 1000000000 },
+    { "id": "s6", "name": "Idle", "activity": "Idle", "event": null, "detail": "", "since": 0 }
+  ],
+  "waiting": [
+    ["s4", "Stopped", "Stopped one", "<1m · stopped"],
+    ["s1", "Permission", "git push origin main", "4m · permission · Voice"],
+    ["s3", "YourTurn", "Cards", "20m · your turn"],
+    ["s2", "Question", "Balance", "1h · question"]
+  ],
+  "ages": [[0, "<1m"], [59999, "<1m"], [60000, "1m"], [3599999, "59m"], [3600000, "1h"], [86400000, "1d"], [-5, "<1m"]]
+}

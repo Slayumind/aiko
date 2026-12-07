@@ -31,6 +31,14 @@ enum OfficePage
 /// the release to show first. A screen of all environments has no environment.
 sealed record OfficePlace(OfficePage Page, string? Deck = null, int? Release = null, string? Environment = null);
 
+/// What the Office sees of the window around it, for the dashboard (D-549): the latest limits of an
+/// environment by its name, the sessions that run now, and the way to open one. The scene of a
+/// check has none of them.
+sealed record OfficeLive(Func<string, Aiko.Core.LimitSnapshot?> Limits, Func<IReadOnlyList<LiveSession>> Sessions, Action<string> OpenSession)
+{
+    public static readonly OfficeLive None = new(_ => null, () => [], _ => { });
+}
+
 /// One screen of the Office. It draws itself from the stores of the scene, and draws itself again
 /// when the Office of any environment changes, by the window or by an agent.
 abstract class OfficeView
@@ -69,7 +77,7 @@ sealed class OfficeScene : Border
     {
     }
 
-    public OfficeScene(IReadOnlyList<OfficeStore> stores, OfficePlace? place = null)
+    public OfficeScene(IReadOnlyList<OfficeStore> stores, OfficePlace? place = null, OfficeLive? live = null)
     {
         if (stores.Count == 0)
         {
@@ -77,6 +85,7 @@ sealed class OfficeScene : Border
         }
 
         Stores = stores;
+        Live = live ?? OfficeLive.None;
         Background = Tokens.Brush("Background");
         Focusable = true;
         FocusVisualStyle = null;
@@ -114,6 +123,12 @@ sealed class OfficeScene : Border
         Stores.FirstOrDefault(store => store.Environment.Name == environment) ?? Stores[0];
 
     public OfficePlace Place { get; private set; }
+
+    /// The limits and the sessions of the window, for the dashboard.
+    public OfficeLive Live { get; }
+
+    /// The sessions of the window changed: the dashboard says again who waits.
+    public void SessionsChanged() => (_view as OfficeDashboardView)?.SessionsChanged();
 
     public bool CanGoBack => _back.Count > 0;
 

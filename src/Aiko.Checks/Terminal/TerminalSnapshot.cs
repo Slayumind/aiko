@@ -163,7 +163,7 @@ static class TerminalSnapshot
         }
 
         OfficeSnapshot.OpenDoors();
-        var scene = OfficeSnapshot.Scene(folders[0], folders.Length > 1 ? folders[1] : null, page, bits.Length > 2 ? bits[2] : null);
+        var scene = OfficeSnapshot.Scene(folders[0], folders.Length > 1 ? folders[1] : null, page, bits.Length > 2 ? bits[2] : null, DashboardLive());
         var panel = new TerminalPanel { Width = Size("AIKO_TRY_WIDTH", 1000), Height = Size("AIKO_TRY_HEIGHT", 620) };
         TabView[] tabs =
         [
@@ -173,6 +173,31 @@ static class TerminalSnapshot
         panel.Show(new TerminalView(tabs, page, [], "Aiko", null, null, MainView.NoSessions, null, null, DateTimeOffset.Now));
         panel.ShowOffice(scene);
         return panel;
+    }
+
+    /// The limits behind the tabs of the Office picture, Aiko at 42 % and Work at 82 % as the tabs
+    /// say, for the summary of the dashboard. AIKO_TRY_DASH_WAITING=1 adds three made-up sessions
+    /// that wait: a permission, a question and a turn.
+    private static OfficeLive DashboardLive()
+    {
+        var now = DateTimeOffset.Now;
+        LimitSnapshot Limits(string name, int percent, TimeSpan left) =>
+            new(name, LimitSource.StatusLine, now, [new LimitWindow(LimitKind.FiveHour, percent, now + left), new LimitWindow(LimitKind.SevenDay, 20, now.AddDays(4))]);
+        var limits = new Dictionary<string, LimitSnapshot>
+        {
+            ["Aiko"] = Limits("Aiko", 42, TimeSpan.FromMinutes(143.5)),
+            ["Work"] = Limits("Work", 82, TimeSpan.FromMinutes(70.5)),
+        };
+        var ms = now.ToUnixTimeMilliseconds();
+        IReadOnlyList<Aiko.Core.Office.LiveSession> sessions = Environment.GetEnvironmentVariable("AIKO_TRY_DASH_WAITING") == "1"
+            ?
+            [
+                new("s1", "Voice in the editor", TerminalActivity.Waiting, TerminalEventKind.AsksPermission, "git push origin main", ms - (4 * 60_000)),
+                new("s2", "Weapon balance", TerminalActivity.Waiting, TerminalEventKind.AsksQuestion, "", ms - (62 * 60_000)),
+                new("s3", "Cards and sessions", TerminalActivity.Done, TerminalEventKind.Finished, "", ms - (20 * 60_000)),
+            ]
+            : [];
+        return new OfficeLive(name => limits.GetValueOrDefault(name), () => sessions, _ => { });
     }
 
     /// The card of limits that opens over the tab of an environment (D-535). The limits are made up,

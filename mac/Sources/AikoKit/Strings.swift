@@ -803,6 +803,42 @@ public enum Strings {
         "PlanKeyScale": ("scale", "масштаб"),
         "PlanKeyOpen": ("open", "открыть"),
         "PlanKeyClear": ("clear", "снять выбор"),
+        "DashScaleWeek": ("7 days", "7 дней"),
+        "DashScaleQuarter": ("90 days", "90 дней"),
+        "DashDoneWeek": ("Done in 7 days", "Сделано за 7 дней"),
+        "DashShippedQuarter": ("Shipped in 90 days", "Выпущено за 90 дней"),
+        "DashReleasesOne": ("{0} release", "{0} релиз"),
+        "DashReleasesFew": ("{0} releases", "{0} релиза"),
+        "DashReleasesMany": ("{0} releases", "{0} релизов"),
+        "DashShippedOne": ("{0} release", "{0} выпуск"),
+        "DashShippedFew": ("{0} releases", "{0} выпуска"),
+        "DashShippedMany": ("{0} releases", "{0} выпусков"),
+        "DashDayFormat": ("ddd d", "ddd d"),
+        "DashLongDateFormat": ("MMMM d", "d MMMM"),
+        "DashDoneNorm": ("{0} · norm {1}", "{0} · норма {1}"),
+        "DashDoneShipped": ("{0} · releases {1}", "{0} · выпусков {1}"),
+        "DashSpendNotKept": ("Spend: the session log is not kept yet.", "Расход: журнал сессий ещё не ведётся."),
+        "DashDecksWeek": ("Decks in 7 days", "Колоды за 7 дней"),
+        "DashDecksQuarter": ("Decks in 90 days", "Колоды за 90 дней"),
+        "DashColumnDone": ("done", "сделано"),
+        "DashColumnSpend": ("spend", "расход"),
+        "DashEmptyWindow": ("Nothing was closed in this window.", "В этом окне ничего не закрыто."),
+        "DashWaitingTitle": ("Waiting for you · {0}", "Ждут тебя · {0}"),
+        "DashWaitingNone": ("Waiting for you", "Ждут тебя"),
+        "DashNobodyWaits": ("Nobody is waiting now.", "Сейчас никто не ждёт."),
+        "DashWaitPermission": ("permission", "разрешение"),
+        "DashWaitQuestion": ("question", "вопрос"),
+        "DashWaitYourTurn": ("your turn", "твой ход"),
+        "DashAgeHours": ("{0}h", "{0} ч"),
+        "DashAgeDays": ("{0}d", "{0} д"),
+        "DashDayClosed": ("{0}, {1} · closed {2}", "{0}, {1} · закрыто {2}"),
+        "DashEmptyDay": ("No cards were closed on this day.", "В этот день карточек не закрывали."),
+        "DashEmptyMonth": ("Nothing was shipped this month.", "В этом месяце ничего не выпущено."),
+        "DashShippedOn": ("shipped {0}", "выпущен {0}"),
+        "DashDeckWeek": ("{0} in 7 days", "{0} за 7 дней"),
+        "DashDeckQuarter": ("{0} in 90 days", "{0} за 90 дней"),
+        "DashKeyBack": ("back", "назад"),
+        "DashKeyForward": ("forward", "вперёд"),
     ]
 
     /// Uicons by Flaticon
@@ -3093,4 +3129,112 @@ public enum Strings {
 
     /// clear
     public static var planKeyClear: String { Strings.get("PlanKeyClear") }
+
+    /// 7 days
+    public static var dashScaleWeek: String { Strings.get("DashScaleWeek") }
+
+    /// 90 days
+    public static var dashScaleQuarter: String { Strings.get("DashScaleQuarter") }
+
+    /// Done in 7 days
+    public static var dashDoneWeek: String { Strings.get("DashDoneWeek") }
+
+    /// Shipped in 90 days
+    public static var dashShippedQuarter: String { Strings.get("DashShippedQuarter") }
+
+    /// {0} release
+    public static var dashReleasesOne: String { Strings.get("DashReleasesOne") }
+
+    /// {0} releases
+    public static var dashReleasesFew: String { Strings.get("DashReleasesFew") }
+
+    /// {0} releases
+    public static var dashReleasesMany: String { Strings.get("DashReleasesMany") }
+
+    /// {0} release
+    public static var dashShippedOne: String { Strings.get("DashShippedOne") }
+
+    /// {0} releases
+    public static var dashShippedFew: String { Strings.get("DashShippedFew") }
+
+    /// {0} releases
+    public static var dashShippedMany: String { Strings.get("DashShippedMany") }
+
+    /// ddd d
+    public static var dashDayFormat: String { Strings.get("DashDayFormat") }
+
+    /// MMMM d
+    public static var dashLongDateFormat: String { Strings.get("DashLongDateFormat") }
+
+    /// {0} · norm {1}
+    public static var dashDoneNorm: String { Strings.get("DashDoneNorm") }
+
+    /// {0} · releases {1}
+    public static var dashDoneShipped: String { Strings.get("DashDoneShipped") }
+
+    /// Spend: the session log is not kept yet.
+    public static var dashSpendNotKept: String { Strings.get("DashSpendNotKept") }
+
+    /// Decks in 7 days
+    public static var dashDecksWeek: String { Strings.get("DashDecksWeek") }
+
+    /// Decks in 90 days
+    public static var dashDecksQuarter: String { Strings.get("DashDecksQuarter") }
+
+    /// done
+    public static var dashColumnDone: String { Strings.get("DashColumnDone") }
+
+    /// spend
+    public static var dashColumnSpend: String { Strings.get("DashColumnSpend") }
+
+    /// Nothing was closed in this window.
+    public static var dashEmptyWindow: String { Strings.get("DashEmptyWindow") }
+
+    /// Waiting for you · {0}
+    public static var dashWaitingTitle: String { Strings.get("DashWaitingTitle") }
+
+    /// Waiting for you
+    public static var dashWaitingNone: String { Strings.get("DashWaitingNone") }
+
+    /// Nobody is waiting now.
+    public static var dashNobodyWaits: String { Strings.get("DashNobodyWaits") }
+
+    /// permission
+    public static var dashWaitPermission: String { Strings.get("DashWaitPermission") }
+
+    /// question
+    public static var dashWaitQuestion: String { Strings.get("DashWaitQuestion") }
+
+    /// your turn
+    public static var dashWaitYourTurn: String { Strings.get("DashWaitYourTurn") }
+
+    /// {0}h
+    public static var dashAgeHours: String { Strings.get("DashAgeHours") }
+
+    /// {0}d
+    public static var dashAgeDays: String { Strings.get("DashAgeDays") }
+
+    /// {0}, {1} · closed {2}
+    public static var dashDayClosed: String { Strings.get("DashDayClosed") }
+
+    /// No cards were closed on this day.
+    public static var dashEmptyDay: String { Strings.get("DashEmptyDay") }
+
+    /// Nothing was shipped this month.
+    public static var dashEmptyMonth: String { Strings.get("DashEmptyMonth") }
+
+    /// shipped {0}
+    public static var dashShippedOn: String { Strings.get("DashShippedOn") }
+
+    /// {0} in 7 days
+    public static var dashDeckWeek: String { Strings.get("DashDeckWeek") }
+
+    /// {0} in 90 days
+    public static var dashDeckQuarter: String { Strings.get("DashDeckQuarter") }
+
+    /// back
+    public static var dashKeyBack: String { Strings.get("DashKeyBack") }
+
+    /// forward
+    public static var dashKeyForward: String { Strings.get("DashKeyForward") }
 }

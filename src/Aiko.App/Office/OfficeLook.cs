@@ -229,11 +229,14 @@ static class OfficeLook
     }
 
     /// "48 карточек", "1 card".
-    public static string Cards(int count) => string.Format(Form(count) switch
+    public static string Cards(int count) => Counted(count, Strings.OfficeCardsOne, Strings.OfficeCardsFew, Strings.OfficeCardsMany);
+
+    /// A number with the form of its word: one of the three formats, as the language counts.
+    public static string Counted(int count, string one, string few, string many) => string.Format(Form(count) switch
     {
-        CountForm.One => Strings.OfficeCardsOne,
-        CountForm.Few => Strings.OfficeCardsFew,
-        _ => Strings.OfficeCardsMany,
+        CountForm.One => one,
+        CountForm.Few => few,
+        _ => many,
     }, count);
 
     /// Month names and dates follow the language of the window, not of Windows: "ноябрь 2026".

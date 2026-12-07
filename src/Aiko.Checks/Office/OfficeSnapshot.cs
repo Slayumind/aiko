@@ -99,11 +99,18 @@ static class OfficeSnapshot
         OfficePlanView.TryPick = Environment.GetEnvironmentVariable("AIKO_TRY_PLAN_PICK");
         OfficeArchiveView.TrySearch = Environment.GetEnvironmentVariable("AIKO_TRY_SEARCH");
         OfficeArchiveView.TryAsk = int.TryParse(Environment.GetEnvironmentVariable("AIKO_TRY_ASK"), out var ask) ? ask : null;
+
+        // AIKO_TRY_DASH_SCALE=quarter opens the dashboard on 90 days, AIKO_TRY_DASH_BACK=<n> rolls
+        // its window n days or months back, AIKO_TRY_DASH_PICK selects «column:6», «card:Aiko:592»,
+        // «release:Work:64» or «deck:SL».
+        OfficeDashboardView.TryScale = Environment.GetEnvironmentVariable("AIKO_TRY_DASH_SCALE") is "quarter" or "Quarter" ? Aiko.Core.Office.DashScale.Quarter : Aiko.Core.Office.DashScale.Week;
+        OfficeDashboardView.TryBack = int.TryParse(Environment.GetEnvironmentVariable("AIKO_TRY_DASH_BACK"), out var back) ? back : 0;
+        OfficeDashboardView.TryPick = Environment.GetEnvironmentVariable("AIKO_TRY_DASH_PICK");
     }
 
     /// The scene of one or two Office folders at a page, as the window opens it. With the other
     /// folder the first environment is named Aiko and the other Work, as on the mockups (D-521).
-    public static OfficeScene Scene(string folder, string? other, OfficePage page, string? deck)
+    public static OfficeScene Scene(string folder, string? other, OfficePage page, string? deck, OfficeLive? live = null)
     {
         var environment = new AikoEnvironment(other is null ? "Snapshot" : "Aiko", ["snapshot"]) { OfficeFolder = folder };
         List<OfficeStore> stores = [new OfficeStore(environment, Dispatcher.CurrentDispatcher)];
@@ -114,7 +121,7 @@ static class OfficeSnapshot
 
         // A deck is looked up in every environment: its code is one in the whole Office (D-529).
         var home = deck is null ? null : stores.FirstOrDefault(store => store.Office.FindDeck(deck) is not null)?.Environment.Name;
-        return new OfficeScene(stores, new OfficePlace(page, deck, Environment: home));
+        return new OfficeScene(stores, new OfficePlace(page, deck, Environment: home), live);
     }
 
     /// The deck "+new" draws the register with the panel "New deck" open. "+new=Q" also types Q as
