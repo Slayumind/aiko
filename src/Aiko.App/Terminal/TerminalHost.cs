@@ -994,8 +994,7 @@ sealed partial class TerminalHost
             environment,
             environment == _model.Environment,
             SessionRows.Waiting(_sessions, environment, Live),
-            badge?.Percent,
-            badge?.Tone ?? LimitTone.Unknown,
+            badge,
             SessionRows.Done(_sessions, environment, Live),
             SessionRows.Stopped(_sessions, environment, Live));
     }

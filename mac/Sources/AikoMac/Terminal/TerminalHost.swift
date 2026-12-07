@@ -380,8 +380,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
                 name: environment.name,
                 selected: environment.name == model.environment,
                 waiting: SessionRows.waiting(sessions, environment.name) { [weak self] id in self?.live(id) },
-                percent: badge?.percent,
-                tone: badge?.tone ?? .unknown,
+                limit: badge,
                 done: SessionRows.done(sessions, environment.name) { [weak self] id in self?.live(id) },
                 stopped: SessionRows.stopped(sessions, environment.name) { [weak self] id in self?.live(id) })
         }

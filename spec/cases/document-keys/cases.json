@@ -106,8 +106,8 @@
     { "criteria": 2, "cards": 21, "goal": true, "ru": "Цель {0} и её 2 критерия вернуть будет нельзя. 21 карточка останется в колоде без цели.", "en": "Goal {0} and its 2 criteria can't be brought back. 21 cards stay in the deck without a goal." }
   ],
   "session": [
-    { "minutes": 12, "ru": "Aiko · 12 м", "en": "Aiko · 12m" },
-    { "minutes": 0, "ru": "Aiko · <1 м", "en": "Aiko · <1m" },
-    { "minutes": 95, "ru": "Aiko · 1 ч 35 м", "en": "Aiko · 1h 35m" }
+    { "minutes": 12, "ru": "Aiko · 12м", "en": "Aiko · 12m" },
+    { "minutes": 0, "ru": "Aiko · <1м", "en": "Aiko · <1m" },
+    { "minutes": 95, "ru": "Aiko · 1ч 35м", "en": "Aiko · 1h 35m" }
   ]
 }

@@ -45,7 +45,7 @@ static class SteadyRedrawCheck
             Check($"five seconds later with nothing else changed, no element is made anew ({made.Count}: {Names(made)})", made.Count == 0);
 
             before = Elements(panel);
-            panel.Show(view with { Tabs = [.. view.Tabs.Select(tab => tab with { Percent = (tab.Percent ?? 0) + 1 })] });
+            panel.Show(view with { Tabs = [.. view.Tabs.Select(tab => tab with { Limit = tab.Limit is { } limit ? limit with { Percent = limit.Percent + 1 } : null })] });
             await Task.Delay(200);
             made = Elements(panel).Except(before, ReferenceEqualityComparer.Instance).ToList();
             Check("a new limit draws the title bar again", made.Count > 0);

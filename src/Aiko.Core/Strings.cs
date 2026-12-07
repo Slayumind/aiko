@@ -51,10 +51,10 @@ public static class Strings
             ["CardUpdated"] = ("updated {0}", "обновлено в {0}"),
             ["CardNoDataNote"] = ("Open Claude Code. Limits show up after its first answer.", "Открой Claude Code. Лимиты появятся после первого ответа."),
             ["CardNoAccessNote"] = ("Aiko can't see the limits of this environment yet. You can turn on access in settings.", "Aiko пока не видит лимиты этой среды. Доступ включается в настройках."),
-            ["SpanDaysHours"] = ("{0}d {1}h", "{0} д {1} ч"),
-            ["SpanHoursMinutes"] = ("{0}h {1}m", "{0} ч {1} м"),
-            ["SpanMinutes"] = ("{0}m", "{0} м"),
-            ["SpanUnderMinute"] = ("<1m", "<1 м"),
+            ["SpanDaysHours"] = ("{0}d {1}h", "{0}д {1}ч"),
+            ["SpanHoursMinutes"] = ("{0}h {1}m", "{0}ч {1}м"),
+            ["SpanMinutes"] = ("{0}m", "{0}м"),
+            ["SpanUnderMinute"] = ("<1m", "<1м"),
             ["TrayOpenClaudeCode"] = ("open Claude Code", "открой Claude Code"),
             ["TrayLastSeen"] = ("as of {0}", "данные на {0}"),
             ["TrayUpdateOut"] = ("Aiko {0} is out", "вышла Aiko {0}"),
@@ -327,8 +327,8 @@ public static class Strings
             ["TemperamentMusouAbout"] = ("Everything at full. In code, commits, files and errors she still stays quiet.", "Всё на максимум. В коде, коммитах, файлах и ошибках она всё равно молчит."),
             ["SectionSampleReply"] = ("how she'll answer", "так она ответит"),
             ["SampleQuestion"] = ("Why does the reset countdown show 0 minutes?", "Почему отсчёт до сброса показывает 0 минут?"),
-            ["SampleBody"] = ("The limits test passed by luck: rounding went down, so a reset at 14:59:30 showed as “in 0 min”. I fixed ResetCountdown and added a test for the edge.", "Тест на разбор лимитов проходил случайно: округление шло вниз, и сброс в 14:59:30 показывался как «через 0 мин». Поправила ResetCountdown и добавила тест на край."),
-            ["SampleBodyBright"] = ("The limits test passed by luck: rounding went down, so a reset at 14:59:30 hid behind “in 0 min”, like a mimic chest in Dark Souls. I fixed ResetCountdown and added a test for the edge.", "Тест на разбор лимитов проходил случайно: округление шло вниз, и сброс в 14:59:30 прятался за «через 0 мин», как мимик-сундук в Dark Souls. Поправила ResetCountdown и добавила тест на край."),
+            ["SampleBody"] = ("The limits test passed by luck: rounding went down, so a reset at 14:59:30 showed as “in 0m”. I fixed ResetCountdown and added a test for the edge.", "Тест на разбор лимитов проходил случайно: округление шло вниз, и сброс в 14:59:30 показывался как «через 0м». Поправила ResetCountdown и добавила тест на край."),
+            ["SampleBodyBright"] = ("The limits test passed by luck: rounding went down, so a reset at 14:59:30 hid behind “in 0m”, like a mimic chest in Dark Souls. I fixed ResetCountdown and added a test for the edge.", "Тест на разбор лимитов проходил случайно: округление шло вниз, и сброс в 14:59:30 прятался за «через 0м», как мимик-сундук в Dark Souls. Поправила ResetCountdown и добавила тест на край."),
             ["SampleBodyMusouTail"] = (" Parried it, like in Elden Ring.", " Парировала его, как в Elden Ring."),
             ["SampleOpenNormal"] = ("(^_^) えへへ, got it.", "(^_^) えへへ, поймала."),
             ["SampleOpenBright"] = ("(^▽^) やった, got it!", "(^▽^) やった, поймала!"),
@@ -461,7 +461,7 @@ public static class Strings
             ["ShellMoreMany"] = ("… {0} more lines", "… ещё {0} строк"),
             ["ShellRunning"] = ("running", "идёт"),
             ["ShellExitCode"] = ("code {0}", "код {0}"),
-            ["ShellSeconds"] = ("{0} s", "{0} с"),
+            ["ShellSeconds"] = ("{0}s", "{0}с"),
             ["ShellCopy"] = ("Copy", "Копировать"),
             ["ShellFold"] = ("Fold", "Свернуть"),
             ["ShellExplain"] = ("Explain", "Объяснить"),
@@ -495,7 +495,7 @@ public static class Strings
             ["TerminalFindConversation"] = ("Search sessions · Ctrl+Shift+K", "Поиск сессий · Ctrl+Shift+K"),
             ["TerminalKeysClaude"] = ("Ctrl+G editor · Ctrl+Shift+Space voice · Ctrl+Shift+K find a conversation", "Ctrl+G редактор · Ctrl+Shift+Space голос · Ctrl+Shift+K найти разговор"),
             ["TerminalKeysShell"] = ("# ask for a command · Ctrl+Shift+F find in the output · Ctrl+Shift+K find a conversation", "# подсказка команды · Ctrl+Shift+F найти в выводе · Ctrl+Shift+K найти разговор"),
-            ["CardShortSession"] = ("5 h", "5 ч"),
+            ["CardShortSession"] = ("5h", "5ч"),
             ["CardShortWeek"] = ("wk", "нед"),
             ["TerminalDirectOn"] = ("direct mode on", "прямой режим вкл"),
             ["TerminalDirectOff"] = ("direct mode off", "прямой режим выкл"),
@@ -514,7 +514,7 @@ public static class Strings
             ["ClaudeDidNotOpen"] = ("Claude Code did not open. Press the button again; the log has the details.", "Claude Code не открылся. Нажми кнопку ещё раз — подробности в журнале."),
             ["FolderNotMade"] = ("Aiko could not create the folder {0}. The log has the details.", "Aiko не смогла создать папку {0}. Подробности в журнале."),
             ["VoiceTurnedOff"] = ("Voice input is off.", "Голосовой ввод выключен."),
-            ["VoiceNeedsModel"] = ("Voice input needs a speech model, 465 MB.", "Для голосового ввода нужна модель распознавания, 465 МБ."),
+            ["VoiceNeedsModel"] = ("Voice input needs a speech model, 465MB.", "Для голосового ввода нужна модель распознавания, 465МБ."),
             ["VoiceNeedsKey"] = ("Recognition through OpenAI needs your key.", "Для распознавания через OpenAI нужен твой ключ."),
             ["VoiceOpenSettings"] = ("Open settings", "Открыть настройки"),
             ["NavTerminal"] = ("Window", "Окно"),
@@ -524,8 +524,8 @@ public static class Strings
             ["NotifyWhat"] = ("The tray icon, the taskbar button and the island show how many agents wait, have finished or stopped. A number goes when you open that session.", "Значок в трее, кнопка в панели задач и остров показывают, сколько агентов ждут, закончили или остановились. Число уходит, когда ты открываешь эту сессию."),
             ["NotifySound"] = ("A sound when the agent has a question", "Звук, когда у агента вопрос"),
             ["ZoomLabel"] = ("window zoom", "масштаб окна"),
-            ["ZoomWhat"] = ("Text, icons and the terminal change size together. In the terminal window: C⁠t⁠r⁠l⁠+⁠= and C⁠t⁠r⁠l⁠+⁠-, and C⁠t⁠r⁠l⁠+⁠0 brings back 115%.", "Текст, значки и терминал меняются вместе. В окне терминала — C⁠t⁠r⁠l⁠+⁠= и C⁠t⁠r⁠l⁠+⁠-, а C⁠t⁠r⁠l⁠+⁠0 возвращает 115 %."),
-            ["ZoomStep"] = ("{0}%", "{0} %"),
+            ["ZoomWhat"] = ("Text, icons and the terminal change size together. In the terminal window: C⁠t⁠r⁠l⁠+⁠= and C⁠t⁠r⁠l⁠+⁠-, and C⁠t⁠r⁠l⁠+⁠0 brings back 115%.", "Текст, значки и терминал меняются вместе. В окне терминала — C⁠t⁠r⁠l⁠+⁠= и C⁠t⁠r⁠l⁠+⁠-, а C⁠t⁠r⁠l⁠+⁠0 возвращает 115%."),
+            ["ZoomStep"] = ("{0}%", "{0}%"),
             ["VoiceToggle"] = ("Voice input", "Голосовой ввод"),
             ["VoiceToggleWhat"] = ("Ctrl+Shift+Space or the microphone button in the editor.", "Ctrl+Shift+Space или кнопка микрофона в редакторе."),
             ["VoiceLanguageLabel"] = ("speech language", "язык речи"),
@@ -533,10 +533,10 @@ public static class Strings
             ["VoiceEngineLabel"] = ("recognition", "распознавание"),
             ["VoiceLocalTitle"] = ("On this computer", "На компьютере"),
             ["VoiceLocalWhat"] = ("Whisper small. Free, and the sound stays on this computer.", "Whisper small. Бесплатно, звук не уходит с компьютера."),
-            ["VoiceModelWillDownload"] = ("The speech model, {0} MB, downloads when you turn this on.", "Модель распознавания, {0} МБ, скачается при включении."),
-            ["VoiceModelDownloaded"] = ("{0} of {1} MB downloaded", "Скачано {0} из {1} МБ"),
-            ["VoiceModelReady"] = ("Model downloaded, {0} MB.", "Модель скачана, {0} МБ."),
-            ["VoiceModelStopped"] = ("Download stopped at {0} of {1} MB.", "Загрузка остановлена на {0} из {1} МБ."),
+            ["VoiceModelWillDownload"] = ("The speech model, {0}MB, downloads when you turn this on.", "Модель распознавания, {0}МБ, скачается при включении."),
+            ["VoiceModelDownloaded"] = ("{0} of {1}MB downloaded", "Скачано {0} из {1}МБ"),
+            ["VoiceModelReady"] = ("Model downloaded, {0}MB.", "Модель скачана, {0}МБ."),
+            ["VoiceModelStopped"] = ("Download stopped at {0} of {1}MB.", "Загрузка остановлена на {0} из {1}МБ."),
             ["VoiceModelFailed"] = ("The model did not download. Check the connection and try again.", "Модель не скачалась. Проверь соединение и попробуй ещё раз."),
             ["VoiceDownloadStop"] = ("Stop", "Остановить"),
             ["VoiceDownloadGo"] = ("Download", "Скачать"),
@@ -825,7 +825,7 @@ public static class Strings
             ["SettingsKeyResetId"] = ("reset ID", "сбросить ID"),
             ["SettingsKeyOpenPrivacy"] = ("open PRIVACY.md", "открыть PRIVACY.md"),
             ["SettingsUnbindAsk"] = ("{0} no longer opens in {1}: Claude Code there starts in the environment that takes every other folder.", "Папка {0} больше не будет открываться в {1}: в ней запустится среда, куда идут все остальные папки."),
-            ["SettingsModelAsk"] = ("The model leaves this computer, {0} MB. To dictate on the computer, it has to download again.", "Модель уйдёт с этого компьютера, {0} МБ. Чтобы диктовать на компьютере, её придётся скачать снова."),
+            ["SettingsModelAsk"] = ("The model leaves this computer, {0}MB. To dictate on the computer, it has to download again.", "Модель уйдёт с этого компьютера, {0}МБ. Чтобы диктовать на компьютере, её придётся скачать снова."),
             ["SettingsKeyAsk"] = ("The key leaves the Windows Credential Manager. To recognise through OpenAI, you will enter it again.", "Ключ уйдёт из Диспетчера учётных данных Windows. Чтобы распознавать через OpenAI, его нужно будет ввести снова."),
             ["SectionCharacter"] = ("character · temperament", "характер · темперамент"),
             ["SectionRemembers"] = ("what she remembers about you · {0} of {1}", "что она о тебе помнит · {0} из {1}"),
@@ -890,8 +890,16 @@ public static class Strings
             ["KeysEditor"] = ("editor", "редактор"),
             ["KeysAskCommand"] = ("ask for a command", "подсказка команды"),
             ["KeysFindInOutput"] = ("find in the output", "найти в выводе"),
-            ["SpanHours"] = ("{0}h", "{0} ч"),
-            ["SpanDays"] = ("{0}d", "{0} д"),
+            ["SpanHours"] = ("{0}h", "{0}ч"),
+            ["SpanDays"] = ("{0}d", "{0}д"),
+            ["LimitUntil"] = ("until {0}", "до {0}"),
+            ["DayMonShort"] = ("Mon", "пн"),
+            ["DayTueShort"] = ("Tue", "вт"),
+            ["DayWedShort"] = ("Wed", "ср"),
+            ["DayThuShort"] = ("Thu", "чт"),
+            ["DayFriShort"] = ("Fri", "пт"),
+            ["DaySatShort"] = ("Sat", "сб"),
+            ["DaySunShort"] = ("Sun", "вс"),
             ["TerminalCloseAsk"] = ("close?", "закрыть?"),
             ["TerminalStopAndCloseAsk"] = ("stop and close?", "остановить и закрыть?"),
             ["TerminalEmptyTitle"] = ("No open sessions in {0}", "Открытых сессий в {0} нет"),
@@ -922,8 +930,8 @@ public static class Strings
             ["DashWaitPermission"] = ("permission", "разрешение"),
             ["DashWaitQuestion"] = ("question", "вопрос"),
             ["DashWaitYourTurn"] = ("your turn", "твой ход"),
-            ["DashAgeHours"] = ("{0}h", "{0} ч"),
-            ["DashAgeDays"] = ("{0}d", "{0} д"),
+            ["DashAgeHours"] = ("{0}h", "{0}ч"),
+            ["DashAgeDays"] = ("{0}d", "{0}д"),
             ["DashDayClosed"] = ("{0}, {1} · closed {2}", "{0}, {1} · закрыто {2}"),
             ["DashEmptyDay"] = ("No cards were closed on this day.", "В этот день карточек не закрывали."),
             ["DashEmptyMonth"] = ("Nothing was shipped this month.", "В этом месяце ничего не выпущено."),
@@ -2293,7 +2301,7 @@ public static class Strings
     /// code {0}
     public static string ShellExitCode => Get("ShellExitCode");
 
-    /// {0} s
+    /// {0}s
     public static string ShellSeconds => Get("ShellSeconds");
 
     /// Copy
@@ -2395,7 +2403,7 @@ public static class Strings
     /// # ask for a command · Ctrl+Shift+F find in the output · Ctrl+Shift+K find a conversation
     public static string TerminalKeysShell => Get("TerminalKeysShell");
 
-    /// 5 h
+    /// 5h
     public static string CardShortSession => Get("CardShortSession");
 
     /// wk
@@ -2452,7 +2460,7 @@ public static class Strings
     /// Voice input is off.
     public static string VoiceTurnedOff => Get("VoiceTurnedOff");
 
-    /// Voice input needs a speech model, 465 MB.
+    /// Voice input needs a speech model, 465MB.
     public static string VoiceNeedsModel => Get("VoiceNeedsModel");
 
     /// Recognition through OpenAI needs your key.
@@ -2509,16 +2517,16 @@ public static class Strings
     /// Whisper small. Free, and the sound stays on this computer.
     public static string VoiceLocalWhat => Get("VoiceLocalWhat");
 
-    /// The speech model, {0} MB, downloads when you turn this on.
+    /// The speech model, {0}MB, downloads when you turn this on.
     public static string VoiceModelWillDownload => Get("VoiceModelWillDownload");
 
-    /// {0} of {1} MB downloaded
+    /// {0} of {1}MB downloaded
     public static string VoiceModelDownloaded => Get("VoiceModelDownloaded");
 
-    /// Model downloaded, {0} MB.
+    /// Model downloaded, {0}MB.
     public static string VoiceModelReady => Get("VoiceModelReady");
 
-    /// Download stopped at {0} of {1} MB.
+    /// Download stopped at {0} of {1}MB.
     public static string VoiceModelStopped => Get("VoiceModelStopped");
 
     /// The model did not download. Check the connection and try again.
@@ -3385,7 +3393,7 @@ public static class Strings
     /// {0} no longer opens in {1}: Claude Code there starts in the environment that takes every ...
     public static string SettingsUnbindAsk => Get("SettingsUnbindAsk");
 
-    /// The model leaves this computer, {0} MB. To dictate on the computer, it has to download ag...
+    /// The model leaves this computer, {0}MB. To dictate on the computer, it has to download again.
     public static string SettingsModelAsk => Get("SettingsModelAsk");
 
     /// The key leaves the Windows Credential Manager. To recognise through OpenAI, you will ente...
@@ -3585,6 +3593,30 @@ public static class Strings
 
     /// {0}d
     public static string SpanDays => Get("SpanDays");
+
+    /// until {0}
+    public static string LimitUntil => Get("LimitUntil");
+
+    /// Mon
+    public static string DayMonShort => Get("DayMonShort");
+
+    /// Tue
+    public static string DayTueShort => Get("DayTueShort");
+
+    /// Wed
+    public static string DayWedShort => Get("DayWedShort");
+
+    /// Thu
+    public static string DayThuShort => Get("DayThuShort");
+
+    /// Fri
+    public static string DayFriShort => Get("DayFriShort");
+
+    /// Sat
+    public static string DaySatShort => Get("DaySatShort");
+
+    /// Sun
+    public static string DaySunShort => Get("DaySunShort");
 
     /// close?
     public static string TerminalCloseAsk => Get("TerminalCloseAsk");
