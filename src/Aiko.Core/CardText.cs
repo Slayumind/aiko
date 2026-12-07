@@ -88,7 +88,7 @@ public static class CardText
         _ => Strings.SpanUnderMinute,
     };
 
-    private static string Span(TimeSpan left)
+    internal static string Span(TimeSpan left)
     {
         var whole = left < TimeSpan.Zero ? TimeSpan.Zero : left;
         if (whole.TotalDays >= 1)

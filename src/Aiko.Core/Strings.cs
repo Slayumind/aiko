@@ -834,6 +834,54 @@ public static class Strings
             ["SectionRemembers"] = ("what she remembers about you · {0} of {1}", "что она о тебе помнит · {0} из {1}"),
             ["SectionCanDo"] = ("what she can do · skills · {0}", "что она умеет · навыки · {0}"),
             ["VoiceLabel"] = ("voice", "голос"),
+            ["OfficeFocusGroup"] = ("{0} of {1} · norm {2}", "{0} из {1} · норма {2}"),
+            ["KeysSession"] = ("session", "сессия"),
+            ["KeysToSession"] = ("to session", "в сессию"),
+            ["KeysItem"] = ("item", "пункт"),
+            ["KeysDone"] = ("done", "готово"),
+            ["KeysUndone"] = ("not done", "не готово"),
+            ["KeysCriterion"] = ("criterion", "критерий"),
+            ["KeysShip"] = ("ship", "выпустить"),
+            ["KeysReach"] = ("reached", "достигнута"),
+            ["KeysDeck"] = ("deck", "колода"),
+            ["OfficeWindowCard"] = ("card", "карточка"),
+            ["OfficePropDeck"] = ("Deck", "Колода"),
+            ["OfficePropRelease"] = ("Release", "Релиз"),
+            ["OfficePropGoal"] = ("Goal", "Цель"),
+            ["OfficePropWhen"] = ("When", "Когда"),
+            ["OfficePropSession"] = ("Session", "Сессия"),
+            ["OfficePropMonth"] = ("Month", "Месяц"),
+            ["OfficePropCards"] = ("Cards", "Карточки"),
+            ["OfficePropRepeat"] = ("Repeat", "Повтор"),
+            ["OfficeNoSession"] = ("none", "нет"),
+            ["OfficeChecklistHead"] = ("Checklist", "Чек-лист"),
+            ["OfficeCriteriaHead"] = ("Criteria", "Критерии"),
+            ["OfficeTickedOf"] = ("{0} of {1} ticked", "отмечено {0} из {1}"),
+            ["OfficeCommentsHead"] = ("Comments", "Комментарии"),
+            ["OfficeNoComments"] = ("No comments yet. C to write the first.", "Комментариев нет. C — написать первый."),
+            ["OfficeDoneAt"] = ("Done at {0}", "Готово в {0}"),
+            ["OfficeDoneOn"] = ("Done on {0}", "Готово {0}"),
+            ["OfficeShippedOn"] = ("Shipped on {0}", "Выпущен {0}"),
+            ["OfficeReachedOn"] = ("Reached on {0}", "Достигнута {0}"),
+            ["OfficeQuoted"] = ("“{0}”", "«{0}»"),
+            ["OfficeCardDeleteStrip"] = ("Card {0} can't be brought back.", "Карточку {0} вернуть будет нельзя."),
+            ["OfficeReleaseDeleteStrip"] = ("Release {0} and its {1} can't be brought back.", "Релиз {0} и его {1} вернуть будет нельзя."),
+            ["OfficeReleaseDeleteStripBare"] = ("Release {0} can't be brought back.", "Релиз {0} вернуть будет нельзя."),
+            ["OfficeGoalDeleteStrip"] = ("Goal {0} and its {1} can't be brought back.", "Цель {0} и её {1} вернуть будет нельзя."),
+            ["OfficeGoalDeleteStripBare"] = ("Goal {0} can't be brought back.", "Цель {0} вернуть будет нельзя."),
+            ["OfficeCriteriaOne"] = ("{0} criterion", "{0} критерий"),
+            ["OfficeCriteriaFew"] = ("{0} criteria", "{0} критерия"),
+            ["OfficeCriteriaMany"] = ("{0} criteria", "{0} критериев"),
+            ["OfficeStayOne"] = ("{0} card stays in the deck without {1}.", "{0} карточка останется в колоде без {1}."),
+            ["OfficeStayFew"] = ("{0} cards stay in the deck without {1}.", "{0} карточки останутся в колоде без {1}."),
+            ["OfficeStayMany"] = ("{0} cards stay in the deck without {1}.", "{0} карточек останутся в колоде без {1}."),
+            ["OfficeWithoutRelease"] = ("a release", "релиза"),
+            ["OfficeWithoutGoal"] = ("a goal", "цели"),
+            ["KeysArchive"] = ("archive", "в архив"),
+            ["OfficePropStatus"] = ("Status", "Статус"),
+            ["OfficePropType"] = ("Type", "Тип"),
+            ["OfficeChangeRelease"] = ("change", "сменить"),
+            ["OfficeAllToday"] = ("all for today", "все на сегодня"),
         };
 
     public static string Get(string key) =>
@@ -3241,4 +3289,148 @@ public static class Strings
 
     /// voice
     public static string VoiceLabel => Get("VoiceLabel");
+
+    /// {0} of {1} · norm {2}
+    public static string OfficeFocusGroup => Get("OfficeFocusGroup");
+
+    /// session
+    public static string KeysSession => Get("KeysSession");
+
+    /// to session
+    public static string KeysToSession => Get("KeysToSession");
+
+    /// item
+    public static string KeysItem => Get("KeysItem");
+
+    /// done
+    public static string KeysDone => Get("KeysDone");
+
+    /// not done
+    public static string KeysUndone => Get("KeysUndone");
+
+    /// criterion
+    public static string KeysCriterion => Get("KeysCriterion");
+
+    /// ship
+    public static string KeysShip => Get("KeysShip");
+
+    /// reached
+    public static string KeysReach => Get("KeysReach");
+
+    /// deck
+    public static string KeysDeck => Get("KeysDeck");
+
+    /// card
+    public static string OfficeWindowCard => Get("OfficeWindowCard");
+
+    /// Deck
+    public static string OfficePropDeck => Get("OfficePropDeck");
+
+    /// Release
+    public static string OfficePropRelease => Get("OfficePropRelease");
+
+    /// Goal
+    public static string OfficePropGoal => Get("OfficePropGoal");
+
+    /// When
+    public static string OfficePropWhen => Get("OfficePropWhen");
+
+    /// Session
+    public static string OfficePropSession => Get("OfficePropSession");
+
+    /// Month
+    public static string OfficePropMonth => Get("OfficePropMonth");
+
+    /// Cards
+    public static string OfficePropCards => Get("OfficePropCards");
+
+    /// Repeat
+    public static string OfficePropRepeat => Get("OfficePropRepeat");
+
+    /// none
+    public static string OfficeNoSession => Get("OfficeNoSession");
+
+    /// Checklist
+    public static string OfficeChecklistHead => Get("OfficeChecklistHead");
+
+    /// Criteria
+    public static string OfficeCriteriaHead => Get("OfficeCriteriaHead");
+
+    /// {0} of {1} ticked
+    public static string OfficeTickedOf => Get("OfficeTickedOf");
+
+    /// Comments
+    public static string OfficeCommentsHead => Get("OfficeCommentsHead");
+
+    /// No comments yet. C to write the first.
+    public static string OfficeNoComments => Get("OfficeNoComments");
+
+    /// Done at {0}
+    public static string OfficeDoneAt => Get("OfficeDoneAt");
+
+    /// Done on {0}
+    public static string OfficeDoneOn => Get("OfficeDoneOn");
+
+    /// Shipped on {0}
+    public static string OfficeShippedOn => Get("OfficeShippedOn");
+
+    /// Reached on {0}
+    public static string OfficeReachedOn => Get("OfficeReachedOn");
+
+    /// “{0}”
+    public static string OfficeQuoted => Get("OfficeQuoted");
+
+    /// Card {0} can't be brought back.
+    public static string OfficeCardDeleteStrip => Get("OfficeCardDeleteStrip");
+
+    /// Release {0} and its {1} can't be brought back.
+    public static string OfficeReleaseDeleteStrip => Get("OfficeReleaseDeleteStrip");
+
+    /// Release {0} can't be brought back.
+    public static string OfficeReleaseDeleteStripBare => Get("OfficeReleaseDeleteStripBare");
+
+    /// Goal {0} and its {1} can't be brought back.
+    public static string OfficeGoalDeleteStrip => Get("OfficeGoalDeleteStrip");
+
+    /// Goal {0} can't be brought back.
+    public static string OfficeGoalDeleteStripBare => Get("OfficeGoalDeleteStripBare");
+
+    /// {0} criterion
+    public static string OfficeCriteriaOne => Get("OfficeCriteriaOne");
+
+    /// {0} criteria
+    public static string OfficeCriteriaFew => Get("OfficeCriteriaFew");
+
+    /// {0} criteria
+    public static string OfficeCriteriaMany => Get("OfficeCriteriaMany");
+
+    /// {0} card stays in the deck without {1}.
+    public static string OfficeStayOne => Get("OfficeStayOne");
+
+    /// {0} cards stay in the deck without {1}.
+    public static string OfficeStayFew => Get("OfficeStayFew");
+
+    /// {0} cards stay in the deck without {1}.
+    public static string OfficeStayMany => Get("OfficeStayMany");
+
+    /// a release
+    public static string OfficeWithoutRelease => Get("OfficeWithoutRelease");
+
+    /// a goal
+    public static string OfficeWithoutGoal => Get("OfficeWithoutGoal");
+
+    /// archive
+    public static string KeysArchive => Get("KeysArchive");
+
+    /// Status
+    public static string OfficePropStatus => Get("OfficePropStatus");
+
+    /// Type
+    public static string OfficePropType => Get("OfficePropType");
+
+    /// change
+    public static string OfficeChangeRelease => Get("OfficeChangeRelease");
+
+    /// all for today
+    public static string OfficeAllToday => Get("OfficeAllToday");
 }

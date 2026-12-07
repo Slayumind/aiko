@@ -1,0 +1,108 @@
+{
+  "about": "The keys line of the card and release windows (mock-cw2, mock-rw2, D-553). card and release: a state of the window and the pairs of its keys line in each language, each pair as [key, verb, tone], and the action of each pair. press: a key pressed in a window and the action it does, null when the line has no open pair for it (a closed pair waits). strip: the words of the red strip before a release or a goal goes, {0} for its name. session: the line of a linked session after so many minutes.",
+  "card": [
+    {
+      "name": "before the start: done waits for four items",
+      "state": { "items": 4, "open": 4, "done": false, "session": false, "deleting": false },
+      "ru": [["Enter", "сессия", "Normal"], ["Space", "пункт", "Normal"], ["D", "готово · ещё 4", "Closed"], ["A", "в архив", "Normal"], ["Del", "удалить", "Danger"], ["Esc", "закрыть", "Normal"]],
+      "en": [["Enter", "session", "Normal"], ["Space", "item", "Normal"], ["D", "done · 4 more", "Closed"], ["A", "archive", "Normal"], ["Del", "delete", "Danger"], ["Esc", "close", "Normal"]],
+      "actions": ["Session", "Tick", "Done", "Archive", "Delete", "Close"]
+    },
+    {
+      "name": "a session works on it: Enter goes there",
+      "state": { "items": 4, "open": 1, "done": false, "session": true, "deleting": false },
+      "ru": [["Enter", "в сессию", "Normal"], ["Space", "пункт", "Normal"], ["D", "готово · ещё 1", "Closed"], ["A", "в архив", "Normal"], ["Del", "удалить", "Danger"], ["Esc", "закрыть", "Normal"]],
+      "en": [["Enter", "to session", "Normal"], ["Space", "item", "Normal"], ["D", "done · 1 more", "Closed"], ["A", "archive", "Normal"], ["Del", "delete", "Danger"], ["Esc", "close", "Normal"]],
+      "actions": ["Session", "Tick", "Done", "Archive", "Delete", "Close"]
+    },
+    {
+      "name": "every item ticked: done is ready",
+      "state": { "items": 4, "open": 0, "done": false, "session": false, "deleting": false },
+      "ru": [["Enter", "сессия", "Normal"], ["Space", "пункт", "Normal"], ["D", "готово", "Ready"], ["A", "в архив", "Normal"], ["Del", "удалить", "Danger"], ["Esc", "закрыть", "Normal"]],
+      "en": [["Enter", "session", "Normal"], ["Space", "item", "Normal"], ["D", "done", "Ready"], ["A", "archive", "Normal"], ["Del", "delete", "Danger"], ["Esc", "close", "Normal"]],
+      "actions": ["Session", "Tick", "Done", "Archive", "Delete", "Close"]
+    },
+    {
+      "name": "no checklist: no Space, done is ready",
+      "state": { "items": 0, "open": 0, "done": false, "session": false, "deleting": false },
+      "ru": [["Enter", "сессия", "Normal"], ["D", "готово", "Ready"], ["A", "в архив", "Normal"], ["Del", "удалить", "Danger"], ["Esc", "закрыть", "Normal"]],
+      "en": [["Enter", "session", "Normal"], ["D", "done", "Ready"], ["A", "archive", "Normal"], ["Del", "delete", "Danger"], ["Esc", "close", "Normal"]],
+      "actions": ["Session", "Done", "Archive", "Delete", "Close"]
+    },
+    {
+      "name": "done: it can only go back or to the archive",
+      "state": { "items": 4, "open": 0, "done": true, "session": false, "deleting": false },
+      "ru": [["Enter", "сессия", "Normal"], ["D", "не готово", "Normal"], ["A", "в архив", "Normal"], ["Esc", "закрыть", "Normal"]],
+      "en": [["Enter", "session", "Normal"], ["D", "not done", "Normal"], ["A", "archive", "Normal"], ["Esc", "close", "Normal"]],
+      "actions": ["Session", "Undone", "Archive", "Close"]
+    },
+    {
+      "name": "the strip asks",
+      "state": { "items": 4, "open": 4, "done": false, "session": false, "deleting": true },
+      "ru": [["Enter 2с", "удалить навсегда", "Danger"], ["Esc", "отмена", "Normal"]],
+      "en": [["Enter 2s", "delete forever", "Danger"], ["Esc", "cancel", "Normal"]],
+      "actions": ["DeleteForever", "Cancel"]
+    }
+  ],
+  "release": [
+    {
+      "name": "open: ship waits for one criterion",
+      "state": { "criteria": 4, "open": 1, "shipped": false, "goal": false, "session": false, "deleting": false },
+      "ru": [["Enter", "сессия", "Normal"], ["Space", "критерий", "Normal"], ["S", "выпустить · ещё 1", "Closed"], ["Del", "удалить", "Danger"], ["Esc", "закрыть", "Normal"]],
+      "en": [["Enter", "session", "Normal"], ["Space", "criterion", "Normal"], ["S", "ship · 1 more", "Closed"], ["Del", "delete", "Danger"], ["Esc", "close", "Normal"]],
+      "actions": ["Session", "Tick", "Ship", "Delete", "Close"]
+    },
+    {
+      "name": "every criterion ticked: ship is ready",
+      "state": { "criteria": 4, "open": 0, "shipped": false, "goal": false, "session": true, "deleting": false },
+      "ru": [["Enter", "в сессию", "Normal"], ["Space", "критерий", "Normal"], ["S", "выпустить", "Ready"], ["Del", "удалить", "Danger"], ["Esc", "закрыть", "Normal"]],
+      "en": [["Enter", "to session", "Normal"], ["Space", "criterion", "Normal"], ["S", "ship", "Ready"], ["Del", "delete", "Danger"], ["Esc", "close", "Normal"]],
+      "actions": ["Session", "Tick", "Ship", "Delete", "Close"]
+    },
+    {
+      "name": "a goal is reached, not shipped",
+      "state": { "criteria": 2, "open": 0, "shipped": false, "goal": true, "session": false, "deleting": false },
+      "ru": [["Enter", "сессия", "Normal"], ["Space", "критерий", "Normal"], ["S", "достигнута", "Ready"], ["Del", "удалить", "Danger"], ["Esc", "закрыть", "Normal"]],
+      "en": [["Enter", "session", "Normal"], ["Space", "criterion", "Normal"], ["S", "reached", "Ready"], ["Del", "delete", "Danger"], ["Esc", "close", "Normal"]],
+      "actions": ["Session", "Tick", "Ship", "Delete", "Close"]
+    },
+    {
+      "name": "shipped: only the deck and close",
+      "state": { "criteria": 4, "open": 0, "shipped": true, "goal": false, "session": false, "deleting": false },
+      "ru": [["Enter", "колода", "Normal"], ["Esc", "закрыть", "Normal"]],
+      "en": [["Enter", "deck", "Normal"], ["Esc", "close", "Normal"]],
+      "actions": ["Deck", "Close"]
+    },
+    {
+      "name": "the strip asks",
+      "state": { "criteria": 4, "open": 1, "shipped": false, "goal": false, "session": false, "deleting": true },
+      "ru": [["Enter 2с", "удалить навсегда", "Danger"], ["Esc", "отмена", "Normal"]],
+      "en": [["Enter 2s", "delete forever", "Danger"], ["Esc", "cancel", "Normal"]],
+      "actions": ["DeleteForever", "Cancel"]
+    }
+  ],
+  "press": [
+    { "card": { "items": 4, "open": 4, "done": false, "session": false, "deleting": false }, "key": "D", "action": null },
+    { "card": { "items": 4, "open": 0, "done": false, "session": false, "deleting": false }, "key": "D", "action": "Done" },
+    { "card": { "items": 4, "open": 0, "done": true, "session": false, "deleting": false }, "key": "D", "action": "Undone" },
+    { "card": { "items": 4, "open": 0, "done": true, "session": false, "deleting": false }, "key": "Del", "action": null },
+    { "card": { "items": 4, "open": 4, "done": false, "session": false, "deleting": false }, "key": "Space", "action": "Tick" },
+    { "card": { "items": 4, "open": 4, "done": false, "session": false, "deleting": true }, "key": "Enter", "action": "DeleteForever" },
+    { "card": { "items": 4, "open": 4, "done": false, "session": false, "deleting": true }, "key": "Esc", "action": "Cancel" },
+    { "card": { "items": 4, "open": 4, "done": false, "session": false, "deleting": true }, "key": "Space", "action": null },
+    { "card": { "items": 4, "open": 4, "done": false, "session": false, "deleting": false }, "key": "S", "action": null },
+    { "card": { "items": 4, "open": 0, "done": true, "session": false, "deleting": false }, "key": "A", "action": "Archive" }
+  ],
+  "strip": [
+    { "criteria": 4, "cards": 3, "goal": false, "ru": "Релиз {0} и его 4 критерия вернуть будет нельзя. 3 карточки останутся в колоде без релиза.", "en": "Release {0} and its 4 criteria can't be brought back. 3 cards stay in the deck without a release." },
+    { "criteria": 1, "cards": 1, "goal": false, "ru": "Релиз {0} и его 1 критерий вернуть будет нельзя. 1 карточка останется в колоде без релиза.", "en": "Release {0} and its 1 criterion can't be brought back. 1 card stays in the deck without a release." },
+    { "criteria": 5, "cards": 11, "goal": false, "ru": "Релиз {0} и его 5 критериев вернуть будет нельзя. 11 карточек останутся в колоде без релиза.", "en": "Release {0} and its 5 criteria can't be brought back. 11 cards stay in the deck without a release." },
+    { "criteria": 0, "cards": 0, "goal": false, "ru": "Релиз {0} вернуть будет нельзя.", "en": "Release {0} can't be brought back." },
+    { "criteria": 2, "cards": 21, "goal": true, "ru": "Цель {0} и её 2 критерия вернуть будет нельзя. 21 карточка останется в колоде без цели.", "en": "Goal {0} and its 2 criteria can't be brought back. 21 cards stay in the deck without a goal." }
+  ],
+  "session": [
+    { "minutes": 12, "ru": "Aiko · 12 м", "en": "Aiko · 12m" },
+    { "minutes": 0, "ru": "Aiko · <1 м", "en": "Aiko · <1m" },
+    { "minutes": 95, "ru": "Aiko · 1 ч 35 м", "en": "Aiko · 1h 35m" }
+  ]
+}

@@ -304,8 +304,8 @@ static class OfficeWindowCheck
         }
     }
 
-    /// A release with every criterion ticked: its deck chip opens the deck under the window and
-    /// brings Aiko forward, and the rocket ships it and closes its window.
+    /// A release with every criterion ticked: its deck opens the deck under the window and brings
+    /// Aiko forward, and S ships it while its window stays open.
     private static async Task OpenDeckAndShip(OfficeScene scene, Window owner, string? deck, List<string> problems)
     {
         if (deck is null)
@@ -326,48 +326,50 @@ static class OfficeWindowCheck
             return;
         }
 
-        var chip = Tree.Find<FrameworkElement>(window, e => e.ToolTip is string tip && tip == Strings.OfficeChipDeckTip);
-        if (chip is null)
+        var line = Tree.Find<FrameworkElement>(window, e => e.ToolTip is string tip && tip == Strings.OfficeChipDeckTip);
+        if (line is null)
         {
-            problems.Add("no deck chip");
+            problems.Add("no deck line");
             return;
         }
 
-        chip.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonUpEvent });
+        line.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonUpEvent });
         await Task.Delay(600);
         var foreground = GetForegroundWindow();
-        Say($"deck chip: place {scene.Place.Page} {scene.Place.Deck}, foreground is {(foreground == new WindowInteropHelper(owner).Handle ? "owner" : "another")}, {Opened().Count} windows");
+        Say($"deck line: place {scene.Place.Page} {scene.Place.Deck}, foreground is {(foreground == new WindowInteropHelper(owner).Handle ? "owner" : "another")}, {Opened().Count} windows");
         if (scene.Place.Page != OfficePage.Deck || scene.Place.Deck != deck)
         {
-            problems.Add("the deck chip did not open the deck");
+            problems.Add("the deck line did not open the deck");
         }
 
         if (foreground != new WindowInteropHelper(owner).Handle)
         {
-            problems.Add("Aiko did not come forward after the deck chip");
+            problems.Add("Aiko did not come forward after the deck line");
         }
 
-        // A goal of an area is reached with the same rocket under its own tip.
-        var rocket = Tree.Find<Button>(window, b => b.ToolTip is string tip && (tip == Strings.OfficeReleaseShipTip || tip == Strings.OfficeGoalReachTip));
-        if (rocket is null)
+        // S ships a release with every criterion ticked; the window stays and says it shipped.
+        if (window.Content is not PixelBorder { Child: OfficeDocumentPage page })
         {
-            problems.Add("no ship button on a release with every criterion ticked");
+            problems.Add("the release window has no document page");
             return;
         }
 
-        Press(rocket);
+        page.PressKey(Key.S, repeat: false, typing: false);
         await Task.Delay(800);
         var shipped = scene.Stores[0].Office.FindRelease(number) is { Shipped: true };
-        Say($"ship: shipped {shipped}, {Opened().Count} windows left");
+        Say($"ship: shipped {shipped}, {Opened().Count} windows open");
         if (!shipped)
         {
-            problems.Add("the rocket did not ship the release");
+            problems.Add("S did not ship the release");
         }
 
-        if (Opened().Count != 0)
+        if (Opened().Count != 1)
         {
-            problems.Add("the window of a shipped release stays open");
+            problems.Add("the window of a shipped release did not stay open");
         }
+
+        window.Close();
+        await Task.Delay(300);
     }
 
     private static string CopyOffice(string from, string to)

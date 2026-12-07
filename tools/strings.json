@@ -5635,5 +5635,341 @@
       "voice",
       "голос"
     ]
+  ],
+  [
+    "OfficeFocusGroup",
+    [
+      "{0} of {1} · norm {2}",
+      "{0} из {1} · норма {2}"
+    ]
+  ],
+  [
+    "KeysSession",
+    [
+      "session",
+      "сессия"
+    ]
+  ],
+  [
+    "KeysToSession",
+    [
+      "to session",
+      "в сессию"
+    ]
+  ],
+  [
+    "KeysItem",
+    [
+      "item",
+      "пункт"
+    ]
+  ],
+  [
+    "KeysDone",
+    [
+      "done",
+      "готово"
+    ]
+  ],
+  [
+    "KeysUndone",
+    [
+      "not done",
+      "не готово"
+    ]
+  ],
+  [
+    "KeysCriterion",
+    [
+      "criterion",
+      "критерий"
+    ]
+  ],
+  [
+    "KeysShip",
+    [
+      "ship",
+      "выпустить"
+    ]
+  ],
+  [
+    "KeysReach",
+    [
+      "reached",
+      "достигнута"
+    ]
+  ],
+  [
+    "KeysDeck",
+    [
+      "deck",
+      "колода"
+    ]
+  ],
+  [
+    "OfficeWindowCard",
+    [
+      "card",
+      "карточка"
+    ]
+  ],
+  [
+    "OfficePropDeck",
+    [
+      "Deck",
+      "Колода"
+    ]
+  ],
+  [
+    "OfficePropRelease",
+    [
+      "Release",
+      "Релиз"
+    ]
+  ],
+  [
+    "OfficePropGoal",
+    [
+      "Goal",
+      "Цель"
+    ]
+  ],
+  [
+    "OfficePropWhen",
+    [
+      "When",
+      "Когда"
+    ]
+  ],
+  [
+    "OfficePropSession",
+    [
+      "Session",
+      "Сессия"
+    ]
+  ],
+  [
+    "OfficePropMonth",
+    [
+      "Month",
+      "Месяц"
+    ]
+  ],
+  [
+    "OfficePropCards",
+    [
+      "Cards",
+      "Карточки"
+    ]
+  ],
+  [
+    "OfficePropRepeat",
+    [
+      "Repeat",
+      "Повтор"
+    ]
+  ],
+  [
+    "OfficeNoSession",
+    [
+      "none",
+      "нет"
+    ]
+  ],
+  [
+    "OfficeChecklistHead",
+    [
+      "Checklist",
+      "Чек-лист"
+    ]
+  ],
+  [
+    "OfficeCriteriaHead",
+    [
+      "Criteria",
+      "Критерии"
+    ]
+  ],
+  [
+    "OfficeTickedOf",
+    [
+      "{0} of {1} ticked",
+      "отмечено {0} из {1}"
+    ]
+  ],
+  [
+    "OfficeCommentsHead",
+    [
+      "Comments",
+      "Комментарии"
+    ]
+  ],
+  [
+    "OfficeNoComments",
+    [
+      "No comments yet. C to write the first.",
+      "Комментариев нет. C — написать первый."
+    ]
+  ],
+  [
+    "OfficeDoneAt",
+    [
+      "Done at {0}",
+      "Готово в {0}"
+    ]
+  ],
+  [
+    "OfficeDoneOn",
+    [
+      "Done on {0}",
+      "Готово {0}"
+    ]
+  ],
+  [
+    "OfficeShippedOn",
+    [
+      "Shipped on {0}",
+      "Выпущен {0}"
+    ]
+  ],
+  [
+    "OfficeReachedOn",
+    [
+      "Reached on {0}",
+      "Достигнута {0}"
+    ]
+  ],
+  [
+    "OfficeQuoted",
+    [
+      "“{0}”",
+      "«{0}»"
+    ]
+  ],
+  [
+    "OfficeCardDeleteStrip",
+    [
+      "Card {0} can't be brought back.",
+      "Карточку {0} вернуть будет нельзя."
+    ]
+  ],
+  [
+    "OfficeReleaseDeleteStrip",
+    [
+      "Release {0} and its {1} can't be brought back.",
+      "Релиз {0} и его {1} вернуть будет нельзя."
+    ]
+  ],
+  [
+    "OfficeReleaseDeleteStripBare",
+    [
+      "Release {0} can't be brought back.",
+      "Релиз {0} вернуть будет нельзя."
+    ]
+  ],
+  [
+    "OfficeGoalDeleteStrip",
+    [
+      "Goal {0} and its {1} can't be brought back.",
+      "Цель {0} и её {1} вернуть будет нельзя."
+    ]
+  ],
+  [
+    "OfficeGoalDeleteStripBare",
+    [
+      "Goal {0} can't be brought back.",
+      "Цель {0} вернуть будет нельзя."
+    ]
+  ],
+  [
+    "OfficeCriteriaOne",
+    [
+      "{0} criterion",
+      "{0} критерий"
+    ]
+  ],
+  [
+    "OfficeCriteriaFew",
+    [
+      "{0} criteria",
+      "{0} критерия"
+    ]
+  ],
+  [
+    "OfficeCriteriaMany",
+    [
+      "{0} criteria",
+      "{0} критериев"
+    ]
+  ],
+  [
+    "OfficeStayOne",
+    [
+      "{0} card stays in the deck without {1}.",
+      "{0} карточка останется в колоде без {1}."
+    ]
+  ],
+  [
+    "OfficeStayFew",
+    [
+      "{0} cards stay in the deck without {1}.",
+      "{0} карточки останутся в колоде без {1}."
+    ]
+  ],
+  [
+    "OfficeStayMany",
+    [
+      "{0} cards stay in the deck without {1}.",
+      "{0} карточек останутся в колоде без {1}."
+    ]
+  ],
+  [
+    "OfficeWithoutRelease",
+    [
+      "a release",
+      "релиза"
+    ]
+  ],
+  [
+    "OfficeWithoutGoal",
+    [
+      "a goal",
+      "цели"
+    ]
+  ],
+  [
+    "KeysArchive",
+    [
+      "archive",
+      "в архив"
+    ]
+  ],
+  [
+    "OfficePropStatus",
+    [
+      "Status",
+      "Статус"
+    ]
+  ],
+  [
+    "OfficePropType",
+    [
+      "Type",
+      "Тип"
+    ]
+  ],
+  [
+    "OfficeChangeRelease",
+    [
+      "change",
+      "сменить"
+    ]
+  ],
+  [
+    "OfficeAllToday",
+    [
+      "all for today",
+      "все на сегодня"
+    ]
   ]
 ]

@@ -29,4 +29,8 @@ public static class CountForms
             _ => CountForm.Many,
         };
     }
+
+    /// The form in the language of the strings: the Russian rule, or "one" only for 1 in English.
+    public static CountForm InLanguage(long count) =>
+        Strings.Language == StringLanguage.Russian ? Of(count) : Math.Abs(count) == 1 ? CountForm.One : CountForm.Many;
 }

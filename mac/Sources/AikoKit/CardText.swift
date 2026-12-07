@@ -89,7 +89,7 @@ public enum CardText {
         }
     }
 
-    private static func span(_ left: TimeInterval) -> String {
+    static func span(_ left: TimeInterval) -> String {
         let whole = max(left, 0)
         let hours = Int(whole / 3600) % 24
         let minutes = Int(whole / 60) % 60

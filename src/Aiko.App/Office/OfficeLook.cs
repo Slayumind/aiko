@@ -166,7 +166,7 @@ static class OfficeLook
         _ => Strings.OfficeColumnDone,
     };
 
-    /// The status as the value of a chip and a row of its list: lower case.
+    /// The status as a word of a choice: lower case.
     public static string StatusWord(CardStatus status) => status switch
     {
         CardStatus.Backlog => Strings.OfficeStatusBacklog,
@@ -269,5 +269,17 @@ static class OfficeLook
             chip.Arrange(new Rect(textWidth + Gap, (finalSize.Height - chip.DesiredSize.Height) / 2, chip.DesiredSize.Width, chip.DesiredSize.Height));
             return finalSize;
         }
+    }
+
+    /// The name of a month of the roadmap ("2026-10") in the language of the window, as the
+    /// release window shows it: "декабрь".
+    public static string MonthName(string month)
+    {
+        if (!DateOnly.TryParseExact(month + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
+        {
+            return month;
+        }
+
+        return Culture.DateTimeFormat.MonthNames[date.Month - 1];
     }
 }
