@@ -126,6 +126,11 @@ internal static class Widgets
     {
         target.MouseEnter += (_, _) => ink.BeginAnimation(SolidColorBrush.ColorProperty, Motion.To(Tone(hoverTone), Motion.Or0(Motion.Hover)));
         target.MouseLeave += (_, _) => ink.BeginAnimation(SolidColorBrush.ColorProperty, Motion.To(Tone(tone), Motion.Or0(Motion.Hover)));
+        Hover.WhenBornUnderMouse(target, () =>
+        {
+            ink.BeginAnimation(SolidColorBrush.ColorProperty, null);
+            ink.Color = Tone(hoverTone);
+        });
     }
 
     /// A text that takes the hover tone under the mouse with the one fade (FadeOnHover).

@@ -69,6 +69,8 @@ sealed class OfficeScene : Border
 {
     private readonly Stack<OfficePlace> _back = new();
     private readonly DockPanel _frame = new();
+    private readonly Grid _stack = new();
+    private readonly Crossfade _switch;
     private readonly Border _trouble = new() { Visibility = Visibility.Collapsed };
     private OfficeView? _view;
 
@@ -96,7 +98,9 @@ sealed class OfficeScene : Border
         FocusVisualStyle = null;
         DockPanel.SetDock(_trouble, Dock.Top);
         _frame.Children.Add(_trouble);
-        Child = _frame;
+        _stack.Children.Add(_frame);
+        _switch = new Crossfade(_stack);
+        Child = _stack;
         foreach (var store in Stores)
         {
             store.Changed += () =>
@@ -268,6 +272,9 @@ sealed class OfficeScene : Border
 
     private void ShowPlace()
     {
+        // The old screen lies over the new one and fades: no empty frame between them, and nothing
+        // of another screen shows through (D-566).
+        _switch.Keep(_frame);
         _said = null;
         _view = Place.Page switch
         {
@@ -286,10 +293,6 @@ sealed class OfficeScene : Border
         _frame.Children.Add(_view.Root);
         ShowTrouble();
         PlaceChanged?.Invoke();
-        if (Motion.IsOn)
-        {
-            _view.Root.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, Motion.Expand) { EasingFunction = Motion.Standard });
-        }
     }
 
     /// The words of the trouble in the colour of waiting, the page gutter on both sides, a

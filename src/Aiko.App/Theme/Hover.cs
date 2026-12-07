@@ -27,7 +27,36 @@ internal static class Hover
         Brighten(target, light);
         target.MouseEnter += (_, _) => Fade(light, on: true);
         target.MouseLeave += (_, _) => Fade(light, on: false);
+        WhenBornUnderMouse(target, () =>
+        {
+            light.BeginAnimation(UIElement.OpacityProperty, null);
+            light.Opacity = 1;
+        });
         return light;
+    }
+
+    /// An element drawn anew right under the mouse starts lit, without a fade: a redraw must not
+    /// blink the row the person points at. WPF raises no MouseEnter for it until the mouse moves.
+    internal static void WhenBornUnderMouse(UIElement target, Action lit)
+    {
+        if (target is not FrameworkElement element)
+        {
+            return;
+        }
+
+        element.Loaded += (_, _) =>
+        {
+            if (element.ActualWidth <= 0 || !element.IsVisible)
+            {
+                return;
+            }
+
+            var at = System.Windows.Input.Mouse.GetPosition(element);
+            if (at.X >= 0 && at.Y >= 0 && at.X < element.ActualWidth && at.Y < element.ActualHeight)
+            {
+                lit();
+            }
+        };
     }
 
     /// The fade of every hover: the light goes on or off over Motion.Hover.
