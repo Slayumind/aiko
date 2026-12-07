@@ -318,8 +318,29 @@ static string? AnswerOfficeLine(string line, string version, string? session, st
             return OfficeServer.NoOfficeReply(line);
         }
 
-        var input = empty with { Environment = environments.Here.Name, Others = () => OfficeDisk.ReadOthers(environments.Others, today) };
-        return OfficeDisk.Change(environments.Here.OfficeFolder!, today, (book, spoiled) =>
+        // The agent of any environment works with the whole Office (D-563): only the environments
+        // with an Office folder take part.
+        var all = new[] { environments.Here }.Concat(environments.Others)
+            .Where(environment => environment.OfficeFolder is { } folder && Directory.Exists(folder))
+            .ToList();
+        if (OfficeServer.Spans(line))
+        {
+            var inputs = all.Select(environment => empty with
+            {
+                Environment = environment.Name,
+                Book = OfficeDisk.Read(environment.OfficeFolder!, today),
+                Others = () => OfficeDisk.ReadOthers(all.Where(other => other != environment), today),
+            }).ToList();
+            return OfficeServer.AnswerAcross(line, inputs);
+        }
+
+        var decks = all.Select(environment => new OfficeRouteEnvironment(
+            environment.Name,
+            [.. OfficeDisk.Read(environment.OfficeFolder!, today).Office.Decks.Select(deck => deck.Code)])).ToList();
+        var target = OfficeServer.TargetOf(line, decks, environments.Here.Name);
+        var there = all.First(environment => environment.Name == target);
+        var input = empty with { Environment = there.Name, Others = () => OfficeDisk.ReadOthers(all.Where(other => other != there), today) };
+        return OfficeDisk.Change(there.OfficeFolder!, today, (book, spoiled) =>
         {
             // A spoiled file reads as an empty Office: the agent must neither read it nor fill it.
             if (spoiled is not null)

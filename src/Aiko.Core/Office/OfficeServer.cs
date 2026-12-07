@@ -63,6 +63,37 @@ public static class OfficeServer
         }
     }
 
+    /// The environment a tool call works in (OfficeRoute.Target, D-563). Any other message stays
+    /// in the environment of the session.
+    public static string TargetOf(string line, IReadOnlyList<OfficeRouteEnvironment> environments, string here) =>
+        McpWire.Parse(line) is { Method: "tools/call" } request
+            ? OfficeRoute.Target(McpWire.Text(request.Params, "name"), McpWire.Arguments(request.Params), environments, here)
+            : here;
+
+    /// A tool call that answers from every environment (OfficeRoute.Spans).
+    public static bool Spans(string line) =>
+        McpWire.Parse(line) is { Id: not null, Method: "tools/call" } request
+        && OfficeRoute.Spans(McpWire.Text(request.Params, "name"), McpWire.Arguments(request.Params));
+
+    /// The answer of a call that spans: the same tool on the Office of each environment, the
+    /// answers joined under their names. These tools only read, so nothing is written.
+    public static string? AnswerAcross(string line, IReadOnlyList<OfficeServerInput> inputs)
+    {
+        if (McpWire.Parse(line) is not { Id: { } id } request)
+        {
+            return null;
+        }
+
+        var tool = McpWire.Text(request.Params, "name");
+        var arguments = McpWire.Arguments(request.Params);
+        var answers = inputs
+            .Select(input => OfficeTools.Call(tool, arguments, input))
+            .Zip(inputs, (outcome, input) => (input.Environment, outcome.Text, outcome.IsError))
+            .ToList();
+        var (text, isError) = OfficeRoute.Join(answers);
+        return McpWire.ToolResult(id, text, isError);
+    }
+
     /// Only a tool call reads the Office. The bridge answers the rest without touching the disk,
     /// so a session starts even when the Office folder is not there yet.
     public static bool ReadsOffice(string line) => McpWire.Parse(line) is { Id: not null, Method: "tools/call" };

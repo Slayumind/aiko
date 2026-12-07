@@ -1,0 +1,39 @@
+{
+  "comment": "Where a tool call of the Office works (D-563). environments: the decks of each environment; here: the environment of the session. target: [tool, arguments, environment the call works in]: the environment the call names, else the one of the decks it names (deck, ref, refs), else here; decks of two environments or an unknown name stay here; the tools of the session and the plan of the day always stay here. spans: [tool, arguments, answers from every environment]: the list of decks, and a list, the day or the roadmap without a deck or an environment.",
+  "environments": [
+    { "name": "Personal", "decks": ["AIKO", "SL", "ADMIN"] },
+    { "name": "Kodiaks", "decks": ["SP", "KM", "GPA"] }
+  ],
+  "here": "Personal",
+  "target": [
+    ["office_show", { "refs": ["SP-12"] }, "Kodiaks"],
+    ["office_show", { "refs": ["sp-12", "KM-3"] }, "Kodiaks"],
+    ["office_show", { "refs": ["SP-12", "AIKO-3"] }, "Personal"],
+    ["office_show", { "refs": ["#12"] }, "Personal"],
+    ["office_status", { "ref": "GPA-40", "status": "Done" }, "Kodiaks"],
+    ["office_add", { "deck": "km", "title": "x" }, "Kodiaks"],
+    ["office_add", { "deck": "inbox", "title": "x" }, "Personal"],
+    ["office_add", { "deck": "NEW", "title": "x" }, "Personal"],
+    ["office_release", { "release": 64, "environment": "kodiaks" }, "Kodiaks"],
+    ["office_release", { "release": 64 }, "Personal"],
+    ["office_release", { "release": 64, "environment": "Work" }, "Personal"],
+    ["office_list", { "deck": "SP", "environment": "Personal" }, "Personal"],
+    ["office_session_link", { "ref": "SP-12" }, "Personal"],
+    ["office_plan_day", { "refs": ["SP-12"] }, "Personal"]
+  ],
+  "spans": [
+    ["office_decks", {}, true],
+    ["office_list", {}, true],
+    ["office_list", { "deck": "SP" }, false],
+    ["office_list", { "environment": "Kodiaks" }, false],
+    ["office_focus", {}, true],
+    ["office_roadmap", {}, true],
+    ["office_show", { "refs": ["SP-12"] }, false],
+    ["office_plan_day", {}, false]
+  ],
+  "joined": {
+    "answers": [["Personal", "3 cards", false], ["Kodiaks", "No deck X.", true]],
+    "text": "Environment Personal:\n3 cards\n\nEnvironment Kodiaks:\nNo deck X.",
+    "isError": false
+  }
+}

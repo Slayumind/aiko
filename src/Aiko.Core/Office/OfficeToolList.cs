@@ -65,7 +65,7 @@ public static class OfficeToolList
 
     private static readonly IReadOnlyList<McpTool> Declared =
     [
-        new(Decks, "List the decks (projects) of the Office of this environment: code, name, kind, open cards and folders. Marks the deck of the folder this session runs in.", [], []),
+        new(Decks, "List the decks (projects) of the Office of every environment, under the name of each: code, name, kind, open cards and folders. Marks the deck of the folder this session runs in.", [], []),
         new(
             DeckAdd,
             "Make a deck: a product with releases or an area with goals." + OwnersWord,
@@ -229,7 +229,7 @@ public static class OfficeToolList
             "Ship a release or mark a goal reached. Only the owner does this, in the Aiko window: this tool always refuses and says so.",
             [ReleaseNumber],
             ["release"]),
-        new(Archive, "Move cards to the archive of this environment." + OwnersWord, [Refs, OwnerAsked], ["refs", "ownerAsked"]),
+        new(Archive, "Move cards to the archive of their environment." + OwnersWord, [Refs, OwnerAsked], ["refs", "ownerAsked"]),
         new(Delete, "Delete a card for good." + OwnersWord, [Ref, OwnerAsked], ["ref", "ownerAsked"]),
         new(
             PlanDay,
@@ -259,6 +259,14 @@ public static class OfficeToolList
     /// by the rule that allows them; without it every one asked while the owner planned (D-544).
     private static readonly HashSet<string> Reading = [Decks, List, Show, Focus, Release, Roadmap];
 
+    /// Every tool but those of the session may name the environment it works in (D-563).
+    private static readonly McpProperty EnvironmentArg = new(
+        OfficeRoute.EnvironmentArgument,
+        "string",
+        "The environment whose Office this call works in, as office_decks names it. Without it: the environment of the deck the call names, else this session's. Needed for a release of another environment: its number is known only there.");
+
     public static readonly IReadOnlyList<McpTool> All =
-        [.. Declared.Select(tool => Reading.Contains(tool.Name) ? tool with { ReadOnly = true } : tool)];
+        [.. Declared
+            .Select(tool => Reading.Contains(tool.Name) ? tool with { ReadOnly = true } : tool)
+            .Select(tool => OfficeRoute.Local.Contains(tool.Name) ? tool : tool with { Properties = [.. tool.Properties, EnvironmentArg] })];
 }
