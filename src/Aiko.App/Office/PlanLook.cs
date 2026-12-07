@@ -46,14 +46,18 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
     }
 
     /// The head of a deck group: its icon, its name and its count on the right. Selected, the name
-    /// is in brackets and ink.
-    public FrameworkElement DeckHead(string code, int count, bool selected, Action click)
+    /// is in brackets and ink. No count when the title above already says the same number.
+    public FrameworkElement DeckHead(string code, int? count, bool selected, Action click)
     {
         var row = new DockPanel { Background = Brushes.Transparent, Cursor = Cursors.Hand, Margin = new Thickness(0, 8, 0, 3) };
-        var number = Small(count.ToString(CultureInfo.CurrentCulture), "QuietText");
-        number.Margin = new Thickness(8, 0, 0, 0);
-        DockPanel.SetDock(number, Dock.Right);
-        row.Children.Add(number);
+        if (count is { } shown)
+        {
+            var number = Small(shown.ToString(CultureInfo.CurrentCulture), "QuietText");
+            number.Margin = new Thickness(8, 0, 0, 0);
+            DockPanel.SetDock(number, Dock.Right);
+            row.Children.Add(number);
+        }
+
         var icon = DeckIcon(code);
 
         // The name stands over the titles of the rows below it, past their signs.
