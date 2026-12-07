@@ -1,16 +1,18 @@
 import AikoKit
 import SwiftUI
 
-/// One tab of an environment in the title bar (D-376, D-535): its name, the percentage of its
-/// limit, and the sessions that want attention. The twin of TabView in TerminalView.cs.
+/// One tab of an environment in the title bar (D-376, D-535): its name, the limit closer to its
+/// end, named only near the end (D-569), and the sessions that want attention. The twin of TabView
+/// in TerminalView.cs.
 struct TabItem: Equatable {
     let name: String
     let selected: Bool
     let waiting: Int
-    let percent: Int?
-    let tone: LimitTone
+    let limit: LimitBadge?
     var done = 0
     var stopped = 0
+
+    var tone: LimitTone { limit?.tone ?? .unknown }
 }
 
 /// The title bar of the terminal window, the twin of TerminalPanel.TitleBar.cs (D-535): one row of
@@ -148,10 +150,10 @@ struct TitleBarView: View {
         let name = Text(TitleTabs.label(tab.name, state.form))
             .font(Theme.mono(Theme.textBody, weight: .medium))
             .foregroundStyle(Lit(lit ? LimitTint.name(state.nearLimit) : Theme.muted))
-        if let percent = tab.percent, !bare {
-            // Quiet while the limit is far from its end, in the colour of the limit from 70 and 90.
+        if let limit = tab.limit?.label(state.form, Date()), !bare {
+            // Named only near the end of the limit (D-569), in its colour from 70 and 90.
             let tone = tab.tone == .caution || tab.tone == .critical ? Theme.tone(tab.tone) : Theme.muted
-            return name + Text(" \(percent)%").font(Theme.mono(Theme.textTiny)).foregroundStyle(Lit(tone))
+            return name + Text(" \(limit)").font(Theme.mono(Theme.textTiny)).foregroundStyle(Lit(tone))
         }
         return name
     }

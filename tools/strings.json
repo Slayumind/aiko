@@ -129,28 +129,28 @@
     "SpanDaysHours",
     [
       "{0}d {1}h",
-      "{0} д {1} ч"
+      "{0}д {1}ч"
     ]
   ],
   [
     "SpanHoursMinutes",
     [
       "{0}h {1}m",
-      "{0} ч {1} м"
+      "{0}ч {1}м"
     ]
   ],
   [
     "SpanMinutes",
     [
       "{0}m",
-      "{0} м"
+      "{0}м"
     ]
   ],
   [
     "SpanUnderMinute",
     [
       "<1m",
-      "<1 м"
+      "<1м"
     ]
   ],
   [
@@ -2066,15 +2066,15 @@
   [
     "SampleBody",
     [
-      "The limits test passed by luck: rounding went down, so a reset at 14:59:30 showed as “in 0 min”. I fixed ResetCountdown and added a test for the edge.",
-      "Тест на разбор лимитов проходил случайно: округление шло вниз, и сброс в 14:59:30 показывался как «через 0 мин». Поправила ResetCountdown и добавила тест на край."
+      "The limits test passed by luck: rounding went down, so a reset at 14:59:30 showed as “in 0m”. I fixed ResetCountdown and added a test for the edge.",
+      "Тест на разбор лимитов проходил случайно: округление шло вниз, и сброс в 14:59:30 показывался как «через 0м». Поправила ResetCountdown и добавила тест на край."
     ]
   ],
   [
     "SampleBodyBright",
     [
-      "The limits test passed by luck: rounding went down, so a reset at 14:59:30 hid behind “in 0 min”, like a mimic chest in Dark Souls. I fixed ResetCountdown and added a test for the edge.",
-      "Тест на разбор лимитов проходил случайно: округление шло вниз, и сброс в 14:59:30 прятался за «через 0 мин», как мимик-сундук в Dark Souls. Поправила ResetCountdown и добавила тест на край."
+      "The limits test passed by luck: rounding went down, so a reset at 14:59:30 hid behind “in 0m”, like a mimic chest in Dark Souls. I fixed ResetCountdown and added a test for the edge.",
+      "Тест на разбор лимитов проходил случайно: округление шло вниз, и сброс в 14:59:30 прятался за «через 0м», как мимик-сундук в Dark Souls. Поправила ResetCountdown и добавила тест на край."
     ]
   ],
   [
@@ -3004,8 +3004,8 @@
   [
     "ShellSeconds",
     [
-      "{0} s",
-      "{0} с"
+      "{0}s",
+      "{0}с"
     ]
   ],
   [
@@ -3242,8 +3242,8 @@
   [
     "CardShortSession",
     [
-      "5 h",
-      "5 ч"
+      "5h",
+      "5ч"
     ]
   ],
   [
@@ -3381,8 +3381,8 @@
   [
     "VoiceNeedsModel",
     [
-      "Voice input needs a speech model, 465 MB.",
-      "Для голосового ввода нужна модель распознавания, 465 МБ."
+      "Voice input needs a speech model, 465MB.",
+      "Для голосового ввода нужна модель распознавания, 465МБ."
     ]
   ],
   [
@@ -3458,14 +3458,14 @@
     "ZoomWhat",
     [
       "Text, icons and the terminal change size together. In the terminal window: C⁠t⁠r⁠l⁠+⁠= and C⁠t⁠r⁠l⁠+⁠-, and C⁠t⁠r⁠l⁠+⁠0 brings back 115%.",
-      "Текст, значки и терминал меняются вместе. В окне терминала — C⁠t⁠r⁠l⁠+⁠= и C⁠t⁠r⁠l⁠+⁠-, а C⁠t⁠r⁠l⁠+⁠0 возвращает 115 %."
+      "Текст, значки и терминал меняются вместе. В окне терминала — C⁠t⁠r⁠l⁠+⁠= и C⁠t⁠r⁠l⁠+⁠-, а C⁠t⁠r⁠l⁠+⁠0 возвращает 115%."
     ]
   ],
   [
     "ZoomStep",
     [
       "{0}%",
-      "{0} %"
+      "{0}%"
     ]
   ],
   [
@@ -3520,29 +3520,29 @@
   [
     "VoiceModelWillDownload",
     [
-      "The speech model, {0} MB, downloads when you turn this on.",
-      "Модель распознавания, {0} МБ, скачается при включении."
+      "The speech model, {0}MB, downloads when you turn this on.",
+      "Модель распознавания, {0}МБ, скачается при включении."
     ]
   ],
   [
     "VoiceModelDownloaded",
     [
-      "{0} of {1} MB downloaded",
-      "Скачано {0} из {1} МБ"
+      "{0} of {1}MB downloaded",
+      "Скачано {0} из {1}МБ"
     ]
   ],
   [
     "VoiceModelReady",
     [
-      "Model downloaded, {0} MB.",
-      "Модель скачана, {0} МБ."
+      "Model downloaded, {0}MB.",
+      "Модель скачана, {0}МБ."
     ]
   ],
   [
     "VoiceModelStopped",
     [
-      "Download stopped at {0} of {1} MB.",
-      "Загрузка остановлена на {0} из {1} МБ."
+      "Download stopped at {0} of {1}MB.",
+      "Загрузка остановлена на {0} из {1}МБ."
     ]
   ],
   [
@@ -5576,8 +5576,8 @@
   [
     "SettingsModelAsk",
     [
-      "The model leaves this computer, {0} MB. To dictate on the computer, it has to download again.",
-      "Модель уйдёт с этого компьютера, {0} МБ. Чтобы диктовать на компьютере, её придётся скачать снова."
+      "The model leaves this computer, {0}MB. To dictate on the computer, it has to download again.",
+      "Модель уйдёт с этого компьютера, {0}МБ. Чтобы диктовать на компьютере, её придётся скачать снова."
     ]
   ],
   [
@@ -6032,14 +6032,70 @@
     "SpanHours",
     [
       "{0}h",
-      "{0} ч"
+      "{0}ч"
     ]
   ],
   [
     "SpanDays",
     [
       "{0}d",
-      "{0} д"
+      "{0}д"
+    ]
+  ],
+  [
+    "LimitUntil",
+    [
+      "until {0}",
+      "до {0}"
+    ]
+  ],
+  [
+    "DayMonShort",
+    [
+      "Mon",
+      "пн"
+    ]
+  ],
+  [
+    "DayTueShort",
+    [
+      "Tue",
+      "вт"
+    ]
+  ],
+  [
+    "DayWedShort",
+    [
+      "Wed",
+      "ср"
+    ]
+  ],
+  [
+    "DayThuShort",
+    [
+      "Thu",
+      "чт"
+    ]
+  ],
+  [
+    "DayFriShort",
+    [
+      "Fri",
+      "пт"
+    ]
+  ],
+  [
+    "DaySatShort",
+    [
+      "Sat",
+      "сб"
+    ]
+  ],
+  [
+    "DaySunShort",
+    [
+      "Sun",
+      "вс"
     ]
   ],
   [
@@ -6256,14 +6312,14 @@
     "DashAgeHours",
     [
       "{0}h",
-      "{0} ч"
+      "{0}ч"
     ]
   ],
   [
     "DashAgeDays",
     [
       "{0}d",
-      "{0} д"
+      "{0}д"
     ]
   ],
   [

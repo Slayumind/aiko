@@ -183,6 +183,18 @@ def check_mac_places(data):
             raise SystemExit("%s: the Mac shows it, and it names a place of Windows" % key)
 
 
+UNIT_SPACE = re.compile(r"(\{\d+(?::[^}]*)?\}|\d)[ \u00a0](д|ч|м|мин|с|сек|d|h|m|min|s|%|ГБ|МБ|КБ|GB|MB|KB)(?!\w)")
+
+
+def check_units(data):
+    """A number and its unit stand together, with no space: 4ч, 2д, 37%, 465МБ (D-569)."""
+    for entry in data:
+        for text in list(entry[1]) + list(for_mac(entry)):
+            found = UNIT_SPACE.search(text)
+            if found:
+                raise SystemExit("%s: a space between a number and its unit: %s" % (entry[0], found.group(0)))
+
+
 def swift_text(text):
     return mac_keys(text).replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
 
@@ -232,6 +244,7 @@ def main():
     check(data)
     check_mac_keys(data)
     check_mac_places(data)
+    check_units(data)
 
     write_core(os.path.join(ROOT, "src", "Aiko.Core", "Strings.cs"), data)
     write_swift(os.path.join(ROOT, "mac", "Sources", "AikoKit", "Strings.swift"), data)

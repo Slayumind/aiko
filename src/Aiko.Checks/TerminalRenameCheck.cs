@@ -104,7 +104,7 @@ static class TerminalRenameCheck
         var seconds = now.ToUnixTimeSeconds();
         var names = environment == "Work" ? ("Report", "Deploy") : ("Voice", "Menu");
         return new TerminalView(
-            [new TabView("Aiko", environment == "Aiko", 0, 40, LimitTone.Normal), new TabView("Work", environment == "Work", 0, 20, LimitTone.Normal)],
+            [new TabView("Aiko", environment == "Aiko", 0, new LimitBadge(LimitKind.FiveHour, 40, LimitTone.Normal)), new TabView("Work", environment == "Work", 0, new LimitBadge(LimitKind.FiveHour, 20, LimitTone.Normal))],
             null,
             [
                 new RowGroup("C:\\work\\" + environment, environment.ToLowerInvariant(),

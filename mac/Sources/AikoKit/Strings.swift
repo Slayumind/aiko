@@ -58,10 +58,10 @@ public enum Strings {
         "CardUpdated": ("updated {0}", "обновлено в {0}"),
         "CardNoDataNote": ("Open Claude Code. Limits show up after its first answer.", "Открой Claude Code. Лимиты появятся после первого ответа."),
         "CardNoAccessNote": ("Aiko can't see the limits of this environment yet. You can turn on access in settings.", "Aiko пока не видит лимиты этой среды. Доступ включается в настройках."),
-        "SpanDaysHours": ("{0}d {1}h", "{0} д {1} ч"),
-        "SpanHoursMinutes": ("{0}h {1}m", "{0} ч {1} м"),
-        "SpanMinutes": ("{0}m", "{0} м"),
-        "SpanUnderMinute": ("<1m", "<1 м"),
+        "SpanDaysHours": ("{0}d {1}h", "{0}д {1}ч"),
+        "SpanHoursMinutes": ("{0}h {1}m", "{0}ч {1}м"),
+        "SpanMinutes": ("{0}m", "{0}м"),
+        "SpanUnderMinute": ("<1m", "<1м"),
         "TrayOpenClaudeCode": ("open Claude Code", "открой Claude Code"),
         "TrayLastSeen": ("as of {0}", "данные на {0}"),
         "TrayUpdateOut": ("Aiko {0} is out", "вышла Aiko {0}"),
@@ -334,8 +334,8 @@ public enum Strings {
         "TemperamentMusouAbout": ("Everything at full. In code, commits, files and errors she still stays quiet.", "Всё на максимум. В коде, коммитах, файлах и ошибках она всё равно молчит."),
         "SectionSampleReply": ("how she'll answer", "так она ответит"),
         "SampleQuestion": ("Why does the reset countdown show 0 minutes?", "Почему отсчёт до сброса показывает 0 минут?"),
-        "SampleBody": ("The limits test passed by luck: rounding went down, so a reset at 14:59:30 showed as “in 0 min”. I fixed ResetCountdown and added a test for the edge.", "Тест на разбор лимитов проходил случайно: округление шло вниз, и сброс в 14:59:30 показывался как «через 0 мин». Поправила ResetCountdown и добавила тест на край."),
-        "SampleBodyBright": ("The limits test passed by luck: rounding went down, so a reset at 14:59:30 hid behind “in 0 min”, like a mimic chest in Dark Souls. I fixed ResetCountdown and added a test for the edge.", "Тест на разбор лимитов проходил случайно: округление шло вниз, и сброс в 14:59:30 прятался за «через 0 мин», как мимик-сундук в Dark Souls. Поправила ResetCountdown и добавила тест на край."),
+        "SampleBody": ("The limits test passed by luck: rounding went down, so a reset at 14:59:30 showed as “in 0m”. I fixed ResetCountdown and added a test for the edge.", "Тест на разбор лимитов проходил случайно: округление шло вниз, и сброс в 14:59:30 показывался как «через 0м». Поправила ResetCountdown и добавила тест на край."),
+        "SampleBodyBright": ("The limits test passed by luck: rounding went down, so a reset at 14:59:30 hid behind “in 0m”, like a mimic chest in Dark Souls. I fixed ResetCountdown and added a test for the edge.", "Тест на разбор лимитов проходил случайно: округление шло вниз, и сброс в 14:59:30 прятался за «через 0м», как мимик-сундук в Dark Souls. Поправила ResetCountdown и добавила тест на край."),
         "SampleBodyMusouTail": (" Parried it, like in Elden Ring.", " Парировала его, как в Elden Ring."),
         "SampleOpenNormal": ("(^_^) えへへ, got it.", "(^_^) えへへ, поймала."),
         "SampleOpenBright": ("(^▽^) やった, got it!", "(^▽^) やった, поймала!"),
@@ -468,7 +468,7 @@ public enum Strings {
         "ShellMoreMany": ("… {0} more lines", "… ещё {0} строк"),
         "ShellRunning": ("running", "идёт"),
         "ShellExitCode": ("code {0}", "код {0}"),
-        "ShellSeconds": ("{0} s", "{0} с"),
+        "ShellSeconds": ("{0}s", "{0}с"),
         "ShellCopy": ("Copy", "Копировать"),
         "ShellFold": ("Fold", "Свернуть"),
         "ShellExplain": ("Explain", "Объяснить"),
@@ -502,7 +502,7 @@ public enum Strings {
         "TerminalFindConversation": ("Search sessions · Cmd+Shift+K", "Поиск сессий · Cmd+Shift+K"),
         "TerminalKeysClaude": ("Cmd+G editor · Cmd+Shift+Space voice · Cmd+Shift+K find a conversation", "Cmd+G редактор · Cmd+Shift+Space голос · Cmd+Shift+K найти разговор"),
         "TerminalKeysShell": ("# ask for a command · Cmd+Shift+F find in the output · Cmd+Shift+K find a conversation", "# подсказка команды · Cmd+Shift+F найти в выводе · Cmd+Shift+K найти разговор"),
-        "CardShortSession": ("5 h", "5 ч"),
+        "CardShortSession": ("5h", "5ч"),
         "CardShortWeek": ("wk", "нед"),
         "TerminalDirectOn": ("direct mode on", "прямой режим вкл"),
         "TerminalDirectOff": ("direct mode off", "прямой режим выкл"),
@@ -521,7 +521,7 @@ public enum Strings {
         "ClaudeDidNotOpen": ("Claude Code did not open. Press the button again; the log has the details.", "Claude Code не открылся. Нажми кнопку ещё раз — подробности в журнале."),
         "FolderNotMade": ("Aiko could not create the folder {0}. The log has the details.", "Aiko не смогла создать папку {0}. Подробности в журнале."),
         "VoiceTurnedOff": ("Voice input is off.", "Голосовой ввод выключен."),
-        "VoiceNeedsModel": ("Voice input needs a speech model, 465 MB.", "Для голосового ввода нужна модель распознавания, 465 МБ."),
+        "VoiceNeedsModel": ("Voice input needs a speech model, 465MB.", "Для голосового ввода нужна модель распознавания, 465МБ."),
         "VoiceNeedsKey": ("Recognition through OpenAI needs your key.", "Для распознавания через OpenAI нужен твой ключ."),
         "VoiceOpenSettings": ("Open settings", "Открыть настройки"),
         "NavTerminal": ("Window", "Окно"),
@@ -531,8 +531,8 @@ public enum Strings {
         "NotifyWhat": ("The menu bar icon, the Dock icon and the island show how many agents wait, have finished or stopped. A number goes when you open that session.", "Значок в строке меню, значок в Dock и остров показывают, сколько агентов ждут, закончили или остановились. Число уходит, когда ты открываешь эту сессию."),
         "NotifySound": ("A sound when the agent has a question", "Звук, когда у агента вопрос"),
         "ZoomLabel": ("window zoom", "масштаб окна"),
-        "ZoomWhat": ("Text, icons and the terminal change size together. In the terminal window: C⁠m⁠d⁠+⁠= and C⁠m⁠d⁠+⁠-, and C⁠m⁠d⁠+⁠0 brings back 115%.", "Текст, значки и терминал меняются вместе. В окне терминала — C⁠m⁠d⁠+⁠= и C⁠m⁠d⁠+⁠-, а C⁠m⁠d⁠+⁠0 возвращает 115 %."),
-        "ZoomStep": ("{0}%", "{0} %"),
+        "ZoomWhat": ("Text, icons and the terminal change size together. In the terminal window: C⁠m⁠d⁠+⁠= and C⁠m⁠d⁠+⁠-, and C⁠m⁠d⁠+⁠0 brings back 115%.", "Текст, значки и терминал меняются вместе. В окне терминала — C⁠m⁠d⁠+⁠= и C⁠m⁠d⁠+⁠-, а C⁠m⁠d⁠+⁠0 возвращает 115%."),
+        "ZoomStep": ("{0}%", "{0}%"),
         "VoiceToggle": ("Voice input", "Голосовой ввод"),
         "VoiceToggleWhat": ("Cmd+Shift+Space or the microphone button in the editor.", "Cmd+Shift+Space или кнопка микрофона в редакторе."),
         "VoiceLanguageLabel": ("speech language", "язык речи"),
@@ -540,10 +540,10 @@ public enum Strings {
         "VoiceEngineLabel": ("recognition", "распознавание"),
         "VoiceLocalTitle": ("On this computer", "На компьютере"),
         "VoiceLocalWhat": ("Whisper small. Free, and the sound stays on this computer.", "Whisper small. Бесплатно, звук не уходит с компьютера."),
-        "VoiceModelWillDownload": ("The speech model, {0} MB, downloads when you turn this on.", "Модель распознавания, {0} МБ, скачается при включении."),
-        "VoiceModelDownloaded": ("{0} of {1} MB downloaded", "Скачано {0} из {1} МБ"),
-        "VoiceModelReady": ("Model downloaded, {0} MB.", "Модель скачана, {0} МБ."),
-        "VoiceModelStopped": ("Download stopped at {0} of {1} MB.", "Загрузка остановлена на {0} из {1} МБ."),
+        "VoiceModelWillDownload": ("The speech model, {0}MB, downloads when you turn this on.", "Модель распознавания, {0}МБ, скачается при включении."),
+        "VoiceModelDownloaded": ("{0} of {1}MB downloaded", "Скачано {0} из {1}МБ"),
+        "VoiceModelReady": ("Model downloaded, {0}MB.", "Модель скачана, {0}МБ."),
+        "VoiceModelStopped": ("Download stopped at {0} of {1}MB.", "Загрузка остановлена на {0} из {1}МБ."),
         "VoiceModelFailed": ("The model did not download. Check the connection and try again.", "Модель не скачалась. Проверь соединение и попробуй ещё раз."),
         "VoiceDownloadStop": ("Stop", "Остановить"),
         "VoiceDownloadGo": ("Download", "Скачать"),
@@ -832,7 +832,7 @@ public enum Strings {
         "SettingsKeyResetId": ("reset ID", "сбросить ID"),
         "SettingsKeyOpenPrivacy": ("open PRIVACY.md", "открыть PRIVACY.md"),
         "SettingsUnbindAsk": ("{0} no longer opens in {1}: Claude Code there starts in the environment that takes every other folder.", "Папка {0} больше не будет открываться в {1}: в ней запустится среда, куда идут все остальные папки."),
-        "SettingsModelAsk": ("The model leaves this computer, {0} MB. To dictate on the computer, it has to download again.", "Модель уйдёт с этого компьютера, {0} МБ. Чтобы диктовать на компьютере, её придётся скачать снова."),
+        "SettingsModelAsk": ("The model leaves this computer, {0}MB. To dictate on the computer, it has to download again.", "Модель уйдёт с этого компьютера, {0}МБ. Чтобы диктовать на компьютере, её придётся скачать снова."),
         "SettingsKeyAsk": ("The key leaves the Windows Credential Manager. To recognise through OpenAI, you will enter it again.", "Ключ уйдёт из Диспетчера учётных данных Windows. Чтобы распознавать через OpenAI, его нужно будет ввести снова."),
         "SectionCharacter": ("character · temperament", "характер · темперамент"),
         "SectionRemembers": ("what she remembers about you · {0} of {1}", "что она о тебе помнит · {0} из {1}"),
@@ -897,8 +897,16 @@ public enum Strings {
         "KeysEditor": ("editor", "редактор"),
         "KeysAskCommand": ("ask for a command", "подсказка команды"),
         "KeysFindInOutput": ("find in the output", "найти в выводе"),
-        "SpanHours": ("{0}h", "{0} ч"),
-        "SpanDays": ("{0}d", "{0} д"),
+        "SpanHours": ("{0}h", "{0}ч"),
+        "SpanDays": ("{0}d", "{0}д"),
+        "LimitUntil": ("until {0}", "до {0}"),
+        "DayMonShort": ("Mon", "пн"),
+        "DayTueShort": ("Tue", "вт"),
+        "DayWedShort": ("Wed", "ср"),
+        "DayThuShort": ("Thu", "чт"),
+        "DayFriShort": ("Fri", "пт"),
+        "DaySatShort": ("Sat", "сб"),
+        "DaySunShort": ("Sun", "вс"),
         "TerminalCloseAsk": ("close?", "закрыть?"),
         "TerminalStopAndCloseAsk": ("stop and close?", "остановить и закрыть?"),
         "TerminalEmptyTitle": ("No open sessions in {0}", "Открытых сессий в {0} нет"),
@@ -929,8 +937,8 @@ public enum Strings {
         "DashWaitPermission": ("permission", "разрешение"),
         "DashWaitQuestion": ("question", "вопрос"),
         "DashWaitYourTurn": ("your turn", "твой ход"),
-        "DashAgeHours": ("{0}h", "{0} ч"),
-        "DashAgeDays": ("{0}d", "{0} д"),
+        "DashAgeHours": ("{0}h", "{0}ч"),
+        "DashAgeDays": ("{0}d", "{0}д"),
         "DashDayClosed": ("{0}, {1} · closed {2}", "{0}, {1} · закрыто {2}"),
         "DashEmptyDay": ("No cards were closed on this day.", "В этот день карточек не закрывали."),
         "DashEmptyMonth": ("Nothing was shipped this month.", "В этом месяце ничего не выпущено."),
@@ -2297,7 +2305,7 @@ public enum Strings {
     /// code {0}
     public static var shellExitCode: String { Strings.get("ShellExitCode") }
 
-    /// {0} s
+    /// {0}s
     public static var shellSeconds: String { Strings.get("ShellSeconds") }
 
     /// Copy
@@ -2399,7 +2407,7 @@ public enum Strings {
     /// # ask for a command · Cmd+Shift+F find in the output · Cmd+Shift+K find a conversation
     public static var terminalKeysShell: String { Strings.get("TerminalKeysShell") }
 
-    /// 5 h
+    /// 5h
     public static var cardShortSession: String { Strings.get("CardShortSession") }
 
     /// wk
@@ -2456,7 +2464,7 @@ public enum Strings {
     /// Voice input is off.
     public static var voiceTurnedOff: String { Strings.get("VoiceTurnedOff") }
 
-    /// Voice input needs a speech model, 465 MB.
+    /// Voice input needs a speech model, 465MB.
     public static var voiceNeedsModel: String { Strings.get("VoiceNeedsModel") }
 
     /// Recognition through OpenAI needs your key.
@@ -2513,16 +2521,16 @@ public enum Strings {
     /// Whisper small. Free, and the sound stays on this computer.
     public static var voiceLocalWhat: String { Strings.get("VoiceLocalWhat") }
 
-    /// The speech model, {0} MB, downloads when you turn this on.
+    /// The speech model, {0}MB, downloads when you turn this on.
     public static var voiceModelWillDownload: String { Strings.get("VoiceModelWillDownload") }
 
-    /// {0} of {1} MB downloaded
+    /// {0} of {1}MB downloaded
     public static var voiceModelDownloaded: String { Strings.get("VoiceModelDownloaded") }
 
-    /// Model downloaded, {0} MB.
+    /// Model downloaded, {0}MB.
     public static var voiceModelReady: String { Strings.get("VoiceModelReady") }
 
-    /// Download stopped at {0} of {1} MB.
+    /// Download stopped at {0} of {1}MB.
     public static var voiceModelStopped: String { Strings.get("VoiceModelStopped") }
 
     /// The model did not download. Check the connection and try again.
@@ -3389,7 +3397,7 @@ public enum Strings {
     /// {0} no longer opens in {1}: Claude Code there starts in the environment that takes every ...
     public static var settingsUnbindAsk: String { Strings.get("SettingsUnbindAsk") }
 
-    /// The model leaves this computer, {0} MB. To dictate on the computer, it has to download ag...
+    /// The model leaves this computer, {0}MB. To dictate on the computer, it has to download again.
     public static var settingsModelAsk: String { Strings.get("SettingsModelAsk") }
 
     /// The key leaves the Windows Credential Manager. To recognise through OpenAI, you will ente...
@@ -3589,6 +3597,30 @@ public enum Strings {
 
     /// {0}d
     public static var spanDays: String { Strings.get("SpanDays") }
+
+    /// until {0}
+    public static var limitUntil: String { Strings.get("LimitUntil") }
+
+    /// Mon
+    public static var dayMonShort: String { Strings.get("DayMonShort") }
+
+    /// Tue
+    public static var dayTueShort: String { Strings.get("DayTueShort") }
+
+    /// Wed
+    public static var dayWedShort: String { Strings.get("DayWedShort") }
+
+    /// Thu
+    public static var dayThuShort: String { Strings.get("DayThuShort") }
+
+    /// Fri
+    public static var dayFriShort: String { Strings.get("DayFriShort") }
+
+    /// Sat
+    public static var daySatShort: String { Strings.get("DaySatShort") }
+
+    /// Sun
+    public static var daySunShort: String { Strings.get("DaySunShort") }
 
     /// close?
     public static var terminalCloseAsk: String { Strings.get("TerminalCloseAsk") }

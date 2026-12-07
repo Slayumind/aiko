@@ -101,7 +101,7 @@ sealed partial class TerminalPanel
     private Visibility SearchVisibility() => _firstRun ? Visibility.Collapsed : Visibility.Visible;
 
     /// The tab of an environment: its name as much as fits (TitleTabs), the limit closer to its
-    /// end in the colour of its tone, and the sessions that want attention. The limit and the
+    /// end in the colour of its tone once it is near (D-569), and the sessions that want attention. The limit and the
     /// marks never shrink. The mouse on it opens the card of its limits.
     private TitleTab EnvironmentTab(TabView tab, TerminalView view)
     {
@@ -119,9 +119,9 @@ sealed partial class TerminalPanel
             name.Foreground = _tint.Name;
         }
 
-        if (tab.Percent is { } percent)
+        if (tab.Limit?.Label(_form, view.Now) is { } limit)
         {
-            AddNumber(name, percent.ToString(CultureInfo.CurrentCulture) + "%", PercentTone(tab.Tone));
+            AddNumber(name, limit, PercentTone(tab.Tone));
         }
 
         row.Children.Add(name);

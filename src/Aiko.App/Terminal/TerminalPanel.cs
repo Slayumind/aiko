@@ -427,8 +427,9 @@ sealed partial class TerminalPanel : UserControl
         _form = double.IsNaN(width) ? TitleTabForm.Full : TitleTabs.FormFor(width);
 
         // The window is drawn anew on every line of a status and every change of a session; a part
-        // only when what it shows changed (DrawGate, D-566).
-        if (_barGate.Changed(view.Tabs, view.Office, view.Environment, _form, _firstRun))
+        // only when what it shows changed (DrawGate, D-566). The day is in the key of the bar: at
+        // midnight «до вт» of a limit turns into a clock (D-569).
+        if (_barGate.Changed(view.Tabs, view.Office, view.Environment, _form, _firstRun, view.Now.Date))
         {
             ShowBar(view);
         }
