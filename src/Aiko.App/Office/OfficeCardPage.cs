@@ -253,16 +253,33 @@ sealed class OfficeCardPage : OfficeDocumentPage
     }
 
     /// «[сегодня] завтра позже на неделе»: a click on a word puts the card there, a click on the
-    /// chosen one takes the date away.
-    private BracketChoice When(OfficeCard card)
+    /// chosen one takes the date away. A card taken for a day that is not done has «обязательно»
+    /// after the days.
+    private StackPanel When(OfficeCard card)
     {
         FocusList[] lists = [FocusList.Today, FocusList.Tomorrow, FocusList.Week];
         var chosen = card.Focus is { } focus ? Array.IndexOf(lists, focus.List) : -1;
-        var choice = new BracketChoice([.. lists.Select(l => OfficeLook.FocusWord(l))], chosen, clears: true) { HorizontalAlignment = HorizontalAlignment.Left };
+        var choice = new BracketChoice([.. lists.Select(l => OfficeLook.FocusWord(l))], chosen, clears: true);
         choice.Picked += at => Change(at < 0
             ? o => OfficeDay.ClearFocus(o, _number, OfficeActor.Owner)
             : o => OfficeDay.SetFocus(o, _number, lists[at], OfficeActor.Owner));
-        return choice;
+        var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left, Children = { choice } };
+        if (card.Focus is { } taken && card.Status != CardStatus.Done)
+        {
+            row.Children.Add(Aside(Must(taken)));
+        }
+
+        return row;
+    }
+
+    /// «[обязательно]» when the owner marked the card, the word alone when not; a click turns it
+    /// over. A must card stays in today until it is done (D-484); a card of another day goes to
+    /// today with the mark.
+    private BracketChoice Must(CardFocus focus)
+    {
+        var must = new BracketChoice([Strings.OfficeMust], focus.Must ? 0 : -1, clears: true);
+        must.Picked += at => Change(o => OfficeDay.SetMust(o, _number, at == 0, OfficeActor.Owner));
+        return must;
     }
 
     /// A choice of all values of a property in brackets: «бэклог [сделать] готово».
@@ -418,10 +435,11 @@ sealed class OfficeCardPage : OfficeDocumentPage
         }
     }
 
-    /// «Комментарии 2» and the comments, or the line that says C writes the first one.
+    /// «Комментарии 2» with «C комментарий» at the right and the comments, or the line that says C
+    /// writes the first one.
     private void ShowComments(OfficeCard card)
     {
-        Fill(_commentsHead, DocumentParts.Head(Strings.OfficeCommentsHead, card.Comments.Count.ToString(CultureInfo.InvariantCulture)));
+        Fill(_commentsHead, CommentsHead(card.Comments.Count));
         _comments.Children.Clear();
         if (card.Comments.Count == 0)
         {
@@ -442,6 +460,20 @@ sealed class OfficeCardPage : OfficeDocumentPage
             _comments.Children.Add(by);
             _comments.Children.Add(DocumentParts.Line(comment.Body, "Muted"));
         }
+    }
+
+    private DockPanel CommentsHead(int count)
+    {
+        var head = new DockPanel { LastChildFill = true };
+        if (DocumentKeys.CommentPair(count) is { } pair)
+        {
+            var write = KeysLine.Pair(new KeyAction(pair, WriteComment));
+            DockPanel.SetDock(write, Dock.Right);
+            head.Children.Add(write);
+        }
+
+        head.Children.Add(DocumentParts.Head(Strings.OfficeCommentsHead, count.ToString(CultureInfo.InvariantCulture)));
+        return head;
     }
 
     /// «Готово в 16:20» today, «Готово 6 декабря» on another day.

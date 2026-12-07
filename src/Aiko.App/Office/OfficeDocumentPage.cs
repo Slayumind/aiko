@@ -77,9 +77,11 @@ abstract class OfficeDocumentPage : Grid, IOfficePage
     }
 
     /// A key pressed in the window. A field that takes text keeps its keys; the window keeps Esc.
-    public bool PressKey(Key key, bool repeat, bool typing)
+    /// A letter with Ctrl, Shift or Alt does nothing: Ctrl+S must not ship a release. Ctrl+Del is the
+    /// one pair with a modifier.
+    public bool PressKey(Key key, ModifierKeys modifiers, bool repeat, bool typing)
     {
-        if (typing)
+        if (typing || (modifiers != ModifierKeys.None && !IsCtrlDelete(key, modifiers)))
         {
             return false;
         }
@@ -258,14 +260,18 @@ abstract class OfficeDocumentPage : Grid, IOfficePage
         return bar;
     }
 
-    /// The name of a key as the keys line writes it. Space, D and S are the same keys in a
-    /// Russian layout: в and ы.
+    /// Ctrl+Del takes the current item or criterion out.
+    protected static bool IsCtrlDelete(Key key, ModifierKeys modifiers) => key == Key.Delete && modifiers == ModifierKeys.Control;
+
+    /// The name of a key as the keys line writes it. Keys are places on the keyboard, so D, S and A
+    /// are the same keys in a Russian layout: в, ы and ф.
     private static string? NameOf(Key key) => key switch
     {
         Key.Enter => "Enter",
         Key.Space => "Space",
         Key.D => "D",
         Key.S => "S",
+        Key.A => "A",
         Key.Delete => "Del",
         _ => null,
     };

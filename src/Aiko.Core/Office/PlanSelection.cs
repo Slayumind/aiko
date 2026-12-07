@@ -75,12 +75,22 @@ public static class PlanSelection
     /// What Enter opens: the selected card or release, nothing else.
     public static PlanKey? Openable(PlanPick? pick) => pick?.Kind is PlanPickKind.Card or PlanPickKind.Release ? pick.Item : null;
 
+    /// The deck a new release from the month scale goes to: the selected deck, or the deck of the
+    /// selected release. Null without one, and for the cards without a deck.
+    public static string? DeckOf(PlanPick? pick, PlanBoard month) => pick?.Kind switch
+    {
+        PlanPickKind.Deck => pick.Deck is { Length: > 0 } deck ? deck : null,
+        PlanPickKind.Release => month.Find(pick.Item!)?.Deck is { Length: > 0 } deck ? deck : null,
+        _ => null,
+    };
+
     /// The pairs of the keys line of the Plan: Tab scale, Enter open, Esc clear the selection, /
-    /// search.
-    public static IReadOnlyList<KeyPair> Keys() =>
+    /// search. The month scale adds N new release, or new goal when it goes to an area.
+    public static IReadOnlyList<KeyPair> Keys(PlanScale scale, bool goal = false) =>
     [
         new("Tab", Strings.PlanKeyScale),
         new("Enter", Strings.PlanKeyOpen),
+        .. scale == PlanScale.Month ? [new KeyPair("N", goal ? Strings.KeysNewGoal : Strings.KeysNewRelease)] : Array.Empty<KeyPair>(),
         new("Esc", Strings.PlanKeyClear),
         KeyPairs.Search,
     ];

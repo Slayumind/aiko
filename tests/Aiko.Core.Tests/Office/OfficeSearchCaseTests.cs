@@ -18,10 +18,11 @@ public class OfficeSearchCaseTests
             OfficeRuleCaseTests.ReadOffice(o.GetProperty("office")),
             OfficeRuleCaseTests.ReadArchive(o.GetProperty("archive"))))];
 
-    /// The conversations as the session search gives them for the query: the ones whose name holds it.
+    /// The conversations as the session search gives them for the query: the ones whose name holds
+    /// it, or all of them, the recent ones, without a query.
     private static IReadOnlyList<SearchConversation> Conversations(string query) =>
         [.. Cases.GetProperty("conversations").EnumerateArray()
-            .Where(c => TextMatch.Parts(c.GetProperty("name").GetString()!, query) is not null)
+            .Where(c => TextMatch.OneLine(query).Length == 0 || TextMatch.Parts(c.GetProperty("name").GetString()!, query) is not null)
             .Select(c => new SearchConversation(
                 new SearchHit(
                     c.GetProperty("id").GetString()!,
@@ -112,7 +113,7 @@ public class OfficeSearchCaseTests
     }
 
     [Fact]
-    public void A_group_shows_at_most_its_limit_and_counts_all()
+    public void A_group_shows_at_most_its_limit_among_all_and_every_row_alone()
     {
         var cards = Enumerable.Range(1, SearchFinding.GroupLimit + 5)
             .Select(n => new OfficeCard { Number = n, Title = "Nori " + n, Created = DateTimeOffset.UnixEpoch.AddDays(n) })
@@ -121,9 +122,13 @@ public class OfficeSearchCaseTests
 
         var group = Assert.Single(SearchFinding.Find("nori", [office], []).Groups);
 
-        Assert.Equal(SearchFinding.GroupLimit, group.Items.Count);
+        Assert.Equal(SearchFinding.GroupLimit, group.Rows(alone: false).Count);
+        Assert.Equal(SearchFinding.GroupLimit + 5, group.Rows(alone: true).Count);
         Assert.Equal(SearchFinding.GroupLimit + 5, group.Total);
         Assert.Equal("Nori 105", string.Concat(group.Items[0].Title.Select(p => p.Text)));
+        var found = SearchFinding.Find("nori", [office], []);
+        Assert.Equal(SearchFinding.GroupLimit, SearchMoves.Shown(found, null).Count);
+        Assert.Equal(SearchFinding.GroupLimit + 5, SearchMoves.Shown(found, SearchGroup.Cards).Count);
     }
 
     private static string Name(SearchKey key) => $"{key.Group}:{key.Environment}:{key.Id}";

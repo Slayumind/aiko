@@ -89,7 +89,7 @@ sealed class OfficeSearchView : OfficeView
 
     private void Find()
     {
-        var conversations = _query.Trim().Length == 0 ? [] : Scene.FindConversations(_query);
+        var conversations = Scene.FindConversations(_query);
         _conversations = conversations.GroupBy(found => found.Hit.Id).ToDictionary(group => group.Key, group => group.First());
         var offices = Scene.Stores.Select(store => new SearchOffice(store.Environment.Name, store.Office, store.Archive)).ToList();
         _found = SearchFinding.Find(_query, offices, conversations);
@@ -201,14 +201,15 @@ sealed class OfficeSearchView : OfficeView
         foreach (var group in _found.Groups.Where(group => _only is null || group.Group == _only))
         {
             panel.Children.Add(_look.GroupHead(group, first: panel.Children.Count == 0));
-            foreach (var item in group.Items)
+            var rows = group.Rows(alone: _only is not null);
+            foreach (var item in rows)
             {
                 panel.Children.Add(Row(item));
             }
 
-            if (group.Total > group.Items.Count)
+            if (group.Total > rows.Count)
             {
-                panel.Children.Add(_look.More(group.Total - group.Items.Count));
+                panel.Children.Add(_look.More(group.Total - rows.Count));
             }
         }
 

@@ -57,8 +57,8 @@ public sealed record ReleaseWindowState(int Criteria, int Open, bool Shipped, bo
 /// spec/cases/document-keys.
 public static class DocumentKeys
 {
-    /// "Enter session" … "Esc close". A done card can only go back ("D not done") or go to the
-    /// archive. Done waits for the whole checklist and says how many items are open.
+    /// "Enter session" … "Esc close". A done card goes back ("D not done"); its checklist stays as
+    /// it was done. Done waits for the whole checklist and says how many items are open.
     public static IReadOnlyList<DocumentKey> Card(CardWindowState card)
     {
         if (card.Deleting)
@@ -70,7 +70,6 @@ public static class DocumentKeys
         if (card.Done)
         {
             keys.Add(new(new KeyPair("D", Strings.KeysUndone), DocumentAction.Undone));
-            keys.Add(ArchiveKey);
         }
         else
         {
@@ -80,10 +79,10 @@ public static class DocumentKeys
             }
 
             keys.Add(new(Waiting("D", Strings.KeysDone, card.Open), DocumentAction.Done));
-            keys.Add(ArchiveKey);
-            keys.Add(new(KeyPairs.Delete, DocumentAction.Delete));
         }
 
+        keys.Add(ArchiveKey);
+        keys.Add(new(KeyPairs.Delete, DocumentAction.Delete));
         keys.Add(CloseKey);
         return keys;
     }
@@ -113,6 +112,10 @@ public static class DocumentKeys
         keys.Add(CloseKey);
         return keys;
     }
+
+    /// "C comment" at the head of the comments once there are some; before, the empty list says C
+    /// itself. The keys line has no room for it in a window of 640.
+    public static KeyPair? CommentPair(int comments) => comments > 0 ? new KeyPair("C", Strings.KeysComment) : null;
 
     /// The action of a key pressed in the window: "Enter", "Space", "D", "S", "A", "Del" or "Esc". A
     /// held pair answers to its key too ("Enter 2s"). Null when the line has no open pair for it.

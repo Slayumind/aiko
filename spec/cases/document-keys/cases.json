@@ -1,5 +1,5 @@
 {
-  "about": "The keys line of the card and release windows (mock-cw2, mock-rw2, D-553). card and release: a state of the window and the pairs of its keys line in each language, each pair as [key, verb, tone], and the action of each pair. press: a key pressed in a window and the action it does, null when the line has no open pair for it (a closed pair waits). strip: the words of the red strip before a release or a goal goes, {0} for its name. session: the line of a linked session after so many minutes.",
+  "about": "The keys line of the card and release windows (mock-cw2, mock-rw2, D-553). card and release: a state of the window and the pairs of its keys line in each language, each pair as [key, verb, tone], and the action of each pair. press: a key pressed in a window and the action it does, null when the line has no open pair for it (a closed pair waits). comment: the pair at the head of the comments for so many comments, null for none. strip: the words of the red strip before a release or a goal goes, {0} for its name. session: the line of a linked session after so many minutes.",
   "card": [
     {
       "name": "before the start: done waits for four items",
@@ -30,11 +30,11 @@
       "actions": ["Session", "Done", "Archive", "Delete", "Close"]
     },
     {
-      "name": "done: it can only go back or to the archive",
+      "name": "done: it goes back, to the archive or away; its checklist stays as it was done",
       "state": { "items": 4, "open": 0, "done": true, "session": false, "deleting": false },
-      "ru": [["Enter", "сессия", "Normal"], ["D", "не готово", "Normal"], ["A", "в архив", "Normal"], ["Esc", "закрыть", "Normal"]],
-      "en": [["Enter", "session", "Normal"], ["D", "not done", "Normal"], ["A", "archive", "Normal"], ["Esc", "close", "Normal"]],
-      "actions": ["Session", "Undone", "Archive", "Close"]
+      "ru": [["Enter", "сессия", "Normal"], ["D", "не готово", "Normal"], ["A", "в архив", "Normal"], ["Del", "удалить", "Danger"], ["Esc", "закрыть", "Normal"]],
+      "en": [["Enter", "session", "Normal"], ["D", "not done", "Normal"], ["A", "archive", "Normal"], ["Del", "delete", "Danger"], ["Esc", "close", "Normal"]],
+      "actions": ["Session", "Undone", "Archive", "Delete", "Close"]
     },
     {
       "name": "the strip asks",
@@ -85,13 +85,18 @@
     { "card": { "items": 4, "open": 4, "done": false, "session": false, "deleting": false }, "key": "D", "action": null },
     { "card": { "items": 4, "open": 0, "done": false, "session": false, "deleting": false }, "key": "D", "action": "Done" },
     { "card": { "items": 4, "open": 0, "done": true, "session": false, "deleting": false }, "key": "D", "action": "Undone" },
-    { "card": { "items": 4, "open": 0, "done": true, "session": false, "deleting": false }, "key": "Del", "action": null },
+    { "card": { "items": 4, "open": 0, "done": true, "session": false, "deleting": false }, "key": "Del", "action": "Delete" },
+    { "card": { "items": 4, "open": 0, "done": true, "session": false, "deleting": false }, "key": "Space", "action": null },
     { "card": { "items": 4, "open": 4, "done": false, "session": false, "deleting": false }, "key": "Space", "action": "Tick" },
     { "card": { "items": 4, "open": 4, "done": false, "session": false, "deleting": true }, "key": "Enter", "action": "DeleteForever" },
     { "card": { "items": 4, "open": 4, "done": false, "session": false, "deleting": true }, "key": "Esc", "action": "Cancel" },
     { "card": { "items": 4, "open": 4, "done": false, "session": false, "deleting": true }, "key": "Space", "action": null },
     { "card": { "items": 4, "open": 4, "done": false, "session": false, "deleting": false }, "key": "S", "action": null },
     { "card": { "items": 4, "open": 0, "done": true, "session": false, "deleting": false }, "key": "A", "action": "Archive" }
+  ],
+  "comment": [
+    { "comments": 0, "ru": null, "en": null },
+    { "comments": 2, "ru": ["C", "комментарий"], "en": ["C", "comment"] }
   ],
   "strip": [
     { "criteria": 4, "cards": 3, "goal": false, "ru": "Релиз {0} и его 4 критерия вернуть будет нельзя. 3 карточки останутся в колоде без релиза.", "en": "Release {0} and its 4 criteria can't be brought back. 3 cards stay in the deck without a release." },

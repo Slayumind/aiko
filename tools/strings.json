@@ -4202,20 +4202,6 @@
     ]
   ],
   [
-    "OfficeMustOn",
-    [
-      "Mark as must",
-      "Отметить «обязательно»"
-    ]
-  ],
-  [
-    "OfficeMustOff",
-    [
-      "Take off must",
-      "Снять «обязательно»"
-    ]
-  ],
-  [
     "OfficeFocusEmpty",
     [
       "Empty.",
@@ -6547,10 +6533,10 @@
     ]
   ],
   [
-    "SearchInArchive",
+    "SearchRecent",
     [
-      "{0} in the archive",
-      "в архиве {0}"
+      "{0} recent and archived",
+      "недавние и архив {0}"
     ]
   ],
   [
@@ -6817,6 +6803,27 @@
     [
       "“{0}”",
       "«{0}»"
+    ]
+  ],
+  [
+    "KeysNewRelease",
+    [
+      "new release",
+      "новый релиз"
+    ]
+  ],
+  [
+    "KeysNewGoal",
+    [
+      "new goal",
+      "новая цель"
+    ]
+  ],
+  [
+    "KeysComment",
+    [
+      "comment",
+      "комментарий"
     ]
   ]
 ]

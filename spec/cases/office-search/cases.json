@@ -1,5 +1,5 @@
 {
-  "comment": "The search of the title bar (D-555): what it finds in the Offices and archives of two environments and in the conversations the session search found, and how the person moves on it. offices are as office.json writes them, with archive as the cards of archive.json (a card without created or title gets a fixed one). conversations are the hits of SessionSearch in its order, with the sign of the session (null: read). finds: for a query, the groups in order, each with its rows as group:environment:id and its total, and for some rows the title with the matches in [brackets], the sign, the count and the date at the right (when). nextFilter: the filter after Tab for the query \"nori\" ([from, to], null for all). step: the row the arrows go to among the rows of \"nori\" ([from, by, to]). esc: what Esc does ([asking, pick, query, answer]). keys: the keys of the keys line (the first word of a held key) for a selected row of a group, or none, and while the red strip asks.",
+  "comment": "The search of the title bar (D-555): what it finds in the Offices and archives of two environments and in the conversations the session search found, and how the person moves on it. offices are as office.json writes them, with archive as the cards of archive.json (a card without created or title gets a fixed one). conversations are the hits of SessionSearch in its order, with the sign of the session (null: read). finds: for a query, the groups in order, each with its rows as group:environment:id and its total, a card matches by the name of its deck too, and a blank query lists the recent conversations and the archive; and for some rows the title with the matches in [brackets], the sign, the count and the date at the right (when). nextFilter: the filter after Tab for the query \"nori\" ([from, to], null for all). step: the row the arrows go to among the rows of \"nori\" ([from, by, to]). esc: what Esc does ([asking, pick, query, answer]). keys: the keys of the keys line (the first word of a held key) for a selected row of a group, or none, and while the red strip asks.",
   "offices": [
     {
       "environment": "Aiko",
@@ -77,6 +77,21 @@
     },
     {
       "query": "  ",
+      "groups": [
+        ["Conversations", ["Conversations:Work:c1"], 1],
+        ["Archive", ["Archive:Work:390", "Archive:Work:394"], 2]
+      ],
+      "rows": {}
+    },
+    {
+      "query": "platform",
+      "groups": [
+        ["Cards", ["Cards:Aiko:2", "Cards:Aiko:3", "Cards:Aiko:1"], 3]
+      ],
+      "rows": {}
+    },
+    {
+      "query": "market",
       "groups": [
         ["Archive", ["Archive:Work:390", "Archive:Work:394"], 2]
       ],

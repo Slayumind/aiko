@@ -87,19 +87,24 @@ public enum DocumentKeys {
         var keys = [sessionKey(card.inSession)]
         if card.done {
             keys.append(DocumentKey(KeyPair("D", Strings.keysUndone), .undone))
-            keys.append(archiveKey)
         } else {
             if card.items > 0 {
                 keys.append(DocumentKey(KeyPair("Space", Strings.keysItem), .tick))
             }
 
             keys.append(DocumentKey(waiting("D", Strings.keysDone, card.open), .done))
-            keys.append(archiveKey)
-            keys.append(DocumentKey(KeyPairs.delete, .delete))
         }
 
+        keys.append(archiveKey)
+        keys.append(DocumentKey(KeyPairs.delete, .delete))
         keys.append(closeKey)
         return keys
+    }
+
+    /// "C comment" at the head of the comments once there are some; before, the empty list says C
+    /// itself. The keys line has no room for it in a window of 640. The twin of CommentPair.
+    public static func commentPair(_ comments: Int) -> KeyPair? {
+        comments > 0 ? KeyPair("C", Strings.keysComment) : nil
     }
 
     /// "Enter session" … "Esc close". Ship waits for every criterion (D-515); a shipped release

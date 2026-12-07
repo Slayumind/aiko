@@ -114,6 +114,8 @@ sealed class OfficePlanView : OfficeView
         DockPanel.SetDock(heads, Dock.Top);
         stage.Children.Add(heads);
         _scroll.Content = Columns(board);
+        // The scroll keeps its offset from one drawing to the next: it leaves the stage drawn before.
+        (_scroll.Parent as Panel)?.Children.Remove(_scroll);
         stage.Children.Add(_scroll);
         stage.MouseLeftButtonUp += (_, e) =>
         {
@@ -125,7 +127,7 @@ sealed class OfficePlanView : OfficeView
         };
         _split.Stage = stage;
         _split.Panel = new PlanPanel(_look, Scene.Stores, names, pick => Select(pick)).Show(board, _day, _pick, OfficeStore.Today);
-        _keys.Show([.. PlanSelection.Keys().Select(pair => new KeyAction(pair, KeyRun(pair.Key)))]);
+        _keys.Show([.. PlanSelection.Keys(_scale, NewReleaseDeck() is { } deck && _look.Deck(deck)?.Kind == DeckKind.Area).Select(pair => new KeyAction(pair, KeyRun(pair.Key)))]);
         _scroll.ScrollToVerticalOffset(offset);
     }
 
@@ -371,9 +373,28 @@ sealed class OfficePlanView : OfficeView
     {
         "Tab" => () => Rescale(_scale == PlanScale.Day ? PlanScale.Month : PlanScale.Day),
         "Enter" => OpenSelected,
+        "N" => NewRelease,
         "Esc" => () => Select(null),
         _ => () => Scene.Go(new OfficePlace(OfficePage.Search)),
     };
+
+    /// The deck a new release goes to: the selected deck, or the deck of the selected release.
+    private string? NewReleaseDeck() => _scale == PlanScale.Month ? PlanSelection.DeckOf(_pick, _month) : null;
+
+    /// N in the month scale: the window of a new release, in the selected deck and its environment, or
+    /// with the deck to choose in the first environment.
+    private void NewRelease()
+    {
+        if (_scale != PlanScale.Month)
+        {
+            return;
+        }
+
+        var deck = NewReleaseDeck();
+        var store = _pick?.Item is { } item ? Scene.StoreOf(item.Environment)
+            : Scene.Stores.FirstOrDefault(s => deck is not null && s.Office.FindDeck(deck) is not null) ?? Scene.Stores[0];
+        Scene.NewRelease(store, deck);
+    }
 
     private void OpenSelected()
     {
@@ -393,8 +414,8 @@ sealed class OfficePlanView : OfficeView
         }
     }
 
-    /// Tab changes the scale, Enter opens the selected, Esc clears the selection; with nothing
-    /// selected Esc goes on to the window, which goes back a screen.
+    /// Tab changes the scale, Enter opens the selected, N in the month scale opens a new release, Esc
+    /// clears the selection; with nothing selected Esc goes on to the window, which goes back a screen.
     private void OnKey(object sender, KeyEventArgs e)
     {
         if (e.Handled || e.OriginalSource is TextBox)
@@ -406,6 +427,10 @@ sealed class OfficePlanView : OfficeView
         {
             case Key.Tab when Keyboard.Modifiers == ModifierKeys.None:
                 KeyRun("Tab")();
+                e.Handled = true;
+                break;
+            case Key.N when Keyboard.Modifiers == ModifierKeys.None && _scale == PlanScale.Month:
+                NewRelease();
                 e.Handled = true;
                 break;
             case Key.Enter when _pick is not null:

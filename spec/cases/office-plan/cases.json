@@ -1,5 +1,5 @@
 {
-  "comment": "The Plan (D-549, D-551): the boards of the day and the month scale of two Offices, the selection and the moves. offices are as office.json writes them (a card without created or title gets a fixed one). A board names its deck order (the biggest deck first, a tie in the order the decks first come, the cards without a deck, \"\", last) and per column its rows as environment:number grouped by deck, its count, done, norm (null without one), over, and its bar as [group or null for a free place, width, step]. A release from a month that is over stands in this month, a shipped one is not there. lit: which rows stay bright for a selection (pick: card:env:n, release:env:n, deck:CODE, column:i, or null). rescale: the selection after the day scale turns to the month. before: where a row of an environment lands when let go above a row of a column of the day board. moves: a drag into a column, and what the card or release has then.",
+  "comment": "The Plan (D-549, D-551): the boards of the day and the month scale of two Offices, the selection and the moves. offices are as office.json writes them (a card without created or title gets a fixed one). A board names its deck order (the biggest deck first, a tie in the order the decks first come, the cards without a deck, \"\", last) and per column its rows as environment:number grouped by deck, its count, done, norm (null without one), over, and its bar as [group or null for a free place, width, step]. A release from a month that is over stands in this month, a shipped one is not there. must: the rows of cards marked must and not done. lit: which rows stay bright for a selection (pick: card:env:n, release:env:n, deck:CODE, column:i, or null). newIn: the deck a new release from the month scale goes to for a selection (null: chosen in its window). rescale: the selection after the day scale turns to the month. before: where a row of an environment lands when let go above a row of a column of the day board. moves: a drag into a column, and what the card or release has then.",
   "today": "2026-12-07",
   "offices": [
     {
@@ -11,8 +11,8 @@
           { "code": "ADMIN", "name": "Family", "kind": "Area" }
         ],
         "cards": [
-          { "number": 1, "deck": "SL", "status": "Done", "release": 10, "description": "- [x] one\n- [x] two", "focus": { "list": "Today", "order": 1 } },
-          { "number": 2, "deck": "SL", "status": "Todo", "release": 10, "focus": { "list": "Today", "order": 0 } },
+          { "number": 1, "deck": "SL", "status": "Done", "release": 10, "description": "- [x] one\n- [x] two", "focus": { "list": "Today", "order": 1, "must": true } },
+          { "number": 2, "deck": "SL", "status": "Todo", "release": 10, "focus": { "list": "Today", "order": 0, "must": true } },
           { "number": 3, "status": "Todo", "focus": { "list": "Today", "order": 2 } },
           { "number": 4, "deck": "ADMIN", "status": "Todo", "release": 11, "focus": { "list": "Week", "order": 0 } },
           { "number": 5, "deck": "SL", "status": "Todo", "blocks": [2] }
@@ -49,6 +49,7 @@
     "loads": [["Aiko", 3, 3], ["Work", 1, 2]],
     "deckLines": [["SL", 2, 2], ["GPA", 1, 2], ["ADMIN", 0, 1], ["", 1, 1]],
     "signs": { "Aiko:1": "Done", "Aiko:2": "Blocked", "Aiko:3": "Open" },
+    "must": ["Aiko:2"],
     "columns": [
       { "rows": ["Aiko:2", "Aiko:1", "Work:1", "Aiko:3"], "count": 4, "done": 1, "norm": 5, "over": false, "bar": [["SL", 1, 0], ["SL", 1, 4], ["GPA", 1, 0], ["", 1, 0], [null, 1, 0]] },
       { "rows": ["Work:2"], "count": 1, "done": 0, "norm": 5, "over": false, "bar": [["GPA", 1, 0], [null, 1, 0], [null, 1, 0], [null, 1, 0], [null, 1, 0]] },
@@ -77,6 +78,13 @@
     { "scale": "Month", "pick": "release:Work:1", "rows": ["Work:1"] },
     { "scale": "Month", "pick": "deck:ADMIN", "rows": ["Aiko:11"] },
     { "scale": "Month", "pick": "card:Aiko:1", "rows": [] }
+  ],
+  "newIn": [
+    ["release:Aiko:10", "SL"],
+    ["release:Work:1", "GPA"],
+    ["deck:ADMIN", "ADMIN"],
+    ["column:0", null],
+    [null, null]
   ],
   "rescale": [
     ["card:Aiko:1", "release:Aiko:10"],

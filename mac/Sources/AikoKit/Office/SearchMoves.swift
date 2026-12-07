@@ -35,9 +35,9 @@ public enum SearchMoves {
         return only
     }
 
-    /// The rows on the screen for the filter, in their order.
+    /// The rows on the screen for the filter, in their order: all of a group kept alone.
     public static func shown(_ found: SearchFound, _ only: SearchGroup?) -> [SearchItem] {
-        found.groups.filter { only == nil || $0.group == only }.flatMap(\.items)
+        found.groups.filter { only == nil || $0.group == only }.flatMap { $0.rows(alone: only != nil) }
     }
 
     /// The row the arrows go to: down from none is the first, up from none the last; the ends wrap.

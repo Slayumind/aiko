@@ -44,6 +44,9 @@ public struct PlanRow: Sendable, Equatable {
     public let goal: Bool
     public let release: PlanKey?
 
+    /// A card the owner marked «обязательно» for today that is not done yet (D-484).
+    public var must = false
+
     public var done: Bool { sign == .done }
 }
 
@@ -233,7 +236,8 @@ public enum OfficePlan {
                     ticked: checklist.filter(\.done).count,
                     total: checklist.count,
                     goal: false,
-                    release: release)
+                    release: release,
+                    must: card.focus?.must == true && card.status != .done)
             }
         }
     }

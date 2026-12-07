@@ -49,7 +49,7 @@ sealed class SearchLook(PlanLook plan)
             return line;
         }
 
-        var words = string.Format(CultureInfo.CurrentCulture, found.Empty ? Strings.SearchInArchive : Strings.SearchFound, found.Count);
+        var words = string.Format(CultureInfo.CurrentCulture, found.Empty ? Strings.SearchRecent : Strings.SearchFound, found.Count);
         var count = PlanLook.Body(both ? words + " · " + Strings.PlanBothEnvironments : words, "QuietText");
         count.Margin = new Thickness(14, 0, 0, 0);
         line.Children.Add(count);

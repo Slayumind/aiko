@@ -1100,7 +1100,8 @@
     { "running": 0, "office": true, "dashboard": true },
     { "running": 2, "office": true, "dashboard": false },
     { "running": 0, "office": false, "dashboard": false },
-    { "running": 1, "office": false, "dashboard": false }
+    { "running": 1, "office": false, "dashboard": false },
+    { "running": 0, "office": true, "asked": true, "dashboard": false }
   ],
   "signs": [
     ["working", false, "Working"],

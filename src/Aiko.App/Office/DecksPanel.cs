@@ -16,8 +16,8 @@ sealed class DecksPanel(PlanLook look)
     private const double Top = 18;
 
     /// The register: the summary of all decks, or the selected deck.
-    public FrameworkElement Register(DecksRegister register, string? picked, bool both) =>
-        Stack(register.Find(picked ?? "") is { } line ? Deck(line) : Summary(register, both));
+    public FrameworkElement Register(DecksRegister register, DeckId? picked, bool both) =>
+        Stack(register.Find(picked) is { } line ? Deck(line) : Summary(register, both));
 
     /// A deck: its description and releases, or the selected release or card.
     public FrameworkElement Deck(DeckBoard board, DeckPick? pick, Action<DeckPick> select) => Stack(pick?.Kind switch

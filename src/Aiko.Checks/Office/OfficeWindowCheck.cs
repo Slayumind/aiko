@@ -354,7 +354,15 @@ static class OfficeWindowCheck
             return;
         }
 
-        page.PressKey(Key.S, repeat: false, typing: false);
+        // Ctrl+S is not S: a letter with a modifier does nothing.
+        page.PressKey(Key.S, ModifierKeys.Control, repeat: false, typing: false);
+        await Task.Delay(300);
+        if (scene.Stores[0].Office.FindRelease(number) is { Shipped: true })
+        {
+            problems.Add("Ctrl+S shipped the release");
+        }
+
+        page.PressKey(Key.S, ModifierKeys.None, repeat: false, typing: false);
         await Task.Delay(800);
         var shipped = scene.Stores[0].Office.FindRelease(number) is { Shipped: true };
         Say($"ship: shipped {shipped}, {Opened().Count} windows open");

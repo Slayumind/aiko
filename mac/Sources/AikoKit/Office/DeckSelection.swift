@@ -59,8 +59,8 @@ public enum DeckSelection {
     }
 
     /// Whether a deck of the register stays bright: always without a selection.
-    public static func lit(_ deck: String?, _ line: DeckLine) -> Bool {
-        deck == nil || line.deck.code == deck
+    public static func lit(_ deck: DeckId?, _ line: DeckLine) -> Bool {
+        deck == nil || line.id == deck
     }
 
     /// Whether a card of a deck stays bright: the selected card, or every card of the selected
@@ -93,12 +93,13 @@ public enum DeckSelection {
             + [KeyPairs.search]
     }
 
-    /// The keys line of a deck: Enter open, N new card, E edit the deck, Esc clear or back to the
-    /// decks, / search.
-    public static func deckKeys(selected: Bool) -> [KeyPair] {
+    /// The keys line of a deck: Enter open, N new card, R new release (new goal in an area), E edit
+    /// the deck, Esc clear or back to the decks, / search.
+    public static func deckKeys(selected: Bool, area: Bool = false) -> [KeyPair] {
         [
             KeyPair("Enter", Strings.planKeyOpen),
             KeyPair("N", Strings.deckKeyNewCard),
+            KeyPair("R", area ? Strings.keysNewGoal : Strings.keysNewRelease),
             KeyPair("E", Strings.deckKeyEdit),
             KeyPair("Esc", selected ? Strings.planKeyClear : Strings.deckKeyBack),
             KeyPairs.search,

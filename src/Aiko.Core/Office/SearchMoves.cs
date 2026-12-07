@@ -37,9 +37,9 @@ public static class SearchMoves
     public static SearchGroup? Filter(SearchFound found, SearchGroup? only) =>
         only is { } group && found.CountOf(group) > 0 ? only : null;
 
-    /// The rows on the screen for the filter, in their order.
+    /// The rows on the screen for the filter, in their order: all of a group kept alone.
     public static IReadOnlyList<SearchItem> Shown(SearchFound found, SearchGroup? only) =>
-        [.. found.Groups.Where(group => only is null || group.Group == only).SelectMany(group => group.Items)];
+        [.. found.Groups.Where(group => only is null || group.Group == only).SelectMany(group => group.Rows(alone: only is not null))];
 
     /// The row the arrows go to: down from none is the first, up from none the last; the ends wrap.
     public static SearchKey? Step(IReadOnlyList<SearchItem> shown, SearchKey? current, int by)
