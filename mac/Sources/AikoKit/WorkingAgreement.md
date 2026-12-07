@@ -56,6 +56,14 @@ The plan of work lives in the Office (office skill): cards with checklists, rele
 criteria. There are no PLAN.md, ROADMAP.md or TODO files in any project. Plans that colleagues must
 see go to the team's wiki.
 
+## Finding a project
+
+- A service or a product is found by what its repository says, not by the name of its folder: the
+  `git remote` URL, the README and AGENTS.md. A folder named project-service may hold the product
+  the user calls Clocks.
+- Search the folders the environment knows (the decks of the Office, the bound folders) before you
+  say a project is not there, and before you invent a way around it.
+
 ## The work cycle
 
 A release or a big feature goes through eight stages. The work-cycle skill has the details; reports
