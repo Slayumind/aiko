@@ -682,7 +682,6 @@ public static class Strings
             ["OfficeNewCard"] = ("New card", "Новая карточка"),
             ["OfficeTypeTask"] = ("task", "задача"),
             ["OfficeBlockedMark"] = ("waits for a blocker", "ждёт блокер"),
-            ["OfficeInSession"] = ("now in the session «{0}»", "сейчас в сессии «{0}»"),
             ["OfficeDoneRefused"] = ("Done needs the whole checklist closed. {0} left: tick them or delete them.", "Готово — когда закрыт весь чек-лист. Осталось пунктов: {0}. Отметь их или удали."),
             ["OfficeBusy"] = ("The Office files are busy right now. Nothing changed, try again.", "Файлы Офиса сейчас заняты. Ничего не изменилось — попробуй ещё раз."),
             ["OfficeGone"] = ("This is not in the Office any more. An agent may have moved or deleted it.", "Этого уже нет в Офисе. Похоже, его перенёс или удалил агент."),
@@ -2956,9 +2955,6 @@ public static class Strings
 
     /// waits for a blocker
     public static string OfficeBlockedMark => Get("OfficeBlockedMark");
-
-    /// now in the session «{0}»
-    public static string OfficeInSession => Get("OfficeInSession");
 
     /// Done needs the whole checklist closed. {0} left: tick them or delete them.
     public static string OfficeDoneRefused => Get("OfficeDoneRefused");
