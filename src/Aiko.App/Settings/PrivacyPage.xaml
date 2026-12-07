@@ -92,15 +92,16 @@
     <TextBlock Text="{x:Static core:Strings.NeverSentWhat}" Style="{StaticResource RowHint}" TextWrapping="Wrap" Margin="0,0,56,0" />
     <TextBlock Text="{x:Static core:Strings.StatsKeptFor}" Style="{StaticResource RowHint}" Margin="0,8,0,0" />
 
-    <WrapPanel Margin="0,22,0,0">
-      <Button x:Name="ResetId" Content="{x:Static core:Strings.ResetInstallId}" Style="{StaticResource SmallButton}"
-              Click="OnResetId" Margin="0,0,8,0" />
-      <Button Content="{x:Static core:Strings.OpenPrivacyDoc}" Style="{StaticResource SmallButton}"
-              Click="OnOpenPrivacyDoc" Margin="0,0,10,0" />
-      <TextBlock x:Name="ResetLine" Text="{x:Static core:Strings.ResetInstallIdDone}" Style="{StaticResource RowHint}"
-                 VerticalAlignment="Center" Visibility="Collapsed" local:Motion.Appear="True" />
-    </WrapPanel>
-    <TextBlock Text="{x:Static core:Strings.ResetInstallIdWhat}" Style="{StaticResource RowHint}"
-               TextWrapping="Wrap" Margin="0,8,56,0" />
+    <Grid Margin="0,22,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <TextBlock Text="{x:Static core:Strings.ResetInstallIdWhat}" Style="{StaticResource RowHint}"
+                 TextWrapping="Wrap" VerticalAlignment="Top" Margin="0,0,16,0" />
+      <ContentControl x:Name="Pairs" Grid.Column="1" VerticalAlignment="Top" Focusable="False" />
+    </Grid>
+    <TextBlock x:Name="ResetLine" Text="{x:Static core:Strings.ResetInstallIdDone}" Style="{StaticResource RowHint}"
+               Margin="0,8,0,0" Visibility="Collapsed" local:Motion.Appear="True" />
   </StackPanel>
 </UserControl>

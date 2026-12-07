@@ -3,13 +3,16 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using Aiko.Core;
+using Aiko.Core.Series;
 using Aiko.Core.Terminal;
 
 namespace Aiko.App;
 
 /// The settings of the terminal: the zoom, the notices, voice input, who recognises it, the model and the key (D-313, D-315, D-396).
-public partial class TerminalPage : UserControl
+public partial class TerminalPage : UserControl, IKeyedPage
 {
+    private static readonly AikoLanguage[] SpeechLanguages = [AikoLanguage.System, AikoLanguage.Russian, AikoLanguage.English];
+
     private static readonly long TotalMegabytes = VoiceModel.Megabytes(VoiceModel.Bytes);
 
     private AppSettings _settings = SettingsStore.Load();
@@ -18,10 +21,22 @@ public partial class TerminalPage : UserControl
     private bool _filling;
     private bool _failed;
 
+    private readonly SettingsQuestion _removeModel;
+    private readonly SettingsQuestion _removeKey;
+
     public TerminalPage()
     {
         InitializeComponent();
-        BuildNotices();
+        _removeModel = new SettingsQuestion(Keys, Strings.SettingsKeyRemoveModel, Strings.SettingsModelAsk, TotalMegabytes.ToString(System.Globalization.CultureInfo.CurrentCulture));
+        _removeModel.Confirmed += () =>
+        {
+            ModelDownload.Remove();
+            ShowModel();
+        };
+        ModelQuestionHost.Content = _removeModel;
+        _removeKey = new SettingsQuestion(Keys, Strings.SettingsKeyRemoveKey, Strings.SettingsKeyAsk);
+        _removeKey.Confirmed += RemoveKey;
+        KeyQuestionHost.Content = _removeKey;
         Fill();
         Track.SizeChanged += (_, _) => ShowModel();
 
@@ -38,6 +53,8 @@ public partial class TerminalPage : UserControl
         };
     }
 
+    public PageKeys Keys { get; } = new();
+
     /// Raised after a change was saved, so the navigation can redraw its line under the item.
     public event Action? Saved;
 
@@ -48,11 +65,9 @@ public partial class TerminalPage : UserControl
         var engine = SettingsScene.VoiceEngine ?? _settings.VoiceEngine;
         Local.IsChecked = engine == VoiceEngine.Local;
         Cloud.IsChecked = engine == VoiceEngine.OpenAI;
-        SpeechSystem.IsChecked = _settings.VoiceLanguage == AikoLanguage.System;
-        SpeechRussian.IsChecked = _settings.VoiceLanguage == AikoLanguage.Russian;
-        SpeechEnglish.IsChecked = _settings.VoiceLanguage == AikoLanguage.English;
+        FillSpeech();
         FillZoom();
-        _sound.IsChecked = _settings.NotifySound;
+        Sound.IsChecked = _settings.NotifySound;
         _filling = false;
 
         ShowModel();
@@ -61,54 +76,29 @@ public partial class TerminalPage : UserControl
 
     // ---- the notices ----
 
-    private readonly ToggleButton _sound = new();
-
-    /// The one switch of the notices: the sound of a question, with its mark (D-396, D-409).
-    private void BuildNotices() => SoundRow.Children.Add(NoticeRow(Marks.Fit(Marks.Sound()), Strings.NotifySound, _sound));
-
-    private Border NoticeRow(FrameworkElement mark, string text, ToggleButton toggle)
-    {
-        toggle.Style = (Style)FindResource("Switch");
-        toggle.VerticalAlignment = VerticalAlignment.Center;
-        toggle.Checked += OnNotifyChanged;
-        toggle.Unchecked += OnNotifyChanged;
-
-        mark.Margin = new Thickness(0, 0, 10, 0);
-        var words = new TextBlock { Text = text, Style = (Style)FindResource("RowName"), TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) };
-        var grid = new Grid { Margin = new Thickness(12, 10, 12, 10) };
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        Grid.SetColumn(words, 1);
-        Grid.SetColumn(toggle, 2);
-        grid.Children.Add(mark);
-        grid.Children.Add(words);
-        grid.Children.Add(toggle);
-        return new Border { Child = grid };
-    }
-
     private void OnNotifyChanged(object sender, RoutedEventArgs e)
     {
-        Save(settings => settings with { NotifySound = _sound.IsChecked == true });
+        Save(settings => settings with { NotifySound = Sound.IsChecked == true });
     }
 
-    /// One segment per step of WindowZoom, in the order of the steps.
+    /// One word per step of WindowZoom, in the order of the steps, the chosen one in brackets.
     private void FillZoom()
     {
-        ZoomSteps.Children.Clear();
-        var chosen = WindowZoom.Read(_settings.WindowZoom);
-        foreach (var step in WindowZoom.Steps)
-        {
-            var segment = new RadioButton
-            {
-                Style = (Style)FindResource("Segment"),
-                GroupName = "WindowZoom",
-                Content = string.Format(System.Globalization.CultureInfo.CurrentCulture, Strings.ZoomStep, step),
-                IsChecked = step == chosen,
-            };
-            segment.Checked += (_, _) => Save(settings => settings with { WindowZoom = step });
-            ZoomSteps.Children.Add(segment);
-        }
+        var steps = WindowZoom.Steps.ToList();
+        var words = steps.Select(step => string.Format(System.Globalization.CultureInfo.CurrentCulture, Strings.ZoomStep, step)).ToList();
+        var choice = new BracketChoice(words, steps.IndexOf(WindowZoom.Read(_settings.WindowZoom)));
+        choice.Picked += at => Save(settings => settings with { WindowZoom = steps[at] });
+        ZoomSteps.Content = choice;
+    }
+
+    /// The language Whisper hears, as words in brackets.
+    private void FillSpeech()
+    {
+        var choice = new BracketChoice(
+            [Strings.LanguageSystem, Strings.LanguageRussian, Strings.LanguageEnglish],
+            Math.Max(0, Array.IndexOf(SpeechLanguages, _settings.VoiceLanguage)));
+        choice.Picked += at => Save(settings => settings with { VoiceLanguage = SpeechLanguages[at] });
+        SpeechChoice.Content = choice;
     }
 
     /// The change goes to what the file holds now, not to the copy the page read when it opened:
@@ -123,14 +113,6 @@ public partial class TerminalPage : UserControl
         _settings = SettingsStore.Change(change);
         Saved?.Invoke();
     }
-
-    private void OnSpeechChanged(object sender, RoutedEventArgs e) =>
-        Save(settings => settings with
-        {
-            VoiceLanguage = SpeechRussian.IsChecked == true ? AikoLanguage.Russian
-                : SpeechEnglish.IsChecked == true ? AikoLanguage.English
-                : AikoLanguage.System,
-        });
 
     /// Turning voice on with the computer chosen starts the download: that is the first time
     /// voice is turned on (D-313), and the size was on the page before the tick.
@@ -163,7 +145,8 @@ public partial class TerminalPage : UserControl
         ShowModel();
     }
 
-    private void OnModelAction(object sender, RoutedEventArgs e)
+    /// Stops a download or starts one; a model that is here goes only after its question.
+    private void ModelAction()
     {
         if (ModelDownload.Running)
         {
@@ -171,7 +154,8 @@ public partial class TerminalPage : UserControl
         }
         else if (ModelDownload.ModelBytes == VoiceModel.Bytes)
         {
-            ModelDownload.Remove();
+            _removeModel.Ask();
+            return;
         }
         else
         {
@@ -207,7 +191,7 @@ public partial class TerminalPage : UserControl
             : _failed ? Strings.VoiceModelFailed
             : ModelDownload.Done > 0 ? string.Format(Strings.VoiceModelStopped, done, TotalMegabytes)
             : string.Format(Strings.VoiceModelWillDownload, TotalMegabytes);
-        ModelAction.Content = running ? Strings.VoiceDownloadStop : ready ? Strings.VoiceModelRemove : Strings.VoiceDownloadGo;
+        ModelPair.Content = Keys.Pair(SettingsKeys.Model(running, ready), Key.M, ModelAction);
     }
 
     // ---- the key ----
@@ -219,25 +203,28 @@ public partial class TerminalPage : UserControl
         KeyMask.Text = stored is null ? "" : VoiceModel.MaskKey(stored);
         KeyMask.Visibility = stored is null ? Visibility.Collapsed : Visibility.Visible;
         KeyBox.Visibility = stored is null ? Visibility.Visible : Visibility.Collapsed;
-        KeyAction.Content = stored is null ? Strings.Save : Strings.VoiceKeyRemove;
+        KeyPairHost.Content = Keys.Pair(SettingsKeys.OpenAiKey(stored is not null), Key.K, KeyAction);
     }
 
     private void OnKeyBoxKey(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.Enter)
         {
-            OnKeyAction(sender, e);
+            KeyAction();
         }
     }
 
-    private void OnKeyAction(object sender, RoutedEventArgs e)
+    /// Saves the key typed in the field; a stored key goes only after its question.
+    private void KeyAction()
     {
         KeyProblem.Visibility = Visibility.Collapsed;
         if (VoiceKey.Stored)
         {
-            VoiceKey.Remove();
+            _removeKey.Ask();
+            return;
         }
-        else if (VoiceModel.CleanKey(KeyBox.Password) is not { } key)
+
+        if (VoiceModel.CleanKey(KeyBox.Password) is not { } key)
         {
             Problem(Strings.VoiceKeyBad);
         }
@@ -247,6 +234,13 @@ public partial class TerminalPage : UserControl
         }
 
         KeyBox.Clear();
+        ShowKey();
+        Saved?.Invoke();
+    }
+
+    private void RemoveKey()
+    {
+        VoiceKey.Remove();
         ShowKey();
         Saved?.Invoke();
     }

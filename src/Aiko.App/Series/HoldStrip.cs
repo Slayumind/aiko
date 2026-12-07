@@ -18,6 +18,9 @@ namespace Aiko.App;
 sealed partial class HoldStrip : ContentControl
 {
     private readonly HoldFill _fill;
+    private readonly TextBlock _caption;
+    private readonly TextBlock _text;
+    private readonly StackPanel _body = new();
 
     /// words: the text of the strip, with {0}, {1} and on for the names, which are drawn in ink.
     public HoldStrip(string words, params string[] names)
@@ -30,25 +33,44 @@ sealed partial class HoldStrip : ContentControl
     {
         _fill = fill;
         _fill.Confirmed += () => Confirmed?.Invoke();
-        var caption = Widgets.Text(Strings.HoldStripCaption, "TextSmall", "Destructive", FontWeights.Normal);
-        var text = Widgets.Text("", "TextSmall", "Muted", FontWeights.Normal);
-        text.TextWrapping = TextWrapping.Wrap;
-        text.LineHeight = Tokens.Get<double>("TextSmall") * 1.45;
-        foreach (var inline in Words(words, names))
-        {
-            text.Inlines.Add(inline);
-        }
+        _caption = Widgets.Text(Strings.HoldStripCaption, "TextSmall", "Destructive", FontWeights.Normal);
+        _text = Widgets.Text("", "TextSmall", "Muted", FontWeights.Normal);
+        _text.TextWrapping = TextWrapping.Wrap;
+        _text.LineHeight = Tokens.Get<double>("TextSmall") * 1.45;
+        SetWords(words, names);
+        _body.Children.Add(_text);
 
         Content = new TitledFrame
         {
             Line = Tokens.Brush("Destructive"),
-            Title = caption,
+            Title = _caption,
             Backdrop = _fill,
-            Content = text,
+            Content = _body,
             Padding = new Thickness(14, 8, 14, 10),
         };
         Focusable = false;
     }
+
+    /// The words in the gap of the top line, «Удалить навсегда» unless a question names its own
+    /// step, as the settings do: «Начать заново».
+    public string Caption
+    {
+        get => _caption.Text;
+        set => _caption.Text = value;
+    }
+
+    /// The words of the strip drawn anew, for a question whose names change while it is closed.
+    public void SetWords(string words, params string[] names)
+    {
+        _text.Inlines.Clear();
+        foreach (var inline in Words(words, names))
+        {
+            _text.Inlines.Add(inline);
+        }
+    }
+
+    /// A part under the words, such as a tick box of a question in the settings.
+    public void Add(UIElement part) => _body.Children.Add(part);
 
     /// The hold lasted its two seconds: the step is to be done.
     public event Action? Confirmed;

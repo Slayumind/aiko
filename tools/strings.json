@@ -1968,8 +1968,8 @@
   [
     "AikoOnWhat",
     [
-      "Where Aiko is on, she reads each message you send to keep her memory fresh, and adds one line to that environment's settings.json: a permission for her two memory tools. Turning her off does not erase the memory.",
-      "Там, где Aiko включена, она читает каждое твоё сообщение, чтобы память не устаревала, и добавляет в settings.json этой среды одну строку: разрешение на два своих инструмента памяти. Выключение память не стирает."
+      "The memory updates right in your sessions: Aiko reads your messages in your own Claude Code account, so it takes a little of your limit. In this environment's settings.json she adds one line: a permission for her two memory tools. Turning her off does not erase the memory.",
+      "Память обновляется прямо в твоих сессиях: Aiko читает твои сообщения в твоём же аккаунте Claude Code, поэтому на это уходит немного лимита. В settings.json этой среды она добавляет одну строку — разрешение на два своих инструмента памяти. Выключение память не стирает."
     ]
   ],
   [
@@ -5368,6 +5368,272 @@
     [
       "clear",
       "снять выбор"
+    ]
+  ],
+  [
+    "SettingsKeysClose",
+    [
+      "close settings",
+      "закрыть настройки"
+    ]
+  ],
+  [
+    "SettingsKeyCheckUpdates",
+    [
+      "check for updates",
+      "проверить обновления"
+    ]
+  ],
+  [
+    "SettingsKeyInstall",
+    [
+      "install {0}",
+      "установить {0}"
+    ]
+  ],
+  [
+    "SettingsKeyRestartAiko",
+    [
+      "restart Aiko",
+      "перезапустить Aiko"
+    ]
+  ],
+  [
+    "SettingsKeyDownloadPage",
+    [
+      "open download page",
+      "открыть страницу загрузки"
+    ]
+  ],
+  [
+    "SettingsKeyCheckAccess",
+    [
+      "check access",
+      "проверить доступ"
+    ]
+  ],
+  [
+    "SettingsKeySetUpAccess",
+    [
+      "set it up",
+      "настроить"
+    ]
+  ],
+  [
+    "SettingsKeyCopy",
+    [
+      "copy",
+      "скопировать"
+    ]
+  ],
+  [
+    "SettingsKeyStartOver",
+    [
+      "start over",
+      "начать заново"
+    ]
+  ],
+  [
+    "SettingsKeyRemoveAiko",
+    [
+      "remove Aiko",
+      "удалить Aiko"
+    ]
+  ],
+  [
+    "SettingsKeyQuit",
+    [
+      "quit Aiko",
+      "выйти из Aiko"
+    ]
+  ],
+  [
+    "SettingsKeySignIn",
+    [
+      "sign in",
+      "войти"
+    ]
+  ],
+  [
+    "SettingsKeySignInAgain",
+    [
+      "sign in again",
+      "войти заново"
+    ]
+  ],
+  [
+    "SettingsKeyAddFolder",
+    [
+      "add",
+      "добавить"
+    ]
+  ],
+  [
+    "SettingsKeyUnbind",
+    [
+      "unbind",
+      "убрать"
+    ]
+  ],
+  [
+    "SettingsKeyRemoveBinding",
+    [
+      "remove binding",
+      "убрать привязку"
+    ]
+  ],
+  [
+    "SettingsKeySetUpCommands",
+    [
+      "set up environments",
+      "настроить среды"
+    ]
+  ],
+  [
+    "SettingsKeyRename",
+    [
+      "rename to {0}",
+      "переименовать в {0}"
+    ]
+  ],
+  [
+    "SettingsKeyRestore",
+    [
+      "restore from copy",
+      "восстановить из копии"
+    ]
+  ],
+  [
+    "SettingsKeyRemoveEnvironment",
+    [
+      "remove environment",
+      "удалить среду"
+    ]
+  ],
+  [
+    "SettingsKeyDownloadModel",
+    [
+      "download",
+      "скачать"
+    ]
+  ],
+  [
+    "SettingsKeyStopModel",
+    [
+      "stop",
+      "остановить"
+    ]
+  ],
+  [
+    "SettingsKeyRemoveModel",
+    [
+      "remove model",
+      "удалить модель"
+    ]
+  ],
+  [
+    "SettingsKeySaveKey",
+    [
+      "save key",
+      "сохранить ключ"
+    ]
+  ],
+  [
+    "SettingsKeyRemoveKey",
+    [
+      "remove key",
+      "удалить ключ"
+    ]
+  ],
+  [
+    "SettingsKeyAddFact",
+    [
+      "add a fact",
+      "добавить факт"
+    ]
+  ],
+  [
+    "SettingsKeyOpenFile",
+    [
+      "open file",
+      "открыть файл"
+    ]
+  ],
+  [
+    "SettingsKeyErase",
+    [
+      "erase",
+      "стереть"
+    ]
+  ],
+  [
+    "SettingsKeyEraseMemory",
+    [
+      "erase memory",
+      "стереть память"
+    ]
+  ],
+  [
+    "SettingsKeyResetId",
+    [
+      "reset ID",
+      "сбросить ID"
+    ]
+  ],
+  [
+    "SettingsKeyOpenPrivacy",
+    [
+      "open PRIVACY.md",
+      "открыть PRIVACY.md"
+    ]
+  ],
+  [
+    "SettingsUnbindAsk",
+    [
+      "{0} no longer opens in {1}: Claude Code there starts in the environment that takes every other folder.",
+      "Папка {0} больше не будет открываться в {1}: в ней запустится среда, куда идут все остальные папки."
+    ]
+  ],
+  [
+    "SettingsModelAsk",
+    [
+      "The model leaves this computer, {0} MB. To dictate on the computer, it has to download again.",
+      "Модель уйдёт с этого компьютера, {0} МБ. Чтобы диктовать на компьютере, её придётся скачать снова."
+    ]
+  ],
+  [
+    "SettingsKeyAsk",
+    [
+      "The key leaves the Windows Credential Manager. To recognise through OpenAI, you will enter it again.",
+      "Ключ уйдёт из Диспетчера учётных данных Windows. Чтобы распознавать через OpenAI, его нужно будет ввести снова."
+    ]
+  ],
+  [
+    "SectionCharacter",
+    [
+      "character · temperament",
+      "характер · темперамент"
+    ]
+  ],
+  [
+    "SectionRemembers",
+    [
+      "what she remembers about you · {0} of {1}",
+      "что она о тебе помнит · {0} из {1}"
+    ]
+  ],
+  [
+    "SectionCanDo",
+    [
+      "what she can do · skills · {0}",
+      "что она умеет · навыки · {0}"
+    ]
+  ],
+  [
+    "VoiceLabel",
+    [
+      "voice",
+      "голос"
     ]
   ]
 ]

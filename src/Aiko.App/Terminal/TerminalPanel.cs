@@ -325,18 +325,13 @@ sealed partial class TerminalPanel : UserControl
     public void ShowSettings(FrameworkElement? settings)
     {
         // The way back is in the title bar: a tab, the lit gear, or Esc, which the tip of the gear
-        // names. The menu of the settings is as wide as the list, so the edge between them does
-        // not move. The first run has no session to go back to and nothing to switch: its title bar
-        // keeps only the window buttons (D-394).
+        // and the keys line of the settings name. The first run has no session to go back to and
+        // nothing to switch: its title bar keeps only the window buttons (D-394).
         if (settings is SettingsPanel { IsFirstRun: true })
         {
             _firstRun = true;
             _gear.Visibility = Visibility.Collapsed;
             _tabs.Root.Visibility = Visibility.Collapsed;
-        }
-        else if (settings is SettingsPanel panel)
-        {
-            panel.FitMenu(ListWidth);
         }
 
         _settingsHost.Content = settings;

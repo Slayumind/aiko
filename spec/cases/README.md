@@ -45,6 +45,7 @@ stamp, not a table (D-255).
 | `text-match/` | how the lists of the terminal match what is typed, and the quick pick of a folder for a new session (`TextMatch`) |
 | `terminal-title/` | what a session does, read from the title the terminal shows (`TerminalTitle`) |
 | `series/` | the shared parts of the screens of the series: the state signs and their colours, the steps of brightness of a progress, the divisions of a column of a flat bar, the hold that confirms a delete or a close (`StateSigns`, `StepBars`, `HoldToConfirm`, D-551, D-552, D-557) |
+| `face-shuffle/` | the next face of the chibi at the title of the Personality page for a roll, and how long it stays (`FaceShuffle`, D-558) |
 | `title-tabs/` | how the tabs of the title bar shrink with the window: whole names and section words, the first part of a name and icons, the first letters of a name; the sections of the Office in their order with their icons (`TitleTabs`, `EnvironmentInitial.Letters`, D-535, D-549) |
 | `terminal-events/` | what a hook of the terminal says a session is doing (`TerminalEvent`) |
 | `terminal-copy/` | text copied out of a terminal: rows wrapped by the width joined again, the shared indent gone (`TerminalCopy`) |

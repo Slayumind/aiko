@@ -4,6 +4,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Shapes;
 using Aiko.Core;
+using Aiko.Core.Series;
 using Aiko.Core.Terminal;
 
 namespace Aiko.App;
@@ -21,7 +22,11 @@ public partial class SettingsPanel : UserControl
 
     private readonly EnvironmentsEditor _editor = new();
     private readonly Dictionary<string, string> _plans = new(StringComparer.OrdinalIgnoreCase);
+    private readonly KeysLine _keysLine = new();
     private string _page;
+
+    /// The keys of the page open now, when it has any (D-558).
+    private PageKeys? _pageKeys;
 
     /// The checklist keeps its answers while the person looks at other pages, until Finish or until
     /// the window closes.
@@ -41,6 +46,7 @@ public partial class SettingsPanel : UserControl
 
         _firstRun = firstRun;
         FitInWindow();
+        AddKeysLine();
 
         VersionLine.Text = $"Aiko {AppVersion.WithCommit()}";
         IconsCredit.Text = Strings.IconsCredit;
@@ -53,6 +59,9 @@ public partial class SettingsPanel : UserControl
     }
 
     public event Action? QuitRequested;
+
+    /// «Esc close settings» clicked in the keys line: the window goes back to the sessions.
+    public event Action? CloseRequested;
 
     /// What the window does before a step that stops every session: it asks while programs run
     /// and runs the step after a yes (D-351). With no window of sessions the step runs at once.
@@ -126,9 +135,9 @@ public partial class SettingsPanel : UserControl
 
     // ---- the frame ----
 
-    /// The width of the page column in the window: the pages were made for a window 720 wide, and a
-    /// column wider than this makes lines too long to read (D-391).
-    private const double PageWidth = 640;
+    /// The width of the page column in the window with its margins: a column wider than this makes
+    /// lines too long to read (D-391); the blocks of a page are 620 wide (D-558).
+    private const double PageWidth = 668;
 
     /// The first run in the terminal window (D-394): the checklist alone, one step at a time in a
     /// column in the middle, with no menu. Finish hands the window over to the terminal.
@@ -165,14 +174,58 @@ public partial class SettingsPanel : UserControl
         PageScroll.Content = column;
     }
 
-    /// The menu is as wide as the list of sessions in the terminal window, so the edge between
-    /// them does not move (D-374). The way back is in the title bar: a pill, the gear or Esc.
-    public void FitMenu(double menuWidth) => NavColumn.Width = new GridLength(menuWidth);
+    // ---- the keys ----
+
+    /// The keys line under the menu and the page. The first run has its own steps and no line.
+    private void AddKeysLine()
+    {
+        Grid.SetRow(_keysLine, 1);
+        Grid.SetColumnSpan(_keysLine, 2);
+        _keysLine.Visibility = _firstRun ? Visibility.Collapsed : Visibility.Visible;
+        Body.Children.Add(_keysLine);
+    }
+
+    /// A key went down in the window: the page takes its own keys, and Enter and Esc while it asks.
+    public bool KeyDownInWindow(System.Windows.Input.KeyEventArgs e) => _pageKeys?.KeyDown(e) == true;
+
+    public bool KeyUpInWindow(System.Windows.Input.KeyEventArgs e) => _pageKeys?.KeyUp(e) == true;
+
+    /// The keys of a page that came: the line follows its questions.
+    private void UseKeys(PageKeys? keys)
+    {
+        if (_pageKeys is not null)
+        {
+            _pageKeys.Cancel();
+            _pageKeys.Changed -= ShowKeys;
+        }
+
+        _pageKeys = keys;
+        if (keys is not null)
+        {
+            keys.Changed += ShowKeys;
+        }
+
+        ShowKeys();
+    }
+
+    /// «Esc close settings»; while a question is open, the held answer in red and «Esc cancel».
+    private void ShowKeys()
+    {
+        var asking = _pageKeys?.Asking;
+        var pairs = SettingsKeys.Line(asking?.Verb);
+        if (asking is null || _pageKeys is not { } keys)
+        {
+            _keysLine.Show([new KeyAction(pairs[0], () => CloseRequested?.Invoke())]);
+            return;
+        }
+
+        _keysLine.Show([new KeyAction(pairs[0], keys.Press, keys.Release), new KeyAction(pairs[1], keys.Cancel)]);
+    }
 
     // ---- the menu ----
 
-    /// The room between the groups of the menu.
-    private const double GroupGap = 20;
+    /// The room between the groups of the menu: an empty line (D-558).
+    private const double GroupGap = 14;
 
     private void BuildNav()
     {
@@ -227,10 +280,13 @@ public partial class SettingsPanel : UserControl
         content.Children.Add(new TextBlock { Text = title, TextTrimming = TextTrimming.CharacterEllipsis });
         if (sub is not null)
         {
+            // The second line says quietly what is inside (D-558).
             content.Children.Add(new TextBlock
             {
                 Text = sub,
                 Style = (Style)FindResource("RowNote"),
+                FontSize = Tokens.Get<double>("TextSmall"),
+                Foreground = Tokens.Brush("QuietText"),
                 Margin = new Thickness(0, 1, 0, 0),
             });
         }
@@ -319,6 +375,7 @@ public partial class SettingsPanel : UserControl
         _page = key;
         PageHost.Content = page;
         PageScroll.ScrollToTop();
+        UseKeys((page as IKeyedPage)?.Keys);
 
         if (animate && Motion.IsOn)
         {

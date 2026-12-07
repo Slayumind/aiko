@@ -65,6 +65,7 @@ sealed partial class TerminalHost
     {
         var settings = new SettingsPanel(page);
         settings.QuitRequested += () => QuitAsked?.Invoke();
+        settings.CloseRequested += CloseSettings;
         settings.AskBeforeStopping = AskToStop;
         settings.AskBeforeRemovingEnvironment = AskToRemoveEnvironment;
         settings.SettingsChanged += () =>

@@ -313,7 +313,7 @@ public static class Strings
             ["StatsStateUnset"] = ("not chosen", "не выбрано"),
             ["SectionWhereAikoIsOn"] = ("where Aiko is on", "где Aiko включена"),
             ["AikoOnNote"] = ("Her character, her skills and her memory come together. Works in new sessions; open sessions finish the way they started.", "Характер, навыки и память включаются вместе. Действует в новых сессиях; открытые доработают как были."),
-            ["AikoOnWhat"] = ("Where Aiko is on, she reads each message you send to keep her memory fresh, and adds one line to that environment's settings.json: a permission for her two memory tools. Turning her off does not erase the memory.", "Там, где Aiko включена, она читает каждое твоё сообщение, чтобы память не устаревала, и добавляет в settings.json этой среды одну строку: разрешение на два своих инструмента памяти. Выключение память не стирает."),
+            ["AikoOnWhat"] = ("The memory updates right in your sessions: Aiko reads your messages in your own Claude Code account, so it takes a little of your limit. In this environment's settings.json she adds one line: a permission for her two memory tools. Turning her off does not erase the memory.", "Память обновляется прямо в твоих сессиях: Aiko читает твои сообщения в твоём же аккаунте Claude Code, поэтому на это уходит немного лимита. В settings.json этой среды она добавляет одну строку — разрешение на два своих инструмента памяти. Выключение память не стирает."),
             ["SkillsWhere"] = ("Skills work in the environments where Aiko is on.", "Навыки работают в тех средах, где Aiko включена."),
             ["PersonaOwnStyle"] = ("While the personality is on, your style {0} doesn't work. Turn it off and it comes back.", "Пока личность включена, твой стиль {0} не работает. Выключишь — вернётся."),
             ["SectionTemperament"] = ("temperament", "темперамент"),
@@ -796,6 +796,44 @@ public static class Strings
             ["PlanKeyScale"] = ("scale", "масштаб"),
             ["PlanKeyOpen"] = ("open", "открыть"),
             ["PlanKeyClear"] = ("clear", "снять выбор"),
+            ["SettingsKeysClose"] = ("close settings", "закрыть настройки"),
+            ["SettingsKeyCheckUpdates"] = ("check for updates", "проверить обновления"),
+            ["SettingsKeyInstall"] = ("install {0}", "установить {0}"),
+            ["SettingsKeyRestartAiko"] = ("restart Aiko", "перезапустить Aiko"),
+            ["SettingsKeyDownloadPage"] = ("open download page", "открыть страницу загрузки"),
+            ["SettingsKeyCheckAccess"] = ("check access", "проверить доступ"),
+            ["SettingsKeySetUpAccess"] = ("set it up", "настроить"),
+            ["SettingsKeyCopy"] = ("copy", "скопировать"),
+            ["SettingsKeyStartOver"] = ("start over", "начать заново"),
+            ["SettingsKeyRemoveAiko"] = ("remove Aiko", "удалить Aiko"),
+            ["SettingsKeyQuit"] = ("quit Aiko", "выйти из Aiko"),
+            ["SettingsKeySignIn"] = ("sign in", "войти"),
+            ["SettingsKeySignInAgain"] = ("sign in again", "войти заново"),
+            ["SettingsKeyAddFolder"] = ("add", "добавить"),
+            ["SettingsKeyUnbind"] = ("unbind", "убрать"),
+            ["SettingsKeyRemoveBinding"] = ("remove binding", "убрать привязку"),
+            ["SettingsKeySetUpCommands"] = ("set up environments", "настроить среды"),
+            ["SettingsKeyRename"] = ("rename to {0}", "переименовать в {0}"),
+            ["SettingsKeyRestore"] = ("restore from copy", "восстановить из копии"),
+            ["SettingsKeyRemoveEnvironment"] = ("remove environment", "удалить среду"),
+            ["SettingsKeyDownloadModel"] = ("download", "скачать"),
+            ["SettingsKeyStopModel"] = ("stop", "остановить"),
+            ["SettingsKeyRemoveModel"] = ("remove model", "удалить модель"),
+            ["SettingsKeySaveKey"] = ("save key", "сохранить ключ"),
+            ["SettingsKeyRemoveKey"] = ("remove key", "удалить ключ"),
+            ["SettingsKeyAddFact"] = ("add a fact", "добавить факт"),
+            ["SettingsKeyOpenFile"] = ("open file", "открыть файл"),
+            ["SettingsKeyErase"] = ("erase", "стереть"),
+            ["SettingsKeyEraseMemory"] = ("erase memory", "стереть память"),
+            ["SettingsKeyResetId"] = ("reset ID", "сбросить ID"),
+            ["SettingsKeyOpenPrivacy"] = ("open PRIVACY.md", "открыть PRIVACY.md"),
+            ["SettingsUnbindAsk"] = ("{0} no longer opens in {1}: Claude Code there starts in the environment that takes every other folder.", "Папка {0} больше не будет открываться в {1}: в ней запустится среда, куда идут все остальные папки."),
+            ["SettingsModelAsk"] = ("The model leaves this computer, {0} MB. To dictate on the computer, it has to download again.", "Модель уйдёт с этого компьютера, {0} МБ. Чтобы диктовать на компьютере, её придётся скачать снова."),
+            ["SettingsKeyAsk"] = ("The key leaves the Windows Credential Manager. To recognise through OpenAI, you will enter it again.", "Ключ уйдёт из Диспетчера учётных данных Windows. Чтобы распознавать через OpenAI, его нужно будет ввести снова."),
+            ["SectionCharacter"] = ("character · temperament", "характер · темперамент"),
+            ["SectionRemembers"] = ("what she remembers about you · {0} of {1}", "что она о тебе помнит · {0} из {1}"),
+            ["SectionCanDo"] = ("what she can do · skills · {0}", "что она умеет · навыки · {0}"),
+            ["VoiceLabel"] = ("voice", "голос"),
         };
 
     public static string Get(string key) =>
@@ -1641,7 +1679,7 @@ public static class Strings
     /// Her character, her skills and her memory come together. Works in new sessions; open sessi...
     public static string AikoOnNote => Get("AikoOnNote");
 
-    /// Where Aiko is on, she reads each message you send to keep her memory fresh, and adds one ...
+    /// The memory updates right in your sessions: Aiko reads your messages in your own Claude Co...
     public static string AikoOnWhat => Get("AikoOnWhat");
 
     /// Skills work in the environments where Aiko is on.
@@ -3089,4 +3127,118 @@ public static class Strings
 
     /// clear
     public static string PlanKeyClear => Get("PlanKeyClear");
+
+    /// close settings
+    public static string SettingsKeysClose => Get("SettingsKeysClose");
+
+    /// check for updates
+    public static string SettingsKeyCheckUpdates => Get("SettingsKeyCheckUpdates");
+
+    /// install {0}
+    public static string SettingsKeyInstall => Get("SettingsKeyInstall");
+
+    /// restart Aiko
+    public static string SettingsKeyRestartAiko => Get("SettingsKeyRestartAiko");
+
+    /// open download page
+    public static string SettingsKeyDownloadPage => Get("SettingsKeyDownloadPage");
+
+    /// check access
+    public static string SettingsKeyCheckAccess => Get("SettingsKeyCheckAccess");
+
+    /// set it up
+    public static string SettingsKeySetUpAccess => Get("SettingsKeySetUpAccess");
+
+    /// copy
+    public static string SettingsKeyCopy => Get("SettingsKeyCopy");
+
+    /// start over
+    public static string SettingsKeyStartOver => Get("SettingsKeyStartOver");
+
+    /// remove Aiko
+    public static string SettingsKeyRemoveAiko => Get("SettingsKeyRemoveAiko");
+
+    /// quit Aiko
+    public static string SettingsKeyQuit => Get("SettingsKeyQuit");
+
+    /// sign in
+    public static string SettingsKeySignIn => Get("SettingsKeySignIn");
+
+    /// sign in again
+    public static string SettingsKeySignInAgain => Get("SettingsKeySignInAgain");
+
+    /// add
+    public static string SettingsKeyAddFolder => Get("SettingsKeyAddFolder");
+
+    /// unbind
+    public static string SettingsKeyUnbind => Get("SettingsKeyUnbind");
+
+    /// remove binding
+    public static string SettingsKeyRemoveBinding => Get("SettingsKeyRemoveBinding");
+
+    /// set up environments
+    public static string SettingsKeySetUpCommands => Get("SettingsKeySetUpCommands");
+
+    /// rename to {0}
+    public static string SettingsKeyRename => Get("SettingsKeyRename");
+
+    /// restore from copy
+    public static string SettingsKeyRestore => Get("SettingsKeyRestore");
+
+    /// remove environment
+    public static string SettingsKeyRemoveEnvironment => Get("SettingsKeyRemoveEnvironment");
+
+    /// download
+    public static string SettingsKeyDownloadModel => Get("SettingsKeyDownloadModel");
+
+    /// stop
+    public static string SettingsKeyStopModel => Get("SettingsKeyStopModel");
+
+    /// remove model
+    public static string SettingsKeyRemoveModel => Get("SettingsKeyRemoveModel");
+
+    /// save key
+    public static string SettingsKeySaveKey => Get("SettingsKeySaveKey");
+
+    /// remove key
+    public static string SettingsKeyRemoveKey => Get("SettingsKeyRemoveKey");
+
+    /// add a fact
+    public static string SettingsKeyAddFact => Get("SettingsKeyAddFact");
+
+    /// open file
+    public static string SettingsKeyOpenFile => Get("SettingsKeyOpenFile");
+
+    /// erase
+    public static string SettingsKeyErase => Get("SettingsKeyErase");
+
+    /// erase memory
+    public static string SettingsKeyEraseMemory => Get("SettingsKeyEraseMemory");
+
+    /// reset ID
+    public static string SettingsKeyResetId => Get("SettingsKeyResetId");
+
+    /// open PRIVACY.md
+    public static string SettingsKeyOpenPrivacy => Get("SettingsKeyOpenPrivacy");
+
+    /// {0} no longer opens in {1}: Claude Code there starts in the environment that takes every ...
+    public static string SettingsUnbindAsk => Get("SettingsUnbindAsk");
+
+    /// The model leaves this computer, {0} MB. To dictate on the computer, it has to download ag...
+    public static string SettingsModelAsk => Get("SettingsModelAsk");
+
+    /// The key leaves the Windows Credential Manager. To recognise through OpenAI, you will ente...
+    public static string SettingsKeyAsk => Get("SettingsKeyAsk");
+
+    /// character · temperament
+    public static string SectionCharacter => Get("SectionCharacter");
+
+    /// what she remembers about you · {0} of {1}
+    public static string SectionRemembers => Get("SectionRemembers");
+
+    /// what she can do · skills · {0}
+    public static string SectionCanDo => Get("SectionCanDo");
+
+    /// voice
+    public static string VoiceLabel => Get("VoiceLabel");
 }
