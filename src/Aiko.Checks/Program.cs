@@ -415,6 +415,13 @@ static class Program
             return;
         }
 
+        // What is left under a terminal when it hides (D-568): --try-ground <report>
+        if (args is ["--try-ground", var groundReport, ..])
+        {
+            Environment.Exit(TerminalGroundCheck.Run(groundReport));
+            return;
+        }
+
         // Whether Tab in a terminal reaches the program before WPF: --try-tab <report>
         if (args is ["--try-tab", var tabReport, ..])
         {
