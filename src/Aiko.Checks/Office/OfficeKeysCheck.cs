@@ -11,8 +11,8 @@ namespace Aiko.Checks;
 
 /// --try-office-keys: the keys of the Office as a person presses them, on copies of the Offices. The
 /// register without a pick has no panel (D-572); a click picks a deck, its panel comes, and Enter
-/// opens it; a deck picked in the Plan opens with Enter too. The keys go to the element that has
-/// the keyboard, as a real press does, so a screen that loses the keyboard after a click fails here.
+/// opens it, also with the keyboard nowhere in the window (D-573); a deck picked in the Plan opens
+/// with Enter too. The keys go to the element that has the keyboard, as a real press does.
 static class OfficeKeysCheck
 {
     public static int Run(string reportPath, IReadOnlyList<string> officeFolders)
@@ -51,6 +51,9 @@ static class OfficeKeysCheck
 
             var scene = new OfficeScene(stores, new OfficePlace(OfficePage.Decks));
             var window = new Window { Left = -10000, Top = -10000, Width = 1300, Height = 800, ShowInTaskbar = false, ShowActivated = true, WindowStyle = WindowStyle.None, Content = scene };
+
+            // The window hands its keys to the Office, as the window of the terminal does (D-573).
+            window.PreviewKeyDown += (_, e) => e.Handled |= scene.KeyDownInWindow(e);
             window.Show();
             window.Activate();
             scene.Focus();
@@ -72,7 +75,11 @@ static class OfficeKeysCheck
                 report.Add($"  the list is still on the screen: {list is not null && PresentationSource.FromVisual(list) is not null}");
                 report.Add($"  keyboard after the click: {Describe(Keyboard.FocusedElement)}");
                 Check("a picked deck shows its panel", Split(scene)?.Panel is not null);
-                Press(Key.Enter);
+
+                // The keyboard is nowhere, as when the window came to the front without giving it:
+                // the key goes to the window, and the Office must still hear it.
+                Keyboard.ClearFocus();
+                Press(Key.Enter, window);
                 await Task.Delay(500);
                 Check($"Enter on a picked deck opens it (now {scene.Place.Page})", scene.Place.Page == OfficePage.Deck);
             }
@@ -92,6 +99,7 @@ static class OfficeKeysCheck
             }
 
             window.Close();
+
             foreach (var store in stores)
             {
                 store.Dispose();
@@ -117,9 +125,9 @@ static class OfficeKeysCheck
     }
 
     /// The key to the element that has the keyboard, the preview first, as a real press goes.
-    private static void Press(Key key)
+    private static void Press(Key key, UIElement? nowhere = null)
     {
-        if (Keyboard.FocusedElement is not UIElement target || PresentationSource.FromVisual(target) is not { } source)
+        if ((Keyboard.FocusedElement as UIElement ?? nowhere) is not UIElement target || PresentationSource.FromVisual(target) is not { } source)
         {
             return;
         }
