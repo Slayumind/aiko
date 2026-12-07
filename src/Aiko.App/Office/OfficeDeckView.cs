@@ -438,6 +438,7 @@ sealed partial class OfficeDeckView : OfficeView
         "R" => NewRelease,
         "E" => Edit,
         "Esc" => Escape,
+        "S" => StartSession,
         _ => () => Scene.Go(new OfficePlace(OfficePage.Search)),
     };
 
@@ -463,6 +464,9 @@ sealed partial class OfficeDeckView : OfficeView
                 break;
             case Key.E:
                 Edit();
+                break;
+            case Key.S:
+                StartSession();
                 break;
             case Key.Escape:
                 Escape();

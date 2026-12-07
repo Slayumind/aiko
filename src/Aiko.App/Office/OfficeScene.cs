@@ -176,6 +176,11 @@ sealed class OfficeScene : Border
 
     public void StartSession(OfficeStore store, int number) => SessionAsked?.Invoke(store, number);
 
+    /// S on a deck: a new empty session in the folder of the deck, without a first message (D-565).
+    public event Action<OfficeStore, string>? DeckSessionAsked;
+
+    public void StartDeckSession(OfficeStore store, string deck) => DeckSessionAsked?.Invoke(store, deck);
+
     /// A release or a goal is to be opened in its own window (D-515).
     public event Action<OfficeStore, int>? ReleaseAsked;
 
