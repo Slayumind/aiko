@@ -63,7 +63,12 @@ sealed partial class TerminalHost
                 Zoom(_ => WindowZoom.Default);
                 return true;
             case TerminalKeyAction.NewSessionQuickly:
-                PickFolderQuickly();
+                // On a deck the folder is known: the session starts there at once (D-565).
+                if (_officeScene?.StartDeckSessionHere() != true)
+                {
+                    PickFolderQuickly();
+                }
+
                 return true;
             case TerminalKeyAction.Palette:
                 OpenConversationSearch();
