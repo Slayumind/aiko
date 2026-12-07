@@ -65,11 +65,8 @@ internal sealed class TitledFrame : PixelElement
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        var free = new Size(double.PositiveInfinity, double.PositiveInfinity);
-        _aside?.Measure(free);
         _backdrop?.Measure(default);
-        var besideTitle = (2 * TitleLeft) + (_aside is null ? 0 : _aside.DesiredSize.Width + (2 * GapAroundLabel));
-        _title?.Measure(new Size(Math.Max(0, availableSize.Width - besideTitle), double.PositiveInfinity));
+        MeasureLabels(availableSize.Width);
         var top = LabelHeight();
         var sides = Padding.Left + Padding.Right + 2;
         var ends = top + Padding.Top + Padding.Bottom + 1;
@@ -145,6 +142,27 @@ internal sealed class TitledFrame : PixelElement
         Across(left, end, bottom);
         Down(left);
         Down(right);
+    }
+
+    /// Both labels are whole while the line has room for them. When it has not, the title keeps
+    /// at least half of the line and the aside is cut first.
+    private void MeasureLabels(double width)
+    {
+        var free = new Size(double.PositiveInfinity, double.PositiveInfinity);
+        _title?.Measure(free);
+        _aside?.Measure(free);
+        var room = Math.Max(0, width - (2 * TitleLeft) - (_aside is null ? 0 : 2 * GapAroundLabel));
+        var title = _title?.DesiredSize.Width ?? 0;
+        var aside = _aside?.DesiredSize.Width ?? 0;
+        if (title + aside <= room)
+        {
+            return;
+        }
+
+        var titleRoom = Math.Max(room - aside, Math.Min(title, room / 2));
+        _title?.Measure(new Size(titleRoom, double.PositiveInfinity));
+        var taken = _title?.DesiredSize.Width ?? 0;
+        _aside?.Measure(new Size(Math.Max(0, room - taken), double.PositiveInfinity));
     }
 
     private double LabelHeight() => Math.Max(_title?.DesiredSize.Height ?? 0, _aside?.DesiredSize.Height ?? 0);
