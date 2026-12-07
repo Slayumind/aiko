@@ -69,10 +69,10 @@ static class TerminalRowCloseCheck
 
             panel.AskClose();
             await Task.Delay(200);
-            var pair = Pair(panel, Strings.KeysClose);
-            TerminalPanel.PressPairForCheck(pair!, down: true);
+            var pair = Pair(panel, Strings.KeysClose)!;
+            TerminalPanel.PressPairForCheck(pair, down: true);
             await Task.Delay(700);
-            TerminalPanel.PressPairForCheck(pair!, down: false);
+            TerminalPanel.PressPairForCheck(pair, down: false);
             await Task.Delay(200);
             Check("the mouse let go early on the red pair closes nothing", closed.Count == 1 && panel.HoldForCheck == 0 && panel.ClosingForCheck == "a1");
 
