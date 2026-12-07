@@ -142,7 +142,7 @@ sealed class OfficePlanView : OfficeView
         var count = board.Rows.Count;
         var (title, words) = _scale == PlanScale.Day
             ? (Strings.PlanTakenForWeek, OfficeLook.Cards(count) + (Scene.Stores.Count > 1 ? " · " + Strings.PlanBothEnvironments : ""))
-            : (Strings.PlanReleasesAndGoals, count.ToString(CultureInfo.CurrentCulture) + " · " + string.Format(CultureInfo.CurrentCulture, Strings.PlanMonthAndOn, MonthName(0).ToLower(OfficeLook.Culture)));
+            : (Strings.PlanReleasesAndGoals, count.ToString(CultureInfo.CurrentCulture) + " · " + string.Format(CultureInfo.CurrentCulture, Strings.PlanMonthAndOn, MonthName(0)));
         var text = new StackPanel { Orientation = Orientation.Horizontal };
         text.Children.Add(Widgets.Text(title, "TextBody", "Ink", FontWeights.Medium));
         var quiet = PlanLook.Body(words, "QuietText");
@@ -248,8 +248,17 @@ sealed class OfficePlanView : OfficeView
                 Open(row);
             }
         };
-        _drag.Watch(element, id, row.Column, () => ClickRow(row), () => PlanLook.Row(row, meta, lit: true, selected: true));
+        _drag.Watch(element, id, row.Column, () => ClickRow(row), () => Copy(row, meta));
         return element;
+    }
+
+    /// The row in the air while it is dragged: bright, and without the step around it, so it fills
+    /// its copy as the row filled its place.
+    private static FrameworkElement Copy(PlanRow row, string? meta)
+    {
+        var copy = PlanLook.Row(row, meta, lit: true, selected: true);
+        copy.Margin = default;
+        return copy;
     }
 
     /// The second click of a double click opened the row: it does not clear the selection.
@@ -299,11 +308,12 @@ sealed class OfficePlanView : OfficeView
         ? [Strings.OfficeToday, Strings.OfficeTomorrow, Strings.OfficeLaterThisWeek]
         : [string.Format(CultureInfo.CurrentCulture, Strings.PlanMonthNow, Capital(MonthName(0))), Capital(MonthName(1)), Strings.OfficeRoadmapLater];
 
-    /// The name of this month or of a month after it, as the names of the window say it: «декабрь».
+    /// The name of this month or of a month after it inside a line, as each language writes it:
+    /// «декабрь», "December".
     private static string MonthName(int ahead)
     {
-        var month = OfficeStore.Today.AddMonths(ahead).Month;
-        return OfficeLook.Culture.DateTimeFormat.MonthNames[month - 1].ToLower(OfficeLook.Culture);
+        var name = OfficeLook.Culture.DateTimeFormat.MonthNames[OfficeStore.Today.AddMonths(ahead).Month - 1];
+        return Strings.Language == StringLanguage.Russian ? name.ToLower(OfficeLook.Culture) : name;
     }
 
     private static string Capital(string word) => word.Length == 0 ? word : char.ToUpper(word[0], OfficeLook.Culture) + word[1..];
