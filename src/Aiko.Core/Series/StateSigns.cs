@@ -3,9 +3,11 @@ using Aiko.Core.Terminal;
 namespace Aiko.Core.Series;
 
 /// The state of a row: one sign left of its name, in every list, on the island and on the tabs
-/// (D-552). Every sign is one character, and no two signs share it (D-571). In a row it stands in
-/// brackets, «[~]», a column three characters wide; in a count on the island and the tabs it stands
-/// alone. The word of the state is only in the tip of the sign.
+/// (D-552). Every sign is one character, and no two signs share it (D-571). A sign says what the
+/// person reads in it, not what happens inside the agent (D-580): a question, a plan to approve and
+/// a permission for a command are one sign, the agent asks you. In a row it stands in brackets,
+/// «[~]», a column three characters wide; in a count on the island and the tabs it stands alone.
+/// The word of the state is only in the tip of the sign.
 public enum StateSign
 {
     /// `*` a session works.
@@ -17,11 +19,9 @@ public enum StateSign
     /// `~` the agent made its move and waits for the person.
     YourTurn,
 
-    /// `|` a session waits for a permission.
-    Permission,
-
-    /// `?` the agent asked a question.
-    Question,
+    /// `?` the agent asks the person something and cannot go on without the answer: a question, a
+    /// plan to approve, a permission for a command.
+    AsksYou,
 
     /// `/` a session stopped by itself.
     Stopped,
@@ -59,8 +59,7 @@ public static class StateSigns
         StateSign.Working => "*",
         StateSign.Asleep => "-",
         StateSign.YourTurn => "~",
-        StateSign.Permission => "|",
-        StateSign.Question => "?",
+        StateSign.AsksYou => "?",
         StateSign.Stopped => "/",
         StateSign.NotAccepted => "!",
         StateSign.Blocked => "#",
@@ -85,8 +84,7 @@ public static class StateSigns
         StateSign.Working => Strings.TerminalWorking,
         StateSign.Asleep => Strings.TerminalAsleep,
         StateSign.YourTurn => Strings.SignYourTurn,
-        StateSign.Permission => Strings.SignPermission,
-        StateSign.Question => Strings.SignQuestion,
+        StateSign.AsksYou => Strings.SignAsksYou,
         StateSign.Stopped => Strings.TerminalStopped,
         StateSign.NotAccepted => Strings.SignNotAccepted,
         StateSign.Blocked => Strings.SignBlocked,
@@ -95,16 +93,15 @@ public static class StateSigns
     };
 
     /// The island and the tabs of the environments count only the signs where the person is
-    /// needed: `~ | ? /`.
+    /// needed: `~ ? /`.
     public static bool NeedsYou(StateSign sign) =>
-        sign is StateSign.YourTurn or StateSign.Permission or StateSign.Question or StateSign.Stopped;
+        sign is StateSign.YourTurn or StateSign.AsksYou or StateSign.Stopped;
 
-    /// The sign of a session row. A row the person has seen has none, as before. A waiting row is
-    /// a permission: the hook does not tell a question apart yet.
+    /// The sign of a session row. A row the person has seen has none, as before.
     public static StateSign? Of(RowState state) => state switch
     {
         RowState.Working => StateSign.Working,
-        RowState.Waiting => StateSign.Permission,
+        RowState.Waiting => StateSign.AsksYou,
         RowState.Done => StateSign.YourTurn,
         RowState.Asleep => StateSign.Asleep,
         RowState.Stopped => StateSign.Stopped,
@@ -117,11 +114,11 @@ public static class StateSigns
     /// What an open session is doing, for the row of the card or release it works on. Unlike the
     /// list of sessions it does not care whether the person has seen it: a card says that its
     /// session waits for the person as long as it does. No terminal is a session asleep.
-    public static StateSign OfSession(TerminalActivity? activity, bool asks = false) => activity switch
+    public static StateSign OfSession(TerminalActivity? activity) => activity switch
     {
         null => StateSign.Asleep,
         TerminalActivity.Working => StateSign.Working,
-        TerminalActivity.Waiting => asks ? StateSign.Question : StateSign.Permission,
+        TerminalActivity.Waiting => StateSign.AsksYou,
         TerminalActivity.Exited => StateSign.Stopped,
         _ => StateSign.YourTurn,
     };

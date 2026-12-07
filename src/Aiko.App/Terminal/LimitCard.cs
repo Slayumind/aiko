@@ -105,6 +105,13 @@ static class LimitCard
         return head;
     }
 
+    /// The sign of a session state and its one word, from the table of StateSigns (D-580).
+    private static FrameworkElement Said(Aiko.Core.Terminal.TerminalActivity activity)
+    {
+        var sign = Aiko.Core.Series.StateSigns.OfSession(activity);
+        return SignMark.WithWord(sign, Aiko.Core.Series.StateSigns.Word(sign));
+    }
+
     /// The state as a sign and a word: a question first, then a stopped session, then whether it
     /// works (D-452). The limit is in the rows under it, so the head does not repeat it (D-537).
     private static FrameworkElement? HeadState(EnvironmentBlock block, WindowSignal signal)
@@ -112,15 +119,15 @@ static class LimitCard
         switch (signal)
         {
             case WindowSignal.Waiting:
-                return SignMark.WithWord(Aiko.Core.Series.StateSign.Question, Strings.TerminalWaiting);
+                return Said(Aiko.Core.Terminal.TerminalActivity.Waiting);
             case WindowSignal.Stopped:
-                return SignMark.WithWord(Aiko.Core.Series.StateSign.Stopped, Strings.TerminalStopped);
+                return Said(Aiko.Core.Terminal.TerminalActivity.Exited);
             case WindowSignal.Working when !block.ShowsHalo:
-                return SignMark.WithWord(Aiko.Core.Series.StateSign.Working, Strings.TerminalWorking);
+                return Said(Aiko.Core.Terminal.TerminalActivity.Working);
         }
 
         return block.ShowsHalo
-            ? SignMark.WithWord(block.StateDot == StateDot.Filled && block.StateIsBright ? Aiko.Core.Series.StateSign.Working : Aiko.Core.Series.StateSign.Asleep, block.State)
+            ? SignMark.WithWord(Aiko.Core.Series.StateSigns.OfSession(block.StateDot == StateDot.Filled && block.StateIsBright ? Aiko.Core.Terminal.TerminalActivity.Working : null), block.State)
             : null;
     }
 

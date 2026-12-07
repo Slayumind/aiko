@@ -119,7 +119,6 @@ public class OfficeDashboardCaseTests
             s.GetProperty("id").GetString()!,
             s.GetProperty("name").GetString()!,
             Enum.Parse<TerminalActivity>(s.GetProperty("activity").GetString()!),
-            s.GetProperty("event").ValueKind == JsonValueKind.Null ? null : Enum.Parse<TerminalEventKind>(s.GetProperty("event").GetString()!),
             s.GetProperty("detail").GetString()!,
             s.GetProperty("since").GetInt64()));
 

@@ -829,7 +829,6 @@ sealed partial class TerminalHost
         return new LiveTerminal(activity, last is null || last.Kind == TerminalEventKind.Finished ? "" : EventLine(last))
         {
             Since = last?.At / 1000 ?? 0,
-            Asks = last?.Kind == TerminalEventKind.AsksQuestion,
         };
     }
 

@@ -4,11 +4,11 @@ using Aiko.Core.Terminal;
 
 namespace Aiko.Core.Office;
 
-/// A session of the terminal as the window knows it now: what it does, its last hook event and
-/// since when, in Unix milliseconds. Event is null when no hook spoke yet.
-public sealed record LiveSession(string Id, string Name, TerminalActivity Activity, TerminalEventKind? Event, string Detail, long Since);
+/// A session of the terminal as the window knows it now: what it does, the detail of its last hook
+/// event and since when, in Unix milliseconds.
+public sealed record LiveSession(string Id, string Name, TerminalActivity Activity, string Detail, long Since);
 
-/// A line of «Ждут тебя»: the sign, what waits, and quiet «4 м · разрешение · session».
+/// A line of «Ждут тебя»: the sign, what waits, and quiet «4 м · спрашивает тебя · session».
 public sealed record WaitingRow(string Session, StateSign Sign, string What, string Meta);
 
 /// The limit of an environment in the summary: «42% · сброс через 2 ч 23 м» in the tone of its
@@ -16,23 +16,19 @@ public sealed record WaitingRow(string Session, StateSign Sign, string What, str
 public sealed record DashLimit(string Environment, string Text, LimitTone Tone);
 
 /// What the dashboard says about the sessions and the limits (D-549, D-550): the sessions that wait
-/// for the owner, only the signs where the owner is needed (`~ || ? x`), the newest first; and the
+/// for the owner, only the signs where the owner is needed (`~ ? /`), the newest first; and the
 /// limit closer to its end, as the tab of the environment shows it. Cases:
 /// spec/cases/office-dashboard.
 public static class DashWaiting
 {
-    /// The sign of a live session, or null when it does not need the owner.
-    public static StateSign? SignOf(TerminalActivity activity, TerminalEventKind? lastEvent) => activity switch
-    {
-        TerminalActivity.Waiting => lastEvent == TerminalEventKind.AsksQuestion ? StateSign.Question : StateSign.Permission,
-        TerminalActivity.Done => StateSign.YourTurn,
-        TerminalActivity.Exited => StateSign.Stopped,
-        _ => null,
-    };
+    /// The sign of a live session from the one table (StateSigns.OfSession), or null when it does
+    /// not need the owner. A turn the owner has seen (Idle) is no longer news.
+    public static StateSign? SignOf(TerminalActivity activity) =>
+        activity != TerminalActivity.Idle && StateSigns.OfSession(activity) is var sign && StateSigns.NeedsYou(sign) ? sign : null;
 
     public static IReadOnlyList<WaitingRow> Rows(IEnumerable<LiveSession> sessions, long now) =>
         [.. sessions
-            .Select(session => (Session: session, Sign: SignOf(session.Activity, session.Event)))
+            .Select(session => (Session: session, Sign: SignOf(session.Activity)))
             .Where(pair => pair.Sign is not null)
             .OrderByDescending(pair => pair.Session.Since)
             .Select(pair => Row(pair.Session, pair.Sign!.Value, now))];
@@ -66,7 +62,7 @@ public static class DashWaiting
     private static WaitingRow Row(LiveSession session, StateSign sign, long now)
     {
         var what = session.Detail.Length > 0 ? session.Detail : session.Name;
-        List<string> meta = [Age(now - session.Since), Word(sign)];
+        List<string> meta = [Age(now - session.Since), StateSigns.Word(sign)];
         if (what != session.Name)
         {
             meta.Add(session.Name);
@@ -74,15 +70,6 @@ public static class DashWaiting
 
         return new WaitingRow(session.Id, sign, what, string.Join(" · ", meta));
     }
-
-    /// The short word of the state in the quiet line: «разрешение», «вопрос».
-    private static string Word(StateSign sign) => sign switch
-    {
-        StateSign.Permission => Strings.DashWaitPermission,
-        StateSign.Question => Strings.DashWaitQuestion,
-        StateSign.YourTurn => Strings.DashWaitYourTurn,
-        _ => Strings.TerminalStopped,
-    };
 
     private static string Format(string text, params object[] arguments) => string.Format(CultureInfo.InvariantCulture, text, arguments);
 }

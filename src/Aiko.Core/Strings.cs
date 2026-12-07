@@ -452,7 +452,6 @@ public static class Strings
             ["TerminalFolderGoneShell"] = ("There is nowhere to open the command line.", "Командную строку негде открыть."),
             ["TerminalRemoveFromList"] = ("Remove from the list", "Убрать из списка"),
             ["TerminalWorking"] = ("working", "работает"),
-            ["TerminalWaiting"] = ("waiting", "ждёт"),
             ["TerminalDone"] = ("done", "готово"),
             ["TerminalAsleep"] = ("asleep", "спит"),
             ["TerminalStopped"] = ("stopped", "остановилась"),
@@ -748,9 +747,8 @@ public static class Strings
             ["KeysHold"] = ("{0} {1}s", "{0} {1}с"),
             ["KeysMore"] = ("{0} · {1} more", "{0} · ещё {1}"),
             ["HoldStripCaption"] = ("Delete forever", "Удалить навсегда"),
-            ["SignYourTurn"] = ("waits for you", "ждёт тебя"),
-            ["SignPermission"] = ("waits for permission", "ждёт разрешения"),
-            ["SignQuestion"] = ("the agent asks", "агент задал вопрос"),
+            ["SignYourTurn"] = ("your move", "твой ход"),
+            ["SignAsksYou"] = ("asks you", "спрашивает тебя"),
             ["SignNotAccepted"] = ("not accepted by the judge", "не принят судьёй"),
             ["SignBlocked"] = ("blocked", "заблокирована"),
             ["SignOpen"] = ("open", "открыто"),
@@ -909,9 +907,6 @@ public static class Strings
             ["DashWaitingTitle"] = ("Waiting for you · {0}", "Ждут тебя · {0}"),
             ["DashWaitingNone"] = ("Waiting for you", "Ждут тебя"),
             ["DashNobodyWaits"] = ("Nobody is waiting now.", "Сейчас никто не ждёт."),
-            ["DashWaitPermission"] = ("permission", "разрешение"),
-            ["DashWaitQuestion"] = ("question", "вопрос"),
-            ["DashWaitYourTurn"] = ("your turn", "твой ход"),
             ["DashAgeHours"] = ("{0}h", "{0}ч"),
             ["DashAgeDays"] = ("{0}d", "{0}д"),
             ["DashDayClosed"] = ("{0}, {1} · closed {2}", "{0}, {1} · закрыто {2}"),
@@ -2244,9 +2239,6 @@ public static class Strings
     /// working
     public static string TerminalWorking => Get("TerminalWorking");
 
-    /// waiting
-    public static string TerminalWaiting => Get("TerminalWaiting");
-
     /// done
     public static string TerminalDone => Get("TerminalDone");
 
@@ -3132,14 +3124,11 @@ public static class Strings
     /// Delete forever
     public static string HoldStripCaption => Get("HoldStripCaption");
 
-    /// waits for you
+    /// your move
     public static string SignYourTurn => Get("SignYourTurn");
 
-    /// waits for permission
-    public static string SignPermission => Get("SignPermission");
-
-    /// the agent asks
-    public static string SignQuestion => Get("SignQuestion");
+    /// asks you
+    public static string SignAsksYou => Get("SignAsksYou");
 
     /// not accepted by the judge
     public static string SignNotAccepted => Get("SignNotAccepted");
@@ -3614,15 +3603,6 @@ public static class Strings
 
     /// Nobody is waiting now.
     public static string DashNobodyWaits => Get("DashNobodyWaits");
-
-    /// permission
-    public static string DashWaitPermission => Get("DashWaitPermission");
-
-    /// question
-    public static string DashWaitQuestion => Get("DashWaitQuestion");
-
-    /// your turn
-    public static string DashWaitYourTurn => Get("DashWaitYourTurn");
 
     /// {0}h
     public static string DashAgeHours => Get("DashAgeHours");

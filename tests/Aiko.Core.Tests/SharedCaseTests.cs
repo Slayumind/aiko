@@ -1126,18 +1126,18 @@ public class SharedCaseTests
     {
         var cases = SpecCases.Json("terminal-window");
         static SessionRow RowOf(JsonElement row, long since = 0) =>
-            new("r", "row", Enum.Parse<RowState>(row[0].GetString()!, ignoreCase: true), "", 0) { Asks = row[1].GetBoolean(), Since = since };
+            new("r", "row", Enum.Parse<RowState>(row[0].GetString()!, ignoreCase: true), "", 0) { Since = since };
 
         foreach (var row in cases.GetProperty("signs").EnumerateArray())
         {
-            Assert.True(SessionRows.Sign(RowOf(row))?.ToString() == row[2].GetString(), row.GetRawText());
+            Assert.True(SessionRows.Sign(RowOf(row))?.ToString() == row[1].GetString(), row.GetRawText());
         }
 
         foreach (var row in cases.GetProperty("times").EnumerateArray())
         {
-            var time = SessionRows.Time(RowOf(row, row[2].GetInt64()), row[3].GetInt64());
+            var time = SessionRows.Time(RowOf(row, row[1].GetInt64()), row[2].GetInt64());
             Assert.True(
-                (time is null ? null : Camel(time.Value.Unit)) == row[4].GetString() && (time?.Count ?? 0) == row[5].GetInt32(),
+                (time is null ? null : Camel(time.Value.Unit)) == row[3].GetString() && (time?.Count ?? 0) == row[4].GetInt32(),
                 $"{row.GetRawText()} gave {time}");
         }
     }

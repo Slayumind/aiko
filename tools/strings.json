@@ -2939,13 +2939,6 @@
     ]
   ],
   [
-    "TerminalWaiting",
-    [
-      "waiting",
-      "ждёт"
-    ]
-  ],
-  [
     "TerminalDone",
     [
       "done",
@@ -5037,22 +5030,15 @@
   [
     "SignYourTurn",
     [
-      "waits for you",
-      "ждёт тебя"
+      "your move",
+      "твой ход"
     ]
   ],
   [
-    "SignPermission",
+    "SignAsksYou",
     [
-      "waits for permission",
-      "ждёт разрешения"
-    ]
-  ],
-  [
-    "SignQuestion",
-    [
-      "the agent asks",
-      "агент задал вопрос"
+      "asks you",
+      "спрашивает тебя"
     ]
   ],
   [
@@ -6159,27 +6145,6 @@
     [
       "Nobody is waiting now.",
       "Сейчас никто не ждёт."
-    ]
-  ],
-  [
-    "DashWaitPermission",
-    [
-      "permission",
-      "разрешение"
-    ]
-  ],
-  [
-    "DashWaitQuestion",
-    [
-      "question",
-      "вопрос"
-    ]
-  ],
-  [
-    "DashWaitYourTurn",
-    [
-      "your turn",
-      "твой ход"
     ]
   ],
   [

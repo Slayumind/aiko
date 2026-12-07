@@ -58,8 +58,9 @@ public sealed record TerminalEvent(TerminalEventKind Kind, string Detail, long A
     private static readonly HashSet<string> QuestionNotifications = ["elicitation_dialog", "agent_needs_input"];
 
     /// Tools that stop the turn until the person answers: a question with choices and a plan to
-    /// approve. Claude Code calls neither PermissionRequest nor a notification for them, so their
-    /// start is the only sign that the session waits (RESEARCH, D-539).
+    /// approve. Their start says the session waits (RESEARCH, D-539); in the plan mode Claude Code
+    /// also asks a PermissionRequest for ExitPlanMode, which stays a question, not a permission
+    /// (D-580).
     private static readonly HashSet<string> QuestionTools = ["AskUserQuestion", "ExitPlanMode"];
 
     public bool IsWaiting => Kind is TerminalEventKind.AsksPermission or TerminalEventKind.AsksQuestion;
@@ -97,6 +98,7 @@ public sealed record TerminalEvent(TerminalEventKind Kind, string Detail, long A
             // Only the start of a tool: async hooks overtake each other, and the end of one tool
             // came seconds after the start of the next (a live check, D-366).
             "PreToolUse" => ToolEvent(tool, input),
+            "PermissionRequest" when QuestionTools.Contains(tool) => (TerminalEventKind.AsksQuestion, ""),
             "PermissionRequest" => (TerminalEventKind.AsksPermission, ToolEvent(tool, input).Detail),
             // A permission prompt is told by PermissionRequest six seconds earlier (spike 2026-10),
             // and with the detail; the notification would only wipe it.

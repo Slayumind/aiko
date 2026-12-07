@@ -13,11 +13,11 @@ namespace Aiko.App;
 /// it stands alone. The word of the state is in its tip.
 ///
 /// The characters of the font are not of one size: «*» and «~» are small, «-» is a dot. So
-/// «* ~ | / -» are drawn as lines with the stem of the type, all as high as «?» and standing on the
+/// «* ~ / -» are drawn as lines with the stem of the type, all as high as «?» and standing on the
 /// line of the text (D-562). «?», «!», «#», «x» and the space stay text.
 ///
-///     row.Children.Add(SignMark.Create(StateSign.Permission));          // "[|]", the bar in Caution
-///     row.Children.Add(SignMark.Create(StateSigns.Of(card.Done, card.Blocked)));
+///     row.Children.Add(SignMark.Create(StateSign.AsksYou));             // "[?]" in Caution
+///     row.Children.Add(SignMark.Create(StateSigns.OfWork(card.Done, card.Blocked)));
 ///     var (count, number) = SignMark.Counted(StateSign.Stopped);        // "/ 2" on the island
 static class SignMark
 {
@@ -117,7 +117,7 @@ static class SignMark
     /// The brackets keep the quiet colour whatever the sign and the hover: only the sign speaks.
     private static Run Bracket(string text, string size) => new(text) { Foreground = Tokens.Brush("QuietText"), FontSize = Tokens.Get<double>(size) };
 
-    private static bool Drawn(string characters) => characters is "*" or "~" or "|" or "/" or "-";
+    private static bool Drawn(string characters) => characters is "*" or "~" or "/" or "-";
 
     /// The sign as lines in a box as high as a capital, its bottom on the base line. The lines take
     /// the colour of the text, so a hover that changes it changes them too.
@@ -143,7 +143,7 @@ static class SignMark
         return path;
     }
 
-    /// inset: half a stem, so the round ends of «|» and «/» stay inside the height.
+    /// inset: half a stem, so the round ends of «/» stay inside the height.
     private static Geometry Outline(string characters, double w, double h, double inset)
     {
         var mid = h / 2;
@@ -174,9 +174,6 @@ static class SignMark
                     draw.BeginFigure(new Point(0, mid), false, false);
                     draw.BezierTo(new Point(w * 0.18, mid - (lift * 2)), new Point(w * 0.32, mid - (lift * 2)), new Point(w / 2, mid), true, true);
                     draw.BezierTo(new Point(w * 0.68, mid + (lift * 2)), new Point(w * 0.82, mid + (lift * 2)), new Point(w, mid), true, true);
-                    break;
-                case "|":
-                    Segment(w / 2, inset, w / 2, h - inset);
                     break;
                 case "/":
                     Segment(w * 0.2, h - inset, w * 0.8, inset);

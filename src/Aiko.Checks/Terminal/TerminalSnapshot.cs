@@ -163,8 +163,8 @@ static class TerminalSnapshot
             new("Work", work, 0, new LimitBadge(LimitKind.FiveHour, low ? 91 : 82, low ? LimitTone.Critical : LimitTone.Caution) { ResetsAt = now.AddMinutes(70) }),
         ];
 
-        static SessionRow Row(string id, string name, RowState rowState, long since, bool asks = false) =>
-            new(id, name, rowState, "", since) { Since = since, Asks = asks };
+        static SessionRow Row(string id, string name, RowState rowState, long since) =>
+            new(id, name, rowState, "", since) { Since = since };
 
         RowGroup[] groups = empty
             ?
@@ -177,7 +177,7 @@ static class TerminalSnapshot
             ?
             [
                 new(@"C:\Users\me\Aiko\office-kodiaks", "office-kodiaks", [Row("w1", "Office Hub", RowState.Asleep, seconds - 20 * 3600)]),
-                new(@"C:\work\kodiaks", "kodiaks", [Row("w2", "Clocks", RowState.Waiting, seconds - 4 * 60, asks: true)]),
+                new(@"C:\work\kodiaks", "kodiaks", [Row("w2", "Clocks", RowState.Waiting, seconds - 4 * 60)]),
                 new(@"C:\work\gpa", "gpa", [Row("w3", "GPA", RowState.Working, seconds - 12 * 60)]),
             ]
             :
@@ -276,9 +276,9 @@ static class TerminalSnapshot
         IReadOnlyList<Aiko.Core.Office.LiveSession> sessions = Environment.GetEnvironmentVariable("AIKO_TRY_DASH_WAITING") == "1"
             ?
             [
-                new("s1", "Voice in the editor", TerminalActivity.Waiting, TerminalEventKind.AsksPermission, "git push origin main", ms - (4 * 60_000)),
-                new("s2", "Weapon balance", TerminalActivity.Waiting, TerminalEventKind.AsksQuestion, "", ms - (62 * 60_000)),
-                new("s3", "Cards and sessions", TerminalActivity.Done, TerminalEventKind.Finished, "", ms - (20 * 60_000)),
+                new("s1", "Voice in the editor", TerminalActivity.Waiting, "git push origin main", ms - (4 * 60_000)),
+                new("s2", "Weapon balance", TerminalActivity.Waiting, "", ms - (62 * 60_000)),
+                new("s3", "Cards and sessions", TerminalActivity.Done, "", ms - (20 * 60_000)),
             ]
             : [];
         return new OfficeLive(name => limits.GetValueOrDefault(name), () => sessions, _ => { });

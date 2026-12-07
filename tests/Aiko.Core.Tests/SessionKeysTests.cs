@@ -50,10 +50,10 @@ public class SessionKeysTests
         var sessions = TerminalSessions.Empty
             .Add("a", "Aiko", "/work", "asks", 100)
             .Add("b", "Aiko", "/work", "sleeps", 200);
-        var rows = SessionRows.For(sessions, "Aiko", id => id == "a" ? new LiveTerminal(TerminalActivity.Waiting, "") { Since = 150, Asks = true } : null)
+        var rows = SessionRows.For(sessions, "Aiko", id => id == "a" ? new LiveTerminal(TerminalActivity.Waiting, "") { Since = 150 } : null)
             .Single().Rows;
 
-        Assert.Equal((150L, true, StateSign.Question), (rows[0].Since, rows[0].Asks, SessionRows.Sign(rows[0])));
-        Assert.Equal((200L, false, StateSign.Asleep), (rows[1].Since, rows[1].Asks, SessionRows.Sign(rows[1])));
+        Assert.Equal((150L, StateSign.AsksYou), (rows[0].Since, SessionRows.Sign(rows[0])));
+        Assert.Equal((200L, StateSign.Asleep), (rows[1].Since, SessionRows.Sign(rows[1])));
     }
 }

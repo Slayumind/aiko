@@ -248,8 +248,8 @@ public partial class IslandPanel : UserControl
         return new PathGeometry([figure]);
     }
 
-    /// The signs of the list of sessions, alone, each with its number (D-571): «|» waits for a
-    /// permission, «~» your turn, «/» stopped, «*» works; each in a field of 12 with its number 4
+    /// The signs of the list of sessions, alone, each with its number (D-571): «?» the agent asks
+    /// you, «~» your turn, «/» stopped, «*» works; each in a field of 12 with its number 4
     /// units after it; 12 units after the rings, in the same row. With no session to count the island
     /// is as it was.
     private void DrawSessions()
@@ -259,23 +259,23 @@ public partial class IslandPanel : UserControl
         Sessions.Margin = _sessions.IsEmpty ? new Thickness(0) : new Thickness(12, 0, 0, 0);
         if (_sessions.Waiting > 0)
         {
-            _waitingMark = AddMark(StateSign.Question, _sessions.Waiting);
+            _waitingMark = AddMark(StateSigns.OfSession(TerminalActivity.Waiting), _sessions.Waiting);
             _waitingMark.Cursor = System.Windows.Input.Cursors.Hand;
         }
 
         if (_sessions.Done > 0)
         {
-            AddMark(StateSign.YourTurn, _sessions.Done);
+            AddMark(StateSigns.OfSession(TerminalActivity.Done), _sessions.Done);
         }
 
         if (_sessions.Stopped > 0)
         {
-            AddMark(StateSign.Stopped, _sessions.Stopped);
+            AddMark(StateSigns.OfSession(TerminalActivity.Exited), _sessions.Stopped);
         }
 
         if (_sessions.Working > 0)
         {
-            AddMark(StateSign.Working, _sessions.Working);
+            AddMark(StateSigns.OfSession(TerminalActivity.Working), _sessions.Working);
         }
     }
 
