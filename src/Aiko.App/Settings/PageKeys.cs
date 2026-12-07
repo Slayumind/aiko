@@ -77,17 +77,19 @@ public sealed class PageKeys
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
         if (Asking is not null)
         {
-            switch (key)
+            if (InputKeys.IsKey(key, InputAction.Open))
             {
-                case Key.Enter:
-                    Press();
-                    return true;
-                case Key.Escape:
-                    Cancel();
-                    return true;
-                default:
-                    return false;
+                Press();
+                return true;
             }
+
+            if (InputKeys.IsKey(key, InputAction.Back))
+            {
+                Cancel();
+                return true;
+            }
+
+            return false;
         }
 
         // Letters and Del belong to a field somebody types in.
@@ -107,7 +109,7 @@ public sealed class PageKeys
 
     public bool KeyUp(KeyEventArgs e)
     {
-        if (Asking is null || e.Key != Key.Enter)
+        if (Asking is null || !InputKeys.IsKey(e.Key, InputAction.Open))
         {
             return false;
         }

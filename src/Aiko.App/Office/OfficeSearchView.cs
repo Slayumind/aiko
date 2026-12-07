@@ -293,6 +293,9 @@ sealed class OfficeSearchView : OfficeView
         Refresh();
     }
 
+    /// The keys the screen hears: those of its keys line and the paste into the query.
+    private static InputAction[] Heard => [.. Offered, InputAction.Paste];
+
     private static readonly InputAction[] Offered =
         [InputAction.Pick, InputAction.Open, InputAction.SwitchView, InputAction.Restore, InputAction.Delete, InputAction.Back];
 
@@ -434,7 +437,7 @@ sealed class OfficeSearchView : OfficeView
             return;
         }
 
-        Scene.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.Escape) { RoutedEvent = Keyboard.KeyDownEvent });
+        Scene.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, InputKeys.KeyOfAction(InputAction.Back)) { RoutedEvent = Keyboard.KeyDownEvent });
     }
 
     private void OnKey(object sender, KeyEventArgs e)
@@ -444,31 +447,32 @@ sealed class OfficeSearchView : OfficeView
             return;
         }
 
-        var plain = Keyboard.Modifiers == ModifierKeys.None;
-        e.Handled = e.Key switch
+        e.Handled = InputKeys.Of(e, Heard) switch
         {
-            Key.Down or Key.Up => Run(() => Step(e.Key == Key.Down ? 1 : -1)),
-            Key.Tab when plain => Run(() => Narrow(SearchMoves.NextFilter(_found, _only))),
-            Key.Enter when Asking => Run(() =>
+            InputAction.Pick => Run(() => Step(InputKeys.Step(e.Key))),
+            InputAction.SwitchView => Run(() => Narrow(SearchMoves.NextFilter(_found, _only))),
+            InputAction.Open when Asking => Run(() =>
             {
                 if (!e.IsRepeat)
                 {
                     _strip!.Press();
                 }
             }),
-            Key.Enter => Run(Open),
-            Key.Escape when SearchMoves.Esc(Asking, _pick, _query) != SearchEsc.Back => Run(Esc),
-            _ when !Asking && SearchMoves.Archived(_pick) && InputKeys.Of(e, Offered) is InputAction.Delete => Run(Ask),
-            _ when !Asking && SearchMoves.Archived(_pick) && InputKeys.Of(e, Offered) is InputAction.Restore => Run(Restore),
-            Key.Back when !Asking => Run(() => Type(Keyboard.Modifiers.HasFlag(ModifierKeys.Control) ? WithoutLastWord(_query) : _query.Length > 0 ? _query[..^1] : "")),
-            Key.V when Keyboard.Modifiers == ModifierKeys.Control && !Asking => Run(Paste),
+            InputAction.Open => Run(Open),
+            InputAction.Back when SearchMoves.Esc(Asking, _pick, _query) != SearchEsc.Back => Run(Esc),
+            InputAction.Delete when !Asking && SearchMoves.Archived(_pick) => Run(Ask),
+            InputAction.Restore when !Asking && SearchMoves.Archived(_pick) => Run(Restore),
+            InputAction.Paste when !Asking => Run(Paste),
+
+            // Backspace edits the query, as in a field: it is typing, not an action of the map.
+            null when e.Key == Key.Back && !Asking => Run(() => Type(Keyboard.Modifiers.HasFlag(ModifierKeys.Control) ? WithoutLastWord(_query) : _query.Length > 0 ? _query[..^1] : "")),
             _ => false,
         };
     }
 
     private void OnKeyUp(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Enter && Asking)
+        if (InputKeys.IsKey(e.Key, InputAction.Open) && Asking)
         {
             _strip!.Release();
             e.Handled = true;

@@ -91,7 +91,7 @@ sealed class WindowKeys : IDisposable
         // The state of the keys from the system: WPF has not seen the keys a child window got.
         if ((int)message.wParam == VirtualF2 && !Held(VirtualControl) && !Held(VirtualAlt) && !Held(VirtualShift))
         {
-            handled = PlainKey?.Invoke(Key.F2, message.hwnd != _window) ?? false;
+            handled = PlainKey?.Invoke(InputKeys.KeyOfAction(Aiko.Core.Series.InputAction.Rename), message.hwnd != _window) ?? false;
             return;
         }
 

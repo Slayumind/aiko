@@ -206,7 +206,7 @@ sealed class MemoryBlock : StackPanel
             row.MouseLeftButtonUp += (_, _) => Toggle(section.Category);
             row.KeyDown += (_, e) =>
             {
-                if (e.Key is Key.Enter or Key.Space)
+                if (InputKeys.IsKey(e.Key, InputAction.Open))
                 {
                     e.Handled = true;
                     Toggle(section.Category);

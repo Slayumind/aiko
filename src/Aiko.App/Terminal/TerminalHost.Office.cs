@@ -96,7 +96,7 @@ sealed partial class TerminalHost
         // Esc goes back a screen in the Office, and from its first screen back to the session.
         _window.KeyDown += (_, e) =>
         {
-            if (e.Key != System.Windows.Input.Key.Escape || e.Handled || _officeScene is not { } office)
+            if (!InputKeys.IsKey(e.Key, InputAction.Back) || e.Handled || _officeScene is not { } office)
             {
                 return;
             }

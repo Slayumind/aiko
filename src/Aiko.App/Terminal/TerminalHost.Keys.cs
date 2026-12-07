@@ -165,14 +165,7 @@ sealed partial class TerminalHost
     }
 
     /// The name of a WPF key in the table of the core.
-    private static string KeyName(System.Windows.Input.Key key) => key switch
-    {
-        System.Windows.Input.Key.OemComma => "Comma",
-        System.Windows.Input.Key.OemPlus or System.Windows.Input.Key.Add => "Plus",
-        System.Windows.Input.Key.OemMinus or System.Windows.Input.Key.Subtract => "Minus",
-        System.Windows.Input.Key.D0 or System.Windows.Input.Key.NumPad0 => "0",
-        _ => key.ToString(),
-    };
+    private static string KeyName(System.Windows.Input.Key key) => InputKeys.WindowName(key);
 
     private void GoRound(int step)
     {

@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using Aiko.Core;
 using Aiko.Core.Office;
+using Aiko.Core.Series;
 using static Aiko.App.Widgets;
 
 namespace Aiko.App;
@@ -180,17 +181,17 @@ sealed class OfficeCardPage : OfficeDocumentPage
             return false;
         }
 
-        switch (key)
+        switch (InputKeys.NameOf(key, Keyboard.Modifiers) is { } name ? InputMap.ActionOf(name, [InputAction.Pick, InputAction.RemoveItem, InputAction.Comment]) : null)
         {
-            case Key.Up or Key.Down when _card is { } card && Checklist.Items(card.Description).Count > 0:
-                _current += key == Key.Up ? -1 : 1;
+            case InputAction.Pick when _card is { } card && Checklist.Items(card.Description).Count > 0:
+                _current += InputKeys.Step(key);
                 Refresh();
                 BringIntoSight(_items.Children.Count > _current ? _items.Children[_current] as FrameworkElement : null);
                 return true;
-            case Key.Delete when (Keyboard.Modifiers & ModifierKeys.Control) != 0:
+            case InputAction.RemoveItem:
                 RemoveItem(_current);
                 return true;
-            case var _ when InputKeys.NameOf(key, ModifierKeys.None) == Aiko.Core.Series.InputMap.Key(Aiko.Core.Series.InputAction.Comment):
+            case InputAction.Comment:
                 WriteComment();
                 return true;
             default:
@@ -540,7 +541,7 @@ sealed class OfficeCardPage : OfficeDocumentPage
         _description.AcceptsReturn = true;
         _description.KeyDown += (_, e) =>
         {
-            if (e.Key == Key.Escape && _card is not null && _description.Text != Checklist.Prose(_card.Description))
+            if (InputKeys.IsKey(e.Key, InputAction.Back) && _card is not null && _description.Text != Checklist.Prose(_card.Description))
             {
                 e.Handled = true;
                 _description.Text = Checklist.Prose(_card.Description);
@@ -551,14 +552,14 @@ sealed class OfficeCardPage : OfficeDocumentPage
         // Enter adds the item and empties the field; Esc empties it.
         _newItem.KeyDown += (_, e) =>
         {
-            if (e.Key == Key.Enter && _newItem.Text.Trim().Length > 0)
+            if (InputKeys.IsKey(e.Key, InputAction.Open) && _newItem.Text.Trim().Length > 0)
             {
                 e.Handled = true;
                 var text = _newItem.Text;
                 _newItem.Text = "";
                 Change(o => OfficeCards.AddChecklistItem(o, _number, text));
             }
-            else if (e.Key == Key.Escape && _newItem.Text.Length > 0)
+            else if (InputKeys.IsKey(e.Key, InputAction.Back) && _newItem.Text.Length > 0)
             {
                 e.Handled = true;
                 _newItem.Text = "";
@@ -569,12 +570,12 @@ sealed class OfficeCardPage : OfficeDocumentPage
         _comment.AcceptsReturn = true;
         _comment.PreviewKeyDown += (_, e) =>
         {
-            if (e.Key == Key.Enter && (Keyboard.Modifiers & ModifierKeys.Shift) == 0)
+            if (InputKeys.Is(e, InputAction.Open))
             {
                 e.Handled = true;
                 SendComment();
             }
-            else if (e.Key == Key.Escape && _writing)
+            else if (InputKeys.IsKey(e.Key, InputAction.Back) && _writing)
             {
                 e.Handled = true;
                 if (_comment.Text.Length > 0)

@@ -327,7 +327,7 @@ public partial class EnvironmentPage : UserControl, IKeyedPage
 
     private void OnNameKeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Enter)
+        if (InputKeys.IsKey(e.Key, InputAction.Open))
         {
             CommitName();
             e.Handled = true;
@@ -338,7 +338,7 @@ public partial class EnvironmentPage : UserControl, IKeyedPage
 
     private void OnCommandKeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Enter)
+        if (InputKeys.IsKey(e.Key, InputAction.Open))
         {
             CommitCommand();
             e.Handled = true;

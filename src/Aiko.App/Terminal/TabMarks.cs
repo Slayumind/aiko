@@ -16,7 +16,7 @@ sealed class TabMarks
 
     public TabMarks()
     {
-        _waiting = Mark(Aiko.Core.Series.StateSign.Permission);
+        _waiting = Mark(Aiko.Core.Series.StateSign.Question);
         _done = Mark(Aiko.Core.Series.StateSign.YourTurn);
         _stopped = Mark(Aiko.Core.Series.StateSign.Stopped);
     }

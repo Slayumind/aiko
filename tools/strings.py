@@ -75,7 +75,8 @@ def write_core(path, data):
         if len(summary) > 92:
             summary = summary[:89] + "..."
         summary = summary.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-        parts.append('\n    /// %s\n    public static string %s => Get("%s");\n' % (summary, key, key))
+        getter = 'Series.InputMap.Fill(Get("%s"))' % key if KEY_HOLE in "".join(value) else 'Get("%s")' % key
+        parts.append('\n    /// %s\n    public static string %s => %s;\n' % (summary, key, getter))
     parts.append("}\n")
     io.open(path, "w", encoding="utf-8", newline="\n").write("".join(parts))
 
@@ -195,6 +196,29 @@ def check_units(data):
                 raise SystemExit("%s: a space between a number and its unit: %s" % (entry[0], found.group(0)))
 
 
+KEY_HOLE = "{key:"
+
+# A key of Aiko written by hand in a text. The Russian words are read: in English "Enter" is also a
+# verb ("Enter a name").
+HAND_KEY = re.compile(r"Ctrl\+|Cmd\+|Shift\+|\bEnter\b|\bEsc\b|\bTab\b|\bF2\b|\bDel\b|[↑↓]")
+
+# Texts that name a key of another program, not of Aiko: Enter in PowerShell, Enter that Claude
+# Code takes to go on.
+OTHER_PROGRAM_KEYS = {"InstallHow", "TerminalStoppedLine"}
+
+
+def check_hand_keys(data):
+    """A text names a key of Aiko only as {key:action}: the key then comes from the input map,
+    and a text cannot say another key than the one that works (D-576)."""
+    for entry in data:
+        if entry[0] in OTHER_PROGRAM_KEYS:
+            continue
+        for text in (entry[1][1], for_mac(entry)[1]):
+            found = HAND_KEY.search(re.sub(r"\{key:\w+\}", "", text))
+            if found:
+                raise SystemExit("%s: a key written by hand (%s); write {key:action}" % (entry[0], found.group(0)))
+
+
 def swift_text(text):
     return mac_keys(text).replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
 
@@ -213,8 +237,9 @@ def write_swift(path, data):
         if len(summary) > 92:
             summary = summary[:89] + "..."
         # Spelled with the type name because a bare get( reads as the start of a getter.
-        parts.append('\n    /// %s\n    public static var %s: String { Strings.get("%s") }\n'
-                     % (summary, swift_name(key), key))
+        getter = 'InputMap.fill(Strings.get("%s"))' % key if KEY_HOLE in "".join(value) else 'Strings.get("%s")' % key
+        parts.append('\n    /// %s\n    public static var %s: String { %s }\n'
+                     % (summary, swift_name(key), getter))
     parts.append("}\n")
     io.open(path, "w", encoding="utf-8", newline="\n").write("".join(parts))
 
@@ -245,6 +270,7 @@ def main():
     check_mac_keys(data)
     check_mac_places(data)
     check_units(data)
+    check_hand_keys(data)
 
     write_core(os.path.join(ROOT, "src", "Aiko.Core", "Strings.cs"), data)
     write_swift(os.path.join(ROOT, "mac", "Sources", "AikoKit", "Strings.swift"), data)

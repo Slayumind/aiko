@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using Aiko.Core.Series;
 using Aiko.Core.Terminal;
 
 namespace Aiko.App;
@@ -112,19 +113,19 @@ sealed class PaletteView : FloatingPanel
 
     private void OnKey(object sender, KeyEventArgs e)
     {
-        switch (e.Key)
+        switch (InputKeys.Of(e, [InputAction.Back, InputAction.Pick, InputAction.Open, InputAction.OpenShell]))
         {
-            case Key.Escape:
+            case InputAction.Back:
                 e.Handled = true;
                 Closed?.Invoke();
                 break;
-            case Key.Down or Key.Up when _lines.Count > 0:
+            case InputAction.Pick when _lines.Count > 0:
                 e.Handled = true;
-                Light((_lit + (e.Key == Key.Down ? 1 : -1) + _lines.Count) % _lines.Count, scroll: true);
+                Light((_lit + InputKeys.Step(e.Key) + _lines.Count) % _lines.Count, scroll: true);
                 break;
-            case Key.Enter:
+            case InputAction.Open or InputAction.OpenShell:
                 e.Handled = true;
-                Pick(_lit, Keyboard.Modifiers.HasFlag(ModifierKeys.Control));
+                Pick(_lit, InputKeys.Is(e, InputAction.OpenShell));
                 break;
         }
     }

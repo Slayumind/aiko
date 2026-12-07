@@ -208,7 +208,7 @@ public partial class TerminalPage : UserControl, IKeyedPage
 
     private void OnKeyBoxKey(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Enter)
+        if (InputKeys.IsKey(e.Key, InputAction.Open))
         {
             KeyAction();
         }

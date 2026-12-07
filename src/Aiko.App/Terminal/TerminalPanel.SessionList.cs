@@ -383,12 +383,12 @@ sealed partial class TerminalPanel
             return;
         }
 
-        if (e.Key == Key.Enter)
+        if (InputKeys.IsKey(e.Key, InputAction.Open))
         {
             e.Handled = true;
             fill.Press();
         }
-        else if (e.Key == Key.Escape)
+        else if (InputKeys.IsKey(e.Key, InputAction.Back))
         {
             e.Handled = true;
             DropQuestion(focusBack: true);
@@ -397,7 +397,7 @@ sealed partial class TerminalPanel
 
     private void QuestionKeyUp(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Enter && _closeFill is { } fill)
+        if (InputKeys.IsKey(e.Key, InputAction.Open) && _closeFill is { } fill)
         {
             e.Handled = true;
             fill.Release();
@@ -517,10 +517,10 @@ sealed partial class TerminalPanel
 
         field.PreviewKeyDown += (_, e) =>
         {
-            if (e.Key is Key.Enter or Key.Escape)
+            if (InputKeys.IsKey(e.Key, InputAction.Open) || InputKeys.IsKey(e.Key, InputAction.Back))
             {
                 e.Handled = true;
-                Finish(keep: e.Key == Key.Enter);
+                Finish(keep: InputKeys.IsKey(e.Key, InputAction.Open));
             }
         };
         field.LostKeyboardFocus += (_, _) => Finish(keep: true);

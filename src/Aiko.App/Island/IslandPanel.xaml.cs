@@ -259,7 +259,7 @@ public partial class IslandPanel : UserControl
         Sessions.Margin = _sessions.IsEmpty ? new Thickness(0) : new Thickness(12, 0, 0, 0);
         if (_sessions.Waiting > 0)
         {
-            _waitingMark = AddMark(StateSign.Permission, _sessions.Waiting);
+            _waitingMark = AddMark(StateSign.Question, _sessions.Waiting);
             _waitingMark.Cursor = System.Windows.Input.Cursors.Hand;
         }
 

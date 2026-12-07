@@ -68,7 +68,7 @@ public enum Strings {
         "MenuShowInRing": ("Show {0} in the ring", "Показать в кольце: {0}"),
         "MenuOpen": ("Open", "Открыть"),
         "Settings": ("Settings", "Настройки"),
-        "SettingsCloseTip": ("Close settings · Esc", "Закрыть настройки · Esc"),
+        "SettingsCloseTip": ("Close settings · {key:back}", "Закрыть настройки · {key:back}"),
         "QuitAiko": ("Quit Aiko", "Выйти из Aiko"),
         "CheckUpdatesToggle": ("Check for updates", "Проверять обновления"),
         "SectionWhenClosed": ("when the window is closed", "когда окно закрыто"),
@@ -401,29 +401,29 @@ public enum Strings {
         "MeetAikoSettings": ("The temperament, the mood, the skills and the memory are on the Personality page. It works in new sessions.", "Темперамент, настроение, навыки и память — на странице «Личность». Действует в новых сессиях."),
         "MeetAikoTurnOn": ("Turn on in {0}", "Включить в среде {0}"),
         "StateOn": ("on", "включена"),
-        "TerminalEditorHintPassing": ("Keys go to the menu of Claude Code · **Enter** or **Esc** ends it", "Клавиши уходят в меню Claude Code · **Enter** или **Esc** — закончить"),
-        "TerminalEditorHintCompose": ("**Enter** into the line of Claude Code · **Shift+Enter** new line · **Esc** close", "**Enter** вставить в строку Claude Code · **Shift+Enter** новая строка · **Esc** закрыть"),
-        "TerminalEditorHintShellText": ("**Enter** run · **Tab** path · **Shift+Enter** new line", "**Enter** выполнить · **Tab** путь · **Shift+Enter** новая строка"),
-        "TerminalEditorHintShellEmpty": ("The field is empty: **↑ ↓** history, other keys go straight to the terminal", "Поле пустое — **↑ ↓** история, остальные клавиши идут прямо в терминал"),
-        "TerminalEditorHintText": ("**Enter** send · **Shift+Enter** new line · **Cmd+Shift+Space** voice", "**Enter** отправить · **Shift+Enter** новая строка · **Cmd+Shift+Space** голос"),
+        "TerminalEditorHintPassing": ("Keys go to the menu of Claude Code · **{key:open}** or **{key:back}** ends it", "Клавиши уходят в меню Claude Code · **{key:open}** или **{key:back}** — закончить"),
+        "TerminalEditorHintCompose": ("**{key:open}** into the line of Claude Code · **{key:newLine}** new line · **{key:back}** close", "**{key:open}** вставить в строку Claude Code · **{key:newLine}** новая строка · **{key:back}** закрыть"),
+        "TerminalEditorHintShellText": ("**{key:open}** run · **{key:complete}** path · **{key:newLine}** new line", "**{key:open}** выполнить · **{key:complete}** путь · **{key:newLine}** новая строка"),
+        "TerminalEditorHintShellEmpty": ("The field is empty: **{key:pick}** history, other keys go straight to the terminal", "Поле пустое — **{key:pick}** история, остальные клавиши идут прямо в терминал"),
+        "TerminalEditorHintText": ("**{key:open}** send · **{key:newLine}** new line · **{key:dictate}** voice", "**{key:open}** отправить · **{key:newLine}** новая строка · **{key:dictate}** голос"),
         "TerminalEditorHintEmpty": ("The field is empty: keys go straight to the terminal", "Поле пустое — клавиши идут прямо в терминал"),
         "TerminalEditorPicture": ("picture {0}", "картинка {0}"),
         "TerminalEditorPlaceholder": ("Type or say", "Напиши или скажи"),
         "TerminalSearchHint": ("Find a session", "Найти сессию"),
-        "TerminalSearchKeys": ("↑ ↓ choose · Enter open · Esc close", "↑ ↓ выбрать · Enter открыть · Esc закрыть"),
+        "TerminalSearchKeys": ("{key:pick} choose · {key:open} open · {key:back} close", "{key:pick} выбрать · {key:open} открыть · {key:back} закрыть"),
         "TerminalSearchOpen": ("Open", "Открытые"),
         "TerminalSearchClosed": ("Closed", "Закрытые"),
         "TerminalSearchOutside": ("Started outside Aiko", "Начаты вне Aiko"),
         "TerminalSourceTerminal": ("terminal", "терминал"),
         "TerminalSourceOther": ("other app", "другая программа"),
         "TerminalNewSession": ("New session", "Новая сессия"),
-        "TerminalNewSessionKey": ("Cmd+Shift+T", "Cmd+Shift+T"),
+        "TerminalNewSessionKey": ("{key:newSession}", "{key:newSession}"),
         "TerminalGroupNewSession": ("New session of Claude Code in this folder", "Новая сессия Claude Code в этой папке"),
         "TerminalGroupNewShell": ("Command line in this folder", "Командная строка в этой папке"),
         "TerminalGroupOpenFolder": ("Open the folder", "Открыть папку"),
         "TerminalFolderGone": ("This folder is no longer on the disk", "Этой папки больше нет на диске"),
         "TerminalPickFolderHint": ("Folder for the new session", "Папка для новой сессии"),
-        "TerminalPickFolderKeys": ("↑ ↓ choose · Enter Claude Code · Cmd+Enter command line · Esc close", "↑ ↓ выбрать · Enter Claude Code · Cmd+Enter командная строка · Esc закрыть"),
+        "TerminalPickFolderKeys": ("{key:pick} choose · {key:open} Claude Code · {key:openShell} command line · {key:back} close", "{key:pick} выбрать · {key:open} Claude Code · {key:openShell} командная строка · {key:back} закрыть"),
         "TerminalPickOtherFolder": ("Another folder…", "Другая папка…"),
         "TerminalEventThinking": ("thinking", "думает"),
         "TerminalEventReading": ("reading {0}", "читает {0}"),
@@ -474,7 +474,7 @@ public enum Strings {
         "ShellExplain": ("Explain", "Объяснить"),
         "ShellExplaining": ("Asking Claude Code…", "Спрашиваю Claude Code…"),
         "ShellExplainFailed": ("Claude Code did not answer. Press Explain again in a minute.", "Claude Code не ответил. Нажми «Объяснить» ещё раз через минуту."),
-        "ShellSuggestion": ("{0}   **Tab** take", "{0}   **Tab** взять"),
+        "ShellSuggestion": ("{0}   **{key:complete}** take", "{0}   **{key:complete}** взять"),
         "ShellSuggestFailed": ("Claude Code did not answer. Edit the request to ask again.", "Claude Code не ответил. Поправь запрос, чтобы спросить снова."),
         "ShellSuggesting": ("Looking for a command…", "Ищу команду…"),
         "ShellFind": ("Find in the output", "Найти в выводе"),
@@ -499,20 +499,20 @@ public enum Strings {
         "TerminalMinimize": ("Minimize", "Свернуть"),
         "TerminalMaximize": ("Maximize", "Развернуть"),
         "TerminalRestore": ("Restore", "Восстановить"),
-        "TerminalKeysClaude": ("Cmd+G editor · Cmd+Shift+Space voice · Cmd+Shift+K search", "Cmd+G редактор · Cmd+Shift+Space голос · Cmd+Shift+K поиск"),
-        "TerminalKeysShell": ("# ask for a command · Cmd+Shift+F find in the output · Cmd+Shift+K search", "# подсказка команды · Cmd+Shift+F найти в выводе · Cmd+Shift+K поиск"),
+        "TerminalKeysClaude": ("{key:editor} editor · {key:dictate} voice · {key:search} search", "{key:editor} редактор · {key:dictate} голос · {key:search} поиск"),
+        "TerminalKeysShell": ("{key:askCommand} ask for a command · {key:findInOutput} find in the output · {key:search} search", "{key:askCommand} подсказка команды · {key:findInOutput} найти в выводе · {key:search} поиск"),
         "CardShortSession": ("5h", "5ч"),
         "CardShortWeek": ("wk", "нед"),
         "TerminalDirectOn": ("direct mode on", "прямой режим вкл"),
         "TerminalDirectOff": ("direct mode off", "прямой режим выкл"),
         "TerminalCloseWindow": ("Close", "Закрыть"),
-        "VoiceButtonTip": ("Voice input · Cmd+Shift+Space", "Голосовой ввод · Cmd+Shift+Space"),
-        "VoiceStopTip": ("Finish recording · Cmd+Shift+Space", "Закончить запись · Cmd+Shift+Space"),
+        "VoiceButtonTip": ("Voice input · {key:dictate}", "Голосовой ввод · {key:dictate}"),
+        "VoiceStopTip": ("Finish recording · {key:dictate}", "Закончить запись · {key:dictate}"),
         "VoiceWarming": ("starting the mic", "микрофон включается"),
         "VoiceListening": ("listening {0}", "слушаю {0}"),
         "VoiceFinishing": ("finishing", "дописываю"),
         "VoiceOnComputer": ("on this computer", "на компьютере"),
-        "VoiceCancelHint": ("Esc to cancel", "Esc — отменить"),
+        "VoiceCancelHint": ("{key:back} to cancel", "{key:back} — отменить"),
         "VoiceNoMic": ("No microphone found. Plug one in or allow access to it.", "Микрофон не найден. Подключи его или разреши доступ к нему."),
         "VoiceNoMicLink": ("System Settings", "Системные настройки"),
         "DockBadgesOffMac": ("macOS does not let Aiko put the number on its Dock icon.", "macOS не даёт Aiko ставить число на значок в Dock."),
@@ -533,7 +533,7 @@ public enum Strings {
         "ZoomWhat": ("Text, icons and the terminal change size together. In the terminal window: C⁠m⁠d⁠+⁠= and C⁠m⁠d⁠+⁠-, and C⁠m⁠d⁠+⁠0 brings back 115%.", "Текст, значки и терминал меняются вместе. В окне терминала — C⁠m⁠d⁠+⁠= и C⁠m⁠d⁠+⁠-, а C⁠m⁠d⁠+⁠0 возвращает 115%."),
         "ZoomStep": ("{0}%", "{0}%"),
         "VoiceToggle": ("Voice input", "Голосовой ввод"),
-        "VoiceToggleWhat": ("Cmd+Shift+Space or the microphone button in the editor.", "Cmd+Shift+Space или кнопка микрофона в редакторе."),
+        "VoiceToggleWhat": ("{key:dictate} or the microphone button in the editor.", "{key:dictate} или кнопка микрофона в редакторе."),
         "VoiceLanguageLabel": ("speech language", "язык речи"),
         "VoiceLanguageWhat": ("Whisper on your computer listens for this language. OpenAI hears the language by itself.", "Whisper на компьютере слушает этот язык. OpenAI узнаёт язык сам."),
         "VoiceEngineLabel": ("recognition", "распознавание"),
@@ -738,7 +738,7 @@ public enum Strings {
         "OfficeCardSessionTip": ("Start a session for this card", "Начать сессию по карточке"),
         "OfficeCardArchiveTip": ("Archive", "В архив"),
         "OfficeDelete": ("Delete", "Удалить"),
-        "OfficeCardCloseTip": ("Close · Esc", "Закрыть · Esc"),
+        "OfficeCardCloseTip": ("Close · {key:back}", "Закрыть · {key:back}"),
         "OfficeCardDeleteTitle": ("Delete this card?", "Удалить карточку?"),
         "OfficeCardDeleteBody": ("“{0}” from the {1} deck goes away. You can't get it back.", "«{0}» из колоды {1} исчезнет. Вернуть её будет нельзя."),
         "OfficeCardDeleteBodyInbox": ("“{0}” goes away. You can't get it back.", "«{0}» исчезнет. Вернуть её будет нельзя."),
@@ -747,7 +747,7 @@ public enum Strings {
         "OfficeTodayAt": ("today, {0}", "сегодня, {0}"),
         "OfficePlan": ("Plan", "План"),
         "OfficeDashboard": ("Dashboard", "Дашборд"),
-        "OfficeSearchTip": ("Search · Cmd+Shift+K", "Поиск · Cmd+Shift+K"),
+        "OfficeSearchTip": ("Search · {key:search}", "Поиск · {key:search}"),
         "KeysSearch": ("search", "поиск"),
         "KeysCancel": ("cancel", "отмена"),
         "KeysDelete": ("delete", "удалить"),
@@ -897,7 +897,7 @@ public enum Strings {
         "TerminalCloseAsk": ("close?", "закрыть?"),
         "TerminalStopAndCloseAsk": ("stop and close?", "остановить и закрыть?"),
         "TerminalEmptyTitle": ("No open sessions in {0}", "Открытых сессий в {0} нет"),
-        "TerminalEmptyBody": ("New: Cmd+Shift+T, or point at a folder and press \"+\". Closed ones: search, Cmd+Shift+K.", "Новая — Cmd+Shift+T, или наведи на папку и нажми «+». Закрытые — в поиске, Cmd+Shift+K."),
+        "TerminalEmptyBody": ("New: {key:newSession}, or point at a folder and press \"+\". Closed ones: search, {key:search}.", "Новая — {key:newSession}, или наведи на папку и нажми «+». Закрытые — в поиске, {key:search}."),
         "DashScaleWeek": ("7 days", "7 дней"),
         "DashScaleQuarter": ("90 days", "90 дней"),
         "DashDoneWeek": ("Done in 7 days", "Сделано за 7 дней"),
@@ -979,7 +979,7 @@ public enum Strings {
         "SearchState": ("State", "Состояние"),
         "SearchStarted": ("From", "Откуда"),
         "SearchFirstMessage": ("First message", "Первое сообщение"),
-        "SearchContinue": ("Enter opens the conversation in its environment and goes on with it.", "Enter открывает разговор в своей среде и продолжает его."),
+        "SearchContinue": ("{key:open} opens the conversation in its environment and goes on with it.", "{key:open} открывает разговор в своей среде и продолжает его."),
         "SearchReturned": ("Back in “{0}” of {1}, where it was before the archive, at {2}.", "Вернулась в «{0}» колоды {1}, где была до архива, в {2}."),
         "SearchReturnedNoDeck": ("Back in “{0}”, where it was before the archive, at {1}.", "Вернулась в «{0}», где была до архива, в {1}."),
         "SearchDelete": ("The card {0} and its {1} can't come back.", "Карточку {0} и её {1} вернуть будет нельзя."),
@@ -1083,8 +1083,8 @@ public enum Strings {
     /// Settings
     public static var settings: String { Strings.get("Settings") }
 
-    /// Close settings · Esc
-    public static var settingsCloseTip: String { Strings.get("SettingsCloseTip") }
+    /// Close settings · {key:back}
+    public static var settingsCloseTip: String { InputMap.fill(Strings.get("SettingsCloseTip")) }
 
     /// Quit Aiko
     public static var quitAiko: String { Strings.get("QuitAiko") }
@@ -2082,20 +2082,20 @@ public enum Strings {
     /// on
     public static var stateOn: String { Strings.get("StateOn") }
 
-    /// Keys go to the menu of Claude Code · **Enter** or **Esc** ends it
-    public static var terminalEditorHintPassing: String { Strings.get("TerminalEditorHintPassing") }
+    /// Keys go to the menu of Claude Code · **{key:open}** or **{key:back}** ends it
+    public static var terminalEditorHintPassing: String { InputMap.fill(Strings.get("TerminalEditorHintPassing")) }
 
-    /// **Enter** into the line of Claude Code · **Shift+Enter** new line · **Esc** close
-    public static var terminalEditorHintCompose: String { Strings.get("TerminalEditorHintCompose") }
+    /// **{key:open}** into the line of Claude Code · **{key:newLine}** new line · **{key:back}**...
+    public static var terminalEditorHintCompose: String { InputMap.fill(Strings.get("TerminalEditorHintCompose")) }
 
-    /// **Enter** run · **Tab** path · **Shift+Enter** new line
-    public static var terminalEditorHintShellText: String { Strings.get("TerminalEditorHintShellText") }
+    /// **{key:open}** run · **{key:complete}** path · **{key:newLine}** new line
+    public static var terminalEditorHintShellText: String { InputMap.fill(Strings.get("TerminalEditorHintShellText")) }
 
-    /// The field is empty: **↑ ↓** history, other keys go straight to the terminal
-    public static var terminalEditorHintShellEmpty: String { Strings.get("TerminalEditorHintShellEmpty") }
+    /// The field is empty: **{key:pick}** history, other keys go straight to the terminal
+    public static var terminalEditorHintShellEmpty: String { InputMap.fill(Strings.get("TerminalEditorHintShellEmpty")) }
 
-    /// **Enter** send · **Shift+Enter** new line · **Cmd+Shift+Space** voice
-    public static var terminalEditorHintText: String { Strings.get("TerminalEditorHintText") }
+    /// **{key:open}** send · **{key:newLine}** new line · **{key:dictate}** voice
+    public static var terminalEditorHintText: String { InputMap.fill(Strings.get("TerminalEditorHintText")) }
 
     /// The field is empty: keys go straight to the terminal
     public static var terminalEditorHintEmpty: String { Strings.get("TerminalEditorHintEmpty") }
@@ -2109,8 +2109,8 @@ public enum Strings {
     /// Find a session
     public static var terminalSearchHint: String { Strings.get("TerminalSearchHint") }
 
-    /// ↑ ↓ choose · Enter open · Esc close
-    public static var terminalSearchKeys: String { Strings.get("TerminalSearchKeys") }
+    /// {key:pick} choose · {key:open} open · {key:back} close
+    public static var terminalSearchKeys: String { InputMap.fill(Strings.get("TerminalSearchKeys")) }
 
     /// Open
     public static var terminalSearchOpen: String { Strings.get("TerminalSearchOpen") }
@@ -2130,8 +2130,8 @@ public enum Strings {
     /// New session
     public static var terminalNewSession: String { Strings.get("TerminalNewSession") }
 
-    /// Cmd+Shift+T
-    public static var terminalNewSessionKey: String { Strings.get("TerminalNewSessionKey") }
+    /// {key:newSession}
+    public static var terminalNewSessionKey: String { InputMap.fill(Strings.get("TerminalNewSessionKey")) }
 
     /// New session of Claude Code in this folder
     public static var terminalGroupNewSession: String { Strings.get("TerminalGroupNewSession") }
@@ -2148,8 +2148,8 @@ public enum Strings {
     /// Folder for the new session
     public static var terminalPickFolderHint: String { Strings.get("TerminalPickFolderHint") }
 
-    /// ↑ ↓ choose · Enter Claude Code · Cmd+Enter command line · Esc close
-    public static var terminalPickFolderKeys: String { Strings.get("TerminalPickFolderKeys") }
+    /// {key:pick} choose · {key:open} Claude Code · {key:openShell} command line · {key:back} close
+    public static var terminalPickFolderKeys: String { InputMap.fill(Strings.get("TerminalPickFolderKeys")) }
 
     /// Another folder…
     public static var terminalPickOtherFolder: String { Strings.get("TerminalPickOtherFolder") }
@@ -2301,8 +2301,8 @@ public enum Strings {
     /// Claude Code did not answer. Press Explain again in a minute.
     public static var shellExplainFailed: String { Strings.get("ShellExplainFailed") }
 
-    /// {0}   **Tab** take
-    public static var shellSuggestion: String { Strings.get("ShellSuggestion") }
+    /// {0}   **{key:complete}** take
+    public static var shellSuggestion: String { InputMap.fill(Strings.get("ShellSuggestion")) }
 
     /// Claude Code did not answer. Edit the request to ask again.
     public static var shellSuggestFailed: String { Strings.get("ShellSuggestFailed") }
@@ -2376,11 +2376,11 @@ public enum Strings {
     /// Restore
     public static var terminalRestore: String { Strings.get("TerminalRestore") }
 
-    /// Cmd+G editor · Cmd+Shift+Space voice · Cmd+Shift+K search
-    public static var terminalKeysClaude: String { Strings.get("TerminalKeysClaude") }
+    /// {key:editor} editor · {key:dictate} voice · {key:search} search
+    public static var terminalKeysClaude: String { InputMap.fill(Strings.get("TerminalKeysClaude")) }
 
-    /// # ask for a command · Cmd+Shift+F find in the output · Cmd+Shift+K search
-    public static var terminalKeysShell: String { Strings.get("TerminalKeysShell") }
+    /// {key:askCommand} ask for a command · {key:findInOutput} find in the output · {key:search}...
+    public static var terminalKeysShell: String { InputMap.fill(Strings.get("TerminalKeysShell")) }
 
     /// 5h
     public static var cardShortSession: String { Strings.get("CardShortSession") }
@@ -2397,11 +2397,11 @@ public enum Strings {
     /// Close
     public static var terminalCloseWindow: String { Strings.get("TerminalCloseWindow") }
 
-    /// Voice input · Cmd+Shift+Space
-    public static var voiceButtonTip: String { Strings.get("VoiceButtonTip") }
+    /// Voice input · {key:dictate}
+    public static var voiceButtonTip: String { InputMap.fill(Strings.get("VoiceButtonTip")) }
 
-    /// Finish recording · Cmd+Shift+Space
-    public static var voiceStopTip: String { Strings.get("VoiceStopTip") }
+    /// Finish recording · {key:dictate}
+    public static var voiceStopTip: String { InputMap.fill(Strings.get("VoiceStopTip")) }
 
     /// starting the mic
     public static var voiceWarming: String { Strings.get("VoiceWarming") }
@@ -2415,8 +2415,8 @@ public enum Strings {
     /// on this computer
     public static var voiceOnComputer: String { Strings.get("VoiceOnComputer") }
 
-    /// Esc to cancel
-    public static var voiceCancelHint: String { Strings.get("VoiceCancelHint") }
+    /// {key:back} to cancel
+    public static var voiceCancelHint: String { InputMap.fill(Strings.get("VoiceCancelHint")) }
 
     /// No microphone found. Plug one in or allow access to it.
     public static var voiceNoMic: String { Strings.get("VoiceNoMic") }
@@ -2478,8 +2478,8 @@ public enum Strings {
     /// Voice input
     public static var voiceToggle: String { Strings.get("VoiceToggle") }
 
-    /// Cmd+Shift+Space or the microphone button in the editor.
-    public static var voiceToggleWhat: String { Strings.get("VoiceToggleWhat") }
+    /// {key:dictate} or the microphone button in the editor.
+    public static var voiceToggleWhat: String { InputMap.fill(Strings.get("VoiceToggleWhat")) }
 
     /// speech language
     public static var voiceLanguageLabel: String { Strings.get("VoiceLanguageLabel") }
@@ -3093,8 +3093,8 @@ public enum Strings {
     /// Delete
     public static var officeDelete: String { Strings.get("OfficeDelete") }
 
-    /// Close · Esc
-    public static var officeCardCloseTip: String { Strings.get("OfficeCardCloseTip") }
+    /// Close · {key:back}
+    public static var officeCardCloseTip: String { InputMap.fill(Strings.get("OfficeCardCloseTip")) }
 
     /// Delete this card?
     public static var officeCardDeleteTitle: String { Strings.get("OfficeCardDeleteTitle") }
@@ -3120,8 +3120,8 @@ public enum Strings {
     /// Dashboard
     public static var officeDashboard: String { Strings.get("OfficeDashboard") }
 
-    /// Search · Cmd+Shift+K
-    public static var officeSearchTip: String { Strings.get("OfficeSearchTip") }
+    /// Search · {key:search}
+    public static var officeSearchTip: String { InputMap.fill(Strings.get("OfficeSearchTip")) }
 
     /// search
     public static var keysSearch: String { Strings.get("KeysSearch") }
@@ -3570,8 +3570,8 @@ public enum Strings {
     /// No open sessions in {0}
     public static var terminalEmptyTitle: String { Strings.get("TerminalEmptyTitle") }
 
-    /// New: Cmd+Shift+T, or point at a folder and press "+". Closed ones: search, Cmd+Shift+K.
-    public static var terminalEmptyBody: String { Strings.get("TerminalEmptyBody") }
+    /// New: {key:newSession}, or point at a folder and press "+". Closed ones: search, {key:sear...
+    public static var terminalEmptyBody: String { InputMap.fill(Strings.get("TerminalEmptyBody")) }
 
     /// 7 days
     public static var dashScaleWeek: String { Strings.get("DashScaleWeek") }
@@ -3816,8 +3816,8 @@ public enum Strings {
     /// First message
     public static var searchFirstMessage: String { Strings.get("SearchFirstMessage") }
 
-    /// Enter opens the conversation in its environment and goes on with it.
-    public static var searchContinue: String { Strings.get("SearchContinue") }
+    /// {key:open} opens the conversation in its environment and goes on with it.
+    public static var searchContinue: String { InputMap.fill(Strings.get("SearchContinue")) }
 
     /// Back in “{0}” of {1}, where it was before the archive, at {2}.
     public static var searchReturned: String { Strings.get("SearchReturned") }

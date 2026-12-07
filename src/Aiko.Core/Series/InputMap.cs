@@ -59,6 +59,31 @@ public enum InputAction
     Editor,
     AskCommand,
 
+    /// The window: open and close the settings.
+    Settings,
+    Paste,
+    Copy,
+
+    /// Copy what is selected in a terminal; without a selection the key is the program's.
+    CopySelection,
+    ZoomIn,
+    ZoomOut,
+    ZoomReset,
+    NextSession,
+    PreviousSession,
+
+    /// Take the current item of a checklist or a criterion out.
+    RemoveItem,
+
+    /// Start a command line where Enter starts Claude Code.
+    OpenShell,
+
+    /// A new line in a text: Shift+Enter.
+    NewLine,
+
+    /// Take the suggestion of a field: a path, a command.
+    Complete,
+
     /// The settings: one letter per action of a page.
     Update,
     Access,
@@ -76,7 +101,7 @@ public enum InputAction
 
 /// The key of each action, as the keys line writes it. Ctrl on Windows, Cmd on the Mac (the twin
 /// in InputMap.swift). Rows: spec/cases/input-map.
-public static class InputMap
+public static partial class InputMap
 {
     /// The modifier of the window's own keys on this platform.
     public const string Mod = "Ctrl";
@@ -109,6 +134,19 @@ public static class InputMap
         InputAction.Dictate => Mod + "+Shift+Space",
         InputAction.Editor => Mod + "+G",
         InputAction.AskCommand => "#",
+        InputAction.Settings => Mod + "+,",
+        InputAction.Paste => Mod + "+V",
+        InputAction.Copy => Mod + "+Shift+C",
+        InputAction.CopySelection => Mod + "+C",
+        InputAction.ZoomIn => Mod + "++",
+        InputAction.ZoomOut => Mod + "+-",
+        InputAction.ZoomReset => Mod + "+0",
+        InputAction.NextSession => Mod + "+Tab",
+        InputAction.PreviousSession => Mod + "+Shift+Tab",
+        InputAction.RemoveItem => Mod + "+Del",
+        InputAction.OpenShell => Mod + "+Enter",
+        InputAction.NewLine => "Shift+Enter",
+        InputAction.Complete => "Tab",
         InputAction.Update => "U",
         InputAction.Access => "L",
         InputAction.SignIn => "L",
@@ -120,7 +158,8 @@ public static class InputMap
         InputAction.OpenAiKey => "K",
         InputAction.OpenFile => "O",
         InputAction.ResetId => "I",
-        _ => "P",
+        InputAction.OpenPrivacy => "P",
+        _ => throw new ArgumentOutOfRangeException(nameof(action)),
     };
 
     /// A pair of the keys line for an action: its key and the words of this screen.
@@ -129,4 +168,12 @@ public static class InputMap
     /// The action of a key on a screen that offers these actions, or null.
     public static InputAction? ActionOf(string key, IEnumerable<InputAction> offered) =>
         offered.Cast<InputAction?>().FirstOrDefault(action => Key(action!.Value) == key);
+
+    /// A text with {key:search} in it, filled with the keys of the actions: a text of the window
+    /// never names a key by hand, so it cannot say another key than the one that works (D-576).
+    public static string Fill(string text) =>
+        KeyHole().Replace(text, hole => Enum.TryParse<InputAction>(hole.Groups[1].Value, ignoreCase: true, out var action) ? Key(action) : hole.Value);
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"\{key:(\w+)\}")]
+    private static partial System.Text.RegularExpressions.Regex KeyHole();
 }

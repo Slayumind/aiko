@@ -5,9 +5,40 @@ namespace Aiko.App;
 
 /// A pressed key turned into an action of the input map (D-567): a screen asks for the actions it
 /// offers and never reads Key.N itself. Keys are places on the keyboard, so N is the same key in a
-/// Russian layout. "/" comes as text, not as a key: the search hears it there.
+/// Russian layout. Every key the window reacts to goes through here (D-576); a guard in the tests
+/// finds a Key.X compared anywhere else.
 static class InputKeys
 {
+    /// Whether the key, with the modifiers held now, is the key of the action.
+    public static bool Is(KeyEventArgs e, InputAction action) => Of(e, [action]) == action;
+
+    /// Whether the key, whatever modifiers are held, is the key of the action: Enter of «open» in a
+    /// field that reads Shift itself.
+    public static bool IsKey(Key key, InputAction action) => NameOf(key, ModifierKeys.None) == InputMap.Key(action);
+
+    /// The step of the key of «pick» through a list: up −1, down +1, another key 0.
+    public static int Step(Key key) => key switch
+    {
+        Key.Up => -1,
+        Key.Down => 1,
+        _ => 0,
+    };
+
+    /// The name of a key in the table of the window keys (TerminalKeys): Comma, Plus, Minus, a digit
+    /// or a letter.
+    public static string WindowName(Key key) => key switch
+    {
+        Key.OemComma => "Comma",
+        Key.OemPlus or Key.Add => "Plus",
+        Key.OemMinus or Key.Subtract => "Minus",
+        >= Key.D0 and <= Key.D9 => ((char)('0' + (key - Key.D0))).ToString(),
+        >= Key.NumPad0 and <= Key.NumPad9 => ((char)('0' + (key - Key.NumPad0))).ToString(),
+        _ => key.ToString(),
+    };
+
+    /// The key of an action that is one key, for a window that hears keys before WPF: F2.
+    public static Key KeyOfAction(InputAction action) => KeyOf(InputMap.Key(action))?.Key ?? Key.None;
+
     /// The action of the key among those the screen offers, or null.
     public static InputAction? Of(KeyEventArgs e, IEnumerable<InputAction> offered) =>
         NameOf(e.Key == Key.System ? e.SystemKey : e.Key, Keyboard.Modifiers) is { } name ? InputMap.ActionOf(name, offered) : null;
