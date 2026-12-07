@@ -108,9 +108,9 @@ static class SignMark
     /// The token of a tone of the signs.
     public static string Tone(SignTone tone) => tone switch
     {
-        SignTone.Muted => "Muted",
         SignTone.Caution => "Caution",
         SignTone.Positive => "Positive",
+        SignTone.Critical => "Destructive",
         _ => "QuietText",
     };
 

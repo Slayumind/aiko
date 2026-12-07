@@ -16,7 +16,8 @@ public sealed record WaitingRow(string Session, StateSign Sign, string What, str
 public sealed record DashLimit(string Environment, string Text, LimitTone Tone);
 
 /// What the dashboard says about the sessions and the limits (D-549, D-550): the sessions that wait
-/// for the owner, only the signs where the owner is needed (`~ ? /`), the newest first; and the
+/// for the owner, only the signs where the owner is needed (`/ ? ~`), the most important first and
+/// the newest first in each (D-584); and the
 /// limit closer to its end, as the tab of the environment shows it. Cases:
 /// spec/cases/office-dashboard.
 public static class DashWaiting
@@ -30,7 +31,8 @@ public static class DashWaiting
         [.. sessions
             .Select(session => (Session: session, Sign: SignOf(session.Activity)))
             .Where(pair => pair.Sign is not null)
-            .OrderByDescending(pair => pair.Session.Since)
+            .OrderByDescending(pair => StateSigns.Tone(pair.Sign!.Value))
+            .ThenByDescending(pair => pair.Session.Since)
             .Select(pair => Row(pair.Session, pair.Sign!.Value, now))];
 
     /// How long a thing waits: «<1 м», «4 м», «1 ч», «2 д».

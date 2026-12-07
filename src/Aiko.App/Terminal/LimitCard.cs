@@ -112,8 +112,8 @@ static class LimitCard
         return SignMark.WithWord(sign, Aiko.Core.Series.StateSigns.Word(sign));
     }
 
-    /// The state as a sign and a word: a question first, then a stopped session, then whether it
-    /// works (D-452). The limit is in the rows under it, so the head does not repeat it (D-537).
+    /// The state as a sign and a word: the most important of the environment (WindowSignals.Of,
+    /// D-452, D-584). The limit is in the rows under it, so the head does not repeat it (D-537).
     private static FrameworkElement? HeadState(EnvironmentBlock block, WindowSignal signal)
     {
         switch (signal)

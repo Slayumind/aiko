@@ -895,8 +895,9 @@ sealed partial class TerminalHost
 
     private SessionCounts _counts = SessionCounts.None;
 
-    /// A session started to wait and the sound is due (D-375). The shell plays it.
-    public event Action? WaitingStarted;
+    /// A session came to a sign that wants the person and its sound is due (D-375, D-584): the
+    /// most important of the tick. The shell plays it.
+    public event Action<Aiko.Core.Series.StateSign>? NoticeAsked;
 
     /// What changed in the sessions since the last drawing: the counts, and the sound of a session
     /// that starts to wait (D-409). Everything that changes a session draws the window, so this is
@@ -914,7 +915,7 @@ sealed partial class TerminalHost
             SessionsChanged?.Invoke(counts);
         }
 
-        var sounds = false;
+        var sounds = new List<Aiko.Core.Series.StateSign?>();
         var sound = SettingsStore.Load().NotifySound;
         var inFocus = TerminalPulse.Sees(_window.InView, _window.IsActive);
         var open = _model.Session(_sessions)?.Id;
@@ -927,12 +928,12 @@ sealed partial class TerminalHost
 
             TerminalActivity? before = _activities.TryGetValue(id, out var was) ? was : null;
             _activities[id] = now;
-            sounds |= Notices.Sounds(before, now, sound, inFocus, id == open);
+            sounds.Add(Notices.SoundOf(before, now, sound, inFocus, id == open));
         }
 
-        if (sounds)
+        if (Notices.Loudest(sounds) is { } loudest)
         {
-            WaitingStarted?.Invoke();
+            NoticeAsked?.Invoke(loudest);
         }
     }
 

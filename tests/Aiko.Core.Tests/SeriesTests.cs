@@ -97,6 +97,17 @@ public class SeriesTests
         Assert.Empty(found);
     }
 
+    /// Red first, then yellow, then green: the one order of tabs, the island, the tray and the sound.
+    [Fact]
+    public void Signs_go_by_importance_as_the_cases_say()
+    {
+        foreach (var row in Cases.GetProperty("importance").EnumerateArray())
+        {
+            var signs = row[0].EnumerateArray().Select(s => Enum.Parse<StateSign>(s.GetString()!));
+            Assert.Equal(row[1].EnumerateArray().Select(s => s.GetString()), StateSigns.ByImportance(signs).Select(s => s.ToString()));
+        }
+    }
+
     /// One meaning, one sign (D-571, D-580): no two signs share the word the person reads.
     [Fact]
     public void No_two_signs_share_a_word()

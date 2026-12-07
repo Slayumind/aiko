@@ -37,6 +37,16 @@ public sealed record SessionCounts(int Working, int Waiting, int Done, int Stopp
 
     public bool IsEmpty => Working == 0 && Waiting == 0 && Done == 0 && Stopped == 0;
 
+    /// The signs where the person is counted with their numbers, the most important first
+    /// (D-584): / stopped, ? asks you, ~ free. Tabs and the island draw them in this order.
+    public static IReadOnlyList<(Series.StateSign Sign, int Count)> Marks(int waiting, int done, int stopped) =>
+        [.. new[]
+        {
+            (Series.StateSigns.OfSession(TerminalActivity.Waiting), waiting),
+            (Series.StateSigns.OfSession(TerminalActivity.Done), done),
+            (Series.StateSigns.OfSession(TerminalActivity.Exited), stopped),
+        }.OrderByDescending(mark => Series.StateSigns.Tone(mark.Item1))];
+
     /// One circle (D-584): its colour is the most important state, stopped, then asks, then ready
     /// for more; its number counts every session that waits for the person, of all three.
     public SessionBadge Badge =>

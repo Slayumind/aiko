@@ -3,31 +3,33 @@ using System.Windows.Controls;
 
 namespace Aiko.App;
 
-/// The sessions of an environment that want attention, on its tab: waiting, done and stopped, each
-/// a sign of the list of sessions with its number, `? 1 ~ 2 / 1` (D-567, D-571). A mark unfolds and
+/// The sessions of an environment that want attention, on its tab: stopped, asking and free, each a
+/// sign of the list of sessions with its number, the most important first, `/ 1 ? 1 ~ 2` (D-567,
+/// D-571, D-584). A mark unfolds and
 /// folds as the marks of the island do. It is kept between the drawings of the tab, so the motion
 /// goes on when the tab is drawn anew.
 sealed class TabMarks
 {
-    private readonly (UnfoldPanel Panel, TextBlock Number) _waiting;
-    private readonly (UnfoldPanel Panel, TextBlock Number) _done;
-    private readonly (UnfoldPanel Panel, TextBlock Number) _stopped;
+    private readonly Dictionary<Aiko.Core.Series.StateSign, (UnfoldPanel Panel, TextBlock Number)> _marks = [];
     private bool _shown;
 
     public TabMarks()
     {
-        _waiting = Mark(Aiko.Core.Series.StateSigns.OfSession(Aiko.Core.Terminal.TerminalActivity.Waiting));
-        _done = Mark(Aiko.Core.Series.StateSigns.OfSession(Aiko.Core.Terminal.TerminalActivity.Done));
-        _stopped = Mark(Aiko.Core.Series.StateSigns.OfSession(Aiko.Core.Terminal.TerminalActivity.Exited));
+        foreach (var (sign, _) in Aiko.Core.Terminal.SessionCounts.Marks(0, 0, 0))
+        {
+            _marks[sign] = Mark(sign);
+        }
     }
 
     public StackPanel Root { get; } = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
 
     public void Show(int waiting, int done, int stopped)
     {
-        Set(_waiting, waiting);
-        Set(_done, done);
-        Set(_stopped, stopped);
+        foreach (var (sign, count) in Aiko.Core.Terminal.SessionCounts.Marks(waiting, done, stopped))
+        {
+            Set(_marks[sign], count);
+        }
+
         _shown = true;
     }
 
