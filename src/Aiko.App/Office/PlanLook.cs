@@ -60,8 +60,10 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
 
         var icon = DeckIcon(code);
 
-        // The name stands over the titles of the rows below it, past their signs.
-        icon.Margin = new Thickness(0, 0, SignWidth + SignGap - (double)GlyphSize.List, 0);
+        // The icon stands in the middle of the column of the signs «[ ]» below it, and the name over
+        // the titles of the rows, past their signs.
+        var side = (SignWidth - (double)GlyphSize.List) / 2;
+        icon.Margin = new Thickness(side, 0, side + SignGap, 0);
         DockPanel.SetDock(icon, Dock.Left);
         row.Children.Add(icon);
         var name = Small(BracketChoice.Bracketed(DeckName(code), selected), selected ? "Ink" : "Muted");
