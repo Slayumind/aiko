@@ -4,36 +4,36 @@
     {
       "name": "before the start: done waits for four items",
       "state": { "items": 4, "open": 4, "done": false, "session": false, "deleting": false },
-      "ru": [["Enter", "сессия", "Normal"], ["Space", "пункт", "Normal"], ["D", "готово · ещё 4", "Closed"], ["A", "в архив", "Normal"], ["Del", "удалить", "Danger"], ["Esc", "закрыть", "Normal"]],
-      "en": [["Enter", "session", "Normal"], ["Space", "item", "Normal"], ["D", "done · 4 more", "Closed"], ["A", "archive", "Normal"], ["Del", "delete", "Danger"], ["Esc", "close", "Normal"]],
+      "ru": [["Ctrl+Enter", "в сессию", "Ready"], ["Space", "пункт", "Normal"], ["D", "готово · ещё 4", "Closed"], ["A", "в архив", "Normal"], ["Del", "удалить", "Danger"], ["Esc", "закрыть", "Normal"]],
+      "en": [["Ctrl+Enter", "to session", "Ready"], ["Space", "item", "Normal"], ["D", "done · 4 more", "Closed"], ["A", "archive", "Normal"], ["Del", "delete", "Danger"], ["Esc", "close", "Normal"]],
       "actions": ["Session", "Tick", "Done", "Archive", "Delete", "Close"]
     },
     {
-      "name": "a session works on it: Enter goes there",
+      "name": "a session works on it: Ctrl+Enter goes there",
       "state": { "items": 4, "open": 1, "done": false, "session": true, "deleting": false },
-      "ru": [["Enter", "в сессию", "Normal"], ["Space", "пункт", "Normal"], ["D", "готово · ещё 1", "Closed"], ["A", "в архив", "Normal"], ["Del", "удалить", "Danger"], ["Esc", "закрыть", "Normal"]],
-      "en": [["Enter", "to session", "Normal"], ["Space", "item", "Normal"], ["D", "done · 1 more", "Closed"], ["A", "archive", "Normal"], ["Del", "delete", "Danger"], ["Esc", "close", "Normal"]],
+      "ru": [["Ctrl+Enter", "в сессию · идёт", "Ready"], ["Space", "пункт", "Normal"], ["D", "готово · ещё 1", "Closed"], ["A", "в архив", "Normal"], ["Del", "удалить", "Danger"], ["Esc", "закрыть", "Normal"]],
+      "en": [["Ctrl+Enter", "to session · running", "Ready"], ["Space", "item", "Normal"], ["D", "done · 1 more", "Closed"], ["A", "archive", "Normal"], ["Del", "delete", "Danger"], ["Esc", "close", "Normal"]],
       "actions": ["Session", "Tick", "Done", "Archive", "Delete", "Close"]
     },
     {
       "name": "every item ticked: done is ready",
       "state": { "items": 4, "open": 0, "done": false, "session": false, "deleting": false },
-      "ru": [["Enter", "сессия", "Normal"], ["Space", "пункт", "Normal"], ["D", "готово", "Ready"], ["A", "в архив", "Normal"], ["Del", "удалить", "Danger"], ["Esc", "закрыть", "Normal"]],
-      "en": [["Enter", "session", "Normal"], ["Space", "item", "Normal"], ["D", "done", "Ready"], ["A", "archive", "Normal"], ["Del", "delete", "Danger"], ["Esc", "close", "Normal"]],
+      "ru": [["Ctrl+Enter", "в сессию", "Ready"], ["Space", "пункт", "Normal"], ["D", "готово", "Ready"], ["A", "в архив", "Normal"], ["Del", "удалить", "Danger"], ["Esc", "закрыть", "Normal"]],
+      "en": [["Ctrl+Enter", "to session", "Ready"], ["Space", "item", "Normal"], ["D", "done", "Ready"], ["A", "archive", "Normal"], ["Del", "delete", "Danger"], ["Esc", "close", "Normal"]],
       "actions": ["Session", "Tick", "Done", "Archive", "Delete", "Close"]
     },
     {
       "name": "no checklist: no Space, done is ready",
       "state": { "items": 0, "open": 0, "done": false, "session": false, "deleting": false },
-      "ru": [["Enter", "сессия", "Normal"], ["D", "готово", "Ready"], ["A", "в архив", "Normal"], ["Del", "удалить", "Danger"], ["Esc", "закрыть", "Normal"]],
-      "en": [["Enter", "session", "Normal"], ["D", "done", "Ready"], ["A", "archive", "Normal"], ["Del", "delete", "Danger"], ["Esc", "close", "Normal"]],
+      "ru": [["Ctrl+Enter", "в сессию", "Ready"], ["D", "готово", "Ready"], ["A", "в архив", "Normal"], ["Del", "удалить", "Danger"], ["Esc", "закрыть", "Normal"]],
+      "en": [["Ctrl+Enter", "to session", "Ready"], ["D", "done", "Ready"], ["A", "archive", "Normal"], ["Del", "delete", "Danger"], ["Esc", "close", "Normal"]],
       "actions": ["Session", "Done", "Archive", "Delete", "Close"]
     },
     {
       "name": "done: it goes back, to the archive or away; its checklist stays as it was done",
       "state": { "items": 4, "open": 0, "done": true, "session": false, "deleting": false },
-      "ru": [["Enter", "сессия", "Normal"], ["D", "не готово", "Normal"], ["A", "в архив", "Normal"], ["Del", "удалить", "Danger"], ["Esc", "закрыть", "Normal"]],
-      "en": [["Enter", "session", "Normal"], ["D", "not done", "Normal"], ["A", "archive", "Normal"], ["Del", "delete", "Danger"], ["Esc", "close", "Normal"]],
+      "ru": [["Ctrl+Enter", "в сессию", "Ready"], ["D", "не готово", "Normal"], ["A", "в архив", "Normal"], ["Del", "удалить", "Danger"], ["Esc", "закрыть", "Normal"]],
+      "en": [["Ctrl+Enter", "to session", "Ready"], ["D", "not done", "Normal"], ["A", "archive", "Normal"], ["Del", "delete", "Danger"], ["Esc", "close", "Normal"]],
       "actions": ["Session", "Undone", "Archive", "Delete", "Close"]
     },
     {
@@ -48,22 +48,22 @@
     {
       "name": "open: ship waits for one criterion",
       "state": { "criteria": 4, "open": 1, "shipped": false, "goal": false, "session": false, "deleting": false },
-      "ru": [["Enter", "сессия", "Normal"], ["Space", "критерий", "Normal"], ["S", "выпустить · ещё 1", "Closed"], ["Del", "удалить", "Danger"], ["Esc", "закрыть", "Normal"]],
-      "en": [["Enter", "session", "Normal"], ["Space", "criterion", "Normal"], ["S", "ship · 1 more", "Closed"], ["Del", "delete", "Danger"], ["Esc", "close", "Normal"]],
+      "ru": [["Ctrl+Enter", "в сессию", "Ready"], ["Space", "критерий", "Normal"], ["S", "выпустить · ещё 1", "Closed"], ["Del", "удалить", "Danger"], ["Esc", "закрыть", "Normal"]],
+      "en": [["Ctrl+Enter", "to session", "Ready"], ["Space", "criterion", "Normal"], ["S", "ship · 1 more", "Closed"], ["Del", "delete", "Danger"], ["Esc", "close", "Normal"]],
       "actions": ["Session", "Tick", "Ship", "Delete", "Close"]
     },
     {
       "name": "every criterion ticked: ship is ready",
       "state": { "criteria": 4, "open": 0, "shipped": false, "goal": false, "session": true, "deleting": false },
-      "ru": [["Enter", "в сессию", "Normal"], ["Space", "критерий", "Normal"], ["S", "выпустить", "Ready"], ["Del", "удалить", "Danger"], ["Esc", "закрыть", "Normal"]],
-      "en": [["Enter", "to session", "Normal"], ["Space", "criterion", "Normal"], ["S", "ship", "Ready"], ["Del", "delete", "Danger"], ["Esc", "close", "Normal"]],
+      "ru": [["Ctrl+Enter", "в сессию · идёт", "Ready"], ["Space", "критерий", "Normal"], ["S", "выпустить", "Ready"], ["Del", "удалить", "Danger"], ["Esc", "закрыть", "Normal"]],
+      "en": [["Ctrl+Enter", "to session · running", "Ready"], ["Space", "criterion", "Normal"], ["S", "ship", "Ready"], ["Del", "delete", "Danger"], ["Esc", "close", "Normal"]],
       "actions": ["Session", "Tick", "Ship", "Delete", "Close"]
     },
     {
       "name": "a goal is reached, not shipped",
       "state": { "criteria": 2, "open": 0, "shipped": false, "goal": true, "session": false, "deleting": false },
-      "ru": [["Enter", "сессия", "Normal"], ["Space", "критерий", "Normal"], ["S", "достигнута", "Ready"], ["Del", "удалить", "Danger"], ["Esc", "закрыть", "Normal"]],
-      "en": [["Enter", "session", "Normal"], ["Space", "criterion", "Normal"], ["S", "reached", "Ready"], ["Del", "delete", "Danger"], ["Esc", "close", "Normal"]],
+      "ru": [["Ctrl+Enter", "в сессию", "Ready"], ["Space", "критерий", "Normal"], ["S", "достигнута", "Ready"], ["Del", "удалить", "Danger"], ["Esc", "закрыть", "Normal"]],
+      "en": [["Ctrl+Enter", "to session", "Ready"], ["Space", "criterion", "Normal"], ["S", "reached", "Ready"], ["Del", "delete", "Danger"], ["Esc", "close", "Normal"]],
       "actions": ["Session", "Tick", "Ship", "Delete", "Close"]
     },
     {
@@ -82,6 +82,9 @@
     }
   ],
   "press": [
+    { "card": { "items": 4, "open": 4, "done": false, "session": false, "deleting": false }, "key": "Ctrl+Enter", "action": "Session" },
+    { "card": { "items": 4, "open": 4, "done": false, "session": true, "deleting": false }, "key": "Ctrl+Enter", "action": "Session" },
+    { "card": { "items": 4, "open": 4, "done": false, "session": false, "deleting": false }, "key": "Enter", "action": null },
     { "card": { "items": 4, "open": 4, "done": false, "session": false, "deleting": false }, "key": "D", "action": null },
     { "card": { "items": 4, "open": 0, "done": false, "session": false, "deleting": false }, "key": "D", "action": "Done" },
     { "card": { "items": 4, "open": 0, "done": true, "session": false, "deleting": false }, "key": "D", "action": "Undone" },

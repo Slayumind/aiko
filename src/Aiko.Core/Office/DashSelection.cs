@@ -72,9 +72,11 @@ public static class DashSelection
     public static PlanKey? Openable(DashPick? pick) => pick?.Kind == DashPickKind.Item ? pick.Item : null;
 
     /// The pairs of the keys line: Tab scale, ← back, → forward (closed while the window ends
-    /// today), Enter open, Esc clear the selection, Ctrl+Shift+K search.
-    public static IReadOnlyList<KeyPair> Keys(DashBoard board) =>
+    /// today), Enter open, Esc clear the selection, Ctrl+Shift+K search. A selected card or release
+    /// puts Ctrl+Enter to session first.
+    public static IReadOnlyList<KeyPair> Keys(DashBoard board, bool? session = null) =>
     [
+        .. KeyPairs.SessionFirst(session),
         new(InputMap.Key(InputAction.SwitchView), Strings.PlanKeyScale),
         new(InputMap.Key(InputAction.Earlier), Strings.DashKeyBack),
         new(InputMap.Key(InputAction.Later), Strings.DashKeyForward, board.CanGoForward ? KeyTone.Normal : KeyTone.Closed),

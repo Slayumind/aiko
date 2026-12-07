@@ -155,10 +155,8 @@ public static class DocumentKeys
 
     private static DocumentKey CloseKey => new(new KeyPair(InputMap.Key(InputAction.Back), Strings.KeysClose), DocumentAction.Close);
 
-    /// "Enter to session" when a session works on it already: the key goes there instead of
-    /// starting a second one.
-    private static DocumentKey SessionKey(bool inSession) =>
-        new(new KeyPair(InputMap.Key(InputAction.Open), inSession ? Strings.KeysToSession : Strings.KeysSession), DocumentAction.Session);
+    /// "Ctrl+Enter to session", as on every list (KeyPairs.ToSession).
+    private static DocumentKey SessionKey(bool inSession) => new(KeyPairs.ToSession(inSession), DocumentAction.Session);
 
     /// Ready when nothing is left, otherwise closed with the count: "D done · 4 more".
     private static KeyPair Waiting(string key, string verb, int left) =>

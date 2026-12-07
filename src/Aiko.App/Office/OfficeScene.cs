@@ -58,7 +58,30 @@ abstract class OfficeView
 
     /// The picture and the panel on the right of the screen, whose panel Ctrl+B folds (D-560).
     public abstract StageSplit Split { get; }
+
+    /// The card or the release selected on the screen, which Ctrl+Enter goes into; null when the
+    /// selection is something else or nothing.
+    protected abstract OfficeWork? Selected { get; }
+
+    /// For the keys line: whether a session works on the selected already, null with no card or
+    /// release selected.
+    protected bool? SessionRuns => Selected is { } work ? Scene.SessionOf(work.Store, work.Kind, work.Number) is not null : null;
+
+    /// Ctrl+Enter: into the session of the selected card or release.
+    protected bool EnterSession()
+    {
+        if (Selected is not { } work)
+        {
+            return false;
+        }
+
+        Scene.EnterSession(work.Store, work.Kind, work.Number);
+        return true;
+    }
 }
+
+/// A card or a release of the Office of one environment.
+sealed record OfficeWork(OfficeStore Store, WorkKind Kind, int Number);
 
 /// The Office inside the terminal window, on the place of the list and the terminal, as the
 /// settings are (D-468). It shows the Offices of all environments at once (D-521): one store per
@@ -253,6 +276,28 @@ sealed class OfficeScene : Border
     public event Action<string>? SessionOpenAsked;
 
     public void OpenSession(string session) => SessionOpenAsked?.Invoke(session);
+
+    /// The open session that works on a card or a release of an environment, or null.
+    public SessionLink? SessionOf(OfficeStore store, WorkKind kind, int number) =>
+        OfficeSessions.Holder(store.Office, kind, number, id => SessionEnvironment is not { } lookup || lookup(id) is not null);
+
+    /// Ctrl+Enter on a card or a release, on every screen: the open session that works on it comes
+    /// forward in its own environment, or a new one starts (D-570); never a second one.
+    public void EnterSession(OfficeStore store, WorkKind kind, int number)
+    {
+        if (SessionOf(store, kind, number) is { } link)
+        {
+            OpenSession(link.Session);
+        }
+        else if (kind == WorkKind.Card)
+        {
+            StartSession(store, number);
+        }
+        else
+        {
+            StartReleaseSession(store, number);
+        }
+    }
 
     /// The environment of an open session by its id, or null when it is not open. The window of a
     /// card says where its linked session runs. Without a terminal around it (a snapshot), every

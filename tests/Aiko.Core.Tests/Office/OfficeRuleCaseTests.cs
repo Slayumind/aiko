@@ -51,6 +51,15 @@ public class OfficeRuleCaseTests
             return;
         }
 
+        if (op == "holder")
+        {
+            var open = change.GetProperty("open").EnumerateArray().Select(s => s.GetString()!).ToHashSet();
+            var holder = OfficeSessions.Holder(before.Office, Enum.Parse<WorkKind>(Text(change, "kind")), Int(change, "number"), open.Contains);
+            var held = row.GetProperty("holder");
+            Assert.True((held.ValueKind == JsonValueKind.Null ? null : held.GetString()) == holder?.Session, $"{name}: {holder?.Session}");
+            return;
+        }
+
         var (after, refusal, count) = Apply(op, change, before);
         var expected = row.TryGetProperty("refusal", out var wanted) && wanted.ValueKind == JsonValueKind.String ? wanted.GetString() : null;
         Assert.True(string.Equals(expected, refusal?.ToString(), StringComparison.OrdinalIgnoreCase), $"{name}: {refusal}");

@@ -77,6 +77,9 @@ sealed class OfficeDecksView : OfficeView
 
     public override StageSplit Split => _split;
 
+    /// The register selects decks only: Ctrl+Enter has nothing to go into here.
+    protected override OfficeWork? Selected => null;
+
     public override void Refresh()
     {
         var offices = Scene.Stores.Select(store => new PlanOffice(store.Environment.Name, store.Office)).ToList();

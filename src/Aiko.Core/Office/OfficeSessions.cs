@@ -4,6 +4,13 @@ namespace Aiko.Core.Office;
 /// without a release (Release is null, Card is its number).
 public sealed record SessionLine(string Deck, int? Release, int? Card, string Name, int Done, int All);
 
+/// What a session can work on: a card, or a release or a goal.
+public enum WorkKind
+{
+    Card,
+    Release,
+}
+
 /// Sessions of the terminal that work on a release, a goal, or one card without a release (D-497).
 /// The card a session works on now is marked "now in session …", and a second session on the same
 /// release does not take it (D-509).
@@ -81,6 +88,15 @@ public static class OfficeSessions
     /// The session that works on this card now, if any.
     public static SessionLink? HolderOf(OfficeData office, int number) =>
         office.Sessions.FirstOrDefault(s => s.Card == number);
+
+    /// The open session that works on a card or a release, the one place that answers it for every
+    /// screen: Ctrl+Enter goes to it in place of starting a second one, and its sign stands on the
+    /// row. A card has the session that holds it now (D-509); a release has the first of its open
+    /// sessions. isOpen leaves out the links of sessions that are no longer open. Cases:
+    /// spec/cases/office-sessions, "holder".
+    public static SessionLink? Holder(OfficeData office, WorkKind kind, int number, Func<string, bool> isOpen) => kind == WorkKind.Card
+        ? office.Sessions.FirstOrDefault(s => s.Card == number && isOpen(s.Session))
+        : office.Sessions.Where(s => s.Release == number && isOpen(s.Session)).OrderBy(s => s.Since).FirstOrDefault();
 
     /// The next card of a release for the agent: first the ones in focus, then in the order of the
     /// columns, and never one another session works on (D-497). Skip leaves out one card: on "take

@@ -29,6 +29,15 @@ public static class KeyPairs
     /// "Ctrl+Shift+K search": the one search of the window, in the Office and in a session (D-574).
     public static KeyPair Search => new(InputMap.Key(InputAction.Search), Strings.KeysSearch);
 
+    /// "Ctrl+Enter to session" on a selected card or release, the same on every screen: running
+    /// says that a session works on it already, and the key goes there in place of a second one.
+    public static KeyPair ToSession(bool running) =>
+        new(InputMap.Key(InputAction.ToSession), running ? Strings.KeysToSession : Strings.KeysSession, KeyTone.Ready);
+
+    /// The pair of the session first when a card or a release is selected: null session means
+    /// nothing is selected that a session can work on.
+    public static IEnumerable<KeyPair> SessionFirst(bool? session) => session is { } running ? [ToSession(running)] : [];
+
     /// "Esc cancel": the way out of a question.
     public static KeyPair Cancel => new(InputMap.Key(InputAction.Back), Strings.KeysCancel);
 

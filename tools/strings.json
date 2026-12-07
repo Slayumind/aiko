@@ -5541,15 +5541,15 @@
   [
     "KeysSession",
     [
-      "session",
-      "сессия"
+      "to session",
+      "в сессию"
     ]
   ],
   [
     "KeysToSession",
     [
-      "to session",
-      "в сессию"
+      "to session · running",
+      "в сессию · идёт"
     ]
   ],
   [

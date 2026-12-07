@@ -70,8 +70,9 @@ public static class SearchMoves
 
     /// The pairs of the keys line. While the red strip asks: hold Enter to delete, Esc to cancel. On
     /// a card of the archive: R returns it, Del asks to delete it. Elsewhere the arrows, Enter, Tab and
-    /// Esc, which clears the selection or goes back.
-    public static IReadOnlyList<KeyPair> Keys(SearchKey? pick, bool asking)
+    /// Esc, which clears the selection or goes back. A selected card or release puts Ctrl+Enter to
+    /// session first.
+    public static IReadOnlyList<KeyPair> Keys(SearchKey? pick, bool asking, bool? session = null)
     {
         if (asking)
         {
@@ -85,6 +86,7 @@ public static class SearchMoves
 
         return
         [
+            .. KeyPairs.SessionFirst(session),
             new(InputMap.Key(InputAction.Pick), Strings.SearchKeyPick),
             new(InputMap.Key(InputAction.Open), Strings.PlanKeyOpen),
             new(InputMap.Key(InputAction.SwitchView), Strings.SearchKeyGroup),

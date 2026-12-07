@@ -66,6 +66,28 @@ public partial class InputMapTests
         Assert.Equal("F2", SettingsKeys.Rename("x").Key);
     }
 
+    /// Ctrl+Enter goes into the session of a selected card or release on every list, first in the
+    /// line, and says when one runs already; nothing selected, no pair.
+    [Fact]
+    public void Every_list_offers_the_session_of_the_selected_first()
+    {
+        var dash = OfficeDashboard.Board([], DashScale.Week, 0, DateTimeOffset.UnixEpoch);
+        var search = new SearchKey(SearchGroup.Cards, "Aiko", "1");
+        IReadOnlyList<KeyPair>[] lines(bool? session) =>
+        [
+            PlanSelection.Keys(PlanScale.Day, selected: session is not null, session: session),
+            DeckSelection.DeckKeys(selected: session is not null, session: session),
+            SearchMoves.Keys(session is null ? null : search, asking: false, session),
+            DashSelection.Keys(dash, session),
+        ];
+
+        Assert.All(lines(false), line => Assert.Equal(KeyPairs.ToSession(false), line[0]));
+        Assert.All(lines(true), line => Assert.Equal(KeyPairs.ToSession(true), line[0]));
+        Assert.All(lines(null), line => Assert.DoesNotContain(line, pair => pair.Key == InputMap.Key(InputAction.ToSession)));
+        Assert.Equal(KeyPairs.ToSession(false), DocumentKeys.Card(new CardWindowState(0, 0, false, false, false))[0].Pair);
+        Assert.NotEqual(KeyPairs.ToSession(false).Verb, KeyPairs.ToSession(true).Verb);
+    }
+
     /// The core writes no key by hand outside the map: a pair names an action.
     [Fact]
     public void No_file_of_the_core_writes_a_key_by_hand()

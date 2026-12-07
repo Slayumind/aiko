@@ -80,6 +80,10 @@ sealed class OfficePlanView : OfficeView
 
     public override StageSplit Split => _split;
 
+    protected override OfficeWork? Selected => PlanSelection.Openable(_pick) is { } key
+        ? new OfficeWork(Scene.StoreOf(key.Environment), _pick!.Kind == PlanPickKind.Card ? WorkKind.Card : WorkKind.Release, key.Number)
+        : null;
+
     private PlanBoard Board => _scale == PlanScale.Day ? _day : _month;
 
     public override void Refresh()
@@ -131,7 +135,7 @@ sealed class OfficePlanView : OfficeView
         };
         _split.Stage = stage;
         _split.Panel = new PlanPanel(_look, Scene.Stores, names, pick => Select(pick)).Show(board, _day, _pick);
-        _keys.Show(_split.Keys(PlanSelection.Keys(_scale, _pick is not null, NewReleaseDeck() is { } deck && _look.Deck(deck)?.Kind == DeckKind.Area), pair => new KeyAction(pair, KeyRun(pair.Key))));
+        _keys.Show(_split.Keys(PlanSelection.Keys(_scale, _pick is not null, NewReleaseDeck() is { } deck && _look.Deck(deck)?.Kind == DeckKind.Area, SessionRuns), pair => new KeyAction(pair, KeyRun(pair.Key))));
         _scroll.ScrollToVerticalOffset(offset);
     }
 
@@ -378,10 +382,11 @@ sealed class OfficePlanView : OfficeView
     }
 
     private static readonly InputAction[] Offered =
-        [InputAction.SwitchView, InputAction.Open, InputAction.NewRelease, InputAction.Back, InputAction.Search];
+        [InputAction.ToSession, InputAction.SwitchView, InputAction.Open, InputAction.NewRelease, InputAction.Back, InputAction.Search];
 
     private Action KeyRun(string key) => InputMap.ActionOf(key, Offered) switch
     {
+        InputAction.ToSession => () => EnterSession(),
         InputAction.SwitchView => () => Rescale(_scale == PlanScale.Day ? PlanScale.Month : PlanScale.Day),
         InputAction.Open => OpenSelected,
         InputAction.NewRelease => NewRelease,
@@ -444,6 +449,9 @@ sealed class OfficePlanView : OfficeView
 
         switch (InputKeys.Of(e, Offered))
         {
+            case InputAction.ToSession:
+                e.Handled = EnterSession();
+                break;
             case InputAction.SwitchView:
                 Rescale(_scale == PlanScale.Day ? PlanScale.Month : PlanScale.Day);
                 e.Handled = true;
