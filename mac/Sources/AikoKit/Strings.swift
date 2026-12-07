@@ -768,6 +768,23 @@ public enum Strings {
         "SignBlocked": ("blocked", "заблокирована"),
         "SignOpen": ("open", "открыто"),
         "SignDone": ("done", "сделано"),
+        "KeysFold": ("collapse", "свернуть"),
+        "KeysUnfold": ("expand", "развернуть"),
+        "KeysNew": ("new", "новая"),
+        "KeysRename": ("rename", "переименовать"),
+        "KeysFind": ("find", "найти"),
+        "KeysSave": ("save", "сохранить"),
+        "KeysKeep": ("keep", "оставить"),
+        "KeysDictate": ("dictate", "надиктовать"),
+        "KeysEditor": ("editor", "редактор"),
+        "KeysAskCommand": ("ask for a command", "подсказка команды"),
+        "KeysFindInOutput": ("find in the output", "найти в выводе"),
+        "SpanHours": ("{0}h", "{0} ч"),
+        "SpanDays": ("{0}d", "{0} д"),
+        "TerminalCloseAsk": ("close?", "закрыть?"),
+        "TerminalStopAndCloseAsk": ("stop and close?", "остановить и закрыть?"),
+        "TerminalEmptyTitle": ("No open sessions in {0}", "Открытых сессий в {0} нет"),
+        "TerminalEmptyBody": ("New one: Cmd+Shift+T, or point at a folder and press \"+\". Closed ones are in the search, Cmd+Shift+K.", "Новая — Cmd+Shift+T, или наведи на папку и нажми «+». Закрытые — в поиске, Cmd+Shift+K."),
     ]
 
     /// Uicons by Flaticon
@@ -2953,4 +2970,55 @@ public enum Strings {
 
     /// done
     public static var signDone: String { Strings.get("SignDone") }
+
+    /// collapse
+    public static var keysFold: String { Strings.get("KeysFold") }
+
+    /// expand
+    public static var keysUnfold: String { Strings.get("KeysUnfold") }
+
+    /// new
+    public static var keysNew: String { Strings.get("KeysNew") }
+
+    /// rename
+    public static var keysRename: String { Strings.get("KeysRename") }
+
+    /// find
+    public static var keysFind: String { Strings.get("KeysFind") }
+
+    /// save
+    public static var keysSave: String { Strings.get("KeysSave") }
+
+    /// keep
+    public static var keysKeep: String { Strings.get("KeysKeep") }
+
+    /// dictate
+    public static var keysDictate: String { Strings.get("KeysDictate") }
+
+    /// editor
+    public static var keysEditor: String { Strings.get("KeysEditor") }
+
+    /// ask for a command
+    public static var keysAskCommand: String { Strings.get("KeysAskCommand") }
+
+    /// find in the output
+    public static var keysFindInOutput: String { Strings.get("KeysFindInOutput") }
+
+    /// {0}h
+    public static var spanHours: String { Strings.get("SpanHours") }
+
+    /// {0}d
+    public static var spanDays: String { Strings.get("SpanDays") }
+
+    /// close?
+    public static var terminalCloseAsk: String { Strings.get("TerminalCloseAsk") }
+
+    /// stop and close?
+    public static var terminalStopAndCloseAsk: String { Strings.get("TerminalStopAndCloseAsk") }
+
+    /// No open sessions in {0}
+    public static var terminalEmptyTitle: String { Strings.get("TerminalEmptyTitle") }
+
+    /// New one: Cmd+Shift+T, or point at a folder and press "+". Closed ones are in the search, ...
+    public static var terminalEmptyBody: String { Strings.get("TerminalEmptyBody") }
 }

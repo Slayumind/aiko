@@ -70,23 +70,36 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
     /// The list of an environment: a group for each folder that has a session in the list. The
     /// groups stand in the order their folders first appear in the file, closed sessions counted,
     /// so a group does not jump when its first session is closed. The pinned folder, the Office of
-    /// the environment (D-496), stands first and is there even with no session in it. A session
-    /// started there under another spelling of the path (case, a slash at the end) is in that group.
-    public IReadOnlyList<SessionGroup> Groups(string environment, string? pinned = null)
+    /// the environment (D-496), stands first and is there even with no session in it. The bound
+    /// folders of the environment stay with no session too, after the others, so a new session
+    /// has a folder to start in (D-557). A session started in the pinned or a bound folder under
+    /// another spelling of the path (case, a slash at the end) is in that group.
+    public IReadOnlyList<SessionGroup> Groups(string environment, string? pinned = null, IReadOnlyList<string>? bound = null)
     {
-        string GroupOf(string folder) => pinned is not null && RealClaude.SameFolder(folder, pinned) ? pinned : folder;
-
-        var folders = new List<string>();
+        var kept = new List<string>();
         if (pinned is not null)
         {
-            folders.Add(pinned);
+            kept.Add(pinned);
         }
 
-        foreach (var session in Sessions.Where(session => session.Environment == environment))
+        foreach (var folder in bound ?? [])
         {
-            if (!folders.Contains(GroupOf(session.Folder)))
+            if (!kept.Any(one => RealClaude.SameFolder(one, folder)))
             {
-                folders.Add(GroupOf(session.Folder));
+                kept.Add(folder);
+            }
+        }
+
+        string GroupOf(string folder) => kept.FirstOrDefault(one => RealClaude.SameFolder(folder, one)) ?? folder;
+
+        var folders = new List<string>();
+        foreach (var folder in kept.Take(pinned is null ? 0 : 1)
+            .Concat(Sessions.Where(session => session.Environment == environment).Select(session => GroupOf(session.Folder)))
+            .Concat(kept))
+        {
+            if (!folders.Contains(folder))
+            {
+                folders.Add(folder);
             }
         }
 
@@ -96,7 +109,7 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
                 folder,
                 SessionName.FolderName(folder),
                 [.. open.Where(session => GroupOf(session.Folder) == folder)]))
-            .Where(group => group.Sessions.Count > 0 || group.Folder == pinned)];
+            .Where(group => group.Sessions.Count > 0 || kept.Contains(group.Folder))];
     }
 
     /// The session the window opens on: the last one, or the first of the environment.

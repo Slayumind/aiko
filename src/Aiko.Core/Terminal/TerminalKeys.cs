@@ -18,6 +18,15 @@ public enum TerminalKeyAction
     NextSession,
     PreviousSession,
     Voice,
+
+    /// Ctrl+B: the list of sessions folds away and comes back (D-558).
+    ToggleList,
+
+    /// Ctrl+Shift+W: the chosen session asks «close?» in its row (D-557).
+    CloseSession,
+
+    /// F2: the name of the chosen session becomes a field in its row (D-557).
+    Rename,
 }
 
 /// What the window knows when a key comes.
@@ -68,7 +77,17 @@ public static class TerminalKeys
             ("Tab", false) => TerminalKeyAction.NextSession,
             ("Tab", true) => TerminalKeyAction.PreviousSession,
             ("Space", true) => TerminalKeyAction.Voice,
+
+            // The keys of the session list, named in the keys line at the bottom (D-557, D-558).
+            ("B", false) => TerminalKeyAction.ToggleList,
+            ("W", true) => TerminalKeyAction.CloseSession,
             _ => TerminalKeyAction.None,
         };
     }
+
+    /// A key without Ctrl that the window takes before the program: only F2, the name of the
+    /// chosen session (D-557). Everything else goes to the terminal. Rows: spec/cases/terminal-keys,
+    /// "plain".
+    public static TerminalKeyAction Plain(string key, TerminalKeyState state) =>
+        key == "F2" && !state.SettingsOpen ? TerminalKeyAction.Rename : TerminalKeyAction.None;
 }

@@ -50,13 +50,39 @@ public enum TerminalActivity
 }
 
 /// A terminal that runs for a session, or ran and ended. Line is the last thing it did, in the
-/// words of the second line of the row; empty when nothing is known.
-public sealed record LiveTerminal(TerminalActivity Activity, string Line);
+/// words of the tip of the row; empty when nothing is known.
+public sealed record LiveTerminal(TerminalActivity Activity, string Line)
+{
+    /// When the terminal came to its activity, in seconds since 1970; zero when nothing is known.
+    public long Since { get; init; }
+
+    /// Claude Code asked a question, not for a permission: the row shows `?` (D-552).
+    public bool Asks { get; init; }
+}
 
 public sealed record SessionRow(string Id, string Name, RowState State, string Line, long LastUsed)
 {
     public SessionKind Kind { get; init; } = SessionKind.Claude;
+
+    /// Since when the row is in its state, in seconds since 1970: for a sleeping session when it
+    /// was used last. Zero when nothing is known.
+    public long Since { get; init; }
+
+    /// A waiting row whose agent asked a question.
+    public bool Asks { get; init; }
 }
+
+/// How long a row is in its state, in the one unit the right of the row shows (D-557).
+public enum WaitUnit
+{
+    UnderMinute,
+    Minutes,
+    Hours,
+    Days,
+}
+
+/// The time at the right of a row: "4 h", "12 m".
+public readonly record struct WaitTime(WaitUnit Unit, int Count);
 
 public sealed record RowGroup(string Folder, string Name, IReadOnlyList<SessionRow> Rows);
 
@@ -71,10 +97,51 @@ public static class SessionRows
     /// the names of the folders do (D-538).
     public static bool Quiet(RowState state) => state == RowState.Asleep;
 
+    /// The sign left of the name (D-552): a waiting row whose agent asked a question is `?`,
+    /// every other state takes the sign of StateSigns.
+    public static Series.StateSign? Sign(SessionRow row) =>
+        row.State == RowState.Waiting && row.Asks ? Series.StateSign.Question : Series.StateSigns.Of(row.State);
+
+    /// The time at the right of a row (D-557): how long it waits for the person, for the signs
+    /// `~ || ? x`, or how long it sleeps, for `-`. A working row and a row with no sign show
+    /// nothing: the sign already says "now". Null when there is nothing to show.
+    /// Rows: spec/cases/terminal-window, "times".
+    public static WaitTime? Time(SessionRow row, long nowSeconds)
+    {
+        if (Sign(row) is not { } sign || !(Series.StateSigns.NeedsYou(sign) || sign == Series.StateSign.Asleep) || row.Since <= 0)
+        {
+            return null;
+        }
+
+        var seconds = Math.Max(0, nowSeconds - row.Since);
+        return seconds switch
+        {
+            < 60 => new WaitTime(WaitUnit.UnderMinute, 0),
+            < 3600 => new WaitTime(WaitUnit.Minutes, (int)(seconds / 60)),
+            < 86400 => new WaitTime(WaitUnit.Hours, (int)(seconds / 3600)),
+            _ => new WaitTime(WaitUnit.Days, (int)(seconds / 86400)),
+        };
+    }
+
+    /// The time in the words of the strings: "4 h", "<1 m".
+    public static string TimeText(WaitTime time) => time.Unit switch
+    {
+        WaitUnit.UnderMinute => Strings.SpanUnderMinute,
+        WaitUnit.Minutes => string.Format(System.Globalization.CultureInfo.InvariantCulture, Strings.SpanMinutes, time.Count),
+        WaitUnit.Hours => string.Format(System.Globalization.CultureInfo.InvariantCulture, Strings.SpanHours, time.Count),
+        _ => string.Format(System.Globalization.CultureInfo.InvariantCulture, Strings.SpanDays, time.Count),
+    };
+
+    /// The question in a row that is asked to close (D-557): a session whose program runs is
+    /// stopped by the close, and the question says so.
+    public static string CloseQuestion(RowState state) =>
+        Runs(state) ? Strings.TerminalStopAndCloseAsk : Strings.TerminalCloseAsk;
+
     /// live gives the terminal of a session, or null when none was started. pinned is the Office
-    /// folder of the environment: its group comes first, also with no rows (D-496).
-    public static IReadOnlyList<RowGroup> For(TerminalSessions sessions, string environment, Func<string, LiveTerminal?> live, string? pinned = null) =>
-        [.. sessions.Groups(environment, pinned).Select(group => new RowGroup(
+    /// folder of the environment: its group comes first, also with no rows (D-496). bound are the
+    /// project folders of the environment: they stay in the list with no rows too (D-557).
+    public static IReadOnlyList<RowGroup> For(TerminalSessions sessions, string environment, Func<string, LiveTerminal?> live, string? pinned = null, IReadOnlyList<string>? bound = null) =>
+        [.. sessions.Groups(environment, pinned, bound).Select(group => new RowGroup(
             group.Folder,
             group.Name,
             [.. group.Sessions.Select(session => Row(session, live(session.Id)))]))];
@@ -121,9 +188,12 @@ public static class SessionRows
         };
 
         // A sleeping session says when it was used, not what it did last.
-        return new SessionRow(session.Id, session.Name, state, state == RowState.Asleep ? "" : terminal?.Line ?? "", session.LastUsed)
+        var asleep = state == RowState.Asleep;
+        return new SessionRow(session.Id, session.Name, state, asleep ? "" : terminal?.Line ?? "", session.LastUsed)
         {
             Kind = session.Kind,
+            Since = asleep ? session.LastUsed : terminal?.Since ?? 0,
+            Asks = terminal?.Asks ?? false,
         };
     }
 }

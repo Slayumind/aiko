@@ -17,6 +17,12 @@ public enum TerminalKeyAction: String, Sendable, Equatable {
     case nextSession
     case previousSession
     case voice
+    /// Cmd+B: the list of sessions folds away and comes back (D-558).
+    case toggleList
+    /// Cmd+Shift+W: the chosen session asks «close?» in its row (D-557).
+    case closeSession
+    /// F2: the name of the chosen session becomes a field in its row (D-557).
+    case rename
 }
 
 /// What the window knows when a key comes.
@@ -66,7 +72,16 @@ public enum TerminalKeys {
         case ("Tab", false): return .nextSession
         case ("Tab", true): return .previousSession
         case ("Space", true): return .voice
+        // The keys of the session list, named in the keys line at the bottom (D-557, D-558).
+        case ("B", false): return .toggleList
+        case ("W", true): return .closeSession
         default: return .none
         }
+    }
+
+    /// A key without Cmd that the window takes before the program: only F2, the name of the chosen
+    /// session (D-557). Rows: spec/cases/terminal-keys, "plain".
+    public static func plain(_ key: String, _ state: TerminalKeyState) -> TerminalKeyAction {
+        key == "F2" && !state.settingsOpen ? .rename : .none
     }
 }

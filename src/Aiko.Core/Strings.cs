@@ -761,6 +761,23 @@ public static class Strings
             ["SignBlocked"] = ("blocked", "заблокирована"),
             ["SignOpen"] = ("open", "открыто"),
             ["SignDone"] = ("done", "сделано"),
+            ["KeysFold"] = ("collapse", "свернуть"),
+            ["KeysUnfold"] = ("expand", "развернуть"),
+            ["KeysNew"] = ("new", "новая"),
+            ["KeysRename"] = ("rename", "переименовать"),
+            ["KeysFind"] = ("find", "найти"),
+            ["KeysSave"] = ("save", "сохранить"),
+            ["KeysKeep"] = ("keep", "оставить"),
+            ["KeysDictate"] = ("dictate", "надиктовать"),
+            ["KeysEditor"] = ("editor", "редактор"),
+            ["KeysAskCommand"] = ("ask for a command", "подсказка команды"),
+            ["KeysFindInOutput"] = ("find in the output", "найти в выводе"),
+            ["SpanHours"] = ("{0}h", "{0} ч"),
+            ["SpanDays"] = ("{0}d", "{0} д"),
+            ["TerminalCloseAsk"] = ("close?", "закрыть?"),
+            ["TerminalStopAndCloseAsk"] = ("stop and close?", "остановить и закрыть?"),
+            ["TerminalEmptyTitle"] = ("No open sessions in {0}", "Открытых сессий в {0} нет"),
+            ["TerminalEmptyBody"] = ("New one: Ctrl+Shift+T, or point at a folder and press \"+\". Closed ones are in the search, Ctrl+Shift+K.", "Новая — Ctrl+Shift+T, или наведи на папку и нажми «+». Закрытые — в поиске, Ctrl+Shift+K."),
         };
 
     public static string Get(string key) =>
@@ -2949,4 +2966,55 @@ public static class Strings
 
     /// done
     public static string SignDone => Get("SignDone");
+
+    /// collapse
+    public static string KeysFold => Get("KeysFold");
+
+    /// expand
+    public static string KeysUnfold => Get("KeysUnfold");
+
+    /// new
+    public static string KeysNew => Get("KeysNew");
+
+    /// rename
+    public static string KeysRename => Get("KeysRename");
+
+    /// find
+    public static string KeysFind => Get("KeysFind");
+
+    /// save
+    public static string KeysSave => Get("KeysSave");
+
+    /// keep
+    public static string KeysKeep => Get("KeysKeep");
+
+    /// dictate
+    public static string KeysDictate => Get("KeysDictate");
+
+    /// editor
+    public static string KeysEditor => Get("KeysEditor");
+
+    /// ask for a command
+    public static string KeysAskCommand => Get("KeysAskCommand");
+
+    /// find in the output
+    public static string KeysFindInOutput => Get("KeysFindInOutput");
+
+    /// {0}h
+    public static string SpanHours => Get("SpanHours");
+
+    /// {0}d
+    public static string SpanDays => Get("SpanDays");
+
+    /// close?
+    public static string TerminalCloseAsk => Get("TerminalCloseAsk");
+
+    /// stop and close?
+    public static string TerminalStopAndCloseAsk => Get("TerminalStopAndCloseAsk");
+
+    /// No open sessions in {0}
+    public static string TerminalEmptyTitle => Get("TerminalEmptyTitle");
+
+    /// New one: Ctrl+Shift+T, or point at a folder and press "+". Closed ones are in the search,...
+    public static string TerminalEmptyBody => Get("TerminalEmptyBody");
 }

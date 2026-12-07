@@ -87,19 +87,24 @@ public struct TerminalSessions: Sendable, Equatable {
     /// The list of an environment: a group for each folder that has a session in the list. The
     /// groups stand in the order their folders first appear in the file, closed sessions counted,
     /// so a group does not jump when its first session is closed. The pinned folder, the Office of
-    /// the environment (D-496), stands first and is there even with no session in it. A session
-    /// started there under another spelling of the path (case, a slash at the end) is in that group.
-    public func groups(_ environment: String, pinned: String? = nil) -> [SessionGroup] {
-        func groupOf(_ folder: String) -> String {
-            if let pinned, RealClaude.sameFolder(folder, pinned) {
-                return pinned
-            }
-            return folder
+    /// the environment (D-496), stands first and is there even with no session in it. The bound
+    /// folders of the environment stay with no session too, after the others, so a new session
+    /// has a folder to start in (D-557). A session started in the pinned or a bound folder under
+    /// another spelling of the path (case, a slash at the end) is in that group.
+    public func groups(_ environment: String, pinned: String? = nil, bound: [String] = []) -> [SessionGroup] {
+        var kept: [String] = pinned.map { [$0] } ?? []
+        for folder in bound where !kept.contains(where: { RealClaude.sameFolder($0, folder) }) {
+            kept.append(folder)
         }
 
-        var folders: [String] = pinned.map { [$0] } ?? []
-        for session in sessions where session.environment == environment && !folders.contains(groupOf(session.folder)) {
-            folders.append(groupOf(session.folder))
+        func groupOf(_ folder: String) -> String {
+            kept.first { RealClaude.sameFolder(folder, $0) } ?? folder
+        }
+
+        var folders: [String] = []
+        let fromSessions = sessions.filter { $0.environment == environment }.map { groupOf($0.folder) }
+        for folder in Array(kept.prefix(pinned == nil ? 0 : 1)) + fromSessions + kept where !folders.contains(folder) {
+            folders.append(folder)
         }
 
         let inList = open(environment)
@@ -110,7 +115,7 @@ public struct TerminalSessions: Sendable, Equatable {
                     name: SessionName.folderName(folder),
                     sessions: inList.filter { groupOf($0.folder) == folder })
             }
-            .filter { !$0.sessions.isEmpty || $0.folder == pinned }
+            .filter { !$0.sessions.isEmpty || kept.contains($0.folder) }
     }
 
     /// The session the window opens on: the last one, or the first of the environment.
