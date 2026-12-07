@@ -968,11 +968,9 @@ public enum Strings {
         "SearchMore": ("and {0} more", "и ещё {0}"),
         "SearchArchivedHead": ("{0} · archive", "{0} · архив"),
         "SearchRemoved": ("Archived", "Убрана"),
-        "SearchColumn": ("Column", "Колонка"),
         "SearchComments": ("Comments", "Комментарии"),
         "SearchChecklist": ("Checklist · {0} of {1}", "Чек-лист · {0} из {1}"),
         "SearchLastComment": ("Last comment · {0}", "Последний комментарий · {0}"),
-        "SearchStatus": ("Status", "Статус"),
         "SearchLater": ("later", "позже"),
         "SearchConversationHead": ("{0} · {1} · conversation", "{0} · {1} · разговор"),
         "SearchLast": ("Last", "Последний"),
@@ -3783,9 +3781,6 @@ public enum Strings {
     /// Archived
     public static var searchRemoved: String { Strings.get("SearchRemoved") }
 
-    /// Column
-    public static var searchColumn: String { Strings.get("SearchColumn") }
-
     /// Comments
     public static var searchComments: String { Strings.get("SearchComments") }
 
@@ -3794,9 +3789,6 @@ public enum Strings {
 
     /// Last comment · {0}
     public static var searchLastComment: String { Strings.get("SearchLastComment") }
-
-    /// Status
-    public static var searchStatus: String { Strings.get("SearchStatus") }
 
     /// later
     public static var searchLater: String { Strings.get("SearchLater") }

@@ -961,11 +961,9 @@ public static class Strings
             ["SearchMore"] = ("and {0} more", "и ещё {0}"),
             ["SearchArchivedHead"] = ("{0} · archive", "{0} · архив"),
             ["SearchRemoved"] = ("Archived", "Убрана"),
-            ["SearchColumn"] = ("Column", "Колонка"),
             ["SearchComments"] = ("Comments", "Комментарии"),
             ["SearchChecklist"] = ("Checklist · {0} of {1}", "Чек-лист · {0} из {1}"),
             ["SearchLastComment"] = ("Last comment · {0}", "Последний комментарий · {0}"),
-            ["SearchStatus"] = ("Status", "Статус"),
             ["SearchLater"] = ("later", "позже"),
             ["SearchConversationHead"] = ("{0} · {1} · conversation", "{0} · {1} · разговор"),
             ["SearchLast"] = ("Last", "Последний"),
@@ -3779,9 +3777,6 @@ public static class Strings
     /// Archived
     public static string SearchRemoved => Get("SearchRemoved");
 
-    /// Column
-    public static string SearchColumn => Get("SearchColumn");
-
     /// Comments
     public static string SearchComments => Get("SearchComments");
 
@@ -3790,9 +3785,6 @@ public static class Strings
 
     /// Last comment · {0}
     public static string SearchLastComment => Get("SearchLastComment");
-
-    /// Status
-    public static string SearchStatus => Get("SearchStatus");
 
     /// later
     public static string SearchLater => Get("SearchLater");

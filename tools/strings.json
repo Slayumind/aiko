@@ -6526,13 +6526,6 @@
     ]
   ],
   [
-    "SearchColumn",
-    [
-      "Column",
-      "Колонка"
-    ]
-  ],
-  [
     "SearchComments",
     [
       "Comments",
@@ -6551,13 +6544,6 @@
     [
       "Last comment · {0}",
       "Последний комментарий · {0}"
-    ]
-  ],
-  [
-    "SearchStatus",
-    [
-      "Status",
-      "Статус"
     ]
   ],
   [

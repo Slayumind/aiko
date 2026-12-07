@@ -36,11 +36,12 @@ sealed class DecksPanel(PlanLook look)
         return panel;
     }
 
-    /// A deck of the register: its kind, description, cards by status and releases or goals.
+    /// A deck of the register: its kind, description, cards by the places of the row and releases
+    /// or goals.
     private IEnumerable<FrameworkElement> Deck(DeckLine line)
     {
         yield return Group(line.Deck.Code, line.Deck.Name + " · " + Kind(line.Area));
-        foreach (var part in About(line.Deck, line.Backlog, line.Todo, line.Done))
+        foreach (var part in About(line))
         {
             yield return part;
         }
@@ -63,10 +64,10 @@ sealed class DecksPanel(PlanLook look)
         }
     }
 
-    /// The first sentence of the description of a deck and its cards by status.
-    private static IEnumerable<FrameworkElement> About(OfficeDeck deck, int backlog, int todo, int done)
+    /// The first sentence of the description of a deck and its cards in each place of the row.
+    private static IEnumerable<FrameworkElement> About(DeckLine line)
     {
-        if (OfficeDecks.Lead(deck.Description) is { Length: > 0 } lead)
+        if (OfficeDecks.Lead(line.Deck.Description) is { Length: > 0 } lead)
         {
             var words = PlanLook.Body(lead, "Ink");
             words.TextWrapping = TextWrapping.Wrap;
@@ -74,9 +75,10 @@ sealed class DecksPanel(PlanLook look)
             yield return words;
         }
 
-        yield return PlanLook.Pair(Strings.OfficeColumnBacklog, Number(backlog));
-        yield return PlanLook.Pair(Strings.OfficeColumnTodo, Number(todo));
-        yield return PlanLook.Pair(Strings.OfficeColumnDone, Number(done));
+        foreach (var when in OfficeBoard.Row)
+        {
+            yield return PlanLook.Pair(OfficeLook.WhenName(when), Number(line.Count(when)));
+        }
     }
 
     /// «13/28  Cards & Decks · декабрь»: a click selects the release when it can.

@@ -138,7 +138,7 @@ sealed class OfficePlanView : OfficeView
             }
         };
         _split.Stage = stage;
-        _split.Panel = PanelPage() ?? new PlanPanel(_look, names, pick => Select(pick)).Show(board, _pick);
+        _split.Panel = PanelPage() ?? new PlanPanel(_look, names, Carried, pick => Select(pick)).Show(board, _pick);
         DrawKeys();
         _scroll.ScrollToVerticalOffset(offset);
     }
@@ -238,7 +238,7 @@ sealed class OfficePlanView : OfficeView
         var panel = new StackPanel { Background = Brushes.Transparent };
         if (column.Count == 0)
         {
-            var empty = PlanLook.Small(_scale == PlanScale.Day ? Strings.PlanEmptyDay : Strings.PlanEmptyMonth, "QuietText");
+            var empty = PlanLook.Small(PlanLook.EmptyWords(_scale, column.Index, Carried), "QuietText");
             empty.TextWrapping = TextWrapping.Wrap;
             panel.Children.Add(empty);
         }
@@ -335,11 +335,14 @@ sealed class OfficePlanView : OfficeView
         return grid;
     }
 
-    /// The names of the columns of the scale: «Сегодня», «Завтра», «Позже на неделе» or «Декабрь ·
-    /// идёт», «Январь», «Позже».
+    /// The names of the columns of the scale, the words of the row (D-588): «Сегодня», «Завтра», «На
+    /// неделе» or «Этот месяц · декабрь», «Следующий · январь», «Позже».
     private IReadOnlyList<string> ColumnNames() => _scale == PlanScale.Day
-        ? [Strings.OfficeToday, Strings.OfficeTomorrow, Strings.OfficeLaterThisWeek]
-        : [string.Format(CultureInfo.CurrentCulture, Strings.PlanMonthNow, Capital(MonthName(0))), Capital(MonthName(1)), Strings.OfficeRoadmapLater];
+        ? [.. OfficeDay.Near.Select(OfficeLook.WhenName)]
+        : [string.Format(CultureInfo.CurrentCulture, Strings.PlanMonthThis, MonthName(0)), string.Format(CultureInfo.CurrentCulture, Strings.PlanMonthNext, MonthName(1)), Strings.OfficeRoadmapLater];
+
+    /// How many open cards of the week the last new week sent to Later, in all environments.
+    private int Carried => Scene.Stores.Sum(store => store.Office.Carried);
 
     /// The name of this month or of a month after it inside a line, as each language writes it:
     /// «декабрь», "December".
@@ -348,8 +351,6 @@ sealed class OfficePlanView : OfficeView
         var name = OfficeLook.Culture.DateTimeFormat.MonthNames[OfficeStore.Today.AddMonths(ahead).Month - 1];
         return Strings.Language == StringLanguage.Russian ? name.ToLower(OfficeLook.Culture) : name;
     }
-
-    private static string Capital(string word) => word.Length == 0 ? word : char.ToUpper(word[0], OfficeLook.Culture) + word[1..];
 
     /// The colour of a deck; the cards without a deck are Muted.
     private Brush Brush(string deck) => OfficeLook.DeckBrush(_look.Deck(deck)?.Color);
@@ -411,7 +412,7 @@ sealed class OfficePlanView : OfficeView
         var row = _shown[id];
         var before = OfficePlan.Before(Board.Columns[column], row.Key, beforeId is { } at ? _shown[at].Key : null);
         var scale = _scale;
-        Scene.Change(Scene.StoreOf(row.Key.Environment), office => OfficePlan.Move(office, scale, row.Key.Number, column, OfficeStore.Today, before));
+        Scene.Change(Scene.StoreOf(row.Key.Environment), office => OfficePlan.Move(office, scale, row.Key.Number, column, OfficeStore.Now, before));
         _redrawAfterDrag = true;
     }
 
@@ -473,7 +474,7 @@ sealed class OfficePlanView : OfficeView
             return;
         }
 
-        if (StepKey(e))
+        if (StepKey(e) || MoveKey(e))
         {
             e.Handled = true;
             return;

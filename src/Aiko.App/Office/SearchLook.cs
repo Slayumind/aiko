@@ -163,21 +163,6 @@ sealed class SearchLook(PlanLook plan)
         return Strings.Language == StringLanguage.Russian ? name.ToLower(OfficeLook.Culture) : name;
     }
 
-    /// The column of a card in a line: «бэклог», «сделать», «готово».
-    public static string StatusWord(CardStatus? status) => status switch
-    {
-        CardStatus.Todo => Strings.OfficeStatusTodo,
-        CardStatus.Done => Strings.OfficeStatusDone,
-        _ => Strings.OfficeStatusBacklog,
-    };
-
-    /// The name of a column: «Бэклог», «Сделать», «Готово».
-    public static string ColumnName(CardStatus status) => status switch
-    {
-        CardStatus.Todo => Strings.OfficeColumnTodo,
-        CardStatus.Done => Strings.OfficeColumnDone,
-        _ => Strings.OfficeColumnBacklog,
-    };
 
     /// «4 дек», "Dec 4" at the right of a row: three letters of the month in both languages, where
     /// Russian would write «нояб.».
