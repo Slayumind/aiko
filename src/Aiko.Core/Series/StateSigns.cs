@@ -3,7 +3,9 @@ using Aiko.Core.Terminal;
 namespace Aiko.Core.Series;
 
 /// The state of a row: one sign left of its name, in every list, on the island and on the tabs
-/// (D-552). The word of the state is only in the tip of the sign.
+/// (D-552). Every sign is one character, and no two signs share it (D-571). In a row it stands in
+/// brackets, «[~]», a column three characters wide; in a count on the island and the tabs it stands
+/// alone. The word of the state is only in the tip of the sign.
 public enum StateSign
 {
     /// `*` a session works.
@@ -15,13 +17,13 @@ public enum StateSign
     /// `~` the agent made its move and waits for the person.
     YourTurn,
 
-    /// `||` a session waits for a permission.
+    /// `|` a session waits for a permission.
     Permission,
 
     /// `?` the agent asked a question.
     Question,
 
-    /// `x` a session stopped by itself.
+    /// `/` a session stopped by itself.
     Stopped,
 
     /// `!` a checklist item the judge did not accept.
@@ -30,10 +32,10 @@ public enum StateSign
     /// `#` a card is blocked.
     Blocked,
 
-    /// `[ ]` an item or a card is open.
+    /// ` ` an item or a card is open: «[ ]» in a row.
     Open,
 
-    /// `[x]` an item or a card is done.
+    /// `x` an item or a card is done: «[x]» in a row.
     Done,
 }
 
@@ -48,7 +50,7 @@ public enum SignTone
     Positive,
 }
 
-/// The one table of the state signs: the characters, the colour and the word of the tip.
+/// The one table of the state signs: the character, the colour and the word of the tip.
 /// Rows: spec/cases/series, "signs".
 public static class StateSigns
 {
@@ -57,14 +59,17 @@ public static class StateSigns
         StateSign.Working => "*",
         StateSign.Asleep => "-",
         StateSign.YourTurn => "~",
-        StateSign.Permission => "||",
+        StateSign.Permission => "|",
         StateSign.Question => "?",
-        StateSign.Stopped => "x",
+        StateSign.Stopped => "/",
         StateSign.NotAccepted => "!",
         StateSign.Blocked => "#",
-        StateSign.Open => "[ ]",
-        _ => "[x]",
+        StateSign.Open => " ",
+        _ => "x",
     };
+
+    /// The sign as a row shows it: in brackets, as wide as «[x]».
+    public static string InRow(StateSign sign) => "[" + Text(sign) + "]";
 
     public static SignTone Tone(StateSign sign) => sign switch
     {
@@ -90,7 +95,7 @@ public static class StateSigns
     };
 
     /// The island and the tabs of the environments count only the signs where the person is
-    /// needed: `~ || ? x`.
+    /// needed: `~ | ? /`.
     public static bool NeedsYou(StateSign sign) =>
         sign is StateSign.YourTurn or StateSign.Permission or StateSign.Question or StateSign.Stopped;
 
