@@ -142,13 +142,7 @@
     <Setter Property="BorderThickness" Value="1" />
   </Style>
 
-  <!-- The box around a step that cannot be undone, and around a warning. -->
-  <Style x:Key="DangerBox" TargetType="Border">
-    <Setter Property="Background" Value="{StaticResource DangerZone}" />
-    <Setter Property="BorderBrush" Value="{StaticResource DangerZoneLine}" />
-    <Setter Property="BorderThickness" Value="1" />
-  </Style>
-
+  <!-- The box around a warning. -->
   <Style x:Key="CautionBox" TargetType="Border">
     <Setter Property="Background" Value="{StaticResource CautionZone}" />
     <Setter Property="BorderBrush" Value="{StaticResource CautionZoneLine}" />
@@ -293,16 +287,6 @@
   <Style x:Key="GhostButton" TargetType="Button" BasedOn="{StaticResource SmallButton}">
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="Foreground" Value="{StaticResource Muted}" />
-  </Style>
-
-  <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource SmallButton}">
-    <Setter Property="Foreground" Value="{StaticResource Destructive}" />
-    <Setter Property="BorderBrush" Value="{StaticResource Destructive}" />
-  </Style>
-
-  <Style x:Key="GhostDangerButton" TargetType="Button" BasedOn="{StaticResource SmallButton}">
-    <Setter Property="Foreground" Value="{StaticResource Destructive}" />
-    <Setter Property="BorderThickness" Value="0" />
   </Style>
 
   <!-- A tick box with its words beside it. The words are a TextBlock, so they can wrap. The box is

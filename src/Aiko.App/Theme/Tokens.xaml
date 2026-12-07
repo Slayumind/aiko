@@ -58,9 +58,6 @@
        columns of an Office screen. -->
   <SolidColorBrush x:Key="RowLine" Color="#12FFFFFF" />
 
-  <!-- The box around a step that cannot be undone, and around a warning. -->
-  <SolidColorBrush x:Key="DangerZone" Color="#0FFF6467" />
-  <SolidColorBrush x:Key="DangerZoneLine" Color="#38FF6467" />
   <!-- Delete and close of the series (D-552, D-557): the red pair under the mouse, the row that
        asks "close?", and the fill that grows from the left while Enter is held. -->
   <SolidColorBrush x:Key="DestructiveLight" Color="#FFFF8A8C" />
