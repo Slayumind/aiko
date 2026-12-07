@@ -334,7 +334,8 @@ sealed class TerminalSurface : Grid
     /// there when the child came stays under it: the dots of the loader, or nothing at all. When the
     /// control misses a frame, as it does while Claude Code draws its whole screen again, that shows
     /// through for a moment (a flicker with the loader in it). With the ground drawn first, the moment
-    /// shows the same dark ground as the terminal.
+    /// shows the same dark ground as the terminal. The ground is also painted at once here, as WPF draws
+    /// on a thread of its own and may be late (ChildGround, D-568).
     /// shown runs once the control is on screen. Loaded comes after the frame is drawn and before the
     /// input, so a focus asked for by the window right after finds the control there.
     private void Uncover(Action? shown = null)
@@ -349,6 +350,9 @@ sealed class TerminalSurface : Grid
         {
             if (IsVisible && TerminalWanted)
             {
+                // WPF may not have put the ground on the screen yet: whatever stands there now would
+                // stay under the control and show each time it hides (D-568).
+                ChildGround.Paint(this, TerminalColors.Ground);
                 _control.Visibility = Visibility.Visible;
                 shown?.Invoke();
             }
