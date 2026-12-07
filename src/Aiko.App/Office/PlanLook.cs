@@ -237,12 +237,15 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
 
     /// A line of a list in the panel: the sign or the count of the criteria in its column, the title
     /// muted and ink under the mouse.
-    public static FrameworkElement Line(string sign, string signTone, string title, Action? click)
+    public static FrameworkElement Line(string sign, string signTone, string title, Action? click) =>
+        Line(Small(sign, signTone), title, click);
+
+    /// A line of a list with a sign of its own: the state sign of a card (SignMark).
+    public static FrameworkElement Line(TextBlock mark, string title, Action? click)
     {
         var grid = new Grid { Background = Brushes.Transparent };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(LineSignWidth + SignGap) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        var mark = Small(sign, signTone);
         mark.Width = LineSignWidth;
         mark.TextAlignment = TextAlignment.Center;
         mark.VerticalAlignment = VerticalAlignment.Top;

@@ -198,11 +198,11 @@ sealed class PlanPanel(PlanLook look, IReadOnlyList<OfficeStore> stores, IReadOn
     /// stands on the board.
     private FrameworkElement Line(PlanRow row, PlanScale scale, PlanBoard? board)
     {
-        var (sign, tone) = scale == PlanScale.Day && row.Sign is { } state
-            ? (StateSigns.Text(state), SignMark.Tone(StateSigns.Tone(state)))
-            : (PlanLook.Ratio(row), "QuietText");
+        var mark = scale == PlanScale.Day && row.Sign is { } state
+            ? SignMark.Create(state)
+            : PlanLook.Small(PlanLook.Ratio(row), "QuietText");
         Action? click = board is null ? null : () => select(PlanSelection.OfRow(row, scale));
-        var line = PlanLook.Line(sign, tone, row.Title, click);
+        var line = PlanLook.Line(mark, row.Title, click);
         line.Margin = new Thickness(0, 4, 0, 0);
         return line;
     }
