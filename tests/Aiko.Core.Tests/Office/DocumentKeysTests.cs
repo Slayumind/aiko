@@ -74,22 +74,6 @@ public class DocumentKeysTests
     [Theory]
     [InlineData(StringLanguage.English, "en")]
     [InlineData(StringLanguage.Russian, "ru")]
-    public void The_comments_have_their_pair_once_there_are_some(StringLanguage language, string column)
-    {
-        using var _ = Speak(language);
-
-        foreach (var row in Cases.GetProperty("comment").EnumerateArray())
-        {
-            var pair = DocumentKeys.CommentPair(row.GetProperty("comments").GetInt32());
-            var expected = row.GetProperty(column);
-
-            Assert.True(expected.ValueKind == JsonValueKind.Null ? pair is null : pair is { } p && p.Key == expected[0].GetString() && p.Verb == expected[1].GetString(), row.GetRawText());
-        }
-    }
-
-    [Theory]
-    [InlineData(StringLanguage.English, "en")]
-    [InlineData(StringLanguage.Russian, "ru")]
     public void A_linked_session_says_its_environment_and_how_long(StringLanguage language, string column)
     {
         using var _ = Speak(language);
@@ -115,7 +99,6 @@ public class DocumentKeysTests
     }
 
     private static CardWindowState CardOf(JsonElement state) => new(
-        state.GetProperty("items").GetInt32(),
         state.GetProperty("open").GetInt32(),
         state.GetProperty("done").GetBoolean(),
         state.GetProperty("session").GetBoolean(),

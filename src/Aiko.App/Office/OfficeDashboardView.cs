@@ -264,6 +264,14 @@ sealed class OfficeDashboardView : OfficeView
         Draw();
     }
 
+    /// ↑↓: the neighbour card or release of the window, day by day, set and not toggled.
+    protected override void Step(int step)
+    {
+        _split.FadeNext();
+        _pick = BoardStep.Dash(_board, _pick, step);
+        Draw();
+    }
+
     private void Rescale(DashScale scale)
     {
         if (scale == _scale)
@@ -351,7 +359,7 @@ sealed class OfficeDashboardView : OfficeView
         }
 
         // The card or release in the panel hears its keys first (D-579).
-        if (PageKey(e, _split.Panel as OfficeDocumentPage))
+        if (PageKey(e, _split.Panel as OfficeDocumentPage) || StepKey(e))
         {
             e.Handled = true;
             return;

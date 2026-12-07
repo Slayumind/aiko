@@ -12,7 +12,8 @@ namespace Aiko.App;
 /// A card or a release in the panel at the right of a screen (mock-go, D-579), in place of the
 /// window it had (mock-cw2, mock-rw2, D-553): «Aiko · card» on top, then the document; the panel
 /// scrolls it. The page has no keys line of its own: the screen shows its pairs in the one keys
-/// line of the window (KeyActions) and hands it its keys (PressKey). Del puts the red strip at the
+/// line of the window (KeyActions) and hands it its keys (PressKey). ↑↓ go back to the screen,
+/// which selects the neighbour row (Stepped, D-585). Del puts the red strip at the
 /// top of the page (D-552); held Enter or the held red pair deletes, Esc takes the strip away. The
 /// core says which pairs the line has (DocumentKeys); the page runs them.
 abstract class OfficeDocumentPage : Grid
@@ -62,6 +63,9 @@ abstract class OfficeDocumentPage : Grid
     /// The pairs of the page changed: the screen draws its keys line again.
     public event Action? KeysChanged;
 
+    /// ↑ (−1) or ↓ (+1): the screen selects the neighbour row, and the page of it takes the panel.
+    public event Action<int>? Stepped;
+
     /// The pairs of the page for the keys line of the screen, each with what it does.
     public IReadOnlyList<KeyAction> KeyActions =>
         [.. Keys().Select(key => new KeyAction(key.Pair, () => Press(key), key.Pair.Holds ? () => _strip?.Release() : null))];
@@ -86,7 +90,7 @@ abstract class OfficeDocumentPage : Grid
 
     /// A key pressed in the window. A field that takes text keeps its keys; the window keeps Esc.
     /// A key is named with its modifiers, so a letter with Ctrl, Shift or Alt finds no pair: Ctrl+S
-    /// must not ship a release. Ctrl+Enter to session and Ctrl+Del are the pairs with a modifier.
+    /// must not ship a release. Ctrl+Enter to session is the pair with a modifier.
     public bool PressKey(Key key, ModifierKeys modifiers, bool repeat, bool typing)
     {
         if (typing)
@@ -105,8 +109,12 @@ abstract class OfficeDocumentPage : Grid
             return false;
         }
 
-        // A held key repeats: the hold goes on, and nothing else happens twice.
-        if (!repeat || action == DocumentAction.DeleteForever)
+        // ↑↓ repeat as a list does; a held key of another pair does nothing twice.
+        if (action == DocumentAction.Neighbor)
+        {
+            Stepped?.Invoke(InputKeys.Step(key));
+        }
+        else if (!repeat || action == DocumentAction.DeleteForever)
         {
             Run(action);
         }
@@ -145,7 +153,7 @@ abstract class OfficeDocumentPage : Grid
     /// The pairs of the keys line now, from the core.
     protected abstract IReadOnlyList<DocumentKey> Keys();
 
-    /// Runs an action of the page: the session, a tick, done or ship, the deck.
+    /// Runs an action of the page: the session, done or ship, the deck, a comment, the title.
     protected abstract void Do(DocumentAction action);
 
     /// The words of the strip and the name drawn in ink in them, or null when nothing can go.
@@ -153,8 +161,7 @@ abstract class OfficeDocumentPage : Grid
 
     protected abstract void DeleteForever();
 
-    /// A key of the page itself, not of the keys line: ↑ and ↓ move the current line, C writes a
-    /// comment.
+    /// A key of the page itself, not of the keys line: F puts the cards of a release into today.
     protected virtual bool OwnKey(Key key) => false;
 
     /// What the bar says: «Aiko · карточка».
@@ -162,8 +169,12 @@ abstract class OfficeDocumentPage : Grid
 
     protected void ShowKeys() => KeysChanged?.Invoke();
 
-    /// Keeps the current line in sight after ↑ and ↓.
-    protected static void BringIntoSight(FrameworkElement? line) => line?.BringIntoView();
+    /// E: the caret goes to the end of the title, as a click there puts it.
+    protected static void EditField(TextBox field) => field.Dispatcher.BeginInvoke(() =>
+    {
+        Keyboard.Focus(field);
+        field.CaretIndex = field.Text.Length;
+    }, DispatcherPriority.Input);
 
     /// The moment of done or ship (mock-judge, mock-rw2): the divisions of the bar light up one by
     /// one, 160 ms apart. Without motion they are lit at once. show draws the bar with so many lit.
@@ -220,6 +231,9 @@ abstract class OfficeDocumentPage : Grid
                 break;
             case DocumentAction.Close:
                 CloseWindow();
+                break;
+            case DocumentAction.Neighbor:
+                Stepped?.Invoke(1);
                 break;
             default:
                 Do(action);

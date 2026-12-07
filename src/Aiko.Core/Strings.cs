@@ -816,9 +816,13 @@ public static class Strings
             ["KeysSession"] = ("to session", "в сессию"),
             ["KeysToSession"] = ("to session · running", "в сессию · идёт"),
             ["KeysItem"] = ("item", "пункт"),
+            ["KeysCard"] = ("card", "карточка"),
+            ["KeysEdit"] = ("edit", "изменить"),
             ["KeysDone"] = ("done", "готово"),
             ["KeysUndone"] = ("not done", "не готово"),
             ["KeysCriterion"] = ("criterion", "критерий"),
+            ["KeysRelease"] = ("release", "релиз"),
+            ["KeysGoal"] = ("goal", "цель"),
             ["KeysShip"] = ("ship", "выпустить"),
             ["KeysReach"] = ("reached", "достигнута"),
             ["KeysDeck"] = ("deck", "колода"),
@@ -3331,6 +3335,12 @@ public static class Strings
     /// item
     public static string KeysItem => Get("KeysItem");
 
+    /// card
+    public static string KeysCard => Get("KeysCard");
+
+    /// edit
+    public static string KeysEdit => Get("KeysEdit");
+
     /// done
     public static string KeysDone => Get("KeysDone");
 
@@ -3339,6 +3349,12 @@ public static class Strings
 
     /// criterion
     public static string KeysCriterion => Get("KeysCriterion");
+
+    /// release
+    public static string KeysRelease => Get("KeysRelease");
+
+    /// goal
+    public static string KeysGoal => Get("KeysGoal");
 
     /// ship
     public static string KeysShip => Get("KeysShip");

@@ -12,7 +12,9 @@ namespace Aiko.Checks;
 /// --try-office-keys: the keys of the Office as a person presses them, on copies of the Offices. The
 /// register without a pick has no panel (D-572); a click picks a deck, its panel comes, and Enter
 /// opens it, also with the keyboard nowhere in the window (D-573); a deck picked in the Plan opens
-/// with Enter too. The keys go to the element that has the keyboard, as a real press does.
+/// with Enter too. ↑↓ select the neighbour row on the Plan, a deck and the dashboard, and the card
+/// in the panel has the pairs of the mockup: no Space, C writes, E edits (D-585). The keys go to the
+/// element that has the keyboard, as a real press does.
 static class OfficeKeysCheck
 {
     public static int Run(string reportPath, IReadOnlyList<string> officeFolders)
@@ -100,6 +102,7 @@ static class OfficeKeysCheck
 
             await EnterSession(scene, stores, report, Check);
             await CardInPanel(scene, window, Check);
+            await Arrows(scene, stores, window, report, Check);
 
             window.Close();
 
@@ -176,6 +179,101 @@ static class OfficeKeysCheck
         Press(Key.Escape, window);
         await Task.Delay(400);
         check("a second Esc clears the selection, the panel goes", Split(scene)?.Panel is null);
+    }
+
+    /// ↑↓ on the Plan, a deck and the dashboard (D-585): with nothing selected ↓ takes the first row,
+    /// the next ↓ its neighbour, the last row of a column leads to the next column. The card in the
+    /// panel has the pairs of the mockup; Space ticks nothing, C opens the field of a comment, E puts
+    /// the caret in the title.
+    private static async Task Arrows(OfficeScene scene, List<OfficeStore> stores, Window window, List<string> report, Action<string, bool> check)
+    {
+        bool Shows(PlanKey key) => Split(scene)?.Panel is OfficeDocumentPage page && page.Shows(scene.StoreOf(key.Environment), key.Number);
+        async Task Down()
+        {
+            Keyboard.ClearFocus();
+            Press(Key.Down, window);
+            await Task.Delay(300);
+        }
+
+        var offices = stores.Select(store => new PlanOffice(store.Environment.Name, store.Office)).ToList();
+        var board = OfficePlan.Board(offices, PlanScale.Day, OfficeStore.Today);
+        var shown = board.Columns.Where(column => !OfficePlan.Hides(board.Scale, column, OfficeStore.Today)).ToList();
+        var rows = shown.SelectMany(column => column.Rows).ToList();
+        if (rows.Count < 2)
+        {
+            report.Add("  fewer than two cards in the Plan: the arrows not checked");
+            return;
+        }
+
+        scene.Go(new OfficePlace(OfficePage.Plan));
+        await Task.Delay(400);
+        check("the Plan starts with nothing selected", Split(scene)?.Panel is null);
+        await Down();
+        check($"↓ with nothing selected takes the first card ({rows[0].Key.Number})", Shows(rows[0].Key));
+        await Down();
+        check($"the next ↓ takes its neighbour ({rows[1].Key.Number})", Shows(rows[1].Key));
+
+        if (shown.FirstOrDefault(column => column.Rows.Count > 0) is { } first && shown.SkipWhile(column => column != first).Skip(1).FirstOrDefault(column => column.Rows.Count > 0) is { } next)
+        {
+            var last = first.Rows[^1].Key;
+            OfficePlanView.TryPick = $"card:{last.Environment}:{last.Number}";
+            scene.Go(new OfficePlace(OfficePage.Dashboard));
+            scene.Go(new OfficePlace(OfficePage.Plan));
+            await Task.Delay(400);
+            OfficePlanView.TryPick = null;
+            await Down();
+            check($"↓ on the last card of a column takes the first of the next ({next.Rows[0].Key.Number})", Shows(next.Rows[0].Key));
+        }
+
+        var verbs = PairVerbs(scene);
+        report.Add("  the pairs of the card: " + string.Join(" · ", verbs));
+        check("the card has ↑↓, C, E and A, and no pair of an item",
+            new[] { Strings.KeysCard, Strings.KeysComment, Strings.KeysEdit, Strings.KeysArchive }.All(verbs.Contains) && !verbs.Contains(Strings.KeysItem));
+
+        var card = Split(scene)?.Panel is OfficeDocumentPage ? rows.First(row => Shows(row.Key)).Key : rows[0].Key;
+        var store = scene.StoreOf(card.Environment);
+        var before = store.Office.FindCard(card.Number)?.Description;
+        Keyboard.ClearFocus();
+        Press(Key.Space, window);
+        await Task.Delay(300);
+        check("Space ticks nothing", store.Office.FindCard(card.Number)?.Description == before);
+
+        Keyboard.ClearFocus();
+        Press(Key.C, window);
+        await Task.Delay(300);
+        check("C opens the field of a comment in the panel", Keyboard.FocusedElement is TextBox { AcceptsReturn: true } comment && Ancestors(comment).Contains(Split(scene)!.Panel));
+        Press(Key.Escape);
+        await Task.Delay(200);
+
+        Keyboard.ClearFocus();
+        Press(Key.E, window);
+        await Task.Delay(300);
+        check("E puts the caret in the title", Keyboard.FocusedElement is TextBox { AcceptsReturn: false } title && title.Text == store.Office.FindCard(card.Number)?.Title);
+        Keyboard.ClearFocus();
+
+        // A deck with nothing selected: ↓ takes its first card.
+        if (store.Office.FindCard(card.Number)?.Deck is { Length: > 0 } code && OfficeBoard.Board(store.Office, code, OfficeStore.Today) is { } deck
+            && BoardStep.Deck(deck, null, 1) is { } firstCard)
+        {
+            scene.Go(new OfficePlace(OfficePage.Deck, code, Environment: store.Environment.Name));
+            await Task.Delay(400);
+            await Down();
+            check($"↓ on a deck takes its first card ({firstCard.Number})", Shows(new PlanKey(store.Environment.Name, firstCard.Number)));
+        }
+
+        // The dashboard: ↓ takes the first thing done in the window.
+        var dash = OfficeDashboard.Board([.. stores.Select(s => new DashOffice(s.Environment.Name, s.Office, s.Archive))], DashScale.Week, 0, OfficeStore.Now);
+        scene.Go(new OfficePlace(OfficePage.Dashboard));
+        await Task.Delay(500);
+        await Down();
+        if (dash.Items.FirstOrDefault() is { } done)
+        {
+            check($"↓ on the dashboard takes the first card done ({done.Key.Number})", Shows(done.Key));
+        }
+        else
+        {
+            report.Add("  nothing done in the week of the dashboard: ↓ there not checked");
+        }
     }
 
     /// The verbs of the pairs of the keys lines on the screen.

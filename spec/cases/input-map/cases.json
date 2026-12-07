@@ -54,10 +54,6 @@
       "key": "A"
     },
     {
-      "action": "tick",
-      "key": "Space"
-    },
-    {
       "action": "done",
       "key": "D"
     },
@@ -142,10 +138,6 @@
       "key": "Ctrl+Shift+Tab"
     },
     {
-      "action": "removeItem",
-      "key": "Ctrl+Del"
-    },
-    {
       "action": "openShell",
       "key": "Ctrl+Enter"
     },
@@ -213,6 +205,7 @@
   "screens": {
     "dashboard": [
       "toSession",
+      "pick",
       "switchView",
       "earlier",
       "later",
@@ -222,6 +215,7 @@
     ],
     "plan": [
       "toSession",
+      "pick",
       "switchView",
       "open",
       "newRelease",
@@ -236,6 +230,7 @@
     ],
     "deck": [
       "toSession",
+      "pick",
       "new",
       "newRelease",
       "edit",
@@ -269,25 +264,23 @@
     ],
     "card": [
       "toSession",
+      "pick",
       "open",
       "done",
-      "tick",
+      "comment",
+      "edit",
       "archive",
       "delete",
-      "back",
-      "comment",
-      "pick",
-      "removeItem"
+      "back"
     ],
     "release": [
       "toSession",
+      "pick",
       "open",
-      "tick",
       "ship",
+      "edit",
       "delete",
       "back",
-      "pick",
-      "removeItem",
       "today"
     ],
     "sessions": [

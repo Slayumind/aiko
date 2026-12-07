@@ -50,6 +50,9 @@ sealed partial class OfficeDeckView : OfficeView
 
     private DeckBoard? _board;
     private DeckPick? _pick;
+
+    /// The row of the selected card as last drawn: a step brings it into sight.
+    private FrameworkElement? _selectedRow;
     private bool _redrawAfterDrag;
     private bool _opened;
 
@@ -311,6 +314,11 @@ sealed partial class OfficeDeckView : OfficeView
         var lit = DeckSelection.Lit(_pick, card);
         var selected = _pick is not null && lit;
         var element = PlanLook.Row(card.Sign, card.Card.Title, card.Card.Status == CardStatus.Done, card.Meta, lit, selected);
+        if (_pick == DeckPick.OfCard(card.Card.Number))
+        {
+            _selectedRow = element;
+        }
+
         var id = _shown.Count;
         _shown.Add(card);
         element.PreviewMouseLeftButtonDown += (_, e) =>
@@ -393,6 +401,21 @@ sealed partial class OfficeDeckView : OfficeView
         Draw();
     }
 
+    /// ↑↓: the neighbour card of the deck, set and not toggled, so the edge keeps it.
+    protected override void Step(int step)
+    {
+        if (_board is null)
+        {
+            return;
+        }
+
+        _split.FadeNext();
+        _pick = BoardStep.Deck(_board, _pick, step);
+        _selectedRow = null;
+        Draw();
+        IntoSight(_selectedRow);
+    }
+
     /// A card was let go in a column: it takes that status and stays in its group, above the card of
     /// its group it was let go before. Let go where it was, nothing changes.
     private void Dropped(int id, int column, int? beforeId)
@@ -457,7 +480,7 @@ sealed partial class OfficeDeckView : OfficeView
             return;
         }
 
-        if (PageKey(e, _split.Panel as OfficeDocumentPage))
+        if (PageKey(e, _split.Panel as OfficeDocumentPage) || StepKey(e))
         {
             e.Handled = true;
             return;

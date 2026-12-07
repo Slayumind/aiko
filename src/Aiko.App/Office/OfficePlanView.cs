@@ -40,6 +40,9 @@ sealed class OfficePlanView : OfficeView
     private readonly List<PlanRow> _shown = [];
     private PlanScale _scale = TryScale;
     private PlanPick? _pick;
+
+    /// The row of the selected card or release as last drawn: a step brings it into sight.
+    private FrameworkElement? _selectedRow;
     private PlanBoard _day = null!;
     private PlanBoard _month = null!;
     private bool _redrawAfterDrag;
@@ -259,6 +262,11 @@ sealed class OfficePlanView : OfficeView
         var selected = _pick is not null && lit;
         var meta = PlanLook.Meta(row, board.Scale);
         var element = PlanLook.Row(row, meta, lit, selected);
+        if (PlanSelection.Work(_pick) == row.Key)
+        {
+            _selectedRow = element;
+        }
+
         var id = _shown.Count;
         _shown.Add(row);
         element.PreviewMouseLeftButtonDown += (_, e) =>
@@ -352,6 +360,16 @@ sealed class OfficePlanView : OfficeView
         Draw();
     }
 
+    /// ↑↓: the neighbour row of the columns shown, set and not toggled, so the edge keeps it.
+    protected override void Step(int step)
+    {
+        _split.FadeNext();
+        _pick = BoardStep.Plan(Board, _pick, step, column => !OfficePlan.Hides(Board.Scale, column, OfficeStore.Today));
+        _selectedRow = null;
+        Draw();
+        IntoSight(_selectedRow);
+    }
+
     private void Rescale(PlanScale scale)
     {
         if (scale == _scale)
@@ -429,6 +447,12 @@ sealed class OfficePlanView : OfficeView
 
         // The card or release in the panel hears its keys first (D-579).
         if (PageKey(e, _split.Panel as OfficeDocumentPage))
+        {
+            e.Handled = true;
+            return;
+        }
+
+        if (StepKey(e))
         {
             e.Handled = true;
             return;

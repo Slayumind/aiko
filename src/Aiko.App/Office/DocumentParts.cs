@@ -104,15 +104,15 @@ static class DocumentParts
     }
 
     /// A ticked line: «[ ]» quiet or «[x]» positive in the column of signs, the words beside it.
-    /// Current lines and lines under the mouse are ink, the others take their tone.
+    /// A line under the mouse is ink, the others take their tone.
     /// remove: the cross that shows on the right under the mouse and takes the line out (D-480).
-    public static FrameworkElement Ticked(bool done, string text, string tone, bool current, Action? click, Action? remove = null, string? removeTip = null)
+    public static FrameworkElement Ticked(bool done, string text, string tone, Action? click, Action? remove = null, string? removeTip = null)
     {
         var sign = SignMark.Create(done ? StateSign.Done : StateSign.Open);
         sign.VerticalAlignment = VerticalAlignment.Top;
         sign.LineHeight = Tokens.Get<double>("TextSmall") * LineFactor;
         sign.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
-        var words = Line(text, current ? "Ink" : tone);
+        var words = Line(text, tone);
         words.Margin = new Thickness(SignGap, 0, 0, 0);
         var row = new DockPanel { LastChildFill = true, Background = Brushes.Transparent };
         DockPanel.SetDock(sign, Dock.Left);
@@ -121,7 +121,7 @@ static class DocumentParts
         if (click is not null)
         {
             row.Cursor = Cursors.Hand;
-            if (!current && tone != "Ink")
+            if (tone != "Ink")
             {
                 var ink = new SolidColorBrush(((SolidColorBrush)Tokens.Brush(tone)).Color);
                 words.Foreground = ink;

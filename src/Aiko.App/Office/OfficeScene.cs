@@ -94,6 +94,29 @@ abstract class OfficeView
     /// Draws the keys line of the screen again: the pairs of the page changed.
     protected abstract void DrawKeys();
 
+    /// ↑ (−1) or ↓ (+1): the neighbour row of the screen is selected (D-585), from the screen or
+    /// from the page in the panel. The search steps through its own rows; the register of decks
+    /// has no card or release to step to.
+    protected virtual void Step(int step)
+    {
+    }
+
+    /// ↑ or ↓ on the screen with no page to hear it: the screen steps itself.
+    protected bool StepKey(KeyEventArgs e)
+    {
+        if (!InputKeys.Is(e, Aiko.Core.Series.InputAction.Pick))
+        {
+            return false;
+        }
+
+        Step(InputKeys.Step(e.Key));
+        return true;
+    }
+
+    /// The row selected by a step comes into sight once the screen is drawn.
+    protected static void IntoSight(FrameworkElement? row) =>
+        row?.Dispatcher.BeginInvoke(() => row.BringIntoView(), System.Windows.Threading.DispatcherPriority.Loaded);
+
     /// The page for the panel now, drawn again from the store when it is kept.
     protected OfficeDocumentPage? PanelPage()
     {
@@ -157,6 +180,7 @@ abstract class OfficeView
     private OfficeDocumentPage Wired(OfficeDocumentPage page)
     {
         page.KeysChanged += DrawKeys;
+        page.Stepped += Step;
         return page;
     }
 
