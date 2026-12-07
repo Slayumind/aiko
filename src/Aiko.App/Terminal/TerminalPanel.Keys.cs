@@ -60,8 +60,15 @@ sealed partial class TerminalPanel
 
     /// The keys of the input of the chosen session: voice and the editor for Claude Code, a
     /// command and the search in the output for a command line.
+    private readonly DrawGate _inputKeysGate = new();
+
     private void ShowInputKeys(SessionKind kind)
     {
+        if (!_inputKeysGate.Changed(kind))
+        {
+            return;
+        }
+
         _inputKeys.Children.Clear();
         foreach (var key in SessionKeys.Input(kind))
         {

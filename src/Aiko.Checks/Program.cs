@@ -394,6 +394,13 @@ static class Program
             return;
         }
 
+        // No part of the window is made anew when what it shows is the same: --try-steady <report> [office folder]
+        if (args is ["--try-steady", var steadyReport, ..])
+        {
+            Environment.Exit(SteadyRedrawCheck.Run(steadyReport, args.Length > 2 ? args[2] : null));
+            return;
+        }
+
         // The one row of tabs in the title bar: --try-title-tabs <report>
         if (args is ["--try-title-tabs", var titleTabsReport, ..])
         {

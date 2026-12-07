@@ -32,6 +32,8 @@ sealed partial class TerminalPanel
 
     public bool PaletteOpen => _palettePopup.IsOpen;
 
+    private readonly DrawGate _mainGate = new();
+
     private void ShowMain(TerminalView view)
     {
         // A terminal draws in a window of its own, over anything WPF puts on top of it. So a question
@@ -61,6 +63,17 @@ sealed partial class TerminalPanel
         ShowEditor();
         ShowInputKeys(view.Shell ? SessionKind.Shell : SessionKind.Claude);
         _inputKeys.Visibility = _editorRoom ? Visibility.Visible : Visibility.Collapsed;
+
+        // The page in place of a terminal is drawn again only when what it says changed (DrawGate).
+        if (terminal is null && !_mainGate.Changed(view with { Tabs = [], Now = default }) && _main.Children.Count == 2)
+        {
+            return;
+        }
+
+        if (terminal is not null)
+        {
+            _mainGate.Forget();
+        }
 
         UIElement content = terminal is not null ? _terminalSide
             : view.Ask is { } ask ? Ask(ask)

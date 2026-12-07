@@ -105,7 +105,7 @@ sealed class OfficeScene : Border
         {
             store.Changed += () =>
             {
-                _view?.Refresh();
+                Redraw();
                 ShowTrouble();
             };
             store.Watch();
@@ -170,7 +170,7 @@ sealed class OfficeScene : Border
     {
         if (place == Place)
         {
-            _view?.Refresh();
+            Redraw();
             return;
         }
 
@@ -270,8 +270,21 @@ sealed class OfficeScene : Border
         ShowTrouble();
     }
 
+    /// The screen is drawn again only when the Offices it shows changed (DrawGate, D-566): a click
+    /// on the section already open, or a file saved with the same cards, leaves it as it is.
+    private readonly DrawGate _drawn = new();
+
+    private void Redraw()
+    {
+        if (_drawn.Changed(Place, Stores.Select(store => store.Book).ToList(), Stores.Select(store => store.Trouble).ToList()))
+        {
+            _view?.Refresh();
+        }
+    }
+
     private void ShowPlace()
     {
+        _drawn.Changed(Place, Stores.Select(store => store.Book).ToList(), Stores.Select(store => store.Trouble).ToList());
         // The old screen lies over the new one and fades: no empty frame between them, and nothing
         // of another screen shows through (D-566).
         _switch.Keep(_frame);

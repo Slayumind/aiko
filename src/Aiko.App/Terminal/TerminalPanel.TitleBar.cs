@@ -58,20 +58,8 @@ sealed partial class TerminalPanel
     /// The room of the tabs: the left column of the bar.
     private void FitTabs() => _tabs.Fit(_bar.ActualWidth - _right.ActualWidth);
 
-    /// What the bar was last drawn from. The window is drawn anew on every line of a status and
-    /// every change of a session; the bar only when what it shows changed. Drawn anew, the tab
-    /// under the mouse lost its hover and the card of its limits blinked.
-    private string? _barDrawnFrom;
-
     private void ShowBar(TerminalView view)
     {
-        var from = string.Join("|", view.Tabs) + $"|{view.Office}|{view.Environment}|{_form}|{_firstRun}";
-        if (from == _barDrawnFrom)
-        {
-            return;
-        }
-
-        _barDrawnFrom = from;
         _environmentTabs.Clear();
         _sectionTabs.Clear();
         var tabs = new List<TitleTab>();

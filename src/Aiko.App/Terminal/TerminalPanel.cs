@@ -230,6 +230,7 @@ sealed partial class TerminalPanel : UserControl
         area.Children.Add(_body);
         area.Children.Add(_settingsHost);
         area.Children.Add(_officeHost);
+        _switchFade = new Crossfade(area);
         all.Children.Add(area);
         Content = all;
 
@@ -333,8 +334,28 @@ sealed partial class TerminalPanel : UserControl
     /// The settings come on the place of the list and the terminal, or go, and the session is there
     /// again as it was. The terminal is a window of its own and cannot lie under anything, so it is
     /// hidden while the settings are open.
+    private readonly Crossfade _switchFade;
+
+    /// A switch between the Office and the settings: the old one lies over the new one and fades
+    /// (D-566), no empty frame between them. The terminal is a window of its own that no picture
+    /// takes, so a switch from or to it is at once.
+    private void KeepOldSurface(bool toTerminal)
+    {
+        if (toTerminal)
+        {
+            return;
+        }
+
+        var old = _officeHost.Content is not null ? _officeHost : _settingsHost.Content is not null ? _settingsHost : null;
+        if (old is not null)
+        {
+            _switchFade.Keep(old);
+        }
+    }
+
     public void ShowSettings(FrameworkElement? settings)
     {
+        KeepOldSurface(toTerminal: settings is null && _officeHost.Content is null);
         // The way back is in the title bar: a tab, the lit gear, or Esc, which the tip of the gear
         // and the keys line of the settings name. The first run has no session to go back to and
         // nothing to switch: its title bar keeps only the window buttons (D-394).
@@ -352,11 +373,6 @@ sealed partial class TerminalPanel : UserControl
         _gearLit.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
         _gear.ToolTip = shown ? Strings.SettingsCloseTip : Strings.Settings;
         _search.Visibility = SearchVisibility();
-        if (shown && Motion.IsOn)
-        {
-            _settingsHost.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, Motion.Expand) { EasingFunction = Motion.Standard });
-        }
-
         if (!shown)
         {
             Dispatcher.BeginInvoke(() =>
@@ -373,16 +389,12 @@ sealed partial class TerminalPanel : UserControl
     /// Its section is lit among the tabs (D-535).
     public void ShowOffice(FrameworkElement? office)
     {
+        KeepOldSurface(toTerminal: office is null && _settingsHost.Content is null);
         _officeHost.Content = office;
         var shown = office is not null;
         _officeHost.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
         _body.Visibility = shown || _settingsHost.Content is not null ? Visibility.Hidden : Visibility.Visible;
         _search.Visibility = SearchVisibility();
-        if (shown && Motion.IsOn)
-        {
-            _officeHost.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, Motion.Expand) { EasingFunction = Motion.Standard });
-        }
-
         if (!shown && _settingsHost.Content is null)
         {
             Dispatcher.BeginInvoke(() =>
@@ -414,11 +426,36 @@ sealed partial class TerminalPanel : UserControl
         _narrow = WindowPlace.IsNarrow(width);
         _form = double.IsNaN(width) ? TitleTabForm.Full : TitleTabs.FormFor(width);
 
-        ShowBar(view);
-        ShowSignal(view);
-        ShowList(view);
-        ShowKeys(view);
+        // The window is drawn anew on every line of a status and every change of a session; a part
+        // only when what it shows changed (DrawGate, D-566).
+        if (_barGate.Changed(view.Tabs, view.Office, view.Environment, _form, _firstRun))
+        {
+            ShowBar(view);
+        }
+
+        if (_partsGate.Changed(PartsData(view)))
+        {
+            ShowSignal(view);
+            ShowList(view);
+            ShowKeys(view);
+        }
+
         ShowMain(view);
+    }
+
+    private readonly DrawGate _barGate = new();
+    private readonly DrawGate _partsGate = new();
+
+    /// What the frame, the list and the keys line draw from: the view without the tabs and the
+    /// clock, with the tone of the chosen environment and the times the rows say, the width and
+    /// the question of a row.
+    private object?[] PartsData(TerminalView view)
+    {
+        var seconds = view.Now.ToUnixTimeSeconds();
+        var times = view.Groups.SelectMany(group => group.Rows)
+            .Select(row => SessionRows.Time(row, seconds) is { } time ? SessionRows.TimeText(time) : "")
+            .ToList();
+        return [view with { Tabs = [], Now = default }, view.Tabs.FirstOrDefault(tab => tab.Selected)?.Tone, view.NearLimit, times, _narrow, _form, _closing, _renaming is not null];
     }
 
     // ---- the place of the terminal ----
