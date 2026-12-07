@@ -49,7 +49,6 @@ public struct SessionKey: Sendable, Equatable {
 /// (D-557, D-558). The twin of SessionKeys.cs: the keys are named with Cmd, where Windows names
 /// Ctrl. Rows: spec/cases/terminal-window, "keys" and "inputKeys".
 public enum SessionKeys {
-    private static let mod = "Cmd"
 
     /// The keys line at the bottom of the window. hasSession: the environment has a chosen
     /// session; without one only a new session and the search are left. folded: the list is
@@ -59,21 +58,21 @@ public enum SessionKeys {
         case .closing:
             return [
                 SessionKey(.holdClose, KeyPairs.holdToClose),
-                SessionKey(.keep, KeyPair("Esc", Strings.keysKeep)),
+                SessionKey(.keep, KeyPair(InputMap.key(.back), Strings.keysKeep)),
             ]
         case .renaming:
             return [
-                SessionKey(.save, KeyPair("Enter", Strings.keysSave)),
+                SessionKey(.save, KeyPair(InputMap.key(.open), Strings.keysSave)),
                 SessionKey(.cancel, KeyPairs.cancel),
             ]
         case .browse where !hasSession:
             return [newPair, findPair]
         case .browse:
             return [
-                SessionKey(.toggleList, KeyPair(mod + "+B", folded ? Strings.keysUnfold : Strings.keysFold)),
+                SessionKey(.toggleList, KeyPair(InputMap.key(.togglePanel), folded ? Strings.keysUnfold : Strings.keysFold)),
                 newPair,
-                SessionKey(.rename, KeyPair("F2", Strings.keysRename)),
-                SessionKey(.close, KeyPair(mod + "+Shift+W", Strings.keysClose, tone: .danger)),
+                SessionKey(.rename, KeyPair(InputMap.key(.rename), Strings.keysRename)),
+                SessionKey(.close, KeyPair(InputMap.key(.closeSession), Strings.keysClose, tone: .danger)),
                 findPair,
             ]
         }
@@ -85,19 +84,19 @@ public enum SessionKeys {
     public static func input(_ kind: SessionKind) -> [SessionKey] {
         kind == .shell
             ? [
-                SessionKey(.askCommand, KeyPair("#", Strings.keysAskCommand)),
-                SessionKey(.findInOutput, KeyPair(mod + "+Shift+F", Strings.keysFindInOutput)),
+                SessionKey(.askCommand, KeyPair(InputMap.key(.askCommand), Strings.keysAskCommand)),
+                SessionKey(.findInOutput, KeyPair(InputMap.key(.findInOutput), Strings.keysFindInOutput)),
             ]
             : [
-                SessionKey(.voice, KeyPair(mod + "+Shift+Space", Strings.keysDictate)),
-                SessionKey(.compose, KeyPair(mod + "+G", Strings.keysEditor)),
+                SessionKey(.voice, KeyPair(InputMap.key(.dictate), Strings.keysDictate)),
+                SessionKey(.compose, KeyPair(InputMap.key(.editor), Strings.keysEditor)),
             ]
     }
 
     /// The key of a new session on every screen: the list of sessions and a deck (D-565).
-    public static let newKey = mod + "+Shift+T"
+    public static let newKey = InputMap.key(.newSession)
 
     private static var newPair: SessionKey { SessionKey(.new, KeyPair(newKey, Strings.keysNew)) }
 
-    private static var findPair: SessionKey { SessionKey(.find, KeyPair(mod + "+Shift+K", Strings.keysFind)) }
+    private static var findPair: SessionKey { SessionKey(.find, KeyPair(InputMap.key(.findConversation), Strings.keysFind)) }
 }

@@ -285,13 +285,18 @@ sealed class OfficeDashboardView : OfficeView
         Draw();
     }
 
-    private Action KeyRun(string key) => key switch
+    private static readonly InputAction[] Offered =
+        [InputAction.SwitchView, InputAction.Earlier, InputAction.Later, InputAction.Open, InputAction.Back, InputAction.Search];
+
+    private Action KeyRun(string key) => Run(InputMap.ActionOf(key, Offered));
+
+    private Action Run(InputAction? action) => action switch
     {
-        "Tab" => () => Rescale(_scale == DashScale.Week ? DashScale.Quarter : DashScale.Week),
-        "←" => () => Roll(1),
-        "→" => () => Roll(-1),
-        "Enter" => Open,
-        "Esc" => () => Select(null),
+        InputAction.SwitchView => () => Rescale(_scale == DashScale.Week ? DashScale.Quarter : DashScale.Week),
+        InputAction.Earlier => () => Roll(1),
+        InputAction.Later => () => Roll(-1),
+        InputAction.Open => Open,
+        InputAction.Back => () => Select(null),
         _ => () => Scene.Go(new OfficePlace(OfficePage.Search)),
     };
 
@@ -328,14 +333,11 @@ sealed class OfficeDashboardView : OfficeView
             return;
         }
 
-        var run = e.Key switch
+        var run = InputKeys.Of(e, Offered) switch
         {
-            Key.Tab => KeyRun("Tab"),
-            Key.Left => KeyRun("←"),
-            Key.Right => KeyRun("→"),
-            Key.Enter => KeyRun("Enter"),
-            Key.Escape when _pick is not null => KeyRun("Esc"),
-            _ => null,
+            InputAction.Back when _pick is null => null,
+            InputAction.Search or null => null,
+            var action => Run(action),
         };
         if (run is not null)
         {

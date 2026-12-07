@@ -418,15 +418,15 @@ sealed class MemoryBlock : StackPanel
         // While a new fact is being typed the pair would open what is already open.
         if (_adding is null)
         {
-            pairs.Add(_keys.Pair(SettingsKeys.AddFact, Key.A, () => Show(() => _adding = FirstWithRoom(page))));
+            pairs.Add(_keys.Pair(SettingsKeys.AddFact, () => Show(() => _adding = FirstWithRoom(page))));
         }
 
-        pairs.Add(_keys.Pair(SettingsKeys.OpenMemoryFile, Key.O, OpenFile));
+        pairs.Add(_keys.Pair(SettingsKeys.OpenMemoryFile, OpenFile));
 
         // Nothing to erase in an empty memory, so no pair that would do nothing.
         if (!page.Empty)
         {
-            pairs.Add(_keys.Pair(SettingsKeys.EraseMemory, Key.Delete, _erase.Ask));
+            pairs.Add(_keys.Pair(SettingsKeys.EraseMemory, _erase.Ask));
         }
 
         var foot = PageLines.Line(Hint(note, new Thickness(0)), [.. pairs]);

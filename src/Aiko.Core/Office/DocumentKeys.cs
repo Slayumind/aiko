@@ -69,16 +69,16 @@ public static class DocumentKeys
         var keys = new List<DocumentKey> { SessionKey(card.InSession) };
         if (card.Done)
         {
-            keys.Add(new(new KeyPair("D", Strings.KeysUndone), DocumentAction.Undone));
+            keys.Add(new(new KeyPair(InputMap.Key(InputAction.Done), Strings.KeysUndone), DocumentAction.Undone));
         }
         else
         {
             if (card.Items > 0)
             {
-                keys.Add(new(new KeyPair("Space", Strings.KeysItem), DocumentAction.Tick));
+                keys.Add(new(new KeyPair(InputMap.Key(InputAction.Tick), Strings.KeysItem), DocumentAction.Tick));
             }
 
-            keys.Add(new(Waiting("D", Strings.KeysDone, card.Open), DocumentAction.Done));
+            keys.Add(new(Waiting(InputMap.Key(InputAction.Done), Strings.KeysDone, card.Open), DocumentAction.Done));
         }
 
         keys.Add(ArchiveKey);
@@ -98,16 +98,16 @@ public static class DocumentKeys
 
         if (release.Shipped)
         {
-            return [new(new KeyPair("Enter", Strings.KeysDeck), DocumentAction.Deck), CloseKey];
+            return [new(new KeyPair(InputMap.Key(InputAction.Open), Strings.KeysDeck), DocumentAction.Deck), CloseKey];
         }
 
         var keys = new List<DocumentKey> { SessionKey(release.InSession) };
         if (release.Criteria > 0)
         {
-            keys.Add(new(new KeyPair("Space", Strings.KeysCriterion), DocumentAction.Tick));
+            keys.Add(new(new KeyPair(InputMap.Key(InputAction.Tick), Strings.KeysCriterion), DocumentAction.Tick));
         }
 
-        keys.Add(new(Waiting("S", release.Goal ? Strings.KeysReach : Strings.KeysShip, release.Open), DocumentAction.Ship));
+        keys.Add(new(Waiting(InputMap.Key(InputAction.Ship), release.Goal ? Strings.KeysReach : Strings.KeysShip, release.Open), DocumentAction.Ship));
         keys.Add(new(KeyPairs.Delete, DocumentAction.Delete));
         keys.Add(CloseKey);
         return keys;
@@ -115,7 +115,7 @@ public static class DocumentKeys
 
     /// "C comment" at the head of the comments once there are some; before, the empty list says C
     /// itself. The keys line has no room for it in a window of 640.
-    public static KeyPair? CommentPair(int comments) => comments > 0 ? new KeyPair("C", Strings.KeysComment) : null;
+    public static KeyPair? CommentPair(int comments) => comments > 0 ? new KeyPair(InputMap.Key(InputAction.Comment), Strings.KeysComment) : null;
 
     /// The action of a key pressed in the window: "Enter", "Space", "D", "S", "A", "Del" or "Esc". A
     /// held pair answers to its key too ("Enter 2s"). Null when the line has no open pair for it.
@@ -151,14 +151,14 @@ public static class DocumentKeys
     private static IReadOnlyList<DocumentKey> Asking =>
         [new(KeyPairs.HoldToDelete, DocumentAction.DeleteForever), new(KeyPairs.Cancel, DocumentAction.Cancel)];
 
-    private static DocumentKey ArchiveKey => new(new KeyPair("A", Strings.KeysArchive), DocumentAction.Archive);
+    private static DocumentKey ArchiveKey => new(new KeyPair(InputMap.Key(InputAction.Archive), Strings.KeysArchive), DocumentAction.Archive);
 
-    private static DocumentKey CloseKey => new(new KeyPair("Esc", Strings.KeysClose), DocumentAction.Close);
+    private static DocumentKey CloseKey => new(new KeyPair(InputMap.Key(InputAction.Back), Strings.KeysClose), DocumentAction.Close);
 
     /// "Enter to session" when a session works on it already: the key goes there instead of
     /// starting a second one.
     private static DocumentKey SessionKey(bool inSession) =>
-        new(new KeyPair("Enter", inSession ? Strings.KeysToSession : Strings.KeysSession), DocumentAction.Session);
+        new(new KeyPair(InputMap.Key(InputAction.Open), inSession ? Strings.KeysToSession : Strings.KeysSession), DocumentAction.Session);
 
     /// Ready when nothing is left, otherwise closed with the count: "D done · 4 more".
     private static KeyPair Waiting(string key, string verb, int left) =>

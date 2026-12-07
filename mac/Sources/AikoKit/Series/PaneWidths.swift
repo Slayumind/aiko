@@ -57,7 +57,7 @@ public enum PaneWidths {
     /// The keys line of a screen with a panel: "Cmd+B collapse", or "Cmd+B expand" while the panel
     /// is folded, just before "/ search", or at the end of a line without it.
     public static func withToggle(_ keys: [KeyPair], folded: Bool) -> [KeyPair] {
-        let toggle = KeyPair("Cmd+B", folded ? Strings.keysUnfold : Strings.keysFold)
+        let toggle = KeyPair(InputMap.key(.togglePanel), folded ? Strings.keysUnfold : Strings.keysFold)
         let at = keys.firstIndex { $0.key == KeyPairs.search.key } ?? keys.count
         return Array(keys[..<at]) + [toggle] + Array(keys[at...])
     }

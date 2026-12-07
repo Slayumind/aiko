@@ -292,14 +292,17 @@ sealed class OfficeSearchView : OfficeView
         Refresh();
     }
 
-    private Action KeyRun(KeyPair pair) => pair.Key switch
+    private static readonly InputAction[] Offered =
+        [InputAction.Pick, InputAction.Open, InputAction.SwitchView, InputAction.Restore, InputAction.Delete, InputAction.Back];
+
+    private Action KeyRun(KeyPair pair) => (pair.Holds ? null : InputMap.ActionOf(pair.Key, Offered)) switch
     {
-        "↑↓" => () => Step(1),
-        "Enter" => Open,
-        "Tab" => () => Narrow(SearchMoves.NextFilter(_found, _only)),
-        "R" => Restore,
-        "Del" => Ask,
-        "Esc" => Esc,
+        InputAction.Pick => () => Step(1),
+        InputAction.Open => Open,
+        InputAction.SwitchView => () => Narrow(SearchMoves.NextFilter(_found, _only)),
+        InputAction.Restore => Restore,
+        InputAction.Delete => Ask,
+        InputAction.Back => Esc,
         // The held pair of the red strip: «Enter 2с удалить навсегда».
         _ => () => _strip?.Press(),
     };
@@ -454,8 +457,8 @@ sealed class OfficeSearchView : OfficeView
             }),
             Key.Enter => Run(Open),
             Key.Escape when SearchMoves.Esc(Asking, _pick, _query) != SearchEsc.Back => Run(Esc),
-            Key.Delete when SearchMoves.Archived(_pick) && !Asking => Run(Ask),
-            Key.R when plain && SearchMoves.Archived(_pick) && !Asking => Run(Restore),
+            _ when !Asking && SearchMoves.Archived(_pick) && InputKeys.Of(e, Offered) is InputAction.Delete => Run(Ask),
+            _ when !Asking && SearchMoves.Archived(_pick) && InputKeys.Of(e, Offered) is InputAction.Restore => Run(Restore),
             Key.Back when !Asking => Run(() => Type(Keyboard.Modifiers.HasFlag(ModifierKeys.Control) ? WithoutLastWord(_query) : _query.Length > 0 ? _query[..^1] : "")),
             Key.V when Keyboard.Modifiers == ModifierKeys.Control && !Asking => Run(Paste),
             _ => false,

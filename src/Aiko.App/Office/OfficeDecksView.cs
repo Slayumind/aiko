@@ -310,9 +310,11 @@ sealed class OfficeDecksView : OfficeView
 
     private void NewDeck() => _layer.Open(new OfficeNewDeckPanel(Scene.Stores));
 
-    private Action KeyRun(string key) => key switch
+    private static readonly InputAction[] Offered = [InputAction.Open, InputAction.New, InputAction.Back, InputAction.Search];
+
+    private Action KeyRun(string key) => InputMap.ActionOf(key, Offered) switch
     {
-        "Enter" => () =>
+        InputAction.Open => () =>
         {
             if (_pick is not null)
             {
@@ -320,8 +322,8 @@ sealed class OfficeDecksView : OfficeView
             }
         }
         ,
-        "N" => NewDeck,
-        "Esc" => () => Select(null),
+        InputAction.New => NewDeck,
+        InputAction.Back => () => Select(null),
         _ => () => Scene.Go(new OfficePlace(OfficePage.Search)),
     };
 
@@ -334,17 +336,17 @@ sealed class OfficeDecksView : OfficeView
             return;
         }
 
-        switch (e.Key)
+        switch (InputKeys.Of(e, Offered))
         {
-            case Key.Enter when _pick is not null:
+            case InputAction.Open when _pick is not null:
                 Open(_pick);
                 e.Handled = true;
                 break;
-            case Key.N:
+            case InputAction.New:
                 NewDeck();
                 e.Handled = true;
                 break;
-            case Key.Escape when DeckSelection.Escape(_pick is not null, onDeck: false) == DeckEscape.Clear:
+            case InputAction.Back when DeckSelection.Escape(_pick is not null, onDeck: false) == DeckEscape.Clear:
                 Select(null);
                 e.Handled = true;
                 break;

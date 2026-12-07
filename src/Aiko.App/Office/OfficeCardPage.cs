@@ -190,7 +190,7 @@ sealed class OfficeCardPage : OfficeDocumentPage
             case Key.Delete when (Keyboard.Modifiers & ModifierKeys.Control) != 0:
                 RemoveItem(_current);
                 return true;
-            case Key.C:
+            case var _ when InputKeys.NameOf(key, ModifierKeys.None) == Aiko.Core.Series.InputMap.Key(Aiko.Core.Series.InputAction.Comment):
                 WriteComment();
                 return true;
             default:

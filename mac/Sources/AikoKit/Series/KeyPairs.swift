@@ -32,19 +32,19 @@ public struct KeyPair: Sendable, Equatable {
 /// The pairs that come back on many screens, in the words of the strings. The twin of KeyPairs.cs.
 public enum KeyPairs {
     /// "/ search": the search in the title bar (D-555).
-    public static var search: KeyPair { KeyPair("/", Strings.keysSearch) }
+    public static var search: KeyPair { KeyPair(InputMap.key(.search), Strings.keysSearch) }
 
     /// "Esc cancel": the way out of a question.
-    public static var cancel: KeyPair { KeyPair("Esc", Strings.keysCancel) }
+    public static var cancel: KeyPair { KeyPair(InputMap.key(.back), Strings.keysCancel) }
 
     /// "Del delete": red always, it only opens the question.
-    public static var delete: KeyPair { KeyPair("Del", Strings.keysDelete, tone: .danger) }
+    public static var delete: KeyPair { KeyPair(InputMap.key(.delete), Strings.keysDelete, tone: .danger) }
 
     /// "Enter 2s delete forever": the answer to the red strip, held for two seconds.
-    public static var holdToDelete: KeyPair { held("Enter", Strings.keysDeleteForever) }
+    public static var holdToDelete: KeyPair { held(InputMap.key(.open), Strings.keysDeleteForever) }
 
     /// "Enter 1s close": the answer to "close?" on a session row, held for one second (D-561).
-    public static var holdToClose: KeyPair { held("Enter", Strings.keysClose, length: HoldToConfirm.closeLength) }
+    public static var holdToClose: KeyPair { held(InputMap.key(.open), Strings.keysClose, length: HoldToConfirm.closeLength) }
 
     /// A red pair that confirms only while held: "Enter 2s delete", two seconds unless told.
     public static func held(_ key: String, _ verb: String, length: TimeInterval? = nil) -> KeyPair {

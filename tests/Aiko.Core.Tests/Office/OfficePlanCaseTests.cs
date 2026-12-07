@@ -169,7 +169,7 @@ public class OfficePlanCaseTests
         Assert.Null(PlanSelection.Openable(PlanPick.OfDeck("SL")));
         Assert.Null(PlanSelection.Openable(null));
         Assert.Equal(["Tab", "Enter", "Esc", "/"], PlanSelection.Keys(PlanScale.Day).Select(pair => pair.Key));
-        Assert.Equal(["Tab", "Enter", "N", "Esc", "/"], PlanSelection.Keys(PlanScale.Month).Select(pair => pair.Key));
+        Assert.Equal(["Tab", "Enter", "R", "Esc", "/"], PlanSelection.Keys(PlanScale.Month).Select(pair => pair.Key));
         Assert.Equal(Aiko.Core.Strings.KeysNewRelease, PlanSelection.Keys(PlanScale.Month)[2].Verb);
         Assert.Equal(Aiko.Core.Strings.KeysNewGoal, PlanSelection.Keys(PlanScale.Month, goal: true)[2].Verb);
     }

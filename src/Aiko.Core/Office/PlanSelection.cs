@@ -85,13 +85,13 @@ public static class PlanSelection
     };
 
     /// The pairs of the keys line of the Plan: Tab scale, Enter open, Esc clear the selection, /
-    /// search. The month scale adds N new release, or new goal when it goes to an area.
+    /// search. The month scale adds R new release, as a deck does (D-567), or new goal when it goes to an area.
     public static IReadOnlyList<KeyPair> Keys(PlanScale scale, bool goal = false) =>
     [
-        new("Tab", Strings.PlanKeyScale),
-        new("Enter", Strings.PlanKeyOpen),
-        .. scale == PlanScale.Month ? [new KeyPair("N", goal ? Strings.KeysNewGoal : Strings.KeysNewRelease)] : Array.Empty<KeyPair>(),
-        new("Esc", Strings.PlanKeyClear),
+        new(InputMap.Key(InputAction.SwitchView), Strings.PlanKeyScale),
+        new(InputMap.Key(InputAction.Open), Strings.PlanKeyOpen),
+        .. scale == PlanScale.Month ? [new KeyPair(InputMap.Key(InputAction.NewRelease), goal ? Strings.KeysNewGoal : Strings.KeysNewRelease)] : Array.Empty<KeyPair>(),
+        new(InputMap.Key(InputAction.Back), Strings.PlanKeyClear),
         KeyPairs.Search,
     ];
 }

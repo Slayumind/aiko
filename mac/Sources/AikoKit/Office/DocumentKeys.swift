@@ -86,13 +86,13 @@ public enum DocumentKeys {
 
         var keys = [sessionKey(card.inSession)]
         if card.done {
-            keys.append(DocumentKey(KeyPair("D", Strings.keysUndone), .undone))
+            keys.append(DocumentKey(KeyPair(InputMap.key(.done), Strings.keysUndone), .undone))
         } else {
             if card.items > 0 {
-                keys.append(DocumentKey(KeyPair("Space", Strings.keysItem), .tick))
+                keys.append(DocumentKey(KeyPair(InputMap.key(.tick), Strings.keysItem), .tick))
             }
 
-            keys.append(DocumentKey(waiting("D", Strings.keysDone, card.open), .done))
+            keys.append(DocumentKey(waiting(InputMap.key(.done), Strings.keysDone, card.open), .done))
         }
 
         keys.append(archiveKey)
@@ -104,7 +104,7 @@ public enum DocumentKeys {
     /// "C comment" at the head of the comments once there are some; before, the empty list says C
     /// itself. The keys line has no room for it in a window of 640. The twin of CommentPair.
     public static func commentPair(_ comments: Int) -> KeyPair? {
-        comments > 0 ? KeyPair("C", Strings.keysComment) : nil
+        comments > 0 ? KeyPair(InputMap.key(.comment), Strings.keysComment) : nil
     }
 
     /// "Enter session" … "Esc close". Ship waits for every criterion (D-515); a shipped release
@@ -115,15 +115,15 @@ public enum DocumentKeys {
         }
 
         if release.shipped {
-            return [DocumentKey(KeyPair("Enter", Strings.keysDeck), .deck), closeKey]
+            return [DocumentKey(KeyPair(InputMap.key(.open), Strings.keysDeck), .deck), closeKey]
         }
 
         var keys = [sessionKey(release.inSession)]
         if release.criteria > 0 {
-            keys.append(DocumentKey(KeyPair("Space", Strings.keysCriterion), .tick))
+            keys.append(DocumentKey(KeyPair(InputMap.key(.tick), Strings.keysCriterion), .tick))
         }
 
-        keys.append(DocumentKey(waiting("S", release.goal ? Strings.keysReach : Strings.keysShip, release.open), .ship))
+        keys.append(DocumentKey(waiting(InputMap.key(.ship), release.goal ? Strings.keysReach : Strings.keysShip, release.open), .ship))
         keys.append(DocumentKey(KeyPairs.delete, .delete))
         keys.append(closeKey)
         return keys
@@ -173,14 +173,14 @@ public enum DocumentKeys {
         [DocumentKey(KeyPairs.holdToDelete, .deleteForever), DocumentKey(KeyPairs.cancel, .cancel)]
     }
 
-    private static var archiveKey: DocumentKey { DocumentKey(KeyPair("A", Strings.keysArchive), .archive) }
+    private static var archiveKey: DocumentKey { DocumentKey(KeyPair(InputMap.key(.archive), Strings.keysArchive), .archive) }
 
-    private static var closeKey: DocumentKey { DocumentKey(KeyPair("Esc", Strings.keysClose), .close) }
+    private static var closeKey: DocumentKey { DocumentKey(KeyPair(InputMap.key(.back), Strings.keysClose), .close) }
 
     /// "Enter to session" when a session works on it already: the key goes there instead of
     /// starting a second one.
     private static func sessionKey(_ inSession: Bool) -> DocumentKey {
-        DocumentKey(KeyPair("Enter", inSession ? Strings.keysToSession : Strings.keysSession), .session)
+        DocumentKey(KeyPair(InputMap.key(.open), inSession ? Strings.keysToSession : Strings.keysSession), .session)
     }
 
     /// Ready when nothing is left, otherwise closed with the count: "D done · 4 more".

@@ -47,8 +47,8 @@ public partial class PrivacyPage : UserControl, IKeyedPage
         Ledger.Opacity = on ? 1.0 : 0.45;
         NothingSent.Visibility = on ? Visibility.Collapsed : Visibility.Visible;
         Pairs.Content = PageLines.Pairs(
-            Keys.Pair(SettingsKeys.ResetId(on), System.Windows.Input.Key.I, ResetId),
-            Keys.Pair(SettingsKeys.OpenPrivacy, System.Windows.Input.Key.P, OpenPrivacyDoc));
+            Keys.Pair(SettingsKeys.ResetId(on), ResetId),
+            Keys.Pair(SettingsKeys.OpenPrivacy, OpenPrivacyDoc));
     }
 
     /// The change goes to what the file holds now, not to the copy the page read when it opened:

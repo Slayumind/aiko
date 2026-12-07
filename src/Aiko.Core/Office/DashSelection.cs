@@ -75,11 +75,11 @@ public static class DashSelection
     /// today), Enter open, Esc clear the selection, / search.
     public static IReadOnlyList<KeyPair> Keys(DashBoard board) =>
     [
-        new("Tab", Strings.PlanKeyScale),
-        new("←", Strings.DashKeyBack),
-        new("→", Strings.DashKeyForward, board.CanGoForward ? KeyTone.Normal : KeyTone.Closed),
-        new("Enter", Strings.PlanKeyOpen),
-        new("Esc", Strings.PlanKeyClear),
+        new(InputMap.Key(InputAction.SwitchView), Strings.PlanKeyScale),
+        new(InputMap.Key(InputAction.Earlier), Strings.DashKeyBack),
+        new(InputMap.Key(InputAction.Later), Strings.DashKeyForward, board.CanGoForward ? KeyTone.Normal : KeyTone.Closed),
+        new(InputMap.Key(InputAction.Open), Strings.PlanKeyOpen),
+        new(InputMap.Key(InputAction.Back), Strings.PlanKeyClear),
         KeyPairs.Search,
     ];
 }

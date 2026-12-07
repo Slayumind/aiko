@@ -73,9 +73,9 @@ public static class DeckSelection
     /// clear only with a selection, / search.
     public static IReadOnlyList<KeyPair> RegisterKeys(bool selected) =>
     [
-        new("Enter", selected ? Strings.DecksKeyOpenDeck : Strings.PlanKeyOpen),
-        new("N", Strings.DecksKeyNewDeck),
-        .. selected ? [new KeyPair("Esc", Strings.PlanKeyClear)] : Array.Empty<KeyPair>(),
+        new(InputMap.Key(InputAction.Open), selected ? Strings.DecksKeyOpenDeck : Strings.PlanKeyOpen),
+        new(InputMap.Key(InputAction.New), Strings.DecksKeyNewDeck),
+        .. selected ? [new KeyPair(InputMap.Key(InputAction.Back), Strings.PlanKeyClear)] : Array.Empty<KeyPair>(),
         KeyPairs.Search,
     ];
 
@@ -84,12 +84,12 @@ public static class DeckSelection
     /// deck, the key of a new session everywhere (D-565), / search.
     public static IReadOnlyList<KeyPair> DeckKeys(bool selected, bool area = false) =>
     [
-        new("Enter", Strings.PlanKeyOpen),
-        new("N", Strings.DeckKeyNewCard),
-        new("R", area ? Strings.KeysNewGoal : Strings.KeysNewRelease),
-        new("E", Strings.DeckKeyEdit),
-        new("Esc", selected ? Strings.PlanKeyClear : Strings.DeckKeyBack),
-        new(Aiko.Core.Terminal.SessionKeys.NewKey, Strings.DeckKeySession),
+        new(InputMap.Key(InputAction.Open), Strings.PlanKeyOpen),
+        new(InputMap.Key(InputAction.New), Strings.DeckKeyNewCard),
+        new(InputMap.Key(InputAction.NewRelease), area ? Strings.KeysNewGoal : Strings.KeysNewRelease),
+        new(InputMap.Key(InputAction.Edit), Strings.DeckKeyEdit),
+        new(InputMap.Key(InputAction.Back), selected ? Strings.PlanKeyClear : Strings.DeckKeyBack),
+        new(InputMap.Key(InputAction.NewSession), Strings.DeckKeySession),
         KeyPairs.Search,
     ];
 }

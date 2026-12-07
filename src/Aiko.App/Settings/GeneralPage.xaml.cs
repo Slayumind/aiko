@@ -51,7 +51,7 @@ public partial class GeneralPage : UserControl, IKeyedPage
         _restart = new SettingsQuestion(Keys, Strings.SettingsKeyStartOver, "");
         _keepMemory = PageLines.Tick(Strings.DeleteKeepMemory, _memoryLine);
         _delete = new SettingsQuestion(Keys, Strings.SettingsKeyRemoveAiko, "") { StaysAfter = true };
-        DiagnosticsPair.Content = Keys.Pair(SettingsKeys.CopyDiagnostics, Key.C, CopyDiagnostics);
+        DiagnosticsPair.Content = Keys.Pair(SettingsKeys.CopyDiagnostics, CopyDiagnostics);
         BuildEnd();
         Fill();
         ShowUpdate(UpdateInstall.ReadyVersion is not null ? UpdateStage.Ready : KnownNewer() ? UpdateStage.Available : UpdateStage.NotAsked);
@@ -409,7 +409,7 @@ public partial class GeneralPage : UserControl, IKeyedPage
 
         // The step forward is the one bright pair on the page; asking again is an ordinary one.
         UpdatePair.Content = SettingsKeys.Update(UpdateBlock.ActionFor(stage), newer) is { } pair
-            ? Keys.Pair(pair, Key.U, RunUpdate)
+            ? Keys.Pair(pair, RunUpdate)
             : null;
         UpdatePercent.Visibility = stage == UpdateStage.Downloading ? Visibility.Visible : Visibility.Collapsed;
         if (stage == UpdateStage.Downloading)
@@ -459,7 +459,7 @@ public partial class GeneralPage : UserControl, IKeyedPage
     private void ShowAccessPair(bool offeringToAdd)
     {
         _offeringToAdd = offeringToAdd;
-        AccessPair.Content = Keys.Pair(SettingsKeys.Access(offeringToAdd), Key.L, CheckOrAddAccess);
+        AccessPair.Content = Keys.Pair(SettingsKeys.Access(offeringToAdd), CheckOrAddAccess);
     }
 
     private static List<string> FoldersWithoutOurLine() =>
@@ -507,14 +507,14 @@ public partial class GeneralPage : UserControl, IKeyedPage
     /// The red pairs ask under their own line; quitting only closes Aiko and asks nothing.
     private void BuildEnd()
     {
-        EndBlock.Children.Add(PageLines.Line(Hint(Strings.RestartWhat), Keys.Pair(SettingsKeys.StartOver, Key.R, _restart.Ask)));
+        EndBlock.Children.Add(PageLines.Line(Hint(Strings.RestartWhat), Keys.Pair(SettingsKeys.StartOver, _restart.Ask)));
         _restart.Add(_restartBin);
         _restart.Add(_restartKeep);
         _restart.Opening += FillRestart;
         _restart.Confirmed += () => RestartRequested?.Invoke(_restartBin.IsChecked == true);
         EndBlock.Children.Add(_restart);
 
-        EndBlock.Children.Add(PageLines.Line(Hint(Strings.DeleteWhat), Keys.Pair(SettingsKeys.RemoveAiko, Key.Delete, _delete.Ask)));
+        EndBlock.Children.Add(PageLines.Line(Hint(Strings.DeleteWhat), Keys.Pair(SettingsKeys.RemoveAiko, _delete.Ask)));
         _delete.Add(_keepMemory);
         _delete.Add(PageLines.Under(Strings.DeleteKeep));
         _delete.Add(_deletePortable);
@@ -525,7 +525,7 @@ public partial class GeneralPage : UserControl, IKeyedPage
         _delete.Confirmed += RemoveAiko;
         EndBlock.Children.Add(_delete);
 
-        EndBlock.Children.Add(PageLines.Line(new Border(), Keys.Pair(SettingsKeys.Quit, Key.Q, () => QuitRequested?.Invoke())));
+        EndBlock.Children.Add(PageLines.Line(new Border(), Keys.Pair(SettingsKeys.Quit, () => QuitRequested?.Invoke())));
     }
 
     private TextBlock Hint(string text) => new() { Text = text, Style = SettingsStyles.Of("RowHint") };

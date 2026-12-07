@@ -119,8 +119,8 @@ public enum PlanSelection {
     /// The pairs of the keys line of the Plan: Tab scale, Enter open, Esc clear the selection, /
     /// search. The month scale adds N new release, or new goal when it goes to an area.
     public static func keys(_ scale: PlanScale, goal: Bool = false) -> [KeyPair] {
-        [KeyPair("Tab", Strings.planKeyScale), KeyPair("Enter", Strings.planKeyOpen)]
-            + (scale == .month ? [KeyPair("N", goal ? Strings.keysNewGoal : Strings.keysNewRelease)] : [])
-            + [KeyPair("Esc", Strings.planKeyClear), KeyPairs.search]
+        [KeyPair(InputMap.key(.switchView), Strings.planKeyScale), KeyPair(InputMap.key(.open), Strings.planKeyOpen)]
+            + (scale == .month ? [KeyPair(InputMap.key(.newRelease), goal ? Strings.keysNewGoal : Strings.keysNewRelease)] : [])
+            + [KeyPair(InputMap.key(.back), Strings.planKeyClear), KeyPairs.search]
     }
 }

@@ -1,0 +1,265 @@
+{
+  "about": "One key per action on every screen (D-567). Keys are named for Windows; the Mac names Cmd for Ctrl. A key may serve two actions only on screens that never offer both.",
+  "keys": [
+    {
+      "action": "open",
+      "key": "Enter"
+    },
+    {
+      "action": "back",
+      "key": "Esc"
+    },
+    {
+      "action": "switchView",
+      "key": "Tab"
+    },
+    {
+      "action": "earlier",
+      "key": "←"
+    },
+    {
+      "action": "later",
+      "key": "→"
+    },
+    {
+      "action": "pick",
+      "key": "↑↓"
+    },
+    {
+      "action": "new",
+      "key": "N"
+    },
+    {
+      "action": "newRelease",
+      "key": "R"
+    },
+    {
+      "action": "restore",
+      "key": "R"
+    },
+    {
+      "action": "edit",
+      "key": "E"
+    },
+    {
+      "action": "rename",
+      "key": "F2"
+    },
+    {
+      "action": "delete",
+      "key": "Del"
+    },
+    {
+      "action": "archive",
+      "key": "A"
+    },
+    {
+      "action": "tick",
+      "key": "Space"
+    },
+    {
+      "action": "done",
+      "key": "D"
+    },
+    {
+      "action": "ship",
+      "key": "S"
+    },
+    {
+      "action": "today",
+      "key": "F"
+    },
+    {
+      "action": "comment",
+      "key": "C"
+    },
+    {
+      "action": "search",
+      "key": "/"
+    },
+    {
+      "action": "newSession",
+      "key": "Ctrl+Shift+T"
+    },
+    {
+      "action": "closeSession",
+      "key": "Ctrl+Shift+W"
+    },
+    {
+      "action": "togglePanel",
+      "key": "Ctrl+B"
+    },
+    {
+      "action": "findConversation",
+      "key": "Ctrl+Shift+K"
+    },
+    {
+      "action": "findInOutput",
+      "key": "Ctrl+Shift+F"
+    },
+    {
+      "action": "dictate",
+      "key": "Ctrl+Shift+Space"
+    },
+    {
+      "action": "editor",
+      "key": "Ctrl+G"
+    },
+    {
+      "action": "askCommand",
+      "key": "#"
+    },
+    {
+      "action": "update",
+      "key": "U"
+    },
+    {
+      "action": "access",
+      "key": "L"
+    },
+    {
+      "action": "signIn",
+      "key": "L"
+    },
+    {
+      "action": "copyDiagnostics",
+      "key": "C"
+    },
+    {
+      "action": "startOver",
+      "key": "Z"
+    },
+    {
+      "action": "quit",
+      "key": "Q"
+    },
+    {
+      "action": "setUpCommands",
+      "key": "T"
+    },
+    {
+      "action": "voiceModel",
+      "key": "M"
+    },
+    {
+      "action": "openAiKey",
+      "key": "K"
+    },
+    {
+      "action": "openFile",
+      "key": "O"
+    },
+    {
+      "action": "resetId",
+      "key": "I"
+    },
+    {
+      "action": "openPrivacy",
+      "key": "P"
+    }
+  ],
+  "screens": {
+    "dashboard": [
+      "switchView",
+      "earlier",
+      "later",
+      "open",
+      "back",
+      "search"
+    ],
+    "plan": [
+      "switchView",
+      "open",
+      "newRelease",
+      "back",
+      "search"
+    ],
+    "decks": [
+      "open",
+      "new",
+      "back",
+      "search"
+    ],
+    "deck": [
+      "open",
+      "new",
+      "newRelease",
+      "edit",
+      "back",
+      "newSession",
+      "togglePanel",
+      "search"
+    ],
+    "search": [
+      "pick",
+      "open",
+      "switchView",
+      "restore",
+      "delete",
+      "back"
+    ],
+    "card": [
+      "open",
+      "done",
+      "tick",
+      "archive",
+      "delete",
+      "back",
+      "comment"
+    ],
+    "release": [
+      "open",
+      "tick",
+      "ship",
+      "delete",
+      "back"
+    ],
+    "sessions": [
+      "open",
+      "back",
+      "togglePanel",
+      "rename",
+      "closeSession",
+      "askCommand",
+      "findInOutput",
+      "dictate",
+      "editor",
+      "newSession",
+      "findConversation"
+    ],
+    "settings general": [
+      "update",
+      "access",
+      "copyDiagnostics",
+      "startOver",
+      "delete",
+      "quit",
+      "back"
+    ],
+    "settings environment": [
+      "signIn",
+      "new",
+      "delete",
+      "setUpCommands",
+      "rename",
+      "restore",
+      "back"
+    ],
+    "settings window": [
+      "voiceModel",
+      "openAiKey",
+      "back"
+    ],
+    "settings personality": [
+      "new",
+      "openFile",
+      "delete",
+      "back"
+    ],
+    "settings privacy": [
+      "resetId",
+      "openPrivacy",
+      "back"
+    ]
+  }
+}

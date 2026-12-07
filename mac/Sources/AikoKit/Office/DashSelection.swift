@@ -89,11 +89,11 @@ public enum DashSelection {
     /// today), Enter open, Esc clear the selection, / search.
     public static func keys(_ board: DashBoard) -> [KeyPair] {
         [
-            KeyPair("Tab", Strings.planKeyScale),
-            KeyPair("←", Strings.dashKeyBack),
-            KeyPair("→", Strings.dashKeyForward, tone: board.canGoForward ? .normal : .closed),
-            KeyPair("Enter", Strings.planKeyOpen),
-            KeyPair("Esc", Strings.planKeyClear),
+            KeyPair(InputMap.key(.switchView), Strings.planKeyScale),
+            KeyPair(InputMap.key(.earlier), Strings.dashKeyBack),
+            KeyPair(InputMap.key(.later), Strings.dashKeyForward, tone: board.canGoForward ? .normal : .closed),
+            KeyPair(InputMap.key(.open), Strings.planKeyOpen),
+            KeyPair(InputMap.key(.back), Strings.planKeyClear),
             KeyPairs.search,
         ]
     }
