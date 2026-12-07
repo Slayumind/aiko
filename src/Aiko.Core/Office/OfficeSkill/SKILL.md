@@ -1,6 +1,6 @@
 ---
 name: office
-description: Work with the Office of this Aiko environment - decks, cards, what is for today, releases and goals - through the office_* tools, and write them so that the owner and the agent stay focused - a release goal as an outcome, criteria that can be checked now, cards with a checklist of results. The Office is the one place for the plan of work, in place of PLAN.md, TODO lists or notes of the agent. Use at the start of a session, when the owner says "Office", "card", "deck", "release", "goal", "today", "focus", "plan my day", "what is next", names a card like AIKO-571, or when work needs a plan, a task list or a place to write what is left.
+description: Work with the Office of Aiko, every environment at once - decks, cards, what is for today, releases and goals - through the office_* tools, and write them so that the owner and the agent stay focused - a release goal as an outcome, criteria that can be checked now, cards with a checklist of results. The Office is the one place for the plan of work, in place of PLAN.md, TODO lists or notes of the agent. Use at the start of a session, when the owner says "Office", "card", "deck", "release", "goal", "today", "focus", "plan my day", "what is next", names a card like AIKO-571, or when work needs a plan, a task list or a place to write what is left.
 ---
 
 # Office
@@ -40,7 +40,12 @@ only when you need it.
    you ask what he means.
 5. A session that works on a release is linked to it (`office_session_link`); the terminal shows
    the release and its count of ticked criteria. It starts with a review of where the work stopped
-   and two or three ways to go on; the owner chooses (section 4).
+   and two or three ways to go on; the owner chooses (section 4). Link it yourself as soon as the
+   work is a release or a card of the Office, also when the session did not start from its window:
+   otherwise the terminal shows nothing.
+6. One session sees the Office of every environment. `office_decks`, and `office_list` or
+   `office_focus` without a deck, answer from all of them, each under its name. A card or deck code
+   leads to its environment by itself; for a release of another environment pass `environment`.
 
 **When a phase ends** (a card done, a plan agreed, the context getting long), take the first way
 that fits:

@@ -79,13 +79,25 @@ public enum OfficeToolList {
     /// by the rule that allows them; without it every one asked while the owner planned (D-544).
     private static let readingNames: Set<String> = [decks, list, show, focus, release, roadmap]
 
+    /// Every tool but those of the session may name the environment it works in (D-563).
+    private static let environmentArgument = McpProperty(
+        OfficeRoute.environmentArgument, "string",
+        "The environment whose Office this call works in, as office_decks names it. Without it: the environment of the deck the call names, else this session's. Needed for a release of another environment: its number is known only there.")
+
     public static let all: [McpTool] = (reading + cards + releases + day)
         .map { readingNames.contains($0.name) ? $0.onlyReading() : $0 }
+        .map { tool in
+            OfficeRoute.local.contains(tool.name)
+                ? tool
+                : McpTool(
+                    tool.name, tool.description, tool.properties + [environmentArgument], tool.required,
+                    alwaysLoad: tool.alwaysLoad, readOnly: tool.readOnly)
+        }
 
     private static let reading = [
         McpTool(
             decks,
-            "List the decks (projects) of the Office of this environment: code, name, kind, open cards and folders. Marks the deck of the folder this session runs in.",
+            "List the decks (projects) of the Office of every environment, under the name of each: code, name, kind, open cards and folders. Marks the deck of the folder this session runs in.",
             [], []),
         McpTool(
             deckAdd,
@@ -277,7 +289,7 @@ public enum OfficeToolList {
             "Ship a release or mark a goal reached. Only the owner does this, in the Aiko window: this tool always refuses and says so.",
             [releaseNumber],
             ["release"]),
-        McpTool(archive, "Move cards to the archive of this environment." + ownersWord, [refs, ownerAsked], ["refs", "ownerAsked"]),
+        McpTool(archive, "Move cards to the archive of their environment." + ownersWord, [refs, ownerAsked], ["refs", "ownerAsked"]),
         McpTool(delete, "Delete a card for good." + ownersWord, [ref, ownerAsked], ["ref", "ownerAsked"]),
     ]
 
