@@ -497,6 +497,24 @@ sealed partial class TerminalHost
     /// keyboard is always there (D-354, D-369).
     private void FocusOpenTerminal()
     {
+        // The Office or the settings stand over the terminal: the keys stay with them. A hidden
+        // terminal that took the focus would get the arrows and Tab of the screen (WindowKeys).
+        if (_officeScene is { } scene)
+        {
+            // A field of the screen, such as the search, keeps its focus.
+            if (!scene.IsKeyboardFocusWithin)
+            {
+                scene.Focus();
+            }
+
+            return;
+        }
+
+        if (SettingsOpen)
+        {
+            return;
+        }
+
         if (_panel.Editor.Wanted)
         {
             _panel.Editor.FocusText();

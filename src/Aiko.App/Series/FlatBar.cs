@@ -23,7 +23,8 @@ sealed class FlatBar : PixelElement
 {
     public const double Gap = 2;
 
-    /// The line of an empty bar.
+    /// The room of the line of an empty bar. The line itself is one pixel of the screen at any
+    /// scale, as every line of the window (D-506): two units came out three pixels at 150%.
     public const double EmptyLine = 2;
 
     /// How much of its colour a division shows at each step; the rest is the ground.
@@ -99,7 +100,8 @@ sealed class FlatBar : PixelElement
         var thickness = across ? ActualHeight : ActualWidth;
         if (_divisions.Count == 0)
         {
-            var line = across ? new Rect(0, thickness - EmptyLine, length, EmptyLine) : new Rect(0, 0, EmptyLine, length);
+            var pixel = PixelGrid.Line(Tokens.Get<double>("RuleLine"), across ? grid.ScaleY : grid.ScaleX);
+            var line = across ? new Rect(0, thickness - pixel, length, pixel) : new Rect(0, 0, pixel, length);
             FillOnPixels(drawingContext, Tokens.Brush("BarTrack"), Snap(grid, line));
             return;
         }

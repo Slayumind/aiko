@@ -118,6 +118,11 @@ static class OfficeParts
     /// The line between the rows of a floating list.
     public static FrameworkElement ListLine() => new Rule { Margin = new Thickness(0, 4, 0, 4) };
 
+    /// The line down between two columns of a screen, such as the week before today on the dashboard:
+    /// one pixel of the screen at any scale (D-506). left: how far it stands left of its column.
+    public static FrameworkElement ColumnLine(double left) =>
+        new Rule { Orientation = Orientation.Vertical, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(-left, 0, 0, 0) };
+
     /// The same line inside a context menu. A menu wraps any other element in a menu item of a
     /// full row height, so the line came with an empty row under it; a Separator is not wrapped.
     public static Separator MenuLine()
