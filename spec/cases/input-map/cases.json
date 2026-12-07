@@ -75,7 +75,7 @@
     },
     {
       "action": "search",
-      "key": "/"
+      "key": "Ctrl+Shift+K"
     },
     {
       "action": "newSession",
@@ -88,10 +88,6 @@
     {
       "action": "togglePanel",
       "key": "Ctrl+B"
-    },
-    {
-      "action": "findConversation",
-      "key": "Ctrl+Shift+K"
     },
     {
       "action": "findInOutput",
@@ -225,7 +221,7 @@
       "dictate",
       "editor",
       "newSession",
-      "findConversation"
+      "search"
     ],
     "settings general": [
       "update",

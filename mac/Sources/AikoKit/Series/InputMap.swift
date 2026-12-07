@@ -26,7 +26,6 @@ public enum InputAction: String, CaseIterable, Sendable {
     case newSession
     case closeSession
     case togglePanel
-    case findConversation
     case findInOutput
     case dictate
     case editor
@@ -71,11 +70,10 @@ public enum InputMap {
         case .ship: "S"
         case .today: "F"
         case .comment: "C"
-        case .search: "/"
+        case .search: mod + "+Shift+K"
         case .newSession: mod + "+Shift+T"
         case .closeSession: mod + "+Shift+W"
         case .togglePanel: mod + "+B"
-        case .findConversation: mod + "+Shift+K"
         case .findInOutput: mod + "+Shift+F"
         case .dictate: mod + "+Shift+Space"
         case .editor: mod + "+G"

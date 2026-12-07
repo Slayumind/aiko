@@ -62,7 +62,7 @@ struct TitleBarView: View {
             Spacer(minLength: 8)
             // The search finds sessions: it stands only while they are shown.
             if state.office == nil && !state.settingsOpen {
-                BarButton(tip: Strings.terminalFindConversation, action: { state.onSearch?() }) {
+                BarButton(tip: Strings.officeSearchTip, action: { state.onSearch?() }) {
                     LineMark(data: BarMarks.search)
                 }
             }

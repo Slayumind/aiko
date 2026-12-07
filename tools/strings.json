@@ -3219,24 +3219,17 @@
     ]
   ],
   [
-    "TerminalFindConversation",
-    [
-      "Search sessions · Ctrl+Shift+K",
-      "Поиск сессий · Ctrl+Shift+K"
-    ]
-  ],
-  [
     "TerminalKeysClaude",
     [
-      "Ctrl+G editor · Ctrl+Shift+Space voice · Ctrl+Shift+K find a conversation",
-      "Ctrl+G редактор · Ctrl+Shift+Space голос · Ctrl+Shift+K найти разговор"
+      "Ctrl+G editor · Ctrl+Shift+Space voice · Ctrl+Shift+K search",
+      "Ctrl+G редактор · Ctrl+Shift+Space голос · Ctrl+Shift+K поиск"
     ]
   ],
   [
     "TerminalKeysShell",
     [
-      "# ask for a command · Ctrl+Shift+F find in the output · Ctrl+Shift+K find a conversation",
-      "# подсказка команды · Ctrl+Shift+F найти в выводе · Ctrl+Shift+K найти разговор"
+      "# ask for a command · Ctrl+Shift+F find in the output · Ctrl+Shift+K search",
+      "# подсказка команды · Ctrl+Shift+F найти в выводе · Ctrl+Shift+K поиск"
     ]
   ],
   [
@@ -4988,8 +4981,8 @@
   [
     "OfficeSearchTip",
     [
-      "Search · /",
-      "Поиск · /"
+      "Search · Ctrl+Shift+K",
+      "Поиск · Ctrl+Shift+K"
     ]
   ],
   [
@@ -5900,13 +5893,6 @@
     [
       "rename",
       "переименовать"
-    ]
-  ],
-  [
-    "KeysFind",
-    [
-      "find",
-      "найти"
     ]
   ],
   [

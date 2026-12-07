@@ -72,7 +72,7 @@ public static class DashSelection
     public static PlanKey? Openable(DashPick? pick) => pick?.Kind == DashPickKind.Item ? pick.Item : null;
 
     /// The pairs of the keys line: Tab scale, ← back, → forward (closed while the window ends
-    /// today), Enter open, Esc clear the selection, / search.
+    /// today), Enter open, Esc clear the selection, Ctrl+Shift+K search.
     public static IReadOnlyList<KeyPair> Keys(DashBoard board) =>
     [
         new(InputMap.Key(InputAction.SwitchView), Strings.PlanKeyScale),

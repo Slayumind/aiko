@@ -50,7 +50,7 @@ public static class PaneWidths
         width < FoldBelow ? new PaneDrop(true, 0) : new PaneDrop(false, Clamp(width, window));
 
     /// The keys line of a screen with a panel: "Ctrl+B collapse", or "Ctrl+B expand" while the panel
-    /// is folded, just before "/ search", or at the end of a line without it.
+    /// is folded, just before "Ctrl+Shift+K search", or at the end of a line without it.
     public static IReadOnlyList<KeyPair> WithToggle(IReadOnlyList<KeyPair> keys, bool folded)
     {
         var toggle = new KeyPair(InputMap.Key(InputAction.TogglePanel), folded ? Strings.KeysUnfold : Strings.KeysFold);

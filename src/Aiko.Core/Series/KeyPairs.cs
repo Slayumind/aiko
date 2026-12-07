@@ -26,7 +26,7 @@ public sealed record KeyPair(string Key, string Verb, KeyTone Tone = KeyTone.Nor
 /// The pairs that come back on many screens, in the words of the strings.
 public static class KeyPairs
 {
-    /// "/ search": the search in the title bar (D-555).
+    /// "Ctrl+Shift+K search": the one search of the window, in the Office and in a session (D-574).
     public static KeyPair Search => new(InputMap.Key(InputAction.Search), Strings.KeysSearch);
 
     /// "Esc cancel": the way out of a question.
