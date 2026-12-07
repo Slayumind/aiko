@@ -97,7 +97,9 @@ public class SeriesTests
         {
             var start = DateTimeOffset.UnixEpoch;
             var now = start;
-            var hold = new HoldToConfirm(() => now);
+            // A row with seconds holds that long: one second closes a session (D-561).
+            var length = row.TryGetProperty("seconds", out var seconds) ? TimeSpan.FromSeconds(seconds.GetDouble()) : (TimeSpan?)null;
+            var hold = new HoldToConfirm(() => now, length);
             foreach (var step in row.GetProperty("events").EnumerateArray())
             {
                 now = start + TimeSpan.FromSeconds(step[1].GetDouble());

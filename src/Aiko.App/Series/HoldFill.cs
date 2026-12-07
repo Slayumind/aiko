@@ -20,15 +20,16 @@ sealed class HoldFill : Border
     private readonly ScaleTransform _grow = new(0, 1);
     private readonly DispatcherTimer _frames = new(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(16) };
 
-    public HoldFill()
-        : this(() => DateTimeOffset.Now)
+    /// length: how long the hold lasts, two seconds unless told (HoldToConfirm).
+    public HoldFill(TimeSpan? length = null)
+        : this(() => DateTimeOffset.Now, length)
     {
     }
 
     /// The clock comes in for a check that holds without waiting.
-    public HoldFill(Func<DateTimeOffset> now)
+    public HoldFill(Func<DateTimeOffset> now, TimeSpan? length = null)
     {
-        Hold = new HoldToConfirm(now);
+        Hold = new HoldToConfirm(now, length);
         Background = Tokens.Brush("DangerHold");
         IsHitTestVisible = false;
         HorizontalAlignment = HorizontalAlignment.Stretch;
@@ -45,7 +46,7 @@ sealed class HoldFill : Border
     /// The hold this fill draws.
     public HoldToConfirm Hold { get; }
 
-    /// The hold lasted its two seconds.
+    /// The hold lasted its time.
     public event Action? Confirmed;
 
     /// The key or the mouse went down. Repeats of a held key change nothing.
