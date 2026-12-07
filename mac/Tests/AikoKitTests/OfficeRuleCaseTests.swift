@@ -180,7 +180,7 @@ struct OfficeRuleCaseTests {
         }
     }
 
-    private static func readOffice(_ node: JsonNode?) -> OfficeData {
+    static func readOffice(_ node: JsonNode?) -> OfficeData {
         let read = OfficeFile.readOffice(withCardDefaults(node?.objectValue ?? JsonObject()))
         #expect(!read.spoiled)
         return read.value

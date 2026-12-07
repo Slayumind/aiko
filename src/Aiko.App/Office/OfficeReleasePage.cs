@@ -137,8 +137,7 @@ sealed class OfficeReleasePage : Grid, IOfficePage
         }
 
         _chips.Child = Chips(office, deck);
-        var moved = _release is null ? null : OfficeLook.Moved(_release, OfficeStore.Today);
-        Fill(_note, _said is not null ? Said(_said) : moved);
+        Fill(_note, _said is not null ? Said(_said) : null);
         Fill(_criteria, Criteria());
         Fill(_cards, _release is null ? null : Cards(office, _release));
 

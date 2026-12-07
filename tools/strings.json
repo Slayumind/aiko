@@ -4195,13 +4195,6 @@
     ]
   ],
   [
-    "OfficeFocusGroup",
-    [
-      "{0} of {1} · norm {2}",
-      "{0} из {1} · норма {2}"
-    ]
-  ],
-  [
     "OfficeMust",
     [
       "must",
@@ -5123,6 +5116,258 @@
     [
       "done",
       "сделано"
+    ]
+  ],
+  [
+    "PlanTakenForWeek",
+    [
+      "Taken for the week",
+      "Взято на неделю"
+    ]
+  ],
+  [
+    "PlanBothEnvironments",
+    [
+      "both environments",
+      "обе среды"
+    ]
+  ],
+  [
+    "PlanReleasesAndGoals",
+    [
+      "Releases and goals",
+      "Релизы и цели"
+    ]
+  ],
+  [
+    "PlanMonthAndOn",
+    [
+      "{0} and later",
+      "{0} и дальше"
+    ]
+  ],
+  [
+    "PlanScaleDay",
+    [
+      "day",
+      "день"
+    ]
+  ],
+  [
+    "PlanScaleMonth",
+    [
+      "month",
+      "месяц"
+    ]
+  ],
+  [
+    "PlanMonthNow",
+    [
+      "{0} · now",
+      "{0} · идёт"
+    ]
+  ],
+  [
+    "PlanCountOf",
+    [
+      "{0} of {1}",
+      "{0} из {1}"
+    ]
+  ],
+  [
+    "PlanEmptyDay",
+    [
+      "Empty. Drag a card here.",
+      "Пусто. Перетащи сюда карточку."
+    ]
+  ],
+  [
+    "PlanEmptyMonth",
+    [
+      "Empty. Drag a release here.",
+      "Пусто. Перетащи сюда релиз."
+    ]
+  ],
+  [
+    "PlanEmptyColumn",
+    [
+      "Empty. Drag a row here from another column.",
+      "Пусто. Перетащи сюда строку из другой колонки."
+    ]
+  ],
+  [
+    "PlanGoalMeta",
+    [
+      "goal · {0}",
+      "цель · {0}"
+    ]
+  ],
+  [
+    "PlanTodayDate",
+    [
+      "Today, {0}",
+      "Сегодня, {0}"
+    ]
+  ],
+  [
+    "PlanDateFormat",
+    [
+      "ddd, MMMM d",
+      "ddd d MMMM"
+    ]
+  ],
+  [
+    "PlanTaken",
+    [
+      "Taken",
+      "Взято"
+    ]
+  ],
+  [
+    "PlanDone",
+    [
+      "Done",
+      "Сделано"
+    ]
+  ],
+  [
+    "PlanFree",
+    [
+      "Free",
+      "Свободно"
+    ]
+  ],
+  [
+    "PlanDecks",
+    [
+      "Decks",
+      "Колоды"
+    ]
+  ],
+  [
+    "PlanColumnToday",
+    [
+      "today",
+      "сегодня"
+    ]
+  ],
+  [
+    "PlanColumnWeek",
+    [
+      "week",
+      "неделя"
+    ]
+  ],
+  [
+    "PlanColumnMonth",
+    [
+      "month",
+      "месяц"
+    ]
+  ],
+  [
+    "PlanColumnAll",
+    [
+      "all",
+      "всего"
+    ]
+  ],
+  [
+    "PlanOther",
+    [
+      "Other",
+      "Другое"
+    ]
+  ],
+  [
+    "PlanReleases",
+    [
+      "Releases",
+      "Релизов"
+    ]
+  ],
+  [
+    "PlanGoalsCount",
+    [
+      "{0} · goals {1}",
+      "{0} · целей {1}"
+    ]
+  ],
+  [
+    "PlanCriteria",
+    [
+      "Criteria",
+      "Критерии"
+    ]
+  ],
+  [
+    "PlanCards",
+    [
+      "Cards",
+      "Карточки"
+    ]
+  ],
+  [
+    "PlanNoChecklist",
+    [
+      "The card has no checklist.",
+      "У карточки нет чек-листа."
+    ]
+  ],
+  [
+    "PlanRelease",
+    [
+      "release",
+      "релиз"
+    ]
+  ],
+  [
+    "PlanGoal",
+    [
+      "goal",
+      "цель"
+    ]
+  ],
+  [
+    "PlanInWeek",
+    [
+      "In the week's plan · {0}",
+      "В плане на неделю · {0}"
+    ]
+  ],
+  [
+    "PlanDeckWeek",
+    [
+      "{0} · week",
+      "{0} · неделя"
+    ]
+  ],
+  [
+    "PlanDeckMonths",
+    [
+      "{0} · by month",
+      "{0} · по месяцам"
+    ]
+  ],
+  [
+    "PlanKeyScale",
+    [
+      "scale",
+      "масштаб"
+    ]
+  ],
+  [
+    "PlanKeyOpen",
+    [
+      "open",
+      "открыть"
+    ]
+  ],
+  [
+    "PlanKeyClear",
+    [
+      "clear",
+      "снять выбор"
     ]
   ]
 ]

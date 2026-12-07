@@ -635,7 +635,6 @@ public enum Strings {
         "OfficeFocusUntil": ("{0} · until {1:ddd, MMMM d}", "{0} · до {1:ddd, d MMMM}"),
         "OfficeFocusCount": ("{0} of {1} done · norm {2}", "{0} из {1} готово · норма {2}"),
         "OfficeFocusBoth": ("both environments: {0} of {1}", "в обеих средах {0} из {1}"),
-        "OfficeFocusGroup": ("{0} of {1} · norm {2}", "{0} из {1} · норма {2}"),
         "OfficeMust": ("must", "обязательно"),
         "OfficeMustOn": ("Mark as must", "Отметить «обязательно»"),
         "OfficeMustOff": ("Take off must", "Снять «обязательно»"),
@@ -768,6 +767,42 @@ public enum Strings {
         "SignBlocked": ("blocked", "заблокирована"),
         "SignOpen": ("open", "открыто"),
         "SignDone": ("done", "сделано"),
+        "PlanTakenForWeek": ("Taken for the week", "Взято на неделю"),
+        "PlanBothEnvironments": ("both environments", "обе среды"),
+        "PlanReleasesAndGoals": ("Releases and goals", "Релизы и цели"),
+        "PlanMonthAndOn": ("{0} and later", "{0} и дальше"),
+        "PlanScaleDay": ("day", "день"),
+        "PlanScaleMonth": ("month", "месяц"),
+        "PlanMonthNow": ("{0} · now", "{0} · идёт"),
+        "PlanCountOf": ("{0} of {1}", "{0} из {1}"),
+        "PlanEmptyDay": ("Empty. Drag a card here.", "Пусто. Перетащи сюда карточку."),
+        "PlanEmptyMonth": ("Empty. Drag a release here.", "Пусто. Перетащи сюда релиз."),
+        "PlanEmptyColumn": ("Empty. Drag a row here from another column.", "Пусто. Перетащи сюда строку из другой колонки."),
+        "PlanGoalMeta": ("goal · {0}", "цель · {0}"),
+        "PlanTodayDate": ("Today, {0}", "Сегодня, {0}"),
+        "PlanDateFormat": ("ddd, MMMM d", "ddd d MMMM"),
+        "PlanTaken": ("Taken", "Взято"),
+        "PlanDone": ("Done", "Сделано"),
+        "PlanFree": ("Free", "Свободно"),
+        "PlanDecks": ("Decks", "Колоды"),
+        "PlanColumnToday": ("today", "сегодня"),
+        "PlanColumnWeek": ("week", "неделя"),
+        "PlanColumnMonth": ("month", "месяц"),
+        "PlanColumnAll": ("all", "всего"),
+        "PlanOther": ("Other", "Другое"),
+        "PlanReleases": ("Releases", "Релизов"),
+        "PlanGoalsCount": ("{0} · goals {1}", "{0} · целей {1}"),
+        "PlanCriteria": ("Criteria", "Критерии"),
+        "PlanCards": ("Cards", "Карточки"),
+        "PlanNoChecklist": ("The card has no checklist.", "У карточки нет чек-листа."),
+        "PlanRelease": ("release", "релиз"),
+        "PlanGoal": ("goal", "цель"),
+        "PlanInWeek": ("In the week's plan · {0}", "В плане на неделю · {0}"),
+        "PlanDeckWeek": ("{0} · week", "{0} · неделя"),
+        "PlanDeckMonths": ("{0} · by month", "{0} · по месяцам"),
+        "PlanKeyScale": ("scale", "масштаб"),
+        "PlanKeyOpen": ("open", "открыть"),
+        "PlanKeyClear": ("clear", "снять выбор"),
     ]
 
     /// Uicons by Flaticon
@@ -2555,9 +2590,6 @@ public enum Strings {
     /// both environments: {0} of {1}
     public static var officeFocusBoth: String { Strings.get("OfficeFocusBoth") }
 
-    /// {0} of {1} · norm {2}
-    public static var officeFocusGroup: String { Strings.get("OfficeFocusGroup") }
-
     /// must
     public static var officeMust: String { Strings.get("OfficeMust") }
 
@@ -2953,4 +2985,112 @@ public enum Strings {
 
     /// done
     public static var signDone: String { Strings.get("SignDone") }
+
+    /// Taken for the week
+    public static var planTakenForWeek: String { Strings.get("PlanTakenForWeek") }
+
+    /// both environments
+    public static var planBothEnvironments: String { Strings.get("PlanBothEnvironments") }
+
+    /// Releases and goals
+    public static var planReleasesAndGoals: String { Strings.get("PlanReleasesAndGoals") }
+
+    /// {0} and later
+    public static var planMonthAndOn: String { Strings.get("PlanMonthAndOn") }
+
+    /// day
+    public static var planScaleDay: String { Strings.get("PlanScaleDay") }
+
+    /// month
+    public static var planScaleMonth: String { Strings.get("PlanScaleMonth") }
+
+    /// {0} · now
+    public static var planMonthNow: String { Strings.get("PlanMonthNow") }
+
+    /// {0} of {1}
+    public static var planCountOf: String { Strings.get("PlanCountOf") }
+
+    /// Empty. Drag a card here.
+    public static var planEmptyDay: String { Strings.get("PlanEmptyDay") }
+
+    /// Empty. Drag a release here.
+    public static var planEmptyMonth: String { Strings.get("PlanEmptyMonth") }
+
+    /// Empty. Drag a row here from another column.
+    public static var planEmptyColumn: String { Strings.get("PlanEmptyColumn") }
+
+    /// goal · {0}
+    public static var planGoalMeta: String { Strings.get("PlanGoalMeta") }
+
+    /// Today, {0}
+    public static var planTodayDate: String { Strings.get("PlanTodayDate") }
+
+    /// ddd, MMMM d
+    public static var planDateFormat: String { Strings.get("PlanDateFormat") }
+
+    /// Taken
+    public static var planTaken: String { Strings.get("PlanTaken") }
+
+    /// Done
+    public static var planDone: String { Strings.get("PlanDone") }
+
+    /// Free
+    public static var planFree: String { Strings.get("PlanFree") }
+
+    /// Decks
+    public static var planDecks: String { Strings.get("PlanDecks") }
+
+    /// today
+    public static var planColumnToday: String { Strings.get("PlanColumnToday") }
+
+    /// week
+    public static var planColumnWeek: String { Strings.get("PlanColumnWeek") }
+
+    /// month
+    public static var planColumnMonth: String { Strings.get("PlanColumnMonth") }
+
+    /// all
+    public static var planColumnAll: String { Strings.get("PlanColumnAll") }
+
+    /// Other
+    public static var planOther: String { Strings.get("PlanOther") }
+
+    /// Releases
+    public static var planReleases: String { Strings.get("PlanReleases") }
+
+    /// {0} · goals {1}
+    public static var planGoalsCount: String { Strings.get("PlanGoalsCount") }
+
+    /// Criteria
+    public static var planCriteria: String { Strings.get("PlanCriteria") }
+
+    /// Cards
+    public static var planCards: String { Strings.get("PlanCards") }
+
+    /// The card has no checklist.
+    public static var planNoChecklist: String { Strings.get("PlanNoChecklist") }
+
+    /// release
+    public static var planRelease: String { Strings.get("PlanRelease") }
+
+    /// goal
+    public static var planGoal: String { Strings.get("PlanGoal") }
+
+    /// In the week's plan · {0}
+    public static var planInWeek: String { Strings.get("PlanInWeek") }
+
+    /// {0} · week
+    public static var planDeckWeek: String { Strings.get("PlanDeckWeek") }
+
+    /// {0} · by month
+    public static var planDeckMonths: String { Strings.get("PlanDeckMonths") }
+
+    /// scale
+    public static var planKeyScale: String { Strings.get("PlanKeyScale") }
+
+    /// open
+    public static var planKeyOpen: String { Strings.get("PlanKeyOpen") }
+
+    /// clear
+    public static var planKeyClear: String { Strings.get("PlanKeyClear") }
 }

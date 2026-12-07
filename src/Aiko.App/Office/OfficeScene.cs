@@ -11,7 +11,7 @@ namespace Aiko.App;
 enum OfficePage
 {
     /// The day and the month: cards by today, tomorrow and later this week, releases by month
-    /// (D-549). Until its screen is built, the screen of today.
+    /// (D-549).
     Plan,
 
     /// The register of all decks (D-475, D-554).
@@ -207,7 +207,7 @@ sealed class OfficeScene : Border
         _view = Place.Page switch
         {
             OfficePage.Deck => new OfficeDeckView(this, Place.Deck ?? "", Place.Release),
-            OfficePage.Plan => new OfficeTodayView(this),
+            OfficePage.Plan => new OfficePlanView(this),
             OfficePage.Dashboard => new OfficeDashboardView(this),
             OfficePage.Search => new OfficeArchiveView(this),
             _ => new OfficeDecksView(this),

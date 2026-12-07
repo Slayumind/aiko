@@ -628,7 +628,6 @@ public static class Strings
             ["OfficeFocusUntil"] = ("{0} · until {1:ddd, MMMM d}", "{0} · до {1:ddd, d MMMM}"),
             ["OfficeFocusCount"] = ("{0} of {1} done · norm {2}", "{0} из {1} готово · норма {2}"),
             ["OfficeFocusBoth"] = ("both environments: {0} of {1}", "в обеих средах {0} из {1}"),
-            ["OfficeFocusGroup"] = ("{0} of {1} · norm {2}", "{0} из {1} · норма {2}"),
             ["OfficeMust"] = ("must", "обязательно"),
             ["OfficeMustOn"] = ("Mark as must", "Отметить «обязательно»"),
             ["OfficeMustOff"] = ("Take off must", "Снять «обязательно»"),
@@ -761,6 +760,42 @@ public static class Strings
             ["SignBlocked"] = ("blocked", "заблокирована"),
             ["SignOpen"] = ("open", "открыто"),
             ["SignDone"] = ("done", "сделано"),
+            ["PlanTakenForWeek"] = ("Taken for the week", "Взято на неделю"),
+            ["PlanBothEnvironments"] = ("both environments", "обе среды"),
+            ["PlanReleasesAndGoals"] = ("Releases and goals", "Релизы и цели"),
+            ["PlanMonthAndOn"] = ("{0} and later", "{0} и дальше"),
+            ["PlanScaleDay"] = ("day", "день"),
+            ["PlanScaleMonth"] = ("month", "месяц"),
+            ["PlanMonthNow"] = ("{0} · now", "{0} · идёт"),
+            ["PlanCountOf"] = ("{0} of {1}", "{0} из {1}"),
+            ["PlanEmptyDay"] = ("Empty. Drag a card here.", "Пусто. Перетащи сюда карточку."),
+            ["PlanEmptyMonth"] = ("Empty. Drag a release here.", "Пусто. Перетащи сюда релиз."),
+            ["PlanEmptyColumn"] = ("Empty. Drag a row here from another column.", "Пусто. Перетащи сюда строку из другой колонки."),
+            ["PlanGoalMeta"] = ("goal · {0}", "цель · {0}"),
+            ["PlanTodayDate"] = ("Today, {0}", "Сегодня, {0}"),
+            ["PlanDateFormat"] = ("ddd, MMMM d", "ddd d MMMM"),
+            ["PlanTaken"] = ("Taken", "Взято"),
+            ["PlanDone"] = ("Done", "Сделано"),
+            ["PlanFree"] = ("Free", "Свободно"),
+            ["PlanDecks"] = ("Decks", "Колоды"),
+            ["PlanColumnToday"] = ("today", "сегодня"),
+            ["PlanColumnWeek"] = ("week", "неделя"),
+            ["PlanColumnMonth"] = ("month", "месяц"),
+            ["PlanColumnAll"] = ("all", "всего"),
+            ["PlanOther"] = ("Other", "Другое"),
+            ["PlanReleases"] = ("Releases", "Релизов"),
+            ["PlanGoalsCount"] = ("{0} · goals {1}", "{0} · целей {1}"),
+            ["PlanCriteria"] = ("Criteria", "Критерии"),
+            ["PlanCards"] = ("Cards", "Карточки"),
+            ["PlanNoChecklist"] = ("The card has no checklist.", "У карточки нет чек-листа."),
+            ["PlanRelease"] = ("release", "релиз"),
+            ["PlanGoal"] = ("goal", "цель"),
+            ["PlanInWeek"] = ("In the week's plan · {0}", "В плане на неделю · {0}"),
+            ["PlanDeckWeek"] = ("{0} · week", "{0} · неделя"),
+            ["PlanDeckMonths"] = ("{0} · by month", "{0} · по месяцам"),
+            ["PlanKeyScale"] = ("scale", "масштаб"),
+            ["PlanKeyOpen"] = ("open", "открыть"),
+            ["PlanKeyClear"] = ("clear", "снять выбор"),
         };
 
     public static string Get(string key) =>
@@ -2551,9 +2586,6 @@ public static class Strings
     /// both environments: {0} of {1}
     public static string OfficeFocusBoth => Get("OfficeFocusBoth");
 
-    /// {0} of {1} · norm {2}
-    public static string OfficeFocusGroup => Get("OfficeFocusGroup");
-
     /// must
     public static string OfficeMust => Get("OfficeMust");
 
@@ -2949,4 +2981,112 @@ public static class Strings
 
     /// done
     public static string SignDone => Get("SignDone");
+
+    /// Taken for the week
+    public static string PlanTakenForWeek => Get("PlanTakenForWeek");
+
+    /// both environments
+    public static string PlanBothEnvironments => Get("PlanBothEnvironments");
+
+    /// Releases and goals
+    public static string PlanReleasesAndGoals => Get("PlanReleasesAndGoals");
+
+    /// {0} and later
+    public static string PlanMonthAndOn => Get("PlanMonthAndOn");
+
+    /// day
+    public static string PlanScaleDay => Get("PlanScaleDay");
+
+    /// month
+    public static string PlanScaleMonth => Get("PlanScaleMonth");
+
+    /// {0} · now
+    public static string PlanMonthNow => Get("PlanMonthNow");
+
+    /// {0} of {1}
+    public static string PlanCountOf => Get("PlanCountOf");
+
+    /// Empty. Drag a card here.
+    public static string PlanEmptyDay => Get("PlanEmptyDay");
+
+    /// Empty. Drag a release here.
+    public static string PlanEmptyMonth => Get("PlanEmptyMonth");
+
+    /// Empty. Drag a row here from another column.
+    public static string PlanEmptyColumn => Get("PlanEmptyColumn");
+
+    /// goal · {0}
+    public static string PlanGoalMeta => Get("PlanGoalMeta");
+
+    /// Today, {0}
+    public static string PlanTodayDate => Get("PlanTodayDate");
+
+    /// ddd, MMMM d
+    public static string PlanDateFormat => Get("PlanDateFormat");
+
+    /// Taken
+    public static string PlanTaken => Get("PlanTaken");
+
+    /// Done
+    public static string PlanDone => Get("PlanDone");
+
+    /// Free
+    public static string PlanFree => Get("PlanFree");
+
+    /// Decks
+    public static string PlanDecks => Get("PlanDecks");
+
+    /// today
+    public static string PlanColumnToday => Get("PlanColumnToday");
+
+    /// week
+    public static string PlanColumnWeek => Get("PlanColumnWeek");
+
+    /// month
+    public static string PlanColumnMonth => Get("PlanColumnMonth");
+
+    /// all
+    public static string PlanColumnAll => Get("PlanColumnAll");
+
+    /// Other
+    public static string PlanOther => Get("PlanOther");
+
+    /// Releases
+    public static string PlanReleases => Get("PlanReleases");
+
+    /// {0} · goals {1}
+    public static string PlanGoalsCount => Get("PlanGoalsCount");
+
+    /// Criteria
+    public static string PlanCriteria => Get("PlanCriteria");
+
+    /// Cards
+    public static string PlanCards => Get("PlanCards");
+
+    /// The card has no checklist.
+    public static string PlanNoChecklist => Get("PlanNoChecklist");
+
+    /// release
+    public static string PlanRelease => Get("PlanRelease");
+
+    /// goal
+    public static string PlanGoal => Get("PlanGoal");
+
+    /// In the week's plan · {0}
+    public static string PlanInWeek => Get("PlanInWeek");
+
+    /// {0} · week
+    public static string PlanDeckWeek => Get("PlanDeckWeek");
+
+    /// {0} · by month
+    public static string PlanDeckMonths => Get("PlanDeckMonths");
+
+    /// scale
+    public static string PlanKeyScale => Get("PlanKeyScale");
+
+    /// open
+    public static string PlanKeyOpen => Get("PlanKeyOpen");
+
+    /// clear
+    public static string PlanKeyClear => Get("PlanKeyClear");
 }

@@ -90,11 +90,13 @@ static class OfficeSnapshot
     }
 
     /// The states of the screens for a picture, from the AIKO_TRY_ variables: AIKO_TRY_SEARCH=<text>
-    /// types into the search of the archive, AIKO_TRY_ASK=<card number> opens its delete dialog. The
-    /// other Offices of Today are only the ones given.
+    /// types into the search of the archive, AIKO_TRY_ASK=<card number> opens its delete dialog.
+    /// AIKO_TRY_PLAN_SCALE=month opens the Plan in the month scale; AIKO_TRY_PLAN_PICK selects on it
+    /// «card:Aiko:592», «release:Work:64», «deck:SL» or «column:1».
     public static void OpenDoors()
     {
-        OfficeTodayView.OtherOffices = _ => [];
+        OfficePlanView.TryScale = Environment.GetEnvironmentVariable("AIKO_TRY_PLAN_SCALE") is "month" or "Month" ? Aiko.Core.Office.PlanScale.Month : Aiko.Core.Office.PlanScale.Day;
+        OfficePlanView.TryPick = Environment.GetEnvironmentVariable("AIKO_TRY_PLAN_PICK");
         OfficeArchiveView.TrySearch = Environment.GetEnvironmentVariable("AIKO_TRY_SEARCH");
         OfficeArchiveView.TryAsk = int.TryParse(Environment.GetEnvironmentVariable("AIKO_TRY_ASK"), out var ask) ? ask : null;
     }
