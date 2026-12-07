@@ -5971,5 +5971,124 @@
       "all for today",
       "все на сегодня"
     ]
+  ],
+  [
+    "KeysFold",
+    [
+      "collapse",
+      "свернуть"
+    ]
+  ],
+  [
+    "KeysUnfold",
+    [
+      "expand",
+      "развернуть"
+    ]
+  ],
+  [
+    "KeysNew",
+    [
+      "new",
+      "новая"
+    ]
+  ],
+  [
+    "KeysRename",
+    [
+      "rename",
+      "переименовать"
+    ]
+  ],
+  [
+    "KeysFind",
+    [
+      "find",
+      "найти"
+    ]
+  ],
+  [
+    "KeysSave",
+    [
+      "save",
+      "сохранить"
+    ]
+  ],
+  [
+    "KeysKeep",
+    [
+      "keep",
+      "оставить"
+    ]
+  ],
+  [
+    "KeysDictate",
+    [
+      "dictate",
+      "надиктовать"
+    ]
+  ],
+  [
+    "KeysEditor",
+    [
+      "editor",
+      "редактор"
+    ]
+  ],
+  [
+    "KeysAskCommand",
+    [
+      "ask for a command",
+      "подсказка команды"
+    ]
+  ],
+  [
+    "KeysFindInOutput",
+    [
+      "find in the output",
+      "найти в выводе"
+    ]
+  ],
+  [
+    "SpanHours",
+    [
+      "{0}h",
+      "{0} ч"
+    ]
+  ],
+  [
+    "SpanDays",
+    [
+      "{0}d",
+      "{0} д"
+    ]
+  ],
+  [
+    "TerminalCloseAsk",
+    [
+      "close?",
+      "закрыть?"
+    ]
+  ],
+  [
+    "TerminalStopAndCloseAsk",
+    [
+      "stop and close?",
+      "остановить и закрыть?"
+    ]
+  ],
+  [
+    "TerminalEmptyTitle",
+    [
+      "No open sessions in {0}",
+      "Открытых сессий в {0} нет"
+    ]
+  ],
+  [
+    "TerminalEmptyBody",
+    [
+      "New: Ctrl+Shift+T, or point at a folder and press \"+\". Closed ones: search, Ctrl+Shift+K.",
+      "Новая — Ctrl+Shift+T, или наведи на папку и нажми «+». Закрытые — в поиске, Ctrl+Shift+K."
+    ]
   ]
 ]

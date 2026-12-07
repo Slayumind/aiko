@@ -27,6 +27,13 @@ public enum MainView
 /// (D-292, D-293).
 public sealed record TerminalWindowModel(string Environment, string? SessionId)
 {
+    /// Ctrl+B folded the list of sessions away: the terminal takes the whole width (D-558). Only
+    /// this window remembers it; a new window opens with the list.
+    public bool ListFolded { get; init; }
+
+    /// Ctrl+B: the list folds away, or comes back. The chosen session stays.
+    public TerminalWindowModel ToggledList() => this with { ListFolded = !ListFolded };
+
     /// The window as it opens: on the session that was open last, or on the first environment.
     /// environments is never empty.
     public static TerminalWindowModel Opened(TerminalSessions sessions, IReadOnlyList<string> environments)
@@ -53,7 +60,7 @@ public sealed record TerminalWindowModel(string Environment, string? SessionId)
     public TerminalWindowModel ToEnvironment(string environment, TerminalSessions sessions) =>
         environment == Environment
             ? this
-            : new TerminalWindowModel(environment, sessions.ToOpen(environment)?.Id);
+            : this with { Environment = environment, SessionId = sessions.ToOpen(environment)?.Id };
 
     /// A click on a row. A session of another environment, a closed one or an unknown one changes nothing.
     public TerminalWindowModel ToSession(string id, TerminalSessions sessions) =>
@@ -63,10 +70,11 @@ public sealed record TerminalWindowModel(string Environment, string? SessionId)
 
     /// Ctrl+Tab and Ctrl+Shift+Tab (D-353): the next or the previous session of the environment in
     /// the order of the list, round at the ends. With no session chosen the first or the last.
-    /// pinned is the folder the list shows first, the Office of the environment.
-    public TerminalWindowModel ToNeighbour(int step, TerminalSessions sessions, string? pinned = null)
+    /// pinned is the folder the list shows first, the Office of the environment; bound are its
+    /// project folders, as the list groups them.
+    public TerminalWindowModel ToNeighbour(int step, TerminalSessions sessions, string? pinned = null, IReadOnlyList<string>? bound = null)
     {
-        var order = sessions.Groups(Environment, pinned).SelectMany(group => group.Sessions).Select(session => session.Id).ToList();
+        var order = sessions.Groups(Environment, pinned, bound).SelectMany(group => group.Sessions).Select(session => session.Id).ToList();
         if (order.Count == 0)
         {
             return this;

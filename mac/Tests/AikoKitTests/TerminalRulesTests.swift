@@ -201,6 +201,24 @@ struct TerminalRulesTests {
         }
     }
 
+    @Test
+    func everyPlainKeyOfTheTableDoesWhatTheRowSays() {
+        for row in SpecCases.json("terminal-keys")["plain"]?.arrayValue ?? [] {
+            let state = row["state"]
+            func flag(_ name: String) -> Bool { state?[name]?.boolValue ?? false }
+
+            let action = TerminalKeys.plain(
+                row["key"]?.stringValue ?? "",
+                TerminalKeyState(
+                    settingsOpen: flag("settingsOpen"),
+                    claudeSession: flag("claudeSession"),
+                    inTerminal: flag("inTerminal"),
+                    hasSelection: flag("hasSelection")))
+            let expected = row["action"]?.stringValue ?? ""
+            #expect(action.rawValue == expected.prefix(1).lowercased() + expected.dropFirst(), "\(row["key"]?.stringValue ?? "")")
+        }
+    }
+
     // ---- the letter of an environment and the form of a word ----
 
     @Test(arguments: [("Aiko", "A"), ("work · Kodiaks", "W"), ("  личное", "Л"), ("2nd", "2"), ("· ·", ""), ("", "")])

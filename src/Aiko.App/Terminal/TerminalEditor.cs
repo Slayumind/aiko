@@ -217,6 +217,19 @@ sealed partial class TerminalEditor : UserControl, IDictationField
         }
     }
 
+    /// The pair "# ask for a command" of a command line (D-557): an empty field starts with the
+    /// words, and the keys come to it. A field with text keeps it.
+    public void Begin(string words)
+    {
+        if (_text.Text.Length == 0)
+        {
+            _text.Text = words;
+            _text.CaretIndex = words.Length;
+        }
+
+        FocusText();
+    }
+
     private void Hide()
     {
         _composing = false;

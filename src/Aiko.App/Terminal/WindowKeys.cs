@@ -4,8 +4,8 @@ using System.Windows.Interop;
 
 namespace Aiko.App;
 
-/// The keys of the terminal window itself (D-353): only Ctrl+Shift+… and Ctrl+Tab, everything else
-/// goes to the program in the terminal. A real terminal is a window of Win32 inside the WPF one, and
+/// The keys of the terminal window itself (D-353): only Ctrl+…, Ctrl+Tab and F2 (D-557), everything
+/// else goes to the program in the terminal. A real terminal is a window of Win32 inside the WPF one, and
 /// the key events of WPF never see what goes to it. So the keys are taken from the messages of the
 /// thread, before any window gets them.
 sealed class WindowKeys : IDisposable
@@ -51,6 +51,12 @@ sealed class WindowKeys : IDisposable
     /// Tab in a terminal, with Shift or without: true when it went to the program.
     public Func<bool, bool>? TerminalTab { get; set; }
 
+    /// F2 with no Ctrl, Alt or Shift, and whether a terminal has the keys: true when the window
+    /// took it (D-557). Every other key without Ctrl goes to the program.
+    public Func<Key, bool, bool>? PlainKey { get; set; }
+
+    private const int VirtualF2 = 0x71;
+
     /// An arrow went to the window of a terminal past WPF: the virtual key. For the check door.
     internal event Action<int>? ArrowSent;
 
@@ -83,6 +89,12 @@ sealed class WindowKeys : IDisposable
         }
 
         // The state of the keys from the system: WPF has not seen the keys a child window got.
+        if ((int)message.wParam == VirtualF2 && !Held(VirtualControl) && !Held(VirtualAlt) && !Held(VirtualShift))
+        {
+            handled = PlainKey?.Invoke(Key.F2, message.hwnd != _window) ?? false;
+            return;
+        }
+
         if (!Held(VirtualControl) || Held(VirtualAlt))
         {
             return;

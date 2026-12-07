@@ -1,22 +1,19 @@
 using System.IO;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using System.Windows.Media;
 using Aiko.App;
 using Aiko.Core;
 
 namespace Aiko.Checks;
 
-/// --try-row-close: the close of a session row takes two clicks (D-531). A window off the screen
-/// holds the list of the snapshot. The mouse comes onto the row "Меню значка" and its cross asks;
-/// leaving the row, Esc and a list drawn anew with the mouse away take the question back; only
-/// the tick closes the session. Nothing reaches other windows or the desktop.
+/// --try-row-close: a session closes only by a hold (D-557). A window off the screen holds the
+/// sessions of the snapshot. Ctrl+Shift+W turns the chosen row red; Enter let go early and the
+/// mouse let go early close nothing, Esc takes the question back, and Enter or the mouse on the red
+/// pair held for two seconds closes the session once. Nothing reaches other windows or the desktop.
 [System.Runtime.Versioning.SupportedOSPlatform("windows10.0.17763")]
 static class TerminalRowCloseCheck
 {
-    private const string RowName = "Меню значка";
+    private static readonly TimeSpan Held = TimeSpan.FromMilliseconds(2400);
 
     public static int Run(string reportPath)
     {
@@ -31,7 +28,7 @@ static class TerminalRowCloseCheck
         var application = Tips.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
         application.Startup += async (_, _) =>
         {
-            var panel = TerminalSnapshot.Window(null);
+            var panel = TerminalSnapshot.Sessions("list");
             var closed = new List<string>();
             panel.RowClosed += closed.Add;
             var window = new Window
@@ -47,43 +44,43 @@ static class TerminalRowCloseCheck
             window.Show();
             await Task.Delay(500);
 
-            Enter(Row(panel));
-            await Task.Delay(400);
-            Check("on hover the row shows the cross", Shown(Row(panel), Strings.TerminalCloseSession) is not null);
+            panel.AskClose();
+            await Task.Delay(200);
+            Check("Ctrl+Shift+W asks in the row of the chosen session", panel.ClosingForCheck == "a1" && closed.Count == 0);
+            Check("the keys line answers the question in red", PairShown(panel, Strings.KeysClose) && PairShown(panel, Strings.KeysKeep));
 
-            Click(Shown(Row(panel), Strings.TerminalCloseSession));
+            Press(panel, Key.Enter, down: true);
+            await Task.Delay(700);
+            Press(panel, Key.Enter, down: false);
             await Task.Delay(200);
-            Check("a click on the cross asks: the tick and the arrow back", Shown(Row(panel), Strings.Cancel) is not null);
-            Check("one click closes nothing", closed.Count == 0);
+            Check("Enter let go early closes nothing and empties the row", closed.Count == 0 && panel.HoldForCheck == 0 && panel.ClosingForCheck == "a1");
 
-            Leave(Row(panel));
-            await Task.Delay(400);
-            Check("leaving the row takes the question back", Shown(Row(panel), Strings.Cancel) is null && closed.Count == 0);
+            Press(panel, Key.Escape, down: true);
+            await Task.Delay(200);
+            Check("Esc takes the question back", panel.ClosingForCheck is null && closed.Count == 0);
 
-            Enter(Row(panel));
-            await Task.Delay(400);
-            Click(Shown(Row(panel), Strings.TerminalCloseSession));
+            panel.AskClose();
             await Task.Delay(200);
-            panel.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(panel), 0, Key.Escape) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+            Press(panel, Key.Enter, down: true);
+            await Task.Delay(Held);
+            Press(panel, Key.Enter, down: false);
             await Task.Delay(200);
-            Check("Esc takes the question back", Shown(Row(panel), Strings.Cancel) is null && closed.Count == 0);
+            Check("Enter held for two seconds closes the session, once", closed is ["a1"]);
 
-            Click(Shown(Row(panel), Strings.TerminalCloseSession));
+            panel.AskClose();
             await Task.Delay(200);
-            // The mouse of this check is never over the window, so the list drawn anew finds it
-            // gone; under a real mouse the row stays lit and keeps asking.
-            panel.Show(panel.ShownView!);
-            await Task.Delay(400);
-            Enter(Row(panel));
-            await Task.Delay(400);
-            Check("the list drawn anew with the mouse away drops the question", Shown(Row(panel), Strings.Cancel) is null && closed.Count == 0);
+            var pair = Pair(panel, Strings.KeysClose);
+            TerminalPanel.PressPairForCheck(pair!, down: true);
+            await Task.Delay(700);
+            TerminalPanel.PressPairForCheck(pair!, down: false);
+            await Task.Delay(200);
+            Check("the mouse let go early on the red pair closes nothing", closed.Count == 1 && panel.HoldForCheck == 0 && panel.ClosingForCheck == "a1");
 
-            // The row is done and its program runs, so the tick says it stops the program.
-            Click(Shown(Row(panel), Strings.TerminalCloseSession));
+            TerminalPanel.PressPairForCheck(pair, down: true);
+            await Task.Delay(Held);
+            TerminalPanel.PressPairForCheck(pair, down: false);
             await Task.Delay(200);
-            Click(Shown(Row(panel), Strings.TerminalStopAndClose));
-            await Task.Delay(200);
-            Check("the tick closes the session, once", closed is ["a3"]);
+            Check("the mouse held on the red pair closes the session", closed is ["a1", "a1"]);
 
             window.Close();
             File.WriteAllLines(reportPath, report);
@@ -93,21 +90,17 @@ static class TerminalRowCloseCheck
         return failed ? 1 : 0;
     }
 
-    /// The ground of the row: the element with the menu of the row.
-    private static FrameworkElement Row(DependencyObject panel) =>
-        Tree.Walk(panel).OfType<Border>().First(border => border.ContextMenu is not null
-            && Tree.Walk(border).OfType<TextBlock>().Any(text => text.Text == RowName));
+    /// A key down or up as it comes to the keys line, which has the keys while a row asks.
+    private static void Press(TerminalPanel panel, Key key, bool down) =>
+        panel.KeysLineForCheck.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(panel), 0, key)
+        {
+            RoutedEvent = down ? Keyboard.PreviewKeyDownEvent : Keyboard.PreviewKeyUpEvent,
+        });
 
-    /// The button of the row with this tip that can be seen now.
-    private static ButtonBase? Shown(DependencyObject row, string tip) =>
-        Tree.Walk(row).OfType<ButtonBase>().FirstOrDefault(button => button.ToolTip as string == tip && button.IsVisible);
+    /// The pair of the keys line whose verb is this: the innermost frame around it.
+    private static FrameworkElement? Pair(TerminalPanel panel, string verb) =>
+        Tree.Walk(panel.KeysLineForCheck).OfType<System.Windows.Controls.Border>()
+            .LastOrDefault(border => Tree.Walk(border).OfType<System.Windows.Controls.TextBlock>().Any(text => text.Text == verb));
 
-    private static void Enter(UIElement row) =>
-        row.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, 0) { RoutedEvent = Mouse.MouseEnterEvent });
-
-    private static void Leave(UIElement row) =>
-        row.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, 0) { RoutedEvent = Mouse.MouseLeaveEvent });
-
-    private static void Click(ButtonBase? button) =>
-        button?.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+    private static bool PairShown(TerminalPanel panel, string verb) => Pair(panel, verb) is not null;
 }

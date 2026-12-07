@@ -924,7 +924,7 @@ public class SharedCaseTests
         {
             var described = SessionsDescribed(row);
 
-            foreach (var part in new[] { "saved", "groups", "toOpen" })
+            foreach (var part in new[] { "saved", "groups", "toOpen" }.Where(part => row.TryGetProperty(part, out _)))
             {
                 Assert.True(
                     JsonNode.DeepEquals(JsonNode.Parse(row.GetProperty(part).GetRawText()), described[part]),
@@ -974,10 +974,12 @@ public class SharedCaseTests
         }
 
         var environment = row.GetProperty("environment").GetString()!;
+        var pinned = row.TryGetProperty("pinned", out var office) ? office.GetString() : null;
+        IReadOnlyList<string> bound = row.TryGetProperty("bound", out var folders) ? Strings(folders) : [];
         return new JsonObject
         {
             ["saved"] = JsonNode.Parse(sessions.ToJson()),
-            ["groups"] = new JsonArray([.. sessions.Groups(environment).Select(group => (JsonNode)new JsonObject
+            ["groups"] = new JsonArray([.. sessions.Groups(environment, pinned, bound).Select(group => (JsonNode)new JsonObject
             {
                 ["folder"] = group.Folder,
                 ["name"] = group.Name,
@@ -1085,6 +1087,52 @@ public class SharedCaseTests
     }
 
     [Fact]
+    public void Every_row_has_the_same_sign_and_time()
+    {
+        var cases = SpecCases.Json("terminal-window");
+        static SessionRow RowOf(JsonElement row, long since = 0) =>
+            new("r", "row", Enum.Parse<RowState>(row[0].GetString()!, ignoreCase: true), "", 0) { Asks = row[1].GetBoolean(), Since = since };
+
+        foreach (var row in cases.GetProperty("signs").EnumerateArray())
+        {
+            Assert.True(SessionRows.Sign(RowOf(row))?.ToString() == row[2].GetString(), row.GetRawText());
+        }
+
+        foreach (var row in cases.GetProperty("times").EnumerateArray())
+        {
+            var time = SessionRows.Time(RowOf(row, row[2].GetInt64()), row[3].GetInt64());
+            Assert.True(
+                (time is null ? null : Camel(time.Value.Unit)) == row[4].GetString() && (time?.Count ?? 0) == row[5].GetInt32(),
+                $"{row.GetRawText()} gave {time}");
+        }
+    }
+
+    [Fact]
+    public void Every_keys_line_of_the_sessions_has_the_same_pairs()
+    {
+        var cases = SpecCases.Json("terminal-window");
+        static JsonArray Pairs(IEnumerable<SessionKey> keys) => new([.. keys.Select(key => (JsonNode)new JsonArray(
+            key.Action.ToString(),
+            key.Pair.Holds ? null : key.Pair.Key.Replace("Ctrl+", "", StringComparison.Ordinal),
+            key.Pair.Tone.ToString()))]);
+
+        foreach (var row in cases.GetProperty("keys").EnumerateArray())
+        {
+            var keys = SessionKeys.For(
+                Enum.Parse<ListMode>(row.GetProperty("mode").GetString()!, ignoreCase: true),
+                row.GetProperty("hasSession").GetBoolean(),
+                row.GetProperty("folded").GetBoolean());
+            Assert.True(JsonNode.DeepEquals(JsonNode.Parse(row.GetProperty("pairs").GetRawText()), Pairs(keys)), $"{row.GetRawText()} gave {Pairs(keys).ToJsonString()}");
+        }
+
+        foreach (var row in cases.GetProperty("inputKeys").EnumerateArray())
+        {
+            var keys = SessionKeys.Input(Enum.Parse<SessionKind>(row.GetProperty("kind").GetString()!, ignoreCase: true));
+            Assert.True(JsonNode.DeepEquals(JsonNode.Parse(row.GetProperty("pairs").GetRawText()), Pairs(keys)), $"{row.GetRawText()} gave {Pairs(keys).ToJsonString()}");
+        }
+    }
+
+    [Fact]
     public void Every_terminal_window_chooses_the_same()
     {
         var cases = SpecCases.Json("terminal-window");
@@ -1144,12 +1192,21 @@ public class SharedCaseTests
         var window = TerminalWindowModel.Opened(sessions, Strings(row.GetProperty("environments")));
         var steps = new JsonArray();
 
-        void Note() => steps.Add(new JsonObject
+        void Note()
         {
-            ["environment"] = window.Environment,
-            ["session"] = window.Session(sessions)?.Id,
-            ["view"] = Camel(window.View(sessions)),
-        });
+            var step = new JsonObject
+            {
+                ["environment"] = window.Environment,
+                ["session"] = window.Session(sessions)?.Id,
+                ["view"] = Camel(window.View(sessions)),
+            };
+            if (window.ListFolded)
+            {
+                step["folded"] = true;
+            }
+
+            steps.Add(step);
+        }
 
         Note();
         foreach (var action in row.GetProperty("actions").EnumerateArray())
@@ -1165,6 +1222,9 @@ public class SharedCaseTests
                     break;
                 case "next":
                     window = window.ToNeighbour(int.Parse(what, System.Globalization.CultureInfo.InvariantCulture), sessions);
+                    break;
+                case "fold":
+                    window = window.ToggledList();
                     break;
                 default:
                     sessions = sessions.Close(what);

@@ -126,7 +126,18 @@ sealed class KeysLine : DockPanel
         };
 
         // The hold ends when the mouse goes up, on the pair or beside it: the capture keeps it here.
-        pair.MouseLeftButtonUp += (_, _) => pair.ReleaseMouseCapture();
+        // A window that could not take the mouse ends the hold on the pair itself.
+        pair.MouseLeftButtonUp += (_, _) =>
+        {
+            if (pair.IsMouseCaptured)
+            {
+                pair.ReleaseMouseCapture();
+            }
+            else
+            {
+                action.Release?.Invoke();
+            }
+        };
         pair.LostMouseCapture += (_, _) => action.Release?.Invoke();
     }
 }
