@@ -17,7 +17,10 @@ the tool.
 3. **Check what each number proves.** A number goes into the message only if you checked that it
    supports the claim next to it. A small or biased sample is not evidence; say what it cannot show,
    or leave it out. A claim you have to take back tomorrow costs more trust than a missing number.
-4. **Check facts that others will check.** How a program works, who said what, what a document
+4. **Write for someone who was not in the work.** The colleague did not see the code, the calls or
+   the thread with the agent. Your words for statuses, steps and fields mean nothing to them. Say
+   what a person sees or does, in a full sentence, with "before" and "now" for a change.
+5. **Check facts that others will check.** How a program works, who said what, what a document
    says. If you are not sure, ask the person who knows before you write it as a fact.
 
 ## The request and the answer
