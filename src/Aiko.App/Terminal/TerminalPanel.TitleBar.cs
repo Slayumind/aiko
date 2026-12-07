@@ -111,8 +111,8 @@ sealed partial class TerminalPanel
         // One weight for every tab: the chosen one differs by colour and its background only, so
         // a tab keeps its width when it is chosen. The name and its number are runs of one text,
         // so they stand on one baseline.
-        // The name is quiet and its limit muted beside it, so the number reads first (mock-dash).
-        var name = Text(TitleTabs.Label(tab.Name, _form), "TextBody", lit ? "Ink" : "QuietText", FontWeights.Medium);
+        // The name is muted, as its limit beside it: one hover step (D-540) brings it to ink.
+        var name = Text(TitleTabs.Label(tab.Name, _form), "TextBody", lit ? "Ink" : "Muted", FontWeights.Medium);
         if (lit)
         {
             // The chosen environment near the end of its limit: its name turns quiet violet (D-537).
