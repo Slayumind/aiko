@@ -1,0 +1,114 @@
+using System.Text.Json;
+using Aiko.Core.Series;
+
+namespace Aiko.Core.Tests;
+
+/// The settings in the language of the series (D-558): the chibi that changes its face, by the
+/// rows of spec/cases/face-shuffle, and the pairs of the pages and their keys line.
+public class SettingsSeriesTests
+{
+    private static JsonElement Cases => SpecCases.Json("face-shuffle");
+
+    [Fact]
+    public void The_faces_are_the_six_of_the_cases()
+    {
+        var faces = Cases.GetProperty("faces").EnumerateArray().Select(f => Enum.Parse<AikoFace>(f.GetString()!));
+        Assert.Equal(faces, FaceShuffle.Faces);
+        Assert.Equal(Cases.GetProperty("fadeMs").GetInt32(), (int)FaceShuffle.Fade.TotalMilliseconds);
+    }
+
+    [Fact]
+    public void Every_roll_picks_the_face_of_the_cases()
+    {
+        foreach (var row in Cases.GetProperty("next").EnumerateArray())
+        {
+            var now = Enum.Parse<AikoFace>(row[0].GetString()!);
+            var next = FaceShuffle.Next(now, row[1].GetDouble());
+            Assert.True(next.ToString() == row[2].GetString(), row.GetRawText());
+        }
+    }
+
+    [Fact]
+    public void The_face_always_changes()
+    {
+        foreach (var face in FaceShuffle.Faces)
+        {
+            for (var roll = 0.0; roll <= 1; roll += 0.05)
+            {
+                Assert.NotEqual(face, FaceShuffle.Next(face, roll));
+            }
+        }
+    }
+
+    [Fact]
+    public void Every_roll_waits_the_seconds_of_the_cases()
+    {
+        foreach (var row in Cases.GetProperty("wait").EnumerateArray())
+        {
+            Assert.True(FaceShuffle.Wait(row[0].GetDouble()).TotalSeconds == row[1].GetDouble(), row.GetRawText());
+        }
+    }
+
+    [Fact]
+    public void The_keys_line_closes_the_settings_or_answers_the_question()
+    {
+        var closed = Assert.Single(SettingsKeys.Line(null));
+        Assert.Equal("Esc", closed.Key);
+        Assert.Equal(KeyTone.Normal, closed.Tone);
+
+        var asking = SettingsKeys.Line(Strings.SettingsKeyStartOver);
+        Assert.Equal(2, asking.Count);
+        Assert.True(asking[0].Holds);
+        Assert.Equal(KeyTone.Danger, asking[0].Tone);
+        Assert.Equal(Strings.SettingsKeyStartOver, asking[0].Verb);
+        Assert.Equal(KeyPairs.Cancel, asking[1]);
+    }
+
+    [Fact]
+    public void Everything_that_deletes_or_resets_is_red()
+    {
+        KeyPair[] red =
+        [
+            SettingsKeys.StartOver, SettingsKeys.RemoveAiko, SettingsKeys.RemoveEnvironment, SettingsKeys.Unbind,
+            SettingsKeys.EraseMemory, SettingsKeys.Model(downloading: false, ready: true), SettingsKeys.OpenAiKey(stored: true),
+        ];
+        Assert.All(red, pair => Assert.Equal(KeyTone.Danger, pair.Tone));
+
+        KeyPair[] plain =
+        [
+            SettingsKeys.Quit, SettingsKeys.CopyDiagnostics, SettingsKeys.AddFolder, SettingsKeys.AddFact,
+            SettingsKeys.Model(downloading: true, ready: false), SettingsKeys.Model(downloading: false, ready: false),
+            SettingsKeys.OpenAiKey(stored: false),
+        ];
+        Assert.All(plain, pair => Assert.NotEqual(KeyTone.Danger, pair.Tone));
+    }
+
+    [Theory]
+    [InlineData(UpdateAction.Check, KeyTone.Normal)]
+    [InlineData(UpdateAction.Install, KeyTone.Ready)]
+    [InlineData(UpdateAction.Restart, KeyTone.Ready)]
+    [InlineData(UpdateAction.OpenDownloadPage, KeyTone.Normal)]
+    public void The_update_key_is_the_next_step(UpdateAction action, KeyTone tone)
+    {
+        var pair = SettingsKeys.Update(action, "9.9.9");
+        Assert.NotNull(pair);
+        Assert.Equal("U", pair.Key);
+        Assert.Equal(tone, pair.Tone);
+    }
+
+    [Fact]
+    public void A_busy_update_line_has_no_key() => Assert.Null(SettingsKeys.Update(UpdateAction.None, "9.9.9"));
+
+    [Fact]
+    public void Restore_and_reset_stay_closed_until_they_can_work()
+    {
+        Assert.Equal(KeyTone.Closed, SettingsKeys.Restore(picked: false).Tone);
+        Assert.Equal(KeyTone.Normal, SettingsKeys.Restore(picked: true).Tone);
+        Assert.Equal(KeyTone.Closed, SettingsKeys.ResetId(sending: false).Tone);
+        Assert.Equal(KeyTone.Normal, SettingsKeys.ResetId(sending: true).Tone);
+    }
+
+    [Fact]
+    public void A_caption_starts_with_a_capital() =>
+        Assert.Equal("Start over", SettingsKeys.Caption("start over"));
+}

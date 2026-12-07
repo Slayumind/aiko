@@ -320,7 +320,7 @@ public enum Strings {
         "StatsStateUnset": ("not chosen", "не выбрано"),
         "SectionWhereAikoIsOn": ("where Aiko is on", "где Aiko включена"),
         "AikoOnNote": ("Her character, her skills and her memory come together. Works in new sessions; open sessions finish the way they started.", "Характер, навыки и память включаются вместе. Действует в новых сессиях; открытые доработают как были."),
-        "AikoOnWhat": ("Where Aiko is on, she reads each message you send to keep her memory fresh, and adds one line to that environment's settings.json: a permission for her two memory tools. Turning her off does not erase the memory.", "Там, где Aiko включена, она читает каждое твоё сообщение, чтобы память не устаревала, и добавляет в settings.json этой среды одну строку: разрешение на два своих инструмента памяти. Выключение память не стирает."),
+        "AikoOnWhat": ("The memory updates right in your sessions: Aiko reads your messages in your own Claude Code account, so it takes a little of your limit. In this environment's settings.json she adds one line: a permission for her two memory tools. Turning her off does not erase the memory.", "Память обновляется прямо в твоих сессиях: Aiko читает твои сообщения в твоём же аккаунте Claude Code, поэтому на это уходит немного лимита. В settings.json этой среды она добавляет одну строку — разрешение на два своих инструмента памяти. Выключение память не стирает."),
         "SkillsWhere": ("Skills work in the environments where Aiko is on.", "Навыки работают в тех средах, где Aiko включена."),
         "PersonaOwnStyle": ("While the personality is on, your style {0} doesn't work. Turn it off and it comes back.", "Пока личность включена, твой стиль {0} не работает. Выключишь — вернётся."),
         "SectionTemperament": ("temperament", "темперамент"),
@@ -768,6 +768,43 @@ public enum Strings {
         "SignBlocked": ("blocked", "заблокирована"),
         "SignOpen": ("open", "открыто"),
         "SignDone": ("done", "сделано"),
+        "SettingsKeysClose": ("close settings", "закрыть настройки"),
+        "SettingsKeyCheckUpdates": ("check for updates", "проверить обновления"),
+        "SettingsKeyInstall": ("install {0}", "установить {0}"),
+        "SettingsKeyRestartAiko": ("restart Aiko", "перезапустить Aiko"),
+        "SettingsKeyDownloadPage": ("open download page", "открыть страницу загрузки"),
+        "SettingsKeyCheckAccess": ("check access", "проверить доступ"),
+        "SettingsKeySetUpAccess": ("set it up", "настроить"),
+        "SettingsKeyCopy": ("copy", "скопировать"),
+        "SettingsKeyStartOver": ("start over", "начать заново"),
+        "SettingsKeyRemoveAiko": ("remove Aiko", "удалить Aiko"),
+        "SettingsKeyQuit": ("quit Aiko", "выйти из Aiko"),
+        "SettingsKeySignIn": ("sign in", "войти"),
+        "SettingsKeySignInAgain": ("sign in again", "войти заново"),
+        "SettingsKeyAddFolder": ("add", "добавить"),
+        "SettingsKeyUnbind": ("unbind", "убрать"),
+        "SettingsKeyRemoveBinding": ("remove binding", "убрать привязку"),
+        "SettingsKeySetUpCommands": ("set up environments", "настроить среды"),
+        "SettingsKeyRename": ("rename to {0}", "переименовать в {0}"),
+        "SettingsKeyRestore": ("restore from copy", "восстановить из копии"),
+        "SettingsKeyRemoveEnvironment": ("remove environment", "удалить среду"),
+        "SettingsKeyDownloadModel": ("download", "скачать"),
+        "SettingsKeyStopModel": ("stop", "остановить"),
+        "SettingsKeyRemoveModel": ("remove model", "удалить модель"),
+        "SettingsKeySaveKey": ("save key", "сохранить ключ"),
+        "SettingsKeyRemoveKey": ("remove key", "удалить ключ"),
+        "SettingsKeyAddFact": ("add a fact", "добавить факт"),
+        "SettingsKeyOpenFile": ("open file", "открыть файл"),
+        "SettingsKeyErase": ("erase", "стереть"),
+        "SettingsKeyEraseMemory": ("erase memory", "стереть память"),
+        "SettingsKeyResetId": ("reset ID", "сбросить ID"),
+        "SettingsKeyOpenPrivacy": ("open PRIVACY.md", "открыть PRIVACY.md"),
+        "SettingsUnbindAsk": ("{0} no longer opens in {1}: Claude Code there starts in the environment that takes every other folder.", "Папка {0} больше не будет открываться в {1}: в ней запустится среда, куда идут все остальные папки."),
+        "SettingsModelAsk": ("The model leaves this computer, {0} MB. To dictate on the computer, it has to download again.", "Модель уйдёт с этого компьютера, {0} МБ. Чтобы диктовать на компьютере, её придётся скачать снова."),
+        "SettingsKeyAsk": ("The key leaves the Windows Credential Manager. To recognise through OpenAI, you will enter it again.", "Ключ уйдёт из Диспетчера учётных данных Windows. Чтобы распознавать через OpenAI, его нужно будет ввести снова."),
+        "SectionCharacter": ("character · temperament", "характер · темперамент"),
+        "SectionRemembers": ("what she remembers about you · {0} of {1}", "что она о тебе помнит · {0} из {1}"),
+        "SectionCanDo": ("what she can do · skills · {0}", "что она умеет · навыки · {0}"),
     ]
 
     /// Uicons by Flaticon
@@ -1610,7 +1647,7 @@ public enum Strings {
     /// Her character, her skills and her memory come together. Works in new sessions; open sessi...
     public static var aikoOnNote: String { Strings.get("AikoOnNote") }
 
-    /// Where Aiko is on, she reads each message you send to keep her memory fresh, and adds one ...
+    /// The memory updates right in your sessions: Aiko reads your messages in your own Claude Co...
     public static var aikoOnWhat: String { Strings.get("AikoOnWhat") }
 
     /// Skills work in the environments where Aiko is on.
@@ -2953,4 +2990,115 @@ public enum Strings {
 
     /// done
     public static var signDone: String { Strings.get("SignDone") }
+
+    /// close settings
+    public static var settingsKeysClose: String { Strings.get("SettingsKeysClose") }
+
+    /// check for updates
+    public static var settingsKeyCheckUpdates: String { Strings.get("SettingsKeyCheckUpdates") }
+
+    /// install {0}
+    public static var settingsKeyInstall: String { Strings.get("SettingsKeyInstall") }
+
+    /// restart Aiko
+    public static var settingsKeyRestartAiko: String { Strings.get("SettingsKeyRestartAiko") }
+
+    /// open download page
+    public static var settingsKeyDownloadPage: String { Strings.get("SettingsKeyDownloadPage") }
+
+    /// check access
+    public static var settingsKeyCheckAccess: String { Strings.get("SettingsKeyCheckAccess") }
+
+    /// set it up
+    public static var settingsKeySetUpAccess: String { Strings.get("SettingsKeySetUpAccess") }
+
+    /// copy
+    public static var settingsKeyCopy: String { Strings.get("SettingsKeyCopy") }
+
+    /// start over
+    public static var settingsKeyStartOver: String { Strings.get("SettingsKeyStartOver") }
+
+    /// remove Aiko
+    public static var settingsKeyRemoveAiko: String { Strings.get("SettingsKeyRemoveAiko") }
+
+    /// quit Aiko
+    public static var settingsKeyQuit: String { Strings.get("SettingsKeyQuit") }
+
+    /// sign in
+    public static var settingsKeySignIn: String { Strings.get("SettingsKeySignIn") }
+
+    /// sign in again
+    public static var settingsKeySignInAgain: String { Strings.get("SettingsKeySignInAgain") }
+
+    /// add
+    public static var settingsKeyAddFolder: String { Strings.get("SettingsKeyAddFolder") }
+
+    /// unbind
+    public static var settingsKeyUnbind: String { Strings.get("SettingsKeyUnbind") }
+
+    /// remove binding
+    public static var settingsKeyRemoveBinding: String { Strings.get("SettingsKeyRemoveBinding") }
+
+    /// set up environments
+    public static var settingsKeySetUpCommands: String { Strings.get("SettingsKeySetUpCommands") }
+
+    /// rename to {0}
+    public static var settingsKeyRename: String { Strings.get("SettingsKeyRename") }
+
+    /// restore from copy
+    public static var settingsKeyRestore: String { Strings.get("SettingsKeyRestore") }
+
+    /// remove environment
+    public static var settingsKeyRemoveEnvironment: String { Strings.get("SettingsKeyRemoveEnvironment") }
+
+    /// download
+    public static var settingsKeyDownloadModel: String { Strings.get("SettingsKeyDownloadModel") }
+
+    /// stop
+    public static var settingsKeyStopModel: String { Strings.get("SettingsKeyStopModel") }
+
+    /// remove model
+    public static var settingsKeyRemoveModel: String { Strings.get("SettingsKeyRemoveModel") }
+
+    /// save key
+    public static var settingsKeySaveKey: String { Strings.get("SettingsKeySaveKey") }
+
+    /// remove key
+    public static var settingsKeyRemoveKey: String { Strings.get("SettingsKeyRemoveKey") }
+
+    /// add a fact
+    public static var settingsKeyAddFact: String { Strings.get("SettingsKeyAddFact") }
+
+    /// open file
+    public static var settingsKeyOpenFile: String { Strings.get("SettingsKeyOpenFile") }
+
+    /// erase
+    public static var settingsKeyErase: String { Strings.get("SettingsKeyErase") }
+
+    /// erase memory
+    public static var settingsKeyEraseMemory: String { Strings.get("SettingsKeyEraseMemory") }
+
+    /// reset ID
+    public static var settingsKeyResetId: String { Strings.get("SettingsKeyResetId") }
+
+    /// open PRIVACY.md
+    public static var settingsKeyOpenPrivacy: String { Strings.get("SettingsKeyOpenPrivacy") }
+
+    /// {0} no longer opens in {1}: Claude Code there starts in the environment that takes every ...
+    public static var settingsUnbindAsk: String { Strings.get("SettingsUnbindAsk") }
+
+    /// The model leaves this computer, {0} MB. To dictate on the computer, it has to download ag...
+    public static var settingsModelAsk: String { Strings.get("SettingsModelAsk") }
+
+    /// The key leaves the Windows Credential Manager. To recognise through OpenAI, you will ente...
+    public static var settingsKeyAsk: String { Strings.get("SettingsKeyAsk") }
+
+    /// character · temperament
+    public static var sectionCharacter: String { Strings.get("SectionCharacter") }
+
+    /// what she remembers about you · {0} of {1}
+    public static var sectionRemembers: String { Strings.get("SectionRemembers") }
+
+    /// what she can do · skills · {0}
+    public static var sectionCanDo: String { Strings.get("SectionCanDo") }
 }
