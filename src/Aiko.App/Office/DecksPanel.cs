@@ -6,9 +6,10 @@ using Aiko.Core.Office;
 
 namespace Aiko.App;
 
-/// The panel at the right of the register of decks and of a deck (D-554, DESIGN «Экран — картинка и
-/// панель справа»): only what is selected. Without a selection there is no panel (D-572). The words
-/// are the words of the mockup.
+/// The panel at the right of the register of decks (D-554, DESIGN «Экран — картинка и панель
+/// справа»): only the selected deck. Without a selection there is no panel (D-572); a card or a
+/// release of a deck stands in the panel as itself (OfficeDocumentPage, D-579). The words are the
+/// words of the mockup.
 sealed class DecksPanel(PlanLook look)
 {
     /// The inside of the panel of the series, as on the mockups: 16 at the sides, 18 above and below.
@@ -18,14 +19,6 @@ sealed class DecksPanel(PlanLook look)
     /// The selected deck of the register, or null without one.
     public FrameworkElement? Register(DecksRegister register, DeckId? picked) =>
         register.Find(picked) is { } line ? Stack(Deck(line)) : null;
-
-    /// The selected release or card of a deck, or null without one.
-    public FrameworkElement? Deck(DeckBoard board, DeckPick? pick) => pick?.Kind switch
-    {
-        DeckPickKind.Card when board.Find(pick.Number) is { } card => Stack(Card(board, card)),
-        DeckPickKind.Release when board.Releases.Concat(board.Shipped).FirstOrDefault(r => r.Number == pick.Number) is { } release => Stack(Release(board, release)),
-        _ => null,
-    };
 
     private static StackPanel Stack(IEnumerable<FrameworkElement> parts)
     {
@@ -70,40 +63,6 @@ sealed class DecksPanel(PlanLook look)
         }
     }
 
-    /// A release or a goal of the deck: «Aiko · релиз · декабрь», its name, the criteria and its
-    /// cards by status.
-    private IEnumerable<FrameworkElement> Release(DeckBoard board, OfficeRelease release)
-    {
-        var kind = board.Area ? Strings.PlanGoal : Strings.PlanRelease;
-        yield return Group(board.Deck.Code, board.Deck.Name + " · " + kind + " · " + PlanLook.MonthWord(release.Month));
-        yield return Title(release.Name);
-        yield return PlanLook.Pair(Strings.PlanCriteria, PlanLook.CountOf(release.Criteria.Count(c => c.Done), release.Criteria.Count));
-        foreach (var column in board.Columns)
-        {
-            var cards = column.Groups.Where(g => g.Release?.Number == release.Number).Sum(g => g.Cards.Count)
-                + column.Shipped.Where(s => s.Release.Number == release.Number).Sum(s => s.Cards);
-            yield return PlanLook.Pair(OfficeLook.ColumnName(column.Status), Number(cards));
-        }
-    }
-
-    /// A card: «Aiko · <release>», its title and its checklist.
-    private IEnumerable<FrameworkElement> Card(DeckBoard board, DeckCard card)
-    {
-        var release = board.Releases.Concat(board.Shipped).FirstOrDefault(r => r.Number == card.Group)?.Name;
-        yield return Group(board.Deck.Code, release is null ? board.Deck.Name : board.Deck.Name + " · " + release);
-        yield return Title(card.Card.Title);
-        var items = Checklist.Items(card.Card.Description);
-        if (items.Count == 0)
-        {
-            yield return PlanLook.Small(Strings.PlanNoChecklist, "Muted");
-        }
-
-        foreach (var item in items)
-        {
-            yield return PlanLook.Item(item.Done, item.Text);
-        }
-    }
-
     /// The first sentence of the description of a deck and its cards by status.
     private static IEnumerable<FrameworkElement> About(OfficeDeck deck, int backlog, int todo, int done)
     {
@@ -129,7 +88,7 @@ sealed class DecksPanel(PlanLook look)
         return line;
     }
 
-    /// The head of a selected deck, release or card: the icon of its deck and quiet words.
+    /// The head of the selected deck: its icon and quiet words.
     private FrameworkElement Group(string deck, string words)
     {
         var row = new DockPanel();
@@ -140,14 +99,6 @@ sealed class DecksPanel(PlanLook look)
         text.TextTrimming = TextTrimming.CharacterEllipsis;
         row.Children.Add(text);
         return row;
-    }
-
-    private static TextBlock Title(string title)
-    {
-        var text = PlanLook.Small(title, "Ink");
-        text.TextWrapping = TextWrapping.Wrap;
-        text.Margin = new Thickness(0, 6, 0, 4);
-        return text;
     }
 
     private static TextBlock Afterword(string words)

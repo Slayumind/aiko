@@ -4916,13 +4916,6 @@
     ]
   ],
   [
-    "OfficeCardCloseTip",
-    [
-      "Close · {key:back}",
-      "Закрыть · {key:back}"
-    ]
-  ],
-  [
     "OfficeCardDeleteTitle",
     [
       "Delete this card?",
@@ -5207,34 +5200,6 @@
     [
       "Cards",
       "Карточки"
-    ]
-  ],
-  [
-    "PlanNoChecklist",
-    [
-      "The card has no checklist.",
-      "У карточки нет чек-листа."
-    ]
-  ],
-  [
-    "PlanRelease",
-    [
-      "release",
-      "релиз"
-    ]
-  ],
-  [
-    "PlanGoal",
-    [
-      "goal",
-      "цель"
-    ]
-  ],
-  [
-    "PlanInWeek",
-    [
-      "In the week's plan · {0}",
-      "В плане на неделю · {0}"
     ]
   ],
   [
@@ -6253,13 +6218,6 @@
     ]
   ],
   [
-    "DashShippedOn",
-    [
-      "shipped {0}",
-      "выпущен {0}"
-    ]
-  ],
-  [
     "DashDeckWeek",
     [
       "{0} in 7 days",
@@ -6544,20 +6502,6 @@
     [
       "Status",
       "Статус"
-    ]
-  ],
-  [
-    "SearchReleaseHead",
-    [
-      "{0} · release · {1}",
-      "{0} · релиз · {1}"
-    ]
-  ],
-  [
-    "SearchGoalHead",
-    [
-      "{0} · goal · {1}",
-      "{0} · цель · {1}"
     ]
   ],
   [

@@ -37,9 +37,10 @@ sealed class SearchPanel(SearchLook look, IReadOnlyList<OfficeStore> stores)
             null => found.Groups.Count == 0 ? [] : Summary(found, both),
             SearchGroup.Archive => Archived(item, strip),
             SearchGroup.Cards when returned?.Key == item.Key => Returned(returned),
-            SearchGroup.Cards => Card(item),
-            SearchGroup.Releases => Release(item),
-            _ => Conversation(item, conversation),
+            SearchGroup.Conversations => Conversation(item, conversation),
+
+            // A card or a release stands in the panel as itself (OfficeDocumentPage, D-579).
+            _ => [],
         };
         foreach (var part in parts)
         {
@@ -140,52 +141,6 @@ sealed class SearchPanel(SearchLook look, IReadOnlyList<OfficeStore> stores)
             yield return PlanLook.Label(string.Format(CultureInfo.CurrentCulture, Strings.SearchLastComment, SearchLook.Day(last.At)));
             yield return Prose(last.Body);
         }
-    }
-
-    /// A card: its deck and release, its title, its status and its checklist.
-    private IEnumerable<FrameworkElement> Card(SearchItem item)
-    {
-        var office = Store(item.Key.Environment)?.Office;
-        if (office?.FindCard(item.Key.Number) is not { } card)
-        {
-            yield break;
-        }
-
-        var release = card.Release is { } number ? office.FindRelease(number)?.Name : null;
-        var deck = look.DeckName(card.Deck);
-        yield return Group(card.Deck, release is null ? deck : deck + " · " + release);
-        yield return Title(card.Title);
-        yield return Pair(Strings.SearchStatus, SearchLook.StatusWord(card.Status));
-        foreach (var part in Checklist(card))
-        {
-            yield return part;
-        }
-    }
-
-    /// A release or a goal: «Small Projects · релиз · декабрь», its name and goal, its criteria and
-    /// cards.
-    private IEnumerable<FrameworkElement> Release(SearchItem item)
-    {
-        var office = Store(item.Key.Environment)?.Office;
-        if (office?.FindRelease(item.Key.Number) is not { } release)
-        {
-            yield break;
-        }
-
-        var goal = office.FindDeck(release.Deck)?.Kind == DeckKind.Area;
-        var head = string.Format(CultureInfo.CurrentCulture, goal ? Strings.SearchGoalHead : Strings.SearchReleaseHead, look.DeckName(release.Deck), SearchLook.MonthWord(item.Month));
-        yield return Group(release.Deck, head);
-        yield return Title(release.Name);
-        if (release.Goal.Length > 0)
-        {
-            var words = Prose(release.Goal);
-            words.Margin = new Thickness(0, 0, 0, 6);
-            yield return words;
-        }
-
-        var (done, all) = OfficeReleases.Progress(office, release.Number);
-        yield return Pair(Strings.PlanCriteria, PlanLook.CountOf(release.Criteria.Count(c => c.Done), release.Criteria.Count));
-        yield return Pair(Strings.PlanCards, PlanLook.CountOf(done, all));
     }
 
     /// A conversation: «Work · kodiaks · разговор», its name, when it was used last, the state of

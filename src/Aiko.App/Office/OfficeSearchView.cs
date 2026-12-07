@@ -167,16 +167,25 @@ sealed class OfficeSearchView : OfficeView
             }
         };
         _split.Stage = stage;
-        _split.Panel = new SearchPanel(_look, Scene.Stores).Show(_found, Picked(), _pick is null ? null : Conversation(_pick), _returned, _strip, Scene.Stores.Count > 1);
-        // A question keeps its own line; the panel pair joins every other one.
-        KeyAction Act(KeyPair pair) => new(pair, KeyRun(pair), pair.Holds ? () => _strip?.Release() : null);
-        var pairs = SearchMoves.Keys(_pick, Asking, SessionRuns);
-        _keys.Show(Asking ? [.. pairs.Select(Act)] : _split.Keys(pairs, Act));
+        _split.Panel = (_returned is null ? PanelPage() : null) ?? new SearchPanel(_look, Scene.Stores).Show(_found, Picked(), _pick is null ? null : Conversation(_pick), _returned, _strip, Scene.Stores.Count > 1);
+        DrawKeys();
         if (_pickedRow is { } row)
         {
             row.Loaded += (_, _) => row.BringIntoView();
         }
     }
+
+    /// The search keeps its own keys line also with a card or a release in the panel: letters type
+    /// the query here, so the letters of the card do not act (D-579). A question keeps its own
+    /// line; the panel pair joins every other one.
+    protected override void DrawKeys()
+    {
+        KeyAction Act(KeyPair pair) => new(pair, KeyRun(pair), pair.Holds ? () => _strip?.Release() : null);
+        var pairs = SearchMoves.Keys(_pick, Asking, SessionRuns);
+        _keys.Show(Asking ? [.. pairs.Select(Act)] : _split.Keys(pairs, Act));
+    }
+
+    protected override void ClearSelection() => Select(null);
 
     /// «[все] 4  разговоры 1  релизы 1 …» with a hairline from edge to edge under it.
     private FrameworkElement FilterRow()
@@ -325,8 +334,8 @@ sealed class OfficeSearchView : OfficeView
         Draw();
     }
 
-    /// Enter: a conversation goes on in its environment; a card or a release opens its window. A
-    /// card of the archive has no window: the panel is all of it.
+    /// Enter: a conversation goes on in its environment; a card or a release opens on its deck
+    /// (D-579). A card of the archive has its panel only.
     private void Open()
     {
         if (_pick is not { } key)
@@ -351,8 +360,8 @@ sealed class OfficeSearchView : OfficeView
 
     /// R: the card goes back to the column it stood in before the archive (D-555), and stays
     /// selected in the cards. A card that is in the Office already (a move that stopped halfway
-    /// left it in both files) only leaves the archive, so its window opens: the person sees where
-    /// it is.
+    /// left it in both files) only leaves the archive, so it opens on its deck: the person sees
+    /// where it is.
     private void Restore()
     {
         if (!SearchMoves.Archived(_pick) || _pick is not { } key)

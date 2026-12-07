@@ -81,7 +81,8 @@ sealed class OfficeReleasePage : OfficeDocumentPage
 
     private bool Area => Store.Office.FindDeck(_release?.Deck ?? _deck ?? "")?.Kind == DeckKind.Area;
 
-    public override string WindowTitle => _release?.Name ?? (Area ? Strings.OfficeNewGoal : Strings.OfficeNewRelease);
+    /// A new release shows null until it is made, then its number.
+    public override bool Shows(OfficeStore store, int? number) => store == Store && number == _release?.Number;
 
     /// Draws the page again from the store. A field the person types in keeps its text.
     public override void Refresh()

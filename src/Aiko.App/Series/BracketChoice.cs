@@ -8,11 +8,12 @@ namespace Aiko.App;
 /// A choice written as text (DESIGN, «Выбранное — в квадратных скобках»): «[день] месяц». The
 /// chosen word is ink in brackets; the others are muted, grow brighter under the mouse and are
 /// picked by a click. No underline, no ground. The scale switch at the right of a picture's head
-/// line, the date of a card, a deck in a panel.
+/// line, the date of a card, a deck in a panel. Where it has less room than its words, as in the
+/// panel of a card (D-579), the words go on the next line, flush with the first.
 ///
 ///     var scale = new BracketChoice([dayWord, monthWord], chosen: 0);
 ///     scale.Picked += index => ShowScale(index);
-sealed class BracketChoice : StackPanel
+sealed class BracketChoice : WrapPanel
 {
     /// The room between two words: a space of the mono type.
     public const double WordGap = 8;
@@ -48,9 +49,9 @@ sealed class BracketChoice : StackPanel
         for (var at = 0; at < Words.Count; at++)
         {
             var word = Word(at, at == chosen);
-            if (at > 0)
+            if (at < Words.Count - 1)
             {
-                word.Margin = new Thickness(WordGap, 0, 0, 0);
+                word.Margin = new Thickness(0, 0, WordGap, 0);
             }
 
             Children.Add(word);

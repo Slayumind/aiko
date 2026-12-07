@@ -53,7 +53,7 @@ sealed partial class OfficeDeckView : OfficeView
     private bool _redrawAfterDrag;
     private bool _opened;
 
-    public OfficeDeckView(OfficeScene scene, string deck, int? release)
+    public OfficeDeckView(OfficeScene scene, string deck, int? release, int? card = null)
         : base(scene)
     {
         _split = new StageSplit(Pane.Deck, scene.Panes);
@@ -83,9 +83,9 @@ sealed partial class OfficeDeckView : OfficeView
         };
         _root.Unloaded += (_, _) => Scene.PreviewKeyDown -= OnKey;
 
-        // Opened from the terminal on a release (D-497): the release is selected and its group comes
-        // into view.
-        _pick = release is { } number ? DeckPick.OfRelease(number) : TryPick is { } door ? Door(door) : null;
+        // Opened on a card or a release (D-497, D-579): it is selected, in the panel, and the group
+        // of a release comes into view.
+        _pick = card is { } picked ? DeckPick.OfCard(picked) : release is { } number ? DeckPick.OfRelease(number) : TryPick is { } door ? Door(door) : null;
         if (TryEdit)
         {
             Edit();
@@ -148,7 +148,7 @@ sealed partial class OfficeDeckView : OfficeView
             // The scroll keeps its offset from one drawing to the next: it leaves the stage drawn before.
             (_scroll.Parent as Panel)?.Children.Remove(_scroll);
             stage.Children.Add(_scroll);
-            _split.Panel = new DecksPanel(_look).Deck(board, _pick);
+            _split.Panel = PanelPage();
         }
 
         stage.MouseLeftButtonUp += (_, e) =>
@@ -160,8 +160,18 @@ sealed partial class OfficeDeckView : OfficeView
             }
         };
         _split.Stage = stage;
-        _keys.Show(_split.Keys(DeckSelection.DeckKeys(_pick is not null, _board?.Area == true, SessionRuns), pair => new KeyAction(pair, KeyRun(pair.Key))));
+        DrawKeys();
         _scroll.ScrollToVerticalOffset(offset);
+    }
+
+    /// The pairs of the card or release in the panel, or the keys of the deck (D-579).
+    protected override void DrawKeys() =>
+        _keys.Show(PageKeys(_split.Panel as OfficeDocumentPage) ?? _split.Keys(DeckSelection.DeckKeys(_pick is not null, _board?.Area == true, SessionRuns), pair => new KeyAction(pair, KeyRun(pair.Key))));
+
+    protected override void ClearSelection()
+    {
+        _pick = null;
+        Draw();
     }
 
     /// «[icon] Aiko  колода · 85 карточек».
@@ -249,7 +259,7 @@ sealed partial class OfficeDeckView : OfficeView
     }
 
     /// The head of a group: the name of its release and «13/28» of its criteria. A click selects the
-    /// release, a double click opens it.
+    /// release; the second click of a double click keeps it selected.
     private FrameworkElement GroupHead(DeckGroup group)
     {
         var area = _board!.Area;
@@ -266,7 +276,6 @@ sealed partial class OfficeDeckView : OfficeView
             if (e.ClickCount == 2)
             {
                 _opened = true;
-                Scene.OpenRelease(Store, release.Number);
             }
         };
         PlanLook.OnClick(head, () => Once(() => Select(DeckPick.OfRelease(release.Number))));
@@ -309,7 +318,6 @@ sealed partial class OfficeDeckView : OfficeView
             if (e.ClickCount == 2)
             {
                 _opened = true;
-                Scene.OpenCard(Store, card.Card.Number);
             }
         };
         _drag.Watch(element, id, column, () => Once(() => Select(DeckPick.OfCard(card.Card.Number))), () => Copy(card));
@@ -385,19 +393,6 @@ sealed partial class OfficeDeckView : OfficeView
         Draw();
     }
 
-    private void OpenSelected()
-    {
-        switch (_pick?.Kind)
-        {
-            case DeckPickKind.Card:
-                Scene.OpenCard(Store, _pick.Number);
-                break;
-            case DeckPickKind.Release:
-                Scene.OpenRelease(Store, _pick.Number);
-                break;
-        }
-    }
-
     /// A card was let go in a column: it takes that status and stays in its group, above the card of
     /// its group it was let go before. Let go where it was, nothing changes.
     private void Dropped(int id, int column, int? beforeId)
@@ -441,7 +436,6 @@ sealed partial class OfficeDeckView : OfficeView
     private Action KeyRun(string key) => InputMap.ActionOf(key, Offered) switch
     {
         InputAction.ToSession => () => EnterSession(),
-        InputAction.Open => OpenSelected,
         InputAction.New => StartAdding,
         InputAction.NewRelease => NewRelease,
         InputAction.Edit => Edit,
@@ -451,15 +445,21 @@ sealed partial class OfficeDeckView : OfficeView
     };
 
     private static readonly InputAction[] Offered =
-        [InputAction.ToSession, InputAction.Open, InputAction.New, InputAction.NewRelease, InputAction.Edit, InputAction.Back, InputAction.NewSession, InputAction.Search];
+        [InputAction.ToSession, InputAction.New, InputAction.NewRelease, InputAction.Edit, InputAction.Back, InputAction.NewSession, InputAction.Search];
 
-    /// Ctrl+Enter goes into the session of the selected, Enter opens it, N types a new card, R opens
-    /// the window of a new release of the deck, E edits the deck, Esc clears the selection or goes
-    /// back to the register.
+    /// The card or release in the panel hears its keys first (D-579). Then Ctrl+Enter goes into the
+    /// session of the selected, N types a new card, R opens a new release of the deck in the panel,
+    /// E edits the deck, Esc clears the selection or goes back to the register.
     private void OnKey(object sender, KeyEventArgs e)
     {
         if (e.Handled || e.OriginalSource is TextBox || _layer.IsOpen)
         {
+            return;
+        }
+
+        if (PageKey(e, _split.Panel as OfficeDocumentPage))
+        {
+            e.Handled = true;
             return;
         }
 
@@ -476,9 +476,6 @@ sealed partial class OfficeDeckView : OfficeView
 
         switch (InputKeys.Of(e, Offered))
         {
-            case InputAction.Open when _pick is not null:
-                OpenSelected();
-                break;
             case InputAction.New:
                 StartAdding();
                 break;

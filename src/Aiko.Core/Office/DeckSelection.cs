@@ -79,14 +79,13 @@ public static class DeckSelection
         KeyPairs.Search,
     ];
 
-    /// The keys line of a deck: Enter open, N new card, R new release (new goal in an area), E edit
+    /// The keys line of a deck: N new card, R new release (new goal in an area), E edit
     /// the deck, Esc clear or back to the decks, Ctrl+Shift+T a new empty session in the folder of the
     /// deck, the key of a new session everywhere (D-565), Ctrl+Shift+K search. A selected card or
     /// release puts Ctrl+Enter to session first.
     public static IReadOnlyList<KeyPair> DeckKeys(bool selected, bool area = false, bool? session = null) =>
     [
         .. KeyPairs.SessionFirst(session),
-        new(InputMap.Key(InputAction.Open), Strings.PlanKeyOpen),
         new(InputMap.Key(InputAction.New), Strings.DeckKeyNewCard),
         new(InputMap.Key(InputAction.NewRelease), area ? Strings.KeysNewGoal : Strings.KeysNewRelease),
         new(InputMap.Key(InputAction.Edit), Strings.DeckKeyEdit),

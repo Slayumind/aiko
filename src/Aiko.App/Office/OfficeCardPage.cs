@@ -63,7 +63,7 @@ sealed class OfficeCardPage : OfficeDocumentPage
     /// The store of the environment the card lives in.
     private OfficeStore Store { get; }
 
-    public override string WindowTitle => _card?.Title ?? "";
+    public override bool Shows(OfficeStore store, int? number) => store == Store && number == _number;
 
     /// Draws the card again from the store. A field the person types in keeps its text.
     public override void Refresh()
@@ -253,7 +253,7 @@ sealed class OfficeCardPage : OfficeDocumentPage
     /// «[сегодня] завтра позже на неделе»: a click on a word puts the card there, a click on the
     /// chosen one takes the date away. A card taken for a day that is not done has «обязательно»
     /// after the days.
-    private StackPanel When(OfficeCard card)
+    private WrapPanel When(OfficeCard card)
     {
         FocusList[] lists = [FocusList.Today, FocusList.Tomorrow, FocusList.Week];
         var chosen = card.Focus is { } focus ? Array.IndexOf(lists, focus.List) : -1;
@@ -261,7 +261,7 @@ sealed class OfficeCardPage : OfficeDocumentPage
         choice.Picked += at => Change(at < 0
             ? o => OfficeDay.ClearFocus(o, _number, OfficeActor.Owner)
             : o => OfficeDay.SetFocus(o, _number, lists[at], OfficeActor.Owner));
-        var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left, Children = { choice } };
+        var row = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Left, Children = { choice } };
         if (card.Focus is { } taken && card.Status != CardStatus.Done)
         {
             row.Children.Add(Aside(Must(taken)));
@@ -290,9 +290,9 @@ sealed class OfficeCardPage : OfficeDocumentPage
 
     /// «[нет] каждый день раз в неделю», and for a card that repeats when it comes again and a
     /// skip of this time (D-507).
-    private StackPanel Repeat(OfficeCard card)
+    private WrapPanel Repeat(OfficeCard card)
     {
-        var row = new StackPanel { Orientation = Orientation.Horizontal };
+        var row = new WrapPanel();
         row.Children.Add(Choice(Enum.GetValues<CardRepeat>(), card.Repeat, OfficeLook.RepeatWord, repeat => Change(o => OfficeDay.SetRepeat(o, _number, repeat, OfficeStore.Today))));
         if (card.Repeat != CardRepeat.None)
         {
