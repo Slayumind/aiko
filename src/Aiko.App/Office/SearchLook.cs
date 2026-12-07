@@ -93,8 +93,8 @@ sealed class SearchLook(PlanLook plan)
         return text;
     }
 
-    /// A row: the sign or the count of the criteria, the title with the match in ink, the place
-    /// with the deck icon, the date. A dim row fades to BarTrack; under the mouse the title grows
+    /// A row: the sign, the title with the match in ink and a release's «13/28» quiet at its right,
+    /// as on the Plan, the place with the deck icon, the date. A dim row fades to BarTrack; under the mouse the title grows
     /// brighter. The selected title is ink.
     public Grid Row(SearchItem item, string where, bool lit, bool selected)
     {
@@ -113,7 +113,7 @@ sealed class SearchLook(PlanLook plan)
         Put(grid, 0, Sign(item, lit));
         var tone = !lit ? "BarTrack" : selected ? "Ink" : "Muted";
         var title = Title(item.Title, tone);
-        Put(grid, 2, title);
+        Put(grid, 2, WithCount(title, item.Count, lit));
         if (!selected)
         {
             Brighten(grid, title, tone, lit ? "Ink" : "Muted");
@@ -198,9 +198,11 @@ sealed class SearchLook(PlanLook plan)
     /// «25 ноября», "November 25" in the panel.
     public static string Day(DateTimeOffset when) => when.ToLocalTime().ToString(Strings.SearchDayFormat, OfficeLook.Culture);
 
+    /// The sign of the row, the same column for every row; a release without a session has none
+    /// there, its count stands at the right of its name (D-583).
     private static FrameworkElement Sign(SearchItem item, bool lit)
     {
-        TextBlock mark = item.Sign is { } sign ? PlanLook.Lined(SignMark.Create(sign)) : PlanLook.Small(item.Count ?? "", "QuietText");
+        TextBlock mark = item.Sign is { } sign ? PlanLook.Lined(SignMark.Create(sign)) : PlanLook.Small("", "QuietText");
         mark.Width = SignColumn;
         mark.TextAlignment = TextAlignment.Center;
         if (!lit)
@@ -233,6 +235,24 @@ sealed class SearchLook(PlanLook plan)
         text.TextTrimming = TextTrimming.CharacterEllipsis;
         row.Children.Add(text);
         return row;
+    }
+
+    /// The title with «13/28» quiet at its right, as the meta of a row of the Plan.
+    private static FrameworkElement WithCount(TextBlock title, string? count, bool lit)
+    {
+        if (count is null)
+        {
+            return title;
+        }
+
+        var line = new DockPanel();
+        var number = PlanLook.Small(count, lit ? "QuietText" : "BarTrack");
+        number.Margin = new Thickness(Gap, 0, 0, 0);
+        number.VerticalAlignment = VerticalAlignment.Top;
+        DockPanel.SetDock(number, Dock.Right);
+        line.Children.Add(number);
+        line.Children.Add(title);
+        return line;
     }
 
     private static void Put(Grid grid, int column, UIElement child)
