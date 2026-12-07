@@ -66,6 +66,10 @@
       "key": "F"
     },
     {
+      "action": "step",
+      "key": "Shift+←→"
+    },
+    {
       "action": "comment",
       "key": "C"
     },
@@ -216,6 +220,7 @@
     "plan": [
       "toSession",
       "pick",
+      "step",
       "switchView",
       "open",
       "newRelease",
@@ -231,6 +236,7 @@
     "deck": [
       "toSession",
       "pick",
+      "step",
       "new",
       "newRelease",
       "edit",
@@ -265,6 +271,7 @@
     "card": [
       "toSession",
       "pick",
+      "step",
       "open",
       "done",
       "comment",
@@ -276,6 +283,7 @@
     "release": [
       "toSession",
       "pick",
+      "step",
       "open",
       "ship",
       "edit",

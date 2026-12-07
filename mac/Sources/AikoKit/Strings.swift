@@ -625,7 +625,7 @@ public enum Strings {
         "OfficeRoadmap": ("Roadmap", "Роадмап"),
         "OfficeToday": ("Today", "Сегодня"),
         "OfficeTomorrow": ("Tomorrow", "Завтра"),
-        "OfficeLaterThisWeek": ("Later this week", "Позже на неделе"),
+        "OfficeWeek": ("This week", "На неделе"),
         "OfficePromise": ("promise", "обещание"),
         "OfficeForecast": ("forecast", "прогноз"),
         "OfficeIntent": ("intent", "намерение"),
@@ -633,15 +633,20 @@ public enum Strings {
         "OfficeFocusUntil": ("{0} · until {1:ddd, MMMM d}", "{0} · до {1:ddd, d MMMM}"),
         "OfficeFocusCount": ("{0} of {1} done · norm {2}", "{0} из {1} готово · норма {2}"),
         "OfficeFocusBoth": ("both environments: {0} of {1}", "в обеих средах {0} из {1}"),
-        "OfficeMust": ("must", "обязательно"),
-        "OfficeFocusEmpty": ("Empty.", "Пусто."),
         "OfficeNoRelease": ("No release", "Без релиза"),
         "OfficeTypeDebt": ("debt", "долг"),
         "OfficeTypeIdea": ("idea", "идея"),
         "OfficeTypeBlocker": ("blocker", "блокер"),
         "OfficeThisMonth": ("this month · {0:MMMM}", "этот месяц · {0:MMMM}"),
         "OfficeNextMonth": ("next · {0:MMMM}", "следующий · {0:MMMM}"),
-        "OfficeLater": ("later", "позже"),
+        "OfficeLater": ("Later", "Позже"),
+        "OfficeDone": ("Done", "Готово"),
+        "OfficeWhenToday": ("today", "сегодня"),
+        "OfficeWhenTomorrow": ("tomorrow", "завтра"),
+        "OfficeWhenWeek": ("this week", "на неделе"),
+        "OfficeWhenLater": ("later", "позже"),
+        "OfficeWhenDone": ("done", "готово"),
+        "OfficeWhenDoneToday": ("done today", "готово сегодня"),
         "OfficeRoadmapThisMonth": ("This month", "Этот месяц"),
         "OfficeRoadmapNextMonth": ("Next month", "Следующий месяц"),
         "OfficeRoadmapLater": ("Later", "Позже"),
@@ -680,9 +685,6 @@ public enum Strings {
         "OfficeCardsOne": ("{0} card", "{0} карточка"),
         "OfficeCardsFew": ("{0} cards", "{0} карточки"),
         "OfficeCardsMany": ("{0} cards", "{0} карточек"),
-        "OfficeColumnBacklog": ("Backlog", "Бэклог"),
-        "OfficeColumnTodo": ("To do", "Сделать"),
-        "OfficeColumnDone": ("Done", "Готово"),
         "OfficeNoGoal": ("No goal", "Без цели"),
         "OfficeNewCard": ("New card", "Новая карточка"),
         "OfficeTypeTask": ("task", "задача"),
@@ -692,20 +694,11 @@ public enum Strings {
         "OfficeGone": ("This is not in the Office any more. An agent may have moved or deleted it.", "Этого уже нет в Офисе. Похоже, его перенёс или удалил агент."),
         "OfficeShippedNoChange": ("The release is shipped and can no longer change.", "Релиз уже выпущен, его не изменить."),
         "OfficeReachedNoChange": ("The goal is reached and can no longer change.", "Цель уже достигнута, её не изменить."),
-        "OfficeDoneNoFocus": ("The card is done, so it needs no date.", "Карточка уже готова, срок ей не нужен."),
         "OfficeUnread": ("Aiko could not read the Office files just now. Close what holds them and open the Office again.", "Aiko не смогла прочитать файлы Офиса. Закрой то, что их держит, и открой Офис снова."),
         "OfficePartlyWritten": ("Aiko wrote {0} but could not write {1}. Moved cards may be in both files now: look at them before the next change.", "Aiko записала {0}, а {1} — нет. Перенесённые карточки могут быть теперь в обоих файлах: проверь их перед следующим изменением."),
         "OfficeSpoiled": ("{0} of this Office is spoiled, and Aiko cannot read it. The file stays as it is and nothing changes. Fix the file, or bring back a daily copy in Settings, on the page of this environment.", "Файл {0} этого Офиса испорчен, Aiko не может его прочитать. Файл остаётся как есть, и ничего не меняется. Исправь файл или верни дневную копию в настройках, на странице этой среды."),
-        "OfficeStatusBacklog": ("backlog", "бэклог"),
-        "OfficeStatusTodo": ("to do", "сделать"),
-        "OfficeStatusDone": ("done", "готово"),
-        "OfficeFocusNone": ("no date", "без срока"),
-        "OfficeFocusToday": ("today", "сегодня"),
-        "OfficeFocusTomorrow": ("tomorrow", "завтра"),
-        "OfficeFocusWeek": ("later this week", "позже на неделе"),
         "OfficeMenuToday": ("For today", "На сегодня"),
         "OfficeMenuTomorrow": ("For tomorrow", "На завтра"),
-        "OfficeMenuWeek": ("Later this week", "Позже на неделе"),
         "OfficeMenuUnfocus": ("No date", "Без срока"),
         "OfficeMenuOpen": ("Open", "Открыть"),
         "OfficeChipStatus": ("status", "статус"),
@@ -732,7 +725,7 @@ public enum Strings {
         "OfficeCommentOwner": ("you", "ты"),
         "OfficeYesterday": ("yesterday, {0}", "вчера, {0}"),
         "OfficeCardDoneTip": ("Done", "Готово"),
-        "OfficeCardUndoneTip": ("Back to To do", "Вернуть в «Сделать»"),
+        "OfficeCardUndoneTip": ("Back to Today", "Вернуть в «Сегодня»"),
         "OfficeCardFocusTip": ("For today", "На сегодня"),
         "OfficeCardSessionTip": ("Start a session for this card", "Начать сессию по карточке"),
         "OfficeCardArchiveTip": ("Archive", "В архив"),
@@ -767,10 +760,21 @@ public enum Strings {
         "PlanScaleDay": ("day", "день"),
         "PlanScaleMonth": ("month", "месяц"),
         "PlanMonthNow": ("{0} · now", "{0} · идёт"),
+        "PlanMonthThis": ("This month · {0}", "Этот месяц · {0}"),
+        "PlanMonthNext": ("Next · {0}", "Следующий · {0}"),
         "PlanCountOf": ("{0} of {1}", "{0} из {1}"),
-        "PlanEmptyDay": ("Empty. Drag a card here.", "Пусто. Перетащи сюда карточку."),
-        "PlanEmptyMonth": ("Empty. Drag a release here.", "Пусто. Перетащи сюда релиз."),
-        "PlanEmptyColumn": ("Empty. Drag a row here from another column.", "Пусто. Перетащи сюда строку из другой колонки."),
+        "DeckEmptyToday": ("Nothing for today in this deck. Drag a card here, or pick one and press {key:step}.", "На сегодня из колоды ничего. Перетащи сюда карточку или выбери её и нажми {key:step}."),
+        "OfficeEmptyTomorrow": ("Nothing for tomorrow. Drag a card here.", "На завтра ничего. Перетащи сюда карточку."),
+        "DeckEmptyWeek": ("Nothing for this week. Drag a card here from Later.", "На неделю ничего. Перетащи сюда карточку из «Позже»."),
+        "DeckEmptyLater": ("The queue is empty. {key:new} makes a new card.", "Очередь пуста. {key:new} — новая карточка."),
+        "DeckEmptyDeck": ("No cards in this deck yet. {key:new} makes one, or ask the agent in a session to lay out the work.", "В колоде пока нет карточек. {key:new} — новая карточка, или попроси агента в сессии разложить работу."),
+        "DeckEmptyDone": ("No closed cards yet. A card comes here with {key:done} once its checklist is closed.", "Закрытых карточек пока нет. Карточка приходит сюда по {key:done}, когда чек-лист закрыт."),
+        "PlanEmptyToday": ("Nothing for today. Drag a card from Tomorrow or This week, or open a deck: its queue is in Later.", "На сегодня ничего. Перетащи карточку из «Завтра» или «На неделе» или открой колоду: там очередь «Позже»."),
+        "PlanEmptyWeek": ("Nothing for this week. Drag a card here, or take one from Later in its deck.", "На неделю ничего. Перетащи сюда карточку или возьми её из «Позже» в колоде."),
+        "PlanWeekCarried": ("The week starts clean. What was not done last week went first into Later of its deck: {0}.", "Неделя началась с чистого листа. Незакрытое с прошлой недели — первым в «Позже» своих колод: {0}."),
+        "PlanEmptyThisMonth": ("No releases this month. Drag one here from Next or Later.", "На этот месяц релизов нет. Перетащи сюда релиз из «Следующий» или «Позже»."),
+        "PlanEmptyNextMonth": ("Nothing for next month. Drag a release here.", "На следующий месяц ничего. Перетащи сюда релиз."),
+        "PlanEmptyLaterMonths": ("No plans further out. {key:newRelease} makes a new release.", "Дальше планов нет. {key:newRelease} — новый релиз."),
         "PlanGoalMeta": ("goal · {0}", "цель · {0}"),
         "PlanTodayDate": ("Today, {0}", "Сегодня, {0}"),
         "PlanDone": ("Done", "Сделано"),
@@ -867,13 +871,13 @@ public enum Strings {
         "OfficeWithoutRelease": ("a release", "релиза"),
         "OfficeWithoutGoal": ("a goal", "цели"),
         "KeysArchive": ("archive", "в архив"),
-        "OfficePropStatus": ("Status", "Статус"),
         "OfficePropType": ("Type", "Тип"),
         "OfficeChangeRelease": ("change", "сменить"),
         "OfficeAllToday": ("all for today", "все на сегодня"),
         "KeysFold": ("collapse", "свернуть"),
         "KeysUnfold": ("expand", "развернуть"),
         "KeysNew": ("new", "новая"),
+        "KeysStep": ("move", "сдвинуть"),
         "KeysRename": ("rename", "переименовать"),
         "KeysSave": ("save", "сохранить"),
         "KeysKeep": ("keep", "оставить"),
@@ -928,6 +932,11 @@ public enum Strings {
         "DashKeyBack": ("back", "назад"),
         "DashKeyForward": ("forward", "вперёд"),
         "DecksColumnDeck": ("Deck", "Колода"),
+        "DecksColumnToday": ("today", "сег"),
+        "DecksColumnTomorrow": ("tmrw", "зав"),
+        "DecksColumnWeek": ("week", "нед"),
+        "DecksColumnLater": ("later", "позже"),
+        "DecksColumnDone": ("done", "готово"),
         "DecksColumnNow": ("now", "сейчас"),
         "DecksShipped": ("Shipped", "Выпущено"),
         "DecksArea": ("area", "область"),
@@ -2745,8 +2754,8 @@ public enum Strings {
     /// Tomorrow
     public static var officeTomorrow: String { Strings.get("OfficeTomorrow") }
 
-    /// Later this week
-    public static var officeLaterThisWeek: String { Strings.get("OfficeLaterThisWeek") }
+    /// This week
+    public static var officeWeek: String { Strings.get("OfficeWeek") }
 
     /// promise
     public static var officePromise: String { Strings.get("OfficePromise") }
@@ -2769,12 +2778,6 @@ public enum Strings {
     /// both environments: {0} of {1}
     public static var officeFocusBoth: String { Strings.get("OfficeFocusBoth") }
 
-    /// must
-    public static var officeMust: String { Strings.get("OfficeMust") }
-
-    /// Empty.
-    public static var officeFocusEmpty: String { Strings.get("OfficeFocusEmpty") }
-
     /// No release
     public static var officeNoRelease: String { Strings.get("OfficeNoRelease") }
 
@@ -2793,8 +2796,29 @@ public enum Strings {
     /// next · {0:MMMM}
     public static var officeNextMonth: String { Strings.get("OfficeNextMonth") }
 
-    /// later
+    /// Later
     public static var officeLater: String { Strings.get("OfficeLater") }
+
+    /// Done
+    public static var officeDone: String { Strings.get("OfficeDone") }
+
+    /// today
+    public static var officeWhenToday: String { Strings.get("OfficeWhenToday") }
+
+    /// tomorrow
+    public static var officeWhenTomorrow: String { Strings.get("OfficeWhenTomorrow") }
+
+    /// this week
+    public static var officeWhenWeek: String { Strings.get("OfficeWhenWeek") }
+
+    /// later
+    public static var officeWhenLater: String { Strings.get("OfficeWhenLater") }
+
+    /// done
+    public static var officeWhenDone: String { Strings.get("OfficeWhenDone") }
+
+    /// done today
+    public static var officeWhenDoneToday: String { Strings.get("OfficeWhenDoneToday") }
 
     /// This month
     public static var officeRoadmapThisMonth: String { Strings.get("OfficeRoadmapThisMonth") }
@@ -2910,15 +2934,6 @@ public enum Strings {
     /// {0} cards
     public static var officeCardsMany: String { Strings.get("OfficeCardsMany") }
 
-    /// Backlog
-    public static var officeColumnBacklog: String { Strings.get("OfficeColumnBacklog") }
-
-    /// To do
-    public static var officeColumnTodo: String { Strings.get("OfficeColumnTodo") }
-
-    /// Done
-    public static var officeColumnDone: String { Strings.get("OfficeColumnDone") }
-
     /// No goal
     public static var officeNoGoal: String { Strings.get("OfficeNoGoal") }
 
@@ -2946,9 +2961,6 @@ public enum Strings {
     /// The goal is reached and can no longer change.
     public static var officeReachedNoChange: String { Strings.get("OfficeReachedNoChange") }
 
-    /// The card is done, so it needs no date.
-    public static var officeDoneNoFocus: String { Strings.get("OfficeDoneNoFocus") }
-
     /// Aiko could not read the Office files just now. Close what holds them and open the Office ...
     public static var officeUnread: String { Strings.get("OfficeUnread") }
 
@@ -2958,35 +2970,11 @@ public enum Strings {
     /// {0} of this Office is spoiled, and Aiko cannot read it. The file stays as it is and nothi...
     public static var officeSpoiled: String { Strings.get("OfficeSpoiled") }
 
-    /// backlog
-    public static var officeStatusBacklog: String { Strings.get("OfficeStatusBacklog") }
-
-    /// to do
-    public static var officeStatusTodo: String { Strings.get("OfficeStatusTodo") }
-
-    /// done
-    public static var officeStatusDone: String { Strings.get("OfficeStatusDone") }
-
-    /// no date
-    public static var officeFocusNone: String { Strings.get("OfficeFocusNone") }
-
-    /// today
-    public static var officeFocusToday: String { Strings.get("OfficeFocusToday") }
-
-    /// tomorrow
-    public static var officeFocusTomorrow: String { Strings.get("OfficeFocusTomorrow") }
-
-    /// later this week
-    public static var officeFocusWeek: String { Strings.get("OfficeFocusWeek") }
-
     /// For today
     public static var officeMenuToday: String { Strings.get("OfficeMenuToday") }
 
     /// For tomorrow
     public static var officeMenuTomorrow: String { Strings.get("OfficeMenuTomorrow") }
-
-    /// Later this week
-    public static var officeMenuWeek: String { Strings.get("OfficeMenuWeek") }
 
     /// No date
     public static var officeMenuUnfocus: String { Strings.get("OfficeMenuUnfocus") }
@@ -3066,7 +3054,7 @@ public enum Strings {
     /// Done
     public static var officeCardDoneTip: String { Strings.get("OfficeCardDoneTip") }
 
-    /// Back to To do
+    /// Back to Today
     public static var officeCardUndoneTip: String { Strings.get("OfficeCardUndoneTip") }
 
     /// For today
@@ -3171,17 +3159,50 @@ public enum Strings {
     /// {0} · now
     public static var planMonthNow: String { Strings.get("PlanMonthNow") }
 
+    /// This month · {0}
+    public static var planMonthThis: String { Strings.get("PlanMonthThis") }
+
+    /// Next · {0}
+    public static var planMonthNext: String { Strings.get("PlanMonthNext") }
+
     /// {0} of {1}
     public static var planCountOf: String { Strings.get("PlanCountOf") }
 
-    /// Empty. Drag a card here.
-    public static var planEmptyDay: String { Strings.get("PlanEmptyDay") }
+    /// Nothing for today in this deck. Drag a card here, or pick one and press {key:step}.
+    public static var deckEmptyToday: String { InputMap.fill(Strings.get("DeckEmptyToday")) }
 
-    /// Empty. Drag a release here.
-    public static var planEmptyMonth: String { Strings.get("PlanEmptyMonth") }
+    /// Nothing for tomorrow. Drag a card here.
+    public static var officeEmptyTomorrow: String { Strings.get("OfficeEmptyTomorrow") }
 
-    /// Empty. Drag a row here from another column.
-    public static var planEmptyColumn: String { Strings.get("PlanEmptyColumn") }
+    /// Nothing for this week. Drag a card here from Later.
+    public static var deckEmptyWeek: String { Strings.get("DeckEmptyWeek") }
+
+    /// The queue is empty. {key:new} makes a new card.
+    public static var deckEmptyLater: String { InputMap.fill(Strings.get("DeckEmptyLater")) }
+
+    /// No cards in this deck yet. {key:new} makes one, or ask the agent in a session to lay out ...
+    public static var deckEmptyDeck: String { InputMap.fill(Strings.get("DeckEmptyDeck")) }
+
+    /// No closed cards yet. A card comes here with {key:done} once its checklist is closed.
+    public static var deckEmptyDone: String { InputMap.fill(Strings.get("DeckEmptyDone")) }
+
+    /// Nothing for today. Drag a card from Tomorrow or This week, or open a deck: its queue is i...
+    public static var planEmptyToday: String { Strings.get("PlanEmptyToday") }
+
+    /// Nothing for this week. Drag a card here, or take one from Later in its deck.
+    public static var planEmptyWeek: String { Strings.get("PlanEmptyWeek") }
+
+    /// The week starts clean. What was not done last week went first into Later of its deck: {0}.
+    public static var planWeekCarried: String { Strings.get("PlanWeekCarried") }
+
+    /// No releases this month. Drag one here from Next or Later.
+    public static var planEmptyThisMonth: String { Strings.get("PlanEmptyThisMonth") }
+
+    /// Nothing for next month. Drag a release here.
+    public static var planEmptyNextMonth: String { Strings.get("PlanEmptyNextMonth") }
+
+    /// No plans further out. {key:newRelease} makes a new release.
+    public static var planEmptyLaterMonths: String { InputMap.fill(Strings.get("PlanEmptyLaterMonths")) }
 
     /// goal · {0}
     public static var planGoalMeta: String { Strings.get("PlanGoalMeta") }
@@ -3471,9 +3492,6 @@ public enum Strings {
     /// archive
     public static var keysArchive: String { Strings.get("KeysArchive") }
 
-    /// Status
-    public static var officePropStatus: String { Strings.get("OfficePropStatus") }
-
     /// Type
     public static var officePropType: String { Strings.get("OfficePropType") }
 
@@ -3491,6 +3509,9 @@ public enum Strings {
 
     /// new
     public static var keysNew: String { Strings.get("KeysNew") }
+
+    /// move
+    public static var keysStep: String { Strings.get("KeysStep") }
 
     /// rename
     public static var keysRename: String { Strings.get("KeysRename") }
@@ -3653,6 +3674,21 @@ public enum Strings {
 
     /// Deck
     public static var decksColumnDeck: String { Strings.get("DecksColumnDeck") }
+
+    /// today
+    public static var decksColumnToday: String { Strings.get("DecksColumnToday") }
+
+    /// tmrw
+    public static var decksColumnTomorrow: String { Strings.get("DecksColumnTomorrow") }
+
+    /// week
+    public static var decksColumnWeek: String { Strings.get("DecksColumnWeek") }
+
+    /// later
+    public static var decksColumnLater: String { Strings.get("DecksColumnLater") }
+
+    /// done
+    public static var decksColumnDone: String { Strings.get("DecksColumnDone") }
 
     /// now
     public static var decksColumnNow: String { Strings.get("DecksColumnNow") }
