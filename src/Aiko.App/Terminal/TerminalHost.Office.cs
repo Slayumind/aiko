@@ -207,34 +207,22 @@ sealed partial class TerminalHost
         OpenSession(id);
     }
 
-    /// A session for a card starts in the first folder of its deck, or in the Office folder when the
-    /// deck has none (D-481), in the plan mode: the agent reads the card and proposes a plan first (D-564).
+    /// A session for a card starts in the plan mode: the agent reads the card and proposes a plan
+    /// first (D-564).
     private void StartForCard(OfficeStore store, int number)
     {
-        if (store.Office.FindCard(number) is not { } card)
+        if (store.Office.FindCard(number) is { } card)
         {
-            return;
+            LinkNew(store, StartForOffice(store, card.Deck, "", planning: true), (office, session) => OfficeSessions.LinkToCard(office, session, number, OfficeStore.Now));
         }
-
-        var folder = store.Office.FindDeck(card.Deck)?.Folders.FirstOrDefault() ?? store.Folder;
-        CloseOffice();
-        LinkNew(store, StartIn(folder, SessionKind.Claude, "", planning: true), (office, session) => OfficeSessions.LinkToCard(office, session, number, OfficeStore.Now));
     }
 
-    /// Ctrl+Shift+T on a deck: a new session in the first folder of the deck, or in the Office folder when it
-    /// has none, with no first message and no plan mode, for a task the owner says himself (D-565).
-    private void StartForDeck(OfficeStore store, string code)
-    {
-        var folder = store.Office.FindDeck(code)?.Folders.FirstOrDefault() ?? store.Folder;
-        CloseOffice();
+    /// Ctrl+Shift+T on a deck: with no first message and no plan mode, for a task the owner says
+    /// himself (D-565).
+    private void StartForDeck(OfficeStore store, string code) => StartForOffice(store, code, "", planning: false);
 
-        // The session belongs to the environment of the deck, whichever tab was open.
-        _model = _model.ToEnvironment(store.Environment.Name, _sessions);
-        StartIn(folder, SessionKind.Claude);
-    }
-
-    /// A session for a release starts where a session for its cards would, and its first message
-    /// asks the agent to take the next card of the release (D-497, D-515).
+    /// A session for a release: its first message asks the agent to take the next card of the
+    /// release (D-497, D-515).
     private void StartForRelease(OfficeStore store, int number)
     {
         if (store.Office.FindRelease(number) is not { } release)
@@ -242,11 +230,20 @@ sealed partial class TerminalHost
             return;
         }
 
-        var deck = store.Office.FindDeck(release.Deck);
-        var folder = deck?.Folders.FirstOrDefault() ?? store.Folder;
-        var prompt = string.Format(System.Globalization.CultureInfo.CurrentCulture, Aiko.Core.Strings.OfficeReleaseSessionPrompt, release.Name, deck?.Code ?? release.Deck);
+        var code = store.Office.FindDeck(release.Deck)?.Code ?? release.Deck;
+        var prompt = string.Format(System.Globalization.CultureInfo.CurrentCulture, Aiko.Core.Strings.OfficeReleaseSessionPrompt, release.Name, code);
+        LinkNew(store, StartForOffice(store, release.Deck, prompt, planning: true), (office, session) => OfficeSessions.LinkToRelease(office, session, number, OfficeStore.Now));
+    }
+
+    /// Every session the Office starts: in the first folder of the deck, or in the Office folder when
+    /// the deck has none (D-481), and in the environment of that Office, whichever tab was open
+    /// (D-570). The window leaves the Office for the session.
+    private string? StartForOffice(OfficeStore store, string deck, string prompt, bool planning)
+    {
+        var folder = store.Office.FindDeck(deck)?.Folders.FirstOrDefault() ?? store.Folder;
         CloseOffice();
-        LinkNew(store, StartIn(folder, SessionKind.Claude, prompt, planning: true), (office, session) => OfficeSessions.LinkToRelease(office, session, number, OfficeStore.Now));
+        _model = _model.ToEnvironment(store.Environment.Name, _sessions);
+        return StartIn(folder, SessionKind.Claude, prompt, planning);
     }
 
     /// The conversations Claude Code keeps in the folders of the environments, read in the
