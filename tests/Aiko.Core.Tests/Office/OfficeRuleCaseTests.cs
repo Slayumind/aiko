@@ -204,7 +204,7 @@ public class OfficeRuleCaseTests
         return read.Value;
     }
 
-    private static OfficeArchive ReadArchive(JsonElement cards)
+    internal static OfficeArchive ReadArchive(JsonElement cards)
     {
         var read = OfficeFile.ReadArchive(WithCardDefaults(new JsonObject { ["cards"] = JsonNode.Parse(cards.GetRawText()) }).ToJsonString());
         Assert.False(read.Spoiled);

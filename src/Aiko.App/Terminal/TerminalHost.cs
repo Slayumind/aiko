@@ -838,6 +838,7 @@ sealed partial class TerminalHost
         }
 
         _panel.Show(View());
+        _officeScene?.SessionsChanged();
         Notice();
     }
 

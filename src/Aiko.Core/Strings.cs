@@ -899,6 +899,42 @@ public static class Strings
             ["TerminalStopAndCloseAsk"] = ("stop and close?", "остановить и закрыть?"),
             ["TerminalEmptyTitle"] = ("No open sessions in {0}", "Открытых сессий в {0} нет"),
             ["TerminalEmptyBody"] = ("New: Ctrl+Shift+T, or point at a folder and press \"+\". Closed ones: search, Ctrl+Shift+K.", "Новая — Ctrl+Shift+T, или наведи на папку и нажми «+». Закрытые — в поиске, Ctrl+Shift+K."),
+            ["DashScaleWeek"] = ("7 days", "7 дней"),
+            ["DashScaleQuarter"] = ("90 days", "90 дней"),
+            ["DashDoneWeek"] = ("Done in 7 days", "Сделано за 7 дней"),
+            ["DashShippedQuarter"] = ("Shipped in 90 days", "Выпущено за 90 дней"),
+            ["DashReleasesOne"] = ("{0} release", "{0} релиз"),
+            ["DashReleasesFew"] = ("{0} releases", "{0} релиза"),
+            ["DashReleasesMany"] = ("{0} releases", "{0} релизов"),
+            ["DashShippedOne"] = ("{0} release", "{0} выпуск"),
+            ["DashShippedFew"] = ("{0} releases", "{0} выпуска"),
+            ["DashShippedMany"] = ("{0} releases", "{0} выпусков"),
+            ["DashDayFormat"] = ("ddd d", "ddd d"),
+            ["DashLongDateFormat"] = ("MMMM d", "d MMMM"),
+            ["DashDoneNorm"] = ("{0} · norm {1}", "{0} · норма {1}"),
+            ["DashDoneShipped"] = ("{0} · releases {1}", "{0} · выпусков {1}"),
+            ["DashSpendNotKept"] = ("Spend: the session log is not kept yet.", "Расход: журнал сессий ещё не ведётся."),
+            ["DashDecksWeek"] = ("Decks in 7 days", "Колоды за 7 дней"),
+            ["DashDecksQuarter"] = ("Decks in 90 days", "Колоды за 90 дней"),
+            ["DashColumnDone"] = ("done", "сделано"),
+            ["DashColumnSpend"] = ("spend", "расход"),
+            ["DashEmptyWindow"] = ("Nothing was closed in this window.", "В этом окне ничего не закрыто."),
+            ["DashWaitingTitle"] = ("Waiting for you · {0}", "Ждут тебя · {0}"),
+            ["DashWaitingNone"] = ("Waiting for you", "Ждут тебя"),
+            ["DashNobodyWaits"] = ("Nobody is waiting now.", "Сейчас никто не ждёт."),
+            ["DashWaitPermission"] = ("permission", "разрешение"),
+            ["DashWaitQuestion"] = ("question", "вопрос"),
+            ["DashWaitYourTurn"] = ("your turn", "твой ход"),
+            ["DashAgeHours"] = ("{0}h", "{0} ч"),
+            ["DashAgeDays"] = ("{0}d", "{0} д"),
+            ["DashDayClosed"] = ("{0}, {1} · closed {2}", "{0}, {1} · закрыто {2}"),
+            ["DashEmptyDay"] = ("No cards were closed on this day.", "В этот день карточек не закрывали."),
+            ["DashEmptyMonth"] = ("Nothing was shipped this month.", "В этом месяце ничего не выпущено."),
+            ["DashShippedOn"] = ("shipped {0}", "выпущен {0}"),
+            ["DashDeckWeek"] = ("{0} in 7 days", "{0} за 7 дней"),
+            ["DashDeckQuarter"] = ("{0} in 90 days", "{0} за 90 дней"),
+            ["DashKeyBack"] = ("back", "назад"),
+            ["DashKeyForward"] = ("forward", "вперёд"),
         };
 
     public static string Get(string key) =>
@@ -3501,4 +3537,112 @@ public static class Strings
 
     /// New: Ctrl+Shift+T, or point at a folder and press "+". Closed ones: search, Ctrl+Shift+K.
     public static string TerminalEmptyBody => Get("TerminalEmptyBody");
+
+    /// 7 days
+    public static string DashScaleWeek => Get("DashScaleWeek");
+
+    /// 90 days
+    public static string DashScaleQuarter => Get("DashScaleQuarter");
+
+    /// Done in 7 days
+    public static string DashDoneWeek => Get("DashDoneWeek");
+
+    /// Shipped in 90 days
+    public static string DashShippedQuarter => Get("DashShippedQuarter");
+
+    /// {0} release
+    public static string DashReleasesOne => Get("DashReleasesOne");
+
+    /// {0} releases
+    public static string DashReleasesFew => Get("DashReleasesFew");
+
+    /// {0} releases
+    public static string DashReleasesMany => Get("DashReleasesMany");
+
+    /// {0} release
+    public static string DashShippedOne => Get("DashShippedOne");
+
+    /// {0} releases
+    public static string DashShippedFew => Get("DashShippedFew");
+
+    /// {0} releases
+    public static string DashShippedMany => Get("DashShippedMany");
+
+    /// ddd d
+    public static string DashDayFormat => Get("DashDayFormat");
+
+    /// MMMM d
+    public static string DashLongDateFormat => Get("DashLongDateFormat");
+
+    /// {0} · norm {1}
+    public static string DashDoneNorm => Get("DashDoneNorm");
+
+    /// {0} · releases {1}
+    public static string DashDoneShipped => Get("DashDoneShipped");
+
+    /// Spend: the session log is not kept yet.
+    public static string DashSpendNotKept => Get("DashSpendNotKept");
+
+    /// Decks in 7 days
+    public static string DashDecksWeek => Get("DashDecksWeek");
+
+    /// Decks in 90 days
+    public static string DashDecksQuarter => Get("DashDecksQuarter");
+
+    /// done
+    public static string DashColumnDone => Get("DashColumnDone");
+
+    /// spend
+    public static string DashColumnSpend => Get("DashColumnSpend");
+
+    /// Nothing was closed in this window.
+    public static string DashEmptyWindow => Get("DashEmptyWindow");
+
+    /// Waiting for you · {0}
+    public static string DashWaitingTitle => Get("DashWaitingTitle");
+
+    /// Waiting for you
+    public static string DashWaitingNone => Get("DashWaitingNone");
+
+    /// Nobody is waiting now.
+    public static string DashNobodyWaits => Get("DashNobodyWaits");
+
+    /// permission
+    public static string DashWaitPermission => Get("DashWaitPermission");
+
+    /// question
+    public static string DashWaitQuestion => Get("DashWaitQuestion");
+
+    /// your turn
+    public static string DashWaitYourTurn => Get("DashWaitYourTurn");
+
+    /// {0}h
+    public static string DashAgeHours => Get("DashAgeHours");
+
+    /// {0}d
+    public static string DashAgeDays => Get("DashAgeDays");
+
+    /// {0}, {1} · closed {2}
+    public static string DashDayClosed => Get("DashDayClosed");
+
+    /// No cards were closed on this day.
+    public static string DashEmptyDay => Get("DashEmptyDay");
+
+    /// Nothing was shipped this month.
+    public static string DashEmptyMonth => Get("DashEmptyMonth");
+
+    /// shipped {0}
+    public static string DashShippedOn => Get("DashShippedOn");
+
+    /// {0} in 7 days
+    public static string DashDeckWeek => Get("DashDeckWeek");
+
+    /// {0} in 90 days
+    public static string DashDeckQuarter => Get("DashDeckQuarter");
+
+    /// back
+    public static string DashKeyBack => Get("DashKeyBack");
+
+    /// forward
+    public static string DashKeyForward => Get("DashKeyForward");
 }

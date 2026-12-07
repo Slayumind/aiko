@@ -73,6 +73,7 @@ stamp, not a table (D-255).
 | `office-place/` | a status by hand, a card let go on the deck screen and a card restored from the archive, with the checklist rule of done (`OfficeCards.Place`, `OfficeBoard.Drop`, `OfficeArchiving.Restore`) |
 | `office-sessions/` | a session linked to a card or a release, the card it takes next and the links of closed sessions (`OfficeSessions`) |
 | `office-day-plan/` | the proposal of "plan the day" within the norms of all environments (`OfficeDayPlan`) |
+| `office-dashboard/` | the dashboard: the boards of the 7 days and the 90 days window, the summary of today, the selection, the roll and the sessions that wait (`OfficeDashboard`, `DashSelection`, `DashWaiting`, D-550) |
 | `office-plan/` | the Plan: the boards of both scales, the selection, the change of scale and the moves of a drag (`OfficePlan`, `PlanSelection`, D-549) |
 | `office-roadmap/` | the roadmap column of a release by its month, and when it is overdue (`OfficeReleases`) |
 | `office-start/` | the text of the Office hook at session start: the question or, after /compact and resume, the word to go on, and the work of a session linked to a release or a card (`OfficeStartText`, `OfficeWorkNow`, D-547) |

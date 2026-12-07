@@ -142,7 +142,7 @@ sealed partial class TerminalHost
             return null;
         }
 
-        var scene = new OfficeScene(stores, place);
+        var scene = new OfficeScene(stores, place, new OfficeLive(_limitsOf, LiveSessions, OpenFromOffice));
         scene.CardAsked += (store, number) => OfficeWindow.OpenCard(scene, store, number, _window);
         scene.SessionAsked += StartForCard;
         scene.ReleaseAsked += (store, number) => OfficeWindow.OpenRelease(scene, store, number, _window);
@@ -167,6 +167,28 @@ sealed partial class TerminalHost
 
         CloseOffice();
         Change(_model.ToEnvironment(session.Environment, _sessions).ToSession(id, _sessions));
+    }
+
+    /// The open sessions of every environment that need the person now, for «Ждут тебя» of the
+    /// dashboard. A stop the person has seen is no longer news (Counted). A session at work is left
+    /// out, so its events do not draw the dashboard again.
+    private IReadOnlyList<LiveSession> LiveSessions() =>
+        [.. _settings.Environments
+            .SelectMany(environment => _sessions.Open(environment.Name))
+            .Where(session => Counted(session.Id) is not null)
+            .Select(session =>
+            {
+                var last = _lastEvents.GetValueOrDefault(session.Id);
+                var since = _exited.TryGetValue(session.Id, out var stopped) ? stopped : last?.At ?? 0;
+                return new LiveSession(session.Id, session.Name, Counted(session.Id)!.Value, last?.Kind, last?.Detail ?? "", since);
+            })
+            .Where(session => DashWaiting.SignOf(session.Activity, session.Event) is not null)];
+
+    /// A row of «Ждут тебя» was opened: the window leaves the Office for that session.
+    private void OpenFromOffice(string id)
+    {
+        CloseOffice();
+        OpenSession(id);
     }
 
     /// A session for a card starts in the first folder of its deck, or in the Office folder when the
