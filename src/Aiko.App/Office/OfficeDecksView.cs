@@ -43,7 +43,8 @@ sealed class OfficeDecksView : OfficeView
     };
 
     private DecksRegister _register = new([]);
-    private string? _pick = TryPick;
+    private DeckId? _pick;
+    private string? _door = TryPick;
     private bool _opened;
 
     public OfficeDecksView(OfficeScene scene)
@@ -64,8 +65,8 @@ sealed class OfficeDecksView : OfficeView
         }
     }
 
-    /// For a picture of the checks: the deck selected when the screen opens, and the panel of a new
-    /// deck open.
+    /// For a picture of the checks: the code of the deck selected when the screen opens, and the panel
+    /// of a new deck open.
     internal static string? TryPick { get; set; }
 
     internal static bool TryNewDeck { get; set; }
@@ -76,6 +77,12 @@ sealed class OfficeDecksView : OfficeView
     {
         var offices = Scene.Stores.Select(store => new PlanOffice(store.Environment.Name, store.Office)).ToList();
         _register = OfficeDecks.Register(offices, OfficeStore.Today);
+        if (_door is { } door)
+        {
+            _pick = _register.Decks.FirstOrDefault(line => line.Deck.Code == door)?.Id;
+            _door = null;
+        }
+
         if (_pick is not null && _register.Find(_pick) is null)
         {
             _pick = null;
@@ -178,7 +185,7 @@ sealed class OfficeDecksView : OfficeView
     private Grid Row(DeckLine line)
     {
         var lit = DeckSelection.Lit(_pick, line);
-        var selected = _pick == line.Deck.Code;
+        var selected = _pick == line.Id;
         var row = Table();
         row.Background = Brushes.Transparent;
         row.Cursor = Cursors.Hand;
@@ -217,7 +224,7 @@ sealed class OfficeDecksView : OfficeView
             if (e.ClickCount == 2)
             {
                 _opened = true;
-                Open(line.Deck.Code);
+                Open(line.Id);
             }
         };
         PlanLook.OnClick(row, () =>
@@ -228,7 +235,7 @@ sealed class OfficeDecksView : OfficeView
                 return;
             }
 
-            Select(line.Deck.Code);
+            Select(line.Id);
         });
         return row;
     }
@@ -279,17 +286,17 @@ sealed class OfficeDecksView : OfficeView
 
     private static string Count(int number) => number.ToString(CultureInfo.CurrentCulture);
 
-    private void Select(string? deck)
+    private void Select(DeckId? deck)
     {
         _pick = deck is null ? null : DeckSelection.Toggle(_pick, deck);
         Draw();
     }
 
-    private void Open(string deck)
+    private void Open(DeckId deck)
     {
-        if (_register.Find(deck) is { } line)
+        if (_register.Find(deck) is not null)
         {
-            Scene.Go(new OfficePlace(OfficePage.Deck, deck, Environment: line.Environment));
+            Scene.Go(new OfficePlace(OfficePage.Deck, deck.Code, Environment: deck.Environment));
         }
     }
 

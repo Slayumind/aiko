@@ -20,7 +20,7 @@ sealed partial class TerminalHost
     private bool HasOffice => _settings.Environments.Any(environment => environment.OfficeFolder is not null);
 
     /// A new window opens on the dashboard while no session runs (D-549); later shows keep what the
-    /// window shows.
+    /// window shows. A window opened for a screen of the Office or for the settings keeps that place.
     private void OpenOnDashboardOnce()
     {
         if (_shownOnce)
@@ -30,7 +30,8 @@ sealed partial class TerminalHost
 
         _shownOnce = true;
         var running = _terminals.Values.Count(terminal => terminal.IsRunning);
-        if (TerminalWindowModel.OpensOnDashboard(running, HasOffice) && NewOffice(new OfficePlace(OfficePage.Dashboard)) is { } scene)
+        var placeAsked = _officeScene is not null || SettingsOpen;
+        if (TerminalWindowModel.OpensOnDashboard(running, HasOffice, placeAsked) && NewOffice(new OfficePlace(OfficePage.Dashboard)) is { } scene)
         {
             _officeScene = scene;
             _panel.ShowOffice(scene);
@@ -252,17 +253,17 @@ sealed partial class TerminalHost
     }
 
     /// What the session search finds for the search of the Office, open sessions with the sign of
-    /// their row, closed ones and the ones started outside Aiko asleep.
+    /// their row (`?` when the agent asked), closed ones and the ones started outside Aiko asleep.
     private IReadOnlyList<SearchConversation> FindConversations(string query)
     {
         var found = SessionSearch.Find(_sessions, _conversations, query);
-        var states = _settings.Environments
+        var rows = _settings.Environments
             .SelectMany(environment => SessionRows.For(_sessions, environment.Name, Live))
             .SelectMany(group => group.Rows)
-            .ToDictionary(row => row.Id, row => row.State);
+            .ToDictionary(row => row.Id);
         return
         [
-            .. found.Open.Select(hit => new SearchConversation(hit, states.TryGetValue(hit.Id, out var state) ? StateSigns.Of(state) : StateSign.Asleep)),
+            .. found.Open.Select(hit => new SearchConversation(hit, rows.TryGetValue(hit.Id, out var row) ? SessionRows.Sign(row) : StateSign.Asleep)),
             .. found.Closed.Concat(found.Outside).Select(hit => new SearchConversation(hit, StateSign.Asleep)),
         ];
     }

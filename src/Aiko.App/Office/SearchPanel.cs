@@ -47,14 +47,14 @@ sealed class SearchPanel(SearchLook look, IReadOnlyList<OfficeStore> stores)
         return panel;
     }
 
-    /// «Найдено 4 · обе среды» and the count of each group.
+    /// «Найдено 4 · обе среды» and the count of each group; without a query «Недавние и архив 12».
     private static IEnumerable<FrameworkElement> Summary(SearchFound found, bool both)
     {
         var words = found.Empty
-            ? Capital(string.Format(CultureInfo.CurrentCulture, Strings.SearchInArchive, found.Count))
+            ? Capital(string.Format(CultureInfo.CurrentCulture, Strings.SearchRecent, found.Count))
             : string.Format(CultureInfo.CurrentCulture, Strings.SearchFoundTitle, found.Count);
         yield return PlanLook.Label(both ? words + " · " + Strings.PlanBothEnvironments : words, first: true);
-        foreach (var group in found.Empty ? [SearchGroup.Archive] : Enum.GetValues<SearchGroup>())
+        foreach (var group in found.Empty ? [SearchGroup.Conversations, SearchGroup.Archive] : Enum.GetValues<SearchGroup>())
         {
             yield return Pair(SearchLook.GroupName(group), found.CountOf(group).ToString(CultureInfo.CurrentCulture));
         }

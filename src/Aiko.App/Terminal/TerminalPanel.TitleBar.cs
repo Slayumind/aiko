@@ -392,6 +392,25 @@ sealed partial class TerminalPanel
     /// it (D-512).
     private static FrameworkElement GearIcon() => Glyph.Draw(Tokens.Get<Geometry>("GearPath"), GlyphSize.Small, "Muted");
 
+    /// Ctrl+B in a narrow window: the list has no column there, so it opens under the tab of its
+    /// environment, or closes. False in a wide window, where Ctrl+B folds the column.
+    public bool ToggleListUnderTab()
+    {
+        if (!_narrow)
+        {
+            return false;
+        }
+
+        if (_view?.Tabs.FirstOrDefault(tab => tab.Selected) is { } chosen && _environmentTabs.TryGetValue(chosen.Name, out var tab))
+        {
+            _listPopup.PlacementTarget = tab;
+            PopupZoom.Fit(_listPopup);
+            ToggleListPopup();
+        }
+
+        return true;
+    }
+
     /// The list of a narrow window under its tab: opened with the pop-in, closed at once.
     private void ToggleListPopup()
     {

@@ -51,7 +51,7 @@ public static class DeckSelection
     };
 
     /// Whether a deck of the register stays bright: always without a selection.
-    public static bool Lit(string? deck, DeckLine line) => deck is null || line.Deck.Code == deck;
+    public static bool Lit(DeckId? deck, DeckLine line) => deck is null || line.Id == deck;
 
     /// Whether a card of a deck stays bright: the selected card, or every card of the selected
     /// release.
@@ -79,12 +79,13 @@ public static class DeckSelection
         KeyPairs.Search,
     ];
 
-    /// The keys line of a deck: Enter open, N new card, E edit the deck, Esc clear or back to the
-    /// decks, / search.
-    public static IReadOnlyList<KeyPair> DeckKeys(bool selected) =>
+    /// The keys line of a deck: Enter open, N new card, R new release (new goal in an area), E edit
+    /// the deck, Esc clear or back to the decks, / search.
+    public static IReadOnlyList<KeyPair> DeckKeys(bool selected, bool area = false) =>
     [
         new("Enter", Strings.PlanKeyOpen),
         new("N", Strings.DeckKeyNewCard),
+        new("R", area ? Strings.KeysNewGoal : Strings.KeysNewRelease),
         new("E", Strings.DeckKeyEdit),
         new("Esc", selected ? Strings.PlanKeyClear : Strings.DeckKeyBack),
         KeyPairs.Search,

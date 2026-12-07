@@ -87,7 +87,8 @@ struct DocumentKeysTests {
             open: Int(state?["open"]?.int64Value ?? 0),
             done: state?["done"]?.boolValue ?? false,
             inSession: state?["session"]?.boolValue ?? false,
-            deleting: state?["deleting"]?.boolValue ?? false)
+            deleting: state?["deleting"]?.boolValue ?? false,
+            comments: Int(state?["comments"]?.int64Value ?? 0))
     }
 
     private func same(_ row: JsonNode, _ column: String, _ keys: [DocumentKey]) {

@@ -629,8 +629,6 @@ public static class Strings
             ["OfficeFocusCount"] = ("{0} of {1} done · norm {2}", "{0} из {1} готово · норма {2}"),
             ["OfficeFocusBoth"] = ("both environments: {0} of {1}", "в обеих средах {0} из {1}"),
             ["OfficeMust"] = ("must", "обязательно"),
-            ["OfficeMustOn"] = ("Mark as must", "Отметить «обязательно»"),
-            ["OfficeMustOff"] = ("Take off must", "Снять «обязательно»"),
             ["OfficeFocusEmpty"] = ("Empty.", "Пусто."),
             ["OfficeNoRelease"] = ("No release", "Без релиза"),
             ["OfficeTypeDebt"] = ("debt", "долг"),
@@ -963,7 +961,7 @@ public static class Strings
             ["DeckKeyBack"] = ("to decks", "к колодам"),
             ["SearchFound"] = ("{0} found", "найдено {0}"),
             ["SearchFoundTitle"] = ("Found {0}", "Найдено {0}"),
-            ["SearchInArchive"] = ("{0} in the archive", "в архиве {0}"),
+            ["SearchRecent"] = ("{0} recent and archived", "недавние и архив {0}"),
             ["SearchFilterAll"] = ("all", "все"),
             ["SearchConversations"] = ("Conversations", "Разговоры"),
             ["SearchReleases"] = ("Releases", "Релизы"),
@@ -1002,6 +1000,12 @@ public static class Strings
             ["SearchKeyBack"] = ("back", "назад"),
             ["SearchKeyRestore"] = ("return", "вернуть"),
             ["SearchQuoted"] = ("“{0}”", "«{0}»"),
+            ["KeysNewRelease"] = ("new release", "новый релиз"),
+            ["KeysNewGoal"] = ("new goal", "новая цель"),
+            ["KeysComment"] = ("comment", "комментарий"),
+            ["OfficePropMust"] = ("Must", "Обязательно"),
+            ["OfficeMustNo"] = ("no", "нет"),
+            ["OfficeMustYes"] = ("yes", "да"),
         };
 
     public static string Get(string key) =>
@@ -2795,12 +2799,6 @@ public static class Strings
     /// must
     public static string OfficeMust => Get("OfficeMust");
 
-    /// Mark as must
-    public static string OfficeMustOn => Get("OfficeMustOn");
-
-    /// Take off must
-    public static string OfficeMustOff => Get("OfficeMustOff");
-
     /// Empty.
     public static string OfficeFocusEmpty => Get("OfficeFocusEmpty");
 
@@ -3797,8 +3795,8 @@ public static class Strings
     /// Found {0}
     public static string SearchFoundTitle => Get("SearchFoundTitle");
 
-    /// {0} in the archive
-    public static string SearchInArchive => Get("SearchInArchive");
+    /// {0} recent and archived
+    public static string SearchRecent => Get("SearchRecent");
 
     /// all
     public static string SearchFilterAll => Get("SearchFilterAll");
@@ -3913,4 +3911,22 @@ public static class Strings
 
     /// “{0}”
     public static string SearchQuoted => Get("SearchQuoted");
+
+    /// new release
+    public static string KeysNewRelease => Get("KeysNewRelease");
+
+    /// new goal
+    public static string KeysNewGoal => Get("KeysNewGoal");
+
+    /// comment
+    public static string KeysComment => Get("KeysComment");
+
+    /// Must
+    public static string OfficePropMust => Get("OfficePropMust");
+
+    /// no
+    public static string OfficeMustNo => Get("OfficeMustNo");
+
+    /// yes
+    public static string OfficeMustYes => Get("OfficeMustYes");
 }

@@ -31,6 +31,9 @@ public sealed record PlanRow(
     PlanKey? Release)
 {
     public bool Done => Sign == StateSign.Done;
+
+    /// A card the owner marked «обязательно» for today that is not done yet (D-484).
+    public bool Must { get; init; }
 }
 
 /// The rows of one deck in one column.
@@ -181,7 +184,10 @@ public static class OfficePlan
                 checklist.Count(item => item.Done),
                 checklist.Count,
                 Goal: false,
-                release);
+                release)
+            {
+                Must = card.Focus!.Must && card.Status != CardStatus.Done,
+            };
         }));
     }
 

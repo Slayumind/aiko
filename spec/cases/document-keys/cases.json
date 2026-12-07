@@ -30,11 +30,18 @@
       "actions": ["Session", "Done", "Archive", "Delete", "Close"]
     },
     {
-      "name": "done: it can only go back or to the archive",
+      "name": "done: it goes back, to the archive or away; its checklist stays as it was done",
       "state": { "items": 4, "open": 0, "done": true, "session": false, "deleting": false },
-      "ru": [["Enter", "сессия", "Normal"], ["D", "не готово", "Normal"], ["A", "в архив", "Normal"], ["Esc", "закрыть", "Normal"]],
-      "en": [["Enter", "session", "Normal"], ["D", "not done", "Normal"], ["A", "archive", "Normal"], ["Esc", "close", "Normal"]],
-      "actions": ["Session", "Undone", "Archive", "Close"]
+      "ru": [["Enter", "сессия", "Normal"], ["D", "не готово", "Normal"], ["A", "в архив", "Normal"], ["Del", "удалить", "Danger"], ["Esc", "закрыть", "Normal"]],
+      "en": [["Enter", "session", "Normal"], ["D", "not done", "Normal"], ["A", "archive", "Normal"], ["Del", "delete", "Danger"], ["Esc", "close", "Normal"]],
+      "actions": ["Session", "Undone", "Archive", "Delete", "Close"]
+    },
+    {
+      "name": "comments: C writes the next one",
+      "state": { "items": 0, "open": 0, "done": false, "session": false, "deleting": false, "comments": 2 },
+      "ru": [["Enter", "сессия", "Normal"], ["D", "готово", "Ready"], ["A", "в архив", "Normal"], ["C", "комментарий", "Normal"], ["Del", "удалить", "Danger"], ["Esc", "закрыть", "Normal"]],
+      "en": [["Enter", "session", "Normal"], ["D", "done", "Ready"], ["A", "archive", "Normal"], ["C", "comment", "Normal"], ["Del", "delete", "Danger"], ["Esc", "close", "Normal"]],
+      "actions": ["Session", "Done", "Archive", "Comment", "Delete", "Close"]
     },
     {
       "name": "the strip asks",
@@ -85,7 +92,9 @@
     { "card": { "items": 4, "open": 4, "done": false, "session": false, "deleting": false }, "key": "D", "action": null },
     { "card": { "items": 4, "open": 0, "done": false, "session": false, "deleting": false }, "key": "D", "action": "Done" },
     { "card": { "items": 4, "open": 0, "done": true, "session": false, "deleting": false }, "key": "D", "action": "Undone" },
-    { "card": { "items": 4, "open": 0, "done": true, "session": false, "deleting": false }, "key": "Del", "action": null },
+    { "card": { "items": 4, "open": 0, "done": true, "session": false, "deleting": false }, "key": "Del", "action": "Delete" },
+    { "card": { "items": 4, "open": 0, "done": true, "session": false, "deleting": false }, "key": "Space", "action": null },
+    { "card": { "items": 0, "open": 0, "done": false, "session": false, "deleting": false, "comments": 1 }, "key": "C", "action": "Comment" },
     { "card": { "items": 4, "open": 4, "done": false, "session": false, "deleting": false }, "key": "Space", "action": "Tick" },
     { "card": { "items": 4, "open": 4, "done": false, "session": false, "deleting": true }, "key": "Enter", "action": "DeleteForever" },
     { "card": { "items": 4, "open": 4, "done": false, "session": false, "deleting": true }, "key": "Esc", "action": "Cancel" },

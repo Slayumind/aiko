@@ -129,7 +129,7 @@ sealed class OfficeCardPage : OfficeDocumentPage
         }
 
         var items = Checklist.Items(card.Description);
-        return DocumentKeys.Card(new CardWindowState(items.Count, items.Count(i => !i.Done), card.Status == CardStatus.Done, Session() is not null, Deleting));
+        return DocumentKeys.Card(new CardWindowState(items.Count, items.Count(i => !i.Done), card.Status == CardStatus.Done, Session() is not null, Deleting, card.Comments.Count));
     }
 
     protected override void Do(DocumentAction action)
@@ -153,6 +153,9 @@ sealed class OfficeCardPage : OfficeDocumentPage
                 break;
             case DocumentAction.Archive:
                 Archive();
+                break;
+            case DocumentAction.Comment:
+                WriteComment();
                 break;
         }
     }
@@ -235,6 +238,11 @@ sealed class OfficeCardPage : OfficeDocumentPage
         }
 
         Add(Strings.OfficePropWhen, When(card));
+        if (card.Focus is { } focus && card.Status != CardStatus.Done)
+        {
+            Add(Strings.OfficePropMust, Must(focus));
+        }
+
         Add(Strings.OfficePropSession, SessionLine());
         Add(Strings.OfficePropStatus, Choice(Enum.GetValues<CardStatus>(), card.Status, OfficeLook.StatusWord, s => Change(o => OfficeCards.Place(o, _number, s, OfficeStore.Now, OfficeActor.Owner))));
         Add(Strings.OfficePropType, Choice(Enum.GetValues<CardType>(), card.Type, OfficeLook.TypeWord, type => Change(o => OfficeCards.Edit(o, _number, type: type))));
@@ -264,6 +272,11 @@ sealed class OfficeCardPage : OfficeDocumentPage
             : o => OfficeDay.SetFocus(o, _number, lists[at], OfficeActor.Owner));
         return choice;
     }
+
+    /// «[нет] да» for a card taken for a day: a must card stays in today until it is done (D-484). A
+    /// card of another day goes to today with the mark.
+    private BracketChoice Must(CardFocus focus) =>
+        Choice([false, true], focus.Must, must => must ? Strings.OfficeMustYes : Strings.OfficeMustNo, must => Change(o => OfficeDay.SetMust(o, _number, must, OfficeActor.Owner)));
 
     /// A choice of all values of a property in brackets: «бэклог [сделать] готово».
     private static BracketChoice Choice<T>(T[] values, T now, Func<T, string> word, Action<T> pick)

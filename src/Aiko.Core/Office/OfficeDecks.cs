@@ -4,12 +4,18 @@ using Aiko.Core.Series;
 
 namespace Aiko.Core.Office;
 
+/// A deck by its environment and its code. A code is one deck in the whole Office (D-529), but two
+/// Offices made apart may still both have it: the environment tells them apart.
+public sealed record DeckId(string Environment, string Code);
+
 /// One deck in the register of decks (D-554): the cards by status, the releases or goals that are
 /// not shipped in roadmap order, how many are shipped, and Now, the release or goal of this month:
 /// the first of this month's column of the roadmap, a promise from a month that is over included.
 public sealed record DeckLine(string Environment, OfficeDeck Deck, int Backlog, int Todo, int Done, IReadOnlyList<OfficeRelease> Releases, int Shipped, OfficeRelease? Now)
 {
     public bool Area => Deck.Kind == DeckKind.Area;
+
+    public DeckId Id => new(Environment, Deck.Code);
 
     public int Ticked => Now?.Criteria.Count(c => c.Done) ?? 0;
 
@@ -42,7 +48,7 @@ public sealed record DecksRegister(IReadOnlyList<DeckEnvironment> Environments)
 
     public int Shipped => Decks.Sum(deck => deck.Shipped);
 
-    public DeckLine? Find(string code) => Decks.FirstOrDefault(deck => deck.Deck.Code == code);
+    public DeckLine? Find(DeckId? id) => id is null ? null : Decks.FirstOrDefault(deck => deck.Id == id);
 }
 
 /// The register of decks and what a new deck may look like: its icon, its colour and its code.

@@ -47,11 +47,18 @@ public sealed record SearchItem(
     public SearchGroup Group => Key.Group;
 }
 
-/// The found things of one group: at most SearchFinding.GroupLimit rows, and how many there are.
-public sealed record SearchFoundGroup(SearchGroup Group, IReadOnlyList<SearchItem> Items, int Total);
+/// The found things of one group, all of them.
+public sealed record SearchFoundGroup(SearchGroup Group, IReadOnlyList<SearchItem> Items)
+{
+    public int Total => Items.Count;
+
+    /// The rows the screen shows: among all groups at most SearchFinding.GroupLimit, every row when
+    /// the filter keeps this group alone.
+    public IReadOnlyList<SearchItem> Rows(bool alone) => alone ? Items : [.. Items.Take(SearchFinding.GroupLimit)];
+}
 
 /// What the search found, in its groups. A group with nothing found is not there. An empty query
-/// lists the archive only.
+/// lists the recent conversations and the archive.
 public sealed record SearchFound(string Query, IReadOnlyList<SearchFoundGroup> Groups)
 {
     public int Count => Groups.Sum(group => group.Total);
@@ -64,11 +71,13 @@ public sealed record SearchFound(string Query, IReadOnlyList<SearchFoundGroup> G
 
 /// The search of the title bar (D-555, D-556): the names and first messages of conversations of
 /// both environments, as the palette found them; the names and goals of releases; the titles and
-/// checklists of cards; and the archive by title, checklist and the name of the release. In each
-/// group the things whose title matches come first, then the latest. Cases: spec/cases/office-search.
+/// checklists of cards and the name of their deck; and the archive by title, checklist, the name of
+/// the release and of the deck. In each group the things whose title matches come first, then the
+/// latest. Without a query: the conversations the session search gives for none (open, recently
+/// closed and recently started outside Aiko) and the whole archive. Cases: spec/cases/office-search.
 public static class SearchFinding
 {
-    /// How many rows a group shows at most: a short query can match a thousand cards.
+    /// How many rows a group shows among all groups: a short query can match a thousand cards.
     public const int GroupLimit = 100;
 
     public static SearchFound Find(string query, IReadOnlyList<SearchOffice> offices, IReadOnlyList<SearchConversation> conversations)
@@ -76,7 +85,11 @@ public static class SearchFinding
         var wanted = TextMatch.OneLine(query);
         if (wanted.Length == 0)
         {
-            return new SearchFound("", Groups([(SearchGroup.Archive, Archive(offices, null))]));
+            return new SearchFound("", Groups(
+            [
+                (SearchGroup.Conversations, [.. conversations.Select(Conversation)]),
+                (SearchGroup.Archive, Archive(offices, null)),
+            ]));
         }
 
         return new SearchFound(wanted, Groups(
@@ -89,8 +102,7 @@ public static class SearchFinding
     }
 
     private static List<SearchFoundGroup> Groups(IReadOnlyList<(SearchGroup Group, IReadOnlyList<SearchItem> Items)> groups) =>
-        [.. groups.Where(group => group.Items.Count > 0)
-            .Select(group => new SearchFoundGroup(group.Group, [.. group.Items.Take(GroupLimit)], group.Items.Count))];
+        [.. groups.Where(group => group.Items.Count > 0).Select(group => new SearchFoundGroup(group.Group, group.Items))];
 
     /// The conversations keep the order of the session search: open sessions, closed ones, then the
     /// ones started outside Aiko.
@@ -133,14 +145,14 @@ public static class SearchFinding
     private static List<SearchItem> Cards(IReadOnlyList<SearchOffice> offices, string wanted) =>
         Ordered(offices.SelectMany(source => source.Office.Cards
             .Select(card => (Card: card, Title: TextMatch.Parts(card.Title, wanted)))
-            .Where(found => found.Title is not null || InChecklist(found.Card, wanted))
+            .Where(found => found.Title is not null || InChecklist(found.Card, wanted) || InDeck(source.Office, found.Card, wanted))
             .Select(found => (CardItem(SearchGroup.Cards, source, found.Card, found.Title), found.Title is not null))));
 
     /// The archive, newest first. Without a query all of it, as the archive screen listed it.
     private static List<SearchItem> Archive(IReadOnlyList<SearchOffice> offices, string? wanted) =>
         Ordered(offices.SelectMany(source => source.Archive.Cards
             .Select(card => (Card: card, Title: wanted is null ? null : TextMatch.Parts(card.Title, wanted)))
-            .Where(found => wanted is null || found.Title is not null || InChecklist(found.Card, wanted) || InRelease(source.Office, found.Card, wanted))
+            .Where(found => wanted is null || found.Title is not null || InChecklist(found.Card, wanted) || InRelease(source.Office, found.Card, wanted) || InDeck(source.Office, found.Card, wanted))
             .Select(found => (CardItem(SearchGroup.Archive, source, found.Card, found.Title), wanted is null || found.Title is not null))));
 
     private static SearchItem CardItem(SearchGroup group, SearchOffice source, OfficeCard card, IReadOnlyList<TextPart>? title)
@@ -164,6 +176,9 @@ public static class SearchFinding
 
     private static bool InRelease(OfficeData office, OfficeCard card, string wanted) =>
         card.Release is { } number && office.FindRelease(number) is { } release && Has(release.Name, wanted);
+
+    private static bool InDeck(OfficeData office, OfficeCard card, string wanted) =>
+        card.Deck is { } code && office.FindDeck(code) is { } deck && Has(deck.Name, wanted);
 
     /// Whether the text on one line holds the query.
     private static bool Has(string text, string wanted) => TextMatch.IndexOf(TextMatch.OneLine(text), wanted, 0) >= 0;

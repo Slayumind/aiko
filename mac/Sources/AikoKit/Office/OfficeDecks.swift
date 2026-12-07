@@ -25,6 +25,19 @@ public struct DeckRow: Sendable, Equatable {
     }
 }
 
+/// A deck by its environment and its code. A code is one deck in the whole Office (D-529), but two
+/// Offices made apart may still both have it: the environment tells them apart. The twin of DeckId
+/// in OfficeDecks.cs.
+public struct DeckId: Sendable, Equatable, Hashable {
+    public let environment: String
+    public let code: String
+
+    public init(_ environment: String, _ code: String) {
+        self.environment = environment
+        self.code = code
+    }
+}
+
 /// One deck in the register of decks (D-554): the cards by status, the releases or goals that are
 /// not shipped in roadmap order, how many are shipped, and now, the release or goal of this month:
 /// the first of this month's column of the roadmap, a promise from a month that is over included.
@@ -40,6 +53,8 @@ public struct DeckLine: Sendable, Equatable {
     public let now: OfficeRelease?
 
     public var area: Bool { deck.kind == .area }
+
+    public var id: DeckId { DeckId(environment, deck.code) }
 
     public var ticked: Int { now?.criteria.filter(\.done).count ?? 0 }
 
@@ -83,8 +98,12 @@ public struct DecksRegister: Sendable, Equatable {
 
     public var shipped: Int { decks.map(\.shipped).reduce(0, +) }
 
-    public func find(_ code: String) -> DeckLine? {
-        decks.first { $0.deck.code == code }
+    public func find(_ id: DeckId?) -> DeckLine? {
+        guard let id else {
+            return nil
+        }
+
+        return decks.first { $0.id == id }
     }
 }
 

@@ -114,13 +114,13 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
         return grid;
     }
 
-    /// The meta of a row: nothing for a card, «N/M» of the criteria of a release, «цель · N/M» of a
-    /// goal.
+    /// The meta of a row: «обязательно» for a must card not done yet, nothing for another card, «N/M»
+    /// of the criteria of a release, «цель · N/M» of a goal.
     public static string? Meta(PlanRow row, PlanScale scale)
     {
         if (scale == PlanScale.Day)
         {
-            return null;
+            return row.Must ? Strings.OfficeMust : null;
         }
 
         var count = Ratio(row);

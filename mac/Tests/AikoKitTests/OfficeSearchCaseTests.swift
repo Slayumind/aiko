@@ -17,11 +17,12 @@ struct OfficeSearchCaseTests {
         }
     }
 
-    /// The conversations as the session search gives them for the query: the ones whose name holds it.
+    /// The conversations as the session search gives them for the query: the ones whose name holds
+    /// it, or all of them, the recent ones, without a query.
     private static func conversations(_ query: String) -> [SearchConversation] {
         (cases["conversations"]?.arrayValue ?? []).compactMap { node in
             let name = node["name"]?.stringValue ?? ""
-            guard TextMatch.parts(name, query) != nil else { return nil }
+            guard TextMatch.oneLine(query).isEmpty || TextMatch.parts(name, query) != nil else { return nil }
             let hit = SearchHit(
                 id: node["id"]?.stringValue ?? "",
                 environment: node["environment"]?.stringValue ?? "",
@@ -105,7 +106,7 @@ struct OfficeSearchCaseTests {
     }
 
     @Test
-    func aGroupShowsAtMostItsLimitAndCountsAll() {
+    func aGroupShowsAtMostItsLimitAmongAllAndEveryRowAlone() {
         let cards = (1...(SearchFinding.groupLimit + 5)).map { number in
             OfficeCard(number: number, title: "Nori \(number)", created: OfficeMoment(ticks: Int64(number) * 86_400 * OfficeMoment.ticksPerSecond, offsetMinutes: 0))
         }
@@ -116,9 +117,13 @@ struct OfficeSearchCaseTests {
         let groups = SearchFinding.find("nori", [office], []).groups
 
         #expect(groups.count == 1)
-        #expect(groups.first?.items.count == SearchFinding.groupLimit)
+        #expect(groups.first?.rows(alone: false).count == SearchFinding.groupLimit)
+        #expect(groups.first?.rows(alone: true).count == SearchFinding.groupLimit + 5)
         #expect(groups.first?.total == SearchFinding.groupLimit + 5)
         #expect(groups.first?.items.first?.title.map(\.text).joined() == "Nori 105")
+        let found = SearchFinding.find("nori", [office], [])
+        #expect(SearchMoves.shown(found, nil).count == SearchFinding.groupLimit)
+        #expect(SearchMoves.shown(found, .cards).count == SearchFinding.groupLimit + 5)
     }
 
     private static func name(_ key: SearchKey) -> String {

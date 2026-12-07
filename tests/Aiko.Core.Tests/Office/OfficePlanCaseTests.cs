@@ -62,6 +62,8 @@ public class OfficePlanCaseTests
         {
             Assert.Equal(Enum.Parse<StateSign>(sign.Value.GetString()!), board.Rows.Single(r => Name(r) == sign.Name).Sign);
         }
+
+        Assert.Equal(Strings(expected.GetProperty("must")), board.Rows.Where(r => r.Must).Select(Name));
     }
 
     [Fact]
@@ -166,7 +168,20 @@ public class OfficePlanCaseTests
         Assert.Equal(card, PlanSelection.Openable(PlanPick.OfRelease(card)));
         Assert.Null(PlanSelection.Openable(PlanPick.OfDeck("SL")));
         Assert.Null(PlanSelection.Openable(null));
-        Assert.Equal(["Tab", "Enter", "Esc", "/"], PlanSelection.Keys().Select(pair => pair.Key));
+        Assert.Equal(["Tab", "Enter", "Esc", "/"], PlanSelection.Keys(PlanScale.Day).Select(pair => pair.Key));
+        Assert.Equal(["Tab", "Enter", "N", "Esc", "/"], PlanSelection.Keys(PlanScale.Month).Select(pair => pair.Key));
+        Assert.Equal(Aiko.Core.Strings.KeysNewRelease, PlanSelection.Keys(PlanScale.Month)[2].Verb);
+        Assert.Equal(Aiko.Core.Strings.KeysNewGoal, PlanSelection.Keys(PlanScale.Month, goal: true)[2].Verb);
+    }
+
+    [Fact]
+    public void A_new_release_goes_to_the_selected_deck()
+    {
+        var month = Board(PlanScale.Month);
+        foreach (var row in Cases.GetProperty("newIn").EnumerateArray())
+        {
+            Assert.True(row[1].GetString() == PlanSelection.DeckOf(Pick(row[0]), month), row.GetRawText());
+        }
     }
 
     private static string Name(PlanRow row) => row.Key.Environment + ":" + row.Key.Number.ToString(CultureInfo.InvariantCulture);

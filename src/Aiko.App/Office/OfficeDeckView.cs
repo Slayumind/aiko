@@ -148,7 +148,7 @@ sealed partial class OfficeDeckView : OfficeView
             }
         };
         _split.Stage = stage;
-        _keys.Show([.. DeckSelection.DeckKeys(_pick is not null).Select(pair => new KeyAction(pair, KeyRun(pair.Key)))]);
+        _keys.Show([.. DeckSelection.DeckKeys(_pick is not null, _board?.Area == true).Select(pair => new KeyAction(pair, KeyRun(pair.Key)))]);
         _scroll.ScrollToVerticalOffset(offset);
     }
 
@@ -427,13 +427,14 @@ sealed partial class OfficeDeckView : OfficeView
     {
         "Enter" => OpenSelected,
         "N" => StartAdding,
+        "R" => NewRelease,
         "E" => Edit,
         "Esc" => Escape,
         _ => () => Scene.Go(new OfficePlace(OfficePage.Search)),
     };
 
-    /// Enter opens the selected, N types a new card, E edits the deck, Esc clears the selection or
-    /// goes back to the register.
+    /// Enter opens the selected, N types a new card, R opens the window of a new release of the deck,
+    /// E edits the deck, Esc clears the selection or goes back to the register.
     private void OnKey(object sender, KeyEventArgs e)
     {
         if (e.Handled || e.OriginalSource is TextBox || _layer.IsOpen || Keyboard.Modifiers != ModifierKeys.None)
@@ -449,6 +450,9 @@ sealed partial class OfficeDeckView : OfficeView
             case Key.N:
                 StartAdding();
                 break;
+            case Key.R:
+                NewRelease();
+                break;
             case Key.E:
                 Edit();
                 break;
@@ -461,6 +465,8 @@ sealed partial class OfficeDeckView : OfficeView
 
         e.Handled = true;
     }
+
+    private void NewRelease() => Scene.NewRelease(Store, Deck);
 
     /// The selection of a door of the checks.
     private static DeckPick? Door(string door) => door.Split(':') switch

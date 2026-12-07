@@ -416,12 +416,41 @@ sealed partial class TerminalPanel
 
     // ---- the name ----
 
-    /// F2 or the pair "F2 rename": the name of the chosen session becomes a field in its row.
-    public void StartRename()
+    /// F2 or the pair "F2 rename": the name of the chosen session becomes a field in its row. A
+    /// second F2 while the name changes does nothing, so the half name is not saved. A list folded
+    /// away (Ctrl+B) or closed under its tab in a narrow window comes out first, so the field can
+    /// take the keys.
+    public void StartRename() => StartRename(listShown: false);
+
+    private void StartRename(bool listShown)
     {
-        if (_closing is null && _renameStarts.FirstOrDefault(start => start.Id == _view?.SessionId).Start is { } start)
+        if (_renaming is not null || _closing is not null)
+        {
+            return;
+        }
+
+        if (!listShown && ListHidden)
+        {
+            ShowHiddenList();
+
+            // After the window has given the keys back to the terminal on the unfold.
+            Dispatcher.BeginInvoke(() => StartRename(listShown: true), System.Windows.Threading.DispatcherPriority.Background);
+            return;
+        }
+
+        if (_renameStarts.FirstOrDefault(start => start.Id == _view?.SessionId).Start is { } start)
         {
             start();
+        }
+    }
+
+    private bool ListHidden => _narrow ? !_listPopup.IsOpen : _view is { ListFolded: true };
+
+    private void ShowHiddenList()
+    {
+        if (!ToggleListUnderTab())
+        {
+            KeyAsked?.Invoke(SessionKeyAction.ToggleList);
         }
     }
 

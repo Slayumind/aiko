@@ -132,11 +132,13 @@ struct OfficeDecksCaseTests {
             #expect(Self.numbers(row["cards"]) == cards.filter { DeckSelection.lit(pick, $0) }.map { Optional($0.card.number) })
         }
 
-        let decks = OfficeDecks.register(Self.offices(), Self.today).decks
+        let register = OfficeDecks.register(Self.offices(), Self.today)
         for row in Self.cases["litDecks"]?.arrayValue ?? [] {
-            let pick = row["pick"]?.stringValue
-            let lit = decks.filter { DeckSelection.lit(pick, $0) }.map(\.deck.code)
+            let parts = row["pick"]?.stringValue?.split(separator: ":").map(String.init) ?? []
+            let pick = parts.count == 2 ? DeckId(parts[0], parts[1]) : nil
+            let lit = register.decks.filter { DeckSelection.lit(pick, $0) }.map(\.deck.code)
             #expect((row["decks"]?.arrayValue ?? []).map { $0.stringValue ?? "" } == lit)
+            #expect(pick == nil || register.find(pick)?.deck.code == lit.first)
         }
 
         for row in Self.cases["on"]?.arrayValue ?? [] {
@@ -166,8 +168,10 @@ struct OfficeDecksCaseTests {
         #expect(Self.strings(keys?["deck"]) == DeckSelection.deckKeys(selected: true).map(\.key))
         #expect(DeckSelection.registerKeys(selected: false)[0].verb == Strings.planKeyOpen)
         #expect(DeckSelection.registerKeys(selected: true)[0].verb == Strings.decksKeyOpenDeck)
-        #expect(DeckSelection.deckKeys(selected: false)[3].verb == Strings.deckKeyBack)
-        #expect(DeckSelection.deckKeys(selected: true)[3].verb == Strings.planKeyClear)
+        #expect(DeckSelection.deckKeys(selected: false)[4].verb == Strings.deckKeyBack)
+        #expect(DeckSelection.deckKeys(selected: true)[4].verb == Strings.planKeyClear)
+        #expect(DeckSelection.deckKeys(selected: false)[2].verb == Strings.keysNewRelease)
+        #expect(DeckSelection.deckKeys(selected: false, area: true)[2].verb == Strings.keysNewGoal)
     }
 
     @Test

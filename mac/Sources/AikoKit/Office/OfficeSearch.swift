@@ -69,15 +69,22 @@ public struct SearchItem: Sendable, Equatable {
     public var group: SearchGroup { key.group }
 }
 
-/// The found things of one group: at most SearchFinding.groupLimit rows, and how many there are.
+/// The found things of one group, all of them.
 public struct SearchFoundGroup: Sendable, Equatable {
     public let group: SearchGroup
     public let items: [SearchItem]
-    public let total: Int
+
+    public var total: Int { items.count }
+
+    /// The rows the screen shows: among all groups at most SearchFinding.groupLimit, every row when
+    /// the filter keeps this group alone.
+    public func rows(alone: Bool) -> [SearchItem] {
+        alone ? items : Array(items.prefix(SearchFinding.groupLimit))
+    }
 }
 
 /// What the search found, in its groups. A group with nothing found is not there. An empty query
-/// lists the archive only.
+/// lists the recent conversations and the archive.
 public struct SearchFound: Sendable, Equatable {
     public let query: String
     public let groups: [SearchFoundGroup]
@@ -94,17 +101,22 @@ public struct SearchFound: Sendable, Equatable {
 
 /// The search of the title bar (D-555, D-556): the names and first messages of conversations of
 /// both environments, as the palette found them; the names and goals of releases; the titles and
-/// checklists of cards; and the archive by title, checklist and the name of the release. In each
-/// group the things whose title matches come first, then the latest. Cases:
+/// checklists of cards and the name of their deck; and the archive by title, checklist, the name of
+/// the release and of the deck. In each group the things whose title matches come first, then the
+/// latest. Without a query: the conversations the session search gives for none (open, recently
+/// closed and recently started outside Aiko) and the whole archive. Cases:
 /// spec/cases/office-search. The twin of SearchFinding in OfficeSearch.cs.
 public enum SearchFinding {
-    /// How many rows a group shows at most: a short query can match a thousand cards.
+    /// How many rows a group shows among all groups: a short query can match a thousand cards.
     public static let groupLimit = 100
 
     public static func find(_ query: String, _ offices: [SearchOffice], _ conversations: [SearchConversation]) -> SearchFound {
         let wanted = TextMatch.oneLine(query)
         if wanted.isEmpty {
-            return SearchFound(query: "", groups: groups([(.archive, archive(offices, nil))]))
+            return SearchFound(query: "", groups: groups([
+                (.conversations, conversations.map(conversation)),
+                (.archive, archive(offices, nil)),
+            ]))
         }
 
         return SearchFound(query: wanted, groups: groups([
@@ -116,7 +128,7 @@ public enum SearchFinding {
     }
 
     private static func groups(_ groups: [(SearchGroup, [SearchItem])]) -> [SearchFoundGroup] {
-        groups.filter { !$0.1.isEmpty }.map { SearchFoundGroup(group: $0.0, items: Array($0.1.prefix(groupLimit)), total: $0.1.count) }
+        groups.filter { !$0.1.isEmpty }.map { SearchFoundGroup(group: $0.0, items: $0.1) }
     }
 
     /// The conversations keep the order of the session search: open sessions, closed ones, then the
@@ -163,7 +175,7 @@ public enum SearchFinding {
         ordered(offices.flatMap { source in
             source.office.cards.compactMap { card -> (SearchItem, Bool)? in
                 let title = TextMatch.parts(card.title, wanted)
-                guard title != nil || inChecklist(card, wanted) else { return nil }
+                guard title != nil || inChecklist(card, wanted) || inDeck(source.office, card, wanted) else { return nil }
                 return (cardItem(.cards, source, card, title), title != nil)
             }
         })
@@ -178,7 +190,9 @@ public enum SearchFinding {
                 }
 
                 let title = TextMatch.parts(card.title, wanted)
-                guard title != nil || inChecklist(card, wanted) || inRelease(source.office, card, wanted) else { return nil }
+                guard title != nil || inChecklist(card, wanted) || inRelease(source.office, card, wanted)
+                    || inDeck(source.office, card, wanted)
+                else { return nil }
                 return (cardItem(.archive, source, card, title), title != nil)
             }
         })
@@ -206,6 +220,11 @@ public enum SearchFinding {
     private static func inRelease(_ office: OfficeData, _ card: OfficeCard, _ wanted: String) -> Bool {
         guard let number = card.release, let release = office.findRelease(number) else { return false }
         return has(release.name, wanted)
+    }
+
+    private static func inDeck(_ office: OfficeData, _ card: OfficeCard, _ wanted: String) -> Bool {
+        guard let code = card.deck, let deck = office.findDeck(code) else { return false }
+        return has(deck.name, wanted)
     }
 
     /// Whether the text on one line holds the query.

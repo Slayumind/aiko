@@ -636,8 +636,6 @@ public enum Strings {
         "OfficeFocusCount": ("{0} of {1} done · norm {2}", "{0} из {1} готово · норма {2}"),
         "OfficeFocusBoth": ("both environments: {0} of {1}", "в обеих средах {0} из {1}"),
         "OfficeMust": ("must", "обязательно"),
-        "OfficeMustOn": ("Mark as must", "Отметить «обязательно»"),
-        "OfficeMustOff": ("Take off must", "Снять «обязательно»"),
         "OfficeFocusEmpty": ("Empty.", "Пусто."),
         "OfficeNoRelease": ("No release", "Без релиза"),
         "OfficeTypeDebt": ("debt", "долг"),
@@ -970,7 +968,7 @@ public enum Strings {
         "DeckKeyBack": ("to decks", "к колодам"),
         "SearchFound": ("{0} found", "найдено {0}"),
         "SearchFoundTitle": ("Found {0}", "Найдено {0}"),
-        "SearchInArchive": ("{0} in the archive", "в архиве {0}"),
+        "SearchRecent": ("{0} recent and archived", "недавние и архив {0}"),
         "SearchFilterAll": ("all", "все"),
         "SearchConversations": ("Conversations", "Разговоры"),
         "SearchReleases": ("Releases", "Релизы"),
@@ -1009,6 +1007,12 @@ public enum Strings {
         "SearchKeyBack": ("back", "назад"),
         "SearchKeyRestore": ("return", "вернуть"),
         "SearchQuoted": ("“{0}”", "«{0}»"),
+        "KeysNewRelease": ("new release", "новый релиз"),
+        "KeysNewGoal": ("new goal", "новая цель"),
+        "KeysComment": ("comment", "комментарий"),
+        "OfficePropMust": ("Must", "Обязательно"),
+        "OfficeMustNo": ("no", "нет"),
+        "OfficeMustYes": ("yes", "да"),
     ]
 
     /// Uicons by Flaticon
@@ -2799,12 +2803,6 @@ public enum Strings {
     /// must
     public static var officeMust: String { Strings.get("OfficeMust") }
 
-    /// Mark as must
-    public static var officeMustOn: String { Strings.get("OfficeMustOn") }
-
-    /// Take off must
-    public static var officeMustOff: String { Strings.get("OfficeMustOff") }
-
     /// Empty.
     public static var officeFocusEmpty: String { Strings.get("OfficeFocusEmpty") }
 
@@ -3801,8 +3799,8 @@ public enum Strings {
     /// Found {0}
     public static var searchFoundTitle: String { Strings.get("SearchFoundTitle") }
 
-    /// {0} in the archive
-    public static var searchInArchive: String { Strings.get("SearchInArchive") }
+    /// {0} recent and archived
+    public static var searchRecent: String { Strings.get("SearchRecent") }
 
     /// all
     public static var searchFilterAll: String { Strings.get("SearchFilterAll") }
@@ -3917,4 +3915,22 @@ public enum Strings {
 
     /// “{0}”
     public static var searchQuoted: String { Strings.get("SearchQuoted") }
+
+    /// new release
+    public static var keysNewRelease: String { Strings.get("KeysNewRelease") }
+
+    /// new goal
+    public static var keysNewGoal: String { Strings.get("KeysNewGoal") }
+
+    /// comment
+    public static var keysComment: String { Strings.get("KeysComment") }
+
+    /// Must
+    public static var officePropMust: String { Strings.get("OfficePropMust") }
+
+    /// no
+    public static var officeMustNo: String { Strings.get("OfficeMustNo") }
+
+    /// yes
+    public static var officeMustYes: String { Strings.get("OfficeMustYes") }
 }

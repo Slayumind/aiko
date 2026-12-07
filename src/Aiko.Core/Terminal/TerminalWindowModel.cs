@@ -44,8 +44,9 @@ public sealed record TerminalWindowModel(string Environment, string? SessionId)
     }
 
     /// A new window opens on the dashboard of the Office while no session runs (D-549): there is
-    /// no conversation to come back to. Without an Office it opens on the sessions.
-    public static bool OpensOnDashboard(int running, bool office) => running == 0 && office;
+    /// no conversation to come back to. Without an Office it opens on the sessions. A window opened
+    /// for a screen of the Office or for the settings shows what was asked for.
+    public static bool OpensOnDashboard(int running, bool office, bool placeAsked) => running == 0 && office && !placeAsked;
 
     public MainView View(TerminalSessions sessions) =>
         Session(sessions) is not null ? MainView.Terminal : MainView.NoSessions;

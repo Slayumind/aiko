@@ -99,14 +99,28 @@ public enum PlanSelection {
         return pick.item
     }
 
+    /// The deck a new release from the month scale goes to: the selected deck, or the deck of the
+    /// selected release. Nil without one, and for the cards without a deck.
+    public static func deckOf(_ pick: PlanPick?, _ month: PlanBoard) -> String? {
+        guard let pick else {
+            return nil
+        }
+
+        let deck: String?
+        switch pick.kind {
+        case .deck: deck = pick.deck
+        case .release: deck = pick.item.flatMap { month.find($0)?.deck }
+        case .card, .column: deck = nil
+        }
+
+        return deck?.isEmpty == false ? deck : nil
+    }
+
     /// The pairs of the keys line of the Plan: Tab scale, Enter open, Esc clear the selection, /
-    /// search.
-    public static func keys() -> [KeyPair] {
-        [
-            KeyPair("Tab", Strings.planKeyScale),
-            KeyPair("Enter", Strings.planKeyOpen),
-            KeyPair("Esc", Strings.planKeyClear),
-            KeyPairs.search,
-        ]
+    /// search. The month scale adds N new release, or new goal when it goes to an area.
+    public static func keys(_ scale: PlanScale, goal: Bool = false) -> [KeyPair] {
+        [KeyPair("Tab", Strings.planKeyScale), KeyPair("Enter", Strings.planKeyOpen)]
+            + (scale == .month ? [KeyPair("N", goal ? Strings.keysNewGoal : Strings.keysNewRelease)] : [])
+            + [KeyPair("Esc", Strings.planKeyClear), KeyPairs.search]
     }
 }

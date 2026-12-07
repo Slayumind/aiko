@@ -137,12 +137,13 @@ public class OfficeDecksCaseTests
             Assert.True(Numbers(row.GetProperty("cards")).SequenceEqual(cards.Where(c => DeckSelection.Lit(pick, c)).Select(c => (int?)c.Card.Number)), row.GetRawText());
         }
 
-        var decks = OfficeDecks.Register(Offices(), Today).Decks;
+        var register = OfficeDecks.Register(Offices(), Today);
         foreach (var row in Cases.GetProperty("litDecks").EnumerateArray())
         {
-            var pick = row.GetProperty("pick").GetString();
-            var lit = decks.Where(d => DeckSelection.Lit(pick, d)).Select(d => d.Deck.Code);
+            var pick = row.GetProperty("pick").GetString()?.Split(':') is [var environment, var code] ? new DeckId(environment, code) : null;
+            var lit = register.Decks.Where(d => DeckSelection.Lit(pick, d)).Select(d => d.Deck.Code).ToList();
             Assert.True(row.GetProperty("decks").EnumerateArray().Select(d => d.GetString()).SequenceEqual(lit), row.GetRawText());
+            Assert.True(pick is null || register.Find(pick)?.Deck.Code == lit.FirstOrDefault(), row.GetRawText());
         }
 
         foreach (var row in Cases.GetProperty("on").EnumerateArray())
@@ -175,8 +176,10 @@ public class OfficeDecksCaseTests
         Assert.Equal(Keys(keys, "deck"), DeckSelection.DeckKeys(true).Select(k => k.Key));
         Assert.Equal(Strings.PlanKeyOpen, DeckSelection.RegisterKeys(false)[0].Verb);
         Assert.Equal(Strings.DecksKeyOpenDeck, DeckSelection.RegisterKeys(true)[0].Verb);
-        Assert.Equal(Strings.DeckKeyBack, DeckSelection.DeckKeys(false)[3].Verb);
-        Assert.Equal(Strings.PlanKeyClear, DeckSelection.DeckKeys(true)[3].Verb);
+        Assert.Equal(Strings.DeckKeyBack, DeckSelection.DeckKeys(false)[4].Verb);
+        Assert.Equal(Strings.PlanKeyClear, DeckSelection.DeckKeys(true)[4].Verb);
+        Assert.Equal(Strings.KeysNewRelease, DeckSelection.DeckKeys(false)[2].Verb);
+        Assert.Equal(Strings.KeysNewGoal, DeckSelection.DeckKeys(false, area: true)[2].Verb);
     }
 
     [Fact]

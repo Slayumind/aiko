@@ -57,6 +57,8 @@ struct OfficePlanCaseTests {
         for name in signs.keys {
             #expect(board.rows.first { Self.name($0) == name }?.sign?.rawValue == signs[name]?.stringValue)
         }
+
+        #expect(Self.strings(expected?["must"]) == board.rows.filter(\.must).map(Self.name))
     }
 
     @Test
@@ -146,7 +148,19 @@ struct OfficePlanCaseTests {
         #expect(PlanSelection.openable(.ofRelease(card)) == card)
         #expect(PlanSelection.openable(.ofDeck("SL")) == nil)
         #expect(PlanSelection.openable(nil) == nil)
-        #expect(PlanSelection.keys().map(\.key) == ["Tab", "Enter", "Esc", "/"])
+        #expect(PlanSelection.keys(.day).map(\.key) == ["Tab", "Enter", "Esc", "/"])
+        #expect(PlanSelection.keys(.month).map(\.key) == ["Tab", "Enter", "N", "Esc", "/"])
+        #expect(PlanSelection.keys(.month)[2].verb == Strings.keysNewRelease)
+        #expect(PlanSelection.keys(.month, goal: true)[2].verb == Strings.keysNewGoal)
+    }
+
+    @Test
+    func aNewReleaseGoesToTheSelectedDeck() {
+        let month = Self.board(.month)
+        for row in Self.cases["newIn"]?.arrayValue ?? [] {
+            let parts = row.arrayValue ?? []
+            #expect(parts[1].stringValue == PlanSelection.deckOf(Self.pick(parts[0]), month), "\(row.toJsonString(escaping: .relaxed))")
+        }
     }
 
     private static func name(_ row: PlanRow) -> String {

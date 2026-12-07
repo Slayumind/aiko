@@ -103,7 +103,8 @@ public class DocumentKeysTests
         state.GetProperty("open").GetInt32(),
         state.GetProperty("done").GetBoolean(),
         state.GetProperty("session").GetBoolean(),
-        state.GetProperty("deleting").GetBoolean());
+        state.GetProperty("deleting").GetBoolean(),
+        state.TryGetProperty("comments", out var comments) ? comments.GetInt32() : 0);
 
     private static void Same(JsonElement row, string column, IReadOnlyList<DocumentKey> keys)
     {
