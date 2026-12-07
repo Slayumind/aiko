@@ -784,7 +784,7 @@ public enum Strings {
         "TerminalCloseAsk": ("close?", "закрыть?"),
         "TerminalStopAndCloseAsk": ("stop and close?", "остановить и закрыть?"),
         "TerminalEmptyTitle": ("No open sessions in {0}", "Открытых сессий в {0} нет"),
-        "TerminalEmptyBody": ("New one: Cmd+Shift+T, or point at a folder and press \"+\". Closed ones are in the search, Cmd+Shift+K.", "Новая — Cmd+Shift+T, или наведи на папку и нажми «+». Закрытые — в поиске, Cmd+Shift+K."),
+        "TerminalEmptyBody": ("New: Cmd+Shift+T, or point at a folder and press \"+\". Closed ones: search, Cmd+Shift+K.", "Новая — Cmd+Shift+T, или наведи на папку и нажми «+». Закрытые — в поиске, Cmd+Shift+K."),
     ]
 
     /// Uicons by Flaticon
@@ -3019,6 +3019,6 @@ public enum Strings {
     /// No open sessions in {0}
     public static var terminalEmptyTitle: String { Strings.get("TerminalEmptyTitle") }
 
-    /// New one: Cmd+Shift+T, or point at a folder and press "+". Closed ones are in the search, ...
+    /// New: Cmd+Shift+T, or point at a folder and press "+". Closed ones: search, Cmd+Shift+K.
     public static var terminalEmptyBody: String { Strings.get("TerminalEmptyBody") }
 }

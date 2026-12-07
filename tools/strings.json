@@ -5240,7 +5240,7 @@
   [
     "TerminalEmptyBody",
     [
-      "New one: Ctrl+Shift+T, or point at a folder and press \"+\". Closed ones are in the search, Ctrl+Shift+K.",
+      "New: Ctrl+Shift+T, or point at a folder and press \"+\". Closed ones: search, Ctrl+Shift+K.",
       "Новая — Ctrl+Shift+T, или наведи на папку и нажми «+». Закрытые — в поиске, Ctrl+Shift+K."
     ]
   ]

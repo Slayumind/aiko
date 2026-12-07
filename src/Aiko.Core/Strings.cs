@@ -777,7 +777,7 @@ public static class Strings
             ["TerminalCloseAsk"] = ("close?", "закрыть?"),
             ["TerminalStopAndCloseAsk"] = ("stop and close?", "остановить и закрыть?"),
             ["TerminalEmptyTitle"] = ("No open sessions in {0}", "Открытых сессий в {0} нет"),
-            ["TerminalEmptyBody"] = ("New one: Ctrl+Shift+T, or point at a folder and press \"+\". Closed ones are in the search, Ctrl+Shift+K.", "Новая — Ctrl+Shift+T, или наведи на папку и нажми «+». Закрытые — в поиске, Ctrl+Shift+K."),
+            ["TerminalEmptyBody"] = ("New: Ctrl+Shift+T, or point at a folder and press \"+\". Closed ones: search, Ctrl+Shift+K.", "Новая — Ctrl+Shift+T, или наведи на папку и нажми «+». Закрытые — в поиске, Ctrl+Shift+K."),
         };
 
     public static string Get(string key) =>
@@ -3015,6 +3015,6 @@ public static class Strings
     /// No open sessions in {0}
     public static string TerminalEmptyTitle => Get("TerminalEmptyTitle");
 
-    /// New one: Ctrl+Shift+T, or point at a folder and press "+". Closed ones are in the search,...
+    /// New: Ctrl+Shift+T, or point at a folder and press "+". Closed ones: search, Ctrl+Shift+K.
     public static string TerminalEmptyBody => Get("TerminalEmptyBody");
 }
