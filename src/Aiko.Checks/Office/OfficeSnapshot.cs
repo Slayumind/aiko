@@ -27,6 +27,7 @@ static class OfficeSnapshot
 
         _ = Tips.Install(new Application());
         var deck = args.Length > 4 && args[4] != "-" ? args[4] : null;
+        var newDeck = deck;
         var width = args.Length > 5 && double.TryParse(args[5], out var w) ? w : 1200;
         var height = args.Length > 6 && double.TryParse(args[6], out var h) ? h : 760;
 
@@ -35,6 +36,11 @@ static class OfficeSnapshot
         // snapshot never reads the settings of this computer.
         var other = args.Length > 7 && args[7] != "-" ? args[7] : null;
         OpenDoors();
+        OfficeDecksView.TryNewDeck = page == OfficePage.Decks && deck?.StartsWith("+new", StringComparison.Ordinal) == true;
+        if (OfficeDecksView.TryNewDeck)
+        {
+            deck = null;
+        }
 
         var watch = System.Diagnostics.Stopwatch.StartNew();
         var scene = Scene(folder, other, page, deck);
@@ -44,16 +50,9 @@ static class OfficeSnapshot
         frame.UpdateLayout();
         var firstDraw = watch.ElapsedMilliseconds;
 
-        if (page == OfficePage.Decks && deck is not null && deck.StartsWith("+new", StringComparison.Ordinal))
+        if (OfficeDecksView.TryNewDeck)
         {
-            OpenNewDeck(frame, deck);
-        }
-
-        // AIKO_TRY_EDIT=1 on a deck opens its panel by the pencil, for a look at the deck edit.
-        if (page == OfficePage.Deck && Environment.GetEnvironmentVariable("AIKO_TRY_EDIT") == "1")
-        {
-            Tree.Find<Button>(frame, b => Equals(b.ToolTip, Strings.OfficeEditDeck))?.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
-            frame.UpdateLayout();
+            TypeNewDeck(frame, newDeck!);
         }
 
         // AIKO_TRY_SCROLL=<pixels> scrolls the longest list of the screen down, for a look at what
@@ -92,7 +91,10 @@ static class OfficeSnapshot
     /// The states of the screens for a picture, from the AIKO_TRY_ variables: AIKO_TRY_SEARCH=<text>
     /// types into the search of the archive, AIKO_TRY_ASK=<card number> opens its delete dialog.
     /// AIKO_TRY_PLAN_SCALE=month opens the Plan in the month scale; AIKO_TRY_PLAN_PICK selects on it
-    /// «card:Aiko:592», «release:Work:64», «deck:SL» or «column:1».
+    /// «card:Aiko:592», «release:Work:64», «deck:SL» or «column:1». AIKO_TRY_DECKS_PICK=<code> selects
+    /// a deck of the register, AIKO_TRY_DECK_PICK=card:<n> or release:<n> a card or a release of a
+    /// deck, AIKO_TRY_EDIT=1 opens the deck panel on a deck, AIKO_TRY_NEW_CARD=1 the field of a new
+    /// card.
     public static void OpenDoors()
     {
         OfficePlanView.TryScale = Environment.GetEnvironmentVariable("AIKO_TRY_PLAN_SCALE") is "month" or "Month" ? Aiko.Core.Office.PlanScale.Month : Aiko.Core.Office.PlanScale.Day;
@@ -106,6 +108,10 @@ static class OfficeSnapshot
         OfficeDashboardView.TryScale = Environment.GetEnvironmentVariable("AIKO_TRY_DASH_SCALE") is "quarter" or "Quarter" ? Aiko.Core.Office.DashScale.Quarter : Aiko.Core.Office.DashScale.Week;
         OfficeDashboardView.TryBack = int.TryParse(Environment.GetEnvironmentVariable("AIKO_TRY_DASH_BACK"), out var back) ? back : 0;
         OfficeDashboardView.TryPick = Environment.GetEnvironmentVariable("AIKO_TRY_DASH_PICK");
+        OfficeDecksView.TryPick = Environment.GetEnvironmentVariable("AIKO_TRY_DECKS_PICK");
+        OfficeDeckView.TryPick = Environment.GetEnvironmentVariable("AIKO_TRY_DECK_PICK");
+        OfficeDeckView.TryEdit = Environment.GetEnvironmentVariable("AIKO_TRY_EDIT") == "1";
+        OfficeDeckView.TryAdding = Environment.GetEnvironmentVariable("AIKO_TRY_NEW_CARD") == "1";
     }
 
     /// The scene of one or two Office folders at a page, as the window opens it. With the other
@@ -124,16 +130,11 @@ static class OfficeSnapshot
         return new OfficeScene(stores, new OfficePlace(page, deck, Environment: home), live);
     }
 
-    /// The deck "+new" draws the register with the panel "New deck" open. "+new=Q" also types Q as
-    /// the name and presses Create, to see the words of a refusal. Use it only with a name the core
-    /// refuses: a good name makes the deck in the folder.
-    private static void OpenNewDeck(FrameworkElement frame, string deck)
+    /// The deck "+new" draws the register with the panel "New deck" open (OfficeDecksView.TryNewDeck).
+    /// "+new=Q" also types Q as the name and presses Create, to see the words of a refusal. Use it
+    /// only with a name the core refuses: a good name makes the deck in the folder.
+    private static void TypeNewDeck(FrameworkElement frame, string deck)
     {
-        frame.Measure(new Size(frame.Width, frame.Height));
-        frame.Arrange(new Rect(0, 0, frame.Width, frame.Height));
-        frame.UpdateLayout();
-        Tree.Find<Button>(frame, b => Equals(b.ToolTip, Strings.OfficeNewDeck))?.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
-        frame.UpdateLayout();
         if (deck.Split('=', 2) is [_, var name])
         {
             if (Tree.Find<TextBox>(frame, _ => true) is { } field)
@@ -163,9 +164,7 @@ static class OfficeSnapshot
         }
 
         var by = new Vector(dx, dy);
-        var found = Tree.Find<Canvas>(frame, canvas => canvas.Tag is ColumnDrag drag && drag.Hold(id, by)) is not null
-            || Tree.Find<FrameworkElement>(frame, element => element.Tag is OfficeDeckView view && view.Hold(id, by)) is not null;
-        if (!found)
+        if (Tree.Find<Canvas>(frame, canvas => canvas.Tag is ColumnDrag drag && drag.Hold(id, by)) is null)
         {
             Log.Write($"AIKO_TRY_DRAG: no row {id} to hold");
         }

@@ -559,7 +559,7 @@ public static class Strings
             ["OfficeDecksNext"] = ("next up", "ближайшее"),
             ["OfficeDecksCriteria"] = ("criteria", "критерии"),
             ["OfficeDecksBlockers"] = ("blockers", "блокеры"),
-            ["OfficeDecksEmpty"] = ("No decks yet. Make the first one with + above, or ask the agent in a session.", "Колод пока нет. Заведи первую через «+» наверху или попроси агента в сессии."),
+            ["OfficeDecksEmpty"] = ("No decks yet. Make the first one with N, or ask the agent in a session.", "Колод пока нет. Заведи первую клавишей N или попроси агента в сессии."),
             ["OfficeGoal"] = ("goal", "цель"),
             ["OfficeNewDeck"] = ("New deck", "Новая колода"),
             ["OfficeNewDeckName"] = ("name", "название"),
@@ -935,6 +935,32 @@ public static class Strings
             ["DashDeckQuarter"] = ("{0} in 90 days", "{0} за 90 дней"),
             ["DashKeyBack"] = ("back", "назад"),
             ["DashKeyForward"] = ("forward", "вперёд"),
+            ["DecksColumnDeck"] = ("Deck", "Колода"),
+            ["DecksColumnNow"] = ("now", "сейчас"),
+            ["DecksAreas"] = ("{0} · areas {1}", "{0} · областей {1}"),
+            ["DecksCount"] = ("Decks", "Колод"),
+            ["DecksOpen"] = ("Open", "Открыто"),
+            ["DecksInWork"] = ("In work", "В работе"),
+            ["DecksInWorkValue"] = ("{0} releases and goals", "{0} релизов и целей"),
+            ["DecksShipped"] = ("Shipped", "Выпущено"),
+            ["DecksArea"] = ("area", "область"),
+            ["DecksProduct"] = ("product", "продукт"),
+            ["DecksReleasesCount"] = ("Releases · {0}", "Релизы · {0}"),
+            ["DecksGoalsCount"] = ("Goals · {0}", "Цели · {0}"),
+            ["DecksNoReleases"] = ("No releases.", "Релизов нет."),
+            ["DecksNoGoals"] = ("No goals.", "Целей нет."),
+            ["DecksShippedCount"] = ("Releases shipped: {0}.", "Выпущено релизов: {0}."),
+            ["DecksReachedCount"] = ("Goals reached: {0}.", "Достигнуто целей: {0}."),
+            ["DecksKeyOpenDeck"] = ("open deck", "открыть колоду"),
+            ["DecksKeyNewDeck"] = ("new deck", "новая колода"),
+            ["DeckSubtitle"] = ("deck · {0}", "колода · {0}"),
+            ["DeckGoals"] = ("Goals", "Цели"),
+            ["DeckShippedList"] = ("Shipped {0}: {1}.", "Выпущено {0}: {1}."),
+            ["DeckReachedList"] = ("Reached {0}: {1}.", "Достигнуто {0}: {1}."),
+            ["DeckLater"] = ("later", "позже"),
+            ["DeckKeyNewCard"] = ("new card", "новая карточка"),
+            ["DeckKeyEdit"] = ("edit", "изменить"),
+            ["DeckKeyBack"] = ("to decks", "к колодам"),
         };
 
     public static string Get(string key) =>
@@ -2518,7 +2544,7 @@ public static class Strings
     /// blockers
     public static string OfficeDecksBlockers => Get("OfficeDecksBlockers");
 
-    /// No decks yet. Make the first one with + above, or ask the agent in a session.
+    /// No decks yet. Make the first one with N, or ask the agent in a session.
     public static string OfficeDecksEmpty => Get("OfficeDecksEmpty");
 
     /// goal
@@ -3645,4 +3671,82 @@ public static class Strings
 
     /// forward
     public static string DashKeyForward => Get("DashKeyForward");
+
+    /// Deck
+    public static string DecksColumnDeck => Get("DecksColumnDeck");
+
+    /// now
+    public static string DecksColumnNow => Get("DecksColumnNow");
+
+    /// {0} · areas {1}
+    public static string DecksAreas => Get("DecksAreas");
+
+    /// Decks
+    public static string DecksCount => Get("DecksCount");
+
+    /// Open
+    public static string DecksOpen => Get("DecksOpen");
+
+    /// In work
+    public static string DecksInWork => Get("DecksInWork");
+
+    /// {0} releases and goals
+    public static string DecksInWorkValue => Get("DecksInWorkValue");
+
+    /// Shipped
+    public static string DecksShipped => Get("DecksShipped");
+
+    /// area
+    public static string DecksArea => Get("DecksArea");
+
+    /// product
+    public static string DecksProduct => Get("DecksProduct");
+
+    /// Releases · {0}
+    public static string DecksReleasesCount => Get("DecksReleasesCount");
+
+    /// Goals · {0}
+    public static string DecksGoalsCount => Get("DecksGoalsCount");
+
+    /// No releases.
+    public static string DecksNoReleases => Get("DecksNoReleases");
+
+    /// No goals.
+    public static string DecksNoGoals => Get("DecksNoGoals");
+
+    /// Releases shipped: {0}.
+    public static string DecksShippedCount => Get("DecksShippedCount");
+
+    /// Goals reached: {0}.
+    public static string DecksReachedCount => Get("DecksReachedCount");
+
+    /// open deck
+    public static string DecksKeyOpenDeck => Get("DecksKeyOpenDeck");
+
+    /// new deck
+    public static string DecksKeyNewDeck => Get("DecksKeyNewDeck");
+
+    /// deck · {0}
+    public static string DeckSubtitle => Get("DeckSubtitle");
+
+    /// Goals
+    public static string DeckGoals => Get("DeckGoals");
+
+    /// Shipped {0}: {1}.
+    public static string DeckShippedList => Get("DeckShippedList");
+
+    /// Reached {0}: {1}.
+    public static string DeckReachedList => Get("DeckReachedList");
+
+    /// later
+    public static string DeckLater => Get("DeckLater");
+
+    /// new card
+    public static string DeckKeyNewCard => Get("DeckKeyNewCard");
+
+    /// edit
+    public static string DeckKeyEdit => Get("DeckKeyEdit");
+
+    /// to decks
+    public static string DeckKeyBack => Get("DeckKeyBack");
 }

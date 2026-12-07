@@ -67,16 +67,19 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
 
     /// A row of a column: the sign, the title that wraps and the meta on the right. Dim rows fade
     /// to BarTrack; under the mouse a title grows one step brighter.
-    public static Grid Row(PlanRow row, string? meta, bool lit, bool selected)
+    public static Grid Row(PlanRow row, string? meta, bool lit, bool selected) => Row(row.Sign, row.Title, row.Done, meta, lit, selected);
+
+    /// A row of any list of the series: the cards of a deck draw with it too.
+    public static Grid Row(StateSign? sign, string title, bool done, string? meta, bool lit, bool selected)
     {
         var grid = new Grid { Background = Brushes.Transparent, Cursor = Cursors.Hand, Margin = new Thickness(0, 2, 0, 2) };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(SignWidth + SignGap) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-        if (row.Sign is { } sign)
+        if (sign is { } state)
         {
-            var mark = Lined(SignMark.Create(sign));
+            var mark = Lined(SignMark.Create(state));
             mark.HorizontalAlignment = HorizontalAlignment.Left;
             mark.VerticalAlignment = VerticalAlignment.Top;
             if (!lit)
@@ -87,15 +90,15 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
             grid.Children.Add(mark);
         }
 
-        var tone = !lit ? "BarTrack" : selected ? "Ink" : row.Done ? "QuietText" : "Muted";
-        var title = Small(row.Title, tone);
-        title.TextWrapping = TextWrapping.Wrap;
-        title.VerticalAlignment = VerticalAlignment.Top;
-        Grid.SetColumn(title, 1);
-        grid.Children.Add(title);
+        var tone = !lit ? "BarTrack" : selected ? "Ink" : done ? "QuietText" : "Muted";
+        var words = Small(title, tone);
+        words.TextWrapping = TextWrapping.Wrap;
+        words.VerticalAlignment = VerticalAlignment.Top;
+        Grid.SetColumn(words, 1);
+        grid.Children.Add(words);
         if (!selected)
         {
-            Brighten(grid, title, tone, lit ? "Ink" : "Muted");
+            Brighten(grid, words, tone, lit ? "Ink" : "Muted");
         }
 
         if (meta is not null)
@@ -107,7 +110,7 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
             grid.Children.Add(right);
         }
 
-        grid.ToolTip = row.Title;
+        grid.ToolTip = title;
         return grid;
     }
 
@@ -122,6 +125,19 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
 
         var count = Ratio(row);
         return row.Goal ? string.Format(CultureInfo.CurrentCulture, Strings.PlanGoalMeta, count) : count;
+    }
+
+    /// The month of a release inside a line, as each language writes it: «декабрь», "December";
+    /// «позже» for a release without a month.
+    public static string MonthWord(string? month)
+    {
+        if (month is null || !DateOnly.TryParseExact(month + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
+        {
+            return Strings.DeckLater;
+        }
+
+        var name = OfficeLook.Culture.DateTimeFormat.MonthNames[date.Month - 1];
+        return Strings.Language == StringLanguage.Russian ? name.ToLower(OfficeLook.Culture) : name;
     }
 
     /// «13/28».
