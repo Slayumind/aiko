@@ -334,6 +334,7 @@ sealed class OfficePlanView : OfficeView
 
     private void Select(PlanPick? pick)
     {
+        _split.FadeNext();
         _pick = pick is null ? null : PlanSelection.Toggle(_pick, pick);
         Draw();
     }

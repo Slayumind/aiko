@@ -296,6 +296,7 @@ sealed class OfficeDecksView : OfficeView
 
     private void Select(DeckId? deck)
     {
+        _split.FadeNext();
         _pick = deck is null ? null : DeckSelection.Toggle(_pick, deck);
         Draw();
     }

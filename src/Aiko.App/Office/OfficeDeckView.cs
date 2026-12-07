@@ -376,6 +376,7 @@ sealed partial class OfficeDeckView : OfficeView
 
     private void Select(DeckPick? pick)
     {
+        _split.FadeNext();
         _pick = pick is null ? null : DeckSelection.Toggle(_pick, pick);
         Draw();
     }
