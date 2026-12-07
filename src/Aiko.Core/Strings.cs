@@ -731,7 +731,6 @@ public static class Strings
             ["OfficeCardSessionTip"] = ("Start a session for this card", "Начать сессию по карточке"),
             ["OfficeCardArchiveTip"] = ("Archive", "В архив"),
             ["OfficeDelete"] = ("Delete", "Удалить"),
-            ["OfficeCardCloseTip"] = ("Close · {key:back}", "Закрыть · {key:back}"),
             ["OfficeCardDeleteTitle"] = ("Delete this card?", "Удалить карточку?"),
             ["OfficeCardDeleteBody"] = ("“{0}” from the {1} deck goes away. You can't get it back.", "«{0}» из колоды {1} исчезнет. Вернуть её будет нельзя."),
             ["OfficeCardDeleteBodyInbox"] = ("“{0}” goes away. You can't get it back.", "«{0}» исчезнет. Вернуть её будет нельзя."),
@@ -773,10 +772,6 @@ public static class Strings
             ["PlanOther"] = ("Other", "Другое"),
             ["PlanCriteria"] = ("Criteria", "Критерии"),
             ["PlanCards"] = ("Cards", "Карточки"),
-            ["PlanNoChecklist"] = ("The card has no checklist.", "У карточки нет чек-листа."),
-            ["PlanRelease"] = ("release", "релиз"),
-            ["PlanGoal"] = ("goal", "цель"),
-            ["PlanInWeek"] = ("In the week's plan · {0}", "В плане на неделю · {0}"),
             ["PlanDeckWeek"] = ("{0} · week", "{0} · неделя"),
             ["PlanDeckMonths"] = ("{0} · by month", "{0} · по месяцам"),
             ["PlanKeyScale"] = ("scale", "масштаб"),
@@ -922,7 +917,6 @@ public static class Strings
             ["DashDayClosed"] = ("{0}, {1} · closed {2}", "{0}, {1} · закрыто {2}"),
             ["DashEmptyDay"] = ("No cards were closed on this day.", "В этот день карточек не закрывали."),
             ["DashEmptyMonth"] = ("Nothing was shipped this month.", "В этом месяце ничего не выпущено."),
-            ["DashShippedOn"] = ("shipped {0}", "выпущен {0}"),
             ["DashDeckWeek"] = ("{0} in 7 days", "{0} за 7 дней"),
             ["DashDeckQuarter"] = ("{0} in 90 days", "{0} за 90 дней"),
             ["DashKeyBack"] = ("back", "назад"),
@@ -964,8 +958,6 @@ public static class Strings
             ["SearchChecklist"] = ("Checklist · {0} of {1}", "Чек-лист · {0} из {1}"),
             ["SearchLastComment"] = ("Last comment · {0}", "Последний комментарий · {0}"),
             ["SearchStatus"] = ("Status", "Статус"),
-            ["SearchReleaseHead"] = ("{0} · release · {1}", "{0} · релиз · {1}"),
-            ["SearchGoalHead"] = ("{0} · goal · {1}", "{0} · цель · {1}"),
             ["SearchLater"] = ("later", "позже"),
             ["SearchConversationHead"] = ("{0} · {1} · conversation", "{0} · {1} · разговор"),
             ["SearchLast"] = ("Last", "Последний"),
@@ -3089,9 +3081,6 @@ public static class Strings
     /// Delete
     public static string OfficeDelete => Get("OfficeDelete");
 
-    /// Close · {key:back}
-    public static string OfficeCardCloseTip => Series.InputMap.Fill(Get("OfficeCardCloseTip"));
-
     /// Delete this card?
     public static string OfficeCardDeleteTitle => Get("OfficeCardDeleteTitle");
 
@@ -3214,18 +3203,6 @@ public static class Strings
 
     /// Cards
     public static string PlanCards => Get("PlanCards");
-
-    /// The card has no checklist.
-    public static string PlanNoChecklist => Get("PlanNoChecklist");
-
-    /// release
-    public static string PlanRelease => Get("PlanRelease");
-
-    /// goal
-    public static string PlanGoal => Get("PlanGoal");
-
-    /// In the week's plan · {0}
-    public static string PlanInWeek => Get("PlanInWeek");
 
     /// {0} · week
     public static string PlanDeckWeek => Get("PlanDeckWeek");
@@ -3662,9 +3639,6 @@ public static class Strings
     /// Nothing was shipped this month.
     public static string DashEmptyMonth => Get("DashEmptyMonth");
 
-    /// shipped {0}
-    public static string DashShippedOn => Get("DashShippedOn");
-
     /// {0} in 7 days
     public static string DashDeckWeek => Get("DashDeckWeek");
 
@@ -3787,12 +3761,6 @@ public static class Strings
 
     /// Status
     public static string SearchStatus => Get("SearchStatus");
-
-    /// {0} · release · {1}
-    public static string SearchReleaseHead => Get("SearchReleaseHead");
-
-    /// {0} · goal · {1}
-    public static string SearchGoalHead => Get("SearchGoalHead");
 
     /// later
     public static string SearchLater => Get("SearchLater");

@@ -80,6 +80,15 @@ sealed class OfficeDecksView : OfficeView
     /// The register selects decks only: Ctrl+Enter has nothing to go into here.
     protected override OfficeWork? Selected => null;
 
+    protected override void DrawKeys() =>
+        _keys.Show(_split.Keys(DeckSelection.RegisterKeys(_pick is not null), pair => new KeyAction(pair, KeyRun(pair.Key))));
+
+    protected override void ClearSelection()
+    {
+        _pick = null;
+        Draw();
+    }
+
     public override void Refresh()
     {
         var offices = Scene.Stores.Select(store => new PlanOffice(store.Environment.Name, store.Office) { Sessions = Scene.SessionSign }).ToList();
@@ -122,7 +131,7 @@ sealed class OfficeDecksView : OfficeView
         };
         _split.Stage = stage;
         _split.Panel = new DecksPanel(_look).Register(_register, _pick);
-        _keys.Show(_split.Keys(DeckSelection.RegisterKeys(_pick is not null), pair => new KeyAction(pair, KeyRun(pair.Key))));
+        DrawKeys();
         _scroll.ScrollToVerticalOffset(offset);
     }
 

@@ -153,7 +153,8 @@ public static class DocumentKeys
 
     private static DocumentKey ArchiveKey => new(new KeyPair(InputMap.Key(InputAction.Archive), Strings.KeysArchive), DocumentAction.Archive);
 
-    private static DocumentKey CloseKey => new(new KeyPair(InputMap.Key(InputAction.Back), Strings.KeysClose), DocumentAction.Close);
+    /// "Esc clear": the card stands in the panel of the selection, and Esc clears it (D-579).
+    private static DocumentKey CloseKey => new(new KeyPair(InputMap.Key(InputAction.Back), Strings.PlanKeyClear), DocumentAction.Close);
 
     /// "Ctrl+Enter to session", as on every list (KeyPairs.ToSession).
     private static DocumentKey SessionKey(bool inSession) => new(KeyPairs.ToSession(inSession), DocumentAction.Session);

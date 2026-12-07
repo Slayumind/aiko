@@ -30,7 +30,8 @@ enum OfficePage
 /// Where the Office is: a screen, the deck of the Deck screen with the environment it lives in, and
 /// the release to show first. A screen of all environments has no environment. Filter is the group
 /// the search opens on: Ctrl+Shift+K opens it on the conversations (D-557).
-sealed record OfficePlace(OfficePage Page, string? Deck = null, int? Release = null, string? Environment = null, SearchGroup? Filter = null);
+/// Card is the card to select on the Deck screen; a Release is selected there too (D-579).
+sealed record OfficePlace(OfficePage Page, string? Deck = null, int? Release = null, string? Environment = null, SearchGroup? Filter = null, int? Card = null);
 
 /// What the Office sees of the window around it, for the dashboard (D-549): the latest limits of an
 /// environment by its name, the sessions that run now, and the way to open one. The scene of a
@@ -78,6 +79,90 @@ abstract class OfficeView
         Scene.EnterSession(work.Store, work.Kind, work.Number);
         return true;
     }
+
+    /// The card or the release in the panel, in place of a window (D-579): the page of the
+    /// selected, kept while the same one stays selected so a field keeps its text and the red strip
+    /// its question; or the page of a new release R opened. Null with nothing of the kind selected.
+    private OfficeDocumentPage? _page;
+
+    /// The page of a new release, until the selection changes or Esc.
+    private OfficeReleasePage? _draft;
+
+    /// Clears the selection of the screen and draws it again.
+    protected abstract void ClearSelection();
+
+    /// Draws the keys line of the screen again: the pairs of the page changed.
+    protected abstract void DrawKeys();
+
+    /// The page for the panel now, drawn again from the store when it is kept.
+    protected OfficeDocumentPage? PanelPage()
+    {
+        if (Selected is { } work)
+        {
+            _draft = null;
+            var kept = work.Kind == WorkKind.Card ? _page is OfficeCardPage : _page is OfficeReleasePage;
+            if (kept && _page!.Shows(work.Store, work.Number))
+            {
+                _page.Refresh();
+                return _page;
+            }
+
+            return _page = Wired(work.Kind == WorkKind.Card
+                ? new OfficeCardPage(Scene, work.Store, work.Number, Later(ClearSelection))
+                : new OfficeReleasePage(Scene, work.Store, work.Number, null, Later(ClearSelection)));
+        }
+
+        return _page = _draft;
+    }
+
+    /// R: a new release of a deck in the panel, where a release opens (D-579).
+    public void NewRelease(OfficeStore store, string? deck)
+    {
+        ClearSelection();
+        _draft = (OfficeReleasePage)Wired(new OfficeReleasePage(Scene, store, null, deck, Later(CloseDraft)));
+        Refresh();
+    }
+
+    /// The keys line while a page is in the panel: its pairs only (mock-go).
+    protected IReadOnlyList<KeyAction>? PageKeys(OfficeDocumentPage? page) => page?.KeyActions;
+
+    /// A key for the page in the panel first: Esc closes its question, then clears the selection;
+    /// the other keys of its pairs run them. False when the page has no use for the key.
+    protected bool PageKey(KeyEventArgs e, OfficeDocumentPage? page)
+    {
+        if (page is null)
+        {
+            return false;
+        }
+
+        if (InputKeys.IsKey(e.Key, Aiko.Core.Series.InputAction.Back) && Keyboard.Modifiers == ModifierKeys.None)
+        {
+            if (!page.CloseQuestion())
+            {
+                page.Close();
+            }
+
+            return true;
+        }
+
+        return page.PressKey(e.Key == Key.System ? e.SystemKey : e.Key, Keyboard.Modifiers, e.IsRepeat, typing: false);
+    }
+
+    private void CloseDraft()
+    {
+        _draft = null;
+        Refresh();
+    }
+
+    private OfficeDocumentPage Wired(OfficeDocumentPage page)
+    {
+        page.KeysChanged += DrawKeys;
+        return page;
+    }
+
+    /// The page asks to close while it draws itself (its card was archived by an agent): the screen
+    /// clears after the drawing is over.
+    private Action Later(Action close) => () => Root.Dispatcher.BeginInvoke(close);
 }
 
 /// A card or a release of the Office of one environment.
@@ -231,10 +316,6 @@ sealed class OfficeScene : Border
 
     public bool CanGoBack => _back.Count > 0;
 
-    /// A card of an environment is to be opened in its own window (D-479). A number alone does not
-    /// name a card: each environment counts its own.
-    public event Action<OfficeStore, int>? CardAsked;
-
     /// A session is to be started for a card: in the folder of its deck, on its release (D-481, D-497).
     public event Action<OfficeStore, int>? SessionAsked;
 
@@ -260,7 +341,28 @@ sealed class OfficeScene : Border
         }
     }
 
-    public void OpenCard(OfficeStore store, int number) => CardAsked?.Invoke(store, number);
+    /// A card opens on its deck, selected, with the card in the panel (D-579). A number alone does
+    /// not name a card: each environment counts its own. A card without a deck has no screen to
+    /// open on, and nothing happens.
+    public void OpenCard(OfficeStore store, int number) => Go(PlaceOf(store.Office, store.Environment.Name, WorkKind.Card, number));
+
+    /// A release or a goal opens on its deck the same way.
+    public void OpenRelease(OfficeStore store, int number) => Go(PlaceOf(store.Office, store.Environment.Name, WorkKind.Release, number));
+
+    /// The Deck screen with a card or a release of an environment selected; the Plan when it has no
+    /// deck.
+    public static OfficePlace PlaceOf(OfficeData office, string environment, WorkKind kind, int number)
+    {
+        var deck = kind == WorkKind.Card ? office.FindCard(number)?.Deck : office.FindRelease(number)?.Deck;
+        if (deck is not { Length: > 0 })
+        {
+            return new OfficePlace(OfficePage.Plan);
+        }
+
+        return kind == WorkKind.Card
+            ? new OfficePlace(OfficePage.Deck, deck, Environment: environment, Card: number)
+            : new OfficePlace(OfficePage.Deck, deck, number, environment);
+    }
 
     public void StartSession(OfficeStore store, int number) => SessionAsked?.Invoke(store, number);
 
@@ -269,17 +371,10 @@ sealed class OfficeScene : Border
 
     public void StartDeckSession(OfficeStore store, string deck) => DeckSessionAsked?.Invoke(store, deck);
 
-    /// A release or a goal is to be opened in its own window (D-515).
-    public event Action<OfficeStore, int>? ReleaseAsked;
-
-    /// The window of a new release is to open, in this deck or in one chosen in the window.
-    public event Action<OfficeStore, string?>? NewReleaseAsked;
-
     /// A session is to be started for a release: in the folder of its deck, with the agent told to
     /// take its next card.
     public event Action<OfficeStore, int>? ReleaseSessionAsked;
 
-    public void OpenRelease(OfficeStore store, int number) => ReleaseAsked?.Invoke(store, number);
 
     /// The conversations of all environments that the session search finds for a query (D-556),
     /// with the sign of each session. The window gives them; until it does the search finds none.
@@ -293,7 +388,8 @@ sealed class OfficeScene : Border
     /// The conversations were read again: the screen finds once more.
     public void ConversationsRead() => _view?.Refresh();
 
-    public void NewRelease(OfficeStore store, string? deck) => NewReleaseAsked?.Invoke(store, deck);
+    /// R: a new release in the panel of the screen, in this deck or in one chosen there (D-579).
+    public void NewRelease(OfficeStore store, string? deck) => _view?.NewRelease(store, deck);
 
     public void StartReleaseSession(OfficeStore store, int number) => ReleaseSessionAsked?.Invoke(store, number);
 
@@ -385,7 +481,7 @@ sealed class OfficeScene : Border
         _said = null;
         _view = Place.Page switch
         {
-            OfficePage.Deck => new OfficeDeckView(this, Place.Deck ?? "", Place.Release),
+            OfficePage.Deck => new OfficeDeckView(this, Place.Deck ?? "", Place.Release, Place.Card),
             OfficePage.Plan => new OfficePlanView(this),
             OfficePage.Dashboard => new OfficeDashboardView(this),
             OfficePage.Search => new OfficeSearchView(this),

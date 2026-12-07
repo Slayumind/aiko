@@ -31,7 +31,9 @@ sealed class DashPanel(PlanLook look, IReadOnlyList<DashOffice> offices, Action<
             null => Summary(board, today, limits, waiting, now),
             DashPickKind.Column => Column(board, pick.Column),
             DashPickKind.Deck => Deck(board, pick.Deck!),
-            _ => board.Scale == DashScale.Week ? Card(board, pick.Item!) : Release(pick.Item!),
+
+            // A card or a release stands in the panel as itself (OfficeDocumentPage, D-579).
+            _ => [],
         };
         foreach (var part in parts)
         {
@@ -217,47 +219,6 @@ sealed class DashPanel(PlanLook look, IReadOnlyList<DashOffice> offices, Action<
         Widgets.FadeOnHover(holder, ink, "Muted", "Ink");
         PlanLook.OnClick(holder, () => select(DashPick.OfItem(item.Key)));
         return holder;
-    }
-
-    /// A card: its deck and release with the time it was closed, its title and its checklist.
-    private IEnumerable<FrameworkElement> Card(DashBoard board, PlanKey key)
-    {
-        if (board.Find(key) is not { } item || Office(key) is not { } office || FindCard(office, key.Number) is not { } card)
-        {
-            yield break;
-        }
-
-        var release = card.Release is { } number ? office.Office.FindRelease(number)?.Name : null;
-        var deck = look.DeckName(item.Deck);
-        yield return Group(item.Deck, release is null ? deck : deck + " · " + release, DashLook.Time(item.At));
-        yield return Title(card.Title);
-        var checklist = Checklist.Items(card.Description);
-        if (checklist.Count == 0)
-        {
-            yield return Note(Strings.PlanNoChecklist);
-        }
-
-        foreach (var point in checklist)
-        {
-            yield return PlanLook.Item(point.Done, point.Text);
-        }
-    }
-
-    /// A release: its deck and the day it shipped, its name and version, and its cards.
-    private IEnumerable<FrameworkElement> Release(PlanKey key)
-    {
-        if (Office(key)?.Office.FindRelease(key.Number) is not { ShippedAt: { } shipped } release)
-        {
-            yield break;
-        }
-
-        var day = DashLook.LongDate(DateOnly.FromDateTime(shipped.ToLocalTime().DateTime));
-        yield return Group(release.Deck, look.DeckName(release.Deck), string.Format(CultureInfo.CurrentCulture, Strings.DashShippedOn, day));
-        yield return Title(ReleaseTitle(key, " · "));
-        foreach (var card in Cards(key))
-        {
-            yield return PlanLook.Item(card.Status == CardStatus.Done, card.Title);
-        }
     }
 
     /// The head of a selected card or release: the icon of its deck, quiet words, and when at the

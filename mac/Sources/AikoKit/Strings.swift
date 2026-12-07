@@ -738,7 +738,6 @@ public enum Strings {
         "OfficeCardSessionTip": ("Start a session for this card", "Начать сессию по карточке"),
         "OfficeCardArchiveTip": ("Archive", "В архив"),
         "OfficeDelete": ("Delete", "Удалить"),
-        "OfficeCardCloseTip": ("Close · {key:back}", "Закрыть · {key:back}"),
         "OfficeCardDeleteTitle": ("Delete this card?", "Удалить карточку?"),
         "OfficeCardDeleteBody": ("“{0}” from the {1} deck goes away. You can't get it back.", "«{0}» из колоды {1} исчезнет. Вернуть её будет нельзя."),
         "OfficeCardDeleteBodyInbox": ("“{0}” goes away. You can't get it back.", "«{0}» исчезнет. Вернуть её будет нельзя."),
@@ -780,10 +779,6 @@ public enum Strings {
         "PlanOther": ("Other", "Другое"),
         "PlanCriteria": ("Criteria", "Критерии"),
         "PlanCards": ("Cards", "Карточки"),
-        "PlanNoChecklist": ("The card has no checklist.", "У карточки нет чек-листа."),
-        "PlanRelease": ("release", "релиз"),
-        "PlanGoal": ("goal", "цель"),
-        "PlanInWeek": ("In the week's plan · {0}", "В плане на неделю · {0}"),
         "PlanDeckWeek": ("{0} · week", "{0} · неделя"),
         "PlanDeckMonths": ("{0} · by month", "{0} · по месяцам"),
         "PlanKeyScale": ("scale", "масштаб"),
@@ -929,7 +924,6 @@ public enum Strings {
         "DashDayClosed": ("{0}, {1} · closed {2}", "{0}, {1} · закрыто {2}"),
         "DashEmptyDay": ("No cards were closed on this day.", "В этот день карточек не закрывали."),
         "DashEmptyMonth": ("Nothing was shipped this month.", "В этом месяце ничего не выпущено."),
-        "DashShippedOn": ("shipped {0}", "выпущен {0}"),
         "DashDeckWeek": ("{0} in 7 days", "{0} за 7 дней"),
         "DashDeckQuarter": ("{0} in 90 days", "{0} за 90 дней"),
         "DashKeyBack": ("back", "назад"),
@@ -971,8 +965,6 @@ public enum Strings {
         "SearchChecklist": ("Checklist · {0} of {1}", "Чек-лист · {0} из {1}"),
         "SearchLastComment": ("Last comment · {0}", "Последний комментарий · {0}"),
         "SearchStatus": ("Status", "Статус"),
-        "SearchReleaseHead": ("{0} · release · {1}", "{0} · релиз · {1}"),
-        "SearchGoalHead": ("{0} · goal · {1}", "{0} · цель · {1}"),
         "SearchLater": ("later", "позже"),
         "SearchConversationHead": ("{0} · {1} · conversation", "{0} · {1} · разговор"),
         "SearchLast": ("Last", "Последний"),
@@ -3093,9 +3085,6 @@ public enum Strings {
     /// Delete
     public static var officeDelete: String { Strings.get("OfficeDelete") }
 
-    /// Close · {key:back}
-    public static var officeCardCloseTip: String { InputMap.fill(Strings.get("OfficeCardCloseTip")) }
-
     /// Delete this card?
     public static var officeCardDeleteTitle: String { Strings.get("OfficeCardDeleteTitle") }
 
@@ -3218,18 +3207,6 @@ public enum Strings {
 
     /// Cards
     public static var planCards: String { Strings.get("PlanCards") }
-
-    /// The card has no checklist.
-    public static var planNoChecklist: String { Strings.get("PlanNoChecklist") }
-
-    /// release
-    public static var planRelease: String { Strings.get("PlanRelease") }
-
-    /// goal
-    public static var planGoal: String { Strings.get("PlanGoal") }
-
-    /// In the week's plan · {0}
-    public static var planInWeek: String { Strings.get("PlanInWeek") }
 
     /// {0} · week
     public static var planDeckWeek: String { Strings.get("PlanDeckWeek") }
@@ -3666,9 +3643,6 @@ public enum Strings {
     /// Nothing was shipped this month.
     public static var dashEmptyMonth: String { Strings.get("DashEmptyMonth") }
 
-    /// shipped {0}
-    public static var dashShippedOn: String { Strings.get("DashShippedOn") }
-
     /// {0} in 7 days
     public static var dashDeckWeek: String { Strings.get("DashDeckWeek") }
 
@@ -3791,12 +3765,6 @@ public enum Strings {
 
     /// Status
     public static var searchStatus: String { Strings.get("SearchStatus") }
-
-    /// {0} · release · {1}
-    public static var searchReleaseHead: String { Strings.get("SearchReleaseHead") }
-
-    /// {0} · goal · {1}
-    public static var searchGoalHead: String { Strings.get("SearchGoalHead") }
 
     /// later
     public static var searchLater: String { Strings.get("SearchLater") }

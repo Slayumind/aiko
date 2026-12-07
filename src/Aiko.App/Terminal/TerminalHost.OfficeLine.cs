@@ -10,9 +10,6 @@ sealed partial class TerminalHost
 {
     private OfficeStore? _officeWatch;
 
-    /// The scene the windows of a release or a card belong to when the Office is not on screen.
-    private OfficeScene? _lineScene;
-
     private void WireOfficeLine()
     {
         _panel.OfficeLineOpened += OpenOfficeLine;
@@ -69,13 +66,12 @@ sealed partial class TerminalHost
 
     private void StopOfficeLine()
     {
-        _lineScene?.Leave();
-        _lineScene = null;
         _officeWatch?.Dispose();
         _officeWatch = null;
     }
 
-    /// A release opens in its window, a lone card in its own; over the session, without leaving it.
+    /// The line opens the Office on the deck, with the release or the lone card in the panel
+    /// (D-579); Esc goes back to the session.
     private void OpenOfficeLine()
     {
         if (_model.Session(_sessions) is not { } session || OfficeWatch() is not { } store
@@ -85,19 +81,12 @@ sealed partial class TerminalHost
             return;
         }
 
-        if ((_officeScene ?? (_lineScene ??= NewOffice(null))) is not { } scene)
+        var place = line.Release is { } release
+            ? OfficeScene.PlaceOf(store.Office, environment.Name, WorkKind.Release, release)
+            : line.Card is { } card ? OfficeScene.PlaceOf(store.Office, environment.Name, WorkKind.Card, card) : null;
+        if (place is not null)
         {
-            return;
-        }
-
-        var own = scene.StoreOf(environment.Name);
-        if (line.Release is { } release)
-        {
-            OfficeWindow.OpenRelease(scene, own, release, _window);
-        }
-        else if (line.Card is { } card)
-        {
-            OfficeWindow.OpenCard(scene, own, card, _window);
+            OpenOffice(place);
         }
     }
 

@@ -88,6 +88,18 @@ public partial class InputMapTests
         Assert.NotEqual(KeyPairs.ToSession(false).Verb, KeyPairs.ToSession(true).Verb);
     }
 
+    /// The Office has no windows of its own (D-579): a card and a release stand in the panel of the
+    /// screen, and the window has one keys line.
+    [Fact]
+    public void The_Office_opens_no_window_of_its_own()
+    {
+        var office = Path.Combine(SpecCases.Repository(), "src", "Aiko.App", "Office");
+        var found = Directory.EnumerateFiles(office, "*.cs", SearchOption.AllDirectories)
+            .Where(path => Regex.IsMatch(File.ReadAllText(path), @":\s*(System\.Windows\.)?Window\b|new Window\b"))
+            .Select(Path.GetFileName);
+        Assert.Empty(found);
+    }
+
     /// The core writes no key by hand outside the map: a pair names an action.
     [Fact]
     public void No_file_of_the_core_writes_a_key_by_hand()

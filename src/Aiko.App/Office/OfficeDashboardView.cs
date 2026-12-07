@@ -119,8 +119,8 @@ sealed class OfficeDashboardView : OfficeView
 
         var limits = Scene.Stores.Select(store => DashWaiting.Limit(store.Environment.Name, Scene.Live.Limits(store.Environment.Name), now)).ToList();
         var panel = new DashPanel(_look, offices, Select, OpenWaiting);
-        _split.Panel = panel.Show(_board, _pick, OfficeDashboard.Today(offices, _scale, now), limits, _waiting, now);
-        _keys.Show(_split.Keys(DashSelection.Keys(_board, SessionRuns), pair => new KeyAction(pair, KeyRun(pair.Key))));
+        _split.Panel = PanelPage() ?? panel.Show(_board, _pick, OfficeDashboard.Today(offices, _scale, now), limits, _waiting, now);
+        DrawKeys();
     }
 
     /// «Сделано за 7 дней · 46 карточек · 30 ноября — 6 декабря» or «Выпущено за 90 дней · 16
@@ -307,8 +307,18 @@ sealed class OfficeDashboardView : OfficeView
         _ => () => Scene.Go(new OfficePlace(OfficePage.Search)),
     };
 
-    /// Enter opens the selected card or release; with nothing selected, the first session of «Ждут
-    /// тебя».
+    /// The pairs of the card or release in the panel, or the keys of the dashboard (D-579).
+    protected override void DrawKeys() =>
+        _keys.Show(PageKeys(_split.Panel as OfficeDocumentPage) ?? _split.Keys(DashSelection.Keys(_board, SessionRuns), pair => new KeyAction(pair, KeyRun(pair.Key))));
+
+    protected override void ClearSelection()
+    {
+        _pick = null;
+        Draw();
+    }
+
+    /// Enter opens the selected card or release on its deck (D-579); with nothing selected, the
+    /// first session of «Ждут тебя».
     private void Open()
     {
         if (DashSelection.Openable(_pick) is { } key)
@@ -337,6 +347,13 @@ sealed class OfficeDashboardView : OfficeView
     {
         if (e.Handled || e.OriginalSource is TextBox)
         {
+            return;
+        }
+
+        // The card or release in the panel hears its keys first (D-579).
+        if (PageKey(e, _split.Panel as OfficeDocumentPage))
+        {
+            e.Handled = true;
             return;
         }
 

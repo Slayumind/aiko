@@ -99,6 +99,7 @@ static class OfficeKeysCheck
             }
 
             await EnterSession(scene, stores, report, Check);
+            await CardInPanel(scene, window, Check);
 
             window.Close();
 
@@ -151,6 +152,36 @@ static class OfficeKeysCheck
         Run(SessionPair(scene));
         check($"Ctrl+Enter with an open session goes to it (started {started}, opened {string.Join(",", opened)})", started == 1 && opened.SequenceEqual(["live"]));
     }
+
+    /// The card selected in the Plan stands in the panel (D-579): the window shows one keys line,
+    /// the pairs of the card; Del puts the red strip in the panel, Esc takes it away, a second Esc
+    /// clears the selection and the panel goes.
+    private static async Task CardInPanel(OfficeScene scene, Window window, Action<string, bool> check)
+    {
+        static int Lines(DependencyObject scene) => Tree.Walk(scene).OfType<KeysLine>().Count(line => line.IsVisible);
+        static bool Strip(DependencyObject scene) => Split(scene)?.Panel is { } panel && Tree.Walk(panel).OfType<HoldStrip>().Any();
+
+        check("a picked card stands in the panel", Split(scene)?.Panel is OfficeDocumentPage);
+        check($"the window shows one keys line (now {Lines(scene)})", Lines(scene) == 1);
+        var clear = Aiko.Core.Strings.PlanKeyClear;
+        check("the keys line has the pairs of the card", PairVerbs(scene).Contains(Aiko.Core.Strings.KeysDelete) && PairVerbs(scene).Contains(clear));
+
+        Keyboard.ClearFocus();
+        Press(Key.Delete, window);
+        await Task.Delay(300);
+        check("Del puts the red strip in the panel", Strip(scene));
+        Press(Key.Escape, window);
+        await Task.Delay(300);
+        check("Esc takes the strip away and keeps the card", !Strip(scene) && Split(scene)?.Panel is OfficeDocumentPage);
+        Press(Key.Escape, window);
+        await Task.Delay(400);
+        check("a second Esc clears the selection, the panel goes", Split(scene)?.Panel is null);
+    }
+
+    /// The verbs of the pairs of the keys lines on the screen.
+    private static List<string> PairVerbs(DependencyObject scene) =>
+        [.. Tree.Walk(scene).OfType<KeysLine>().SelectMany(line => Tree.Walk(line).OfType<StackPanel>())
+            .Select(row => row.Children.OfType<TextBlock>().ToList()).Where(texts => texts.Count == 2).Select(texts => texts[1].Text)];
 
     /// The pair of Ctrl+Enter in the keys line of the screen, with its verb.
     private static (TextBlock Key, string Verb)? SessionPair(DependencyObject scene) =>

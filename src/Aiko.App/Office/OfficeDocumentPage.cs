@@ -9,25 +9,23 @@ using static Aiko.App.Widgets;
 
 namespace Aiko.App;
 
-/// The page of a card or a release window (mock-cw2, mock-rw2, D-553): the bar with «Aiko · card»
-/// and the cross, the document that scrolls, and at the bottom the keys line with its actions. Del
-/// puts the red strip over the keys line (D-552); held Enter or the held red pair deletes, Esc
-/// takes the strip away. The core says which pairs the line has (DocumentKeys); the page runs them.
-abstract class OfficeDocumentPage : Grid, IOfficePage
+/// A card or a release in the panel at the right of a screen (mock-go, D-579), in place of the
+/// window it had (mock-cw2, mock-rw2, D-553): «Aiko · card» on top, then the document; the panel
+/// scrolls it. The page has no keys line of its own: the screen shows its pairs in the one keys
+/// line of the window (KeyActions) and hands it its keys (PressKey). Del puts the red strip at the
+/// top of the page (D-552); held Enter or the held red pair deletes, Esc takes the strip away. The
+/// core says which pairs the line has (DocumentKeys); the page runs them.
+abstract class OfficeDocumentPage : Grid
 {
-    /// The bar of a document window, without its line.
-    public const double BarHeight = 42;
-
-    /// The width of the thin scroll bar with its room on both sides (ThinScrollBar, QuietScroll).
-    private const double ScrollBarRoom = 12;
+    /// The inside of the panel of the series, as on the mockups: 16 at the sides, 18 above and below.
+    private const double Side = 16;
+    private const double Top = 18;
 
     /// The pause between two divisions that light up in the moment of done or ship.
     private static readonly TimeSpan MomentStep = TimeSpan.FromMilliseconds(160);
 
     private readonly TextBlock _where = Text("", "TextSmall", "QuietText", FontWeights.Normal);
-    private readonly ScrollViewer _scroll = new() { Style = OfficeParts.StyleOf("QuietScroll"), Focusable = false };
-    private readonly Border _stripSlot = new() { Margin = new Thickness(OfficeParts.Gutter, 14, OfficeParts.Gutter, 14), Visibility = Visibility.Collapsed };
-    private readonly KeysLine _keys = new();
+    private readonly Border _stripSlot = new() { Margin = new Thickness(0, 12, 0, 4), Visibility = Visibility.Collapsed };
     private HoldStrip? _strip;
     private DispatcherTimer? _moment;
 
@@ -35,33 +33,42 @@ abstract class OfficeDocumentPage : Grid, IOfficePage
     {
         Scene = scene;
         CloseWindow = close;
-        Background = Tokens.Brush("Background");
-
-        var page = new DockPanel();
-        var bar = Bar();
-        DockPanel.SetDock(bar, Dock.Top);
-        page.Children.Add(bar);
-        DockPanel.SetDock(_keys, Dock.Bottom);
-        page.Children.Add(_keys);
-        DockPanel.SetDock(_stripSlot, Dock.Bottom);
+        var page = new StackPanel { Margin = new Thickness(Side, Top, Side, Top) };
+        page.Children.Add(_where);
         page.Children.Add(_stripSlot);
-        _scroll.Content = Body;
-        _scroll.ScrollChanged += (_, _) => KeepColumn();
-        page.Children.Add(_scroll);
+        page.Children.Add(Body);
         Children.Add(page);
+
+        // A held Enter ends when it goes up anywhere on the screen.
+        void Up(object sender, KeyEventArgs e) => ReleaseKey(e.Key);
+        Loaded += (_, _) => Scene.PreviewKeyUp += Up;
+        Unloaded += (_, _) => Scene.PreviewKeyUp -= Up;
     }
+
+    /// Esc with no question open: the screen clears the selection.
+    public void Close() => CloseWindow();
 
     protected OfficeScene Scene { get; }
 
+    /// The page has nothing to show any more, or Esc closed it: the screen clears the selection.
     protected Action CloseWindow { get; }
 
-    /// The parts of the document, from the title down: 18 from the bar, 20 from the sides.
-    protected StackPanel Body { get; } = new() { Margin = new Thickness(OfficeParts.Gutter, 18, OfficeParts.Gutter, 16) };
+    /// The parts of the document, from the title down.
+    protected StackPanel Body { get; } = new() { Margin = new Thickness(0, 12, 0, 0) };
 
     /// The red strip asks before a delete.
     protected bool Deleting => _strip is not null;
 
-    public abstract string WindowTitle { get; }
+    /// The pairs of the page changed: the screen draws its keys line again.
+    public event Action? KeysChanged;
+
+    /// The pairs of the page for the keys line of the screen, each with what it does.
+    public IReadOnlyList<KeyAction> KeyActions =>
+        [.. Keys().Select(key => new KeyAction(key.Pair, () => Press(key), key.Pair.Holds ? () => _strip?.Release() : null))];
+
+    /// Whether the page is still the one of these: a screen keeps its page while the same card or
+    /// release stays selected.
+    public abstract bool Shows(OfficeStore store, int? number);
 
     public abstract void Refresh();
 
@@ -153,8 +160,7 @@ abstract class OfficeDocumentPage : Grid, IOfficePage
     /// What the bar says: «Aiko · карточка».
     protected void Where(string words) => _where.Text = words;
 
-    protected void ShowKeys() =>
-        _keys.Show([.. Keys().Select(key => new KeyAction(key.Pair, () => Press(key), key.Pair.Holds ? () => _strip?.Release() : null))]);
+    protected void ShowKeys() => KeysChanged?.Invoke();
 
     /// Keeps the current line in sight after ↑ and ↓.
     protected static void BringIntoSight(FrameworkElement? line) => line?.BringIntoView();
@@ -228,36 +234,5 @@ abstract class OfficeDocumentPage : Grid, IOfficePage
         _stripSlot.Child = null;
         _stripSlot.Visibility = Visibility.Collapsed;
         ShowKeys();
-    }
-
-    /// The thin scroll bar takes a column of its own: while it shows, the document gives it the room
-    /// of its right edge, so the lines wrap where they would without it.
-    private void KeepColumn()
-    {
-        var bar = _scroll.ComputedVerticalScrollBarVisibility == Visibility.Visible ? ScrollBarRoom : 0;
-        var margin = Body.Margin;
-        if (margin.Right != OfficeParts.Gutter - bar)
-        {
-            Body.Margin = new Thickness(margin.Left, margin.Top, OfficeParts.Gutter - bar, margin.Bottom);
-        }
-    }
-
-    /// The bar: where the window is from on the left, the cross on the right. It is also the
-    /// title bar the window is dragged by.
-    private FrameworkElement Bar()
-    {
-        _where.Margin = new Thickness(OfficeParts.Gutter, 0, 14, 0);
-        var cross = IconAction(Marks.WindowClose(), Strings.OfficeCardCloseTip, () => CloseWindow(), ActionSize.Title);
-        var row = new DockPanel { LastChildFill = true, Height = BarHeight };
-        DockPanel.SetDock(cross, Dock.Right);
-        row.Children.Add(cross);
-        row.Children.Add(_where);
-
-        var bar = new DockPanel();
-        var line = new Rule();
-        DockPanel.SetDock(line, Dock.Bottom);
-        bar.Children.Add(line);
-        bar.Children.Add(row);
-        return bar;
     }
 }

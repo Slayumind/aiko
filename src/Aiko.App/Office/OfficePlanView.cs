@@ -134,9 +134,19 @@ sealed class OfficePlanView : OfficeView
             }
         };
         _split.Stage = stage;
-        _split.Panel = new PlanPanel(_look, Scene.Stores, names, pick => Select(pick)).Show(board, _day, _pick);
-        _keys.Show(_split.Keys(PlanSelection.Keys(_scale, _pick is not null, NewReleaseDeck() is { } deck && _look.Deck(deck)?.Kind == DeckKind.Area, SessionRuns), pair => new KeyAction(pair, KeyRun(pair.Key))));
+        _split.Panel = PanelPage() ?? new PlanPanel(_look, names, pick => Select(pick)).Show(board, _pick);
+        DrawKeys();
         _scroll.ScrollToVerticalOffset(offset);
+    }
+
+    /// The pairs of the card or release in the panel, or the keys of the Plan (D-579).
+    protected override void DrawKeys() =>
+        _keys.Show(PageKeys(_split.Panel as OfficeDocumentPage) ?? _split.Keys(PlanSelection.Keys(_scale, _pick is not null, NewReleaseDeck() is { } deck && _look.Deck(deck)?.Kind == DeckKind.Area, SessionRuns), pair => new KeyAction(pair, KeyRun(pair.Key))));
+
+    protected override void ClearSelection()
+    {
+        _pick = null;
+        Draw();
     }
 
     /// «Взято на неделю · 20 карточек · обе среды» or «Релизы и цели · 22 · декабрь и дальше», and
@@ -256,7 +266,6 @@ sealed class OfficePlanView : OfficeView
             if (e.ClickCount == 2)
             {
                 _opened = true;
-                Open(row);
             }
         };
         _drag.Watch(element, id, row.Column, () => ClickRow(row), () => Copy(row, meta));
@@ -272,7 +281,7 @@ sealed class OfficePlanView : OfficeView
         return copy;
     }
 
-    /// The second click of a double click opened the row: it does not clear the selection.
+    /// The second click of a double click keeps the row selected.
     private void ClickRow(PlanRow row)
     {
         if (_opened)
@@ -356,20 +365,6 @@ sealed class OfficePlanView : OfficeView
         Draw();
     }
 
-    /// A double click opens the window of the row: a card in the day scale, a release in the month.
-    private void Open(PlanRow row)
-    {
-        var store = Scene.StoreOf(row.Key.Environment);
-        if (_scale == PlanScale.Day)
-        {
-            Scene.OpenCard(store, row.Key.Number);
-        }
-        else
-        {
-            Scene.OpenRelease(store, row.Key.Number);
-        }
-    }
-
     /// A row was let go in a column: a card takes that day, a release that month, above the row of
     /// its own environment it was let go before.
     private void Dropped(int id, int column, int? beforeId)
@@ -397,8 +392,8 @@ sealed class OfficePlanView : OfficeView
     /// The deck a new release goes to: the selected deck, or the deck of the selected release.
     private string? NewReleaseDeck() => _scale == PlanScale.Month ? PlanSelection.DeckOf(_pick, _month) : null;
 
-    /// R in the month scale, as on a deck (D-567): the window of a new release, in the selected deck and its environment, or
-    /// with the deck to choose in the first environment.
+    /// R in the month scale, as on a deck (D-567): a new release in the panel (D-579), in the
+    /// selected deck and its environment, or with the deck to choose in the first environment.
     private void NewRelease()
     {
         if (_scale != PlanScale.Month)
@@ -412,29 +407,14 @@ sealed class OfficePlanView : OfficeView
         Scene.NewRelease(store, deck);
     }
 
-    /// Enter opens what is selected: a card or a release in its window, a deck on its own screen.
+    /// Enter opens a deck selected in the Plan on its own screen; a card or a release is in the
+    /// panel already (D-579).
     private void OpenSelected()
     {
         if (_pick is { Kind: PlanPickKind.Deck, Deck: { Length: > 0 } deck }
             && Scene.Stores.FirstOrDefault(store => store.Office.FindDeck(deck) is not null) is { } owner)
         {
             Scene.Go(new OfficePlace(OfficePage.Deck, deck, Environment: owner.Environment.Name));
-            return;
-        }
-
-        if (PlanSelection.Openable(_pick) is not { } key)
-        {
-            return;
-        }
-
-        var store = Scene.StoreOf(key.Environment);
-        if (_pick!.Kind == PlanPickKind.Card)
-        {
-            Scene.OpenCard(store, key.Number);
-        }
-        else
-        {
-            Scene.OpenRelease(store, key.Number);
         }
     }
 
@@ -444,6 +424,13 @@ sealed class OfficePlanView : OfficeView
     {
         if (e.Handled || e.OriginalSource is TextBox)
         {
+            return;
+        }
+
+        // The card or release in the panel hears its keys first (D-579).
+        if (PageKey(e, _split.Panel as OfficeDocumentPage))
+        {
+            e.Handled = true;
             return;
         }
 

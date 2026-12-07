@@ -127,11 +127,8 @@ sealed partial class TerminalHost
         }
 
         var scene = new OfficeScene(stores, place, new OfficeLive(_limitsOf, LiveSessions, OpenFromOffice), _panes);
-        scene.CardAsked += (store, number) => OfficeWindow.OpenCard(scene, store, number, _window);
         scene.SessionAsked += StartForCard;
         scene.DeckSessionAsked += StartForDeck;
-        scene.ReleaseAsked += (store, number) => OfficeWindow.OpenRelease(scene, store, number, _window);
-        scene.NewReleaseAsked += (store, deck) => OfficeWindow.NewRelease(scene, store, deck, _window);
         scene.ReleaseSessionAsked += StartForRelease;
         scene.SessionOpenAsked += GoToSession;
         scene.SessionEnvironment = id => _sessions.Find(id) is { Closed: false } session ? session.Environment : null;
