@@ -53,6 +53,9 @@ files on your computer. Agents in your sessions read and change the same Office 
 
 ### Changed
 
+- The `work-cycle` skill asks for the proof before the features: a bench or a measurement that a
+  decision names is built first, and review only checks a diff. When work goes in circles, a
+  loop retro finds why before the next round.
 - **One row of tabs in the title bar.** Your environments, each with its 5-hour percent and marks of
   sessions that wait, then a line, then the sections of the Office. Hold the pointer on an
   environment to see its limits. The tabs get shorter in a narrower window. Below 720 pixels the

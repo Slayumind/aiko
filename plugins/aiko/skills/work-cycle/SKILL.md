@@ -117,12 +117,28 @@ A release with all criteria ticked ships right away, without waiting for the wee
   whole class in the whole project and say how you searched.
 - **Keep a rule in one place**: where the choice is offered and where a bad call fails loudly. A check
   on each save path misses the next path. When review finds a new case of the same class twice, stop
-  and rewrite the rule.
+  and rewrite the rule. If the rewritten rule draws the same class again, the design makes it:
+  audit with outside research on how mature systems solve it, not a new rule.
 - **A class becomes a check**: a test or a measure on a snapshot that you run before showing. The
   user's eye is for taste, rhythm and feel.
 - **Visual acceptance is written in advance and grows**: each new class is a line in it.
 - **One round, all comments.** Fix everything with its class and check, then show. No ping-pong over
   one detail.
+
+## Proof before features
+
+- **When a decision names its proof** (a bench, a load run, a measurement), build the proof first.
+  Features that depend on the decision wait for it.
+- **Review is not acceptance.** It checks that a diff is correct. Agreed scenarios in the gate show
+  that the product works. Live state (sync, streaming, presence) needs a bench of scenarios.
+- **A finding that changes the design** (where the truth lives, how data is delivered, a limit)
+  goes to the user as a decision; it is not fixed in place and not written as a rule "after the
+  review".
+- **A number that steers the design is measured first.** Not measured: say so, do not choose by it.
+- **A brief lists the points of the decisions it must keep**, as checklist items. A brief that
+  disagrees with a decision is a stop.
+- **When the work goes in circles**, run a loop retro before the next round:
+  `references/loop-retro.md`.
 
 ## A screenshot is not a check
 
