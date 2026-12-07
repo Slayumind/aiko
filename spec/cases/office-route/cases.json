@@ -10,7 +10,7 @@
     ["office_show", { "refs": ["sp-12", "KM-3"] }, "Kodiaks"],
     ["office_show", { "refs": ["SP-12", "AIKO-3"] }, "Personal"],
     ["office_show", { "refs": ["#12"] }, "Personal"],
-    ["office_status", { "ref": "GPA-40", "status": "Done" }, "Kodiaks"],
+    ["office_move", { "refs": ["GPA-40"], "when": "done" }, "Kodiaks"],
     ["office_add", { "deck": "km", "title": "x" }, "Kodiaks"],
     ["office_add", { "deck": "inbox", "title": "x" }, "Personal"],
     ["office_add", { "deck": "NEW", "title": "x" }, "Personal"],
