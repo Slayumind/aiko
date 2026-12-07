@@ -3,7 +3,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Shapes;
 using Aiko.Core;
 using Aiko.Core.Office;
 using Aiko.Core.Series;
@@ -190,13 +189,7 @@ sealed class OfficeDashboardView : OfficeView
         }
 
         var holder = new Grid { VerticalAlignment = VerticalAlignment.Bottom };
-        holder.Children.Add(new Rectangle
-        {
-            Width = 1,
-            Fill = Tokens.Brush("Hairline"),
-            HorizontalAlignment = HorizontalAlignment.Left,
-            Margin = new Thickness(-(ColumnGap / 2), 0, 0, 0),
-        });
+        holder.Children.Add(OfficeParts.ColumnLine(ColumnGap / 2));
         holder.Children.Add(panel);
         return holder;
     }
