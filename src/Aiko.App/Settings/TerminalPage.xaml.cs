@@ -191,7 +191,7 @@ public partial class TerminalPage : UserControl, IKeyedPage
             : _failed ? Strings.VoiceModelFailed
             : ModelDownload.Done > 0 ? string.Format(Strings.VoiceModelStopped, done, TotalMegabytes)
             : string.Format(Strings.VoiceModelWillDownload, TotalMegabytes);
-        ModelPair.Content = Keys.Pair(SettingsKeys.Model(running, ready), Key.M, ModelAction);
+        ModelPair.Content = Keys.Pair(SettingsKeys.Model(running, ready), ModelAction);
     }
 
     // ---- the key ----
@@ -203,7 +203,7 @@ public partial class TerminalPage : UserControl, IKeyedPage
         KeyMask.Text = stored is null ? "" : VoiceModel.MaskKey(stored);
         KeyMask.Visibility = stored is null ? Visibility.Collapsed : Visibility.Visible;
         KeyBox.Visibility = stored is null ? Visibility.Visible : Visibility.Collapsed;
-        KeyPairHost.Content = Keys.Pair(SettingsKeys.OpenAiKey(stored is not null), Key.K, KeyAction);
+        KeyPairHost.Content = Keys.Pair(SettingsKeys.OpenAiKey(stored is not null), KeyAction);
     }
 
     private void OnKeyBoxKey(object sender, KeyEventArgs e)

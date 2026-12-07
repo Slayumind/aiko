@@ -431,16 +431,21 @@ sealed partial class OfficeDeckView : OfficeView
         }
     }
 
-    private Action KeyRun(string key) => key switch
+    /// The actions of the keys line of a deck, by the input map (D-567). Ctrl+Shift+T, a new
+    /// session, is heard by the window itself.
+    private Action KeyRun(string key) => InputMap.ActionOf(key, Offered) switch
     {
-        "Enter" => OpenSelected,
-        "N" => StartAdding,
-        "R" => NewRelease,
-        "E" => Edit,
-        "Esc" => Escape,
-        Aiko.Core.Terminal.SessionKeys.NewKey => StartSession,
+        InputAction.Open => OpenSelected,
+        InputAction.New => StartAdding,
+        InputAction.NewRelease => NewRelease,
+        InputAction.Edit => Edit,
+        InputAction.Back => Escape,
+        InputAction.NewSession => StartSession,
         _ => () => Scene.Go(new OfficePlace(OfficePage.Search)),
     };
+
+    private static readonly InputAction[] Offered =
+        [InputAction.Open, InputAction.New, InputAction.NewRelease, InputAction.Edit, InputAction.Back, InputAction.NewSession, InputAction.Search];
 
     /// Enter opens the selected, N types a new card, R opens the window of a new release of the deck,
     /// E edits the deck, Esc clears the selection or goes back to the register.
@@ -451,21 +456,21 @@ sealed partial class OfficeDeckView : OfficeView
             return;
         }
 
-        switch (e.Key)
+        switch (InputKeys.Of(e, Offered))
         {
-            case Key.Enter when _pick is not null:
+            case InputAction.Open when _pick is not null:
                 OpenSelected();
                 break;
-            case Key.N:
+            case InputAction.New:
                 StartAdding();
                 break;
-            case Key.R:
+            case InputAction.NewRelease:
                 NewRelease();
                 break;
-            case Key.E:
+            case InputAction.Edit:
                 Edit();
                 break;
-            case Key.Escape:
+            case InputAction.Back:
                 Escape();
                 break;
             default:

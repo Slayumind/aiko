@@ -27,19 +27,19 @@ public sealed record KeyPair(string Key, string Verb, KeyTone Tone = KeyTone.Nor
 public static class KeyPairs
 {
     /// "/ search": the search in the title bar (D-555).
-    public static KeyPair Search => new("/", Strings.KeysSearch);
+    public static KeyPair Search => new(InputMap.Key(InputAction.Search), Strings.KeysSearch);
 
     /// "Esc cancel": the way out of a question.
-    public static KeyPair Cancel => new("Esc", Strings.KeysCancel);
+    public static KeyPair Cancel => new(InputMap.Key(InputAction.Back), Strings.KeysCancel);
 
     /// "Del delete": red always, it only opens the question.
-    public static KeyPair Delete => new("Del", Strings.KeysDelete, KeyTone.Danger);
+    public static KeyPair Delete => new(InputMap.Key(InputAction.Delete), Strings.KeysDelete, KeyTone.Danger);
 
     /// "Enter 2s delete forever": the answer to the red strip, held for two seconds.
-    public static KeyPair HoldToDelete => Held("Enter", Strings.KeysDeleteForever);
+    public static KeyPair HoldToDelete => Held(InputMap.Key(InputAction.Open), Strings.KeysDeleteForever);
 
     /// "Enter 1s close": the answer to "close?" on a session row, held for one second (D-561).
-    public static KeyPair HoldToClose => Held("Enter", Strings.KeysClose, HoldToConfirm.CloseLength);
+    public static KeyPair HoldToClose => Held(InputMap.Key(InputAction.Open), Strings.KeysClose, HoldToConfirm.CloseLength);
 
     /// A red pair that confirms only while held: "Enter 2s delete", two seconds unless told.
     public static KeyPair Held(string key, string verb, TimeSpan? length = null) =>

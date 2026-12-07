@@ -149,7 +149,7 @@ struct OfficePlanCaseTests {
         #expect(PlanSelection.openable(.ofDeck("SL")) == nil)
         #expect(PlanSelection.openable(nil) == nil)
         #expect(PlanSelection.keys(.day).map(\.key) == ["Tab", "Enter", "Esc", "/"])
-        #expect(PlanSelection.keys(.month).map(\.key) == ["Tab", "Enter", "N", "Esc", "/"])
+        #expect(PlanSelection.keys(.month).map(\.key) == ["Tab", "Enter", "R", "Esc", "/"])
         #expect(PlanSelection.keys(.month)[2].verb == Strings.keysNewRelease)
         #expect(PlanSelection.keys(.month, goal: true)[2].verb == Strings.keysNewGoal)
     }

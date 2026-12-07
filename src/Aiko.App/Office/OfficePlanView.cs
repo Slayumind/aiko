@@ -376,19 +376,22 @@ sealed class OfficePlanView : OfficeView
         _redrawAfterDrag = true;
     }
 
-    private Action KeyRun(string key) => key switch
+    private static readonly InputAction[] Offered =
+        [InputAction.SwitchView, InputAction.Open, InputAction.NewRelease, InputAction.Back, InputAction.Search];
+
+    private Action KeyRun(string key) => InputMap.ActionOf(key, Offered) switch
     {
-        "Tab" => () => Rescale(_scale == PlanScale.Day ? PlanScale.Month : PlanScale.Day),
-        "Enter" => OpenSelected,
-        "N" => NewRelease,
-        "Esc" => () => Select(null),
+        InputAction.SwitchView => () => Rescale(_scale == PlanScale.Day ? PlanScale.Month : PlanScale.Day),
+        InputAction.Open => OpenSelected,
+        InputAction.NewRelease => NewRelease,
+        InputAction.Back => () => Select(null),
         _ => () => Scene.Go(new OfficePlace(OfficePage.Search)),
     };
 
     /// The deck a new release goes to: the selected deck, or the deck of the selected release.
     private string? NewReleaseDeck() => _scale == PlanScale.Month ? PlanSelection.DeckOf(_pick, _month) : null;
 
-    /// N in the month scale: the window of a new release, in the selected deck and its environment, or
+    /// R in the month scale, as on a deck (D-567): the window of a new release, in the selected deck and its environment, or
     /// with the deck to choose in the first environment.
     private void NewRelease()
     {
@@ -430,21 +433,21 @@ sealed class OfficePlanView : OfficeView
             return;
         }
 
-        switch (e.Key)
+        switch (InputKeys.Of(e, Offered))
         {
-            case Key.Tab when Keyboard.Modifiers == ModifierKeys.None:
-                KeyRun("Tab")();
+            case InputAction.SwitchView:
+                Rescale(_scale == PlanScale.Day ? PlanScale.Month : PlanScale.Day);
                 e.Handled = true;
                 break;
-            case Key.N when Keyboard.Modifiers == ModifierKeys.None && _scale == PlanScale.Month:
+            case InputAction.NewRelease when _scale == PlanScale.Month:
                 NewRelease();
                 e.Handled = true;
                 break;
-            case Key.Enter when _pick is not null:
+            case InputAction.Open when _pick is not null:
                 OpenSelected();
                 e.Handled = true;
                 break;
-            case Key.Escape when _pick is not null:
+            case InputAction.Back when _pick is not null:
                 Select(null);
                 e.Handled = true;
                 break;

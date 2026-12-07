@@ -88,8 +88,8 @@ public enum DeckSelection {
     /// The keys line of the register: Enter open (the deck, when one is selected), N new deck, Esc
     /// clear only with a selection, / search.
     public static func registerKeys(selected: Bool) -> [KeyPair] {
-        [KeyPair("Enter", selected ? Strings.decksKeyOpenDeck : Strings.planKeyOpen), KeyPair("N", Strings.decksKeyNewDeck)]
-            + (selected ? [KeyPair("Esc", Strings.planKeyClear)] : [])
+        [KeyPair(InputMap.key(.open), selected ? Strings.decksKeyOpenDeck : Strings.planKeyOpen), KeyPair(InputMap.key(.new), Strings.decksKeyNewDeck)]
+            + (selected ? [KeyPair(InputMap.key(.back), Strings.planKeyClear)] : [])
             + [KeyPairs.search]
     }
 
@@ -97,12 +97,12 @@ public enum DeckSelection {
     /// the deck, Esc clear or back to the decks, / search.
     public static func deckKeys(selected: Bool, area: Bool = false) -> [KeyPair] {
         [
-            KeyPair("Enter", Strings.planKeyOpen),
-            KeyPair("N", Strings.deckKeyNewCard),
-            KeyPair("R", area ? Strings.keysNewGoal : Strings.keysNewRelease),
-            KeyPair("E", Strings.deckKeyEdit),
-            KeyPair("Esc", selected ? Strings.planKeyClear : Strings.deckKeyBack),
-            KeyPair(SessionKeys.newKey, Strings.deckKeySession),
+            KeyPair(InputMap.key(.open), Strings.planKeyOpen),
+            KeyPair(InputMap.key(.new), Strings.deckKeyNewCard),
+            KeyPair(InputMap.key(.newRelease), area ? Strings.keysNewGoal : Strings.keysNewRelease),
+            KeyPair(InputMap.key(.edit), Strings.deckKeyEdit),
+            KeyPair(InputMap.key(.back), selected ? Strings.planKeyClear : Strings.deckKeyBack),
+            KeyPair(InputMap.key(.newSession), Strings.deckKeySession),
             KeyPairs.search,
         ]
     }

@@ -25,12 +25,17 @@ public sealed class PageKeys
     /// A question opened or closed: the keys line follows.
     public event Action? Changed;
 
-    /// A pair for the right of a block. Its key works while the pair is in sight; a pair made again
-    /// for the same key takes its place.
-    public FrameworkElement Pair(KeyPair pair, Key key, Action run, ModifierKeys modifiers = ModifierKeys.None)
+    /// A pair for the right of a block. Its key, from the input map (D-567), works while the pair
+    /// is in sight; a pair made again for the same key takes its place. A closed pair takes no key:
+    /// another pair of the page may answer to it meanwhile, as Del of a chosen folder does.
+    public FrameworkElement Pair(KeyPair pair, Action run)
     {
         var drawn = KeysLine.Pair(new KeyAction(pair, () => RunIfOpen(pair, run)));
-        _keys[(key, modifiers)] = (drawn, () => RunIfOpen(pair, run));
+        if (pair.Tone != KeyTone.Closed && InputKeys.KeyOf(pair.Key) is { } key)
+        {
+            _keys[key] = (drawn, () => RunIfOpen(pair, run));
+        }
+
         return drawn;
     }
 

@@ -54,7 +54,6 @@ public sealed record SessionKey(SessionKeyAction Action, KeyPair Pair);
 /// spec/cases/terminal-window, "keys" and "inputKeys".
 public static class SessionKeys
 {
-    private const string Mod = "Ctrl";
 
     /// The keys line at the bottom of the window. hasSession: the environment has a chosen
     /// session; without one only a new session and the search are left. folded: the list is
@@ -64,20 +63,20 @@ public static class SessionKeys
         ListMode.Closing =>
         [
             new(SessionKeyAction.HoldClose, KeyPairs.HoldToClose),
-            new(SessionKeyAction.Keep, new KeyPair("Esc", Strings.KeysKeep)),
+            new(SessionKeyAction.Keep, new KeyPair(InputMap.Key(InputAction.Back), Strings.KeysKeep)),
         ],
         ListMode.Renaming =>
         [
-            new(SessionKeyAction.Save, new KeyPair("Enter", Strings.KeysSave)),
+            new(SessionKeyAction.Save, new KeyPair(InputMap.Key(InputAction.Open), Strings.KeysSave)),
             new(SessionKeyAction.Cancel, KeyPairs.Cancel),
         ],
         _ when !hasSession => [New, Find],
         _ =>
         [
-            new(SessionKeyAction.ToggleList, new KeyPair(Mod + "+B", folded ? Strings.KeysUnfold : Strings.KeysFold)),
+            new(SessionKeyAction.ToggleList, new KeyPair(InputMap.Key(InputAction.TogglePanel), folded ? Strings.KeysUnfold : Strings.KeysFold)),
             New,
-            new(SessionKeyAction.Rename, new KeyPair("F2", Strings.KeysRename)),
-            new(SessionKeyAction.Close, new KeyPair(Mod + "+Shift+W", Strings.KeysClose, KeyTone.Danger)),
+            new(SessionKeyAction.Rename, new KeyPair(InputMap.Key(InputAction.Rename), Strings.KeysRename)),
+            new(SessionKeyAction.Close, new KeyPair(InputMap.Key(InputAction.CloseSession), Strings.KeysClose, KeyTone.Danger)),
             Find,
         ],
     };
@@ -88,19 +87,19 @@ public static class SessionKeys
     public static IReadOnlyList<SessionKey> Input(SessionKind kind) => kind == SessionKind.Shell
         ?
         [
-            new(SessionKeyAction.AskCommand, new KeyPair("#", Strings.KeysAskCommand)),
-            new(SessionKeyAction.FindInOutput, new KeyPair(Mod + "+Shift+F", Strings.KeysFindInOutput)),
+            new(SessionKeyAction.AskCommand, new KeyPair(InputMap.Key(InputAction.AskCommand), Strings.KeysAskCommand)),
+            new(SessionKeyAction.FindInOutput, new KeyPair(InputMap.Key(InputAction.FindInOutput), Strings.KeysFindInOutput)),
         ]
         :
         [
-            new(SessionKeyAction.Voice, new KeyPair(Mod + "+Shift+Space", Strings.KeysDictate)),
-            new(SessionKeyAction.Compose, new KeyPair(Mod + "+G", Strings.KeysEditor)),
+            new(SessionKeyAction.Voice, new KeyPair(InputMap.Key(InputAction.Dictate), Strings.KeysDictate)),
+            new(SessionKeyAction.Compose, new KeyPair(InputMap.Key(InputAction.Editor), Strings.KeysEditor)),
         ];
 
     /// The key of a new session on every screen: the list of sessions and a deck (D-565).
-    public const string NewKey = Mod + "+Shift+T";
+    public static readonly string NewKey = InputMap.Key(InputAction.NewSession);
 
     private static SessionKey New => new(SessionKeyAction.New, new KeyPair(NewKey, Strings.KeysNew));
 
-    private static SessionKey Find => new(SessionKeyAction.Find, new KeyPair(Mod + "+Shift+K", Strings.KeysFind));
+    private static SessionKey Find => new(SessionKeyAction.Find, new KeyPair(InputMap.Key(InputAction.FindConversation), Strings.KeysFind));
 }

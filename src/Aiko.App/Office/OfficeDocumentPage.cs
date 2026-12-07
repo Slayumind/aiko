@@ -263,16 +263,7 @@ abstract class OfficeDocumentPage : Grid, IOfficePage
     /// Ctrl+Del takes the current item or criterion out.
     protected static bool IsCtrlDelete(Key key, ModifierKeys modifiers) => key == Key.Delete && modifiers == ModifierKeys.Control;
 
-    /// The name of a key as the keys line writes it. Keys are places on the keyboard, so D, S and A
-    /// are the same keys in a Russian layout: в, ы and ф.
-    private static string? NameOf(Key key) => key switch
-    {
-        Key.Enter => "Enter",
-        Key.Space => "Space",
-        Key.D => "D",
-        Key.S => "S",
-        Key.A => "A",
-        Key.Delete => "Del",
-        _ => null,
-    };
+    /// The name of a key as the keys line writes it, from the input map (D-567). Keys are places on
+    /// the keyboard, so D, S and A are the same keys in a Russian layout: в, ы and ф.
+    private static string? NameOf(Key key) => InputKeys.NameOf(key, ModifierKeys.None);
 }

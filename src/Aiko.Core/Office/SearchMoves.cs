@@ -80,15 +80,15 @@ public static class SearchMoves
 
         if (Archived(pick))
         {
-            return [new("R", Strings.SearchKeyRestore), KeyPairs.Delete, new("Esc", Strings.PlanKeyClear)];
+            return [new(InputMap.Key(InputAction.Restore), Strings.SearchKeyRestore), KeyPairs.Delete, new(InputMap.Key(InputAction.Back), Strings.PlanKeyClear)];
         }
 
         return
         [
-            new("↑↓", Strings.SearchKeyPick),
-            new("Enter", Strings.PlanKeyOpen),
-            new("Tab", Strings.SearchKeyGroup),
-            new("Esc", pick is null ? Strings.SearchKeyBack : Strings.PlanKeyClear),
+            new(InputMap.Key(InputAction.Pick), Strings.SearchKeyPick),
+            new(InputMap.Key(InputAction.Open), Strings.PlanKeyOpen),
+            new(InputMap.Key(InputAction.SwitchView), Strings.SearchKeyGroup),
+            new(InputMap.Key(InputAction.Back), pick is null ? Strings.SearchKeyBack : Strings.PlanKeyClear),
         ];
     }
 

@@ -125,7 +125,7 @@ public partial class EnvironmentPage
             OfficeBlock.Children.Add(CopyList(backups));
         }
 
-        var restore = Keys.Pair(SettingsKeys.Restore(_picked is not null), Key.R, RestorePicked);
+        var restore = Keys.Pair(SettingsKeys.Restore(_picked is not null), RestorePicked);
         restore.ToolTip = Strings.OfficeSettingsRestoreTip;
         restore.HorizontalAlignment = HorizontalAlignment.Right;
         restore.Margin = new Thickness(0, 8, 0, 0);

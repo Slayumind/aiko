@@ -45,7 +45,7 @@ public partial class EnvironmentPage : UserControl, IKeyedPage
         _unbind = new SettingsQuestion(Keys, Strings.SettingsKeyRemoveBinding, "");
         _unbind.Confirmed += UnbindChosen;
         UnbindHost.Content = _unbind;
-        SetUpPair.Content = Keys.Pair(SettingsKeys.SetUpCommands, Key.S, () => ChecklistRequested?.Invoke(ChecklistItem.Commands));
+        SetUpPair.Content = Keys.Pair(SettingsKeys.SetUpCommands, () => ChecklistRequested?.Invoke(ChecklistItem.Commands));
         _editor.Changed += Fill;
         Fill();
     }
@@ -108,7 +108,7 @@ public partial class EnvironmentPage : UserControl, IKeyedPage
         StateDot.StrokeThickness = Tokens.Get<double>("IconLine");
         StateText.Text = signedIn ? Strings.StateConnected : Strings.StateSignInNeeded;
         FolderLine.Text = ShortPath(_folder);
-        SignInPair.Content = Keys.Pair(SettingsKeys.SignIn(signedIn), Key.L, SignIn);
+        SignInPair.Content = Keys.Pair(SettingsKeys.SignIn(signedIn), SignIn);
 
         DirectToggle.IsChecked = environment.DirectMode;
         DirectWhat.Text = account.Plan is ClaudePlan.Team or ClaudePlan.Enterprise
@@ -222,14 +222,18 @@ public partial class EnvironmentPage : UserControl, IKeyedPage
     /// «A add» and, with a folder to unbind, the red «Del unbind» under the list.
     private StackPanel FolderKeys(AikoEnvironment environment)
     {
-        var add = Keys.Pair(SettingsKeys.AddFolder, Key.A, PickFolder);
-        if (!environment.ProjectFolders.Any(f => _chosen is not null && RealClaude.SameFolder(f, _chosen)))
+        var add = Keys.Pair(SettingsKeys.AddFolder, PickFolder);
+        if (!Unbinding(environment))
         {
             return PageLines.Pairs(add);
         }
 
-        return PageLines.Pairs(add, Keys.Pair(SettingsKeys.Unbind, Key.Delete, _unbind.Ask));
+        return PageLines.Pairs(add, Keys.Pair(SettingsKeys.Unbind, _unbind.Ask));
     }
+
+    /// A bound folder is chosen: Del unbinds it, and the removal of the environment waits (D-567).
+    private bool Unbinding(AikoEnvironment environment) =>
+        environment.ProjectFolders.Any(f => _chosen is not null && RealClaude.SameFolder(f, _chosen));
 
     /// The question before a folder leaves this environment.
     private void UnbindChosen()
@@ -421,7 +425,7 @@ public partial class EnvironmentPage : UserControl, IKeyedPage
         SuggestionPanel.IsOpen = _suggestion is not null;
         if (_suggestion is not null)
         {
-            SuggestionPair.Content = Keys.Pair(SettingsKeys.Rename(_suggestion), Key.N, TakeSuggestion);
+            SuggestionPair.Content = Keys.Pair(SettingsKeys.Rename(_suggestion), TakeSuggestion);
         }
 
         CommandNote.Visibility = _suggestion is null ? Visibility.Visible : Visibility.Collapsed;
@@ -451,7 +455,7 @@ public partial class EnvironmentPage : UserControl, IKeyedPage
         EndBlock.Children.Clear();
         var note = new TextBlock { Text = removable ? "" : Strings.KeepClaude, Style = SettingsStyles.Of("RowHint") };
         EndBlock.Children.Add(removable
-            ? PageLines.Line(note, Keys.Pair(SettingsKeys.RemoveEnvironment, Key.Delete, _remove.Ask, ModifierKeys.Shift))
+            ? PageLines.Line(note, Keys.Pair(Unbinding(environment) ? SettingsKeys.RemoveEnvironment with { Tone = KeyTone.Closed } : SettingsKeys.RemoveEnvironment, _remove.Ask))
             : note);
         _remove.SetWords(Strings.RemoveEnvironmentLine, environment.Command, environment.Name);
         (_remove.Parent as Panel)?.Children.Remove(_remove);

@@ -79,14 +79,14 @@ public enum SearchMoves {
         }
 
         if archived(pick) {
-            return [KeyPair("R", Strings.searchKeyRestore), KeyPairs.delete, KeyPair("Esc", Strings.planKeyClear)]
+            return [KeyPair(InputMap.key(.restore), Strings.searchKeyRestore), KeyPairs.delete, KeyPair(InputMap.key(.back), Strings.planKeyClear)]
         }
 
         return [
-            KeyPair("↑↓", Strings.searchKeyPick),
-            KeyPair("Enter", Strings.planKeyOpen),
-            KeyPair("Tab", Strings.searchKeyGroup),
-            KeyPair("Esc", pick == nil ? Strings.searchKeyBack : Strings.planKeyClear),
+            KeyPair(InputMap.key(.pick), Strings.searchKeyPick),
+            KeyPair(InputMap.key(.open), Strings.planKeyOpen),
+            KeyPair(InputMap.key(.switchView), Strings.searchKeyGroup),
+            KeyPair(InputMap.key(.back), pick == nil ? Strings.searchKeyBack : Strings.planKeyClear),
         ]
     }
 }

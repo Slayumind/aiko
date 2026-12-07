@@ -53,7 +53,7 @@ public static class PaneWidths
     /// is folded, just before "/ search", or at the end of a line without it.
     public static IReadOnlyList<KeyPair> WithToggle(IReadOnlyList<KeyPair> keys, bool folded)
     {
-        var toggle = new KeyPair("Ctrl+B", folded ? Strings.KeysUnfold : Strings.KeysFold);
+        var toggle = new KeyPair(InputMap.Key(InputAction.TogglePanel), folded ? Strings.KeysUnfold : Strings.KeysFold);
         var search = keys.ToList().FindIndex(pair => pair.Key == KeyPairs.Search.Key);
         var at = search < 0 ? keys.Count : search;
         return [.. keys.Take(at), toggle, .. keys.Skip(at)];

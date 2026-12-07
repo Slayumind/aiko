@@ -127,7 +127,7 @@ sealed class StageSplit : Grid
 
     /// The keys line of the screen with the pair of Ctrl+B in it, before "/ search".
     public IReadOnlyList<KeyAction> Keys(IReadOnlyList<KeyPair> pairs, Func<KeyPair, KeyAction> act) =>
-        [.. PaneWidths.WithToggle(pairs, Folded).Select(pair => pair.Key == "Ctrl+B" ? new KeyAction(pair, ToggleFold) : act(pair))];
+        [.. PaneWidths.WithToggle(pairs, Folded).Select(pair => pair.Key == InputMap.Key(InputAction.TogglePanel) ? new KeyAction(pair, ToggleFold) : act(pair))];
 
     private double Shown => PaneWidths.Shown(_pane, _memory.Saved(_pane), ActualWidth);
 
