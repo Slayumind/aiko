@@ -3,9 +3,9 @@ using System.Windows.Controls;
 
 namespace Aiko.App;
 
-/// The sessions of an environment that want attention, on its tab: stopped, asking and free, each a
-/// sign of the list of sessions with its number, the most important first, `/ 1 ? 1 ~ 2` (D-567,
-/// D-571, D-584). A mark unfolds and
+/// The sessions of an environment on its tab: stopped, asking, free and working, each a sign of the
+/// list of sessions with its number, the most important first, `/ 1 ? 1 ~ 2 * 3` (D-567, D-571,
+/// D-584, D-587). A mark unfolds and
 /// folds as the marks of the island do. It is kept between the drawings of the tab, so the motion
 /// goes on when the tab is drawn anew.
 sealed class TabMarks
@@ -15,7 +15,7 @@ sealed class TabMarks
 
     public TabMarks()
     {
-        foreach (var (sign, _) in Aiko.Core.Terminal.SessionCounts.Marks(0, 0, 0))
+        foreach (var (sign, _) in Aiko.Core.Terminal.SessionCounts.None.Marks)
         {
             _marks[sign] = Mark(sign);
         }
@@ -23,9 +23,9 @@ sealed class TabMarks
 
     public StackPanel Root { get; } = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
 
-    public void Show(int waiting, int done, int stopped)
+    public void Show(Aiko.Core.Terminal.SessionCounts sessions)
     {
-        foreach (var (sign, count) in Aiko.Core.Terminal.SessionCounts.Marks(waiting, done, stopped))
+        foreach (var (sign, count) in sessions.Marks)
         {
             Set(_marks[sign], count);
         }

@@ -87,8 +87,8 @@ static class TerminalSnapshot
             [
                 // Aiko is far from its limit and names none, unless "frame-near" puts its week at 91 %;
                 // Work is near the end of its five hours (D-569).
-                new TabView("Aiko", active == "Aiko", 0, near ? new LimitBadge(LimitKind.SevenDay, 91, LimitTone.Critical) { ResetsAt = now.AddDays(2) } : new LimitBadge(LimitKind.FiveHour, 42, LimitTone.Normal), Done: 1),
-                new TabView("Work · Kodiaks", active != "Aiko", 1, new LimitBadge(LimitKind.FiveHour, 82, LimitTone.Caution) { ResetsAt = now.AddMinutes(70) }, Stopped: 1),
+                new TabView("Aiko", active == "Aiko", new SessionCounts(2, 0, 1, 0, null), near ? new LimitBadge(LimitKind.SevenDay, 91, LimitTone.Critical) { ResetsAt = now.AddDays(2) } : new LimitBadge(LimitKind.FiveHour, 42, LimitTone.Normal)),
+                new TabView("Work · Kodiaks", active != "Aiko", new SessionCounts(1, 1, 0, 1, null), new LimitBadge(LimitKind.FiveHour, 82, LimitTone.Caution) { ResetsAt = now.AddMinutes(70) }),
             ],
             part?.StartsWith("office", StringComparison.Ordinal) == true ? OfficePage.Plan : null,
             [
@@ -159,8 +159,8 @@ static class TerminalSnapshot
         var work = low || empty;
         TabView[] tabs =
         [
-            new("Aiko", !work, 0, new LimitBadge(LimitKind.FiveHour, low ? 6 : 42, LimitTone.Normal)),
-            new("Work", work, 0, new LimitBadge(LimitKind.FiveHour, low ? 91 : 82, low ? LimitTone.Critical : LimitTone.Caution) { ResetsAt = now.AddMinutes(70) }),
+            new("Aiko", !work, SessionCounts.None, new LimitBadge(LimitKind.FiveHour, low ? 6 : 42, LimitTone.Normal)),
+            new("Work", work, SessionCounts.None, new LimitBadge(LimitKind.FiveHour, low ? 91 : 82, low ? LimitTone.Critical : LimitTone.Caution) { ResetsAt = now.AddMinutes(70) }),
         ];
 
         static SessionRow Row(string id, string name, RowState rowState, long since) =>
@@ -251,8 +251,8 @@ static class TerminalSnapshot
         var panel = new TerminalPanel { Width = Size("AIKO_TRY_WIDTH", 1000), Height = Size("AIKO_TRY_HEIGHT", 620) };
         TabView[] tabs =
         [
-            new("Aiko", true, 0, new LimitBadge(LimitKind.FiveHour, 42, LimitTone.Normal)),
-            new("Work", false, 0, new LimitBadge(LimitKind.SevenDay, 82, LimitTone.Caution) { ResetsAt = DateTimeOffset.Now.AddDays(3) }),
+            new("Aiko", true, SessionCounts.None, new LimitBadge(LimitKind.FiveHour, 42, LimitTone.Normal)),
+            new("Work", false, SessionCounts.None, new LimitBadge(LimitKind.SevenDay, 82, LimitTone.Caution) { ResetsAt = DateTimeOffset.Now.AddDays(3) }),
         ];
         panel.Show(new TerminalView(tabs, page, [], "Aiko", null, null, MainView.NoSessions, null, null, DateTimeOffset.Now));
         panel.ShowOffice(scene);

@@ -26,10 +26,12 @@ public class SessionConversationTests
     {
         LiveTerminal? Done(string id) => new(TerminalActivity.Done, "");
         LiveTerminal? Stopped(string id) => new(TerminalActivity.Exited, "");
+        LiveTerminal? Working(string id) => new(TerminalActivity.Working, "");
 
-        Assert.Equal(1, SessionRows.Done(One(), "Aiko", Done));
-        Assert.Equal(0, SessionRows.Stopped(One(), "Aiko", Done));
-        Assert.Equal(1, SessionRows.Stopped(One(), "Aiko", Stopped));
+        Assert.Equal(1, SessionRows.Counts(One(), "Aiko", Done).Done);
+        Assert.Equal(0, SessionRows.Counts(One(), "Aiko", Done).Stopped);
+        Assert.Equal(1, SessionRows.Counts(One(), "Aiko", Stopped).Stopped);
+        Assert.Equal(1, SessionRows.Counts(One(), "Aiko", Working).Working);
     }
 
     [Fact]

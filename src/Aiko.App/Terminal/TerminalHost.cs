@@ -997,10 +997,8 @@ sealed partial class TerminalHost
         return new TabView(
             environment,
             environment == _model.Environment,
-            SessionRows.Waiting(_sessions, environment, Live),
-            badge,
-            SessionRows.Done(_sessions, environment, Live),
-            SessionRows.Stopped(_sessions, environment, Live));
+            SessionRows.Counts(_sessions, environment, Live),
+            badge);
     }
 
     /// The card of limits of an environment, read when the mouse rests on its tab (D-535): the

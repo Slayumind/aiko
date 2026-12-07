@@ -258,7 +258,7 @@ public partial class IslandPanel : UserControl
         _waitingMark = null;
         Sessions.Margin = _sessions.IsEmpty ? new Thickness(0) : new Thickness(12, 0, 0, 0);
         // The most important first (D-584): / stopped, ? asks you, ~ free; then * works.
-        foreach (var (sign, count) in SessionCounts.Marks(_sessions.Waiting, _sessions.Done, _sessions.Stopped).Where(mark => mark.Count > 0))
+        foreach (var (sign, count) in _sessions.Marks.Where(mark => mark.Count > 0))
         {
             var mark = AddMark(sign, count);
             if (sign == StateSigns.OfSession(TerminalActivity.Waiting))
@@ -268,10 +268,6 @@ public partial class IslandPanel : UserControl
             }
         }
 
-        if (_sessions.Working > 0)
-        {
-            AddMark(StateSigns.OfSession(TerminalActivity.Working), _sessions.Working);
-        }
     }
 
     private FrameworkElement AddMark(StateSign sign, int count)

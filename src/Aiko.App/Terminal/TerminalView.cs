@@ -6,7 +6,7 @@ namespace Aiko.App;
 /// The tab of one environment in the title bar (D-535): its limit is the one closer to its end
 /// (D-355), named only near the end (D-569), null when nothing is known yet, and the counts are its
 /// sessions that want attention.
-sealed record TabView(string Name, bool Selected, int Waiting, Aiko.Core.Terminal.LimitBadge? Limit, int Done = 0, int Stopped = 0)
+sealed record TabView(string Name, bool Selected, Aiko.Core.Terminal.SessionCounts Sessions, Aiko.Core.Terminal.LimitBadge? Limit)
 {
     public LimitTone Tone => Limit?.Tone ?? LimitTone.Unknown;
 }

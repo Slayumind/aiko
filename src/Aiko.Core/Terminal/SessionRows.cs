@@ -138,17 +138,13 @@ public static class SessionRows
             group.Name,
             [.. group.Sessions.Select(session => Row(session, live(session.Id)))]))];
 
-    /// How many sessions of the environment wait for the person: the number on its tab.
+    /// How many sessions of the environment wait for the person.
     public static int Waiting(TerminalSessions sessions, string environment, Func<string, LiveTerminal?> live) =>
-        sessions.Open(environment).Count(session => live(session.Id)?.Activity == TerminalActivity.Waiting);
+        Counts(sessions, environment, live).Waiting;
 
-    /// How many sessions of the environment finished a turn the person has not seen.
-    public static int Done(TerminalSessions sessions, string environment, Func<string, LiveTerminal?> live) =>
-        sessions.Open(environment).Count(session => live(session.Id)?.Activity == TerminalActivity.Done);
-
-    /// How many sessions of the environment ended by themselves.
-    public static int Stopped(TerminalSessions sessions, string environment, Func<string, LiveTerminal?> live) =>
-        sessions.Open(environment).Count(session => live(session.Id)?.Activity == TerminalActivity.Exited);
+    /// What the open sessions of the environment do: the numbers on its tab (D-587).
+    public static SessionCounts Counts(TerminalSessions sessions, string environment, Func<string, LiveTerminal?> live) =>
+        SessionCounts.Of(sessions.Open(environment).Select(session => (session.Id, live(session.Id)?.Activity ?? TerminalActivity.Idle)));
 
     /// The day a session was used on, counted by the clock of the person: offsetMinutes is how far
     /// that clock is from UTC. A time that is still to come reads as today.

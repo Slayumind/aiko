@@ -135,7 +135,7 @@ sealed partial class TerminalPanel
 
         (marks.Root.Parent as Panel)?.Children.Remove(marks.Root);
         row.Children.Add(marks.Root);
-        marks.Show(tab.Waiting, tab.Done, tab.Stopped);
+        marks.Show(tab.Sessions);
 
         // An environment has more room around it than a section, as on the mockups of the series.
         var side = _form == TitleTabForm.Letters ? 6 : 16;
