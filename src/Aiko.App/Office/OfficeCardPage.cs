@@ -311,17 +311,35 @@ sealed class OfficeCardPage : OfficeDocumentPage
 
     /// The release by its name, which opens its window, and «сменить», which lists the releases of
     /// the deck and «без релиза».
-    private StackPanel ReleaseLine(OfficeData office, OfficeDeck deck, OfficeRelease? release)
+    /// The release, the criterion the card serves (D-564) and «сменить». A long criterion is cut, so
+    /// «сменить» stays in the row.
+    private DockPanel ReleaseLine(OfficeData office, OfficeDeck deck, OfficeRelease? release)
     {
-        var row = new StackPanel { Orientation = Orientation.Horizontal };
+        var row = new DockPanel { LastChildFill = true };
         if (release is not null)
         {
-            row.Children.Add(DocumentParts.Link(release.Name, "Muted", () => Scene.OpenRelease(Store, release.Number)));
+            var name = DocumentParts.Link(release.Name, "Muted", () => Scene.OpenRelease(Store, release.Number));
+            DockPanel.SetDock(name, Dock.Left);
+            row.Children.Add(name);
         }
 
         TextBlock? change = null;
         change = DocumentParts.Link(Strings.OfficeChangeRelease, "QuietText", () => ReleaseList(change!, office, deck));
-        row.Children.Add(release is null ? change : Aside(change));
+        var changing = release is null ? change : Aside(change);
+        DockPanel.SetDock(changing, Dock.Left);
+        if (release is not null && _card?.Criterion is { } id && release.Criteria.FirstOrDefault(c => c.Id == id) is { } criterion)
+        {
+            var words = PlanLook.Small(" · " + criterion.Text, "QuietText");
+            words.TextTrimming = TextTrimming.CharacterEllipsis;
+            words.ToolTip = criterion.Text;
+            DockPanel.SetDock(changing, Dock.Right);
+            row.Children.Add(changing);
+            row.Children.Add(words);
+            return row;
+        }
+
+        row.Children.Add(changing);
+        row.Children.Add(new FrameworkElement());
         return row;
     }
 
@@ -340,7 +358,9 @@ sealed class OfficeCardPage : OfficeDocumentPage
     private void SetRelease(int? release)
     {
         CloseList();
-        Change(o => OfficeCards.SetRelease(o, _number, release, OfficeActor.Owner));
+        // The same release keeps the criterion the card serves; another one starts without it.
+        var criterion = release is not null && release == _card?.Release ? _card.Criterion : null;
+        Change(o => OfficeCards.SetRelease(o, _number, release, OfficeActor.Owner, criterion));
     }
 
     private void CloseList()

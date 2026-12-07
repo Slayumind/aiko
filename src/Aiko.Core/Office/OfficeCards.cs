@@ -81,7 +81,7 @@ public static partial class OfficeCards
             return OfficeResult.Refused(office, OfficeRefusal.NotFound);
         }
 
-        if (release is { } number && ReleaseProblem(office, code, number, actor) is { } problem)
+        if (release is { } number && ReleaseProblem(office, number, actor) is { } problem)
         {
             return OfficeResult.Refused(office, problem);
         }
@@ -129,7 +129,9 @@ public static partial class OfficeCards
     }
 
     /// Puts the card into a release of its deck, or takes it out with null.
-    public static OfficeResult SetRelease(OfficeData office, int number, int? release, OfficeActor actor)
+    /// The card goes into a release of any deck, and may name the criterion it serves (D-564).
+    /// Taking the card out of its release takes the criterion too.
+    public static OfficeResult SetRelease(OfficeData office, int number, int? release, OfficeActor actor, int? criterion = null)
     {
         if (office.FindCard(number) is not { } card)
         {
@@ -141,12 +143,17 @@ public static partial class OfficeCards
             return OfficeResult.Refused(office, OfficeRefusal.OwnerOnly);
         }
 
-        if (release is { } wanted && ReleaseProblem(office, card.Deck, wanted, actor) is { } problem)
+        if (release is { } wanted && ReleaseProblem(office, wanted, actor) is { } problem)
         {
             return OfficeResult.Refused(office, problem);
         }
 
-        return Replace(office, card with { Release = release });
+        if (criterion is { } id && (release is not { } chosen || office.FindRelease(chosen)?.Criteria.All(c => c.Id != id) != false))
+        {
+            return OfficeResult.Refused(office, OfficeRefusal.NotFound);
+        }
+
+        return Replace(office, card with { Release = release, Criterion = release is null ? null : criterion });
     }
 
     /// Changes the status and the place in the column. Before is the card it lands above; null is
@@ -291,10 +298,9 @@ public static partial class OfficeCards
     internal static double EndOf(OfficeData office, string? deck, CardStatus status) =>
         office.Cards.Where(c => c.Deck == deck && c.Status == status).Select(c => c.Position).DefaultIfEmpty(0).Max() + 1;
 
-    private static OfficeRefusal? ReleaseProblem(OfficeData office, string? deck, int number, OfficeActor actor) =>
+    private static OfficeRefusal? ReleaseProblem(OfficeData office, int number, OfficeActor actor) =>
         actor == OfficeActor.Agent ? OfficeRefusal.OwnerOnly
         : office.FindRelease(number) is not { } release ? OfficeRefusal.NotFound
-        : release.Deck != deck ? OfficeRefusal.OtherDeck
         : release.Shipped ? OfficeRefusal.Shipped
         : null;
 

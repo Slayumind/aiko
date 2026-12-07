@@ -189,6 +189,7 @@ static class OfficeLook
         OfficeRefusal.OpenChecklist => string.Format(Culture, Strings.OfficeDoneRefused, result.Count),
         OfficeRefusal.OpenCriteria => string.Format(Culture, goal ? Strings.OfficeReachRefused : Strings.OfficeShipRefused, result.Count),
         OfficeRefusal.Shipped => goal ? Strings.OfficeReachedNoChange : Strings.OfficeShippedNoChange,
+        OfficeRefusal.HeldCriterion => Strings.OfficeCriterionHeld,
         OfficeRefusal.DoneCard => Strings.OfficeDoneNoFocus,
         OfficeRefusal.NotFound => Strings.OfficeGone,
         _ => null,

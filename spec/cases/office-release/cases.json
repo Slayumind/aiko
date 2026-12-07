@@ -1,5 +1,5 @@
 {
-  "comment": "A release ships, or a goal is reached, only when every criterion is ticked: open is the number of criteria without a tick, and the refusal names it (D-515, as D-480 for a card). A release without criteria ships. Deleting a release keeps its cards in the deck without a release; a session link to the release goes, and a link that also names a card keeps the card. tick is a tick of a criterion: the agent ticks after its own check, only the owner takes a tick off, and a shipped release takes no tick at all; these cases are in the form of office-day.",
+  "comment": "A release ships, or a goal is reached, only when every criterion is ticked: open is the number of criteria without a tick, and the refusal names it (D-515, as D-480 for a card). A release without criteria ships. Deleting a release keeps its cards in the deck without a release; a session link to the release goes, and a link that also names a card keeps the card. tick is a tick of a criterion: the agent ticks after its own check, only the owner takes a tick off, and a shipped release takes no tick at all; an open blocker that names a criterion holds it, of any deck, and the other criteria take their ticks (D-564); these cases are in the form of office-day.",
   "ship": [
     { "criteria": [], "ships": true, "open": 0 },
     { "criteria": [true, true], "ships": true, "open": 0 },
@@ -194,6 +194,193 @@
         "actor": "Owner"
       },
       "refusal": "NotFound"
+    },
+    {
+      "name": "an open blocker of another deck holds its criterion (D-564)",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          },
+          {
+            "code": "SP",
+            "name": "Space"
+          }
+        ],
+        "cards": [
+          {
+            "number": 5,
+            "deck": "SP",
+            "title": "Waits for the API",
+            "type": "Blocker",
+            "status": "Todo",
+            "release": 1,
+            "criterion": 2
+          }
+        ],
+        "releases": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "name": "Open one",
+            "criteria": [
+              {
+                "id": 1,
+                "text": "Works",
+                "done": false
+              },
+              {
+                "id": 2,
+                "text": "Ships",
+                "done": false
+              }
+            ]
+          }
+        ]
+      },
+      "do": {
+        "op": "tick",
+        "release": 1,
+        "criterion": 2,
+        "done": true,
+        "actor": "Owner"
+      },
+      "refusal": "HeldCriterion"
+    },
+    {
+      "name": "the other criteria take their ticks while a blocker holds one",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          },
+          {
+            "code": "SP",
+            "name": "Space"
+          }
+        ],
+        "cards": [
+          {
+            "number": 5,
+            "deck": "SP",
+            "title": "Waits for the API",
+            "type": "Blocker",
+            "status": "Todo",
+            "release": 1,
+            "criterion": 2
+          }
+        ],
+        "releases": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "name": "Open one",
+            "criteria": [
+              {
+                "id": 1,
+                "text": "Works",
+                "done": false
+              },
+              {
+                "id": 2,
+                "text": "Ships",
+                "done": false
+              }
+            ]
+          }
+        ]
+      },
+      "do": {
+        "op": "tick",
+        "release": 1,
+        "criterion": 1,
+        "done": true,
+        "actor": "Agent"
+      },
+      "refusal": null,
+      "releases": {
+        "1": {
+          "criteria": [
+            {
+              "id": 1,
+              "done": true
+            },
+            {
+              "id": 2,
+              "done": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a done blocker holds nothing",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          },
+          {
+            "code": "SP",
+            "name": "Space"
+          }
+        ],
+        "cards": [
+          {
+            "number": 5,
+            "deck": "SP",
+            "title": "Waits for the API",
+            "type": "Blocker",
+            "status": "Done",
+            "release": 1,
+            "criterion": 2
+          }
+        ],
+        "releases": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "name": "Open one",
+            "criteria": [
+              {
+                "id": 1,
+                "text": "Works",
+                "done": false
+              },
+              {
+                "id": 2,
+                "text": "Ships",
+                "done": false
+              }
+            ]
+          }
+        ]
+      },
+      "do": {
+        "op": "tick",
+        "release": 1,
+        "criterion": 2,
+        "done": true,
+        "actor": "Agent"
+      },
+      "refusal": null,
+      "releases": {
+        "1": {
+          "criteria": [
+            {
+              "id": 1,
+              "done": false
+            },
+            {
+              "id": 2,
+              "done": true
+            }
+          ]
+        }
+      }
     }
   ]
 }

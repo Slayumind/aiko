@@ -106,9 +106,23 @@ public enum OfficeReleases {
             return .refused(office, .ownerOnly)
         }
 
+        // An open blocker holds its criterion; the other criteria take their ticks (D-564).
+        let held = holders(office, number, criterion)
+        if done && held > 0 {
+            return .refused(office, .heldCriterion, count: held)
+        }
+
         return replace(office, release.with {
             $0.criteria = release.criteria.map { $0.id == criterion ? $0.with { $0.done = done } : $0 }
         })
+    }
+
+    /// The open blockers that hold a criterion of a release: cards of the type blocker, not done,
+    /// that name this release and this criterion (D-564).
+    public static func holders(_ office: OfficeData, _ release: Int, _ criterion: Int) -> Int {
+        office.cards.filter {
+            $0.type == .blocker && $0.status != .done && $0.release == release && $0.criterion == criterion
+        }.count
     }
 
     /// Ships a release or marks a goal reached. Only the owner does it (D-497), and only with every

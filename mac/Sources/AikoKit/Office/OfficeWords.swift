@@ -205,7 +205,9 @@ public enum OfficeWords {
         case .emptyTitle:
             return "Refused: the text is empty."
         case .otherDeck:
-            return "Refused: the release belongs to another deck than the card."
+            return "Refused: the card is not in the release of this session."
+        case .heldCriterion:
+            return "Refused: \(count) open blocker\(count == 1 ? " holds" : "s hold") this criterion. Close the blocker first, or take it off the criterion with office_set_release (D-564)."
         case .shipped:
             return "Refused: this release is shipped or this goal reached. It takes no changes."
         case .blockLoop:
