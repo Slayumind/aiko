@@ -139,6 +139,30 @@ sealed class OfficeScene : Border
     /// The widths of the panels on the right of the screens and which are folded (D-560).
     public PaneMemory Panes { get; }
 
+    /// A key went down in the window while the keyboard is nowhere in the Office (D-573): the window
+    /// lost it, or never gave it after it came to the front. The screens hear their keys on the
+    /// scene, so the scene takes the keyboard and hears this key now, the same way the settings
+    /// hear theirs (D-558). A field elsewhere that takes text keeps its keys.
+    public bool KeyDownInWindow(KeyEventArgs e)
+    {
+        if (e.Handled || IsKeyboardFocusWithin || !IsVisible || Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase)
+        {
+            return false;
+        }
+
+        Focus();
+        var preview = new KeyEventArgs(e.KeyboardDevice, e.InputSource, e.Timestamp, e.Key) { RoutedEvent = Keyboard.PreviewKeyDownEvent };
+        RaiseEvent(preview);
+        if (preview.Handled)
+        {
+            return true;
+        }
+
+        var down = new KeyEventArgs(e.KeyboardDevice, e.InputSource, e.Timestamp, e.Key) { RoutedEvent = Keyboard.KeyDownEvent };
+        RaiseEvent(down);
+        return down.Handled;
+    }
+
     /// Ctrl+B: the panel on the right of the screen folds away or comes back.
     public void TogglePanel() => _view?.Split.ToggleFold();
 
