@@ -36,6 +36,7 @@ sealed class StageSplit : Grid
     private readonly PaneDivider _divider;
     private readonly Crossfade _stageFade;
     private readonly Crossfade _panelFade;
+    private bool _fadeNext;
 
     public StageSplit(Pane pane, PaneMemory memory)
     {
@@ -81,8 +82,9 @@ sealed class StageSplit : Grid
         get => _stage.Content as UIElement;
         set
         {
-            // A new picture fades in over the old one, as a selection does (D-566).
-            if (_stage.Content is not null)
+            // A selection fades in over the old picture (D-566). A redraw after a change of the
+            // files or the limits does not: on frequent writes it would flicker.
+            if (_stage.Content is not null && _fadeNext)
             {
                 _stageFade.Keep(_stage);
             }
@@ -98,7 +100,7 @@ sealed class StageSplit : Grid
         get => _panel.Content as UIElement;
         set
         {
-            if (_panel.Content is not null)
+            if (_panel.Content is not null && _fadeNext)
             {
                 _panelFade.Keep(_panel);
             }
@@ -106,6 +108,16 @@ sealed class StageSplit : Grid
             _panel.Content = value;
             _panel.ScrollToTop();
         }
+    }
+
+    /// The next picture and panel come from a selection of the owner: they fade in over the old ones.
+    /// Every other redraw changes them at once.
+    public void FadeNext()
+    {
+        _fadeNext = true;
+
+        // The screen draws the selection at once, in this call; whatever comes later is a redraw.
+        Dispatcher.BeginInvoke(() => _fadeNext = false, System.Windows.Threading.DispatcherPriority.Background);
     }
 
     /// The scroll of the panel, for a screen that keeps its place when the panel is drawn again.

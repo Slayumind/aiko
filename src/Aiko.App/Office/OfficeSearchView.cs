@@ -270,6 +270,7 @@ sealed class OfficeSearchView : OfficeView
 
     private void Select(SearchKey? key)
     {
+        _split.FadeNext();
         _pick = key;
         _strip = null;
         Draw();

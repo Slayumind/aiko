@@ -254,6 +254,7 @@ sealed class OfficeDashboardView : OfficeView
 
     private void Select(DashPick? pick)
     {
+        _split.FadeNext();
         _pick = pick is null ? null : DashSelection.Toggle(_pick, pick);
         Draw();
     }
