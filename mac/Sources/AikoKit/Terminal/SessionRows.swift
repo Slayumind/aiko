@@ -167,10 +167,10 @@ public enum SessionRows {
         }
     }
 
-    /// The question in a row that is asked to close (D-557): a session whose program runs is
-    /// stopped by the close, and the question says so.
+    /// The question in a row that is asked to close (D-557): a working session is stopped by the
+    /// close, and the question says so. A session that waits or sleeps loses nothing.
     public static func closeQuestion(_ state: RowState) -> String {
-        runs(state) ? Strings.terminalStopAndCloseAsk : Strings.terminalCloseAsk
+        state == .working ? Strings.terminalStopAndCloseAsk : Strings.terminalCloseAsk
     }
 
     /// live gives the terminal of a session, or nil when none was started. pinned is the Office

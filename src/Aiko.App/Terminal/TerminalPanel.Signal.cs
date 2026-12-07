@@ -11,8 +11,8 @@ namespace Aiko.App;
 /// sign and a word, and in the open header the card of the environment has its colour (D-452).
 sealed partial class TerminalPanel
 {
-    private readonly TitledFrame _terminalFrame = new() { Padding = new Thickness(8, 4, 8, 6), Margin = new Thickness(12, 8, 12, 0) };
-    private readonly TitledFrame _editorFrame = new() { Padding = new Thickness(0), Margin = new Thickness(12, 10, 12, 0) };
+    private readonly TitledFrame _terminalFrame = new() { Padding = new Thickness(8, 4, 8, 6), Margin = new Thickness(20, 8, 20, 0) };
+    private readonly TitledFrame _editorFrame = new() { Padding = new Thickness(0), Margin = new Thickness(20, 14, 20, 0) };
     private string? _frameLabels;
 
     private readonly LimitTint _tint = new();
@@ -39,15 +39,14 @@ sealed partial class TerminalPanel
         }
 
         _frameLabels = key;
-        var title = Widgets.Text(view.SessionName ?? "", "TextBody", "Ink", FontWeights.Normal);
+        var title = Widgets.Text(view.SessionName ?? "", "TextSmall", "Ink", FontWeights.Normal);
         title.Foreground = _tint.Name;
         title.TextTrimming = TextTrimming.CharacterEllipsis;
         title.MaxWidth = 360;
         _terminalFrame.Title = title;
-        // The release or card the session works on stands in place of the state mark the list
-        // already shows (D-497), in its own colours also near the end of a limit.
-        _terminalFrame.Aside = line is not null ? OfficeLineLabel(line)
-            : row is null ? null : StatusMark.Of(row.State);
+        // The release or card the session works on, in its own colours also near the end of a
+        // limit (D-497). The state is only the sign in the list (D-552).
+        _terminalFrame.Aside = line is not null ? OfficeLineLabel(line) : null;
     }
 
     /// The release or lone card at the right of the terminal's top line: the deck icon, the name,
@@ -61,7 +60,7 @@ sealed partial class TerminalPanel
         icon.Margin = new Thickness(0, 0, 6, 0);
         label.Children.Add(icon);
 
-        var name = Widgets.Text(line.Name, "TextBody", "Ink", FontWeights.Normal);
+        var name = Widgets.Text(line.Name, "TextSmall", "Ink", FontWeights.Normal);
         name.TextTrimming = TextTrimming.CharacterEllipsis;
         name.MaxWidth = 300;
         name.Cursor = Cursors.Hand;
@@ -80,7 +79,7 @@ sealed partial class TerminalPanel
         // Criteria ticked of all (D-530); a release without criteria shows only its name.
         if (line.Release is not null && line.All > 0)
         {
-            var progress = Widgets.Text(" · " + string.Format(CultureInfo.CurrentCulture, Strings.OfficeOf, line.Done, line.All), "TextBody", "QuietText", FontWeights.Normal);
+            var progress = Widgets.Text(" · " + string.Format(CultureInfo.CurrentCulture, Strings.OfficeOf, line.Done, line.All), "TextSmall", "QuietText", FontWeights.Normal);
             label.Children.Add(progress);
         }
 
@@ -105,12 +104,14 @@ sealed partial class TerminalPanel
     /// The cross of the release or card at the terminal was clicked.
     public event Action? OfficeLineUnlinked;
 
-    /// For the snapshot: the frames of the terminal and the editor, with no real terminal in them.
-    internal void ShowTerminalFramesForSnapshot()
+    /// For the snapshot: the frame of the terminal with no real terminal in it, the keys of the
+    /// input under it, and the editor when asked.
+    internal void ShowTerminalFramesForSnapshot(bool editor)
     {
         _main.Children.Clear();
         _main.Children.Add(_terminalSide);
         _terminalSide.Visibility = Visibility.Visible;
-        _editorFrame.Visibility = Visibility.Visible;
+        _editorFrame.Visibility = editor ? Visibility.Visible : Visibility.Collapsed;
+        _inputKeys.Visibility = Visibility.Visible;
     }
 }

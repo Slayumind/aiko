@@ -1,19 +1,21 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Shapes;
 using Aiko.Core;
 using Aiko.Core.Terminal;
 using static Aiko.App.Widgets;
 
 namespace Aiko.App;
 
-/// The list of sessions: the folders, the rows and what each row says.
+/// The list of sessions (D-557): the folders, and in each row the state sign at the left, the name
+/// and the time at the right. The chosen row has the ground of the list from edge to edge.
 sealed partial class TerminalPanel
 {
+    /// The room left of the column of signs, so the sign stands under the name of the folder.
+    private const double RowLeft = 14;
+
     private void ShowList(TerminalView view)
     {
         // While a name is being changed the list stands still: a new list would take the field
@@ -34,6 +36,12 @@ sealed partial class TerminalPanel
             return;
         }
 
+        // The question of closing belongs to the chosen session: another choice takes it back.
+        if (_closing is not null && (_closing != view.SessionId || view.Main != MainView.Terminal))
+        {
+            DropQuestion(focusBack: false);
+        }
+
         _rows.Children.Clear();
         _drag.Clear();
         _renameStarts.Clear();
@@ -47,29 +55,18 @@ sealed partial class TerminalPanel
             }
         }
 
-        // One button under the list: the quick pick of a folder, with its key (D-353).
-        var key = Mono(Strings.TerminalNewSessionKey, "Muted");
-        key.Foreground = _tint.Second;
-        key.Margin = new Thickness(12, 0, 0, 0);
-        var newSession = Flat(Strings.TerminalNewSession, () => CreateAsked?.Invoke(), ghost: false, plus: true, aside: key, words: _tint.Name);
-        newSession.HorizontalAlignment = HorizontalAlignment.Stretch;
-        newSession.HorizontalContentAlignment = HorizontalAlignment.Stretch;
-        var create = new Border { Margin = new Thickness(8), Child = newSession };
-
-        // The list lives in the window or, in a narrow one, under the button with the session name.
+        // The list lives in the window or, in a narrow one, under the tab of its environment.
         _list.Children.Clear();
         _listPopup.Child = null;
-        var holder = new DockPanel { Background = _narrow ? Brushes.Transparent : Tokens.Brush("Background") };
-        DockPanel.SetDock(create, Dock.Bottom);
-        holder.Children.Add(create);
-        holder.Children.Add(new ScrollViewer
+        var holder = new ScrollViewer
         {
+            Background = _narrow ? Brushes.Transparent : Tokens.Brush("Background"),
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
             Focusable = false,
-            Padding = new Thickness(0, 4, 0, 0),
+            Padding = new Thickness(0, 6, 0, 8),
             Content = _rows,
-        });
+        };
 
         if (_narrow)
         {
@@ -87,7 +84,8 @@ sealed partial class TerminalPanel
         else
         {
             _listPopup.IsOpen = false;
-            SlideList(ListWidth);
+            // Ctrl+B folds the list away and the terminal takes the whole width (D-558).
+            SlideList(view.ListFolded ? 0 : ListWidth);
             // The list keeps its width while its column slides, so it is cut, not squeezed.
             holder.Width = ListWidth;
             holder.HorizontalAlignment = HorizontalAlignment.Left;
@@ -97,6 +95,7 @@ sealed partial class TerminalPanel
 
     /// The folder of a group, and on hover three quiet buttons: a session of Claude Code and a
     /// command line in this folder, with no question (D-350), and the folder in Explorer (D-408).
+    /// A folder of the environment with no open session stays, so there is a place to start one.
     private UIElement GroupHeader(RowGroup group)
     {
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Opacity = 0 };
@@ -116,11 +115,13 @@ sealed partial class TerminalPanel
             buttons.Children.Add(button);
         }
 
-        var header = new DockPanel { Margin = new Thickness(18, 8, 12, 0), Background = Brushes.Transparent, ToolTip = group.Folder };
+        var header = new DockPanel { Margin = new Thickness(18, 3, 12, 3), Background = Brushes.Transparent, ToolTip = group.Folder };
         DockPanel.SetDock(buttons, Dock.Right);
         header.Children.Add(buttons);
-        var name = Mono(group.Name, "Muted");
+        // The name of a folder is quiet; near the end of a limit it turns violet (D-537).
+        var name = Text(group.Name, "TextSmall", "QuietText", FontWeights.Normal);
         name.Foreground = _tint.Folder;
+        name.VerticalAlignment = VerticalAlignment.Center;
         name.TextTrimming = TextTrimming.CharacterEllipsis;
         header.Children.Add(name);
         KeepLit(header, buttons, "group:" + group.Folder, () => !buttons.IsKeyboardFocusWithin);
@@ -152,9 +153,8 @@ sealed partial class TerminalPanel
     /// The list is drawn anew on every change of a session, so the row under the mouse is a new
     /// element each time. Starting dark, its hover came in again and the row blinked. So the area
     /// remembers that the mouse is over it, and its new copy starts lit; if the mouse left in the
-    /// meantime, the light fades. mayFade says whether the light may go when the mouse leaves;
-    /// faded runs each time the light goes.
-    private void KeepLit(FrameworkElement area, UIElement light, string key, Func<bool>? mayFade = null, Action? faded = null)
+    /// meantime, the light fades. mayFade says whether the light may go when the mouse leaves.
+    private void KeepLit(FrameworkElement area, UIElement light, string key, Func<bool>? mayFade = null)
     {
         if (_lit == key)
         {
@@ -164,7 +164,6 @@ sealed partial class TerminalPanel
                 if (!area.IsMouseOver && (mayFade?.Invoke() ?? true))
                 {
                     Fade(light, 0);
-                    faded?.Invoke();
                     if (_lit == key)
                     {
                         _lit = null;
@@ -194,21 +193,12 @@ sealed partial class TerminalPanel
             if (mayFade?.Invoke() ?? true)
             {
                 Fade(light, 0);
-                faded?.Invoke();
             }
         };
     }
 
     private static void Fade(UIElement element, double to) =>
         element.BeginAnimation(OpacityProperty, Motion.To(to, Motion.Or0(Motion.Hover), Motion.Standard));
-
-    /// For the snapshot: the row of this session drawn as if under the mouse, with its cross or,
-    /// asking, with the tick and the arrow back. Takes effect on the next Show.
-    internal void LightRowForSnapshot(string id, bool asking)
-    {
-        _lit = "row:" + id;
-        _confirming = asking ? id : null;
-    }
 
     /// For the snapshot: the buttons of the first group shown, and the hover of its first button.
     internal void ShowGroupHoverForSnapshot()
@@ -223,8 +213,9 @@ sealed partial class TerminalPanel
 
     private UIElement Row(SessionRow row, string folder, bool selected, DateTimeOffset now)
     {
-        var (lines, top, name) = RowLines(row, now, whole: false);
-        _renameStarts.Add(() => Rename(row, top, name));
+        var asking = row.Id == _closing && _closeFill is not null;
+        var (line, name) = RowLine(row, now, selected, asking);
+        _renameStarts.Add((row.Id, () => Rename(row, line, name)));
         _rowNames.Add(row.Name);
 
         // A double click on the name changes it in place (LibreChat, Open WebUI).
@@ -233,30 +224,37 @@ sealed partial class TerminalPanel
             if (e.ClickCount == 2)
             {
                 e.Handled = true;
-                Rename(row, top, name);
+                Rename(row, line, name);
             }
         };
 
-        // Under the mouse the words of the row grow brighter and the cross comes (D-540); only the
-        // chosen row has a ground.
+        // Under the mouse the name grows brighter; only the chosen row has a ground.
         var hover = Hover.Light();
-        var actions = CloseActions(row, top, hover);
         var face = new Grid();
-        face.Children.Add(new Border { Padding = new Thickness(18, 8, 18, 8), Child = lines });
-        Hover.Brighten(face, hover);
+        face.Children.Add(hover);
+        if (asking)
+        {
+            // The row asks «close?» in red, and the hold of Enter fills it from the left (D-557).
+            (VisualTreeHelper.GetParent(_closeFill!) as Panel)?.Children.Remove(_closeFill);
+            face.Children.Add(_closeFill!);
+        }
+
+        face.Children.Add(new Border { Padding = new Thickness(RowLeft, 7, 18, 7), Child = line });
+        if (!asking)
+        {
+            Hover.Brighten(face, hover);
+        }
 
         var back = new Border
         {
-            Margin = new Thickness(0, 1, 0, 1),
-            Background = selected ? Tokens.Brush("Raised") : Brushes.Transparent,
+            Background = asking ? HoldFill.AskingGround : selected ? Tokens.Brush("Raised") : Brushes.Transparent,
             Cursor = Cursors.Hand,
             Child = face,
-            ContextMenu = RowMenu(() => Rename(row, top, name), () => actions.Ask(lit: true)),
+            // What the session did last, when the hook said it: the row has one line (D-557).
+            ToolTip = row.Line.Length > 0 ? row.Line : null,
         };
-        // The light of the row goes, so the question of closing goes with it: the mouse left the
-        // row, or was gone when the list was drawn anew.
-        KeepLit(back, hover, "row:" + row.Id, faded: actions.Back);
-        _drag.Watch(back, row.Id, folder, () => RowLines(row, now, whole: true).Lines);
+        KeepLit(back, hover, "row:" + row.Id);
+        _drag.Watch(back, row.Id, folder, () => RowLine(row, now, selected: false, asking: false).Line);
         back.MouseLeftButtonUp += (_, _) =>
         {
             // The click that lets a dragged row go opens nothing.
@@ -271,180 +269,177 @@ sealed partial class TerminalPanel
         return back;
     }
 
-    /// The session whose row asks now whether to close it. The list is drawn anew on every change
-    /// of a session, so the question is kept here and the new row asks it again.
-    private string? _confirming;
-
-    /// Takes back the question of closing, for Esc: the list is drawn anew without it.
-    private Action? _dropQuestion;
-
-    /// The close of a row (D-531): on hover a quiet cross takes the place of the state mark, and a
-    /// click on it turns it into a tick that closes and an arrow that keeps the session. The tick
-    /// stands left of the place of the cross, so a double click lands on the arrow and closes
-    /// nothing. The buttons show while the row is lit: they follow the light of the row.
-    private RowClose CloseActions(SessionRow row, DockPanel top, FrameworkElement hover)
+    /// One line of a row: the sign of its state in the column of signs, the name, and at the right
+    /// the time it waits for the person or sleeps, quiet (D-552, D-557). A row that asks to close is
+    /// red, and its question stands in place of the time.
+    private (DockPanel Line, TextBlock Name) RowLine(SessionRow row, DateTimeOffset now, bool selected, bool asking)
     {
-        var mark = (FrameworkElement)top.Children[0];
-        top.Children.Remove(mark);
-        var buttons = new StackPanel
+        var line = new DockPanel();
+        var sign = SessionRows.Sign(row) is { } state ? SignMark.Create(state) : new TextBlock { Width = SignMark.ColumnWidth };
+        sign.VerticalAlignment = VerticalAlignment.Center;
+        DockPanel.SetDock(sign, Dock.Left);
+        line.Children.Add(sign);
+
+        var right = asking ? SessionRows.CloseQuestion(row.State)
+            : SessionRows.Time(row, now.ToUnixTimeSeconds()) is { } time ? SessionRows.TimeText(time)
+            : "";
+        if (right.Length > 0)
         {
-            Orientation = Orientation.Horizontal,
-            HorizontalAlignment = HorizontalAlignment.Right,
-            VerticalAlignment = VerticalAlignment.Center,
-            // The squares are taller than the line of the name; the line keeps its height.
-            Margin = new Thickness(8, -3, -3, -3),
-        };
-        buttons.SetBinding(UIElement.VisibilityProperty, new System.Windows.Data.Binding(nameof(Opacity)) { Source = hover, Converter = new LightMap(light => light > 0 ? Visibility.Visible : Visibility.Collapsed) });
-        buttons.SetBinding(UIElement.OpacityProperty, new System.Windows.Data.Binding(nameof(Opacity)) { Source = hover });
-        mark.SetBinding(UIElement.OpacityProperty, new System.Windows.Data.Binding(nameof(Opacity)) { Source = hover, Converter = new LightMap(light => 1 - light) });
+            var aside = Text(right, "TextSmall", "QuietText", FontWeights.Normal);
+            aside.VerticalAlignment = VerticalAlignment.Center;
+            aside.Margin = new Thickness(10, 0, 0, 0);
+            DockPanel.SetDock(aside, Dock.Right);
+            line.Children.Add(aside);
+        }
 
-        var end = new Grid { Children = { mark, buttons } };
-        DockPanel.SetDock(end, Dock.Right);
-        top.Children.Insert(0, end);
+        var tone = selected ? "Ink" : SessionRows.Quiet(row.State) ? "QuietText" : "Muted";
+        var name = Text(row.Name, "TextBody", tone, FontWeights.Normal);
+        name.TextTrimming = TextTrimming.CharacterEllipsis;
+        name.Margin = new Thickness(6, 0, 0, 0);
+        line.Children.Add(name);
 
-        var close = new RowClose(this, row, hover, buttons);
-        close.Show(_confirming == row.Id);
-        return close;
+        if (asking)
+        {
+            foreach (var text in line.Children.OfType<TextBlock>())
+            {
+                text.Foreground = Tokens.Brush("Destructive");
+            }
+        }
+
+        return (line, name);
     }
 
-    /// Esc takes back the question of closing while the keys are with the window, not the terminal.
-    private void DropQuestionOnEsc(object sender, KeyEventArgs e)
+    // ---- the question of closing (D-557) ----
+
+    /// The session whose row asks «close?» now, and the red fill of its hold. The list is drawn
+    /// anew on every change of a session, so both are kept here and the new row takes them.
+    private string? _closing;
+    private HoldFill? _closeFill;
+
+    /// Ctrl+Shift+W or the red pair: the row of the chosen session turns red and asks. Only Enter
+    /// held for two seconds, or the mouse held on the red pair, closes it; the keys come to the
+    /// window for that, away from the terminal.
+    public void AskClose()
     {
-        if (e.Key == Key.Escape && _dropQuestion is { } drop)
+        if (_view is not { SessionId: { } id, Main: MainView.Terminal } view || _renaming is not null || _closing == id)
+        {
+            return;
+        }
+
+        _closing = id;
+        _closeFill = new HoldFill();
+        _closeFill.Confirmed += () => Close(id);
+        ShowList(view);
+        ShowKeys(view);
+        Dispatcher.BeginInvoke(() => Keyboard.Focus(_sessionKeys), System.Windows.Threading.DispatcherPriority.Input);
+    }
+
+    /// Esc or "Esc keep": the session stays and the row is plain again.
+    private void DropQuestion(bool focusBack)
+    {
+        if (_closing is null)
+        {
+            return;
+        }
+
+        _closeFill?.Release();
+        _closing = null;
+        _closeFill = null;
+        if (_view is { } view)
+        {
+            ShowList(view);
+            ShowKeys(view);
+        }
+
+        if (focusBack)
+        {
+            KeysBackAsked?.Invoke();
+        }
+    }
+
+    private void Close(string id)
+    {
+        _closing = null;
+        _closeFill = null;
+        RowClosed?.Invoke(id);
+    }
+
+    /// While a row asks, Enter down starts the hold and Enter up ends it; Esc takes the question
+    /// back. Repeats of a held Enter change nothing.
+    private void QuestionKeyDown(object sender, KeyEventArgs e)
+    {
+        if (_closing is null || _closeFill is not { } fill)
+        {
+            return;
+        }
+
+        if (e.Key == Key.Enter)
         {
             e.Handled = true;
-            drop();
+            fill.Press();
+        }
+        else if (e.Key == Key.Escape)
+        {
+            e.Handled = true;
+            DropQuestion(focusBack: true);
         }
     }
 
-    /// The buttons of one row and what they do: the cross, then the tick and the arrow back.
-    private sealed class RowClose(TerminalPanel panel, SessionRow row, FrameworkElement hover, StackPanel buttons)
+    private void QuestionKeyUp(object sender, KeyEventArgs e)
     {
-        public void Show(bool asking)
+        if (e.Key == Key.Enter && _closeFill is { } fill)
         {
-            buttons.Children.Clear();
-            if (!asking)
-            {
-                buttons.Children.Add(IconAction("cross", Strings.TerminalCloseSession, () => Ask(lit: false), ActionSize.Row, "Destructive"));
-                return;
-            }
-
-            var tip = SessionRows.Runs(row.State) ? Strings.TerminalStopAndClose : Strings.TerminalCloseSession;
-            buttons.Children.Add(IconAction("check", tip, Close, ActionSize.Row, "Destructive"));
-            buttons.Children.Add(IconAction("rotate-left", Strings.Cancel, Back, ActionSize.Row));
-        }
-
-        /// lit: asked from the menu of the row, where the mouse may already be off the row.
-        public void Ask(bool lit)
-        {
-            panel._confirming = row.Id;
-            panel._dropQuestion = Back;
-            if (lit)
-            {
-                panel._lit = "row:" + row.Id;
-                hover.BeginAnimation(OpacityProperty, null);
-                hover.Opacity = 1;
-            }
-
-            Show(asking: true);
-        }
-
-        public void Back()
-        {
-            if (panel._confirming != row.Id)
-            {
-                return;
-            }
-
-            panel._confirming = null;
-            panel._dropQuestion = null;
-            Show(asking: false);
-        }
-
-        private void Close()
-        {
-            panel._confirming = null;
-            panel._dropQuestion = null;
-            panel.RowClosed?.Invoke(row.Id);
+            e.Handled = true;
+            fill.Release();
         }
     }
 
-    /// A light of a row turned into another value: the buttons show while the row is lit, and
-    /// the state mark gives way to them.
-    private sealed class LightMap(Func<double, object> map) : System.Windows.Data.IValueConverter
+    /// The keys went back to the terminal while a row asked: the question goes, as Enter would now
+    /// reach the program.
+    private void QuestionLostKeys()
     {
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => map((double)value);
-
-        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
+        if (_closing is not null && _closeFill is { Hold.Holding: false })
+        {
+            DropQuestion(focusBack: false);
+        }
     }
 
-    /// What a row says: the kind, the name and the state on top, the time or the deed under them.
-    /// whole: for the card that is dragged, with the name in full instead of cut to the list.
-    /// The words take the brushes of LimitTint: violet near the end of a limit (D-537), quiet for a
-    /// sleeping session (D-538). The marks keep their own colours.
-    private (StackPanel Lines, DockPanel Top, TextBlock Name) RowLines(SessionRow row, DateTimeOffset now, bool whole)
+    /// For the snapshot: the chosen row asks «close?», its hold filled this far. Takes effect at once.
+    internal void AskCloseForSnapshot(double held)
     {
-        var top = new DockPanel();
-        var mark = Mark(row.State);
-        DockPanel.SetDock(mark, Dock.Right);
-        top.Children.Add(mark);
-
-        // What runs in the session (the mockup of D-362): the mark of Claude Code or "$".
-        UIElement kind = row.Kind == SessionKind.Shell
-            ? Mono("$", "Muted")
-            : Marks.Line("M6,1 L6,11 M1,6 L11,6 M2.5,2.5 L9.5,9.5 M9.5,2.5 L2.5,9.5");
-        var kindBox = new Border { Width = 14, Margin = new Thickness(0, 0, 8, 0), Child = kind };
-        ((FrameworkElement)kind).HorizontalAlignment = HorizontalAlignment.Center;
-        DockPanel.SetDock(kindBox, Dock.Left);
-        top.Children.Add(kindBox);
-        var quiet = SessionRows.Quiet(row.State);
-        var name = Text(row.Name, "TextBody", "Ink", FontWeights.Normal);
-        name.Foreground = quiet ? _tint.Asleep : _tint.Name;
-        name.TextTrimming = TextTrimming.CharacterEllipsis;
-        if (whole)
+        AskClose();
+        if (_closeFill is { } fill && held > 0)
         {
-            name.Margin = new Thickness(0, 0, 12, 0);
+            fill.RenderTransform = new ScaleTransform(held, 1);
         }
-
-        top.Children.Add(name);
-
-        var lines = new StackPanel();
-        lines.Children.Add(top);
-        var second = SecondLine(row, now);
-        if (second.Length > 0)
-        {
-            var line = Text(second, "TextSmall", "Muted", FontWeights.Normal);
-            line.Foreground = quiet ? _tint.Asleep : _tint.Second;
-            line.TextTrimming = TextTrimming.CharacterEllipsis;
-            // Under the name, past the mark of the kind.
-            line.Margin = new Thickness(22, 3, 0, 0);
-            lines.Children.Add(line);
-        }
-
-        return (lines, top, name);
     }
 
-    private ContextMenu RowMenu(Action rename, Action close)
+    // ---- the name ----
+
+    /// F2 or the pair "F2 rename": the name of the chosen session becomes a field in its row.
+    public void StartRename()
     {
-        var name = new MenuItem { Header = Strings.TerminalRenameSession };
-        name.Click += (_, _) => rename();
-        var closing = new MenuItem { Header = Strings.TerminalCloseSession };
-        closing.Click += (_, _) => close();
-        // A menu set on an element is not in its tree, so the styles of the panel are handed to it.
-        var menu = new ContextMenu { Items = { name, closing }, Style = (Style)FindResource(typeof(ContextMenu)) };
-        menu.Resources[typeof(MenuItem)] = FindResource(typeof(MenuItem));
-        return menu;
+        if (_closing is null && _renameStarts.FirstOrDefault(start => start.Id == _view?.SessionId).Start is { } start)
+        {
+            start();
+        }
     }
 
     /// The name becomes a field with all of it selected: Enter or leaving the field keeps the new
     /// name, Esc keeps the old one. An empty name changes nothing (TerminalSessions.Rename).
-    private void Rename(SessionRow row, DockPanel top, TextBlock name)
+    private void Rename(SessionRow row, DockPanel line, TextBlock name)
     {
         var field = new TextBox { Text = row.Name, MaxLength = 100 };
         Field(field);
         field.Padding = new Thickness(4, 1, 4, 1);
-        top.Children.Remove(name);
-        top.Children.Add(field);
+        field.Margin = new Thickness(2, -2, 0, -2);
+        // The field takes the whole row: the time at the right steps aside while the name changes.
+        foreach (var other in line.Children.OfType<UIElement>().Skip(1).ToList())
+        {
+            line.Children.Remove(other);
+        }
+
+        line.Children.Add(field);
         _renaming = row.Id;
         _renamingIn = _view?.Environment;
         _renameField = field;
@@ -473,6 +468,7 @@ sealed partial class TerminalPanel
             else if (_view is { } view)
             {
                 ShowList(view);
+                ShowKeys(view);
             }
         }
 
@@ -487,6 +483,11 @@ sealed partial class TerminalPanel
         field.LostKeyboardFocus += (_, _) => Finish(keep: true);
         field.Unloaded += (_, _) => Finish(keep: true);
         _finishRename = Finish;
+        if (_view is { } shown)
+        {
+            ShowKeys(shown);
+        }
+
         Dispatcher.BeginInvoke(() =>
         {
             if (done)
@@ -509,7 +510,8 @@ sealed partial class TerminalPanel
     private TextBox? _renameField;
     private Action<bool>? _finishRename;
 
-    /// A press anywhere but the field ends a change of a name and keeps the new one.
+    /// A press anywhere but the field ends a change of a name and keeps the new one. The pairs
+    /// "Enter save" and "Esc cancel" end it themselves.
     private void EndRenameOnPressAway(object sender, MouseButtonEventArgs e)
     {
         if (_renameField is not { } field || e.OriginalSource is not DependencyObject source)
@@ -519,7 +521,7 @@ sealed partial class TerminalPanel
 
         for (DependencyObject? at = source; at is not null; at = at is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(at) : LogicalTreeHelper.GetParent(at))
         {
-            if (ReferenceEquals(at, field))
+            if (ReferenceEquals(at, field) || ReferenceEquals(at, _sessionKeys))
             {
                 return;
             }
@@ -536,7 +538,7 @@ sealed partial class TerminalPanel
             return false;
         }
 
-        _renameStarts[0]();
+        _renameStarts[0].Start();
         return true;
     }
 
@@ -544,7 +546,7 @@ sealed partial class TerminalPanel
     internal IReadOnlyList<string> RowNamesForCheck => [.. _rowNames];
 
     /// How each row of the list starts a change of its name, and its name, in the order of the list.
-    private readonly List<Action> _renameStarts = [];
+    private readonly List<(string Id, Action Start)> _renameStarts = [];
     private readonly List<string> _rowNames = [];
 
     internal bool RenamingForCheck => _renaming is not null;
@@ -562,17 +564,13 @@ sealed partial class TerminalPanel
     /// For --try-rename: the field of a change of a name has the keys, so leaving it ends the change.
     internal bool RenameFieldFocusedForCheck => _renameField?.IsKeyboardFocused == true;
 
-    private static UIElement Mark(RowState state)
-    {
-        var mark = StatusMark.Of(state) ?? new Border();
-        mark.VerticalAlignment = VerticalAlignment.Center;
-        mark.Margin = new Thickness(8, 0, 0, 0);
-        return mark;
-    }
+    /// For --try-row-close: the session whose row asks now, and how full its hold is.
+    internal string? ClosingForCheck => _closing;
 
-    /// What the terminal did last, or, for a sleeping session, when it was used.
-    private static string SecondLine(SessionRow row, DateTimeOffset now) =>
-        row.Line.Length > 0 ? row.Line : UsedWords(row.LastUsed, now);
+    internal double HoldForCheck => _closeFill?.Hold.Progress ?? 0;
+
+    /// When a session was used, in the words of a list: the time today, "Yesterday, 14:02", or the
+    /// date. The palette names its conversations so.
     internal static string UsedWords(long lastUsed, DateTimeOffset now)
     {
         if (lastUsed <= 0)

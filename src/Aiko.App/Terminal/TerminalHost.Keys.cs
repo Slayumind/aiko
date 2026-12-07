@@ -79,9 +79,66 @@ sealed partial class TerminalHost
             case TerminalKeyAction.Voice:
                 _panel.Editor.PressVoice();
                 return true;
+            case TerminalKeyAction.ToggleList:
+                ToggleList();
+                return true;
+            case TerminalKeyAction.CloseSession:
+                _panel.AskClose();
+                return true;
             default:
                 return false;
         }
+    }
+
+    /// A key without Ctrl that the window takes before the program: F2 (D-557).
+    private bool PlainKeyPressed(System.Windows.Input.Key key, bool inTerminal)
+    {
+        var state = new TerminalKeyState(SettingsOpen || _officeScene is not null, _model.Session(_sessions)?.Kind == SessionKind.Claude, inTerminal, false);
+        if (TerminalKeys.Plain(key.ToString(), state) != TerminalKeyAction.Rename)
+        {
+            return false;
+        }
+
+        _panel.StartRename();
+        return true;
+    }
+
+    /// A pair of the keys line or of the input was clicked: the same as its key (D-557).
+    private void KeyPairPressed(SessionKeyAction action)
+    {
+        switch (action)
+        {
+            case SessionKeyAction.ToggleList:
+                ToggleList();
+                break;
+            case SessionKeyAction.Find:
+                OpenSessionPalette();
+                break;
+            case SessionKeyAction.Voice:
+                _panel.Editor.PressVoice();
+                break;
+            case SessionKeyAction.Compose:
+                _panel.Editor.Compose();
+                break;
+            case SessionKeyAction.AskCommand:
+                _panel.Editor.Begin("# ");
+                break;
+            case SessionKeyAction.FindInOutput:
+                OpenTerminal()?.OpenFind();
+                break;
+        }
+    }
+
+    /// Ctrl+B: the list folds away or comes back; in a narrow window it opens under its tab.
+    private void ToggleList()
+    {
+        if (_officeScene is not null || SettingsOpen)
+        {
+            return;
+        }
+
+        Change(_model.ToggledList());
+        _window.Dispatcher.BeginInvoke(FocusOpenTerminal, System.Windows.Threading.DispatcherPriority.Input);
     }
 
     /// The name of a WPF key in the table of the core.
@@ -96,7 +153,7 @@ sealed partial class TerminalHost
 
     private void GoRound(int step)
     {
-        var next = _model.ToNeighbour(step, _sessions, Environment()?.OfficeFolder);
+        var next = _model.ToNeighbour(step, _sessions, Environment()?.OfficeFolder, Environment()?.ProjectFolders);
         if (next.SessionId is not { } id || next == _model)
         {
             return;

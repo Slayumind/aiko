@@ -43,6 +43,9 @@ sealed record TerminalView(
     /// The chosen session is a command line, not Claude Code.
     public bool Shell { get; init; }
 
+    /// Ctrl+B folded the list away for this window (D-558).
+    public bool ListFolded { get; init; }
+
     /// The release or the card the chosen session works on, for the right of the terminal's top
     /// line (D-497, D-498); null when the session is not linked.
     public OfficeLineView? OfficeLine { get; init; }

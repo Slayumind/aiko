@@ -27,10 +27,11 @@ public class SessionKeysTests
     }
 
     [Fact]
-    public void A_running_session_asks_to_stop_and_close()
+    public void A_working_session_asks_to_stop_and_close()
     {
         Assert.Equal(Strings.TerminalStopAndCloseAsk, SessionRows.CloseQuestion(RowState.Working));
-        Assert.Equal(Strings.TerminalStopAndCloseAsk, SessionRows.CloseQuestion(RowState.Waiting));
+        Assert.Equal(Strings.TerminalCloseAsk, SessionRows.CloseQuestion(RowState.Waiting));
+        Assert.Equal(Strings.TerminalCloseAsk, SessionRows.CloseQuestion(RowState.Done));
         Assert.Equal(Strings.TerminalCloseAsk, SessionRows.CloseQuestion(RowState.Asleep));
         Assert.Equal(Strings.TerminalCloseAsk, SessionRows.CloseQuestion(RowState.Stopped));
     }

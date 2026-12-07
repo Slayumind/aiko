@@ -83,8 +83,9 @@ sealed partial class TerminalPanel : UserControl
     /// The settings, while they are open, on the place of the list and the terminal.
     private readonly ContentControl _settingsHost = new() { Visibility = Visibility.Collapsed, Focusable = false, HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch };
 
-    /// Everything under the title bar: the list and the terminal.
-    private readonly Grid _body = new();
+    /// Everything under the title bar: the list and the terminal, and the keys line under both.
+    private readonly DockPanel _body = new();
+    private readonly Grid _columns = new();
     private readonly PixelMark _maximizeIcon = Marks.Line("");
     private readonly Button _maximize;
 
@@ -114,18 +115,6 @@ sealed partial class TerminalPanel : UserControl
     /// The editor under the terminal (D-354): the keyboard is always here.
     public TerminalEditor Editor { get; } = new();
 
-    /// The keys of the chosen session, one quiet line under it (D-421): the editor, voice and the
-    /// palette for Claude Code; the request, the search in the output and the palette for a command
-    /// line. Nothing else in the window names them.
-    private readonly TextBlock _keys = new()
-    {
-        FontFamily = Tokens.Mono,
-        FontSize = Tokens.Get<double>("TextTiny"),
-        Foreground = Tokens.Brush("Muted"),
-        TextTrimming = TextTrimming.CharacterEllipsis,
-        Margin = new Thickness(16, 4, 16, 6),
-    };
-
     /// Whether the open session has room for the editor: a terminal that runs.
     private bool _editorRoom;
 
@@ -150,7 +139,7 @@ sealed partial class TerminalPanel : UserControl
         FontFamily = Tokens.Mono;
         Focusable = false;
         PreviewMouseDown += EndRenameOnPressAway;
-        PreviewKeyDown += DropQuestionOnEsc;
+        WireKeys();
 
         // Every scroll bar of the window is the thin one of the settings: the list, the feed and
         // the field.
@@ -202,14 +191,17 @@ sealed partial class TerminalPanel : UserControl
         _tabs.Refit = FitTabs;
         _bar.SizeChanged += (_, _) => FitTabs();
 
-        _body.ColumnDefinitions.Add(_listColumn);
-        _body.ColumnDefinitions.Add(new ColumnDefinition());
+        _columns.ColumnDefinitions.Add(_listColumn);
+        _columns.ColumnDefinitions.Add(new ColumnDefinition());
         var listSide = new Grid();
         listSide.Children.Add(_list);
         listSide.Children.Add(new Rule { Orientation = Orientation.Vertical, HorizontalAlignment = HorizontalAlignment.Right });
-        _body.Children.Add(listSide);
+        _columns.Children.Add(listSide);
         Grid.SetColumn(_main, 1);
-        _body.Children.Add(_main);
+        _columns.Children.Add(_main);
+        DockPanel.SetDock(_sessionKeys, Dock.Bottom);
+        _body.Children.Add(_sessionKeys);
+        _body.Children.Add(_columns);
 
         var all = new DockPanel();
         DockPanel.SetDock(_bar, Dock.Top);
@@ -233,8 +225,8 @@ sealed partial class TerminalPanel : UserControl
         _loader.Visibility = Visibility.Collapsed;
         _terminals.Children.Add(_loader);
         var terminalSide = new DockPanel();
-        DockPanel.SetDock(_keys, Dock.Bottom);
-        terminalSide.Children.Add(_keys);
+        DockPanel.SetDock(_inputKeys, Dock.Bottom);
+        terminalSide.Children.Add(_inputKeys);
         DockPanel.SetDock(_stopped, Dock.Bottom);
         terminalSide.Children.Add(_stopped);
         _editorFrame.Content = Editor;
@@ -411,6 +403,7 @@ sealed partial class TerminalPanel : UserControl
         ShowBar(view);
         ShowSignal(view);
         ShowList(view);
+        ShowKeys(view);
         ShowMain(view);
     }
 

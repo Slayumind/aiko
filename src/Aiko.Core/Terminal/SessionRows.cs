@@ -132,10 +132,10 @@ public static class SessionRows
         _ => string.Format(System.Globalization.CultureInfo.InvariantCulture, Strings.SpanDays, time.Count),
     };
 
-    /// The question in a row that is asked to close (D-557): a session whose program runs is
-    /// stopped by the close, and the question says so.
+    /// The question in a row that is asked to close (D-557): a working session is stopped by the
+    /// close, and the question says so. A session that waits or sleeps loses nothing.
     public static string CloseQuestion(RowState state) =>
-        Runs(state) ? Strings.TerminalStopAndCloseAsk : Strings.TerminalCloseAsk;
+        state == RowState.Working ? Strings.TerminalStopAndCloseAsk : Strings.TerminalCloseAsk;
 
     /// live gives the terminal of a session, or null when none was started. pinned is the Office
     /// folder of the environment: its group comes first, also with no rows (D-496). bound are the

@@ -401,7 +401,7 @@ static class Program
             return;
         }
 
-        // Whether closing a session from its row takes two clicks: --try-row-close <report>
+        // Whether a session closes only by a hold of two seconds (D-557): --try-row-close <report>
         if (args is ["--try-row-close", var rowCloseReport, ..])
         {
             Environment.Exit(TerminalRowCloseCheck.Run(rowCloseReport));
