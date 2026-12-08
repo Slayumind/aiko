@@ -31,14 +31,28 @@ public class TokensSourceTests
                 var argb = color.GetString()!;
                 var (a, rgb) = (argb[1..3], argb[3..]);
                 var swift = $"static let {camel} = Rgba(0x{rgb[..2]}, 0x{rgb[2..4]}, 0x{rgb[4..]}{(a == "FF" ? "" : $", alpha: 0x{a} / 255.0")})";
-                if (windows && !Xaml.Contains($"<Color x:Key=\"{name}Color\">{argb}</Color>", StringComparison.Ordinal)) missing.Add("xaml " + name);
-                if (!Swift.Contains(swift, StringComparison.Ordinal)) missing.Add("swift " + name);
+                if (windows && !Xaml.Contains($"<Color x:Key=\"{name}Color\">{argb}</Color>", StringComparison.Ordinal))
+                {
+                    missing.Add("xaml " + name);
+                }
+
+                if (!Swift.Contains(swift, StringComparison.Ordinal))
+                {
+                    missing.Add("swift " + name);
+                }
             }
             else
             {
                 var size = Number(token.GetProperty("size"));
-                if (windows && !Xaml.Contains($"<sys:Double x:Key=\"{name}\">{size}</sys:Double>", StringComparison.Ordinal)) missing.Add("xaml " + name);
-                if (!Regex.IsMatch(Swift, $@"static let {camel}: (CGFloat|Double) = {Regex.Escape(size)}\n")) missing.Add("swift " + name);
+                if (windows && !Xaml.Contains($"<sys:Double x:Key=\"{name}\">{size}</sys:Double>", StringComparison.Ordinal))
+                {
+                    missing.Add("xaml " + name);
+                }
+
+                if (!Regex.IsMatch(Swift, $@"static let {camel}: (CGFloat|Double) = {Regex.Escape(size)}\n"))
+                {
+                    missing.Add("swift " + name);
+                }
             }
         }
 
@@ -50,7 +64,7 @@ public class TokensSourceTests
     {
         // The black of the shadow is the one colour written by hand: it is not a colour of the window.
         var xaml = Outside(Xaml, "<!-- BEGIN tools/tokens.py", "<!-- END tools/tokens.py");
-        Assert.Empty(Regex.Matches(xaml, "#[0-9A-Fa-f]{6,8}").Select(m => m.Value).Where(v => v != "#FF000000"));
+        Assert.DoesNotContain(Regex.Matches(xaml, "#[0-9A-Fa-f]{6,8}").Select(m => m.Value), v => v != "#FF000000");
         Assert.DoesNotMatch(@"<sys:Double", xaml);
 
         var swift = Outside(Outside(Swift, "// BEGIN tools/tokens.py: do not edit by hand (colours)", "// END tools/tokens.py (colours)"),
