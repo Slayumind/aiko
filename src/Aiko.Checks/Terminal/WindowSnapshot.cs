@@ -10,7 +10,9 @@ namespace Aiko.Checks;
 /// folder>. The states are the buttons over the mockup: ss, ss-wait, ss-open, ss-many, ss-many-open,
 /// ss-empty, ss-panel, ss-90, ss-fold, of-plan, of-plan-hov, of-dash, of-dash-hov, of-spend,
 /// of-spend-hov, of-deck, of-deck-month, of-deck-month-rel, of-deck-card, of-deck-rel, of-plan-card,
-/// of-plan-rel, of-rel-open, of-wait, of-many. The agents are made up after the mockup; the Office
+/// of-plan-rel, of-rel-open, of-wait, of-many; and face-<Face> for the strip of the seven faces of
+/// the Agents chip under the mockup (Fresh, Working, Done, Waiting, Error, Tired, Asleep). The agents
+/// are made up after the mockup; the Office
 /// is read from the folders given and nothing is written. The environments are Personal and
 /// Kodiaks, as on the mockup. AIKO_TRY_LANGUAGE draws it in another language.
 [System.Runtime.Versioning.SupportedOSPlatform("windows10.0.17763")]
@@ -71,9 +73,27 @@ static class WindowSnapshot
             ];
 
         var kodiaksCounts = many ? new SessionCounts(1, 2, 3, 1, null) : waits ? new SessionCounts(0, 1, 0, 0, "k6") : SessionCounts.None;
+        var (personalCounts, personalLimit) = state switch
+        {
+            "face-Fresh" => (SessionCounts.None, 42),
+            "face-Working" => (new SessionCounts(2, 0, 0, 0, null), 42),
+            "face-Done" => (new SessionCounts(2, 0, 3, 0, null), 42),
+            "face-Waiting" => (new SessionCounts(2, 2, 3, 0, null), 42),
+            "face-Error" => (new SessionCounts(1, 2, 3, 1, null), 42),
+            "face-Tired" => (new SessionCounts(2, 0, 0, 0, null), 91),
+            "face-Asleep" => (SessionCounts.None, 100),
+            "ss-90" => (new SessionCounts(1, 0, 0, 0, null), 91),
+            _ => (new SessionCounts(1, 0, 0, 0, null), 42),
+        };
+        if (state.StartsWith("face-", StringComparison.Ordinal))
+        {
+            // The face strip shows the chip on the Office, where it carries its mark too.
+            state = "of-plan";
+        }
+
         TabView[] tabs =
         [
-            new(Personal, !kodiaksChosen, new SessionCounts(1, 0, 0, 0, null), new LimitBadge(LimitKind.FiveHour, state == "ss-90" ? 91 : 42, state == "ss-90" ? LimitTone.Critical : LimitTone.Normal)),
+            new(Personal, !kodiaksChosen, personalCounts, new LimitBadge(LimitKind.FiveHour, personalLimit, personalLimit >= 90 ? LimitTone.Critical : LimitTone.Normal)),
             new(Kodiaks, kodiaksChosen, kodiaksCounts, new LimitBadge(LimitKind.SevenDay, 82, LimitTone.Caution) { ResetsAt = now.AddDays(3) }),
         ];
 
