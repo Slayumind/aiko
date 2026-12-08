@@ -51,7 +51,8 @@ public partial class InputMapTests
         [
             .. PlanSelection.Keys(PlanScale.Day, PlanPick.OfDeck("SL")), .. PlanSelection.Keys(PlanScale.Month, PlanPick.OfDeck("SL")),
             .. DeckSelection.DeckKeys(selected: true), .. DeckSelection.RegisterKeys(selected: true),
-            .. SessionKeys.For(ListMode.Browse, hasSession: true, folded: false).Select(k => k.Pair), .. SessionKeys.Input(SessionKind.Claude).Select(k => k.Pair),
+            .. SessionKeys.For(ListMode.Browse, hasSession: true, folded: false, SessionKind.Claude).Select(k => k.Pair),
+            .. SessionKeys.For(ListMode.Browse, hasSession: true, folded: false, SessionKind.Shell).Select(k => k.Pair),
             SettingsKeys.StartOver, SettingsKeys.AddFolder, SettingsKeys.AddFact, SettingsKeys.RemoveEnvironment, SettingsKeys.Rename("x"),
         ];
         Assert.All(lines, pair => Assert.Contains(pair.Key, mapped));
@@ -61,9 +62,29 @@ public partial class InputMapTests
     public void The_same_action_has_the_same_key_on_the_plan_and_on_a_deck()
     {
         Assert.Equal(DeckSelection.DeckKeys(selected: false).Single(p => p.Verb == Strings.KeysNewRelease).Key, PlanSelection.Keys(PlanScale.Month, null).Single(p => p.Verb == Strings.KeysNewRelease).Key);
-        Assert.Equal(SessionKeys.NewKey, DeckSelection.DeckKeys(selected: false).Single(p => p.Verb == Strings.DeckKeySession).Key);
+        Assert.Equal(InputMap.Key(InputAction.ToSession), DeckSelection.DeckKeys(selected: false).Single(p => p.Verb == Strings.DeckKeySession).Key);
         Assert.Equal("Del", SettingsKeys.RemoveEnvironment.Key);
         Assert.Equal("F2", SettingsKeys.Rename("x").Key);
+    }
+
+    /// One key of a session on every screen (D-589): a new session from the list of sessions and
+    /// from a deck with nothing selected is the same key as the session of a selected card.
+    [Fact]
+    public void A_session_has_one_key_everywhere()
+    {
+        var key = InputMap.Key(InputAction.ToSession);
+        Assert.Equal(key, SessionKeys.For(ListMode.Browse, hasSession: false, folded: false)[0].Pair.Key);
+        Assert.Equal(key, SessionKeys.For(ListMode.Browse, hasSession: true, folded: false)[1].Pair.Key);
+        Assert.Equal(key, DeckSelection.DeckKeys(selected: false)[0].Key);
+        Assert.Equal(key, KeyPairs.ToSession(false).Key);
+    }
+
+    /// Every hold is Space for half a second, to delete and to close alike (D-589).
+    [Fact]
+    public void Every_hold_is_one_gesture()
+    {
+        Assert.All([KeyPairs.HoldToDelete, KeyPairs.HoldToClose], pair => Assert.StartsWith(InputMap.Key(InputAction.Hold) + " ", pair.Key));
+        Assert.Equal(KeyPairs.HoldToDelete.Key, KeyPairs.HoldToClose.Key);
     }
 
     /// Ctrl+Enter goes into the session of a selected card or release on every list, first in the
@@ -83,7 +104,7 @@ public partial class InputMapTests
 
         Assert.All(lines(false), line => Assert.Equal(KeyPairs.ToSession(false), line[0]));
         Assert.All(lines(true), line => Assert.Equal(KeyPairs.ToSession(true), line[0]));
-        Assert.All(lines(null), line => Assert.DoesNotContain(line, pair => pair.Key == InputMap.Key(InputAction.ToSession)));
+        Assert.All(lines(null).Where((_, i) => i != 1), line => Assert.DoesNotContain(line, pair => pair.Key == InputMap.Key(InputAction.ToSession)));
         Assert.Equal(KeyPairs.ToSession(false), DocumentKeys.Card(new CardWindowState(0, false, false, false))[0].Pair);
         Assert.NotEqual(KeyPairs.ToSession(false).Verb, KeyPairs.ToSession(true).Verb);
     }

@@ -61,8 +61,6 @@ sealed partial class TerminalPanel
         // A program that ended takes no text: the bar to continue it stands in place of the editor.
         _editorRoom = terminal is not null && !view.Stopped;
         ShowEditor();
-        ShowInputKeys(view.Shell ? SessionKind.Shell : SessionKind.Claude);
-        _inputKeys.Visibility = _editorRoom ? Visibility.Visible : Visibility.Collapsed;
 
         // The page in place of a terminal is drawn again only when what it says changed (DrawGate).
         if (terminal is null && !_mainGate.Changed(view with { Tabs = [], Now = default }) && _main.Children.Count == 2)

@@ -245,8 +245,6 @@ sealed partial class TerminalPanel : UserControl
         _loader.Visibility = Visibility.Collapsed;
         _terminals.Children.Add(_loader);
         var terminalSide = new DockPanel();
-        DockPanel.SetDock(_inputKeys, Dock.Bottom);
-        terminalSide.Children.Add(_inputKeys);
         DockPanel.SetDock(_stopped, Dock.Bottom);
         terminalSide.Children.Add(_stopped);
         _editorFrame.Content = Editor;

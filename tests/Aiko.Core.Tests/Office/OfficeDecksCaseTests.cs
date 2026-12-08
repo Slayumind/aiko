@@ -166,10 +166,10 @@ public class OfficeDecksCaseTests
         Assert.Equal(Keys(keys, "deck"), DeckSelection.DeckKeys(true).Select(k => k.Key));
         Assert.Equal(Strings.PlanKeyOpen, DeckSelection.RegisterKeys(false)[0].Verb);
         Assert.Equal(Strings.DecksKeyOpenDeck, DeckSelection.RegisterKeys(true)[0].Verb);
-        Assert.Equal(Strings.DeckKeyBack, DeckSelection.DeckKeys(false)[3].Verb);
-        Assert.Equal(Strings.PlanKeyClear, DeckSelection.DeckKeys(true)[3].Verb);
-        Assert.Equal(Strings.KeysNewRelease, DeckSelection.DeckKeys(false)[1].Verb);
-        Assert.Equal(Strings.KeysNewGoal, DeckSelection.DeckKeys(false, area: true)[1].Verb);
+        Assert.Equal(Strings.DeckKeyBack, DeckSelection.DeckKeys(false)[4].Verb);
+        Assert.Equal(Strings.PlanKeyClear, DeckSelection.DeckKeys(true)[4].Verb);
+        Assert.Equal(Strings.KeysNewRelease, DeckSelection.DeckKeys(false)[2].Verb);
+        Assert.Equal(Strings.KeysNewGoal, DeckSelection.DeckKeys(false, area: true)[2].Verb);
     }
 
     [Fact]

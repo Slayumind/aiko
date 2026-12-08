@@ -417,7 +417,7 @@ public enum Strings {
         "TerminalSourceTerminal": ("terminal", "терминал"),
         "TerminalSourceOther": ("other app", "другая программа"),
         "TerminalNewSession": ("New session", "Новая сессия"),
-        "TerminalNewSessionKey": ("{key:newSession}", "{key:newSession}"),
+        "TerminalNewSessionKey": ("{key:toSession}", "{key:toSession}"),
         "TerminalGroupNewSession": ("New session of Claude Code in this folder", "Новая сессия Claude Code в этой папке"),
         "TerminalGroupNewShell": ("Command line in this folder", "Командная строка в этой папке"),
         "TerminalGroupOpenFolder": ("Open the folder", "Открыть папку"),
@@ -898,7 +898,7 @@ public enum Strings {
         "TerminalCloseAsk": ("close?", "закрыть?"),
         "TerminalStopAndCloseAsk": ("stop and close?", "остановить и закрыть?"),
         "TerminalEmptyTitle": ("No open sessions in {0}", "Открытых сессий в {0} нет"),
-        "TerminalEmptyBody": ("New: {key:newSession}, or point at a folder and press \"+\". Closed ones: search, {key:search}.", "Новая — {key:newSession}, или наведи на папку и нажми «+». Закрытые — в поиске, {key:search}."),
+        "TerminalEmptyBody": ("New: {key:toSession}, or point at a folder and press \"+\". Closed ones: search, {key:search}.", "Новая — {key:toSession}, или наведи на папку и нажми «+». Закрытые — в поиске, {key:search}."),
         "DashScaleWeek": ("7 days", "7 дней"),
         "DashScaleQuarter": ("90 days", "90 дней"),
         "DashDoneWeek": ("Done in 7 days", "Сделано за 7 дней"),
@@ -2128,7 +2128,7 @@ public enum Strings {
     /// New session
     public static var terminalNewSession: String { Strings.get("TerminalNewSession") }
 
-    /// {key:newSession}
+    /// {key:toSession}
     public static var terminalNewSessionKey: String { InputMap.fill(Strings.get("TerminalNewSessionKey")) }
 
     /// New session of Claude Code in this folder
@@ -3571,7 +3571,7 @@ public enum Strings {
     /// No open sessions in {0}
     public static var terminalEmptyTitle: String { Strings.get("TerminalEmptyTitle") }
 
-    /// New: {key:newSession}, or point at a folder and press "+". Closed ones: search, {key:sear...
+    /// New: {key:toSession}, or point at a folder and press "+". Closed ones: search, {key:search}.
     public static var terminalEmptyBody: String { InputMap.fill(Strings.get("TerminalEmptyBody")) }
 
     /// 7 days

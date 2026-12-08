@@ -19,7 +19,7 @@ public enum SessionKeyAction
     /// Esc: keeps the old name.
     Cancel,
 
-    /// Enter held for two seconds: closes the session that asks.
+    /// Space held for half a second: closes the session that asks.
     HoldClose,
 
     /// Esc: the session stays, the question goes.
@@ -49,16 +49,17 @@ public enum ListMode
 /// One pair of the keys line and what it does.
 public sealed record SessionKey(SessionKeyAction Action, KeyPair Pair);
 
-/// The pairs of the keys line at the bottom of the sessions and of the input under the terminal
-/// (D-557, D-558). The keys are named for Windows; the Mac names Cmd. Rows:
-/// spec/cases/terminal-window, "keys" and "inputKeys".
+/// The pairs of the one keys line at the bottom of the sessions (D-557, D-589): the keys of the
+/// list, then the keys of the input of the chosen session. The keys are named for Windows; the Mac
+/// names Cmd. Rows: spec/cases/terminal-window, "keys".
 public static class SessionKeys
 {
 
     /// The keys line at the bottom of the window. hasSession: the environment has a chosen
     /// session; without one only a new session and the search are left. folded: the list is
-    /// folded away, so Ctrl+B unfolds it.
-    public static IReadOnlyList<SessionKey> For(ListMode mode, bool hasSession, bool folded) => mode switch
+    /// folded away, so Ctrl+B unfolds it. input: the kind of the chosen session while its program
+    /// takes text, whose keys stand at the end of the line; null when nothing takes text.
+    public static IReadOnlyList<SessionKey> For(ListMode mode, bool hasSession, bool folded, SessionKind? input = null) => mode switch
     {
         ListMode.Closing =>
         [
@@ -78,13 +79,13 @@ public static class SessionKeys
             new(SessionKeyAction.Rename, new KeyPair(InputMap.Key(InputAction.Rename), Strings.KeysRename)),
             new(SessionKeyAction.Close, new KeyPair(InputMap.Key(InputAction.CloseSession), Strings.KeysClose, KeyTone.Danger)),
             Find,
+            .. input is { } kind ? Input(kind) : [],
         ],
     };
 
-    /// The keys of the input under the terminal: they act on what is written (D-558). Claude Code
-    /// takes voice and the editor; a command line asks Claude Code for a command with "#" and finds
-    /// in its output.
-    public static IReadOnlyList<SessionKey> Input(SessionKind kind) => kind == SessionKind.Shell
+    /// The keys of the input: they act on what is written (D-558). Claude Code takes voice and the
+    /// editor; a command line asks Claude Code for a command with "#" and finds in its output.
+    private static IReadOnlyList<SessionKey> Input(SessionKind kind) => kind == SessionKind.Shell
         ?
         [
             new(SessionKeyAction.AskCommand, new KeyPair(InputMap.Key(InputAction.AskCommand), Strings.KeysAskCommand)),
@@ -96,10 +97,8 @@ public static class SessionKeys
             new(SessionKeyAction.Compose, new KeyPair(InputMap.Key(InputAction.Editor), Strings.KeysEditor)),
         ];
 
-    /// The key of a new session on every screen: the list of sessions and a deck (D-565).
-    public static readonly string NewKey = InputMap.Key(InputAction.NewSession);
-
-    private static SessionKey New => new(SessionKeyAction.New, new KeyPair(NewKey, Strings.KeysNew));
+    /// A new session: the key of «to session» on every screen (D-565, D-589).
+    private static SessionKey New => new(SessionKeyAction.New, new KeyPair(InputMap.Key(InputAction.ToSession), Strings.KeysNew));
 
     private static SessionKey Find => new(SessionKeyAction.Find, KeyPairs.Search);
 }

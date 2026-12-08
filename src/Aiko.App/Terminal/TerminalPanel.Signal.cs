@@ -114,14 +114,13 @@ sealed partial class TerminalPanel
     /// The cross of the release or card at the terminal was clicked.
     public event Action? OfficeLineUnlinked;
 
-    /// For the snapshot: the frame of the terminal with no real terminal in it, the keys of the
-    /// input under it, and the editor when asked.
+    /// For the snapshot: the frame of the terminal with no real terminal in it, and the editor
+    /// when asked.
     internal void ShowTerminalFramesForSnapshot(bool editor)
     {
         _main.Children.Clear();
         _main.Children.Add(_terminalSide);
         _terminalSide.Visibility = Visibility.Visible;
         _editorFrame.Visibility = editor ? Visibility.Visible : Visibility.Collapsed;
-        _inputKeys.Visibility = Visibility.Visible;
     }
 }

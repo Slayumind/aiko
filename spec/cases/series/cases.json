@@ -1,5 +1,5 @@
 {
-  "about": "The shared parts of the screens of the series (DESIGN, «Направление экранов»). signs: the state signs of D-552 and D-571, their one character, the form of a row in brackets, their colour and whether the island and the tabs count them; rows: the sign of a session row by its state, null for none. steps: progress from 0 to 1 and its step of brightness, 0 to 4 (0, 25, 50, 75, 100 %, D-551); only a whole thing reaches the last step. counted: done of total and its step. bars: the divisions of one column, given as the group and progress of each item and the free places of the norm; past 24 divisions one division per group, as wide as its count, as bright as its mean progress; each block is [group or null for free, width, step]. hold: a hold of Enter or the mouse on a red pair, as events at seconds; progress is how full the strip is after the last event, confirmed whether the step was done (D-557). session: what an open session does as the row of its card or release shows it, [activity or null for no terminal, sign]; a permission and a question are one sign, the agent asks you (D-580); the colour answers whether the person is needed: quiet, green, yellow, red (D-584); whether the person saw it does not matter (D-578). work: the sign of a card or a release, [done, blocked, session sign or null, sign]: done stays done, a session sign comes before blocked and open.",
+  "about": "The shared parts of the screens of the series (DESIGN, «Направление экранов»). signs: the state signs of D-552 and D-571, their one character, the form of a row in brackets, their colour and whether the island and the tabs count them; rows: the sign of a session row by its state, null for none. steps: progress from 0 to 1 and its step of brightness, 0 to 4 (0, 25, 50, 75, 100 %, D-551); only a whole thing reaches the last step. counted: done of total and its step. bars: the divisions of one column, given as the group and progress of each item and the free places of the norm; past 24 divisions one division per group, as wide as its count, as bright as its mean progress; each block is [group or null for free, width, step]. hold: a hold of Space or the mouse on a red pair, half a second to delete and to close alike (D-589), as events at seconds; progress is how full the strip is after the last event, confirmed whether the step was done (D-557). session: what an open session does as the row of its card or release shows it, [activity or null for no terminal, sign]; a permission and a question are one sign, the agent asks you (D-580); the colour answers whether the person is needed: quiet, green, yellow, red (D-584); whether the person saw it does not matter (D-578). work: the sign of a card or a release, [done, blocked, session sign or null, sign]: done stays done, a session sign comes before blocked and open.",
   "signs": [
     {
       "sign": "Working",
@@ -561,7 +561,7 @@
   ],
   "hold": [
     {
-      "name": "two seconds held confirm",
+      "name": "half a second held confirms",
       "events": [
         [
           "press",
@@ -569,11 +569,11 @@
         ],
         [
           "tick",
-          1
+          0.25
         ],
         [
           "tick",
-          2
+          0.5
         ]
       ],
       "progress": 1,
@@ -588,7 +588,7 @@
         ],
         [
           "tick",
-          1
+          0.25
         ]
       ],
       "progress": 0.5,
@@ -603,11 +603,11 @@
         ],
         [
           "release",
-          1.5
+          0.375
         ],
         [
           "tick",
-          3
+          0.75
         ]
       ],
       "progress": 0,
@@ -622,15 +622,15 @@
         ],
         [
           "press",
-          1
+          0.25
         ],
         [
           "press",
-          1.5
+          0.375
         ],
         [
           "tick",
-          2
+          0.5
         ]
       ],
       "progress": 1,
@@ -645,15 +645,15 @@
         ],
         [
           "release",
-          1
+          0.25
         ],
         [
           "press",
-          1.5
+          0.375
         ],
         [
           "tick",
-          3
+          0.75
         ]
       ],
       "progress": 0.75,
@@ -668,11 +668,11 @@
         ],
         [
           "tick",
-          2.5
+          0.625
         ],
         [
           "release",
-          3
+          0.75
         ]
       ],
       "progress": 1,
@@ -687,38 +687,6 @@
         ]
       ],
       "progress": 0,
-      "confirmed": false
-    },
-    {
-      "name": "closing a session: one second held confirms (D-561)",
-      "seconds": 1,
-      "events": [
-        [
-          "press",
-          0
-        ],
-        [
-          "tick",
-          1
-        ]
-      ],
-      "progress": 1,
-      "confirmed": true
-    },
-    {
-      "name": "closing a session: half a second fills half",
-      "seconds": 1,
-      "events": [
-        [
-          "press",
-          0
-        ],
-        [
-          "tick",
-          0.5
-        ]
-      ],
-      "progress": 0.5,
       "confirmed": false
     }
   ],

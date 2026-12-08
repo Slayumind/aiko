@@ -13,7 +13,7 @@ public static class SettingsKeys
     public static IReadOnlyList<KeyPair> Line(string? asking) =>
         asking is null
             ? [new KeyPair(InputMap.Key(InputAction.Back), Strings.SettingsKeysClose)]
-            : [KeyPairs.Held(InputMap.Key(InputAction.Open), asking), KeyPairs.Cancel];
+            : [KeyPairs.Held(asking), KeyPairs.Cancel];
 
     /// The caption of a question: the held verb with a capital letter, «Начать заново».
     public static string Caption(string verb) =>

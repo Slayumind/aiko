@@ -14,7 +14,7 @@ public interface IKeyedPage
 /// The keys of one settings page (D-558). A button of the page is a pair «key action» at the right
 /// of its block: a click on the pair or its key while the page is open does the action. A red pair
 /// opens a question under its block, a red strip; while it is open the keys line of the settings
-/// asks for Enter held two seconds or Esc. The window hands every key down here (SettingsPanel.Key).
+/// asks for Space held half a second or Esc. The window hands every key down here (SettingsPanel.Key).
 public sealed class PageKeys
 {
     private readonly Dictionary<(Key, ModifierKeys), (FrameworkElement Pair, Action Run)> _keys = [];
@@ -77,7 +77,7 @@ public sealed class PageKeys
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
         if (Asking is not null)
         {
-            if (InputKeys.IsKey(key, InputAction.Open))
+            if (InputKeys.IsKey(key, InputAction.Hold))
             {
                 Press();
                 return true;
@@ -109,7 +109,7 @@ public sealed class PageKeys
 
     public bool KeyUp(KeyEventArgs e)
     {
-        if (Asking is null || !InputKeys.IsKey(e.Key, InputAction.Open))
+        if (Asking is null || !InputKeys.IsKey(e.Key, InputAction.Hold))
         {
             return false;
         }
@@ -140,7 +140,7 @@ public sealed class PageKeys
 
 /// The question before a delete or a reset in the settings (D-558): a red strip under its block,
 /// with the caption of its step, the words of what goes and what stays, and the tick boxes the
-/// question had before. Enter held two seconds runs the step.
+/// question had before. Space held half a second runs the step.
 public sealed class SettingsQuestion : ContentControl
 {
     private readonly PageKeys _keys;

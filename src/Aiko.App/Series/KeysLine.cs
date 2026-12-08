@@ -14,8 +14,8 @@ sealed record KeyAction(KeyPair Pair, Action Run, Action? Release = null);
 /// The keys line at the bottom of a screen or a window (DESIGN, «Строка клавиш»): a hairline over
 /// it, then the pairs «key verb» 16 px apart, the key muted and the verb quiet. Ready is ink,
 /// Closed keeps its key as any key and only its verb stands at 45 %, Danger is red always. Every pair is a button: a click does what its key
-/// does, and under the mouse the pair grows brighter with the one fade. The line never wraps; what
-/// does not fit is cut at the right edge.
+/// does, and under the mouse the pair grows brighter with the one fade. The line never wraps; a pair
+/// that does not fit is left out whole, with the ones after it (WholeRow), never cut in a word.
 ///
 ///     var keys = new KeysLine();
 ///     keys.Show([new KeyAction(KeyPairs.Search, OpenSearch), new KeyAction(KeyPairs.Cancel, Back)]);
@@ -31,11 +31,7 @@ sealed class KeysLine : DockPanel
     /// The verb of a pair that is not open yet.
     public const double ClosedOpacity = 0.45;
 
-    private readonly StackPanel _pairs = new()
-    {
-        Orientation = Orientation.Horizontal,
-        VerticalAlignment = VerticalAlignment.Center,
-    };
+    private readonly WholeRow _pairs = new() { VerticalAlignment = VerticalAlignment.Center };
 
     public KeysLine()
     {

@@ -410,7 +410,7 @@ public static class Strings
             ["TerminalSourceTerminal"] = ("terminal", "терминал"),
             ["TerminalSourceOther"] = ("other app", "другая программа"),
             ["TerminalNewSession"] = ("New session", "Новая сессия"),
-            ["TerminalNewSessionKey"] = ("{key:newSession}", "{key:newSession}"),
+            ["TerminalNewSessionKey"] = ("{key:toSession}", "{key:toSession}"),
             ["TerminalGroupNewSession"] = ("New session of Claude Code in this folder", "Новая сессия Claude Code в этой папке"),
             ["TerminalGroupNewShell"] = ("Command line in this folder", "Командная строка в этой папке"),
             ["TerminalGroupOpenFolder"] = ("Open the folder", "Открыть папку"),
@@ -891,7 +891,7 @@ public static class Strings
             ["TerminalCloseAsk"] = ("close?", "закрыть?"),
             ["TerminalStopAndCloseAsk"] = ("stop and close?", "остановить и закрыть?"),
             ["TerminalEmptyTitle"] = ("No open sessions in {0}", "Открытых сессий в {0} нет"),
-            ["TerminalEmptyBody"] = ("New: {key:newSession}, or point at a folder and press \"+\". Closed ones: search, {key:search}.", "Новая — {key:newSession}, или наведи на папку и нажми «+». Закрытые — в поиске, {key:search}."),
+            ["TerminalEmptyBody"] = ("New: {key:toSession}, or point at a folder and press \"+\". Closed ones: search, {key:search}.", "Новая — {key:toSession}, или наведи на папку и нажми «+». Закрытые — в поиске, {key:search}."),
             ["DashScaleWeek"] = ("7 days", "7 дней"),
             ["DashScaleQuarter"] = ("90 days", "90 дней"),
             ["DashDoneWeek"] = ("Done in 7 days", "Сделано за 7 дней"),
@@ -2124,7 +2124,7 @@ public static class Strings
     /// New session
     public static string TerminalNewSession => Get("TerminalNewSession");
 
-    /// {key:newSession}
+    /// {key:toSession}
     public static string TerminalNewSessionKey => Series.InputMap.Fill(Get("TerminalNewSessionKey"));
 
     /// New session of Claude Code in this folder
@@ -3567,7 +3567,7 @@ public static class Strings
     /// No open sessions in {0}
     public static string TerminalEmptyTitle => Get("TerminalEmptyTitle");
 
-    /// New: {key:newSession}, or point at a folder and press "+". Closed ones: search, {key:sear...
+    /// New: {key:toSession}, or point at a folder and press "+". Closed ones: search, {key:search}.
     public static string TerminalEmptyBody => Series.InputMap.Fill(Get("TerminalEmptyBody"));
 
     /// 7 days

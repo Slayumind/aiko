@@ -9,7 +9,7 @@ public enum SettingsKeys {
     /// in red and Esc.
     public static func line(asking: String?) -> [KeyPair] {
         guard let asking else { return [KeyPair(InputMap.key(.back), Strings.settingsKeysClose)] }
-        return [KeyPairs.held(InputMap.key(.open), asking), KeyPairs.cancel]
+        return [KeyPairs.held(asking), KeyPairs.cancel]
     }
 
     /// The caption of a question: the held verb with a capital letter, «Начать заново».

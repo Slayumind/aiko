@@ -97,12 +97,12 @@ public enum DeckSelection {
     /// the deck, Esc clear or back to the decks, / search.
     public static func deckKeys(selected: Bool, area: Bool = false) -> [KeyPair] {
         [
+            KeyPair(InputMap.key(.toSession), Strings.deckKeySession),
             KeyPair(InputMap.key(.open), Strings.planKeyOpen),
             KeyPair(InputMap.key(.new), Strings.deckKeyNewCard),
             KeyPair(InputMap.key(.newRelease), area ? Strings.keysNewGoal : Strings.keysNewRelease),
             KeyPair(InputMap.key(.edit), Strings.deckKeyEdit),
             KeyPair(InputMap.key(.back), selected ? Strings.planKeyClear : Strings.deckKeyBack),
-            KeyPair(InputMap.key(.newSession), Strings.deckKeySession),
             KeyPairs.search,
         ]
     }

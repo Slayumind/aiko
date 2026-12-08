@@ -243,7 +243,7 @@ sealed partial class TerminalPanel
         face.Children.Add(hover);
         if (asking)
         {
-            // The row asks «close?» in red, and the hold of Enter fills it from the left (D-557).
+            // The row asks «close?» in red, and the hold of Space fills it from the left (D-557).
             (VisualTreeHelper.GetParent(_closeFill!) as Panel)?.Children.Remove(_closeFill);
             face.Children.Add(_closeFill!);
         }
@@ -325,8 +325,8 @@ sealed partial class TerminalPanel
     private string? _closing;
     private HoldFill? _closeFill;
 
-    /// Ctrl+Shift+W or the red pair: the row of the chosen session turns red and asks. Only Enter
-    /// held for one second (D-561), or the mouse held on the red pair, closes it; the keys come to the
+    /// Ctrl+Shift+W or the red pair: the row of the chosen session turns red and asks. Only Space
+    /// held for half a second (D-589), or the mouse held on the red pair, closes it; the keys come to the
     /// window for that, away from the terminal.
     public void AskClose()
     {
@@ -337,7 +337,7 @@ sealed partial class TerminalPanel
 
         _closing = id;
         // A closed session can be found again: one second is enough (D-561).
-        _closeFill = new HoldFill(HoldToConfirm.CloseLength);
+        _closeFill = new HoldFill();
         _closeFill.Confirmed += () => Close(id);
         ShowList(view);
         ShowKeys(view);
@@ -374,8 +374,8 @@ sealed partial class TerminalPanel
         RowClosed?.Invoke(id);
     }
 
-    /// While a row asks, Enter down starts the hold and Enter up ends it; Esc takes the question
-    /// back. Repeats of a held Enter change nothing.
+    /// While a row asks, Space down starts the hold and Space up ends it; Esc takes the question
+    /// back. Repeats of a held Space change nothing.
     private void QuestionKeyDown(object sender, KeyEventArgs e)
     {
         if (_closing is null || _closeFill is not { } fill)
@@ -383,7 +383,7 @@ sealed partial class TerminalPanel
             return;
         }
 
-        if (InputKeys.IsKey(e.Key, InputAction.Open))
+        if (InputKeys.IsKey(e.Key, InputAction.Hold))
         {
             e.Handled = true;
             fill.Press();
@@ -397,14 +397,14 @@ sealed partial class TerminalPanel
 
     private void QuestionKeyUp(object sender, KeyEventArgs e)
     {
-        if (InputKeys.IsKey(e.Key, InputAction.Open) && _closeFill is { } fill)
+        if (InputKeys.IsKey(e.Key, InputAction.Hold) && _closeFill is { } fill)
         {
             e.Handled = true;
             fill.Release();
         }
     }
 
-    /// The keys went back to the terminal while a row asked: the question goes, as Enter would now
+    /// The keys went back to the terminal while a row asked: the question goes, as Space would now
     /// reach the program.
     private void QuestionLostKeys()
     {

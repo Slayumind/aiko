@@ -6,30 +6,29 @@ using Aiko.Core.Series;
 
 namespace Aiko.App;
 
-/// The red fill that grows from the left while Enter or the mouse is held on a red pair (D-557).
-/// It lies under the content of a strip or a session row and is as wide as the hold is long: two
-/// seconds fill it, and then Confirmed is raised once. Released earlier, it is empty again and
+/// The red fill that grows from the left while Space or the mouse is held on a red pair (D-557,
+/// D-589). It lies under the content of a strip or a session row and is as wide as the hold is
+/// long: half a second fills it, and then Confirmed is raised once. Released earlier, it is empty again and
 /// nothing happens. A timer runs only while the key is down.
 ///
 ///     var fill = new HoldFill();
 ///     fill.Confirmed += DeleteCard;
 ///     row.Children.Insert(0, fill);              // a Grid: the fill under the words
-///     // Enter down: fill.Press(); Enter up or Esc: fill.Release();
+///     // Space down: fill.Press(); Space up or Esc: fill.Release();
 sealed class HoldFill : Border
 {
     private readonly ScaleTransform _grow = new(0, 1);
     private readonly DispatcherTimer _frames = new(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(16) };
 
-    /// length: how long the hold lasts, two seconds unless told (HoldToConfirm).
-    public HoldFill(TimeSpan? length = null)
-        : this(() => DateTimeOffset.Now, length)
+    public HoldFill()
+        : this(() => DateTimeOffset.Now)
     {
     }
 
     /// The clock comes in for a check that holds without waiting.
-    public HoldFill(Func<DateTimeOffset> now, TimeSpan? length = null)
+    public HoldFill(Func<DateTimeOffset> now)
     {
-        Hold = new HoldToConfirm(now, length);
+        Hold = new HoldToConfirm(now);
         Background = Tokens.Brush("DangerHold");
         IsHitTestVisible = false;
         HorizontalAlignment = HorizontalAlignment.Stretch;

@@ -11,7 +11,8 @@ public enum TerminalKeyAction: String, Sendable, Equatable {
     case zoomIn
     case zoomOut
     case zoomReset
-    case newSessionQuickly
+    /// Cmd+Enter out of the Office: a new session, its folder picked in the palette (D-589).
+    case newSession
     case palette
     case find
     case nextSession
@@ -31,22 +32,25 @@ public struct TerminalKeyState: Sendable, Equatable {
     public let claudeSession: Bool
     public let inTerminal: Bool
     public let hasSelection: Bool
+    /// A screen of the Office is open, which hears Cmd+Enter itself.
+    public let inOffice: Bool
 
-    public init(settingsOpen: Bool, claudeSession: Bool, inTerminal: Bool, hasSelection: Bool) {
+    public init(settingsOpen: Bool, claudeSession: Bool, inTerminal: Bool, hasSelection: Bool, inOffice: Bool = false) {
         self.settingsOpen = settingsOpen
         self.claudeSession = claudeSession
         self.inTerminal = inTerminal
         self.hasSelection = hasSelection
+        self.inOffice = inOffice
     }
 }
 
 /// What the keys of the terminal window do. The keys come from the input map (D-576): this table
 /// only says when an action of the window works. Keys are named without the platform: a letter, a
-/// digit, or Comma, Plus, Minus, Tab, Space. Rows: spec/cases/terminal-keys. The twin of TerminalKeys.cs.
+/// digit, or Comma, Plus, Minus, Tab, Space, Enter. Rows: spec/cases/terminal-keys. The twin of TerminalKeys.cs.
 public enum TerminalKeys {
     /// The actions of the window that a key with Cmd starts.
     private static let window: [InputAction] = [
-        .settings, .editor, .paste, .copySelection, .copy, .zoomIn, .zoomOut, .zoomReset, .newSession, .search,
+        .settings, .editor, .paste, .copySelection, .copy, .zoomIn, .zoomOut, .zoomReset, .toSession, .search,
         .findInOutput, .nextSession, .previousSession, .dictate, .togglePanel, .closeSession,
     ]
 
@@ -76,7 +80,8 @@ public enum TerminalKeys {
         case .zoomIn: return .zoomIn
         case .zoomOut: return .zoomOut
         case .zoomReset: return .zoomReset
-        case .newSession: return .newSessionQuickly
+        // The one key of a session (D-589): in the Office the screen hears it.
+        case .toSession where !state.inOffice: return .newSession
         case .search: return .palette
         // The search in the output of a command line (D-358).
         case .findInOutput: return .find
