@@ -53,6 +53,9 @@ files on your computer. Agents in your sessions read and change the same Office 
 
 ### Changed
 
+- The agent sizes a release before work: one role that gets the change, a step from a day to a
+  week, and an estimate from your decisions and the waits on people, not from its own code. A new
+  guide walks a planning session, and the release check builds the image when dependencies change.
 - The `copy` skill aims at a text people understand on the first read. Before it writes, the agent
   lists the words the reader never saw. It keeps who acts, what was before and why, and a reader
   who was not in the work can check the text. Hiding that an AI helped is no longer the goal.
