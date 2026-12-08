@@ -888,7 +888,7 @@ public static class Strings
             ["OfficeWithoutGoal"] = ("a goal", "цели"),
             ["KeysArchive"] = ("archive", "в архив"),
             ["OfficePropType"] = ("Type", "Тип"),
-            ["OfficeChangeRelease"] = ("change", "сменить"),
+            ["OfficeOpenNamed"] = ("open “{0}”", "открыть «{0}»"),
             ["OfficeAllToday"] = ("all for today", "все на сегодня"),
             ["KeysFold"] = ("collapse", "свернуть"),
             ["KeysUnfold"] = ("expand", "развернуть"),
@@ -3581,8 +3581,8 @@ public static class Strings
     /// Type
     public static string OfficePropType => Get("OfficePropType");
 
-    /// change
-    public static string OfficeChangeRelease => Get("OfficeChangeRelease");
+    /// open “{0}”
+    public static string OfficeOpenNamed => Get("OfficeOpenNamed");
 
     /// all for today
     public static string OfficeAllToday => Get("OfficeAllToday");

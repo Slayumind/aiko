@@ -895,7 +895,7 @@ public enum Strings {
         "OfficeWithoutGoal": ("a goal", "цели"),
         "KeysArchive": ("archive", "в архив"),
         "OfficePropType": ("Type", "Тип"),
-        "OfficeChangeRelease": ("change", "сменить"),
+        "OfficeOpenNamed": ("open “{0}”", "открыть «{0}»"),
         "OfficeAllToday": ("all for today", "все на сегодня"),
         "KeysFold": ("collapse", "свернуть"),
         "KeysUnfold": ("expand", "развернуть"),
@@ -3585,8 +3585,8 @@ public enum Strings {
     /// Type
     public static var officePropType: String { Strings.get("OfficePropType") }
 
-    /// change
-    public static var officeChangeRelease: String { Strings.get("OfficeChangeRelease") }
+    /// open “{0}”
+    public static var officeOpenNamed: String { Strings.get("OfficeOpenNamed") }
 
     /// all for today
     public static var officeAllToday: String { Strings.get("OfficeAllToday") }
