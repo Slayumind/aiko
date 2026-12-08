@@ -53,7 +53,9 @@ Answer each with **yes**, **no** or **not checked**, and why. Skip the ones that
 8. The project's tests, type check, lint and format check are green. Run them.
 9. What is published is built the way it will run: runtime model (self-contained or not), target
    platform, bundled files. A helper built differently from the main app is a classic "works on my
-   machine".
+   machine". When dependencies, the Dockerfile or the build changed, the image is built from this
+   exact commit and started on this machine. Green CI that does not build the image says nothing
+   about the deploy.
 10. Tools in the release workflow are pinned to versions, and third-party actions to commits.
 
 **Branches**

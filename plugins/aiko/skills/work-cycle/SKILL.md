@@ -36,7 +36,13 @@ no product code until the look is approved. Change an approved mockup only when 
 ## A release from goal to ship
 
 - **Start.** The user describes the release as a goal. You write a brief and split it into 3–5 key
-  cards in the backlog; more than 5 — offer to cut it before code. Check the cards against DECISIONS.
+  cards in the backlog; more than 5 — offer to cut it before code. Size it first ("Sizing a
+  release"). Check the cards against DECISIONS.
+- **A brief that carries a key decision** (where the truth lives, how data is delivered, a limit,
+  a move of stored data) goes to the user before code, with one line: "keeps points 1–4 of
+  decision N: yes".
+- **An evening summary** while a release is in work: three lines in a comment on the card in work
+  — done, not done, tomorrow. The user should never learn the state by surprise.
 - **Two kinds of criteria.** Fixed criteria change only by a separate decision of the user.
   Refinable ones (numbers, layout, words) may change during work.
 - **Details in one session together**, when the release goes into work: a round of questions,
@@ -58,6 +64,31 @@ no product code until the look is approved. Change an approved mockup only when 
 - **A step that touches the production environment for the first time** (image build, variables, a
   script in the image): run it yourself first in the production image on this machine. Add a staging
   server only for a reason stronger than "we would catch the same thing".
+
+### Sizing a release
+
+A release changes something for people: what a student, a tutor or a parent sees, or how a team
+works. A team release names the team that takes it. Neither: it is a card inside a release.
+Size a release before it goes into work, and again each time a card is added to it.
+
+1. **Who gets the change, and what will they do differently?** One role. Other roles are guards:
+   a line "nothing changes for X" with its scenario, not a second goal.
+2. **One sentence.** "And … and" in the goal means two releases.
+3. **Count what takes calendar time**, not your code:
+   - the user's decisions: questions, mockups, acceptance by hand;
+   - unknowns that need a spike;
+   - waits: colleagues, IT, a bucket or a domain, a release of another team.
+4. **Estimate = the user's decisions ÷ 2 a day + the waits.** Your code takes hours and fits
+   inside those days; it does not set the date. Never estimate by experience or by how long
+   people take. An estimate without this sum is not an estimate.
+5. **A step.** A fix (no new decision, no new state) is a day. An improvement (one decision, no
+   mockups) is 2–3 days. A feature or a platform step is a week at most. Bigger: cut it.
+6. **The proof is inside.** Each release brings its own scenarios to the gate. "Reliable from day
+   one" means every slice ships on green scenarios, not a reliability card at the end.
+
+Write the estimate with the release: "Estimate: N decisions, M waits → K days". On ship, a
+comment gives the fact on the same points. Ask for every wait on the first day of the release.
+For a planning session, follow `references/release-planning.md`.
 
 ### Shipping (stages 7–8)
 
