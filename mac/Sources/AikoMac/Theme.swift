@@ -10,6 +10,7 @@ enum Theme {
     /// The numbers of the tokens, once: SwiftUI and AppKit both take their colours from here.
     /// AppKit gets plain sRGB numbers, never a colour turned over from SwiftUI.
     private enum Swatch {
+        // BEGIN tools/tokens.py: do not edit by hand (colours)
         static let background = Rgba(0x0A, 0x0A, 0x0A)
         static let raised = Rgba(0x26, 0x26, 0x26)
         static let muted = Rgba(0xA1, 0xA1, 0xA1)
@@ -17,23 +18,16 @@ enum Theme {
         static let positive = Rgba(0x00, 0xBC, 0x7D)
         static let caution = Rgba(0xFE, 0x9A, 0x00)
         static let destructive = Rgba(0xFF, 0x64, 0x67)
+        /// Limits have their own violet scale, so green, orange and red speak only about sessions (D-440). The violets are outside the site palette by the owner's decision.
         static let limitSoft = Rgba(0xC9, 0xB6, 0xFF)
+        static let limitStrong = Rgba(0x9D, 0x7B, 0xFF)
+        /// The quiet violet of an environment near the end of its limit (D-537): the second lines of the session list, the names of folders and sleeping sessions, the frame of the terminal.
         static let limitMuted = Rgba(0xA5, 0x96, 0xCF)
         static let limitQuiet = Rgba(0x7D, 0x70, 0xA8)
         static let limitLine = Rgba(0x9D, 0x7B, 0xFF, alpha: 0xBF / 255.0)
-        static let limitStrong = Rgba(0x9D, 0x7B, 0xFF)
         static let quietText = Rgba(0x7A, 0x7A, 0x7A)
         static let barTrack = Rgba(0x4D, 0x4D, 0x4D)
-        static let voiceInk = Rgba(0xCF, 0xE9, 0xDF)
-        static let dangerZone = Rgba(0xFF, 0x64, 0x67, alpha: 0x0F / 255.0)
-        static let dangerZoneLine = Rgba(0xFF, 0x64, 0x67, alpha: 0x38 / 255.0)
-        static let cautionZone = Rgba(0xFE, 0x9A, 0x00, alpha: 0x0D / 255.0)
-        static let cautionZoneLine = Rgba(0xFE, 0x9A, 0x00, alpha: 0x38 / 255.0)
-        static let scrim = Rgba(0x0A, 0x0A, 0x0A, alpha: 0x99 / 255.0)
-        static let hairline = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x38 / 255.0)
-        static let softFill = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x12 / 255.0)
-        static let blockFill = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x08 / 255.0)
-        static let rowLine = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x12 / 255.0)
+        /// The deck colours of the Office (D-476): the deck colours of the site without the three status colours, and three new ones (olive, steel, indigo). The last two deck colours, muted and foreground, are the tokens Muted and Ink. They only tell decks apart; a status never takes one of them.
         static let deckCoral = Rgba(0xFF, 0x82, 0x70)
         static let deckOlive = Rgba(0xAF, 0xB1, 0x5B)
         static let deckLime = Rgba(0xAF, 0xE7, 0x73)
@@ -45,6 +39,31 @@ enum Theme {
         static let deckOrchid = Rgba(0xD4, 0x77, 0xCD)
         static let deckLavender = Rgba(0xF7, 0xBC, 0xF0)
         static let deckRose = Rgba(0xEB, 0x70, 0x9B)
+        /// The faint line between the rows of a table, such as the register of decks, and between the columns of an Office screen.
+        static let rowLine = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x12 / 255.0)
+        /// Delete and close of the series (D-552, D-557): the red pair under the mouse, the row that asks "close?", and the fill that grows from the left while Space is held. The ship of a release is held too, in green: a decision, not a danger (D-591).
+        static let destructiveLight = Rgba(0xFF, 0x8A, 0x8C)
+        static let dangerAsk = Rgba(0xFF, 0x64, 0x67, alpha: 0x1F / 255.0)
+        static let dangerHold = Rgba(0xFF, 0x64, 0x67, alpha: 0x47 / 255.0)
+        static let readyHold = Rgba(0x00, 0xBC, 0x7D, alpha: 0x47 / 255.0)
+        /// A band of danger under a list that is near its end, and its line (Mac first).
+        static let dangerZone = Rgba(0xFF, 0x64, 0x67, alpha: 0x0F / 255.0)
+        static let dangerZoneLine = Rgba(0xFF, 0x64, 0x67, alpha: 0x38 / 255.0)
+        static let cautionZone = Rgba(0xFE, 0x9A, 0x00, alpha: 0x0D / 255.0)
+        static let cautionZoneLine = Rgba(0xFE, 0x9A, 0x00, alpha: 0x38 / 255.0)
+        /// What lies under a panel that floats over the window: still there, only quieter.
+        static let scrim = Rgba(0x0A, 0x0A, 0x0A, alpha: 0x99 / 255.0)
+        /// Hairlines are white at low opacity, not a grey of their own: they have to sit on both the card and the raised surface without becoming a line of their own colour.
+        static let hairline = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x38 / 255.0)
+        /// A place a little lighter than the page: a pinned folder, the spot where a dragged card goes. Never under the mouse: the hover only brightens words and icons (D-540).
+        static let softFill = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x12 / 255.0)
+        /// The tone of the glass of the landing strip over its blurred picture.
+        static let glassTint = Rgba(0x17, 0x17, 0x17, alpha: 0x0D / 255.0)
+        /// A block that stands a little apart from the page.
+        static let blockFill = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x08 / 255.0)
+        /// The voice of the personality: its sample in the settings and its lines in the terminal.
+        static let voiceInk = Rgba(0xCF, 0xE9, 0xDF)
+        // END tools/tokens.py (colours)
     }
 
     static let background = colour(Swatch.background)
@@ -149,30 +168,31 @@ enum Theme {
 
     // ---- Sizes ----
 
+    // WPF measures the shadow blur across the whole soft edge and SwiftUI from the middle out:
+    // the view that draws it halves shadowBlur.
+    // BEGIN tools/tokens.py: do not edit by hand (sizes)
     static let textTiny: CGFloat = 11
     static let textSmall: CGFloat = 12
     static let textBody: CGFloat = 13
     static let textTitle: CGFloat = 16
-
-    /// The visible line of every icon at every size (D-506, D-512): the line the window is drawn
-    /// with, one point, as every Rule and frame of the Mac window.
+    /// The visible line of every icon at every size (D-506): the window is drawn with lines of 1 px.
     static let iconLine: CGFloat = 1
-
-    /// The left and right edge of a page (PageGutter): the bar, the columns, the tables and the
-    /// document windows of the Office start their text here.
+    /// The thickness of every rule between two parts of a screen: one pixel at every zoom (D-506).
+    static let ruleLine: CGFloat = 1
+    /// The left and right edge of a page: the bar of an Office screen, its columns, its tables and the bar and body of a document window all start their text this far from the edge.
     static let pageGutter: CGFloat = 20
-
-    /// The squares of an icon action (ActionBar, ActionRow, ActionTitle): an action of a bar, an
-    /// action inside a row, and a button of the title bar, as wide as this and as high as the bar.
+    /// The square of an icon action: in a bar of a screen or a document, in a row of a list, and the width of a button of the title bar, which reaches from the top to the line.
     static let actionBar: CGFloat = 38
     static let actionRow: CGFloat = 22
     static let actionTitle: CGFloat = 40
-
-    /// Only floating things get a shadow, and only this one. WPF measures the blur across the whole
-    /// soft edge and SwiftUI from the middle out, so the radius is half of the 24 in Tokens.xaml.
+    /// How far from the top a question before a step for good stands: in the main window, and in a document window, which is shorter.
+    static let questionTop: CGFloat = 160
+    static let questionTopDocument: CGFloat = 120
+    /// Only floating things get a shadow, and only this one: blur, offset down, opacity of black.
     static let shadowBlur: CGFloat = 24
     static let shadowOffset: CGFloat = 8
-    static let shadowOpacity = 0.45
+    static let shadowOpacity: Double = 0.45
+    // END tools/tokens.py (sizes)
 
     // ---- Fonts ----
 
