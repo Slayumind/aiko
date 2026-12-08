@@ -48,8 +48,8 @@ public enum KeyPairs {
 
     /// A red pair that confirms only while Space is held: "Space 0.5s delete". The seconds are
     /// written in the way of the language, 0,5 in Russian.
-    public static func held(_ verb: String) -> KeyPair {
-        KeyPair(Strings.format(Strings.keysHold, InputMap.key(.hold), seconds(HoldToConfirm.length)), verb, tone: .danger, holds: true)
+    public static func held(_ verb: String, tone: KeyTone = .danger) -> KeyPair {
+        KeyPair(Strings.format(Strings.keysHold, InputMap.key(.hold), seconds(HoldToConfirm.length)), verb, tone: tone, holds: true)
     }
 
     private static func seconds(_ length: TimeInterval) -> String {

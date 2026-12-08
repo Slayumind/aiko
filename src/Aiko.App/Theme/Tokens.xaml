@@ -59,10 +59,12 @@
   <SolidColorBrush x:Key="RowLine" Color="#12FFFFFF" />
 
   <!-- Delete and close of the series (D-552, D-557): the red pair under the mouse, the row that
-       asks "close?", and the fill that grows from the left while Enter is held. -->
+       asks "close?", and the fill that grows from the left while Space is held. The ship of a
+       release is held too, in green: a decision, not a danger (D-591). -->
   <SolidColorBrush x:Key="DestructiveLight" Color="#FFFF8A8C" />
   <SolidColorBrush x:Key="DangerAsk" Color="#1FFF6467" />
   <SolidColorBrush x:Key="DangerHold" Color="#47FF6467" />
+  <SolidColorBrush x:Key="ReadyHold" Color="#4700BC7D" />
   <SolidColorBrush x:Key="CautionZone" Color="#0DFE9A00" />
   <SolidColorBrush x:Key="CautionZoneLine" Color="#38FE9A00" />
   <!-- What lies under a panel that floats over the window: still there, only quieter. -->

@@ -41,22 +41,22 @@
     {
       "name": "open: ship waits for one criterion",
       "state": { "criteria": 4, "open": 1, "shipped": false, "goal": false, "session": false, "deleting": false },
-      "ru": [["Ctrl+Enter", "в сессию", "Ready"], ["↑↓", "релиз", "Normal"], ["Shift+←→", "сдвинуть", "Normal"], ["S", "выпустить · ещё 1", "Closed"], ["E", "изменить", "Normal"], ["Del", "удалить", "Danger"], ["Esc", "снять выбор", "Normal"]],
-      "en": [["Ctrl+Enter", "to session", "Ready"], ["↑↓", "release", "Normal"], ["Shift+←→", "move", "Normal"], ["S", "ship · 1 more", "Closed"], ["E", "edit", "Normal"], ["Del", "delete", "Danger"], ["Esc", "clear", "Normal"]],
+      "ru": [["Ctrl+Enter", "в сессию", "Ready"], ["↑↓", "релиз", "Normal"], ["Shift+←→", "сдвинуть", "Normal"], ["Space", "выпустить · ещё 1", "Closed"], ["E", "изменить", "Normal"], ["Del", "удалить", "Danger"], ["Esc", "снять выбор", "Normal"]],
+      "en": [["Ctrl+Enter", "to session", "Ready"], ["↑↓", "release", "Normal"], ["Shift+←→", "move", "Normal"], ["Space", "ship · 1 more", "Closed"], ["E", "edit", "Normal"], ["Del", "delete", "Danger"], ["Esc", "clear", "Normal"]],
       "actions": ["Session", "Neighbor", "Step", "Ship", "Edit", "Delete", "Close"]
     },
     {
       "name": "every criterion ticked: ship is ready",
       "state": { "criteria": 4, "open": 0, "shipped": false, "goal": false, "session": true, "deleting": false },
-      "ru": [["Ctrl+Enter", "в сессию · идёт", "Ready"], ["↑↓", "релиз", "Normal"], ["Shift+←→", "сдвинуть", "Normal"], ["S", "выпустить", "Ready"], ["E", "изменить", "Normal"], ["Del", "удалить", "Danger"], ["Esc", "снять выбор", "Normal"]],
-      "en": [["Ctrl+Enter", "to session · running", "Ready"], ["↑↓", "release", "Normal"], ["Shift+←→", "move", "Normal"], ["S", "ship", "Ready"], ["E", "edit", "Normal"], ["Del", "delete", "Danger"], ["Esc", "clear", "Normal"]],
+      "ru": [["Ctrl+Enter", "в сессию · идёт", "Ready"], ["↑↓", "релиз", "Normal"], ["Shift+←→", "сдвинуть", "Normal"], ["Space 0,5с", "выпустить", "Ready"], ["E", "изменить", "Normal"], ["Del", "удалить", "Danger"], ["Esc", "снять выбор", "Normal"]],
+      "en": [["Ctrl+Enter", "to session · running", "Ready"], ["↑↓", "release", "Normal"], ["Shift+←→", "move", "Normal"], ["Space 0.5s", "ship", "Ready"], ["E", "edit", "Normal"], ["Del", "delete", "Danger"], ["Esc", "clear", "Normal"]],
       "actions": ["Session", "Neighbor", "Step", "Ship", "Edit", "Delete", "Close"]
     },
     {
       "name": "a goal is reached, not shipped",
       "state": { "criteria": 2, "open": 0, "shipped": false, "goal": true, "session": false, "deleting": false },
-      "ru": [["Ctrl+Enter", "в сессию", "Ready"], ["↑↓", "цель", "Normal"], ["Shift+←→", "сдвинуть", "Normal"], ["S", "достигнута", "Ready"], ["E", "изменить", "Normal"], ["Del", "удалить", "Danger"], ["Esc", "снять выбор", "Normal"]],
-      "en": [["Ctrl+Enter", "to session", "Ready"], ["↑↓", "goal", "Normal"], ["Shift+←→", "move", "Normal"], ["S", "reached", "Ready"], ["E", "edit", "Normal"], ["Del", "delete", "Danger"], ["Esc", "clear", "Normal"]],
+      "ru": [["Ctrl+Enter", "в сессию", "Ready"], ["↑↓", "цель", "Normal"], ["Shift+←→", "сдвинуть", "Normal"], ["Space 0,5с", "достигнута", "Ready"], ["E", "изменить", "Normal"], ["Del", "удалить", "Danger"], ["Esc", "снять выбор", "Normal"]],
+      "en": [["Ctrl+Enter", "to session", "Ready"], ["↑↓", "goal", "Normal"], ["Shift+←→", "move", "Normal"], ["Space 0.5s", "reached", "Ready"], ["E", "edit", "Normal"], ["Del", "delete", "Danger"], ["Esc", "clear", "Normal"]],
       "actions": ["Session", "Neighbor", "Step", "Ship", "Edit", "Delete", "Close"]
     },
     {

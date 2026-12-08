@@ -14,8 +14,8 @@ namespace Aiko.App;
 /// name; the properties as pairs — the deck opens with a click, the month is chosen in brackets, the
 /// cards done, the session; the goal; the criteria with their flat bar, ticked by a click;
 /// the cards of the release, a click opens one. The actions are pairs of the keys line
-/// (DocumentKeys): S ships when every criterion is ticked. Ship is a moment: the divisions light up
-/// one by one and the name gets «[x]»; the window stays and says when it shipped.
+/// (DocumentKeys): Space held half a second ships when every criterion is ticked (D-591). Ship is a
+/// moment: the release sums itself up, the divisions of its cards light up one by one and the name gets «[x]»; the window stays and says when it shipped.
 ///
 /// Without a number the page makes a new release: the same fields, empty, and Cancel and Create.
 sealed class OfficeReleasePage : OfficeDocumentPage
@@ -26,6 +26,10 @@ sealed class OfficeReleasePage : OfficeDocumentPage
     private readonly TextBlock _shippedMark = Text("[x]", "TextTitle", "Positive", FontWeights.Normal);
     private readonly TextBox _title = OfficeFields.Bare("TextTitle", "Ink", FontWeights.Medium);
     private readonly Border _shippedLine = new() { Margin = new Thickness(0, 10, 0, 8) };
+
+    /// The summary of a shipped release: its counts, the bar of its cards and the word of Aiko (D-591).
+    private readonly StackPanel _summary = new() { Margin = new Thickness(0, 4, 0, 6) };
+    private readonly FlatBar _cardsBar = new() { Height = 8, Margin = new Thickness(0, 12, 0, 0) };
     private readonly StackPanel _properties = new();
     private readonly Border _said = new() { Margin = new Thickness(0, 8, 0, 0) };
     private readonly TextBox _goal = OfficeFields.Bare("TextSmall", "Muted", FontWeights.Normal);
@@ -48,7 +52,8 @@ sealed class OfficeReleasePage : OfficeDocumentPage
     private OfficeStore _store;
     private bool _gone;
     private bool? _wasShipped;
-    private int _lit = int.MaxValue;
+    /// How many divisions of the bar of cards are lit while the moment of ship plays.
+    private int _cardsLit = int.MaxValue;
     private string? _refusal;
     private Popup? _list;
 
@@ -130,13 +135,17 @@ sealed class OfficeReleasePage : OfficeDocumentPage
         ShowCards(office);
         _buttons.Visibility = New ? Visibility.Visible : Visibility.Collapsed;
 
-        // Ship is a moment when it happens while the window is open (mock-rw2).
-        if (_wasShipped == false && shipped && _release is { } shippedRelease)
+        ShowSummary(office, deck);
+
+        // Ship is a moment when it happens while the page is open (D-591): the cards of the
+        // release light up one by one under its counts.
+        if (_wasShipped == false && shipped && _release is { } shippedRelease
+            && OfficeReleases.Summary(office, shippedRelease.Number) is { Cards: > 0 } summary)
         {
-            LightOneByOne(shippedRelease.Criteria.Count, lit =>
+            LightOneByOne(summary.Cards, lit =>
             {
-                _lit = lit;
-                _bar.Show(DocumentParts.Divisions(shippedRelease.Criteria.Select(c => c.Done), OfficeLook.DeckBrush(deck?.Color), lit));
+                _cardsLit = lit;
+                _cardsBar.Show(DocumentParts.Divisions(Enumerable.Repeat(true, summary.Cards), OfficeLook.DeckBrush(deck?.Color), lit));
             });
         }
 
@@ -169,6 +178,53 @@ sealed class OfficeReleasePage : OfficeDocumentPage
             case DocumentAction.Deck:
                 OpenDeck(release.Deck);
                 break;
+        }
+    }
+
+    protected override (string Caption, string Text, string Name)? HeldWords() => _release is { Shipped: false } release
+        ? Area
+            ? (Strings.OfficeReachStripCaption, Strings.OfficeReachStrip, DocumentKeys.Quoted(release.Name))
+            : (Strings.OfficeShipStripCaption, Strings.OfficeShipStrip, DocumentKeys.Quoted(release.Name))
+        : null;
+
+    /// A shipped release sums itself up under its title: cards, days since its first card,
+    /// criteria; the bar of its cards; and «Мы молодцы» (mock-ship, direction A). A reached goal of
+    /// an area says the same without the cheer of a product.
+    private void ShowSummary(OfficeData office, OfficeDeck? deck)
+    {
+        _summary.Children.Clear();
+        if (_release is not { Shipped: true } release || OfficeReleases.Summary(office, release.Number) is not { } summary)
+        {
+            _summary.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        _summary.Visibility = Visibility.Visible;
+        var counts = new WrapPanel();
+        var from = summary.From.ToDateTime(TimeOnly.MinValue).ToString("d MMMM", OfficeLook.Culture);
+        counts.Children.Add(Count(summary.Cards.ToString(CultureInfo.CurrentCulture), DocumentKeys.ShipCards(summary.Cards)));
+        counts.Children.Add(Count(summary.Days.ToString(CultureInfo.CurrentCulture), DocumentKeys.ShipDays(summary.Days, from)));
+        counts.Children.Add(Count(string.Format(CultureInfo.InvariantCulture, Strings.OfficeOf, release.Criteria.Count(c => c.Done), release.Criteria.Count), Strings.OfficeShipCriteria));
+        _summary.Children.Add(counts);
+        if (summary.Cards > 0)
+        {
+            _cardsBar.Show(DocumentParts.Divisions(Enumerable.Repeat(true, summary.Cards), OfficeLook.DeckBrush(deck?.Color), _cardsLit));
+            _summary.Children.Add(_cardsBar);
+        }
+
+        if (!Area)
+        {
+            var cheer = OfficeParts.Quote(DocumentParts.Line(Strings.OfficeShipCheer, "Ink"));
+            cheer.Margin = new Thickness(0, 12, 0, 0);
+            _summary.Children.Add(cheer);
+        }
+
+        static FrameworkElement Count(string number, string words)
+        {
+            var block = new StackPanel { Margin = new Thickness(0, 0, 18, 6) };
+            block.Children.Add(Text(number, "TextBody", "Ink", FontWeights.Medium));
+            block.Children.Add(Text(words, "TextSmall", "QuietText", FontWeights.Normal));
+            return block;
         }
     }
 
@@ -217,7 +273,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
         var goal = OfficeFields.Placeholder(_goal, Area ? Strings.OfficeGoalGoalHint : Strings.OfficeReleaseGoalHint);
         goal.Margin = new Thickness(0, 16, 0, 6);
         _buttons.Margin = new Thickness(0, 16, 0, 0);
-        foreach (var part in new[] { title, _shippedLine, _properties, _said, goal, _criteriaHead, _bar, _criteria, _newCriterionRow, _cardsHead, _cards, _newCardRow, _buttons })
+        foreach (var part in new[] { title, _shippedLine, _summary, _properties, _said, goal, _criteriaHead, _bar, _criteria, _newCriterionRow, _cardsHead, _cards, _newCardRow, _buttons })
         {
             Body.Children.Add(part);
         }
@@ -299,9 +355,14 @@ sealed class OfficeReleasePage : OfficeDocumentPage
     private void ShowCriteria(OfficeDeck? deck)
     {
         var ticks = _release?.Criteria.Select(c => (c.Done, c.Text)).ToList() ?? [.. _drafts.Select(d => (false, d))];
-        Fill(_criteriaHead, ticks.Count == 0 ? null : DocumentParts.Head(Strings.OfficeCriteriaHead, string.Format(CultureInfo.InvariantCulture, Strings.OfficeTickedOf, ticks.Count(t => t.Done), ticks.Count)));
+        // Shipped, the criteria say what the product can do now (D-591); their count stands in the
+        // summary above, so the head does not say it twice.
+        var canNow = _release is { Shipped: true } && !Area && deck is not null;
+        Fill(_criteriaHead, ticks.Count == 0 ? null : canNow
+            ? DocumentParts.Line(string.Format(CultureInfo.CurrentCulture, Strings.OfficeShipCanNow, deck!.Name), "QuietText")
+            : DocumentParts.Head(Strings.OfficeCriteriaHead, string.Format(CultureInfo.InvariantCulture, Strings.OfficeTickedOf, ticks.Count(t => t.Done), ticks.Count)));
         _bar.Visibility = ticks.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
-        _bar.Show(DocumentParts.Divisions(ticks.Select(t => t.Done), OfficeLook.DeckBrush(deck?.Color), _lit));
+        _bar.Show(DocumentParts.Divisions(ticks.Select(t => t.Done), OfficeLook.DeckBrush(deck?.Color)));
         _criteria.Children.Clear();
         foreach (var (done, text) in ticks)
         {

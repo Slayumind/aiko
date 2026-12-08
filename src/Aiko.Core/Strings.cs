@@ -568,6 +568,19 @@ public static class Strings
             ["OfficeNewDeckAreaHint"] = ("Goals without versions: Roadmap, criteria, «Reached» instead of shipping.", "Цели без версий: роадмап, критерии, «Достигнута» вместо выпуска."),
             ["OfficeNewDeckIcon"] = ("icon", "значок"),
             ["OfficeNewDeckColour"] = ("colour", "цвет"),
+            ["OfficeShipCardsOne"] = ("card", "карточка"),
+            ["OfficeShipCardsFew"] = ("cards", "карточки"),
+            ["OfficeShipCardsMany"] = ("cards", "карточек"),
+            ["OfficeShipDaysOne"] = ("day · since {0}", "день · с {0}"),
+            ["OfficeShipDaysFew"] = ("days · since {0}", "дня · с {0}"),
+            ["OfficeShipDaysMany"] = ("days · since {0}", "дней · с {0}"),
+            ["OfficeShipCriteria"] = ("criteria", "критериев"),
+            ["OfficeShipCheer"] = ("We did it.", "Мы молодцы."),
+            ["OfficeShipCanNow"] = ("What {0} can do now", "Что теперь умеет {0}"),
+            ["OfficeShipStripCaption"] = ("Ship", "Выпустить"),
+            ["OfficeShipStrip"] = ("Hold on: {0} ships.", "Держи: {0} выходит."),
+            ["OfficeReachStripCaption"] = ("Reach", "Достигнута"),
+            ["OfficeReachStrip"] = ("Hold on: the goal {0} is reached.", "Держи: цель {0} достигнута."),
             ["OfficeNewDeckFolder"] = ("folder", "папка"),
             ["OfficeNewDeckFolderNone"] = ("Sessions of the deck start in the Office folder.", "Сессии колоды стартуют в папке Офиса."),
             ["OfficeNewDeckFolderHint"] = ("Sessions of the deck start here.", "Здесь стартуют сессии колоды."),
@@ -2602,6 +2615,45 @@ public static class Strings
 
     /// colour
     public static string OfficeNewDeckColour => Get("OfficeNewDeckColour");
+
+    /// card
+    public static string OfficeShipCardsOne => Get("OfficeShipCardsOne");
+
+    /// cards
+    public static string OfficeShipCardsFew => Get("OfficeShipCardsFew");
+
+    /// cards
+    public static string OfficeShipCardsMany => Get("OfficeShipCardsMany");
+
+    /// day · since {0}
+    public static string OfficeShipDaysOne => Get("OfficeShipDaysOne");
+
+    /// days · since {0}
+    public static string OfficeShipDaysFew => Get("OfficeShipDaysFew");
+
+    /// days · since {0}
+    public static string OfficeShipDaysMany => Get("OfficeShipDaysMany");
+
+    /// criteria
+    public static string OfficeShipCriteria => Get("OfficeShipCriteria");
+
+    /// We did it.
+    public static string OfficeShipCheer => Get("OfficeShipCheer");
+
+    /// What {0} can do now
+    public static string OfficeShipCanNow => Get("OfficeShipCanNow");
+
+    /// Ship
+    public static string OfficeShipStripCaption => Get("OfficeShipStripCaption");
+
+    /// Hold on: {0} ships.
+    public static string OfficeShipStrip => Get("OfficeShipStrip");
+
+    /// Reach
+    public static string OfficeReachStripCaption => Get("OfficeReachStripCaption");
+
+    /// Hold on: the goal {0} is reached.
+    public static string OfficeReachStrip => Get("OfficeReachStrip");
 
     /// folder
     public static string OfficeNewDeckFolder => Get("OfficeNewDeckFolder");

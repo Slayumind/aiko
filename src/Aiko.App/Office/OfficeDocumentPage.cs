@@ -28,6 +28,9 @@ abstract class OfficeDocumentPage : Grid
     private readonly TextBlock _where = Text("", "TextSmall", "QuietText", FontWeights.Normal);
     private readonly Border _stripSlot = new() { Margin = new Thickness(0, 12, 0, 4), Visibility = Visibility.Collapsed };
     private HoldStrip? _strip;
+
+    /// The green strip of a held step, the ship of a release, while the key is down (D-591).
+    private HoldStrip? _held;
     private DispatcherTimer? _moment;
 
     protected OfficeDocumentPage(IDocumentHost scene, Action close)
@@ -71,7 +74,7 @@ abstract class OfficeDocumentPage : Grid
 
     /// The pairs of the page for the keys line of the screen, each with what it does.
     public IReadOnlyList<KeyAction> KeyActions =>
-        [.. Keys().Select(key => new KeyAction(key.Pair, () => Press(key), key.Pair.Holds ? () => _strip?.Release() : null))];
+        [.. Keys().Select(key => new KeyAction(key.Pair, () => Press(key), key.Pair.Holds ? ReleaseHolds : null))];
 
     /// Whether the page is still the one of these: a screen keeps its page while the same card or
     /// release stays selected.
@@ -134,9 +137,55 @@ abstract class OfficeDocumentPage : Grid
     {
         if (InputKeys.IsKey(key, InputAction.Hold))
         {
-            _strip?.Release();
+            ReleaseHolds();
         }
     }
+
+    /// The key or the mouse let go: the red strip empties, and a held step that has not lasted
+    /// its time goes away with nothing done.
+    private void ReleaseHolds()
+    {
+        _strip?.Release();
+        if (_held is { } held)
+        {
+            held.Release();
+            DropHeld();
+        }
+    }
+
+    /// Space went down on a step that is held, not pressed: the green strip shows over the page and
+    /// fills; held its time, the step is done (D-591).
+    private void HoldStep(DocumentAction action)
+    {
+        if (_held is not null || _strip is not null || HeldWords() is not { } words)
+        {
+            return;
+        }
+
+        _held = HoldStrip.Ready(words.Caption, words.Text, words.Name);
+        _held.Confirmed += () =>
+        {
+            DropHeld();
+            Do(action);
+        };
+        _stripSlot.Child = _held;
+        _stripSlot.Visibility = Visibility.Visible;
+        _held.Press();
+    }
+
+    private void DropHeld()
+    {
+        _held = null;
+        if (_strip is null)
+        {
+            _stripSlot.Child = null;
+            _stripSlot.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    /// The caption, the words and the name of the green strip of a held step; null for a page
+    /// without one.
+    protected virtual (string Caption, string Text, string Name)? HeldWords() => null;
 
     /// The red strip over the keys line, with the words of the core (Del).
     public void AskDelete()
@@ -232,6 +281,9 @@ abstract class OfficeDocumentPage : Grid
                 break;
             case DocumentAction.DeleteForever:
                 _strip?.Press();
+                break;
+            case DocumentAction.Ship:
+                HoldStep(action);
                 break;
             case DocumentAction.Cancel:
                 CancelDelete();

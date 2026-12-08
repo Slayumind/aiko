@@ -30,10 +30,25 @@ sealed partial class HoldStrip : ContentControl
 
     /// The same with a fill of the caller's, for a check with its own clock.
     public HoldStrip(HoldFill fill, string words, params string[] names)
+        : this(fill, ready: false, words, names)
     {
+    }
+
+    /// The green strip of a step that is a decision, not a danger: the ship of a release (D-591).
+    /// It shows while the key is held and fills as the red one does.
+    public static HoldStrip Ready(string caption, string words, params string[] names) =>
+        new(new HoldFill(), ready: true, words, names) { Caption = caption };
+
+    private HoldStrip(HoldFill fill, bool ready, string words, string[] names)
+    {
+        if (ready)
+        {
+            fill.Background = Tokens.Brush("ReadyHold");
+        }
+
         _fill = fill;
         _fill.Confirmed += () => Confirmed?.Invoke();
-        _caption = Widgets.Text(Strings.HoldStripCaption, "TextSmall", "Destructive", FontWeights.Normal);
+        _caption = Widgets.Text(Strings.HoldStripCaption, "TextSmall", ready ? "Positive" : "Destructive", FontWeights.Normal);
         _text = Widgets.Text("", "TextSmall", "Muted", FontWeights.Normal);
         _text.TextWrapping = TextWrapping.Wrap;
         _text.LineHeight = Tokens.Get<double>("TextSmall") * 1.45;
@@ -42,7 +57,7 @@ sealed partial class HoldStrip : ContentControl
 
         Content = new TitledFrame
         {
-            Line = Tokens.Brush("Destructive"),
+            Line = Tokens.Brush(ready ? "Positive" : "Destructive"),
             Title = _caption,
             Backdrop = _fill,
             Content = _body,

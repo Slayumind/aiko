@@ -39,6 +39,25 @@ public class OfficeBoardTests
         Assert.Equal([null, 4, (int?)3], groups.Select(g => g.Release?.Number));
     }
 
+    /// The summary of a shipped release (D-591): its cards, and the days from the first card made
+    /// to the ship; a release shipped the day it began took one day.
+    [Fact]
+    public void A_shipped_release_sums_up_its_cards_and_days()
+    {
+        var office = Deck();
+        office = OfficeReleases.Add(office, "AIKO", "Duet", "", [], OfficeActor.Owner).Office;
+        office = OfficeCards.Add(office, "AIKO", "First", Now.AddDays(-13), OfficeActor.Owner, when: Horizon.Done, release: 3).Office;
+        office = OfficeCards.Add(office, "AIKO", "Last", Now.AddDays(-1), OfficeActor.Owner, when: Horizon.Done, release: 3).Office;
+        Assert.Null(OfficeReleases.Summary(office, 3));
+
+        office = OfficeReleases.Ship(office, 3, Now, OfficeActor.Owner).Office;
+        Assert.Equal(new ShipSummary(2, 13, new DateOnly(2026, 11, 10)), OfficeReleases.Summary(office, 3));
+
+        office = OfficeReleases.Add(office, "AIKO", "Quick", "", [], OfficeActor.Owner).Office;
+        office = OfficeReleases.Ship(office, 4, Now, OfficeActor.Owner).Office;
+        Assert.Equal(new ShipSummary(0, 1, Today), OfficeReleases.Summary(office, 4));
+    }
+
     [Fact]
     public void A_group_with_no_cards_in_the_column_is_not_shown()
     {

@@ -123,7 +123,9 @@ public enum DocumentKeys {
             keys.append(DocumentKey(KeyPair(InputMap.key(.tick), Strings.keysCriterion), .tick))
         }
 
-        keys.append(DocumentKey(waiting(InputMap.key(.ship), release.goal ? Strings.keysReach : Strings.keysShip, release.open), .ship))
+        // Ship is held, as a delete is, but green: a decision, not a danger (D-591).
+        let ship = release.goal ? Strings.keysReach : Strings.keysShip
+        keys.append(DocumentKey(release.open > 0 ? KeyPairs.closed(InputMap.key(.hold), ship, left: release.open) : KeyPairs.held(ship, tone: .ready), .ship))
         keys.append(DocumentKey(KeyPairs.delete, .delete))
         keys.append(closeKey)
         return keys

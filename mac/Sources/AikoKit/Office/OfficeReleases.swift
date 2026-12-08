@@ -7,6 +7,14 @@ public enum RoadmapColumn: String, Sendable, CaseIterable {
     case later = "Later"
 }
 
+/// What a shipped release took: its cards, the days from its first card to the ship, and that day.
+/// The twin of ShipSummary in OfficeReleases.cs.
+public struct ShipSummary: Sendable, Equatable {
+    public let cards: Int
+    public let days: Int
+    public let from: DateOnly
+}
+
 /// Releases of products and goals of areas, and the roadmap by months. A release has no date, only
 /// a month: this month is a promise, next month a forecast, later an intent (D-474). The goal, the
 /// criteria and the make-up of a release are the owner's; the agent ticks a criterion after its own
@@ -268,6 +276,19 @@ public enum OfficeReleases {
     /// count in Positive. A release without criteria has nothing closed.
     public static func criteriaClosed(_ done: Int, _ all: Int) -> Bool {
         all > 0 && done == all
+    }
+
+    /// What a shipped release took, for its summary (D-591): its cards, the day its first card was
+    /// made, and the days from then to the ship, at least one. Nil for a release not shipped.
+    public static func summary(_ office: OfficeData, _ number: Int) -> ShipSummary? {
+        guard let shipped = office.findRelease(number)?.shippedAt else {
+            return nil
+        }
+
+        let cards = office.cards.filter { $0.release == number }
+        let from = cards.map(\.created).min(by: <) ?? shipped
+        let days = max(1, shipped.day.daysSinceEpoch - from.day.daysSinceEpoch)
+        return ShipSummary(cards: cards.count, days: days, from: from.day)
     }
 
     /// How many cards of a release are done, for the release window and the tools of the agent.

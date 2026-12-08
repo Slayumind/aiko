@@ -10,6 +10,9 @@ public enum RoadmapColumn
     Later,
 }
 
+/// What a shipped release took: its cards, the days from its first card to the ship, and that day.
+public sealed record ShipSummary(int Cards, int Days, DateOnly From);
+
 /// Releases of products and goals of areas, and the roadmap by months. A release has no date, only
 /// a month: this month is a promise, next month a forecast, later an intent (D-474). The goal, the
 /// criteria and the make-up of a release are the owner's; the agent ticks a criterion after its own
@@ -237,6 +240,21 @@ public static class OfficeReleases
     {
         var cards = office.Cards.Where(c => c.Release == number).ToList();
         return (cards.Count(c => c.Done), cards.Count);
+    }
+
+    /// What a shipped release took, for its summary (D-591): its cards, the day its first card was
+    /// made, and the days from then to the ship, at least one. Null for a release not shipped.
+    public static ShipSummary? Summary(OfficeData office, int number)
+    {
+        if (office.FindRelease(number) is not { ShippedAt: { } shipped })
+        {
+            return null;
+        }
+
+        var cards = office.Cards.Where(c => c.Release == number).ToList();
+        var from = cards.Count > 0 ? cards.Min(c => c.Created) : shipped;
+        var days = Math.Max(1, DateOnly.FromDateTime(shipped.Date).DayNumber - DateOnly.FromDateTime(from.Date).DayNumber);
+        return new ShipSummary(cards.Count, days, DateOnly.FromDateTime(from.Date));
     }
 
     public static string Month(DateOnly date) => date.ToString(MonthFormat, CultureInfo.InvariantCulture);

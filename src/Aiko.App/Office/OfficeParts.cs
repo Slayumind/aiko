@@ -118,6 +118,13 @@ static class OfficeParts
     /// The line between the rows of a floating list.
     public static FrameworkElement ListLine() => new Rule { Margin = new Thickness(0, 4, 0, 4) };
 
+    /// A word of Aiko on a page, after a hairline at the left as a quote: «Мы молодцы» (D-591).
+    public static FrameworkElement Quote(FrameworkElement words)
+    {
+        words.Margin = new Thickness(11, 0, 0, 0);
+        return new Grid { Children = { new Rule { Orientation = Orientation.Vertical, HorizontalAlignment = HorizontalAlignment.Left }, words } };
+    }
+
     /// The line down between two columns of a screen, such as the week before today on the dashboard:
     /// one pixel of the screen at any scale (D-506). left: how far it stands left of its column.
     public static FrameworkElement ColumnLine(double left) =>

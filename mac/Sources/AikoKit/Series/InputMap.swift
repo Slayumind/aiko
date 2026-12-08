@@ -21,7 +21,6 @@ public enum InputAction: String, CaseIterable, Sendable {
     case archive
     case tick
     case done
-    case ship
     case today
     case comment
     case search
@@ -84,7 +83,6 @@ public enum InputMap {
         case .archive: "A"
         case .tick: "Space"
         case .done: "D"
-        case .ship: "S"
         case .today: "F"
         case .comment: "C"
         case .search: mod + "+Shift+K"

@@ -9,7 +9,8 @@ public enum InputAction
     /// Open what is selected.
     Open,
 
-    /// Held for half a second: the answer to a question that deletes or closes (D-589).
+    /// Held for half a second: the answer to a question that deletes or closes (D-589), and the
+    /// step that ships a release or reaches a goal (D-591).
     Hold,
 
     /// Clear the selection, go back a screen, close a window, keep a session, cancel a question.
@@ -41,9 +42,6 @@ public enum InputAction
 
     /// Mark a card done, or not done again.
     Done,
-
-    /// Ship a release or reach a goal.
-    Ship,
 
     /// Put the cards of a release into Today.
     Today,
@@ -130,7 +128,6 @@ public static partial class InputMap
         InputAction.Delete => "Del",
         InputAction.Archive => "A",
         InputAction.Done => "D",
-        InputAction.Ship => "S",
         InputAction.Today => "F",
         InputAction.Step => "Shift+←→",
         InputAction.Comment => "C",
