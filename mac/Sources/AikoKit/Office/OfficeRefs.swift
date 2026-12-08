@@ -68,7 +68,8 @@ public enum OfficeRefs {
         return matches.stableSorted { $0.folder.unitCount > $1.folder.unitCount }.first?.deck
     }
 
-    private static func normal(_ folder: String) -> String {
+    /// A folder written one way for comparing: forward slashes, no slash at the end.
+    static func normal(_ folder: String) -> String {
         var text = folder.trimmedText.replacingOccurrences(of: "\\", with: "/")
         while text.hasSuffix("/") {
             text.removeLast()

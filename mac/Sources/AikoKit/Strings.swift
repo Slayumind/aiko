@@ -575,6 +575,11 @@ public enum Strings {
         "OfficeNewDeckAreaHint": ("Goals without versions: Roadmap, criteria, «Reached» instead of shipping.", "Цели без версий: роадмап, критерии, «Достигнута» вместо выпуска."),
         "OfficeNewDeckIcon": ("icon", "значок"),
         "OfficeNewDeckColour": ("colour", "цвет"),
+        "OfficeNewDeckFolder": ("folder", "папка"),
+        "OfficeNewDeckFolderNone": ("Sessions of the deck start in the Office folder.", "Сессии колоды стартуют в папке Офиса."),
+        "OfficeNewDeckFolderHint": ("Sessions of the deck start here.", "Здесь стартуют сессии колоды."),
+        "OfficeNewDeckFolderPick": ("Choose", "Выбрать"),
+        "OfficeNewDeckFolderClear": ("Remove", "Убрать"),
         "Create": ("Create", "Создать"),
         "OfficeNewDeckNoName": ("Give the deck a name.", "Дай колоде название."),
         "OfficeNewDeckBadCode": ("This name gives no short code for the deck. Use at least two Latin or Russian letters.", "Из этого названия не выходит короткий код колоды. Нужны хотя бы две латинские или русские буквы."),
@@ -2601,6 +2606,21 @@ public enum Strings {
 
     /// colour
     public static var officeNewDeckColour: String { Strings.get("OfficeNewDeckColour") }
+
+    /// folder
+    public static var officeNewDeckFolder: String { Strings.get("OfficeNewDeckFolder") }
+
+    /// Sessions of the deck start in the Office folder.
+    public static var officeNewDeckFolderNone: String { Strings.get("OfficeNewDeckFolderNone") }
+
+    /// Sessions of the deck start here.
+    public static var officeNewDeckFolderHint: String { Strings.get("OfficeNewDeckFolderHint") }
+
+    /// Choose
+    public static var officeNewDeckFolderPick: String { Strings.get("OfficeNewDeckFolderPick") }
+
+    /// Remove
+    public static var officeNewDeckFolderClear: String { Strings.get("OfficeNewDeckFolderClear") }
 
     /// Create
     public static var create: String { Strings.get("Create") }

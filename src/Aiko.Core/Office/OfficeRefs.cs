@@ -51,7 +51,8 @@ public static partial class OfficeRefs
             .FirstOrDefault();
     }
 
-    private static string Normal(string folder) => folder.Trim().Replace('\\', '/').TrimEnd('/');
+    /// A folder written one way for comparing: forward slashes, no slash at the end.
+    internal static string Normal(string folder) => folder.Trim().Replace('\\', '/').TrimEnd('/');
 
     [GeneratedRegex(@"^(?:(?<deck>[A-Za-z][A-Za-z0-9]{1,5})-|#)?(?<number>\d{1,9})$")]
     private static partial Regex Pattern();

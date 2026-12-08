@@ -29,9 +29,13 @@ sealed class OfficeNewDeckPanel : FloatingPanel
     private readonly StackPanel _kinds = new() { Orientation = Orientation.Horizontal };
     private readonly WrapPanel _icons = new();
     private readonly WrapPanel _colors = new();
+    private readonly StackPanel _folderPart = new();
     private DeckKind _kind = DeckKind.Product;
     private string _icon = "modules";
     private string _color;
+
+    /// The folder where the sessions of the deck start, null for the Office folder (D-481).
+    private string? _folder;
 
     /// stores: the environments a new deck may go to, the first one chosen. A deck that is edited
     /// stays in its own: give its store alone.
@@ -51,6 +55,7 @@ sealed class OfficeNewDeckPanel : FloatingPanel
             _kind = editing.Kind;
             _icon = editing.Icon;
             _color = editing.Color;
+            _folder = editing.Folders.FirstOrDefault();
         }
 
         Width = 520;
@@ -86,6 +91,8 @@ sealed class OfficeNewDeckPanel : FloatingPanel
             body.Children.Add(Switch(_environments));
         }
 
+        body.Children.Add(Label(Strings.OfficeNewDeckFolder));
+        body.Children.Add(_folderPart);
         body.Children.Add(Label(Strings.OfficeNewDeckKind));
         body.Children.Add(Switch(_kinds));
         body.Children.Add(_hint);
@@ -120,6 +127,7 @@ sealed class OfficeNewDeckPanel : FloatingPanel
         };
 
         DrawEnvironments();
+        DrawFolder();
         DrawKinds();
         DrawIcons();
         DrawColors();
@@ -141,7 +149,7 @@ sealed class OfficeNewDeckPanel : FloatingPanel
         var name = _name.Text.Trim();
         var elsewhere = _stores.Where(store => store != _store).SelectMany(store => store.Office.Decks.Select(d => d.Code)).ToHashSet(StringComparer.Ordinal);
         var code = name.Length == 0 ? "" : OfficeDecks.CodeFor(_store.Office, name, elsewhere) ?? "";
-        var deck = new OfficeDeck { Code = code, Name = name, Kind = _kind, Icon = _icon, Color = _color };
+        var deck = new OfficeDeck { Code = code, Name = name, Kind = _kind, Icon = _icon, Color = _color, Folders = _folder is null ? [] : [_folder] };
         var result = name.Length == 0
             ? OfficeResult.Refused(_store.Office, OfficeRefusal.EmptyTitle)
             : _store.Change(office => OfficeCards.AddDeck(office, deck, OfficeActor.Owner, elsewhere));
@@ -172,7 +180,7 @@ sealed class OfficeNewDeckPanel : FloatingPanel
     private void Save(OfficeDeck deck)
     {
         var name = _name.Text.Trim();
-        var result = _store.Change(office => OfficeCards.EditDeck(office, deck.Code, d => d with { Name = name, Kind = _kind, Icon = _icon, Color = _color }, OfficeActor.Owner));
+        var result = _store.Change(office => OfficeCards.EditDeck(office, deck.Code, d => d with { Name = name, Kind = _kind, Icon = _icon, Color = _color, Folders = FoldersOf(d) }, OfficeActor.Owner));
         if (result.Done)
         {
             Closed?.Invoke();
@@ -198,6 +206,74 @@ sealed class OfficeNewDeckPanel : FloatingPanel
         row.Children.Add(cancel);
         row.Children.Add(Flat(_editing is null ? Strings.Create : Strings.Save, Create, ghost: false, main: true));
         return row;
+    }
+
+    /// The folders of the deck after the panel: the chosen one first, the others kept; no folder
+    /// takes them all away. Unchanged, they stay as they were.
+    private IReadOnlyList<string> FoldersOf(OfficeDeck deck) =>
+        _folder == deck.Folders.FirstOrDefault() ? deck.Folders : OfficeDecks.WithFolder(deck.Folders, _folder ?? "");
+
+    /// The folder of the deck: its path and «Выбрать», «Убрать» beside it; without one, where the
+    /// sessions start instead.
+    private void DrawFolder()
+    {
+        _folderPart.Children.Clear();
+        var row = new DockPanel { LastChildFill = true };
+        var pick = Flat(Strings.OfficeNewDeckFolderPick, PickFolder, ghost: false);
+        DockPanel.SetDock(pick, Dock.Right);
+        if (_folder is not null)
+        {
+            var clear = Flat(Strings.OfficeNewDeckFolderClear, () =>
+            {
+                _folder = null;
+                DrawFolder();
+            }, ghost: false);
+            clear.Margin = new Thickness(8, 0, 0, 0);
+            DockPanel.SetDock(clear, Dock.Right);
+            row.Children.Add(clear);
+        }
+
+        pick.Margin = new Thickness(12, 0, 0, 0);
+        row.Children.Add(pick);
+        var path = Text(_folder is null ? Strings.OfficeNewDeckFolderNone : Tail(_folder), "TextSmall", _folder is null ? "QuietText" : "Ink", FontWeights.Normal);
+        path.VerticalAlignment = VerticalAlignment.Center;
+        path.TextWrapping = TextWrapping.Wrap;
+        path.ToolTip = _folder;
+        row.Children.Add(path);
+        _folderPart.Children.Add(row);
+        if (_folder is not null)
+        {
+            var hint = Text(Strings.OfficeNewDeckFolderHint, "TextSmall", "QuietText", FontWeights.Normal);
+            hint.Margin = new Thickness(0, 6, 0, 0);
+            _folderPart.Children.Add(hint);
+        }
+    }
+
+    /// The cells of the type the path has beside its buttons.
+    private const int PathCells = 38;
+
+    /// A long path keeps its end, where the name of the project is: «…\kodiaks\gpa-engine».
+    private static string Tail(string folder) => folder.Length <= PathCells ? folder : "…" + folder[^(PathCells - 1)..];
+
+    private void PickFolder()
+    {
+        var dialog = new Microsoft.Win32.OpenFolderDialog { Title = Strings.PickProject };
+        if (_folder is not null)
+        {
+            dialog.InitialDirectory = _folder;
+        }
+
+        if (dialog.ShowDialog(Window.GetWindow(this)) == true)
+        {
+            SetFolder(dialog.FolderName);
+        }
+    }
+
+    /// For a picture of the checks, which cannot click through the folder dialog.
+    internal void SetFolder(string folder)
+    {
+        _folder = folder;
+        DrawFolder();
     }
 
     /// A switch of parts in a hairline, as Product or Area is.

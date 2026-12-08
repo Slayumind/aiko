@@ -46,8 +46,21 @@ public sealed record DecksRegister(IReadOnlyList<DeckEnvironment> Environments)
 }
 
 /// The register of decks and what a new deck may look like: its icon, its colour and its code.
-public static class OfficeDecks
+public static partial class OfficeDecks
 {
+    /// A folder of a deck is a full path: C:\… or \\server\… on Windows, /… on the Mac.
+    public static bool IsFolder(string folder) => FullPath().IsMatch(folder.Trim());
+
+    /// The folders of a deck with this one first, where its sessions start (D-481); the same folder
+    /// written another way is not kept twice. An empty folder takes them all away.
+    public static IReadOnlyList<string> WithFolder(IReadOnlyList<string> folders, string folder) =>
+        folder.Trim().Length == 0
+            ? []
+            : [folder.Trim(), .. folders.Where(f => !OfficeRefs.Normal(f).Equals(OfficeRefs.Normal(folder), StringComparison.OrdinalIgnoreCase))];
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^(?:[A-Za-z]:[\\/]|\\\\[^\\]|/)")]
+    private static partial System.Text.RegularExpressions.Regex FullPath();
+
     /// The 52 icons a deck may have, the keys of assets/icons/DECK-KEYS.txt.
     public static readonly IReadOnlyList<string> Icons =
     [

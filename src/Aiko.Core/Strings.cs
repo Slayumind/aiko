@@ -568,6 +568,11 @@ public static class Strings
             ["OfficeNewDeckAreaHint"] = ("Goals without versions: Roadmap, criteria, «Reached» instead of shipping.", "Цели без версий: роадмап, критерии, «Достигнута» вместо выпуска."),
             ["OfficeNewDeckIcon"] = ("icon", "значок"),
             ["OfficeNewDeckColour"] = ("colour", "цвет"),
+            ["OfficeNewDeckFolder"] = ("folder", "папка"),
+            ["OfficeNewDeckFolderNone"] = ("Sessions of the deck start in the Office folder.", "Сессии колоды стартуют в папке Офиса."),
+            ["OfficeNewDeckFolderHint"] = ("Sessions of the deck start here.", "Здесь стартуют сессии колоды."),
+            ["OfficeNewDeckFolderPick"] = ("Choose", "Выбрать"),
+            ["OfficeNewDeckFolderClear"] = ("Remove", "Убрать"),
             ["Create"] = ("Create", "Создать"),
             ["OfficeNewDeckNoName"] = ("Give the deck a name.", "Дай колоде название."),
             ["OfficeNewDeckBadCode"] = ("This name gives no short code for the deck. Use at least two Latin or Russian letters.", "Из этого названия не выходит короткий код колоды. Нужны хотя бы две латинские или русские буквы."),
@@ -2597,6 +2602,21 @@ public static class Strings
 
     /// colour
     public static string OfficeNewDeckColour => Get("OfficeNewDeckColour");
+
+    /// folder
+    public static string OfficeNewDeckFolder => Get("OfficeNewDeckFolder");
+
+    /// Sessions of the deck start in the Office folder.
+    public static string OfficeNewDeckFolderNone => Get("OfficeNewDeckFolderNone");
+
+    /// Sessions of the deck start here.
+    public static string OfficeNewDeckFolderHint => Get("OfficeNewDeckFolderHint");
+
+    /// Choose
+    public static string OfficeNewDeckFolderPick => Get("OfficeNewDeckFolderPick");
+
+    /// Remove
+    public static string OfficeNewDeckFolderClear => Get("OfficeNewDeckFolderClear");
 
     /// Create
     public static string Create => Get("Create");

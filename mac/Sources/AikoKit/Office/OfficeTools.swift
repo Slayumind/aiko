@@ -634,12 +634,17 @@ public enum OfficeTools {
         let icon = args.text("icon")?.trimmedText
         let color = args.text("color")?.trimmedText
         let description = McpWire.text(args.object, "description")
-        if name == nil && kind == nil && icon == nil && color == nil && description == nil {
-            return fail(input, "Nothing to change: give a name, a kind, an icon, a colour or a description.")
+        let folder = McpWire.text(args.object, "folder")?.trimmedText
+        if name == nil && kind == nil && icon == nil && color == nil && description == nil && folder == nil {
+            return fail(input, "Nothing to change: give a name, a kind, an icon, a colour, a description or a folder.")
         }
 
         if let wrong = deckLook(args) {
             return fail(input, wrong)
+        }
+
+        if let folder, !folder.isEmpty, !OfficeDecks.isFolder(folder) {
+            return fail(input, "The folder \(folder) is not a full path, such as C:\\Users\\me\\project or /Users/me/project.")
         }
 
         let result = OfficeCards.editDeck(input.book.office, code, args.actor) { deck in
@@ -649,6 +654,7 @@ public enum OfficeTools {
                 $0.icon = icon ?? deck.icon
                 $0.color = color ?? deck.color
                 $0.description = description?.trimmedText ?? deck.description
+                $0.folders = folder.map { OfficeDecks.withFolder(deck.folders, $0) } ?? deck.folders
             }
         }
         if !result.done {
@@ -679,6 +685,7 @@ public enum OfficeTools {
 
     private static func deckLine(_ deck: OfficeDeck) -> String {
         "\(deck.code) · \(deck.name) · \(deck.kind == .area ? "area" : "product") · icon \(deck.icon) · colour \(deck.color)"
+            + (deck.folders.first.map { " · folder " + $0 } ?? "")
     }
 
     private static func parseKind(_ text: String?) -> DeckKind? {

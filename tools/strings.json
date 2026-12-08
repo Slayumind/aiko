@@ -3775,6 +3775,41 @@
     ]
   ],
   [
+    "OfficeNewDeckFolder",
+    [
+      "folder",
+      "папка"
+    ]
+  ],
+  [
+    "OfficeNewDeckFolderNone",
+    [
+      "Sessions of the deck start in the Office folder.",
+      "Сессии колоды стартуют в папке Офиса."
+    ]
+  ],
+  [
+    "OfficeNewDeckFolderHint",
+    [
+      "Sessions of the deck start here.",
+      "Здесь стартуют сессии колоды."
+    ]
+  ],
+  [
+    "OfficeNewDeckFolderPick",
+    [
+      "Choose",
+      "Выбрать"
+    ]
+  ],
+  [
+    "OfficeNewDeckFolderClear",
+    [
+      "Remove",
+      "Убрать"
+    ]
+  ],
+  [
     "Create",
     [
       "Create",

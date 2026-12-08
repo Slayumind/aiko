@@ -97,6 +97,23 @@ public struct DecksRegister: Sendable, Equatable {
 
 /// The register of decks and what a new deck may look like: its icon, its colour and its code.
 public enum OfficeDecks {
+    /// A folder of a deck is a full path: C:\… or \\server\… on Windows, /… on the Mac.
+    public static func isFolder(_ folder: String) -> Bool {
+        folder.trimmedText.range(of: #"^(?:[A-Za-z]:[\\/]|\\\\[^\\]|/)"#, options: .regularExpression) != nil
+    }
+
+    /// The folders of a deck with this one first, where its sessions start (D-481); the same folder
+    /// written another way is not kept twice. An empty folder takes them all away.
+    public static func withFolder(_ folders: [String], _ folder: String) -> [String] {
+        let chosen = folder.trimmedText
+        if chosen.isEmpty {
+            return []
+        }
+
+        let same = OfficeRefs.normal(chosen).lowercased()
+        return [chosen] + folders.filter { OfficeRefs.normal($0).lowercased() != same }
+    }
+
     /// The 52 icons a deck may have, the keys of assets/icons/DECK-KEYS.txt.
     public static let icons = [
         "add-block", "add-comment", "aiko", "audit-alt", "book-bookmark", "briefcase-blank", "center", "chart-tree",
