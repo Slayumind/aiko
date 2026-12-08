@@ -676,14 +676,20 @@ public static class OfficeTools
         var icon = args.Text("icon")?.Trim();
         var color = args.Text("color")?.Trim();
         var description = McpWire.Text(args.Element, "description");
-        if (name is null && kind is null && icon is null && color is null && description is null)
+        var folder = McpWire.Text(args.Element, "folder")?.Trim();
+        if (name is null && kind is null && icon is null && color is null && description is null && folder is null)
         {
-            return Fail(input, "Nothing to change: give a name, a kind, an icon, a colour or a description.");
+            return Fail(input, "Nothing to change: give a name, a kind, an icon, a colour, a description or a folder.");
         }
 
         if (DeckLook(args) is { } wrong)
         {
             return Fail(input, wrong);
+        }
+
+        if (folder is { Length: > 0 } && !OfficeDecks.IsFolder(folder))
+        {
+            return Fail(input, $"The folder {folder} is not a full path, such as C:\\Users\\me\\project or /Users/me/project.");
         }
 
         var result = OfficeCards.EditDeck(
@@ -696,6 +702,7 @@ public static class OfficeTools
                 Icon = icon ?? d.Icon,
                 Color = color ?? d.Color,
                 Description = description?.Trim() ?? d.Description,
+                Folders = folder is null ? d.Folders : OfficeDecks.WithFolder(d.Folders, folder),
             },
             args.Actor);
         return result.Done
@@ -723,7 +730,8 @@ public static class OfficeTools
     }
 
     private static string DeckLine(OfficeDeck deck) =>
-        $"{deck.Code} · {deck.Name} · {(deck.Kind == DeckKind.Area ? "area" : "product")} · icon {deck.Icon} · colour {deck.Color}";
+        $"{deck.Code} · {deck.Name} · {(deck.Kind == DeckKind.Area ? "area" : "product")} · icon {deck.Icon} · colour {deck.Color}"
+        + (deck.Folders.Count > 0 ? " · folder " + deck.Folders[0] : "");
 
     private static DeckKind? ParseKind(string? text) => text?.Trim().ToLowerInvariant() switch
     {

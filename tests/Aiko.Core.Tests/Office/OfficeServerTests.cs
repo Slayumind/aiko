@@ -459,8 +459,24 @@ public class OfficeServerTests
         Assert.StartsWith("The deck is AIKO · Aiko · area · icon ", Text(reply));
     }
 
+    /// The folder of a deck is where its sessions start (D-481): it stands first, an empty text
+    /// takes it away, and a path that is not full is refused.
+    [Fact]
+    public void Deck_edit_sets_and_takes_away_the_folder()
+    {
+        var reply = Call("office_deck_edit", """{"deck":"AIKO","folder":"C:\\Work\\aiko\\","ownerAsked":true}""");
+        Assert.False(IsError(reply), Text(reply));
+        Assert.Equal("C:\\Work\\aiko\\", reply.Book.Office.FindDeck("AIKO")!.Folders[0]);
+        Assert.EndsWith(" · folder C:\\Work\\aiko\\ now.", Text(reply));
+        Assert.Equal("AIKO", OfficeRefs.DeckOfFolder(reply.Book.Office, "c:/work/aiko/src")?.Code);
+
+        Assert.Equal(["/Users/me/b", "C:\\a"], OfficeDecks.WithFolder(["C:\\a", "/users/me/b/"], "/Users/me/b"));
+        Assert.Empty(OfficeDecks.WithFolder(["C:\\a"], " "));
+        Assert.True(IsError(Call("office_deck_edit", """{"deck":"AIKO","folder":"aiko","ownerAsked":true}""")));
+    }
+
     [Theory]
-    [InlineData("""{"deck":"AIKO","ownerAsked":true}""", "Nothing to change: give a name, a kind, an icon, a colour or a description.")]
+    [InlineData("""{"deck":"AIKO","ownerAsked":true}""", "Nothing to change: give a name, a kind, an icon, a colour, a description or a folder.")]
     [InlineData("""{"deck":"NOPE","name":"X","ownerAsked":true}""", "Not found: deck NOPE.")]
     public void Deck_edit_says_what_is_wrong(string arguments, string start)
     {

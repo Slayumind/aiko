@@ -116,7 +116,7 @@ public enum OfficeToolList {
             ["name", "ownerAsked"]),
         McpTool(
             deckEdit,
-            "Change the name, kind, icon, colour or description of a deck. Its code stays." + ownersWord,
+            "Change the name, kind, icon, colour, description or folder of a deck. Its code stays." + ownersWord,
             [
                 McpProperty("deck", "string", "The deck code."),
                 McpProperty("name", "string", "The new name."),
@@ -125,6 +125,7 @@ public enum OfficeToolList {
                 deckColorArgument,
                 deckDescriptionArgument.describing(
                     "The new description; it replaces the old one whole. " + deckDescriptionArgument.description),
+                McpProperty("folder", "string", "The project folder of the deck, a full path: sessions of its cards and releases start there, and the hook knows the deck in it. An empty text takes the folder away; sessions then start in the Office folder."),
                 ownerAsked,
             ],
             ["deck", "ownerAsked"]),

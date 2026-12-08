@@ -86,7 +86,7 @@ public static class OfficeToolList
             ["name", "ownerAsked"]),
         new(
             DeckEdit,
-            "Change the name, kind, icon, colour or description of a deck. Its code stays." + OwnersWord,
+            "Change the name, kind, icon, colour, description or folder of a deck. Its code stays." + OwnersWord,
             [
                 new("deck", "string", "The deck code."),
                 new("name", "string", "The new name."),
@@ -94,6 +94,7 @@ public static class OfficeToolList
                 DeckIconArg,
                 DeckColorArg,
                 DeckDescriptionArg with { Description = "The new description; it replaces the old one whole. " + DeckDescriptionArg.Description },
+                new("folder", "string", "The project folder of the deck, a full path: sessions of its cards and releases start there, and the hook knows the deck in it. An empty text takes the folder away; sessions then start in the Office folder."),
                 OwnerAsked,
             ],
             ["deck", "ownerAsked"]),

@@ -58,6 +58,14 @@ static class OfficeSnapshot
             TypeNewDeck(frame, newDeck!);
         }
 
+        // AIKO_TRY_DECK_FOLDER=<path> puts a folder into the open panel of a deck, as the dialog would.
+        if (Environment.GetEnvironmentVariable("AIKO_TRY_DECK_FOLDER") is { Length: > 0 } deckFolder
+            && Tree.Find<OfficeNewDeckPanel>(frame, _ => true) is { } panel)
+        {
+            panel.SetFolder(deckFolder);
+            frame.UpdateLayout();
+        }
+
         // AIKO_TRY_SCROLL=<pixels> scrolls the longest list of the screen down, for a look at what
         // stays in place.
         long? scrolled = null;
