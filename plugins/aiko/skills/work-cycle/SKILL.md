@@ -82,9 +82,18 @@ Size a release before it goes into work, and again each time a card is added to 
    inside those days; it does not set the date. Never estimate by experience or by how long
    people take. An estimate without this sum is not an estimate.
 5. **A step.** A fix (no new decision, no new state) is a day. An improvement (one decision, no
-   mockups) is 2–3 days. A feature or a platform step is a week at most. Bigger: cut it.
+   mockups) is 2–3 days. A feature or a platform step is a week at most. Bigger: cut it into
+   waves, or into releases if the goals differ.
 6. **The proof is inside.** Each release brings its own scenarios to the gate. "Reliable from day
    one" means every slice ships on green scenarios, not a reliability card at the end.
+
+**Waves.** A release is a goal with criteria; a wave is a part of it that goes to production on
+its own: "Wave 3 of 6 is live". A release that reaches people in several deploys gets a wave for
+each (`office_wave_add`, on the user's word). Each wave is one deploy, a week at most, and
+something a person can use on its own. A wave has no criteria: the checks of its rollout are a
+card inside it ("Roll out wave 3: smoke, notes, handover"). Lay the cards into waves yourself
+(`office_set_wave`); a card that does not go out with one deploy stays in the release without a
+wave. A goal of an area has no waves. A small release with one deploy needs none.
 
 Write the estimate with the release: "Estimate: N decisions, M waits → K days". On ship, a
 comment gives the fact on the same points. Ask for every wait on the first day of the release.
@@ -95,6 +104,9 @@ For a planning session, follow `references/release-planning.md`.
 1. `aiko:release-gate` gives GO or NO-GO.
 2. The user says yes to this release.
 3. The project's own release steps: tag or merge to the production branch, changelog, deploy.
+   In a release with waves these steps run once per wave: after the check on production, mark
+   the wave live (`office_wave_live`). The release ships when its last wave is live and every
+   criterion is ticked.
 4. The tails: backups after the deploy checked, monitoring alive (a test event arrived), merged
    branches deleted, state doc rewritten, DECISIONS appended, artifact and shared pages updated.
 5. Ask the user to ship the release in the Office window. Only the user can; the tool refuses you.
