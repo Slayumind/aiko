@@ -109,14 +109,16 @@ public static class DocumentKeys
         }
 
         var keys = new List<DocumentKey> { SessionKey(release.InSession), NeighborKey(release.Goal ? Strings.KeysGoal : Strings.KeysRelease), StepKey };
-        keys.Add(new(Waiting(InputMap.Key(InputAction.Ship), release.Goal ? Strings.KeysReach : Strings.KeysShip, release.Open), DocumentAction.Ship));
+        // Ship is held, as a delete is, but green: a decision, not a danger (D-591).
+        var ship = release.Goal ? Strings.KeysReach : Strings.KeysShip;
+        keys.Add(new(release.Open > 0 ? KeyPairs.Closed(InputMap.Key(InputAction.Hold), ship, release.Open) : KeyPairs.Held(ship, KeyTone.Ready), DocumentAction.Ship));
         keys.Add(EditKey);
         keys.Add(new(KeyPairs.Delete, DocumentAction.Delete));
         keys.Add(CloseKey);
         return keys;
     }
 
-    /// The action of a key pressed in the panel: "Ctrl+Enter", "↑↓", "D", "C", "E", "S", "A", "Del"
+    /// The action of a key pressed in the panel: "Ctrl+Enter", "↑↓", "D", "C", "E", "Space", "A", "Del"
     /// or "Esc". A held pair answers to its key too ("Enter 2s"). Null when the line has no open
     /// pair for it.
     public static DocumentAction? ActionOf(IReadOnlyList<DocumentKey> keys, string key) =>
@@ -172,6 +174,12 @@ public static class DocumentKeys
         left > 0 ? KeyPairs.Closed(key, verb, left) : new KeyPair(key, verb, KeyTone.Ready);
 
     private static string Counted(int count, string one, string few, string many) => Format(Form(count, one, few, many), count);
+
+    /// The word under the count of cards in the summary of a ship: «карточек» (D-591).
+    public static string ShipCards(int cards) => Form(cards, Strings.OfficeShipCardsOne, Strings.OfficeShipCardsFew, Strings.OfficeShipCardsMany);
+
+    /// The words under the count of days: «дней · с 25 ноября»; from is the day already written.
+    public static string ShipDays(int days, string from) => Format(Form(days, Strings.OfficeShipDaysOne, Strings.OfficeShipDaysFew, Strings.OfficeShipDaysMany), from);
 
     private static string Form(int count, string one, string few, string many) => CountForms.InLanguage(count) switch
     {

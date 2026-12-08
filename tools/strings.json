@@ -3775,6 +3775,97 @@
     ]
   ],
   [
+    "OfficeShipCardsOne",
+    [
+      "card",
+      "карточка"
+    ]
+  ],
+  [
+    "OfficeShipCardsFew",
+    [
+      "cards",
+      "карточки"
+    ]
+  ],
+  [
+    "OfficeShipCardsMany",
+    [
+      "cards",
+      "карточек"
+    ]
+  ],
+  [
+    "OfficeShipDaysOne",
+    [
+      "day · since {0}",
+      "день · с {0}"
+    ]
+  ],
+  [
+    "OfficeShipDaysFew",
+    [
+      "days · since {0}",
+      "дня · с {0}"
+    ]
+  ],
+  [
+    "OfficeShipDaysMany",
+    [
+      "days · since {0}",
+      "дней · с {0}"
+    ]
+  ],
+  [
+    "OfficeShipCriteria",
+    [
+      "criteria",
+      "критериев"
+    ]
+  ],
+  [
+    "OfficeShipCheer",
+    [
+      "We did it.",
+      "Мы молодцы."
+    ]
+  ],
+  [
+    "OfficeShipCanNow",
+    [
+      "What {0} can do now",
+      "Что теперь умеет {0}"
+    ]
+  ],
+  [
+    "OfficeShipStripCaption",
+    [
+      "Ship",
+      "Выпустить"
+    ]
+  ],
+  [
+    "OfficeShipStrip",
+    [
+      "Hold on: {0} ships.",
+      "Держи: {0} выходит."
+    ]
+  ],
+  [
+    "OfficeReachStripCaption",
+    [
+      "Reach",
+      "Достигнута"
+    ]
+  ],
+  [
+    "OfficeReachStrip",
+    [
+      "Hold on: the goal {0} is reached.",
+      "Держи: цель {0} достигнута."
+    ]
+  ],
+  [
     "OfficeNewDeckFolder",
     [
       "folder",

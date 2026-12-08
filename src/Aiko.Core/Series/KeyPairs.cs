@@ -50,10 +50,11 @@ public static class KeyPairs
     /// "Space 0.5s close": the answer to "close?" on a session row, held (D-561).
     public static KeyPair HoldToClose => Held(Strings.KeysClose);
 
-    /// A red pair that confirms only while Space is held: "Space 0.5s delete". The seconds are
-    /// written in the way of the language, 0,5 in Russian.
-    public static KeyPair Held(string verb) =>
-        new(string.Format(CultureInfo.InvariantCulture, Strings.KeysHold, InputMap.Key(InputAction.Hold), Seconds(HoldToConfirm.Length)), verb, KeyTone.Danger, Holds: true);
+    /// A pair that confirms only while Space is held: "Space 0.5s delete", red unless told; the
+    /// ship of a release is held too, in the tone of a step that is ready (D-591). The seconds
+    /// are written in the way of the language, 0,5 in Russian.
+    public static KeyPair Held(string verb, KeyTone tone = KeyTone.Danger) =>
+        new(string.Format(CultureInfo.InvariantCulture, Strings.KeysHold, InputMap.Key(InputAction.Hold), Seconds(HoldToConfirm.Length)), verb, tone, Holds: true);
 
     private static string Seconds(TimeSpan length) =>
         length.TotalSeconds.ToString("0.#", Strings.Language == StringLanguage.Russian ? CultureInfo.GetCultureInfo("ru-RU") : CultureInfo.InvariantCulture);

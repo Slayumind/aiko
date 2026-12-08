@@ -575,6 +575,19 @@ public enum Strings {
         "OfficeNewDeckAreaHint": ("Goals without versions: Roadmap, criteria, «Reached» instead of shipping.", "Цели без версий: роадмап, критерии, «Достигнута» вместо выпуска."),
         "OfficeNewDeckIcon": ("icon", "значок"),
         "OfficeNewDeckColour": ("colour", "цвет"),
+        "OfficeShipCardsOne": ("card", "карточка"),
+        "OfficeShipCardsFew": ("cards", "карточки"),
+        "OfficeShipCardsMany": ("cards", "карточек"),
+        "OfficeShipDaysOne": ("day · since {0}", "день · с {0}"),
+        "OfficeShipDaysFew": ("days · since {0}", "дня · с {0}"),
+        "OfficeShipDaysMany": ("days · since {0}", "дней · с {0}"),
+        "OfficeShipCriteria": ("criteria", "критериев"),
+        "OfficeShipCheer": ("We did it.", "Мы молодцы."),
+        "OfficeShipCanNow": ("What {0} can do now", "Что теперь умеет {0}"),
+        "OfficeShipStripCaption": ("Ship", "Выпустить"),
+        "OfficeShipStrip": ("Hold on: {0} ships.", "Держи: {0} выходит."),
+        "OfficeReachStripCaption": ("Reach", "Достигнута"),
+        "OfficeReachStrip": ("Hold on: the goal {0} is reached.", "Держи: цель {0} достигнута."),
         "OfficeNewDeckFolder": ("folder", "папка"),
         "OfficeNewDeckFolderNone": ("Sessions of the deck start in the Office folder.", "Сессии колоды стартуют в папке Офиса."),
         "OfficeNewDeckFolderHint": ("Sessions of the deck start here.", "Здесь стартуют сессии колоды."),
@@ -2606,6 +2619,45 @@ public enum Strings {
 
     /// colour
     public static var officeNewDeckColour: String { Strings.get("OfficeNewDeckColour") }
+
+    /// card
+    public static var officeShipCardsOne: String { Strings.get("OfficeShipCardsOne") }
+
+    /// cards
+    public static var officeShipCardsFew: String { Strings.get("OfficeShipCardsFew") }
+
+    /// cards
+    public static var officeShipCardsMany: String { Strings.get("OfficeShipCardsMany") }
+
+    /// day · since {0}
+    public static var officeShipDaysOne: String { Strings.get("OfficeShipDaysOne") }
+
+    /// days · since {0}
+    public static var officeShipDaysFew: String { Strings.get("OfficeShipDaysFew") }
+
+    /// days · since {0}
+    public static var officeShipDaysMany: String { Strings.get("OfficeShipDaysMany") }
+
+    /// criteria
+    public static var officeShipCriteria: String { Strings.get("OfficeShipCriteria") }
+
+    /// We did it.
+    public static var officeShipCheer: String { Strings.get("OfficeShipCheer") }
+
+    /// What {0} can do now
+    public static var officeShipCanNow: String { Strings.get("OfficeShipCanNow") }
+
+    /// Ship
+    public static var officeShipStripCaption: String { Strings.get("OfficeShipStripCaption") }
+
+    /// Hold on: {0} ships.
+    public static var officeShipStrip: String { Strings.get("OfficeShipStrip") }
+
+    /// Reach
+    public static var officeReachStripCaption: String { Strings.get("OfficeReachStripCaption") }
+
+    /// Hold on: the goal {0} is reached.
+    public static var officeReachStrip: String { Strings.get("OfficeReachStrip") }
 
     /// folder
     public static var officeNewDeckFolder: String { Strings.get("OfficeNewDeckFolder") }
