@@ -987,7 +987,7 @@ public enum Strings {
         "SearchCommentsMany": ("{0} comments", "{0} комментариев"),
         "SearchRowDate": ("{1} {0}", "{0} {1}"),
         "SearchDayFormat": ("MMMM d", "d MMMM"),
-        "SearchKeyPick": ("select", "выбрать"),
+        "KeysPick": ("select", "выбрать"),
         "SearchKeyGroup": ("group", "группа"),
         "SearchKeyBack": ("back", "назад"),
         "SearchKeyRestore": ("return", "вернуть"),
@@ -3839,7 +3839,7 @@ public enum Strings {
     public static var searchDayFormat: String { Strings.get("SearchDayFormat") }
 
     /// select
-    public static var searchKeyPick: String { Strings.get("SearchKeyPick") }
+    public static var keysPick: String { Strings.get("KeysPick") }
 
     /// group
     public static var searchKeyGroup: String { Strings.get("SearchKeyGroup") }

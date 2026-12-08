@@ -64,6 +64,16 @@ static class OfficeKeysCheck
             // Nothing picked: no panel at the right (D-572).
             Check("the register without a pick has no panel", Split(scene)?.Panel is null);
 
+            // ↓ with nothing picked takes the first deck, ↑ from it stays there, Esc clears (D-589).
+            Keyboard.ClearFocus();
+            Press(Key.Down, window);
+            await Task.Delay(300);
+            Check("↓ on the register picks the first deck", Split(scene)?.Panel is not null);
+            Keyboard.ClearFocus();
+            Press(Key.Escape, window);
+            await Task.Delay(300);
+            Check("Esc clears the deck picked by the arrow", Split(scene)?.Panel is null);
+
             // A click on the first deck of the register, then Enter.
             var row = Tree.Walk(scene).OfType<Grid>().FirstOrDefault(grid => grid.ToolTip is string && grid.Cursor == Cursors.Hand);
             Check("the register has a deck row to click", row is not null);

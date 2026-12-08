@@ -99,8 +99,8 @@ abstract class OfficeView
     public virtual bool SelectRelease(OfficeStore store, int number) => false;
 
     /// ↑ (−1) or ↓ (+1): the neighbour row of the screen is selected (D-585), from the screen or
-    /// from the page in the panel. The search steps through its own rows; the register of decks
-    /// has no card or release to step to.
+    /// from the page in the panel. The search steps through its own rows, the register through its
+    /// decks.
     protected virtual void Step(int step)
     {
     }

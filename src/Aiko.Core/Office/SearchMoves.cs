@@ -87,7 +87,7 @@ public static class SearchMoves
         return
         [
             .. KeyPairs.SessionFirst(session),
-            new(InputMap.Key(InputAction.Pick), Strings.SearchKeyPick),
+            new(InputMap.Key(InputAction.Pick), Strings.KeysPick),
             new(InputMap.Key(InputAction.Open), Strings.PlanKeyOpen),
             new(InputMap.Key(InputAction.SwitchView), Strings.SearchKeyGroup),
             new(InputMap.Key(InputAction.Back), pick is null ? Strings.SearchKeyBack : Strings.PlanKeyClear),

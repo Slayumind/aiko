@@ -108,8 +108,8 @@
     [null, true]
   ],
   "keys": {
-    "register": ["Enter", "N", "Ctrl+Shift+K"],
-    "registerSelected": ["Enter", "N", "Esc", "Ctrl+Shift+K"],
+    "register": ["↑↓", "N", "Ctrl+Shift+K"],
+    "registerSelected": ["↑↓", "Enter", "N", "Esc", "Ctrl+Shift+K"],
     "deck": ["Ctrl+Enter", "N", "R", "E", "Esc", "Ctrl+Shift+K"]
   },
   "escape": [

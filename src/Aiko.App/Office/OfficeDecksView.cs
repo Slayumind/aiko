@@ -47,6 +47,9 @@ sealed class OfficeDecksView : OfficeView
     private string? _door = TryPick;
     private bool _opened;
 
+    /// The selection came by an arrow: its row is scrolled into sight once it is drawn.
+    private bool _stepped;
+
     public OfficeDecksView(OfficeScene scene)
         : base(scene)
     {
@@ -243,6 +246,12 @@ sealed class OfficeDecksView : OfficeView
         }
 
         row.ToolTip = line.Deck.Name;
+        if (selected && _stepped)
+        {
+            _stepped = false;
+            row.Loaded += (_, _) => row.BringIntoView();
+        }
+
         row.PreviewMouseLeftButtonDown += (_, e) =>
         {
             if (e.ClickCount == 2)
@@ -327,10 +336,11 @@ sealed class OfficeDecksView : OfficeView
 
     private void NewDeck() => _layer.Open(new OfficeNewDeckPanel(Scene.Stores));
 
-    private static readonly InputAction[] Offered = [InputAction.Open, InputAction.New, InputAction.Back, InputAction.Search];
+    private static readonly InputAction[] Offered = [InputAction.Pick, InputAction.Open, InputAction.New, InputAction.Back, InputAction.Search];
 
     private Action KeyRun(string key) => InputMap.ActionOf(key, Offered) switch
     {
+        InputAction.Pick => () => Step(1),
         InputAction.Open => () =>
         {
             if (_pick is not null)
@@ -344,12 +354,41 @@ sealed class OfficeDecksView : OfficeView
         _ => () => Scene.Go(new OfficePlace(OfficePage.Search)),
     };
 
-    /// Enter opens the selected deck, N a new one, Esc clears the selection; with nothing selected
-    /// Esc goes on to the window.
+    /// ↑↓ select the neighbour deck in the order of the register, from nothing the first or the
+    /// last; the selection stays at the ends.
+    protected override void Step(int step)
+    {
+        var decks = _register.Environments.SelectMany(environment => environment.Decks).Select(line => line.Id).ToList();
+        if (decks.Count == 0 || step == 0)
+        {
+            return;
+        }
+
+        var at = _pick is null ? -1 : decks.IndexOf(_pick);
+        var next = at < 0 ? (step > 0 ? 0 : decks.Count - 1) : Math.Clamp(at + step, 0, decks.Count - 1);
+        if (decks[next] == _pick)
+        {
+            return;
+        }
+
+        _split.FadeNext();
+        _pick = decks[next];
+        _stepped = true;
+        Draw();
+    }
+
+    /// ↑↓ select a deck, Enter opens the selected one, N a new one, Esc clears the selection; with
+    /// nothing selected Esc goes on to the window.
     private void OnKey(object sender, KeyEventArgs e)
     {
         if (e.Handled || e.OriginalSource is TextBox || _layer.IsOpen || Keyboard.Modifiers != ModifierKeys.None)
         {
+            return;
+        }
+
+        if (StepKey(e))
+        {
+            e.Handled = true;
             return;
         }
 
