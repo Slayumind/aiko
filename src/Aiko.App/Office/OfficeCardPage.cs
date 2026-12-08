@@ -205,6 +205,12 @@ sealed class OfficeCardPage : OfficeDocumentPage
         {
             var release = card.Release is { } r ? office.FindRelease(r) : null;
             Add(deck.Kind == DeckKind.Area ? Strings.OfficePropGoal : Strings.OfficePropRelease, ReleaseLine(office, deck, release));
+
+            // The wave shows only for a card that is in one (D-592).
+            if (release is not null && card.Wave is { } id && release.Waves.FirstOrDefault(w => w.Id == id) is { } wave)
+            {
+                Add(Strings.OfficePropWave, WaveLine(release, wave));
+            }
         }
 
         Add(Strings.OfficePropWhen, When(card));
@@ -301,6 +307,40 @@ sealed class OfficeCardPage : OfficeDocumentPage
         row.Children.Add(changing);
         row.Children.Add(new FrameworkElement());
         return row;
+    }
+
+    /// The wave by its name, «на проде» when it is live, and «сменить», which lists the waves of
+    /// the release and «без волны».
+    private WrapPanel WaveLine(OfficeRelease release, ReleaseWave wave)
+    {
+        var row = new WrapPanel();
+        row.Children.Add(DocumentParts.Line(wave.Name, "Muted"));
+        if (wave.Live)
+        {
+            row.Children.Add(Aside(DocumentParts.Line(Strings.OfficeWaveLive, "Positive")));
+        }
+
+        TextBlock? change = null;
+        change = DocumentParts.Link(Strings.OfficeChangeRelease, "QuietText", () => WaveList(change!, release));
+        row.Children.Add(Aside(change));
+        return row;
+    }
+
+    private void WaveList(FrameworkElement under, OfficeRelease release)
+    {
+        var rows = release.Waves
+            .Select(w => (UIElement)OfficeParts.ChoiceRow(w.Name, _card?.Wave == w.Id, () => SetWave(w.Id)))
+            .Append(OfficeParts.ChoiceRow(Strings.OfficeNoWave, _card?.Wave is null, () => SetWave(null)));
+        CloseList();
+        _list = OfficeParts.ChoiceList(under, rows);
+        PopupZoom.Fit(_list);
+        _list.IsOpen = true;
+    }
+
+    private void SetWave(int? wave)
+    {
+        CloseList();
+        Change(o => OfficeWaves.Put(o, _number, wave));
     }
 
     private void ReleaseList(FrameworkElement under, OfficeData office, OfficeDeck deck)

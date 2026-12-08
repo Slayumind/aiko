@@ -52,6 +52,13 @@ sealed class OfficeReleasePage : OfficeDocumentPage
     private OfficeStore _store;
     private bool _gone;
     private bool? _wasShipped;
+
+    /// The bar of the waves (D-592): a division for each, lit when it is live.
+    private readonly FlatBar _wavesBar = new() { Height = 6, Margin = new Thickness(0, 4, 0, 0) };
+
+    /// How many waves were live at the last refresh, so a wave that goes live while the page is
+    /// open lights its division as a small moment; null before the first refresh.
+    private int? _wasLive;
     /// How many divisions of the bar of cards are lit while the moment of ship plays.
     private int _cardsLit = int.MaxValue;
     private string? _refusal;
@@ -290,6 +297,10 @@ sealed class OfficeReleasePage : OfficeDocumentPage
         {
             var (done, all) = OfficeReleases.Progress(office, release.Number);
             Add(Strings.OfficePropCards, DocumentParts.Line(string.Format(CultureInfo.InvariantCulture, Strings.OfficeOf, done, all), "Muted"));
+            if (release.Waves.Count > 0)
+            {
+                Add(Strings.OfficePropWaves, Waves(release, deck));
+            }
             Add(Strings.OfficePropSession, Session() is { } link
                 ? DocumentParts.Line(DocumentKeys.Session(EnvironmentOf(link)!, OfficeStore.Now - link.Since), "Ink")
                 : DocumentParts.Line(Strings.OfficeNoSession, "Muted"));
@@ -305,6 +316,35 @@ sealed class OfficeReleasePage : OfficeDocumentPage
 
             _properties.Children.Add(row);
         }
+    }
+
+    /// «2 из 6 на проде» and the bar of the waves. A wave that goes live while the page is open
+    /// lights its division after a beat: the small moment of a release (D-592); the ship is the
+    /// big one.
+    private StackPanel Waves(OfficeRelease release, OfficeDeck? deck)
+    {
+        var live = release.Waves.Count(w => w.Live);
+        var brush = OfficeLook.DeckBrush(deck?.Color);
+        void Show(int lit) => _wavesBar.Show(DocumentParts.Divisions(release.Waves.Select(w => w.Live), brush, lit));
+        if (_wasLive is { } before && live > before)
+        {
+            LightOneByOne(live - before, lit => Show(before + lit));
+        }
+        else
+        {
+            Show(live);
+        }
+
+        _wasLive = live;
+        var panel = new StackPanel();
+        panel.Children.Add(DocumentParts.Line(string.Format(CultureInfo.CurrentCulture, Strings.OfficeWavesLive, live, release.Waves.Count), "Muted"));
+        if (_wavesBar.Parent is Panel old)
+        {
+            old.Children.Remove(_wavesBar);
+        }
+
+        panel.Children.Add(_wavesBar);
+        return panel;
     }
 
     /// «[декабрь] январь позже»: a click moves the release, as a drag in the roadmap does (D-474).
@@ -396,14 +436,44 @@ sealed class OfficeReleasePage : OfficeDocumentPage
             .ThenBy(c => c.Number)
             .ToList();
         Fill(_cardsHead, cards.Count == 0 ? null : CardsHead(release, cards));
+        if (release.Waves.Count == 0)
+        {
+            AddCards(cards);
+            return;
+        }
+
+        // A release with waves shows its cards under the head of each wave, in their order, then
+        // the cards without a wave (D-592).
+        foreach (var (wave, inWave) in OfficeWaves.Groups(office, release.Number))
+        {
+            var head = DocumentParts.Head(
+                wave?.Name ?? Strings.OfficeNoWave,
+                string.Format(CultureInfo.InvariantCulture, Strings.OfficeOf, inWave.Count(c => c.Done), inWave.Count));
+            if (wave is { Live: true } && head is StackPanel words)
+            {
+                var live = DocumentParts.Line(Strings.OfficeWaveLive, "Positive");
+                live.Margin = new Thickness(8, 0, 0, 0);
+                words.Children.Add(live);
+            }
+
+            head.Margin = new Thickness(0, _cards.Children.Count > 0 ? 12 : 4, 0, 4);
+            _cards.Children.Add(head);
+            AddCards([.. cards.Where(inWave.Contains)]);
+        }
+    }
+
+    private void AddCards(IEnumerable<OfficeCard> cards)
+    {
+        var first = true;
         foreach (var card in cards)
         {
             var line = DocumentParts.Ticked(card.Done, card.Title, "Muted", () => Scene.OpenCard(Store, card.Number));
-            if (_cards.Children.Count > 0)
+            if (!first)
             {
                 line.Margin = new Thickness(0, 3, 0, 0);
             }
 
+            first = false;
             _cards.Children.Add(line);
         }
     }
