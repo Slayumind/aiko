@@ -980,7 +980,7 @@ public static class Strings
             ["SearchCommentsMany"] = ("{0} comments", "{0} комментариев"),
             ["SearchRowDate"] = ("{1} {0}", "{0} {1}"),
             ["SearchDayFormat"] = ("MMMM d", "d MMMM"),
-            ["SearchKeyPick"] = ("select", "выбрать"),
+            ["KeysPick"] = ("select", "выбрать"),
             ["SearchKeyGroup"] = ("group", "группа"),
             ["SearchKeyBack"] = ("back", "назад"),
             ["SearchKeyRestore"] = ("return", "вернуть"),
@@ -3835,7 +3835,7 @@ public static class Strings
     public static string SearchDayFormat => Get("SearchDayFormat");
 
     /// select
-    public static string SearchKeyPick => Get("SearchKeyPick");
+    public static string KeysPick => Get("KeysPick");
 
     /// group
     public static string SearchKeyGroup => Get("SearchKeyGroup");

@@ -69,11 +69,12 @@ public static class DeckSelection
     public static DeckEscape Escape(bool selected, bool onDeck) =>
         selected ? DeckEscape.Clear : onDeck ? DeckEscape.ToRegister : DeckEscape.PassOn;
 
-    /// The keys line of the register: Enter open (the deck, when one is selected), N new deck, Esc
-    /// clear only with a selection, Ctrl+Shift+K search.
+    /// The keys line of the register: ↑↓ select a deck, Enter open it and Esc clear only with a
+    /// selection, N new deck, Ctrl+Shift+K search. The line says only what can be done now (D-572).
     public static IReadOnlyList<KeyPair> RegisterKeys(bool selected) =>
     [
-        new(InputMap.Key(InputAction.Open), selected ? Strings.DecksKeyOpenDeck : Strings.PlanKeyOpen),
+        new(InputMap.Key(InputAction.Pick), Strings.KeysPick),
+        .. selected ? [new KeyPair(InputMap.Key(InputAction.Open), Strings.DecksKeyOpenDeck)] : Array.Empty<KeyPair>(),
         new(InputMap.Key(InputAction.New), Strings.DecksKeyNewDeck),
         .. selected ? [new KeyPair(InputMap.Key(InputAction.Back), Strings.PlanKeyClear)] : Array.Empty<KeyPair>(),
         KeyPairs.Search,

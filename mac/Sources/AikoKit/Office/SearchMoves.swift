@@ -83,7 +83,7 @@ public enum SearchMoves {
         }
 
         return [
-            KeyPair(InputMap.key(.pick), Strings.searchKeyPick),
+            KeyPair(InputMap.key(.pick), Strings.keysPick),
             KeyPair(InputMap.key(.open), Strings.planKeyOpen),
             KeyPair(InputMap.key(.switchView), Strings.searchKeyGroup),
             KeyPair(InputMap.key(.back), pick == nil ? Strings.searchKeyBack : Strings.planKeyClear),
