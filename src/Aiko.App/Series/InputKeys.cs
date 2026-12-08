@@ -76,6 +76,7 @@ static class InputKeys
             "Space" => Key.Space,
             "F2" => Key.F2,
             [var letter] when letter is >= 'A' and <= 'Z' => Key.A + (letter - 'A'),
+            [var digit] when digit is >= '1' and <= '9' => Key.D1 + (digit - '1'),
             _ => null,
         };
         return key is { } k ? (k, modifiers) : null;
@@ -97,6 +98,7 @@ static class InputKeys
             Key.Space => "Space",
             Key.F2 => "F2",
             >= Key.A and <= Key.Z => key.ToString(),
+            >= Key.D1 and <= Key.D9 => ((char)('1' + (key - Key.D1))).ToString(),
             _ => null,
         };
         if (bare is null)

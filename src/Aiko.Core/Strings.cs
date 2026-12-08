@@ -122,9 +122,9 @@ public static class Strings
             ["WizardBridgeNotFound"] = ("Aiko can't find its bridge program.", "Aiko не нашла свою программу-посредник."),
             ["WizardUpdatesVersion"] = ("Once a day, Aiko asks slayumind.org for the latest version.", "Раз в сутки Aiko спрашивает у slayumind.org свежую версию."),
             ["WizardUpdatesCount"] = ("With statistics on, the same request says that one copy of Aiko ran today.", "С включённой статистикой вместе с вопросом уходит, что одна копия сегодня работала."),
-            ["WizardDoneTray"] = ("Close the window and Aiko stays in the tray while the sessions keep working. A click on the icon brings the window back.", "Закроешь окно — Aiko останется в трее, а сессии продолжат работу. Щелчок по значку вернёт окно."),
+            ["WizardDoneTray"] = ("Close the window and Aiko stays in the tray while the agents keep working. A click on the icon brings the window back.", "Закроешь окно — Aiko останется в трее, а агенты продолжат работу. Щелчок по значку вернёт окно."),
             ["WizardDoneOverflow"] = ("Windows 11 hides the icons of new apps under the arrow by the clock. Drag Aiko onto the taskbar to keep the limit rings in sight.", "Windows 11 прячет значки новых приложений под стрелку у часов. Перетащи Aiko на панель задач, чтобы кольца лимитов было видно всегда."),
-            ["WizardDoneWindowIsland"] = ("Close the window and Aiko becomes an island at the top of the screen while the sessions keep working. Drag it to any edge.", "Закроешь окно — Aiko встанет островом вверху экрана, а сессии продолжат работу. Перетащи её к любому краю."),
+            ["WizardDoneWindowIsland"] = ("Close the window and Aiko becomes an island at the top of the screen while the agents keep working. Drag it to any edge.", "Закроешь окно — Aiko встанет островом вверху экрана, а агенты продолжат работу. Перетащи её к любому краю."),
             ["WizardSummaryTitle"] = ("On Finish, Aiko", "По «Готово» Aiko"),
             ["WizardSummaryAccess"] = ("adds the limits line to Claude Code in {0}", "добавит строку лимитов в Claude Code: {0}"),
             ["WizardSummaryCommands"] = ("puts the commands {0} into PATH", "положит команды {0} в PATH"),
@@ -402,20 +402,20 @@ public static class Strings
             ["TerminalEditorHintEmpty"] = ("The field is empty: keys go straight to the terminal", "Поле пустое — клавиши идут прямо в терминал"),
             ["TerminalEditorPicture"] = ("picture {0}", "картинка {0}"),
             ["TerminalEditorPlaceholder"] = ("Type or say", "Напиши или скажи"),
-            ["TerminalSearchHint"] = ("Find a session", "Найти сессию"),
+            ["TerminalSearchHint"] = ("Find an agent", "Найти агента"),
             ["TerminalSearchKeys"] = ("{key:pick} choose · {key:open} open · {key:back} close", "{key:pick} выбрать · {key:open} открыть · {key:back} закрыть"),
             ["TerminalSearchOpen"] = ("Open", "Открытые"),
             ["TerminalSearchClosed"] = ("Closed", "Закрытые"),
             ["TerminalSearchOutside"] = ("Started outside Aiko", "Начаты вне Aiko"),
             ["TerminalSourceTerminal"] = ("terminal", "терминал"),
             ["TerminalSourceOther"] = ("other app", "другая программа"),
-            ["TerminalNewSession"] = ("New session", "Новая сессия"),
+            ["TerminalNewSession"] = ("New agent", "Новый агент"),
             ["TerminalNewSessionKey"] = ("{key:toSession}", "{key:toSession}"),
-            ["TerminalGroupNewSession"] = ("New session of Claude Code in this folder", "Новая сессия Claude Code в этой папке"),
+            ["TerminalGroupNewSession"] = ("New agent in this folder", "Новый агент в этой папке"),
             ["TerminalGroupNewShell"] = ("Command line in this folder", "Командная строка в этой папке"),
             ["TerminalGroupOpenFolder"] = ("Open the folder", "Открыть папку"),
             ["TerminalFolderGone"] = ("This folder is no longer on the disk", "Этой папки больше нет на диске"),
-            ["TerminalPickFolderHint"] = ("Folder for the new session", "Папка для новой сессии"),
+            ["TerminalPickFolderHint"] = ("Folder for the new agent", "Папка для нового агента"),
             ["TerminalPickFolderKeys"] = ("{key:pick} choose · {key:open} Claude Code · {key:openShell} command line · {key:back} close", "{key:pick} выбрать · {key:open} Claude Code · {key:openShell} командная строка · {key:back} закрыть"),
             ["TerminalPickOtherFolder"] = ("Another folder…", "Другая папка…"),
             ["TerminalEventThinking"] = ("thinking", "думает"),
@@ -431,14 +431,14 @@ public static class Strings
             ["TerminalEventFailed"] = ("the turn failed", "ход прервался с ошибкой"),
             ["TerminalEventOutOfLimit"] = ("stopped on the limit", "упёрлась в лимит"),
             ["TerminalTitle"] = ("Terminal", "Терминал"),
-            ["TerminalCreateSession"] = ("Create session", "Создать сессию"),
+            ["TerminalCreateSession"] = ("Start the agent", "Запустить агента"),
             ["TerminalStoppedLine"] = ("Claude Code stopped. The conversation is saved: press Enter to continue.", "Claude Code остановился. Разговор сохранён: нажми Enter, чтобы продолжить."),
             ["TerminalResume"] = ("Continue", "Продолжить"),
             ["TerminalRenameSession"] = ("Rename", "Переименовать"),
             ["TerminalCloseSession"] = ("Close session", "Закрыть сессию"),
             ["TerminalChooseFolder"] = ("Choose another folder", "Выбрать другую папку"),
-            ["TerminalNoSessionsTitle"] = ("Start your first session in {0}", "Начни первую сессию в среде {0}"),
-            ["TerminalNoSessionsBody"] = ("A session is one conversation with Claude Code in one folder.", "Сессия — это один разговор с Claude Code в одной папке."),
+            ["TerminalNoSessionsTitle"] = ("Start your first agent in {0}", "Запусти первого агента в среде {0}"),
+            ["TerminalNoSessionsBody"] = ("Each row is one conversation with an agent in its own folder.", "Каждая строка — разговор с агентом в его папке."),
             ["TerminalStarting"] = ("Starting…", "Запускается…"),
             ["TerminalNotStartedTitle"] = ("Claude Code did not start", "Claude Code не запустился"),
             ["TerminalNotStartedBody"] = ("Aiko did not find claude on this computer.", "Aiko не нашла claude на этом компьютере."),
@@ -473,7 +473,7 @@ public static class Strings
             ["ShellFindCount"] = ("{0} of {1}", "{0} из {1}"),
             ["ShellFindNone"] = ("Nothing found", "Не нашлось"),
             ["TerminalYesterday"] = ("Yesterday, {0}", "Вчера, {0}"),
-            ["TerminalQuitTitle"] = ("Some sessions are still running", "Часть сессий ещё работает"),
+            ["TerminalQuitTitle"] = ("Some agents are still working", "Часть агентов ещё работает"),
             ["TerminalQuitBody"] = ("If you quit Aiko now, Claude Code and the command lines in its window stop.", "Если выйти из Aiko сейчас, Claude Code и командные строки в её окне остановятся."),
             ["TerminalStopAndQuit"] = ("Stop and quit", "Остановить и выйти"),
             ["TerminalDontQuit"] = ("Don’t quit", "Не выходить"),
@@ -520,7 +520,7 @@ public static class Strings
             ["NavVoiceOff"] = ("notifications, voice off", "уведомления, голос выключен"),
             ["NotifyLabel"] = ("notifications", "уведомления"),
             ["NotifyWhat"] = ("The tray icon, the taskbar button and the island show how many agents wait, have finished or stopped. A number goes when you open that session.", "Значок в трее, кнопка в панели задач и остров показывают, сколько агентов ждут, закончили или остановились. Число уходит, когда ты открываешь эту сессию."),
-            ["NotifySound"] = ("A sound when a session needs you or stops", "Звук, когда сессия ждёт тебя или остановилась"),
+            ["NotifySound"] = ("A sound when an agent needs you or stops", "Звук, когда агент ждёт тебя или остановился"),
             ["ZoomLabel"] = ("window zoom", "масштаб окна"),
             ["ZoomWhat"] = ("Text, icons and the terminal change size together. In the terminal window: C⁠t⁠r⁠l⁠+⁠= and C⁠t⁠r⁠l⁠+⁠-, and C⁠t⁠r⁠l⁠+⁠0 brings back 115%.", "Текст, значки и терминал меняются вместе. В окне терминала — C⁠t⁠r⁠l⁠+⁠= и C⁠t⁠r⁠l⁠+⁠-, а C⁠t⁠r⁠l⁠+⁠0 возвращает 115%."),
             ["ZoomStep"] = ("{0}%", "{0}%"),
@@ -913,8 +913,8 @@ public static class Strings
             ["DaySunShort"] = ("Sun", "вс"),
             ["TerminalCloseAsk"] = ("close?", "закрыть?"),
             ["TerminalStopAndCloseAsk"] = ("stop and close?", "остановить и закрыть?"),
-            ["TerminalEmptyTitle"] = ("No open sessions in {0}", "Открытых сессий в {0} нет"),
-            ["TerminalEmptyBody"] = ("New: {key:toSession}, or point at a folder and press \"+\". Closed ones: search, {key:search}.", "Новая — {key:toSession}, или наведи на папку и нажми «+». Закрытые — в поиске, {key:search}."),
+            ["TerminalEmptyTitle"] = ("No agents running in {0}", "В {0} агенты не запущены"),
+            ["TerminalEmptyBody"] = ("New agent: {key:toSession}, or point at a folder and press \"+\". Closed ones are in the search, {key:search}.", "Новый агент — {key:toSession}, или наведи на папку и нажми «+». Закрытые — в поиске, {key:search}."),
             ["DashScaleWeek"] = ("7 days", "7 дней"),
             ["DashScaleQuarter"] = ("90 days", "90 дней"),
             ["DashDoneWeek"] = ("Done in 7 days", "Сделано за 7 дней"),
@@ -1026,6 +1026,31 @@ public static class Strings
             ["GuardLosesClean"] = ("files that git does not track are deleted", "файлы, которых нет в git, удалятся"),
             ["GuardLosesTree"] = ("the whole folder is deleted, past the bin", "папка удалится целиком, мимо корзины"),
             ["GuardLosesOutside"] = ("files outside the project folder are deleted", "удалятся файлы вне папки проекта"),
+            ["BranchAgents"] = ("Agents", "Агенты"),
+            ["BranchTitle"] = ("Aiko · {0}", "Aiko · {0}"),
+            ["BranchTip"] = ("{0} · {1}", "{0} · {1}"),
+            ["ChipStoppedOne"] = ("stopped {0}", "остановилась {0}"),
+            ["ChipStoppedMany"] = ("stopped {0}", "остановились {0}"),
+            ["ChipAsksOne"] = ("asks {0}", "спрашивает {0}"),
+            ["ChipAsksMany"] = ("ask {0}", "спрашивают {0}"),
+            ["ChipFreeOne"] = ("free {0}", "свободен {0}"),
+            ["ChipFreeMany"] = ("free {0}", "свободны {0}"),
+            ["ChipWorkingOne"] = ("working {0}", "работает {0}"),
+            ["ChipWorkingMany"] = ("working {0}", "работают {0}"),
+            ["ChipLimitTip"] = ("limit {0}", "лимит {0}"),
+            ["DashViewDone"] = ("done", "сделано"),
+            ["DashViewSpend"] = ("spend", "расход"),
+            ["KeysSpend"] = ("spend", "расход"),
+            ["KeysDoneView"] = ("done", "сделано"),
+            ["KeysBackToDone"] = ("to done", "к сделанному"),
+            ["KeysNewAgent"] = ("new agent", "новый агент"),
+            ["KeysToPlan"] = ("to Plan", "к Плану"),
+            ["KeysReleaseSession"] = ("release session", "сессия релиза"),
+            ["DeckScaleDay"] = ("day", "день"),
+            ["DeckScaleMonth"] = ("month", "месяц"),
+            ["DeckMonthEmpty"] = ("Empty. Drag a release here.", "Пусто. Перетащи сюда релиз."),
+            ["DeckReleaseLine"] = ("criteria {0} of {1} · cards {2} of {3}", "критерии {0} из {1} · карточки {2} из {3}"),
+            ["DeckReleaseShipped"] = ("shipped {0}", "выпущен {0}"),
         };
 
     public static string Get(string key) =>
@@ -1298,13 +1323,13 @@ public static class Strings
     /// With statistics on, the same request says that one copy of Aiko ran today.
     public static string WizardUpdatesCount => Get("WizardUpdatesCount");
 
-    /// Close the window and Aiko stays in the tray while the sessions keep working. A click on t...
+    /// Close the window and Aiko stays in the tray while the agents keep working. A click on the...
     public static string WizardDoneTray => Get("WizardDoneTray");
 
     /// Windows 11 hides the icons of new apps under the arrow by the clock. Drag Aiko onto the t...
     public static string WizardDoneOverflow => Get("WizardDoneOverflow");
 
-    /// Close the window and Aiko becomes an island at the top of the screen while the sessions k...
+    /// Close the window and Aiko becomes an island at the top of the screen while the agents kee...
     public static string WizardDoneWindowIsland => Get("WizardDoneWindowIsland");
 
     /// On Finish, Aiko
@@ -2138,7 +2163,7 @@ public static class Strings
     /// Type or say
     public static string TerminalEditorPlaceholder => Get("TerminalEditorPlaceholder");
 
-    /// Find a session
+    /// Find an agent
     public static string TerminalSearchHint => Get("TerminalSearchHint");
 
     /// {key:pick} choose · {key:open} open · {key:back} close
@@ -2159,13 +2184,13 @@ public static class Strings
     /// other app
     public static string TerminalSourceOther => Get("TerminalSourceOther");
 
-    /// New session
+    /// New agent
     public static string TerminalNewSession => Get("TerminalNewSession");
 
     /// {key:toSession}
     public static string TerminalNewSessionKey => Series.InputMap.Fill(Get("TerminalNewSessionKey"));
 
-    /// New session of Claude Code in this folder
+    /// New agent in this folder
     public static string TerminalGroupNewSession => Get("TerminalGroupNewSession");
 
     /// Command line in this folder
@@ -2177,7 +2202,7 @@ public static class Strings
     /// This folder is no longer on the disk
     public static string TerminalFolderGone => Get("TerminalFolderGone");
 
-    /// Folder for the new session
+    /// Folder for the new agent
     public static string TerminalPickFolderHint => Get("TerminalPickFolderHint");
 
     /// {key:pick} choose · {key:open} Claude Code · {key:openShell} command line · {key:back} close
@@ -2225,7 +2250,7 @@ public static class Strings
     /// Terminal
     public static string TerminalTitle => Get("TerminalTitle");
 
-    /// Create session
+    /// Start the agent
     public static string TerminalCreateSession => Get("TerminalCreateSession");
 
     /// Claude Code stopped. The conversation is saved: press Enter to continue.
@@ -2243,10 +2268,10 @@ public static class Strings
     /// Choose another folder
     public static string TerminalChooseFolder => Get("TerminalChooseFolder");
 
-    /// Start your first session in {0}
+    /// Start your first agent in {0}
     public static string TerminalNoSessionsTitle => Get("TerminalNoSessionsTitle");
 
-    /// A session is one conversation with Claude Code in one folder.
+    /// Each row is one conversation with an agent in its own folder.
     public static string TerminalNoSessionsBody => Get("TerminalNoSessionsBody");
 
     /// Starting…
@@ -2351,7 +2376,7 @@ public static class Strings
     /// Yesterday, {0}
     public static string TerminalYesterday => Get("TerminalYesterday");
 
-    /// Some sessions are still running
+    /// Some agents are still working
     public static string TerminalQuitTitle => Get("TerminalQuitTitle");
 
     /// If you quit Aiko now, Claude Code and the command lines in its window stop.
@@ -2492,7 +2517,7 @@ public static class Strings
     /// The tray icon, the taskbar button and the island show how many agents wait, have finished...
     public static string NotifyWhat => Get("NotifyWhat");
 
-    /// A sound when a session needs you or stops
+    /// A sound when an agent needs you or stops
     public static string NotifySound => Get("NotifySound");
 
     /// window zoom
@@ -3671,10 +3696,10 @@ public static class Strings
     /// stop and close?
     public static string TerminalStopAndCloseAsk => Get("TerminalStopAndCloseAsk");
 
-    /// No open sessions in {0}
+    /// No agents running in {0}
     public static string TerminalEmptyTitle => Get("TerminalEmptyTitle");
 
-    /// New: {key:toSession}, or point at a folder and press "+". Closed ones: search, {key:search}.
+    /// New agent: {key:toSession}, or point at a folder and press "+". Closed ones are in the se...
     public static string TerminalEmptyBody => Series.InputMap.Fill(Get("TerminalEmptyBody"));
 
     /// 7 days
@@ -4009,4 +4034,79 @@ public static class Strings
 
     /// files outside the project folder are deleted
     public static string GuardLosesOutside => Get("GuardLosesOutside");
+
+    /// Agents
+    public static string BranchAgents => Get("BranchAgents");
+
+    /// Aiko · {0}
+    public static string BranchTitle => Get("BranchTitle");
+
+    /// {0} · {1}
+    public static string BranchTip => Get("BranchTip");
+
+    /// stopped {0}
+    public static string ChipStoppedOne => Get("ChipStoppedOne");
+
+    /// stopped {0}
+    public static string ChipStoppedMany => Get("ChipStoppedMany");
+
+    /// asks {0}
+    public static string ChipAsksOne => Get("ChipAsksOne");
+
+    /// ask {0}
+    public static string ChipAsksMany => Get("ChipAsksMany");
+
+    /// free {0}
+    public static string ChipFreeOne => Get("ChipFreeOne");
+
+    /// free {0}
+    public static string ChipFreeMany => Get("ChipFreeMany");
+
+    /// working {0}
+    public static string ChipWorkingOne => Get("ChipWorkingOne");
+
+    /// working {0}
+    public static string ChipWorkingMany => Get("ChipWorkingMany");
+
+    /// limit {0}
+    public static string ChipLimitTip => Get("ChipLimitTip");
+
+    /// done
+    public static string DashViewDone => Get("DashViewDone");
+
+    /// spend
+    public static string DashViewSpend => Get("DashViewSpend");
+
+    /// spend
+    public static string KeysSpend => Get("KeysSpend");
+
+    /// done
+    public static string KeysDoneView => Get("KeysDoneView");
+
+    /// to done
+    public static string KeysBackToDone => Get("KeysBackToDone");
+
+    /// new agent
+    public static string KeysNewAgent => Get("KeysNewAgent");
+
+    /// to Plan
+    public static string KeysToPlan => Get("KeysToPlan");
+
+    /// release session
+    public static string KeysReleaseSession => Get("KeysReleaseSession");
+
+    /// day
+    public static string DeckScaleDay => Get("DeckScaleDay");
+
+    /// month
+    public static string DeckScaleMonth => Get("DeckScaleMonth");
+
+    /// Empty. Drag a release here.
+    public static string DeckMonthEmpty => Get("DeckMonthEmpty");
+
+    /// criteria {0} of {1} · cards {2} of {3}
+    public static string DeckReleaseLine => Get("DeckReleaseLine");
+
+    /// shipped {0}
+    public static string DeckReleaseShipped => Get("DeckReleaseShipped");
 }

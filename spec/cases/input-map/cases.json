@@ -102,6 +102,18 @@
       "key": "#"
     },
     {
+      "action": "agents",
+      "key": "Ctrl+1"
+    },
+    {
+      "action": "office",
+      "key": "Ctrl+2"
+    },
+    {
+      "action": "spendView",
+      "key": "V"
+    },
+    {
       "action": "settings",
       "key": "Ctrl+,"
     },
@@ -212,6 +224,7 @@
   ],
   "screens": {
     "dashboard": [
+      "spendView",
       "toSession",
       "pick",
       "switchView",
@@ -219,7 +232,9 @@
       "later",
       "open",
       "back",
-      "search"
+      "search",
+      "agents",
+      "office"
     ],
     "plan": [
       "toSession",
@@ -229,7 +244,9 @@
       "open",
       "newRelease",
       "back",
-      "search"
+      "search",
+      "agents",
+      "office"
     ],
     "decks": [
       "pick",
@@ -247,7 +264,9 @@
       "edit",
       "back",
       "togglePanel",
-      "search"
+      "search",
+      "agents",
+      "office"
     ],
     "search": [
       "toSession",
@@ -258,7 +277,9 @@
       "delete",
       "hold",
       "back",
-      "paste"
+      "paste",
+      "agents",
+      "office"
     ],
     "palette": [
       "pick",
@@ -284,7 +305,9 @@
       "archive",
       "delete",
       "hold",
-      "back"
+      "back",
+      "agents",
+      "office"
     ],
     "release": [
       "toSession",
@@ -295,7 +318,9 @@
       "delete",
       "hold",
       "back",
-      "today"
+      "today",
+      "agents",
+      "office"
     ],
     "sessions": [
       "open",
@@ -309,7 +334,9 @@
       "dictate",
       "editor",
       "toSession",
-      "search"
+      "search",
+      "agents",
+      "office"
     ],
     "settings general": [
       "update",
