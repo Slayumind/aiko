@@ -1,5 +1,5 @@
 {
-  "about": "What Ctrl and a key do in the terminal window (TerminalKeys). The state is the window when the key comes; a missing field is false. plain: a key without Ctrl that the window takes before the program (TerminalKeys.Plain), only F2.",
+  "about": "What Ctrl and a key do in the terminal window (TerminalKeys). The state is the window when the key comes; a missing field is false. Ctrl+Enter is the one key of a session (D-589): out of the Office it starts a new one, in the Office the screen hears it. plain: a key without Ctrl that the window takes before the program (TerminalKeys.Plain), only F2.",
   "keys": [
     { "key": "Comma", "shift": false, "state": {}, "action": "ToggleSettings" },
     { "key": "Comma", "shift": false, "state": { "settingsOpen": true }, "action": "ToggleSettings" },
@@ -19,8 +19,11 @@
     { "key": "Minus", "shift": true, "state": {}, "action": "None" },
     { "key": "0", "shift": false, "state": {}, "action": "ZoomReset" },
     { "key": "0", "shift": true, "state": {}, "action": "None" },
-    { "key": "T", "shift": true, "state": {}, "action": "NewSessionQuickly" },
-    { "key": "T", "shift": false, "state": {}, "action": "None" },
+    { "key": "Enter", "shift": false, "state": {}, "action": "NewSession" },
+    { "key": "Enter", "shift": false, "state": { "inTerminal": true }, "action": "NewSession" },
+    { "key": "Enter", "shift": false, "state": { "inOffice": true }, "action": "None" },
+    { "key": "Enter", "shift": true, "state": {}, "action": "None" },
+    { "key": "T", "shift": true, "state": {}, "action": "None" },
     { "key": "K", "shift": true, "state": {}, "action": "Palette" },
     { "key": "F", "shift": true, "state": {}, "action": "Find" },
     { "key": "B", "shift": true, "state": {}, "action": "None" },

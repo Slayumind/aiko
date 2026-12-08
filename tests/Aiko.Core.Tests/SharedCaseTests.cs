@@ -1156,13 +1156,8 @@ public class SharedCaseTests
             var keys = SessionKeys.For(
                 Enum.Parse<ListMode>(row.GetProperty("mode").GetString()!, ignoreCase: true),
                 row.GetProperty("hasSession").GetBoolean(),
-                row.GetProperty("folded").GetBoolean());
-            Assert.True(JsonNode.DeepEquals(JsonNode.Parse(row.GetProperty("pairs").GetRawText()), Pairs(keys)), $"{row.GetRawText()} gave {Pairs(keys).ToJsonString()}");
-        }
-
-        foreach (var row in cases.GetProperty("inputKeys").EnumerateArray())
-        {
-            var keys = SessionKeys.Input(Enum.Parse<SessionKind>(row.GetProperty("kind").GetString()!, ignoreCase: true));
+                row.GetProperty("folded").GetBoolean(),
+                row.TryGetProperty("input", out var input) ? Enum.Parse<SessionKind>(input.GetString()!, ignoreCase: true) : null);
             Assert.True(JsonNode.DeepEquals(JsonNode.Parse(row.GetProperty("pairs").GetRawText()), Pairs(keys)), $"{row.GetRawText()} gave {Pairs(keys).ToJsonString()}");
         }
     }

@@ -6,6 +6,10 @@
       "key": "Enter"
     },
     {
+      "action": "hold",
+      "key": "Space"
+    },
+    {
       "action": "back",
       "key": "Esc"
     },
@@ -76,10 +80,6 @@
     {
       "action": "search",
       "key": "Ctrl+Shift+K"
-    },
-    {
-      "action": "newSession",
-      "key": "Ctrl+Shift+T"
     },
     {
       "action": "closeSession",
@@ -241,7 +241,6 @@
       "newRelease",
       "edit",
       "back",
-      "newSession",
       "togglePanel",
       "search"
     ],
@@ -252,6 +251,7 @@
       "switchView",
       "restore",
       "delete",
+      "hold",
       "back",
       "paste"
     ],
@@ -278,6 +278,7 @@
       "edit",
       "archive",
       "delete",
+      "hold",
       "back"
     ],
     "release": [
@@ -288,11 +289,13 @@
       "ship",
       "edit",
       "delete",
+      "hold",
       "back",
       "today"
     ],
     "sessions": [
       "open",
+      "hold",
       "back",
       "togglePanel",
       "rename",
@@ -301,7 +304,7 @@
       "findInOutput",
       "dictate",
       "editor",
-      "newSession",
+      "toSession",
       "search"
     ],
     "settings general": [
@@ -311,6 +314,7 @@
       "startOver",
       "delete",
       "quit",
+      "hold",
       "back"
     ],
     "settings environment": [
@@ -320,6 +324,7 @@
       "setUpCommands",
       "rename",
       "restore",
+      "hold",
       "back"
     ],
     "settings window": [
@@ -331,6 +336,7 @@
       "new",
       "openFile",
       "delete",
+      "hold",
       "back"
     ],
     "settings privacy": [

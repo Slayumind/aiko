@@ -32,8 +32,8 @@
     {
       "name": "the strip asks",
       "state": { "open": 4, "done": false, "session": false, "deleting": true },
-      "ru": [["Enter 2с", "удалить навсегда", "Danger"], ["Esc", "отмена", "Normal"]],
-      "en": [["Enter 2s", "delete forever", "Danger"], ["Esc", "cancel", "Normal"]],
+      "ru": [["Space 0,5с", "удалить навсегда", "Danger"], ["Esc", "отмена", "Normal"]],
+      "en": [["Space 0.5s", "delete forever", "Danger"], ["Esc", "cancel", "Normal"]],
       "actions": ["DeleteForever", "Cancel"]
     }
   ],
@@ -69,8 +69,8 @@
     {
       "name": "the strip asks",
       "state": { "criteria": 4, "open": 1, "shipped": false, "goal": false, "session": false, "deleting": true },
-      "ru": [["Enter 2с", "удалить навсегда", "Danger"], ["Esc", "отмена", "Normal"]],
-      "en": [["Enter 2s", "delete forever", "Danger"], ["Esc", "cancel", "Normal"]],
+      "ru": [["Space 0,5с", "удалить навсегда", "Danger"], ["Esc", "отмена", "Normal"]],
+      "en": [["Space 0.5s", "delete forever", "Danger"], ["Esc", "cancel", "Normal"]],
       "actions": ["DeleteForever", "Cancel"]
     }
   ],
@@ -89,7 +89,7 @@
     { "card": { "open": 4, "done": false, "session": false, "deleting": false }, "key": "E", "action": "Edit" },
     { "card": { "open": 4, "done": false, "session": false, "deleting": false }, "key": "Space", "action": null },
     { "card": { "open": 4, "done": false, "session": false, "deleting": false }, "key": "Ctrl+Del", "action": null },
-    { "card": { "open": 4, "done": false, "session": false, "deleting": true }, "key": "Enter", "action": "DeleteForever" },
+    { "card": { "open": 4, "done": false, "session": false, "deleting": true }, "key": "Space", "action": "DeleteForever" },
     { "card": { "open": 4, "done": false, "session": false, "deleting": true }, "key": "Esc", "action": "Cancel" },
     { "card": { "open": 4, "done": false, "session": false, "deleting": true }, "key": "↑↓", "action": null },
     { "card": { "open": 4, "done": false, "session": false, "deleting": false }, "key": "S", "action": null },

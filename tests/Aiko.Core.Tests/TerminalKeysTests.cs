@@ -16,7 +16,7 @@ public class TerminalKeysTests
             var action = TerminalKeys.For(
                 row.GetProperty("key").GetString()!,
                 row.GetProperty("shift").GetBoolean(),
-                new TerminalKeyState(Flag("settingsOpen"), Flag("claudeSession"), Flag("inTerminal"), Flag("hasSelection")));
+                new TerminalKeyState(Flag("settingsOpen"), Flag("claudeSession"), Flag("inTerminal"), Flag("hasSelection"), Flag("inOffice")));
 
             Assert.True(
                 Enum.Parse<TerminalKeyAction>(row.GetProperty("action").GetString()!) == action,

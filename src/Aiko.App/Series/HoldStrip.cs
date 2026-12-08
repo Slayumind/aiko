@@ -8,7 +8,7 @@ namespace Aiko.App;
 
 /// The red strip that asks before a delete (D-552, D-555): a red frame with «Удалить навсегда» in
 /// a gap of its top line, and plain words inside of what goes and what stays. The names in the
-/// words are ink. Holding Enter or the red pair fills it from the left (HoldFill); two seconds and
+/// words are ink. Holding Space or the red pair fills it from the left (HoldFill); half a second and
 /// Confirmed is raised. In a card or release window it stands over the keys line, on a screen in the
 /// right panel at the selected thing.
 ///
@@ -72,7 +72,7 @@ sealed partial class HoldStrip : ContentControl
     /// A part under the words, such as a tick box of a question in the settings.
     public void Add(UIElement part) => _body.Children.Add(part);
 
-    /// The hold lasted its two seconds: the step is to be done.
+    /// The hold lasted its time: the step is to be done.
     public event Action? Confirmed;
 
     /// Enter or the red pair went down.

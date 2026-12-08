@@ -14,7 +14,8 @@ public enum TerminalKeyAction
     ZoomIn,
     ZoomOut,
     ZoomReset,
-    NewSessionQuickly,
+    /// Ctrl+Enter out of the Office: a new session, its folder picked in the palette (D-589).
+    NewSession,
     Palette,
     Find,
     NextSession,
@@ -32,18 +33,19 @@ public enum TerminalKeyAction
 }
 
 /// What the window knows when a key comes.
-public readonly record struct TerminalKeyState(bool SettingsOpen, bool ClaudeSession, bool InTerminal, bool HasSelection);
+/// InOffice: a screen of the Office is open, which hears Ctrl+Enter itself.
+public readonly record struct TerminalKeyState(bool SettingsOpen, bool ClaudeSession, bool InTerminal, bool HasSelection, bool InOffice = false);
 
 /// What the keys of the terminal window do. The keys come from the input map (D-576): this table
 /// only says when an action of the window works. Keys are named without the platform: a letter, a
-/// digit, or Comma, Plus, Minus, Tab, Space. Rows: spec/cases/terminal-keys.
+/// digit, or Comma, Plus, Minus, Tab, Space, Enter. Rows: spec/cases/terminal-keys.
 public static class TerminalKeys
 {
     /// The actions of the window that a key with Ctrl starts.
     private static readonly InputAction[] Window =
     [
         InputAction.Settings, InputAction.Editor, InputAction.Paste, InputAction.CopySelection, InputAction.Copy,
-        InputAction.ZoomIn, InputAction.ZoomOut, InputAction.ZoomReset, InputAction.NewSession, InputAction.Search,
+        InputAction.ZoomIn, InputAction.ZoomOut, InputAction.ZoomReset, InputAction.ToSession, InputAction.Search,
         InputAction.FindInOutput, InputAction.NextSession, InputAction.PreviousSession, InputAction.Dictate,
         InputAction.TogglePanel, InputAction.CloseSession,
     ];
@@ -81,7 +83,9 @@ public static class TerminalKeys
             InputAction.ZoomIn => TerminalKeyAction.ZoomIn,
             InputAction.ZoomOut => TerminalKeyAction.ZoomOut,
             InputAction.ZoomReset => TerminalKeyAction.ZoomReset,
-            InputAction.NewSession => TerminalKeyAction.NewSessionQuickly,
+            // The one key of a session (D-589): in the Office the screen hears it, for the
+            // selected card or the deck; out of it a new session starts.
+            InputAction.ToSession when !state.InOffice => TerminalKeyAction.NewSession,
             InputAction.Search => TerminalKeyAction.Palette,
 
             // The search in the output of a command line (D-358); Claude Code keeps its own keys.

@@ -312,7 +312,7 @@ sealed class OfficeSearchView : OfficeView
     private static InputAction[] Heard => [.. Offered, InputAction.Paste];
 
     private static readonly InputAction[] Offered =
-        [InputAction.ToSession, InputAction.Pick, InputAction.Open, InputAction.SwitchView, InputAction.Restore, InputAction.Delete, InputAction.Back];
+        [InputAction.ToSession, InputAction.Pick, InputAction.Open, InputAction.Hold, InputAction.SwitchView, InputAction.Restore, InputAction.Delete, InputAction.Back];
 
     private Action KeyRun(KeyPair pair) => (pair.Holds ? null : InputMap.ActionOf(pair.Key, Offered)) switch
     {
@@ -323,7 +323,7 @@ sealed class OfficeSearchView : OfficeView
         InputAction.Restore => Restore,
         InputAction.Delete => Ask,
         InputAction.Back => Esc,
-        // The held pair of the red strip: «Enter 2с удалить навсегда».
+        // The held pair of the red strip: «Space 0,5с удалить навсегда».
         _ => () => _strip?.Press(),
     };
 
@@ -394,7 +394,7 @@ sealed class OfficeSearchView : OfficeView
         Refresh();
     }
 
-    /// Del: the red strip in the panel asks; Enter held for two seconds deletes for good.
+    /// Del: the red strip in the panel asks; Space held for half a second deletes for good.
     private void Ask()
     {
         if (!SearchMoves.Archived(_pick) || _pick is not { } key)
@@ -468,7 +468,7 @@ sealed class OfficeSearchView : OfficeView
             InputAction.ToSession => EnterSession(),
             InputAction.Pick => Run(() => Step(InputKeys.Step(e.Key))),
             InputAction.SwitchView => Run(() => Narrow(SearchMoves.NextFilter(_found, _only))),
-            InputAction.Open when Asking => Run(() =>
+            InputAction.Hold when Asking => Run(() =>
             {
                 if (!e.IsRepeat)
                 {
@@ -489,7 +489,7 @@ sealed class OfficeSearchView : OfficeView
 
     private void OnKeyUp(object sender, KeyEventArgs e)
     {
-        if (InputKeys.IsKey(e.Key, InputAction.Open) && Asking)
+        if (InputKeys.IsKey(e.Key, InputAction.Hold) && Asking)
         {
             _strip!.Release();
             e.Handled = true;

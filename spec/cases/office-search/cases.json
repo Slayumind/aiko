@@ -126,6 +126,6 @@
     [null, false, ["↑↓", "Enter", "Tab", "Esc"]],
     ["Cards", false, ["↑↓", "Enter", "Tab", "Esc"]],
     ["Archive", false, ["R", "Del", "Esc"]],
-    ["Archive", true, ["Enter", "Esc"]]
+    ["Archive", true, ["Space", "Esc"]]
   ]
 }

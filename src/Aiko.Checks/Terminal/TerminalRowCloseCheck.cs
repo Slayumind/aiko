@@ -6,14 +6,16 @@ using Aiko.Core;
 
 namespace Aiko.Checks;
 
-/// --try-row-close: a session closes only by a hold (D-557). A window off the screen holds the
-/// sessions of the snapshot. Ctrl+Shift+W turns the chosen row red; Enter let go early and the
-/// mouse let go early close nothing, Esc takes the question back, and Enter or the mouse on the red
-/// pair held for two seconds closes the session once. Nothing reaches other windows or the desktop.
+/// --try-row-close: a session closes only by a hold (D-557, D-589). A window off the screen holds
+/// the sessions of the snapshot. Ctrl+Shift+W turns the chosen row red; Space let go early and the
+/// mouse let go early close nothing, Esc takes the question back, and Space or the mouse on the red
+/// pair held for half a second closes the session once. Nothing reaches other windows or the desktop.
 [System.Runtime.Versioning.SupportedOSPlatform("windows10.0.17763")]
 static class TerminalRowCloseCheck
 {
-    private static readonly TimeSpan Held = TimeSpan.FromMilliseconds(2400);
+    private static readonly TimeSpan Held = TimeSpan.FromMilliseconds(900);
+
+    private static readonly TimeSpan Early = TimeSpan.FromMilliseconds(200);
 
     public static int Run(string reportPath)
     {
@@ -49,11 +51,11 @@ static class TerminalRowCloseCheck
             Check("Ctrl+Shift+W asks in the row of the chosen session", panel.ClosingForCheck == "a1" && closed.Count == 0);
             Check("the keys line answers the question in red", PairShown(panel, Strings.KeysClose) && PairShown(panel, Strings.KeysKeep));
 
-            Press(panel, Key.Enter, down: true);
-            await Task.Delay(700);
-            Press(panel, Key.Enter, down: false);
+            Press(panel, Key.Space, down: true);
+            await Task.Delay(Early);
+            Press(panel, Key.Space, down: false);
             await Task.Delay(200);
-            Check("Enter let go early closes nothing and empties the row", closed.Count == 0 && panel.HoldForCheck == 0 && panel.ClosingForCheck == "a1");
+            Check("Space let go early closes nothing and empties the row", closed.Count == 0 && panel.HoldForCheck == 0 && panel.ClosingForCheck == "a1");
 
             Press(panel, Key.Escape, down: true);
             await Task.Delay(200);
@@ -61,17 +63,17 @@ static class TerminalRowCloseCheck
 
             panel.AskClose();
             await Task.Delay(200);
-            Press(panel, Key.Enter, down: true);
+            Press(panel, Key.Space, down: true);
             await Task.Delay(Held);
-            Press(panel, Key.Enter, down: false);
+            Press(panel, Key.Space, down: false);
             await Task.Delay(200);
-            Check("Enter held for two seconds closes the session, once", closed is ["a1"]);
+            Check("Space held for half a second closes the session, once", closed is ["a1"]);
 
             panel.AskClose();
             await Task.Delay(200);
             var pair = Pair(panel, Strings.KeysClose)!;
             TerminalPanel.PressPairForCheck(pair, down: true);
-            await Task.Delay(700);
+            await Task.Delay(Early);
             TerminalPanel.PressPairForCheck(pair, down: false);
             await Task.Delay(200);
             Check("the mouse let go early on the red pair closes nothing", closed.Count == 1 && panel.HoldForCheck == 0 && panel.ClosingForCheck == "a1");

@@ -14,7 +14,7 @@ namespace Aiko.App;
 /// scrolls it. The page has no keys line of its own: the screen shows its pairs in the one keys
 /// line of the window (KeyActions) and hands it its keys (PressKey). ↑↓ go back to the screen,
 /// which selects the neighbour row (Stepped, D-585). Del puts the red strip at the
-/// top of the page (D-552); held Enter or the held red pair deletes, Esc takes the strip away. The
+/// top of the page (D-552); held Space or the held red pair deletes, Esc takes the strip away. The
 /// core says which pairs the line has (DocumentKeys); the page runs them.
 abstract class OfficeDocumentPage : Grid
 {
@@ -40,7 +40,7 @@ abstract class OfficeDocumentPage : Grid
         page.Children.Add(Body);
         Children.Add(page);
 
-        // A held Enter ends when it goes up anywhere on the screen.
+        // A held Space ends when it goes up anywhere on the screen.
         void Up(object sender, KeyEventArgs e) => ReleaseKey(e.Key);
         Loaded += (_, _) => Scene.PreviewKeyUp += Up;
         Unloaded += (_, _) => Scene.PreviewKeyUp -= Up;
@@ -129,10 +129,10 @@ abstract class OfficeDocumentPage : Grid
         return true;
     }
 
-    /// Enter went up: a hold that has not lasted its two seconds ends with nothing done.
+    /// Space went up: a hold that has not lasted its time ends with nothing done.
     public void ReleaseKey(Key key)
     {
-        if (InputKeys.IsKey(key, InputAction.Open))
+        if (InputKeys.IsKey(key, InputAction.Hold))
         {
             _strip?.Release();
         }

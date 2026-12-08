@@ -169,9 +169,7 @@ public class SeriesTests
         {
             var start = DateTimeOffset.UnixEpoch;
             var now = start;
-            // A row with seconds holds that long: one second closes a session (D-561).
-            var length = row.TryGetProperty("seconds", out var seconds) ? TimeSpan.FromSeconds(seconds.GetDouble()) : (TimeSpan?)null;
-            var hold = new HoldToConfirm(() => now, length);
+            var hold = new HoldToConfirm(() => now);
             foreach (var step in row.GetProperty("events").EnumerateArray())
             {
                 now = start + TimeSpan.FromSeconds(step[1].GetDouble());
@@ -219,7 +217,7 @@ public class SeriesTests
         Assert.StartsWith("done", closed.Verb, StringComparison.Ordinal);
         Assert.Equal(KeyTone.Danger, held.Tone);
         Assert.True(held.Holds);
-        Assert.StartsWith("Enter", held.Key, StringComparison.Ordinal);
+        Assert.StartsWith("Space", held.Key, StringComparison.Ordinal);
         Assert.Equal(KeyTone.Danger, KeyPairs.Delete.Tone);
         Assert.False(KeyPairs.Delete.Holds);
     }

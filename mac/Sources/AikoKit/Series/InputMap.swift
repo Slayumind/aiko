@@ -5,6 +5,8 @@ import Foundation
 /// A key may stand for two actions only on screens that never show both. The twin of InputMap.cs.
 public enum InputAction: String, CaseIterable, Sendable {
     case open
+    /// Held for half a second: the answer to a question that deletes or closes (D-589).
+    case hold
     case back
     case switchView
     case earlier
@@ -23,7 +25,6 @@ public enum InputAction: String, CaseIterable, Sendable {
     case today
     case comment
     case search
-    case newSession
     case closeSession
     case togglePanel
     case findInOutput
@@ -41,6 +42,8 @@ public enum InputAction: String, CaseIterable, Sendable {
     case previousSession
     case removeItem
     case openShell
+    /// Into a session, the one key of a session on every screen (D-589).
+    case toSession
     case newLine
     case complete
     case update
@@ -66,6 +69,7 @@ public enum InputMap {
     public static func key(_ action: InputAction) -> String {
         switch action {
         case .open: "Enter"
+        case .hold: "Space"
         case .back: "Esc"
         case .switchView: "Tab"
         case .earlier: "←"
@@ -84,7 +88,6 @@ public enum InputMap {
         case .today: "F"
         case .comment: "C"
         case .search: mod + "+Shift+K"
-        case .newSession: mod + "+Shift+T"
         case .closeSession: mod + "+Shift+W"
         case .togglePanel: mod + "+B"
         case .findInOutput: mod + "+Shift+F"
@@ -102,6 +105,7 @@ public enum InputMap {
         case .previousSession: mod + "+Shift+Tab"
         case .removeItem: mod + "+Del"
         case .openShell: mod + "+Enter"
+        case .toSession: mod + "+Enter"
         case .newLine: "Shift+Enter"
         case .complete: "Tab"
         case .update: "U"

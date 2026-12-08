@@ -519,24 +519,32 @@ sealed partial class OfficeDeckView : OfficeView
         }
     }
 
-    /// The actions of the keys line of a deck, by the input map (D-567). Ctrl+Shift+T, a new
-    /// session, is heard by the window itself.
+    /// The actions of the keys line of a deck, by the input map (D-567).
     private Action KeyRun(string key) => InputMap.ActionOf(key, Offered) switch
     {
-        InputAction.ToSession => () => EnterSession(),
+        InputAction.ToSession => () => SessionHere(),
         InputAction.New => StartAdding,
         InputAction.NewRelease => NewRelease,
         InputAction.Edit => Edit,
         InputAction.Back => Escape,
-        InputAction.NewSession => StartSession,
         _ => () => Scene.Go(new OfficePlace(OfficePage.Search)),
     };
 
     private static readonly InputAction[] Offered =
-        [InputAction.ToSession, InputAction.New, InputAction.NewRelease, InputAction.Edit, InputAction.Back, InputAction.NewSession, InputAction.Search];
+        [InputAction.ToSession, InputAction.New, InputAction.NewRelease, InputAction.Edit, InputAction.Back, InputAction.Search];
+
+    /// Ctrl+Enter (D-589): into the session of the selected card or release; with nothing of the
+    /// kind selected, a new empty session in the folder of the deck (D-565).
+    private void SessionHere()
+    {
+        if (!EnterSession())
+        {
+            StartSession();
+        }
+    }
 
     /// The card or release in the panel hears its keys first (D-579). Then Ctrl+Enter goes into the
-    /// session of the selected, N types a new card, R opens a new release of the deck in the panel,
+    /// session of the selected or starts one of the deck, N types a new card, R opens a new release of the deck in the panel,
     /// E edits the deck, Esc clears the selection or goes back to the register.
     private void OnKey(object sender, KeyEventArgs e)
     {
@@ -553,7 +561,8 @@ sealed partial class OfficeDeckView : OfficeView
 
         if (InputKeys.Is(e, InputAction.ToSession))
         {
-            e.Handled = EnterSession();
+            SessionHere();
+            e.Handled = true;
             return;
         }
 

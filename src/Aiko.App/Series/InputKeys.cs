@@ -27,11 +27,12 @@ static class InputKeys
     /// The step of the key of «step» along a row: left −1, right +1 (D-588).
     public static int Turn(Key key) => key == Key.Left ? -1 : 1;
 
-    /// The name of a key in the table of the window keys (TerminalKeys): Comma, Plus, Minus, a digit
-    /// or a letter.
+    /// The name of a key in the table of the window keys (TerminalKeys): Comma, Plus, Minus, Enter, a
+    /// digit or a letter.
     public static string WindowName(Key key) => key switch
     {
         Key.OemComma => "Comma",
+        Key.Enter => "Enter",
         Key.OemPlus or Key.Add => "Plus",
         Key.OemMinus or Key.Subtract => "Minus",
         >= Key.D0 and <= Key.D9 => ((char)('0' + (key - Key.D0))).ToString(),

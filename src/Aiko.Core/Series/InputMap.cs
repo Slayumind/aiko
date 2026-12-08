@@ -6,8 +6,11 @@ namespace Aiko.Core.Series;
 /// release on a deck and for bringing a card back in the search.
 public enum InputAction
 {
-    /// Open what is selected, or answer a question held for two seconds.
+    /// Open what is selected.
     Open,
+
+    /// Held for half a second: the answer to a question that deletes or closes (D-589).
+    Hold,
 
     /// Clear the selection, go back a screen, close a window, keep a session, cancel a question.
     Back,
@@ -51,9 +54,8 @@ public enum InputAction
     Comment,
     Search,
 
-    /// The window: a new session, close a session, fold the side panel,
-    /// find in the output of a command line, dictate, the editor, ask a command line.
-    NewSession,
+    /// The window: close a session, fold the side panel, find in the output of a command line,
+    /// dictate, the editor, ask a command line.
     CloseSession,
     TogglePanel,
     FindInOutput,
@@ -77,8 +79,10 @@ public enum InputAction
     /// Start a command line where Enter starts Claude Code.
     OpenShell,
 
-    /// Go into the session of the selected card or release: the open one, or a new one when none
-    /// runs. The palette, where Ctrl+Enter starts a command line, is never on the same screen.
+    /// Into a session, the one key of a session on every screen (D-589): the session of the
+    /// selected card or release, the open one or a new one; a new session in the folder of a deck
+    /// with nothing selected on it; a new session from the list of sessions. The palette, where
+    /// Ctrl+Enter starts a command line, is never on the same screen.
     ToSession,
 
     /// A new line in a text: Shift+Enter.
@@ -112,6 +116,7 @@ public static partial class InputMap
     public static string Key(InputAction action) => action switch
     {
         InputAction.Open => "Enter",
+        InputAction.Hold => "Space",
         InputAction.Back => "Esc",
         InputAction.SwitchView => "Tab",
         InputAction.Earlier => "←",
@@ -130,7 +135,6 @@ public static partial class InputMap
         InputAction.Step => "Shift+←→",
         InputAction.Comment => "C",
         InputAction.Search => Mod + "+Shift+K",
-        InputAction.NewSession => Mod + "+Shift+T",
         InputAction.CloseSession => Mod + "+Shift+W",
         InputAction.TogglePanel => Mod + "+B",
         InputAction.FindInOutput => Mod + "+Shift+F",

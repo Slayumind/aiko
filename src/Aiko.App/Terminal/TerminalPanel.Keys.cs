@@ -1,26 +1,19 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using Aiko.Core;
 using Aiko.Core.Terminal;
 
 namespace Aiko.App;
 
-/// The keys line at the bottom of the sessions and the keys of the input under the terminal
-/// (D-557, D-558). Which pairs stand where is the core's (SessionKeys); a pair does what its key
-/// does. The actions of the list are done here, the others go to the host.
+/// The one keys line at the bottom of the sessions, with the keys of the input at its end (D-557,
+/// D-589). Which pairs stand where is the core's (SessionKeys); a pair does what its key does. The
+/// actions of the list are done here, the others go to the host.
 sealed partial class TerminalPanel
 {
     /// The keys line of the sessions, along the bottom of the window under the list and the terminal.
-    /// While a row asks «close?» it has the keys, so Enter and Esc come to the window.
+    /// While a row asks «close?» it has the keys, so Space and Esc come to the window.
     private readonly KeysLine _sessionKeys = new() { Focusable = true, FocusVisualStyle = null };
-
-    /// The keys of the input, quiet at the right under the terminal: they act on what is written.
-    private readonly StackPanel _inputKeys = new()
-    {
-        Orientation = Orientation.Horizontal,
-        HorizontalAlignment = HorizontalAlignment.Right,
-        Margin = new Thickness(20, 6, 20, 10),
-    };
 
     /// A pair of the keys line whose action is the host's: fold the list, a new session, the
     /// search, and the keys of the input.
@@ -36,6 +29,9 @@ sealed partial class TerminalPanel
         _sessionKeys.LostKeyboardFocus += (_, _) => QuestionLostKeys();
     }
 
+    /// The keys line is drawn again only when its pairs change (DrawGate).
+    private readonly DrawGate _keysGate = new();
+
     /// The pairs of the keys line for what the list is busy with now.
     private void ShowKeys(TerminalView view)
     {
@@ -43,7 +39,15 @@ sealed partial class TerminalPanel
             : _renaming is not null ? ListMode.Renaming
             : ListMode.Browse;
         var hasSession = view.SessionId is not null && view.Main == MainView.Terminal;
-        _sessionKeys.Show([.. SessionKeys.For(mode, hasSession, view.ListFolded).Select(KeyActionOf)]);
+
+        // The keys of the input stand while the program of the session takes text.
+        var input = hasSession && !view.Stopped ? view.Shell ? SessionKind.Shell : SessionKind.Claude : (SessionKind?)null;
+        if (!_keysGate.Changed(mode, hasSession, view.ListFolded, input, Strings.Language))
+        {
+            return;
+        }
+
+        _sessionKeys.Show([.. SessionKeys.For(mode, hasSession, view.ListFolded, input).Select(KeyActionOf)]);
     }
 
     private KeyAction KeyActionOf(SessionKey key) => key.Action switch
@@ -57,30 +61,6 @@ sealed partial class TerminalPanel
         SessionKeyAction.Keep => new KeyAction(key.Pair, () => DropQuestion(focusBack: true)),
         _ => new KeyAction(key.Pair, () => KeyAsked?.Invoke(key.Action)),
     };
-
-    /// The keys of the input of the chosen session: voice and the editor for Claude Code, a
-    /// command and the search in the output for a command line.
-    private readonly DrawGate _inputKeysGate = new();
-
-    private void ShowInputKeys(SessionKind kind)
-    {
-        if (!_inputKeysGate.Changed(kind))
-        {
-            return;
-        }
-
-        _inputKeys.Children.Clear();
-        foreach (var key in SessionKeys.Input(kind))
-        {
-            var pair = KeysLine.Pair(KeyActionOf(key));
-            if (_inputKeys.Children.Count > 0)
-            {
-                pair.Margin = new Thickness(KeysLine.PairGap, 0, 0, 0);
-            }
-
-            _inputKeys.Children.Add(pair);
-        }
-    }
 
     /// For the snapshot: the keys line as it is drawn now, to find a pair in it.
     internal FrameworkElement KeysLineForCheck => _sessionKeys;

@@ -2647,8 +2647,8 @@
   [
     "TerminalNewSessionKey",
     [
-      "{key:newSession}",
-      "{key:newSession}"
+      "{key:toSession}",
+      "{key:toSession}"
     ]
   ],
   [
@@ -6038,8 +6038,8 @@
   [
     "TerminalEmptyBody",
     [
-      "New: {key:newSession}, or point at a folder and press \"+\". Closed ones: search, {key:search}.",
-      "Новая — {key:newSession}, или наведи на папку и нажми «+». Закрытые — в поиске, {key:search}."
+      "New: {key:toSession}, or point at a folder and press \"+\". Closed ones: search, {key:search}.",
+      "Новая — {key:toSession}, или наведи на папку и нажми «+». Закрытые — в поиске, {key:search}."
     ]
   ],
   [

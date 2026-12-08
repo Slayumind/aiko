@@ -45,15 +45,16 @@ public struct SessionKey: Sendable, Equatable {
     }
 }
 
-/// The pairs of the keys line at the bottom of the sessions and of the input under the terminal
-/// (D-557, D-558). The twin of SessionKeys.cs: the keys are named with Cmd, where Windows names
-/// Ctrl. Rows: spec/cases/terminal-window, "keys" and "inputKeys".
+/// The pairs of the one keys line at the bottom of the sessions (D-557, D-589): the keys of the
+/// list, then the keys of the input of the chosen session. The twin of SessionKeys.cs: the keys are
+/// named with Cmd, where Windows names Ctrl. Rows: spec/cases/terminal-window, "keys".
 public enum SessionKeys {
 
     /// The keys line at the bottom of the window. hasSession: the environment has a chosen
     /// session; without one only a new session and the search are left. folded: the list is
-    /// folded away, so Cmd+B unfolds it.
-    public static func of(_ mode: ListMode, hasSession: Bool, folded: Bool) -> [SessionKey] {
+    /// folded away, so Cmd+B unfolds it. input: the kind of the chosen session while its program
+    /// takes text, whose keys stand at the end of the line; nil when nothing takes text.
+    public static func of(_ mode: ListMode, hasSession: Bool, folded: Bool, input: SessionKind? = nil) -> [SessionKey] {
         switch mode {
         case .closing:
             return [
@@ -74,14 +75,13 @@ public enum SessionKeys {
                 SessionKey(.rename, KeyPair(InputMap.key(.rename), Strings.keysRename)),
                 SessionKey(.close, KeyPair(InputMap.key(.closeSession), Strings.keysClose, tone: .danger)),
                 findPair,
-            ]
+            ] + (input.map(Self.input) ?? [])
         }
     }
 
-    /// The keys of the input under the terminal: they act on what is written (D-558). Claude Code
-    /// takes voice and the editor; a command line asks Claude Code for a command with "#" and finds
-    /// in its output.
-    public static func input(_ kind: SessionKind) -> [SessionKey] {
+    /// The keys of the input: they act on what is written (D-558). Claude Code takes voice and the
+    /// editor; a command line asks Claude Code for a command with "#" and finds in its output.
+    private static func input(_ kind: SessionKind) -> [SessionKey] {
         kind == .shell
             ? [
                 SessionKey(.askCommand, KeyPair(InputMap.key(.askCommand), Strings.keysAskCommand)),
@@ -93,10 +93,8 @@ public enum SessionKeys {
             ]
     }
 
-    /// The key of a new session on every screen: the list of sessions and a deck (D-565).
-    public static let newKey = InputMap.key(.newSession)
-
-    private static var newPair: SessionKey { SessionKey(.new, KeyPair(newKey, Strings.keysNew)) }
+    /// A new session: the key of «to session» on every screen (D-565, D-589).
+    private static var newPair: SessionKey { SessionKey(.new, KeyPair(InputMap.key(.toSession), Strings.keysNew)) }
 
     private static var findPair: SessionKey { SessionKey(.find, KeyPairs.search) }
 }

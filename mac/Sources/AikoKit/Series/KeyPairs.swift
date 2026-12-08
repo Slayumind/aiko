@@ -40,15 +40,21 @@ public enum KeyPairs {
     /// "Del delete": red always, it only opens the question.
     public static var delete: KeyPair { KeyPair(InputMap.key(.delete), Strings.keysDelete, tone: .danger) }
 
-    /// "Enter 2s delete forever": the answer to the red strip, held for two seconds.
-    public static var holdToDelete: KeyPair { held(InputMap.key(.open), Strings.keysDeleteForever) }
+    /// "Space 0.5s delete forever": the answer to the red strip, held.
+    public static var holdToDelete: KeyPair { held(Strings.keysDeleteForever) }
 
-    /// "Enter 1s close": the answer to "close?" on a session row, held for one second (D-561).
-    public static var holdToClose: KeyPair { held(InputMap.key(.open), Strings.keysClose, length: HoldToConfirm.closeLength) }
+    /// "Space 0.5s close": the answer to "close?" on a session row, held (D-561).
+    public static var holdToClose: KeyPair { held(Strings.keysClose) }
 
-    /// A red pair that confirms only while held: "Enter 2s delete", two seconds unless told.
-    public static func held(_ key: String, _ verb: String, length: TimeInterval? = nil) -> KeyPair {
-        KeyPair(Strings.format(Strings.keysHold, key, Int(length ?? HoldToConfirm.length)), verb, tone: .danger, holds: true)
+    /// A red pair that confirms only while Space is held: "Space 0.5s delete". The seconds are
+    /// written in the way of the language, 0,5 in Russian.
+    public static func held(_ verb: String) -> KeyPair {
+        KeyPair(Strings.format(Strings.keysHold, InputMap.key(.hold), seconds(HoldToConfirm.length)), verb, tone: .danger, holds: true)
+    }
+
+    private static func seconds(_ length: TimeInterval) -> String {
+        let whole = length.rounded() == length ? String(Int(length)) : String(format: "%.1f", locale: Locale(identifier: "en_US_POSIX"), length)
+        return Strings.language == .russian ? whole.replacingOccurrences(of: ".", with: ",") : whole
     }
 
     /// A pair that is not open yet says how much is left: "D done · 4 more".

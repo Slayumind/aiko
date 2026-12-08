@@ -21,7 +21,8 @@ sealed partial class TerminalHost
             SettingsOpen,
             _model.Session(_sessions)?.Kind == SessionKind.Claude,
             inTerminal,
-            inTerminal && selected is not null);
+            inTerminal && selected is not null,
+            _officeScene is not null);
 
         switch (TerminalKeys.For(name, shift, state))
         {
@@ -62,13 +63,8 @@ sealed partial class TerminalHost
             case TerminalKeyAction.ZoomReset:
                 Zoom(_ => WindowZoom.Default);
                 return true;
-            case TerminalKeyAction.NewSessionQuickly:
-                // On a deck the folder is known: the session starts there at once (D-565).
-                if (_officeScene?.StartDeckSessionHere() != true)
-                {
-                    PickFolderQuickly();
-                }
-
+            case TerminalKeyAction.NewSession:
+                PickFolderQuickly();
                 return true;
             case TerminalKeyAction.Palette:
                 // One key for the search (D-574): in the Office it looks through everything, from

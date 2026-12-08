@@ -1129,12 +1129,8 @@ struct SharedCaseTests {
         for row in cases["keys"]?.arrayValue ?? [] {
             let mode = ListMode.allCases.first { $0.rawValue.lowercased() == row["mode"]?.stringValue?.lowercased() } ?? .browse
             let keys = SessionKeys.of(
-                mode, hasSession: row["hasSession"]?.boolValue ?? false, folded: row["folded"]?.boolValue ?? false)
-            #expect(pairs(keys) == row["pairs"], "\(row.toJsonString(escaping: .relaxed))")
-        }
-
-        for row in cases["inputKeys"]?.arrayValue ?? [] {
-            let keys = SessionKeys.input(row["kind"]?.stringValue == "shell" ? .shell : .claude)
+                mode, hasSession: row["hasSession"]?.boolValue ?? false, folded: row["folded"]?.boolValue ?? false,
+                input: row["input"]?.stringValue.map { $0 == "shell" ? SessionKind.shell : .claude })
             #expect(pairs(keys) == row["pairs"], "\(row.toJsonString(escaping: .relaxed))")
         }
     }
