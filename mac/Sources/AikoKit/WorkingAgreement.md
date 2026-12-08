@@ -100,4 +100,4 @@ Product code waits until the look is approved. A smaller task: questions, scope,
 - docs-hygiene: where each fact lives in the project documents, state, decisions, ceilings.
 - git-flow: commits, branches, versions, changelog, tags, worktrees.
 - research: collecting and checking facts, sources, own data.
-- office: decks, cards, releases, focus for the day.
+- office: decks, cards, releases, and the row of Today, Tomorrow, This week and Later.
