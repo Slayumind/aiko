@@ -46,6 +46,9 @@ static class TerminalRowCloseCheck
             window.Show();
             await Task.Delay(500);
 
+            // No panel at the right of the terminal until a card is asked for (D-590).
+            Check("the terminal has nothing at its right without a card", !Tree.Walk(panel).OfType<StageSplit>().Any(split => split.SideShownForCheck));
+
             panel.AskClose();
             await Task.Delay(200);
             Check("Ctrl+Shift+W asks in the row of the chosen session", panel.ClosingForCheck == "a1" && closed.Count == 0);

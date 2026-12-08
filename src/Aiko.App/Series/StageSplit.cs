@@ -31,7 +31,9 @@ sealed class StageSplit : Grid
         HorizontalAlignment = HorizontalAlignment.Left,
     };
 
-    private readonly Grid _side = new();
+    /// The panel and its line. A split starts without a panel, so nothing stands at the right until
+    /// one is given: the session screen gives it only on a click (D-590).
+    private readonly Grid _side = new() { Visibility = Visibility.Collapsed };
     private readonly SlidingWidth _slide;
     private readonly PaneDivider _divider;
     private readonly Crossfade _stageFade;
@@ -121,6 +123,9 @@ sealed class StageSplit : Grid
         // The screen draws the selection at once, in this call; whatever comes later is a redraw.
         Dispatcher.BeginInvoke(() => _fadeNext = false, System.Windows.Threading.DispatcherPriority.Background);
     }
+
+    /// For the checks: whether anything stands at the right, the panel or its line.
+    internal bool SideShownForCheck => _side.Visibility == Visibility.Visible;
 
     /// The scroll of the panel, for a screen that keeps its place when the panel is drawn again.
     public ScrollViewer PanelScroll => _panel;
