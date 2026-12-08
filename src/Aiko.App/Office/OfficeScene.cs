@@ -229,7 +229,7 @@ sealed record OfficeWork(OfficeStore Store, WorkKind Kind, int Number);
 /// environment, in the order of the settings, each with its own files. The way back is the tab of an
 /// environment or Esc. Over every screen stands one line when the files are in trouble
 /// (OfficeStore.Trouble): the screens do not each say it.
-sealed class OfficeScene : Border
+sealed class OfficeScene : Border, IDocumentHost
 {
     private readonly Stack<OfficePlace> _back = new();
     private readonly DockPanel _frame = new();

@@ -867,6 +867,9 @@ sealed partial class TerminalHost
             return;
         }
 
+        // The page at the right of the terminal belongs to its session only (D-590).
+        KeepWork(refresh: false);
+
         // The open session in a window in focus is seen: a turn that ends there is no news.
         if (TerminalPulse.Sees(_window.InView, _window.IsActive) && _model.Session(_sessions) is { } open)
         {

@@ -1,7 +1,8 @@
 import Foundation
 
 /// A side panel of the window whose width the person sets: the list of sessions on the left, and
-/// the panel on the right of each screen of the Office (D-560). The twin of Pane in PaneWidths.cs;
+/// the panel on the right of each screen of the Office (D-560), and the card or release of a
+/// session at the right of its terminal (D-590). The twin of Pane in PaneWidths.cs;
 /// the raw value is its key in terminal.json.
 public enum Pane: String, CaseIterable, Sendable {
     case sessions
@@ -10,6 +11,7 @@ public enum Pane: String, CaseIterable, Sendable {
     case deck
     case dashboard
     case search
+    case work
 }
 
 /// Where a drag of the line of a panel ends: the panel folds away, or stands at this width.

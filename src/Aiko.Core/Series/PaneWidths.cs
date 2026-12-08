@@ -3,7 +3,8 @@ using System.Globalization;
 namespace Aiko.Core.Series;
 
 /// A side panel of the window whose width the person sets: the list of sessions on the left, and
-/// the panel on the right of each screen of the Office (D-560).
+/// the panel on the right of each screen of the Office (D-560), and the card or release of a
+/// session at the right of its terminal (D-590).
 public enum Pane
 {
     Sessions,
@@ -12,6 +13,7 @@ public enum Pane
     Deck,
     Dashboard,
     Search,
+    Work,
 }
 
 /// Where a drag of the line of a panel ends: the panel folds away, or stands at this width.

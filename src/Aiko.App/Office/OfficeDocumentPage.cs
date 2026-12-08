@@ -30,7 +30,7 @@ abstract class OfficeDocumentPage : Grid
     private HoldStrip? _strip;
     private DispatcherTimer? _moment;
 
-    protected OfficeDocumentPage(OfficeScene scene, Action close)
+    protected OfficeDocumentPage(IDocumentHost scene, Action close)
     {
         Scene = scene;
         CloseWindow = close;
@@ -49,7 +49,7 @@ abstract class OfficeDocumentPage : Grid
     /// Esc with no question open: the screen clears the selection.
     public void Close() => CloseWindow();
 
-    protected OfficeScene Scene { get; }
+    protected IDocumentHost Scene { get; }
 
     /// The page has nothing to show any more, or Esc closed it: the screen clears the selection.
     protected Action CloseWindow { get; }

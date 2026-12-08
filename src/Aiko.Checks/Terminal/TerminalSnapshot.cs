@@ -29,6 +29,14 @@ static class TerminalSnapshot
             return;
         }
 
+        // work:<card or r+release> <office folder>: the window with that card or release in the
+        // panel at the right of the terminal (D-590).
+        if (part?.StartsWith("work:", StringComparison.Ordinal) == true && rest.Length > 0)
+        {
+            Snapshot.Write(Work(part["work:".Length..], rest[0]), path);
+            return;
+        }
+
         if (part == "loader")
         {
             Snapshot.Write(new System.Windows.Controls.Border
@@ -70,6 +78,19 @@ static class TerminalSnapshot
 
     /// The window of the snapshot with its made up sessions, not yet drawn. The idle check shows the
     /// same one on the screen.
+    /// The window of the snapshot with a card, or with a release given as r12, in the panel of
+    /// the work. Its links lead nowhere: a picture has nowhere to go.
+    private static TerminalPanel Work(string what, string folder)
+    {
+        var panel = Window(null);
+        var store = new OfficeStore(new AikoEnvironment("Aiko", ["snapshot-aiko"]) { OfficeFolder = folder }, System.Windows.Threading.Dispatcher.CurrentDispatcher);
+        var work = new SessionWork(store, panel.WorkHolder, _ => null, panel.ShowWork, _ => { }, _ => { }, (_, _, _) => { });
+        var release = what.StartsWith('r');
+        var number = int.Parse(release ? what[1..] : what, System.Globalization.CultureInfo.InvariantCulture);
+        panel.ShowWork(work.Page(release ? Aiko.Core.Office.WorkKind.Release : Aiko.Core.Office.WorkKind.Card, number, () => { }));
+        return panel;
+    }
+
     public static TerminalPanel Window(string? part)
     {
         var width = part?.EndsWith("w480", StringComparison.Ordinal) == true ? 480

@@ -52,7 +52,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
     private string? _refusal;
     private Popup? _list;
 
-    public OfficeReleasePage(OfficeScene scene, OfficeStore store, int? number, string? deck, Action close)
+    public OfficeReleasePage(IDocumentHost scene, OfficeStore store, int? number, string? deck, Action close)
         : base(scene, close)
     {
         _store = store;

@@ -1,5 +1,5 @@
 {
-  "comment": "The width of a side panel (D-560): the list of sessions and the panel on the right of each screen of the Office. defaults: the width of each panel before any drag and its key in terminal.json. shown: [pane, saved width or null, window width, width shown]: kept between min and maxShare of the window, a window too narrow for both still gives min. dropped: [width the line was dragged to, window width, folded, width]: under foldBelow the panel folds away. toggle: [keys of a line, folded, keys after]: the pair Ctrl+B (Cmd+B on the Mac) stands just before / search, or at the end of a line without it; its verb is Fold, or Unfold while the panel is folded. file: what terminal.json keeps under panes: widths in whole units, only the panels this version knows, nothing at or under zero.",
+  "comment": "The width of a side panel (D-560): the list of sessions, the panel on the right of each screen of the Office, and the card or release of a session at the right of its terminal (D-590). defaults: the width of each panel before any drag and its key in terminal.json. shown: [pane, saved width or null, window width, width shown]: kept between min and maxShare of the window, a window too narrow for both still gives min. dropped: [width the line was dragged to, window width, folded, width]: under foldBelow the panel folds away. toggle: [keys of a line, folded, keys after]: the pair Ctrl+B (Cmd+B on the Mac) stands just before / search, or at the end of a line without it; its verb is Fold, or Unfold while the panel is folded. file: what terminal.json keeps under panes: widths in whole units, only the panels this version knows, nothing at or under zero.",
   "min": 200,
   "maxShare": 0.45,
   "foldBelow": 120,
@@ -9,7 +9,7 @@
     ["Decks", "decks", 280],
     ["Deck", "deck", 280],
     ["Dashboard", "dashboard", 280],
-    ["Search", "search", 280]
+    ["Search", "search", 280], ["Work", "work", 280]
   ],
   "shown": [
     ["Dashboard", null, 1400, 280],

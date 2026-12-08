@@ -216,8 +216,9 @@ sealed partial class TerminalPanel : UserControl
         listSide.Children.Add(new Rule { Orientation = Orientation.Vertical, HorizontalAlignment = HorizontalAlignment.Right });
         _columns.Children.Add(listSide);
         listSide.Children.Add(_listDivider);
-        Grid.SetColumn(_main, 1);
-        _columns.Children.Add(_main);
+        var work = WorkSplit(_main);
+        Grid.SetColumn(work, 1);
+        _columns.Children.Add(work);
         DockPanel.SetDock(_sessionKeys, Dock.Bottom);
         _body.Children.Add(_sessionKeys);
         _body.Children.Add(_columns);

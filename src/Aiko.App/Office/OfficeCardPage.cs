@@ -46,7 +46,7 @@ sealed class OfficeCardPage : OfficeDocumentPage
     /// The list of releases while it is open.
     private System.Windows.Controls.Primitives.Popup? _list;
 
-    public OfficeCardPage(OfficeScene scene, OfficeStore store, int number, Action close)
+    public OfficeCardPage(IDocumentHost scene, OfficeStore store, int number, Action close)
         : base(scene, close)
     {
         Store = store;
