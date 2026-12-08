@@ -46,6 +46,14 @@ public static class BoardStep
         return Neighbor(cards, current, step) is { } next ? DeckPick.OfCard(next.Card.Number) : pick;
     }
 
+    /// A deck by months (D-595): its releases, a column from the top down, then the next column.
+    public static DeckPick? Months(IReadOnlyList<DeckMonthColumn> columns, DeckPick? pick, int step)
+    {
+        var rows = columns.SelectMany(column => column.Rows).ToList();
+        var current = pick is { Kind: DeckPickKind.Release } chosen ? rows.FirstOrDefault(row => row.Release.Number == chosen.Number) : null;
+        return Neighbor(rows, current, step) is { } next ? DeckPick.OfRelease(next.Release.Number) : pick;
+    }
+
     /// The dashboard: its cards and releases, day by day.
     public static DashPick? Dash(DashBoard board, DashPick? pick, int step)
     {

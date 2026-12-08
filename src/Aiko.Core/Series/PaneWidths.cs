@@ -51,15 +51,10 @@ public static class PaneWidths
     public static PaneDrop Dropped(double width, double window) =>
         width < FoldBelow ? new PaneDrop(true, 0) : new PaneDrop(false, Clamp(width, window));
 
-    /// The keys line of a screen with a panel: "Ctrl+B collapse", or "Ctrl+B expand" while the panel
-    /// is folded, just before "Ctrl+Shift+K search", or at the end of a line without it.
-    public static IReadOnlyList<KeyPair> WithToggle(IReadOnlyList<KeyPair> keys, bool folded)
-    {
-        var toggle = new KeyPair(InputMap.Key(InputAction.TogglePanel), folded ? Strings.KeysUnfold : Strings.KeysFold);
-        var search = keys.ToList().FindIndex(pair => pair.Key == KeyPairs.Search.Key);
-        var at = search < 0 ? keys.Count : search;
-        return [.. keys.Take(at), toggle, .. keys.Skip(at)];
-    }
+    /// The keys line of a screen of the window with the pair of the left column first (D-595):
+    /// "Ctrl+B collapse", or "Ctrl+B expand" while the column is folded.
+    public static IReadOnlyList<KeyPair> WithToggle(IReadOnlyList<KeyPair> keys, bool folded) =>
+        [new KeyPair(InputMap.Key(InputAction.TogglePanel), folded ? Strings.KeysUnfold : Strings.KeysFold), .. keys];
 
     private static double Clamp(double width, double window)
     {

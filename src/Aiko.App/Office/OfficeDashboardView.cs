@@ -14,8 +14,9 @@ namespace Aiko.App;
 /// «90 дней» a column per month with a division per release shipped that month. The biggest deck
 /// stands at the bottom of every column, in one order for the whole window. The window rolls: ← a
 /// day or a month back, → forward up to today. A click selects a day, a division or a deck; the rest
-/// fades to BarTrack and the panel at the right shows the selected (DashSelection). Without a
-/// selection the panel is the summary: today, the limits, the decks and the sessions that wait.
+/// fades to BarTrack and the panel at the right shows the selected (DashSelection); without a
+/// selection there is no panel (D-595). «сделано · расход» in the head, V, turns it to Spend: the
+/// spend of the agents in tokens, its cuts in the panel.
 sealed class OfficeDashboardView : OfficeView
 {
     /// The room between two columns, the page edge of the stage, and the tallest column.
@@ -30,25 +31,24 @@ sealed class OfficeDashboardView : OfficeView
 
     private readonly Grid _root = new() { Background = Tokens.Brush("Background") };
     private readonly StageSplit _split;
-    private readonly KeysLine _keys = new();
     private readonly PlanLook _look;
 
     private DashScale _scale = TryScale;
+    private bool _spend = TrySpend;
+
+    /// The bars of the columns as drawn last: the column of decks lights a deck in them.
+    private readonly List<FlatBar> _bars = [];
     private int _back = TryBack;
     private DashPick? _pick;
     private DashBoard _board = null!;
-    private IReadOnlyList<LiveSession> _sessions = [];
-    private IReadOnlyList<WaitingRow> _waiting = [];
 
     public OfficeDashboardView(OfficeScene scene)
         : base(scene)
     {
         _split = new StageSplit(Pane.Dashboard, scene.Panes);
-        _split.FoldChanged += Refresh;
+        _split.Dismissed += ClearSelection;
         _look = new PlanLook(Scene.Stores);
         var screen = new DockPanel { LastChildFill = true };
-        DockPanel.SetDock(_keys, Dock.Bottom);
-        screen.Children.Add(_keys);
         screen.Children.Add(_split);
         _root.Children.Add(screen);
         _root.Loaded += (_, _) => Scene.PreviewKeyDown += OnKey;
@@ -64,7 +64,28 @@ sealed class OfficeDashboardView : OfficeView
 
     internal static string? TryPick { get; set; }
 
+    internal static bool TrySpend { get; set; }
+
     public override FrameworkElement Root => _root;
+
+    public override OfficeLens? Lens => _spend ? OfficeLens.Spend : OfficeLens.Dashboard;
+
+    /// Done in the window of each deck, or its share of the spend (D-595). Aiko keeps no journal
+    /// of spend yet (AIKO-602), so Spend weighs nothing.
+    public override IReadOnlyDictionary<DeckId, string>? Weights =>
+        _spend ? DeckWeights.OfSpend(new Dictionary<DeckId, double>()) : DeckWeights.OfDashboard(_board);
+
+    public override void Light(DeckId? deck)
+    {
+        _lit = deck;
+        foreach (var bar in _bars)
+        {
+            bar.Spot(deck?.Code);
+        }
+    }
+
+    /// The deck under the pointer in the column: a redraw keeps its light.
+    private DeckId? _lit;
 
     public override StageSplit Split => _split;
 
@@ -76,29 +97,19 @@ sealed class OfficeDashboardView : OfficeView
     private IReadOnlyList<DashOffice> Offices =>
         [.. Scene.Stores.Select(store => new DashOffice(store.Environment.Name, store.Office, store.Archive))];
 
-    public override void Refresh()
-    {
-        _sessions = Scene.Live.Sessions();
-        Draw();
-    }
-
-    /// The sessions of the window changed: the panel is drawn again only when who waits changed.
-    public void SessionsChanged()
-    {
-        var sessions = Scene.Live.Sessions();
-        if (!sessions.SequenceEqual(_sessions))
-        {
-            _sessions = sessions;
-            Draw();
-        }
-    }
+    public override void Refresh() => Draw();
 
     private void Draw()
     {
         var now = OfficeStore.Now;
         var offices = Offices;
         _board = OfficeDashboard.Board(offices, _scale, _back, now);
-        _waiting = DashWaiting.Rows(_sessions, now.ToUnixTimeMilliseconds());
+        _bars.Clear();
+        if (_spend)
+        {
+            DrawSpend(now);
+            return;
+        }
 
         var stage = new DockPanel { Background = Brushes.Transparent, LastChildFill = true, Margin = new Thickness(Edge, 18, Edge, 16) };
         var head = Head();
@@ -117,9 +128,10 @@ sealed class OfficeDashboardView : OfficeView
         };
         _split.Stage = ground;
 
-        var limits = Scene.Stores.Select(store => DashWaiting.Limit(store.Environment.Name, Scene.Live.Limits(store.Environment.Name), now)).ToList();
-        var panel = new DashPanel(_look, offices, Select, OpenWaiting);
-        _split.Panel = PanelPage() ?? panel.Show(_board, _pick, OfficeDashboard.Today(offices, _scale, now), limits, _waiting, now);
+        // The panel comes with a selection only (D-595): a day or a deck as its list, a card or a
+        // release as itself.
+        var panel = new DashPanel(_look, offices, Select);
+        _split.Panel = PanelPage() ?? (_pick is null ? null : panel.Show(_board, _pick));
         DrawKeys();
     }
 
@@ -132,6 +144,7 @@ sealed class OfficeDashboardView : OfficeView
         scale.Picked += index => Rescale((DashScale)index);
         DockPanel.SetDock(scale, Dock.Right);
         line.Children.Add(scale);
+        line.Children.Add(ViewChoice());
 
         var count = _board.Count;
         var (title, words) = _scale == DashScale.Week
@@ -146,6 +159,61 @@ sealed class OfficeDashboardView : OfficeView
         line.Children.Add(text);
         return line;
     }
+
+    /// «[сделано] расход» left of the scale (D-595): V turns it.
+    private BracketChoice ViewChoice()
+    {
+        var view = new BracketChoice([Strings.DashViewDone, Strings.DashViewSpend], _spend ? 1 : 0) { Margin = new Thickness(0, 0, 28, 0) };
+        view.Picked += index => Turn(index == 1);
+        DockPanel.SetDock(view, Dock.Right);
+        return view;
+    }
+
+    /// Done work or spend: the selection and the window of the other view do not come along.
+    private void Turn(bool spend)
+    {
+        if (spend == _spend)
+        {
+            return;
+        }
+
+        _spend = spend;
+        _pick = null;
+        _split.FadeNext();
+        Draw();
+        Scene.ShowLegend();
+    }
+
+    /// Spend (D-595, AIKO-602): the head with the same two choices, and the tokens of the agents by
+    /// day. Aiko keeps no journal of spend yet, so the picture says so and the panel has the limits
+    /// of the environments, the one spend Aiko knows.
+    private void DrawSpend(DateTimeOffset now)
+    {
+        var stage = new DockPanel { Background = Brushes.Transparent, LastChildFill = true, Margin = new Thickness(Edge, 18, Edge, 16) };
+        var head = new DockPanel { VerticalAlignment = VerticalAlignment.Top };
+        var window = new BracketChoice([Strings.DashScaleWeek, Strings.DashSpendScaleMonth], (int)_scale);
+        window.Picked += index => Rescale((DashScale)index);
+        DockPanel.SetDock(window, Dock.Right);
+        head.Children.Add(window);
+        head.Children.Add(ViewChoice());
+        head.Children.Add(Widgets.Text(SpendTitle, "TextBody", "Ink", FontWeights.Medium));
+        DockPanel.SetDock(head, Dock.Top);
+        stage.Children.Add(head);
+        var empty = PlanLook.Body(Strings.DashSpendEmpty, "QuietText");
+        empty.TextWrapping = TextWrapping.Wrap;
+        empty.MaxWidth = 420;
+        empty.Margin = new Thickness(0, 24, 0, 0);
+        empty.VerticalAlignment = VerticalAlignment.Top;
+        empty.HorizontalAlignment = HorizontalAlignment.Left;
+        stage.Children.Add(empty);
+        _split.Stage = stage;
+
+        var limits = Scene.Stores.Select(store => DashWaiting.Limit(store.Environment.Name, Scene.Live.Limits(store.Environment.Name), now)).ToList();
+        _split.Panel = DashPanel.Spend(SpendTitle, limits);
+        DrawKeys();
+    }
+
+    private string SpendTitle => _scale == DashScale.Week ? Strings.DashSpendWeek : Strings.DashSpendMonth;
 
     /// The columns side by side, standing on one line at the bottom of the stage.
     private Grid Columns()
@@ -228,6 +296,11 @@ sealed class OfficeDashboardView : OfficeView
             Cursor = Cursors.Hand,
         };
         bar.Show(divisions);
+        _bars.Add(bar);
+        if (_lit is not null)
+        {
+            bar.Spot(_lit.Code, animate: false);
+        }
         bar.DivisionClicked += clicked => Select(DashSelection.OfBlock(column, (BarBlock)clicked.Tag!));
         bar.MouseLeftButtonUp += (_, e) => e.Handled = true;
         return bar;
@@ -300,13 +373,15 @@ sealed class OfficeDashboardView : OfficeView
     }
 
     private static readonly InputAction[] Offered =
-        [InputAction.ToSession, InputAction.SwitchView, InputAction.Earlier, InputAction.Later, InputAction.Open, InputAction.Back, InputAction.Search];
+        [InputAction.ToSession, InputAction.SpendView, InputAction.SwitchView, InputAction.Earlier, InputAction.Later, InputAction.Open, InputAction.Back, InputAction.Search];
 
     private Action KeyRun(string key) => Run(InputMap.ActionOf(key, Offered));
 
     private Action Run(InputAction? action) => action switch
     {
         InputAction.ToSession => () => EnterSession(),
+        InputAction.SpendView => () => Turn(!_spend),
+        InputAction.Back when _spend => () => Turn(false),
         InputAction.SwitchView => () => Rescale(_scale == DashScale.Week ? DashScale.Quarter : DashScale.Week),
         InputAction.Earlier => () => Roll(1),
         InputAction.Later => () => Roll(-1),
@@ -317,7 +392,7 @@ sealed class OfficeDashboardView : OfficeView
 
     /// The pairs of the card or release in the panel, or the keys of the dashboard (D-579).
     protected override void DrawKeys() =>
-        _keys.Show(PageKeys(_split.Panel as OfficeDocumentPage) ?? _split.Keys(DashSelection.Keys(_board, SessionRuns), pair => new KeyAction(pair, KeyRun(pair.Key))));
+        Keys.Show(PageKeys(_split.Panel as OfficeDocumentPage) ?? Scene.Keys(_spend ? DashSelection.SpendKeys() : DashSelection.Keys(_board, SessionRuns), pair => new KeyAction(pair, KeyRun(pair.Key))));
 
     protected override void ClearSelection()
     {
@@ -325,8 +400,7 @@ sealed class OfficeDashboardView : OfficeView
         Draw();
     }
 
-    /// Enter opens the selected card or release on its deck (D-579); with nothing selected, the
-    /// first session of «Ждут тебя».
+    /// Enter opens the selected card or release on its deck (D-579).
     private void Open()
     {
         if (DashSelection.Openable(_pick) is { } key)
@@ -341,13 +415,7 @@ sealed class OfficeDashboardView : OfficeView
                 Scene.OpenRelease(store, key.Number);
             }
         }
-        else if (_pick is null && _waiting.Count > 0)
-        {
-            OpenWaiting(_waiting[0].Session);
-        }
     }
-
-    private void OpenWaiting(string session) => Scene.Live.OpenSession(session);
 
     /// Tab changes the scale, the arrows roll the window, Enter opens, Esc clears the selection;
     /// with nothing selected Esc goes on to the window, which goes back a screen.
@@ -368,7 +436,7 @@ sealed class OfficeDashboardView : OfficeView
         var run = InputKeys.Of(e, Offered) switch
         {
             InputAction.ToSession when Selected is null => null,
-            InputAction.Back when _pick is null => null,
+            InputAction.Back when _pick is null && !_spend => null,
             InputAction.Search or null => null,
             var action => Run(action),
         };

@@ -11,12 +11,11 @@ namespace Aiko.App;
 /// no width from its text. The keys line goes under the split.
 ///
 /// The hairline is a handle (D-560): a drag sets the width of the panel by the rule of
-/// PaneWidths, each screen its own, kept in terminal.json; let go far to the right, the panel
-/// folds away. Ctrl+B folds it and brings it back; a double click on the line gives the default
-/// width again.
+/// PaneWidths, each screen its own, kept in terminal.json; let go far to the right, the panel goes
+/// away as Esc takes it. A double click on the line gives the default width again. The panel has no
+/// key of its own: it comes with a selection and goes with Esc (D-595).
 ///
-///     var split = new StageSplit(Pane.Plan, scene.Panes) { Stage = picture, Panel = summary };
-///     keys.Show(split.Keys(pairs, pair => new KeyAction(pair, Run(pair.Key))));
+///     var split = new StageSplit(Pane.Plan, scene.Panes) { Stage = picture, Panel = page };
 sealed class StageSplit : Grid
 {
     private readonly Pane _pane;
@@ -130,31 +129,9 @@ sealed class StageSplit : Grid
     /// The scroll of the panel, for a screen that keeps its place when the panel is drawn again.
     public ScrollViewer PanelScroll => _panel;
 
-    /// Ctrl+B folded the panel away, or a drag let go far to the right.
-    public bool Folded => _memory.Folded(_pane);
-
-    /// The panel folded away or came back: the keys line says Ctrl+B the other way now.
-    public event Action? FoldChanged;
-
-    /// Ctrl+B: the panel folds away, or comes back at its width.
-    public void ToggleFold()
-    {
-        // No panel, nothing to fold: Ctrl+B must not fold away a panel that is not there yet.
-        if (Panel is null)
-        {
-            return;
-        }
-
-        _memory.Fold(_pane, !Folded);
-        Place(slide: true);
-        FoldChanged?.Invoke();
-    }
-
-    /// The keys line of the screen with the pair of Ctrl+B in it, before "/ search"; without a panel
-    /// there is nothing to fold, and no Ctrl+B.
-    public IReadOnlyList<KeyAction> Keys(IReadOnlyList<KeyPair> pairs, Func<KeyPair, KeyAction> act) => Panel is null
-        ? [.. pairs.Select(act)]
-        : [.. PaneWidths.WithToggle(pairs, Folded).Select(pair => pair.Key == InputMap.Key(InputAction.TogglePanel) ? new KeyAction(pair, ToggleFold) : act(pair))];
+    /// The line was let go far to the right: the panel goes away as Esc takes it (D-590, D-595).
+    /// The screen clears what the panel showed.
+    public event Action? Dismissed;
 
     private double Shown => PaneWidths.Shown(_pane, _memory.Saved(_pane), ActualWidth);
 
@@ -163,8 +140,8 @@ sealed class StageSplit : Grid
     {
         var width = Shown;
         _panel.Width = width;
-        _divider.Visibility = Folded || Panel is null ? Visibility.Collapsed : Visibility.Visible;
-        _slide.To(Folded ? 0 : width, slide);
+        _divider.Visibility = Panel is null ? Visibility.Collapsed : Visibility.Visible;
+        _slide.To(width, slide);
     }
 
     private void Drag(double width, bool dropped)
@@ -183,9 +160,8 @@ sealed class StageSplit : Grid
 
         if (drop.Folded)
         {
-            _memory.Fold(_pane, true);
             Place(slide: false);
-            FoldChanged?.Invoke();
+            Dismissed?.Invoke();
             return;
         }
 

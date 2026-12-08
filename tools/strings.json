@@ -5308,13 +5308,6 @@
     ]
   ],
   [
-    "PlanTodayDate",
-    [
-      "Today, {0}",
-      "Сегодня, {0}"
-    ]
-  ],
-  [
     "PlanDone",
     [
       "Done",
@@ -6015,13 +6008,6 @@
     ]
   ],
   [
-    "OfficeOpenNamed",
-    [
-      "open “{0}”",
-      "открыть «{0}»"
-    ]
-  ],
-  [
     "OfficeAllToday",
     [
       "all for today",
@@ -6054,13 +6040,6 @@
     [
       "move",
       "сдвинуть"
-    ]
-  ],
-  [
-    "KeysRename",
-    [
-      "rename",
-      "переименовать"
     ]
   ],
   [
@@ -6288,80 +6267,10 @@
     ]
   ],
   [
-    "DashDoneNorm",
-    [
-      "{0} · norm {1}",
-      "{0} · норма {1}"
-    ]
-  ],
-  [
-    "DashDoneShipped",
-    [
-      "{0} · releases {1}",
-      "{0} · выпусков {1}"
-    ]
-  ],
-  [
-    "DashSpendNotKept",
-    [
-      "Spend: the session log is not kept yet.",
-      "Расход: журнал сессий ещё не ведётся."
-    ]
-  ],
-  [
-    "DashDecksWeek",
-    [
-      "Decks in 7 days",
-      "Колоды за 7 дней"
-    ]
-  ],
-  [
-    "DashDecksQuarter",
-    [
-      "Decks in 90 days",
-      "Колоды за 90 дней"
-    ]
-  ],
-  [
-    "DashColumnDone",
-    [
-      "done",
-      "сделано"
-    ]
-  ],
-  [
-    "DashColumnSpend",
-    [
-      "spend",
-      "расход"
-    ]
-  ],
-  [
     "DashEmptyWindow",
     [
       "Nothing was closed in this window.",
       "В этом окне ничего не закрыто."
-    ]
-  ],
-  [
-    "DashWaitingTitle",
-    [
-      "Waiting for you · {0}",
-      "Ждут тебя · {0}"
-    ]
-  ],
-  [
-    "DashWaitingNone",
-    [
-      "Waiting for you",
-      "Ждут тебя"
-    ]
-  ],
-  [
-    "DashNobodyWaits",
-    [
-      "Nobody is waiting now.",
-      "Сейчас никто не ждёт."
     ]
   ],
   [
@@ -6554,13 +6463,6 @@
     ]
   ],
   [
-    "DeckSubtitle",
-    [
-      "deck · {0}",
-      "колода · {0}"
-    ]
-  ],
-  [
     "DeckLater",
     [
       "later",
@@ -6584,8 +6486,8 @@
   [
     "DeckKeySession",
     [
-      "new session",
-      "новая сессия"
+      "to session",
+      "к сессии"
     ]
   ],
   [
@@ -7051,13 +6953,6 @@
     ]
   ],
   [
-    "ChipLimitTip",
-    [
-      "limit {0}",
-      "лимит {0}"
-    ]
-  ],
-  [
     "DashViewDone",
     [
       "done",
@@ -7093,27 +6988,6 @@
     ]
   ],
   [
-    "KeysNewAgent",
-    [
-      "new agent",
-      "новый агент"
-    ]
-  ],
-  [
-    "KeysToPlan",
-    [
-      "to Plan",
-      "к Плану"
-    ]
-  ],
-  [
-    "KeysReleaseSession",
-    [
-      "release session",
-      "сессия релиза"
-    ]
-  ],
-  [
     "DeckScaleDay",
     [
       "day",
@@ -7146,6 +7020,76 @@
     [
       "shipped {0}",
       "выпущен {0}"
+    ]
+  ],
+  [
+    "KeysRename",
+    [
+      "rename",
+      "переименовать"
+    ]
+  ],
+  [
+    "KeysWindow",
+    [
+      "window",
+      "окно"
+    ]
+  ],
+  [
+    "DashSpendWeek",
+    [
+      "Spend over 7 days",
+      "Расход за 7 дней"
+    ]
+  ],
+  [
+    "DashSpendMonth",
+    [
+      "Spend over 30 days",
+      "Расход за 30 дней"
+    ]
+  ],
+  [
+    "DashSpendScaleMonth",
+    [
+      "30 days",
+      "30 дней"
+    ]
+  ],
+  [
+    "DashSpendEnvironments",
+    [
+      "Environments",
+      "Среды"
+    ]
+  ],
+  [
+    "DashSpendEmpty",
+    [
+      "Aiko doesn't keep the spend log yet: the spend of projects, releases, skills and subagents shows up once it does.",
+      "Журнал расхода Aiko пока не ведёт: расход по проектам, релизам, навыкам и субагентам появится, когда начнёт."
+    ]
+  ],
+  [
+    "KeysNewAgent",
+    [
+      "new agent",
+      "новый агент"
+    ]
+  ],
+  [
+    "KeysWhole",
+    [
+      "open whole",
+      "целиком"
+    ]
+  ],
+  [
+    "OfficeChangeRelease",
+    [
+      "change",
+      "сменить"
     ]
   ]
 ]

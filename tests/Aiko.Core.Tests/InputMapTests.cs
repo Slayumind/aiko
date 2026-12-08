@@ -73,7 +73,7 @@ public partial class InputMapTests
     public void A_session_has_one_key_everywhere()
     {
         var key = InputMap.Key(InputAction.ToSession);
-        Assert.Equal(key, SessionKeys.For(ListMode.Browse, hasSession: false, folded: false)[0].Pair.Key);
+        Assert.Equal(key, SessionKeys.For(ListMode.Browse, hasSession: false, folded: false)[1].Pair.Key);
         Assert.Equal(key, SessionKeys.For(ListMode.Browse, hasSession: true, folded: false)[1].Pair.Key);
         Assert.Equal(key, DeckSelection.DeckKeys(selected: false)[0].Key);
         Assert.Equal(key, KeyPairs.ToSession(false).Key);

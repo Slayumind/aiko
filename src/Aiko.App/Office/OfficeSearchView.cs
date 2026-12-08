@@ -22,7 +22,6 @@ sealed class OfficeSearchView : OfficeView
 
     private readonly Grid _root = new() { Background = Tokens.Brush("Background") };
     private readonly StageSplit _split;
-    private readonly KeysLine _keys = new();
     private readonly SearchLook _look;
     private readonly ScrollViewer _scroll = new()
     {
@@ -45,12 +44,10 @@ sealed class OfficeSearchView : OfficeView
         : base(scene)
     {
         _split = new StageSplit(Pane.Search, scene.Panes);
-        _split.FoldChanged += Refresh;
+        _split.Dismissed += ClearSelection;
         _look = new SearchLook(new PlanLook(Scene.Stores));
         _only = scene.Place.Filter;
         var screen = new DockPanel { LastChildFill = true };
-        DockPanel.SetDock(_keys, Dock.Bottom);
-        screen.Children.Add(_keys);
         screen.Children.Add(_split);
         _root.Children.Add(screen);
         _root.Loaded += (_, _) =>
@@ -182,7 +179,7 @@ sealed class OfficeSearchView : OfficeView
     {
         KeyAction Act(KeyPair pair) => new(pair, KeyRun(pair), pair.Holds ? () => _strip?.Release() : null);
         var pairs = SearchMoves.Keys(_pick, Asking, SessionRuns);
-        _keys.Show(Asking ? [.. pairs.Select(Act)] : _split.Keys(pairs, Act));
+        Keys.Show(Asking ? [.. pairs.Select(Act)] : Scene.Keys(pairs, Act));
     }
 
     protected override void ClearSelection() => Select(null);

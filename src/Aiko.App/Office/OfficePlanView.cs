@@ -26,16 +26,35 @@ sealed class OfficePlanView : OfficeView
 
     private readonly Grid _root = new() { Background = Tokens.Brush("Background") };
     private readonly StageSplit _split;
-    private readonly KeysLine _keys = new();
     private readonly ColumnDrag _drag;
     private readonly PlanLook _look;
     private readonly ScrollViewer _scroll = new()
     {
         Focusable = false,
-        Style = OfficeParts.StyleOf("QuietScroll"),
+        Style = OfficeParts.StyleOf("BoardScroll"),
         VerticalScrollBarVisibility = ScrollBarVisibility.Visible,
-        HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+        HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
     };
+
+    /// The heads ride the sideways offset of the rows and never scroll up or down, as on a deck.
+    private readonly ScrollViewer _headScroll = new()
+    {
+        Focusable = false,
+        VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
+        HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden,
+    };
+
+    /// A column of the Plan is never narrower than this: a narrow window scrolls sideways (D-595).
+    /// D-595 says 220; 218 lets the three columns fit the window of 1000 as on the mockup, where
+    /// they are 218 wide.
+    private const double ColumnMin = 218;
+
+    /// The heads and the rows as drawn last: both take one width (FitColumns).
+    private Grid? _headGrid;
+    private Grid? _rowGrid;
+
+    /// The groups of the columns by deck, for the light of the column of decks.
+    private readonly List<(string Deck, FrameworkElement Group)> _groups = [];
 
     private readonly List<PlanRow> _shown = [];
     private PlanScale _scale;
@@ -52,11 +71,9 @@ sealed class OfficePlanView : OfficeView
         : base(scene)
     {
         _split = new StageSplit(Pane.Plan, scene.Panes);
-        _split.FoldChanged += Refresh;
+        _split.Dismissed += ClearSelection;
         _look = new PlanLook(Scene.Stores);
         var screen = new DockPanel { LastChildFill = true };
-        DockPanel.SetDock(_keys, Dock.Bottom);
-        screen.Children.Add(_keys);
         screen.Children.Add(_split);
         _root.Children.Add(screen);
         _drag = new ColumnDrag(_root);
@@ -70,6 +87,15 @@ sealed class OfficePlanView : OfficeView
         };
         _root.Loaded += (_, _) => Scene.PreviewKeyDown += OnKey;
         _root.Unloaded += (_, _) => Scene.PreviewKeyDown -= OnKey;
+        SidewaysWheel.Attach(_scroll, _headScroll);
+        _scroll.ScrollChanged += (_, e) =>
+        {
+            _headScroll.ScrollToHorizontalOffset(_scroll.HorizontalOffset);
+            if (e.ViewportWidthChange != 0)
+            {
+                FitColumns();
+            }
+        };
         _scale = scene.PlanScale;
         _pick = TryPick is { } door ? Door(door) : null;
     }
@@ -83,6 +109,38 @@ sealed class OfficePlanView : OfficeView
     public override FrameworkElement Root => _root;
 
     public override StageSplit Split => _split;
+
+    public override Aiko.Core.Office.OfficeLens? Lens => OfficeLens.Plan;
+
+    /// The cards of the week of each deck, whichever scale is shown (D-595).
+    public override IReadOnlyDictionary<DeckId, string>? Weights => DeckWeights.OfPlan(_day);
+
+    /// The groups of the lit deck stay, the others fade to 20 % (D-595). The light stays while the
+    /// screen draws itself again under the pointer.
+    public override void Light(DeckId? deck)
+    {
+        _lit = deck;
+        Shade(animate: true);
+    }
+
+    private DeckId? _lit;
+
+    private void Shade(bool animate)
+    {
+        foreach (var (code, group) in _groups)
+        {
+            var to = _lit is null || _lit.Code == code ? 1 : FlatBar.Shaded;
+            if (animate && Motion.IsOn)
+            {
+                group.BeginAnimation(UIElement.OpacityProperty, Motion.To(to, Motion.Hover, Motion.Standard));
+            }
+            else
+            {
+                group.BeginAnimation(UIElement.OpacityProperty, null);
+                group.Opacity = to;
+            }
+        }
+    }
 
     protected override OfficeWork? Selected => PlanSelection.Work(_pick) is { } key
         ? new OfficeWork(Scene.StoreOf(key.Environment), _pick!.Kind == PlanPickKind.Card ? WorkKind.Card : WorkKind.Release, key.Number)
@@ -117,6 +175,7 @@ sealed class OfficePlanView : OfficeView
         var names = ColumnNames();
         _drag.Clear();
         _shown.Clear();
+        _groups.Clear();
 
         var stage = new DockPanel { Background = Brushes.Transparent, LastChildFill = true };
         var head = Head(board);
@@ -138,14 +197,19 @@ sealed class OfficePlanView : OfficeView
             }
         };
         _split.Stage = stage;
-        _split.Panel = PanelPage() ?? new PlanPanel(_look, names, Carried, pick => Select(pick)).Show(board, _pick);
+        Shade(animate: false);
+        // The panel comes with a selection only (D-595): a card or a release as itself, a deck or a
+        // column as its list.
+        _split.Panel = PanelPage() ?? (_pick is { Kind: PlanPickKind.Deck or PlanPickKind.Column }
+            ? new PlanPanel(_look, names, Carried, pick => Select(pick)).Show(board, _pick)
+            : null);
         DrawKeys();
         _scroll.ScrollToVerticalOffset(offset);
     }
 
     /// The pairs of the card or release in the panel, or the keys of the Plan (D-579).
     protected override void DrawKeys() =>
-        _keys.Show(PageKeys(_split.Panel as OfficeDocumentPage) ?? _split.Keys(PlanSelection.Keys(_scale, _pick, NewReleaseDeck() is { } deck && _look.Deck(deck)?.Kind == DeckKind.Area, SessionRuns), pair => new KeyAction(pair, KeyRun(pair.Key))));
+        Keys.Show(PageKeys(_split.Panel as OfficeDocumentPage) ?? Scene.Keys(PlanSelection.Keys(_scale, _pick, NewReleaseDeck() is { } deck && _look.Deck(deck)?.Kind == DeckKind.Area, SessionRuns), pair => new KeyAction(pair, KeyRun(pair.Key))));
 
     protected override void ClearSelection()
     {
@@ -182,11 +246,15 @@ sealed class OfficePlanView : OfficeView
     {
         var row = ThreeColumns(Shown(board).Select(column => ColumnHead(board, column, names[column.Index])).ToList());
         row.Margin = new Thickness(Edge, 0, Edge, 0);
+        row.HorizontalAlignment = HorizontalAlignment.Left;
+        _headGrid = row;
+        _headScroll.Content = row;
+        (_headScroll.Parent as Panel)?.Children.Remove(_headScroll);
         var block = new DockPanel();
         var rule = new Rule();
         DockPanel.SetDock(rule, Dock.Bottom);
         block.Children.Add(rule);
-        block.Children.Add(row);
+        block.Children.Add(_headScroll);
         return block;
     }
 
@@ -226,7 +294,26 @@ sealed class OfficePlanView : OfficeView
         var columns = Shown(board).Select(column => (FrameworkElement)ColumnRows(board, column)).ToList();
         var grid = ThreeColumns(columns);
         grid.Margin = new Thickness(Edge, 10, Edge - FlatScroll, 16);
+        grid.HorizontalAlignment = HorizontalAlignment.Left;
+        _rowGrid = grid;
+        FitColumns();
         return grid;
+    }
+
+    /// The columns share the width of the stage and never get narrower than ColumnMin: past that
+    /// the Plan is wider than the stage and scrolls sideways (D-595), as a deck does.
+    private void FitColumns()
+    {
+        if (_rowGrid is null || _headGrid is null)
+        {
+            return;
+        }
+
+        var least = _rowGrid.MinWidth;
+        var room = _scroll.ViewportWidth > 0 ? _scroll.ViewportWidth - Edge - (Edge - FlatScroll) : least;
+        var width = Math.Max(least, room);
+        _rowGrid.Width = width;
+        _headGrid.Width = width;
     }
 
     /// The thin scroll bar with its room on both sides: it stands in the right edge of the stage,
@@ -246,11 +333,15 @@ sealed class OfficePlanView : OfficeView
         foreach (var group in column.Groups)
         {
             var deckSelected = _pick is { Kind: PlanPickKind.Deck } pick && pick.Deck == group.Deck;
-            panel.Children.Add(_look.DeckHead(group.Deck, group.Rows.Count, deckSelected, () => Select(PlanPick.OfDeck(group.Deck))));
+            var rows = new StackPanel { Tag = ColumnDrag.GroupTag };
+            rows.Children.Add(_look.DeckHead(group.Deck, group.Rows.Count, deckSelected, () => Select(PlanPick.OfDeck(group.Deck))));
             foreach (var row in group.Rows)
             {
-                panel.Children.Add(Row(board, row));
+                rows.Children.Add(Row(board, row));
             }
+
+            _groups.Add((group.Deck, rows));
+            panel.Children.Add(rows);
         }
 
         _drag.Column(panel, panel);
@@ -319,7 +410,7 @@ sealed class OfficePlanView : OfficeView
 
     private static Grid ThreeColumns(IReadOnlyList<FrameworkElement> columns)
     {
-        var grid = new Grid();
+        var grid = new Grid { MinWidth = columns.Count * ColumnMin + Math.Max(0, columns.Count - 1) * ColumnGap };
         for (var at = 0; at < columns.Count; at++)
         {
             if (at > 0)

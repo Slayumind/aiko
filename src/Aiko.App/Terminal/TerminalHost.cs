@@ -181,8 +181,9 @@ sealed partial class TerminalHost
             Closed?.Invoke();
         };
 
-        // The tab of an environment is also the way back from the settings and the Office: to the
-        // sessions of that environment. A section opens the Office there (D-535).
+        // The chip of an environment is also the way back from the settings: to the agents of that
+        // environment. A branch and a lens of the column open their place (D-595).
+        _panel.BranchPicked += ToBranch;
         _panel.TabPicked += name =>
         {
             CloseSettings();
@@ -1024,6 +1025,8 @@ sealed partial class TerminalHost
             Shell = session?.Kind == SessionKind.Shell,
             OfficeLine = OfficeLineOf(session),
             ListFolded = _model.ListFolded,
+            Persona = _settings.Environments.Any(environment => environment.Persona),
+            OfficeLens = _officeScene?.Lens,
         };
     }
 

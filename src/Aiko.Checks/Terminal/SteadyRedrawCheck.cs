@@ -29,7 +29,7 @@ static class SteadyRedrawCheck
         var application = Tips.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
         application.Startup += async (_, _) =>
         {
-            var (panel, window) = TerminalTitleTabsCheck.Open(null);
+            var (panel, window) = TerminalColumnCheck.Open(null);
             await Task.Delay(500);
             var view = panel.ShownView!;
 

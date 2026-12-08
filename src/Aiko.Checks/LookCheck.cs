@@ -210,9 +210,8 @@ static class LookCheck
         }
     }
 
-    /// The cut between the environments and the Office has no room of its own: the ground of a
-    /// chosen tab touches it, at 100, 125 and 150% (D-541). It had 8 units on each side, so the
-    /// ground of Today stopped short of it.
+    /// The line under the title bar is its last pixel at every scale and zoom, so the column and
+    /// the main zone start right after it (D-541, D-595).
     private static void CheckTitleEdge(Action<string, bool, string> check)
     {
         // The scale of the screen and the zoom of the window together make a pixel (D-384).
@@ -231,26 +230,9 @@ static class LookCheck
             var width = (int)Math.Ceiling(1000 * pixel);
             var bitmap = new RenderTargetBitmap(width, (int)Math.Ceiling(60 * pixel), 96 * scale, 96 * scale, PixelFormats.Pbgra32);
             bitmap.Render(root);
-            byte[] Row(double y)
-            {
-                var row = new byte[width * 4];
-                bitmap.CopyPixels(new Int32Rect(0, (int)(y * pixel), width, 1), row, width * 4, 0);
-                return row;
-            }
-
-            var rows = new[] { Row(4), Row(20), Row(36) };
-            int Green(int x) => rows[1][(x * 4) + 1];
-
-            // The cut is the one line that runs down the whole bar; Today, after it, is lit.
-            var cut = Enumerable.Range(1, width - 2).FirstOrDefault(x => rows.All(row => row[(x * 4) + 1] > 0x30));
-            var after = cut > 0 ? Green(cut + 1) : 0;
-            // Before the cut only the soft edge of its own line, never the ground (0x26).
-            var before = cut > 0 ? Green(cut - 1) : 0;
-            check($"the chosen tab touches the cut at {scale * 100:0}% with a zoom of {zoom * 100:0}%", cut > 0 && after is >= 0x20 and <= 0x30 && before < 0x20, $"cut {cut}, then {string.Join(" ", Enumerable.Range(cut - 2, 7).Select(x => Green(x).ToString("x2")))}");
-
-            // A card under a tab starts at the bottom of the bar: the line under the bar is its last
-            // pixel, and the ground of the chosen tab runs down to the line (D-541).
-            var column = cut + (int)(8 * pixel);
+            // The line under the bar is its last pixel, in the middle of the bar where nothing
+            // else stands, and the ground above it is the ground of the window (D-541, D-595).
+            var column = (int)(600 * pixel);
             var bottom = (int)Math.Ceiling((TerminalPanel.BarHeight * pixel) - 1e-6);
             byte Down(int y)
             {
@@ -261,7 +243,7 @@ static class LookCheck
 
             var lineRow = Enumerable.Range(bottom - 4, 4).LastOrDefault(y => Down(y) > 0x30);
             check($"the line under the bar is its last pixel at {scale * 100:0}% with a zoom of {zoom * 100:0}%",
-                cut > 0 && lineRow == bottom - 1 && Down(lineRow - 1) is >= 0x20 and <= 0x30,
+                lineRow == bottom - 1 && Down(lineRow - 1) < 0x20,
                 $"bottom {bottom}, rows {string.Join(" ", Enumerable.Range(bottom - 4, 6).Select(y => Down(y).ToString("x2")))}");
         }
     }

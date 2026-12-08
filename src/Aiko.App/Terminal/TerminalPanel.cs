@@ -12,27 +12,41 @@ using static Aiko.App.Widgets;
 
 namespace Aiko.App;
 
-/// The inside of the terminal window (D-292, D-299): the title bar with one row of tabs, the
-/// environments and the sections of the Office (D-535), the list of sessions and the place of the
-/// conversation.
+/// The inside of the window (D-292, D-299, D-595): the title bar «Aiko · branch», the left column
+/// of the two branches with the list of agents or the column of decks, the main zone with the
+/// conversation or a screen of the Office, and one keys line along the bottom.
 ///
 /// It draws a TerminalView and reports what the person did. It decides nothing: the host answers
 /// every event with a new view. It is a control and not a window, so a snapshot can draw it.
 [System.Runtime.Versioning.SupportedOSPlatform("windows10.0.17763")]
 sealed partial class TerminalPanel : UserControl
 {
-    public const double BarHeight = 44;
+    public const double BarHeight = 40;
 
-    /// What opens from a tab, the card of limits and the list of a narrow window, stands on the
-    /// line under the bar with no gap (D-541); the rest is room for its shadow.
-    private static readonly Thickness UnderBar = new(0, 0, 12, 12);
+    /// The card of limits stands over the chip of its environment; the rest is room for its shadow.
+    private static readonly Thickness OverChip = new(0, 12, 12, 0);
 
     /// The title bar has the ground of the window.
     private readonly Grid _bar = new() { Height = BarHeight, Background = Tokens.Brush("Background") };
-    private readonly TerminalTabs _tabs = new();
+
+    /// «Aiko» with its letters apart, and « · Агенты» after it.
+    private readonly TextBlock _where = new() { VerticalAlignment = VerticalAlignment.Center };
     private readonly StackPanel _right = new() { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
     private readonly ColumnDefinition _listColumn = new() { Width = GridLength.Auto };
+
+    /// The left column: it slides when it folds, and its inside keeps its width so it is cut, not
+    /// squeezed.
     private readonly DockPanel _list = new();
+    private readonly DockPanel _columnInner = new() { HorizontalAlignment = HorizontalAlignment.Left };
+    private readonly Grid _branchPair = new() { Margin = PairRoom };
+    private readonly Grid _bottomPair = new() { Margin = PairRoom };
+
+    /// The middle of the column: the list of agents, or the column of decks of the Office.
+    private readonly ContentControl _columnBody = new() { Focusable = false, HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch };
+
+    /// The keys line along the whole bottom of the window: the one of the agents or of the screen
+    /// of the Office.
+    private readonly ContentControl _keysSlot = new() { Focusable = false, HorizontalContentAlignment = HorizontalAlignment.Stretch };
     private readonly SlidingWidth _listSlide;
     private readonly PaneDivider _listDivider;
     private readonly StackPanel _rows = new();
@@ -41,10 +55,7 @@ sealed partial class TerminalPanel : UserControl
     private readonly RowDrag _drag;
     private readonly Grid _main = new();
 
-    /// The list of a narrow window, under the tab of its environment (D-535).
-    private readonly Popup _listPopup = new() { StaysOpen = false, AllowsTransparency = true, Placement = PlacementMode.Bottom };
-
-    /// The card of limits of the environment under the mouse (D-535).
+    /// The card of limits of the environment under the mouse, over its chip (D-535, D-595).
     private readonly Popup _limitsPopup = new() { StaysOpen = true, AllowsTransparency = true };
 
     /// A palette is a window of its own: nothing drawn in this one can cover a real terminal.
@@ -84,7 +95,7 @@ sealed partial class TerminalPanel : UserControl
     /// The settings, while they are open, on the place of the list and the terminal.
     private readonly ContentControl _settingsHost = new() { Visibility = Visibility.Collapsed, Focusable = false, HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch };
 
-    /// Everything under the title bar: the list and the terminal, and the keys line under both.
+    /// The main zone of the agents: the terminal and the panel of its work.
     private readonly DockPanel _body = new();
     private readonly Grid _columns = new();
     private readonly PixelMark _maximizeIcon = Marks.Line("");
@@ -93,8 +104,8 @@ sealed partial class TerminalPanel : UserControl
     private TerminalView? _view;
     private bool _narrow;
 
-    /// How much of the tabs fits the window now (TitleTabs): a new form draws them again.
-    private TitleTabForm _form = TitleTabForm.Full;
+    /// Ctrl+B opened the column in a narrow window, where it is folded by itself.
+    private bool _narrowShown;
 
     /// The first run has nothing to switch: its title bar keeps only the window buttons (D-394).
     private bool _firstRun;
@@ -177,13 +188,9 @@ sealed partial class TerminalPanel : UserControl
         _gear = BarButton(GearIcon(), Strings.Settings, () => SettingsAsked?.Invoke());
         ((Grid)_gear.Content).Children.Insert(0, _gearLit);
         ((Grid)_gear.Content).Children.Add(_gearDot);
-        // The list and the card of limits under their tab, left edges together, as every drop-down
-        // of Aiko (DropDown).
-        foreach (var popup in new[] { _listPopup, _limitsPopup })
-        {
-            popup.Placement = PlacementMode.Custom;
-            popup.CustomPopupPlacementCallback = (_, target, _) => [new CustomPopupPlacement(new Point(0, target.Height), PopupPrimaryAxis.Horizontal)];
-        }
+        // The card of limits over the chip of its environment, left edges together.
+        _limitsPopup.Placement = PlacementMode.Custom;
+        _limitsPopup.CustomPopupPlacementCallback = (size, _, _) => [new CustomPopupPlacement(new Point(0, -size.Height), PopupPrimaryAxis.Horizontal)];
 
         WireLimitsCard();
 
@@ -193,21 +200,49 @@ sealed partial class TerminalPanel : UserControl
         Buttons = [minimize, _maximize, close];
         ShowMaximized(false);
 
-        // Two columns: the buttons on the right keep their room, and the tabs on the left get what
-        // is left. In one cell they slid under the gear in a narrow window.
+        // Two columns: the buttons on the right keep their room, and «Aiko · branch» on the left.
         _bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         _bar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        _tabs.Root.HorizontalAlignment = HorizontalAlignment.Left;
-        _bar.Children.Add(_tabs.Root);
+        var title = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(20, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+        title.Children.Add(Brand());
+        _where.FontFamily = Tokens.Mono;
+        _where.FontSize = Tokens.Get<double>("TextBody");
+        _where.Foreground = Tokens.Brush("Muted");
+        title.Children.Add(_where);
+        _bar.Children.Add(title);
         Grid.SetColumn(_right, 1);
         _bar.Children.Add(_right);
-        // The line takes the last pixel of the bar: a card or a list under a tab starts right after
-        // it. At 150% its room is two pixels, and drawn on the first it left a dark one under it (D-541).
+        _right.Children.Add(_search);
+        _right.Children.Add(_gear);
+        foreach (var button in Buttons)
+        {
+            _right.Children.Add(button);
+        }
+
+        // The line takes the last pixel of the bar. At 150% its room is two pixels, and drawn on the
+        // first it left a dark one under it (D-541).
         var hairline = new Rule { VerticalAlignment = VerticalAlignment.Bottom, OnLastPixel = true };
         Grid.SetColumnSpan(hairline, 2);
         _bar.Children.Add(hairline);
-        _tabs.Refit = FitTabs;
-        _bar.SizeChanged += (_, _) => FitTabs();
+
+        // The column: the pair of the branches over a line, its middle, the bottom pair under a line.
+        var top = new DockPanel();
+        var topRule = new Rule { VerticalAlignment = VerticalAlignment.Bottom };
+        DockPanel.SetDock(topRule, Dock.Bottom);
+        top.Children.Add(topRule);
+        top.Children.Add(_branchPair);
+        DockPanel.SetDock(top, Dock.Top);
+        _columnInner.Children.Add(top);
+        var bottom = new DockPanel();
+        var bottomRule = new Rule { VerticalAlignment = VerticalAlignment.Top };
+        DockPanel.SetDock(bottomRule, Dock.Top);
+        bottom.Children.Add(bottomRule);
+        bottom.Children.Add(_bottomPair);
+        DockPanel.SetDock(bottom, Dock.Bottom);
+        _columnInner.Children.Add(bottom);
+        _columnInner.Children.Add(_columnBody);
+        _columnBody.Content = _listHolder;
+        _list.Children.Add(_columnInner);
 
         _columns.ColumnDefinitions.Add(_listColumn);
         _columns.ColumnDefinitions.Add(new ColumnDefinition());
@@ -216,21 +251,24 @@ sealed partial class TerminalPanel : UserControl
         listSide.Children.Add(new Rule { Orientation = Orientation.Vertical, HorizontalAlignment = HorizontalAlignment.Right });
         _columns.Children.Add(listSide);
         listSide.Children.Add(_listDivider);
-        var work = WorkSplit(_main);
-        Grid.SetColumn(work, 1);
-        _columns.Children.Add(work);
-        DockPanel.SetDock(_sessionKeys, Dock.Bottom);
-        _body.Children.Add(_sessionKeys);
-        _body.Children.Add(_columns);
+        _body.Children.Add(WorkSplit(_main));
+        var main = new Grid();
+        main.Children.Add(_body);
+        main.Children.Add(_officeHost);
+        Grid.SetColumn(main, 1);
+        _columns.Children.Add(main);
 
         var all = new DockPanel();
         DockPanel.SetDock(_bar, Dock.Top);
         all.Children.Add(_bar);
-        // The settings stand on the place of the list and the terminal; the title bar stays (D-374).
+        // The keys line has its hairline over it, as on every screen of the series.
+        DockPanel.SetDock(_keysSlot, Dock.Bottom);
+        all.Children.Add(_keysSlot);
+        _keysSlot.Content = _sessionKeys;
+        // The settings stand on the place of the column and the main zone; the title bar stays (D-374).
         var area = new Grid();
-        area.Children.Add(_body);
+        area.Children.Add(_columns);
         area.Children.Add(_settingsHost);
-        area.Children.Add(_officeHost);
         _switchFade = new Crossfade(area);
         all.Children.Add(area);
         Content = all;
@@ -263,16 +301,65 @@ sealed partial class TerminalPanel : UserControl
             PaletteClosed?.Invoke();
         };
 
-        // A window that crosses a width where the list or the tabs change draws itself again.
+        // A window that crosses the width where the column folds by itself draws itself again.
         SizeChanged += (_, e) =>
         {
             var narrow = WindowPlace.IsNarrow(e.NewSize.Width);
-            var form = TitleTabs.FormFor(e.NewSize.Width);
-            if ((narrow != _narrow || form != _form) && _view is not null)
+            if (narrow != _narrow && _view is not null)
             {
+                _narrowShown = false;
                 Show(_view);
             }
         };
+    }
+
+    /// «Aiko» in ink with its letters 0.2 em apart, as the title of the mockup.
+    private static FrameworkElement Brand()
+    {
+        var letters = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        var size = Tokens.Get<double>("TextBody");
+        foreach (var letter in "Aiko")
+        {
+            letters.Children.Add(new TextBlock
+            {
+                Text = letter.ToString(),
+                FontFamily = Tokens.Mono,
+                FontSize = size,
+                FontWeight = FontWeights.Medium,
+                Foreground = Tokens.Brush("Ink"),
+                Margin = new Thickness(0, 0, size * 0.2, 0),
+            });
+        }
+
+        return letters;
+    }
+
+    /// Whether the left column is folded now: by Ctrl+B, or by a narrow window until Ctrl+B opens it.
+    private bool ColumnFolded(TerminalView view) => _narrow ? !_narrowShown : view.ListFolded;
+
+    /// Ctrl+B in a narrow window: the column opens over the room of the main zone, or folds again.
+    /// False in a wide window, where the host folds it for good.
+    public bool ToggleColumnWhenNarrow()
+    {
+        if (!_narrow || _view is not { } view)
+        {
+            return false;
+        }
+
+        _narrowShown = !_narrowShown;
+        Show(view);
+        return true;
+    }
+
+    /// The column slides to its width or folds away (D-558, D-595); its line goes with it.
+    private void ShowColumn(TerminalView view)
+    {
+        var folded = ColumnFolded(view);
+        var width = ListWidth;
+        _columnInner.Width = width;
+        _listSlide.To(folded ? 0 : width);
+        _listDivider.Visibility = folded ? Visibility.Collapsed : Visibility.Visible;
+        _columnBody.Content = view.Office is not null && _officeHost.Content is OfficeScene scene ? scene.Legend : _listHolder;
     }
 
     /// The buttons of the window, for the hit test of the window.
@@ -345,7 +432,7 @@ sealed partial class TerminalPanel : UserControl
             return;
         }
 
-        var old = _officeHost.Content is not null ? _officeHost : _settingsHost.Content is not null ? _settingsHost : null;
+        FrameworkElement? old = _settingsHost.Content is not null ? _settingsHost : _officeHost.Content is not null ? _columns : null;
         if (old is not null)
         {
             _switchFade.Keep(old);
@@ -362,13 +449,14 @@ sealed partial class TerminalPanel : UserControl
         {
             _firstRun = true;
             _gear.Visibility = Visibility.Collapsed;
-            _tabs.Root.Visibility = Visibility.Collapsed;
+            _where.Visibility = Visibility.Collapsed;
         }
 
         _settingsHost.Content = settings;
         var shown = settings is not null;
         _settingsHost.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
-        _body.Visibility = shown ? Visibility.Hidden : Visibility.Visible;
+        _columns.Visibility = shown ? Visibility.Hidden : Visibility.Visible;
+        _keysSlot.Visibility = shown ? Visibility.Collapsed : Visibility.Visible;
         _gearLit.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
         _gear.ToolTip = shown ? Strings.SettingsCloseTip : Strings.Settings;
         _search.Visibility = SearchVisibility();
@@ -383,16 +471,19 @@ sealed partial class TerminalPanel : UserControl
             }, System.Windows.Threading.DispatcherPriority.Loaded);
         }
     }
-    /// The Office comes on the place of the list and the terminal, or goes (D-468). Like the
-    /// settings, it hides the terminal, which is a window of its own and cannot lie under anything.
-    /// Its section is lit among the tabs (D-535).
+    /// The Office comes on the main zone and its column of decks in the column, or goes (D-468,
+    /// D-595). It hides the terminal, which is a window of its own and cannot lie under anything.
+    /// Its keys line stands along the bottom of the window.
     public void ShowOffice(FrameworkElement? office)
     {
         KeepOldSurface(toTerminal: office is null && _settingsHost.Content is null);
         _officeHost.Content = office;
         var shown = office is not null;
         _officeHost.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
-        _body.Visibility = shown || _settingsHost.Content is not null ? Visibility.Hidden : Visibility.Visible;
+        _body.Visibility = shown ? Visibility.Hidden : Visibility.Visible;
+        var scene = office as OfficeScene;
+        _keysSlot.Content = scene is not null ? scene.KeysHost : _sessionKeys;
+        _columnBody.Content = scene is not null ? scene.Legend : _listHolder;
         _search.Visibility = SearchVisibility();
         if (!shown && _settingsHost.Content is null)
         {
@@ -423,15 +514,15 @@ sealed partial class TerminalPanel : UserControl
         _view = view;
         var width = ActualWidth > 0 ? ActualWidth : Width;
         _narrow = WindowPlace.IsNarrow(width);
-        _form = double.IsNaN(width) ? TitleTabForm.Full : TitleTabs.FormFor(width);
 
         // The window is drawn anew on every line of a status and every change of a session; a part
-        // only when what it shows changed (DrawGate, D-566). The day is in the key of the bar: at
-        // midnight «до вт» of a limit turns into a clock (D-569).
-        if (_barGate.Changed(view.Tabs, view.Office, view.Environment, _form, _firstRun, view.Now.Date))
+        // only when what it shows changed (DrawGate, D-566).
+        if (_barGate.Changed(view.Tabs, view.Office, view.OfficeLens, view.Environment, view.Persona, ColumnFolded(view), _firstRun, Strings.Language))
         {
             ShowBar(view);
         }
+
+        ShowColumn(view);
 
         if (_partsGate.Changed(PartsData(view)))
         {
@@ -455,7 +546,7 @@ sealed partial class TerminalPanel : UserControl
         var times = view.Groups.SelectMany(group => group.Rows)
             .Select(row => SessionRows.Time(row, seconds) is { } time ? SessionRows.TimeText(time) : "")
             .ToList();
-        return [view with { Tabs = [], Now = default }, view.Tabs.FirstOrDefault(tab => tab.Selected)?.Tone, view.NearLimit, times, _narrow, _form, _closing, _renaming is not null];
+        return [view with { Tabs = [], Now = default }, view.Tabs.FirstOrDefault(tab => tab.Selected)?.Tone, view.NearLimit, times, _narrow, _narrowShown, _closing, _renaming is not null];
     }
 
     // ---- the place of the terminal ----
@@ -464,22 +555,6 @@ sealed partial class TerminalPanel : UserControl
     public void Release(TerminalSurface terminal) => _terminals.Children.Remove(terminal);
 
     // ---- small parts ----
-
-    /// A number after the name of a tab, in Mono of the name's size and on its baseline, as the
-    /// mockups of the series have it. The space before it is a mono space of the same size.
-    private static void AddNumber(TextBlock name, string number, Brush tone)
-    {
-        var family = Tokens.Mono;
-        var size = name.FontSize;
-        name.Inlines.Add(new System.Windows.Documents.Run(" ") { FontFamily = family, FontSize = size });
-        name.Inlines.Add(new System.Windows.Documents.Run(number)
-        {
-            FontFamily = family,
-            FontSize = size,
-            FontWeight = FontWeights.Normal,
-            Foreground = tone,
-        });
-    }
 
     /// The one icon action of the window in its title size.
     private static Button BarButton(UIElement icon, string? tip, Action click)

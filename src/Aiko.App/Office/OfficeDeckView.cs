@@ -30,11 +30,10 @@ sealed partial class OfficeDeckView : OfficeView
     private const double FlatScroll = 12;
 
     /// The narrowest a column of the row gets before the board scrolls sideways (mock-hz).
-    private const double MinColumn = 180;
+    private const double MinColumn = 240;
 
     private readonly Grid _root = new() { Background = Tokens.Brush("Background") };
     private readonly StageSplit _split;
-    private readonly KeysLine _keys = new();
     private readonly ColumnDrag _drag;
     private readonly DeckPanelLayer _layer;
     private readonly PlanLook _look;
@@ -66,6 +65,7 @@ sealed partial class OfficeDeckView : OfficeView
 
     private DeckBoard? _board;
     private DeckPick? _pick;
+    private DeckScale _scale;
 
     /// The row of the selected card as last drawn: a step brings it into sight.
     private FrameworkElement? _selectedRow;
@@ -76,17 +76,25 @@ sealed partial class OfficeDeckView : OfficeView
         : base(scene)
     {
         _split = new StageSplit(Pane.Deck, scene.Panes);
-        _split.FoldChanged += Refresh;
+        _split.Dismissed += ClearSelection;
         Deck = deck;
         _openedOn = release;
         _look = new PlanLook(Scene.Stores);
         var screen = new DockPanel { LastChildFill = true };
-        DockPanel.SetDock(_keys, Dock.Bottom);
-        screen.Children.Add(_keys);
         screen.Children.Add(_split);
         _root.Children.Add(screen);
         _drag = new ColumnDrag(_root);
-        _drag.Dropped += Dropped;
+        _drag.Dropped += (id, column, before) =>
+        {
+            if (_scale == DeckScale.Month)
+            {
+                DroppedRelease(id, column, before);
+            }
+            else
+            {
+                Dropped(id, column, before);
+            }
+        };
         _drag.Ended += () =>
         {
             if (_redrawAfterDrag)
@@ -120,7 +128,11 @@ sealed partial class OfficeDeckView : OfficeView
         }
 
         _adding = TryAdding;
+        _scale = release is not null && card is null ? Scene.DeckScale : TryScale ?? Scene.DeckScale;
     }
+
+    /// For a picture of the checks: the scale the deck opens in.
+    internal static DeckScale? TryScale { get; set; }
 
     /// For a picture of the checks: what is selected when the deck opens, as «card:592» or
     /// «release:64», the deck panel open on the deck, and the field of a new card open.
@@ -136,6 +148,8 @@ sealed partial class OfficeDeckView : OfficeView
 
     public override StageSplit Split => _split;
 
+    public override OfficeLens? Lens => OfficeLens.Deck;
+
     protected override OfficeWork? Selected => _pick is { } pick
         ? new OfficeWork(Store, pick.Kind == DeckPickKind.Card ? WorkKind.Card : WorkKind.Release, pick.Number)
         : null;
@@ -150,7 +164,8 @@ sealed partial class OfficeDeckView : OfficeView
 
         _redrawAfterDrag = false;
         _board = OfficeBoard.Board(Store.Office, Deck, OfficeStore.Today, Scene.SessionSign);
-        if (_board is null || !DeckSelection.On(_pick, _board))
+        _months = DeckMonths.Board(Store.Office, Deck, OfficeStore.Today);
+        if (_board is null || !DeckSelection.On(_pick, _board) || (_scale == DeckScale.Month && _pick is { Kind: DeckPickKind.Card }))
         {
             _pick = null;
         }
@@ -169,10 +184,10 @@ sealed partial class OfficeDeckView : OfficeView
         stage.Children.Add(head);
         if (_board is { } board)
         {
-            var heads = Heads(board);
+            var heads = _scale == DeckScale.Month ? MonthHeads() : Heads(board);
             DockPanel.SetDock(heads, Dock.Top);
             stage.Children.Add(heads);
-            _scroll.Content = Columns(board);
+            _scroll.Content = _scale == DeckScale.Month ? MonthColumns() : Columns(board);
             // The scroll keeps its offset from one drawing to the next: it leaves the stage drawn before.
             (_scroll.Parent as Panel)?.Children.Remove(_scroll);
             stage.Children.Add(_scroll);
@@ -194,7 +209,7 @@ sealed partial class OfficeDeckView : OfficeView
 
     /// The pairs of the card or release in the panel, or the keys of the deck (D-579).
     protected override void DrawKeys() =>
-        _keys.Show(PageKeys(_split.Panel as OfficeDocumentPage) ?? _split.Keys(DeckSelection.DeckKeys(_pick is not null, _board?.Area == true, SessionRuns), pair => new KeyAction(pair, KeyRun(pair.Key))));
+        Keys.Show(PageKeys(_split.Panel as OfficeDocumentPage) ?? Scene.Keys(DeckSelection.DeckKeys(_pick is not null, _board?.Area == true, SessionRuns), pair => new KeyAction(pair, KeyRun(pair.Key))));
 
     protected override void ClearSelection()
     {
@@ -202,20 +217,69 @@ sealed partial class OfficeDeckView : OfficeView
         Draw();
     }
 
-    /// «[icon] Aiko  колода · 85 карточек».
+    /// «[icon] Aiko  продукт · 85 карточек · Harness for two 14 из 28» and «[день] месяц» at the right
+    /// (D-595). The release of this month selects it, as a click on its row does.
     private FrameworkElement Head()
     {
-        var line = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(Edge, 18, Edge, 16) };
-        line.Children.Add(_look.DeckIcon(Deck));
-        line.Children.Add(Widgets.Text(_board?.Deck.Name ?? Deck, "TextBody", "Ink", FontWeights.Medium));
+        var head = new DockPanel { Margin = new Thickness(Edge, 18, Edge, 16) };
+        var scale = new BracketChoice([Strings.DeckScaleDay, Strings.DeckScaleMonth], (int)_scale) { Margin = new Thickness(14, 0, 0, 0) };
+        scale.Picked += index => Rescale((DeckScale)index);
+        DockPanel.SetDock(scale, Dock.Right);
+        head.Children.Add(scale);
+        var icon = _look.DeckIcon(Deck);
+        DockPanel.SetDock(icon, Dock.Left);
+        head.Children.Add(icon);
+        var name = Widgets.Text(_board?.Deck.Name ?? Deck, "TextBody", "Ink", FontWeights.Medium);
+        DockPanel.SetDock(name, Dock.Left);
+        head.Children.Add(name);
         if (_board is { } board)
         {
-            var words = PlanLook.Body(string.Format(CultureInfo.CurrentCulture, Strings.DeckSubtitle, OfficeLook.Cards(board.Total)), "QuietText");
+            // The release of this month keeps its name; the words before it give way first.
+            if (board.Releases.FirstOrDefault() is { } now && OfficeReleases.ColumnOf(now, OfficeStore.Today) == RoadmapColumn.ThisMonth)
+            {
+                var release = NowRelease(now);
+                DockPanel.SetDock(release, Dock.Right);
+                head.Children.Add(release);
+            }
+
+            var words = PlanLook.Body((board.Area ? Strings.DecksArea : Strings.DecksProduct) + " · " + OfficeLook.Cards(board.Total), "QuietText");
             words.Margin = new Thickness(14, 0, 0, 0);
-            line.Children.Add(words);
+            words.TextTrimming = TextTrimming.CharacterEllipsis;
+            head.Children.Add(words);
         }
 
-        return line;
+        return head;
+    }
+
+    /// « · Harness for two 14 из 28»: the release of this month in the head; a click selects it.
+    private FrameworkElement NowRelease(OfficeRelease release)
+    {
+        var selected = _pick is { Kind: DeckPickKind.Release } pick && pick.Number == release.Number;
+        var text = PlanLook.Body(" · ", "QuietText");
+        text.Inlines.Add(new System.Windows.Documents.Run(BracketChoice.Bracketed(release.Name, selected)) { Foreground = Tokens.Brush(selected ? "Ink" : "Muted") });
+        text.Inlines.Add(new System.Windows.Documents.Run(" " + string.Format(CultureInfo.CurrentCulture, Strings.OfficeOf, release.Criteria.Count(c => c.Done), release.Criteria.Count)) { Foreground = Tokens.Brush("QuietText") });
+        var holder = new Border { Background = Brushes.Transparent, Cursor = Cursors.Hand, Child = text };
+        Hover.On(holder);
+        PlanLook.OnClick(holder, () => Select(DeckPick.OfRelease(release.Number)));
+        return holder;
+    }
+
+    /// Day or month (D-595): the selection of a card does not go to the months; a release stays.
+    private void Rescale(DeckScale scale)
+    {
+        if (scale == _scale)
+        {
+            return;
+        }
+
+        _scale = Scene.DeckScale = scale;
+        if (_scale == DeckScale.Month && _pick is { Kind: DeckPickKind.Card })
+        {
+            _pick = null;
+        }
+
+        _split.FadeNext();
+        Draw();
     }
 
     /// «Сегодня 2 из 6 | Завтра 8 | На неделе 5 | Позже 12 | Готово 51» in their own row, a hairline
@@ -270,7 +334,7 @@ sealed partial class OfficeDeckView : OfficeView
             return;
         }
 
-        var columns = _board.Columns.Count;
+        var columns = _scale == DeckScale.Month ? _months.Count : _board.Columns.Count;
         var least = (columns * MinColumn) + ((columns - 1) * ColumnGap);
         var room = _scroll.ViewportWidth > 0 ? _scroll.ViewportWidth - Edge - (Edge - FlatScroll) : least;
         var width = Math.Max(least, room);
@@ -475,7 +539,7 @@ sealed partial class OfficeDeckView : OfficeView
         }
 
         _split.FadeNext();
-        _pick = BoardStep.Deck(_board, _pick, step);
+        _pick = _scale == DeckScale.Month ? BoardStep.Months(_months, _pick, step) : BoardStep.Deck(_board, _pick, step);
         _selectedRow = null;
         Draw();
         IntoSight(_selectedRow);
@@ -513,8 +577,8 @@ sealed partial class OfficeDeckView : OfficeView
             case DeckEscape.Clear:
                 Select(null);
                 break;
-            case DeckEscape.ToRegister:
-                Scene.Go(new OfficePlace(OfficePage.Decks));
+            case DeckEscape.Back when Scene.CanGoBack:
+                Scene.Back();
                 break;
         }
     }
@@ -523,6 +587,8 @@ sealed partial class OfficeDeckView : OfficeView
     private Action KeyRun(string key) => InputMap.ActionOf(key, Offered) switch
     {
         InputAction.ToSession => () => SessionHere(),
+        InputAction.SwitchView => () => Rescale(_scale == DeckScale.Day ? DeckScale.Month : DeckScale.Day),
+        InputAction.Open => OpenWhole,
         InputAction.New => StartAdding,
         InputAction.NewRelease => NewRelease,
         InputAction.Edit => Edit,
@@ -531,7 +597,7 @@ sealed partial class OfficeDeckView : OfficeView
     };
 
     private static readonly InputAction[] Offered =
-        [InputAction.ToSession, InputAction.New, InputAction.NewRelease, InputAction.Edit, InputAction.Back, InputAction.Search];
+        [InputAction.ToSession, InputAction.SwitchView, InputAction.Open, InputAction.New, InputAction.NewRelease, InputAction.Edit, InputAction.Back, InputAction.Search];
 
     /// Ctrl+Enter (D-589): into the session of the selected card or release; with nothing of the
     /// kind selected, a new empty session in the folder of the deck (D-565).
@@ -545,7 +611,8 @@ sealed partial class OfficeDeckView : OfficeView
 
     /// The card or release in the panel hears its keys first (D-579). Then Ctrl+Enter goes into the
     /// session of the selected or starts one of the deck, N types a new card, R opens a new release of the deck in the panel,
-    /// E edits the deck, Esc clears the selection or goes back to the register.
+    /// E edits the deck, Tab turns day and month, Enter opens the selected release whole, Esc clears
+    /// the selection or goes back a screen.
     private void OnKey(object sender, KeyEventArgs e)
     {
         if (e.Handled || e.OriginalSource is TextBox || _layer.IsOpen)
@@ -573,6 +640,12 @@ sealed partial class OfficeDeckView : OfficeView
 
         switch (InputKeys.Of(e, Offered))
         {
+            case InputAction.SwitchView:
+                Rescale(_scale == DeckScale.Day ? DeckScale.Month : DeckScale.Day);
+                break;
+            case InputAction.Open:
+                OpenWhole();
+                break;
             case InputAction.New:
                 StartAdding();
                 break;
@@ -593,6 +666,21 @@ sealed partial class OfficeDeckView : OfficeView
     }
 
     private void NewRelease() => Scene.NewRelease(Store, Deck);
+
+    /// The release of a card in the panel (D-586, AIKO-654): a release of this deck is selected in
+    /// place, in the month it stands in.
+    public override bool SelectRelease(OfficeStore store, int number)
+    {
+        if (store != Store || store.Office.FindRelease(number)?.Deck != Deck)
+        {
+            return false;
+        }
+
+        _split.FadeNext();
+        _pick = DeckPick.OfRelease(number);
+        Draw();
+        return true;
+    }
 
     /// The selection of a door of the checks.
     private static DeckPick? Door(string door) => door.Split(':') switch

@@ -71,17 +71,28 @@ public static class DashSelection
     /// What Enter opens: the selected card or release, nothing else.
     public static PlanKey? Openable(DashPick? pick) => pick?.Kind == DashPickKind.Item ? pick.Item : null;
 
-    /// The pairs of the keys line: Tab scale, ← back, → forward (closed while the window ends
-    /// today), Enter open, Esc clear the selection, Ctrl+Shift+K search. A selected card or release
-    /// puts Ctrl+Enter to session first.
+    /// The pairs of the keys line: V spend (D-595), Tab scale, ← back, → forward (closed while the
+    /// window ends today), Enter open, Esc clear the selection, Ctrl+Shift+K search. A selected card
+    /// or release puts Ctrl+Enter to session first.
     public static IReadOnlyList<KeyPair> Keys(DashBoard board, bool? session = null) =>
     [
         .. KeyPairs.SessionFirst(session),
+        new(InputMap.Key(InputAction.SpendView), Strings.KeysSpend),
         new(InputMap.Key(InputAction.SwitchView), Strings.PlanKeyScale),
         new(InputMap.Key(InputAction.Earlier), Strings.DashKeyBack),
         new(InputMap.Key(InputAction.Later), Strings.DashKeyForward, board.CanGoForward ? KeyTone.Normal : KeyTone.Closed),
         new(InputMap.Key(InputAction.Open), Strings.PlanKeyOpen),
         new(InputMap.Key(InputAction.Back), Strings.PlanKeyClear),
+        KeyPairs.Search,
+    ];
+
+    /// The keys line of Spend (D-595): V back to the done work, Tab the window, Esc to the done
+    /// work, Ctrl+Shift+K search.
+    public static IReadOnlyList<KeyPair> SpendKeys() =>
+    [
+        new(InputMap.Key(InputAction.SpendView), Strings.KeysDoneView),
+        new(InputMap.Key(InputAction.SwitchView), Strings.KeysWindow),
+        new(InputMap.Key(InputAction.Back), Strings.KeysBackToDone),
         KeyPairs.Search,
     ];
 }

@@ -257,6 +257,8 @@
     ],
     "deck": [
       "toSession",
+      "open",
+      "switchView",
       "pick",
       "step",
       "new",

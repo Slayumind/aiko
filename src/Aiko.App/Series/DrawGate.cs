@@ -35,8 +35,8 @@ sealed class DrawGate
     public void Forget() => _drawnFrom = null;
 }
 
-/// A text that is the same for two sets of data with the same content: records and lists by what
-/// they hold, other objects (a terminal, a control) by who they are.
+/// A text that is the same for two sets of data with the same content: records, tuples and lists by
+/// what they hold, other objects (a terminal, a control) by who they are.
 static class ViewKey
 {
     public static string Of(params object?[] data)
@@ -66,6 +66,19 @@ static class ViewKey
                 return;
             case bool flag:
                 text.Append(flag ? 'T' : 'F');
+                return;
+
+            // A tuple, as the signs and counts of an environment, by what it holds: written by who
+            // it is, the same counts drew the column again on every event.
+            case System.Runtime.CompilerServices.ITuple tuple when depth < 12:
+                text.Append('(');
+                for (var at = 0; at < tuple.Length; at++)
+                {
+                    Write(text, tuple[at], depth + 1);
+                    text.Append(',');
+                }
+
+                text.Append(')');
                 return;
             case IEnumerable items when depth < 12:
                 text.Append('[');

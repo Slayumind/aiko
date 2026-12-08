@@ -110,13 +110,13 @@
   "keys": {
     "register": ["↑↓", "N", "Ctrl+Shift+K"],
     "registerSelected": ["↑↓", "Enter", "N", "Esc", "Ctrl+Shift+K"],
-    "deck": ["Ctrl+Enter", "N", "R", "E", "Esc", "Ctrl+Shift+K"]
+    "deck": ["Ctrl+Enter", "Tab", "N", "R", "E", "Ctrl+Shift+K"], "deckSelected": ["Ctrl+Enter", "Tab", "N", "R", "E", "Esc", "Ctrl+Shift+K"]
   },
   "escape": [
     [true, false, "Clear"],
     [false, false, "PassOn"],
     [true, true, "Clear"],
-    [false, true, "ToRegister"]
+    [false, true, "Back"]
   ],
   "lead": [
     ["Aiko — среда. More text.\n\n**Where.** x", "Aiko — среда."],

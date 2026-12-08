@@ -96,6 +96,12 @@ sealed partial class TerminalHost
             case TerminalKeyAction.CloseSession:
                 _panel.AskClose();
                 return true;
+            case TerminalKeyAction.Agents:
+                ToBranch(WindowBranch.Agents);
+                return true;
+            case TerminalKeyAction.Office:
+                ToBranch(WindowBranch.Office);
+                return true;
             default:
                 return false;
         }
@@ -140,24 +146,21 @@ sealed partial class TerminalHost
         }
     }
 
-    /// Ctrl+B: the list folds away or comes back. A narrow window has no column for the list, so
-    /// there Ctrl+B opens it under the tab of its environment, or closes it. On a screen of the
-    /// Office it folds the panel on the right of the screen (D-560).
+    /// Ctrl+B: the left column folds away or comes back, on every screen of both branches (D-558,
+    /// D-595). A narrow window folds it by itself, and there Ctrl+B opens it for a while.
     private void ToggleList()
     {
-        if (_officeScene is { } scene)
-        {
-            scene.TogglePanel();
-            return;
-        }
-
-        if (SettingsOpen || _panel.ToggleListUnderTab())
+        if (SettingsOpen || _panel.ToggleColumnWhenNarrow())
         {
             return;
         }
 
         Change(_model.ToggledList());
-        _window.Dispatcher.BeginInvoke(FocusOpenTerminal, System.Windows.Threading.DispatcherPriority.Input);
+        _officeScene?.KeysChanged();
+        if (_officeScene is null)
+        {
+            _window.Dispatcher.BeginInvoke(FocusOpenTerminal, System.Windows.Threading.DispatcherPriority.Input);
+        }
     }
 
     /// The name of a WPF key in the table of the core.

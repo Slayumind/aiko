@@ -63,7 +63,6 @@ sealed partial class TerminalPanel
     private KeyAction KeyActionOf(SessionKey key) => key.Action switch
     {
         SessionKeyAction.New => new KeyAction(key.Pair, () => CreateAsked?.Invoke()),
-        SessionKeyAction.Rename => new KeyAction(key.Pair, StartRename),
         SessionKeyAction.Close => new KeyAction(key.Pair, AskClose),
         SessionKeyAction.Save => new KeyAction(key.Pair, () => _finishRename?.Invoke(true)),
         SessionKeyAction.Cancel => new KeyAction(key.Pair, () => _finishRename?.Invoke(false)),
