@@ -50,6 +50,12 @@ public enum OfficeRefs {
         card.deck.map { "\($0)-\(card.number)" } ?? "#\(card.number)"
     }
 
+    /// The folder a session of a deck starts in: the first folder of the deck, or the Office folder
+    /// when the deck has none or is not known (D-481). Rows: spec/cases/deck-folder.
+    public static func sessionFolder(_ office: OfficeData, _ deck: String?, _ officeFolder: String) -> String {
+        office.findDeck(deck)?.folders.first { !$0.trimmingCharacters(in: .whitespaces).isEmpty } ?? officeFolder
+    }
+
     /// The deck whose folder holds this one: the folder itself or a folder inside it. The deepest
     /// match wins, so a project inside another project finds its own deck.
     public static func deckOfFolder(_ office: OfficeData, _ folder: String?) -> OfficeDeck? {
