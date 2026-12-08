@@ -41,4 +41,6 @@ decisions and code. Check each key claim against its source before the user sees
   then the tables with sources.
 - A brief for the next session in the card: what to read, the questions for the user one by one
   with a recommended answer, and the rules that hold from now on.
-- Process lessons go to the rules or to memory only after the user's word.
+- After the user's word, a process lesson goes the same day into a skill, the project's rules or
+  the plan (the order of cards, a blocker). Memory holds only a pointer: a rule in memory does not
+  change the next plan.

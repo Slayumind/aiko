@@ -69,6 +69,10 @@ story helps: "When …, I want …, so I can …".
 - Good: "I keep decks, cards and releases in the Aiko window; agents work with them in a session."
 - Bad: "Ship the Office screens."
 
+Name one role that gets the change; other roles are guards ("nothing changes for X"). Size the
+release before work (`work-cycle`, "Sizing a release"): the estimate stays with the release, the
+fact comes as a comment when it ships.
+
 **Release criteria** — 3 to 7 lines. Each one:
 - is yes or no, and can be checked now: no "after a week", no "works", "better" or "fast" without
   a number;
@@ -82,7 +86,7 @@ A release ships only when every criterion is ticked. The owner ships it, in the 
 **A release name** — a short title in the style of game add-ons: "Cards & Decks", "Frames &
 Sprites", "Spring Cleaning". No product before a colon: the deck already names the product.
 
-**A card** — work of about a week, one theme.
+**A card** — work of one to three days, one theme.
 - Title: a verb and a result, up to 50 characters: "Add shapes to the Media Editor".
 - Description: one or two sentences — why the card is there and what one must know to start; the
   numbers of the decisions and linked cards.
