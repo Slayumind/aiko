@@ -206,17 +206,32 @@ sealed class ColumnDrag
         Follow(Mouse.GetPosition(_host));
     }
 
-    /// The elements of a panel that are on screen, with their places in the panel.
+    /// A panel of rows inside a column that stands for one group, as the rows of a deck on the Plan
+    /// that the column of decks lights together (D-595): its rows count as rows of the column.
+    public static readonly object GroupTag = new();
+
+    /// The elements of a panel that are on screen, with their places in the panel; the rows of a
+    /// group are taken one by one.
     private static List<Item> Items(Panel panel)
     {
         var rows = new List<Item>();
-        foreach (var child in panel.Children.OfType<FrameworkElement>().Where(child => child.Visibility == Visibility.Visible))
-        {
-            var top = child.TranslatePoint(new Point(0, 0), panel).Y - child.Margin.Top;
-            rows.Add(new Item(child, top, child.ActualHeight + child.Margin.Top + child.Margin.Bottom));
-        }
-
+        Add(panel.Children);
         return rows;
+
+        void Add(UIElementCollection children)
+        {
+            foreach (var child in children.OfType<FrameworkElement>().Where(child => child.Visibility == Visibility.Visible))
+            {
+                if (child is Panel { Tag: var tag } group && ReferenceEquals(tag, GroupTag))
+                {
+                    Add(group.Children);
+                    continue;
+                }
+
+                var top = child.TranslatePoint(new Point(0, 0), panel).Y - child.Margin.Top;
+                rows.Add(new Item(child, top, child.ActualHeight + child.Margin.Top + child.Margin.Bottom));
+            }
+        }
     }
 
     private void OnMove(object sender, MouseEventArgs e)

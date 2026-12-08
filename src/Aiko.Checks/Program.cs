@@ -395,10 +395,10 @@ static class Program
             return;
         }
 
-        // The one row of tabs in the title bar: --try-title-tabs <report>
-        if (args is ["--try-title-tabs", var titleTabsReport, ..])
+        // The left column of the window from two branches: --try-column <report>
+        if (args is ["--try-column", var titleTabsReport, ..])
         {
-            Environment.Exit(TerminalTitleTabsCheck.Run(titleTabsReport));
+            Environment.Exit(TerminalColumnCheck.Run(titleTabsReport));
             return;
         }
 
@@ -521,6 +521,14 @@ static class Program
         if (args is ["--snapshot-terminal", var terminalPath, ..])
         {
             TerminalSnapshot.Write(terminalPath, args.Length > 2 ? args[2] : null, args[Math.Min(3, args.Length)..]);
+            return;
+        }
+
+        // The window from two branches in a state of its mockup (D-595):
+        // --snapshot-window out.png <state> <office folder> [other office folder]
+        if (args is ["--snapshot-window", var windowPath, var windowState, ..])
+        {
+            WindowSnapshot.Write(windowPath, windowState, args[3..]);
             return;
         }
 

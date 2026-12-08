@@ -163,13 +163,13 @@ public class OfficeDecksCaseTests
         Assert.Equal(Keys(keys, "register"), DeckSelection.RegisterKeys(false).Select(k => k.Key));
         Assert.Equal(Keys(keys, "registerSelected"), DeckSelection.RegisterKeys(true).Select(k => k.Key));
         Assert.Equal(Keys(keys, "deck"), DeckSelection.DeckKeys(false).Select(k => k.Key));
-        Assert.Equal(Keys(keys, "deck"), DeckSelection.DeckKeys(true).Select(k => k.Key));
+        Assert.Equal(Keys(keys, "deckSelected"), DeckSelection.DeckKeys(true).Select(k => k.Key));
         Assert.Equal(Strings.KeysPick, DeckSelection.RegisterKeys(false)[0].Verb);
         Assert.Equal(Strings.DecksKeyOpenDeck, DeckSelection.RegisterKeys(true)[1].Verb);
-        Assert.Equal(Strings.DeckKeyBack, DeckSelection.DeckKeys(false)[4].Verb);
-        Assert.Equal(Strings.PlanKeyClear, DeckSelection.DeckKeys(true)[4].Verb);
-        Assert.Equal(Strings.KeysNewRelease, DeckSelection.DeckKeys(false)[2].Verb);
-        Assert.Equal(Strings.KeysNewGoal, DeckSelection.DeckKeys(false, area: true)[2].Verb);
+        Assert.Equal(Strings.PlanKeyScale, DeckSelection.DeckKeys(false)[1].Verb);
+        Assert.Equal(Strings.PlanKeyClear, DeckSelection.DeckKeys(true)[5].Verb);
+        Assert.Equal(Strings.KeysNewRelease, DeckSelection.DeckKeys(false)[3].Verb);
+        Assert.Equal(Strings.KeysNewGoal, DeckSelection.DeckKeys(false, area: true)[3].Verb);
     }
 
     [Fact]
@@ -212,6 +212,18 @@ public class OfficeDecksCaseTests
         Assert.Equal(
             want.GetProperty("bars").EnumerateArray().Select(n => n.GetInt32()),
             board.SelectMany(column => column.Rows).Where(row => row.Bar.Count > 0).Select(row => row.Release.Number));
+    }
+
+    /// ↑↓ on a deck by months go through its releases in reading order, the shipped ones last (D-595).
+    [Fact]
+    public void Arrows_on_a_deck_by_months_step_through_its_releases()
+    {
+        var board = DeckMonths.Board(Offices()[0].Office, "AIKO", Today);
+
+        Assert.Equal(DeckPick.OfRelease(12), BoardStep.Months(board, null, 1));
+        Assert.Equal(DeckPick.OfRelease(11), BoardStep.Months(board, DeckPick.OfRelease(10), 1));
+        Assert.Equal(DeckPick.OfRelease(13), BoardStep.Months(board, null, -1));
+        Assert.Equal(DeckPick.OfRelease(13), BoardStep.Months(board, DeckPick.OfRelease(13), 1));
     }
 
     [Fact]

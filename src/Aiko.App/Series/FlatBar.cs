@@ -33,6 +33,41 @@ sealed class FlatBar : PixelElement
     private IReadOnlyList<FlatDivision> _divisions = [];
     private readonly List<Rect> _boxes = [];
 
+    /// How far the divisions of other groups have faded for the group in the light: 0 none, 1 down
+    /// to Shaded (D-595). It is animated, so the bar draws only while it moves.
+    private static readonly DependencyProperty ShadeProperty = DependencyProperty.Register(
+        nameof(Shade), typeof(double), typeof(FlatBar), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
+
+    /// What the divisions of the other groups keep of themselves in the light of one group.
+    public const double Shaded = 0.2;
+
+    private string? _spot;
+
+    private double Shade
+    {
+        get => (double)GetValue(ShadeProperty);
+        set => SetValue(ShadeProperty, value);
+    }
+
+    /// The divisions of one group stay and the others fade to Shaded over the hover of the window;
+    /// null brings them all back. The column of decks lights a deck so (D-595).
+    public void Spot(string? group, bool animate = true)
+    {
+        if (group is not null)
+        {
+            _spot = group;
+        }
+
+        if (animate && Motion.IsOn)
+        {
+            BeginAnimation(ShadeProperty, Motion.To(group is null ? 0 : 1, Motion.Hover, Motion.Standard));
+            return;
+        }
+
+        BeginAnimation(ShadeProperty, null);
+        Shade = group is null ? 0 : 1;
+    }
+
     public FlatBar()
     {
         Height = 8;
@@ -115,7 +150,18 @@ sealed class FlatBar : PixelElement
             var box = across ? new Rect(from, 0, size, thickness) : new Rect(0, from, thickness, size);
             var snapped = Snap(grid, box);
             _boxes.Add(snapped);
+            var faded = Shade > 0 && _spot is not null && (division.Tag as BarBlock)?.Group != _spot;
+            if (faded)
+            {
+                drawingContext.PushOpacity(1 - ((1 - Shaded) * Shade));
+            }
+
             FillOnPixels(drawingContext, BrushOf(division), snapped);
+            if (faded)
+            {
+                drawingContext.Pop();
+            }
+
             from += size + Gap;
         }
     }

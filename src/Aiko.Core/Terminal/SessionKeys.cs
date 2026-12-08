@@ -7,7 +7,6 @@ public enum SessionKeyAction
 {
     ToggleList,
     New,
-    Rename,
 
     /// Opens the question «close?» in the row of the chosen session.
     Close,
@@ -86,12 +85,11 @@ public static class SessionKeys
             new(SessionKeyAction.Save, new KeyPair(InputMap.Key(InputAction.Open), Strings.KeysSave)),
             new(SessionKeyAction.Cancel, KeyPairs.Cancel),
         ],
-        _ when !hasSession => [New, Find],
+        _ when !hasSession => [Toggle(folded), New, Find],
         _ =>
         [
-            new(SessionKeyAction.ToggleList, new KeyPair(InputMap.Key(InputAction.TogglePanel), folded ? Strings.KeysUnfold : Strings.KeysFold)),
+            Toggle(folded),
             New,
-            new(SessionKeyAction.Rename, new KeyPair(InputMap.Key(InputAction.Rename), Strings.KeysRename)),
             new(SessionKeyAction.Close, new KeyPair(InputMap.Key(InputAction.CloseSession), Strings.KeysClose, KeyTone.Danger)),
             Find,
             .. input is { } kind ? Input(kind) : [],
@@ -112,8 +110,11 @@ public static class SessionKeys
             new(SessionKeyAction.Compose, new KeyPair(InputMap.Key(InputAction.Editor), Strings.KeysEditor)),
         ];
 
-    /// A new session: the key of «to session» on every screen (D-565, D-589).
-    private static SessionKey New => new(SessionKeyAction.New, new KeyPair(InputMap.Key(InputAction.ToSession), Strings.KeysNew));
+    /// The left column of the window folds and comes back, first on every screen (D-595).
+    private static SessionKey Toggle(bool folded) => new(SessionKeyAction.ToggleList, PaneWidths.WithToggle([], folded)[0]);
+
+    /// A new agent: the key of «to session» on every screen (D-565, D-589, D-595).
+    private static SessionKey New => new(SessionKeyAction.New, new KeyPair(InputMap.Key(InputAction.ToSession), Strings.KeysNewAgent));
 
     private static SessionKey Find => new(SessionKeyAction.Find, KeyPairs.Search);
 }

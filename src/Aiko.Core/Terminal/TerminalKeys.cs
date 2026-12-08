@@ -30,6 +30,10 @@ public enum TerminalKeyAction
 
     /// F2: the name of the chosen session becomes a field in its row (D-557).
     Rename,
+
+    /// Ctrl+1 and Ctrl+2: the branches of the window, Agents and Office (D-595).
+    Agents,
+    Office,
 }
 
 /// What the window knows when a key comes.
@@ -47,7 +51,7 @@ public static class TerminalKeys
         InputAction.Settings, InputAction.Editor, InputAction.Paste, InputAction.CopySelection, InputAction.Copy,
         InputAction.ZoomIn, InputAction.ZoomOut, InputAction.ZoomReset, InputAction.ToSession, InputAction.Search,
         InputAction.FindInOutput, InputAction.NextSession, InputAction.PreviousSession, InputAction.Dictate,
-        InputAction.TogglePanel, InputAction.CloseSession,
+        InputAction.TogglePanel, InputAction.CloseSession, InputAction.Agents, InputAction.Office,
     ];
 
     public static TerminalKeyAction For(string key, bool shift, TerminalKeyState state)
@@ -56,10 +60,15 @@ public static class TerminalKeys
         var name = InputMap.Mod + "+" + (shift && key != "Plus" ? "Shift+" : "") + Bare(key);
         var action = InputMap.ActionOf(name, Window);
 
-        // The settings open and close with their key at any time (D-374).
-        if (action == InputAction.Settings)
+        // The settings open and close with their key at any time (D-374); a branch leaves them.
+        switch (action)
         {
-            return TerminalKeyAction.ToggleSettings;
+            case InputAction.Settings:
+                return TerminalKeyAction.ToggleSettings;
+            case InputAction.Agents:
+                return TerminalKeyAction.Agents;
+            case InputAction.Office:
+                return TerminalKeyAction.Office;
         }
 
         // While the settings are open the keys of the sessions wait: the fields of a page take

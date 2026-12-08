@@ -275,17 +275,36 @@ sealed class OfficeCardPage : OfficeDocumentPage
         return row;
     }
 
-    /// The release by its name and the criterion the card serves (D-564). A click on the name lists
-    /// «открыть …», then the releases of the deck and «без релиза»; with no release the value is
-    /// «без релиза» itself. A long criterion is cut.
+    /// The release by its name and the criterion the card serves (D-564). A click on the name opens
+    /// the release (D-596, AIKO-654); «сменить» after it lists the releases of the deck and «без
+    /// релиза». With no release the value is «без релиза» itself, and a click lists them. A long
+    /// criterion is cut.
     private DockPanel ReleaseLine(OfficeData office, OfficeDeck deck, OfficeRelease? release)
     {
         var row = new DockPanel { LastChildFill = true };
         var none = deck.Kind == DeckKind.Area ? Strings.OfficeChipNoGoal : Strings.OfficeChipNoRelease;
         TextBlock? name = null;
-        name = DocumentParts.Link(release?.Name ?? none, release is null ? "QuietText" : "Muted", () => ReleaseList(name!, office, deck, release));
+        name = DocumentParts.Link(release?.Name ?? none, release is null ? "QuietText" : "Muted", () =>
+        {
+            if (release is not null)
+            {
+                OpenRelease(release.Number);
+            }
+            else
+            {
+                ReleaseList(name!, office, deck);
+            }
+        });
         DockPanel.SetDock(name, Dock.Left);
         row.Children.Add(name);
+        if (release is not null)
+        {
+            TextBlock? change = null;
+            change = DocumentParts.Link(Strings.OfficeChangeRelease, "QuietText", () => ReleaseList(change!, office, deck));
+            var aside = Aside(change);
+            DockPanel.SetDock(aside, Dock.Right);
+            row.Children.Add(aside);
+        }
         if (release is not null && _card?.Criterion is { } id && release.Criteria.FirstOrDefault(c => c.Id == id) is { } criterion)
         {
             var words = PlanLook.Small(" · " + criterion.Text, "QuietText");
@@ -332,18 +351,13 @@ sealed class OfficeCardPage : OfficeDocumentPage
         Change(o => OfficeWaves.Put(o, _number, wave));
     }
 
-    /// The releases to pick from; the release of the card is opened from the first row.
-    private void ReleaseList(FrameworkElement under, OfficeData office, OfficeDeck deck, OfficeRelease? release)
+    /// The releases to pick from, and «без релиза».
+    private void ReleaseList(FrameworkElement under, OfficeData office, OfficeDeck deck)
     {
         var none = deck.Kind == DeckKind.Area ? Strings.OfficeChipNoGoal : Strings.OfficeChipNoRelease;
         var rows = OfficeReleases.Roadmap(office, deck.Code, OfficeStore.Today)
             .Select(x => (UIElement)OfficeParts.ChoiceRow(x.Name, _card?.Release == x.Number, () => SetRelease(x.Number)))
             .Append(OfficeParts.ChoiceRow(none, _card?.Release is null, () => SetRelease(null)));
-        if (release is not null)
-        {
-            UIElement[] open = [OfficeParts.ChoiceRow(string.Format(OfficeLook.Culture, Strings.OfficeOpenNamed, release.Name), null, () => OpenRelease(release.Number)), OfficeParts.ListLine()];
-            rows = open.Concat(rows);
-        }
         CloseList();
         _list = OfficeParts.ChoiceList(under, rows);
         PopupZoom.Fit(_list);

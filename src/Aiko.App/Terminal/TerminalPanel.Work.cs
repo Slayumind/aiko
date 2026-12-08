@@ -29,14 +29,7 @@ sealed partial class TerminalPanel
         };
 
         // Let go far to the right, the panel goes away as Esc takes it: a page has nothing to fold to.
-        _workSplit.FoldChanged += () =>
-        {
-            if (_workSplit.Folded)
-            {
-                _workSplit.ToggleFold();
-                CloseWork();
-            }
-        };
+        _workSplit.Dismissed += CloseWork;
         _workHolder.PreviewKeyDown += WorkKeyDown;
         _workHolder.IsKeyboardFocusWithinChanged += (_, _) => ShowWorkKeys();
         return _workSplit;

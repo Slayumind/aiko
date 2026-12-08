@@ -17,7 +17,6 @@ sealed partial class TerminalPanel
     /// The palette at the top of the window, in the middle, over the terminal.
     public void ShowPalette(PaletteView palette)
     {
-        _listPopup.IsOpen = false;
         _palettePopup.IsOpen = false;
         _palettePopup.Child = palette;
         palette.Width = Math.Max(240, Math.Min(PaletteView.CardWidth, ActualWidth - 32));

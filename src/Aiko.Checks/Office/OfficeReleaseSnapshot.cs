@@ -25,7 +25,7 @@ static class OfficeReleaseSnapshot
         int? number = int.TryParse(which, out var n) ? n : null;
         var deck = which.StartsWith("new:", StringComparison.Ordinal) ? which[4..] : null;
 
-        var scene = new OfficeScene(new OfficeStore(OfficeDocumentDoors.EnvironmentFor(folder), Dispatcher.CurrentDispatcher), new OfficePlace(OfficePage.Decks));
+        var scene = new OfficeScene(new OfficeStore(OfficeDocumentDoors.EnvironmentFor(folder), Dispatcher.CurrentDispatcher), new OfficePlace(OfficePage.Plan));
         if (number is { } known)
         {
             OfficeDocumentDoors.Release(scene.Stores[0], known);

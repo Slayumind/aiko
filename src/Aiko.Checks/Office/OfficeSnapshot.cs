@@ -39,8 +39,9 @@ static class OfficeSnapshot
         // snapshot never reads the settings of this computer.
         var other = args.Length > 7 && args[7] != "-" ? args[7] : null;
         OpenDoors();
-        OfficeDecksView.TryNewDeck = page == OfficePage.Decks && deck?.StartsWith("+new", StringComparison.Ordinal) == true;
-        if (OfficeDecksView.TryNewDeck)
+        // A deck «+new…» opens the panel of a new deck over the Plan, as the «+» of the column does.
+        var tryNewDeck = deck?.StartsWith("+new", StringComparison.Ordinal) == true;
+        if (tryNewDeck)
         {
             deck = null;
         }
@@ -53,8 +54,10 @@ static class OfficeSnapshot
         frame.UpdateLayout();
         var firstDraw = watch.ElapsedMilliseconds;
 
-        if (OfficeDecksView.TryNewDeck)
+        if (tryNewDeck)
         {
+            scene.NewDeck(scene.Stores[0]);
+            frame.UpdateLayout();
             TypeNewDeck(frame, newDeck!);
         }
 
@@ -119,7 +122,6 @@ static class OfficeSnapshot
         OfficeDashboardView.TryScale = Environment.GetEnvironmentVariable("AIKO_TRY_DASH_SCALE") is "quarter" or "Quarter" ? Aiko.Core.Office.DashScale.Quarter : Aiko.Core.Office.DashScale.Week;
         OfficeDashboardView.TryBack = int.TryParse(Environment.GetEnvironmentVariable("AIKO_TRY_DASH_BACK"), out var back) ? back : 0;
         OfficeDashboardView.TryPick = Environment.GetEnvironmentVariable("AIKO_TRY_DASH_PICK");
-        OfficeDecksView.TryPick = Environment.GetEnvironmentVariable("AIKO_TRY_DECKS_PICK");
         OfficeDeckView.TryPick = Environment.GetEnvironmentVariable("AIKO_TRY_DECK_PICK");
         OfficeDeckView.TryEdit = Environment.GetEnvironmentVariable("AIKO_TRY_EDIT") == "1";
         OfficeDeckView.TryAdding = Environment.GetEnvironmentVariable("AIKO_TRY_NEW_CARD") == "1";
@@ -129,18 +131,13 @@ static class OfficeSnapshot
         OfficeSearchView.TryReturn = Number("AIKO_TRY_RETURN");
     }
 
-    /// AIKO_TRY_PANE=<width> gives the panel on the right of the screen the width a drag would,
-    /// AIKO_TRY_PANE=folded folds it away as Ctrl+B does (D-560).
+    /// AIKO_TRY_PANE=<width> gives the panel on the right of the screen the width a drag would (D-560).
     private static PaneMemory Panes(OfficePage page)
     {
         var panes = new PaneMemory();
-        var pane = Enum.Parse<Aiko.Core.Series.Pane>(page.ToString());
         var asked = Environment.GetEnvironmentVariable("AIKO_TRY_PANE");
-        if (asked == "folded")
-        {
-            panes.Fold(pane, true);
-        }
-        else if (double.TryParse(asked, System.Globalization.CultureInfo.InvariantCulture, out var width))
+        if (Enum.TryParse<Aiko.Core.Series.Pane>(page.ToString(), out var pane)
+            && double.TryParse(asked, System.Globalization.CultureInfo.InvariantCulture, out var width))
         {
             panes.Save(pane, width);
         }
@@ -154,13 +151,14 @@ static class OfficeSnapshot
     /// folder the first environment is named Aiko and the other Work, as on the mockups (D-521).
     /// AIKO_TRY_CONVERSATIONS=<config folder>;<config folder> gives the search the conversations
     /// Claude Code keeps there, one folder per environment in their order, as the window reads them.
-    public static OfficeScene Scene(string folder, string? other, OfficePage page, string? deck, OfficeLive? live = null)
+    public static OfficeScene Scene(string folder, string? other, OfficePage page, string? deck, OfficeLive? live = null, (string First, string Second)? names = null)
     {
-        var environment = new AikoEnvironment(other is null ? "Snapshot" : "Aiko", ["snapshot"]) { OfficeFolder = folder };
+        var (first, second) = names ?? ("Aiko", "Work");
+        var environment = new AikoEnvironment(other is null ? "Snapshot" : first, ["snapshot"]) { OfficeFolder = folder };
         List<OfficeStore> stores = [new OfficeStore(environment, Dispatcher.CurrentDispatcher)];
         if (other is not null)
         {
-            stores.Add(new OfficeStore(new AikoEnvironment("Work", ["snapshot-work"]) { OfficeFolder = other }, Dispatcher.CurrentDispatcher));
+            stores.Add(new OfficeStore(new AikoEnvironment(second, ["snapshot-work"]) { OfficeFolder = other }, Dispatcher.CurrentDispatcher));
         }
 
         // A deck is looked up in every environment: its code is one in the whole Office (D-529).

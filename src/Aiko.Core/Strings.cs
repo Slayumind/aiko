@@ -787,7 +787,6 @@ public static class Strings
             ["PlanEmptyNextMonth"] = ("Nothing for next month. Drag a release here.", "На следующий месяц ничего. Перетащи сюда релиз."),
             ["PlanEmptyLaterMonths"] = ("No plans further out. {key:newRelease} makes a new release.", "Дальше планов нет. {key:newRelease} — новый релиз."),
             ["PlanGoalMeta"] = ("goal · {0}", "цель · {0}"),
-            ["PlanTodayDate"] = ("Today, {0}", "Сегодня, {0}"),
             ["PlanDone"] = ("Done", "Сделано"),
             ["PlanOther"] = ("Other", "Другое"),
             ["PlanCriteria"] = ("Criteria", "Критерии"),
@@ -888,13 +887,11 @@ public static class Strings
             ["OfficeWithoutGoal"] = ("a goal", "цели"),
             ["KeysArchive"] = ("archive", "в архив"),
             ["OfficePropType"] = ("Type", "Тип"),
-            ["OfficeOpenNamed"] = ("open “{0}”", "открыть «{0}»"),
             ["OfficeAllToday"] = ("all for today", "все на сегодня"),
             ["KeysFold"] = ("collapse", "свернуть"),
             ["KeysUnfold"] = ("expand", "развернуть"),
             ["KeysNew"] = ("new", "новая"),
             ["KeysStep"] = ("move", "сдвинуть"),
-            ["KeysRename"] = ("rename", "переименовать"),
             ["KeysSave"] = ("save", "сохранить"),
             ["KeysKeep"] = ("keep", "оставить"),
             ["KeysDictate"] = ("dictate", "надиктовать"),
@@ -927,17 +924,7 @@ public static class Strings
             ["DashShippedMany"] = ("{0} releases", "{0} выпусков"),
             ["DashDayFormat"] = ("ddd d", "ddd d"),
             ["DashLongDateFormat"] = ("MMMM d", "d MMMM"),
-            ["DashDoneNorm"] = ("{0} · norm {1}", "{0} · норма {1}"),
-            ["DashDoneShipped"] = ("{0} · releases {1}", "{0} · выпусков {1}"),
-            ["DashSpendNotKept"] = ("Spend: the session log is not kept yet.", "Расход: журнал сессий ещё не ведётся."),
-            ["DashDecksWeek"] = ("Decks in 7 days", "Колоды за 7 дней"),
-            ["DashDecksQuarter"] = ("Decks in 90 days", "Колоды за 90 дней"),
-            ["DashColumnDone"] = ("done", "сделано"),
-            ["DashColumnSpend"] = ("spend", "расход"),
             ["DashEmptyWindow"] = ("Nothing was closed in this window.", "В этом окне ничего не закрыто."),
-            ["DashWaitingTitle"] = ("Waiting for you · {0}", "Ждут тебя · {0}"),
-            ["DashWaitingNone"] = ("Waiting for you", "Ждут тебя"),
-            ["DashNobodyWaits"] = ("Nobody is waiting now.", "Сейчас никто не ждёт."),
             ["DashAgeHours"] = ("{0}h", "{0}ч"),
             ["DashAgeDays"] = ("{0}d", "{0}д"),
             ["DashDayClosed"] = ("{0}, {1} · closed {2}", "{0}, {1} · закрыто {2}"),
@@ -965,11 +952,10 @@ public static class Strings
             ["DecksReachedCount"] = ("Goals reached: {0}.", "Достигнуто целей: {0}."),
             ["DecksKeyOpenDeck"] = ("open deck", "открыть колоду"),
             ["DecksKeyNewDeck"] = ("new deck", "новая колода"),
-            ["DeckSubtitle"] = ("deck · {0}", "колода · {0}"),
             ["DeckLater"] = ("later", "позже"),
             ["DeckKeyNewCard"] = ("new card", "новая карточка"),
             ["DeckKeyEdit"] = ("edit", "изменить"),
-            ["DeckKeySession"] = ("new session", "новая сессия"),
+            ["DeckKeySession"] = ("to session", "к сессии"),
             ["DeckKeyBack"] = ("to decks", "к колодам"),
             ["SearchFound"] = ("{0} found", "найдено {0}"),
             ["SearchFoundTitle"] = ("Found {0}", "Найдено {0}"),
@@ -1036,20 +1022,26 @@ public static class Strings
             ["ChipFreeMany"] = ("free {0}", "свободны {0}"),
             ["ChipWorkingOne"] = ("working {0}", "работает {0}"),
             ["ChipWorkingMany"] = ("working {0}", "работают {0}"),
-            ["ChipLimitTip"] = ("limit {0}", "лимит {0}"),
             ["DashViewDone"] = ("done", "сделано"),
             ["DashViewSpend"] = ("spend", "расход"),
             ["KeysSpend"] = ("spend", "расход"),
             ["KeysDoneView"] = ("done", "сделано"),
             ["KeysBackToDone"] = ("to done", "к сделанному"),
-            ["KeysNewAgent"] = ("new agent", "новый агент"),
-            ["KeysToPlan"] = ("to Plan", "к Плану"),
-            ["KeysReleaseSession"] = ("release session", "сессия релиза"),
             ["DeckScaleDay"] = ("day", "день"),
             ["DeckScaleMonth"] = ("month", "месяц"),
             ["DeckMonthEmpty"] = ("Empty. Drag a release here.", "Пусто. Перетащи сюда релиз."),
             ["DeckReleaseLine"] = ("criteria {0} of {1} · cards {2} of {3}", "критерии {0} из {1} · карточки {2} из {3}"),
             ["DeckReleaseShipped"] = ("shipped {0}", "выпущен {0}"),
+            ["KeysRename"] = ("rename", "переименовать"),
+            ["KeysWindow"] = ("window", "окно"),
+            ["DashSpendWeek"] = ("Spend over 7 days", "Расход за 7 дней"),
+            ["DashSpendMonth"] = ("Spend over 30 days", "Расход за 30 дней"),
+            ["DashSpendScaleMonth"] = ("30 days", "30 дней"),
+            ["DashSpendEnvironments"] = ("Environments", "Среды"),
+            ["DashSpendEmpty"] = ("Aiko doesn't keep the spend log yet: the spend of projects, releases, skills and subagents shows up once it does.", "Журнал расхода Aiko пока не ведёт: расход по проектам, релизам, навыкам и субагентам появится, когда начнёт."),
+            ["KeysNewAgent"] = ("new agent", "новый агент"),
+            ["KeysWhole"] = ("open whole", "целиком"),
+            ["OfficeChangeRelease"] = ("change", "сменить"),
         };
 
     public static string Get(string key) =>
@@ -3317,9 +3309,6 @@ public static class Strings
     /// goal · {0}
     public static string PlanGoalMeta => Get("PlanGoalMeta");
 
-    /// Today, {0}
-    public static string PlanTodayDate => Get("PlanTodayDate");
-
     /// Done
     public static string PlanDone => Get("PlanDone");
 
@@ -3620,9 +3609,6 @@ public static class Strings
     /// Type
     public static string OfficePropType => Get("OfficePropType");
 
-    /// open “{0}”
-    public static string OfficeOpenNamed => Get("OfficeOpenNamed");
-
     /// all for today
     public static string OfficeAllToday => Get("OfficeAllToday");
 
@@ -3637,9 +3623,6 @@ public static class Strings
 
     /// move
     public static string KeysStep => Get("KeysStep");
-
-    /// rename
-    public static string KeysRename => Get("KeysRename");
 
     /// save
     public static string KeysSave => Get("KeysSave");
@@ -3737,38 +3720,8 @@ public static class Strings
     /// MMMM d
     public static string DashLongDateFormat => Get("DashLongDateFormat");
 
-    /// {0} · norm {1}
-    public static string DashDoneNorm => Get("DashDoneNorm");
-
-    /// {0} · releases {1}
-    public static string DashDoneShipped => Get("DashDoneShipped");
-
-    /// Spend: the session log is not kept yet.
-    public static string DashSpendNotKept => Get("DashSpendNotKept");
-
-    /// Decks in 7 days
-    public static string DashDecksWeek => Get("DashDecksWeek");
-
-    /// Decks in 90 days
-    public static string DashDecksQuarter => Get("DashDecksQuarter");
-
-    /// done
-    public static string DashColumnDone => Get("DashColumnDone");
-
-    /// spend
-    public static string DashColumnSpend => Get("DashColumnSpend");
-
     /// Nothing was closed in this window.
     public static string DashEmptyWindow => Get("DashEmptyWindow");
-
-    /// Waiting for you · {0}
-    public static string DashWaitingTitle => Get("DashWaitingTitle");
-
-    /// Waiting for you
-    public static string DashWaitingNone => Get("DashWaitingNone");
-
-    /// Nobody is waiting now.
-    public static string DashNobodyWaits => Get("DashNobodyWaits");
 
     /// {0}h
     public static string DashAgeHours => Get("DashAgeHours");
@@ -3851,9 +3804,6 @@ public static class Strings
     /// new deck
     public static string DecksKeyNewDeck => Get("DecksKeyNewDeck");
 
-    /// deck · {0}
-    public static string DeckSubtitle => Get("DeckSubtitle");
-
     /// later
     public static string DeckLater => Get("DeckLater");
 
@@ -3863,7 +3813,7 @@ public static class Strings
     /// edit
     public static string DeckKeyEdit => Get("DeckKeyEdit");
 
-    /// new session
+    /// to session
     public static string DeckKeySession => Get("DeckKeySession");
 
     /// to decks
@@ -4064,9 +4014,6 @@ public static class Strings
     /// working {0}
     public static string ChipWorkingMany => Get("ChipWorkingMany");
 
-    /// limit {0}
-    public static string ChipLimitTip => Get("ChipLimitTip");
-
     /// done
     public static string DashViewDone => Get("DashViewDone");
 
@@ -4082,15 +4029,6 @@ public static class Strings
     /// to done
     public static string KeysBackToDone => Get("KeysBackToDone");
 
-    /// new agent
-    public static string KeysNewAgent => Get("KeysNewAgent");
-
-    /// to Plan
-    public static string KeysToPlan => Get("KeysToPlan");
-
-    /// release session
-    public static string KeysReleaseSession => Get("KeysReleaseSession");
-
     /// day
     public static string DeckScaleDay => Get("DeckScaleDay");
 
@@ -4105,4 +4043,34 @@ public static class Strings
 
     /// shipped {0}
     public static string DeckReleaseShipped => Get("DeckReleaseShipped");
+
+    /// rename
+    public static string KeysRename => Get("KeysRename");
+
+    /// window
+    public static string KeysWindow => Get("KeysWindow");
+
+    /// Spend over 7 days
+    public static string DashSpendWeek => Get("DashSpendWeek");
+
+    /// Spend over 30 days
+    public static string DashSpendMonth => Get("DashSpendMonth");
+
+    /// 30 days
+    public static string DashSpendScaleMonth => Get("DashSpendScaleMonth");
+
+    /// Environments
+    public static string DashSpendEnvironments => Get("DashSpendEnvironments");
+
+    /// Aiko doesn't keep the spend log yet: the spend of projects, releases, skills and subagent...
+    public static string DashSpendEmpty => Get("DashSpendEmpty");
+
+    /// new agent
+    public static string KeysNewAgent => Get("KeysNewAgent");
+
+    /// open whole
+    public static string KeysWhole => Get("KeysWhole");
+
+    /// change
+    public static string OfficeChangeRelease => Get("OfficeChangeRelease");
 }

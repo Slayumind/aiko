@@ -1,6 +1,10 @@
 {
   "about": "What Ctrl and a key do in the terminal window (TerminalKeys). The state is the window when the key comes; a missing field is false. Ctrl+Enter is the one key of a session (D-589): out of the Office it starts a new one, in the Office the screen hears it. plain: a key without Ctrl that the window takes before the program (TerminalKeys.Plain), only F2.",
   "keys": [
+    { "key": "1", "shift": false, "state": {}, "action": "Agents" },
+    { "key": "2", "shift": false, "state": {"inTerminal": true}, "action": "Office" },
+    { "key": "1", "shift": false, "state": {"settingsOpen": true}, "action": "Agents" },
+    { "key": "2", "shift": true, "state": {}, "action": "None" },
     { "key": "Comma", "shift": false, "state": {}, "action": "ToggleSettings" },
     { "key": "Comma", "shift": false, "state": { "settingsOpen": true }, "action": "ToggleSettings" },
     { "key": "Comma", "shift": true, "state": {}, "action": "None" },

@@ -794,7 +794,6 @@ public enum Strings {
         "PlanEmptyNextMonth": ("Nothing for next month. Drag a release here.", "На следующий месяц ничего. Перетащи сюда релиз."),
         "PlanEmptyLaterMonths": ("No plans further out. {key:newRelease} makes a new release.", "Дальше планов нет. {key:newRelease} — новый релиз."),
         "PlanGoalMeta": ("goal · {0}", "цель · {0}"),
-        "PlanTodayDate": ("Today, {0}", "Сегодня, {0}"),
         "PlanDone": ("Done", "Сделано"),
         "PlanOther": ("Other", "Другое"),
         "PlanCriteria": ("Criteria", "Критерии"),
@@ -895,13 +894,11 @@ public enum Strings {
         "OfficeWithoutGoal": ("a goal", "цели"),
         "KeysArchive": ("archive", "в архив"),
         "OfficePropType": ("Type", "Тип"),
-        "OfficeOpenNamed": ("open “{0}”", "открыть «{0}»"),
         "OfficeAllToday": ("all for today", "все на сегодня"),
         "KeysFold": ("collapse", "свернуть"),
         "KeysUnfold": ("expand", "развернуть"),
         "KeysNew": ("new", "новая"),
         "KeysStep": ("move", "сдвинуть"),
-        "KeysRename": ("rename", "переименовать"),
         "KeysSave": ("save", "сохранить"),
         "KeysKeep": ("keep", "оставить"),
         "KeysDictate": ("dictate", "надиктовать"),
@@ -934,17 +931,7 @@ public enum Strings {
         "DashShippedMany": ("{0} releases", "{0} выпусков"),
         "DashDayFormat": ("ddd d", "ddd d"),
         "DashLongDateFormat": ("MMMM d", "d MMMM"),
-        "DashDoneNorm": ("{0} · norm {1}", "{0} · норма {1}"),
-        "DashDoneShipped": ("{0} · releases {1}", "{0} · выпусков {1}"),
-        "DashSpendNotKept": ("Spend: the session log is not kept yet.", "Расход: журнал сессий ещё не ведётся."),
-        "DashDecksWeek": ("Decks in 7 days", "Колоды за 7 дней"),
-        "DashDecksQuarter": ("Decks in 90 days", "Колоды за 90 дней"),
-        "DashColumnDone": ("done", "сделано"),
-        "DashColumnSpend": ("spend", "расход"),
         "DashEmptyWindow": ("Nothing was closed in this window.", "В этом окне ничего не закрыто."),
-        "DashWaitingTitle": ("Waiting for you · {0}", "Ждут тебя · {0}"),
-        "DashWaitingNone": ("Waiting for you", "Ждут тебя"),
-        "DashNobodyWaits": ("Nobody is waiting now.", "Сейчас никто не ждёт."),
         "DashAgeHours": ("{0}h", "{0}ч"),
         "DashAgeDays": ("{0}d", "{0}д"),
         "DashDayClosed": ("{0}, {1} · closed {2}", "{0}, {1} · закрыто {2}"),
@@ -972,11 +959,10 @@ public enum Strings {
         "DecksReachedCount": ("Goals reached: {0}.", "Достигнуто целей: {0}."),
         "DecksKeyOpenDeck": ("open deck", "открыть колоду"),
         "DecksKeyNewDeck": ("new deck", "новая колода"),
-        "DeckSubtitle": ("deck · {0}", "колода · {0}"),
         "DeckLater": ("later", "позже"),
         "DeckKeyNewCard": ("new card", "новая карточка"),
         "DeckKeyEdit": ("edit", "изменить"),
-        "DeckKeySession": ("new session", "новая сессия"),
+        "DeckKeySession": ("to session", "к сессии"),
         "DeckKeyBack": ("to decks", "к колодам"),
         "SearchFound": ("{0} found", "найдено {0}"),
         "SearchFoundTitle": ("Found {0}", "Найдено {0}"),
@@ -1043,20 +1029,26 @@ public enum Strings {
         "ChipFreeMany": ("free {0}", "свободны {0}"),
         "ChipWorkingOne": ("working {0}", "работает {0}"),
         "ChipWorkingMany": ("working {0}", "работают {0}"),
-        "ChipLimitTip": ("limit {0}", "лимит {0}"),
         "DashViewDone": ("done", "сделано"),
         "DashViewSpend": ("spend", "расход"),
         "KeysSpend": ("spend", "расход"),
         "KeysDoneView": ("done", "сделано"),
         "KeysBackToDone": ("to done", "к сделанному"),
-        "KeysNewAgent": ("new agent", "новый агент"),
-        "KeysToPlan": ("to Plan", "к Плану"),
-        "KeysReleaseSession": ("release session", "сессия релиза"),
         "DeckScaleDay": ("day", "день"),
         "DeckScaleMonth": ("month", "месяц"),
         "DeckMonthEmpty": ("Empty. Drag a release here.", "Пусто. Перетащи сюда релиз."),
         "DeckReleaseLine": ("criteria {0} of {1} · cards {2} of {3}", "критерии {0} из {1} · карточки {2} из {3}"),
         "DeckReleaseShipped": ("shipped {0}", "выпущен {0}"),
+        "KeysRename": ("rename", "переименовать"),
+        "KeysWindow": ("window", "окно"),
+        "DashSpendWeek": ("Spend over 7 days", "Расход за 7 дней"),
+        "DashSpendMonth": ("Spend over 30 days", "Расход за 30 дней"),
+        "DashSpendScaleMonth": ("30 days", "30 дней"),
+        "DashSpendEnvironments": ("Environments", "Среды"),
+        "DashSpendEmpty": ("Aiko doesn't keep the spend log yet: the spend of projects, releases, skills and subagents shows up once it does.", "Журнал расхода Aiko пока не ведёт: расход по проектам, релизам, навыкам и субагентам появится, когда начнёт."),
+        "KeysNewAgent": ("new agent", "новый агент"),
+        "KeysWhole": ("open whole", "целиком"),
+        "OfficeChangeRelease": ("change", "сменить"),
     ]
 
     /// Uicons by Flaticon
@@ -3321,9 +3313,6 @@ public enum Strings {
     /// goal · {0}
     public static var planGoalMeta: String { Strings.get("PlanGoalMeta") }
 
-    /// Today, {0}
-    public static var planTodayDate: String { Strings.get("PlanTodayDate") }
-
     /// Done
     public static var planDone: String { Strings.get("PlanDone") }
 
@@ -3624,9 +3613,6 @@ public enum Strings {
     /// Type
     public static var officePropType: String { Strings.get("OfficePropType") }
 
-    /// open “{0}”
-    public static var officeOpenNamed: String { Strings.get("OfficeOpenNamed") }
-
     /// all for today
     public static var officeAllToday: String { Strings.get("OfficeAllToday") }
 
@@ -3641,9 +3627,6 @@ public enum Strings {
 
     /// move
     public static var keysStep: String { Strings.get("KeysStep") }
-
-    /// rename
-    public static var keysRename: String { Strings.get("KeysRename") }
 
     /// save
     public static var keysSave: String { Strings.get("KeysSave") }
@@ -3741,38 +3724,8 @@ public enum Strings {
     /// MMMM d
     public static var dashLongDateFormat: String { Strings.get("DashLongDateFormat") }
 
-    /// {0} · norm {1}
-    public static var dashDoneNorm: String { Strings.get("DashDoneNorm") }
-
-    /// {0} · releases {1}
-    public static var dashDoneShipped: String { Strings.get("DashDoneShipped") }
-
-    /// Spend: the session log is not kept yet.
-    public static var dashSpendNotKept: String { Strings.get("DashSpendNotKept") }
-
-    /// Decks in 7 days
-    public static var dashDecksWeek: String { Strings.get("DashDecksWeek") }
-
-    /// Decks in 90 days
-    public static var dashDecksQuarter: String { Strings.get("DashDecksQuarter") }
-
-    /// done
-    public static var dashColumnDone: String { Strings.get("DashColumnDone") }
-
-    /// spend
-    public static var dashColumnSpend: String { Strings.get("DashColumnSpend") }
-
     /// Nothing was closed in this window.
     public static var dashEmptyWindow: String { Strings.get("DashEmptyWindow") }
-
-    /// Waiting for you · {0}
-    public static var dashWaitingTitle: String { Strings.get("DashWaitingTitle") }
-
-    /// Waiting for you
-    public static var dashWaitingNone: String { Strings.get("DashWaitingNone") }
-
-    /// Nobody is waiting now.
-    public static var dashNobodyWaits: String { Strings.get("DashNobodyWaits") }
 
     /// {0}h
     public static var dashAgeHours: String { Strings.get("DashAgeHours") }
@@ -3855,9 +3808,6 @@ public enum Strings {
     /// new deck
     public static var decksKeyNewDeck: String { Strings.get("DecksKeyNewDeck") }
 
-    /// deck · {0}
-    public static var deckSubtitle: String { Strings.get("DeckSubtitle") }
-
     /// later
     public static var deckLater: String { Strings.get("DeckLater") }
 
@@ -3867,7 +3817,7 @@ public enum Strings {
     /// edit
     public static var deckKeyEdit: String { Strings.get("DeckKeyEdit") }
 
-    /// new session
+    /// to session
     public static var deckKeySession: String { Strings.get("DeckKeySession") }
 
     /// to decks
@@ -4068,9 +4018,6 @@ public enum Strings {
     /// working {0}
     public static var chipWorkingMany: String { Strings.get("ChipWorkingMany") }
 
-    /// limit {0}
-    public static var chipLimitTip: String { Strings.get("ChipLimitTip") }
-
     /// done
     public static var dashViewDone: String { Strings.get("DashViewDone") }
 
@@ -4086,15 +4033,6 @@ public enum Strings {
     /// to done
     public static var keysBackToDone: String { Strings.get("KeysBackToDone") }
 
-    /// new agent
-    public static var keysNewAgent: String { Strings.get("KeysNewAgent") }
-
-    /// to Plan
-    public static var keysToPlan: String { Strings.get("KeysToPlan") }
-
-    /// release session
-    public static var keysReleaseSession: String { Strings.get("KeysReleaseSession") }
-
     /// day
     public static var deckScaleDay: String { Strings.get("DeckScaleDay") }
 
@@ -4109,4 +4047,34 @@ public enum Strings {
 
     /// shipped {0}
     public static var deckReleaseShipped: String { Strings.get("DeckReleaseShipped") }
+
+    /// rename
+    public static var keysRename: String { Strings.get("KeysRename") }
+
+    /// window
+    public static var keysWindow: String { Strings.get("KeysWindow") }
+
+    /// Spend over 7 days
+    public static var dashSpendWeek: String { Strings.get("DashSpendWeek") }
+
+    /// Spend over 30 days
+    public static var dashSpendMonth: String { Strings.get("DashSpendMonth") }
+
+    /// 30 days
+    public static var dashSpendScaleMonth: String { Strings.get("DashSpendScaleMonth") }
+
+    /// Environments
+    public static var dashSpendEnvironments: String { Strings.get("DashSpendEnvironments") }
+
+    /// Aiko doesn't keep the spend log yet: the spend of projects, releases, skills and subagent...
+    public static var dashSpendEmpty: String { Strings.get("DashSpendEmpty") }
+
+    /// new agent
+    public static var keysNewAgent: String { Strings.get("KeysNewAgent") }
+
+    /// open whole
+    public static var keysWhole: String { Strings.get("KeysWhole") }
+
+    /// change
+    public static var officeChangeRelease: String { Strings.get("OfficeChangeRelease") }
 }

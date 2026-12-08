@@ -10,31 +10,50 @@ using Aiko.Core.Series;
 
 namespace Aiko.App;
 
-/// The panel at the right of the dashboard (D-550): without a selection the summary of today or of
-/// this month, the limits, the table of decks and the sessions that wait; with one, only what is
-/// selected: a day or a month, a card, a release or a deck, its list grouped by deck. Spend has no
-/// journal yet (AIKO-602): one quiet line says so, and its column of the table stays empty.
-sealed class DashPanel(PlanLook look, IReadOnlyList<DashOffice> offices, Action<DashPick> select, Action<string> openSession)
+/// The panel at the right of the dashboard (D-550, D-595): it comes with a selection only, a day or a
+/// month, or a deck, its list grouped by deck; a card or a release stands in the panel as itself
+/// (OfficeDocumentPage, D-579). In Spend the panel has the cuts of the spend.
+sealed class DashPanel(PlanLook look, IReadOnlyList<DashOffice> offices, Action<DashPick> select)
 {
     /// The inside of the panel of the series, as on the mockups: 16 at the sides, 18 above and below.
     private const double Side = 16;
     private const double Top = 18;
 
-    /// The column of the sign of a waiting row.
-    private const double WaitSign = 16;
-
-    public FrameworkElement Show(DashBoard board, DashPick? pick, DashToday today, IReadOnlyList<DashLimit> limits, IReadOnlyList<WaitingRow> waiting, DateTimeOffset now)
+    public FrameworkElement Show(DashBoard board, DashPick pick)
     {
         var panel = new StackPanel { Margin = new Thickness(Side, Top, Side, Top) };
-        var parts = pick?.Kind switch
+        var parts = pick.Kind switch
         {
-            null => Summary(board, today, limits, waiting, now),
             DashPickKind.Column => Column(board, pick.Column),
             DashPickKind.Deck => Deck(board, pick.Deck!),
-
-            // A card or a release stands in the panel as itself (OfficeDocumentPage, D-579).
             _ => [],
         };
+        Fill(panel, parts);
+        return panel;
+    }
+
+    /// The panel of Spend (D-595): its title and the limits of the environments, the one spend Aiko
+    /// knows until it keeps a journal (AIKO-602). The cuts of releases, skills and subagents come
+    /// with the journal.
+    public static FrameworkElement Spend(string title, IReadOnlyList<DashLimit> limits)
+    {
+        var panel = new StackPanel { Margin = new Thickness(Side, Top, Side, Top) };
+        IEnumerable<FrameworkElement> Parts()
+        {
+            yield return Title(title);
+            yield return PlanLook.Label(Strings.DashSpendEnvironments);
+            foreach (var limit in limits)
+            {
+                yield return Limit(limit);
+            }
+        }
+
+        Fill(panel, Parts());
+        return panel;
+    }
+
+    private static void Fill(StackPanel panel, IEnumerable<FrameworkElement> parts)
+    {
         foreach (var part in parts)
         {
             if (panel.Children.Count > 0 && part.Margin == default)
@@ -44,113 +63,14 @@ sealed class DashPanel(PlanLook look, IReadOnlyList<DashOffice> offices, Action<
 
             panel.Children.Add(part);
         }
-
-        return panel;
     }
 
-    private IEnumerable<FrameworkElement> Summary(DashBoard board, DashToday today, IReadOnlyList<DashLimit> limits, IReadOnlyList<WaitingRow> waiting, DateTimeOffset now)
-    {
-        var date = now.ToString("ddd", OfficeLook.Culture);
-        if (board.Scale == DashScale.Week)
-        {
-            yield return PlanLook.Label(string.Format(CultureInfo.CurrentCulture, Strings.PlanTodayDate, date), first: true);
-            yield return PlanLook.Pair(Strings.PlanDone, string.Format(CultureInfo.CurrentCulture, Strings.DashDoneNorm, today.Done, today.Norm));
-            foreach (var limit in limits)
-            {
-                yield return Limit(limit);
-            }
-        }
-        else
-        {
-            yield return PlanLook.Label(DashLook.Capital(DashLook.Month(DateOnly.FromDateTime(now.DateTime))), first: true);
-            yield return PlanLook.Pair(Strings.PlanDone, string.Format(CultureInfo.CurrentCulture, Strings.DashDoneShipped, today.Done, today.Shipped));
-        }
-
-        yield return PlanLook.Label(Strings.DashSpendNotKept);
-        foreach (var line in DeckTable(board))
-        {
-            yield return line;
-        }
-
-        foreach (var line in Waiting(waiting))
-        {
-            yield return line;
-        }
-    }
-
-    /// «Aiko  42% · сброс через 2 ч 23 м» in ink: only the tab of the title bar takes the colour of
-    /// a limit near its end (mock-dash).
+    /// «Aiko  42% · сброс через 2 ч 23 м» in ink.
     private static FrameworkElement Limit(DashLimit limit)
     {
         var pair = (Grid)PlanLook.Pair(limit.Environment, limit.Text);
         pair.Children.OfType<TextBlock>().Last().TextWrapping = TextWrapping.Wrap;
         return pair;
-    }
-
-    /// The decks of the window with what they did, «Другое» last; a click selects a deck. The
-    /// spend column has no journal yet and stays empty.
-    private IEnumerable<FrameworkElement> DeckTable(DashBoard board)
-    {
-        var week = board.Scale == DashScale.Week;
-        var head = look.TableLine(null, week ? Strings.DashDecksWeek : Strings.DashDecksQuarter, Strings.DashColumnDone, Strings.DashColumnSpend, null);
-        head.Margin = new Thickness(0, 30, 0, 2);
-        yield return head;
-        var lines = board.DeckLines;
-        if (lines.All(line => line.Deck.Length == 0))
-        {
-            yield return Note(Strings.DashEmptyWindow);
-        }
-
-        foreach (var line in lines)
-        {
-            var named = line.Deck.Length > 0 ? look.DeckName(line.Deck) : Strings.PlanOther;
-            var done = line.Done > 0 ? line.Done.ToString(CultureInfo.CurrentCulture) : "";
-            Action? click = line.Done > 0 ? () => select(DashPick.OfDeck(line.Deck)) : null;
-            yield return look.TableLine(line.Deck, named, done, "", click);
-        }
-    }
-
-    /// «Ждут тебя · 3» and a row per session that needs the owner; a click opens it.
-    private IEnumerable<FrameworkElement> Waiting(IReadOnlyList<WaitingRow> rows)
-    {
-        var title = rows.Count == 0 ? Strings.DashWaitingNone : string.Format(CultureInfo.CurrentCulture, Strings.DashWaitingTitle, rows.Count);
-        var label = PlanLook.Label(title);
-        label.Margin = new Thickness(0, 20, 0, 0);
-        yield return label;
-        if (rows.Count == 0)
-        {
-            yield return Note(Strings.DashNobodyWaits);
-        }
-
-        foreach (var row in rows)
-        {
-            yield return WaitRow(row);
-        }
-    }
-
-    private FrameworkElement WaitRow(WaitingRow row)
-    {
-        var grid = new Grid { Background = Brushes.Transparent, Cursor = Cursors.Hand, Margin = new Thickness(0, 7, 0, 0) };
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(WaitSign + PlanLook.SignGap) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        var mark = PlanLook.Lined(SignMark.Create(row.Sign));
-        mark.HorizontalAlignment = HorizontalAlignment.Center;
-        mark.VerticalAlignment = VerticalAlignment.Top;
-        mark.Width = WaitSign;
-        grid.Children.Add(mark);
-        var words = new StackPanel();
-        var what = PlanLook.Small(row.What, "Muted");
-        what.TextTrimming = TextTrimming.CharacterEllipsis;
-        words.Children.Add(what);
-        var meta = PlanLook.Small(row.Meta, "QuietText");
-        meta.TextTrimming = TextTrimming.CharacterEllipsis;
-        words.Children.Add(meta);
-        Grid.SetColumn(words, 1);
-        grid.Children.Add(words);
-        grid.ToolTip = row.What;
-        Brighten(grid, what);
-        PlanLook.OnClick(grid, () => openSession(row.Session));
-        return grid;
     }
 
     /// A day or a month: «вс, 6 декабря · закрыто 16» or «декабрь · 2 выпуска», and its list by

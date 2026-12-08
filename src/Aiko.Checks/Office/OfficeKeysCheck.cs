@@ -51,8 +51,17 @@ static class OfficeKeysCheck
                 stores.Add(new OfficeStore(new AikoEnvironment("Keys" + at, ["keys" + at]) { OfficeFolder = copy }, Dispatcher.CurrentDispatcher));
             }
 
-            var scene = new OfficeScene(stores, new OfficePlace(OfficePage.Decks));
-            var window = new Window { Left = -10000, Top = -10000, Width = 1300, Height = 800, ShowInTaskbar = false, ShowActivated = true, WindowStyle = WindowStyle.None, Content = scene };
+            var scene = new OfficeScene(stores, new OfficePlace(OfficePage.Plan));
+            // The column of decks at the left and the keys line along the bottom, as the window has them (D-595).
+            var host = new DockPanel();
+            var legend = new Border { Width = 252, Child = scene.Legend };
+            DockPanel.SetDock(legend, Dock.Left);
+            host.Children.Add(legend);
+            DockPanel.SetDock(scene.KeysHost, Dock.Bottom);
+            host.Children.Add(scene.KeysHost);
+            host.Children.Add(scene);
+            Root = host;
+            var window = new Window { Left = -10000, Top = -10000, Width = 1300, Height = 800, ShowInTaskbar = false, ShowActivated = true, WindowStyle = WindowStyle.None, Content = host };
 
             // The window hands its keys to the Office, as the window of the terminal does (D-573).
             window.PreviewKeyDown += (_, e) => e.Handled |= scene.KeyDownInWindow(e);
@@ -61,39 +70,27 @@ static class OfficeKeysCheck
             scene.Focus();
             await Task.Delay(600);
 
-            // Nothing picked: no panel at the right (D-572).
-            Check("the register without a pick has no panel", Split(scene)?.Panel is null);
+            // Nothing picked: no panel at the right (D-572, D-595).
+            Check("the Plan without a pick has no panel", Split(scene)?.Panel is null);
 
-            // ↓ with nothing picked takes the first deck, ↑ from it stays there, Esc clears (D-589).
+            // ↓ with nothing picked takes the first row, Esc clears (D-585).
             Keyboard.ClearFocus();
             Press(Key.Down, window);
             await Task.Delay(300);
-            Check("↓ on the register picks the first deck", Split(scene)?.Panel is not null);
+            Check("↓ on the Plan picks the first row and its panel comes", Split(scene)?.Panel is not null);
             Keyboard.ClearFocus();
             Press(Key.Escape, window);
             await Task.Delay(300);
-            Check("Esc clears the deck picked by the arrow", Split(scene)?.Panel is null);
+            Check("Esc clears the row picked by the arrow", Split(scene)?.Panel is null);
 
-            // A click on the first deck of the register, then Enter.
-            var row = Tree.Walk(scene).OfType<Grid>().FirstOrDefault(grid => grid.ToolTip is string && grid.Cursor == Cursors.Hand);
-            Check("the register has a deck row to click", row is not null);
+            // A click on a deck of the column opens it (D-595).
+            var row = Tree.Walk(scene.Legend).OfType<Border>().FirstOrDefault(border => border.ToolTip is string && border.Cursor == Cursors.Hand);
+            Check("the column has a deck row to click", row is not null);
             if (row is not null)
             {
-                // A real press of the mouse gives the keyboard to the nearest list that scrolls.
-                var list = Ancestors(row).OfType<ScrollViewer>().FirstOrDefault();
-                report.Add($"  a list that scrolls holds the row: {list is not null}, takes the keyboard: {list?.Focus()}");
                 Click(row);
-                await Task.Delay(300);
-                report.Add($"  the list is still on the screen: {list is not null && PresentationSource.FromVisual(list) is not null}");
-                report.Add($"  keyboard after the click: {Describe(Keyboard.FocusedElement)}");
-                Check("a picked deck shows its panel", Split(scene)?.Panel is not null);
-
-                // The keyboard is nowhere, as when the window came to the front without giving it:
-                // the key goes to the window, and the Office must still hear it.
-                Keyboard.ClearFocus();
-                Press(Key.Enter, window);
                 await Task.Delay(500);
-                Check($"Enter on a picked deck opens it (now {scene.Place.Page})", scene.Place.Page == OfficePage.Deck);
+                Check($"a click on a deck of the column opens it (now {scene.Place.Page})", scene.Place.Page == OfficePage.Deck);
             }
 
             // The Plan with a deck picked: Enter opens the deck (D-572).
@@ -172,7 +169,7 @@ static class OfficeKeysCheck
     /// clears the selection and the panel goes.
     private static async Task CardInPanel(OfficeScene scene, Window window, Action<string, bool> check)
     {
-        static int Lines(DependencyObject scene) => Tree.Walk(scene).OfType<KeysLine>().Count(line => line.IsVisible);
+        static int Lines(DependencyObject scene) => Tree.Walk(Root ?? scene).OfType<KeysLine>().Count(line => line.IsVisible);
         static bool Strip(DependencyObject scene) => Split(scene)?.Panel is { } panel && Tree.Walk(panel).OfType<HoldStrip>().Any();
 
         check("a picked card stands in the panel", Split(scene)?.Panel is OfficeDocumentPage);
@@ -314,25 +311,24 @@ static class OfficeKeysCheck
             return;
         }
 
-        // A click on the release opens its list; the first row opens the release.
-        var cardPage = Split(scene)?.Panel as OfficeCardPage;
+        // A click on the release opens it at once (D-596, AIKO-654): the Plan selects it in the month
+        // scale with its page in the panel, so the release is one action from the card.
         link.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonUpEvent });
-        await Task.Delay(200);
-        if (cardPage?.ListForCheck?.Child is UIElement shown)
-        {
-            shown.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            shown.Arrange(new Rect(shown.DesiredSize));
-        }
-
-        var open = cardPage?.ListForCheck?.Child is { } list
-            ? Logical(list).Concat(Tree.Walk(list)).OfType<TextBlock>().FirstOrDefault(text => Words(text).Contains(name, StringComparison.Ordinal) && Words(text) != name)
-            : null;
-        check($"a click on the release opens its list with «{(open is null ? "" : Words(open))}» first", open is not null);
-        (open?.Parent as UIElement ?? open)?.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonUpEvent });
         await Task.Delay(400);
         var shows = Split(scene)?.Panel is OfficeReleasePage page && page.Shows(scene.StoreOf(key.Environment), key.Number);
-        check($"its first row selects the release on the Plan (now {scene.Place.Page})", scene.Place.Page == OfficePage.Plan && shows);
+        check($"a click on the release of the card selects it on the Plan (now {scene.Place.Page})", scene.Place.Page == OfficePage.Plan && shows);
+
         check("the release offers Ctrl+Enter to session", SessionPair(scene) is not null);
+
+        // Enter opens the release whole in the main zone, Esc brings the Plan back (D-595).
+        Keyboard.ClearFocus();
+        Press(Key.Enter, Window.GetWindow(scene)!);
+        await Task.Delay(400);
+        check($"Enter opens the selected release whole (now {scene.Place.Page})", scene.Place.Page == OfficePage.Release);
+        Keyboard.ClearFocus();
+        Press(Key.Escape, Window.GetWindow(scene)!);
+        await Task.Delay(400);
+        check($"Esc goes back from the release whole (now {scene.Place.Page})", scene.Place.Page == OfficePage.Plan);
 
         scene.Go(new OfficePlace(OfficePage.Dashboard));
         await Task.Delay(300);
@@ -344,12 +340,12 @@ static class OfficeKeysCheck
 
     /// The verbs of the pairs of the keys lines on the screen.
     private static List<string> PairVerbs(DependencyObject scene) =>
-        [.. Tree.Walk(scene).OfType<KeysLine>().SelectMany(line => Tree.Walk(line).OfType<StackPanel>())
+        [.. Tree.Walk(Root ?? scene).OfType<KeysLine>().SelectMany(line => Tree.Walk(line).OfType<StackPanel>())
             .Select(row => row.Children.OfType<TextBlock>().ToList()).Where(texts => texts.Count == 2).Select(texts => texts[1].Text)];
 
     /// The pair of Ctrl+Enter in the keys line of the screen, with its verb.
     private static (TextBlock Key, string Verb)? SessionPair(DependencyObject scene) =>
-        Tree.Walk(scene).OfType<KeysLine>().SelectMany(line => Tree.Walk(line).OfType<TextBlock>())
+        Tree.Walk(Root ?? scene).OfType<KeysLine>().SelectMany(line => Tree.Walk(line).OfType<TextBlock>())
             .Where(text => text.Text == Aiko.Core.Series.InputMap.Key(Aiko.Core.Series.InputAction.ToSession))
             .Select(text => ((TextBlock Key, string Verb)?)(text, ((StackPanel)text.Parent).Children.OfType<TextBlock>().Last().Text))
             .FirstOrDefault();
@@ -403,6 +399,9 @@ static class OfficeKeysCheck
             }
         }
     }
+
+    /// The window of the check: the scene with the column of decks and the keys line beside it.
+    private static DependencyObject? Root { get; set; }
 
     private static StageSplit? Split(DependencyObject scene) => Tree.Walk(scene).OfType<StageSplit>().FirstOrDefault();
 

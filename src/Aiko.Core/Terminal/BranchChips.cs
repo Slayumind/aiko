@@ -46,10 +46,15 @@ public static class BranchChips
     /// The icon of the Office chip.
     public const string OfficeIcon = "cards-blank";
 
-    /// One sign and one number, the rule of the tray (D-584): the colour of the most important
-    /// state, the number of all who wait. Agents that only work show `*` and their number; nobody
-    /// shows nothing.
-    public static ChipMark? Mark(SessionCounts agents)
+    /// The mark of the Agents chip on the Office (D-595): one sign and one number, the rule of the
+    /// tray (D-584), the colour of the most important state and the number of all who wait. Agents
+    /// that only work show `*` and their number; nobody shows nothing.
+    public static ChipMark? Mark(SessionCounts agents) =>
+        Waiting(agents) ?? (agents.Working > 0 ? new ChipMark(StateSign.Working, agents.Working) : null);
+
+    /// The mark of the chip of another environment: only where somebody waits for the person, as
+    /// the tray. Agents at work there need nothing of the person and leave the chip quiet.
+    public static ChipMark? Waiting(SessionCounts agents)
     {
         var badge = agents.Badge;
         return badge.Kind switch
@@ -57,7 +62,7 @@ public static class BranchChips
             BadgeKind.Stopped => new ChipMark(StateSign.Stopped, badge.Count),
             BadgeKind.Waiting => new ChipMark(StateSign.AsksYou, badge.Count),
             BadgeKind.Done => new ChipMark(StateSign.YourTurn, badge.Count),
-            _ => agents.Working > 0 ? new ChipMark(StateSign.Working, agents.Working) : null,
+            _ => null,
         };
     }
 

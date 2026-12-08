@@ -5,8 +5,8 @@ using Aiko.Core.Terminal;
 
 namespace Aiko.App;
 
-/// The Office inside the terminal window (D-468): it comes on the place of the list and the
-/// terminal, as the settings do, and shows the Office of the chosen environment.
+/// The Office inside the window (D-468, D-595): the second branch. It comes on the main zone, its
+/// column of decks in the left column, and shows the Offices of all environments.
 sealed partial class TerminalHost
 {
     private OfficeScene? _officeScene;
@@ -15,6 +15,24 @@ sealed partial class TerminalHost
     private bool _shownOnce;
 
     public bool OfficeOpen => _officeScene is not null;
+
+    /// Where the Office was left: the branch opens there again while the window lives.
+    private OfficePlace? _officeLeft;
+
+    /// A chip of the branches or Ctrl+1 and Ctrl+2 (D-595): the agents of the chosen environment, or
+    /// the Office where it was left, the Plan the first time.
+    private void ToBranch(WindowBranch branch)
+    {
+        if (branch == WindowBranch.Agents)
+        {
+            CloseSettings();
+            CloseOffice();
+            Draw();
+            return;
+        }
+
+        OpenOffice(_officeScene is null ? _officeLeft ?? new OfficePlace(OfficePage.Plan) : null);
+    }
 
     /// Whether some environment has an Office folder.
     private bool HasOffice => _settings.Environments.Any(environment => environment.OfficeFolder is not null);
@@ -84,6 +102,7 @@ sealed partial class TerminalHost
             return;
         }
 
+        _officeLeft = office.Place;
         office.Leave();
         _officeScene = null;
         _panel.ShowOffice(null);
@@ -93,28 +112,22 @@ sealed partial class TerminalHost
 
     private void WireOffice()
     {
-        // Esc goes back a screen in the Office, and from its first screen back to the session.
+        // Esc goes back a screen in the Office; on its first screen it stays: the Office is a
+        // branch, and the agents are Ctrl+1 away (D-595).
         _window.KeyDown += (_, e) =>
         {
-            if (!InputKeys.IsKey(e.Key, InputAction.Back) || e.Handled || _officeScene is not { } office)
+            if (!InputKeys.IsKey(e.Key, InputAction.Back) || e.Handled || _officeScene is not { } office || !office.CanGoBack)
             {
                 return;
             }
 
             e.Handled = true;
-            if (office.CanGoBack)
-            {
-                office.Back();
-            }
-            else
-            {
-                CloseOffice();
-            }
+            office.Back();
         };
     }
 
     /// The Office of every environment that has an Office folder, in the order of the settings, or
-    /// null when none has.
+    /// null when none has. The first line of its keys folds the left column of the window.
     private OfficeScene? NewOffice(OfficePlace? place)
     {
         var stores = _settings.Environments
@@ -126,7 +139,11 @@ sealed partial class TerminalHost
             return null;
         }
 
-        var scene = new OfficeScene(stores, place, new OfficeLive(_limitsOf, LiveSessions, OpenFromOffice), _panes);
+        var scene = new OfficeScene(stores, place, new OfficeLive(_limitsOf), _panes)
+        {
+            ColumnFolded = () => _model.ListFolded,
+            ColumnToggle = ToggleList,
+        };
         scene.SessionAsked += StartForCard;
         scene.DeckSessionAsked += StartForDeck;
         scene.ReleaseSessionAsked += StartForRelease;
@@ -172,33 +189,6 @@ sealed partial class TerminalHost
 
         CloseOffice();
         Change(_model.ToEnvironment(session.Environment, _sessions).ToSession(id, _sessions));
-    }
-
-    /// The open sessions of every environment that need the person now, for «Ждут тебя» of the
-    /// dashboard. A stop the person has seen is no longer news (Counted). A session at work is left
-    /// out, so its events do not draw the dashboard again.
-    private IReadOnlyList<LiveSession> LiveSessions() =>
-        [.. _settings.Environments
-            .SelectMany(environment => _sessions.Open(environment.Name))
-            .Where(session => Counted(session.Id) is not null)
-            .Select(session =>
-            {
-                var last = _lastEvents.GetValueOrDefault(session.Id);
-                var since = _exited.TryGetValue(session.Id, out var stopped) ? stopped : last?.At ?? 0;
-                if (_guard.Of(session.Id) is { } guarded)
-                {
-                    return new LiveSession(session.Id, session.Name, TerminalActivity.Waiting, TerminalEvent.Short(guarded.Command), guarded.AskedAt);
-                }
-
-                return new LiveSession(session.Id, session.Name, Counted(session.Id)!.Value, last?.Detail ?? "", since);
-            })
-            .Where(session => DashWaiting.SignOf(session.Activity) is not null)];
-
-    /// A row of «Ждут тебя» was opened: the window leaves the Office for that session.
-    private void OpenFromOffice(string id)
-    {
-        CloseOffice();
-        OpenSession(id);
     }
 
     /// A session for a card starts in the plan mode: the agent reads the card and proposes a plan

@@ -84,7 +84,6 @@ static class TerminalRenameCheck
             window.Width = 360;
             panel.Show(View("Work"));
             await Task.Delay(300);
-            Check("the tabs stay clear of the gear in a narrow window", panel.TabsClearOfButtonsForCheck);
 
             window.Close();
             File.WriteAllLines(reportPath, report);

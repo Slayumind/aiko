@@ -13,8 +13,13 @@ files on your computer. Agents in your sessions read and change the same Office 
 
 ### Added
 
-- **The Office in the window.** Its sections are tabs in the title bar, after your environments:
-  Today, Roadmap, Decks and Archive. Each deck in three columns (Backlog, To do, Done) with cards grouped by release. A card opens in
+- **Two branches in one window.** The left column holds Agents and Office, Ctrl+1 and Ctrl+2.
+  Agents are your conversations with agents, by environment. The face on the Agents chip shows who
+  works, who waits for you and who stopped, and the chip of an environment shows its limit from 70%.
+  The Office is one plan for both environments: its decks are in the column, and the Plan and the
+  Dashboard are two views of them. Point at a deck and its cards stay bright. The title bar keeps
+  only the search, the settings and the window buttons.
+- **The Office in the window.** It is the second branch of the window. Each deck in three columns (Backlog, To do, Done) with cards grouped by release. A card opens in
   a window of its own, with its checklist, comments and the actions as icons. Drag a card to change
   its column or its place.
 - **Releases with a goal and criteria.** A release has a goal and acceptance criteria and is planned

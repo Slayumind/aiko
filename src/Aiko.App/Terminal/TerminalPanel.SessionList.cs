@@ -14,11 +14,12 @@ namespace Aiko.App;
 /// and the time at the right. The chosen row has the ground of the list from edge to edge.
 sealed partial class TerminalPanel
 {
-    /// The room left of the column of signs, so the sign stands under the name of the folder.
-    private const double RowLeft = 14;
+    /// The room left of the column of signs, so the sign stands under the name of the folder: 20 as
+    /// every row of the column (D-595).
+    private const double RowLeft = 18;
 
     /// The room right of the time of a row.
-    private const double RowRight = 18;
+    private const double RowRight = 16;
 
     private void ShowList(TerminalView view)
     {
@@ -62,44 +63,8 @@ sealed partial class TerminalPanel
             }
         }
 
-        // The list lives in the window or, in a narrow one, under the tab of its environment.
-        _list.Children.Clear();
-        _listPopup.Child = null;
-        var holder = new ScrollViewer
-        {
-            Background = _narrow ? Brushes.Transparent : Tokens.Brush("Background"),
-            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
-            Focusable = false,
-            Padding = new Thickness(0, 6, 0, 8),
-            Content = _rows,
-        };
-
-        if (_narrow)
-        {
-            SlideList(0);
-            // Drawn anew while open too, so it takes the zoom here and not only on opening.
-            _listPopup.Child = new FloatingPanel
-            {
-                LayoutTransform = PopupZoom.Of(this),
-                Width = PaneWidths.Default(Pane.Sessions) + 20,
-                MaxHeight = 480,
-                Margin = UnderBar,
-                Child = holder,
-            };
-        }
-        else
-        {
-            _listPopup.IsOpen = false;
-            // Ctrl+B folds the list away and the terminal takes the whole width (D-558).
-            SlideList(view.ListFolded ? 0 : ListWidth);
-            _listDivider.Visibility = view.ListFolded ? Visibility.Collapsed : Visibility.Visible;
-            // The list keeps its width while its column slides, so it is cut, not squeezed.
-            holder.Width = ListWidth;
-            holder.HorizontalAlignment = HorizontalAlignment.Left;
-            _listHolder = holder;
-            _list.Children.Add(holder);
-        }
+        // The list is the middle of the left column in the branch of the agents (D-595).
+        _listHolder.Content = _rows;
     }
 
     /// The folder of a group, and on hover three quiet buttons: a session of Claude Code and a
@@ -124,11 +89,14 @@ sealed partial class TerminalPanel
             buttons.Children.Add(button);
         }
 
-        var header = new DockPanel { Margin = new Thickness(18, 3, 12, 3), Background = Brushes.Transparent, ToolTip = group.Folder };
+        var header = new DockPanel { Margin = new Thickness(20, 12, 12, 4), Background = Brushes.Transparent, ToolTip = group.Folder };
+
+        // The buttons take no height: the name keeps the rhythm of the column (D-595).
+        buttons.Margin = new Thickness(0, -6, 0, -6);
         DockPanel.SetDock(buttons, Dock.Right);
         header.Children.Add(buttons);
         // The name of a folder is quiet; near the end of a limit it turns violet (D-537).
-        var name = Text(group.Name, "TextSmall", "QuietText", FontWeights.Normal);
+        var name = Text(group.Name, "TextTiny", "QuietText", FontWeights.Normal);
         name.Foreground = _tint.Folder;
         name.VerticalAlignment = VerticalAlignment.Center;
         name.TextTrimming = TextTrimming.CharacterEllipsis;
@@ -248,7 +216,8 @@ sealed partial class TerminalPanel
             face.Children.Add(_closeFill!);
         }
 
-        face.Children.Add(new Border { Padding = new Thickness(RowLeft, 7, RowRight, 7), Child = line });
+        // A row of the column is 26 high, as the decks of the Office beside it (D-595).
+        face.Children.Add(new Border { Padding = new Thickness(RowLeft, 4, RowRight, 5), Child = line });
         if (!asking)
         {
             Hover.Brighten(face, hover);
@@ -272,7 +241,6 @@ sealed partial class TerminalPanel
                 return;
             }
 
-            _listPopup.IsOpen = false;
             RowPicked?.Invoke(row.Id);
         };
         return back;
@@ -454,15 +422,9 @@ sealed partial class TerminalPanel
         }
     }
 
-    private bool ListHidden => _narrow ? !_listPopup.IsOpen : _view is { ListFolded: true };
+    private bool ListHidden => _view is { } view && ColumnFolded(view);
 
-    private void ShowHiddenList()
-    {
-        if (!ToggleListUnderTab())
-        {
-            KeyAsked?.Invoke(SessionKeyAction.ToggleList);
-        }
-    }
+    private void ShowHiddenList() => KeyAsked?.Invoke(SessionKeyAction.ToggleList);
 
     /// The name becomes a field with all of it selected: Enter or leaving the field keeps the new
     /// name, Esc keeps the old one. An empty name changes nothing (TerminalSessions.Rename).
@@ -593,10 +555,6 @@ sealed partial class TerminalPanel
 
     internal bool RenamingForCheck => _renaming is not null;
 
-    /// The tabs end before the gear: for --try-rename, which also looks at the title bar.
-    internal bool TabsClearOfButtonsForCheck =>
-        _tabs.Root.TranslatePoint(new Point(_tabs.Root.ActualWidth, 0), _bar).X <= _right.TranslatePoint(new Point(0, 0), _bar).X + 0.5;
-
     /// For --try-rename: the first row of the list, and how lit its hover is now.
     internal FrameworkElement? FirstRowForCheck => _rows.Children.OfType<Border>().FirstOrDefault();
 
@@ -641,7 +599,15 @@ sealed partial class TerminalPanel
 
     // ---- the width of the list (D-560) ----
 
-    private ScrollViewer? _listHolder;
+    /// The list of agents in its scroll, the middle of the column while the agents are shown.
+    private readonly ScrollViewer _listHolder = new()
+    {
+        Background = Brushes.Transparent,
+        VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+        HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+        Focusable = false,
+        Padding = new Thickness(0, 0, 0, 8),
+    };
 
     /// The widths of the side panels of the window; the host gives the one it keeps in terminal.json.
     public PaneMemory Panes { get; set; } = new();
@@ -655,17 +621,13 @@ sealed partial class TerminalPanel
     /// The window changed its width or the list got its default back: the list stands at its width.
     private void ShowListWidth()
     {
-        if (_narrow || _view is not { ListFolded: false })
+        if (_view is not { } view || ColumnFolded(view))
         {
             return;
         }
 
         var width = ListWidth;
-        if (_listHolder is { } holder)
-        {
-            holder.Width = width;
-        }
-
+        _columnInner.Width = width;
         _listSlide.To(width, slide: false);
     }
 
@@ -674,9 +636,9 @@ sealed partial class TerminalPanel
         var drop = PaneWidths.Dropped(width, ActualWidth);
         if (!dropped)
         {
-            if (!drop.Folded && _listHolder is { } holder)
+            if (!drop.Folded)
             {
-                holder.Width = drop.Width;
+                _columnInner.Width = drop.Width;
             }
 
             _listSlide.To(drop.Width, slide: false);
