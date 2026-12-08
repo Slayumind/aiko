@@ -32,6 +32,11 @@ public static partial class OfficeRefs
     /// "AIKO-571", or "#571" for a card in the inbox.
     public static string Of(OfficeCard card) => card.Deck is { } deck ? $"{deck}-{card.Number}" : $"#{card.Number}";
 
+    /// The folder a session of a deck starts in: the first folder of the deck, or the Office folder
+    /// when the deck has none or is not known (D-481). Rows: spec/cases/deck-folder.
+    public static string SessionFolder(OfficeData office, string? deck, string officeFolder) =>
+        office.FindDeck(deck)?.Folders.FirstOrDefault(f => !string.IsNullOrWhiteSpace(f)) ?? officeFolder;
+
     /// The deck whose folder holds this one: the folder itself or a folder inside it. The deepest
     /// match wins, so a project inside another project finds its own deck.
     public static OfficeDeck? DeckOfFolder(OfficeData office, string? folder)

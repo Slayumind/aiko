@@ -1,0 +1,93 @@
+{
+  "comment": "Where a session of a deck starts and which deck a folder belongs to (D-481, D-590). decks: the decks of one Office with their folders. start: [deck code or null, the folder the session starts in]; the first folder of the deck, the Office folder for a deck without folders, an unknown deck or none. of: [a folder a session runs in, the deck it belongs to or null]; the folder itself or one inside it, the deepest folder wins, case and slashes do not matter, a folder whose name only begins the same is another folder.",
+  "office": "C:\\Users\\me\\Aiko\\office-home",
+  "decks": [
+    {
+      "code": "AIKO",
+      "name": "Aiko",
+      "folders": [
+        "C:\\Projects\\aiko",
+        "C:\\Projects\\aiko-wt"
+      ]
+    },
+    {
+      "code": "SITE",
+      "name": "Site",
+      "folders": [
+        "C:\\Projects\\aiko\\site"
+      ]
+    },
+    {
+      "code": "MAC",
+      "name": "Mac",
+      "folders": [
+        "/Users/me/aiko"
+      ]
+    },
+    {
+      "code": "ADMIN",
+      "name": "Family",
+      "folders": []
+    }
+  ],
+  "start": [
+    [
+      "AIKO",
+      "C:\\Projects\\aiko"
+    ],
+    [
+      "SITE",
+      "C:\\Projects\\aiko\\site"
+    ],
+    [
+      "MAC",
+      "/Users/me/aiko"
+    ],
+    [
+      "ADMIN",
+      "C:\\Users\\me\\Aiko\\office-home"
+    ],
+    [
+      "NOPE",
+      "C:\\Users\\me\\Aiko\\office-home"
+    ],
+    [
+      null,
+      "C:\\Users\\me\\Aiko\\office-home"
+    ]
+  ],
+  "of": [
+    [
+      "C:\\Projects\\aiko",
+      "AIKO"
+    ],
+    [
+      "c:/projects/AIKO/docs/",
+      "AIKO"
+    ],
+    [
+      "C:\\Projects\\aiko-wt\\pulse",
+      "AIKO"
+    ],
+    [
+      "C:\\Projects\\aiko\\site\\src",
+      "SITE"
+    ],
+    [
+      "/Users/me/aiko/mac",
+      "MAC"
+    ],
+    [
+      "C:\\Projects\\aikoish",
+      null
+    ],
+    [
+      "C:\\Users\\me\\Aiko\\office-home",
+      null
+    ],
+    [
+      "",
+      null
+    ]
+  ]
+}

@@ -37,6 +37,7 @@ stamp, not a table (D-255).
 | `board-step/` | ↑ and ↓ on the Plan, a deck and the dashboard: the neighbour row in the order a person reads the board (`BoardStep`, D-585) |
 | `card-words/` | the words of the limits in both languages: the name of a window, the percent, the word of a tone, the reset, the pace and how fresh the numbers are (`CardText`) |
 | `count-query/` | the query of the daily version check: the version only with counting off, six fields with it on (`CountQuery`) |
+| `deck-folder/` | where a session of a deck starts and which deck a folder belongs to: the first folder of the deck or the Office folder, the deepest folder wins (`OfficeRefs.SessionFolder`, `OfficeRefs.DeckOfFolder`) |
 | `claude-md-exclude/` | the line in `claudeMdExcludes` that keeps the CLAUDE.md of environment 1 out of a second environment, and how the list is patched (`ClaudeMdExclude`, `SettingsJsonPatch`) |
 | `redirect-headers/` | which headers go on after a redirect: a token stays with its host (`RedirectHeaders`); Windows only, the Mac sends no token |
 | `log-paths/` | a line for the log without full paths (`LogText`), for the logs of both platforms |

@@ -229,7 +229,7 @@ sealed partial class TerminalHost
     /// (D-570). The window leaves the Office for the session.
     private string? StartForOffice(OfficeStore store, string? deck, string prompt, bool planning)
     {
-        var folder = store.Office.FindDeck(deck)?.Folders.FirstOrDefault() ?? store.Folder;
+        var folder = OfficeRefs.SessionFolder(store.Office, deck, store.Folder);
         CloseOffice();
         _model = _model.ToEnvironment(store.Environment.Name, _sessions);
         return StartIn(folder, SessionKind.Claude, prompt, planning);
