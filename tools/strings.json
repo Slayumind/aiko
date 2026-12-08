@@ -5756,6 +5756,41 @@
     ]
   ],
   [
+    "OfficePropWave",
+    [
+      "Wave",
+      "Волна"
+    ]
+  ],
+  [
+    "OfficePropWaves",
+    [
+      "Waves",
+      "Волны"
+    ]
+  ],
+  [
+    "OfficeWavesLive",
+    [
+      "{0} of {1} live",
+      "{0} из {1} на проде"
+    ]
+  ],
+  [
+    "OfficeWaveLive",
+    [
+      "live",
+      "на проде"
+    ]
+  ],
+  [
+    "OfficeNoWave",
+    [
+      "No wave",
+      "Без волны"
+    ]
+  ],
+  [
     "OfficePropGoal",
     [
       "Goal",

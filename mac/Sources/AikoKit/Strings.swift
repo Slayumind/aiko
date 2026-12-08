@@ -858,6 +858,11 @@ public enum Strings {
         "OfficeWindowCard": ("card", "карточка"),
         "OfficePropDeck": ("Deck", "Колода"),
         "OfficePropRelease": ("Release", "Релиз"),
+        "OfficePropWave": ("Wave", "Волна"),
+        "OfficePropWaves": ("Waves", "Волны"),
+        "OfficeWavesLive": ("{0} of {1} live", "{0} из {1} на проде"),
+        "OfficeWaveLive": ("live", "на проде"),
+        "OfficeNoWave": ("No wave", "Без волны"),
         "OfficePropGoal": ("Goal", "Цель"),
         "OfficePropWhen": ("When", "Когда"),
         "OfficePropSession": ("Session", "Сессия"),
@@ -3468,6 +3473,21 @@ public enum Strings {
 
     /// Release
     public static var officePropRelease: String { Strings.get("OfficePropRelease") }
+
+    /// Wave
+    public static var officePropWave: String { Strings.get("OfficePropWave") }
+
+    /// Waves
+    public static var officePropWaves: String { Strings.get("OfficePropWaves") }
+
+    /// {0} of {1} live
+    public static var officeWavesLive: String { Strings.get("OfficeWavesLive") }
+
+    /// live
+    public static var officeWaveLive: String { Strings.get("OfficeWaveLive") }
+
+    /// No wave
+    public static var officeNoWave: String { Strings.get("OfficeNoWave") }
 
     /// Goal
     public static var officePropGoal: String { Strings.get("OfficePropGoal") }

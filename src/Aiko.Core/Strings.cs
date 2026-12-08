@@ -851,6 +851,11 @@ public static class Strings
             ["OfficeWindowCard"] = ("card", "карточка"),
             ["OfficePropDeck"] = ("Deck", "Колода"),
             ["OfficePropRelease"] = ("Release", "Релиз"),
+            ["OfficePropWave"] = ("Wave", "Волна"),
+            ["OfficePropWaves"] = ("Waves", "Волны"),
+            ["OfficeWavesLive"] = ("{0} of {1} live", "{0} из {1} на проде"),
+            ["OfficeWaveLive"] = ("live", "на проде"),
+            ["OfficeNoWave"] = ("No wave", "Без волны"),
             ["OfficePropGoal"] = ("Goal", "Цель"),
             ["OfficePropWhen"] = ("When", "Когда"),
             ["OfficePropSession"] = ("Session", "Сессия"),
@@ -3464,6 +3469,21 @@ public static class Strings
 
     /// Release
     public static string OfficePropRelease => Get("OfficePropRelease");
+
+    /// Wave
+    public static string OfficePropWave => Get("OfficePropWave");
+
+    /// Waves
+    public static string OfficePropWaves => Get("OfficePropWaves");
+
+    /// {0} of {1} live
+    public static string OfficeWavesLive => Get("OfficeWavesLive");
+
+    /// live
+    public static string OfficeWaveLive => Get("OfficeWaveLive");
+
+    /// No wave
+    public static string OfficeNoWave => Get("OfficeNoWave");
 
     /// Goal
     public static string OfficePropGoal => Get("OfficePropGoal");
