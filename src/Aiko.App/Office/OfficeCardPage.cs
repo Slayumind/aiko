@@ -275,54 +275,43 @@ sealed class OfficeCardPage : OfficeDocumentPage
         return row;
     }
 
-    /// The release by its name, which opens its window, and «сменить», which lists the releases of
-    /// the deck and «без релиза».
-    /// The release, the criterion the card serves (D-564) and «сменить». A long criterion is cut, so
-    /// «сменить» stays in the row.
+    /// The release by its name and the criterion the card serves (D-564). A click on the name lists
+    /// «открыть …», then the releases of the deck and «без релиза»; with no release the value is
+    /// «без релиза» itself. A long criterion is cut.
     private DockPanel ReleaseLine(OfficeData office, OfficeDeck deck, OfficeRelease? release)
     {
         var row = new DockPanel { LastChildFill = true };
-        if (release is not null)
-        {
-            var name = DocumentParts.Link(release.Name, "Muted", () => Scene.OpenRelease(Store, release.Number));
-            DockPanel.SetDock(name, Dock.Left);
-            row.Children.Add(name);
-        }
-
-        TextBlock? change = null;
-        change = DocumentParts.Link(Strings.OfficeChangeRelease, "QuietText", () => ReleaseList(change!, office, deck));
-        var changing = release is null ? change : Aside(change);
-        DockPanel.SetDock(changing, Dock.Left);
+        var none = deck.Kind == DeckKind.Area ? Strings.OfficeChipNoGoal : Strings.OfficeChipNoRelease;
+        TextBlock? name = null;
+        name = DocumentParts.Link(release?.Name ?? none, release is null ? "QuietText" : "Muted", () => ReleaseList(name!, office, deck, release));
+        DockPanel.SetDock(name, Dock.Left);
+        row.Children.Add(name);
         if (release is not null && _card?.Criterion is { } id && release.Criteria.FirstOrDefault(c => c.Id == id) is { } criterion)
         {
             var words = PlanLook.Small(" · " + criterion.Text, "QuietText");
             words.TextTrimming = TextTrimming.CharacterEllipsis;
             words.ToolTip = criterion.Text;
-            DockPanel.SetDock(changing, Dock.Right);
-            row.Children.Add(changing);
             row.Children.Add(words);
             return row;
         }
 
-        row.Children.Add(changing);
         row.Children.Add(new FrameworkElement());
         return row;
     }
 
-    /// The wave by its name, «на проде» when it is live, and «сменить», which lists the waves of
+    /// The wave by its name and «на проде» when it is live. A click on the name lists the waves of
     /// the release and «без волны».
     private WrapPanel WaveLine(OfficeRelease release, ReleaseWave wave)
     {
         var row = new WrapPanel();
-        row.Children.Add(DocumentParts.Line(wave.Name, "Muted"));
+        TextBlock? name = null;
+        name = DocumentParts.Link(wave.Name, "Muted", () => WaveList(name!, release));
+        row.Children.Add(name);
         if (wave.Live)
         {
             row.Children.Add(Aside(DocumentParts.Line(Strings.OfficeWaveLive, "Positive")));
         }
 
-        TextBlock? change = null;
-        change = DocumentParts.Link(Strings.OfficeChangeRelease, "QuietText", () => WaveList(change!, release));
-        row.Children.Add(Aside(change));
         return row;
     }
 
@@ -343,16 +332,28 @@ sealed class OfficeCardPage : OfficeDocumentPage
         Change(o => OfficeWaves.Put(o, _number, wave));
     }
 
-    private void ReleaseList(FrameworkElement under, OfficeData office, OfficeDeck deck)
+    /// The releases to pick from; the release of the card is opened from the first row.
+    private void ReleaseList(FrameworkElement under, OfficeData office, OfficeDeck deck, OfficeRelease? release)
     {
         var none = deck.Kind == DeckKind.Area ? Strings.OfficeChipNoGoal : Strings.OfficeChipNoRelease;
         var rows = OfficeReleases.Roadmap(office, deck.Code, OfficeStore.Today)
             .Select(x => (UIElement)OfficeParts.ChoiceRow(x.Name, _card?.Release == x.Number, () => SetRelease(x.Number)))
             .Append(OfficeParts.ChoiceRow(none, _card?.Release is null, () => SetRelease(null)));
+        if (release is not null)
+        {
+            UIElement[] open = [OfficeParts.ChoiceRow(string.Format(OfficeLook.Culture, Strings.OfficeOpenNamed, release.Name), null, () => OpenRelease(release.Number)), OfficeParts.ListLine()];
+            rows = open.Concat(rows);
+        }
         CloseList();
         _list = OfficeParts.ChoiceList(under, rows);
         PopupZoom.Fit(_list);
         _list.IsOpen = true;
+    }
+
+    private void OpenRelease(int release)
+    {
+        CloseList();
+        Scene.OpenRelease(Store, release);
     }
 
     private void SetRelease(int? release)

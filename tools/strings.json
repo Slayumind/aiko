@@ -6015,10 +6015,10 @@
     ]
   ],
   [
-    "OfficeChangeRelease",
+    "OfficeOpenNamed",
     [
-      "change",
-      "сменить"
+      "open “{0}”",
+      "открыть «{0}»"
     ]
   ],
   [
