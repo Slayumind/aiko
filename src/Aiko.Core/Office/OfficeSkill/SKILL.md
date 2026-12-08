@@ -145,7 +145,8 @@ its own.
 You may, without asking: add cards, edit their text, tick lines, mark a card done, comment, move a
 card along the row, tick a criterion after your check, lay cards into waves and mark a wave live
 after your check. Only on the owner's words in this conversation,
-with `ownerAsked: true`: a new deck and a change of a deck (`office_deck_add`, `office_deck_edit`),
+with `ownerAsked: true`: a new deck, a change of a deck and its move to another environment (`office_deck_add`,
+`office_deck_edit`, `office_deck_move`),
 the goal, criteria and cards of a release, a new wave and a change or delete of one, a new release, its month on the roadmap, archive and
 delete, the plan of the day. Only the owner, in the window: ship a release.
 

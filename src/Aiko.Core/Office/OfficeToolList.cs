@@ -7,6 +7,7 @@ public static class OfficeToolList
     public const string Decks = "office_decks";
     public const string DeckAdd = "office_deck_add";
     public const string DeckEdit = "office_deck_edit";
+    public const string DeckMove = "office_deck_move";
     public const string List = "office_list";
     public const string Show = "office_show";
     public const string Focus = "office_focus";
@@ -105,6 +106,15 @@ public static class OfficeToolList
                 OwnerAsked,
             ],
             ["deck", "ownerAsked"]),
+        new(
+            DeckMove,
+            "Move a deck whole to the Office of another environment: its cards with comments and repeats, its releases and its archived cards. The code stays; the cards and releases take new numbers there, and the answer lists them." + OwnersWord,
+            [
+                new("deck", "string", "The deck code."),
+                new("to", "string", "The environment to move it to, as office_decks names it."),
+                OwnerAsked,
+            ],
+            ["deck", "to", "ownerAsked"]),
         new(
             List,
             "List cards of the Office as short lines: reference, title, when, release. Without filters it lists the open cards of all decks.",

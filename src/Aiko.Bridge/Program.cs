@@ -339,6 +339,14 @@ static string? AnswerOfficeLine(string line, string version, string? session, st
             [.. OfficeDisk.Read(environment.OfficeFolder!, today).Office.Decks.Select(deck => deck.Code)])).ToList();
         var target = OfficeServer.TargetOf(line, decks, environments.Here.Name);
         var there = all.First(environment => environment.Name == target);
+        if (OfficeServer.MoveTarget(line) is { } to)
+        {
+            // The deck comes from the environment that has it, whatever environment the call names.
+            var from = OfficeServer.MoveSource(line, decks) is { } source ? all.First(environment => environment.Name == source) : there;
+            return MoveDeck(line, from, all.FirstOrDefault(environment => string.Equals(environment.Name, to, StringComparison.OrdinalIgnoreCase)), today);
+        }
+
+
         var input = empty with { Environment = there.Name, Others = () => OfficeDisk.ReadOthers(all.Where(other => other != there), today) };
         return OfficeDisk.Change(there.OfficeFolder!, today, (book, spoiled) =>
         {
@@ -360,6 +368,38 @@ static string? AnswerOfficeLine(string line, string version, string? session, st
     {
         return OfficeServer.WriteFailedReply(line);
     }
+}
+
+/// office_deck_move: two Offices under their locks. The Office the deck comes to is written
+/// first, so a failed second write leaves the deck in both Offices and never in neither.
+static string? MoveDeck(string line, AikoEnvironment from, AikoEnvironment? to, DateOnly today)
+{
+    if (to is null)
+    {
+        return OfficeServer.UnknownEnvironmentReply(line);
+    }
+
+    return OfficeDisk.Change(from.OfficeFolder!, today, (fromBook, fromSpoiled) =>
+    {
+        if (fromSpoiled is not null)
+        {
+            return (fromBook, OfficeServer.SpoiledReply(line, fromSpoiled));
+        }
+
+        OfficeBook? after = null;
+        var reply = OfficeDisk.Change(to.OfficeFolder!, today, (toBook, toSpoiled) =>
+        {
+            if (toSpoiled is not null)
+            {
+                return (toBook, OfficeServer.SpoiledReply(line, toSpoiled));
+            }
+
+            var (answer, fromAfter, toAfter) = OfficeServer.AnswerMove(line, fromBook, from.Name, toBook, to.Name);
+            after = fromAfter;
+            return (toAfter, answer);
+        });
+        return (after ?? fromBook, reply);
+    });
 }
 
 /// One line, whatever happens in it: a call that fails in a way nobody foresaw is answered as a
