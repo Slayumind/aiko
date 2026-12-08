@@ -105,6 +105,10 @@ public sealed record OfficeCard
     /// The number of a release or a goal, of this deck or of another one (D-564).
     public int? Release { get; init; }
 
+    /// The id of the wave of its release this card goes to production with, or null for a card of
+    /// the release without a wave (D-592).
+    public int? Wave { get; init; }
+
     /// The id of the criterion of its release this card serves. A blocker holds that criterion: it
     /// takes no tick while the blocker is open; the other criteria do (D-564).
     public int? Criterion { get; init; }
@@ -143,6 +147,23 @@ public sealed record ReleaseCriterion
     public bool Done { get; init; }
 }
 
+/// A part of a release that goes to production on its own (D-592): «Волна 3 из 6 на проде». It has
+/// no criteria; the criteria stay with the release, and the checks of a rollout live in a card of
+/// the wave.
+public sealed record ReleaseWave
+{
+    /// Its id in the release, kept when waves are renamed or others go.
+    public required int Id { get; init; }
+
+    public required string Name { get; init; }
+
+    /// When it went live; null while it is in progress.
+    public DateTimeOffset? LiveAt { get; init; }
+
+    [JsonIgnore]
+    public bool Live => LiveAt is not null;
+}
+
 /// A release moved out of the month it was promised for (D-474).
 public sealed record ReleaseMove
 {
@@ -167,6 +188,9 @@ public sealed record OfficeRelease
     public string Goal { get; init; } = "";
 
     public IReadOnlyList<ReleaseCriterion> Criteria { get; init; } = [];
+
+    /// The waves of the release in their order (D-592); a goal of an area has none.
+    public IReadOnlyList<ReleaseWave> Waves { get; init; } = [];
 
     /// "2026-11" for this or next month, null for "later".
     public string? Month { get; init; }

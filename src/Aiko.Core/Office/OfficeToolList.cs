@@ -23,6 +23,11 @@ public static class OfficeToolList
     public const string ReleaseAdd = "office_release_add";
     public const string ReleaseEdit = "office_release_edit";
     public const string SetRelease = "office_set_release";
+    public const string WaveAdd = "office_wave_add";
+    public const string WaveEdit = "office_wave_edit";
+    public const string WaveDelete = "office_wave_delete";
+    public const string WaveLive = "office_wave_live";
+    public const string SetWave = "office_set_wave";
     public const string ReleasePlan = "office_release_plan";
     public const string Ship = "office_ship";
     public const string Archive = "office_archive";
@@ -43,6 +48,8 @@ public static class OfficeToolList
         " This is the owner's decision (D-469): call it only when he asked for it, and pass ownerAsked: true.";
 
     private static readonly McpProperty OwnerAsked = new("ownerAsked", "boolean", OwnerAskedHelp);
+
+    private static readonly McpProperty WaveId = new("wave", "integer", "The id of the wave, as office_release shows it.");
 
     private static readonly McpProperty Ref = new("ref", "string", RefHelp);
 
@@ -219,6 +226,31 @@ public static class OfficeToolList
             "Put cards into a release or goal of any deck of their environment, or take them out with release 0. A card may name the criterion it serves: a blocker on a criterion holds that criterion until the blocker is done (D-564)." + OwnersWord,
             [Refs, ReleaseNumber with { Description = "The release or goal number, or 0 to take the cards out." }, new("criterion", "integer", "The id of a criterion of the release, as office_release shows it. A blocker holds it."), OwnerAsked],
             ["refs", "release", "ownerAsked"]),
+        new(
+            WaveAdd,
+            "Add a wave to a release: a part of it that goes to production on its own, as \"Wave 3 of 6 is live\" (D-592). A wave has a name and no criteria; the criteria stay with the release." + OwnersWord,
+            [ReleaseNumber, new("name", "string", "What the wave brings, short: \"Editors on Drafts\"."), OwnerAsked],
+            ["release", "name", "ownerAsked"]),
+        new(
+            WaveEdit,
+            "Rename a wave of a release." + OwnersWord,
+            [ReleaseNumber, WaveId, new("name", "string", "The new name."), OwnerAsked],
+            ["release", "wave", "name", "ownerAsked"]),
+        new(
+            WaveDelete,
+            "Delete a wave of a release. Its cards stay in the release without a wave." + OwnersWord,
+            [ReleaseNumber, WaveId, OwnerAsked],
+            ["release", "wave", "ownerAsked"]),
+        new(
+            WaveLive,
+            "Mark a wave live after you checked that it is in production, or in progress again with live false.",
+            [ReleaseNumber, WaveId, new("live", "boolean", "False marks it in progress again. True by default.")],
+            ["release", "wave"]),
+        new(
+            SetWave,
+            "Lay cards of a release into one of its waves, move them to another wave, or take them out of their wave with wave 0; they stay in the release. Lay out the cards yourself; only making, renaming and deleting a wave need the owner.",
+            [Refs, WaveId with { Description = "The id of a wave of the cards' release, as office_release shows it, or 0 to take the cards out of their wave." }],
+            ["refs", "wave"]),
         new(
             ReleasePlan,
             "Move a release or goal to a column of the roadmap: this_month, next_month or later." + OwnersWord,

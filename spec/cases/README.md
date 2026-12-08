@@ -85,6 +85,7 @@ stamp, not a table (D-255).
 | `office-roadmap/` | the roadmap column of a release by its month, and when it is overdue (`OfficeReleases`) |
 | `office-start/` | the text of the Office hook at session start: the question or, after /compact and resume, the word to go on, and the work of a session linked to a release or a card (`OfficeStartText`, `OfficeWorkNow`, D-547) |
 | `office-text/` | which titles, descriptions and comments the agent tools warn about, and how a card reference is read (`OfficeText`, `OfficeRefs`) |
+| `office-waves/` | the waves of a release (D-592): who may add, rename, delete and mark them live, the cards laid into them and out, a deleted wave leaving its cards in the release, the groups of a release by waves (`OfficeWaves`) |
 
 A path in these files is written for the platform the case names. Windows cases keep the
 backslashes people have on their disks today.

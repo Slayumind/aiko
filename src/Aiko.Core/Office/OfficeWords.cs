@@ -62,6 +62,10 @@ public static class OfficeWords
         if (card.Release is { } number && office.FindRelease(number) is { } release)
         {
             text.Line($"In {Release(office, release)}");
+            if (card.Wave is { } id && release.Waves.FirstOrDefault(w => w.Id == id) is { } wave)
+            {
+                text.Line($"In wave {wave.Id} · {wave.Name} · {(wave.Live ? "live" : "in progress")}");
+            }
         }
 
         if (card.Repeat != CardRepeat.None)
@@ -152,12 +156,28 @@ public static class OfficeWords
             }
         }
 
-        var cards = office.Cards.Where(c => c.Release == release.Number)
-            .OrderBy(c => c.When).ThenBy(c => c.Order).ThenBy(c => c.Number).ToList();
-        if (cards.Count > 0)
+        // The cards by waves (D-592): each wave with its id and state, then the cards without one.
+        var groups = OfficeWaves.Groups(office, release.Number);
+        if (release.Waves.Count == 0 && groups.Count > 0)
         {
             text.Line().Line("Cards:");
-            foreach (var card in cards)
+        }
+
+        foreach (var (wave, cards) in groups)
+        {
+            if (release.Waves.Count > 0)
+            {
+                text.Line().Line(wave is null
+                    ? "Without a wave:"
+                    : $"Wave {wave.Id} · {wave.Name} · {(wave.LiveAt is { } live ? "live since " + live.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : "in progress")}:");
+            }
+
+            if (cards.Count == 0)
+            {
+                text.Line("  (no cards)");
+            }
+
+            foreach (var card in cards.OrderBy(c => c.When).ThenBy(c => c.Order).ThenBy(c => c.Number))
             {
                 text.Line("  " + CardLine(office, card, session));
             }

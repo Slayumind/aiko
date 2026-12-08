@@ -516,6 +516,27 @@ public class OfficeServerTests
     }
 
     [Fact]
+    public void Waves_are_made_on_the_owners_word_and_the_agent_lays_cards_into_them()
+    {
+        Assert.True(IsError(Call("office_wave_add", """{"release":1,"name":"Editors on Drafts"}""")));
+
+        var added = Call("office_wave_add", """{"release":1,"name":"Editors on Drafts","ownerAsked":true}""");
+        Assert.Equal("Added wave 1 · Editors on Drafts to release #1.", Text(added));
+
+        var laid = Call("office_set_wave", """{"refs":["AIKO-1"],"wave":1}""", added.Book.Office);
+        var live = Call("office_wave_live", """{"release":1,"wave":1}""", laid.Book.Office);
+        var release = Text(Call("office_release", """{"release":1}""", live.Book.Office));
+
+        Assert.Contains("Wave 1 · Editors on Drafts · live since", release);
+        Assert.Contains("AIKO-1", release[release.IndexOf("Wave 1", StringComparison.Ordinal)..]);
+        Assert.Contains("In wave 1 · Editors on Drafts · live", Text(Call("office_show", """{"refs":["AIKO-1"]}""", live.Book.Office)));
+
+        var deleted = Call("office_wave_delete", """{"release":1,"wave":1,"ownerAsked":true}""", live.Book.Office);
+        Assert.Null(deleted.Book.Office.FindCard(1)!.Wave);
+        Assert.Equal(1, deleted.Book.Office.FindCard(1)!.Release);
+    }
+
+    [Fact]
     public void A_release_edit_with_one_refused_step_changes_nothing()
     {
         var reply = Call("office_release_edit", """{"release":1,"name":"New","criterion":9,"criterionText":"X","ownerAsked":true}""");
