@@ -478,11 +478,10 @@ sealed partial class TerminalPanel
         }
 
         // The field runs over the right room of the row to the edge of the list, so the whole name
-        // shows with its block caret after it (mock-ss-2).
+        // shows with the thin caret after it, as in the input of the terminal.
         field.CaretIndex = field.Text.Length;
-        var cell = BlockCaret.Around(field);
-        cell.Margin = new Thickness(2, -2, 1 - RowRight, -2);
-        line.Children.Add(cell);
+        field.Margin = new Thickness(2, -2, 1 - RowRight, -2);
+        line.Children.Add(field);
         _renaming = row.Id;
         _renamingIn = _view?.Environment;
         _renameField = field;

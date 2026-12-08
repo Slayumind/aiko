@@ -12,7 +12,7 @@ using Aiko.Core.Terminal;
 namespace Aiko.App;
 
 /// The parts the search draws, in the look of the series and of the Plan (PlanLook): the query
-/// line with its block caret, a filter of the filter row, the head of a group, a row with its sign,
+/// line, a filter of the filter row, the head of a group, a row with its sign,
 /// title, place and date, and the words of dates, months and columns.
 sealed class SearchLook(PlanLook plan)
 {
