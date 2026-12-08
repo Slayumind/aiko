@@ -29,14 +29,14 @@ A risky assumption gets a short spike: throw the spike code away, write the fact
 **Stage 3.** Mockups and their variants live in the project's main artifact, not in new ones. Write
 no product code until the look is approved. Change an approved mockup only when the user asks.
 
-**Stages 4–6.** Put the whole release in focus for the day; its cards are the steps.
+**Stages 4–6.** Put the cards of the release into Today; they are the steps.
 
 **Stage 5.** The click-through is one summary: address, role, steps, what the user should see.
 
 ## A release from goal to ship
 
 - **Start.** The user describes the release as a goal. You write a brief and split it into 3–5 key
-  cards in the backlog; more than 5 — offer to cut it before code. Size it first ("Sizing a
+  cards in Later; more than 5 — offer to cut it before code. Size it first ("Sizing a
   release"). Check the cards against DECISIONS.
 - **A brief that carries a key decision** (where the truth lives, how data is delivered, a limit,
   a move of stored data) goes to the user before code, with one line: "keeps points 1–4 of
