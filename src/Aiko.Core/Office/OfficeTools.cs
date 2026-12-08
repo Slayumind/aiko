@@ -94,6 +94,11 @@ public static class OfficeTools
             OfficeToolList.ReleaseAdd => ReleaseAdd(input, args),
             OfficeToolList.ReleaseEdit => ReleaseEdit(input, args),
             OfficeToolList.SetRelease => SetRelease(input, args),
+            OfficeToolList.WaveAdd => WaveAdd(input, args),
+            OfficeToolList.WaveEdit => WaveEdit(input, args),
+            OfficeToolList.WaveDelete => WaveDelete(input, args),
+            OfficeToolList.WaveLive => WaveLive(input, args),
+            OfficeToolList.SetWave => SetWave(input, args),
             OfficeToolList.ReleasePlan => ReleasePlan(input, args),
             OfficeToolList.Ship => Ship(input, args),
             OfficeToolList.Archive => Archive(input, args),
@@ -861,6 +866,83 @@ public static class OfficeTools
         return Changed(input, office, release is { } r
             ? $"Put into {OfficeWords.Release(office, office.FindRelease(r)!)}: {string.Join(", ", refs)}."
             : $"Taken out of their releases: {string.Join(", ", refs)}.");
+    }
+
+    // ---- waves (D-592) ----
+
+    private static OfficeToolOutcome WaveAdd(OfficeServerInput input, OfficeArgs args)
+    {
+        var number = args.Number("release") ?? 0;
+        var result = OfficeWaves.Add(input.Book.Office, number, args.Text("name") ?? "", args.Actor);
+        return result.Done
+            ? Changed(input, result.Office, $"Added wave {result.Office.FindRelease(number)!.Waves[^1].Id} · {result.Office.FindRelease(number)!.Waves[^1].Name} to release #{number}.")
+            : Refused(input, result, "release #" + number);
+    }
+
+    private static OfficeToolOutcome WaveEdit(OfficeServerInput input, OfficeArgs args)
+    {
+        var (number, wave) = (args.Number("release") ?? 0, args.Number("wave") ?? 0);
+        var result = OfficeWaves.Rename(input.Book.Office, number, wave, args.Text("name") ?? "", args.Actor);
+        return result.Done
+            ? Changed(input, result.Office, $"Wave {wave} of release #{number} is {result.Office.FindRelease(number)!.Waves.First(w => w.Id == wave).Name} now.")
+            : Refused(input, result, $"wave {wave} of release #{number}");
+    }
+
+    private static OfficeToolOutcome WaveDelete(OfficeServerInput input, OfficeArgs args)
+    {
+        var (number, wave) = (args.Number("release") ?? 0, args.Number("wave") ?? 0);
+        var result = OfficeWaves.Delete(input.Book.Office, number, wave, args.Actor);
+        return result.Done
+            ? Changed(input, result.Office, $"Deleted wave {wave} of release #{number}; its cards stay in the release without a wave.")
+            : Refused(input, result, $"wave {wave} of release #{number}");
+    }
+
+    private static OfficeToolOutcome WaveLive(OfficeServerInput input, OfficeArgs args)
+    {
+        var (number, wave) = (args.Number("release") ?? 0, args.Number("wave") ?? 0);
+        var live = args.MaybeFlag("live") ?? true;
+        var result = OfficeWaves.SetLive(input.Book.Office, number, wave, live, input.Now, args.Actor);
+        return result.Done
+            ? Changed(input, result.Office, $"Wave {wave} of release #{number} is {(live ? "live" : "in progress")} now.")
+            : Refused(input, result, $"wave {wave} of release #{number}");
+    }
+
+    private static OfficeToolOutcome SetWave(OfficeServerInput input, OfficeArgs args)
+    {
+        var refs = Refs(args);
+        if (refs.Count == 0)
+        {
+            return Fail(input, "Name at least one card in refs.");
+        }
+
+        if (args.Number("wave") is not { } wanted || wanted < 0)
+        {
+            return Fail(input, "Give the id of a wave, or 0 to take the cards out of their wave.");
+        }
+
+        int? wave = wanted == 0 ? null : wanted;
+        var office = input.Book.Office;
+        foreach (var reference in refs)
+        {
+            if (OfficeRefs.Find(office, reference) is not { } card)
+            {
+                return Fail(input, OfficeWords.Refusal(OfficeRefusal.NotFound, what: reference));
+            }
+
+            var result = OfficeWaves.Put(office, card.Number, wave);
+            if (!result.Done)
+            {
+                return result.Refusal == OfficeRefusal.OtherDeck
+                    ? Fail(input, $"{OfficeRefs.Of(card)} is in no release: put it into a release first, then into a wave of it.")
+                    : Refused(input, result, $"wave {wanted} of the release of {OfficeRefs.Of(card)}");
+            }
+
+            office = result.Office;
+        }
+
+        return Changed(input, office, wave is { } id
+            ? $"Put into wave {id}: {string.Join(", ", refs)}."
+            : $"Taken out of their waves, still in their releases: {string.Join(", ", refs)}.");
     }
 
     private static OfficeToolOutcome ReleasePlan(OfficeServerInput input, OfficeArgs args)

@@ -83,6 +83,12 @@ fact comes as a comment when it ships.
 - does not repeat the gate of the project (tests green, review): that holds for every release.
 A release ships only when every criterion is ticked. The owner ships it, in the window.
 
+**Waves** — a release of a product that reaches production in several parts has a wave for each:
+"Wave 3 of 6 is live". A wave has a short name of what it brings and no criteria; the checks of a
+rollout are a card inside the wave ("Roll out wave 3: smoke, notes"). Lay the cards of the release
+into waves (`office_set_wave`); a card may stay in the release without a wave. Mark a wave live
+(`office_wave_live`) only after you checked it is in production. A goal of an area has no waves.
+
 **A release name** — a short title in the style of game add-ons: "Cards & Decks", "Frames &
 Sprites", "Spring Cleaning". No product before a colon: the deck already names the product.
 
@@ -137,9 +143,10 @@ its own.
 ## 5. What is the owner's
 
 You may, without asking: add cards, edit their text, tick lines, mark a card done, comment, move a
-card along the row, tick a criterion after your check. Only on the owner's words in this conversation,
+card along the row, tick a criterion after your check, lay cards into waves and mark a wave live
+after your check. Only on the owner's words in this conversation,
 with `ownerAsked: true`: a new deck and a change of a deck (`office_deck_add`, `office_deck_edit`),
-the goal, criteria and cards of a release, a new release, its month on the roadmap, archive and
+the goal, criteria and cards of a release, a new wave and a change or delete of one, a new release, its month on the roadmap, archive and
 delete, the plan of the day. Only the owner, in the window: ship a release.
 
 When a decision or a set of questions blocks work, it is a blocker card linked to the cards it

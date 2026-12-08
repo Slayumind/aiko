@@ -46,7 +46,7 @@ public static class OfficeFile
             Folders = d.Folders ?? [],
         }).ToList(),
         Cards = (office.Cards ?? []).Select(WithDefaults).ToList(),
-        Releases = (office.Releases ?? []).Select(r => r with { Goal = r.Goal ?? "", Moves = r.Moves ?? [], Criteria = r.Criteria ?? [] }).ToList(),
+        Releases = (office.Releases ?? []).Select(r => r with { Goal = r.Goal ?? "", Moves = r.Moves ?? [], Criteria = r.Criteria ?? [], Waves = r.Waves ?? [] }).ToList(),
         Sessions = office.Sessions ?? [],
         DailyNorm = office.DailyNorm > 0 ? office.DailyNorm : OfficeData.DefaultDailyNorm,
     };

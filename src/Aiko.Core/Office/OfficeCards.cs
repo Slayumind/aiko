@@ -153,7 +153,8 @@ public static partial class OfficeCards
             return OfficeResult.Refused(office, OfficeRefusal.NotFound);
         }
 
-        return Replace(office, card with { Release = release, Criterion = release is null ? null : criterion });
+        // A wave belongs to its release: a card that leaves the release leaves the wave (D-592).
+        return Replace(office, card with { Release = release, Criterion = release is null ? null : criterion, Wave = release == card.Release ? card.Wave : null });
     }
 
     /// Moves a card to a horizon (D-588), above the card before in it or at its end; a card that
