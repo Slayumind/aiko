@@ -94,6 +94,58 @@ public static class OfficeServer
         return McpWire.ToolResult(id, text, isError);
     }
 
+    /// The environment a deck moves to, when the line is a call of office_deck_move; else null.
+    /// Such a call changes two Offices, so the bridge reads both and calls AnswerMove.
+    public static string? MoveTarget(string line) =>
+        McpWire.Parse(line) is { Id: not null, Method: "tools/call" } request
+        && McpWire.Text(request.Params, "name") == OfficeToolList.DeckMove
+            ? McpWire.Text(McpWire.Arguments(request.Params), "to")?.Trim() ?? ""
+            : null;
+
+    /// The environment that has the deck a move names, or null when none has it.
+    public static string? MoveSource(string line, IReadOnlyList<OfficeRouteEnvironment> environments) =>
+        McpWire.Parse(line) is { Method: "tools/call" } request && McpWire.Text(McpWire.Arguments(request.Params), "deck")?.Trim() is { Length: > 0 } code
+            ? environments.FirstOrDefault(environment => environment.Decks.Contains(code, StringComparer.OrdinalIgnoreCase))?.Name
+            : null;
+
+    /// The answer of office_deck_move from the Office the deck is in to the Office of the
+    /// environment named To, and both Offices after it.
+    public static (string? Line, OfficeBook From, OfficeBook To) AnswerMove(string line, OfficeBook from, string fromName, OfficeBook to, string toName)
+    {
+        if (McpWire.Parse(line) is not { Id: { } id } request)
+        {
+            return (null, from, to);
+        }
+
+        var args = new OfficeArgs(McpWire.Arguments(request.Params));
+        var code = args.Text("deck")?.Trim() ?? "";
+        if (string.Equals(fromName, toName, StringComparison.OrdinalIgnoreCase))
+        {
+            return (McpWire.ToolResult(id, $"Deck {code} is already in the environment {toName}.", true), from, to);
+        }
+
+        var result = OfficeDeckMove.Move(from, to, code, args.Actor);
+        if (!result.Done)
+        {
+            var what = result.Refusal == OfficeRefusal.CodeTaken ? $"deck {code} in the environment {toName}" : "deck " + code;
+            return (McpWire.ToolResult(id, OfficeWords.Refusal(result.Refusal!.Value, what: what), true), from, to);
+        }
+
+        var deck = result.To.Office.FindDeck(code)!;
+        var text = new System.Text.StringBuilder($"Moved deck {deck.Code} · {deck.Name} from {fromName} to {toName}. Cards: {result.Cards.Count}, releases: {result.Releases.Count}.");
+        if (result.Cards.Count > 0)
+        {
+            text.Append("\nNew card numbers: " + string.Join(", ", result.Cards.Select(x => $"{deck.Code}-{x.Key} → {deck.Code}-{x.Value}")) + ".");
+        }
+
+        if (result.Releases.Count > 0)
+        {
+            text.Append("\nNew release numbers: " + string.Join(", ", result.Releases.Select(x => $"#{x.Key} → #{x.Value}")) + ".");
+        }
+
+        return (McpWire.ToolResult(id, text.ToString(), false), result.From, result.To);
+    }
+
     /// Only a tool call reads the Office. The bridge answers the rest without touching the disk,
     /// so a session starts even when the Office folder is not there yet.
     public static bool ReadsOffice(string line) => McpWire.Parse(line) is { Id: not null, Method: "tools/call" };
@@ -115,6 +167,10 @@ public static class OfficeServer
     /// The answer to a tool call whose change was written into one file and not into the other.
     public static string? PartlyWrittenReply(string line, string written, string notWritten) =>
         McpWire.ToolFailure(line, $"Aiko wrote {written} but could not write {notWritten}. The cards that moved may be in both files now. Read the cards again before the next change.");
+
+    /// The answer to a deck move to an environment without an Office, or with a name nobody knows.
+    public static string? UnknownEnvironmentReply(string line) =>
+        McpWire.ToolFailure(line, "No environment with an Office has this name. Name one as office_decks lists it.");
 
     /// The answer to a tool call in an environment Aiko does not know or without an Office folder.
     public static string? NoOfficeReply(string line) =>

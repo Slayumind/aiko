@@ -78,6 +78,7 @@ public static class OfficeTools
             OfficeToolList.Decks => Decks(input),
             OfficeToolList.DeckAdd => DeckAdd(input, args),
             OfficeToolList.DeckEdit => DeckEdit(input, args),
+            OfficeToolList.DeckMove => Fail(input, "This Aiko cannot move a deck between environments yet."),
             OfficeToolList.List => List(input, args),
             OfficeToolList.Show => Show(input, args),
             OfficeToolList.Focus => Focus(input, args),
