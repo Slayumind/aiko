@@ -29,6 +29,9 @@ public enum BridgeJob
     /// "hook": one session event for the face in the tray.
     Hook,
 
+    /// "guard": the hook before a command that cannot be undone (D-594). It waits for the owner.
+    Guard,
+
     /// No argument we know: the status line.
     StatusLine,
 }
@@ -86,6 +89,7 @@ public static class BridgeWork
             SessionReminder.Argument => BridgeJob.SessionStart,
             Terminal.TerminalEvent.HookArgument => BridgeJob.TerminalHook,
             PersonaPlugin.HookArgument => BridgeJob.Hook,
+            Guard.GuardHook.Argument => BridgeJob.Guard,
             _ => BridgeJob.StatusLine,
         };
     }

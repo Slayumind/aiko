@@ -181,7 +181,7 @@ public sealed record TerminalEvent(TerminalEventKind Kind, string Detail, long A
     }
 
     /// One line, spaces squeezed, at most DetailLength characters with the ellipsis.
-    private static string Short(string text)
+    public static string Short(string text)
     {
         var line = new StringBuilder();
         foreach (var c in text)

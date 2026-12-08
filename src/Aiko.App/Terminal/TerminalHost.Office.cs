@@ -185,6 +185,11 @@ sealed partial class TerminalHost
             {
                 var last = _lastEvents.GetValueOrDefault(session.Id);
                 var since = _exited.TryGetValue(session.Id, out var stopped) ? stopped : last?.At ?? 0;
+                if (_guard.Of(session.Id) is { } guarded)
+                {
+                    return new LiveSession(session.Id, session.Name, TerminalActivity.Waiting, TerminalEvent.Short(guarded.Command), guarded.AskedAt);
+                }
+
                 return new LiveSession(session.Id, session.Name, Counted(session.Id)!.Value, last?.Detail ?? "", since);
             })
             .Where(session => DashWaiting.SignOf(session.Activity) is not null)];

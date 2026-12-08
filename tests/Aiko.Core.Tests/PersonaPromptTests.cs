@@ -180,8 +180,9 @@ public class PersonaPromptTests
         using var hooks = JsonDocument.Parse(PersonaPlugin.Files(Temperament.Normal, Bridge)["hooks/hooks.json"]);
         var events = hooks.RootElement.GetProperty("hooks");
 
-        // The face follows these events. The memory adds SessionStart, checked with the memory.
-        Assert.Equal([.. PersonaPlugin.HookEvents, "SessionStart"], events.EnumerateObject().Select(e => e.Name));
+        // The face follows these events. The memory adds SessionStart, checked with the memory, and
+        // the guard PreToolUse, checked with the guard.
+        Assert.Equal([.. PersonaPlugin.HookEvents, "SessionStart", "PreToolUse"], events.EnumerateObject().Select(e => e.Name));
         foreach (var e in events.EnumerateObject().Where(e => PersonaPlugin.HookEvents.Contains(e.Name)))
         {
             var hook = e.Value[0].GetProperty("hooks")[0];

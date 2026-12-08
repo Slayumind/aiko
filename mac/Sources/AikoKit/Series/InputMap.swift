@@ -57,6 +57,8 @@ public enum InputAction: String, CaseIterable, Sendable {
     case openFile
     case resetId
     case openPrivacy
+    case allowOnce
+    case refuse
 }
 
 /// The key of each action, as the keys line writes it: Cmd on the Mac where Windows has Ctrl.
@@ -118,6 +120,8 @@ public enum InputMap {
         case .openFile: "O"
         case .resetId: "I"
         case .openPrivacy: "P"
+        case .allowOnce: "Y"
+        case .refuse: "N"
         }
     }
 

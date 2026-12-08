@@ -1011,6 +1011,21 @@ public static class Strings
             ["KeysNewRelease"] = ("new release", "новый релиз"),
             ["KeysNewGoal"] = ("new goal", "новая цель"),
             ["KeysComment"] = ("comment", "комментарий"),
+            ["KeysAllowOnce"] = ("allow once", "разрешить один раз"),
+            ["KeysRefuse"] = ("refuse", "отказать"),
+            ["KeysLater"] = ("later", "потом"),
+            ["GuardCaption"] = ("Permission", "Разрешение"),
+            ["GuardWaits"] = ("waits {0}", "ждёт {0}"),
+            ["GuardExpires"] = ("expires in {0}", "истечёт через {0}"),
+            ["GuardCommand"] = ("Command", "Команда"),
+            ["GuardWhere"] = ("Where", "Где"),
+            ["GuardBranch"] = ("branch {0}", "ветка {0}"),
+            ["GuardLoses"] = ("Cannot undo", "Не вернуть"),
+            ["GuardLosesPush"] = ("the commits go to the server; only a new commit takes them back", "коммиты уйдут на сервер, вернуть можно только новым коммитом"),
+            ["GuardLosesReset"] = ("changes that were not committed are lost", "незакоммиченные правки пропадут"),
+            ["GuardLosesClean"] = ("files that git does not track are deleted", "файлы, которых нет в git, удалятся"),
+            ["GuardLosesTree"] = ("the whole folder is deleted, past the bin", "папка удалится целиком, мимо корзины"),
+            ["GuardLosesOutside"] = ("files outside the project folder are deleted", "удалятся файлы вне папки проекта"),
         };
 
     public static string Get(string key) =>
@@ -3949,4 +3964,49 @@ public static class Strings
 
     /// comment
     public static string KeysComment => Get("KeysComment");
+
+    /// allow once
+    public static string KeysAllowOnce => Get("KeysAllowOnce");
+
+    /// refuse
+    public static string KeysRefuse => Get("KeysRefuse");
+
+    /// later
+    public static string KeysLater => Get("KeysLater");
+
+    /// Permission
+    public static string GuardCaption => Get("GuardCaption");
+
+    /// waits {0}
+    public static string GuardWaits => Get("GuardWaits");
+
+    /// expires in {0}
+    public static string GuardExpires => Get("GuardExpires");
+
+    /// Command
+    public static string GuardCommand => Get("GuardCommand");
+
+    /// Where
+    public static string GuardWhere => Get("GuardWhere");
+
+    /// branch {0}
+    public static string GuardBranch => Get("GuardBranch");
+
+    /// Cannot undo
+    public static string GuardLoses => Get("GuardLoses");
+
+    /// the commits go to the server; only a new commit takes them back
+    public static string GuardLosesPush => Get("GuardLosesPush");
+
+    /// changes that were not committed are lost
+    public static string GuardLosesReset => Get("GuardLosesReset");
+
+    /// files that git does not track are deleted
+    public static string GuardLosesClean => Get("GuardLosesClean");
+
+    /// the whole folder is deleted, past the bin
+    public static string GuardLosesTree => Get("GuardLosesTree");
+
+    /// files outside the project folder are deleted
+    public static string GuardLosesOutside => Get("GuardLosesOutside");
 }

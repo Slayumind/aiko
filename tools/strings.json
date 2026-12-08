@@ -6874,5 +6874,110 @@
       "comment",
       "комментарий"
     ]
+  ],
+  [
+    "KeysAllowOnce",
+    [
+      "allow once",
+      "разрешить один раз"
+    ]
+  ],
+  [
+    "KeysRefuse",
+    [
+      "refuse",
+      "отказать"
+    ]
+  ],
+  [
+    "KeysLater",
+    [
+      "later",
+      "потом"
+    ]
+  ],
+  [
+    "GuardCaption",
+    [
+      "Permission",
+      "Разрешение"
+    ]
+  ],
+  [
+    "GuardWaits",
+    [
+      "waits {0}",
+      "ждёт {0}"
+    ]
+  ],
+  [
+    "GuardExpires",
+    [
+      "expires in {0}",
+      "истечёт через {0}"
+    ]
+  ],
+  [
+    "GuardCommand",
+    [
+      "Command",
+      "Команда"
+    ]
+  ],
+  [
+    "GuardWhere",
+    [
+      "Where",
+      "Где"
+    ]
+  ],
+  [
+    "GuardBranch",
+    [
+      "branch {0}",
+      "ветка {0}"
+    ]
+  ],
+  [
+    "GuardLoses",
+    [
+      "Cannot undo",
+      "Не вернуть"
+    ]
+  ],
+  [
+    "GuardLosesPush",
+    [
+      "the commits go to the server; only a new commit takes them back",
+      "коммиты уйдут на сервер, вернуть можно только новым коммитом"
+    ]
+  ],
+  [
+    "GuardLosesReset",
+    [
+      "changes that were not committed are lost",
+      "незакоммиченные правки пропадут"
+    ]
+  ],
+  [
+    "GuardLosesClean",
+    [
+      "files that git does not track are deleted",
+      "файлы, которых нет в git, удалятся"
+    ]
+  ],
+  [
+    "GuardLosesTree",
+    [
+      "the whole folder is deleted, past the bin",
+      "папка удалится целиком, мимо корзины"
+    ]
+  ],
+  [
+    "GuardLosesOutside",
+    [
+      "files outside the project folder are deleted",
+      "удалятся файлы вне папки проекта"
+    ]
   ]
 ]

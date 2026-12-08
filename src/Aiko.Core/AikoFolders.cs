@@ -64,6 +64,9 @@ public sealed record AikoFolders(PlatformConventions Platform, string SettingsBa
     /// The last hook event of each session of the terminal, and the settings with that hook.
     public string TerminalEventsFolder => Platform.Join(LocalFolder, "terminal");
 
+    /// The questions of the hook before a command that cannot be undone, and the answers (D-594).
+    public string PermissionsFolder => Platform.Join(LocalFolder, "permissions");
+
     /// The settings every session of the terminal starts with (TerminalHooks).
     public string TerminalHooksFile => Platform.Join(LocalFolder, "terminal-hooks.json");
 

@@ -102,6 +102,11 @@ public enum InputAction
     OpenFile,
     ResetId,
     OpenPrivacy,
+
+    /// The question of the guard before a command that cannot be undone (D-594): let it run once,
+    /// or refuse. Only the keys line of that question offers them.
+    AllowOnce,
+    Refuse,
 }
 
 /// The key of each action, as the keys line writes it. Ctrl on Windows, Cmd on the Mac (the twin
@@ -163,6 +168,8 @@ public static partial class InputMap
         InputAction.OpenFile => "O",
         InputAction.ResetId => "I",
         InputAction.OpenPrivacy => "P",
+        InputAction.AllowOnce => "Y",
+        InputAction.Refuse => "N",
         _ => throw new ArgumentOutOfRangeException(nameof(action)),
     };
 

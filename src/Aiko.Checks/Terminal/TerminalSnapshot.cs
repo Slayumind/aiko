@@ -239,6 +239,13 @@ static class TerminalSnapshot
             case "name":
                 panel.StartRename();
                 break;
+            case "guard":
+                // A push that waits for the owner for four minutes (D-594).
+                var asked = DateTimeOffset.Now.AddMinutes(-4).ToUnixTimeMilliseconds();
+                panel.ShowGuardForSnapshot(
+                    new Aiko.Core.Guard.GuardAsk("g1", Aiko.Core.Guard.GuardKind.Push, "git push origin main", "C:/work/aiko", asked),
+                    Aiko.Core.Guard.GuardWords.Where("Aiko", "C:/work/aiko", "main"));
+                break;
         }
 
         return panel;

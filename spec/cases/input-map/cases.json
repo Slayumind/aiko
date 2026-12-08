@@ -200,6 +200,14 @@
     {
       "action": "openPrivacy",
       "key": "P"
+    },
+    {
+      "action": "allowOnce",
+      "key": "Y"
+    },
+    {
+      "action": "refuse",
+      "key": "N"
     }
   ],
   "screens": {

@@ -93,6 +93,21 @@ public static class PersonaPlugin
                     AgreementHook(bridgeExePath)),
             });
 
+        // The guard before a command that cannot be undone (D-594): waited for, and a failure or a
+        // timeout of it blocks the command instead of letting it through.
+        events["PreToolUse"] = new JsonArray(new JsonObject
+        {
+            ["matcher"] = Guard.GuardHook.Matcher,
+            ["hooks"] = new JsonArray(new JsonObject
+            {
+                ["type"] = "command",
+                ["command"] = bridgeExePath,
+                ["args"] = new JsonArray(Guard.GuardHook.Argument),
+                ["timeout"] = Guard.GuardAsk.HookTimeout,
+                ["onFailure"] = "block",
+            }),
+        });
+
         return new JsonObject { ["hooks"] = events }.ToJsonString(Indented) + "\n";
     }
 

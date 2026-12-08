@@ -66,6 +66,8 @@ try
         case BridgeJob.Hook:
             RecordActivity(configDirectory, input);
             break;
+        case BridgeJob.Guard:
+            return GuardCommand(input);
         default:
             RunStatusLine(configDirectory, input);
             break;
@@ -77,6 +79,78 @@ catch (Exception)
 }
 
 return 0;
+
+/// The hook before a command that cannot be undone (D-594). Outside the terminal of Aiko Claude Code
+/// asks itself; inside it the question goes to the window and the hook waits for the answer.
+/// Anything that goes wrong is a refusal: exit code 2 blocks the command.
+static int GuardCommand(string input)
+{
+    try
+    {
+        if (Aiko.Core.Guard.GuardHook.Read(input) is not { } call)
+        {
+            return 0;
+        }
+
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var folder = call.Folder.Length > 0 ? call.Folder : Environment.CurrentDirectory;
+        if (Aiko.Core.Guard.CommandGuard.Check(call.Command, folder, home, Path.GetTempPath()) is not { } risk)
+        {
+            return 0;
+        }
+
+        var session = Environment.GetEnvironmentVariable(Aiko.Core.Terminal.TerminalEvent.SessionVariable);
+        var verdict = Aiko.Core.Guard.GuardAsk.AskFile(session) is { } askFile && Aiko.Core.Guard.GuardAsk.AnswerFile(session) is { } answerFile
+            ? AskWindow(Path.Combine(ThisComputer.Folders.PermissionsFolder, askFile), Path.Combine(ThisComputer.Folders.PermissionsFolder, answerFile), risk, folder)
+            : Aiko.Core.Guard.GuardVerdict.AskClaude;
+        WriteOutput(Aiko.Core.Guard.GuardHook.Output(verdict, risk) + "\n");
+        return 0;
+    }
+    catch (Exception)
+    {
+        Console.Error.WriteLine(Aiko.Core.Guard.GuardHook.FailedReason);
+        return 2;
+    }
+}
+
+/// Writes the question, waits for the answer of the window and takes both files away.
+static Aiko.Core.Guard.GuardVerdict AskWindow(string askPath, string answerPath, Aiko.Core.Guard.GuardRisk risk, string folder)
+{
+    var ask = new Aiko.Core.Guard.GuardAsk(Guid.NewGuid().ToString("N"), risk.Kind, risk.Command, folder, DateTimeOffset.Now.ToUnixTimeMilliseconds());
+    Directory.CreateDirectory(Path.GetDirectoryName(askPath)!);
+    File.Delete(answerPath);
+    AtomicFile.Replace(askPath, ask.ToJson());
+    try
+    {
+        while (true)
+        {
+            var answer = File.Exists(answerPath) ? Aiko.Core.Guard.GuardAnswer.FromJson(ReadShared(answerPath)) : null;
+            if (Aiko.Core.Guard.GuardHook.Answered(ask, answer, DateTimeOffset.Now.ToUnixTimeMilliseconds()) is { } verdict)
+            {
+                return verdict;
+            }
+
+            Thread.Sleep(250);
+        }
+    }
+    finally
+    {
+        File.Delete(askPath);
+        File.Delete(answerPath);
+    }
+}
+
+static string? ReadShared(string path)
+{
+    try
+    {
+        return File.ReadAllText(path);
+    }
+    catch (IOException)
+    {
+        return null;
+    }
+}
 
 /// The snapshot of the limits, then the status line the user already had.
 static void RunStatusLine(string configDirectory, string input)
