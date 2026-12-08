@@ -61,6 +61,14 @@ public enum InputAction
     Editor,
     AskCommand,
 
+    /// The window: the two branches of the column, Agents and Office (D-595). Their keys live in the
+    /// tooltips of the branch chips, not in the keys line.
+    Agents,
+    Office,
+
+    /// The dashboard: done work or spend (D-595).
+    SpendView,
+
     /// The window: open and close the settings.
     Settings,
     Paste,
@@ -143,6 +151,9 @@ public static partial class InputMap
         InputAction.Dictate => Mod + "+Shift+Space",
         InputAction.Editor => Mod + "+G",
         InputAction.AskCommand => "#",
+        InputAction.Agents => Mod + "+1",
+        InputAction.Office => Mod + "+2",
+        InputAction.SpendView => "V",
         InputAction.Settings => Mod + "+,",
         InputAction.Paste => Mod + "+V",
         InputAction.Copy => Mod + "+Shift+C",

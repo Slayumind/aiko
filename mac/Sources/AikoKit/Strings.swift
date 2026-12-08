@@ -131,7 +131,7 @@ public enum Strings {
         "WizardUpdatesCount": ("With statistics on, the same request says that one copy of Aiko ran today.", "С включённой статистикой вместе с вопросом уходит, что одна копия сегодня работала."),
         "WizardDoneTray": ("Close the window and Aiko stays in the menu bar while the sessions keep working. A click on the icon brings the window back.", "Закроешь окно — Aiko останется в строке меню, а сессии продолжат работу. Щелчок по значку вернёт окно."),
         "WizardDoneOverflow": ("Windows 11 hides the icons of new apps under the arrow by the clock. Drag Aiko onto the taskbar to keep the limit rings in sight.", "Windows 11 прячет значки новых приложений под стрелку у часов. Перетащи Aiko на панель задач, чтобы кольца лимитов было видно всегда."),
-        "WizardDoneWindowIsland": ("Close the window and Aiko becomes an island at the top of the screen while the sessions keep working. Drag it to any edge.", "Закроешь окно — Aiko встанет островом вверху экрана, а сессии продолжат работу. Перетащи её к любому краю."),
+        "WizardDoneWindowIsland": ("Close the window and Aiko becomes an island at the top of the screen while the agents keep working. Drag it to any edge.", "Закроешь окно — Aiko встанет островом вверху экрана, а агенты продолжат работу. Перетащи её к любому краю."),
         "WizardSummaryTitle": ("On Finish, Aiko", "По «Готово» Aiko"),
         "WizardSummaryAccess": ("adds the limits line to Claude Code in {0}", "добавит строку лимитов в Claude Code: {0}"),
         "WizardSummaryCommands": ("puts the commands {0} into PATH", "положит команды {0} в PATH"),
@@ -409,20 +409,20 @@ public enum Strings {
         "TerminalEditorHintEmpty": ("The field is empty: keys go straight to the terminal", "Поле пустое — клавиши идут прямо в терминал"),
         "TerminalEditorPicture": ("picture {0}", "картинка {0}"),
         "TerminalEditorPlaceholder": ("Type or say", "Напиши или скажи"),
-        "TerminalSearchHint": ("Find a session", "Найти сессию"),
+        "TerminalSearchHint": ("Find an agent", "Найти агента"),
         "TerminalSearchKeys": ("{key:pick} choose · {key:open} open · {key:back} close", "{key:pick} выбрать · {key:open} открыть · {key:back} закрыть"),
         "TerminalSearchOpen": ("Open", "Открытые"),
         "TerminalSearchClosed": ("Closed", "Закрытые"),
         "TerminalSearchOutside": ("Started outside Aiko", "Начаты вне Aiko"),
         "TerminalSourceTerminal": ("terminal", "терминал"),
         "TerminalSourceOther": ("other app", "другая программа"),
-        "TerminalNewSession": ("New session", "Новая сессия"),
+        "TerminalNewSession": ("New agent", "Новый агент"),
         "TerminalNewSessionKey": ("{key:toSession}", "{key:toSession}"),
-        "TerminalGroupNewSession": ("New session of Claude Code in this folder", "Новая сессия Claude Code в этой папке"),
+        "TerminalGroupNewSession": ("New agent in this folder", "Новый агент в этой папке"),
         "TerminalGroupNewShell": ("Command line in this folder", "Командная строка в этой папке"),
         "TerminalGroupOpenFolder": ("Open the folder", "Открыть папку"),
         "TerminalFolderGone": ("This folder is no longer on the disk", "Этой папки больше нет на диске"),
-        "TerminalPickFolderHint": ("Folder for the new session", "Папка для новой сессии"),
+        "TerminalPickFolderHint": ("Folder for the new agent", "Папка для нового агента"),
         "TerminalPickFolderKeys": ("{key:pick} choose · {key:open} Claude Code · {key:openShell} command line · {key:back} close", "{key:pick} выбрать · {key:open} Claude Code · {key:openShell} командная строка · {key:back} закрыть"),
         "TerminalPickOtherFolder": ("Another folder…", "Другая папка…"),
         "TerminalEventThinking": ("thinking", "думает"),
@@ -438,14 +438,14 @@ public enum Strings {
         "TerminalEventFailed": ("the turn failed", "ход прервался с ошибкой"),
         "TerminalEventOutOfLimit": ("stopped on the limit", "упёрлась в лимит"),
         "TerminalTitle": ("Terminal", "Терминал"),
-        "TerminalCreateSession": ("Create session", "Создать сессию"),
+        "TerminalCreateSession": ("Start the agent", "Запустить агента"),
         "TerminalStoppedLine": ("Claude Code stopped. The conversation is saved: press Enter to continue.", "Claude Code остановился. Разговор сохранён: нажми Enter, чтобы продолжить."),
         "TerminalResume": ("Continue", "Продолжить"),
         "TerminalRenameSession": ("Rename", "Переименовать"),
         "TerminalCloseSession": ("Close session", "Закрыть сессию"),
         "TerminalChooseFolder": ("Choose another folder", "Выбрать другую папку"),
-        "TerminalNoSessionsTitle": ("Start your first session in {0}", "Начни первую сессию в среде {0}"),
-        "TerminalNoSessionsBody": ("A session is one conversation with Claude Code in one folder.", "Сессия — это один разговор с Claude Code в одной папке."),
+        "TerminalNoSessionsTitle": ("Start your first agent in {0}", "Запусти первого агента в среде {0}"),
+        "TerminalNoSessionsBody": ("Each row is one conversation with an agent in its own folder.", "Каждая строка — разговор с агентом в его папке."),
         "TerminalStarting": ("Starting…", "Запускается…"),
         "TerminalNotStartedTitle": ("Claude Code did not start", "Claude Code не запустился"),
         "TerminalNotStartedBody": ("Aiko did not find claude on this computer.", "Aiko не нашла claude на этом компьютере."),
@@ -480,7 +480,7 @@ public enum Strings {
         "ShellFindCount": ("{0} of {1}", "{0} из {1}"),
         "ShellFindNone": ("Nothing found", "Не нашлось"),
         "TerminalYesterday": ("Yesterday, {0}", "Вчера, {0}"),
-        "TerminalQuitTitle": ("Some sessions are still running", "Часть сессий ещё работает"),
+        "TerminalQuitTitle": ("Some agents are still working", "Часть агентов ещё работает"),
         "TerminalQuitBody": ("If you quit Aiko now, Claude Code and the command lines in its window stop.", "Если выйти из Aiko сейчас, Claude Code и командные строки в её окне остановятся."),
         "TerminalStopAndQuit": ("Stop and quit", "Остановить и выйти"),
         "TerminalDontQuit": ("Don’t quit", "Не выходить"),
@@ -527,7 +527,7 @@ public enum Strings {
         "NavVoiceOff": ("notifications, voice off", "уведомления, голос выключен"),
         "NotifyLabel": ("notifications", "уведомления"),
         "NotifyWhat": ("The menu bar icon, the Dock icon and the island show how many agents wait, have finished or stopped. A number goes when you open that session.", "Значок в строке меню, значок в Dock и остров показывают, сколько агентов ждут, закончили или остановились. Число уходит, когда ты открываешь эту сессию."),
-        "NotifySound": ("A sound when a session needs you or stops", "Звук, когда сессия ждёт тебя или остановилась"),
+        "NotifySound": ("A sound when an agent needs you or stops", "Звук, когда агент ждёт тебя или остановился"),
         "ZoomLabel": ("window zoom", "масштаб окна"),
         "ZoomWhat": ("Text, icons and the terminal change size together. In the terminal window: C⁠m⁠d⁠+⁠= and C⁠m⁠d⁠+⁠-, and C⁠m⁠d⁠+⁠0 brings back 115%.", "Текст, значки и терминал меняются вместе. В окне терминала — C⁠m⁠d⁠+⁠= и C⁠m⁠d⁠+⁠-, а C⁠m⁠d⁠+⁠0 возвращает 115%."),
         "ZoomStep": ("{0}%", "{0}%"),
@@ -920,8 +920,8 @@ public enum Strings {
         "DaySunShort": ("Sun", "вс"),
         "TerminalCloseAsk": ("close?", "закрыть?"),
         "TerminalStopAndCloseAsk": ("stop and close?", "остановить и закрыть?"),
-        "TerminalEmptyTitle": ("No open sessions in {0}", "Открытых сессий в {0} нет"),
-        "TerminalEmptyBody": ("New: {key:toSession}, or point at a folder and press \"+\". Closed ones: search, {key:search}.", "Новая — {key:toSession}, или наведи на папку и нажми «+». Закрытые — в поиске, {key:search}."),
+        "TerminalEmptyTitle": ("No agents running in {0}", "В {0} агенты не запущены"),
+        "TerminalEmptyBody": ("New agent: {key:toSession}, or point at a folder and press \"+\". Closed ones are in the search, {key:search}.", "Новый агент — {key:toSession}, или наведи на папку и нажми «+». Закрытые — в поиске, {key:search}."),
         "DashScaleWeek": ("7 days", "7 дней"),
         "DashScaleQuarter": ("90 days", "90 дней"),
         "DashDoneWeek": ("Done in 7 days", "Сделано за 7 дней"),
@@ -1033,6 +1033,31 @@ public enum Strings {
         "GuardLosesClean": ("files that git does not track are deleted", "файлы, которых нет в git, удалятся"),
         "GuardLosesTree": ("the whole folder is deleted, past the bin", "папка удалится целиком, мимо корзины"),
         "GuardLosesOutside": ("files outside the project folder are deleted", "удалятся файлы вне папки проекта"),
+        "BranchAgents": ("Agents", "Агенты"),
+        "BranchTitle": ("Aiko · {0}", "Aiko · {0}"),
+        "BranchTip": ("{0} · {1}", "{0} · {1}"),
+        "ChipStoppedOne": ("stopped {0}", "остановилась {0}"),
+        "ChipStoppedMany": ("stopped {0}", "остановились {0}"),
+        "ChipAsksOne": ("asks {0}", "спрашивает {0}"),
+        "ChipAsksMany": ("ask {0}", "спрашивают {0}"),
+        "ChipFreeOne": ("free {0}", "свободен {0}"),
+        "ChipFreeMany": ("free {0}", "свободны {0}"),
+        "ChipWorkingOne": ("working {0}", "работает {0}"),
+        "ChipWorkingMany": ("working {0}", "работают {0}"),
+        "ChipLimitTip": ("limit {0}", "лимит {0}"),
+        "DashViewDone": ("done", "сделано"),
+        "DashViewSpend": ("spend", "расход"),
+        "KeysSpend": ("spend", "расход"),
+        "KeysDoneView": ("done", "сделано"),
+        "KeysBackToDone": ("to done", "к сделанному"),
+        "KeysNewAgent": ("new agent", "новый агент"),
+        "KeysToPlan": ("to Plan", "к Плану"),
+        "KeysReleaseSession": ("release session", "сессия релиза"),
+        "DeckScaleDay": ("day", "день"),
+        "DeckScaleMonth": ("month", "месяц"),
+        "DeckMonthEmpty": ("Empty. Drag a release here.", "Пусто. Перетащи сюда релиз."),
+        "DeckReleaseLine": ("criteria {0} of {1} · cards {2} of {3}", "критерии {0} из {1} · карточки {2} из {3}"),
+        "DeckReleaseShipped": ("shipped {0}", "выпущен {0}"),
     ]
 
     /// Uicons by Flaticon
@@ -1308,7 +1333,7 @@ public enum Strings {
     /// Windows 11 hides the icons of new apps under the arrow by the clock. Drag Aiko onto the t...
     public static var wizardDoneOverflow: String { Strings.get("WizardDoneOverflow") }
 
-    /// Close the window and Aiko becomes an island at the top of the screen while the sessions k...
+    /// Close the window and Aiko becomes an island at the top of the screen while the agents kee...
     public static var wizardDoneWindowIsland: String { Strings.get("WizardDoneWindowIsland") }
 
     /// On Finish, Aiko
@@ -2142,7 +2167,7 @@ public enum Strings {
     /// Type or say
     public static var terminalEditorPlaceholder: String { Strings.get("TerminalEditorPlaceholder") }
 
-    /// Find a session
+    /// Find an agent
     public static var terminalSearchHint: String { Strings.get("TerminalSearchHint") }
 
     /// {key:pick} choose · {key:open} open · {key:back} close
@@ -2163,13 +2188,13 @@ public enum Strings {
     /// other app
     public static var terminalSourceOther: String { Strings.get("TerminalSourceOther") }
 
-    /// New session
+    /// New agent
     public static var terminalNewSession: String { Strings.get("TerminalNewSession") }
 
     /// {key:toSession}
     public static var terminalNewSessionKey: String { InputMap.fill(Strings.get("TerminalNewSessionKey")) }
 
-    /// New session of Claude Code in this folder
+    /// New agent in this folder
     public static var terminalGroupNewSession: String { Strings.get("TerminalGroupNewSession") }
 
     /// Command line in this folder
@@ -2181,7 +2206,7 @@ public enum Strings {
     /// This folder is no longer on the disk
     public static var terminalFolderGone: String { Strings.get("TerminalFolderGone") }
 
-    /// Folder for the new session
+    /// Folder for the new agent
     public static var terminalPickFolderHint: String { Strings.get("TerminalPickFolderHint") }
 
     /// {key:pick} choose · {key:open} Claude Code · {key:openShell} command line · {key:back} close
@@ -2229,7 +2254,7 @@ public enum Strings {
     /// Terminal
     public static var terminalTitle: String { Strings.get("TerminalTitle") }
 
-    /// Create session
+    /// Start the agent
     public static var terminalCreateSession: String { Strings.get("TerminalCreateSession") }
 
     /// Claude Code stopped. The conversation is saved: press Enter to continue.
@@ -2247,10 +2272,10 @@ public enum Strings {
     /// Choose another folder
     public static var terminalChooseFolder: String { Strings.get("TerminalChooseFolder") }
 
-    /// Start your first session in {0}
+    /// Start your first agent in {0}
     public static var terminalNoSessionsTitle: String { Strings.get("TerminalNoSessionsTitle") }
 
-    /// A session is one conversation with Claude Code in one folder.
+    /// Each row is one conversation with an agent in its own folder.
     public static var terminalNoSessionsBody: String { Strings.get("TerminalNoSessionsBody") }
 
     /// Starting…
@@ -2355,7 +2380,7 @@ public enum Strings {
     /// Yesterday, {0}
     public static var terminalYesterday: String { Strings.get("TerminalYesterday") }
 
-    /// Some sessions are still running
+    /// Some agents are still working
     public static var terminalQuitTitle: String { Strings.get("TerminalQuitTitle") }
 
     /// If you quit Aiko now, Claude Code and the command lines in its window stop.
@@ -2496,7 +2521,7 @@ public enum Strings {
     /// The menu bar icon, the Dock icon and the island show how many agents wait, have finished ...
     public static var notifyWhat: String { Strings.get("NotifyWhat") }
 
-    /// A sound when a session needs you or stops
+    /// A sound when an agent needs you or stops
     public static var notifySound: String { Strings.get("NotifySound") }
 
     /// window zoom
@@ -3675,10 +3700,10 @@ public enum Strings {
     /// stop and close?
     public static var terminalStopAndCloseAsk: String { Strings.get("TerminalStopAndCloseAsk") }
 
-    /// No open sessions in {0}
+    /// No agents running in {0}
     public static var terminalEmptyTitle: String { Strings.get("TerminalEmptyTitle") }
 
-    /// New: {key:toSession}, or point at a folder and press "+". Closed ones: search, {key:search}.
+    /// New agent: {key:toSession}, or point at a folder and press "+". Closed ones are in the se...
     public static var terminalEmptyBody: String { InputMap.fill(Strings.get("TerminalEmptyBody")) }
 
     /// 7 days
@@ -4013,4 +4038,79 @@ public enum Strings {
 
     /// files outside the project folder are deleted
     public static var guardLosesOutside: String { Strings.get("GuardLosesOutside") }
+
+    /// Agents
+    public static var branchAgents: String { Strings.get("BranchAgents") }
+
+    /// Aiko · {0}
+    public static var branchTitle: String { Strings.get("BranchTitle") }
+
+    /// {0} · {1}
+    public static var branchTip: String { Strings.get("BranchTip") }
+
+    /// stopped {0}
+    public static var chipStoppedOne: String { Strings.get("ChipStoppedOne") }
+
+    /// stopped {0}
+    public static var chipStoppedMany: String { Strings.get("ChipStoppedMany") }
+
+    /// asks {0}
+    public static var chipAsksOne: String { Strings.get("ChipAsksOne") }
+
+    /// ask {0}
+    public static var chipAsksMany: String { Strings.get("ChipAsksMany") }
+
+    /// free {0}
+    public static var chipFreeOne: String { Strings.get("ChipFreeOne") }
+
+    /// free {0}
+    public static var chipFreeMany: String { Strings.get("ChipFreeMany") }
+
+    /// working {0}
+    public static var chipWorkingOne: String { Strings.get("ChipWorkingOne") }
+
+    /// working {0}
+    public static var chipWorkingMany: String { Strings.get("ChipWorkingMany") }
+
+    /// limit {0}
+    public static var chipLimitTip: String { Strings.get("ChipLimitTip") }
+
+    /// done
+    public static var dashViewDone: String { Strings.get("DashViewDone") }
+
+    /// spend
+    public static var dashViewSpend: String { Strings.get("DashViewSpend") }
+
+    /// spend
+    public static var keysSpend: String { Strings.get("KeysSpend") }
+
+    /// done
+    public static var keysDoneView: String { Strings.get("KeysDoneView") }
+
+    /// to done
+    public static var keysBackToDone: String { Strings.get("KeysBackToDone") }
+
+    /// new agent
+    public static var keysNewAgent: String { Strings.get("KeysNewAgent") }
+
+    /// to Plan
+    public static var keysToPlan: String { Strings.get("KeysToPlan") }
+
+    /// release session
+    public static var keysReleaseSession: String { Strings.get("KeysReleaseSession") }
+
+    /// day
+    public static var deckScaleDay: String { Strings.get("DeckScaleDay") }
+
+    /// month
+    public static var deckScaleMonth: String { Strings.get("DeckScaleMonth") }
+
+    /// Empty. Drag a release here.
+    public static var deckMonthEmpty: String { Strings.get("DeckMonthEmpty") }
+
+    /// criteria {0} of {1} · cards {2} of {3}
+    public static var deckReleaseLine: String { Strings.get("DeckReleaseLine") }
+
+    /// shipped {0}
+    public static var deckReleaseShipped: String { Strings.get("DeckReleaseShipped") }
 }

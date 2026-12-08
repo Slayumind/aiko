@@ -625,8 +625,8 @@
   [
     "WizardDoneTray",
     [
-      "Close the window and Aiko stays in the tray while the sessions keep working. A click on the icon brings the window back.",
-      "Закроешь окно — Aiko останется в трее, а сессии продолжат работу. Щелчок по значку вернёт окно."
+      "Close the window and Aiko stays in the tray while the agents keep working. A click on the icon brings the window back.",
+      "Закроешь окно — Aiko останется в трее, а агенты продолжат работу. Щелчок по значку вернёт окно."
     ],
     {
       "mac": [
@@ -645,8 +645,8 @@
   [
     "WizardDoneWindowIsland",
     [
-      "Close the window and Aiko becomes an island at the top of the screen while the sessions keep working. Drag it to any edge.",
-      "Закроешь окно — Aiko встанет островом вверху экрана, а сессии продолжат работу. Перетащи её к любому краю."
+      "Close the window and Aiko becomes an island at the top of the screen while the agents keep working. Drag it to any edge.",
+      "Закроешь окно — Aiko встанет островом вверху экрана, а агенты продолжат работу. Перетащи её к любому краю."
     ]
   ],
   [
@@ -2591,8 +2591,8 @@
   [
     "TerminalSearchHint",
     [
-      "Find a session",
-      "Найти сессию"
+      "Find an agent",
+      "Найти агента"
     ]
   ],
   [
@@ -2640,8 +2640,8 @@
   [
     "TerminalNewSession",
     [
-      "New session",
-      "Новая сессия"
+      "New agent",
+      "Новый агент"
     ]
   ],
   [
@@ -2654,8 +2654,8 @@
   [
     "TerminalGroupNewSession",
     [
-      "New session of Claude Code in this folder",
-      "Новая сессия Claude Code в этой папке"
+      "New agent in this folder",
+      "Новый агент в этой папке"
     ]
   ],
   [
@@ -2682,8 +2682,8 @@
   [
     "TerminalPickFolderHint",
     [
-      "Folder for the new session",
-      "Папка для новой сессии"
+      "Folder for the new agent",
+      "Папка для нового агента"
     ]
   ],
   [
@@ -2794,8 +2794,8 @@
   [
     "TerminalCreateSession",
     [
-      "Create session",
-      "Создать сессию"
+      "Start the agent",
+      "Запустить агента"
     ]
   ],
   [
@@ -2836,15 +2836,15 @@
   [
     "TerminalNoSessionsTitle",
     [
-      "Start your first session in {0}",
-      "Начни первую сессию в среде {0}"
+      "Start your first agent in {0}",
+      "Запусти первого агента в среде {0}"
     ]
   ],
   [
     "TerminalNoSessionsBody",
     [
-      "A session is one conversation with Claude Code in one folder.",
-      "Сессия — это один разговор с Claude Code в одной папке."
+      "Each row is one conversation with an agent in its own folder.",
+      "Каждая строка — разговор с агентом в его папке."
     ]
   ],
   [
@@ -3088,8 +3088,8 @@
   [
     "TerminalQuitTitle",
     [
-      "Some sessions are still running",
-      "Часть сессий ещё работает"
+      "Some agents are still working",
+      "Часть агентов ещё работает"
     ]
   ],
   [
@@ -3429,8 +3429,8 @@
   [
     "NotifySound",
     [
-      "A sound when a session needs you or stops",
-      "Звук, когда сессия ждёт тебя или остановилась"
+      "A sound when an agent needs you or stops",
+      "Звук, когда агент ждёт тебя или остановился"
     ]
   ],
   [
@@ -6192,15 +6192,15 @@
   [
     "TerminalEmptyTitle",
     [
-      "No open sessions in {0}",
-      "Открытых сессий в {0} нет"
+      "No agents running in {0}",
+      "В {0} агенты не запущены"
     ]
   ],
   [
     "TerminalEmptyBody",
     [
-      "New: {key:toSession}, or point at a folder and press \"+\". Closed ones: search, {key:search}.",
-      "Новая — {key:toSession}, или наведи на папку и нажми «+». Закрытые — в поиске, {key:search}."
+      "New agent: {key:toSession}, or point at a folder and press \"+\". Closed ones are in the search, {key:search}.",
+      "Новый агент — {key:toSession}, или наведи на папку и нажми «+». Закрытые — в поиске, {key:search}."
     ]
   ],
   [
@@ -6978,6 +6978,181 @@
     [
       "files outside the project folder are deleted",
       "удалятся файлы вне папки проекта"
+    ]
+  ],
+  [
+    "BranchAgents",
+    [
+      "Agents",
+      "Агенты"
+    ]
+  ],
+  [
+    "BranchTitle",
+    [
+      "Aiko · {0}",
+      "Aiko · {0}"
+    ]
+  ],
+  [
+    "BranchTip",
+    [
+      "{0} · {1}",
+      "{0} · {1}"
+    ]
+  ],
+  [
+    "ChipStoppedOne",
+    [
+      "stopped {0}",
+      "остановилась {0}"
+    ]
+  ],
+  [
+    "ChipStoppedMany",
+    [
+      "stopped {0}",
+      "остановились {0}"
+    ]
+  ],
+  [
+    "ChipAsksOne",
+    [
+      "asks {0}",
+      "спрашивает {0}"
+    ]
+  ],
+  [
+    "ChipAsksMany",
+    [
+      "ask {0}",
+      "спрашивают {0}"
+    ]
+  ],
+  [
+    "ChipFreeOne",
+    [
+      "free {0}",
+      "свободен {0}"
+    ]
+  ],
+  [
+    "ChipFreeMany",
+    [
+      "free {0}",
+      "свободны {0}"
+    ]
+  ],
+  [
+    "ChipWorkingOne",
+    [
+      "working {0}",
+      "работает {0}"
+    ]
+  ],
+  [
+    "ChipWorkingMany",
+    [
+      "working {0}",
+      "работают {0}"
+    ]
+  ],
+  [
+    "ChipLimitTip",
+    [
+      "limit {0}",
+      "лимит {0}"
+    ]
+  ],
+  [
+    "DashViewDone",
+    [
+      "done",
+      "сделано"
+    ]
+  ],
+  [
+    "DashViewSpend",
+    [
+      "spend",
+      "расход"
+    ]
+  ],
+  [
+    "KeysSpend",
+    [
+      "spend",
+      "расход"
+    ]
+  ],
+  [
+    "KeysDoneView",
+    [
+      "done",
+      "сделано"
+    ]
+  ],
+  [
+    "KeysBackToDone",
+    [
+      "to done",
+      "к сделанному"
+    ]
+  ],
+  [
+    "KeysNewAgent",
+    [
+      "new agent",
+      "новый агент"
+    ]
+  ],
+  [
+    "KeysToPlan",
+    [
+      "to Plan",
+      "к Плану"
+    ]
+  ],
+  [
+    "KeysReleaseSession",
+    [
+      "release session",
+      "сессия релиза"
+    ]
+  ],
+  [
+    "DeckScaleDay",
+    [
+      "day",
+      "день"
+    ]
+  ],
+  [
+    "DeckScaleMonth",
+    [
+      "month",
+      "месяц"
+    ]
+  ],
+  [
+    "DeckMonthEmpty",
+    [
+      "Empty. Drag a release here.",
+      "Пусто. Перетащи сюда релиз."
+    ]
+  ],
+  [
+    "DeckReleaseLine",
+    [
+      "criteria {0} of {1} · cards {2} of {3}",
+      "критерии {0} из {1} · карточки {2} из {3}"
+    ]
+  ],
+  [
+    "DeckReleaseShipped",
+    [
+      "shipped {0}",
+      "выпущен {0}"
     ]
   ]
 ]
