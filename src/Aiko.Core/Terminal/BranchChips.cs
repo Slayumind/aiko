@@ -1,0 +1,102 @@
+using System.Globalization;
+using Aiko.Core.Series;
+
+namespace Aiko.Core.Terminal;
+
+/// The two branches of the window (D-595): conversations with agents, and the Office.
+public enum WindowBranch
+{
+    Agents,
+    Office,
+}
+
+/// The sign and number on a chip of the column: the most important state in its colour and how
+/// many agents wait for the person, `/ 6` or `? 1`; `* 2` when they only work.
+public sealed record ChipMark(StateSign Sign, int Count);
+
+/// What a chip of the left column shows (D-595): the face of the Agents chip, the sign and number
+/// on the chip of another branch or environment, the full row in its tip and the limit from 70 %.
+/// Rows: spec/cases/branch-chips.
+public static class BranchChips
+{
+    /// The face of the Agents chip, from all agents of both environments in the order of D-584:
+    /// stopped, asks, free, then the limit of the fullest environment, then working, then nobody.
+    /// Null without a persona in any environment (D-199): the chip shows square-terminal instead.
+    public static AikoFace? Face(SessionCounts agents, int? limit, bool persona)
+    {
+        if (!persona)
+        {
+            return null;
+        }
+
+        AikoFace?[] faces =
+        [
+            agents.Stopped > 0 ? AikoFace.Error : null,
+            agents.Waiting > 0 ? AikoFace.Waiting : null,
+            agents.Done > 0 ? AikoFace.Done : null,
+            limit >= TrayMood.AsleepAt ? AikoFace.Asleep : limit >= TrayMood.TiredAt ? AikoFace.Tired : null,
+            agents.Working > 0 ? AikoFace.Working : null,
+        ];
+        return faces.OfType<AikoFace>().DefaultIfEmpty(AikoFace.Fresh).MaxBy(TrayMood.Importance);
+    }
+
+    /// The icon of the Agents chip without a persona.
+    public const string NoFaceIcon = "square-terminal";
+
+    /// The icon of the Office chip.
+    public const string OfficeIcon = "cards-blank";
+
+    /// One sign and one number, the rule of the tray (D-584): the colour of the most important
+    /// state, the number of all who wait. Agents that only work show `*` and their number; nobody
+    /// shows nothing.
+    public static ChipMark? Mark(SessionCounts agents)
+    {
+        var badge = agents.Badge;
+        return badge.Kind switch
+        {
+            BadgeKind.Stopped => new ChipMark(StateSign.Stopped, badge.Count),
+            BadgeKind.Waiting => new ChipMark(StateSign.AsksYou, badge.Count),
+            BadgeKind.Done => new ChipMark(StateSign.YourTurn, badge.Count),
+            _ => agents.Working > 0 ? new ChipMark(StateSign.Working, agents.Working) : null,
+        };
+    }
+
+    /// The full row for the tip: «остановилась 1 · спрашивают 2 · свободны 3 · работает 1», the
+    /// most important first, zeros left out. Empty when nobody is there.
+    public static string Row(SessionCounts agents) =>
+        string.Join(" · ", agents.Marks.Where(mark => mark.Count > 0).Select(mark => Word(mark.Sign, mark.Count)));
+
+    /// The limit on the chip of an environment: from 70 % (D-569), «82%»; null below.
+    public static string? Percent(int? percent) =>
+        percent >= CardState.CautionFrom ? percent.Value.ToString(CultureInfo.InvariantCulture) + "%" : null;
+
+    /// From 90 % the percent is strong: the same line where the face gets tired.
+    public static bool Strong(int? percent) => percent >= TrayMood.TiredAt;
+
+    /// What fits on a chip of this width: the mark stays longer than the percent (D-595).
+    public static (bool Mark, bool Percent) Fit(double room, double name, double mark, double percent)
+    {
+        var both = name + mark + percent;
+        return both <= room ? (mark > 0, percent > 0) : (mark > 0 && name + mark <= room, false);
+    }
+
+    /// The words after Aiko in the title bar: the branch, and the environment when the column is
+    /// folded and the agents branch shows one.
+    public static string Where(WindowBranch branch, bool folded, string environment) =>
+        branch == WindowBranch.Office ? Strings.Office
+        : folded && environment.Length > 0 ? Strings.BranchAgents + " · " + environment
+        : Strings.BranchAgents;
+
+    private static string Word(StateSign sign, int count)
+    {
+        var one = count == 1;
+        var format = sign switch
+        {
+            StateSign.Stopped => one ? Strings.ChipStoppedOne : Strings.ChipStoppedMany,
+            StateSign.AsksYou => one ? Strings.ChipAsksOne : Strings.ChipAsksMany,
+            StateSign.YourTurn => one ? Strings.ChipFreeOne : Strings.ChipFreeMany,
+            _ => one ? Strings.ChipWorkingOne : Strings.ChipWorkingMany,
+        };
+        return string.Format(CultureInfo.CurrentCulture, format, count);
+    }
+}

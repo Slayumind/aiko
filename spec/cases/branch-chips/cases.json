@@ -1,0 +1,49 @@
+{
+  "comment": "The chips of the left column of the window (D-595). faces: the face of the Agents chip from all agents of both environments (stopped, waiting, done, working) and the fullest limit, in the order of D-584; null without a persona (the chip shows square-terminal). marks: one sign and the number of all who wait, the rule of the tray; only working shows * and its number. rows: the full row of the tip, most important first. percents: the limit on an environment chip from 70 %, strong from 90 %. fit: what stays on a narrow chip, the percent goes first. where: the words after Aiko in the title bar.",
+  "faces": [
+    { "stopped": 0, "waiting": 0, "done": 0, "working": 0, "limit": null, "persona": true, "face": "Fresh" },
+    { "stopped": 0, "waiting": 0, "done": 0, "working": 2, "limit": 40, "persona": true, "face": "Working" },
+    { "stopped": 0, "waiting": 0, "done": 3, "working": 2, "limit": 40, "persona": true, "face": "Done" },
+    { "stopped": 0, "waiting": 2, "done": 3, "working": 2, "limit": 40, "persona": true, "face": "Waiting" },
+    { "stopped": 1, "waiting": 2, "done": 3, "working": 1, "limit": 40, "persona": true, "face": "Error" },
+    { "stopped": 0, "waiting": 0, "done": 0, "working": 2, "limit": 91, "persona": true, "face": "Tired" },
+    { "stopped": 0, "waiting": 0, "done": 0, "working": 0, "limit": 100, "persona": true, "face": "Asleep" },
+    { "stopped": 0, "waiting": 1, "done": 0, "working": 0, "limit": 100, "persona": true, "face": "Waiting" },
+    { "stopped": 0, "waiting": 0, "done": 0, "working": 2, "limit": 89, "persona": true, "face": "Working" },
+    { "stopped": 1, "waiting": 0, "done": 0, "working": 0, "limit": 40, "persona": false, "face": null }
+  ],
+  "marks": [
+    { "stopped": 0, "waiting": 0, "done": 0, "working": 0, "sign": null, "count": 0 },
+    { "stopped": 0, "waiting": 0, "done": 0, "working": 2, "sign": "Working", "count": 2 },
+    { "stopped": 0, "waiting": 0, "done": 3, "working": 2, "sign": "YourTurn", "count": 3 },
+    { "stopped": 0, "waiting": 1, "done": 0, "working": 0, "sign": "AsksYou", "count": 1 },
+    { "stopped": 0, "waiting": 2, "done": 3, "working": 1, "sign": "AsksYou", "count": 5 },
+    { "stopped": 1, "waiting": 2, "done": 3, "working": 1, "sign": "Stopped", "count": 6 }
+  ],
+  "rows": [
+    { "stopped": 0, "waiting": 0, "done": 0, "working": 0, "en": "", "ru": "" },
+    { "stopped": 0, "waiting": 1, "done": 0, "working": 0, "en": "asks 1", "ru": "спрашивает 1" },
+    { "stopped": 1, "waiting": 2, "done": 3, "working": 1, "en": "stopped 1 · ask 2 · free 3 · working 1", "ru": "остановилась 1 · спрашивают 2 · свободны 3 · работает 1" },
+    { "stopped": 2, "waiting": 0, "done": 1, "working": 4, "en": "stopped 2 · free 1 · working 4", "ru": "остановились 2 · свободен 1 · работают 4" }
+  ],
+  "percents": [
+    { "percent": null, "text": null, "strong": false },
+    { "percent": 69, "text": null, "strong": false },
+    { "percent": 70, "text": "70%", "strong": false },
+    { "percent": 82, "text": "82%", "strong": false },
+    { "percent": 91, "text": "91%", "strong": true },
+    { "percent": 100, "text": "100%", "strong": true }
+  ],
+  "fit": [
+    { "room": 90, "name": 50, "mark": 20, "percent": 20, "showMark": true, "showPercent": true },
+    { "room": 80, "name": 50, "mark": 20, "percent": 20, "showMark": true, "showPercent": false },
+    { "room": 60, "name": 50, "mark": 20, "percent": 20, "showMark": false, "showPercent": false },
+    { "room": 80, "name": 50, "mark": 0, "percent": 30, "showMark": false, "showPercent": true },
+    { "room": 70, "name": 50, "mark": 0, "percent": 30, "showMark": false, "showPercent": false }
+  ],
+  "where": [
+    { "branch": "Agents", "folded": false, "environment": "Personal", "en": "Agents", "ru": "Агенты" },
+    { "branch": "Agents", "folded": true, "environment": "Personal", "en": "Agents · Personal", "ru": "Агенты · Personal" },
+    { "branch": "Office", "folded": true, "environment": "Personal", "en": "Office", "ru": "Офис" }
+  ]
+}

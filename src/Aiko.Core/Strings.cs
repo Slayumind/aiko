@@ -1027,7 +1027,6 @@ public static class Strings
             ["GuardLosesTree"] = ("the whole folder is deleted, past the bin", "папка удалится целиком, мимо корзины"),
             ["GuardLosesOutside"] = ("files outside the project folder are deleted", "удалятся файлы вне папки проекта"),
             ["BranchAgents"] = ("Agents", "Агенты"),
-            ["BranchTitle"] = ("Aiko · {0}", "Aiko · {0}"),
             ["BranchTip"] = ("{0} · {1}", "{0} · {1}"),
             ["ChipStoppedOne"] = ("stopped {0}", "остановилась {0}"),
             ["ChipStoppedMany"] = ("stopped {0}", "остановились {0}"),
@@ -4037,9 +4036,6 @@ public static class Strings
 
     /// Agents
     public static string BranchAgents => Get("BranchAgents");
-
-    /// Aiko · {0}
-    public static string BranchTitle => Get("BranchTitle");
 
     /// {0} · {1}
     public static string BranchTip => Get("BranchTip");

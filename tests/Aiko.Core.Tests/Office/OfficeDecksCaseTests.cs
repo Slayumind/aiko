@@ -194,6 +194,46 @@ public class OfficeDecksCaseTests
     public void A_deck_of_another_office_has_no_board() =>
         Assert.Null(OfficeBoard.Board(Offices()[0].Office, "GPA", Today));
 
+    [Fact]
+    public void A_deck_by_months_lays_its_releases_along_the_row_of_a_release()
+    {
+        var want = Cases.GetProperty("months");
+        var board = DeckMonths.Board(Offices()[0].Office, want.GetProperty("deck").GetString()!, Today);
+        var columns = want.GetProperty("columns").EnumerateArray().ToList();
+
+        Assert.Equal(columns.Count, board.Count);
+        foreach (var (rows, column) in columns.Zip(board))
+        {
+            Assert.Equal(
+                rows.EnumerateArray().Select(r => (r[0].GetInt32(), r[1].GetInt32(), r[2].GetInt32(), r[3].GetInt32(), r[4].GetInt32())),
+                column.Rows.Select(r => (r.Release.Number, r.Ticked, r.Criteria, r.CardsDone, r.Cards)));
+        }
+
+        Assert.Equal(
+            want.GetProperty("bars").EnumerateArray().Select(n => n.GetInt32()),
+            board.SelectMany(column => column.Rows).Where(row => row.Bar.Count > 0).Select(row => row.Release.Number));
+    }
+
+    [Fact]
+    public void The_column_of_decks_weighs_each_deck_on_its_screen()
+    {
+        var want = Cases.GetProperty("weights");
+        var plan = DeckWeights.OfPlan(OfficePlan.Board(Offices(), PlanScale.Day, Today));
+        Assert.Equal(Weights(want.GetProperty("plan")), plan.OrderBy(p => p.Key.ToString()).ToList());
+        Assert.Equal(DeckWeights.Empty, DeckWeights.Of(plan, new DeckId("Aiko", "SL")));
+
+        foreach (var row in want.GetProperty("spend").EnumerateArray())
+        {
+            var spend = row.GetProperty("spend").EnumerateObject().ToDictionary(p => Deck(p.Name), p => p.Value.GetDouble());
+            Assert.Equal(Weights(row.GetProperty("shares")), DeckWeights.OfSpend(spend).OrderBy(p => p.Key.ToString()).ToList());
+        }
+    }
+
+    private static DeckId Deck(string name) => name.Split(':') is [var environment, var code] ? new DeckId(environment, code) : throw new FormatException(name);
+
+    private static List<KeyValuePair<DeckId, string>> Weights(JsonElement weights) =>
+        [.. weights.EnumerateObject().Select(p => KeyValuePair.Create(Deck(p.Name), p.Value.GetString()!)).OrderBy(p => p.Key.ToString())];
+
     private static int? Maybe(JsonElement element) => element.ValueKind == JsonValueKind.Null ? null : element.GetInt32();
 
     private static List<int?> Numbers(JsonElement list) => [.. list.EnumerateArray().Select(Maybe)];

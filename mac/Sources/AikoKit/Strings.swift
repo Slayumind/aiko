@@ -1034,7 +1034,6 @@ public enum Strings {
         "GuardLosesTree": ("the whole folder is deleted, past the bin", "папка удалится целиком, мимо корзины"),
         "GuardLosesOutside": ("files outside the project folder are deleted", "удалятся файлы вне папки проекта"),
         "BranchAgents": ("Agents", "Агенты"),
-        "BranchTitle": ("Aiko · {0}", "Aiko · {0}"),
         "BranchTip": ("{0} · {1}", "{0} · {1}"),
         "ChipStoppedOne": ("stopped {0}", "остановилась {0}"),
         "ChipStoppedMany": ("stopped {0}", "остановились {0}"),
@@ -4041,9 +4040,6 @@ public enum Strings {
 
     /// Agents
     public static var branchAgents: String { Strings.get("BranchAgents") }
-
-    /// Aiko · {0}
-    public static var branchTitle: String { Strings.get("BranchTitle") }
 
     /// {0} · {1}
     public static var branchTip: String { Strings.get("BranchTip") }

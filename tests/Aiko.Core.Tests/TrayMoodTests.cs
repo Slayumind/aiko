@@ -43,6 +43,16 @@ public class TrayMoodTests
         Assert.Equal(new FaceMoment(AikoFace.Error, Now.AddSeconds(3)), TrayMood.Next(waiting, AikoFace.Error, Now.AddSeconds(3)));
     }
 
+    /// The order of D-584: a stop is more important than a question, so a question does not push
+    /// it away.
+    [Fact]
+    public void A_question_does_not_push_away_a_stop()
+    {
+        var error = TrayMood.Next(null, AikoFace.Error, Now);
+
+        Assert.Same(error, TrayMood.Next(error, AikoFace.Waiting, Now.AddSeconds(0.5)));
+    }
+
     [Fact]
     public void An_equal_or_stronger_face_starts_its_own_two_seconds()
     {
