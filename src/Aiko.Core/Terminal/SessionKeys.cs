@@ -32,6 +32,12 @@ public enum SessionKeyAction
     /// The keys of the input of a command line: a command from Claude Code, the search in the output.
     AskCommand,
     FindInOutput,
+
+    /// The question of the guard (D-594): Y lets the command run once, N refuses it, Esc gives the
+    /// keys back to the terminal and the question stays.
+    AllowOnce,
+    Refuse,
+    Later,
 }
 
 /// What the list of sessions is busy with: the keys line answers it.
@@ -44,6 +50,9 @@ public enum ListMode
 
     /// The row of the chosen session asks «close?».
     Closing,
+
+    /// The open session waits for a yes to a command that cannot be undone (D-594).
+    Guarding,
 }
 
 /// One pair of the keys line and what it does.
@@ -65,6 +74,12 @@ public static class SessionKeys
         [
             new(SessionKeyAction.HoldClose, KeyPairs.HoldToClose),
             new(SessionKeyAction.Keep, new KeyPair(InputMap.Key(InputAction.Back), Strings.KeysKeep)),
+        ],
+        ListMode.Guarding =>
+        [
+            new(SessionKeyAction.AllowOnce, new KeyPair(InputMap.Key(InputAction.AllowOnce), Strings.KeysAllowOnce)),
+            new(SessionKeyAction.Refuse, new KeyPair(InputMap.Key(InputAction.Refuse), Strings.KeysRefuse, KeyTone.Danger)),
+            new(SessionKeyAction.Later, new KeyPair(InputMap.Key(InputAction.Back), Strings.KeysLater)),
         ],
         ListMode.Renaming =>
         [

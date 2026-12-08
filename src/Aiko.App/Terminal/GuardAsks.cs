@@ -1,0 +1,117 @@
+using System.IO;
+using System.Windows.Threading;
+using Aiko.Core;
+using Aiko.Core.Guard;
+
+namespace Aiko.App;
+
+/// The questions of the guard that wait for the owner (D-594): one file per session, written by the
+/// hook in the bridge and taken away by it when the answer came or the time ran out. The window
+/// answers by a file beside the question. No timers here: the file system says when a question
+/// came or went.
+sealed class GuardAsks : IDisposable
+{
+    private const string AskEnd = ".ask.json";
+
+    private readonly Dispatcher _dispatcher;
+    private readonly JsonFolderWatcher _watcher;
+    private readonly Dictionary<string, GuardAsk> _asks = new(StringComparer.Ordinal);
+
+    public GuardAsks(Dispatcher dispatcher)
+    {
+        _dispatcher = dispatcher;
+        _watcher = new JsonFolderWatcher(ThisComputer.Folders.PermissionsFolder);
+        foreach (var (name, text) in _watcher.AtStart)
+        {
+            Take(name, text);
+        }
+
+        _watcher.Written += (name, text) => _dispatcher.BeginInvoke(() =>
+        {
+            if (Take(name, text))
+            {
+                Changed?.Invoke();
+            }
+        });
+        _watcher.Removed += name => _dispatcher.BeginInvoke(() =>
+        {
+            if (SessionOf(name) is { } session && _asks.Remove(session))
+            {
+                Changed?.Invoke();
+            }
+        });
+        _watcher.Start();
+    }
+
+    /// A question came or went. Raised on the window's thread.
+    public event Action? Changed;
+
+    /// The question a session waits on, or null.
+    public GuardAsk? Of(string session) => _asks.GetValueOrDefault(session);
+
+    /// The owner's answer: the hook reads it and lets the command run once, or refuses it. The
+    /// question stays shown until the hook takes its file away.
+    public void Answer(string session, bool allow)
+    {
+        if (_asks.GetValueOrDefault(session) is not { } ask || GuardAsk.AnswerFile(session) is not { } file)
+        {
+            return;
+        }
+
+        try
+        {
+            AtomicFile.Replace(Path.Combine(_watcher.Folder, file), new GuardAnswer(ask.Id, allow, DateTimeOffset.Now.ToUnixTimeMilliseconds()).ToJson());
+            _asks.Remove(session);
+            Changed?.Invoke();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // The question stays: the owner can answer again, and without an answer it expires.
+        }
+    }
+
+    public void Dispose() => _watcher.Dispose();
+
+    private bool Take(string name, string text)
+    {
+        if (SessionOf(name) is not { } session || GuardAsk.FromJson(text) is not { } ask
+            || ask.Expired(DateTimeOffset.Now.ToUnixTimeMilliseconds()))
+        {
+            return false;
+        }
+
+        _asks[session] = ask;
+        return true;
+    }
+
+    /// The branch of the repository the folder is in, read from its HEAD; null outside one.
+    public static string? BranchOf(string folder)
+    {
+        try
+        {
+            for (var dir = new DirectoryInfo(folder); dir is not null; dir = dir.Parent)
+            {
+                var git = Path.Combine(dir.FullName, ".git");
+                if (Directory.Exists(git))
+                {
+                    return GuardWords.Branch(JsonFolderWatcher.ReadText(Path.Combine(git, "HEAD")));
+                }
+
+                // A worktree: .git is a file that names the folder of its HEAD.
+                if (File.Exists(git) && JsonFolderWatcher.ReadText(git) is { } link && link.StartsWith("gitdir:", StringComparison.Ordinal))
+                {
+                    return GuardWords.Branch(JsonFolderWatcher.ReadText(Path.Combine(Path.GetFullPath(link[7..].Trim(), dir.FullName), "HEAD")));
+                }
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or System.Security.SecurityException)
+        {
+            return null;
+        }
+
+        return null;
+    }
+
+    private static string? SessionOf(string name) =>
+        name.EndsWith(AskEnd, StringComparison.OrdinalIgnoreCase) ? name[..^AskEnd.Length] : null;
+}

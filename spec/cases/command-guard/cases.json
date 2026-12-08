@@ -1,0 +1,178 @@
+{
+  "comment": "The commands the hook of Aiko stops before they run (CommandGuard, D-594). Every case runs in the folder C:/work/app, the home folder is C:/Users/me and temp is C:/Users/me/AppData/Local/Temp. kind is the first risk of the command: push, resetHard, clean, removeTree or removeOutside; null when the command can be undone.",
+  "folder": "C:/work/app",
+  "home": "C:/Users/me",
+  "temp": "C:/Users/me/AppData/Local/Temp",
+  "cases": [
+    {
+      "name": "a push in any form",
+      "command": "git push origin main",
+      "kind": "push"
+    },
+    {
+      "name": "a forced push",
+      "command": "git push --force-with-lease",
+      "kind": "push"
+    },
+    {
+      "name": "git with its own options before push",
+      "command": "git -C Aiko push",
+      "kind": "push"
+    },
+    {
+      "name": "a push after a commit in one line",
+      "command": "git add -A && git commit -m \"Fix: push later\" && git push",
+      "kind": "push"
+    },
+    {
+      "name": "a commit message that says push is no push",
+      "command": "git commit -m \"push the button\"",
+      "kind": null
+    },
+    {
+      "name": "git pull and git status",
+      "command": "git pull && git status",
+      "kind": null
+    },
+    {
+      "name": "a hard reset",
+      "command": "git reset --hard HEAD~1",
+      "kind": "resetHard"
+    },
+    {
+      "name": "a soft reset",
+      "command": "git reset --soft HEAD~1",
+      "kind": null
+    },
+    {
+      "name": "git clean with force",
+      "command": "git clean -fd",
+      "kind": "clean"
+    },
+    {
+      "name": "git clean without force",
+      "command": "git clean -n",
+      "kind": null
+    },
+    {
+      "name": "rm -rf inside the project",
+      "command": "rm -rf build",
+      "kind": "removeTree"
+    },
+    {
+      "name": "rm -r with flags apart",
+      "command": "rm -r -f dist",
+      "kind": "removeTree"
+    },
+    {
+      "name": "Remove-Item -Recurse",
+      "command": "Remove-Item -Recurse -Force .\\bin",
+      "kind": "removeTree"
+    },
+    {
+      "name": "Remove-Item with a short -r",
+      "command": "Remove-Item bin -r",
+      "kind": "removeTree"
+    },
+    {
+      "name": "rd /s in cmd",
+      "command": "cmd /c rd /s /q out",
+      "kind": "removeTree"
+    },
+    {
+      "name": "a delete inside the project",
+      "command": "rm src/old.cs",
+      "kind": null
+    },
+    {
+      "name": "Remove-Item -Force inside the project",
+      "command": "Remove-Item -Force -Path .\\obj\\a.txt",
+      "kind": null
+    },
+    {
+      "name": "a delete outside the project",
+      "command": "rm C:/Users/me/notes.txt",
+      "kind": "removeOutside"
+    },
+    {
+      "name": "a Git Bash path outside the project",
+      "command": "rm /c/Users/me/notes.txt",
+      "kind": "removeOutside"
+    },
+    {
+      "name": "a delete up and out with ..",
+      "command": "rm ../other/file.txt",
+      "kind": "removeOutside"
+    },
+    {
+      "name": "a delete of the project folder itself",
+      "command": "rm -f C:/work/app",
+      "kind": "removeOutside"
+    },
+    {
+      "name": "a delete in the home folder by ~",
+      "command": "rm ~/old.txt",
+      "kind": "removeOutside"
+    },
+    {
+      "name": "a delete in temp is not asked",
+      "command": "rm $TEMP/x.txt",
+      "kind": null
+    },
+    {
+      "name": "a PowerShell delete in temp",
+      "command": "Remove-Item $env:TEMP\\x.txt",
+      "kind": null
+    },
+    {
+      "name": "an unknown variable counts as outside",
+      "command": "rm $TARGET/file",
+      "kind": "removeOutside"
+    },
+    {
+      "name": "cd moves the folder of the next part",
+      "command": "cd C:/other && rm file.txt",
+      "kind": "removeOutside"
+    },
+    {
+      "name": "cd into the project keeps it inside",
+      "command": "cd sub && rm file.txt",
+      "kind": null
+    },
+    {
+      "name": "a shell inside a shell",
+      "command": "bash -c \"git push\"",
+      "kind": "push"
+    },
+    {
+      "name": "pwsh -Command",
+      "command": "pwsh -NoProfile -Command \"Remove-Item -Recurse x\"",
+      "kind": "removeTree"
+    },
+    {
+      "name": "sudo before the command",
+      "command": "sudo rm -rf /var/cache/app",
+      "kind": "removeTree"
+    },
+    {
+      "name": "a variable before the command",
+      "command": "GIT_TRACE=1 git push",
+      "kind": "push"
+    },
+    {
+      "name": "a quoted path with spaces inside",
+      "command": "rm \"docs/old file.md\"",
+      "kind": null
+    },
+    {
+      "name": "the word rm in an echo",
+      "command": "echo rm -rf /",
+      "kind": null
+    },
+    {
+      "name": "an empty command",
+      "command": "",
+      "kind": null
+    }
+  ]
+}

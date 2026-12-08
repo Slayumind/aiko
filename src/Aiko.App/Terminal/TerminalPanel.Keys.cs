@@ -24,6 +24,7 @@ sealed partial class TerminalPanel
 
     private void WireKeys()
     {
+        _sessionKeys.PreviewKeyDown += GuardKeyDown;
         _sessionKeys.PreviewKeyDown += QuestionKeyDown;
         _sessionKeys.PreviewKeyUp += QuestionKeyUp;
         _sessionKeys.LostKeyboardFocus += (_, _) => QuestionLostKeys();
@@ -35,7 +36,9 @@ sealed partial class TerminalPanel
     /// The pairs of the keys line for what the list is busy with now.
     private void ShowKeys(TerminalView view)
     {
-        var mode = _closing is not null ? ListMode.Closing
+        // The question of the guard comes first: the agent stands until it is answered (D-594).
+        var mode = Guarding && view.Main == MainView.Terminal ? ListMode.Guarding
+            : _closing is not null ? ListMode.Closing
             : _renaming is not null ? ListMode.Renaming
             : ListMode.Browse;
         var hasSession = view.SessionId is not null && view.Main == MainView.Terminal;
@@ -48,7 +51,7 @@ sealed partial class TerminalPanel
             return;
         }
 
-        if (work is not null)
+        if (work is not null && mode != ListMode.Guarding)
         {
             _sessionKeys.Show(work.KeyActions);
             return;
@@ -66,6 +69,9 @@ sealed partial class TerminalPanel
         SessionKeyAction.Cancel => new KeyAction(key.Pair, () => _finishRename?.Invoke(false)),
         SessionKeyAction.HoldClose => new KeyAction(key.Pair, () => _closeFill?.Press(), () => _closeFill?.Release()),
         SessionKeyAction.Keep => new KeyAction(key.Pair, () => DropQuestion(focusBack: true)),
+        SessionKeyAction.AllowOnce => new KeyAction(key.Pair, () => GuardAnswered?.Invoke(true)),
+        SessionKeyAction.Refuse => new KeyAction(key.Pair, () => GuardAnswered?.Invoke(false)),
+        SessionKeyAction.Later => new KeyAction(key.Pair, () => KeysBackAsked?.Invoke()),
         _ => new KeyAction(key.Pair, () => KeyAsked?.Invoke(key.Action)),
     };
 

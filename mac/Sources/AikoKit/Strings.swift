@@ -1018,6 +1018,21 @@ public enum Strings {
         "KeysNewRelease": ("new release", "новый релиз"),
         "KeysNewGoal": ("new goal", "новая цель"),
         "KeysComment": ("comment", "комментарий"),
+        "KeysAllowOnce": ("allow once", "разрешить один раз"),
+        "KeysRefuse": ("refuse", "отказать"),
+        "KeysLater": ("later", "потом"),
+        "GuardCaption": ("Permission", "Разрешение"),
+        "GuardWaits": ("waits {0}", "ждёт {0}"),
+        "GuardExpires": ("expires in {0}", "истечёт через {0}"),
+        "GuardCommand": ("Command", "Команда"),
+        "GuardWhere": ("Where", "Где"),
+        "GuardBranch": ("branch {0}", "ветка {0}"),
+        "GuardLoses": ("Cannot undo", "Не вернуть"),
+        "GuardLosesPush": ("the commits go to the server; only a new commit takes them back", "коммиты уйдут на сервер, вернуть можно только новым коммитом"),
+        "GuardLosesReset": ("changes that were not committed are lost", "незакоммиченные правки пропадут"),
+        "GuardLosesClean": ("files that git does not track are deleted", "файлы, которых нет в git, удалятся"),
+        "GuardLosesTree": ("the whole folder is deleted, past the bin", "папка удалится целиком, мимо корзины"),
+        "GuardLosesOutside": ("files outside the project folder are deleted", "удалятся файлы вне папки проекта"),
     ]
 
     /// Uicons by Flaticon
@@ -3953,4 +3968,49 @@ public enum Strings {
 
     /// comment
     public static var keysComment: String { Strings.get("KeysComment") }
+
+    /// allow once
+    public static var keysAllowOnce: String { Strings.get("KeysAllowOnce") }
+
+    /// refuse
+    public static var keysRefuse: String { Strings.get("KeysRefuse") }
+
+    /// later
+    public static var keysLater: String { Strings.get("KeysLater") }
+
+    /// Permission
+    public static var guardCaption: String { Strings.get("GuardCaption") }
+
+    /// waits {0}
+    public static var guardWaits: String { Strings.get("GuardWaits") }
+
+    /// expires in {0}
+    public static var guardExpires: String { Strings.get("GuardExpires") }
+
+    /// Command
+    public static var guardCommand: String { Strings.get("GuardCommand") }
+
+    /// Where
+    public static var guardWhere: String { Strings.get("GuardWhere") }
+
+    /// branch {0}
+    public static var guardBranch: String { Strings.get("GuardBranch") }
+
+    /// Cannot undo
+    public static var guardLoses: String { Strings.get("GuardLoses") }
+
+    /// the commits go to the server; only a new commit takes them back
+    public static var guardLosesPush: String { Strings.get("GuardLosesPush") }
+
+    /// changes that were not committed are lost
+    public static var guardLosesReset: String { Strings.get("GuardLosesReset") }
+
+    /// files that git does not track are deleted
+    public static var guardLosesClean: String { Strings.get("GuardLosesClean") }
+
+    /// the whole folder is deleted, past the bin
+    public static var guardLosesTree: String { Strings.get("GuardLosesTree") }
+
+    /// files outside the project folder are deleted
+    public static var guardLosesOutside: String { Strings.get("GuardLosesOutside") }
 }

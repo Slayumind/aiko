@@ -350,6 +350,9 @@ sealed class OfficeCardPage : OfficeDocumentPage
         _list.IsOpen = true;
     }
 
+    /// For --try-office-keys: the list that a click on the release or the wave opened, or null.
+    internal System.Windows.Controls.Primitives.Popup? ListForCheck => _list;
+
     private void OpenRelease(int release)
     {
         CloseList();

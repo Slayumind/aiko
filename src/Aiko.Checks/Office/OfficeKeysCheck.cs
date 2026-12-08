@@ -314,10 +314,24 @@ static class OfficeKeysCheck
             return;
         }
 
+        // A click on the release opens its list; the first row opens the release.
+        var cardPage = Split(scene)?.Panel as OfficeCardPage;
         link.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonUpEvent });
+        await Task.Delay(200);
+        if (cardPage?.ListForCheck?.Child is UIElement shown)
+        {
+            shown.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            shown.Arrange(new Rect(shown.DesiredSize));
+        }
+
+        var open = cardPage?.ListForCheck?.Child is { } list
+            ? Logical(list).Concat(Tree.Walk(list)).OfType<TextBlock>().FirstOrDefault(text => Words(text).Contains(name, StringComparison.Ordinal) && Words(text) != name)
+            : null;
+        check($"a click on the release opens its list with «{(open is null ? "" : Words(open))}» first", open is not null);
+        (open?.Parent as UIElement ?? open)?.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonUpEvent });
         await Task.Delay(400);
         var shows = Split(scene)?.Panel is OfficeReleasePage page && page.Shows(scene.StoreOf(key.Environment), key.Number);
-        check($"a click on it selects the release on the Plan (now {scene.Place.Page})", scene.Place.Page == OfficePage.Plan && shows);
+        check($"its first row selects the release on the Plan (now {scene.Place.Page})", scene.Place.Page == OfficePage.Plan && shows);
         check("the release offers Ctrl+Enter to session", SessionPair(scene) is not null);
 
         scene.Go(new OfficePlace(OfficePage.Dashboard));
@@ -370,6 +384,23 @@ static class OfficeKeysCheck
         if (!preview.Handled)
         {
             target.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, key) { RoutedEvent = Keyboard.KeyDownEvent });
+        }
+    }
+
+    /// The words of a text, with the runs it is made of.
+    private static string Words(TextBlock text) =>
+        text.Inlines.Count == 0 ? text.Text : string.Concat(text.Inlines.OfType<System.Windows.Documents.Run>().Select(run => run.Text));
+
+    /// The parts of a popup by the logical tree: its visual tree is drawn only once it is shown.
+    private static IEnumerable<DependencyObject> Logical(DependencyObject root)
+    {
+        yield return root;
+        foreach (var child in LogicalTreeHelper.GetChildren(root).OfType<DependencyObject>())
+        {
+            foreach (var part in Logical(child))
+            {
+                yield return part;
+            }
         }
     }
 

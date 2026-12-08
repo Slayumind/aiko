@@ -1,0 +1,177 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
+namespace Aiko.Core.Guard;
+
+/// A question of the hook to the owner: may this command run once (D-594). The bridge writes it
+/// into the file of the session in the folder of permissions; the window shows it as a strip above
+/// the input of that session and writes the answer beside it. Times are in milliseconds.
+public sealed record GuardAsk(string Id, GuardKind Kind, string Command, string Folder, long AskedAt)
+{
+    /// How long the hook waits for an answer; without one the command does not run.
+    public static readonly TimeSpan Wait = TimeSpan.FromMinutes(30);
+
+    /// The timeout of the hook in Claude Code, in seconds: a minute more than the wait, so the hook
+    /// always answers itself. A timeout of the hook is a refusal too (onFailure: block).
+    public const int HookTimeout = 31 * 60;
+
+    public long ExpiresAt => AskedAt + (long)Wait.TotalMilliseconds;
+
+    public bool Expired(long now) => now >= ExpiresAt;
+
+    /// The file of the question of a session: its id and ".ask.json"; null for an id Aiko does not give.
+    public static string? AskFile(string? session) => Terminal.TerminalEvent.FileName(session) is { } file ? file[..^5] + ".ask.json" : null;
+
+    /// The file of the answer of a session.
+    public static string? AnswerFile(string? session) => Terminal.TerminalEvent.FileName(session) is { } file ? file[..^5] + ".answer.json" : null;
+
+    public string ToJson() =>
+        new JsonObject
+        {
+            ["id"] = Id,
+            ["kind"] = Kind.ToString(),
+            ["command"] = Command,
+            ["folder"] = Folder,
+            ["askedAt"] = AskedAt,
+        }.ToJsonString(Options) + "\n";
+
+    /// Never throws: a broken file is no question.
+    public static GuardAsk? FromJson(string? json)
+    {
+        try
+        {
+            if (json is null || JsonNode.Parse(json) is not JsonObject root
+                || root["id"]?.GetValue<string>() is not { Length: > 0 } id
+                || !Enum.TryParse<GuardKind>(root["kind"]?.GetValue<string>(), out var kind))
+            {
+                return null;
+            }
+
+            return new GuardAsk(id, kind, root["command"]?.GetValue<string>() ?? "", root["folder"]?.GetValue<string>() ?? "", root["askedAt"]?.GetValue<long>() ?? 0);
+        }
+        catch (Exception e) when (e is JsonException or InvalidOperationException or FormatException)
+        {
+            return null;
+        }
+    }
+
+    internal static readonly JsonSerializerOptions Options = new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+}
+
+/// The owner's answer to one question, by its id: allow once or refuse.
+public sealed record GuardAnswer(string Id, bool Allow, long At)
+{
+    public string ToJson() =>
+        new JsonObject { ["id"] = Id, ["allow"] = Allow, ["at"] = At }.ToJsonString(GuardAsk.Options) + "\n";
+
+    public static GuardAnswer? FromJson(string? json)
+    {
+        try
+        {
+            return json is not null && JsonNode.Parse(json) is JsonObject root && root["id"]?.GetValue<string>() is { Length: > 0 } id && root["allow"] is JsonValue allow
+                ? new GuardAnswer(id, allow.GetValue<bool>(), root["at"]?.GetValue<long>() ?? 0)
+                : null;
+        }
+        catch (Exception e) when (e is JsonException or InvalidOperationException or FormatException)
+        {
+            return null;
+        }
+    }
+}
+
+/// How the hook ends.
+public enum GuardVerdict
+{
+    /// Not a command the guard asks about: no output, Claude Code goes on as it would.
+    Pass,
+
+    /// The owner allowed it once in Aiko.
+    Allowed,
+
+    /// The owner refused in Aiko.
+    Refused,
+
+    /// Thirty minutes went by without an answer.
+    Expired,
+
+    /// The session is not in the terminal of Aiko: Claude Code asks the owner itself.
+    AskClaude,
+}
+
+/// The hook before a command (D-594). The rules are here; the bridge only reads the input, writes
+/// the question, waits for the answer and prints what this class says.
+public static class GuardHook
+{
+    /// The argument the bridge answers to with this hook.
+    public const string Argument = "guard";
+
+    /// The tools whose command the hook reads.
+    public const string Matcher = "Bash|PowerShell";
+
+    /// The tool name, the command and the folder of the hook input; null for input that is not a
+    /// call of Bash or PowerShell.
+    public static (string Command, string Folder)? Read(string? input)
+    {
+        try
+        {
+            if (input is null || JsonNode.Parse(input) is not JsonObject root || root["tool_name"]?.GetValue<string>() is not ("Bash" or "PowerShell"))
+            {
+                return null;
+            }
+
+            return (root["tool_input"]?["command"]?.GetValue<string>() ?? "", root["cwd"]?.GetValue<string>() ?? "");
+        }
+        catch (Exception e) when (e is JsonException or InvalidOperationException or FormatException)
+        {
+            return null;
+        }
+    }
+
+    /// The output for Claude Code; null for Pass, which prints nothing.
+    public static string? Output(GuardVerdict verdict, GuardRisk? risk)
+    {
+        var command = risk?.Command ?? "";
+        (string Decision, string Reason)? said = verdict switch
+        {
+            GuardVerdict.Allowed => ("allow", $"The owner allowed this command once in Aiko: {command}"),
+            GuardVerdict.Refused => ("deny", $"The owner refused this command in Aiko: {command}. Do not run it in another way. Say what is left undone and go on without it."),
+            GuardVerdict.Expired => ("deny", $"Nobody answered in Aiko within {(int)GuardAsk.Wait.TotalMinutes} minutes, so this command did not run: {command}. Do not run it in another way. Tell the owner it waits for his yes."),
+            GuardVerdict.AskClaude => ("ask", $"Aiko: {Why(risk?.Kind)}. Allow it once only if you meant it."),
+            _ => null,
+        };
+        if (said is not { } one)
+        {
+            return null;
+        }
+
+        return new JsonObject
+        {
+            ["hookSpecificOutput"] = new JsonObject
+            {
+                ["hookEventName"] = "PreToolUse",
+                ["permissionDecision"] = one.Decision,
+                ["permissionDecisionReason"] = one.Reason,
+            },
+        }.ToJsonString(GuardAsk.Options);
+    }
+
+    /// The text of a failed hook, for stderr with exit code 2: a failure is a refusal.
+    public const string FailedReason = "Aiko could not check this command, so it did not run. Ask the owner to run it himself.";
+
+    /// What cannot be undone, in the words of the hook.
+    public static string Why(GuardKind? kind) => kind switch
+    {
+        GuardKind.Push => "git push sends the commits away; only a new commit can take them back",
+        GuardKind.ResetHard => "git reset --hard drops the changes that were not committed",
+        GuardKind.Clean => "git clean -f deletes the files git does not track",
+        GuardKind.RemoveTree => "a recursive delete removes a whole folder",
+        GuardKind.RemoveOutside => "this deletes files outside the folder of the project",
+        _ => "this command cannot be undone",
+    };
+
+    /// The verdict from the answer the window wrote, if any, for the question asked.
+    public static GuardVerdict? Answered(GuardAsk ask, GuardAnswer? answer, long now) =>
+        answer is not null && answer.Id == ask.Id
+            ? answer.Allow ? GuardVerdict.Allowed : GuardVerdict.Refused
+            : ask.Expired(now) ? GuardVerdict.Expired : null;
+}

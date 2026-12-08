@@ -1520,6 +1520,28 @@
           "Normal"
         ]
       ]
+    },
+    {
+      "mode": "guarding",
+      "hasSession": true,
+      "folded": false,
+      "pairs": [
+        [
+          "AllowOnce",
+          "Y",
+          "Normal"
+        ],
+        [
+          "Refuse",
+          "N",
+          "Danger"
+        ],
+        [
+          "Later",
+          "Esc",
+          "Normal"
+        ]
+      ]
     }
   ]
 }

@@ -43,6 +43,9 @@ sealed partial class TerminalHost
     // What each running session of Claude Code does (D-352): its title, its last hook event, and
     // when the person last looked at it and typed into it, in milliseconds.
     private readonly TerminalEvents _events;
+
+    /// The questions of the guard before a command that cannot be undone (D-594).
+    private readonly GuardAsks _guard;
     private readonly Dictionary<string, ClaudeTitle> _titles = [];
     private readonly Dictionary<string, TerminalEvent> _lastEvents = [];
     private readonly Dictionary<string, long> _seenAt = [];
@@ -102,6 +105,15 @@ sealed partial class TerminalHost
         _window.MayClose = MayCloseWindow;
         _events = new TerminalEvents(_window.Dispatcher);
         _events.Changed += EventCame;
+        _guard = new GuardAsks(_window.Dispatcher);
+        _guard.Changed += () => Draw();
+        _panel.GuardAnswered += allow =>
+        {
+            if (_model.Session(_sessions) is { } open)
+            {
+                _guard.Answer(open.Id, allow);
+            }
+        };
         _window.SourceInitialized += (_, _) =>
         {
             _keys = new WindowKeys(new System.Windows.Interop.WindowInteropHelper(_window).Handle, KeyPressed);
@@ -158,6 +170,7 @@ sealed partial class TerminalHost
             }
 
             _events.Dispose();
+            _guard.Dispose();
             _keys?.Dispose();
             _voice.Close();
             StopOfficeLine();
@@ -822,6 +835,16 @@ sealed partial class TerminalHost
             return null;
         }
 
+        // A question of the guard holds the session until it is answered or expires: typing into
+        // the terminal does not answer it, and the hook of the command that waits comes after it.
+        if (_guard.Of(id) is { } guarded)
+        {
+            return new LiveTerminal(TerminalActivity.Waiting, EventLine(new TerminalEvent(TerminalEventKind.AsksPermission, TerminalEvent.Short(guarded.Command), guarded.AskedAt)))
+            {
+                Since = guarded.AskedAt / 1000,
+            };
+        }
+
         var last = _lastEvents.GetValueOrDefault(id);
         var activity = TerminalPulse.Of(_titles.GetValueOrDefault(id), last, _seenAt.GetValueOrDefault(id), _answeredAt.GetValueOrDefault(id));
         // The end of a turn says nothing the sign does not. The time at the right of a row counts
@@ -857,6 +880,14 @@ sealed partial class TerminalHost
             : format.Replace(": {0}", "", StringComparison.Ordinal).Replace(" {0}", "", StringComparison.Ordinal);
     }
 
+    /// «Aiko · Aiko/ · ветка main» for the strip of the open session.
+    private string GuardWhere(Aiko.Core.Guard.GuardAsk ask)
+    {
+        var session = _model.Session(_sessions);
+        var folder = ask.Folder.Length > 0 ? ask.Folder : session?.Folder ?? "";
+        return Aiko.Core.Guard.GuardWords.Where(session?.Environment ?? "", folder, GuardAsks.BranchOf(folder));
+    }
+
     private void Draw(bool evenHidden = false)
     {
         // A hidden window with programs running is drawn again when it is shown. Until then only
@@ -888,6 +919,8 @@ sealed partial class TerminalHost
         }
 
         _panel.Show(View());
+        var asked = _model.Session(_sessions) is { } here ? _guard.Of(here.Id) : null;
+        _panel.ShowGuard(asked, asked is null ? "" : GuardWhere(asked));
         _officeScene?.SessionsChanged();
         Notice();
     }

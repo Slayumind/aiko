@@ -23,6 +23,11 @@ public enum SessionKeyAction: String, Sendable, Equatable {
     /// The keys of the input of a command line: a command from Claude Code, the search in the output.
     case askCommand = "AskCommand"
     case findInOutput = "FindInOutput"
+    /// The question of the guard (D-594): Y lets the command run once, N refuses it, Esc gives the
+    /// keys back to the terminal and the question stays.
+    case allowOnce = "AllowOnce"
+    case refuse = "Refuse"
+    case later = "Later"
 }
 
 /// What the list of sessions is busy with: the keys line answers it.
@@ -32,6 +37,8 @@ public enum ListMode: String, Sendable, Equatable, CaseIterable {
     case renaming = "Renaming"
     /// The row of the chosen session asks «close?».
     case closing = "Closing"
+    /// The open session waits for a yes to a command that cannot be undone (D-594).
+    case guarding = "Guarding"
 }
 
 /// One pair of the keys line and what it does.
@@ -60,6 +67,12 @@ public enum SessionKeys {
             return [
                 SessionKey(.holdClose, KeyPairs.holdToClose),
                 SessionKey(.keep, KeyPair(InputMap.key(.back), Strings.keysKeep)),
+            ]
+        case .guarding:
+            return [
+                SessionKey(.allowOnce, KeyPair(InputMap.key(.allowOnce), Strings.keysAllowOnce)),
+                SessionKey(.refuse, KeyPair(InputMap.key(.refuse), Strings.keysRefuse, tone: .danger)),
+                SessionKey(.later, KeyPair(InputMap.key(.back), Strings.keysLater)),
             ]
         case .renaming:
             return [
