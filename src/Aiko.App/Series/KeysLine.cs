@@ -29,7 +29,7 @@ sealed class KeysLine : DockPanel
     public const double KeyGap = 6;
 
     /// The verb of a pair that is not open yet.
-    public const double ClosedOpacity = 0.45;
+    public static double ClosedOpacity => Tokens.Get<double>("OffOpacity");
 
     private readonly WholeRow _pairs = new() { VerticalAlignment = VerticalAlignment.Center };
 

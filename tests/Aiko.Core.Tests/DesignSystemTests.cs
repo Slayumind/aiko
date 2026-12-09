@@ -156,6 +156,12 @@ public class DesignSystemTests
         // cross of a linked session jumped from quiet to ink, two steps at once.
         NoneMatch(@"Mouse(Enter|Leave)\s*\+=[^;]*ColorProperty", Sources("*.cs"), hover, Path.Combine("Theme", "Widgets.cs"));
 
+        // The sign before a typed line is Widgets.PromptSign: the search typed it into its text.
+        NoneMatch(@"""›", Sources("*.cs"), Path.Combine("Theme", "Widgets.cs"));
+
+        // The pale of what cannot be used now is the token OffOpacity: five places typed 0.45.
+        NoneMatch(@"(?<![\w.])0\.45\b", Sources("*.cs"), Path.Combine("Theme", "IconSet.cs"));
+
         // Curves and drag numbers live in Motion: two drags had their own copies of them.
         NoneMatch(@"new (Quadratic|Cubic|Sine|Quartic|Exponential|Back|Elastic|Bounce|Circle|Power)Ease\b", Sources("*.cs"), Path.Combine("Theme", "Motion.cs"));
         NoneMatch(@"const double (StartDistance|Tilt|PaleOpacity)\b", Sources("*.cs"));

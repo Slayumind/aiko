@@ -16,6 +16,13 @@ static class InputKeys
     /// field that reads Shift itself.
     public static bool IsKey(Key key, InputAction action) => NameOf(key, ModifierKeys.None) == InputMap.Key(action);
 
+    /// The key pressed: with Alt held Windows reports Key.System and the key itself in SystemKey.
+    public static Key Pressed(KeyEventArgs e) => e.Key == Key.System ? e.SystemKey : e.Key;
+
+    /// Backspace in a line typed without a field, such as the query of the search: it takes a
+    /// letter away, and with Ctrl a word. Typing, not an action of the map.
+    public static bool IsErase(Key key) => key == Key.Back;
+
     /// The step of the key of «pick» through a list: up −1, down +1, another key 0.
     public static int Step(Key key) => key switch
     {

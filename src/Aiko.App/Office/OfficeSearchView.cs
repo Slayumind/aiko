@@ -479,7 +479,7 @@ sealed class OfficeSearchView : OfficeView
             InputAction.Paste when !Asking => Run(Paste),
 
             // Backspace edits the query, as in a field: it is typing, not an action of the map.
-            null when e.Key == Key.Back && !Asking => Run(() => Type(Keyboard.Modifiers.HasFlag(ModifierKeys.Control) ? WithoutLastWord(_query) : _query.Length > 0 ? _query[..^1] : "")),
+            null when InputKeys.IsErase(e.Key) && !Asking => Run(() => Type(Keyboard.Modifiers.HasFlag(ModifierKeys.Control) ? WithoutLastWord(_query) : _query.Length > 0 ? _query[..^1] : "")),
             _ => false,
         };
     }

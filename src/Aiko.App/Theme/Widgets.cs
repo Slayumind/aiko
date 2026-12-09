@@ -148,13 +148,21 @@ internal static class Widgets
         FadeOnHover(over, ink, tone, hoverTone);
     }
 
+    /// The sign before a line the person types: the input of a session and the query of the search.
+    internal static TextBlock PromptSign(double fontSize)
+    {
+        var sign = Mono("›", "Muted");
+        sign.FontSize = fontSize;
+        return sign;
+    }
+
     /// An action that cannot be pressed now: quiet and pale, no hover, and a tip that says why
     /// (D-480). The tip shows because the button stays enabled and only does nothing.
     internal static Button OffAction(string icon, string tip, ActionSize size = ActionSize.Bar)
     {
         var (width, height) = Square(size);
         var glyph = Glyph.Draw(icon, GlyphSize.Medium, "QuietText");
-        glyph.Opacity = 0.45;
+        glyph.Opacity = Tokens.Get<double>("OffOpacity");
         var face = new Grid { Width = width, Height = height, Background = Brushes.Transparent, Children = { glyph } };
         var button = new Button { Content = face, Cursor = Cursors.No, Template = Bare(), FocusVisualStyle = FocusRing(), ToolTip = tip };
         WindowChromeHit(button);

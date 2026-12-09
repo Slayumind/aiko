@@ -80,7 +80,7 @@ public sealed class PageKeys
     /// A key went down anywhere in the window. True when the page took it.
     public bool KeyDown(KeyEventArgs e)
     {
-        var key = e.Key == Key.System ? e.SystemKey : e.Key;
+        var key = InputKeys.Pressed(e);
         if (Asking is not null)
         {
             if (InputKeys.IsKey(key, InputAction.Hold))

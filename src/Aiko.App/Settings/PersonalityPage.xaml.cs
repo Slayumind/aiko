@@ -207,7 +207,7 @@ public partial class PersonalityPage : UserControl, IKeyedPage
             row.Warning.IsOpen = row.Switch.IsChecked == true && row.OwnStyle is not null;
         }
 
-        SkillGroups.Opacity = _editor.Current.Environments.Any(e => e.Persona) ? 1 : 0.45;
+        SkillGroups.Opacity = _editor.Current.Environments.Any(e => e.Persona) ? 1 : Tokens.Get<double>("OffOpacity");
     }
 
     /// Read once when the page opens: the person changes it in their own settings.json, not here.

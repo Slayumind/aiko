@@ -33,8 +33,11 @@ sealed class SearchLook(PlanLook plan)
     public FrameworkElement QueryLine(string query, SearchFound found, bool both)
     {
         var line = new StackPanel { Orientation = Orientation.Horizontal };
-        var typed = PlanLook.Body("› " + query, "Ink");
+        var typed = PlanLook.Body(query, "Ink");
         typed.FontWeight = FontWeights.Medium;
+        var sign = Widgets.PromptSign(typed.FontSize);
+        sign.Margin = new Thickness(0, 0, 6, 0);
+        line.Children.Add(sign);
         line.Children.Add(typed);
         line.Children.Add(new Border
         {

@@ -129,8 +129,7 @@ sealed partial class TerminalEditor : UserControl, IDictationField
         words.Children.Add(_placeholder);
         words.Children.Add(_dictation);
 
-        var sign = Widgets.Mono("›", "Muted");
-        sign.FontSize = _text.FontSize;
+        var sign = Widgets.PromptSign(_text.FontSize);
         sign.VerticalAlignment = VerticalAlignment.Top;
         sign.Margin = new Thickness(0, 0, 10, 0);
         DockPanel.SetDock(sign, Dock.Left);

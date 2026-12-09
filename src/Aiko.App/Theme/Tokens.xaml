@@ -116,6 +116,9 @@
   <!-- The left and right edge of a page: the bar of an Office screen, its columns, its tables and the bar and body of a document window all start their text this far from the edge. -->
   <sys:Double x:Key="PageGutter">20</sys:Double>
 
+  <!-- How pale a thing that cannot be used now is: a closed key, an action that cannot be pressed, a block that is turned off. -->
+  <sys:Double x:Key="OffOpacity">0.45</sys:Double>
+
   <!-- The inset of a side panel of the Office and of a document: its sides, and its top and bottom. -->
   <sys:Double x:Key="PanelSide">16</sys:Double>
   <sys:Double x:Key="PanelTop">18</sys:Double>

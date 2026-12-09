@@ -44,7 +44,7 @@ public partial class PrivacyPage : UserControl, IKeyedPage
     {
         var on = SendStats.IsChecked == true;
 
-        Ledger.Opacity = on ? 1.0 : 0.45;
+        Ledger.Opacity = on ? 1.0 : Tokens.Get<double>("OffOpacity");
         NothingSent.Visibility = on ? Visibility.Collapsed : Visibility.Visible;
         Pairs.Content = PageLines.Pairs(
             Keys.Pair(SettingsKeys.ResetId(on), ResetId),
