@@ -32,6 +32,9 @@ public enum BridgeJob
     /// "guard": the hook before a command that cannot be undone (D-594). It waits for the owner.
     Guard,
 
+    /// "--office-judge": the judge of done at the end of a turn (D-603).
+    Judge,
+
     /// No argument we know: the status line.
     StatusLine,
 }
@@ -90,6 +93,7 @@ public static class BridgeWork
             Terminal.TerminalEvent.HookArgument => BridgeJob.TerminalHook,
             PersonaPlugin.HookArgument => BridgeJob.Hook,
             Guard.GuardHook.Argument => BridgeJob.Guard,
+            Office.OfficeJudge.HookArgument => BridgeJob.Judge,
             _ => BridgeJob.StatusLine,
         };
     }

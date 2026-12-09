@@ -78,6 +78,8 @@ public partial class EnvironmentPage
             return;
         }
 
+        OfficeBlock.Children.Add(JudgeSwitch(environment));
+
         _office = new OfficeStore(environment, Dispatcher);
         WireNorm();
         if (_office.Trouble is { } trouble)
@@ -156,6 +158,38 @@ public partial class EnvironmentPage
         block.Children.Add(row);
         block.Children.Add(hint);
         return block;
+    }
+
+    /// The judge of done in this environment (D-603): on by default, with what a check has cost so far.
+    private StackPanel JudgeSwitch(AikoEnvironment environment)
+    {
+        var toggle = new ToggleButton { Style = (Style)FindResource("Switch"), VerticalAlignment = VerticalAlignment.Center, IsChecked = !environment.JudgeOff };
+        toggle.Checked += (_, _) => TurnJudge(environment.Name, on: true);
+        toggle.Unchecked += (_, _) => TurnJudge(environment.Name, on: false);
+        var row = new DockPanel { Height = 28 };
+        DockPanel.SetDock(toggle, Dock.Right);
+        row.Children.Add(toggle);
+        row.Children.Add(RowName(Strings.JudgeSwitch));
+        var words = Strings.JudgeSwitchHint;
+        if (OfficeJudge.AverageCost(File.Exists(ThisComputer.Folders.JudgeLog) ? File.ReadAllText(ThisComputer.Folders.JudgeLog) : null) is { } cost)
+        {
+            words += " " + string.Format(Strings.JudgeCostHint, "$" + cost.Average.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture), cost.Runs);
+        }
+
+        var hint = Hint(words);
+        hint.Margin = new Thickness(0, 5, 0, 14);
+        return new StackPanel { Children = { row, hint } };
+    }
+
+    private void TurnJudge(string environment, bool on)
+    {
+        if (_filling)
+        {
+            return;
+        }
+
+        var settings = _editor.Current;
+        _editor.Commit(settings with { Environments = [.. settings.Environments.Select(e => e.Name == environment ? e with { JudgeOff = !on } : e)] }, $"judge {(on ? "on" : "off")}");
     }
 
     private void TurnOffice(string environment, bool on)

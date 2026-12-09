@@ -1,0 +1,69 @@
+{
+  "comment": "The judge of done (D-603). A card is given by its checklist: a list of [text, ticked]. ask: an agent's move to Done; result is judging (waits for the judge), done (no checklist, so done at once) or refused. parse: the output of claude -p and the verdicts it gives, null for an output that is not a verdict; an item the answer leaves out is not proven. apply: verdicts on a waiting card; all proven sends it to Done, otherwise the round is counted. hook: the rounds of unproven outcomes and whether the Stop hook blocks. excerpt: lines of a transcript and the text the judge reads. lines: the signs and the words under the items of a card with verdicts, and the count over them. cost: lines of the judge log and their average.",
+  "ask": [
+    { "name": "every item ticked waits for the judge", "items": [["Tests green", true], ["Docs updated", true]], "result": "judging" },
+    { "name": "an open item is refused", "items": [["Tests green", true], ["Docs updated", false]], "result": "refused" },
+    { "name": "a card without a checklist goes to Done at once", "items": [], "result": "done" }
+  ],
+  "parse": [
+    {
+      "name": "structured output",
+      "items": [["Tests green", true], ["Docs updated", true]],
+      "output": "{\"type\":\"result\",\"total_cost_usd\":0.0042,\"structured_output\":{\"items\":[{\"n\":1,\"proven\":true,\"why\":\"dotnet test: 1680 passed\"},{\"n\":2,\"proven\":false,\"why\":\"no change to the docs in the session\"}]}}",
+      "verdicts": [[true, "dotnet test: 1680 passed"], [false, "no change to the docs in the session"]],
+      "cost": 0.0042
+    },
+    {
+      "name": "JSON inside the text of the result",
+      "items": [["Tests green", true]],
+      "output": "{\"type\":\"result\",\"result\":\"```json\\n{\\\"items\\\":[{\\\"n\\\":1,\\\"proven\\\":true,\\\"why\\\":\\\"green\\\"}]}\\n```\"}",
+      "verdicts": [[true, "green"]],
+      "cost": null
+    },
+    {
+      "name": "an item left out is not proven",
+      "items": [["Tests green", true], ["Docs updated", true]],
+      "output": "{\"structured_output\":{\"items\":[{\"n\":1,\"proven\":true,\"why\":\"green\"}]}}",
+      "verdicts": [[true, "green"], [false, "the judge said nothing about this item"]],
+      "cost": null
+    },
+    { "name": "not JSON", "items": [["Tests green", true]], "output": "Error: not logged in", "verdicts": null, "cost": null }
+  ],
+  "apply": [
+    { "name": "all proven: Done with the line of the agent", "rounds": 0, "proven": [true, true], "done": true, "changed": "The judge checks done cards", "roundsAfter": 0 },
+    { "name": "one unproven: stays, round counted", "rounds": 1, "proven": [true, false], "done": false, "changed": null, "roundsAfter": 2 }
+  ],
+  "hook": [
+    { "name": "first unproven verdict blocks", "rounds": 1, "proven": false, "blocks": true },
+    { "name": "the third lets the turn end", "rounds": 3, "proven": false, "blocks": false },
+    { "name": "proven says nothing", "rounds": 0, "proven": true, "blocks": false }
+  ],
+  "excerpt": [
+    {
+      "name": "words, a tool call and its result; a line it does not know is skipped",
+      "transcript": [
+        "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":\"Run the tests\"}}",
+        "{\"type\":\"assistant\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Running them.\"},{\"type\":\"tool_use\",\"name\":\"Bash\",\"input\":{\"command\":\"dotnet test\"}}]}}",
+        "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"content\":\"Passed: 1680\"}]}}",
+        "{\"type\":\"summary\",\"summary\":\"x\"}",
+        "not json"
+      ],
+      "text": "person: Run the tests\nagent: Running them.\ntool Bash: {\"command\":\"dotnet test\"}\nresult: Passed: 1680"
+    }
+  ],
+  "lines": [
+    {
+      "name": "proven, not proven, open and ticked by the owner",
+      "items": [["Tests green", true], ["Docs updated", true], ["Released", false], ["Checked by eye", true]],
+      "verdicts": [["Tests green", true, "1680 passed"], ["Docs updated", false, "no change to the docs"]],
+      "signs": ["Done", "NotAccepted", "Open", "Done"],
+      "under": ["proven: 1680 passed", "not proven: no change to the docs", null, null],
+      "count": "accepted 2 of 4",
+      "notAccepted": true
+    }
+  ],
+  "cost": [
+    { "name": "two runs with a cost and one without", "log": ["2026-12-09 16:00:00 AIKO-601 2 of 2 proven cost 0.0040 USD", "2026-12-09 16:05:00 AIKO-601 no answer cost unknown", "2026-12-09 16:10:00 AIKO-602 1 of 3 proven cost 0.0060 USD"], "average": 0.005, "runs": 2 },
+    { "name": "no log", "log": [], "average": null, "runs": 0 }
+  ]
+}

@@ -196,6 +196,6 @@ public static class OfficeBoard
     {
         var checklist = Checklist.Items(card.Description);
         var session = OfficeSessions.SignOf(office, WorkKind.Card, card.Number, sessions);
-        return new DeckCard(card, StateSigns.OfWork(card.Done, IsBlocked(office, card.Number), session), checklist.Count(i => i.Done), checklist.Count, group);
+        return new DeckCard(card, StateSigns.OfWork(card.Done, IsBlocked(office, card.Number), session, OfficeJudge.NotAccepted(card)), checklist.Count(i => i.Done), checklist.Count, group);
     }
 }
