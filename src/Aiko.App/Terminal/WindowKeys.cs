@@ -55,6 +55,11 @@ sealed class WindowKeys : IDisposable
     /// took it (D-557). Every other key without Ctrl goes to the program.
     public Func<Key, bool, bool>? PlainKey { get; set; }
 
+    /// Any key with no Ctrl, Alt or Shift, before the program or a field sees it: true when a
+    /// question of the window holds the keys and took it, as Y of the guard (D-594). A real
+    /// terminal in focus would get the key past WPF otherwise.
+    public Func<Key, bool>? QuestionKey { get; set; }
+
     private const int VirtualF2 = 0x71;
 
     /// An arrow went to the window of a terminal past WPF: the virtual key. For the check door.
@@ -89,6 +94,13 @@ sealed class WindowKeys : IDisposable
         }
 
         // The state of the keys from the system: WPF has not seen the keys a child window got.
+        if (!Held(VirtualControl) && !Held(VirtualAlt) && !Held(VirtualShift)
+            && QuestionKey?.Invoke(KeyInterop.KeyFromVirtualKey((int)message.wParam)) == true)
+        {
+            handled = true;
+            return;
+        }
+
         if ((int)message.wParam == VirtualF2 && !Held(VirtualControl) && !Held(VirtualAlt) && !Held(VirtualShift))
         {
             handled = PlainKey?.Invoke(InputKeys.KeyOfAction(Aiko.Core.Series.InputAction.Rename), message.hwnd != _window) ?? false;

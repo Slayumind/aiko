@@ -128,6 +128,9 @@ sealed partial class TerminalHost
             };
             _keys.Dropped += Dropped;
             _keys.PlainKey = PlainKeyPressed;
+
+            // The question of the guard answers to Y and N wherever the keyboard is (D-594).
+            _keys.QuestionKey = _panel.GuardKey;
             _keys.TerminalTab = shift =>
             {
                 // Tab takes the grey hint of Claude Code, Shift+Tab changes its mode.

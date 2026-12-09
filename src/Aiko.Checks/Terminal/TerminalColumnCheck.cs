@@ -87,6 +87,26 @@ static class TerminalColumnCheck
             Check("the opened column gives the title its branch alone", narrow.TitleForCheck.EndsWith(" · " + Strings.BranchAgents, StringComparison.Ordinal));
             narrowWindow.Close();
 
+            // The question of the guard takes Y wherever the keyboard is: the first Y answers, even
+            // with the terminal in focus after the window came to the front (D-594).
+            var (guarded, guardedWindow) = Open(null);
+            await Task.Delay(400);
+            var answers = new List<bool>();
+            var backs = 0;
+            guarded.GuardAnswered += answers.Add;
+            guarded.KeysBackAsked += () => backs++;
+            var ask = new Aiko.Core.Guard.GuardAsk("g1", Aiko.Core.Guard.GuardKind.Push, "git push origin main", "C:/work/aiko", DateTimeOffset.Now.ToUnixTimeMilliseconds());
+            guarded.ShowGuardForSnapshot(ask, "Aiko");
+            await Task.Delay(300);
+            Keyboard.ClearFocus();
+            bool Press(Key key) => guarded.GuardKey(key);
+            Check("the first Y answers the guard with the keyboard nowhere", Press(Key.Y) && answers is [true]);
+            Check("a second Y goes on to the terminal", !Press(Key.Y) && answers.Count == 1);
+            guarded.ShowGuardForSnapshot(ask with { Id = "g2" }, "Aiko");
+            Check("Esc gives the keys back to the terminal", Press(Key.Escape) && backs == 1);
+            Check("after Esc a Y is the terminal's", !Press(Key.Y) && answers.Count == 1);
+            guardedWindow.Close();
+
             File.WriteAllLines(reportPath, report);
             application.Shutdown();
         };
