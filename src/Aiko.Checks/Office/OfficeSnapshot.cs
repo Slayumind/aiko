@@ -122,6 +122,9 @@ static class OfficeSnapshot
         OfficeDashboardView.TryScale = Environment.GetEnvironmentVariable("AIKO_TRY_DASH_SCALE") is "quarter" or "Quarter" ? Aiko.Core.Office.DashScale.Quarter : Aiko.Core.Office.DashScale.Week;
         OfficeDashboardView.TryBack = int.TryParse(Environment.GetEnvironmentVariable("AIKO_TRY_DASH_BACK"), out var back) ? back : 0;
         OfficeDashboardView.TryPick = Environment.GetEnvironmentVariable("AIKO_TRY_DASH_PICK");
+
+        // AIKO_TRY_DASH_SPEND=1 opens the dashboard on the spend, from the journals beside the Offices.
+        OfficeDashboardView.TrySpend = Environment.GetEnvironmentVariable("AIKO_TRY_DASH_SPEND") == "1";
         OfficeDeckView.TryPick = Environment.GetEnvironmentVariable("AIKO_TRY_DECK_PICK");
         OfficeDeckView.TryEdit = Environment.GetEnvironmentVariable("AIKO_TRY_EDIT") == "1";
         OfficeDeckView.TryAdding = Environment.GetEnvironmentVariable("AIKO_TRY_NEW_CARD") == "1";

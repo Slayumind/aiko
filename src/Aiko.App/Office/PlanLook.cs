@@ -211,6 +211,8 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         var label = Body(word, "QuietText");
         label.VerticalAlignment = VerticalAlignment.Top;
+        label.TextTrimming = TextTrimming.CharacterEllipsis;
+        label.Margin = new Thickness(0, 0, 8, 0);
         grid.Children.Add(label);
         var text = Body(value, over ? "Caution" : "Ink");
         text.VerticalAlignment = VerticalAlignment.Top;

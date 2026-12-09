@@ -1080,7 +1080,15 @@ public enum Strings {
         "DashSpendMonth": ("Spend over 30 days", "Расход за 30 дней"),
         "DashSpendScaleMonth": ("30 days", "30 дней"),
         "DashSpendEnvironments": ("Environments", "Среды"),
-        "DashSpendEmpty": ("Aiko doesn't keep the spend log yet: the spend of projects, releases, skills and subagents shows up once it does.", "Журнал расхода Aiko пока не ведёт: расход по проектам, релизам, навыкам и субагентам появится, когда начнёт."),
+        "DashSpendEmpty": ("The spend log has nothing for these days. It counts from December 1, from the logs of Claude Code.", "В журнале расхода за эти дни ничего нет. Он считает с 1 декабря по журналам Claude Code."),
+        "SpendMillions": ("{0} M", "{0} млн"),
+        "SpendReading": ("Reading the Claude Code logs since December 1…", "Читаю журналы Claude Code с 1 декабря…"),
+        "SpendHeadDecks": ("Decks", "Колоды"),
+        "SpendHeadReleases": ("Releases", "Релизы"),
+        "SpendHeadSkills": ("Skills", "Навыки"),
+        "SpendHeadAgents": ("Subagents", "Субагенты"),
+        "SpendUnitTokens": ("million tokens", "млн токенов"),
+        "SpendUnitShare": ("share", "доля"),
         "KeysNewAgent": ("new agent", "новый агент"),
         "KeysWhole": ("open whole", "целиком"),
         "OfficeChangeRelease": ("change", "сменить"),
@@ -4207,8 +4215,32 @@ public enum Strings {
     /// Environments
     public static var dashSpendEnvironments: String { Strings.get("DashSpendEnvironments") }
 
-    /// Aiko doesn't keep the spend log yet: the spend of projects, releases, skills and subagent...
+    /// The spend log has nothing for these days. It counts from December 1, from the logs of Cla...
     public static var dashSpendEmpty: String { Strings.get("DashSpendEmpty") }
+
+    /// {0} M
+    public static var spendMillions: String { Strings.get("SpendMillions") }
+
+    /// Reading the Claude Code logs since December 1…
+    public static var spendReading: String { Strings.get("SpendReading") }
+
+    /// Decks
+    public static var spendHeadDecks: String { Strings.get("SpendHeadDecks") }
+
+    /// Releases
+    public static var spendHeadReleases: String { Strings.get("SpendHeadReleases") }
+
+    /// Skills
+    public static var spendHeadSkills: String { Strings.get("SpendHeadSkills") }
+
+    /// Subagents
+    public static var spendHeadAgents: String { Strings.get("SpendHeadAgents") }
+
+    /// million tokens
+    public static var spendUnitTokens: String { Strings.get("SpendUnitTokens") }
+
+    /// share
+    public static var spendUnitShare: String { Strings.get("SpendUnitShare") }
 
     /// new agent
     public static var keysNewAgent: String { Strings.get("KeysNewAgent") }

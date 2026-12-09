@@ -35,7 +35,9 @@ sealed class DashPanel(PlanLook look, IReadOnlyList<DashOffice> offices, Action<
     /// The panel of Spend (D-595): its title and the limits of the environments, the one spend Aiko
     /// knows until it keeps a journal (AIKO-602). The cuts of releases, skills and subagents come
     /// with the journal.
-    public static FrameworkElement Spend(string title, IReadOnlyList<DashLimit> limits)
+    /// The cuts of the spend (mock-sp): the environments with their limit, a click picks one and
+    /// turns the numbers into its shares; then the decks, the releases, the skills and the subagents.
+    public static FrameworkElement Spend(string title, IReadOnlyList<DashLimit> limits, SpendView? view, PlanLook look, Func<SpendRow, string> release, Action<string> pickEnvironment)
     {
         var panel = new StackPanel { Margin = new Thickness(Side, Top, Side, Top) };
         IEnumerable<FrameworkElement> Parts()
@@ -44,7 +46,52 @@ sealed class DashPanel(PlanLook look, IReadOnlyList<DashOffice> offices, Action<
             yield return PlanLook.Label(Strings.DashSpendEnvironments);
             foreach (var limit in limits)
             {
-                yield return Limit(limit);
+                var weight = view?.Environments.FirstOrDefault(e => e.Name == limit.Environment)?.Weight;
+                var name = BracketChoice.Bracketed(limit.Environment, view?.Environment == limit.Environment);
+                var text = weight is { } w && view is not null ? SpendBoard.Words(w, view with { Environment = null }) + " · " + limit.Text : limit.Text;
+                var pair = (Grid)PlanLook.Pair(name, text);
+                pair.Children.OfType<TextBlock>().Last().TextWrapping = TextWrapping.Wrap;
+                pair.Cursor = System.Windows.Input.Cursors.Hand;
+                pair.Background = Brushes.Transparent;
+                var environment = limit.Environment;
+                pair.MouseLeftButtonUp += (_, e) =>
+                {
+                    e.Handled = true;
+                    pickEnvironment(environment);
+                };
+                yield return pair;
+            }
+
+            if (view is null || view.Empty)
+            {
+                yield break;
+            }
+
+            yield return PlanLook.Label(Strings.SpendHeadDecks + " · " + (view.Environment is null ? Strings.SpendUnitTokens : Strings.SpendUnitShare));
+            // The names are cut, not the numbers: a long deck name ends in «…».
+            foreach (var deck in view.Decks)
+            {
+                yield return PlanLook.Pair(look.DeckName(deck.Deck ?? ""), SpendBoard.Short(deck.Weight, view), wordWidth: 200);
+            }
+
+            // The unit stands in the head of the decks; the rows carry only the number.
+            foreach (var (head, rows, name) in new (string, IReadOnlyList<SpendRow>, Func<SpendRow, string>)[]
+            {
+                (Strings.SpendHeadReleases, view.Releases, release),
+                (Strings.SpendHeadSkills, view.Skills, row => row.Name),
+                (Strings.SpendHeadAgents, view.Agents, row => row.Name),
+            })
+            {
+                if (rows.Count == 0)
+                {
+                    continue;
+                }
+
+                yield return PlanLook.Label(head);
+                foreach (var row in rows)
+                {
+                    yield return PlanLook.Pair(name(row), SpendBoard.Short(row.Weight, view), wordWidth: 200);
+                }
             }
         }
 

@@ -7312,8 +7312,64 @@
   [
     "DashSpendEmpty",
     [
-      "Aiko doesn't keep the spend log yet: the spend of projects, releases, skills and subagents shows up once it does.",
-      "Журнал расхода Aiko пока не ведёт: расход по проектам, релизам, навыкам и субагентам появится, когда начнёт."
+      "The spend log has nothing for these days. It counts from December 1, from the logs of Claude Code.",
+      "В журнале расхода за эти дни ничего нет. Он считает с 1 декабря по журналам Claude Code."
+    ]
+  ],
+  [
+    "SpendMillions",
+    [
+      "{0} M",
+      "{0} млн"
+    ]
+  ],
+  [
+    "SpendReading",
+    [
+      "Reading the Claude Code logs since December 1…",
+      "Читаю журналы Claude Code с 1 декабря…"
+    ]
+  ],
+  [
+    "SpendHeadDecks",
+    [
+      "Decks",
+      "Колоды"
+    ]
+  ],
+  [
+    "SpendHeadReleases",
+    [
+      "Releases",
+      "Релизы"
+    ]
+  ],
+  [
+    "SpendHeadSkills",
+    [
+      "Skills",
+      "Навыки"
+    ]
+  ],
+  [
+    "SpendHeadAgents",
+    [
+      "Subagents",
+      "Субагенты"
+    ]
+  ],
+  [
+    "SpendUnitTokens",
+    [
+      "million tokens",
+      "млн токенов"
+    ]
+  ],
+  [
+    "SpendUnitShare",
+    [
+      "share",
+      "доля"
     ]
   ],
   [
