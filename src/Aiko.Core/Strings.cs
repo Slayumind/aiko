@@ -577,6 +577,10 @@ public static class Strings
             ["OfficeShipCriteria"] = ("criteria", "критериев"),
             ["OfficeShipCheer"] = ("We did it.", "Мы молодцы."),
             ["OfficeShipCanNow"] = ("What {0} can do now", "Что теперь умеет {0}"),
+            ["OfficeChanged"] = ("What changed: {0}", "Что изменилось: {0}"),
+            ["OfficeCriterionNow"] = ("now you can: {0}", "можно теперь: {0}"),
+            ["OfficeFeedHead"] = ("Release feed", "Лента релиза"),
+            ["OfficeNotesCopied"] = ("Draft notes copied", "Черновик заметок скопирован"),
             ["OfficeShipStripCaption"] = ("Ship", "Выпустить"),
             ["OfficeShipStrip"] = ("Hold on: {0} ships.", "Держи: {0} выходит."),
             ["OfficeReachStripCaption"] = ("Reach", "Достигнута"),
@@ -847,6 +851,7 @@ public static class Strings
             ["KeysShip"] = ("ship", "выпустить"),
             ["KeysReach"] = ("reached", "достигнута"),
             ["KeysDeck"] = ("deck", "колода"),
+            ["KeysNotes"] = ("draft notes", "черновик заметок"),
             ["OfficeWindowCard"] = ("card", "карточка"),
             ["OfficePropDeck"] = ("Deck", "Колода"),
             ["OfficePropRelease"] = ("Release", "Релиз"),
@@ -2680,6 +2685,18 @@ public static class Strings
     /// What {0} can do now
     public static string OfficeShipCanNow => Get("OfficeShipCanNow");
 
+    /// What changed: {0}
+    public static string OfficeChanged => Get("OfficeChanged");
+
+    /// now you can: {0}
+    public static string OfficeCriterionNow => Get("OfficeCriterionNow");
+
+    /// Release feed
+    public static string OfficeFeedHead => Get("OfficeFeedHead");
+
+    /// Draft notes copied
+    public static string OfficeNotesCopied => Get("OfficeNotesCopied");
+
     /// Ship
     public static string OfficeShipStripCaption => Get("OfficeShipStripCaption");
 
@@ -3489,6 +3506,9 @@ public static class Strings
 
     /// deck
     public static string KeysDeck => Get("KeysDeck");
+
+    /// draft notes
+    public static string KeysNotes => Get("KeysNotes");
 
     /// card
     public static string OfficeWindowCard => Get("OfficeWindowCard");

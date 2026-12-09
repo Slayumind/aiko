@@ -133,30 +133,18 @@ sealed class DashPanel(PlanLook look, IReadOnlyList<DashOffice> offices, Action<
             ? DashLook.Time(item.At)
             : DashLook.LongDate(DateOnly.FromDateTime(item.At.ToLocalTime().DateTime)) + " · " + OfficeLook.Cards(Cards(item.Key).Count);
         text.Inlines.Add(new Run(" " + when) { Foreground = Tokens.Brush("QuietText") });
+        if (item.Changed is { } changed)
+        {
+            text.Inlines.Add(new LineBreak());
+            text.Inlines.Add(new Run(changed) { Foreground = Tokens.Brush("QuietText") });
+        }
+
         var holder = new Border { Background = Brushes.Transparent, Cursor = Cursors.Hand, Margin = new Thickness(0, 6, 0, 0), Child = text };
         var ink = new SolidColorBrush(((SolidColorBrush)Tokens.Brush("Muted")).Color);
         title.Foreground = ink;
         Widgets.FadeOnHover(holder, ink, "Muted", "Ink");
         PlanLook.OnClick(holder, () => select(DashPick.OfItem(item.Key)));
         return holder;
-    }
-
-    /// The head of a selected card or release: the icon of its deck, quiet words, and when at the
-    /// right.
-    private FrameworkElement Group(string deck, string words, string when)
-    {
-        var row = new DockPanel();
-        var icon = look.DeckIcon(deck);
-        DockPanel.SetDock(icon, Dock.Left);
-        row.Children.Add(icon);
-        var right = PlanLook.Small(when, "QuietText");
-        right.Margin = new Thickness(8, 0, 0, 0);
-        DockPanel.SetDock(right, Dock.Right);
-        row.Children.Add(right);
-        var text = PlanLook.Small(words, "Muted");
-        text.TextTrimming = TextTrimming.CharacterEllipsis;
-        row.Children.Add(text);
-        return row;
     }
 
     private static TextBlock Title(string title)

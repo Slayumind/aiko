@@ -74,6 +74,10 @@
       "key": "C"
     },
     {
+      "action": "copyNotes",
+      "key": "C"
+    },
+    {
       "action": "search",
       "key": "Ctrl+Shift+K"
     },
@@ -325,6 +329,7 @@
       "hold",
       "back",
       "today",
+      "copyNotes",
       "agents",
       "office"
     ],

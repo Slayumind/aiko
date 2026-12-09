@@ -95,7 +95,7 @@ sealed class OfficeCardPage : OfficeDocumentPage
         }
 
         _doneMark.Visibility = done ? Visibility.Visible : Visibility.Collapsed;
-        Fill(_doneLine, done && card.DoneAt is { } at ? DocumentParts.Line(DoneWords(at), "Muted") : null);
+        Fill(_doneLine, done && card.DoneAt is { } at ? DoneLine(at, card.Changed) : null);
         _properties.Margin = new Thickness(0, done && card.DoneAt is not null ? 0 : 14, 0, 0);
         ShowProperties(office, card, deck);
         Fill(_said, _refusal is null ? null : DocumentParts.Line(_refusal, "Caution"));
@@ -494,6 +494,11 @@ sealed class OfficeCardPage : OfficeDocumentPage
             _comments.Children.Add(DocumentParts.Line(comment.Body, "Muted"));
         }
     }
+
+    /// «Готово в 16:20 · Что изменилось: …»: when, and what the one who closed it said (AIKO-626).
+    private static TextBlock DoneLine(DateTimeOffset at, string? changed) => changed is null
+        ? DocumentParts.Line(DoneWords(at), "Muted")
+        : DocumentParts.Said(DoneWords(at) + " · ", "Muted", string.Format(OfficeLook.Culture, Strings.OfficeChanged, changed));
 
     /// «Готово в 16:20» today, «Готово 6 декабря» on another day.
     private static string DoneWords(DateTimeOffset at)

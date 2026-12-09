@@ -16,8 +16,9 @@ public sealed record DashOffice(string Environment, OfficeData Office, OfficeArc
 
 /// One thing done: a card closed on a day, or a release shipped in a month. Deck is the deck code,
 /// empty for a card without a deck («Другое»). Release is the release of a card, null for a
-/// release.
-public sealed record DashItem(PlanKey Key, string Deck, int Column, string Title, DateTimeOffset At, PlanKey? Release);
+/// release. Changed is what a card changed for the person, as the one who closed it said
+/// (AIKO-626); null for a release and for a card done without one.
+public sealed record DashItem(PlanKey Key, string Deck, int Column, string Title, DateTimeOffset At, PlanKey? Release, string? Changed = null);
 
 /// The items of one deck in one column.
 public sealed record DashGroup(string Deck, IReadOnlyList<DashItem> Items);
@@ -143,7 +144,8 @@ public static class OfficeDashboard
                 pair.Column,
                 pair.Card.Title,
                 pair.Card.DoneAt!.Value,
-                pair.Card.Release is { } release && office.Office.FindRelease(release) is not null ? new PlanKey(office.Environment, release) : null));
+                pair.Card.Release is { } release && office.Office.FindRelease(release) is not null ? new PlanKey(office.Environment, release) : null,
+                pair.Card.Changed));
 
     private static IEnumerable<DashItem> ReleaseItems(DashOffice office, IReadOnlyList<DateOnly> months, DateTimeOffset now) =>
         office.Office.Releases

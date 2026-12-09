@@ -531,7 +531,9 @@ public static class OfficeTools
     }
 
     /// One tool for the row (D-588): today, tomorrow, week, later or done. Done is refused while the
-    /// checklist is open (D-480); a done card that moves back is open again.
+    /// checklist is open (D-480), and without a line of what changed for the person (AIKO-626): a
+    /// check instead of a request. A duty that comes back needs no line, so it may go with others.
+    /// A done card that moves back is open again.
     private static OfficeToolOutcome Move(OfficeServerInput input, OfficeArgs args)
     {
         if (ParseWhen(args.Text("when")) is not { } when)
@@ -546,6 +548,12 @@ public static class OfficeTools
         }
 
         var office = input.Book.Office;
+        var changed = OfficeText.Line(args.Text("changed"));
+        if (when == Horizon.Done && ChangedProblem(office, refs, changed) is { } missing)
+        {
+            return Fail(input, missing);
+        }
+
         var moved = new List<OfficeCard>();
         var problems = new List<string>();
         foreach (var reference in refs)
@@ -556,7 +564,7 @@ public static class OfficeTools
                 continue;
             }
 
-            var result = OfficeCards.Move(office, card.Number, when, input.Now);
+            var result = OfficeCards.Move(office, card.Number, when, input.Now, changed: card.Repeat == CardRepeat.None ? changed : null);
             if (result.Done)
             {
                 office = result.Office;
@@ -619,6 +627,24 @@ public static class OfficeTools
         text.Line();
     }
 
+    /// Why cards cannot be done yet: a card that does not come back needs its own line of what
+    /// changed, so it is done alone and with the line. A card with open items is left to the
+    /// refusal of its checklist, which says more. Null when they can go.
+    private static string? ChangedProblem(OfficeData office, IReadOnlyList<string> refs, string? changed)
+    {
+        var needLine = refs
+            .Select(reference => OfficeRefs.Find(office, reference))
+            .Where(card => card is { Done: false, Repeat: CardRepeat.None } && Checklist.Open(card.Description) == 0)
+            .ToList();
+        return needLine.Count switch
+        {
+            0 => null,
+            1 when changed is not null => null,
+            1 => $"Say in changed, in one line for the person, what changed now that {OfficeRefs.Of(needLine[0]!)} is done: what they can do or see from today.",
+            _ => $"Mark {string.Join(", ", needLine.Select(card => OfficeRefs.Of(card!)))} done one at a time: each card needs its own changed line.",
+        };
+    }
+
     // ---- releases ----
 
     private static OfficeToolOutcome TickCriterion(OfficeServerInput input, OfficeArgs args)
@@ -626,7 +652,13 @@ public static class OfficeTools
         var number = args.Number("release") ?? 0;
         var criterion = args.Number("criterion") ?? 0;
         var done = args.MaybeFlag("done") ?? true;
-        var result = OfficeReleases.Tick(input.Book.Office, number, criterion, done, args.Actor);
+        var now = OfficeText.Line(args.Text("now"));
+        if (done && now is null)
+        {
+            return Fail(input, $"Say in now, in one line for the person, what they can do from today now that criterion {criterion} of release #{number} holds.");
+        }
+
+        var result = OfficeReleases.Tick(input.Book.Office, number, criterion, done, args.Actor, now);
         return result.Done
             ? Changed(input, result.Office, $"Criterion {criterion} of release #{number} is {(done ? "ticked" : "not ticked")} now.")
             : Refused(input, result, $"criterion {criterion} of release #{number}");

@@ -60,8 +60,15 @@
       "actions": ["Session", "Neighbor", "Step", "Ship", "Edit", "Delete", "Close"]
     },
     {
-      "name": "shipped: only the deck and close",
+      "name": "shipped: the draft of notes, the deck and close",
       "state": { "criteria": 4, "open": 0, "shipped": true, "goal": false, "session": false, "deleting": false },
+      "ru": [["C", "черновик заметок", "Normal"], ["Enter", "колода", "Normal"], ["Esc", "снять выбор", "Normal"]],
+      "en": [["C", "draft notes", "Normal"], ["Enter", "deck", "Normal"], ["Esc", "clear", "Normal"]],
+      "actions": ["CopyNotes", "Deck", "Close"]
+    },
+    {
+      "name": "a reached goal: only the deck and close, no notes",
+      "state": { "criteria": 2, "open": 0, "shipped": true, "goal": true, "session": false, "deleting": false },
       "ru": [["Enter", "колода", "Normal"], ["Esc", "снять выбор", "Normal"]],
       "en": [["Enter", "deck", "Normal"], ["Esc", "clear", "Normal"]],
       "actions": ["Deck", "Close"]

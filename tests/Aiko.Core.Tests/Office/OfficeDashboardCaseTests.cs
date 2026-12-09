@@ -7,7 +7,7 @@ using Aiko.Core.Terminal;
 namespace Aiko.Core.Tests.Office;
 
 /// The dashboard by the rows of spec/cases/office-dashboard: the boards of both windows, the summary
-/// of today, the selection, the roll and the sessions that wait. OfficeDashboardCaseTests on the
+/// of today, the selection, the roll and how long a thing waits. OfficeDashboardCaseTests on the
 /// Mac reads the same file.
 public class OfficeDashboardCaseTests
 {

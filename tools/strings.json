@@ -3838,6 +3838,34 @@
     ]
   ],
   [
+    "OfficeChanged",
+    [
+      "What changed: {0}",
+      "Что изменилось: {0}"
+    ]
+  ],
+  [
+    "OfficeCriterionNow",
+    [
+      "now you can: {0}",
+      "можно теперь: {0}"
+    ]
+  ],
+  [
+    "OfficeFeedHead",
+    [
+      "Release feed",
+      "Лента релиза"
+    ]
+  ],
+  [
+    "OfficeNotesCopied",
+    [
+      "Draft notes copied",
+      "Черновик заметок скопирован"
+    ]
+  ],
+  [
     "OfficeShipStripCaption",
     [
       "Ship",
@@ -5725,6 +5753,13 @@
     [
       "deck",
       "колода"
+    ]
+  ],
+  [
+    "KeysNotes",
+    [
+      "draft notes",
+      "черновик заметок"
     ]
   ],
   [

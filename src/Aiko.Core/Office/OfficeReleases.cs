@@ -86,8 +86,9 @@ public static class OfficeReleases
         Change(office, number, actor, r => r with { Criteria = r.Criteria.Where(c => c.Id != criterion).ToList() });
 
     /// A tick is allowed to the agent after its own check; taking a tick off is the owner's. A
-    /// shipped release keeps its ticks as they were when it shipped (D-515).
-    public static OfficeResult Tick(OfficeData office, int number, int criterion, bool done, OfficeActor actor)
+    /// shipped release keeps its ticks as they were when it shipped (D-515). Now is the line of what
+    /// a person can do from today (D-553); a tick taken off takes it too.
+    public static OfficeResult Tick(OfficeData office, int number, int criterion, bool done, OfficeActor actor, string? now = null)
     {
         if (office.FindRelease(number) is not { } release || release.Criteria.All(c => c.Id != criterion))
         {
@@ -112,7 +113,7 @@ public static class OfficeReleases
 
         return Replace(office, release with
         {
-            Criteria = release.Criteria.Select(c => c.Id == criterion ? c with { Done = done } : c).ToList(),
+            Criteria = release.Criteria.Select(c => c.Id == criterion ? c with { Done = done, Now = done ? OfficeText.Line(now) ?? (c.Done ? c.Now : null) : null } : c).ToList(),
         });
     }
 
