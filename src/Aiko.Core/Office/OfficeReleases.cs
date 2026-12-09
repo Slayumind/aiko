@@ -82,8 +82,21 @@ public static class OfficeReleases
         });
     }
 
-    public static OfficeResult RemoveCriterion(OfficeData office, int number, int criterion, OfficeActor actor) =>
-        Change(office, number, actor, r => r with { Criteria = r.Criteria.Where(c => c.Id != criterion).ToList() });
+    /// The criterion goes, and the cards of the release that held it let it go too, as with a wave:
+    /// a new criterion may get the same id and must not inherit them. An id the release does not
+    /// have is refused, as for an edit.
+    public static OfficeResult RemoveCriterion(OfficeData office, int number, int criterion, OfficeActor actor)
+    {
+        if (office.FindRelease(number) is { } release && release.Criteria.All(c => c.Id != criterion))
+        {
+            return OfficeResult.Refused(office, OfficeRefusal.NotFound);
+        }
+
+        var result = Change(office, number, actor, r => r with { Criteria = r.Criteria.Where(c => c.Id != criterion).ToList() });
+        return result.Done
+            ? result with { Office = result.Office with { Cards = [.. result.Office.Cards.Select(c => c.Release == number && c.Criterion == criterion ? c with { Criterion = null } : c)] } }
+            : result;
+    }
 
     /// A tick is allowed to the agent after its own check; taking a tick off is the owner's. A
     /// shipped release keeps its ticks as they were when it shipped (D-515). Now is the line of what

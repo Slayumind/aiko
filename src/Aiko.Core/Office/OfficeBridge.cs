@@ -81,6 +81,11 @@ public static class OfficeBridge
     public static string StartOutput(OfficeData office, OfficeStart start) =>
         MemoryBridge.HookOutput("SessionStart", StartText(office, start));
 
+    /// The start of a session while office.json or archive.json is spoiled: the agent learns that,
+    /// and not an empty Office.
+    public static string SpoiledStartOutput(string file) =>
+        MemoryBridge.HookOutput("SessionStart", OfficeServer.SpoiledText(file));
+
     /// What the model learns at the start of a session: the tools are there, the first question to
     /// the owner, the focus of the deck of this folder, the work of a linked session and the rules
     /// of D-469 in a few lines (OfficeStartText).

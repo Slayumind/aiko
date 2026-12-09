@@ -78,6 +78,34 @@ public class DeckMoveCaseTests
         Assert.Contains("already in the environment Work", same);
     }
 
+    /// A card half way into the archive is in both files: it moves once, as its Office copy.
+    [Fact]
+    public void A_card_in_both_files_moves_once()
+    {
+        var book = From();
+        book = book with { Archive = book.Archive with { Cards = [.. book.Archive.Cards, Card(6, "CO") with { ArchivedAt = Now }] } };
+
+        var result = OfficeDeckMove.Move(book, To(taken: false), "CO", OfficeActor.Owner);
+
+        Assert.Equal(3, result.Cards.Count);
+        Assert.Single(result.To.Office.Cards, c => c.Title == "Card 6");
+        Assert.DoesNotContain(result.To.Archive.Cards, c => c.Title == "Card 6");
+    }
+
+    /// A card of another deck in a release of the deck that moves lets go of the release.
+    [Fact]
+    public void A_card_that_stays_lets_go_of_a_release_that_moved()
+    {
+        var book = From();
+        book = book with { Office = book.Office with { Cards = [.. book.Office.Cards.Select(c => c.Number == 9 ? c with { Release = 2, Wave = 1, Criterion = 1 } : c)] } };
+
+        var left = OfficeDeckMove.Move(book, To(taken: false), "CO", OfficeActor.Owner).From.Office.FindCard(9)!;
+
+        Assert.Null(left.Release);
+        Assert.Null(left.Wave);
+        Assert.Null(left.Criterion);
+    }
+
     private static string Place(OfficeCard c) => $"{c.Number}:{c.Release}:{c.Wave}:{string.Join(",", c.Blocks)}";
 
     private static IEnumerable<string> Placed(JsonElement row, string key) =>

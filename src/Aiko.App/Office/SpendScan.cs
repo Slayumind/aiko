@@ -59,7 +59,8 @@ static class SpendScan
         var folder = environment.OfficeFolder!;
         var placesFile = Path.Combine(folder, SpendJournal.ReadFileName);
         var places = SpendJournal.ReadPlaces(ReadIfThere(placesFile)).ToDictionary(p => p.Key, p => p.Value);
-        var office = OfficeDisk.Read(folder, today).Office;
+        // A spoiled Office reads as empty: the spend still counts, by folder, without decks.
+        var office = OfficeDisk.Read(folder, today, out _).Office;
         var added = new List<SpendCount>();
         var start = SpendJournal.Start.ToDateTime(TimeOnly.MinValue);
 

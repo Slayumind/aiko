@@ -613,6 +613,16 @@ public class OfficeServerTests
         Assert.Equal(1, OfficeSessions.Of(reply.Book.Office, Session)!.Card);
     }
 
+    /// A spoiled Office never reads as an empty one: the answer names the file and the environment,
+    /// and the start of a session says the same.
+    [Fact]
+    public void A_spoiled_Office_is_named_and_never_read_as_empty()
+    {
+        Assert.StartsWith("Aiko could not read office.json of the environment work: the file is spoiled.", OfficeServer.SpoiledText("office.json", "work"));
+        Assert.StartsWith("Aiko could not read office.json of this environment", OfficeServer.SpoiledText("office.json"));
+        Assert.Contains("could not read archive.json", OfficeBridge.SpoiledStartOutput("archive.json"));
+    }
+
     /// The daily norm warns and never refuses (D-606): the card comes into a full Today, and the
     /// answer asks the agent to tell the owner.
     [Fact]

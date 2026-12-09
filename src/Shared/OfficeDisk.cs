@@ -19,11 +19,9 @@ sealed class OfficePartlyWrittenException(string written, string notWritten, Exc
 /// gate of office.json. The rules are in the core; this file only reads, writes and copies.
 static class OfficeDisk
 {
-    /// The Office as it is now, with focus brought to today. Nothing is written.
-    public static OfficeBook Read(string folder, DateOnly today) => Read(folder, today, out _);
-
-    /// The same read, and the name of the file that could not be read as an Office (office.json or
-    /// archive.json), or null. A spoiled file reads as empty, so the caller must say so.
+    /// The Office as it is now, with focus brought to today, and the name of the file that could not
+    /// be read as an Office (office.json or archive.json), or null. Nothing is written. A spoiled
+    /// file reads as empty, so every caller decides what to do with it: there is no read without it.
     public static OfficeBook Read(string folder, DateOnly today, out string? spoiled)
     {
         var book = ReadRaw(folder, out var officeSpoiled, out var archiveSpoiled);
