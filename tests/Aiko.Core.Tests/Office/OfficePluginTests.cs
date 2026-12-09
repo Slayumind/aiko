@@ -60,12 +60,7 @@ public class OfficePluginTests
         Assert.Null(OfficeBridge.ConfigDirectoryFrom([OfficeBridge.ServeArgument]));
 
         var hooks = JsonDocument.Parse(files["hooks/hooks.json"]).RootElement.GetProperty("hooks");
-        Assert.Equal(["SessionStart", "Stop"], hooks.EnumerateObject().Select(p => p.Name));
-
-        // The judge of done at the end of a turn (D-603): the bridge takes it as its own job.
-        var judge = Assert.Single(hooks.GetProperty("Stop")[0].GetProperty("hooks").EnumerateArray());
-        Assert.Equal(BridgeJob.Judge, BridgeWork.JobFor(Args(judge)));
-        Assert.Equal(Home, OfficeJudge.ConfigDirectoryFrom(Args(judge)));
+        Assert.Equal(["SessionStart"], hooks.EnumerateObject().Select(p => p.Name));
         var start = Assert.Single(hooks.GetProperty("SessionStart")[0].GetProperty("hooks").EnumerateArray());
         Assert.Equal(OfficeBridgeMode.SessionStart, OfficeBridge.ModeFor(Args(start)));
         Assert.Equal(Home, OfficeBridge.ConfigDirectoryFrom(Args(start)));

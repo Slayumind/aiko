@@ -3929,76 +3929,6 @@
     ]
   ],
   [
-    "JudgeLeftOut",
-    [
-      "the judge said nothing about this item",
-      "судья ничего не сказал об этом пункте"
-    ]
-  ],
-  [
-    "JudgeFailed",
-    [
-      "the judge did not answer",
-      "судья не ответил"
-    ]
-  ],
-  [
-    "JudgeProven",
-    [
-      "proven: {0}",
-      "доказано: {0}"
-    ]
-  ],
-  [
-    "JudgeUnproven",
-    [
-      "not proven: {0}",
-      "не доказано: {0}"
-    ]
-  ],
-  [
-    "JudgeAccepted",
-    [
-      "accepted {0} of {1}",
-      "принято {0} из {1}"
-    ]
-  ],
-  [
-    "JudgeWaits",
-    [
-      "waits for the judge",
-      "ждёт судью"
-    ]
-  ],
-  [
-    "JudgeGaveUp",
-    [
-      "The judge did not accept {0}, and the tries are over. The card waits for you. Not proven: {1}",
-      "Судья не принял {0}, попытки кончились. Карточка ждёт тебя. Не доказано: {1}"
-    ]
-  ],
-  [
-    "JudgeSwitch",
-    [
-      "The judge of done",
-      "Судья готовности"
-    ]
-  ],
-  [
-    "JudgeSwitchHint",
-    [
-      "Before an agent's card goes to Done, a cheap model checks every item of its checklist against the session.",
-      "Прежде чем карточка агента уйдёт в «Готово», дешёвая модель сверяет каждый пункт её чек-листа с сессией."
-    ]
-  ],
-  [
-    "JudgeCostHint",
-    [
-      "A check costs {0} on average, as Claude Code estimates it; checks so far: {1}.",
-      "Проверка в среднем стоит {0} по оценке Claude Code, проверок: {1}."
-    ]
-  ],
-  [
     "OfficeCriterionNow",
     [
       "now you can: {0}",
@@ -5315,13 +5245,6 @@
     ]
   ],
   [
-    "SignNotAccepted",
-    [
-      "not accepted by the judge",
-      "не принят судьёй"
-    ]
-  ],
-  [
     "SignBlocked",
     [
       "blocked",
@@ -5900,13 +5823,6 @@
     [
       "done",
       "готово"
-    ]
-  ],
-  [
-    "KeysDoneUnproven",
-    [
-      "{0} · not proven {1}, open {2}",
-      "{0} · не доказано {1}, открыто {2}"
     ]
   ],
   [

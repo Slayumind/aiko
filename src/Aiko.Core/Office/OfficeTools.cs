@@ -555,7 +555,6 @@ public static class OfficeTools
         }
 
         var moved = new List<OfficeCard>();
-        var judged = new List<OfficeCard>();
         var problems = new List<string>();
         foreach (var reference in refs)
         {
@@ -565,18 +564,8 @@ public static class OfficeTools
                 continue;
             }
 
-            // An agent's Done waits for the judge at the end of its turn (D-603).
-            var waits = when == Horizon.Done && input.JudgeWho is { } who && card.Repeat == CardRepeat.None
-                && !card.Done && Checklist.Items(card.Description).Count > 0;
-            var result = waits
-                ? OfficeJudge.Ask(office, card.Number, input.JudgeWho!, changed, input.Now)
-                : OfficeCards.Move(office, card.Number, when, input.Now, changed: card.Repeat == CardRepeat.None ? changed : null);
-            if (result.Done && waits)
-            {
-                office = result.Office;
-                judged.Add(card);
-            }
-            else if (result.Done)
+            var result = OfficeCards.Move(office, card.Number, when, input.Now, changed: card.Repeat == CardRepeat.None ? changed : null);
+            if (result.Done)
             {
                 office = result.Office;
                 moved.Add(card);
@@ -591,12 +580,6 @@ public static class OfficeTools
         if (moved.Count > 0)
         {
             text.Append($"{OfficeWords.When(when)}: ").Append(string.Join(", ", moved.Select(OfficeRefs.Of))).Line(".");
-        }
-
-        if (judged.Count > 0)
-        {
-            text.Append("Waits for the judge: ").Append(string.Join(", ", judged.Select(OfficeRefs.Of)))
-                .Line(". At the end of your turn the judge reads the session; a card goes to Done when the session proves every item of its checklist.");
         }
 
         foreach (var problem in problems)
@@ -617,7 +600,7 @@ public static class OfficeTools
             text.Append(NormLine(input, office));
         }
 
-        return moved.Count == 0 && judged.Count == 0
+        return moved.Count == 0
             ? Fail(input, text.ToString())
             : Changed(input, office, text.ToString());
     }

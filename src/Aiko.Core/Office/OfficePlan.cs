@@ -175,7 +175,7 @@ public static class OfficePlan
                 column,
                 card.Order,
                 card.Title,
-                StateSigns.OfWork(card.Done, blocked, OfficeSessions.SignOf(office, WorkKind.Card, card.Number, source.Sessions), OfficeJudge.NotAccepted(card)),
+                StateSigns.OfWork(card.Done, blocked, OfficeSessions.SignOf(office, WorkKind.Card, card.Number, source.Sessions)),
                 checklist.Count(item => item.Done),
                 checklist.Count,
                 Goal: false,

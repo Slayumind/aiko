@@ -170,6 +170,9 @@ A release with all criteria ticked ships right away, without waiting for the wee
 
 ## Proof before features
 
+- **A card goes to Done after its checks ran in this session.** For each item of the checklist,
+  run what proves it (a test, a command, a measurement) and let the output be seen. An item that
+  only a person can check stays open, and a comment says who checks it.
 - **When a decision names its proof** (a bench, a load run, a measurement), build the proof first.
   Features that depend on the decision wait for it.
 - **Review is not acceptance.** It checks that a diff is correct. Agreed scenarios in the gate show

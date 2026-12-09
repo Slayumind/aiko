@@ -590,16 +590,6 @@ public static class Strings
             ["OfficeShipCheer"] = ("We did it.", "Мы молодцы."),
             ["OfficeShipCanNow"] = ("What {0} can do now", "Что теперь умеет {0}"),
             ["OfficeChanged"] = ("What changed: {0}", "Что изменилось: {0}"),
-            ["JudgeLeftOut"] = ("the judge said nothing about this item", "судья ничего не сказал об этом пункте"),
-            ["JudgeFailed"] = ("the judge did not answer", "судья не ответил"),
-            ["JudgeProven"] = ("proven: {0}", "доказано: {0}"),
-            ["JudgeUnproven"] = ("not proven: {0}", "не доказано: {0}"),
-            ["JudgeAccepted"] = ("accepted {0} of {1}", "принято {0} из {1}"),
-            ["JudgeWaits"] = ("waits for the judge", "ждёт судью"),
-            ["JudgeGaveUp"] = ("The judge did not accept {0}, and the tries are over. The card waits for you. Not proven: {1}", "Судья не принял {0}, попытки кончились. Карточка ждёт тебя. Не доказано: {1}"),
-            ["JudgeSwitch"] = ("The judge of done", "Судья готовности"),
-            ["JudgeSwitchHint"] = ("Before an agent's card goes to Done, a cheap model checks every item of its checklist against the session.", "Прежде чем карточка агента уйдёт в «Готово», дешёвая модель сверяет каждый пункт её чек-листа с сессией."),
-            ["JudgeCostHint"] = ("A check costs {0} on average, as Claude Code estimates it; checks so far: {1}.", "Проверка в среднем стоит {0} по оценке Claude Code, проверок: {1}."),
             ["OfficeCriterionNow"] = ("now you can: {0}", "можно теперь: {0}"),
             ["OfficeFeedHead"] = ("Release feed", "Лента релиза"),
             ["OfficeNotesCopied"] = ("Draft notes copied", "Черновик заметок скопирован"),
@@ -788,7 +778,6 @@ public static class Strings
             ["HoldStripCaption"] = ("Delete forever", "Удалить навсегда"),
             ["SignYourTurn"] = ("free", "свободен"),
             ["SignAsksYou"] = ("asks you", "спрашивает тебя"),
-            ["SignNotAccepted"] = ("not accepted by the judge", "не принят судьёй"),
             ["SignBlocked"] = ("blocked", "заблокирована"),
             ["SignOpen"] = ("open", "открыто"),
             ["SignDone"] = ("done", "сделано"),
@@ -872,7 +861,6 @@ public static class Strings
             ["KeysCard"] = ("card", "карточка"),
             ["KeysEdit"] = ("edit", "изменить"),
             ["KeysDone"] = ("done", "готово"),
-            ["KeysDoneUnproven"] = ("{0} · not proven {1}, open {2}", "{0} · не доказано {1}, открыто {2}"),
             ["KeysUndone"] = ("not done", "не готово"),
             ["KeysCriterion"] = ("criterion", "критерий"),
             ["KeysRelease"] = ("release", "релиз"),
@@ -2763,36 +2751,6 @@ public static class Strings
     /// What changed: {0}
     public static string OfficeChanged => Get("OfficeChanged");
 
-    /// the judge said nothing about this item
-    public static string JudgeLeftOut => Get("JudgeLeftOut");
-
-    /// the judge did not answer
-    public static string JudgeFailed => Get("JudgeFailed");
-
-    /// proven: {0}
-    public static string JudgeProven => Get("JudgeProven");
-
-    /// not proven: {0}
-    public static string JudgeUnproven => Get("JudgeUnproven");
-
-    /// accepted {0} of {1}
-    public static string JudgeAccepted => Get("JudgeAccepted");
-
-    /// waits for the judge
-    public static string JudgeWaits => Get("JudgeWaits");
-
-    /// The judge did not accept {0}, and the tries are over. The card waits for you. Not proven:...
-    public static string JudgeGaveUp => Get("JudgeGaveUp");
-
-    /// The judge of done
-    public static string JudgeSwitch => Get("JudgeSwitch");
-
-    /// Before an agent's card goes to Done, a cheap model checks every item of its checklist aga...
-    public static string JudgeSwitchHint => Get("JudgeSwitchHint");
-
-    /// A check costs {0} on average, as Claude Code estimates it; checks so far: {1}.
-    public static string JudgeCostHint => Get("JudgeCostHint");
-
     /// now you can: {0}
     public static string OfficeCriterionNow => Get("OfficeCriterionNow");
 
@@ -3357,9 +3315,6 @@ public static class Strings
     /// asks you
     public static string SignAsksYou => Get("SignAsksYou");
 
-    /// not accepted by the judge
-    public static string SignNotAccepted => Get("SignNotAccepted");
-
     /// blocked
     public static string SignBlocked => Get("SignBlocked");
 
@@ -3608,9 +3563,6 @@ public static class Strings
 
     /// done
     public static string KeysDone => Get("KeysDone");
-
-    /// {0} · not proven {1}, open {2}
-    public static string KeysDoneUnproven => Get("KeysDoneUnproven");
 
     /// not done
     public static string KeysUndone => Get("KeysUndone");

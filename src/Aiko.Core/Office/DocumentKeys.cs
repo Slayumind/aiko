@@ -57,8 +57,7 @@ public sealed record DocumentKey(KeyPair Pair, DocumentAction Action)
 
 /// What the keys line of a card needs to know: how many items of the checklist are open, whether
 /// the card is done, whether a session works on it, and whether the red strip asks before a delete.
-/// Unproven: ticked items the judge did not accept (D-603); Done waits for them as for open ones.
-public sealed record CardWindowState(int Open, bool Done, bool InSession, bool Deleting, int Unproven = 0);
+public sealed record CardWindowState(int Open, bool Done, bool InSession, bool Deleting);
 
 /// The same for a release or a goal: its criteria, whether it is shipped (reached), whether it is a
 /// goal of an area, whether a session works on it and whether the strip asks.
@@ -89,9 +88,7 @@ public static class DocumentKeys
 
         keys.Add(card.Done
             ? new(new KeyPair(InputMap.Key(InputAction.Done), Strings.KeysUndone), DocumentAction.Undone)
-            : new(card.Unproven > 0
-                ? new KeyPair(InputMap.Key(InputAction.Done), string.Format(CultureInfo.InvariantCulture, Strings.KeysDoneUnproven, Strings.KeysDone, card.Unproven, card.Open), KeyTone.Closed)
-                : Waiting(InputMap.Key(InputAction.Done), Strings.KeysDone, card.Open), DocumentAction.Done));
+            : new(Waiting(InputMap.Key(InputAction.Done), Strings.KeysDone, card.Open), DocumentAction.Done));
         keys.Add(new(InputMap.Pair(InputAction.Comment, Strings.KeysComment), DocumentAction.Comment));
         keys.Add(EditKey);
         keys.Add(ArchiveKey);

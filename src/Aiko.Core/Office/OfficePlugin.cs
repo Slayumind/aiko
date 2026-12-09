@@ -100,19 +100,6 @@ public static class OfficePlugin
                         ["args"] = new JsonArray(OfficeBridge.StartArgument, configDirectory),
                     }),
                 }),
-
-                // The judge of done at the end of a turn (D-603). It returns at once when no card of
-                // the session waits for it; a run of the judge takes up to a couple of minutes.
-                ["Stop"] = new JsonArray(new JsonObject
-                {
-                    ["hooks"] = new JsonArray(new JsonObject
-                    {
-                        ["type"] = "command",
-                        ["command"] = bridgeExePath,
-                        ["args"] = new JsonArray(OfficeJudge.HookArgument, configDirectory),
-                        ["timeout"] = OfficeJudge.HookTimeoutSeconds,
-                    }),
-                }),
             },
         }.ToJsonString(Indented) + "\n";
 

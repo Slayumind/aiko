@@ -101,11 +101,11 @@ sealed class OfficeCardPage : OfficeDocumentPage
         Fill(_said, _refusal is null ? null : DocumentParts.Line(_refusal, "Caution"));
 
         var items = Checklist.Items(card.Description);
-        ShowChecklist(card, deck);
+        ShowChecklist(items, deck);
         _newItemRow!.Visibility = done ? Visibility.Collapsed : Visibility.Visible;
         ShowComments(card);
 
-        // Done is a moment when it happens while the window is open (mock-judge).
+        // Done is a moment when it happens while the window is open.
         if (_wasDone == false && done)
         {
             var ticked = items.Count(i => i.Done);
@@ -128,8 +128,7 @@ sealed class OfficeCardPage : OfficeDocumentPage
         }
 
         var open = Checklist.Items(card.Description).Count(i => !i.Done);
-        var unproven = OfficeJudge.Lines(card).Count(line => line.Sign == StateSign.NotAccepted);
-        return DocumentKeys.Card(new CardWindowState(open, card.Done, Session() is not null, Deleting, unproven));
+        return DocumentKeys.Card(new CardWindowState(open, card.Done, Session() is not null, Deleting));
     }
 
     protected override void Do(DocumentAction action)
@@ -449,20 +448,17 @@ sealed class OfficeCardPage : OfficeDocumentPage
         Scene.SessionEnvironment is { } lookup ? lookup(link.Session) : Store.Environment.Name;
 
     /// «Чек-лист 0 из 4», the bar, and the items; a click ticks one, the cross takes it out.
-    /// The judge's word stands under each item it spoke on: «[x]» and by what it was proven, «!» and
-    /// what was missing (D-603). The count says «принято» once it has spoken.
-    private void ShowChecklist(OfficeCard card, OfficeDeck? deck)
+    private void ShowChecklist(IReadOnlyList<Aiko.Core.Office.ChecklistItem> items, OfficeDeck? deck)
     {
-        var lines = OfficeJudge.Lines(card);
-        Fill(_checklistHead, lines.Count == 0 ? null : DocumentParts.Head(Strings.OfficeChecklistHead, OfficeJudge.Count(card)));
-        _bar.Visibility = lines.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
-        _bar.Show(DocumentParts.Divisions(lines.Select(l => l.Sign == StateSign.Done), OfficeLook.DeckBrush(deck?.Color), _lit));
+        Fill(_checklistHead, items.Count == 0 ? null : DocumentParts.Head(Strings.OfficeChecklistHead, string.Format(CultureInfo.InvariantCulture, Strings.OfficeOf, items.Count(i => i.Done), items.Count)));
+        _bar.Visibility = items.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+        _bar.Show(DocumentParts.Divisions(items.Select(i => i.Done), OfficeLook.DeckBrush(deck?.Color), _lit));
         _items.Children.Clear();
-        foreach (var (item, sign, under) in lines)
+        foreach (var item in items)
         {
             var at = _items.Children.Count;
-            var done = card.Done;
-            var line = DocumentParts.Ticked(sign, item.Text, "Muted", () => Tick(at), done ? null : () => RemoveItem(at), Strings.OfficeChecklistDelete, under);
+            var done = _card?.Done == true;
+            var line = DocumentParts.Ticked(item.Done, item.Text, "Muted", () => Tick(at), done ? null : () => RemoveItem(at), Strings.OfficeChecklistDelete);
             if (at > 0)
             {
                 line.Margin = new Thickness(0, 3, 0, 0);
@@ -629,7 +625,7 @@ sealed class OfficeCardPage : OfficeDocumentPage
         }
 
         var item = items[index];
-        Change(o => OfficeJudge.OwnerTick(o, _number, item.Index, !item.Done));
+        Change(o => OfficeCards.SetChecklistItem(o, _number, item.Index, !item.Done));
     }
 
     /// The Office under the window goes to the deck, and the main window comes forward.

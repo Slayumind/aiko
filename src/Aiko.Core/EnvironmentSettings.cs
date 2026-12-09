@@ -40,10 +40,6 @@ public sealed record AikoEnvironment(string Name, IReadOnlyList<string> ConfigDi
     /// stays on disk and comes back when the Office is turned on again.
     public string? OfficeParked { get; init; }
 
-    /// The judge of done is off in this environment (D-603): an agent's Done goes through at once.
-    /// On by default.
-    public bool JudgeOff { get; init; }
-
     public string Command => CustomCommand ?? LaunchCommand.FromEnvironmentName(Name);
 
     public bool Holds(string folder) =>
@@ -154,7 +150,6 @@ public sealed record EnvironmentSettings(IReadOnlyList<AikoEnvironment> Environm
                     Providers = ProvidersFrom(e.Providers),
                     OfficeFolder = string.IsNullOrWhiteSpace(e.OfficeFolder) ? null : e.OfficeFolder,
                     OfficeParked = string.IsNullOrWhiteSpace(e.OfficeParked) ? null : e.OfficeParked,
-                    JudgeOff = e.JudgeOff,
                 })
                 .ToList();
 
@@ -193,7 +188,6 @@ public sealed record EnvironmentSettings(IReadOnlyList<AikoEnvironment> Environm
                         Providers = e.Providers.SequenceEqual(AikoEnvironment.DefaultProviders) ? null : [.. e.Providers.Select(p => p.ToString().ToLowerInvariant())],
                         OfficeFolder = e.OfficeFolder,
                         OfficeParked = e.OfficeParked,
-                        JudgeOff = e.JudgeOff,
                     })
                     .ToList(),
             },
@@ -231,7 +225,6 @@ public sealed record EnvironmentSettings(IReadOnlyList<AikoEnvironment> Environm
         public IReadOnlyList<string>? Providers { get; set; }
         public string? OfficeFolder { get; set; }
         public string? OfficeParked { get; set; }
-        public bool JudgeOff { get; set; }
     }
 }
 

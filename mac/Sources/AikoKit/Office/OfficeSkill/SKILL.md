@@ -136,11 +136,8 @@ its own.
    done (`office_move` with `when: done`) only with the checklist closed, one card at a time, with
    `changed`: one line about what the person can do or see from today, not what you did. The tool
    refuses otherwise. The window shows the line under the title and in the feed of the release.
-   In the terminal of Aiko the card then waits for the judge: at the end of your turn another model
-   reads the session and checks each line of the checklist against what the session shows. Let the
-   proof be seen before you ask for done: run the test, show the output, name the file and commit.
-   An item it does not accept gets «!» and the reason comes back to you; fix it, show the proof,
-   and move the card to done again.
+   Before that, run the check of each item in this session and let its output be seen. An item
+   that only a person can check stays open, and a comment says who checks it.
 4. **Hand over** before `/clear` or when you leave a card unfinished: a comment on the card with
    what is done, where to start, decisions by number and files by path. Give links, not copies
    of their content. The next session starts by reading that comment.

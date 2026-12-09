@@ -68,9 +68,6 @@ try
             break;
         case BridgeJob.Guard:
             return GuardCommand(input);
-        case BridgeJob.Judge:
-            JudgeTurn(OfficeJudge.ConfigDirectoryFrom(args) ?? configDirectory, input);
-            break;
         default:
             RunStatusLine(configDirectory, input);
             break;
@@ -153,127 +150,6 @@ static Aiko.Core.Guard.GuardVerdict AskWindow(string askPath, string answerPath,
     {
         File.Delete(askPath);
         File.Delete(answerPath);
-    }
-}
-
-/// The judge of done at the end of a turn (D-603): for each card this session moved to Done, one run
-/// of the cheap model on the end of the session, and the verdicts into the card. Nothing waits: the
-/// hook says nothing. A run of the judge itself never calls the judge.
-static void JudgeTurn(string configDirectory, string input)
-{
-    if (Environment.GetEnvironmentVariable(OfficeJudge.RunningVariable) is not null
-        || OfficeJudge.HookInput(input) is not { } hook
-        || LocateOffice(configDirectory) is not { } environments)
-    {
-        return;
-    }
-
-    var who = OfficeBridge.SessionId(Environment.GetEnvironmentVariable(Aiko.Core.Terminal.TerminalEvent.SessionVariable)) ?? hook.Folder ?? Environment.CurrentDirectory;
-    var now = DateTimeOffset.Now;
-    var today = DateOnly.FromDateTime(now.DateTime);
-    var offices = new[] { environments.Here }.Concat(environments.Others)
-        .Where(environment => environment.OfficeFolder is { } folder && Directory.Exists(folder))
-        .Select(environment => environment.OfficeFolder!)
-        .Where(folder => OfficeJudge.Waiting(OfficeDisk.Read(folder, today).Office, who).Count > 0)
-        .ToList();
-    if (offices.Count == 0)
-    {
-        return;
-    }
-
-    var language = ReadIfThere(ThisComputer.Folders.SettingsFile) is { } settings ? AppSettings.FromJson(settings).Language : AikoLanguage.System;
-    Strings.Language = SessionReminder.IsRussian(language, WindowsLanguage.UserInterface()) ? StringLanguage.Russian : StringLanguage.English;
-    var excerpt = SessionExcerpt.Of(ReadShared(hook.Transcript) ?? "");
-    var outcomes = new List<(JudgeOutcome Outcome, string Reference)>();
-    foreach (var folder in offices)
-    {
-        foreach (var card in OfficeJudge.Waiting(OfficeDisk.Read(folder, today).Office, who))
-        {
-            var output = AskJudge(OfficeJudge.Prompt(card, excerpt, Strings.Language), hook.Folder);
-            var verdicts = output is null ? null : OfficeJudge.Parse(output, card);
-            NoteJudgeRun(OfficeJudge.LogLine(now, OfficeRefs.Of(card), verdicts, output is null ? null : OfficeJudge.Cost(output)));
-            var outcome = OfficeDisk.Change(folder, today, (book, spoiled) =>
-            {
-                // The card may have changed meanwhile: only a card still waiting takes the verdict.
-                if (spoiled is not null || book.Office.FindCard(card.Number) is not { Judging: not null } still || still.Judging.Who != who)
-                {
-                    return (book, (JudgeOutcome?)null);
-                }
-
-                var (office, result) = OfficeJudge.Apply(book.Office, card.Number, verdicts ?? OfficeJudge.Failed(still, Strings.JudgeFailed), now);
-                return (book with { Office = office }, result);
-            });
-            if (outcome is not null)
-            {
-                outcomes.Add((outcome, OfficeRefs.Of(card)));
-            }
-        }
-    }
-
-    if (OfficeJudge.HookOutput(outcomes.Select(o => o.Outcome), number => outcomes.First(o => o.Outcome.Number == number).Reference) is { } block)
-    {
-        WriteOutput(block + "\n");
-    }
-}
-
-/// A line of the judge log; a log that cannot be written is left alone.
-static void NoteJudgeRun(string line)
-{
-    try
-    {
-        Directory.CreateDirectory(ThisComputer.Folders.LocalFolder);
-        File.AppendAllText(ThisComputer.Folders.JudgeLog, line + Environment.NewLine);
-    }
-    catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-    {
-    }
-}
-
-/// One run of `claude -p` with the cheap model, the words on standard input; null when it did not
-/// answer in time or could not start. The run is marked so its own Stop hook does nothing.
-static string? AskJudge(string prompt, string? folder)
-{
-    try
-    {
-        var start = new ProcessStartInfo("claude")
-        {
-            RedirectStandardInput = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            StandardInputEncoding = new UTF8Encoding(false),
-            StandardOutputEncoding = Encoding.UTF8,
-            WorkingDirectory = folder is { } here && Directory.Exists(here) ? here : Environment.CurrentDirectory,
-        };
-        foreach (var argument in OfficeJudge.ClaudeArguments)
-        {
-            start.ArgumentList.Add(argument);
-        }
-
-        start.Environment[OfficeJudge.RunningVariable] = "1";
-        start.Environment.Remove(Aiko.Core.Terminal.TerminalEvent.SessionVariable);
-        using var process = Process.Start(start);
-        if (process is null)
-        {
-            return null;
-        }
-
-        process.StandardInput.Write(prompt);
-        process.StandardInput.Close();
-        var output = process.StandardOutput.ReadToEndAsync();
-        _ = process.StandardError.ReadToEndAsync();
-        if (!process.WaitForExit(OfficeJudge.ModelTimeout))
-        {
-            process.Kill(entireProcessTree: true);
-            return null;
-        }
-
-        return output.Result;
-    }
-    catch (Exception e) when (e is System.ComponentModel.Win32Exception or IOException or InvalidOperationException)
-    {
-        return null;
     }
 }
 
@@ -558,7 +434,7 @@ static string? AnswerOfficeLine(string line, string version, string? session, st
         }
 
 
-        var input = empty with { Environment = there.Name, Judge = !environments.Here.JudgeOff, Others = () => OfficeDisk.ReadOthers(all.Where(other => other != there), today) };
+        var input = empty with { Environment = there.Name, Others = () => OfficeDisk.ReadOthers(all.Where(other => other != there), today) };
         return OfficeDisk.Change(there.OfficeFolder!, today, (book, spoiled) =>
         {
             // A spoiled file reads as an empty Office: the agent must neither read it nor fill it.

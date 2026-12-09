@@ -173,7 +173,7 @@ public static class OfficeToolList
             ["ref"]),
         new(
             Move,
-            "Move cards along the row: today, tomorrow, week, later or done. Done is refused while the checklist has open items: tick or remove them first, and without changed: done takes one card at a time with its own line, only cards that repeat go together. A done card moved back is open again. In the terminal of Aiko a card with a checklist waits for the judge: at the end of your turn it checks every item against the session, and the card goes to done when the session proves them all.",
+            "Move cards along the row: today, tomorrow, week, later or done. Done is refused while the checklist has open items: tick or remove them first, and without changed: done takes one card at a time with its own line, only cards that repeat go together. A done card moved back is open again.",
             [
                 Refs,
                 new("when", "string", RowHelp, Enum: ["today", "tomorrow", "week", "later", "done"]),

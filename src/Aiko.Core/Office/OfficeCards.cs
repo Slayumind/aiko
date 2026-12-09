@@ -180,8 +180,7 @@ public static partial class OfficeCards
             : when == Horizon.Done ? card.Order
             : OfficeDay.End(office, when);
 
-        // Any move ends a wait for the judge: the owner decided, or the agent took the card back (D-603).
-        var moved = card with { When = when, Order = order, Judging = null };
+        var moved = card with { When = when, Order = order };
         if (when == Horizon.Done && !card.Done)
         {
             moved = moved with

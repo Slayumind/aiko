@@ -118,13 +118,9 @@ static class DocumentParts
     /// A line under the mouse is ink, the others take their tone.
     /// remove: the cross that shows on the right under the mouse and takes the line out (D-480).
     /// under: a quiet line under the words, «можно теперь: …» of a ticked criterion (D-553).
-    public static FrameworkElement Ticked(bool done, string text, string tone, Action? click, Action? remove = null, string? removeTip = null, string? under = null) =>
-        Ticked(done ? StateSign.Done : StateSign.Open, text, tone, click, remove, removeTip, under);
-
-    /// An item with any sign of a row: «!» for one the judge did not accept (D-603).
-    public static FrameworkElement Ticked(StateSign state, string text, string tone, Action? click, Action? remove = null, string? removeTip = null, string? under = null)
+    public static FrameworkElement Ticked(bool done, string text, string tone, Action? click, Action? remove = null, string? removeTip = null, string? under = null)
     {
-        var sign = SignMark.Create(state);
+        var sign = SignMark.Create(done ? StateSign.Done : StateSign.Open);
         sign.VerticalAlignment = VerticalAlignment.Top;
         sign.LineHeight = Tokens.Get<double>("TextSmall") * LineFactor;
         sign.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
