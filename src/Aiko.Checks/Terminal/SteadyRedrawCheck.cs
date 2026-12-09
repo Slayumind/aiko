@@ -130,6 +130,18 @@ static class SteadyRedrawCheck
                     Check($"the light going away draws no bar again ({bars.Sum(bar => bar.DrawnForCheck) - drawn})", bars.Sum(bar => bar.DrawnForCheck) == drawn);
                 }
 
+                // The light is one rule on every screen (Spotlight, D-595): only the opacity of a
+                // veil moves, so a fade there and back lays nothing out and draws no bar again, on
+                // the Plan as on the dashboard. The time of a frame is not measured here: a window
+                // off the screen ticks at its own pace and the processor time is noise.
+                foreach (var page in new[] { OfficePage.Plan, OfficePage.Dashboard })
+                {
+                    scene.Go(new OfficePlace(page));
+                    await Task.Delay(800);
+                    var (layouts, drawings) = await Fades(scene, new DeckId(store.Environment.Name, store.Office.Decks[0].Code));
+                    Check($"the light on {page} fades a veil only ({layouts} layouts, {drawings} bars drawn after the first light)", layouts == 0 && drawings == 0);
+                }
+
                 office.Close();
                 store.Dispose();
                 Directory.Delete(copy, recursive: true);
@@ -140,6 +152,31 @@ static class SteadyRedrawCheck
         };
         application.Run();
         return failed ? 1 : 0;
+    }
+
+    /// The light of a deck there and back three times, after a first light that may cut the veils
+    /// of the bars once: how many layouts the scene had and how many times a bar was drawn.
+    private static async Task<(int Layouts, int Drawings)> Fades(OfficeScene scene, DeckId deck)
+    {
+        scene.LightForCheck(deck);
+        await Task.Delay(400);
+        scene.LightForCheck(null);
+        await Task.Delay(400);
+        var bars = Tree.Walk(scene).OfType<FlatBar>().ToList();
+        var drawn = bars.Sum(bar => bar.DrawnForCheck);
+        var layouts = 0;
+        void Laid(object? sender, EventArgs e) => layouts++;
+        scene.LayoutUpdated += Laid;
+        for (var round = 0; round < 3; round++)
+        {
+            scene.LightForCheck(deck);
+            await Task.Delay(400);
+            scene.LightForCheck(null);
+            await Task.Delay(400);
+        }
+
+        scene.LayoutUpdated -= Laid;
+        return (layouts, bars.Sum(bar => bar.DrawnForCheck) - drawn);
     }
 
     /// How many pixels of two pictures of one size differ.

@@ -37,37 +37,22 @@ sealed class FlatBar : PixelElement
     private IReadOnlyList<Brush> _brushes = [];
     private readonly List<Rect> _boxes = [];
 
-    /// What the divisions of the other groups keep of themselves in the light of one group.
-    public const double Shaded = 0.2;
-
-    /// The group in the light, and the layer that holds the divisions of every other group. The
-    /// light fades only the opacity of that layer (D-595): the bar is not drawn again on every
-    /// frame of the fade, which made the hover of the dashboard stutter.
+    /// The group in the light, and the veil over the divisions of every other group (Spotlight).
     private string? _spot;
-    private bool _lit;
-    private readonly DrawingGroup _others = new();
+    private readonly SolidColorBrush _veil = Spotlight.Veil();
 
     /// The divisions of one group stay and the others fade to Shaded over the hover of the window;
     /// null brings them all back. The column of decks lights a deck so (D-595).
     public void Spot(string? group, bool animate = true)
     {
-        _lit = group is not null;
         if (group is not null && group != _spot)
         {
-            // Another group in the light: the layers are cut anew, once.
+            // Another group in the light: the veil is cut anew, once.
             _spot = group;
             InvalidateVisual();
         }
 
-        var to = _lit ? Shaded : 1;
-        if (animate && Motion.IsOn)
-        {
-            _others.BeginAnimation(DrawingGroup.OpacityProperty, Motion.To(to, Motion.Hover, Motion.Standard));
-            return;
-        }
-
-        _others.BeginAnimation(DrawingGroup.OpacityProperty, null);
-        _others.Opacity = to;
+        Spotlight.Fade(_veil, veiled: group is not null, animate);
     }
 
     public FlatBar()
@@ -151,7 +136,6 @@ sealed class FlatBar : PixelElement
         var units = _divisions.Sum(division => division.Width);
         var room = Math.Max(0, length - (Gap * (_divisions.Count - 1)));
         var from = 0.0;
-        var others = _others.Open();
         for (var at = 0; at < _divisions.Count; at++)
         {
             var division = _divisions[at];
@@ -159,13 +143,14 @@ sealed class FlatBar : PixelElement
             var box = across ? new Rect(from, 0, size, thickness) : new Rect(0, from, thickness, size);
             var snapped = Snap(grid, box);
             _boxes.Add(snapped);
-            var other = _spot is not null && (division.Tag as BarBlock)?.Group != _spot;
-            FillOnPixels(other ? others : drawingContext, _brushes[at], snapped);
+            FillOnPixels(drawingContext, _brushes[at], snapped);
+            if (_spot is not null && (division.Tag as BarBlock)?.Group != _spot)
+            {
+                FillOnPixels(drawingContext, _veil, snapped);
+            }
+
             from += size + Gap;
         }
-
-        others.Close();
-        drawingContext.DrawDrawing(_others);
     }
 
     private static Brush BrushOf(FlatDivision division)

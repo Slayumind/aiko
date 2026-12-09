@@ -206,12 +206,8 @@ sealed class ColumnDrag
         Follow(Mouse.GetPosition(_host));
     }
 
-    /// A panel of rows inside a column that stands for one group, as the rows of a deck on the Plan
-    /// that the column of decks lights together (D-595): its rows count as rows of the column.
-    public static readonly object GroupTag = new();
-
     /// The elements of a panel that are on screen, with their places in the panel; the rows of a
-    /// group are taken one by one.
+    /// deck that the column of decks lights together (VeiledGroup, D-595) are taken one by one.
     private static List<Item> Items(Panel panel)
     {
         var rows = new List<Item>();
@@ -222,9 +218,9 @@ sealed class ColumnDrag
         {
             foreach (var child in children.OfType<FrameworkElement>().Where(child => child.Visibility == Visibility.Visible))
             {
-                if (child is Panel { Tag: var tag } group && ReferenceEquals(tag, GroupTag))
+                if (child is VeiledGroup group)
                 {
-                    Add(group.Children);
+                    Add(group.Rows.Children);
                     continue;
                 }
 
