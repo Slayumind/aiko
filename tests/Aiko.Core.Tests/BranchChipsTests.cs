@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Aiko.Core.Series;
 using Aiko.Core.Terminal;
+using static Aiko.Core.Tests.TestLanguage;
 
 namespace Aiko.Core.Tests;
 
@@ -97,18 +98,5 @@ public class BranchChipsTests
             Assert.Equal(expected.Count, shares.Count);
             Assert.All(expected.Zip(shares), pair => Assert.Equal(pair.First, pair.Second, 3));
         }
-    }
-
-    /// The language is one value for the whole process, so these tests run one at a time.
-    private static IDisposable Speak(StringLanguage language)
-    {
-        var before = Strings.Language;
-        Strings.Language = language;
-        return new Restore(() => Strings.Language = before);
-    }
-
-    private sealed class Restore(Action undo) : IDisposable
-    {
-        public void Dispose() => undo();
     }
 }

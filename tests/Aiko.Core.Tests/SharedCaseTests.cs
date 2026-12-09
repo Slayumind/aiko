@@ -7,6 +7,7 @@ namespace Aiko.Core.Tests;
 
 /// The rules that live in spec/cases, run against the Windows core. The Swift core runs the same
 /// files, so a row added here is a row both cores have to answer.
+[Collection(StringsCollection.Name)]
 public class SharedCaseTests
 {
     // ---- the file one environment reports into ----
@@ -856,31 +857,23 @@ public class SharedCaseTests
     public void Every_tab_says_its_limit_the_same_way()
     {
         var now = new DateTimeOffset(2026, 10, 13, 12, 0, 0, TimeSpan.Zero);
-        var language = Aiko.Core.Strings.Language;
-        try
+        foreach (var row in SpecCases.Json("limit-badge").GetProperty("labels").EnumerateArray())
         {
-            foreach (var row in SpecCases.Json("limit-badge").GetProperty("labels").EnumerateArray())
-            {
-                Aiko.Core.Strings.Language = row.GetProperty("language").GetString() == "ru" ? StringLanguage.Russian : StringLanguage.English;
-                var snapshot = new LimitSnapshot(
-                    "claude",
-                    LimitSource.StatusLine,
-                    now,
-                    [.. row.GetProperty("windows").EnumerateArray().Select(window => new LimitWindow(
-                        Enum.Parse<LimitKind>(window.GetProperty("kind").GetString()!, ignoreCase: true),
-                        window.GetProperty("percent").GetInt32(),
-                        now.AddSeconds(window.GetProperty("resetsInSeconds").GetInt32())))]);
-                var form = Enum.Parse<TitleTabForm>(row.GetProperty("form").GetString()!);
-                var label = row.GetProperty("label");
+            using var speaking = TestLanguage.Speak(row.GetProperty("language").GetString() == "ru" ? StringLanguage.Russian : StringLanguage.English);
+            var snapshot = new LimitSnapshot(
+                "claude",
+                LimitSource.StatusLine,
+                now,
+                [.. row.GetProperty("windows").EnumerateArray().Select(window => new LimitWindow(
+                    Enum.Parse<LimitKind>(window.GetProperty("kind").GetString()!, ignoreCase: true),
+                    window.GetProperty("percent").GetInt32(),
+                    now.AddSeconds(window.GetProperty("resetsInSeconds").GetInt32())))]);
+            var form = Enum.Parse<TitleTabForm>(row.GetProperty("form").GetString()!);
+            var label = row.GetProperty("label");
 
-                Assert.True(
-                    (label.ValueKind == JsonValueKind.Null ? null : label.GetString()) == LimitBadge.For(snapshot, now)?.Label(form, now, TimeZoneInfo.Utc),
-                    row.GetProperty("name").GetString());
-            }
-        }
-        finally
-        {
-            Aiko.Core.Strings.Language = language;
+            Assert.True(
+                (label.ValueKind == JsonValueKind.Null ? null : label.GetString()) == LimitBadge.For(snapshot, now)?.Label(form, now, TimeZoneInfo.Utc),
+                row.GetProperty("name").GetString());
         }
     }
 
