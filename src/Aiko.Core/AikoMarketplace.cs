@@ -29,6 +29,10 @@ public static class AikoMarketplace
     public static string? OfficeCommand(PlatformConventions platform, string bridgeExePath, AikoFolders folders) =>
         PluginCommand(platform, bridgeExePath, folders, Office.OfficePlugin.Name);
 
+    /// The same command for the rules plugin, which every environment gets (D-606).
+    public static string? RulesCommand(PlatformConventions platform, string bridgeExePath, AikoFolders folders) =>
+        PluginCommand(platform, bridgeExePath, folders, RulesPlugin.Name);
+
     private static string? PluginCommand(PlatformConventions platform, string bridgeExePath, AikoFolders folders, string plugin)
     {
         // A system without such a variable never needs the installed folder: the command spells
@@ -54,7 +58,7 @@ public static class AikoMarketplace
 
     /// The persona and the Office from the bridge, and the skills plugin from a folder inside the
     /// marketplace.
-    public static string Json(string personaCommand, SkillPlugin? skills = null, string? officeCommand = null)
+    public static string Json(string personaCommand, SkillPlugin? skills = null, string? officeCommand = null, string? rulesCommand = null)
     {
         var plugins = new JsonArray(
             new JsonObject
@@ -71,6 +75,16 @@ public static class AikoMarketplace
                 ["name"] = Office.OfficePlugin.Name,
                 ["description"] = "The Office of the environment as tools for the agent.",
                 ["source"] = new JsonObject { ["source"] = "command", ["command"] = officeCommand },
+            });
+        }
+
+        if (rulesCommand is not null)
+        {
+            plugins.Add(new JsonObject
+            {
+                ["name"] = RulesPlugin.Name,
+                ["description"] = "The working agreement and a question before commands that cannot be undone.",
+                ["source"] = new JsonObject { ["source"] = "command", ["command"] = rulesCommand },
             });
         }
 

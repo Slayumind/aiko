@@ -613,6 +613,21 @@ public class OfficeServerTests
         Assert.Equal(1, OfficeSessions.Of(reply.Book.Office, Session)!.Card);
     }
 
+    /// The daily norm warns and never refuses (D-606): the card comes into a full Today, and the
+    /// answer asks the agent to tell the owner.
+    [Fact]
+    public void A_session_takes_a_card_into_a_full_Today_with_a_warning()
+    {
+        var office = OfficeCards.Move(Sample(), 1, Horizon.Today, Now).Office with { DailyNorm = 1 };
+
+        var reply = Call("office_session_link", """{"ref":"AIKO-2"}""", office);
+
+        Assert.False(IsError(reply));
+        Assert.Equal(Horizon.Today, reply.Book.Office.FindCard(2)!.When);
+        Assert.True(Text(reply).Contains("AIKO-2 came into a full Today.", StringComparison.Ordinal), Text(reply));
+        Assert.Contains("Tell the owner in one line.", Text(reply));
+    }
+
     [Fact]
     public void Next_skips_the_card_of_another_session_and_says_when_all_are_done()
     {

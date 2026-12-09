@@ -113,9 +113,9 @@ public class CommandGuardCaseTests
     }
 
     [Fact]
-    public void The_persona_plugin_waits_for_the_guard_and_blocks_on_its_failure()
+    public void The_rules_plugin_waits_for_the_guard_and_blocks_on_its_failure()
     {
-        var hooks = JsonDocument.Parse(PersonaPlugin.Files(Temperament.Normal, "C:/aiko/bridge.exe")["hooks/hooks.json"]).RootElement;
+        var hooks = JsonDocument.Parse(RulesPlugin.Files("C:/aiko/bridge.exe")["hooks/hooks.json"]).RootElement;
         var guard = hooks.GetProperty("hooks").GetProperty("PreToolUse")[0];
         Assert.Equal("Bash|PowerShell", guard.GetProperty("matcher").GetString());
         var hook = guard.GetProperty("hooks")[0];

@@ -229,8 +229,6 @@ public static class OfficeWords
         OfficeRefusal.Shipped => "Refused: this release is shipped or this goal reached. It takes no changes.",
         OfficeRefusal.BlockLoop => "Refused: a blocker that blocks other cards keeps its type.",
         OfficeRefusal.Edge => "Refused: the card is at the end of the row, or done. Mark it done with office_move when: done, or move a done card back by its name.",
-        OfficeRefusal.TodayFull =>
-            $"Today is full: {what}. Ask the owner whether to take one more card today. If he says yes, call again with overNorm: true.",
         OfficeRefusal.TakenBySession => $"Refused: another session works on {what ?? "this card"} now. Take another card.",
         OfficeRefusal.BadCode => "Refused: a deck code is 2 to 6 Latin letters or digits, a letter first.",
         OfficeRefusal.CodeTaken => "Refused: this deck code is taken.",
