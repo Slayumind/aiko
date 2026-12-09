@@ -4,8 +4,10 @@ using Aiko.Core;
 using Aiko.Core.Office;
 
 // Claude Code runs this on every status line update and waits for its output, so two rules hold
-// above everything else: be quick, and never fail. Whatever goes wrong, the exit code is 0 and
-// the user's own status line still gets printed.
+// above everything else: be quick, and never fail. Whatever goes wrong in the status line and the
+// hooks that only watch, the exit code is 0 and the user's own status line still gets printed.
+// Two jobs fail on purpose: the guard exits with 2, so a command it could not check does not run,
+// and the building of a plugin exits with 1, so Claude Code keeps the version it has.
 // Claude Code runs "Aiko.Bridge.exe plugin aiko-persona" to get the persona plugin (D-201). It
 // sends nothing on stdin, so this is decided before any input is read: waiting for input that
 // never comes would hang the install. Unlike the status line, a failure here must show as one.
@@ -46,9 +48,7 @@ try
 
     // Without the variable Claude Code works in ~\.claude, so the bridge does too. Naming that case
     // anything else made the app look for a file that was never written.
-    var configDirectory = ClaudeConfigFolder.Resolve(
-        Environment.GetEnvironmentVariable(ClaudeConfigFolder.VariableName),
-        Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+    var configDirectory = ConfigDirectory();
 
     switch (job)
     {
@@ -128,7 +128,7 @@ static Aiko.Core.Guard.GuardVerdict? AllowedForSession(string? session, Aiko.Cor
     }
 
     var path = Path.Combine(ThisComputer.Folders.PermissionsFolder, file);
-    return Aiko.Core.Guard.GuardHook.Allowed(risk, Aiko.Core.Guard.GuardAllowance.FromJson(File.Exists(path) ? ReadShared(path) : null));
+    return Aiko.Core.Guard.GuardHook.Allowed(risk, Aiko.Core.Guard.GuardAllowance.FromJson(ReadShared(path)));
 }
 
 /// Writes the question in its own file, waits for the answer of the window and takes both files away.
@@ -143,7 +143,7 @@ static Aiko.Core.Guard.GuardVerdict AskWindow(string session, Aiko.Core.Guard.Gu
     {
         while (true)
         {
-            var answer = File.Exists(answerPath) ? Aiko.Core.Guard.GuardAnswer.FromJson(ReadShared(answerPath)) : null;
+            var answer = Aiko.Core.Guard.GuardAnswer.FromJson(ReadShared(answerPath));
             if (Aiko.Core.Guard.GuardHook.Answered(ask, answer, DateTimeOffset.Now.ToUnixTimeMilliseconds()) is { } verdict)
             {
                 return verdict;
@@ -159,11 +159,13 @@ static Aiko.Core.Guard.GuardVerdict AskWindow(string session, Aiko.Core.Guard.Gu
     }
 }
 
+/// The text of a file another process may write at the same time; null when it is not there or
+/// cannot be read now. The one reader of the bridge.
 static string? ReadShared(string path)
 {
     try
     {
-        return File.ReadAllText(path);
+        return File.Exists(path) ? File.ReadAllText(path) : null;
     }
     catch (IOException)
     {
@@ -566,9 +568,7 @@ static int BuildPersonaPlugin()
 {
     try
     {
-        var configDirectory = ClaudeConfigFolder.Resolve(
-            Environment.GetEnvironmentVariable("CLAUDE_CONFIG_DIR"),
-            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+        var configDirectory = ConfigDirectory();
         var bridge = Environment.ProcessPath ?? throw new InvalidOperationException("the bridge does not know its own path");
 
         var persona = PersonaSettings.FromJson(ReadIfThere(ThisComputer.Folders.PersonaFile));
@@ -635,6 +635,10 @@ static void ClearOldPluginFolders(string environmentFolder, string currentHash)
     }
 }
 
+
+/// The text of a file of Aiko, or "" when there is none. A file that is there and cannot be read
+/// throws: the memory and the settings must never be taken for empty and written over. ReadShared
+/// is for files of a question that another process writes at the same time.
 static string ReadIfThere(string path) => File.Exists(path) ? File.ReadAllText(path) : "";
 
 static void WriteOutput(string text)

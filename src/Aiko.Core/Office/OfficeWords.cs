@@ -110,7 +110,7 @@ public static class OfficeWords
 
         if (card.Blocks.Count > 0)
         {
-            text.Line().Line("Blocks: " + string.Join(", ", card.Blocks.Select(n => office.FindCard(n) is { } c ? OfficeRefs.Of(c) : "#" + n)));
+            text.Line().Line("Blocks: " + BlockedRefs(office, card));
         }
 
         if (card.Comments.Count > 0)
@@ -157,7 +157,7 @@ public static class OfficeWords
             text.Line().Line($"Criteria ({release.Criteria.Count(c => c.Done)} of {release.Criteria.Count} ticked):");
             foreach (var criterion in release.Criteria)
             {
-                text.Line($"  {criterion.Id}. [{(criterion.Done ? "x" : " ")}] {criterion.Text}");
+                text.Line($"  {criterion.Id}. {Series.StateSigns.InRow(Series.StateSigns.OfWork(criterion.Done, blocked: false))} {criterion.Text}");
                 if (criterion.Now is { } now)
                 {
                     text.Line("     now: " + now);
@@ -240,7 +240,11 @@ public static class OfficeWords
     public static string BlocksText(OfficeData office, OfficeCard blocker) =>
         blocker.Blocks.Count == 0
             ? $"{OfficeRefs.Of(blocker)} blocks no card now."
-            : $"{OfficeRefs.Of(blocker)} blocks {string.Join(", ", blocker.Blocks.Select(n => office.FindCard(n) is { } c ? OfficeRefs.Of(c) : "#" + n))} now.";
+            : $"{OfficeRefs.Of(blocker)} blocks {BlockedRefs(office, blocker)} now.";
+
+    /// The refs of the cards a blocker holds: «AIKO-12, #40» for a card that is gone.
+    private static string BlockedRefs(OfficeData office, OfficeCard blocker) =>
+        string.Join(", ", blocker.Blocks.Select(n => office.FindCard(n) is { } c ? OfficeRefs.Of(c) : "#" + n));
 
     /// The answer to a block or an unblock. A block makes the card a blocker, and an unblock leaves
     /// it one, so the agent is told when the type changed and that it stays.
@@ -267,7 +271,7 @@ public static class OfficeWords
     {
         foreach (var item in Checklist.Items(card.Description).Where(i => !onlyOpen || !i.Done))
         {
-            text.Line($"  {item.Index + 1}. [{(item.Done ? "x" : " ")}] {item.Text}");
+            text.Line($"  {item.Index + 1}. {Series.StateSigns.InRow(Series.StateSigns.OfWork(item.Done, blocked: false))} {item.Text}");
         }
     }
 }
