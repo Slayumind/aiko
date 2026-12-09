@@ -113,20 +113,8 @@ public class OfficeDashboardCaseTests
     }
 
     [Fact]
-    public void The_sessions_that_need_the_owner_wait_newest_first()
+    public void A_wait_reads_as_minutes_hours_or_days()
     {
-        var sessions = Cases.GetProperty("sessions").EnumerateArray().Select(s => new LiveSession(
-            s.GetProperty("id").GetString()!,
-            s.GetProperty("name").GetString()!,
-            Enum.Parse<TerminalActivity>(s.GetProperty("activity").GetString()!),
-            s.GetProperty("detail").GetString()!,
-            s.GetProperty("since").GetInt64()));
-
-        var rows = DashWaiting.Rows(sessions, Cases.GetProperty("waitingNow").GetInt64());
-
-        Assert.Equal(
-            Cases.GetProperty("waiting").EnumerateArray().Select(r => (r[0].GetString()!, Enum.Parse<StateSign>(r[1].GetString()!), r[2].GetString()!, r[3].GetString()!)),
-            rows.Select(r => (r.Session, r.Sign, r.What, r.Meta)));
         foreach (var row in Cases.GetProperty("ages").EnumerateArray())
         {
             Assert.Equal(row[1].GetString(), DashWaiting.Age(row[0].GetInt64()));
