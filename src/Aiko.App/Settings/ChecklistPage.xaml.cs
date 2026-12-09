@@ -591,17 +591,30 @@ public partial class ChecklistPage : UserControl
 
         foreach (var folder in _projectFolders.ToList())
         {
-            var remove = new Button { Style = (Style)FindResource("QuietButton"), Content = Strings.Remove, Height = 26 };
-            remove.Click += (_, _) =>
-            {
-                _projectFolders.Remove(folder);
-                Refresh();
-            };
-
             var row = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
-            DockPanel.SetDock(remove, Dock.Right);
-            row.Children.Add(remove);
-            row.Children.Add(new TextBlock { Text = folder, Style = (Style)FindResource("RowNote"), VerticalAlignment = VerticalAlignment.Center });
+
+            // The Office folder is bound for good, as on the page of the environment (D-496): it
+            // carries the chip «Офис» and no way to take it out.
+            FrameworkElement end;
+            if (Aiko.Core.Office.OfficeFolders.IsOffice(_existing, folder))
+            {
+                end = OfficeLook.Chip(Strings.Office);
+                end.VerticalAlignment = VerticalAlignment.Center;
+            }
+            else
+            {
+                var remove = new Button { Style = (Style)FindResource("QuietButton"), Content = Strings.Remove, Height = 26 };
+                remove.Click += (_, _) =>
+                {
+                    _projectFolders.Remove(folder);
+                    Refresh();
+                };
+                end = remove;
+            }
+
+            DockPanel.SetDock(end, Dock.Right);
+            row.Children.Add(end);
+            row.Children.Add(new TextBlock { Text = PageLines.ShortPath(folder), Style = (Style)FindResource("RowNote"), VerticalAlignment = VerticalAlignment.Center });
             BoundList.Children.Add(row);
         }
 
@@ -631,7 +644,7 @@ public partial class ChecklistPage : UserControl
     {
         var bridge = BridgePath.Current();
         LinePreview.Text = bridge is null ? Strings.WizardBridgeNotFound : ClaudeSettingsFile.LineFor(bridge);
-        FilesToChange.ItemsSource = ConfigFolders().Select(ClaudeSettingsFile.PathIn).ToList();
+        FilesToChange.ItemsSource = ConfigFolders().Select(ClaudeSettingsFile.PathIn).Select(PageLines.ShortPath).ToList();
     }
 
     private void OnAccessAdd(object sender, RoutedEventArgs e)
