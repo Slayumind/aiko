@@ -112,8 +112,10 @@ public enum InputAction
     OpenPrivacy,
 
     /// The question of the guard before a command that cannot be undone (D-594): let it run once,
-    /// or refuse. Only the keys line of that question offers them.
+    /// let its kind run for the rest of the session (D-598), or refuse. Only the keys line of that
+    /// question offers them.
     AllowOnce,
+    AllowSession,
     Refuse,
 }
 
@@ -180,6 +182,7 @@ public static partial class InputMap
         InputAction.ResetId => "I",
         InputAction.OpenPrivacy => "P",
         InputAction.AllowOnce => "Y",
+        InputAction.AllowSession => Mod + "+Y",
         InputAction.Refuse => "N",
         _ => throw new ArgumentOutOfRangeException(nameof(action)),
     };

@@ -35,6 +35,7 @@ public enum SessionKeyAction
     /// The question of the guard (D-594): Y lets the command run once, N refuses it, Esc gives the
     /// keys back to the terminal and the question stays.
     AllowOnce,
+    AllowSession,
     Refuse,
     Later,
 }
@@ -77,6 +78,7 @@ public static class SessionKeys
         ListMode.Guarding =>
         [
             new(SessionKeyAction.AllowOnce, new KeyPair(InputMap.Key(InputAction.AllowOnce), Strings.KeysAllowOnce)),
+            new(SessionKeyAction.AllowSession, new KeyPair(InputMap.Key(InputAction.AllowSession), Strings.KeysAllowSession)),
             new(SessionKeyAction.Refuse, new KeyPair(InputMap.Key(InputAction.Refuse), Strings.KeysRefuse, KeyTone.Danger)),
             new(SessionKeyAction.Later, new KeyPair(InputMap.Key(InputAction.Back), Strings.KeysLater)),
         ],

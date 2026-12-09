@@ -21,6 +21,9 @@ sealed class GuardAsks : IDisposable
     {
         _dispatcher = dispatcher;
         _watcher = new JsonFolderWatcher(ThisComputer.Folders.PermissionsFolder);
+
+        // A window that starts has new sessions: what was allowed for the old ones asks again (D-598).
+        ForgetAllowances();
         foreach (var (name, text) in _watcher.AtStart)
         {
             Take(name, text);
@@ -49,9 +52,10 @@ sealed class GuardAsks : IDisposable
     /// The question a session waits on, or null.
     public GuardAsk? Of(string session) => _asks.GetValueOrDefault(session);
 
-    /// The owner's answer: the hook reads it and lets the command run once, or refuses it. The
-    /// question stays shown until the hook takes its file away.
-    public void Answer(string session, bool allow)
+    /// The owner's answer: the hook reads it and lets the command run once, or refuses it. For the
+    /// session (Ctrl+Y, D-598) the kind of the command is written for the session first, so the
+    /// next command of that kind runs without a question.
+    public void Answer(string session, bool allow, bool forSession = false)
     {
         if (_asks.GetValueOrDefault(session) is not { } ask || GuardAsk.AnswerFile(session) is not { } file)
         {
@@ -60,13 +64,54 @@ sealed class GuardAsks : IDisposable
 
         try
         {
-            AtomicFile.Replace(Path.Combine(_watcher.Folder, file), new GuardAnswer(ask.Id, allow, DateTimeOffset.Now.ToUnixTimeMilliseconds()).ToJson());
+            if (allow && forSession && GuardAsk.AllowFile(session) is { } allowFile)
+            {
+                var path = Path.Combine(_watcher.Folder, allowFile);
+                var allowed = GuardAllowance.FromJson(File.Exists(path) ? JsonFolderWatcher.ReadText(path) : null);
+                AtomicFile.Replace(path, allowed.With(ask.Kind).ToJson());
+            }
+
+            AtomicFile.Replace(Path.Combine(_watcher.Folder, file), new GuardAnswer(ask.Id, allow, DateTimeOffset.Now.ToUnixTimeMilliseconds(), allow && forSession).ToJson());
             _asks.Remove(session);
             Changed?.Invoke();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             // The question stays: the owner can answer again, and without an answer it expires.
+        }
+    }
+
+    /// A session closed: what was allowed for it goes with it (D-598).
+    public void Forget(string session)
+    {
+        if (GuardAsk.AllowFile(session) is { } file)
+        {
+            Delete(Path.Combine(_watcher.Folder, file));
+        }
+    }
+
+    private void ForgetAllowances()
+    {
+        if (!Directory.Exists(_watcher.Folder))
+        {
+            return;
+        }
+
+        foreach (var file in Directory.GetFiles(_watcher.Folder, "*.allow.json"))
+        {
+            Delete(file);
+        }
+    }
+
+    private static void Delete(string path)
+    {
+        try
+        {
+            File.Delete(path);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // A file that stays allows only for a session id that is not given again.
         }
     }
 

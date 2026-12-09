@@ -45,6 +45,7 @@ public class CommandGuardCaseTests
     {
         var risk = new GuardRisk(GuardKind.Push, "git push");
         Assert.Contains("\"permissionDecision\":\"allow\"", GuardHook.Output(GuardVerdict.Allowed, risk));
+        Assert.Contains("\"permissionDecision\":\"allow\"", GuardHook.Output(GuardVerdict.AllowedForSession, risk));
         Assert.Contains("\"permissionDecision\":\"deny\"", GuardHook.Output(GuardVerdict.Refused, risk));
         Assert.Contains("\"permissionDecision\":\"deny\"", GuardHook.Output(GuardVerdict.Expired, risk));
         Assert.Contains("\"permissionDecision\":\"ask\"", GuardHook.Output(GuardVerdict.AskClaude, risk));
@@ -60,6 +61,31 @@ public class CommandGuardCaseTests
         Assert.Equal(GuardVerdict.Allowed, GuardHook.Answered(ask, new GuardAnswer("a1", true, 2_000), 2_000));
         Assert.Equal(GuardVerdict.Refused, GuardHook.Answered(ask, new GuardAnswer("a1", false, 2_000), 2_000));
         Assert.Equal(GuardVerdict.Expired, GuardHook.Answered(ask, null, 1_000 + (long)TimeSpan.FromMinutes(30).TotalMilliseconds));
+    }
+
+    [Fact]
+    public void Ctrl_Y_allows_the_kind_for_the_session_and_only_that_kind()
+    {
+        var ask = new GuardAsk("a1", GuardKind.Push, "git push", "C:/work", 1_000);
+        Assert.Equal(GuardVerdict.AllowedForSession, GuardHook.Answered(ask, new GuardAnswer("a1", true, 2_000, ForSession: true), 2_000));
+        Assert.Equal(GuardVerdict.Refused, GuardHook.Answered(ask, new GuardAnswer("a1", false, 2_000, ForSession: true), 2_000));
+
+        var allowed = GuardAllowance.None.With(GuardKind.Push);
+        Assert.Equal(GuardVerdict.AllowedForSession, GuardHook.Allowed(new GuardRisk(GuardKind.Push, "git push origin main"), allowed));
+        Assert.Null(GuardHook.Allowed(new GuardRisk(GuardKind.RemoveOutside, "rm -f C:/x"), allowed));
+        Assert.Null(GuardHook.Allowed(new GuardRisk(GuardKind.Push, "git push"), GuardAllowance.None));
+    }
+
+    [Fact]
+    public void An_allowance_survives_its_file_and_a_broken_one_allows_nothing()
+    {
+        var allowed = GuardAllowance.None.With(GuardKind.Push).With(GuardKind.RemoveTree);
+        Assert.True(GuardAllowance.FromJson(allowed.ToJson()).Kinds.SetEquals(allowed.Kinds));
+        Assert.Empty(GuardAllowance.FromJson("not json").Kinds);
+        Assert.Empty(GuardAllowance.FromJson(null).Kinds);
+        Assert.Equal([GuardKind.Push], GuardAllowance.FromJson("{\"kinds\":[\"Push\",\"Nonsense\"]}").Kinds);
+        var answer = new GuardAnswer("a1", true, 43, ForSession: true);
+        Assert.Equal(answer, GuardAnswer.FromJson(answer.ToJson()));
     }
 
     [Fact]

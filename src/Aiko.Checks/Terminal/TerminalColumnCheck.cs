@@ -86,7 +86,7 @@ static class TerminalColumnCheck
             // with the terminal in focus after the window came to the front (D-594).
             var (guarded, guardedWindow) = Open(null);
             await Task.Delay(400);
-            var answers = new List<bool>();
+            var answers = new List<GuardReply>();
             var backs = 0;
             guarded.GuardAnswered += answers.Add;
             guarded.KeysBackAsked += () => backs++;
@@ -94,12 +94,16 @@ static class TerminalColumnCheck
             guarded.ShowGuardForSnapshot(ask, "Aiko");
             await Task.Delay(300);
             Keyboard.ClearFocus();
-            bool Press(Key key) => guarded.GuardKey(key);
-            Check("the first Y answers the guard with the keyboard nowhere", Press(Key.Y) && answers is [true]);
+            bool Press(Key key, bool control = false) => guarded.GuardKey(key, control);
+            Check("the first Y answers the guard with the keyboard nowhere", Press(Key.Y) && answers is [GuardReply.Once]);
             Check("a second Y goes on to the terminal", !Press(Key.Y) && answers.Count == 1);
             guarded.ShowGuardForSnapshot(ask with { Id = "g2" }, "Aiko");
             Check("Esc gives the keys back to the terminal", Press(Key.Escape) && backs == 1);
             Check("after Esc a Y is the terminal's", !Press(Key.Y) && answers.Count == 1);
+            guarded.ShowGuardForSnapshot(ask with { Id = "g3" }, "Aiko");
+            Check("Ctrl+Y allows the kind for the session", Press(Key.Y, control: true) && answers is [GuardReply.Once, GuardReply.Session]);
+            guarded.ShowGuardForSnapshot(ask with { Id = "g4" }, "Aiko");
+            Check("N refuses", Press(Key.N) && answers is [_, _, GuardReply.Refuse]);
             guardedWindow.Close();
 
             File.WriteAllLines(reportPath, report);

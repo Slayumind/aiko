@@ -1042,6 +1042,7 @@ public static class Strings
             ["KeysNewAgent"] = ("new agent", "новый агент"),
             ["KeysWhole"] = ("open whole", "целиком"),
             ["OfficeChangeRelease"] = ("change", "сменить"),
+            ["KeysAllowSession"] = ("allow in this session", "разрешить в этой сессии"),
         };
 
     public static string Get(string key) =>
@@ -4073,4 +4074,7 @@ public static class Strings
 
     /// change
     public static string OfficeChangeRelease => Get("OfficeChangeRelease");
+
+    /// allow in this session
+    public static string KeysAllowSession => Get("KeysAllowSession");
 }

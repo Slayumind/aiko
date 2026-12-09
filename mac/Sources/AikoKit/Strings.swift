@@ -1049,6 +1049,7 @@ public enum Strings {
         "KeysNewAgent": ("new agent", "новый агент"),
         "KeysWhole": ("open whole", "целиком"),
         "OfficeChangeRelease": ("change", "сменить"),
+        "KeysAllowSession": ("allow in this session", "разрешить в этой сессии"),
     ]
 
     /// Uicons by Flaticon
@@ -4077,4 +4078,7 @@ public enum Strings {
 
     /// change
     public static var officeChangeRelease: String { Strings.get("OfficeChangeRelease") }
+
+    /// allow in this session
+    public static var keysAllowSession: String { Strings.get("KeysAllowSession") }
 }

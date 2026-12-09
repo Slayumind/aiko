@@ -79,7 +79,7 @@ static class TerminalTabCheck
             // stays the program's.
             var asked = new List<System.Windows.Input.Key>();
             var holds = true;
-            keys.QuestionKey = key =>
+            keys.QuestionKey = (key, _) =>
             {
                 asked.Add(key);
                 return holds && key == System.Windows.Input.Key.Y;
@@ -89,8 +89,14 @@ static class TerminalTabCheck
             Check("Y put into the window of the terminal reaches the question first", asked is [System.Windows.Input.Key.Y]);
             holds = false;
             PostMessage(child, KeyDown, LetterY, IntPtr.Zero);
-            await Task.Delay(500);
-            Check("with no question Y is offered and stays the program's", asked.Count == 2);
+
+            // A busy machine takes the message later: wait for it up to two seconds.
+            for (var waited = 0; waited < 2000 && asked.Count < 2; waited += 100)
+            {
+                await Task.Delay(100);
+            }
+
+            Check($"with no question Y is offered and stays the program's ({string.Join(",", asked)})", asked.Count == 2);
 
             terminal.Close();
             window.Close();

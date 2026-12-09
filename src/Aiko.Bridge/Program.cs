@@ -101,7 +101,7 @@ static int GuardCommand(string input)
 
         var session = Environment.GetEnvironmentVariable(Aiko.Core.Terminal.TerminalEvent.SessionVariable);
         var verdict = Aiko.Core.Guard.GuardAsk.AskFile(session) is { } askFile && Aiko.Core.Guard.GuardAsk.AnswerFile(session) is { } answerFile
-            ? AskWindow(Path.Combine(ThisComputer.Folders.PermissionsFolder, askFile), Path.Combine(ThisComputer.Folders.PermissionsFolder, answerFile), risk, folder)
+            ? AllowedForSession(session, risk) ?? AskWindow(Path.Combine(ThisComputer.Folders.PermissionsFolder, askFile), Path.Combine(ThisComputer.Folders.PermissionsFolder, answerFile), risk, folder)
             : Aiko.Core.Guard.GuardVerdict.AskClaude;
         WriteOutput(Aiko.Core.Guard.GuardHook.Output(verdict, risk) + "\n");
         return 0;
@@ -111,6 +111,19 @@ static int GuardCommand(string input)
         Console.Error.WriteLine(Aiko.Core.Guard.GuardHook.FailedReason);
         return 2;
     }
+}
+
+/// A kind the owner allowed for this session runs without a question (D-598). The window writes
+/// the file; the hook only reads it.
+static Aiko.Core.Guard.GuardVerdict? AllowedForSession(string? session, Aiko.Core.Guard.GuardRisk risk)
+{
+    if (Aiko.Core.Guard.GuardAsk.AllowFile(session) is not { } file)
+    {
+        return null;
+    }
+
+    var path = Path.Combine(ThisComputer.Folders.PermissionsFolder, file);
+    return Aiko.Core.Guard.GuardHook.Allowed(risk, Aiko.Core.Guard.GuardAllowance.FromJson(File.Exists(path) ? ReadShared(path) : null));
 }
 
 /// Writes the question, waits for the answer of the window and takes both files away.

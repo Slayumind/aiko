@@ -1517,6 +1517,11 @@
           "Normal"
         ],
         [
+          "AllowSession",
+          "Y",
+          "Normal"
+        ],
+        [
           "Refuse",
           "N",
           "Danger"
