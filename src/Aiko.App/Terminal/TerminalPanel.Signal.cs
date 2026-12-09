@@ -84,17 +84,10 @@ sealed partial class TerminalPanel
             progress = Widgets.Text(" · " + string.Format(CultureInfo.CurrentCulture, Strings.OfficeOf, line.Done, line.All), "TextSmall", "QuietText", FontWeights.Normal);
         }
 
-        // The cross turns Ink under the mouse with the fade of every hover.
-        var ink = new System.Windows.Media.SolidColorBrush(Tokens.Colour("QuietTextColor"));
-        var cross = Glyph.Draw("cross", GlyphSize.Small, ink);
-        var unlink = new Border { Child = cross, Background = System.Windows.Media.Brushes.Transparent, Padding = new Thickness(8, 0, 0, 0), Cursor = Cursors.Hand, ToolTip = Strings.OfficeUnlinkTip, VerticalAlignment = VerticalAlignment.Center };
-        unlink.MouseEnter += (_, _) => ink.BeginAnimation(System.Windows.Media.SolidColorBrush.ColorProperty, Motion.To(Tokens.Colour("InkColor"), Motion.Or0(Motion.Hover)));
-        unlink.MouseLeave += (_, _) => ink.BeginAnimation(System.Windows.Media.SolidColorBrush.ColorProperty, Motion.To(Tokens.Colour("QuietTextColor"), Motion.Or0(Motion.Hover)));
-        unlink.MouseLeftButtonUp += (_, e) =>
-        {
-            e.Handled = true;
-            OfficeLineUnlinked?.Invoke();
-        };
+        // The one icon button of a row: its square, its focus and the hover of every icon.
+        var unlink = Widgets.IconAction("cross", Strings.OfficeUnlinkTip, () => OfficeLineUnlinked?.Invoke(), ActionSize.Row, tone: "QuietText");
+        unlink.Margin = new Thickness(8, 0, 0, 0);
+        unlink.VerticalAlignment = VerticalAlignment.Center;
         DockPanel.SetDock(unlink, Dock.Right);
         label.Children.Add(unlink);
         if (progress is not null)

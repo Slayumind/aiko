@@ -222,11 +222,4 @@ sealed class DashPanel(PlanLook look, IReadOnlyList<DashOffice> offices, Action<
 
     private static OfficeCard? FindCard(DashOffice office, int number) =>
         office.Office.FindCard(number) ?? office.Archive.Cards.FirstOrDefault(card => card.Number == number);
-
-    private static void Brighten(UIElement over, TextBlock text)
-    {
-        var ink = new SolidColorBrush(((SolidColorBrush)Tokens.Brush("Muted")).Color);
-        text.Foreground = ink;
-        Widgets.FadeOnHover(over, ink, "Muted", "Ink");
-    }
 }

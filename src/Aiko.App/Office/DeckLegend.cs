@@ -73,8 +73,7 @@ sealed class DeckLegend
     /// «Колод пока нет…» and the pair «N новая колода», in the inset of the rows.
     private static StackPanel FirstDeck(KeyAction pair)
     {
-        var words = Text(Aiko.Core.Strings.DeckColumnEmpty, "TextSmall", "Muted", FontWeights.Normal);
-        words.TextWrapping = TextWrapping.Wrap;
+        var words = OfficeParts.Empty(Aiko.Core.Strings.DeckColumnEmpty, new Thickness(0));
         var key = KeysLine.Pair(pair);
         key.HorizontalAlignment = HorizontalAlignment.Left;
         key.Margin = new Thickness(0, 6, 0, 0);

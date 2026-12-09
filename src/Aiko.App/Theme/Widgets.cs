@@ -122,23 +122,30 @@ internal static class Widgets
 
     /// The one hover of a text or an icon colour: it fades from its tone to the hover tone over
     /// Motion.Hover and back, never snaps. The brush must be the element's own, not a token.
+    /// "Ink" means brighter: a neutral tone climbs one step, quiet to muted and muted to ink, as
+    /// every hover does (D-540). A tone of a state (Destructive, Positive) is taken as it is.
     internal static void FadeOnHover(UIElement target, SolidColorBrush ink, string tone, string hoverTone)
     {
-        target.MouseEnter += (_, _) => ink.BeginAnimation(SolidColorBrush.ColorProperty, Motion.To(Tone(hoverTone), Motion.Or0(Motion.Hover)));
+        var lit = hoverTone == "Ink" && Hover.Step(Tone(tone)) is { } step ? step : Tone(hoverTone);
+        target.MouseEnter += (_, _) => ink.BeginAnimation(SolidColorBrush.ColorProperty, Motion.To(lit, Motion.Or0(Motion.Hover)));
         target.MouseLeave += (_, _) => ink.BeginAnimation(SolidColorBrush.ColorProperty, Motion.To(Tone(tone), Motion.Or0(Motion.Hover)));
         Hover.WhenBornUnderMouse(target, () =>
         {
             ink.BeginAnimation(SolidColorBrush.ColorProperty, null);
-            ink.Color = Tone(hoverTone);
+            ink.Color = lit;
         });
     }
 
     /// A text that takes the hover tone under the mouse with the one fade (FadeOnHover).
-    internal static void FadeOnHover(TextBlock text, string tone = "QuietText", string hoverTone = "Ink")
+    internal static void FadeOnHover(TextBlock text, string tone = "QuietText", string hoverTone = "Ink") =>
+        FadeOnHover(text, text, tone, hoverTone);
+
+    /// A text that brightens while the mouse is over another element, its row or its cell.
+    internal static void FadeOnHover(UIElement over, TextBlock text, string tone, string hoverTone = "Ink")
     {
         var ink = new SolidColorBrush(Tone(tone));
         text.Foreground = ink;
-        FadeOnHover(text, ink, tone, hoverTone);
+        FadeOnHover(over, ink, tone, hoverTone);
     }
 
     /// An action that cannot be pressed now: quiet and pale, no hover, and a tip that says why

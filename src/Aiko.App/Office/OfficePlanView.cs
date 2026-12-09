@@ -56,6 +56,10 @@ sealed class OfficePlanView : OfficeView
     /// The groups of the columns by deck, for the light of the column of decks.
     private readonly List<(string Deck, VeiledGroup Group)> _groups = [];
 
+    /// The bars of the column heads: a deck under the pointer dims the divisions of the others, as
+    /// on the dashboard (DESIGN, «её карточки или деления»).
+    private readonly List<FlatBar> _bars = [];
+
     private readonly List<PlanRow> _shown = [];
     private PlanScale _scale;
     private PlanPick? _pick;
@@ -131,6 +135,11 @@ sealed class OfficePlanView : OfficeView
         {
             Spotlight.Fade(group.Veil, veiled: _lit is not null && _lit.Code != code, animate);
         }
+
+        foreach (var bar in _bars)
+        {
+            bar.Spot(_lit?.Code, animate);
+        }
     }
 
     protected override OfficeWork? Selected => PlanSelection.Work(_pick) is { } key
@@ -167,6 +176,7 @@ sealed class OfficePlanView : OfficeView
         _drag.Clear();
         _shown.Clear();
         _groups.Clear();
+        _bars.Clear();
 
         var stage = new DockPanel { Background = Brushes.Transparent, LastChildFill = true };
         if (Scene.Notice is { } notice)
@@ -292,6 +302,12 @@ sealed class OfficePlanView : OfficeView
 
         var bar = new FlatBar { Height = 8, Margin = new Thickness(0, 0, 0, 20), Background = Tokens.Brush("Background") };
         bar.Show(FlatBar.From(column.Bar, deck => Brush(deck), block => PlanSelection.Lit(_pick, column, block, board.Scale)));
+        _bars.Add(bar);
+        if (_lit is not null)
+        {
+            bar.Spot(_lit.Code, animate: false);
+        }
+
         var head = new StackPanel();
         head.Children.Add(top);
         head.Children.Add(bar);
