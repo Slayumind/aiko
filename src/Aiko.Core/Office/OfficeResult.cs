@@ -40,10 +40,6 @@ public enum OfficeRefusal
     /// own (D-588).
     Edge,
 
-    /// Today already holds the daily norm: the agent asks the owner before it takes one more card
-    /// (D-588).
-    TodayFull,
-
     /// Another session already works on this card (D-497).
     TakenBySession,
 

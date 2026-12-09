@@ -1114,6 +1114,7 @@ public static class OfficeTools
 
         var office = input.Book.Office;
         OfficeResult result;
+        string? warning = null;
         if (args.Text("ref") is { } reference)
         {
             if (OfficeRefs.Find(office, reference) is not { } card)
@@ -1126,11 +1127,7 @@ public static class OfficeTools
                 return Fail(input, $"{OfficeRefs.Of(card)} is in the inbox. Put it into a deck first (ask the owner which one).");
             }
 
-            if (TodayFull(input, args, office, card) is { } full)
-            {
-                return full;
-            }
-
+            warning = OverNorm(input, office, card);
             result = OfficeSessions.LinkToCard(office, session, card.Number, input.Now);
             if (!result.Done)
             {
@@ -1147,11 +1144,7 @@ public static class OfficeTools
 
             if (OfficeSessions.NextCard(result.Office, number, session) is { } next)
             {
-                if (TodayFull(input, args, result.Office, next) is { } full)
-                {
-                    return full;
-                }
-
+                warning = OverNorm(input, result.Office, next);
                 result = OfficeSessions.Take(result.Office, session, next.Number, input.Now);
             }
         }
@@ -1160,7 +1153,7 @@ public static class OfficeTools
             return Fail(input, "Give a release or a card ref to link this session to.");
         }
 
-        return Changed(input, result.Office, LinkText(result.Office, session));
+        return Changed(input, result.Office, LinkText(result.Office, session) + (warning is null ? "" : "\n" + warning));
     }
 
     private static OfficeToolOutcome SessionNext(OfficeServerInput input, OfficeArgs args)
@@ -1205,11 +1198,7 @@ public static class OfficeTools
                 : "No other card is free: the open cards of the release are held by other sessions.");
         }
 
-        if (TodayFull(input, args, office, next) is { } full)
-        {
-            return full;
-        }
-
+        var warning = OverNorm(input, office, next);
         var result = OfficeSessions.Take(office, session, next.Number, input.Now);
         if (!result.Done)
         {
@@ -1224,6 +1213,11 @@ public static class OfficeTools
         if (leaving is not null && leaving.Number != next.Number)
         {
             text.Append($" Before you leave {OfficeRefs.Of(leaving)}, write a comment on it where you stopped.");
+        }
+
+        if (warning is not null)
+        {
+            text.Append('\n').Append(warning);
         }
 
         return Changed(input, result.Office, text.ToString());
@@ -1278,12 +1272,11 @@ public static class OfficeTools
 
     private static IReadOnlyList<DayPlanOffice> Others(OfficeServerInput input) => input.Others?.Invoke() ?? [];
 
-    /// A card a session takes comes into Today (D-588). When Today already holds the norm, the
-    /// agent asks the owner first and calls again with overNorm: true; nothing changes until then.
-    private static OfficeToolOutcome? TodayFull(OfficeServerInput input, OfficeArgs args, OfficeData office, OfficeCard card) =>
-        OfficeSessions.ComesIntoToday(office, card.Number) && !args.Flag("overNorm")
-            && OfficeDay.Load(office, Others(input).Select(o => o.Office)).Full
-            ? Fail(input, OfficeWords.Refusal(OfficeRefusal.TodayFull, what: $"{OfficeRefs.Of(card)} would come into Today. {NormLine(input, office)}"))
+    /// A card a session takes comes into Today (D-588). The daily norm warns and never refuses
+    /// (D-606): when Today already holds the norm, the answer says so, and the agent tells the owner.
+    private static string? OverNorm(OfficeServerInput input, OfficeData office, OfficeCard card) =>
+        OfficeSessions.ComesIntoToday(office, card.Number) && OfficeDay.Load(office, Others(input).Select(o => o.Office)).Full
+            ? $"{OfficeRefs.Of(card)} came into a full Today. {NormLine(input, office)} Tell the owner in one line."
             : null;
 
     /// "this environment", "both environments" or "all 3 environments".

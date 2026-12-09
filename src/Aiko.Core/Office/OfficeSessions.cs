@@ -18,7 +18,7 @@ public static class OfficeSessions
 {
     /// Links the session to the release of this card, or to the card itself when it has no release.
     /// The card becomes the one the session works on now, and work on it goes today: it comes last
-    /// into Today (D-588). The agent tool asks the owner first when Today is full.
+    /// into Today (D-588). Over the daily norm the tool only warns (D-606).
     public static OfficeResult LinkToCard(OfficeData office, string session, int number, DateTimeOffset now)
     {
         if (office.FindCard(number) is not { Deck: { } deck } card)

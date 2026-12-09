@@ -54,7 +54,6 @@ public static class OfficeToolList
 
     private static readonly McpProperty Ref = new("ref", "string", RefHelp);
 
-    private static readonly McpProperty OverNorm = new("overNorm", "boolean", "True only after the owner agreed to take one more card into a full Today.");
 
     private static readonly McpProperty Refs = new("refs", "array", RefsHelp, ItemType: "string");
 
@@ -293,8 +292,8 @@ public static class OfficeToolList
             []),
         new(
             SessionLink,
-            "Link this session to a release or goal, or to one card without a release, when you and the owner agreed on the work. A card with a release links the session to its release and starts with that card. The card the session takes comes into Today; when Today already holds the daily norm, the tool refuses: ask the owner, then call again with overNorm: true.",
-            [ReleaseNumber with { Description = "The release or goal to work on." }, Ref with { Description = "A card to start with. " + RefHelp }, OverNorm],
+            "Link this session to a release or goal, or to one card without a release, when you and the owner agreed on the work. A card with a release links the session to its release and starts with that card. The card the session takes comes into Today; when Today already holds the daily norm, the answer says so: tell the owner.",
+            [ReleaseNumber with { Description = "The release or goal to work on." }, Ref with { Description = "A card to start with. " + RefHelp }],
             []),
         new(
             SessionNext,
@@ -302,7 +301,6 @@ public static class OfficeToolList
             [
                 new("other", "boolean", "True when the owner asked for another card than the current one."),
                 Ref with { Description = "A card of the release to take instead of the next one. " + RefHelp },
-                OverNorm,
             ],
             []),
         new(SessionUnlink, "Unlink this session from its release or card. The session goes on and the cards stay as they are.", [], []),
