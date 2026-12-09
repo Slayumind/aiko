@@ -38,7 +38,6 @@ static class TerminalColumnCheck
             wide.BranchPicked += branches.Add;
             wide.SectionPicked += lenses.Add;
             wide.TabPicked += picked.Add;
-            wide.LimitsAsked = name => new LimitCardView(name, null, false);
             await Task.Delay(500);
 
             Check("the title says the branch of the agents", wide.TitleForCheck.EndsWith(" · " + Strings.BranchAgents, StringComparison.Ordinal));
@@ -50,12 +49,8 @@ static class TerminalColumnCheck
             Enter(wide.EnvironmentChipForCheck(Other));
             await Task.Delay(500);
             Check("under the mouse the name of an environment grows brighter", NameOf(wide.EnvironmentChipForCheck(Other)) != Tokens.Colour("QuietTextColor"));
-            Check("the card of limits waits as long as a tip, so a mouse passing by opens nothing", !wide.LimitsOpenForCheck);
-            await Task.Delay(500);
-            Check("the mouse resting on an environment opens the card of its limits", wide.LimitsOpenForCheck);
             Leave(wide.EnvironmentChipForCheck(Other));
             await Task.Delay(400);
-            Check("leaving the chip closes the card", !wide.LimitsOpenForCheck);
 
             Up(wide.EnvironmentChipForCheck(Other));
             Check("a click on an environment picks it", picked is [Other]);

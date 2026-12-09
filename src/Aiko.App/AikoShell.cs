@@ -458,7 +458,7 @@ sealed class AikoShell : IDisposable
         // window on no sessions, so no program starts and terminal.json stays as it is.
         _numbers.ReadAccounts();
         var sessions = _changingNothing ? TerminalSessions.Empty : SettingsStore.LoadTerminal();
-        var terminal = new TerminalHost(environments, sessions, _numbers.SnapshotFor, () => _numbers.CardFor(_numbers.Cards(), DateTimeOffset.Now), _numbers.IconRows, keepsNothing: _changingNothing);
+        var terminal = new TerminalHost(environments, sessions, _numbers.SnapshotFor, _numbers.IconRows, keepsNothing: _changingNothing);
         terminal.Closed += () =>
         {
             _terminal = null;

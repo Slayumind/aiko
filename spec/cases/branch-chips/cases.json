@@ -1,5 +1,5 @@
 {
-  "comment": "The chips of the left column of the window (D-595). faces: the face of the Agents chip from all agents of both environments (stopped, waiting, done, working) and the fullest limit, in the order of D-584; null without a persona (the chip shows square-terminal). marks: one sign and the number of all who wait, the rule of the tray; on the Agents chip only working shows * and its number, on the chip of an environment it shows nothing (waitingOnly). rows: the full row of the tip, most important first. percents: the limit on an environment chip from 70 %, strong from 90 %. fit: what stays on a narrow chip, the percent goes first. where: the words after Aiko in the title bar.",
+  "comment": "The chips of the left column of the window (D-595, D-597). faces: the face of the Agents chip from all agents of both environments (stopped, waiting, done, working) and the fullest limit, in the order of D-584; null without a persona (the chip shows square-terminal). marks: one sign and the number of all who wait, the rule of the tray; on the Agents chip only working shows * and its number, on the chip of an environment it shows nothing (waitingOnly). rows: the full row of the tip, most important first. percents: the limit on an environment chip from 50 % in Ink, Soft (LimitSoft) from 75 %, Strong (LimitStrong) from 90 % (D-597). shares: the widths of a pair, equal while each content fits in half, else by content. fit: what stays on a narrow chip, the percent goes first. where: the words after Aiko in the title bar.",
   "faces": [
     { "stopped": 0, "waiting": 0, "done": 0, "working": 0, "limit": null, "persona": true, "face": "Fresh" },
     { "stopped": 0, "waiting": 0, "done": 0, "working": 2, "limit": 40, "persona": true, "face": "Working" },
@@ -29,12 +29,19 @@
     { "stopped": 2, "waiting": 0, "done": 1, "working": 4, "en": "stopped 2 · free 1 · working 4", "ru": "остановились 2 · свободен 1 · работают 4" }
   ],
   "percents": [
-    { "percent": null, "text": null, "strong": false },
-    { "percent": 69, "text": null, "strong": false },
-    { "percent": 70, "text": "70%", "strong": false },
-    { "percent": 82, "text": "82%", "strong": false },
-    { "percent": 91, "text": "91%", "strong": true },
-    { "percent": 100, "text": "100%", "strong": true }
+    { "percent": null, "text": null, "tone": "Plain" },
+    { "percent": 49, "text": null, "tone": "Plain" },
+    { "percent": 50, "text": "50%", "tone": "Plain" },
+    { "percent": 74, "text": "74%", "tone": "Plain" },
+    { "percent": 75, "text": "75%", "tone": "Soft" },
+    { "percent": 89, "text": "89%", "tone": "Soft" },
+    { "percent": 90, "text": "90%", "tone": "Strong" },
+    { "percent": 100, "text": "100%", "tone": "Strong" }
+  ],
+  "shares": [
+    { "room": 212, "needs": [94, 63], "shares": [1, 1] },
+    { "room": 212, "needs": [110, 63], "shares": [0.636, 0.364] },
+    { "room": 212, "needs": [], "shares": [] }
   ],
   "fit": [
     { "room": 90, "name": 50, "mark": 20, "percent": 20, "showMark": true, "showPercent": true },

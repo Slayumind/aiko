@@ -54,7 +54,7 @@ sealed class DeckLegend
         foreach (var store in stores)
         {
             var name = store.Environment.Name;
-            _rows.Children.Add(Group(store, BranchChips.Percent(limit(name)), BranchChips.Strong(limit(name))));
+            _rows.Children.Add(Group(store, BranchChips.Percent(limit(name)), BranchChips.Tone(limit(name))));
             foreach (var deck in store.Office.Decks)
             {
                 var id = new DeckId(name, deck.Code);
@@ -65,7 +65,7 @@ sealed class DeckLegend
 
     /// The name of an environment, 11 quiet, with its limit near its end, and the «+» of a new deck
     /// that shows under the pointer.
-    private FrameworkElement Group(OfficeStore store, string? percent, bool strong)
+    private FrameworkElement Group(OfficeStore store, string? percent, PercentTone tone)
     {
         var line = new DockPanel { Margin = new Thickness(20, 12, 12, 4), Background = Brushes.Transparent };
         var add = Icon(Marks.Line("M5,0 L5,10 M0,5 L10,5"));
@@ -83,7 +83,7 @@ sealed class DeckLegend
         {
             name.Inlines.Add(new System.Windows.Documents.Run(" " + percent)
             {
-                Foreground = Tokens.Brush(strong ? "LimitStrong" : "LimitSoft"),
+                Foreground = Tokens.Brush(PercentTones.Token(tone)),
             });
         }
 

@@ -46,7 +46,7 @@ public static class BranchChips
     /// The icon of the Office chip.
     public const string OfficeIcon = "cards-blank";
 
-    /// The mark of the Agents chip on the Office (D-595): one sign and one number, the rule of the
+    /// The mark of the Agents chip, always (D-597): one sign and one number, the rule of the
     /// tray (D-584), the colour of the most important state and the number of all who wait. Agents
     /// that only work show `*` and their number; nobody shows nothing.
     public static ChipMark? Mark(SessionCounts agents) =>
@@ -71,18 +71,36 @@ public static class BranchChips
     public static string Row(SessionCounts agents) =>
         string.Join(" · ", agents.Marks.Where(mark => mark.Count > 0).Select(mark => Word(mark.Sign, mark.Count)));
 
-    /// The limit on the chip of an environment: from 70 % (D-569), «82%»; null below.
-    public static string? Percent(int? percent) =>
-        percent >= CardState.CautionFrom ? percent.Value.ToString(CultureInfo.InvariantCulture) + "%" : null;
+    /// The percent comes on the chip of an environment from here: half the limit is spent (D-597).
+    public const int PercentFrom = 50;
 
-    /// From 90 % the percent is strong: the same line where the face gets tired.
-    public static bool Strong(int? percent) => percent >= TrayMood.TiredAt;
+    /// From here the percent is a soft violet.
+    public const int SoftFrom = 75;
+
+    /// The limit on the chip of an environment: from 50 % (D-597), «82%»; null below.
+    public static string? Percent(int? percent) =>
+        percent >= PercentFrom ? percent.Value.ToString(CultureInfo.InvariantCulture) + "%" : null;
+
+    /// The colour of the percent (D-597): white from 50 %, a soft violet from 75 %, full violet from
+    /// 90 %, the line where the face gets tired and the folders and the frame of the environment
+    /// turn violet too.
+    public static PercentTone Tone(int? percent) =>
+        percent >= TrayMood.TiredAt ? PercentTone.Strong : percent >= SoftFrom ? PercentTone.Soft : PercentTone.Plain;
 
     /// What fits on a chip of this width: the mark stays longer than the percent (D-595).
     public static (bool Mark, bool Percent) Fit(double room, double name, double mark, double percent)
     {
         var both = name + mark + percent;
         return both <= room ? (mark > 0, percent > 0) : (mark > 0 && name + mark <= room, false);
+    }
+
+    /// The widths of the chips of a pair as shares of the room: equal while each content fits in an
+    /// equal share, as the mockup has them; otherwise each takes room by what it holds, so the sign
+    /// of «Агенты» stays next to a short «Офис» (D-597).
+    public static IReadOnlyList<double> Shares(double room, IReadOnlyList<double> needs)
+    {
+        var equal = needs.Count == 0 ? 0 : room / needs.Count;
+        return needs.All(need => need <= equal) ? [.. needs.Select(_ => 1.0)] : [.. needs.Select(need => need / needs.Sum())];
     }
 
     /// The words after Aiko in the title bar: the branch, and the environment when the column is
@@ -104,4 +122,12 @@ public static class BranchChips
         };
         return string.Format(CultureInfo.CurrentCulture, format, count);
     }
+}
+
+/// The colour of the limit on the chip of an environment: Ink, LimitSoft or LimitStrong.
+public enum PercentTone
+{
+    Plain,
+    Soft,
+    Strong,
 }

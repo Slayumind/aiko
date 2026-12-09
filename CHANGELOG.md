@@ -15,7 +15,8 @@ files on your computer. Agents in your sessions read and change the same Office 
 
 - **Two branches in one window.** The left column holds Agents and Office, Ctrl+1 and Ctrl+2.
   Agents are your conversations with agents, by environment. The face on the Agents chip shows who
-  works, who waits for you and who stopped, and the chip of an environment shows its limit from 70%.
+  works, who waits for you and who stopped, and the chip of an environment shows its limit
+  from 50%: white, light violet from 75% and violet from 90%.
   The Office is one plan for both environments: its decks are in the column, and the Plan and the
   Dashboard are two views of them. Point at a deck and its cards stay bright. The title bar keeps
   only the search, the settings and the window buttons.

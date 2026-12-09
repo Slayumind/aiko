@@ -10,7 +10,7 @@ namespace Aiko.Checks;
 [System.Runtime.Versioning.SupportedOSPlatform("windows10.0.17763")]
 static class TerminalSnapshot
 {
-    /// --snapshot-terminal out.png [folders | loader | sessions | limits | limits-work | narrow | w720 |
+    /// --snapshot-terminal out.png [folders | loader | sessions | narrow | w720 |
     /// w480 | work-w480 | office | office-w720 | office-w480 | frame | settings | settings-personality |
     /// settings-terminal | settings-privacy | settings-general]. narrow is 600 wide, w720 and w480 as
     /// wide as they say; office lights the section Today. The settings read the real settings of this
@@ -52,12 +52,6 @@ static class TerminalSnapshot
         if (part?.StartsWith("editor", StringComparison.Ordinal) == true)
         {
             Snapshot.Write(Editor(part), path);
-            return;
-        }
-
-        if (part is "limits" or "limits-work")
-        {
-            Snapshot.Write(Limits(part == "limits" ? "Aiko" : "Work · Kodiaks"), path);
             return;
         }
 
@@ -300,43 +294,6 @@ static class TerminalSnapshot
             ["Work"] = Limits("Work", 82, TimeSpan.FromMinutes(70.5)),
         };
         return new OfficeLive(name => limits.GetValueOrDefault(name));
-    }
-
-    /// The card of limits that opens over the tab of an environment (D-535). The limits are made up,
-    /// the words are the card's own.
-    private static System.Windows.FrameworkElement Limits(string environment)
-    {
-        var now = DateTimeOffset.Now;
-
-        // Aiko spoke just now, so it shows "working now", and it carries the weekly limit of the heavy
-        // model; Work went quiet a few minutes back and has only the two usual windows.
-        LimitSnapshot Limits(string name, DateTimeOffset received, int fiveHour, TimeSpan fiveHourLeft, int week, TimeSpan weekLeft) =>
-            new(name, LimitSource.StatusLine, received,
-            [
-                new LimitWindow(LimitKind.FiveHour, fiveHour, now + fiveHourLeft),
-                new LimitWindow(LimitKind.SevenDay, week, now + weekLeft),
-            ]);
-
-        var aiko = Limits("Aiko", now, 42, TimeSpan.FromMinutes(143), 18, TimeSpan.FromHours(84));
-        var limits = new Dictionary<string, LimitSnapshot>
-        {
-            ["Aiko"] = aiko with { Model = new ModelLimit("Fable", 61, now.AddDays(5)) },
-            ["Work · Kodiaks"] = Limits("Work · Kodiaks", now.AddMinutes(-4), 82, TimeSpan.FromMinutes(66), 40, TimeSpan.FromHours(98)),
-        };
-        var card = CardModel.From(
-            [.. limits.Values.Select(snapshot => CardState.From(snapshot, now))],
-            now,
-            accounts: new Dictionary<string, CardAccount> { ["Aiko"] = new("Max 5x", true), ["Work · Kodiaks"] = new("Team", true) });
-
-        var view = new LimitCardView(environment, card.Blocks.First(block => block.Name == environment), false);
-        var signal = environment == "Aiko" ? WindowSignal.Working : WindowSignal.Quiet;
-        var frame = new System.Windows.Controls.Border
-        {
-            Padding = new System.Windows.Thickness(16),
-            Background = Tokens.Brush("Background"),
-            Child = LimitCard.Build(view, LimitCard.Width, signal, _ => { }),
-        };
-        return frame;
     }
 
     private static void Prepare(TerminalEditor editor, bool shell)
