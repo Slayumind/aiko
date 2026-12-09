@@ -81,6 +81,7 @@ stamp, not a table (D-255).
 | `office-day-plan/` | the proposal of "plan the day" within the norms of all environments (`OfficeDayPlan`) |
 | `office-consent/` | the yes to the Office: the step «Офис» of the checklist for every environment, the switch of one environment with its parked folder, and the answer for a file from before the question (`OfficeConsent`, `OfficeFolders.Ensure`, D-601) |
 | `office-dashboard/` | the dashboard: the boards of the 7 days and the 90 days window, the summary of today, the selection, the roll and how long a thing waits (`OfficeDashboard`, `DashSelection`, `DashWaiting`, D-550) |
+| `office-first-deck/` | an Office with no deck in any environment, where the column, the Plan, the dashboard and the keys line say how to make the first deck (`OfficeDecks.NoneIn`, `OfficeDecks.NewDeckPair`, D-602) |
 | `office-decks/` | the register of decks and the deck screen: counts, «сейчас», groups by release with the shipped ones folded, where a dragged card lands, the selection, Esc and the keys lines, a deck by months and the weights of the column of decks (`OfficeDecks`, `OfficeBoard`, `DeckSelection`, `DeckMonths`, `DeckWeights`, D-554, D-595) |
 | `office-plan/` | the Plan: the boards of both scales, the selection, the change of scale and the moves of a drag (`OfficePlan`, `PlanSelection`, D-549) |
 | `office-search/` | the search of the title bar: what it finds in conversations, releases, cards and the archive of two environments, the filter, the arrows, Esc and the keys line (`SearchFinding`, `SearchMoves`, D-555) |

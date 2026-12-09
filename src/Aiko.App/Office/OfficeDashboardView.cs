@@ -115,6 +115,18 @@ sealed class OfficeDashboardView : OfficeView
         var head = Head();
         DockPanel.SetDock(head, Dock.Top);
         stage.Children.Add(head);
+        if (_board.Count == 0)
+        {
+            // An empty window says what comes here, not only zeros (D-602).
+            var empty = PlanLook.Body(_scale == DashScale.Week ? Strings.DashEmptyWeekBoard : Strings.DashEmptyQuarterBoard, "Muted");
+            empty.TextWrapping = TextWrapping.Wrap;
+            empty.MaxWidth = 520;
+            empty.HorizontalAlignment = HorizontalAlignment.Left;
+            empty.Margin = new Thickness(0, 14, 0, 0);
+            DockPanel.SetDock(empty, Dock.Top);
+            stage.Children.Add(empty);
+        }
+
         stage.Children.Add(Columns());
         var ground = new Border { Background = Brushes.Transparent, Child = stage };
 

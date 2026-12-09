@@ -806,6 +806,10 @@ public enum Strings {
         "DeckEmptyDeck": ("No cards in this deck yet. {key:new} makes one, or ask the agent in a session to lay out the work.", "В колоде пока нет карточек. {key:new} — новая карточка, или попроси агента в сессии разложить работу."),
         "DeckEmptyDone": ("No closed cards yet. A card comes here with {key:done} once its checklist is closed.", "Закрытых карточек пока нет. Карточка приходит сюда по {key:done}, когда чек-лист закрыт."),
         "PlanEmptyToday": ("Nothing for today. Drag a card from Tomorrow or This week, or open a deck: its queue is in Later.", "На сегодня ничего. Перетащи карточку из «Завтра» или «На неделе» или открой колоду: там очередь «Позже»."),
+        "PlanNoDecks": ("Cards come from decks. Make your first deck in the column on the left.", "Карточки берутся из колод. Заведи первую колоду в колонке слева."),
+        "DeckColumnEmpty": ("No decks yet. A deck is a project or an area of life with its own folder.", "Колод пока нет. Колода — проект или область жизни со своей папкой."),
+        "DashEmptyWeekBoard": ("Here you'll see what you and your agents closed this week: a division per card, in the colour of its deck. Close your first card and it lands in today's column.", "Здесь будет то, что вы с агентами закрыли за неделю: деление на карточку, цветом её колоды. Закрой первую карточку — она встанет в сегодняшний столбец."),
+        "DashEmptyQuarterBoard": ("Here you'll see the releases you ship, month by month, in the colour of their deck. Ship your first release and it lands in this month's column.", "Здесь будут выпущенные релизы по месяцам, цветом их колоды. Выпусти первый релиз — он встанет в столбец этого месяца."),
         "PlanEmptyWeek": ("Nothing for this week. Drag a card here, or take one from Later in its deck.", "На неделю ничего. Перетащи сюда карточку или возьми её из «Позже» в колоде."),
         "PlanWeekCarried": ("The week starts clean. What was not done last week went first into Later of its deck: {0}.", "Неделя началась с чистого листа. Незакрытое с прошлой недели — первым в «Позже» своих колод: {0}."),
         "PlanEmptyThisMonth": ("No releases this month. Drag one here from Next or Later.", "На этот месяц релизов нет. Перетащи сюда релиз из «Следующий» или «Позже»."),
@@ -917,6 +921,7 @@ public enum Strings {
         "KeysFold": ("collapse", "свернуть"),
         "KeysUnfold": ("expand", "развернуть"),
         "KeysNew": ("new", "новая"),
+        "KeysNewDeck": ("new deck", "новая колода"),
         "KeysStep": ("move", "сдвинуть"),
         "KeysSave": ("save", "сохранить"),
         "KeysKeep": ("keep", "оставить"),
@@ -3369,6 +3374,18 @@ public enum Strings {
     /// Nothing for today. Drag a card from Tomorrow or This week, or open a deck: its queue is i...
     public static var planEmptyToday: String { Strings.get("PlanEmptyToday") }
 
+    /// Cards come from decks. Make your first deck in the column on the left.
+    public static var planNoDecks: String { Strings.get("PlanNoDecks") }
+
+    /// No decks yet. A deck is a project or an area of life with its own folder.
+    public static var deckColumnEmpty: String { Strings.get("DeckColumnEmpty") }
+
+    /// Here you'll see what you and your agents closed this week: a division per card, in the co...
+    public static var dashEmptyWeekBoard: String { Strings.get("DashEmptyWeekBoard") }
+
+    /// Here you'll see the releases you ship, month by month, in the colour of their deck. Ship ...
+    public static var dashEmptyQuarterBoard: String { Strings.get("DashEmptyQuarterBoard") }
+
     /// Nothing for this week. Drag a card here, or take one from Later in its deck.
     public static var planEmptyWeek: String { Strings.get("PlanEmptyWeek") }
 
@@ -3701,6 +3718,9 @@ public enum Strings {
 
     /// new
     public static var keysNew: String { Strings.get("KeysNew") }
+
+    /// new deck
+    public static var keysNewDeck: String { Strings.get("KeysNewDeck") }
 
     /// move
     public static var keysStep: String { Strings.get("KeysStep") }

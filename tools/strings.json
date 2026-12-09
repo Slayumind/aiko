@@ -5392,6 +5392,34 @@
     ]
   ],
   [
+    "PlanNoDecks",
+    [
+      "Cards come from decks. Make your first deck in the column on the left.",
+      "Карточки берутся из колод. Заведи первую колоду в колонке слева."
+    ]
+  ],
+  [
+    "DeckColumnEmpty",
+    [
+      "No decks yet. A deck is a project or an area of life with its own folder.",
+      "Колод пока нет. Колода — проект или область жизни со своей папкой."
+    ]
+  ],
+  [
+    "DashEmptyWeekBoard",
+    [
+      "Here you'll see what you and your agents closed this week: a division per card, in the colour of its deck. Close your first card and it lands in today's column.",
+      "Здесь будет то, что вы с агентами закрыли за неделю: деление на карточку, цветом её колоды. Закрой первую карточку — она встанет в сегодняшний столбец."
+    ]
+  ],
+  [
+    "DashEmptyQuarterBoard",
+    [
+      "Here you'll see the releases you ship, month by month, in the colour of their deck. Ship your first release and it lands in this month's column.",
+      "Здесь будут выпущенные релизы по месяцам, цветом их колоды. Выпусти первый релиз — он встанет в столбец этого месяца."
+    ]
+  ],
+  [
     "PlanEmptyWeek",
     [
       "Nothing for this week. Drag a card here, or take one from Later in its deck.",
@@ -6166,6 +6194,13 @@
     [
       "new",
       "новая"
+    ]
+  ],
+  [
+    "KeysNewDeck",
+    [
+      "new deck",
+      "новая колода"
     ]
   ],
   [

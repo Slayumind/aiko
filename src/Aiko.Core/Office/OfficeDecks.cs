@@ -48,6 +48,13 @@ public sealed record DecksRegister(IReadOnlyList<DeckEnvironment> Environments)
 /// The register of decks and what a new deck may look like: its icon, its colour and its code.
 public static partial class OfficeDecks
 {
+    /// Whether no environment has a deck yet: the first run, before the first deck (D-602). The
+    /// Office then says how to make one, on the column, the Plan, the dashboard and the keys line.
+    public static bool NoneIn(IEnumerable<OfficeData> offices) => offices.All(office => office.Decks.Count == 0);
+
+    /// The pair «N новая колода» of an Office with no deck yet (D-602).
+    public static Series.KeyPair NewDeckPair => Series.InputMap.Pair(Series.InputAction.New, Strings.KeysNewDeck);
+
     /// A folder of a deck is a full path: C:\… or \\server\… on Windows, /… on the Mac.
     public static bool IsFolder(string folder) => FullPath().IsMatch(folder.Trim());
 
