@@ -90,8 +90,9 @@ static class StartupChores
                 return false;
             }
 
-            var office = OfficeDisk.Read(folder, DateOnly.FromDateTime(DateTime.Now)).Office;
-            return office.Decks.Count > 0 || office.Cards.Count > 0;
+            // A spoiled file may hold work too: it is kept.
+            var office = OfficeDisk.Read(folder, DateOnly.FromDateTime(DateTime.Now), out var spoiled).Office;
+            return spoiled is not null || office.Decks.Count > 0 || office.Cards.Count > 0;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

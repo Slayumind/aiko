@@ -42,7 +42,8 @@ public static class OfficeDeckMove
         var releaseNumbers = Numbered(releases.Select(r => r.Number), to.Office.FirstFreeRelease);
 
         var cards = from.Office.Cards.Where(c => Ours(c.Deck)).ToList();
-        var archived = from.Archive.Cards.Where(c => Ours(c.Deck)).ToList();
+        // A card half way into the archive may be in both files: the Office copy is the one that moves.
+        var archived = from.Archive.Cards.Where(c => Ours(c.Deck) && cards.All(o => o.Number != c.Number)).ToList();
         var cardNumbers = Numbered(cards.Concat(archived).Select(c => c.Number).Order(), to.Office.FirstFreeCard);
 
         OfficeCard Renumbered(OfficeCard card) => card with
@@ -54,9 +55,16 @@ public static class OfficeDeckMove
             Blocks = [.. card.Blocks.Where(cardNumbers.ContainsKey).Select(b => cardNumbers[b])],
         };
 
-        OfficeCard Left(OfficeCard card) => card.Blocks.Any(cardNumbers.ContainsKey)
-            ? card with { Blocks = [.. card.Blocks.Where(b => !cardNumbers.ContainsKey(b))] }
-            : card;
+        // A card that stays lets go of what moved away: the cards it blocked and a release of the deck.
+        OfficeCard Left(OfficeCard card)
+        {
+            var left = card.Blocks.Any(cardNumbers.ContainsKey)
+                ? card with { Blocks = [.. card.Blocks.Where(b => !cardNumbers.ContainsKey(b))] }
+                : card;
+            return left.Release is { } release && releaseNumbers.ContainsKey(release)
+                ? left with { Release = null, Wave = null, Criterion = null }
+                : left;
+        }
 
         var fromOffice = from.Office with
         {

@@ -316,6 +316,24 @@ public class OfficeTests
         Assert.Null(OfficeSessions.Line(OfficeReleases.Delete(office, 1, OfficeActor.Owner).Office, "s1"));
     }
 
+    /// A removed criterion lets its cards go: a new criterion with the same id starts clean. An id
+    /// the release does not have is refused, as for an edit.
+    [Fact]
+    public void A_removed_criterion_lets_its_cards_go()
+    {
+        var office = Sample();
+        var count = office.FindRelease(1)!.Criteria.Count;
+        office = office with { Cards = [.. office.Cards.Select(c => c.Number == 1 ? c with { Criterion = count } : c)] };
+
+        office = OfficeReleases.RemoveCriterion(office, 1, count, OfficeActor.Owner).Office;
+        Assert.Null(office.FindCard(1)!.Criterion);
+        office = OfficeReleases.AddCriterion(office, 1, "New", OfficeActor.Owner).Office;
+        Assert.Equal(count, office.FindRelease(1)!.Criteria[^1].Id);
+        Assert.Null(office.FindCard(1)!.Criterion);
+
+        Assert.Equal(OfficeRefusal.NotFound, OfficeReleases.RemoveCriterion(office, 1, 99, OfficeActor.Owner).Refusal);
+    }
+
     [Fact]
     public void Every_environment_gets_its_Office_folder_first_and_keeps_it_bound()
     {

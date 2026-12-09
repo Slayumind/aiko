@@ -365,7 +365,14 @@ static void AnswerOfficeStart(string configDirectory, string input)
         return;
     }
 
-    var office = OfficeDisk.Read(environments.Here.OfficeFolder!, DateOnly.FromDateTime(DateTime.Now)).Office;
+    var office = OfficeDisk.Read(environments.Here.OfficeFolder!, DateOnly.FromDateTime(DateTime.Now), out var spoiled).Office;
+    if (spoiled is not null)
+    {
+        // The agent must not take a spoiled file for an empty Office.
+        WriteOutput(OfficeBridge.SpoiledStartOutput(spoiled));
+        return;
+    }
+
     var session = Environment.GetEnvironmentVariable(Aiko.Core.Terminal.TerminalEvent.SessionVariable);
     WriteOutput(OfficeBridge.StartOutput(office, OfficeBridge.StartFrom(environments.Here.Name, input, session)));
 }
@@ -418,18 +425,32 @@ static string? AnswerOfficeLine(string line, string version, string? session, st
             .ToList();
         if (OfficeServer.Spans(line))
         {
-            var inputs = all.Select(environment => empty with
+            var inputs = new List<OfficeServerInput>();
+            foreach (var environment in all)
             {
-                Environment = environment.Name,
-                Book = OfficeDisk.Read(environment.OfficeFolder!, today),
-                Others = () => OfficeDisk.ReadOthers(all.Where(other => other != environment), today),
-            }).ToList();
+                var book = OfficeDisk.Read(environment.OfficeFolder!, today, out var spoiled);
+                if (spoiled is not null)
+                {
+                    // An answer across the Offices must not show a spoiled one as empty.
+                    return OfficeServer.SpoiledReply(line, spoiled, environment.Name);
+                }
+
+                inputs.Add(empty with
+                {
+                    Environment = environment.Name,
+                    Book = book,
+                    Others = () => OfficeDisk.ReadOthers(all.Where(other => other != environment), today),
+                });
+            }
+
             return OfficeServer.AnswerAcross(line, inputs);
         }
 
+        // Only the deck codes, to find where the call goes: a spoiled Office has none and is
+        // answered as spoiled below if the call goes there.
         var decks = all.Select(environment => new OfficeRouteEnvironment(
             environment.Name,
-            [.. OfficeDisk.Read(environment.OfficeFolder!, today).Office.Decks.Select(deck => deck.Code)])).ToList();
+            [.. OfficeDisk.Read(environment.OfficeFolder!, today, out _).Office.Decks.Select(deck => deck.Code)])).ToList();
         var target = OfficeServer.TargetOf(line, decks, environments.Here.Name);
         var there = all.First(environment => environment.Name == target);
         if (OfficeServer.MoveTarget(line) is { } to)

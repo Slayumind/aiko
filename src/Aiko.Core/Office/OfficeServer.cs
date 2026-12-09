@@ -161,8 +161,12 @@ public static class OfficeServer
 
     /// The answer to a tool call while an Office file could not be read as an Office. The file is
     /// kept as it is, so the agent neither reads an empty Office nor writes one over it.
-    public static string? SpoiledReply(string line, string file) =>
-        McpWire.ToolFailure(line, $"Aiko could not read {file} of this environment: the file is spoiled. It is kept as it is and nothing was changed. Tell the owner: he can fix the file or bring back a daily copy in the Office settings of Aiko.");
+    public static string? SpoiledReply(string line, string file, string? environment = null) =>
+        McpWire.ToolFailure(line, SpoiledText(file, environment));
+
+    /// The words of a spoiled file, for a tool call and for the start of a session.
+    public static string SpoiledText(string file, string? environment = null) =>
+        $"Aiko could not read {file} of {(environment is null ? "this environment" : "the environment " + environment)}: the file is spoiled. It is kept as it is and nothing was changed. Tell the owner: he can fix the file or bring back a daily copy in the Office settings of Aiko.";
 
     /// The answer to a tool call whose change was written into one file and not into the other.
     public static string? PartlyWrittenReply(string line, string written, string notWritten) =>
