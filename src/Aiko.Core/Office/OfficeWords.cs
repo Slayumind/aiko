@@ -217,20 +217,20 @@ public static class OfficeWords
     {
         OfficeRefusal.NotFound => $"Not found{(what is null ? "" : ": " + what)}. Check the reference with office_list or office_show.",
         OfficeRefusal.OwnerOnly =>
-            "Refused: only the owner decides this (D-469). Ask him. If he asked for exactly this change in so many words, call again with ownerAsked: true.",
+            "Refused: only the owner decides this. Ask him. If he asked for exactly this change in so many words, call again with ownerAsked: true.",
         OfficeRefusal.OpenChecklist =>
-            $"Refused: {what ?? "the card"} has {count} open checklist item{(count == 1 ? "" : "s")}. Tick each one or remove it with office_check, then mark the card done (D-480).",
+            $"Refused: {what ?? "the card"} has {count} open checklist item{(count == 1 ? "" : "s")}. Tick each one or remove it with office_check, then mark the card done.",
         OfficeRefusal.OpenCriteria =>
-            $"Refused: {what ?? "the release"} has {count} criteri{(count == 1 ? "on" : "a")} without a tick. It ships only with every criterion ticked (D-515).",
+            $"Refused: {what ?? "the release"} has {count} criteri{(count == 1 ? "on" : "a")} without a tick. It ships only with every criterion ticked.",
         OfficeRefusal.EmptyTitle => "Refused: the text is empty.",
         OfficeRefusal.OtherDeck => "Refused: the card is not in the release of this session.",
         OfficeRefusal.HeldCriterion =>
-            $"Refused: {count} open blocker{(count == 1 ? " holds" : "s hold")} this criterion. Close the blocker first, or take it off the criterion with office_set_release (D-564).",
+            $"Refused: {count} open blocker{(count == 1 ? " holds" : "s hold")} this criterion. Close the blocker first, or take it off the criterion with office_set_release.",
         OfficeRefusal.Shipped => "Refused: this release is shipped or this goal reached. It takes no changes.",
         OfficeRefusal.BlockLoop => "Refused: a blocker that blocks other cards keeps its type.",
         OfficeRefusal.Edge => "Refused: the card is at the end of the row, or done. Mark it done with office_move when: done, or move a done card back by its name.",
         OfficeRefusal.TodayFull =>
-            $"Today is full: {what}. Ask the owner whether to take one more card today. If he says yes, call again with overNorm: true (D-588).",
+            $"Today is full: {what}. Ask the owner whether to take one more card today. If he says yes, call again with overNorm: true.",
         OfficeRefusal.TakenBySession => $"Refused: another session works on {what ?? "this card"} now. Take another card.",
         OfficeRefusal.BadCode => "Refused: a deck code is 2 to 6 Latin letters or digits, a letter first.",
         OfficeRefusal.CodeTaken => "Refused: this deck code is taken.",

@@ -477,12 +477,12 @@ public partial class SettingsPanel : UserControl
 
     /// Aiko takes everything back and goes. Claude Code can take seconds to forget the plugins, so
     /// the work happens off the window's thread and the page waits with a line of its own.
-    private void RemoveAiko(bool keepMemory) => AskBeforeStopping(StopReason.Remove, () =>
+    private void RemoveAiko(bool keepMemory, bool keepOffice) => AskBeforeStopping(StopReason.Remove, () =>
     {
         _checklist?.Close();
         _checklist = null;
 
-        Task.Run(() => Uninstall.RemoveFromApp(keepMemory)).ContinueWith(
+        Task.Run(() => Uninstall.RemoveFromApp(keepMemory, keepOffice)).ContinueWith(
             _ => QuitRequested?.Invoke(), TaskScheduler.FromCurrentSynchronizationContext());
     });
 

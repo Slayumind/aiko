@@ -2,6 +2,7 @@ using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using Aiko.Core;
@@ -39,7 +40,7 @@ public partial class EnvironmentPage
     {
         var path = new TextBlock
         {
-            Text = ShortPath(folder),
+            Text = PageLines.ShortPath(folder),
             Style = (Style)FindResource("RowNote"),
             Foreground = Tokens.Brush("Ink"),
             TextTrimming = TextTrimming.CharacterEllipsis,
@@ -66,6 +67,11 @@ public partial class EnvironmentPage
     private void FillOffice(AikoEnvironment environment, EnvironmentSettings settings)
     {
         OfficeBlock.Children.Clear();
+
+        // One quiet section label, as «bound folders» beside it (D-519); the switch, the norm and
+        // the copies are rows under it, in the rhythm of that column.
+        OfficeBlock.Children.Add(Label(Strings.OfficeSettingsSection, top: 0));
+        OfficeBlock.Children.Add(OfficeSwitch(environment));
         if (environment.OfficeFolder is null)
         {
             _office = null;
@@ -74,10 +80,6 @@ public partial class EnvironmentPage
 
         _office = new OfficeStore(environment, Dispatcher);
         WireNorm();
-
-        // One quiet section label, as «bound folders» beside it (D-519); the norm and the copies are
-        // rows under it, in the rhythm of that column.
-        OfficeBlock.Children.Add(Label(Strings.OfficeSettingsSection, top: 0));
         if (_office.Trouble is { } trouble)
         {
             // A spoiled or busy Office is said here too: the way back is the copies below.
@@ -134,6 +136,36 @@ public partial class EnvironmentPage
         var archive = Hint(string.Format(Strings.OfficeSettingsArchive, OfficeLook.Cards(_office.Archive.Cards.Count)));
         archive.Margin = new Thickness(0, 8, 0, 0);
         OfficeBlock.Children.Add(archive);
+    }
+
+    /// «Офис в этой среде» and what turning it off does (D-601): the Office of this environment
+    /// leaves the window and the sessions, its folder stays and comes back with the switch.
+    private StackPanel OfficeSwitch(AikoEnvironment environment)
+    {
+        var toggle = new ToggleButton { Style = (Style)FindResource("Switch"), VerticalAlignment = VerticalAlignment.Center, IsChecked = environment.OfficeFolder is not null };
+        toggle.Checked += (_, _) => TurnOffice(environment.Name, on: true);
+        toggle.Unchecked += (_, _) => TurnOffice(environment.Name, on: false);
+        var row = new DockPanel { Height = 28 };
+        DockPanel.SetDock(toggle, Dock.Right);
+        row.Children.Add(toggle);
+        row.Children.Add(RowName(Strings.OfficeSettingsSwitch));
+        var folder = environment.OfficeFolder ?? environment.OfficeParked ?? OfficeFolders.Default(ThisComputer.Platform, Home, environment);
+        var hint = Hint(string.Format(Strings.OfficeSettingsSwitchHint, PageLines.PathInText(folder)));
+        hint.Margin = new Thickness(0, 5, 0, 14);
+        var block = new StackPanel();
+        block.Children.Add(row);
+        block.Children.Add(hint);
+        return block;
+    }
+
+    private void TurnOffice(string environment, bool on)
+    {
+        if (_filling)
+        {
+            return;
+        }
+
+        _editor.Commit(OfficeConsent.Turn(_editor.Current, environment, on, ThisComputer.Platform, Home), $"office {(on ? "on" : "off")}");
     }
 
     /// "How many cards you take a day here", and with other environments the sum of the norms, by

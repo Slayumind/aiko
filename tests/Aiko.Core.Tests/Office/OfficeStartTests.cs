@@ -112,7 +112,7 @@ public class OfficeStartTests
         Assert.True(text.Length <= MemoryBridge.HookLimit, text.Length.ToString());
         Assert.Contains("[ ] The open step", text);
         Assert.DoesNotContain("Closed step", text);
-        Assert.Contains("Rules (D-469)", text);
+        Assert.Contains("Rules: without asking", text);
     }
 
     [Fact]
@@ -125,7 +125,7 @@ public class OfficeStartTests
         var text = OfficeBridge.StartText(office, new OfficeStart("home", Session: "s-1", Source: "compact"));
 
         Assert.True(text.Length <= MemoryBridge.HookLimit, text.Length.ToString());
-        Assert.Contains("Rules (D-469)", text);
+        Assert.Contains("Rules: without asking", text);
         Assert.Contains("…", text);
     }
 

@@ -32,8 +32,13 @@ public sealed record AikoEnvironment(string Name, IReadOnlyList<string> ConfigDi
     /// Project folders bound to this environment. Claude Code started inside them runs here.
     public IReadOnlyList<string> ProjectFolders { get; init; } = [];
 
-    /// The folder of this environment's Office (D-496). It is also the first project folder.
+    /// The folder of this environment's Office (D-496), null while its Office is off. It is also
+    /// the first project folder.
     public string? OfficeFolder { get; init; }
+
+    /// The folder of an Office the person turned off on the page of this environment (D-601): it
+    /// stays on disk and comes back when the Office is turned on again.
+    public string? OfficeParked { get; init; }
 
     public string Command => CustomCommand ?? LaunchCommand.FromEnvironmentName(Name);
 
@@ -51,7 +56,9 @@ public sealed record EnvironmentSettings(IReadOnlyList<AikoEnvironment> Environm
     /// reads as before, with none of them set.
     /// 3 added the persona flag. Older files read with the persona off.
     /// 4 added the Office folder. Older files get one when Aiko starts (OfficeFolders.Ensure).
-    public const int CurrentSchema = 4;
+    /// 5 added the answer about the Office and the parked Office folder (D-601). A file of schema 4
+    /// has no answer: OfficeConsent.Migrate gives one from what its Offices hold.
+    public const int CurrentSchema = 5;
 
     /// The tray has a ring and a dot, so Aiko keeps two environments (D-152).
     public const int MaxEnvironments = 2;
@@ -66,6 +73,10 @@ public sealed record EnvironmentSettings(IReadOnlyList<AikoEnvironment> Environm
 
     /// Which environment runs in folders bound to none. A name, for the same reason as the ring.
     public string? DefaultEnvironment { get; init; }
+
+    /// The answer to the step «Офис» of the checklist, for every environment at once (D-601):
+    /// true keeps the plan in the Office, false is «not now», null is not asked yet.
+    public bool? OfficeWanted { get; init; }
 
     public AikoEnvironment? Ring =>
         Environments.FirstOrDefault(e => e.Name == RingEnvironment) ?? Environments.FirstOrDefault();
@@ -138,6 +149,7 @@ public sealed record EnvironmentSettings(IReadOnlyList<AikoEnvironment> Environm
                     ProjectFolders = e.ProjectFolders?.Where(p => !string.IsNullOrWhiteSpace(p)).ToList() ?? [],
                     Providers = ProvidersFrom(e.Providers),
                     OfficeFolder = string.IsNullOrWhiteSpace(e.OfficeFolder) ? null : e.OfficeFolder,
+                    OfficeParked = string.IsNullOrWhiteSpace(e.OfficeParked) ? null : e.OfficeParked,
                 })
                 .ToList();
 
@@ -146,6 +158,7 @@ public sealed record EnvironmentSettings(IReadOnlyList<AikoEnvironment> Environm
                 {
                     RingEnvironment = file.RingEnvironment,
                     DefaultEnvironment = file.DefaultEnvironment,
+                    OfficeWanted = file.OfficeWanted,
                 }
                 : Empty;
         }
@@ -162,6 +175,7 @@ public sealed record EnvironmentSettings(IReadOnlyList<AikoEnvironment> Environm
                 SchemaVersion = CurrentSchema,
                 RingEnvironment = RingEnvironment ?? Ring?.Name,
                 DefaultEnvironment = DefaultEnvironment,
+                OfficeWanted = OfficeWanted,
                 Environments = Environments
                     .Select(e => new EnvironmentFile
                     {
@@ -173,6 +187,7 @@ public sealed record EnvironmentSettings(IReadOnlyList<AikoEnvironment> Environm
                         ProjectFolders = e.ProjectFolders.Count > 0 ? e.ProjectFolders : null,
                         Providers = e.Providers.SequenceEqual(AikoEnvironment.DefaultProviders) ? null : [.. e.Providers.Select(p => p.ToString().ToLowerInvariant())],
                         OfficeFolder = e.OfficeFolder,
+                        OfficeParked = e.OfficeParked,
                     })
                     .ToList(),
             },
@@ -195,6 +210,7 @@ public sealed record EnvironmentSettings(IReadOnlyList<AikoEnvironment> Environm
         public int SchemaVersion { get; set; }
         public string? RingEnvironment { get; set; }
         public string? DefaultEnvironment { get; set; }
+        public bool? OfficeWanted { get; set; }
         public List<EnvironmentFile>? Environments { get; set; }
     }
 
@@ -208,6 +224,7 @@ public sealed record EnvironmentSettings(IReadOnlyList<AikoEnvironment> Environm
         public IReadOnlyList<string>? ProjectFolders { get; set; }
         public IReadOnlyList<string>? Providers { get; set; }
         public string? OfficeFolder { get; set; }
+        public string? OfficeParked { get; set; }
     }
 }
 

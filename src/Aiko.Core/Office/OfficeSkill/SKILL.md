@@ -15,7 +15,7 @@ skill teaches how to write and how to keep the context small.
 - **Do not make plan files.** No PLAN.md, TODO.md or notes of your own for the work of a session.
   A plan of a task is the checklist of its card. A long brief for an agent is the first comment of
   the card; the description says "the full brief is in a comment".
-- **A fact lives in one place.** A card links a decision by its number (D-029), a document links a
+- **A fact lives in one place.** A card links a decision by its number in the decision log, a document links a
   card by its reference (AIKO-571). Do not copy text from one to the other.
 - **What you find on the way** is a line in the checklist of the card it belongs to, or a comment.
   A new card only on the owner's word. Close more than you open: the owner should see the work

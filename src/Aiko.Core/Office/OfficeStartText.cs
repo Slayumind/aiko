@@ -26,6 +26,15 @@ public static class OfficeStartText
     public static string Write(OfficeData office, OfficeStart start)
     {
         var work = OfficeWorkNow.Of(office, start.Session);
+
+        // A folder of no deck, with no card linked to the session, is likely not work of the
+        // Office at all (VS Code in somebody's project): one quiet line, no question and no rules.
+        // The rules are in the office skill for when the owner asks (D-601).
+        if (work is null && OfficeRefs.DeckOfFolder(office, start.Folder) is null)
+        {
+            return Quiet(start.Environment);
+        }
+
         var sections = new List<StartSection>
         {
             StartSection.Fixed(Intro(start.Environment)),
@@ -63,10 +72,13 @@ public static class OfficeStartText
         return string.Join("\n", parts);
     }
 
+    private static string Quiet(string environment) =>
+        $"Aiko Office: the environment \"{environment}\" keeps its plan in decks, cards and releases. This folder belongs to no deck. If the owner asks about the plan, cards or releases, use the office_* tools and the office skill.";
+
     private static string Intro(string environment) =>
         $"Aiko Office: the environment \"{environment}\" has an Office of decks, cards and releases. The office_* tools read and change it: office_focus, office_list, office_show, office_add, office_move, office_check, office_comment and others.";
 
-    /// The first question to the owner (D-468), or after a compaction the word to go on (D-547).
+    /// The first question to the owner, or after a compaction the word to go on.
     private static string Opening(OfficeStart start, bool linked) =>
         !start.GoesOn
             ? "Before the work starts, ask the owner one short question: do we work from the Office or on something new?"
@@ -99,9 +111,9 @@ public static class OfficeStartText
         return goesOn ? line : line + " Offer these as the work from the Office.";
     }
 
-    /// The rules of D-469 in a few lines.
+    /// The rules of the agent in the Office in a few lines.
     private const string Rules =
-        "Rules (D-469): without asking you may tick checklist items, mark cards done, add cards, edit their text, write comments, and tick a release criterion after your own check. A card is done only when its checklist is closed.\n"
+        "Rules: without asking you may tick checklist items, mark cards done, add cards, edit their text, write comments, and tick a release criterion after your own check. A card is done only when its checklist is closed.\n"
         + "The goal, criteria and cards of a release, the roadmap, archive and delete change only when the owner asked for it in so many words; then pass ownerAsked: true. Only the owner ships a release. Plan the day (office_plan_day) only when he asks.\n"
         + "The Office is the plan of the work: keep plans and task lists in cards and their checklists, not in PLAN.md, TODO files or notes of your own. Read only the cards you need (office_list, then office_show).\n"
         + "Keep texts short: a title is an action up to 50 characters, a description one or two sentences and a checklist of results with a yes or no answer. The office skill says how to write goals, criteria and cards. Do not leave an unfinished card silently: write a comment where you stopped.";

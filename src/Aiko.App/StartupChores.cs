@@ -47,20 +47,26 @@ static class StartupChores
         }
     }
 
-    /// Every environment has its Office folder (D-496). An environment from before the Office gets
-    /// one here; then the folder is made, and the copy of the day is taken.
+    /// An environment with its Office on has its folder (D-496, D-601). A file from before the
+    /// question about the Office gets its answer here from what its Offices hold; then the folders
+    /// are made, and the copy of the day is taken. Nothing is made without the answer yes.
     public static void PrepareOffices()
     {
-        var environments = SettingsStore.LoadEnvironments();
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        var (ensured, changed) = Aiko.Core.Office.OfficeFolders.Ensure(environments, ThisComputer.Platform, home);
-        if (changed)
+        var (migrated, answered) = Aiko.Core.Office.OfficeConsent.Migrate(SettingsStore.LoadEnvironments(), HoldsWork);
+        var (ensured, changed) = Aiko.Core.Office.OfficeFolders.Ensure(migrated, ThisComputer.Platform, home);
+        if (answered || changed)
         {
-            SettingsStore.SaveEnvironments(ensured);
+            ensured = SettingsStore.SaveEnvironments(ensured);
+            if (answered)
+            {
+                Log.Write($"office: the answer for an older file is {(ensured.OfficeWanted == true ? "yes, its Office holds work" : "open, its Office was empty")}");
+                PluginSync.Request("office answered");
+            }
         }
 
         var today = DateOnly.FromDateTime(DateTime.Now);
-        foreach (var environment in ensured.Environments)
+        foreach (var environment in ensured.Environments.Where(e => e.OfficeFolder is not null))
         {
             try
             {
@@ -71,6 +77,27 @@ static class StartupChores
             {
                 Log.Write($"the Office folder of {environment.Name} could not be prepared: {e.GetType().Name}");
             }
+        }
+    }
+
+    /// Whether an Office folder holds decks or cards: the work a person would lose without it.
+    private static bool HoldsWork(string folder)
+    {
+        try
+        {
+            if (!Directory.Exists(folder))
+            {
+                return false;
+            }
+
+            var office = OfficeDisk.Read(folder, DateOnly.FromDateTime(DateTime.Now)).Office;
+            return office.Decks.Count > 0 || office.Cards.Count > 0;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // An Office that cannot be read now may hold work: it is kept.
+            Log.Write($"office: a folder could not be read for the answer: {e.GetType().Name}");
+            return true;
         }
     }
 

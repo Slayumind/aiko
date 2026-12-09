@@ -41,6 +41,9 @@ public partial class GeneralPage : UserControl, IKeyedPage
     private readonly SettingsQuestion _delete;
     private readonly CheckBox _keepMemory;
     private readonly TextBlock _memoryLine = PageLines.Under("");
+    private readonly CheckBox _keepOffice;
+    private readonly TextBlock _officeLine = PageLines.Under("");
+    private IReadOnlyList<string> _offices = [];
     private readonly TextBlock _deletePortable = PageLines.Under(Strings.DeletePortable);
     private readonly TextBlock _deleteWorking = PageLines.Under(Strings.DeleteWorking);
 
@@ -50,6 +53,7 @@ public partial class GeneralPage : UserControl, IKeyedPage
         _restartBin = PageLines.Tick("");
         _restart = new SettingsQuestion(Keys, Strings.SettingsKeyStartOver, "");
         _keepMemory = PageLines.Tick(Strings.DeleteKeepMemory, _memoryLine);
+        _keepOffice = PageLines.Tick(Strings.DeleteKeepOffice, _officeLine);
         _delete = new SettingsQuestion(Keys, Strings.SettingsKeyRemoveAiko, "") { StaysAfter = true };
         DiagnosticsPair.Content = Keys.Pair(SettingsKeys.CopyDiagnostics, CopyDiagnostics);
         BuildEnd();
@@ -77,7 +81,8 @@ public partial class GeneralPage : UserControl, IKeyedPage
 
     /// Raised after the second click on "Remove Aiko", with whether the memory stays. Nothing here
     /// can be undone afterwards.
-    public event Action<bool>? DeleteRequested;
+    /// Remove Aiko: whether to keep the memory, and whether to keep the Office folders.
+    public event Action<bool, bool>? DeleteRequested;
 
     /// Raised when the window has to come back in another language.
     public event Action? ReopenRequested;
@@ -516,11 +521,14 @@ public partial class GeneralPage : UserControl, IKeyedPage
 
         EndBlock.Children.Add(PageLines.Line(Hint(Strings.DeleteWhat), Keys.Pair(SettingsKeys.RemoveAiko, _delete.Ask)));
         _delete.Add(_keepMemory);
+        _delete.Add(_keepOffice);
         _delete.Add(PageLines.Under(Strings.DeleteKeep));
         _delete.Add(_deletePortable);
         _delete.Add(_deleteWorking);
         _keepMemory.Checked += (_, _) => ShowWhatHappensToMemory();
         _keepMemory.Unchecked += (_, _) => ShowWhatHappensToMemory();
+        _keepOffice.Checked += (_, _) => ShowWhatHappensToOffice();
+        _keepOffice.Unchecked += (_, _) => ShowWhatHappensToOffice();
         _delete.Opening += FillDelete;
         _delete.Confirmed += RemoveAiko;
         EndBlock.Children.Add(_delete);
@@ -566,7 +574,23 @@ public partial class GeneralPage : UserControl, IKeyedPage
         _keepMemory.IsEnabled = true;
         _keepMemory.Visibility = Uninstall.MemoryIsWorthKeeping() ? Visibility.Visible : Visibility.Collapsed;
         ShowWhatHappensToMemory();
+
+        // The Office is the person's plan: it stays unless they say no (D-601). Without Office
+        // folders on this disk there is nothing to ask about.
+        _offices = Uninstall.OfficeFolders();
+        _keepOffice.IsChecked = true;
+        _keepOffice.IsEnabled = true;
+        _keepOffice.Visibility = _offices.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        ShowWhatHappensToOffice();
     }
+
+    /// The line under the tick of the Office: the folders that stay, or that they go too.
+    private void ShowWhatHappensToOffice()
+    {
+        var folders = string.Join(Strings.OfficeStepAnd, _offices.Select(PageLines.PathInText));
+        _officeLine.Text = string.Format(_keepOffice.IsChecked == true ? Strings.DeleteOfficeStays : Strings.DeleteOfficeGoes, folders);
+    }
+
 
     /// The line under the tick says what the tick does now: where the file stays, or that it goes.
     private void ShowWhatHappensToMemory() =>
@@ -580,6 +604,7 @@ public partial class GeneralPage : UserControl, IKeyedPage
     {
         _deleteWorking.Visibility = Visibility.Visible;
         _keepMemory.IsEnabled = false;
-        DeleteRequested?.Invoke(_keepMemory.IsChecked == true);
+        _keepOffice.IsEnabled = false;
+        DeleteRequested?.Invoke(_keepMemory.IsChecked == true, _keepOffice.IsChecked == true);
     }
 }

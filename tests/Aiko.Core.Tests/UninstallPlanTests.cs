@@ -243,4 +243,27 @@ public class UninstallPlanTests
         Assert.True(UninstallPlan.MayDelete(Windows, Windows.SettingsFolder, keepMemory: false));
         Assert.True(UninstallPlan.MayDelete(Mac, Mac.SettingsFolder, keepMemory: false));
     }
+    /// Unticked «Сохранить Офис» takes only the Office folders Aiko made in ~\Aiko, on or parked
+    /// (D-601). A folder the person chose elsewhere, ~\Aiko itself and anything that only looks
+    /// like an Office are never on the list.
+    [Fact]
+    public void Only_the_Office_folders_Aiko_made_may_go()
+    {
+        var settings = new EnvironmentSettings(
+        [
+            new AikoEnvironment("Aiko", [@"C:\Users\me\.claude"]) { OfficeFolder = @"C:\Users\me\Aiko\office-aiko" },
+            new AikoEnvironment("Work", [@"C:\Users\me\.claude-work"]) { OfficeParked = @"C:\Users\me\Aiko\office-work\" },
+            new AikoEnvironment("Own", [@"C:\Users\me\.claude-own"]) { OfficeFolder = @"D:\plans" },
+            new AikoEnvironment("Root", [@"C:\Users\me\.claude-root"]) { OfficeFolder = @"C:\Users\me\Aiko" },
+            new AikoEnvironment("Bare", [@"C:\Users\me\.claude-bare"]) { OfficeFolder = @"C:\Users\me\Aiko\office-" },
+            new AikoEnvironment("Deep", [@"C:\Users\me\.claude-deep"]) { OfficeFolder = @"C:\Users\me\Aiko\office-aiko\inside" },
+            new AikoEnvironment("Climb", [@"C:\Users\me\.claude-climb"]) { OfficeFolder = @"C:\Users\me\Aiko\office-..\..\.claude" },
+        ]);
+
+        Assert.Equal(
+            [@"C:\Users\me\Aiko\office-aiko", @"C:\Users\me\Aiko\office-work\"],
+            UninstallPlan.OfficeFoldersToDelete(settings, PlatformConventions.Windows, @"C:\Users\me"));
+        Assert.True(UninstallPlan.KeepsOffice(null));
+        Assert.False(UninstallPlan.KeepsOffice(false));
+    }
 }

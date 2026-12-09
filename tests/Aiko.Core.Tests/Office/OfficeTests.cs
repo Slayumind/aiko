@@ -323,7 +323,7 @@ public class OfficeTests
         [
             new AikoEnvironment("Aiko", [@"C:\Users\me\.claude"]) { ProjectFolders = [@"D:\code"] },
             new AikoEnvironment("Work", [@"C:\Users\me\.claude-work"]) { OfficeFolder = @"E:\office" },
-        ]);
+        ]) { OfficeWanted = true };
 
         var (ensured, changed) = OfficeFolders.Ensure(settings, PlatformConventions.Windows, @"C:\Users\me");
 

@@ -31,7 +31,7 @@ static class Uninstall
     ///
     /// The hook finds what this run left: a memory that was kept is kept again, and a memory that
     /// was deleted is not there to keep.
-    public static void RemoveFromApp(bool keepMemory)
+    public static void RemoveFromApp(bool keepMemory, bool keepOffice)
     {
         // Both of these before Cleanup: afterwards the folder the log lives in is gone, and one
         // more line would make it again.
@@ -40,7 +40,7 @@ static class Uninstall
             ? "uninstall: asked from the app, this copy has no uninstaller"
             : "uninstall: asked from the app");
 
-        Cleanup(keepMemory);
+        Cleanup(keepMemory, keepOffice);
 
         if (uninstaller is null)
         {
@@ -92,10 +92,13 @@ static class Uninstall
         }
     }
 
-    /// keepMemory is the person's answer, or null when nobody could be asked.
-    public static void Cleanup(bool? keepMemory)
+    /// keepMemory and keepOffice are the person's answers, or null when nobody could be asked.
+    public static void Cleanup(bool? keepMemory, bool? keepOffice = null)
     {
         var deadline = DateTimeOffset.UtcNow + PluginBudget;
+
+        // Read before Aiko's folders go: environments.json, which names the Office folders, is in one.
+        var offices = UninstallPlan.KeepsOffice(keepOffice) ? [] : OfficeFolders();
 
         var folders = ClaudeFoldersAikoMayHaveTouched();
         foreach (var folder in folders)
@@ -120,7 +123,30 @@ static class Uninstall
         PluginSync.RemoveNow(folders, deadline);
 
         RemoveOwnFolders(UninstallPlan.KeepsMemory(keepMemory, MemoryIsWorthKeeping()));
+        RemoveOffices(offices);
     }
+
+    /// The Office folders Aiko made that are on this disk now: what «Сохранить Офис» is about.
+    public static IReadOnlyList<string> OfficeFolders() =>
+        [.. UninstallPlan.OfficeFoldersToDelete(SettingsStore.LoadEnvironments(), ThisComputer.Platform, Home).Where(Directory.Exists)];
+
+    /// The Office folders the person chose to let go (D-601). The list comes from the plan only,
+    /// so nothing outside ~/Aiko/office-* is on it.
+    private static void RemoveOffices(IReadOnlyList<string> offices)
+    {
+        foreach (var folder in offices)
+        {
+            try
+            {
+                Directory.Delete(folder, recursive: true);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+            }
+        }
+    }
+
+    private static readonly string Home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
     /// A folder that keeps a file is emptied around it, and the other one goes whole.
     private static void RemoveOwnFolders(bool keepMemory)

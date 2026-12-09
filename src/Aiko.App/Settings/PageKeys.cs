@@ -212,6 +212,18 @@ public sealed class SettingsQuestion : ContentControl
 /// The parts the pages put together: a block on the left and its pairs on the right.
 static class PageLines
 {
+    private static readonly string Home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+
+    /// A folder the way people read it: ~\.claude-work rather than the whole path.
+    public static string ShortPath(string folder) =>
+        folder.StartsWith(Home, StringComparison.OrdinalIgnoreCase) ? "~" + folder[Home.Length..] : folder;
+
+    /// A folder inside a sentence: short, and kept on one line, because a line that breaks at the
+    /// hyphen of «office-kodiaks» or at a slash reads as two words. A word joiner around each of
+    /// them does it.
+    public static string PathInText(string folder) =>
+        string.Concat(ShortPath(folder).Select(c => c is '-' or '\\' or '/' ? "\u2060" + c + "\u2060" : c.ToString()));
+
     /// The room between two pairs at the right of a block.
     public const double PairGap = 20;
 
