@@ -76,7 +76,7 @@ public class SeriesTests
         var office = Path.Combine(SpecCases.Repository(), "src", "Aiko.Core", "Office");
         var found = Directory.EnumerateFiles(office, "*.cs", SearchOption.AllDirectories)
             .Where(path => !path.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
-            .Where(path => System.Text.RegularExpressions.Regex.IsMatch(File.ReadAllText(path), @"StateSigns\.Of\(|StateSign\.(Blocked|Open)\b"))
+            .Where(path => System.Text.RegularExpressions.Regex.IsMatch(File.ReadAllText(path), @"StateSigns\.Of\(|StateSign\.(Blocked|Open)\b|\[\{\([\w.]+ \? ""x"" : "" ""\)\}\]"))
             .Select(Path.GetFileName);
         Assert.Empty(found);
     }
