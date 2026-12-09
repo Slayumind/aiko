@@ -81,12 +81,31 @@ public class OfficeJudgeCaseTests
         foreach (var row in Cases.GetProperty("hook").EnumerateArray())
         {
             var outcome = new JudgeOutcome(1, row.GetProperty("proven").GetBoolean(), [(0, "Item", "why")], row.GetProperty("rounds").GetInt32());
+            var name = row.GetProperty("name").GetString();
             var output = OfficeJudge.HookOutput([outcome], _ => "AIKO-1");
-            Assert.True(row.GetProperty("blocks").GetBoolean() == output is not null, row.GetProperty("name").GetString());
-            if (output is not null)
+            var root = output is null ? (JsonElement?)null : JsonDocument.Parse(output).RootElement;
+            var blocks = root is { } r && r.TryGetProperty("decision", out var decision) && decision.GetString() == "block";
+            Assert.True(row.GetProperty("blocks").GetBoolean() == blocks, name);
+            var message = root is { } m && m.TryGetProperty("systemMessage", out var said) ? said.GetString() : null;
+            Assert.True(row.GetProperty("message").GetString() == message, name);
+            Assert.True(outcome.Proven == (output is null), name + ": an unproven card is never silent");
+        }
+    }
+
+    [Fact]
+    public void The_agent_reads_the_verdicts_the_window_shows()
+    {
+        foreach (var row in Cases.GetProperty("words").EnumerateArray())
+        {
+            var card = Card(row.GetProperty("items")) with
             {
-                Assert.Equal("block", JsonDocument.Parse(output).RootElement.GetProperty("decision").GetString());
-            }
+                Deck = "AIKO",
+                Verdicts = row.GetProperty("verdicts").GetArrayLength() == 0 ? null
+                    : [.. row.GetProperty("verdicts").EnumerateArray().Select(v => new ItemVerdict { Item = v[0].GetString()!, Proven = v[1].GetBoolean(), Why = v[2].GetString()! })],
+                JudgeRounds = row.GetProperty("rounds").GetInt32(),
+                Judging = row.GetProperty("judging").GetBoolean() ? new JudgeRequest { Who = "s", Asked = Now } : null,
+            };
+            Assert.True(row.GetProperty("text").GetString() == OfficeWords.ChecklistText(card), row.GetProperty("name").GetString() + "\n" + OfficeWords.ChecklistText(card));
         }
     }
 

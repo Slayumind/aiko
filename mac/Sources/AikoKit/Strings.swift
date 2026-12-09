@@ -603,6 +603,7 @@ public enum Strings {
         "JudgeUnproven": ("not proven: {0}", "не доказано: {0}"),
         "JudgeAccepted": ("accepted {0} of {1}", "принято {0} из {1}"),
         "JudgeWaits": ("waits for the judge", "ждёт судью"),
+        "JudgeGaveUp": ("The judge did not accept {0}, and the tries are over. The card waits for you. Not proven: {1}", "Судья не принял {0}, попытки кончились. Карточка ждёт тебя. Не доказано: {1}"),
         "JudgeSwitch": ("The judge of done", "Судья готовности"),
         "JudgeSwitchHint": ("Before an agent's card goes to Done, a cheap model checks every item of its checklist against the session.", "Прежде чем карточка агента уйдёт в «Готово», дешёвая модель сверяет каждый пункт её чек-листа с сессией."),
         "JudgeCostHint": ("A check costs {0} on average, as Claude Code estimates it; checks so far: {1}.", "Проверка в среднем стоит {0} по оценке Claude Code, проверок: {1}."),
@@ -2783,6 +2784,9 @@ public enum Strings {
 
     /// waits for the judge
     public static var judgeWaits: String { Strings.get("JudgeWaits") }
+
+    /// The judge did not accept {0}, and the tries are over. The card waits for you. Not proven:...
+    public static var judgeGaveUp: String { Strings.get("JudgeGaveUp") }
 
     /// The judge of done
     public static var judgeSwitch: String { Strings.get("JudgeSwitch") }

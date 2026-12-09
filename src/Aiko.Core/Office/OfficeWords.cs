@@ -95,7 +95,7 @@ public static class OfficeWords
         if (items.Count > 0)
         {
             text.Line().Line($"Checklist ({items.Count(i => i.Done)} of {items.Count} done):");
-            AppendChecklist(text, items);
+            AppendChecklist(text, card);
         }
 
         var blockers = OfficeCards.BlockersOf(office, card.Number);
@@ -134,7 +134,7 @@ public static class OfficeWords
         }
 
         var text = new StringBuilder($"{OfficeRefs.Of(card)} checklist ({items.Count(i => i.Done)} of {items.Count} done):\n");
-        AppendChecklist(text, items);
+        AppendChecklist(text, card);
         return text.ToString().TrimEnd();
     }
 
@@ -264,11 +264,35 @@ public static class OfficeWords
     /// "a task", "an idea": the article a type word takes in English.
     private static string WithArticle(string word) => ("aeiou".Contains(word[0]) ? "an " : "a ") + word;
 
-    private static void AppendChecklist(StringBuilder text, IReadOnlyList<ChecklistItem> items)
+    /// The checklist as the agent reads it, from the same lines the window draws (D-603): «[!]» is
+    /// an item the judge did not accept, and under a judged item stands what proved it or what was
+    /// missing. Only open: the accepted items are left out, an item with «!» stays.
+    internal static void AppendChecklist(StringBuilder text, OfficeCard card, bool onlyOpen = false)
     {
-        foreach (var item in items)
+        foreach (var line in OfficeJudge.Lines(card).Where(line => !onlyOpen || line.Sign != Series.StateSign.Done))
         {
-            text.Line($"  {item.Index + 1}. [{(item.Done ? "x" : " ")}] {item.Text}");
+            var mark = line.Sign switch
+            {
+                Series.StateSign.Done => "x",
+                Series.StateSign.NotAccepted => "!",
+                _ => " ",
+            };
+            text.Line($"  {line.Item.Index + 1}. [{mark}] {line.Item.Text}");
+            if (line.Item.Done && OfficeJudge.Of(card, line.Item.Text) is { } verdict)
+            {
+                text.Line($"     {(verdict.Proven ? "proven" : "not proven")}: {verdict.Why}");
+            }
+        }
+
+        if (card.Judging is not null)
+        {
+            text.Line("  Waits for the judge: at the end of the turn it reads the session.");
+        }
+        else if (OfficeJudge.NotAccepted(card))
+        {
+            text.Line(card.JudgeRounds >= OfficeJudge.MaxRounds
+                ? $"  The judge did not accept the items with [!] {card.JudgeRounds} times in a row: the card waits for the owner. Do not move it to done again without new proof."
+                : "  The judge did not accept the items with [!]: show the proof in the session, then move the card to done again.");
         }
     }
 }
