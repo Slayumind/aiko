@@ -35,7 +35,7 @@ public class BranchChipsTests
     {
         foreach (var row in Cases.GetProperty("marks").EnumerateArray())
         {
-            var mark = row.TryGetProperty("waitingOnly", out var only) && only.GetBoolean() ? BranchChips.Waiting(Counts(row)) : BranchChips.Mark(Counts(row));
+            var mark = BranchChips.Mark(Counts(row));
             var sign = row.GetProperty("sign");
             if (sign.ValueKind == JsonValueKind.Null)
             {

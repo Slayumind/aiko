@@ -1,5 +1,5 @@
 {
-  "comment": "The chips of the left column of the window (D-595, D-597). faces: the face of the Agents chip from all agents of both environments (stopped, waiting, done, working) and the fullest limit, in the order of D-584; null without a persona (the chip shows square-terminal). marks: one sign and the number of all who wait, the rule of the tray; on the Agents chip only working shows * and its number, on the chip of an environment it shows nothing (waitingOnly). rows: the full row of the tip, most important first. percents: the limit on an environment chip from 50 % in Ink, Soft (LimitSoft) from 75 %, Strong (LimitStrong) from 90 % (D-597). shares: the widths of a pair, equal while each content fits in half, else by content. fit: what stays on a narrow chip, the percent goes first. where: the words after Aiko in the title bar.",
+  "comment": "The chips of the left column of the window (D-595, D-597). faces: the face of the Agents chip from all agents of both environments (stopped, waiting, done, working) and the fullest limit, in the order of D-584; null without a persona (the chip shows square-terminal). marks: one sign and the number of all who wait, the rule of the tray; agents that only work show * and their number, on the Agents chip and on the chip of an environment not chosen alike (D-600). rows: the full row of the tip, most important first. percents: the limit on an environment chip from 50 % in Ink, Soft (LimitSoft) from 75 %, Strong (LimitStrong) from 90 % (D-597). shares: the widths of a pair, equal while each content fits in half, else by content. fit: what stays on a narrow chip, the percent goes first. where: the words after Aiko in the title bar.",
   "faces": [
     { "stopped": 0, "waiting": 0, "done": 0, "working": 0, "limit": null, "persona": true, "face": "Fresh" },
     { "stopped": 0, "waiting": 0, "done": 0, "working": 2, "limit": 40, "persona": true, "face": "Working" },
@@ -15,8 +15,6 @@
   "marks": [
     { "stopped": 0, "waiting": 0, "done": 0, "working": 0, "sign": null, "count": 0 },
     { "stopped": 0, "waiting": 0, "done": 0, "working": 2, "sign": "Working", "count": 2 },
-    { "stopped": 0, "waiting": 0, "done": 0, "working": 2, "waitingOnly": true, "sign": null, "count": 0 },
-    { "stopped": 0, "waiting": 1, "done": 0, "working": 2, "waitingOnly": true, "sign": "AsksYou", "count": 1 },
     { "stopped": 0, "waiting": 0, "done": 3, "working": 2, "sign": "YourTurn", "count": 3 },
     { "stopped": 0, "waiting": 1, "done": 0, "working": 0, "sign": "AsksYou", "count": 1 },
     { "stopped": 0, "waiting": 2, "done": 3, "working": 1, "sign": "AsksYou", "count": 5 },

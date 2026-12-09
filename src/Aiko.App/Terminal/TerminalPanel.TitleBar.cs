@@ -132,12 +132,12 @@ sealed partial class TerminalPanel
     }
 
     /// The chip of an environment: its name, its limit from 50 % (D-597), and on a chip that is not
-    /// chosen the sign of its most important state with the count of all who wait. The percent is
+    /// chosen the mark of its agents by the rule of the Agents chip (D-600). The percent is
     /// all it says of the limit: no card opens over it. The tip has the full row of the agents only
     /// when somebody is there; the name alone the chip says itself.
     private FrameworkElement EnvironmentChip(TabView tab)
     {
-        var mark = tab.Selected ? null : BranchChips.Waiting(tab.Sessions);
+        var mark = tab.Selected ? null : BranchChips.Mark(tab.Sessions);
         var percent = tab.Limit?.Percent;
         return Chip(null, tab.Name, tab.Selected, mark, BranchChips.Percent(percent), BranchChips.Tone(percent),
             BranchChips.Row(tab.Sessions) is { Length: > 0 } row ? row : null, () => TabPicked?.Invoke(tab.Name), element => _environmentChips[tab.Name] = element);
