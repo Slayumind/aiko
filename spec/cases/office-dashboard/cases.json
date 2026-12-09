@@ -1,5 +1,5 @@
 {
-  "comment": "The dashboard (D-550, D-551): the boards of the 7 days and the 90 days window of two Offices, the summary of today, the selection, the roll of the window and the sessions that wait. offices are as office.json and archive.json write them (a card without created or title gets a fixed one). A day is counted on the clock of now: a card done at 23:30 UTC on 6 December is done on 7 December at +01:00. A board names its first and last day, its count, its deck order (the most items first, a tie in the order the decks first come, the cards without a deck, \"\", last), its table of decks («Другое» last and always there) and per column its day, now, monday (a Monday that is not the first column), its items as environment:number grouped by deck, and its bar as [deck, width, step]. lit: the items that stay in colour for a selection (pick: column:i, item:env:n, deck:CODE or null) on the 7 days board, and the number over each column. toggle: [current, clicked, after]. open: what Enter opens. roll: [back, step, after]. forward: the tone of the pair → for a window back n. waiting: the sessions that need the owner, the newest first, as [session, sign, what, meta] in English; ages: [milliseconds, words].",
+  "comment": "The dashboard (D-550, D-551): the boards of the 7 days and the 90 days window of two Offices, the summary of today, the selection, the roll of the window. offices are as office.json and archive.json write them (a card without created or title gets a fixed one). A day is counted on the clock of now: a card done at 23:30 UTC on 6 December is done on 7 December at +01:00. A board names its first and last day, its count, its deck order (the most items first, a tie in the order the decks first come, the cards without a deck, \"\", last), its table of decks («Другое» last and always there) and per column its day, now, monday (a Monday that is not the first column), its items as environment:number grouped by deck, and its bar as [deck, width, step]. lit: the items that stay in colour for a selection (pick: column:i, item:env:n, deck:CODE or null) on the 7 days board, and the number over each column. toggle: [current, clicked, after]. open: what Enter opens. roll: [back, step, after]. forward: the tone of the pair → for a window back n. ages: [milliseconds, words].",
   "now": "2026-12-07T10:00:00+01:00",
   "offices": [
     {
@@ -118,20 +118,5 @@
   ],
   "roll": [[0, 1, 1], [1, -1, 0], [0, -1, 0], [3, -1, 2]],
   "forward": [[0, "Closed"], [1, "Normal"]],
-  "waitingNow": 1000000000,
-  "sessions": [
-    { "id": "s1", "name": "Voice", "activity": "Waiting", "detail": "git push origin main", "since": 999760000 },
-    { "id": "s2", "name": "Balance", "activity": "Waiting", "detail": "", "since": 996280000 },
-    { "id": "s3", "name": "Cards", "activity": "Done", "detail": "", "since": 998800000 },
-    { "id": "s4", "name": "Stopped one", "activity": "Exited", "detail": "", "since": 999970000 },
-    { "id": "s5", "name": "Busy", "activity": "Working", "detail": "a.cs", "since": 1000000000 },
-    { "id": "s6", "name": "Idle", "activity": "Idle", "detail": "", "since": 0 }
-  ],
-  "waiting": [
-    ["s4", "Stopped", "Stopped one", "<1m · stopped"],
-    ["s1", "AsksYou", "git push origin main", "4m · asks you · Voice"],
-    ["s2", "AsksYou", "Balance", "1h · asks you"],
-    ["s3", "YourTurn", "Cards", "20m · free"]
-  ],
   "ages": [[0, "<1m"], [59999, "<1m"], [60000, "1m"], [3599999, "59m"], [3600000, "1h"], [86400000, "1d"], [-5, "<1m"]]
 }
