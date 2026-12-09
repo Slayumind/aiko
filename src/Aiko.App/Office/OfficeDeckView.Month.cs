@@ -82,9 +82,7 @@ sealed partial class OfficeDeckView
         var panel = new StackPanel { Background = Brushes.Transparent };
         if (column.Rows.Count == 0)
         {
-            var empty = PlanLook.Small(Strings.DeckMonthEmpty, "QuietText");
-            empty.TextWrapping = TextWrapping.Wrap;
-            panel.Children.Add(empty);
+            panel.Children.Add(OfficeParts.Empty(Strings.DeckMonthEmpty, new Thickness(0)));
         }
 
         foreach (var row in column.Rows)

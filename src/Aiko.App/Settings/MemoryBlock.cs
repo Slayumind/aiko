@@ -352,7 +352,7 @@ sealed class MemoryBlock : StackPanel
             count.Text = string.Format(Strings.MemoryCount, length, MemoryRules.MaxLength);
             count.Foreground = Tokens.Brush(fits ? "Muted" : "Caution");
             saveButton.IsEnabled = canSave && fits && !string.IsNullOrWhiteSpace(textField.Text);
-            saveButton.Opacity = saveButton.IsEnabled ? 1 : 0.45;
+            saveButton.Opacity = saveButton.IsEnabled ? 1 : Tokens.Get<double>("OffOpacity");
         }
 
         textField.TextChanged += (_, _) => Count();

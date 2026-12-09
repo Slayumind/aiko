@@ -16,8 +16,6 @@ namespace Aiko.App;
 /// pairs. The words are the words of the mockup.
 sealed class SearchPanel(SearchLook look, IReadOnlyList<OfficeStore> stores)
 {
-    private const double Side = 16;
-    private const double Top = 18;
 
     /// The column of the words of the pairs, 7.5em of the panel type as on the mockup. A language
     /// with a longer word, as "Conversations", widens it, so every value keeps its gap.
@@ -30,7 +28,7 @@ sealed class SearchPanel(SearchLook look, IReadOnlyList<OfficeStore> stores)
 
     public FrameworkElement Show(SearchFound found, SearchItem? item, SearchConversation? conversation, SearchReturn? returned, HoldStrip? strip, bool both)
     {
-        var panel = new StackPanel { Margin = new Thickness(Side, Top, Side, Top) };
+        var panel = new StackPanel { Margin = OfficeParts.PanelInset };
         var parts = item?.Group switch
         {
             null when returned is not null && found.Groups.All(group => group.Items.All(i => i.Key != returned.Key)) => Returned(returned),

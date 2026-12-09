@@ -302,17 +302,10 @@ sealed partial class OfficeDeckView : OfficeView
     /// The name of the column and its count; Today counts its done cards of the day too: «2 из 6».
     private static FrameworkElement ColumnHead(DeckColumn column)
     {
-        var top = new DockPanel();
         var count = column.When == Horizon.Today && column.Count > 0
             ? PlanLook.CountOf(column.Done, column.Count)
             : column.Total.ToString(CultureInfo.CurrentCulture);
-        var number = PlanLook.Small(count, "Muted");
-        DockPanel.SetDock(number, Dock.Right);
-        top.Children.Add(number);
-        var label = PlanLook.Small(OfficeLook.WhenName(column.When), "QuietText");
-        label.TextTrimming = TextTrimming.CharacterEllipsis;
-        top.Children.Add(label);
-        return top;
+        return OfficeParts.ColumnHead(PlanLook.Small(OfficeLook.WhenName(column.When), "QuietText"), PlanLook.Small(count, "Muted"));
     }
 
     /// The rows of the five columns in one scroll.

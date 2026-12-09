@@ -239,7 +239,7 @@ abstract class OfficeView
             return true;
         }
 
-        return page.PressKey(e.Key == Key.System ? e.SystemKey : e.Key, Keyboard.Modifiers, e.IsRepeat, typing: false);
+        return page.PressKey(InputKeys.Pressed(e), Keyboard.Modifiers, e.IsRepeat, typing: false);
     }
 
     private void CloseDraft()

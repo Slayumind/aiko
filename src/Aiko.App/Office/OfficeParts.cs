@@ -43,14 +43,33 @@ static class OfficeParts
     public const double LabelGap = 14;
 
     /// What an empty column or page says, in one width (D-518): "Empty." in a column.
-    public static TextBlock Empty(string text)
+    /// The inset of a side panel of the Office and of a document (the tokens PanelSide, PanelTop).
+    public static Thickness PanelInset => new(Tokens.Get<double>("PanelSide"), Tokens.Get<double>("PanelTop"), Tokens.Get<double>("PanelSide"), Tokens.Get<double>("PanelTop"));
+
+    /// The head of a column: its name, quiet and cut short when the column is narrow, and its count
+    /// at the right. The Plan and the deck screen take it, each with its own tones.
+    public static DockPanel ColumnHead(TextBlock name, TextBlock count)
+    {
+        var top = new DockPanel();
+        DockPanel.SetDock(count, Dock.Right);
+        top.Children.Add(count);
+        name.TextTrimming = TextTrimming.CharacterEllipsis;
+        top.Children.Add(name);
+        return top;
+    }
+
+    public static TextBlock Empty(string text) => Empty(text, new Thickness(Gutter, 12, Gutter, 12));
+
+    /// The one empty state of the Office: small quiet words, at most 420 wide. margin places it
+    /// where the screen has its own inset: a page, a column of a month, the column of decks.
+    public static TextBlock Empty(string text, Thickness margin)
     {
         var empty = Widgets.Text(text, "TextSmall", "QuietText", FontWeights.Normal);
         empty.TextWrapping = TextWrapping.Wrap;
         empty.MaxWidth = 420;
         empty.HorizontalAlignment = HorizontalAlignment.Left;
         empty.VerticalAlignment = VerticalAlignment.Top;
-        empty.Margin = new Thickness(Gutter, 12, Gutter, 12);
+        empty.Margin = margin;
         return empty;
     }
 

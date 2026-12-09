@@ -72,7 +72,7 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
         row.Children.Add(name);
         if (!selected)
         {
-            Brighten(row, name, "Muted");
+            Widgets.FadeOnHover(row, name, "Muted");
         }
 
         OnClick(row, click);
@@ -112,7 +112,7 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
         grid.Children.Add(words);
         if (!selected)
         {
-            Brighten(grid, words, tone, lit ? "Ink" : "Muted");
+            Widgets.FadeOnHover(grid, words, tone, lit ? "Ink" : "Muted");
         }
 
         if (meta is not null)
@@ -248,7 +248,7 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
         if (click is not null)
         {
             grid.Cursor = Cursors.Hand;
-            Brighten(grid, label, "Muted");
+            Widgets.FadeOnHover(grid, label, "Muted");
             OnClick(grid, click);
         }
 
@@ -277,7 +277,7 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
         if (click is not null)
         {
             grid.Cursor = Cursors.Hand;
-            Brighten(grid, text, "Muted");
+            Widgets.FadeOnHover(grid, text, "Muted");
             OnClick(grid, click);
         }
 
@@ -317,13 +317,5 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
         number.HorizontalAlignment = HorizontalAlignment.Right;
         Grid.SetColumn(number, column);
         grid.Children.Add(number);
-    }
-
-    /// The text grows one step brighter while the mouse is over the element, with the one fade.
-    private static void Brighten(UIElement over, TextBlock text, string tone, string hover = "Ink")
-    {
-        var ink = new SolidColorBrush(((SolidColorBrush)Tokens.Brush(tone)).Color);
-        text.Foreground = ink;
-        Widgets.FadeOnHover(over, ink, tone, hover);
     }
 }

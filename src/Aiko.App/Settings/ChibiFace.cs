@@ -77,12 +77,12 @@ sealed class ChibiFace : Image
     {
         _timer.Stop();
         var next = FaceShuffle.Next(_face, _random.NextDouble());
-        var fadeOut = new DoubleAnimation(1, 0, FaceShuffle.Fade);
+        var fadeOut = Motion.To(0, Motion.Or0(FaceShuffle.Fade), Motion.Standard);
         fadeOut.Completed += (_, _) =>
         {
             _face = next;
             Source = FaceDrawing.For(next, FaceGround.Dark, Width);
-            BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, FaceShuffle.Fade));
+            BeginAnimation(OpacityProperty, Motion.To(1, Motion.Or0(FaceShuffle.Fade), Motion.Standard));
             Follow();
         };
         BeginAnimation(OpacityProperty, fadeOut);

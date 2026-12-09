@@ -195,15 +195,15 @@ static class OfficeLook
     public static string? Refusal(OfficeBookResult result) => Refusal(new OfficeResult(result.Book.Office, result.Refusal));
 
     /// When a thing happened: "today, 19:22", "yesterday, 19:22" or "23 November, 19:22".
+    /// Today or yesterday is told by the core, by the one rule of the list of sessions.
     public static string When(DateTimeOffset at, DateTimeOffset now)
     {
         var local = at.ToLocalTime();
         var time = local.ToString("t", Culture);
-        var days = DateOnly.FromDateTime(now.ToLocalTime().Date).DayNumber - DateOnly.FromDateTime(local.Date).DayNumber;
-        return days switch
+        return Aiko.Core.Terminal.SessionRows.DayOf(at.ToUnixTimeSeconds(), now.ToUnixTimeSeconds(), (int)now.ToLocalTime().Offset.TotalMinutes) switch
         {
-            <= 0 => string.Format(Culture, Strings.OfficeTodayAt, time),
-            1 => string.Format(Culture, Strings.OfficeYesterday, time),
+            Aiko.Core.Terminal.UsedDay.Today => string.Format(Culture, Strings.OfficeTodayAt, time),
+            Aiko.Core.Terminal.UsedDay.Yesterday => string.Format(Culture, Strings.OfficeYesterday, time),
             _ => local.ToString(Strings.Language == StringLanguage.Russian ? "d MMMM" : "MMMM d", Culture) + ", " + time,
         };
     }
@@ -230,9 +230,8 @@ static class OfficeLook
     /// Month names and dates follow the language of the window, not of Windows: "ноябрь 2026".
     public static CultureInfo Culture => LanguageChoice.Words;
 
-    /// The Russian forms count by the last digits (21 карточка); English has "one" only for 1.
-    private static CountForm Form(int count) =>
-        Strings.Language == StringLanguage.Russian ? CountForms.Of(count) : count == 1 ? CountForm.One : CountForm.Many;
+    /// The form of a count in the language of the window, by the one rule of the core.
+    private static CountForm Form(int count) => CountForms.InLanguage(count);
 
     /// The name of a month of the roadmap ("2026-10") in the language of the window, as the
     /// release window shows it: "декабрь".

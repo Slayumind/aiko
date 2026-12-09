@@ -193,7 +193,7 @@ public partial class InputMapTests
     }
 
     /// A key of the keyboard compared by hand: Key.Enter, Key.F, System.Windows.Input.Key.Escape.
-    [GeneratedRegex(@"(?:(?<![\w.])|(?<=Input\.))Key\.(Enter|Escape|Tab|Up|Down|Left|Right|Delete|Space|F\d+|Home|End|PageUp|PageDown|[A-Z]|D\d|Oem\w+|NumPad\d|Add|Subtract)\b")]
+    [GeneratedRegex(@"(?:(?<![\w.])|(?<=Input\.))Key\.(Enter|Escape|Tab|Up|Down|Left|Right|Delete|Back|System|Space|F\d+|Home|End|PageUp|PageDown|[A-Z]|D\d|Oem\w+|NumPad\d|Add|Subtract)\b")]
     private static partial Regex RawKey();
 
     [GeneratedRegex(@"\{key:(\w+)\}")]

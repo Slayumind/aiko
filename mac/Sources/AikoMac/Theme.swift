@@ -181,6 +181,11 @@ enum Theme {
     static let ruleLine: CGFloat = 1
     /// The left and right edge of a page: the bar of an Office screen, its columns, its tables and the bar and body of a document window all start their text this far from the edge.
     static let pageGutter: CGFloat = 20
+    /// How pale a thing that cannot be used now is: a closed key, an action that cannot be pressed, a block that is turned off.
+    static let offOpacity: Double = 0.45
+    /// The inset of a side panel of the Office and of a document: its sides, and its top and bottom.
+    static let panelSide: CGFloat = 16
+    static let panelTop: CGFloat = 18
     /// The square of an icon action: in a bar of a screen or a document, in a row of a list, and the width of a button of the title bar, which reaches from the top to the line.
     static let actionBar: CGFloat = 38
     static let actionRow: CGFloat = 22

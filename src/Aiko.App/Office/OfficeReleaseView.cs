@@ -83,6 +83,6 @@ sealed class OfficeReleaseView : OfficeView
             return;
         }
 
-        e.Handled = _page.PressKey(e.Key == Key.System ? e.SystemKey : e.Key, Keyboard.Modifiers, e.IsRepeat, typing: false);
+        e.Handled = _page.PressKey(InputKeys.Pressed(e), Keyboard.Modifiers, e.IsRepeat, typing: false);
     }
 }

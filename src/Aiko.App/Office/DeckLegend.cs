@@ -23,6 +23,9 @@ sealed class DeckLegend
     private readonly StackPanel _rows = new();
     private DeckId? _lit;
 
+    /// The head of an environment under the mouse, kept lit over a redraw (KeptLight).
+    private readonly KeptLight _kept = new();
+
     public DeckLegend()
     {
         Root = new ScrollViewer
@@ -73,8 +76,7 @@ sealed class DeckLegend
     /// «Колод пока нет…» and the pair «N новая колода», in the inset of the rows.
     private static StackPanel FirstDeck(KeyAction pair)
     {
-        var words = Text(Aiko.Core.Strings.DeckColumnEmpty, "TextSmall", "Muted", FontWeights.Normal);
-        words.TextWrapping = TextWrapping.Wrap;
+        var words = OfficeParts.Empty(Aiko.Core.Strings.DeckColumnEmpty, new Thickness(0));
         var key = KeysLine.Pair(pair);
         key.HorizontalAlignment = HorizontalAlignment.Left;
         key.Margin = new Thickness(0, 6, 0, 0);
@@ -106,8 +108,9 @@ sealed class DeckLegend
         }
 
         line.Children.Add(name);
-        line.MouseEnter += (_, _) => Hover.Fade(add, on: true);
-        line.MouseLeave += (_, _) => Hover.Fade(add, on: false);
+
+        // The column is drawn anew while the mouse is over it: the «+» stays lit, as in the sessions.
+        _kept.Keep(line, add, "group:" + store.Environment.Name);
         return line;
     }
 

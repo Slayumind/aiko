@@ -100,7 +100,7 @@ sealed partial class TerminalPanel
             return;
         }
 
-        e.Handled = page.PressKey(e.Key == Key.System ? e.SystemKey : e.Key, Keyboard.Modifiers, e.IsRepeat, typing: false);
+        e.Handled = page.PressKey(InputKeys.Pressed(e), Keyboard.Modifiers, e.IsRepeat, typing: false);
     }
 
     /// The keys line has the pairs of the page while the keys are in the panel, and the pairs of

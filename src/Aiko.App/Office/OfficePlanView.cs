@@ -56,6 +56,10 @@ sealed class OfficePlanView : OfficeView
     /// The groups of the columns by deck, for the light of the column of decks.
     private readonly List<(string Deck, VeiledGroup Group)> _groups = [];
 
+    /// The bars of the column heads: a deck under the pointer dims the divisions of the others, as
+    /// on the dashboard (DESIGN, «её карточки или деления»).
+    private readonly List<FlatBar> _bars = [];
+
     private readonly List<PlanRow> _shown = [];
     private PlanScale _scale;
     private PlanPick? _pick;
@@ -131,6 +135,11 @@ sealed class OfficePlanView : OfficeView
         {
             Spotlight.Fade(group.Veil, veiled: _lit is not null && _lit.Code != code, animate);
         }
+
+        foreach (var bar in _bars)
+        {
+            bar.Spot(_lit?.Code, animate);
+        }
     }
 
     protected override OfficeWork? Selected => PlanSelection.Work(_pick) is { } key
@@ -167,6 +176,7 @@ sealed class OfficePlanView : OfficeView
         _drag.Clear();
         _shown.Clear();
         _groups.Clear();
+        _bars.Clear();
 
         var stage = new DockPanel { Background = Brushes.Transparent, LastChildFill = true };
         if (Scene.Notice is { } notice)
@@ -271,27 +281,29 @@ sealed class OfficePlanView : OfficeView
     private FrameworkElement ColumnHead(PlanBoard board, PlanColumn column, string name)
     {
         var selected = _pick is { Kind: PlanPickKind.Column } pick && pick.Column == column.Index;
-        var top = new DockPanel { Background = Brushes.Transparent, Cursor = Cursors.Hand, Margin = new Thickness(0, 0, 0, 8) };
         var count = board.Scale == PlanScale.Day && column.Index == 0
             ? PlanLook.CountOf(column.Done, column.Count)
             : column.Count.ToString(CultureInfo.CurrentCulture);
-        var number = PlanLook.Small(count, column.Over ? "Caution" : "Muted");
-        DockPanel.SetDock(number, Dock.Right);
-        top.Children.Add(number);
         var label = PlanLook.Small(BracketChoice.Bracketed(name, selected), selected ? "Ink" : "QuietText");
-        label.TextTrimming = TextTrimming.CharacterEllipsis;
-        top.Children.Add(label);
+        var top = OfficeParts.ColumnHead(label, PlanLook.Small(count, column.Over ? "Caution" : "Muted"));
+        top.Background = Brushes.Transparent;
+        top.Cursor = Cursors.Hand;
+        top.Margin = new Thickness(0, 0, 0, 8);
         if (!selected)
         {
-            var ink = new SolidColorBrush(((SolidColorBrush)Tokens.Brush("QuietText")).Color);
-            label.Foreground = ink;
-            Widgets.FadeOnHover(top, ink, "QuietText", "Ink");
+            Widgets.FadeOnHover(top, label, "QuietText");
         }
 
         PlanLook.OnClick(top, () => Select(PlanPick.OfColumn(column.Index)));
 
         var bar = new FlatBar { Height = 8, Margin = new Thickness(0, 0, 0, 20), Background = Tokens.Brush("Background") };
         bar.Show(FlatBar.From(column.Bar, deck => Brush(deck), block => PlanSelection.Lit(_pick, column, block, board.Scale)));
+        _bars.Add(bar);
+        if (_lit is not null)
+        {
+            bar.Spot(_lit.Code, animate: false);
+        }
+
         var head = new StackPanel();
         head.Children.Add(top);
         head.Children.Add(bar);

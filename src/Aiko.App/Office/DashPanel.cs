@@ -15,13 +15,10 @@ namespace Aiko.App;
 /// (OfficeDocumentPage, D-579). In Spend the panel has the cuts of the spend.
 sealed class DashPanel(PlanLook look, IReadOnlyList<DashOffice> offices, Action<DashPick> select)
 {
-    /// The inside of the panel of the series, as on the mockups: 16 at the sides, 18 above and below.
-    private const double Side = 16;
-    private const double Top = 18;
 
     public FrameworkElement Show(DashBoard board, DashPick pick)
     {
-        var panel = new StackPanel { Margin = new Thickness(Side, Top, Side, Top) };
+        var panel = new StackPanel { Margin = OfficeParts.PanelInset };
         var parts = pick.Kind switch
         {
             DashPickKind.Column => Column(board, pick.Column),
@@ -39,7 +36,7 @@ sealed class DashPanel(PlanLook look, IReadOnlyList<DashOffice> offices, Action<
     /// turns the numbers into its shares; then the decks, the releases, the skills and the subagents.
     public static FrameworkElement Spend(string title, IReadOnlyList<DashLimit> limits, SpendView? view, PlanLook look, Func<SpendRow, string> release, Action<string> pickEnvironment)
     {
-        var panel = new StackPanel { Margin = new Thickness(Side, Top, Side, Top) };
+        var panel = new StackPanel { Margin = OfficeParts.PanelInset };
         IEnumerable<FrameworkElement> Parts()
         {
             yield return Title(title);
@@ -222,11 +219,4 @@ sealed class DashPanel(PlanLook look, IReadOnlyList<DashOffice> offices, Action<
 
     private static OfficeCard? FindCard(DashOffice office, int number) =>
         office.Office.FindCard(number) ?? office.Archive.Cards.FirstOrDefault(card => card.Number == number);
-
-    private static void Brighten(UIElement over, TextBlock text)
-    {
-        var ink = new SolidColorBrush(((SolidColorBrush)Tokens.Brush("Muted")).Color);
-        text.Foreground = ink;
-        Widgets.FadeOnHover(over, ink, "Muted", "Ink");
-    }
 }

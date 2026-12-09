@@ -118,11 +118,7 @@ sealed class OfficeDashboardView : OfficeView
         if (_board.Count == 0)
         {
             // An empty window says what comes here, not only zeros (D-602).
-            var empty = PlanLook.Body(_scale == DashScale.Week ? Strings.DashEmptyWeekBoard : Strings.DashEmptyQuarterBoard, "Muted");
-            empty.TextWrapping = TextWrapping.Wrap;
-            empty.MaxWidth = 520;
-            empty.HorizontalAlignment = HorizontalAlignment.Left;
-            empty.Margin = new Thickness(0, 14, 0, 0);
+            var empty = OfficeParts.Empty(_scale == DashScale.Week ? Strings.DashEmptyWeekBoard : Strings.DashEmptyQuarterBoard, new Thickness(0, 12, 0, 0));
             DockPanel.SetDock(empty, Dock.Top);
             stage.Children.Add(empty);
         }
@@ -220,13 +216,7 @@ sealed class OfficeDashboardView : OfficeView
         stage.Children.Add(head);
         if (view.Empty)
         {
-            var empty = PlanLook.Body(_readingSpend ? Strings.SpendReading : Strings.DashSpendEmpty, "QuietText");
-            empty.TextWrapping = TextWrapping.Wrap;
-            empty.MaxWidth = 420;
-            empty.Margin = new Thickness(0, 24, 0, 0);
-            empty.VerticalAlignment = VerticalAlignment.Top;
-            empty.HorizontalAlignment = HorizontalAlignment.Left;
-            stage.Children.Add(empty);
+            stage.Children.Add(OfficeParts.Empty(_readingSpend ? Strings.SpendReading : Strings.DashSpendEmpty, new Thickness(0, 12, 0, 0)));
         }
         else
         {

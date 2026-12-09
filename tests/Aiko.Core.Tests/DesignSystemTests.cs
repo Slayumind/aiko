@@ -152,6 +152,20 @@ public class DesignSystemTests
         NoneMatch(@"Mouse(Enter|Leave)\s*\+=[^;]*OpacityProperty", Sources("*.cs"), hover, Path.Combine("Theme", "Widgets.cs"));
         NoneMatch(@"\bFadeHover\b", Sources("*.cs", "*.xaml"));
 
+        // A colour that fades with the mouse, written by hand instead of Widgets.FadeOnHover: the
+        // cross of a linked session jumped from quiet to ink, two steps at once.
+        NoneMatch(@"Mouse(Enter|Leave)\s*\+=[^;]*ColorProperty", Sources("*.cs"), hover, Path.Combine("Theme", "Widgets.cs"));
+
+        // The sign before a typed line is Widgets.PromptSign: the search typed it into its text.
+        NoneMatch(@"""›", Sources("*.cs"), Path.Combine("Theme", "Widgets.cs"));
+
+        // The pale of what cannot be used now is the token OffOpacity: five places typed 0.45.
+        NoneMatch(@"(?<![\w.])0\.45\b", Sources("*.cs"), Path.Combine("Theme", "IconSet.cs"));
+
+        // Curves and drag numbers live in Motion: two drags had their own copies of them.
+        NoneMatch(@"new (Quadratic|Cubic|Sine|Quartic|Exponential|Back|Elastic|Bounce|Circle|Power)Ease\b", Sources("*.cs"), Path.Combine("Theme", "Motion.cs"));
+        NoneMatch(@"const double (StartDistance|Tilt|PaleOpacity)\b", Sources("*.cs"));
+
         // One time for every hover: no number of its own in a storyboard.
         NoneMatch(@"Duration=""0:0:0\.\d+""", Sources("*.xaml"));
     }
@@ -177,6 +191,12 @@ public class DesignSystemTests
         // Every row of a column takes the one row padding; every empty column says it in one part.
         NoneMatch(@"OfficeParts\.Row\([^;]*new Thickness", Sources("*.cs"));
         NoneMatch(@"static TextBlock (Empty|Quiet)\(", Sources("*.cs"), parts);
+
+        // The inset of a side panel is the tokens PanelSide and PanelTop: four panels typed 16 and 18.
+        NoneMatch(@"const double (Side|Top)\s*=\s*\d", office);
+
+        // An empty state built by hand: four screens had four sizes, tones and widths of it.
+        NoneMatch(@"\.MaxWidth\s*=\s*(420|520)\b", office, parts);
 
         // The page edge is the token PageGutter: no page of the Office types the old edges again. The
         // panel of a new deck floats over the page and has the inside of a list that floats.
