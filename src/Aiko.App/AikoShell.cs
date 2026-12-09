@@ -112,6 +112,10 @@ sealed class AikoShell : IDisposable
         {
             StartupChores.RepairOurStatusLines();
             StartupChores.PrepareOffices();
+
+            // The spend journal reads what Claude Code wrote since the last start, off the window's
+            // thread (D-556); the Spend view reads again when it opens.
+            _ = SpendScan.RunAsync(SettingsStore.LoadEnvironments());
             OpenThePageShownOnce();
             StartupChores.RefreshPluginsAndCommands();
             Startup.Refresh();

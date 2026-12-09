@@ -73,7 +73,7 @@ sealed class OfficeDashboardView : OfficeView
     /// Done in the window of each deck, or its share of the spend (D-595). Aiko keeps no journal
     /// of spend yet (AIKO-602), so Spend weighs nothing.
     public override IReadOnlyDictionary<DeckId, string>? Weights =>
-        _spend ? DeckWeights.OfSpend(new Dictionary<DeckId, double>()) : DeckWeights.OfDashboard(_board);
+        _spend ? DeckWeights.OfSpend(SpendBoard.ByDeck(_spendCounts ?? [], OfficeStore.Today, Days)) : DeckWeights.OfDashboard(_board);
 
     public override void Light(DeckId? deck)
     {
@@ -189,6 +189,11 @@ sealed class OfficeDashboardView : OfficeView
             return;
         }
 
+        if (spend)
+        {
+            ReadSpend();
+        }
+
         _spend = spend;
         _pick = null;
         _split.FadeNext();
@@ -201,6 +206,8 @@ sealed class OfficeDashboardView : OfficeView
     /// of the environments, the one spend Aiko knows.
     private void DrawSpend(DateTimeOffset now)
     {
+        _spendCounts ??= SpendScan.Load(Scene.Stores.Select(store => store.Environment), OfficeStore.Today);
+        var view = SpendBoard.View(_spendCounts, OfficeStore.Today, Days, _spendEnvironment);
         var stage = new DockPanel { Background = Brushes.Transparent, LastChildFill = true, Margin = new Thickness(Edge, 18, Edge, 16) };
         var head = new DockPanel { VerticalAlignment = VerticalAlignment.Top };
         var window = new BracketChoice([Strings.DashScaleWeek, Strings.DashSpendScaleMonth], (int)_scale);
@@ -211,18 +218,111 @@ sealed class OfficeDashboardView : OfficeView
         head.Children.Add(Widgets.Text(SpendTitle, "TextBody", "Ink", FontWeights.Medium));
         DockPanel.SetDock(head, Dock.Top);
         stage.Children.Add(head);
-        var empty = PlanLook.Body(Strings.DashSpendEmpty, "QuietText");
-        empty.TextWrapping = TextWrapping.Wrap;
-        empty.MaxWidth = 420;
-        empty.Margin = new Thickness(0, 24, 0, 0);
-        empty.VerticalAlignment = VerticalAlignment.Top;
-        empty.HorizontalAlignment = HorizontalAlignment.Left;
-        stage.Children.Add(empty);
-        _split.Stage = stage;
+        if (view.Empty)
+        {
+            var empty = PlanLook.Body(_readingSpend ? Strings.SpendReading : Strings.DashSpendEmpty, "QuietText");
+            empty.TextWrapping = TextWrapping.Wrap;
+            empty.MaxWidth = 420;
+            empty.Margin = new Thickness(0, 24, 0, 0);
+            empty.VerticalAlignment = VerticalAlignment.Top;
+            empty.HorizontalAlignment = HorizontalAlignment.Left;
+            stage.Children.Add(empty);
+        }
+        else
+        {
+            stage.Children.Add(SpendColumns(view));
+        }
 
+        _split.Stage = stage;
         var limits = Scene.Stores.Select(store => DashWaiting.Limit(store.Environment.Name, Scene.Live.Limits(store.Environment.Name), now)).ToList();
-        _split.Panel = DashPanel.Spend(SpendTitle, limits);
+        _split.Panel = DashPanel.Spend(SpendTitle, limits, view, _look, ReleaseName, PickSpendEnvironment);
         DrawKeys();
+    }
+
+    private IReadOnlyList<SpendCount>? _spendCounts;
+    private string? _spendEnvironment;
+    private bool _readingSpend;
+
+    private int Days => _scale == DashScale.Week ? 7 : 30;
+
+    /// The journals of Claude Code read from where they stopped, off the window's thread; the picture
+    /// is drawn again with what came (D-556).
+    private void ReadSpend()
+    {
+        if (_readingSpend)
+        {
+            return;
+        }
+
+        _readingSpend = true;
+        var settings = SettingsStore.LoadEnvironments();
+        _ = SpendScan.RunAsync(settings).ContinueWith(_ => Scene.Dispatcher.BeginInvoke(() =>
+        {
+            _readingSpend = false;
+            _spendCounts = null;
+            if (_spend)
+            {
+                Draw();
+                Scene.ShowLegend();
+            }
+        }), TaskScheduler.Default);
+    }
+
+    /// A click on an environment picks it, and the numbers become its shares; a click on the
+    /// picked one brings both back.
+    private void PickSpendEnvironment(string environment)
+    {
+        _spendEnvironment = _spendEnvironment == environment ? null : environment;
+        Draw();
+    }
+
+    /// «AIKO · Harness for two»: the deck and the name of the release from its Office.
+    private string ReleaseName(SpendRow row) =>
+        _look.DeckName(row.Deck ?? "") + " · " + (Scene.Stores.Select(store => store.Office).FirstOrDefault(office => office.FindDeck(row.Deck) is not null)
+            ?.FindRelease(int.Parse(row.Name, CultureInfo.InvariantCulture))?.Name ?? row.Name);
+
+    /// The days side by side: over each the weight of the day, the bar of its decks from the bottom
+    /// up, the biggest deck lowest, and the day under it. «30 дней» names only Mondays and today.
+    private Grid SpendColumns(SpendView view)
+    {
+        var most = Math.Max(view.Days.Max(day => day.Total), 1);
+        var grid = new Grid { VerticalAlignment = VerticalAlignment.Bottom };
+        var gap = Days == 7 ? ColumnGap : 4;
+        for (var index = 0; index < view.Days.Count; index++)
+        {
+            if (index > 0)
+            {
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(gap) });
+            }
+
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            var day = view.Days[index];
+            var column = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom };
+            var last = index == view.Days.Count - 1;
+            // The number and the day may stand wider than a narrow column of 30 days: they overhang it.
+            var count = PlanLook.Small(day.Total > 0 && (Days == 7 || last) ? SpendBoard.Short(day.Total, view) : " ", "Muted");
+            count.Margin = new Thickness(0, 0, -40, 4);
+            column.Children.Add(count);
+            var bar = new FlatBar
+            {
+                Orientation = Orientation.Vertical,
+                Height = day.Total <= 0 ? FlatBar.EmptyLine : Math.Max(FlatBar.EmptyLine, Math.Round(Tallest * day.Total / most)),
+            };
+            bar.Show([.. day.Parts.Select(part => new FlatDivision(
+                part.Deck is { } code ? Brush(code) : Tokens.Brush("Muted"),
+                StepBars.Levels - 1,
+                part.Weight,
+                Tip: _look.DeckName(part.Deck ?? "") + " · " + SpendBoard.Words(part.Weight, view))).Reverse()]);
+            column.Children.Add(bar);
+            var named = Days == 7 || last || day.Day.DayOfWeek == DayOfWeek.Monday;
+            var label = PlanLook.Small(named ? (Days == 7 ? DashLook.Day(day.Day) : day.Day.Day.ToString(CultureInfo.CurrentCulture)) : " ", last ? "Muted" : "QuietText");
+            label.Margin = new Thickness(0, 6, -40, 0);
+            column.Children.Add(label);
+            Grid.SetColumn(column, index * 2);
+            grid.Children.Add(column);
+        }
+
+        return grid;
     }
 
     private string SpendTitle => _scale == DashScale.Week ? Strings.DashSpendWeek : Strings.DashSpendMonth;

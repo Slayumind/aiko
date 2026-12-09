@@ -40,6 +40,18 @@ the update check.
   this Aiko reads the start and the end of each conversation file in the folders of your
   environments: the folder it ran in, your first message and its title. Aiko keeps them in memory
   while it runs and writes them nowhere. Conversations of programs, such as `claude -p`, are left out.
+- **The end of a conversation, for the judge of done.** When an agent in Aiko's terminal moves a card
+  to done, Aiko reads the end of that conversation file, about the last 60,000 characters, and gives it
+  with the card's checklist to Claude Code (`claude -p` with the Haiku model) in your account. So this
+  text goes to Anthropic as one more Claude Code request, like the session itself, and spends a little
+  of your limits. Aiko keeps only the verdict on each item, one line each, in the card. You can turn
+  the judge off for an environment on its page.
+- **What your sessions used, for the Spend view.** To show which projects, releases, skills and
+  subagents used your limits, Aiko reads the conversation files of Claude Code in the folders of your
+  environments. From each line it keeps only the token counts of an answer, the model, the folder, and
+  the names of skills and subagents; your messages and the answers are not kept. Aiko writes day
+  counters to one file per month, such as `spend-2026-12.json`, in the Office folder, and remembers
+  where it stopped in each file, so it reads only what is new. Nothing of it leaves your computer.
 - **Your message, where the personality is on.** Aiko's memory comes with her personality: they
   are turned on together for an environment. There Claude Code hands each message you send to a
   second hook of Aiko. It looks for two things: the keys of the facts in the memory, to note that a
@@ -214,7 +226,9 @@ Without direct mode, Aiko never touches the token.
   which week and month have already been reported, and the memory file once the memory is used.
 - `%LOCALAPPDATA%\Aiko`: the limit numbers from Claude Code, the last direct mode answer, a short
   log, the speech model of voice input in `models` once you turn it on, and, where the personality
-  is on, the session state files, the personality plugin and the local marketplace with the skills.
+  is on, the session state files, the personality plugin and the local marketplace with the skills,
+  and `judge.log`: one line per run of the judge of done, with the card, how many items were proven
+  and the cost.
 - Windows Credential Manager (the Keychain on macOS): your OpenAI key for voice input, if you
   saved one. On macOS the speech model is in `~/Library/Caches/Aiko/models`.
 - `%USERPROFILE%\.claude*\settings.json`: one line added by Aiko, with a copy of the original next

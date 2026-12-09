@@ -564,6 +564,30 @@ static class Program
             return;
         }
 
+        if (args is ["--spend-scan", var spendReport])
+        {
+            // The spend journal on the real logs (D-556): reads what is new, then the window of 7 and
+            // 30 days of both environments, in weighted millions.
+            var settings = SettingsStore.LoadEnvironments();
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            SpendScan.RunAsync(settings).GetAwaiter().GetResult();
+            var counts = SpendScan.Load(settings.Environments, DateOnly.FromDateTime(DateTime.Now));
+            var lines = new List<string> { $"scan {watch.Elapsed.TotalSeconds:0.0} s, {counts.Count} counters" };
+            foreach (var days in new[] { 7, 30 })
+            {
+                var view = Aiko.Core.Office.SpendBoard.View(counts, DateOnly.FromDateTime(DateTime.Now), days, null);
+                lines.Add($"{days} days: total {view.Total / 1e6:0.0} M");
+                lines.Add("  envs: " + string.Join(", ", view.Environments.Select(r => $"{r.Name} {r.Weight / 1e6:0.0}")));
+                lines.Add("  decks: " + string.Join(", ", view.Decks.Select(d => $"{d.Deck ?? "other"} {d.Weight / 1e6:0.0}")));
+                lines.Add("  releases: " + string.Join(", ", view.Releases.Select(r => $"{r.Deck}#{r.Name} {r.Weight / 1e6:0.0}")));
+                lines.Add("  skills: " + string.Join(", ", view.Skills.Select(r => $"{r.Name} {r.Weight / 1e6:0.0}")));
+                lines.Add("  agents: " + string.Join(", ", view.Agents.Select(r => $"{r.Name} {r.Weight / 1e6:0.0}")));
+            }
+
+            File.WriteAllLines(spendReport, lines);
+            return;
+        }
+
         if (args is ["--snapshot-wizard", var wizardPath, ..])
         {
             // The first run as the terminal window shows it, one step at a time, at the item asked

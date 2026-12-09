@@ -1,0 +1,62 @@
+{
+  "comment": "The spend journal (D-556). read: lines of a log of Claude Code read from a place; office gives the folders of the decks and the links of sessions; counts are the counters it gives (day, deck, release, skill, agent, model, input, cacheWrite, cacheRead, output). One answer written as several lines counts once; an answer before the start of the journal (2026-12-01) is left out. weight: tokens weighted by price. view: counters and the window they give. words: a weight in the words of the dashboard.",
+  "office": { "decks": [["AIKO", "C:\\work\\aiko"], ["SP", "C:\\work\\space"]], "sessions": [["s-rel", "SP", 28]] },
+  "read": [
+    {
+      "name": "one answer in two lines counts once, by the folder of its deck",
+      "from": { "offset": 0, "lastMessage": null },
+      "agent": null,
+      "lines": [
+        "{\"type\":\"assistant\",\"timestamp\":\"2026-12-09T10:00:00Z\",\"cwd\":\"C:\\\\work\\\\aiko\\\\src\",\"sessionId\":\"s1\",\"attributionSkill\":\"aiko:copy\",\"message\":{\"id\":\"m1\",\"model\":\"claude-opus-5-5\",\"usage\":{\"input_tokens\":10,\"cache_creation_input_tokens\":100,\"cache_read_input_tokens\":1000,\"output_tokens\":5},\"content\":[{\"type\":\"text\",\"text\":\"secret words\"}]}}",
+        "{\"type\":\"assistant\",\"timestamp\":\"2026-12-09T10:00:00Z\",\"cwd\":\"C:\\\\work\\\\aiko\\\\src\",\"sessionId\":\"s1\",\"attributionSkill\":\"aiko:copy\",\"message\":{\"id\":\"m1\",\"model\":\"claude-opus-5-5\",\"usage\":{\"input_tokens\":10,\"cache_creation_input_tokens\":100,\"cache_read_input_tokens\":1000,\"output_tokens\":5},\"content\":[{\"type\":\"tool_use\",\"name\":\"Bash\"}]}}",
+        "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":\"hello\"}}"
+      ],
+      "counts": [["2026-12-09", "AIKO", null, "aiko:copy", null, "claude-opus-5-5", 10, 100, 1000, 5]],
+      "lastMessage": "m1"
+    },
+    {
+      "name": "the answer where the last reading stopped is not counted again",
+      "from": { "offset": 500, "lastMessage": "m1" },
+      "agent": null,
+      "lines": [
+        "{\"type\":\"assistant\",\"timestamp\":\"2026-12-09T10:00:00Z\",\"cwd\":\"C:\\\\work\\\\aiko\",\"sessionId\":\"s1\",\"message\":{\"id\":\"m1\",\"model\":\"claude-opus-5-5\",\"usage\":{\"input_tokens\":10,\"output_tokens\":5}}}",
+        "{\"type\":\"assistant\",\"timestamp\":\"2026-12-09T10:01:00Z\",\"cwd\":\"C:\\\\work\\\\aiko\",\"sessionId\":\"s1\",\"message\":{\"id\":\"m2\",\"model\":\"claude-opus-5-5\",\"usage\":{\"input_tokens\":1,\"output_tokens\":2}}}"
+      ],
+      "counts": [["2026-12-09", "AIKO", null, null, null, "claude-opus-5-5", 1, 0, 0, 2]],
+      "lastMessage": "m2"
+    },
+    {
+      "name": "a subagent of a session linked to a release; an answer before December 1 is left out",
+      "from": { "offset": 0, "lastMessage": null },
+      "agent": "general-purpose",
+      "lines": [
+        "{\"type\":\"assistant\",\"timestamp\":\"2026-11-20T10:00:00Z\",\"cwd\":\"C:\\\\other\",\"sessionId\":\"s-rel\",\"message\":{\"id\":\"old\",\"model\":\"claude-haiku-5-5\",\"usage\":{\"input_tokens\":7,\"output_tokens\":7}}}",
+        "{\"type\":\"assistant\",\"timestamp\":\"2026-12-02T12:00:00Z\",\"cwd\":\"C:\\\\other\",\"sessionId\":\"s-rel\",\"message\":{\"id\":\"m3\",\"model\":\"claude-haiku-5-5\",\"usage\":{\"input_tokens\":3,\"output_tokens\":4}}}"
+      ],
+      "counts": [["2026-12-02", "SP", 28, null, "general-purpose", "claude-haiku-5-5", 3, 0, 0, 4]],
+      "lastMessage": "m3"
+    }
+  ],
+  "weight": [
+    { "model": "claude-opus-5-5", "input": 10, "cacheWrite": 100, "cacheRead": 1000, "output": 5, "weight": 260 },
+    { "model": "claude-sonnet-5-5", "input": 100, "cacheWrite": 0, "cacheRead": 0, "output": 0, "weight": 60 },
+    { "model": "claude-haiku-5-5", "input": 100, "cacheWrite": 0, "cacheRead": 0, "output": 0, "weight": 20 }
+  ],
+  "view": [
+    {
+      "name": "the biggest deck lowest, other last; one environment picked counts only its own",
+      "today": "2026-12-09",
+      "days": 7,
+      "counts": [["2026-12-09", "Personal", "AIKO", 1000000], ["2026-12-09", "Personal", null, 3000000], ["2026-12-08", "Work", "SP", 2000000], ["2026-12-01", "Work", "SP", 9000000]],
+      "both": { "decks": ["SP", "AIKO", null], "total": 6000000, "environments": [["Personal", 4000000], ["Work", 2000000]] },
+      "personal": { "decks": ["AIKO", null], "total": 4000000 }
+    }
+  ],
+  "words": [
+    { "weight": 271000000, "share": false, "ru": "271 млн", "en": "271 M" },
+    { "weight": 4200000, "share": false, "ru": "4,2 млн", "en": "4.2 M" },
+    { "weight": 300000, "share": false, "ru": "<1 млн", "en": "<1 M" },
+    { "weight": 25, "share": true, "ru": "25%", "en": "25%" },
+    { "weight": 0.5, "share": true, "ru": "<1%", "en": "<1%" }
+  ]
+}

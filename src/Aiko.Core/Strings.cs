@@ -1073,7 +1073,15 @@ public static class Strings
             ["DashSpendMonth"] = ("Spend over 30 days", "Расход за 30 дней"),
             ["DashSpendScaleMonth"] = ("30 days", "30 дней"),
             ["DashSpendEnvironments"] = ("Environments", "Среды"),
-            ["DashSpendEmpty"] = ("Aiko doesn't keep the spend log yet: the spend of projects, releases, skills and subagents shows up once it does.", "Журнал расхода Aiko пока не ведёт: расход по проектам, релизам, навыкам и субагентам появится, когда начнёт."),
+            ["DashSpendEmpty"] = ("The spend log has nothing for these days. It counts from December 1, from the logs of Claude Code.", "В журнале расхода за эти дни ничего нет. Он считает с 1 декабря по журналам Claude Code."),
+            ["SpendMillions"] = ("{0} M", "{0} млн"),
+            ["SpendReading"] = ("Reading the Claude Code logs since December 1…", "Читаю журналы Claude Code с 1 декабря…"),
+            ["SpendHeadDecks"] = ("Decks", "Колоды"),
+            ["SpendHeadReleases"] = ("Releases", "Релизы"),
+            ["SpendHeadSkills"] = ("Skills", "Навыки"),
+            ["SpendHeadAgents"] = ("Subagents", "Субагенты"),
+            ["SpendUnitTokens"] = ("million tokens", "млн токенов"),
+            ["SpendUnitShare"] = ("share", "доля"),
             ["KeysNewAgent"] = ("new agent", "новый агент"),
             ["KeysWhole"] = ("open whole", "целиком"),
             ["OfficeChangeRelease"] = ("change", "сменить"),
@@ -4203,8 +4211,32 @@ public static class Strings
     /// Environments
     public static string DashSpendEnvironments => Get("DashSpendEnvironments");
 
-    /// Aiko doesn't keep the spend log yet: the spend of projects, releases, skills and subagent...
+    /// The spend log has nothing for these days. It counts from December 1, from the logs of Cla...
     public static string DashSpendEmpty => Get("DashSpendEmpty");
+
+    /// {0} M
+    public static string SpendMillions => Get("SpendMillions");
+
+    /// Reading the Claude Code logs since December 1…
+    public static string SpendReading => Get("SpendReading");
+
+    /// Decks
+    public static string SpendHeadDecks => Get("SpendHeadDecks");
+
+    /// Releases
+    public static string SpendHeadReleases => Get("SpendHeadReleases");
+
+    /// Skills
+    public static string SpendHeadSkills => Get("SpendHeadSkills");
+
+    /// Subagents
+    public static string SpendHeadAgents => Get("SpendHeadAgents");
+
+    /// million tokens
+    public static string SpendUnitTokens => Get("SpendUnitTokens");
+
+    /// share
+    public static string SpendUnitShare => Get("SpendUnitShare");
 
     /// new agent
     public static string KeysNewAgent => Get("KeysNewAgent");
