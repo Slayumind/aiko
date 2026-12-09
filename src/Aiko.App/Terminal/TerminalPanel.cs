@@ -23,9 +23,6 @@ sealed partial class TerminalPanel : UserControl
 {
     public const double BarHeight = 40;
 
-    /// The card of limits stands over the chip of its environment; the rest is room for its shadow.
-    private static readonly Thickness OverChip = new(0, 12, 12, 0);
-
     /// The title bar has the ground of the window.
     private readonly Grid _bar = new() { Height = BarHeight, Background = Tokens.Brush("Background") };
 
@@ -54,9 +51,6 @@ sealed partial class TerminalPanel : UserControl
     /// The rows with a layer over them for the line of a drag (D-400).
     private readonly RowDrag _drag;
     private readonly Grid _main = new();
-
-    /// The card of limits of the environment under the mouse, over its chip (D-535, D-595).
-    private readonly Popup _limitsPopup = new() { StaysOpen = true, AllowsTransparency = true };
 
     /// A palette is a window of its own: nothing drawn in this one can cover a real terminal.
     private readonly Popup _palettePopup = new() { StaysOpen = false, AllowsTransparency = true, Placement = PlacementMode.Relative };
@@ -189,10 +183,7 @@ sealed partial class TerminalPanel : UserControl
         ((Grid)_gear.Content).Children.Insert(0, _gearLit);
         ((Grid)_gear.Content).Children.Add(_gearDot);
         // The card of limits over the chip of its environment, left edges together.
-        _limitsPopup.Placement = PlacementMode.Custom;
-        _limitsPopup.CustomPopupPlacementCallback = (size, _, _) => [new CustomPopupPlacement(new Point(0, -size.Height), PopupPrimaryAxis.Horizontal)];
 
-        WireLimitsCard();
 
         _maximize = BarButton(_maximizeIcon, Strings.TerminalMaximize, () => MaximizeAsked?.Invoke());
         var minimize = BarButton(Marks.Line("M0,5 L10,5"), Strings.TerminalMinimize, () => MinimizeAsked?.Invoke());
@@ -231,6 +222,8 @@ sealed partial class TerminalPanel : UserControl
         DockPanel.SetDock(topRule, Dock.Bottom);
         top.Children.Add(topRule);
         top.Children.Add(_branchPair);
+        _branchPair.SizeChanged += (_, _) => Weigh(_branchPair);
+        _bottomPair.SizeChanged += (_, _) => Weigh(_bottomPair);
         DockPanel.SetDock(top, Dock.Top);
         _columnInner.Children.Add(top);
         var bottom = new DockPanel();
@@ -395,10 +388,6 @@ sealed partial class TerminalPanel : UserControl
     /// The tab of a section of the Office: Plan, Decks or Dashboard (D-535, D-549).
     public event Action<OfficePage>? SectionPicked;
 
-    /// The card of limits of an environment, read when its tab is under the mouse; null when the
-    /// environment is gone.
-    public Func<string, LimitCardView?>? LimitsAsked { get; set; }
-
     /// The gear in the title bar.
     public event Action? SettingsAsked;
 
@@ -413,9 +402,6 @@ sealed partial class TerminalPanel : UserControl
 
     /// "Open the log" under a session that did not start: the words say the log has the details.
     public event Action? LogAsked;
-
-    /// "Sign in" on the card of an environment whose account is not connected.
-    public event Action<string>? SignInAsked;
 
     /// The settings come on the place of the list and the terminal, or go, and the session is there
     /// again as it was. The terminal is a window of its own and cannot lie under anything, so it is

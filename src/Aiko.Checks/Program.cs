@@ -350,7 +350,7 @@ static class Program
             var terminalApp = Tips.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
             var numbers = new ShellNumbers(new SnapshotWatcher());
             numbers.ReadAccounts();
-            var terminal = new TerminalHost(environments, SettingsStore.LoadTerminal(), numbers.SnapshotFor, () => numbers.CardFor(numbers.Cards(), DateTimeOffset.Now), numbers.IconRows);
+            var terminal = new TerminalHost(environments, SettingsStore.LoadTerminal(), numbers.SnapshotFor, numbers.IconRows);
             terminal.Closed += terminalApp.Shutdown;
             terminal.Show();
             terminalApp.Run();

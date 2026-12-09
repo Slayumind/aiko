@@ -72,7 +72,7 @@ public class BranchChipsTests
         {
             var percent = Maybe(row.GetProperty("percent"));
             Assert.Equal(row.GetProperty("text").GetString(), BranchChips.Percent(percent));
-            Assert.Equal(row.GetProperty("strong").GetBoolean(), BranchChips.Strong(percent));
+            Assert.Equal(Enum.Parse<PercentTone>(row.GetProperty("tone").GetString()!), BranchChips.Tone(percent));
         }
     }
 
@@ -83,6 +83,19 @@ public class BranchChipsTests
         {
             var fit = BranchChips.Fit(row.GetProperty("room").GetDouble(), row.GetProperty("name").GetDouble(), row.GetProperty("mark").GetDouble(), row.GetProperty("percent").GetDouble());
             Assert.Equal((row.GetProperty("showMark").GetBoolean(), row.GetProperty("showPercent").GetBoolean()), fit);
+        }
+    }
+
+    [Fact]
+    public void A_pair_shares_its_room_equally_until_a_content_does_not_fit()
+    {
+        foreach (var row in Cases.GetProperty("shares").EnumerateArray())
+        {
+            var needs = row.GetProperty("needs").EnumerateArray().Select(need => need.GetDouble()).ToList();
+            var shares = BranchChips.Shares(row.GetProperty("room").GetDouble(), needs);
+            var expected = row.GetProperty("shares").EnumerateArray().Select(share => share.GetDouble()).ToList();
+            Assert.Equal(expected.Count, shares.Count);
+            Assert.All(expected.Zip(shares), pair => Assert.Equal(pair.First, pair.Second, 3));
         }
     }
 

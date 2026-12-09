@@ -36,7 +36,7 @@ static class StopCheck
         var application = Tips.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
         application.Startup += async (_, _) =>
         {
-            var host = new TerminalHost(settings, sessions, _ => null, () => new CardModel("", []), () => (null, null), keepsNothing: true);
+            var host = new TerminalHost(settings, sessions, _ => null, () => (null, null), keepsNothing: true);
             host.Show();
             Check("the command line runs", await Until(() => host.AnyRunning, 15000));
 
@@ -77,7 +77,7 @@ static class StopCheck
             host.Close();
 
             // ---- an environment goes: its running session is asked about, stops and leaves ----
-            var second = new TerminalHost(settings, sessions, _ => null, () => new CardModel("", []), () => (null, null), keepsNothing: true);
+            var second = new TerminalHost(settings, sessions, _ => null, () => (null, null), keepsNothing: true);
             second.Show();
             Check("a new window runs the command line", await Until(() => second.AnyRunning, 15000));
             var removed = 0;

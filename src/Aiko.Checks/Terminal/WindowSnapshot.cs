@@ -10,7 +10,7 @@ namespace Aiko.Checks;
 /// folder>. The states are the buttons over the mockup: ss, ss-wait, ss-open, ss-many, ss-many-open,
 /// ss-empty, ss-panel, ss-90, ss-fold, of-plan, of-plan-hov, of-dash, of-dash-hov, of-spend,
 /// of-spend-hov, of-deck, of-deck-month, of-deck-month-rel, of-deck-card, of-deck-rel, of-plan-card,
-/// of-plan-rel, of-rel-open, of-wait, of-many; and face-<Face> for the strip of the seven faces of
+/// of-plan-rel, of-rel-open, of-wait, of-many; ss-60 and ss-80 for the tones of the percent; and face-<Face> for the strip of the seven faces of
 /// the Agents chip under the mockup (Fresh, Working, Done, Waiting, Error, Tired, Asleep). The agents
 /// are made up after the mockup; the Office
 /// is read from the folders given and nothing is written. The environments are Personal and
@@ -83,6 +83,8 @@ static class WindowSnapshot
             "face-Tired" => (new SessionCounts(2, 0, 0, 0, null), 91),
             "face-Asleep" => (SessionCounts.None, 100),
             "ss-90" => (new SessionCounts(1, 0, 0, 0, null), 91),
+            "ss-60" => (new SessionCounts(1, 0, 0, 0, null), 60),
+            "ss-80" => (new SessionCounts(1, 0, 0, 0, null), 80),
             _ => (new SessionCounts(1, 0, 0, 0, null), 42),
         };
         if (state.StartsWith("face-", StringComparison.Ordinal))

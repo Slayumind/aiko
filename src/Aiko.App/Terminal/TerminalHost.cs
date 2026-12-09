@@ -19,7 +19,6 @@ sealed partial class TerminalHost
 {
     private EnvironmentSettings _settings;
     private readonly Func<string, LimitSnapshot?> _limitsOf;
-    private readonly Func<CardModel> _cardOf;
     private readonly TerminalPanel _panel = new();
     private readonly PaneMemory _panes;
     private readonly TerminalWindow _window;
@@ -71,17 +70,15 @@ sealed partial class TerminalHost
     /// The page of the settings that was open when the question came. A no opens it again.
     private string? _settingsBeforeAsking;
 
-    /// limitsOf gives the latest limits of an environment by its name; cardOf the words of the
-    /// card of limits, which the open header shows for the active environment (D-376). iconRows:
-    /// what the tray icon draws, for the taskbar button (D-409). A check keeps nothing:
+    /// limitsOf gives the latest limits of an environment by its name. iconRows: what the tray icon
+    /// draws, for the taskbar button (D-409). A check keeps nothing:
     /// terminal.json is not written.
-    public TerminalHost(EnvironmentSettings settings, TerminalSessions sessions, Func<string, LimitSnapshot?> limitsOf, Func<CardModel> cardOf, Func<(CardRow? Ring, CardRow? Dot)> iconRows, bool keepsNothing = false)
+    public TerminalHost(EnvironmentSettings settings, TerminalSessions sessions, Func<string, LimitSnapshot?> limitsOf, Func<(CardRow? Ring, CardRow? Dot)> iconRows, bool keepsNothing = false)
     {
         _keepsNothing = keepsNothing;
         _settings = settings;
         _sessions = sessions;
         _limitsOf = limitsOf;
-        _cardOf = cardOf;
         _model = TerminalWindowModel.Opened(sessions, [.. settings.Environments.Select(environment => environment.Name)]);
 
         // The widths of the side panels go to terminal.json as the line is let go (D-560).
@@ -220,8 +217,6 @@ sealed partial class TerminalHost
         _panel.ResumeAsked += Resume;
         _panel.AskAnswered += Answer;
         _panel.SectionPicked += page => OpenOffice(new OfficePlace(page));
-        _panel.LimitsAsked = LimitsOf;
-        _panel.SignInAsked += SignIn;
         _panel.SettingsAsked += () =>
         {
             if (SettingsOpen)
@@ -256,19 +251,6 @@ sealed partial class TerminalHost
                 CloseSettings();
             }
         };
-    }
-
-    /// Claude Code in a window of its own for this environment, where the sign in happens, as the
-    /// card of limits did before (D-399).
-    private void SignIn(string environment)
-    {
-        // When Claude Code does not open, the page of the environment takes over: it has the same
-        // button and says what went wrong under it.
-        if (_settings.Environments.FirstOrDefault(e => e.Name == environment) is { } found
-            && !ClaudeLauncher.Open(found.ConfigDirectories[0], System.Environment.GetFolderPath(System.Environment.SpecialFolder.UserProfile)))
-        {
-            OpenSettings("env:" + found.ConfigDirectories[0]);
-        }
     }
 
     // ---- the settings in the window (D-374) ----
@@ -1042,14 +1024,6 @@ sealed partial class TerminalHost
             SessionRows.Counts(_sessions, environment, Live),
             badge);
     }
-
-    /// The card of limits of an environment, read when the mouse rests on its tab (D-535): the
-    /// same model the card of limits of the tray draws.
-    private LimitCardView? LimitsOf(string name) =>
-        _settings.Environments.FirstOrDefault(environment => environment.Name == name) is { } environment
-            ? new LimitCardView(name, _cardOf().Blocks.FirstOrDefault(block => block.Name == name), environment.DirectMode)
-            : null;
-
 
     private void Save()
     {

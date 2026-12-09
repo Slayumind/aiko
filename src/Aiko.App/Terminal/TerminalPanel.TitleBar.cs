@@ -23,14 +23,7 @@ sealed partial class TerminalPanel
     private const double ChipGap = 8;
     private static readonly Thickness PairRoom = new(16, 12, 16, 12);
 
-    /// The card of limits opens when the mouse rests on an environment as long as a tip waits, and
-    /// closes a moment after the mouse left both the chip and the card, so the way between them is free.
-    private readonly DispatcherTimer _limitsOpen = new() { Interval = Motion.TipDelay };
-    private readonly DispatcherTimer _limitsClose = new() { Interval = TimeSpan.FromMilliseconds(200) };
-
-    /// The environment whose chip the mouse is on or came from, and the chips as drawn now: the pair
-    /// is drawn anew on every event.
-    private string? _limitsFor;
+    /// The chips as drawn now: the pairs are drawn anew on every event.
     private readonly Dictionary<string, FrameworkElement> _environmentChips = [];
     private readonly Dictionary<WindowBranch, FrameworkElement> _branchChips = [];
     private readonly Dictionary<OfficePage, FrameworkElement> _lensChips = [];
@@ -55,9 +48,9 @@ sealed partial class TerminalPanel
         var others = view.Office is not null;
         Pair(_branchPair,
         [
-            Chip(AgentsFace(agents, view), Strings.BranchAgents, !others, others ? BranchChips.Mark(agents) : null, null, false,
-                Tip(Strings.BranchAgents, InputMap(Aiko.Core.Series.InputAction.Agents), others ? BranchChips.Row(agents) : ""), () => BranchPicked?.Invoke(WindowBranch.Agents), chip => _branchChips[WindowBranch.Agents] = chip),
-            Chip(Glyph.Draw(BranchChips.OfficeIcon, GlyphSize.List, "QuietText"), Strings.Office, others, null, null, false,
+            Chip(AgentsFace(agents, view), Strings.BranchAgents, !others, BranchChips.Mark(agents), null, PercentTone.Plain,
+                Tip(Strings.BranchAgents, InputMap(Aiko.Core.Series.InputAction.Agents), BranchChips.Row(agents)), () => BranchPicked?.Invoke(WindowBranch.Agents), chip => _branchChips[WindowBranch.Agents] = chip),
+            Chip(Glyph.Draw(BranchChips.OfficeIcon, GlyphSize.List, "QuietText"), Strings.Office, others, null, null, PercentTone.Plain,
                 Tip(Strings.Office, InputMap(Aiko.Core.Series.InputAction.Office), ""), () => BranchPicked?.Invoke(WindowBranch.Office), chip => _branchChips[WindowBranch.Office] = chip),
         ]);
 
@@ -66,8 +59,8 @@ sealed partial class TerminalPanel
             var lens = view.OfficeLens;
             Pair(_bottomPair,
             [
-                Chip(Glyph.Draw("plan-list", GlyphSize.List, "QuietText"), Strings.OfficePlan, lens == OfficePage.Plan, null, null, false, null, () => SectionPicked?.Invoke(OfficePage.Plan), chip => _lensChips[OfficePage.Plan] = chip),
-                Chip(Glyph.Draw("poll-vertical", GlyphSize.List, "QuietText"), Strings.OfficeDashboard, lens == OfficePage.Dashboard, null, null, false, null, () => SectionPicked?.Invoke(OfficePage.Dashboard), chip => _lensChips[OfficePage.Dashboard] = chip),
+                Chip(Glyph.Draw("plan-list", GlyphSize.List, "QuietText"), Strings.OfficePlan, lens == OfficePage.Plan, null, null, PercentTone.Plain, null, () => SectionPicked?.Invoke(OfficePage.Plan), chip => _lensChips[OfficePage.Plan] = chip),
+                Chip(Glyph.Draw("poll-vertical", GlyphSize.List, "QuietText"), Strings.OfficeDashboard, lens == OfficePage.Dashboard, null, null, PercentTone.Plain, null, () => SectionPicked?.Invoke(OfficePage.Dashboard), chip => _lensChips[OfficePage.Dashboard] = chip),
             ]);
         }
         else
@@ -80,7 +73,6 @@ sealed partial class TerminalPanel
         var searching = view.Office == OfficePage.Search;
         _searchLit.Visibility = searching ? Visibility.Visible : Visibility.Collapsed;
         _searchMark.Brush = searching ? Tokens.Brush("Ink") : _searchInk;
-        Dispatcher.BeginInvoke(Reanchor, DispatcherPriority.Loaded);
     }
 
     /// The branches of the window: a chip of the column or Ctrl+1 and Ctrl+2 (D-595).
@@ -139,25 +131,20 @@ sealed partial class TerminalPanel
         return _face;
     }
 
-    /// The chip of an environment: its name, its limit from 70 % (D-569), and on a chip that is not
-    /// chosen the sign of its most important state with the count of all who wait. The mouse resting
-    /// on it opens the card of its limits.
+    /// The chip of an environment: its name, its limit from 50 % (D-597), and on a chip that is not
+    /// chosen the sign of its most important state with the count of all who wait. The percent is
+    /// all it says of the limit: no card opens over it. The tip has the full row of the agents only
+    /// when somebody is there; the name alone the chip says itself.
     private FrameworkElement EnvironmentChip(TabView tab)
     {
         var mark = tab.Selected ? null : BranchChips.Waiting(tab.Sessions);
         var percent = tab.Limit?.Percent;
-        var chip = Chip(null, tab.Name, tab.Selected, mark, BranchChips.Percent(percent), BranchChips.Strong(percent),
-            BranchChips.Row(tab.Sessions) is { Length: > 0 } row ? tab.Name + "\n" + row : tab.Name, () => TabPicked?.Invoke(tab.Name), element => _environmentChips[tab.Name] = element);
-        chip.MouseEnter += (_, _) => HoverLimits(tab.Name);
-        chip.MouseLeave += (_, _) =>
-        {
-            _limitsOpen.Stop();
-            _limitsClose.Start();
-        };
-        return chip;
+        return Chip(null, tab.Name, tab.Selected, mark, BranchChips.Percent(percent), BranchChips.Tone(percent),
+            BranchChips.Row(tab.Sessions) is { Length: > 0 } row ? row : null, () => TabPicked?.Invoke(tab.Name), element => _environmentChips[tab.Name] = element);
     }
 
-    /// Chips side by side in equal columns with 8 between them.
+    /// Chips side by side with 8 between them: equal columns, or by what they hold when a content
+    /// does not fit in an equal one (BranchChips.Shares). The pair weighs again when it changes width.
     private static void Pair(Grid pair, IReadOnlyList<FrameworkElement> chips)
     {
         pair.ColumnDefinitions.Clear();
@@ -172,13 +159,35 @@ sealed partial class TerminalPanel
             Grid.SetColumn(chips[at], at * 2);
             pair.Children.Add(chips[at]);
         }
+
+        Weigh(pair);
+    }
+
+    private static void Weigh(Grid pair)
+    {
+        var chips = pair.Children.OfType<PixelBorder>().ToList();
+        if (pair.ActualWidth <= 0 || chips.Count == 0)
+        {
+            return;
+        }
+
+        var needs = chips.Select(chip =>
+        {
+            chip.Child.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            return chip.Child.DesiredSize.Width + chip.Padding.Left + chip.Padding.Right + 2;
+        }).ToList();
+        var shares = BranchChips.Shares(pair.ActualWidth - (ChipGap * (chips.Count - 1)), needs);
+        for (var at = 0; at < chips.Count; at++)
+        {
+            pair.ColumnDefinitions[at * 2].Width = new GridLength(shares[at], GridUnitType.Star);
+        }
     }
 
     /// One chip (D-595): a thin frame of Hairline with the text Quiet; the chosen one has the frame
     /// and the text in Ink and no ground. An icon that is not chosen is half bright, whole again
     /// when the chip carries a mark. The mark is the sign in its colour and the number in Ink; the
     /// percent of a limit stands after the name, and a narrow chip drops it before the mark.
-    private FrameworkElement Chip(FrameworkElement? icon, string word, bool chosen, ChipMark? mark, string? percent, bool strong, string? tip, Action click, Action<FrameworkElement> keep)
+    private FrameworkElement Chip(FrameworkElement? icon, string word, bool chosen, ChipMark? mark, string? percent, PercentTone tone, string? tip, Action click, Action<FrameworkElement> keep)
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         if (icon is not null)
@@ -201,7 +210,7 @@ sealed partial class TerminalPanel
         TextBlock? limit = null;
         if (percent is not null)
         {
-            limit = Text(percent, "TextSmall", strong ? "LimitStrong" : "LimitSoft", FontWeights.Normal);
+            limit = Text(percent, "TextSmall", PercentTones.Token(tone), FontWeights.Normal);
             limit.Margin = new Thickness(8, 0, 0, 0);
             limit.VerticalAlignment = VerticalAlignment.Center;
             row.Children.Add(limit);
@@ -241,7 +250,8 @@ sealed partial class TerminalPanel
             row.UpdateLayout();
             var room = chip.ActualWidth - chip.Padding.Left - chip.Padding.Right - 2;
             var fixedWidth = (icon?.ActualWidth ?? 0) + (icon?.Margin.Right ?? 0) + name.DesiredSize.Width;
-            var fit = BranchChips.Fit(room, fixedWidth, sign is null ? 0 : sign.DesiredSize.Width + sign.Margin.Left, limit is null ? 0 : limit.DesiredSize.Width + limit.Margin.Left);
+            // DesiredSize holds the margin of an element already.
+            var fit = BranchChips.Fit(room, fixedWidth, sign?.DesiredSize.Width ?? 0, limit?.DesiredSize.Width ?? 0);
             if (limit is not null && !fit.Percent)
             {
                 limit.Visibility = Visibility.Collapsed;
@@ -261,120 +271,12 @@ sealed partial class TerminalPanel
     /// to search.
     private Visibility SearchVisibility() => _firstRun ? Visibility.Collapsed : Visibility.Visible;
 
-    /// The pair is drawn anew on every event, so an open card of limits would stay tied to a chip
-    /// that is gone. It moves to the new chip of its environment instead.
-    private void Reanchor()
-    {
-        if (!_limitsPopup.IsOpen)
-        {
-            return;
-        }
-
-        if (_limitsFor is { } name && _environmentChips.TryGetValue(name, out var chip))
-        {
-            Anchor(_limitsPopup, chip);
-        }
-        else
-        {
-            CloseLimits();
-        }
-    }
-
-    private static void Anchor(Popup popup, FrameworkElement chip)
-    {
-        if (ReferenceEquals(popup.PlacementTarget, chip))
-        {
-            return;
-        }
-
-        popup.PlacementTarget = chip;
-
-        // A new target alone does not move an open popup; a change of its offset makes it place
-        // itself again.
-        var offset = popup.HorizontalOffset;
-        popup.HorizontalOffset = offset + 1;
-        popup.HorizontalOffset = offset;
-    }
-
-    // ---- the card of limits ----
-
-    private void WireLimitsCard()
-    {
-        _limitsOpen.Tick += (_, _) =>
-        {
-            _limitsOpen.Stop();
-            OpenLimits();
-        };
-        _limitsClose.Tick += (_, _) =>
-        {
-            _limitsClose.Stop();
-            var onChip = _limitsFor is { } name && _environmentChips.TryGetValue(name, out var chip) && chip.IsMouseOver;
-            if (!onChip && _limitsPopup.Child?.IsMouseOver != true)
-            {
-                CloseLimits();
-            }
-        };
-    }
-
-    /// The mouse came on the chip of an environment: its card opens after a moment, or at once when
-    /// the card of another one is open already.
-    private void HoverLimits(string environment)
-    {
-        _limitsClose.Stop();
-        var moved = _limitsFor != environment;
-        _limitsFor = environment;
-        if (_limitsPopup.IsOpen)
-        {
-            if (moved)
-            {
-                OpenLimits();
-            }
-
-            return;
-        }
-
-        _limitsOpen.Stop();
-        _limitsOpen.Start();
-    }
-
-    private void OpenLimits()
-    {
-        if (_limitsFor is not { } name || !_environmentChips.TryGetValue(name, out var chip) || LimitsAsked?.Invoke(name) is not { } limits || _view is not { } view)
-        {
-            return;
-        }
-
-        var chosen = name == view.Environment;
-        var signal = chosen ? SignalOf(view) : WindowSignal.Quiet;
-        var card = LimitCard.Build(limits, LimitCard.WidthFor(ActualWidth - 24), signal, environment => SignInAsked?.Invoke(environment));
-        card.LayoutTransform = PopupZoom.Of(this);
-        card.Margin = OverChip;
-        card.MouseLeave += (_, _) => _limitsClose.Start();
-        card.MouseEnter += (_, _) => _limitsClose.Stop();
-        _limitsPopup.PlacementTarget = chip;
-        _limitsPopup.Child = card;
-        if (!_limitsPopup.IsOpen)
-        {
-            Motion.OpenPopup(_limitsPopup, card, above: true);
-        }
-    }
-
-    private void CloseLimits()
-    {
-        _limitsOpen.Stop();
-        _limitsClose.Stop();
-        _limitsPopup.IsOpen = false;
-        _limitsPopup.Child = null;
-    }
-
     /// For the checks: a chip of the column as drawn now.
     internal FrameworkElement? EnvironmentChipForCheck(string environment) => _environmentChips.GetValueOrDefault(environment);
 
     internal FrameworkElement? BranchChipForCheck(WindowBranch branch) => _branchChips.GetValueOrDefault(branch);
 
     internal FrameworkElement? LensChipForCheck(OfficePage page) => _lensChips.GetValueOrDefault(page);
-
-    internal bool LimitsOpenForCheck => _limitsPopup.IsOpen;
 
     internal bool SearchShownForCheck => _search.Visibility == Visibility.Visible;
 
