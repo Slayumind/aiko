@@ -19,6 +19,9 @@ public enum GuardKind
 
     /// A delete of a path outside the folder of the project.
     RemoveOutside,
+
+    /// A command Aiko cannot read, such as pwsh -EncodedCommand: in doubt it asks.
+    Unread,
 }
 
 /// The first part of a command that cannot be undone, and its kind.
@@ -27,10 +30,13 @@ public sealed record GuardRisk(GuardKind Kind, string Command);
 /// Finds the commands the hook of Aiko stops before they run, in any permission mode (D-594):
 /// git push, git reset --hard, git clean -f, a recursive delete and a delete outside the folder of
 /// the project. Bash and PowerShell are read by the same rules: a command is cut into parts at
-/// ; &amp;&amp; || | and new lines, a part into words with quotes, and a shell inside a shell (bash -c,
-/// pwsh -Command) is read again. cd and Set-Location move the folder the next parts run in. A path
-/// the guard cannot place, such as one with an unknown variable, counts as outside: in doubt it
-/// asks. Rows: spec/cases/command-guard.
+/// ; &amp; | new lines, brackets, braces and backticks, a part into words with quotes, and a shell
+/// inside a shell (bash -lc, pwsh -Command) is read again. Shell words (then, do, !) and wrappers
+/// with their options (sudo -u x, xargs -0, ForEach-Object) stand before the command and are
+/// skipped. git is found anywhere in a part. cd and Set-Location move the folder the next parts run
+/// in. In doubt it asks: a path the guard cannot place, a folder after a cd it cannot place, a
+/// delete with no path (its paths come from a pipe) and a command it cannot read.
+/// Rows: spec/cases/command-guard.
 public static class CommandGuard
 {
     private static readonly HashSet<string> Deletes = new(StringComparer.OrdinalIgnoreCase)
@@ -38,9 +44,32 @@ public static class CommandGuard
         "rm", "del", "erase", "rmdir", "rd", "remove-item", "ri", "unlink",
     };
 
+    /// Words that stand before a command: shell words and the call operators of PowerShell.
     private static readonly HashSet<string> Prefixes = new(StringComparer.OrdinalIgnoreCase)
     {
-        "sudo", "env", "command", "builtin", "exec", "nohup", "time", "&", ".",
+        "command", "builtin", "exec", "time", "&", ".", "!", "$",
+        "if", "then", "else", "elif", "do", "while", "until", "fi", "done", "try", "finally",
+    };
+
+    /// Programs that run the command after their own options, with the options of each that take
+    /// the next word as their value: sudo -u x, xargs -I {}, nice -n 10.
+    private static readonly Dictionary<string, string[]> Wrappers = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["sudo"] = ["-u", "-g", "-C", "-h", "-p", "-U", "-r", "-t", "-D"],
+        ["doas"] = ["-u", "-C"],
+        ["env"] = ["-u", "-C", "-S"],
+        ["nohup"] = [],
+        ["nice"] = ["-n"],
+        ["timeout"] = ["-s", "-k"],
+        ["xargs"] = ["-I", "-n", "-P", "-L", "-s", "-d", "-E", "-a"],
+        ["watch"] = ["-n", "-d"],
+        ["stdbuf"] = ["-i", "-o", "-e"],
+        ["iex"] = [],
+        ["invoke-expression"] = [],
+        ["foreach-object"] = [],
+        ["%"] = [],
+        ["call"] = [],
+        ["start"] = [],
     };
 
     private static readonly HashSet<string> Shells = new(StringComparer.OrdinalIgnoreCase)
@@ -56,16 +85,37 @@ public static class CommandGuard
 
     private sealed record Places(string Folder, string Home, string Temp);
 
-    private static GuardRisk? Check(string command, Places places, string here, int depth)
+    /// here is the folder the part runs in; null after a cd the guard could not place.
+    private static GuardRisk? Check(string command, Places places, string? here, int depth)
     {
+        // A backtick at the end of a line goes on with the next line in PowerShell.
+        command = command.Replace("`\r\n", " ", StringComparison.Ordinal).Replace("`\n", " ", StringComparison.Ordinal);
         foreach (var part in Parts(command))
         {
             var words = Words(part);
-            while (words.Count > 0 && (Prefixes.Contains(words[0]) || words[0].Contains('=') && !words[0].StartsWith('-')))
+            for (var at = 0; at < words.Count; at++)
             {
-                words.RemoveAt(0);
+                // git anywhere in the part: a word before it may be a wrapper the guard does not know.
+                if (Name(words[at]) == "git" && Git(words.Skip(at).ToList()) is { } kind)
+                {
+                    return new GuardRisk(kind, part.Trim());
+                }
+
+                if (Shells.Contains(Name(words[at])) && Inner(words.Skip(at).ToList()) is { } inner)
+                {
+                    if (inner.Length == 0 || depth >= 3)
+                    {
+                        return new GuardRisk(GuardKind.Unread, part.Trim());
+                    }
+
+                    if (Check(inner, places, here, depth + 1) is { } risk)
+                    {
+                        return risk;
+                    }
+                }
             }
 
+            SkipToCommand(words);
             if (words.Count == 0)
             {
                 continue;
@@ -74,28 +124,65 @@ public static class CommandGuard
             var name = Name(words[0]);
             if (name is "cd" or "set-location" or "sl" or "chdir" or "pushd")
             {
-                here = words.Count > 1 ? Place(words[1], here, places) ?? here : places.Home;
+                // cd - goes back to a folder the guard does not know.
+                here = Target(words) is { } target ? target == "-" ? null : Place(target, here, places) : places.Home;
                 continue;
-            }
-
-            if (Shells.Contains(name) && Inner(words) is { } inner && depth < 3)
-            {
-                if (Check(inner, places, here, depth + 1) is { } risk)
-                {
-                    return risk;
-                }
-
-                continue;
-            }
-
-            if (name == "git" && Git(words) is { } kind)
-            {
-                return new GuardRisk(kind, part.Trim());
             }
 
             if (Deletes.Contains(name) && Delete(words, here, places) is { } deleting)
             {
                 return new GuardRisk(deleting, part.Trim());
+            }
+        }
+
+        return null;
+    }
+
+    /// Takes off what stands before the command: shell words, VAR=value, wrappers and their options.
+    private static void SkipToCommand(List<string> words)
+    {
+        while (words.Count > 0)
+        {
+            var first = words[0];
+            if (Prefixes.Contains(first) || first.Contains('=') && !first.StartsWith('-'))
+            {
+                words.RemoveAt(0);
+                continue;
+            }
+
+            if (!Wrappers.TryGetValue(Name(first), out var takesValue))
+            {
+                return;
+            }
+
+            words.RemoveAt(0);
+            while (words.Count > 0 && (words[0].StartsWith('-') || char.IsAsciiDigit(words[0][0])))
+            {
+                var option = words[0];
+                words.RemoveAt(0);
+                if (takesValue.Contains(option, StringComparer.Ordinal) && words.Count > 0)
+                {
+                    words.RemoveAt(0);
+                }
+            }
+        }
+    }
+
+    /// The folder of a cd: its first word that is no option, or the value of -Path; null for none.
+    private static string? Target(List<string> words)
+    {
+        for (var at = 1; at < words.Count; at++)
+        {
+            var word = words[at];
+            if (word.Length > 2 && word.StartsWith('-')
+                && ("-path".StartsWith(word, StringComparison.OrdinalIgnoreCase) || "-literalpath".StartsWith(word, StringComparison.OrdinalIgnoreCase)))
+            {
+                return at + 1 < words.Count ? words[at + 1] : null;
+            }
+
+            if (word == "-" || !word.StartsWith('-'))
+            {
+                return word;
             }
         }
 
@@ -110,15 +197,27 @@ public static class CommandGuard
         return name.EndsWith(".exe", StringComparison.Ordinal) ? name[..^4] : name;
     }
 
-    /// The command a shell is given to run: bash -c "…", pwsh -Command "…", cmd /c "…".
+    /// The command a shell is given to run: bash -c "…", bash -lc "…", pwsh -Command "…", cmd /c
+    /// "…". Empty for a command it cannot read (pwsh -EncodedCommand); null for none.
     private static string? Inner(List<string> words)
     {
-        for (var at = 1; at < words.Count - 1; at++)
+        var name = Name(words[0]);
+        var power = name is "pwsh" or "powershell";
+        for (var at = 1; at < words.Count; at++)
         {
-            var flag = words[at].ToLowerInvariant();
-            if (flag is "-c" or "/c" or "/k" || flag.Length >= 2 && "-command".StartsWith(flag, StringComparison.Ordinal) && flag != "-")
+            var flag = words[at];
+            var lower = flag.ToLowerInvariant();
+            if (power && (lower.Length >= 2 && "-encodedcommand".StartsWith(lower, StringComparison.Ordinal) || lower is "-ec"))
             {
-                return string.Join(' ', words.Skip(at + 1));
+                return "";
+            }
+
+            var command = lower is "/c" or "/k"
+                || power && lower.Length >= 2 && "-command".StartsWith(lower, StringComparison.Ordinal)
+                || !power && name != "cmd" && lower.Length >= 2 && lower[0] == '-' && lower[1] != '-' && lower[1..].All(char.IsAsciiLetter) && lower.Contains('c');
+            if (command)
+            {
+                return at + 1 < words.Count ? string.Join(' ', words.Skip(at + 1)) : null;
             }
         }
 
@@ -149,7 +248,7 @@ public static class CommandGuard
         };
     }
 
-    private static GuardKind? Delete(List<string> words, string here, Places places)
+    private static GuardKind? Delete(List<string> words, string? here, Places places)
     {
         var recursive = false;
         var paths = new List<string>();
@@ -185,7 +284,8 @@ public static class CommandGuard
             return GuardKind.RemoveTree;
         }
 
-        return paths.Any(path => Place(path, here, places) is not { } place || !Inside(place, places.Folder) && !Inside(place, places.Temp) || IsRoot(place))
+        // No path: the paths come from a pipe, and the guard cannot tell where they are.
+        return paths.Count == 0 || paths.Any(path => Place(path, here, places) is not { } place || !Inside(place, places.Folder) && !Inside(place, places.Temp) || IsRoot(place))
             ? GuardKind.RemoveOutside
             : null;
     }
@@ -213,19 +313,32 @@ public static class CommandGuard
     }
 
     /// Where a path is, with forward slashes; null when it cannot be told (an unknown variable).
-    private static string? Place(string path, string here, Places places)
+    private static string? Place(string path, string? here, Places places)
     {
         var text = path.Trim().Replace('\\', '/');
         foreach (var (name, value) in new[]
         {
             ("~", places.Home), ("$HOME", places.Home), ("${HOME}", places.Home), ("$env:USERPROFILE", places.Home), ("%USERPROFILE%", places.Home),
             ("$TEMP", places.Temp), ("$TMP", places.Temp), ("$TMPDIR", places.Temp), ("$env:TEMP", places.Temp), ("$env:TMP", places.Temp), ("%TEMP%", places.Temp), ("/tmp", places.Temp),
-            ("$PWD", here), ("$pwd", here), (".", here),
         })
         {
             if (text.Equals(name, StringComparison.OrdinalIgnoreCase) || text.StartsWith(name + "/", StringComparison.OrdinalIgnoreCase))
             {
                 text = value + text[name.Length..];
+                break;
+            }
+        }
+
+        foreach (var name in new[] { "$PWD", ".", })
+        {
+            if (text.Equals(name, StringComparison.OrdinalIgnoreCase) || text.StartsWith(name + "/", StringComparison.OrdinalIgnoreCase))
+            {
+                if (here is null)
+                {
+                    return null;
+                }
+
+                text = here + text[name.Length..];
                 break;
             }
         }
@@ -242,7 +355,7 @@ public static class CommandGuard
         }
 
         var absolute = text.StartsWith('/') || text.Length >= 2 && text[1] == ':';
-        return Normal(absolute ? text : here + "/" + text);
+        return absolute ? Normal(text) : here is null ? null : Normal(here + "/" + text);
     }
 
     /// Forward slashes, no . or .. parts, no slash at the end.
@@ -280,7 +393,7 @@ public static class CommandGuard
 
     private static bool IsRoot(string path) => path is "/" or "//" || path.Length <= 3 && path.Length >= 2 && path[1] == ':';
 
-    /// The parts of a command between ; &amp;&amp; || | &amp; and new lines, outside quotes.
+    /// The parts of a command between ; &amp; | new lines ( ) { } and backticks, outside quotes.
     private static IEnumerable<string> Parts(string command)
     {
         var part = new StringBuilder();
@@ -306,7 +419,7 @@ public static class CommandGuard
                 continue;
             }
 
-            if (c is ';' or '\n' or '\r' or '|' || c == '&' && at + 1 < command.Length && command[at + 1] == '&')
+            if (c is ';' or '\n' or '\r' or '|' or '&' or '(' or ')' or '{' or '}' or '`')
             {
                 yield return part.ToString();
                 part.Clear();

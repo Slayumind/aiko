@@ -7051,6 +7051,13 @@
     ]
   ],
   [
+    "GuardLosesUnread",
+    [
+      "Aiko cannot read this command, so it cannot tell what it does",
+      "Aiko не может прочитать эту команду и не знает, что она сделает"
+    ]
+  ],
+  [
     "BranchAgents",
     [
       "Agents",

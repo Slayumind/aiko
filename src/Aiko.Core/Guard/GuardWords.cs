@@ -13,6 +13,7 @@ public static class GuardWords
         GuardKind.ResetHard => Strings.GuardLosesReset,
         GuardKind.Clean => Strings.GuardLosesClean,
         GuardKind.RemoveTree => Strings.GuardLosesTree,
+        GuardKind.Unread => Strings.GuardLosesUnread,
         _ => Strings.GuardLosesOutside,
     };
 

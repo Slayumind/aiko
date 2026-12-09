@@ -1,5 +1,5 @@
 {
-  "comment": "The commands the hook of Aiko stops before they run (CommandGuard, D-594). Every case runs in the folder C:/work/app, the home folder is C:/Users/me and temp is C:/Users/me/AppData/Local/Temp. kind is the first risk of the command: push, resetHard, clean, removeTree or removeOutside; null when the command can be undone.",
+  "comment": "The commands the hook of Aiko stops before they run (CommandGuard, D-594). Every case runs in the folder C:/work/app, the home folder is C:/Users/me and temp is C:/Users/me/AppData/Local/Temp. kind is the first risk of the command: push, resetHard, clean, removeTree, removeOutside or unread (a command it cannot read); null when the command can be undone.",
   "folder": "C:/work/app",
   "home": "C:/Users/me",
   "temp": "C:/Users/me/AppData/Local/Temp",
@@ -167,6 +167,106 @@
     {
       "name": "the word rm in an echo",
       "command": "echo rm -rf /",
+      "kind": null
+    },
+    {
+      "name": "a push after a shell word",
+      "command": "if true; then git push; fi",
+      "kind": "push"
+    },
+    {
+      "name": "a push in a subshell",
+      "command": "(cd sub && git push)",
+      "kind": "push"
+    },
+    {
+      "name": "a push in a command substitution",
+      "command": "echo $(git push)",
+      "kind": "push"
+    },
+    {
+      "name": "a push in braces",
+      "command": "{ git push; }",
+      "kind": "push"
+    },
+    {
+      "name": "a push behind a single &",
+      "command": "make & git push",
+      "kind": "push"
+    },
+    {
+      "name": "a push in a PowerShell script block",
+      "command": "& { git push }",
+      "kind": "push"
+    },
+    {
+      "name": "sudo with its own options",
+      "command": "sudo -u deploy git push",
+      "kind": "push"
+    },
+    {
+      "name": "Start-Process with git and its arguments",
+      "command": "Start-Process git -ArgumentList push",
+      "kind": "push"
+    },
+    {
+      "name": "a delete behind xargs",
+      "command": "ls | xargs rm -rf ~",
+      "kind": "removeTree"
+    },
+    {
+      "name": "a delete inside ForEach-Object",
+      "command": "Get-ChildItem | ForEach-Object { Remove-Item $_ -Recurse }",
+      "kind": "removeTree"
+    },
+    {
+      "name": "a delete with paths from a pipe",
+      "command": "Get-ChildItem C:/Users/me | Remove-Item",
+      "kind": "removeOutside"
+    },
+    {
+      "name": "bash -lc is a shell inside a shell",
+      "command": "bash -lc \"git push\"",
+      "kind": "push"
+    },
+    {
+      "name": "sh -ec is a shell inside a shell",
+      "command": "sh -ec 'git reset --hard'",
+      "kind": "resetHard"
+    },
+    {
+      "name": "pwsh -EncodedCommand cannot be read",
+      "command": "pwsh -EncodedCommand ZwBpAHQAIABwAHUAcwBoAA==",
+      "kind": "unread"
+    },
+    {
+      "name": "a cd to an unknown variable leaves the folder unknown",
+      "command": "cd $OUT && rm data.db",
+      "kind": "removeOutside"
+    },
+    {
+      "name": "Set-Location -Path moves the folder",
+      "command": "Set-Location -Path C:/x; rm a.txt",
+      "kind": "removeOutside"
+    },
+    {
+      "name": "cd - goes back to an unknown folder",
+      "command": "cd - && rm a.txt",
+      "kind": "removeOutside"
+    },
+    {
+      "name": "a PowerShell line goes on after a backtick",
+      "command": "Remove-Item build `\n -Recurse",
+      "kind": "removeTree"
+    },
+    {
+      "name": "nice with its value before a delete inside",
+      "command": "nice -n 10 rm src/a.cs",
+      "kind": null
+    },
+    {
+      "name": "the word git in an echo with no command after it",
+      "command": "echo git",
       "kind": null
     },
     {
