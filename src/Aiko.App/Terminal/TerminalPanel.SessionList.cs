@@ -84,8 +84,8 @@ sealed partial class TerminalPanel
             button.ToolTip = tip;
             button.Click += (_, _) => click(button);
             // The keyboard reaches them too: a button in focus is shown.
-            button.GotKeyboardFocus += (_, _) => Fade(buttons, 1);
-            button.LostKeyboardFocus += (_, _) => Fade(buttons, 0);
+            button.GotKeyboardFocus += (_, _) => Hover.Fade(buttons, on: true);
+            button.LostKeyboardFocus += (_, _) => Hover.Fade(buttons, on: false);
             buttons.Children.Add(button);
         }
 
@@ -101,7 +101,7 @@ sealed partial class TerminalPanel
         name.VerticalAlignment = VerticalAlignment.Center;
         name.TextTrimming = TextTrimming.CharacterEllipsis;
         header.Children.Add(name);
-        KeepLit(header, buttons, "group:" + group.Folder, () => !buttons.IsKeyboardFocusWithin);
+        _kept.Keep(header, buttons, "group:" + group.Folder, () => !buttons.IsKeyboardFocusWithin);
         return header;
     }
 
@@ -124,58 +124,8 @@ sealed partial class TerminalPanel
         };
     }
 
-    /// What the mouse was over in the list when it was drawn last, by a key of its own.
-    private string? _lit;
-
-    /// The list is drawn anew on every change of a session, so the row under the mouse is a new
-    /// element each time. Starting dark, its hover came in again and the row blinked. So the area
-    /// remembers that the mouse is over it, and its new copy starts lit; if the mouse left in the
-    /// meantime, the light fades. mayFade says whether the light may go when the mouse leaves.
-    private void KeepLit(FrameworkElement area, UIElement light, string key, Func<bool>? mayFade = null)
-    {
-        if (_lit == key)
-        {
-            light.Opacity = 1;
-            Dispatcher.BeginInvoke(() =>
-            {
-                if (!area.IsMouseOver && (mayFade?.Invoke() ?? true))
-                {
-                    Fade(light, 0);
-                    if (_lit == key)
-                    {
-                        _lit = null;
-                    }
-                }
-            }, System.Windows.Threading.DispatcherPriority.Input);
-        }
-
-        area.MouseEnter += (_, _) =>
-        {
-            _lit = key;
-            Fade(light, 1);
-        };
-        area.MouseLeave += (_, _) =>
-        {
-            // An area taken out of a list that is drawn anew is not left by the mouse.
-            if (VisualTreeHelper.GetParent(area) is null)
-            {
-                return;
-            }
-
-            if (_lit == key)
-            {
-                _lit = null;
-            }
-
-            if (mayFade?.Invoke() ?? true)
-            {
-                Fade(light, 0);
-            }
-        };
-    }
-
-    private static void Fade(UIElement element, double to) =>
-        element.BeginAnimation(OpacityProperty, Motion.To(to, Motion.Or0(Motion.Hover), Motion.Standard));
+    /// What the mouse was over in the list when it was drawn last (KeptLight).
+    private readonly KeptLight _kept = new();
 
     /// For the snapshot: the buttons of the first group shown, and the hover of its first button.
     internal void ShowGroupHoverForSnapshot()
@@ -231,7 +181,7 @@ sealed partial class TerminalPanel
             // What the session did last, when the hook said it: the row has one line (D-557).
             ToolTip = row.Line.Length > 0 ? row.Line : null,
         };
-        KeepLit(back, hover, "row:" + row.Id);
+        _kept.Keep(back, hover, "row:" + row.Id);
         _drag.Watch(back, row.Id, folder, () => RowLine(row, now, selected: false, asking: false).Line);
         back.MouseLeftButtonUp += (_, _) =>
         {

@@ -12,9 +12,6 @@ namespace Aiko.App;
 /// without a selection there is no panel (D-572). The words are the words of the mockup.
 sealed class PlanPanel(PlanLook look, IReadOnlyList<string> columnNames, int carried, Action<PlanPick> select)
 {
-    /// The inside of the panel of the series, as on the mockups: 16 at the sides, 18 above and below.
-    private const double Side = 16;
-    private const double Top = 18;
 
     /// The panel of a deck or a column, or null for any other selection.
     public FrameworkElement? Show(PlanBoard board, PlanPick? pick)
@@ -24,7 +21,7 @@ sealed class PlanPanel(PlanLook look, IReadOnlyList<string> columnNames, int car
             return null;
         }
 
-        var panel = new StackPanel { Margin = new Thickness(Side, Top, Side, Top) };
+        var panel = new StackPanel { Margin = OfficeParts.PanelInset };
         var parts = pick.Kind == PlanPickKind.Deck ? Deck(board, pick.Deck!) : Column(board, pick.Column);
         foreach (var part in parts)
         {

@@ -18,12 +18,6 @@ namespace Aiko.App;
 /// core says which pairs the line has (DocumentKeys); the page runs them.
 abstract class OfficeDocumentPage : Grid
 {
-    /// The inside of the panel of the series, as on the mockups: 16 at the sides, 18 above and below.
-    private const double Side = 16;
-    private const double Top = 18;
-
-    /// The pause between two divisions that light up in the moment of done or ship.
-    private static readonly TimeSpan MomentStep = TimeSpan.FromMilliseconds(160);
 
     private readonly TextBlock _where = Text("", "TextSmall", "QuietText", FontWeights.Normal);
     private readonly Border _stripSlot = new() { Margin = new Thickness(0, 12, 0, 4), Visibility = Visibility.Collapsed };
@@ -37,7 +31,7 @@ abstract class OfficeDocumentPage : Grid
     {
         Scene = scene;
         CloseWindow = close;
-        var page = new StackPanel { Margin = new Thickness(Side, Top, Side, Top) };
+        var page = new StackPanel { Margin = OfficeParts.PanelInset };
         page.Children.Add(_where);
         page.Children.Add(_stripSlot);
         page.Children.Add(Body);
@@ -245,7 +239,7 @@ abstract class OfficeDocumentPage : Grid
 
         var lit = 0;
         show(lit);
-        _moment = new DispatcherTimer(DispatcherPriority.Render) { Interval = MomentStep };
+        _moment = new DispatcherTimer(DispatcherPriority.Render) { Interval = Motion.Step };
         _moment.Tick += (_, _) =>
         {
             show(++lit);

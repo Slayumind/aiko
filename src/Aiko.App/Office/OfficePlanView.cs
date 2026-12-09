@@ -281,21 +281,17 @@ sealed class OfficePlanView : OfficeView
     private FrameworkElement ColumnHead(PlanBoard board, PlanColumn column, string name)
     {
         var selected = _pick is { Kind: PlanPickKind.Column } pick && pick.Column == column.Index;
-        var top = new DockPanel { Background = Brushes.Transparent, Cursor = Cursors.Hand, Margin = new Thickness(0, 0, 0, 8) };
         var count = board.Scale == PlanScale.Day && column.Index == 0
             ? PlanLook.CountOf(column.Done, column.Count)
             : column.Count.ToString(CultureInfo.CurrentCulture);
-        var number = PlanLook.Small(count, column.Over ? "Caution" : "Muted");
-        DockPanel.SetDock(number, Dock.Right);
-        top.Children.Add(number);
         var label = PlanLook.Small(BracketChoice.Bracketed(name, selected), selected ? "Ink" : "QuietText");
-        label.TextTrimming = TextTrimming.CharacterEllipsis;
-        top.Children.Add(label);
+        var top = OfficeParts.ColumnHead(label, PlanLook.Small(count, column.Over ? "Caution" : "Muted"));
+        top.Background = Brushes.Transparent;
+        top.Cursor = Cursors.Hand;
+        top.Margin = new Thickness(0, 0, 0, 8);
         if (!selected)
         {
-            var ink = new SolidColorBrush(((SolidColorBrush)Tokens.Brush("QuietText")).Color);
-            label.Foreground = ink;
-            Widgets.FadeOnHover(top, ink, "QuietText", "Ink");
+            Widgets.FadeOnHover(top, label, "QuietText");
         }
 
         PlanLook.OnClick(top, () => Select(PlanPick.OfColumn(column.Index)));

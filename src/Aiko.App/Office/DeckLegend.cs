@@ -23,6 +23,9 @@ sealed class DeckLegend
     private readonly StackPanel _rows = new();
     private DeckId? _lit;
 
+    /// The head of an environment under the mouse, kept lit over a redraw (KeptLight).
+    private readonly KeptLight _kept = new();
+
     public DeckLegend()
     {
         Root = new ScrollViewer
@@ -105,8 +108,9 @@ sealed class DeckLegend
         }
 
         line.Children.Add(name);
-        line.MouseEnter += (_, _) => Hover.Fade(add, on: true);
-        line.MouseLeave += (_, _) => Hover.Fade(add, on: false);
+
+        // The column is drawn anew while the mouse is over it: the «+» stays lit, as in the sessions.
+        _kept.Keep(line, add, "group:" + store.Environment.Name);
         return line;
     }
 

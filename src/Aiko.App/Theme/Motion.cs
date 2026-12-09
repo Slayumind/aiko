@@ -26,6 +26,18 @@ static class Motion
     /// A panel that opens by its height, as the panel "Tasks" above the field (D-342).
     public static readonly Duration Unfold = new(TimeSpan.FromMilliseconds(400));
 
+    /// The other rows make room for a row or a card that is dragged (office-dnd.ts).
+    public static readonly Duration Slide = new(TimeSpan.FromMilliseconds(250));
+
+    /// One division after another lights up in a moment of done or of a release shipped.
+    public static readonly TimeSpan Step = TimeSpan.FromMilliseconds(160);
+
+    /// The tilt of a dragged copy, the distance that starts a drag and the pale place it left: the
+    /// same for the rows of sessions and the cards of the Office.
+    public const double DragStart = 6;
+    public const double DragTilt = -2;
+    public const double DragPale = 0.3;
+
     public const double PressedScale = 0.97;
     public const double AppearShift = 4;
 
@@ -43,6 +55,9 @@ static class Motion
     /// For what goes away: slow at the start and fast at the end. With Standard a fade loses most of
     /// its colour in the first third and reads as a jump.
     public static IEasingFunction Exit { get; } = Freeze(new BezierEase(new CubicBezier(0.4, 0, 1, 1)));
+
+    /// A dragged copy that lands in its place: fast at the start, soft at the end.
+    public static IEasingFunction Glide { get; } = Freeze(new QuadraticEase { EasingMode = EasingMode.EaseOut });
 
     public static Duration Or0(Duration duration) => IsOn ? duration : new Duration(TimeSpan.Zero);
 
