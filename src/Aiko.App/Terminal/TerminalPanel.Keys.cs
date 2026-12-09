@@ -24,7 +24,6 @@ sealed partial class TerminalPanel
 
     private void WireKeys()
     {
-        _sessionKeys.PreviewKeyDown += GuardKeyDown;
         _sessionKeys.PreviewKeyDown += QuestionKeyDown;
         _sessionKeys.PreviewKeyUp += QuestionKeyUp;
         _sessionKeys.LostKeyboardFocus += (_, _) => QuestionLostKeys();

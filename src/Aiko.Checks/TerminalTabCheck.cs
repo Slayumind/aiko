@@ -18,6 +18,7 @@ static class TerminalTabCheck
     private const int Tab = 0x09;
     private const int Left = 0x25;
     private const int Down = 0x28;
+    private const int LetterY = 0x59;
 
     public static int Run(string reportPath)
     {
@@ -72,6 +73,24 @@ static class TerminalTabCheck
             PostMessage(child, KeyDown, Down, IntPtr.Zero);
             await Task.Delay(500);
             Check("Left and Down put into the window of the terminal go to it past WPF", arrows is [Left, Down]);
+
+            // A question of the window takes a plain key from the terminal's own window, where WPF
+            // never sees it: the first Y of the guard answers it (D-594). Without a question the key
+            // stays the program's.
+            var asked = new List<System.Windows.Input.Key>();
+            var holds = true;
+            keys.QuestionKey = key =>
+            {
+                asked.Add(key);
+                return holds && key == System.Windows.Input.Key.Y;
+            };
+            PostMessage(child, KeyDown, LetterY, IntPtr.Zero);
+            await Task.Delay(500);
+            Check("Y put into the window of the terminal reaches the question first", asked is [System.Windows.Input.Key.Y]);
+            holds = false;
+            PostMessage(child, KeyDown, LetterY, IntPtr.Zero);
+            await Task.Delay(500);
+            Check("with no question Y is offered and stays the program's", asked.Count == 2);
 
             terminal.Close();
             window.Close();

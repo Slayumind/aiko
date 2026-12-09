@@ -6,13 +6,16 @@ using System.Windows.Threading;
 using Aiko.Core;
 using Aiko.Core.Guard;
 using Aiko.Core.Series;
+using Aiko.Core.Terminal;
 
 namespace Aiko.App;
 
 /// The question of the guard before a command that cannot be undone (D-594): a yellow strip over
 /// the input of the session that asks, with the command, where it runs and what cannot be undone.
 /// The keys line has Y, N and Esc while it stands; Y and N answer, Esc gives the keys back to the
-/// terminal and the question stays. A clock ticks only while a question is shown: its minutes move.
+/// terminal and the question stays. The keys are the question's wherever the keyboard of the window
+/// is, so the first Y answers even when the window came to the front with the terminal in focus.
+/// A clock ticks only while a question is shown: its minutes move.
 sealed partial class TerminalPanel
 {
     private readonly TitledFrame _guardFrame = new() { Padding = new Thickness(14, 8, 14, 10), Margin = new Thickness(20, 14, 20, 0), Visibility = Visibility.Collapsed };
@@ -21,6 +24,9 @@ sealed partial class TerminalPanel
     private readonly Grid _guardRows = new();
     private DispatcherTimer? _guardClock;
     private GuardAsk? _guardAsk;
+
+    /// The question holds the keys: from the moment it comes until Y, N or Esc.
+    private bool _guardHolds;
 
     /// The owner answered the question of the open session: true lets the command run once.
     public event Action<bool>? GuardAnswered;
@@ -34,6 +40,15 @@ sealed partial class TerminalPanel
         var came = ask is not null && ask.Id != _guardAsk?.Id;
         var changed = ask?.Id != _guardAsk?.Id;
         _guardAsk = ask;
+        if (came)
+        {
+            _guardHolds = true;
+        }
+        else if (ask is null)
+        {
+            _guardHolds = false;
+        }
+
         if (ask is null)
         {
             _guardFrame.Visibility = Visibility.Collapsed;
@@ -125,29 +140,38 @@ sealed partial class TerminalPanel
         _guardExpires.Text = GuardWords.Expires(ask, now);
     }
 
-    /// Y and N answer while the keys line has the keys; Esc gives them back to the terminal.
-    private void GuardKeyDown(object sender, KeyEventArgs e)
+    /// Y and N answer while the question holds the keys; Esc gives them back to the terminal. The
+    /// window calls it for every key with no Ctrl, Alt or Shift, before the terminal or a field
+    /// sees it (WindowKeys): a real terminal in focus never shows its keys to WPF.
+    public bool GuardKey(Key key)
     {
-        if (!Guarding)
+        if (!_guardHolds || !Guarding || _view?.Main != MainView.Terminal || _settingsHost.Content is not null || _officeHost.Content is not null)
         {
-            return;
+            return false;
         }
 
-        if (InputKeys.IsKey(e.Key, InputAction.AllowOnce))
+        if (InputKeys.IsKey(key, InputAction.AllowOnce))
         {
-            e.Handled = true;
+            _guardHolds = false;
             GuardAnswered?.Invoke(true);
+            return true;
         }
-        else if (InputKeys.IsKey(e.Key, InputAction.Refuse))
+
+        if (InputKeys.IsKey(key, InputAction.Refuse))
         {
-            e.Handled = true;
+            _guardHolds = false;
             GuardAnswered?.Invoke(false);
+            return true;
         }
-        else if (InputKeys.IsKey(e.Key, InputAction.Back))
+
+        if (InputKeys.IsKey(key, InputAction.Back))
         {
-            e.Handled = true;
+            _guardHolds = false;
             KeysBackAsked?.Invoke();
+            return true;
         }
+
+        return false;
     }
 
     /// For the snapshot: the strip of a question, as the window shows it.
