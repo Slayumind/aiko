@@ -116,10 +116,7 @@ public static class OfficeWorkNow
         if (items.Count > 0)
         {
             text.Line($"Checklist ({items.Count(i => i.Done)} of {items.Count} done{(onlyOpen ? ", the done items are left out" : "")}):");
-            foreach (var item in items.Where(i => !onlyOpen || !i.Done))
-            {
-                text.Line($"  {item.Index + 1}. [{(item.Done ? "x" : " ")}] {item.Text}");
-            }
+            OfficeWords.AppendChecklist(text, card, onlyOpen);
         }
 
         if (card.Comments.Count > 0 && trim == Trim.Whole)

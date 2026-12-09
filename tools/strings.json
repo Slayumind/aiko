@@ -3971,6 +3971,13 @@
     ]
   ],
   [
+    "JudgeGaveUp",
+    [
+      "The judge did not accept {0}, and the tries are over. The card waits for you. Not proven: {1}",
+      "Судья не принял {0}, попытки кончились. Карточка ждёт тебя. Не доказано: {1}"
+    ]
+  ],
+  [
     "JudgeSwitch",
     [
       "The judge of done",

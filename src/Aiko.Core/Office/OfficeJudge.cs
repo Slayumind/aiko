@@ -168,31 +168,45 @@ public static class OfficeJudge
         return (office with { Cards = [.. office.Cards.Select(c => c.Number == number ? kept : c)] }, new JudgeOutcome(number, false, unproven, rounds));
     }
 
-    /// The answer of the Stop hook: for an unproven card within the rounds, a block with the reason,
-    /// so the agent works on; else nothing, and the turn ends.
+    /// The answer of the Stop hook. No unproven card is never silent: within the rounds a block with
+    /// the reason, so the agent works on; once the rounds run out the turn ends, and a message tells
+    /// the owner what was not proven and that the card waits for them. Every proven: nothing.
     public static string? HookOutput(IEnumerable<JudgeOutcome> outcomes, Func<int, string> reference)
     {
-        var keep = outcomes.Where(o => !o.Proven && o.Rounds < MaxRounds).ToList();
-        if (keep.Count == 0)
+        var unproven = outcomes.Where(o => !o.Proven).ToList();
+        if (unproven.Count == 0)
         {
             return null;
         }
 
-        var reason = new StringBuilder();
-        foreach (var outcome in keep)
+        var answer = new JsonObject();
+        var keep = unproven.Where(o => o.Rounds < MaxRounds).ToList();
+        if (keep.Count > 0)
         {
-            reason.Append(CultureInfo.InvariantCulture, $"The judge did not accept {reference(outcome.Number)}:");
-            foreach (var (index, item, why) in outcome.Unproven)
+            var reason = new StringBuilder();
+            foreach (var outcome in keep)
             {
-                reason.Append(CultureInfo.InvariantCulture, $" item {index + 1} «{item}»: {why}.");
+                reason.Append(CultureInfo.InvariantCulture, $"The judge did not accept {reference(outcome.Number)}: {Missing(outcome)} ");
             }
 
-            reason.Append(' ');
+            reason.Append("Show the proof in the session: run the check and let its output be seen. Then move the card to done again.");
+            answer["decision"] = "block";
+            answer["reason"] = reason.ToString();
         }
 
-        reason.Append("Show the proof in the session: run the check and let its output be seen. Then move the card to done again.");
-        return new JsonObject { ["decision"] = "block", ["reason"] = reason.ToString() }.ToJsonString();
+        var spent = unproven.Where(o => o.Rounds >= MaxRounds).ToList();
+        if (spent.Count > 0)
+        {
+            answer["systemMessage"] = string.Join(" ", spent.Select(o =>
+                string.Format(CultureInfo.CurrentCulture, Strings.JudgeGaveUp, reference(o.Number), Missing(o))));
+        }
+
+        return answer.ToJsonString();
     }
+
+    /// The unproven items of an outcome: «5 «item»: why.» one after another.
+    private static string Missing(JudgeOutcome outcome) =>
+        string.Join(" ", outcome.Unproven.Select(u => string.Create(CultureInfo.InvariantCulture, $"{u.Index + 1} «{u.Item}»: {u.Why}.")));
 
     // ---- what the window shows ----
 

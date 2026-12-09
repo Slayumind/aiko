@@ -1,5 +1,5 @@
 {
-  "comment": "The judge of done (D-603). A card is given by its checklist: a list of [text, ticked]. ask: an agent's move to Done; result is judging (waits for the judge), done (no checklist, so done at once) or refused. parse: the output of claude -p and the verdicts it gives, null for an output that is not a verdict; an item the answer leaves out is not proven. apply: verdicts on a waiting card; all proven sends it to Done, otherwise the round is counted. hook: the rounds of unproven outcomes and whether the Stop hook blocks. excerpt: lines of a transcript and the text the judge reads. lines: the signs and the words under the items of a card with verdicts, and the count over them. cost: lines of the judge log and their average.",
+  "comment": "The judge of done (D-603). A card is given by its checklist: a list of [text, ticked]. ask: an agent's move to Done; result is judging (waits for the judge), done (no checklist, so done at once) or refused. parse: the output of claude -p and the verdicts it gives, null for an output that is not a verdict; an item the answer leaves out is not proven. apply: verdicts on a waiting card; all proven sends it to Done, otherwise the round is counted. hook: the rounds of unproven outcomes, whether the Stop hook blocks, and the message to the owner once the rounds run out. excerpt: lines of a transcript and the text the judge reads. lines: the signs and the words under the items of a card with verdicts, and the count over them. words: the checklist as the agent reads it in office_show, with the same verdicts. cost: lines of the judge log and their average.",
   "ask": [
     { "name": "every item ticked waits for the judge", "items": [["Tests green", true], ["Docs updated", true]], "result": "judging" },
     { "name": "an open item is refused", "items": [["Tests green", true], ["Docs updated", false]], "result": "refused" },
@@ -34,9 +34,9 @@
     { "name": "one unproven: stays, round counted", "rounds": 1, "proven": [true, false], "done": false, "changed": null, "roundsAfter": 2 }
   ],
   "hook": [
-    { "name": "first unproven verdict blocks", "rounds": 1, "proven": false, "blocks": true },
-    { "name": "the third lets the turn end", "rounds": 3, "proven": false, "blocks": false },
-    { "name": "proven says nothing", "rounds": 0, "proven": true, "blocks": false }
+    { "name": "first unproven verdict blocks", "rounds": 1, "proven": false, "blocks": true, "message": null },
+    { "name": "the third lets the turn end and tells the owner why", "rounds": 3, "proven": false, "blocks": false, "message": "The judge did not accept AIKO-1, and the tries are over. The card waits for you. Not proven: 1 «Item»: why." },
+    { "name": "proven says nothing", "rounds": 0, "proven": true, "blocks": false, "message": null }
   ],
   "excerpt": [
     {
@@ -60,6 +60,32 @@
       "under": ["proven: 1680 passed", "not proven: no change to the docs", null, null],
       "count": "accepted 2 of 4",
       "notAccepted": true
+    }
+  ],
+  "words": [
+    {
+      "name": "the agent reads the same verdicts as the window",
+      "items": [["Tests green", true], ["Docs updated", true], ["Released", false]],
+      "verdicts": [["Tests green", true, "1680 passed"], ["Docs updated", false, "no change to the docs"]],
+      "rounds": 1,
+      "judging": false,
+      "text": "AIKO-1 checklist (2 of 3 done):\n  1. [x] Tests green\n     proven: 1680 passed\n  2. [!] Docs updated\n     not proven: no change to the docs\n  3. [ ] Released\n  The judge did not accept the items with [!]: show the proof in the session, then move the card to done again."
+    },
+    {
+      "name": "the rounds ran out: the card waits for the owner",
+      "items": [["Docs updated", true]],
+      "verdicts": [["Docs updated", false, "no change to the docs"]],
+      "rounds": 3,
+      "judging": false,
+      "text": "AIKO-1 checklist (1 of 1 done):\n  1. [!] Docs updated\n     not proven: no change to the docs\n  The judge did not accept the items with [!] 3 times in a row: the card waits for the owner. Do not move it to done again without new proof."
+    },
+    {
+      "name": "a move to done waits for the judge",
+      "items": [["Tests green", true]],
+      "verdicts": [],
+      "rounds": 0,
+      "judging": true,
+      "text": "AIKO-1 checklist (1 of 1 done):\n  1. [x] Tests green\n  Waits for the judge: at the end of the turn it reads the session."
     }
   ],
   "cost": [
