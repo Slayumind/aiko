@@ -16,6 +16,13 @@
       "actions": ["Session", "Neighbor", "Step", "Done", "Comment", "Edit", "Archive", "Delete", "Close"]
     },
     {
+      "name": "the judge did not accept an item: done waits for it as for an open one (D-603)",
+      "state": { "open": 1, "done": false, "session": false, "deleting": false, "unproven": 1 },
+      "ru": [["Ctrl+Enter", "в сессию", "Ready"], ["↑↓", "карточка", "Normal"], ["Shift+←→", "сдвинуть", "Normal"], ["D", "готово · не доказано 1, открыто 1", "Closed"], ["C", "комментарий", "Normal"], ["E", "изменить", "Normal"], ["A", "в архив", "Normal"], ["Del", "удалить", "Danger"], ["Esc", "снять выбор", "Normal"]],
+      "en": [["Ctrl+Enter", "to session", "Ready"], ["↑↓", "card", "Normal"], ["Shift+←→", "move", "Normal"], ["D", "done · not proven 1, open 1", "Closed"], ["C", "comment", "Normal"], ["E", "edit", "Normal"], ["A", "archive", "Normal"], ["Del", "delete", "Danger"], ["Esc", "clear", "Normal"]],
+      "actions": ["Session", "Neighbor", "Step", "Done", "Comment", "Edit", "Archive", "Delete", "Close"]
+    },
+    {
       "name": "every item ticked, or no checklist: done is ready",
       "state": { "open": 0, "done": false, "session": false, "deleting": false },
       "ru": [["Ctrl+Enter", "в сессию", "Ready"], ["↑↓", "карточка", "Normal"], ["Shift+←→", "сдвинуть", "Normal"], ["D", "готово", "Ready"], ["C", "комментарий", "Normal"], ["E", "изменить", "Normal"], ["A", "в архив", "Normal"], ["Del", "удалить", "Danger"], ["Esc", "снять выбор", "Normal"]],

@@ -137,6 +137,7 @@ public static class StateSigns
     /// The sign of a card or a release, the one place every screen takes it from: done stays
     /// done; an open session puts its sign where [ ] or # stood; then blocked; then open.
     /// Rows: spec/cases/series, "work".
-    public static StateSign OfWork(bool done, bool blocked, StateSign? session = null) =>
-        done ? StateSign.Done : session ?? (blocked ? StateSign.Blocked : StateSign.Open);
+    /// notAccepted: the judge did not accept an item of the card (D-603); an open session speaks first.
+    public static StateSign OfWork(bool done, bool blocked, StateSign? session = null, bool notAccepted = false) =>
+        done ? StateSign.Done : session ?? (blocked ? StateSign.Blocked : notAccepted ? StateSign.NotAccepted : StateSign.Open);
 }

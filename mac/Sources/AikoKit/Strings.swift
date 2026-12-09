@@ -597,6 +597,15 @@ public enum Strings {
         "OfficeShipCheer": ("We did it.", "Мы молодцы."),
         "OfficeShipCanNow": ("What {0} can do now", "Что теперь умеет {0}"),
         "OfficeChanged": ("What changed: {0}", "Что изменилось: {0}"),
+        "JudgeLeftOut": ("the judge said nothing about this item", "судья ничего не сказал об этом пункте"),
+        "JudgeFailed": ("the judge did not answer", "судья не ответил"),
+        "JudgeProven": ("proven: {0}", "доказано: {0}"),
+        "JudgeUnproven": ("not proven: {0}", "не доказано: {0}"),
+        "JudgeAccepted": ("accepted {0} of {1}", "принято {0} из {1}"),
+        "JudgeWaits": ("waits for the judge", "ждёт судью"),
+        "JudgeSwitch": ("The judge of done", "Судья готовности"),
+        "JudgeSwitchHint": ("Before an agent's card goes to Done, a cheap model checks every item of its checklist against the session.", "Прежде чем карточка агента уйдёт в «Готово», дешёвая модель сверяет каждый пункт её чек-листа с сессией."),
+        "JudgeCostHint": ("A check costs {0} on average, as Claude Code estimates it; checks so far: {1}.", "Проверка в среднем стоит {0} по оценке Claude Code, проверок: {1}."),
         "OfficeCriterionNow": ("now you can: {0}", "можно теперь: {0}"),
         "OfficeFeedHead": ("Release feed", "Лента релиза"),
         "OfficeNotesCopied": ("Draft notes copied", "Черновик заметок скопирован"),
@@ -869,6 +878,7 @@ public enum Strings {
         "KeysCard": ("card", "карточка"),
         "KeysEdit": ("edit", "изменить"),
         "KeysDone": ("done", "готово"),
+        "KeysDoneUnproven": ("{0} · not proven {1}, open {2}", "{0} · не доказано {1}, открыто {2}"),
         "KeysUndone": ("not done", "не готово"),
         "KeysCriterion": ("criterion", "критерий"),
         "KeysRelease": ("release", "релиз"),
@@ -2748,6 +2758,33 @@ public enum Strings {
     /// What changed: {0}
     public static var officeChanged: String { Strings.get("OfficeChanged") }
 
+    /// the judge said nothing about this item
+    public static var judgeLeftOut: String { Strings.get("JudgeLeftOut") }
+
+    /// the judge did not answer
+    public static var judgeFailed: String { Strings.get("JudgeFailed") }
+
+    /// proven: {0}
+    public static var judgeProven: String { Strings.get("JudgeProven") }
+
+    /// not proven: {0}
+    public static var judgeUnproven: String { Strings.get("JudgeUnproven") }
+
+    /// accepted {0} of {1}
+    public static var judgeAccepted: String { Strings.get("JudgeAccepted") }
+
+    /// waits for the judge
+    public static var judgeWaits: String { Strings.get("JudgeWaits") }
+
+    /// The judge of done
+    public static var judgeSwitch: String { Strings.get("JudgeSwitch") }
+
+    /// Before an agent's card goes to Done, a cheap model checks every item of its checklist aga...
+    public static var judgeSwitchHint: String { Strings.get("JudgeSwitchHint") }
+
+    /// A check costs {0} on average, as Claude Code estimates it; checks so far: {1}.
+    public static var judgeCostHint: String { Strings.get("JudgeCostHint") }
+
     /// now you can: {0}
     public static var officeCriterionNow: String { Strings.get("OfficeCriterionNow") }
 
@@ -3563,6 +3600,9 @@ public enum Strings {
 
     /// done
     public static var keysDone: String { Strings.get("KeysDone") }
+
+    /// {0} · not proven {1}, open {2}
+    public static var keysDoneUnproven: String { Strings.get("KeysDoneUnproven") }
 
     /// not done
     public static var keysUndone: String { Strings.get("KeysUndone") }
