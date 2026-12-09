@@ -31,6 +31,25 @@ the update check.
   answers of the model are never read. Aiko keeps only the last event, in a small file per session
   on this computer, and removes the file when you close the session. The title the program sets
   for its terminal gives the name of the session.
+- **Commands before they run, in every environment.** Before Claude Code runs a Bash or
+  PowerShell command, it gives the command and its working folder to Aiko's guard. The guard looks
+  for commands that cannot be undone: `git push`, `git reset --hard`, `git clean -f`, a delete of a
+  whole folder and a delete outside the project folder. Other commands run as before, and Aiko
+  keeps nothing of them. When a session in Aiko's terminal runs one of these commands, Aiko writes
+  the command, its folder and the time to a small file in `permissions` on this computer and shows
+  the question above the input. The file goes away when you answer, or after 30 minutes. If you
+  allow a kind of command for the whole session (Ctrl+Y), Aiko writes that kind to a file of the
+  session. That file goes away when you close the session or when Aiko starts again. Outside Aiko's
+  terminal Aiko writes nothing: Claude Code asks you itself.
+- **The working agreement, in every environment.** At the start of a session Aiko gives the model
+  a fixed text about how you work with agents. This hook reads nothing.
+- **The Office, where you turned it on.** The plan lives in `office.json` and `archive.json` in the
+  Office folder of the environment, `~\Aiko\office-<name>` unless you chose another one. Once a day
+  Aiko copies them to `backups` in that folder and keeps each copy for 30 days. At the start of a
+  session Aiko gives the model today's cards and the work of the session. During the session the
+  model reads and changes cards through Aiko's Office tools. Both read the files on this computer,
+  and Aiko sends nothing of them anywhere. The model sees what the tools give it, as it sees
+  everything else in the session.
 - **Pictures you paste into the editor.** A picture from the clipboard is written as a PNG into
   a folder of its session on this computer, and its path goes to Claude Code. Claude Code may
   read the pictures there and has no other access to them. The folder is removed when you close
@@ -59,9 +78,10 @@ the update check.
   Removing Aiko asks whether to keep it (see "Where Aiko keeps things").
   Aiko never sends it anywhere; the model you talk to sees it, as it sees everything else in the
   session.
-- **One permission line, where the personality is on.** Aiko adds one rule to that environment's
-  `settings.json`, so the model may use Aiko's two memory tools without asking you each time. The
-  rule goes away when you turn the personality off there or remove Aiko.
+- **Permission lines.** Aiko adds a rule to an environment's `settings.json` so the model can use
+  Aiko's tools without asking you each time: one for the two memory tools where the personality is
+  on, and one for the Office tools where the Office is on. A rule goes away when you turn that part
+  off there or remove Aiko.
 - **The terminal window.** Its sessions are real terminals on your computer: Claude Code or a shell,
   run as you would run them yourself. Aiko shows what they print and passes your keys to them. It
   doesn't store, log or send anything that appears in a terminal on its own. Two things in a shell
@@ -219,14 +239,20 @@ Without direct mode, Aiko never touches the token.
 - `%APPDATA%\Aiko`: your settings, the list of environments, the random value described above,
   which week and month have already been reported, and the memory file once the memory is used.
 - `%LOCALAPPDATA%\Aiko`: the limit numbers from Claude Code, the last direct mode answer, a short
-  log, the speech model of voice input in `models` once you turn it on, and, where the personality
-  is on, the session state files, the personality plugin and the local marketplace with the skills.
+  log, the speech model of voice input in `models` once you turn it on, `permissions` with the open
+  questions of the guard and the kinds of commands you allowed for a session, Aiko's plugins (the
+  rules plugin in every environment, the personality plugin and the Office plugin where those are
+  on), the local marketplace with the skills, and, where the personality is on, the session state
+  files.
 - Windows Credential Manager (the Keychain on macOS): your OpenAI key for voice input, if you
   saved one. On macOS the speech model is in `~/Library/Caches/Aiko/models`.
 - `%USERPROFILE%\.claude*\settings.json`: one line added by Aiko, with a copy of the original next
-  to it, and, where the personality is on, Aiko's plugins and marketplace and the permission line
-  for the memory tools. Claude Code keeps its own copies of
+  to it, Aiko's marketplace and plugins (the rules plugin in every environment), and the permission
+  lines for the memory and the Office tools where those are on. Claude Code keeps its own copies of
   those plugins in its `plugins` folder.
+- The Office folder of each environment where you turned the Office on: `office.json`,
+  `archive.json`, the daily copies in `backups`, and the spend counters `spend-*.json` and
+  `spend-read.json`.
 - Your user `PATH`: Aiko's command folder at the start, if you agreed in the setup checklist.
 - Your PowerShell profile: the account-switching functions you ticked are turned off, with a copy of
   the profile next to it.
@@ -244,6 +270,9 @@ something, Aiko asks whether to keep it, and the answer is "keep" unless you unt
 Everything else in the folder goes, the lock file and a `memory.json.bad` copy too. When you
 uninstall Aiko from **Installed apps** on Windows, nobody can ask you, so the memory is kept. An
 empty memory is not kept. To remove a kept memory, delete that file.
+
+The Office folders stay too, unless you untick **Keep the Office** when you remove Aiko. Then
+Aiko deletes only the folders it made, `~\Aiko\office-<name>`, and never a folder you chose.
 
 You can also delete the folders by hand at any time, and Aiko starts again with its defaults.
 
