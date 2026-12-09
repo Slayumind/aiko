@@ -18,6 +18,9 @@ public enum DocumentAction
     /// Opens the field of a new comment.
     Comment,
 
+    /// Copies the draft of the notes of a shipped release.
+    CopyNotes,
+
     /// Puts the caret into the title.
     Edit,
 
@@ -105,7 +108,10 @@ public static class DocumentKeys
 
         if (release.Shipped)
         {
-            return [new(new KeyPair(InputMap.Key(InputAction.Open), Strings.KeysDeck), DocumentAction.Deck), CloseKey];
+            // A goal of an area has no notes to write (D-591).
+            return release.Goal
+                ? [new(new KeyPair(InputMap.Key(InputAction.Open), Strings.KeysDeck), DocumentAction.Deck), CloseKey]
+                : [new(InputMap.Pair(InputAction.CopyNotes, Strings.KeysNotes), DocumentAction.CopyNotes), new(new KeyPair(InputMap.Key(InputAction.Open), Strings.KeysDeck), DocumentAction.Deck), CloseKey];
         }
 
         var keys = new List<DocumentKey> { SessionKey(release.InSession), NeighborKey(release.Goal ? Strings.KeysGoal : Strings.KeysRelease), StepKey };

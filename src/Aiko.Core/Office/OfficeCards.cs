@@ -160,8 +160,9 @@ public static partial class OfficeCards
     /// Moves a card to a horizon (D-588), above the card before in it or at its end; a card that
     /// stays in its horizon with no before keeps its place. Done needs a closed checklist (D-480)
     /// and keeps the order, so a card done today keeps its place in Today until the day is over. A
-    /// card that leaves Done is open again. Now is the time of «done».
-    public static OfficeResult Move(OfficeData office, int number, Horizon when, DateTimeOffset now, int? before = null)
+    /// card that leaves Done is open again and loses its line of what changed. Now is the time of
+    /// «done»; changed is that line, kept only when the card becomes done.
+    public static OfficeResult Move(OfficeData office, int number, Horizon when, DateTimeOffset now, int? before = null, string? changed = null)
     {
         if (office.FindCard(number) is not { } card)
         {
@@ -179,21 +180,22 @@ public static partial class OfficeCards
             : when == Horizon.Done ? card.Order
             : OfficeDay.End(office, when);
 
-        var changed = card with { When = when, Order = order };
+        var moved = card with { When = when, Order = order };
         if (when == Horizon.Done && !card.Done)
         {
-            changed = changed with
+            moved = moved with
             {
                 DoneAt = now,
+                Changed = OfficeText.Line(changed),
                 RepeatsOn = OfficeDay.NextRepeat(card.Repeat, DateOnly.FromDateTime(now.DateTime)),
             };
         }
         else if (when != Horizon.Done)
         {
-            changed = changed with { DoneAt = null };
+            moved = moved with { DoneAt = null, Changed = null };
         }
 
-        return Replace(office, changed);
+        return Replace(office, moved);
     }
 
     /// Marks a card done: the same change whoever makes it.

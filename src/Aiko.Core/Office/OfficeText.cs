@@ -109,6 +109,11 @@ public static partial class OfficeText
             .Select(line => line.Trim())
             .Where(line => line.Length > 0 && !NotProse().IsMatch(line)));
 
+    /// A line of what changed or of what a person can do now: one line, its spaces as one, or null
+    /// when nothing is said.
+    public static string? Line(string? text) =>
+        Spaces().Replace(text ?? "", " ").Trim() is { Length: > 0 } line ? line : null;
+
     /// Sentences end with ".", "!", "?" or "…" before a space or the end. A number like "1.5" or a
     /// file name like "office.json" does not end one.
     public static int Sentences(string prose)
@@ -125,6 +130,9 @@ public static partial class OfficeText
 
     [GeneratedRegex(@"^([-*+]\s|\d+[.)]\s|#|>|(links|ссылки)\s*:)", RegexOptions.IgnoreCase)]
     private static partial Regex NotProse();
+
+    [GeneratedRegex(@"\s+")]
+    private static partial Regex Spaces();
 
     [GeneratedRegex(@"[.!?…]+(?=\s|$)")]
     private static partial Regex SentenceEnd();

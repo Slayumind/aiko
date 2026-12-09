@@ -133,12 +133,15 @@ its own.
 2. Take the card the owner chose, or the next in order (`office_session_next`): in the order
    of the row, nearest first. "Take another one" takes another one.
 3. Tick a checklist line when its result is checked, not when the code is written. Mark the card
-   done (`office_move` with `when: done`) only with the checklist closed; the tool refuses otherwise.
+   done (`office_move` with `when: done`) only with the checklist closed, one card at a time, with
+   `changed`: one line about what the person can do or see from today, not what you did. The tool
+   refuses otherwise. The window shows the line under the title and in the feed of the release.
 4. **Hand over** before `/clear` or when you leave a card unfinished: a comment on the card with
    what is done, where to start, decisions by number and files by path. Give links, not copies
    of their content. The next session starts by reading that comment.
 5. When every card is done, go through the criteria with the owner. Tick a criterion only after
-   your own check, and say what the check was (`office_tick_criterion`).
+   your own check, with `now`: what a person can do from today (`office_tick_criterion`). Say in
+   the chat what the check was.
 
 ## 5. What is the owner's
 

@@ -93,7 +93,7 @@ public class OfficeFixtureTests
         {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"office_edit","arguments":{"ref":"AIKO-77","title":"Short"}}}
         """,
         """
-        {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"office_move","arguments":{"refs":["AIKO-1"],"when":"done"}}}
+        {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"office_move","arguments":{"refs":["AIKO-1"],"when":"done","changed":"The day starts with one card"}}}
         """,
         """
         {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"office_check","arguments":{"ref":"AIKO-1","action":"tick","item":2}}}
@@ -102,7 +102,7 @@ public class OfficeFixtureTests
         {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"office_check","arguments":{"ref":"AIKO-2","action":"tick","item":1}}}
         """,
         """
-        {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"office_move","arguments":{"refs":["AIKO-1"],"when":"done"}}}
+        {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"office_move","arguments":{"refs":["AIKO-1"],"when":"done","changed":"The day starts with one card"}}}
         """,
         """
         {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"office_comment","arguments":{"ref":"AIKO-2","body":"Stopped at the server.\nLeft: the plugin."}}}
@@ -123,7 +123,7 @@ public class OfficeFixtureTests
         {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"office_move","arguments":{"refs":["#3"],"when":"later"}}}
         """,
         """
-        {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"office_tick_criterion","arguments":{"release":1,"criterion":1}}}
+        {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"office_tick_criterion","arguments":{"release":1,"criterion":1,"now":"start the day with one card"}}}
         """,
         """
         {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"office_tick_criterion","arguments":{"release":1,"criterion":1,"done":false}}}

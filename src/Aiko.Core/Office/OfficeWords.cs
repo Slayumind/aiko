@@ -73,6 +73,11 @@ public static class OfficeWords
             text.Line($"Repeats: {card.Repeat.ToString().ToLowerInvariant()}");
         }
 
+        if (card.Changed is { } changed)
+        {
+            text.Line("Changed: " + changed);
+        }
+
         if (OfficeSessions.HolderOf(office, card.Number) is { } holder)
         {
             text.Line(holder.Session == session
@@ -153,6 +158,10 @@ public static class OfficeWords
             foreach (var criterion in release.Criteria)
             {
                 text.Line($"  {criterion.Id}. [{(criterion.Done ? "x" : " ")}] {criterion.Text}");
+                if (criterion.Now is { } now)
+                {
+                    text.Line("     now: " + now);
+                }
             }
         }
 

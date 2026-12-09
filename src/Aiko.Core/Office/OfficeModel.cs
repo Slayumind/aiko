@@ -131,6 +131,10 @@ public sealed record OfficeCard
 
     public DateTimeOffset? DoneAt { get; init; }
 
+    /// What changed for the person when the card was done, in one line, written by whoever closed
+    /// it (AIKO-626). Null while the card is open, and for a card done without one.
+    public string? Changed { get; init; }
+
     /// Set only in the archive file.
     public DateTimeOffset? ArchivedAt { get; init; }
 
@@ -145,6 +149,10 @@ public sealed record ReleaseCriterion
     public required string Text { get; init; }
 
     public bool Done { get; init; }
+
+    /// What a person can do now that the criterion is ticked, in one line, written by whoever
+    /// ticked it (D-553). Null while it is open, and for a tick without one.
+    public string? Now { get; init; }
 }
 
 /// A part of a release that goes to production on its own (D-592): «Волна 3 из 6 на проде». It has

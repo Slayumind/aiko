@@ -50,6 +50,9 @@ public enum InputAction
     Step,
 
     Comment,
+
+    /// A shipped release: copy the draft of its notes from the feed (AIKO-626).
+    CopyNotes,
     Search,
 
     /// The window: close a session, fold the side panel, find in the output of a command line,
@@ -146,6 +149,7 @@ public static partial class InputMap
         InputAction.Today => "F",
         InputAction.Step => "Shift+←→",
         InputAction.Comment => "C",
+        InputAction.CopyNotes => "C",
         InputAction.Search => Mod + "+Shift+K",
         InputAction.CloseSession => Mod + "+Shift+W",
         InputAction.TogglePanel => Mod + "+B",

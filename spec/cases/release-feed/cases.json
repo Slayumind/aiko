@@ -1,0 +1,30 @@
+{
+  "comment": "The feed of a shipped release (D-553, AIKO-626): its done cards, the first done first and by number on a tie, each with the day it was done on the clock of the offset, its title and the line of what it changed (null when the one who closed it said nothing). Open cards and cards of another release are not in it. draft: the notes made from the feed, a heading with the name, then a point per card, its line or else its title; an empty feed makes an empty draft. office is as office.json writes it (a card without created or title gets a fixed one).",
+  "offset": "+01:00",
+  "office": {
+    "decks": [{ "code": "WIR", "name": "Winter Route" }],
+    "releases": [
+      { "number": 66, "deck": "WIR", "name": "Winter Route", "shippedAt": "2026-12-06T18:00:00+01:00" },
+      { "number": 67, "deck": "WIR", "name": "Empty" }
+    ],
+    "cards": [
+      { "number": 3, "deck": "WIR", "release": 66, "title": "Собрать карту и список снаряжения", "when": "Done", "doneAt": "2026-12-06T10:00:00+01:00", "changed": "карта и список снаряжения открываются с телефона" },
+      { "number": 1, "deck": "WIR", "release": 66, "title": "Описать маршрут на одной странице", "when": "Done", "doneAt": "2026-11-30T23:30:00+00:00", "changed": "маршрут и правила похода на одной странице" },
+      { "number": 2, "deck": "WIR", "release": 66, "title": "Согласовать маршрут и привалы", "when": "Done", "doneAt": "2026-12-01T12:00:00+01:00" },
+      { "number": 4, "deck": "WIR", "release": 66, "title": "Позвать первых участников", "when": "Week" },
+      { "number": 5, "deck": "WIR", "release": 67, "title": "Чужой релиз", "when": "Done", "doneAt": "2026-12-01T12:00:00+01:00", "changed": "не в этой ленте" }
+    ]
+  },
+  "feeds": [
+    {
+      "release": 66,
+      "lines": [
+        [1, "2026-12-01", "Описать маршрут на одной странице", "маршрут и правила похода на одной странице"],
+        [2, "2026-12-01", "Согласовать маршрут и привалы", null],
+        [3, "2026-12-06", "Собрать карту и список снаряжения", "карта и список снаряжения открываются с телефона"]
+      ],
+      "draft": "## Winter Route\n\n- маршрут и правила похода на одной странице\n- Согласовать маршрут и привалы\n- карта и список снаряжения открываются с телефона\n"
+    },
+    { "release": 99, "lines": [], "draft": "" }
+  ]
+}

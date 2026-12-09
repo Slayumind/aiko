@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using Aiko.Core.Series;
@@ -30,6 +31,16 @@ static class DocumentParts
         line.LineHeight = Tokens.Get<double>(size) * LineFactor;
         line.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
         line.VerticalAlignment = VerticalAlignment.Top;
+        return line;
+    }
+
+    /// «Готово в 16:20 · Что изменилось: …»: the lead in its tone, the words that follow in ink
+    /// (mock-judge).
+    public static TextBlock Said(string lead, string tone, string words)
+    {
+        var line = Line("", tone);
+        line.Inlines.Add(new Run(lead));
+        line.Inlines.Add(new Run(words) { Foreground = Tokens.Brush("Ink") });
         return line;
     }
 
@@ -106,7 +117,8 @@ static class DocumentParts
     /// A ticked line: «[ ]» quiet or «[x]» positive in the column of signs, the words beside it.
     /// A line under the mouse is ink, the others take their tone.
     /// remove: the cross that shows on the right under the mouse and takes the line out (D-480).
-    public static FrameworkElement Ticked(bool done, string text, string tone, Action? click, Action? remove = null, string? removeTip = null)
+    /// under: a quiet line under the words, «можно теперь: …» of a ticked criterion (D-553).
+    public static FrameworkElement Ticked(bool done, string text, string tone, Action? click, Action? remove = null, string? removeTip = null, string? under = null)
     {
         var sign = SignMark.Create(done ? StateSign.Done : StateSign.Open);
         sign.VerticalAlignment = VerticalAlignment.Top;
@@ -114,6 +126,12 @@ static class DocumentParts
         sign.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
         var words = Line(text, tone);
         words.Margin = new Thickness(SignGap, 0, 0, 0);
+        if (under is not null)
+        {
+            words.Inlines.Add(new LineBreak());
+            words.Inlines.Add(new Run(under) { Foreground = Tokens.Brush("QuietText") });
+        }
+
         var row = new DockPanel { LastChildFill = true, Background = Brushes.Transparent };
         DockPanel.SetDock(sign, Dock.Left);
         row.Children.Add(sign);

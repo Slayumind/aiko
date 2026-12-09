@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 using System.Windows.Input;
 using Aiko.Core;
 using Aiko.Core.Office;
@@ -30,6 +31,8 @@ sealed class OfficeReleasePage : OfficeDocumentPage
     /// The summary of a shipped release: its counts, the bar of its cards and the word of Aiko (D-591).
     private readonly StackPanel _summary = new() { Margin = new Thickness(0, 4, 0, 6) };
     private readonly FlatBar _cardsBar = new() { Height = 8, Margin = new Thickness(0, 12, 0, 0) };
+    /// The feed of a shipped release: what each card gave, the first done first (D-553).
+    private readonly StackPanel _feed = new() { Margin = new Thickness(0, 16, 0, 0) };
     private readonly StackPanel _properties = new();
     private readonly Border _said = new() { Margin = new Thickness(0, 8, 0, 0) };
     private readonly TextBox _goal = OfficeFields.Bare("TextSmall", "Muted", FontWeights.Normal);
@@ -62,6 +65,12 @@ sealed class OfficeReleasePage : OfficeDocumentPage
     /// How many divisions of the bar of cards are lit while the moment of ship plays.
     private int _cardsLit = int.MaxValue;
     private string? _refusal;
+
+    /// A quiet word of the page after an action, «Черновик заметок скопирован», until the next change.
+    private string? _notice;
+
+    /// The column of days of the feed: «30 нояб.» fits with the gap after it.
+    private const double FeedDay = 68;
     private Popup? _list;
 
     public OfficeReleasePage(IDocumentHost scene, OfficeStore store, int? number, string? deck, Action close)
@@ -135,7 +144,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
         Fill(_shippedLine, _release?.ShippedAt is { } at ? DocumentParts.Line(ShippedWords(at), "Muted") : null);
         _properties.Margin = new Thickness(0, shipped ? 0 : 14, 0, 0);
         ShowProperties(office, deck);
-        Fill(_said, _refusal is null ? null : DocumentParts.Line(_refusal, "Caution"));
+        Fill(_said, _refusal is not null ? DocumentParts.Line(_refusal, "Caution") : _notice is not null ? DocumentParts.Line(_notice, "Muted") : null);
         ShowCriteria(deck);
         _newCriterionRow.Visibility = shipped ? Visibility.Collapsed : Visibility.Visible;
         _newCardRow.Visibility = _release is { Shipped: false } ? Visibility.Visible : Visibility.Collapsed;
@@ -143,6 +152,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
         _buttons.Visibility = New ? Visibility.Visible : Visibility.Collapsed;
 
         ShowSummary(office, deck);
+        ShowFeed(office);
 
         // Ship is a moment when it happens while the page is open (D-591): the cards of the
         // release light up one by one under its counts.
@@ -185,6 +195,61 @@ sealed class OfficeReleasePage : OfficeDocumentPage
             case DocumentAction.Deck:
                 OpenDeck(release.Deck);
                 break;
+            case DocumentAction.CopyNotes:
+                CopyNotes(release);
+                break;
+        }
+    }
+
+    /// C: the draft of the notes from the feed goes to the clipboard, and the page says so.
+    private void CopyNotes(OfficeRelease release)
+    {
+        var draft = ReleaseFeed.Draft(release.Name, ReleaseFeed.Lines(Store.Office, release.Number, OfficeStore.Now.ToLocalTime().Offset));
+        if (draft.Length == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            Clipboard.SetText(draft);
+            _notice = Strings.OfficeNotesCopied;
+            Refresh();
+        }
+        catch (Exception copyFailed)
+        {
+            Log.Write($"could not copy the notes of a release: {copyFailed.GetType().Name}");
+        }
+    }
+
+    /// «Лента релиза 3» and a line per done card: its day, its title in ink and what it changed.
+    private void ShowFeed(OfficeData office)
+    {
+        _feed.Children.Clear();
+        var lines = _release is { Shipped: true } release ? ReleaseFeed.Lines(office, release.Number, OfficeStore.Now.ToLocalTime().Offset) : [];
+        _feed.Visibility = lines.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+        if (lines.Count == 0)
+        {
+            return;
+        }
+
+        _feed.Children.Add(DocumentParts.Head(Strings.OfficeFeedHead, lines.Count.ToString(CultureInfo.CurrentCulture)));
+        foreach (var line in lines)
+        {
+            var row = new DockPanel { Margin = new Thickness(0, 4, 0, 0) };
+            var day = DocumentParts.Line(line.Day.ToDateTime(TimeOnly.MinValue).ToString(Strings.Language == StringLanguage.Russian ? "d MMM" : "MMM d", OfficeLook.Culture), "QuietText");
+            day.Width = FeedDay;
+            DockPanel.SetDock(day, Dock.Left);
+            row.Children.Add(day);
+            var words = DocumentParts.Line("", "Muted");
+            words.Inlines.Add(new Run(line.Title) { Foreground = Tokens.Brush("Ink") });
+            if (line.Changed is { } changed)
+            {
+                words.Inlines.Add(new Run(" — " + changed));
+            }
+
+            row.Children.Add(words);
+            _feed.Children.Add(row);
         }
     }
 
@@ -280,7 +345,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
         var goal = OfficeFields.Placeholder(_goal, Area ? Strings.OfficeGoalGoalHint : Strings.OfficeReleaseGoalHint);
         goal.Margin = new Thickness(0, 16, 0, 6);
         _buttons.Margin = new Thickness(0, 16, 0, 0);
-        foreach (var part in new[] { title, _shippedLine, _summary, _properties, _said, goal, _criteriaHead, _bar, _criteria, _newCriterionRow, _cardsHead, _cards, _newCardRow, _buttons })
+        foreach (var part in new[] { title, _shippedLine, _summary, _properties, _feed, _said, goal, _criteriaHead, _bar, _criteria, _newCriterionRow, _cardsHead, _cards, _newCardRow, _buttons })
         {
             Body.Children.Add(part);
         }
@@ -394,7 +459,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
     /// out; a shipped release keeps them in ink. A new release shows the criteria typed so far.
     private void ShowCriteria(OfficeDeck? deck)
     {
-        var ticks = _release?.Criteria.Select(c => (c.Done, c.Text)).ToList() ?? [.. _drafts.Select(d => (false, d))];
+        var ticks = _release?.Criteria.Select(c => (c.Done, c.Text, c.Now)).ToList() ?? [.. _drafts.Select(d => (false, d, (string?)null))];
         // Shipped, the criteria say what the product can do now (D-591); their count stands in the
         // summary above, so the head does not say it twice.
         var canNow = _release is { Shipped: true } && !Area && deck is not null;
@@ -404,11 +469,12 @@ sealed class OfficeReleasePage : OfficeDocumentPage
         _bar.Visibility = ticks.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
         _bar.Show(DocumentParts.Divisions(ticks.Select(t => t.Done), OfficeLook.DeckBrush(deck?.Color)));
         _criteria.Children.Clear();
-        foreach (var (done, text) in ticks)
+        foreach (var (done, text, now) in ticks)
         {
             var at = _criteria.Children.Count;
+            var under = done && now is not null ? string.Format(OfficeLook.Culture, Strings.OfficeCriterionNow, now) : null;
             var line = _release is { } release
-                ? DocumentParts.Ticked(done, text, release.Shipped ? "Ink" : "Muted", () => Tick(at), release.Shipped ? null : () => RemoveCriterion(at), Strings.OfficeCriterionDelete)
+                ? DocumentParts.Ticked(done, text, release.Shipped ? "Ink" : "Muted", () => Tick(at), release.Shipped ? null : () => RemoveCriterion(at), Strings.OfficeCriterionDelete, under)
                 : DocumentParts.Ticked(done, text, "Ink", null, () => RemoveDraft(at), Strings.OfficeCriterionDelete);
             if (at > 0)
             {
@@ -429,14 +495,16 @@ sealed class OfficeReleasePage : OfficeDocumentPage
             return;
         }
 
+        // A shipped release tells its done cards in the feed; the list keeps only what was left
+        // open, so a card is said once.
         var cards = office.Cards
-            .Where(c => c.Release == release.Number)
+            .Where(c => c.Release == release.Number && !(release.Shipped && c.Done))
             .OrderBy(c => c.When)
             .ThenBy(c => c.Order)
             .ThenBy(c => c.Number)
             .ToList();
         Fill(_cardsHead, cards.Count == 0 ? null : CardsHead(release, cards));
-        if (release.Waves.Count == 0)
+        if (release.Waves.Count == 0 || release.Shipped)
         {
             AddCards(cards);
             return;
@@ -689,6 +757,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
     private void Change(Func<OfficeData, OfficeResult> change)
     {
         _refusal = null;
+        _notice = null;
         Say(OfficeLook.Refusal(Store.Change(change), Area));
     }
 

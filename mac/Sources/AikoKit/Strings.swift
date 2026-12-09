@@ -584,6 +584,10 @@ public enum Strings {
         "OfficeShipCriteria": ("criteria", "критериев"),
         "OfficeShipCheer": ("We did it.", "Мы молодцы."),
         "OfficeShipCanNow": ("What {0} can do now", "Что теперь умеет {0}"),
+        "OfficeChanged": ("What changed: {0}", "Что изменилось: {0}"),
+        "OfficeCriterionNow": ("now you can: {0}", "можно теперь: {0}"),
+        "OfficeFeedHead": ("Release feed", "Лента релиза"),
+        "OfficeNotesCopied": ("Draft notes copied", "Черновик заметок скопирован"),
         "OfficeShipStripCaption": ("Ship", "Выпустить"),
         "OfficeShipStrip": ("Hold on: {0} ships.", "Держи: {0} выходит."),
         "OfficeReachStripCaption": ("Reach", "Достигнута"),
@@ -854,6 +858,7 @@ public enum Strings {
         "KeysShip": ("ship", "выпустить"),
         "KeysReach": ("reached", "достигнута"),
         "KeysDeck": ("deck", "колода"),
+        "KeysNotes": ("draft notes", "черновик заметок"),
         "OfficeWindowCard": ("card", "карточка"),
         "OfficePropDeck": ("Deck", "Колода"),
         "OfficePropRelease": ("Release", "Релиз"),
@@ -2684,6 +2689,18 @@ public enum Strings {
     /// What {0} can do now
     public static var officeShipCanNow: String { Strings.get("OfficeShipCanNow") }
 
+    /// What changed: {0}
+    public static var officeChanged: String { Strings.get("OfficeChanged") }
+
+    /// now you can: {0}
+    public static var officeCriterionNow: String { Strings.get("OfficeCriterionNow") }
+
+    /// Release feed
+    public static var officeFeedHead: String { Strings.get("OfficeFeedHead") }
+
+    /// Draft notes copied
+    public static var officeNotesCopied: String { Strings.get("OfficeNotesCopied") }
+
     /// Ship
     public static var officeShipStripCaption: String { Strings.get("OfficeShipStripCaption") }
 
@@ -3493,6 +3510,9 @@ public enum Strings {
 
     /// deck
     public static var keysDeck: String { Strings.get("KeysDeck") }
+
+    /// draft notes
+    public static var keysNotes: String { Strings.get("KeysNotes") }
 
     /// card
     public static var officeWindowCard: String { Strings.get("OfficeWindowCard") }

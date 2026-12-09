@@ -295,11 +295,34 @@ public class OfficeServerTests
         var ticked = Call("office_check", """{"ref":"AIKO-1","action":"tick","item":2}""");
         Assert.Equal("AIKO-1 checklist (2 of 2 done):\n  1. [x] One\n  2. [x] Two", Text(ticked));
 
-        var done = Call("office_move", """{"refs":["1"],"when":"done"}""", ticked.Book.Office);
+        var done = Call("office_move", """{"refs":["1"],"when":"done","changed":"Карточки   закрываются\nс одной строкой"}""", ticked.Book.Office);
 
         Assert.False(IsError(done));
         Assert.Equal(Horizon.Done, done.Book.Office.FindCard(1)!.When);
+        Assert.Equal("Карточки закрываются с одной строкой", done.Book.Office.FindCard(1)!.Changed);
         Assert.Contains("All its cards are done: offer the owner to go through the criteria", Text(done));
+        Assert.Contains("Changed: Карточки закрываются с одной строкой", Text(Call("office_show", """{"refs":["AIKO-1"]}""", done.Book.Office)));
+
+        var back = Call("office_move", """{"refs":["1"],"when":"today"}""", done.Book.Office);
+        Assert.Null(back.Book.Office.FindCard(1)!.Changed);
+    }
+
+    [Fact]
+    public void Done_asks_the_agent_what_changed_for_the_person_one_card_at_a_time()
+    {
+        var ticked = Call("office_check", """{"ref":"AIKO-1","action":"tick","item":2}""");
+
+        var bare = Call("office_move", """{"refs":["1"],"when":"done"}""", ticked.Book.Office);
+        Assert.True(IsError(bare));
+        Assert.False(bare.Changed);
+        Assert.StartsWith("Say in changed, in one line for the person, what changed now that AIKO-1 is done", Text(bare));
+        Assert.True(IsError(Call("office_move", """{"refs":["1"],"when":"done","changed":"   "}""", ticked.Book.Office)));
+
+        var duty = Call("office_add", """{"deck":"AIKO","title":"Read the inbox","when":"today","repeat":"daily"}""", ticked.Book.Office);
+        var both = Call("office_move", """{"refs":["AIKO-1","AIKO-3"],"when":"done","changed":"One line"}""", duty.Book.Office);
+        Assert.False(IsError(both));
+        Assert.Equal("One line", both.Book.Office.FindCard(1)!.Changed);
+        Assert.Null(both.Book.Office.FindCard(3)!.Changed);
     }
 
     [Fact]
@@ -508,11 +531,16 @@ public class OfficeServerTests
     [Fact]
     public void The_agent_ticks_a_criterion_but_takes_a_tick_off_only_on_the_owners_word()
     {
-        var ticked = Call("office_tick_criterion", """{"release":1,"criterion":2}""");
+        Assert.True(IsError(Call("office_tick_criterion", """{"release":1,"criterion":2}""")));
+        var ticked = Call("office_tick_criterion", """{"release":1,"criterion":2,"now":"звать продактов в канал"}""");
         Assert.True(ticked.Book.Office.FindRelease(1)!.Criteria[1].Done);
+        Assert.Equal("звать продактов в канал", ticked.Book.Office.FindRelease(1)!.Criteria[1].Now);
+        Assert.Contains("     now: звать продактов в канал", Text(Call("office_release", """{"release":1}""", ticked.Book.Office)));
 
         Assert.True(IsError(Call("office_tick_criterion", """{"release":1,"criterion":2,"done":false}""", ticked.Book.Office)));
-        Assert.False(IsError(Call("office_tick_criterion", """{"release":1,"criterion":2,"done":false,"ownerAsked":true}""", ticked.Book.Office)));
+        var untick = Call("office_tick_criterion", """{"release":1,"criterion":2,"done":false,"ownerAsked":true}""", ticked.Book.Office);
+        Assert.False(IsError(untick));
+        Assert.Null(untick.Book.Office.FindRelease(1)!.Criteria[1].Now);
     }
 
     [Fact]

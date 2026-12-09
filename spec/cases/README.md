@@ -79,7 +79,7 @@ stamp, not a table (D-255).
 | `office-place/` | a status by hand, a card let go on the deck screen and a card restored from the archive, with the checklist rule of done (`OfficeCards.Place`, `OfficeBoard.Drop`, `OfficeArchiving.Restore`) |
 | `office-sessions/` | a session linked to a card or a release, the card it takes next and the links of closed sessions (`OfficeSessions`) |
 | `office-day-plan/` | the proposal of "plan the day" within the norms of all environments (`OfficeDayPlan`) |
-| `office-dashboard/` | the dashboard: the boards of the 7 days and the 90 days window, the summary of today, the selection, the roll and the sessions that wait (`OfficeDashboard`, `DashSelection`, `DashWaiting`, D-550) |
+| `office-dashboard/` | the dashboard: the boards of the 7 days and the 90 days window, the summary of today, the selection, the roll and how long a thing waits (`OfficeDashboard`, `DashSelection`, `DashWaiting`, D-550) |
 | `office-decks/` | the register of decks and the deck screen: counts, «сейчас», groups by release with the shipped ones folded, where a dragged card lands, the selection, Esc and the keys lines, a deck by months and the weights of the column of decks (`OfficeDecks`, `OfficeBoard`, `DeckSelection`, `DeckMonths`, `DeckWeights`, D-554, D-595) |
 | `office-plan/` | the Plan: the boards of both scales, the selection, the change of scale and the moves of a drag (`OfficePlan`, `PlanSelection`, D-549) |
 | `office-search/` | the search of the title bar: what it finds in conversations, releases, cards and the archive of two environments, the filter, the arrows, Esc and the keys line (`SearchFinding`, `SearchMoves`, D-555) |
@@ -88,6 +88,7 @@ stamp, not a table (D-255).
 | `office-text/` | which titles, descriptions and comments the agent tools warn about, and how a card reference is read (`OfficeText`, `OfficeRefs`) |
 | `office-waves/` | the waves of a release (D-592): who may add, rename, delete and mark them live, the cards laid into them and out, a deleted wave leaving its cards in the release, the groups of a release by waves (`OfficeWaves`) |
 | `deck-move/` | a deck moving to the Office of another environment: who may move it, new numbers for its cards and releases, its archive, blockers and session links (`OfficeDeckMove`) |
+| `release-feed/` | the feed of a shipped release: its done cards in the order they were done, the line of what each changed, and the draft of notes made from it (`ReleaseFeed`, AIKO-626) |
 | `command-guard/` | the commands the hook of Aiko stops before they run in any permission mode (D-594): git push, git reset --hard, git clean -f, a recursive delete and a delete outside the folder of the project, in Bash and PowerShell (`CommandGuard`) |
 
 A path in these files is written for the platform the case names. Windows cases keep the

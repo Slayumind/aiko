@@ -173,8 +173,12 @@ public static class OfficeToolList
             ["ref"]),
         new(
             Move,
-            "Move cards along the row: today, tomorrow, week, later or done. Done is refused while the checklist has open items: tick or remove them first. A done card moved back is open again.",
-            [Refs, new("when", "string", RowHelp, Enum: ["today", "tomorrow", "week", "later", "done"])],
+            "Move cards along the row: today, tomorrow, week, later or done. Done is refused while the checklist has open items: tick or remove them first, and without changed: done takes one card at a time with its own line, only cards that repeat go together. A done card moved back is open again.",
+            [
+                Refs,
+                new("when", "string", RowHelp, Enum: ["today", "tomorrow", "week", "later", "done"]),
+                new("changed", "string", "For done: one line in the language of the card about what changed for the person, what they can do or see from today. Not what you did: \"Агент в любой среде видит и правит весь Офис\", not \"Добавила инструмент\". The window shows it under the title and in the feed of the release."),
+            ],
             ["refs", "when"]),
         new(
             Check,
@@ -204,7 +208,13 @@ public static class OfficeToolList
         new(
             TickCriterion,
             "Tick an acceptance criterion of a release after you checked it yourself. Taking a tick off is the owner's decision.",
-            [ReleaseNumber, new("criterion", "integer", "The id of the criterion, as office_release shows it."), new("done", "boolean", "False takes the tick off; only with ownerAsked."), OwnerAsked],
+            [
+                ReleaseNumber,
+                new("criterion", "integer", "The id of the criterion, as office_release shows it."),
+                new("now", "string", "Needed for a tick: one line in the language of the release about what a person can do from today now that the criterion holds. The window shows it under the criterion as «можно теперь»."),
+                new("done", "boolean", "False takes the tick off; only with ownerAsked."),
+                OwnerAsked,
+            ],
             ["release", "criterion"]),
         new(
             ReleaseAdd,
