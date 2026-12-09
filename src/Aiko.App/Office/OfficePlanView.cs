@@ -169,6 +169,13 @@ sealed class OfficePlanView : OfficeView
         _groups.Clear();
 
         var stage = new DockPanel { Background = Brushes.Transparent, LastChildFill = true };
+        if (Scene.Notice is { } notice)
+        {
+            var said = NoticeLine(notice);
+            DockPanel.SetDock(said, Dock.Top);
+            stage.Children.Add(said);
+        }
+
         var head = Head(board);
         DockPanel.SetDock(head, Dock.Top);
         stage.Children.Add(head);
@@ -206,6 +213,18 @@ sealed class OfficePlanView : OfficeView
     {
         _pick = null;
         Draw();
+    }
+
+    /// What the first run set up, one line as a quote, as «Мы молодцы» of a shipped release (D-602).
+    private static FrameworkElement NoticeLine(string notice)
+    {
+        var words = PlanLook.Body(notice, "Muted");
+        words.TextWrapping = TextWrapping.Wrap;
+        var quote = OfficeParts.Quote(words);
+        quote.Margin = new Thickness(Edge, 18, Edge, 0);
+        quote.MaxWidth = 760;
+        quote.HorizontalAlignment = HorizontalAlignment.Left;
+        return quote;
     }
 
     /// «Взято на неделю · 20 карточек · обе среды» or «Релизы и цели · 22 · декабрь и дальше», and
@@ -316,7 +335,7 @@ sealed class OfficePlanView : OfficeView
         var panel = new StackPanel { Background = Brushes.Transparent };
         if (column.Count == 0)
         {
-            var empty = PlanLook.Small(PlanLook.EmptyWords(_scale, column.Index, Carried), "QuietText");
+            var empty = PlanLook.Small(PlanLook.EmptyWords(_scale, column.Index, Carried, Scene.NoDecks), "QuietText");
             empty.TextWrapping = TextWrapping.Wrap;
             panel.Children.Add(empty);
         }

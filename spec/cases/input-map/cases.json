@@ -232,6 +232,7 @@
   ],
   "screens": {
     "dashboard": [
+      "new",
       "spendView",
       "toSession",
       "pick",
@@ -245,6 +246,7 @@
       "office"
     ],
     "plan": [
+      "new",
       "toSession",
       "pick",
       "step",

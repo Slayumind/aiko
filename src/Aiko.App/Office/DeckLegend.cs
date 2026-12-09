@@ -48,19 +48,37 @@ sealed class DeckLegend
 
     /// Draws the column again: the decks of every store, the weights of the screen or none, the
     /// deck whose screen is open, and the limit of each environment in percent.
-    public void Show(IReadOnlyList<OfficeStore> stores, IReadOnlyDictionary<DeckId, string>? weights, DeckId? open, Func<string, int?> limit)
+    /// firstDeck: with no deck anywhere, the words and the pair of the first deck under the first
+    /// environment (D-602).
+    public void Show(IReadOnlyList<OfficeStore> stores, IReadOnlyDictionary<DeckId, string>? weights, DeckId? open, Func<string, int?> limit, KeyAction? firstDeck = null)
     {
         _rows.Children.Clear();
         foreach (var store in stores)
         {
             var name = store.Environment.Name;
             _rows.Children.Add(Group(store, BranchChips.Percent(limit(name)), BranchChips.Tone(limit(name))));
+            if (firstDeck is not null && store == stores[0])
+            {
+                _rows.Children.Add(FirstDeck(firstDeck));
+            }
+
             foreach (var deck in store.Office.Decks)
             {
                 var id = new DeckId(name, deck.Code);
                 _rows.Children.Add(Row(deck, id, weights is null ? null : DeckWeights.Of(weights, id), id == open));
             }
         }
+    }
+
+    /// «Колод пока нет…» and the pair «N новая колода», in the inset of the rows.
+    private static StackPanel FirstDeck(KeyAction pair)
+    {
+        var words = Text(Aiko.Core.Strings.DeckColumnEmpty, "TextSmall", "Muted", FontWeights.Normal);
+        words.TextWrapping = TextWrapping.Wrap;
+        var key = KeysLine.Pair(pair);
+        key.HorizontalAlignment = HorizontalAlignment.Left;
+        key.Margin = new Thickness(0, 6, 0, 0);
+        return new StackPanel { Margin = new Thickness(20, 6, 16, 8), Children = { words, key } };
     }
 
     /// The name of an environment, 11 quiet, with its limit near its end, and the «+» of a new deck

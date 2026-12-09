@@ -323,6 +323,17 @@ sealed class OfficeScene : Border, IDocumentHost
 
         Place = place ?? new OfficePlace(OfficePage.Plan);
         ShowPlace();
+
+        // An Office with no deck yet answers N on every screen: the first deck (D-602).
+        PreviewKeyDown += (_, e) =>
+        {
+            if (!e.Handled && NoDecks && e.OriginalSource is not System.Windows.Controls.Primitives.TextBoxBase
+                && InputKeys.Of(e, [Aiko.Core.Series.InputAction.New]) == Aiko.Core.Series.InputAction.New)
+            {
+                NewDeck(Stores[0]);
+                e.Handled = true;
+            }
+        };
         PreviewMouseDown += (_, e) =>
         {
             // The side button "back" of a mouse goes back a screen, as in a browser.
@@ -393,7 +404,28 @@ sealed class OfficeScene : Border, IDocumentHost
 
     /// The pairs of a screen as a keys line, the pair of the column first.
     public IReadOnlyList<KeyAction> Keys(IReadOnlyList<Aiko.Core.Series.KeyPair> pairs, Func<Aiko.Core.Series.KeyPair, KeyAction> act) =>
-        WithColumn([.. pairs.Select(act)]);
+        WithColumn(NoDecks ? [NewDeckKey, .. pairs.Select(act)] : [.. pairs.Select(act)]);
+
+    /// Whether no environment has a deck yet (D-602): the column, the Plan, the dashboard and the
+    /// keys line say how to make the first one.
+    public bool NoDecks => Aiko.Core.Office.OfficeDecks.NoneIn(Stores.Select(store => store.Office));
+
+    /// «N новая колода»: the first deck, in the first environment, the others to choose from.
+    private KeyAction NewDeckKey => new(Aiko.Core.Office.OfficeDecks.NewDeckPair, () => NewDeck(Stores[0]));
+
+    /// One line over the Plan after the first run, what Aiko set up (D-602). It stays while this
+    /// Office is open. A new line draws the screen again at once: the drawn state does not hold it.
+    public string? Notice
+    {
+        get => _notice;
+        set
+        {
+            _notice = value;
+            _view?.Refresh();
+        }
+    }
+
+    private string? _notice;
 
     /// A keys line made elsewhere, as the one of a card in the panel, with the pair of the column first.
     public IReadOnlyList<KeyAction> WithColumn(IReadOnlyList<KeyAction> actions) =>
@@ -402,7 +434,7 @@ sealed class OfficeScene : Border, IDocumentHost
     /// The column of decks again: the weights of the screen and the deck that is open. The screens
     /// call it when what they weigh changed: a scale, a window, a change of the files.
     public void ShowLegend() =>
-        _legend.Show(Stores, _view?.Weights, Place.Page == OfficePage.Deck && Place.Deck is { } deck ? new Aiko.Core.Office.DeckId(StoreOf(Place.Environment).Environment.Name, deck) : null, LimitPercent);
+        _legend.Show(Stores, _view?.Weights, Place.Page == OfficePage.Deck && Place.Deck is { } deck ? new Aiko.Core.Office.DeckId(StoreOf(Place.Environment).Environment.Name, deck) : null, LimitPercent, NoDecks ? NewDeckKey : null);
 
     /// The fullest window of an environment in percent, null without numbers.
     private int? LimitPercent(string environment) =>

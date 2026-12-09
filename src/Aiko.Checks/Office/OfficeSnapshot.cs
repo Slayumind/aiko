@@ -165,6 +165,12 @@ static class OfficeSnapshot
         var home = deck is null ? null : stores.FirstOrDefault(store => store.Office.FindDeck(deck) is not null)?.Environment.Name;
         var scene = new OfficeScene(stores, new OfficePlace(page, deck, Environment: home), live, Panes(page));
 
+        // AIKO_TRY_NOTICE: the line of a finished first run over the Plan (D-602).
+        if (Environment.GetEnvironmentVariable("AIKO_TRY_NOTICE") is { Length: > 0 } notice)
+        {
+            scene.Notice = notice;
+        }
+
         // AIKO_TRY_SESSION_SIGN=YourTurn: every linked session is open and shows that sign (D-578).
         if (Enum.TryParse<Aiko.Core.Series.StateSign>(Environment.GetEnvironmentVariable("AIKO_TRY_SESSION_SIGN"), out var sessionSign))
         {
