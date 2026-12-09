@@ -96,7 +96,7 @@ public class OfficePluginTests
     {
         var off = new AikoEnvironment("home", [Home]) { OfficeFolder = @"C:\Users\someone\Aiko\office-home" };
 
-        Assert.Equal(["aiko-office@aiko"], PluginPlan.Desired(off, ["copy"]));
+        Assert.Equal(["aiko-office@aiko", "aiko-rules@aiko"], PluginPlan.Desired(off, ["copy"]).Order(StringComparer.Ordinal));
         Assert.Contains("aiko-office@aiko", PluginPlan.Desired(off with { Persona = true }, ["copy"]));
         Assert.False(PluginPlan.IsRetired("aiko-office@aiko"));
     }

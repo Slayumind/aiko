@@ -17,7 +17,12 @@ if (job == BridgeJob.PersonaPlugin)
 
 if (job == BridgeJob.OfficePlugin)
 {
-    return BuildOfficePlugin();
+    return BuildPlugin("Office", (bridge, configDirectory) => OfficePlugin.Files(bridge, configDirectory), OfficePlugin.VersionFolder);
+}
+
+if (job == BridgeJob.RulesPlugin)
+{
+    return BuildPlugin("rules", (bridge, _) => RulesPlugin.Files(bridge), RulesPlugin.VersionFolder);
 }
 
 // The memory server talks over stdin for as long as the session lives. Reading the input to its
@@ -506,17 +511,17 @@ static string? AnswerOfficeLineSafely(string line, string version, string? sessi
     }
 }
 
-/// The Office plugin for the environment of this run, the same way as the persona plugin.
-static int BuildOfficePlugin()
+/// The Office or the rules plugin for the environment of this run, the same way as the persona plugin.
+static int BuildPlugin(string what, Func<string, string, IReadOnlyDictionary<string, string>> filesFor, Func<AikoFolders, string, string, string> versionFolder)
 {
     try
     {
         var configDirectory = ConfigDirectory();
         var bridge = Environment.ProcessPath ?? throw new InvalidOperationException("the bridge does not know its own path");
 
-        var files = OfficePlugin.Files(bridge, configDirectory);
+        var files = filesFor(bridge, configDirectory);
         var hash = PersonaPlugin.ContentHash(files);
-        var folder = OfficePlugin.VersionFolder(ThisComputer.Folders, configDirectory, hash);
+        var folder = versionFolder(ThisComputer.Folders, configDirectory, hash);
         if (!Directory.Exists(folder))
         {
             WritePluginFolder(folder, files);
@@ -528,7 +533,7 @@ static int BuildOfficePlugin()
     }
     catch (Exception e)
     {
-        Console.Error.WriteLine($"Aiko could not build the Office plugin: {e.Message}");
+        Console.Error.WriteLine($"Aiko could not build the {what} plugin: {e.Message}");
         return 1;
     }
 }

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Aiko.Core;
 
 namespace Aiko.Core.Tests;
@@ -9,6 +10,8 @@ public class PluginPlanTests
     private const string Marketplace = @"C:\Users\Тест Юзер\AppData\Local\Aiko\marketplace";
     private static readonly AikoFolders Folders = AikoFolders.Windows(@"C:\Users\Тест Юзер\AppData\Roaming", LocalAppData);
     private const string Persona = "aiko-persona@aiko";
+
+    private const string Rules = "aiko-rules@aiko";
 
     private static AikoEnvironment Env(bool persona) => new("Aiko", [@"C:\Users\someone\.claude"]) { Persona = persona };
 
@@ -58,6 +61,15 @@ public class PluginPlanTests
     }
 
     [Fact]
+    public void The_marketplace_lists_the_rules_plugin_built_by_the_bridge()
+    {
+        var plugins = JsonNode.Parse(AikoMarketplace.Json("\"x.exe\" plugin aiko-persona", rulesCommand: "\"x.exe\" plugin aiko-rules"))!["plugins"]!.AsArray();
+        var rules = plugins.Single(p => p!["name"]!.GetValue<string>() == RulesPlugin.Name)!;
+        Assert.Equal("\"x.exe\" plugin aiko-rules", rules["source"]!["command"]!.GetValue<string>());
+        Assert.Equal(BridgeJob.RulesPlugin, BridgeWork.JobFor(["plugin", "aiko-rules"]));
+    }
+
+    [Fact]
     public void The_marketplace_file_keeps_quotes_readable()
     {
         var text = AikoMarketplace.Json(@"""%LOCALAPPDATA%\x.exe"" plugin aiko-persona");
@@ -103,9 +115,10 @@ public class PluginPlanTests
     // ---- what a folder should have ----
 
     [Fact]
-    public void Where_aiko_is_off_a_folder_wants_nothing_not_even_skills()
+    public void Where_aiko_is_off_a_folder_wants_only_the_rules()
     {
-        Assert.Empty(PluginPlan.Desired(Env(persona: false), ["copy"]));
+        // The working agreement and the guard hold in every environment (D-606).
+        Assert.Equal([Rules], PluginPlan.Desired(Env(persona: false), ["copy"]));
     }
 
     [Fact]
@@ -113,13 +126,13 @@ public class PluginPlanTests
     {
         var desired = PluginPlan.Desired(Env(persona: true), ["copy", "palette"]);
 
-        Assert.Equal([Persona, "aiko@aiko"], desired.Order(StringComparer.Ordinal));
+        Assert.Equal([Persona, Rules, "aiko@aiko"], desired.Order(StringComparer.Ordinal));
     }
 
     [Fact]
-    public void With_no_skills_shipped_a_folder_wants_only_the_persona()
+    public void With_no_skills_shipped_a_folder_wants_the_persona_and_the_rules()
     {
-        Assert.Equal([Persona], PluginPlan.Desired(Env(persona: true), []));
+        Assert.Equal([Persona, Rules], PluginPlan.Desired(Env(persona: true), []).Order(StringComparer.Ordinal));
     }
 
     [Theory]
@@ -127,6 +140,7 @@ public class PluginPlanTests
     [InlineData("aiko-gamedesign-research@aiko", true)]
     [InlineData("aiko@aiko", false)]
     [InlineData("aiko-persona@aiko", false)]
+    [InlineData("aiko-rules@aiko", false)]
     [InlineData("aiko-copy@someone-else", false)]
     public void Only_our_plugins_this_version_does_not_ship_are_retired(string id, bool retired)
     {

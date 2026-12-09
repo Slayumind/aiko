@@ -41,8 +41,8 @@ public class PersonaPluginMemoryTests
     {
         var start = Hooks(WithMemory).GetProperty("SessionStart")[0].GetProperty("hooks");
 
-        // The third one is the working agreement (WorkingAgreementTests).
-        Assert.Equal(3, start.GetArrayLength());
+        // The working agreement is in the rules plugin (WorkingAgreementTests, CommandGuardCaseTests).
+        Assert.Equal(2, start.GetArrayLength());
         Assert.Equal(MemoryBridgeMode.Rules, MemoryBridge.ModeFor(Args(start[0])));
         Assert.Equal(MemoryBridgeMode.Facts, MemoryBridge.ModeFor(Args(start[1])));
     }

@@ -16,6 +16,9 @@ public enum BridgeJob
     /// "plugin aiko-office": write the Office plugin and print its folder.
     OfficePlugin,
 
+    /// "plugin aiko-rules": the working agreement and the guard for every environment (D-606).
+    RulesPlugin,
+
     /// "--office-serve" and "--office-start": the Office server and its session start hook.
     Office,
 
@@ -77,6 +80,11 @@ public static class BridgeWork
         if (Office.OfficePlugin.IsRequest(arguments))
         {
             return BridgeJob.OfficePlugin;
+        }
+
+        if (RulesPlugin.IsRequest(arguments))
+        {
+            return BridgeJob.RulesPlugin;
         }
 
         if (Office.OfficeBridge.ModeFor(arguments) is not null)

@@ -13,9 +13,9 @@ public class WorkingAgreementTests
         hook.GetProperty("args").EnumerateArray().Select(a => a.GetString()!).ToArray();
 
     [Fact]
-    public void The_persona_plugin_gives_the_agreement_at_the_start_of_a_session()
+    public void The_rules_plugin_gives_the_agreement_at_the_start_of_a_session()
     {
-        var files = PersonaPlugin.Files(Temperament.Normal, Bridge);
+        var files = RulesPlugin.Files(Bridge);
         var start = JsonDocument.Parse(files["hooks/hooks.json"]).RootElement
             .GetProperty("hooks").GetProperty("SessionStart")[0].GetProperty("hooks");
         var hook = start.EnumerateArray().Single(h => Args(h) is [WorkingAgreement.Argument]);
