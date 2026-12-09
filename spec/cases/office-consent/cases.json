@@ -1,0 +1,93 @@
+{
+  "comment": "The yes to the Office (D-601). The home is C:\\Users\\me; the default folder of an environment is ~\\Aiko\\office-<command without aiko->. before: the settings as environments.json holds them (wanted is officeWanted; an environment has folder, parked and projects). do: ensure (put the Office first in the project folders; with wanted true an environment without folder or parked gets its default), answer (the checklist: yes or no for every environment), turn (the switch of one environment), migrate (a file from before the question: holdsWork names the folders that hold decks or cards). after: wanted and per environment folder, parked and projects. opens: whether the checklist opens on «Офис» at start.",
+  "rows": [
+    {
+      "name": "without the answer yes nobody gets an Office",
+      "before": { "wanted": null, "environments": [{ "name": "Aiko", "config": "C:\\Users\\me\\.claude", "folder": null, "parked": null, "projects": ["D:\\code"] }] },
+      "do": "ensure",
+      "after": { "wanted": null, "environments": [{ "folder": null, "parked": null, "projects": ["D:\\code"] }] },
+      "opens": true
+    },
+    {
+      "name": "yes gives both environments their default Office, first in their folders",
+      "before": { "wanted": null, "environments": [
+        { "name": "Aiko", "config": "C:\\Users\\me\\.claude", "folder": null, "parked": null, "projects": ["D:\\code"] },
+        { "name": "Kodiaks", "config": "C:\\Users\\me\\.claude-kodiaks", "command": "aiko-kodiaks", "folder": null, "parked": null, "projects": [] }
+      ] },
+      "do": "answer", "yes": true,
+      "after": { "wanted": true, "environments": [
+        { "folder": "C:\\Users\\me\\Aiko\\office-aiko", "parked": null, "projects": ["C:\\Users\\me\\Aiko\\office-aiko", "D:\\code"] },
+        { "folder": "C:\\Users\\me\\Aiko\\office-kodiaks", "parked": null, "projects": ["C:\\Users\\me\\Aiko\\office-kodiaks"] }
+      ] },
+      "opens": false
+    },
+    {
+      "name": "not now takes every Office away and writes no folder",
+      "before": { "wanted": null, "environments": [{ "name": "Aiko", "config": "C:\\Users\\me\\.claude", "folder": "C:\\Users\\me\\Aiko\\office-aiko", "parked": null, "projects": ["C:\\Users\\me\\Aiko\\office-aiko", "D:\\code"] }] },
+      "do": "answer", "yes": false,
+      "after": { "wanted": false, "environments": [{ "folder": null, "parked": null, "projects": ["D:\\code"] }] },
+      "opens": false
+    },
+    {
+      "name": "the switch off parks the folder; the other environment keeps its Office",
+      "before": { "wanted": true, "environments": [
+        { "name": "Aiko", "config": "C:\\Users\\me\\.claude", "folder": "E:\\office", "parked": null, "projects": ["E:\\office", "D:\\code"] },
+        { "name": "Kodiaks", "config": "C:\\Users\\me\\.claude-kodiaks", "command": "aiko-kodiaks", "folder": "C:\\Users\\me\\Aiko\\office-kodiaks", "parked": null, "projects": ["C:\\Users\\me\\Aiko\\office-kodiaks"] }
+      ] },
+      "do": "turn", "environment": "Aiko", "on": false,
+      "after": { "wanted": true, "environments": [
+        { "folder": null, "parked": "E:\\office", "projects": ["D:\\code"] },
+        { "folder": "C:\\Users\\me\\Aiko\\office-kodiaks", "parked": null, "projects": ["C:\\Users\\me\\Aiko\\office-kodiaks"] }
+      ] },
+      "opens": false
+    },
+    {
+      "name": "with the answer yes a parked Office stays off",
+      "before": { "wanted": true, "environments": [{ "name": "Aiko", "config": "C:\\Users\\me\\.claude", "folder": null, "parked": "E:\\office", "projects": ["D:\\code"] }] },
+      "do": "ensure",
+      "after": { "wanted": true, "environments": [{ "folder": null, "parked": "E:\\office", "projects": ["D:\\code"] }] },
+      "opens": false
+    },
+    {
+      "name": "the switch on brings the parked folder back first",
+      "before": { "wanted": true, "environments": [{ "name": "Aiko", "config": "C:\\Users\\me\\.claude", "folder": null, "parked": "E:\\office", "projects": ["D:\\code"] }] },
+      "do": "turn", "environment": "Aiko", "on": true,
+      "after": { "wanted": true, "environments": [{ "folder": "E:\\office", "parked": null, "projects": ["E:\\office", "D:\\code"] }] },
+      "opens": false
+    },
+    {
+      "name": "the switch on after not now is a yes",
+      "before": { "wanted": false, "environments": [{ "name": "Aiko", "config": "C:\\Users\\me\\.claude", "folder": null, "parked": null, "projects": [] }] },
+      "do": "turn", "environment": "Aiko", "on": true,
+      "after": { "wanted": true, "environments": [{ "folder": "C:\\Users\\me\\Aiko\\office-aiko", "parked": null, "projects": ["C:\\Users\\me\\Aiko\\office-aiko"] }] },
+      "opens": false
+    },
+    {
+      "name": "an older file whose Office holds work is a yes already",
+      "before": { "wanted": null, "environments": [
+        { "name": "Aiko", "config": "C:\\Users\\me\\.claude", "folder": "C:\\Users\\me\\Aiko\\office-aiko", "parked": null, "projects": ["C:\\Users\\me\\Aiko\\office-aiko"] },
+        { "name": "Kodiaks", "config": "C:\\Users\\me\\.claude-kodiaks", "command": "aiko-kodiaks", "folder": "C:\\Users\\me\\Aiko\\office-kodiaks", "parked": null, "projects": ["C:\\Users\\me\\Aiko\\office-kodiaks"] }
+      ] },
+      "do": "migrate", "holdsWork": ["C:\\Users\\me\\Aiko\\office-kodiaks"],
+      "after": { "wanted": true, "environments": [
+        { "folder": "C:\\Users\\me\\Aiko\\office-aiko", "parked": null, "projects": ["C:\\Users\\me\\Aiko\\office-aiko"] },
+        { "folder": "C:\\Users\\me\\Aiko\\office-kodiaks", "parked": null, "projects": ["C:\\Users\\me\\Aiko\\office-kodiaks"] }
+      ] },
+      "opens": false
+    },
+    {
+      "name": "an older file with empty Offices loses them and asks once",
+      "before": { "wanted": null, "environments": [{ "name": "Aiko", "config": "C:\\Users\\me\\.claude", "folder": "C:\\Users\\me\\Aiko\\office-aiko", "parked": null, "projects": ["C:\\Users\\me\\Aiko\\office-aiko", "D:\\code"] }] },
+      "do": "migrate", "holdsWork": [],
+      "after": { "wanted": null, "environments": [{ "folder": null, "parked": null, "projects": ["D:\\code"] }] },
+      "opens": true
+    },
+    {
+      "name": "a file with an answer is not migrated",
+      "before": { "wanted": false, "environments": [{ "name": "Aiko", "config": "C:\\Users\\me\\.claude", "folder": null, "parked": null, "projects": [] }] },
+      "do": "migrate", "holdsWork": [],
+      "after": { "wanted": false, "environments": [{ "folder": null, "parked": null, "projects": [] }] },
+      "opens": false
+    }
+  ]
+}

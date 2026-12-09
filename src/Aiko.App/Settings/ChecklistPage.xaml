@@ -210,6 +210,18 @@
         </StackPanel>
       </local:ChecklistRow>
 
+      <!-- The Office is asked, not switched on in silence (D-601): one answer for every environment. -->
+      <local:ChecklistRow x:Name="OfficeRow" Item="Office" Title="{x:Static core:Strings.ItemOffice}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource RowHint}" Text="{x:Static core:Strings.OfficeStepLead}" />
+          <TextBlock x:Name="OfficeFoldersNote" Style="{StaticResource RowNote}" Margin="0,8,0,0" TextWrapping="Wrap" TextTrimming="None" />
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Style="{StaticResource QuietButton}" Content="{x:Static core:Strings.OfficeStepNotNow}" Margin="0,0,8,0" Click="OnOfficeNotNow" />
+            <Button Style="{StaticResource QuietButton}" Content="{x:Static core:Strings.OfficeStepYes}" Click="OnOfficeYes" />
+          </StackPanel>
+        </StackPanel>
+      </local:ChecklistRow>
+
       <!-- Consent, so it needs a real answer rather than a default. The list of fields is shown
            before the buttons: agreeing to "statistics" without seeing them is not agreeing. -->
       <local:ChecklistRow x:Name="PrivacyRow" Item="Privacy" Title="{x:Static core:Strings.WizardStats}">

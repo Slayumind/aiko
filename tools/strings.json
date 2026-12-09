@@ -685,6 +685,13 @@
     ]
   ],
   [
+    "WizardSummaryOffice",
+    [
+      "sets up the Office in {0}",
+      "заведёт Офис в средах {0}"
+    ]
+  ],
+  [
     "WizardDoneMenuBarRoom",
     [
       "A full menu bar hides the icons furthest from the clock. Close a menu bar app if Aiko doesn't fit.",
@@ -1707,6 +1714,27 @@
     ]
   ],
   [
+    "DeleteKeepOffice",
+    [
+      "Keep the Office",
+      "Сохранить Офис"
+    ]
+  ],
+  [
+    "DeleteOfficeStays",
+    [
+      "The folders {0} stay: decks, cards, archive and copies. When you install Aiko again, it finds the Office there.",
+      "Останутся папки {0}: колоды, карточки, архив и копии. Когда поставишь Aiko снова, она найдёт Офис там."
+    ]
+  ],
+  [
+    "DeleteOfficeGoes",
+    [
+      "The folders {0} go too: decks, cards, archive and copies. They cannot be brought back.",
+      "Папки {0} тоже уйдут: колоды, карточки, архив и копии. Вернуть их нельзя."
+    ]
+  ],
+  [
     "CardSignInNote",
     [
       "Sign in so Aiko can see the limits of this environment.",
@@ -2505,6 +2533,13 @@
     ]
   ],
   [
+    "ItemOffice",
+    [
+      "Office",
+      "Офис"
+    ]
+  ],
+  [
     "MeetAikoLead",
     [
       "Aiko can talk in your Claude Code sessions in her own voice. She brings her skills and a small memory about you. In code and commits she stays quiet.",
@@ -2516,6 +2551,55 @@
     [
       "The temperament, the mood, the skills and the memory are on the Personality page. It works in new sessions.",
       "Темперамент, настроение, навыки и память — на странице «Личность». Действует в новых сессиях."
+    ]
+  ],
+  [
+    "OfficeStepLead",
+    [
+      "The Office is a plan you share with your agents: project decks, cards for the day and releases. An agent in a session sees the plan, takes a card and marks what's done, and you see it all in the window.",
+      "Офис — общий план для тебя и агентов: колоды проектов, карточки на день и релизы. Агент в сессии видит план, берёт карточку и отмечает сделанное, а ты видишь всё в окне."
+    ]
+  ],
+  [
+    "OfficeStepFolders",
+    [
+      "For this Aiko makes the folders {0} and lets agents use the Office tools without asking on every call. You can turn the Office off in one environment on its page.",
+      "Для этого Aiko заведёт папки {0} и разрешит агентам инструменты Офиса без вопроса на каждый вызов. Выключить Офис в одной среде можно на её странице."
+    ]
+  ],
+  [
+    "OfficeStepAnd",
+    [
+      " and ",
+      " и "
+    ]
+  ],
+  [
+    "OfficeStepNotNow",
+    [
+      "Not now",
+      "Не сейчас"
+    ]
+  ],
+  [
+    "OfficeStepYes",
+    [
+      "Keep the plan in the Office",
+      "Вести план в Офисе"
+    ]
+  ],
+  [
+    "StateOfficeOn",
+    [
+      "on",
+      "включён"
+    ]
+  ],
+  [
+    "StateNotNow",
+    [
+      "not now",
+      "не сейчас"
     ]
   ],
   [
@@ -4598,6 +4682,20 @@
     [
       "office",
       "офис"
+    ]
+  ],
+  [
+    "OfficeSettingsSwitch",
+    [
+      "Office in this environment",
+      "Офис в этой среде"
+    ]
+  ],
+  [
+    "OfficeSettingsSwitchHint",
+    [
+      "Turn it off and the Office of this environment leaves the window and the sessions. The decks stay in the folder {0}: turn it on and everything comes back.",
+      "Выключишь — Офис этой среды уйдёт из окна и из сессий. Колоды останутся в папке {0}: включишь — всё вернётся."
     ]
   ],
   [

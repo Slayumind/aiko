@@ -180,8 +180,13 @@ If Aiko remembers something about you, it asks whether to keep the memory. Keepi
 the file `memory.json` stays in Aiko's settings folder, and Aiko finds it there if you install it
 again. Untick the choice and the memory goes with the rest.
 
+The Office stays too, unless you say otherwise. Its decks, cards, archive and copies live in
+`~/Aiko/office-<environment>`, outside Aiko's own folders, and Aiko finds them there if you install
+it again. Untick **Keep the Office** and those folders go as well. A folder you chose for the Office
+yourself is never deleted.
+
 On Windows you can also uninstall Aiko from **Installed apps**. That does the same, but it cannot
-ask you anything, so it keeps the memory.
+ask you anything, so it keeps the memory and the Office.
 
 ## Build it yourself
 

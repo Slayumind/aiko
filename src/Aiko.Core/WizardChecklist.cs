@@ -10,6 +10,7 @@ public enum ChecklistItem
     Commands,
     ProjectFolders,
     MeetAiko,
+    Office,
     Privacy,
     Place,
 }
@@ -43,6 +44,10 @@ public sealed record WizardFacts
 
     /// True: turn the persona on in environment 1 at Finish. False: "Later".
     public bool? PersonaWanted { get; init; }
+
+    /// True: keep the plan in the Office in every environment. False: "Not now". Null: not
+    /// answered yet (D-601).
+    public bool? OfficeWanted { get; init; }
 
     /// True: send the daily count. False: don't. Null: the question has not been answered, and
     /// "don't" is what happens until it is.
@@ -89,6 +94,9 @@ public static class WizardChecklist
 
         // The persona goes into an environment, so it waits for the first one.
         ChecklistItem.MeetAiko => Answered(facts.FirstSignedIn, facts.PersonaWanted),
+
+        // The Office goes into the environments, so it waits for the first one (D-601).
+        ChecklistItem.Office => Answered(facts.FirstSignedIn, facts.OfficeWanted),
 
         // Asking before there is an account would be asking a stranger, and the answer mentions
         // the personality, which the item above has just offered.

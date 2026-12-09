@@ -46,7 +46,7 @@ public static class OfficeToolList
         "True only when the owner asked for exactly this change in so many words in this conversation. Never set it on your own judgement.";
 
     private const string OwnersWord =
-        " This is the owner's decision (D-469): call it only when he asked for it, and pass ownerAsked: true.";
+        " This is the owner's decision: call it only when he asked for it, and pass ownerAsked: true.";
 
     private static readonly McpProperty OwnerAsked = new("ownerAsked", "boolean", OwnerAskedHelp);
 
@@ -197,7 +197,7 @@ public static class OfficeToolList
             ["ref", "body"]),
         new(
             Block,
-            "Mark a card as a blocker of other cards: a decision or questions the work waits for (D-518). The card becomes a blocker; the cards it blocks show \"blocked\" until it is done. No card blocks itself, and blocks make no loop.",
+            "Mark a card as a blocker of other cards: a decision or questions the work waits for. The card becomes a blocker; the cards it blocks show \"blocked\" until it is done. No card blocks itself, and blocks make no loop.",
             [Ref with { Description = "The blocker card. " + RefHelp }, Refs with { Description = "The cards it blocks. " + RefsHelp }],
             ["ref", "refs"]),
         new(
@@ -243,12 +243,12 @@ public static class OfficeToolList
             ["release", "ownerAsked"]),
         new(
             SetRelease,
-            "Put cards into a release or goal of any deck of their environment, or take them out with release 0. A card may name the criterion it serves: a blocker on a criterion holds that criterion until the blocker is done (D-564)." + OwnersWord,
+            "Put cards into a release or goal of any deck of their environment, or take them out with release 0. A card may name the criterion it serves: a blocker on a criterion holds that criterion until the blocker is done." + OwnersWord,
             [Refs, ReleaseNumber with { Description = "The release or goal number, or 0 to take the cards out." }, new("criterion", "integer", "The id of a criterion of the release, as office_release shows it. A blocker holds it."), OwnerAsked],
             ["refs", "release", "ownerAsked"]),
         new(
             WaveAdd,
-            "Add a wave to a release: a part of it that goes to production on its own, as \"Wave 3 of 6 is live\" (D-592). A wave has a name and no criteria; the criteria stay with the release." + OwnersWord,
+            "Add a wave to a release: a part of it that goes to production on its own, as \"Wave 3 of 6 is live\". A wave has a name and no criteria; the criteria stay with the release." + OwnersWord,
             [ReleaseNumber, new("name", "string", "What the wave brings, short: \"Editors on Drafts\"."), OwnerAsked],
             ["release", "name", "ownerAsked"]),
         new(
@@ -293,7 +293,7 @@ public static class OfficeToolList
             []),
         new(
             SessionLink,
-            "Link this session to a release or goal, or to one card without a release, when you and the owner agreed on the work (D-497). A card with a release links the session to its release and starts with that card. The card the session takes comes into Today; when Today already holds the daily norm, the tool refuses: ask the owner, then call again with overNorm: true.",
+            "Link this session to a release or goal, or to one card without a release, when you and the owner agreed on the work. A card with a release links the session to its release and starts with that card. The card the session takes comes into Today; when Today already holds the daily norm, the tool refuses: ask the owner, then call again with overNorm: true.",
             [ReleaseNumber with { Description = "The release or goal to work on." }, Ref with { Description = "A card to start with. " + RefHelp }, OverNorm],
             []),
         new(

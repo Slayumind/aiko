@@ -38,6 +38,7 @@ public partial class ChecklistPage : UserControl
     private bool _foldersVisited;
     private bool? _personaWanted;
     private bool? _statsWanted;
+    private bool? _officeWanted;
     private bool _placeSeen;
 
     /// "Meet Aiko" was answered with environment 2 rather than environment 1.
@@ -55,7 +56,7 @@ public partial class ChecklistPage : UserControl
         _steps = steps;
 
         // The order of WizardChecklist.Order: the dots, Next and the next open item agree (D-421).
-        _rows = [InstallRow, FirstRow, SecondRow, AccessRow, CommandsRow, FoldersRow, MeetRow, PrivacyRow, PlaceRow];
+        _rows = [InstallRow, FirstRow, SecondRow, AccessRow, CommandsRow, FoldersRow, MeetRow, OfficeRow, PrivacyRow, PlaceRow];
         foreach (var row in _rows)
         {
             row.HeaderClicked += OnRowClicked;
@@ -123,6 +124,7 @@ public partial class ChecklistPage : UserControl
         FoldersVisited = _foldersVisited,
         BoundFolders = _projectFolders.Count,
         PersonaWanted = _personaWanted,
+        OfficeWanted = _officeWanted,
         StatsWanted = _statsWanted,
         PlaceSeen = _placeSeen,
     };
@@ -161,6 +163,7 @@ public partial class ChecklistPage : UserControl
 
         // Answered once is answered: going through the wizard again does not reopen the consent.
         _statsWanted = settings.PrivacyAsked ? settings.SendStats : null;
+        _officeWanted = _existing.OfficeWanted;
 
         PlaceIsland.IsChecked = settings.Place == AikoPlace.Island;
         PlaceTray.IsChecked = settings.Place != AikoPlace.Island;
@@ -194,6 +197,7 @@ public partial class ChecklistPage : UserControl
         MeetTurnOn.Content = string.Format(Strings.MeetAikoTurnOn, FirstNameText());
         MeetTurnOnSecond.Content = string.Format(Strings.MeetAikoTurnOn, SecondNameText());
         MeetTurnOnSecond.Visibility = facts.SecondSignedIn ? Visibility.Visible : Visibility.Collapsed;
+        OfficeFoldersNote.Text = string.Format(Strings.OfficeStepFolders, string.Join(Strings.OfficeStepAnd, OfficeFoldersToBe()));
 
         // The count rides on the same request only with statistics on, so only then is it said.
         UpdatesWhat.Text = _statsWanted == true
@@ -308,7 +312,12 @@ public partial class ChecklistPage : UserControl
         if (state is ItemState.Skipped)
         {
             // "Don't send" is an answer, not a postponement, so this item says so plainly.
-            return item is ChecklistItem.Privacy ? Strings.StatsStateOff : Strings.StateLater;
+            return item switch
+            {
+                ChecklistItem.Privacy => Strings.StatsStateOff,
+                ChecklistItem.Office => Strings.StateNotNow,
+                _ => Strings.StateLater,
+            };
         }
 
         return item switch
@@ -322,6 +331,7 @@ public partial class ChecklistPage : UserControl
                 ? string.Format(Strings.StateBound, _projectFolders.Count)
                 : Strings.StateOptional,
             ChecklistItem.MeetAiko => state is ItemState.Done ? Strings.StateOn : Strings.StateOptional,
+            ChecklistItem.Office => state is ItemState.Done ? Strings.StateOfficeOn : "",
             ChecklistItem.Privacy => state is ItemState.Done ? Strings.StatsStateOn : Strings.StatsStateUnset,
             ChecklistItem.Place => PlaceIsland.IsChecked == true ? Strings.StateIsland : Strings.StateTray,
             _ => "",
@@ -823,6 +833,25 @@ public partial class ChecklistPage : UserControl
         MoveOn();
     }
 
+    // ---- the Office ----
+
+    private void OnOfficeYes(object sender, RoutedEventArgs e)
+    {
+        _officeWanted = true;
+        MoveOn();
+    }
+
+    private void OnOfficeNotNow(object sender, RoutedEventArgs e)
+    {
+        _officeWanted = false;
+        MoveOn();
+    }
+
+    /// The Office folders «Вести план в Офисе» makes: the one an environment has, or its default.
+    private IEnumerable<string> OfficeFoldersToBe() =>
+        BuildEnvironments().Select(e => PageLines.PathInText(e.OfficeFolder ?? e.OfficeParked ?? Aiko.Core.Office.OfficeFolders.Default(ThisComputer.Platform, Home, e)));
+
+
     // ---- statistics ----
 
     private void OnStatsAccept(object sender, RoutedEventArgs e)
@@ -878,7 +907,10 @@ public partial class ChecklistPage : UserControl
             return;
         }
 
-        var settings = SettingsStore.SaveEnvironments(BuildSettings());
+        var built = BuildSettings();
+        var settings = SettingsStore.SaveEnvironments(_officeWanted is { } office && office != built.OfficeWanted
+            ? Aiko.Core.Office.OfficeConsent.Answer(built, office, ThisComputer.Platform, Home)
+            : built);
 
         var problems = ApplyAccess(settings);
         var commands = ApplyCommands(settings);
@@ -888,7 +920,7 @@ public partial class ChecklistPage : UserControl
         // only reads a few files.
         PluginSync.Request("checklist finished");
 
-        Log.Write($"checklist finished: {settings.Environments.Count} environments, access={_accessGranted}, commands={_commandsWanted}, bound={_projectFolders.Count}, persona={_personaWanted}, stats={_statsWanted}");
+        Log.Write($"checklist finished: {settings.Environments.Count} environments, access={_accessGranted}, commands={_commandsWanted}, bound={_projectFolders.Count}, persona={_personaWanted}, office={_officeWanted}, stats={_statsWanted}");
         Close();
         Finished?.Invoke(DoneNote(problems, commands));
     }
@@ -911,9 +943,31 @@ public partial class ChecklistPage : UserControl
 
     private EnvironmentSettings BuildSettings()
     {
+        var environments = BuildEnvironments();
+
+        // A default that was written down stays written down, under its current name.
+        var defaultName = RestToSecond.IsChecked == true && environments.Count > 1 ? environments[1].Name
+            : _existing.DefaultEnvironment is null ? null
+            : environments[0].Name;
+        // The ring keeps the environment the person put there, when it is still in the list.
+        var ring = environments.Any(e => e.Name == _existing.RingEnvironment) ? _existing.RingEnvironment : environments[0].Name;
+        return new EnvironmentSettings(environments)
+        {
+            RingEnvironment = ring,
+            DefaultEnvironment = defaultName,
+            OfficeWanted = _existing.OfficeWanted,
+        };
+    }
+
+    /// The environments as the answers make them. An environment that was there keeps its Office,
+    /// on or parked (D-601).
+    private List<AikoEnvironment> BuildEnvironments()
+    {
         AikoEnvironment Keep(string name, string folder, int index, IReadOnlyList<string> projects) =>
             new(name, [folder])
             {
+                OfficeFolder = _existing.Environments.FirstOrDefault(e => e.Holds(folder))?.OfficeFolder,
+                OfficeParked = _existing.Environments.FirstOrDefault(e => e.Holds(folder))?.OfficeParked,
                 DirectMode = _existing.Environments.FirstOrDefault(e => e.Holds(folder))?.DirectMode ?? false,
                 // "Meet Aiko" turns it on in the environment it was asked for. "Later" never turns off
                 // what is on.
@@ -932,17 +986,7 @@ public partial class ChecklistPage : UserControl
             environments.Add(Keep(SecondNameText(), _secondFolder, 1, _projectFolders.ToList()));
         }
 
-        // A default that was written down stays written down, under its current name.
-        var defaultName = RestToSecond.IsChecked == true && environments.Count > 1 ? environments[1].Name
-            : _existing.DefaultEnvironment is null ? null
-            : environments[0].Name;
-        // The ring keeps the environment the person put there, when it is still in the list.
-        var ring = environments.Any(e => e.Name == _existing.RingEnvironment) ? _existing.RingEnvironment : environments[0].Name;
-        return new EnvironmentSettings(environments)
-        {
-            RingEnvironment = ring,
-            DefaultEnvironment = defaultName,
-        };
+        return environments;
     }
 
     private List<PatchProblem> ApplyAccess(EnvironmentSettings settings) =>
@@ -995,6 +1039,12 @@ public partial class ChecklistPage : UserControl
         if (_secondFolder is not null && _projectFolders.Count > 0)
         {
             lines.Add(string.Format(Strings.WizardSummaryFolders, _projectFolders.Count, SecondNameText()));
+        }
+
+        // An Office that is already on is not news.
+        if (_officeWanted == true && _existing.OfficeWanted != true)
+        {
+            lines.Add(string.Format(Strings.WizardSummaryOffice, _secondFolder is null ? FirstNameText() : $"{FirstNameText()}, {SecondNameText()}"));
         }
 
         // A persona that is already on somewhere is not news.

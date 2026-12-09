@@ -137,6 +137,7 @@ public enum Strings {
         "WizardSummaryCommands": ("puts the commands {0} into PATH", "положит команды {0} в PATH"),
         "WizardSummaryFolders": ("binds project folders to {1} ({0})", "привяжет папки проектов к среде «{1}» ({0})"),
         "WizardSummaryPersona": ("turns the personality on in {0}", "включит личность в среде «{0}»"),
+        "WizardSummaryOffice": ("sets up the Office in {0}", "заведёт Офис в средах {0}"),
         "WizardDoneMenuBarRoom": ("A full menu bar hides the icons furthest from the clock. Close a menu bar app if Aiko doesn't fit.", "В переполненной строке меню macOS прячет значки, которые дальше от часов. Если Aiko не помещается, закрой лишнее приложение."),
         "WizardDoneFirstNumbers": ("The first numbers arrive after your next answer from Claude Code. Until then, the ring is dashed.", "Первые цифры придут после следующего ответа Claude Code. До этого кольцо пунктирное."),
         "WizardDoneNoAccess": ("Aiko can't see your limits yet. You can turn on access at any time on the General page.", "Aiko пока не видит лимиты. Доступ можно включить в любой момент на странице «Общее»."),
@@ -283,6 +284,9 @@ public enum Strings {
         "DeleteKeepMemory": ("Keep what Aiko remembers about me", "Сохранить то, что Aiko помнит обо мне"),
         "DeleteMemoryStays": ("One file stays: {0}. When you install Aiko again, it finds the memory there.", "Останется один файл: {0}. Когда поставишь Aiko снова, она найдёт память там."),
         "DeleteMemoryGoes": ("The memory goes with Aiko's folders. It cannot be brought back.", "Память уйдёт вместе с папками Aiko. Вернуть её нельзя."),
+        "DeleteKeepOffice": ("Keep the Office", "Сохранить Офис"),
+        "DeleteOfficeStays": ("The folders {0} stay: decks, cards, archive and copies. When you install Aiko again, it finds the Office there.", "Останутся папки {0}: колоды, карточки, архив и копии. Когда поставишь Aiko снова, она найдёт Офис там."),
+        "DeleteOfficeGoes": ("The folders {0} go too: decks, cards, archive and copies. They cannot be brought back.", "Папки {0} тоже уйдут: колоды, карточки, архив и копии. Вернуть их нельзя."),
         "CardSignInNote": ("Sign in so Aiko can see the limits of this environment.", "Войди, чтобы Aiko видела лимиты этой среды."),
         "StateWorkingNow": ("working now", "сейчас работает"),
         "NavPersonality": ("Personality", "Личность"),
@@ -397,8 +401,16 @@ public enum Strings {
         "SkillAikoGitFlow": ("Commits, branches and versions by one set of rules: plain messages, a branch per feature, a new version only at release.", "Коммиты, ветки и версии по одним правилам: простые сообщения, ветка на фичу, новая версия только на релизе."),
         "SkillAikoResearch": ("Collects facts for a decision so that each one can be checked: quotes, checked links and a second look.", "Собирает факты для решения так, чтобы каждый можно было проверить: цитаты, проверенные ссылки и второй взгляд."),
         "ItemMeetAiko": ("Meet Aiko", "Познакомься с Aiko"),
+        "ItemOffice": ("Office", "Офис"),
         "MeetAikoLead": ("Aiko can talk in your Claude Code sessions in her own voice. She brings her skills and a small memory about you. In code and commits she stays quiet.", "Aiko может отвечать в твоих сессиях Claude Code своим голосом. С ней приходят её навыки и небольшая память о тебе. В коде и коммитах она молчит."),
         "MeetAikoSettings": ("The temperament, the mood, the skills and the memory are on the Personality page. It works in new sessions.", "Темперамент, настроение, навыки и память — на странице «Личность». Действует в новых сессиях."),
+        "OfficeStepLead": ("The Office is a plan you share with your agents: project decks, cards for the day and releases. An agent in a session sees the plan, takes a card and marks what's done, and you see it all in the window.", "Офис — общий план для тебя и агентов: колоды проектов, карточки на день и релизы. Агент в сессии видит план, берёт карточку и отмечает сделанное, а ты видишь всё в окне."),
+        "OfficeStepFolders": ("For this Aiko makes the folders {0} and lets agents use the Office tools without asking on every call. You can turn the Office off in one environment on its page.", "Для этого Aiko заведёт папки {0} и разрешит агентам инструменты Офиса без вопроса на каждый вызов. Выключить Офис в одной среде можно на её странице."),
+        "OfficeStepAnd": (" and ", " и "),
+        "OfficeStepNotNow": ("Not now", "Не сейчас"),
+        "OfficeStepYes": ("Keep the plan in the Office", "Вести план в Офисе"),
+        "StateOfficeOn": ("on", "включён"),
+        "StateNotNow": ("not now", "не сейчас"),
         "MeetAikoTurnOn": ("Turn on in {0}", "Включить в среде {0}"),
         "StateOn": ("on", "включена"),
         "TerminalEditorHintPassing": ("Keys go to the menu of Claude Code · **{key:open}** or **{key:back}** ends it", "Клавиши уходят в меню Claude Code · **{key:open}** или **{key:back}** — закончить"),
@@ -693,6 +705,8 @@ public enum Strings {
         "ArchiveDeleteBodyNoDeck": ("“{0}” leaves the archive. You can't get it back.", "«{0}» исчезнет из архива. Вернуть её будет нельзя."),
         "OfficeSettingsPinnedTip": ("The Office folder of this environment. Aiko made it, and it can't be removed.", "Папка Офиса этой среды. Aiko завела её сама, удалить её нельзя."),
         "OfficeSettingsSection": ("office", "офис"),
+        "OfficeSettingsSwitch": ("Office in this environment", "Офис в этой среде"),
+        "OfficeSettingsSwitchHint": ("Turn it off and the Office of this environment leaves the window and the sessions. The decks stay in the folder {0}: turn it on and everything comes back.", "Выключишь — Офис этой среды уйдёт из окна и из сессий. Колоды останутся в папке {0}: включишь — всё вернётся."),
         "OfficeSettingsNorm": ("Daily norm", "Норма дня"),
         "OfficeSettingsNormHint": ("How many cards you take a day in this environment.", "Столько карточек ты берёшь в день в этой среде."),
         "OfficeSettingsNormBoth": ("Both together: {0}.", "В двух средах вместе — {0}."),
@@ -1348,6 +1362,9 @@ public enum Strings {
     /// turns the personality on in {0}
     public static var wizardSummaryPersona: String { Strings.get("WizardSummaryPersona") }
 
+    /// sets up the Office in {0}
+    public static var wizardSummaryOffice: String { Strings.get("WizardSummaryOffice") }
+
     /// A full menu bar hides the icons furthest from the clock. Close a menu bar app if Aiko doe...
     public static var wizardDoneMenuBarRoom: String { Strings.get("WizardDoneMenuBarRoom") }
 
@@ -1786,6 +1803,15 @@ public enum Strings {
     /// The memory goes with Aiko's folders. It cannot be brought back.
     public static var deleteMemoryGoes: String { Strings.get("DeleteMemoryGoes") }
 
+    /// Keep the Office
+    public static var deleteKeepOffice: String { Strings.get("DeleteKeepOffice") }
+
+    /// The folders {0} stay: decks, cards, archive and copies. When you install Aiko again, it f...
+    public static var deleteOfficeStays: String { Strings.get("DeleteOfficeStays") }
+
+    /// The folders {0} go too: decks, cards, archive and copies. They cannot be brought back.
+    public static var deleteOfficeGoes: String { Strings.get("DeleteOfficeGoes") }
+
     /// Sign in so Aiko can see the limits of this environment.
     public static var cardSignInNote: String { Strings.get("CardSignInNote") }
 
@@ -2128,11 +2154,35 @@ public enum Strings {
     /// Meet Aiko
     public static var itemMeetAiko: String { Strings.get("ItemMeetAiko") }
 
+    /// Office
+    public static var itemOffice: String { Strings.get("ItemOffice") }
+
     /// Aiko can talk in your Claude Code sessions in her own voice. She brings her skills and a ...
     public static var meetAikoLead: String { Strings.get("MeetAikoLead") }
 
     /// The temperament, the mood, the skills and the memory are on the Personality page. It work...
     public static var meetAikoSettings: String { Strings.get("MeetAikoSettings") }
+
+    /// The Office is a plan you share with your agents: project decks, cards for the day and rel...
+    public static var officeStepLead: String { Strings.get("OfficeStepLead") }
+
+    /// For this Aiko makes the folders {0} and lets agents use the Office tools without asking o...
+    public static var officeStepFolders: String { Strings.get("OfficeStepFolders") }
+
+    ///  and 
+    public static var officeStepAnd: String { Strings.get("OfficeStepAnd") }
+
+    /// Not now
+    public static var officeStepNotNow: String { Strings.get("OfficeStepNotNow") }
+
+    /// Keep the plan in the Office
+    public static var officeStepYes: String { Strings.get("OfficeStepYes") }
+
+    /// on
+    public static var stateOfficeOn: String { Strings.get("StateOfficeOn") }
+
+    /// not now
+    public static var stateNotNow: String { Strings.get("StateNotNow") }
 
     /// Turn on in {0}
     public static var meetAikoTurnOn: String { Strings.get("MeetAikoTurnOn") }
@@ -3015,6 +3065,12 @@ public enum Strings {
 
     /// office
     public static var officeSettingsSection: String { Strings.get("OfficeSettingsSection") }
+
+    /// Office in this environment
+    public static var officeSettingsSwitch: String { Strings.get("OfficeSettingsSwitch") }
+
+    /// Turn it off and the Office of this environment leaves the window and the sessions. The de...
+    public static var officeSettingsSwitchHint: String { Strings.get("OfficeSettingsSwitchHint") }
 
     /// Daily norm
     public static var officeSettingsNorm: String { Strings.get("OfficeSettingsNorm") }

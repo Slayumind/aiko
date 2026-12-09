@@ -20,7 +20,7 @@ public class WizardChecklistTests
         Assert.Equal(ItemState.Locked, WizardChecklist.StateOf(ChecklistItem.FirstAccount, FreshMachine));
         Assert.Equal(ItemState.Locked, WizardChecklist.StateOf(ChecklistItem.Access, FreshMachine));
         Assert.Equal(ItemState.Open, WizardChecklist.StateOf(ChecklistItem.Place, FreshMachine));
-        Assert.Equal((0, 9), WizardChecklist.Progress(FreshMachine));
+        Assert.Equal((0, 10), WizardChecklist.Progress(FreshMachine));
         Assert.False(WizardChecklist.CanFinish(FreshMachine));
     }
 
@@ -37,13 +37,13 @@ public class WizardChecklistTests
     public void With_two_accounts_already_there_the_wizard_goes_straight_to_access()
     {
         Assert.Equal(ChecklistItem.Access, WizardChecklist.NextToOpen(TwoAccountsFound));
-        Assert.Equal((3, 9), WizardChecklist.Progress(TwoAccountsFound));
+        Assert.Equal((3, 10), WizardChecklist.Progress(TwoAccountsFound));
     }
 
     [Fact]
     public void Not_now_is_an_answer_and_finishing_needs_only_answers()
     {
-        var facts = TwoAccountsFound with { AccessGranted = false, CommandsWanted = false, StatsWanted = false };
+        var facts = TwoAccountsFound with { AccessGranted = false, CommandsWanted = false, OfficeWanted = false, StatsWanted = false };
 
         Assert.Equal(ItemState.Skipped, WizardChecklist.StateOf(ChecklistItem.Access, facts));
         Assert.True(WizardChecklist.CanFinish(facts));
@@ -60,6 +60,7 @@ public class WizardChecklistTests
             SecondSkipped = true,
             AccessGranted = true,
             CommandsWanted = true,
+            OfficeWanted = true,
             StatsWanted = false,
         };
 
@@ -79,26 +80,26 @@ public class WizardChecklistTests
     [Fact]
     public void The_place_comes_last_and_counts_once_it_was_seen()
     {
-        var facts = TwoAccountsFound with { AccessGranted = true, CommandsWanted = true, FoldersVisited = true, PersonaWanted = false, StatsWanted = false };
+        var facts = TwoAccountsFound with { AccessGranted = true, CommandsWanted = true, FoldersVisited = true, PersonaWanted = false, OfficeWanted = true, StatsWanted = false };
 
         Assert.Equal(ChecklistItem.Place, WizardChecklist.NextToOpen(facts));
-        Assert.Equal((8, 9), WizardChecklist.Progress(facts));
+        Assert.Equal((9, 10), WizardChecklist.Progress(facts));
         Assert.True(WizardChecklist.CanFinish(facts));
     }
 
     [Fact]
     public void Every_item_is_answered_at_the_end()
     {
-        var facts = TwoAccountsFound with { AccessGranted = true, CommandsWanted = true, FoldersVisited = true, PersonaWanted = false, StatsWanted = false, PlaceSeen = true };
+        var facts = TwoAccountsFound with { AccessGranted = true, CommandsWanted = true, FoldersVisited = true, PersonaWanted = false, OfficeWanted = false, StatsWanted = false, PlaceSeen = true };
 
-        Assert.Equal((9, 9), WizardChecklist.Progress(facts));
+        Assert.Equal((10, 10), WizardChecklist.Progress(facts));
         Assert.Null(WizardChecklist.NextToOpen(facts));
     }
 
     [Fact]
     public void Meet_Aiko_waits_for_the_first_account_and_does_not_block_Finish()
     {
-        var ready = FreshMachine with { ClaudeInstalled = true, FirstSignedIn = true, SecondSkipped = true, AccessGranted = true, CommandsWanted = true, StatsWanted = false };
+        var ready = FreshMachine with { ClaudeInstalled = true, FirstSignedIn = true, SecondSkipped = true, AccessGranted = true, CommandsWanted = true, OfficeWanted = true, StatsWanted = false };
 
         Assert.Equal(ItemState.Locked, WizardChecklist.StateOf(ChecklistItem.MeetAiko, FreshMachine));
         Assert.Equal(ItemState.Open, WizardChecklist.StateOf(ChecklistItem.MeetAiko, ready));
@@ -114,7 +115,7 @@ public class WizardChecklistTests
     [Fact]
     public void Privacy_waits_for_the_first_account_and_has_to_be_answered()
     {
-        var ready = FreshMachine with { ClaudeInstalled = true, FirstSignedIn = true, SecondSkipped = true, AccessGranted = true, CommandsWanted = true };
+        var ready = FreshMachine with { ClaudeInstalled = true, FirstSignedIn = true, SecondSkipped = true, AccessGranted = true, CommandsWanted = true, OfficeWanted = true };
 
         Assert.Equal(ItemState.Locked, WizardChecklist.StateOf(ChecklistItem.Privacy, FreshMachine));
         Assert.Equal(ItemState.Open, WizardChecklist.StateOf(ChecklistItem.Privacy, ready));
@@ -126,12 +127,29 @@ public class WizardChecklistTests
         Assert.True(WizardChecklist.CanFinish(ready with { StatsWanted = false }));
     }
 
+    /// The Office is asked, not switched on in silence (D-601): «not now» is an answer, no answer
+    /// keeps Finish closed.
     [Fact]
-    public void Privacy_comes_after_meeting_Aiko_and_before_the_place()
+    public void The_Office_waits_for_the_first_account_and_has_to_be_answered()
+    {
+        var ready = FreshMachine with { ClaudeInstalled = true, FirstSignedIn = true, SecondSkipped = true, AccessGranted = true, CommandsWanted = true, StatsWanted = false };
+
+        Assert.Equal(ItemState.Locked, WizardChecklist.StateOf(ChecklistItem.Office, FreshMachine));
+        Assert.Equal(ItemState.Open, WizardChecklist.StateOf(ChecklistItem.Office, ready));
+        Assert.False(WizardChecklist.IsOptional(ChecklistItem.Office));
+        Assert.False(WizardChecklist.CanFinish(ready));
+        Assert.Equal(ItemState.Done, WizardChecklist.StateOf(ChecklistItem.Office, ready with { OfficeWanted = true }));
+        Assert.Equal(ItemState.Skipped, WizardChecklist.StateOf(ChecklistItem.Office, ready with { OfficeWanted = false }));
+        Assert.True(WizardChecklist.CanFinish(ready with { OfficeWanted = false }));
+    }
+
+    [Fact]
+    public void The_Office_and_privacy_come_after_meeting_Aiko_and_before_the_place()
     {
         var order = WizardChecklist.Order.ToList();
 
-        Assert.Equal(order.IndexOf(ChecklistItem.MeetAiko) + 1, order.IndexOf(ChecklistItem.Privacy));
+        Assert.Equal(order.IndexOf(ChecklistItem.MeetAiko) + 1, order.IndexOf(ChecklistItem.Office));
+        Assert.Equal(order.IndexOf(ChecklistItem.Office) + 1, order.IndexOf(ChecklistItem.Privacy));
         Assert.Equal(order.IndexOf(ChecklistItem.Privacy) + 1, order.IndexOf(ChecklistItem.Place));
     }
 

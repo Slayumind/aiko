@@ -107,7 +107,7 @@ public partial class EnvironmentPage : UserControl, IKeyedPage
         StateDot.Stroke = signedIn ? null : Tokens.Brush("Muted");
         StateDot.StrokeThickness = Tokens.Get<double>("IconLine");
         StateText.Text = signedIn ? Strings.StateConnected : Strings.StateSignInNeeded;
-        FolderLine.Text = ShortPath(_folder);
+        FolderLine.Text = PageLines.ShortPath(_folder);
         SignInPair.Content = Keys.Pair(SettingsKeys.SignIn(signedIn), SignIn);
 
         DirectToggle.IsChecked = environment.DirectMode;
@@ -286,10 +286,6 @@ public partial class EnvironmentPage : UserControl, IKeyedPage
             _editor.Commit(EnvironmentEdits.SetDefault(_editor.Current, target), "changed the default environment");
         }
     }
-
-    /// The folder the way people read it: ~\.claude-work rather than the whole path.
-    private static string ShortPath(string folder) =>
-        folder.StartsWith(Home, StringComparison.OrdinalIgnoreCase) ? "~" + folder[Home.Length..] : folder;
 
     // ---- the account ----
 

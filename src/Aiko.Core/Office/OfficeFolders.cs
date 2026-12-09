@@ -17,14 +17,21 @@ public static class OfficeFolders
         return platform.Join(userProfile, HomeFolderName, "office-" + name);
     }
 
-    /// Gives every environment its Office folder, first in its project folders. An environment
-    /// that has one keeps it. Changed is false when there was nothing to do.
+    /// Puts the Office folder of every environment first in its project folders. With the Office
+    /// wanted (D-601), an environment without one gets its default, unless the person turned its
+    /// Office off on its page; without the answer yes nobody gets a new one. An environment that
+    /// has one keeps it. Changed is false when there was nothing to do.
     public static (EnvironmentSettings Settings, bool Changed) Ensure(EnvironmentSettings settings, PlatformConventions platform, string userProfile)
     {
         var changed = false;
+        var wanted = settings.OfficeWanted == true;
         var environments = settings.Environments.Select(environment =>
         {
-            var folder = environment.OfficeFolder ?? Default(platform, userProfile, environment);
+            if ((environment.OfficeFolder ?? (wanted && environment.OfficeParked is null ? Default(platform, userProfile, environment) : null)) is not { } folder)
+            {
+                return environment;
+            }
+
             var others = environment.ProjectFolders.Where(f => !RealClaude.SameFolder(f, folder)).ToList();
             var fixedUp = environment with { OfficeFolder = folder, ProjectFolders = [folder, .. others] };
             if (environment.OfficeFolder is null || !environment.ProjectFolders.SequenceEqual(fixedUp.ProjectFolders))

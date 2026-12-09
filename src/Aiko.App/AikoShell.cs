@@ -159,6 +159,14 @@ sealed class AikoShell : IDisposable
             OpenedTerminal()?.OpenChecklist(ChecklistItem.Privacy);
         }
 
+        // Once, for someone whose Office came on without being asked and holds nothing yet (D-601).
+        // The question stays open until it is answered, so the flag keeps it to one opening.
+        else if (Aiko.Core.Office.OfficeConsent.OpensOnStart(SettingsStore.LoadEnvironments()) && !app.OfficeAskShown)
+        {
+            OpenedTerminal()?.OpenChecklist(ChecklistItem.Office);
+            SettingsStore.Change(settings => settings with { OfficeAskShown = true });
+        }
+
         // Once, for someone who turned Aiko on before she had a memory. The page says what the
         // memory reads and writes, and it is where she can be turned off.
         else if (WizardChecklist.OpensMemoryOnStart(app, SettingsStore.LoadEnvironments()))

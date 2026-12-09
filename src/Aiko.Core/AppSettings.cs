@@ -71,6 +71,10 @@ public sealed record AppSettings
     /// The checklist opens once on "Meet Aiko" for people who update from 0.1 (D-200).
     public bool MeetAikoShown { get; init; }
 
+    /// The checklist opened once on «Офис» for someone whose Office came on without being asked
+    /// and held nothing (D-601). The question itself stays open in environments.json.
+    public bool OfficeAskShown { get; init; }
+
     /// Off by default: it needs a 465 MB model or a key of the person's own (D-313).
     public bool VoiceInput { get; init; }
 

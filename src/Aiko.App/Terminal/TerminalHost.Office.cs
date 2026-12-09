@@ -85,6 +85,9 @@ sealed partial class TerminalHost
         }
         else
         {
+            // No environment has its Office on: the branch asks the question of the checklist,
+            // in the same place and words (D-601).
+            OpenChecklist(Aiko.Core.ChecklistItem.Office);
             return;
         }
 
