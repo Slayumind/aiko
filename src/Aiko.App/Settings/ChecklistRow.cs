@@ -16,14 +16,16 @@ sealed class ChecklistRow : UserControl
 {
     private readonly PixelBorder _frame = new();
     private readonly FrameworkElement _hover = Hover.Light();
-    private readonly Grid _mark = new() { Width = 16, Height = 16 };
+    /// The sign of the item in the column of marks (AIKO-664): «[x]», «[ ]», «[-]», none when locked.
+    private readonly ContentControl _mark = new() { Width = SignMark.ColumnWidth, Focusable = false };
     private readonly ScaleTransform _markScale = new(1, 1);
     private readonly TextBlock _title = new();
     private readonly TextBlock _status = new();
     private readonly RotateTransform _chevronTurn = new();
     private PixelMark? _chevron;
 
-    /// One step at a time (D-391) the header folds nothing: the chevron goes, and so does the hand.
+    /// One step at a time (D-391, AIKO-664) the item is the page: its name is the head of the block,
+    /// with no frame, sign, status or chevron; the list of steps beside it carries the signs.
     public void ShowAsStep()
     {
         if (_chevron is not null)
@@ -33,7 +35,19 @@ sealed class ChecklistRow : UserControl
 
         _asStep = true;
         _frame.Cursor = Cursors.Arrow;
+        _frame.BorderThickness = new Thickness(0);
+        _frame.Margin = new Thickness(0);
+        _pad.Padding = new Thickness(0);
+        _mark.Visibility = Visibility.Collapsed;
+        _status.Visibility = Visibility.Collapsed;
+        _title.Margin = new Thickness(0);
+        _title.FontSize = Tokens.Get<double>("TextBody");
+        _title.FontWeight = FontWeights.Medium;
+        _body.Margin = new Thickness(0, 10, 0, 2);
+        Hover.Fade(_hover, on: false);
     }
+
+    private readonly Border _pad = new() { Padding = new Thickness(12, 10, 12, 10) };
 
     private bool _asStep;
     private readonly RevealPanel _reveal = new();
@@ -153,7 +167,8 @@ sealed class ChecklistRow : UserControl
         stack.Children.Add(_reveal);
 
         var layers = new Grid();
-        layers.Children.Add(new Border { Padding = new Thickness(12, 10, 12, 10), Child = stack });
+        _pad.Child = stack;
+        layers.Children.Add(_pad);
         Hover.Brighten(header, _hover);
 
         _frame.BorderBrush = Tokens.Brush("Hairline");
@@ -163,7 +178,7 @@ sealed class ChecklistRow : UserControl
 
         header.MouseEnter += (_, _) =>
         {
-            if (_state is not ItemState.Locked)
+            if (_state is not ItemState.Locked && !_asStep)
             {
                 Hover.Fade(_hover, on: true);
             }
@@ -174,34 +189,6 @@ sealed class ChecklistRow : UserControl
         State = _state;
     }
 
-    private void DrawMark()
-    {
-        _mark.Children.Clear();
-
-        switch (_state)
-        {
-            case ItemState.Done:
-                _mark.Children.Add(new Ellipse { Fill = Tokens.Brush("Positive") });
-                _mark.Children.Add(Mark("M4.5,8 L7,10.5 L11.5,5.5", "Background"));
-                break;
-
-            case ItemState.Skipped:
-                _mark.Children.Add(Ring("Hairline"));
-                _mark.Children.Add(Mark("M5,8 L11,8", "Muted"));
-                break;
-
-            case ItemState.Locked:
-                _mark.Children.Add(Mark("M5,7.5 L5,5.8 A3,3 0 0 1 11,5.8 L11,7.5 M4,7.5 L12,7.5 L12,13 L4,13 Z", "Muted"));
-                break;
-
-            default:
-                _mark.Children.Add(Ring("Muted"));
-                break;
-        }
-    }
-
-    /// A hand-made mark in the square of 16 of the state, with the line of the window (D-506).
-    private static PixelMark Mark(string data, string tone) => new() { Data = Geometry.Parse(data), Stroke = Tokens.Brush(tone) };
-
-    private static Ellipse Ring(string tone) => new() { Stroke = Tokens.Brush(tone), StrokeThickness = Tokens.Get<double>("IconLine") };
+    private void DrawMark() =>
+        _mark.Content = Aiko.Core.Series.ChecklistKeys.SignOf(_state) is { } sign ? SignMark.Create(sign) : null;
 }

@@ -922,6 +922,7 @@ public enum Strings {
         "KeysUnfold": ("expand", "развернуть"),
         "KeysNew": ("new", "новая"),
         "KeysNewDeck": ("new deck", "новая колода"),
+        "KeysChecklistStep": ("step", "шаг"),
         "KeysStep": ("move", "сдвинуть"),
         "KeysSave": ("save", "сохранить"),
         "KeysKeep": ("keep", "оставить"),
@@ -3721,6 +3722,9 @@ public enum Strings {
 
     /// new deck
     public static var keysNewDeck: String { Strings.get("KeysNewDeck") }
+
+    /// step
+    public static var keysChecklistStep: String { Strings.get("KeysChecklistStep") }
 
     /// move
     public static var keysStep: String { Strings.get("KeysStep") }

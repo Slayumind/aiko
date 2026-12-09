@@ -3,6 +3,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using Aiko.Core;
+using Aiko.Core.Series;
 
 namespace Aiko.App;
 
@@ -12,8 +13,15 @@ namespace Aiko.App;
 /// opens next, is decided by WizardChecklist in the core. Nothing outside Aiko's own settings is
 /// written before Finish, except the one thing the person asks for right away: signing in, which
 /// happens in Claude Code.
-public partial class ChecklistPage : UserControl
+public partial class ChecklistPage : UserControl, IKeyedPage
 {
+    /// The answers of the items, pairs at the right of their blocks (AIKO-664).
+    public PageKeys Keys { get; } = new();
+
+    private readonly BracketChoice _placeChoice = new([Strings.PlaceTray, Strings.PlaceIsland], 0);
+    private readonly BracketChoice _meetWhere = new(["", ""], 0);
+    private bool _creating;
+
     private const string InstallCommandText = "irm https://claude.ai/install.ps1 | iex";
 
     /// The official page on installing Claude Code, for when the command did not work.
@@ -67,6 +75,8 @@ public partial class ChecklistPage : UserControl
         }
 
         InstallHow.Text = string.Format(Strings.InstallHowButton, InstallCommandText);
+        PlacePairs();
+        StepBarHost.Content = _stepBar;
         MeetFace.Source = FaceDrawing.For(AikoFace.Fresh, FaceGround.Dark, MeetFace.Width);
         NewName.Text = "";
 
@@ -165,8 +175,7 @@ public partial class ChecklistPage : UserControl
         _statsWanted = settings.PrivacyAsked ? settings.SendStats : null;
         _officeWanted = _existing.OfficeWanted;
 
-        PlaceIsland.IsChecked = settings.Place == AikoPlace.Island;
-        PlaceTray.IsChecked = settings.Place != AikoPlace.Island;
+        _placeChoice.Show(settings.Place == AikoPlace.Island ? 1 : 0);
         // What Windows holds, as on the general page: Finish writes this switch back to Windows.
         RunAtStartup.IsChecked = _existing.HasEnvironments ? Startup.IsEnabled() : settings.RunAtStartup;
         CheckUpdates.IsChecked = settings.CheckUpdates;
@@ -189,14 +198,10 @@ public partial class ChecklistPage : UserControl
 
         var (done, total) = WizardChecklist.Progress(facts);
         Counter.Text = string.Format(Strings.ChecklistCount, done, total);
-        FinishButton.IsEnabled = WizardChecklist.CanFinish(facts);
-        DoneView.IsOpen = FinishButton.IsEnabled;
-        DoneWhere.Text = PlaceIsland.IsChecked == true ? Strings.WizardDoneWindowIsland : Strings.WizardDoneTray;
-        DoneOverflow.Visibility = PlaceIsland.IsChecked == true ? Visibility.Collapsed : Visibility.Visible;
-
-        MeetTurnOn.Content = string.Format(Strings.MeetAikoTurnOn, FirstNameText());
-        MeetTurnOnSecond.Content = string.Format(Strings.MeetAikoTurnOn, SecondNameText());
-        MeetTurnOnSecond.Visibility = facts.SecondSignedIn ? Visibility.Visible : Visibility.Collapsed;
+        DoneView.IsOpen = WizardChecklist.CanFinish(facts);
+        DoneWhere.Text = Island ? Strings.WizardDoneWindowIsland : Strings.WizardDoneTray;
+        DoneOverflow.Visibility = Island ? Visibility.Collapsed : Visibility.Visible;
+        MeetChoice(facts.SecondSignedIn);
         OfficeFoldersNote.Text = string.Format(Strings.OfficeStepFolders, string.Join(Strings.OfficeStepAnd, OfficeFoldersToBe()));
 
         // The count rides on the same request only with statistics on, so only then is it said.
@@ -216,9 +221,9 @@ public partial class ChecklistPage : UserControl
 
     private readonly bool _steps;
 
-    /// Only the open item is on the page, with the dots of every item under it: done ones muted,
-    /// on one bar that fills step by step. With every answer given, the page says what comes
-    /// next and Finish is the one step left.
+    /// Only the open item is on the page (AIKO-664). The list of steps beside it is drawn by the
+    /// window from StepRows; the bar of divisions under the title has one division per item, lit
+    /// once the item has an answer.
     private void ShowSteps()
     {
         if (!_steps)
@@ -231,46 +236,57 @@ public partial class ChecklistPage : UserControl
             child.Visibility = child is ChecklistRow row && row.Item == _opened ? Visibility.Visible : Visibility.Collapsed;
         }
 
-        FooterLine.Visibility = Visibility.Collapsed;
-        StepDots.Visibility = Visibility.Visible;
-        StepDots.Children.Clear();
-        StepDots.ColumnDefinitions.Clear();
-        var place = _rows.FindIndex(row => row.Item == _opened);
-        var bar = new LimitBar { Value = _rows.Count == 0 ? 0 : place < 0 ? 1 : (place + 1.0) / _rows.Count, Height = 14, TrackHeight = 6, IsHitTestVisible = false };
-        Grid.SetColumnSpan(bar, Math.Max(1, _rows.Count));
-        StepDots.Children.Add(bar);
-        foreach (var row in _rows)
+        _stepBar.Visibility = Visibility.Visible;
+        _stepBar.Show(DocumentParts.Divisions(_rows.Select(row => row.State is ItemState.Done or ItemState.Skipped), Tokens.Brush("Ink")));
+        StepsChanged?.Invoke();
+    }
+
+    private readonly FlatBar _stepBar = new() { Height = 6, Width = 420, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 18), Visibility = Visibility.Collapsed };
+
+    /// One row of the list of steps: its sign, name and quiet answer, and whether it is open.
+    public sealed record StepRow(ChecklistItem Item, string Title, string Status, ItemState State, bool Opened);
+
+    public IReadOnlyList<StepRow> StepRows => [.. _rows.Select(row => new StepRow(row.Item, row.Title, row.Status, row.State, row.Item == _opened))];
+
+    /// The steps changed: an answer, another item open.
+    public event Action? StepsChanged;
+
+    /// The keys line of the first run: the steps (AIKO-664).
+    public IReadOnlyList<KeyPair> Line => ChecklistKeys.Line(canFinish: false);
+
+    /// ↑ or ↓ while no field takes the keys: the item before or after. Down from the install waits
+    /// for Claude Code, as every step after it needs it (D-421).
+    public bool StepKey(System.Windows.Input.KeyEventArgs e)
+    {
+        if (!_steps || System.Windows.Input.Keyboard.FocusedElement is TextBox || System.Windows.Input.Keyboard.Modifiers != System.Windows.Input.ModifierKeys.None)
         {
-            // Every step keeps its place on the bar: a click there opens that step.
-            StepDots.ColumnDefinitions.Add(new ColumnDefinition());
-            var step = new Border
-            {
-                Background = System.Windows.Media.Brushes.Transparent,
-                ToolTip = row.Title,
-                Cursor = row.State is ItemState.Locked ? null : System.Windows.Input.Cursors.Hand,
-            };
-            Grid.SetColumn(step, StepDots.ColumnDefinitions.Count - 1);
-            var item = row.Item;
-            step.MouseLeftButtonUp += (_, _) =>
-            {
-                if (row.State is not ItemState.Locked)
-                {
-                    Open(item);
-                }
-            };
-            StepDots.Children.Add(step);
+            return false;
+        }
+
+        var way = InputKeys.Step(e.Key);
+        if (way == 0)
+        {
+            return false;
+        }
+
+        StepBy(way);
+        return true;
+    }
+
+    /// The item before or after the open one; past the last, the first still without an answer.
+    public void StepBy(int way)
+    {
+        if (way > 0 && _opened == ChecklistItem.Install && !_claudeInstalled)
+        {
+            return;
         }
 
         var at = _rows.FindIndex(row => row.Item == _opened);
-        BackButton.Visibility = Step(at, -1) is null ? Visibility.Collapsed : Visibility.Visible;
-        // Every step after the install needs Claude Code, so Next waits for it instead of leading
-        // to the last step and back (D-421).
-        NextButton.Visibility = _opened is null || (_opened == ChecklistItem.Install && !_claudeInstalled)
-            ? Visibility.Collapsed
-            : Visibility.Visible;
-
-        // Finish is the last step, so it shows once every item has an answer.
-        FinishButton.Visibility = FinishButton.IsEnabled ? Visibility.Visible : Visibility.Collapsed;
+        var next = Step(at, way) ?? (way > 0 ? WizardChecklist.NextToOpen(Facts()) : null);
+        if (next is not null || way > 0)
+        {
+            Open(next);
+        }
     }
 
     /// The next or the previous item that can be opened, from the one at this index; from the
@@ -288,14 +304,6 @@ public partial class ChecklistPage : UserControl
 
         return null;
     }
-
-    /// On past the last item: to the first one still without an answer, or to the page that has
-    /// them all.
-    private void OnStepNext(object sender, RoutedEventArgs e) =>
-        Open(Step(_rows.FindIndex(row => row.Item == _opened), 1) ?? WizardChecklist.NextToOpen(Facts()));
-
-    private void OnStepBack(object sender, RoutedEventArgs e) =>
-        Open(Step(_rows.FindIndex(row => row.Item == _opened), -1));
 
     private string StatusOf(ChecklistItem item, ItemState state)
     {
@@ -333,7 +341,7 @@ public partial class ChecklistPage : UserControl
             ChecklistItem.MeetAiko => state is ItemState.Done ? Strings.StateOn : Strings.StateOptional,
             ChecklistItem.Office => state is ItemState.Done ? Strings.StateOfficeOn : "",
             ChecklistItem.Privacy => state is ItemState.Done ? Strings.StatsStateOn : Strings.StatsStateUnset,
-            ChecklistItem.Place => PlaceIsland.IsChecked == true ? Strings.StateIsland : Strings.StateTray,
+            ChecklistItem.Place => Island ? Strings.StateIsland : Strings.StateTray,
             _ => "",
         };
     }
@@ -408,7 +416,7 @@ public partial class ChecklistPage : UserControl
     // ---- install ----
 
     /// A PowerShell window of its own with the command, so the person sees it run and what it says.
-    private void OnRunInstall(object sender, RoutedEventArgs e)
+    private void RunInstall()
     {
         try
         {
@@ -424,12 +432,12 @@ public partial class ChecklistPage : UserControl
     private void OnInstallPage(object sender, RoutedEventArgs e) =>
         Process.Start(new ProcessStartInfo(InstallPage) { UseShellExecute = true });
 
-    private void OnCopyInstall(object sender, RoutedEventArgs e)
+    private void CopyInstall()
     {
         try
         {
             Clipboard.SetText(InstallCommandText);
-            CopyButton.Content = Strings.Copied;
+            InstallPairs.Content = PageLines.Pairs(Keys.Pair(ChecklistKeys.Answer(Strings.InstallRun), RunInstall), Keys.Pair(ChecklistKeys.CopyCommand with { Verb = ChecklistKeys.Verb(Strings.Copied) }, CopyInstall));
         }
         catch (System.Runtime.InteropServices.COMException)
         {
@@ -439,7 +447,7 @@ public partial class ChecklistPage : UserControl
 
     // ---- environment 1 ----
 
-    private void OnSignInFirst(object sender, RoutedEventArgs e)
+    private void SignInFirst()
     {
         // A Claude Code that did not open is said under the button, never left in silence.
         var opened = ClaudeLauncher.Open(FirstFolder, Home);
@@ -483,29 +491,25 @@ public partial class ChecklistPage : UserControl
                 facts.Add(string.Format(Strings.LastSession, used.LocalDateTime.ToString(Strings.Language == StringLanguage.Russian ? "d MMMM" : "MMMM d", LanguageChoice.Words)));
             }
 
-            var choice = new RadioButton
-            {
-                Style = (Style)FindResource("PlaceCard"),
-                GroupName = "Second",
-                Margin = new Thickness(0, 0, 0, 6),
-                IsChecked = _secondFolder is not null && RealClaude.SameFolder(_secondFolder, folder.FullPath),
-                Content = TwoLines(EnvironmentScan.SuggestName(folder.FolderName, Strings.EnvironmentPlainName), string.Join(" · ", facts)),
-            };
-
             var path = folder.FullPath;
-            choice.Checked += (_, _) =>
+            var chosen = !_creating && _secondFolder is not null && RealClaude.SameFolder(_secondFolder, path);
+            Candidates.Children.Add(ChoiceLine(EnvironmentScan.SuggestName(folder.FolderName, Strings.EnvironmentPlainName), string.Join(" · ", facts), chosen, () =>
             {
+                _creating = false;
                 ChooseSecond(path, EnvironmentScan.SuggestName(Path.GetFileName(path), Strings.EnvironmentPlainName));
                 MoveOn();
-            };
-            Candidates.Children.Add(choice);
+            }));
         }
+
+        Candidates.Children.Add(ChoiceLine(Strings.CreateNew, null, _creating, CreateChosen));
 
         UpdateNewFolderNote();
     }
 
-    private void OnCreateChosen(object sender, RoutedEventArgs e)
+    private void CreateChosen()
     {
+        _creating = true;
+        FillCandidates();
         CreatePanel.IsOpen = true;
         NewName.Focus();
     }
@@ -532,7 +536,7 @@ public partial class ChecklistPage : UserControl
         SecondNamePanel.Visibility = Visibility.Visible;
     }
 
-    private void OnCreateSecond(object sender, RoutedEventArgs e)
+    private void CreateSecond()
     {
         var name = NewName.Text.Trim();
         if (name.Length == 0)
@@ -571,7 +575,7 @@ public partial class ChecklistPage : UserControl
         Refresh();
     }
 
-    private void OnSecondLater(object sender, RoutedEventArgs e)
+    private void SecondLater()
     {
         _secondSkipped = true;
         _secondFolder = null;
@@ -603,13 +607,11 @@ public partial class ChecklistPage : UserControl
             }
             else
             {
-                var remove = new Button { Style = (Style)FindResource("QuietButton"), Content = Strings.Remove, Height = 26 };
-                remove.Click += (_, _) =>
+                end = RowWord(Strings.Remove, () =>
                 {
                     _projectFolders.Remove(folder);
                     Refresh();
-                };
-                end = remove;
+                });
             }
 
             DockPanel.SetDock(end, Dock.Right);
@@ -626,7 +628,7 @@ public partial class ChecklistPage : UserControl
             : "";
     }
 
-    private void OnAddProject(object sender, RoutedEventArgs e)
+    private void AddProject()
     {
         var dialog = new Microsoft.Win32.OpenFolderDialog { Title = Strings.PickProject };
         if (dialog.ShowDialog() != true || _projectFolders.Any(f => RealClaude.SameFolder(f, dialog.FolderName)))
@@ -647,7 +649,7 @@ public partial class ChecklistPage : UserControl
         FilesToChange.ItemsSource = ConfigFolders().Select(ClaudeSettingsFile.PathIn).Select(PageLines.ShortPath).ToList();
     }
 
-    private void OnAccessAdd(object sender, RoutedEventArgs e)
+    private void AccessAdd()
     {
         if (BridgePath.Current() is null)
         {
@@ -660,7 +662,7 @@ public partial class ChecklistPage : UserControl
         MoveOn();
     }
 
-    private void OnAccessLater(object sender, RoutedEventArgs e)
+    private void AccessLater()
     {
         _accessGranted = false;
         MoveOn();
@@ -722,7 +724,13 @@ public partial class ChecklistPage : UserControl
         header.Children.Add(box);
 
         var note = new TextBlock { Style = (Style)FindResource("RowNote"), Margin = new Thickness(0, 4, 0, 0), TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.None };
-        var byName = new Button { Style = (Style)FindResource("QuietButton"), Content = Strings.CmdByName, Height = 24, Margin = new Thickness(8, 2, 0, 0), Visibility = Visibility.Collapsed };
+        var byName = RowWord(Strings.CmdByName, () =>
+        {
+            _commandFields[index].Custom = null;
+            FillCommandFields();
+        });
+        byName.Margin = new Thickness(16, 4, 0, 0);
+        byName.Visibility = Visibility.Collapsed;
         var footer = new DockPanel();
         DockPanel.SetDock(byName, Dock.Right);
         footer.Children.Add(byName);
@@ -742,12 +750,6 @@ public partial class ChecklistPage : UserControl
             byName.Visibility = field.Custom is null ? Visibility.Collapsed : Visibility.Visible;
             CheckCommands();
         };
-        byName.Click += (_, _) =>
-        {
-            field.Custom = null;
-            FillCommandFields();
-        };
-
         return field;
     }
 
@@ -772,8 +774,10 @@ public partial class ChecklistPage : UserControl
             field.Note.Foreground = (System.Windows.Media.Brush)FindResource(problem == CommandProblem.None ? "Muted" : "Caution");
         }
 
-        PathAddButton.IsEnabled = allGood;
-        PathAddButton.Opacity = allGood ? 1 : 0.5;
+        // Commands with a problem cannot be added: the pair waits, closed, until they are fixed.
+        CommandsPairs.Content = PageLines.Pairs(
+            Keys.Pair(allGood ? ChecklistKeys.AddCommands : ChecklistKeys.AddCommands with { Tone = KeyTone.Closed }, CommandsAdd),
+            Keys.Pair(ChecklistKeys.NotNow(Strings.NoCommands), CommandsLater));
     }
 
     private List<string> CommandsInUse() =>
@@ -813,13 +817,13 @@ public partial class ChecklistPage : UserControl
         ProfilePanel.Visibility = _functions.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private void OnCommandsAdd(object sender, RoutedEventArgs e)
+    private void CommandsAdd()
     {
         _commandsWanted = true;
         MoveOn();
     }
 
-    private void OnCommandsLater(object sender, RoutedEventArgs e)
+    private void CommandsLater()
     {
         _commandsWanted = false;
         MoveOn();
@@ -827,20 +831,14 @@ public partial class ChecklistPage : UserControl
 
     // ---- meet Aiko ----
 
-    private void OnMeetTurnOn(object sender, RoutedEventArgs e)
+    private void MeetTurnOn()
     {
         _personaWanted = true;
+        _personaSecond = _meetWhere.Visibility == Visibility.Visible && _meetWhere.Chosen == 1;
         MoveOn();
     }
 
-    private void OnMeetTurnOnSecond(object sender, RoutedEventArgs e)
-    {
-        _personaWanted = true;
-        _personaSecond = true;
-        MoveOn();
-    }
-
-    private void OnMeetLater(object sender, RoutedEventArgs e)
+    private void MeetLater()
     {
         _personaWanted = false;
         MoveOn();
@@ -848,13 +846,13 @@ public partial class ChecklistPage : UserControl
 
     // ---- the Office ----
 
-    private void OnOfficeYes(object sender, RoutedEventArgs e)
+    private void OfficeYes()
     {
         _officeWanted = true;
         MoveOn();
     }
 
-    private void OnOfficeNotNow(object sender, RoutedEventArgs e)
+    private void OfficeNotNow()
     {
         _officeWanted = false;
         MoveOn();
@@ -867,13 +865,13 @@ public partial class ChecklistPage : UserControl
 
     // ---- statistics ----
 
-    private void OnStatsAccept(object sender, RoutedEventArgs e)
+    private void StatsAccept()
     {
         _statsWanted = true;
         MoveOn();
     }
 
-    private void OnStatsDecline(object sender, RoutedEventArgs e)
+    private void StatsDecline()
     {
         _statsWanted = false;
         MoveOn();
@@ -897,14 +895,6 @@ public partial class ChecklistPage : UserControl
         }
     }
 
-    private void OnPlaceChanged(object sender, RoutedEventArgs e)
-    {
-        if (IsLoaded)
-        {
-            Refresh();
-        }
-    }
-
     private string FirstNameText() =>
         string.IsNullOrWhiteSpace(FirstName.Text) ? Strings.EnvironmentPlainName : FirstName.Text.Trim();
 
@@ -913,7 +903,7 @@ public partial class ChecklistPage : UserControl
 
     // ---- finish ----
 
-    private void OnFinish(object sender, RoutedEventArgs e)
+    private void Finish()
     {
         if (!WizardChecklist.CanFinish(Facts()))
         {
@@ -1017,7 +1007,7 @@ public partial class ChecklistPage : UserControl
 
         SettingsStore.Change(settings => settings with
         {
-            Place = PlaceIsland.IsChecked == true ? AikoPlace.Island : AikoPlace.Tray,
+            Place = Island ? AikoPlace.Island : AikoPlace.Tray,
             RunAtStartup = runAtStartup,
             CheckUpdates = CheckUpdates.IsChecked == true,
             SendStats = _statsWanted == true,
@@ -1082,18 +1072,94 @@ public partial class ChecklistPage : UserControl
         Summary.Visibility = lines.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private StackPanel TwoLines(string first, string second)
+    // ---- the pairs ----
+
+    /// Where Aiko lives, as the place the person chose: the island or the tray.
+    private bool Island => _placeChoice.Chosen == 1;
+
+    /// The pairs that stay as they are, put at their blocks once (AIKO-664). The ones that change
+    /// with the answers are drawn again in Refresh.
+    private void PlacePairs()
     {
-        var panel = new StackPanel();
-        panel.Children.Add(new TextBlock { Text = first, Style = (Style)FindResource("RowName") });
-        panel.Children.Add(new TextBlock
+        InstallPairs.Content = PageLines.Pairs(Keys.Pair(ChecklistKeys.Answer(Strings.InstallRun), RunInstall), Keys.Pair(ChecklistKeys.CopyCommand, CopyInstall));
+        FirstPairs.Content = Keys.Pair(ChecklistKeys.SignIn(Strings.SignIn), SignInFirst);
+        CreatePairs.Content = Keys.Pair(ChecklistKeys.SignIn(Strings.CreateSignIn), CreateSecond);
+        SecondPairs.Content = Keys.Pair(ChecklistKeys.NotNow(Strings.Later), SecondLater);
+        AccessPairs.Content = PageLines.Pairs(Keys.Pair(ChecklistKeys.AddAccess, AccessAdd), Keys.Pair(ChecklistKeys.NotNow(Strings.NotNow), AccessLater));
+        FoldersPairs.Content = Keys.Pair(ChecklistKeys.AddFolder, AddProject);
+        OfficePairs.Content = PageLines.Pairs(Keys.Pair(ChecklistKeys.Answer(Strings.OfficeStepYes), OfficeYes), Keys.Pair(ChecklistKeys.NotNow(Strings.OfficeStepNotNow), OfficeNotNow));
+        PrivacyPairs.Content = PageLines.Pairs(Keys.Pair(ChecklistKeys.Answer(Strings.StatsAccept), StatsAccept), Keys.Pair(ChecklistKeys.NotNow(Strings.StatsDecline), StatsDecline));
+        FinishPairs.Content = Keys.Pair(ChecklistKeys.Answer(Strings.Finish) with { Tone = KeyTone.Ready }, Finish);
+        PlaceChoice.Content = _placeChoice;
+        MeetWhere.Content = _meetWhere;
+        _placeChoice.Picked += _ =>
         {
-            Text = second,
-            Style = (Style)FindResource("RowNote"),
-            Margin = new Thickness(0, 2, 0, 0),
-            TextWrapping = TextWrapping.Wrap,
-            TextTrimming = TextTrimming.None,
-        });
-        return panel;
+            if (IsLoaded)
+            {
+                Refresh();
+            }
+        };
+        _meetWhere.Picked += _ => Refresh();
     }
+
+    /// «Познакомься с Aiko»: the environment where she speaks, [first] second once the second is
+    /// signed in, and Enter turns her on there.
+    private void MeetChoice(bool secondSignedIn)
+    {
+        var chosen = secondSignedIn ? Math.Max(0, _meetWhere.Chosen) : 0;
+        _meetWhere.Words = [FirstNameText(), SecondNameText()];
+        _meetWhere.Show(chosen);
+        _meetWhere.Visibility = secondSignedIn ? Visibility.Visible : Visibility.Collapsed;
+        var name = chosen == 1 ? SecondNameText() : FirstNameText();
+        MeetPairs.Content = PageLines.Pairs(
+            Keys.Pair(ChecklistKeys.Answer(string.Format(Strings.MeetAikoTurnOn, name)), MeetTurnOn),
+            Keys.Pair(ChecklistKeys.NotNow(Strings.Later), MeetLater));
+    }
+
+    /// An action inside one line, as taking a folder off the list: a quiet word that lights under
+    /// the mouse, as a word of a bracket choice. The answers of the item are the pairs at its block.
+    private static TextBlock RowWord(string words, Action run)
+    {
+        var text = Widgets.Text(ChecklistKeys.Verb(words), "TextSmall", "Muted", FontWeights.Normal);
+        text.VerticalAlignment = VerticalAlignment.Center;
+        text.Cursor = System.Windows.Input.Cursors.Hand;
+        text.Background = System.Windows.Media.Brushes.Transparent;
+        Widgets.FadeOnHover(text, "Muted", "Ink");
+        text.MouseLeftButtonUp += (_, e) =>
+        {
+            e.Handled = true;
+            run();
+        };
+        return text;
+    }
+
+    /// A line of a list to choose from, as the second environment: the chosen one in brackets, a
+    /// quiet line of facts under it.
+    private FrameworkElement ChoiceLine(string name, string? facts, bool chosen, Action pick)
+    {
+        var lines = new StackPanel();
+        var head = Widgets.Text(BracketChoice.Bracketed(name, chosen), "TextSmall", chosen ? "Ink" : "Muted", FontWeights.Normal);
+        lines.Children.Add(head);
+        if (!string.IsNullOrEmpty(facts))
+        {
+            var under = Widgets.Text(facts, "TextTiny", "QuietText", FontWeights.Normal);
+            under.Margin = new Thickness(chosen ? 8 : 0, 2, 0, 0);
+            under.TextWrapping = TextWrapping.Wrap;
+            lines.Children.Add(under);
+        }
+
+        var line = new Border { Background = System.Windows.Media.Brushes.Transparent, Padding = new Thickness(0, 4, 0, 4), Child = lines, Cursor = chosen ? null : System.Windows.Input.Cursors.Hand };
+        if (!chosen)
+        {
+            Hover.On(line);
+            line.MouseLeftButtonUp += (_, e) =>
+            {
+                e.Handled = true;
+                pick();
+            };
+        }
+
+        return line;
+    }
+
 }

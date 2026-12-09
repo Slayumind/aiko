@@ -1,0 +1,18 @@
+{
+  "comment": "The checklist of the first run in the language of the series (AIKO-664). signs: the state of an item and its sign in the list of steps, null for none. line: the keys of the keys line with and without every answer. verbs: the words of a button and the verb of its pair, with a small first letter.",
+  "signs": [
+    { "state": "Done", "sign": "Done" },
+    { "state": "Skipped", "sign": "Asleep" },
+    { "state": "Open", "sign": "Open" },
+    { "state": "Locked", "sign": null }
+  ],
+  "line": [
+    { "canFinish": false, "keys": ["↑↓"] },
+    { "canFinish": true, "keys": ["↑↓", "Enter"] }
+  ],
+  "verbs": [
+    { "words": "Добавить в PATH", "verb": "добавить в PATH" },
+    { "words": "Install Claude Code", "verb": "install Claude Code" },
+    { "words": "", "verb": "" }
+  ]
+}

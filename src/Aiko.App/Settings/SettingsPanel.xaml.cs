@@ -153,17 +153,11 @@ public partial class SettingsPanel : UserControl
     /// readable column on the left; the first run has one column in the middle and no menu.
     private void FitInWindow()
     {
+        // The first run has the steps of the checklist in the place of the menu (AIKO-664).
         if (_firstRun)
         {
-            NavColumn.Width = new GridLength(0);
-            Nav.Visibility = Visibility.Collapsed;
-            NavLine.Visibility = Visibility.Collapsed;
             VersionLine.Visibility = Visibility.Collapsed;
             IconsCredit.Visibility = Visibility.Collapsed;
-            PageHost.Width = 520;
-            PageHost.HorizontalAlignment = HorizontalAlignment.Center;
-            PageHost.Margin = new Thickness(20, 48, 20, 32);
-            return;
         }
 
         PageScroll.Content = null;
@@ -181,12 +175,13 @@ public partial class SettingsPanel : UserControl
     {
         Grid.SetRow(_keysLine, 1);
         Grid.SetColumnSpan(_keysLine, 2);
-        _keysLine.Visibility = _firstRun ? Visibility.Collapsed : Visibility.Visible;
         Body.Children.Add(_keysLine);
     }
 
     /// A key went down in the window: the page takes its own keys, and Enter and Esc while it asks.
-    public bool KeyDownInWindow(System.Windows.Input.KeyEventArgs e) => _pageKeys?.KeyDown(e) == true;
+    /// On the first run ↑↓ step through the checklist.
+    public bool KeyDownInWindow(System.Windows.Input.KeyEventArgs e) =>
+        _pageKeys?.KeyDown(e) == true || (_firstRun && PageHost.Content is ChecklistPage checklist && checklist.StepKey(e));
 
     public bool KeyUpInWindow(System.Windows.Input.KeyEventArgs e) => _pageKeys?.KeyUp(e) == true;
 
@@ -211,6 +206,13 @@ public partial class SettingsPanel : UserControl
     /// «Esc close settings»; while a question is open, the held answer in red and «Esc cancel».
     private void ShowKeys()
     {
+        // The first run has no settings to close: its line steps through the checklist.
+        if (_firstRun && PageHost.Content is ChecklistPage checklist)
+        {
+            _keysLine.Show([.. checklist.Line.Select(pair => new KeyAction(pair, () => checklist.StepBy(1)))]);
+            return;
+        }
+
         var asking = _pageKeys?.Asking;
         var pairs = SettingsKeys.Line(asking?.Verb);
         if (asking is null || _pageKeys is not { } keys)
@@ -231,6 +233,12 @@ public partial class SettingsPanel : UserControl
     {
         _buildingNav = true;
         Nav.Children.Clear();
+        if (_firstRun && _checklist is { } steps)
+        {
+            BuildSteps(steps);
+            _buildingNav = false;
+            return;
+        }
 
         // The order of D-374: General, the environments, Terminal, Personality, Privacy.
         Nav.Children.Add(NavItem(GeneralPageKey, Strings.NavGeneral, null));
@@ -272,6 +280,52 @@ public partial class SettingsPanel : UserControl
         Nav.Children.Add(NavItem(PrivacyPageKey, Strings.NavPrivacy, stats ? Strings.NavPrivacyStatsOn : Strings.NavPrivacyStatsOff));
 
         _buildingNav = false;
+    }
+
+    /// The steps of the first run in the place of the menu (AIKO-664): the sign of each item, its
+    /// name and its answer quiet under it, the open one chosen. A locked item stands quiet with no
+    /// sign until the item before it is done.
+    private void BuildSteps(ChecklistPage checklist)
+    {
+        foreach (var step in checklist.StepRows)
+        {
+            var sign = Aiko.Core.Series.ChecklistKeys.SignOf(step.State) is { } state ? SignMark.Create(state) : new TextBlock { Width = SignMark.ColumnWidth };
+            sign.VerticalAlignment = VerticalAlignment.Top;
+            sign.Margin = new Thickness(-4, 0, 6, 0);
+            var words = new StackPanel();
+            words.Children.Add(new TextBlock { Text = step.Title, TextTrimming = TextTrimming.CharacterEllipsis });
+            if (step.Status.Length > 0)
+            {
+                words.Children.Add(new TextBlock
+                {
+                    Text = step.Status,
+                    Style = (Style)FindResource("RowNote"),
+                    FontSize = Tokens.Get<double>("TextSmall"),
+                    Foreground = Tokens.Brush("QuietText"),
+                    Margin = new Thickness(0, 1, 0, 0),
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                });
+            }
+
+            var item = new RadioButton
+            {
+                Style = (Style)FindResource("NavItem"),
+                GroupName = "SettingsNav",
+                IsChecked = step.Opened,
+                IsEnabled = step.State is not ItemState.Locked,
+                Content = new DockPanel { Children = { sign, words } },
+                Margin = new Thickness(0, 0, 0, 2),
+            };
+            var open = step.Item;
+            item.Checked += (_, _) =>
+            {
+                if (!_buildingNav)
+                {
+                    checklist.OpenItem(open);
+                }
+            };
+            Nav.Children.Add(item);
+        }
     }
 
     private RadioButton NavItem(string key, string title, string? sub)
@@ -450,6 +504,15 @@ public partial class SettingsPanel : UserControl
     private ChecklistPage NewChecklist(ChecklistItem? item)
     {
         var checklist = new ChecklistPage(item, steps: _firstRun);
+        if (_firstRun)
+        {
+            checklist.StepsChanged += () =>
+            {
+                BuildNav();
+                ShowKeys();
+            };
+        }
+
         checklist.Finished += note =>
         {
             _checklist = null;
