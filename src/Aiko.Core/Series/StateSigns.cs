@@ -26,9 +26,6 @@ public enum StateSign
     /// `/` a session stopped by itself.
     Stopped,
 
-    /// `!` a checklist item the judge did not accept.
-    NotAccepted,
-
     /// `#` a card is blocked.
     Blocked,
 
@@ -62,7 +59,6 @@ public static class StateSigns
         StateSign.YourTurn => "~",
         StateSign.AsksYou => "?",
         StateSign.Stopped => "/",
-        StateSign.NotAccepted => "!",
         StateSign.Blocked => "#",
         StateSign.Open => " ",
         _ => "x",
@@ -75,7 +71,7 @@ public static class StateSigns
     {
         StateSign.Working or StateSign.YourTurn or StateSign.Done => SignTone.Positive,
         StateSign.AsksYou => SignTone.Caution,
-        StateSign.Stopped or StateSign.Blocked or StateSign.NotAccepted => SignTone.Critical,
+        StateSign.Stopped or StateSign.Blocked => SignTone.Critical,
         _ => SignTone.Quiet,
     };
 
@@ -97,7 +93,6 @@ public static class StateSigns
         StateSign.YourTurn => Strings.SignYourTurn,
         StateSign.AsksYou => Strings.SignAsksYou,
         StateSign.Stopped => Strings.TerminalStopped,
-        StateSign.NotAccepted => Strings.SignNotAccepted,
         StateSign.Blocked => Strings.SignBlocked,
         StateSign.Open => Strings.SignOpen,
         _ => Strings.SignDone,
@@ -137,7 +132,6 @@ public static class StateSigns
     /// The sign of a card or a release, the one place every screen takes it from: done stays
     /// done; an open session puts its sign where [ ] or # stood; then blocked; then open.
     /// Rows: spec/cases/series, "work".
-    /// notAccepted: the judge did not accept an item of the card (D-603); an open session speaks first.
-    public static StateSign OfWork(bool done, bool blocked, StateSign? session = null, bool notAccepted = false) =>
-        done ? StateSign.Done : session ?? (blocked ? StateSign.Blocked : notAccepted ? StateSign.NotAccepted : StateSign.Open);
+    public static StateSign OfWork(bool done, bool blocked, StateSign? session = null) =>
+        done ? StateSign.Done : session ?? (blocked ? StateSign.Blocked : StateSign.Open);
 }

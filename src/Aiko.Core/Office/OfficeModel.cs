@@ -138,42 +138,8 @@ public sealed record OfficeCard
     /// Set only in the archive file.
     public DateTimeOffset? ArchivedAt { get; init; }
 
-    /// An agent moved the card to Done and the judge checks it at the end of the agent's turn
-    /// (D-603). Null when nobody waits for the judge.
-    public JudgeRequest? Judging { get; init; }
-
-    /// The last verdict of the judge on each item of the checklist, by the text of the item. Null
-    /// before the first verdict.
-    public IReadOnlyList<ItemVerdict>? Verdicts { get; init; }
-
-    /// How many verdicts in a row did not accept every item. After three the judge lets the turn
-    /// end and the card waits for the owner (D-603). Not written while it is 0.
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public int JudgeRounds { get; init; }
-
     [JsonIgnore]
     public bool Done => When == Horizon.Done;
-}
-
-/// A move to Done that waits for the judge (D-603): who asked (the id of the session in the terminal
-/// of Aiko, or the folder of a session outside it), the line of what changed, and when.
-public sealed record JudgeRequest
-{
-    public required string Who { get; init; }
-
-    public string? Changed { get; init; }
-
-    public required DateTimeOffset Asked { get; init; }
-}
-
-/// The judge on one item of a checklist: proven or not, and by what or why not, in one line.
-public sealed record ItemVerdict
-{
-    public required string Item { get; init; }
-
-    public bool Proven { get; init; }
-
-    public string Why { get; init; } = "";
 }
 
 public sealed record ReleaseCriterion

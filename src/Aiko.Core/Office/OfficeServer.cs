@@ -11,13 +11,8 @@ public sealed record OfficeServerInput(
     string Environment,
     string? Session = null,
     string? Folder = null,
-    Func<IReadOnlyList<DayPlanOffice>>? Others = null,
-    bool Judge = false)
+    Func<IReadOnlyList<DayPlanOffice>>? Others = null)
 {
-    /// Who waits for the judge of a move to Done (D-603): the session in the terminal of Aiko, or
-    /// the folder of a session outside it. Null when neither is known: then nothing waits.
-    public string? JudgeWho => Judge ? Session ?? Folder : null;
-
     public DateOnly Today => DateOnly.FromDateTime(Now.DateTime);
 }
 

@@ -264,35 +264,12 @@ public static class OfficeWords
     /// "a task", "an idea": the article a type word takes in English.
     private static string WithArticle(string word) => ("aeiou".Contains(word[0]) ? "an " : "a ") + word;
 
-    /// The checklist as the agent reads it, from the same lines the window draws (D-603): «[!]» is
-    /// an item the judge did not accept, and under a judged item stands what proved it or what was
-    /// missing. Only open: the accepted items are left out, an item with «!» stays.
+    /// The checklist as the agent reads it. Only open: the done items are left out.
     internal static void AppendChecklist(StringBuilder text, OfficeCard card, bool onlyOpen = false)
     {
-        foreach (var line in OfficeJudge.Lines(card).Where(line => !onlyOpen || line.Sign != Series.StateSign.Done))
+        foreach (var item in Checklist.Items(card.Description).Where(i => !onlyOpen || !i.Done))
         {
-            var mark = line.Sign switch
-            {
-                Series.StateSign.Done => "x",
-                Series.StateSign.NotAccepted => "!",
-                _ => " ",
-            };
-            text.Line($"  {line.Item.Index + 1}. [{mark}] {line.Item.Text}");
-            if (line.Item.Done && OfficeJudge.Of(card, line.Item.Text) is { } verdict)
-            {
-                text.Line($"     {(verdict.Proven ? "proven" : "not proven")}: {verdict.Why}");
-            }
-        }
-
-        if (card.Judging is not null)
-        {
-            text.Line("  Waits for the judge: at the end of the turn it reads the session.");
-        }
-        else if (OfficeJudge.NotAccepted(card))
-        {
-            text.Line(card.JudgeRounds >= OfficeJudge.MaxRounds
-                ? $"  The judge did not accept the items with [!] {card.JudgeRounds} times in a row: the card waits for the owner. Do not move it to done again without new proof."
-                : "  The judge did not accept the items with [!]: show the proof in the session, then move the card to done again.");
+            text.Line($"  {item.Index + 1}. [{(item.Done ? "x" : " ")}] {item.Text}");
         }
     }
 }

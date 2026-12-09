@@ -53,10 +53,6 @@ public sealed record AikoFolders(PlatformConventions Platform, string SettingsBa
 
     public string ReportedPeriodsFile => Platform.Join(SettingsFolder, "reported.json");
 
-    /// One line per run of the judge of done (D-603): the card, how many items it proved and what the
-    /// run cost, so its price is measured and not guessed.
-    public string JudgeLog => Platform.Join(LocalFolder, "judge.log");
-
     /// The limit snapshots the bridge writes, one file per config folder.
     public string SnapshotsFolder => Platform.Join(LocalFolder, "environments");
 

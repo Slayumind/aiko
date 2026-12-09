@@ -167,7 +167,7 @@ public static class SearchFinding
         return new SearchItem(
             new SearchKey(group, source.Environment, Id(card.Number)),
             title ?? Plain(card.Title),
-            StateSigns.OfWork(card.Done, blocked, group == SearchGroup.Cards ? OfficeSessions.SignOf(source.Office, WorkKind.Card, card.Number, source.Sessions) : null, OfficeJudge.NotAccepted(card)),
+            StateSigns.OfWork(card.Done, blocked, group == SearchGroup.Cards ? OfficeSessions.SignOf(source.Office, WorkKind.Card, card.Number, source.Sessions) : null),
             null,
             card.Deck,
             null,

@@ -37,13 +37,6 @@
       "row": "[/]"
     },
     {
-      "sign": "NotAccepted",
-      "text": "!",
-      "tone": "Critical",
-      "counted": false,
-      "row": "[!]"
-    },
-    {
       "sign": "Blocked",
       "text": "#",
       "tone": "Critical",

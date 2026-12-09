@@ -18,8 +18,6 @@ public enum StateSign: String, Sendable, CaseIterable {
     case question = "Question"
     /// `/` a session stopped by itself.
     case stopped = "Stopped"
-    /// `!` a checklist item the judge did not accept.
-    case notAccepted = "NotAccepted"
     /// `#` a card is blocked.
     case blocked = "Blocked"
     /// ` ` an item or a card is open: «[ ]» in a row.
@@ -48,7 +46,6 @@ public enum StateSigns {
         case .permission: "|"
         case .question: "?"
         case .stopped: "/"
-        case .notAccepted: "!"
         case .blocked: "#"
         case .open: " "
         case .done: "x"
@@ -78,7 +75,6 @@ public enum StateSigns {
         case .permission: Strings.signPermission
         case .question: Strings.signQuestion
         case .stopped: Strings.terminalStopped
-        case .notAccepted: Strings.signNotAccepted
         case .blocked: Strings.signBlocked
         case .open: Strings.signOpen
         case .done: Strings.signDone
