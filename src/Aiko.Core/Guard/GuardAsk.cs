@@ -19,11 +19,30 @@ public sealed record GuardAsk(string Id, GuardKind Kind, string Command, string 
 
     public bool Expired(long now) => now >= ExpiresAt;
 
-    /// The file of the question of a session: its id and ".ask.json"; null for an id Aiko does not give.
-    public static string? AskFile(string? session) => Terminal.TerminalEvent.FileName(session) is { } file ? file[..^5] + ".ask.json" : null;
+    /// The file of one question of a session: «session.question.ask.json». Each question has its
+    /// own file, so subagents of one session that ask at once do not write over each other. Null for
+    /// a session id Aiko does not give.
+    public static string? AskFile(string? session, string id) => Name(session, id, ".ask.json");
 
-    /// The file of the answer of a session.
-    public static string? AnswerFile(string? session) => Terminal.TerminalEvent.FileName(session) is { } file ? file[..^5] + ".answer.json" : null;
+    /// The file of the answer to one question.
+    public static string? AnswerFile(string? session, string id) => Name(session, id, ".answer.json");
+
+    /// The session and the question of a file of a question; null for any other file.
+    public static (string Session, string Id)? OfAskFile(string name)
+    {
+        const string end = ".ask.json";
+        if (!name.EndsWith(end, StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        var stem = name[..^end.Length];
+        var dot = stem.LastIndexOf('.');
+        return dot > 0 && dot < stem.Length - 1 ? (stem[..dot], stem[(dot + 1)..]) : null;
+    }
+
+    private static string? Name(string? session, string id, string end) =>
+        Terminal.TerminalEvent.FileName(session) is { } file && id.Length > 0 && id.All(char.IsAsciiLetterOrDigit) ? file[..^5] + "." + id + end : null;
 
     /// The file of the kinds the owner allowed for the whole session (D-598).
     public static string? AllowFile(string? session) => Terminal.TerminalEvent.FileName(session) is { } file ? file[..^5] + ".allow.json" : null;
@@ -209,6 +228,7 @@ public static class GuardHook
         GuardKind.Clean => "git clean -f deletes the files git does not track",
         GuardKind.RemoveTree => "a recursive delete removes a whole folder",
         GuardKind.RemoveOutside => "this deletes files outside the folder of the project",
+        GuardKind.Unread => "Aiko cannot read this command, so it cannot tell what it does",
         _ => "this command cannot be undone",
     };
 

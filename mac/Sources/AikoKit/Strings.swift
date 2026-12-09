@@ -1043,6 +1043,7 @@ public enum Strings {
         "GuardLosesClean": ("files that git does not track are deleted", "файлы, которых нет в git, удалятся"),
         "GuardLosesTree": ("the whole folder is deleted, past the bin", "папка удалится целиком, мимо корзины"),
         "GuardLosesOutside": ("files outside the project folder are deleted", "удалятся файлы вне папки проекта"),
+        "GuardLosesUnread": ("Aiko cannot read this command, so it cannot tell what it does", "Aiko не может прочитать эту команду и не знает, что она сделает"),
         "BranchAgents": ("Agents", "Агенты"),
         "BranchTip": ("{0} · {1}", "{0} · {1}"),
         "ChipStoppedOne": ("stopped {0}", "остановилась {0}"),
@@ -4092,6 +4093,9 @@ public enum Strings {
 
     /// files outside the project folder are deleted
     public static var guardLosesOutside: String { Strings.get("GuardLosesOutside") }
+
+    /// Aiko cannot read this command, so it cannot tell what it does
+    public static var guardLosesUnread: String { Strings.get("GuardLosesUnread") }
 
     /// Agents
     public static var branchAgents: String { Strings.get("BranchAgents") }

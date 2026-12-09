@@ -96,8 +96,20 @@ public class CommandGuardCaseTests
         var answer = new GuardAnswer("a1", false, 43);
         Assert.Equal(answer, GuardAnswer.FromJson(answer.ToJson()));
         Assert.Null(GuardAsk.FromJson("{broken"));
-        Assert.Equal("s-1.ask.json", GuardAsk.AskFile("s-1"));
-        Assert.Null(GuardAsk.AskFile("../evil"));
+        Assert.Null(GuardAsk.AskFile("../evil", "a1"));
+        Assert.Null(GuardAsk.AskFile("s-1", "../a1"));
+    }
+
+    /// Two subagents of one session ask at once: each question has its own file and its own answer.
+    [Fact]
+    public void Each_question_of_a_session_has_its_own_files()
+    {
+        Assert.Equal("s-1.a1.ask.json", GuardAsk.AskFile("s-1", "a1"));
+        Assert.Equal("s-1.a1.answer.json", GuardAsk.AnswerFile("s-1", "a1"));
+        Assert.NotEqual(GuardAsk.AskFile("s-1", "a1"), GuardAsk.AskFile("s-1", "b2"));
+        Assert.Equal(("s-1", "a1"), GuardAsk.OfAskFile("s-1.a1.ask.json"));
+        Assert.Null(GuardAsk.OfAskFile("s-1.ask.json"));
+        Assert.Null(GuardAsk.OfAskFile("s-1.allow.json"));
     }
 
     [Fact]

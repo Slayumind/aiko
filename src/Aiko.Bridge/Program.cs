@@ -100,8 +100,8 @@ static int GuardCommand(string input)
         }
 
         var session = Environment.GetEnvironmentVariable(Aiko.Core.Terminal.TerminalEvent.SessionVariable);
-        var verdict = Aiko.Core.Guard.GuardAsk.AskFile(session) is { } askFile && Aiko.Core.Guard.GuardAsk.AnswerFile(session) is { } answerFile
-            ? AllowedForSession(session, risk) ?? AskWindow(Path.Combine(ThisComputer.Folders.PermissionsFolder, askFile), Path.Combine(ThisComputer.Folders.PermissionsFolder, answerFile), risk, folder)
+        var verdict = Aiko.Core.Terminal.TerminalEvent.FileName(session) is not null
+            ? AllowedForSession(session, risk) ?? AskWindow(session!, risk, folder)
             : Aiko.Core.Guard.GuardVerdict.AskClaude;
         WriteOutput(Aiko.Core.Guard.GuardHook.Output(verdict, risk) + "\n");
         return 0;
@@ -126,12 +126,13 @@ static Aiko.Core.Guard.GuardVerdict? AllowedForSession(string? session, Aiko.Cor
     return Aiko.Core.Guard.GuardHook.Allowed(risk, Aiko.Core.Guard.GuardAllowance.FromJson(File.Exists(path) ? ReadShared(path) : null));
 }
 
-/// Writes the question, waits for the answer of the window and takes both files away.
-static Aiko.Core.Guard.GuardVerdict AskWindow(string askPath, string answerPath, Aiko.Core.Guard.GuardRisk risk, string folder)
+/// Writes the question in its own file, waits for the answer of the window and takes both files away.
+static Aiko.Core.Guard.GuardVerdict AskWindow(string session, Aiko.Core.Guard.GuardRisk risk, string folder)
 {
     var ask = new Aiko.Core.Guard.GuardAsk(Guid.NewGuid().ToString("N"), risk.Kind, risk.Command, folder, DateTimeOffset.Now.ToUnixTimeMilliseconds());
-    Directory.CreateDirectory(Path.GetDirectoryName(askPath)!);
-    File.Delete(answerPath);
+    var askPath = Path.Combine(ThisComputer.Folders.PermissionsFolder, Aiko.Core.Guard.GuardAsk.AskFile(session, ask.Id)!);
+    var answerPath = Path.Combine(ThisComputer.Folders.PermissionsFolder, Aiko.Core.Guard.GuardAsk.AnswerFile(session, ask.Id)!);
+    Directory.CreateDirectory(ThisComputer.Folders.PermissionsFolder);
     AtomicFile.Replace(askPath, ask.ToJson());
     try
     {

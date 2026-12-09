@@ -5,17 +5,15 @@ using Aiko.Core.Guard;
 
 namespace Aiko.App;
 
-/// The questions of the guard that wait for the owner (D-594): one file per session, written by the
-/// hook in the bridge and taken away by it when the answer came or the time ran out. The window
-/// answers by a file beside the question. No timers here: the file system says when a question
-/// came or went.
+/// The questions of the guard that wait for the owner (D-594): one file per question, written by the
+/// hook in the bridge and taken away by it when the answer came or the time ran out. A session may
+/// wait on several at once (its subagents); the window shows the oldest and answers by a file beside
+/// it. No timers here: the file system says when a question came or went.
 sealed class GuardAsks : IDisposable
 {
-    private const string AskEnd = ".ask.json";
-
     private readonly Dispatcher _dispatcher;
     private readonly JsonFolderWatcher _watcher;
-    private readonly Dictionary<string, GuardAsk> _asks = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, List<GuardAsk>> _asks = new(StringComparer.Ordinal);
 
     public GuardAsks(Dispatcher dispatcher)
     {
@@ -38,7 +36,7 @@ sealed class GuardAsks : IDisposable
         });
         _watcher.Removed += name => _dispatcher.BeginInvoke(() =>
         {
-            if (SessionOf(name) is { } session && _asks.Remove(session))
+            if (GuardAsk.OfAskFile(name) is { } file && Drop(file.Session, file.Id))
             {
                 Changed?.Invoke();
             }
@@ -49,15 +47,15 @@ sealed class GuardAsks : IDisposable
     /// A question came or went. Raised on the window's thread.
     public event Action? Changed;
 
-    /// The question a session waits on, or null.
-    public GuardAsk? Of(string session) => _asks.GetValueOrDefault(session);
+    /// The oldest question a session waits on, or null.
+    public GuardAsk? Of(string session) => _asks.GetValueOrDefault(session)?.MinBy(ask => ask.AskedAt);
 
     /// The owner's answer: the hook reads it and lets the command run once, or refuses it. For the
     /// session (Ctrl+Y, D-598) the kind of the command is written for the session first, so the
     /// next command of that kind runs without a question.
     public void Answer(string session, bool allow, bool forSession = false)
     {
-        if (_asks.GetValueOrDefault(session) is not { } ask || GuardAsk.AnswerFile(session) is not { } file)
+        if (Of(session) is not { } ask || GuardAsk.AnswerFile(session, ask.Id) is not { } file)
         {
             return;
         }
@@ -72,7 +70,7 @@ sealed class GuardAsks : IDisposable
             }
 
             AtomicFile.Replace(Path.Combine(_watcher.Folder, file), new GuardAnswer(ask.Id, allow, DateTimeOffset.Now.ToUnixTimeMilliseconds(), allow && forSession).ToJson());
-            _asks.Remove(session);
+            Drop(session, ask.Id);
             Changed?.Invoke();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
@@ -119,13 +117,30 @@ sealed class GuardAsks : IDisposable
 
     private bool Take(string name, string text)
     {
-        if (SessionOf(name) is not { } session || GuardAsk.FromJson(text) is not { } ask
+        if (GuardAsk.OfAskFile(name) is not { } file || GuardAsk.FromJson(text) is not { } ask || ask.Id != file.Id
             || ask.Expired(DateTimeOffset.Now.ToUnixTimeMilliseconds()))
         {
             return false;
         }
 
-        _asks[session] = ask;
+        var waiting = _asks.TryGetValue(file.Session, out var list) ? list : _asks[file.Session] = [];
+        waiting.RemoveAll(other => other.Id == ask.Id);
+        waiting.Add(ask);
+        return true;
+    }
+
+    private bool Drop(string session, string id)
+    {
+        if (!_asks.TryGetValue(session, out var waiting) || waiting.RemoveAll(ask => ask.Id == id) == 0)
+        {
+            return false;
+        }
+
+        if (waiting.Count == 0)
+        {
+            _asks.Remove(session);
+        }
+
         return true;
     }
 
@@ -156,7 +171,4 @@ sealed class GuardAsks : IDisposable
 
         return null;
     }
-
-    private static string? SessionOf(string name) =>
-        name.EndsWith(AskEnd, StringComparison.OrdinalIgnoreCase) ? name[..^AskEnd.Length] : null;
 }
