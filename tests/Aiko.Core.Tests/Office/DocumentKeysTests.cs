@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Aiko.Core.Office;
 using Aiko.Core.Series;
+using static Aiko.Core.Tests.TestLanguage;
 
 namespace Aiko.Core.Tests;
 
@@ -112,17 +113,5 @@ public class DocumentKeysTests
 
         Assert.True(pairs.SequenceEqual(keys.Select(k => (k.Pair.Key, k.Pair.Verb, k.Pair.Tone.ToString()))), name + ": " + string.Join(" | ", keys.Select(k => $"{k.Pair.Key} {k.Pair.Verb} {k.Pair.Tone}")));
         Assert.True(actions.SequenceEqual(keys.Select(k => k.Action.ToString())), name);
-    }
-
-    private static IDisposable Speak(StringLanguage language)
-    {
-        var before = Strings.Language;
-        Strings.Language = language;
-        return new Restore(() => Strings.Language = before);
-    }
-
-    private sealed class Restore(Action undo) : IDisposable
-    {
-        public void Dispose() => undo();
     }
 }

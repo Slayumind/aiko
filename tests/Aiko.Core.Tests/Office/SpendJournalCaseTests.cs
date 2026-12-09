@@ -104,7 +104,7 @@ public class SpendJournalCaseTests
     {
         foreach (var language in new[] { StringLanguage.Russian, StringLanguage.English })
         {
-            Strings.Language = language;
+            using var speaking = TestLanguage.Speak(language);
             var culture = CultureInfo.CurrentCulture;
             CultureInfo.CurrentCulture = new CultureInfo(language == StringLanguage.Russian ? "ru-RU" : "en-US");
             try
