@@ -33,7 +33,7 @@ sealed class BracketChoice : WrapPanel
         Show(chosen);
     }
 
-    public IReadOnlyList<string> Words { get; }
+    public IReadOnlyList<string> Words { get; set; }
 
     public int Chosen { get; private set; }
 

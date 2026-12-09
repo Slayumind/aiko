@@ -17,7 +17,7 @@ public interface IKeyedPage
 /// asks for Space held half a second or Esc. The window hands every key down here (SettingsPanel.Key).
 public sealed class PageKeys
 {
-    private readonly Dictionary<(Key, ModifierKeys), (FrameworkElement Pair, Action Run)> _keys = [];
+    private readonly Dictionary<(Key, ModifierKeys), List<(FrameworkElement Pair, Action Run)>> _keys = [];
 
     /// The question open now, or null.
     public SettingsQuestion? Asking { get; private set; }
@@ -26,14 +26,20 @@ public sealed class PageKeys
     public event Action? Changed;
 
     /// A pair for the right of a block. Its key, from the input map (D-567), works while the pair
-    /// is in sight; a pair made again for the same key takes its place. A closed pair takes no key:
+    /// is in sight. Several blocks may give the same key, as Enter of each step of the checklist:
+    /// the one in sight answers, and of two in sight the one made last. A closed pair takes no key:
     /// another pair of the page may answer to it meanwhile, as Del of a chosen folder does.
     public FrameworkElement Pair(KeyPair pair, Action run)
     {
         var drawn = KeysLine.Pair(new KeyAction(pair, () => RunIfOpen(pair, run)));
         if (pair.Tone != KeyTone.Closed && InputKeys.KeyOf(pair.Key) is { } key)
         {
-            _keys[key] = (drawn, () => RunIfOpen(pair, run));
+            if (!_keys.TryGetValue(key, out var pairs))
+            {
+                _keys[key] = pairs = [];
+            }
+
+            pairs.Add((drawn, () => RunIfOpen(pair, run)));
         }
 
         return drawn;
@@ -98,12 +104,20 @@ public sealed class PageKeys
             return false;
         }
 
-        if (!_keys.TryGetValue((key, Keyboard.Modifiers), out var bound) || !bound.Pair.IsVisible)
+        if (!_keys.TryGetValue((key, Keyboard.Modifiers), out var pairs))
         {
             return false;
         }
 
-        bound.Run();
+        // A pair drawn before and taken off the page goes; of those in sight the one made last
+        // answers. A pair is put on the page as soon as it is made, so none is lost here.
+        pairs.RemoveAll(bound => bound.Pair.Parent is null);
+        if (pairs.LastOrDefault(bound => bound.Pair.IsVisible) is not { Pair: not null } found)
+        {
+            return false;
+        }
+
+        found.Run();
         return true;
     }
 

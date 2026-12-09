@@ -915,6 +915,7 @@ public static class Strings
             ["KeysUnfold"] = ("expand", "развернуть"),
             ["KeysNew"] = ("new", "новая"),
             ["KeysNewDeck"] = ("new deck", "новая колода"),
+            ["KeysChecklistStep"] = ("step", "шаг"),
             ["KeysStep"] = ("move", "сдвинуть"),
             ["KeysSave"] = ("save", "сохранить"),
             ["KeysKeep"] = ("keep", "оставить"),
@@ -3717,6 +3718,9 @@ public static class Strings
 
     /// new deck
     public static string KeysNewDeck => Get("KeysNewDeck");
+
+    /// step
+    public static string KeysChecklistStep => Get("KeysChecklistStep");
 
     /// move
     public static string KeysStep => Get("KeysStep");

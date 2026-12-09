@@ -122,9 +122,9 @@ static class SettingsCheck
         await Task.Delay(600);
 
         var checklist = (ChecklistPage)third.PageHost.Content;
-        checklist.FinishButton.BringIntoView();
+        checklist.FinishPairs.BringIntoView();
         await Task.Delay(300);
-        Click(checklist.FinishButton.PointToScreen(new Point(20, 14)));
+        Click(checklist.FinishPairs.PointToScreen(new Point(20, 8)));
         await Task.Delay(1000);
 
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);

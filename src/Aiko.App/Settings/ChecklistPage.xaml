@@ -27,6 +27,8 @@
       <TextBlock Text="{x:Static core:Strings.ChecklistTitle}" Style="{StaticResource PageTitle}" VerticalAlignment="Center" Margin="0,0,12,0" />
       <TextBlock x:Name="Counter" Style="{StaticResource RowNote}" VerticalAlignment="Center" />
     </WrapPanel>
+    <!-- One step at a time: one division per item under the title (AIKO-664). -->
+    <ContentControl x:Name="StepBarHost" Focusable="False" />
 
     <StackPanel x:Name="Checklist">
 
@@ -35,12 +37,14 @@
         <StackPanel>
           <TextBlock x:Name="InstallFound" Style="{StaticResource RowHint}" Text="{x:Static core:Strings.InstallFound}" />
           <StackPanel x:Name="InstallNeeded">
+            <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
             <TextBlock Style="{StaticResource RowHint}" Text="{x:Static core:Strings.InstallLeadSessions}" />
-            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-              <Button Style="{StaticResource SmallButton}" Content="{x:Static core:Strings.InstallRun}" Click="OnRunInstall" />
-              <Button x:Name="CopyButton" Margin="8,0,0,0" Style="{StaticResource QuietButton}"
-                      Content="{x:Static core:Strings.InstallCopy}" Click="OnCopyInstall" />
-            </StackPanel>
+            <ContentControl x:Name="InstallPairs" Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Top" Focusable="False" />
+          </Grid>
             <TextBlock x:Name="InstallHow" Style="{StaticResource RowHint}" Margin="0,10,0,0" />
             <TextBlock Style="{StaticResource RowHint}" Margin="0,6,0,0">
               <Run Text="{x:Static core:Strings.InstallFailedLead}" /><Hyperlink Click="OnInstallPage"><Run Text="{x:Static core:Strings.InstallFailedLink}" /></Hyperlink><Run Text="." />
@@ -57,10 +61,14 @@
           <TextBlock Style="{StaticResource RowHint}" Text="{x:Static core:Strings.Env1Lead}" />
 
           <StackPanel x:Name="FirstSignedOut" Margin="0,10,0,0">
+            <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
             <TextBlock Style="{StaticResource RowName}" Text="{x:Static core:Strings.Env1Empty}" />
-            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-              <Button Style="{StaticResource QuietButton}" Content="{x:Static core:Strings.SignIn}" Click="OnSignInFirst" />
-            </StackPanel>
+            <ContentControl x:Name="FirstPairs" Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Top" Focusable="False" />
+          </Grid>
             <TextBlock x:Name="FirstWaiting" Style="{StaticResource RowHint}" Margin="0,10,0,0" Visibility="Collapsed"
                        Text="{x:Static core:Strings.LoginHow}" />
             <TextBlock Style="{StaticResource RowNote}" Margin="0,8,0,0" TextWrapping="Wrap" TextTrimming="None"
@@ -83,21 +91,22 @@
           <TextBlock x:Name="SecondLead" Style="{StaticResource RowHint}" />
           <StackPanel x:Name="Candidates" Margin="0,10,0,0" />
 
-          <RadioButton x:Name="CreateChoice" Style="{StaticResource PlaceCard}" GroupName="Second" Checked="OnCreateChosen">
-            <TextBlock Text="{x:Static core:Strings.CreateNew}" Style="{StaticResource RowName}" />
-          </RadioButton>
 
           <local:RevealPanel x:Name="CreatePanel">
             <StackPanel Margin="0,10,0,0">
               <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid>
                 <TextBox x:Name="NewName" Style="{StaticResource NameBox}" TextChanged="OnNewNameChanged" />
                 <TextBlock x:Name="NewNameHint" Text="{x:Static core:Strings.NameExample}" Style="{StaticResource RowHint}"
                            Margin="10,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" />
               </Grid>
+            <ContentControl x:Name="CreatePairs" Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Top" Focusable="False" />
+          </Grid>
               <TextBlock x:Name="NewFolderNote" Style="{StaticResource RowNote}" Margin="0,4,0,0" />
-              <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                <Button Style="{StaticResource QuietButton}" Content="{x:Static core:Strings.CreateSignIn}" Click="OnCreateSecond" />
-              </StackPanel>
             </StackPanel>
           </local:RevealPanel>
 
@@ -110,10 +119,13 @@
           </StackPanel>
 
           <Grid Margin="0,12,0,0">
-            <TextBlock Style="{StaticResource RowNote}" TextWrapping="Wrap" TextTrimming="None" Margin="0,0,90,0"
-                       VerticalAlignment="Center" Text="{x:Static core:Strings.Env2Later}" />
-            <Button HorizontalAlignment="Right" Style="{StaticResource QuietButton}" Content="{x:Static core:Strings.Later}"
-                    Click="OnSecondLater" />
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Style="{StaticResource RowNote}" TextWrapping="Wrap" TextTrimming="None"
+                       VerticalAlignment="Top" Text="{x:Static core:Strings.Env2Later}" />
+            <ContentControl x:Name="SecondPairs" Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Top" Focusable="False" />
           </Grid>
         </StackPanel>
       </local:ChecklistRow>
@@ -122,7 +134,14 @@
 
       <local:ChecklistRow x:Name="AccessRow" Item="Access" Title="{x:Static core:Strings.WizardStepAccess}">
         <StackPanel>
-          <TextBlock Style="{StaticResource RowHint}" Text="{x:Static core:Strings.WizardAccessExplain}" />
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Style="{StaticResource RowHint}" Text="{x:Static core:Strings.WizardAccessExplain}" />
+            <ContentControl x:Name="AccessPairs" Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Top" Focusable="False" />
+          </Grid>
           <TextBlock Text="{x:Static core:Strings.WizardTheLine}" Style="{StaticResource SectionLabel}" Margin="0,12,0,6" />
           <TextBox x:Name="LinePreview" Style="{StaticResource CodeBlock}" />
           <TextBlock Text="{x:Static core:Strings.WizardTheFiles}" Style="{StaticResource SectionLabel}" />
@@ -135,16 +154,19 @@
           </ItemsControl>
           <TextBlock Style="{StaticResource RowHint}" Margin="0,8,0,0" Text="{x:Static core:Strings.WizardBackupNote}" />
           <TextBlock x:Name="AccessResult" Style="{StaticResource RowHint}" Margin="0,8,0,0" Visibility="Collapsed" />
-          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-            <Button Style="{StaticResource QuietButton}" Content="{x:Static core:Strings.NotNow}" Margin="0,0,8,0" Click="OnAccessLater" />
-            <Button Style="{StaticResource QuietButton}" Content="{x:Static core:Strings.AccessAdd}" Click="OnAccessAdd" />
-          </StackPanel>
         </StackPanel>
       </local:ChecklistRow>
 
       <local:ChecklistRow x:Name="CommandsRow" Item="Commands" Title="{x:Static core:Strings.ItemCommands}">
         <StackPanel>
-          <TextBlock Style="{StaticResource RowHint}" Text="{x:Static core:Strings.CmdLead}" />
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Style="{StaticResource RowHint}" Text="{x:Static core:Strings.CmdLead}" />
+            <ContentControl x:Name="CommandsPairs" Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Top" Focusable="False" />
+          </Grid>
           <StackPanel x:Name="CommandFields" Margin="0,4,0,0" />
 
           <StackPanel x:Name="ProfilePanel" Visibility="Collapsed">
@@ -155,22 +177,22 @@
           </StackPanel>
 
           <TextBlock Style="{StaticResource RowHint}" Margin="0,12,0,0" Text="{x:Static core:Strings.PathNote}" />
-          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-            <Button Style="{StaticResource QuietButton}" Content="{x:Static core:Strings.NoCommands}" Margin="0,0,8,0" Click="OnCommandsLater" />
-            <Button x:Name="PathAddButton" Style="{StaticResource QuietButton}" Content="{x:Static core:Strings.PathAdd}" Click="OnCommandsAdd" />
-          </StackPanel>
         </StackPanel>
       </local:ChecklistRow>
 
       <local:ChecklistRow x:Name="FoldersRow" Item="ProjectFolders" Title="{x:Static core:Strings.ItemFolders}">
         <StackPanel>
-          <TextBlock x:Name="FoldersLead" Style="{StaticResource RowHint}" />
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="FoldersLead" Style="{StaticResource RowHint}" />
+            <ContentControl x:Name="FoldersPairs" Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Top" Focusable="False" />
+          </Grid>
           <StackPanel x:Name="BoundList" Margin="0,10,0,0" />
           <TextBlock x:Name="NoBinds" Style="{StaticResource RowNote}" TextWrapping="Wrap" TextTrimming="None"
                      Text="{x:Static core:Strings.NoBinds}" />
-          <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-            <Button Style="{StaticResource QuietButton}" Content="{x:Static core:Strings.AddProject}" Click="OnAddProject" />
-          </StackPanel>
           <!-- The same switch as on the page of the environment (D-421): on, every other folder opens in
                environment 2. -->
           <Grid Margin="0,14,0,0">
@@ -197,28 +219,34 @@
             </Grid.ColumnDefinitions>
             <Image x:Name="MeetFace" Width="44" Height="44" Margin="0,0,12,0" VerticalAlignment="Top" />
             <StackPanel Grid.Column="1">
-              <TextBlock Style="{StaticResource RowHint}" Text="{x:Static core:Strings.MeetAikoLead}" />
+              <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Style="{StaticResource RowHint}" Text="{x:Static core:Strings.MeetAikoLead}" />
+            <ContentControl x:Name="MeetPairs" Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Top" Focusable="False" />
+          </Grid>
+              <ContentControl x:Name="MeetWhere" Margin="0,8,0,0" Focusable="False" />
               <TextBlock Style="{StaticResource RowNote}" Margin="0,8,0,0" TextWrapping="Wrap" TextTrimming="None"
                          Text="{x:Static core:Strings.MeetAikoSettings}" />
             </StackPanel>
           </Grid>
-          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-            <Button Style="{StaticResource QuietButton}" Content="{x:Static core:Strings.Later}" Margin="0,0,8,0" Click="OnMeetLater" />
-            <Button x:Name="MeetTurnOnSecond" Style="{StaticResource QuietButton}" Margin="0,0,8,0" Click="OnMeetTurnOnSecond" />
-            <Button x:Name="MeetTurnOn" Style="{StaticResource QuietButton}" Click="OnMeetTurnOn" />
-          </StackPanel>
         </StackPanel>
       </local:ChecklistRow>
 
       <!-- The Office is asked, not switched on in silence (D-601): one answer for every environment. -->
       <local:ChecklistRow x:Name="OfficeRow" Item="Office" Title="{x:Static core:Strings.ItemOffice}">
         <StackPanel>
-          <TextBlock Style="{StaticResource RowHint}" Text="{x:Static core:Strings.OfficeStepLead}" />
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Style="{StaticResource RowHint}" Text="{x:Static core:Strings.OfficeStepLead}" />
+            <ContentControl x:Name="OfficePairs" Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Top" Focusable="False" />
+          </Grid>
           <TextBlock x:Name="OfficeFoldersNote" Style="{StaticResource RowNote}" Margin="0,8,0,0" TextWrapping="Wrap" TextTrimming="None" />
-          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-            <Button Style="{StaticResource QuietButton}" Content="{x:Static core:Strings.OfficeStepNotNow}" Margin="0,0,8,0" Click="OnOfficeNotNow" />
-            <Button Style="{StaticResource QuietButton}" Content="{x:Static core:Strings.OfficeStepYes}" Click="OnOfficeYes" />
-          </StackPanel>
         </StackPanel>
       </local:ChecklistRow>
 
@@ -226,7 +254,14 @@
            before the buttons: agreeing to "statistics" without seeing them is not agreeing. -->
       <local:ChecklistRow x:Name="PrivacyRow" Item="Privacy" Title="{x:Static core:Strings.WizardStats}">
         <StackPanel>
-          <TextBlock Style="{StaticResource RowHint}" Text="{x:Static core:Strings.WizardStatsWhat}" />
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Style="{StaticResource RowHint}" Text="{x:Static core:Strings.WizardStatsWhat}" />
+            <ContentControl x:Name="PrivacyPairs" Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Top" Focusable="False" />
+          </Grid>
 
           <local:PixelBorder Background="{StaticResource Background}" BorderBrush="{StaticResource Hairline}"
                   BorderThickness="1" Padding="12" Margin="0,10,0,0">
@@ -269,52 +304,12 @@
                      Text="{x:Static core:Strings.NeverSentWhat}" />
           <TextBlock Style="{StaticResource RowHint}" Margin="0,6,0,0" TextWrapping="Wrap"
                      Text="{x:Static core:Strings.WizardStatsLater}" />
-
-          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-            <Button Style="{StaticResource QuietButton}" Content="{x:Static core:Strings.StatsDecline}" Margin="0,0,8,0" Click="OnStatsDecline" />
-            <Button Style="{StaticResource QuietButton}" Content="{x:Static core:Strings.StatsAccept}" Click="OnStatsAccept" />
-          </StackPanel>
         </StackPanel>
       </local:ChecklistRow>
 
       <local:ChecklistRow x:Name="PlaceRow" Item="Place" Title="{x:Static core:Strings.WizardStepWhere}">
         <StackPanel>
-          <Grid>
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="*" />
-              <ColumnDefinition Width="10" />
-              <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-
-            <RadioButton x:Name="PlaceTray" Grid.Column="0" Style="{StaticResource PlaceCard}"
-                         GroupName="Place" IsChecked="True" Checked="OnPlaceChanged">
-              <StackPanel>
-                <local:PixelBorder Height="40" Background="{StaticResource Background}"
-                        BorderBrush="{StaticResource Hairline}" BorderThickness="1">
-                  <Grid VerticalAlignment="Bottom">
-                    <Border Height="8" Background="{StaticResource Raised}" />
-                    <Ellipse Width="5" Height="5" Fill="{StaticResource Positive}"
-                             HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,6,0" />
-                  </Grid>
-                </local:PixelBorder>
-                <TextBlock Text="{x:Static core:Strings.PlaceTray}" Style="{StaticResource RowName}" Margin="0,8,0,0"
-                           HorizontalAlignment="Center" />
-              </StackPanel>
-            </RadioButton>
-
-            <RadioButton x:Name="PlaceIsland" Grid.Column="2" Style="{StaticResource PlaceCard}"
-                         GroupName="Place" Checked="OnPlaceChanged">
-              <StackPanel>
-                <local:PixelBorder Height="40" Background="{StaticResource Background}"
-                        BorderBrush="{StaticResource Hairline}" BorderThickness="1">
-                  <Border Width="38" Height="9" Background="{StaticResource Raised}"
-                          HorizontalAlignment="Center" VerticalAlignment="Top" />
-                </local:PixelBorder>
-                <TextBlock Text="{x:Static core:Strings.PlaceIsland}" Style="{StaticResource RowName}" Margin="0,8,0,0"
-                           HorizontalAlignment="Center" />
-              </StackPanel>
-            </RadioButton>
-          </Grid>
+          <ContentControl x:Name="PlaceChoice" Focusable="False" />
 
           <Grid Margin="0,14,0,0">
             <Grid.ColumnDefinitions>
@@ -346,7 +341,14 @@
     <!-- What happens next, shown once every item has an answer. -->
     <local:RevealPanel x:Name="DoneView">
       <StackPanel Margin="0,14,0,0">
-        <TextBlock x:Name="DoneWhere" Style="{StaticResource RowName}" TextWrapping="Wrap" />
+        <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="DoneWhere" Style="{StaticResource RowName}" TextWrapping="Wrap" />
+            <ContentControl x:Name="FinishPairs" Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Top" Focusable="False" />
+          </Grid>
         <TextBlock x:Name="DoneOverflow" Style="{StaticResource RowHint}" Margin="0,8,0,0"
                    Text="{x:Static core:Strings.WizardDoneOverflow}" />
         <!-- What Finish is about to change, so nothing happens behind the person's back (D-421). -->
@@ -357,18 +359,5 @@
       </StackPanel>
     </local:RevealPanel>
 
-    <local:Rule x:Name="FooterLine" Margin="0,16,0,12" />
-
-    <!-- In the window the checklist goes one item at a time (D-391): the dots of the steps, a way
-         back, a way on, and Finish once every item has an answer. -->
-    <DockPanel>
-      <Button x:Name="FinishButton" DockPanel.Dock="Right" Content="{x:Static core:Strings.Finish}" Style="{StaticResource SmallButton}"
-              HorizontalAlignment="Right" Click="OnFinish" />
-      <Button x:Name="NextButton" DockPanel.Dock="Right" Content="{x:Static core:Strings.StepNext}" Style="{StaticResource SmallButton}"
-              Margin="0,0,8,0" Visibility="Collapsed" Click="OnStepNext" />
-      <Button x:Name="BackButton" DockPanel.Dock="Right" Content="{x:Static core:Strings.StepBack}" Style="{StaticResource GhostButton}"
-              Margin="0,0,8,0" Visibility="Collapsed" Click="OnStepBack" />
-      <Grid x:Name="StepDots" Height="14" Margin="0,0,16,0" VerticalAlignment="Center" Visibility="Collapsed" />
-    </DockPanel>
   </StackPanel>
 </UserControl>
