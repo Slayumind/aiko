@@ -54,7 +54,7 @@ sealed class OfficePlanView : OfficeView
     private Grid? _rowGrid;
 
     /// The groups of the columns by deck, for the light of the column of decks.
-    private readonly List<(string Deck, FrameworkElement Group)> _groups = [];
+    private readonly List<(string Deck, VeiledGroup Group)> _groups = [];
 
     private readonly List<PlanRow> _shown = [];
     private PlanScale _scale;
@@ -129,16 +129,7 @@ sealed class OfficePlanView : OfficeView
     {
         foreach (var (code, group) in _groups)
         {
-            var to = _lit is null || _lit.Code == code ? 1 : FlatBar.Shaded;
-            if (animate && Motion.IsOn)
-            {
-                group.BeginAnimation(UIElement.OpacityProperty, Motion.To(to, Motion.Hover, Motion.Standard));
-            }
-            else
-            {
-                group.BeginAnimation(UIElement.OpacityProperty, null);
-                group.Opacity = to;
-            }
+            Spotlight.Fade(group.Veil, veiled: _lit is not null && _lit.Code != code, animate);
         }
     }
 
@@ -333,15 +324,15 @@ sealed class OfficePlanView : OfficeView
         foreach (var group in column.Groups)
         {
             var deckSelected = _pick is { Kind: PlanPickKind.Deck } pick && pick.Deck == group.Deck;
-            var rows = new StackPanel { Tag = ColumnDrag.GroupTag };
-            rows.Children.Add(_look.DeckHead(group.Deck, group.Rows.Count, deckSelected, () => Select(PlanPick.OfDeck(group.Deck))));
+            var veiled = new VeiledGroup();
+            veiled.Rows.Children.Add(_look.DeckHead(group.Deck, group.Rows.Count, deckSelected, () => Select(PlanPick.OfDeck(group.Deck))));
             foreach (var row in group.Rows)
             {
-                rows.Children.Add(Row(board, row));
+                veiled.Rows.Children.Add(Row(board, row));
             }
 
-            _groups.Add((group.Deck, rows));
-            panel.Children.Add(rows);
+            _groups.Add((group.Deck, veiled));
+            panel.Children.Add(veiled);
         }
 
         _drag.Column(panel, panel);
