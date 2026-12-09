@@ -29,6 +29,7 @@ public class SpendJournalCaseTests
             Assert.True(want.SequenceEqual(got), $"{name}: {string.Join("; ", got)}");
             Assert.True(row.GetProperty("lastMessage").GetString() == read.Next.LastMessage, name);
             Assert.True(place.Offset + bytes == read.Next.Offset, name);
+            Assert.All(read.Counts, c => Assert.Equal(SpendReader.Claude, c.Provider));
         }
     }
 

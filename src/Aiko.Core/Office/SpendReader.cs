@@ -18,6 +18,9 @@ public sealed record SpendRead(IReadOnlyList<SpendCount> Counts, SpendPlace Next
 /// in the Office at the moment of reading. Rows: spec/cases/spend-journal.
 public static class SpendReader
 {
+    /// The provider of the logs this reader reads.
+    public const string Claude = "claude";
+
     /// Reads the whole lines of a chunk.
     public static SpendRead Read(SpendChunk chunk, string environment, OfficeData office)
     {

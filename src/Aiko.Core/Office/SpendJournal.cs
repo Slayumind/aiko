@@ -26,6 +26,10 @@ public sealed record SpendCount
 
     public string Model { get; init; } = "";
 
+    /// Whose agent spent it (D-556, Harness for many): «claude» for the logs of Claude Code; another
+    /// CLI writes its own name.
+    public string Provider { get; init; } = SpendReader.Claude;
+
     public long Input { get; init; }
 
     public long CacheWrite { get; init; }
@@ -37,7 +41,8 @@ public sealed record SpendCount
     /// The same place of the work: the counters of two such records add up.
     public bool SamePlace(SpendCount other) =>
         Day == other.Day && Environment == other.Environment && Folder == other.Folder && Deck == other.Deck
-        && Release == other.Release && Skill == other.Skill && Agent == other.Agent && Model == other.Model;
+        && Release == other.Release && Skill == other.Skill && Agent == other.Agent && Model == other.Model
+        && Provider == other.Provider;
 }
 
 /// Where the reading of one conversation file stopped: the byte after the last whole line, and the
