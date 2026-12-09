@@ -110,6 +110,26 @@ static class SteadyRedrawCheck
                 await Task.Delay(800);
                 made = Elements(scene).Except(before, ReferenceEqualityComparer.Instance).ToList();
                 Check("a new card draws the screen again", made.Count > 0);
+
+                // The light of a deck on the dashboard fades a layer: no bar is drawn again on the
+                // frames of the fade, only once when another deck comes into the light (D-595).
+                scene.Go(new OfficePlace(OfficePage.Dashboard));
+                await Task.Delay(800);
+                var bars = Tree.Walk(scene).OfType<FlatBar>().ToList();
+                var deck = store.Office.Decks.FirstOrDefault();
+                if (deck is not null && bars.Count > 0)
+                {
+                    var drawn = bars.Sum(bar => bar.DrawnForCheck);
+                    scene.LightForCheck(new DeckId(store.Environment.Name, deck.Code));
+                    await Task.Delay(500);
+                    var first = bars.Sum(bar => bar.DrawnForCheck) - drawn;
+                    Check($"the light of a deck draws each bar at most once ({first} drawings for {bars.Count} bars)", first <= bars.Count);
+                    drawn = bars.Sum(bar => bar.DrawnForCheck);
+                    scene.LightForCheck(null);
+                    await Task.Delay(500);
+                    Check($"the light going away draws no bar again ({bars.Sum(bar => bar.DrawnForCheck) - drawn})", bars.Sum(bar => bar.DrawnForCheck) == drawn);
+                }
+
                 office.Close();
                 store.Dispose();
                 Directory.Delete(copy, recursive: true);

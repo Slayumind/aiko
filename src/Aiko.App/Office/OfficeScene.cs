@@ -374,7 +374,7 @@ sealed class OfficeScene : Border, IDocumentHost
     }
 
     /// For a picture of the checks: the pointer rests on a deck of the column.
-    internal void LightForCheck(Aiko.Core.Office.DeckId deck) => _view?.Light(deck);
+    internal void LightForCheck(Aiko.Core.Office.DeckId? deck) => _view?.Light(deck);
 
     /// A new deck in an environment, the others to choose from: the «+» at its name in the column.
     public void NewDeck(OfficeStore store) => _layer.Open(new OfficeNewDeckPanel([store, .. Stores.Where(other => other != store)]));

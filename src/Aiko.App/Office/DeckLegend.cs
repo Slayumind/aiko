@@ -128,7 +128,15 @@ sealed class DeckLegend
         };
         Hover.On(back);
         back.MouseEnter += (_, _) => Light(id);
-        back.MouseLeave += (_, _) => Light(null);
+        // From one deck to the next the light moves straight on: the leave waits for the enter of
+        // the next row, so the screen does not fade back and out again between two rows.
+        back.MouseLeave += (_, _) => back.Dispatcher.BeginInvoke(() =>
+        {
+            if (_lit == id)
+            {
+                Light(null);
+            }
+        }, System.Windows.Threading.DispatcherPriority.Input);
         back.MouseLeftButtonUp += (_, _) => Picked?.Invoke(id);
         return back;
     }
