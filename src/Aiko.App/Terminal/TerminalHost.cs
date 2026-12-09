@@ -104,11 +104,11 @@ sealed partial class TerminalHost
         _events.Changed += EventCame;
         _guard = new GuardAsks(_window.Dispatcher);
         _guard.Changed += () => Draw();
-        _panel.GuardAnswered += allow =>
+        _panel.GuardAnswered += reply =>
         {
             if (_model.Session(_sessions) is { } open)
             {
-                _guard.Answer(open.Id, allow);
+                _guard.Answer(open.Id, reply != GuardReply.Refuse, forSession: reply == GuardReply.Session);
             }
         };
         _window.SourceInitialized += (_, _) =>
@@ -680,6 +680,7 @@ sealed partial class TerminalHost
         _exited.Remove(id);
         Forget(id);
         _events.Forget(id);
+        _guard.Forget(id);
         _panel.Editor.Forget(id);
         RemovePictures(id);
         _sessions = _sessions.Close(id);

@@ -67,8 +67,9 @@ sealed partial class TerminalPanel
         SessionKeyAction.Cancel => new KeyAction(key.Pair, () => _finishRename?.Invoke(false)),
         SessionKeyAction.HoldClose => new KeyAction(key.Pair, () => _closeFill?.Press(), () => _closeFill?.Release()),
         SessionKeyAction.Keep => new KeyAction(key.Pair, () => DropQuestion(focusBack: true)),
-        SessionKeyAction.AllowOnce => new KeyAction(key.Pair, () => GuardAnswered?.Invoke(true)),
-        SessionKeyAction.Refuse => new KeyAction(key.Pair, () => GuardAnswered?.Invoke(false)),
+        SessionKeyAction.AllowOnce => new KeyAction(key.Pair, () => Answer(GuardReply.Once)),
+        SessionKeyAction.AllowSession => new KeyAction(key.Pair, () => Answer(GuardReply.Session)),
+        SessionKeyAction.Refuse => new KeyAction(key.Pair, () => Answer(GuardReply.Refuse)),
         SessionKeyAction.Later => new KeyAction(key.Pair, () => KeysBackAsked?.Invoke()),
         _ => new KeyAction(key.Pair, () => KeyAsked?.Invoke(key.Action)),
     };

@@ -7091,5 +7091,12 @@
       "change",
       "сменить"
     ]
+  ],
+  [
+    "KeysAllowSession",
+    [
+      "allow in this session",
+      "разрешить в этой сессии"
+    ]
   ]
 ]

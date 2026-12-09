@@ -28,8 +28,8 @@ sealed partial class TerminalPanel
     /// The question holds the keys: from the moment it comes until Y, N or Esc.
     private bool _guardHolds;
 
-    /// The owner answered the question of the open session: true lets the command run once.
-    public event Action<bool>? GuardAnswered;
+    /// The owner answered the question of the open session.
+    public event Action<GuardReply>? GuardAnswered;
 
     /// Whether the open session waits for an answer to the guard.
     private bool Guarding => _guardAsk is not null;
@@ -140,40 +140,51 @@ sealed partial class TerminalPanel
         _guardExpires.Text = GuardWords.Expires(ask, now);
     }
 
-    /// Y and N answer while the question holds the keys; Esc gives them back to the terminal. The
-    /// window calls it for every key with no Ctrl, Alt or Shift, before the terminal or a field
-    /// sees it (WindowKeys): a real terminal in focus never shows its keys to WPF.
-    public bool GuardKey(Key key)
+    /// Y, Ctrl+Y and N answer while the question holds the keys; Esc gives them back to the
+    /// terminal. The window calls it for every key without Alt or Shift, before the terminal or a
+    /// field sees it (WindowKeys): a real terminal in focus never shows its keys to WPF.
+    public bool GuardKey(Key key, bool control)
     {
-        if (!_guardHolds || !Guarding || _view?.Main != MainView.Terminal || _settingsHost.Content is not null || _officeHost.Content is not null)
+        if (!_guardHolds || !Guarding || _view?.Main != MainView.Terminal || _settingsHost.Content is not null || _officeHost.Content is not null
+            || InputKeys.NameOf(key, control ? ModifierKeys.Control : ModifierKeys.None) is not { } name)
         {
             return false;
         }
 
-        if (InputKeys.IsKey(key, InputAction.AllowOnce))
+        switch (Aiko.Core.Series.InputMap.ActionOf(name, [InputAction.AllowOnce, InputAction.AllowSession, InputAction.Refuse, InputAction.Back]))
         {
-            _guardHolds = false;
-            GuardAnswered?.Invoke(true);
-            return true;
+            case InputAction.AllowOnce:
+                Answer(GuardReply.Once);
+                return true;
+            case InputAction.AllowSession:
+                Answer(GuardReply.Session);
+                return true;
+            case InputAction.Refuse:
+                Answer(GuardReply.Refuse);
+                return true;
+            case InputAction.Back:
+                _guardHolds = false;
+                KeysBackAsked?.Invoke();
+                return true;
+            default:
+                return false;
         }
+    }
 
-        if (InputKeys.IsKey(key, InputAction.Refuse))
-        {
-            _guardHolds = false;
-            GuardAnswered?.Invoke(false);
-            return true;
-        }
-
-        if (InputKeys.IsKey(key, InputAction.Back))
-        {
-            _guardHolds = false;
-            KeysBackAsked?.Invoke();
-            return true;
-        }
-
-        return false;
+    private void Answer(GuardReply reply)
+    {
+        _guardHolds = false;
+        GuardAnswered?.Invoke(reply);
     }
 
     /// For the snapshot: the strip of a question, as the window shows it.
     internal void ShowGuardForSnapshot(GuardAsk ask, string where) => ShowGuard(ask, where);
+}
+
+/// The owner's answer to the guard: once, for the rest of the session (D-598), or no.
+enum GuardReply
+{
+    Once,
+    Session,
+    Refuse,
 }

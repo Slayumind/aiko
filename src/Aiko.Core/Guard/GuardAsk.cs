@@ -25,6 +25,9 @@ public sealed record GuardAsk(string Id, GuardKind Kind, string Command, string 
     /// The file of the answer of a session.
     public static string? AnswerFile(string? session) => Terminal.TerminalEvent.FileName(session) is { } file ? file[..^5] + ".answer.json" : null;
 
+    /// The file of the kinds the owner allowed for the whole session (D-598).
+    public static string? AllowFile(string? session) => Terminal.TerminalEvent.FileName(session) is { } file ? file[..^5] + ".allow.json" : null;
+
     public string ToJson() =>
         new JsonObject
         {
@@ -58,23 +61,59 @@ public sealed record GuardAsk(string Id, GuardKind Kind, string Command, string 
     internal static readonly JsonSerializerOptions Options = new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 }
 
-/// The owner's answer to one question, by its id: allow once or refuse.
-public sealed record GuardAnswer(string Id, bool Allow, long At)
+/// The owner's answer to one question, by its id: allow once, allow this kind for the session
+/// (D-598), or refuse.
+public sealed record GuardAnswer(string Id, bool Allow, long At, bool ForSession = false)
 {
     public string ToJson() =>
-        new JsonObject { ["id"] = Id, ["allow"] = Allow, ["at"] = At }.ToJsonString(GuardAsk.Options) + "\n";
+        new JsonObject { ["id"] = Id, ["allow"] = Allow, ["at"] = At, ["session"] = ForSession }.ToJsonString(GuardAsk.Options) + "\n";
 
     public static GuardAnswer? FromJson(string? json)
     {
         try
         {
             return json is not null && JsonNode.Parse(json) is JsonObject root && root["id"]?.GetValue<string>() is { Length: > 0 } id && root["allow"] is JsonValue allow
-                ? new GuardAnswer(id, allow.GetValue<bool>(), root["at"]?.GetValue<long>() ?? 0)
+                ? new GuardAnswer(id, allow.GetValue<bool>(), root["at"]?.GetValue<long>() ?? 0, root["session"]?.GetValue<bool>() == true)
                 : null;
         }
         catch (Exception e) when (e is JsonException or InvalidOperationException or FormatException)
         {
             return null;
+        }
+    }
+}
+
+/// The kinds of commands the owner allowed for one session (D-598): the window writes them when
+/// the owner answers Ctrl+Y, the hook lets a command of such a kind run without a question. The
+/// file lives as long as the session in the window: it goes when the session closes and when the
+/// window starts, so a new session asks again.
+public sealed record GuardAllowance(IReadOnlySet<GuardKind> Kinds)
+{
+    public static readonly GuardAllowance None = new(new HashSet<GuardKind>());
+
+    public bool Has(GuardKind kind) => Kinds.Contains(kind);
+
+    public GuardAllowance With(GuardKind kind) => new(new HashSet<GuardKind>(Kinds) { kind });
+
+    public string ToJson() =>
+        new JsonObject { ["kinds"] = new JsonArray([.. Kinds.Order().Select(kind => (JsonNode)kind.ToString())]) }.ToJsonString(GuardAsk.Options) + "\n";
+
+    /// Never throws: a broken or missing file allows nothing.
+    public static GuardAllowance FromJson(string? json)
+    {
+        try
+        {
+            if (json is null || JsonNode.Parse(json)?["kinds"] is not JsonArray kinds)
+            {
+                return None;
+            }
+
+            return new(kinds.Select(kind => Enum.TryParse<GuardKind>(kind?.GetValue<string>(), out var one) ? one : (GuardKind?)null)
+                .OfType<GuardKind>().ToHashSet());
+        }
+        catch (Exception e) when (e is JsonException or InvalidOperationException or FormatException)
+        {
+            return None;
         }
     }
 }
@@ -87,6 +126,9 @@ public enum GuardVerdict
 
     /// The owner allowed it once in Aiko.
     Allowed,
+
+    /// The owner allowed this kind of command for the whole session in Aiko (D-598).
+    AllowedForSession,
 
     /// The owner refused in Aiko.
     Refused,
@@ -134,6 +176,7 @@ public static class GuardHook
         (string Decision, string Reason)? said = verdict switch
         {
             GuardVerdict.Allowed => ("allow", $"The owner allowed this command once in Aiko: {command}"),
+            GuardVerdict.AllowedForSession => ("allow", $"The owner allowed this kind of command for this session in Aiko: {command}"),
             GuardVerdict.Refused => ("deny", $"The owner refused this command in Aiko: {command}. Do not run it in another way. Say what is left undone and go on without it."),
             GuardVerdict.Expired => ("deny", $"Nobody answered in Aiko within {(int)GuardAsk.Wait.TotalMinutes} minutes, so this command did not run: {command}. Do not run it in another way. Tell the owner it waits for his yes."),
             GuardVerdict.AskClaude => ("ask", $"Aiko: {Why(risk?.Kind)}. Allow it once only if you meant it."),
@@ -172,6 +215,10 @@ public static class GuardHook
     /// The verdict from the answer the window wrote, if any, for the question asked.
     public static GuardVerdict? Answered(GuardAsk ask, GuardAnswer? answer, long now) =>
         answer is not null && answer.Id == ask.Id
-            ? answer.Allow ? GuardVerdict.Allowed : GuardVerdict.Refused
+            ? !answer.Allow ? GuardVerdict.Refused : answer.ForSession ? GuardVerdict.AllowedForSession : GuardVerdict.Allowed
             : ask.Expired(now) ? GuardVerdict.Expired : null;
+
+    /// Before a question: a kind the owner allowed for this session runs without one (D-598).
+    public static GuardVerdict? Allowed(GuardRisk risk, GuardAllowance allowance) =>
+        allowance.Has(risk.Kind) ? GuardVerdict.AllowedForSession : null;
 }

@@ -218,6 +218,10 @@
       "key": "Y"
     },
     {
+      "action": "allowSession",
+      "key": "Ctrl+Y"
+    },
+    {
       "action": "refuse",
       "key": "N"
     }
