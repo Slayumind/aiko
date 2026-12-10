@@ -80,7 +80,7 @@ static class OfficeDocumentDoors
 
     private static string Copy(string folder)
     {
-        var copy = Path.Combine(Path.GetTempPath(), "aiko-snapshot-office");
+        var copy = CheckFolder.Fresh("snapshot-office");
         if (Directory.Exists(copy))
         {
             Directory.Delete(copy, recursive: true);

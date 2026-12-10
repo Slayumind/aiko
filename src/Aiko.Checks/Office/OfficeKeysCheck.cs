@@ -35,7 +35,7 @@ static class OfficeKeysCheck
             var copies = new List<string>();
             foreach (var (folder, at) in officeFolders.Select((folder, at) => (folder, at)))
             {
-                var copy = Path.Combine(Path.GetTempPath(), "aiko-keys-office-" + at);
+                var copy = CheckFolder.Fresh("keys-office-" + at);
                 if (Directory.Exists(copy))
                 {
                     Directory.Delete(copy, recursive: true);

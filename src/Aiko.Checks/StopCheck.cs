@@ -23,7 +23,7 @@ static class StopCheck
             report.Add($"{(ok ? "PASS" : "FAIL")} {what}{(detail.Length > 0 ? $" ({detail})" : "")}");
         }
 
-        var work = Path.Combine(Path.GetTempPath(), "aiko-stop-check");
+        var work = CheckFolder.Fresh("stop-check");
         Directory.CreateDirectory(work);
 
         const string environment = "Check";

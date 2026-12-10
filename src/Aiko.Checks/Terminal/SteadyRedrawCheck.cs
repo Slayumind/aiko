@@ -74,7 +74,7 @@ static class SteadyRedrawCheck
             // already open leave the screen as it is; a new card draws it.
             if (officeFolder is not null)
             {
-                var copy = Path.Combine(Path.GetTempPath(), "aiko-steady-office");
+                var copy = CheckFolder.Fresh("steady-office");
                 if (Directory.Exists(copy))
                 {
                     Directory.Delete(copy, recursive: true);
@@ -140,6 +140,41 @@ static class SteadyRedrawCheck
                     await Task.Delay(800);
                     var (layouts, drawings) = await Fades(scene, new DeckId(store.Environment.Name, store.Office.Decks[0].Code));
                     Check($"the light on {page} fades a veil only ({layouts} layouts, {drawings} bars drawn after the first light)", layouts == 0 && drawings == 0);
+                }
+
+                // Every screen of the Office at rest: the same file saved again makes nothing anew,
+                // and three seconds with no change lay nothing out. Only the Plan was checked once,
+                // so a screen that drew itself at rest would have gone unseen.
+                var firstDeck = store.Office.Decks[0].Code;
+                var release = store.Office.Releases.FirstOrDefault(r => r.Deck == firstDeck)?.Number;
+                var places = new List<OfficePlace>
+                {
+                    new(OfficePage.Plan),
+                    new(OfficePage.Dashboard),
+                    new(OfficePage.Deck, Deck: firstDeck, Environment: store.Environment.Name),
+                    new(OfficePage.Search),
+                };
+                if (release is { } number)
+                {
+                    places.Add(new(OfficePage.Release, Deck: firstDeck, Release: number, Environment: store.Environment.Name));
+                }
+
+                foreach (var place in places)
+                {
+                    scene.Go(place);
+                    await Task.Delay(800);
+                    before = Elements(scene);
+                    File.WriteAllText(path, File.ReadAllText(path));
+                    await Task.Delay(800);
+                    made = Elements(scene).Except(before, ReferenceEqualityComparer.Instance).ToList();
+                    Check($"{place.Page}: the Office saved with the same text draws nothing anew ({made.Count}: {Names(made)})", made.Count == 0);
+
+                    var layouts = 0;
+                    void Count(object? sender, EventArgs e) => layouts++;
+                    scene.LayoutUpdated += Count;
+                    await Task.Delay(3000);
+                    scene.LayoutUpdated -= Count;
+                    Check($"{place.Page}: three seconds at rest lay nothing out ({layouts})", layouts == 0);
                 }
 
                 office.Close();
