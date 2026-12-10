@@ -35,8 +35,7 @@ public class CaseParityTests
     /// The code of the tests, without this file and without comments: the list above named every
     /// folder of the Mac in quotes, so each counted as read on Windows, and a comment counted too.
     private static string Sources(string folder, string pattern) =>
-        string.Join("\n", Directory.EnumerateFiles(folder, pattern, SearchOption.AllDirectories)
-            .Where(path => !path.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj" or ".build"))
+        string.Join("\n", SourceGuard.Files(folder, pattern)
             .Where(path => Path.GetFileName(path) != nameof(CaseParityTests) + ".cs")
             .Select(path => System.Text.RegularExpressions.Regex.Replace(File.ReadAllText(path), @"^\s*//.*$", "", System.Text.RegularExpressions.RegexOptions.Multiline)));
 }

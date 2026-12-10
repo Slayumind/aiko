@@ -74,8 +74,7 @@ public class SeriesTests
     public void The_Office_takes_the_sign_of_a_card_only_from_OfWork()
     {
         var office = Path.Combine(SpecCases.Repository(), "src", "Aiko.Core", "Office");
-        var found = Directory.EnumerateFiles(office, "*.cs", SearchOption.AllDirectories)
-            .Where(path => !path.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
+        var found = SourceGuard.Files(office)
             .Where(path => System.Text.RegularExpressions.Regex.IsMatch(File.ReadAllText(path), @"StateSigns\.Of\(|StateSign\.(Blocked|Open)\b|\[\{\([\w.]+ \? ""x"" : "" ""\)\}\]"))
             .Select(Path.GetFileName);
         Assert.Empty(found);
@@ -88,8 +87,7 @@ public class SeriesTests
     public void The_window_takes_the_sign_of_a_session_only_from_the_table()
     {
         var app = Path.Combine(SpecCases.Repository(), "src", "Aiko.App");
-        var found = Directory.EnumerateFiles(app, "*.cs", SearchOption.AllDirectories)
-            .Where(path => !path.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
+        var found = SourceGuard.Files(app)
             .SelectMany(path => File.ReadLines(path).Select((line, at) => (Path.GetFileName(path), line.Trim(), at + 1)))
             .Where(entry => !entry.Item2.StartsWith("///", StringComparison.Ordinal))
             .Where(entry => System.Text.RegularExpressions.Regex.IsMatch(entry.Item2, "StateSign[.](AsksYou|YourTurn|Stopped|Working|Asleep)[^A-Za-z]"))

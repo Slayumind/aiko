@@ -9,8 +9,7 @@ public class DesignSystemTests
     private static readonly string App = Path.Combine(SpecCases.Repository(), "src", "Aiko.App");
 
     private static IEnumerable<string> Sources(params string[] patterns) =>
-        patterns.SelectMany(pattern => Directory.EnumerateFiles(App, pattern, SearchOption.AllDirectories))
-            .Where(path => !path.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"));
+        SourceGuard.Files(App, patterns);
 
     private static string Name(string path) => Path.GetRelativePath(App, path);
 
@@ -96,11 +95,14 @@ public class DesignSystemTests
     /// The tests find the repository in one place, SpecCases.Repository: five copies had their own
     /// rules for bin, obj and the marker they looked for.
     [Fact]
+    public void The_guards_walk_the_sources_in_one_place() =>
+        SourceGuard.NoneMatch(@"part is ""bin"" or ""obj""", SourceGuard.Files(SourceGuard.Folder("tests")), "SourceGuard.cs");
+
+    [Fact]
     public void The_tests_find_the_repository_in_one_place()
     {
         var tests = Path.Combine(SpecCases.Repository(), "tests");
-        var found = Directory.EnumerateFiles(tests, "*.cs", SearchOption.AllDirectories)
-            .Where(path => !path.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
+        var found = SourceGuard.Files(tests)
             .Where(path => Path.GetFileName(path) != "SpecCases.cs")
             .Where(path => File.ReadAllText(path).Contains("new DirectoryInfo(" + "AppContext.BaseDirectory)", StringComparison.Ordinal))
             .Select(Path.GetFileName)

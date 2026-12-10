@@ -22,8 +22,7 @@ public class CardOrderTests
     public void Cards_are_sorted_in_one_place()
     {
         var src = Path.Combine(SpecCases.Repository(), "src");
-        var found = Directory.EnumerateFiles(src, "*.cs", SearchOption.AllDirectories)
-            .Where(path => !path.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
+        var found = SourceGuard.Files(src)
             .Where(path => Path.GetFileName(path) != "CardOrder.cs")
             .Where(path => System.Text.RegularExpressions.Regex.IsMatch(File.ReadAllText(path), @"\.ThenBy\(c => c\.Order\)\s*\.ThenBy\(c => c\.Number\)"))
             .Select(Path.GetFileName)

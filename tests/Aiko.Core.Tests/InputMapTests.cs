@@ -166,8 +166,7 @@ public partial class InputMapTests
     public void No_file_of_the_core_writes_a_key_by_hand()
     {
         var core = Path.Combine(SpecCases.Repository(), "src", "Aiko.Core");
-        var found = Directory.EnumerateFiles(core, "*.cs", SearchOption.AllDirectories)
-            .Where(path => !path.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
+        var found = SourceGuard.Files(core)
             .Where(path => Path.GetFileName(path) != "InputMap.cs")
             .Where(path => HandKey().IsMatch(File.ReadAllText(path)))
             .Select(Path.GetFileName);
@@ -191,8 +190,7 @@ public partial class InputMapTests
             "DropDown.cs",
         ];
         var app = Path.Combine(SpecCases.Repository(), "src", "Aiko.App");
-        var found = Directory.EnumerateFiles(app, "*.cs", SearchOption.AllDirectories)
-            .Where(path => !path.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
+        var found = SourceGuard.Files(app)
             .Where(path => !translators.Contains(Path.GetFileName(path)))
             .SelectMany(path => File.ReadLines(path).Select((line, at) => (Path.GetFileName(path), line, at + 1)))
             .Where(entry => RawKey().IsMatch(entry.line))

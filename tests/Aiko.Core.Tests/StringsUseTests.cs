@@ -13,11 +13,9 @@ public class StringsUseTests
         var root = SpecCases.Repository();
         var keys = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "tools", "strings.json"))).RootElement
             .EnumerateArray().Select(entry => entry[0].GetString()!).ToList();
-        string Read(string folder, params string[] patterns) => string.Concat(patterns.SelectMany(pattern =>
-            Directory.EnumerateFiles(Path.Combine(root, folder), pattern, SearchOption.AllDirectories)
-                .Where(path => !path.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj" or ".build"))
-                .Where(path => Path.GetFileName(path) is not ("Strings.cs" or "Strings.swift"))
-                .Select(File.ReadAllText)));
+        string Read(string folder, params string[] patterns) => string.Concat(SourceGuard.Files(Path.Combine(root, folder), patterns)
+            .Where(path => Path.GetFileName(path) is not ("Strings.cs" or "Strings.swift"))
+            .Select(File.ReadAllText));
         var used = Read("src", "*.cs", "*.xaml") + Read("mac", "*.swift", "*.sh");
         var unused = keys.Where(key => !Regex.IsMatch(used, $@"\b({key}|{char.ToLowerInvariant(key[0])}{key[1..]})\b")).ToList();
         Assert.True(unused.Count == 0, string.Join(", ", unused));

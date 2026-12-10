@@ -26,8 +26,7 @@ public class FolderPathsTests
     public void Folders_are_compared_in_one_place()
     {
         var src = Path.Combine(SpecCases.Repository(), "src");
-        var found = Directory.EnumerateFiles(src, "*.cs", SearchOption.AllDirectories)
-            .Where(path => !path.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
+        var found = SourceGuard.Files(src)
             .Where(path => Path.GetFileName(path) != "FolderPaths.cs")
             .Where(path => System.Text.RegularExpressions.Regex.IsMatch(File.ReadAllText(path),
                 @"StartsWith\(\w+(\.\w+)? \+ (""/""|Path\.DirectorySeparatorChar)|TrimEndingDirectorySeparator\(\w+\), Path\.TrimEndingDirectorySeparator"))

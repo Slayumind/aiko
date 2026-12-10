@@ -8,8 +8,7 @@ public class AtomicWriteTests
     public void State_files_are_written_through_one_seam()
     {
         var src = Path.Combine(SpecCases.Repository(), "src");
-        var found = Directory.EnumerateFiles(src, "*.cs", SearchOption.AllDirectories)
-            .Where(path => !path.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj" or "Aiko.Checks"))
+        var found = SourceGuard.Files(src).Where(path => !path.Contains("Aiko.Checks", StringComparison.Ordinal))
             .Where(path => Path.GetFileName(path) != "AtomicFile.cs")
             .Where(path => System.Text.RegularExpressions.Regex.IsMatch(File.ReadAllText(path),
                 @"File\.Move\(\w+(\s*\+\s*""\.tmp"")?, \w+, overwrite: true\)\s*;\s*$(?<=(WriteAll(Text|Bytes)\([^\n]*\n[^\n]*))", System.Text.RegularExpressions.RegexOptions.Multiline))

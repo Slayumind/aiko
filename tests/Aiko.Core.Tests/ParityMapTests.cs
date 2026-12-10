@@ -46,8 +46,7 @@ public partial class ParityMapTests
 
     /// Source files under the given folders of the repository, without build output.
     private static IEnumerable<string> SourceFiles(params string[] folders) =>
-        folders.SelectMany(folder => Directory.EnumerateFiles(Path.Combine(Root, folder), "*", SearchOption.AllDirectories))
-            .Where(path => !path.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj" or ".build"));
+        folders.SelectMany(folder => SourceGuard.Files(Path.Combine(Root, folder), "*"));
 
     /// A file name the map can mention: "Notices.cs", "IslandView.swift", "Tokens.xaml", "App.xaml.cs",
     /// and a part of a class in a file of its own: "TerminalHost.Settings.cs", "TerminalHost+Settings.swift".

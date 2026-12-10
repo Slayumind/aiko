@@ -23,8 +23,7 @@ public class ProgressWordsTests
     public void The_window_counts_done_in_one_place()
     {
         var app = Path.Combine(SpecCases.Repository(), "src", "Aiko.App");
-        var found = Directory.EnumerateFiles(app, "*.cs", SearchOption.AllDirectories)
-            .Where(path => !path.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
+        var found = SourceGuard.Files(app)
             .Where(path => System.Text.RegularExpressions.Regex.IsMatch(File.ReadAllText(path), @"Strings\.(OfficeOf|OfficeTickedOf)\b"))
             .Select(Path.GetFileName)
             .ToList();

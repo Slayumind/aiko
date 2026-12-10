@@ -31,8 +31,7 @@ public partial class LanguageGuardTests
     }
 
     private static IEnumerable<string> TestSources() =>
-        Directory.EnumerateFiles(Path.Combine(SpecCases.Repository(), "tests"), "*.cs", SearchOption.AllDirectories)
-            .Where(path => !path.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"));
+        SourceGuard.Files(Path.Combine(SpecCases.Repository(), "tests"));
 
     [GeneratedRegex(@"Strings\.Language\s*=[^=>]")]
     private static partial Regex SetsLanguage();

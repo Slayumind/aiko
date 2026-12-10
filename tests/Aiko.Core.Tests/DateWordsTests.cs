@@ -25,8 +25,7 @@ public class DateWordsTests
     public void Dates_as_words_come_from_one_place()
     {
         var app = Path.Combine(SpecCases.Repository(), "src", "Aiko.App");
-        var found = Directory.EnumerateFiles(app, "*.cs", SearchOption.AllDirectories)
-            .Where(path => !path.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
+        var found = SourceGuard.Files(app)
             .Where(path => System.Text.RegularExpressions.Regex.IsMatch(File.ReadAllText(path), @"""d MMMM""|""MMMM d""|\.MonthNames\[|ToString\(""t"""))
             .Select(Path.GetFileName)
             .ToList();
