@@ -32,8 +32,11 @@ public class CaseParityTests
         Assert.True(stale.Count == 0, "Read on the Mac now or gone, take out of MacLater: " + string.Join(", ", stale));
     }
 
+    /// The code of the tests, without this file and without comments: the list above named every
+    /// folder of the Mac in quotes, so each counted as read on Windows, and a comment counted too.
     private static string Sources(string folder, string pattern) =>
         string.Join("\n", Directory.EnumerateFiles(folder, pattern, SearchOption.AllDirectories)
             .Where(path => !path.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj" or ".build"))
-            .Select(File.ReadAllText));
+            .Where(path => Path.GetFileName(path) != nameof(CaseParityTests) + ".cs")
+            .Select(path => System.Text.RegularExpressions.Regex.Replace(File.ReadAllText(path), @"^\s*//.*$", "", System.Text.RegularExpressions.RegexOptions.Multiline)));
 }

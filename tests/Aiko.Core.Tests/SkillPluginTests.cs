@@ -59,16 +59,7 @@ public class SkillPluginTests
 
     // ---- the plugin in the repository ----
 
-    private static string Repository()
-    {
-        var folder = new DirectoryInfo(AppContext.BaseDirectory);
-        while (folder is not null && !System.IO.File.Exists(Path.Combine(folder.FullName, "Aiko.slnx")))
-        {
-            folder = folder.Parent;
-        }
-
-        return folder?.FullName ?? throw new InvalidOperationException("the repository root was not found");
-    }
+    private static string Repository() => SpecCases.Repository();
 
     private static string PluginFolder() => Path.Combine(Repository(), SkillPlugin.FolderName, SkillCatalog.PluginName);
 

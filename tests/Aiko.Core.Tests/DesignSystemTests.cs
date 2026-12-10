@@ -6,18 +6,7 @@ namespace Aiko.Core.Tests;
 /// shared styles, so a change of the look is made in one place and nothing old stays behind.
 public class DesignSystemTests
 {
-    private static readonly string App = Path.Combine(FindRepository(), "src", "Aiko.App");
-
-    private static string FindRepository()
-    {
-        var folder = new DirectoryInfo(AppContext.BaseDirectory);
-        while (folder is not null && !Directory.Exists(Path.Combine(folder.FullName, "src", "Aiko.App")))
-        {
-            folder = folder.Parent;
-        }
-
-        return folder?.FullName ?? throw new DirectoryNotFoundException("src/Aiko.App");
-    }
+    private static readonly string App = Path.Combine(SpecCases.Repository(), "src", "Aiko.App");
 
     private static IEnumerable<string> Sources(params string[] patterns) =>
         patterns.SelectMany(pattern => Directory.EnumerateFiles(App, pattern, SearchOption.AllDirectories))
@@ -104,6 +93,20 @@ public class DesignSystemTests
     [Fact]
     public void Every_copy_goes_through_one_seam() =>
         NoneMatch(@"Clipboard\.SetText", Sources("*.cs"), Path.Combine("Theme", "Copying.cs"));
+    /// The tests find the repository in one place, SpecCases.Repository: five copies had their own
+    /// rules for bin, obj and the marker they looked for.
+    [Fact]
+    public void The_tests_find_the_repository_in_one_place()
+    {
+        var tests = Path.Combine(SpecCases.Repository(), "tests");
+        var found = Directory.EnumerateFiles(tests, "*.cs", SearchOption.AllDirectories)
+            .Where(path => !path.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
+            .Where(path => Path.GetFileName(path) != "SpecCases.cs")
+            .Where(path => File.ReadAllText(path).Contains("new DirectoryInfo(" + "AppContext.BaseDirectory)", StringComparison.Ordinal))
+            .Select(Path.GetFileName)
+            .ToList();
+        Assert.True(found.Count == 0, string.Join(", ", found));
+    }
     /// Three times of motion and no other (D-609): a press, a change of the screen, a hover. The
     /// rest of Motion are waits and rhythms. A time of an animation lives only in Motion: a change of
     /// the screen once took the time of the hover, and a drag, a panel and a mark had their own.
