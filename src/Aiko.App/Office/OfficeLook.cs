@@ -132,12 +132,12 @@ static class OfficeLook
     public static string When(DateTimeOffset at, DateTimeOffset now)
     {
         var local = at.ToLocalTime();
-        var time = local.ToString("t", Culture);
+        var time = DateWords.Time(local.DateTime);
         return Aiko.Core.Terminal.SessionRows.DayOf(at.ToUnixTimeSeconds(), now.ToUnixTimeSeconds(), (int)now.ToLocalTime().Offset.TotalMinutes) switch
         {
             Aiko.Core.Terminal.UsedDay.Today => string.Format(Culture, Strings.OfficeTodayAt, time),
             Aiko.Core.Terminal.UsedDay.Yesterday => string.Format(Culture, Strings.OfficeYesterday, time),
-            _ => local.ToString(Strings.Language == StringLanguage.Russian ? "d MMMM" : "MMMM d", Culture) + ", " + time,
+            _ => DateWords.DayMonth(local.DateTime) + ", " + time,
         };
     }
 
@@ -168,13 +168,5 @@ static class OfficeLook
 
     /// The name of a month of the roadmap ("2026-10") in the language of the window, as the
     /// release window shows it: "декабрь".
-    public static string MonthName(string month)
-    {
-        if (!DateOnly.TryParseExact(month + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
-        {
-            return month;
-        }
-
-        return Culture.DateTimeFormat.MonthNames[date.Month - 1];
-    }
+    public static string MonthName(string month) => DateWords.Month(month) ?? month;
 }

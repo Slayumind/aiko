@@ -406,11 +406,11 @@ sealed class OfficeCardPage : OfficeDocumentPage
         }
 
         var culture = OfficeLook.Culture;
-        var day = Strings.Language == StringLanguage.Russian ? "d MMMM" : "MMMM d";
         var week = OfficeDay.WeekStart(on);
+        string Day(DateOnly day) => DateWords.DayMonth(day.ToDateTime(TimeOnly.MinValue));
         return card.Repeat == CardRepeat.Daily
-            ? string.Format(culture, Strings.OfficeRepeatAgainDay, on.ToString(day, culture))
-            : string.Format(culture, Strings.OfficeRepeatAgainWeek, week.ToString(day, culture), week.AddDays(6).ToString(day, culture));
+            ? string.Format(culture, Strings.OfficeRepeatAgainDay, Day(on))
+            : string.Format(culture, Strings.OfficeRepeatAgainWeek, Day(week), Day(week.AddDays(6)));
     }
 
     /// The card goes to the archive and its window closes; the search brings it back (D-555).
@@ -506,8 +506,8 @@ sealed class OfficeCardPage : OfficeDocumentPage
         var local = at.ToLocalTime();
         var culture = OfficeLook.Culture;
         return local.Date == OfficeStore.Now.ToLocalTime().Date
-            ? string.Format(culture, Strings.OfficeDoneAt, local.ToString("t", culture))
-            : string.Format(culture, Strings.OfficeDoneOn, local.ToString(Strings.Language == StringLanguage.Russian ? "d MMMM" : "MMMM d", culture));
+            ? string.Format(culture, Strings.OfficeDoneAt, DateWords.Time(local.DateTime))
+            : string.Format(culture, Strings.OfficeDoneOn, DateWords.DayMonth(local.DateTime));
     }
 
     /// The field of a new comment in a thin frame. It shows on C and goes when it is sent or left

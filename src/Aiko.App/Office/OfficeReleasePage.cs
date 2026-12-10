@@ -274,7 +274,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
 
         _summary.Visibility = Visibility.Visible;
         var counts = new WrapPanel();
-        var from = summary.From.ToDateTime(TimeOnly.MinValue).ToString("d MMMM", OfficeLook.Culture);
+        var from = DateWords.DayMonth(summary.From.ToDateTime(TimeOnly.MinValue));
         counts.Children.Add(Count(summary.Cards.ToString(CultureInfo.CurrentCulture), DocumentKeys.ShipCards(summary.Cards)));
         counts.Children.Add(Count(summary.Days.ToString(CultureInfo.CurrentCulture), DocumentKeys.ShipDays(summary.Days, from)));
         counts.Children.Add(Count(string.Format(CultureInfo.InvariantCulture, Strings.OfficeOf, release.Criteria.Count(c => c.Done), release.Criteria.Count), Strings.OfficeShipCriteria));
@@ -704,7 +704,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
     /// «Выпущен 6 декабря», «Достигнута 6 декабря» for a goal.
     private string ShippedWords(DateTimeOffset at)
     {
-        var day = at.ToLocalTime().ToString(Strings.Language == StringLanguage.Russian ? "d MMMM" : "MMMM d", OfficeLook.Culture);
+        var day = DateWords.DayMonth(at.LocalDateTime);
         return string.Format(OfficeLook.Culture, Area ? Strings.OfficeReachedOn : Strings.OfficeShippedOn, day);
     }
 

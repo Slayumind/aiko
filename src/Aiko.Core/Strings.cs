@@ -949,7 +949,6 @@ public static class Strings
             ["DashShippedFew"] = ("{0} releases", "{0} выпуска"),
             ["DashShippedMany"] = ("{0} releases", "{0} выпусков"),
             ["DashDayFormat"] = ("ddd d", "ddd d"),
-            ["DashLongDateFormat"] = ("MMMM d", "d MMMM"),
             ["DashAgeHours"] = ("{0}h", "{0}ч"),
             ["DashAgeDays"] = ("{0}d", "{0}д"),
             ["DashDayClosed"] = ("{0}, {1} · closed {2}", "{0}, {1} · закрыто {2}"),
@@ -1000,7 +999,6 @@ public static class Strings
             ["SearchCommentsFew"] = ("{0} comments", "{0} комментария"),
             ["SearchCommentsMany"] = ("{0} comments", "{0} комментариев"),
             ["SearchRowDate"] = ("{1} {0}", "{0} {1}"),
-            ["SearchDayFormat"] = ("MMMM d", "d MMMM"),
             ["KeysPick"] = ("select", "выбрать"),
             ["SearchKeyGroup"] = ("group", "группа"),
             ["SearchKeyBack"] = ("back", "назад"),
@@ -3817,9 +3815,6 @@ public static class Strings
     /// ddd d
     public static string DashDayFormat => Get("DashDayFormat");
 
-    /// MMMM d
-    public static string DashLongDateFormat => Get("DashLongDateFormat");
-
     /// {0}h
     public static string DashAgeHours => Get("DashAgeHours");
 
@@ -3969,9 +3964,6 @@ public static class Strings
 
     /// {1} {0}
     public static string SearchRowDate => Get("SearchRowDate");
-
-    /// MMMM d
-    public static string SearchDayFormat => Get("SearchDayFormat");
 
     /// select
     public static string KeysPick => Get("KeysPick");

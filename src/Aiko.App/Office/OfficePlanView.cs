@@ -459,11 +459,7 @@ sealed class OfficePlanView : OfficeView
 
     /// The name of this month or of a month after it inside a line, as each language writes it:
     /// «декабрь», "December".
-    private static string MonthName(int ahead)
-    {
-        var name = OfficeLook.Culture.DateTimeFormat.MonthNames[OfficeStore.Today.AddMonths(ahead).Month - 1];
-        return Strings.Language == StringLanguage.Russian ? name.ToLower(OfficeLook.Culture) : name;
-    }
+    private static string MonthName(int ahead) => DateWords.Month(OfficeStore.Today.AddMonths(ahead).Month);
 
     /// The colour of a deck; the cards without a deck are Muted.
     private Brush Brush(string deck) => OfficeLook.DeckBrush(_look.Deck(deck)?.Color);

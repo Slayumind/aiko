@@ -6442,13 +6442,6 @@
     ]
   ],
   [
-    "DashLongDateFormat",
-    [
-      "MMMM d",
-      "d MMMM"
-    ]
-  ],
-  [
     "DashAgeHours",
     [
       "{0}h",
@@ -6796,13 +6789,6 @@
     [
       "{1} {0}",
       "{0} {1}"
-    ]
-  ],
-  [
-    "SearchDayFormat",
-    [
-      "MMMM d",
-      "d MMMM"
     ]
   ],
   [

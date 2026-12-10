@@ -956,7 +956,6 @@ public enum Strings {
         "DashShippedFew": ("{0} releases", "{0} выпуска"),
         "DashShippedMany": ("{0} releases", "{0} выпусков"),
         "DashDayFormat": ("ddd d", "ddd d"),
-        "DashLongDateFormat": ("MMMM d", "d MMMM"),
         "DashAgeHours": ("{0}h", "{0}ч"),
         "DashAgeDays": ("{0}d", "{0}д"),
         "DashDayClosed": ("{0}, {1} · closed {2}", "{0}, {1} · закрыто {2}"),
@@ -1007,7 +1006,6 @@ public enum Strings {
         "SearchCommentsFew": ("{0} comments", "{0} комментария"),
         "SearchCommentsMany": ("{0} comments", "{0} комментариев"),
         "SearchRowDate": ("{1} {0}", "{0} {1}"),
-        "SearchDayFormat": ("MMMM d", "d MMMM"),
         "KeysPick": ("select", "выбрать"),
         "SearchKeyGroup": ("group", "группа"),
         "SearchKeyBack": ("back", "назад"),
@@ -3821,9 +3819,6 @@ public enum Strings {
     /// ddd d
     public static var dashDayFormat: String { Strings.get("DashDayFormat") }
 
-    /// MMMM d
-    public static var dashLongDateFormat: String { Strings.get("DashLongDateFormat") }
-
     /// {0}h
     public static var dashAgeHours: String { Strings.get("DashAgeHours") }
 
@@ -3973,9 +3968,6 @@ public enum Strings {
 
     /// {1} {0}
     public static var searchRowDate: String { Strings.get("SearchRowDate") }
-
-    /// MMMM d
-    public static var searchDayFormat: String { Strings.get("SearchDayFormat") }
 
     /// select
     public static var keysPick: String { Strings.get("KeysPick") }

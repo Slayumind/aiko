@@ -160,16 +160,7 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
 
     /// The month of a release inside a line, as each language writes it: «декабрь», "December";
     /// «позже» for a release without a month.
-    public static string MonthWord(string? month)
-    {
-        if (month is null || !DateOnly.TryParseExact(month + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
-        {
-            return Strings.DeckLater;
-        }
-
-        var name = OfficeLook.Culture.DateTimeFormat.MonthNames[date.Month - 1];
-        return Strings.Language == StringLanguage.Russian ? name.ToLower(OfficeLook.Culture) : name;
-    }
+    public static string MonthWord(string? month) => DateWords.Month(month) ?? Strings.DeckLater;
 
     /// «13/28».
     public static string Ratio(PlanRow row) => string.Format(CultureInfo.InvariantCulture, "{0}/{1}", row.Ticked, row.Total);
