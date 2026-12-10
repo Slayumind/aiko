@@ -49,15 +49,14 @@ public static partial class OfficeRefs
         var path = Normal(folder);
         return office.Decks
             .SelectMany(deck => deck.Folders.Select(f => (Deck: deck, Folder: Normal(f))))
-            .Where(p => p.Folder.Length > 0 && (path.Equals(p.Folder, StringComparison.OrdinalIgnoreCase)
-                || path.StartsWith(p.Folder + "/", StringComparison.OrdinalIgnoreCase)))
+            .Where(p => p.Folder.Length > 0 && FolderPaths.Contains(p.Folder, path))
             .OrderByDescending(p => p.Folder.Length)
             .Select(p => p.Deck)
             .FirstOrDefault();
     }
 
     /// A folder written one way for comparing: forward slashes, no slash at the end.
-    internal static string Normal(string folder) => folder.Trim().Replace('\\', '/').TrimEnd('/');
+    internal static string Normal(string folder) => FolderPaths.Normal(folder);
 
     [GeneratedRegex(@"^(?:(?<deck>[A-Za-z][A-Za-z0-9]{1,5})-|#)?(?<number>\d{1,9})$")]
     private static partial Regex Pattern();
