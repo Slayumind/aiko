@@ -66,44 +66,44 @@
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="local:Motion.Press" Value="True" />
+    <Setter Property="local:Hover.Template" Value="True" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ToggleButton">
           <StackPanel Orientation="Horizontal" Background="Transparent">
+            <!-- Each value takes its colour from SwitchSide: the chosen keeps its own, the other is
+                 quiet and grows one step brighter under the mouse, with the one hover (D-540). -->
             <TextBlock x:Name="Off" FontFamily="{StaticResource Mono}" FontSize="{StaticResource TextBody}"
-                       FontWeight="Medium" Foreground="{StaticResource Ink}" Margin="0,3,8,3">
+                       FontWeight="Medium" Margin="0,3,8,3">
+              <TextBlock.Foreground>
+                <MultiBinding Converter="{x:Static local:Hover.OffSide}">
+                  <Binding Path="IsChecked" RelativeSource="{RelativeSource TemplatedParent}" />
+                  <Binding Path="(local:Hover.Light).Opacity" RelativeSource="{RelativeSource TemplatedParent}" />
+                </MultiBinding>
+              </TextBlock.Foreground>
               <Run x:Name="OffOpen" Text="[" /><Run Text="{x:Static core:Strings.SwitchOff}" /><Run x:Name="OffClose" Text="]" />
             </TextBlock>
             <TextBlock x:Name="On" FontFamily="{StaticResource Mono}" FontSize="{StaticResource TextBody}"
-                       Foreground="{StaticResource QuietText}" Margin="0,3,0,3">
+                       Margin="0,3,0,3">
+              <TextBlock.Foreground>
+                <MultiBinding Converter="{x:Static local:Hover.OnSide}">
+                  <Binding Path="IsChecked" RelativeSource="{RelativeSource TemplatedParent}" />
+                  <Binding Path="(local:Hover.Light).Opacity" RelativeSource="{RelativeSource TemplatedParent}" />
+                </MultiBinding>
+              </TextBlock.Foreground>
               <Run x:Name="OnOpen" Text="[" Foreground="Transparent" /><Run Text="{x:Static core:Strings.SwitchOn}" /><Run x:Name="OnClose" Text="]" Foreground="Transparent" />
             </TextBlock>
           </StackPanel>
           <ControlTemplate.Triggers>
             <Trigger Property="IsChecked" Value="True">
-              <Setter TargetName="On" Property="Foreground" Value="{StaticResource Positive}" />
               <Setter TargetName="On" Property="FontWeight" Value="Medium" />
               <Setter TargetName="OnOpen" Property="Foreground" Value="{StaticResource Positive}" />
               <Setter TargetName="OnClose" Property="Foreground" Value="{StaticResource Positive}" />
-              <Setter TargetName="Off" Property="Foreground" Value="{StaticResource QuietText}" />
               <Setter TargetName="Off" Property="FontWeight" Value="Normal" />
               <Setter TargetName="OffOpen" Property="Foreground" Value="Transparent" />
               <Setter TargetName="OffClose" Property="Foreground" Value="Transparent" />
             </Trigger>
-            <MultiTrigger>
-              <MultiTrigger.Conditions>
-                <Condition Property="IsMouseOver" Value="True" />
-                <Condition Property="IsChecked" Value="False" />
-              </MultiTrigger.Conditions>
-              <Setter TargetName="On" Property="Foreground" Value="{StaticResource Ink}" />
-            </MultiTrigger>
-            <MultiTrigger>
-              <MultiTrigger.Conditions>
-                <Condition Property="IsMouseOver" Value="True" />
-                <Condition Property="IsChecked" Value="True" />
-              </MultiTrigger.Conditions>
-              <Setter TargetName="Off" Property="Foreground" Value="{StaticResource Ink}" />
-            </MultiTrigger>
+
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>

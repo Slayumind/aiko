@@ -39,6 +39,15 @@ public class DesignSystemTests
         Assert.True(found.Count == 0, $"{pattern}: {string.Join(", ", found)}");
     }
 
+    /// Every hover goes through Hover (D-540): it fades over Motion.Hover and only brightens. A
+    /// trigger on IsMouseOver changed a switch at once, and a name was underlined under the mouse.
+    [Fact]
+    public void Every_hover_goes_through_the_one_light()
+    {
+        NoneMatch(@"Property=""IsMouseOver""\s+Value=""True""", Sources("*.xaml"));
+        NoneMatch(@"MouseEnter\s*\+=[^;]*TextDecorations", Sources("*.cs"));
+    }
+
     /// Three times of motion and no other (D-609): a press, a change of the screen, a hover. The
     /// rest of Motion are waits and rhythms. A time of an animation lives only in Motion: a change of
     /// the screen once took the time of the hover, and a drag, a panel and a mark had their own.

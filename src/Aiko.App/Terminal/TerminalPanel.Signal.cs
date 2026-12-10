@@ -69,8 +69,7 @@ sealed partial class TerminalPanel
         name.ToolTip = line.Release is not null
             ? string.Format(CultureInfo.CurrentCulture, Strings.OfficeOpenRelease, line.Name)
             : Strings.OfficeOpenCardTip;
-        name.MouseEnter += (_, _) => name.TextDecorations = TextDecorations.Underline;
-        name.MouseLeave += (_, _) => name.TextDecorations = null;
+
         name.MouseLeftButtonUp += (_, e) =>
         {
             e.Handled = true;
