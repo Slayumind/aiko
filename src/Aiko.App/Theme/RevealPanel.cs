@@ -57,7 +57,7 @@ sealed class RevealPanel : Decorator
             return;
         }
 
-        var animation = Motion.To(share, Motion.Expand, Motion.Standard);
+        var animation = Motion.To(share, Motion.Screen, Motion.Standard);
         animation.Completed += (_, _) =>
         {
             if (!IsOpen && Child is not null)
@@ -67,7 +67,7 @@ sealed class RevealPanel : Decorator
         };
 
         BeginAnimation(ShareProperty, animation, HandoffBehavior.SnapshotAndReplace);
-        Child?.BeginAnimation(OpacityProperty, Motion.To(share, Motion.Expand, Motion.Standard));
+        Child?.BeginAnimation(OpacityProperty, Motion.To(share, Motion.Screen, Motion.Standard));
     }
 
     protected override Size MeasureOverride(Size constraint)

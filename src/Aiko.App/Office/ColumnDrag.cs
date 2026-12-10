@@ -344,7 +344,7 @@ sealed class ColumnDrag
             return;
         }
 
-        shift.BeginAnimation(TranslateTransform.YProperty, Motion.To(y, Motion.Slide, Motion.Standard));
+        shift.BeginAnimation(TranslateTransform.YProperty, Motion.To(y, Motion.Screen, Motion.Standard));
     }
 
     /// The pale place stands in the gap: it glides inside a column and jumps to another one. With no
@@ -362,7 +362,7 @@ sealed class ColumnDrag
         Canvas.SetLeft(drag.Place, spot.X);
         if (glide && drag.Place.Visibility == Visibility.Visible && Motion.IsOn)
         {
-            drag.Place.BeginAnimation(Canvas.TopProperty, Motion.To(spot.Y, Motion.Slide, Motion.Standard));
+            drag.Place.BeginAnimation(Canvas.TopProperty, Motion.To(spot.Y, Motion.Screen, Motion.Standard));
         }
         else
         {
@@ -470,13 +470,13 @@ sealed class ColumnDrag
         }
 
         var ease = Motion.Glide;
-        var glide = new DoubleAnimation(spot.Y, Motion.Expand) { EasingFunction = ease };
+        var glide = new DoubleAnimation(spot.Y, Motion.Screen) { EasingFunction = ease };
         glide.Completed += (_, _) => Done();
-        drag.Copy.BeginAnimation(Canvas.LeftProperty, new DoubleAnimation(spot.X, Motion.Expand) { EasingFunction = ease });
+        drag.Copy.BeginAnimation(Canvas.LeftProperty, new DoubleAnimation(spot.X, Motion.Screen) { EasingFunction = ease });
         drag.Copy.BeginAnimation(Canvas.TopProperty, glide);
         if (drag.Copy.RenderTransform is RotateTransform tilt)
         {
-            tilt.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(0, Motion.Expand));
+            tilt.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(0, Motion.Screen));
         }
     }
 

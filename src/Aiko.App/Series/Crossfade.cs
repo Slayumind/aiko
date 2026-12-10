@@ -7,7 +7,7 @@ using System.Windows.Media.Imaging;
 namespace Aiko.App;
 
 /// A part of a screen that is drawn again changes softly: the old picture lies over the new one for
-/// a moment and fades with the hover of the window. A selection brightens its row and fades the
+/// a moment and fades over Motion.Screen, the time of every change of the screen (D-609). A selection brightens its row and fades the
 /// rest this way instead of jumping (D-566). The ghost takes no clicks.
 ///
 ///     var fade = new Crossfade(grid, column: 0);
@@ -75,7 +75,7 @@ sealed class Crossfade
         _ghost.Width = size.Width;
         _ghost.Height = size.Height;
         _ghost.Visibility = Visibility.Visible;
-        var fade = new DoubleAnimation(1, 0, Motion.Hover) { EasingFunction = Motion.Standard };
+        var fade = new DoubleAnimation(1, 0, Motion.Screen) { EasingFunction = Motion.Standard };
         fade.Completed += (_, _) =>
         {
             // A newer picture may have started its own fade meanwhile.

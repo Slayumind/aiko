@@ -511,6 +511,7 @@ sealed class OfficePlanView : OfficeView
             return;
         }
 
+        _split.FadeNext();
         _pick = PlanSelection.Rescale(_pick, Board);
         _scale = scale;
         Scene.PlanScale = scale;

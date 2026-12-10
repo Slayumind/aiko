@@ -454,6 +454,7 @@ sealed class OfficeDashboardView : OfficeView
             return;
         }
 
+        _split.FadeNext();
         _scale = scale;
         _back = 0;
         _pick = null;
@@ -469,6 +470,7 @@ sealed class OfficeDashboardView : OfficeView
             return;
         }
 
+        _split.FadeNext();
         _back = back;
         _pick = null;
         Draw();

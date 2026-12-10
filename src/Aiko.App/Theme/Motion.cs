@@ -12,25 +12,35 @@ namespace Aiko.App;
 /// show fewer animations, and for --snapshot, which would otherwise catch a window half faded in.
 static class Motion
 {
+    // Three times, and no other (D-609): a press, a change of the screen, a hover.
+
+    /// A small press-in on anything clickable.
     public static readonly Duration Press = new(TimeSpan.FromMilliseconds(90));
-    /// The one hover (D-540): words and icons grow brighter over this time, as the names of the
-    /// tabs in the title bar do when one is chosen.
+
+    /// A change of the screen, of a scale and of the layout: a page or a view that takes the place
+    /// of another, a panel or a list that opens, rows that make room, a menu that comes up, one
+    /// division after another in a moment of done.
+    public static readonly Duration Screen = new(TimeSpan.FromMilliseconds(180));
+
+    /// The one hover (D-540) and the choice of a row: words and icons grow brighter over this time,
+    /// and so does the violet of a limit.
     public static readonly Duration Hover = new(TimeSpan.FromMilliseconds(240));
-    public static readonly Duration Expand = new(TimeSpan.FromMilliseconds(180));
-    public static readonly Duration Settle = new(TimeSpan.FromMilliseconds(280));
+
+    // Waits and rhythms, not motions.
 
     /// A card that opens when the mouse rests on something waits as long as a tip, so it does not
     /// jump out while the mouse only passes by (D-541).
     public static readonly TimeSpan TipDelay = TimeSpan.FromMilliseconds(800);
 
-    /// A panel that opens by its height, as the panel "Tasks" above the field (D-342).
-    public static readonly Duration Unfold = new(TimeSpan.FromMilliseconds(400));
+    /// The beat of the dots while a terminal starts, and the delay from one dot to the next.
+    public static readonly Duration LoaderBeat = new(TimeSpan.FromMilliseconds(1200));
+    public static readonly TimeSpan LoaderDot = TimeSpan.FromMilliseconds(200);
 
-    /// The other rows make room for a row or a card that is dragged (office-dnd.ts).
-    public static readonly Duration Slide = new(TimeSpan.FromMilliseconds(250));
+    /// One frame of a hold that fills (D-589), about 60 a second.
+    public static readonly TimeSpan HoldFrame = TimeSpan.FromMilliseconds(16);
 
-    /// One division after another lights up in a moment of done or of a release shipped.
-    public static readonly TimeSpan Step = TimeSpan.FromMilliseconds(160);
+    /// What the island waits for after its own motion ends before it reads the mouse again.
+    public static readonly TimeSpan IslandSettle = TimeSpan.FromMilliseconds(60);
 
     /// The tilt of a dragged copy, the distance that starts a drag and the pale place it left: the
     /// same for the rows of sessions and the cards of the Office.
@@ -90,8 +100,8 @@ static class Motion
         // Pressed at once; the pointer leaving undoes the look and coming back restores it, as long
         // as the button is still held (react-aria usePress).
         element.PreviewMouseLeftButtonDown += (_, _) => ScaleTo(scale, PressedScale, Press, Standard);
-        element.PreviewMouseLeftButtonUp += (_, _) => ScaleTo(scale, 1, Settle, Spring);
-        element.MouseLeave += (_, _) => ScaleTo(scale, 1, Settle, Spring);
+        element.PreviewMouseLeftButtonUp += (_, _) => ScaleTo(scale, 1, Screen, Spring);
+        element.MouseLeave += (_, _) => ScaleTo(scale, 1, Screen, Spring);
         element.MouseEnter += (_, e) =>
         {
             if (e.LeftButton == System.Windows.Input.MouseButtonState.Pressed && element.IsMouseCaptureWithin)
@@ -144,17 +154,15 @@ static class Motion
         var shift = element.RenderTransform as TranslateTransform ?? new TranslateTransform();
         element.RenderTransform = shift;
 
-        element.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, Expand) { EasingFunction = Standard });
-        shift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(AppearShift, 0, Expand) { EasingFunction = Standard });
+        element.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, Screen) { EasingFunction = Standard });
+        shift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(AppearShift, 0, Screen) { EasingFunction = Standard });
     }
 
     // ---- Motion.PopIn: how every menu and list comes up (D-342) ----
 
-    /// A list or menu comes up from its anchor: 150 ms, from 0.95 of its size and 8 px away from
+    /// A list or menu comes up from its anchor over Screen, from 0.95 of its size and 8 px away from
     /// the anchor, fading in (shadcn, Radix; research of 2026-10-26). The element's own render
     /// transform is replaced.
-    public static readonly Duration Pop = new(TimeSpan.FromMilliseconds(150));
-
     public const double PopScale = 0.95;
     public const double PopShift = 8;
 
@@ -182,11 +190,11 @@ static class Motion
         var shift = new TranslateTransform(0, above ? PopShift : -PopShift);
         element.RenderTransform = new TransformGroup { Children = { scale, shift } };
 
-        var grow = new DoubleAnimation(PopScale, 1, Pop) { EasingFunction = Standard };
+        var grow = new DoubleAnimation(PopScale, 1, Screen) { EasingFunction = Standard };
         scale.BeginAnimation(ScaleTransform.ScaleXProperty, grow);
         scale.BeginAnimation(ScaleTransform.ScaleYProperty, grow);
-        shift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, Pop) { EasingFunction = Standard });
-        element.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, Pop) { EasingFunction = Standard });
+        shift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, Screen) { EasingFunction = Standard });
+        element.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, Screen) { EasingFunction = Standard });
     }
 
     private static T Freeze<T>(T freezable)
