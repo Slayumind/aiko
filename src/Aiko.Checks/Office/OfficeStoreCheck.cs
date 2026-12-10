@@ -25,7 +25,7 @@ static class OfficeStoreCheck
             report.Add($"{(ok ? "PASS" : "FAIL")} {what}{(detail.Length > 0 ? $" ({detail})" : "")}");
         }
 
-        var folder = Path.Combine(Path.GetTempPath(), "aiko-office-store-check-" + Guid.NewGuid().ToString("N"));
+        var folder = CheckFolder.Fresh("office-store-check");
         Directory.CreateDirectory(folder);
         try
         {
