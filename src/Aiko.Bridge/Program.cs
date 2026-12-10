@@ -99,7 +99,7 @@ static int GuardCommand(string input)
 
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         var folder = call.Folder.Length > 0 ? call.Folder : Environment.CurrentDirectory;
-        if (Aiko.Core.Guard.CommandGuard.Check(call.Command, folder, home, Path.GetTempPath()) is not { } risk)
+        if (Aiko.Core.Guard.CommandGuard.Check(call.Command, call.Shell, folder, home, Path.GetTempPath()) is not { } risk)
         {
             return 0;
         }

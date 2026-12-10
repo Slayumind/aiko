@@ -17,6 +17,7 @@ public class CommandGuardCaseTests
         var row = Cases.GetProperty("cases").EnumerateArray().First(c => c.GetProperty("name").GetString() == name);
         var risk = CommandGuard.Check(
             row.GetProperty("command").GetString(),
+            row.TryGetProperty("shell", out var shell) && shell.GetString() == "powershell" ? GuardShell.PowerShell : GuardShell.Bash,
             Cases.GetProperty("folder").GetString()!,
             Cases.GetProperty("home").GetString()!,
             Cases.GetProperty("temp").GetString()!);
@@ -27,15 +28,15 @@ public class CommandGuardCaseTests
     [Fact]
     public void The_risk_names_the_part_that_cannot_be_undone()
     {
-        var risk = CommandGuard.Check("dotnet test && git push origin main", "C:/work/app", "C:/Users/me", "C:/Temp");
+        var risk = CommandGuard.Check("dotnet test && git push origin main", GuardShell.Bash, "C:/work/app", "C:/Users/me", "C:/Temp");
         Assert.Equal("git push origin main", risk!.Command);
     }
 
     [Fact]
     public void Only_a_call_of_Bash_or_PowerShell_is_read()
     {
-        Assert.Equal(("git push", "C:/work"), GuardHook.Read("""{"tool_name":"Bash","tool_input":{"command":"git push"},"cwd":"C:/work"}"""));
-        Assert.Equal(("rm x", ""), GuardHook.Read("""{"tool_name":"PowerShell","tool_input":{"command":"rm x"}}"""));
+        Assert.Equal(("git push", "C:/work", GuardShell.Bash), GuardHook.Read("""{"tool_name":"Bash","tool_input":{"command":"git push"},"cwd":"C:/work"}"""));
+        Assert.Equal(("rm x", "", GuardShell.PowerShell), GuardHook.Read("""{"tool_name":"PowerShell","tool_input":{"command":"rm x"}}"""));
         Assert.Null(GuardHook.Read("""{"tool_name":"Edit","tool_input":{"file_path":"a"}}"""));
         Assert.Null(GuardHook.Read("not json"));
     }

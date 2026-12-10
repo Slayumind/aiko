@@ -169,18 +169,29 @@ public static class GuardHook
     /// The tools whose command the hook reads.
     public const string Matcher = "Bash|PowerShell";
 
-    /// The tool name, the command and the folder of the hook input; null for input that is not a
-    /// call of Bash or PowerShell.
-    public static (string Command, string Folder)? Read(string? input)
+    /// The command, its folder and the shell of the tool from the hook input; null for input that
+    /// is not a call of Bash or PowerShell.
+    public static (string Command, string Folder, GuardShell Shell)? Read(string? input)
     {
         try
         {
-            if (input is null || JsonNode.Parse(input) is not JsonObject root || root["tool_name"]?.GetValue<string>() is not ("Bash" or "PowerShell"))
+            if (input is null || JsonNode.Parse(input) is not JsonObject root)
             {
                 return null;
             }
 
-            return (root["tool_input"]?["command"]?.GetValue<string>() ?? "", root["cwd"]?.GetValue<string>() ?? "");
+            GuardShell? shell = root["tool_name"]?.GetValue<string>() switch
+            {
+                "Bash" => GuardShell.Bash,
+                "PowerShell" => GuardShell.PowerShell,
+                _ => null,
+            };
+            if (shell is null)
+            {
+                return null;
+            }
+
+            return (root["tool_input"]?["command"]?.GetValue<string>() ?? "", root["cwd"]?.GetValue<string>() ?? "", shell.Value);
         }
         catch (Exception e) when (e is JsonException or InvalidOperationException or FormatException)
         {
