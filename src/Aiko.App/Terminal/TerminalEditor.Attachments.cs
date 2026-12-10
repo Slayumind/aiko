@@ -159,15 +159,5 @@ sealed partial class TerminalEditor
         _pictures.Visibility = _draft.Pictures.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private static void CopyText(string text)
-    {
-        try
-        {
-            Clipboard.SetText(text);
-        }
-        catch (System.Runtime.InteropServices.COMException)
-        {
-            // Another program holds the clipboard; the person copies again.
-        }
-    }
+    private static void CopyText(string text) => Copying.Text(text);
 }

@@ -351,17 +351,12 @@ sealed class ShellBlocksView : FrameworkElement
             output = block.LineCount > 0 ? _screen.Text(block.FirstLine, 0, block.EndLine - 1, int.MaxValue) : "";
         }
 
-        try
+        if (Copying.Text(output.Length > 0 ? output : block.Command))
         {
-            Clipboard.SetText(output.Length > 0 ? output : block.Command);
             _copied = block.StartedAt;
             _copiedTimer.Stop();
             _copiedTimer.Start();
             InvalidateVisual();
-        }
-        catch (COMException)
-        {
-            // Another program holds the clipboard; the next click tries again.
         }
     }
 

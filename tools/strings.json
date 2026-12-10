@@ -909,6 +909,13 @@
     ]
   ],
   [
+    "CopyFailed",
+    [
+      "Could not copy: another program holds the clipboard. Try again.",
+      "Не вышло скопировать: буфер занят другой программой. Попробуй ещё раз."
+    ]
+  ],
+  [
     "Later",
     [
       "Later",
@@ -3947,6 +3954,13 @@
     [
       "Draft notes copied",
       "Черновик заметок скопирован"
+    ]
+  ],
+  [
+    "OfficeNotesEmpty",
+    [
+      "Nothing to copy yet: no card of this release says what changed.",
+      "Копировать пока нечего: ни одна карточка релиза не сказала, что изменилось."
     ]
   ],
   [

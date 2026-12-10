@@ -213,19 +213,14 @@ sealed class OfficeReleasePage : OfficeDocumentPage
         var draft = ReleaseFeed.Draft(release.Name, ReleaseFeed.Lines(Store.Office, release.Number, OfficeStore.Now.ToLocalTime().Offset));
         if (draft.Length == 0)
         {
+            // C answers always (D-609): with nothing to copy it says why.
+            _notice = Strings.OfficeNotesEmpty;
+            Refresh();
             return;
         }
 
-        try
-        {
-            Clipboard.SetText(draft);
-            _notice = Strings.OfficeNotesCopied;
-            Refresh();
-        }
-        catch (Exception copyFailed)
-        {
-            Log.Write($"could not copy the notes of a release: {copyFailed.GetType().Name}");
-        }
+        _notice = Copying.Text(draft) ? Strings.OfficeNotesCopied : Strings.CopyFailed;
+        Refresh();
     }
 
     /// «Лента релиза 3» and a line per done card: its day, its title in ink and what it changed.

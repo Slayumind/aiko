@@ -169,6 +169,7 @@ public enum Strings {
         "StateIsland": ("island", "остров"),
         "StateMenuBar": ("menu bar", "строка меню"),
         "Copied": ("Copied", "Скопировано"),
+        "CopyFailed": ("Could not copy: another program holds the clipboard. Try again.", "Не вышло скопировать: буфер занят другой программой. Попробуй ещё раз."),
         "Later": ("Later", "Позже"),
         "InstallFound": ("Claude Code is already on this computer.", "Claude Code уже есть на этом компьютере."),
         "InstallLeadSessions": ("Claude Code is not on this computer yet. The sessions in Aiko are Claude Code, so it comes first.", "Claude Code на этом компьютере пока нет. Сессии в Aiko — это он, поэтому начнём с него."),
@@ -600,6 +601,7 @@ public enum Strings {
         "OfficeCriterionNow": ("now you can: {0}", "можно теперь: {0}"),
         "OfficeFeedHead": ("Release feed", "Лента релиза"),
         "OfficeNotesCopied": ("Draft notes copied", "Черновик заметок скопирован"),
+        "OfficeNotesEmpty": ("Nothing to copy yet: no card of this release says what changed.", "Копировать пока нечего: ни одна карточка релиза не сказала, что изменилось."),
         "OfficeShipStripCaption": ("Ship", "Выпустить"),
         "OfficeShipStrip": ("Hold on: {0} ships.", "Держи: {0} выходит."),
         "OfficeReachStripCaption": ("Reach", "Достигнута"),
@@ -1472,6 +1474,9 @@ public enum Strings {
 
     /// Copied
     public static var copied: String { Strings.get("Copied") }
+
+    /// Could not copy: another program holds the clipboard. Try again.
+    public static var copyFailed: String { Strings.get("CopyFailed") }
 
     /// Later
     public static var later: String { Strings.get("Later") }
@@ -2765,6 +2770,9 @@ public enum Strings {
 
     /// Draft notes copied
     public static var officeNotesCopied: String { Strings.get("OfficeNotesCopied") }
+
+    /// Nothing to copy yet: no card of this release says what changed.
+    public static var officeNotesEmpty: String { Strings.get("OfficeNotesEmpty") }
 
     /// Ship
     public static var officeShipStripCaption: String { Strings.get("OfficeShipStripCaption") }
