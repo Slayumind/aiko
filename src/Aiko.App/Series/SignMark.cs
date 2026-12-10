@@ -44,6 +44,15 @@ static class SignMark
         return text;
     }
 
+    /// The sign before the title of a card or a release, «[x]» when it is done or shipped: the
+    /// same sign as in its row, in the size of the title and as wide as itself.
+    public static TextBlock Title(StateSign sign)
+    {
+        var text = Create(sign, "TextTitle");
+        text.Width = double.NaN;
+        return text;
+    }
+
     /// The sign alone, as wide as itself, for a count.
     public static TextBlock Bare(StateSign sign, string size = "TextSmall")
     {

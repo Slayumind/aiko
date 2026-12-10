@@ -106,11 +106,26 @@ sealed partial class OfficeDeckView
         var selected = _pick is { Kind: DeckPickKind.Release } pick && pick.Number == row.Release.Number;
         var lit = _pick is null || selected;
         var words = new StackPanel();
-        var name = row.Shipped ? "[x] " + row.Release.Name : BracketChoice.Bracketed(row.Release.Name, selected);
+        var name = row.Shipped ? row.Release.Name : BracketChoice.Bracketed(row.Release.Name, selected);
         var title = Widgets.Text(name, "TextBody", selected ? "Ink" : "Muted", FontWeights.Normal);
         title.TextTrimming = TextTrimming.CharacterEllipsis;
         title.ToolTip = row.Release.Name;
-        words.Children.Add(title);
+        if (row.Shipped)
+        {
+            // A shipped release has the sign of done, as its card rows do.
+            var head = new DockPanel();
+            var sign = SignMark.Create(Aiko.Core.Series.StateSign.Done, "TextBody");
+            sign.Width = double.NaN;
+            sign.Margin = new Thickness(0, 0, 8, 0);
+            DockPanel.SetDock(sign, Dock.Left);
+            head.Children.Add(sign);
+            head.Children.Add(title);
+            words.Children.Add(head);
+        }
+        else
+        {
+            words.Children.Add(title);
+        }
         var line = row.Shipped
             ? string.Format(CultureInfo.CurrentCulture, Strings.DeckReleaseShipped, row.ShippedOn is { } day ? DashLook.LongDate(day) : "")
             : string.Format(CultureInfo.CurrentCulture, Strings.DeckReleaseLine, row.Ticked, row.Criteria, row.CardsDone, row.Cards);

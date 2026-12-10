@@ -24,7 +24,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
     private readonly int? _number;
     private readonly bool _deckGiven;
 
-    private readonly TextBlock _shippedMark = Text("[x]", "TextTitle", "Positive", FontWeights.Normal);
+    private readonly TextBlock _shippedMark = SignMark.Title(Aiko.Core.Series.StateSign.Done);
     private readonly TextBox _title = OfficeFields.Bare("TextTitle", "Ink", FontWeights.Medium);
     private readonly Border _shippedLine = new() { Margin = new Thickness(0, 10, 0, 8) };
 

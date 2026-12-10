@@ -19,7 +19,7 @@ sealed class OfficeCardPage : OfficeDocumentPage
 {
     private readonly int _number;
 
-    private readonly TextBlock _doneMark = Text("[x]", "TextTitle", "Positive", FontWeights.Normal);
+    private readonly TextBlock _doneMark = SignMark.Title(Aiko.Core.Series.StateSign.Done);
     private readonly TextBox _title = OfficeFields.Bare("TextTitle", "Ink", FontWeights.Medium);
     private readonly Border _doneLine = new() { Margin = new Thickness(0, 10, 0, 8) };
     private readonly StackPanel _properties = new();

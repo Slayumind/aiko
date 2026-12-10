@@ -64,6 +64,20 @@ public class DesignSystemTests
     [Fact]
     public void Every_choice_among_words_draws_through_one_part() =>
         NoneMatch(@"Bracketed\([^;]*\?\s*""Ink""\s*:\s*""(Muted|QuietText)""", Sources("*.cs"), Path.Combine("Office", "OfficePlanView.cs"));
+    /// A state is a sign from the one table (StateSigns, SignMark), never «[x]» typed by hand or a
+    /// dot: the title of a done card, a shipped release and the account of an environment had their
+    /// own. «[x] » of a choice in a list (D-493) is a tick, not a state.
+    [Fact]
+    public void Every_state_is_a_sign_of_the_one_table()
+    {
+        NoneMatch(@"Text\(""\[x\]""|""\[x\] ""\s*\+", Sources("*.cs"));
+        NoneMatch(@"x:Name=""\w*(State|Signed)\w*""[^>]*<Ellipse|<Ellipse[^>]*x:Name=""\w*State", Sources("*.xaml"));
+    }
+    /// A folder is shown through PageLines.ShortPath, «~\…»: the bound folders of an environment
+    /// were written whole while the folder of its Office was short.
+    [Fact]
+    public void A_folder_is_shown_short() =>
+        NoneMatch(@"\bText\s*=\s*(folder|path|_folder)\b\s*[,;]", Sources("*.cs"));
     /// Three times of motion and no other (D-609): a press, a change of the screen, a hover. The
     /// rest of Motion are waits and rhythms. A time of an animation lives only in Motion: a change of
     /// the screen once took the time of the hover, and a drag, a panel and a mark had their own.
