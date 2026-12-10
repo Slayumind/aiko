@@ -39,7 +39,7 @@ sealed class SavedMark : StackPanel
         _timer.Tick += (_, _) =>
         {
             _timer.Stop();
-            BeginAnimation(OpacityProperty, Motion.To(0, Motion.Settle, Motion.Standard));
+            BeginAnimation(OpacityProperty, Motion.To(0, Motion.Screen, Motion.Standard));
         };
     }
 
@@ -49,7 +49,7 @@ sealed class SavedMark : StackPanel
         BeginAnimation(OpacityProperty, Motion.To(1, Motion.Hover, Motion.Standard));
         if (Motion.IsOn)
         {
-            var pop = new System.Windows.Media.Animation.DoubleAnimation(0.6, 1, Motion.Settle) { EasingFunction = Motion.Spring };
+            var pop = new System.Windows.Media.Animation.DoubleAnimation(0.6, 1, Motion.Screen) { EasingFunction = Motion.Spring };
             _tickScale.BeginAnimation(ScaleTransform.ScaleXProperty, pop);
             _tickScale.BeginAnimation(ScaleTransform.ScaleYProperty, pop);
         }

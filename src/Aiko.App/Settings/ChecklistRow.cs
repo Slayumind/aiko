@@ -89,7 +89,7 @@ sealed class ChecklistRow : UserControl
         set
         {
             _reveal.IsOpen = value;
-            _chevronTurn.BeginAnimation(RotateTransform.AngleProperty, Motion.To(value ? 180 : 0, Motion.Expand, Motion.Standard));
+            _chevronTurn.BeginAnimation(RotateTransform.AngleProperty, Motion.To(value ? 180 : 0, Motion.Screen, Motion.Standard));
         }
     }
 
@@ -106,7 +106,7 @@ sealed class ChecklistRow : UserControl
             // The tick lands with a small spring, only when it is earned while the window is open.
             if (!wasDone && value is ItemState.Done && IsLoaded && Motion.IsOn)
             {
-                var land = new DoubleAnimation(0.6, 1, Motion.Settle) { EasingFunction = Motion.Spring };
+                var land = new DoubleAnimation(0.6, 1, Motion.Screen) { EasingFunction = Motion.Spring };
                 _markScale.BeginAnimation(ScaleTransform.ScaleXProperty, land);
                 _markScale.BeginAnimation(ScaleTransform.ScaleYProperty, land);
             }

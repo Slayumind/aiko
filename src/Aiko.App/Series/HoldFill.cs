@@ -18,7 +18,7 @@ namespace Aiko.App;
 sealed class HoldFill : Border
 {
     private readonly ScaleTransform _grow = new(0, 1);
-    private readonly DispatcherTimer _frames = new(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(16) };
+    private readonly DispatcherTimer _frames = new(DispatcherPriority.Render) { Interval = Motion.HoldFrame };
 
     public HoldFill()
         : this(() => DateTimeOffset.Now)

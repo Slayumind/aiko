@@ -30,7 +30,7 @@ sealed class LimitTint
     /// The frame of the terminal.
     public SolidColorBrush Line { get; }
 
-    /// Moves the violet to a step over Motion.Unfold; with motion off it changes at once.
+    /// Moves the violet to a step over Motion.Hover; with motion off it changes at once.
     public void Set(LimitStep step)
     {
         if (step == _step)
@@ -44,7 +44,7 @@ sealed class LimitTint
             var to = Tokens.Colour(colour(step));
             if (Motion.IsOn)
             {
-                brush.BeginAnimation(SolidColorBrush.ColorProperty, Motion.To(to, Motion.Unfold));
+                brush.BeginAnimation(SolidColorBrush.ColorProperty, Motion.To(to, Motion.Hover));
             }
             else
             {

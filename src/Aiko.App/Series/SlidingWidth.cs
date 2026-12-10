@@ -31,7 +31,7 @@ sealed class SlidingWidth(FrameworkElement element)
             return;
         }
 
-        var animation = new DoubleAnimation(from, width, Motion.Settle) { EasingFunction = Motion.Standard };
+        var animation = new DoubleAnimation(from, width, Motion.Screen) { EasingFunction = Motion.Standard };
         animation.Completed += (_, _) =>
         {
             // A drag may have set another width meanwhile.

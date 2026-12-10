@@ -39,6 +39,43 @@ public class DesignSystemTests
         Assert.True(found.Count == 0, $"{pattern}: {string.Join(", ", found)}");
     }
 
+    /// Three times of motion and no other (D-609): a press, a change of the screen, a hover. The
+    /// rest of Motion are waits and rhythms. A time of an animation lives only in Motion: a change of
+    /// the screen once took the time of the hover, and a drag, a panel and a mark had their own.
+    [Fact]
+    public void Motion_has_three_times_and_none_lives_elsewhere()
+    {
+        var motion = Path.Combine("Theme", "Motion.cs");
+        var durations = Regex.Matches(File.ReadAllText(Path.Combine(App, motion)), @"static readonly Duration (\w+) = new\(TimeSpan\.FromMilliseconds\((\d+)\)\)")
+            .ToDictionary(m => m.Groups[1].Value, m => int.Parse(m.Groups[2].Value));
+        Assert.Equal(new Dictionary<string, int> { ["Press"] = 90, ["Screen"] = 180, ["Hover"] = 240, ["LoaderBeat"] = 1200 }, durations);
+
+        NoneMatch(@"new Duration\(|Duration\s*=\s*new|BeginTime\s*=\s*TimeSpan|new \w*Animation\w*\([^;]*TimeSpan\.", Sources("*.cs"), motion);
+        NoneMatch(@"Motion\.(Expand|Settle|Slide|Unfold|Step|Pop)\b", Sources("*.cs", "*.xaml"));
+    }
+
+    /// A choice of the owner on a screen of the Office (a row, a step, a scale, a roll of the
+    /// window, a group of the search) fades the screen into its new picture, never cuts (D-566):
+    /// the scale of the Plan and the roll of the dashboard once forgot it.
+    [Fact]
+    public void Every_choice_on_an_Office_screen_fades()
+    {
+        var missing = new List<string>();
+        foreach (var path in Sources("Office*View*.cs"))
+        {
+            var text = WithoutComments(File.ReadAllText(path));
+            foreach (Match method in Regex.Matches(text, @"void (Select|Step|Rescale|Roll|Narrow)\([^)]*\)\s*\{(?<body>.*?)\n    \}", RegexOptions.Singleline))
+            {
+                if (!method.Groups["body"].Value.Contains("FadeNext()", StringComparison.Ordinal))
+                {
+                    missing.Add($"{Name(path)}: {method.Groups[1].Value}");
+                }
+            }
+        }
+
+        Assert.True(missing.Count == 0, string.Join(", ", missing));
+    }
+
     /// A token with "brush": false has only its colour, "<name>Color". Asked as a brush by its bare
     /// name it is null, and the text drawn with it is not there: the percent at 50 % was empty.
     [Fact]

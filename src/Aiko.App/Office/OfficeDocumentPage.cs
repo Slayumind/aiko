@@ -239,7 +239,7 @@ abstract class OfficeDocumentPage : Grid
 
         var lit = 0;
         show(lit);
-        _moment = new DispatcherTimer(DispatcherPriority.Render) { Interval = Motion.Step };
+        _moment = new DispatcherTimer(DispatcherPriority.Render) { Interval = Motion.Screen.TimeSpan };
         _moment.Tick += (_, _) =>
         {
             show(++lit);

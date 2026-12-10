@@ -290,6 +290,7 @@ sealed class OfficeSearchView : OfficeView
 
     private void Narrow(SearchGroup? group)
     {
+        _split.FadeNext();
         _only = group;
         _pick = SearchMoves.Keep(SearchMoves.Shown(_found, _only), _pick);
         _strip = null;
@@ -326,6 +327,7 @@ sealed class OfficeSearchView : OfficeView
 
     protected override void Step(int by)
     {
+        _split.FadeNext();
         _pick = SearchMoves.Step(SearchMoves.Shown(_found, _only), _pick, by);
         _strip = null;
         Draw();

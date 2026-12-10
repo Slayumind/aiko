@@ -39,7 +39,7 @@ sealed class UnfoldPanel : Decorator
             return;
         }
 
-        BeginAnimation(ShareProperty, Motion.To(share, Motion.Expand, Motion.Standard), HandoffBehavior.SnapshotAndReplace);
+        BeginAnimation(ShareProperty, Motion.To(share, Motion.Screen, Motion.Standard), HandoffBehavior.SnapshotAndReplace);
     }
 
     private static void OnShareChanged(DependencyObject target, DependencyPropertyChangedEventArgs e)

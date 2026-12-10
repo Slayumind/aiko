@@ -171,7 +171,7 @@ sealed class DropDown : UserControl
         _popup.AllowsTransparency = true;
         _popup.StaysOpen = false;
         _popup.Child = _listFrame;
-        _popup.Closed += (_, _) => _chevronTurn.BeginAnimation(RotateTransform.AngleProperty, Motion.To(0, Motion.Expand, Motion.Standard));
+        _popup.Closed += (_, _) => _chevronTurn.BeginAnimation(RotateTransform.AngleProperty, Motion.To(0, Motion.Screen, Motion.Standard));
 
         var root = new Grid();
         root.Children.Add(_button);
@@ -219,7 +219,7 @@ sealed class DropDown : UserControl
 
         PopupZoom.Fit(_popup);
         Motion.OpenPopup(_popup, _listFrame, above: false);
-        _chevronTurn.BeginAnimation(RotateTransform.AngleProperty, Motion.To(180, Motion.Expand, Motion.Standard));
+        _chevronTurn.BeginAnimation(RotateTransform.AngleProperty, Motion.To(180, Motion.Screen, Motion.Standard));
     }
 
     private void Close() => _popup.IsOpen = false;

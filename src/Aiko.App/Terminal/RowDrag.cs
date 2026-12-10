@@ -202,11 +202,11 @@ sealed class RowDrag
             if (at != _from)
             {
                 var passed = _to > _from ? at > _from && at <= _to : at < _from && at >= _to;
-                SlideTo(_folder[at].Row, !passed ? 0 : _to > _from ? -moving : moving, Motion.Slide);
+                SlideTo(_folder[at].Row, !passed ? 0 : _to > _from ? -moving : moving, Motion.Screen);
             }
         }
 
-        SlideTo(_folder[_from].Row, PlaceShift(), Motion.Slide);
+        SlideTo(_folder[_from].Row, PlaceShift(), Motion.Screen);
     }
 
     private static void SlideTo(FrameworkElement row, double y, Duration time)
@@ -290,13 +290,13 @@ sealed class RowDrag
 
         // Where the pale place will stand once its slide ends: the new top of the row.
         var landing = (drop ? row.Top + PlaceShift() : row.Top) - Room;
-        var glide = new DoubleAnimation(landing, Motion.Expand) { EasingFunction = Motion.Glide };
+        var glide = new DoubleAnimation(landing, Motion.Screen) { EasingFunction = Motion.Glide };
         glide.Completed += (_, _) => Done();
         _layer.BeginAnimation(Popup.VerticalOffsetProperty, glide);
-        _layer.BeginAnimation(Popup.HorizontalOffsetProperty, new DoubleAnimation(-Room, Motion.Expand) { EasingFunction = Motion.Glide });
+        _layer.BeginAnimation(Popup.HorizontalOffsetProperty, new DoubleAnimation(-Room, Motion.Screen) { EasingFunction = Motion.Glide });
         if (copy.RenderTransform is RotateTransform tilt)
         {
-            tilt.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(0, Motion.Expand));
+            tilt.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(0, Motion.Screen));
         }
     }
 

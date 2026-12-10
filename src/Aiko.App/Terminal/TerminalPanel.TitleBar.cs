@@ -117,7 +117,7 @@ sealed partial class TerminalPanel
         if (_faceDrawn && Motion.IsOn)
         {
             picture.Opacity = 0;
-            var fade = Motion.To(1, Motion.Expand, Motion.Standard);
+            var fade = Motion.To(1, Motion.Screen, Motion.Standard);
             fade.Completed += (_, _) => old.ForEach(_face.Children.Remove);
             picture.BeginAnimation(OpacityProperty, fade);
         }
