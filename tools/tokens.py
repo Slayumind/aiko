@@ -96,9 +96,15 @@ def css_block(tokens):
             alpha, red, green, blue = argb(token["color"])
             value = f"#{red:02x}{green:02x}{blue:02x}" if alpha == 0xFF else f"rgba({red}, {green}, {blue}, {round(alpha / 255, 3)})"
         else:
-            value = f"{number(token['size'])}px" if token["name"] != "ShadowOpacity" else number(token["size"])
+            value = number(token["size"]) if unitless(token["name"]) else f"{number(token['size'])}px"
         lines.append(f"    --{name}: {value};")
     return lines
+
+
+def unitless(name):
+    """A share or an opacity has no unit in CSS: OffOpacity 0.45, LineShare 1.45. Every other size is
+    pixels."""
+    return name.endswith(("Opacity", "Share"))
 
 
 def html_escape(text):
