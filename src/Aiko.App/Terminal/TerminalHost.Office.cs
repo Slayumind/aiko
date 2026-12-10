@@ -11,7 +11,7 @@ sealed partial class TerminalHost
 {
     private OfficeScene? _officeScene;
 
-    /// The window has been shown once: the dashboard opens only the first time (D-549).
+    /// The window has been shown once: the Plan opens only the first time (D-549, D-607).
     private bool _shownOnce;
 
     public bool OfficeOpen => _officeScene is not null;
@@ -37,9 +37,9 @@ sealed partial class TerminalHost
     /// Whether some environment has an Office folder.
     private bool HasOffice => _settings.Environments.Any(environment => environment.OfficeFolder is not null);
 
-    /// A new window opens on the dashboard while no session runs (D-549); later shows keep what the
+    /// A new window opens on the Plan while no session runs (D-549, D-607); later shows keep what the
     /// window shows. A window opened for a screen of the Office or for the settings keeps that place.
-    private void OpenOnDashboardOnce()
+    private void OpenOnOfficeOnce()
     {
         if (_shownOnce)
         {
@@ -49,7 +49,7 @@ sealed partial class TerminalHost
         _shownOnce = true;
         var running = _terminals.Values.Count(terminal => terminal.IsRunning);
         var placeAsked = _officeScene is not null || SettingsOpen;
-        if (TerminalWindowModel.OpensOnDashboard(running, HasOffice, placeAsked) && NewOffice(new OfficePlace(OfficePage.Dashboard)) is { } scene)
+        if (TerminalWindowModel.OpensOnOffice(running, HasOffice, placeAsked) && NewOffice(new OfficePlace(OfficePage.Plan)) is { } scene)
         {
             _officeScene = scene;
             _panel.ShowOffice(scene);

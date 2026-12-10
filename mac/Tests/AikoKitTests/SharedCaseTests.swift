@@ -1078,10 +1078,10 @@ struct SharedCaseTests {
         }
 
         for row in cases["first"]?.arrayValue ?? [] {
-            let opens = TerminalWindowModel.opensOnDashboard(
+            let opens = TerminalWindowModel.opensOnOffice(
                 running: Int(row["running"]?.int64Value ?? -1), office: row["office"]?.boolValue ?? false,
                 placeAsked: row["asked"]?.boolValue ?? false)
-            #expect(opens == row["dashboard"]?.boolValue, "\(row.toJsonString(escaping: .relaxed))")
+            #expect(opens == row["plan"]?.boolValue, "\(row.toJsonString(escaping: .relaxed))")
         }
     }
 

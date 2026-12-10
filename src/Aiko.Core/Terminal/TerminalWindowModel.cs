@@ -43,10 +43,10 @@ public sealed record TerminalWindowModel(string Environment, string? SessionId)
         return new TerminalWindowModel(environment, sessions.ToOpen(environment)?.Id);
     }
 
-    /// A new window opens on the dashboard of the Office while no session runs (D-549): there is
-    /// no conversation to come back to. Without an Office it opens on the sessions. A window opened
+    /// A new window opens on the Plan of the Office while no session runs (D-549, D-607): there is
+    /// no conversation to come back to, and the plan of the day is what the owner opens it for. Without an Office it opens on the sessions. A window opened
     /// for a screen of the Office or for the settings shows what was asked for.
-    public static bool OpensOnDashboard(int running, bool office, bool placeAsked) => running == 0 && office && !placeAsked;
+    public static bool OpensOnOffice(int running, bool office, bool placeAsked) => running == 0 && office && !placeAsked;
 
     public MainView View(TerminalSessions sessions) =>
         Session(sessions) is not null ? MainView.Terminal : MainView.NoSessions;

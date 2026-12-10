@@ -39,6 +39,10 @@ public struct StartSection {
 /// The text of the Office at session start, in one place (D-547): a list of sections in order with
 /// one shared budget, the limit of a hook. Only sections with something to say are in the list.
 public enum OfficeStartText {
+    /// A session of Aiko's terminal that is not linked yet: the agent links it as soon as the work
+    /// is named, or the window never shows the release (D-607).
+    public static let link = "When the owner names a release or a card to work on, link this session to it with office_session_link at once, before the review: Aiko shows the release of a session only when it is linked."
+
     public static func write(_ office: OfficeData, _ start: OfficeStart) -> String {
         let work = OfficeWorkNow.of(office, start.session)
         var sections: [StartSection] = [
@@ -48,6 +52,8 @@ public enum OfficeStartText {
         ]
         if let work {
             sections.append(.fitting { room in OfficeWorkNow.fit(office, work, room) })
+        } else if start.session != nil {
+            sections.append(.fixed(link))
         }
 
         sections.append(.fixed(rules))

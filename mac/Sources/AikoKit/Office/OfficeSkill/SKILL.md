@@ -127,9 +127,10 @@ its own.
 
 ## 4. Working on a release
 
-1. Start with a review: the cards in work with their checklists and last comments, and the open
-   criteria (`office_release`). Offer two or three ways to go on, your recommendation first, and
-   wait for the owner's choice. Then link the session (`office_session_link`).
+1. Link the session to the release as soon as the owner names it (`office_session_link`), before
+   anything else. Then start with a review: the cards in work with their checklists and last
+   comments, and the open criteria (`office_release`). Offer two or three ways to go on, your
+   recommendation first, and wait for the owner's choice.
 2. Take the card the owner chose, or the next in order (`office_session_next`): in the order
    of the row, nearest first. "Take another one" takes another one.
 3. Tick a checklist line when its result is checked, not when the code is written. Mark the card
