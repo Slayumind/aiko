@@ -290,7 +290,7 @@ sealed partial class TerminalHost
 
     public void Show()
     {
-        OpenOnDashboardOnce();
+        OpenOnOfficeOnce();
         Draw(evenHidden: true);
         _window.Show();
         _window.Activate();

@@ -56,10 +56,10 @@ public struct TerminalWindowModel: Sendable, Equatable {
         return TerminalWindowModel(environment: environment, sessionId: sessions.toOpen(environment)?.id)
     }
 
-    /// A new window opens on the dashboard of the Office while no session runs (D-549): there is
-    /// no conversation to come back to. Without an Office it opens on the sessions. A window opened
+    /// A new window opens on the Plan of the Office while no session runs (D-549, D-607): there is
+    /// no conversation to come back to, and the plan of the day is what the owner opens it for. Without an Office it opens on the sessions. A window opened
     /// for a screen of the Office or for the settings shows what was asked for.
-    public static func opensOnDashboard(running: Int, office: Bool, placeAsked: Bool) -> Bool {
+    public static func opensOnOffice(running: Int, office: Bool, placeAsked: Bool) -> Bool {
         running == 0 && office && !placeAsked
     }
 

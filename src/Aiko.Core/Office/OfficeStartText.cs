@@ -45,6 +45,10 @@ public static class OfficeStartText
         {
             sections.Add(StartSection.Fitting(room => OfficeWorkNow.Fit(office, work, room)));
         }
+        else if (start.Session is not null)
+        {
+            sections.Add(StartSection.Fixed(Link));
+        }
 
         sections.Add(StartSection.Fixed(Rules));
         return Compose(sections, MemoryBridge.HookLimit);
@@ -52,6 +56,10 @@ public static class OfficeStartText
 
     /// The fixed sections take their place first; each fitting section then gets the room that is
     /// left, in order. Sections are joined by line ends, which count too.
+    /// A session of Aiko's terminal that is not linked yet: the agent links it as soon as the work
+    /// is named, or the window never shows the release (D-607).
+    public const string Link = "When the owner names a release or a card to work on, link this session to it with office_session_link at once, before the review: Aiko shows the release of a session only when it is linked.";
+
     public static string Compose(IReadOnlyList<StartSection> sections, int limit)
     {
         var room = limit - sections.Sum(s => s.Text?.Length ?? 0) - (sections.Count - 1);

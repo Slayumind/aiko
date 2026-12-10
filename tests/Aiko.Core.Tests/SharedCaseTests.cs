@@ -1109,8 +1109,8 @@ public class SharedCaseTests
         foreach (var row in cases.GetProperty("first").EnumerateArray())
         {
             var asked = row.TryGetProperty("asked", out var place) && place.GetBoolean();
-            var opens = TerminalWindowModel.OpensOnDashboard(row.GetProperty("running").GetInt32(), row.GetProperty("office").GetBoolean(), asked);
-            Assert.True(opens == row.GetProperty("dashboard").GetBoolean(), row.GetRawText());
+            var opens = TerminalWindowModel.OpensOnOffice(row.GetProperty("running").GetInt32(), row.GetProperty("office").GetBoolean(), asked);
+            Assert.True(opens == row.GetProperty("plan").GetBoolean(), row.GetRawText());
         }
     }
 
