@@ -32,6 +32,7 @@ sealed class KeysLine : DockPanel
     public static double ClosedOpacity => Tokens.Get<double>("OffOpacity");
 
     private readonly WholeRow _pairs = new() { VerticalAlignment = VerticalAlignment.Center };
+    private IReadOnlyList<KeyAction> _shown = [];
 
     public KeysLine()
     {
@@ -46,9 +47,12 @@ sealed class KeysLine : DockPanel
         Children.Add(new Border { Padding = new Thickness(gutter, 0, gutter, 0), Child = _pairs });
     }
 
-    /// The pairs as they are now: the line is drawn anew.
+    /// The pairs as they are now: the line is drawn anew. A key stands in it once: of two pairs
+    /// with one key the first is kept, so the line never offers a pair its key cannot reach.
     public void Show(IReadOnlyList<KeyAction> actions)
     {
+        actions = Once(actions);
+        _shown = actions;
         _pairs.Children.Clear();
         foreach (var action in actions)
         {
@@ -60,6 +64,31 @@ sealed class KeysLine : DockPanel
 
             _pairs.Children.Add(pair);
         }
+    }
+
+    /// A key went down on the screen of the line: the open pair with this key runs, the one the
+    /// person reads, so a key does what its pair says and nothing the line does not offer (D-609).
+    /// A held pair is left to the screen that holds it. True when a pair ran.
+    public bool Press(KeyEventArgs e)
+    {
+        var pressed = (InputKeys.Pressed(e), Keyboard.Modifiers);
+        foreach (var action in _shown)
+        {
+            if (action.Pair.Tone != KeyTone.Closed && !action.Pair.Holds && InputKeys.KeyOf(action.Pair.Key) == pressed)
+            {
+                action.Run();
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// The pairs with each key once, the first of each kept.
+    public static IReadOnlyList<KeyAction> Once(IEnumerable<KeyAction> actions)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        return [.. actions.Where(action => seen.Add(action.Pair.Key))];
     }
 
     /// One pair as a button with no frame: the key and the verb, in the tones of the pair.

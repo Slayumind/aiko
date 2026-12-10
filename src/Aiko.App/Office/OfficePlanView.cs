@@ -594,28 +594,8 @@ sealed class OfficePlanView : OfficeView
             return;
         }
 
-        switch (InputKeys.Of(e, Offered))
-        {
-            case InputAction.ToSession:
-                e.Handled = EnterSession();
-                break;
-            case InputAction.SwitchView:
-                Rescale(_scale == PlanScale.Day ? PlanScale.Month : PlanScale.Day);
-                e.Handled = true;
-                break;
-            case InputAction.NewRelease when _scale == PlanScale.Month:
-                NewRelease();
-                e.Handled = true;
-                break;
-            case InputAction.Open when PlanSelection.Opens(_pick) is not null:
-                OpenSelected();
-                e.Handled = true;
-                break;
-            case InputAction.Back when _pick is not null:
-                Select(null);
-                e.Handled = true;
-                break;
-        }
+        // Every other key is a pair of the line: what it offers runs, nothing else (D-609).
+        e.Handled = Keys.Press(e);
     }
 
     /// The selection of a door of the checks.

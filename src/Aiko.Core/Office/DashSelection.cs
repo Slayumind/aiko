@@ -72,17 +72,18 @@ public static class DashSelection
     public static PlanKey? Openable(DashPick? pick) => pick?.Kind == DashPickKind.Item ? pick.Item : null;
 
     /// The pairs of the keys line: V spend (D-595), Tab scale, ← back, → forward (closed while the
-    /// window ends today), Enter open, Esc clear the selection, Ctrl+Shift+K search. A selected card
-    /// or release puts Ctrl+Enter to session first.
-    public static IReadOnlyList<KeyPair> Keys(DashBoard board, bool? session = null) =>
+    /// window ends today), Enter open while a card or release is selected, Esc clear while anything
+    /// is, Ctrl+Shift+K search. A selected card or release puts Ctrl+Enter to session first. The
+    /// line says only what can be done now, as on the Plan and a deck (D-572, D-609).
+    public static IReadOnlyList<KeyPair> Keys(DashBoard board, DashPick? pick = null, bool? session = null) =>
     [
         .. KeyPairs.SessionFirst(session),
         new(InputMap.Key(InputAction.SpendView), Strings.KeysSpend),
         new(InputMap.Key(InputAction.SwitchView), Strings.PlanKeyScale),
         new(InputMap.Key(InputAction.Earlier), Strings.DashKeyBack),
         new(InputMap.Key(InputAction.Later), Strings.DashKeyForward, board.CanGoForward ? KeyTone.Normal : KeyTone.Closed),
-        new(InputMap.Key(InputAction.Open), Strings.PlanKeyOpen),
-        new(InputMap.Key(InputAction.Back), Strings.PlanKeyClear),
+        .. Openable(pick) is not null ? [new KeyPair(InputMap.Key(InputAction.Open), Strings.PlanKeyOpen)] : Array.Empty<KeyPair>(),
+        .. pick is not null ? [new KeyPair(InputMap.Key(InputAction.Back), Strings.PlanKeyClear)] : Array.Empty<KeyPair>(),
         KeyPairs.Search,
     ];
 

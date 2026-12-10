@@ -99,7 +99,7 @@ public partial class InputMapTests
             PlanSelection.Keys(PlanScale.Day, session is null ? null : PlanPick.OfCard(new PlanKey("Aiko", 1)), session: session),
             DeckSelection.DeckKeys(selected: session is not null, session: session),
             SearchMoves.Keys(session is null ? null : search, asking: false, session),
-            DashSelection.Keys(dash, session),
+            DashSelection.Keys(dash, session is null ? null : DashPick.OfItem(new PlanKey("Aiko", 1)), session),
         ];
 
         Assert.All(lines(false), line => Assert.Equal(KeyPairs.ToSession(false), line[0]));
@@ -109,6 +109,24 @@ public partial class InputMapTests
         Assert.NotEqual(KeyPairs.ToSession(false).Verb, KeyPairs.ToSession(true).Verb);
     }
 
+    /// The dashboard says only what can be done now (D-609): Enter while a card or a release is
+    /// selected, Esc while anything is. It offered both always, and neither did anything.
+    [Fact]
+    public void The_dashboard_offers_Enter_and_Esc_only_with_a_selection()
+    {
+        var dash = OfficeDashboard.Board([], DashScale.Week, 0, DateTimeOffset.UnixEpoch);
+        var keys = DashSelection.Keys(dash).Select(pair => pair.Key).ToList();
+        Assert.DoesNotContain(InputMap.Key(InputAction.Open), keys);
+        Assert.DoesNotContain(InputMap.Key(InputAction.Back), keys);
+
+        var item = DashSelection.Keys(dash, DashPick.OfItem(new PlanKey("Aiko", 1))).Select(pair => pair.Key).ToList();
+        Assert.Contains(InputMap.Key(InputAction.Open), item);
+        Assert.Contains(InputMap.Key(InputAction.Back), item);
+
+        var deck = DashSelection.Keys(dash, DashPick.OfDeck("AIKO")).Select(pair => pair.Key).ToList();
+        Assert.DoesNotContain(InputMap.Key(InputAction.Open), deck);
+        Assert.Contains(InputMap.Key(InputAction.Back), deck);
+    }
     /// The card and the release in the panel offer only the actions of their screens in the cases
     /// (D-585): no pair ticks a current item, and ↑↓ select the neighbour row of the screen.
     [Fact]
