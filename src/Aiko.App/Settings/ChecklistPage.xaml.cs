@@ -1138,7 +1138,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
     private FrameworkElement ChoiceLine(string name, string? facts, bool chosen, Action pick)
     {
         var lines = new StackPanel();
-        var head = Widgets.Text(BracketChoice.Bracketed(name, chosen), "TextSmall", chosen ? "Ink" : "Muted", FontWeights.Normal);
+        var head = BracketChoice.Option(name, chosen);
         lines.Children.Add(head);
         if (!string.IsNullOrEmpty(facts))
         {

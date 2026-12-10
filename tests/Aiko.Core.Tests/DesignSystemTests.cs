@@ -59,6 +59,11 @@ public class DesignSystemTests
     [Fact]
     public void Office_screens_stand_on_the_one_edge() =>
         NoneMatch(@"const double Edge\b|Thickness\(Edge,\s*18", Sources("*.cs"));
+    /// A word of a choice is drawn by BracketChoice.Option: chosen in brackets and ink, the others
+    /// muted. The filters of the search had quiet words of their own.
+    [Fact]
+    public void Every_choice_among_words_draws_through_one_part() =>
+        NoneMatch(@"Bracketed\([^;]*\?\s*""Ink""\s*:\s*""(Muted|QuietText)""", Sources("*.cs"), Path.Combine("Office", "OfficePlanView.cs"));
     /// Three times of motion and no other (D-609): a press, a change of the screen, a hover. The
     /// rest of Motion are waits and rhythms. A time of an animation lives only in Motion: a change of
     /// the screen once took the time of the hover, and a drag, a panel and a mark had their own.

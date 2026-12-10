@@ -231,7 +231,7 @@ sealed class OfficePlanView : OfficeView
         var words = PlanLook.Body(notice, "Muted");
         words.TextWrapping = TextWrapping.Wrap;
         var quote = OfficeParts.Quote(words);
-        quote.Margin = new Thickness(Edge, 18, Edge, 0);
+        quote.Margin = OfficeParts.Head with { Bottom = 0 };
         quote.MaxWidth = 760;
         quote.HorizontalAlignment = HorizontalAlignment.Left;
         return quote;

@@ -256,7 +256,7 @@ sealed partial class OfficeDeckView : OfficeView
     {
         var selected = _pick is { Kind: DeckPickKind.Release } pick && pick.Number == release.Number;
         var text = PlanLook.Body(" · ", "QuietText");
-        text.Inlines.Add(new System.Windows.Documents.Run(BracketChoice.Bracketed(release.Name, selected)) { Foreground = Tokens.Brush(selected ? "Ink" : "Muted") });
+        text.Inlines.Add(new System.Windows.Documents.Run(BracketChoice.Bracketed(release.Name, selected)) { Foreground = Tokens.Brush(BracketChoice.Tone(selected)) });
         text.Inlines.Add(new System.Windows.Documents.Run(" " + string.Format(CultureInfo.CurrentCulture, Strings.OfficeOf, release.Criteria.Count(c => c.Done), release.Criteria.Count)) { Foreground = Tokens.Brush("QuietText") });
         var holder = new Border { Background = Brushes.Transparent, Cursor = Cursors.Hand, Child = text };
         Hover.On(holder);
@@ -413,7 +413,7 @@ sealed partial class OfficeDeckView : OfficeView
             row.Children.Add(number);
         }
 
-        var words = PlanLook.Small(BracketChoice.Bracketed(name, selected), selected ? "Ink" : "Muted");
+        var words = PlanLook.Lined(BracketChoice.Option(name, selected));
         words.TextTrimming = TextTrimming.CharacterEllipsis;
         words.ToolTip = name;
         row.Children.Add(words);
