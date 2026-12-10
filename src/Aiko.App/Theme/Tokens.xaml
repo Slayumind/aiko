@@ -148,10 +148,6 @@
   <sys:Double x:Key="ActionRow">22</sys:Double>
   <sys:Double x:Key="ActionTitle">40</sys:Double>
 
-  <!-- How far from the top a question before a step for good stands: in the main window, and in a document window, which is shorter. -->
-  <sys:Double x:Key="QuestionTop">160</sys:Double>
-  <sys:Double x:Key="QuestionTopDocument">120</sys:Double>
-
   <!-- Only floating things get a shadow, and only this one: blur, offset down, opacity of black. -->
   <sys:Double x:Key="ShadowBlur">24</sys:Double>
   <sys:Double x:Key="ShadowOffset">8</sys:Double>

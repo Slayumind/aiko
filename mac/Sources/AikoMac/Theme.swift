@@ -203,9 +203,6 @@ enum Theme {
     static let actionBar: CGFloat = 38
     static let actionRow: CGFloat = 22
     static let actionTitle: CGFloat = 40
-    /// How far from the top a question before a step for good stands: in the main window, and in a document window, which is shorter.
-    static let questionTop: CGFloat = 160
-    static let questionTopDocument: CGFloat = 120
     /// Only floating things get a shadow, and only this one: blur, offset down, opacity of black.
     static let shadowBlur: CGFloat = 24
     static let shadowOffset: CGFloat = 8

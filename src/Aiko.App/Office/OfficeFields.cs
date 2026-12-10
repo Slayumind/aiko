@@ -97,45 +97,6 @@ static class OfficeFields
         chip.MouseLeftButtonUp += (_, _) => click();
     }
 
-    /// The question before something goes for good, in the look of the archive's question: a panel
-    /// over the page without a dark layer, the buttons in words (D-485). A click beside the panel
-    /// goes nowhere: the question waits for its answer or Esc. The layer is the page's own, and
-    /// the page empties it to close the question. It stands QuestionTop from the top of the main
-    /// window, or QuestionTopDocument in a document window, which is shorter.
-    public static void Ask(Grid layer, string title, string body, string yes, Action answered, Action cancel, bool document = true)
-    {
-        var words = Text(body, "TextBody", "Muted", FontWeights.Normal);
-        words.TextWrapping = TextWrapping.Wrap;
-        words.Margin = new Thickness(0, 10, 0, 0);
-
-        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 16, 0, 0) };
-        buttons.Children.Add(Flat(Strings.Cancel, cancel, ghost: false));
-        var confirm = Flat(yes, answered, ghost: false, danger: true);
-        confirm.Margin = new Thickness(8, 0, 0, 0);
-        buttons.Children.Add(confirm);
-
-        var content = new StackPanel();
-        content.Children.Add(Text(title, "TextBody", "Ink", FontWeights.Medium));
-        content.Children.Add(words);
-        content.Children.Add(buttons);
-
-        var panel = new FloatingPanel
-        {
-            Width = 420,
-            Padding = new Thickness(20, 18, 20, 16),
-            Margin = new Thickness(0, Tokens.Get<double>(document ? "QuestionTopDocument" : "QuestionTop"), 0, 0),
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Top,
-            Child = content,
-        };
-        layer.Children.Clear();
-        layer.Background = Brushes.Transparent;
-        layer.Children.Add(panel);
-        layer.Visibility = Visibility.Visible;
-        Motion.PopIn(panel, above: false);
-        buttons.Children[0].Focus();
-    }
-
     /// A field of one line that saves on Enter and when it loses the keyboard, and goes back to the
     /// saved text on Esc. An empty text is not saved.
     public static void SaveOnLeave(TextBox field, Func<string> saved, Action<string> save)
