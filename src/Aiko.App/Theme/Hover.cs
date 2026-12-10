@@ -139,8 +139,38 @@ internal static class Hover
 
     public static void SetTemplate(DependencyObject element, bool value) => element.SetValue(TemplateProperty, value);
 
-    private static readonly DependencyProperty LightProperty = DependencyProperty.RegisterAttached(
+    /// The light of a control with Hover.Template, for a template that binds to its level.
+    public static readonly DependencyProperty LightProperty = DependencyProperty.RegisterAttached(
         "Light", typeof(FrameworkElement), typeof(Hover));
+
+    public static FrameworkElement? GetLight(DependencyObject element) => (FrameworkElement?)element.GetValue(LightProperty);
+
+    public static void SetLight(DependencyObject element, FrameworkElement? value) => element.SetValue(LightProperty, value);
+
+    /// The two values of a switch, Off [On] (D-438): bound to IsChecked and to the level of the light.
+    public static IMultiValueConverter OffSide { get; } = new SwitchSide(on: false);
+
+    public static IMultiValueConverter OnSide { get; } = new SwitchSide(on: true);
+
+    /// The chosen value keeps its own colour, ink for Off and positive for On; the other is quiet
+    /// and one step brighter at the level of the light.
+    private sealed class SwitchSide(bool on) : IMultiValueConverter
+    {
+        public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
+        {
+            if ((values[0] is true) == on)
+            {
+                return Tokens.Brush(on ? "Positive" : "Ink");
+            }
+
+            var quiet = Tokens.Colour("QuietTextColor");
+            var level = values[1] is double lit ? lit : 0;
+            return new SolidColorBrush(Mix(quiet, Step(quiet) ?? quiet, level));
+        }
+
+        public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture) =>
+            throw new NotSupportedException();
+    }
 
     private static void OnTemplateChanged(DependencyObject target, DependencyPropertyChangedEventArgs e)
     {
