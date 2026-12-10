@@ -23,7 +23,7 @@ sealed partial class OfficeDeckView : OfficeView
 {
     /// The room between two columns, and the page edge of the stage, as on the Plan.
     private const double ColumnGap = 22;
-    private const double Edge = 24;
+    private static double Edge => OfficeParts.Gutter;
 
     /// The thin scroll bar with its room on both sides: it stands in the right edge of the stage,
     /// so the columns keep the widths of their heads.
@@ -221,7 +221,7 @@ sealed partial class OfficeDeckView : OfficeView
     /// (D-595). The release of this month selects it, as a click on its row does.
     private FrameworkElement Head()
     {
-        var head = new DockPanel { Margin = new Thickness(Edge, 18, Edge, 16) };
+        var head = new DockPanel { Margin = OfficeParts.Head };
         var scale = new BracketChoice([Strings.DeckScaleDay, Strings.DeckScaleMonth], (int)_scale) { Margin = new Thickness(14, 0, 0, 0) };
         scale.Picked += index => Rescale((DeckScale)index);
         DockPanel.SetDock(scale, Dock.Right);
@@ -256,7 +256,7 @@ sealed partial class OfficeDeckView : OfficeView
     {
         var selected = _pick is { Kind: DeckPickKind.Release } pick && pick.Number == release.Number;
         var text = PlanLook.Body(" · ", "QuietText");
-        text.Inlines.Add(new System.Windows.Documents.Run(BracketChoice.Bracketed(release.Name, selected)) { Foreground = Tokens.Brush(selected ? "Ink" : "Muted") });
+        text.Inlines.Add(new System.Windows.Documents.Run(BracketChoice.Bracketed(release.Name, selected)) { Foreground = Tokens.Brush(BracketChoice.Tone(selected)) });
         text.Inlines.Add(new System.Windows.Documents.Run(" " + string.Format(CultureInfo.CurrentCulture, Strings.OfficeOf, release.Criteria.Count(c => c.Done), release.Criteria.Count)) { Foreground = Tokens.Brush("QuietText") });
         var holder = new Border { Background = Brushes.Transparent, Cursor = Cursors.Hand, Child = text };
         Hover.On(holder);
@@ -413,7 +413,7 @@ sealed partial class OfficeDeckView : OfficeView
             row.Children.Add(number);
         }
 
-        var words = PlanLook.Small(BracketChoice.Bracketed(name, selected), selected ? "Ink" : "Muted");
+        var words = PlanLook.Lined(BracketChoice.Option(name, selected));
         words.TextTrimming = TextTrimming.CharacterEllipsis;
         words.ToolTip = name;
         row.Children.Add(words);

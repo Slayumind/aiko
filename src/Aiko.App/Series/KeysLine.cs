@@ -22,7 +22,7 @@ sealed record KeyAction(KeyPair Pair, Action Run, Action? Release = null);
 ///     DockPanel.SetDock(keys, Dock.Bottom);
 sealed class KeysLine : DockPanel
 {
-    public const double LineHeight = 28;
+    public const double BarHeight = 28;
 
     /// The room between two pairs, and between a key and its verb.
     public const double PairGap = 16;
@@ -35,7 +35,7 @@ sealed class KeysLine : DockPanel
 
     public KeysLine()
     {
-        Height = LineHeight;
+        Height = BarHeight;
         Background = Tokens.Brush("Background");
         ClipToBounds = true;
         LastChildFill = true;

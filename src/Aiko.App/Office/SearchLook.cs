@@ -63,7 +63,7 @@ sealed class SearchLook(PlanLook plan)
     public FrameworkElement Filter(string label, int count, bool chosen, Action click)
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, Background = Brushes.Transparent, Cursor = Cursors.Hand };
-        var name = PlanLook.Small(BracketChoice.Bracketed(label, chosen), chosen ? "Ink" : "QuietText");
+        var name = PlanLook.Lined(BracketChoice.Option(label, chosen));
         row.Children.Add(name);
         var number = PlanLook.Small(count.ToString(CultureInfo.CurrentCulture), "Muted");
         number.Margin = new Thickness(6, 0, 0, 0);

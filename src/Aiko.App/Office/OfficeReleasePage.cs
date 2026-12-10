@@ -24,20 +24,20 @@ sealed class OfficeReleasePage : OfficeDocumentPage
     private readonly int? _number;
     private readonly bool _deckGiven;
 
-    private readonly TextBlock _shippedMark = Text("[x]", "TextTitle", "Positive", FontWeights.Normal);
+    private readonly TextBlock _shippedMark = SignMark.Title(Aiko.Core.Series.StateSign.Done);
     private readonly TextBox _title = OfficeFields.Bare("TextTitle", "Ink", FontWeights.Medium);
     private readonly Border _shippedLine = new() { Margin = new Thickness(0, 10, 0, 8) };
 
     /// The summary of a shipped release: its counts, the bar of its cards and the word of Aiko (D-591).
     private readonly StackPanel _summary = new() { Margin = new Thickness(0, 4, 0, 6) };
-    private readonly FlatBar _cardsBar = new() { Height = 8, Margin = new Thickness(0, 12, 0, 0) };
+    private readonly FlatBar _cardsBar = new() { Height = FlatBar.Thick, Margin = new Thickness(0, 12, 0, 0) };
     /// The feed of a shipped release: what each card gave, the first done first (D-553).
     private readonly StackPanel _feed = new() { Margin = new Thickness(0, 16, 0, 0) };
     private readonly StackPanel _properties = new();
     private readonly Border _said = new() { Margin = new Thickness(0, 8, 0, 0) };
     private readonly TextBox _goal = OfficeFields.Bare("TextSmall", "Muted", FontWeights.Normal);
     private readonly Border _criteriaHead = new() { Margin = new Thickness(0, 16, 0, 0) };
-    private readonly FlatBar _bar = new() { Height = 8, Margin = new Thickness(0, 8, 0, 8) };
+    private readonly FlatBar _bar = new() { Height = FlatBar.Thick, Margin = new Thickness(0, 8, 0, 8) };
     private readonly StackPanel _criteria = new() { Margin = new Thickness(0, 4, 0, 0) };
     private readonly TextBox _newCriterion = OfficeFields.Bare("TextSmall", "Ink", FontWeights.Normal);
     private readonly FrameworkElement _newCriterionRow;
@@ -57,7 +57,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
     private bool? _wasShipped;
 
     /// The bar of the waves (D-592): a division for each, lit when it is live.
-    private readonly FlatBar _wavesBar = new() { Height = 6, Margin = new Thickness(0, 4, 0, 0) };
+    private readonly FlatBar _wavesBar = new() { Height = FlatBar.Thin, Margin = new Thickness(0, 4, 0, 0) };
 
     /// How many waves were live at the last refresh, so a wave that goes live while the page is
     /// open lights its division as a small moment; null before the first refresh.

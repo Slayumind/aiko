@@ -27,6 +27,11 @@ sealed class FlatBar : PixelElement
     /// scale, as every line of the window (D-506): two units came out three pixels at 150%.
     public const double EmptyLine = 2;
 
+    /// A bar of a page and a bar inside a row or a small part: the tokens BarThick and BarThin (D-609).
+    public static double Thick => Tokens.Get<double>("BarThick");
+
+    public static double Thin => Tokens.Get<double>("BarThin");
+
     /// How much of its colour a division shows at each step; the rest is the ground.
     private static readonly double[] StepShare = [0.30, 0.47, 0.65, 0.82, 1.0];
 
@@ -57,7 +62,7 @@ sealed class FlatBar : PixelElement
 
     public FlatBar()
     {
-        Height = 8;
+        Height = Thick;
         Background = Brushes.Transparent;
         MouseLeftButtonUp += (_, e) =>
         {

@@ -35,6 +35,10 @@ static class OfficeParts
     /// and the document windows start their text here.
     public static double Gutter => Tokens.Get<double>("PageGutter");
 
+    /// Where the head of a screen stands (its title line and its choices): on the edge of the page,
+    /// with the same air above and under it on every screen of the Office (D-609).
+    public static Thickness Head => new(Gutter, 18, Gutter, 16);
+
     /// The label of a section of a page (D-518): a quiet word in lower case, such as "checklist 3
     /// of 12" over the checklist. The style SectionLabel of the settings is the same.
     public static TextBlock SectionLabel(string text) => new() { Text = text, Style = StyleOf("SectionLabel"), Margin = new Thickness(0) };
@@ -90,7 +94,8 @@ static class OfficeParts
         var row = new Border
         {
             // A row without a mark stands under the words of the marked ones.
-            Padding = new Thickness(chosen is null ? 14 + MarkWidth() : 14, 4, 14, 4),
+            Height = FloatingList.RowHeight,
+            Padding = new Thickness(chosen is null ? FloatingList.Inset + MarkWidth() : FloatingList.Inset, 0, FloatingList.Inset, 0),
             Cursor = Cursors.Hand,
             Child = line,
             ToolTip = tip,
@@ -121,7 +126,7 @@ static class OfficeParts
             list.Children.Add(row);
         }
 
-        var panel = new FloatingPanel { MinWidth = 260, Padding = new Thickness(0, 6, 0, 6), Margin = new Thickness(0, 0, 12, 12), Child = list };
+        var panel = new FloatingPanel { MinWidth = 260, Margin = new Thickness(0, 0, 12, 12), Child = list };
         var popup = new Popup
         {
             PlacementTarget = under,

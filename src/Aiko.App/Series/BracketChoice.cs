@@ -62,9 +62,18 @@ sealed class BracketChoice : WrapPanel
     /// as the selected deck in a head line, «[Aiko]».
     public static string Bracketed(string word, bool chosen) => chosen ? "[" + word + "]" : word;
 
+    /// One word of a choice as a text: the chosen in brackets and ink, the others muted. Every
+    /// choice among words draws its words here; a quiet label that can be chosen, as a column head,
+    /// keeps the tone of a label.
+    public static TextBlock Option(string word, bool chosen, string size = "TextSmall") =>
+        Widgets.Text(Bracketed(word, chosen), size, Tone(chosen), FontWeights.Normal);
+
+    /// The tone of a word of a choice, for a word inside a longer text.
+    public static string Tone(bool chosen) => chosen ? "Ink" : "Muted";
+
     private FrameworkElement Word(int at, bool chosen)
     {
-        var text = Widgets.Text(Bracketed(Words[at], chosen), _size, chosen ? "Ink" : "Muted", FontWeights.Normal);
+        var text = Option(Words[at], chosen, _size);
         if (chosen && !_clears)
         {
             return text;

@@ -18,7 +18,7 @@ namespace Aiko.App;
 /// draws and listens.
 sealed class OfficeSearchView : OfficeView
 {
-    private const double Edge = 24;
+    private static double Edge => OfficeParts.Gutter;
 
     private readonly Grid _root = new() { Background = Tokens.Brush("Background") };
     private readonly StageSplit _split;
@@ -143,7 +143,7 @@ sealed class OfficeSearchView : OfficeView
         _pickedRow = null;
         var stage = new DockPanel { Background = Brushes.Transparent, LastChildFill = true };
         var head = _look.QueryLine(_query, _found, Scene.Stores.Count > 1);
-        head.Margin = new Thickness(Edge, 18, Edge, 16);
+        head.Margin = OfficeParts.Head;
         DockPanel.SetDock(head, Dock.Top);
         stage.Children.Add(head);
         if (_found.Groups.Count > 0)

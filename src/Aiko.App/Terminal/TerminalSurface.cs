@@ -401,8 +401,8 @@ sealed class TerminalSurface : Grid
     private static readonly TerminalTheme Theme = new()
     {
         DefaultBackground = Rgb(TerminalColors.Hex(TerminalColors.Ground)),
-        DefaultForeground = Rgb(0xFAFAFA),
-        DefaultSelectionBackground = Rgb(0x404040),
+        DefaultForeground = Rgb(TerminalColors.Text),
+        DefaultSelectionBackground = Rgb(TerminalColors.Selection),
         CursorStyle = CursorStyle.BlinkingBar,
         ColorTable = [.. TerminalColors.Ansi.Select(Rgb)],
     };

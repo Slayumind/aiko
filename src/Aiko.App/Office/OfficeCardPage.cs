@@ -19,14 +19,14 @@ sealed class OfficeCardPage : OfficeDocumentPage
 {
     private readonly int _number;
 
-    private readonly TextBlock _doneMark = Text("[x]", "TextTitle", "Positive", FontWeights.Normal);
+    private readonly TextBlock _doneMark = SignMark.Title(Aiko.Core.Series.StateSign.Done);
     private readonly TextBox _title = OfficeFields.Bare("TextTitle", "Ink", FontWeights.Medium);
     private readonly Border _doneLine = new() { Margin = new Thickness(0, 10, 0, 8) };
     private readonly StackPanel _properties = new();
     private readonly Border _said = new() { Margin = new Thickness(0, 8, 0, 0) };
     private readonly TextBox _description = OfficeFields.Bare("TextSmall", "Muted", FontWeights.Normal);
     private readonly Border _checklistHead = new() { Margin = new Thickness(0, 16, 0, 0) };
-    private readonly FlatBar _bar = new() { Height = 8, Margin = new Thickness(0, 8, 0, 8) };
+    private readonly FlatBar _bar = new() { Height = FlatBar.Thick, Margin = new Thickness(0, 8, 0, 8) };
     private readonly StackPanel _items = new() { Margin = new Thickness(0, 4, 0, 0) };
     private readonly TextBox _newItem = OfficeFields.Bare("TextSmall", "Ink", FontWeights.Normal);
     private readonly Border _commentsHead = new() { Margin = new Thickness(0, 16, 0, 0) };

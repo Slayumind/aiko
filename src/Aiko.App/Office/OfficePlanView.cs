@@ -22,7 +22,7 @@ sealed class OfficePlanView : OfficeView
 {
     /// The room between two columns, and the page edge of the stage.
     private const double ColumnGap = 22;
-    private const double Edge = 24;
+    private static double Edge => OfficeParts.Gutter;
 
     private readonly Grid _root = new() { Background = Tokens.Brush("Background") };
     private readonly StageSplit _split;
@@ -231,7 +231,7 @@ sealed class OfficePlanView : OfficeView
         var words = PlanLook.Body(notice, "Muted");
         words.TextWrapping = TextWrapping.Wrap;
         var quote = OfficeParts.Quote(words);
-        quote.Margin = new Thickness(Edge, 18, Edge, 0);
+        quote.Margin = OfficeParts.Head with { Bottom = 0 };
         quote.MaxWidth = 760;
         quote.HorizontalAlignment = HorizontalAlignment.Left;
         return quote;
@@ -241,7 +241,7 @@ sealed class OfficePlanView : OfficeView
     /// the scale at the right.
     private FrameworkElement Head(PlanBoard board)
     {
-        var line = new DockPanel { Margin = new Thickness(Edge, 18, Edge, 16) };
+        var line = new DockPanel { Margin = OfficeParts.Head };
         var scale = new BracketChoice([Strings.PlanScaleDay, Strings.PlanScaleMonth], (int)_scale);
         scale.Picked += index => Rescale((PlanScale)index);
         DockPanel.SetDock(scale, Dock.Right);
@@ -296,7 +296,7 @@ sealed class OfficePlanView : OfficeView
 
         PlanLook.OnClick(top, () => Select(PlanPick.OfColumn(column.Index)));
 
-        var bar = new FlatBar { Height = 8, Margin = new Thickness(0, 0, 0, 20), Background = Tokens.Brush("Background") };
+        var bar = new FlatBar { Height = FlatBar.Thick, Margin = new Thickness(0, 0, 0, 20), Background = Tokens.Brush("Background") };
         bar.Show(FlatBar.From(column.Bar, deck => Brush(deck), block => PlanSelection.Lit(_pick, column, block, board.Scale)));
         _bars.Add(bar);
         if (_lit is not null)

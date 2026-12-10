@@ -103,9 +103,8 @@ public partial class EnvironmentPage : UserControl, IKeyedPage
 
         Email.Text = account.Email ?? "—";
         PlanText.Text = account.PlanLabel.Length > 0 ? account.PlanLabel : "—";
-        StateDot.Fill = signedIn ? Tokens.Brush("Positive") : Brushes.Transparent;
-        StateDot.Stroke = signedIn ? null : Tokens.Brush("Muted");
-        StateDot.StrokeThickness = Tokens.Get<double>("IconLine");
+        // The state is a sign, as in every row (D-552): [x] signed in, [ ] not yet.
+        StateSign.Content = SignMark.Create(signedIn ? Aiko.Core.Series.StateSign.Done : Aiko.Core.Series.StateSign.Open);
         StateText.Text = signedIn ? Strings.StateConnected : Strings.StateSignInNeeded;
         FolderLine.Text = PageLines.ShortPath(_folder);
         SignInPair.Content = Keys.Pair(SettingsKeys.SignIn(signedIn), SignIn);
@@ -188,7 +187,7 @@ public partial class EnvironmentPage : UserControl, IKeyedPage
     {
         var path = new TextBlock
         {
-            Text = folder,
+            Text = PageLines.ShortPath(folder),
             Style = (Style)FindResource("RowNote"),
             Foreground = Tokens.Brush("Ink"),
             TextTrimming = TextTrimming.CharacterEllipsis,
@@ -300,7 +299,7 @@ public partial class EnvironmentPage : UserControl, IKeyedPage
         }
 
 
-        // The dot turns green by itself once the sign-in is done in the browser.
+        // The sign turns to [x] by itself once the sign-in is done in the browser.
         if (!File.Exists(ClaudeInstall.CredentialsPathIn(ThisComputer.Platform, _folder)))
         {
             _signIn?.Dispose();

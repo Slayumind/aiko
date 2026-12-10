@@ -184,6 +184,16 @@ enum Theme {
     static let ruleLine: CGFloat = 1
     /// The left and right edge of a page: the bar of an Office screen, its columns, its tables and the bar and body of a document window all start their text this far from the edge.
     static let pageGutter: CGFloat = 20
+    /// A bar of a page: the checklist of a card, the criteria and the cards of a release, the columns of the Plan (D-609).
+    static let barThick: CGFloat = 8
+    /// A bar inside a row or a small part: the criteria of a release in the months, the waves, the steps of the first run, a limit (D-609).
+    static let barThin: CGFloat = 4
+    /// The line height of the words of a list or a document, as a share of the size of the type: wrapped titles breathe as in the mockups.
+    static let lineShare: Double = 1.45
+    /// The height of a row of a list that floats over the window: a menu, a drop-down, the choice of a repeat (D-609).
+    static let listRow: CGFloat = 30
+    /// The room left and right of the words in a row of a floating list; the ground of the row goes from edge to edge.
+    static let listInset: CGFloat = 10
     /// How pale a thing that cannot be used now is: a closed key, an action that cannot be pressed, a block that is turned off.
     static let offOpacity: Double = 0.45
     /// The inset of a side panel of the Office and of a document: its sides, and its top and bottom.

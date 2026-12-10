@@ -184,7 +184,7 @@ sealed partial class TerminalPanel
 
         var text = Text(body, "TextBody", "Muted", FontWeights.Normal);
         text.TextWrapping = TextWrapping.Wrap;
-        text.LineHeight = 21;
+        PlanLook.Lined(text);
         column.Children.Add(text);
 
         if (button is FrameworkElement element)
@@ -216,7 +216,7 @@ sealed partial class TerminalPanel
         title.Margin = new Thickness(0, 0, 28, 6);
         var body = Text(ask.Body, "TextBody", "Muted", FontWeights.Normal);
         body.TextWrapping = TextWrapping.Wrap;
-        body.LineHeight = 20;
+        PlanLook.Lined(body);
 
         var column = new StackPanel();
         column.Children.Add(title);

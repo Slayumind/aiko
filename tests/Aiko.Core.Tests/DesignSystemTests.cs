@@ -53,6 +53,52 @@ public class DesignSystemTests
     [Fact]
     public void What_is_not_chosen_goes_under_the_one_veil() =>
         NoneMatch(@"lit\s*\?\s*""\w+""\s*:\s*""\w+""|!lit\s*\?\s*""\w+""|\bDim\b\s*\)?\s*\{?\s*return\s+Tokens", Sources("*.cs"));
+    /// The edge of every page of the Office is the token PageGutter, and the head of a screen stands
+    /// in one place (OfficeParts.Head): four screens had an edge of 24 of their own and the head
+    /// written five times, so one screen had two edges (D-609).
+    [Fact]
+    public void Office_screens_stand_on_the_one_edge() =>
+        NoneMatch(@"const double Edge\b|Thickness\(Edge,\s*18", Sources("*.cs"));
+    /// A word of a choice is drawn by BracketChoice.Option: chosen in brackets and ink, the others
+    /// muted. The filters of the search had quiet words of their own.
+    [Fact]
+    public void Every_choice_among_words_draws_through_one_part() =>
+        NoneMatch(@"Bracketed\([^;]*\?\s*""Ink""\s*:\s*""(Muted|QuietText)""", Sources("*.cs"), Path.Combine("Office", "OfficePlanView.cs"));
+    /// A state is a sign from the one table (StateSigns, SignMark), never «[x]» typed by hand or a
+    /// dot: the title of a done card, a shipped release and the account of an environment had their
+    /// own. «[x] » of a choice in a list (D-493) is a tick, not a state.
+    [Fact]
+    public void Every_state_is_a_sign_of_the_one_table()
+    {
+        NoneMatch(@"Text\(""\[x\]""|""\[x\] ""\s*\+", Sources("*.cs"));
+        NoneMatch(@"x:Name=""\w*(State|Signed)\w*""[^>]*<Ellipse|<Ellipse[^>]*x:Name=""\w*State", Sources("*.xaml"));
+    }
+    /// A folder is shown through PageLines.ShortPath, «~\…»: the bound folders of an environment
+    /// were written whole while the folder of its Office was short.
+    [Fact]
+    public void A_folder_is_shown_short() =>
+        NoneMatch(@"\bText\s*=\s*(folder|path|_folder)\b\s*[,;]", Sources("*.cs"));
+    /// The thickness of a bar and the height of a line are tokens (BarThick, BarThin, LineShare):
+    /// bars had 8, 6, 5, 4 and 2, and the line of the mockups was typed in four files.
+    [Fact]
+    public void Bars_and_lines_take_their_sizes_from_tokens()
+    {
+        NoneMatch(@"FlatBar\s*\{[^}]*Height\s*=\s*\d|FlatBar\(\)\s*\{[^}]*Height\s*=\s*\d|TrackHeight[^;=]*=\s*\d", Sources("*.cs"));
+        NoneMatch(@"(?<![\w.])1\.45\b|LineHeight\s*=\s*""?\d", Sources("*.cs", "*.xaml"), Path.Combine("Theme", "Tokens.xaml"));
+    }
+    /// A floating list has no inner padding and its rows come from FloatingList: a menu, a
+    /// drop-down, the choice of a repeat and the choices of the field each had their own (D-609).
+    [Fact]
+    public void Floating_lists_share_one_row()
+    {
+        var lists = Sources("ChoicePopup.cs", "DropDown.cs", "OfficeParts.cs", "PaletteView.cs", "Controls.xaml");
+        NoneMatch(@"_listFrame\.Padding|FloatingPanel[^>;]*Padding|Height=""(28|30)""|(?<!_button\.)Height\s*=\s*(28|30)\b", lists);
+    }
+    /// An action of the settings is a pair «key action» and a choice is words in brackets (D-558,
+    /// D-493): the memory had a button filled with ink and segments with a ground.
+    [Fact]
+    public void No_button_is_filled_and_no_choice_is_a_segment() =>
+        NoneMatch(@"[Bb]utton\w*\.Background\s*=\s*Tokens\.Brush\(""Ink""\)|""Segment(Bar)?""|Key=""Segment", Sources("*.cs", "*.xaml"));
     /// Three times of motion and no other (D-609): a press, a change of the screen, a hover. The
     /// rest of Motion are waits and rhythms. A time of an animation lives only in Motion: a change of
     /// the screen once took the time of the hover, and a drag, a panel and a mark had their own.
@@ -125,9 +171,15 @@ public class DesignSystemTests
         NoneMatch("\"(" + string.Join("|", bare) + ")\"", Sources("*.cs", "*.xaml"));
     }
 
+    /// A colour is a token, written as "#…" or as bytes: the blocks of a command line had a palette
+    /// of their own in bytes, and the guard read only "#…". The tray and the badge draw on a taskbar
+    /// that may be light, so their own see-through greys are allowed there and only there.
     [Fact]
-    public void Colours_are_written_only_among_the_tokens() =>
+    public void Colours_are_written_only_among_the_tokens()
+    {
         NoneMatch("\"#[0-9A-Fa-f]{6,8}\"", Sources("*.xaml", "*.cs"), Path.Combine("Theme", "Tokens.xaml"));
+        NoneMatch(@"Color\.FromA?Rgb\(\s*0x|Brush\(\s*0x|(?<!&\s?)\b0x[0-9A-Fa-f]{6}\b", Sources("*.cs"), "BadgeDrawing.cs", "RingDrawing.cs");
+    }
 
     [Fact]
     public void Text_sizes_come_from_tokens() =>
@@ -251,6 +303,8 @@ public class DesignSystemTests
         // A state told by a typed opacity: the chip of the agents was half bright when not chosen,
         // a locked step of the checklist had 0.55. A state takes a tone or the token OffOpacity.
         NoneMatch(@"Opacity\s*=[^;]*\?[^;]*(?<![\w.])0\.\d+", Sources("*.cs"));
+        // The same in XAML: a disabled button had 0.5, a disabled tick 0.45 typed.
+        NoneMatch(@"Opacity""?\s*(Value)?=""0\.\d+""", Sources("*.xaml"), Path.Combine("Theme", "Tokens.xaml"));
 
         // Curves and drag numbers live in Motion: two drags had their own copies of them.
         NoneMatch(@"new (Quadratic|Cubic|Sine|Quartic|Exponential|Back|Elastic|Bounce|Circle|Power)Ease\b", Sources("*.cs"), Path.Combine("Theme", "Motion.cs"));
@@ -334,7 +388,8 @@ public class DesignSystemTests
     public void Deck_colours_and_the_blocker_mark_are_named_in_one_place()
     {
         var look = Path.Combine("Office", "OfficeLook.cs");
-        NoneMatch(@"""Deck(Coral|Olive|Lime|Teal|Cyan|Sky|Steel|Indigo|Orchid|Lavender|Rose)""", Sources("*.cs"), look);
+        // The terminal takes its colours of ANSI from the same hues of the palette; it shows no deck.
+        NoneMatch(@"""Deck(Coral|Olive|Lime|Teal|Cyan|Sky|Steel|Indigo|Orchid|Lavender|Rose)""", Sources("*.cs"), look, Path.Combine("Terminal", "TerminalColors.cs"));
         NoneMatch(@"""road-barrier""", Sources("*.cs"), look, Path.Combine("Theme", "IconSet.cs"));
     }
 

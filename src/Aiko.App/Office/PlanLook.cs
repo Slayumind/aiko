@@ -66,7 +66,7 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
         icon.Margin = new Thickness(side, 0, side + SignGap, 0);
         DockPanel.SetDock(icon, Dock.Left);
         row.Children.Add(icon);
-        var name = Small(BracketChoice.Bracketed(DeckName(code), selected), selected ? "Ink" : "Muted");
+        var name = Lined(BracketChoice.Option(DeckName(code), selected));
         name.FontWeight = FontWeights.Medium;
         name.TextTrimming = TextTrimming.CharacterEllipsis;
         row.Children.Add(name);
@@ -191,7 +191,7 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
         return text;
     }
 
-    private const double LineShare = 1.45;
+    private static double LineShare => Tokens.Get<double>("LineShare");
 
     /// A quiet label of the panel, such as «Критерии», with the step above it.
     public static TextBlock Label(string text, bool first = false)

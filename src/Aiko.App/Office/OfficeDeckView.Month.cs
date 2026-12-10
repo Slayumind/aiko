@@ -14,9 +14,7 @@ namespace Aiko.App;
 /// its page comes in the panel; Enter opens it whole. A release is dragged into another month.
 sealed partial class OfficeDeckView
 {
-    /// The height of the bar of criteria, and of the bar with none ticked.
-    private const double CriteriaBar = 4;
-    private const double EmptyBar = 1;
+
 
     /// The months of the deck as drawn last, for the arrows and a drag.
     private IReadOnlyList<DeckMonthColumn> _months = [];
@@ -106,11 +104,26 @@ sealed partial class OfficeDeckView
         var selected = _pick is { Kind: DeckPickKind.Release } pick && pick.Number == row.Release.Number;
         var lit = _pick is null || selected;
         var words = new StackPanel();
-        var name = row.Shipped ? "[x] " + row.Release.Name : BracketChoice.Bracketed(row.Release.Name, selected);
+        var name = row.Shipped ? row.Release.Name : BracketChoice.Bracketed(row.Release.Name, selected);
         var title = Widgets.Text(name, "TextBody", selected ? "Ink" : "Muted", FontWeights.Normal);
         title.TextTrimming = TextTrimming.CharacterEllipsis;
         title.ToolTip = row.Release.Name;
-        words.Children.Add(title);
+        if (row.Shipped)
+        {
+            // A shipped release has the sign of done, as its card rows do.
+            var head = new DockPanel();
+            var sign = SignMark.Create(Aiko.Core.Series.StateSign.Done, "TextBody");
+            sign.Width = double.NaN;
+            sign.Margin = new Thickness(0, 0, 8, 0);
+            DockPanel.SetDock(sign, Dock.Left);
+            head.Children.Add(sign);
+            head.Children.Add(title);
+            words.Children.Add(head);
+        }
+        else
+        {
+            words.Children.Add(title);
+        }
         var line = row.Shipped
             ? string.Format(CultureInfo.CurrentCulture, Strings.DeckReleaseShipped, row.ShippedOn is { } day ? DashLook.LongDate(day) : "")
             : string.Format(CultureInfo.CurrentCulture, Strings.DeckReleaseLine, row.Ticked, row.Criteria, row.CardsDone, row.Cards);
@@ -120,7 +133,7 @@ sealed partial class OfficeDeckView
         words.Children.Add(quiet);
         if (row.Bar.Count > 0)
         {
-            var bar = new FlatBar { Height = row.Ticked == 0 ? EmptyBar : CriteriaBar, Margin = new Thickness(0, 8, 0, 0), Background = Brushes.Transparent };
+            var bar = new FlatBar { Height = row.Ticked == 0 ? FlatBar.EmptyLine : FlatBar.Thin, Margin = new Thickness(0, 8, 0, 0), Background = Brushes.Transparent };
             var colour = OfficeLook.DeckBrush(_board?.Deck.Color);
             // The veil of the row covers the bar too.
             bar.Show(FlatBar.From(row.Bar, _ => colour, null));

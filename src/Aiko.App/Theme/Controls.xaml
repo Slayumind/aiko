@@ -110,32 +110,6 @@
     </Setter>
   </Style>
 
-  <!-- One choice out of a few. The chosen one is lighter, not tinted: three greys of the same
-       lightness are what the site uses for hover, and a tinted "on" would blend into it. -->
-  <Style x:Key="Segment" TargetType="RadioButton">
-    <Setter Property="Cursor" Value="Hand" />
-    <Setter Property="local:Hover.Template" Value="True" />
-    <Setter Property="FontFamily" Value="{StaticResource Mono}" />
-    <Setter Property="FontSize" Value="{StaticResource TextSmall}" />
-    <Setter Property="Foreground" Value="{StaticResource Muted}" />
-    <Setter Property="Template">
-      <Setter.Value>
-        <ControlTemplate TargetType="RadioButton">
-          <Grid>
-            <Border x:Name="Back" Background="Transparent" />
-            <ContentPresenter x:Name="Content" Margin="10,5" HorizontalAlignment="Center" VerticalAlignment="Center" />
-          </Grid>
-          <ControlTemplate.Triggers>
-            <Trigger Property="IsChecked" Value="True">
-              <Setter TargetName="Back" Property="Background" Value="{StaticResource Raised}" />
-              <Setter Property="Foreground" Value="{StaticResource Ink}" />
-            </Trigger>
-          </ControlTemplate.Triggers>
-        </ControlTemplate>
-      </Setter.Value>
-    </Setter>
-  </Style>
-
   <!-- Rows of settings in one frame, with a hairline between them: "Where Aiko is on", the notices. -->
   <Style x:Key="Rows" TargetType="Border">
     <Setter Property="BorderBrush" Value="{StaticResource Hairline}" />
@@ -147,13 +121,6 @@
     <Setter Property="Background" Value="{StaticResource CautionZone}" />
     <Setter Property="BorderBrush" Value="{StaticResource CautionZoneLine}" />
     <Setter Property="BorderThickness" Value="1" />
-  </Style>
-
-  <Style x:Key="SegmentBar" TargetType="Border">
-    <Setter Property="BorderBrush" Value="{StaticResource Hairline}" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="Padding" Value="3" />
-    <Setter Property="HorizontalAlignment" Value="Left" />
   </Style>
 
   <!-- Where to show Aiko: a small picture of a screen beside each answer, so the choice is seen
@@ -262,7 +229,7 @@
     </Grid>
     <ControlTemplate.Triggers>
       <Trigger Property="IsEnabled" Value="False">
-        <Setter Property="Opacity" Value="0.5" />
+        <Setter Property="Opacity" Value="{StaticResource OffOpacity}" />
       </Trigger>
     </ControlTemplate.Triggers>
   </ControlTemplate>
@@ -346,7 +313,7 @@
               <Setter TargetName="Box" Property="Foreground" Value="{StaticResource Positive}" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
-              <Setter Property="Opacity" Value="0.45" />
+              <Setter Property="Opacity" Value="{StaticResource OffOpacity}" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -413,7 +380,7 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ContextMenu">
-          <local:FloatingPanel Margin="0,0,12,12" MinWidth="180" Padding="4">
+          <local:FloatingPanel Margin="0,0,12,12" MinWidth="180">
             <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
           </local:FloatingPanel>
         </ControlTemplate>
@@ -433,7 +400,7 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="MenuItem">
-          <Border x:Name="Back" Height="30" Padding="10,0,10,0" Background="Transparent">
+          <Border x:Name="Back" Height="{StaticResource ListRow}" Padding="10,0,10,0" Background="Transparent">
             <ContentPresenter x:Name="Content" ContentSource="Header" VerticalAlignment="Center" RecognizesAccessKey="True" />
           </Border>
           <ControlTemplate.Triggers>
