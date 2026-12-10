@@ -151,12 +151,4 @@ static class OfficeParts
     public static FrameworkElement ColumnLine(double left) =>
         new Rule { Orientation = Orientation.Vertical, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(-left, 0, 0, 0) };
 
-    /// The same line inside a context menu. A menu wraps any other element in a menu item of a
-    /// full row height, so the line came with an empty row under it; a Separator is not wrapped.
-    public static Separator MenuLine()
-    {
-        var line = new FrameworkElementFactory(typeof(Rule));
-        line.SetValue(FrameworkElement.MarginProperty, new Thickness(0, 4, 0, 4));
-        return new Separator { Template = new ControlTemplate(typeof(Separator)) { VisualTree = line }, Focusable = false };
-    }
 }

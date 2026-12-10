@@ -193,29 +193,6 @@
     </Setter>
   </Style>
 
-  <Style x:Key="QuietButton" TargetType="Button">
-    <Setter Property="Height" Value="32" />
-    <Setter Property="BorderBrush" Value="{StaticResource Hairline}" />
-    <Setter Property="local:Hover.Template" Value="True" />
-    <Setter Property="Cursor" Value="Hand" />
-    <Setter Property="FontFamily" Value="{StaticResource Mono}" />
-    <Setter Property="FontSize" Value="{StaticResource TextSmall}" />
-    <Setter Property="Foreground" Value="{StaticResource Ink}" />
-    <Setter Property="local:Motion.Press" Value="True" />
-    <Setter Property="Template">
-      <Setter.Value>
-        <ControlTemplate TargetType="Button">
-          <Grid>
-            <local:PixelBorder x:Name="Line" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" />
-            <ContentPresenter x:Name="Content" Margin="12,0" HorizontalAlignment="Center" VerticalAlignment="Center" />
-          </Grid>
-          <ControlTemplate.Triggers>
-          </ControlTemplate.Triggers>
-        </ControlTemplate>
-      </Setter.Value>
-    </Setter>
-  </Style>
-
   <!--
     The small buttons of the settings window. One template for all of them: a thin line in the
     button's BorderBrush and no fill. Under the mouse the words and the line grow one step brighter

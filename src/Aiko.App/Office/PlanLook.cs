@@ -222,40 +222,6 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
         return grid;
     }
 
-    /// A line of the table of decks: the name with its icon, and two numbers on the right. The head
-    /// of the table is quiet and does not click.
-    public FrameworkElement TableLine(string? code, string name, string first, string all, Action? click)
-    {
-        var head = click is null;
-        var grid = new Grid { Background = Brushes.Transparent, Margin = new Thickness(0, 6, 0, 2) };
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(60) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(52) });
-        var left = new DockPanel();
-        if (code is not null)
-        {
-            var icon = DeckIcon(code);
-            icon.Margin = new Thickness(0, 0, SignGap, 0);
-            DockPanel.SetDock(icon, Dock.Left);
-            left.Children.Add(icon);
-        }
-
-        var label = Small(name, head ? "QuietText" : "Muted");
-        label.TextTrimming = TextTrimming.CharacterEllipsis;
-        left.Children.Add(label);
-        grid.Children.Add(left);
-        AddNumber(grid, first, 1, head);
-        AddNumber(grid, all, 2, head);
-        if (click is not null)
-        {
-            grid.Cursor = Cursors.Hand;
-            Widgets.FadeOnHover(grid, label, "Muted");
-            OnClick(grid, click);
-        }
-
-        return grid;
-    }
-
     /// A line of a list in the panel: the sign or the count of the criteria in its column, the title
     /// muted and ink under the mouse.
     public static FrameworkElement Line(string sign, string signTone, string title, Action? click) =>

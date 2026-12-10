@@ -17,9 +17,6 @@ sealed partial class TerminalPanel
 
     private readonly LimitTint _tint = new();
 
-    private static WindowSignal SignalOf(TerminalView view) => WindowSignals.Of(
-        view.Groups.SelectMany(group => group.Rows).Select(row => row.State));
-
     private void ShowSignal(TerminalView view)
     {
         // As a limit runs out the frame, its title and the folders turn violet step by step (D-537, D-608).

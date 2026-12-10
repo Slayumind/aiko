@@ -528,25 +528,6 @@ sealed partial class TerminalPanel
 
     internal double HoldForCheck => _closeFill?.Hold.Progress ?? 0;
 
-    /// When a session was used, in the words of a list: the time today, "Yesterday, 14:02", or the
-    /// date. The palette names its conversations so.
-    internal static string UsedWords(long lastUsed, DateTimeOffset now)
-    {
-        if (lastUsed <= 0)
-        {
-            return "";
-        }
-
-        var used = DateTimeOffset.FromUnixTimeSeconds(lastUsed).ToOffset(now.Offset);
-        var time = used.ToString("t", CultureInfo.CurrentCulture);
-        return SessionRows.DayOf(lastUsed, now.ToUnixTimeSeconds(), (int)now.Offset.TotalMinutes) switch
-        {
-            UsedDay.Today => time,
-            UsedDay.Yesterday => string.Format(CultureInfo.CurrentCulture, Strings.TerminalYesterday, time),
-            _ => used.ToString(Strings.Language == StringLanguage.Russian ? "d MMMM" : "MMMM d", LanguageChoice.Words),
-        };
-    }
-
     // ---- the width of the list (D-560) ----
 
     /// The list of agents in its scroll, the middle of the column while the agents are shown.

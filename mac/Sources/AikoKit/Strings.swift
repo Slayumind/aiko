@@ -817,7 +817,6 @@ public enum Strings {
         "PlanEmptyNextMonth": ("Nothing for next month. Drag a release here.", "На следующий месяц ничего. Перетащи сюда релиз."),
         "PlanEmptyLaterMonths": ("No plans further out. {key:newRelease} makes a new release.", "Дальше планов нет. {key:newRelease} — новый релиз."),
         "PlanGoalMeta": ("goal · {0}", "цель · {0}"),
-        "PlanDone": ("Done", "Сделано"),
         "PlanOther": ("Other", "Другое"),
         "PlanCriteria": ("Criteria", "Критерии"),
         "PlanCards": ("Cards", "Карточки"),
@@ -958,7 +957,6 @@ public enum Strings {
         "DashShippedMany": ("{0} releases", "{0} выпусков"),
         "DashDayFormat": ("ddd d", "ddd d"),
         "DashLongDateFormat": ("MMMM d", "d MMMM"),
-        "DashEmptyWindow": ("Nothing was closed in this window.", "В этом окне ничего не закрыто."),
         "DashAgeHours": ("{0}h", "{0}ч"),
         "DashAgeDays": ("{0}d", "{0}д"),
         "DashDayClosed": ("{0}, {1} · closed {2}", "{0}, {1} · закрыто {2}"),
@@ -968,22 +966,9 @@ public enum Strings {
         "DashDeckQuarter": ("{0} in 90 days", "{0} за 90 дней"),
         "DashKeyBack": ("earlier", "раньше"),
         "DashKeyForward": ("later", "позже"),
-        "DecksColumnDeck": ("Deck", "Колода"),
-        "DecksColumnToday": ("today", "сег"),
-        "DecksColumnTomorrow": ("tmrw", "зав"),
-        "DecksColumnWeek": ("week", "нед"),
-        "DecksColumnLater": ("later", "позже"),
-        "DecksColumnDone": ("done", "готово"),
-        "DecksColumnNow": ("now", "сейчас"),
         "DecksShipped": ("Shipped", "Выпущено"),
         "DecksArea": ("area", "область"),
         "DecksProduct": ("product", "продукт"),
-        "DecksReleasesCount": ("Releases · {0}", "Релизы · {0}"),
-        "DecksGoalsCount": ("Goals · {0}", "Цели · {0}"),
-        "DecksNoReleases": ("No releases.", "Релизов нет."),
-        "DecksNoGoals": ("No goals.", "Целей нет."),
-        "DecksShippedCount": ("Releases shipped: {0}.", "Выпущено релизов: {0}."),
-        "DecksReachedCount": ("Goals reached: {0}.", "Достигнуто целей: {0}."),
         "DecksKeyOpenDeck": ("open deck", "открыть колоду"),
         "DecksKeyNewDeck": ("new deck", "новая колода"),
         "DeckLater": ("later", "позже"),
@@ -3419,9 +3404,6 @@ public enum Strings {
     /// goal · {0}
     public static var planGoalMeta: String { Strings.get("PlanGoalMeta") }
 
-    /// Done
-    public static var planDone: String { Strings.get("PlanDone") }
-
     /// Other
     public static var planOther: String { Strings.get("PlanOther") }
 
@@ -3842,9 +3824,6 @@ public enum Strings {
     /// MMMM d
     public static var dashLongDateFormat: String { Strings.get("DashLongDateFormat") }
 
-    /// Nothing was closed in this window.
-    public static var dashEmptyWindow: String { Strings.get("DashEmptyWindow") }
-
     /// {0}h
     public static var dashAgeHours: String { Strings.get("DashAgeHours") }
 
@@ -3872,27 +3851,6 @@ public enum Strings {
     /// later
     public static var dashKeyForward: String { Strings.get("DashKeyForward") }
 
-    /// Deck
-    public static var decksColumnDeck: String { Strings.get("DecksColumnDeck") }
-
-    /// today
-    public static var decksColumnToday: String { Strings.get("DecksColumnToday") }
-
-    /// tmrw
-    public static var decksColumnTomorrow: String { Strings.get("DecksColumnTomorrow") }
-
-    /// week
-    public static var decksColumnWeek: String { Strings.get("DecksColumnWeek") }
-
-    /// later
-    public static var decksColumnLater: String { Strings.get("DecksColumnLater") }
-
-    /// done
-    public static var decksColumnDone: String { Strings.get("DecksColumnDone") }
-
-    /// now
-    public static var decksColumnNow: String { Strings.get("DecksColumnNow") }
-
     /// Shipped
     public static var decksShipped: String { Strings.get("DecksShipped") }
 
@@ -3901,24 +3859,6 @@ public enum Strings {
 
     /// product
     public static var decksProduct: String { Strings.get("DecksProduct") }
-
-    /// Releases · {0}
-    public static var decksReleasesCount: String { Strings.get("DecksReleasesCount") }
-
-    /// Goals · {0}
-    public static var decksGoalsCount: String { Strings.get("DecksGoalsCount") }
-
-    /// No releases.
-    public static var decksNoReleases: String { Strings.get("DecksNoReleases") }
-
-    /// No goals.
-    public static var decksNoGoals: String { Strings.get("DecksNoGoals") }
-
-    /// Releases shipped: {0}.
-    public static var decksShippedCount: String { Strings.get("DecksShippedCount") }
-
-    /// Goals reached: {0}.
-    public static var decksReachedCount: String { Strings.get("DecksReachedCount") }
 
     /// open deck
     public static var decksKeyOpenDeck: String { Strings.get("DecksKeyOpenDeck") }

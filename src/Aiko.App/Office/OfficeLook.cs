@@ -41,69 +41,11 @@ static class OfficeLook
         ? Glyph.Draw("modules", size, "QuietText")
         : Glyph.Draw(Glyph.Has(deck.Icon) ? deck.Icon : "modules", size, DeckBrush(deck.Color));
 
-    /// The icon of a deck at the start of a row, with the deck name as its tip.
-    public static FrameworkElement DeckMark(OfficeDeck? deck)
-    {
-        var icon = DeckIcon(deck, GlyphSize.Medium);
-        icon.VerticalAlignment = VerticalAlignment.Top;
-        icon.Margin = new Thickness(0, 1, 0, 0);
-        if (deck is not null)
-        {
-            icon.ToolTip = deck.Name;
-        }
-
-        return icon;
-    }
-
     /// The one chip of the window (D-494), from the style Chip of Controls.xaml that the settings
     /// use too: Raised ground, Ink text 11, 18 high, 6 inside, no line.
     public static PixelBorder Chip(UIElement content) => new() { Style = OfficeParts.StyleOf("Chip"), Child = content };
 
     public static PixelBorder Chip(string text) => Chip(new TextBlock { Text = text, Style = OfficeParts.StyleOf("ChipText") });
-
-    /// Text that wraps, with a chip glued to its last word, so the chip never starts a line (D-494).
-    public static TextBlock WrappedWithChip(string text, string? chip, string tone, IEnumerable<Inline>? before = null)
-    {
-        var block = new TextBlock
-        {
-            FontFamily = Tokens.Mono,
-            FontSize = Tokens.Get<double>("TextBody"),
-            Foreground = Tokens.Brush(tone),
-            TextWrapping = TextWrapping.Wrap,
-        };
-
-        // The line of the mockups, 1.45 of the text: a chip of 18 fits in it and does not push
-        // its line apart from the others.
-        block.LineHeight = Math.Round(block.FontSize * Tokens.Get<double>("LineShare"));
-        block.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
-        if (before is not null)
-        {
-            block.Inlines.AddRange(before);
-        }
-
-        if (string.IsNullOrEmpty(chip))
-        {
-            block.Inlines.Add(new Run(text));
-            return block;
-        }
-
-        var cut = text.LastIndexOf(' ') + 1;
-        block.Inlines.Add(new Run(text[..cut]));
-        var tail = new StackPanel { Orientation = Orientation.Horizontal };
-        tail.Children.Add(new TextBlock
-        {
-            Text = text[cut..],
-            FontFamily = Tokens.Mono,
-            FontSize = Tokens.Get<double>("TextBody"),
-            Foreground = Tokens.Brush(tone),
-            VerticalAlignment = VerticalAlignment.Center,
-        });
-        var mark = Chip(chip);
-        mark.Margin = new Thickness(8, 0, 0, 0);
-        tail.Children.Add(mark);
-        block.Inlines.Add(new InlineUIContainer(tail) { BaselineAlignment = BaselineAlignment.Center });
-        return block;
-    }
 
     /// A piece of a line in its own tone, such as the number of a place.
     public static Run Span(string text, string tone) => new(text) { Foreground = Tokens.Brush(tone) };
@@ -132,15 +74,6 @@ static class OfficeLook
         barrier.Margin = new Thickness(0, 0, 4, 0);
         return barrier;
     }
-
-    /// The type of a card under its title: nothing for a task, a quiet word for a debt or an idea,
-    /// the blocker mark for a blocker.
-    public static FrameworkElement? TypeTag(CardType type) => type switch
-    {
-        CardType.Task => null,
-        CardType.Blocker => BlockerMark(Strings.OfficeTypeBlocker),
-        _ => Mono(TypeWord(type), "QuietText"),
-    };
 
     /// The name of a place of the row as the head of a column: «Сегодня» … «Готово» (D-588).
     public static string WhenName(Horizon when) => when switch

@@ -42,16 +42,6 @@ internal static class Widgets
         VerticalAlignment = VerticalAlignment.Center,
     };
 
-    internal static FrameworkElement Dot(bool filled) => new Ellipse
-    {
-        Width = 6,
-        Height = 6,
-        Fill = filled ? Tokens.Brush("Muted") : Brushes.Transparent,
-        Stroke = Tokens.Brush("Muted"),
-        StrokeThickness = Tokens.Get<double>("IconLine"),
-        VerticalAlignment = VerticalAlignment.Center,
-    };
-
     /// A hand mark in a button of a row, such as the buttons of a group in the list of sessions.
     internal static Button Icon(UIElement icon) => IconAction(icon, null, null, ActionSize.Row);
 
@@ -105,19 +95,6 @@ internal static class Widgets
         return sign;
     }
 
-    /// An action that cannot be pressed now: quiet and pale, no hover, and a tip that says why
-    /// (D-480). The tip shows because the button stays enabled and only does nothing.
-    internal static Button OffAction(string icon, string tip, ActionSize size = ActionSize.Bar)
-    {
-        var (width, height) = Square(size);
-        var glyph = Glyph.Draw(icon, GlyphSize.Medium, "QuietText");
-        glyph.Opacity = Tokens.Get<double>("OffOpacity");
-        var face = new Grid { Width = width, Height = height, Background = Brushes.Transparent, Children = { glyph } };
-        var button = new Button { Content = face, Cursor = Cursors.No, Template = Bare(), FocusVisualStyle = FocusRing(), ToolTip = tip };
-        WindowChromeHit(button);
-        return button;
-    }
-
     /// The one button that is only a mark (D-332): a square from the tokens, the press and the focus
     /// of every button. Under the mouse the mark grows brighter and nothing lays a ground under it
     /// (D-540): a row it stands in may be lit or chosen itself. brighten: false for a mark that
@@ -153,9 +130,6 @@ internal static class Widgets
         WindowChromeHit(button);
         return button;
     }
-
-    /// The cross that closes a window, in the square of a bar.
-    internal static Button CloseAction(string tip, Action close) => IconAction(Marks.WindowClose(), tip, close, ActionSize.Bar);
 
     /// The square of an action. A button of the title bar is as high as the bar.
     private static (double Width, double Height) Square(ActionSize size) => size switch
