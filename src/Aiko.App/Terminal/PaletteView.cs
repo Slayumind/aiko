@@ -53,7 +53,7 @@ sealed class PaletteView : FloatingPanel
         typed.Children.Add(placeholder);
         typed.Children.Add(_field);
 
-        var top = new DockPanel { Margin = new Thickness(14, 10, 14, 10) };
+        var top = new DockPanel { Margin = new Thickness(FloatingList.Inset, 10, FloatingList.Inset, 10) };
         top.Children.Add(lens);
         top.Children.Add(typed);
 
@@ -63,12 +63,11 @@ sealed class PaletteView : FloatingPanel
             Focusable = false,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
-            Padding = new Thickness(6, 4, 6, 4),
             Content = _rows,
         };
 
         var keyLine = Widgets.Mono(keys, "Muted");
-        keyLine.Margin = new Thickness(14, 8, 14, 9);
+        keyLine.Margin = new Thickness(FloatingList.Inset, 8, FloatingList.Inset, 9);
         // Russian keys are longer than the card: they go on, never cut at its edge.
         keyLine.TextWrapping = TextWrapping.Wrap;
 
@@ -148,7 +147,7 @@ sealed class PaletteView : FloatingPanel
             if (group.Title.Length > 0)
             {
                 var header = Widgets.Mono(group.Title, "Muted");
-                header.Margin = new Thickness(8, 8, 8, 4);
+                header.Margin = new Thickness(FloatingList.Inset, 8, FloatingList.Inset, 4);
                 _rows.Children.Add(header);
             }
 
@@ -188,7 +187,8 @@ sealed class PaletteView : FloatingPanel
 
         var line = new Border
         {
-            Padding = new Thickness(8, 7, 8, 7),
+            // Two lines, so the row takes its height from them; the air at the sides is that of every list.
+            Padding = new Thickness(FloatingList.Inset, 7, FloatingList.Inset, 7),
             Background = Brushes.Transparent,
             Cursor = Cursors.Hand,
             Child = lines,

@@ -86,6 +86,14 @@ public class DesignSystemTests
         NoneMatch(@"FlatBar\s*\{[^}]*Height\s*=\s*\d|FlatBar\(\)\s*\{[^}]*Height\s*=\s*\d|TrackHeight[^;=]*=\s*\d", Sources("*.cs"));
         NoneMatch(@"(?<![\w.])1\.45\b|LineHeight\s*=\s*""?\d", Sources("*.cs", "*.xaml"), Path.Combine("Theme", "Tokens.xaml"));
     }
+    /// A floating list has no inner padding and its rows come from FloatingList: a menu, a
+    /// drop-down, the choice of a repeat and the choices of the field each had their own (D-609).
+    [Fact]
+    public void Floating_lists_share_one_row()
+    {
+        var lists = Sources("ChoicePopup.cs", "DropDown.cs", "OfficeParts.cs", "PaletteView.cs", "Controls.xaml");
+        NoneMatch(@"_listFrame\.Padding|FloatingPanel[^>;]*Padding|Height=""(28|30)""|(?<!_button\.)Height\s*=\s*(28|30)\b", lists);
+    }
     /// Three times of motion and no other (D-609): a press, a change of the screen, a hover. The
     /// rest of Motion are waits and rhythms. A time of an animation lives only in Motion: a change of
     /// the screen once took the time of the hover, and a drag, a panel and a mark had their own.

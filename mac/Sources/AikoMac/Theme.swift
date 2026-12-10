@@ -190,6 +190,10 @@ enum Theme {
     static let barThin: CGFloat = 4
     /// The line height of the words of a list or a document, as a share of the size of the type: wrapped titles breathe as in the mockups.
     static let lineShare: Double = 1.45
+    /// The height of a row of a list that floats over the window: a menu, a drop-down, the choice of a repeat (D-609).
+    static let listRow: CGFloat = 30
+    /// The room left and right of the words in a row of a floating list; the ground of the row goes from edge to edge.
+    static let listInset: CGFloat = 10
     /// How pale a thing that cannot be used now is: a closed key, an action that cannot be pressed, a block that is turned off.
     static let offOpacity: Double = 0.45
     /// The inset of a side panel of the Office and of a document: its sides, and its top and bottom.

@@ -413,7 +413,7 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ContextMenu">
-          <local:FloatingPanel Margin="0,0,12,12" MinWidth="180" Padding="4">
+          <local:FloatingPanel Margin="0,0,12,12" MinWidth="180">
             <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
           </local:FloatingPanel>
         </ControlTemplate>
@@ -433,7 +433,7 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="MenuItem">
-          <Border x:Name="Back" Height="30" Padding="10,0,10,0" Background="Transparent">
+          <Border x:Name="Back" Height="{StaticResource ListRow}" Padding="10,0,10,0" Background="Transparent">
             <ContentPresenter x:Name="Content" ContentSource="Header" VerticalAlignment="Center" RecognizesAccessKey="True" />
           </Border>
           <ControlTemplate.Triggers>

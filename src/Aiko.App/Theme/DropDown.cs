@@ -137,7 +137,6 @@ sealed class DropDown : UserControl
         _listFrame.PreviewMouseLeftButtonUp += (_, _) => _popup.StaysOpen = false;
         Motion.SetPress(_button, true);
 
-        _listFrame.Padding = new Thickness(4);
         _listFrame.Margin = new Thickness(0, 4, 0, 12);
         _listFrame.Child = _list;
 
@@ -306,7 +305,7 @@ sealed class DropDown : UserControl
         FontFamily = Tokens.Mono,
         FontSize = Tokens.Get<double>("TextTiny"),
         Foreground = Tokens.Brush("Muted"),
-        Margin = new Thickness(8, first ? 4 : 10, 8, 4),
+        Margin = new Thickness(FloatingList.Inset, first ? 4 : 10, FloatingList.Inset, 4),
     };
 
     private Border Item(int index)
@@ -329,14 +328,8 @@ sealed class DropDown : UserControl
         row.Children.Add(tick);
         row.Children.Add(text);
 
-        var item = new Border
-        {
-            Height = 28,
-            Padding = new Thickness(8, 0, 8, 0),
-            Background = index == _highlighted ? Brush("Raised") : Brushes.Transparent,
-            Cursor = Cursors.Hand,
-            Child = row,
-        };
+        var item = FloatingList.Row(row);
+        item.Background = index == _highlighted ? Brush("Raised") : Brushes.Transparent;
 
         // Only a pointer that moves lights a row: a still one under a list that changed keeps the
         // row of the keyboard.
