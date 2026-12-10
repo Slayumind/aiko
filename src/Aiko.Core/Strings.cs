@@ -600,8 +600,8 @@ public static class Strings
             ["OfficeNewDeckFolder"] = ("folder", "папка"),
             ["OfficeNewDeckFolderNone"] = ("Sessions of the deck start in the Office folder.", "Сессии колоды стартуют в папке Офиса."),
             ["OfficeNewDeckFolderHint"] = ("Sessions of the deck start here.", "Здесь стартуют сессии колоды."),
-            ["OfficeNewDeckFolderPick"] = ("Choose", "Выбрать"),
-            ["OfficeNewDeckFolderClear"] = ("Remove", "Убрать"),
+            ["OfficeNewDeckFolderPick"] = ("choose", "выбрать"),
+            ["OfficeNewDeckFolderClear"] = ("remove", "убрать"),
             ["Create"] = ("Create", "Создать"),
             ["OfficeNewDeckNoName"] = ("Give the deck a name.", "Дай колоде название."),
             ["OfficeNewDeckBadCode"] = ("This name gives no short code for the deck. Use at least two Latin or Russian letters.", "Из этого названия не выходит короткий код колоды. Нужны хотя бы две латинские или русские буквы."),
@@ -917,6 +917,7 @@ public static class Strings
             ["KeysChecklistStep"] = ("step", "шаг"),
             ["KeysStep"] = ("move", "сдвинуть"),
             ["KeysSave"] = ("save", "сохранить"),
+            ["KeysCreate"] = ("create", "создать"),
             ["KeysKeep"] = ("keep", "оставить"),
             ["KeysDictate"] = ("dictate", "надиктовать"),
             ["KeysEditor"] = ("editor", "редактор"),
@@ -2782,10 +2783,10 @@ public static class Strings
     /// Sessions of the deck start here.
     public static string OfficeNewDeckFolderHint => Get("OfficeNewDeckFolderHint");
 
-    /// Choose
+    /// choose
     public static string OfficeNewDeckFolderPick => Get("OfficeNewDeckFolderPick");
 
-    /// Remove
+    /// remove
     public static string OfficeNewDeckFolderClear => Get("OfficeNewDeckFolderClear");
 
     /// Create
@@ -3732,6 +3733,9 @@ public static class Strings
 
     /// save
     public static string KeysSave => Get("KeysSave");
+
+    /// create
+    public static string KeysCreate => Get("KeysCreate");
 
     /// keep
     public static string KeysKeep => Get("KeysKeep");

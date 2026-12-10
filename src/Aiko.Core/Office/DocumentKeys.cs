@@ -42,8 +42,11 @@ public enum DocumentAction
     /// The answer to the strip, held for two seconds.
     DeleteForever,
 
-    /// Takes the strip away.
+    /// Takes the strip away; in a new release or deck, closes it unmade.
     Cancel,
+
+    /// Makes the new release or deck that is typed.
+    Create,
 
     Close,
 }
@@ -127,6 +130,14 @@ public static class DocumentKeys
     /// The action of a key pressed in the panel: "Ctrl+Enter", "↑↓", "D", "C", "E", "Space", "A", "Del"
     /// or "Esc". A held pair answers to its key too ("Enter 2s"). Null when the line has no open
     /// pair for it.
+    /// A new release or deck before it is made: «Enter create · Esc cancel», create closed while
+    /// it has no name. The forms had the buttons Cancel and Create (D-609).
+    public static IReadOnlyList<DocumentKey> Draft(bool named) =>
+    [
+        new(new KeyPair(InputMap.Key(InputAction.Open), Strings.KeysCreate, named ? KeyTone.Normal : KeyTone.Closed), DocumentAction.Create),
+        new(KeyPairs.Cancel, DocumentAction.Cancel),
+    ];
+
     public static DocumentAction? ActionOf(IReadOnlyList<DocumentKey> keys, string key) =>
         keys.FirstOrDefault(k => k.Open && (k.Pair.Key == key || (k.Pair.Holds && k.Pair.Key.StartsWith(key + " ", StringComparison.Ordinal))))?.Action;
 

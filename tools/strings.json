@@ -4001,15 +4001,15 @@
   [
     "OfficeNewDeckFolderPick",
     [
-      "Choose",
-      "Выбрать"
+      "choose",
+      "выбрать"
     ]
   ],
   [
     "OfficeNewDeckFolderClear",
     [
-      "Remove",
-      "Убрать"
+      "remove",
+      "убрать"
     ]
   ],
   [
@@ -6215,6 +6215,13 @@
     [
       "save",
       "сохранить"
+    ]
+  ],
+  [
+    "KeysCreate",
+    [
+      "create",
+      "создать"
     ]
   ],
   [

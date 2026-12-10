@@ -607,8 +607,8 @@ public enum Strings {
         "OfficeNewDeckFolder": ("folder", "папка"),
         "OfficeNewDeckFolderNone": ("Sessions of the deck start in the Office folder.", "Сессии колоды стартуют в папке Офиса."),
         "OfficeNewDeckFolderHint": ("Sessions of the deck start here.", "Здесь стартуют сессии колоды."),
-        "OfficeNewDeckFolderPick": ("Choose", "Выбрать"),
-        "OfficeNewDeckFolderClear": ("Remove", "Убрать"),
+        "OfficeNewDeckFolderPick": ("choose", "выбрать"),
+        "OfficeNewDeckFolderClear": ("remove", "убрать"),
         "Create": ("Create", "Создать"),
         "OfficeNewDeckNoName": ("Give the deck a name.", "Дай колоде название."),
         "OfficeNewDeckBadCode": ("This name gives no short code for the deck. Use at least two Latin or Russian letters.", "Из этого названия не выходит короткий код колоды. Нужны хотя бы две латинские или русские буквы."),
@@ -924,6 +924,7 @@ public enum Strings {
         "KeysChecklistStep": ("step", "шаг"),
         "KeysStep": ("move", "сдвинуть"),
         "KeysSave": ("save", "сохранить"),
+        "KeysCreate": ("create", "создать"),
         "KeysKeep": ("keep", "оставить"),
         "KeysDictate": ("dictate", "надиктовать"),
         "KeysEditor": ("editor", "редактор"),
@@ -2786,10 +2787,10 @@ public enum Strings {
     /// Sessions of the deck start here.
     public static var officeNewDeckFolderHint: String { Strings.get("OfficeNewDeckFolderHint") }
 
-    /// Choose
+    /// choose
     public static var officeNewDeckFolderPick: String { Strings.get("OfficeNewDeckFolderPick") }
 
-    /// Remove
+    /// remove
     public static var officeNewDeckFolderClear: String { Strings.get("OfficeNewDeckFolderClear") }
 
     /// Create
@@ -3736,6 +3737,9 @@ public enum Strings {
 
     /// save
     public static var keysSave: String { Strings.get("KeysSave") }
+
+    /// create
+    public static var keysCreate: String { Strings.get("KeysCreate") }
 
     /// keep
     public static var keysKeep: String { Strings.get("KeysKeep") }

@@ -119,7 +119,19 @@ sealed class OfficeNewDeckPanel : FloatingPanel
                 e.Handled = true;
                 Closed?.Invoke();
             }
-            else if (InputKeys.IsKey(e.Key, InputAction.Open) && e.OriginalSource == _name)
+            else if (e.OriginalSource is not TextBox && Keyboard.Modifiers == ModifierKeys.None && InputKeys.IsKey(e.Key, InputAction.New))
+            {
+                e.Handled = true;
+                PickFolder();
+            }
+            else if (e.OriginalSource is not TextBox && Keyboard.Modifiers == ModifierKeys.None && InputKeys.IsKey(e.Key, InputAction.Delete) && _folder is not null)
+            {
+                e.Handled = true;
+                ClearFolder();
+            }
+            // Enter makes the deck from anywhere in the panel, as its pair says; a focused button
+            // of an icon or a colour keeps its own Enter.
+            else if (InputKeys.IsKey(e.Key, InputAction.Open) && e.OriginalSource is not System.Windows.Controls.Primitives.ButtonBase)
             {
                 e.Handled = true;
                 Create();
@@ -198,13 +210,16 @@ sealed class OfficeNewDeckPanel : FloatingPanel
         Margin = new Thickness(0, 14, 0, 10),
     };
 
+    /// «Enter create · Esc cancel» at the foot of the panel, pairs as everywhere (D-609); «save»
+    /// when a deck is edited.
     private FrameworkElement Buttons()
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 16, 0, 0) };
-        var cancel = Flat(Strings.Cancel, () => Closed?.Invoke(), ghost: false);
-        cancel.Margin = new Thickness(0, 0, 8, 0);
+        var make = new KeyPair(InputMap.Key(InputAction.Open), _editing is null ? Strings.KeysCreate : Strings.KeysSave);
+        row.Children.Add(KeysLine.Pair(new KeyAction(make, Create)));
+        var cancel = KeysLine.Pair(new KeyAction(KeyPairs.Cancel, () => Closed?.Invoke()));
+        cancel.Margin = new Thickness(KeysLine.PairGap, 0, 0, 0);
         row.Children.Add(cancel);
-        row.Children.Add(Flat(_editing is null ? Strings.Create : Strings.Save, Create, ghost: false, main: true));
         return row;
     }
 
@@ -219,23 +234,20 @@ sealed class OfficeNewDeckPanel : FloatingPanel
     {
         _folderPart.Children.Clear();
         var row = new DockPanel { LastChildFill = true };
-        var pick = Flat(Strings.OfficeNewDeckFolderPick, PickFolder, ghost: false);
-        DockPanel.SetDock(pick, Dock.Right);
+        // «N choose · Del remove», as the folders of an environment (D-558); the keys work while the
+        // name is not being typed.
+        var pairs = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+        pairs.Children.Add(KeysLine.Pair(new KeyAction(new KeyPair(InputMap.Key(InputAction.New), Strings.OfficeNewDeckFolderPick), PickFolder)));
         if (_folder is not null)
         {
-            var clear = Flat(Strings.OfficeNewDeckFolderClear, () =>
-            {
-                _folder = null;
-                DrawFolder();
-            }, ghost: false);
-            clear.Margin = new Thickness(8, 0, 0, 0);
-            DockPanel.SetDock(clear, Dock.Right);
-            row.Children.Add(clear);
+            var clear = KeysLine.Pair(new KeyAction(new KeyPair(InputMap.Key(InputAction.Delete), Strings.OfficeNewDeckFolderClear), ClearFolder));
+            clear.Margin = new Thickness(KeysLine.PairGap, 0, 0, 0);
+            pairs.Children.Add(clear);
         }
 
-        pick.Margin = new Thickness(12, 0, 0, 0);
-        row.Children.Add(pick);
-        var path = Text(_folder is null ? Strings.OfficeNewDeckFolderNone : Tail(_folder), "TextSmall", _folder is null ? "QuietText" : "Ink", FontWeights.Normal);
+        DockPanel.SetDock(pairs, Dock.Right);
+        row.Children.Add(pairs);
+        var path = Text(_folder is null ? Strings.OfficeNewDeckFolderNone : Tail(PageLines.ShortPath(_folder)), "TextSmall", _folder is null ? "QuietText" : "Ink", FontWeights.Normal);
         path.VerticalAlignment = VerticalAlignment.Center;
         path.TextWrapping = TextWrapping.Wrap;
         path.ToolTip = _folder;
@@ -247,6 +259,12 @@ sealed class OfficeNewDeckPanel : FloatingPanel
             hint.Margin = new Thickness(0, 6, 0, 0);
             _folderPart.Children.Add(hint);
         }
+    }
+
+    private void ClearFolder()
+    {
+        _folder = null;
+        DrawFolder();
     }
 
     /// The cells of the type the path has beside its buttons.
@@ -277,13 +295,12 @@ sealed class OfficeNewDeckPanel : FloatingPanel
     }
 
     /// A switch of parts in a hairline, as Product or Area is.
-    private static PixelBorder Switch(Panel parts) => new()
+    /// A choice among words, «[Продукт] Область», as every choice of the window (D-493, D-609).
+    private static Panel Switch(Panel parts)
     {
-        BorderBrush = Tokens.Brush("Hairline"),
-        BorderThickness = new Thickness(1),
-        HorizontalAlignment = HorizontalAlignment.Left,
-        Child = parts,
-    };
+        parts.HorizontalAlignment = HorizontalAlignment.Left;
+        return parts;
+    }
 
     /// The environments by their names, the chosen one lit.
     private void DrawEnvironments()
@@ -314,15 +331,23 @@ sealed class OfficeNewDeckPanel : FloatingPanel
         DrawKinds();
     }
 
-    private static Button SwitchPart(string text, bool on, Action pick)
+    /// One word of a choice: in brackets when chosen, brighter under the mouse, a click picks it.
+    private static FrameworkElement SwitchPart(string text, bool on, Action pick)
     {
-        var face = new Border
+        var word = new Border
         {
-            Background = on ? Tokens.Brush("Raised") : Brushes.Transparent,
-            Padding = new Thickness(14, 3, 14, 3),
-            Child = Text(text, "TextBody", on ? "Ink" : "QuietText", FontWeights.Normal),
+            Background = Brushes.Transparent,
+            Cursor = Cursors.Hand,
+            Margin = new Thickness(0, 0, BracketChoice.WordGap, 0),
+            Child = BracketChoice.Option(text, on, "TextBody"),
         };
-        return Choice(face, pick);
+        App.Hover.On(word);
+        word.MouseLeftButtonUp += (_, e) =>
+        {
+            e.Handled = true;
+            pick();
+        };
+        return word;
     }
 
     private void DrawIcons()
