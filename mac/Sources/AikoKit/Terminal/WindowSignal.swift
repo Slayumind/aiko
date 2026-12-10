@@ -25,4 +25,21 @@ public enum WindowSignals {
     public static func nearLimit(_ tone: LimitTone, office: Bool) -> Bool {
         !office && tone == .critical
     }
+
+    /// The step of violet of the environment shown, by the steps of its percent (D-537, D-608):
+    /// light from 50 %, stronger from 75 %, full from 90 %. Numbers that are old or not there yet
+    /// colour nothing, and with the Office open no environment is shown. The views still read
+    /// nearLimit: they move to the steps with the window of two branches (AIKO-577).
+    public static func step(_ tone: LimitTone, percent: Int?, office: Bool) -> LimitStep {
+        guard !office, tone != .unknown, let percent else { return .plain }
+        if percent >= TrayMood.tiredAt { return .strong }
+        if percent >= 75 { return .soft }
+        if percent >= 50 { return .light }
+        return .plain
+    }
+}
+
+/// The step of the violet of a limit (D-608): none, light, stronger, full.
+public enum LimitStep: Sendable, Equatable {
+    case plain, light, soft, strong
 }

@@ -52,11 +52,14 @@ struct TerminalRulesTests {
     }
 
     @Test
-    func everyCaseFindsTheSameEnvironmentNearItsLimit() {
-        for row in SpecCases.json("window-signal")["nearLimit"]?.arrayValue ?? [] {
+    func everyCaseFindsTheSameStepOfTheLimit() {
+        let steps: [String: LimitStep] = ["plain": .plain, "light": .light, "soft": .soft, "strong": .strong]
+        for row in SpecCases.json("window-signal")["steps"]?.arrayValue ?? [] {
             let tone = Self.tone(row["tone"]?.stringValue ?? "")
+            let percent = row["percent"]?.int64Value.map { Int($0) }
             #expect(
-                WindowSignals.nearLimit(tone, office: row["office"]?.boolValue ?? false) == row["nearLimit"]?.boolValue,
+                WindowSignals.step(tone, percent: percent, office: row["office"]?.boolValue ?? false)
+                    == steps[row["step"]?.stringValue ?? ""],
                 "\(row["name"]?.stringValue ?? "")")
         }
     }

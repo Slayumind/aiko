@@ -1,5 +1,5 @@
 {
-  "comment": "What the colour of the terminal window says about the chosen environment: a stopped session first, then a question, then work, in the one order of the signs (D-584). A limit near its end does not colour the window: from 90 % the texts of the chosen environment turn quiet violet instead (D-537). nearLimit: the environment shown is near its end when its tone is critical and the Office is not open.",
+  "comment": "What the colour of the terminal window says about the chosen environment: a stopped session first, then a question, then work, in the one order of the signs (D-584). A limit does not colour the window by a state: the texts of the chosen environment turn violet step by step instead (D-537, D-608). steps: the step of the environment shown from its tone and percent: light from 50 %, soft from 75 %, strong from 90 %; plain while its numbers are old or not there, and while the Office is open.",
   "signals": [
     {
       "name": "nothing runs",
@@ -49,36 +49,69 @@
       "signal": "waiting"
     }
   ],
-  "nearLimit": [
+  "steps": [
     {
-      "name": "90 % in the chosen environment",
+      "name": "95 % in the chosen environment",
       "tone": "critical",
+      "percent": 95,
       "office": false,
-      "nearLimit": true
+      "step": "strong"
     },
     {
-      "name": "89 % is still the warning",
+      "name": "90 % is the full violet",
+      "tone": "critical",
+      "percent": 90,
+      "office": false,
+      "step": "strong"
+    },
+    {
+      "name": "89 % is the stronger violet",
       "tone": "caution",
+      "percent": 89,
       "office": false,
-      "nearLimit": false
+      "step": "soft"
     },
     {
-      "name": "far from the end",
+      "name": "75 % is the stronger violet",
+      "tone": "caution",
+      "percent": 75,
+      "office": false,
+      "step": "soft"
+    },
+    {
+      "name": "74 % is the light violet",
+      "tone": "caution",
+      "percent": 74,
+      "office": false,
+      "step": "light"
+    },
+    {
+      "name": "50 % is the light violet",
       "tone": "normal",
+      "percent": 50,
       "office": false,
-      "nearLimit": false
+      "step": "light"
     },
     {
-      "name": "no numbers yet",
-      "tone": "unknown",
+      "name": "49 % has no violet",
+      "tone": "normal",
+      "percent": 49,
       "office": false,
-      "nearLimit": false
+      "step": "plain"
+    },
+    {
+      "name": "old numbers colour nothing",
+      "tone": "unknown",
+      "percent": 95,
+      "office": false,
+      "step": "plain"
     },
     {
       "name": "the Office is open: no environment is chosen",
       "tone": "critical",
+      "percent": 95,
       "office": true,
-      "nearLimit": false
+      "step": "plain"
     }
   ]
 }

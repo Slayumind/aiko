@@ -532,7 +532,7 @@ sealed partial class TerminalPanel : UserControl
         var times = view.Groups.SelectMany(group => group.Rows)
             .Select(row => SessionRows.Time(row, seconds) is { } time ? SessionRows.TimeText(time) : "")
             .ToList();
-        return [view with { Tabs = [], Now = default }, view.Tabs.FirstOrDefault(tab => tab.Selected)?.Tone, view.NearLimit, times, _narrow, _narrowShown, _closing, _renaming is not null];
+        return [view with { Tabs = [], Now = default }, view.Tabs.FirstOrDefault(tab => tab.Selected)?.Tone, view.LimitStep, times, _narrow, _narrowShown, _closing, _renaming is not null];
     }
 
     // ---- the place of the terminal ----

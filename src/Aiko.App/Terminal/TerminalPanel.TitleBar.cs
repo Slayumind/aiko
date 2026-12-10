@@ -48,9 +48,9 @@ sealed partial class TerminalPanel
         var others = view.Office is not null;
         Pair(_branchPair,
         [
-            Chip(AgentsFace(agents, view), Strings.BranchAgents, !others, BranchChips.Mark(agents), null, PercentTone.Plain,
+            Chip(AgentsFace(agents, view), Strings.BranchAgents, !others, BranchChips.Mark(agents), null, LimitStep.Plain,
                 Tip(Strings.BranchAgents, InputMap(Aiko.Core.Series.InputAction.Agents), BranchChips.Row(agents)), () => BranchPicked?.Invoke(WindowBranch.Agents), chip => _branchChips[WindowBranch.Agents] = chip),
-            Chip(Glyph.Draw(BranchChips.OfficeIcon, GlyphSize.List, "QuietText"), Strings.Office, others, null, null, PercentTone.Plain,
+            Chip(Glyph.Draw(BranchChips.OfficeIcon, GlyphSize.List, "QuietText"), Strings.Office, others, null, null, LimitStep.Plain,
                 Tip(Strings.Office, InputMap(Aiko.Core.Series.InputAction.Office), ""), () => BranchPicked?.Invoke(WindowBranch.Office), chip => _branchChips[WindowBranch.Office] = chip),
         ]);
 
@@ -59,8 +59,8 @@ sealed partial class TerminalPanel
             var lens = view.OfficeLens;
             Pair(_bottomPair,
             [
-                Chip(Glyph.Draw("plan-list", GlyphSize.List, "QuietText"), Strings.OfficePlan, lens == OfficePage.Plan, null, null, PercentTone.Plain, null, () => SectionPicked?.Invoke(OfficePage.Plan), chip => _lensChips[OfficePage.Plan] = chip),
-                Chip(Glyph.Draw("poll-vertical", GlyphSize.List, "QuietText"), Strings.OfficeDashboard, lens == OfficePage.Dashboard, null, null, PercentTone.Plain, null, () => SectionPicked?.Invoke(OfficePage.Dashboard), chip => _lensChips[OfficePage.Dashboard] = chip),
+                Chip(Glyph.Draw("plan-list", GlyphSize.List, "QuietText"), Strings.OfficePlan, lens == OfficePage.Plan, null, null, LimitStep.Plain, null, () => SectionPicked?.Invoke(OfficePage.Plan), chip => _lensChips[OfficePage.Plan] = chip),
+                Chip(Glyph.Draw("poll-vertical", GlyphSize.List, "QuietText"), Strings.OfficeDashboard, lens == OfficePage.Dashboard, null, null, LimitStep.Plain, null, () => SectionPicked?.Invoke(OfficePage.Dashboard), chip => _lensChips[OfficePage.Dashboard] = chip),
             ]);
         }
         else
@@ -171,23 +171,33 @@ sealed partial class TerminalPanel
             return;
         }
 
+        // A chip is weighed with all it holds: a percent the last fit hid would never come back.
         var needs = chips.Select(chip =>
         {
+            foreach (UIElement part in ((Panel)chip.Child).Children)
+            {
+                part.ClearValue(VisibilityProperty);
+            }
+
             chip.Child.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
             return chip.Child.DesiredSize.Width + chip.Padding.Left + chip.Padding.Right + 2;
         }).ToList();
-        var shares = BranchChips.Shares(pair.ActualWidth - (ChipGap * (chips.Count - 1)), needs);
+        var chosen = chips.FindIndex(chip => chip.Tag is ChipFit { Chosen: true });
+        var shares = BranchChips.Shares(pair.ActualWidth - (ChipGap * (chips.Count - 1)), needs, chosen);
         for (var at = 0; at < chips.Count; at++)
         {
             pair.ColumnDefinitions[at * 2].Width = new GridLength(shares[at], GridUnitType.Star);
         }
+
+        pair.UpdateLayout();
+        chips.ForEach(chip => (chip.Tag as ChipFit)?.Refit());
     }
 
     /// One chip (D-595): a thin frame of Hairline with the text Quiet; the chosen one has the frame
     /// and the text in Ink and no ground. A glyph takes the tone of its text; the face of the persona
     /// is a picture and keeps its colours. The mark is the sign in its colour and the number in Ink; the
     /// percent of a limit stands after the name, and a narrow chip drops it before the mark.
-    private FrameworkElement Chip(FrameworkElement? icon, string word, bool chosen, ChipMark? mark, string? percent, PercentTone tone, string? tip, Action click, Action<FrameworkElement> keep)
+    private FrameworkElement Chip(FrameworkElement? icon, string word, bool chosen, ChipMark? mark, string? percent, LimitStep tone, string? tip, Action click, Action<FrameworkElement> keep)
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         if (icon is not null)
@@ -211,7 +221,7 @@ sealed partial class TerminalPanel
         TextBlock? limit = null;
         if (percent is not null)
         {
-            limit = Text(percent, "TextSmall", PercentTones.Token(tone), FontWeights.Normal);
+            limit = Text(percent, "TextSmall", LimitSteps.Token(tone), FontWeights.Normal);
             limit.Margin = new Thickness(8, 0, 0, 0);
             limit.VerticalAlignment = VerticalAlignment.Center;
             row.Children.Add(limit);
@@ -243,8 +253,9 @@ sealed partial class TerminalPanel
             Hover.On(chip);
         }
 
-        // In a narrow chip the percent goes first, then the mark (BranchChips.Fit).
-        chip.SizeChanged += (_, _) =>
+        // In a narrow chip the percent goes first, then the mark (BranchChips.Fit). The pair runs
+        // the fit again after it weighs the chips, as their width may stay the same.
+        void Refit()
         {
             limit?.ClearValue(VisibilityProperty);
             sign?.ClearValue(VisibilityProperty);
@@ -262,11 +273,17 @@ sealed partial class TerminalPanel
             {
                 sign.Visibility = Visibility.Collapsed;
             }
-        };
+        }
+
+        chip.Tag = new ChipFit(Refit, chosen);
+        chip.SizeChanged += (_, _) => Refit();
         chip.MouseLeftButtonUp += (_, _) => click();
         keep(chip);
         return chip;
     }
+
+    /// What a pair knows of its chip: how to fit it again, and whether it is the chosen one.
+    private sealed record ChipFit(Action Refit, bool Chosen);
 
     /// The search of the title bar (D-555) stands on every screen; only the first run has nothing
     /// to search.

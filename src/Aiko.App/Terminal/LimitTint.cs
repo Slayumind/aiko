@@ -1,27 +1,27 @@
 using System.Windows.Media;
+using Aiko.Core.Terminal;
 
 namespace Aiko.App;
 
-/// The quiet violet of an environment near the end of its limit (D-537, mock-lx2 of D-557): the
-/// name on its tab, the frame of the terminal with its caption and the names of the folders take
-/// their colours from these brushes, and Set fades all of them at once: the names to LimitSoft,
-/// the frame to LimitLine. The sessions, their signs and their times keep their own colours. The
-/// brushes stay when the list is drawn anew, so a folder drawn in the middle of a fade fades with
-/// the rest.
+/// The violet of an environment as its limit runs out (D-537, D-608): the name over the terminal,
+/// the frame of the terminal and the names of the folders take their colours from these brushes,
+/// and Set fades all of them at once to the colours of a step (LimitSteps). The sessions, their
+/// signs and their times keep their own colours. The brushes stay when the list is drawn anew, so
+/// a folder drawn in the middle of a fade fades with the rest.
 sealed class LimitTint
 {
-    private readonly (SolidColorBrush Brush, Color Normal, Color Near)[] _all;
-    private bool _near;
+    private readonly (SolidColorBrush Brush, Func<LimitStep, string> Colour)[] _all;
+    private LimitStep _step;
 
     public LimitTint()
     {
-        Name = Make("InkColor", "LimitSoftColor", out var name);
-        Folder = Make("QuietTextColor", "LimitSoftColor", out var folder);
-        Line = Make("HairlineColor", "LimitLineColor", out var line);
-        _all = [name, folder, line];
+        Name = Make(LimitSteps.NameColour);
+        Folder = Make(LimitSteps.FolderColour);
+        Line = Make(LimitSteps.LineColour);
+        _all = [(Name, LimitSteps.NameColour), (Folder, LimitSteps.FolderColour), (Line, LimitSteps.LineColour)];
     }
 
-    /// The name of the environment on its tab, and of the session over the terminal.
+    /// The name of the session over the terminal.
     public SolidColorBrush Name { get; }
 
     /// The name of a folder in the list.
@@ -30,33 +30,29 @@ sealed class LimitTint
     /// The frame of the terminal.
     public SolidColorBrush Line { get; }
 
-    /// Turns the violet on or off over Motion.Unfold; with motion off it changes at once.
-    public void Set(bool near)
+    /// Moves the violet to a step over Motion.Unfold; with motion off it changes at once.
+    public void Set(LimitStep step)
     {
-        if (near == _near)
+        if (step == _step)
         {
             return;
         }
 
-        _near = near;
-        foreach (var (brush, normal, violet) in _all)
+        _step = step;
+        foreach (var (brush, colour) in _all)
         {
+            var to = Tokens.Colour(colour(step));
             if (Motion.IsOn)
             {
-                brush.BeginAnimation(SolidColorBrush.ColorProperty, Motion.To(near ? violet : normal, Motion.Unfold));
+                brush.BeginAnimation(SolidColorBrush.ColorProperty, Motion.To(to, Motion.Unfold));
             }
             else
             {
                 brush.BeginAnimation(SolidColorBrush.ColorProperty, null);
-                brush.Color = near ? violet : normal;
+                brush.Color = to;
             }
         }
     }
 
-    private static SolidColorBrush Make(string normal, string near, out (SolidColorBrush, Color, Color) entry)
-    {
-        var brush = new SolidColorBrush(Tokens.Colour(normal));
-        entry = (brush, Tokens.Colour(normal), Tokens.Colour(near));
-        return brush;
-    }
+    private static SolidColorBrush Make(Func<LimitStep, string> colour) => new(Tokens.Colour(colour(LimitStep.Plain)));
 }

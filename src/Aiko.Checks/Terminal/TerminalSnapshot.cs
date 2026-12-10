@@ -96,13 +96,15 @@ static class TerminalSnapshot
         var seconds = now.ToUnixTimeSeconds();
         // "work-…": the second environment is the chosen one.
         var active = part?.StartsWith("work", StringComparison.Ordinal) == true ? "Work · Kodiaks" : "Aiko";
-        // "frame-near": the chosen environment is at 91 %, near the end of its limit (D-537).
+        // "frame-near": the chosen environment is at 91 %, near the end of its limit (D-537);
+        // "frame-at<percent>", as frame-at55, puts it at that percent, for the steps of D-608.
         var near = part?.StartsWith("frame-near", StringComparison.Ordinal) == true;
+        int? at = part is { } named && named.StartsWith("frame-at", StringComparison.Ordinal) && int.TryParse(named["frame-at".Length..], out var asked) ? asked : near ? 91 : null;
         var view = new TerminalView(
             [
                 // Aiko is far from its limit and names none, unless "frame-near" puts its week at 91 %;
                 // Work is near the end of its five hours (D-569).
-                new TabView("Aiko", active == "Aiko", new SessionCounts(2, 0, 1, 0, null), near ? new LimitBadge(LimitKind.SevenDay, 91, LimitTone.Critical) { ResetsAt = now.AddDays(2) } : new LimitBadge(LimitKind.FiveHour, 42, LimitTone.Normal)),
+                new TabView("Aiko", active == "Aiko", new SessionCounts(2, 0, 1, 0, null), at is { } percent ? new LimitBadge(LimitKind.SevenDay, percent, CardState.ToneFor(percent, DataFreshness.Live)) { ResetsAt = now.AddDays(2) } : new LimitBadge(LimitKind.FiveHour, 42, LimitTone.Normal)),
                 new TabView("Work · Kodiaks", active != "Aiko", new SessionCounts(1, 1, 0, 1, null), new LimitBadge(LimitKind.FiveHour, 82, LimitTone.Caution) { ResetsAt = now.AddMinutes(70) }),
             ],
             part?.StartsWith("office", StringComparison.Ordinal) == true ? OfficePage.Plan : null,

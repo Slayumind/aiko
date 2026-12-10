@@ -30,7 +30,12 @@
 
   <!-- The quiet violet of an environment near the end of its limit (D-537): the second lines of the session list, the names of folders and sleeping sessions, the frame of the terminal. -->
   <Color x:Key="LimitMutedColor">#FFA596CF</Color>
+  <SolidColorBrush x:Key="LimitMuted" Color="{StaticResource LimitMutedColor}" />
   <Color x:Key="LimitQuietColor">#FF7D70A8</Color>
+
+  <!-- The frame of the terminal steps with the limit (D-608): faint from 50 %, soft from 75 %, LimitLine from 90 %. -->
+  <Color x:Key="LimitLineFaintColor">#599D7BFF</Color>
+  <Color x:Key="LimitLineSoftColor">#8C9D7BFF</Color>
   <Color x:Key="LimitLineColor">#BF9D7BFF</Color>
   <Color x:Key="QuietTextColor">#FF7A7A7A</Color>
   <SolidColorBrush x:Key="QuietText" Color="{StaticResource QuietTextColor}" />
