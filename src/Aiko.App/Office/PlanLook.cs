@@ -96,15 +96,10 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
             var mark = Lined(SignMark.Create(state));
             mark.HorizontalAlignment = HorizontalAlignment.Left;
             mark.VerticalAlignment = VerticalAlignment.Top;
-            if (!lit)
-            {
-                mark.Foreground = Tokens.Brush("BarTrack");
-            }
-
             grid.Children.Add(mark);
         }
 
-        var tone = !lit ? "BarTrack" : selected ? "Ink" : done ? "QuietText" : "Muted";
+        var tone = selected ? "Ink" : done ? "QuietText" : "Muted";
         var words = Small(title, tone);
         words.TextWrapping = TextWrapping.Wrap;
         words.VerticalAlignment = VerticalAlignment.Top;
@@ -112,16 +107,22 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
         grid.Children.Add(words);
         if (!selected)
         {
-            Widgets.FadeOnHover(grid, words, tone, lit ? "Ink" : "Muted");
+            Widgets.FadeOnHover(grid, words, tone, "Ink");
         }
 
         if (meta is not null)
         {
-            var right = Small(meta, lit ? "QuietText" : "BarTrack");
+            var right = Small(meta, "QuietText");
             right.VerticalAlignment = VerticalAlignment.Top;
             right.Margin = new Thickness(SignGap, 0, 0, 0);
             Grid.SetColumn(right, 2);
             grid.Children.Add(right);
+        }
+
+        // Not chosen while something else is: the veil of the light, as everywhere (D-609).
+        if (!lit)
+        {
+            Spotlight.Shade(grid);
         }
 
         grid.ToolTip = title;

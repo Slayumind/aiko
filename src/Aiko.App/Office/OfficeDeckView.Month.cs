@@ -99,14 +99,15 @@ sealed partial class OfficeDeckView
     }
 
     /// One release: its name, «критерии 14 из 28 · карточки 34 из 44» and the bar of its criteria;
-    /// a shipped one «[x] name» and the day it shipped. The selected one has the ground of a row.
+    /// a shipped one «[x] name» and the day it shipped. The selected one is in brackets, without a
+    /// ground; the others go under the veil of the light (D-609).
     private FrameworkElement ReleaseRow(DeckMonthRow row, int column)
     {
         var selected = _pick is { Kind: DeckPickKind.Release } pick && pick.Number == row.Release.Number;
         var lit = _pick is null || selected;
         var words = new StackPanel();
         var name = row.Shipped ? "[x] " + row.Release.Name : BracketChoice.Bracketed(row.Release.Name, selected);
-        var title = Widgets.Text(name, "TextBody", selected ? "Ink" : lit ? "Muted" : "QuietText", FontWeights.Normal);
+        var title = Widgets.Text(name, "TextBody", selected ? "Ink" : "Muted", FontWeights.Normal);
         title.TextTrimming = TextTrimming.CharacterEllipsis;
         title.ToolTip = row.Release.Name;
         words.Children.Add(title);
@@ -121,16 +122,24 @@ sealed partial class OfficeDeckView
         {
             var bar = new FlatBar { Height = row.Ticked == 0 ? EmptyBar : CriteriaBar, Margin = new Thickness(0, 8, 0, 0), Background = Brushes.Transparent };
             var colour = OfficeLook.DeckBrush(_board?.Deck.Color);
-            bar.Show(FlatBar.From(row.Bar, _ => colour, _ => lit));
+            // The veil of the row covers the bar too.
+            bar.Show(FlatBar.From(row.Bar, _ => colour, null));
             words.Children.Add(bar);
+        }
+
+        var shaded = new Grid();
+        shaded.Children.Add(words);
+        if (!lit)
+        {
+            Spotlight.Shade(shaded);
         }
 
         var element = new Border
         {
-            Background = selected ? Tokens.Brush("Raised") : Brushes.Transparent,
+            Background = Brushes.Transparent,
             Padding = new Thickness(12, 10, 12, 12),
             Cursor = Cursors.Hand,
-            Child = words,
+            Child = shaded,
         };
         Hover.On(element);
         var id = _shownReleases.Count;
