@@ -81,6 +81,9 @@ public static class SettingsKeys
 
     public static KeyPair AddFact => new(InputMap.Key(InputAction.New), Strings.SettingsKeyAddFact);
 
+    /// Saving a fact that is typed: closed while there is no text or it is too long (D-609).
+    public static KeyPair SaveFact(bool can) => new(InputMap.Key(InputAction.Open), Strings.KeysSave, can ? KeyTone.Normal : KeyTone.Closed);
+
     public static KeyPair OpenMemoryFile => new(InputMap.Key(InputAction.OpenFile), Strings.SettingsKeyOpenFile);
 
     public static KeyPair EraseMemory => new(InputMap.Key(InputAction.Delete), Strings.SettingsKeyErase, KeyTone.Danger);

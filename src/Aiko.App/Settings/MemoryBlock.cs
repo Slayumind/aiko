@@ -172,17 +172,14 @@ sealed class MemoryBlock : StackPanel
     {
         var grid = new Grid { Margin = new Thickness(14, 10, 14, 10) };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(56) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(120) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(48) });
 
         grid.Children.Add(new TextBlock { Text = Title(section.Category), Style = StyleOf("RowName"), FontSize = Tokens.Get<double>("TextBody") });
 
-        var bar = new Grid { Height = 2, VerticalAlignment = VerticalAlignment.Center };
-        bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Math.Min(section.Count, section.Quota), GridUnitType.Star) });
-        bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Math.Max(section.Quota - section.Count, 0), GridUnitType.Star) });
-        bar.Children.Add(new Border { Background = Tokens.Brush("Raised") });
-        Grid.SetColumnSpan(bar.Children[0], 2);
-        bar.Children.Add(new Border { Background = Tokens.Brush("Muted") });
+        // The quota as the bars of the window: a division a place, the filled ones bright.
+        var bar = new FlatBar { Height = FlatBar.Thin, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0), Background = Brushes.Transparent };
+        bar.Show(DocumentParts.Divisions(Enumerable.Range(0, section.Quota).Select(at => at < section.Count), Tokens.Brush("Muted")));
         Grid.SetColumn(bar, 1);
         grid.Children.Add(bar);
 
@@ -252,12 +249,12 @@ sealed class MemoryBlock : StackPanel
             words.Children.Add(keys);
         }
 
-        // A mark, a word and a colour: never the colour alone (DESIGN.md).
+        // A word and a colour: never the colour alone (DESIGN.md).
         if (shown.TooLong)
         {
             words.Children.Add(new TextBlock
             {
-                Text = "● " + string.Format(Strings.MemoryTooLong, shown.Length, MemoryRules.MaxLength),
+                Text = string.Format(Strings.MemoryTooLong, shown.Length, MemoryRules.MaxLength),
                 Style = StyleOf("RowHint"),
                 FontFamily = Tokens.Mono,
                 Foreground = Tokens.Brush("Caution"),
@@ -311,15 +308,11 @@ sealed class MemoryBlock : StackPanel
             new Thickness(14, 10, 12, 10),
             canSave: !full);
 
-        var tabs = new StackPanel { Orientation = Orientation.Horizontal };
-        foreach (var each in MemoryRules.Categories)
-        {
-            var tab = new RadioButton { Style = StyleOf("Segment"), GroupName = "MemoryCategory", Content = Tab(each), IsChecked = each == category };
-            tab.Checked += (_, _) => Show(() => _adding = each);
-            tabs.Children.Add(tab);
-        }
-
-        form.Children.Insert(0, new Border { Style = StyleOf("SegmentBar"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 8), Child = tabs });
+        // The section is a choice among words, «Ты [Работа] Проекты Вкус», as every choice (D-493).
+        var categories = MemoryRules.Categories.ToList();
+        var tabs = new BracketChoice([.. categories.Select(Tab)], categories.IndexOf(category)) { Margin = new Thickness(0, 0, 0, 8), HorizontalAlignment = HorizontalAlignment.Left };
+        tabs.Picked += at => Show(() => _adding = categories[at]);
+        form.Children.Insert(0, tabs);
         if (full)
         {
             form.Children.Add(Hint(Strings.MemoryFull, new Thickness(0, 6, 0, 0)));
@@ -328,8 +321,10 @@ sealed class MemoryBlock : StackPanel
         return form;
     }
 
-    /// Two fields, Save, Cancel and the count. Save is off while there is no text or the count is
-    /// over the limit, so the person never types into a refusal.
+    /// Two fields, the count and the pairs «Enter save · Esc cancel», as every page of the settings
+    /// (D-558). Save is closed while there is no text or the count is over the limit, so the person
+    /// never types into a refusal. Enter and Esc work in the fields too: a field keeps its keys from
+    /// the page, so it answers them itself.
     private StackPanel Form(
         string text, string meaning, MemoryFact? editing, Action<string, string> save, Action cancel, Thickness margin, bool canSave = true)
     {
@@ -337,13 +332,16 @@ sealed class MemoryBlock : StackPanel
         var meaningBox = Field(meaning, Strings.MemoryMeaningPlaceholder, out var meaningField);
         meaningBox.Margin = new Thickness(0, 6, 0, 0);
 
-        var saveButton = TextButton(Strings.Save, "SmallButton", () => save(textField.Text, meaningField.Text));
-        saveButton.Background = Tokens.Brush("Ink");
-        saveButton.Foreground = Tokens.Brush("Background");
-        var cancelButton = TextButton(Strings.Cancel, "GhostButton", () => Show(cancel));
-        cancelButton.Margin = new Thickness(4, 0, 0, 0);
-
         var count = new TextBlock { Style = StyleOf("RowHint"), FontFamily = Tokens.Mono, VerticalAlignment = VerticalAlignment.Center };
+        var pairs = new ContentControl { Focusable = false };
+        var can = false;
+        void Save()
+        {
+            if (can)
+            {
+                save(textField.Text, meaningField.Text);
+            }
+        }
 
         void Count()
         {
@@ -351,19 +349,40 @@ sealed class MemoryBlock : StackPanel
             var fits = MemoryRules.Fits(length);
             count.Text = string.Format(Strings.MemoryCount, length, MemoryRules.MaxLength);
             count.Foreground = Tokens.Brush(fits ? "Muted" : "Caution");
-            saveButton.IsEnabled = canSave && fits && !string.IsNullOrWhiteSpace(textField.Text);
-            saveButton.Opacity = saveButton.IsEnabled ? 1 : Tokens.Get<double>("OffOpacity");
+            var could = can;
+            can = canSave && fits && !string.IsNullOrWhiteSpace(textField.Text);
+            if (pairs.Content is null || could != can)
+            {
+                pairs.Content = PageLines.Pairs(
+                    _keys.Pair(SettingsKeys.SaveFact(can), Save),
+                    _keys.Pair(KeyPairs.Cancel, () => Show(cancel)));
+            }
+        }
+
+        void Keys(object sender, KeyEventArgs e)
+        {
+            if (InputKeys.IsKey(e.Key, InputAction.Open))
+            {
+                e.Handled = true;
+                Save();
+            }
+            else if (InputKeys.IsKey(e.Key, InputAction.Back))
+            {
+                e.Handled = true;
+                Show(cancel);
+            }
         }
 
         textField.TextChanged += (_, _) => Count();
         meaningField.TextChanged += (_, _) => Count();
+        textField.KeyDown += Keys;
+        meaningField.KeyDown += Keys;
         Count();
 
         var foot = new DockPanel { Margin = new Thickness(0, 8, 0, 0), LastChildFill = false };
-        DockPanel.SetDock(count, Dock.Right);
+        DockPanel.SetDock(pairs, Dock.Right);
+        foot.Children.Add(pairs);
         foot.Children.Add(count);
-        foot.Children.Add(saveButton);
-        foot.Children.Add(cancelButton);
 
         var form = new StackPanel { Margin = margin };
         form.Children.Add(textBox);
@@ -535,13 +554,6 @@ sealed class MemoryBlock : StackPanel
         Margin = new Thickness(0, 10, 0, 0),
         Child = new TextBlock { Text = text, Style = StyleOf("RowHint"), Foreground = Tokens.Brush("Ink") },
     };
-
-    private static Button TextButton(string text, string style, Action click)
-    {
-        var button = new Button { Content = text, Style = StyleOf(style) };
-        button.Click += (_, _) => click();
-        return button;
-    }
 
     /// An action of a fact: the one icon action of the window, in the square of a row, with the
     /// small icon of the set.

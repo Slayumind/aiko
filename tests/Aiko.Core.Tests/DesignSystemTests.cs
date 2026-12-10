@@ -94,6 +94,11 @@ public class DesignSystemTests
         var lists = Sources("ChoicePopup.cs", "DropDown.cs", "OfficeParts.cs", "PaletteView.cs", "Controls.xaml");
         NoneMatch(@"_listFrame\.Padding|FloatingPanel[^>;]*Padding|Height=""(28|30)""|(?<!_button\.)Height\s*=\s*(28|30)\b", lists);
     }
+    /// An action of the settings is a pair «key action» and a choice is words in brackets (D-558,
+    /// D-493): the memory had a button filled with ink and segments with a ground.
+    [Fact]
+    public void No_button_is_filled_and_no_choice_is_a_segment() =>
+        NoneMatch(@"[Bb]utton\w*\.Background\s*=\s*Tokens\.Brush\(""Ink""\)|""Segment(Bar)?""|Key=""Segment", Sources("*.cs", "*.xaml"));
     /// Three times of motion and no other (D-609): a press, a change of the screen, a hover. The
     /// rest of Motion are waits and rhythms. A time of an animation lives only in Motion: a change of
     /// the screen once took the time of the hover, and a drag, a panel and a mark had their own.

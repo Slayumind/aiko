@@ -83,6 +83,13 @@ public class SettingsSeriesTests
         Assert.All(plain, pair => Assert.NotEqual(KeyTone.Danger, pair.Tone));
     }
 
+    [Fact]
+    public void A_fact_is_saved_by_Enter_and_only_when_it_can_be()
+    {
+        Assert.Equal("Enter", SettingsKeys.SaveFact(can: true).Key);
+        Assert.Equal(KeyTone.Normal, SettingsKeys.SaveFact(can: true).Tone);
+        Assert.Equal(KeyTone.Closed, SettingsKeys.SaveFact(can: false).Tone);
+    }
     [Theory]
     [InlineData(UpdateAction.Check, KeyTone.Normal)]
     [InlineData(UpdateAction.Install, KeyTone.Ready)]
