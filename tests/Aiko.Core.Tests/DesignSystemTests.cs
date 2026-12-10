@@ -125,9 +125,15 @@ public class DesignSystemTests
         NoneMatch("\"(" + string.Join("|", bare) + ")\"", Sources("*.cs", "*.xaml"));
     }
 
+    /// A colour is a token, written as "#…" or as bytes: the blocks of a command line had a palette
+    /// of their own in bytes, and the guard read only "#…". The tray and the badge draw on a taskbar
+    /// that may be light, so their own see-through greys are allowed there and only there.
     [Fact]
-    public void Colours_are_written_only_among_the_tokens() =>
+    public void Colours_are_written_only_among_the_tokens()
+    {
         NoneMatch("\"#[0-9A-Fa-f]{6,8}\"", Sources("*.xaml", "*.cs"), Path.Combine("Theme", "Tokens.xaml"));
+        NoneMatch(@"Color\.FromA?Rgb\(\s*0x|Brush\(\s*0x|(?<!&\s?)\b0x[0-9A-Fa-f]{6}\b", Sources("*.cs"), "BadgeDrawing.cs", "RingDrawing.cs");
+    }
 
     [Fact]
     public void Text_sizes_come_from_tokens() =>
@@ -334,7 +340,8 @@ public class DesignSystemTests
     public void Deck_colours_and_the_blocker_mark_are_named_in_one_place()
     {
         var look = Path.Combine("Office", "OfficeLook.cs");
-        NoneMatch(@"""Deck(Coral|Olive|Lime|Teal|Cyan|Sky|Steel|Indigo|Orchid|Lavender|Rose)""", Sources("*.cs"), look);
+        // The terminal takes its colours of ANSI from the same hues of the palette; it shows no deck.
+        NoneMatch(@"""Deck(Coral|Olive|Lime|Teal|Cyan|Sky|Steel|Indigo|Orchid|Lavender|Rose)""", Sources("*.cs"), look, Path.Combine("Terminal", "TerminalColors.cs"));
         NoneMatch(@"""road-barrier""", Sources("*.cs"), look, Path.Combine("Theme", "IconSet.cs"));
     }
 

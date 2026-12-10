@@ -21,7 +21,7 @@ sealed partial class TerminalEditor
         _voiceActive = line.Word != VoiceWord.None;
         _mic.Visibility = line.Button == VoiceButton.Hidden ? Visibility.Collapsed : Visibility.Visible;
         var recording = line.Button == VoiceButton.Recording;
-        _micBack.Fill = recording ? new SolidColorBrush(Color.FromArgb(0x33, 0xFF, 0x64, 0x67)) : Brushes.Transparent;
+        _micBack.Fill = recording ? Tokens.Brush("DangerAsk") : Brushes.Transparent;
         _micIcon.Stroke = Tokens.Brush(recording ? "Destructive" : "Muted");
         _mic.ToolTip = recording ? Strings.VoiceStopTip : Strings.VoiceButtonTip;
         if (!line.Wave)
