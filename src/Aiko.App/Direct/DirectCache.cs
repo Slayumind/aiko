@@ -63,11 +63,7 @@ static class DirectCache
         {
             Directory.CreateDirectory(Folder);
 
-            var path = Path.Combine(Folder, FileNameFor(snapshot.Environment));
-            var temporary = path + ".tmp";
-
-            File.WriteAllText(temporary, SnapshotFile.ToJson(snapshot));
-            File.Move(temporary, path, overwrite: true);
+            AtomicFile.Replace(Path.Combine(Folder, FileNameFor(snapshot.Environment)), SnapshotFile.ToJson(snapshot));
         }
         catch (IOException)
         {

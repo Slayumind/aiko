@@ -140,8 +140,6 @@ static class SpendScan
 
     private static void WriteAtomically(string path, string text)
     {
-        var temp = path + ".tmp";
-        File.WriteAllText(temp, text, new UTF8Encoding(false));
-        File.Move(temp, path, overwrite: true);
+        AtomicFile.Replace(path, text);
     }
 }
