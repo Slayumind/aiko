@@ -1341,6 +1341,11 @@
           "Danger"
         ],
         [
+          "Rename",
+          "F2",
+          "Normal"
+        ],
+        [
           "Find",
           "Shift+K",
           "Normal"
@@ -1366,6 +1371,11 @@
           "Close",
           "Shift+W",
           "Danger"
+        ],
+        [
+          "Rename",
+          "F2",
+          "Normal"
         ],
         [
           "Find",
@@ -1406,6 +1416,11 @@
           "Danger"
         ],
         [
+          "Rename",
+          "F2",
+          "Normal"
+        ],
+        [
           "Find",
           "Shift+K",
           "Normal"
@@ -1442,6 +1457,11 @@
           "Close",
           "Shift+W",
           "Danger"
+        ],
+        [
+          "Rename",
+          "F2",
+          "Normal"
         ],
         [
           "Find",

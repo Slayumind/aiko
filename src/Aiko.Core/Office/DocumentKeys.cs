@@ -39,7 +39,7 @@ public enum DocumentAction
     /// Asks with the red strip before a delete.
     Delete,
 
-    /// The answer to the strip, held for two seconds.
+    /// The answer to the strip, Space held half a second (D-589).
     DeleteForever,
 
     /// Takes the strip away; in a new release or deck, closes it unmade.

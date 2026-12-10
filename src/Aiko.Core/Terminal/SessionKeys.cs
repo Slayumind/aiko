@@ -10,6 +10,9 @@ public enum SessionKeyAction
 
     /// Opens the question «close?» in the row of the chosen session.
     Close,
+
+    /// F2: the name of the chosen session becomes a field. It worked and was not in the line.
+    Rename,
     Find,
 
     /// Enter: keeps the new name.
@@ -93,6 +96,7 @@ public static class SessionKeys
             Toggle(folded),
             New,
             new(SessionKeyAction.Close, new KeyPair(InputMap.Key(InputAction.CloseSession), Strings.KeysClose, KeyTone.Danger)),
+            new(SessionKeyAction.Rename, new KeyPair(InputMap.Key(InputAction.Rename), Strings.KeysRename)),
             Find,
             .. input is { } kind ? Input(kind) : [],
         ],

@@ -60,12 +60,8 @@ sealed class WindowKeys : IDisposable
     /// guard (D-594, D-598). A real terminal in focus would get the key past WPF otherwise.
     public Func<Key, bool, bool>? QuestionKey { get; set; }
 
-    private const int VirtualF2 = 0x71;
-
     /// An arrow went to the window of a terminal past WPF: the virtual key. For the check door.
     internal event Action<int>? ArrowSent;
-
-    private const int VirtualTab = 0x09;
 
     private const int DropFiles = 0x0233;
 
@@ -101,7 +97,8 @@ sealed class WindowKeys : IDisposable
             return;
         }
 
-        if ((int)message.wParam == VirtualF2 && !Held(VirtualControl) && !Held(VirtualAlt) && !Held(VirtualShift))
+        // The key of Rename from the map (D-576): moving it there moves it here too.
+        if (KeyInterop.KeyFromVirtualKey((int)message.wParam) == InputKeys.KeyOfAction(Aiko.Core.Series.InputAction.Rename) && !Held(VirtualControl) && !Held(VirtualAlt) && !Held(VirtualShift))
         {
             handled = PlainKey?.Invoke(InputKeys.KeyOfAction(Aiko.Core.Series.InputAction.Rename), message.hwnd != _window) ?? false;
             return;
@@ -139,7 +136,7 @@ sealed class WindowKeys : IDisposable
             var message = Marshal.PtrToStructure<MSG>(lParam);
             var inTerminal = message.message == KeyDown && !Held(VirtualControl) && !Held(VirtualAlt)
                 && message.hwnd != _window && IsChild(_window, message.hwnd);
-            if (inTerminal && (int)message.wParam == VirtualTab && (TerminalTab?.Invoke(Held(VirtualShift)) ?? false))
+            if (inTerminal && KeyInterop.KeyFromVirtualKey((int)message.wParam) == InputKeys.KeyOfAction(Aiko.Core.Series.InputAction.Complete) && (TerminalTab?.Invoke(Held(VirtualShift)) ?? false))
             {
                 message.message = NoMessage;
                 Marshal.StructureToPtr(message, lParam, false);

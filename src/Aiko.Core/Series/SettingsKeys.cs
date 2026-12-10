@@ -3,8 +3,8 @@ using System.Globalization;
 namespace Aiko.Core.Series;
 
 /// The pairs «key action» of the settings (D-558). Each stands at the right of its block and works
-/// while its page is open; the red ones open a question under their block, answered by Enter held
-/// for two seconds or Esc in the keys line. Here is which key does what and in which words; the
+/// while its page is open; the red ones open a question under their block, answered by Space held
+/// half a second or Esc in the keys line (D-589). Here is which key does what and in which words; the
 /// pages only draw and wire them.
 public static class SettingsKeys
 {

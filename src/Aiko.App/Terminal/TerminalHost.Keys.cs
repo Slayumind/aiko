@@ -16,7 +16,8 @@ sealed partial class TerminalHost
         // Taking the selection clears it in the control, so it is taken once, only for C, and the
         // same text is copied. Taken for every key, Ctrl alone wiped it before C came.
         var name = KeyName(key);
-        var selected = name == "C" && (inTerminal || shift) && !SettingsOpen ? OpenTerminal()?.TakeSelectedText() : null;
+        var copies = key == InputKeys.KeyOfAction(Aiko.Core.Series.InputAction.CopySelection);
+        var selected = copies && (inTerminal || shift) && !SettingsOpen ? OpenTerminal()?.TakeSelectedText() : null;
         var state = new TerminalKeyState(
             SettingsOpen,
             _model.Session(_sessions)?.Kind == SessionKind.Claude,
@@ -135,6 +136,9 @@ sealed partial class TerminalHost
                 break;
             case SessionKeyAction.Find:
                 Search();
+                break;
+            case SessionKeyAction.Rename:
+                _panel.StartRename();
                 break;
             case SessionKeyAction.Voice:
                 _panel.Editor.PressVoice();

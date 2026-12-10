@@ -6514,15 +6514,15 @@
   [
     "DashKeyBack",
     [
-      "back",
-      "назад"
+      "earlier",
+      "раньше"
     ]
   ],
   [
     "DashKeyForward",
     [
-      "forward",
-      "вперёд"
+      "later",
+      "позже"
     ]
   ],
   [

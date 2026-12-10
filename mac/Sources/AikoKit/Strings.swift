@@ -966,8 +966,8 @@ public enum Strings {
         "DashEmptyMonth": ("Nothing was shipped this month.", "В этом месяце ничего не выпущено."),
         "DashDeckWeek": ("{0} in 7 days", "{0} за 7 дней"),
         "DashDeckQuarter": ("{0} in 90 days", "{0} за 90 дней"),
-        "DashKeyBack": ("back", "назад"),
-        "DashKeyForward": ("forward", "вперёд"),
+        "DashKeyBack": ("earlier", "раньше"),
+        "DashKeyForward": ("later", "позже"),
         "DecksColumnDeck": ("Deck", "Колода"),
         "DecksColumnToday": ("today", "сег"),
         "DecksColumnTomorrow": ("tmrw", "зав"),
@@ -3866,10 +3866,10 @@ public enum Strings {
     /// {0} in 90 days
     public static var dashDeckQuarter: String { Strings.get("DashDeckQuarter") }
 
-    /// back
+    /// earlier
     public static var dashKeyBack: String { Strings.get("DashKeyBack") }
 
-    /// forward
+    /// later
     public static var dashKeyForward: String { Strings.get("DashKeyForward") }
 
     /// Deck

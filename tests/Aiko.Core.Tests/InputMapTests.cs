@@ -62,7 +62,9 @@ public partial class InputMapTests
     public void The_same_action_has_the_same_key_on_the_plan_and_on_a_deck()
     {
         Assert.Equal(DeckSelection.DeckKeys(selected: false).Single(p => p.Verb == Strings.KeysNewRelease).Key, PlanSelection.Keys(PlanScale.Month, null).Single(p => p.Verb == Strings.KeysNewRelease).Key);
-        Assert.Equal(InputMap.Key(InputAction.ToSession), DeckSelection.DeckKeys(selected: false).Single(p => p.Verb == Strings.DeckKeySession).Key);
+        // A new session has one key and one verb, «new agent», on a deck as in the list (D-609).
+        Assert.Equal(InputMap.Key(InputAction.ToSession), DeckSelection.DeckKeys(selected: false).Single(p => p.Verb == Strings.KeysNewAgent).Key);
+        Assert.Equal(Strings.KeysNewAgent, SessionKeys.For(ListMode.Browse, hasSession: false, folded: false)[1].Pair.Verb);
         Assert.Equal("Del", SettingsKeys.RemoveEnvironment.Key);
         Assert.Equal("F2", SettingsKeys.Rename("x").Key);
     }
@@ -211,7 +213,9 @@ public partial class InputMapTests
     }
 
     /// A key of the keyboard compared by hand: Key.Enter, Key.F, System.Windows.Input.Key.Escape.
-    [GeneratedRegex(@"(?:(?<![\w.])|(?<=Input\.))Key\.(Enter|Escape|Tab|Up|Down|Left|Right|Delete|Back|System|Space|F\d+|Home|End|PageUp|PageDown|[A-Z]|D\d|Oem\w+|NumPad\d|Add|Subtract)\b")]
+    /// Also a key named as a string, name == "C", and a virtual key of a function key or Tab kept
+    /// in a constant: the window caught F2 and Tab past the map, and C by its name.
+    [GeneratedRegex(@"(?:(?<![\w.])|(?<=Input\.))Key\.(Enter|Escape|Tab|Up|Down|Left|Right|Delete|Back|System|Space|F\d+|Home|End|PageUp|PageDown|[A-Z]|D\d|Oem\w+|NumPad\d|Add|Subtract)\b|\bname\s*==\s*""[A-Z0-9]""|Virtual(F\d+|Tab|Return|Escape)\b")]
     private static partial Regex RawKey();
 
     [GeneratedRegex(@"\{key:(\w+)\}")]

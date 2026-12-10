@@ -959,8 +959,8 @@ public static class Strings
             ["DashEmptyMonth"] = ("Nothing was shipped this month.", "В этом месяце ничего не выпущено."),
             ["DashDeckWeek"] = ("{0} in 7 days", "{0} за 7 дней"),
             ["DashDeckQuarter"] = ("{0} in 90 days", "{0} за 90 дней"),
-            ["DashKeyBack"] = ("back", "назад"),
-            ["DashKeyForward"] = ("forward", "вперёд"),
+            ["DashKeyBack"] = ("earlier", "раньше"),
+            ["DashKeyForward"] = ("later", "позже"),
             ["DecksColumnDeck"] = ("Deck", "Колода"),
             ["DecksColumnToday"] = ("today", "сег"),
             ["DecksColumnTomorrow"] = ("tmrw", "зав"),
@@ -3862,10 +3862,10 @@ public static class Strings
     /// {0} in 90 days
     public static string DashDeckQuarter => Get("DashDeckQuarter");
 
-    /// back
+    /// earlier
     public static string DashKeyBack => Get("DashKeyBack");
 
-    /// forward
+    /// later
     public static string DashKeyForward => Get("DashKeyForward");
 
     /// Deck
