@@ -29,9 +29,9 @@ public sealed record GuardRisk(GuardKind Kind, string Command);
 
 /// Finds the commands the hook of Aiko stops before they run, in any permission mode (D-594):
 /// git push, git reset --hard, git clean -f, a recursive delete and a delete outside the folder of
-/// the project. Bash and PowerShell are read by the same rules: a command is cut into parts at
-/// ; &amp; | new lines, brackets, braces and backticks, a part into words with quotes, and a shell
-/// inside a shell (bash -lc, pwsh -Command) is read again. Shell words (then, do, !) and wrappers
+/// the project. Bash and PowerShell are read by the same rules except for their escapes: a command
+/// is cut into parts at ; &amp; | new lines, brackets, braces and backticks, a part into words with
+/// quotes, and a shell inside a shell (bash -lc, pwsh -Command) is read again by its own escapes. Shell words (then, do, !) and wrappers
 /// with their options (sudo -u x, xargs -0, ForEach-Object) stand before the command and are
 /// skipped. git is found anywhere in a part. cd and Set-Location move the folder the next parts run
 /// in. In doubt it asks: a path the guard cannot place, a folder after a cd it cannot place, a
@@ -80,19 +80,22 @@ public static class CommandGuard
     /// The first risk of the command, or null when it can be undone. folder is where the session
     /// runs, home and temp are the folders of the user and of temporary files: a delete inside temp
     /// is not asked about.
-    public static GuardRisk? Check(string? command, string folder, string home, string temp) =>
-        string.IsNullOrWhiteSpace(command) ? null : Check(command, new Places(Normal(folder), Normal(home), Normal(temp)), Normal(folder), depth: 0);
+    public static GuardRisk? Check(string? command, GuardShell shell, string folder, string home, string temp) =>
+        string.IsNullOrWhiteSpace(command) ? null : Check(command, shell, new Places(Normal(folder), Normal(home), Normal(temp)), Normal(folder), depth: 0);
 
     private sealed record Places(string Folder, string Home, string Temp);
 
     /// here is the folder the part runs in; null after a cd the guard could not place.
-    private static GuardRisk? Check(string command, Places places, string? here, int depth)
+    private static GuardRisk? Check(string command, GuardShell shell, Places places, string? here, int depth)
     {
-        // A backtick at the end of a line goes on with the next line in PowerShell.
-        command = command.Replace("`\r\n", " ", StringComparison.Ordinal).Replace("`\n", " ", StringComparison.Ordinal);
-        foreach (var part in Parts(command))
+        if (shell == GuardShell.PowerShell)
         {
-            var words = Words(part);
+            // A backtick at the end of a line goes on with the next line in PowerShell.
+            command = command.Replace("`\r\n", " ", StringComparison.Ordinal).Replace("`\n", " ", StringComparison.Ordinal);
+        }
+
+        foreach (var (part, words) in Parts(command, shell))
+        {
             for (var at = 0; at < words.Count; at++)
             {
                 // git anywhere in the part: a word before it may be a wrapper the guard does not know.
@@ -108,7 +111,7 @@ public static class CommandGuard
                         return new GuardRisk(GuardKind.Unread, part.Trim());
                     }
 
-                    if (Check(inner, places, here, depth + 1) is { } risk)
+                    if (Check(inner, ShellOf(Name(words[at])), places, here, depth + 1) is { } risk)
                     {
                         return risk;
                     }
@@ -393,62 +396,53 @@ public static class CommandGuard
 
     private static bool IsRoot(string path) => path is "/" or "//" || path.Length <= 3 && path.Length >= 2 && path[1] == ':';
 
-    /// The parts of a command between ; &amp; | new lines ( ) { } and backticks, outside quotes.
-    private static IEnumerable<string> Parts(string command)
+    /// The parts of a command between ; &amp; | new lines ( ) { } and backticks outside quotes, each
+    /// with its text and its words. Quotes keep spaces and are taken off. The escapes are those of the
+    /// shell: in Bash a backslash keeps the next character (in double quotes only " \ $ and `), in
+    /// PowerShell a backtick does, and "" or '' inside quotes of the same kind is one quote; cmd has
+    /// none of them. A character kept by an escape never cuts a part or opens a quote: the word Del
+    /// in grep -E "== \"(Esc|Del)\"" is no command.
+    private static IEnumerable<(string Text, List<string> Words)> Parts(string command, GuardShell shell)
     {
-        var part = new StringBuilder();
-        char? quote = null;
-        for (var at = 0; at < command.Length; at++)
-        {
-            var c = command[at];
-            if (quote is { } open)
-            {
-                part.Append(c);
-                if (c == open)
-                {
-                    quote = null;
-                }
-
-                continue;
-            }
-
-            if (c is '"' or '\'')
-            {
-                quote = c;
-                part.Append(c);
-                continue;
-            }
-
-            if (c is ';' or '\n' or '\r' or '|' or '&' or '(' or ')' or '{' or '}' or '`')
-            {
-                yield return part.ToString();
-                part.Clear();
-                if (at + 1 < command.Length && command[at + 1] == c)
-                {
-                    at++;
-                }
-
-                continue;
-            }
-
-            part.Append(c);
-        }
-
-        yield return part.ToString();
-    }
-
-    /// The words of a part: quotes keep spaces and are taken off.
-    private static List<string> Words(string part)
-    {
+        var text = new StringBuilder();
         var words = new List<string>();
         var word = new StringBuilder();
         var any = false;
         char? quote = null;
-        foreach (var c in part)
+
+        void EndWord()
         {
+            if (word.Length > 0 || any)
+            {
+                words.Add(word.ToString());
+                word.Clear();
+                any = false;
+            }
+        }
+
+        for (var at = 0; at < command.Length; at++)
+        {
+            var c = command[at];
+            var next = at + 1 < command.Length ? command[at + 1] : (char?)null;
+            if (Escapes(shell, c, quote, next))
+            {
+                text.Append(c).Append(next!.Value);
+                word.Append(next.Value);
+                at++;
+                continue;
+            }
+
             if (quote is { } open)
             {
-                if (c == open)
+                text.Append(c);
+                if (c == open && shell == GuardShell.PowerShell && next == open)
+                {
+                    // "" inside "…" and '' inside '…' are one quote in PowerShell.
+                    text.Append(c);
+                    word.Append(c);
+                    at++;
+                }
+                else if (c == open)
                 {
                     quote = null;
                 }
@@ -464,29 +458,65 @@ public static class CommandGuard
             {
                 quote = c;
                 any = true;
+                text.Append(c);
                 continue;
             }
 
-            if (char.IsWhiteSpace(c))
+            if (c is ';' or '\n' or '\r' or '|' or '&' or '(' or ')' or '{' or '}' or '`')
             {
-                if (word.Length > 0 || any)
+                EndWord();
+                yield return (text.ToString(), words);
+                text.Clear();
+                words = [];
+                if (next == c)
                 {
-                    words.Add(word.ToString());
-                    word.Clear();
-                    any = false;
+                    at++;
                 }
 
                 continue;
             }
 
-            word.Append(c);
+            text.Append(c);
+            if (char.IsWhiteSpace(c))
+            {
+                EndWord();
+            }
+            else
+            {
+                word.Append(c);
+            }
         }
 
-        if (word.Length > 0 || any)
-        {
-            words.Add(word.ToString());
-        }
-
-        return words;
+        EndWord();
+        yield return (text.ToString(), words);
     }
+
+    /// Whether c keeps the next character as it is, by the rules of the shell.
+    private static bool Escapes(GuardShell shell, char c, char? quote, char? next) => next is { } kept && shell switch
+    {
+        GuardShell.Bash => c == '\\' && quote != '\'' && (quote is null ? kept is not ('\n' or '\r') : kept is '"' or '\\' or '$' or '`'),
+        GuardShell.PowerShell => c == '`' && quote != '\'' && kept is not ('\n' or '\r'),
+        _ => false,
+    };
+
+    /// The shell a program runs its command in; null for a program that is no shell.
+    private static GuardShell ShellOf(string name) => name switch
+    {
+        "pwsh" or "powershell" => GuardShell.PowerShell,
+        "cmd" => GuardShell.Cmd,
+        _ => GuardShell.Bash,
+    };
+}
+
+/// The shell a command is written for: its quotes and escapes differ.
+public enum GuardShell
+{
+    /// Bash, sh and zsh; also Git Bash on Windows, the shell of the tool Bash.
+    Bash,
+
+    /// PowerShell, the shell of the tool PowerShell.
+    PowerShell,
+
+    /// cmd.exe: quotes, no escapes.
+    Cmd,
 }

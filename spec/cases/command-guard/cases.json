@@ -1,5 +1,5 @@
 {
-  "comment": "The commands the hook of Aiko stops before they run (CommandGuard, D-594). Every case runs in the folder C:/work/app, the home folder is C:/Users/me and temp is C:/Users/me/AppData/Local/Temp. kind is the first risk of the command: push, resetHard, clean, removeTree, removeOutside or unread (a command it cannot read); null when the command can be undone.",
+  "comment": "The commands the hook of Aiko stops before they run (CommandGuard, D-594). Every case runs in the folder C:/work/app, the home folder is C:/Users/me and temp is C:/Users/me/AppData/Local/Temp. shell is the tool the command is written for, bash (the default) or powershell: their escapes differ. kind is the first risk of the command: push, resetHard, clean, removeTree, removeOutside or unread (a command it cannot read); null when the command can be undone.",
   "folder": "C:/work/app",
   "home": "C:/Users/me",
   "temp": "C:/Users/me/AppData/Local/Temp",
@@ -67,12 +67,14 @@
     {
       "name": "Remove-Item -Recurse",
       "command": "Remove-Item -Recurse -Force .\\bin",
-      "kind": "removeTree"
+      "kind": "removeTree",
+      "shell": "powershell"
     },
     {
       "name": "Remove-Item with a short -r",
       "command": "Remove-Item bin -r",
-      "kind": "removeTree"
+      "kind": "removeTree",
+      "shell": "powershell"
     },
     {
       "name": "rd /s in cmd",
@@ -87,7 +89,8 @@
     {
       "name": "Remove-Item -Force inside the project",
       "command": "Remove-Item -Force -Path .\\obj\\a.txt",
-      "kind": null
+      "kind": null,
+      "shell": "powershell"
     },
     {
       "name": "a delete outside the project",
@@ -122,7 +125,8 @@
     {
       "name": "a PowerShell delete in temp",
       "command": "Remove-Item $env:TEMP\\x.txt",
-      "kind": null
+      "kind": null,
+      "shell": "powershell"
     },
     {
       "name": "an unknown variable counts as outside",
@@ -197,7 +201,8 @@
     {
       "name": "a push in a PowerShell script block",
       "command": "& { git push }",
-      "kind": "push"
+      "kind": "push",
+      "shell": "powershell"
     },
     {
       "name": "sudo with its own options",
@@ -207,7 +212,8 @@
     {
       "name": "Start-Process with git and its arguments",
       "command": "Start-Process git -ArgumentList push",
-      "kind": "push"
+      "kind": "push",
+      "shell": "powershell"
     },
     {
       "name": "a delete behind xargs",
@@ -217,12 +223,14 @@
     {
       "name": "a delete inside ForEach-Object",
       "command": "Get-ChildItem | ForEach-Object { Remove-Item $_ -Recurse }",
-      "kind": "removeTree"
+      "kind": "removeTree",
+      "shell": "powershell"
     },
     {
       "name": "a delete with paths from a pipe",
       "command": "Get-ChildItem C:/Users/me | Remove-Item",
-      "kind": "removeOutside"
+      "kind": "removeOutside",
+      "shell": "powershell"
     },
     {
       "name": "bash -lc is a shell inside a shell",
@@ -247,7 +255,8 @@
     {
       "name": "Set-Location -Path moves the folder",
       "command": "Set-Location -Path C:/x; rm a.txt",
-      "kind": "removeOutside"
+      "kind": "removeOutside",
+      "shell": "powershell"
     },
     {
       "name": "cd - goes back to an unknown folder",
@@ -257,7 +266,8 @@
     {
       "name": "a PowerShell line goes on after a backtick",
       "command": "Remove-Item build `\n -Recurse",
-      "kind": "removeTree"
+      "kind": "removeTree",
+      "shell": "powershell"
     },
     {
       "name": "nice with its value before a delete inside",
@@ -272,6 +282,49 @@
     {
       "name": "an empty command",
       "command": "",
+      "kind": null
+    },
+    {
+      "name": "a word in an escaped quote of grep is no command",
+      "command": "grep -rn -E \"== \\\"([A-Z]|Esc|Del|Space)\\\"\" --include=*.cs . | grep -v Keys.cs",
+      "kind": null
+    },
+    {
+      "name": "an escaped bar in Bash cuts no part",
+      "command": "echo a \\| rm -rf build",
+      "kind": null
+    },
+    {
+      "name": "an escaped quote in Bash opens no quote",
+      "command": "echo \\\" ; git push",
+      "kind": "push"
+    },
+    {
+      "name": "a single quote in Bash keeps a backslash",
+      "command": "grep 'a\\' ; git push",
+      "kind": "push"
+    },
+    {
+      "name": "a backtick in PowerShell keeps a quote",
+      "command": "Write-Output \"say `\"Del`\" (rd)\"",
+      "shell": "powershell",
+      "kind": null
+    },
+    {
+      "name": "a doubled quote in PowerShell is one quote",
+      "command": "Write-Output \"\"\"; git push\"\"\"",
+      "shell": "powershell",
+      "kind": null
+    },
+    {
+      "name": "a backslash in PowerShell is no escape",
+      "command": "Remove-Item \"C:\\work\\app\\obj\\\"; git push",
+      "shell": "powershell",
+      "kind": "push"
+    },
+    {
+      "name": "a shell inside a shell is read by its own escapes",
+      "command": "bash -c 'grep -E \"(a|Del)\" x'",
       "kind": null
     }
   ]
