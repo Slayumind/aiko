@@ -191,7 +191,7 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
         return text;
     }
 
-    private const double LineShare = 1.45;
+    private static double LineShare => Tokens.Get<double>("LineShare");
 
     /// A quiet label of the panel, such as «Критерии», with the step above it.
     public static TextBlock Label(string text, bool first = false)

@@ -14,9 +14,7 @@ namespace Aiko.App;
 /// its page comes in the panel; Enter opens it whole. A release is dragged into another month.
 sealed partial class OfficeDeckView
 {
-    /// The height of the bar of criteria, and of the bar with none ticked.
-    private const double CriteriaBar = 4;
-    private const double EmptyBar = 1;
+
 
     /// The months of the deck as drawn last, for the arrows and a drag.
     private IReadOnlyList<DeckMonthColumn> _months = [];
@@ -135,7 +133,7 @@ sealed partial class OfficeDeckView
         words.Children.Add(quiet);
         if (row.Bar.Count > 0)
         {
-            var bar = new FlatBar { Height = row.Ticked == 0 ? EmptyBar : CriteriaBar, Margin = new Thickness(0, 8, 0, 0), Background = Brushes.Transparent };
+            var bar = new FlatBar { Height = row.Ticked == 0 ? FlatBar.EmptyLine : FlatBar.Thin, Margin = new Thickness(0, 8, 0, 0), Background = Brushes.Transparent };
             var colour = OfficeLook.DeckBrush(_board?.Deck.Color);
             // The veil of the row covers the bar too.
             bar.Show(FlatBar.From(row.Bar, _ => colour, null));

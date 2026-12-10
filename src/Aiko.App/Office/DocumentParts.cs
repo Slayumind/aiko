@@ -14,7 +14,7 @@ namespace Aiko.App;
 static class DocumentParts
 {
     /// The line height of the windows: 1.45 of the type, as on the mockups.
-    public const double LineFactor = 1.45;
+    public static double LineFactor => Tokens.Get<double>("LineShare");
 
     /// The column of the keys of the properties, 6 characters, and the room after it.
     public const double KeyColumn = 72;

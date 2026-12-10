@@ -121,6 +121,15 @@
   <!-- The left and right edge of a page: the bar of an Office screen, its columns, its tables and the bar and body of a document window all start their text this far from the edge. -->
   <sys:Double x:Key="PageGutter">20</sys:Double>
 
+  <!-- A bar of a page: the checklist of a card, the criteria and the cards of a release, the columns of the Plan (D-609). -->
+  <sys:Double x:Key="BarThick">8</sys:Double>
+
+  <!-- A bar inside a row or a small part: the criteria of a release in the months, the waves, the steps of the first run, a limit (D-609). -->
+  <sys:Double x:Key="BarThin">4</sys:Double>
+
+  <!-- The line height of the words of a list or a document, as a share of the size of the type: wrapped titles breathe as in the mockups. -->
+  <sys:Double x:Key="LineShare">1.45</sys:Double>
+
   <!-- How pale a thing that cannot be used now is: a closed key, an action that cannot be pressed, a block that is turned off. -->
   <sys:Double x:Key="OffOpacity">0.45</sys:Double>
 

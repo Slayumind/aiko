@@ -262,7 +262,7 @@
     </Grid>
     <ControlTemplate.Triggers>
       <Trigger Property="IsEnabled" Value="False">
-        <Setter Property="Opacity" Value="0.5" />
+        <Setter Property="Opacity" Value="{StaticResource OffOpacity}" />
       </Trigger>
     </ControlTemplate.Triggers>
   </ControlTemplate>
@@ -346,7 +346,7 @@
               <Setter TargetName="Box" Property="Foreground" Value="{StaticResource Positive}" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
-              <Setter Property="Opacity" Value="0.45" />
+              <Setter Property="Opacity" Value="{StaticResource OffOpacity}" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>

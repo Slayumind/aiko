@@ -45,11 +45,13 @@ static class SignMark
     }
 
     /// The sign before the title of a card or a release, «[x]» when it is done or shipped: the
-    /// same sign as in its row, in the size of the title and as wide as itself.
+    /// same sign as in its row, in the size of the title and as wide as itself. It starts hidden;
+    /// the page shows it once it knows the state, so a new card or release never shows «[x]».
     public static TextBlock Title(StateSign sign)
     {
         var text = Create(sign, "TextTitle");
         text.Width = double.NaN;
+        text.Visibility = Visibility.Collapsed;
         return text;
     }
 

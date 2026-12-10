@@ -74,7 +74,7 @@ static class OfficeLook
 
         // The line of the mockups, 1.45 of the text: a chip of 18 fits in it and does not push
         // its line apart from the others.
-        block.LineHeight = Math.Round(block.FontSize * 1.45);
+        block.LineHeight = Math.Round(block.FontSize * Tokens.Get<double>("LineShare"));
         block.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
         if (before is not null)
         {

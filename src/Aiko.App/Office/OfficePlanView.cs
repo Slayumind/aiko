@@ -296,7 +296,7 @@ sealed class OfficePlanView : OfficeView
 
         PlanLook.OnClick(top, () => Select(PlanPick.OfColumn(column.Index)));
 
-        var bar = new FlatBar { Height = 8, Margin = new Thickness(0, 0, 0, 20), Background = Tokens.Brush("Background") };
+        var bar = new FlatBar { Height = FlatBar.Thick, Margin = new Thickness(0, 0, 0, 20), Background = Tokens.Brush("Background") };
         bar.Show(FlatBar.From(column.Bar, deck => Brush(deck), block => PlanSelection.Lit(_pick, column, block, board.Scale)));
         _bars.Add(bar);
         if (_lit is not null)

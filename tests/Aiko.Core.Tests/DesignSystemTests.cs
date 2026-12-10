@@ -78,6 +78,14 @@ public class DesignSystemTests
     [Fact]
     public void A_folder_is_shown_short() =>
         NoneMatch(@"\bText\s*=\s*(folder|path|_folder)\b\s*[,;]", Sources("*.cs"));
+    /// The thickness of a bar and the height of a line are tokens (BarThick, BarThin, LineShare):
+    /// bars had 8, 6, 5, 4 and 2, and the line of the mockups was typed in four files.
+    [Fact]
+    public void Bars_and_lines_take_their_sizes_from_tokens()
+    {
+        NoneMatch(@"FlatBar\s*\{[^}]*Height\s*=\s*\d|FlatBar\(\)\s*\{[^}]*Height\s*=\s*\d|TrackHeight[^;=]*=\s*\d", Sources("*.cs"));
+        NoneMatch(@"(?<![\w.])1\.45\b|LineHeight\s*=\s*""?\d", Sources("*.cs", "*.xaml"), Path.Combine("Theme", "Tokens.xaml"));
+    }
     /// Three times of motion and no other (D-609): a press, a change of the screen, a hover. The
     /// rest of Motion are waits and rhythms. A time of an animation lives only in Motion: a change of
     /// the screen once took the time of the hover, and a drag, a panel and a mark had their own.
@@ -282,6 +290,8 @@ public class DesignSystemTests
         // A state told by a typed opacity: the chip of the agents was half bright when not chosen,
         // a locked step of the checklist had 0.55. A state takes a tone or the token OffOpacity.
         NoneMatch(@"Opacity\s*=[^;]*\?[^;]*(?<![\w.])0\.\d+", Sources("*.cs"));
+        // The same in XAML: a disabled button had 0.5, a disabled tick 0.45 typed.
+        NoneMatch(@"Opacity""?\s*(Value)?=""0\.\d+""", Sources("*.xaml"), Path.Combine("Theme", "Tokens.xaml"));
 
         // Curves and drag numbers live in Motion: two drags had their own copies of them.
         NoneMatch(@"new (Quadratic|Cubic|Sine|Quartic|Exponential|Back|Elastic|Bounce|Circle|Power)Ease\b", Sources("*.cs"), Path.Combine("Theme", "Motion.cs"));

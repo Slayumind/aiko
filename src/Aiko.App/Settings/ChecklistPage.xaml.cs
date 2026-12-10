@@ -241,7 +241,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
         StepsChanged?.Invoke();
     }
 
-    private readonly FlatBar _stepBar = new() { Height = 6, Width = 420, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 18), Visibility = Visibility.Collapsed };
+    private readonly FlatBar _stepBar = new() { Height = FlatBar.Thin, Width = 420, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 18), Visibility = Visibility.Collapsed };
 
     /// One row of the list of steps: its sign, name and quiet answer, and whether it is open.
     public sealed record StepRow(ChecklistItem Item, string Title, string Status, ItemState State, bool Opened);

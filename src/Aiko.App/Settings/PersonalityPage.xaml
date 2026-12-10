@@ -50,7 +50,7 @@
       <StackPanel>
         <Border Background="{StaticResource Raised}" Padding="10,7" HorizontalAlignment="Right"
                 MaxWidth="380">
-          <TextBlock Text="{x:Static core:Strings.SampleQuestion}" Style="{StaticResource ChatText}" LineHeight="18" />
+          <TextBlock Text="{x:Static core:Strings.SampleQuestion}" Style="{StaticResource ChatText}" />
         </Border>
         <StackPanel Margin="0,10,0,0">
           <TextBlock x:Name="ReplyOpen" Style="{StaticResource ChatText}" Foreground="{StaticResource VoiceInk}"
