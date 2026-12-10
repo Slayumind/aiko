@@ -77,7 +77,7 @@ sealed partial class TerminalPanel
         TextBlock? progress = null;
         if (line.Release is not null && line.All > 0)
         {
-            progress = Widgets.Text(" · " + string.Format(CultureInfo.CurrentCulture, Strings.OfficeOf, line.Done, line.All), "TextSmall", "QuietText", FontWeights.Normal);
+            progress = Widgets.Text(" · " + Aiko.Core.Office.ProgressWords.Of(line.Done, line.All), "TextSmall", "QuietText", FontWeights.Normal);
         }
 
         // The one icon button of a row: its square, its focus and the hover of every icon.

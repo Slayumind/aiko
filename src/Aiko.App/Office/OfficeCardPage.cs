@@ -450,7 +450,7 @@ sealed class OfficeCardPage : OfficeDocumentPage
     /// «Чек-лист 0 из 4», the bar, and the items; a click ticks one, the cross takes it out.
     private void ShowChecklist(IReadOnlyList<Aiko.Core.Office.ChecklistItem> items, OfficeDeck? deck)
     {
-        Fill(_checklistHead, items.Count == 0 ? null : DocumentParts.Head(Strings.OfficeChecklistHead, string.Format(CultureInfo.InvariantCulture, Strings.OfficeOf, items.Count(i => i.Done), items.Count)));
+        Fill(_checklistHead, items.Count == 0 ? null : DocumentParts.Head(Strings.OfficeChecklistHead, ProgressWords.Of(items, i => i.Done)));
         _bar.Visibility = items.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
         _bar.Show(DocumentParts.Divisions(items.Select(i => i.Done), OfficeLook.DeckBrush(deck?.Color), _lit));
         _items.Children.Clear();
