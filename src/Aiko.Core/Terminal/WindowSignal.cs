@@ -14,7 +14,7 @@ public static class WindowSignals
 {
     /// The most important state of the sessions in the one order of the signs (D-584): a session
     /// that stopped by itself first, then a question, then work. A turn ended and asleep sessions
-    /// leave the window quiet. A limit near its end does not colour the window: see NearLimit
+    /// leave the window quiet. A limit near its end does not colour the window: see Step
     /// (D-537).
     public static WindowSignal Of(IEnumerable<RowState> sessions) =>
         Series.StateSigns.MostImportant(sessions.Where(state => state is RowState.Stopped or RowState.Waiting or RowState.Working)
@@ -26,8 +26,9 @@ public static class WindowSignals
             _ => WindowSignal.Quiet,
         };
 
-    /// The environment shown is near the end of its limit, from 90 %: its name, the frame of the
-    /// terminal and the texts of the session list turn quiet violet (D-537). With the Office open
-    /// no environment is shown.
-    public static bool NearLimit(LimitTone tone, bool office) => !office && tone == LimitTone.Critical;
+    /// The step of violet of the environment shown, by the steps of its percent (D-537, D-608): the
+    /// names of the folders, the frame of the terminal and its title. Numbers that are old or not
+    /// there yet colour nothing, and with the Office open no environment is shown.
+    public static LimitStep Step(LimitTone tone, int? percent, bool office) =>
+        office || tone == LimitTone.Unknown ? LimitStep.Plain : BranchChips.Tone(percent);
 }

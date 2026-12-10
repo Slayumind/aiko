@@ -75,18 +75,21 @@ public static class BranchChips
     /// The percent comes on the chip of an environment from here: half the limit is spent (D-597).
     public const int PercentFrom = 50;
 
-    /// From here the percent is a soft violet.
+    /// From here the violet of a limit is stronger (D-608).
     public const int SoftFrom = 75;
 
     /// The limit on the chip of an environment: from 50 % (D-597), «82%»; null below.
     public static string? Percent(int? percent) =>
         percent >= PercentFrom ? percent.Value.ToString(CultureInfo.InvariantCulture) + "%" : null;
 
-    /// The colour of the percent (D-597): white from 50 %, a soft violet from 75 %, full violet from
-    /// 90 %, the line where the face gets tired and the folders and the frame of the environment
-    /// turn violet too.
-    public static PercentTone Tone(int? percent) =>
-        percent >= TrayMood.TiredAt ? PercentTone.Strong : percent >= SoftFrom ? PercentTone.Soft : PercentTone.Plain;
+    /// The step of the violet of a limit (D-597, D-608): a light violet from 50 %, a stronger one
+    /// from 75 %, the full violet from 90 %, the line where the face gets tired. The percent on the
+    /// chip, the names of the folders and the frame of the terminal take the same step.
+    public static LimitStep Tone(int? percent) =>
+        percent >= TrayMood.TiredAt ? LimitStep.Strong
+        : percent >= SoftFrom ? LimitStep.Soft
+        : percent >= PercentFrom ? LimitStep.Light
+        : LimitStep.Plain;
 
     /// What fits on a chip of this width: the mark stays longer than the percent (D-595).
     public static (bool Mark, bool Percent) Fit(double room, double name, double mark, double percent)
@@ -97,11 +100,26 @@ public static class BranchChips
 
     /// The widths of the chips of a pair as shares of the room: equal while each content fits in an
     /// equal share, as the mockup has them; otherwise each takes room by what it holds, so the sign
-    /// of «Агенты» stays next to a short «Офис» (D-597).
-    public static IReadOnlyList<double> Shares(double room, IReadOnlyList<double> needs)
+    /// of «Агенты» stays next to a short «Офис» (D-597). When the pair holds more than its room, the
+    /// chosen chip keeps all it needs and the others share the rest, so the percent of the chosen
+    /// environment stays in sight (D-608). chosen: the index of the chosen chip, or -1.
+    public static IReadOnlyList<double> Shares(double room, IReadOnlyList<double> needs, int chosen = -1)
     {
         var equal = needs.Count == 0 ? 0 : room / needs.Count;
-        return needs.All(need => need <= equal) ? [.. needs.Select(_ => 1.0)] : [.. needs.Select(need => need / needs.Sum())];
+        if (needs.All(need => need <= equal))
+        {
+            return [.. needs.Select(_ => 1.0)];
+        }
+
+        var all = needs.Sum();
+        if (all <= room || chosen < 0 || chosen >= needs.Count || needs[chosen] >= room)
+        {
+            return [.. needs.Select(need => need / all)];
+        }
+
+        var left = room - needs[chosen];
+        var others = all - needs[chosen];
+        return [.. needs.Select((need, at) => at == chosen ? needs[chosen] / room : left * (need / others) / room)];
     }
 
     /// The words after Aiko in the title bar: the branch, and the environment when the column is
@@ -125,10 +143,11 @@ public static class BranchChips
     }
 }
 
-/// The colour of the limit on the chip of an environment: Ink, LimitSoft or LimitStrong.
-public enum PercentTone
+/// The step of the violet of a limit (D-608): none, light, stronger, full.
+public enum LimitStep
 {
     Plain,
+    Light,
     Soft,
     Strong,
 }

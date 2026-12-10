@@ -85,7 +85,7 @@ sealed class DeckLegend
 
     /// The name of an environment, 11 quiet, with its limit near its end, and the «+» of a new deck
     /// that shows under the pointer.
-    private FrameworkElement Group(OfficeStore store, string? percent, PercentTone tone)
+    private FrameworkElement Group(OfficeStore store, string? percent, LimitStep tone)
     {
         var line = new DockPanel { Margin = new Thickness(20, 12, 12, 4), Background = Brushes.Transparent };
         var add = Icon(Marks.Line("M5,0 L5,10 M0,5 L10,5"));
@@ -103,7 +103,7 @@ sealed class DeckLegend
         {
             name.Inlines.Add(new System.Windows.Documents.Run(" " + percent)
             {
-                Foreground = Tokens.Brush(PercentTones.Token(tone)),
+                Foreground = Tokens.Brush(LimitSteps.Token(tone)),
             });
         }
 

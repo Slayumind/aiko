@@ -24,6 +24,9 @@ enum Theme {
         /// The quiet violet of an environment near the end of its limit (D-537): the second lines of the session list, the names of folders and sleeping sessions, the frame of the terminal.
         static let limitMuted = Rgba(0xA5, 0x96, 0xCF)
         static let limitQuiet = Rgba(0x7D, 0x70, 0xA8)
+        /// The frame of the terminal steps with the limit (D-608): faint from 50 %, soft from 75 %, LimitLine from 90 %.
+        static let limitLineFaint = Rgba(0x9D, 0x7B, 0xFF, alpha: 0x59 / 255.0)
+        static let limitLineSoft = Rgba(0x9D, 0x7B, 0xFF, alpha: 0x8C / 255.0)
         static let limitLine = Rgba(0x9D, 0x7B, 0xFF, alpha: 0xBF / 255.0)
         static let quietText = Rgba(0x7A, 0x7A, 0x7A)
         static let barTrack = Rgba(0x4D, 0x4D, 0x4D)

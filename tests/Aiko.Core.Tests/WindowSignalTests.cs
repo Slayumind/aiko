@@ -20,13 +20,14 @@ public class WindowSignalTests
     }
 
     [Fact]
-    public void Every_case_finds_the_same_environment_near_its_limit()
+    public void Every_case_finds_the_same_step_of_the_limit()
     {
-        foreach (var row in SpecCases.Json("window-signal").GetProperty("nearLimit").EnumerateArray())
+        foreach (var row in SpecCases.Json("window-signal").GetProperty("steps").EnumerateArray())
         {
             var tone = Enum.Parse<LimitTone>(row.GetProperty("tone").GetString()!, ignoreCase: true);
+            var step = Enum.Parse<LimitStep>(row.GetProperty("step").GetString()!, ignoreCase: true);
             Assert.True(
-                row.GetProperty("nearLimit").GetBoolean() == WindowSignals.NearLimit(tone, row.GetProperty("office").GetBoolean()),
+                step == WindowSignals.Step(tone, row.GetProperty("percent").GetInt32(), row.GetProperty("office").GetBoolean()),
                 row.GetProperty("name").GetString());
         }
     }

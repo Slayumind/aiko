@@ -22,9 +22,9 @@ sealed partial class TerminalPanel
 
     private void ShowSignal(TerminalView view)
     {
-        // Near the end of a limit the frame, its title and the list turn quiet violet (D-537).
+        // As a limit runs out the frame, its title and the folders turn violet step by step (D-537, D-608).
         _terminalFrame.Line = _tint.Line;
-        _tint.Set(view.NearLimit);
+        _tint.Set(view.LimitStep);
         var row = view.Groups.SelectMany(group => group.Rows).FirstOrDefault(candidate => candidate.Id == view.SessionId);
         ShowFrameLabels(view, row);
     }

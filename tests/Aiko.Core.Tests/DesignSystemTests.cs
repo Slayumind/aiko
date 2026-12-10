@@ -39,6 +39,41 @@ public class DesignSystemTests
         Assert.True(found.Count == 0, $"{pattern}: {string.Join(", ", found)}");
     }
 
+    /// A token with "brush": false has only its colour, "<name>Color". Asked as a brush by its bare
+    /// name it is null, and the text drawn with it is not there: the percent at 50 % was empty.
+    [Fact]
+    public void A_colour_without_a_brush_is_never_asked_as_a_brush()
+    {
+        var tokens = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(App))!, "tools", "tokens.json");
+        var bare = new List<string>();
+        void Walk(System.Text.Json.JsonElement node)
+        {
+            if (node.ValueKind == System.Text.Json.JsonValueKind.Object)
+            {
+                if (node.TryGetProperty("brush", out var brush) && brush.ValueKind == System.Text.Json.JsonValueKind.False)
+                {
+                    bare.Add(node.GetProperty("name").GetString()!);
+                }
+
+                foreach (var property in node.EnumerateObject())
+                {
+                    Walk(property.Value);
+                }
+            }
+            else if (node.ValueKind == System.Text.Json.JsonValueKind.Array)
+            {
+                foreach (var item in node.EnumerateArray())
+                {
+                    Walk(item);
+                }
+            }
+        }
+
+        Walk(System.Text.Json.JsonDocument.Parse(File.ReadAllText(tokens)).RootElement);
+        Assert.NotEmpty(bare);
+        NoneMatch("\"(" + string.Join("|", bare) + ")\"", Sources("*.cs", "*.xaml"));
+    }
+
     [Fact]
     public void Colours_are_written_only_among_the_tokens() =>
         NoneMatch("\"#[0-9A-Fa-f]{6,8}\"", Sources("*.xaml", "*.cs"), Path.Combine("Theme", "Tokens.xaml"));
