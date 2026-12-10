@@ -144,6 +144,11 @@ sealed class FlatBar : PixelElement
             var snapped = Snap(grid, box);
             _boxes.Add(snapped);
             FillOnPixels(drawingContext, _brushes[at], snapped);
+            if (division.Dim)
+            {
+                FillOnPixels(drawingContext, Spotlight.ShadeBrush, snapped);
+            }
+
             if (_spot is not null && (division.Tag as BarBlock)?.Group != _spot)
             {
                 FillOnPixels(drawingContext, _veil, snapped);
@@ -155,10 +160,6 @@ sealed class FlatBar : PixelElement
 
     private static Brush BrushOf(FlatDivision division)
     {
-        if (division.Dim)
-        {
-            return Tokens.Brush("BarTrack");
-        }
 
         if (division.Brush is not SolidColorBrush solid || ReferenceEquals(division.Brush, Tokens.Brush("Raised")))
         {

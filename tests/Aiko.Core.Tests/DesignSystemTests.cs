@@ -48,6 +48,11 @@ public class DesignSystemTests
         NoneMatch(@"MouseEnter\s*\+=[^;]*TextDecorations", Sources("*.cs"));
     }
 
+    /// What is not chosen goes under the veil of the light (Spotlight, D-609), never to a tone of
+    /// its own: the rows of the Plan and the search went to BarTrack while a deck went under a veil.
+    [Fact]
+    public void What_is_not_chosen_goes_under_the_one_veil() =>
+        NoneMatch(@"lit\s*\?\s*""\w+""\s*:\s*""\w+""|!lit\s*\?\s*""\w+""|\bDim\b\s*\)?\s*\{?\s*return\s+Tokens", Sources("*.cs"));
     /// Three times of motion and no other (D-609): a press, a change of the screen, a hover. The
     /// rest of Motion are waits and rhythms. A time of an animation lives only in Motion: a change of
     /// the screen once took the time of the hover, and a drag, a panel and a mark had their own.

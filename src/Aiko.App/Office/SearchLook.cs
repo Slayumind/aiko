@@ -97,7 +97,7 @@ sealed class SearchLook(PlanLook plan)
     }
 
     /// A row: the sign, the title with the match in ink and a release's «13/28» quiet at its right,
-    /// as on the Plan, the place with the deck icon, the date. A dim row fades to BarTrack; under the mouse the title grows
+    /// as on the Plan, the place with the deck icon, the date. A row not chosen while another is goes under the veil of the light; under the mouse the title grows
     /// brighter. The selected title is ink.
     public Grid Row(SearchItem item, string where, bool lit, bool selected)
     {
@@ -113,19 +113,24 @@ sealed class SearchLook(PlanLook plan)
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(width) });
         }
 
-        Put(grid, 0, Sign(item, lit));
-        var tone = !lit ? "BarTrack" : selected ? "Ink" : "Muted";
+        Put(grid, 0, Sign(item));
+        var tone = selected ? "Ink" : "Muted";
         var title = Title(item.Title, tone);
-        Put(grid, 2, WithCount(title, item.Count, lit));
+        Put(grid, 2, WithCount(title, item.Count));
         if (!selected)
         {
-            Widgets.FadeOnHover(grid, title, tone, lit ? "Ink" : "Muted");
+            Widgets.FadeOnHover(grid, title, tone, "Ink");
         }
 
-        Put(grid, 4, Where(item, where, lit));
-        var date = PlanLook.Small(Date(item.When), lit ? "QuietText" : "BarTrack");
+        Put(grid, 4, Where(item, where));
+        var date = PlanLook.Small(Date(item.When), "QuietText");
         date.HorizontalAlignment = HorizontalAlignment.Right;
         Put(grid, 6, date);
+        if (!lit)
+        {
+            Spotlight.Shade(grid);
+        }
+
         grid.ToolTip = string.Concat(item.Title.Select(part => part.Text));
         return grid;
     }
@@ -188,21 +193,16 @@ sealed class SearchLook(PlanLook plan)
 
     /// The sign of the row, the same column for every row; a release without a session has none
     /// there, its count stands at the right of its name (D-583).
-    private static FrameworkElement Sign(SearchItem item, bool lit)
+    private static FrameworkElement Sign(SearchItem item)
     {
         TextBlock mark = item.Sign is { } sign ? PlanLook.Lined(SignMark.Create(sign)) : PlanLook.Small("", "QuietText");
         mark.Width = SignColumn;
         mark.TextAlignment = TextAlignment.Center;
-        if (!lit)
-        {
-            mark.Foreground = Tokens.Brush("BarTrack");
-        }
-
         return mark;
     }
 
     /// The place of a row with the icon of its deck in its colour; a conversation has no deck.
-    private FrameworkElement Where(SearchItem item, string where, bool lit)
+    private FrameworkElement Where(SearchItem item, string where)
     {
         var row = new DockPanel();
         if (item.Group != SearchGroup.Conversations)
@@ -210,23 +210,18 @@ sealed class SearchLook(PlanLook plan)
             var icon = plan.DeckIcon(item.Deck ?? "");
             icon.Margin = new Thickness(0, 0, 6, 0);
             icon.VerticalAlignment = VerticalAlignment.Center;
-            if (!lit && icon is GlyphMark glyph)
-            {
-                glyph.Brush = Tokens.Brush("BarTrack");
-            }
-
             DockPanel.SetDock(icon, Dock.Left);
             row.Children.Add(icon);
         }
 
-        var text = PlanLook.Small(where, lit ? "QuietText" : "BarTrack");
+        var text = PlanLook.Small(where, "QuietText");
         text.TextTrimming = TextTrimming.CharacterEllipsis;
         row.Children.Add(text);
         return row;
     }
 
     /// The title with «13/28» quiet at its right, as the meta of a row of the Plan.
-    private static FrameworkElement WithCount(TextBlock title, string? count, bool lit)
+    private static FrameworkElement WithCount(TextBlock title, string? count)
     {
         if (count is null)
         {
@@ -234,7 +229,7 @@ sealed class SearchLook(PlanLook plan)
         }
 
         var line = new DockPanel();
-        var number = PlanLook.Small(count, lit ? "QuietText" : "BarTrack");
+        var number = PlanLook.Small(count, "QuietText");
         number.Margin = new Thickness(Gap, 0, 0, 0);
         number.VerticalAlignment = VerticalAlignment.Top;
         DockPanel.SetDock(number, Dock.Right);
