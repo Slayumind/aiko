@@ -53,6 +53,12 @@ public class DesignSystemTests
     [Fact]
     public void What_is_not_chosen_goes_under_the_one_veil() =>
         NoneMatch(@"lit\s*\?\s*""\w+""\s*:\s*""\w+""|!lit\s*\?\s*""\w+""|\bDim\b\s*\)?\s*\{?\s*return\s+Tokens", Sources("*.cs"));
+    /// The edge of every page of the Office is the token PageGutter, and the head of a screen stands
+    /// in one place (OfficeParts.Head): four screens had an edge of 24 of their own and the head
+    /// written five times, so one screen had two edges (D-609).
+    [Fact]
+    public void Office_screens_stand_on_the_one_edge() =>
+        NoneMatch(@"const double Edge\b|Thickness\(Edge,\s*18", Sources("*.cs"));
     /// Three times of motion and no other (D-609): a press, a change of the screen, a hover. The
     /// rest of Motion are waits and rhythms. A time of an animation lives only in Motion: a change of
     /// the screen once took the time of the hover, and a drag, a panel and a mark had their own.

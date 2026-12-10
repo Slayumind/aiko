@@ -34,7 +34,7 @@ sealed class OfficeReleaseView : OfficeView
             Style = OfficeParts.StyleOf("OverlayScroll"),
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
-            Content = new Border { MaxWidth = Widest, HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(20), Child = _page },
+            Content = new Border { MaxWidth = Widest, HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(OfficeParts.Gutter), Child = _page },
         };
         _split.Stage = holder;
         _root.Children.Add(_split);

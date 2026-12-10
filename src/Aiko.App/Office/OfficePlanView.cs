@@ -22,7 +22,7 @@ sealed class OfficePlanView : OfficeView
 {
     /// The room between two columns, and the page edge of the stage.
     private const double ColumnGap = 22;
-    private const double Edge = 24;
+    private static double Edge => OfficeParts.Gutter;
 
     private readonly Grid _root = new() { Background = Tokens.Brush("Background") };
     private readonly StageSplit _split;
@@ -241,7 +241,7 @@ sealed class OfficePlanView : OfficeView
     /// the scale at the right.
     private FrameworkElement Head(PlanBoard board)
     {
-        var line = new DockPanel { Margin = new Thickness(Edge, 18, Edge, 16) };
+        var line = new DockPanel { Margin = OfficeParts.Head };
         var scale = new BracketChoice([Strings.PlanScaleDay, Strings.PlanScaleMonth], (int)_scale);
         scale.Picked += index => Rescale((PlanScale)index);
         DockPanel.SetDock(scale, Dock.Right);

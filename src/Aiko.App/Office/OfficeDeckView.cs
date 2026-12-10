@@ -23,7 +23,7 @@ sealed partial class OfficeDeckView : OfficeView
 {
     /// The room between two columns, and the page edge of the stage, as on the Plan.
     private const double ColumnGap = 22;
-    private const double Edge = 24;
+    private static double Edge => OfficeParts.Gutter;
 
     /// The thin scroll bar with its room on both sides: it stands in the right edge of the stage,
     /// so the columns keep the widths of their heads.
@@ -221,7 +221,7 @@ sealed partial class OfficeDeckView : OfficeView
     /// (D-595). The release of this month selects it, as a click on its row does.
     private FrameworkElement Head()
     {
-        var head = new DockPanel { Margin = new Thickness(Edge, 18, Edge, 16) };
+        var head = new DockPanel { Margin = OfficeParts.Head };
         var scale = new BracketChoice([Strings.DeckScaleDay, Strings.DeckScaleMonth], (int)_scale) { Margin = new Thickness(14, 0, 0, 0) };
         scale.Picked += index => Rescale((DeckScale)index);
         DockPanel.SetDock(scale, Dock.Right);

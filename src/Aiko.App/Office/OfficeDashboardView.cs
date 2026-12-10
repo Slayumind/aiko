@@ -21,7 +21,7 @@ sealed class OfficeDashboardView : OfficeView
 {
     /// The room between two columns, the page edge of the stage, and the tallest column.
     private const double ColumnGap = 22;
-    private const double Edge = 24;
+    private static double Edge => OfficeParts.Gutter;
     private const double Tallest = 300;
 
     /// The height of one division: the most a day or a month has decides it, between these.
@@ -111,7 +111,7 @@ sealed class OfficeDashboardView : OfficeView
             return;
         }
 
-        var stage = new DockPanel { Background = Brushes.Transparent, LastChildFill = true, Margin = new Thickness(Edge, 18, Edge, 16) };
+        var stage = new DockPanel { Background = Brushes.Transparent, LastChildFill = true, Margin = OfficeParts.Head };
         var head = Head();
         DockPanel.SetDock(head, Dock.Top);
         stage.Children.Add(head);
@@ -204,7 +204,7 @@ sealed class OfficeDashboardView : OfficeView
     {
         _spendCounts ??= SpendScan.Load(Scene.Stores.Select(store => store.Environment), OfficeStore.Today);
         var view = SpendBoard.View(_spendCounts, OfficeStore.Today, Days, _spendEnvironment);
-        var stage = new DockPanel { Background = Brushes.Transparent, LastChildFill = true, Margin = new Thickness(Edge, 18, Edge, 16) };
+        var stage = new DockPanel { Background = Brushes.Transparent, LastChildFill = true, Margin = OfficeParts.Head };
         var head = new DockPanel { VerticalAlignment = VerticalAlignment.Top };
         var window = new BracketChoice([Strings.DashScaleWeek, Strings.DashSpendScaleMonth], (int)_scale);
         window.Picked += index => Rescale((DashScale)index);
