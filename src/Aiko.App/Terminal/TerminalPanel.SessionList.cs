@@ -73,14 +73,14 @@ sealed partial class TerminalPanel
     private UIElement GroupHeader(RowGroup group)
     {
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Opacity = 0 };
-        foreach (var (icon, tip, click) in new (string, string, Action<Button>)[]
+        foreach (var (icon, tip, click) in new (UIElement, string, Action<Button>)[]
         {
-            ("M5,0 L5,10 M0,5 L10,5", Strings.TerminalGroupNewSession, _ => GroupCreateAsked?.Invoke(group.Folder, SessionKind.Claude)),
-            ("M0,1 L4,5 L0,9 M6,9 L11,9", Strings.TerminalGroupNewShell, _ => GroupCreateAsked?.Invoke(group.Folder, SessionKind.Shell)),
-            ("M0.5,1.5 L4,1.5 L5.5,3 L11.5,3 L11.5,9.5 L0.5,9.5 Z", Strings.TerminalGroupOpenFolder, button => OpenFolder(button, group.Folder)),
+            (Glyph.Draw("plus", GlyphSize.Small, "Muted"), Strings.TerminalGroupNewSession, _ => GroupCreateAsked?.Invoke(group.Folder, SessionKind.Claude)),
+            (Marks.Prompt(), Strings.TerminalGroupNewShell, _ => GroupCreateAsked?.Invoke(group.Folder, SessionKind.Shell)),
+            (Glyph.Draw("folder-open", GlyphSize.Small, "Muted"), Strings.TerminalGroupOpenFolder, button => OpenFolder(button, group.Folder)),
         })
         {
-            var button = Icon(Marks.Line(icon));
+            var button = Icon(icon);
             button.ToolTip = tip;
             button.Click += (_, _) => click(button);
             // The keyboard reaches them too: a button in focus is shown.

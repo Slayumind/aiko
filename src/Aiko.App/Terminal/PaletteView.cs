@@ -35,7 +35,7 @@ sealed class PaletteView : FloatingPanel
     {
         _find = find;
 
-        var lens = Marks.Line("M8,8 m-5.5,0 a5.5,5.5 0 1,0 11,0 a5.5,5.5 0 1,0 -11,0 M12,12 L16,16");
+        var lens = Glyph.Draw("search", GlyphSize.Medium, "Muted");
         lens.Margin = new Thickness(0, 0, 10, 0);
         DockPanel.SetDock(lens, Dock.Left);
 

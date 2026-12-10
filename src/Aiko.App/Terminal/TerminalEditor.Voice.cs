@@ -174,12 +174,9 @@ sealed partial class TerminalEditor
         }
     }
 
-    /// A microphone drawn by hand, 15 across (D-315), with the line of every icon (D-506). The
-    /// microphone of the icon set is drawn on a grid of 960 with thicker lines, so Glyph cannot bring
-    /// its line to 1 px.
     private static PixelMark MicIcon()
     {
-        var mic = Marks.Line("M7.5,1 A2.5,2.5 0 0 1 10,3.5 V6.5 A2.5,2.5 0 0 1 5,6.5 V3.5 A2.5,2.5 0 0 1 7.5,1 Z M3,7 A4.5,4.5 0 0 0 12,7 M7.5,11.5 V14 M5.5,14 H9.5");
+        var mic = Marks.Microphone();
         mic.HorizontalAlignment = HorizontalAlignment.Center;
         return mic;
     }

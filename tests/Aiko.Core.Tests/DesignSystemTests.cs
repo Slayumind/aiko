@@ -94,6 +94,12 @@ public class DesignSystemTests
         NoneMatch(@"Clipboard\.SetText", Sources("*.cs"), Path.Combine("Theme", "Copying.cs"));
     /// The tests find the repository in one place, SpecCases.Repository: five copies had their own
     /// rules for bin, obj and the marker they looked for.
+    /// A mark is drawn by hand only in Marks, under its name, and only when the icon set has none:
+    /// the plus, the lens and the cross were drawn again beside the icons of the set.
+    [Fact]
+    public void A_hand_mark_is_named_in_Marks() =>
+        SourceGuard.NoneMatch(@"Marks\.Line\(|Geometry\.Parse\(""M", Sources("*.cs"), "Marks.cs");
+
     [Fact]
     public void The_guards_walk_the_sources_in_one_place() =>
         SourceGuard.NoneMatch(@"part is ""bin"" or ""obj""", SourceGuard.Files(SourceGuard.Folder("tests")), "SourceGuard.cs");

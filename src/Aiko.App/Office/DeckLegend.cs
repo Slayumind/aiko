@@ -88,7 +88,7 @@ sealed class DeckLegend
     private FrameworkElement Group(OfficeStore store, string? percent, LimitStep tone)
     {
         var line = new DockPanel { Margin = new Thickness(20, 12, 12, 4), Background = Brushes.Transparent };
-        var add = Icon(Marks.Line("M5,0 L5,10 M0,5 L10,5"));
+        var add = Icon(Glyph.Draw("plus", GlyphSize.Small, "Muted"));
         add.ToolTip = Aiko.Core.Strings.OfficeNewDeck;
         add.Opacity = 0;
 

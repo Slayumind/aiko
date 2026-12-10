@@ -130,7 +130,7 @@ sealed class ChecklistRow : UserControl
         _status.Foreground = Tokens.Brush("Muted");
         _status.VerticalAlignment = VerticalAlignment.Center;
 
-        var chevron = _chevron = Marks.Line("M0,0 L4,4 L8,0");
+        var chevron = _chevron = Marks.Chevron();
         chevron.Margin = new Thickness(10, 0, 0, 0);
         chevron.RenderTransformOrigin = new Point(0.5, 0.5);
         chevron.RenderTransform = _chevronTurn;
