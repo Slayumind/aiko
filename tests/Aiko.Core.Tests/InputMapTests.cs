@@ -222,4 +222,22 @@ public partial class InputMapTests
     /// A pair or a held pair with a quoted key: new("N", …), new KeyPair("Esc", …), Held("Enter", ….
     [GeneratedRegex(@"(new(\s*KeyPair)?|Held)\(""(Enter|Esc|Tab|Del|Space|F2|/|←|→|↑↓|[A-Z]|Ctrl\+[^""]*|Shift\+[^""]*)""")]
     private static partial Regex HandKey();
+
+    /// Every window that shows the settings gives them its keys. The window of the first run showed
+    /// the checklist and gave it none: no Enter, no ↑↓, only the mouse (sandbox, 11.12).
+    [Fact]
+    public void Every_window_with_the_settings_gives_them_its_keys()
+    {
+        var app = SourceGuard.Folder("src", "Aiko.App");
+        var files = SourceGuard.Files(app).ToList();
+        var hosts = files.Where(path => File.ReadAllText(path).Contains("new SettingsPanel(", StringComparison.Ordinal))
+            .Select(path => Path.GetFileName(path).Split('.')[0])
+            .Distinct();
+        var deaf = hosts.Where(host =>
+        {
+            var text = string.Concat(files.Where(path => Path.GetFileName(path).Split('.')[0] == host).Select(File.ReadAllText));
+            return !text.Contains("KeyDownInWindow(e)", StringComparison.Ordinal) || !text.Contains("KeyUpInWindow(e)", StringComparison.Ordinal);
+        }).ToList();
+        Assert.True(deaf.Count == 0, string.Join(", ", deaf));
+    }
 }

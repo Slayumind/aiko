@@ -21,6 +21,11 @@ sealed class FirstRunHost
         _settings = NewSettings(SettingsPanel.ChecklistPageKey);
         _panel.ShowSettings(_settings);
         _window.Closing += (_, _) => _settings.Leave();
+
+        // The keys of the checklist: Enter of the step in sight, ↑↓ between steps, as in the settings
+        // of the terminal window. Without this the first run answered only to the mouse.
+        _window.PreviewKeyDown += (_, e) => e.Handled |= _settings.KeyDownInWindow(e);
+        _window.PreviewKeyUp += (_, e) => e.Handled |= _settings.KeyUpInWindow(e);
         _window.Closed += (_, _) => Closed?.Invoke();
     }
 
