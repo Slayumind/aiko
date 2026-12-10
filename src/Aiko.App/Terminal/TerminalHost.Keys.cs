@@ -16,7 +16,8 @@ sealed partial class TerminalHost
         // Taking the selection clears it in the control, so it is taken once, only for C, and the
         // same text is copied. Taken for every key, Ctrl alone wiped it before C came.
         var name = KeyName(key);
-        var selected = name == "C" && (inTerminal || shift) && !SettingsOpen ? OpenTerminal()?.TakeSelectedText() : null;
+        var copies = key == InputKeys.KeyOfAction(Aiko.Core.Series.InputAction.CopySelection);
+        var selected = copies && (inTerminal || shift) && !SettingsOpen ? OpenTerminal()?.TakeSelectedText() : null;
         var state = new TerminalKeyState(
             SettingsOpen,
             _model.Session(_sessions)?.Kind == SessionKind.Claude,
@@ -67,17 +68,7 @@ sealed partial class TerminalHost
                 PickFolderQuickly();
                 return true;
             case TerminalKeyAction.Palette:
-                // One key for the search (D-574): in the Office it looks through everything, from
-                // a session it starts on the conversations.
-                if (_officeScene is not null)
-                {
-                    OpenSearch();
-                }
-                else
-                {
-                    OpenConversationSearch();
-                }
-
+                Search();
                 return true;
             case TerminalKeyAction.Find:
                 return OpenTerminal()?.OpenFind() == true;
@@ -120,6 +111,21 @@ sealed partial class TerminalHost
         return true;
     }
 
+    /// One search for the key, its pair and the button of the title bar (D-574): in the Office it
+    /// looks through everything, from a session it starts on the conversations. The button once
+    /// opened the search of everything while its key opened the conversations.
+    private void Search()
+    {
+        if (_officeScene is not null)
+        {
+            OpenSearch();
+        }
+        else
+        {
+            OpenConversationSearch();
+        }
+    }
+
     /// A pair of the keys line or of the input was clicked: the same as its key (D-557).
     private void KeyPairPressed(SessionKeyAction action)
     {
@@ -129,7 +135,10 @@ sealed partial class TerminalHost
                 ToggleList();
                 break;
             case SessionKeyAction.Find:
-                OpenConversationSearch();
+                Search();
+                break;
+            case SessionKeyAction.Rename:
+                _panel.StartRename();
                 break;
             case SessionKeyAction.Voice:
                 _panel.Editor.PressVoice();

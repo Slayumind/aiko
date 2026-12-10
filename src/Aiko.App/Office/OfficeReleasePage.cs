@@ -45,8 +45,6 @@ sealed class OfficeReleasePage : OfficeDocumentPage
     private readonly StackPanel _cards = new() { Margin = new Thickness(0, 4, 0, 0) };
     private readonly TextBox _newCard = OfficeFields.Bare("TextSmall", "Ink", FontWeights.Normal);
     private readonly FrameworkElement _newCardRow;
-    private readonly FrameworkElement _buttons;
-
     /// The criteria of a new release before it is made.
     private readonly List<string> _drafts = [];
 
@@ -83,7 +81,6 @@ sealed class OfficeReleasePage : OfficeDocumentPage
         _release = number is { } known ? store.Office.FindRelease(known) : null;
         _newCriterionRow = NewCriterionRow();
         _newCardRow = NewCardRow();
-        _buttons = Buttons();
         BuildBody();
         WireFields();
         Refresh();
@@ -149,7 +146,6 @@ sealed class OfficeReleasePage : OfficeDocumentPage
         _newCriterionRow.Visibility = shipped ? Visibility.Collapsed : Visibility.Visible;
         _newCardRow.Visibility = _release is { Shipped: false } ? Visibility.Visible : Visibility.Collapsed;
         ShowCards(office);
-        _buttons.Visibility = New ? Visibility.Visible : Visibility.Collapsed;
 
         ShowSummary(office, deck);
         ShowFeed(office);
@@ -172,12 +168,22 @@ sealed class OfficeReleasePage : OfficeDocumentPage
 
     protected override IReadOnlyList<DocumentKey> Keys() => _release is { } release
         ? DocumentKeys.Release(new ReleaseWindowState(release.Criteria.Count, release.Criteria.Count(c => !c.Done), release.Shipped, Area, Session() is not null, Deleting))
-        : [];
+        : DocumentKeys.Draft(named: _title.Text.Trim().Length > 0);
 
     protected override void Do(DocumentAction action)
     {
         if (_release is not { } release)
         {
+            // A new release: «Enter create · Esc cancel» in the keys line (D-609).
+            if (action == DocumentAction.Create)
+            {
+                Create();
+            }
+            else if (action == DocumentAction.Cancel)
+            {
+                CloseWindow();
+            }
+
             return;
         }
 
@@ -207,19 +213,14 @@ sealed class OfficeReleasePage : OfficeDocumentPage
         var draft = ReleaseFeed.Draft(release.Name, ReleaseFeed.Lines(Store.Office, release.Number, OfficeStore.Now.ToLocalTime().Offset));
         if (draft.Length == 0)
         {
+            // C answers always (D-609): with nothing to copy it says why.
+            _notice = Strings.OfficeNotesEmpty;
+            Refresh();
             return;
         }
 
-        try
-        {
-            Clipboard.SetText(draft);
-            _notice = Strings.OfficeNotesCopied;
-            Refresh();
-        }
-        catch (Exception copyFailed)
-        {
-            Log.Write($"could not copy the notes of a release: {copyFailed.GetType().Name}");
-        }
+        _notice = Copying.Text(draft) ? Strings.OfficeNotesCopied : Strings.CopyFailed;
+        Refresh();
     }
 
     /// «Лента релиза 3» and a line per done card: its day, its title in ink and what it changed.
@@ -344,8 +345,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
 
         var goal = OfficeFields.Placeholder(_goal, Area ? Strings.OfficeGoalGoalHint : Strings.OfficeReleaseGoalHint);
         goal.Margin = new Thickness(0, 16, 0, 6);
-        _buttons.Margin = new Thickness(0, 16, 0, 0);
-        foreach (var part in new[] { title, _shippedLine, _summary, _properties, _feed, _said, goal, _criteriaHead, _bar, _criteria, _newCriterionRow, _cardsHead, _cards, _newCardRow, _buttons })
+        foreach (var part in new[] { title, _shippedLine, _summary, _properties, _feed, _said, goal, _criteriaHead, _bar, _criteria, _newCriterionRow, _cardsHead, _cards, _newCardRow })
         {
             Body.Children.Add(part);
         }
@@ -626,18 +626,25 @@ sealed class OfficeReleasePage : OfficeDocumentPage
         return NewLine(_newCriterion, Strings.OfficeCriterionNew);
     }
 
-    private FrameworkElement Buttons()
-    {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
-        var cancel = Flat(Strings.Cancel, CloseWindow, ghost: false);
-        cancel.Margin = new Thickness(0, 0, 8, 0);
-        row.Children.Add(cancel);
-        row.Children.Add(Flat(Strings.Create, Create, ghost: false, main: true));
-        return row;
-    }
-
     private void WireFields()
     {
+        // A new release: its name opens «Enter create», and Enter in the name makes it.
+        _title.TextChanged += (_, _) =>
+        {
+            if (New)
+            {
+                ShowKeys();
+            }
+        };
+        _title.KeyDown += (_, e) =>
+        {
+            if (New && InputKeys.IsKey(e.Key, InputAction.Open) && Keyboard.Modifiers == ModifierKeys.None)
+            {
+                e.Handled = true;
+                Create();
+            }
+        };
+
         OfficeFields.SaveOnLeave(_title, () => _release?.Name ?? "", name =>
         {
             if (_release is { } release)

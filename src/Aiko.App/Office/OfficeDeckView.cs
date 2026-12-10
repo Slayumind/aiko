@@ -619,43 +619,8 @@ sealed partial class OfficeDeckView : OfficeView
             return;
         }
 
-        if (InputKeys.Is(e, InputAction.ToSession))
-        {
-            SessionHere();
-            e.Handled = true;
-            return;
-        }
-
-        if (Keyboard.Modifiers != ModifierKeys.None)
-        {
-            return;
-        }
-
-        switch (InputKeys.Of(e, Offered))
-        {
-            case InputAction.SwitchView:
-                Rescale(_scale == DeckScale.Day ? DeckScale.Month : DeckScale.Day);
-                break;
-            case InputAction.Open:
-                OpenWhole();
-                break;
-            case InputAction.New:
-                StartAdding();
-                break;
-            case InputAction.NewRelease:
-                NewRelease();
-                break;
-            case InputAction.Edit:
-                Edit();
-                break;
-            case InputAction.Back:
-                Escape();
-                break;
-            default:
-                return;
-        }
-
-        e.Handled = true;
+        // Every other key is a pair of the line: what it offers runs, nothing else (D-609).
+        e.Handled = Keys.Press(e);
     }
 
     private void NewRelease() => Scene.NewRelease(Store, Deck);

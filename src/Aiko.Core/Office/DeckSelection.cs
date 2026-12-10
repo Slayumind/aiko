@@ -75,7 +75,7 @@ public static class DeckSelection
     [
         new(InputMap.Key(InputAction.Pick), Strings.KeysPick),
         .. selected ? [new KeyPair(InputMap.Key(InputAction.Open), Strings.DecksKeyOpenDeck)] : Array.Empty<KeyPair>(),
-        new(InputMap.Key(InputAction.New), Strings.DecksKeyNewDeck),
+        new(InputMap.Key(InputAction.New), Strings.KeysNewDeck),
         .. selected ? [new KeyPair(InputMap.Key(InputAction.Back), Strings.PlanKeyClear)] : Array.Empty<KeyPair>(),
         KeyPairs.Search,
     ];
@@ -86,7 +86,7 @@ public static class DeckSelection
     /// edit the deck, Esc clear only with a selection, Ctrl+Shift+K search.
     public static IReadOnlyList<KeyPair> DeckKeys(bool selected, bool area = false, bool? session = null) =>
     [
-        session is { } running ? KeyPairs.ToSession(running) : new(InputMap.Key(InputAction.ToSession), Strings.DeckKeySession),
+        session is { } running ? KeyPairs.ToSession(running) : new(InputMap.Key(InputAction.ToSession), Strings.KeysNewAgent),
         new(InputMap.Key(InputAction.SwitchView), Strings.PlanKeyScale),
         new(InputMap.Key(InputAction.New), Strings.DeckKeyNewCard),
         new(InputMap.Key(InputAction.NewRelease), area ? Strings.KeysNewGoal : Strings.KeysNewRelease),

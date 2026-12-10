@@ -434,15 +434,9 @@ public partial class ChecklistPage : UserControl, IKeyedPage
 
     private void CopyInstall()
     {
-        try
-        {
-            Clipboard.SetText(InstallCommandText);
-            InstallPairs.Content = PageLines.Pairs(Keys.Pair(ChecklistKeys.Answer(Strings.InstallRun), RunInstall), Keys.Pair(ChecklistKeys.CopyCommand with { Verb = ChecklistKeys.Verb(Strings.Copied) }, CopyInstall));
-        }
-        catch (System.Runtime.InteropServices.COMException)
-        {
-            // Another program holds the clipboard. The command is on screen to copy by hand.
-        }
+        // The verb of the pair answers: «скопировано», or that it did not work (D-609).
+        var verb = Copying.Text(InstallCommandText) ? Strings.Copied : Strings.CopyFailed;
+        InstallPairs.Content = PageLines.Pairs(Keys.Pair(ChecklistKeys.Answer(Strings.InstallRun), RunInstall), Keys.Pair(ChecklistKeys.CopyCommand with { Verb = ChecklistKeys.Verb(verb) }, CopyInstall));
     }
 
     // ---- environment 1 ----

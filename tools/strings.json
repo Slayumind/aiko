@@ -909,6 +909,13 @@
     ]
   ],
   [
+    "CopyFailed",
+    [
+      "Could not copy: another program holds the clipboard. Try again.",
+      "Не вышло скопировать: буфер занят другой программой. Попробуй ещё раз."
+    ]
+  ],
+  [
     "Later",
     [
       "Later",
@@ -3950,6 +3957,13 @@
     ]
   ],
   [
+    "OfficeNotesEmpty",
+    [
+      "Nothing to copy yet: no card of this release says what changed.",
+      "Копировать пока нечего: ни одна карточка релиза не сказала, что изменилось."
+    ]
+  ],
+  [
     "OfficeShipStripCaption",
     [
       "Ship",
@@ -4001,15 +4015,15 @@
   [
     "OfficeNewDeckFolderPick",
     [
-      "Choose",
-      "Выбрать"
+      "choose",
+      "выбрать"
     ]
   ],
   [
     "OfficeNewDeckFolderClear",
     [
-      "Remove",
-      "Убрать"
+      "remove",
+      "убрать"
     ]
   ],
   [
@@ -6218,6 +6232,13 @@
     ]
   ],
   [
+    "KeysCreate",
+    [
+      "create",
+      "создать"
+    ]
+  ],
+  [
     "KeysKeep",
     [
       "keep",
@@ -6493,15 +6514,15 @@
   [
     "DashKeyBack",
     [
-      "back",
-      "назад"
+      "earlier",
+      "раньше"
     ]
   ],
   [
     "DashKeyForward",
     [
-      "forward",
-      "вперёд"
+      "later",
+      "позже"
     ]
   ],
   [

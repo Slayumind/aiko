@@ -496,7 +496,7 @@ sealed class OfficeDashboardView : OfficeView
 
     /// The pairs of the card or release in the panel, or the keys of the dashboard (D-579).
     protected override void DrawKeys() =>
-        Keys.Show(PageKeys(_split.Panel as OfficeDocumentPage) ?? Scene.Keys(_spend ? DashSelection.SpendKeys() : DashSelection.Keys(_board, SessionRuns), pair => new KeyAction(pair, KeyRun(pair.Key))));
+        Keys.Show(PageKeys(_split.Panel as OfficeDocumentPage) ?? Scene.Keys(_spend ? DashSelection.SpendKeys() : DashSelection.Keys(_board, _pick, SessionRuns), pair => new KeyAction(pair, KeyRun(pair.Key))));
 
     protected override void ClearSelection()
     {
@@ -537,18 +537,8 @@ sealed class OfficeDashboardView : OfficeView
             return;
         }
 
-        var run = InputKeys.Of(e, Offered) switch
-        {
-            InputAction.ToSession when Selected is null => null,
-            InputAction.Back when _pick is null && !_spend => null,
-            InputAction.Search or null => null,
-            var action => Run(action),
-        };
-        if (run is not null)
-        {
-            run();
-            e.Handled = true;
-        }
+        // Every other key is a pair of the line: what it offers runs, nothing else (D-609).
+        e.Handled = Keys.Press(e);
     }
 
     /// The selection of a door of the checks.

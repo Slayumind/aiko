@@ -198,15 +198,7 @@ public partial class GeneralPage : UserControl, IKeyedPage
             $"status line shell: {(ShellDetect.Current() == ClaudeShell.GitBash ? "Git Bash" : "PowerShell")}",
             $"log: {Log.FilePath}");
 
-        try
-        {
-            Clipboard.SetText(text);
-            DiagnosticsLine.Text = Strings.DiagnosticsCopied;
-        }
-        catch (Exception copyFailed)
-        {
-            Log.Write($"could not copy diagnostics: {copyFailed.GetType().Name}");
-        }
+        DiagnosticsLine.Text = Copying.Text(text) ? Strings.DiagnosticsCopied : Strings.CopyFailed;
     }
 
     private static string YesNo(bool value) => value ? "yes" : "no";

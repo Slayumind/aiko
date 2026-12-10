@@ -99,6 +99,11 @@ public class DesignSystemTests
     [Fact]
     public void No_button_is_filled_and_no_choice_is_a_segment() =>
         NoneMatch(@"[Bb]utton\w*\.Background\s*=\s*Tokens\.Brush\(""Ink""\)|""Segment(Bar)?""|Key=""Segment", Sources("*.cs", "*.xaml"));
+    /// Text goes to the clipboard only through Copying, which answers whether it worked: six
+    /// places copied in their own way and four said nothing when another program held it.
+    [Fact]
+    public void Every_copy_goes_through_one_seam() =>
+        NoneMatch(@"Clipboard\.SetText", Sources("*.cs"), Path.Combine("Theme", "Copying.cs"));
     /// Three times of motion and no other (D-609): a press, a change of the screen, a hover. The
     /// rest of Motion are waits and rhythms. A time of an animation lives only in Motion: a change of
     /// the screen once took the time of the hover, and a drag, a panel and a mark had their own.

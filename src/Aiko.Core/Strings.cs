@@ -162,6 +162,7 @@ public static class Strings
             ["StateIsland"] = ("island", "остров"),
             ["StateMenuBar"] = ("menu bar", "строка меню"),
             ["Copied"] = ("Copied", "Скопировано"),
+            ["CopyFailed"] = ("Could not copy: another program holds the clipboard. Try again.", "Не вышло скопировать: буфер занят другой программой. Попробуй ещё раз."),
             ["Later"] = ("Later", "Позже"),
             ["InstallFound"] = ("Claude Code is already on this computer.", "Claude Code уже есть на этом компьютере."),
             ["InstallLeadSessions"] = ("Claude Code is not on this computer yet. The sessions in Aiko are Claude Code, so it comes first.", "Claude Code на этом компьютере пока нет. Сессии в Aiko — это он, поэтому начнём с него."),
@@ -593,6 +594,7 @@ public static class Strings
             ["OfficeCriterionNow"] = ("now you can: {0}", "можно теперь: {0}"),
             ["OfficeFeedHead"] = ("Release feed", "Лента релиза"),
             ["OfficeNotesCopied"] = ("Draft notes copied", "Черновик заметок скопирован"),
+            ["OfficeNotesEmpty"] = ("Nothing to copy yet: no card of this release says what changed.", "Копировать пока нечего: ни одна карточка релиза не сказала, что изменилось."),
             ["OfficeShipStripCaption"] = ("Ship", "Выпустить"),
             ["OfficeShipStrip"] = ("Hold on: {0} ships.", "Держи: {0} выходит."),
             ["OfficeReachStripCaption"] = ("Reach", "Достигнута"),
@@ -600,8 +602,8 @@ public static class Strings
             ["OfficeNewDeckFolder"] = ("folder", "папка"),
             ["OfficeNewDeckFolderNone"] = ("Sessions of the deck start in the Office folder.", "Сессии колоды стартуют в папке Офиса."),
             ["OfficeNewDeckFolderHint"] = ("Sessions of the deck start here.", "Здесь стартуют сессии колоды."),
-            ["OfficeNewDeckFolderPick"] = ("Choose", "Выбрать"),
-            ["OfficeNewDeckFolderClear"] = ("Remove", "Убрать"),
+            ["OfficeNewDeckFolderPick"] = ("choose", "выбрать"),
+            ["OfficeNewDeckFolderClear"] = ("remove", "убрать"),
             ["Create"] = ("Create", "Создать"),
             ["OfficeNewDeckNoName"] = ("Give the deck a name.", "Дай колоде название."),
             ["OfficeNewDeckBadCode"] = ("This name gives no short code for the deck. Use at least two Latin or Russian letters.", "Из этого названия не выходит короткий код колоды. Нужны хотя бы две латинские или русские буквы."),
@@ -917,6 +919,7 @@ public static class Strings
             ["KeysChecklistStep"] = ("step", "шаг"),
             ["KeysStep"] = ("move", "сдвинуть"),
             ["KeysSave"] = ("save", "сохранить"),
+            ["KeysCreate"] = ("create", "создать"),
             ["KeysKeep"] = ("keep", "оставить"),
             ["KeysDictate"] = ("dictate", "надиктовать"),
             ["KeysEditor"] = ("editor", "редактор"),
@@ -956,8 +959,8 @@ public static class Strings
             ["DashEmptyMonth"] = ("Nothing was shipped this month.", "В этом месяце ничего не выпущено."),
             ["DashDeckWeek"] = ("{0} in 7 days", "{0} за 7 дней"),
             ["DashDeckQuarter"] = ("{0} in 90 days", "{0} за 90 дней"),
-            ["DashKeyBack"] = ("back", "назад"),
-            ["DashKeyForward"] = ("forward", "вперёд"),
+            ["DashKeyBack"] = ("earlier", "раньше"),
+            ["DashKeyForward"] = ("later", "позже"),
             ["DecksColumnDeck"] = ("Deck", "Колода"),
             ["DecksColumnToday"] = ("today", "сег"),
             ["DecksColumnTomorrow"] = ("tmrw", "зав"),
@@ -1467,6 +1470,9 @@ public static class Strings
 
     /// Copied
     public static string Copied => Get("Copied");
+
+    /// Could not copy: another program holds the clipboard. Try again.
+    public static string CopyFailed => Get("CopyFailed");
 
     /// Later
     public static string Later => Get("Later");
@@ -2761,6 +2767,9 @@ public static class Strings
     /// Draft notes copied
     public static string OfficeNotesCopied => Get("OfficeNotesCopied");
 
+    /// Nothing to copy yet: no card of this release says what changed.
+    public static string OfficeNotesEmpty => Get("OfficeNotesEmpty");
+
     /// Ship
     public static string OfficeShipStripCaption => Get("OfficeShipStripCaption");
 
@@ -2782,10 +2791,10 @@ public static class Strings
     /// Sessions of the deck start here.
     public static string OfficeNewDeckFolderHint => Get("OfficeNewDeckFolderHint");
 
-    /// Choose
+    /// choose
     public static string OfficeNewDeckFolderPick => Get("OfficeNewDeckFolderPick");
 
-    /// Remove
+    /// remove
     public static string OfficeNewDeckFolderClear => Get("OfficeNewDeckFolderClear");
 
     /// Create
@@ -3733,6 +3742,9 @@ public static class Strings
     /// save
     public static string KeysSave => Get("KeysSave");
 
+    /// create
+    public static string KeysCreate => Get("KeysCreate");
+
     /// keep
     public static string KeysKeep => Get("KeysKeep");
 
@@ -3850,10 +3862,10 @@ public static class Strings
     /// {0} in 90 days
     public static string DashDeckQuarter => Get("DashDeckQuarter");
 
-    /// back
+    /// earlier
     public static string DashKeyBack => Get("DashKeyBack");
 
-    /// forward
+    /// later
     public static string DashKeyForward => Get("DashKeyForward");
 
     /// Deck

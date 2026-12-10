@@ -169,6 +169,7 @@ public enum Strings {
         "StateIsland": ("island", "остров"),
         "StateMenuBar": ("menu bar", "строка меню"),
         "Copied": ("Copied", "Скопировано"),
+        "CopyFailed": ("Could not copy: another program holds the clipboard. Try again.", "Не вышло скопировать: буфер занят другой программой. Попробуй ещё раз."),
         "Later": ("Later", "Позже"),
         "InstallFound": ("Claude Code is already on this computer.", "Claude Code уже есть на этом компьютере."),
         "InstallLeadSessions": ("Claude Code is not on this computer yet. The sessions in Aiko are Claude Code, so it comes first.", "Claude Code на этом компьютере пока нет. Сессии в Aiko — это он, поэтому начнём с него."),
@@ -600,6 +601,7 @@ public enum Strings {
         "OfficeCriterionNow": ("now you can: {0}", "можно теперь: {0}"),
         "OfficeFeedHead": ("Release feed", "Лента релиза"),
         "OfficeNotesCopied": ("Draft notes copied", "Черновик заметок скопирован"),
+        "OfficeNotesEmpty": ("Nothing to copy yet: no card of this release says what changed.", "Копировать пока нечего: ни одна карточка релиза не сказала, что изменилось."),
         "OfficeShipStripCaption": ("Ship", "Выпустить"),
         "OfficeShipStrip": ("Hold on: {0} ships.", "Держи: {0} выходит."),
         "OfficeReachStripCaption": ("Reach", "Достигнута"),
@@ -607,8 +609,8 @@ public enum Strings {
         "OfficeNewDeckFolder": ("folder", "папка"),
         "OfficeNewDeckFolderNone": ("Sessions of the deck start in the Office folder.", "Сессии колоды стартуют в папке Офиса."),
         "OfficeNewDeckFolderHint": ("Sessions of the deck start here.", "Здесь стартуют сессии колоды."),
-        "OfficeNewDeckFolderPick": ("Choose", "Выбрать"),
-        "OfficeNewDeckFolderClear": ("Remove", "Убрать"),
+        "OfficeNewDeckFolderPick": ("choose", "выбрать"),
+        "OfficeNewDeckFolderClear": ("remove", "убрать"),
         "Create": ("Create", "Создать"),
         "OfficeNewDeckNoName": ("Give the deck a name.", "Дай колоде название."),
         "OfficeNewDeckBadCode": ("This name gives no short code for the deck. Use at least two Latin or Russian letters.", "Из этого названия не выходит короткий код колоды. Нужны хотя бы две латинские или русские буквы."),
@@ -924,6 +926,7 @@ public enum Strings {
         "KeysChecklistStep": ("step", "шаг"),
         "KeysStep": ("move", "сдвинуть"),
         "KeysSave": ("save", "сохранить"),
+        "KeysCreate": ("create", "создать"),
         "KeysKeep": ("keep", "оставить"),
         "KeysDictate": ("dictate", "надиктовать"),
         "KeysEditor": ("editor", "редактор"),
@@ -963,8 +966,8 @@ public enum Strings {
         "DashEmptyMonth": ("Nothing was shipped this month.", "В этом месяце ничего не выпущено."),
         "DashDeckWeek": ("{0} in 7 days", "{0} за 7 дней"),
         "DashDeckQuarter": ("{0} in 90 days", "{0} за 90 дней"),
-        "DashKeyBack": ("back", "назад"),
-        "DashKeyForward": ("forward", "вперёд"),
+        "DashKeyBack": ("earlier", "раньше"),
+        "DashKeyForward": ("later", "позже"),
         "DecksColumnDeck": ("Deck", "Колода"),
         "DecksColumnToday": ("today", "сег"),
         "DecksColumnTomorrow": ("tmrw", "зав"),
@@ -1471,6 +1474,9 @@ public enum Strings {
 
     /// Copied
     public static var copied: String { Strings.get("Copied") }
+
+    /// Could not copy: another program holds the clipboard. Try again.
+    public static var copyFailed: String { Strings.get("CopyFailed") }
 
     /// Later
     public static var later: String { Strings.get("Later") }
@@ -2765,6 +2771,9 @@ public enum Strings {
     /// Draft notes copied
     public static var officeNotesCopied: String { Strings.get("OfficeNotesCopied") }
 
+    /// Nothing to copy yet: no card of this release says what changed.
+    public static var officeNotesEmpty: String { Strings.get("OfficeNotesEmpty") }
+
     /// Ship
     public static var officeShipStripCaption: String { Strings.get("OfficeShipStripCaption") }
 
@@ -2786,10 +2795,10 @@ public enum Strings {
     /// Sessions of the deck start here.
     public static var officeNewDeckFolderHint: String { Strings.get("OfficeNewDeckFolderHint") }
 
-    /// Choose
+    /// choose
     public static var officeNewDeckFolderPick: String { Strings.get("OfficeNewDeckFolderPick") }
 
-    /// Remove
+    /// remove
     public static var officeNewDeckFolderClear: String { Strings.get("OfficeNewDeckFolderClear") }
 
     /// Create
@@ -3737,6 +3746,9 @@ public enum Strings {
     /// save
     public static var keysSave: String { Strings.get("KeysSave") }
 
+    /// create
+    public static var keysCreate: String { Strings.get("KeysCreate") }
+
     /// keep
     public static var keysKeep: String { Strings.get("KeysKeep") }
 
@@ -3854,10 +3866,10 @@ public enum Strings {
     /// {0} in 90 days
     public static var dashDeckQuarter: String { Strings.get("DashDeckQuarter") }
 
-    /// back
+    /// earlier
     public static var dashKeyBack: String { Strings.get("DashKeyBack") }
 
-    /// forward
+    /// later
     public static var dashKeyForward: String { Strings.get("DashKeyForward") }
 
     /// Deck
