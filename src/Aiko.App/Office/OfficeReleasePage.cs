@@ -499,9 +499,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
         // open, so a card is said once.
         var cards = office.Cards
             .Where(c => c.Release == release.Number && !(release.Shipped && c.Done))
-            .OrderBy(c => c.When)
-            .ThenBy(c => c.Order)
-            .ThenBy(c => c.Number)
+            .InRow()
             .ToList();
         Fill(_cardsHead, cards.Count == 0 ? null : CardsHead(release, cards));
         if (release.Waves.Count == 0 || release.Shipped)

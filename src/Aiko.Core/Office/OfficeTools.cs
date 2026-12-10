@@ -193,9 +193,7 @@ public static class OfficeTools
         var found = cards
             .OrderBy(c => c.Deck is null ? 1 : 0)
             .ThenBy(c => c.Deck, StringComparer.Ordinal)
-            .ThenBy(c => c.When)
-            .ThenBy(c => c.Order)
-            .ThenBy(c => c.Number)
+            .ThenInRow()
             .ToList();
         if (found.Count == 0)
         {

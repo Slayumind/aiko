@@ -35,9 +35,7 @@ public static class OfficeDay
 
         var cards = office.Cards
             .Where(c => c.Release == release && !c.Done && c.When != when)
-            .OrderBy(c => c.When)
-            .ThenBy(c => c.Order)
-            .ThenBy(c => c.Number)
+            .InRow()
             .Select(c => c.Number)
             .ToList();
         foreach (var number in cards)

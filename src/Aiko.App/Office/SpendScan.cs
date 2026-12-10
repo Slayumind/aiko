@@ -74,12 +74,7 @@ static class SpendScan
             var agent = AgentOf(file);
             using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
 
-            // A file shorter than where the reading stopped was written anew: it is read from the start.
-            if (stream.Length < place.Offset)
-            {
-                place = new SpendPlace();
-            }
-
+            place = place.In(stream.Length);
             stream.Position = place.Offset;
             var buffer = new byte[Block];
             int read;
