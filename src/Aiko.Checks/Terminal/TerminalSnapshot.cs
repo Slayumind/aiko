@@ -141,6 +141,12 @@ static class TerminalSnapshot
         view = part switch
         {
             "frame-release" or "frame-near-release" => view with { OfficeLine = new OfficeLineView(new Aiko.Core.Office.SessionLine("AIKO", 44, null, "Cards & Decks", 2, 5), deck) },
+            // The pages in place of a terminal, with their pairs (D-609): Claude Code missing, a start
+            // that failed, a folder gone, and the question before every session stops.
+            "no-claude" => view with { Problem = Aiko.Core.Terminal.StartProblem.NoClaude },
+            "start-failed" => view with { Problem = Aiko.Core.Terminal.StartProblem.Failed, ProblemCode = 2 },
+            "folder-gone" => view with { Problem = Aiko.Core.Terminal.StartProblem.FolderGone },
+            "ask-quit" => view with { Ask = StopAsk(Aiko.Core.Terminal.StopReason.Quit) },
             "frame-card" => view with { OfficeLine = new OfficeLineView(new Aiko.Core.Office.SessionLine("AIKO", null, 380, "Не вставлять подсказки при тишине в диктовке", 0, 0), deck) },
             _ => view,
         };
@@ -341,6 +347,9 @@ static class TerminalSnapshot
     }
 
     /// The quick pick of a folder for a new session (D-350), on made up folders.
+    private static AskView StopAsk(Aiko.Core.Terminal.StopReason reason) =>
+        Aiko.Core.Terminal.StopQuestion.For(reason) is var question ? new AskView(question.Title, question.Body, question.Stop, question.Keep) : null!;
+
     private static PaletteView Folders() =>
         new(Strings.TerminalPickFolderHint, Strings.TerminalPickFolderKeys, _ =>
         [

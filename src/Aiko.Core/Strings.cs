@@ -446,7 +446,7 @@ public static class Strings
             ["TerminalTitle"] = ("Terminal", "Терминал"),
             ["TerminalCreateSession"] = ("Start the agent", "Запустить агента"),
             ["TerminalStoppedLine"] = ("Claude Code stopped. The conversation is saved: press Enter to continue.", "Claude Code остановился. Разговор сохранён: нажми Enter, чтобы продолжить."),
-            ["TerminalResume"] = ("Continue", "Продолжить"),
+            ["TerminalResume"] = ("continue", "продолжить"),
             ["TerminalRenameSession"] = ("Rename", "Переименовать"),
             ["TerminalCloseSession"] = ("Close session", "Закрыть сессию"),
             ["TerminalChooseFolder"] = ("Choose another folder", "Выбрать другую папку"),
@@ -457,13 +457,13 @@ public static class Strings
             ["TerminalNotStartedBody"] = ("Aiko did not find claude on this computer.", "Aiko не нашла claude на этом компьютере."),
             ["TerminalShellNotStartedTitle"] = ("The command line did not start", "Командная строка не запустилась"),
             ["TerminalStartFailedBody"] = ("Windows returned error {0}. The log has the details.", "Windows вернула ошибку {0}. Подробности — в журнале."),
-            ["TerminalStartAgain"] = ("Start again", "Запустить ещё раз"),
-            ["TerminalOpenLog"] = ("Open the log", "Открыть журнал"),
-            ["TerminalHowToInstall"] = ("How to install", "Как установить"),
+            ["TerminalStartAgain"] = ("start again", "запустить ещё раз"),
+            ["TerminalOpenLog"] = ("open the log", "открыть журнал"),
+            ["TerminalHowToInstall"] = ("how to install", "как установить"),
             ["TerminalFolderGoneTitle"] = ("The folder {0} is no longer on the disk", "Папки {0} больше нет на диске"),
             ["TerminalFolderGoneBody"] = ("The conversation is saved, but there is nowhere to start it.", "Разговор сохранён, но запустить его негде."),
             ["TerminalFolderGoneShell"] = ("There is nowhere to open the command line.", "Командную строку негде открыть."),
-            ["TerminalRemoveFromList"] = ("Remove from the list", "Убрать из списка"),
+            ["TerminalRemoveFromList"] = ("remove from the list", "убрать из списка"),
             ["TerminalWorking"] = ("working", "работает"),
             ["TerminalDone"] = ("done", "готово"),
             ["TerminalAsleep"] = ("asleep", "спит"),
@@ -488,18 +488,18 @@ public static class Strings
             ["TerminalYesterday"] = ("Yesterday, {0}", "Вчера, {0}"),
             ["TerminalQuitTitle"] = ("Some agents are still working", "Часть агентов ещё работает"),
             ["TerminalQuitBody"] = ("If you quit Aiko now, Claude Code and the command lines in its window stop.", "Если выйти из Aiko сейчас, Claude Code и командные строки в её окне остановятся."),
-            ["TerminalStopAndQuit"] = ("Stop and quit", "Остановить и выйти"),
-            ["TerminalDontQuit"] = ("Don’t quit", "Не выходить"),
+            ["TerminalStopAndQuit"] = ("stop and quit", "остановить и выйти"),
+            ["TerminalDontQuit"] = ("don’t quit", "не выходить"),
             ["TerminalRestartBody"] = ("If you restart Aiko now, Claude Code and the command lines in its window stop.", "Если перезапустить Aiko сейчас, Claude Code и командные строки в её окне остановятся."),
-            ["TerminalStopAndRestart"] = ("Stop and restart", "Остановить и перезапустить"),
-            ["TerminalDontRestart"] = ("Don’t restart", "Не перезапускать"),
+            ["TerminalStopAndRestart"] = ("stop and restart", "остановить и перезапустить"),
+            ["TerminalDontRestart"] = ("don’t restart", "не перезапускать"),
             ["TerminalRemoveBody"] = ("If you remove Aiko now, Claude Code and the command lines in its window stop.", "Если удалить Aiko сейчас, Claude Code и командные строки в её окне остановятся."),
-            ["TerminalStopAndRemove"] = ("Stop and remove", "Остановить и удалить"),
-            ["TerminalDontRemove"] = ("Don’t remove", "Не удалять"),
+            ["TerminalStopAndRemove"] = ("stop and remove", "остановить и удалить"),
+            ["TerminalDontRemove"] = ("don’t remove", "не удалять"),
             ["TerminalRemoveEnvironmentBody"] = ("If you remove this environment now, its Claude Code and command lines stop.", "Если удалить эту среду сейчас, её Claude Code и командные строки остановятся."),
             ["TerminalStartOverBody"] = ("If you start over now, Claude Code and the command lines in this window stop.", "Если начать заново сейчас, Claude Code и командные строки в этом окне остановятся."),
-            ["TerminalStopAndStartOver"] = ("Stop and start over", "Остановить и начать заново"),
-            ["TerminalDontStartOver"] = ("Don’t start over", "Не начинать заново"),
+            ["TerminalStopAndStartOver"] = ("stop and start over", "остановить и начать заново"),
+            ["TerminalDontStartOver"] = ("don’t start over", "не начинать заново"),
             ["TerminalStopAndClose"] = ("Stop and close", "Остановить и закрыть"),
             ["TerminalMinimize"] = ("Minimize", "Свернуть"),
             ["TerminalMaximize"] = ("Maximize", "Развернуть"),
@@ -2323,7 +2323,7 @@ public static class Strings
     /// Claude Code stopped. The conversation is saved: press Enter to continue.
     public static string TerminalStoppedLine => Get("TerminalStoppedLine");
 
-    /// Continue
+    /// continue
     public static string TerminalResume => Get("TerminalResume");
 
     /// Rename
@@ -2356,13 +2356,13 @@ public static class Strings
     /// Windows returned error {0}. The log has the details.
     public static string TerminalStartFailedBody => Get("TerminalStartFailedBody");
 
-    /// Start again
+    /// start again
     public static string TerminalStartAgain => Get("TerminalStartAgain");
 
-    /// Open the log
+    /// open the log
     public static string TerminalOpenLog => Get("TerminalOpenLog");
 
-    /// How to install
+    /// how to install
     public static string TerminalHowToInstall => Get("TerminalHowToInstall");
 
     /// The folder {0} is no longer on the disk
@@ -2374,7 +2374,7 @@ public static class Strings
     /// There is nowhere to open the command line.
     public static string TerminalFolderGoneShell => Get("TerminalFolderGoneShell");
 
-    /// Remove from the list
+    /// remove from the list
     public static string TerminalRemoveFromList => Get("TerminalRemoveFromList");
 
     /// working
@@ -2449,28 +2449,28 @@ public static class Strings
     /// If you quit Aiko now, Claude Code and the command lines in its window stop.
     public static string TerminalQuitBody => Get("TerminalQuitBody");
 
-    /// Stop and quit
+    /// stop and quit
     public static string TerminalStopAndQuit => Get("TerminalStopAndQuit");
 
-    /// Don’t quit
+    /// don’t quit
     public static string TerminalDontQuit => Get("TerminalDontQuit");
 
     /// If you restart Aiko now, Claude Code and the command lines in its window stop.
     public static string TerminalRestartBody => Get("TerminalRestartBody");
 
-    /// Stop and restart
+    /// stop and restart
     public static string TerminalStopAndRestart => Get("TerminalStopAndRestart");
 
-    /// Don’t restart
+    /// don’t restart
     public static string TerminalDontRestart => Get("TerminalDontRestart");
 
     /// If you remove Aiko now, Claude Code and the command lines in its window stop.
     public static string TerminalRemoveBody => Get("TerminalRemoveBody");
 
-    /// Stop and remove
+    /// stop and remove
     public static string TerminalStopAndRemove => Get("TerminalStopAndRemove");
 
-    /// Don’t remove
+    /// don’t remove
     public static string TerminalDontRemove => Get("TerminalDontRemove");
 
     /// If you remove this environment now, its Claude Code and command lines stop.
@@ -2479,10 +2479,10 @@ public static class Strings
     /// If you start over now, Claude Code and the command lines in this window stop.
     public static string TerminalStartOverBody => Get("TerminalStartOverBody");
 
-    /// Stop and start over
+    /// stop and start over
     public static string TerminalStopAndStartOver => Get("TerminalStopAndStartOver");
 
-    /// Don’t start over
+    /// don’t start over
     public static string TerminalDontStartOver => Get("TerminalDontStartOver");
 
     /// Stop and close

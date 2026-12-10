@@ -241,6 +241,11 @@ sealed partial class TerminalHost
         _window.PreviewKeyDown += (_, e) => e.Handled |= _officeScene?.KeyDownInWindow(e) == true;
         _window.PreviewKeyUp += (_, e) => e.Handled |= _settingsPanel?.KeyUpInWindow(e) == true;
 
+        // The page in place of a terminal (a session that stopped, did not start, or the question
+        // before all stop) answers its pairs; no terminal takes the keys then (D-609).
+        _window.PreviewKeyDown += (_, e) => e.Handled |= !e.Handled && !SettingsOpen && _officeScene is null && _panel.MainKey(e);
+        _window.PreviewKeyUp += (_, e) => e.Handled |= !e.Handled && _panel.MainKeyUp(e);
+
         // Esc from anywhere in the settings, a text field included: what was typed is applied on the
         // way out, the same as leaving the field.
         _window.KeyDown += (_, e) =>

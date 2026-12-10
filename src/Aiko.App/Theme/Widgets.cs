@@ -52,57 +52,6 @@ internal static class Widgets
         VerticalAlignment = VerticalAlignment.Center,
     };
 
-    /// One button for the whole window: every button is outlined. The main action has the brighter
-    /// line, the ghost one has none.
-    /// aside stands at the right end of the button, such as the key of its action.
-    /// words: a brush of the caller for the words, such as the violet of a limit near its end.
-    internal static Button Flat(string text, Action click, bool ghost, bool main = false, bool danger = false, bool plus = false, UIElement? aside = null, string? mark = null, Brush? words = null)
-    {
-        var row = new DockPanel();
-        var ink = danger ? "Destructive" : ghost ? "Muted" : "Ink";
-        if (aside is not null)
-        {
-            DockPanel.SetDock(aside, Dock.Right);
-            row.Children.Add(aside);
-        }
-
-        if (plus || mark is not null)
-        {
-            var sign = Marks.Line(mark ?? "M5,0 L5,10 M0,5 L10,5", ink);
-            sign.Margin = new Thickness(0, 0, 8, 0);
-            DockPanel.SetDock(sign, Dock.Left);
-            row.Children.Add(sign);
-        }
-
-        var label = Text(text, "TextBody", ink, main ? FontWeights.Medium : FontWeights.Normal);
-        if (words is not null)
-        {
-            label.Foreground = words;
-        }
-
-        row.Children.Add(label);
-
-        var face = new Grid();
-        face.Children.Add(new PixelBorder
-        {
-            Background = Brushes.Transparent,
-            BorderBrush = ghost ? Brushes.Transparent : Tokens.Brush(danger ? "Destructive" : main ? "Muted" : "Hairline"),
-            BorderThickness = new Thickness(1),
-        });
-        face.Children.Add(new Border { Padding = new Thickness(12, 0, 12, 0), Child = row, VerticalAlignment = VerticalAlignment.Center });
-
-        // Under the mouse the words, the mark and the outline grow one step brighter (D-540).
-        var button = new Button { Content = face, Height = 32, Cursor = Cursors.Hand, Template = Bare(), FocusVisualStyle = FocusRing() };
-        var light = Hover.Light();
-        Hover.Brighten(face, light);
-        button.MouseEnter += (_, _) => Hover.Fade(light, on: true);
-        button.MouseLeave += (_, _) => Hover.Fade(light, on: false);
-        button.Click += (_, _) => click();
-        Motion.SetPress(button, true);
-        WindowChromeHit(button);
-        return button;
-    }
-
     /// A hand mark in a button of a row, such as the buttons of a group in the list of sessions.
     internal static Button Icon(UIElement icon) => IconAction(icon, null, null, ActionSize.Row);
 

@@ -1553,5 +1553,72 @@
         ]
       ]
     }
+  ],
+  "mainKeys": [
+    {
+      "page": "resume",
+      "pairs": [
+        [
+          "Enter",
+          "continue",
+          "Ready"
+        ]
+      ]
+    },
+    {
+      "page": "noClaude",
+      "pairs": [
+        [
+          "Enter",
+          "start again",
+          "Ready"
+        ],
+        [
+          "O",
+          "how to install",
+          "Normal"
+        ]
+      ]
+    },
+    {
+      "page": "failed",
+      "pairs": [
+        [
+          "Enter",
+          "start again",
+          "Ready"
+        ],
+        [
+          "O",
+          "open the log",
+          "Normal"
+        ]
+      ]
+    },
+    {
+      "page": "folderGone",
+      "pairs": [
+        [
+          "Del",
+          "remove from the list",
+          "Normal"
+        ]
+      ]
+    },
+    {
+      "page": "stopQuit",
+      "pairs": [
+        [
+          "Space",
+          "stop and quit",
+          "Danger"
+        ],
+        [
+          "Esc",
+          "don’t quit",
+          "Normal"
+        ]
+      ]
+    }
   ]
 }

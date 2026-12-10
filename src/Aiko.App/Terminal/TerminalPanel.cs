@@ -115,7 +115,11 @@ sealed partial class TerminalPanel : UserControl
 
     /// Under a terminal whose Claude Code ended by itself (D-351).
     private readonly DockPanel _stopped = new() { Visibility = Visibility.Collapsed };
-    private readonly Button _resume;
+    /// «Enter continue» of a session whose program ended (MainKeys.Resume).
+    private readonly KeyAction _resume;
+
+    /// The pairs of the page in place of a terminal, whose keys work while it is shown.
+    private readonly List<KeyAction> _mainPairs = [];
     private readonly DockPanel _terminalSide;
 
     /// The editor under the terminal (D-354): the keyboard is always here.
@@ -266,9 +270,11 @@ sealed partial class TerminalPanel : UserControl
         all.Children.Add(area);
         Content = all;
 
-        _resume = Flat(Strings.TerminalResume, () => ResumeAsked?.Invoke(), ghost: false, main: true);
-        DockPanel.SetDock(_resume, Dock.Right);
-        _stopped.Children.Add(_resume);
+        _resume = new KeyAction(MainKeys.Resume, () => ResumeAsked?.Invoke());
+        var resume = KeysLine.Pair(_resume);
+        resume.Margin = new Thickness(KeysLine.PairGap, 0, 0, 0);
+        DockPanel.SetDock(resume, Dock.Right);
+        _stopped.Children.Add(resume);
         var stoppedLine = Text(Strings.TerminalStoppedLine, "TextBody", "Muted", FontWeights.Normal);
         stoppedLine.VerticalAlignment = VerticalAlignment.Center;
         stoppedLine.TextWrapping = TextWrapping.Wrap;

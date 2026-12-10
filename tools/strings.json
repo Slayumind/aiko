@@ -2899,8 +2899,8 @@
   [
     "TerminalResume",
     [
-      "Continue",
-      "Продолжить"
+      "continue",
+      "продолжить"
     ]
   ],
   [
@@ -2976,22 +2976,22 @@
   [
     "TerminalStartAgain",
     [
-      "Start again",
-      "Запустить ещё раз"
+      "start again",
+      "запустить ещё раз"
     ]
   ],
   [
     "TerminalOpenLog",
     [
-      "Open the log",
-      "Открыть журнал"
+      "open the log",
+      "открыть журнал"
     ]
   ],
   [
     "TerminalHowToInstall",
     [
-      "How to install",
-      "Как установить"
+      "how to install",
+      "как установить"
     ]
   ],
   [
@@ -3018,8 +3018,8 @@
   [
     "TerminalRemoveFromList",
     [
-      "Remove from the list",
-      "Убрать из списка"
+      "remove from the list",
+      "убрать из списка"
     ]
   ],
   [
@@ -3193,15 +3193,15 @@
   [
     "TerminalStopAndQuit",
     [
-      "Stop and quit",
-      "Остановить и выйти"
+      "stop and quit",
+      "остановить и выйти"
     ]
   ],
   [
     "TerminalDontQuit",
     [
-      "Don’t quit",
-      "Не выходить"
+      "don’t quit",
+      "не выходить"
     ]
   ],
   [
@@ -3214,15 +3214,15 @@
   [
     "TerminalStopAndRestart",
     [
-      "Stop and restart",
-      "Остановить и перезапустить"
+      "stop and restart",
+      "остановить и перезапустить"
     ]
   ],
   [
     "TerminalDontRestart",
     [
-      "Don’t restart",
-      "Не перезапускать"
+      "don’t restart",
+      "не перезапускать"
     ]
   ],
   [
@@ -3235,15 +3235,15 @@
   [
     "TerminalStopAndRemove",
     [
-      "Stop and remove",
-      "Остановить и удалить"
+      "stop and remove",
+      "остановить и удалить"
     ]
   ],
   [
     "TerminalDontRemove",
     [
-      "Don’t remove",
-      "Не удалять"
+      "don’t remove",
+      "не удалять"
     ]
   ],
   [
@@ -3263,15 +3263,15 @@
   [
     "TerminalStopAndStartOver",
     [
-      "Stop and start over",
-      "Остановить и начать заново"
+      "stop and start over",
+      "остановить и начать заново"
     ]
   ],
   [
     "TerminalDontStartOver",
     [
-      "Don’t start over",
-      "Не начинать заново"
+      "don’t start over",
+      "не начинать заново"
     ]
   ],
   [
