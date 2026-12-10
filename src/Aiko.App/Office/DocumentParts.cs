@@ -135,6 +135,16 @@ static class DocumentParts
         var row = new DockPanel { LastChildFill = true, Background = Brushes.Transparent };
         DockPanel.SetDock(sign, Dock.Left);
         row.Children.Add(sign);
+
+        // The cross has its own place at the end of the line, kept while it is hidden: the words
+        // wrap before it and do not move when it shows.
+        if (remove is not null)
+        {
+            var cross = RemoveCross(row, remove, removeTip);
+            DockPanel.SetDock(cross, Dock.Right);
+            row.Children.Add(cross);
+        }
+
         row.Children.Add(words);
         if (click is not null)
         {
@@ -158,16 +168,7 @@ static class DocumentParts
             };
         }
 
-        if (remove is null)
-        {
-            return row;
-        }
-
-        // The cross lies over the end of the line and takes no room of its own: the words wrap as
-        // they do without it.
-        var line = new Grid { Background = Brushes.Transparent, Children = { row } };
-        line.Children.Add(RemoveCross(line, remove, removeTip));
-        return line;
+        return row;
     }
 
     private static Button? FindButton(DependencyObject? element)
@@ -191,13 +192,12 @@ static class DocumentParts
 
     /// The cross of a line, shown under the mouse: the square of a row
     /// action, taken out of the height of the line, so the line stays as high as its text.
-    private static Button RemoveCross(Grid row, Action remove, string? tip)
+    private static Button RemoveCross(FrameworkElement row, Action remove, string? tip)
     {
         var cross = Widgets.IconAction("cross", tip, remove, ActionSize.Row, "Destructive", "QuietText");
         cross.Opacity = 0;
-        cross.HorizontalAlignment = HorizontalAlignment.Right;
         cross.VerticalAlignment = VerticalAlignment.Top;
-        cross.Margin = new Thickness(0, -2, 0, -2);
+        cross.Margin = new Thickness(SignGap, -2, 0, -2);
         row.MouseEnter += (_, _) => Widgets.Fade(cross, on: true);
         row.MouseLeave += (_, _) => Widgets.Fade(cross, on: false);
         return cross;
