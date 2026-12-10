@@ -162,6 +162,10 @@ public class DesignSystemTests
         // The pale of what cannot be used now is the token OffOpacity: five places typed 0.45.
         NoneMatch(@"(?<![\w.])0\.45\b", Sources("*.cs"), Path.Combine("Theme", "IconSet.cs"));
 
+        // A state told by a typed opacity: the chip of the agents was half bright when not chosen,
+        // a locked step of the checklist had 0.55. A state takes a tone or the token OffOpacity.
+        NoneMatch(@"Opacity\s*=[^;]*\?[^;]*(?<![\w.])0\.\d+", Sources("*.cs"));
+
         // Curves and drag numbers live in Motion: two drags had their own copies of them.
         NoneMatch(@"new (Quadratic|Cubic|Sine|Quartic|Exponential|Back|Elastic|Bounce|Circle|Power)Ease\b", Sources("*.cs"), Path.Combine("Theme", "Motion.cs"));
         NoneMatch(@"const double (StartDistance|Tilt|PaleOpacity)\b", Sources("*.cs"));

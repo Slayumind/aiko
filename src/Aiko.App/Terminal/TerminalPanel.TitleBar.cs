@@ -184,8 +184,8 @@ sealed partial class TerminalPanel
     }
 
     /// One chip (D-595): a thin frame of Hairline with the text Quiet; the chosen one has the frame
-    /// and the text in Ink and no ground. An icon that is not chosen is half bright, whole again
-    /// when the chip carries a mark. The mark is the sign in its colour and the number in Ink; the
+    /// and the text in Ink and no ground. A glyph takes the tone of its text; the face of the persona
+    /// is a picture and keeps its colours. The mark is the sign in its colour and the number in Ink; the
     /// percent of a limit stands after the name, and a narrow chip drops it before the mark.
     private FrameworkElement Chip(FrameworkElement? icon, string word, bool chosen, ChipMark? mark, string? percent, PercentTone tone, string? tip, Action click, Action<FrameworkElement> keep)
     {
@@ -194,10 +194,11 @@ sealed partial class TerminalPanel
         {
             icon.Margin = new Thickness(0, 0, 6, 0);
             icon.VerticalAlignment = VerticalAlignment.Center;
-            icon.Opacity = chosen || mark is not null ? 1 : 0.5;
-            if (chosen && icon is GlyphMark glyph)
+            // The face of the agents chip is a panel that holds either the picture or a glyph.
+            var glyphs = icon is Panel holder ? holder.Children.OfType<GlyphMark>() : icon is GlyphMark one ? [one] : [];
+            foreach (var glyph in glyphs)
             {
-                glyph.Brush = Tokens.Brush("Ink");
+                glyph.Brush = Tokens.Brush(chosen ? "Ink" : "QuietText");
             }
 
             row.Children.Add(icon);
