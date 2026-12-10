@@ -160,16 +160,7 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
 
     /// The month of a release inside a line, as each language writes it: «декабрь», "December";
     /// «позже» for a release without a month.
-    public static string MonthWord(string? month)
-    {
-        if (month is null || !DateOnly.TryParseExact(month + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
-        {
-            return Strings.DeckLater;
-        }
-
-        var name = OfficeLook.Culture.DateTimeFormat.MonthNames[date.Month - 1];
-        return Strings.Language == StringLanguage.Russian ? name.ToLower(OfficeLook.Culture) : name;
-    }
+    public static string MonthWord(string? month) => DateWords.Month(month) ?? Strings.DeckLater;
 
     /// «13/28».
     public static string Ratio(PlanRow row) => string.Format(CultureInfo.InvariantCulture, "{0}/{1}", row.Ticked, row.Total);
@@ -219,40 +210,6 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
         text.VerticalAlignment = VerticalAlignment.Top;
         Grid.SetColumn(text, 1);
         grid.Children.Add(text);
-        return grid;
-    }
-
-    /// A line of the table of decks: the name with its icon, and two numbers on the right. The head
-    /// of the table is quiet and does not click.
-    public FrameworkElement TableLine(string? code, string name, string first, string all, Action? click)
-    {
-        var head = click is null;
-        var grid = new Grid { Background = Brushes.Transparent, Margin = new Thickness(0, 6, 0, 2) };
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(60) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(52) });
-        var left = new DockPanel();
-        if (code is not null)
-        {
-            var icon = DeckIcon(code);
-            icon.Margin = new Thickness(0, 0, SignGap, 0);
-            DockPanel.SetDock(icon, Dock.Left);
-            left.Children.Add(icon);
-        }
-
-        var label = Small(name, head ? "QuietText" : "Muted");
-        label.TextTrimming = TextTrimming.CharacterEllipsis;
-        left.Children.Add(label);
-        grid.Children.Add(left);
-        AddNumber(grid, first, 1, head);
-        AddNumber(grid, all, 2, head);
-        if (click is not null)
-        {
-            grid.Cursor = Cursors.Hand;
-            Widgets.FadeOnHover(grid, label, "Muted");
-            OnClick(grid, click);
-        }
-
         return grid;
     }
 

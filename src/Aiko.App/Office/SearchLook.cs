@@ -167,8 +167,7 @@ sealed class SearchLook(PlanLook plan)
             return Strings.SearchLater;
         }
 
-        var name = OfficeLook.Culture.DateTimeFormat.MonthNames[day.Month - 1];
-        return Strings.Language == StringLanguage.Russian ? name.ToLower(OfficeLook.Culture) : name;
+        return DateWords.Month(day.Month);
     }
 
 
@@ -182,14 +181,11 @@ sealed class SearchLook(PlanLook plan)
         }
 
         var local = at.ToLocalTime();
-        var month = OfficeLook.Culture.DateTimeFormat.MonthNames[local.Month - 1];
-        var shortMonth = month[..Math.Min(3, month.Length)];
-        return string.Format(CultureInfo.CurrentCulture, Strings.SearchRowDate, local.Day,
-            Strings.Language == StringLanguage.Russian ? shortMonth.ToLower(OfficeLook.Culture) : shortMonth);
+        return string.Format(CultureInfo.CurrentCulture, Strings.SearchRowDate, local.Day, DateWords.ShortMonth(local.Month));
     }
 
     /// «25 ноября», "November 25" in the panel.
-    public static string Day(DateTimeOffset when) => when.ToLocalTime().ToString(Strings.SearchDayFormat, OfficeLook.Culture);
+    public static string Day(DateTimeOffset when) => DateWords.DayMonth(when.LocalDateTime);
 
     /// The sign of the row, the same column for every row; a release without a session has none
     /// there, its count stands at the right of its name (D-583).

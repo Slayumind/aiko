@@ -810,7 +810,6 @@ public static class Strings
             ["PlanEmptyNextMonth"] = ("Nothing for next month. Drag a release here.", "На следующий месяц ничего. Перетащи сюда релиз."),
             ["PlanEmptyLaterMonths"] = ("No plans further out. {key:newRelease} makes a new release.", "Дальше планов нет. {key:newRelease} — новый релиз."),
             ["PlanGoalMeta"] = ("goal · {0}", "цель · {0}"),
-            ["PlanDone"] = ("Done", "Сделано"),
             ["PlanOther"] = ("Other", "Другое"),
             ["PlanCriteria"] = ("Criteria", "Критерии"),
             ["PlanCards"] = ("Cards", "Карточки"),
@@ -950,8 +949,6 @@ public static class Strings
             ["DashShippedFew"] = ("{0} releases", "{0} выпуска"),
             ["DashShippedMany"] = ("{0} releases", "{0} выпусков"),
             ["DashDayFormat"] = ("ddd d", "ddd d"),
-            ["DashLongDateFormat"] = ("MMMM d", "d MMMM"),
-            ["DashEmptyWindow"] = ("Nothing was closed in this window.", "В этом окне ничего не закрыто."),
             ["DashAgeHours"] = ("{0}h", "{0}ч"),
             ["DashAgeDays"] = ("{0}d", "{0}д"),
             ["DashDayClosed"] = ("{0}, {1} · closed {2}", "{0}, {1} · закрыто {2}"),
@@ -961,22 +958,9 @@ public static class Strings
             ["DashDeckQuarter"] = ("{0} in 90 days", "{0} за 90 дней"),
             ["DashKeyBack"] = ("earlier", "раньше"),
             ["DashKeyForward"] = ("later", "позже"),
-            ["DecksColumnDeck"] = ("Deck", "Колода"),
-            ["DecksColumnToday"] = ("today", "сег"),
-            ["DecksColumnTomorrow"] = ("tmrw", "зав"),
-            ["DecksColumnWeek"] = ("week", "нед"),
-            ["DecksColumnLater"] = ("later", "позже"),
-            ["DecksColumnDone"] = ("done", "готово"),
-            ["DecksColumnNow"] = ("now", "сейчас"),
             ["DecksShipped"] = ("Shipped", "Выпущено"),
             ["DecksArea"] = ("area", "область"),
             ["DecksProduct"] = ("product", "продукт"),
-            ["DecksReleasesCount"] = ("Releases · {0}", "Релизы · {0}"),
-            ["DecksGoalsCount"] = ("Goals · {0}", "Цели · {0}"),
-            ["DecksNoReleases"] = ("No releases.", "Релизов нет."),
-            ["DecksNoGoals"] = ("No goals.", "Целей нет."),
-            ["DecksShippedCount"] = ("Releases shipped: {0}.", "Выпущено релизов: {0}."),
-            ["DecksReachedCount"] = ("Goals reached: {0}.", "Достигнуто целей: {0}."),
             ["DecksKeyOpenDeck"] = ("open deck", "открыть колоду"),
             ["DecksKeyNewDeck"] = ("new deck", "новая колода"),
             ["DeckLater"] = ("later", "позже"),
@@ -1015,7 +999,6 @@ public static class Strings
             ["SearchCommentsFew"] = ("{0} comments", "{0} комментария"),
             ["SearchCommentsMany"] = ("{0} comments", "{0} комментариев"),
             ["SearchRowDate"] = ("{1} {0}", "{0} {1}"),
-            ["SearchDayFormat"] = ("MMMM d", "d MMMM"),
             ["KeysPick"] = ("select", "выбрать"),
             ["SearchKeyGroup"] = ("group", "группа"),
             ["SearchKeyBack"] = ("back", "назад"),
@@ -3415,9 +3398,6 @@ public static class Strings
     /// goal · {0}
     public static string PlanGoalMeta => Get("PlanGoalMeta");
 
-    /// Done
-    public static string PlanDone => Get("PlanDone");
-
     /// Other
     public static string PlanOther => Get("PlanOther");
 
@@ -3835,12 +3815,6 @@ public static class Strings
     /// ddd d
     public static string DashDayFormat => Get("DashDayFormat");
 
-    /// MMMM d
-    public static string DashLongDateFormat => Get("DashLongDateFormat");
-
-    /// Nothing was closed in this window.
-    public static string DashEmptyWindow => Get("DashEmptyWindow");
-
     /// {0}h
     public static string DashAgeHours => Get("DashAgeHours");
 
@@ -3868,27 +3842,6 @@ public static class Strings
     /// later
     public static string DashKeyForward => Get("DashKeyForward");
 
-    /// Deck
-    public static string DecksColumnDeck => Get("DecksColumnDeck");
-
-    /// today
-    public static string DecksColumnToday => Get("DecksColumnToday");
-
-    /// tmrw
-    public static string DecksColumnTomorrow => Get("DecksColumnTomorrow");
-
-    /// week
-    public static string DecksColumnWeek => Get("DecksColumnWeek");
-
-    /// later
-    public static string DecksColumnLater => Get("DecksColumnLater");
-
-    /// done
-    public static string DecksColumnDone => Get("DecksColumnDone");
-
-    /// now
-    public static string DecksColumnNow => Get("DecksColumnNow");
-
     /// Shipped
     public static string DecksShipped => Get("DecksShipped");
 
@@ -3897,24 +3850,6 @@ public static class Strings
 
     /// product
     public static string DecksProduct => Get("DecksProduct");
-
-    /// Releases · {0}
-    public static string DecksReleasesCount => Get("DecksReleasesCount");
-
-    /// Goals · {0}
-    public static string DecksGoalsCount => Get("DecksGoalsCount");
-
-    /// No releases.
-    public static string DecksNoReleases => Get("DecksNoReleases");
-
-    /// No goals.
-    public static string DecksNoGoals => Get("DecksNoGoals");
-
-    /// Releases shipped: {0}.
-    public static string DecksShippedCount => Get("DecksShippedCount");
-
-    /// Goals reached: {0}.
-    public static string DecksReachedCount => Get("DecksReachedCount");
 
     /// open deck
     public static string DecksKeyOpenDeck => Get("DecksKeyOpenDeck");
@@ -4029,9 +3964,6 @@ public static class Strings
 
     /// {1} {0}
     public static string SearchRowDate => Get("SearchRowDate");
-
-    /// MMMM d
-    public static string SearchDayFormat => Get("SearchDayFormat");
 
     /// select
     public static string KeysPick => Get("KeysPick");

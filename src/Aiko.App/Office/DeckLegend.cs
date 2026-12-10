@@ -9,7 +9,7 @@ using static Aiko.App.Widgets;
 namespace Aiko.App;
 
 /// The column of decks in the Office (D-595): the decks of both environments in the order of their
-/// Offices, under the name of the environment and its limit from 70 %. The column is the legend of
+/// Offices, under the name of the environment and its limit from 50 % (D-608). The column is the legend of
 /// the screen: on the right of a deck its weight there, «·» for none. The pointer on a deck lights
 /// its rows on the screen; a click opens the deck. The «+» of an environment makes a new deck.
 sealed class DeckLegend
@@ -88,7 +88,7 @@ sealed class DeckLegend
     private FrameworkElement Group(OfficeStore store, string? percent, LimitStep tone)
     {
         var line = new DockPanel { Margin = new Thickness(20, 12, 12, 4), Background = Brushes.Transparent };
-        var add = Icon(Marks.Line("M5,0 L5,10 M0,5 L10,5"));
+        var add = Icon(Glyph.Draw("plus", GlyphSize.Small, "Muted"));
         add.ToolTip = Aiko.Core.Strings.OfficeNewDeck;
         add.Opacity = 0;
 

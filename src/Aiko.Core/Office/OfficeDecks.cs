@@ -63,7 +63,7 @@ public static partial class OfficeDecks
     public static IReadOnlyList<string> WithFolder(IReadOnlyList<string> folders, string folder) =>
         folder.Trim().Length == 0
             ? []
-            : [folder.Trim(), .. folders.Where(f => !OfficeRefs.Normal(f).Equals(OfficeRefs.Normal(folder), StringComparison.OrdinalIgnoreCase))];
+            : [folder.Trim(), .. folders.Where(f => !FolderPaths.Same(f, folder))];
 
     [System.Text.RegularExpressions.GeneratedRegex(@"^(?:[A-Za-z]:[\\/]|\\\\[^\\]|/)")]
     private static partial System.Text.RegularExpressions.Regex FullPath();

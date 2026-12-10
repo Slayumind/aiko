@@ -5469,13 +5469,6 @@
     ]
   ],
   [
-    "PlanDone",
-    [
-      "Done",
-      "Сделано"
-    ]
-  ],
-  [
     "PlanOther",
     [
       "Other",
@@ -6449,20 +6442,6 @@
     ]
   ],
   [
-    "DashLongDateFormat",
-    [
-      "MMMM d",
-      "d MMMM"
-    ]
-  ],
-  [
-    "DashEmptyWindow",
-    [
-      "Nothing was closed in this window.",
-      "В этом окне ничего не закрыто."
-    ]
-  ],
-  [
     "DashAgeHours",
     [
       "{0}h",
@@ -6526,55 +6505,6 @@
     ]
   ],
   [
-    "DecksColumnDeck",
-    [
-      "Deck",
-      "Колода"
-    ]
-  ],
-  [
-    "DecksColumnToday",
-    [
-      "today",
-      "сег"
-    ]
-  ],
-  [
-    "DecksColumnTomorrow",
-    [
-      "tmrw",
-      "зав"
-    ]
-  ],
-  [
-    "DecksColumnWeek",
-    [
-      "week",
-      "нед"
-    ]
-  ],
-  [
-    "DecksColumnLater",
-    [
-      "later",
-      "позже"
-    ]
-  ],
-  [
-    "DecksColumnDone",
-    [
-      "done",
-      "готово"
-    ]
-  ],
-  [
-    "DecksColumnNow",
-    [
-      "now",
-      "сейчас"
-    ]
-  ],
-  [
     "DecksShipped",
     [
       "Shipped",
@@ -6593,48 +6523,6 @@
     [
       "product",
       "продукт"
-    ]
-  ],
-  [
-    "DecksReleasesCount",
-    [
-      "Releases · {0}",
-      "Релизы · {0}"
-    ]
-  ],
-  [
-    "DecksGoalsCount",
-    [
-      "Goals · {0}",
-      "Цели · {0}"
-    ]
-  ],
-  [
-    "DecksNoReleases",
-    [
-      "No releases.",
-      "Релизов нет."
-    ]
-  ],
-  [
-    "DecksNoGoals",
-    [
-      "No goals.",
-      "Целей нет."
-    ]
-  ],
-  [
-    "DecksShippedCount",
-    [
-      "Releases shipped: {0}.",
-      "Выпущено релизов: {0}."
-    ]
-  ],
-  [
-    "DecksReachedCount",
-    [
-      "Goals reached: {0}.",
-      "Достигнуто целей: {0}."
     ]
   ],
   [
@@ -6901,13 +6789,6 @@
     [
       "{1} {0}",
       "{0} {1}"
-    ]
-  ],
-  [
-    "SearchDayFormat",
-    [
-      "MMMM d",
-      "d MMMM"
     ]
   ],
   [

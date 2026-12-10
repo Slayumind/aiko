@@ -210,6 +210,5 @@ public static class PluginPlan
         return steps;
     }
 
-    private static bool SameFolder(string a, string b) =>
-        string.Equals(Path.TrimEndingDirectorySeparator(a), Path.TrimEndingDirectorySeparator(b), StringComparison.OrdinalIgnoreCase);
+    private static bool SameFolder(string a, string b) => FolderPaths.Same(a, b);
 }

@@ -186,7 +186,7 @@ public static class OfficeWords
                 text.Line("  (no cards)");
             }
 
-            foreach (var card in cards.OrderBy(c => c.When).ThenBy(c => c.Order).ThenBy(c => c.Number))
+            foreach (var card in cards.InRow())
             {
                 text.Line("  " + CardLine(office, card, session));
             }

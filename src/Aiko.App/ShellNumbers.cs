@@ -46,11 +46,6 @@ sealed class ShellNumbers(SnapshotWatcher watcher)
             .FirstOrDefault();
     }
 
-    /// The card for these environments, with what the card alone needs: the plan and whether
-    /// Aiko's line is in the settings.
-    public CardModel CardFor(IReadOnlyList<CardState> cards, DateTimeOffset now) =>
-        CardModel.From(cards, now, _noAccess, _accounts);
-
     /// The ring shows one environment and the dot the other.
     public (CardRow? Ring, CardRow? Dot) IconRows() =>
         Core.IconRows.Choose(Cards(), SettingsStore.LoadEnvironments().RingEnvironment);

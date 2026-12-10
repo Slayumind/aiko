@@ -10,8 +10,7 @@ public class CheckFolderTests
     public void Every_check_takes_its_folder_from_CheckFolder()
     {
         var checks = Path.Combine(SpecCases.Repository(), "src", "Aiko.Checks");
-        var found = Directory.EnumerateFiles(checks, "*.cs", SearchOption.AllDirectories)
-            .Where(path => !path.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
+        var found = SourceGuard.Files(checks)
             .Where(path => Path.GetFileName(path) != "CheckFolder.cs")
             .Where(path => Regex.IsMatch(File.ReadAllText(path), @"GetTempPath\(\)\s*,\s*""aiko"))
             .Select(Path.GetFileName)

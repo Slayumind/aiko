@@ -17,7 +17,29 @@ static class Marks
     /// the same one, a hand mark of 10 in the thin line of the window.
     public static PixelMark WindowClose() => Line("M0,0 L10,10 M10,0 L0,10");
 
-    /// A mark of thin lines in a colour of the palette, one pixel wide at every zoom (D-506).
+    /// The prompt of a command line, «>_»: the icon set has none in the thin line.
+    public static PixelMark Prompt() => Line("M0,1 L4,5 L0,9 M6,9 L11,9");
+
+    /// The line of the window bar that folds it into the taskbar.
+    public static PixelMark Minimize() => Line("M0,5 L10,5");
+
+    /// The square of the window bar; ShowMaximized changes it with Maximize.
+    public static PixelMark Square() => new() { Data = Maximize(false), Stroke = Tokens.Brush("Muted"), VerticalAlignment = VerticalAlignment.Center };
+
+    /// The square of the window bar, or two squares while the window fills the screen.
+    public static Geometry Maximize(bool maximized) =>
+        Geometry.Parse(maximized ? "M0,2.5 L7.5,2.5 L7.5,10 L0,10 Z M2.5,2.5 L2.5,0 L10,0 L10,7.5 L7.5,7.5" : "M0,0 L10,0 L10,10 L0,10 Z");
+
+    /// The chevron of a list that opens below: a drop-down, a folded row of the checklist.
+    public static PixelMark Chevron() => Line("M0,0 L4,4 L8,0");
+
+    /// A microphone of 15 (D-315) in the line of every mark (D-506). The microphone of the icon
+    /// set is drawn on a grid of 960 with thicker lines, so Glyph cannot bring its line to 1 px.
+    public static PixelMark Microphone() =>
+        Line("M7.5,1 A2.5,2.5 0 0 1 10,3.5 V6.5 A2.5,2.5 0 0 1 5,6.5 V3.5 A2.5,2.5 0 0 1 7.5,1 Z M3,7 A4.5,4.5 0 0 0 12,7 M7.5,11.5 V14 M5.5,14 H9.5");
+
+    /// A mark of thin lines in a colour of the palette, one pixel wide at every zoom (D-506). Only
+    /// the marks above draw with it; everything the icon set has is drawn by Glyph.
     public static PixelMark Line(string data, string tone = "Muted") => new()
     {
         Data = Geometry.Parse(data),

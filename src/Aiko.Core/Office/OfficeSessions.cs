@@ -119,9 +119,7 @@ public static class OfficeSessions
         office.Cards
             .Where(c => c.Release == release && !c.Done && c.Number != skip)
             .Where(c => HolderOf(office, c.Number) is not { } holder || holder.Session == session)
-            .OrderBy(c => c.When)
-            .ThenBy(c => c.Order)
-            .ThenBy(c => c.Number)
+            .InRow()
             .FirstOrDefault();
 
     /// What the terminal of a session says on the right of its top line (D-497, D-498, D-530): the

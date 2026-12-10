@@ -13,17 +13,13 @@ static class DashLook
     public static string Weekday(DateOnly day) => At(day).ToString("ddd", OfficeLook.Culture);
 
     /// «6 декабря», "December 6".
-    public static string LongDate(DateOnly day) => At(day).ToString(Strings.DashLongDateFormat, OfficeLook.Culture);
+    public static string LongDate(DateOnly day) => DateWords.DayMonth(At(day));
 
     /// The name of a month inside a line, as each language writes it: «декабрь», "December".
-    public static string Month(DateOnly day)
-    {
-        var name = OfficeLook.Culture.DateTimeFormat.MonthNames[day.Month - 1];
-        return Strings.Language == StringLanguage.Russian ? name.ToLower(OfficeLook.Culture) : name;
-    }
+    public static string Month(DateOnly day) => DateWords.Month(day.Month);
 
     /// The time a card was closed, on the clock of this computer.
-    public static string Time(DateTimeOffset at) => at.ToLocalTime().ToString("t", OfficeLook.Culture);
+    public static string Time(DateTimeOffset at) => DateWords.Time(at.LocalDateTime);
 
     public static string Capital(string word) => word.Length == 0 ? word : char.ToUpper(word[0], OfficeLook.Culture) + word[1..];
 

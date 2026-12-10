@@ -43,7 +43,7 @@ sealed class TerminalEvents : IDisposable
             if (!File.Exists(path) || File.ReadAllText(path) != text)
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-                File.WriteAllText(path, text);
+                AtomicFile.Replace(path, text);
             }
 
             return path;

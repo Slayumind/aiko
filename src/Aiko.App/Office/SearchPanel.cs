@@ -97,7 +97,7 @@ sealed class SearchPanel(SearchLook look, IReadOnlyList<OfficeStore> stores)
         var column = OfficeLook.WhenName(card.When);
         yield return Group(card.Deck, look.DeckName(card.Deck) + " · " + column);
         yield return Title(card.Title);
-        var time = returned.At.ToLocalTime().ToString("t", OfficeLook.Culture);
+        var time = DateWords.Time(returned.At.LocalDateTime);
         var words = store.Office.FindDeck(card.Deck) is { } deck
             ? string.Format(CultureInfo.CurrentCulture, Strings.SearchReturned, column, deck.Name, time)
             : string.Format(CultureInfo.CurrentCulture, Strings.SearchReturnedNoDeck, column, time);

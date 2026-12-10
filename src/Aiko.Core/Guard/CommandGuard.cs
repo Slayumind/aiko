@@ -325,7 +325,7 @@ public static class CommandGuard
             ("$TEMP", places.Temp), ("$TMP", places.Temp), ("$TMPDIR", places.Temp), ("$env:TEMP", places.Temp), ("$env:TMP", places.Temp), ("%TEMP%", places.Temp), ("/tmp", places.Temp),
         })
         {
-            if (text.Equals(name, StringComparison.OrdinalIgnoreCase) || text.StartsWith(name + "/", StringComparison.OrdinalIgnoreCase))
+            if (FolderPaths.Contains(name, text))
             {
                 text = value + text[name.Length..];
                 break;
@@ -334,7 +334,7 @@ public static class CommandGuard
 
         foreach (var name in new[] { "$PWD", ".", })
         {
-            if (text.Equals(name, StringComparison.OrdinalIgnoreCase) || text.StartsWith(name + "/", StringComparison.OrdinalIgnoreCase))
+            if (FolderPaths.Contains(name, text))
             {
                 if (here is null)
                 {
@@ -390,10 +390,7 @@ public static class CommandGuard
         return root + string.Join('/', parts);
     }
 
-    private static bool Inside(string path, string folder) =>
-        folder.Length > 0 && (path.Equals(folder, StringComparison.OrdinalIgnoreCase) || path.StartsWith(folder + "/", StringComparison.OrdinalIgnoreCase))
-        && !path.Equals(folder, StringComparison.OrdinalIgnoreCase);
-
+    private static bool Inside(string path, string folder) => FolderPaths.Below(folder, path);
     private static bool IsRoot(string path) => path is "/" or "//" || path.Length <= 3 && path.Length >= 2 && path[1] == ':';
 
     /// The parts of a command between ; &amp; | new lines ( ) { } and backticks outside quotes, each

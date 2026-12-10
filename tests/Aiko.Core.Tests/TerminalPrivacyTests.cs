@@ -44,14 +44,5 @@ public class TerminalPrivacyTests
             .Select(project => Path.Combine(Repository(), "src", project, "Terminal"))
             .SelectMany(folder => Directory.EnumerateFiles(folder, "*.cs", SearchOption.AllDirectories));
 
-    private static string Repository()
-    {
-        var folder = new DirectoryInfo(AppContext.BaseDirectory);
-        while (folder is not null && !File.Exists(Path.Combine(folder.FullName, "Aiko.slnx")))
-        {
-            folder = folder.Parent;
-        }
-
-        return folder?.FullName ?? throw new InvalidOperationException("the repository root was not found");
-    }
+    private static string Repository() => SpecCases.Repository();
 }

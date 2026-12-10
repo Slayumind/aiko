@@ -6,22 +6,10 @@ namespace Aiko.Core.Tests;
 /// shared styles, so a change of the look is made in one place and nothing old stays behind.
 public class DesignSystemTests
 {
-    private static readonly string App = Path.Combine(FindRepository(), "src", "Aiko.App");
-
-    private static string FindRepository()
-    {
-        var folder = new DirectoryInfo(AppContext.BaseDirectory);
-        while (folder is not null && !Directory.Exists(Path.Combine(folder.FullName, "src", "Aiko.App")))
-        {
-            folder = folder.Parent;
-        }
-
-        return folder?.FullName ?? throw new DirectoryNotFoundException("src/Aiko.App");
-    }
+    private static readonly string App = Path.Combine(SpecCases.Repository(), "src", "Aiko.App");
 
     private static IEnumerable<string> Sources(params string[] patterns) =>
-        patterns.SelectMany(pattern => Directory.EnumerateFiles(App, pattern, SearchOption.AllDirectories))
-            .Where(path => !path.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"));
+        SourceGuard.Files(App, patterns);
 
     private static string Name(string path) => Path.GetRelativePath(App, path);
 
@@ -104,6 +92,29 @@ public class DesignSystemTests
     [Fact]
     public void Every_copy_goes_through_one_seam() =>
         NoneMatch(@"Clipboard\.SetText", Sources("*.cs"), Path.Combine("Theme", "Copying.cs"));
+    /// The tests find the repository in one place, SpecCases.Repository: five copies had their own
+    /// rules for bin, obj and the marker they looked for.
+    /// A mark is drawn by hand only in Marks, under its name, and only when the icon set has none:
+    /// the plus, the lens and the cross were drawn again beside the icons of the set.
+    [Fact]
+    public void A_hand_mark_is_named_in_Marks() =>
+        SourceGuard.NoneMatch(@"Marks\.Line\(|Geometry\.Parse\(""M", Sources("*.cs"), "Marks.cs");
+
+    [Fact]
+    public void The_guards_walk_the_sources_in_one_place() =>
+        SourceGuard.NoneMatch(@"part is ""bin"" or ""obj""", SourceGuard.Files(SourceGuard.Folder("tests")), "SourceGuard.cs");
+
+    [Fact]
+    public void The_tests_find_the_repository_in_one_place()
+    {
+        var tests = Path.Combine(SpecCases.Repository(), "tests");
+        var found = SourceGuard.Files(tests)
+            .Where(path => Path.GetFileName(path) != "SpecCases.cs")
+            .Where(path => File.ReadAllText(path).Contains("new DirectoryInfo(" + "AppContext.BaseDirectory)", StringComparison.Ordinal))
+            .Select(Path.GetFileName)
+            .ToList();
+        Assert.True(found.Count == 0, string.Join(", ", found));
+    }
     /// Three times of motion and no other (D-609): a press, a change of the screen, a hover. The
     /// rest of Motion are waits and rhythms. A time of an animation lives only in Motion: a change of
     /// the screen once took the time of the hover, and a drag, a panel and a mark had their own.
@@ -191,7 +202,7 @@ public class DesignSystemTests
         NoneMatch(@"FontSize\s*=\s*""?\d", Sources("*.xaml", "*.cs"), Path.Combine("Theme", "Tokens.xaml"));
 
     /// A context menu wraps any element that is not a menu item or a separator in a row of full
-    /// height: a plain line came with an empty row under it. A line in a menu is MenuLine.
+    /// height: a plain line came with an empty row under it. A line in a menu is a Separator.
     [Fact]
     public void A_line_in_a_menu_is_a_separator() =>
         NoneMatch(@"\.Items\.Add\((OfficeParts\.ListLine|new Rule)\b", Sources("*.cs"));

@@ -52,6 +52,9 @@ public sealed record SpendPlace
     public long Offset { get; init; }
 
     public string? LastMessage { get; init; }
+
+    /// A file shorter than where the reading stopped was written anew: it is read from the start.
+    public SpendPlace In(long length) => length < Offset ? new SpendPlace() : this;
 }
 
 /// The journal of spend of one environment for one month, `spend-2026-12.json` beside its Office,

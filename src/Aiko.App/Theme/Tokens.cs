@@ -27,11 +27,4 @@ public static class Tokens
 
     public static Color Colour(string key) => (Color)Dictionary[key];
 
-    public static Brush ToneBrush(LimitTone tone) => tone switch
-    {
-        LimitTone.Normal => Brush("Ink"),
-        LimitTone.Caution => Brush("LimitSoft"),
-        LimitTone.Critical => Brush("LimitStrong"),
-        _ => Brush("Muted"),
-    };
 }

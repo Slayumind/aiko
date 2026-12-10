@@ -74,12 +74,7 @@ static class SpendScan
             var agent = AgentOf(file);
             using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
 
-            // A file shorter than where the reading stopped was written anew: it is read from the start.
-            if (stream.Length < place.Offset)
-            {
-                place = new SpendPlace();
-            }
-
+            place = place.In(stream.Length);
             stream.Position = place.Offset;
             var buffer = new byte[Block];
             int read;
@@ -140,8 +135,6 @@ static class SpendScan
 
     private static void WriteAtomically(string path, string text)
     {
-        var temp = path + ".tmp";
-        File.WriteAllText(temp, text, new UTF8Encoding(false));
-        File.Move(temp, path, overwrite: true);
+        AtomicFile.Replace(path, text);
     }
 }

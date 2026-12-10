@@ -34,7 +34,7 @@ stamp, not a table (D-255).
 | `window-signal/` | which state colours the terminal window: a question, a limit near its end, a stopped session or work |
 | `voice-tint/` | the colour of the voice of the personality in the terminal output |
 | `window-zoom/` | the steps of the zoom of the terminal window and the font of the terminal at each (`WindowZoom`) |
-| `branch-chips/` | the chips of the left column of the window: the face of the Agents chip, one sign and the number of all who wait, the row of the tip, the limit from 70 %, what stays on a narrow chip and the words of the title bar (`BranchChips`, D-595) |
+| `branch-chips/` | the chips of the left column of the window: the face of the Agents chip, one sign and the number of all who wait, the row of the tip, the limit in three steps from 50 %, 75 % and 90 % (D-608), what stays on a narrow chip and the words of the title bar (`BranchChips`, D-595) |
 | `board-step/` | ↑ and ↓ on the Plan, a deck and the dashboard: the neighbour row in the order a person reads the board (`BoardStep`, D-585) |
 | `card-words/` | the words of the limits in both languages: the name of a window, the percent, the word of a tone, the reset, the pace and how fresh the numbers are (`CardText`) |
 | `count-query/` | the query of the daily version check: the version only with counting off, six fields with it on (`CountQuery`) |

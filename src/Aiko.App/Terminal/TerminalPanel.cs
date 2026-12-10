@@ -92,7 +92,7 @@ sealed partial class TerminalPanel : UserControl
     /// The main zone of the agents: the terminal and the panel of its work.
     private readonly DockPanel _body = new();
     private readonly Grid _columns = new();
-    private readonly PixelMark _maximizeIcon = Marks.Line("");
+    private readonly PixelMark _maximizeIcon = Marks.Square();
     private readonly Button _maximize;
 
     private TerminalView? _view;
@@ -190,7 +190,7 @@ sealed partial class TerminalPanel : UserControl
 
 
         _maximize = BarButton(_maximizeIcon, Strings.TerminalMaximize, () => MaximizeAsked?.Invoke());
-        var minimize = BarButton(Marks.Line("M0,5 L10,5"), Strings.TerminalMinimize, () => MinimizeAsked?.Invoke());
+        var minimize = BarButton(Marks.Minimize(), Strings.TerminalMinimize, () => MinimizeAsked?.Invoke());
         var close = BarButton(Marks.WindowClose(), Strings.TerminalCloseWindow, () => CloseAsked?.Invoke());
         Buttons = [minimize, _maximize, close];
         ShowMaximized(false);
@@ -494,7 +494,7 @@ sealed partial class TerminalPanel : UserControl
 
     public void ShowMaximized(bool maximized)
     {
-        _maximizeIcon.Data = Geometry.Parse(maximized ? "M0,2.5 L7.5,2.5 L7.5,10 L0,10 Z M2.5,2.5 L2.5,0 L10,0 L10,7.5 L7.5,7.5" : "M0,0 L10,0 L10,10 L0,10 Z");
+        _maximizeIcon.Data = Marks.Maximize(maximized);
         _maximize.ToolTip = maximized ? Strings.TerminalRestore : Strings.TerminalMaximize;
     }
 

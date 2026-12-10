@@ -21,7 +21,7 @@ public static class GuardWords
     /// the folder is in a repository.
     public static string Where(string environment, string folder, string? branch)
     {
-        var name = folder.Replace('\\', '/').TrimEnd('/');
+        var name = FolderPaths.Normal(folder);
         name = name[(name.LastIndexOf('/') + 1)..];
         List<string> parts = [environment, name + "/"];
         if (!string.IsNullOrEmpty(branch))
@@ -32,11 +32,11 @@ public static class GuardWords
         return string.Join(" · ", parts.Where(part => part.Length > 0 && part != "/"));
     }
 
-    /// «ждёт 4 м».
+    /// «ждёт 4м», by the one count of a wait (DashWaiting.Age).
     public static string Waits(GuardAsk ask, long now) =>
         string.Format(CultureInfo.InvariantCulture, Strings.GuardWaits, Office.DashWaiting.Age(now - ask.AskedAt));
 
-    /// «истечёт через 26 м»; at least a minute, so the last minute does not read «<1 м».
+    /// «истечёт через 26м»; at least a minute, so the last minute does not read «<1м».
     public static string Expires(GuardAsk ask, long now) =>
         string.Format(CultureInfo.InvariantCulture, Strings.GuardExpires, Office.DashWaiting.Age(Math.Max(60_000, ask.ExpiresAt - now)));
 

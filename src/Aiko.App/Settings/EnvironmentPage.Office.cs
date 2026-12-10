@@ -299,12 +299,8 @@ public partial class EnvironmentPage
     /// was made.
     private string CopyLabel(OfficeBackup backup)
     {
-        var culture = OfficeLook.Culture;
-        var russian = Strings.Language == StringLanguage.Russian;
         var made = MadeAt(backup);
-        var time = made is { } at
-            ? (russian ? at.ToString("HH:mm", culture) : at.ToString("h:mm tt", culture).ToLowerInvariant())
-            : null;
+        var time = made is { } at ? DateWords.Time(at) : null;
         var today = OfficeStore.Today;
         var day = backup.Day == today ? Strings.OfficeTodayAt
             : backup.Day == today.AddDays(-1) ? Strings.OfficeYesterday
@@ -314,7 +310,7 @@ public partial class EnvironmentPage
             return time is null ? string.Format(day, "").TrimEnd(',', ' ') : string.Format(day, time);
         }
 
-        var date = backup.Day.ToString(russian ? "d MMMM" : "MMMM d", culture);
+        var date = DateWords.DayMonth(backup.Day.ToDateTime(TimeOnly.MinValue));
         return time is null ? date : date + ", " + time;
     }
 

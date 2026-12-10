@@ -26,7 +26,7 @@ static class InstallId
 
             var made = Guid.NewGuid().ToString("n");
             Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Path)!);
-            File.WriteAllText(Path, made);
+            AtomicFile.Replace(Path, made);
             return made;
         }
         catch (Exception unwritable) when (unwritable is IOException or UnauthorizedAccessException)

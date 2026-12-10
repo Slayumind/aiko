@@ -186,7 +186,7 @@ static class PluginSync
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            File.WriteAllText(path, hash);
+            AtomicFile.Replace(path, hash);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -260,8 +260,7 @@ static class PluginSync
             if (before != json)
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-                File.WriteAllText(path + ".tmp", json);
-                File.Move(path + ".tmp", path, overwrite: true);
+                AtomicFile.Replace(path, json);
                 changed = before is not null;
             }
 

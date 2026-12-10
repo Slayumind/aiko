@@ -274,10 +274,10 @@ sealed class OfficeReleasePage : OfficeDocumentPage
 
         _summary.Visibility = Visibility.Visible;
         var counts = new WrapPanel();
-        var from = summary.From.ToDateTime(TimeOnly.MinValue).ToString("d MMMM", OfficeLook.Culture);
+        var from = DateWords.DayMonth(summary.From.ToDateTime(TimeOnly.MinValue));
         counts.Children.Add(Count(summary.Cards.ToString(CultureInfo.CurrentCulture), DocumentKeys.ShipCards(summary.Cards)));
         counts.Children.Add(Count(summary.Days.ToString(CultureInfo.CurrentCulture), DocumentKeys.ShipDays(summary.Days, from)));
-        counts.Children.Add(Count(string.Format(CultureInfo.InvariantCulture, Strings.OfficeOf, release.Criteria.Count(c => c.Done), release.Criteria.Count), Strings.OfficeShipCriteria));
+        counts.Children.Add(Count(ProgressWords.Of(release.Criteria, c => c.Done), Strings.OfficeShipCriteria));
         _summary.Children.Add(counts);
         if (summary.Cards > 0)
         {
@@ -361,7 +361,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
         if (_release is { } release)
         {
             var (done, all) = OfficeReleases.Progress(office, release.Number);
-            Add(Strings.OfficePropCards, DocumentParts.Line(string.Format(CultureInfo.InvariantCulture, Strings.OfficeOf, done, all), "Muted"));
+            Add(Strings.OfficePropCards, DocumentParts.Line(ProgressWords.Of(done, all), "Muted"));
             if (release.Waves.Count > 0)
             {
                 Add(Strings.OfficePropWaves, Waves(release, deck));
@@ -465,7 +465,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
         var canNow = _release is { Shipped: true } && !Area && deck is not null;
         Fill(_criteriaHead, ticks.Count == 0 ? null : canNow
             ? DocumentParts.Line(string.Format(CultureInfo.CurrentCulture, Strings.OfficeShipCanNow, deck!.Name), "QuietText")
-            : DocumentParts.Head(Strings.OfficeCriteriaHead, string.Format(CultureInfo.InvariantCulture, Strings.OfficeTickedOf, ticks.Count(t => t.Done), ticks.Count)));
+            : DocumentParts.Head(Strings.OfficeCriteriaHead, ProgressWords.Ticked(ticks, t => t.Done)));
         _bar.Visibility = ticks.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
         _bar.Show(DocumentParts.Divisions(ticks.Select(t => t.Done), OfficeLook.DeckBrush(deck?.Color)));
         _criteria.Children.Clear();
@@ -499,9 +499,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
         // open, so a card is said once.
         var cards = office.Cards
             .Where(c => c.Release == release.Number && !(release.Shipped && c.Done))
-            .OrderBy(c => c.When)
-            .ThenBy(c => c.Order)
-            .ThenBy(c => c.Number)
+            .InRow()
             .ToList();
         Fill(_cardsHead, cards.Count == 0 ? null : CardsHead(release, cards));
         if (release.Waves.Count == 0 || release.Shipped)
@@ -516,7 +514,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
         {
             var head = DocumentParts.Head(
                 wave?.Name ?? Strings.OfficeNoWave,
-                string.Format(CultureInfo.InvariantCulture, Strings.OfficeOf, inWave.Count(c => c.Done), inWave.Count));
+                ProgressWords.Of(inWave, c => c.Done));
             if (wave is { Live: true } && head is StackPanel words)
             {
                 var live = DocumentParts.Line(Strings.OfficeWaveLive, "Positive");
@@ -550,7 +548,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
     private FrameworkElement CardsHead(OfficeRelease release, IReadOnlyList<OfficeCard> cards)
     {
         var head = new StackPanel { Orientation = Orientation.Horizontal };
-        head.Children.Add(DocumentParts.Head(Strings.OfficePropCards, string.Format(CultureInfo.InvariantCulture, Strings.OfficeOf, cards.Count(c => c.Done), cards.Count)));
+        head.Children.Add(DocumentParts.Head(Strings.OfficePropCards, ProgressWords.Of(cards, c => c.Done)));
         if (!release.Shipped)
         {
             var today = DocumentParts.Link(Strings.OfficeAllToday, "QuietText", FocusToday);
@@ -704,7 +702,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
     /// «Выпущен 6 декабря», «Достигнута 6 декабря» for a goal.
     private string ShippedWords(DateTimeOffset at)
     {
-        var day = at.ToLocalTime().ToString(Strings.Language == StringLanguage.Russian ? "d MMMM" : "MMMM d", OfficeLook.Culture);
+        var day = DateWords.DayMonth(at.LocalDateTime);
         return string.Format(OfficeLook.Culture, Area ? Strings.OfficeReachedOn : Strings.OfficeShippedOn, day);
     }
 

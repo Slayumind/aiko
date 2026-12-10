@@ -257,7 +257,7 @@ sealed partial class OfficeDeckView : OfficeView
         var selected = _pick is { Kind: DeckPickKind.Release } pick && pick.Number == release.Number;
         var text = PlanLook.Body(" · ", "QuietText");
         text.Inlines.Add(new System.Windows.Documents.Run(BracketChoice.Bracketed(release.Name, selected)) { Foreground = Tokens.Brush(BracketChoice.Tone(selected)) });
-        text.Inlines.Add(new System.Windows.Documents.Run(" " + string.Format(CultureInfo.CurrentCulture, Strings.OfficeOf, release.Criteria.Count(c => c.Done), release.Criteria.Count)) { Foreground = Tokens.Brush("QuietText") });
+        text.Inlines.Add(new System.Windows.Documents.Run(" " + ProgressWords.Of(release.Criteria, c => c.Done)) { Foreground = Tokens.Brush("QuietText") });
         var holder = new Border { Background = Brushes.Transparent, Cursor = Cursors.Hand, Child = text };
         Hover.On(holder);
         PlanLook.OnClick(holder, () => Select(DeckPick.OfRelease(release.Number)));

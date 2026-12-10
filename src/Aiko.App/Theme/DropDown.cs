@@ -91,7 +91,7 @@ sealed class DropDown : UserControl
 
     private void Build()
     {
-        var chevron = Marks.Line("M0,0 L4,4 L8,0");
+        var chevron = Marks.Chevron();
         chevron.Margin = new Thickness(8, 1, 0, 0);
         chevron.RenderTransformOrigin = new Point(0.5, 0.5);
         chevron.RenderTransform = _chevronTurn;

@@ -34,7 +34,7 @@ static class ReportedPeriods
         try
         {
             Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Path)!);
-            File.WriteAllText(Path, JsonSerializer.Serialize(reported, ReportedJson.Default.Reported));
+            AtomicFile.Replace(Path, JsonSerializer.Serialize(reported, ReportedJson.Default.Reported));
         }
         catch (Exception unwritable) when (unwritable is IOException or UnauthorizedAccessException)
         {

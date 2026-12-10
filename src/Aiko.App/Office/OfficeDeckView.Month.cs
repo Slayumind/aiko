@@ -29,11 +29,7 @@ sealed partial class OfficeDeckView
         Strings.DecksShipped,
     ];
 
-    private static string MonthWord(int ahead)
-    {
-        var name = OfficeLook.Culture.DateTimeFormat.MonthNames[OfficeStore.Today.AddMonths(ahead).Month - 1];
-        return Strings.Language == StringLanguage.Russian ? name.ToLower(OfficeLook.Culture) : name;
-    }
+    private static string MonthWord(int ahead) => DateWords.Month(OfficeStore.Today.AddMonths(ahead).Month);
 
     /// The heads of the four months in their own row, riding the sideways scroll as the days do.
     private FrameworkElement MonthHeads()

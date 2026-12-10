@@ -482,7 +482,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
 
             if (folder.LastUsed is { } used && DateTimeOffset.UtcNow - used > EnvironmentScan.RecentlyUsed)
             {
-                facts.Add(string.Format(Strings.LastSession, used.LocalDateTime.ToString(Strings.Language == StringLanguage.Russian ? "d MMMM" : "MMMM d", LanguageChoice.Words)));
+                facts.Add(string.Format(Strings.LastSession, DateWords.DayMonth(used.LocalDateTime)));
             }
 
             var path = folder.FullPath;
