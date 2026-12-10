@@ -30,4 +30,5 @@ static class LanguageChoice
 
     /// The culture of the words of the window. A month written as a word goes with it, not with
     /// Windows: "again in the week of ноября 30" was an English sentence with Russian months.
-    public static CultureInfo Words => DateWords.Culture;}
+    public static CultureInfo Words => DateWords.Culture;
+}

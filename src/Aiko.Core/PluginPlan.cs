@@ -210,4 +210,5 @@ public static class PluginPlan
         return steps;
     }
 
-    private static bool SameFolder(string a, string b) => FolderPaths.Same(a, b);}
+    private static bool SameFolder(string a, string b) => FolderPaths.Same(a, b);
+}
