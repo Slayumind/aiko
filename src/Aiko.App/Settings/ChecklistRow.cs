@@ -111,7 +111,7 @@ sealed class ChecklistRow : UserControl
                 _markScale.BeginAnimation(ScaleTransform.ScaleYProperty, land);
             }
 
-            Opacity = value is ItemState.Locked ? 0.55 : 1;
+            Opacity = value is ItemState.Locked ? Tokens.Get<double>("OffOpacity") : 1;
             _frame.Cursor = value is ItemState.Locked || _asStep ? Cursors.Arrow : Cursors.Hand;
         }
     }
