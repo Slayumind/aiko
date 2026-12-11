@@ -125,6 +125,9 @@ static class OfficeSnapshot
 
         // AIKO_TRY_DASH_SPEND=1 opens the dashboard on the spend, from the journals beside the Offices.
         OfficeDashboardView.TrySpend = Environment.GetEnvironmentVariable("AIKO_TRY_DASH_SPEND") == "1";
+
+        // AIKO_TRY_DASH_LIGHT=<code> lights a deck, as the pointer on it in the column of decks does.
+        OfficeDashboardView.TryLight = Environment.GetEnvironmentVariable("AIKO_TRY_DASH_LIGHT");
         OfficeDeckView.TryPick = Environment.GetEnvironmentVariable("AIKO_TRY_DECK_PICK");
         OfficeDeckView.TryEdit = Environment.GetEnvironmentVariable("AIKO_TRY_EDIT") == "1";
         OfficeDeckView.TryAdding = Environment.GetEnvironmentVariable("AIKO_TRY_NEW_CARD") == "1";
