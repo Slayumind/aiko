@@ -129,6 +129,16 @@ public class SpendJournalCaseTests
     {
         Decks = [.. office.GetProperty("decks").EnumerateArray().Select(d => new OfficeDeck { Code = d[0].GetString()!, Name = d[0].GetString()!, Folders = [d[1].GetString()!] })],
         Sessions = [.. office.GetProperty("sessions").EnumerateArray().Select(s => new SessionLink { Session = s[0].GetString()!, Deck = s[1].GetString()!, Release = s[2].GetInt32(), Since = DateTimeOffset.UnixEpoch })],
+        Cards = [.. office.GetProperty("cards").EnumerateArray().Select(c => new OfficeCard { Number = c[0].GetInt32(), Title = "card", Release = c[1].GetInt32(), Created = DateTimeOffset.UnixEpoch })],
+        SessionHistory = [.. office.GetProperty("history").EnumerateArray().Select(h => new SessionSpan
+        {
+            Session = h[0].GetString()!,
+            Deck = h[1].GetString()!,
+            Release = h[2].ValueKind == JsonValueKind.Null ? null : h[2].GetInt32(),
+            Card = h[3].ValueKind == JsonValueKind.Null ? null : h[3].GetInt32(),
+            From = DateTimeOffset.Parse(h[4].GetString()!, System.Globalization.CultureInfo.InvariantCulture),
+            To = h[5].ValueKind == JsonValueKind.Null ? null : DateTimeOffset.Parse(h[5].GetString()!, System.Globalization.CultureInfo.InvariantCulture),
+        })],
     };
 
     private static string? Text(JsonElement element) => element.ValueKind == JsonValueKind.Null ? null : element.GetString();

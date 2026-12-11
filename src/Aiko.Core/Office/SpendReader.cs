@@ -39,7 +39,7 @@ public static class SpendReader
                 continue;
             }
 
-            var (deck, release) = Place(office, answer.Folder, answer.Session);
+            var (deck, release) = Place(office, answer.Folder, answer.Session, answer.At);
             counts.Add(new SpendCount
             {
                 Day = SpendJournal.DayOf(answer.At),
@@ -69,13 +69,17 @@ public static class SpendReader
     /// still writing waits for the next reading.
     public static int WholeLines(ReadOnlySpan<byte> bytes) => bytes.LastIndexOf((byte)'\n') + 1;
 
-    /// The deck of the folder and the release of the session: the link of the session in the Office,
-    /// or the release of the card it works on.
-    private static (string? Deck, int? Release) Place(OfficeData office, string? folder, string? session)
+    /// The deck of the folder and the release of the session at the time of the answer (D-611): the
+    /// span of its link in the history, or the release of the card it worked on then; a session the
+    /// history does not know yet keeps the link it has now.
+    private static (string? Deck, int? Release) Place(OfficeData office, string? folder, string? session, DateTimeOffset at)
     {
-        var link = session is null ? null : office.Sessions.FirstOrDefault(s => s.Session == session);
-        var deck = link?.Deck ?? OfficeRefs.DeckOfFolder(office, folder)?.Code;
-        var release = link?.Release ?? (link?.Card is { } card ? office.FindCard(card)?.Release : null);
+        var span = session is null ? null : SessionHistory.Of(office, session, at);
+        var known = office.SessionHistory?.Any(s => s.Session == session) == true;
+        var link = span is null && session is not null && !known ? office.Sessions.FirstOrDefault(s => s.Session == session) : null;
+        var deck = span?.Deck ?? link?.Deck ?? OfficeRefs.DeckOfFolder(office, folder)?.Code;
+        var card = span?.Card ?? link?.Card;
+        var release = span?.Release ?? link?.Release ?? (card is { } number ? office.FindCard(number)?.Release : null);
         return (deck, release);
     }
 
