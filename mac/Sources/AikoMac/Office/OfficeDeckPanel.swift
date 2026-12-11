@@ -2,7 +2,7 @@ import AikoKit
 import SwiftUI
 
 /// What the panel "New deck" holds while it is open (D-500, D-508): a name, the kind Product or Area
-/// (D-471), one of the 52 deck icons and one of the 13 deck colours. The code of a new deck is made
+/// (D-471), one of the 52 deck icons and one of the 14 deck colours. The code of a new deck is made
 /// from the name by the core; a refusal is said in words under the name.
 ///
 /// The same panel edits a deck that is there (D-513). Its code stays: the numbers of its cards are

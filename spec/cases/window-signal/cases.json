@@ -1,5 +1,5 @@
 {
-  "comment": "What the colour of the terminal window says about the chosen environment: a stopped session first, then a question, then work, in the one order of the signs (D-584). A limit does not colour the window by a state: the texts of the chosen environment turn violet step by step instead (D-537, D-608). steps: the step of the environment shown from its tone and percent: light from 50 %, soft from 75 %, strong from 90 %; plain while its numbers are old or not there, and while the Office is open.",
+  "comment": "What the colour of the terminal window says about the chosen environment: a stopped session first, then a question, then work, in the one order of the signs (D-584). A limit does not colour the window by a state: the texts of the chosen environment take the colour of its limit step by step instead, as Claude Code colours it (D-537, D-608, D-613). steps: the step of the environment shown from its tone and percent: near (yellow) from 75 %, close (orange) from 90 %, reached (red) at 100 %; plain while its numbers are old or not there, and while the Office is open.",
   "signals": [
     {
       "name": "nothing runs",
@@ -51,49 +51,56 @@
   ],
   "steps": [
     {
+      "name": "100 % is red: the limit is reached",
+      "tone": "critical",
+      "percent": 100,
+      "office": false,
+      "step": "reached"
+    },
+    {
       "name": "95 % in the chosen environment",
       "tone": "critical",
       "percent": 95,
       "office": false,
-      "step": "strong"
+      "step": "close"
     },
     {
-      "name": "90 % is the full violet",
+      "name": "90 % is orange",
       "tone": "critical",
       "percent": 90,
       "office": false,
-      "step": "strong"
+      "step": "close"
     },
     {
-      "name": "89 % is the stronger violet",
+      "name": "89 % is yellow",
       "tone": "caution",
       "percent": 89,
       "office": false,
-      "step": "soft"
+      "step": "near"
     },
     {
-      "name": "75 % is the stronger violet",
+      "name": "75 % is yellow",
       "tone": "caution",
       "percent": 75,
       "office": false,
-      "step": "soft"
+      "step": "near"
     },
     {
-      "name": "74 % is the light violet",
+      "name": "74 % has no colour yet",
       "tone": "caution",
       "percent": 74,
       "office": false,
-      "step": "light"
+      "step": "plain"
     },
     {
-      "name": "50 % is the light violet",
+      "name": "50 % has no colour: the percent only comes on the chip",
       "tone": "normal",
       "percent": 50,
       "office": false,
-      "step": "light"
+      "step": "plain"
     },
     {
-      "name": "49 % has no violet",
+      "name": "49 % has no colour",
       "tone": "normal",
       "percent": 49,
       "office": false,

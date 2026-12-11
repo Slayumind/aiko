@@ -23,7 +23,7 @@ static class Motion
     public static readonly Duration Screen = new(TimeSpan.FromMilliseconds(180));
 
     /// The one hover (D-540) and the choice of a row: words and icons grow brighter over this time,
-    /// and so does the violet of a limit.
+    /// and so does the colour of a limit.
     public static readonly Duration Hover = new(TimeSpan.FromMilliseconds(240));
 
     // Waits and rhythms, not motions.

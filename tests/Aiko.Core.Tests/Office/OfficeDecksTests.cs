@@ -51,7 +51,7 @@ public class OfficeDecksTests
         Assert.Equal(keys, OfficeDecks.Icons);
         Assert.Equal(52, OfficeDecks.Icons.Count);
         Assert.All(OfficeDecks.Icons, key => Assert.True(File.Exists(Path.Combine(folder, key + ".svg")), key));
-        Assert.Equal(13, OfficeDecks.Colors.Distinct().Count());
+        Assert.Equal(14, OfficeDecks.Colors.Distinct().Count());
     }
 
     /// The deck panel edits a deck in place: name, kind, icon and colour change, the code and the

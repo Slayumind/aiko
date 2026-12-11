@@ -237,7 +237,7 @@ private struct SessionRowView: View {
                             if !focused && renaming { finishRename(keep: true) }
                         }
                 } else {
-                    // Violet near the end of a limit (D-537), quiet for a sleeping session (D-538).
+                    // The colour of a limit near its end (D-537, D-613), quiet for a sleeping session (D-538).
                     Text(row.name)
                         .font(Theme.mono(Theme.textBody))
                         .foregroundStyle(Lit(quiet ? LimitTint.asleep(state.nearLimit) : LimitTint.name(state.nearLimit)))

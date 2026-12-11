@@ -20,13 +20,14 @@ static class RingDrawing
     public static Color Critical => Tokens.Colour("DestructiveColor");
     public static Color Muted => Tokens.Colour("MutedColor");
 
-    /// Limits have their own scale, white to violet (D-440). The taskbar may be light, where white
+    /// Limits have their own scale as in Claude Code (D-613): white, yellow from 70 %, orange from
+    /// 90 %; the arc of a limit at its end is red (Draw). The taskbar may be light, where white
     /// is lost, so the tray draws the first step grey.
     public static Color ColourFor(LimitTone tone, bool onDark = true) => tone switch
     {
         LimitTone.Normal => onDark ? Tokens.Colour("InkColor") : Muted,
-        LimitTone.Caution => Tokens.Colour("LimitSoftColor"),
-        LimitTone.Critical => Tokens.Colour("LimitStrongColor"),
+        LimitTone.Caution => Tokens.Colour("LimitNearColor"),
+        LimitTone.Critical => Caution,
         _ => Muted,
     };
 
@@ -88,7 +89,7 @@ static class RingDrawing
             return;
         }
 
-        var pen = new Pen(new SolidColorBrush(ColourFor(tone, onDark)), thickness)
+        var pen = new Pen(new SolidColorBrush(percent >= TrayMood.AsleepAt ? Critical : ColourFor(tone, onDark)), thickness)
         {
             StartLineCap = PenLineCap.Round,
             EndLineCap = PenLineCap.Round,

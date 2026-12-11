@@ -5,7 +5,7 @@ import SwiftUI
 /// The thin frame around the terminal, the twin of _terminalFrame in TerminalPanel.Signal.cs: the
 /// name of the session in a gap of the top line, and at its right end the state of the session or
 /// the release or card the session works on (D-497). Near the end of a limit the line and the name
-/// turn quiet violet (D-537). The terminal itself is AppKit and stands in the room the host leaves
+/// take the colour of the limit (D-537, D-613). The terminal itself is AppKit and stands in the room the host leaves
 /// inside this frame.
 struct TerminalFrameView: View {
     @ObservedObject var state: TerminalState

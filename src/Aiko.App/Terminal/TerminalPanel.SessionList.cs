@@ -95,7 +95,7 @@ sealed partial class TerminalPanel
         buttons.Margin = new Thickness(0, -6, 0, -6);
         DockPanel.SetDock(buttons, Dock.Right);
         header.Children.Add(buttons);
-        // The name of a folder is quiet; near the end of a limit it turns violet (D-537).
+        // The name of a folder is quiet; near the end of a limit it takes the colour of the limit (D-537, D-613).
         var name = Text(group.Name, "TextTiny", "QuietText", FontWeights.Normal);
         name.Foreground = _tint.Folder;
         name.VerticalAlignment = VerticalAlignment.Center;

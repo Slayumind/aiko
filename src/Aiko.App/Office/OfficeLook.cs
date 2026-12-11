@@ -28,6 +28,7 @@ static class OfficeLook
         "sky" => "DeckSky",
         "steel" => "DeckSteel",
         "indigo" => "DeckIndigo",
+        "violet" => "DeckViolet",
         "orchid" => "DeckOrchid",
         "lavender" => "DeckLavender",
         "rose" => "DeckRose",

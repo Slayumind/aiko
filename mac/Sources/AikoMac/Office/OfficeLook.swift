@@ -19,6 +19,7 @@ enum OfficeLook {
         case "sky": return Theme.deckSky
         case "steel": return Theme.deckSteel
         case "indigo": return Theme.deckIndigo
+        case "violet": return Theme.deckViolet
         case "orchid": return Theme.deckOrchid
         case "lavender": return Theme.deckLavender
         case "rose": return Theme.deckRose

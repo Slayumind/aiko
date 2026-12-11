@@ -213,8 +213,8 @@ enum StatusLook {
     case asleep
     case stopped
 
-    /// The colour of the sign and the word. Green, orange and red belong to sessions, violet to
-    /// limits (D-440).
+    /// The colour of the sign and the word. Limits share them with sessions, as Claude
+    /// Code does (D-613).
     var tone: Color {
         switch self {
         case .working: return Theme.ink

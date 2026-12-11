@@ -170,7 +170,7 @@ static class TerminalSnapshot
     /// --snapshot-terminal out.png sessions, with the door AIKO_TRY_SESSIONS = list (the chosen
     /// session working, one waiting, one asleep), close (the waiting row asks «close?», its hold a
     /// third full), name (its name is a field), fold (Ctrl+B folded the list), empty (an
-    /// environment with folders and no open session) or low (Work at 91 %, violet, mock-lx2).
+    /// environment with folders and no open session) or low (Work at 91 %, orange, mock-lx2).
     /// The sessions are made up after the mockup; no terminal runs, so its frame is empty.
     public static TerminalPanel Sessions(string state)
     {

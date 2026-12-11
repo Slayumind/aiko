@@ -26,7 +26,7 @@ public static class WindowSignals
             _ => WindowSignal.Quiet,
         };
 
-    /// The step of violet of the environment shown, by the steps of its percent (D-537, D-608): the
+    /// The step of the limit of the environment shown, by its percent (D-537, D-608, D-613): the
     /// names of the folders, the frame of the terminal and its title. Numbers that are old or not
     /// there yet colour nothing, and with the Office open no environment is shown.
     public static LimitStep Step(LimitTone tone, int? percent, bool office) =>

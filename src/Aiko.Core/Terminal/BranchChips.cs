@@ -75,20 +75,20 @@ public static class BranchChips
     /// The percent comes on the chip of an environment from here: half the limit is spent (D-597).
     public const int PercentFrom = 50;
 
-    /// From here the violet of a limit is stronger (D-608).
-    public const int SoftFrom = 75;
+    /// From here a limit takes a colour: yellow (D-613).
+    public const int NearFrom = 75;
 
     /// The limit on the chip of an environment: from 50 % (D-597), «82%»; null below.
     public static string? Percent(int? percent) =>
         percent >= PercentFrom ? percent.Value.ToString(CultureInfo.InvariantCulture) + "%" : null;
 
-    /// The step of the violet of a limit (D-597, D-608): a light violet from 50 %, a stronger one
-    /// from 75 %, the full violet from 90 %, the line where the face gets tired. The percent on the
-    /// chip, the names of the folders and the frame of the terminal take the same step.
+    /// The step of a limit (D-608, D-613), as Claude Code colours it: yellow from 75 %, orange from
+    /// 90 %, where the face gets tired, red at 100 %, where it falls asleep. The percent on the chip,
+    /// the names of the folders and the frame of the terminal take the same step.
     public static LimitStep Tone(int? percent) =>
-        percent >= TrayMood.TiredAt ? LimitStep.Strong
-        : percent >= SoftFrom ? LimitStep.Soft
-        : percent >= PercentFrom ? LimitStep.Light
+        percent >= TrayMood.AsleepAt ? LimitStep.Reached
+        : percent >= TrayMood.TiredAt ? LimitStep.Close
+        : percent >= NearFrom ? LimitStep.Near
         : LimitStep.Plain;
 
     /// What fits on a chip of this width: the mark stays longer than the percent (D-595).
@@ -143,11 +143,11 @@ public static class BranchChips
     }
 }
 
-/// The step of the violet of a limit (D-608): none, light, stronger, full.
+/// The step of a limit (D-608, D-613): none, near (yellow), close (orange), reached (red).
 public enum LimitStep
 {
     Plain,
-    Light,
-    Soft,
-    Strong,
+    Near,
+    Close,
+    Reached,
 }

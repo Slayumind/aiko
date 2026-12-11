@@ -38,17 +38,16 @@ public enum RingArt {
     public static let muted = Rgba(0xA1, 0xA1, 0xA1)
 
     public static let ink = Rgba(0xFA, 0xFA, 0xFA)
-    public static let limitSoft = Rgba(0xC9, 0xB6, 0xFF)
-    public static let limitStrong = Rgba(0x9D, 0x7B, 0xFF)
+    public static let limitNear = Rgba(0xFD, 0xE0, 0x47)
 
-    /// The colour of a limit: its own scale, white to violet (D-440), so green, orange and red speak
-    /// only about sessions. The menu bar may be light, where white is lost, so the icon draws the
+    /// The colour of a limit, as Claude Code shows it (D-613): white, yellow from 70 %, orange from
+    /// 90 %; the arc of a limit at its end is red (RingPaint). The menu bar may be light, where white is lost, so the icon draws the
     /// first step grey. The twin of RingDrawing.ColourFor.
     public static func limitColour(for tone: LimitTone, onDark: Bool) -> Rgba {
         switch tone {
         case .normal: return onDark ? ink : muted
-        case .caution: return limitSoft
-        case .critical: return limitStrong
+        case .caution: return limitNear
+        case .critical: return caution
         case .unknown: return muted
         }
     }

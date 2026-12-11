@@ -31,7 +31,7 @@ sealed record TerminalView(
     TerminalSurface? Terminal,
     DateTimeOffset Now)
 {
-    /// The environment shown is near the end of its limit: its texts turn quiet violet (D-537).
+    /// The environment shown is near the end of its limit: its texts take the colour of the limit (D-537, D-613).
     public LimitStep LimitStep => WindowSignals.Step(Tabs.FirstOrDefault(tab => tab.Selected)?.Tone ?? LimitTone.Unknown, Tabs.FirstOrDefault(tab => tab.Selected)?.Limit?.Percent, Office is not null);
 
     /// Claude Code of the chosen session ended by itself: Enter starts it again (D-351).

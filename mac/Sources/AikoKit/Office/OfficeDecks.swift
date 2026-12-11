@@ -125,9 +125,9 @@ public enum OfficeDecks {
         "trash", "trophy", "ufo", "users",
     ]
 
-    /// The 13 deck colours (D-476). The colours of statuses are not among them on purpose.
+    /// The 14 deck colours (D-476, D-613). The colours of statuses are not among them on purpose.
     public static let colors = [
-        "coral", "olive", "lime", "teal", "cyan", "sky", "steel", "indigo", "orchid", "lavender", "rose", "muted", "foreground",
+        "coral", "olive", "lime", "teal", "cyan", "sky", "steel", "indigo", "violet", "orchid", "lavender", "rose", "muted", "foreground",
     ]
 
     private static let maxCode = 6

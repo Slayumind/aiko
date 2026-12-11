@@ -133,7 +133,7 @@ struct WindowButton: View {
     var look = Look.outlined
     var plus = false
     var aside: String?
-    /// The colours of the words and the key, when the caller gives its own, such as the violet of a
+    /// The colours of the words and the key, when the caller gives its own, such as the colour of a
     /// limit near its end (D-537).
     var words: Color?
     var asideTone: Color?
