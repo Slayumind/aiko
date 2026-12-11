@@ -1,0 +1,10 @@
+{
+  "comment": "The glitches of the names of the environment shown as its limit runs out (D-614). every: how often a text breaks, in milliseconds on average, null for never; kept: how many letters stay broken. The window ticks every 200 ms. A glitch never starts on a space, the letters that stay broken never fall in a text kept whole (the session chosen), and a glitch lasts 90 to 150 ms.",
+  "tick": 200,
+  "steps": [
+    { "step": "plain", "every": null, "kept": 0 },
+    { "step": "near", "every": 20000, "kept": 0 },
+    { "step": "close", "every": 4000, "kept": 0 },
+    { "step": "reached", "every": 2000, "kept": 2 }
+  ]
+}

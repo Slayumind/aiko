@@ -36,6 +36,6 @@ sealed class RingGauge : FrameworkElement
         var radius = (size - thickness) / 2;
 
         int? percent = _percent is { } value ? (int)Math.Round(value * Sweep) : null;
-        RingDrawing.Draw(context, new Point(size / 2, size / 2), radius, thickness, percent, _tone);
+        RingDrawing.Draw(context, new Point(size / 2, size / 2), radius, thickness, percent, _tone, full: _percent);
     }
 }

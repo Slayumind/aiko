@@ -40,15 +40,17 @@ public enum RingArt {
     public static let ink = Rgba(0xFA, 0xFA, 0xFA)
     public static let limitNear = Rgba(0xFD, 0xE0, 0x47)
 
-    /// The colour of a limit, as Claude Code shows it (D-613): white, yellow from 70 %, orange from
-    /// 90 %; the arc of a limit at its end is red (RingPaint). The menu bar may be light, where white is lost, so the icon draws the
-    /// first step grey. The twin of RingDrawing.ColourFor.
-    public static func limitColour(for tone: LimitTone, onDark: Bool) -> Rgba {
-        switch tone {
-        case .normal: return onDark ? ink : muted
-        case .caution: return limitNear
-        case .critical: return caution
-        case .unknown: return muted
+    /// The colour of a limit is the colour of its step, as on the chip of the environment (D-613):
+    /// white below 75 %, yellow from 75 %, orange from 90 %, red at 100 %; numbers not known are
+    /// grey. The menu bar may be light, where white is lost, so the icon draws the first step grey.
+    /// The twin of RingDrawing.ColourFor.
+    public static func limitColour(for tone: LimitTone, percent: Int?, onDark: Bool) -> Rgba {
+        guard tone != .unknown, percent != nil else { return muted }
+        switch WindowSignals.step(tone, percent: percent, office: false) {
+        case .plain: return onDark ? ink : muted
+        case .near: return limitNear
+        case .close: return caution
+        case .reached: return critical
         }
     }
 

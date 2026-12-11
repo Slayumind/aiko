@@ -27,6 +27,7 @@ stamp, not a table (D-255).
 | `memory-limits/` | how long a fact may be with its meaning and keys (`MemoryRules`) |
 | `launch-plan/` | the arguments and the environment of the Claude Code a conversation starts (`ClaudeLaunchPlan`) |
 | `limit-badge/` | which limit the title bar of the terminal names (`LimitBadge`) |
+| `limit-glitch/` | how often the names of an environment near its limit glitch, by step (`LimitGlitch`, D-614) |
 | `shell-ask/` | what a command line asks Claude Code and how it reads the answer, and the link under a Ctrl+click (`ShellAsk`, `ShellLink`) |
 | `shell-screen/` | how the output of a command line is laid out and cut into one block per command by the marks of shell integration, from real recordings of three shells (`ShellScreen`, `ShellBlocks`, `VtParser`) |
 | `notices/` | which change of a session plays the sound, and the counts and the one sign of the tray and the taskbar button (`Notices`, `SessionCounts`) |

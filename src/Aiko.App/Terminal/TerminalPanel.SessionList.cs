@@ -98,6 +98,7 @@ sealed partial class TerminalPanel
         // The name of a folder is quiet; near the end of a limit it takes the colour of the limit (D-537, D-613).
         var name = Text(group.Name, "TextTiny", "QuietText", FontWeights.Normal);
         name.Foreground = _tint.Folder;
+        _glitches.Add(name);
         name.VerticalAlignment = VerticalAlignment.Center;
         name.TextTrimming = TextTrimming.CharacterEllipsis;
         header.Children.Add(name);
@@ -224,6 +225,8 @@ sealed partial class TerminalPanel
         name.TextTrimming = TextTrimming.CharacterEllipsis;
         name.Margin = new Thickness(6, 0, 0, 0);
         line.Children.Add(name);
+        // Near the end of a limit the names glitch (D-614); the chosen one keeps no broken letter.
+        _glitches.Add(name, whole: selected);
 
         if (asking)
         {

@@ -279,10 +279,12 @@ static void AnswerMemoryHook(MemoryBridgeMode mode, string input)
         return;
     }
 
+    // Near the end of a limit the persona says so once a step (D-614).
+    var limit = LimitVoiceFor(input);
     MemoryBridgeStep step;
     using (MemoryDisk.TakeLock(ThisComputer.Folders.MemoryFile))
     {
-        step = MemoryBridge.OnPrompt(input, ReadIfThere(path), today);
+        step = MemoryBridge.OnPrompt(input, ReadIfThere(path), today, limit);
         if (step.MemoryJson is { } json)
         {
             MemoryDisk.Write(ThisComputer.Folders.MemoryFile, json, step.BadFile);
@@ -293,6 +295,26 @@ static void AnswerMemoryHook(MemoryBridgeMode mode, string input)
     {
         WriteOutput(output);
     }
+}
+
+/// The line about the limit of this environment for the model, once a step for each session
+/// (LimitVoice). The record of what each session heard has a folder of its own, away from the
+/// snapshots the window watches.
+static string? LimitVoiceFor(string input)
+{
+    var name = SnapshotName.For(ConfigDirectory());
+    var snapshotText = ReadIfThere(ThisComputer.Folders.SnapshotFile(name));
+    var snapshot = snapshotText is null ? null : SnapshotFile.FromJson(snapshotText, name);
+    var heardFolder = Path.Combine(ThisComputer.Folders.LocalFolder, "limit-voice");
+    var heardPath = Path.Combine(heardFolder, name + ".json");
+    var (context, json) = Aiko.Core.Terminal.LimitVoice.OnPrompt(input, snapshot, ReadIfThere(heardPath), DateTimeOffset.Now);
+    if (json is not null)
+    {
+        Directory.CreateDirectory(heardFolder);
+        AtomicFile.Replace(heardPath, json);
+    }
+
+    return context;
 }
 
 /// The MCP server with the memory tools: one JSON-RPC message per line, until Claude Code closes

@@ -63,6 +63,8 @@ static class TerminalSnapshot
 
         if (part == "sessions")
         {
+            // AIKO_TRY_GLITCH=1 shows a glitch of each kind on the names at once (D-614).
+            LimitGlitches.TryShow = Environment.GetEnvironmentVariable("AIKO_TRY_GLITCH") == "1";
             Snapshot.Write(Sessions(Environment.GetEnvironmentVariable("AIKO_TRY_SESSIONS") ?? "list"), path);
             return;
         }
