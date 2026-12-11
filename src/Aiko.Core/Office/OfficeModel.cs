@@ -238,6 +238,22 @@ public sealed record SessionLink
     public required DateTimeOffset Since { get; init; }
 }
 
+/// A time a session was linked to a release or a card (D-611). To is null while the link lasts.
+public sealed record SessionSpan
+{
+    public required string Session { get; init; }
+
+    public required string Deck { get; init; }
+
+    public int? Release { get; init; }
+
+    public int? Card { get; init; }
+
+    public required DateTimeOffset From { get; init; }
+
+    public DateTimeOffset? To { get; init; }
+}
+
 /// The Office of one environment, as it lies in office.json.
 public sealed record OfficeData
 {
@@ -274,6 +290,10 @@ public sealed record OfficeData
     public int Carried { get; init; }
 
     public IReadOnlyList<SessionLink> Sessions { get; init; } = [];
+
+    /// When each session worked on which release or card (D-611): the spend of an answer goes to
+    /// the release of its time, also after the link is gone. Null in a file written before it.
+    public IReadOnlyList<SessionSpan>? SessionHistory { get; init; }
 
     public OfficeDeck? FindDeck(string? code) =>
         code is null ? null : Decks.FirstOrDefault(d => d.Code.Equals(code.Trim(), StringComparison.OrdinalIgnoreCase));

@@ -42,7 +42,10 @@ static class OfficeDisk
         var before = ReadRaw(folder, out var officeSpoiled, out var archiveSpoiled);
         var rolled = before with { Office = OfficeDay.Roll(before.Office, today) };
         var spoiled = officeSpoiled ? OfficeFile.OfficeName : archiveSpoiled ? OfficeFile.ArchiveName : null;
-        var (after, result) = change(rolled, spoiled);
+        var (changed, result) = change(rolled, spoiled);
+
+        // Every write keeps the history of the links of sessions (D-611).
+        var after = changed with { Office = SessionHistory.Follow(rolled.Office, changed.Office, DateTimeOffset.Now) };
 
         var office = new Write(officePath, OfficeFile.Write(after.Office), officeSpoiled,
             OfficeFile.NeedsWrite(OfficeFile.Write(before.Office), OfficeFile.Write(rolled.Office), OfficeFile.Write(after.Office), officeSpoiled));
