@@ -18,16 +18,16 @@ enum Theme {
         static let positive = Rgba(0x00, 0xBC, 0x7D)
         static let caution = Rgba(0xFE, 0x9A, 0x00)
         static let destructive = Rgba(0xFF, 0x64, 0x67)
-        /// Limits have their own violet scale, so green, orange and red speak only about sessions (D-440). The violets are outside the site palette by the owner's decision.
-        static let limitSoft = Rgba(0xC9, 0xB6, 0xFF)
-        static let limitStrong = Rgba(0x9D, 0x7B, 0xFF)
-        /// The quiet violet of an environment near the end of its limit (D-537): the second lines of the session list, the names of folders and sleeping sessions, the frame of the terminal.
-        static let limitMuted = Rgba(0xA5, 0x96, 0xCF)
-        static let limitQuiet = Rgba(0x7D, 0x70, 0xA8)
-        /// The frame of the terminal steps with the limit (D-608): faint from 50 %, soft from 75 %, LimitLine from 90 %.
-        static let limitLineFaint = Rgba(0x9D, 0x7B, 0xFF, alpha: 0x59 / 255.0)
-        static let limitLineSoft = Rgba(0x9D, 0x7B, 0xFF, alpha: 0x8C / 255.0)
-        static let limitLine = Rgba(0x9D, 0x7B, 0xFF, alpha: 0xBF / 255.0)
+        /// Limits speak as Claude Code does (D-613): white below 75 %, yellow from 75 %, orange (Caution) from 90 %, red (Destructive) at 100 %. The percent on the chip of an environment and the title of the session take the full colour.
+        static let limitNear = Rgba(0xFD, 0xE0, 0x47)
+        /// The quiet colours of the steps (D-537, D-613): the names of the folders in the list; under the mouse each climbs to its full colour (Hover.Step).
+        static let limitNearMuted = Rgba(0xBF, 0xB3, 0x7A)
+        static let limitCloseMuted = Rgba(0xC9, 0x8F, 0x45)
+        static let limitEndMuted = Rgba(0xC9, 0x8A, 0x8B)
+        /// The frame of the terminal steps with the limit (D-608, D-613): yellow from 75 %, orange from 90 %, red at 100 %.
+        static let limitLineNear = Rgba(0xFD, 0xE0, 0x47, alpha: 0x8C / 255.0)
+        static let limitLineClose = Rgba(0xFE, 0x9A, 0x00, alpha: 0xBF / 255.0)
+        static let limitLineEnd = Rgba(0xFF, 0x64, 0x67, alpha: 0xBF / 255.0)
         static let quietText = Rgba(0x7A, 0x7A, 0x7A)
         static let barTrack = Rgba(0x4D, 0x4D, 0x4D)
         /// The deck colours of the Office (D-476): the deck colours of the site without the three status colours, and three new ones (olive, steel, indigo). The last two deck colours, muted and foreground, are the tokens Muted and Ink. They only tell decks apart; a status never takes one of them.
@@ -39,6 +39,8 @@ enum Theme {
         static let deckSky = Rgba(0x11, 0xA9, 0xF6)
         static let deckSteel = Rgba(0x89, 0xB1, 0xCD)
         static let deckIndigo = Rgba(0x64, 0x94, 0xF2)
+        /// Violet (D-613): the light violet that limits gave up, for decks too; the voice of Aiko has it in the terminal.
+        static let deckViolet = Rgba(0xC9, 0xB6, 0xFF)
         static let deckOrchid = Rgba(0xD4, 0x77, 0xCD)
         static let deckLavender = Rgba(0xF7, 0xBC, 0xF0)
         static let deckRose = Rgba(0xEB, 0x70, 0x9B)
@@ -64,8 +66,8 @@ enum Theme {
         static let glassTint = Rgba(0x17, 0x17, 0x17, alpha: 0x0D / 255.0)
         /// A block that stands a little apart from the page.
         static let blockFill = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x08 / 255.0)
-        /// The voice of the personality: its sample in the settings and its lines in the terminal.
-        static let voiceInk = Rgba(0xCF, 0xE9, 0xDF)
+        /// The voice of the personality (D-613): its sample in the settings and its lines in the terminal, the light violet that limits gave up.
+        static let voiceInk = Rgba(0xC9, 0xB6, 0xFF)
         // END tools/tokens.py (colours)
     }
 

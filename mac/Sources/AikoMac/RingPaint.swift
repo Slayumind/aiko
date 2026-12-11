@@ -65,7 +65,7 @@ enum RingPaint {
 
         path.lineWidth = thickness
         path.lineCapStyle = .round
-        colour(RingArt.limitColour(for: tone, onDark: onDark), alpha).setStroke()
+        colour(percent >= TrayMood.asleepAt ? RingArt.critical : RingArt.limitColour(for: tone, onDark: onDark), alpha).setStroke()
         path.stroke()
     }
 

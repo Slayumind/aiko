@@ -80,10 +80,10 @@ public static partial class OfficeDecks
         "trash", "trophy", "ufo", "users",
     ];
 
-    /// The 13 deck colours (D-476). The colours of statuses are not among them on purpose.
+    /// The 14 deck colours (D-476, D-613). The colours of statuses are not among them on purpose.
     public static readonly IReadOnlyList<string> Colors =
     [
-        "coral", "olive", "lime", "teal", "cyan", "sky", "steel", "indigo", "orchid", "lavender", "rose", "muted", "foreground",
+        "coral", "olive", "lime", "teal", "cyan", "sky", "steel", "indigo", "violet", "orchid", "lavender", "rose", "muted", "foreground",
     ];
 
     /// The register of decks (D-554): the decks of every environment in the order of its Office.

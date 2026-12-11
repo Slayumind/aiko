@@ -190,32 +190,32 @@
     {
       "percent": 50,
       "text": "50%",
-      "tone": "Light"
+      "tone": "Plain"
     },
     {
       "percent": 74,
       "text": "74%",
-      "tone": "Light"
+      "tone": "Plain"
     },
     {
       "percent": 75,
       "text": "75%",
-      "tone": "Soft"
+      "tone": "Near"
     },
     {
       "percent": 89,
       "text": "89%",
-      "tone": "Soft"
+      "tone": "Near"
     },
     {
       "percent": 90,
       "text": "90%",
-      "tone": "Strong"
+      "tone": "Close"
     },
     {
       "percent": 100,
       "text": "100%",
-      "tone": "Strong"
+      "tone": "Reached"
     }
   ],
   "shares": [

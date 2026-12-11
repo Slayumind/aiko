@@ -3,7 +3,7 @@ using Aiko.Core.Terminal;
 
 namespace Aiko.App;
 
-/// The violet of an environment as its limit runs out (D-537, D-608): the name over the terminal,
+/// The colour of an environment as its limit runs out (D-537, D-608, D-613): the name over the terminal,
 /// the frame of the terminal and the names of the folders take their colours from these brushes,
 /// and Set fades all of them at once to the colours of a step (LimitSteps). The sessions, their
 /// signs and their times keep their own colours. The brushes stay when the list is drawn anew, so
@@ -30,7 +30,7 @@ sealed class LimitTint
     /// The frame of the terminal.
     public SolidColorBrush Line { get; }
 
-    /// Moves the violet to a step over Motion.Hover; with motion off it changes at once.
+    /// Moves the colour to a step over Motion.Hover; with motion off it changes at once.
     public void Set(LimitStep step)
     {
         if (step == _step)

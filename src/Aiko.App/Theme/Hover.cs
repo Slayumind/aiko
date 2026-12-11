@@ -108,14 +108,15 @@ internal static class Hover
     }
 
     /// One step brighter: the quiet text becomes muted, muted becomes ink, a hairline becomes
-    /// muted, and the violets of a limit near its end climb the same way (D-537). Every other
+    /// muted, and the colours of a limit near its end climb the same way (D-537, D-613). Every other
     /// colour is a state, a deck or already the brightest, and stays.
     internal static Color? Step(Color colour) =>
         Is(colour, "QuietTextColor") ? Tokens.Colour("MutedColor")
         : Is(colour, "MutedColor") ? Tokens.Colour("InkColor")
         : Is(colour, "HairlineColor") ? Tokens.Colour("MutedColor")
-        : Is(colour, "LimitQuietColor") ? Tokens.Colour("LimitMutedColor")
-        : Is(colour, "LimitMutedColor") ? Tokens.Colour("LimitSoftColor")
+        : Is(colour, "LimitNearMutedColor") ? Tokens.Colour("LimitNearColor")
+        : Is(colour, "LimitCloseMutedColor") ? Tokens.Colour("CautionColor")
+        : Is(colour, "LimitEndMutedColor") ? Tokens.Colour("DestructiveColor")
         : null;
 
     /// The same colour as the token, by its four bytes. A colour that came out of an animation
@@ -232,7 +233,7 @@ internal static class Hover
     private static void Bind(DependencyObject element, DependencyProperty property, UIElement light)
     {
         // Only a colour set on the element itself: an inherited one belongs to its parent. The
-        // brush may change, as the violet of a limit near its end does (LimitTint): the colour
+        // brush may change, as the colour of a limit near its end does (LimitTint): the colour
         // follows it and is one step brighter at the level of the light.
         if (element.ReadLocalValue(property) is not SolidColorBrush brush || (brush.IsFrozen && Step(brush.Color) is null))
         {

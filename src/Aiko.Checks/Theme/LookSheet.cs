@@ -22,7 +22,7 @@ static class LookSheet
             Content = Label("> добавь голосовой ввод в редактор", "Ink"),
         });
         sheet.Children.Add(Gap());
-        foreach (var (value, tone) in new[] { (0.42, "Ink"), (0.78, "LimitSoft"), (0.93, "LimitStrong") })
+        foreach (var (value, tone) in new[] { (0.42, "Ink"), (0.78, "LimitNear"), (0.93, "Caution"), (1.0, "Destructive") })
         {
             sheet.Children.Add(new LimitBar { Value = value, Fill = Tokens.Brush(tone), Margin = new Thickness(0, 0, 0, 8) });
         }

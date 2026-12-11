@@ -12,7 +12,7 @@ namespace Aiko.App;
 
 /// The panel "New deck" over the register of decks (D-500, D-508): a name, the environment the deck
 /// lives in when the Office shows two (D-529), the kind Product or Area with its hint (D-471), one of
-/// the 52 deck icons and one of the 13 deck colours. The code of the deck is made from the name by
+/// the 52 deck icons and one of the 14 deck colours. The code of the deck is made from the name by
 /// the core, free in every environment; a refusal is said in words under the name.
 ///
 /// The same panel edits a deck that is there. Its code stays: the numbers of its cards are made with
