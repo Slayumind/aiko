@@ -16,12 +16,14 @@ sealed partial class TerminalPanel
     private string? _frameLabels;
 
     private readonly LimitTint _tint = new();
+    private readonly LimitGlitches _glitches = new();
 
     private void ShowSignal(TerminalView view)
     {
         // As a limit runs out the frame, its title and the folders take the colour of the limit step by step (D-537, D-608, D-613).
         _terminalFrame.Line = _tint.Line;
         _tint.Set(view.LimitStep);
+        _glitches.Set(view.LimitStep);
         var row = view.Groups.SelectMany(group => group.Rows).FirstOrDefault(candidate => candidate.Id == view.SessionId);
         ShowFrameLabels(view, row);
     }
@@ -40,6 +42,7 @@ sealed partial class TerminalPanel
         var title = Widgets.Text(view.SessionName ?? "", "TextSmall", "Ink", FontWeights.Medium);
         title.Foreground = _tint.Name;
         title.TextTrimming = TextTrimming.CharacterEllipsis;
+        _glitches.Add(title, whole: true);
         _terminalFrame.Title = title;
         // The release or card the session works on, in its own colours also near the end of a
         // limit (D-497). The state is only the sign in the list (D-552).

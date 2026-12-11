@@ -796,6 +796,22 @@ struct SharedCaseTests {
     }
 
     @Test
+    func everyStepOfALimitGlitchesAsOftenAsTheCasesSay() {
+        let cases = SpecCases.json("limit-glitch")
+        #expect(Int(cases["tick"]?.doubleValue ?? 0) == LimitGlitch.tick)
+        for row in cases["steps"]?.arrayValue ?? [] {
+            let step: LimitStep = switch row["step"]?.stringValue {
+            case "near": .near
+            case "close": .close
+            case "reached": .reached
+            default: .plain
+            }
+            #expect(row["every"]?.doubleValue.map(Int.init) == LimitGlitch.every(step))
+            #expect(Int(row["kept"]?.doubleValue ?? -1) == LimitGlitch.kept(step))
+        }
+    }
+
+    @Test
     func everyLimitBadgeNamesTheSameLimit() {
         let now = Date(timeIntervalSince1970: 1_791_892_800)
 
