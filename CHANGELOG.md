@@ -8,130 +8,68 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-The Office moves into Aiko: decks, cards, releases and the plan of the day, in the window and in
-files on your computer. Agents in your sessions read and change the same Office with their tools.
+The Office moves into Aiko: one plan for you and your agents, in the window and in files on your
+computer. The Office and the question before a command that can't be undone come to Windows first;
+the Mac gets them in a later version.
 
 ### Added
 
-- **Two branches in one window.** The left column holds Agents and Office, Ctrl+1 and Ctrl+2.
-  Agents are your conversations with agents, by environment. The face on the Agents chip shows who
-  works, who waits for you and who stopped, and the chip of an environment shows its limit
-  from 50%: white, light violet from 75% and violet from 90%.
-  The Office is one plan for both environments: its decks are in the column, and the Plan and the
-  Dashboard are two views of them. Point at a deck and its cards stay bright. The title bar keeps
-  only the search, the settings and the window buttons.
-- **The Office in the window.** It is the second branch of the window. Each deck in three columns (Backlog, To do, Done) with cards grouped by release. A card opens in
-  a window of its own, with its checklist, comments and the actions as icons. Drag a card to change
-  its column or its place.
-- **Releases with a goal and criteria.** A release has a goal and acceptance criteria and is planned
-  by month: this month is a promise, next month a forecast, later an intent. The roadmap shows the
-  releases of every deck in three columns. A release that missed its month is marked as moved. A
-  release opens in its own window, where you edit it, tick its criteria and ship it. The window
-  closes once the release ships, and its deck opens from the window in one click.
-- **Done means done.** A card can't be marked done while its checklist has open items, and a
-  release can't ship while a criterion has no tick. The agent tools follow the same rule.
-- **Today and the daily norm.** A card can be for today, for tomorrow or for later this week, with
-  a norm of cards per day for each environment. What you did not finish yesterday stays in Today. A
-  daily or weekly card comes back to Today by itself.
-- **Products and areas.** A deck is a product with releases, or an area with goals and no versions,
-  such as family paperwork. The pencil of a deck changes its name, kind, icon and colour.
-- **Agents work with the Office.** In every environment the agent gets the Office tools and a skill
-  on how to write goals, criteria and cards. It adds and edits cards and ticks what it checked. New
-  decks and changes of a deck, the goal of a release, archive and delete need your word, and only
-  you ship a release.
-- **The release of a session at the terminal.** A session linked to a release shows its name and
-  "3 of 12 done" on the terminal's frame; a click opens the release.
-- **Your data stays with you.** The Office of each environment is a file in its own folder, first in
-  the list of folders. Aiko copies it once a day and keeps 30 days of copies; restore any of them
-  from the settings. Archived cards go to a separate archive, where you bring them back or delete
-  them.
-- **Both environments in one Office.** Today, the roadmap, the decks and the archive show your
-  personal and your work environment at once, one under the other, each with its own norm of the
-  day. A new deck asks which environment it goes to.
-- **A working agreement comes with the personality.** At the start of every session the agent reads
-  how you work together: which language goes where, plain text, no push, release or message to
-  people without your yes, the plan in the Office, the stages of the work. A project's own
-  CLAUDE.md can add to it or make it stricter. Turn the personality off, and the agreement goes
-  with it.
-- **Three new skills:** `/aiko:work-cycle` takes work from a goal to a release, `/aiko:git-flow`
-  keeps commits, branches and versions to one set of rules, and `/aiko:research` collects facts for
-  a decision so that each one can be checked.
+- **Two branches in one window.** The left column switches between Agents and Office, Ctrl+1 and
+  Ctrl+2. Agents lists your conversations by environment, each with one sign: `*` works, `?` asks
+  you, `~` is free, `/` stopped, `-` sleeps. The face on the Agents chip shows the most important
+  of them. The chip of an environment shows its limit from 50% and turns violet in steps at 75%
+  and 90%.
+- **The Office.** The decks of both environments are in one column. A deck is a product with
+  releases or an area with goals. A card moves along one row: Today, Tomorrow, This week, Later,
+  Done. A release moves along the months: this month, next month, later. A card or a release
+  opens in the panel on the right, and Enter opens a release in full.
+- **The Plan and the Dashboard.** The Plan shows the cards of the week by day; Tab switches it to
+  releases and goals by month. The Dashboard shows what you did in 7 or 90 days. Press V, and it
+  shows where the limit went in 7 or 30 days: by environment, deck, skill and subagent. Point at a
+  deck in the column, and its cards stay bright.
+- **Agents work in the same Office.** In every environment the agent gets the Office tools and a
+  skill on how to write goals, criteria and cards. It adds and edits cards, ticks what it checked
+  and writes one line about what changed for you. A change to a release, the archive and deleting
+  need your word, and only you ship a release. Ctrl+Enter on a card or a release starts a session
+  on it, in the folder of its deck.
+- **A question before a command that can't be undone.** `git push`, `git reset --hard`,
+  `git clean -f`, deleting a folder with everything in it and deleting outside the project stop
+  and wait for you, in any permission mode. A yellow strip over the input says what runs, where,
+  and what can't be undone. Y allows it once, Ctrl+Y for this session, N refuses.
+- **Shipping is a moment.** Hold Space on a release with every criterion ticked: the strip fills
+  green, and the release shows its cards, days and criteria. C copies a draft of the changelog
+  from the feed of the release.
+- **Your plan stays with you.** The Office of each environment is a file in its own folder. Aiko
+  copies it once a day and keeps 30 days of copies; restore any of them from the settings. On the
+  first run Aiko asks whether to keep your plan in the Office, and "Not now" writes nothing.
+- **A working agreement in every environment.** At the start of each session the agent reads how
+  you work together: which language goes where, plain text, no push or message to people without
+  your yes, the plan in the Office, the stages of the work. A project's own CLAUDE.md can add to
+  it. New skills: `/aiko:work-cycle`, `/aiko:git-flow` and `/aiko:research`.
 
 ### Changed
 
-- The agent sizes a release before work: one role that gets the change, a step from a day to a
-  week, and an estimate from your decisions and the waits on people, not from its own code. A new
-  guide walks a planning session, and the release check builds the image when dependencies change.
-- The `copy` skill aims at a text people understand on the first read. Before it writes, the agent
-  lists the words the reader never saw. It keeps who acts, what was before and why, and a reader
-  who was not in the work can check the text. Hiding that an AI helped is no longer the goal.
-- In an errand, an empty line inside a Slack quote now shows as a gap.
-- The `work-cycle` skill asks for the proof before the features: a bench or a measurement that a
-  decision names is built first, and review only checks a diff. When work goes in circles, a
-  loop retro finds why before the next round.
-- **One row of tabs in the title bar.** Your environments, each with its 5-hour percent and marks of
-  sessions that wait, then a line, then the sections of the Office. Hold the pointer on an
-  environment to see its limits. The tabs get shorter in a narrower window. Below 720 pixels the
-  session list leaves its column: click the chosen environment to open it.
-- A session closes from its row: a cross shows on hover, and a tick next to it confirms. Two
-  clicks, and a double click closes nothing.
-- The release line at the terminal counts the ticked criteria of the release, not the cards done.
-- Every icon of the window has a line of one screen pixel at 100, 125 and 150%, and tick boxes in
-  the settings are text: `[x]` and `[ ]`.
-- One hover in the whole window. Under the pointer, words and icons slowly get brighter. Rows and
-  buttons no longer get a grey ground: a grey ground now means only "chosen". The tabs in the title
-  bar react to the pointer too.
-- The chosen tab in the title bar now meets the line between environments and the Office, and the
-  card of limits stands right on the line under the bar. The card opens after the pointer rests on
-  a tab for a moment, so it no longer jumps out when the pointer only passes by.
-- **A quiet violet near the end of a limit.** From 90%, the name of the chosen environment, the
-  frame of the terminal and the words of the session list turn violet. Icons and states keep their
-  colours. The "limit N%" badge is gone from the frame and from the card of limits: the percent is
-  on the tab already.
-- Sleeping sessions are quiet in the list, so the ones at work stand out.
-- A session started on a release first looks at where the work stopped and offers two or three
-  ways to go on. You choose, then it takes a card.
-- After the conversation is compacted, the agent again sees the release, its open criteria and the
-  card it works on, and does not ask again where the work comes from. The card it works on is the
-  last one whose checklist it changed; a done card is not shown.
-- The ground of the chosen Office tab now reaches the line before it at every screen scale and
-  window zoom. At 150% a dark pixel stayed between them.
-- In plan mode the agent reads the Office without asking you each time: the tools that only read
-  it now say so to Claude Code. Tools that change the Office still ask while you plan.
-- The name of an environment tab grows brighter under the mouse again after you pick another tab.
-  Only its percent did.
-- The card of limits no longer jumps while a session works: it stays under the tab of its
-  environment when the title bar is drawn again. The list of sessions in a narrow window does the
-  same.
-- A second environment no longer reads the CLAUDE.md of the first one. Claude Code finds that file
-  in your home folder and used to load it into every session of the second environment, once more
-  next to its own instructions. Aiko now adds that one file to `claudeMdExcludes` of the second
-  environment, but only when it has a CLAUDE.md of its own.
-- The Office skill now says how to group work: one card for one topic, not one card for each small
-  task. What is not for now gets deleted, not parked, and "today we work on X" puts X in
-  today's focus.
-- `/aiko:docs-hygiene` now also says which fact goes to the Office or the team wiki, and in which
-  language each document is written.
-- The Office skill asks questions in rounds of three or four at most, with its recommended answer
-  first, so "yes" accepts it. Before `/clear` or when it leaves a card unfinished, it hands the work
-  over in a comment on the card. When a piece of work ends, it picks how to go on: in the same
-  session, after `/clear`, with a subagent, or with `/compact` as the last resort.
-- `/aiko:release-gate` checks the project's standards and the release goal apart, with evidence for
-  each criterion. It says whether a change can be undone and who is hit if it goes wrong. After GO
-  it names the next steps but does not take them.
-- Debugging in `/aiko:work-cycle` starts with a command that turns red on the bug: a failing test or
-  a one-line repro. The fix is done when the same command turns green.
+- **One line of keys.** Each screen has the keys of its actions in the line at the bottom, and a
+  click on a pair does the same as the key. Deleting a card, closing a session and stopping all
+  sessions ask with a red strip: hold Space for half a second, or press Esc to keep it.
+- The first run speaks the language of the window: steps with `[x]` and `[ ]`, answers as keys,
+  ↑↓ between steps. After Done the window opens on the Plan of the Office.
+- Every motion in the window takes one of three times, and the window draws nothing while nothing
+  changes.
+- The skills ask in rounds of three or four questions, with the recommended answer first. Before
+  the agent calls a card done, it runs a check and shows the output in the session.
 
 ### Removed
 
-- The arrow that opened the limits of all environments under the title bar: each tab shows its own
-  limits on hover now.
-- The button that hid the session list, and Ctrl+Shift+B.
+- The tabs of environments in the title bar: environments are chips at the bottom of the left
+  column now.
+- The Next button of the first run: each step answers with its keys.
 
 ### Fixed
 
-- A lit row in a list no longer runs under the scroll bar: the bar has its own room beside the rows.
-- A session that asks you a question with choices, or shows a plan to approve, now shows that it waits: in its row and on the tab of its environment.
+- A session that asks you a question with choices, or shows a plan to approve, now shows that it
+  waits: in its row and on the Agents chip.
+- A second environment no longer loads the CLAUDE.md of the first one a second time.
 
 ## [0.6.0] - 2026-11-19
 
