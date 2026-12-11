@@ -12,7 +12,7 @@ enum RingPaint {
     /// state, not zero per cent. onDark is false for the menu bar, which may be light.
     static func draw(
         centre: NSPoint, radius: CGFloat, thickness: CGFloat, percent: Int?, tone: LimitTone,
-        alpha: CGFloat = 1, onDark: Bool = true
+        alpha: CGFloat = 1, onDark: Bool = true, full: Int? = nil
     ) {
         guard let percent else {
             waiting(centre, radius, thickness, alpha)
@@ -20,7 +20,7 @@ enum RingPaint {
         }
 
         track(centre, radius, thickness, alpha)
-        arc(centre, radius, thickness, percent, tone, alpha, onDark)
+        arc(centre, radius, thickness, percent, RingArt.limitColour(for: tone, percent: full ?? percent, onDark: onDark), alpha)
     }
 
     static func track(_ centre: NSPoint, _ radius: CGFloat, _ thickness: CGFloat, _ alpha: CGFloat) {
@@ -41,8 +41,8 @@ enum RingPaint {
     }
 
     static func arc(
-        _ centre: NSPoint, _ radius: CGFloat, _ thickness: CGFloat, _ percent: Int, _ tone: LimitTone,
-        _ alpha: CGFloat, _ onDark: Bool
+        _ centre: NSPoint, _ radius: CGFloat, _ thickness: CGFloat, _ percent: Int, _ limit: Rgba,
+        _ alpha: CGFloat
     ) {
         let share = RingArt.arcShare(percent)
         if share <= 0 {
@@ -65,7 +65,7 @@ enum RingPaint {
 
         path.lineWidth = thickness
         path.lineCapStyle = .round
-        colour(percent >= TrayMood.asleepAt ? RingArt.critical : RingArt.limitColour(for: tone, onDark: onDark), alpha).setStroke()
+        colour(limit, alpha).setStroke()
         path.stroke()
     }
 

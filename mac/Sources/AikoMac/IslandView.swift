@@ -227,7 +227,8 @@ final class IslandView: NSView {
                     thickness: ring.thickness,
                     percent: percent,
                     tone: row?.tone ?? .unknown,
-                    alpha: alpha)
+                    alpha: alpha,
+                    full: row?.percent)
             }
 
             drawWords(spot, index, alpha)

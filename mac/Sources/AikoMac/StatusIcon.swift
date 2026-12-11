@@ -69,10 +69,11 @@ enum StatusIcon {
             percent: percent,
             tone: ring?.tone ?? .unknown,
             alpha: alpha,
-            onDark: false)
+            onDark: false,
+            full: ring?.percent)
 
         if ring != nil, let dot {
-            Theme.nsColour(RingArt.limitColour(for: dot.tone, onDark: false)).withAlphaComponent(alpha).setFill()
+            Theme.nsColour(RingArt.limitColour(for: dot.tone, percent: dot.percent, onDark: false)).withAlphaComponent(alpha).setFill()
             let dotRadius = RingArt.dotRadius * scale
             NSBezierPath(ovalIn: NSRect(
                 x: centre.x - dotRadius,
