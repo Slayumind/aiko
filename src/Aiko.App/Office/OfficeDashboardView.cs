@@ -54,6 +54,7 @@ sealed class OfficeDashboardView : OfficeView
         _root.Loaded += (_, _) => Scene.PreviewKeyDown += OnKey;
         _root.Unloaded += (_, _) => Scene.PreviewKeyDown -= OnKey;
         _pick = TryPick is { } door ? Door(door) : null;
+        _lit = TryLight is { } code ? new DeckId("", code) : null;
     }
 
     /// For a picture of the checks: the scale, how far back the window stands, and what is
@@ -65,6 +66,9 @@ sealed class OfficeDashboardView : OfficeView
     internal static string? TryPick { get; set; }
 
     internal static bool TrySpend { get; set; }
+
+    /// A deck in the light, as if the pointer stood on it in the column of decks.
+    internal static string? TryLight { get; set; }
 
     public override FrameworkElement Root => _root;
 
@@ -302,7 +306,15 @@ sealed class OfficeDashboardView : OfficeView
                 part.Deck is { } code ? Brush(code) : Tokens.Brush("Muted"),
                 StepBars.Levels - 1,
                 part.Weight,
-                Tip: _look.DeckName(part.Deck ?? "") + " · " + SpendBoard.Words(part.Weight, view))).Reverse()]);
+                Tip: _look.DeckName(part.Deck ?? "") + " · " + SpendBoard.Words(part.Weight, view),
+                Group: part.Deck)).Reverse()]);
+            // The column of decks lights the spend of a deck as it lights the done cards (D-595).
+            _bars.Add(bar);
+            if (_lit is not null)
+            {
+                bar.Spot(_lit.Code, animate: false);
+            }
+
             column.Children.Add(bar);
             var named = Days == 7 || last || day.Day.DayOfWeek == DayOfWeek.Monday;
             var label = PlanLook.Small(named ? (Days == 7 ? DashLook.Day(day.Day) : day.Day.Day.ToString(CultureInfo.CurrentCulture)) : " ", last ? "Muted" : "QuietText");
@@ -388,7 +400,8 @@ sealed class OfficeDashboardView : OfficeView
                 block.Width,
                 Dim: !DashSelection.Lit(_pick, column, block),
                 Tip: block.Items.Count == 1 ? items[block.Items[0]].Title : _look.DeckName(block.Group!),
-                Tag: block))
+                Tag: block,
+                Group: block.Group))
             .Reverse()
             .ToList();
         var bar = new FlatBar

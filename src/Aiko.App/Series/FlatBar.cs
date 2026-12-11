@@ -8,7 +8,8 @@ namespace Aiko.App;
 /// One division of a flat bar: its colour at full brightness (a deck colour), its step of
 /// brightness 0 to 4 (StepBars), how many divisions wide it is, and whether it is faded because
 /// something else is selected. Tip is shown under the mouse. Tag is the caller's own, for a click.
-sealed record FlatDivision(Brush Brush, int Level, double Width = 1, bool Dim = false, string? Tip = null, object? Tag = null);
+/// Group is the deck of the division: Spot lights the divisions of one group and veils the rest.
+sealed record FlatDivision(Brush Brush, int Level, double Width = 1, bool Dim = false, string? Tip = null, object? Tag = null, string? Group = null);
 
 /// A flat bar (D-550, D-551): divisions as plain fills with 2 px between them, no frame, no glow,
 /// no corners. A division is never filled in part: its brightness steps 30, 47, 65, 82 and 100 % of
@@ -90,7 +91,7 @@ sealed class FlatBar : PixelElement
     public static IReadOnlyList<FlatDivision> From(IReadOnlyList<BarBlock> blocks, Func<string, Brush> groupOf, Func<BarBlock, bool>? lit = null) =>
         [.. blocks.Select(block => block.Free
             ? Free(block.Width)
-            : new FlatDivision(groupOf(block.Group!), block.Level, block.Width, Dim: lit is not null && !lit(block), Tag: block))];
+            : new FlatDivision(groupOf(block.Group!), block.Level, block.Width, Dim: lit is not null && !lit(block), Tag: block, Group: block.Group))];
 
     /// The colour of a division at its step of brightness: its own colour over the ground, mixed in
     /// OKLab as the mockups mix it.
@@ -154,7 +155,7 @@ sealed class FlatBar : PixelElement
                 FillOnPixels(drawingContext, Spotlight.ShadeBrush, snapped);
             }
 
-            if (_spot is not null && (division.Tag as BarBlock)?.Group != _spot)
+            if (_spot is not null && division.Group != _spot)
             {
                 FillOnPixels(drawingContext, _veil, snapped);
             }
