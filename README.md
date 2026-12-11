@@ -51,10 +51,10 @@ sample answer for each level. She stays quiet where it matters: code, commits, f
 error explanations, security warnings, dangerous actions and bad news are written in a plain neutral
 voice. The switch works in new sessions; open sessions finish the way they started.
 
-With the personality comes a working agreement. At the start of each session the agent reads how
-you work together: which language goes where, plain text, nothing pushed, released or sent to people
-without your yes, the plan in the Office, the stages of the work. A project's own CLAUDE.md can add
-to it or make it stricter.
+Every environment also gets a working agreement, with the personality or without it. At the start of
+each session the agent reads how you work together: which language goes where, plain text, nothing
+pushed, released or sent to people without your yes, the plan in the Office, the stages of the work.
+A project's own CLAUDE.md can add to it or make it stricter.
 
 With the personality also come nineteen skills, with one switch for all of them. They live in one
 plugin called `aiko`, so you call a skill by its full name. The agent sees all of them and starts the
@@ -106,6 +106,38 @@ The skills also work without Aiko:
 /plugin marketplace add Slayumind/aiko
 /plugin install aiko@slayumind-aiko
 ```
+
+## The Office
+
+The Office is one plan for you and your agents. The window has two branches in its left column:
+Agents, your conversations by environment, and Office, Ctrl+1 and Ctrl+2. The Office is in the window
+on Windows now; the Mac gets it in a later version.
+
+- **Decks.** A deck is a product with releases or an area with goals, such as family paperwork. The
+  decks of both environments are in one column.
+- **Cards and releases.** A card moves along one row: Today, Tomorrow, This week, Later, Done. A
+  release has a goal and acceptance criteria and moves along the months: this month, next month,
+  later. A card can't be done while its checklist has open items, and a release can't ship while a
+  criterion has no tick.
+- **The Plan and the Dashboard.** The Plan shows the cards of the week by day, or the releases by
+  month. The Dashboard shows what was done in 7 or 90 days, and where the limit went in 7 or 30
+  days, from the logs of Claude Code that are already on your computer.
+- **Agents in the Office.** In every environment the agent gets the Office tools. It adds and edits
+  cards and ticks what it checked. A change to a release, the archive and deleting need your word,
+  and only you ship a release.
+
+On the first run Aiko asks whether to keep your plan in the Office. "Not now" writes nothing, and
+you can turn the Office on later on the page of an environment. The Office of each environment is a
+file in `~/Aiko/office-<environment>`. Aiko copies it once a day and keeps 30 days of copies.
+
+## A question before a command that can't be undone
+
+On Windows there is no sandbox around Claude Code, so Aiko stops a few commands and asks you first, in
+any permission mode: `git push`, `git reset --hard`, `git clean -f`, deleting a folder with
+everything in it, and deleting anything outside the project. The Mac gets this in a later version. In the Aiko window a yellow strip over
+the input says what runs, where, and what can't be undone. Y allows it once, Ctrl+Y allows this kind
+of command until the session ends, N refuses and tells the agent why. Without an answer in 30
+minutes the command does not run. In a session outside the Aiko window Claude Code asks you itself.
 
 ## How Aiko gets the numbers
 
