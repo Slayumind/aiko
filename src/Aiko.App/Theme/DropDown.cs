@@ -13,6 +13,10 @@ namespace Aiko.App;
 /// This one is a button that opens a small list below itself. It works from the keyboard: Enter,
 /// Space, Down or F4 open it, the arrows move, Enter picks, Escape closes. A click anywhere else
 /// closes it too.
+///
+/// The open list hangs on its field: they share one line, and no room is left between them. What
+/// the list covers goes under the veil, for words that stick out from under its edge at full
+/// strength read as if they lay on top (D-622).
 sealed class DropDown : UserControl
 {
     private readonly PixelBorder _button = new();
@@ -23,7 +27,12 @@ sealed class DropDown : UserControl
     /// PageUp and PageDown move this many rows (Cherry Studio, research of 2026-10-26).
     private const int PageRows = 7;
 
-    private readonly FloatingPanel _listFrame = new();
+    /// The room under the list for its shadow.
+    private const double ShadowRoom = 12;
+
+    private readonly FloatingPanel _listFrame = new() { BorderBrush = Tokens.Brush("Muted") };
+    private readonly FrameworkElement _light = Hover.Light();
+    private VeilUnder? _veil;
     private IReadOnlyList<string> _items = [];
     private IReadOnlyList<string> _short = [];
     private IReadOnlyDictionary<int, string> _headers = new Dictionary<int, string>();
@@ -89,6 +98,12 @@ sealed class DropDown : UserControl
 
     public bool IsOpen => _popup.IsOpen;
 
+    /// The list with its line, for the check of how it hangs on the field.
+    internal FrameworkElement List => _listFrame;
+
+    /// Whether what lies under the list is veiled now.
+    internal bool Veils => _veil is not null;
+
     private void Build()
     {
         var chevron = Marks.Chevron();
@@ -117,11 +132,11 @@ sealed class DropDown : UserControl
         _button.BorderThickness = new Thickness(1);
         _button.Cursor = Cursors.Hand;
         _button.Child = face;
-        // Under the mouse the chevron and the line of the field grow brighter (D-540).
-        var light = Hover.Light();
-        Hover.Brighten(_button, light);
-        _button.MouseEnter += (_, _) => Hover.Fade(light, on: true);
-        _button.MouseLeave += (_, _) => Hover.Fade(light, on: false);
+        // Under the mouse the chevron and the line of the field grow brighter (D-540), and they stay
+        // so while the list is open: the two have one line.
+        Hover.Brighten(_button, _light);
+        _button.MouseEnter += (_, _) => Hover.Fade(_light, on: true);
+        _button.MouseLeave += (_, _) => Hover.Fade(_light, on: IsOpen);
         // The list opens on the press, not the release, as native menus and Radix do: a press,
         // a slide to an item and a release picks it.
         _button.MouseLeftButtonDown += (_, e) =>
@@ -135,9 +150,8 @@ sealed class DropDown : UserControl
         // click outside would close at once (check of 2026-10-26). Open keeps the list until that
         // release; the list itself is another window, so a release on it is caught here.
         _listFrame.PreviewMouseLeftButtonUp += (_, _) => _popup.StaysOpen = false;
-        Motion.SetPress(_button, true);
 
-        _listFrame.Margin = new Thickness(0, 4, 0, 12);
+        _listFrame.Margin = new Thickness(0, 0, 0, ShadowRoom);
         _listFrame.Child = _list;
 
         // A press on the list bubbles to the page through the drop-down. A scroll viewer there,
@@ -152,10 +166,7 @@ sealed class DropDown : UserControl
         // land beside the button; a left edge of 0 lands on it whatever the units of the screen.
         _popup.Placement = PlacementMode.Custom;
         _popup.CustomPopupPlacementCallback = (popup, target, _) =>
-        [
-            new CustomPopupPlacement(new Point(0, target.Height), PopupPrimaryAxis.Horizontal),
-            new CustomPopupPlacement(new Point(0, -popup.Height), PopupPrimaryAxis.Horizontal),
-        ];
+            Places(popup, target, target.Height / _button.ActualHeight);
 
         // The list grows after it opened, when its rows are laid out. A nudge makes the popup
         // place itself again for the final size.
@@ -170,7 +181,13 @@ sealed class DropDown : UserControl
         _popup.AllowsTransparency = true;
         _popup.StaysOpen = false;
         _popup.Child = _listFrame;
-        _popup.Closed += (_, _) => _chevronTurn.BeginAnimation(RotateTransform.AngleProperty, Motion.To(0, Motion.Screen, Motion.Standard));
+        _popup.Closed += (_, _) =>
+        {
+            _chevronTurn.BeginAnimation(RotateTransform.AngleProperty, Motion.To(0, Motion.Screen, Motion.Standard));
+            Hover.Fade(_light, on: _button.IsMouseOver);
+            _veil?.Lift();
+            _veil = null;
+        };
 
         var root = new Grid();
         root.Children.Add(_button);
@@ -178,6 +195,18 @@ sealed class DropDown : UserControl
         Content = root;
 
         Refresh();
+    }
+
+    /// Under the field, or over it when there is no room below; one line of the screen is shared.
+    /// The sizes come in pixels of the screen, unit of them to one of ours.
+    private static CustomPopupPlacement[] Places(Size list, Size field, double unit)
+    {
+        var line = Math.Max(1, Math.Round(unit));
+        return
+        [
+            new CustomPopupPlacement(new Point(0, field.Height - line), PopupPrimaryAxis.Horizontal),
+            new CustomPopupPlacement(new Point(0, line + (ShadowRoom * unit) - list.Height), PopupPrimaryAxis.Horizontal),
+        ];
     }
 
     private void Toggle()
@@ -217,7 +246,10 @@ sealed class DropDown : UserControl
         }
 
         PopupZoom.Fit(_popup);
-        Motion.OpenPopup(_popup, _listFrame, above: false);
+        Hover.Fade(_light, on: true);
+        Motion.FadeIn(_listFrame);
+        _popup.IsOpen = true;
+        _veil = VeilUnder.Lay(_button, above: _listFrame.PointToScreen(default).Y < _button.PointToScreen(default).Y);
         _chevronTurn.BeginAnimation(RotateTransform.AngleProperty, Motion.To(180, Motion.Screen, Motion.Standard));
     }
 

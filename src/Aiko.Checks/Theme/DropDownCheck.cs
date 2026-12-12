@@ -29,7 +29,7 @@ static class DropDownCheck
             Background = Tokens.Brush("Background"),
             // Inside a scroll viewer, as on every settings page: it takes focus on a mouse press,
             // and a press on the list used to reach it and close the list before the click landed.
-            Content = new ScrollViewer { Content = new StackPanel { Margin = new Thickness(20), Children = { dropDown } } },
+            Content = new ScrollViewer { Content = new StackPanel { Margin = new Thickness(20), Children = { dropDown, new System.Windows.Controls.TextBlock { Text = "Under the list\nEnter create\nEsc cancel", Margin = new Thickness(0, 12, 0, 0), FontFamily = Tokens.Mono, Foreground = Tokens.Brush("Ink"), LineHeight = 20 } } } },
         };
 
         var picked = -1;
@@ -43,14 +43,18 @@ static class DropDownCheck
             await Delay(500);
 
             var open = dropDown.IsOpen;
+            var veiled = dropDown.Veils;
 
-            // The second item: under the button, past the list's margin, border, padding and first row.
-            var second = dropDown.PointToScreen(new Point(100, 30 + 4 + 1 + 4 + 28 + 14));
+            // The list hangs on the field: they share one line of the screen.
+            var overlap = dropDown.PointToScreen(new Point(0, 30)).Y - dropDown.List.PointToScreen(default).Y;
+            var hangs = overlap is >= 0.5 and <= 4;
+
+            var second = dropDown.List.PointToScreen(new Point(100, dropDown.List.ActualHeight * 0.75));
             Click(second);
             await Delay(500);
 
-            Log.Write($"--try-dropdown: opened={open}, picked={picked}, selected={dropDown.SelectedIndex}, closed={!dropDown.IsOpen}");
-            result = open && picked == 1 && dropDown.SelectedIndex == 1 && !dropDown.IsOpen ? 0 : 1;
+            Log.Write($"--try-dropdown: opened={open}, picked={picked}, selected={dropDown.SelectedIndex}, closed={!dropDown.IsOpen}, overlap={overlap}, veiled={veiled}, lifted={!dropDown.Veils}");
+            result = open && picked == 1 && dropDown.SelectedIndex == 1 && !dropDown.IsOpen && hangs && veiled && !dropDown.Veils ? 0 : 1;
             application.Shutdown();
         };
 
