@@ -14,7 +14,7 @@ public class EnvironmentEditsTests
     private static EnvironmentSettings TwoEnvironments() =>
         new EnvironmentSettings([
             Env("Aiko", ".claude", @"C:\Users\someone\Desktop\personal projects") with { CustomCommand = "aiko" },
-            Env("Work", ".claude-work", @"C:\Users\someone\Desktop\kodland"),
+            Env("Work", ".claude-work", @"C:\Users\someone\Desktop\kodiaks"),
         ])
         { RingEnvironment = "Aiko", DefaultEnvironment = "Work" };
 
@@ -23,12 +23,12 @@ public class EnvironmentEditsTests
     [Fact]
     public void A_rename_keeps_an_installed_command_and_suggests_the_new_one()
     {
-        var renamed = EnvironmentEdits.Rename(TwoEnvironments(), "Work", "Work · Kodland", commandsInstalled: true);
+        var renamed = EnvironmentEdits.Rename(TwoEnvironments(), "Work", "Work · Kodiaks", commandsInstalled: true);
         var work = renamed.Settings.Environments[1];
 
-        Assert.Equal("Work · Kodland", work.Name);
+        Assert.Equal("Work · Kodiaks", work.Name);
         Assert.Equal("aiko-work", work.Command);
-        Assert.Equal("aiko-work-kodland", renamed.SuggestedCommand);
+        Assert.Equal("aiko-work-kodiaks", renamed.SuggestedCommand);
     }
 
     [Fact]
@@ -66,7 +66,7 @@ public class EnvironmentEditsTests
     [InlineData("   ", NameProblem.Empty)]
     [InlineData("aiko", NameProblem.Taken)]
     [InlineData("Work", NameProblem.None)]
-    [InlineData("Kodland", NameProblem.None)]
+    [InlineData("Kodiaks", NameProblem.None)]
     public void Names_are_checked(string wanted, NameProblem problem)
     {
         Assert.Equal(problem, EnvironmentEdits.CheckName(TwoEnvironments(), "Work", wanted));
@@ -84,10 +84,10 @@ public class EnvironmentEditsTests
     [Fact]
     public void Taking_the_suggestion_sets_the_command_to_the_name_again()
     {
-        var renamed = EnvironmentEdits.Rename(TwoEnvironments(), "Work", "Kodland", true);
-        var settings = EnvironmentEdits.SetCommand(renamed.Settings, "Kodland", renamed.SuggestedCommand!);
+        var renamed = EnvironmentEdits.Rename(TwoEnvironments(), "Work", "Kodiaks", true);
+        var settings = EnvironmentEdits.SetCommand(renamed.Settings, "Kodiaks", renamed.SuggestedCommand!);
 
-        Assert.Equal("aiko-kodland", settings.Environments[1].Command);
+        Assert.Equal("aiko-kodiaks", settings.Environments[1].Command);
         Assert.Null(settings.Environments[1].CustomCommand);
     }
 
@@ -104,9 +104,9 @@ public class EnvironmentEditsTests
     [Fact]
     public void The_checklist_starts_from_the_command_in_use_once_commands_are_installed()
     {
-        var work = new AikoEnvironment("Work · Kodland", [@"C:\x"]);
+        var work = new AikoEnvironment("Work · Kodiaks", [@"C:\x"]);
 
-        Assert.Equal("aiko-work-kodland", EnvironmentEdits.StartingCommand(work, commandsInstalled: true));
+        Assert.Equal("aiko-work-kodiaks", EnvironmentEdits.StartingCommand(work, commandsInstalled: true));
         Assert.Null(EnvironmentEdits.StartingCommand(work, commandsInstalled: false));
         Assert.Equal("cc", EnvironmentEdits.StartingCommand(work with { CustomCommand = "cc" }, commandsInstalled: false));
         Assert.Null(EnvironmentEdits.StartingCommand(null, commandsInstalled: true));
@@ -121,7 +121,7 @@ public class EnvironmentEditsTests
 
         Assert.Equal(
             [
-                new Binding(@"C:\Users\someone\Desktop\kodland", "Work"),
+                new Binding(@"C:\Users\someone\Desktop\kodiaks", "Work"),
                 new Binding(@"C:\Users\someone\Desktop\personal projects", "Aiko"),
             ],
             bindings);
@@ -131,11 +131,11 @@ public class EnvironmentEditsTests
     public void Binding_a_folder_to_the_other_environment_moves_it()
     {
         // The live bug: the environment picked for a folder never reached the folder.
-        var settings = EnvironmentEdits.Bind(TwoEnvironments(), @"c:\users\someone\desktop\KODLAND\", "Aiko");
+        var settings = EnvironmentEdits.Bind(TwoEnvironments(), @"c:\users\someone\desktop\KODIAKS\", "Aiko");
 
         Assert.Empty(settings.Environments[1].ProjectFolders);
         Assert.Equal(2, settings.Environments[0].ProjectFolders.Count);
-        Assert.Single(EnvironmentEdits.Bindings(settings), b => b.Environment == "Aiko" && b.Folder.EndsWith(@"KODLAND\"));
+        Assert.Single(EnvironmentEdits.Bindings(settings), b => b.Environment == "Aiko" && b.Folder.EndsWith(@"KODIAKS\"));
     }
 
     [Fact]
@@ -149,7 +149,7 @@ public class EnvironmentEditsTests
     [Fact]
     public void Unbinding_takes_the_folder_away()
     {
-        var settings = EnvironmentEdits.Unbind(TwoEnvironments(), @"C:\Users\someone\Desktop\kodland");
+        var settings = EnvironmentEdits.Unbind(TwoEnvironments(), @"C:\Users\someone\Desktop\kodiaks");
 
         Assert.Single(EnvironmentEdits.Bindings(settings));
     }
@@ -187,7 +187,7 @@ public class EnvironmentEditsTests
     public void The_persona_is_switched_in_one_environment_and_kept_through_other_edits()
     {
         var settings = EnvironmentEdits.SetPersona(TwoEnvironments(), "Work", true);
-        var renamed = EnvironmentEdits.Rename(settings, "Work", "Kodland", commandsInstalled: false).Settings;
+        var renamed = EnvironmentEdits.Rename(settings, "Work", "Kodiaks", commandsInstalled: false).Settings;
 
         Assert.True(settings.Environments[1].Persona);
         Assert.False(settings.Environments[0].Persona);

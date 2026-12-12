@@ -37,7 +37,7 @@ struct UpdateInfoTests {
 
     @Test
     func withoutALatestVersionAikoSaysItDoesNotKnow() {
-        // The lesson from Sparks: the site leaves the field out when it cannot tell, and a client
+        // The lesson from an earlier product: the site leaves the field out when it cannot tell, and a client
         // that invents a fallback would declare every copy up to date.
         let info = UpdateInfo.fromJson(#"{ "downloadUrl": "https://example.org" }"#)
 

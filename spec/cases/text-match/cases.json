@@ -16,7 +16,7 @@
       { "id": "s1", "environment": "Aiko", "folder": "C:\\work\\site", "name": "site 1", "started": true, "closed": true, "lastUsed": 500 },
       { "id": "a2", "environment": "Aiko", "folder": "C:\\work\\aiko\\", "name": "aiko 2", "started": true, "closed": false, "lastUsed": 100 },
       { "id": "g1", "environment": "Aiko", "folder": "C:\\games\\crawler", "name": "crawler 1", "started": true, "closed": false, "lastUsed": 200 },
-      { "id": "w1", "environment": "Work", "folder": "C:\\kodland\\sparks", "name": "sparks 1", "started": true, "closed": false, "lastUsed": 900 }
+      { "id": "w1", "environment": "Work", "folder": "C:\\kodiaks\\clocks", "name": "clocks 1", "started": true, "closed": false, "lastUsed": 900 }
     ]
   },
   "folders": [
@@ -57,10 +57,10 @@
     {
       "name": "another environment has its own folders",
       "environment": "Work",
-      "query": "spark",
+      "query": "clock",
       "others": [],
       "hits": [
-        ["C:\\kodland\\sparks", [["spark", true], ["s", false]], "kodland"]
+        ["C:\\kodiaks\\clocks", [["clock", true], ["s", false]], "kodiaks"]
       ]
     },
     {

@@ -102,7 +102,7 @@ public static class VoiceHint
     /// answer with its prompt: on 2026-10-15 OpenAI wrote the whole hint for an English sentence.
     /// A sentence of three or more parts, every one an item of the hint, is that. So is one of four
     /// or more items and one other part: on 2026-10-23 OpenAI gave the hint back in the middle of
-    /// speech five times, with the folder kodland spelled кодland.
+    /// speech five times, with the folder kodiaks spelled кодiaks.
     public static bool IsEcho(string phrase, string hint)
     {
         var items = Parts(hint).ToHashSet();

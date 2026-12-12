@@ -23,7 +23,7 @@
       {
         "id": "w1",
         "environment": "Work",
-        "folder": "/work/sparks",
+        "folder": "/work/clocks",
         "name": "карточки меню значка",
         "started": true,
         "closed": false,
@@ -41,7 +41,7 @@
       {
         "id": "c2",
         "environment": "Work",
-        "folder": "/work/sparks",
+        "folder": "/work/clocks",
         "name": "ёлка",
         "started": true,
         "closed": true,
@@ -90,7 +90,7 @@
     {
       "id": "c2",
       "environment": "Work",
-      "folder": "/work/sparks",
+      "folder": "/work/clocks",
       "name": "ёлка",
       "firstMessage": "Нарисуй ЕЛКУ",
       "lastUsed": 50,
@@ -117,7 +117,7 @@
     {
       "id": "o2",
       "environment": "Work",
-      "folder": "/work/sparks",
+      "folder": "/work/clocks",
       "name": "Голос на маке",
       "firstMessage": "Замерь Whisper на маке",
       "lastUsed": 30,
@@ -138,7 +138,7 @@
         {
           "id": "w1",
           "environment": "Work",
-          "folder": "sparks",
+          "folder": "clocks",
           "name": "карточки меню значка"
         },
         {
@@ -170,7 +170,7 @@
         {
           "id": "c2",
           "environment": "Work",
-          "folder": "sparks",
+          "folder": "clocks",
           "name": "ёлка"
         }
       ],
@@ -185,7 +185,7 @@
         {
           "id": "o2",
           "environment": "Work",
-          "folder": "sparks",
+          "folder": "clocks",
           "name": "Голос на маке",
           "source": "vsCode"
         }
@@ -204,7 +204,7 @@
         {
           "id": "w1",
           "environment": "Work",
-          "folder": "sparks",
+          "folder": "clocks",
           "name": "карточки [меню] значка"
         }
       ],
@@ -249,7 +249,7 @@
         {
           "id": "c2",
           "environment": "Work",
-          "folder": "sparks",
+          "folder": "clocks",
           "name": "[ёлк]а"
         }
       ],
@@ -307,7 +307,7 @@
         {
           "id": "o2",
           "environment": "Work",
-          "folder": "sparks",
+          "folder": "clocks",
           "name": "Голос на маке",
           "snippet": "Замерь [Whisper] на маке",
           "source": "vsCode"

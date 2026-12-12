@@ -5,7 +5,7 @@ public class EnvironmentInitialTests
 {
     [Theory]
     [InlineData("Aiko", "A")]
-    [InlineData("work · Kodland", "W")]
+    [InlineData("work · Kodiaks", "W")]
     [InlineData("  личное", "Л")]
     [InlineData("2nd", "2")]
     [InlineData("· ·", "")]

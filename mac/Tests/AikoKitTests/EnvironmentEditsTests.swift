@@ -16,7 +16,7 @@ struct EnvironmentEditsTests {
         aiko.customCommand = "aiko"
 
         return EnvironmentSettings(
-            [aiko, Self.env("Work", ".claude-work", #"C:\Users\someone\Desktop\kodland"#)],
+            [aiko, Self.env("Work", ".claude-work", #"C:\Users\someone\Desktop\kodiaks"#)],
             ringEnvironment: "Aiko",
             defaultEnvironment: "Work")
     }
@@ -26,12 +26,12 @@ struct EnvironmentEditsTests {
     @Test
     func aRenameKeepsAnInstalledCommandAndSuggestsTheNewOne() {
         let renamed = EnvironmentEdits.rename(
-            twoEnvironments(), "Work", "Work · Kodland", commandsInstalled: true)
+            twoEnvironments(), "Work", "Work · Kodiaks", commandsInstalled: true)
         let work = renamed.settings.environments[1]
 
-        #expect(work.name == "Work · Kodland")
+        #expect(work.name == "Work · Kodiaks")
         #expect(work.command == "aiko-work")
-        #expect(renamed.suggestedCommand == "aiko-work-kodland")
+        #expect(renamed.suggestedCommand == "aiko-work-kodiaks")
     }
 
     @Test
@@ -66,7 +66,7 @@ struct EnvironmentEditsTests {
         ("   ", NameProblem.empty),
         ("aiko", NameProblem.taken),
         ("Work", NameProblem.none),
-        ("Kodland", NameProblem.none),
+        ("Kodiaks", NameProblem.none),
     ] as [(String, NameProblem)])
     func namesAreChecked(wanted: String, problem: NameProblem) {
         #expect(EnvironmentEdits.checkName(twoEnvironments(), "Work", wanted) == problem)
@@ -84,10 +84,10 @@ struct EnvironmentEditsTests {
 
     @Test
     func takingTheSuggestionSetsTheCommandToTheNameAgain() {
-        let renamed = EnvironmentEdits.rename(twoEnvironments(), "Work", "Kodland", commandsInstalled: true)
-        let settings = EnvironmentEdits.setCommand(renamed.settings, "Kodland", renamed.suggestedCommand!)
+        let renamed = EnvironmentEdits.rename(twoEnvironments(), "Work", "Kodiaks", commandsInstalled: true)
+        let settings = EnvironmentEdits.setCommand(renamed.settings, "Kodiaks", renamed.suggestedCommand!)
 
-        #expect(settings.environments[1].command == "aiko-kodland")
+        #expect(settings.environments[1].command == "aiko-kodiaks")
         #expect(settings.environments[1].customCommand == nil)
     }
 
@@ -102,9 +102,9 @@ struct EnvironmentEditsTests {
 
     @Test
     func theChecklistStartsFromTheCommandInUseOnceCommandsAreInstalled() {
-        var work = AikoEnvironment("Work · Kodland", [#"C:\x"#])
+        var work = AikoEnvironment("Work · Kodiaks", [#"C:\x"#])
 
-        #expect(EnvironmentEdits.startingCommand(work, commandsInstalled: true) == "aiko-work-kodland")
+        #expect(EnvironmentEdits.startingCommand(work, commandsInstalled: true) == "aiko-work-kodiaks")
         #expect(EnvironmentEdits.startingCommand(work, commandsInstalled: false) == nil)
 
         work.customCommand = "cc"
@@ -118,7 +118,7 @@ struct EnvironmentEditsTests {
     func bindingsAreOneListSortedByFolder() {
         #expect(
             EnvironmentEdits.bindings(twoEnvironments()) == [
-                FolderBinding(#"C:\Users\someone\Desktop\kodland"#, "Work"),
+                FolderBinding(#"C:\Users\someone\Desktop\kodiaks"#, "Work"),
                 FolderBinding(#"C:\Users\someone\Desktop\personal projects"#, "Aiko"),
             ])
     }
@@ -127,13 +127,13 @@ struct EnvironmentEditsTests {
     func bindingAFolderToTheOtherEnvironmentMovesIt() {
         // The live bug: the environment picked for a folder never reached the folder.
         let settings = EnvironmentEdits.bind(
-            twoEnvironments(), #"c:\users\someone\desktop\KODLAND\"#, "Aiko")
+            twoEnvironments(), #"c:\users\someone\desktop\KODIAKS\"#, "Aiko")
 
         #expect(settings.environments[1].projectFolders.isEmpty)
         #expect(settings.environments[0].projectFolders.count == 2)
         #expect(
             EnvironmentEdits.bindings(settings)
-                .filter { $0.environment == "Aiko" && $0.folder.hasSuffix(#"KODLAND\"#) }.count == 1)
+                .filter { $0.environment == "Aiko" && $0.folder.hasSuffix(#"KODIAKS\"#) }.count == 1)
     }
 
     @Test
@@ -145,7 +145,7 @@ struct EnvironmentEditsTests {
 
     @Test
     func unbindingTakesTheFolderAway() {
-        let settings = EnvironmentEdits.unbind(twoEnvironments(), #"C:\Users\someone\Desktop\kodland"#)
+        let settings = EnvironmentEdits.unbind(twoEnvironments(), #"C:\Users\someone\Desktop\kodiaks"#)
 
         #expect(EnvironmentEdits.bindings(settings).count == 1)
     }
@@ -181,7 +181,7 @@ struct EnvironmentEditsTests {
     @Test
     func thePersonaIsSwitchedInOneEnvironmentAndKeptThroughOtherEdits() {
         let settings = EnvironmentEdits.setPersona(twoEnvironments(), "Work", true)
-        let renamed = EnvironmentEdits.rename(settings, "Work", "Kodland", commandsInstalled: false).settings
+        let renamed = EnvironmentEdits.rename(settings, "Work", "Kodiaks", commandsInstalled: false).settings
 
         #expect(settings.environments[1].persona)
         #expect(!settings.environments[0].persona)

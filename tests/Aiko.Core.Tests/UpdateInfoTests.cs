@@ -43,7 +43,7 @@ public class UpdateInfoTests
     [Fact]
     public void Without_a_latest_version_Aiko_says_it_does_not_know()
     {
-        // The lesson from Sparks: the site leaves the field out when it cannot tell, and a client
+        // The lesson from an earlier product: the site leaves the field out when it cannot tell, and a client
         // that invents a fallback would declare every copy up to date.
         var info = UpdateInfo.FromJson("""{ "downloadUrl": "https://example.org" }""");
 

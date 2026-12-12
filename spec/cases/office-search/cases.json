@@ -84,14 +84,14 @@
       "rows": {}
     },
     {
-      "query": "platform",
+      "query": "projects",
       "groups": [
         ["Cards", ["Cards:Aiko:2", "Cards:Aiko:3", "Cards:Aiko:1"], 3]
       ],
       "rows": {}
     },
     {
-      "query": "market",
+      "query": "planner",
       "groups": [
         ["Archive", ["Archive:Work:390", "Archive:Work:394"], 2]
       ],

@@ -8,7 +8,7 @@
     { "name": "Основная", "command": "aiko-osnovnaya" },
     { "name": "Личная щука", "command": "aiko-lichnaya-shchuka" },
     { "name": "Side project!", "command": "aiko-side-project" },
-    { "name": "Work · Kodland", "command": "aiko-work-kodland" },
+    { "name": "Work · Kodiaks", "command": "aiko-work-kodiaks" },
     { "name": "  ", "command": "aiko-env" },
     { "name": "✨", "command": "aiko-env" }
   ],
