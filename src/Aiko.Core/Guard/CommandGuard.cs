@@ -159,7 +159,8 @@ public static class CommandGuard
             }
 
             words.RemoveAt(0);
-            while (words.Count > 0 && (words[0].StartsWith('-') || char.IsAsciiDigit(words[0][0])))
+            // An empty word is the title of start: start "" program.
+            while (words.Count > 0 && (words[0].Length == 0 || words[0].StartsWith('-') || char.IsAsciiDigit(words[0][0])))
             {
                 var option = words[0];
                 words.RemoveAt(0);
