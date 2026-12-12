@@ -22,11 +22,11 @@ sealed record KeyAction(KeyPair Pair, Action Run, Action? Release = null);
 ///     DockPanel.SetDock(keys, Dock.Bottom);
 sealed class KeysLine : DockPanel
 {
-    public const double BarHeight = 28;
+    public static readonly double BarHeight = Tokens.Get<double>("KeysBar");
 
     /// The room between two pairs, and between a key and its verb.
-    public const double PairGap = 16;
-    public const double KeyGap = 6;
+    public static readonly double PairGap = Tokens.Get<double>("KeysPairGap");
+    public static readonly double KeyGap = Tokens.Get<double>("KeysKeyGap");
 
     /// The verb of a pair that is not open yet.
     public static double ClosedOpacity => Tokens.Get<double>("OffOpacity");

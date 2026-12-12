@@ -21,58 +21,16 @@
   <SolidColorBrush x:Key="Caution" Color="{StaticResource CautionColor}" />
   <Color x:Key="DestructiveColor">#FFFF6467</Color>
   <SolidColorBrush x:Key="Destructive" Color="{StaticResource DestructiveColor}" />
-
-  <!-- Limits speak as Claude Code does (D-613): white below 75 %, yellow from 75 %, orange (Caution) from 90 %, red (Destructive) at 100 %. The percent on the chip of an environment and the title of the session take the full colour. -->
-  <Color x:Key="LimitNearColor">#FFFDE047</Color>
-  <SolidColorBrush x:Key="LimitNear" Color="{StaticResource LimitNearColor}" />
-
-  <!-- The quiet colours of the steps (D-537, D-613): the names of the folders in the list; under the mouse each climbs to its full colour (Hover.Step). -->
-  <Color x:Key="LimitNearMutedColor">#FFBFB37A</Color>
-  <Color x:Key="LimitCloseMutedColor">#FFC98F45</Color>
-  <Color x:Key="LimitEndMutedColor">#FFC98A8B</Color>
-
-  <!-- The frame of the terminal steps with the limit (D-608, D-613): yellow from 75 %, orange from 90 %, red at 100 %. -->
-  <Color x:Key="LimitLineNearColor">#8CFDE047</Color>
-  <Color x:Key="LimitLineCloseColor">#BFFE9A00</Color>
-  <Color x:Key="LimitLineEndColor">#BFFF6467</Color>
   <Color x:Key="QuietTextColor">#FF7A7A7A</Color>
   <SolidColorBrush x:Key="QuietText" Color="{StaticResource QuietTextColor}" />
   <Color x:Key="BarTrackColor">#FF4D4D4D</Color>
   <SolidColorBrush x:Key="BarTrack" Color="{StaticResource BarTrackColor}" />
 
-  <!-- The deck colours of the Office (D-476): the deck colours of the site without the three status colours, and three new ones (olive, steel, indigo). The last two deck colours, muted and foreground, are the tokens Muted and Ink. They only tell decks apart; a status never takes one of them. -->
-  <Color x:Key="DeckCoralColor">#FFFF8270</Color>
-  <SolidColorBrush x:Key="DeckCoral" Color="{StaticResource DeckCoralColor}" />
-  <Color x:Key="DeckOliveColor">#FFAFB15B</Color>
-  <SolidColorBrush x:Key="DeckOlive" Color="{StaticResource DeckOliveColor}" />
-  <Color x:Key="DeckLimeColor">#FFAFE773</Color>
-  <SolidColorBrush x:Key="DeckLime" Color="{StaticResource DeckLimeColor}" />
-  <Color x:Key="DeckTealColor">#FF24DCC3</Color>
-  <SolidColorBrush x:Key="DeckTeal" Color="{StaticResource DeckTealColor}" />
-  <Color x:Key="DeckCyanColor">#FF00D3F2</Color>
-  <SolidColorBrush x:Key="DeckCyan" Color="{StaticResource DeckCyanColor}" />
-  <Color x:Key="DeckSkyColor">#FF11A9F6</Color>
-  <SolidColorBrush x:Key="DeckSky" Color="{StaticResource DeckSkyColor}" />
-  <Color x:Key="DeckSteelColor">#FF89B1CD</Color>
-  <SolidColorBrush x:Key="DeckSteel" Color="{StaticResource DeckSteelColor}" />
-  <Color x:Key="DeckIndigoColor">#FF6494F2</Color>
-  <SolidColorBrush x:Key="DeckIndigo" Color="{StaticResource DeckIndigoColor}" />
-
-  <!-- Violet (D-613): the light violet that limits gave up, for decks too; the voice of Aiko has it in the terminal. -->
-  <Color x:Key="DeckVioletColor">#FFC9B6FF</Color>
-  <SolidColorBrush x:Key="DeckViolet" Color="{StaticResource DeckVioletColor}" />
-  <Color x:Key="DeckOrchidColor">#FFD477CD</Color>
-  <SolidColorBrush x:Key="DeckOrchid" Color="{StaticResource DeckOrchidColor}" />
-  <Color x:Key="DeckLavenderColor">#FFF7BCF0</Color>
-  <SolidColorBrush x:Key="DeckLavender" Color="{StaticResource DeckLavenderColor}" />
-  <Color x:Key="DeckRoseColor">#FFEB709B</Color>
-  <SolidColorBrush x:Key="DeckRose" Color="{StaticResource DeckRoseColor}" />
-
   <!-- The faint line between the rows of a table, such as the register of decks, and between the columns of an Office screen. -->
   <Color x:Key="RowLineColor">#12FFFFFF</Color>
   <SolidColorBrush x:Key="RowLine" Color="{StaticResource RowLineColor}" />
 
-  <!-- Delete and close of the series (D-552, D-557): the red pair under the mouse, the row that asks "close?", and the fill that grows from the left while Space is held. The ship of a release is held too, in green: a decision, not a danger (D-591). -->
+  <!-- Delete and close of the series: the red pair under the mouse, the row that asks "close?", and the fill that grows from the left while Space is held. The ship of a release is held too, in green: a decision, not a danger. -->
   <Color x:Key="DestructiveLightColor">#FFFF8A8C</Color>
   <SolidColorBrush x:Key="DestructiveLight" Color="{StaticResource DestructiveLightColor}" />
   <Color x:Key="DangerAskColor">#1FFF6467</Color>
@@ -94,45 +52,37 @@
   <Color x:Key="HairlineColor">#38FFFFFF</Color>
   <SolidColorBrush x:Key="Hairline" Color="{StaticResource HairlineColor}" />
 
-  <!-- A place a little lighter than the page: a pinned folder, the spot where a dragged card goes. Never under the mouse: the hover only brightens words and icons (D-540). -->
+  <!-- A place a little lighter than the page: a pinned folder, the spot where a dragged card goes. Never under the mouse: the hover only brightens words and icons. -->
   <Color x:Key="SoftFillColor">#12FFFFFF</Color>
   <SolidColorBrush x:Key="SoftFill" Color="{StaticResource SoftFillColor}" />
-
-  <!-- The tone of the glass of the landing strip over its blurred picture. -->
-  <Color x:Key="GlassTintColor">#0D171717</Color>
-  <SolidColorBrush x:Key="GlassTint" Color="{StaticResource GlassTintColor}" />
 
   <!-- A block that stands a little apart from the page. -->
   <Color x:Key="BlockFillColor">#08FFFFFF</Color>
   <SolidColorBrush x:Key="BlockFill" Color="{StaticResource BlockFillColor}" />
-
-  <!-- The voice of the personality (D-613): its sample in the settings and its lines in the terminal, the light violet that limits gave up. -->
-  <Color x:Key="VoiceInkColor">#FFC9B6FF</Color>
-  <SolidColorBrush x:Key="VoiceInk" Color="{StaticResource VoiceInkColor}" />
   <sys:Double x:Key="TextTiny">11</sys:Double>
   <sys:Double x:Key="TextSmall">12</sys:Double>
   <sys:Double x:Key="TextBody">13</sys:Double>
   <sys:Double x:Key="TextTitle">16</sys:Double>
 
-  <!-- The visible line of every icon at every size (D-506): the window is drawn with lines of 1 px. -->
+  <!-- The visible line of every icon at every size: the window is drawn with lines of 1 px. -->
   <sys:Double x:Key="IconLine">1</sys:Double>
 
-  <!-- The thickness of every rule between two parts of a screen: one pixel at every zoom (D-506). -->
+  <!-- The thickness of every rule between two parts of a screen: one pixel at every zoom. -->
   <sys:Double x:Key="RuleLine">1</sys:Double>
 
   <!-- The left and right edge of a page: the bar of an Office screen, its columns, its tables and the bar and body of a document window all start their text this far from the edge. -->
   <sys:Double x:Key="PageGutter">20</sys:Double>
 
-  <!-- A bar of a page: the checklist of a card, the criteria and the cards of a release, the columns of the Plan (D-609). -->
+  <!-- A bar of a page: the checklist of a card, the criteria and the cards of a release, the columns of the Plan. -->
   <sys:Double x:Key="BarThick">8</sys:Double>
 
-  <!-- A bar inside a row or a small part: the criteria of a release in the months, the waves, the steps of the first run, a limit (D-609). -->
+  <!-- A bar inside a row or a small part: the criteria of a release in the months, the waves, the steps of the first run, a limit. -->
   <sys:Double x:Key="BarThin">4</sys:Double>
 
   <!-- The line height of the words of a list or a document, as a share of the size of the type: wrapped titles breathe as in the mockups. -->
   <sys:Double x:Key="LineShare">1.45</sys:Double>
 
-  <!-- The height of a row of a list that floats over the window: a menu, a drop-down, the choice of a repeat (D-609). -->
+  <!-- The height of a row of a list that floats over the window: a menu, a drop-down, the choice of a repeat. -->
   <sys:Double x:Key="ListRow">30</sys:Double>
 
   <!-- The room left and right of the words in a row of a floating list; the ground of the row goes from edge to edge. -->
@@ -154,6 +104,80 @@
   <sys:Double x:Key="ShadowBlur">24</sys:Double>
   <sys:Double x:Key="ShadowOffset">8</sys:Double>
   <sys:Double x:Key="ShadowOpacity">0.45</sys:Double>
+
+  <!-- The room between the letters of the window title, as a share of its size. No other text is spaced out. -->
+  <sys:Double x:Key="TitleTracking">0.2</sys:Double>
+
+  <!-- The gap between two divisions of a flat bar. -->
+  <sys:Double x:Key="BarGap">2</sys:Double>
+
+  <!-- The keys line: its height, the room between two pairs, and between a key and its verb. -->
+  <sys:Double x:Key="KeysBar">28</sys:Double>
+  <sys:Double x:Key="KeysPairGap">16</sys:Double>
+  <sys:Double x:Key="KeysKeyGap">6</sys:Double>
+
+  <!-- The room between two words of a choice in brackets. -->
+  <sys:Double x:Key="WordGap">8</sys:Double>
+
+  <!-- What stays visible of the things that are not chosen while something else is. -->
+  <sys:Double x:Key="ShadeShare">0.2</sys:Double>
+
+  <!-- Three times and no other, in milliseconds: a press, a change of the screen, a hover. -->
+  <sys:Double x:Key="MotionPress">90</sys:Double>
+  <sys:Double x:Key="MotionScreen">180</sys:Double>
+  <sys:Double x:Key="MotionHover">240</sys:Double>
+
+  <!-- The curves: every motion, the release of a press, what goes away. -->
+
+  <!-- Limits speak as Claude Code does: white below 75 %, yellow from 75 %, orange (Caution) from 90 %, red (Destructive) at 100 %. The percent on the chip of an environment and the title of the session take the full colour. -->
+  <Color x:Key="LimitNearColor">#FFFDE047</Color>
+  <SolidColorBrush x:Key="LimitNear" Color="{StaticResource LimitNearColor}" />
+
+  <!-- The quiet colours of the steps: the names of the folders in the list; under the mouse each climbs to its full colour (Hover.Step). -->
+  <Color x:Key="LimitNearMutedColor">#FFBFB37A</Color>
+  <Color x:Key="LimitCloseMutedColor">#FFC98F45</Color>
+  <Color x:Key="LimitEndMutedColor">#FFC98A8B</Color>
+
+  <!-- The frame of the terminal steps with the limit: yellow from 75 %, orange from 90 %, red at 100 %. -->
+  <Color x:Key="LimitLineNearColor">#8CFDE047</Color>
+  <Color x:Key="LimitLineCloseColor">#BFFE9A00</Color>
+  <Color x:Key="LimitLineEndColor">#BFFF6467</Color>
+
+  <!-- The deck colours of the Office: the deck colours of the site without the three status colours, and three new ones (olive, steel, indigo). The last two deck colours, muted and foreground, are the tokens Muted and Ink. They only tell decks apart; a status never takes one of them. -->
+  <Color x:Key="DeckCoralColor">#FFFF8270</Color>
+  <SolidColorBrush x:Key="DeckCoral" Color="{StaticResource DeckCoralColor}" />
+  <Color x:Key="DeckOliveColor">#FFAFB15B</Color>
+  <SolidColorBrush x:Key="DeckOlive" Color="{StaticResource DeckOliveColor}" />
+  <Color x:Key="DeckLimeColor">#FFAFE773</Color>
+  <SolidColorBrush x:Key="DeckLime" Color="{StaticResource DeckLimeColor}" />
+  <Color x:Key="DeckTealColor">#FF24DCC3</Color>
+  <SolidColorBrush x:Key="DeckTeal" Color="{StaticResource DeckTealColor}" />
+  <Color x:Key="DeckCyanColor">#FF00D3F2</Color>
+  <SolidColorBrush x:Key="DeckCyan" Color="{StaticResource DeckCyanColor}" />
+  <Color x:Key="DeckSkyColor">#FF11A9F6</Color>
+  <SolidColorBrush x:Key="DeckSky" Color="{StaticResource DeckSkyColor}" />
+  <Color x:Key="DeckSteelColor">#FF89B1CD</Color>
+  <SolidColorBrush x:Key="DeckSteel" Color="{StaticResource DeckSteelColor}" />
+  <Color x:Key="DeckIndigoColor">#FF6494F2</Color>
+  <SolidColorBrush x:Key="DeckIndigo" Color="{StaticResource DeckIndigoColor}" />
+
+  <!-- Violet: the light violet that limits gave up, for decks too; the voice of Aiko has it in the terminal. -->
+  <Color x:Key="DeckVioletColor">#FFC9B6FF</Color>
+  <SolidColorBrush x:Key="DeckViolet" Color="{StaticResource DeckVioletColor}" />
+  <Color x:Key="DeckOrchidColor">#FFD477CD</Color>
+  <SolidColorBrush x:Key="DeckOrchid" Color="{StaticResource DeckOrchidColor}" />
+  <Color x:Key="DeckLavenderColor">#FFF7BCF0</Color>
+  <SolidColorBrush x:Key="DeckLavender" Color="{StaticResource DeckLavenderColor}" />
+  <Color x:Key="DeckRoseColor">#FFEB709B</Color>
+  <SolidColorBrush x:Key="DeckRose" Color="{StaticResource DeckRoseColor}" />
+
+  <!-- The tone of the glass of the landing strip over its blurred picture. -->
+  <Color x:Key="GlassTintColor">#0D171717</Color>
+  <SolidColorBrush x:Key="GlassTint" Color="{StaticResource GlassTintColor}" />
+
+  <!-- The voice of the personality: its sample in the settings and its lines in the terminal, the light violet that limits gave up. -->
+  <Color x:Key="VoiceInkColor">#FFC9B6FF</Color>
+  <SolidColorBrush x:Key="VoiceInk" Color="{StaticResource VoiceInkColor}" />
   <!-- END tools/tokens.py -->
 
   <FontFamily x:Key="Mono">pack://application:,,,/Aiko.App;component/Assets/Fonts/#Geist Mono</FontFamily>

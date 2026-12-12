@@ -16,7 +16,7 @@ namespace Aiko.App;
 sealed class BracketChoice : WrapPanel
 {
     /// The room between two words: a space of the mono type.
-    public const double WordGap = 8;
+    public static readonly double WordGap = Tokens.Get<double>("WordGap");
 
     private readonly string _size;
     private readonly bool _clears;

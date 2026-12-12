@@ -15,7 +15,7 @@ namespace Aiko.App;
 static class Spotlight
 {
     /// What the others keep of themselves in the light of one deck.
-    public const double Shaded = 0.2;
+    public static readonly double Shaded = Tokens.Get<double>("ShadeShare");
 
     /// A veil of the ground, clear until a light comes.
     public static SolidColorBrush Veil() => new(Tokens.Colour("BackgroundColor")) { Opacity = 0 };

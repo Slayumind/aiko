@@ -1,14 +1,17 @@
-"""Builds the design values of both windows and of the mockups from one list.
+"""Writes the design values of both windows from one list.
 
-Run it from the repository root after editing tools/tokens.json:
+tools/tokens.json comes from keyline, the design system of Aiko, which lives in a repository of its
+own. Do not edit it by hand. Run this from the repository root when the list has changed:
 
-    python tools/tokens.py [--css path/to/mockups.html ...]
+    python tools/tokens.py            # write the values into both windows
+    python tools/tokens.py --check    # change nothing, exit with 1 when a window is behind
 
 It rewrites the part between the BEGIN and END marks of src/Aiko.App/Theme/Tokens.xaml and of
-mac/Sources/AikoMac/Theme.swift, and of every HTML file given with --css: the :root block of a
-mockup page and its design system section, a frame for each group of values. Everything outside the marks is written by hand: the font, the shadow effect, the
-icon paths and the colours SwiftUI and AppKit build from these numbers. A value typed in a second
-place would drift apart; TokensSourceTests fails when a window holds a value the list does not.
+mac/Sources/AikoMac/Theme.swift. Everything outside the marks is written by hand: the font, the
+shadow effect, the icon paths and the colours SwiftUI and AppKit build from these numbers. A value
+typed in a second place would drift apart; TokensSourceTests fails when a window holds a value the
+list does not. The curves of motion are not written anywhere: CubicBezier holds them in both cores,
+and the same tests compare them with the list.
 """
 
 import io
@@ -30,6 +33,11 @@ END = "END tools/tokens.py"
 def load():
     with io.open(os.path.join(HERE, "tokens.json"), encoding="utf-8") as file:
         return json.load(file)["tokens"]
+
+
+def numeric(token):
+    """The number of a token that is not a colour or a curve: pixels, a share or milliseconds."""
+    return next((token[kind] for kind in ("size", "share", "time") if kind in token), None)
 
 
 def camel(name):
@@ -61,14 +69,14 @@ def xaml_block(tokens):
             lines.append(f'  <Color x:Key="{name}Color">{token["color"]}</Color>')
             if token.get("brush", True):
                 lines.append(f'  <SolidColorBrush x:Key="{name}" Color="{{StaticResource {name}Color}}" />')
-        else:
-            lines.append(f'  <sys:Double x:Key="{name}">{number(token["size"])}</sys:Double>')
+        elif numeric(token) is not None:
+            lines.append(f'  <sys:Double x:Key="{name}">{number(numeric(token))}</sys:Double>')
     return lines
 
 
 def swift_colours(tokens):
     lines = []
-    for token in (t for t in tokens if "color" in t):
+    for token in (t for t in tokens if "color" in t and t.get("only") != "windows"):
         if "note" in token:
             lines.append(f"        /// {token['note']}")
         alpha, red, green, blue = argb(token["color"])
@@ -79,77 +87,17 @@ def swift_colours(tokens):
 
 def swift_sizes(tokens):
     lines = []
-    for token in (t for t in tokens if "size" in t):
+    for token in (t for t in tokens if numeric(t) is not None and t.get("only") != "windows"):
         if "note" in token:
             lines.append(f"    /// {token['note']}")
-        value = token["size"]
+        value = numeric(token)
         kind = "Double" if not float(value).is_integer() else "CGFloat"
         lines.append(f"    static let {camel(token['name'])}: {kind} = {number(value)}")
     return lines
 
 
-def css_block(tokens):
-    lines = []
-    for token in tokens:
-        name = kebab(token["name"])
-        if "color" in token:
-            alpha, red, green, blue = argb(token["color"])
-            value = f"#{red:02x}{green:02x}{blue:02x}" if alpha == 0xFF else f"rgba({red}, {green}, {blue}, {round(alpha / 255, 3)})"
-        else:
-            value = number(token["size"]) if unitless(token["name"]) else f"{number(token['size'])}px"
-        lines.append(f"    --{name}: {value};")
-    return lines
-
-
-def unitless(name):
-    """A share or an opacity has no unit in CSS: OffOpacity 0.45, LineShare 1.45. Every other size is
-    pixels."""
-    return name.endswith(("Opacity", "Share"))
-
-
-def html_escape(text):
-    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-
-
-def system_block(tokens):
-    """The design system page of the mockups: every value with its name, number and note."""
-    lines = []
-    group = []
-
-    def flush():
-        if not group:
-            return
-        note = group[0].get("note", "")
-        lines.append('    <div class="frame ds-group">')
-        if note:
-            lines.append(f'      <p class="note">{html_escape(note)}</p>')
-        lines.append('      <div class="ds-row">')
-        for token in group:
-            name = token["name"]
-            if "color" in token:
-                sample = f'<span class="ds-swatch" style="background: var(--{kebab(name)})"></span>'
-                value = token["color"]
-            else:
-                sample = '<span class="ds-size"></span>'
-                value = number(token["size"])
-            only = " · mac" if token.get("only") == "mac" else ""
-            lines.append(f'        <div class="ds-item">{sample}<span class="ds-name">{name}</span><span class="ds-value">{value}{only}</span></div>')
-        lines.append("      </div>")
-        lines.append("    </div>")
-        group.clear()
-
-    for token in tokens:
-        if "note" in token:
-            flush()
-        group.append(token)
-    flush()
-    return lines
-
-
-def replace(path, mark_open, mark_close, block, part=None):
-    """Puts block between the marks; part tells two marked places of one file apart."""
-    with io.open(path, encoding="utf-8") as file:
-        text = file.read()
+def replace(text, path, mark_open, mark_close, block, part=None):
+    """The text with block between the marks; part tells two marked places of one file apart."""
     head = mark_open(BEGIN + (f" ({part})" if part else ""))
     tail = mark_close(END + (f" ({part})" if part else ""))
     start = text.find(head)
@@ -157,22 +105,42 @@ def replace(path, mark_open, mark_close, block, part=None):
     if start < 0 or stop < start:
         raise SystemExit(f"{path}: no marks {head!r} and {tail!r}")
     indent = text[text.rfind("\n", 0, start) + 1:start]
-    text = text[:start + len(head)] + "\n" + "\n".join(block) + "\n" + indent + text[stop:]
-    with io.open(path, "w", encoding="utf-8", newline="") as file:
-        file.write(text)
+    return text[:start + len(head)] + "\n" + "\n".join(block) + "\n" + indent + text[stop:]
 
 
 def main():
+    unknown = [word for word in sys.argv[1:] if word != "--check"]
+    if unknown:
+        raise SystemExit(f"unknown: {' '.join(unknown)}; the mockups are written by keyline now")
     tokens = load()
-    replace(XAML, lambda m: f"<!-- {m} -->", lambda m: f"<!-- {m} -->", xaml_block(tokens))
-    replace(SWIFT, lambda m: f"// {m}", lambda m: f"// {m}", swift_colours(tokens), "colours")
-    replace(SWIFT, lambda m: f"// {m}", lambda m: f"// {m}", swift_sizes(tokens), "sizes")
-    pages = sys.argv[sys.argv.index("--css") + 1:] if "--css" in sys.argv else []
-    for page in pages:
-        replace(page, lambda m: f"/* {m} */", lambda m: f"/* {m} */", css_block(tokens))
-        replace(page, lambda m: f"<!-- {m} -->", lambda m: f"<!-- {m} -->", system_block(tokens), "design system")
-    print(f"tokens: {len(tokens)} values written to Tokens.xaml, Theme.swift and {len(pages)} page(s)")
+    check = "--check" in sys.argv
+
+    def xaml(text):
+        mark = lambda m: f"<!-- {m} -->"
+        return replace(text, XAML, mark, mark, xaml_block(tokens))
+
+    def swift(text):
+        mark = lambda m: f"// {m}"
+        text = replace(text, SWIFT, mark, mark, swift_colours(tokens), "colours")
+        return replace(text, SWIFT, mark, mark, swift_sizes(tokens), "sizes")
+
+    behind = []
+    for path, written in ((XAML, xaml), (SWIFT, swift)):
+        with io.open(path, encoding="utf-8") as file:  # universal newlines: git may write CRLF
+            text = file.read()
+        wanted = written(text)
+        if wanted != text:
+            behind.append(os.path.relpath(path, ROOT))
+            if not check:
+                with io.open(path, "w", encoding="utf-8", newline="") as file:
+                    file.write(wanted)
+
+    if not behind:
+        print(f"tokens: {len(tokens)} values, both windows are up to date")
+        return 0
+    print(f"tokens: {'behind the list' if check else 'written'}: {', '.join(behind)}")
+    return 1 if check else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

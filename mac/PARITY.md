@@ -148,7 +148,7 @@ Swift they are part of AikoKit and have cases of their own:
 | C# file | Swift file | C# cases | Swift cases | Notes |
 |---|---|---|---|---|
 | RingIcon.cs, RingDrawing.cs | RingArt.swift | — | 13 | the 16 unit grid, the tones, the scale of limits from white to violet (`limitColour`, RingDrawing.ColourFor, D-440) and the dashed ring as numbers; the drawing itself is `AikoMac/StatusIcon.swift` |
-| Theme/Motion.cs | Motion.swift | — | — | the durations and the curves of every motion |
+| Theme/Motion.cs | Motion.swift | — | — | the durations and the curves of every motion; on Windows the three times come from the tokens `MotionPress`, `MotionScreen` and `MotionHover`, and the Mac still has its own numbers: take `only: windows` off in keyline when it moves |
 | Island/IslandPanel.xaml.cs, Island/UnfoldPanel.cs, Island/FitPanel.cs | IslandLayout.swift | — | 28 | the size of the island, its line and corners per edge, the padding that keeps the rings still when the docked side loses its line, where every ring and percentage sits, the 34 point square it closes into around the face, and the marks of the sessions after the rings (12 after them, 10 apart along an edge, 6 in a column), which go with the percentages while the island closes in on the face |
 | Island/IslandWindow.xaml.cs | IslandDrag.swift | — | 7 | the 3 point threshold and the grip kept as a share of the size |
 | Island/RingGauge.cs | RingArt.swift | — | 2 | the island ring: the pen is 18 % of the ring, as RingGauge draws it |

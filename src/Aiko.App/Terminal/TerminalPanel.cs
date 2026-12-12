@@ -312,7 +312,7 @@ sealed partial class TerminalPanel : UserControl
         };
     }
 
-    /// «Aiko» in ink with its letters 0.2 em apart, as the title of the mockup.
+    /// «Aiko» in ink with its letters spaced out by TitleTracking, as the title of the mockup.
     private static FrameworkElement Brand()
     {
         var letters = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
@@ -326,7 +326,7 @@ sealed partial class TerminalPanel : UserControl
                 FontSize = size,
                 FontWeight = FontWeights.Medium,
                 Foreground = Tokens.Brush("Ink"),
-                Margin = new Thickness(0, 0, size * 0.2, 0),
+                Margin = new Thickness(0, 0, size * Tokens.Get<double>("TitleTracking"), 0),
             });
         }
 

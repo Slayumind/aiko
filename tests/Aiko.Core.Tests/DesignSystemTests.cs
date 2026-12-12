@@ -122,9 +122,15 @@ public class DesignSystemTests
     public void Motion_has_three_times_and_none_lives_elsewhere()
     {
         var motion = Path.Combine("Theme", "Motion.cs");
-        var durations = Regex.Matches(File.ReadAllText(Path.Combine(App, motion)), @"static readonly Duration (\w+) = new\(TimeSpan\.FromMilliseconds\((\d+)\)\)")
-            .ToDictionary(m => m.Groups[1].Value, m => int.Parse(m.Groups[2].Value));
-        Assert.Equal(new Dictionary<string, int> { ["Press"] = 90, ["Screen"] = 180, ["Hover"] = 240, ["LoaderBeat"] = 1200 }, durations);
+        var durations = Regex.Matches(File.ReadAllText(Path.Combine(App, motion)), @"static readonly Duration (\w+) = new\(TimeSpan\.FromMilliseconds\((.+)\)\);")
+            .ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value);
+        static string Token(string name) => $"Tokens.Get<double>(\"{name}\")";
+        Assert.Equal(new Dictionary<string, string>
+        {
+            ["Press"] = Token("MotionPress"), ["Screen"] = Token("MotionScreen"), ["Hover"] = Token("MotionHover"), ["LoaderBeat"] = "1200",
+        }, durations);
+        var tokens = File.ReadAllText(Path.Combine(App, "Theme", "Tokens.xaml"));
+        Assert.Equal(["90", "180", "240"], Regex.Matches(tokens, @"x:Key=""Motion\w+"">(\d+)<").Select(m => m.Groups[1].Value));
 
         NoneMatch(@"new Duration\(|Duration\s*=\s*new|BeginTime\s*=\s*TimeSpan|new \w*Animation\w*\([^;]*TimeSpan\.", Sources("*.cs"), motion);
         NoneMatch(@"Motion\.(Expand|Settle|Slide|Unfold|Step|Pop)\b", Sources("*.cs", "*.xaml"));
