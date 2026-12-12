@@ -112,14 +112,25 @@ public struct TerminalSessions: Sendable, Equatable {
         }
 
         let inList = open(environment)
-        return folders
+        let groups = folders
             .map { folder in
                 SessionGroup(
                     folder: folder,
                     name: SessionName.folderName(folder),
                     sessions: inList.filter { groupOf($0.folder) == folder })
             }
-            .filter { !$0.sessions.isEmpty || kept.contains($0.folder) }
+
+        // A project folder with no session of its own leaves the list while a folder inside it has one.
+        func below(_ folder: String, _ path: String) -> Bool {
+            let root = folder.lowercased()
+            return path.lowercased().hasPrefix(root.hasSuffix("/") ? root : root + "/")
+        }
+
+        return groups.filter { group in
+            !group.sessions.isEmpty || group.folder == pinned
+                || (kept.contains(group.folder)
+                    && !groups.contains { !$0.sessions.isEmpty && below(group.folder, $0.folder) })
+        }
     }
 
     /// The session the window opens on: the last one, or the first of the environment.

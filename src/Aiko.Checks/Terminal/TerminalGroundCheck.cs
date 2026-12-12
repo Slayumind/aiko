@@ -38,6 +38,11 @@ static class TerminalGroundCheck
                 .Select(_ => new TerminalSurface(new PtyLaunch("cmd.exe /k", Path.GetTempPath(), new Dictionary<string, string?>())))
                 .ToList();
             var panel = TerminalSnapshot.Window(null);
+
+            // The window grows the panel by the zoom, and the terminal takes the opposite scale to lay
+            // out at its true size. Without it here, the terminal counted rows that did not fit.
+            var scale = WindowZoom.Scale(TerminalSurface.Zoom);
+            panel.LayoutTransform = new ScaleTransform(scale, scale);
             var window = new Window
             {
                 Left = 0,
@@ -72,6 +77,12 @@ static class TerminalGroundCheck
                 await Task.Delay(1500);
                 Save(handle, picture);
             }
+
+            // The terminal counts its rows for its own height; on the screen it has to be as high, or
+            // the last rows stand under the edge.
+            GetWindowRect(Child(terminals[0]), out var shown);
+            var counted = terminals[0].CountedHeightForCheck;
+            Check($"the terminal is as high as it counts its rows for ({shown.Bottom - shown.Top} of {counted:0} px)", Math.Abs(shown.Bottom - shown.Top - counted) <= 2);
 
             GetWindowRect(Child(terminals[0]), out var area);
             var red = await RedFrames(handle, area, async () =>
