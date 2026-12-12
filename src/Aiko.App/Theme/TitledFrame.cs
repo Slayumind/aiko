@@ -63,6 +63,19 @@ internal sealed class TitledFrame : PixelElement
 
     protected override Visual GetVisualChild(int index) => _parts[index];
 
+    /// The way from each edge of the content to the line of the frame. A scroll bar goes this far out
+    /// of the content, so it touches the frame while the text keeps the padding.
+    public Thickness RoomToLine()
+    {
+        var grid = PixelGrid.Of(this);
+        var top = LabelHeight();
+        return new Thickness(
+            Padding.Left + 1 - grid.OnePixelX,
+            top + Padding.Top - grid.SnapY(top / 2) - grid.OnePixelY,
+            Padding.Right + 1 - grid.OnePixelX,
+            Padding.Bottom + 1 - grid.OnePixelY);
+    }
+
     protected override Size MeasureOverride(Size availableSize)
     {
         _backdrop?.Measure(default);

@@ -25,10 +25,6 @@ sealed partial class OfficeDeckView : OfficeView
     private const double ColumnGap = 22;
     private static double Edge => OfficeParts.Gutter;
 
-    /// The thin scroll bar with its room on both sides: it stands in the right edge of the stage,
-    /// so the columns keep the widths of their heads.
-    private const double FlatScroll = 12;
-
     /// The narrowest a column of the row gets before the board scrolls sideways (mock-hz).
     private const double MinColumn = 240;
 
@@ -312,7 +308,7 @@ sealed partial class OfficeDeckView : OfficeView
     private Grid Columns(DeckBoard board)
     {
         _rowGrid = BoardColumns([.. board.Columns.Select((column, at) => (FrameworkElement)ColumnRows(board, column, at))]);
-        _rowGrid.Margin = new Thickness(Edge, 10, Edge - FlatScroll, 16);
+        _rowGrid.Margin = new Thickness(Edge, 10, Edge - OfficeParts.BarRoom, 16);
         _rowGrid.HorizontalAlignment = HorizontalAlignment.Left;
         FitColumns();
         return _rowGrid;
@@ -329,7 +325,7 @@ sealed partial class OfficeDeckView : OfficeView
 
         var columns = _scale == DeckScale.Month ? _months.Count : _board.Columns.Count;
         var least = (columns * MinColumn) + ((columns - 1) * ColumnGap);
-        var room = _scroll.ViewportWidth > 0 ? _scroll.ViewportWidth - Edge - (Edge - FlatScroll) : least;
+        var room = _scroll.ViewportWidth > 0 ? _scroll.ViewportWidth - Edge - (Edge - OfficeParts.BarRoom) : least;
         var width = Math.Max(least, room);
         _rowGrid.Width = width;
         _headGrid.Width = width;

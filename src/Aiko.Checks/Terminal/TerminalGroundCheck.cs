@@ -21,7 +21,7 @@ static class TerminalGroundCheck
 {
     private const int Rounds = 12;
 
-    public static int Run(string reportPath)
+    public static int Run(string reportPath, string? picture = null)
     {
         var report = new List<string>();
         var failed = false;
@@ -65,6 +65,14 @@ static class TerminalGroundCheck
             panel.ShowOffice(null);
             panel.Show(view with { Terminal = terminals[0] });
             await Task.Delay(1500);
+            if (picture is not null)
+            {
+                // The terminal with a long output, for a look at its scroll bar.
+                terminals[0].Type("for /l %i in (1,1,60) do @echo line %i\r");
+                await Task.Delay(1500);
+                Save(handle, picture);
+            }
+
             GetWindowRect(Child(terminals[0]), out var area);
             var red = await RedFrames(handle, area, async () =>
             {
@@ -136,6 +144,32 @@ static class TerminalGroundCheck
         await Task.Delay(300);
         timer.Stop();
         return (red, frames);
+    }
+
+    /// The picture Windows composes for the window, in a file.
+    private static void Save(IntPtr window, string path)
+    {
+        GetWindowRect(window, out var whole);
+        var screen = GetDC(IntPtr.Zero);
+        var memory = CreateCompatibleDC(screen);
+        var bitmap = CreateCompatibleBitmap(screen, whole.Right - whole.Left, whole.Bottom - whole.Top);
+        var old = SelectObject(memory, bitmap);
+        try
+        {
+            PrintWindow(window, memory, RenderFullContent);
+            SelectObject(memory, old);
+            var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+            encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(
+                Imaging.CreateBitmapSourceFromHBitmap(bitmap, IntPtr.Zero, Int32Rect.Empty, System.Windows.Media.Imaging.BitmapSizeOptions.FromEmptyOptions())));
+            using var file = File.Create(path);
+            encoder.Save(file);
+        }
+        finally
+        {
+            DeleteObject(bitmap);
+            DeleteDC(memory);
+            _ = ReleaseDC(IntPtr.Zero, screen);
+        }
     }
 
     private static IntPtr Child(TerminalSurface terminal) =>

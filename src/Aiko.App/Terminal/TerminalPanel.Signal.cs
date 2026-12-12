@@ -11,7 +11,10 @@ namespace Aiko.App;
 /// sign and a word, and in the open header the card of the environment has its colour (D-452).
 sealed partial class TerminalPanel
 {
-    private readonly TitledFrame _terminalFrame = new() { Padding = new Thickness(8, 4, 8, 6), Margin = new Thickness(20, 8, 20, 0) };
+    /// The room around the text of the terminal; its scroll bar goes past it to the lines (TerminalSurface).
+    internal static readonly Thickness TerminalPadding = new(8, 4, 8, 6);
+
+    private readonly TitledFrame _terminalFrame = new() { Padding = TerminalPadding, Margin = new Thickness(20, 8, 20, 0) };
     private readonly TitledFrame _editorFrame = new() { Padding = new Thickness(0), Margin = new Thickness(20, 14, 20, 0) };
     private string? _frameLabels;
 

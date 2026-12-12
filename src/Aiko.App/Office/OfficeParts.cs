@@ -35,6 +35,10 @@ static class OfficeParts
     /// and the document windows start their text here.
     public static double Gutter => Tokens.Get<double>("PageGutter");
 
+    /// What the thin scroll bar takes at the right of a board: the bar of 6 at the edge and 3 before
+    /// it. The columns stand this much closer to it, so they keep the widths of their heads.
+    public const double BarRoom = 9;
+
     /// Where the head of a screen stands (its title line and its choices): on the edge of the page,
     /// with the same air above and under it on every screen of the Office (D-609).
     public static Thickness Head => new(Gutter, 18, Gutter, 16);
