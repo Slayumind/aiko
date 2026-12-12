@@ -456,7 +456,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
         // A field of the item that closes lets the keyboard go, or it would keep the keys unseen.
         if (_steps && item != _opened && TypedField() is not null)
         {
-            System.Windows.Input.Keyboard.ClearFocus();
+            InputKeys.LeaveField(this);
         }
 
         // A wait belongs to the item it was started on: another item stops it.

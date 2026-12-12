@@ -121,7 +121,7 @@ static class OfficeFields
             {
                 e.Handled = true;
                 Save();
-                Keyboard.ClearFocus();
+                InputKeys.LeaveField(field);
             }
             else if (InputKeys.IsKey(e.Key, InputAction.Back) && field.Text != saved())
             {
