@@ -326,6 +326,26 @@
       "name": "a shell inside a shell is read by its own escapes",
       "command": "bash -c 'grep -E \"(a|Del)\" x'",
       "kind": null
+    },
+    {
+      "name": "start with an empty title",
+      "command": "start \"\" \"$(cygpath -w kit/first.wsb)\" 2>/dev/null",
+      "kind": null
+    },
+    {
+      "name": "cmd start with an empty title",
+      "command": "cmd //c start \"\" \"$(cygpath -w \"$PWD/kit/first.wsb\")\"",
+      "kind": null
+    },
+    {
+      "name": "a delete after the empty title of start",
+      "command": "start \"\" rm -rf build",
+      "kind": "removeTree"
+    },
+    {
+      "name": "a wrapper with only an empty word",
+      "command": "start \"\"",
+      "kind": null
     }
   ]
 }
