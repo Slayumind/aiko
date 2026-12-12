@@ -113,6 +113,9 @@ final class AikoShell {
         StartupChores.repairOurStatusLines(environments)
         StartupChores.refreshPluginsAndCommands(environments)
         StartupChores.clearStaleActivity()
+        // The spend journal reads what Claude Code wrote since the last start, off the main thread
+        // (D-556); the spend view reads again when it opens.
+        SpendScan.run(Store.environments())
 
         // Not in a self test: the check sends a request and writes down the reported week.
         let checks = UpdateWatch()
@@ -308,6 +311,11 @@ final class AikoShell {
 
         if what == "guard" {
             GuardCheck.run(terminal, hold: value == "hold")
+            return
+        }
+
+        if what == "spend" {
+            SpendCheck.run()
             return
         }
 
