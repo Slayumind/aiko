@@ -177,6 +177,11 @@ static class Motion
         popup.IsOpen = true;
     }
 
+    /// For what hangs on its anchor, as the list of a field: it has nowhere to come from, so it only
+    /// fades in.
+    public static void FadeIn(UIElement element) =>
+        element.BeginAnimation(UIElement.OpacityProperty, IsOn ? new DoubleAnimation(0, 1, Screen) { EasingFunction = Standard } : null);
+
     public static void PopIn(FrameworkElement element, bool above)
     {
         element.RenderTransformOrigin = new Point(0.5, above ? 1 : 0);
