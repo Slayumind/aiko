@@ -427,14 +427,8 @@ public enum Strings {
         "TerminalEditorHintEmpty": ("The field is empty: keys go straight to the terminal", "Поле пустое — клавиши идут прямо в терминал"),
         "TerminalEditorPicture": ("picture {0}", "картинка {0}"),
         "TerminalEditorPlaceholder": ("Type or say", "Напиши или скажи"),
-        "TerminalSearchHint": ("Find an agent", "Найти агента"),
-        "TerminalSearchKeys": ("{key:pick} choose · {key:open} open · {key:back} close", "{key:pick} выбрать · {key:open} открыть · {key:back} закрыть"),
-        "TerminalSearchOpen": ("Open", "Открытые"),
-        "TerminalSearchClosed": ("Closed", "Закрытые"),
-        "TerminalSearchOutside": ("Started outside Aiko", "Начаты вне Aiko"),
         "TerminalSourceTerminal": ("terminal", "терминал"),
         "TerminalSourceOther": ("other app", "другая программа"),
-        "TerminalNewSession": ("New agent", "Новый агент"),
         "TerminalNewSessionKey": ("{key:toSession}", "{key:toSession}"),
         "TerminalGroupNewSession": ("New agent in this folder", "Новый агент в этой папке"),
         "TerminalGroupNewShell": ("Command line in this folder", "Командная строка в этой папке"),
@@ -456,14 +450,9 @@ public enum Strings {
         "TerminalEventFailed": ("the turn failed", "ход прервался с ошибкой"),
         "TerminalEventOutOfLimit": ("stopped on the limit", "упёрлась в лимит"),
         "TerminalTitle": ("Aiko", "Aiko"),
-        "TerminalCreateSession": ("Start the agent", "Запустить агента"),
         "TerminalStoppedLine": ("Claude Code stopped. The conversation is saved: press Enter to continue.", "Claude Code остановился. Разговор сохранён: нажми Enter, чтобы продолжить."),
         "TerminalResume": ("continue", "продолжить"),
-        "TerminalRenameSession": ("Rename", "Переименовать"),
-        "TerminalCloseSession": ("Close session", "Закрыть сессию"),
         "TerminalChooseFolder": ("Choose another folder", "Выбрать другую папку"),
-        "TerminalNoSessionsTitle": ("Start your first agent in {0}", "Запусти первого агента в среде {0}"),
-        "TerminalNoSessionsBody": ("Each row is one conversation with an agent in its own folder.", "Каждая строка — разговор с агентом в его папке."),
         "TerminalStarting": ("Starting…", "Запускается…"),
         "TerminalNotStartedTitle": ("Claude Code did not start", "Claude Code не запустился"),
         "TerminalNotStartedBody": ("Aiko did not find claude on this computer.", "Aiko не нашла claude на этом компьютере."),
@@ -477,7 +466,6 @@ public enum Strings {
         "TerminalFolderGoneShell": ("There is nowhere to open the command line.", "Командную строку негде открыть."),
         "TerminalRemoveFromList": ("remove from the list", "убрать из списка"),
         "TerminalWorking": ("working", "работает"),
-        "TerminalDone": ("done", "готово"),
         "TerminalAsleep": ("asleep", "спит"),
         "TerminalStopped": ("stopped", "остановилась"),
         "ShellMoreOne": ("… {0} more line", "… ещё {0} строка"),
@@ -512,16 +500,11 @@ public enum Strings {
         "TerminalStartOverBody": ("If you start over now, Claude Code and the command lines in this window stop.", "Если начать заново сейчас, Claude Code и командные строки в этом окне остановятся."),
         "TerminalStopAndStartOver": ("stop and start over", "остановить и начать заново"),
         "TerminalDontStartOver": ("don’t start over", "не начинать заново"),
-        "TerminalStopAndClose": ("Stop and close", "Остановить и закрыть"),
         "TerminalMinimize": ("Minimize", "Свернуть"),
         "TerminalMaximize": ("Maximize", "Развернуть"),
         "TerminalRestore": ("Restore", "Восстановить"),
-        "TerminalKeysClaude": ("{key:editor} editor · {key:dictate} voice · {key:search} search", "{key:editor} редактор · {key:dictate} голос · {key:search} поиск"),
-        "TerminalKeysShell": ("{key:askCommand} ask for a command · {key:findInOutput} find in the output · {key:search} search", "{key:askCommand} подсказка команды · {key:findInOutput} найти в выводе · {key:search} поиск"),
         "CardShortSession": ("5h", "5ч"),
         "CardShortWeek": ("wk", "нед"),
-        "TerminalDirectOn": ("direct mode on", "прямой режим вкл"),
-        "TerminalDirectOff": ("direct mode off", "прямой режим выкл"),
         "TerminalCloseWindow": ("Close", "Закрыть"),
         "VoiceButtonTip": ("Voice input · {key:dictate}", "Голосовой ввод · {key:dictate}"),
         "VoiceStopTip": ("Finish recording · {key:dictate}", "Закончить запись · {key:dictate}"),
@@ -578,9 +561,6 @@ public enum Strings {
         "VoiceCloudBusy": ("OpenAI asks to wait a minute.", "OpenAI просит подождать минуту."),
         "Office": ("Office", "Офис"),
         "OfficeDecks": ("Decks", "Колоды"),
-        "OfficeDecksNext": ("next up", "ближайшее"),
-        "OfficeDecksCriteria": ("criteria", "критерии"),
-        "OfficeDecksEmpty": ("No decks yet. Make the first one with N, or ask the agent in a session.", "Колод пока нет. Заведи первую клавишей N или попроси агента в сессии."),
         "OfficeGoal": ("goal", "цель"),
         "OfficeNewDeck": ("New deck", "Новая колода"),
         "OfficeNewDeckName": ("name", "название"),
@@ -624,61 +604,32 @@ public enum Strings {
         "OfficeCriterionHeld": ("An open blocker holds this criterion. Close the blocker first.", "Критерий держит открытый блокер. Сначала закрой блокер."),
         "OfficeShipRefused": ("Ship when every criterion is ticked. {0} left: tick them or delete them.", "Выпуск — когда отмечены все критерии. Осталось: {0}. Отметь их или удали."),
         "OfficeReachRefused": ("The goal is reached when every criterion is ticked. {0} left: tick them or delete them.", "Цель достигнута — когда отмечены все критерии. Осталось: {0}. Отметь их или удали."),
-        "OfficeReleaseShipTip": ("Ship", "Выпустить"),
-        "OfficeGoalReachTip": ("Goal reached", "Цель достигнута"),
-        "OfficeReleaseFocusTip": ("Whole release for today", "Весь релиз на сегодня"),
-        "OfficeGoalFocusTip": ("Whole goal for today", "Всю цель на сегодня"),
-        "OfficeReleaseSessionTip": ("Start a session for this release", "Начать сессию по релизу"),
-        "OfficeGoalSessionTip": ("Start a session for this goal", "Начать сессию по цели"),
         "OfficeReleaseSessionPrompt": ("Let's work on “{0}” of the deck {1}. First look at where we stopped: the cards in work, their checklists and last comments, the open criteria. Then offer two or three ways to go on and wait for my choice.", "Работаем над «{0}» колоды {1}. Сначала посмотри, на чём мы остановились: карточки в работе, их чек-листы и последние комментарии, открытые критерии. Потом предложи два-три способа продолжить и дождись, что я выберу."),
-        "OfficeReleaseDeleteTip": ("Delete the release", "Удалить релиз"),
-        "OfficeGoalDeleteTip": ("Delete the goal", "Удалить цель"),
-        "OfficeReleaseDeleteTitle": ("Delete this release?", "Удалить релиз?"),
-        "OfficeGoalDeleteTitle": ("Delete this goal?", "Удалить цель?"),
-        "OfficeReleaseDeleteBody": ("“{0}” goes away. Its cards stay in the deck without a release.", "«{0}» удалится. Его карточки останутся в колоде без релиза."),
-        "OfficeGoalDeleteBody": ("“{0}” goes away. Its cards stay in the deck without a goal.", "«{0}» удалится. Её карточки останутся в колоде без цели."),
         "OfficeReleaseWord": ("release", "релиз"),
         "OfficeNewRelease": ("New release", "Новый релиз"),
         "OfficeNewGoal": ("New goal", "Новая цель"),
-        "OfficeChipDeck": ("deck", "колода"),
         "OfficeChipDeckTip": ("Open the deck", "Открыть колоду"),
-        "OfficeChipMonth": ("month", "месяц"),
-        "OfficeChipCards": ("cards", "карточки"),
         "OfficeChipChoose": ("choose", "выбрать"),
         "OfficeOf": ("{0} of {1}", "{0} из {1}"),
-        "OfficeCriteriaCount": ("criteria {0} of {1}", "критерии {0} из {1}"),
         "OfficeCriterionNew": ("New criterion", "Новый критерий"),
         "OfficeCriterionDelete": ("Delete criterion", "Удалить критерий"),
-        "OfficeReleaseCardsCount": ("cards · {0}", "карточки · {0}"),
         "OfficeReleaseNewCard": ("New card in this release", "Новая карточка в релизе"),
         "OfficeGoalNewCard": ("New card for this goal", "Новая карточка для цели"),
         "OfficeReleaseName": ("Release name", "Название релиза"),
         "OfficeGoalName": ("Goal name", "Название цели"),
         "OfficeReleaseGoalHint": ("Goal: what changes when the release is out", "Цель: что изменится, когда релиз выйдет"),
         "OfficeGoalGoalHint": ("What changes when the goal is reached", "Что изменится, когда цель будет достигнута"),
-        "OfficeShipped": ("shipped", "выпущен"),
-        "OfficeReached": ("reached", "достигнута"),
         "OfficeOpenRelease": ("Open “{0}”", "Открыть «{0}»"),
         "OfficeReleaseNoDeck": ("Choose a deck first.", "Сначала выбери колоду."),
         "OfficeUnlinkTip": ("Unlink from the session", "Отвязать от сессии"),
         "OfficeOpenCardTip": ("Open the card", "Открыть карточку"),
-        "OfficeRoadmap": ("Roadmap", "Роадмап"),
         "OfficeToday": ("Today", "Сегодня"),
         "OfficeTomorrow": ("Tomorrow", "Завтра"),
         "OfficeWeek": ("This week", "На неделе"),
-        "OfficePromise": ("promise", "обещание"),
-        "OfficeForecast": ("forecast", "прогноз"),
-        "OfficeIntent": ("intent", "намерение"),
-        "OfficeFocusDay": ("{0} · {1:ddd, MMMM d}", "{0} · {1:ddd, d MMMM}"),
-        "OfficeFocusUntil": ("{0} · until {1:ddd, MMMM d}", "{0} · до {1:ddd, d MMMM}"),
-        "OfficeFocusCount": ("{0} of {1} done · norm {2}", "{0} из {1} готово · норма {2}"),
-        "OfficeFocusBoth": ("both environments: {0} of {1}", "в обеих средах {0} из {1}"),
         "OfficeNoRelease": ("No release", "Без релиза"),
         "OfficeTypeDebt": ("debt", "долг"),
         "OfficeTypeIdea": ("idea", "идея"),
         "OfficeTypeBlocker": ("blocker", "блокер"),
-        "OfficeThisMonth": ("this month · {0:MMMM}", "этот месяц · {0:MMMM}"),
-        "OfficeNextMonth": ("next · {0:MMMM}", "следующий · {0:MMMM}"),
         "OfficeLater": ("Later", "Позже"),
         "OfficeDone": ("Done", "Готово"),
         "OfficeWhenToday": ("today", "сегодня"),
@@ -687,28 +638,8 @@ public enum Strings {
         "OfficeWhenLater": ("later", "позже"),
         "OfficeWhenDone": ("done", "готово"),
         "OfficeWhenDoneToday": ("done today", "готово сегодня"),
-        "OfficeRoadmapThisMonth": ("This month", "Этот месяц"),
-        "OfficeRoadmapNextMonth": ("Next month", "Следующий месяц"),
         "OfficeRoadmapLater": ("Later", "Позже"),
-        "OfficeRoadmapWhen": ("{0} · {1:MMMM}", "{0} · {1:MMMM}"),
-        "OfficeAllDecks": ("all decks", "все колоды"),
-        "OfficeFilterTip": ("Show one deck", "Показать одну колоду"),
-        "OfficeMovedFrom": ("moved from {0}", "перенесён с {0}"),
-        "OfficeMove": ("from {0} to {1}, {2:MMMM d}", "с {0} на {1}, {2:d MMMM}"),
-        "OfficeMoveLater": ("from {0} to later, {1:MMMM d}", "с {0} в «позже», {1:d MMMM}"),
-        "ArchiveTitle": ("Archive", "Архив"),
-        "ArchiveColumnCard": ("card", "карточка"),
-        "ArchiveColumnDeck": ("deck", "колода"),
-        "ArchiveColumnWhen": ("archived", "в архиве"),
-        "ArchiveSearch": ("Search the archive", "Поиск по архиву"),
-        "ArchiveFound": ("{0} of {1} found", "найдено {0} из {1}"),
-        "ArchiveNothing": ("No archived cards match “{0}”.", "В архиве нет карточек со словами «{0}»."),
         "ArchiveEmpty": ("The archive is empty. Cards come here when you clear them after the weekly review.", "Архив пуст. Сюда попадают карточки, которые ты убираешь после недельного разбора."),
-        "ArchiveRestoreTip": ("Return to the deck's Done", "Вернуть в «Готово» колоды"),
-        "ArchiveDeleteTip": ("Delete forever", "Удалить навсегда"),
-        "ArchiveDeleteTitle": ("Delete this card forever?", "Удалить карточку навсегда?"),
-        "ArchiveDeleteBody": ("“{0}” from the {1} deck leaves the archive. You can't get it back.", "«{0}» из колоды {1} исчезнет из архива. Вернуть её будет нельзя."),
-        "ArchiveDeleteBodyNoDeck": ("“{0}” leaves the archive. You can't get it back.", "«{0}» исчезнет из архива. Вернуть её будет нельзя."),
         "OfficeSettingsPinnedTip": ("The Office folder of this environment. Aiko made it, and it can't be removed.", "Папка Офиса этой среды. Aiko завела её сама, удалить её нельзя."),
         "OfficeSettingsSection": ("office", "офис"),
         "OfficeSettingsSwitch": ("Office in this environment", "Офис в этой среде"),
@@ -730,7 +661,6 @@ public enum Strings {
         "OfficeNoGoal": ("No goal", "Без цели"),
         "OfficeNewCard": ("New card", "Новая карточка"),
         "OfficeTypeTask": ("task", "задача"),
-        "OfficeBlockedMark": ("waits for a blocker", "ждёт блокер"),
         "OfficeDoneRefused": ("Done needs the whole checklist closed. {0} left: tick them or delete them.", "Готово — когда закрыт весь чек-лист. Осталось пунктов: {0}. Отметь их или удали."),
         "OfficeBusy": ("The Office files are busy right now. Nothing changed, try again.", "Файлы Офиса сейчас заняты. Ничего не изменилось — попробуй ещё раз."),
         "OfficeGone": ("This is not in the Office any more. An agent may have moved or deleted it.", "Этого уже нет в Офисе. Похоже, его перенёс или удалил агент."),
@@ -739,13 +669,6 @@ public enum Strings {
         "OfficeUnread": ("Aiko could not read the Office files just now. Close what holds them and open the Office again.", "Aiko не смогла прочитать файлы Офиса. Закрой то, что их держит, и открой Офис снова."),
         "OfficePartlyWritten": ("Aiko wrote {0} but could not write {1}. Moved cards may be in both files now: look at them before the next change.", "Aiko записала {0}, а {1} — нет. Перенесённые карточки могут быть теперь в обоих файлах: проверь их перед следующим изменением."),
         "OfficeSpoiled": ("{0} of this Office is spoiled, and Aiko cannot read it. The file stays as it is and nothing changes. Fix the file, or bring back a daily copy in Settings, on the page of this environment.", "Файл {0} этого Офиса испорчен, Aiko не может его прочитать. Файл остаётся как есть, и ничего не меняется. Исправь файл или верни дневную копию в настройках, на странице этой среды."),
-        "OfficeMenuUnfocus": ("No date", "Без срока"),
-        "OfficeMenuOpen": ("Open", "Открыть"),
-        "OfficeChipStatus": ("status", "статус"),
-        "OfficeChipType": ("type", "тип"),
-        "OfficeChipRelease": ("release", "релиз"),
-        "OfficeChipFocus": ("when", "срок"),
-        "OfficeChipRepeat": ("repeat", "повтор"),
         "OfficeChipNoRelease": ("no release", "без релиза"),
         "OfficeChipNoGoal": ("no goal", "без цели"),
         "OfficeRepeatNone": ("no", "нет"),
@@ -754,24 +677,12 @@ public enum Strings {
         "OfficeRepeatSkip": ("skip this time", "пропустить этот раз"),
         "OfficeRepeatAgainDay": ("again on {0}", "снова {0}"),
         "OfficeRepeatAgainWeek": ("again in the week of {0} – {1}", "снова на неделе {0} – {1}"),
-        "OfficeChecklistCount": ("checklist {0} of {1}", "чек-лист {0} из {1}"),
         "OfficeChecklistNew": ("New item", "Новый пункт"),
         "OfficeChecklistDelete": ("Delete item", "Удалить пункт"),
-        "OfficeComments": ("comments · {0}", "комментарии · {0}"),
         "OfficeCommentField": ("Comment", "Комментарий"),
-        "OfficeCommentSend": ("Send", "Отправить"),
         "OfficeCommentAgent": ("agent", "агент"),
         "OfficeCommentOwner": ("you", "ты"),
         "OfficeYesterday": ("yesterday, {0}", "вчера, {0}"),
-        "OfficeCardDoneTip": ("Done", "Готово"),
-        "OfficeCardUndoneTip": ("Back to Today", "Вернуть в «Сегодня»"),
-        "OfficeCardFocusTip": ("For today", "На сегодня"),
-        "OfficeCardSessionTip": ("Start a session for this card", "Начать сессию по карточке"),
-        "OfficeCardArchiveTip": ("Archive", "В архив"),
-        "OfficeDelete": ("Delete", "Удалить"),
-        "OfficeCardDeleteTitle": ("Delete this card?", "Удалить карточку?"),
-        "OfficeCardDeleteBody": ("“{0}” from the {1} deck goes away. You can't get it back.", "«{0}» из колоды {1} исчезнет. Вернуть её будет нельзя."),
-        "OfficeCardDeleteBodyInbox": ("“{0}” goes away. You can't get it back.", "«{0}» исчезнет. Вернуть её будет нельзя."),
         "OfficeInbox": ("Inbox", "Входящие"),
         "OfficeCardDescription": ("Description", "Описание"),
         "OfficeTodayAt": ("today, {0}", "сегодня, {0}"),
@@ -2234,29 +2145,11 @@ public enum Strings {
     /// Type or say
     public static var terminalEditorPlaceholder: String { Strings.get("TerminalEditorPlaceholder") }
 
-    /// Find an agent
-    public static var terminalSearchHint: String { Strings.get("TerminalSearchHint") }
-
-    /// {key:pick} choose · {key:open} open · {key:back} close
-    public static var terminalSearchKeys: String { InputMap.fill(Strings.get("TerminalSearchKeys")) }
-
-    /// Open
-    public static var terminalSearchOpen: String { Strings.get("TerminalSearchOpen") }
-
-    /// Closed
-    public static var terminalSearchClosed: String { Strings.get("TerminalSearchClosed") }
-
-    /// Started outside Aiko
-    public static var terminalSearchOutside: String { Strings.get("TerminalSearchOutside") }
-
     /// terminal
     public static var terminalSourceTerminal: String { Strings.get("TerminalSourceTerminal") }
 
     /// other app
     public static var terminalSourceOther: String { Strings.get("TerminalSourceOther") }
-
-    /// New agent
-    public static var terminalNewSession: String { Strings.get("TerminalNewSession") }
 
     /// {key:toSession}
     public static var terminalNewSessionKey: String { InputMap.fill(Strings.get("TerminalNewSessionKey")) }
@@ -2321,29 +2214,14 @@ public enum Strings {
     /// Aiko
     public static var terminalTitle: String { Strings.get("TerminalTitle") }
 
-    /// Start the agent
-    public static var terminalCreateSession: String { Strings.get("TerminalCreateSession") }
-
     /// Claude Code stopped. The conversation is saved: press Enter to continue.
     public static var terminalStoppedLine: String { Strings.get("TerminalStoppedLine") }
 
     /// continue
     public static var terminalResume: String { Strings.get("TerminalResume") }
 
-    /// Rename
-    public static var terminalRenameSession: String { Strings.get("TerminalRenameSession") }
-
-    /// Close session
-    public static var terminalCloseSession: String { Strings.get("TerminalCloseSession") }
-
     /// Choose another folder
     public static var terminalChooseFolder: String { Strings.get("TerminalChooseFolder") }
-
-    /// Start your first agent in {0}
-    public static var terminalNoSessionsTitle: String { Strings.get("TerminalNoSessionsTitle") }
-
-    /// Each row is one conversation with an agent in its own folder.
-    public static var terminalNoSessionsBody: String { Strings.get("TerminalNoSessionsBody") }
 
     /// Starting…
     public static var terminalStarting: String { Strings.get("TerminalStarting") }
@@ -2383,9 +2261,6 @@ public enum Strings {
 
     /// working
     public static var terminalWorking: String { Strings.get("TerminalWorking") }
-
-    /// done
-    public static var terminalDone: String { Strings.get("TerminalDone") }
 
     /// asleep
     public static var terminalAsleep: String { Strings.get("TerminalAsleep") }
@@ -2489,9 +2364,6 @@ public enum Strings {
     /// don’t start over
     public static var terminalDontStartOver: String { Strings.get("TerminalDontStartOver") }
 
-    /// Stop and close
-    public static var terminalStopAndClose: String { Strings.get("TerminalStopAndClose") }
-
     /// Minimize
     public static var terminalMinimize: String { Strings.get("TerminalMinimize") }
 
@@ -2501,23 +2373,11 @@ public enum Strings {
     /// Restore
     public static var terminalRestore: String { Strings.get("TerminalRestore") }
 
-    /// {key:editor} editor · {key:dictate} voice · {key:search} search
-    public static var terminalKeysClaude: String { InputMap.fill(Strings.get("TerminalKeysClaude")) }
-
-    /// {key:askCommand} ask for a command · {key:findInOutput} find in the output · {key:search}...
-    public static var terminalKeysShell: String { InputMap.fill(Strings.get("TerminalKeysShell")) }
-
     /// 5h
     public static var cardShortSession: String { Strings.get("CardShortSession") }
 
     /// wk
     public static var cardShortWeek: String { Strings.get("CardShortWeek") }
-
-    /// direct mode on
-    public static var terminalDirectOn: String { Strings.get("TerminalDirectOn") }
-
-    /// direct mode off
-    public static var terminalDirectOff: String { Strings.get("TerminalDirectOff") }
 
     /// Close
     public static var terminalCloseWindow: String { Strings.get("TerminalCloseWindow") }
@@ -2687,15 +2547,6 @@ public enum Strings {
     /// Decks
     public static var officeDecks: String { Strings.get("OfficeDecks") }
 
-    /// next up
-    public static var officeDecksNext: String { Strings.get("OfficeDecksNext") }
-
-    /// criteria
-    public static var officeDecksCriteria: String { Strings.get("OfficeDecksCriteria") }
-
-    /// No decks yet. Make the first one with N, or ask the agent in a session.
-    public static var officeDecksEmpty: String { Strings.get("OfficeDecksEmpty") }
-
     /// goal
     public static var officeGoal: String { Strings.get("OfficeGoal") }
 
@@ -2825,44 +2676,8 @@ public enum Strings {
     /// The goal is reached when every criterion is ticked. {0} left: tick them or delete them.
     public static var officeReachRefused: String { Strings.get("OfficeReachRefused") }
 
-    /// Ship
-    public static var officeReleaseShipTip: String { Strings.get("OfficeReleaseShipTip") }
-
-    /// Goal reached
-    public static var officeGoalReachTip: String { Strings.get("OfficeGoalReachTip") }
-
-    /// Whole release for today
-    public static var officeReleaseFocusTip: String { Strings.get("OfficeReleaseFocusTip") }
-
-    /// Whole goal for today
-    public static var officeGoalFocusTip: String { Strings.get("OfficeGoalFocusTip") }
-
-    /// Start a session for this release
-    public static var officeReleaseSessionTip: String { Strings.get("OfficeReleaseSessionTip") }
-
-    /// Start a session for this goal
-    public static var officeGoalSessionTip: String { Strings.get("OfficeGoalSessionTip") }
-
     /// Let's work on “{0}” of the deck {1}. First look at where we stopped: the cards in work, t...
     public static var officeReleaseSessionPrompt: String { Strings.get("OfficeReleaseSessionPrompt") }
-
-    /// Delete the release
-    public static var officeReleaseDeleteTip: String { Strings.get("OfficeReleaseDeleteTip") }
-
-    /// Delete the goal
-    public static var officeGoalDeleteTip: String { Strings.get("OfficeGoalDeleteTip") }
-
-    /// Delete this release?
-    public static var officeReleaseDeleteTitle: String { Strings.get("OfficeReleaseDeleteTitle") }
-
-    /// Delete this goal?
-    public static var officeGoalDeleteTitle: String { Strings.get("OfficeGoalDeleteTitle") }
-
-    /// “{0}” goes away. Its cards stay in the deck without a release.
-    public static var officeReleaseDeleteBody: String { Strings.get("OfficeReleaseDeleteBody") }
-
-    /// “{0}” goes away. Its cards stay in the deck without a goal.
-    public static var officeGoalDeleteBody: String { Strings.get("OfficeGoalDeleteBody") }
 
     /// release
     public static var officeReleaseWord: String { Strings.get("OfficeReleaseWord") }
@@ -2873,17 +2688,8 @@ public enum Strings {
     /// New goal
     public static var officeNewGoal: String { Strings.get("OfficeNewGoal") }
 
-    /// deck
-    public static var officeChipDeck: String { Strings.get("OfficeChipDeck") }
-
     /// Open the deck
     public static var officeChipDeckTip: String { Strings.get("OfficeChipDeckTip") }
-
-    /// month
-    public static var officeChipMonth: String { Strings.get("OfficeChipMonth") }
-
-    /// cards
-    public static var officeChipCards: String { Strings.get("OfficeChipCards") }
 
     /// choose
     public static var officeChipChoose: String { Strings.get("OfficeChipChoose") }
@@ -2891,17 +2697,11 @@ public enum Strings {
     /// {0} of {1}
     public static var officeOf: String { Strings.get("OfficeOf") }
 
-    /// criteria {0} of {1}
-    public static var officeCriteriaCount: String { Strings.get("OfficeCriteriaCount") }
-
     /// New criterion
     public static var officeCriterionNew: String { Strings.get("OfficeCriterionNew") }
 
     /// Delete criterion
     public static var officeCriterionDelete: String { Strings.get("OfficeCriterionDelete") }
-
-    /// cards · {0}
-    public static var officeReleaseCardsCount: String { Strings.get("OfficeReleaseCardsCount") }
 
     /// New card in this release
     public static var officeReleaseNewCard: String { Strings.get("OfficeReleaseNewCard") }
@@ -2921,12 +2721,6 @@ public enum Strings {
     /// What changes when the goal is reached
     public static var officeGoalGoalHint: String { Strings.get("OfficeGoalGoalHint") }
 
-    /// shipped
-    public static var officeShipped: String { Strings.get("OfficeShipped") }
-
-    /// reached
-    public static var officeReached: String { Strings.get("OfficeReached") }
-
     /// Open “{0}”
     public static var officeOpenRelease: String { Strings.get("OfficeOpenRelease") }
 
@@ -2939,9 +2733,6 @@ public enum Strings {
     /// Open the card
     public static var officeOpenCardTip: String { Strings.get("OfficeOpenCardTip") }
 
-    /// Roadmap
-    public static var officeRoadmap: String { Strings.get("OfficeRoadmap") }
-
     /// Today
     public static var officeToday: String { Strings.get("OfficeToday") }
 
@@ -2950,27 +2741,6 @@ public enum Strings {
 
     /// This week
     public static var officeWeek: String { Strings.get("OfficeWeek") }
-
-    /// promise
-    public static var officePromise: String { Strings.get("OfficePromise") }
-
-    /// forecast
-    public static var officeForecast: String { Strings.get("OfficeForecast") }
-
-    /// intent
-    public static var officeIntent: String { Strings.get("OfficeIntent") }
-
-    /// {0} · {1:ddd, MMMM d}
-    public static var officeFocusDay: String { Strings.get("OfficeFocusDay") }
-
-    /// {0} · until {1:ddd, MMMM d}
-    public static var officeFocusUntil: String { Strings.get("OfficeFocusUntil") }
-
-    /// {0} of {1} done · norm {2}
-    public static var officeFocusCount: String { Strings.get("OfficeFocusCount") }
-
-    /// both environments: {0} of {1}
-    public static var officeFocusBoth: String { Strings.get("OfficeFocusBoth") }
 
     /// No release
     public static var officeNoRelease: String { Strings.get("OfficeNoRelease") }
@@ -2983,12 +2753,6 @@ public enum Strings {
 
     /// blocker
     public static var officeTypeBlocker: String { Strings.get("OfficeTypeBlocker") }
-
-    /// this month · {0:MMMM}
-    public static var officeThisMonth: String { Strings.get("OfficeThisMonth") }
-
-    /// next · {0:MMMM}
-    public static var officeNextMonth: String { Strings.get("OfficeNextMonth") }
 
     /// Later
     public static var officeLater: String { Strings.get("OfficeLater") }
@@ -3014,71 +2778,11 @@ public enum Strings {
     /// done today
     public static var officeWhenDoneToday: String { Strings.get("OfficeWhenDoneToday") }
 
-    /// This month
-    public static var officeRoadmapThisMonth: String { Strings.get("OfficeRoadmapThisMonth") }
-
-    /// Next month
-    public static var officeRoadmapNextMonth: String { Strings.get("OfficeRoadmapNextMonth") }
-
     /// Later
     public static var officeRoadmapLater: String { Strings.get("OfficeRoadmapLater") }
 
-    /// {0} · {1:MMMM}
-    public static var officeRoadmapWhen: String { Strings.get("OfficeRoadmapWhen") }
-
-    /// all decks
-    public static var officeAllDecks: String { Strings.get("OfficeAllDecks") }
-
-    /// Show one deck
-    public static var officeFilterTip: String { Strings.get("OfficeFilterTip") }
-
-    /// moved from {0}
-    public static var officeMovedFrom: String { Strings.get("OfficeMovedFrom") }
-
-    /// from {0} to {1}, {2:MMMM d}
-    public static var officeMove: String { Strings.get("OfficeMove") }
-
-    /// from {0} to later, {1:MMMM d}
-    public static var officeMoveLater: String { Strings.get("OfficeMoveLater") }
-
-    /// Archive
-    public static var archiveTitle: String { Strings.get("ArchiveTitle") }
-
-    /// card
-    public static var archiveColumnCard: String { Strings.get("ArchiveColumnCard") }
-
-    /// deck
-    public static var archiveColumnDeck: String { Strings.get("ArchiveColumnDeck") }
-
-    /// archived
-    public static var archiveColumnWhen: String { Strings.get("ArchiveColumnWhen") }
-
-    /// Search the archive
-    public static var archiveSearch: String { Strings.get("ArchiveSearch") }
-
-    /// {0} of {1} found
-    public static var archiveFound: String { Strings.get("ArchiveFound") }
-
-    /// No archived cards match “{0}”.
-    public static var archiveNothing: String { Strings.get("ArchiveNothing") }
-
     /// The archive is empty. Cards come here when you clear them after the weekly review.
     public static var archiveEmpty: String { Strings.get("ArchiveEmpty") }
-
-    /// Return to the deck's Done
-    public static var archiveRestoreTip: String { Strings.get("ArchiveRestoreTip") }
-
-    /// Delete forever
-    public static var archiveDeleteTip: String { Strings.get("ArchiveDeleteTip") }
-
-    /// Delete this card forever?
-    public static var archiveDeleteTitle: String { Strings.get("ArchiveDeleteTitle") }
-
-    /// “{0}” from the {1} deck leaves the archive. You can't get it back.
-    public static var archiveDeleteBody: String { Strings.get("ArchiveDeleteBody") }
-
-    /// “{0}” leaves the archive. You can't get it back.
-    public static var archiveDeleteBodyNoDeck: String { Strings.get("ArchiveDeleteBodyNoDeck") }
 
     /// The Office folder of this environment. Aiko made it, and it can't be removed.
     public static var officeSettingsPinnedTip: String { Strings.get("OfficeSettingsPinnedTip") }
@@ -3143,9 +2847,6 @@ public enum Strings {
     /// task
     public static var officeTypeTask: String { Strings.get("OfficeTypeTask") }
 
-    /// waits for a blocker
-    public static var officeBlockedMark: String { Strings.get("OfficeBlockedMark") }
-
     /// Done needs the whole checklist closed. {0} left: tick them or delete them.
     public static var officeDoneRefused: String { Strings.get("OfficeDoneRefused") }
 
@@ -3169,27 +2870,6 @@ public enum Strings {
 
     /// {0} of this Office is spoiled, and Aiko cannot read it. The file stays as it is and nothi...
     public static var officeSpoiled: String { Strings.get("OfficeSpoiled") }
-
-    /// No date
-    public static var officeMenuUnfocus: String { Strings.get("OfficeMenuUnfocus") }
-
-    /// Open
-    public static var officeMenuOpen: String { Strings.get("OfficeMenuOpen") }
-
-    /// status
-    public static var officeChipStatus: String { Strings.get("OfficeChipStatus") }
-
-    /// type
-    public static var officeChipType: String { Strings.get("OfficeChipType") }
-
-    /// release
-    public static var officeChipRelease: String { Strings.get("OfficeChipRelease") }
-
-    /// when
-    public static var officeChipFocus: String { Strings.get("OfficeChipFocus") }
-
-    /// repeat
-    public static var officeChipRepeat: String { Strings.get("OfficeChipRepeat") }
 
     /// no release
     public static var officeChipNoRelease: String { Strings.get("OfficeChipNoRelease") }
@@ -3215,23 +2895,14 @@ public enum Strings {
     /// again in the week of {0} – {1}
     public static var officeRepeatAgainWeek: String { Strings.get("OfficeRepeatAgainWeek") }
 
-    /// checklist {0} of {1}
-    public static var officeChecklistCount: String { Strings.get("OfficeChecklistCount") }
-
     /// New item
     public static var officeChecklistNew: String { Strings.get("OfficeChecklistNew") }
 
     /// Delete item
     public static var officeChecklistDelete: String { Strings.get("OfficeChecklistDelete") }
 
-    /// comments · {0}
-    public static var officeComments: String { Strings.get("OfficeComments") }
-
     /// Comment
     public static var officeCommentField: String { Strings.get("OfficeCommentField") }
-
-    /// Send
-    public static var officeCommentSend: String { Strings.get("OfficeCommentSend") }
 
     /// agent
     public static var officeCommentAgent: String { Strings.get("OfficeCommentAgent") }
@@ -3241,33 +2912,6 @@ public enum Strings {
 
     /// yesterday, {0}
     public static var officeYesterday: String { Strings.get("OfficeYesterday") }
-
-    /// Done
-    public static var officeCardDoneTip: String { Strings.get("OfficeCardDoneTip") }
-
-    /// Back to Today
-    public static var officeCardUndoneTip: String { Strings.get("OfficeCardUndoneTip") }
-
-    /// For today
-    public static var officeCardFocusTip: String { Strings.get("OfficeCardFocusTip") }
-
-    /// Start a session for this card
-    public static var officeCardSessionTip: String { Strings.get("OfficeCardSessionTip") }
-
-    /// Archive
-    public static var officeCardArchiveTip: String { Strings.get("OfficeCardArchiveTip") }
-
-    /// Delete
-    public static var officeDelete: String { Strings.get("OfficeDelete") }
-
-    /// Delete this card?
-    public static var officeCardDeleteTitle: String { Strings.get("OfficeCardDeleteTitle") }
-
-    /// “{0}” from the {1} deck goes away. You can't get it back.
-    public static var officeCardDeleteBody: String { Strings.get("OfficeCardDeleteBody") }
-
-    /// “{0}” goes away. You can't get it back.
-    public static var officeCardDeleteBodyInbox: String { Strings.get("OfficeCardDeleteBodyInbox") }
 
     /// Inbox
     public static var officeInbox: String { Strings.get("OfficeInbox") }

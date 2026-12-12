@@ -32,17 +32,22 @@ enum KeyActions {
     /// took the key.
     static func press(_ event: NSEvent, in actions: [KeyAction]) -> Bool {
         guard let name = KeyNames.of(event),
-              let action = once(actions).first(where: { $0.pair.key == name && $0.pair.tone != .closed }) else { return false }
+              let action = once(actions).first(where: { runs($0.pair, on: name) && $0.pair.tone != .closed }) else { return false }
         if !(action.pair.holds && event.isARepeat) {
             action.run()
         }
         return true
     }
 
+    /// A held pair says how long, «Space 0.5s»; its key is the key of the hold.
+    private static func runs(_ pair: KeyPair, on name: String) -> Bool {
+        name == (pair.holds ? InputMap.key(.hold) : pair.key)
+    }
+
     /// A key went up: the hold of its pair ends. True when a held pair has this key.
     static func release(_ event: NSEvent, in actions: [KeyAction]) -> Bool {
         guard let name = KeyNames.of(event),
-              let action = actions.first(where: { $0.pair.holds && $0.pair.key == name }) else { return false }
+              let action = actions.first(where: { $0.pair.holds && runs($0.pair, on: name) }) else { return false }
         action.release?()
         return true
     }
@@ -61,6 +66,19 @@ enum KeyNames {
         if event.modifierFlags.contains(.shift) { name += "Shift+" }
         return name + key
     }
+
+    /// The name with the arrows of a list and of a step under the one name of their action: «↑↓» and
+    /// «Shift+←→».
+    static func ofPair(_ event: NSEvent) -> String? {
+        switch of(event) {
+        case "↑", "↓": InputMap.key(.pick)
+        case "Shift+←", "Shift+→": InputMap.key(.step)
+        case let name: name
+        }
+    }
+
+    /// Where an arrow goes: −1 up or left, +1 down or right.
+    static func step(_ event: NSEvent) -> Int { event.keyCode == 126 || event.keyCode == 123 ? -1 : 1 }
 
     /// The codes of the ANSI layout.
     static let plain: [UInt16: String] = [

@@ -57,37 +57,11 @@ enum OfficeLook {
         refusal(OfficeResult(result.book.office, refusal: result.refusal))
     }
 
-    /// The height of a line of text of this size on Windows: WPF lays Geist Mono in lines of 1.3
-    /// of the size, on whole pixels (11 in 14, 12 in 16, 13 in 17).
-    static func windowsLine(_ size: CGFloat) -> CGFloat {
-        (size * 1.3).rounded()
-    }
-
-    /// The height of a line of text of this size here, as SwiftUI lays it.
-    static func macLine(_ size: CGFloat) -> CGFloat {
-        let font = Theme.monoFont(size)
-        return ceil(font.ascender - font.descender + font.leading)
-    }
-
     /// Small mono words, the Mono of Widgets.cs: quiet names, counts and marks.
     static func tiny(_ text: String, _ tone: Color) -> some View {
         Text(text)
             .font(Theme.mono(Theme.textTiny))
             .foregroundStyle(Lit(tone))
-    }
-}
-
-/// The one chip of the window (D-494): Raised ground, Ink text 11, 18 high, 6 inside, no line.
-struct OfficeChip: View {
-    let text: String
-
-    var body: some View {
-        Text(text)
-            .font(Theme.mono(Theme.textTiny))
-            .foregroundStyle(Theme.ink)
-            .lineLimit(1)
-            .officeChipFace()
-            .fixedSize()
     }
 }
 
@@ -98,53 +72,5 @@ extension View {
         padding(.horizontal, 6)
             .frame(height: 18)
             .background(Theme.raised)
-    }
-}
-
-/// One line of text that may be cut with an ellipsis, with a chip 8 to the right of it. The chip
-/// stays whole and right after the text, also when the text is cut (D-494).
-struct WithChip: View {
-    let text: Text
-    let chip: String?
-
-    var body: some View {
-        HStack(spacing: 8) {
-            text
-                .lineLimit(1)
-                .truncationMode(.tail)
-            if let chip {
-                OfficeChip(text: chip)
-                    .layoutPriority(1)
-            }
-        }
-    }
-}
-
-/// The blocker mark (D-486): the road barrier and a word, in the colour of waiting.
-struct BlockerMark: View {
-    let word: String
-
-    var body: some View {
-        HStack(spacing: 0) {
-            Barrier()
-            OfficeLook.tiny(word, Theme.caution)
-        }
-    }
-}
-
-/// The road barrier of a blocker in the colour of waiting, 4 before what follows it.
-struct Barrier: View {
-    var body: some View {
-        Glyph("road-barrier", .small, Theme.caution)
-            .padding(.trailing, 4)
-    }
-}
-
-extension View {
-    /// Lines of text as high as on Windows: the room SwiftUI lacks goes half above and half below
-    /// every line, so a panel of labels and hints keeps the rhythm of its twin.
-    func windowsLines(_ size: CGFloat) -> some View {
-        let extra = OfficeLook.windowsLine(size) - OfficeLook.macLine(size)
-        return lineSpacing(max(0, extra)).padding(.vertical, extra / 2)
     }
 }

@@ -20,8 +20,8 @@ extension TerminalHost {
     }
 
     /// The questions first, then the page in place of a terminal, the Office, and the window.
-    private func keyDown(_ event: NSEvent) -> Bool {
-        guardKey(event) || closingKey(event) || mainKey(event) || officeKey(event) || renameKey(event) || keyPressed(event)
+    func keyDown(_ event: NSEvent) -> Bool {
+        guardKey(event) || closingKey(event) || mainKey(event) || officeKey(event) || workKey(event) || renameKey(event) || keyPressed(event)
     }
 
     /// A key while a page stands in place of a terminal, or its program ended: its pair runs (D-609).
@@ -31,11 +31,12 @@ extension TerminalHost {
     }
 
     /// The end of a hold: of closing a session or of stopping them all.
-    private func keyReleased(_ event: NSEvent) -> Bool {
+    func keyReleased(_ event: NSEvent) -> Bool {
         if state.closing != nil, KeyNames.of(event) == InputMap.key(.hold) {
             state.closeHold.release()
             return true
         }
+        if officeKeyUp(event) || workKeyUp(event) { return true }
         return office == nil && settings == nil && KeyActions.release(event, in: state.mainActions)
     }
 
@@ -100,7 +101,7 @@ extension TerminalHost {
         case .newSession:
             pickFolderQuickly()
         case .palette:
-            openSessionPalette()
+            openConversationSearch()
         case .nextSession:
             goRound(1)
         case .previousSession:
@@ -147,7 +148,7 @@ extension TerminalHost {
     private func goRound(_ step: Int) {
         let shown = Store.environments().environments.first { $0.name == model.environment }
         let next = model.toNeighbour(
-            step, sessions, pinned: officeFolderForCheck ?? shown?.officeFolder, bound: shown?.projectFolders ?? [])
+            step, sessions, pinned: officeFolder(of: model.environment), bound: shown?.projectFolders ?? [])
         guard next.sessionId != nil, next != model else { return }
         model = next
         draw()

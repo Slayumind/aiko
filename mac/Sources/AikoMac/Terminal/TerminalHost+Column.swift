@@ -29,7 +29,7 @@ extension TerminalHost {
     /// Whether the column is folded now: by Cmd+B, or by a narrow window until Cmd+B opens it.
     var columnFolded: Bool { narrow ? !narrowShown : model.listFolded }
 
-    private var windowWidth: CGFloat { (window?.contentView?.bounds.width ?? 0) / zoom }
+    var windowWidth: CGFloat { (window?.contentView?.bounds.width ?? 0) / zoom }
 
     /// Cmd+B: the column folds away or comes back, on every screen of both branches (D-558, D-595).
     func toggleColumn() {
@@ -41,6 +41,7 @@ extension TerminalHost {
         }
         placeColumn(slide: true)
         draw()
+        office?.showKeys()
     }
 
     /// The column slides to its width or folds away; its inside keeps its width, so it is cut, not
@@ -51,11 +52,12 @@ extension TerminalHost {
         columnDivider?.isHidden = folded || settings != nil
         let width = (panes.shown(.sessions, window: windowWidth) * zoom).rounded()
         zoomedSizes?.list.constant = width
-        moveColumn(to: folded ? 0 : width, slide: slide)
+        if let columnRoom { move(columnRoom, to: folded ? 0 : width, slide: slide) }
     }
 
-    private func moveColumn(to width: CGFloat, slide: Bool) {
-        guard let room = columnRoom, room.constant != width else { return }
+    /// The room of a side panel goes to a width, at once or sliding over the time of a screen.
+    func move(_ room: NSLayoutConstraint, to width: CGFloat, slide: Bool) {
+        guard room.constant != width else { return }
         guard slide, !Motion.reduceMotion else {
             room.constant = width
             return
@@ -86,7 +88,7 @@ extension TerminalHost {
         guard dropped else {
             let shown = (CGFloat(drop.width) * zoom).rounded()
             if !drop.folded { zoomedSizes?.list.constant = shown }
-            moveColumn(to: shown, slide: false)
+            columnRoom?.constant = shown
             return
         }
         if drop.folded {
@@ -101,12 +103,21 @@ extension TerminalHost {
 
     /// The pairs of the keys line for what the list is busy with now.
     func showKeys() {
-        guard office == nil else { return }
+        guard settings == nil else { return }
+        if let office {
+            office.showKeys()
+            return
+        }
         let session = model.session(sessions)
         let hasSession = session != nil && state.stage == .none
         // The question of the guard comes first: the agent stands until it is answered (D-594).
         let mode: ListMode = state.guardStrip != nil && state.stage == .none ? .guarding
             : state.closing != nil ? .closing : state.renaming != nil ? .renaming : .browse
+        // While the keys are in the panel of the work, its page says the pairs (D-590).
+        if mode != .guarding, workInKeys, let page = state.workPage {
+            state.keys = page.keyActions
+            return
+        }
         let pairs = SessionKeys.of(
             mode, hasSession: hasSession, folded: columnFolded, input: hasSession && !stopped ? session?.kind : nil)
         if state.keys.map(\.pair) != pairs.map(\.pair) {
@@ -125,7 +136,7 @@ extension TerminalHost {
         case .new: pickFolderQuickly()
         case .close: askClose()
         case .rename: startRename(model.sessionId)
-        case .find: openSessionPalette()
+        case .find: openConversationSearch()
         case .save: state.renaming.map { finishRename($0, state.newName) }
         case .cancel: state.renaming.map { finishRename($0, nil) }
         case .holdClose: state.closeHold.press()
@@ -242,11 +253,4 @@ struct KeysLineHost: View {
     @ObservedObject var state: TerminalState
 
     var body: some View { KeysLine(actions: state.keys) }
-}
-
-/// The middle of the column in the Office.
-struct OfficeLegendHost: View {
-    weak var host: TerminalHost?
-
-    var body: some View { Color.clear }
 }

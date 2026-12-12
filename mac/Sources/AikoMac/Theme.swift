@@ -62,8 +62,6 @@ enum Theme {
         static let deckViolet = Rgba(0xAD, 0x8D, 0xFD)
         static let deckOrchid = Rgba(0xD6, 0x7E, 0xDB)
         static let deckRose = Rgba(0xE9, 0x6F, 0xA3)
-        /// The tone of the glass of the landing strip over its blurred picture.
-        static let glassTint = Rgba(0x17, 0x17, 0x17, alpha: 0x0D / 255.0)
         /// The voice of the personality: its sample in the settings and its lines in the terminal, in the green of the statuses.
         static let voiceInk = Rgba(0x00, 0xBC, 0x7D)
         // END tools/tokens.py (colours)

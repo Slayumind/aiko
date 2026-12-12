@@ -30,13 +30,7 @@ extension OfficeLook {
     /// "48 карточек", "1 card". The Russian forms count by the last digits (21 карточка); English
     /// has "one" only for 1.
     static func cards(_ count: Int) -> String {
-        let form = russian ? CountForm.of(Int64(count)) : count == 1 ? .one : .many
-        let words = switch form {
-        case .one: Strings.officeCardsOne
-        case .few: Strings.officeCardsFew
-        case .many: Strings.officeCardsMany
-        }
-        return Strings.format(words, count)
+        counted(count, Strings.officeCardsOne, Strings.officeCardsFew, Strings.officeCardsMany)
     }
 
     static func repeats(_ repeats: CardRepeat) -> String {
@@ -70,36 +64,85 @@ extension OfficeLook {
         ])
     }
 
-    /// A column of the roadmap: "this month · November", "next · December", "later".
-    static func column(_ column: RoadmapColumn, _ today: DateOnly) -> String {
-        switch column {
-        case .thisMonth:
-            return OfficeCalendar.fill(Strings.officeThisMonth, [OfficeCalendar.monthName(today.month, genitive: false, russian: russian)])
-        case .nextMonth:
-            let next = today.month % 12 + 1
-            return OfficeCalendar.fill(Strings.officeNextMonth, [OfficeCalendar.monthName(next, genitive: false, russian: russian)])
-        case .later:
-            return Strings.officeLater
+    /// The place of the row as a word of a line or a choice: lower case.
+    static func whenWord(_ when: Horizon) -> String {
+        switch when {
+        case .today: return Strings.officeWhenToday
+        case .tomorrow: return Strings.officeWhenTomorrow
+        case .week: return Strings.officeWhenWeek
+        case .later: return Strings.officeWhenLater
+        case .done: return Strings.officeWhenDone
         }
     }
 
-    /// "moved from October", or nil for a release that was never moved.
-    static func movedFrom(_ release: OfficeRelease, _ today: DateOnly) -> String? {
-        OfficeDocuments.movedFrom(release, today).map {
-            Strings.format(Strings.officeMovedFrom, OfficeCalendar.monthName($0, genitive: true, russian: russian))
+    /// The names of the columns of a scale (D-588): «Сегодня», «Завтра», «На неделе» or «Этот месяц ·
+    /// декабрь», «Следующий · январь», «Позже».
+    static func planColumns(_ scale: PlanScale) -> [String] {
+        scale == .day ? OfficeDay.near.map { when($0) } : [
+            Strings.format(Strings.planMonthThis, month(ahead: 0)), Strings.format(Strings.planMonthNext, month(ahead: 1)),
+            Strings.officeRoadmapLater,
+        ]
+    }
+
+    /// A number with the form of its word: one of the three formats, as the language counts.
+    static func counted(_ count: Int, _ one: String, _ few: String, _ many: String) -> String {
+        let form = russian ? CountForm.of(Int64(count)) : count == 1 ? .one : .many
+        return Strings.format(form == .one ? one : form == .few ? few : many, count)
+    }
+
+    /// «2 комментария», "2 comments".
+    static func comments(_ count: Int) -> String {
+        counted(count, Strings.searchCommentsOne, Strings.searchCommentsFew, Strings.searchCommentsMany)
+    }
+
+    static func author(_ author: String) -> String {
+        switch author {
+        case "agent": return Strings.officeCommentAgent
+        case "owner": return Strings.officeCommentOwner
+        default: return author
         }
     }
 
-    /// Every move of a release, one a line, for the tip of its mark.
-    static func moves(_ release: OfficeRelease) -> String {
-        release.moves.map { move in
-            let from = OfficeCalendar.monthName(move.from, genitive: true, russian: russian)
-            let on = OfficeCalendar.dayMonth(move.on, russian: russian)
-            guard let to = move.to else {
-                return OfficeCalendar.fill(Strings.officeMoveLater, [from, on])
-            }
-            return OfficeCalendar.fill(Strings.officeMove, [from, OfficeCalendar.monthName(to, genitive: false, russian: russian), on])
-        }
-        .joined(separator: "\n")
+    /// «Готово в 16:20» today, «Готово 6 декабря» on another day.
+    static func doneWords(_ at: OfficeMoment) -> String {
+        OfficeCalendar.daysAgo(at, OfficeStore.now) == 0
+            ? Strings.format(Strings.officeDoneAt, time(at)) : Strings.format(Strings.officeDoneOn, day(at))
     }
+
+    // ---- dates in the language of the window ----
+
+    /// The name of a month inside a line: «декабрь», "December".
+    static func month(_ date: DateOnly) -> String { DateWords.month(date.month) }
+
+    /// The name of this month or of a month after it.
+    static func month(ahead: Int) -> String { DateWords.month((OfficeStore.today.month - 1 + ahead) % 12 + 1) }
+
+    /// The name of a month of the roadmap ("2026-10").
+    static func monthName(_ month: String) -> String { DateWords.month(month) ?? month }
+
+    /// «6 декабря», "December 6".
+    static func day(_ date: DateOnly) -> String { DateWords.dayMonth(date) }
+
+    static func day(_ at: OfficeMoment) -> String { day(OfficeCalendar.day(at, on: OfficeStore.now)) }
+
+    /// «пн», "Mon", and the label of a day column: «вс 30», "Sun 30".
+    static func weekday(_ date: DateOnly) -> String { OfficeCalendar.weekday(date, russian: russian) }
+
+    static func weekdayDay(_ date: DateOnly) -> String { weekday(date) + " \(date.day)" }
+
+    static func time(_ at: OfficeMoment) -> String { OfficeCalendar.time(at, on: OfficeStore.now, russian: russian) }
+
+    /// «4 дек», "Dec 4" at the right of a row: three letters of the month in both languages.
+    static func rowDate(_ at: OfficeMoment) -> String {
+        let date = OfficeCalendar.day(at, on: OfficeStore.now)
+        return Strings.format(Strings.searchRowDate, date.day, DateWords.shortMonth(date.month))
+    }
+
+    /// «30 ноя», "Nov 30": the day of a line of the feed of a release.
+    static func feedDay(_ date: DateOnly) -> String {
+        let month = DateWords.shortMonth(date.month)
+        return russian ? "\(date.day) \(month)" : "\(month) \(date.day)"
+    }
+
+    static func capital(_ words: String) -> String { words.prefix(1).uppercased() + words.dropFirst() }
 }

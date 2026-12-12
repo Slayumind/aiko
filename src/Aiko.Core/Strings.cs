@@ -416,14 +416,8 @@ public static class Strings
             ["TerminalEditorHintEmpty"] = ("The field is empty: keys go straight to the terminal", "Поле пустое — клавиши идут прямо в терминал"),
             ["TerminalEditorPicture"] = ("picture {0}", "картинка {0}"),
             ["TerminalEditorPlaceholder"] = ("Type or say", "Напиши или скажи"),
-            ["TerminalSearchHint"] = ("Find an agent", "Найти агента"),
-            ["TerminalSearchKeys"] = ("{key:pick} choose · {key:open} open · {key:back} close", "{key:pick} выбрать · {key:open} открыть · {key:back} закрыть"),
-            ["TerminalSearchOpen"] = ("Open", "Открытые"),
-            ["TerminalSearchClosed"] = ("Closed", "Закрытые"),
-            ["TerminalSearchOutside"] = ("Started outside Aiko", "Начаты вне Aiko"),
             ["TerminalSourceTerminal"] = ("terminal", "терминал"),
             ["TerminalSourceOther"] = ("other app", "другая программа"),
-            ["TerminalNewSession"] = ("New agent", "Новый агент"),
             ["TerminalNewSessionKey"] = ("{key:toSession}", "{key:toSession}"),
             ["TerminalGroupNewSession"] = ("New agent in this folder", "Новый агент в этой папке"),
             ["TerminalGroupNewShell"] = ("Command line in this folder", "Командная строка в этой папке"),
@@ -445,14 +439,9 @@ public static class Strings
             ["TerminalEventFailed"] = ("the turn failed", "ход прервался с ошибкой"),
             ["TerminalEventOutOfLimit"] = ("stopped on the limit", "упёрлась в лимит"),
             ["TerminalTitle"] = ("Aiko", "Aiko"),
-            ["TerminalCreateSession"] = ("Start the agent", "Запустить агента"),
             ["TerminalStoppedLine"] = ("Claude Code stopped. The conversation is saved: press Enter to continue.", "Claude Code остановился. Разговор сохранён: нажми Enter, чтобы продолжить."),
             ["TerminalResume"] = ("continue", "продолжить"),
-            ["TerminalRenameSession"] = ("Rename", "Переименовать"),
-            ["TerminalCloseSession"] = ("Close session", "Закрыть сессию"),
             ["TerminalChooseFolder"] = ("Choose another folder", "Выбрать другую папку"),
-            ["TerminalNoSessionsTitle"] = ("Start your first agent in {0}", "Запусти первого агента в среде {0}"),
-            ["TerminalNoSessionsBody"] = ("Each row is one conversation with an agent in its own folder.", "Каждая строка — разговор с агентом в его папке."),
             ["TerminalStarting"] = ("Starting…", "Запускается…"),
             ["TerminalNotStartedTitle"] = ("Claude Code did not start", "Claude Code не запустился"),
             ["TerminalNotStartedBody"] = ("Aiko did not find claude on this computer.", "Aiko не нашла claude на этом компьютере."),
@@ -466,7 +455,6 @@ public static class Strings
             ["TerminalFolderGoneShell"] = ("There is nowhere to open the command line.", "Командную строку негде открыть."),
             ["TerminalRemoveFromList"] = ("remove from the list", "убрать из списка"),
             ["TerminalWorking"] = ("working", "работает"),
-            ["TerminalDone"] = ("done", "готово"),
             ["TerminalAsleep"] = ("asleep", "спит"),
             ["TerminalStopped"] = ("stopped", "остановилась"),
             ["ShellMoreOne"] = ("… {0} more line", "… ещё {0} строка"),
@@ -501,16 +489,11 @@ public static class Strings
             ["TerminalStartOverBody"] = ("If you start over now, Claude Code and the command lines in this window stop.", "Если начать заново сейчас, Claude Code и командные строки в этом окне остановятся."),
             ["TerminalStopAndStartOver"] = ("stop and start over", "остановить и начать заново"),
             ["TerminalDontStartOver"] = ("don’t start over", "не начинать заново"),
-            ["TerminalStopAndClose"] = ("Stop and close", "Остановить и закрыть"),
             ["TerminalMinimize"] = ("Minimize", "Свернуть"),
             ["TerminalMaximize"] = ("Maximize", "Развернуть"),
             ["TerminalRestore"] = ("Restore", "Восстановить"),
-            ["TerminalKeysClaude"] = ("{key:editor} editor · {key:dictate} voice · {key:search} search", "{key:editor} редактор · {key:dictate} голос · {key:search} поиск"),
-            ["TerminalKeysShell"] = ("{key:askCommand} ask for a command · {key:findInOutput} find in the output · {key:search} search", "{key:askCommand} подсказка команды · {key:findInOutput} найти в выводе · {key:search} поиск"),
             ["CardShortSession"] = ("5h", "5ч"),
             ["CardShortWeek"] = ("wk", "нед"),
-            ["TerminalDirectOn"] = ("direct mode on", "прямой режим вкл"),
-            ["TerminalDirectOff"] = ("direct mode off", "прямой режим выкл"),
             ["TerminalCloseWindow"] = ("Close", "Закрыть"),
             ["VoiceButtonTip"] = ("Voice input · {key:dictate}", "Голосовой ввод · {key:dictate}"),
             ["VoiceStopTip"] = ("Finish recording · {key:dictate}", "Закончить запись · {key:dictate}"),
@@ -567,9 +550,6 @@ public static class Strings
             ["VoiceCloudBusy"] = ("OpenAI asks to wait a minute.", "OpenAI просит подождать минуту."),
             ["Office"] = ("Office", "Офис"),
             ["OfficeDecks"] = ("Decks", "Колоды"),
-            ["OfficeDecksNext"] = ("next up", "ближайшее"),
-            ["OfficeDecksCriteria"] = ("criteria", "критерии"),
-            ["OfficeDecksEmpty"] = ("No decks yet. Make the first one with N, or ask the agent in a session.", "Колод пока нет. Заведи первую клавишей N или попроси агента в сессии."),
             ["OfficeGoal"] = ("goal", "цель"),
             ["OfficeNewDeck"] = ("New deck", "Новая колода"),
             ["OfficeNewDeckName"] = ("name", "название"),
@@ -613,61 +593,32 @@ public static class Strings
             ["OfficeCriterionHeld"] = ("An open blocker holds this criterion. Close the blocker first.", "Критерий держит открытый блокер. Сначала закрой блокер."),
             ["OfficeShipRefused"] = ("Ship when every criterion is ticked. {0} left: tick them or delete them.", "Выпуск — когда отмечены все критерии. Осталось: {0}. Отметь их или удали."),
             ["OfficeReachRefused"] = ("The goal is reached when every criterion is ticked. {0} left: tick them or delete them.", "Цель достигнута — когда отмечены все критерии. Осталось: {0}. Отметь их или удали."),
-            ["OfficeReleaseShipTip"] = ("Ship", "Выпустить"),
-            ["OfficeGoalReachTip"] = ("Goal reached", "Цель достигнута"),
-            ["OfficeReleaseFocusTip"] = ("Whole release for today", "Весь релиз на сегодня"),
-            ["OfficeGoalFocusTip"] = ("Whole goal for today", "Всю цель на сегодня"),
-            ["OfficeReleaseSessionTip"] = ("Start a session for this release", "Начать сессию по релизу"),
-            ["OfficeGoalSessionTip"] = ("Start a session for this goal", "Начать сессию по цели"),
             ["OfficeReleaseSessionPrompt"] = ("Let's work on “{0}” of the deck {1}. First look at where we stopped: the cards in work, their checklists and last comments, the open criteria. Then offer two or three ways to go on and wait for my choice.", "Работаем над «{0}» колоды {1}. Сначала посмотри, на чём мы остановились: карточки в работе, их чек-листы и последние комментарии, открытые критерии. Потом предложи два-три способа продолжить и дождись, что я выберу."),
-            ["OfficeReleaseDeleteTip"] = ("Delete the release", "Удалить релиз"),
-            ["OfficeGoalDeleteTip"] = ("Delete the goal", "Удалить цель"),
-            ["OfficeReleaseDeleteTitle"] = ("Delete this release?", "Удалить релиз?"),
-            ["OfficeGoalDeleteTitle"] = ("Delete this goal?", "Удалить цель?"),
-            ["OfficeReleaseDeleteBody"] = ("“{0}” goes away. Its cards stay in the deck without a release.", "«{0}» удалится. Его карточки останутся в колоде без релиза."),
-            ["OfficeGoalDeleteBody"] = ("“{0}” goes away. Its cards stay in the deck without a goal.", "«{0}» удалится. Её карточки останутся в колоде без цели."),
             ["OfficeReleaseWord"] = ("release", "релиз"),
             ["OfficeNewRelease"] = ("New release", "Новый релиз"),
             ["OfficeNewGoal"] = ("New goal", "Новая цель"),
-            ["OfficeChipDeck"] = ("deck", "колода"),
             ["OfficeChipDeckTip"] = ("Open the deck", "Открыть колоду"),
-            ["OfficeChipMonth"] = ("month", "месяц"),
-            ["OfficeChipCards"] = ("cards", "карточки"),
             ["OfficeChipChoose"] = ("choose", "выбрать"),
             ["OfficeOf"] = ("{0} of {1}", "{0} из {1}"),
-            ["OfficeCriteriaCount"] = ("criteria {0} of {1}", "критерии {0} из {1}"),
             ["OfficeCriterionNew"] = ("New criterion", "Новый критерий"),
             ["OfficeCriterionDelete"] = ("Delete criterion", "Удалить критерий"),
-            ["OfficeReleaseCardsCount"] = ("cards · {0}", "карточки · {0}"),
             ["OfficeReleaseNewCard"] = ("New card in this release", "Новая карточка в релизе"),
             ["OfficeGoalNewCard"] = ("New card for this goal", "Новая карточка для цели"),
             ["OfficeReleaseName"] = ("Release name", "Название релиза"),
             ["OfficeGoalName"] = ("Goal name", "Название цели"),
             ["OfficeReleaseGoalHint"] = ("Goal: what changes when the release is out", "Цель: что изменится, когда релиз выйдет"),
             ["OfficeGoalGoalHint"] = ("What changes when the goal is reached", "Что изменится, когда цель будет достигнута"),
-            ["OfficeShipped"] = ("shipped", "выпущен"),
-            ["OfficeReached"] = ("reached", "достигнута"),
             ["OfficeOpenRelease"] = ("Open “{0}”", "Открыть «{0}»"),
             ["OfficeReleaseNoDeck"] = ("Choose a deck first.", "Сначала выбери колоду."),
             ["OfficeUnlinkTip"] = ("Unlink from the session", "Отвязать от сессии"),
             ["OfficeOpenCardTip"] = ("Open the card", "Открыть карточку"),
-            ["OfficeRoadmap"] = ("Roadmap", "Роадмап"),
             ["OfficeToday"] = ("Today", "Сегодня"),
             ["OfficeTomorrow"] = ("Tomorrow", "Завтра"),
             ["OfficeWeek"] = ("This week", "На неделе"),
-            ["OfficePromise"] = ("promise", "обещание"),
-            ["OfficeForecast"] = ("forecast", "прогноз"),
-            ["OfficeIntent"] = ("intent", "намерение"),
-            ["OfficeFocusDay"] = ("{0} · {1:ddd, MMMM d}", "{0} · {1:ddd, d MMMM}"),
-            ["OfficeFocusUntil"] = ("{0} · until {1:ddd, MMMM d}", "{0} · до {1:ddd, d MMMM}"),
-            ["OfficeFocusCount"] = ("{0} of {1} done · norm {2}", "{0} из {1} готово · норма {2}"),
-            ["OfficeFocusBoth"] = ("both environments: {0} of {1}", "в обеих средах {0} из {1}"),
             ["OfficeNoRelease"] = ("No release", "Без релиза"),
             ["OfficeTypeDebt"] = ("debt", "долг"),
             ["OfficeTypeIdea"] = ("idea", "идея"),
             ["OfficeTypeBlocker"] = ("blocker", "блокер"),
-            ["OfficeThisMonth"] = ("this month · {0:MMMM}", "этот месяц · {0:MMMM}"),
-            ["OfficeNextMonth"] = ("next · {0:MMMM}", "следующий · {0:MMMM}"),
             ["OfficeLater"] = ("Later", "Позже"),
             ["OfficeDone"] = ("Done", "Готово"),
             ["OfficeWhenToday"] = ("today", "сегодня"),
@@ -676,28 +627,8 @@ public static class Strings
             ["OfficeWhenLater"] = ("later", "позже"),
             ["OfficeWhenDone"] = ("done", "готово"),
             ["OfficeWhenDoneToday"] = ("done today", "готово сегодня"),
-            ["OfficeRoadmapThisMonth"] = ("This month", "Этот месяц"),
-            ["OfficeRoadmapNextMonth"] = ("Next month", "Следующий месяц"),
             ["OfficeRoadmapLater"] = ("Later", "Позже"),
-            ["OfficeRoadmapWhen"] = ("{0} · {1:MMMM}", "{0} · {1:MMMM}"),
-            ["OfficeAllDecks"] = ("all decks", "все колоды"),
-            ["OfficeFilterTip"] = ("Show one deck", "Показать одну колоду"),
-            ["OfficeMovedFrom"] = ("moved from {0}", "перенесён с {0}"),
-            ["OfficeMove"] = ("from {0} to {1}, {2:MMMM d}", "с {0} на {1}, {2:d MMMM}"),
-            ["OfficeMoveLater"] = ("from {0} to later, {1:MMMM d}", "с {0} в «позже», {1:d MMMM}"),
-            ["ArchiveTitle"] = ("Archive", "Архив"),
-            ["ArchiveColumnCard"] = ("card", "карточка"),
-            ["ArchiveColumnDeck"] = ("deck", "колода"),
-            ["ArchiveColumnWhen"] = ("archived", "в архиве"),
-            ["ArchiveSearch"] = ("Search the archive", "Поиск по архиву"),
-            ["ArchiveFound"] = ("{0} of {1} found", "найдено {0} из {1}"),
-            ["ArchiveNothing"] = ("No archived cards match “{0}”.", "В архиве нет карточек со словами «{0}»."),
             ["ArchiveEmpty"] = ("The archive is empty. Cards come here when you clear them after the weekly review.", "Архив пуст. Сюда попадают карточки, которые ты убираешь после недельного разбора."),
-            ["ArchiveRestoreTip"] = ("Return to the deck's Done", "Вернуть в «Готово» колоды"),
-            ["ArchiveDeleteTip"] = ("Delete forever", "Удалить навсегда"),
-            ["ArchiveDeleteTitle"] = ("Delete this card forever?", "Удалить карточку навсегда?"),
-            ["ArchiveDeleteBody"] = ("“{0}” from the {1} deck leaves the archive. You can't get it back.", "«{0}» из колоды {1} исчезнет из архива. Вернуть её будет нельзя."),
-            ["ArchiveDeleteBodyNoDeck"] = ("“{0}” leaves the archive. You can't get it back.", "«{0}» исчезнет из архива. Вернуть её будет нельзя."),
             ["OfficeSettingsPinnedTip"] = ("The Office folder of this environment. Aiko made it, and it can't be removed.", "Папка Офиса этой среды. Aiko завела её сама, удалить её нельзя."),
             ["OfficeSettingsSection"] = ("office", "офис"),
             ["OfficeSettingsSwitch"] = ("Office in this environment", "Офис в этой среде"),
@@ -719,7 +650,6 @@ public static class Strings
             ["OfficeNoGoal"] = ("No goal", "Без цели"),
             ["OfficeNewCard"] = ("New card", "Новая карточка"),
             ["OfficeTypeTask"] = ("task", "задача"),
-            ["OfficeBlockedMark"] = ("waits for a blocker", "ждёт блокер"),
             ["OfficeDoneRefused"] = ("Done needs the whole checklist closed. {0} left: tick them or delete them.", "Готово — когда закрыт весь чек-лист. Осталось пунктов: {0}. Отметь их или удали."),
             ["OfficeBusy"] = ("The Office files are busy right now. Nothing changed, try again.", "Файлы Офиса сейчас заняты. Ничего не изменилось — попробуй ещё раз."),
             ["OfficeGone"] = ("This is not in the Office any more. An agent may have moved or deleted it.", "Этого уже нет в Офисе. Похоже, его перенёс или удалил агент."),
@@ -728,13 +658,6 @@ public static class Strings
             ["OfficeUnread"] = ("Aiko could not read the Office files just now. Close what holds them and open the Office again.", "Aiko не смогла прочитать файлы Офиса. Закрой то, что их держит, и открой Офис снова."),
             ["OfficePartlyWritten"] = ("Aiko wrote {0} but could not write {1}. Moved cards may be in both files now: look at them before the next change.", "Aiko записала {0}, а {1} — нет. Перенесённые карточки могут быть теперь в обоих файлах: проверь их перед следующим изменением."),
             ["OfficeSpoiled"] = ("{0} of this Office is spoiled, and Aiko cannot read it. The file stays as it is and nothing changes. Fix the file, or bring back a daily copy in Settings, on the page of this environment.", "Файл {0} этого Офиса испорчен, Aiko не может его прочитать. Файл остаётся как есть, и ничего не меняется. Исправь файл или верни дневную копию в настройках, на странице этой среды."),
-            ["OfficeMenuUnfocus"] = ("No date", "Без срока"),
-            ["OfficeMenuOpen"] = ("Open", "Открыть"),
-            ["OfficeChipStatus"] = ("status", "статус"),
-            ["OfficeChipType"] = ("type", "тип"),
-            ["OfficeChipRelease"] = ("release", "релиз"),
-            ["OfficeChipFocus"] = ("when", "срок"),
-            ["OfficeChipRepeat"] = ("repeat", "повтор"),
             ["OfficeChipNoRelease"] = ("no release", "без релиза"),
             ["OfficeChipNoGoal"] = ("no goal", "без цели"),
             ["OfficeRepeatNone"] = ("no", "нет"),
@@ -743,24 +666,12 @@ public static class Strings
             ["OfficeRepeatSkip"] = ("skip this time", "пропустить этот раз"),
             ["OfficeRepeatAgainDay"] = ("again on {0}", "снова {0}"),
             ["OfficeRepeatAgainWeek"] = ("again in the week of {0} – {1}", "снова на неделе {0} – {1}"),
-            ["OfficeChecklistCount"] = ("checklist {0} of {1}", "чек-лист {0} из {1}"),
             ["OfficeChecklistNew"] = ("New item", "Новый пункт"),
             ["OfficeChecklistDelete"] = ("Delete item", "Удалить пункт"),
-            ["OfficeComments"] = ("comments · {0}", "комментарии · {0}"),
             ["OfficeCommentField"] = ("Comment", "Комментарий"),
-            ["OfficeCommentSend"] = ("Send", "Отправить"),
             ["OfficeCommentAgent"] = ("agent", "агент"),
             ["OfficeCommentOwner"] = ("you", "ты"),
             ["OfficeYesterday"] = ("yesterday, {0}", "вчера, {0}"),
-            ["OfficeCardDoneTip"] = ("Done", "Готово"),
-            ["OfficeCardUndoneTip"] = ("Back to Today", "Вернуть в «Сегодня»"),
-            ["OfficeCardFocusTip"] = ("For today", "На сегодня"),
-            ["OfficeCardSessionTip"] = ("Start a session for this card", "Начать сессию по карточке"),
-            ["OfficeCardArchiveTip"] = ("Archive", "В архив"),
-            ["OfficeDelete"] = ("Delete", "Удалить"),
-            ["OfficeCardDeleteTitle"] = ("Delete this card?", "Удалить карточку?"),
-            ["OfficeCardDeleteBody"] = ("“{0}” from the {1} deck goes away. You can't get it back.", "«{0}» из колоды {1} исчезнет. Вернуть её будет нельзя."),
-            ["OfficeCardDeleteBodyInbox"] = ("“{0}” goes away. You can't get it back.", "«{0}» исчезнет. Вернуть её будет нельзя."),
             ["OfficeInbox"] = ("Inbox", "Входящие"),
             ["OfficeCardDescription"] = ("Description", "Описание"),
             ["OfficeTodayAt"] = ("today, {0}", "сегодня, {0}"),
@@ -2226,29 +2137,11 @@ public static class Strings
     /// Type or say
     public static string TerminalEditorPlaceholder => Get("TerminalEditorPlaceholder");
 
-    /// Find an agent
-    public static string TerminalSearchHint => Get("TerminalSearchHint");
-
-    /// {key:pick} choose · {key:open} open · {key:back} close
-    public static string TerminalSearchKeys => Series.InputMap.Fill(Get("TerminalSearchKeys"));
-
-    /// Open
-    public static string TerminalSearchOpen => Get("TerminalSearchOpen");
-
-    /// Closed
-    public static string TerminalSearchClosed => Get("TerminalSearchClosed");
-
-    /// Started outside Aiko
-    public static string TerminalSearchOutside => Get("TerminalSearchOutside");
-
     /// terminal
     public static string TerminalSourceTerminal => Get("TerminalSourceTerminal");
 
     /// other app
     public static string TerminalSourceOther => Get("TerminalSourceOther");
-
-    /// New agent
-    public static string TerminalNewSession => Get("TerminalNewSession");
 
     /// {key:toSession}
     public static string TerminalNewSessionKey => Series.InputMap.Fill(Get("TerminalNewSessionKey"));
@@ -2313,29 +2206,14 @@ public static class Strings
     /// Aiko
     public static string TerminalTitle => Get("TerminalTitle");
 
-    /// Start the agent
-    public static string TerminalCreateSession => Get("TerminalCreateSession");
-
     /// Claude Code stopped. The conversation is saved: press Enter to continue.
     public static string TerminalStoppedLine => Get("TerminalStoppedLine");
 
     /// continue
     public static string TerminalResume => Get("TerminalResume");
 
-    /// Rename
-    public static string TerminalRenameSession => Get("TerminalRenameSession");
-
-    /// Close session
-    public static string TerminalCloseSession => Get("TerminalCloseSession");
-
     /// Choose another folder
     public static string TerminalChooseFolder => Get("TerminalChooseFolder");
-
-    /// Start your first agent in {0}
-    public static string TerminalNoSessionsTitle => Get("TerminalNoSessionsTitle");
-
-    /// Each row is one conversation with an agent in its own folder.
-    public static string TerminalNoSessionsBody => Get("TerminalNoSessionsBody");
 
     /// Starting…
     public static string TerminalStarting => Get("TerminalStarting");
@@ -2375,9 +2253,6 @@ public static class Strings
 
     /// working
     public static string TerminalWorking => Get("TerminalWorking");
-
-    /// done
-    public static string TerminalDone => Get("TerminalDone");
 
     /// asleep
     public static string TerminalAsleep => Get("TerminalAsleep");
@@ -2481,9 +2356,6 @@ public static class Strings
     /// don’t start over
     public static string TerminalDontStartOver => Get("TerminalDontStartOver");
 
-    /// Stop and close
-    public static string TerminalStopAndClose => Get("TerminalStopAndClose");
-
     /// Minimize
     public static string TerminalMinimize => Get("TerminalMinimize");
 
@@ -2493,23 +2365,11 @@ public static class Strings
     /// Restore
     public static string TerminalRestore => Get("TerminalRestore");
 
-    /// {key:editor} editor · {key:dictate} voice · {key:search} search
-    public static string TerminalKeysClaude => Series.InputMap.Fill(Get("TerminalKeysClaude"));
-
-    /// {key:askCommand} ask for a command · {key:findInOutput} find in the output · {key:search}...
-    public static string TerminalKeysShell => Series.InputMap.Fill(Get("TerminalKeysShell"));
-
     /// 5h
     public static string CardShortSession => Get("CardShortSession");
 
     /// wk
     public static string CardShortWeek => Get("CardShortWeek");
-
-    /// direct mode on
-    public static string TerminalDirectOn => Get("TerminalDirectOn");
-
-    /// direct mode off
-    public static string TerminalDirectOff => Get("TerminalDirectOff");
 
     /// Close
     public static string TerminalCloseWindow => Get("TerminalCloseWindow");
@@ -2679,15 +2539,6 @@ public static class Strings
     /// Decks
     public static string OfficeDecks => Get("OfficeDecks");
 
-    /// next up
-    public static string OfficeDecksNext => Get("OfficeDecksNext");
-
-    /// criteria
-    public static string OfficeDecksCriteria => Get("OfficeDecksCriteria");
-
-    /// No decks yet. Make the first one with N, or ask the agent in a session.
-    public static string OfficeDecksEmpty => Get("OfficeDecksEmpty");
-
     /// goal
     public static string OfficeGoal => Get("OfficeGoal");
 
@@ -2817,44 +2668,8 @@ public static class Strings
     /// The goal is reached when every criterion is ticked. {0} left: tick them or delete them.
     public static string OfficeReachRefused => Get("OfficeReachRefused");
 
-    /// Ship
-    public static string OfficeReleaseShipTip => Get("OfficeReleaseShipTip");
-
-    /// Goal reached
-    public static string OfficeGoalReachTip => Get("OfficeGoalReachTip");
-
-    /// Whole release for today
-    public static string OfficeReleaseFocusTip => Get("OfficeReleaseFocusTip");
-
-    /// Whole goal for today
-    public static string OfficeGoalFocusTip => Get("OfficeGoalFocusTip");
-
-    /// Start a session for this release
-    public static string OfficeReleaseSessionTip => Get("OfficeReleaseSessionTip");
-
-    /// Start a session for this goal
-    public static string OfficeGoalSessionTip => Get("OfficeGoalSessionTip");
-
     /// Let's work on “{0}” of the deck {1}. First look at where we stopped: the cards in work, t...
     public static string OfficeReleaseSessionPrompt => Get("OfficeReleaseSessionPrompt");
-
-    /// Delete the release
-    public static string OfficeReleaseDeleteTip => Get("OfficeReleaseDeleteTip");
-
-    /// Delete the goal
-    public static string OfficeGoalDeleteTip => Get("OfficeGoalDeleteTip");
-
-    /// Delete this release?
-    public static string OfficeReleaseDeleteTitle => Get("OfficeReleaseDeleteTitle");
-
-    /// Delete this goal?
-    public static string OfficeGoalDeleteTitle => Get("OfficeGoalDeleteTitle");
-
-    /// “{0}” goes away. Its cards stay in the deck without a release.
-    public static string OfficeReleaseDeleteBody => Get("OfficeReleaseDeleteBody");
-
-    /// “{0}” goes away. Its cards stay in the deck without a goal.
-    public static string OfficeGoalDeleteBody => Get("OfficeGoalDeleteBody");
 
     /// release
     public static string OfficeReleaseWord => Get("OfficeReleaseWord");
@@ -2865,17 +2680,8 @@ public static class Strings
     /// New goal
     public static string OfficeNewGoal => Get("OfficeNewGoal");
 
-    /// deck
-    public static string OfficeChipDeck => Get("OfficeChipDeck");
-
     /// Open the deck
     public static string OfficeChipDeckTip => Get("OfficeChipDeckTip");
-
-    /// month
-    public static string OfficeChipMonth => Get("OfficeChipMonth");
-
-    /// cards
-    public static string OfficeChipCards => Get("OfficeChipCards");
 
     /// choose
     public static string OfficeChipChoose => Get("OfficeChipChoose");
@@ -2883,17 +2689,11 @@ public static class Strings
     /// {0} of {1}
     public static string OfficeOf => Get("OfficeOf");
 
-    /// criteria {0} of {1}
-    public static string OfficeCriteriaCount => Get("OfficeCriteriaCount");
-
     /// New criterion
     public static string OfficeCriterionNew => Get("OfficeCriterionNew");
 
     /// Delete criterion
     public static string OfficeCriterionDelete => Get("OfficeCriterionDelete");
-
-    /// cards · {0}
-    public static string OfficeReleaseCardsCount => Get("OfficeReleaseCardsCount");
 
     /// New card in this release
     public static string OfficeReleaseNewCard => Get("OfficeReleaseNewCard");
@@ -2913,12 +2713,6 @@ public static class Strings
     /// What changes when the goal is reached
     public static string OfficeGoalGoalHint => Get("OfficeGoalGoalHint");
 
-    /// shipped
-    public static string OfficeShipped => Get("OfficeShipped");
-
-    /// reached
-    public static string OfficeReached => Get("OfficeReached");
-
     /// Open “{0}”
     public static string OfficeOpenRelease => Get("OfficeOpenRelease");
 
@@ -2931,9 +2725,6 @@ public static class Strings
     /// Open the card
     public static string OfficeOpenCardTip => Get("OfficeOpenCardTip");
 
-    /// Roadmap
-    public static string OfficeRoadmap => Get("OfficeRoadmap");
-
     /// Today
     public static string OfficeToday => Get("OfficeToday");
 
@@ -2942,27 +2733,6 @@ public static class Strings
 
     /// This week
     public static string OfficeWeek => Get("OfficeWeek");
-
-    /// promise
-    public static string OfficePromise => Get("OfficePromise");
-
-    /// forecast
-    public static string OfficeForecast => Get("OfficeForecast");
-
-    /// intent
-    public static string OfficeIntent => Get("OfficeIntent");
-
-    /// {0} · {1:ddd, MMMM d}
-    public static string OfficeFocusDay => Get("OfficeFocusDay");
-
-    /// {0} · until {1:ddd, MMMM d}
-    public static string OfficeFocusUntil => Get("OfficeFocusUntil");
-
-    /// {0} of {1} done · norm {2}
-    public static string OfficeFocusCount => Get("OfficeFocusCount");
-
-    /// both environments: {0} of {1}
-    public static string OfficeFocusBoth => Get("OfficeFocusBoth");
 
     /// No release
     public static string OfficeNoRelease => Get("OfficeNoRelease");
@@ -2975,12 +2745,6 @@ public static class Strings
 
     /// blocker
     public static string OfficeTypeBlocker => Get("OfficeTypeBlocker");
-
-    /// this month · {0:MMMM}
-    public static string OfficeThisMonth => Get("OfficeThisMonth");
-
-    /// next · {0:MMMM}
-    public static string OfficeNextMonth => Get("OfficeNextMonth");
 
     /// Later
     public static string OfficeLater => Get("OfficeLater");
@@ -3006,71 +2770,11 @@ public static class Strings
     /// done today
     public static string OfficeWhenDoneToday => Get("OfficeWhenDoneToday");
 
-    /// This month
-    public static string OfficeRoadmapThisMonth => Get("OfficeRoadmapThisMonth");
-
-    /// Next month
-    public static string OfficeRoadmapNextMonth => Get("OfficeRoadmapNextMonth");
-
     /// Later
     public static string OfficeRoadmapLater => Get("OfficeRoadmapLater");
 
-    /// {0} · {1:MMMM}
-    public static string OfficeRoadmapWhen => Get("OfficeRoadmapWhen");
-
-    /// all decks
-    public static string OfficeAllDecks => Get("OfficeAllDecks");
-
-    /// Show one deck
-    public static string OfficeFilterTip => Get("OfficeFilterTip");
-
-    /// moved from {0}
-    public static string OfficeMovedFrom => Get("OfficeMovedFrom");
-
-    /// from {0} to {1}, {2:MMMM d}
-    public static string OfficeMove => Get("OfficeMove");
-
-    /// from {0} to later, {1:MMMM d}
-    public static string OfficeMoveLater => Get("OfficeMoveLater");
-
-    /// Archive
-    public static string ArchiveTitle => Get("ArchiveTitle");
-
-    /// card
-    public static string ArchiveColumnCard => Get("ArchiveColumnCard");
-
-    /// deck
-    public static string ArchiveColumnDeck => Get("ArchiveColumnDeck");
-
-    /// archived
-    public static string ArchiveColumnWhen => Get("ArchiveColumnWhen");
-
-    /// Search the archive
-    public static string ArchiveSearch => Get("ArchiveSearch");
-
-    /// {0} of {1} found
-    public static string ArchiveFound => Get("ArchiveFound");
-
-    /// No archived cards match “{0}”.
-    public static string ArchiveNothing => Get("ArchiveNothing");
-
     /// The archive is empty. Cards come here when you clear them after the weekly review.
     public static string ArchiveEmpty => Get("ArchiveEmpty");
-
-    /// Return to the deck's Done
-    public static string ArchiveRestoreTip => Get("ArchiveRestoreTip");
-
-    /// Delete forever
-    public static string ArchiveDeleteTip => Get("ArchiveDeleteTip");
-
-    /// Delete this card forever?
-    public static string ArchiveDeleteTitle => Get("ArchiveDeleteTitle");
-
-    /// “{0}” from the {1} deck leaves the archive. You can't get it back.
-    public static string ArchiveDeleteBody => Get("ArchiveDeleteBody");
-
-    /// “{0}” leaves the archive. You can't get it back.
-    public static string ArchiveDeleteBodyNoDeck => Get("ArchiveDeleteBodyNoDeck");
 
     /// The Office folder of this environment. Aiko made it, and it can't be removed.
     public static string OfficeSettingsPinnedTip => Get("OfficeSettingsPinnedTip");
@@ -3135,9 +2839,6 @@ public static class Strings
     /// task
     public static string OfficeTypeTask => Get("OfficeTypeTask");
 
-    /// waits for a blocker
-    public static string OfficeBlockedMark => Get("OfficeBlockedMark");
-
     /// Done needs the whole checklist closed. {0} left: tick them or delete them.
     public static string OfficeDoneRefused => Get("OfficeDoneRefused");
 
@@ -3161,27 +2862,6 @@ public static class Strings
 
     /// {0} of this Office is spoiled, and Aiko cannot read it. The file stays as it is and nothi...
     public static string OfficeSpoiled => Get("OfficeSpoiled");
-
-    /// No date
-    public static string OfficeMenuUnfocus => Get("OfficeMenuUnfocus");
-
-    /// Open
-    public static string OfficeMenuOpen => Get("OfficeMenuOpen");
-
-    /// status
-    public static string OfficeChipStatus => Get("OfficeChipStatus");
-
-    /// type
-    public static string OfficeChipType => Get("OfficeChipType");
-
-    /// release
-    public static string OfficeChipRelease => Get("OfficeChipRelease");
-
-    /// when
-    public static string OfficeChipFocus => Get("OfficeChipFocus");
-
-    /// repeat
-    public static string OfficeChipRepeat => Get("OfficeChipRepeat");
 
     /// no release
     public static string OfficeChipNoRelease => Get("OfficeChipNoRelease");
@@ -3207,23 +2887,14 @@ public static class Strings
     /// again in the week of {0} – {1}
     public static string OfficeRepeatAgainWeek => Get("OfficeRepeatAgainWeek");
 
-    /// checklist {0} of {1}
-    public static string OfficeChecklistCount => Get("OfficeChecklistCount");
-
     /// New item
     public static string OfficeChecklistNew => Get("OfficeChecklistNew");
 
     /// Delete item
     public static string OfficeChecklistDelete => Get("OfficeChecklistDelete");
 
-    /// comments · {0}
-    public static string OfficeComments => Get("OfficeComments");
-
     /// Comment
     public static string OfficeCommentField => Get("OfficeCommentField");
-
-    /// Send
-    public static string OfficeCommentSend => Get("OfficeCommentSend");
 
     /// agent
     public static string OfficeCommentAgent => Get("OfficeCommentAgent");
@@ -3233,33 +2904,6 @@ public static class Strings
 
     /// yesterday, {0}
     public static string OfficeYesterday => Get("OfficeYesterday");
-
-    /// Done
-    public static string OfficeCardDoneTip => Get("OfficeCardDoneTip");
-
-    /// Back to Today
-    public static string OfficeCardUndoneTip => Get("OfficeCardUndoneTip");
-
-    /// For today
-    public static string OfficeCardFocusTip => Get("OfficeCardFocusTip");
-
-    /// Start a session for this card
-    public static string OfficeCardSessionTip => Get("OfficeCardSessionTip");
-
-    /// Archive
-    public static string OfficeCardArchiveTip => Get("OfficeCardArchiveTip");
-
-    /// Delete
-    public static string OfficeDelete => Get("OfficeDelete");
-
-    /// Delete this card?
-    public static string OfficeCardDeleteTitle => Get("OfficeCardDeleteTitle");
-
-    /// “{0}” from the {1} deck goes away. You can't get it back.
-    public static string OfficeCardDeleteBody => Get("OfficeCardDeleteBody");
-
-    /// “{0}” goes away. You can't get it back.
-    public static string OfficeCardDeleteBodyInbox => Get("OfficeCardDeleteBodyInbox");
 
     /// Inbox
     public static string OfficeInbox => Get("OfficeInbox");

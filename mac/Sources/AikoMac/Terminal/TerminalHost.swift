@@ -115,35 +115,49 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     var settings: SettingsState?
     var settingsCover: NSView?
 
-    /// The Office while it is open, its scene over the list and the terminal, and the watch of the
-    /// back button of a mouse (D-468).
+    /// The Office while it is open, its scene over the main zone, the watch of the back button of a
+    /// mouse (D-468), and the place it was left at.
     var office: OfficeScene?
     var officeCover: NSView?
     var officeMouseWatch: Any?
+    var officeLeft: OfficePlace?
 
-    /// The Office folder a self test shows instead of the one of the environment.
-    var officeFolderForCheck: String?
+    /// The window was shown once: only the first time it may open on the Plan (D-549).
+    var shownOnce = false
 
-    /// The Office of the chosen environment, watched while the window is open for the release line
-    /// at the terminal (D-497), and the scene of the windows that line opens while the Office is not
-    /// on screen (TerminalHost+OfficeLine.swift).
+    /// The Office folders a self test shows instead of the ones of the environments, in their order.
+    var officeFoldersForCheck: [String] = []
+
+    /// The Office of the chosen environment, watched while the window is open for the release line at
+    /// the terminal (D-497).
     var officeWatch: OfficeStore?
     var officeWatchChange: AnyCancellable?
-    var lineScene: OfficeScene?
+
+    /// The card or release at the right of the terminal (D-590): its host, the session it belongs to,
+    /// its view and room, and the watch of the mouse that gives it the keys.
+    var work: SessionWork?
+    var workSession: String?
+    var workView: NSView?
+    var workRoom: NSLayoutConstraint?
+    var workInner: NSLayoutConstraint?
+    var workDivider: NSView?
+    var workMouseWatch: Any?
 
     /// The first message of a new session for Claude Code, until its terminal starts (D-484, D-497).
     var firstPrompts: [String: String] = [:]
 
-    /// The palette over the window while it is open, and what it finds outside Aiko (D-353).
+    /// New sessions that start in the plan mode, until their terminals start (D-564).
+    var planning: Set<String> = []
+
+    /// The palette over the window while it is open.
     var paletteCover: NSView?
+
+    /// The conversations Claude Code keeps outside Aiko, for the search (D-353).
     let shelf = ConversationShelf()
     var conversations: [Conversation] = []
 
     /// The messages in place of the terminal. Hidden while the terminal shows, so it takes no click.
     var stageCover: NSView?
-
-    /// The screen of the open Office, for its lit section among the tabs.
-    var officePlaceWatch: AnyCancellable?
 
     /// The editor under the terminal (D-354), and the keys line along the bottom of the window.
     let editor = EditorView()
@@ -183,7 +197,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         state.onMove = { [weak self] id, before in self?.move(id, before: before) }
         state.onDragEnded = { [weak self] in self?.draw() }
         state.onNew = { [weak self] folder, kind in self?.start(in: folder, kind: kind) }
-        state.onSearch = { [weak self] in self?.openSessionPalette() }
+        state.onSearch = { [weak self] in self?.openSearch() }
         state.onSettings = { [weak self] in self?.toggleSettings() }
         state.onLens = { [weak self] page in self?.openOffice(at: OfficePlace(page)) }
         wireColumn()
@@ -208,6 +222,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         state.tabs = tabs()
         if window?.isVisible == true {
             showOfficeLine()
+            office?.windowChanged()
         }
     }
 
@@ -221,14 +236,12 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         let window = self.window ?? makeWindow()
         self.window = window
         NSApp.setActivationPolicy(.regular)
+        openOnOfficeOnce()
         draw()
         window.makeKeyAndOrderFront(nil)
         // An Office left open when the window closed watches its folder again and reads what
         // agents changed meanwhile.
-        if let office {
-            office.store.watchFolder()
-            office.store.reload()
-        }
+        office?.resume()
         showOfficeLine()
         placeWindowButtons(window)
         NSApp.activate(ignoringOtherApps: true)
@@ -242,10 +255,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         voice?.close()
         // The Office stays open for the next show, but it stops watching its folder: a closed
         // window has nothing to draw (Aiko is not seen by the system when nothing changes).
-        if let office {
-            OfficeWindow.closeAll(of: office)
-            office.leave()
-        }
+        office?.pause()
         sender.orderOut(nil)
         stopOfficeLine()
         NSApp.setActivationPolicy(.accessory)
@@ -278,13 +288,16 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     /// A new session in a folder, in the environment of the window. The first message, when there
     /// is one, goes to Claude Code as its prompt. Gives the id of the session.
     @discardableResult
-    func start(in folder: String, kind: SessionKind, prompt: String = "") -> String {
+    func start(in folder: String, kind: SessionKind, prompt: String = "", planning: Bool = false) -> String {
         let id = UUID().uuidString.lowercased()
         let name = SessionName.defaultName(folder, taken: sessions.namesIn(model.environment, folder))
         sessions = sessions.add(
             id: id, environment: model.environment, folder: folder, name: name, now: Self.now(), kind: kind)
         if !prompt.isEmpty {
             firstPrompts[id] = prompt
+        }
+        if planning {
+            self.planning.insert(id)
         }
         save()
         model = model.toSession(id, sessions)
@@ -309,7 +322,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         let all = Store.environments().environments
         let environments = all.map(\.name)
         let shownEnvironment = all.first { $0.name == model.environment }
-        let officeFolder = officeFolderForCheck ?? shownEnvironment?.officeFolder
+        let officeFolder = officeFolder(of: model.environment)
         state.persona = all.contains(where: \.persona)
         state.environments = environments
         state.environment = model.environment
@@ -348,6 +361,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         // The line follows the chosen session and environment, as the view of Windows does in Draw.
         if window?.isVisible == true {
             showOfficeLine()
+            office?.windowChanged()
         }
 
         guard let terminal = shown else {
@@ -460,7 +474,8 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
                     sessionId: session.id, started: session.started, hooksFile: TerminalEvents.hooksFile(),
                     onDisk: Self.conversationOnDisk(config, conversation.isEmpty ? session.id : conversation),
                     conversationId: conversation, picturesFolder: Store.folders.picturesFolder(session.id),
-                    firstPrompt: firstPrompts.removeValue(forKey: session.id) ?? ""),
+                    firstPrompt: firstPrompts.removeValue(forKey: session.id) ?? "",
+                    planning: planning.remove(session.id) != nil),
                 inheritedVariables: ProcessEnvironment.inheritedNames)
             arguments = plan.arguments
         }

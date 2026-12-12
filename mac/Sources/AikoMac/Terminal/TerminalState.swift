@@ -20,6 +20,9 @@ final class TerminalState: ObservableObject {
     /// The first run has nothing to switch: its title bar keeps only the window buttons (D-394).
     @Published var firstRun = false
 
+    /// The card or release at the right of the terminal (D-590).
+    @Published var workPage: DocumentPage?
+
     /// The search of the title bar is open: its button is lit.
     @Published var searching = false
 
@@ -51,8 +54,12 @@ final class TerminalState: ObservableObject {
     /// Where the list starts in the column, under the chips of the branches.
     var listTopForCheck: CGFloat = 0
     @Published var settingsOpen = false
-    /// The screen of the Office in the main zone (D-595); nil while the agents are shown.
-    @Published var office: OfficePage?
+    /// The Office in the main zone (D-595); nil while the agents are shown.
+    @Published var scene: OfficeScene?
+
+    /// The lens of the Office whose chip is lit, the Plan or the dashboard; a deck and the search light
+    /// none.
+    @Published var lens: OfficePage?
     /// A quiet dot on the gear while a newer version is out (D-391).
     @Published var updateDot = false
     @Published var stage = StageMessage.none
@@ -93,7 +100,7 @@ final class TerminalState: ObservableObject {
 
 extension TerminalState {
     /// The words after «Aiko» in the title bar.
-    var `where`: String { BranchChips.where(office == nil ? .agents : .office, folded: columnFolded, office == nil ? environment : "") }
+    var `where`: String { BranchChips.where(scene == nil ? .agents : .office, folded: columnFolded, scene == nil ? environment : "") }
 
     /// All agents of both environments, for the face of the Agents chip and its mark.
     var agents: SessionCounts {

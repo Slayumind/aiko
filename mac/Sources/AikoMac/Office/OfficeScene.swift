@@ -1,146 +1,219 @@
 import AikoKit
+import AppKit
+import Combine
 import SwiftUI
 
-/// The screens of the Office (D-468, D-473).
-enum OfficePage: Hashable {
-    /// The register of all decks: the first screen (D-475).
-    case decks
-
-    /// One deck: three columns of statuses, cards grouped by releases (D-477).
-    case deck
-
-    /// Today, Tomorrow and later this week (D-492); a section of the title bar (D-534, D-535).
-    case today
-
-    /// This month, next month and later (D-482).
-    case roadmap
-
-    /// The archive of all decks of the environment (D-485).
-    case archive
-
-    static let plan = OfficePage.today
-    static let dashboard = OfficePage.roadmap
-}
-
-/// Where the Office is: a screen, the deck of the Deck screen, and the release to show first.
-struct OfficePlace: Hashable {
-    let page: OfficePage
-    var deck: String?
-    var release: Int?
-
-    init(_ page: OfficePage, deck: String? = nil, release: Int? = nil) {
-        self.page = page
-        self.deck = deck
-        self.release = release
-    }
-}
-
-/// The model of the screen on show. A screen that has a panel or a field open closes it on Esc
-/// before Esc goes back a screen.
-enum OfficeScreen {
-    case decks(OfficeDecksModel)
-    case deck(OfficeDeckModel)
-    case today(OfficeTodayModel)
-    case roadmap(OfficeRoadmapModel)
-    case archive(OfficeArchiveModel)
-}
-
-/// The Office inside the terminal window, on the place of the list and the terminal, as the
-/// settings are (D-468). The twin of OfficeScene.cs: the screens with their way back, and what the
-/// screens ask the window to do. The way out is the tab of an environment or Esc.
+/// The Office in the main zone of the window (D-595). It shows the Offices of all environments at
+/// once (D-521): one store per environment, in the order of the settings, each with its own files.
+/// The way back is Esc. Over every screen stands one line when the files are in trouble
+/// (OfficeStore.trouble): the screens do not each say it. The twin of OfficeScene.cs.
 @MainActor
-final class OfficeScene: ObservableObject {
-    let store: OfficeStore
+final class OfficeScene: ObservableObject, DocumentHost {
+    /// The stores of all environments, the first environment of the settings first.
+    let stores: [OfficeStore]
+
+    let live: OfficeLive
+
+    /// The widths of the panels on the right of the screens (D-560).
+    let panes: PaneMemory
+
+    /// The list a name of a page opens, over the whole zone.
+    let float = OfficeFloat()
 
     @Published private(set) var place: OfficePlace
-    @Published private(set) var screen: OfficeScreen
+    @Published private(set) var screen = OfficeScreen()
+
+    /// The panel of a new deck, or of a deck that is edited, over the screen.
+    @Published private(set) var deckPanel: NewDeckModel?
+
+    /// The pointer rests on a deck of the column: its rows or divisions stay bright and the rest
+    /// fades (D-595).
+    @Published var lit: DeckId?
+
+    /// Counts the drawings: the column of decks draws again with the screen.
+    @Published private(set) var drawn = 0
 
     /// The refusal of the last change on a screen without a place of its own for words, until the
     /// next change or another screen.
     @Published private(set) var said: String?
 
+    /// One line over the Plan after the first run, what Aiko set up (D-602). It stays while this
+    /// Office is open.
+    @Published var notice: String?
+
+    /// The scales the Plan and the decks were left in, while the window lives (D-586, D-595).
+    var planScale = PlanScale.day
+    var deckScale = DeckScale.day
+
+    /// Whether the left column of the window is folded, and how Cmd+B folds it: the window gives
+    /// both, so every line of the Office starts with the same pair (D-595).
+    var columnFolded: () -> Bool = { false }
+    var columnToggle: () -> Void = {}
+
+    /// The pairs of the screen changed, or the place did: the window draws its keys line and chips.
+    var onKeys: (([KeyAction]) -> Void)?
+    var onPlace: (() -> Void)?
+
+    /// A session is to start for a card (D-481, D-497), for a deck without a first message (D-565)
+    /// or for a release, and an open one is to come forward.
+    var onCardSession: ((OfficeStore, Int) -> Void)?
+    var onDeckSession: ((OfficeStore, String) -> Void)?
+    var onReleaseSession: ((OfficeStore, Int) -> Void)?
+    var onSession: ((String) -> Void)?
+
+    /// The environment of an open session by its id, and the sign of it. Without a window around it
+    /// (a check) every link counts as open, in the environment of its Office.
+    var sessionEnvironment: ((String) -> String?)?
+    var sessionSign: ((String) -> StateSign?)?
+
+    /// The conversations of all environments that the search finds for a query (D-556), and the one
+    /// it chose: it goes on in its own environment.
+    var findConversations: (String) -> [SearchConversation] = { _ in [] }
+    var onConversation: ((String) -> Void)?
+
     private var back: [OfficePlace] = []
+    private var lensLeft = OfficePage.plan
+    private var watches: [AnyCancellable] = []
+    private var around = ""
 
-    /// A card is to be opened in its own window (D-479).
-    var onCardAsked: ((Int) -> Void)?
-
-    /// A release or a goal is to be opened in its own window (D-515).
-    var onReleaseAsked: ((Int) -> Void)?
-
-    /// A new release is to be made in its own window, in a deck or in one chosen there (D-515).
-    var onNewReleaseAsked: ((String?) -> Void)?
-
-    /// A session is to start for a card (D-481) or for a release (D-515).
-    var onSessionAsked: ((Int) -> Void)?
-    var onReleaseSessionAsked: ((Int) -> Void)?
-
-    init(store: OfficeStore, place: OfficePlace = OfficePlace(.decks)) {
-        self.store = store
-        self.place = place
-        screen = .today(OfficeTodayModel(scene: nil))
-        screen = makeScreen(place)
-        store.watchFolder()
+    init(stores: [OfficeStore], place: OfficePlace? = nil, live: OfficeLive = OfficeLive(), panes: PaneMemory = PaneMemory()) {
+        self.stores = stores
+        self.live = live
+        self.panes = panes
+        self.place = place ?? OfficePlace(.plan)
+        for store in stores {
+            watches.append(store.$book.dropFirst().sink { [weak self] _ in self?.redrawSoon() })
+            watches.append(store.$trouble.dropFirst().sink { [weak self] _ in self?.redrawSoon() })
+            store.watchFolder()
+        }
     }
+
+    /// The first screen. Called when the window has given the scene all it knows.
+    func start() { showPlace() }
+
+    // ---- what the screens ask ----
+
+    /// The store of an environment by its name, or the first one for a name it does not know.
+    func storeOf(_ environment: String?) -> OfficeStore {
+        stores.first { $0.environment == environment } ?? stores[0]
+    }
+
+    /// Whether no environment has a deck yet (D-602), or a card.
+    var noDecks: Bool { OfficeDecks.noneIn(stores.map(\.office)) }
+    var noCards: Bool { stores.allSatisfy(\.office.cards.isEmpty) }
+
+    /// The signs of the sessions linked in the Office of a store.
+    func signs(_ store: OfficeStore) -> SessionSigns {
+        guard let sessionSign else { return [:] }
+        return Dictionary(store.office.sessions.compactMap { link in sessionSign(link.session).map { (link.session, $0) } }) { first, _ in first }
+    }
+
+    /// The Offices for the boards of the Plan.
+    var planOffices: [PlanOffice] { stores.map { PlanOffice($0.environment, $0.office, sessions: signs($0)) } }
+
+    /// The deck of a code in any environment: a code is one deck in the whole Office (D-529).
+    func deck(_ code: String?) -> OfficeDeck? {
+        guard let code, !code.isEmpty else { return nil }
+        return stores.lazy.compactMap { $0.office.findDeck(code) }.first
+    }
+
+    /// The name of a deck; the cards without a deck are «Другое».
+    func deckName(_ code: String?) -> String {
+        guard let code, !code.isEmpty else { return Strings.planOther }
+        return deck(code)?.name ?? code
+    }
+
+    /// The fullest window of an environment in percent, nil without numbers.
+    func limitPercent(_ environment: String) -> Int? {
+        live.limits(environment).flatMap { LimitBadge.forSnapshot($0, Date()) }?.percent
+    }
+
+    /// The lens the Office came through to the screen that is open: a release opened whole keeps the
+    /// chip of the Plan or the dashboard lit (D-595); a deck and the search light none.
+    var lens: OfficePage? {
+        switch place.page {
+        case .plan, .dashboard: place.page
+        case .release: lensLeft
+        default: nil
+        }
+    }
+
+    // ---- the way ----
 
     var canGoBack: Bool { !back.isEmpty }
 
     func go(_ next: OfficePlace) {
-        guard next != place else { return }
+        guard next != place else {
+            redraw()
+            return
+        }
         back.append(place)
-        show(next)
+        place = next
+        showPlace()
     }
 
     func goBack() {
-        if let previous = back.popLast() {
-            show(previous)
+        guard let last = back.popLast() else { return }
+        place = last
+        showPlace()
+    }
+
+    /// A card opens on its deck, selected, with the card in the panel (D-579).
+    func openCard(_ store: OfficeStore, _ number: Int) { go(.of(store.office, store.environment, .card, number)) }
+
+    /// A release or a goal opens on its deck the same way, unless the screen shows it in place
+    /// (D-586).
+    func openRelease(_ store: OfficeStore, _ number: Int) {
+        if !screen.selectRelease(store, number) {
+            go(.of(store.office, store.environment, .release, number))
         }
     }
 
-    /// Esc: what the screen has open closes first, then the screen goes back. False on the first
-    /// screen with nothing open: then Esc leaves the Office.
-    func escape() -> Bool {
-        let closed: Bool
-        switch screen {
-        case .decks(let model): closed = model.escape()
-        case .deck(let model): closed = model.escape()
-        case .archive(let model): closed = model.escape()
-        case .today, .roadmap: closed = false
+    /// Enter on a selected release (D-595): the release whole in the main zone, Esc back.
+    func openWhole(_ store: OfficeStore, _ release: Int) {
+        go(OfficePlace(.release, release: release, environment: store.environment))
+    }
+
+    func environment(ofSession id: String) -> String? {
+        guard let sessionEnvironment else {
+            return stores.first { $0.office.sessions.contains { $0.session == id } }?.environment
         }
+        return sessionEnvironment(id)
+    }
 
-        if closed {
-            return true
+    /// Cmd+Enter on a card or a release, on every screen: the open session that works on it comes
+    /// forward in its own environment, or a new one starts (D-570); never a second one.
+    func enterSession(_ store: OfficeStore, _ kind: WorkKind, _ number: Int) {
+        if let link = sessionOf(store, kind, number) {
+            onSession?(link.session)
+        } else if kind == .card {
+            onCardSession?(store, number)
+        } else {
+            onReleaseSession?(store, number)
         }
-
-        guard canGoBack else { return false }
-        goBack()
-        return true
     }
 
-    func openCard(_ number: Int) {
-        onCardAsked?(number)
+    // ---- the deck panel ----
+
+    /// A new deck in an environment, the others to choose from: the «+» at its name in the column.
+    func newDeck(_ store: OfficeStore) { openDeckPanel(NewDeckModel(stores: [store] + stores.filter { $0 !== store })) }
+
+    func editDeck(_ store: OfficeStore, _ deck: OfficeDeck) { openDeckPanel(NewDeckModel(stores: [store], editing: deck)) }
+
+    private func openDeckPanel(_ panel: NewDeckModel) {
+        guard deckPanel == nil else { return }
+        panel.onClosed = { [weak self] in self?.closeDeckPanel() }
+        deckPanel = panel
     }
 
-    func openRelease(_ number: Int) {
-        onReleaseAsked?(number)
-    }
+    func closeDeckPanel() { deckPanel = nil }
 
-    /// The window of a new release: the "+" of the roadmap gives its deck, or nil to choose one.
-    func newRelease(deck: String?) {
-        onNewReleaseAsked?(deck)
-    }
+    // ---- changes ----
 
-    func startSession(_ card: Int) {
-        onSessionAsked?(card)
-    }
-
-    func startReleaseSession(_ release: Int) {
-        onReleaseSessionAsked?(release)
-    }
-
-    /// One change by the person on a screen without a place of its own for words (Today, the
-    /// roadmap, the archive): a refusal is said in the line over the screen until the next change.
+    /// One change by the person on a screen without a place of its own for words (the plan, the
+    /// search): a refusal is said in the line over the screen until the next change.
     @discardableResult
-    func change(_ change: (OfficeData) -> OfficeResult) -> OfficeResult {
+    func change(_ store: OfficeStore, _ change: (OfficeData) -> OfficeResult) -> OfficeResult {
         let result = store.change(change)
         said = OfficeLook.refusal(result)
         return result
@@ -148,84 +221,171 @@ final class OfficeScene: ObservableObject {
 
     /// The same for a change that moves cards between the Office and its archive.
     @discardableResult
-    func changeBook(_ change: (OfficeBook) -> OfficeBookResult) -> OfficeBookResult {
+    func changeBook(_ store: OfficeStore, _ change: (OfficeBook) -> OfficeBookResult) -> OfficeBookResult {
         let result = store.changeBook(change)
         said = OfficeLook.refusal(result)
         return result
     }
 
-    /// The scene goes off screen: the watch of the folder goes with it.
-    func leave() {
-        store.leave()
+    /// The words over the screen: with two environments a trouble names the one whose files it is
+    /// about. Without trouble, the refusal of the last change.
+    var trouble: String? {
+        guard let troubled = stores.first(where: { $0.trouble != nil }), let words = troubled.trouble else { return said }
+        return stores.count > 1 ? troubled.environment + ": " + words : words
     }
 
-    private func show(_ next: OfficePlace) {
-        said = nil
-        place = next
-        screen = makeScreen(next)
+    // ---- the keys ----
+
+    /// The pairs of a screen as a keys line, the pair of the column first; with no deck yet also the
+    /// pair of the first one.
+    func keys(_ pairs: [KeyPair], _ act: (KeyPair) -> KeyAction) -> [KeyAction] {
+        withColumn((noDecks ? [newDeckKey] : []) + pairs.map(act))
     }
 
-    private func makeScreen(_ place: OfficePlace) -> OfficeScreen {
-        switch place.page {
-        case .decks: return .decks(OfficeDecksModel(scene: self))
-        case .deck: return .deck(OfficeDeckModel(scene: self, deck: place.deck ?? "", release: place.release))
-        case .today: return .today(OfficeTodayModel(scene: self))
-        case .roadmap: return .roadmap(OfficeRoadmapModel(scene: self))
-        case .archive: return .archive(OfficeArchiveModel(scene: self))
+    func withColumn(_ actions: [KeyAction]) -> [KeyAction] {
+        [KeyAction(PaneWidths.withToggle([], folded: columnFolded())[0]) { [weak self] in self?.columnToggle() }] + actions
+    }
+
+    var newDeckKey: KeyAction {
+        KeyAction(OfficeDecks.newDeckPair) { [weak self] in self.map { $0.newDeck($0.stores[0]) } }
+    }
+
+    func showKeys() { onKeys?(screen.keyActions) }
+
+    /// A key of the keyboard while no field takes it. Esc goes back a screen; on the first screen it
+    /// stays: the Office is a branch, and the agents are Cmd+1 away (D-595).
+    func key(_ event: NSEvent) -> Bool {
+        if let deckPanel { return deckPanel.key(event) }
+        if float.anchor != nil, KeyNames.of(event) == InputMap.key(.back) {
+            float.close()
+            return true
         }
+        if noDecks, KeyNames.of(event) == InputMap.key(.new) {
+            newDeck(stores[0])
+            return true
+        }
+        if screen.key(event) { return true }
+        if KeyNames.of(event) == InputMap.key(.back) {
+            goBack()
+            return true
+        }
+        // A plain key the screen has no use for makes no sound; the keys of the window go on.
+        return event.modifierFlags.isDisjoint(with: [.command, .control, .option])
+    }
+
+    func keyUp(_ event: NSEvent) -> Bool {
+        guard deckPanel == nil else { return false }
+        return screen.keyUp(event)
+    }
+
+    // ---- drawing ----
+
+    /// The sessions or the limits of the window changed: a screen draws again when one of what it
+    /// says of them changed (D-578).
+    func windowChanged() {
+        if around != aroundNow() { redraw() }
+    }
+
+    /// The conversations were read again: the screen finds once more.
+    func conversationsRead() { redraw() }
+
+    /// The window closed with the Office in it: it stays for the next show, but nothing watches its
+    /// folders. Shown again, it reads what agents changed meanwhile.
+    func pause() { stores.forEach { $0.leave() } }
+
+    func resume() {
+        for store in stores {
+            store.watchFolder()
+            store.reload()
+        }
+    }
+
+    /// The scene goes off screen: the watch of every folder goes with it.
+    func leave() {
+        watches = []
+        pause()
+    }
+
+    private func aroundNow() -> String {
+        let signs = stores.flatMap { store in store.office.sessions.map { "\($0.session)=\(sessionSign?($0.session)?.rawValue ?? "")" } }
+        let limits = stores.map { "\(limitPercent($0.environment) ?? -1)" }
+        let sessions = live.sessions()
+        return (signs + limits + ["\(sessions.waiting)", sessions.firstWaiting ?? ""]).joined(separator: ",")
+    }
+
+    /// After the change is in: the publisher speaks before the value is set.
+    private func redrawSoon() {
+        DispatchQueue.main.async { [weak self] in self?.redraw() }
+    }
+
+    private func redraw() {
+        around = aroundNow()
+        screen.refresh()
+        drawn += 1
+        showKeys()
+    }
+
+    private func showPlace() {
+        said = nil
+        float.close()
+        if place.page == .plan || place.page == .dashboard { lensLeft = place.page }
+        around = aroundNow()
+        screen = switch place.page {
+        case .plan: PlanScreen(scene: self)
+        case .deck: DeckScreen(scene: self, place: place)
+        case .release: ReleaseScreen(scene: self, place: place)
+        case .dashboard: DashScreen(scene: self)
+        case .search: SearchScreen(scene: self, only: place.filter)
+        }
+        screen.refresh()
+        drawn += 1
+        showKeys()
+        onPlace?()
     }
 }
 
-/// The Office on screen: the screen of the place, faded in as on Windows.
+/// The Office on screen. The old screen fades over the new one, as on Windows.
 struct OfficeSceneView: View {
     @ObservedObject var scene: OfficeScene
 
     var body: some View {
         VStack(spacing: 0) {
-            OfficeTroubleLine(store: scene.store, scene: scene)
-            screen
-        }
-        .background(Theme.background)
-    }
-
-    private var screen: some View {
-        Group {
-            switch scene.screen {
-            case .decks(let model): OfficeDecksView(model: model, store: scene.store)
-            case .deck(let model): OfficeDeckView(model: model, store: scene.store)
-            case .today(let model): OfficeTodayView(model: model, drag: model.drag, store: scene.store)
-            case .roadmap(let model): OfficeRoadmapView(model: model, drag: model.drag, store: scene.store)
-            case .archive(let model): OfficeArchiveView(model: model, store: scene.store)
-            }
-        }
-        .id(scene.place)
-        .transition(.opacity)
-        .animation(Motion.curve(Motion.standard, Motion.screen), value: scene.place)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(Theme.background)
-    }
-}
-
-/// One line over every screen while the files are in trouble (OfficeStore.trouble): the screens do
-/// not each say it. The words in Caution, the page gutter on both sides, a line under them. Gone
-/// when the files are well again. Without trouble it says the refusal of the last change, if a
-/// screen gave one. The twin of ShowTrouble in OfficeScene.cs.
-private struct OfficeTroubleLine: View {
-    @ObservedObject var store: OfficeStore
-    @ObservedObject var scene: OfficeScene
-
-    var body: some View {
-        if let words = store.trouble ?? scene.said {
-            VStack(spacing: 0) {
-                Text(words)
-                    .font(Theme.mono(Theme.textSmall))
-                    .foregroundStyle(Theme.caution)
-                    .windowsLines(Theme.textSmall)
-                    .fixedSize(horizontal: false, vertical: true)
+            if let words = scene.trouble {
+                SmallText(words, Theme.caution)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(EdgeInsets(top: 8, leading: Theme.pageGutter, bottom: 8, trailing: Theme.pageGutter))
                 Rule()
             }
+            ZStack {
+                OfficeScreenView(screen: scene.screen, scene: scene)
+                    .id(ObjectIdentifier(scene.screen))
+                    .transition(.opacity)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .animation(Motion.curve(Motion.standard, Motion.screen), value: scene.place)
         }
+        .background(Theme.background)
+        .deckPanel(scene.deckPanel, close: { scene.closeDeckPanel() })
+        .officeFloatLayer(scene.float)
+    }
+}
+
+/// The view of one screen. It keeps its own screen while it fades out under the next one.
+private struct OfficeScreenView: View {
+    let screen: OfficeScreen
+    let scene: OfficeScene
+
+    var body: some View {
+        Group {
+            switch screen {
+            case let plan as PlanScreen: PlanScreenView(screen: plan, scene: scene)
+            case let deck as DeckScreen: DeckScreenView(screen: deck, scene: scene)
+            case let release as ReleaseScreen: ReleaseScreenView(screen: release)
+            case let dash as DashScreen: DashScreenView(screen: dash, scene: scene)
+            case let search as SearchScreen: SearchScreenView(screen: search, scene: scene)
+            default: Color.clear
+            }
+        }
+        .background(Theme.background)
     }
 }

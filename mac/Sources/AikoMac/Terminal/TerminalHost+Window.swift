@@ -26,7 +26,7 @@ extension TerminalHost {
         place(window, sessions.window)
 
         let bar = zoomed(TitleBarView(state: state))
-        let list = zoomed(ColumnView(state: state) { [weak self] in OfficeLegendHost(host: self) })
+        let list = zoomed(ColumnView(state: state))
         listView = list
         self.bar = bar
         let cover = zoomed(StageView(state: state))
@@ -38,13 +38,20 @@ extension TerminalHost {
         stage.layer?.backgroundColor = Theme.nsBackground.cgColor
 
         let root = NSView()
-        for view in [bar, listHolder, list, stage, cover] as [NSView] {
+        let workHolder = NSView()
+        workHolder.wantsLayer = true
+        workHolder.layer?.masksToBounds = true
+        let work = zoomed(WorkPanelView(state: state))
+        workView = work
+        for view in [bar, listHolder, list, stage, cover, workHolder, work] as [NSView] {
             view.translatesAutoresizingMaskIntoConstraints = false
         }
         root.addSubview(listHolder)
         listHolder.addSubview(list)
         root.addSubview(stage)
         root.addSubview(cover)
+        root.addSubview(workHolder)
+        workHolder.addSubview(work)
         root.addSubview(bar)
         let keys = zoomed(KeysLineHost(state: state))
         keys.translatesAutoresizingMaskIntoConstraints = false
@@ -54,12 +61,20 @@ extension TerminalHost {
         divider.translatesAutoresizingMaskIntoConstraints = false
         root.addSubview(divider)
         columnDivider = divider
+        let workLine = zoomed(workDividerView())
+        workLine.translatesAutoresizingMaskIntoConstraints = false
+        root.addSubview(workLine)
+        workDivider = workLine
 
         // The list keeps its width while its column slides, so it is cut, not squeezed.
         let listWidth = listHolder.widthAnchor.constraint(equalToConstant: 0)
         columnRoom = listWidth
         let keysRoom = keys.heightAnchor.constraint(equalToConstant: 0)
         self.keysRoom = keysRoom
+        let workRoom = workHolder.widthAnchor.constraint(equalToConstant: 0)
+        self.workRoom = workRoom
+        let workInner = work.widthAnchor.constraint(equalToConstant: 0)
+        self.workInner = workInner
         let barHeight = bar.heightAnchor.constraint(equalToConstant: 0)
         let listInner = list.widthAnchor.constraint(equalToConstant: 0)
         zoomedSizes = (barHeight, listInner)
@@ -77,7 +92,19 @@ extension TerminalHost {
             list.bottomAnchor.constraint(equalTo: listHolder.bottomAnchor),
             listInner,
             stage.leadingAnchor.constraint(equalTo: listHolder.trailingAnchor),
-            stage.trailingAnchor.constraint(equalTo: root.trailingAnchor),
+            stage.trailingAnchor.constraint(equalTo: workHolder.leadingAnchor),
+            workHolder.trailingAnchor.constraint(equalTo: root.trailingAnchor),
+            workHolder.topAnchor.constraint(equalTo: bar.bottomAnchor),
+            workHolder.bottomAnchor.constraint(equalTo: keys.topAnchor),
+            workRoom,
+            work.leadingAnchor.constraint(equalTo: workHolder.leadingAnchor),
+            work.topAnchor.constraint(equalTo: workHolder.topAnchor),
+            work.bottomAnchor.constraint(equalTo: workHolder.bottomAnchor),
+            workInner,
+            workLine.centerXAnchor.constraint(equalTo: workHolder.leadingAnchor),
+            workLine.widthAnchor.constraint(equalToConstant: PaneDivider.grip),
+            workLine.topAnchor.constraint(equalTo: bar.bottomAnchor),
+            workLine.bottomAnchor.constraint(equalTo: keys.topAnchor),
             stage.topAnchor.constraint(equalTo: bar.bottomAnchor),
             stage.bottomAnchor.constraint(equalTo: keys.topAnchor),
             cover.leadingAnchor.constraint(equalTo: stage.leadingAnchor),
@@ -141,6 +168,7 @@ extension TerminalHost {
         keysRoom?.constant = (Theme.keysBar * zoom).rounded()
         followWidth()
         placeColumn(slide: false)
+        placeWork(slide: false)
         let font = Self.terminalFont()
         for terminal in terminals.values where terminal.font != font {
             terminal.font = font
@@ -208,6 +236,7 @@ extension TerminalHost {
             narrowShown = false
         }
         placeColumn(slide: false)
+        placeWork(slide: false)
     }
 
     func windowDidExitFullScreen(_ notification: Notification) {

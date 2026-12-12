@@ -5,9 +5,8 @@ import SwiftUI
 /// TerminalPanel.cs and TerminalPanel.TitleBar.cs: the pair of the branches at the top, Agents and
 /// Office; its middle is the list of agents of an environment or the column of decks; at the bottom
 /// the pair of the environments, or Plan and Dashboard in the Office.
-struct ColumnView<Legend: View>: View {
+struct ColumnView: View {
     @ObservedObject var state: TerminalState
-    @ViewBuilder let legend: () -> Legend
 
     var body: some View {
         VStack(spacing: 0) {
@@ -15,11 +14,11 @@ struct ColumnView<Legend: View>: View {
             Rule()
                 .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .named("column")).maxY }) { state.listTopForCheck = $0 }
             Group {
-                if state.office == nil { SessionListView(state: state) } else { legend() }
+                if let scene = state.scene { DeckLegend(scene: scene) } else { SessionListView(state: state) }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             Rule()
-            ChipPair(chips: state.office == nil ? environments : lenses)
+            ChipPair(chips: state.scene == nil ? environments : lenses)
         }
         .coordinateSpace(name: "column")
         .background(Theme.background)
@@ -28,7 +27,7 @@ struct ColumnView<Legend: View>: View {
 
     private var branches: [ChipLook] {
         let agents = state.agents
-        let inOffice = state.office != nil
+        let inOffice = state.scene != nil
         return [
             ChipLook(
                 word: Strings.branchAgents, chosen: !inOffice, icon: .face(BranchChips.face(agents, state.tabs.map { $0.limit?.percent }, persona: state.persona)),
@@ -42,8 +41,8 @@ struct ColumnView<Legend: View>: View {
 
     private var lenses: [ChipLook] {
         [
-            ChipLook(word: Strings.officePlan, chosen: state.office == .plan, icon: .glyph("plan-list")) { state.onLens?(.plan) },
-            ChipLook(word: Strings.officeDashboard, chosen: state.office == .dashboard, icon: .glyph("poll-vertical")) { state.onLens?(.dashboard) },
+            ChipLook(word: Strings.officePlan, chosen: state.lens == .plan, icon: .glyph("plan-list")) { state.onLens?(.plan) },
+            ChipLook(word: Strings.officeDashboard, chosen: state.lens == .dashboard, icon: .glyph("poll-vertical")) { state.onLens?(.dashboard) },
         ]
     }
 

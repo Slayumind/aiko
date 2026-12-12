@@ -45,7 +45,8 @@ sealed class DashPanel(PlanLook look, IReadOnlyList<DashOffice> offices, Action<
             {
                 var weight = view?.Environments.FirstOrDefault(e => e.Name == limit.Environment)?.Weight;
                 var name = BracketChoice.Bracketed(limit.Environment, view?.Environment == limit.Environment);
-                var text = weight is { } w && view is not null ? SpendBoard.Words(w, view with { Environment = null }) + " · " + limit.Text : limit.Text;
+                var spent = weight is { } w && view is not null ? SpendBoard.Words(w, view with { Environment = null }) : "";
+                var text = string.Join(" · ", new[] { spent, limit.Text }.Where(part => part.Length > 0));
                 var pair = (Grid)PlanLook.Pair(name, text);
                 pair.Children.OfType<TextBlock>().Last().TextWrapping = TextWrapping.Wrap;
                 pair.Cursor = System.Windows.Input.Cursors.Hand;

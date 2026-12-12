@@ -160,10 +160,13 @@ struct TitledFrame<Title: View, Aside: View, Content: View>: View {
                     .offset(x: Self.titleLeft)
             }
             .overlay(alignment: .topTrailing) {
-                aside()
-                    .fixedSize()
-                    .onGeometryChange(for: CGSize.self, of: \.size) { asideSize = $0 }
-                    .offset(x: -Self.titleLeft)
+                // An empty label is measured as 10 by 10 and would cut the line.
+                if Aside.self != EmptyView.self {
+                    aside()
+                        .fixedSize()
+                        .onGeometryChange(for: CGSize.self, of: \.size) { asideSize = $0 }
+                        .offset(x: -Self.titleLeft)
+                }
             }
     }
 

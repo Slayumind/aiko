@@ -159,8 +159,8 @@ struct GlitchName: View {
                 ForEach(glitch.from..<min(glitch.from + glitch.length, letters.count), id: \.self) { at in
                     let shift: CGFloat = (letters[at].unicodeScalars.first?.value ?? 0) % 2 == 0 ? 3 : -3
                     let left = CGFloat(at) * advance + shift
-                    Text(String(letters[at])).foregroundStyle(Theme.deckViolet.opacity(0.8)).offset(x: left - 2)
-                    Text(String(letters[at])).foregroundStyle(Theme.limitNear.opacity(0.8)).offset(x: left + 2)
+                    Text(String(letters[at])).foregroundStyle(Theme.deckViolet).opacity(0.8).offset(x: left - 2)
+                    Text(String(letters[at])).foregroundStyle(Theme.limitNear).opacity(0.8).offset(x: left + 2)
                     Text(String(letters[at])).foregroundStyle(tone).offset(x: left)
                 }
             }

@@ -13,7 +13,7 @@ struct OfficeFolderRow: View {
                 .foregroundStyle(Theme.ink)
                 .lineLimit(1)
                 .truncationMode(.tail)
-            OfficeChip(text: Strings.office)
+            Chip(text: Strings.office)
         }
         .frame(height: 28)
         .padding(EdgeInsets(top: 4, leading: 10, bottom: 4, trailing: 4))

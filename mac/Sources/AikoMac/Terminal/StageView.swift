@@ -114,6 +114,6 @@ struct StoppedView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             KeyPairButton(action: KeyAction(MainKeys.resume) { state.onResume?() })
         }
-        .padding(EdgeInsets(top: 10, leading: 16, bottom: 12, trailing: 16))
+        .padding(EdgeInsets(top: 10, leading: Theme.panelSide, bottom: 12, trailing: Theme.panelSide))
     }
 }

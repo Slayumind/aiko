@@ -267,7 +267,7 @@ enum TerminalCheck {
         case "folded": host.toggleColumn()
         case "quit": host.askToStop(.quit) { _ in }
         case "settings": host.openSettings(at: .general)
-        case "search": host.openSessionPalette()
+        case "search": host.openConversationSearch()
         case "folders": host.pickFolderQuickly()
         case "narrow": host.resizeForCheck(width: 640)
         case "drag": holdDrag(host)
