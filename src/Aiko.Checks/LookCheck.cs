@@ -33,6 +33,7 @@ static class LookCheck
         CheckFrameGap(Check);
         CheckTerminalBar(Check);
         CheckBarsAtEdge(Check);
+        CheckGlitchClock(Check);
         CheckIsland(Check);
         CheckIslandEdge(Check, ScreenEdge.Left);
         CheckIslandEdge(Check, ScreenEdge.Top);
@@ -117,6 +118,28 @@ static class LookCheck
         }
 
         TerminalSurface.Zoom = kept;
+    }
+
+    /// The clock of the glitches (D-614) runs near the end of a limit, and stands in a window that is
+    /// minimized.
+    private static void CheckGlitchClock(Action<string, bool, string> check)
+    {
+        if (!Motion.IsOn)
+        {
+            return;
+        }
+
+        var panel = TerminalSnapshot.Sessions("low");
+        var window = Offscreen(panel);
+        window.Show();
+        window.UpdateLayout();
+        window.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        var seen = panel.GlitchesRunForCheck;
+        panel.InView = false;
+        var minimized = panel.GlitchesRunForCheck;
+        panel.InView = true;
+        check("the glitches of a limit stand while the window is minimized", seen && !minimized && panel.GlitchesRunForCheck, $"seen {seen}, minimized {minimized}");
+        window.Close();
     }
 
     private static ResourceDictionary Styles() =>
