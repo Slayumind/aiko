@@ -648,6 +648,18 @@
   ],
   "windows": [
     {
+      "name": "no environment yet, on the first run: the window stands on none and does not fall",
+      "environments": [],
+      "actions": [],
+      "steps": [
+        {
+          "environment": "",
+          "session": null,
+          "view": "noSessions"
+        }
+      ]
+    },
+    {
       "name": "opens on the session that was open last",
       "environments": [
         "Aiko",

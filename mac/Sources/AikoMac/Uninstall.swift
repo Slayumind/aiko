@@ -34,6 +34,7 @@ enum Uninstall {
     /// from a disk image or the Downloads folder, which macOS runs from a read-only place of its
     /// own (App Translocation).
     static var canBinTheApp: Bool {
+        if ApartHome.on { return false }
         let bundle = Bundle.main.bundleURL.path
         if bundle.contains("/AppTranslocation/") { return false }
 
@@ -76,10 +77,10 @@ enum Uninstall {
 
         let outcome = binTheApp() ? Outcome.done : .appStays
 
-        // The last line: after this the folder the log lives in is gone, and writing would make it
-        // again.
+        // The last line: after this nothing is written, as writing would make the folders again.
         Log.write("uninstall: \(folders.count) Claude Code folders put back, "
             + "app \(outcome == .done ? "in the Bin" : "left in place")")
+        Store.markRemoved()
         removeOwnFolders(
             keepMemory: UninstallPlan.keepsMemory(keepMemory, worthKeeping: memoryIsWorthKeeping))
 

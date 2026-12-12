@@ -12,6 +12,7 @@ enum Log {
     static var filePath: String { Store.folders.logFile }
 
     static func write(_ message: String) {
+        guard !Store.removed else { return }
         lock.lock()
         defer { lock.unlock() }
 

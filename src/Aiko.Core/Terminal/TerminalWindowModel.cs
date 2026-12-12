@@ -35,11 +35,11 @@ public sealed record TerminalWindowModel(string Environment, string? SessionId)
     public TerminalWindowModel ToggledList() => this with { ListFolded = !ListFolded };
 
     /// The window as it opens: on the session that was open last, or on the first environment.
-    /// environments is never empty.
+    /// With no environment yet, as on the first run, it stands on none.
     public static TerminalWindowModel Opened(TerminalSessions sessions, IReadOnlyList<string> environments)
     {
         var last = sessions.LastId is { } id ? sessions.Find(id) : null;
-        var environment = last is not null && environments.Contains(last.Environment) ? last.Environment : environments[0];
+        var environment = last is not null && environments.Contains(last.Environment) ? last.Environment : environments.FirstOrDefault() ?? "";
         return new TerminalWindowModel(environment, sessions.ToOpen(environment)?.Id);
     }
 

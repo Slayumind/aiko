@@ -279,6 +279,10 @@ final class AikoShell {
             return
         }
 
+        if what == "first-run" || what == "remove" {
+            FirstRunCheck.run(what, value, self)
+            return
+        }
 
         if what == "terminal" {
             TerminalCheck.run(terminal) { [weak self] in self?.icon.isShown ?? false }

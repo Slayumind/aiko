@@ -116,6 +116,8 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     var settingsCover: NSView?
     /// Follows the field that has the keyboard while the settings are open.
     var fieldWatch: NSKeyValueObservation?
+    /// The environments the sessions and the window go by: a change is followed from them.
+    private var followed: EnvironmentSettings
 
     /// The Office while it is open, its scene over the main zone, the watch of the back button of a
     /// mouse (D-468), and the place it was left at.
@@ -191,8 +193,8 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
 
     init(limitsOf: @escaping (String) -> LimitSnapshot?) {
         self.limitsOf = limitsOf
-        let environments = Store.environments().environments.map(\.name)
-        model = TerminalWindowModel.opened(Store.terminal(), environments)
+        followed = Store.environments()
+        model = TerminalWindowModel.opened(Store.terminal(), followed.environments.map(\.name))
         super.init()
         state.onEnvironment = { [weak self] name in self?.toEnvironment(name) }
         state.onChoose = { [weak self] id in self?.choose(id) }
@@ -387,6 +389,23 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         showLoader(over: terminal as? AikoTerminalView)
         showShell(for: model.sessionId, terminal: terminal)
         focusOpenTerminal()
+    }
+
+    /// The settings changed the environments under the open window: the sessions go with a renamed one,
+    /// as they are known by its name, and the window stays on it.
+    func followEnvironments() {
+        let now = Store.environments()
+        let before = followed
+        guard now != before else { return }
+        followed = now
+        sessions = sessions.follow(before, now)
+        let names = now.environments.map(\.name)
+        if !names.contains(model.environment) {
+            let folders = before.environments.first { $0.name == model.environment }?.configDirectories
+            let renamed = now.environments.first { $0.configDirectories == folders }
+            model = renamed.map { model.renamed($0.name) } ?? TerminalWindowModel.opened(sessions, names)
+        }
+        save()
     }
 
     /// What stands in place of the terminal: the question before stopping first, then the empty

@@ -35,6 +35,7 @@ extension TerminalHost {
             self.askToRemoveEnvironment(name, step)
         }
         state.onChanged = { [weak self] in
+            self?.followEnvironments()
             self?.voice?.use(Store.settings())
             self?.onSettingsChanged?()
             self?.applyZoom()
@@ -76,6 +77,7 @@ extension TerminalHost {
         var app = Store.settings()
         app.terminalShown = true
         Store.saveSettings(app)
+        followEnvironments()
         model = TerminalWindowModel.opened(sessions, Store.environments().environments.map(\.name))
         onSettingsChanged?()
         draw()

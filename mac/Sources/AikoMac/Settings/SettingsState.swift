@@ -469,7 +469,7 @@ final class SettingsState: ObservableObject {
         Task.detached {
             let outcome = Uninstall.everything(keepMemory: keepMemory, keepOffice: keepOffice)
             await MainActor.run { [weak self] in
-                if outcome == .appStays {
+                if outcome == .appStays && !ApartHome.on {
                     NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
                 }
                 self?.onQuit()

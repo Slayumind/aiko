@@ -40,13 +40,13 @@ enum AppVersion {
 /// switch says off and saying yes writes nothing but a line in the log.
 enum LoginItem {
     static func isEnabled() -> Bool {
-        SMAppService.mainApp.status == .enabled
+        !ApartHome.on && SMAppService.mainApp.status == .enabled
     }
 
     static func set(_ enabled: Bool) {
         // Turning off what is already off asks macOS to unregister a service it never had, which
         // fails with "Operation not permitted" and wrote an error line after every Finish.
-        guard enabled != isEnabled() else { return }
+        guard !ApartHome.on, enabled != isEnabled() else { return }
 
         do {
             if enabled {
