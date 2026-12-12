@@ -106,7 +106,7 @@ struct OfficePluginTests {
         var on = off
         on.persona = true
 
-        #expect(PluginPlan.desired(off, skills: ["copy"]) == ["aiko-office@aiko"])
+        #expect(PluginPlan.desired(off, skills: ["copy"]) == ["aiko-office@aiko", "aiko-rules@aiko"])
         #expect(PluginPlan.desired(on, skills: ["copy"]).contains("aiko-office@aiko"))
         #expect(!PluginPlan.isRetired("aiko-office@aiko"))
     }

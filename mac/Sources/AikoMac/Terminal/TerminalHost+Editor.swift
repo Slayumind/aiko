@@ -6,7 +6,8 @@ import SwiftTerm
 /// The twin of the editor part of TerminalHost.cs and of TerminalPanel.cs, where the editor and the
 /// line of keys stand under the terminal.
 extension TerminalHost {
-    /// From the bottom of the stage up: the line of keys, the editor, then the terminal.
+    /// From the bottom of the stage up: the line of keys, the editor, the question of the guard, then
+    /// the terminal.
     func layStage() {
         keysLine.textColor = Theme.nsMuted
         keysLine.lineBreakMode = .byTruncatingTail
@@ -20,6 +21,17 @@ extension TerminalHost {
         frame.translatesAutoresizingMaskIntoConstraints = false
         stage.addSubview(frame, positioned: .below, relativeTo: nil)
         stage.addLayoutGuide(terminalRoom)
+
+        // The strip of the guard is as tall as what it says (GuardStripView tells its height).
+        let strip = zoomed(GuardStripView(state: state))
+        strip.translatesAutoresizingMaskIntoConstraints = false
+        strip.isHidden = true
+        stage.addSubview(strip)
+        guardView = strip
+        let stripTop = strip.topAnchor.constraint(equalTo: frame.bottomAnchor)
+        let stripRoom = strip.heightAnchor.constraint(equalToConstant: 0)
+        guardTop = stripTop
+        guardRoom = stripRoom
 
         let collapsed = editor.heightAnchor.constraint(equalToConstant: 0)
         editorCollapsed = collapsed
@@ -46,7 +58,10 @@ extension TerminalHost {
         let keysBottom = keysLine.bottomAnchor.constraint(equalTo: stage.bottomAnchor, constant: -6)
         NSLayoutConstraint.activate([
             frameLeft, frameRight, frameTop,
-            frame.bottomAnchor.constraint(equalTo: stoppedBar.topAnchor),
+            stripTop, stripRoom,
+            strip.leadingAnchor.constraint(equalTo: frame.leadingAnchor),
+            strip.trailingAnchor.constraint(equalTo: frame.trailingAnchor),
+            strip.bottomAnchor.constraint(equalTo: stoppedBar.topAnchor),
             roomLeft, roomRight, roomTop, roomBottom,
             editorLeft, editorRight,
             keysLeft, keysRight, keysTop, keysBottom,
@@ -72,6 +87,7 @@ extension TerminalHost {
             editorLeft.constant = 12 * zoom
             editorRight.constant = -12 * zoom
             self.placeEditor()
+            self.placeGuard()
             keysLeft.constant = 16 * zoom
             keysRight.constant = -16 * zoom
             keysTop.constant = 4 * zoom
@@ -109,7 +125,8 @@ extension TerminalHost {
             editor.show(EditorSession(
                 id: session.id, kind: session.kind, folder: session.folder,
                 picturesFolder: Store.folders.picturesFolder(session.id)))
-            keysLine.stringValue = session.kind == .shell ? Strings.terminalKeysShell : Strings.terminalKeysClaude
+            keysLine.stringValue = state.guardStrip != nil ? Self.guardKeys
+                : session.kind == .shell ? Strings.terminalKeysShell : Strings.terminalKeysClaude
         }
         editorRoom = terminal != nil && session.map { exitedAt[$0.id] == nil } == true
         // A program that ended takes no text: the bar to continue it stands in place of the editor.

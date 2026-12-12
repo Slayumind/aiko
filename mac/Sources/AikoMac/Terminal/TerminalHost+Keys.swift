@@ -13,7 +13,7 @@ extension TerminalHost {
         keyWatch = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             let taken = MainActor.assumeIsolated { () -> Bool in
                 guard let self, event.window === self.window else { return false }
-                return self.officeKey(event) || self.keyPressed(event)
+                return self.guardKey(event) || self.officeKey(event) || self.keyPressed(event)
             }
             return taken ? nil : event
         }
@@ -100,7 +100,7 @@ extension TerminalHost {
     /// The name of a key in the table of the core: a letter, a digit, Comma, Plus, Minus or Space.
     /// The place of the key decides, not the letter it types: with a Russian layout Cmd+Shift+T
     /// types a Cyrillic letter, and the key must still open a new session, as on Windows.
-    private static func keyName(_ event: NSEvent) -> String? {
+    static func keyName(_ event: NSEvent) -> String? {
         keyNames[event.keyCode]
     }
 

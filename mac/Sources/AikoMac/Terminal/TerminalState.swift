@@ -40,6 +40,11 @@ final class TerminalState: ObservableObject {
     /// line (D-497), with the icon of its deck.
     @Published var officeLine: (line: SessionLine, deck: OfficeDeck?)?
 
+    /// The question of the guard the chosen session waits on (D-594), and the height its strip
+    /// takes, before the zoom.
+    @Published var guardStrip: GuardStrip?
+    var onGuardHeight: ((CGFloat) -> Void)?
+
     var onRetry: (() -> Void)?
     var onInstallPage: (() -> Void)?
 

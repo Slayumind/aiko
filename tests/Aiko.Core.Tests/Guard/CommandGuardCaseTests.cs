@@ -114,6 +114,17 @@ public class CommandGuardCaseTests
     }
 
     [Fact]
+    public void A_window_that_starts_takes_away_allowances_and_expired_questions_only()
+    {
+        var ask = new GuardAsk("a1", GuardKind.Push, "git push", "C:/work", 1_000).ToJson();
+        Assert.True(GuardAsk.IsLeftover("s-1.allow.json", "{}", 0));
+        Assert.False(GuardAsk.IsLeftover("s-1.a1.ask.json", ask, 2_000));
+        Assert.True(GuardAsk.IsLeftover("s-1.a1.ask.json", ask, 1_000 + (long)GuardAsk.Wait.TotalMilliseconds));
+        Assert.True(GuardAsk.IsLeftover("s-1.a1.ask.json", "{broken", 2_000));
+        Assert.False(GuardAsk.IsLeftover("s-1.a1.answer.json", "{}", 2_000));
+    }
+
+    [Fact]
     public void The_rules_plugin_waits_for_the_guard_and_blocks_on_its_failure()
     {
         var hooks = JsonDocument.Parse(RulesPlugin.Files("C:/aiko/bridge.exe")["hooks/hooks.json"]).RootElement;

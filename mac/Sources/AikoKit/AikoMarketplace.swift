@@ -31,6 +31,13 @@ public enum AikoMarketplace {
         pluginCommand(platform, bridgePath, folders, OfficePlugin.name)
     }
 
+    /// The same command for the rules plugin, which every environment gets (D-606).
+    public static func rulesCommand(
+        _ platform: PlatformConventions, _ bridgePath: String, _ folders: AikoFolders
+    ) -> String? {
+        pluginCommand(platform, bridgePath, folders, RulesPlugin.name)
+    }
+
     private static func pluginCommand(
         _ platform: PlatformConventions, _ bridgePath: String, _ folders: AikoFolders, _ plugin: String
     ) -> String? {
@@ -57,7 +64,9 @@ public enum AikoMarketplace {
 
     /// The persona and the Office from the bridge, and the skills plugin from a folder inside the
     /// marketplace.
-    public static func json(_ personaCommand: String, skills: SkillPlugin? = nil, officeCommand: String? = nil) -> String {
+    public static func json(
+        _ personaCommand: String, skills: SkillPlugin? = nil, officeCommand: String? = nil, rulesCommand: String? = nil
+    ) -> String {
         var plugins: [JsonNode] = [
             .object(JsonObject([
                 ("name", .string(PersonaPlugin.name)),
@@ -76,6 +85,17 @@ public enum AikoMarketplace {
                 ("source", .object(JsonObject([
                     ("source", .string("command")),
                     ("command", .string(officeCommand)),
+                ]))),
+            ])))
+        }
+
+        if let rulesCommand {
+            plugins.append(.object(JsonObject([
+                ("name", .string(RulesPlugin.name)),
+                ("description", .string("The working agreement and a question before commands that cannot be undone.")),
+                ("source", .object(JsonObject([
+                    ("source", .string("command")),
+                    ("command", .string(rulesCommand)),
                 ]))),
             ])))
         }

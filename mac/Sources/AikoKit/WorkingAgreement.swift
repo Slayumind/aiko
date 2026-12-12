@@ -1,9 +1,8 @@
 import Foundation
 
 /// How the person works with agents: language, plain text, actions outside the machine, where the
-/// plan lives, the work cycle. A SessionStart hook of the persona plugin gives it to the model, so
-/// it comes and goes with the persona switch, like the memory (D-285). The twin of
-/// WorkingAgreement.cs.
+/// plan lives, the work cycle. A SessionStart hook of the rules plugin gives it to the model in every
+/// environment, with the persona or without it (D-606). The twin of WorkingAgreement.cs.
 ///
 /// It is not a part of the memory, so it has its own argument and its own job of the bridge.
 /// WorkingAgreement.md beside this file is a resource of AikoKit and a copy of

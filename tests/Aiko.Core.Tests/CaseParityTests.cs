@@ -8,7 +8,7 @@ public class CaseParityTests
     /// The rows the Mac reads once the Office comes to it (AIKO-577, «Перенести Офис на мак»).
     private static readonly HashSet<string> MacLater = new(StringComparer.Ordinal)
     {
-        "command-guard", "redirect-headers", "taskbar-button",
+        "redirect-headers", "taskbar-button",
     };
 
     [Fact]

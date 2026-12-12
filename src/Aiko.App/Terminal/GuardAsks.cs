@@ -20,8 +20,9 @@ sealed class GuardAsks : IDisposable
         _dispatcher = dispatcher;
         _watcher = new JsonFolderWatcher(ThisComputer.Folders.PermissionsFolder);
 
-        // A window that starts has new sessions: what was allowed for the old ones asks again (D-598).
-        ForgetAllowances();
+        // A window that starts has new sessions: what was allowed for the old ones asks again (D-598),
+        // and a question whose hook was stopped goes.
+        ForgetLeftovers();
         foreach (var (name, text) in _watcher.AtStart)
         {
             Take(name, text);
@@ -88,16 +89,20 @@ sealed class GuardAsks : IDisposable
         }
     }
 
-    private void ForgetAllowances()
+    private void ForgetLeftovers()
     {
         if (!Directory.Exists(_watcher.Folder))
         {
             return;
         }
 
-        foreach (var file in Directory.GetFiles(_watcher.Folder, "*.allow.json"))
+        var now = DateTimeOffset.Now.ToUnixTimeMilliseconds();
+        foreach (var file in Directory.GetFiles(_watcher.Folder, "*.json"))
         {
-            Delete(file);
+            if (GuardAsk.IsLeftover(Path.GetFileName(file), JsonFolderWatcher.ReadText(file), now))
+            {
+                Delete(file);
+            }
         }
     }
 

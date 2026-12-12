@@ -47,6 +47,13 @@ public sealed record GuardAsk(string Id, GuardKind Kind, string Command, string 
     /// The file of the kinds the owner allowed for the whole session (D-598).
     public static string? AllowFile(string? session) => Terminal.TerminalEvent.FileName(session) is { } file ? file[..^5] + ".allow.json" : null;
 
+    /// Whether a file of the folder of permissions is left from an earlier run of the window: an
+    /// allowance (D-598), or a question that expired because its hook was stopped with the session
+    /// and could not take it away. An answer goes with its question.
+    public static bool IsLeftover(string name, string? text, long now) =>
+        name.EndsWith(".allow.json", StringComparison.OrdinalIgnoreCase)
+        || OfAskFile(name) is not null && (FromJson(text)?.Expired(now) ?? true);
+
     public string ToJson() =>
         new JsonObject
         {

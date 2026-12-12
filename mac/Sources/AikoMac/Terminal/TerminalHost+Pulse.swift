@@ -62,6 +62,7 @@ extension TerminalHost {
         activities[id] = nil
         exitedAt[id] = nil
         events.forget(id)
+        guardAsks.forget(id)
     }
 
     func live(_ id: String) -> LiveTerminal? {
@@ -69,6 +70,15 @@ extension TerminalHost {
             return LiveTerminal(activity: .exited, line: "")
         }
         guard terminals[id] != nil else { return nil }
+
+        // A question of the guard holds the session until it is answered or expires: typing into
+        // the terminal does not answer it, and the hook of the command that waits comes after it.
+        if let ask = guardAsks.of(id) {
+            let event = TerminalEvent(kind: .asksPermission, detail: TerminalEvent.short(ask.command), at: ask.askedAt)
+            var waiting = LiveTerminal(activity: .waiting, line: Self.eventLine(event))
+            waiting.since = ask.askedAt / 1000
+            return waiting
+        }
 
         let last = lastEvents[id]
         let activity = TerminalPulse.of(titles[id], last, seenAt: seenAt[id] ?? 0, answeredAt: answeredAt[id] ?? 0)

@@ -26,8 +26,8 @@ public enum PersonaPlugin {
 
     /// Relative path with forward slashes to file content, in the order the paths sort. The plugin
     /// is all of Aiko in a session except her skills: the style she talks in, the hooks behind her
-    /// face, the memory hooks, the server with the remember and forget tools (D-285) and the
-    /// working agreement.
+    /// face, the memory hooks and the server with the remember and forget tools (D-285). The
+    /// working agreement and the guard are in the rules plugin, which every environment gets (D-606).
     public static func files(
         _ temperament: Temperament, _ bridgePath: String
     ) -> [(path: String, content: String)] {
@@ -64,8 +64,7 @@ public enum PersonaPlugin {
     ///
     /// The memory hooks are not async: their output is what the model must read, the rules and the
     /// facts at the start of a session and the reminder beside a message. The rules and the facts
-    /// are two hooks because Claude Code cuts each hook output on its own. The working agreement is
-    /// a third hook at the start, waited for too, for the same reasons.
+    /// are two hooks because Claude Code cuts each hook output on its own.
     private static func hooks(_ bridgePath: String) -> String {
         var events = JsonObject()
         for name in hookEvents {
@@ -79,7 +78,7 @@ public enum PersonaPlugin {
 
         events["SessionStart"] = .array([
             .object(JsonObject([
-                ("hooks", .array([memoryHook(bridgePath, .rules), memoryHook(bridgePath, .facts), agreementHook(bridgePath)]))
+                ("hooks", .array([memoryHook(bridgePath, .rules), memoryHook(bridgePath, .facts)]))
             ]))
         ])
 
@@ -101,14 +100,6 @@ public enum PersonaPlugin {
             ("type", .string("command")),
             ("command", .string(bridgePath)),
             ("args", .array([.string(MemoryBridge.argument), .string(MemoryBridge.argumentFor(mode))])),
-        ]))
-    }
-
-    private static func agreementHook(_ bridgePath: String) -> JsonNode {
-        .object(JsonObject([
-            ("type", .string("command")),
-            ("command", .string(bridgePath)),
-            ("args", .array([.string(WorkingAgreement.argument)])),
         ]))
     }
 

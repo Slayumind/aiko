@@ -109,6 +109,7 @@ final class AikoShell {
             return
         }
 
+        terminal.guardAsks.forgetLeftovers()
         StartupChores.repairOurStatusLines(environments)
         StartupChores.refreshPluginsAndCommands(environments)
         StartupChores.clearStaleActivity()
@@ -302,6 +303,11 @@ final class AikoShell {
 
         if what == "pulse" {
             PulseCheck.run(terminal) { [weak self] in self?.waitingSounds ?? 0 }
+            return
+        }
+
+        if what == "guard" {
+            GuardCheck.run(terminal, hold: value == "hold")
             return
         }
 

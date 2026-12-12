@@ -253,15 +253,18 @@ enum PluginSync {
 
         let update = updatePersona || written.marketplaceChanged
         let plans = folders
-            .map { folder -> (folder: String, hash: String?, officeHash: String?, steps: [PluginStep]) in
+            .map { folder -> (folder: String, hash: String?, officeHash: String?, rulesHash: String?, steps: [PluginStep]) in
                 let hash = personaHash(folder.environment)
                 let officeHash = officeHash(folder.folder, folder.environment)
                 let personaFile = PersonaPluginOutput.syncedFile(Store.folders, folder.folder)
                 let officeFile = OfficePlugin.syncedFile(Store.folders, folder.folder)
-                return (folder.folder, hash, officeHash,
+                let rulesHash = rulesHash()
+                let rulesFile = RulesPlugin.syncedFile(Store.folders, folder.folder)
+                return (folder.folder, hash, officeHash, rulesHash,
                         stepsFor(folder.desired, folder.state,
                                  updatePersona: update || isStale(personaFile, hash),
                                  updateOffice: written.marketplaceChanged || isStale(officeFile, officeHash),
+                                 updateRules: written.marketplaceChanged || isStale(rulesFile, rulesHash),
                                  skillsChanged: written.skillsChanged))
             }
             .filter { !$0.steps.isEmpty }
@@ -279,6 +282,8 @@ enum PluginSync {
                        PersonaPlugin.name, plan.hash, results)
             noteSynced(OfficePlugin.syncedFile(Store.folders, plan.folder),
                        OfficePlugin.name, plan.officeHash, results)
+            noteSynced(RulesPlugin.syncedFile(Store.folders, plan.folder),
+                       RulesPlugin.name, plan.rulesHash, results)
             tell(why, plan.folder, results)
         }
     }
@@ -298,6 +303,11 @@ enum PluginSync {
         guard environment.officeFolder != nil, let bridge = BridgePath.current() else { return nil }
 
         return PersonaPlugin.contentHash(OfficePlugin.files(bridge, folder))
+    }
+
+    /// The hash of the rules plugin, the same for every environment; nil when the bridge is not found.
+    private static func rulesHash() -> String? {
+        BridgePath.current().map { PersonaPlugin.contentHash(RulesPlugin.files($0)) }
     }
 
     private static func isStale(_ syncedFile: String, _ hash: String?) -> Bool {
@@ -353,7 +363,7 @@ enum PluginSync {
 
     private static func stepsFor(
         _ desired: Set<String>, _ state: PluginState,
-        updatePersona: Bool, updateOffice: Bool, skillsChanged: Bool
+        updatePersona: Bool, updateOffice: Bool, updateRules: Bool, skillsChanged: Bool
     ) -> [PluginStep] {
         var steps = PluginPlan.steps(
             desired: desired, state: state, marketplaceFolder: Store.folders.marketplaceFolder)
@@ -366,6 +376,11 @@ enum PluginSync {
         let office = AikoMarketplace.pluginId(OfficePlugin.name)
         if updateOffice && desired.contains(office) && state.installed.contains(office) {
             steps.append(PluginStep(.update, office))
+        }
+
+        let rules = AikoMarketplace.pluginId(RulesPlugin.name)
+        if updateRules && desired.contains(rules) && state.installed.contains(rules) {
+            steps.append(PluginStep(.update, rules))
         }
 
         // The skills plugin got other files with a new Aiko: installed copies take the new version.
@@ -399,7 +414,8 @@ enum PluginSync {
         // of plugins asked to install aiko-office from a marketplace that did not list it.
         let json = AikoMarketplace.json(
             command, skills: SkillShelf.shipped,
-            officeCommand: AikoMarketplace.officeCommand(.macOS, bridge, Store.folders))
+            officeCommand: AikoMarketplace.officeCommand(.macOS, bridge, Store.folders),
+            rulesCommand: AikoMarketplace.rulesCommand(.macOS, bridge, Store.folders))
         let before = read(path)
 
         guard before != json else {

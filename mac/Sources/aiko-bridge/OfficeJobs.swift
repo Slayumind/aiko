@@ -47,29 +47,6 @@ extension Bridge {
         return 0
     }
 
-    /// The Office plugin for the environment of this run, the same way as the persona plugin.
-    static func buildOfficePlugin() -> Int32 {
-        do {
-            let folders = AikoFolders.forThisMac()
-            guard let bridge = Bundle.main.executablePath else {
-                throw Failed("the bridge does not know its own path")
-            }
-
-            let build = BridgeWork.officePlugin(
-                folders: folders, configDirectory: configDirectory(folders), bridgePath: bridge)
-            if !FileManager.default.fileExists(atPath: build.folder) {
-                try Disk.writeFolderInOneStep(build.folder, build.files)
-            }
-
-            clearOldPluginFolders(build.folder)
-            write(build.folder + "\n")
-            return 0
-        } catch {
-            FileHandle.standardError.write(Data("Aiko could not build the Office plugin: \(error)\n".utf8))
-            return 1
-        }
-    }
-
     /// A change that could not be written is answered as a failed tool call: the model must not
     /// read "done" for a change that is not in the file. Every error of a call ends in a reply, so
     /// the server goes on with the next line.

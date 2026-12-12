@@ -25,6 +25,15 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     // What each session does (TerminalHost+Pulse.swift): the title of Claude Code, its last hook
     // event, when the person last looked at it and last typed into it.
     let events = TerminalEvents()
+
+    /// The questions of the guard before a command that cannot be undone (D-594), whether the one
+    /// on screen holds the keys, and the strip that shows it (TerminalHost+Guard.swift).
+    let guardAsks = GuardAsks()
+    var guardHolds = false
+    var guardView: NSView?
+    var guardTop: NSLayoutConstraint?
+    var guardRoom: NSLayoutConstraint?
+    var guardHeight: CGFloat = 0
     var titles: [String: ClaudeTitle] = [:]
     var lastEvents: [String: TerminalEvent] = [:]
     var seenAt: [String: Int64] = [:]
@@ -182,6 +191,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         state.onLimitsHover = { [weak self] inside in self?.hoverLimits(inside) }
         wireSessionActions()
         wirePulse()
+        wireGuard()
     }
 
     var isShown: Bool { window?.isVisible == true }
@@ -323,6 +333,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         for view in terminals.values where view !== shown {
             view.isHidden = true
         }
+        showGuard(for: shown == nil ? nil : model.session(sessions))
         showEditor(for: model.session(sessions), terminal: shown)
         markSeen()
         notice()
