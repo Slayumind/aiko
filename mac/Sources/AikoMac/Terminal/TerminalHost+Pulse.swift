@@ -66,6 +66,9 @@ extension TerminalHost {
     }
 
     func live(_ id: String) -> LiveTerminal? {
+        if let made = liveForCheck[id] {
+            return made
+        }
         if exitedAt[id] != nil {
             return LiveTerminal(activity: .exited, line: "")
         }
@@ -120,7 +123,7 @@ extension TerminalHost {
     /// session came to (D-409, D-584). Everything that changes a session draws the window, so this is
     /// the one place to look.
     func notice() {
-        let counts = SessionCounts.of(terminals.keys.compactMap { id in counted(id).map { (id: id, activity: $0) } })
+        let counts = SessionCounts.of(Set(terminals.keys).union(liveForCheck.keys).compactMap { id in counted(id).map { (id: id, activity: $0) } })
         if counts != sessionCounts {
             sessionCounts = counts
             showDockBadge(counts.badge)

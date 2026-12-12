@@ -119,9 +119,14 @@ sealed partial class TerminalPanel
     public event Action? OfficeLineUnlinked;
 
     /// For the snapshot: the frame of the terminal with no real terminal in it, and the editor
-    /// when asked.
-    internal void ShowTerminalFramesForSnapshot(bool editor)
+    /// when asked. words stand in the place of the terminal.
+    internal void ShowTerminalFramesForSnapshot(bool editor, UIElement? words = null)
     {
+        if (words is not null)
+        {
+            _terminals.Children.Add(words);
+        }
+
         _main.Children.Clear();
         _main.Children.Add(_terminalSide);
         _terminalSide.Visibility = Visibility.Visible;

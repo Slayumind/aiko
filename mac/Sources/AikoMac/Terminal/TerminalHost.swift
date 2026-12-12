@@ -132,6 +132,9 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     /// The Office folders a self test shows instead of the ones of the environments, in their order.
     var officeFoldersForCheck: [String] = []
 
+    /// What made-up sessions do, by their ids, for a picture where no program runs.
+    var liveForCheck: [String: LiveTerminal] = [:]
+
     /// The Office of the chosen environment, watched while the window is open for the release line at
     /// the terminal (D-497).
     var officeWatch: OfficeStore?

@@ -27,6 +27,19 @@ final class AikoTerminalView: LocalProcessTerminalView {
 
     private var characters = WholeCharacters()
 
+    /// The scroll bar in the look of the window.
+    private(set) var thin: ThinScroller?
+
+    override func scrolled(source: TerminalView, position: Double) {
+        super.scrolled(source: source, position: position)
+        thin?.follow()
+    }
+
+    override func layout() {
+        super.layout()
+        thin?.follow()
+    }
+
     override func dataReceived(slice: ArraySlice<UInt8>) {
         if let tint {
             super.dataReceived(slice: Array(tint.apply(characters.take(slice)).utf8)[...])
@@ -34,6 +47,7 @@ final class AikoTerminalView: LocalProcessTerminalView {
             super.dataReceived(slice: slice)
         }
         received?(slice)
+        thin?.follow()
         if !drawn, TerminalScreen.hasText(String(decoding: slice, as: UTF8.self)) {
             drawn = true
             drewFirst?()
@@ -49,6 +63,7 @@ final class AikoTerminalView: LocalProcessTerminalView {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
+        thin = ThinScroller(over: self)
         registerForDraggedTypes([.fileURL])
     }
 

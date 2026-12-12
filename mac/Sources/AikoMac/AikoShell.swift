@@ -313,6 +313,11 @@ final class AikoShell {
             return
         }
 
+        if what == "site" {
+            SiteCheck.run(terminal, value ?? "plan")
+            return
+        }
+
         if what == "editor" {
             EditorCheck.run(terminal)
             return

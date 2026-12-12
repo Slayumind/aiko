@@ -111,8 +111,8 @@ The skills also work without Aiko:
 ## The Office
 
 The Office is one plan for you and your agents. The window has two branches in its left column:
-Agents, your conversations by environment, and Office, Ctrl+1 and Ctrl+2. The Office is in the window
-on Windows now; the Mac gets it in a later version.
+Agents, your conversations by environment, and Office, Ctrl+1 and Ctrl+2. On the Mac the keys use Cmd
+in place of Ctrl.
 
 - **Decks.** A deck is a product with releases or an area with goals, such as family paperwork. The
   decks of both environments are in one column.
@@ -133,12 +133,12 @@ file in `~/Aiko/office-<environment>`. Aiko copies it once a day and keeps 30 da
 
 ## A question before a command that can't be undone
 
-On Windows there is no sandbox around Claude Code, so Aiko stops a few commands and asks you first, in
-any permission mode: `git push`, `git reset --hard`, `git clean -f`, deleting a folder with
-everything in it, and deleting anything outside the project. The Mac gets this in a later version. In the Aiko window a yellow strip over
-the input says what runs, where, and what can't be undone. Y allows it once, Ctrl+Y allows this kind
-of command until the session ends, N refuses and tells the agent why. Without an answer in 30
-minutes the command does not run. In a session outside the Aiko window Claude Code asks you itself.
+Aiko stops a few commands and asks you first, in any permission mode: `git push`, `git reset --hard`,
+`git clean -f`, deleting a folder with everything in it, and deleting anything outside the project. In
+the Aiko window an orange strip over the input says what runs, where, and what can't be undone. Y
+allows it once, Ctrl+Y allows this kind of command until the session ends, N refuses and tells the
+agent why. Without an answer in 30 minutes the command does not run. In a session outside the Aiko
+window Claude Code asks you itself.
 
 ## How Aiko gets the numbers
 
