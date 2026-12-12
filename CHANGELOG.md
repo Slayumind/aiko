@@ -6,7 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 [semantic versioning](https://semver.org/spec/v2.0.0.html). The same notes in Russian are in
 [CHANGELOG.ru.md](CHANGELOG.ru.md), under the same headings.
 
-## [Unreleased]
+## [0.7.0] - 2026-12-13
 
 The Office moves into Aiko: one plan for you and your agents, in the window and in files on your
 computer. Everything here works on Windows and on the Mac; on the Mac the keys use Cmd where they
