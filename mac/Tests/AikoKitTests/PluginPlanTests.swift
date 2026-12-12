@@ -8,6 +8,7 @@ struct PluginPlanTests {
     static let localAppData = #"C:\Users\Тест Юзер\AppData\Local"#
     static let folders = AikoFolders.windows(#"C:\Users\Тест Юзер\AppData\Roaming"#, localAppData)
     static let persona = "aiko-persona@aiko"
+    static let rules = "aiko-rules@aiko"
 
     private func env(persona: Bool) -> AikoEnvironment {
         AikoEnvironment("Aiko", [#"C:\Users\someone\.claude"#], persona: persona)
@@ -53,6 +54,17 @@ struct PluginPlanTests {
         #expect(plugin?["name"]?.stringValue == "aiko-persona")
         #expect(plugin?["source"]?["source"]?.stringValue == "command")
         #expect(plugin?["source"]?["command"]?.stringValue == #""x.exe" plugin aiko-persona"#)
+    }
+
+    @Test
+    func theMarketplaceListsTheRulesPluginBuiltByTheBridge() {
+        let root = JsonNode.parse(AikoMarketplace.json(
+            #""x.exe" plugin aiko-persona"#, rulesCommand: #""x.exe" plugin aiko-rules"#))
+        let rules = root?["plugins"]?.arrayValue?.filter { $0["name"]?.stringValue == RulesPlugin.name } ?? []
+
+        #expect(rules.count == 1)
+        #expect(rules.first?["source"]?["command"]?.stringValue == #""x.exe" plugin aiko-rules"#)
+        #expect(BridgeMode.forArguments(["plugin", "aiko-rules"]) == .rulesPlugin)
     }
 
     @Test
@@ -102,20 +114,21 @@ struct PluginPlanTests {
     // ---- what a folder should have ----
 
     @Test
-    func whereAikoIsOffAFolderWantsNothingNotEvenSkills() {
-        #expect(PluginPlan.desired(env(persona: false), skills: ["copy"]).isEmpty)
+    func whereAikoIsOffAFolderWantsOnlyTheRules() {
+        // The working agreement and the guard hold in every environment (D-606).
+        #expect(PluginPlan.desired(env(persona: false), skills: ["copy"]) == [Self.rules])
     }
 
     @Test
     func whereAikoIsOnAFolderWantsThePersonaAndTheSkillsPlugin() {
         let desired = PluginPlan.desired(env(persona: true), skills: ["copy", "palette"])
 
-        #expect(desired.sorted() == [Self.persona, "aiko@aiko"].sorted())
+        #expect(desired.sorted() == [Self.persona, Self.rules, "aiko@aiko"].sorted())
     }
 
     @Test
-    func withNoSkillsShippedAFolderWantsOnlyThePersona() {
-        #expect(PluginPlan.desired(env(persona: true), skills: []) == [Self.persona])
+    func withNoSkillsShippedAFolderWantsThePersonaAndTheRules() {
+        #expect(PluginPlan.desired(env(persona: true), skills: []) == [Self.persona, Self.rules])
     }
 
     @Test(arguments: [
@@ -123,6 +136,7 @@ struct PluginPlanTests {
         ("aiko-gamedesign-research@aiko", true),
         ("aiko@aiko", false),
         ("aiko-persona@aiko", false),
+        ("aiko-rules@aiko", false),
         ("aiko-copy@someone-else", false),
     ])
     func onlyOurPluginsThisVersionDoesNotShipAreRetired(id: String, retired: Bool) {

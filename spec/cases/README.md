@@ -55,7 +55,6 @@ stamp, not a table (D-255).
 | `pane-widths/` | the width of a side panel: what it shows in a window, where a drag of its line ends, the pair of Ctrl+B in the keys line and the widths kept in `terminal.json` (`PaneWidths`, `TerminalSessions`, D-560) |
 | `office-route/` | where a tool call of the Office works: the environment it names or the one of its deck, and the calls that answer from every environment (`OfficeRoute`, D-563) |
 | `document-keys/` | the keys line of a card or a release in the panel: which pairs, which are ready or wait with a count, the key that does each, the words of the red strip before a release goes, and the line of a linked session (`DocumentKeys`, D-553, D-585) |
-| `title-tabs/` | how the tabs of the title bar shrink with the window: whole names and section words, the first part of a name and icons, the first letters of a name; the sections of the Office in their order with their icons (`TitleTabs`, `EnvironmentInitial.Letters`, D-535, D-549) |
 | `terminal-events/` | what a hook of the terminal says a session is doing (`TerminalEvent`) |
 | `terminal-copy/` | text copied out of a terminal: rows wrapped by the width joined again, the shared indent gone (`TerminalCopy`) |
 | `editor/` | what a key does in the editor under the terminal, what a send writes, the history of a command line and Tab for a path (`EditorKeys`) |

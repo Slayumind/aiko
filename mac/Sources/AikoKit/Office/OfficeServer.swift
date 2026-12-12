@@ -120,6 +120,70 @@ public enum OfficeServer {
         return McpWire.toolResult(id, joined.text, isError: joined.isError)
     }
 
+    /// The environment a deck moves to, when the line is a call of office_deck_move; else nil.
+    /// Such a call changes two Offices, so the bridge reads both and calls answerMove.
+    public static func moveTarget(_ line: String) -> String? {
+        guard let request = McpWire.parse(line), request.id != nil, request.method == "tools/call",
+              McpWire.text(request.params, "name") == OfficeToolList.deckMove else {
+            return nil
+        }
+
+        return McpWire.text(McpWire.arguments(request.params), "to")?.trimmedText ?? ""
+    }
+
+    /// The environment that has the deck a move names, or nil when none has it.
+    public static func moveSource(_ line: String, _ environments: [OfficeRouteEnvironment]) -> String? {
+        guard let request = McpWire.parse(line), request.method == "tools/call",
+              let code = McpWire.text(McpWire.arguments(request.params), "deck")?.trimmedText, !code.isEmpty else {
+            return nil
+        }
+
+        return environments.first { $0.decks.contains { $0.sameIgnoringCase(code) } }?.name
+    }
+
+    /// The answer of office_deck_move from the Office the deck is in to the Office of the
+    /// environment named toName, and both Offices after it.
+    public static func answerMove(
+        _ line: String, _ from: OfficeBook, _ fromName: String, _ to: OfficeBook, _ toName: String
+    ) -> (line: String?, from: OfficeBook, to: OfficeBook) {
+        guard let request = McpWire.parse(line), let id = request.id else {
+            return (nil, from, to)
+        }
+
+        func refused(_ text: String) -> (line: String?, from: OfficeBook, to: OfficeBook) {
+            (McpWire.toolResult(id, text, isError: true), from, to)
+        }
+
+        let args = OfficeArgs(McpWire.arguments(request.params))
+        let code = args.text("deck")?.trimmedText ?? ""
+        if fromName.sameIgnoringCase(toName) {
+            return refused("Deck \(code) is already in the environment \(toName).")
+        }
+
+        let result = OfficeDeckMove.move(from, to, code, args.actor)
+        if let refusal = result.refusal {
+            return refused(OfficeWords.refusal(
+                refusal, what: refusal == .codeTaken ? "deck \(code) in the environment \(toName)" : "deck " + code))
+        }
+
+        guard let deck = result.to.office.findDeck(code) else {
+            return refused(failedText)
+        }
+
+        var text = "Moved deck \(deck.code) · \(deck.name) from \(fromName) to \(toName). Cards: \(result.cards.count), releases: \(result.releases.count)."
+        if !result.cards.isEmpty {
+            let numbers = result.cards.sorted { $0.key < $1.key }.map { "\(deck.code)-\($0.key) → \(deck.code)-\($0.value)" }
+            text += "\nNew card numbers: " + numbers.joined(separator: ", ") + "."
+        }
+
+        if !result.releases.isEmpty {
+            let numbers = result.releases.sorted { $0.key < $1.key }.map { "#\($0.key) → #\($0.value)" }
+            text += "\nNew release numbers: " + numbers.joined(separator: ", ") + "."
+        }
+
+        return (McpWire.toolResult(id, text, isError: false), result.from, result.to)
+    }
+
     /// Only a tool call reads the Office. The bridge answers the rest without touching the disk,
     /// so a session starts even when the Office folder is not there yet.
     public static func readsOffice(_ line: String) -> Bool {
@@ -146,10 +210,18 @@ public enum OfficeServer {
 
     /// The answer to a tool call while an Office file could not be read as an Office. The file is
     /// kept as it is, so the agent neither reads an empty Office nor writes one over it.
-    public static func spoiledReply(_ line: String, _ file: String) -> String? {
-        McpWire.toolFailure(
-            line,
-            "Aiko could not read \(file) of this environment: the file is spoiled. It is kept as it is and nothing was changed. Tell the owner: he can fix the file or bring back a daily copy in the Office settings of Aiko.")
+    public static func spoiledReply(_ line: String, _ file: String, environment: String? = nil) -> String? {
+        McpWire.toolFailure(line, spoiledText(file, environment: environment))
+    }
+
+    /// The words of a spoiled file, for a tool call and for the start of a session.
+    public static func spoiledText(_ file: String, environment: String? = nil) -> String {
+        "Aiko could not read \(file) of \(environment.map { "the environment " + $0 } ?? "this environment"): the file is spoiled. It is kept as it is and nothing was changed. Tell the owner: he can fix the file or bring back a daily copy in the Office settings of Aiko."
+    }
+
+    /// The answer to a deck move to an environment without an Office, or with a name nobody knows.
+    public static func unknownEnvironmentReply(_ line: String) -> String? {
+        McpWire.toolFailure(line, "No environment with an Office has this name. Name one as office_decks lists it.")
     }
 
     /// The answer to a tool call whose change was written into one file and not into the other.

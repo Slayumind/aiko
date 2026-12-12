@@ -121,15 +121,10 @@ public struct TerminalSessions: Sendable, Equatable {
             }
 
         // A project folder with no session of its own leaves the list while a folder inside it has one.
-        func below(_ folder: String, _ path: String) -> Bool {
-            let root = folder.lowercased()
-            return path.lowercased().hasPrefix(root.hasSuffix("/") ? root : root + "/")
-        }
-
         return groups.filter { group in
             !group.sessions.isEmpty || group.folder == pinned
                 || (kept.contains(group.folder)
-                    && !groups.contains { !$0.sessions.isEmpty && below(group.folder, $0.folder) })
+                    && !groups.contains { !$0.sessions.isEmpty && FolderPaths.below(group.folder, $0.folder) })
         }
     }
 

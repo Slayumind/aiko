@@ -105,7 +105,7 @@ struct OfficeStartTests {
         #expect(text.unitCount <= MemoryBridge.hookLimit)
         #expect(text.contains("[ ] The open step"))
         #expect(!text.contains("Closed step"))
-        #expect(text.contains("Rules (D-469)"))
+        #expect(text.contains("Rules: without asking"))
     }
 
     @Test
@@ -118,7 +118,7 @@ struct OfficeStartTests {
         let text = OfficeBridge.startText(office, OfficeStart("home", source: "compact", session: "s-1"))
 
         #expect(text.unitCount <= MemoryBridge.hookLimit)
-        #expect(text.contains("Rules (D-469)"))
+        #expect(text.contains("Rules: without asking"))
         #expect(text.contains("…"))
     }
 

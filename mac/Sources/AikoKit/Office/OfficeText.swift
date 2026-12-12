@@ -103,6 +103,13 @@ public enum OfficeText {
             .joined(separator: " ")
     }
 
+    /// A line of what changed or of what a person can do now: one line, its spaces as one, or nil
+    /// when nothing is said.
+    public static func line(_ text: String?) -> String? {
+        let line = (text ?? "").split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        return line.isEmpty ? nil : line
+    }
+
     /// Sentences end with ".", "!", "?" or "…" before a space or the end. A number like "1.5" or a
     /// file name like "office.json" does not end one.
     public static func sentences(_ prose: String) -> Int {

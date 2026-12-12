@@ -43,9 +43,43 @@ struct SeriesTests {
         }
     }
 
-    @Test(arguments: [(false, false, StateSign.open), (true, false, .done), (false, true, .blocked), (true, true, .done)])
-    func aCardIsDoneBlockedOrOpen(done: Bool, blocked: Bool, sign: StateSign) {
-        #expect(StateSigns.of(done: done, blocked: blocked) == sign)
+    /// A card or a release with an open session shows what the session does, seen or not (D-578).
+    @Test
+    func everyOpenSessionGetsTheSignOfTheCases() {
+        let rows = Self.cases["session"]?.arrayValue ?? []
+
+        #expect(!rows.isEmpty)
+        for row in rows {
+            let parts = row.arrayValue ?? []
+            let activity = parts[0].stringValue.flatMap { TerminalActivity(rawValue: $0.lowercased()) }
+            #expect(StateSigns.ofSession(activity).rawValue == parts[1].stringValue, "\(row.toJsonString(escaping: .relaxed))")
+        }
+    }
+
+    /// The signs that need the person stand in one order everywhere (D-584).
+    @Test
+    func everySetOfSignsStandsInTheOrderOfTheCases() {
+        let rows = Self.cases["importance"]?.arrayValue ?? []
+
+        #expect(!rows.isEmpty)
+        for row in rows {
+            let parts = (row.arrayValue ?? []).map { ($0.arrayValue ?? []).compactMap(\.stringValue) }
+            let signs = parts[0].compactMap(StateSign.init(rawValue:))
+            #expect(StateSigns.byImportance(signs).map(\.rawValue) == parts[1])
+        }
+    }
+
+    @Test
+    func everyCardAndReleaseTakesTheSignOfTheCases() {
+        let rows = Self.cases["work"]?.arrayValue ?? []
+
+        #expect(!rows.isEmpty)
+        for row in rows {
+            let parts = row.arrayValue ?? []
+            let session = parts[2].stringValue.flatMap(StateSign.init(rawValue:))
+            let sign = StateSigns.ofWork(done: parts[0].boolValue ?? false, blocked: parts[1].boolValue ?? false, session: session)
+            #expect(sign.rawValue == parts[3].stringValue, "\(row.toJsonString(escaping: .relaxed))")
+        }
     }
 
     @Test
@@ -138,7 +172,7 @@ struct SeriesTests {
         #expect(closed.verb.hasPrefix("done"))
         #expect(held.tone == .danger)
         #expect(held.holds)
-        #expect(held.key.hasPrefix("Enter"))
+        #expect(held.key.hasPrefix("Space"))
         #expect(KeyPairs.delete.tone == .danger)
         #expect(!KeyPairs.delete.holds)
     }

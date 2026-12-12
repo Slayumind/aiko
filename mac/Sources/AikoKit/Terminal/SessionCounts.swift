@@ -1,31 +1,52 @@
 import Foundation
 
-/// When a change of a session plays the sound of "waits" (D-375, D-409). Notices are counts now
-/// (SessionCounts): only a session that starts to wait has a sound. Rows: spec/cases/notices.
-/// The twin of Notices.cs.
+/// When a change of a session plays a sound, and which one (D-375, D-409, D-584). A sound is a class
+/// of its own: each colour of the signs has one, and a session plays the sound of the sign it comes
+/// to when that sign wants the person: ? asks you (yellow), ~ free (green), / stopped (red). Work
+/// plays nothing, and a turn the person has seen is no news. Rows: spec/cases/notices. The twin of
+/// Notices.cs.
 public enum Notices {
-    /// before is nil for a terminal seen for the first time. sound: the setting of the sound.
-    /// inFocus: the terminal window is on screen and has the keyboard. open: the change is in the
-    /// session open in it, which the person already sees.
-    public static func sounds(
+    /// The sign whose sound a change plays, or nil for none. before is nil for a terminal seen for
+    /// the first time. sound: the setting of the sound. inFocus: the terminal window is on screen and
+    /// has the keyboard. open: the change is in the session open in it, which the person already sees.
+    public static func soundOf(
         _ before: TerminalActivity?, _ now: TerminalActivity, sound: Bool, inFocus: Bool, open: Bool
-    ) -> Bool {
-        sound && now == .waiting && before != .waiting && !(inFocus && open)
+    ) -> StateSign? {
+        guard sound, [.waiting, .done, .exited].contains(now), before != now, !(inFocus && open) else { return nil }
+        return StateSigns.ofSession(now)
+    }
+
+    /// The file of the sound of a colour, in the resources of the app; a quiet sign has none. A sign
+    /// plays the sound of its colour, so a new sign of a colour has its sound with no new code.
+    public static func fileOf(_ tone: SignTone) -> String? {
+        switch tone {
+        case .positive: return "free.wav"
+        case .caution: return "asks.wav"
+        case .critical: return "stopped.wav"
+        case .quiet: return nil
+        }
+    }
+
+    /// Many sessions changed at once: one sound plays, the one of the most important sign.
+    public static func loudest(_ signs: [StateSign?]) -> StateSign? {
+        StateSigns.mostImportant(signs.compactMap { $0 })
     }
 }
 
-/// Which sign the menu bar icon and the Dock icon show (D-409).
+/// The colour of the one sign on the menu bar icon and the Dock icon (D-409, D-584): the most
+/// important state among the sessions that wait for the person.
 public enum BadgeKind: String, Sendable, Equatable {
     case none
-    /// The number of the sessions that wait for the person.
-    case waiting
-    /// The number of the sessions that stopped by themselves and were not opened yet.
+    /// Red: a session stopped by itself and was not opened yet. The most important.
     case stopped
-    /// A dot: a session ended a turn the person has not seen yet.
+    /// Orange: an agent asks the person something.
+    case waiting
+    /// Green: an agent ended its turn and is ready for more. The least important.
     case done
 }
 
-/// The one sign on the icon. The text is empty for the dot.
+/// The one sign on the icon: one circle in the colour of the most important state, with the number
+/// of all the sessions that wait for the person (D-584).
 public struct SessionBadge: Sendable, Equatable {
     public let kind: BadgeKind
     public let count: Int
@@ -41,10 +62,18 @@ public struct SessionBadge: Sendable, Equatable {
     }
 
     public var text: String {
-        switch kind {
-        case .none, .done: return ""
-        default: return count > Self.most ? "\(Self.most)+" : "\(count)"
-        }
+        kind == .none ? "" : count > Self.most ? "\(Self.most)+" : "\(count)"
+    }
+}
+
+/// One sign with how many sessions have it.
+public struct SessionMark: Sendable, Equatable {
+    public let sign: StateSign
+    public let count: Int
+
+    public init(_ sign: StateSign, _ count: Int) {
+        self.sign = sign
+        self.count = count
     }
 }
 
@@ -70,11 +99,19 @@ public struct SessionCounts: Sendable, Equatable {
 
     public var isEmpty: Bool { working == 0 && waiting == 0 && done == 0 && stopped == 0 }
 
-    /// What waits has to be answered, what stopped has to be started again, and what is done only
-    /// has to be read: the sign shows the most urgent of them.
+    /// Every sign with its number, the most important first (D-584, D-587): / stopped, ? asks you,
+    /// ~ free, then * works. Chips and the island draw them in this order and hide a zero.
+    public var marks: [SessionMark] {
+        [SessionMark(.asksYou, waiting), SessionMark(.yourTurn, done), SessionMark(.stopped, stopped)]
+            .stableSorted { StateSigns.tone($0.sign) > StateSigns.tone($1.sign) }
+            + [SessionMark(.working, working)]
+    }
+
+    /// One circle (D-584): its colour is the most important state, stopped, then asks, then ready
+    /// for more; its number counts every session that waits for the person, of all three.
     public var badge: SessionBadge {
-        if waiting > 0 { return SessionBadge(kind: .waiting, count: waiting) }
-        if stopped > 0 { return SessionBadge(kind: .stopped, count: stopped) }
+        if stopped > 0 { return SessionBadge(kind: .stopped, count: waiting + stopped + done) }
+        if waiting > 0 { return SessionBadge(kind: .waiting, count: waiting + done) }
         if done > 0 { return SessionBadge(kind: .done, count: done) }
         return .none
     }

@@ -2,15 +2,11 @@ import AikoKit
 import AppKit
 import SwiftUI
 
-/// The palettes of the window, the twin of TerminalHost.Palette.cs: the quick pick of a folder for
-/// a new session (D-353), and the search of sessions and of the conversations Claude Code keeps
-/// (D-347, D-364).
+/// The palette of the window, the twin of TerminalHost.Palette.cs: the quick pick of a folder for a
+/// new session (D-353). The conversations are found by the search of the Office (D-557).
 extension TerminalHost {
     /// The id of the last line of the folder pick, which asks for any other folder.
     private static let otherFolder = "\u{1}other"
-
-    /// How long the palette waits for the conversations before it opens without them.
-    private static let paletteWait: UInt64 = 150_000_000
 
     /// "New session": the folders the sessions of this environment ran in, the latest first, and
     /// any other folder at the end. Enter starts Claude Code there, Cmd+Enter a command line.
@@ -37,105 +33,12 @@ extension TerminalHost {
         showPalette(palette)
     }
 
-    /// The search of sessions: the sessions of Aiko at once, and the conversations Claude Code keeps
-    /// in the folders of the environments as soon as they are read.
-    func openSessionPalette() {
-        if !isShown { show() }
-
-        let palette = PaletteState(hint: Strings.terminalSearchHint, keys: Strings.terminalSearchKeys) { [weak self] query in
-            guard let self else { return [] }
-            let found = SessionSearch.find(self.sessions, self.conversations, query: query)
-            let now = Date()
-            return [
-                PaletteGroup(title: Strings.terminalSearchOpen, rows: found.open.map { Self.searchRow($0, now, quiet: false) }),
-                PaletteGroup(title: Strings.terminalSearchClosed, rows: found.closed.map { Self.searchRow($0, now, quiet: true) }),
-                PaletteGroup(title: Strings.terminalSearchOutside, rows: found.outside.map { Self.searchRow($0, now, quiet: true) }),
-            ]
-        }
-        palette.onPicked = { [weak self] id, _ in
-            self?.closePalette()
-            self?.openFound(id)
-        }
-
-        // The conversations are read in the background. Most of the time they come within a
-        // moment, and the palette opens with its rows; a slow disk does not keep it waiting.
-        let folders = Store.environments().environments.map { environment in
-            (environment: environment.name,
-             config: environment.configDirectories.first ?? ClaudeConfigFolder.resolve(.macOS, nil, Store.home))
-        }
-        let shelf = self.shelf
-        Task { @MainActor [weak self] in
-            let loading = Task { await shelf.load(folders) }
-            let early = await withTaskGroup(of: [Conversation]?.self) { group in
-                group.addTask { await loading.value }
-                group.addTask {
-                    try? await Task.sleep(nanoseconds: Self.paletteWait)
-                    return nil
-                }
-                let first = await group.next() ?? nil
-                group.cancelAll()
-                return first
-            }
-
-            guard let self else { return }
-            if let early {
-                self.conversations = early
-                palette.refresh()
-                self.showPalette(palette)
-                return
-            }
-
-            self.showPalette(palette)
-            self.conversations = await loading.value
-            if self.paletteOpen { palette.refresh() }
-        }
-    }
-
-    /// A choice of the palette: a session of the list opens, a closed one comes back, and a
-    /// conversation started outside Aiko joins the list and continues with --resume.
-    func openFound(_ found: String) {
-        let now = Self.now()
-
-        // A conversation a session went on in opens that session, never a second one beside it.
-        let id = sessions.ownerOfConversation(found)?.id ?? found
-        if sessions.find(id) != nil {
-            sessions = sessions.reopen(id, now: now)
-        } else if let conversation = conversations.first(where: { $0.id == id }) {
-            sessions = sessions.found(conversation, now: now)
-        }
-
-        guard let session = sessions.find(id) else { return }
-        save()
-        model = model.toEnvironment(session.environment, sessions).toSession(id, sessions)
-        draw()
-    }
-
-    private static func searchRow(_ hit: SearchHit, _ now: Date, quiet: Bool) -> PaletteRow {
-        var when = SessionListWords.usedWords(hit.lastUsed, now)
-        // "Yesterday, 16:02" stands in the middle of the line here, so it starts small.
-        if let first = when.first {
-            when = first.lowercased() + when.dropFirst()
-        }
-
-        let place: String
-        switch hit.source {
-        case nil: place = hit.environment
-        case .terminal: place = Strings.terminalSourceTerminal
-        case .vsCode: place = "VS Code"
-        case .desktop: place = "Claude Desktop"
-        case .other: place = Strings.terminalSourceOther
-        }
-        let meta = [place, hit.folder, when].filter { !$0.isEmpty }.joined(separator: " · ")
-        return PaletteRow(id: hit.id, name: hit.name, meta: meta, snippet: hit.snippet, quiet: quiet)
-    }
-
     // ---- the palette over the window ----
 
     /// The palette at the top of the window, in the middle, over the terminal. A click anywhere
     /// else closes it, as Esc does.
     func showPalette(_ palette: PaletteState) {
         guard let window, let root = window.contentView else { return }
-        state.listPopOpen = false
         closePalette()
         palette.onClosed = { [weak self] in self?.closePalette() }
 

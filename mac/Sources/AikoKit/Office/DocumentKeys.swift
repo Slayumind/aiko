@@ -5,8 +5,16 @@ import Foundation
 public enum DocumentAction: String, Sendable, Equatable {
     /// Starts a session for the card or the release, or goes to the one linked to it.
     case session = "Session"
-    /// Ticks or unticks the current item of the checklist, or the current criterion.
-    case tick = "Tick"
+    /// Selects the neighbour row of the screen: the screen does it, not the page (D-585).
+    case neighbor = "Neighbor"
+    /// One step of the card or release along its row: the screen does it, as for a neighbour (D-588).
+    case step = "Step"
+    /// Opens the field of a new comment.
+    case comment = "Comment"
+    /// Copies the draft of the notes of a shipped release.
+    case copyNotes = "CopyNotes"
+    /// Puts the caret into the title.
+    case edit = "Edit"
     case done = "Done"
     case undone = "Undone"
     /// Ships a release, or marks a goal reached.
@@ -17,10 +25,12 @@ public enum DocumentAction: String, Sendable, Equatable {
     case archive = "Archive"
     /// Asks with the red strip before a delete.
     case delete = "Delete"
-    /// The answer to the strip, held for two seconds.
+    /// The answer to the strip, Space held half a second (D-589).
     case deleteForever = "DeleteForever"
-    /// Takes the strip away.
+    /// Takes the strip away; in a new release or deck, closes it unmade.
     case cancel = "Cancel"
+    /// Makes the new release or deck that is typed.
+    case create = "Create"
     case close = "Close"
 }
 
@@ -40,14 +50,12 @@ public struct DocumentKey: Sendable, Equatable {
 
 /// What the keys line of a card window needs to know. The twin of CardWindowState.
 public struct CardWindowState: Sendable, Equatable {
-    public let items: Int
     public let open: Int
     public let done: Bool
     public let inSession: Bool
     public let deleting: Bool
 
-    public init(items: Int, open: Int, done: Bool, inSession: Bool, deleting: Bool) {
-        self.items = items
+    public init(open: Int, done: Bool, inSession: Bool, deleting: Bool) {
         self.open = open
         self.done = done
         self.inSession = inSession
@@ -77,62 +85,68 @@ public struct ReleaseWindowState: Sendable, Equatable {
 /// The keys line of the card and release windows (mock-cw2, mock-rw2, D-553) and the words of
 /// their red strip. Rows: spec/cases/document-keys. The twin of DocumentKeys.cs.
 public enum DocumentKeys {
-    /// "Enter session" … "Esc close". A done card can only go back ("D not done") or go to the
-    /// archive. Done waits for the whole checklist and says how many items are open.
+    /// "Cmd+Enter to session", "↑↓ card", "Shift+←→ move", done, "C comment", "E edit", "A archive",
+    /// "Del delete", "Esc clear" (D-588). A done card goes back ("D not done") and takes no step; its
+    /// checklist stays as it was done. Done waits for the whole checklist and says how many items
+    /// are open.
     public static func card(_ card: CardWindowState) -> [DocumentKey] {
         if card.deleting {
             return asking
         }
 
-        var keys = [sessionKey(card.inSession)]
+        var keys = [sessionKey(card.inSession), neighborKey(Strings.keysCard)]
         if card.done {
             keys.append(DocumentKey(KeyPair(InputMap.key(.done), Strings.keysUndone), .undone))
         } else {
-            if card.items > 0 {
-                keys.append(DocumentKey(KeyPair(InputMap.key(.tick), Strings.keysItem), .tick))
-            }
-
+            keys.append(stepKey)
             keys.append(DocumentKey(waiting(InputMap.key(.done), Strings.keysDone, card.open), .done))
         }
 
+        keys.append(DocumentKey(KeyPair(InputMap.key(.comment), Strings.keysComment), .comment))
+        keys.append(editKey)
         keys.append(archiveKey)
         keys.append(DocumentKey(KeyPairs.delete, .delete))
         keys.append(closeKey)
         return keys
     }
 
-    /// "C comment" at the head of the comments once there are some; before, the empty list says C
-    /// itself. The keys line has no room for it in a window of 640. The twin of CommentPair.
-    public static func commentPair(_ comments: Int) -> KeyPair? {
-        comments > 0 ? KeyPair(InputMap.key(.comment), Strings.keysComment) : nil
-    }
-
-    /// "Enter session" … "Esc close". Ship waits for every criterion (D-515); a shipped release
-    /// only opens its deck.
+    /// "Cmd+Enter to session", "↑↓ release", "Shift+←→ move", ship, "E edit", "Del delete",
+    /// "Esc clear". Ship waits for every criterion (D-515); a shipped release only opens its deck.
     public static func release(_ release: ReleaseWindowState) -> [DocumentKey] {
         if release.deleting {
             return asking
         }
 
         if release.shipped {
-            return [DocumentKey(KeyPair(InputMap.key(.open), Strings.keysDeck), .deck), closeKey]
-        }
-
-        var keys = [sessionKey(release.inSession)]
-        if release.criteria > 0 {
-            keys.append(DocumentKey(KeyPair(InputMap.key(.tick), Strings.keysCriterion), .tick))
+            // A goal of an area has no notes to write (D-591).
+            let notes = release.goal ? [] : [DocumentKey(InputMap.pair(.copyNotes, Strings.keysNotes), .copyNotes)]
+            return notes + [DocumentKey(KeyPair(InputMap.key(.open), Strings.keysDeck), .deck), closeKey]
         }
 
         // Ship is held, as a delete is, but green: a decision, not a danger (D-591).
         let ship = release.goal ? Strings.keysReach : Strings.keysShip
-        keys.append(DocumentKey(release.open > 0 ? KeyPairs.closed(InputMap.key(.hold), ship, left: release.open) : KeyPairs.held(ship, tone: .ready), .ship))
-        keys.append(DocumentKey(KeyPairs.delete, .delete))
-        keys.append(closeKey)
-        return keys
+        return [
+            sessionKey(release.inSession),
+            neighborKey(release.goal ? Strings.keysGoal : Strings.keysRelease),
+            stepKey,
+            DocumentKey(release.open > 0 ? KeyPairs.closed(InputMap.key(.hold), ship, left: release.open) : KeyPairs.held(ship, tone: .ready), .ship),
+            editKey,
+            DocumentKey(KeyPairs.delete, .delete),
+            closeKey,
+        ]
     }
 
-    /// The action of a key pressed in the window: "Enter", "Space", "D", "S", "A", "Del" or "Esc". A
-    /// held pair answers to its key too ("Enter 2s"). Nil when the line has no open pair for it.
+    /// A new release or deck before it is made: «Enter create · Esc cancel», create closed while
+    /// it has no name (D-609).
+    public static func draft(named: Bool) -> [DocumentKey] {
+        [
+            DocumentKey(KeyPair(InputMap.key(.open), Strings.keysCreate, tone: named ? .normal : .closed), .create),
+            DocumentKey(KeyPairs.cancel, .cancel),
+        ]
+    }
+
+    /// The action of a key pressed in the panel: "Cmd+Enter", "↑↓", "D", "C", "E", "Space", "A", "Del"
+    /// or "Esc". A held pair answers to its key too ("Enter 2s"). Nil when the line has no open pair for it.
     public static func actionOf(_ keys: [DocumentKey], _ key: String) -> DocumentAction? {
         keys.first { $0.open && ($0.pair.key == key || ($0.pair.holds && $0.pair.key.hasPrefix(key + " "))) }?.action
     }
@@ -177,13 +191,18 @@ public enum DocumentKeys {
 
     private static var archiveKey: DocumentKey { DocumentKey(KeyPair(InputMap.key(.archive), Strings.keysArchive), .archive) }
 
-    private static var closeKey: DocumentKey { DocumentKey(KeyPair(InputMap.key(.back), Strings.keysClose), .close) }
+    private static var closeKey: DocumentKey { DocumentKey(KeyPair(InputMap.key(.back), Strings.planKeyClear), .close) }
 
-    /// "Enter to session" when a session works on it already: the key goes there instead of
-    /// starting a second one.
-    private static func sessionKey(_ inSession: Bool) -> DocumentKey {
-        DocumentKey(KeyPair(InputMap.key(.open), inSession ? Strings.keysToSession : Strings.keysSession), .session)
-    }
+    /// "Cmd+Enter to session", the same pair as on a screen with a card selected.
+    private static func sessionKey(_ inSession: Bool) -> DocumentKey { DocumentKey(KeyPairs.toSession(inSession), .session) }
+
+    /// "↑↓ card": the neighbour row of the screen, the same key as on the screen without a selection.
+    private static func neighborKey(_ row: String) -> DocumentKey { DocumentKey(InputMap.pair(.pick, row), .neighbor) }
+
+    /// "Shift+←→ move": one step along the row of horizons or of months (D-588).
+    private static var stepKey: DocumentKey { DocumentKey(InputMap.pair(.step, Strings.keysStep), .step) }
+
+    private static var editKey: DocumentKey { DocumentKey(KeyPair(InputMap.key(.edit), Strings.keysEdit), .edit) }
 
     /// Ready when nothing is left, otherwise closed with the count: "D done · 4 more".
     private static func waiting(_ key: String, _ verb: String, _ left: Int) -> KeyPair {
@@ -192,6 +211,16 @@ public enum DocumentKeys {
 
     private static func counted(_ count: Int, _ one: String, _ few: String, _ many: String) -> String {
         Strings.format(form(count, one, few, many), count)
+    }
+
+    /// The word under the count of cards in the summary of a ship: «карточек» (D-591).
+    public static func shipCards(_ cards: Int) -> String {
+        form(cards, Strings.officeShipCardsOne, Strings.officeShipCardsFew, Strings.officeShipCardsMany)
+    }
+
+    /// The words under the count of days: «дней · с 25 ноября»; from is the day already written.
+    public static func shipDays(_ days: Int, from: String) -> String {
+        Strings.format(form(days, Strings.officeShipDaysOne, Strings.officeShipDaysFew, Strings.officeShipDaysMany), from)
     }
 
     private static func form(_ count: Int, _ one: String, _ few: String, _ many: String) -> String {

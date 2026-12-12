@@ -5,7 +5,7 @@ import Testing
 
 /// The rules of the terminal window that came to the Mac before the window itself (D-425), from the
 /// same case files as the Windows tests: notices, title-tabs, window-zoom, count-query, terminal-keys. The twins
-/// of NoticesTests, TitleTabsTests, WindowZoomTests, CountQueryTests, TerminalKeysTests, EnvironmentInitialTests and
+/// of NoticesTests, WindowZoomTests, CountQueryTests, TerminalKeysTests, EnvironmentInitialTests and
 /// CountFormTests.
 struct TerminalRulesTests {
     private static func activity(_ name: String?) -> TerminalActivity? {
@@ -53,7 +53,7 @@ struct TerminalRulesTests {
 
     @Test
     func everyCaseFindsTheSameStepOfTheLimit() {
-        let steps: [String: LimitStep] = ["plain": .plain, "light": .light, "soft": .soft, "strong": .strong]
+        let steps: [String: LimitStep] = ["plain": .plain, "near": .near, "close": .close, "reached": .reached]
         for row in SpecCases.json("window-signal")["steps"]?.arrayValue ?? [] {
             let tone = Self.tone(row["tone"]?.stringValue ?? "")
             let percent = row["percent"]?.int64Value.map { Int($0) }
@@ -70,14 +70,31 @@ struct TerminalRulesTests {
     func everySoundCaseSoundsTheSameWay() {
         for row in SpecCases.json("notices")["sounds"]?.arrayValue ?? [] {
             let sound = !(row["soundOff"]?.boolValue ?? false)
-            let sounds = Notices.sounds(
+            let sign = Notices.soundOf(
                 Self.activity(row["before"]?.stringValue),
                 Self.activity(row["now"]?.stringValue)!,
                 sound: sound,
                 inFocus: row["inFocus"]?.boolValue ?? false,
                 open: row["open"]?.boolValue ?? false)
-            #expect(sounds == row["sounds"]?.boolValue)
+            #expect(sign?.rawValue == row["sound"]?.stringValue, "\(row.toJsonString(escaping: .relaxed))")
         }
+    }
+
+    @Test
+    func ofManySoundsAtOnceTheMostImportantPlays() {
+        for row in SpecCases.json("notices")["loudest"]?.arrayValue ?? [] {
+            let parts = row.arrayValue ?? []
+            let signs = (parts[0].arrayValue ?? []).map { $0.stringValue.flatMap(StateSign.init(rawValue:)) }
+            #expect(Notices.loudest(signs)?.rawValue == parts[1].stringValue)
+        }
+    }
+
+    /// Chips and the island draw the marks the most important first: / ? ~, then * works (D-584,
+    /// D-587).
+    @Test
+    func marksGoRedThenYellowThenGreenThenWorking() {
+        let all = SessionCounts(working: 1, waiting: 1, done: 1, stopped: 1, firstWaiting: nil)
+        #expect(all.marks.map(\.sign) == [.stopped, .asksYou, .yourTurn, .working])
     }
 
     @Test
@@ -113,31 +130,6 @@ struct TerminalRulesTests {
     func noSessionLeavesNothingToShow() {
         #expect(SessionCounts.none.isEmpty)
         #expect(SessionCounts.none.badge == .none)
-    }
-
-    // ---- title-tabs ----
-
-    @Test
-    func everyWidthNameAndFormGivesTheTabOfTheCases() {
-        let cases = SpecCases.json("title-tabs")
-        for row in cases["forms"]?.arrayValue ?? [] {
-            #expect(TitleTabs.form(for: row["width"]?.doubleValue ?? 0).rawValue == row["form"]?.stringValue)
-        }
-
-        for row in cases["labels"]?.arrayValue ?? [] {
-            let form = TitleTabForm(rawValue: row["form"]?.stringValue ?? "") ?? .full
-            #expect(TitleTabs.label(row["name"]?.stringValue ?? "", form) == row["label"]?.stringValue)
-        }
-
-        for row in cases["words"]?.arrayValue ?? [] {
-            let form = TitleTabForm(rawValue: row["form"]?.stringValue ?? "") ?? .full
-            #expect(TitleTabs.sectionWords(form) == row["words"]?.boolValue)
-        }
-
-        let sections = (cases["sections"]?.arrayValue ?? []).map { row in
-            "\(row["section"]?.stringValue ?? ""):\(row["icon"]?.stringValue ?? "")"
-        }
-        #expect(sections == TitleTabs.sections.map { "\($0.section.rawValue):\($0.icon)" })
     }
 
     // ---- window-zoom ----

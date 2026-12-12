@@ -10,6 +10,14 @@ enum Store {
 
     static var home: String { NSHomeDirectory() }
 
+    /// Aiko removed its own files: nothing is written any more, or the window and the log would make
+    /// the folders again on the way out.
+    static var removed: Bool { guarded { $0.contains(removedMark) } }
+
+    static func markRemoved() { guarded { _ = $0.insert(removedMark) } }
+
+    private static let removedMark = "removed"
+
     static func settings() -> AppSettings {
         AppSettings.fromJson(readOwn(folders.settingsFile))
     }
@@ -43,9 +51,8 @@ enum Store {
         EnvironmentSettings.fromJson(readOwn(folders.environmentsFile))
     }
 
-    /// Every environment is saved with its Office folder first in its project folders (D-496), so
-    /// an environment made in the checklist or in settings has its Office from the start.
-    /// Answers the settings as they were written: every environment gets its Office folder first.
+    /// An environment with its Office on is saved with the Office folder first in its project
+    /// folders (D-496, D-601). Answers the settings as they were written.
     @discardableResult
     static func saveEnvironments(_ environments: EnvironmentSettings) -> EnvironmentSettings {
         let home = FileManager.default.homeDirectoryForCurrentUser.path
@@ -164,6 +171,7 @@ enum Store {
     /// Written through a temporary file: a power cut in the middle of a save would otherwise leave
     /// half a file, and half a settings file reads as no settings at all.
     private static func write(_ path: String, _ text: String) {
+        guard !removed else { return }
         if guarded({ $0.contains(path) }) {
             Log.write("\((path as NSString).lastPathComponent) was not saved: it could not be read before")
             return

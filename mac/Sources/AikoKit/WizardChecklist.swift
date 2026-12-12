@@ -9,6 +9,7 @@ public enum ChecklistItem: Sendable, Equatable, CaseIterable {
     case commands
     case projectFolders
     case meetAiko
+    case office
     case privacy
     case place
 }
@@ -40,6 +41,10 @@ public struct WizardFacts: Sendable, Equatable {
 
     /// True: turn the persona on in environment 1 at Finish. False: "Later".
     public var personaWanted: Bool?
+
+    /// True: keep the plan in the Office in every environment. False: "Not now". Nil: not
+    /// answered yet (D-601).
+    public var officeWanted: Bool?
 
     /// True: send the daily count. False: don't. Nil: the question has not been answered, and
     /// "don't" is what happens until it is.
@@ -93,6 +98,10 @@ public enum WizardChecklist {
         // The persona goes into an environment, so it waits for the first one.
         case .meetAiko:
             return answered(facts.firstSignedIn, facts.personaWanted)
+
+        // The Office goes into the environments, so it waits for the first one (D-601).
+        case .office:
+            return answered(facts.firstSignedIn, facts.officeWanted)
 
         // Asking before there is an account would be asking a stranger, and the answer mentions
         // the personality, which the item above has just offered.

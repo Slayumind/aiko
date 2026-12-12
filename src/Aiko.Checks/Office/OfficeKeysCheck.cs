@@ -241,8 +241,8 @@ static class OfficeKeysCheck
 
         var verbs = PairVerbs(scene);
         report.Add("  the pairs of the card: " + string.Join(" · ", verbs));
-        check("the card has ↑↓, C, E and A, and no pair of an item",
-            new[] { Strings.KeysCard, Strings.KeysComment, Strings.KeysEdit, Strings.KeysArchive }.All(verbs.Contains) && !verbs.Contains(Strings.KeysItem));
+        check("the card has ↑↓, C, E and A",
+            new[] { Strings.KeysCard, Strings.KeysComment, Strings.KeysEdit, Strings.KeysArchive }.All(verbs.Contains));
 
         var card = Split(scene)?.Panel is OfficeDocumentPage ? rows.First(row => Shows(row.Key)).Key : rows[0].Key;
         var store = scene.StoreOf(card.Environment);

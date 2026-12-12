@@ -45,6 +45,14 @@ public enum OfficeStartText {
 
     public static func write(_ office: OfficeData, _ start: OfficeStart) -> String {
         let work = OfficeWorkNow.of(office, start.session)
+
+        // A folder of no deck, with no card linked to the session, is likely not work of the
+        // Office at all (VS Code in somebody's project): one quiet line, no question and no rules.
+        // The rules are in the office skill for when the owner asks (D-601).
+        if work == nil && OfficeRefs.deckOfFolder(office, start.folder) == nil {
+            return quiet(start.environment)
+        }
+
         var sections: [StartSection] = [
             .fixed(intro(start.environment)),
             .fixed(opening(start, linked: work != nil)),
@@ -78,11 +86,15 @@ public enum OfficeStartText {
         return parts.joined(separator: "\n")
     }
 
-    private static func intro(_ environment: String) -> String {
-        "Aiko Office: the environment \"\(environment)\" has an Office of decks, cards and releases. The office_* tools read and change it: office_focus, office_list, office_show, office_add, office_status, office_check, office_comment and others."
+    private static func quiet(_ environment: String) -> String {
+        "Aiko Office: the environment \"\(environment)\" keeps its plan in decks, cards and releases. This folder belongs to no deck. If the owner asks about the plan, cards or releases, use the office_* tools and the office skill."
     }
 
-    /// The first question to the owner (D-468), or after a compaction the word to go on (D-547).
+    private static func intro(_ environment: String) -> String {
+        "Aiko Office: the environment \"\(environment)\" has an Office of decks, cards and releases. The office_* tools read and change it: office_focus, office_list, office_show, office_add, office_move, office_check, office_comment and others."
+    }
+
+    /// The first question to the owner, or after a compaction the word to go on.
     private static func opening(_ start: OfficeStart, linked: Bool) -> String {
         !start.goesOn
             ? "Before the work starts, ask the owner one short question: do we work from the Office or on something new?"
@@ -98,7 +110,7 @@ public enum OfficeStartText {
                 : "This folder belongs to no deck. If the owner works from the Office, ask which deck or card; office_decks lists them."
         }
 
-        let today = OfficeDay.list(office, .today).filter { $0.deck == deck.code && $0.status != .done }
+        let today = OfficeDay.open(office, .today).filter { $0.deck == deck.code }
         if today.isEmpty {
             return goesOn
                 ? "This folder is the deck \(deck.code) · \(deck.name). Nothing in it is for today."
@@ -107,16 +119,16 @@ public enum OfficeStartText {
 
         let limit = OfficeBridge.startCards
         let cards = today.prefix(limit)
-            .map { "\(OfficeRefs.of($0)) \($0.title)\($0.focus!.must ? " (must)" : "")" }
+            .map { "\(OfficeRefs.of($0)) \($0.title)" }
             .joined(separator: "; ")
         let more = today.count > limit ? " and \(today.count - limit) more" : ""
         let line = "This folder is the deck \(deck.code) · \(deck.name). Its cards for today: \(cards)\(more)."
         return goesOn ? line : line + " Offer these as the work from the Office."
     }
 
-    /// The rules of D-469 in a few lines.
+    /// The rules of the agent in the Office in a few lines.
     private static let rules = [
-        "Rules (D-469): without asking you may tick checklist items, mark cards done, add cards, edit their text, write comments, and tick a release criterion after your own check. A card is done only when its checklist is closed.",
+        "Rules: without asking you may tick checklist items, mark cards done, add cards, edit their text, write comments, and tick a release criterion after your own check. A card is done only when its checklist is closed.",
         "The goal, criteria and cards of a release, the roadmap, archive and delete change only when the owner asked for it in so many words; then pass ownerAsked: true. Only the owner ships a release. Plan the day (office_plan_day) only when he asks.",
         "The Office is the plan of the work: keep plans and task lists in cards and their checklists, not in PLAN.md, TODO files or notes of your own. Read only the cards you need (office_list, then office_show).",
         "Keep texts short: a title is an action up to 50 characters, a description one or two sentences and a checklist of results with a yes or no answer. The office skill says how to write goals, criteria and cards. Do not leave an unfinished card silently: write a comment where you stopped.",

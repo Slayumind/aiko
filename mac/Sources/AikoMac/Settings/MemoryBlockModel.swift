@@ -18,7 +18,8 @@ final class MemoryBlockModel: ObservableObject {
     /// The category of the fact being typed in, or nil when the form is closed.
     @Published private(set) var adding: MemoryCategory?
 
-    @Published private(set) var erasing = false
+    /// A snapshot asks for the question before erasing.
+    private(set) var erasingForCheck = false
 
     /// What went wrong with the last click, in the person's words. Shown once, above the buttons.
     @Published private(set) var problem: String?
@@ -39,7 +40,7 @@ final class MemoryBlockModel: ObservableObject {
         open = Set(MemoryRules.categories)
         editing = state == "edit" ? memory.inCategory(.work).first?.id : nil
         adding = state == "add" ? .work : nil
-        erasing = state == "erase"
+        erasingForCheck = state == "erase"
         if state == "add" || state == "erase" {
             open = []
         }
@@ -82,14 +83,6 @@ final class MemoryBlockModel: ObservableObject {
         show { editing = nil }
     }
 
-    func askToErase() {
-        show { erasing = true }
-    }
-
-    func keepMemory() {
-        show { erasing = false }
-    }
-
     private func show(_ change: () -> Void) {
         problem = nil
         change()
@@ -119,10 +112,7 @@ final class MemoryBlockModel: ObservableObject {
     }
 
     func eraseAll() {
-        apply(MemoryHand.eraseAll, then: {
-            erasing = false
-            open = []
-        })
+        apply(MemoryHand.eraseAll, then: { open = [] })
     }
 
     /// The file is read again under the lock, so a fact the model saved a moment ago is not lost,

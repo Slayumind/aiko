@@ -31,6 +31,12 @@ public enum BridgeMode: Sendable, Equatable {
     /// "plugin aiko-office": write the Office plugin and print its folder.
     case officePlugin
 
+    /// "plugin aiko-rules": the working agreement and the guard for every environment (D-606).
+    case rulesPlugin
+
+    /// "guard": the hook before a command that cannot be undone (D-594). It waits for the owner.
+    case commandGuard
+
     /// "--office-serve" and "--office-start": the Office server and its session start hook.
     case office(OfficeBridgeMode)
 
@@ -54,6 +60,10 @@ public enum BridgeMode: Sendable, Equatable {
             return .officePlugin
         }
 
+        if RulesPlugin.isRequest(arguments) {
+            return .rulesPlugin
+        }
+
         if let job = OfficeBridge.modeFor(arguments) {
             return .office(job)
         }
@@ -62,6 +72,7 @@ public enum BridgeMode: Sendable, Equatable {
         case SessionReminder.argument: return .sessionStart
         case TerminalEvent.hookArgument: return .terminalHook
         case PersonaPlugin.hookArgument: return .hook
+        case GuardHook.argument: return .commandGuard
         default: return .statusLine
         }
     }
@@ -246,6 +257,17 @@ public enum BridgeWork {
     ) -> PersonaPluginBuild {
         let files = OfficePlugin.files(bridgePath, configDirectory)
         let folder = OfficePlugin.versionFolder(folders, configDirectory, PersonaPlugin.contentHash(files))
+        return PersonaPluginBuild(folder: folder, files: files)
+    }
+
+    /// The rules plugin for this environment, the same way.
+    public static func rulesPlugin(
+        folders: AikoFolders,
+        configDirectory: String,
+        bridgePath: String
+    ) -> PersonaPluginBuild {
+        let files = RulesPlugin.files(bridgePath)
+        let folder = RulesPlugin.versionFolder(folders, configDirectory, PersonaPlugin.contentHash(files))
         return PersonaPluginBuild(folder: folder, files: files)
     }
 }

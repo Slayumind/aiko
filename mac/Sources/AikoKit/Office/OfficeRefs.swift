@@ -67,27 +67,12 @@ public enum OfficeRefs {
         let matches = office.decks
             .flatMap { deck in deck.folders.map { (deck: deck, folder: normal($0)) } }
             .filter { pair in
-                !pair.folder.isEmpty
-                    && (path.sameIgnoringCase(pair.folder) || startsIgnoringCase(path, pair.folder + "/"))
+                !pair.folder.isEmpty && FolderPaths.contains(pair.folder, path)
             }
 
         return matches.stableSorted { $0.folder.unitCount > $1.folder.unitCount }.first?.deck
     }
 
     /// A folder written one way for comparing: forward slashes, no slash at the end.
-    static func normal(_ folder: String) -> String {
-        var text = folder.trimmedText.replacingOccurrences(of: "\\", with: "/")
-        while text.hasSuffix("/") {
-            text.removeLast()
-        }
-        return text
-    }
-
-    /// StartsWith with OrdinalIgnoreCase.
-    private static func startsIgnoringCase(_ text: String, _ prefix: String) -> Bool {
-        let units = Array(text.utf16)
-        let start = Array(prefix.utf16)
-        return units.count >= start.count
-            && String(decoding: units.prefix(start.count), as: UTF16.self).sameIgnoringCase(prefix)
-    }
+    static func normal(_ folder: String) -> String { FolderPaths.normal(folder) }
 }

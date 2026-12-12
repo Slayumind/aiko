@@ -19,7 +19,7 @@ struct WizardChecklistTests {
         #expect(WizardChecklist.stateOf(.firstAccount, Self.freshMachine) == .locked)
         #expect(WizardChecklist.stateOf(.access, Self.freshMachine) == .locked)
         #expect(WizardChecklist.stateOf(.place, Self.freshMachine) == .open)
-        #expect(WizardChecklist.progress(Self.freshMachine) == (0, 9))
+        #expect(WizardChecklist.progress(Self.freshMachine) == (0, 10))
         #expect(!WizardChecklist.canFinish(Self.freshMachine))
     }
 
@@ -35,7 +35,7 @@ struct WizardChecklistTests {
     @Test
     func withTwoAccountsAlreadyThereTheWizardGoesStraightToAccess() {
         #expect(WizardChecklist.nextToOpen(Self.twoAccountsFound) == .access)
-        #expect(WizardChecklist.progress(Self.twoAccountsFound) == (3, 9))
+        #expect(WizardChecklist.progress(Self.twoAccountsFound) == (3, 10))
     }
 
     @Test
@@ -43,6 +43,7 @@ struct WizardChecklistTests {
         var facts = Self.twoAccountsFound
         facts.accessGranted = false
         facts.commandsWanted = false
+        facts.officeWanted = false
         facts.statsWanted = false
 
         #expect(WizardChecklist.stateOf(.access, facts) == .skipped)
@@ -58,6 +59,7 @@ struct WizardChecklistTests {
         facts.secondSkipped = true
         facts.accessGranted = true
         facts.commandsWanted = true
+        facts.officeWanted = true
         facts.statsWanted = false
 
         #expect(WizardChecklist.canFinish(facts))
@@ -84,10 +86,11 @@ struct WizardChecklistTests {
         facts.commandsWanted = true
         facts.foldersVisited = true
         facts.personaWanted = false
+        facts.officeWanted = true
         facts.statsWanted = false
 
         #expect(WizardChecklist.nextToOpen(facts) == .place)
-        #expect(WizardChecklist.progress(facts) == (8, 9))
+        #expect(WizardChecklist.progress(facts) == (9, 10))
         #expect(WizardChecklist.canFinish(facts))
     }
 
@@ -98,10 +101,11 @@ struct WizardChecklistTests {
         facts.commandsWanted = true
         facts.foldersVisited = true
         facts.personaWanted = false
+        facts.officeWanted = true
         facts.statsWanted = false
         facts.placeSeen = true
 
-        #expect(WizardChecklist.progress(facts) == (9, 9))
+        #expect(WizardChecklist.progress(facts) == (10, 10))
         #expect(WizardChecklist.nextToOpen(facts) == nil)
     }
 
@@ -113,6 +117,7 @@ struct WizardChecklistTests {
         ready.secondSkipped = true
         ready.accessGranted = true
         ready.commandsWanted = true
+        ready.officeWanted = true
         ready.statsWanted = false
 
         var wanted = ready
@@ -139,6 +144,7 @@ struct WizardChecklistTests {
         ready.secondSkipped = true
         ready.accessGranted = true
         ready.commandsWanted = true
+        ready.officeWanted = true
 
         var sending = ready
         sending.statsWanted = true
@@ -156,10 +162,34 @@ struct WizardChecklistTests {
     }
 
     @Test
-    func privacyComesAfterMeetingAikoAndBeforeThePlace() {
+    func theOfficeWaitsForTheFirstAccountAndHasToBeAnswered() {
+        var ready = Self.freshMachine
+        ready.claudeInstalled = true
+        ready.firstSignedIn = true
+        ready.secondSkipped = true
+        ready.accessGranted = true
+        ready.commandsWanted = true
+        ready.statsWanted = false
+        var yes = ready
+        yes.officeWanted = true
+        var notNow = ready
+        notNow.officeWanted = false
+
+        #expect(WizardChecklist.stateOf(.office, Self.freshMachine) == .locked)
+        #expect(WizardChecklist.stateOf(.office, ready) == .open)
+        #expect(!WizardChecklist.isOptional(.office))
+        #expect(!WizardChecklist.canFinish(ready))
+        #expect(WizardChecklist.stateOf(.office, yes) == .done)
+        #expect(WizardChecklist.stateOf(.office, notNow) == .skipped)
+        #expect(WizardChecklist.canFinish(notNow))
+    }
+
+    @Test
+    func theOfficeAndPrivacyComeAfterMeetingAikoAndBeforeThePlace() {
         let order = WizardChecklist.order
 
-        #expect(order.firstIndex(of: .meetAiko)! + 1 == order.firstIndex(of: .privacy)!)
+        #expect(order.firstIndex(of: .meetAiko)! + 1 == order.firstIndex(of: .office)!)
+        #expect(order.firstIndex(of: .office)! + 1 == order.firstIndex(of: .privacy)!)
         #expect(order.firstIndex(of: .privacy)! + 1 == order.firstIndex(of: .place)!)
     }
 

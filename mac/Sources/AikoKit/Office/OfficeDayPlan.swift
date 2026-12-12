@@ -15,14 +15,14 @@ public struct DayPlanOffice: Sendable, Equatable {
 
 /// Why a card is offered for today, from the strongest reason to the weakest.
 public enum DayPlanReason: Sendable, CaseIterable, Comparable {
-    /// It is in "later this week": the order there is the priority (D-492).
-    case laterThisWeek
+    /// It is in Week: the order there is the priority (D-492).
+    case week
 
     /// Its release is promised for this month (D-474).
     case releaseThisMonth
 
-    /// It is in To do.
-    case toDo
+    /// It is in Later: the order there is the priority (D-588).
+    case later
 }
 
 public struct DayPlanPick: Sendable, Equatable {
@@ -77,15 +77,9 @@ public enum OfficeDayPlan {
     /// The cards of one Office that could go into Today, each once, in the order of their reason.
     private static func candidates(_ source: DayPlanOffice, _ today: DateOnly) -> [DayPlanPick] {
         let office = source.office
-        let free = office.cards.filter { card in
-            card.status != .done
-                && card.focus?.list != .today && card.focus?.list != .tomorrow
-                && OfficeCards.blockersOf(office, card.number).isEmpty
-        }
-
-        let week = free
-            .filter { $0.focus?.list == .week }
-            .stableSorted { ($0.focus!.order, $0.number) < ($1.focus!.order, $1.number) }
+        let free = office.cards
+            .filter { ($0.when == .week || $0.when == .later) && OfficeCards.blockersOf(office, $0.number).isEmpty }
+            .stableSorted { ($0.order, $0.number) < ($1.order, $1.number) }
 
         var releases: [Int: Int] = [:]
         for (index, release) in OfficeReleases.column(office, .thisMonth, today).enumerated() {
@@ -96,16 +90,14 @@ public enum OfficeDayPlan {
             card.release.flatMap { releases[$0] }
         }
 
+        let week = free.filter { $0.when == .week }
         let promised = free
-            .filter { $0.focus == nil && $0.status == .todo && promisedRank($0) != nil }
-            .stableSorted { (promisedRank($0) ?? Int.max, $0.position, $0.number) < (promisedRank($1) ?? Int.max, $1.position, $1.number) }
+            .filter { $0.when == .later && promisedRank($0) != nil }
+            .stableSorted { (promisedRank($0) ?? Int.max) < (promisedRank($1) ?? Int.max) }
+        let later = free.filter { $0.when == .later && promisedRank($0) == nil }
 
-        let todo = free
-            .filter { $0.focus == nil && $0.status == .todo && promisedRank($0) == nil }
-            .stableSorted { ($0.deck ?? "", $0.position, $0.number) < ($1.deck ?? "", $1.position, $1.number) }
-
-        return week.map { DayPlanPick(source.environment, source.here, $0, .laterThisWeek) }
+        return week.map { DayPlanPick(source.environment, source.here, $0, .week) }
             + promised.map { DayPlanPick(source.environment, source.here, $0, .releaseThisMonth) }
-            + todo.map { DayPlanPick(source.environment, source.here, $0, .toDo) }
+            + later.map { DayPlanPick(source.environment, source.here, $0, .later) }
     }
 }

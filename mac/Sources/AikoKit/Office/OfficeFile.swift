@@ -25,14 +25,14 @@ public enum OfficeFile {
 
     public static func readOffice(_ json: String?) -> OfficeRead<OfficeData> {
         read(json, .empty) { root in
-            let office = try OfficeJson.office(root)
+            let office = try OfficeJson.office(OfficeMigration.toHorizons(root))
             return (office, office.schema <= OfficeData.currentSchema)
         }
     }
 
     public static func readArchive(_ json: String?) -> OfficeRead<OfficeArchive> {
         read(json, .empty) { root in
-            let archive = try OfficeJson.archive(root)
+            let archive = try OfficeJson.archive(OfficeMigration.toHorizons(root))
             return (archive, archive.schema <= OfficeArchive.currentSchema)
         }
     }
@@ -112,9 +112,11 @@ enum OfficeJson {
             ("releases", .array(office.releases.map { .object(node($0)) })),
         ]
         add(&members, "day", office.day.map { .string($0.text) })
+        members.append(("dailyNorm", int(office.dailyNorm)))
+        add(&members, "carried", office.carried == 0 ? nil : int(office.carried))
+        members.append(("sessions", .array(office.sessions.map { .object(node($0)) })))
+        add(&members, "sessionHistory", office.sessionHistory.map { .array($0.map { .object(node($0)) }) })
         members += [
-            ("dailyNorm", int(office.dailyNorm)),
-            ("sessions", .array(office.sessions.map { .object(node($0)) })),
             ("firstFreeCard", int(office.firstFreeCard)),
             ("firstFreeRelease", int(office.firstFreeRelease)),
         ]
@@ -146,27 +148,24 @@ enum OfficeJson {
         members += [
             ("title", .string(card.title)),
             ("description", .string(card.description)),
-            ("status", .string(card.status.rawValue)),
+            ("when", .string(card.when.rawValue)),
             ("type", .string(card.type.rawValue)),
         ]
         add(&members, "release", card.release.map(int))
+        add(&members, "wave", card.wave.map(int))
         add(&members, "criterion", card.criterion.map(int))
         members.append(("repeat", .string(card.repeats.rawValue)))
         add(&members, "repeatsOn", card.repeatsOn.map { .string($0.text) })
-        add(&members, "focus", card.focus.map { .object(node($0)) })
         members += [
-            ("position", .number(OfficeNumber.text(card.position))),
+            ("order", .number(OfficeNumber.text(card.order))),
             ("blocks", .array(card.blocks.map(int))),
             ("comments", .array(card.comments.map { .object(node($0)) })),
             ("created", moment(card.created)),
         ]
         add(&members, "doneAt", card.doneAt.map(moment))
+        add(&members, "changed", card.changed.map(JsonNode.string))
         add(&members, "archivedAt", card.archivedAt.map(moment))
         return JsonObject(members)
-    }
-
-    private static func node(_ focus: CardFocus) -> JsonObject {
-        JsonObject([("list", .string(focus.list.rawValue)), ("must", .bool(focus.must)), ("order", int(focus.order))])
     }
 
     private static func node(_ comment: OfficeComment) -> JsonObject {
@@ -180,6 +179,7 @@ enum OfficeJson {
             ("name", .string(release.name)),
             ("goal", .string(release.goal)),
             ("criteria", .array(release.criteria.map { .object(node($0)) })),
+            ("waves", .array(release.waves.map { .object(node($0)) })),
         ]
         add(&members, "month", release.month.map(JsonNode.string))
         members += [
@@ -194,7 +194,24 @@ enum OfficeJson {
     }
 
     private static func node(_ criterion: ReleaseCriterion) -> JsonObject {
-        JsonObject([("id", int(criterion.id)), ("text", .string(criterion.text)), ("done", .bool(criterion.done))])
+        var members: [(String, JsonNode)] = [("id", int(criterion.id)), ("text", .string(criterion.text)), ("done", .bool(criterion.done))]
+        add(&members, "now", criterion.now.map(JsonNode.string))
+        return JsonObject(members)
+    }
+
+    private static func node(_ wave: ReleaseWave) -> JsonObject {
+        var members: [(String, JsonNode)] = [("id", int(wave.id)), ("name", .string(wave.name))]
+        add(&members, "liveAt", wave.liveAt.map(moment))
+        return JsonObject(members)
+    }
+
+    private static func node(_ span: SessionSpan) -> JsonObject {
+        var members: [(String, JsonNode)] = [("session", .string(span.session)), ("deck", .string(span.deck))]
+        add(&members, "release", span.release.map(int))
+        add(&members, "card", span.card.map(int))
+        members.append(("from", moment(span.from)))
+        add(&members, "to", span.to.map(moment))
+        return JsonObject(members)
     }
 
     private static func node(_ move: ReleaseMove) -> JsonObject {
@@ -238,7 +255,12 @@ enum OfficeJson {
         // A norm of 0 or less reads as the default, as OfficeFile.WithDefaults does on Windows.
         let norm = try fields.optional("dailyNorm", Value.int) ?? office.dailyNorm
         office.dailyNorm = norm > 0 ? norm : OfficeData.defaultDailyNorm
+        office.carried = try fields.optional("carried", Value.int) ?? office.carried
         office.sessions = try fields.list("sessions", session)
+        office.sessionHistory = try fields.nullable("sessionHistory") { node in
+            guard let spans = node.arrayValue else { throw Spoiled() }
+            return try spans.map(span)
+        }
         return office
     }
 
@@ -268,27 +290,20 @@ enum OfficeJson {
             title: try fields.required("title", Value.string),
             created: try fields.required("created", Value.moment))
         card.description = try fields.nullable("description", Value.string) ?? card.description
-        card.status = try fields.optional("status", Value.enumCase) ?? card.status
+        card.when = try fields.optional("when", Value.enumCase) ?? card.when
         card.type = try fields.optional("type", Value.enumCase) ?? card.type
         card.release = try fields.nullable("release", Value.int)
+        card.wave = try fields.nullable("wave", Value.int)
         card.criterion = try fields.nullable("criterion", Value.int)
         card.repeats = try fields.optional("repeat", Value.enumCase) ?? card.repeats
         card.repeatsOn = try fields.nullable("repeatsOn", Value.day)
-        card.focus = try fields.nullable("focus", focus)
-        card.position = try fields.optional("position", Value.double) ?? card.position
+        card.order = try fields.optional("order", Value.double) ?? card.order
         card.blocks = try fields.list("blocks", Value.int)
         card.comments = try fields.list("comments", comment)
         card.doneAt = try fields.nullable("doneAt", Value.moment)
+        card.changed = try fields.nullable("changed", Value.string)
         card.archivedAt = try fields.nullable("archivedAt", Value.moment)
         return card
-    }
-
-    private static func focus(_ node: JsonNode) throws -> CardFocus {
-        let fields = try Fields(node)
-        return CardFocus(
-            list: try fields.required("list", Value.enumCase),
-            must: try fields.optional("must", Value.bool) ?? false,
-            order: try fields.optional("order", Value.int) ?? 0)
     }
 
     private static func comment(_ node: JsonNode) throws -> OfficeComment {
@@ -307,6 +322,7 @@ enum OfficeJson {
             name: try fields.required("name", Value.string))
         release.goal = try fields.nullable("goal", Value.string) ?? release.goal
         release.criteria = try fields.list("criteria", criterion)
+        release.waves = try fields.list("waves", wave)
         release.month = try fields.nullable("month", Value.string)
         release.order = try fields.optional("order", Value.int) ?? release.order
         release.moves = try fields.list("moves", move)
@@ -319,10 +335,31 @@ enum OfficeJson {
 
     private static func criterion(_ node: JsonNode) throws -> ReleaseCriterion {
         let fields = try Fields(node)
-        return ReleaseCriterion(
+        var criterion = ReleaseCriterion(
             id: try fields.required("id", Value.int),
             text: try fields.required("text", Value.string),
             done: try fields.optional("done", Value.bool) ?? false)
+        criterion.now = try fields.nullable("now", Value.string)
+        return criterion
+    }
+
+    private static func wave(_ node: JsonNode) throws -> ReleaseWave {
+        let fields = try Fields(node)
+        return ReleaseWave(
+            id: try fields.required("id", Value.int),
+            name: try fields.required("name", Value.string),
+            liveAt: try fields.nullable("liveAt", Value.moment))
+    }
+
+    private static func span(_ node: JsonNode) throws -> SessionSpan {
+        let fields = try Fields(node)
+        return SessionSpan(
+            session: try fields.required("session", Value.string),
+            deck: try fields.required("deck", Value.string),
+            release: try fields.nullable("release", Value.int),
+            card: try fields.nullable("card", Value.int),
+            from: try fields.required("from", Value.moment),
+            to: try fields.nullable("to", Value.moment))
     }
 
     private static func move(_ node: JsonNode) throws -> ReleaseMove {

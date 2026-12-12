@@ -62,8 +62,6 @@ enum Theme {
         static let deckViolet = Rgba(0xAD, 0x8D, 0xFD)
         static let deckOrchid = Rgba(0xD6, 0x7E, 0xDB)
         static let deckRose = Rgba(0xE9, 0x6F, 0xA3)
-        /// The tone of the glass of the landing strip over its blurred picture.
-        static let glassTint = Rgba(0x17, 0x17, 0x17, alpha: 0x0D / 255.0)
         /// The voice of the personality: its sample in the settings and its lines in the terminal, in the green of the statuses.
         static let voiceInk = Rgba(0x00, 0xBC, 0x7D)
         // END tools/tokens.py (colours)
@@ -77,16 +75,16 @@ enum Theme {
     static let caution = colour(Swatch.caution)
     static let destructive = colour(Swatch.destructive)
 
-    /// Limits have their own violet scale, so green, orange and red speak only about sessions
-    /// (D-440). The violets are outside the site palette by the owner's decision.
-    static let limitSoft = colour(Swatch.limitSoft)
-
-    /// The quiet violet of an environment near the end of its limit (D-537): the second lines of
-    /// the session list, the names of folders and sleeping sessions, the frame of the terminal.
-    static let limitMuted = colour(Swatch.limitMuted)
-    static let limitQuiet = colour(Swatch.limitQuiet)
-    static let limitLine = colour(Swatch.limitLine)
-    static let limitStrong = colour(Swatch.limitStrong)
+    /// The steps of a limit (D-613): yellow from 75 %, orange (caution) from 90 %, red
+    /// (destructive) at 100 %; the quiet ones for the names of the folders, the lines for the frame
+    /// of the terminal.
+    static let limitNear = colour(Swatch.limitNear)
+    static let limitNearMuted = colour(Swatch.limitNearMuted)
+    static let limitCloseMuted = colour(Swatch.limitCloseMuted)
+    static let limitEndMuted = colour(Swatch.limitEndMuted)
+    static let limitLineNear = colour(Swatch.limitLineNear)
+    static let limitLineClose = colour(Swatch.limitLineClose)
+    static let limitLineEnd = colour(Swatch.limitLineEnd)
     static let quietText = colour(Swatch.quietText)
     static let barTrack = colour(Swatch.barTrack)
 
@@ -95,6 +93,13 @@ enum Theme {
     static let dangerZoneLine = colour(Swatch.dangerZoneLine)
     static let cautionZone = colour(Swatch.cautionZone)
     static let cautionZoneLine = colour(Swatch.cautionZoneLine)
+
+    /// The red of a pair under the mouse, the ground of a row that asks to close, and the fills of a
+    /// hold: red for what is lost, green for a release that ships (D-589, D-591).
+    static let destructiveLight = colour(Swatch.destructiveLight)
+    static let dangerAsk = colour(Swatch.dangerAsk)
+    static let dangerHold = colour(Swatch.dangerHold)
+    static let readyHold = colour(Swatch.readyHold)
 
     /// What lies under a panel that floats over the window: still there, only quieter.
     static let scrim = colour(Swatch.scrim)
@@ -136,8 +141,8 @@ enum Theme {
     static func tone(_ tone: LimitTone) -> Color {
         switch tone {
         case .normal: return ink
-        case .caution: return limitSoft
-        case .critical: return limitStrong
+        case .caution: return limitNear
+        case .critical: return Theme.caution
         case .unknown: return muted
         }
     }
@@ -207,6 +212,22 @@ enum Theme {
     static let shadowBlur: CGFloat = 24
     static let shadowOffset: CGFloat = 8
     static let shadowOpacity: Double = 0.45
+    /// The room between the letters of the window title, as a share of its size. No other text is spaced out.
+    static let titleTracking: Double = 0.2
+    /// The gap between two divisions of a flat bar.
+    static let barGap: CGFloat = 2
+    /// The keys line: its height, the room between two pairs, and between a key and its verb.
+    static let keysBar: CGFloat = 28
+    static let keysPairGap: CGFloat = 16
+    static let keysKeyGap: CGFloat = 6
+    /// The room between two words of a choice in brackets.
+    static let wordGap: CGFloat = 8
+    /// What stays visible of the things that are not chosen while something else is.
+    static let shadeShare: Double = 0.2
+    /// Three times and no other, in milliseconds: a press, a change of the screen, a hover.
+    static let motionPress: CGFloat = 90
+    static let motionScreen: CGFloat = 180
+    static let motionHover: CGFloat = 240
     // END tools/tokens.py (sizes)
 
     // ---- Fonts ----

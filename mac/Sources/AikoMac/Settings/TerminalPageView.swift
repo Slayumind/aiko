@@ -18,46 +18,34 @@ struct TerminalPageView: View {
             // The keys are in the hint: they are faster than the page (D-384).
             Control.sectionLabel(Strings.zoomLabel).padding(.top, 18).padding(.bottom, 4)
             Control.rowHint(Strings.zoomWhat).padding(.bottom, 8)
-            SegmentBar(
-                choices: WindowZoom.steps.map { ($0, Strings.format(Strings.zoomStep, $0)) },
-                picked: WindowZoom.read(state.app.windowZoom)
-            ) { step in
-                var next = state.app
-                next.windowZoom = step
-                state.saveApp(next)
-            }
+            BracketChoice(
+                words: WindowZoom.steps.map { Strings.format(Strings.zoomStep, $0) },
+                chosen: WindowZoom.steps.firstIndex(of: WindowZoom.read(state.app.windowZoom))) { at in
+                    if let at { state.change { $0.windowZoom = WindowZoom.steps[at] } }
+                }
 
             // The notices are counts and need no switch (D-409); only the sound of a question has
             // one (D-375).
             Control.sectionLabel(Strings.notifyLabel).padding(.top, 22).padding(.bottom, 4)
             Control.rowHint(Strings.notifyWhat).padding(.bottom, 8)
             if badgesRefused {
-                HStack(spacing: 8) {
+                PageLine {
                     Text(Strings.dockBadgesOffMac)
                         .font(Theme.mono(Theme.textSmall))
                         .foregroundStyle(Theme.caution)
-                    LinkButton(title: Strings.dockBadgesSettingsMac) {
+                        .fixedSize(horizontal: false, vertical: true)
+                } pairs: {
+                    // No key of its own: this line shows only after a refusal in macOS.
+                    KeyPairButton(action: KeyAction(KeyPair("", ChecklistKeys.verb(Strings.dockBadgesSettingsMac))) {
                         if let page = URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension") {
                             NSWorkspace.shared.open(page)
                         }
-                    }
+                    })
                 }
                 .padding(.bottom, 8)
             }
-            RowsBox {
-                HStack(spacing: 10) {
-                    LineMark(data: BarMarks.sound, tone: Theme.ink)
-                        .frame(width: 14, height: 14)
-                    Control.rowName(Strings.notifySound)
-                    Spacer(minLength: 12)
-                    AikoSwitch(isOn: state.app.notifySound) {
-                        var next = state.app
-                        next.notifySound = $0
-                        state.saveApp(next)
-                    }
-                }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 10)
+            SwitchRow(title: Strings.notifySound, isOn: state.app.notifySound) { on in
+                state.change { $0.notifySound = on }
             }
 
             VoiceSectionView(state: state)

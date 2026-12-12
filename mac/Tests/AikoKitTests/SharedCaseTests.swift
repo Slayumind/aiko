@@ -841,32 +841,6 @@ struct SharedCaseTests {
     }
 
     @Test
-    func everyTabSaysItsLimitTheSameWay() {
-        let now = Date(timeIntervalSince1970: 1_791_892_800)
-        let language = Strings.language
-        defer { Strings.language = language }
-
-        for row in SpecCases.json("limit-badge")["labels"]?.arrayValue ?? [] {
-            Strings.language = row["language"]?.stringValue == "ru" ? .russian : .english
-            let snapshot = LimitSnapshot(
-                environment: "claude",
-                source: .statusLine,
-                receivedAt: now,
-                windows: (row["windows"]?.arrayValue ?? []).map {
-                    LimitWindow(
-                        kind: $0["kind"]?.stringValue == "sevenDay" ? .sevenDay : .fiveHour,
-                        percent: Int($0["percent"]?.doubleValue ?? 0),
-                        resetsAt: now.addingTimeInterval($0["resetsInSeconds"]?.doubleValue ?? 0))
-                })
-            let form = TitleTabForm(rawValue: row["form"]?.stringValue ?? "") ?? .full
-
-            #expect(
-                LimitBadge.forSnapshot(snapshot, now)?.label(form, now, TimeZone(identifier: "UTC")!) == row["label"]?.stringValue,
-                "\(row["name"]?.stringValue ?? "")")
-        }
-    }
-
-    @Test
     func everyLeftoverOfABridgeIsFoundTheSameWay() {
         let now = Date(timeIntervalSince1970: 1_792_152_000)
         for row in SpecCases.json("snapshot-leftovers")["files"]?.arrayValue ?? [] {
@@ -1110,21 +1084,20 @@ struct SharedCaseTests {
             var row = SessionRow(
                 id: "r", name: "row", state: states.first { String(describing: $0) == parts[0].stringValue } ?? .read,
                 line: "", lastUsed: 0)
-            row.asks = parts[1].boolValue ?? false
             row.since = since
             return row
         }
 
         for row in cases["signs"]?.arrayValue ?? [] {
             let parts = row.arrayValue ?? []
-            #expect(SessionRows.sign(rowOf(parts))?.rawValue == parts[2].stringValue, "\(row.toJsonString(escaping: .relaxed))")
+            #expect(SessionRows.sign(rowOf(parts))?.rawValue == parts[1].stringValue, "\(row.toJsonString(escaping: .relaxed))")
         }
 
         for row in cases["times"]?.arrayValue ?? [] {
             let parts = row.arrayValue ?? []
-            let time = SessionRows.time(rowOf(parts, since: parts[2].int64Value ?? 0), now: parts[3].int64Value ?? 0)
-            #expect(time?.unit.rawValue == parts[4].stringValue, "\(row.toJsonString(escaping: .relaxed))")
-            #expect(Int64(time?.count ?? 0) == parts[5].int64Value, "\(row.toJsonString(escaping: .relaxed))")
+            let time = SessionRows.time(rowOf(parts, since: parts[1].int64Value ?? 0), now: parts[2].int64Value ?? 0)
+            #expect(time?.unit.rawValue == parts[3].stringValue, "\(row.toJsonString(escaping: .relaxed))")
+            #expect(Int64(time?.count ?? 0) == parts[4].int64Value, "\(row.toJsonString(escaping: .relaxed))")
         }
     }
 

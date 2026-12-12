@@ -55,9 +55,6 @@ public struct LiveTerminal: Sendable, Equatable {
     /// When the terminal came to its activity, in seconds since 1970; zero when nothing is known.
     public var since: Int64 = 0
 
-    /// Claude Code asked a question, not for a permission: the row shows `?` (D-552).
-    public var asks = false
-
     public init(activity: TerminalActivity, line: String) {
         self.activity = activity
         self.line = line
@@ -76,9 +73,6 @@ public struct SessionRow: Sendable, Equatable {
     /// was used last. Zero when nothing is known.
     public var since: Int64 = 0
 
-    /// A waiting row whose agent asked a question.
-    public var asks = false
-
     public init(id: String, name: String, state: RowState, line: String, lastUsed: Int64) {
         self.id = id
         self.name = name
@@ -87,6 +81,7 @@ public struct SessionRow: Sendable, Equatable {
         self.lastUsed = lastUsed
     }
 }
+
 /// How long a row is in its state, in the one unit the right of the row shows (D-557).
 public enum WaitUnit: String, Sendable, Equatable {
     case underMinute
@@ -134,14 +129,13 @@ public enum SessionRows {
         state == .asleep
     }
 
-    /// The sign left of the name (D-552): a waiting row whose agent asked a question is `?`,
-    /// every other state takes the sign of StateSigns.
+    /// The sign left of the name (D-552), from the one table of StateSigns.
     public static func sign(_ row: SessionRow) -> StateSign? {
-        row.state == .waiting && row.asks ? .question : StateSigns.of(row.state)
+        StateSigns.of(row.state)
     }
 
     /// The time at the right of a row (D-557): how long it waits for the person, for the signs
-    /// `~ || ? x`, or how long it sleeps, for `-`. A working row and a row with no sign show
+    /// `~ ? /`, or how long it sleeps, for `-`. A working row and a row with no sign show
     /// nothing. Nil when there is nothing to show. Rows: spec/cases/terminal-window, "times".
     public static func time(_ row: SessionRow, now nowSeconds: Int64) -> WaitTime? {
         guard let sign = sign(row), StateSigns.needsYou(sign) || sign == .asleep, row.since > 0 else {
@@ -234,7 +228,6 @@ public enum SessionRows {
             line: state == .asleep ? "" : terminal?.line ?? "", lastUsed: session.lastUsed)
         row.kind = session.kind
         row.since = state == .asleep ? session.lastUsed : terminal?.since ?? 0
-        row.asks = terminal?.asks ?? false
         return row
     }
 }

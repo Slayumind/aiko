@@ -28,8 +28,8 @@ public enum DeckEscape: String, Sendable {
     /// Clears the selection.
     case clear = "Clear"
 
-    /// Goes from a deck back to the register.
-    case toRegister = "ToRegister"
+    /// Goes from a deck back to the screen before it.
+    case back = "Back"
 
     /// Nothing to do here: the window takes the key.
     case passOn = "PassOn"
@@ -37,8 +37,8 @@ public enum DeckEscape: String, Sendable {
 
 /// The selection of the register and of a deck (D-554, DESIGN «Поведение»): a click selects, a
 /// click on the same thing or on empty space clears it; the selected stays bright and the rest fades
-/// to BarTrack. Enter opens the selected. Esc clears the selection first, then goes from a deck to
-/// the register. Cases: spec/cases/office-decks. The twin of DeckSelection.cs.
+/// to BarTrack. Enter opens the selected. Esc clears the selection first, then goes from a deck back
+/// to the screen before it. Cases: spec/cases/office-decks. The twin of DeckSelection.cs.
 public enum DeckSelection {
     /// A click on a thing: it is selected, or cleared when it was selected already.
     public static func toggle<T: Equatable>(_ current: T?, _ picked: T) -> T? {
@@ -82,28 +82,22 @@ public enum DeckSelection {
     }
 
     public static func escape(selected: Bool, onDeck: Bool) -> DeckEscape {
-        selected ? .clear : onDeck ? .toRegister : .passOn
+        selected ? .clear : onDeck ? .back : .passOn
     }
 
-    /// The keys line of the register: Enter open (the deck, when one is selected), N new deck, Esc
-    /// clear only with a selection, / search.
-    public static func registerKeys(selected: Bool) -> [KeyPair] {
-        [KeyPair(InputMap.key(.open), selected ? Strings.decksKeyOpenDeck : Strings.planKeyOpen), KeyPair(InputMap.key(.new), Strings.decksKeyNewDeck)]
-            + (selected ? [KeyPair(InputMap.key(.back), Strings.planKeyClear)] : [])
-            + [KeyPairs.search]
-    }
-
-    /// The keys line of a deck: Enter open, N new card, R new release (new goal in an area), E edit
-    /// the deck, Esc clear or back to the decks, / search.
-    public static func deckKeys(selected: Bool, area: Bool = false) -> [KeyPair] {
+    /// The keys line of a deck: Cmd+Enter first, into the session of the selected card or release, or
+    /// with nothing selected a new empty session in the folder of the deck (D-565, D-589); then Tab
+    /// day or month (D-595), N new card, R new release (new goal in an area), E edit the deck, Esc
+    /// clear only with a selection, Cmd+Shift+K search.
+    public static func deckKeys(selected: Bool, area: Bool = false, session: Bool? = nil) -> [KeyPair] {
         [
-            KeyPair(InputMap.key(.toSession), Strings.deckKeySession),
-            KeyPair(InputMap.key(.open), Strings.planKeyOpen),
+            session.map(KeyPairs.toSession) ?? KeyPair(InputMap.key(.toSession), Strings.keysNewAgent),
+            KeyPair(InputMap.key(.switchView), Strings.planKeyScale),
             KeyPair(InputMap.key(.new), Strings.deckKeyNewCard),
             KeyPair(InputMap.key(.newRelease), area ? Strings.keysNewGoal : Strings.keysNewRelease),
             KeyPair(InputMap.key(.edit), Strings.deckKeyEdit),
-            KeyPair(InputMap.key(.back), selected ? Strings.planKeyClear : Strings.deckKeyBack),
-            KeyPairs.search,
         ]
+            + (selected ? [KeyPair(InputMap.key(.back), Strings.planKeyClear)] : [])
+            + [KeyPairs.search]
     }
 }

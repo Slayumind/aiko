@@ -106,7 +106,7 @@ struct OfficePluginTests {
         var on = off
         on.persona = true
 
-        #expect(PluginPlan.desired(off, skills: ["copy"]) == ["aiko-office@aiko"])
+        #expect(PluginPlan.desired(off, skills: ["copy"]) == ["aiko-office@aiko", "aiko-rules@aiko"])
         #expect(PluginPlan.desired(on, skills: ["copy"]).contains("aiko-office@aiko"))
         #expect(!PluginPlan.isRetired("aiko-office@aiko"))
     }
@@ -200,8 +200,8 @@ struct OfficePluginTests {
     @Test
     func theStartNamesTheFocusOfTheDeckOfThisFolder() {
         var office = OfficeServerTests.sample()
-        office = OfficeDay.setFocus(office, 2, .today, actor: .owner).office
-        office = OfficeDay.setFocus(office, 1, .week, actor: .owner).office
+        office = OfficeCards.move(office, 2, .today, OfficeServerTests.now).office
+        office = OfficeCards.move(office, 1, .week, OfficeServerTests.now).office
 
         let text = OfficeBridge.startText(
             office, OfficeStart("home", folder: OfficeBridge.folderIn(#"{"cwd":"C:\\Users\\someone\\projects\\aiko\\src"}"#)))

@@ -13,7 +13,7 @@ public enum SessionKeyAction: String, Sendable, Equatable {
     case save = "Save"
     /// Esc: keeps the old name.
     case cancel = "Cancel"
-    /// Enter held for two seconds: closes the session that asks.
+    /// Space held for half a second: closes the session that asks.
     case holdClose = "HoldClose"
     /// Esc: the session stays, the question goes.
     case keep = "Keep"
@@ -26,6 +26,7 @@ public enum SessionKeyAction: String, Sendable, Equatable {
     /// The question of the guard (D-594): Y lets the command run once, N refuses it, Esc gives the
     /// keys back to the terminal and the question stays.
     case allowOnce = "AllowOnce"
+    case allowSession = "AllowSession"
     case refuse = "Refuse"
     case later = "Later"
 }
@@ -71,6 +72,7 @@ public enum SessionKeys {
         case .guarding:
             return [
                 SessionKey(.allowOnce, KeyPair(InputMap.key(.allowOnce), Strings.keysAllowOnce)),
+                SessionKey(.allowSession, KeyPair(InputMap.key(.allowSession), Strings.keysAllowSession)),
                 SessionKey(.refuse, KeyPair(InputMap.key(.refuse), Strings.keysRefuse, tone: .danger)),
                 SessionKey(.later, KeyPair(InputMap.key(.back), Strings.keysLater)),
             ]
@@ -80,13 +82,13 @@ public enum SessionKeys {
                 SessionKey(.cancel, KeyPairs.cancel),
             ]
         case .browse where !hasSession:
-            return [newPair, findPair]
+            return [toggle(folded), newPair, findPair]
         case .browse:
             return [
-                SessionKey(.toggleList, KeyPair(InputMap.key(.togglePanel), folded ? Strings.keysUnfold : Strings.keysFold)),
+                toggle(folded),
                 newPair,
-                SessionKey(.rename, KeyPair(InputMap.key(.rename), Strings.keysRename)),
                 SessionKey(.close, KeyPair(InputMap.key(.closeSession), Strings.keysClose, tone: .danger)),
+                SessionKey(.rename, KeyPair(InputMap.key(.rename), Strings.keysRename)),
                 findPair,
             ] + (input.map(Self.input) ?? [])
         }
@@ -106,8 +108,13 @@ public enum SessionKeys {
             ]
     }
 
-    /// A new session: the key of «to session» on every screen (D-565, D-589).
-    private static var newPair: SessionKey { SessionKey(.new, KeyPair(InputMap.key(.toSession), Strings.keysNew)) }
+    /// The left column of the window folds and comes back, first on every screen (D-595).
+    private static func toggle(_ folded: Bool) -> SessionKey {
+        SessionKey(.toggleList, PaneWidths.withToggle([], folded: folded)[0])
+    }
+
+    /// A new agent: the key of «to session» on every screen (D-565, D-589, D-595).
+    private static var newPair: SessionKey { SessionKey(.new, KeyPair(InputMap.key(.toSession), Strings.keysNewAgent)) }
 
     private static var findPair: SessionKey { SessionKey(.find, KeyPairs.search) }
 }

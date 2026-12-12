@@ -88,12 +88,16 @@ public enum MemoryBridge {
         return text
     }
 
-    public static func onPrompt(_ hookInput: String, _ memoryJson: String?, _ today: DateOnly) -> MemoryBridgeStep {
+    /// more: another line for the model from the same hook, such as the voice of a limit (LimitVoice).
+    public static func onPrompt(
+        _ hookInput: String, _ memoryJson: String?, _ today: DateOnly, more: String? = nil
+    ) -> MemoryBridgeStep {
         guard let prompt = promptIn(hookInput) else {
             return MemoryBridgeStep(output: nil, memoryJson: nil)
         }
 
-        let output = MemoryNudge.applies(prompt) ? hookOutput("UserPromptSubmit", MemoryNudge.text) : nil
+        let lines = [MemoryNudge.applies(prompt) ? MemoryNudge.text : nil, more].compactMap { $0 }
+        let output = lines.isEmpty ? nil : hookOutput("UserPromptSubmit", lines.joined(separator: "\n\n"))
         let read = MemoryFile.fromJson(memoryJson)
         if read.unreadable {
             return MemoryBridgeStep(output: output, memoryJson: nil)

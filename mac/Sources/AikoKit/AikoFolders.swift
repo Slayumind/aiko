@@ -81,6 +81,12 @@ public struct AikoFolders: Sendable, Equatable {
     /// The last hook event of each session of the terminal, and the settings with that hook.
     public var terminalEventsFolder: String { platform.join(localFolder, "terminal") }
 
+    /// The questions of the hook before a command that cannot be undone, and the answers (D-594).
+    public var permissionsFolder: String { platform.join(localFolder, "permissions") }
+
+    /// What each session already heard of its limit (LimitVoice), one file per environment.
+    public func limitVoiceFile(_ name: String) -> String { platform.join(localFolder, "limit-voice", name + ".json") }
+
     /// The settings every session of the terminal starts with (TerminalHooks).
     public var terminalHooksFile: String { platform.join(localFolder, "terminal-hooks.json") }
 

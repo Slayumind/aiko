@@ -21,13 +21,16 @@ public struct SearchConversation: Sendable, Equatable {
     }
 }
 
-/// The Office and the archive of one environment, as the search reads them.
+/// The Office and the archive of one environment, as the search reads them, with the signs of the
+/// open sessions (OfficeSessions.signOf), none without a window.
 public struct SearchOffice: Sendable {
     public let environment: String
     public let office: OfficeData
     public let archive: OfficeArchive
+    public let sessions: SessionSigns
 
-    public init(_ environment: String, _ office: OfficeData, _ archive: OfficeArchive) {
+    public init(_ environment: String, _ office: OfficeData, _ archive: OfficeArchive, sessions: SessionSigns = [:]) {
+        self.sessions = sessions
         self.environment = environment
         self.office = office
         self.archive = archive
@@ -53,7 +56,7 @@ public struct SearchKey: Sendable, Hashable {
 
 /// One row of the search. title is cut at the matches, so they can be drawn brighter. sign is the
 /// state left of the title; a release has count there instead, its criteria as «0/6». deck is the
-/// code of the deck, folder the folder of a conversation, status the column of a card, month the
+/// code of the deck, folder the folder of a conversation, horizon where a card stands in the row, month the
 /// month of a release. when is the date at the right. The twin of SearchItem in OfficeSearch.cs.
 public struct SearchItem: Sendable, Equatable {
     public let key: SearchKey
@@ -62,7 +65,7 @@ public struct SearchItem: Sendable, Equatable {
     public let count: String?
     public let deck: String?
     public let folder: String?
-    public let status: CardStatus?
+    public let horizon: Horizon?
     public let month: DateOnly?
     public let when: OfficeMoment?
 
@@ -142,7 +145,7 @@ public enum SearchFinding {
             count: nil,
             deck: nil,
             folder: hit.folder,
-            status: nil,
+            horizon: nil,
             month: nil,
             when: OfficeMoment(ticks: hit.lastUsed * OfficeMoment.ticksPerSecond, offsetMinutes: 0))
     }
@@ -166,7 +169,7 @@ public enum SearchFinding {
             count: "\(ticked)/\(release.criteria.count)",
             deck: release.deck,
             folder: nil,
-            status: nil,
+            horizon: nil,
             month: monthOf(release.month),
             when: release.shippedAt)
     }
@@ -204,11 +207,13 @@ public enum SearchFinding {
         return SearchItem(
             key: SearchKey(group, source.environment, String(card.number)),
             title: title ?? plain(card.title),
-            sign: StateSigns.of(done: card.status == .done, blocked: blocked),
+            sign: StateSigns.ofWork(
+                done: card.done, blocked: blocked,
+                session: group == .cards ? OfficeSessions.signOf(source.office, .card, card.number, source.sessions) : nil),
             count: nil,
             deck: card.deck,
             folder: nil,
-            status: card.status,
+            horizon: card.when,
             month: nil,
             when: when)
     }

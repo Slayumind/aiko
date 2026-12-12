@@ -64,8 +64,8 @@ mkdir -p "$app/Contents/Resources/Shell"
 cp -R Shell/zsh "$app/Contents/Resources/Shell/"
 cp ../src/Aiko.App/Assets/Shell/aiko.bash "$app/Contents/Resources/Shell/"
 
-# The sound of a session that waits for the person (D-375), the same file Windows plays.
-cp ../src/Aiko.App/Assets/Sounds/waiting.wav "$app/Contents/Resources/"
+# The sounds of the colours of the signs (D-375, D-584), the same files Windows plays.
+cp ../src/Aiko.App/Assets/Sounds/*.wav "$app/Contents/Resources/"
 
 # The bundle ships the bridge under the name BridgeCommand.isAiko reads a status line by, and the
 # shim under the name Claude Code is started with. SwiftPM cannot build them under those names.

@@ -1,30 +1,5 @@
 import Foundation
 
-/// One row of the register of decks (D-475): the deck, its nearest release or goal and the counts
-/// the owner reads at a glance.
-public struct DeckRow: Sendable, Equatable {
-    public let deck: OfficeDeck
-    public let next: OfficeRelease?
-    public let criteriaDone: Int
-    public let criteriaAll: Int
-    public let todo: Int
-    public let today: Int
-    public let blockers: Int
-
-    public init(
-        _ deck: OfficeDeck, _ next: OfficeRelease?, _ criteriaDone: Int, _ criteriaAll: Int,
-        _ todo: Int, _ today: Int, _ blockers: Int
-    ) {
-        self.deck = deck
-        self.next = next
-        self.criteriaDone = criteriaDone
-        self.criteriaAll = criteriaAll
-        self.todo = todo
-        self.today = today
-        self.blockers = blockers
-    }
-}
-
 /// A deck by its environment and its code. A code is one deck in the whole Office (D-529), but two
 /// Offices made apart may still both have it: the environment tells them apart. The twin of DeckId
 /// in OfficeDecks.cs.
@@ -38,19 +13,23 @@ public struct DeckId: Sendable, Equatable, Hashable {
     }
 }
 
-/// One deck in the register of decks (D-554): the cards by status, the releases or goals that are
-/// not shipped in roadmap order, how many are shipped, and now, the release or goal of this month:
-/// the first of this month's column of the roadmap, a promise from a month that is over included.
+/// One deck in the register of decks (D-554): the releases or goals that are not shipped in roadmap
+/// order, how many are shipped, and now, the release or goal of this month: the first of this
+/// month's column of the roadmap, a promise from a month that is over included. counts are the cards
+/// of the deck in each horizon of the row (D-588), in the order of OfficeBoard.row; Today holds the
+/// cards done today.
 /// The twin of DeckLine in OfficeDecks.cs.
 public struct DeckLine: Sendable, Equatable {
     public let environment: String
     public let deck: OfficeDeck
-    public let backlog: Int
-    public let todo: Int
-    public let done: Int
+    public let counts: [Int]
     public let releases: [OfficeRelease]
     public let shipped: Int
     public let now: OfficeRelease?
+
+    public func count(_ when: Horizon) -> Int { counts[when.rank] }
+
+    public var total: Int { counts.reduce(0, +) }
 
     public var area: Bool { deck.kind == .area }
 
@@ -97,6 +76,15 @@ public struct DecksRegister: Sendable, Equatable {
 
 /// The register of decks and what a new deck may look like: its icon, its colour and its code.
 public enum OfficeDecks {
+    /// Whether no environment has a deck yet: the first run, before the first deck (D-602). The
+    /// Office then says how to make one, on the column, the Plan, the dashboard and the keys line.
+    public static func noneIn(_ offices: [OfficeData]) -> Bool {
+        offices.allSatisfy(\.decks.isEmpty)
+    }
+
+    /// The pair «N новая колода» of an Office with no deck yet (D-602).
+    public static var newDeckPair: KeyPair { InputMap.pair(.new, Strings.keysNewDeck) }
+
     /// A folder of a deck is a full path: C:\… or \\server\… on Windows, /… on the Mac.
     public static func isFolder(_ folder: String) -> Bool {
         folder.trimmedText.range(of: #"^(?:[A-Za-z]:[\\/]|\\\\[^\\]|/)"#, options: .regularExpression) != nil
@@ -110,8 +98,7 @@ public enum OfficeDecks {
             return []
         }
 
-        let same = OfficeRefs.normal(chosen).lowercased()
-        return [chosen] + folders.filter { OfficeRefs.normal($0).lowercased() != same }
+        return [chosen] + folders.filter { !FolderPaths.same($0, chosen) }
     }
 
     /// The 52 icons a deck may have, the keys of assets/icons/DECK-KEYS.txt.
@@ -144,27 +131,8 @@ public enum OfficeDecks {
     private static let maxCode = 6
     private static let maxLetters = 4
 
-    /// One row per deck, in the order of the decks. The nearest release or goal is the first one of
-    /// the deck's roadmap; "today" counts the cards of the deck taken for today, done ones included,
-    /// as the mockup does; blockers are the open blocker cards of the deck.
-    public static func register(_ office: OfficeData, _ today: DateOnly) -> [DeckRow] {
-        let inToday = OfficeDay.list(office, .today)
-        return office.decks.map { deck in
-            let next = OfficeReleases.roadmap(office, deck.code, today).first
-            return DeckRow(
-                deck,
-                next,
-                next?.criteria.filter(\.done).count ?? 0,
-                next?.criteria.count ?? 0,
-                OfficeCards.column(office, deck.code, .todo).count,
-                inToday.filter { $0.deck == deck.code }.count,
-                office.cards.filter { $0.deck == deck.code && $0.type == .blocker && $0.status != .done }.count)
-        }
-    }
-
     /// The register of decks (D-554): the decks of every environment in the order of its Office.
-    /// The Mac still draws the register of D-475 with register(office, today) until its screen of
-    /// D-554 is built. Cases: spec/cases/office-decks.
+    /// Cases: spec/cases/office-decks.
     public static func register(_ offices: [PlanOffice], _ today: DateOnly) -> DecksRegister {
         DecksRegister(environments: offices.map { source in
             DeckEnvironment(environment: source.environment, decks: source.office.decks.map { line(source, $0, today) })
@@ -190,13 +158,10 @@ public enum OfficeDecks {
 
     private static func line(_ source: PlanOffice, _ deck: OfficeDeck, _ today: DateOnly) -> DeckLine {
         let office = source.office
-        func count(_ status: CardStatus) -> Int { OfficeCards.column(office, deck.code, status).count }
         return DeckLine(
             environment: source.environment,
             deck: deck,
-            backlog: count(.backlog),
-            todo: count(.todo),
-            done: count(.done),
+            counts: OfficeBoard.row.map { OfficeBoard.cards(office, deck.code, $0).count },
             releases: OfficeReleases.roadmap(office, deck.code, today),
             shipped: office.releases.filter { $0.deck == deck.code && $0.shipped }.count,
             now: OfficeReleases.column(office, .thisMonth, today, deck: deck.code).first)

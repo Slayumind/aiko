@@ -86,7 +86,7 @@ struct PaletteView: View {
                 .font(Theme.mono(Theme.textTiny))
                 .foregroundStyle(Lit(Theme.muted))
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 14)
+                .padding(.horizontal, Theme.listInset)
                 .padding(.top, 8)
                 .padding(.bottom, 9)
         }
@@ -96,7 +96,7 @@ struct PaletteView: View {
 
     private var field: some View {
         HStack(spacing: 10) {
-            LineMark(data: "M8,8 m-5.5,0 a5.5,5.5 0 1,0 11,0 a5.5,5.5 0 1,0 -11,0 M12,12 L16,16")
+            Glyph("search", .medium, Theme.muted)
             ZStack(alignment: .leading) {
                 if state.query.isEmpty {
                     Text(state.hint)
@@ -119,7 +119,7 @@ struct PaletteView: View {
                     }
             }
         }
-        .padding(.horizontal, 14)
+        .padding(.horizontal, Theme.listInset)
         .padding(.vertical, 10)
     }
 
@@ -133,7 +133,7 @@ struct PaletteView: View {
                             Text(group.title)
                                 .font(Theme.mono(Theme.textTiny))
                                 .foregroundStyle(Lit(Theme.muted))
-                                .padding(.horizontal, 8)
+                                .padding(.horizontal, Theme.listInset)
                                 .padding(.top, 8)
                                 .padding(.bottom, 4)
                         }
@@ -143,8 +143,6 @@ struct PaletteView: View {
                         }
                     }
                 }
-                .padding(.horizontal, 6)
-                .padding(.vertical, 4)
             }
             .frame(maxHeight: Self.mostHeight)
             .fixedSize(horizontal: false, vertical: true)
@@ -178,7 +176,7 @@ struct PaletteView: View {
                     .truncationMode(.tail)
             }
         }
-        .padding(.horizontal, 8)
+        .padding(.horizontal, Theme.listInset)
         .padding(.vertical, 7)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(index == state.lit ? Theme.raised : .clear)

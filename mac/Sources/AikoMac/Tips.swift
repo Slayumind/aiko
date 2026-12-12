@@ -20,6 +20,10 @@ enum Tips {
     private static var waiting: DispatchWorkItem?
     private static var owner: AnyHashable?
 
+    /// The watch of the mouse while a tip waits or shows: a press takes the tip away. A gesture on the
+    /// thing with the tip would take the click from the row around it.
+    private static var presses: Any?
+
     /// The pointer came to something with a tip: it shows after a rest, unless the pointer moves on.
     static func hover(_ text: String, owner: AnyHashable, zoom: CGFloat = 1) {
         guard !text.isEmpty else { return }
@@ -27,10 +31,14 @@ enum Tips {
         self.owner = owner
         let work = DispatchWorkItem { MainActor.assumeIsolated { show(text, at: NSEvent.mouseLocation, zoom: zoom) } }
         waiting = work
+        presses = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown]) { event in
+            MainActor.assumeIsolated { cancel() }
+            return event
+        }
         DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
     }
 
-    /// The pointer left the thing, or pressed it: the tip goes.
+    /// The pointer left the thing: the tip goes.
     static func leave(owner: AnyHashable) {
         guard self.owner == owner else { return }
         cancel()
@@ -40,6 +48,8 @@ enum Tips {
         waiting?.cancel()
         waiting = nil
         owner = nil
+        if let presses { NSEvent.removeMonitor(presses) }
+        presses = nil
         window?.orderOut(nil)
     }
 
@@ -137,7 +147,6 @@ private struct TipModifier: ViewModifier {
                     Tips.leave(owner: id)
                 }
             }
-            .simultaneousGesture(TapGesture().onEnded { Tips.leave(owner: id) })
             .onDisappear { Tips.leave(owner: id) }
     }
 }

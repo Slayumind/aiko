@@ -22,8 +22,17 @@ final class AikoTerminalView: LocalProcessTerminalView {
     /// The first letter came.
     var drewFirst: (() -> Void)?
 
+    /// Colours the voice of the personality on the way to the screen (D-457); nil for none.
+    var tint: VoiceTint?
+
+    private var characters = WholeCharacters()
+
     override func dataReceived(slice: ArraySlice<UInt8>) {
-        super.dataReceived(slice: slice)
+        if let tint {
+            super.dataReceived(slice: Array(tint.apply(characters.take(slice)).utf8)[...])
+        } else {
+            super.dataReceived(slice: slice)
+        }
         received?(slice)
         if !drawn, TerminalScreen.hasText(String(decoding: slice, as: UTF8.self)) {
             drawn = true
@@ -101,5 +110,35 @@ final class AikoTerminalView: LocalProcessTerminalView {
         let urls = drag.draggingPasteboard.readObjects(
             forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL]
         return urls?.map(\.path) ?? []
+    }
+}
+
+/// The output of a program as text: a character cut in two between two pieces waits for its rest.
+struct WholeCharacters {
+    private var leftover: [UInt8] = []
+
+    mutating func take(_ bytes: ArraySlice<UInt8>) -> String {
+        var all = leftover + bytes
+        let whole = Self.length(all)
+        leftover = Array(all[whole...])
+        all.removeSubrange(whole...)
+        return String(decoding: all, as: UTF8.self)
+    }
+
+    /// How many bytes from the start are whole characters.
+    private static func length(_ bytes: [UInt8]) -> Int {
+        var at = bytes.count
+        var back = 0
+        while at > 0 && back < 4 {
+            let byte = bytes[at - 1]
+            if byte & 0xC0 == 0x80 {
+                at -= 1
+                back += 1
+                continue
+            }
+            let length = byte >= 0xF0 ? 4 : byte >= 0xE0 ? 3 : byte >= 0xC0 ? 2 : 1
+            return length > back + 1 ? at - 1 : bytes.count
+        }
+        return bytes.count
     }
 }

@@ -35,10 +35,10 @@ struct OfficeReplyTests {
             session: OfficeServerTests.session, folder: OfficeServerTests.folder, others: { [DayPlanOffice("work", work(), here: false)] })
     }
 
-    /// The other environment: one card in its Today and one free in To do.
+    /// The other environment: one card in its Today and one free in Later.
     static func work() -> OfficeData {
         var office = OfficeServerTests.otherOffice()
-        office = OfficeDay.setFocus(office, 1, .today, actor: .owner).office
-        return OfficeCards.add(office, "KL", "Plan the term", OfficeServerTests.now, .owner, description: "- [ ] Do", status: .todo).office
+        office = OfficeCards.move(office, 1, .today, OfficeServerTests.now).office
+        return OfficeCards.add(office, "KL", "Plan the term", OfficeServerTests.now, .owner, description: "- [ ] Do").office
     }
 }

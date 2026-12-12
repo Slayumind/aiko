@@ -75,7 +75,7 @@ struct OfficeFileTests {
         (-1e-5, "-1E-05"), (1e-7, "1E-07"), (1e16, "10000000000000000"), (1234567890123456.8, "1234567890123456.8"),
         (1e17, "1E+17"), (1.25e17, "1.25E+17"), (5e-324, "5E-324"), (1.7976931348623157e308, "1.7976931348623157E+308"),
     ])
-    func aPositionIsWrittenAsWindowsWritesIt(_ value: Double, _ written: String) {
+    func anOrderIsWrittenAsWindowsWritesIt(_ value: Double, _ written: String) {
         #expect(OfficeNumber.text(value) == written)
     }
 
@@ -87,9 +87,9 @@ struct OfficeFileTests {
         #expect(OfficeFile.readOffice(#"{"cards":[{"title":"T","created":"2026-11-23T10:00:00Z"}]}"#).spoiled)
         #expect(OfficeFile.readOffice(#"{"cards":[{"number":1.0,"title":"T","created":"2026-11-23T10:00:00Z"}]}"#).spoiled)
         #expect(OfficeFile.readOffice(#"{"day":"2026-1-5"}"#).spoiled)
-        #expect(OfficeFile.readOffice(#"{"cards":[\#(card),"status":null}]}"#).spoiled)
-        #expect(OfficeFile.readOffice(#"{"cards":[\#(card),"status":"todo"}]}"#).value.cards.first?.status == .todo)
-        #expect(OfficeFile.readOffice(#"{"cards":[\#(card),"status":1}]}"#).value.cards.first?.status == .todo)
+        #expect(OfficeFile.readOffice(#"{"cards":[\#(card),"type":null}]}"#).spoiled)
+        #expect(OfficeFile.readOffice(#"{"cards":[\#(card),"when":"today"}]}"#).value.cards.first?.when == .today)
+        #expect(OfficeFile.readOffice(#"{"cards":[\#(card),"when":1}]}"#).value.cards.first?.when == .tomorrow)
         #expect(OfficeFile.readOffice(#"{"Cards":[\#(card)}]}"#).value.cards.isEmpty)
     }
 
@@ -109,7 +109,7 @@ struct OfficeFileTests {
             },
         ]
         office = OfficeCards.add(office, "AIKO", "First «ёлочки»", now, .owner, description: "Why.\n- [x] One\n- [ ] Two").office
-        office = OfficeCards.add(office, "AIKO", "Second", now.adding(ticks: 1_234_500), .owner, status: .todo).office
+        office = OfficeCards.add(office, "AIKO", "Second", now.adding(ticks: 1_234_500), .owner).office
         office = OfficeCards.add(office, nil, "Loose", OfficeMoment(2026, 11, 23, 9, 0), .owner, type: .idea).office
         office = OfficeReleases.add(office, "AIKO", "Cards & Decks", "The Office.", ["Decks work", "Cards work"], .owner).office
         office = OfficeReleases.plan(office, 1, .thisMonth, DateOnly(2026, 10, 5), .owner).office
@@ -118,18 +118,18 @@ struct OfficeFileTests {
         office = OfficeCards.setRelease(office, 1, 1, .owner).office
         office = OfficeCards.comment(office, 1, "Готово\nдва", "agent", now).office
         office = OfficeCards.block(office, 3, [2]).office
-        office = OfficeDay.setFocus(office, 2, .today, actor: .owner).office
+        office = OfficeCards.move(office, 2, .today, now).office
         office = OfficeDay.setRepeat(office, 1, .weekly, monday).office
-        office = OfficeCards.place(office, 3, .backlog, now, before: 1, actor: .owner).office
+        office = OfficeCards.move(office, 3, .later, now, before: 1).office
         office = OfficeReleases.add(office, "FA", "Calm", "", [], .owner).office
         office = OfficeReleases.ship(office, 2, now, .owner, fromVersion: "0.1.0", toVersion: "0.2.0").office
         office = OfficeSessions.linkToCard(office, "s-1", 2, now).office
         office = OfficeSessions.linkToRelease(office, "s-2", 1, now).office
         office = OfficeDay.skip(office, 1, monday).office
-        office = OfficeCards.place(office, 2, .todo, now, before: 1, actor: .owner).office
+        office = OfficeCards.move(office, 2, .later, now, before: 1).office
         office = OfficeCards.add(office, "AIKO", "Third", now, .owner).office
         office = OfficeCards.add(office, "AIKO", "Fourth", now, .owner).office
-        office = OfficeCards.place(office, 5, .backlog, now, before: 4, actor: .owner).office
+        office = OfficeCards.move(office, 5, .later, now, before: 4).office
         office = office.with {
             $0.day = monday
             $0.dailyNorm = 7

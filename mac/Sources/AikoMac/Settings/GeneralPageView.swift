@@ -4,7 +4,6 @@ import SwiftUI
 
 /// Everything that is not about one environment: where Aiko lives, startup, language, access.
 /// The twin of Settings/GeneralPage.xaml(.cs).
-///
 struct GeneralPageView: View {
     @ObservedObject var state: SettingsState
 
@@ -19,15 +18,19 @@ struct GeneralPageView: View {
     @State private var news: [String] = []
     @State private var problem: String?
     @State private var percent = 0
-    @State private var asking = false
-    @State private var deleteAsking = false
-    /// Whether the memory holds something, read when the question opens, and the person's answer.
-    @State private var memoryToKeep = false
-    @State private var keepMemory = true
     @State private var diagnostics = Strings.diagnosticsWhat
     @State private var accessLine = ""
     @State private var offeringToAdd = false
+
+    @StateObject private var restart = SettingsQuestion(Strings.settingsKeyStartOver)
     @State private var trashSecond = false
+    @StateObject private var delete = SettingsQuestion(Strings.settingsKeyRemoveAiko, staysAfter: true)
+    /// Whether the memory holds something and which Office folders Aiko made, read when the question
+    /// opens, and the person's answers about both.
+    @State private var memoryToKeep = false
+    @State private var keepMemory = true
+    @State private var offices: [String] = []
+    @State private var keepOffice = true
 
     private static let languages: [AikoLanguage] = [.system, .russian, .english]
 
@@ -39,43 +42,26 @@ struct GeneralPageView: View {
             place
 
             Reveal(isOpen: state.app.place == .island) {
-                HStack(spacing: 12) {
-                    Control.rowName(Strings.hideIslandInFullScreen)
-                    Spacer(minLength: 12)
-                    AikoSwitch(isOn: state.app.hideIslandInFullScreen) {
-                        var next = state.app
-                        next.hideIslandInFullScreen = $0
-                        state.saveApp(next)
-                    }
+                SwitchRow(title: Strings.hideIslandInFullScreen, isOn: state.app.hideIslandInFullScreen) { on in
+                    state.change { $0.hideIslandInFullScreen = on }
                 }
                 .padding(.top, 12)
             }
 
             Control.sectionLabel(Strings.sectionStartupAndUpdates).padding(.top, 22).padding(.bottom, 8)
-            HStack(spacing: 12) {
-                Control.rowName(Strings.startAtLogin)
-                Spacer(minLength: 12)
-                AikoSwitch(isOn: startsAtLogin, set: setStartup)
-            }
+            SwitchRow(title: Strings.startAtLogin, isOn: startsAtLogin, set: setStartup)
             .padding(.bottom, 10)
 
             // Only worth showing when Aiko starts at login: off, it opens only the menu bar (D-350).
             Reveal(isOpen: startsAtLogin) {
-                HStack(spacing: 12) {
-                    Control.rowName(Strings.openTerminalAtStartup)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 12)
-                    AikoSwitch(isOn: state.app.openTerminalAtStartup) {
-                        var next = state.app
-                        next.openTerminalAtStartup = $0
-                        state.saveApp(next)
-                    }
+                SwitchRow(title: Strings.openTerminalAtStartup, isOn: state.app.openTerminalAtStartup) { on in
+                    state.change { $0.openTerminalAtStartup = on }
                 }
                 .padding(.bottom, 10)
             }
 
             // The update switch itself lives on the privacy page: it is a consent, not a
-            // preference. The button stays here, because pressing it is the person's own action
+            // preference. The pair stays here, because pressing it is the person's own action
             // (D-113).
             updates.padding(.top, 10)
             if !news.isEmpty {
@@ -100,30 +86,21 @@ struct GeneralPageView: View {
                 .frame(width: 220)
 
             Control.sectionLabel(Strings.sectionAccess).padding(.top, 22).padding(.bottom, 8)
-            HStack(spacing: 12) {
+            PageLine {
                 Control.rowHint(accessLine)
-                Spacer(minLength: 12)
-                FlatButton(title: offeringToAdd ? Strings.accessSetUp : Strings.accessCheck,
-                           press: checkAccess)
+            } pairs: {
+                PagePair(SettingsKeys.access(offeringToAdd: offeringToAdd), checkAccess)
             }
 
             Control.sectionLabel(Strings.sectionDiagnostics).padding(.top, 22).padding(.bottom, 8)
-            HStack(spacing: 12) {
+            PageLine {
                 Control.rowHint(diagnostics)
-                Spacer(minLength: 12)
-                FlatButton(title: Strings.copyDiagnostics, press: copyDiagnostics)
+            } pairs: {
+                PagePair(SettingsKeys.copyDiagnostics, copyDiagnostics)
             }
 
-            Control.hairline().padding(.top, 22).padding(.bottom, 14)
-            startOver
-            deleteAiko.padding(.top, 14)
-
-            HStack {
-                Spacer()
-                FlatButton(title: Strings.quitAiko, look: .ghost, press: state.onQuit)
-            }
-            .padding(.top, 14)
-            .padding(.trailing, -10)
+            // What cannot be undone stands last, red, and asks under its own line (D-558).
+            end.padding(.top, 40)
         }
         .onAppear {
             showAccess()
@@ -163,53 +140,37 @@ struct GeneralPageView: View {
                 }
             }
         }
-        .frame(maxWidth: 360, alignment: .leading)
+        .frame(maxWidth: 350, alignment: .leading)
     }
 
-    private func setPlace(_ place: AikoPlace) {
-        var next = state.app
-        next.place = place
-        state.saveApp(next)
-    }
+    private func setPlace(_ place: AikoPlace) { state.change { $0.place = place } }
 
     // ---- startup and updates ----
 
     private func setStartup(_ wanted: Bool) {
         LoginItem.set(wanted)
         startsAtLogin = LoginItem.isEnabled()
-        var next = state.app
-        next.runAtStartup = wanted
-        state.saveApp(next)
+        state.change { $0.runAtStartup = wanted }
     }
 
     /// One state on the left, one action on the right (D-278). Downloading and replacing Aiko
     /// starts here and nowhere else: the daily check only ever says that a newer version is out.
     private var updates: some View {
         let words = updateWords
-        let action = UpdateBlock.actionFor(stage)
 
-        // The step forward is the one bright button on the page; asking again is an ordinary one.
-        let forward = action == .install || action == .restart
-
-        return HStack(spacing: 12) {
+        return PageLine {
             VStack(alignment: .leading, spacing: 2) {
                 Control.rowName(words.title).fixedSize(horizontal: false, vertical: true)
                 if !words.detail.isEmpty {
                     Control.rowNote(words.detail)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-
+        } pairs: {
             if stage == .downloading {
-                // In place of the button while a download runs: there is nothing to press then.
-                Text("\(UpdateBlock.percent(percent))%")
-                    .font(Theme.mono(Theme.textSmall))
-                    .foregroundStyle(Theme.ink)
-                    .padding(.horizontal, 10)
-            } else {
-                FlatButton(
-                    title: buttonTitle(action), look: forward ? .primary : .plain,
-                    enabled: action != .none, press: pressUpdate)
+                // In place of the pair while a download runs: there is nothing to press then.
+                Control.rowName("\(UpdateBlock.percent(percent))%")
+            } else if let pair = SettingsKeys.update(UpdateBlock.actionFor(stage), newer: newerShown) {
+                PagePair(pair, pressUpdate)
             }
         }
     }
@@ -258,15 +219,6 @@ struct GeneralPageView: View {
         UpdateInstall.readyVersion ?? newerVersion ?? ""
     }
 
-    private func buttonTitle(_ action: UpdateAction) -> String {
-        switch action {
-        case .install: return Strings.format(Strings.updateInstallNow, newerShown)
-        case .restart: return Strings.updateRestartNow
-        case .openDownloadPage: return Strings.openDownloadPage
-        case .check, .none: return Strings.checkNow
-        }
-    }
-
     /// 12:40 in every language, as on Windows.
     private static func clock(_ moment: Date) -> String {
         let formatter = DateFormatter()
@@ -291,7 +243,7 @@ struct GeneralPageView: View {
         percent = wanted == .downloading ? 64 : 0
     }
 
-    /// The one button of the line does whatever is the next step from where the line stands.
+    /// The one pair of the line does whatever is the next step from where the line stands.
     private func pressUpdate() {
         switch UpdateBlock.actionFor(stage) {
         // Asked for by hand, so it runs whatever the switch says: the switch decides whether Aiko
@@ -372,14 +324,7 @@ struct GeneralPageView: View {
         guard Self.languages.indices.contains(index) else { return }
         let language = Self.languages[index]
         guard language != state.app.language else { return }
-
-        var next = state.app
-        next.language = language
-        state.saveApp(next)
-
-        Strings.language = SessionReminder.isRussian(
-            language, systemLanguageTag: Locale.preferredLanguages.first) ? .russian : .english
-        state.onReopen()
+        state.useLanguage(language)
     }
 
     // ---- access to the limits ----
@@ -404,7 +349,7 @@ struct GeneralPageView: View {
         offeringToAdd = true
     }
 
-    /// The first press only looks. The second one writes, and the button says so before it does:
+    /// The first press only looks. The second one writes, and the pair says so before it does:
     /// this is somebody else's settings file, and pressing "check" should never change it.
     private func checkAccess() {
         guard offeringToAdd else {
@@ -451,130 +396,95 @@ struct GeneralPageView: View {
         facts.logPath = Log.filePath
 
         NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(DiagnosticsText.build(facts), forType: .string)
-        diagnostics = Strings.diagnosticsCopied
+        diagnostics = NSPasteboard.general.setString(DiagnosticsText.build(facts), forType: .string)
+            ? Strings.diagnosticsCopied : Strings.copyFailed
     }
 
-    // ---- removing Aiko ----
+    // ---- what cannot be undone ----
 
-    /// The one thing on this page that cannot be undone, so it asks a second time, says what goes
-    /// and, when the app cannot put itself in the Bin, says that before the person agrees.
-    private var deleteAiko: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if !deleteAsking {
-                HStack(spacing: 12) {
-                    Control.rowHint(Strings.deleteWhat)
-                    Spacer(minLength: 12)
-                    FlatButton(title: Strings.delete, look: .ghostDanger) {
-                        // The memory is the one thing here the person cannot make again, so it
-                        // stays unless they say no. With nothing in it there is nothing to ask.
-                        memoryToKeep = Uninstall.memoryIsWorthKeeping
-                        keepMemory = true
-                        deleteAsking = true
+    private var commandsInUse: String { state.environments.environments.map(\.command).joined(separator: ", ") }
+
+    /// Starting over and removing Aiko, each with its question under its line, and quitting.
+    private var end: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 0) {
+                PageLine {
+                    Control.rowHint(Strings.restartWhat)
+                } pairs: {
+                    PagePair(SettingsKeys.startOver) {
+                        trashSecond = false
+                        state.keys.ask(restart)
                     }
-                        .padding(.trailing, -10)
                 }
+                restartQuestion
             }
-
-            Reveal(isOpen: deleteAsking) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(Strings.format(
-                        Strings.deleteLineMac,
-                        state.environments.environments.map(\.command).joined(separator: ", ")))
-                        .font(Theme.mono(Theme.textSmall))
-                        .foregroundStyle(Theme.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    if memoryToKeep {
-                        Tick(isOn: $keepMemory, title: Strings.deleteKeepMemory)
-                            .allowsHitTesting(!state.deleting)
-                            .padding(.top, 12)
-
-                        // The line under the tick says what the tick does now.
-                        Control.rowHint(keepMemory
-                            ? Strings.format(
-                                Strings.deleteMemoryStays,
-                                (MemoryStore.path as NSString).abbreviatingWithTildeInPath)
-                            : Strings.deleteMemoryGoes)
-                            .padding(.top, 6)
-                    }
-
-                    Control.rowHint(Strings.deleteKeepMac).padding(.top, 8)
-
-                    if !Uninstall.canBinTheApp {
-                        Control.rowHint(Strings.deleteAppStays).padding(.top, 6)
-                    }
-
-                    if state.deleting {
-                        Control.rowHint(Strings.deleteWorking).padding(.top, 12)
-                    } else {
-                        HStack(spacing: 8) {
-                            Spacer()
-                            FlatButton(title: Strings.cancel, look: .ghost) { deleteAsking = false }
-                            FlatButton(title: Strings.delete, look: .danger) {
-                                state.deleteAiko(keepMemory: keepMemory)
-                            }
-                        }
-                        .padding(.top, 12)
-                    }
+            VStack(alignment: .leading, spacing: 0) {
+                PageLine {
+                    Control.rowHint(Strings.deleteWhat)
+                } pairs: {
+                    PagePair(SettingsKeys.removeAiko, askToDelete)
                 }
-                .padding(12)
-                .zoneBox(.danger)
+                deleteQuestion
+            }
+            PageLine {
+                EmptyView()
+            } pairs: {
+                PagePair(SettingsKeys.quit) { state.onQuit() }
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    private var restartQuestion: some View {
+        QuestionStrip(question: restart, words: Strings.restartLineMac, names: [commandsInUse]) {
+            state.startOver(trashSecond: trashSecond)
+        } extra: {
+            // Only the second environment's folder can go: .claude belongs to the IDE panel and
+            // Claude Desktop too.
+            if let folder = state.environments.second(.macOS, Store.home)?.configDirectories.first {
+                Tick(isOn: trashSecond, title: Strings.format(Strings.restartTrash, (folder as NSString).lastPathComponent),
+                     under: Strings.restartKeep) { trashSecond.toggle() }
+            } else {
+                QuietHint(Strings.restartKeep)
             }
         }
     }
 
-    // ---- starting over ----
+    /// The memory and the Office are the two things here the person cannot make again, so they stay
+    /// unless the person says no. With nothing in them there is nothing to ask.
+    private func askToDelete() {
+        guard !state.deleting else { return }
+        memoryToKeep = Uninstall.memoryIsWorthKeeping
+        keepMemory = true
+        offices = Uninstall.officeFolders()
+        keepOffice = true
+        state.keys.ask(delete)
+    }
 
-    /// Starting over takes a lot away, so it asks a second time and says what goes.
-    private var startOver: some View {
-        let second = state.environments.second(.macOS, Store.home)
-
-        return VStack(alignment: .leading, spacing: 0) {
-            if !asking {
-                HStack(spacing: 12) {
-                    Control.rowHint(Strings.restartWhat)
-                    Spacer(minLength: 12)
-                    FlatButton(title: Strings.restart, look: .ghostDanger) { asking = true }
-                        .padding(.trailing, -10)
+    /// The question says what goes and, when the app cannot put itself in the Bin, says that before
+    /// the person agrees. The line under a tick says what the tick does now.
+    private var deleteQuestion: some View {
+        QuestionStrip(question: delete, words: Strings.deleteLineMac, names: [commandsInUse]) {
+            state.deleteAiko(keepMemory: keepMemory, keepOffice: keepOffice)
+        } extra: {
+            Group {
+                if memoryToKeep {
+                    Tick(isOn: keepMemory, title: Strings.deleteKeepMemory, under: keepMemory
+                        ? Strings.format(Strings.deleteMemoryStays, PageText.pathInText(MemoryStore.path))
+                        : Strings.deleteMemoryGoes) { keepMemory.toggle() }
+                }
+                if !offices.isEmpty {
+                    let folders = offices.map(PageText.pathInText).joined(separator: Strings.officeStepAnd)
+                    Tick(isOn: keepOffice, title: Strings.deleteKeepOffice,
+                         under: Strings.format(keepOffice ? Strings.deleteOfficeStays : Strings.deleteOfficeGoes, folders)) {
+                        keepOffice.toggle()
+                    }
                 }
             }
-
-            Reveal(isOpen: asking) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(Strings.format(
-                        Strings.restartLineMac,
-                        state.environments.environments.map(\.command).joined(separator: ", ")))
-                        .font(Theme.mono(Theme.textSmall))
-                        .foregroundStyle(Theme.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    // Only the second environment's folder can go: .claude belongs to the IDE
-                    // panel and Claude Desktop too.
-                    if let second, let folder = second.configDirectories.first {
-                        Tick(isOn: $trashSecond,
-                             title: Strings.format(Strings.restartTrash, (folder as NSString).lastPathComponent))
-                            .padding(.top, 12)
-                    }
-
-                    Control.rowHint(Strings.restartKeep).padding(.top, 8)
-
-                    HStack(spacing: 8) {
-                        Spacer()
-                        FlatButton(title: Strings.cancel, look: .ghost) {
-                            asking = false
-                            trashSecond = false
-                        }
-                        FlatButton(title: Strings.restart, look: .danger) {
-                            asking = false
-                            state.startOver(trashSecond: trashSecond)
-                        }
-                    }
-                    .padding(.top, 12)
-                }
-                .padding(12)
-                .zoneBox(.danger)
-            }
+            .allowsHitTesting(!state.deleting)
+            QuietHint(Strings.deleteKeepMac)
+            if !Uninstall.canBinTheApp { QuietHint(Strings.deleteAppStays) }
+            if state.deleting { QuietHint(Strings.deleteWorking) }
         }
     }
 

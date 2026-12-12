@@ -20,12 +20,22 @@ public struct SessionLine: Sendable, Equatable {
     }
 }
 
+/// What a session can work on: a card, or a release or a goal.
+public enum WorkKind: Sendable {
+    case card
+    case release
+}
+
+/// The signs of the open sessions by their ids; a session that is not open has none.
+public typealias SessionSigns = [String: StateSign]
+
 /// Sessions of the terminal that work on a release, a goal, or one card without a release (D-497).
 /// The card a session works on now is marked "now in session …", and a second session on the same
 /// release does not take it (D-509).
 public enum OfficeSessions {
     /// Links the session to the release of this card, or to the card itself when it has no release.
-    /// The card becomes the one the session works on now.
+    /// The card becomes the one the session works on now, and work on it goes today: it comes last
+    /// into Today (D-588). Over the daily norm the tool only warns (D-606).
     public static func linkToCard(_ office: OfficeData, _ session: String, _ number: Int, _ now: OfficeMoment) -> OfficeResult {
         guard let card = office.findCard(number), let deck = card.deck else {
             return .refused(office, .notFound)
@@ -35,7 +45,17 @@ public enum OfficeSessions {
             return .refused(office, .takenBySession)
         }
 
-        return put(office, SessionLink(session: session, deck: deck, release: card.release, card: number, since: now))
+        return put(intoToday(office, number, now), SessionLink(session: session, deck: deck, release: card.release, card: number, since: now))
+    }
+
+    /// Whether linking this card would put one more card into Today: it is open and not there yet.
+    public static func comesIntoToday(_ office: OfficeData, _ number: Int) -> Bool {
+        guard let card = office.findCard(number) else { return false }
+        return !card.done && card.when != .today
+    }
+
+    private static func intoToday(_ office: OfficeData, _ number: Int, _ now: OfficeMoment) -> OfficeData {
+        comesIntoToday(office, number) ? OfficeCards.move(office, number, .today, now).office : office
     }
 
     public static func linkToRelease(_ office: OfficeData, _ session: String, _ release: Int, _ now: OfficeMoment) -> OfficeResult {
@@ -46,8 +66,9 @@ public enum OfficeSessions {
         return put(office, SessionLink(session: session, deck: found.deck, release: release, since: now))
     }
 
-    /// The session takes another card of its release to work on now.
-    public static func take(_ office: OfficeData, _ session: String, _ number: Int) -> OfficeResult {
+    /// The session takes another card of its release to work on now; it comes into Today, as on a
+    /// link (D-588).
+    public static func take(_ office: OfficeData, _ session: String, _ number: Int, _ now: OfficeMoment) -> OfficeResult {
         guard let link = of(office, session), let card = office.findCard(number) else {
             return .refused(office, .notFound)
         }
@@ -60,7 +81,7 @@ public enum OfficeSessions {
             return .refused(office, .otherDeck)
         }
 
-        return put(office, link.with { $0.card = number })
+        return put(intoToday(office, number, now), link.with { $0.card = number })
     }
 
     /// The link follows the work (D-548): a change in the checklist of an open card of the session's
@@ -70,7 +91,7 @@ public enum OfficeSessions {
     /// writes one on the card it leaves.
     public static func follow(_ office: OfficeData, _ session: String, _ number: Int) -> OfficeData {
         guard let link = of(office, session), let release = link.release,
-              let card = office.findCard(number), card.status != .done, card.release == release
+              let card = office.findCard(number), !card.done, card.release == release
         else {
             return office
         }
@@ -101,14 +122,42 @@ public enum OfficeSessions {
         office.sessions.first { $0.card == number }
     }
 
-    /// The next card of a release for the agent: first the ones in focus, then in the order of the
-    /// columns, and never one another session works on (D-497). Skip leaves out one card: on "take
-    /// another one" the agent does not get the card it works on now.
+    /// The open session that works on a card or a release, the one place that answers it for every
+    /// screen: Cmd+Enter goes to it in place of starting a second one, and its sign stands on the
+    /// row. A card has the session that holds it now (D-509); a release has the first of its open
+    /// sessions, also one linked to a card of it only, as the office_session_link tool links. isOpen
+    /// leaves out the links of sessions that are no longer open. Cases: spec/cases/office-sessions,
+    /// "holder".
+    public static func holder(_ office: OfficeData, _ kind: WorkKind, _ number: Int, _ isOpen: (String) -> Bool) -> SessionLink? {
+        switch kind {
+        case .card:
+            return office.sessions.first { $0.card == number && isOpen($0.session) }
+        case .release:
+            return office.sessions
+                .filter { onRelease(office, $0, number) && isOpen($0.session) }
+                .stableSorted { $0.since < $1.since }
+                .first
+        }
+    }
+
+    /// Whether a link works on a release: named in the link, or through the card it holds.
+    private static func onRelease(_ office: OfficeData, _ link: SessionLink, _ release: Int) -> Bool {
+        link.release == release || link.card.flatMap { office.findCard($0)?.release } == release
+    }
+
+    /// The sign of the open session that works on a card or a release, or nil without one.
+    public static func signOf(_ office: OfficeData, _ kind: WorkKind, _ number: Int, _ signs: SessionSigns) -> StateSign? {
+        holder(office, kind, number) { signs[$0] != nil }.flatMap { signs[$0.session] }
+    }
+
+    /// The next card of a release for the agent: in the order of the row, nearest first, and never
+    /// one another session works on (D-497). Skip leaves out one card: on "take another one" the
+    /// agent does not get the card it works on now.
     public static func nextCard(_ office: OfficeData, _ release: Int, _ session: String, skip: Int? = nil) -> OfficeCard? {
         office.cards
-            .filter { $0.release == release && $0.status != .done && $0.number != skip }
+            .filter { $0.release == release && !$0.done && $0.number != skip }
             .filter { card in holderOf(office, card.number).map { $0.session == session } ?? true }
-            .stableSorted { order($0) < order($1) }
+            .inRow()
             .first
     }
 
@@ -134,12 +183,6 @@ public enum OfficeSessions {
         }
 
         return SessionLine(link.deck, nil, card, found.title, 0, 0)
-    }
-
-    /// In focus first, by its list and its place there, then To do before Backlog, then the column.
-    private static func order(_ card: OfficeCard) -> (Int, Int, Int, Int, Double) {
-        let list = (card.focus?.list ?? .week).rank
-        return (card.focus == nil ? 1 : 0, list, card.focus?.order ?? 0, card.status == .todo ? 0 : 1, card.position)
     }
 
     private static func put(_ office: OfficeData, _ link: SessionLink) -> OfficeResult {

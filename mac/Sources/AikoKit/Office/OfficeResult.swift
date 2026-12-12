@@ -35,8 +35,9 @@ public enum OfficeRefusal: Sendable, Equatable {
     /// Blocking would make a loop, or a card would block itself.
     case blockLoop
 
-    /// A done card cannot go into focus.
-    case doneCard
+    /// A step along the row past its end, or a step of a done card: «done» is a decision of its
+    /// own (D-588).
+    case edge
 
     /// Another session already works on this card (D-497).
     case takenBySession

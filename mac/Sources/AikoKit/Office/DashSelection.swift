@@ -90,15 +90,30 @@ public enum DashSelection {
         pick?.kind == .item ? pick?.item : nil
     }
 
-    /// The pairs of the keys line: Tab scale, ← back, → forward (closed while the window ends
-    /// today), Enter open, Esc clear the selection, / search.
-    public static func keys(_ board: DashBoard) -> [KeyPair] {
+    /// The pairs of the keys line: V spend (D-595), Tab scale, ← back, → forward (closed on the
+    /// week or month that goes now), Enter open while a card or release is selected, Esc clear while
+    /// anything is, Cmd+Shift+K search. A selected card or release puts Cmd+Enter to session first.
+    /// The line says only what can be done now, as on the Plan and a deck (D-572, D-609).
+    public static func keys(_ board: DashBoard, _ pick: DashPick? = nil, session: Bool? = nil) -> [KeyPair] {
+        KeyPairs.sessionFirst(session)
+            + [
+                KeyPair(InputMap.key(.spendView), Strings.keysSpend),
+                KeyPair(InputMap.key(.switchView), Strings.planKeyScale),
+                KeyPair(InputMap.key(.earlier), Strings.dashKeyBack),
+                KeyPair(InputMap.key(.later), Strings.dashKeyForward, tone: board.canGoForward ? .normal : .closed),
+            ]
+            + (openable(pick) != nil ? [KeyPair(InputMap.key(.open), Strings.planKeyOpen)] : [])
+            + (pick != nil ? [KeyPair(InputMap.key(.back), Strings.planKeyClear)] : [])
+            + [KeyPairs.search]
+    }
+
+    /// The keys line of Spend (D-595): V back to the done work, Tab the window, Esc to the done
+    /// work, Cmd+Shift+K search.
+    public static func spendKeys() -> [KeyPair] {
         [
-            KeyPair(InputMap.key(.switchView), Strings.planKeyScale),
-            KeyPair(InputMap.key(.earlier), Strings.dashKeyBack),
-            KeyPair(InputMap.key(.later), Strings.dashKeyForward, tone: board.canGoForward ? .normal : .closed),
-            KeyPair(InputMap.key(.open), Strings.planKeyOpen),
-            KeyPair(InputMap.key(.back), Strings.planKeyClear),
+            KeyPair(InputMap.key(.spendView), Strings.keysDoneView),
+            KeyPair(InputMap.key(.switchView), Strings.keysWindow),
+            KeyPair(InputMap.key(.back), Strings.keysBackToDone),
             KeyPairs.search,
         ]
     }

@@ -122,7 +122,7 @@ struct SkillPluginTests {
     @Test
     func everyShippedSkillIsSeenByTheAgent() throws {
         let skills = Self.pluginFolder().appendingPathComponent(SkillPlugin.skillsFolder)
-        for name in try Self.shippedSkills() {
+        for name in Self.shippedSkills() {
             let skill = try String(contentsOf: skills.appendingPathComponent(name).appendingPathComponent("SKILL.md"), encoding: .utf8)
                 .replacingOccurrences(of: "\r\n", with: "\n")
             #expect(!skill.contains("\ndisable-model-invocation:"), "\(name)")

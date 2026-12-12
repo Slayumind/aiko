@@ -43,16 +43,19 @@ public struct TerminalWindowModel: Sendable, Equatable {
         TerminalWindowModel(environment: environment, sessionId: sessionId, listFolded: !listFolded)
     }
 
+    /// The environment the window stands on got another name; the session stays.
+    public func renamed(_ environment: String) -> TerminalWindowModel { moved(environment, sessionId) }
+
     /// Another place in the window with the list as it is.
     private func moved(_ environment: String, _ sessionId: String?) -> TerminalWindowModel {
         TerminalWindowModel(environment: environment, sessionId: sessionId, listFolded: listFolded)
     }
 
     /// The window as it opens: on the session that was open last, or on the first environment.
-    /// environments is never empty.
+    /// With no environment yet, as on the first run, it stands on none.
     public static func opened(_ sessions: TerminalSessions, _ environments: [String]) -> TerminalWindowModel {
         let last = sessions.lastId.flatMap { sessions.find($0) }
-        let environment = last.map(\.environment).flatMap { environments.contains($0) ? $0 : nil } ?? environments[0]
+        let environment = last.map(\.environment).flatMap { environments.contains($0) ? $0 : nil } ?? environments.first ?? ""
         return TerminalWindowModel(environment: environment, sessionId: sessions.toOpen(environment)?.id)
     }
 

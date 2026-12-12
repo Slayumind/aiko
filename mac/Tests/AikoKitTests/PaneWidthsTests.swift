@@ -61,7 +61,7 @@ struct PaneWidthsTests {
                     #expect(pair.key == "Cmd+B")
                     #expect(pair.verb == (verb == "Fold" ? Strings.keysFold : Strings.keysUnfold))
                 } else {
-                    #expect(pair.key == wanted[0].stringValue)
+                    #expect(pair.key.replacingOccurrences(of: "Cmd+", with: "Ctrl+") == wanted[0].stringValue)
                 }
             }
         }

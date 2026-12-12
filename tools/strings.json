@@ -287,20 +287,6 @@
     ]
   ],
   [
-    "AccessCheck",
-    [
-      "Check access",
-      "Проверить доступ"
-    ]
-  ],
-  [
-    "AccessSetUp",
-    [
-      "Set it up",
-      "Настроить"
-    ]
-  ],
-  [
     "AccessNoBridge",
     [
       "Aiko can't find its bridge program, so nothing changed.",
@@ -361,13 +347,6 @@
     [
       "Once a day Aiko asks slayumind.org for the latest version. The files come from GitHub, and Aiko checks their signature before it replaces anything.",
       "Раз в сутки Aiko спрашивает у slayumind.org последнюю версию. Файлы приходят с GitHub, и Aiko проверяет их подпись, прежде чем что-то заменить."
-    ]
-  ],
-  [
-    "CheckNow",
-    [
-      "Check for updates",
-      "Проверить обновления"
     ]
   ],
   [
@@ -434,13 +413,6 @@
     ]
   ],
   [
-    "UpdateInstallNow",
-    [
-      "Install {0}",
-      "Установить {0}"
-    ]
-  ],
-  [
     "UpdateDownloading",
     [
       "Downloading {0}",
@@ -452,13 +424,6 @@
     [
       "Aiko {0} is ready",
       "Aiko {0} готова"
-    ]
-  ],
-  [
-    "UpdateRestartNow",
-    [
-      "Restart Aiko",
-      "Перезапустить Aiko"
     ]
   ],
   [
@@ -557,20 +522,6 @@
     [
       "Finish",
       "Готово"
-    ]
-  ],
-  [
-    "StepBack",
-    [
-      "Back",
-      "Назад"
-    ]
-  ],
-  [
-    "StepNext",
-    [
-      "Next",
-      "Дальше"
     ]
   ],
   [
@@ -960,22 +911,8 @@
   [
     "InstallHowButtonMac",
     [
-      "The button opens Terminal with the command {0}. Aiko notices when the install is over.",
-      "Кнопка откроет Терминал с командой {0}. Aiko заметит, когда установка закончится."
-    ]
-  ],
-  [
-    "InstallFailedLead",
-    [
-      "Didn't work? ",
-      "Не вышло — "
-    ]
-  ],
-  [
-    "InstallFailedLink",
-    [
-      "the Claude Code install page",
-      "страница установки Claude Code"
+      "{key:open} opens Terminal with the command {0}. Aiko notices when the install is over.",
+      "{key:open} откроет Терминал с командой {0}. Aiko заметит, когда установка закончится."
     ]
   ],
   [
@@ -1294,13 +1231,6 @@
     ]
   ],
   [
-    "SetUpEnvironments",
-    [
-      "Set up environments",
-      "Настроить среды"
-    ]
-  ],
-  [
     "NavGeneral",
     [
       "General",
@@ -1343,13 +1273,6 @@
     ]
   ],
   [
-    "SignInAgain",
-    [
-      "Sign in again",
-      "Войти заново"
-    ]
-  ],
-  [
     "ClaudeOpened",
     [
       "Claude Code opened in a new window.",
@@ -1382,13 +1305,6 @@
     [
       "The command stays the same, since your terminals and scripts know it.",
       "Команда осталась прежней: терминалы и скрипты её знают."
-    ]
-  ],
-  [
-    "RenameCommandTo",
-    [
-      "Rename to {0}",
-      "Переименовать в {0}"
     ]
   ],
   [
@@ -1497,13 +1413,6 @@
     ]
   ],
   [
-    "RemoveConfirm",
-    [
-      "Remove",
-      "Удалить"
-    ]
-  ],
-  [
     "EnvironmentRemoved",
     [
       "{0} removed.",
@@ -1529,13 +1438,6 @@
     [
       "Add a folder",
       "Добавить папку"
-    ]
-  ],
-  [
-    "RemoveBinding",
-    [
-      "Remove binding",
-      "Убрать привязку"
     ]
   ],
   [
@@ -1903,13 +1805,6 @@
     ]
   ],
   [
-    "ResetInstallId",
-    [
-      "Reset ID",
-      "Сбросить ID"
-    ]
-  ],
-  [
     "ResetInstallIdWhat",
     [
       "The ID of each day is made from a value kept on this computer. Resetting changes that value too, so past days can't be linked to the days ahead.",
@@ -2019,13 +1914,6 @@
     [
       "While the personality is on, your style {0} doesn't work. Turn it off and it comes back.",
       "Пока личность включена, твой стиль {0} не работает. Выключишь — вернётся."
-    ]
-  ],
-  [
-    "SectionTemperament",
-    [
-      "temperament",
-      "темперамент"
     ]
   ],
   [
@@ -2176,20 +2064,6 @@
     ]
   ],
   [
-    "SectionMemory",
-    [
-      "memory · {0} of {1}",
-      "память · {0} из {1}"
-    ]
-  ],
-  [
-    "MemoryAdd",
-    [
-      "Add a fact",
-      "Добавить факт"
-    ]
-  ],
-  [
     "MemoryCategoryYou",
     [
       "You",
@@ -2316,20 +2190,6 @@
     ]
   ],
   [
-    "MemoryOpenFile",
-    [
-      "Open file",
-      "Открыть файл"
-    ]
-  ],
-  [
-    "MemoryErase",
-    [
-      "Erase memory",
-      "Стереть память"
-    ]
-  ],
-  [
     "MemoryEraseAsk",
     [
       "Aiko will forget every fact in every environment, {0} in all. This is not reversible.",
@@ -2376,13 +2236,6 @@
     [
       "Aiko could not write the memory file. Nothing changed.",
       "Aiko не смогла записать файл памяти. Ничего не изменилось."
-    ]
-  ],
-  [
-    "SectionSkills",
-    [
-      "skills · {0}",
-      "навыки · {0}"
     ]
   ],
   [
@@ -2687,41 +2540,6 @@
     ]
   ],
   [
-    "TerminalSearchHint",
-    [
-      "Find an agent",
-      "Найти агента"
-    ]
-  ],
-  [
-    "TerminalSearchKeys",
-    [
-      "{key:pick} choose · {key:open} open · {key:back} close",
-      "{key:pick} выбрать · {key:open} открыть · {key:back} закрыть"
-    ]
-  ],
-  [
-    "TerminalSearchOpen",
-    [
-      "Open",
-      "Открытые"
-    ]
-  ],
-  [
-    "TerminalSearchClosed",
-    [
-      "Closed",
-      "Закрытые"
-    ]
-  ],
-  [
-    "TerminalSearchOutside",
-    [
-      "Started outside Aiko",
-      "Начаты вне Aiko"
-    ]
-  ],
-  [
     "TerminalSourceTerminal",
     [
       "terminal",
@@ -2733,13 +2551,6 @@
     [
       "other app",
       "другая программа"
-    ]
-  ],
-  [
-    "TerminalNewSession",
-    [
-      "New agent",
-      "Новый агент"
     ]
   ],
   [
@@ -2890,13 +2701,6 @@
     ]
   ],
   [
-    "TerminalCreateSession",
-    [
-      "Start the agent",
-      "Запустить агента"
-    ]
-  ],
-  [
     "TerminalStoppedLine",
     [
       "Claude Code stopped. The conversation is saved: press Enter to continue.",
@@ -2911,38 +2715,10 @@
     ]
   ],
   [
-    "TerminalRenameSession",
-    [
-      "Rename",
-      "Переименовать"
-    ]
-  ],
-  [
-    "TerminalCloseSession",
-    [
-      "Close session",
-      "Закрыть сессию"
-    ]
-  ],
-  [
     "TerminalChooseFolder",
     [
       "Choose another folder",
       "Выбрать другую папку"
-    ]
-  ],
-  [
-    "TerminalNoSessionsTitle",
-    [
-      "Start your first agent in {0}",
-      "Запусти первого агента в среде {0}"
-    ]
-  ],
-  [
-    "TerminalNoSessionsBody",
-    [
-      "Each row is one conversation with an agent in its own folder.",
-      "Каждая строка — разговор с агентом в его папке."
     ]
   ],
   [
@@ -3034,13 +2810,6 @@
     [
       "working",
       "работает"
-    ]
-  ],
-  [
-    "TerminalDone",
-    [
-      "done",
-      "готово"
     ]
   ],
   [
@@ -3177,13 +2946,6 @@
     ]
   ],
   [
-    "TerminalYesterday",
-    [
-      "Yesterday, {0}",
-      "Вчера, {0}"
-    ]
-  ],
-  [
     "TerminalQuitTitle",
     [
       "Some agents are still working",
@@ -3282,13 +3044,6 @@
     ]
   ],
   [
-    "TerminalStopAndClose",
-    [
-      "Stop and close",
-      "Остановить и закрыть"
-    ]
-  ],
-  [
     "TerminalMinimize",
     [
       "Minimize",
@@ -3310,20 +3065,6 @@
     ]
   ],
   [
-    "TerminalKeysClaude",
-    [
-      "{key:editor} editor · {key:dictate} voice · {key:search} search",
-      "{key:editor} редактор · {key:dictate} голос · {key:search} поиск"
-    ]
-  ],
-  [
-    "TerminalKeysShell",
-    [
-      "{key:askCommand} ask for a command · {key:findInOutput} find in the output · {key:search} search",
-      "{key:askCommand} подсказка команды · {key:findInOutput} найти в выводе · {key:search} поиск"
-    ]
-  ],
-  [
     "CardShortSession",
     [
       "5h",
@@ -3335,20 +3076,6 @@
     [
       "wk",
       "нед"
-    ]
-  ],
-  [
-    "TerminalDirectOn",
-    [
-      "direct mode on",
-      "прямой режим вкл"
-    ]
-  ],
-  [
-    "TerminalDirectOff",
-    [
-      "direct mode off",
-      "прямой режим выкл"
     ]
   ],
   [
@@ -3637,27 +3364,6 @@
     ]
   ],
   [
-    "VoiceDownloadStop",
-    [
-      "Stop",
-      "Остановить"
-    ]
-  ],
-  [
-    "VoiceDownloadGo",
-    [
-      "Download",
-      "Скачать"
-    ]
-  ],
-  [
-    "VoiceModelRemove",
-    [
-      "Remove the model",
-      "Удалить модель"
-    ]
-  ],
-  [
     "VoiceCloudTitle",
     [
       "OpenAI with your own key",
@@ -3690,13 +3396,6 @@
     [
       "Key",
       "Ключ"
-    ]
-  ],
-  [
-    "VoiceKeyRemove",
-    [
-      "Remove key",
-      "Удалить ключ"
     ]
   ],
   [
@@ -3765,34 +3464,6 @@
     [
       "Decks",
       "Колоды"
-    ]
-  ],
-  [
-    "OfficeDecksNext",
-    [
-      "next up",
-      "ближайшее"
-    ]
-  ],
-  [
-    "OfficeDecksCriteria",
-    [
-      "criteria",
-      "критерии"
-    ]
-  ],
-  [
-    "OfficeDecksBlockers",
-    [
-      "blockers",
-      "блокеры"
-    ]
-  ],
-  [
-    "OfficeDecksEmpty",
-    [
-      "No decks yet. Make the first one with N, or ask the agent in a session.",
-      "Колод пока нет. Заведи первую клавишей N или попроси агента в сессии."
     ]
   ],
   [
@@ -4097,94 +3768,10 @@
     ]
   ],
   [
-    "OfficeReleaseShipTip",
-    [
-      "Ship",
-      "Выпустить"
-    ]
-  ],
-  [
-    "OfficeGoalReachTip",
-    [
-      "Goal reached",
-      "Цель достигнута"
-    ]
-  ],
-  [
-    "OfficeReleaseFocusTip",
-    [
-      "Whole release for today",
-      "Весь релиз на сегодня"
-    ]
-  ],
-  [
-    "OfficeGoalFocusTip",
-    [
-      "Whole goal for today",
-      "Всю цель на сегодня"
-    ]
-  ],
-  [
-    "OfficeReleaseSessionTip",
-    [
-      "Start a session for this release",
-      "Начать сессию по релизу"
-    ]
-  ],
-  [
-    "OfficeGoalSessionTip",
-    [
-      "Start a session for this goal",
-      "Начать сессию по цели"
-    ]
-  ],
-  [
     "OfficeReleaseSessionPrompt",
     [
       "Let's work on “{0}” of the deck {1}. First look at where we stopped: the cards in work, their checklists and last comments, the open criteria. Then offer two or three ways to go on and wait for my choice.",
       "Работаем над «{0}» колоды {1}. Сначала посмотри, на чём мы остановились: карточки в работе, их чек-листы и последние комментарии, открытые критерии. Потом предложи два-три способа продолжить и дождись, что я выберу."
-    ]
-  ],
-  [
-    "OfficeReleaseDeleteTip",
-    [
-      "Delete the release",
-      "Удалить релиз"
-    ]
-  ],
-  [
-    "OfficeGoalDeleteTip",
-    [
-      "Delete the goal",
-      "Удалить цель"
-    ]
-  ],
-  [
-    "OfficeReleaseDeleteTitle",
-    [
-      "Delete this release?",
-      "Удалить релиз?"
-    ]
-  ],
-  [
-    "OfficeGoalDeleteTitle",
-    [
-      "Delete this goal?",
-      "Удалить цель?"
-    ]
-  ],
-  [
-    "OfficeReleaseDeleteBody",
-    [
-      "“{0}” goes away. Its cards stay in the deck without a release.",
-      "«{0}» удалится. Его карточки останутся в колоде без релиза."
-    ]
-  ],
-  [
-    "OfficeGoalDeleteBody",
-    [
-      "“{0}” goes away. Its cards stay in the deck without a goal.",
-      "«{0}» удалится. Её карточки останутся в колоде без цели."
     ]
   ],
   [
@@ -4209,31 +3796,10 @@
     ]
   ],
   [
-    "OfficeChipDeck",
-    [
-      "deck",
-      "колода"
-    ]
-  ],
-  [
     "OfficeChipDeckTip",
     [
       "Open the deck",
       "Открыть колоду"
-    ]
-  ],
-  [
-    "OfficeChipMonth",
-    [
-      "month",
-      "месяц"
-    ]
-  ],
-  [
-    "OfficeChipCards",
-    [
-      "cards",
-      "карточки"
     ]
   ],
   [
@@ -4251,13 +3817,6 @@
     ]
   ],
   [
-    "OfficeCriteriaCount",
-    [
-      "criteria {0} of {1}",
-      "критерии {0} из {1}"
-    ]
-  ],
-  [
     "OfficeCriterionNew",
     [
       "New criterion",
@@ -4269,13 +3828,6 @@
     [
       "Delete criterion",
       "Удалить критерий"
-    ]
-  ],
-  [
-    "OfficeReleaseCardsCount",
-    [
-      "cards · {0}",
-      "карточки · {0}"
     ]
   ],
   [
@@ -4321,20 +3873,6 @@
     ]
   ],
   [
-    "OfficeShipped",
-    [
-      "shipped",
-      "выпущен"
-    ]
-  ],
-  [
-    "OfficeReached",
-    [
-      "reached",
-      "достигнута"
-    ]
-  ],
-  [
     "OfficeOpenRelease",
     [
       "Open “{0}”",
@@ -4363,13 +3901,6 @@
     ]
   ],
   [
-    "OfficeRoadmap",
-    [
-      "Roadmap",
-      "Роадмап"
-    ]
-  ],
-  [
     "OfficeToday",
     [
       "Today",
@@ -4388,55 +3919,6 @@
     [
       "This week",
       "На неделе"
-    ]
-  ],
-  [
-    "OfficePromise",
-    [
-      "promise",
-      "обещание"
-    ]
-  ],
-  [
-    "OfficeForecast",
-    [
-      "forecast",
-      "прогноз"
-    ]
-  ],
-  [
-    "OfficeIntent",
-    [
-      "intent",
-      "намерение"
-    ]
-  ],
-  [
-    "OfficeFocusDay",
-    [
-      "{0} · {1:ddd, MMMM d}",
-      "{0} · {1:ddd, d MMMM}"
-    ]
-  ],
-  [
-    "OfficeFocusUntil",
-    [
-      "{0} · until {1:ddd, MMMM d}",
-      "{0} · до {1:ddd, d MMMM}"
-    ]
-  ],
-  [
-    "OfficeFocusCount",
-    [
-      "{0} of {1} done · norm {2}",
-      "{0} из {1} готово · норма {2}"
-    ]
-  ],
-  [
-    "OfficeFocusBoth",
-    [
-      "both environments: {0} of {1}",
-      "в обеих средах {0} из {1}"
     ]
   ],
   [
@@ -4465,20 +3947,6 @@
     [
       "blocker",
       "блокер"
-    ]
-  ],
-  [
-    "OfficeThisMonth",
-    [
-      "this month · {0:MMMM}",
-      "этот месяц · {0:MMMM}"
-    ]
-  ],
-  [
-    "OfficeNextMonth",
-    [
-      "next · {0:MMMM}",
-      "следующий · {0:MMMM}"
     ]
   ],
   [
@@ -4538,20 +4006,6 @@
     ]
   ],
   [
-    "OfficeRoadmapThisMonth",
-    [
-      "This month",
-      "Этот месяц"
-    ]
-  ],
-  [
-    "OfficeRoadmapNextMonth",
-    [
-      "Next month",
-      "Следующий месяц"
-    ]
-  ],
-  [
     "OfficeRoadmapLater",
     [
       "Later",
@@ -4559,136 +4013,10 @@
     ]
   ],
   [
-    "OfficeRoadmapWhen",
-    [
-      "{0} · {1:MMMM}",
-      "{0} · {1:MMMM}"
-    ]
-  ],
-  [
-    "OfficeAllDecks",
-    [
-      "all decks",
-      "все колоды"
-    ]
-  ],
-  [
-    "OfficeFilterTip",
-    [
-      "Show one deck",
-      "Показать одну колоду"
-    ]
-  ],
-  [
-    "OfficeMovedFrom",
-    [
-      "moved from {0}",
-      "перенесён с {0}"
-    ]
-  ],
-  [
-    "OfficeMove",
-    [
-      "from {0} to {1}, {2:MMMM d}",
-      "с {0} на {1}, {2:d MMMM}"
-    ]
-  ],
-  [
-    "OfficeMoveLater",
-    [
-      "from {0} to later, {1:MMMM d}",
-      "с {0} в «позже», {1:d MMMM}"
-    ]
-  ],
-  [
-    "ArchiveTitle",
-    [
-      "Archive",
-      "Архив"
-    ]
-  ],
-  [
-    "ArchiveColumnCard",
-    [
-      "card",
-      "карточка"
-    ]
-  ],
-  [
-    "ArchiveColumnDeck",
-    [
-      "deck",
-      "колода"
-    ]
-  ],
-  [
-    "ArchiveColumnWhen",
-    [
-      "archived",
-      "в архиве"
-    ]
-  ],
-  [
-    "ArchiveSearch",
-    [
-      "Search the archive",
-      "Поиск по архиву"
-    ]
-  ],
-  [
-    "ArchiveFound",
-    [
-      "{0} of {1} found",
-      "найдено {0} из {1}"
-    ]
-  ],
-  [
-    "ArchiveNothing",
-    [
-      "No archived cards match “{0}”.",
-      "В архиве нет карточек со словами «{0}»."
-    ]
-  ],
-  [
     "ArchiveEmpty",
     [
       "The archive is empty. Cards come here when you clear them after the weekly review.",
       "Архив пуст. Сюда попадают карточки, которые ты убираешь после недельного разбора."
-    ]
-  ],
-  [
-    "ArchiveRestoreTip",
-    [
-      "Return to the deck's Done",
-      "Вернуть в «Готово» колоды"
-    ]
-  ],
-  [
-    "ArchiveDeleteTip",
-    [
-      "Delete forever",
-      "Удалить навсегда"
-    ]
-  ],
-  [
-    "ArchiveDeleteTitle",
-    [
-      "Delete this card forever?",
-      "Удалить карточку навсегда?"
-    ]
-  ],
-  [
-    "ArchiveDeleteBody",
-    [
-      "“{0}” from the {1} deck leaves the archive. You can't get it back.",
-      "«{0}» из колоды {1} исчезнет из архива. Вернуть её будет нельзя."
-    ]
-  ],
-  [
-    "ArchiveDeleteBodyNoDeck",
-    [
-      "“{0}” leaves the archive. You can't get it back.",
-      "«{0}» исчезнет из архива. Вернуть её будет нельзя."
     ]
   ],
   [
@@ -4769,13 +4097,6 @@
     ]
   ],
   [
-    "OfficeSettingsRestore",
-    [
-      "Restore from copy",
-      "Восстановить из копии"
-    ]
-  ],
-  [
     "OfficeSettingsRestoreTip",
     [
       "Saves a copy of the current file first",
@@ -4839,13 +4160,6 @@
     ]
   ],
   [
-    "OfficeBlockedMark",
-    [
-      "waits for a blocker",
-      "ждёт блокер"
-    ]
-  ],
-  [
     "OfficeDoneRefused",
     [
       "Done needs the whole checklist closed. {0} left: tick them or delete them.",
@@ -4899,76 +4213,6 @@
     [
       "{0} of this Office is spoiled, and Aiko cannot read it. The file stays as it is and nothing changes. Fix the file, or bring back a daily copy in Settings, on the page of this environment.",
       "Файл {0} этого Офиса испорчен, Aiko не может его прочитать. Файл остаётся как есть, и ничего не меняется. Исправь файл или верни дневную копию в настройках, на странице этой среды."
-    ]
-  ],
-  [
-    "OfficeMenuToday",
-    [
-      "For today",
-      "На сегодня"
-    ]
-  ],
-  [
-    "OfficeMenuTomorrow",
-    [
-      "For tomorrow",
-      "На завтра"
-    ]
-  ],
-  [
-    "OfficeMenuUnfocus",
-    [
-      "No date",
-      "Без срока"
-    ]
-  ],
-  [
-    "OfficeMenuOpen",
-    [
-      "Open",
-      "Открыть"
-    ]
-  ],
-  [
-    "OfficeChipStatus",
-    [
-      "status",
-      "статус"
-    ]
-  ],
-  [
-    "OfficeChipType",
-    [
-      "type",
-      "тип"
-    ]
-  ],
-  [
-    "OfficeChipRelease",
-    [
-      "release",
-      "релиз"
-    ]
-  ],
-  [
-    "OfficeChipFocus",
-    [
-      "when",
-      "срок"
-    ]
-  ],
-  [
-    "OfficeChipNoDate",
-    [
-      "none",
-      "нет"
-    ]
-  ],
-  [
-    "OfficeChipRepeat",
-    [
-      "repeat",
-      "повтор"
     ]
   ],
   [
@@ -5028,13 +4272,6 @@
     ]
   ],
   [
-    "OfficeChecklistCount",
-    [
-      "checklist {0} of {1}",
-      "чек-лист {0} из {1}"
-    ]
-  ],
-  [
     "OfficeChecklistNew",
     [
       "New item",
@@ -5049,24 +4286,10 @@
     ]
   ],
   [
-    "OfficeComments",
-    [
-      "comments · {0}",
-      "комментарии · {0}"
-    ]
-  ],
-  [
     "OfficeCommentField",
     [
       "Comment",
       "Комментарий"
-    ]
-  ],
-  [
-    "OfficeCommentSend",
-    [
-      "Send",
-      "Отправить"
     ]
   ],
   [
@@ -5088,69 +4311,6 @@
     [
       "yesterday, {0}",
       "вчера, {0}"
-    ]
-  ],
-  [
-    "OfficeCardDoneTip",
-    [
-      "Done",
-      "Готово"
-    ]
-  ],
-  [
-    "OfficeCardUndoneTip",
-    [
-      "Back to Today",
-      "Вернуть в «Сегодня»"
-    ]
-  ],
-  [
-    "OfficeCardFocusTip",
-    [
-      "For today",
-      "На сегодня"
-    ]
-  ],
-  [
-    "OfficeCardSessionTip",
-    [
-      "Start a session for this card",
-      "Начать сессию по карточке"
-    ]
-  ],
-  [
-    "OfficeCardArchiveTip",
-    [
-      "Archive",
-      "В архив"
-    ]
-  ],
-  [
-    "OfficeDelete",
-    [
-      "Delete",
-      "Удалить"
-    ]
-  ],
-  [
-    "OfficeCardDeleteTitle",
-    [
-      "Delete this card?",
-      "Удалить карточку?"
-    ]
-  ],
-  [
-    "OfficeCardDeleteBody",
-    [
-      "“{0}” from the {1} deck goes away. You can't get it back.",
-      "«{0}» из колоды {1} исчезнет. Вернуть её будет нельзя."
-    ]
-  ],
-  [
-    "OfficeCardDeleteBodyInbox",
-    [
-      "“{0}” goes away. You can't get it back.",
-      "«{0}» исчезнет. Вернуть её будет нельзя."
     ]
   ],
   [
@@ -5774,7 +4934,13 @@
     [
       "The key leaves the Windows Credential Manager. To recognise through OpenAI, you will enter it again.",
       "Ключ уйдёт из Диспетчера учётных данных Windows. Чтобы распознавать через OpenAI, его нужно будет ввести снова."
-    ]
+    ],
+    {
+      "mac": [
+        "The key leaves the macOS Keychain. To recognise through OpenAI, you will enter it again.",
+        "Ключ уйдёт из связки ключей macOS. Чтобы распознавать через OpenAI, его нужно будет ввести снова."
+      ]
+    }
   ],
   [
     "SectionCharacter",
@@ -5819,13 +4985,6 @@
     ]
   ],
   [
-    "KeysItem",
-    [
-      "item",
-      "пункт"
-    ]
-  ],
-  [
     "KeysCard",
     [
       "card",
@@ -5851,13 +5010,6 @@
     [
       "not done",
       "не готово"
-    ]
-  ],
-  [
-    "KeysCriterion",
-    [
-      "criterion",
-      "критерий"
     ]
   ],
   [
@@ -6204,13 +5356,6 @@
     ]
   ],
   [
-    "KeysNew",
-    [
-      "new",
-      "новая"
-    ]
-  ],
-  [
     "KeysNewDeck",
     [
       "new deck",
@@ -6362,62 +5507,6 @@
     [
       "{0}d",
       "{0}д"
-    ]
-  ],
-  [
-    "LimitUntil",
-    [
-      "until {0}",
-      "до {0}"
-    ]
-  ],
-  [
-    "DayMonShort",
-    [
-      "Mon",
-      "пн"
-    ]
-  ],
-  [
-    "DayTueShort",
-    [
-      "Tue",
-      "вт"
-    ]
-  ],
-  [
-    "DayWedShort",
-    [
-      "Wed",
-      "ср"
-    ]
-  ],
-  [
-    "DayThuShort",
-    [
-      "Thu",
-      "чт"
-    ]
-  ],
-  [
-    "DayFriShort",
-    [
-      "Fri",
-      "пт"
-    ]
-  ],
-  [
-    "DaySatShort",
-    [
-      "Sat",
-      "сб"
-    ]
-  ],
-  [
-    "DaySunShort",
-    [
-      "Sun",
-      "вс"
     ]
   ],
   [
@@ -6659,20 +5748,6 @@
     ]
   ],
   [
-    "DecksKeyOpenDeck",
-    [
-      "open deck",
-      "открыть колоду"
-    ]
-  ],
-  [
-    "DecksKeyNewDeck",
-    [
-      "new deck",
-      "новая колода"
-    ]
-  ],
-  [
     "DeckLater",
     [
       "later",
@@ -6691,20 +5766,6 @@
     [
       "edit",
       "изменить"
-    ]
-  ],
-  [
-    "DeckKeySession",
-    [
-      "to session",
-      "к сессии"
-    ]
-  ],
-  [
-    "DeckKeyBack",
-    [
-      "to decks",
-      "к колодам"
     ]
   ],
   [

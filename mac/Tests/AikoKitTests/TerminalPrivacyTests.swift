@@ -42,8 +42,8 @@ struct TerminalPrivacyTests {
             }
         }
 
-        // started, exited, loginShellNotStarted.
-        #expect(count == 3)
+        // started, exited, loginShellNotStarted, guardAnswerNotWritten.
+        #expect(count == 4)
     }
 
     private func terminalSources() throws -> [URL] {

@@ -23,10 +23,9 @@ final class AikoShell {
     private var updates: UpdateWatch?
 
     /// The terminal window with the sessions (D-425), made on the first click and kept while Aiko runs.
-    private lazy var terminal: TerminalHost = {
+    lazy var terminal: TerminalHost = {
         let host = TerminalHost(
-            limitsOf: { [weak self] name in self?.numbers.snapshot(for: name) },
-            cardOf: { [weak self] in self?.numbers.card() ?? CardModel(updated: "", blocks: []) })
+            limitsOf: { [weak self] name in self?.numbers.snapshot(for: name) })
         host.onQuitAsked = { NSApp.terminate(nil) }
         host.onSettingsChanged = { [weak self] in self?.onRefresh() }
         host.onShownChanged = { [weak self] shown in
@@ -38,7 +37,7 @@ final class AikoShell {
         }
         host.showUpdate(self.updates?.newerVersion != nil)
         self.terminalMade = true
-        host.onWaitingStarted = { [weak self] in self?.playWaiting() }
+        host.onSound = { [weak self] sign in self?.play(sign) }
         host.onSessionsChanged = { [weak self] counts in self?.showSessions(counts) }
         return host
     }()
@@ -97,16 +96,25 @@ final class AikoShell {
             + "\(watcher.byFile.count) snapshot files, showing the "
             + (Store.settings().place == .island ? "island" : "menu bar icon"))
 
-        openChecklistIfNothingIsSetUp(environments, Store.settings(), changingNothing: changingNothing)
+        // The answer about the Office of an older file comes before the question is asked.
+        if !changingNothing {
+            StartupChores.prepareOffices()
+        }
+
+        openChecklistIfNothingIsSetUp(
+            changingNothing ? environments : Store.environments(), Store.settings(), changingNothing: changingNothing)
 
         if changingNothing {
             return
         }
 
-        StartupChores.prepareOffices()
+        terminal.guardAsks.forgetLeftovers()
         StartupChores.repairOurStatusLines(environments)
         StartupChores.refreshPluginsAndCommands(environments)
         StartupChores.clearStaleActivity()
+        // The spend journal reads what Claude Code wrote since the last start, off the main thread
+        // (D-556); the spend view reads again when it opens.
+        SpendScan.run(Store.environments())
 
         // Not in a self test: the check sends a request and writes down the reported week.
         let checks = UpdateWatch()
@@ -126,6 +134,13 @@ final class AikoShell {
             openSettings(at: .checklist, item: .meetAiko)
         } else if WizardChecklist.opensPrivacyOnStart(app, environments) {
             openSettings(at: .checklist, item: .privacy)
+        } else if !changingNothing, OfficeConsent.opensOnStart(environments), !app.officeAskShown {
+            // Once, for someone whose Office came on without being asked and holds nothing yet
+            // (D-601). The question stays open until it is answered, so the flag keeps it to one opening.
+            openSettings(at: .checklist, item: .office)
+            var shown = app
+            shown.officeAskShown = true
+            Store.saveSettings(shown)
         } else if !changingNothing, WizardChecklist.opensMemoryOnStart(app, environments) {
             // Once, for someone who turned Aiko on before she had a memory. The page says what the
             // memory reads and writes, and it is where she can be turned off. A self test skips
@@ -219,15 +234,16 @@ final class AikoShell {
         island.showSessions(counts)
     }
 
-    /// Times the sound of a session that starts to wait was due, for --try-pulse.
+    /// Times a sound of a session was due, for --try-pulse.
     private(set) var waitingSounds = 0
 
-    /// The sound of a session that starts to wait (D-375). A check changes nothing for the person,
-    /// so it plays none.
-    private func playWaiting() {
+    /// The sound of the colour of a sign (D-375, D-584): asks, free, stopped. A check changes nothing
+    /// for the person, so it plays none.
+    private func play(_ sign: StateSign) {
+        guard let file = Notices.fileOf(StateSigns.tone(sign)) else { return }
         waitingSounds += 1
-        if !selfTesting, let path = Bundle.main.path(forResource: "waiting", ofType: "wav") {
-            NSSound(contentsOfFile: path, byReference: true)?.play()
+        if !selfTesting, let folder = Bundle.main.resourcePath {
+            NSSound(contentsOfFile: (folder as NSString).appendingPathComponent(file), byReference: true)?.play()
         }
     }
 
@@ -248,6 +264,8 @@ final class AikoShell {
     func selfTest(_ what: String, value: String? = nil) {
         selfTesting = true
         island.changingNothing = true
+        // A check opens the screen it looks at; the window does not start on the Plan.
+        terminal.shownOnce = true
 
         // AIKO_TRY_SESSIONS="waiting,done,stopped,working" puts counts on the island and the icon for
         // a snapshot, with no sessions running.
@@ -261,6 +279,10 @@ final class AikoShell {
             return
         }
 
+        if what == "first-run" || what == "remove" {
+            FirstRunCheck.run(what, value, self)
+            return
+        }
 
         if what == "terminal" {
             TerminalCheck.run(terminal) { [weak self] in self?.icon.isShown ?? false }
@@ -289,6 +311,16 @@ final class AikoShell {
 
         if what == "pulse" {
             PulseCheck.run(terminal) { [weak self] in self?.waitingSounds ?? 0 }
+            return
+        }
+
+        if what == "guard" {
+            GuardCheck.run(terminal, hold: value == "hold")
+            return
+        }
+
+        if what == "spend" {
+            SpendCheck.run()
             return
         }
 
@@ -351,10 +383,6 @@ final class AikoShell {
 
     /// The picture the menu bar holds right now, so a self test can see it change.
     var iconPictureForCheck: Data? { icon.pictureForCheck }
-
-    func placeIslandForCheck(_ position: IslandPosition) {
-        island.place(numbers.cards(), at: position)
-    }
 
     private func describe(_ row: CardRow?) -> String {
         guard let row else { return "none" }

@@ -17,14 +17,21 @@ public enum OfficeFolders {
         return platform.join(userProfile, homeFolderName, "office-" + name)
     }
 
-    /// Gives every environment its Office folder, first in its project folders. An environment
-    /// that has one keeps it. Changed is false when there was nothing to do.
+    /// Puts the Office folder of every environment first in its project folders. With the Office
+    /// wanted (D-601), an environment without one gets its default, unless the person turned its
+    /// Office off on its page; without the answer yes nobody gets a new one. An environment that
+    /// has one keeps it. Changed is false when there was nothing to do.
     public static func ensure(
         _ settings: EnvironmentSettings, _ platform: PlatformConventions, _ userProfile: String
     ) -> (settings: EnvironmentSettings, changed: Bool) {
         var changed = false
+        let wanted = settings.officeWanted == true
         let environments = settings.environments.map { environment in
-            let folder = environment.officeFolder ?? defaultFolder(platform, userProfile, environment)
+            let given = wanted && environment.officeParked == nil ? defaultFolder(platform, userProfile, environment) : nil
+            guard let folder = environment.officeFolder ?? given else {
+                return environment
+            }
+
             var fixedUp = environment
             fixedUp.officeFolder = folder
             fixedUp.projectFolders = [folder] + environment.projectFolders.filter { !RealClaude.sameFolder($0, folder) }

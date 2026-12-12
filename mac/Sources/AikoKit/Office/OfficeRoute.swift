@@ -85,7 +85,7 @@ public enum OfficeRoute {
         }
 
         for reference in args.list("refs") + [args.text("ref") ?? ""] {
-            if let named = CardRef.parse(reference)?.deck {
+            if let named = OfficeRefs.parse(reference)?.deck {
                 decks.append(named)
             }
         }

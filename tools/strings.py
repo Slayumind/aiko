@@ -102,8 +102,12 @@ public enum Strings {
     nonisolated(unsafe) private static var chosen = StringLanguage.english
     private static let lock = NSLock()
 
+    /// The language of one task only: the tests run side by side, and each says the words in its own
+    /// language without changing it for the others. The app sets only language.
+    @TaskLocal static var spoken: StringLanguage?
+
     public static var language: StringLanguage {
-        get { lock.lock(); defer { lock.unlock() }; return chosen }
+        get { if let spoken { return spoken }; lock.lock(); defer { lock.unlock() }; return chosen }
         set { lock.lock(); defer { lock.unlock() }; chosen = newValue }
     }
 

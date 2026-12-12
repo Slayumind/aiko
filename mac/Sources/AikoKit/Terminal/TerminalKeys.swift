@@ -24,6 +24,9 @@ public enum TerminalKeyAction: String, Sendable, Equatable {
     case closeSession
     /// F2: the name of the chosen session becomes a field in its row (D-557).
     case rename
+    /// Cmd+1 and Cmd+2: the branches of the window, Agents and Office (D-595).
+    case agents
+    case office
 }
 
 /// What the window knows when a key comes.
@@ -51,7 +54,7 @@ public enum TerminalKeys {
     /// The actions of the window that a key with Cmd starts.
     private static let window: [InputAction] = [
         .settings, .editor, .paste, .copySelection, .copy, .zoomIn, .zoomOut, .zoomReset, .toSession, .search,
-        .findInOutput, .nextSession, .previousSession, .dictate, .togglePanel, .closeSession,
+        .findInOutput, .nextSession, .previousSession, .dictate, .togglePanel, .closeSession, .agents, .office,
     ]
 
     public static func action(_ key: String, shift: Bool, _ state: TerminalKeyState) -> TerminalKeyAction {
@@ -59,9 +62,12 @@ public enum TerminalKeys {
         let name = InputMap.mod + "+" + (shift && key != "Plus" ? "Shift+" : "") + bare(key)
         let action = InputMap.actionOf(name, window)
 
-        // The settings open and close with their key at any time (D-374).
-        if action == .settings {
-            return .toggleSettings
+        // The settings open and close with their key at any time (D-374); a branch leaves them.
+        switch action {
+        case .settings: return .toggleSettings
+        case .agents: return .agents
+        case .office: return .office
+        default: break
         }
 
         // While the settings are open the keys of the sessions wait; zoom still works.

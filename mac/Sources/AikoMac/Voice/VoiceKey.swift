@@ -15,6 +15,7 @@ enum VoiceKey {
 
     /// Nil when no key is stored.
     static func load() -> String? {
+        guard !ApartHome.on else { return nil }
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -30,6 +31,7 @@ enum VoiceKey {
 
     /// False when the Keychain did not take it.
     static func save(_ key: String) -> Bool {
+        guard !ApartHome.on else { return false }
         remove()
         let item: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
@@ -43,6 +45,7 @@ enum VoiceKey {
     }
 
     static func remove() {
+        guard !ApartHome.on else { return }
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,

@@ -1,13 +1,32 @@
 import Foundation
 
-/// The status of a card: the three columns of a deck.
-public enum CardStatus: String, Sendable, CaseIterable {
-    case backlog = "Backlog"
-    case todo = "Todo"
+/// When a card is done (D-575, D-588): one row from a promise to an intent, and done at its end.
+/// Today is a promise (work goes), tomorrow a forecast, week an intent for the end of the week,
+/// later the queue of the deck, where the order is the priority.
+public enum Horizon: String, Sendable, CaseIterable, Comparable {
+    case today = "Today"
+    case tomorrow = "Tomorrow"
+    case week = "Week"
+    case later = "Later"
     case done = "Done"
+
+    public static func < (left: Horizon, right: Horizon) -> Bool {
+        left.rank < right.rank
+    }
+
+    /// The place in the row, as the numbers of the enum on Windows.
+    public var rank: Int {
+        switch self {
+        case .today: 0
+        case .tomorrow: 1
+        case .week: 2
+        case .later: 3
+        case .done: 4
+        }
+    }
 }
 
-/// What kind of work a card is. A type is not a status: a blocker is still in some column.
+/// What kind of work a card is. A type is not a horizon: a blocker still stands in some column.
 public enum CardType: String, Sendable, CaseIterable {
     case task = "Task"
     case debt = "Debt"
@@ -28,29 +47,6 @@ public enum CardRepeat: String, Sendable, CaseIterable {
     case none = "None"
     case daily = "Daily"
     case weekly = "Weekly"
-}
-
-/// The three columns of focus: a promise, a forecast and an intent without a day (D-492). They
-/// sort in this order, as the numbers of the enum do on Windows.
-public enum FocusList: String, Sendable, CaseIterable, Comparable {
-    case today = "Today"
-    case tomorrow = "Tomorrow"
-
-    /// "Later this week": the order is the priority.
-    case week = "Week"
-
-    public static func < (left: FocusList, right: FocusList) -> Bool {
-        left.rank < right.rank
-    }
-
-    /// The place of the list in the order Today, Tomorrow, later this week.
-    public var rank: Int {
-        switch self {
-        case .today: 0
-        case .tomorrow: 1
-        case .week: 2
-        }
-    }
 }
 
 /// Who asks for a change. The agent may not change a release or delete anything without the
@@ -101,22 +97,6 @@ public struct OfficeComment: Sendable, Equatable, OfficeRecord {
     }
 }
 
-/// Where a card stands in focus. Order is the place in its list.
-public struct CardFocus: Sendable, Equatable, OfficeRecord {
-    public var list: FocusList
-
-    /// Only the owner sets it. A must card stays in Today until it is done (D-484).
-    public var must = false
-
-    public var order = 0
-
-    public init(list: FocusList, must: Bool = false, order: Int = 0) {
-        self.list = list
-        self.must = must
-        self.order = order
-    }
-}
-
 public struct OfficeCard: Sendable, Equatable, OfficeRecord {
     public var number: Int
 
@@ -128,11 +108,15 @@ public struct OfficeCard: Sendable, Equatable, OfficeRecord {
     /// Markdown. Lines "- [ ]" and "- [x]" are the checklist.
     public var description = ""
 
-    public var status = CardStatus.backlog
+    public var when = Horizon.later
     public var type = CardType.task
 
     /// The number of a release or a goal, of this deck or of another one (D-564).
     public var release: Int?
+
+    /// The id of the wave of its release this card goes to production with, or nil for a card of the
+    /// release without a wave (D-592).
+    public var wave: Int?
 
     /// The id of the criterion of its release this card serves. A blocker holds that criterion: it
     /// takes no tick while the blocker is open; the other criteria do (D-564).
@@ -143,10 +127,9 @@ public struct OfficeCard: Sendable, Equatable, OfficeRecord {
     /// When a repeating card comes back. Set when it is done or skipped.
     public var repeatsOn: DateOnly?
 
-    public var focus: CardFocus?
-
-    /// The place in its column. Smaller is higher.
-    public var position: Double = 0
+    /// The place in its horizon, in the whole environment: smaller is higher. A deck shows its own
+    /// cards in this order.
+    public var order: Double = 0
 
     /// The cards this blocker blocks.
     public var blocks: [Int] = []
@@ -154,6 +137,10 @@ public struct OfficeCard: Sendable, Equatable, OfficeRecord {
     public var comments: [OfficeComment] = []
     public var created: OfficeMoment
     public var doneAt: OfficeMoment?
+
+    /// What changed for the person when the card was done, in one line, written by whoever closed
+    /// it (AIKO-626). Nil while the card is open, and for a card done without one.
+    public var changed: String?
 
     /// Set only in the archive file.
     public var archivedAt: OfficeMoment?
@@ -164,6 +151,8 @@ public struct OfficeCard: Sendable, Equatable, OfficeRecord {
         self.title = title
         self.created = created
     }
+
+    public var done: Bool { when == .done }
 }
 
 public struct ReleaseCriterion: Sendable, Equatable, OfficeRecord {
@@ -171,11 +160,35 @@ public struct ReleaseCriterion: Sendable, Equatable, OfficeRecord {
     public var text: String
     public var done = false
 
+    /// What a person can do now that the criterion is ticked, in one line, written by whoever
+    /// ticked it (D-553). Nil while it is open, and for a tick without one.
+    public var now: String?
+
     public init(id: Int, text: String, done: Bool = false) {
         self.id = id
         self.text = text
         self.done = done
     }
+}
+
+/// A part of a release that goes to production on its own (D-592): «Волна 3 из 6 на проде». It has
+/// no criteria; the criteria stay with the release, and the checks of a rollout live in a card of
+/// the wave.
+public struct ReleaseWave: Sendable, Equatable, OfficeRecord {
+    /// Its id in the release, kept when waves are renamed or others go.
+    public var id: Int
+    public var name: String
+
+    /// When it went live; nil while it is in progress.
+    public var liveAt: OfficeMoment?
+
+    public init(id: Int, name: String, liveAt: OfficeMoment? = nil) {
+        self.id = id
+        self.name = name
+        self.liveAt = liveAt
+    }
+
+    public var live: Bool { liveAt != nil }
 }
 
 /// A release moved out of the month it was promised for (D-474).
@@ -202,6 +215,9 @@ public struct OfficeRelease: Sendable, Equatable, OfficeRecord {
     public var name: String
     public var goal = ""
     public var criteria: [ReleaseCriterion] = []
+
+    /// The waves of the release in their order (D-592); a goal of an area has none.
+    public var waves: [ReleaseWave] = []
 
     /// "2026-11" for this or next month, nil for "later".
     public var month: String?
@@ -249,9 +265,30 @@ public struct SessionLink: Sendable, Equatable, OfficeRecord {
     }
 }
 
+/// A time a session was linked to a release or a card (D-611). To is nil while the link lasts.
+public struct SessionSpan: Sendable, Equatable, OfficeRecord {
+    public var session: String
+    public var deck: String
+    public var release: Int?
+    public var card: Int?
+    public var from: OfficeMoment
+    public var to: OfficeMoment?
+
+    public init(session: String, deck: String, release: Int? = nil, card: Int? = nil, from: OfficeMoment, to: OfficeMoment? = nil) {
+        self.session = session
+        self.deck = deck
+        self.release = release
+        self.card = card
+        self.from = from
+        self.to = to
+    }
+}
+
 /// The Office of one environment, as it lies in office.json.
 public struct OfficeData: Sendable, Equatable, OfficeRecord {
-    public static let currentSchema = 1
+    /// 2: one horizon instead of a status and a focus (D-588). A file of schema 1 is turned into
+    /// it on read (OfficeMigration).
+    public static let currentSchema = 2
     public static let defaultDailyNorm = 5
     public static let empty = OfficeData()
 
@@ -271,7 +308,15 @@ public struct OfficeData: Sendable, Equatable, OfficeRecord {
     /// How many cards a day holds in this environment (D-491).
     public var dailyNorm = OfficeData.defaultDailyNorm
 
+    /// How many open cards of the week the last new week sent first into Later (D-588): the empty
+    /// week of the Plan says so until the next new week. Not written while it is 0.
+    public var carried = 0
+
     public var sessions: [SessionLink] = []
+
+    /// When each session worked on which release or card (D-611): the spend of an answer goes to
+    /// the release of its time, also after the link is gone. Nil in a file written before it.
+    public var sessionHistory: [SessionSpan]?
 
     public init() {}
 
@@ -300,7 +345,7 @@ public struct OfficeData: Sendable, Equatable, OfficeRecord {
 
 /// The archive of one environment, a file of its own beside the Office (D-487).
 public struct OfficeArchive: Sendable, Equatable, OfficeRecord {
-    public static let currentSchema = 1
+    public static let currentSchema = OfficeData.currentSchema
     public static let empty = OfficeArchive()
 
     public var schema = OfficeArchive.currentSchema

@@ -38,48 +38,42 @@ struct PersonalityPageView: View {
          "research": Strings.skillAikoResearch]
     }
 
+    private static let temperaments: [Temperament] = [.quiet, .normal, .bright, .musou]
+
     private var aikoIsOnSomewhere: Bool { state.environments.environments.contains(where: \.persona) }
 
-    /// A calm temperament smiles, a loud one beams, as in the mockup.
-    private var face: AikoFace {
-        state.persona.temperament == .bright || state.persona.temperament == .musou ? .done : .fresh
-    }
-
+    /// A story in four parts (D-558): where she is on, her character, what she remembers, what she
+    /// can do.
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10) {
-                FaceView(face: face, size: 24)
+                ChibiFace(size: 26)
                 Control.pageTitle(Strings.navPersonality)
             }
 
             Control.sectionLabel(Strings.sectionWhereAikoIsOn).padding(.top, 18).padding(.bottom, 8)
             environments
             Control.rowHint(Strings.aikoOnNote).padding(.top, 8)
-            Control.rowHint(Strings.aikoOnWhat).padding(.top, 4)
 
-            // The memory itself: quotas, facts and what a person may do to them.
-            MemoryBlockView().padding(.top, 22)
-
-            Control.sectionLabel(Strings.sectionTemperament).padding(.top, 22).padding(.bottom, 8)
-            SegmentBar(
-                choices: [
-                    (Temperament.quiet, Strings.temperamentQuiet),
-                    (Temperament.normal, Strings.temperamentNormal),
-                    (Temperament.bright, Strings.temperamentBright),
-                    (Temperament.musou, Strings.temperamentMusou),
-                ],
-                picked: state.persona.temperament,
-                pick: pickTemperament)
+            Control.sectionLabel(Strings.sectionCharacter).padding(.top, 22).padding(.bottom, 8)
+            // The same word in every language, with a plain gloss after it (D-421).
+            BracketChoice(
+                words: [Strings.temperamentQuiet, Strings.temperamentNormal, Strings.temperamentBright, Strings.temperamentMusou],
+                chosen: Self.temperaments.firstIndex(of: state.persona.temperament)) { at in
+                    if let at { pickTemperament(Self.temperaments[at]) }
+                }
             Control.rowHint(temperamentAbout).padding(.top, 8)
 
             Control.sectionLabel(Strings.sectionSampleReply).padding(.top, 22).padding(.bottom, 8)
             sample
             commitLine.padding(.top, 8)
 
-            Control.sectionLabel(Strings.format(Strings.sectionSkills, SkillCatalog.all.count))
-                .padding(.top, 22).padding(.bottom, 8)
+            // The memory itself: quotas, facts and what a person may do to them.
+            MemoryBlockView().padding(.top, 22)
+
+            Control.sectionLabel(Strings.format(Strings.sectionCanDo, SkillCatalog.all.count)).padding(.top, 22)
             skills
-            Control.rowHint(Strings.skillsWhere).padding(.top, 8)
+            Control.rowHint(Strings.skillsWhere).padding(.top, 10)
         }
     }
 
@@ -108,7 +102,7 @@ struct PersonalityPageView: View {
                     .font(Theme.mono(Theme.textBody))
                     .foregroundStyle(Theme.ink)
                     .lineLimit(1)
-                if !plan.isEmpty { Chip(text: plan).fixedSize() }
+                if !plan.isEmpty { Chip(text: plan) }
                 Spacer(minLength: 12)
 
                 // A screen reader hears the environment, because the switch itself has no word
@@ -142,9 +136,7 @@ struct PersonalityPageView: View {
         // The lines under the switches say what the memory does, so whoever turned her on here
         // has been told and is not shown this page again on the next start.
         if on && !state.app.memoryShown {
-            var shown = state.app
-            shown.memoryShown = true
-            state.saveApp(shown)
+            state.change { $0.memoryShown = true }
         }
     }
 
@@ -186,23 +178,20 @@ struct PersonalityPageView: View {
         return VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Spacer(minLength: 40)
-                chat(Strings.sampleQuestion, Theme.ink)
+                Text(Strings.sampleQuestion)
+                    .font(Theme.mono(Theme.textBody))
+                    .foregroundStyle(Theme.ink)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 7)
                     .background(Theme.raised)
                     .frame(maxWidth: 380, alignment: .trailing)
             }
 
-            HStack(alignment: .top, spacing: 8) {
-                FaceView(face: face, size: 20)
-                VStack(alignment: .leading, spacing: 10) {
-                    if !answer.open.isEmpty {
-                        chat(answer.open, Theme.voiceInk)
-                    }
-                    chat(answer.body, Theme.ink)
-                    chat(answer.close, Theme.voiceInk)
-                }
+            if !answer.open.isEmpty {
+                chat(answer.open, Theme.voiceInk)
             }
+            chat(answer.body, Theme.ink)
+            chat(answer.close, Theme.voiceInk)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
@@ -239,35 +228,52 @@ struct PersonalityPageView: View {
     /// (D-237), in every environment where Aiko is on (D-285).
     private var skills: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // One box per domain, so the groups read apart.
-            ForEach(Array(SkillCatalog.groups.enumerated()), id: \.offset) { at, group in
+            ForEach(Array(SkillCatalog.groups.enumerated()), id: \.offset) { _, group in
                 Control.sectionLabel(
                     "\(group.domain == .projects ? Strings.skillDomainProjects : Strings.skillDomainGames)"
                         + " · \(group.skills.count)")
-                    .padding(.top, at == 0 ? 0 : 18)
-                    .padding(.bottom, 8)
+                    .padding(.top, 12)
+                    .padding(.bottom, 2)
 
-                RowsBox {
-                    ForEach(Array(group.skills.enumerated()), id: \.offset) { at, skill in
-                        skillRow(skill, topLine: at > 0)
+                // Plain lines, no frame: the call in ink, what it does under it.
+                ForEach(group.skills, id: \.self) { skill in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Control.rowName(SkillCatalog.call(skill))
+                        Control.rowHint(Self.about[skill] ?? "")
                     }
+                    .padding(.vertical, 5)
                 }
             }
         }
-        .opacity(aikoIsOnSomewhere ? 1 : 0.45)
+        .opacity(aikoIsOnSomewhere ? 1 : Theme.offOpacity)
+    }
+}
+
+/// The chibi of Aiko at the title of the page (D-558): every two to three seconds it fades to another
+/// face, picked by FaceShuffle. The task runs only while the face is on the page and its window is in
+/// sight: Aiko stays invisible to the system otherwise. With motion turned off in macOS the face stays
+/// still. The twin of ChibiFace.cs.
+struct ChibiFace: View {
+    let size: CGFloat
+
+    @State private var face = AikoFace.fresh
+    @State private var shown = true
+
+    var body: some View {
+        FaceView(face: face, size: size)
+            .opacity(shown ? 1 : 0)
+            .task { await shuffle() }
     }
 
-    private func skillRow(_ skill: String, topLine: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(SkillCatalog.call(skill))
-                .font(Theme.mono(Theme.textSmall))
-                .foregroundStyle(Theme.ink)
-            Control.rowHint(Self.about[skill] ?? "")
+    private func shuffle() async {
+        guard !Motion.reduceMotion else { return }
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(FaceShuffle.wait(roll: .random(in: 0..<1))))
+            guard !Task.isCancelled, NSApp.occlusionState.contains(.visible) else { continue }
+            withAnimation(Motion.curve(Motion.standard, FaceShuffle.fade)) { shown = false }
+            try? await Task.sleep(for: .seconds(FaceShuffle.fade))
+            face = FaceShuffle.next(face, roll: .random(in: 0..<1))
+            withAnimation(Motion.curve(Motion.standard, FaceShuffle.fade)) { shown = true }
         }
-        .padding(.leading, 12)
-        .padding(.trailing, 28)
-        .padding(.vertical, 9)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .top) { if topLine { Control.hairline() } }
     }
 }

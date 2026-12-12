@@ -144,7 +144,7 @@ final class IslandStrip {
 
         if panel.isVisible, moving, !Motion.reduceMotion {
             let from = panel.frame.origin
-            glide.run(Motion.expand, Motion.standard) { [panel, weak self] share in
+            glide.run(Motion.screen, Motion.standard) { [panel, weak self] share in
                 panel.setFrame(
                     NSRect(
                         x: from.x + ((pane.minX - from.x) * share),

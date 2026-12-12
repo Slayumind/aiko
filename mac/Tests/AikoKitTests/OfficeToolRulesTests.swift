@@ -41,7 +41,7 @@ struct OfficeToolRulesTests {
     @Test
     func theDayPlanFitsTheSumOfBothNormsMinusWhatIsTaken() {
         var home = Self.office("AIKO", 4).with { $0.dailyNorm = 2 }
-        home = OfficeDay.setFocus(home, 1, .today, actor: .owner).office
+        home = OfficeCards.move(home, 1, .today, Self.now).office
         let work = Self.office("KL", 3).with { $0.dailyNorm = 2 }
 
         let plan = OfficeDayPlan.propose([DayPlanOffice("home", home, here: true), DayPlanOffice("work", work, here: false)], Self.monday)
@@ -52,32 +52,32 @@ struct OfficeToolRulesTests {
     }
 
     @Test
-    func theDayPlanTakesLaterThisWeekFirstThenReleasesOfThisMonthThenToDo() {
+    func theDayPlanTakesTheWeekFirstThenReleasesOfThisMonthThenTheQueueOfLater() {
         var office = Self.office("AIKO", 4).with { $0.dailyNorm = 9 }
         office = OfficeReleases.add(office, "AIKO", "R", "", [], .owner).office
         office = OfficeReleases.plan(office, 1, .thisMonth, Self.monday, .owner).office
         office = OfficeCards.setRelease(office, 3, 1, .owner).office
-        office = OfficeDay.setFocus(office, 4, .week, actor: .owner).office
-        office = OfficeDay.setFocus(office, 2, .tomorrow, actor: .owner).office
+        office = OfficeCards.move(office, 4, .week, Self.now).office
+        office = OfficeCards.move(office, 2, .tomorrow, Self.now).office
 
         let plan = OfficeDayPlan.propose([DayPlanOffice("home", office, here: true)], Self.monday)
 
         #expect(plan.picks.map(\.card.number) == [4, 3, 1])
-        #expect(plan.picks.map(\.reason) == [.laterThisWeek, .releaseThisMonth, .toDo])
+        #expect(plan.picks.map(\.reason) == [.week, .releaseThisMonth, .later])
     }
 
     @Test
-    func theDayPlanLeavesOutBlockedDoneAndBacklogCardsAndAFullDay() {
+    func theDayPlanLeavesOutBlockedDoneAndTomorrowCardsAndAFullDay() {
         var office = Self.office("AIKO", 3)
-        office = OfficeCards.add(office, "AIKO", "Waiting", Self.now, .owner).office
+        office = OfficeCards.add(office, "AIKO", "Waiting", Self.now, .owner, when: .tomorrow).office
         office = OfficeCards.block(office, 4, [1]).office
         office = OfficeCards.done(office, 2, Self.now).office
-        office = OfficeCards.place(office, 3, .backlog, Self.now, actor: .owner).office
+        office = OfficeCards.move(office, 3, .tomorrow, Self.now).office
 
         #expect(OfficeDayPlan.propose([DayPlanOffice("home", office, here: true)], Self.monday).picks.isEmpty)
 
         var full = Self.office("AIKO", 2).with { $0.dailyNorm = 1 }
-        full = OfficeDay.setFocus(full, 1, .today, actor: .owner).office
+        full = OfficeCards.move(full, 1, .today, Self.now).office
         let plan = OfficeDayPlan.propose([DayPlanOffice("home", full, here: true)], Self.monday)
         #expect(plan.free == 0)
         #expect(plan.picks.isEmpty)
@@ -107,12 +107,12 @@ struct OfficeToolRulesTests {
         #expect(OfficeSessions.nextCard(office, 1, "s", skip: 1)?.number == 2)
     }
 
-    /// A deck with this many cards in To do, each with a closed checklist.
+    /// A deck with this many cards in Later, each with a closed checklist.
     static func office(_ deck: String, _ cards: Int) -> OfficeData {
         var office = OfficeData()
         office.decks = [OfficeDeck(code: deck, name: deck)]
         for index in stride(from: 1, through: cards, by: 1) {
-            office = OfficeCards.add(office, deck, "Card \(index)", now, .owner, description: "- [x] Item", status: .todo).office
+            office = OfficeCards.add(office, deck, "Card \(index)", now, .owner, description: "- [x] Item").office
         }
 
         return office

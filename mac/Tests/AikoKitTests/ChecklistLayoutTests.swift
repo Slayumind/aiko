@@ -4,10 +4,10 @@ import Testing
 
 struct ChecklistLayoutTests {
     @Test
-    func theNineItemsAreReadInTheOneOrderOfTheSteps() {
+    func theTenItemsAreReadInTheOneOrderOfTheSteps() {
         #expect(ChecklistLayout.order == [
             .install, .firstAccount, .secondEnvironment, .access,
-            .commands, .projectFolders, .meetAiko, .privacy, .place,
+            .commands, .projectFolders, .meetAiko, .office, .privacy, .place,
         ])
         #expect(Set(ChecklistLayout.order) == Set(ChecklistItem.allCases))
     }

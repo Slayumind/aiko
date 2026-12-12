@@ -319,10 +319,11 @@ public class OfficeServerTests
         Assert.True(IsError(Call("office_move", """{"refs":["1"],"when":"done","changed":"   "}""", ticked.Book.Office)));
 
         var duty = Call("office_add", """{"deck":"AIKO","title":"Read the inbox","when":"today","repeat":"daily"}""", ticked.Book.Office);
-        var both = Call("office_move", """{"refs":["AIKO-1","AIKO-3"],"when":"done","changed":"One line"}""", duty.Book.Office);
+        var both = Call("office_move", """{"refs":["AIKO-1","AIKO-4"],"when":"done","changed":"One line"}""", duty.Book.Office);
         Assert.False(IsError(both));
         Assert.Equal("One line", both.Book.Office.FindCard(1)!.Changed);
-        Assert.Null(both.Book.Office.FindCard(3)!.Changed);
+        Assert.True(both.Book.Office.FindCard(4)!.Done);
+        Assert.Null(both.Book.Office.FindCard(4)!.Changed);
     }
 
     [Fact]

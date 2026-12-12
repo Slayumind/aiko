@@ -3,7 +3,7 @@ import Testing
 
 @testable import AikoKit
 
-/// The working agreement: a hook of the persona plugin at the start of a session, with the text
+/// The working agreement: a hook of the rules plugin at the start of a session, with the text
 /// as a resource of AikoKit. The twin of WorkingAgreementTests.cs.
 struct WorkingAgreementTests {
     static let bridge = #"C:\Users\Саша Иванов\AppData\Local\Slayumind.Aiko\current\Aiko.Bridge.exe"#
@@ -13,8 +13,8 @@ struct WorkingAgreementTests {
     }
 
     @Test
-    func thePersonaPluginGivesTheAgreementAtTheStartOfASession() throws {
-        let file = try #require(PersonaPlugin.files(.normal, Self.bridge).first { $0.path == "hooks/hooks.json" })
+    func theRulesPluginGivesTheAgreementAtTheStartOfASession() throws {
+        let file = try #require(RulesPlugin.files(Self.bridge).first { $0.path == "hooks/hooks.json" })
         let start = JsonNode.parse(file.content)?["hooks"]?["SessionStart"]?.arrayValue?.first?["hooks"]?.arrayValue ?? []
         let agreement = start.filter { args($0) == [WorkingAgreement.argument] }
 

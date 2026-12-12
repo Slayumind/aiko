@@ -40,7 +40,7 @@ struct DesignSystemTests {
     func coloursAreWrittenOnlyAmongTheTokens() {
         let found = Self.filesMatching(
             #"Rgba\(\s*0x|Color\(\s*\.sRGB|Color\(\s*red:|NSColor\(\s*(srgbRed|calibratedRed|red|white):|Color\.white|NSColor\.white|Theme\.\w+\.opacity\(\s*0\."#,
-            allowed: ["Theme.swift", "Terminal/ShellBlocksView.swift", "BadgePaint.swift", "FacePaint.swift", "Terminal/EditorCheck.swift"])
+            allowed: ["Theme.swift", "Series/Oklab.swift", "Terminal/ShellBlocksView.swift", "BadgePaint.swift", "FacePaint.swift", "Terminal/EditorCheck.swift"])
         #expect(found.isEmpty, "colours outside the tokens: \(found)")
     }
 
@@ -66,15 +66,14 @@ struct DesignSystemTests {
         #expect(found.isEmpty, "system symbols: \(found)")
     }
 
-    /// An icon of the set in the title bar is 12, as the hand-made marks beside it (D-512). The
-    /// gear is drawn like an icon of the set from its own path, and is 12 too. A name may come from a
-    /// variable, as the icon of a section.
+    /// The search and the gear of the title bar are icons of the set at 16, as on Windows; the gear
+    /// is drawn from its own path.
     @Test
-    func iconsOfTheSetInTheTitleBarAreSmall() throws {
+    func iconsOfTheSetInTheTitleBarAreMedium() throws {
         let bar = try #require(Self.sources["Terminal/TitleBarView.swift"])
         let sizes = bar.matches(of: /Glyph\((?:"[\w-]+"|[\w.]+|path:[^)]*?"[\w-]+"),\s*\.(\w+)/).map { String($0.output.1) }
         #expect(sizes.count >= 2)
-        #expect(sizes.allSatisfy { $0 == "small" }, "icons in the title bar: \(sizes)")
+        #expect(sizes.allSatisfy { $0 == "medium" }, "icons in the title bar: \(sizes)")
     }
 
     /// Every line of a mark, a frame or an icon is the token Theme.iconLine, 1 point (D-506). A
@@ -116,15 +115,16 @@ struct DesignSystemTests {
         #expect(found.isEmpty, "icons of the set drawn outside Glyph: \(found)")
     }
 
-    /// The columns of the Office come from OfficeParts (D-518), as on Windows: the screens with
-    /// columns draw their heads with OfficeColumnHead, a line between columns is the line of a
-    /// table and never the hover token, and no page of the Office types the old edges again.
+    /// The board of the Plan and the board of a deck are one stage (BoardStage, D-595): it keeps the
+    /// least width of a column, the heads over their hairline and the drag. A screen gives it the
+    /// heads and the rows and lays no columns itself. A line between columns is never the hover token,
+    /// and no page types the old edges again.
     @Test
     func officeColumnsComeFromOnePlace() {
-        for screen in ["Office/OfficeDeckRows.swift", "Office/OfficeTodayView.swift", "Office/OfficeRoadmapView.swift"] {
+        for screen in ["Office/PlanScreen.swift", "Office/DeckScreen.swift"] {
             let text = Self.sources[screen] ?? ""
-            #expect(text.contains("OfficeColumnHead("), "\(screen) draws its column heads on its own")
-            #expect(!text.contains("Theme.textBody, weight: .medium"), "\(screen) draws a column name on its own")
+            #expect(text.contains("BoardStage("), "\(screen) lays its columns on its own")
+            #expect(!text.contains("ColumnDragLayer("), "\(screen) draws a drag on its own")
         }
         let hover = Self.filesMatching(#"Theme\.hoverLayer\)\.frame\((width|height):\s*1\)"#)
         #expect(hover.isEmpty, "a line in the hover token: \(hover)")

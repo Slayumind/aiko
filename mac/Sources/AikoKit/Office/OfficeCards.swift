@@ -58,8 +58,8 @@ public enum OfficeCards {
         return OfficeResult(office.with { $0.decks = office.decks.map { $0 == deck ? changed : $0 } })
     }
 
-    /// A new card goes to the end of its column. A card for a release joins it only when the owner
-    /// asked: the make-up of a release is his (D-469).
+    /// A new card goes to the end of its horizon, Later when none is said (D-588). A card for a
+    /// release joins it only when the owner asked: the make-up of a release is his (D-469).
     public static func add(
         _ office: OfficeData,
         _ deck: String?,
@@ -68,7 +68,7 @@ public enum OfficeCards {
         _ actor: OfficeActor,
         description: String = "",
         type: CardType = .task,
-        status: CardStatus = .backlog,
+        when: Horizon = .later,
         release: Int? = nil
     ) -> OfficeResult {
         if title.isBlankText {
@@ -87,10 +87,10 @@ public enum OfficeCards {
         var card = OfficeCard(number: office.firstFreeCard, deck: code, title: title.trimmedText, created: now)
         card.description = description.trimmedText
         card.type = type
-        card.status = status
+        card.when = when
         card.release = release
-        card.position = endOf(office, code, status)
-        card.doneAt = status == .done ? now : nil
+        card.order = OfficeDay.end(office, when)
+        card.doneAt = when == .done ? now : nil
 
         return OfficeResult(
             office.with {
@@ -147,62 +147,58 @@ public enum OfficeCards {
             }
         }
 
+        // A wave belongs to its release: a card that leaves the release leaves the wave (D-592).
         return replace(office, card.with {
+            $0.wave = release == card.release ? card.wave : nil
             $0.release = release
             $0.criterion = release == nil ? nil : criterion
         })
     }
 
-    /// Changes the status and the place in the column. Before is the card it lands above; nil is
-    /// the end of the column. Done needs a closed checklist (D-480). Backlog takes a card out of
-    /// focus, so a must card goes there only by the owner's hand (D-484), and every caller says who acts.
-    public static func place(
-        _ office: OfficeData, _ number: Int, _ status: CardStatus, _ now: OfficeMoment, before: Int? = nil,
-        actor: OfficeActor
+    /// Moves a card to a horizon (D-588), above the card before in it or at its end; a card that
+    /// stays in its horizon with no before keeps its place. Done needs a closed checklist (D-480)
+    /// and keeps the order, so a card done today keeps its place in Today until the day is over. A
+    /// card that leaves Done is open again and loses its line of what changed. Now is the time of
+    /// «done»; changed is that line, kept only when the card becomes done.
+    public static func move(
+        _ office: OfficeData, _ number: Int, _ when: Horizon, _ now: OfficeMoment, before: Int? = nil, changed: String? = nil
     ) -> OfficeResult {
         guard let card = office.findCard(number) else {
             return .refused(office, .notFound)
         }
 
-        if status == .backlog && OfficeDay.keepsMust(card, actor) {
-            return .refused(office, .ownerOnly)
-        }
-
         let open = Checklist.open(card.description)
-        if status == .done && card.status != .done && open > 0 {
+        if when == .done && !card.done && open > 0 {
             return .refused(office, .openChecklist, count: open)
         }
 
-        let position: Double
-        if let before, let next = office.findCard(before), next.deck == card.deck, next.status == status {
-            position = between(office, card, next)
+        let order: Double
+        if let before, let next = office.findCard(before), next.number != number, next.when == when {
+            order = between(office, card, next)
+        } else if (card.when == when && before == nil) || when == .done {
+            order = card.order
         } else {
-            position = card.status == status && before == nil ? card.position : endOf(office, card.deck, status)
+            order = OfficeDay.end(office, when)
         }
 
-        var changed = card.with {
-            $0.status = status
-            $0.position = position
-        }
-        if status == .done && card.status != .done {
-            changed.doneAt = now
-            changed.repeatsOn = OfficeDay.nextRepeat(card.repeats, now.day)
-        } else if status != .done {
-            changed.doneAt = nil
-        }
-
-        // A card out of the columns of work leaves focus, except a done one: it stays with its tick
-        // until the day is over (D-484).
-        if status == .backlog {
-            changed.focus = nil
+        var moved = card
+        moved.when = when
+        moved.order = order
+        if when == .done && !card.done {
+            moved.doneAt = now
+            moved.changed = OfficeText.line(changed)
+            moved.repeatsOn = OfficeDay.nextRepeat(card.repeats, now.day)
+        } else if when != .done {
+            moved.doneAt = nil
+            moved.changed = nil
         }
 
-        return replace(office, changed)
+        return replace(office, moved)
     }
 
-    /// Done takes no card out of focus, so it is the same change whoever makes it.
+    /// Marks a card done: the same change whoever makes it.
     public static func done(_ office: OfficeData, _ number: Int, _ now: OfficeMoment) -> OfficeResult {
-        place(office, number, .done, now, actor: .agent)
+        move(office, number, .done, now)
     }
 
     public static func comment(
@@ -269,7 +265,7 @@ public enum OfficeCards {
 
     /// The open blockers of a card.
     public static func blockersOf(_ office: OfficeData, _ number: Int) -> [OfficeCard] {
-        office.cards.filter { $0.blocks.contains(number) && $0.status != .done }
+        office.cards.filter { $0.blocks.contains(number) && !$0.done }
     }
 
     /// Deleting a card is the owner's word (D-469). It also leaves the lists of the blockers.
@@ -281,13 +277,6 @@ public enum OfficeCards {
         return office.findCard(number) == nil
             ? .refused(office, .notFound)
             : OfficeResult(without(office, number), number: number)
-    }
-
-    /// The cards of one column in their order.
-    public static func column(_ office: OfficeData, _ deck: String?, _ status: CardStatus) -> [OfficeCard] {
-        office.cards
-            .filter { $0.deck == deck && $0.status == status }
-            .stableSorted { ($0.position, $0.number) < ($1.position, $1.number) }
     }
 
     static func without(_ office: OfficeData, _ number: Int) -> OfficeData {
@@ -303,10 +292,6 @@ public enum OfficeCards {
         OfficeResult(
             office.with { $0.cards = office.cards.map { $0.number == card.number ? card : $0 } },
             number: card.number)
-    }
-
-    static func endOf(_ office: OfficeData, _ deck: String?, _ status: CardStatus) -> Double {
-        (office.cards.filter { $0.deck == deck && $0.status == status }.map(\.position).max() ?? 0) + 1
     }
 
     private static func releaseProblem(_ office: OfficeData, _ number: Int, _ actor: OfficeActor) -> OfficeRefusal? {
@@ -329,12 +314,14 @@ public enum OfficeCards {
         return replace(office, card.with { $0.description = change(card.description) })
     }
 
+    /// The order between the card next and the card just above it in its horizon, in the whole
+    /// environment: a deck shows its own cards in the same order.
     private static func between(_ office: OfficeData, _ moving: OfficeCard, _ next: OfficeCard) -> Double {
-        let above = column(office, next.deck, next.status)
-            .filter { $0.number != moving.number && $0.position < next.position }
-            .map(\.position)
-            .max() ?? next.position - 2
-        return (above + next.position) / 2
+        let above = office.cards
+            .filter { $0.when == next.when && $0.number != moving.number && ($0.order, $0.number) < (next.order, next.number) }
+            .map(\.order)
+            .max() ?? next.order - 2
+        return above == next.order ? next.order - 0.5 : (above + next.order) / 2
     }
 
     /// Whether the cards that start blocks lead to target through the blocks between them.

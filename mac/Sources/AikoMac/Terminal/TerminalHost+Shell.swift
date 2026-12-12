@@ -12,8 +12,7 @@ final class ShellPane {
     let find: ShellFindBar
     let shellName: String
 
-    /// The bytes of a character cut in two between two pieces of output.
-    private var leftover: [UInt8] = []
+    private var characters = WholeCharacters()
 
     init(shellName: String, folder: String) {
         self.shellName = shellName
@@ -26,11 +25,7 @@ final class ShellPane {
     /// most once each refreshEvery: a command that prints fast once kept the main thread busy
     /// with them, and the keys waited.
     func feed(_ bytes: ArraySlice<UInt8>) {
-        var all = leftover.isEmpty ? Array(bytes) : leftover + bytes
-        let whole = Self.wholeCharacters(all)
-        leftover = Array(all[whole...])
-        all.removeSubrange(whole...)
-        screen.feed(String(decoding: all, as: UTF8.self), now: TerminalHost.nowMs)
+        screen.feed(characters.take(bytes), now: TerminalHost.nowMs)
         scheduleRefresh()
     }
 
@@ -66,24 +61,6 @@ final class ShellPane {
         guard stale else { return }
         stale = false
         blocks.refresh()
-    }
-
-    /// Where the bytes stop being whole UTF-8 characters: a lead byte near the end whose
-    /// continuation has not come yet.
-    private static func wholeCharacters(_ bytes: [UInt8]) -> Int {
-        var at = bytes.count
-        var back = 0
-        while at > 0 && back < 4 {
-            let byte = bytes[at - 1]
-            if byte & 0xC0 == 0x80 {
-                at -= 1
-                back += 1
-                continue
-            }
-            let length = byte >= 0xF0 ? 4 : byte >= 0xE0 ? 3 : byte >= 0xC0 ? 2 : 1
-            return length > back + 1 ? at - 1 : bytes.count
-        }
-        return bytes.count
     }
 }
 
