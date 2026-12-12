@@ -54,7 +54,9 @@ the Mac gets them in a later version.
   click on a pair does the same as the key. Deleting a card, closing a session and stopping all
   sessions ask with a red strip: hold Space for half a second, or press Esc to keep it.
 - The first run speaks the language of the window: steps with `[x]` and `[ ]`, answers as keys,
-  ↑↓ between steps. After Done the window opens on the Plan of the Office.
+  ↑↓ between steps. Enter always leads on, each step says if it can be skipped, and you can pick the
+  language of the window before the first one. The last page has one clear action, and after it the
+  window opens on the Plan of the Office.
 - Every motion in the window takes one of three times, and the window draws nothing while nothing
   changes.
 - The skills ask in rounds of three or four questions, with the recommended answer first. Before

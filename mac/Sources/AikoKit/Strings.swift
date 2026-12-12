@@ -175,7 +175,7 @@ public enum Strings {
         "InstallLeadSessions": ("Claude Code is not on this computer yet. The sessions in Aiko are Claude Code, so it comes first.", "Claude Code на этом компьютере пока нет. Сессии в Aiko — это он, поэтому начнём с него."),
         "InstallRun": ("Install Claude Code", "Установить Claude Code"),
         "InstallCopy": ("Copy the command", "Скопировать команду"),
-        "InstallHowButton": ("The button opens PowerShell with the command {0}. Aiko notices when the install is over.", "Кнопка откроет PowerShell с командой {0}. Aiko заметит, когда установка закончится."),
+        "InstallHowButton": ("{key:open} opens PowerShell with the command {0}. Aiko notices when the install is over.", "{key:open} откроет PowerShell с командой {0}. Aiko заметит, когда установка закончится."),
         "InstallHowButtonMac": ("The button opens Terminal with the command {0}. Aiko notices when the install is over.", "Кнопка откроет Терминал с командой {0}. Aiko заметит, когда установка закончится."),
         "InstallFailedLead": ("Didn't work? ", "Не вышло — "),
         "InstallFailedLink": ("the Claude Code install page", "страница установки Claude Code"),
@@ -450,7 +450,7 @@ public enum Strings {
         "TerminalEventAsksQuestion": ("waits for your answer", "ждёт ответа"),
         "TerminalEventFailed": ("the turn failed", "ход прервался с ошибкой"),
         "TerminalEventOutOfLimit": ("stopped on the limit", "упёрлась в лимит"),
-        "TerminalTitle": ("Terminal", "Терминал"),
+        "TerminalTitle": ("Aiko", "Aiko"),
         "TerminalCreateSession": ("Start the agent", "Запустить агента"),
         "TerminalStoppedLine": ("Claude Code stopped. The conversation is saved: press Enter to continue.", "Claude Code остановился. Разговор сохранён: нажми Enter, чтобы продолжить."),
         "TerminalResume": ("continue", "продолжить"),
@@ -529,7 +529,7 @@ public enum Strings {
         "VoiceNoMicLink": ("System Settings", "Системные настройки"),
         "DockBadgesOffMac": ("macOS does not let Aiko put the number on its Dock icon.", "macOS не даёт Aiko ставить число на значок в Dock."),
         "DockBadgesSettingsMac": ("Notification settings", "Настройки уведомлений"),
-        "ClaudeDidNotOpen": ("Claude Code did not open. Press the button again; the log has the details.", "Claude Code не открылся. Нажми кнопку ещё раз — подробности в журнале."),
+        "ClaudeDidNotOpen": ("Claude Code did not open. Try again; the log has the details.", "Claude Code не открылся. Попробуй ещё раз — подробности в журнале."),
         "FolderNotMade": ("Aiko could not create the folder {0}. The log has the details.", "Aiko не смогла создать папку {0}. Подробности в журнале."),
         "VoiceTurnedOff": ("Voice input is off.", "Голосовой ввод выключен."),
         "VoiceNeedsModel": ("Voice input needs a speech model, 465MB.", "Для голосового ввода нужна модель распознавания, 465МБ."),
@@ -922,6 +922,16 @@ public enum Strings {
         "KeysUnfold": ("expand", "развернуть"),
         "KeysNew": ("new", "новая"),
         "KeysNewDeck": ("new deck", "новая колода"),
+        "KeysNext": ("next", "дальше"),
+        "KeysLanguage": ("language", "язык"),
+        "InstallPage": ("install page", "страница установки"),
+        "ChecklistOpenOffice": ("open the Office", "открыть Офис"),
+        "ChecklistStart": ("start working", "начать работу"),
+        "ChecklistStepNeeded": ("step {0} of {1} · needed to go on", "шаг {0} из {1} · без него дальше нельзя"),
+        "ChecklistStepOptional": ("step {0} of {1} · can be skipped", "шаг {0} из {1} · можно пропустить"),
+        "ChecklistFirst": ("First, Aiko", "Сначала Aiko"),
+        "ChecklistAllSet": ("All set", "Всё готово"),
+        "ChecklistWindowLanguage": ("window language", "язык окна"),
         "KeysChecklistStep": ("step", "шаг"),
         "KeysStep": ("move", "сдвинуть"),
         "KeysSave": ("save", "сохранить"),
@@ -1483,8 +1493,8 @@ public enum Strings {
     /// Copy the command
     public static var installCopy: String { Strings.get("InstallCopy") }
 
-    /// The button opens PowerShell with the command {0}. Aiko notices when the install is over.
-    public static var installHowButton: String { Strings.get("InstallHowButton") }
+    /// {key:open} opens PowerShell with the command {0}. Aiko notices when the install is over.
+    public static var installHowButton: String { InputMap.fill(Strings.get("InstallHowButton")) }
 
     /// The button opens Terminal with the command {0}. Aiko notices when the install is over.
     public static var installHowButtonMac: String { Strings.get("InstallHowButtonMac") }
@@ -2308,7 +2318,7 @@ public enum Strings {
     /// stopped on the limit
     public static var terminalEventOutOfLimit: String { Strings.get("TerminalEventOutOfLimit") }
 
-    /// Terminal
+    /// Aiko
     public static var terminalTitle: String { Strings.get("TerminalTitle") }
 
     /// Start the agent
@@ -2545,7 +2555,7 @@ public enum Strings {
     /// Notification settings
     public static var dockBadgesSettingsMac: String { Strings.get("DockBadgesSettingsMac") }
 
-    /// Claude Code did not open. Press the button again; the log has the details.
+    /// Claude Code did not open. Try again; the log has the details.
     public static var claudeDidNotOpen: String { Strings.get("ClaudeDidNotOpen") }
 
     /// Aiko could not create the folder {0}. The log has the details.
@@ -3723,6 +3733,36 @@ public enum Strings {
 
     /// new deck
     public static var keysNewDeck: String { Strings.get("KeysNewDeck") }
+
+    /// next
+    public static var keysNext: String { Strings.get("KeysNext") }
+
+    /// language
+    public static var keysLanguage: String { Strings.get("KeysLanguage") }
+
+    /// install page
+    public static var installPage: String { Strings.get("InstallPage") }
+
+    /// open the Office
+    public static var checklistOpenOffice: String { Strings.get("ChecklistOpenOffice") }
+
+    /// start working
+    public static var checklistStart: String { Strings.get("ChecklistStart") }
+
+    /// step {0} of {1} · needed to go on
+    public static var checklistStepNeeded: String { Strings.get("ChecklistStepNeeded") }
+
+    /// step {0} of {1} · can be skipped
+    public static var checklistStepOptional: String { Strings.get("ChecklistStepOptional") }
+
+    /// First, Aiko
+    public static var checklistFirst: String { Strings.get("ChecklistFirst") }
+
+    /// All set
+    public static var checklistAllSet: String { Strings.get("ChecklistAllSet") }
+
+    /// window language
+    public static var checklistWindowLanguage: String { Strings.get("ChecklistWindowLanguage") }
 
     /// step
     public static var keysChecklistStep: String { Strings.get("KeysChecklistStep") }

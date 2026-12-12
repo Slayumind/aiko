@@ -21,6 +21,9 @@ sealed class ChecklistRow : UserControl
     private readonly ScaleTransform _markScale = new(1, 1);
     private readonly TextBlock _title = new();
     private readonly TextBlock _status = new();
+
+    /// The first run: which step this is and whether it can be skipped (D-616), under its name.
+    private readonly TextBlock _note = Widgets.Text("", "TextSmall", "QuietText", FontWeights.Normal);
     private readonly RotateTransform _chevronTurn = new();
     private PixelMark? _chevron;
 
@@ -41,8 +44,10 @@ sealed class ChecklistRow : UserControl
         _mark.Visibility = Visibility.Collapsed;
         _status.Visibility = Visibility.Collapsed;
         _title.Margin = new Thickness(0);
-        _title.FontSize = Tokens.Get<double>("TextBody");
+        _title.FontSize = Tokens.Get<double>("TextTitle");
         _title.FontWeight = FontWeights.Medium;
+        _note.Text = Aiko.Core.Series.ChecklistKeys.StepNote(Item);
+        _note.Visibility = Visibility.Visible;
         _body.Margin = new Thickness(0, 10, 0, 2);
         Hover.Fade(_hover, on: false);
     }
@@ -164,6 +169,9 @@ sealed class ChecklistRow : UserControl
 
         var stack = new StackPanel();
         stack.Children.Add(header);
+        _note.Visibility = Visibility.Collapsed;
+        _note.Margin = new Thickness(0, 4, 0, 0);
+        stack.Children.Add(_note);
         stack.Children.Add(_reveal);
 
         var layers = new Grid();

@@ -114,6 +114,9 @@ public enum InputAction
     ResetId,
     OpenPrivacy,
 
+    /// The other language of the words, on the first run (D-616).
+    Language,
+
     /// The question of the guard before a command that cannot be undone (D-594): let it run once,
     /// let its kind run for the rest of the session (D-598), or refuse. Only the keys line of that
     /// question offers them.
@@ -185,6 +188,7 @@ public static partial class InputMap
         InputAction.OpenFile => "O",
         InputAction.ResetId => "I",
         InputAction.OpenPrivacy => "P",
+        InputAction.Language => "G",
         InputAction.AllowOnce => "Y",
         InputAction.AllowSession => Mod + "+Y",
         InputAction.Refuse => "N",

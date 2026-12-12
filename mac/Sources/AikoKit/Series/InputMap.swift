@@ -57,6 +57,9 @@ public enum InputAction: String, CaseIterable, Sendable {
     case openFile
     case resetId
     case openPrivacy
+
+    /// The other language of the words, on the first run (D-616).
+    case language
     case allowOnce
     case refuse
 }
@@ -120,6 +123,7 @@ public enum InputMap {
         case .openFile: "O"
         case .resetId: "I"
         case .openPrivacy: "P"
+        case .language: "G"
         case .allowOnce: "Y"
         case .refuse: "N"
         }

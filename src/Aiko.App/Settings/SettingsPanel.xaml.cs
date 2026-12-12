@@ -41,9 +41,16 @@ public partial class SettingsPanel : UserControl
     /// first environment, or the checklist when nothing is set up yet. In the window the panel stands
     /// on the place of the list and the terminal (D-374) instead of in a window of its own.
     public SettingsPanel(string? page, bool firstRun = false)
+        : this(page, firstRun, null)
+    {
+    }
+
+    /// answers: the first run goes on in another language with what was answered so far (D-616).
+    internal SettingsPanel(string? page, bool firstRun, ChecklistAnswers? answers)
     {
         InitializeComponent();
 
+        _answers = answers;
         _firstRun = firstRun;
         FitInWindow();
         AddKeysLine();
@@ -57,6 +64,11 @@ public partial class SettingsPanel : UserControl
         ShowPage(_page, animate: false);
         BuildNav();
     }
+
+    private readonly ChecklistAnswers? _answers;
+
+    /// The first run goes on in another language: the window makes the panel again with the answers.
+    internal event Action<ChecklistAnswers>? LanguagePicked;
 
     public event Action? QuitRequested;
 
@@ -170,7 +182,7 @@ public partial class SettingsPanel : UserControl
 
     // ---- the keys ----
 
-    /// The keys line under the menu and the page. The first run has its own steps and no line.
+    /// The keys line under the menu and the page.
     private void AddKeysLine()
     {
         Grid.SetRow(_keysLine, 1);
@@ -181,7 +193,17 @@ public partial class SettingsPanel : UserControl
     /// A key went down in the window: the page takes its own keys, and Enter and Esc while it asks.
     /// On the first run ↑↓ step through the checklist.
     public bool KeyDownInWindow(System.Windows.Input.KeyEventArgs e) =>
-        _pageKeys?.KeyDown(e) == true || (_firstRun && PageHost.Content is ChecklistPage checklist && checklist.StepKey(e));
+        _firstRun && PageHost.Content is ChecklistPage checklist
+            ? checklist.StepKey(e) || (!e.IsRepeat && TakesKey(e) && _keysLine.Press(e))
+            : _pageKeys?.KeyDown(e) == true;
+
+    /// A field somebody types in keeps its letters; Enter there is the answer of the step, as the name
+    /// of a new environment is. A key on the other controls stays with them.
+    private static bool TakesKey(System.Windows.Input.KeyEventArgs e) => System.Windows.Input.Keyboard.FocusedElement switch
+    {
+        TextBox or PasswordBox => InputKeys.IsKey(e.Key, InputAction.Open),
+        _ => true,
+    };
 
     public bool KeyUpInWindow(System.Windows.Input.KeyEventArgs e) => _pageKeys?.KeyUp(e) == true;
 
@@ -206,10 +228,10 @@ public partial class SettingsPanel : UserControl
     /// «Esc close settings»; while a question is open, the held answer in red and «Esc cancel».
     private void ShowKeys()
     {
-        // The first run has no settings to close: its line steps through the checklist.
+        // The first run has no settings to close: its line has the answers of the open step (D-616).
         if (_firstRun && PageHost.Content is ChecklistPage checklist)
         {
-            _keysLine.Show([.. checklist.Line.Select(pair => new KeyAction(pair, () => checklist.StepBy(1)))]);
+            _keysLine.Show(checklist.Line);
             return;
         }
 
@@ -325,6 +347,11 @@ public partial class SettingsPanel : UserControl
                 }
             };
             Nav.Children.Add(item);
+            if (step.Opened)
+            {
+                // The list is drawn anew for each step: in a low window the open one is brought in sight.
+                Dispatcher.BeginInvoke(() => item.BringIntoView(), System.Windows.Threading.DispatcherPriority.Loaded);
+            }
         }
     }
 
@@ -503,14 +530,16 @@ public partial class SettingsPanel : UserControl
 
     private ChecklistPage NewChecklist(ChecklistItem? item)
     {
-        var checklist = new ChecklistPage(item, steps: _firstRun);
+        var checklist = new ChecklistPage(item, steps: _firstRun, _answers);
         if (_firstRun)
         {
             checklist.StepsChanged += () =>
             {
                 BuildNav();
                 ShowKeys();
+                PageScroll.ScrollToTop();
             };
+            checklist.LanguagePicked += answers => LanguagePicked?.Invoke(answers);
         }
 
         checklist.Finished += note =>

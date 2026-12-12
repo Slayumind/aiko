@@ -123,6 +123,11 @@ static class OfficeKeysCheck
             {
                 Directory.Delete(copy, recursive: true);
             }
+            if (_held.Count > 0)
+            {
+                report.Add("  keys held by the person during the check: " + string.Join(", ", _held));
+            }
+
             File.WriteAllLines(reportPath, report);
             application.Shutdown();
         };
@@ -367,9 +372,18 @@ static class OfficeKeysCheck
         element.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonUpEvent });
     }
 
+    private static readonly List<string> _held = [];
+
     /// The key to the element that has the keyboard, the preview first, as a real press goes.
+    /// A modifier the person at the computer holds now would turn Esc into another key: the press
+    /// counts it, and the report says it.
     private static void Press(Key key, UIElement? nowhere = null)
     {
+        if (Keyboard.Modifiers != ModifierKeys.None)
+        {
+            _held.Add($"{key} with {Keyboard.Modifiers}");
+        }
+
         if ((Keyboard.FocusedElement as UIElement ?? nowhere) is not UIElement target || PresentationSource.FromVisual(target) is not { } source)
         {
             return;

@@ -31,7 +31,10 @@
       <TextBlock x:Name="IconsCredit" DockPanel.Dock="Bottom" Style="{StaticResource RowNote}" Margin="18,2,18,0"
                  Cursor="Hand" MouseLeftButtonUp="OnIconsCredit" />
       <TextBlock x:Name="VersionLine" DockPanel.Dock="Bottom" Style="{StaticResource RowNote}" Margin="18,8,18,0" />
-      <StackPanel x:Name="Nav" />
+      <!-- On a small screen the steps of the first run are taller than the window. -->
+      <ScrollViewer Style="{StaticResource QuietScroll}" Focusable="False">
+        <StackPanel x:Name="Nav" />
+      </ScrollViewer>
     </DockPanel>
     <local:Rule x:Name="NavLine" Orientation="Vertical" HorizontalAlignment="Right" />
 

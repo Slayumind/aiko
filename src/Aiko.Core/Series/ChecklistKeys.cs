@@ -3,9 +3,9 @@ using System.Globalization;
 namespace Aiko.Core.Series;
 
 /// The checklist of the first run in the language of the series (AIKO-664): a sign for each item
-/// and the pairs «key action» in place of buttons. An answer stands at the right of its block, as in
-/// the settings (D-558); the keys line under the window steps through the items and, once every item
-/// has an answer, finishes.
+/// and the pairs «key action» in place of buttons. On the first run the answers of the open step
+/// stand in the keys line, the main one first and always Enter (D-616); in the settings an answer
+/// stands at the right of its block (D-558).
 public static class ChecklistKeys
 {
     /// The sign of an item in the list of steps: done «[x]», open «[ ]», answered «not now» «[-]».
@@ -18,12 +18,36 @@ public static class ChecklistKeys
         _ => null,
     };
 
-    /// The keys line of the first run: «↑↓ шаг», and «Enter готово» in green on the page that has
-    /// every answer.
-    public static IReadOnlyList<KeyPair> Line(bool canFinish) =>
-        canFinish
-            ? [InputMap.Pair(InputAction.Pick, Strings.KeysChecklistStep), InputMap.Pair(InputAction.Open, Verb(Strings.Finish), KeyTone.Ready)]
-            : [InputMap.Pair(InputAction.Pick, Strings.KeysChecklistStep)];
+    /// The keys line of a step: its answers, the main one first and bright, then ↑↓ and the language.
+    /// A step with nothing to answer, or with an answer already in place, goes on with «Enter дальше»:
+    /// there is always one key that leads on.
+    public static IReadOnlyList<KeyPair> Line(IReadOnlyList<KeyPair> answers)
+    {
+        var enter = InputMap.Key(InputAction.Open);
+        var main = answers.FirstOrDefault(answer => answer.Key == enter) ?? Next;
+        return
+        [
+            main.Tone == KeyTone.Closed ? main : main with { Tone = KeyTone.Ready },
+            .. answers.Where(answer => answer.Key != enter),
+            InputMap.Pair(InputAction.Pick, Strings.KeysChecklistStep),
+            InputMap.Pair(InputAction.Language, Strings.KeysLanguage),
+        ];
+    }
+
+    /// «Enter дальше».
+    public static KeyPair Next => InputMap.Pair(InputAction.Open, Strings.KeysNext);
+
+    /// The one action of the last page: the Office when it is on, the work when it is not.
+    public static KeyPair Start(bool office) =>
+        InputMap.Pair(InputAction.Open, office ? Strings.ChecklistOpenOffice : Strings.ChecklistStart, KeyTone.Ready);
+
+    /// What stands quiet beside the name of a step: «шаг 8 из 10 · можно пропустить». The first two
+    /// have no way around them.
+    public static string StepNote(ChecklistItem item) => string.Format(
+        CultureInfo.InvariantCulture,
+        item is ChecklistItem.Install or ChecklistItem.FirstAccount ? Strings.ChecklistStepNeeded : Strings.ChecklistStepOptional,
+        (int)item + 1,
+        WizardChecklist.Order.Count);
 
     /// The main answer of an item: Enter.
     public static KeyPair Answer(string words) => InputMap.Pair(InputAction.Open, Verb(words));
@@ -33,14 +57,8 @@ public static class ChecklistKeys
 
     public static KeyPair CopyCommand => InputMap.Pair(InputAction.Copy, Verb(Strings.InstallCopy));
 
-    /// Signing in, here and on the page of an environment: L.
-    public static KeyPair SignIn(string words) => InputMap.Pair(InputAction.SignIn, Verb(words));
-
-    /// The line of the limits, as on the General page: L.
-    public static KeyPair AddAccess => InputMap.Pair(InputAction.Access, Verb(Strings.AccessAdd));
-
-    /// The launch commands, as on the page of an environment: T.
-    public static KeyPair AddCommands => InputMap.Pair(InputAction.SetUpCommands, Verb(Strings.PathAdd));
+    /// The official page on installing, for when the command did not work: O.
+    public static KeyPair InstallPage => InputMap.Pair(InputAction.OpenFile, Strings.InstallPage);
 
     /// A project folder, as on the page of an environment: N.
     public static KeyPair AddFolder => InputMap.Pair(InputAction.New, Verb(Strings.AddProject));

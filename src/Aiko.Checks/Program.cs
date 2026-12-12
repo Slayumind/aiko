@@ -588,18 +588,30 @@ static class Program
             return;
         }
 
+        // The first run by the keyboard (D-616): --try-first-run <report>
+        if (args is ["--try-first-run", var firstRunReport, ..])
+        {
+            Environment.Exit(FirstRunCheck.Run(firstRunReport));
+            return;
+        }
+
         if (args is ["--snapshot-wizard", var wizardPath, ..])
         {
             // The first run as the terminal window shows it, one step at a time, at the item asked
-            // for by name: --snapshot-wizard out.png Commands
-            ChecklistItem? item = args.Length > 2 && Enum.TryParse<ChecklistItem>(args[2], true, out var asked) ? asked : null;
-            var checklist = new SettingsPanel(SettingsPanel.ChecklistPageKey, firstRun: true);
-            if (item is { } open)
+            // for by name, or on its last page with made up answers:
+            // --snapshot-wizard out.png Commands | Done | Start [width] [height]
+            var name = args.Length > 2 ? args[2] : "";
+            ChecklistAnswers? answers = name is "Done" or "Start"
+                ? new ChecklistAnswers { Access = true, Commands = false, FoldersVisited = true, Persona = true, Office = name == "Done", Stats = false, PlaceSeen = true, SecondSkipped = true, Place = 1 }
+                : null;
+            var checklist = new SettingsPanel(SettingsPanel.ChecklistPageKey, firstRun: true, answers);
+            if (answers is null && Enum.TryParse<ChecklistItem>(name, true, out var open))
             {
                 checklist.OpenChecklist(open);
             }
 
-            var window = new TerminalPanel { Width = 1040, Height = 640 };
+            double Size(int at, double standard) => args.Length > at && double.TryParse(args[at], System.Globalization.CultureInfo.InvariantCulture, out var size) ? size : standard;
+            var window = new TerminalPanel { Width = Size(3, 1040), Height = Size(4, 640) };
             window.ShowSettings(checklist);
             Snapshot.Write(window, wizardPath);
             return;

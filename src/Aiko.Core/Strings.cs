@@ -168,7 +168,7 @@ public static class Strings
             ["InstallLeadSessions"] = ("Claude Code is not on this computer yet. The sessions in Aiko are Claude Code, so it comes first.", "Claude Code на этом компьютере пока нет. Сессии в Aiko — это он, поэтому начнём с него."),
             ["InstallRun"] = ("Install Claude Code", "Установить Claude Code"),
             ["InstallCopy"] = ("Copy the command", "Скопировать команду"),
-            ["InstallHowButton"] = ("The button opens PowerShell with the command {0}. Aiko notices when the install is over.", "Кнопка откроет PowerShell с командой {0}. Aiko заметит, когда установка закончится."),
+            ["InstallHowButton"] = ("{key:open} opens PowerShell with the command {0}. Aiko notices when the install is over.", "{key:open} откроет PowerShell с командой {0}. Aiko заметит, когда установка закончится."),
             ["InstallHowButtonMac"] = ("The button opens Terminal with the command {0}. Aiko notices when the install is over.", "Кнопка откроет Терминал с командой {0}. Aiko заметит, когда установка закончится."),
             ["InstallFailedLead"] = ("Didn't work? ", "Не вышло — "),
             ["InstallFailedLink"] = ("the Claude Code install page", "страница установки Claude Code"),
@@ -443,7 +443,7 @@ public static class Strings
             ["TerminalEventAsksQuestion"] = ("waits for your answer", "ждёт ответа"),
             ["TerminalEventFailed"] = ("the turn failed", "ход прервался с ошибкой"),
             ["TerminalEventOutOfLimit"] = ("stopped on the limit", "упёрлась в лимит"),
-            ["TerminalTitle"] = ("Terminal", "Терминал"),
+            ["TerminalTitle"] = ("Aiko", "Aiko"),
             ["TerminalCreateSession"] = ("Start the agent", "Запустить агента"),
             ["TerminalStoppedLine"] = ("Claude Code stopped. The conversation is saved: press Enter to continue.", "Claude Code остановился. Разговор сохранён: нажми Enter, чтобы продолжить."),
             ["TerminalResume"] = ("continue", "продолжить"),
@@ -522,7 +522,7 @@ public static class Strings
             ["VoiceNoMicLink"] = ("Windows Settings", "Параметры Windows"),
             ["DockBadgesOffMac"] = ("macOS does not let Aiko put the number on its Dock icon.", "macOS не даёт Aiko ставить число на значок в Dock."),
             ["DockBadgesSettingsMac"] = ("Notification settings", "Настройки уведомлений"),
-            ["ClaudeDidNotOpen"] = ("Claude Code did not open. Press the button again; the log has the details.", "Claude Code не открылся. Нажми кнопку ещё раз — подробности в журнале."),
+            ["ClaudeDidNotOpen"] = ("Claude Code did not open. Try again; the log has the details.", "Claude Code не открылся. Попробуй ещё раз — подробности в журнале."),
             ["FolderNotMade"] = ("Aiko could not create the folder {0}. The log has the details.", "Aiko не смогла создать папку {0}. Подробности в журнале."),
             ["VoiceTurnedOff"] = ("Voice input is off.", "Голосовой ввод выключен."),
             ["VoiceNeedsModel"] = ("Voice input needs a speech model, 465MB.", "Для голосового ввода нужна модель распознавания, 465МБ."),
@@ -915,6 +915,16 @@ public static class Strings
             ["KeysUnfold"] = ("expand", "развернуть"),
             ["KeysNew"] = ("new", "новая"),
             ["KeysNewDeck"] = ("new deck", "новая колода"),
+            ["KeysNext"] = ("next", "дальше"),
+            ["KeysLanguage"] = ("language", "язык"),
+            ["InstallPage"] = ("install page", "страница установки"),
+            ["ChecklistOpenOffice"] = ("open the Office", "открыть Офис"),
+            ["ChecklistStart"] = ("start working", "начать работу"),
+            ["ChecklistStepNeeded"] = ("step {0} of {1} · needed to go on", "шаг {0} из {1} · без него дальше нельзя"),
+            ["ChecklistStepOptional"] = ("step {0} of {1} · can be skipped", "шаг {0} из {1} · можно пропустить"),
+            ["ChecklistFirst"] = ("First, Aiko", "Сначала Aiko"),
+            ["ChecklistAllSet"] = ("All set", "Всё готово"),
+            ["ChecklistWindowLanguage"] = ("window language", "язык окна"),
             ["KeysChecklistStep"] = ("step", "шаг"),
             ["KeysStep"] = ("move", "сдвинуть"),
             ["KeysSave"] = ("save", "сохранить"),
@@ -1479,8 +1489,8 @@ public static class Strings
     /// Copy the command
     public static string InstallCopy => Get("InstallCopy");
 
-    /// The button opens PowerShell with the command {0}. Aiko notices when the install is over.
-    public static string InstallHowButton => Get("InstallHowButton");
+    /// {key:open} opens PowerShell with the command {0}. Aiko notices when the install is over.
+    public static string InstallHowButton => Series.InputMap.Fill(Get("InstallHowButton"));
 
     /// The button opens Terminal with the command {0}. Aiko notices when the install is over.
     public static string InstallHowButtonMac => Get("InstallHowButtonMac");
@@ -2304,7 +2314,7 @@ public static class Strings
     /// stopped on the limit
     public static string TerminalEventOutOfLimit => Get("TerminalEventOutOfLimit");
 
-    /// Terminal
+    /// Aiko
     public static string TerminalTitle => Get("TerminalTitle");
 
     /// Start the agent
@@ -2541,7 +2551,7 @@ public static class Strings
     /// Notification settings
     public static string DockBadgesSettingsMac => Get("DockBadgesSettingsMac");
 
-    /// Claude Code did not open. Press the button again; the log has the details.
+    /// Claude Code did not open. Try again; the log has the details.
     public static string ClaudeDidNotOpen => Get("ClaudeDidNotOpen");
 
     /// Aiko could not create the folder {0}. The log has the details.
@@ -3719,6 +3729,36 @@ public static class Strings
 
     /// new deck
     public static string KeysNewDeck => Get("KeysNewDeck");
+
+    /// next
+    public static string KeysNext => Get("KeysNext");
+
+    /// language
+    public static string KeysLanguage => Get("KeysLanguage");
+
+    /// install page
+    public static string InstallPage => Get("InstallPage");
+
+    /// open the Office
+    public static string ChecklistOpenOffice => Get("ChecklistOpenOffice");
+
+    /// start working
+    public static string ChecklistStart => Get("ChecklistStart");
+
+    /// step {0} of {1} · needed to go on
+    public static string ChecklistStepNeeded => Get("ChecklistStepNeeded");
+
+    /// step {0} of {1} · can be skipped
+    public static string ChecklistStepOptional => Get("ChecklistStepOptional");
+
+    /// First, Aiko
+    public static string ChecklistFirst => Get("ChecklistFirst");
+
+    /// All set
+    public static string ChecklistAllSet => Get("ChecklistAllSet");
+
+    /// window language
+    public static string ChecklistWindowLanguage => Get("ChecklistWindowLanguage");
 
     /// step
     public static string KeysChecklistStep => Get("KeysChecklistStep");

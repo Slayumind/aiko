@@ -1,3 +1,4 @@
+using System.Windows;
 using Aiko.Core;
 using Aiko.Core.Terminal;
 
@@ -16,9 +17,11 @@ sealed class FirstRunHost
 
     public FirstRunHost()
     {
-        _window = new TerminalWindow(_panel, WindowPlace.Fit(SettingsStore.LoadTerminal().Window, WorkAreas.All()));
+        var screens = WorkAreas.All();
+        _window = new TerminalWindow(_panel, WindowPlace.Inside(WindowPlace.Fit(SettingsStore.LoadTerminal().Window, screens), screens));
+        SystemParameters.StaticPropertyChanged += OnScreenChanged;
         _panel.Show(Empty());
-        _settings = NewSettings(SettingsPanel.ChecklistPageKey);
+        _settings = NewSettings(null);
         _panel.ShowSettings(_settings);
         _window.Closing += (_, _) => _settings.Leave();
 
@@ -26,7 +29,11 @@ sealed class FirstRunHost
         // of the terminal window. Without this the first run answered only to the mouse.
         _window.PreviewKeyDown += (_, e) => e.Handled |= _settings.KeyDownInWindow(e);
         _window.PreviewKeyUp += (_, e) => e.Handled |= _settings.KeyUpInWindow(e);
-        _window.Closed += (_, _) => Closed?.Invoke();
+        _window.Closed += (_, _) =>
+        {
+            SystemParameters.StaticPropertyChanged -= OnScreenChanged;
+            Closed?.Invoke();
+        };
     }
 
     /// Raised after every change, so the tray, the island and direct mode follow it at once.
@@ -55,20 +62,39 @@ sealed class FirstRunHost
 
     public void Close() => _window.Close();
 
-    private SettingsPanel NewSettings(string page)
+    /// The screen became smaller while the first run is open, as the one of a virtual machine does: the
+    /// window stays whole on it (D-616).
+    private void OnScreenChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        var settings = new SettingsPanel(page, firstRun: true);
+        if (e.PropertyName != nameof(SystemParameters.WorkArea) || _window.WindowState != WindowState.Normal)
+        {
+            return;
+        }
+
+        var now = new WindowPlace(_window.Left, _window.Top, _window.Width, _window.Height, false);
+        var place = WindowPlace.Inside(now, WorkAreas.All());
+        if (place != now)
+        {
+            (_window.Left, _window.Top, _window.Width, _window.Height) = (place.Left, place.Top, place.Width, place.Height);
+        }
+    }
+
+    private SettingsPanel NewSettings(ChecklistAnswers? answers)
+    {
+        var settings = new SettingsPanel(SettingsPanel.ChecklistPageKey, firstRun: true, answers);
         settings.SettingsChanged += () => SettingsChanged?.Invoke();
         settings.QuitRequested += () => QuitAsked?.Invoke();
         settings.FirstRunFinished += note => Finished?.Invoke(note);
 
-        // A new language: the checklist is made again in it.
-        settings.ReopenRequested += () =>
+        // A new language: the checklist is made again in it, with the answers given so far. The window
+        // is inside the event of the old panel, so the new one comes after it.
+        settings.LanguagePicked += given => _window.Dispatcher.BeginInvoke(() =>
         {
             settings.Leave();
-            _settings = NewSettings(page);
+            _settings = NewSettings(given);
             _panel.ShowSettings(_settings);
-        };
+            SettingsChanged?.Invoke();
+        });
         return settings;
     }
 
