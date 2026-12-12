@@ -150,9 +150,4 @@ static class OfficeParts
         return new Grid { Children = { new Rule { Orientation = Orientation.Vertical, HorizontalAlignment = HorizontalAlignment.Left }, words } };
     }
 
-    /// The line down between two columns of a screen, such as the week before today on the dashboard:
-    /// one pixel of the screen at any scale (D-506). left: how far it stands left of its column.
-    public static FrameworkElement ColumnLine(double left) =>
-        new Rule { Orientation = Orientation.Vertical, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(-left, 0, 0, 0) };
-
 }

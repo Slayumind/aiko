@@ -68,8 +68,13 @@ public enum DashSelection {
         column.items.filter { lit(pick, $0) }.count
     }
 
-    /// The number over a column: all of it, or «lit / all» while a selection dims some of it.
+    /// The number over a column: all of it, or «lit / all» while a selection dims some of it. A
+    /// day that has not come has none.
     public static func countText(_ pick: DashPick?, _ column: DashColumn) -> String {
+        if column.ahead {
+            return ""
+        }
+
         let lit = litCount(pick, column)
         return pick == nil || column.count == 0 || lit == column.count ? "\(column.count)" : "\(lit) / \(column.count)"
     }

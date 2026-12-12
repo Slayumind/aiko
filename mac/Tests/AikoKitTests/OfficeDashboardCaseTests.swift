@@ -40,7 +40,7 @@ struct OfficeDashboardCaseTests {
             for (expected, column) in zip(columns, board.columns) {
                 #expect(expected["day"]?.stringValue == column.day.text)
                 #expect(expected["now"]?.boolValue == column.now)
-                #expect(expected["monday"]?.boolValue == column.monday)
+                #expect(expected["ahead"]?.boolValue == column.ahead)
                 #expect(Self.strings(expected["items"]) == column.items.map(Self.name))
                 let bar = (expected["bar"]?.arrayValue ?? []).map { block -> String in
                     let parts = block.arrayValue ?? []
@@ -52,18 +52,50 @@ struct OfficeDashboardCaseTests {
     }
 
     @Test
-    func theSummaryCountsTodayAndThisMonthWhateverTheWindow() {
-        for want in Self.cases["today"]?.arrayValue ?? [] {
-            let today = OfficeDashboard.today(Self.offices(), DashScale(rawValue: want["scale"]?.stringValue ?? "") ?? .week, Self.now)
+    func aWeekGoesFromMondayToSundayAlsoOverANewYear() {
+        for row in Self.cases["weeks"]?.arrayValue ?? [] {
+            let parts = row.arrayValue ?? []
+            let now = OfficeMoment.parse((parts[0].stringValue ?? "") + "T10:00:00+01:00")!
+            let board = OfficeDashboard.board([], .week, Self.int(parts[1]), now)
 
-            #expect(today == DashToday(done: Self.int(want["done"]), norm: Self.int(want["norm"]), shipped: Self.int(want["shipped"])))
+            #expect(parts[2].stringValue == board.first.text)
+            #expect(parts[3].stringValue == board.last.text)
         }
     }
 
     @Test
+    func theSummarySaysThePlanTheNormTheLimitsAndWhoWaits() {
+        for row in Self.cases["summaries"]?.arrayValue ?? [] {
+            let offices = (row["offices"]?.arrayValue ?? []).map {
+                PlanOffice($0["environment"]?.stringValue ?? "", OfficeRuleCaseTests.readOffice($0["office"]))
+            }
+            let limits = (row["limits"]?.arrayValue ?? []).map { limit -> (environment: String, percent: Int?) in
+                let parts = limit.arrayValue ?? []
+                return (parts[0].stringValue ?? "", parts[1].int64Value.map { Int($0) })
+            }
+            let sessions = SessionCounts(working: 0, waiting: Self.int(row["asks"]), done: 0, stopped: 0, firstWaiting: nil)
+
+            let parts = DashSummary.parts(OfficePlan.board(offices, .day, Self.now.day), limits, sessions)
+
+            let expected = (row["parts"]?.arrayValue ?? []).map { part -> String in
+                let words = part.arrayValue ?? []
+                return words.prefix(3).map { $0.stringValue ?? "" }.joined(separator: "|") + "|\(words[3].boolValue ?? false)"
+            }
+            #expect(expected == parts.map { "\($0.kind.rawValue)|\($0.words)|\($0.value)|\($0.over)" })
+        }
+    }
+
+    @Test
+    func theSummaryStandsOnlyOverThisWeek() {
+        #expect(DashSummary.shown(Self.board(.week)))
+        #expect(!DashSummary.shown(Self.board(.week, 1)))
+        #expect(!DashSummary.shown(Self.board(.quarter)))
+    }
+
+    @Test
     func aSelectionKeepsTheItemsOfTheCasesInColour() {
-        let board = Self.board(.week)
         for row in Self.cases["lit"]?.arrayValue ?? [] {
+            let board = Self.board(.week, Self.int(row["back"]))
             let pick = Self.pick(row["pick"])
 
             #expect(Self.strings(row["items"]) == board.items.filter { DashSelection.lit(pick, $0) }.map(Self.name))

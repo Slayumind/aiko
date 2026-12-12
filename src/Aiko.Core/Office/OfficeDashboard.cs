@@ -2,8 +2,8 @@ using Aiko.Core.Series;
 
 namespace Aiko.Core.Office;
 
-/// The two windows of the dashboard (D-550): cards closed by day over 7 days, releases shipped by
-/// month over 90 days.
+/// The two windows of the dashboard (D-550, D-615): cards closed by day over a week from Monday to
+/// Sunday, releases shipped by month over 90 days.
 public enum DashScale
 {
     Week,
@@ -23,11 +23,11 @@ public sealed record DashItem(PlanKey Key, string Deck, int Column, string Title
 /// The items of one deck in one column.
 public sealed record DashGroup(string Deck, IReadOnlyList<DashItem> Items);
 
-/// One column: a day, or the first day of a month. Now is today or this month, Monday a Monday
-/// that is not the first column. The groups stand in the deck order of the window, the biggest
+/// One column: a day, or the first day of a month. Now is today or this month, Ahead a day that has
+/// not come yet. The groups stand in the deck order of the window, the biggest
 /// first; the bar holds a division per item, one per deck past 24 (D-551). The items of a bar
 /// block are places in Items.
-public sealed record DashColumn(int Index, DateOnly Day, bool Now, bool Monday, IReadOnlyList<DashGroup> Groups, IReadOnlyList<BarBlock> Bar)
+public sealed record DashColumn(int Index, DateOnly Day, bool Now, bool Ahead, IReadOnlyList<DashGroup> Groups, IReadOnlyList<BarBlock> Bar)
 {
     public IReadOnlyList<DashItem> Items => [.. Groups.SelectMany(group => group.Items)];
 
@@ -38,7 +38,7 @@ public sealed record DashColumn(int Index, DateOnly Day, bool Now, bool Monday, 
 public sealed record DashDeckLine(string Deck, int Done);
 
 /// The dashboard in one window: its columns, the deck order of the whole window, and how many
-/// days or months it stands back from today.
+/// weeks or months it stands back from today.
 public sealed record DashBoard(DashScale Scale, int Back, IReadOnlyList<DashColumn> Columns, IReadOnlyList<string> Decks)
 {
     public IReadOnlyList<DashItem> Items => [.. Columns.SelectMany(column => column.Items)];
@@ -49,7 +49,7 @@ public sealed record DashBoard(DashScale Scale, int Back, IReadOnlyList<DashColu
 
     public DateOnly Last => Columns[^1].Day;
 
-    /// → moves the window back towards today; the last column is never in the future.
+    /// → moves the window back towards this week or month, and never past it.
     public bool CanGoForward => Back > 0;
 
     public DashItem? Find(PlanKey key) => Items.FirstOrDefault(item => item.Key == key);
@@ -59,12 +59,9 @@ public sealed record DashBoard(DashScale Scale, int Back, IReadOnlyList<DashColu
         [.. Decks.Where(deck => deck.Length > 0).Append("").Select(deck => new DashDeckLine(deck, Items.Count(item => item.Deck == deck)))];
 }
 
-/// The summary over the table: in the week cards done today against the norm of the day of all
-/// environments; in the quarter cards done and releases shipped this month.
-public sealed record DashToday(int Done, int Norm, int Shipped);
-
 /// The dashboard of the Office (D-550): what was done, laid by time in flat bars of deck colours.
-/// The window rolls: the last column is today or this month, Back steps it into the past. Items
+/// The week is the one of the calendar, the same as «На неделе» of the Plan; Back steps the window a
+/// week or a month into the past. Items
 /// are grouped by deck in one order for the whole window, the biggest first and «Другое» last; a
 /// day is counted on the clock of now. Cases: spec/cases/office-dashboard.
 public static class OfficeDashboard
@@ -80,20 +77,8 @@ public static class OfficeDashboard
         var days = Enumerable.Range(0, scale == DashScale.Week ? Days : Months).Select(index => ColumnDay(scale, back, index, today)).ToList();
         var items = offices.SelectMany(office => scale == DashScale.Week ? CardItems(office, days, now) : ReleaseItems(office, days, now)).ToList();
         var decks = Decks(items);
-        var columns = days.Select((day, index) => Column(items, decks, index, day, back == 0 && index == days.Count - 1, scale)).ToList();
+        var columns = days.Select((day, index) => Column(items, decks, index, day, today, scale)).ToList();
         return new DashBoard(scale, back, columns, decks);
-    }
-
-    /// What the summary says for today or this month, whatever the window shows.
-    public static DashToday Today(IReadOnlyList<DashOffice> offices, DashScale scale, DateTimeOffset now)
-    {
-        var today = DayOf(now, now);
-        var done = offices.SelectMany(DoneCards).Count(card => scale == DashScale.Week
-            ? DayOf(card.DoneAt!.Value, now) == today
-            : SameMonth(DayOf(card.DoneAt!.Value, now), today));
-        var shipped = offices.SelectMany(office => office.Office.Releases)
-            .Count(release => release.ShippedAt is { } at && SameMonth(DayOf(at, now), today));
-        return new DashToday(done, offices.Sum(office => office.Office.DailyNorm), shipped);
     }
 
     /// The window after a step: ← adds one, → takes one away, never past today.
@@ -101,6 +86,10 @@ public static class OfficeDashboard
 
     /// The day of a moment on the clock of now.
     public static DateOnly DayOf(DateTimeOffset at, DateTimeOffset now) => DateOnly.FromDateTime(at.ToOffset(now.Offset).DateTime);
+
+    /// Whether anything was ever done: an Office with nothing done says what comes here (D-602), and a
+    /// week that only began does not.
+    public static bool Started(IReadOnlyList<DashOffice> offices) => offices.Any(office => DoneCards(office).Any());
 
     /// The cards of a release in the Office and the archive, in the order of their numbers.
     public static IReadOnlyList<OfficeCard> CardsOf(DashOffice office, int release) =>
@@ -117,18 +106,18 @@ public static class OfficeDashboard
             .Select(deck => deck.Deck)];
 
     private static DateOnly ColumnDay(DashScale scale, int back, int index, DateOnly today) => scale == DashScale.Week
-        ? today.AddDays(index - back - (Days - 1))
+        ? OfficeDay.WeekStart(today).AddDays(index - (back * Days))
         : new DateOnly(today.Year, today.Month, 1).AddMonths(index - back - (Months - 1));
 
-    private static DashColumn Column(IReadOnlyList<DashItem> items, IReadOnlyList<string> decks, int index, DateOnly day, bool now, DashScale scale)
+    private static DashColumn Column(IReadOnlyList<DashItem> items, IReadOnlyList<string> decks, int index, DateOnly day, DateOnly today, DashScale scale)
     {
         var groups = decks
             .Select(deck => new DashGroup(deck, [.. items.Where(item => item.Column == index && item.Deck == deck).OrderBy(item => item.At)]))
             .Where(group => group.Items.Count > 0)
             .ToList();
         var bar = StepBars.Layout([.. groups.SelectMany(group => group.Items).Select(item => new BarItem(item.Deck, 1))]);
-        var monday = scale == DashScale.Week && index > 0 && day.DayOfWeek == DayOfWeek.Monday;
-        return new DashColumn(index, day, now, monday, groups, bar);
+        var week = scale == DashScale.Week;
+        return new DashColumn(index, day, week ? day == today : SameMonth(day, today), week && day > today, groups, bar);
     }
 
     private static IEnumerable<OfficeCard> DoneCards(DashOffice office) =>

@@ -1,7 +1,7 @@
 import Foundation
 
-/// The two windows of the dashboard (D-550): cards closed by day over 7 days, releases shipped by
-/// month over 90 days.
+/// The two windows of the dashboard (D-550, D-615): cards closed by day over a week from Monday to
+/// Sunday, releases shipped by month over 90 days.
 public enum DashScale: String, Sendable, CaseIterable {
     case week = "Week"
     case quarter = "Quarter"
@@ -53,23 +53,23 @@ public struct DashGroup: Sendable, Equatable {
     }
 }
 
-/// One column: a day, or the first day of a month. now is today or this month, monday a Monday
-/// that is not the first column. The groups stand in the deck order of the window, the biggest
+/// One column: a day, or the first day of a month. now is today or this month, ahead a day
+/// that has not come yet. The groups stand in the deck order of the window, the biggest
 /// first; the bar holds a division per item, one per deck past 24 (D-551). The items of a bar
 /// block are places in items.
 public struct DashColumn: Sendable, Equatable {
     public let index: Int
     public let day: DateOnly
     public let now: Bool
-    public let monday: Bool
+    public let ahead: Bool
     public let groups: [DashGroup]
     public let bar: [BarBlock]
 
-    public init(index: Int, day: DateOnly, now: Bool, monday: Bool, groups: [DashGroup], bar: [BarBlock]) {
+    public init(index: Int, day: DateOnly, now: Bool, ahead: Bool, groups: [DashGroup], bar: [BarBlock]) {
         self.index = index
         self.day = day
         self.now = now
-        self.monday = monday
+        self.ahead = ahead
         self.groups = groups
         self.bar = bar
     }
@@ -85,7 +85,7 @@ public struct DashDeckLine: Sendable, Equatable {
     public let done: Int
 }
 
-/// The dashboard in one window: its columns, the deck order of the whole window, and how many days
+/// The dashboard in one window: its columns, the deck order of the whole window, and how many weeks
 /// or months it stands back from today. The twin of DashBoard in OfficeDashboard.cs.
 public struct DashBoard: Sendable, Equatable {
     public let scale: DashScale
@@ -101,7 +101,7 @@ public struct DashBoard: Sendable, Equatable {
 
     public var last: DateOnly { columns[columns.count - 1].day }
 
-    /// → moves the window back towards today; the last column is never in the future.
+    /// → moves the window back towards this week or month, and never past it.
     public var canGoForward: Bool { back > 0 }
 
     public func find(_ key: PlanKey) -> DashItem? {
@@ -117,22 +117,9 @@ public struct DashBoard: Sendable, Equatable {
     }
 }
 
-/// The summary over the table: in the week cards done today against the norm of the day of all
-/// environments; in the quarter cards done and releases shipped this month.
-public struct DashToday: Sendable, Equatable {
-    public let done: Int
-    public let norm: Int
-    public let shipped: Int
-
-    public init(done: Int, norm: Int, shipped: Int) {
-        self.done = done
-        self.norm = norm
-        self.shipped = shipped
-    }
-}
-
 /// The dashboard of the Office (D-550): what was done, laid by time in flat bars of deck colours.
-/// The window rolls: the last column is today or this month, back steps it into the past. Items
+/// The week is the one of the calendar, the same as «На неделе» of the Plan; back steps the window a
+/// week or a month into the past. Items
 /// are grouped by deck in one order for the whole window, the biggest first and «Другое» last; a
 /// day is counted on the clock of now. Cases: spec/cases/office-dashboard. The twin of
 /// OfficeDashboard.cs.
@@ -148,23 +135,9 @@ public enum OfficeDashboard {
         let items = offices.flatMap { scale == .week ? cardItems($0, columnDays, now) : releaseItems($0, columnDays, now) }
         let decks = deckOrder(items)
         let columns = columnDays.enumerated().map { index, day in
-            column(items, decks, index, day, now: back == 0 && index == columnDays.count - 1, scale)
+            column(items, decks, index, day, today, scale)
         }
         return DashBoard(scale: scale, back: back, columns: columns, decks: decks)
-    }
-
-    /// What the summary says for today or this month, whatever the window shows.
-    public static func today(_ offices: [DashOffice], _ scale: DashScale, _ now: OfficeMoment) -> DashToday {
-        let today = dayOf(now, now)
-        let done = offices.flatMap(doneCards).filter { card in
-            let day = dayOf(card.doneAt!, now)
-            return scale == .week ? day == today : sameMonth(day, today)
-        }.count
-        let shipped = offices.flatMap(\.office.releases).filter { release in
-            guard let at = release.shippedAt else { return false }
-            return sameMonth(dayOf(at, now), today)
-        }.count
-        return DashToday(done: done, norm: offices.map(\.office.dailyNorm).reduce(0, +), shipped: shipped)
     }
 
     /// The window after a step: ← adds one, → takes one away, never past today.
@@ -175,6 +148,12 @@ public enum OfficeDashboard {
     /// The day of a moment on the clock of now.
     public static func dayOf(_ at: OfficeMoment, _ now: OfficeMoment) -> DateOnly {
         OfficeMoment(ticks: at.ticks, offsetMinutes: now.offsetMinutes).day
+    }
+
+    /// Whether anything was ever done: an Office with nothing done says what comes here (D-602), and a
+    /// week that only began does not.
+    public static func started(_ offices: [DashOffice]) -> Bool {
+        offices.contains { !doneCards($0).isEmpty }
     }
 
     /// The cards of a release in the Office and the archive, in the order of their numbers.
@@ -199,20 +178,26 @@ public enum OfficeDashboard {
 
     private static func columnDay(_ scale: DashScale, _ back: Int, _ index: Int, _ today: DateOnly) -> DateOnly {
         if scale == .week {
-            return DateOnly.fromDaysSinceEpoch(today.daysSinceEpoch + index - back - (days - 1))
+            return OfficeDay.weekStart(today).addingDays(index - back * days)
         }
 
         let months = today.year * 12 + (today.month - 1) + index - back - (Self.months - 1)
         return DateOnly(months / 12, months % 12 + 1, 1)
     }
 
-    private static func column(_ items: [DashItem], _ decks: [String], _ index: Int, _ day: DateOnly, now: Bool, _ scale: DashScale) -> DashColumn {
+    private static func column(_ items: [DashItem], _ decks: [String], _ index: Int, _ day: DateOnly, _ today: DateOnly, _ scale: DashScale) -> DashColumn {
         let groups = decks
             .map { deck in DashGroup(deck, items.filter { $0.column == index && $0.deck == deck }.stableSorted { $0.at < $1.at }) }
             .filter { !$0.items.isEmpty }
         let bar = StepBars.layout(groups.flatMap(\.items).map { BarItem($0.deck, 1) })
-        let monday = scale == .week && index > 0 && day.isoWeekday == 1
-        return DashColumn(index: index, day: day, now: now, monday: monday, groups: groups, bar: bar)
+        let week = scale == .week
+        return DashColumn(
+            index: index,
+            day: day,
+            now: week ? day == today : sameMonth(day, today),
+            ahead: week && day > today,
+            groups: groups,
+            bar: bar)
     }
 
     private static func doneCards(_ office: DashOffice) -> [OfficeCard] {

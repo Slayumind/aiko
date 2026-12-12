@@ -303,7 +303,7 @@ static class TerminalSnapshot
             ["Aiko"] = Limits("Aiko", 42, TimeSpan.FromMinutes(143.5)),
             ["Work"] = Limits("Work", 82, TimeSpan.FromMinutes(70.5)),
         };
-        return new OfficeLive(name => limits.GetValueOrDefault(name));
+        return new OfficeLive(name => limits.GetValueOrDefault(name), () => new SessionCounts(1, 1, 0, 0, "a2"));
     }
 
     private static void Prepare(TerminalEditor editor, bool shell)

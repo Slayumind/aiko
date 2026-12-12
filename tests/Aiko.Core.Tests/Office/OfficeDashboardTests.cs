@@ -5,6 +5,7 @@ namespace Aiko.Core.Tests.Office;
 
 /// What the dashboard decides beside the rows of its cases: a click on a division that stands for
 /// a whole deck, and the limit of an environment in the summary.
+[Collection(StringsCollection.Name)]
 public class OfficeDashboardTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 7, 10, 0, 0, TimeSpan.FromHours(1));
@@ -45,11 +46,32 @@ public class OfficeDashboardTests
         Assert.Equal(new DashLimit("Work", "", LimitTone.Unknown), DashWaiting.Limit("Work", LimitSnapshot.NoData("Work"), Now));
     }
 
+    [Fact]
+    public void Nothing_ever_done_is_not_the_same_as_a_week_that_just_began()
+    {
+        var empty = new DashOffice("Aiko", new OfficeData(), OfficeArchive.Empty);
+        var old = empty with { Office = new OfficeData { Cards = [new OfficeCard { Number = 1, Title = "Card", Created = Now.AddDays(-50), When = Horizon.Done, DoneAt = Now.AddDays(-40) }] } };
+
+        Assert.False(OfficeDashboard.Started([empty]));
+        Assert.True(OfficeDashboard.Started([empty, old]));
+    }
+
+    [Theory]
+    [InlineData(StringLanguage.Russian, "7–13 декабря", "30 ноября – 6 декабря")]
+    [InlineData(StringLanguage.English, "December 7–13", "November 30 – December 6")]
+    public void The_days_of_a_week_name_a_shared_month_once(StringLanguage language, string one, string two)
+    {
+        using var _ = TestLanguage.Speak(language);
+
+        Assert.Equal(one, DateWords.Days(new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 13)));
+        Assert.Equal(two, DateWords.Days(new DateOnly(2026, 11, 30), new DateOnly(2026, 12, 6)));
+    }
+
     private static DashColumn Column(IReadOnlyList<DashItem> items) => new(
         0,
         new DateOnly(2026, 12, 7),
         Now: true,
-        Monday: false,
+        Ahead: false,
         [new DashGroup("SL", items)],
         StepBars.Layout([.. items.Select(item => new BarItem(item.Deck, 1))]));
 }
