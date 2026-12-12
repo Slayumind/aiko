@@ -12,12 +12,12 @@ struct OfficeDocumentsTests {
     // ---- The release ----
 
     @Test
-    func theCardsOfAReleaseGoToDoThenBacklogThenDone() {
+    func theCardsOfAReleaseGoInTheOrderOfTheRow() {
         var office = OfficeTests.sample()
-        office = OfficeCards.add(office, "AIKO", "Third", OfficeTests.now, .owner, status: .todo, release: 1).office
+        office = OfficeCards.add(office, "AIKO", "Third", OfficeTests.now, .owner, when: .today, release: 1).office
         office = OfficeCards.add(office, "AIKO", "Fourth", OfficeTests.now, .owner, release: 1).office
-        office = OfficeCards.add(office, "AIKO", "Fifth", OfficeTests.now, .owner, status: .done, release: 1).office
-        office = OfficeCards.add(office, "AIKO", "Out of it", OfficeTests.now, .owner, status: .todo).office
+        office = OfficeCards.add(office, "AIKO", "Fifth", OfficeTests.now, .owner, when: .done, release: 1).office
+        office = OfficeCards.add(office, "AIKO", "Out of it", OfficeTests.now, .owner, when: .today).office
 
         #expect(OfficeDocuments.releaseCards(office, 1).map(\.title) == ["Third", "First", "Fourth", "Fifth"])
         #expect(OfficeDocuments.releaseCards(office, 9).isEmpty)

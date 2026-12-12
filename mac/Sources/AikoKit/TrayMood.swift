@@ -82,7 +82,7 @@ public enum TrayMood {
     /// What is on the icon after an event. A face that asks for the person, or says something went
     /// wrong, is not pushed away by a calmer one that comes a moment later.
     public static func next(_ showing: FaceMoment?, _ incoming: AikoFace, _ now: Date) -> FaceMoment {
-        guard let showing, !isOver(showing, now), weight(incoming) < weight(showing.face) else {
+        guard let showing, !isOver(showing, now), importance(incoming) < importance(showing.face) else {
             return FaceMoment(face: incoming, since: now)
         }
         return showing
@@ -97,13 +97,15 @@ public enum TrayMood {
         environments.environments.contains(where: \.persona)
     }
 
-    private static func weight(_ face: AikoFace) -> Int {
+    /// The one order of the faces for the menu bar and the Agents chip (D-584, D-595): stopped, asks,
+    /// free, then the limit, asleep before tired, then working, then fresh.
+    public static func importance(_ face: AikoFace) -> Int {
         switch face {
-        case .waiting: return 6
-        case .error: return 5
-        case .asleep: return 4
-        case .tired: return 3
-        case .done: return 2
+        case .error: return 6
+        case .waiting: return 5
+        case .done: return 4
+        case .asleep: return 3
+        case .tired: return 2
         case .working: return 1
         case .fresh: return 0
         }

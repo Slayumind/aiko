@@ -61,6 +61,10 @@ public struct AppSettings: Sendable, Equatable {
     /// The checklist opens once on "Meet Aiko" for people who update from 0.1 (D-200).
     public var meetAikoShown = false
 
+    /// The checklist opened once on «Офис» for someone whose Office came on without being asked
+    /// and held nothing (D-601). The question itself stays open in environments.json.
+    public var officeAskShown = false
+
     /// Off by default: it needs a 465 MB model or a key of the person's own (D-313).
     public var voiceInput = false
 
@@ -127,6 +131,7 @@ public struct AppSettings: Sendable, Equatable {
         if let value = root["memoryShown"]?.boolValue { settings.memoryShown = value }
         if let value = root["hideIslandInFullScreen"]?.boolValue { settings.hideIslandInFullScreen = value }
         if let value = root["meetAikoShown"]?.boolValue { settings.meetAikoShown = value }
+        if let value = root["officeAskShown"]?.boolValue { settings.officeAskShown = value }
         if let value = root["voiceInput"]?.boolValue { settings.voiceInput = value }
         if let value = root["terminalShown"]?.boolValue { settings.terminalShown = value }
         if let value = root["openTerminalAtStartup"]?.boolValue { settings.openTerminalAtStartup = value }
@@ -161,6 +166,7 @@ public struct AppSettings: Sendable, Equatable {
                 ("along", .number(numberText(island.along))),
             ]))),
             ("meetAikoShown", .bool(meetAikoShown)),
+            ("officeAskShown", .bool(officeAskShown)),
             ("voiceInput", .bool(voiceInput)),
             ("voiceEngine", .string(voiceEngine.rawValue)),
             ("voiceLanguage", .string(voiceLanguage.rawValue)),

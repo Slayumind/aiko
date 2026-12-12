@@ -32,7 +32,7 @@ public enum OfficeWorkNow {
                 return nil
             }
 
-            return WorkNow(release: release, card: link.card.flatMap { office.findCard($0) }.flatMap { $0.status == .done ? nil : $0 })
+            return WorkNow(release: release, card: link.card.flatMap { office.findCard($0) }.flatMap { $0.done ? nil : $0 })
         }
 
         guard let loose = link.card, let found = office.findCard(loose) else {
@@ -118,9 +118,7 @@ public enum OfficeWorkNow {
         if !items.isEmpty {
             let done = items.filter(\.done).count
             text.line("Checklist (\(done) of \(items.count) done\(onlyOpen ? ", the done items are left out" : "")):")
-            for item in items where !onlyOpen || !item.done {
-                text.line("  \(item.index + 1). [\(item.done ? "x" : " ")] \(item.text)")
-            }
+            OfficeWords.appendChecklist(text, card, onlyOpen: onlyOpen)
         }
 
         if let last = card.comments.last, trim == .whole {

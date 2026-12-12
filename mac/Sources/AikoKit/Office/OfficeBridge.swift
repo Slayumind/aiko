@@ -93,9 +93,15 @@ public enum OfficeBridge {
         MemoryBridge.hookOutput("SessionStart", startText(office, start))
     }
 
+    /// The start of a session while office.json or archive.json is spoiled: the agent learns that,
+    /// and not an empty Office.
+    public static func spoiledStartOutput(_ file: String) -> String {
+        MemoryBridge.hookOutput("SessionStart", OfficeServer.spoiledText(file))
+    }
+
     /// What the model learns at the start of a session: the tools are there, the first question to
     /// the owner, the focus of the deck of this folder, the work of a linked session and the rules
-    /// of D-469 in a few lines (OfficeStartText).
+    /// in a few lines (OfficeStartText).
     public static func startText(_ office: OfficeData, _ start: OfficeStart) -> String {
         OfficeStartText.write(office, start)
     }

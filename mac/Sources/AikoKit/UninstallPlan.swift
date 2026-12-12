@@ -39,6 +39,46 @@ public enum UninstallPlan {
         (answer ?? true) && worthKeeping
     }
 
+    /// Whether this removal keeps the Office folders (D-601). As with the memory, a person who was
+    /// not asked keeps them.
+    public static func keepsOffice(_ answer: Bool?) -> Bool { answer ?? true }
+
+    /// The Office folders a removal may take when the person unticked «Сохранить Офис»: only the
+    /// ones Aiko made, ~/Aiko/office-<name>, on or parked. A folder the person pointed somewhere
+    /// else is theirs and is never deleted, nor is ~/Aiko itself.
+    public static func officeFoldersToDelete(
+        _ settings: EnvironmentSettings, _ platform: PlatformConventions, _ userProfile: String
+    ) -> [String] {
+        let home = platform.join(userProfile, OfficeFolders.homeFolderName)
+        var found: [String] = []
+        for folder in settings.environments.flatMap({ [$0.officeFolder, $0.officeParked] }).compactMap({ $0 })
+        where isMadeOffice(platform, home, folder) && !found.contains(where: { $0.sameIgnoringCase(folder) }) {
+            found.append(folder)
+        }
+
+        return found
+    }
+
+    /// A folder named office-<something> right inside ~/Aiko, and nothing else: not ~/Aiko, not a
+    /// folder inside an Office, not one with a name like "office-" alone or "..".
+    private static func isMadeOffice(_ platform: PlatformConventions, _ home: String, _ folder: String) -> Bool {
+        var trimmed = folder
+        while trimmed.hasSuffix("/") || trimmed.hasSuffix("\\") {
+            trimmed.removeLast()
+        }
+
+        guard let cut = trimmed.lastIndex(where: { $0 == "/" || $0 == "\\" }) else {
+            return false
+        }
+
+        let name = String(trimmed[trimmed.index(after: cut)...])
+        return RealClaude.sameFolder(String(trimmed[..<cut]), home)
+            && name.lowercased().hasPrefix("office-")
+            && name.count > "office-".count
+            && !name.contains("..")
+            && RealClaude.sameFolder(platform.join(home, name), trimmed)
+    }
+
     /// Whether a file stays in this folder. Such a folder is emptied around the file, not deleted.
     public static func keepsSomethingIn(_ folders: AikoFolders, _ folder: String, keepMemory: Bool) -> Bool {
         filesToKeep(folders, keepMemory: keepMemory).contains {

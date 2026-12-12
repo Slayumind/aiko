@@ -29,8 +29,13 @@ public struct AikoEnvironment: Sendable, Equatable {
     /// Project folders bound to this environment. Claude Code started inside them runs here.
     public var projectFolders: [String]
 
-    /// The folder of this environment's Office (D-496). It is also the first project folder.
+    /// The folder of this environment's Office (D-496), nil while its Office is off. It is also
+    /// the first project folder.
     public var officeFolder: String?
+
+    /// The folder of an Office the person turned off on the page of this environment (D-601): it
+    /// stays on disk and comes back when the Office is turned on again.
+    public var officeParked: String?
 
     public init(
         _ name: String,
@@ -70,6 +75,10 @@ public struct EnvironmentSettings: Sendable, Equatable {
     /// Which environment runs in folders bound to none. A name, for the same reason as the ring.
     public var defaultEnvironment: String?
 
+    /// The answer to the step «Офис» of the checklist, for every environment at once (D-601):
+    /// true keeps the plan in the Office, false is «not now», nil is not asked yet.
+    public var officeWanted: Bool?
+
     public init(_ environments: [AikoEnvironment], ringEnvironment: String? = nil, defaultEnvironment: String? = nil) {
         self.environments = environments
         self.ringEnvironment = ringEnvironment
@@ -81,7 +90,9 @@ public struct EnvironmentSettings: Sendable, Equatable {
     /// reads as before, with none of them set.
     /// 3 added the persona flag. Older files read with the persona off.
     /// 4 added the Office folder. Older files get one when Aiko starts (OfficeFolders.ensure).
-    public static let currentSchema = 4
+    /// 5 added the answer about the Office and the parked Office folder (D-601). A file of schema 4
+    /// has no answer: OfficeConsent.migrate gives one from what its Offices hold.
+    public static let currentSchema = 5
 
     /// The tray has a ring and a dot, so Aiko keeps two environments (D-152).
     public static let maxEnvironments = 2
@@ -183,6 +194,7 @@ public struct EnvironmentSettings: Sendable, Equatable {
                     .filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty },
                 officeFolder: (office?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true) ? nil : office)
             environment.providers = providersFrom(object["providers"]?.arrayValue)
+            environment.officeParked = object["officeParked"]?.stringValue.flatMap { $0.isBlankText ? nil : $0 }
             return environment
         }
 
@@ -190,10 +202,12 @@ public struct EnvironmentSettings: Sendable, Equatable {
             return empty
         }
 
-        return EnvironmentSettings(
+        var settings = EnvironmentSettings(
             read,
             ringEnvironment: root["ringEnvironment"]?.stringValue,
             defaultEnvironment: root["defaultEnvironment"]?.stringValue)
+        settings.officeWanted = root["officeWanted"]?.boolValue
+        return settings
     }
 
     /// Names the file gives, read without regard to case; a name Aiko does not know is left out,
@@ -218,6 +232,10 @@ public struct EnvironmentSettings: Sendable, Equatable {
             root["defaultEnvironment"] = .string(defaultName)
         }
 
+        if let officeWanted {
+            root["officeWanted"] = .bool(officeWanted)
+        }
+
         root["environments"] = .array(environments.map { environment in
             var file = JsonObject()
             file["name"] = .string(environment.name)
@@ -235,6 +253,9 @@ public struct EnvironmentSettings: Sendable, Equatable {
             }
             if let office = environment.officeFolder {
                 file["officeFolder"] = .string(office)
+            }
+            if let parked = environment.officeParked {
+                file["officeParked"] = .string(parked)
             }
             return .object(file)
         })

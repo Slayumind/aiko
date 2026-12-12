@@ -90,13 +90,23 @@ public enum PlanSelection {
         }
     }
 
-    /// What Enter opens: the selected card or release, nothing else.
-    public static func openable(_ pick: PlanPick?) -> PlanKey? {
+    /// The selected card or release: what stands in the panel and what Cmd+Enter goes into.
+    public static func work(_ pick: PlanPick?) -> PlanKey? {
         guard let pick, pick.kind == .card || pick.kind == .release else {
             return nil
         }
 
         return pick.item
+    }
+
+    /// The deck Enter opens: a selected deck, nothing else (a card or a release is in the panel
+    /// already, D-579). The keys line offers Enter only when it opens something.
+    public static func opens(_ pick: PlanPick?) -> String? {
+        guard let pick, pick.kind == .deck, let deck = pick.deck, !deck.isEmpty else {
+            return nil
+        }
+
+        return deck
     }
 
     /// The deck a new release from the month scale goes to: the selected deck, or the deck of the
@@ -116,13 +126,17 @@ public enum PlanSelection {
         return deck?.isEmpty == false ? deck : nil
     }
 
-    /// The pairs of the keys line of the Plan: Tab scale, Enter open, Esc clear the selection, /
-    /// search. The month scale adds N new release, or new goal when it goes to an area.
-    public static func keys(_ scale: PlanScale, selected: Bool, goal: Bool = false) -> [KeyPair] {
-        [KeyPair(InputMap.key(.switchView), Strings.planKeyScale)]
-            + (selected ? [KeyPair(InputMap.key(.open), Strings.planKeyOpen)] : [])
+    /// The pairs of the keys line of the Plan: Tab scale, Cmd+Shift+K search, Enter only when it
+    /// opens a deck, Esc with any selection: the line says only what can be done now (D-572). The
+    /// month scale adds R new release, as a deck does (D-567), or new goal when it goes to an area.
+    /// A selected card or release puts Cmd+Enter to session first; session is nil for any other
+    /// selection.
+    public static func keys(_ scale: PlanScale, _ pick: PlanPick?, goal: Bool = false, session: Bool? = nil) -> [KeyPair] {
+        KeyPairs.sessionFirst(session)
+            + [KeyPair(InputMap.key(.switchView), Strings.planKeyScale)]
+            + (opens(pick) != nil ? [KeyPair(InputMap.key(.open), Strings.planKeyOpen)] : [])
             + (scale == .month ? [KeyPair(InputMap.key(.newRelease), goal ? Strings.keysNewGoal : Strings.keysNewRelease)] : [])
-            + (selected ? [KeyPair(InputMap.key(.back), Strings.planKeyClear)] : [])
+            + (pick != nil ? [KeyPair(InputMap.key(.back), Strings.planKeyClear)] : [])
             + [KeyPairs.search]
     }
 }

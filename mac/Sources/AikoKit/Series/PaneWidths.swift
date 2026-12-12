@@ -56,12 +56,10 @@ public enum PaneWidths {
         width < foldBelow ? PaneDrop(folded: true, width: 0) : PaneDrop(folded: false, width: clamp(width, window: window))
     }
 
-    /// The keys line of a screen with a panel: "Cmd+B collapse", or "Cmd+B expand" while the panel
-    /// is folded, just before "/ search", or at the end of a line without it.
+    /// The keys line of a screen of the window with the pair of the left column first (D-595):
+    /// "Cmd+B collapse", or "Cmd+B expand" while the column is folded.
     public static func withToggle(_ keys: [KeyPair], folded: Bool) -> [KeyPair] {
-        let toggle = KeyPair(InputMap.key(.togglePanel), folded ? Strings.keysUnfold : Strings.keysFold)
-        let at = keys.firstIndex { $0.key == KeyPairs.search.key } ?? keys.count
-        return Array(keys[..<at]) + [toggle] + Array(keys[at...])
+        [KeyPair(InputMap.key(.togglePanel), folded ? Strings.keysUnfold : Strings.keysFold)] + keys
     }
 
     private static func clamp(_ width: Double, window: Double) -> Double {

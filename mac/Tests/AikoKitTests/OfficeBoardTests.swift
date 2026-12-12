@@ -14,7 +14,7 @@ struct OfficeBoardTests {
     func aColumnGroupsCardsByReleasesInRoadmapOrderThenWithoutARelease() {
         let office = OfficeReleases.plan(Self.deck(), 2, .thisMonth, Self.today, .owner).office
 
-        let groups = OfficeBoard.groups(office, "AIKO", .backlog, Self.today)
+        let groups = OfficeBoard.groups(office, "AIKO", .later, Self.today)
 
         // Release 2 is this month, release 1 later: the roadmap puts 2 first.
         #expect(groups.map { $0.release?.number } == [2, 1, nil])
@@ -27,9 +27,9 @@ struct OfficeBoardTests {
         var office = Self.deck()
         office = OfficeReleases.add(office, "AIKO", "Old", "", [], .owner).office
         office = OfficeReleases.add(office, "AIKO", "New", "", [], .owner).office
-        office = OfficeCards.add(office, "AIKO", "Old card", Self.now, .owner, status: .done, release: 3).office
-        office = OfficeCards.add(office, "AIKO", "New card", Self.now, .owner, status: .done, release: 4).office
-        office = OfficeCards.add(office, "AIKO", "Done loose card", Self.now, .owner, status: .done).office
+        office = OfficeCards.add(office, "AIKO", "Old card", Self.now, .owner, when: .done, release: 3).office
+        office = OfficeCards.add(office, "AIKO", "New card", Self.now, .owner, when: .done, release: 4).office
+        office = OfficeCards.add(office, "AIKO", "Done loose card", Self.now, .owner, when: .done).office
         office = OfficeReleases.ship(office, 3, Self.now.adding(days: -10), .owner).office
         office = OfficeReleases.ship(office, 4, Self.now, .owner).office
 
@@ -40,45 +40,45 @@ struct OfficeBoardTests {
 
     @Test
     func aGroupWithNoCardsInTheColumnIsNotShown() {
-        #expect(OfficeBoard.groups(Self.deck(), "AIKO", .todo, Self.today).isEmpty)
+        #expect(OfficeBoard.groups(Self.deck(), "AIKO", .today, Self.today).isEmpty)
     }
 
     @Test
     func theOrderInsideAGroupFollowsThePlaceInTheColumn() {
-        let office = OfficeCards.place(Self.deck(), 3, .backlog, Self.now, before: 2, actor: .owner).office
+        let office = OfficeCards.move(Self.deck(), 3, .later, Self.now, before: 2).office
 
-        let group = OfficeBoard.groups(office, "AIKO", .backlog, Self.today).first { $0.release?.number == 1 }
+        let group = OfficeBoard.groups(office, "AIKO", .later, Self.today).first { $0.release?.number == 1 }
 
         #expect(group?.cards.map(\.title) == ["Other later card", "Later card"])
     }
 
     @Test
     func aCardLetGoAtTheEndOfItsGroupLandsAfterItsGroupNotAtTheEndOfTheColumn() {
-        // Backlog by place: 1 (none), 2 and 3 (release 1), 4 (release 2).
-        let dropped = OfficeBoard.drop(Self.deck(), 2, .backlog, nil, Self.now)
+        // Later by order: 1 (none), 2 and 3 (release 1), 4 (release 2).
+        let dropped = OfficeBoard.drop(Self.deck(), 2, .later, nil, Self.now)
 
         #expect(dropped.done)
-        #expect(OfficeCards.column(dropped.office, "AIKO", .backlog).map(\.number) == [1, 3, 2, 4])
+        #expect(OfficeBoard.cards(dropped.office, "AIKO", .later).map(\.number) == [1, 3, 2, 4])
     }
 
     @Test
     func aCardLetGoAtTheEndOfTheLastGroupOfItsOwnColumnGoesToTheEnd() {
-        var dropped = OfficeBoard.drop(Self.deck(), 4, .backlog, nil, Self.now).office
-        dropped = OfficeBoard.drop(dropped, 1, .backlog, nil, Self.now).office
+        var dropped = OfficeBoard.drop(Self.deck(), 4, .later, nil, Self.now).office
+        dropped = OfficeBoard.drop(dropped, 1, .later, nil, Self.now).office
 
-        #expect(OfficeCards.column(dropped, "AIKO", .backlog).map(\.number) == [2, 3, 4, 1])
+        #expect(OfficeBoard.cards(dropped, "AIKO", .later).map(\.number) == [2, 3, 4, 1])
     }
 
     @Test
-    func aCardLetGoInAnotherColumnChangesItsStatusAndKeepsTheChecklistRule() {
+    func aCardLetGoInAnotherColumnChangesItsHorizonAndKeepsTheChecklistRule() {
         let office = OfficeCards.edit(Self.deck(), 2, description: "- [ ] Open").office
 
         let refused = OfficeBoard.drop(office, 2, .done, nil, Self.now)
-        let moved = OfficeBoard.drop(office, 3, .todo, nil, Self.now)
+        let moved = OfficeBoard.drop(office, 3, .today, nil, Self.now)
 
         #expect(refused.refusal == .openChecklist)
         #expect(refused.count == 1)
-        #expect(moved.office.findCard(3)?.status == .todo)
+        #expect(moved.office.findCard(3)?.when == .today)
     }
 
     @Test
@@ -86,7 +86,7 @@ struct OfficeBoardTests {
         var office = OfficeReleases.add(Self.deck(), "CC", "Crawler release", "", [], .owner).office
         office.cards = office.cards.map { card in card.number == 1 ? card.with { $0.release = 3 } : card }
 
-        let groups = OfficeBoard.groups(office, "AIKO", .backlog, Self.today)
+        let groups = OfficeBoard.groups(office, "AIKO", .later, Self.today)
 
         #expect(OfficeBoard.groupOf(office, office.findCard(1)!) == nil)
         #expect(groups.contains { $0.release == nil && $0.cards.contains { $0.number == 1 } })

@@ -42,14 +42,14 @@ struct OfficeServerTests {
         json(reply)?["result"]?["isError"]?.boolValue ?? false
     }
 
-    /// AIKO-1 "First" in release 1 with one open item, AIKO-2 "Second" in Backlog, #3 in the inbox.
+    /// AIKO-1 "First" in release 1 with one open item, AIKO-2 "Second" in Later, #3 in the inbox.
     /// The deck AIKO has the folder of the session.
     static func sample() -> OfficeData {
         var office = OfficeData()
         office.decks = [
             OfficeDeck(code: "AIKO", name: "Aiko").with { $0.folders = [folder] }, OfficeDeck(code: "KL", name: "Kodiaks"),
         ]
-        office = OfficeCards.add(office, "AIKO", "First", now, .owner, description: "Why.\n- [x] One\n- [ ] Two", status: .todo).office
+        office = OfficeCards.add(office, "AIKO", "First", now, .owner, description: "Why.\n- [x] One\n- [ ] Two").office
         office = OfficeCards.add(office, "AIKO", "Second", now, .owner).office
         office = OfficeCards.add(office, nil, "Loose", now, .owner).office
         office = OfficeReleases.add(office, "AIKO", "Aiko: Cards & Decks", "The Office in Aiko.", ["Decks work", "Cards work"], .owner).office
@@ -60,7 +60,7 @@ struct OfficeServerTests {
         var office = OfficeData()
         office.decks = [OfficeDeck(code: "KL", name: "Kodiaks")]
         office.dailyNorm = 3
-        return OfficeCards.add(office, "KL", "Lesson", now, .owner, description: "- [ ] Do", status: .todo).office
+        return OfficeCards.add(office, "KL", "Lesson", now, .owner, description: "- [ ] Do").office
     }
 
     // ---- the protocol ----
@@ -137,15 +137,16 @@ struct OfficeServerTests {
     func listGivesShortLinesOfOpenCards() {
         let reply = Self.call("office_list")
 
-        #expect(Self.text(reply) == "3 cards:\nAIKO-1 · First · To do · release #1 Aiko: Cards & Decks\nAIKO-2 · Second · Backlog\n#3 · Loose · Backlog")
+        #expect(Self.text(reply) == "3 cards:\nAIKO-1 · First · Later · release #1 Aiko: Cards & Decks\nAIKO-2 · Second · Later\n#3 · Loose · Later")
         #expect(!reply.changed)
     }
 
     @Test
     func listFiltersByDeckStatusReleaseAndWords() {
-        #expect(Self.text(Self.call("office_list", #"{"deck":"inbox"}"#)) == "1 card:\n#3 · Loose · Backlog")
+        #expect(Self.text(Self.call("office_list", #"{"deck":"inbox"}"#)) == "1 card:\n#3 · Loose · Later")
         #expect(Self.text(Self.call("office_list", ##"{"release":"#1"}"##)).hasPrefix("1 card:\nAIKO-1"))
-        #expect(Self.text(Self.call("office_list", #"{"status":"Backlog","deck":"aiko"}"#)).hasPrefix("1 card:\nAIKO-2"))
+        #expect(Self.text(Self.call("office_list", #"{"when":"later","deck":"aiko"}"#)).hasPrefix("2 cards:\nAIKO-1"))
+        #expect(Self.text(Self.call("office_list", #"{"when":"done","deck":"aiko"}"#)) == "No cards match.")
         #expect(Self.text(Self.call("office_list", #"{"query":"why"}"#)).hasPrefix("1 card:\nAIKO-1"))
         #expect(Self.isError(Self.call("office_list", #"{"deck":"NOPE"}"#)))
     }
@@ -174,15 +175,15 @@ struct OfficeServerTests {
 
     @Test
     func focusShowsTheThreeListsAndTheNormOfBothEnvironments() {
-        let office = OfficeDay.setFocus(Self.sample(), 1, .today, actor: .owner).office
-        let work = OfficeDay.setFocus(Self.otherOffice(), 1, .today, actor: .owner).office
+        let office = OfficeCards.move(Self.sample(), 1, .today, Self.now).office
+        let work = OfficeCards.move(Self.otherOffice(), 1, .today, Self.now).office
 
         let text = Self.text(Self.call("office_focus", "{}", office, other: DayPlanOffice("work", work, here: false)))
 
         #expect(text.hasPrefix("Environment home: Today holds 1 of its daily norm 5. Both environments: 2 of 8."))
-        #expect(text.contains("Today (1):\n  AIKO-1 · First · To do · release #1 Aiko: Cards & Decks · Today"))
+        #expect(text.contains("Today (1):\n  AIKO-1 · First · Today · release #1 Aiko: Cards & Decks"))
         #expect(text.contains("Tomorrow (0):\n  (empty)"))
-        #expect(text.contains("Later this week (0):"))
+        #expect(text.contains("This week (0):"))
     }
 
     @Test
@@ -267,7 +268,7 @@ struct OfficeServerTests {
 
     @Test
     func doneIsRefusedWithTheNumberOfOpenItems() {
-        let reply = Self.call("office_status", #"{"ref":"AIKO-1","status":"Done"}"#)
+        let reply = Self.call("office_move", #"{"refs":["AIKO-1"],"when":"done"}"#)
 
         #expect(Self.isError(reply))
         #expect(!reply.changed)
@@ -279,11 +280,34 @@ struct OfficeServerTests {
         let ticked = Self.call("office_check", #"{"ref":"AIKO-1","action":"tick","item":2}"#)
         #expect(Self.text(ticked) == "AIKO-1 checklist (2 of 2 done):\n  1. [x] One\n  2. [x] Two")
 
-        let done = Self.call("office_status", #"{"ref":"1","status":"Done"}"#, ticked.book.office)
+        let done = Self.call("office_move", #"{"refs":["1"],"when":"done","changed":"Карточки   закрываются\nс одной строкой"}"#, ticked.book.office)
 
         #expect(!Self.isError(done))
-        #expect(done.book.office.findCard(1)?.status == .done)
+        #expect(done.book.office.findCard(1)?.when == .done)
+        #expect(done.book.office.findCard(1)?.changed == "Карточки закрываются с одной строкой")
         #expect(Self.text(done).contains("All its cards are done: offer the owner to go through the criteria"))
+        #expect(Self.text(Self.call("office_show", #"{"refs":["AIKO-1"]}"#, done.book.office)).contains("Changed: Карточки закрываются с одной строкой"))
+
+        let back = Self.call("office_move", #"{"refs":["1"],"when":"today"}"#, done.book.office)
+        #expect(back.book.office.findCard(1)?.changed == nil)
+    }
+
+    @Test
+    func doneAsksTheAgentWhatChangedForThePersonOneCardAtATime() {
+        let ticked = Self.call("office_check", #"{"ref":"AIKO-1","action":"tick","item":2}"#)
+
+        let bare = Self.call("office_move", #"{"refs":["1"],"when":"done"}"#, ticked.book.office)
+        #expect(Self.isError(bare))
+        #expect(!bare.changed)
+        #expect(Self.text(bare).hasPrefix("Say in changed, in one line for the person, what changed now that AIKO-1 is done"))
+        #expect(Self.isError(Self.call("office_move", #"{"refs":["1"],"when":"done","changed":"   "}"#, ticked.book.office)))
+
+        let duty = Self.call("office_add", #"{"deck":"AIKO","title":"Read the inbox","when":"today","repeat":"daily"}"#, ticked.book.office)
+        let both = Self.call("office_move", #"{"refs":["AIKO-1","AIKO-4"],"when":"done","changed":"One line"}"#, duty.book.office)
+        #expect(!Self.isError(both))
+        #expect(both.book.office.findCard(1)?.changed == "One line")
+        #expect(both.book.office.findCard(4)?.done == true)
+        #expect(both.book.office.findCard(4)?.changed == nil)
     }
 
     @Test
@@ -315,31 +339,15 @@ struct OfficeServerTests {
     }
 
     @Test
-    func focusSetTakesCardsIntoTodayAndKeepsTheMustMarkTheOwners() {
-        let reply = Self.call("office_focus_set", ##"{"refs":["AIKO-2","#3"],"list":"today"}"##)
+    func moveTakesCardsAlongTheRow() {
+        let reply = Self.call("office_move", ##"{"refs":["AIKO-2","#3"],"when":"today"}"##)
 
-        #expect(Self.text(reply).hasPrefix("Put into Today: AIKO-2, #3."))
+        #expect(Self.text(reply).hasPrefix("Today: AIKO-2, #3."))
         #expect(OfficeDay.list(reply.book.office, .today).map(\.number) == [2, 3])
-        #expect(OfficeDay.list(reply.book.office, .today).allSatisfy { $0.focus?.must == false })
-        #expect(reply.book.office.findCard(2)?.status == .todo)
-        #expect(!(OfficeToolList.all.first { $0.name == "office_focus_set" }?.properties.contains { $0.name == "must" } ?? true))
-    }
 
-    /// A must card stays in Today until it is done: the agent cannot clear it, move it to another
-    /// list or put it into Backlog (D-484).
-    @Test(arguments: [
-        ("office_focus_set", #"{"refs":["AIKO-2"],"list":"clear"}"#),
-        ("office_focus_set", #"{"refs":["AIKO-2"],"list":"tomorrow"}"#),
-        ("office_status", #"{"ref":"AIKO-2","status":"Backlog"}"#),
-    ])
-    func theAgentKeepsAMustCardInToday(_ tool: String, _ arguments: String) {
-        let office = OfficeDay.setMust(OfficeDay.setFocus(Self.sample(), 2, .today, actor: .owner).office, 2, true, .owner).office
-
-        let reply = Self.call(tool, arguments, office)
-
-        #expect(Self.isError(reply))
-        #expect(Self.text(reply).contains("Refused: AIKO-2 has the owner's must mark."))
-        #expect(!reply.changed)
+        let later = Self.call("office_move", #"{"refs":["AIKO-2"],"when":"later"}"#, reply.book.office)
+        #expect(later.book.office.findCard(2)?.when == .later)
+        #expect(Self.isError(Self.call("office_move", #"{"refs":["AIKO-2"],"when":"someday"}"#)))
     }
 
     @Test
@@ -511,7 +519,7 @@ struct OfficeServerTests {
         let text = Self.text(reply)
         #expect(text.hasPrefix("Daily norm of both environments: 2. Today holds 0. Free: 2."))
         #expect(text.contains("AIKO-1 · First"))
-        #expect(text.contains("KL-1 · Lesson · To do · in To do · in the environment work, take it in a session there"))
+        #expect(text.contains("KL-1 · Lesson · Later · first in the queue of Later · in the environment work, take it in a session there"))
         #expect(!reply.changed)
     }
 
@@ -531,7 +539,7 @@ struct OfficeServerTests {
     func aSessionLinksToAReleaseAndTakesItsNextCard() {
         let reply = Self.call("office_session_link", #"{"release":1}"#)
 
-        #expect(Self.text(reply) == "This session works on release #1 Aiko: Cards & Decks now: 0 of 1 cards done. Now: AIKO-1 · First · To do · release #1 Aiko: Cards & Decks · now in this session.")
+        #expect(Self.text(reply) == "This session works on release #1 Aiko: Cards & Decks now: 0 of 1 cards done. Now: AIKO-1 · First · Today · release #1 Aiko: Cards & Decks · now in this session.")
         #expect(OfficeSessions.of(reply.book.office, Self.session)?.card == 1)
     }
 

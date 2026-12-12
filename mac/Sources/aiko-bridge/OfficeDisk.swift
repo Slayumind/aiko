@@ -6,11 +6,14 @@ import Foundation
 /// gate of office.json, the same lock file Windows takes. The rules are in AikoKit; this only reads,
 /// writes and copies. The bridge part of src/Shared/OfficeDisk.cs: the restore is the app's job.
 enum OfficeDisk {
-    /// The Office as it is now, with focus brought to today. Nothing is written.
-    static func read(_ folder: String, _ today: DateOnly) throws -> OfficeBook {
-        var book = try readRaw(folder).book
+    /// The Office as it is now, with focus brought to today, and the name of the file that could not
+    /// be read as an Office (office.json or archive.json), or nil. Nothing is written. A spoiled
+    /// file reads as empty, so every caller decides what to do with it.
+    static func readChecked(_ folder: String, _ today: DateOnly) throws -> (book: OfficeBook, spoiled: String?) {
+        let raw = try readRaw(folder)
+        var book = raw.book
         book.office = OfficeDay.roll(book.office, today)
-        return book
+        return (book, raw.officeSpoiled ? OfficeFile.officeName : raw.archiveSpoiled ? OfficeFile.archiveName : nil)
     }
 
     /// The Offices of the other environments, only read: the day plan and the shared norm need
@@ -40,7 +43,10 @@ enum OfficeDisk {
             var rolled = before.book
             rolled.office = OfficeDay.roll(before.book.office, today)
             let spoiled = before.officeSpoiled ? OfficeFile.officeName : before.archiveSpoiled ? OfficeFile.archiveName : nil
-            let (after, result) = change(rolled, spoiled)
+            var (after, result) = change(rolled, spoiled)
+
+            // Every write keeps the history of the links of sessions (D-611).
+            after.office = SessionHistory.follow(rolled.office, after.office, OfficeMoment.now())
 
             let office = Write(
                 path: officePath, text: OfficeFile.write(after.office), spoiled: before.officeSpoiled,

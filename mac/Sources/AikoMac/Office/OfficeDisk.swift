@@ -55,7 +55,10 @@ enum OfficeDisk {
             let before = try readRaw(folder)
             var rolled = before.book
             rolled.office = OfficeDay.roll(before.book.office, today)
-            let (after, result) = change(rolled, before.spoiledName)
+            var (after, result) = change(rolled, before.spoiledName)
+
+            // Every write keeps the history of the links of sessions (D-611).
+            after.office = SessionHistory.follow(rolled.office, after.office, OfficeMoment.now())
 
             let office = Write(
                 path: officePath, text: OfficeFile.write(after.office), spoiled: before.officeSpoiled,

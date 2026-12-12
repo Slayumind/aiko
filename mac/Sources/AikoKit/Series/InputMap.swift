@@ -19,10 +19,13 @@ public enum InputAction: String, CaseIterable, Sendable {
     case rename
     case delete
     case archive
-    case tick
     case done
     case today
+    /// One step of the selected card or release along its row: nearer or farther (D-588).
+    case step
     case comment
+    /// A shipped release: copy the draft of its notes from the feed (AIKO-626).
+    case copyNotes
     case search
     case closeSession
     case togglePanel
@@ -30,6 +33,12 @@ public enum InputAction: String, CaseIterable, Sendable {
     case dictate
     case editor
     case askCommand
+    /// The window: the two branches of the column, Agents and Office (D-595). Their keys live in the
+    /// tips of the branch chips, not in the keys line.
+    case agents
+    case office
+    /// The dashboard: done work or spend (D-595).
+    case spendView
     case settings
     case paste
     case copy
@@ -39,7 +48,6 @@ public enum InputAction: String, CaseIterable, Sendable {
     case zoomReset
     case nextSession
     case previousSession
-    case removeItem
     case openShell
     /// Into a session, the one key of a session on every screen (D-589).
     case toSession
@@ -60,7 +68,11 @@ public enum InputAction: String, CaseIterable, Sendable {
 
     /// The other language of the words, on the first run (D-616).
     case language
+    /// The question of the guard before a command that cannot be undone (D-594): let it run once,
+    /// let its kind run for the rest of the session (D-598), or refuse. Only the keys line of that
+    /// question offers them.
     case allowOnce
+    case allowSession
     case refuse
 }
 
@@ -86,10 +98,11 @@ public enum InputMap {
         case .rename: "F2"
         case .delete: "Del"
         case .archive: "A"
-        case .tick: "Space"
         case .done: "D"
         case .today: "F"
+        case .step: "Shift+←→"
         case .comment: "C"
+        case .copyNotes: "C"
         case .search: mod + "+Shift+K"
         case .closeSession: mod + "+Shift+W"
         case .togglePanel: mod + "+B"
@@ -97,6 +110,9 @@ public enum InputMap {
         case .dictate: mod + "+Shift+Space"
         case .editor: mod + "+G"
         case .askCommand: "#"
+        case .agents: mod + "+1"
+        case .office: mod + "+2"
+        case .spendView: "V"
         case .settings: mod + "+,"
         case .paste: mod + "+V"
         case .copy: mod + "+Shift+C"
@@ -106,7 +122,6 @@ public enum InputMap {
         case .zoomReset: mod + "+0"
         case .nextSession: mod + "+Tab"
         case .previousSession: mod + "+Shift+Tab"
-        case .removeItem: mod + "+Del"
         case .openShell: mod + "+Enter"
         case .toSession: mod + "+Enter"
         case .newLine: "Shift+Enter"
@@ -125,6 +140,7 @@ public enum InputMap {
         case .openPrivacy: "P"
         case .language: "G"
         case .allowOnce: "Y"
+        case .allowSession: mod + "+Y"
         case .refuse: "N"
         }
     }

@@ -23,7 +23,9 @@ public struct DashOffice: Sendable, Equatable {
 
 /// One thing done: a card closed on a day, or a release shipped in a month. deck is the deck code,
 /// empty for a card without a deck («Другое»). release is the release of a card, nil for a
-/// release. The twin of DashItem in OfficeDashboard.cs.
+/// release. changed is what a card changed for the person, as the one who closed it said
+/// (AIKO-626); nil for a release and for a card done without one. The twin of DashItem in
+/// OfficeDashboard.cs.
 public struct DashItem: Sendable, Equatable {
     public let key: PlanKey
     public let deck: String
@@ -31,8 +33,12 @@ public struct DashItem: Sendable, Equatable {
     public let title: String
     public let at: OfficeMoment
     public let release: PlanKey?
+    public let changed: String?
 
-    public init(_ key: PlanKey, _ deck: String, _ column: Int, _ title: String, _ at: OfficeMoment, _ release: PlanKey?) {
+    public init(
+        _ key: PlanKey, _ deck: String, _ column: Int, _ title: String, _ at: OfficeMoment, _ release: PlanKey?, changed: String? = nil
+    ) {
+        self.changed = changed
         self.key = key
         self.deck = deck
         self.column = column
@@ -208,7 +214,7 @@ public enum OfficeDashboard {
         doneCards(office).compactMap { card in
             guard let column = days.firstIndex(of: dayOf(card.doneAt!, now)) else { return nil }
             let release = card.release.flatMap { office.office.findRelease($0) != nil ? PlanKey(office.environment, $0) : nil }
-            return DashItem(PlanKey(office.environment, card.number), card.deck ?? "", column, card.title, card.doneAt!, release)
+            return DashItem(PlanKey(office.environment, card.number), card.deck ?? "", column, card.title, card.doneAt!, release, changed: card.changed)
         }
     }
 

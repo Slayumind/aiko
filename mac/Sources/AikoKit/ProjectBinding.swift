@@ -29,7 +29,7 @@ public enum ProjectBinding {
         for environment in settings.environments {
             for folder in environment.projectFolders {
                 let root = normalize(platform, folder)
-                if root.count > bestLength && contains(platform, root: root, path: path) {
+                if root.count > bestLength && FolderPaths.contains(root, path) {
                     best = environment
                     bestLength = root.count
                 }
@@ -37,17 +37,6 @@ public enum ProjectBinding {
         }
 
         return best
-    }
-
-    /// D:\work contains D:\work and D:\work\app, and not D:\workshop.
-    private static func contains(_ platform: PlatformConventions, root: String, path: String) -> Bool {
-        let separator = String(platform.directorySeparator)
-        let lowerRoot = root.lowercased()
-        let lowerPath = path.lowercased()
-
-        return lowerPath == lowerRoot
-            || lowerPath.hasPrefix(lowerRoot + separator)
-            || (root.hasSuffix(separator) && lowerPath.hasPrefix(lowerRoot))
     }
 
     private static func normalize(_ platform: PlatformConventions, _ path: String) -> String {

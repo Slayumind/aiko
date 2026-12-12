@@ -6,14 +6,17 @@ public enum PlanScale: String, Sendable, CaseIterable {
     case month = "Month"
 }
 
-/// The Office of one environment as the Plan sees it, under the name of the environment.
+/// The Office of one environment as the Plan sees it, under the name of the environment, with the
+/// signs of the open sessions (OfficeSessions.signOf), none without a window.
 public struct PlanOffice: Sendable, Equatable {
     public let environment: String
     public let office: OfficeData
+    public let sessions: SessionSigns
 
-    public init(_ environment: String, _ office: OfficeData) {
+    public init(_ environment: String, _ office: OfficeData, sessions: SessionSigns = [:]) {
         self.environment = environment
         self.office = office
+        self.sessions = sessions
     }
 }
 
@@ -36,16 +39,13 @@ public struct PlanRow: Sendable, Equatable {
     public let key: PlanKey
     public let deck: String
     public let column: Int
-    public let order: Int
+    public let order: Double
     public let title: String
     public let sign: StateSign?
     public let ticked: Int
     public let total: Int
     public let goal: Bool
     public let release: PlanKey?
-
-    /// A card the owner marked «обязательно» for today that is not done yet (D-484).
-    public var must = false
 
     public var done: Bool { sign == .done }
 }
@@ -90,14 +90,14 @@ public struct PlanBoard: Sendable, Equatable {
     }
 }
 
-/// The Plan (D-549): in the day scale the cards of all environments for today, tomorrow and later
-/// this week; in the month scale the releases and goals for this month, the next one and later. A
+/// The Plan (D-549): in the day scale the cards of all environments for today, tomorrow and the
+/// week, the near part of the row (D-588); in the month scale the releases and goals for this month, the next one and later. A
 /// release not shipped in its month stands in this month without a mark (D-551). Rows are grouped
 /// by deck, in one order for the whole scale: the biggest deck first, «Другое» last. Over today and
 /// tomorrow stands the norm of the day of all environments (D-491). Cases: spec/cases/office-plan.
 /// The twin of OfficePlan.cs.
 public enum OfficePlan {
-    public static let days: [FocusList] = [.today, .tomorrow, .week]
+    public static let days = OfficeDay.near
 
     public static let months: [RoadmapColumn] = [.thisMonth, .nextMonth, .later]
 
@@ -111,20 +111,39 @@ public enum OfficePlan {
         return PlanBoard(scale: scale, columns: columns, decks: decks, norm: norm)
     }
 
-    /// On Sunday the week is over: «later this week» stands only while it still holds a card. It is
+    /// On Sunday the week is over: «На неделе» stands only while it still holds a card. It is
     /// the last column, so the numbers of the others stay as they are (D-567).
     public static func hides(_ scale: PlanScale, _ column: PlanColumn, _ today: DateOnly) -> Bool {
         scale == .day && days[column.index] == .week && today.isoWeekday == 7 && column.count == 0
     }
 
-    /// A row dragged into a column: a card goes to that day of focus, a release to that month,
-    /// above the row before or at the end. The owner moves them.
+    /// A row dragged into a column: a card goes to that horizon, a release to that month, above the
+    /// row before or at the end. The owner moves them.
     public static func move(
-        _ office: OfficeData, _ scale: PlanScale, _ number: Int, _ column: Int, _ today: DateOnly, before: Int? = nil
+        _ office: OfficeData, _ scale: PlanScale, _ number: Int, _ column: Int, _ now: OfficeMoment, before: Int? = nil
     ) -> OfficeResult {
         scale == .day
-            ? OfficeDay.setFocus(office, number, days[column], before: before, actor: .owner)
-            : OfficeReleases.plan(office, number, months[column], today, .owner, before: before)
+            ? OfficeCards.move(office, number, days[column], now, before: before)
+            : OfficeReleases.plan(office, number, months[column], now.day, .owner, before: before)
+    }
+
+    /// Shift+←→ on the Plan (D-588): a card one step along the row, so past Week it leaves the Plan
+    /// for Later; a release one column of the roadmap. The owner moves them.
+    public static func step(
+        _ office: OfficeData, _ scale: PlanScale, _ number: Int, _ direction: Int, _ now: OfficeMoment
+    ) -> OfficeResult {
+        if scale == .day {
+            return OfficeDay.step(office, number, direction, now)
+        }
+
+        guard let release = office.findRelease(number) else {
+            return .refused(office, .notFound)
+        }
+
+        let at = months.firstIndex(of: OfficeReleases.columnOf(release, now.day))! + direction.signum()
+        return release.shipped || !months.indices.contains(at)
+            ? .refused(office, .edge)
+            : OfficeReleases.plan(office, number, months[at], now.day, .owner)
     }
 
     /// The row a dragged one lands above, in the numbers of its own environment: the first row of
@@ -167,7 +186,7 @@ public enum OfficePlan {
         return row.total == 0 ? 0 : Double(row.ticked) / Double(row.total)
     }
 
-    /// The rows of one column grouped by deck; in a group, in their order in focus or on the
+    /// The rows of one column grouped by deck; in a group, in their order in the horizon or on the
     /// roadmap, the first environment first when two orders meet.
     private static func column(_ rows: [PlanRow], _ decks: [String], _ scale: PlanScale, _ index: Int, norm: Int?) -> PlanColumn {
         let groups = decks
@@ -191,14 +210,14 @@ public enum OfficePlan {
                     key: PlanKey(source.environment, card.number),
                     deck: card.deck ?? "",
                     column: column,
-                    order: card.focus?.order ?? 0,
+                    order: card.order,
                     title: card.title,
-                    sign: StateSigns.ofWork(done: card.status == .done, blocked: blocked),
+                    sign: StateSigns.ofWork(
+                        done: card.done, blocked: blocked, session: OfficeSessions.signOf(office, .card, card.number, source.sessions)),
                     ticked: checklist.filter(\.done).count,
                     total: checklist.count,
                     goal: false,
-                    release: release,
-                    must: card.focus?.must == true && card.status != .done)
+                    release: release)
             }
         }
     }
@@ -211,7 +230,7 @@ public enum OfficePlan {
                     key: PlanKey(source.environment, release.number),
                     deck: release.deck,
                     column: column,
-                    order: order,
+                    order: Double(order),
                     title: release.name,
                     sign: nil,
                     ticked: release.criteria.filter(\.done).count,

@@ -1,8 +1,8 @@
 import Foundation
 
 /// The pairs «key action» of the settings (D-558). Each stands at the right of its block and works
-/// while its page is open; the red ones open a question under their block, answered by Enter held
-/// for two seconds or Esc in the keys line. Here is which key does what and in which words; the
+/// while its page is open; the red ones open a question under their block, answered by Space held
+/// half a second or Esc in the keys line (D-589). Here is which key does what and in which words; the
 /// pages only draw and wire them. The twin of SettingsKeys.cs.
 public enum SettingsKeys {
     /// The keys line of the settings: Esc closes them. While a question is open: the held answer
@@ -89,6 +89,9 @@ public enum SettingsKeys {
     // ---- the personality ----
 
     public static var addFact: KeyPair { KeyPair(InputMap.key(.new), Strings.settingsKeyAddFact) }
+
+    /// Saving a fact that is typed: closed while there is no text or it is too long (D-609).
+    public static func saveFact(can: Bool) -> KeyPair { KeyPair(InputMap.key(.open), Strings.keysSave, tone: can ? .normal : .closed) }
 
     public static var openMemoryFile: KeyPair { KeyPair(InputMap.key(.openFile), Strings.settingsKeyOpenFile) }
 

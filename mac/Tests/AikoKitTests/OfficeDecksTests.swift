@@ -54,42 +54,13 @@ struct OfficeDecksTests {
         #expect(Set(OfficeDecks.colors).count == 13)
     }
 
-    @Test
-    func aRowOfTheRegisterCountsTheNearestReleaseAndTheWorkOfItsDeck() {
-        var office = OfficeData()
-        office.decks = [OfficeDeck(code: "AIKO", name: "Aiko"), OfficeDeck(code: "FA", name: "Family").with { $0.kind = .area }]
-        office = OfficeReleases.add(office, "AIKO", "Later one", "", ["a"], .owner).office
-        office = OfficeReleases.add(office, "AIKO", "This month", "", ["a", "b", "c"], .owner).office
-        office = OfficeReleases.plan(office, 2, .thisMonth, Self.today, .owner).office
-        office = OfficeReleases.tick(office, 2, 1, true, .owner).office
-        office = OfficeReleases.add(office, "AIKO", "Shipped", "", [], .owner).office
-        office = OfficeReleases.plan(office, 3, .thisMonth, Self.today, .owner, before: 2).office
-        office = OfficeReleases.ship(office, 3, Self.now, .owner).office
-
-        office = Self.add(office, "AIKO", "To do, in today", .todo)
-        office = OfficeDay.setFocus(office, 1, .today, actor: .owner).office
-        office = Self.add(office, "AIKO", "To do", .todo)
-        office = Self.add(office, "AIKO", "Done today", .todo)
-        office = OfficeDay.setFocus(office, 3, .today, actor: .owner).office
-        office = OfficeCards.done(office, 3, Self.now).office
-        office = Self.add(office, "AIKO", "Open blocker", .backlog, .blocker)
-        office = Self.add(office, "AIKO", "Closed blocker", .done, .blocker)
-        office = Self.add(office, "FA", "Other deck", .todo)
-
-        let rows = OfficeDecks.register(office, Self.today)
-
-        #expect(rows.map(\.deck.code) == ["AIKO", "FA"])
-        #expect(rows[0] == DeckRow(rows[0].deck, office.findRelease(2), 1, 3, 2, 2, 1))
-        #expect(rows[1] == DeckRow(rows[1].deck, nil, 0, 0, 1, 0, 0))
-    }
-
     /// The deck panel edits a deck in place: name, kind, icon and colour change, the code and the
     /// cards stay, and an empty name is refused.
     @Test
     func anEditOfADeckKeepsItsCodeAndCards() {
         var office = OfficeData()
         office.decks = [OfficeDeck(code: "FA", name: "Family")]
-        office = Self.add(office, "FA", "A card", .todo)
+        office = Self.add(office, "FA", "A card", .today)
 
         let edited = OfficeCards.editDeck(office, "FA", .owner) { deck in
             deck.with {
@@ -110,8 +81,8 @@ struct OfficeDecksTests {
     }
 
     static func add(
-        _ office: OfficeData, _ deck: String, _ title: String, _ status: CardStatus, _ type: CardType = .task
+        _ office: OfficeData, _ deck: String, _ title: String, _ when: Horizon, _ type: CardType = .task
     ) -> OfficeData {
-        OfficeCards.add(office, deck, title, now, .owner, type: type, status: status).office
+        OfficeCards.add(office, deck, title, now, .owner, type: type, when: when).office
     }
 }

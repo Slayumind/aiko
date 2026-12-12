@@ -52,8 +52,6 @@ struct OfficePlanCaseTests {
         for name in signs.keys {
             #expect(board.rows.first { Self.name($0) == name }?.sign?.rawValue == signs[name]?.stringValue)
         }
-
-        #expect(Self.strings(expected?["must"]) == board.rows.filter(\.must).map(Self.name))
     }
 
     @Test
@@ -111,11 +109,11 @@ struct OfficePlanCaseTests {
             let office = offices.first { $0.environment == row["environment"]?.stringValue }!.office
             let number = Self.int(row["number"])
             let scale = PlanScale(rawValue: row["scale"]?.stringValue ?? "") ?? .day
-            let result = OfficePlan.move(office, scale, number, Self.int(row["column"]), Self.today)
+            let result = OfficePlan.move(office, scale, number, Self.int(row["column"]), OfficeMoment(Self.today.year, Self.today.month, Self.today.day, 10, 0))
 
             #expect(result.refusal == nil)
             if scale == .day {
-                #expect(result.office.findCard(number)?.focus?.list.rawValue == row["focus"]?.stringValue)
+                #expect(result.office.findCard(number)?.when.rawValue == row["when"]?.stringValue)
             } else {
                 #expect(result.office.findRelease(number)?.month == row["month"]?.stringValue)
             }
@@ -132,19 +130,25 @@ struct OfficePlanCaseTests {
     }
 
     @Test
-    func enterOpensOnlyACardOrARelease() {
+    func enterIsOfferedOnlyWhereItOpensADeck() {
         let card = PlanKey("Aiko", 1)
+        let deck = PlanPick.ofDeck("SL")
+        let column = PlanPick.ofColumn(0)
 
-        #expect(PlanSelection.openable(.ofCard(card)) == card)
-        #expect(PlanSelection.openable(.ofRelease(card)) == card)
-        #expect(PlanSelection.openable(.ofDeck("SL")) == nil)
-        #expect(PlanSelection.openable(nil) == nil)
-        #expect(PlanSelection.keys(.day, selected: false).map(\.key) == ["Tab", "Cmd+Shift+K"])
-        #expect(PlanSelection.keys(.day, selected: true).map(\.key) == ["Tab", "Enter", "Esc", "Cmd+Shift+K"])
-        #expect(PlanSelection.keys(.month, selected: false).map(\.key) == ["Tab", "R", "Cmd+Shift+K"])
-        #expect(PlanSelection.keys(.month, selected: true).map(\.key) == ["Tab", "Enter", "R", "Esc", "Cmd+Shift+K"])
-        #expect(PlanSelection.keys(.month, selected: true)[2].verb == Strings.keysNewRelease)
-        #expect(PlanSelection.keys(.month, selected: true, goal: true)[2].verb == Strings.keysNewGoal)
+        #expect(PlanSelection.work(.ofCard(card)) == card)
+        #expect(PlanSelection.work(.ofRelease(card)) == card)
+        #expect(PlanSelection.work(deck) == nil)
+        #expect(PlanSelection.opens(deck) == "SL")
+        #expect(PlanSelection.opens(column) == nil)
+        #expect(PlanSelection.opens(.ofDeck("")) == nil)
+        #expect(PlanSelection.opens(.ofCard(card)) == nil)
+        #expect(PlanSelection.keys(.day, nil).map(\.key) == ["Tab", "Cmd+Shift+K"])
+        #expect(PlanSelection.keys(.day, deck).map(\.key) == ["Tab", "Enter", "Esc", "Cmd+Shift+K"])
+        #expect(PlanSelection.keys(.day, column).map(\.key) == ["Tab", "Esc", "Cmd+Shift+K"])
+        #expect(PlanSelection.keys(.month, nil).map(\.key) == ["Tab", "R", "Cmd+Shift+K"])
+        #expect(PlanSelection.keys(.month, deck).map(\.key) == ["Tab", "Enter", "R", "Esc", "Cmd+Shift+K"])
+        #expect(PlanSelection.keys(.month, deck)[2].verb == Strings.keysNewRelease)
+        #expect(PlanSelection.keys(.month, deck, goal: true)[2].verb == Strings.keysNewGoal)
     }
 
     @Test

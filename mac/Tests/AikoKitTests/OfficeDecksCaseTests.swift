@@ -33,9 +33,7 @@ struct OfficeDecksCaseTests {
             for (deck, line) in zip(decks, environment.decks) {
                 let name = deck["code"]?.stringValue ?? ""
                 #expect(name == line.deck.code)
-                #expect(Self.int(deck["backlog"]) == line.backlog, "\(name)")
-                #expect(Self.int(deck["todo"]) == line.todo, "\(name)")
-                #expect(Self.int(deck["done"]) == line.done, "\(name)")
+                #expect((deck["counts"]?.arrayValue ?? []).map { Self.int($0) } == line.counts, "\(name)")
                 #expect(Self.numbers(deck["releases"]) == line.releases.map { Optional($0.number) }, "\(name)")
                 #expect(Self.int(deck["shipped"]) == line.shipped, "\(name)")
                 #expect(Self.maybe(deck["now"]) == line.now?.number, "\(name)")
@@ -64,7 +62,7 @@ struct OfficeDecksCaseTests {
         let columns = expected?["columns"]?.arrayValue ?? []
         #expect(columns.count == board.columns.count)
         for (want, column) in zip(columns, board.columns) {
-            #expect(want["status"]?.stringValue == column.status.rawValue)
+            #expect(want["when"]?.stringValue == column.when.rawValue)
             let groups = (want["groups"]?.arrayValue ?? []).map { group -> String in
                 let parts = group.arrayValue ?? []
                 return "\(Self.maybe(parts[0]).map { String($0) } ?? ""):\(Self.numbers(parts[1]).map { "\($0!)" }.joined(separator: ","))"
@@ -75,11 +73,9 @@ struct OfficeDecksCaseTests {
             let shipped = (want["shipped"]?.arrayValue ?? []).map { "\(Self.int(Self.at($0, 0))) \(Self.int(Self.at($0, 1)))" }
             #expect(shipped == column.shipped.map { "\($0.release.number) \($0.cards)" })
             #expect(Self.int(want["count"]) == column.count)
+            #expect(Self.int(want["total"]) == column.total)
         }
 
-        #expect(Self.int(expected?["backlog"]) == board.backlog)
-        #expect(Self.int(expected?["todo"]) == board.todo)
-        #expect(Self.int(expected?["done"]) == board.done)
         #expect(Self.int(expected?["total"]) == board.total)
         #expect(Self.numbers(expected?["releases"]) == board.releases.map { Optional($0.number) })
         #expect(Self.numbers(expected?["shippedReleases"]) == board.shipped.map { Optional($0.number) })
@@ -155,18 +151,14 @@ struct OfficeDecksCaseTests {
     func theKeysLinesSayWhatTheKeysDoHere() {
         let keys = Self.cases["keys"]
 
-        #expect(Self.strings(keys?["register"]) == DeckSelection.registerKeys(selected: false).map(\.key))
-        #expect(Self.strings(keys?["registerSelected"]) == DeckSelection.registerKeys(selected: true).map(\.key))
         // The keys of the cases are those of Windows: Cmd on the Mac is Ctrl there.
         let windows = { (keys: [KeyPair]) in keys.map { $0.key.replacingOccurrences(of: "Cmd+", with: "Ctrl+") } }
         #expect(Self.strings(keys?["deck"]) == windows(DeckSelection.deckKeys(selected: false)))
-        #expect(Self.strings(keys?["deck"]) == windows(DeckSelection.deckKeys(selected: true)))
-        #expect(DeckSelection.registerKeys(selected: false)[0].verb == Strings.planKeyOpen)
-        #expect(DeckSelection.registerKeys(selected: true)[0].verb == Strings.decksKeyOpenDeck)
-        #expect(DeckSelection.deckKeys(selected: false)[4].verb == Strings.deckKeyBack)
-        #expect(DeckSelection.deckKeys(selected: true)[4].verb == Strings.planKeyClear)
-        #expect(DeckSelection.deckKeys(selected: false)[2].verb == Strings.keysNewRelease)
-        #expect(DeckSelection.deckKeys(selected: false, area: true)[2].verb == Strings.keysNewGoal)
+        #expect(Self.strings(keys?["deckSelected"]) == windows(DeckSelection.deckKeys(selected: true)))
+        #expect(DeckSelection.deckKeys(selected: false)[1].verb == Strings.planKeyScale)
+        #expect(DeckSelection.deckKeys(selected: true)[5].verb == Strings.planKeyClear)
+        #expect(DeckSelection.deckKeys(selected: false)[3].verb == Strings.keysNewRelease)
+        #expect(DeckSelection.deckKeys(selected: false, area: true)[3].verb == Strings.keysNewGoal)
     }
 
     @Test
@@ -187,6 +179,55 @@ struct OfficeDecksCaseTests {
     @Test
     func aDeckOfAnotherOfficeHasNoBoard() {
         #expect(OfficeBoard.board(Self.offices()[0].office, "GPA", Self.today) == nil)
+    }
+
+    @Test
+    func aDeckByMonthsLaysItsReleasesAlongTheRowOfARelease() {
+        let want = Self.cases["months"]
+        let board = DeckMonths.board(Self.offices()[0].office, want?["deck"]?.stringValue ?? "", Self.today)
+        let columns = want?["columns"]?.arrayValue ?? []
+
+        #expect(columns.count == board.count)
+        for (rows, column) in zip(columns, board) {
+            let expected = (rows.arrayValue ?? []).map { row in (row.arrayValue ?? []).map { Self.int($0) } }
+            #expect(expected == column.rows.map { [$0.release.number, $0.ticked, $0.criteria, $0.cardsDone, $0.cards] })
+        }
+
+        let bars = board.flatMap(\.rows).filter { !$0.bar.isEmpty }.map(\.release.number)
+        #expect((want?["bars"]?.arrayValue ?? []).map { Self.int($0) } == bars)
+    }
+
+    /// ↑↓ on a deck by months go through its releases in reading order, the shipped ones last (D-595).
+    @Test
+    func arrowsOnADeckByMonthsStepThroughItsReleases() {
+        let board = DeckMonths.board(Self.offices()[0].office, "AIKO", Self.today)
+
+        #expect(BoardStep.months(board, nil, 1) == .ofRelease(12))
+        #expect(BoardStep.months(board, .ofRelease(10), 1) == .ofRelease(11))
+        #expect(BoardStep.months(board, nil, -1) == .ofRelease(13))
+        #expect(BoardStep.months(board, .ofRelease(13), 1) == .ofRelease(13))
+    }
+
+    @Test
+    func theColumnOfDecksWeighsEachDeckOnItsScreen() {
+        let want = Self.cases["weights"]
+        let plan = DeckWeights.ofPlan(OfficePlan.board(Self.offices(), .day, Self.today))
+        #expect(Self.weights(want?["plan"]) == plan)
+        #expect(DeckWeights.of(plan, DeckId("Aiko", "SL")) == DeckWeights.empty)
+
+        for row in want?["spend"]?.arrayValue ?? [] {
+            let spend = (row["spend"]?.objectValue?.members ?? []).map { (Self.deck($0.key), $0.value.doubleValue ?? 0) }
+            #expect(Self.weights(row["shares"]) == DeckWeights.ofSpend(Dictionary(uniqueKeysWithValues: spend)))
+        }
+    }
+
+    private static func deck(_ name: String) -> DeckId {
+        let parts = name.split(separator: ":").map(String.init)
+        return DeckId(parts[0], parts[1])
+    }
+
+    private static func weights(_ node: JsonNode?) -> [DeckId: String] {
+        Dictionary(uniqueKeysWithValues: (node?.objectValue?.members ?? []).map { (deck($0.key), $0.value.stringValue ?? "") })
     }
 
     private static func pick(_ node: JsonNode?) -> DeckPick? {

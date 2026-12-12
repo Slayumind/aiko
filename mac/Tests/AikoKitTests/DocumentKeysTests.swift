@@ -41,7 +41,7 @@ struct DocumentKeysTests {
     func aKeyDoesWhatItsOpenPairDoes() {
         for row in Self.cases["press"]?.arrayValue ?? [] {
             let keys = DocumentKeys.card(Self.card(row["card"]))
-            let action = DocumentKeys.actionOf(keys, row["key"]?.stringValue ?? "")
+            let action = DocumentKeys.actionOf(keys, (row["key"]?.stringValue ?? "").replacingOccurrences(of: "Ctrl+", with: "Cmd+"))
 
             #expect(action?.rawValue == row["action"]?.stringValue, "\(row.toJsonString(escaping: .relaxed))")
         }
@@ -59,19 +59,6 @@ struct DocumentKeysTests {
                 goal: row["goal"]?.boolValue ?? false)
 
             #expect(words == row[column]?.stringValue)
-        }
-    }
-
-    @Test(arguments: [(StringLanguage.english, "en"), (StringLanguage.russian, "ru")])
-    func theCommentsHaveTheirPairOnceThereAreSome(language: StringLanguage, column: String) {
-        Strings.language = language
-        defer { Strings.language = .english }
-
-        for row in Self.cases["comment"]?.arrayValue ?? [] {
-            let pair = DocumentKeys.commentPair(Int(row["comments"]?.int64Value ?? 0))
-            let expected = row[column]?.arrayValue
-            #expect(pair?.key == expected?.first?.stringValue, "\(row.toJsonString(escaping: .relaxed))")
-            #expect(pair?.verb == expected?.last?.stringValue, "\(row.toJsonString(escaping: .relaxed))")
         }
     }
 
@@ -96,7 +83,6 @@ struct DocumentKeysTests {
 
     private static func card(_ state: JsonNode?) -> CardWindowState {
         CardWindowState(
-            items: Int(state?["items"]?.int64Value ?? 0),
             open: Int(state?["open"]?.int64Value ?? 0),
             done: state?["done"]?.boolValue ?? false,
             inSession: state?["session"]?.boolValue ?? false,
@@ -104,6 +90,7 @@ struct DocumentKeysTests {
     }
 
     private func same(_ row: JsonNode, _ column: String, _ keys: [DocumentKey]) {
+        // The keys of the cases are those of Windows: Cmd on the Mac is Ctrl there.
         let name = row["name"]?.stringValue ?? ""
         let pairs = (row[column]?.arrayValue ?? []).map { pair -> String in
             let parts = pair.arrayValue ?? []
@@ -111,7 +98,7 @@ struct DocumentKeysTests {
         }
         let actions = (row["actions"]?.arrayValue ?? []).map { $0.stringValue ?? "" }
 
-        #expect(keys.map { "\($0.pair.key) | \($0.pair.verb) | \($0.pair.tone.rawValue)" } == pairs, "\(name)")
+        #expect(keys.map { "\($0.pair.key.replacingOccurrences(of: "Cmd+", with: "Ctrl+")) | \($0.pair.verb) | \($0.pair.tone.rawValue)" } == pairs, "\(name)")
         #expect(keys.map(\.action.rawValue) == actions, "\(name)")
     }
 }

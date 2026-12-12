@@ -72,8 +72,9 @@ public enum SearchMoves {
 
     /// The pairs of the keys line. While the red strip asks: hold Enter to delete, Esc to cancel. On
     /// a card of the archive: R returns it, Del asks to delete it. Elsewhere the arrows, Enter, Tab and
-    /// Esc, which clears the selection or goes back.
-    public static func keys(_ pick: SearchKey?, asking: Bool) -> [KeyPair] {
+    /// Esc, which clears the selection or goes back. A selected card or release puts Cmd+Enter to
+    /// session first.
+    public static func keys(_ pick: SearchKey?, asking: Bool, session: Bool? = nil) -> [KeyPair] {
         if asking {
             return [KeyPairs.holdToDelete, KeyPairs.cancel]
         }
@@ -82,7 +83,7 @@ public enum SearchMoves {
             return [KeyPair(InputMap.key(.restore), Strings.searchKeyRestore), KeyPairs.delete, KeyPair(InputMap.key(.back), Strings.planKeyClear)]
         }
 
-        return [
+        return KeyPairs.sessionFirst(session) + [
             KeyPair(InputMap.key(.pick), Strings.keysPick),
             KeyPair(InputMap.key(.open), Strings.planKeyOpen),
             KeyPair(InputMap.key(.switchView), Strings.searchKeyGroup),

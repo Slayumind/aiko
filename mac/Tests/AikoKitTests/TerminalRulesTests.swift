@@ -70,14 +70,31 @@ struct TerminalRulesTests {
     func everySoundCaseSoundsTheSameWay() {
         for row in SpecCases.json("notices")["sounds"]?.arrayValue ?? [] {
             let sound = !(row["soundOff"]?.boolValue ?? false)
-            let sounds = Notices.sounds(
+            let sign = Notices.soundOf(
                 Self.activity(row["before"]?.stringValue),
                 Self.activity(row["now"]?.stringValue)!,
                 sound: sound,
                 inFocus: row["inFocus"]?.boolValue ?? false,
                 open: row["open"]?.boolValue ?? false)
-            #expect(sounds == row["sounds"]?.boolValue)
+            #expect(sign?.rawValue == row["sound"]?.stringValue, "\(row.toJsonString(escaping: .relaxed))")
         }
+    }
+
+    @Test
+    func ofManySoundsAtOnceTheMostImportantPlays() {
+        for row in SpecCases.json("notices")["loudest"]?.arrayValue ?? [] {
+            let parts = row.arrayValue ?? []
+            let signs = (parts[0].arrayValue ?? []).map { $0.stringValue.flatMap(StateSign.init(rawValue:)) }
+            #expect(Notices.loudest(signs)?.rawValue == parts[1].stringValue)
+        }
+    }
+
+    /// Chips and the island draw the marks the most important first: / ? ~, then * works (D-584,
+    /// D-587).
+    @Test
+    func marksGoRedThenYellowThenGreenThenWorking() {
+        let all = SessionCounts(working: 1, waiting: 1, done: 1, stopped: 1, firstWaiting: nil)
+        #expect(all.marks.map(\.sign) == [.stopped, .asksYou, .yourTurn, .working])
     }
 
     @Test

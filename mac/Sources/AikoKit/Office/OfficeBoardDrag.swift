@@ -1,6 +1,6 @@
 import Foundation
 
-/// One row of a column of the deck screen: the "+" row of the backlog, the name of a release, a
+/// One row of a column of the deck screen: the "+" row of Later, the name of a release, a
 /// goal or of no release with the number of its cards in the column, or a card. The twin of
 /// BoardRow in BoardList.cs, without the drawing.
 public struct BoardRow: Sendable, Equatable, Identifiable {
@@ -44,15 +44,15 @@ public struct BoardRow: Sendable, Equatable, Identifiable {
 }
 
 extension OfficeBoard {
-    /// The rows of one column: the "+" row first in the backlog of a deck that is there, then each
+    /// The rows of one column: the "+" row first in Later of a deck that is there, then each
     /// group of OfficeBoard.groups with its cards under it.
-    public static func rows(_ office: OfficeData, _ deck: String, _ status: CardStatus, _ today: DateOnly) -> [BoardRow] {
+    public static func rows(_ office: OfficeData, _ deck: String, _ when: Horizon, _ today: DateOnly) -> [BoardRow] {
         guard office.findDeck(deck) != nil else {
             return []
         }
 
-        var rows = status == .backlog ? [BoardRow.add] : []
-        for group in groups(office, deck, status, today) {
+        var rows = when == .later ? [BoardRow.add] : []
+        for group in groups(office, deck, when, today) {
             rows.append(.group(group))
             rows += group.cards.map { .card($0, in: group.release?.number) }
         }
@@ -76,14 +76,14 @@ public struct BoardSpan: Sendable, Equatable {
 /// One column of the deck screen as a drag sees it: its rows, the spans of the rows on screen by
 /// their place in the column, and the top and bottom of its list.
 public struct BoardColumn: Sendable, Equatable {
-    public let status: CardStatus
+    public let when: Horizon
     public let rows: [BoardRow]
     public let spans: [Int: BoardSpan]
     public let listTop: Double
     public let listBottom: Double
 
-    public init(status: CardStatus, rows: [BoardRow], spans: [Int: BoardSpan], listTop: Double, listBottom: Double) {
-        self.status = status
+    public init(when: Horizon, rows: [BoardRow], spans: [Int: BoardSpan], listTop: Double, listBottom: Double) {
+        self.when = when
         self.rows = rows
         self.spans = spans
         self.listTop = listTop
@@ -95,11 +95,11 @@ public struct BoardColumn: Sendable, Equatable {
 /// for the end of its group), and the place in the column where the gap opens (nil when its group
 /// is not in that column).
 public struct BoardAim: Sendable, Equatable {
-    public let to: CardStatus
+    public let to: Horizon
     public let before: Int?
     public let gap: Int?
 
-    public init(to: CardStatus, before: Int?, gap: Int?) {
+    public init(to: Horizon, before: Int?, gap: Int?) {
         self.to = to
         self.before = before
         self.gap = gap
@@ -115,7 +115,7 @@ public struct BoardAim: Sendable, Equatable {
 /// 2026-11-24 found such a pair).
 public struct BoardDrag: Sendable, Equatable {
     /// The column and the place in it of the dragged card.
-    public let from: CardStatus
+    public let from: Horizon
     public let index: Int
     public let card: Int
     public let group: Int?
@@ -123,7 +123,7 @@ public struct BoardDrag: Sendable, Equatable {
     /// The height of the dragged row, the room the gap takes.
     public let height: Double
 
-    public init(from: CardStatus, index: Int, card: Int, group: Int?, height: Double) {
+    public init(from: Horizon, index: Int, card: Int, group: Int?, height: Double) {
         self.from = from
         self.index = index
         self.card = card
@@ -138,7 +138,7 @@ public struct BoardDrag: Sendable, Equatable {
             return nil
         }
 
-        return BoardDrag(from: column.status, index: index, card: card.number, group: column.rows[index].group, height: span.height)
+        return BoardDrag(from: column.when, index: index, card: card.number, group: column.rows[index].group, height: span.height)
     }
 
     /// Where the card would land with the middle of its copy at this height over this column. As
@@ -156,7 +156,7 @@ public struct BoardDrag: Sendable, Equatable {
             guard let number = column.rows[at].card?.number, column.rows[at].kind == .card,
                   let place = group.firstIndex(of: number) else { continue }
             first = first < 0 ? place : min(first, place)
-            if middle > span.top + closed(column.status, at) + span.height / 2 {
+            if middle > span.top + closed(column.when, at) + span.height / 2 {
                 passed = max(passed, place)
             }
         }
@@ -165,31 +165,31 @@ public struct BoardDrag: Sendable, Equatable {
         // screen, which is the first of the group when the list is not scrolled past it.
         let place = passed >= 0 ? passed + 1 : max(first, 0)
         let before = place < group.count ? group[place] : nil
-        return BoardAim(to: column.status, before: before, gap: gap(in: column.rows, before: before))
+        return BoardAim(to: column.when, before: before, gap: gap(in: column.rows, before: before))
     }
 
     /// How far the row at this place of a column moves: up by the height of the dragged card when
     /// it stood under it, down again when it stands at or under the gap. Nothing moves while the
     /// pointer is over no column. The dragged card itself does not move: the copy stands for it.
-    public func shift(_ status: CardStatus, _ at: Int, aim: BoardAim?) -> Double {
-        guard let aim, !(status == from && at == index) else {
+    public func shift(_ when: Horizon, _ at: Int, aim: BoardAim?) -> Double {
+        guard let aim, !(when == from && at == index) else {
             return 0
         }
 
-        let opened = status == aim.to && aim.gap.map { at >= $0 } == true ? height : 0
-        return closed(status, at) + opened
+        let opened = when == aim.to && aim.gap.map { at >= $0 } == true ? height : 0
+        return closed(when, at) + opened
     }
 
     /// The top of the gap in the column it opens in, from a row next to it that is on screen and
     /// where that row goes; nil when neither is on screen or the gap is out of the list.
     public func gapTop(_ column: BoardColumn, aim: BoardAim) -> Double? {
-        guard let gap = aim.gap, aim.to == column.status else {
+        guard let gap = aim.gap, aim.to == column.when else {
             return nil
         }
 
         var top: Double?
-        for (at, span) in column.spans where !(column.status == from && at == index) {
-            let moved = span.top + shift(column.status, at, aim: aim)
+        for (at, span) in column.spans where !(column.when == from && at == index) {
+            let moved = span.top + shift(column.when, at, aim: aim)
             if at == gap {
                 top = moved - height
                 break
@@ -214,8 +214,8 @@ public struct BoardDrag: Sendable, Equatable {
     }
 
     /// How far a row stands up because the dragged card left its column.
-    private func closed(_ status: CardStatus, _ at: Int) -> Double {
-        status == from && at > index ? -height : 0
+    private func closed(_ when: Horizon, _ at: Int) -> Double {
+        when == from && at > index ? -height : 0
     }
 
     /// The place in a column the dragged card takes: the place of the card it stands before, or the

@@ -4,19 +4,14 @@ import Foundation
 /// a refusal says why and what to do next. Lines end with "\n" on both systems, so the same reply
 /// reads the same on Windows and on the Mac.
 public enum OfficeWords {
-    public static func status(_ status: CardStatus) -> String {
-        switch status {
-        case .backlog: return "Backlog"
-        case .todo: return "To do"
-        case .done: return "Done"
-        }
-    }
-
-    public static func list(_ list: FocusList) -> String {
-        switch list {
+    /// The words of the row (D-588), the same for the agent as for the window.
+    public static func when(_ when: Horizon) -> String {
+        switch when {
         case .today: return "Today"
         case .tomorrow: return "Tomorrow"
-        case .week: return "Later this week"
+        case .week: return "This week"
+        case .later: return "Later"
+        case .done: return "Done"
         }
     }
 
@@ -37,18 +32,11 @@ public enum OfficeWords {
         "\(isArea(office, release) ? "goal" : "release") #\(release.number) \(release.name)"
     }
 
-    /// One short line: reference, title, status, release, and marks for focus and blockers.
+    /// One short line: reference, title, when, release, and a mark for blockers.
     public static func cardLine(_ office: OfficeData, _ card: OfficeCard, _ session: String? = nil) -> String {
-        var line = "\(OfficeRefs.of(card)) · \(card.title) · \(status(card.status))"
+        var line = "\(OfficeRefs.of(card)) · \(card.title) · \(when(card.when))"
         if let number = card.release, let found = office.findRelease(number) {
             line += " · " + release(office, found)
-        }
-
-        if let focus = card.focus {
-            line += " · " + list(focus.list)
-            if focus.must {
-                line += " (must)"
-            }
         }
 
         if !OfficeCards.blockersOf(office, card.number).isEmpty {
@@ -67,17 +55,20 @@ public enum OfficeWords {
     public static func cardDetails(_ office: OfficeData, _ card: OfficeCard, _ session: String?) -> String {
         let text = OfficeLines()
         text.line("\(OfficeRefs.of(card)) · \(card.title)")
-        text.line("Deck: \(card.deck ?? "inbox") · type: \(type(card.type)) · status: \(status(card.status))")
+        text.line("Deck: \(card.deck ?? "inbox") · type: \(type(card.type)) · when: \(when(card.when))")
         if let number = card.release, let found = office.findRelease(number) {
             text.line("In \(release(office, found))")
-        }
-
-        if let focus = card.focus {
-            text.line("Date: \(list(focus.list))\(focus.must ? ", must (the owner's mark)" : "")")
+            if let wave = found.waves.first(where: { $0.id == card.wave }) {
+                text.line("In wave \(wave.id) · \(wave.name) · \(wave.live ? "live" : "in progress")")
+            }
         }
 
         if card.repeats != .none {
             text.line("Repeats: \(card.repeats.rawValue.lowercased())")
+        }
+
+        if let changed = card.changed {
+            text.line("Changed: " + changed)
         }
 
         if let holder = OfficeSessions.holderOf(office, card.number) {
@@ -94,7 +85,7 @@ public enum OfficeWords {
         let items = Checklist.items(card.description)
         if !items.isEmpty {
             text.line().line("Checklist (\(items.filter(\.done).count) of \(items.count) done):")
-            appendChecklist(text, items)
+            appendChecklist(text, card)
         }
 
         let blockers = OfficeCards.blockersOf(office, card.number)
@@ -106,8 +97,7 @@ public enum OfficeWords {
         }
 
         if !card.blocks.isEmpty {
-            let names = card.blocks.map { number in office.findCard(number).map(OfficeRefs.of) ?? "#\(number)" }
-            text.line().line("Blocks: " + names.joined(separator: ", "))
+            text.line().line("Blocks: " + blockedRefs(office, card))
         }
 
         if !card.comments.isEmpty {
@@ -129,7 +119,7 @@ public enum OfficeWords {
 
         let text = OfficeLines()
         text.line("\(OfficeRefs.of(card)) checklist (\(items.filter(\.done).count) of \(items.count) done):")
-        appendChecklist(text, items)
+        appendChecklist(text, card)
         return text.trimmedEnd
     }
 
@@ -155,16 +145,31 @@ public enum OfficeWords {
         if !release.criteria.isEmpty {
             text.line().line("Criteria (\(release.criteria.filter(\.done).count) of \(release.criteria.count) ticked):")
             for criterion in release.criteria {
-                text.line("  \(criterion.id). [\(criterion.done ? "x" : " ")] \(criterion.text)")
+                text.line("  \(criterion.id). \(mark(criterion.done)) \(criterion.text)")
+                if let now = criterion.now {
+                    text.line("     now: " + now)
+                }
             }
         }
 
-        let cards = office.cards
-            .filter { $0.release == release.number }
-            .stableSorted { ($0.status == .done ? 1 : 0, $0.position) < ($1.status == .done ? 1 : 0, $1.position) }
-        if !cards.isEmpty {
+        // The cards by waves (D-592): each wave with its id and state, then the cards without one.
+        let groups = OfficeWaves.groups(office, release.number)
+        if release.waves.isEmpty && !groups.isEmpty {
             text.line().line("Cards:")
-            for card in cards {
+        }
+
+        for group in groups {
+            if !release.waves.isEmpty {
+                text.line().line(group.wave.map { wave in
+                    "Wave \(wave.id) · \(wave.name) · \(wave.liveAt.map { "live since " + $0.day.text } ?? "in progress"):"
+                } ?? "Without a wave:")
+            }
+
+            if group.cards.isEmpty {
+                text.line("  (no cards)")
+            }
+
+            for card in group.cards.inRow() {
                 text.line("  " + cardLine(office, card, session))
             }
         }
@@ -197,23 +202,23 @@ public enum OfficeWords {
         case .notFound:
             return "Not found\(what.map { ": " + $0 } ?? ""). Check the reference with office_list or office_show."
         case .ownerOnly:
-            return "Refused: only the owner decides this (D-469). Ask him. If he asked for exactly this change in so many words, call again with ownerAsked: true."
+            return "Refused: only the owner decides this. Ask him. If he asked for exactly this change in so many words, call again with ownerAsked: true."
         case .openChecklist:
-            return "Refused: \(what ?? "the card") has \(count) open checklist item\(count == 1 ? "" : "s"). Tick each one or remove it with office_check, then mark the card done (D-480)."
+            return "Refused: \(what ?? "the card") has \(count) open checklist item\(count == 1 ? "" : "s"). Tick each one or remove it with office_check, then mark the card done."
         case .openCriteria:
-            return "Refused: \(what ?? "the release") has \(count) criteri\(count == 1 ? "on" : "a") without a tick. It ships only with every criterion ticked (D-515)."
+            return "Refused: \(what ?? "the release") has \(count) criteri\(count == 1 ? "on" : "a") without a tick. It ships only with every criterion ticked."
         case .emptyTitle:
             return "Refused: the text is empty."
         case .otherDeck:
             return "Refused: the card is not in the release of this session."
         case .heldCriterion:
-            return "Refused: \(count) open blocker\(count == 1 ? " holds" : "s hold") this criterion. Close the blocker first, or take it off the criterion with office_set_release (D-564)."
+            return "Refused: \(count) open blocker\(count == 1 ? " holds" : "s hold") this criterion. Close the blocker first, or take it off the criterion with office_set_release."
         case .shipped:
             return "Refused: this release is shipped or this goal reached. It takes no changes."
         case .blockLoop:
             return "Refused: a blocker that blocks other cards keeps its type."
-        case .doneCard:
-            return "Refused: a done card needs no date."
+        case .edge:
+            return "Refused: the card is at the end of the row, or done. Mark it done with office_move when: done, or move a done card back by its name."
         case .takenBySession:
             return "Refused: another session works on \(what ?? "this card") now. Take another card."
         case .badCode:
@@ -237,8 +242,12 @@ public enum OfficeWords {
             return "\(OfficeRefs.of(blocker)) blocks no card now."
         }
 
-        let names = blocker.blocks.map { number in office.findCard(number).map(OfficeRefs.of) ?? "#\(number)" }
-        return "\(OfficeRefs.of(blocker)) blocks \(names.joined(separator: ", ")) now."
+        return "\(OfficeRefs.of(blocker)) blocks \(blockedRefs(office, blocker)) now."
+    }
+
+    /// The refs of the cards a blocker holds: "AIKO-12, #40" for a card that is gone.
+    private static func blockedRefs(_ office: OfficeData, _ blocker: OfficeCard) -> String {
+        blocker.blocks.map { number in office.findCard(number).map(OfficeRefs.of) ?? "#\(number)" }.joined(separator: ", ")
     }
 
     /// "a task", "an idea": the article a type word takes in English.
@@ -261,15 +270,16 @@ public enum OfficeWords {
         return text
     }
 
-    /// A must card stays in Today until it is done: only the owner takes it out (D-484).
-    public static func mustKept(_ what: String) -> String {
-        "Refused: \(what) has the owner's must mark. It stays in Today until it is done; only the owner takes it out, in the Aiko window (D-484)."
+    /// The checklist as the agent reads it. Only open: the done items are left out.
+    static func appendChecklist(_ text: OfficeLines, _ card: OfficeCard, onlyOpen: Bool = false) {
+        for item in Checklist.items(card.description) where !onlyOpen || !item.done {
+            text.line("  \(item.index + 1). \(mark(item.done)) \(item.text)")
+        }
     }
 
-    private static func appendChecklist(_ text: OfficeLines, _ items: [Checklist.Item]) {
-        for item in items {
-            text.line("  \(item.index + 1). [\(item.done ? "x" : " ")] \(item.text)")
-        }
+    /// The sign of a line that is done or open, as the window shows it.
+    private static func mark(_ done: Bool) -> String {
+        StateSigns.inRow(StateSigns.ofWork(done: done, blocked: false))
     }
 }
 

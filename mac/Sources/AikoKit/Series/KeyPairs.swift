@@ -14,7 +14,7 @@ public enum KeyTone: String, Sendable, Equatable {
 
 /// One pair of the keys line at the bottom of a screen or a window: the key and one or two words
 /// of what it does. A pair is also a button: a click does what the key does. A pair that holds
-/// confirms only while the key or the mouse is held for two seconds (HoldToConfirm, D-557).
+/// confirms only while the key or the mouse is held for half a second (HoldToConfirm, D-589).
 public struct KeyPair: Sendable, Equatable {
     public let key: String
     public let verb: String
@@ -31,8 +31,20 @@ public struct KeyPair: Sendable, Equatable {
 
 /// The pairs that come back on many screens, in the words of the strings. The twin of KeyPairs.cs.
 public enum KeyPairs {
-    /// "/ search": the search in the title bar (D-555).
+    /// "Cmd+Shift+K search": the one search of the window, in the Office and in a session (D-574).
     public static var search: KeyPair { KeyPair(InputMap.key(.search), Strings.keysSearch) }
+
+    /// "Cmd+Enter to session" on a selected card or release, the same on every screen: running says
+    /// that a session works on it already, and the key goes there in place of a second one.
+    public static func toSession(_ running: Bool) -> KeyPair {
+        KeyPair(InputMap.key(.toSession), running ? Strings.keysToSession : Strings.keysSession, tone: .ready)
+    }
+
+    /// The pair of the session first when a card or a release is selected: a nil session means
+    /// nothing is selected that a session can work on.
+    public static func sessionFirst(_ session: Bool?) -> [KeyPair] {
+        session.map { [toSession($0)] } ?? []
+    }
 
     /// "Esc cancel": the way out of a question.
     public static var cancel: KeyPair { KeyPair(InputMap.key(.back), Strings.keysCancel) }

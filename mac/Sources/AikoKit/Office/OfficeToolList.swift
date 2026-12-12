@@ -6,6 +6,7 @@ public enum OfficeToolList {
     public static let decks = "office_decks"
     public static let deckAdd = "office_deck_add"
     public static let deckEdit = "office_deck_edit"
+    public static let deckMove = "office_deck_move"
     public static let list = "office_list"
     public static let show = "office_show"
     public static let focus = "office_focus"
@@ -13,16 +14,20 @@ public enum OfficeToolList {
     public static let roadmap = "office_roadmap"
     public static let add = "office_add"
     public static let edit = "office_edit"
-    public static let status = "office_status"
+    public static let move = "office_move"
     public static let check = "office_check"
     public static let comment = "office_comment"
     public static let block = "office_block"
     public static let unblock = "office_unblock"
-    public static let focusSet = "office_focus_set"
     public static let tickCriterion = "office_tick_criterion"
     public static let releaseAdd = "office_release_add"
     public static let releaseEdit = "office_release_edit"
     public static let setRelease = "office_set_release"
+    public static let waveAdd = "office_wave_add"
+    public static let waveEdit = "office_wave_edit"
+    public static let waveDelete = "office_wave_delete"
+    public static let waveLive = "office_wave_live"
+    public static let setWave = "office_set_wave"
     public static let releasePlan = "office_release_plan"
     public static let ship = "office_ship"
     public static let archive = "office_archive"
@@ -40,9 +45,11 @@ public enum OfficeToolList {
         "True only when the owner asked for exactly this change in so many words in this conversation. Never set it on your own judgement."
 
     private static let ownersWord =
-        " This is the owner's decision (D-469): call it only when he asked for it, and pass ownerAsked: true."
+        " This is the owner's decision: call it only when he asked for it, and pass ownerAsked: true."
 
     private static let ownerAsked = McpProperty("ownerAsked", "boolean", ownerAskedHelp)
+
+    private static let waveId = McpProperty("wave", "integer", "The id of the wave, as office_release shows it.")
 
     private static let ref = McpProperty("ref", "string", refHelp)
 
@@ -51,12 +58,16 @@ public enum OfficeToolList {
     private static let releaseNumber = McpProperty(
         "release", "integer", "The number of a release or a goal, as office_roadmap shows it (#3 is 3).")
 
-    /// A duty that comes back (D-471, D-507): daily goes into Today by itself, weekly into Later
-    /// this week on Monday; none stops it.
+    /// A duty that comes back (D-471, D-507): daily goes into Today by itself, weekly into This
+    /// week on Monday; none stops it.
     private static let repeatArgument = McpProperty(
         "repeat", "string",
-        "A duty that comes back: daily goes into Today by itself, weekly into Later this week each Monday; none stops it.",
+        "A duty that comes back: daily goes into Today by itself, weekly into This week each Monday; none stops it.",
         enumValues: ["none", "daily", "weekly"])
+
+    /// The row of a card (D-575, D-588): one field from a promise to the queue, and done at its end.
+    private static let rowHelp =
+        "When the card is done, one row: today (a promise, work goes), tomorrow (a forecast), week (an intent: what we end the week with), later (the queue of the deck, the order is the priority), done."
 
     private static let types = ["task", "debt", "idea", "blocker"]
 
@@ -130,17 +141,23 @@ public enum OfficeToolList {
             ],
             ["deck", "ownerAsked"]),
         McpTool(
+            deckMove,
+            "Move a deck whole to the Office of another environment: its cards with comments and repeats, its releases and its archived cards. The code stays; the cards and releases take new numbers there, and the answer lists them." + ownersWord,
+            [
+                McpProperty("deck", "string", "The deck code."),
+                McpProperty("to", "string", "The environment to move it to, as office_decks names it."),
+                ownerAsked,
+            ],
+            ["deck", "to", "ownerAsked"]),
+        McpTool(
             list,
-            "List cards of the Office as short lines: reference, title, status, release, date. Without filters it lists the open cards of all decks.",
+            "List cards of the Office as short lines: reference, title, when, release. Without filters it lists the open cards of all decks.",
             [
                 McpProperty("deck", "string", "A deck code such as AIKO, or \"inbox\" for cards without a deck."),
                 McpProperty(
-                    "status", "string", "Which cards: open (Backlog and To do, the default), Backlog, Todo, Done or all.",
-                    enumValues: ["open", "Backlog", "Todo", "Done", "all"]),
+                    "when", "string", "Which cards: open (all but done, the default), one place of the row, or all. " + rowHelp,
+                    enumValues: ["open", "today", "tomorrow", "week", "later", "done", "all"]),
                 releaseNumber.describing("Only the cards of this release or goal."),
-                McpProperty(
-                    "focus", "string", "Only the cards for this day, or for any day.",
-                    enumValues: ["today", "tomorrow", "week", "any"]),
                 McpProperty("query", "string", "Words to find in the title or the description."),
                 McpProperty("limit", "integer", "At most this many lines, 40 by default."),
             ],
@@ -148,13 +165,13 @@ public enum OfficeToolList {
             alwaysLoad: true),
         McpTool(
             show,
-            "Show whole cards: deck, type, status, release, date (today, tomorrow, later this week), description, the numbered checklist, blockers, comments and whether a session works on it now.",
+            "Show whole cards: deck, type, when (today, tomorrow, this week, later, done), release, description, the numbered checklist, blockers, comments and whether a session works on it now.",
             [refs],
             ["refs"],
             alwaysLoad: true),
         McpTool(
             focus,
-            "Show the cards by date: Today (a promise), Tomorrow (a forecast) and Later this week (an intent, the order is the priority), with the daily norm of this environment and of both environments together.",
+            "Show the near part of the row: Today (a promise), Tomorrow (a forecast) and This week (an intent, the order is the priority), with the daily norm of this environment and of both environments together.",
             [McpProperty("deck", "string", "Only the cards of this deck.")],
             [],
             alwaysLoad: true),
@@ -179,7 +196,7 @@ public enum OfficeToolList {
                 McpProperty("description", "string", "One or two sentences: why the card exists and what to know to start."),
                 McpProperty("checklist", "array", "Checklist items, one result each.", itemType: "string"),
                 McpProperty("type", "string", "task by default.", enumValues: types),
-                McpProperty("status", "string", "Backlog by default.", enumValues: ["Backlog", "Todo"]),
+                McpProperty("when", "string", "later by default. " + rowHelp, enumValues: ["today", "tomorrow", "week", "later"]),
                 repeatArgument,
                 releaseNumber.describing("Put the card into this release or goal." + ownersWord),
                 ownerAsked,
@@ -197,10 +214,14 @@ public enum OfficeToolList {
             ],
             ["ref"]),
         McpTool(
-            status,
-            "Move a card to Backlog, To do or Done. Done is refused while the checklist has open items: tick or remove them first.",
-            [ref, McpProperty("status", "string", "The new status.", enumValues: ["Backlog", "Todo", "Done"])],
-            ["ref", "status"]),
+            move,
+            "Move cards along the row: today, tomorrow, week, later or done. Done is refused while the checklist has open items: tick or remove them first, and without changed: done takes one card at a time with its own line, only cards that repeat go together. A done card moved back is open again.",
+            [
+                refs,
+                McpProperty("when", "string", rowHelp, enumValues: ["today", "tomorrow", "week", "later", "done"]),
+                McpProperty("changed", "string", "For done: one line in the language of the card about what changed for the person, what they can do or see from today. Not what you did: \"Агент в любой среде видит и правит весь Офис\", not \"Добавила инструмент\". The window shows it under the title and in the feed of the release."),
+            ],
+            ["refs", "when"]),
         McpTool(
             check,
             "Change the checklist of a card: tick or untick an item, add one, or remove one. Items are numbered from 1 as office_show shows them.",
@@ -218,7 +239,7 @@ public enum OfficeToolList {
             ["ref", "body"]),
         McpTool(
             block,
-            "Mark a card as a blocker of other cards: a decision or questions the work waits for (D-518). The card becomes a blocker; the cards it blocks show \"blocked\" until it is done. No card blocks itself, and blocks make no loop.",
+            "Mark a card as a blocker of other cards: a decision or questions the work waits for. The card becomes a blocker; the cards it blocks show \"blocked\" until it is done. No card blocks itself, and blocks make no loop.",
             [ref.describing("The blocker card. " + refHelp), refs.describing("The cards it blocks. " + refsHelp)],
             ["ref", "refs"]),
         McpTool(
@@ -226,11 +247,6 @@ public enum OfficeToolList {
             "Take the block of a blocker off some cards, when the decision came or the link was wrong. The card stays a blocker of the rest.",
             [ref.describing("The blocker card. " + refHelp), refs.describing("The cards it no longer blocks. " + refsHelp)],
             ["ref", "refs"]),
-        McpTool(
-            focusSet,
-            "Give cards a date: today, tomorrow or week (later this week, an intent without a day), or take the date away with clear. A card from the backlog moves to To do. The must mark is the owner's and is never set here.",
-            [refs, McpProperty("list", "string", "Where the cards go.", enumValues: ["today", "tomorrow", "week", "clear"])],
-            ["refs", "list"]),
     ]
 
     private static let releases = [
@@ -240,6 +256,7 @@ public enum OfficeToolList {
             [
                 releaseNumber,
                 McpProperty("criterion", "integer", "The id of the criterion, as office_release shows it."),
+                McpProperty("now", "string", "Needed for a tick: one line in the language of the release about what a person can do from today now that the criterion holds. The window shows it under the criterion as «можно теперь»."),
                 McpProperty("done", "boolean", "False takes the tick off; only with ownerAsked."),
                 ownerAsked,
             ],
@@ -273,13 +290,38 @@ public enum OfficeToolList {
             ["release", "ownerAsked"]),
         McpTool(
             setRelease,
-            "Put cards into a release or goal of any deck of their environment, or take them out with release 0. A card may name the criterion it serves: a blocker on a criterion holds that criterion until the blocker is done (D-564)." + ownersWord,
+            "Put cards into a release or goal of any deck of their environment, or take them out with release 0. A card may name the criterion it serves: a blocker on a criterion holds that criterion until the blocker is done." + ownersWord,
             [
                 refs, releaseNumber.describing("The release or goal number, or 0 to take the cards out."),
                 McpProperty("criterion", "integer", "The id of a criterion of the release, as office_release shows it. A blocker holds it."),
                 ownerAsked,
             ],
             ["refs", "release", "ownerAsked"]),
+        McpTool(
+            waveAdd,
+            "Add a wave to a release: a part of it that goes to production on its own, as \"Wave 3 of 6 is live\". A wave has a name and no criteria; the criteria stay with the release." + ownersWord,
+            [releaseNumber, McpProperty("name", "string", "What the wave brings, short: \"Editors on Drafts\"."), ownerAsked],
+            ["release", "name", "ownerAsked"]),
+        McpTool(
+            waveEdit,
+            "Rename a wave of a release." + ownersWord,
+            [releaseNumber, waveId, McpProperty("name", "string", "The new name."), ownerAsked],
+            ["release", "wave", "name", "ownerAsked"]),
+        McpTool(
+            waveDelete,
+            "Delete a wave of a release. Its cards stay in the release without a wave." + ownersWord,
+            [releaseNumber, waveId, ownerAsked],
+            ["release", "wave", "ownerAsked"]),
+        McpTool(
+            waveLive,
+            "Mark a wave live after you checked that it is in production, or in progress again with live false.",
+            [releaseNumber, waveId, McpProperty("live", "boolean", "False marks it in progress again. True by default.")],
+            ["release", "wave"]),
+        McpTool(
+            setWave,
+            "Lay cards of a release into one of its waves, move them to another wave, or take them out of their wave with wave 0; they stay in the release. Lay out the cards yourself; only making, renaming and deleting a wave need the owner.",
+            [refs, waveId.describing("The id of a wave of the cards' release, as office_release shows it, or 0 to take the cards out of their wave.")],
+            ["refs", "wave"]),
         McpTool(
             releasePlan,
             "Move a release or goal to a column of the roadmap: this_month, next_month or later." + ownersWord,
@@ -309,7 +351,7 @@ public enum OfficeToolList {
             []),
         McpTool(
             sessionLink,
-            "Link this session to a release or goal, or to one card without a release, when you and the owner agreed on the work (D-497). A card with a release links the session to its release and starts with that card.",
+            "Link this session to a release or goal, or to one card without a release, when you and the owner agreed on the work. A card with a release links the session to its release and starts with that card. The card the session takes comes into Today; when Today already holds the daily norm, the answer says so: tell the owner.",
             [
                 releaseNumber.describing("The release or goal to work on."),
                 ref.describing("A card to start with. " + refHelp),
@@ -317,7 +359,7 @@ public enum OfficeToolList {
             []),
         McpTool(
             sessionNext,
-            "Take the next card of the release this session works on: cards for today first, then the order of the columns, never a card another session holds. Before you leave an unfinished card, write a comment where you stopped.",
+            "Take the next card of the release this session works on: in the order of the row, nearest first, never a card another session holds. The card comes into Today. Before you leave an unfinished card, write a comment where you stopped.",
             [
                 McpProperty("other", "boolean", "True when the owner asked for another card than the current one."),
                 ref.describing("A card of the release to take instead of the next one. " + refHelp),

@@ -45,9 +45,9 @@ public struct DeckShipped: Sendable, Equatable {
     public let cards: Int
 }
 
-/// One status column of a deck: its groups, and in Done the shipped releases folded.
+/// One column of a deck, one horizon of the row: its groups, and in Done the shipped releases folded.
 public struct DeckColumn: Sendable, Equatable {
-    public let status: CardStatus
+    public let when: Horizon
     public let groups: [DeckGroup]
     public let shipped: [DeckShipped]
 
@@ -55,6 +55,13 @@ public struct DeckColumn: Sendable, Equatable {
 
     /// The cards the column shows: the folded ones of shipped releases are not counted.
     public var count: Int { groups.map(\.cards.count).reduce(0, +) }
+
+    /// The cards of the column with the folded ones of shipped releases: the number of its head, the
+    /// same as the register of decks counts.
+    public var total: Int { count + shipped.map(\.cards).reduce(0, +) }
+
+    /// The cards of the column that are done: in Today, the ones done today.
+    public var done: Int { cards.filter(\.card.done).count }
 
     /// The card after this one in its group, nil for the last or for a card of another column: a
     /// card let go there stays where it was.
@@ -68,37 +75,34 @@ public struct DeckColumn: Sendable, Equatable {
     }
 }
 
-/// The deck screen (D-554): three status columns, the cards of the deck by status, the releases or
-/// goals not shipped in roadmap order and the shipped ones from the newest. The twin of DeckBoard in
-/// OfficeBoard.cs.
+/// The deck screen (D-588): five columns of the row, the releases or goals not shipped in roadmap
+/// order and the shipped ones from the newest. The twin of DeckBoard in OfficeBoard.cs.
 public struct DeckBoard: Sendable, Equatable {
     public let deck: OfficeDeck
     public let columns: [DeckColumn]
-    public let backlog: Int
-    public let todo: Int
-    public let done: Int
+    public let total: Int
     public let releases: [OfficeRelease]
     public let shipped: [OfficeRelease]
 
     public var area: Bool { deck.kind == .area }
-
-    public var total: Int { backlog + todo + done }
 
     public func find(_ card: Int) -> DeckCard? {
         columns.flatMap(\.cards).first { $0.card.number == card }
     }
 }
 
-/// The deck screen (D-477): three columns of statuses, and inside each column the cards grouped by
-/// releases and goals in the order of the roadmap, then the cards without a release, then the
-/// shipped releases from the newest. A group with no cards in the column is not shown.
+/// The deck screen (D-588): a column for each horizon of the row, and inside each column the cards
+/// grouped by releases and goals in the order of the roadmap, then the cards without a release,
+/// then the shipped releases from the newest (D-477, D-554). A group with no cards in the column is
+/// not shown.
 public enum OfficeBoard {
-    public static let statuses: [CardStatus] = [.backlog, .todo, .done]
+    public static let row = Horizon.allCases
 
-    /// The deck screen of D-554: the groups of groups(…) in each column, but in Done the cards of a
-    /// shipped release fold into one line per release. Nil when the deck is not in this Office.
+    /// The deck screen: the groups of groups(…) in each column, but in Done the cards of a shipped
+    /// release fold into one line per release. Today holds the cards done today with their tick;
+    /// Done the others, the newest first. Nil when the deck is not in this Office.
     /// Cases: spec/cases/office-decks.
-    public static func board(_ office: OfficeData, _ deck: String, _ today: DateOnly) -> DeckBoard? {
+    public static func board(_ office: OfficeData, _ deck: String, _ today: DateOnly, _ sessions: SessionSigns = [:]) -> DeckBoard? {
         guard let found = office.findDeck(deck) else {
             return nil
         }
@@ -106,14 +110,11 @@ public enum OfficeBoard {
         let shipped = office.releases
             .filter { $0.shipped && $0.deck == found.code }
             .stableSorted { ($0.shippedAt!, $0.number) > ($1.shippedAt!, $1.number) }
-        let columns = statuses.map { column(office, found.code, $0, shipped, today) }
-        func count(_ status: CardStatus) -> Int { OfficeCards.column(office, found.code, status).count }
+        let columns = row.map { column(office, found.code, $0, shipped, today, sessions) }
         return DeckBoard(
             deck: found,
             columns: columns,
-            backlog: count(.backlog),
-            todo: count(.todo),
-            done: count(.done),
+            total: office.cards.filter { $0.deck == found.code }.count,
             releases: OfficeReleases.roadmap(office, found.code, today),
             shipped: shipped)
     }
@@ -129,9 +130,21 @@ public enum OfficeBoard {
         return cards[from...].first { $0.group == moved.group && $0.card.number != moved.card.number }?.card.number
     }
 
-    public static func groups(_ office: OfficeData, _ deck: String, _ status: CardStatus, _ today: DateOnly) -> [BoardGroup] {
+    /// The cards of one deck in one column of the row, in their order. Done shows the newest first,
+    /// without the cards done today: they stand in Today.
+    public static func cards(_ office: OfficeData, _ deck: String?, _ when: Horizon) -> [OfficeCard] {
+        guard when == .done else {
+            return OfficeDay.list(office, when).filter { $0.deck == deck }
+        }
+
+        return office.cards
+            .filter { $0.deck == deck && $0.done && !OfficeDay.doneOn($0, office.day) }
+            .stableSorted { ($0.doneAt ?? .minimum, $0.number) > ($1.doneAt ?? .minimum, $1.number) }
+    }
+
+    public static func groups(_ office: OfficeData, _ deck: String, _ when: Horizon, _ today: DateOnly) -> [BoardGroup] {
         let code = office.findDeck(deck)?.code ?? deck
-        let column = OfficeCards.column(office, code, status)
+        let column = cards(office, code, when)
         let shipped = office.releases
             .filter { $0.shipped && $0.deck == code }
             .stableSorted { ($0.shippedAt!, $0.number) > ($1.shippedAt!, $1.number) }
@@ -152,31 +165,30 @@ public enum OfficeBoard {
 
     /// A card let go in a column of the deck screen. It stays in its group (its release), so it
     /// lands above the card before of its group, or at the end of its group when before is nil,
-    /// which is not always the end of the column. Done keeps the checklist rule of place (D-480).
-    /// Only the window drags, so the owner acts.
+    /// which is not always the end of the column. Done keeps the checklist rule of move (D-480).
     public static func drop(
-        _ office: OfficeData, _ number: Int, _ status: CardStatus, _ before: Int?, _ now: OfficeMoment
+        _ office: OfficeData, _ number: Int, _ when: Horizon, _ before: Int?, _ now: OfficeMoment
     ) -> OfficeResult {
         guard let card = office.findCard(number) else {
             return .refused(office, .notFound)
         }
 
-        if before != nil {
-            return OfficeCards.place(office, number, status, now, before: before, actor: .owner)
+        if before != nil || when == .done {
+            return OfficeCards.move(office, number, when, now, before: before)
         }
 
         let key = groupOf(office, card)
-        let column = OfficeCards.column(office, card.deck, status).filter { $0.number != number }
+        let column = cards(office, card.deck, when).filter { $0.number != number && !$0.done }
         if let last = column.lastIndex(where: { groupOf(office, $0) == key }), last + 1 < column.count {
-            return OfficeCards.place(office, number, status, now, before: column[last + 1].number, actor: .owner)
+            return OfficeCards.move(office, number, when, now, before: column[last + 1].number)
         }
 
-        if status != card.status {
-            return OfficeCards.place(office, number, status, now, actor: .owner)
+        if when != card.when {
+            return OfficeCards.move(office, number, when, now)
         }
 
-        // The end of its own column: place keeps the place of a card that stays in its column.
-        return OfficeCards.replace(office, card.with { $0.position = OfficeCards.endOf(office, card.deck, status) })
+        // The end of its own column: move keeps the place of a card that stays in its horizon.
+        return OfficeCards.replace(office, card.with { $0.order = OfficeDay.end(office, when) })
     }
 
     /// The group a card stands in: its release when the release is of its deck, else none.
@@ -200,27 +212,30 @@ public enum OfficeBoard {
     }
 
     private static func column(
-        _ office: OfficeData, _ deck: String, _ status: CardStatus, _ shipped: [OfficeRelease], _ today: DateOnly
+        _ office: OfficeData, _ deck: String, _ when: Horizon, _ shipped: [OfficeRelease], _ today: DateOnly, _ sessions: SessionSigns
     ) -> DeckColumn {
-        let fold = status == .done
-        let groups = self.groups(office, deck, status, today)
+        let fold = when == .done
+        let groups = self.groups(office, deck, when, today)
             .filter { !fold || $0.release?.shipped != true }
-            .map { group in DeckGroup(release: group.release, cards: group.cards.map { card(office, $0, group.release?.number) }) }
+            .map { group in
+                DeckGroup(release: group.release, cards: group.cards.map { card(office, $0, group.release?.number, sessions) })
+            }
         let folded = fold
             ? shipped.map { release in
                 DeckShipped(
                     release: release,
-                    cards: office.cards.filter { $0.deck == deck && $0.status == .done && groupOf(office, $0) == release.number }.count)
+                    cards: office.cards.filter { $0.deck == deck && $0.done && groupOf(office, $0) == release.number }.count)
             }
             : []
-        return DeckColumn(status: status, groups: groups, shipped: folded)
+        return DeckColumn(when: when, groups: groups, shipped: folded)
     }
 
-    private static func card(_ office: OfficeData, _ card: OfficeCard, _ group: Int?) -> DeckCard {
+    private static func card(_ office: OfficeData, _ card: OfficeCard, _ group: Int?, _ sessions: SessionSigns) -> DeckCard {
         let checklist = Checklist.items(card.description)
+        let session = OfficeSessions.signOf(office, .card, card.number, sessions)
         return DeckCard(
             card: card,
-            sign: StateSigns.ofWork(done: card.status == .done, blocked: isBlocked(office, card.number)),
+            sign: StateSigns.ofWork(done: card.done, blocked: isBlocked(office, card.number), session: session),
             ticked: checklist.filter(\.done).count,
             total: checklist.count,
             group: group)

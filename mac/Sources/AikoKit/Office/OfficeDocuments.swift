@@ -5,26 +5,9 @@ import Foundation
 /// release was moved from. On Windows these live in OfficeReleasePage.cs, OfficeLook.cs and
 /// TerminalHost.Office.cs. The prose of a description is the core's (Checklist.prose).
 public enum OfficeDocuments {
-    /// The cards of a release: To do first, then Backlog, then Done, each in its place in the deck.
+    /// The cards of a release in the order of the row, the nearest first (CardOrder).
     public static func releaseCards(_ office: OfficeData, _ release: Int) -> [OfficeCard] {
-        func rank(_ status: CardStatus) -> Int {
-            switch status {
-            case .todo: return 0
-            case .backlog: return 1
-            case .done: return 2
-            }
-        }
-
-        return office.cards
-            .filter { $0.release == release }
-            .enumerated()
-            .sorted { left, right in
-                let (a, b) = (left.element, right.element)
-                if rank(a.status) != rank(b.status) { return rank(a.status) < rank(b.status) }
-                if a.position != b.position { return a.position < b.position }
-                return left.offset < right.offset
-            }
-            .map(\.element)
+        office.cards.filter { $0.release == release }.inRow()
     }
 
     /// A session for a card or a release starts in the first folder of its deck, or in the Office

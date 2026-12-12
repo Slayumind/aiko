@@ -92,15 +92,30 @@ public enum OfficeReleases {
         }
     }
 
+    /// The criterion goes, and the cards of the release that held it let it go too, as with a wave:
+    /// a new criterion may get the same id and must not inherit them. An id the release does not
+    /// have is refused, as for an edit.
     public static func removeCriterion(_ office: OfficeData, _ number: Int, _ criterion: Int, _ actor: OfficeActor) -> OfficeResult {
-        change(office, number, actor) { release in
+        if let release = office.findRelease(number), !release.criteria.contains(where: { $0.id == criterion }) {
+            return .refused(office, .notFound)
+        }
+
+        let result = change(office, number, actor) { release in
             release.with { $0.criteria.removeAll { $0.id == criterion } }
+        }
+        guard result.done else { return result }
+        return result.with {
+            $0.office.cards = result.office.cards.map { card in
+                card.release == number && card.criterion == criterion ? card.with { $0.criterion = nil } : card
+            }
         }
     }
 
-    /// A tick is allowed to the agent after its own check; taking a tick off is the owner's.
+    /// A tick is allowed to the agent after its own check; taking a tick off is the owner's. A
+    /// shipped release keeps its ticks as they were when it shipped (D-515). Now is the line of what
+    /// a person can do from today (D-553); a tick taken off takes it too.
     public static func tick(
-        _ office: OfficeData, _ number: Int, _ criterion: Int, _ done: Bool, _ actor: OfficeActor
+        _ office: OfficeData, _ number: Int, _ criterion: Int, _ done: Bool, _ actor: OfficeActor, now: String? = nil
     ) -> OfficeResult {
         guard let release = office.findRelease(number), release.criteria.contains(where: { $0.id == criterion }) else {
             return .refused(office, .notFound)
@@ -121,7 +136,13 @@ public enum OfficeReleases {
         }
 
         return replace(office, release.with {
-            $0.criteria = release.criteria.map { $0.id == criterion ? $0.with { $0.done = done } : $0 }
+            $0.criteria = release.criteria.map { each in
+                guard each.id == criterion else { return each }
+                return each.with {
+                    $0.done = done
+                    $0.now = done ? OfficeText.line(now) ?? (each.done ? each.now : nil) : nil
+                }
+            }
         })
     }
 
@@ -129,7 +150,7 @@ public enum OfficeReleases {
     /// that name this release and this criterion (D-564).
     public static func holders(_ office: OfficeData, _ release: Int, _ criterion: Int) -> Int {
         office.cards.filter {
-            $0.type == .blocker && $0.status != .done && $0.release == release && $0.criterion == criterion
+            $0.type == .blocker && !$0.done && $0.release == release && $0.criterion == criterion
         }.count
     }
 
@@ -294,7 +315,7 @@ public enum OfficeReleases {
     /// How many cards of a release are done, for the release window and the tools of the agent.
     public static func progress(_ office: OfficeData, _ number: Int) -> (done: Int, all: Int) {
         let cards = office.cards.filter { $0.release == number }
-        return (cards.filter { $0.status == .done }.count, cards.count)
+        return (cards.filter(\.done).count, cards.count)
     }
 
     /// "2026-11".

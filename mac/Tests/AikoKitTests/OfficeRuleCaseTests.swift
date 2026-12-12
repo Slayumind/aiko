@@ -45,6 +45,14 @@ struct OfficeRuleCaseTests {
             return
         }
 
+        if op == "holder" {
+            let open = Set((change["open"]?.arrayValue ?? []).compactMap(\.stringValue))
+            let kind: WorkKind = text(change["kind"]) == "Release" ? .release : .card
+            let holder = OfficeSessions.holder(before.office, kind, int(change["number"]), open.contains)
+            #expect(row["holder"]?.stringValue == holder?.session, "\(name)")
+            return
+        }
+
         let applied = apply(op, change, before)
         let expected = row["refusal"]?.stringValue
         #expect(expected?.lowercased() == applied.refusal.map { "\($0)".lowercased() }, "\(name)")
@@ -100,14 +108,12 @@ struct OfficeRuleCaseTests {
             result = OfficeDay.skip(office, int(change["card"]), day(change["today"]))
         case "setRepeat":
             result = OfficeDay.setRepeat(office, int(change["card"]), enumCase(change["repeat"]), day(change["today"]))
-        case "setFocus":
-            result = OfficeDay.setFocus(office, int(change["card"]), enumCase(change["list"]), before: maybe(change["before"]), actor: actor)
-        case "clearFocus":
-            result = OfficeDay.clearFocus(office, int(change["card"]), actor: actor)
-        case "place":
-            result = OfficeCards.place(office, int(change["card"]), enumCase(change["status"]), now, before: maybe(change["before"]), actor: actor)
+        case "move":
+            result = OfficeCards.move(office, int(change["card"]), enumCase(change["when"]), now, before: maybe(change["before"]))
+        case "step":
+            result = OfficeDay.step(office, int(change["card"]), int(change["direction"]), now)
         case "drop":
-            result = OfficeBoard.drop(office, int(change["card"]), enumCase(change["status"]), maybe(change["before"]), now)
+            result = OfficeBoard.drop(office, int(change["card"]), enumCase(change["when"]), maybe(change["before"]), now)
         case "tick":
             result = OfficeReleases.tick(office, int(change["release"]), int(change["criterion"]), change["done"]?.boolValue ?? false, actor)
         case "addDeck":
@@ -127,7 +133,7 @@ struct OfficeRuleCaseTests {
         case "linkToCard":
             result = OfficeSessions.linkToCard(office, text(change["session"]), int(change["card"]), now)
         case "take":
-            result = OfficeSessions.take(office, text(change["session"]), int(change["card"]))
+            result = OfficeSessions.take(office, text(change["session"]), int(change["card"]), now)
         case "follow":
             result = OfficeResult(OfficeSessions.follow(office, text(change["session"]), int(change["card"])))
         default:

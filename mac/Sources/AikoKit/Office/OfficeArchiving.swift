@@ -29,18 +29,15 @@ public enum OfficeArchiving {
         var seen: Set<Int> = []
         for number in numbers where seen.insert(number).inserted {
             guard let card = office.findCard(number) else { continue }
-            archived.append(card.with {
-                $0.archivedAt = now
-                $0.focus = nil
-            })
+            archived.append(card.with { $0.archivedAt = now })
             office = OfficeCards.without(office, number)
         }
 
         return OfficeBookResult(OfficeBook(office, book.archive.with { $0.cards += archived }))
     }
 
-    /// Brings a card back to the column of its deck it stood in before the archive (D-555). A done
-    /// card with open checklist items is not done, so it comes back to To do (D-480). A deck or a
+    /// Brings a card back to the horizon it stood in before the archive (D-555), at its end. A done
+    /// card with open checklist items is not done, so it comes back to Later (D-480). A deck or a
     /// release that is gone leaves the card in the inbox or without a release. A move that stopped
     /// halfway can leave the card in both files (archiveFirst): then the card of the Office stays as
     /// it is and the archive only lets its copy go, so the Office never holds one number twice.
@@ -57,14 +54,14 @@ public enum OfficeArchiving {
 
         let deck = office.findDeck(card.deck)?.code
         let release = card.release.flatMap { number in office.findRelease(number).flatMap { $0.deck == deck ? number : nil } }
-        let status: CardStatus = card.status == .done && Checklist.open(card.description) > 0 ? .todo : card.status
+        let when: Horizon = card.done && Checklist.open(card.description) > 0 ? .later : card.when
         let back = card.with {
             $0.archivedAt = nil
             $0.deck = deck
             $0.release = release
-            $0.status = status
-            $0.doneAt = status == .done ? card.doneAt ?? card.archivedAt : nil
-            $0.position = OfficeCards.endOf(office, deck, status)
+            $0.when = when
+            $0.doneAt = when == .done ? card.doneAt ?? card.archivedAt : nil
+            $0.order = OfficeDay.end(office, when)
         }
 
         return OfficeBookResult(OfficeBook(office.with { $0.cards.append(back) }, left))
