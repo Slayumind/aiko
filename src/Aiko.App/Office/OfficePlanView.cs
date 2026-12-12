@@ -343,7 +343,7 @@ sealed class OfficePlanView : OfficeView
         var panel = new StackPanel { Background = Brushes.Transparent };
         if (column.Count == 0)
         {
-            var empty = PlanLook.Small(PlanLook.EmptyWords(_scale, column.Index, Carried, Scene.NoDecks), "QuietText");
+            var empty = PlanLook.Small(PlanLook.EmptyWords(_scale, column.Index, Carried, Scene.NoDecks, Scene.NoCards), "QuietText");
             empty.TextWrapping = TextWrapping.Wrap;
             panel.Children.Add(empty);
         }

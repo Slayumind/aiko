@@ -111,6 +111,7 @@ static class OfficeKeysCheck
             await CardInPanel(scene, window, Check);
             await Arrows(scene, stores, window, report, Check);
             await ReleaseFromCard(scene, stores, report, Check);
+            await NewDeckFolder(scene, stores, host, Check);
 
             window.Close();
 
@@ -262,6 +263,12 @@ static class OfficeKeysCheck
         Press(Key.E, window);
         await Task.Delay(300);
         check("E puts the caret in the title", Keyboard.FocusedElement is TextBox { AcceptsReturn: false } title && title.Text == store.Office.FindCard(card.Number)?.Title);
+
+        // Enter saves the title and gives the keyboard to the window, not back to the title and not
+        // to nobody: the next key has to reach the screen.
+        Press(Key.Enter, window);
+        await Task.Delay(200);
+        check($"Enter in the title gives the keyboard to the window (now {Keyboard.FocusedElement?.GetType().Name ?? "nobody"})", Keyboard.FocusedElement is not null and not TextBox);
         Keyboard.ClearFocus();
 
         // A deck with nothing selected: ↓ takes its first card.
@@ -287,6 +294,32 @@ static class OfficeKeysCheck
         {
             report.Add("  nothing done in the week of the dashboard: ↓ there not checked");
         }
+    }
+
+    /// While the name of a new deck is typed, N belongs to the name: the folder shows its verb with
+    /// no key. With the keyboard out of the name the key is back (sandbox, 12.12).
+    private static async Task NewDeckFolder(OfficeScene scene, IReadOnlyList<OfficeStore> stores, DependencyObject host, Action<string, bool> check)
+    {
+        scene.NewDeck(stores[0]);
+        await Task.Delay(400);
+        var panel = Tree.Walk(host).OfType<OfficeNewDeckPanel>().FirstOrDefault();
+        check("the panel of a new deck opens", panel is not null);
+        if (panel is null)
+        {
+            return;
+        }
+
+        string? KeyOfFolder() => Tree.Walk(panel).OfType<StackPanel>()
+            .Where(row => row.Children.Count == 2 && row.Children[1] is TextBlock verb && verb.Text == Aiko.Core.Strings.OfficeNewDeckFolderPick)
+            .Select(row => ((TextBlock)row.Children[0]).Text).FirstOrDefault();
+        var name = Tree.Walk(panel).OfType<TextBox>().First();
+        Keyboard.Focus(name);
+        await Task.Delay(100);
+        check($"no key at the folder while the name is typed (now «{KeyOfFolder()}»)", KeyOfFolder() == "");
+        InputKeys.LeaveField(name);
+        await Task.Delay(100);
+        check($"N at the folder with the keyboard out of the name (now «{KeyOfFolder()}»)", KeyOfFolder() == "N");
+        Keyboard.Focus(name);
     }
 
     /// The release of a card is three actions away (D-586): a click on it in the panel of the card

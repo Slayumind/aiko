@@ -5406,6 +5406,13 @@
     ]
   ],
   [
+    "PlanNoCards",
+    [
+      "No cards yet. Click a deck on the left and press {key:new} to make the first one.",
+      "Карточек пока нет. Щёлкни по колоде слева и нажми {key:new}, чтобы завести первую."
+    ]
+  ],
+  [
     "DeckColumnEmpty",
     [
       "No decks yet. A deck is a project or an area of life with its own folder.",
