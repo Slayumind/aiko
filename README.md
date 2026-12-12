@@ -56,7 +56,7 @@ each session the agent reads how you work together: which language goes where, p
 pushed, released or sent to people without your yes, the plan in the Office, the stages of the work.
 A project's own CLAUDE.md can add to it or make it stricter.
 
-With the personality also come nineteen skills, with one switch for all of them. They live in one
+With the personality also come twenty skills, with one switch for all of them. They live in one
 plugin called `aiko`, so you call a skill by its full name. The agent sees all of them and starts the
 one that fits the task; you can also type its command.
 

@@ -32,6 +32,7 @@ public partial class PersonalityPage : UserControl, IKeyedPage
         ["drive"] = Strings.SkillAikoDrive,
         ["envoy"] = Strings.SkillAikoEnvoy,
         ["roadmap"] = Strings.SkillAikoRoadmap,
+        ["pulse"] = Strings.SkillAikoPulse,
         ["work-cycle"] = Strings.SkillAikoWorkCycle,
         ["git-flow"] = Strings.SkillAikoGitFlow,
         ["research"] = Strings.SkillAikoResearch,
