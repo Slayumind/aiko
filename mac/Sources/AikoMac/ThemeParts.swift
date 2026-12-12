@@ -241,7 +241,7 @@ enum StatusLook {
     var word: String {
         switch self {
         case .working: return Strings.terminalWorking
-        case .waiting: return Strings.terminalWaiting
+        case .waiting: return Strings.signAsksYou
         case .done: return Strings.terminalDone
         case .asleep: return Strings.terminalAsleep
         case .stopped: return Strings.terminalStopped

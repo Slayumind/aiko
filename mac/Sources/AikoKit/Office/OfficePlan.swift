@@ -193,7 +193,7 @@ public enum OfficePlan {
                     column: column,
                     order: card.focus?.order ?? 0,
                     title: card.title,
-                    sign: StateSigns.of(done: card.status == .done, blocked: blocked),
+                    sign: StateSigns.ofWork(done: card.status == .done, blocked: blocked),
                     ticked: checklist.filter(\.done).count,
                     total: checklist.count,
                     goal: false,

@@ -77,9 +77,9 @@ struct OfficeGroupHead<Title: View>: View {
     }
 }
 
-/// What an empty column or page says, in one width (D-518): "Empty." in a column.
+/// What an empty column or page says, in one width (D-518).
 struct EmptyColumnLine: View {
-    var text = Strings.officeFocusEmpty
+    let text: String
 
     var body: some View {
         Text(text)

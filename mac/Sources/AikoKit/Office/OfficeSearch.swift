@@ -204,7 +204,7 @@ public enum SearchFinding {
         return SearchItem(
             key: SearchKey(group, source.environment, String(card.number)),
             title: title ?? plain(card.title),
-            sign: StateSigns.of(done: card.status == .done, blocked: blocked),
+            sign: StateSigns.ofWork(done: card.status == .done, blocked: blocked),
             count: nil,
             deck: card.deck,
             folder: nil,

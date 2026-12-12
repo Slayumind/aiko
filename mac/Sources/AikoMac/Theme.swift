@@ -77,16 +77,16 @@ enum Theme {
     static let caution = colour(Swatch.caution)
     static let destructive = colour(Swatch.destructive)
 
-    /// Limits have their own violet scale, so green, orange and red speak only about sessions
-    /// (D-440). The violets are outside the site palette by the owner's decision.
-    static let limitSoft = colour(Swatch.limitSoft)
-
-    /// The quiet violet of an environment near the end of its limit (D-537): the second lines of
-    /// the session list, the names of folders and sleeping sessions, the frame of the terminal.
-    static let limitMuted = colour(Swatch.limitMuted)
-    static let limitQuiet = colour(Swatch.limitQuiet)
-    static let limitLine = colour(Swatch.limitLine)
-    static let limitStrong = colour(Swatch.limitStrong)
+    /// The steps of a limit (D-613): yellow from 75 %, orange (caution) from 90 %, red
+    /// (destructive) at 100 %; the quiet ones for the names of the folders, the lines for the frame
+    /// of the terminal.
+    static let limitNear = colour(Swatch.limitNear)
+    static let limitNearMuted = colour(Swatch.limitNearMuted)
+    static let limitCloseMuted = colour(Swatch.limitCloseMuted)
+    static let limitEndMuted = colour(Swatch.limitEndMuted)
+    static let limitLineNear = colour(Swatch.limitLineNear)
+    static let limitLineClose = colour(Swatch.limitLineClose)
+    static let limitLineEnd = colour(Swatch.limitLineEnd)
     static let quietText = colour(Swatch.quietText)
     static let barTrack = colour(Swatch.barTrack)
 
@@ -136,8 +136,8 @@ enum Theme {
     static func tone(_ tone: LimitTone) -> Color {
         switch tone {
         case .normal: return ink
-        case .caution: return limitSoft
-        case .critical: return limitStrong
+        case .caution: return limitNear
+        case .critical: return Theme.caution
         case .unknown: return muted
         }
     }

@@ -53,7 +53,7 @@ struct TerminalRulesTests {
 
     @Test
     func everyCaseFindsTheSameStepOfTheLimit() {
-        let steps: [String: LimitStep] = ["plain": .plain, "light": .light, "soft": .soft, "strong": .strong]
+        let steps: [String: LimitStep] = ["plain": .plain, "near": .near, "close": .close, "reached": .reached]
         for row in SpecCases.json("window-signal")["steps"]?.arrayValue ?? [] {
             let tone = Self.tone(row["tone"]?.stringValue ?? "")
             let percent = row["percent"]?.int64Value.map { Int($0) }

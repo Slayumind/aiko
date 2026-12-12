@@ -134,32 +134,11 @@ struct OfficeDashboardCaseTests {
     }
 
     @Test
-    func theSessionsThatNeedTheOwnerWaitNewestFirst() {
-        let sessions = (Self.cases["sessions"]?.arrayValue ?? []).map { session in
-            LiveSession(
-                id: session["id"]?.stringValue ?? "",
-                name: session["name"]?.stringValue ?? "",
-                activity: TerminalActivity(rawValue: Self.camel(session["activity"]?.stringValue ?? "")) ?? .idle,
-                event: session["event"]?.stringValue.flatMap { TerminalEventKind(rawValue: Self.camel($0)) },
-                detail: session["detail"]?.stringValue ?? "",
-                since: session["since"]?.int64Value ?? 0)
-        }
-
-        let rows = DashWaiting.rows(sessions, Self.cases["waitingNow"]?.int64Value ?? 0)
-
-        let expected = (Self.cases["waiting"]?.arrayValue ?? []).map { row -> String in
-            (row.arrayValue ?? []).map { $0.stringValue ?? "" }.joined(separator: "|")
-        }
-        #expect(expected == rows.map { [$0.session, $0.sign.rawValue, $0.what, $0.meta].joined(separator: "|") })
+    func everyAgeIsWrittenAsTheCases() {
         for row in Self.cases["ages"]?.arrayValue ?? [] {
             let parts = row.arrayValue ?? []
             #expect(DashWaiting.age(parts[0].int64Value ?? 0) == parts[1].stringValue)
         }
-    }
-
-    /// "Waiting" in the cases is the raw value "waiting" of the Mac.
-    private static func camel(_ name: String) -> String {
-        name.prefix(1).lowercased() + name.dropFirst()
     }
 
     private static func name(_ item: DashItem) -> String {

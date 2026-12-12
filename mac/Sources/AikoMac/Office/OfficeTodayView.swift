@@ -65,16 +65,12 @@ final class OfficeTodayModel: ObservableObject {
         return fresh
     }
 
-    func setMust(_ number: Int, _ must: Bool) {
-        scene?.change { OfficeDay.setMust($0, number, must, .owner) }
-    }
-
     /// Today: the cards grouped by release or goal; a group comes where its first card stands, so
     /// the order of the day stays.
     private static func today(_ office: OfficeData) -> [FocusLine] {
         let cards = OfficeDay.list(office, .today)
         guard !cards.isEmpty else {
-            return [.empty(Strings.officeFocusEmpty)]
+            return [.empty(Strings.planEmptyToday)]
         }
 
         var order: [Int?] = []
@@ -97,7 +93,7 @@ final class OfficeTodayModel: ObservableObject {
     private static func list(_ office: OfficeData, _ list: FocusList) -> [FocusLine] {
         let cards = OfficeDay.list(office, list)
         guard !cards.isEmpty else {
-            return [.empty(Strings.officeFocusEmpty)]
+            return [.empty(list == .tomorrow ? Strings.officeEmptyTomorrow : Strings.planEmptyWeek)]
         }
         return cards.enumerated().map { .card($1, list == .week ? $0 + 1 : nil) }
     }
@@ -123,8 +119,7 @@ enum FocusLine {
 /// later this week an intent without a day; the order there is the priority (D-484, D-492). Cards
 /// of all decks of the environment, each with the icon and colour of its deck. Over Today: done of
 /// taken against the norm of this environment, and taken in both environments against the sum of
-/// their norms (D-491). A card is moved by dragging; a click opens it; the must chip is the owner's
-/// and is set from the menu of a card. The screen has no row of its own: its name is its tab. The
+/// their norms (D-491). A card is moved by dragging; a click opens it. The screen has no row of its own: its name is its tab. The
 /// twin of OfficeTodayView.cs.
 struct OfficeTodayView: View {
     @ObservedObject var model: OfficeTodayModel
@@ -144,7 +139,7 @@ struct OfficeTodayView: View {
                          count: OfficeDay.list(office, .tomorrow).count)
                 }
                 column(2, lines, office) {
-                    head(Strings.officeLaterThisWeek,
+                    head(Strings.officeWeek,
                          OfficeCalendar.fill(Strings.officeFocusUntil, [Strings.officeIntent, OfficeCalendar.weekdayDayMonth(OfficeDay.weekStart(today).addingDays(6), russian: OfficeLook.russian)]),
                          count: OfficeDay.list(office, .week).count)
                 }
@@ -182,12 +177,6 @@ struct OfficeTodayView: View {
                     lines: { model.columnLines(store.office) }, open: { model.scene?.openCard(card.number) }, drag: drag) {
                 FocusCardFace(card: card, office: office, place: place)
             }
-            .contextMenu {
-                if card.status != .done {
-                    let must = card.focus?.must == true
-                    Button(must ? Strings.officeMustOff : Strings.officeMustOn) { model.setMust(card.number, !must) }
-                }
-            }
         case .empty(let text):
             EmptyColumnLine(text: text)
                 .modifier(ColumnPlace(column: column, line: line.line, drag: drag))
@@ -224,7 +213,7 @@ struct OfficeTodayView: View {
 }
 
 /// A card of Focus: the icon of its deck, the place in "later this week", a tick when done, the
-/// title with the must chip, and the type under it.
+/// title, and the type under it.
 struct FocusCardFace: View {
     let card: OfficeCard
     let office: OfficeData
@@ -236,7 +225,7 @@ struct FocusCardFace: View {
             DeckMark(deck: office.findDeck(card.deck))
             VStack(alignment: .leading, spacing: 0) {
                 ChipTitle(
-                    title: card.title, chip: card.focus?.must == true && !done ? Strings.officeMust : nil,
+                    title: card.title, chip: nil,
                     tone: done ? Theme.quietText : Theme.ink, marks: marks(done))
                 if card.type != .task {
                     OfficeLook.typeTag(card.type).padding(.top, 2)

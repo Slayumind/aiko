@@ -92,8 +92,8 @@ private enum DeckTable {
             name(Strings.officeDecks.lowercased()).frame(width: 196, alignment: .leading)
             name(Strings.officeDecksNext).frame(maxWidth: .infinity, alignment: .leading)
             name(Strings.officeDecksCriteria).number(0)
-            name(Strings.officeStatusTodo).number(1)
-            name(Strings.officeFocusToday).number(2)
+            name(Strings.officeWeek).number(1)
+            name(Strings.officeToday).number(2)
             name(Strings.officeDecksBlockers).number(3)
         }
     }

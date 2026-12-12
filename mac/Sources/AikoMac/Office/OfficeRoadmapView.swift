@@ -78,7 +78,7 @@ struct OfficeRoadmapView: View {
                         }
                     } rows: {
                         if shown[index].isEmpty {
-                            EmptyColumnLine()
+                            EmptyColumnLine(text: Strings.deckMonthEmpty)
                         }
                         ForEach(shown[index], id: \.number) { release in
                             let place = OfficeRoadmapModel.order[index] == .later ? all[index].firstIndex(of: release).map { $0 + 1 } : nil

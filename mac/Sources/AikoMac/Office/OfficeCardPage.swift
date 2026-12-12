@@ -93,7 +93,7 @@ struct OfficeCardPage: View {
                 askDelete(card, deck)
             }
             DocumentBar<EmptyView>.divider
-            OfficeAction(icon: "cross", tip: Strings.officeCardCloseTip, action: close)
+            OfficeAction(icon: "cross", tip: Strings.keysClose, action: close)
         }
     }
 

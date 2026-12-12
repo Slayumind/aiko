@@ -81,7 +81,7 @@ struct OfficeReleasePage: View {
                 }
                 DocumentBar<EmptyView>.divider
             }
-            OfficeAction(icon: "cross", tip: Strings.officeCardCloseTip, action: close)
+            OfficeAction(icon: "cross", tip: Strings.keysClose, action: close)
         }
     }
 

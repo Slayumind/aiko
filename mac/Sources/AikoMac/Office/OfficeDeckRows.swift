@@ -20,7 +20,7 @@ struct DeckColumnView: View {
                             BoardRowView(status: status, index: index, row: row, rows: rows, office: office, area: area, model: model)
                         }
                         if !rows.contains(where: { $0.kind == .card }) {
-                            EmptyColumnLine()
+                            EmptyColumnLine(text: Strings.deckEmptyDeck)
                         }
                     }
                     .background(ScrollFinder { model.places.scrollers[status] = $0 })
@@ -159,7 +159,7 @@ private struct CardRow: View {
         switch list {
         case .today: return Strings.officeMenuToday
         case .tomorrow: return Strings.officeMenuTomorrow
-        case .week: return Strings.officeMenuWeek
+        case .week: return Strings.officeWeek
         }
     }
 }
@@ -190,7 +190,7 @@ struct CardFace: View {
             if let holder = OfficeSessions.holderOf(office, card.number) {
                 HStack(spacing: 6) {
                     Glyph("square-terminal", .small, Theme.quietText)
-                    OfficeLook.tiny(Strings.format(Strings.officeInSession, holder.session), Theme.quietText)
+                    OfficeLook.tiny(holder.session, Theme.quietText)
                         .lineLimit(1)
                         .truncationMode(.tail)
                 }

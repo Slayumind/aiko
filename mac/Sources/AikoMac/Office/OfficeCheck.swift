@@ -243,7 +243,7 @@ private struct PartsPage: View {
         VStack(alignment: .leading, spacing: 8) {
             BareField(saved: "Move the Office to the Mac", size: Theme.textTitle, weight: .medium) { _ in }
             HStack(spacing: 8) {
-                PropertyChip(key: Strings.officeChipStatus, value: Strings.officeStatusBacklog, choices: { choices })
+                PropertyChip(key: Strings.officeChipStatus, value: Strings.officeLater, choices: { choices })
                 PropertyChip(key: Strings.officeChipType, value: Strings.officeTypeTask)
                 PropertyChip(key: Strings.officeChipRelease, value: Strings.officeChipNoRelease, quiet: true, icon: "flag")
             }
@@ -266,8 +266,8 @@ private struct PartsPage: View {
 
     private var choices: [OfficeChoice] {
         [
-            OfficeChoice(text: Strings.officeStatusBacklog, chosen: true) {},
-            OfficeChoice(text: Strings.officeStatusTodo, chosen: false) {},
+            OfficeChoice(text: Strings.officeLater, chosen: true) {},
+            OfficeChoice(text: Strings.officeWeek, chosen: false) {},
             OfficeChoice(text: Strings.officeMenuOpen, chosen: nil) {},
         ]
     }

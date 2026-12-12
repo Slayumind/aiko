@@ -47,7 +47,7 @@ enum OfficeLook {
         case .openCriteria: return Strings.format(goal ? Strings.officeReachRefused : Strings.officeShipRefused, result.count)
         case .shipped: return goal ? Strings.officeReachedNoChange : Strings.officeShippedNoChange
         case .heldCriterion: return Strings.officeCriterionHeld
-        case .doneCard: return Strings.officeDoneNoFocus
+        case .doneCard: return Strings.officeCardDoneTip
         case .notFound: return Strings.officeGone
         default: return nil
         }

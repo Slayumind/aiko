@@ -10,9 +10,9 @@ extension OfficeLook {
     /// The name of a column of the deck screen.
     static func columnName(_ status: CardStatus) -> String {
         switch status {
-        case .backlog: return Strings.officeColumnBacklog
-        case .todo: return Strings.officeColumnTodo
-        case .done: return Strings.officeColumnDone
+        case .backlog: return Strings.officeLater
+        case .todo: return Strings.officeWeek
+        case .done: return Strings.officeDone
         }
     }
 
@@ -39,18 +39,18 @@ extension OfficeLook {
 
     static func status(_ status: CardStatus) -> String {
         switch status {
-        case .backlog: return Strings.officeStatusBacklog
-        case .todo: return Strings.officeStatusTodo
-        case .done: return Strings.officeStatusDone
+        case .backlog: return Strings.officeLater
+        case .todo: return Strings.officeWeek
+        case .done: return Strings.officeDone
         }
     }
 
     static func focus(_ list: FocusList?) -> String {
         switch list {
-        case .today: return Strings.officeFocusToday
-        case .tomorrow: return Strings.officeFocusTomorrow
-        case .week: return Strings.officeFocusWeek
-        case nil: return Strings.officeFocusNone
+        case .today: return Strings.officeToday
+        case .tomorrow: return Strings.officeTomorrow
+        case .week: return Strings.officeWeek
+        case nil: return Strings.officeChipNoDate
         }
     }
 

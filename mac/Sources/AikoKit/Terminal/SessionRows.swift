@@ -134,14 +134,13 @@ public enum SessionRows {
         state == .asleep
     }
 
-    /// The sign left of the name (D-552): a waiting row whose agent asked a question is `?`,
-    /// every other state takes the sign of StateSigns.
+    /// The sign left of the name (D-552), from the one table of StateSigns.
     public static func sign(_ row: SessionRow) -> StateSign? {
-        row.state == .waiting && row.asks ? .question : StateSigns.of(row.state)
+        StateSigns.of(row.state)
     }
 
     /// The time at the right of a row (D-557): how long it waits for the person, for the signs
-    /// `~ || ? x`, or how long it sleeps, for `-`. A working row and a row with no sign show
+    /// `~ ? /`, or how long it sleeps, for `-`. A working row and a row with no sign show
     /// nothing. Nil when there is nothing to show. Rows: spec/cases/terminal-window, "times".
     public static func time(_ row: SessionRow, now nowSeconds: Int64) -> WaitTime? {
         guard let sign = sign(row), StateSigns.needsYou(sign) || sign == .asleep, row.since > 0 else {

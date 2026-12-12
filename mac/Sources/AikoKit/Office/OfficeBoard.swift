@@ -220,7 +220,7 @@ public enum OfficeBoard {
         let checklist = Checklist.items(card.description)
         return DeckCard(
             card: card,
-            sign: StateSigns.of(done: card.status == .done, blocked: isBlocked(office, card.number)),
+            sign: StateSigns.ofWork(done: card.status == .done, blocked: isBlocked(office, card.number)),
             ticked: checklist.filter(\.done).count,
             total: checklist.count,
             group: group)
