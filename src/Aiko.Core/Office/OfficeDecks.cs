@@ -80,11 +80,21 @@ public static partial class OfficeDecks
         "trash", "trophy", "ufo", "users",
     ];
 
-    /// The 14 deck colours (D-476, D-613). The colours of statuses are not among them on purpose.
+    /// The 13 deck colours (D-476, D-619). Green is the green of the statuses; the orange and the red
+    /// of the statuses are not among them on purpose.
     public static readonly IReadOnlyList<string> Colors =
     [
-        "coral", "olive", "lime", "teal", "cyan", "sky", "steel", "indigo", "violet", "orchid", "lavender", "rose", "muted", "foreground",
+        "coral", "olive", "lime", "green", "teal", "cyan", "sky", "indigo", "violet", "orchid", "rose", "muted", "foreground",
     ];
+
+    /// The colour of a deck as a file has it: two colours left the set (D-619), and a deck that
+    /// still has one of them takes its nearest neighbour.
+    public static string StoredColor(string color) => color switch
+    {
+        "steel" => "sky",
+        "lavender" => "orchid",
+        _ => color,
+    };
 
     /// The register of decks (D-554): the decks of every environment in the order of its Office.
     /// Cases: spec/cases/office-decks.

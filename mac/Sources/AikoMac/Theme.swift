@@ -41,33 +41,31 @@ enum Theme {
         /// A block that stands a little apart from the page.
         static let blockFill = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x08 / 255.0)
         /// Limits speak as Claude Code does: white below 75 %, yellow from 75 %, orange (Caution) from 90 %, red (Destructive) at 100 %. The percent on the chip of an environment and the title of the session take the full colour.
-        static let limitNear = Rgba(0xFD, 0xE0, 0x47)
+        static let limitNear = Rgba(0xF2, 0xCA, 0x1B)
         /// The quiet colours of the steps: the names of the folders in the list; under the mouse each climbs to its full colour (Hover.Step).
-        static let limitNearMuted = Rgba(0xBF, 0xB3, 0x7A)
+        static let limitNearMuted = Rgba(0xB8, 0xA7, 0x68)
         static let limitCloseMuted = Rgba(0xC9, 0x8F, 0x45)
         static let limitEndMuted = Rgba(0xC9, 0x8A, 0x8B)
         /// The frame of the terminal steps with the limit: yellow from 75 %, orange from 90 %, red at 100 %.
-        static let limitLineNear = Rgba(0xFD, 0xE0, 0x47, alpha: 0x8C / 255.0)
+        static let limitLineNear = Rgba(0xF2, 0xCA, 0x1B, alpha: 0x8C / 255.0)
         static let limitLineClose = Rgba(0xFE, 0x9A, 0x00, alpha: 0xBF / 255.0)
         static let limitLineEnd = Rgba(0xFF, 0x64, 0x67, alpha: 0xBF / 255.0)
-        /// The deck colours of the Office: the deck colours of the site without the three status colours, and three new ones (olive, steel, indigo). The last two deck colours, muted and foreground, are the tokens Muted and Ink. They only tell decks apart; a status never takes one of them.
-        static let deckCoral = Rgba(0xFF, 0x82, 0x70)
-        static let deckOlive = Rgba(0xAF, 0xB1, 0x5B)
-        static let deckLime = Rgba(0xAF, 0xE7, 0x73)
-        static let deckTeal = Rgba(0x24, 0xDC, 0xC3)
-        static let deckCyan = Rgba(0x00, 0xD3, 0xF2)
-        static let deckSky = Rgba(0x11, 0xA9, 0xF6)
-        static let deckSteel = Rgba(0x89, 0xB1, 0xCD)
-        static let deckIndigo = Rgba(0x64, 0x94, 0xF2)
-        /// Violet: the light violet that limits gave up, for decks too; the voice of Aiko has it in the terminal.
-        static let deckViolet = Rgba(0xC9, 0xB6, 0xFF)
-        static let deckOrchid = Rgba(0xD4, 0x77, 0xCD)
-        static let deckLavender = Rgba(0xF7, 0xBC, 0xF0)
-        static let deckRose = Rgba(0xEB, 0x70, 0x9B)
+        /// The deck colours of the Office, tuned to the colours of the statuses. The green of the statuses is one of them; their orange and red never are. The last two deck colours, muted and foreground, are the tokens Muted and Ink.
+        static let deckCoral = Rgba(0xFD, 0x84, 0x53)
+        static let deckOlive = Rgba(0xB2, 0xB2, 0x09)
+        static let deckLime = Rgba(0x8A, 0xC6, 0x52)
+        static let deckGreen = Rgba(0x00, 0xBC, 0x7D)
+        static let deckTeal = Rgba(0x04, 0xC5, 0xB5)
+        static let deckCyan = Rgba(0x00, 0xC0, 0xDA)
+        static let deckSky = Rgba(0x04, 0xB0, 0xFB)
+        static let deckIndigo = Rgba(0x75, 0x98, 0xFF)
+        static let deckViolet = Rgba(0xAD, 0x8D, 0xFD)
+        static let deckOrchid = Rgba(0xD6, 0x7E, 0xDB)
+        static let deckRose = Rgba(0xE9, 0x6F, 0xA3)
         /// The tone of the glass of the landing strip over its blurred picture.
         static let glassTint = Rgba(0x17, 0x17, 0x17, alpha: 0x0D / 255.0)
-        /// The voice of the personality: its sample in the settings and its lines in the terminal, the light violet that limits gave up.
-        static let voiceInk = Rgba(0xC9, 0xB6, 0xFF)
+        /// The voice of the personality: its sample in the settings and its lines in the terminal, in the green of the statuses.
+        static let voiceInk = Rgba(0x00, 0xBC, 0x7D)
         // END tools/tokens.py (colours)
     }
 
@@ -119,19 +117,19 @@ enum Theme {
     /// The faint line between the rows of a table, such as the register of decks.
     static let rowLine = colour(Swatch.rowLine)
 
-    /// The deck colours of the Office (D-476): the deck colours of the site without the three status
-    /// colours, and three new ones. The last two deck colours, muted and foreground, are the tokens
-    /// muted and ink. They only tell decks apart; a status never takes one of them.
+    /// The deck colours of the Office (D-476, D-619), tuned to the colours of the statuses. The last
+    /// two, muted and foreground, are the tokens muted and ink. They only tell decks apart; green is
+    /// the green of the statuses, and their orange and red are never a deck colour.
     static let deckCoral = colour(Swatch.deckCoral)
     static let deckOlive = colour(Swatch.deckOlive)
     static let deckLime = colour(Swatch.deckLime)
+    static let deckGreen = colour(Swatch.deckGreen)
     static let deckTeal = colour(Swatch.deckTeal)
     static let deckCyan = colour(Swatch.deckCyan)
     static let deckSky = colour(Swatch.deckSky)
-    static let deckSteel = colour(Swatch.deckSteel)
     static let deckIndigo = colour(Swatch.deckIndigo)
+    static let deckViolet = colour(Swatch.deckViolet)
     static let deckOrchid = colour(Swatch.deckOrchid)
-    static let deckLavender = colour(Swatch.deckLavender)
     static let deckRose = colour(Swatch.deckRose)
 
     /// The colour of a limit in the window. The ring of the menu bar icon keeps its own colours.

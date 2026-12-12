@@ -411,8 +411,28 @@ public class DesignSystemTests
     {
         var look = Path.Combine("Office", "OfficeLook.cs");
         // The terminal takes its colours of ANSI from the same hues of the palette; it shows no deck.
-        NoneMatch(@"""Deck(Coral|Olive|Lime|Teal|Cyan|Sky|Steel|Indigo|Orchid|Lavender|Rose)""", Sources("*.cs"), look, Path.Combine("Terminal", "TerminalColors.cs"));
+        NoneMatch(@"""Deck(Coral|Olive|Lime|Green|Teal|Cyan|Sky|Indigo|Orchid|Rose)""", Sources("*.cs"), look, Path.Combine("Terminal", "TerminalColors.cs"));
         NoneMatch(@"""road-barrier""", Sources("*.cs"), look, Path.Combine("Theme", "IconSet.cs"));
+    }
+
+    /// A token that left the design system was still asked for by name, and only the running window
+    /// saw it. Every token named in the code is in Tokens.xaml, and every deck colour has a brush.
+    [Fact]
+    public void Every_token_named_in_the_code_exists()
+    {
+        var tokens = Regex.Matches(File.ReadAllText(Path.Combine(App, "Theme", "Tokens.xaml")), "x:Key=\"([^\"]+)\"")
+            .Select(match => match.Groups[1].Value)
+            .ToHashSet();
+        var missing = Sources("*.cs")
+            .SelectMany(file => Regex.Matches(File.ReadAllText(file), @"Tokens\.(?:Brush|Colour)\(""(\w+)""\)|""(Deck[A-Z]\w*)""")
+                .Select(match => match.Groups[1].Success ? match.Groups[1].Value : match.Groups[2].Value)
+                .Where(name => !tokens.Contains(name) && !tokens.Contains(name + "Color"))
+                .Select(name => Path.GetFileName(file) + ": " + name))
+            .ToList();
+        Assert.True(missing.Count == 0, string.Join(", ", missing));
+
+        var look = File.ReadAllText(Path.Combine(App, "Office", "OfficeLook.cs"));
+        Assert.All(Aiko.Core.Office.OfficeDecks.Colors.Where(color => color != "muted"), color => Assert.Contains($"\"{color}\" => ", look));
     }
 
     /// A chip is drawn from the style Chip of Controls.xaml and nowhere else (D-494). The style is

@@ -229,7 +229,7 @@ sealed class LimitGlitches
     {
         var shift = (letter % 2 == 0) ? 3 : -3;
         var grid = new Grid { ClipToBounds = false };
-        foreach (var (token, x) in new[] { ("VoiceInk", shift - 2), ("LimitNear", shift + 2) })
+        foreach (var (token, x) in new[] { ("DeckViolet", shift - 2), ("LimitNear", shift + 2) })
         {
             grid.Children.Add(Copy(block, letter, Tokens.Brush(token), x, 0.8));
         }

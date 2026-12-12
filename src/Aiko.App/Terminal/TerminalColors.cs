@@ -14,7 +14,7 @@ internal static class TerminalColors
         .. new[]
         {
             "Background", "Destructive", "Positive", "Caution", "DeckSky", "DeckOrchid", "DeckCyan", "Muted",
-            "QuietText", "DeckCoral", "DeckLime", "Caution", "DeckSky", "DeckLavender", "DeckTeal", "Ink",
+            "QuietText", "DeckCoral", "DeckLime", "Caution", "DeckSky", "DeckViolet", "DeckTeal", "Ink",
         }.Select(name => Hex(Tokens.Colour(name + "Color"))),
     ];
 

@@ -41,7 +41,7 @@ public static class OfficeFile
         Decks = (office.Decks ?? []).Select(d => d with
         {
             Icon = d.Icon ?? Deck.Icon,
-            Color = d.Color ?? Deck.Color,
+            Color = OfficeDecks.StoredColor(d.Color ?? Deck.Color),
             Description = d.Description ?? "",
             Folders = d.Folders ?? [],
         }).ToList(),

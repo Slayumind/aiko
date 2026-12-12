@@ -130,53 +130,49 @@
   <!-- The curves: every motion, the release of a press, what goes away. -->
 
   <!-- Limits speak as Claude Code does: white below 75 %, yellow from 75 %, orange (Caution) from 90 %, red (Destructive) at 100 %. The percent on the chip of an environment and the title of the session take the full colour. -->
-  <Color x:Key="LimitNearColor">#FFFDE047</Color>
+  <Color x:Key="LimitNearColor">#FFF2CA1B</Color>
   <SolidColorBrush x:Key="LimitNear" Color="{StaticResource LimitNearColor}" />
 
   <!-- The quiet colours of the steps: the names of the folders in the list; under the mouse each climbs to its full colour (Hover.Step). -->
-  <Color x:Key="LimitNearMutedColor">#FFBFB37A</Color>
+  <Color x:Key="LimitNearMutedColor">#FFB8A768</Color>
   <Color x:Key="LimitCloseMutedColor">#FFC98F45</Color>
   <Color x:Key="LimitEndMutedColor">#FFC98A8B</Color>
 
   <!-- The frame of the terminal steps with the limit: yellow from 75 %, orange from 90 %, red at 100 %. -->
-  <Color x:Key="LimitLineNearColor">#8CFDE047</Color>
+  <Color x:Key="LimitLineNearColor">#8CF2CA1B</Color>
   <Color x:Key="LimitLineCloseColor">#BFFE9A00</Color>
   <Color x:Key="LimitLineEndColor">#BFFF6467</Color>
 
-  <!-- The deck colours of the Office: the deck colours of the site without the three status colours, and three new ones (olive, steel, indigo). The last two deck colours, muted and foreground, are the tokens Muted and Ink. They only tell decks apart; a status never takes one of them. -->
-  <Color x:Key="DeckCoralColor">#FFFF8270</Color>
+  <!-- The deck colours of the Office, tuned to the colours of the statuses. The green of the statuses is one of them; their orange and red never are. The last two deck colours, muted and foreground, are the tokens Muted and Ink. -->
+  <Color x:Key="DeckCoralColor">#FFFD8453</Color>
   <SolidColorBrush x:Key="DeckCoral" Color="{StaticResource DeckCoralColor}" />
-  <Color x:Key="DeckOliveColor">#FFAFB15B</Color>
+  <Color x:Key="DeckOliveColor">#FFB2B209</Color>
   <SolidColorBrush x:Key="DeckOlive" Color="{StaticResource DeckOliveColor}" />
-  <Color x:Key="DeckLimeColor">#FFAFE773</Color>
+  <Color x:Key="DeckLimeColor">#FF8AC652</Color>
   <SolidColorBrush x:Key="DeckLime" Color="{StaticResource DeckLimeColor}" />
-  <Color x:Key="DeckTealColor">#FF24DCC3</Color>
+  <Color x:Key="DeckGreenColor">#FF00BC7D</Color>
+  <SolidColorBrush x:Key="DeckGreen" Color="{StaticResource DeckGreenColor}" />
+  <Color x:Key="DeckTealColor">#FF04C5B5</Color>
   <SolidColorBrush x:Key="DeckTeal" Color="{StaticResource DeckTealColor}" />
-  <Color x:Key="DeckCyanColor">#FF00D3F2</Color>
+  <Color x:Key="DeckCyanColor">#FF00C0DA</Color>
   <SolidColorBrush x:Key="DeckCyan" Color="{StaticResource DeckCyanColor}" />
-  <Color x:Key="DeckSkyColor">#FF11A9F6</Color>
+  <Color x:Key="DeckSkyColor">#FF04B0FB</Color>
   <SolidColorBrush x:Key="DeckSky" Color="{StaticResource DeckSkyColor}" />
-  <Color x:Key="DeckSteelColor">#FF89B1CD</Color>
-  <SolidColorBrush x:Key="DeckSteel" Color="{StaticResource DeckSteelColor}" />
-  <Color x:Key="DeckIndigoColor">#FF6494F2</Color>
+  <Color x:Key="DeckIndigoColor">#FF7598FF</Color>
   <SolidColorBrush x:Key="DeckIndigo" Color="{StaticResource DeckIndigoColor}" />
-
-  <!-- Violet: the light violet that limits gave up, for decks too; the voice of Aiko has it in the terminal. -->
-  <Color x:Key="DeckVioletColor">#FFC9B6FF</Color>
+  <Color x:Key="DeckVioletColor">#FFAD8DFD</Color>
   <SolidColorBrush x:Key="DeckViolet" Color="{StaticResource DeckVioletColor}" />
-  <Color x:Key="DeckOrchidColor">#FFD477CD</Color>
+  <Color x:Key="DeckOrchidColor">#FFD67EDB</Color>
   <SolidColorBrush x:Key="DeckOrchid" Color="{StaticResource DeckOrchidColor}" />
-  <Color x:Key="DeckLavenderColor">#FFF7BCF0</Color>
-  <SolidColorBrush x:Key="DeckLavender" Color="{StaticResource DeckLavenderColor}" />
-  <Color x:Key="DeckRoseColor">#FFEB709B</Color>
+  <Color x:Key="DeckRoseColor">#FFE96FA3</Color>
   <SolidColorBrush x:Key="DeckRose" Color="{StaticResource DeckRoseColor}" />
 
   <!-- The tone of the glass of the landing strip over its blurred picture. -->
   <Color x:Key="GlassTintColor">#0D171717</Color>
   <SolidColorBrush x:Key="GlassTint" Color="{StaticResource GlassTintColor}" />
 
-  <!-- The voice of the personality: its sample in the settings and its lines in the terminal, the light violet that limits gave up. -->
-  <Color x:Key="VoiceInkColor">#FFC9B6FF</Color>
+  <!-- The voice of the personality: its sample in the settings and its lines in the terminal, in the green of the statuses. -->
+  <Color x:Key="VoiceInkColor">#FF00BC7D</Color>
   <SolidColorBrush x:Key="VoiceInk" Color="{StaticResource VoiceInkColor}" />
   <!-- END tools/tokens.py -->
 
