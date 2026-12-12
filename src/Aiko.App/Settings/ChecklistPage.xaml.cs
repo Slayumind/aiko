@@ -41,7 +41,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
     private readonly List<string> _projectFolders = [];
     private readonly List<(PowerShellProfiles.Found Profile, ProfileFunction Function, ToggleButtonHolder Toggle)> _functions = [];
     private readonly Dictionary<int, CommandField> _commandFields = [];
-    private readonly EnvironmentSettings _existing = SettingsStore.LoadEnvironments();
+    private EnvironmentSettings _existing = SettingsStore.LoadEnvironments();
 
     private bool _claudeInstalled;
     private bool _firstSignedIn;
@@ -115,7 +115,26 @@ public partial class ChecklistPage : UserControl, IKeyedPage
         // asking the disk every two seconds; shown again, it asks again for the open item.
         Unloaded += (_, _) => Wait(null);
         Loaded += (_, _) => WaitForInstall();
+
+        // In the settings the items stand under each other: the open one comes into sight, also while
+        // it unfolds, as it may be the question the page was opened for.
+        if (!steps)
+        {
+            Loaded += (_, _) => Dispatcher.BeginInvoke(ShowOpened, System.Windows.Threading.DispatcherPriority.Loaded);
+            foreach (var row in _rows)
+            {
+                row.SizeChanged += (_, _) =>
+                {
+                    if (row.Item == _opened)
+                    {
+                        ShowOpened();
+                    }
+                };
+            }
+        }
     }
+
+    private void ShowOpened() => _rows.FirstOrDefault(row => row.Item == _opened)?.BringIntoView();
 
     /// Raised after Finish wrote the environments, with the words for the page that comes next.
     public event Action<string>? Finished;
@@ -506,6 +525,31 @@ public partial class ChecklistPage : UserControl, IKeyedPage
     }
 
     /// After an item gets its answer, the next open one unfolds by itself.
+    /// Somebody who is set up answers one question in the settings, such as the Office after an
+    /// update. The first run writes nothing before its last page.
+    private bool KeepsAnswers => !_steps && _existing.HasEnvironments;
+
+    /// An answer in the settings is written at once. «Готово» stands at the foot of the page, out of
+    /// sight: in the sandbox of 12.12 the yes to the Office was lost with Esc. A second environment
+    /// still waiting for its account is not written before «Готово».
+    private void Answered()
+    {
+        if (KeepsAnswers && (_secondFolder is null || _secondSignedIn))
+        {
+            Save();
+            _existing = SettingsStore.LoadEnvironments();
+            AnswerSaved?.Invoke();
+        }
+
+        MoveOn();
+    }
+
+    /// An answer was written in the settings.
+    public event Action? AnswerSaved;
+
+    /// The Office was accepted in the settings and is there to open.
+    public event Action? OfficeAccepted;
+
     private void MoveOn()
     {
         GatherFacts();
@@ -762,13 +806,13 @@ public partial class ChecklistPage : UserControl, IKeyedPage
         }
 
         _accessGranted = true;
-        MoveOn();
+        Answered();
     }
 
     private void AccessLater()
     {
         _accessGranted = false;
-        MoveOn();
+        Answered();
     }
 
     // ---- commands ----
@@ -928,13 +972,13 @@ public partial class ChecklistPage : UserControl, IKeyedPage
     private void CommandsAdd()
     {
         _commandsWanted = true;
-        MoveOn();
+        Answered();
     }
 
     private void CommandsLater()
     {
         _commandsWanted = false;
-        MoveOn();
+        Answered();
     }
 
     // ---- meet Aiko ----
@@ -943,13 +987,13 @@ public partial class ChecklistPage : UserControl, IKeyedPage
     {
         _personaWanted = true;
         _personaSecond = _meetWhere.Visibility == Visibility.Visible && _meetWhere.Chosen == 1;
-        MoveOn();
+        Answered();
     }
 
     private void MeetLater()
     {
         _personaWanted = false;
-        MoveOn();
+        Answered();
     }
 
     // ---- the Office ----
@@ -957,13 +1001,19 @@ public partial class ChecklistPage : UserControl, IKeyedPage
     private void OfficeYes()
     {
         _officeWanted = true;
-        MoveOn();
+        Answered();
+
+        // In the settings the yes shows what it was said to, once nothing else is asked.
+        if (KeepsAnswers && WizardChecklist.NextToOpen(Facts()) is null)
+        {
+            OfficeAccepted?.Invoke();
+        }
     }
 
     private void OfficeNotNow()
     {
         _officeWanted = false;
-        MoveOn();
+        Answered();
     }
 
     /// The Office folders «Вести план в Офисе» makes: the one an environment has, or its default.
@@ -976,13 +1026,13 @@ public partial class ChecklistPage : UserControl, IKeyedPage
     private void StatsAccept()
     {
         _statsWanted = true;
-        MoveOn();
+        Answered();
     }
 
     private void StatsDecline()
     {
         _statsWanted = false;
-        MoveOn();
+        Answered();
     }
 
     // ---- names and place ----
@@ -1018,6 +1068,15 @@ public partial class ChecklistPage : UserControl, IKeyedPage
             return;
         }
 
+        var (settings, problems, commands) = Save();
+        Log.Write($"checklist finished: {settings.Environments.Count} environments, access={_accessGranted}, commands={_commandsWanted}, bound={_projectFolders.Count}, persona={_personaWanted}, office={_officeWanted}, stats={_statsWanted}");
+        Close();
+        Finished?.Invoke(DoneNote(problems, commands));
+    }
+
+    /// Writes the answers given so far; a question with no answer changes nothing.
+    private (EnvironmentSettings Settings, List<PatchProblem> Problems, string? Commands) Save()
+    {
         var built = BuildSettings();
         var settings = SettingsStore.SaveEnvironments(_officeWanted is { } office && office != built.OfficeWanted
             ? Aiko.Core.Office.OfficeConsent.Answer(built, office, ThisComputer.Platform, Home)
@@ -1030,10 +1089,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
         // Installs the persona plugin when it was turned on here. With the persona off everywhere it
         // only reads a few files.
         PluginSync.Request("checklist finished");
-
-        Log.Write($"checklist finished: {settings.Environments.Count} environments, access={_accessGranted}, commands={_commandsWanted}, bound={_projectFolders.Count}, persona={_personaWanted}, office={_officeWanted}, stats={_statsWanted}");
-        Close();
-        Finished?.Invoke(DoneNote(problems, commands));
+        return (settings, problems, commands);
     }
 
     /// One short paragraph for the environment page that opens after Finish.
