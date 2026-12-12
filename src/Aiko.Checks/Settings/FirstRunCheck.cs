@@ -84,6 +84,42 @@ static class FirstRunCheck
 
         panel.Leave();
         window.Close();
+
+        // The name of a new environment, with the caret in it: the sandbox of 12.12 found no key out.
+        var naming = new SettingsPanel(SettingsPanel.ChecklistPageKey, firstRun: true, Answered with { Opened = ChecklistItem.SecondEnvironment, SecondSkipped = false, SecondFolder = CheckFolder.Fresh("no-account"), SecondName = "Second" });
+        var front = new Window { Width = 900, Height = 600, Left = -4000, Top = -4000, ShowInTaskbar = false, WindowStyle = WindowStyle.None, Content = naming };
+        front.Show();
+        front.Activate();
+
+        // The page loads and opens its panels on the dispatcher, as in the app.
+        void Settle() => front.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        Settle();
+        var steps = Tree.Walk(naming).OfType<ChecklistPage>().Single();
+        string Keys() => string.Join(" ", steps.Line.Select(action => action.Pair.Key));
+        bool Type(Key key)
+        {
+            var taken = naming.KeyDownInWindow(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(naming), 0, key) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+            Settle();
+            return taken;
+        }
+
+        Type(Key.Enter);
+        var name = Tree.Walk(steps).OfType<TextBox>().Single(box => box.Name == "NewName");
+        Check("Enter on «create» puts the caret in the name", name.IsKeyboardFocused);
+        Check("an empty name leaves Enter, later and the steps", Keys() == "Enter → ↑↓", Keys());
+        Check("Enter waits for a name", steps.Line[0].Pair.Tone == Aiko.Core.Series.KeyTone.Closed && !Type(Key.Enter));
+        name.Text = "Work";
+        Check("with a name the line has no key that only types", Keys() == "Enter ↑↓", Keys());
+        Check("a letter goes into the name", !Type(Key.G) && !Type(Key.Right));
+        name.Text = "";
+        Check("↓ leads out of the name", Type(Key.Down) && steps.StepRows.First(step => step.Opened).Item != ChecklistItem.SecondEnvironment && !name.IsKeyboardFocused);
+        Check("after the name the line has the language again", Keys().EndsWith(" G", StringComparison.Ordinal), Keys());
+        Type(Key.Up);
+        name.Focus();
+        Check("→ in an empty name is «later»", Type(Key.Right) && steps.StepRows.First(step => step.Item == ChecklistItem.SecondEnvironment).State == ItemState.Skipped);
+        naming.Leave();
+        front.Close();
+
         File.WriteAllLines(reportPath, report);
         application.Shutdown();
         return failed ? 1 : 0;

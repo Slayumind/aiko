@@ -191,19 +191,12 @@ public partial class SettingsPanel : UserControl
     }
 
     /// A key went down in the window: the page takes its own keys, and Enter and Esc while it asks.
-    /// On the first run ↑↓ step through the checklist.
+    /// On the first run ↑↓ step through the checklist. In a field the line has only the keys that act
+    /// there (ChecklistKeys.InField), so the letters go into the field.
     public bool KeyDownInWindow(System.Windows.Input.KeyEventArgs e) =>
         _firstRun && PageHost.Content is ChecklistPage checklist
-            ? checklist.StepKey(e) || (!e.IsRepeat && TakesKey(e) && _keysLine.Press(e))
+            ? checklist.StepKey(e) || (!e.IsRepeat && _keysLine.Press(e))
             : _pageKeys?.KeyDown(e) == true;
-
-    /// A field somebody types in keeps its letters; Enter there is the answer of the step, as the name
-    /// of a new environment is. A key on the other controls stays with them.
-    private static bool TakesKey(System.Windows.Input.KeyEventArgs e) => System.Windows.Input.Keyboard.FocusedElement switch
-    {
-        TextBox or PasswordBox => InputKeys.IsKey(e.Key, InputAction.Open),
-        _ => true,
-    };
 
     public bool KeyUpInWindow(System.Windows.Input.KeyEventArgs e) => _pageKeys?.KeyUp(e) == true;
 
@@ -533,6 +526,7 @@ public partial class SettingsPanel : UserControl
         var checklist = new ChecklistPage(item, steps: _firstRun, _answers);
         if (_firstRun)
         {
+            checklist.LineChanged += ShowKeys;
             checklist.StepsChanged += () =>
             {
                 BuildNav();
