@@ -58,6 +58,10 @@ if [ "$(shasum -a 256 ".build/voice/$vad" | cut -d' ' -f1)" != "$vad_sha" ]; the
 fi
 cp ".build/voice/$vad" "$app/Contents/Resources/"
 
+# The icon of Dock, Finder and the disk image (D-617), drawn by tools/app-icon.ps1. Without it macOS
+# shows a blank sheet, and no check said so until 2026-12-12: a missing file stops the build.
+cp Assets/aiko.icns "$app/Contents/Resources/"
+
 # The marks of shell integration for a command line (D-412): Aiko's own startup files for zsh, and
 # the rc file of bash that Windows gives Git Bash.
 mkdir -p "$app/Contents/Resources/Shell"
@@ -114,6 +118,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
 <key>CFBundleName</key><string>Aiko</string>
 <key>CFBundleDisplayName</key><string>Aiko</string>
 <key>CFBundleExecutable</key><string>Aiko</string>
+<key>CFBundleIconFile</key><string>aiko</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>$version</string>
 <key>CFBundleVersion</key><string>$version</string>
