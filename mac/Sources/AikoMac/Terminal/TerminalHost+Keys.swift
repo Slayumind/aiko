@@ -86,6 +86,10 @@ extension TerminalHost {
             return openFind()
         case .none, .copy, .paste:
             return false
+        case .agents:
+            closeOffice()
+        case .office:
+            openOffice()
         case .toggleList, .closeSession, .rename:
             // The keys of the session list work with the window of two branches (D-595).
             return false

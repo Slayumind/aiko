@@ -65,9 +65,9 @@ struct OfficeCardPage: View {
         let words = deck.map { "\($0.name) · \($0.code)-\(card.number)" } ?? "\(Strings.officeInbox) · \(card.number)"
         let open = Checklist.open(card.description)
         return DocumentBar(deck: deck, words: words) {
-            if card.status == .done {
+            if card.done {
                 action("check", Strings.officeCardUndoneTip, hover: Theme.ink, tone: Theme.positive) {
-                    OfficeCards.place($0, number, .todo, OfficeStore.now, actor: .owner)
+                    OfficeCards.move($0, number, .today, OfficeStore.now)
                 }
             } else if open > 0 {
                 OfficeActionOff(icon: "check", tip: Strings.format(Strings.officeDoneRefused, open))
@@ -75,12 +75,12 @@ struct OfficeCardPage: View {
                 action("check", Strings.officeCardDoneTip, hover: Theme.positive) { OfficeCards.done($0, number, OfficeStore.now) }
             }
 
-            if card.focus?.list == .today {
-                action("play", Strings.officeMenuUnfocus) { OfficeDay.clearFocus($0, number, actor: .owner) }
-            } else if card.status == .done {
+            if card.when == .today {
+                action("play", Strings.officeMenuUnfocus) { OfficeCards.move($0, number, .later, OfficeStore.now) }
+            } else if card.done {
                 OfficeActionOff(icon: "play", tip: Strings.officeCardFocusTip)
             } else {
-                action("play", Strings.officeCardFocusTip) { OfficeDay.setFocus($0, number, .today, actor: .owner) }
+                action("play", Strings.officeCardFocusTip) { OfficeCards.move($0, number, .today, OfficeStore.now) }
             }
 
             OfficeAction(icon: "square-terminal", tip: Strings.officeCardSessionTip) {
@@ -120,9 +120,9 @@ struct OfficeCardPage: View {
 
     private func chips(_ office: OfficeData, _ card: OfficeCard, _ deck: OfficeDeck?) -> some View {
         ChipFlow {
-            PropertyChip(key: Strings.officeChipStatus, value: OfficeLook.status(card.status)) {
-                CardStatus.allCases.map { status in
-                    choice(OfficeLook.status(status), card.status == status) { OfficeCards.place($0, number, status, OfficeStore.now, actor: .owner) }
+            PropertyChip(key: Strings.officeChipFocus, value: OfficeLook.when(card.when)) {
+                Horizon.allCases.map { when in
+                    choice(OfficeLook.when(when), card.when == when) { OfficeCards.move($0, number, when, OfficeStore.now) }
                 }
             }
             PropertyChip(key: Strings.officeChipType, value: OfficeLook.typeWord(card.type)) {
@@ -132,12 +132,6 @@ struct OfficeCardPage: View {
             }
             if let deck {
                 releaseChip(office, card, deck)
-            }
-            PropertyChip(key: Strings.officeChipFocus, value: card.focus.map { OfficeLook.focus($0.list) } ?? Strings.officeChipNoDate, quiet: card.focus == nil) {
-                [choice(OfficeLook.focus(nil), card.focus == nil) { OfficeDay.clearFocus($0, number, actor: .owner) }]
-                    + FocusList.allCases.map { list in
-                        choice(OfficeLook.focus(list), card.focus?.list == list) { OfficeDay.setFocus($0, number, list, actor: .owner) }
-                    }
             }
             repeatChip(card)
         }

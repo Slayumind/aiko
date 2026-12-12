@@ -216,7 +216,7 @@ enum TerminalCheck {
     /// The keys of the window: each one opens what the table says, and the window is left as it was.
     /// The search waits up to 150 ms for the conversations before it shows, so it is looked at later.
     private static func keys(_ host: TerminalHost) {
-        let folders = host.pressForCheck(17, shift: true)
+        let folders = host.pressForCheck(36, shift: false)
         let foldersOpen = host.paletteOpen
         host.closePalette()
         let settings = host.pressForCheck(43, shift: false)
@@ -227,7 +227,7 @@ enum TerminalCheck {
             let searchOpen = host.paletteOpen
             host.closePalette()
             Log.write("self test: terminal window keys: Cmd+Shift+K search=\(search && searchOpen), "
-                + "Cmd+Shift+T folders=\(folders && foldersOpen), Cmd+, settings=\(settings && settingsOpen), "
+                + "Cmd+Enter folders=\(folders && foldersOpen), Cmd+, settings=\(settings && settingsOpen), "
                 + "all closed=\(!host.paletteOpen && !host.settingsOpenForCheck)")
         }
     }

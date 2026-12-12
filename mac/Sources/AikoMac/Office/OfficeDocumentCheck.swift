@@ -60,7 +60,7 @@ enum OfficeDocumentCheck {
 
     private static func card(_ host: TerminalHost, _ scene: OfficeScene, _ folder: String) async {
         let store = scene.store
-        guard let card = store.office.cards.first(where: { $0.status != .done && Checklist.open($0.description) > 0 }) else {
+        guard let card = store.office.cards.first(where: { !$0.done && Checklist.open($0.description) > 0 }) else {
             check("the copy has an open card with an open checklist", false)
             return
         }
@@ -74,12 +74,12 @@ enum OfficeDocumentCheck {
         check("the title of the window is the title of the card", window.title == card.title)
 
         await click(window, action: 0, of: 5)
-        check("done is blocked while the checklist is open (D-480)", store.office.findCard(number)?.status == card.status)
+        check("done is blocked while the checklist is open (D-480)", store.office.findCard(number)?.when == card.when)
 
         await click(window, action: 1, of: 5)
-        check("the focus action puts the card into Today", store.office.findCard(number)?.focus?.list == .today)
+        check("the focus action puts the card into Today", store.office.findCard(number)?.when == .today)
         await click(window, action: 1, of: 5)
-        check("pressed again, it takes the card out of focus", store.office.findCard(number)?.focus == nil)
+        check("pressed again, it takes the card back to Later", store.office.findCard(number)?.when == .later)
 
         await asAgent(folder, store) { office in
             Checklist.items(office.findCard(number)?.description ?? "").reduce(OfficeResult(office)) { result, item in
@@ -88,13 +88,13 @@ enum OfficeDocumentCheck {
         }
         check("the window follows an agent: the checklist is closed", Checklist.open(store.office.findCard(number)?.description ?? "x") == 0)
         await click(window, action: 0, of: 5)
-        check("with the checklist closed, done is done", store.office.findCard(number)?.status == .done)
+        check("with the checklist closed, done is done", store.office.findCard(number)?.done == true)
         await click(window, action: 0, of: 5)
-        check("pressed again, done goes back to To do", store.office.findCard(number)?.status == .todo)
+        check("pressed again, done goes back to Today", store.office.findCard(number)?.when == .today)
 
-        // Done chosen in the status list while an item is open: the page says why not.
+        // Done chosen in the list of the row while an item is open: the page says why not.
         window.page.change(store) { OfficeCards.addChecklistItem($0, number, "One more") }
-        window.page.change(store) { OfficeCards.place($0, number, .done, OfficeStore.now, actor: .owner) }
+        window.page.change(store) { OfficeCards.move($0, number, .done, OfficeStore.now) }
         check("a refused done is said under the chips", window.page.said == Strings.format(Strings.officeDoneRefused, 1))
 
         await click(window, action: 4, of: 5)
@@ -110,7 +110,7 @@ enum OfficeDocumentCheck {
               store.office.findCard(number) == nil && store.book.archive.cards.contains { $0.number == number } && !window.isVisible)
 
         // A card that an agent deletes closes its window.
-        guard let other = store.office.cards.first(where: { $0.status != .done }) else { return }
+        guard let other = store.office.cards.first(where: { !$0.done }) else { return }
         scene.openCard(other.number)
         try? await Task.sleep(for: .milliseconds(600))
         let second = OfficeWindow.shown(.card(other.number), of: scene)
@@ -137,9 +137,9 @@ enum OfficeDocumentCheck {
         check("ship is blocked while a criterion is open (D-515)", store.office.findRelease(number)?.shipped == false)
 
         await click(window, action: 1, of: 4)
-        let open = store.office.cards.filter { $0.release == number && $0.status != .done }
+        let open = store.office.cards.filter { $0.release == number && !$0.done }
         check("the focus action puts the open cards of the release into Today",
-              !open.isEmpty && open.allSatisfy { $0.focus?.list == .today })
+              !open.isEmpty && open.allSatisfy { $0.when == .today })
 
         // Delete keeps the cards in the deck, without a release.
         let cards = store.office.cards.filter { $0.release == number }.map(\.number)

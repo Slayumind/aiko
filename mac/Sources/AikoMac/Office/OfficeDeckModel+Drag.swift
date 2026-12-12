@@ -9,7 +9,7 @@ struct DeckDrag {
     let card: OfficeCard
 
     /// The rows as they were when the card lifted off: the list holds still until it lands.
-    let rows: [CardStatus: [BoardRow]]
+    let rows: [Horizon: [BoardRow]]
 
     /// Where the pointer took the card, from the corner of its row, and the size of the row.
     let grab: CGSize
@@ -21,8 +21,8 @@ struct DeckDrag {
     /// The top of the pale place in the gap, when the gap is on screen.
     var gapTop: CGFloat?
 
-    /// The column of another status whose group is not on screen: it lights up instead.
-    var lit: CardStatus?
+    /// The other column whose group is not on screen: it lights up instead.
+    var lit: Horizon?
 
     /// Where the copy glides when it is let go; then it lies flat.
     var landing: CGPoint?
@@ -41,34 +41,34 @@ final class BoardPlaces {
     nonisolated static let space = "office board"
 
     /// The place of each row on screen, without its slide, by the id of the row.
-    var rows: [CardStatus: [String: CGRect]] = [:]
+    var rows: [Horizon: [String: CGRect]] = [:]
 
     /// Each column whole, and the list under its name.
-    var columns: [CardStatus: CGRect] = [:]
-    var lists: [CardStatus: CGRect] = [:]
+    var columns: [Horizon: CGRect] = [:]
+    var lists: [Horizon: CGRect] = [:]
 
     /// The scroll view of each list, for the scroll near its edge.
-    var scrollers: [CardStatus: () -> NSScrollView?] = [:]
+    var scrollers: [Horizon: () -> NSScrollView?] = [:]
 
     /// The corner of the columns in the window, from its top left, for a check that drags with
     /// the mouse.
     var origin = CGPoint.zero
 
     /// A column as the drag sees it: its rows, the spans of the rows on screen and its list.
-    func column(_ status: CardStatus, _ rows: [BoardRow]) -> BoardColumn {
+    func column(_ when: Horizon, _ rows: [BoardRow]) -> BoardColumn {
         var spans: [Int: BoardSpan] = [:]
         for (at, row) in rows.enumerated() {
-            if let frame = self.rows[status]?[row.id] {
+            if let frame = self.rows[when]?[row.id] {
                 spans[at] = BoardSpan(top: frame.minY, height: frame.height)
             }
         }
 
-        let list = lists[status] ?? .zero
-        return BoardColumn(status: status, rows: rows, spans: spans, listTop: list.minY, listBottom: list.maxY)
+        let list = lists[when] ?? .zero
+        return BoardColumn(when: when, rows: rows, spans: spans, listTop: list.minY, listBottom: list.maxY)
     }
 
     /// The column under a point, if any.
-    func status(at point: CGPoint) -> CardStatus? {
+    func when(at point: CGPoint) -> Horizon? {
         columns.first { $0.value.minX <= point.x && point.x < $0.value.maxX && $0.value.minY <= point.y && point.y <= $0.value.maxY }?.key
     }
 }
@@ -82,9 +82,9 @@ extension OfficeDeckModel {
     private static let edgeRoom: CGFloat = 32
 
     /// The pointer moved with the button down on the row at this place of a column.
-    func dragged(_ status: CardStatus, _ index: Int, from start: CGPoint, to pointer: CGPoint, rows: [CardStatus: [BoardRow]]) {
+    func dragged(_ when: Horizon, _ index: Int, from start: CGPoint, to pointer: CGPoint, rows: [Horizon: [BoardRow]]) {
         if drag == nil {
-            lift(status, index, at: start, rows: rows)
+            lift(when, index, at: start, rows: rows)
         }
 
         if drag?.landing == nil {
@@ -100,19 +100,19 @@ extension OfficeDeckModel {
     /// pointer moved by this much, and stays there. False when the card is not on screen.
     func holdForCheck(_ number: Int, by: CGSize, office: OfficeData) -> Bool {
         let rows = columns(office)
-        for (status, column) in rows {
+        for (when, column) in rows {
             guard let index = column.firstIndex(where: { $0.card?.number == number }),
-                  let frame = places.rows[status]?[column[index].id] else { continue }
+                  let frame = places.rows[when]?[column[index].id] else { continue }
             let middle = CGPoint(x: frame.midX, y: frame.midY)
-            dragged(status, index, from: middle, to: CGPoint(x: middle.x + by.width, y: middle.y + by.height), rows: rows)
+            dragged(when, index, from: middle, to: CGPoint(x: middle.x + by.width, y: middle.y + by.height), rows: rows)
             return drag != nil
         }
         return false
     }
 
-    private func lift(_ status: CardStatus, _ index: Int, at start: CGPoint, rows: [CardStatus: [BoardRow]]) {
-        guard let column = rows[status], let board = BoardDrag.of(places.column(status, column), index: index),
-              let card = column[index].card, let frame = places.rows[status]?[column[index].id] else { return }
+    private func lift(_ when: Horizon, _ index: Int, at start: CGPoint, rows: [Horizon: [BoardRow]]) {
+        guard let column = rows[when], let board = BoardDrag.of(places.column(when, column), index: index),
+              let card = column[index].card, let frame = places.rows[when]?[column[index].id] else { return }
         note = nil
         drag = DeckDrag(
             board: board, card: card, rows: rows,
@@ -126,14 +126,14 @@ extension OfficeDeckModel {
         moved.aim = nil
         moved.gapTop = nil
         moved.lit = nil
-        if let status = places.status(at: pointer), let rows = moved.rows[status] {
-            scrollNearEdge(status, pointer)
-            let column = places.column(status, rows)
+        if let when = places.when(at: pointer), let rows = moved.rows[when] {
+            scrollNearEdge(when, pointer)
+            let column = places.column(when, rows)
             let aim = moved.board.aim(column, middle: pointer.y - moved.grab.height + moved.board.height / 2)
             moved.aim = aim
             moved.gapTop = moved.board.gapTop(column, aim: aim).map { CGFloat($0) }
-            if moved.gapTop == nil && status != moved.board.from {
-                moved.lit = status
+            if moved.gapTop == nil && when != moved.board.from {
+                moved.lit = when
             }
         }
         drag = moved
@@ -185,8 +185,8 @@ extension OfficeDeckModel {
     }
 
     /// Near the top or the bottom edge of a list the list scrolls towards the pointer.
-    private func scrollNearEdge(_ status: CardStatus, _ pointer: CGPoint) {
-        guard let list = places.lists[status], let scroll = places.scrollers[status]?(),
+    private func scrollNearEdge(_ when: Horizon, _ pointer: CGPoint) {
+        guard let list = places.lists[when], let scroll = places.scrollers[when]?(),
               let document = scroll.documentView else { return }
         let fromTop = pointer.y - list.minY
         let fromBottom = list.maxY - pointer.y

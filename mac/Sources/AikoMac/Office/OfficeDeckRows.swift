@@ -4,7 +4,7 @@ import SwiftUI
 /// One column of the deck screen: its name and the number of its cards over a list that builds only
 /// the rows on screen (D-487) and keeps its scroll when the Office changes.
 struct DeckColumnView: View {
-    let status: CardStatus
+    let when: Horizon
     let rows: [BoardRow]
     let office: OfficeData
     let area: Bool
@@ -12,26 +12,26 @@ struct DeckColumnView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            OfficeColumnHead(OfficeLook.columnName(status), count: rows.filter { $0.kind == .card }.count)
+            OfficeColumnHead(OfficeLook.when(when), count: rows.filter { $0.kind == .card }.count)
             ScrollViewReader { reader in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
                         ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
-                            BoardRowView(status: status, index: index, row: row, rows: rows, office: office, area: area, model: model)
+                            BoardRowView(when: when, index: index, row: row, rows: rows, office: office, area: area, model: model)
                         }
                         if !rows.contains(where: { $0.kind == .card }) {
                             EmptyColumnLine(text: Strings.deckEmptyDeck)
                         }
                     }
-                    .background(ScrollFinder { model.places.scrollers[status] = $0 })
+                    .background(ScrollFinder { model.places.scrollers[when] = $0 })
                 }
-                .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .named(BoardPlaces.space)) }) { model.places.lists[status] = $0 }
+                .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .named(BoardPlaces.space)) }) { model.places.lists[when] = $0 }
                 .onAppear { showRelease(reader) }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .contentShape(Rectangle())
-        .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .named(BoardPlaces.space)) }) { model.places.columns[status] = $0 }
+        .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .named(BoardPlaces.space)) }) { model.places.columns[when] = $0 }
     }
 
     /// Opened from the terminal on a release: its group comes to the top.
@@ -44,7 +44,7 @@ struct DeckColumnView: View {
 /// A row of a column in its place: it slides while a card is dragged over its column, says where it
 /// stands, and a card row lifts off when it is dragged.
 private struct BoardRowView: View {
-    let status: CardStatus
+    let when: Horizon
     let index: Int
     let row: BoardRow
     let rows: [BoardRow]
@@ -53,15 +53,15 @@ private struct BoardRowView: View {
     @ObservedObject var model: OfficeDeckModel
 
     var body: some View {
-        let shift = model.drag.map { CGFloat($0.board.shift(status, index, aim: $0.aim)) } ?? 0
+        let shift = model.drag.map { CGFloat($0.board.shift(when, index, aim: $0.aim)) } ?? 0
         content
             .opacity(opacity)
             .offset(y: shift)
             .animation(Motion.curve(Motion.standard, RowDragLook.slide), value: shift)
             .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .named(BoardPlaces.space)) }) { frame in
-                model.places.rows[status, default: [:]][row.id] = frame
+                model.places.rows[when, default: [:]][row.id] = frame
             }
-            .onDisappear { model.places.rows[status]?[row.id] = nil }
+            .onDisappear { model.places.rows[when]?[row.id] = nil }
     }
 
     @ViewBuilder private var content: some View {
@@ -77,7 +77,7 @@ private struct BoardRowView: View {
                     .highPriorityGesture(
                         DragGesture(minimumDistance: RowDragLook.start, coordinateSpace: .named(BoardPlaces.space))
                             .onChanged { change in
-                                model.dragged(status, index, from: change.startLocation, to: change.location, rows: model.columns(office))
+                                model.dragged(when, index, from: change.startLocation, to: change.location, rows: model.columns(office))
                             }
                             .onEnded { _ in model.letGo() })
             }
@@ -87,7 +87,7 @@ private struct BoardRowView: View {
     /// The dragged card itself is pale while the pointer is over no column, and gone while the
     /// pale place stands for it.
     private var opacity: Double {
-        guard let drag = model.drag, drag.board.from == status, drag.board.index == index else { return 1 }
+        guard let drag = model.drag, drag.board.from == when, drag.board.index == index else { return 1 }
         return drag.aim == nil ? RowDragLook.pale : 0
     }
 }
@@ -135,32 +135,15 @@ private struct CardRow: View {
             .contextMenu { menu }
     }
 
-    /// The menu of a card: its status and its place in focus (D-468), "[x]" for the chosen ones
-    /// (D-493).
+    /// The menu of a card: its place in the row (D-588), "[x]" for the chosen one (D-493).
     @ViewBuilder private var menu: some View {
-        ForEach(CardStatus.allCases, id: \.self) { status in
-            Button(mark(card.status == status) + OfficeLook.columnName(status)) { model.move(card.number, to: status) }
-        }
-        Divider()
-        ForEach([FocusList.today, .tomorrow, .week], id: \.self) { list in
-            Button(mark(card.focus?.list == list) + focusWord(list)) { model.focus(card.number, list) }
-                .disabled(card.status == .done)
-        }
-        if card.focus != nil {
-            Button(Strings.officeMenuUnfocus) { model.focus(card.number, nil) }
+        ForEach(Horizon.allCases, id: \.self) { when in
+            Button(mark(card.when == when) + OfficeLook.when(when)) { model.move(card.number, to: when) }
         }
     }
 
     private func mark(_ chosen: Bool) -> String {
         chosen ? "[x] " : "[ ] "
-    }
-
-    private func focusWord(_ list: FocusList) -> String {
-        switch list {
-        case .today: return Strings.officeMenuToday
-        case .tomorrow: return Strings.officeMenuTomorrow
-        case .week: return Strings.officeWeek
-        }
     }
 }
 

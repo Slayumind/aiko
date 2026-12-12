@@ -56,7 +56,7 @@ struct SessionListView: View {
         .overlay(alignment: .trailing) {
             if !inCard { Rule(down: true) }
         }
-        .limitTint(state.nearLimit)
+        .limitTint(state.limitStep)
     }
 
     // ---- moving a session in its folder (D-400, D-401), the twin of RowDrag.cs ----
@@ -137,7 +137,7 @@ struct SessionListView: View {
     private var newSession: some View {
         WindowButton(
             title: Strings.terminalNewSession, look: .outlined, plus: true, aside: Strings.terminalNewSessionKey,
-            words: LimitTint.name(state.nearLimit), asideTone: LimitTint.second(state.nearLimit)
+            words: Theme.ink, asideTone: Theme.muted
         ) {
             state.onNewInOtherFolder?()
         }
@@ -157,7 +157,7 @@ private struct GroupHeader: View {
         HStack(spacing: 0) {
             Text(group.name)
                 .font(Theme.mono(Theme.textTiny))
-                .foregroundStyle(Lit(LimitTint.folder(state.nearLimit)))
+                .foregroundStyle(Lit(LimitTint.folder(state.limitStep)))
                 .lineLimit(1)
                 .truncationMode(.tail)
             Spacer(minLength: 4)
@@ -240,7 +240,7 @@ private struct SessionRowView: View {
                     // The colour of a limit near its end (D-537, D-613), quiet for a sleeping session (D-538).
                     Text(row.name)
                         .font(Theme.mono(Theme.textBody))
-                        .foregroundStyle(Lit(quiet ? LimitTint.asleep(state.nearLimit) : LimitTint.name(state.nearLimit)))
+                        .foregroundStyle(Lit(quiet ? Theme.quietText : Theme.ink))
                         .lineLimit(1)
                         .truncationMode(.tail)
                         .onTapGesture(count: 2) { startRename() }
@@ -255,7 +255,7 @@ private struct SessionRowView: View {
             if !second.isEmpty {
                 Text(second)
                     .font(Theme.mono(Theme.textSmall))
-                    .foregroundStyle(Lit(quiet ? LimitTint.asleep(state.nearLimit) : LimitTint.second(state.nearLimit)))
+                    .foregroundStyle(Lit(quiet ? Theme.quietText : Theme.muted))
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .padding(.leading, 22)

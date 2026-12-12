@@ -22,10 +22,10 @@ struct TerminalFrameView: View {
 
     var body: some View {
         if shown, let row {
-            TitledFrame(padding: EdgeInsets(), line: LimitTint.line(state.nearLimit)) {
+            TitledFrame(padding: EdgeInsets(), line: LimitTint.line(state.limitStep)) {
                 Text(row.name)
                     .font(Theme.mono(Theme.textBody))
-                    .foregroundStyle(LimitTint.name(state.nearLimit))
+                    .foregroundStyle(LimitTint.name(state.limitStep))
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .frame(maxWidth: 360, alignment: .leading)
@@ -35,7 +35,7 @@ struct TerminalFrameView: View {
             } content: {
                 Color.clear.allowsHitTesting(false)
             }
-            .limitTint(state.nearLimit)
+            .limitTint(state.limitStep)
         }
     }
 

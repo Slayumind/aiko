@@ -1,37 +1,53 @@
 import AikoKit
 import SwiftUI
 
-/// The quiet orange of an environment near the end of its limit (D-537, D-538, D-613), the twin of
-/// LimitTint.cs. The session list, the frame of the terminal and the tab of the environment take
-/// their colours from here; the views animate the change over Motion.unfold. Icons and the colours
-/// of states keep their own.
+/// The colour of an environment as its limit runs out (D-537, D-608, D-613), the twin of
+/// LimitTint.cs and LimitSteps.cs: yellow from 75 %, orange from 90 %, red at 100 %. The name over
+/// the terminal, the frame of the terminal and the names of the folders take their colours from here;
+/// the sessions, their signs and their times keep their own. The views animate the change.
 enum LimitTint {
-    /// The name of a session, of the environment on its tab, and of the session over the terminal.
-    static func name(_ near: Bool) -> Color { near ? Theme.caution : Theme.ink }
-
-    /// The second line of a row and the key of a new session.
-    static func second(_ near: Bool) -> Color { near ? Theme.limitCloseMuted : Theme.muted }
+    /// The name of the session over the terminal, and of the environment on its tab.
+    static func name(_ step: LimitStep) -> Color {
+        switch step {
+        case .plain: return Theme.ink
+        case .near: return Theme.limitNear
+        case .close: return Theme.caution
+        case .reached: return Theme.destructive
+        }
+    }
 
     /// The name of a folder in the list.
-    static func folder(_ near: Bool) -> Color { near ? Theme.limitCloseMuted : Theme.muted }
-
-    /// The name and the second line of a sleeping session (D-538).
-    static func asleep(_ near: Bool) -> Color { near ? Theme.limitCloseMuted : Theme.quietText }
+    static func folder(_ step: LimitStep) -> Color {
+        switch step {
+        case .plain: return Theme.quietText
+        case .near: return Theme.limitNearMuted
+        case .close: return Theme.limitCloseMuted
+        case .reached: return Theme.limitEndMuted
+        }
+    }
 
     /// The frame of the terminal.
-    static func line(_ near: Bool) -> Color { near ? Theme.limitLineClose : Theme.hairline }
+    static func line(_ step: LimitStep) -> Color {
+        switch step {
+        case .plain: return Theme.hairline
+        case .near: return Theme.limitLineNear
+        case .close: return Theme.limitLineClose
+        case .reached: return Theme.limitLineEnd
+        }
+    }
 }
 
 extension TerminalState {
-    /// The environment shown is near the end of its limit (WindowSignals.nearLimit).
-    var nearLimit: Bool {
-        WindowSignals.nearLimit(tabs.first(where: \.selected)?.tone ?? .unknown, office: office != nil)
+    /// The step of the limit of the environment shown (WindowSignals.step).
+    var limitStep: LimitStep {
+        let tab = tabs.first(where: \.selected)
+        return WindowSignals.step(tab?.tone ?? .unknown, percent: tab?.limit?.percent, office: office != nil)
     }
 }
 
 extension View {
-    /// The fade of the colour of a limit near its end.
-    func limitTint(_ near: Bool) -> some View {
-        animation(Motion.curve(Motion.standard, Motion.unfold), value: near)
+    /// The fade of the colour of a limit that takes a step.
+    func limitTint(_ step: LimitStep) -> some View {
+        animation(Motion.curve(Motion.standard, Motion.hover), value: step)
     }
 }

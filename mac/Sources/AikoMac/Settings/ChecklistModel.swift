@@ -40,6 +40,9 @@ final class ChecklistModel: ObservableObject {
     @Published var personaSecond = false
     @Published var statsWanted: Bool?
 
+    /// Keep the plan in the Office in every environment, or not now (D-601).
+    @Published var officeWanted: Bool?
+
     /// Where Aiko lives was shown, here or in an earlier run of the checklist (D-421).
     @Published var placeSeen = false
 
@@ -106,6 +109,7 @@ final class ChecklistModel: ObservableObject {
         facts.foldersVisited = foldersVisited
         facts.boundFolders = projectFolders.count
         facts.personaWanted = personaWanted
+        facts.officeWanted = officeWanted
         facts.statsWanted = statsWanted
         facts.placeSeen = placeSeen
         return facts
@@ -174,6 +178,7 @@ final class ChecklistModel: ObservableObject {
 
         // Answered once is answered: going through the checklist again does not reopen the consent.
         statsWanted = app.privacyAsked ? app.sendStats : nil
+        officeWanted = existing.officeWanted
 
         island = app.place == .island
         runAtStartup = existing.hasEnvironments ? LoginItem.isEnabled() : app.runAtStartup
@@ -392,8 +397,11 @@ final class ChecklistModel: ObservableObject {
     func finish() {
         guard canFinish else { return }
 
-        let settings = buildSettings()
-        Store.saveEnvironments(settings)
+        var settings = buildSettings()
+        if let officeWanted, officeWanted != settings.officeWanted {
+            settings = OfficeConsent.answer(settings, officeWanted, .macOS, Store.home)
+        }
+        settings = Store.saveEnvironments(settings)
 
         let problems = accessGranted == true ? EnvironmentSetup.applyAccess(settings) : []
         let commands = commandsWanted == true ? EnvironmentSetup.applyCommands(settings) : nil
@@ -405,7 +413,7 @@ final class ChecklistModel: ObservableObject {
 
         Log.write("checklist finished: \(settings.environments.count) environments, "
             + "access=\(describe(accessGranted)), commands=\(describe(commandsWanted)), "
-            + "bound=\(projectFolders.count), persona=\(describe(personaWanted)), "
+            + "bound=\(projectFolders.count), persona=\(describe(personaWanted)), office=\(describe(officeWanted)), "
             + "stats=\(describe(statsWanted))")
 
         close()
@@ -435,7 +443,7 @@ final class ChecklistModel: ObservableObject {
     private func buildSettings() -> EnvironmentSettings {
         func keep(_ name: String, _ folder: String, _ index: Int, _ projects: [String]) -> AikoEnvironment {
             let before = existing.environments.first { $0.holds(folder) }
-            return AikoEnvironment(
+            var environment = AikoEnvironment(
                 name,
                 [folder],
                 directMode: before?.directMode ?? false,
@@ -443,7 +451,12 @@ final class ChecklistModel: ObservableObject {
                 // is on.
                 persona: (before?.persona ?? false) || (index == (personaSecond ? 1 : 0) && personaWanted == true),
                 customCommand: customCommand[index],
-                projectFolders: projects)
+                projectFolders: projects,
+                // An environment that was there keeps its Office, on or parked (D-601).
+                officeFolder: before?.officeFolder)
+            environment.officeParked = before?.officeParked
+            environment.providers = before?.providers ?? AikoEnvironment.defaultProviders
+            return environment
         }
 
         // The checklist only edits the folders of environment 2. Those of environment 1 stay as
@@ -464,7 +477,9 @@ final class ChecklistModel: ObservableObject {
             ? existing.ringEnvironment
             : environments[0].name
 
-        return EnvironmentSettings(environments, ringEnvironment: ring, defaultEnvironment: defaultName)
+        var settings = EnvironmentSettings(environments, ringEnvironment: ring, defaultEnvironment: defaultName)
+        settings.officeWanted = existing.officeWanted
+        return settings
     }
 
     // ---- one step at a time (D-391) ----
@@ -506,11 +521,24 @@ final class ChecklistModel: ObservableObject {
         if secondFolder != nil, !projectFolders.isEmpty {
             lines.append(Strings.format(Strings.wizardSummaryFolders, projectFolders.count, secondNameText))
         }
+        // An Office that is already on is not news.
+        if officeWanted == true, existing.officeWanted != true {
+            let names = secondFolder == nil ? [firstNameText] : [firstNameText, secondNameText]
+            lines.append(Strings.format(Strings.wizardSummaryOffice, names.joined(separator: ", ")))
+        }
         // A persona that is already on somewhere is not news.
         if personaWanted == true, !existing.environments.contains(where: \.persona) {
             lines.append(Strings.format(Strings.wizardSummaryPersona, personaSecond ? secondNameText : firstNameText))
         }
         return lines.enumerated().map { at, line in "· " + line + (at == lines.count - 1 ? "." : ";") }
+    }
+
+    /// The folders the Office step says it will make (D-601), one for each environment.
+    var officeFolders: String {
+        buildSettings().environments
+            .map { $0.officeFolder ?? $0.officeParked ?? OfficeFolders.defaultFolder(.macOS, Store.home, $0) }
+            .map { $0.hasPrefix(Store.home) ? "~" + $0.dropFirst(Store.home.count) : $0 }
+            .joined(separator: Strings.officeStepAnd)
     }
 
     /// The count rides on the same request only with statistics on, so only then is it said.

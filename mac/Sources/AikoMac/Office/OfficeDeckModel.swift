@@ -37,16 +37,16 @@ final class OfficeDeckModel: ObservableObject {
 
     var store: OfficeStore? { scene?.store }
 
-    /// The rows of the three columns as the Office is now; a card in the air keeps them still
+    /// The rows of the columns as the Office is now; a card in the air keeps them still
     /// until it lands.
-    func columns(_ office: OfficeData) -> [CardStatus: [BoardRow]] {
+    func columns(_ office: OfficeData) -> [Horizon: [BoardRow]] {
         if let drag {
             return drag.rows
         }
 
-        var columns: [CardStatus: [BoardRow]] = [:]
-        for status in CardStatus.allCases {
-            columns[status] = OfficeBoard.rows(office, deck, status, OfficeStore.today)
+        var columns: [Horizon: [BoardRow]] = [:]
+        for when in Horizon.allCases {
+            columns[when] = OfficeBoard.rows(office, deck, when, OfficeStore.today)
         }
         return columns
     }
@@ -84,7 +84,7 @@ final class OfficeDeckModel: ObservableObject {
         addText = ""
     }
 
-    /// Enter makes the card at the end of the backlog, and the field stays for the next one.
+    /// Enter makes the card at the end of Later, and the field stays for the next one.
     func addCard() {
         let title = addText
         guard !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
@@ -93,16 +93,8 @@ final class OfficeDeckModel: ObservableObject {
         change { OfficeCards.add($0, deck, title, OfficeStore.now, .owner) }
     }
 
-    func move(_ number: Int, to status: CardStatus) {
-        change { OfficeCards.place($0, number, status, OfficeStore.now, actor: .owner) }
-    }
-
-    func focus(_ number: Int, _ list: FocusList?) {
-        if let list {
-            change { OfficeDay.setFocus($0, number, list, actor: .owner) }
-        } else {
-            change { OfficeDay.clearFocus($0, number, actor: .owner) }
-        }
+    func move(_ number: Int, to when: Horizon) {
+        change { OfficeCards.move($0, number, when, OfficeStore.now) }
     }
 
     /// One change by the person: a refusal is said in the header until the next change.

@@ -38,7 +38,7 @@ final class AikoShell {
         }
         host.showUpdate(self.updates?.newerVersion != nil)
         self.terminalMade = true
-        host.onWaitingStarted = { [weak self] in self?.playWaiting() }
+        host.onSound = { [weak self] sign in self?.play(sign) }
         host.onSessionsChanged = { [weak self] counts in self?.showSessions(counts) }
         return host
     }()
@@ -97,13 +97,18 @@ final class AikoShell {
             + "\(watcher.byFile.count) snapshot files, showing the "
             + (Store.settings().place == .island ? "island" : "menu bar icon"))
 
-        openChecklistIfNothingIsSetUp(environments, Store.settings(), changingNothing: changingNothing)
+        // The answer about the Office of an older file comes before the question is asked.
+        if !changingNothing {
+            StartupChores.prepareOffices()
+        }
+
+        openChecklistIfNothingIsSetUp(
+            changingNothing ? environments : Store.environments(), Store.settings(), changingNothing: changingNothing)
 
         if changingNothing {
             return
         }
 
-        StartupChores.prepareOffices()
         StartupChores.repairOurStatusLines(environments)
         StartupChores.refreshPluginsAndCommands(environments)
         StartupChores.clearStaleActivity()
@@ -126,6 +131,13 @@ final class AikoShell {
             openSettings(at: .checklist, item: .meetAiko)
         } else if WizardChecklist.opensPrivacyOnStart(app, environments) {
             openSettings(at: .checklist, item: .privacy)
+        } else if !changingNothing, OfficeConsent.opensOnStart(environments), !app.officeAskShown {
+            // Once, for someone whose Office came on without being asked and holds nothing yet
+            // (D-601). The question stays open until it is answered, so the flag keeps it to one opening.
+            openSettings(at: .checklist, item: .office)
+            var shown = app
+            shown.officeAskShown = true
+            Store.saveSettings(shown)
         } else if !changingNothing, WizardChecklist.opensMemoryOnStart(app, environments) {
             // Once, for someone who turned Aiko on before she had a memory. The page says what the
             // memory reads and writes, and it is where she can be turned off. A self test skips
@@ -219,15 +231,16 @@ final class AikoShell {
         island.showSessions(counts)
     }
 
-    /// Times the sound of a session that starts to wait was due, for --try-pulse.
+    /// Times a sound of a session was due, for --try-pulse.
     private(set) var waitingSounds = 0
 
-    /// The sound of a session that starts to wait (D-375). A check changes nothing for the person,
-    /// so it plays none.
-    private func playWaiting() {
+    /// The sound of the colour of a sign (D-375, D-584): asks, free, stopped. A check changes nothing
+    /// for the person, so it plays none.
+    private func play(_ sign: StateSign) {
+        guard let file = Notices.fileOf(StateSigns.tone(sign)) else { return }
         waitingSounds += 1
-        if !selfTesting, let path = Bundle.main.path(forResource: "waiting", ofType: "wav") {
-            NSSound(contentsOfFile: path, byReference: true)?.play()
+        if !selfTesting, let folder = Bundle.main.resourcePath {
+            NSSound(contentsOfFile: (folder as NSString).appendingPathComponent(file), byReference: true)?.play()
         }
     }
 

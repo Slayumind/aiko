@@ -134,6 +134,7 @@ struct ChecklistPageView: View {
         case .access: access
         case .commands: commands
         case .meetAiko: meetAiko
+        case .office: office
         case .privacy: privacy
         case .place: place
         }
@@ -463,6 +464,25 @@ struct ChecklistPageView: View {
 
     /// Consent, so it needs a real answer rather than a default. The list of fields is shown before
     /// the buttons: agreeing to "statistics" without seeing them is not agreeing.
+    private var office: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Control.rowHint(Strings.officeStepLead)
+            Control.rowHint(Strings.format(Strings.officeStepFolders, model.officeFolders)).padding(.top, 10)
+            HStack(spacing: 8) {
+                Spacer()
+                FlatButton(title: Strings.officeStepNotNow, look: .quiet) {
+                    model.officeWanted = false
+                    model.moveOn()
+                }
+                FlatButton(title: Strings.officeStepYes, look: .quiet) {
+                    model.officeWanted = true
+                    model.moveOn()
+                }
+            }
+            .padding(.top, 12)
+        }
+    }
+
     private var privacy: some View {
         VStack(alignment: .leading, spacing: 0) {
             Control.rowHint(Strings.wizardStatsWhat)

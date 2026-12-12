@@ -39,7 +39,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     var onSessionsChanged: ((SessionCounts) -> Void)?
 
     /// A session started to wait and the sound is due (D-375): the shell plays it.
-    var onWaitingStarted: (() -> Void)?
+    var onSound: ((StateSign) -> Void)?
 
     /// Why a session has no terminal, until it is started again (D-421).
     var problems: [String: StartProblem] = [:]

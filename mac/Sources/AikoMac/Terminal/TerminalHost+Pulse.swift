@@ -106,8 +106,8 @@ extension TerminalHost {
         seenAt[open.id] = Self.nowMs
     }
 
-    /// What changed in the sessions since the last drawing: the counts, and the sound of a session
-    /// that starts to wait (D-409). Everything that changes a session draws the window, so this is
+    /// What changed in the sessions since the last drawing: the counts, and the sound of the sign a
+    /// session came to (D-409, D-584). Everything that changes a session draws the window, so this is
     /// the one place to look.
     func notice() {
         let counts = SessionCounts.of(terminals.keys.compactMap { id in counted(id).map { (id: id, activity: $0) } })
@@ -117,7 +117,7 @@ extension TerminalHost {
             onSessionsChanged?(counts)
         }
 
-        var sounds = false
+        var signs: [StateSign?] = []
         let sound = Store.settings().notifySound
         let inFocus = window?.isKeyWindow == true && window?.isVisible == true
         let open = model.session(sessions)?.id
@@ -125,10 +125,10 @@ extension TerminalHost {
             guard let now = live(id)?.activity else { continue }
             let before = activities[id]
             activities[id] = now
-            sounds = Notices.sounds(before, now, sound: sound, inFocus: inFocus, open: id == open) || sounds
+            signs.append(Notices.soundOf(before, now, sound: sound, inFocus: inFocus, open: id == open))
         }
-        if sounds {
-            onWaitingStarted?()
+        if let loudest = Notices.loudest(signs) {
+            onSound?(loudest)
         }
     }
 
@@ -143,13 +143,9 @@ extension TerminalHost {
 
     /// The number on the icon in the Dock while the window is open, as on the button of the taskbar
     /// (D-425). macOS shows it only for an app allowed to badge its icon, so the first sign asks
-    /// (D-426); the colour is the one of the system. A finished turn is a dot.
+    /// (D-426); the colour is the one of the system, the number is of all who wait (D-584).
     private func showDockBadge(_ badge: SessionBadge) {
-        let label: String? = switch badge.kind {
-        case .none: nil
-        case .done: "•"
-        default: badge.text
-        }
+        let label = badge.kind == .none ? nil : badge.text
         if label != nil && !changingNothing && !askedToBadge {
             askedToBadge = true
             UNUserNotificationCenter.current().requestAuthorization(options: [.badge]) { _, _ in }

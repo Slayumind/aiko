@@ -70,7 +70,7 @@ struct OfficeReleasePage: View {
                     }
                 }
                 OfficeAction(icon: "play", tip: area ? Strings.officeGoalFocusTip : Strings.officeReleaseFocusTip) {
-                    change(area) { OfficeDay.focusRelease($0, number, .today, actor: .owner) }
+                    change(area) { OfficeDay.moveRelease($0, number, .today, OfficeStore.now) }
                 }
                 OfficeAction(icon: "square-terminal", tip: area ? Strings.officeGoalSessionTip : Strings.officeReleaseSessionTip) {
                     scene.startReleaseSession(number)
@@ -229,12 +229,12 @@ private struct ReleaseCardRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
-            OfficeLook.tiny(OfficeLook.status(card.status), Theme.quietText)
+            OfficeLook.tiny(OfficeLook.when(card.when), Theme.quietText)
                 .frame(width: 72, alignment: .leading)
                 .padding(.top, 2)
             Text(card.title)
                 .font(Theme.mono(Theme.textBody))
-                .foregroundStyle(card.status == .done ? Theme.muted : Theme.ink)
+                .foregroundStyle(card.done ? Theme.muted : Theme.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             OfficeLook.tiny(reference, Theme.quietText)

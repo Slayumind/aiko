@@ -104,23 +104,23 @@ enum OfficeCheck {
         host.office?.go(OfficePlace(.deck, deck: deck))
         try? await Task.sleep(for: .seconds(1))
         guard let model = deckModel(host), let store = model.store,
-              let card = OfficeBoard.rows(store.office, deck, .backlog, OfficeStore.today).compactMap(\.card).dropFirst().first
+              let card = OfficeBoard.rows(store.office, deck, .tomorrow, OfficeStore.today).compactMap(\.card).dropFirst().first
         else {
-            check("the deck \(deck) has a second card in its backlog", false)
+            check("the deck \(deck) has a second card for tomorrow", false)
             return
         }
 
         // Lifted a little up over its own column: no change, and no crash (the Windows bug). A move
         // down passes the card under it at once, which has closed up into its place, as on Windows.
-        let order = OfficeCards.column(store.office, card.deck, .backlog).map(\.number)
+        let order = OfficeBoard.cards(store.office, deck, .tomorrow).map(\.number)
         await drag(host, model, card.number, by: CGSize(width: 0, height: -10))
         check("a card let go where it stood stays in its place",
-              OfficeCards.column(store.office, card.deck, .backlog).map(\.number) == order && model.drag == nil)
+              OfficeBoard.cards(store.office, deck, .tomorrow).map(\.number) == order && model.drag == nil)
 
-        let column = model.places.columns[.backlog]?.width ?? 0
+        let column = model.places.columns[.tomorrow]?.width ?? 0
         await drag(host, model, card.number, by: CGSize(width: column, height: 20))
         check("a card dragged to the next column lands there",
-              store.office.findCard(card.number)?.status == .todo && model.note == nil)
+              store.office.findCard(card.number)?.when == .week && model.note == nil)
 
         await click(host, model, card.number)
         check("a click on a card opens its window, and only a click",

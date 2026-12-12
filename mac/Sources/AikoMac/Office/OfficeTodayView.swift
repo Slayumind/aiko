@@ -5,7 +5,7 @@ import SwiftUI
 /// there, and the load of the day with the other environment.
 @MainActor
 final class OfficeTodayModel: ObservableObject {
-    static let lists: [FocusList] = [.today, .tomorrow, .week]
+    static let lists = OfficeDay.near
 
     /// The Office folders of the other environments, read only for the count of both (D-491). The
     /// check gives its own.
@@ -31,7 +31,7 @@ final class OfficeTodayModel: ObservableObject {
         self.scene = scene
         drag.dropped = { [weak self] number, column, before in
             self?.frozen = nil
-            self?.scene?.change { OfficeDay.setFocus($0, number, Self.lists[column], before: before, actor: .owner) }
+            self?.scene?.change { OfficeCards.move($0, number, Self.lists[column], OfficeStore.now, before: before) }
         }
     }
 
@@ -90,7 +90,7 @@ final class OfficeTodayModel: ObservableObject {
         }
     }
 
-    private static func list(_ office: OfficeData, _ list: FocusList) -> [FocusLine] {
+    private static func list(_ office: OfficeData, _ list: Horizon) -> [FocusLine] {
         let cards = OfficeDay.list(office, list)
         guard !cards.isEmpty else {
             return [.empty(list == .tomorrow ? Strings.officeEmptyTomorrow : Strings.planEmptyWeek)]
@@ -173,7 +173,7 @@ struct OfficeTodayView: View {
             }
             .modifier(ColumnPlace(column: column, line: line.line, drag: drag))
         case .card(let card, let place):
-            DragRow(column: column, line: line.line, movable: card.status != .done,
+            DragRow(column: column, line: line.line, movable: !card.done,
                     lines: { model.columnLines(store.office) }, open: { model.scene?.openCard(card.number) }, drag: drag) {
                 FocusCardFace(card: card, office: office, place: place)
             }
@@ -220,7 +220,7 @@ struct FocusCardFace: View {
     let place: Int?
 
     var body: some View {
-        let done = card.status == .done
+        let done = card.done
         HStack(alignment: .top, spacing: 8) {
             DeckMark(deck: office.findDeck(card.deck))
             VStack(alignment: .leading, spacing: 0) {

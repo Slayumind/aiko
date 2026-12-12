@@ -43,9 +43,8 @@ enum Store {
         EnvironmentSettings.fromJson(readOwn(folders.environmentsFile))
     }
 
-    /// Every environment is saved with its Office folder first in its project folders (D-496), so
-    /// an environment made in the checklist or in settings has its Office from the start.
-    /// Answers the settings as they were written: every environment gets its Office folder first.
+    /// An environment with its Office on is saved with the Office folder first in its project
+    /// folders (D-496, D-601). Answers the settings as they were written.
     @discardableResult
     static func saveEnvironments(_ environments: EnvironmentSettings) -> EnvironmentSettings {
         let home = FileManager.default.homeDirectoryForCurrentUser.path

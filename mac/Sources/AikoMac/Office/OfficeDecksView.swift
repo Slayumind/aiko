@@ -51,7 +51,7 @@ struct OfficeDecksView: View {
                 ScrollView {
                     LazyVStack(spacing: 0) {
                         DeckTable.head
-                        ForEach(OfficeDecks.register(store.office, OfficeStore.today), id: \.deck.code) { row in
+                        ForEach(OfficeDecks.register([PlanOffice(store.environment, store.office)], OfficeStore.today).decks, id: \.deck.code) { row in
                             DeckRowView(row: row) { go(OfficePlace(.deck, deck: row.deck.code)) }
                         }
                     }
@@ -94,7 +94,7 @@ private enum DeckTable {
             name(Strings.officeDecksCriteria).number(0)
             name(Strings.officeWeek).number(1)
             name(Strings.officeToday).number(2)
-            name(Strings.officeDecksBlockers).number(3)
+            name(Strings.officeLater).number(3)
         }
     }
 
@@ -114,7 +114,7 @@ extension View {
 
 /// One deck of the register: a row that lights up under the mouse and opens the deck.
 private struct DeckRowView: View {
-    let row: DeckRow
+    let row: DeckLine
     let open: () -> Void
 
     @State private var hovering = false
@@ -130,9 +130,9 @@ private struct DeckRowView: View {
             .frame(width: 196, alignment: .leading)
             next.frame(maxWidth: .infinity, alignment: .leading)
             criteria.number(0)
-            (row.todo > 0 ? words("\(row.todo)", Theme.ink) : words("0", Theme.quietText)).number(1)
-            (row.today > 0 ? words("\(row.today)", Theme.ink) : words("·", Theme.quietText)).number(2)
-            blockers.number(3)
+            (row.count(.week) > 0 ? words("\(row.count(.week))", Theme.ink) : words("0", Theme.quietText)).number(1)
+            (row.count(.today) > 0 ? words("\(row.count(.today))", Theme.ink) : words("·", Theme.quietText)).number(2)
+            words("\(row.count(.later))", Theme.quietText).number(3)
         }
         .lit(hovering)
         .contentShape(Rectangle())
@@ -143,7 +143,7 @@ private struct DeckRowView: View {
     }
 
     @ViewBuilder private var next: some View {
-        if let next = row.next {
+        if let next = row.now {
             WithChip(text: words(next.name, Theme.muted), chip: row.deck.kind == .area ? Strings.officeGoal : nil)
         } else {
             words("—", Theme.quietText)
@@ -152,20 +152,9 @@ private struct DeckRowView: View {
 
     /// An empty cell is an empty text, so the cells after it keep their columns.
     @ViewBuilder private var criteria: some View {
-        if row.next != nil {
-            let complete = OfficeReleases.criteriaClosed(row.criteriaDone, row.criteriaAll)
-            words("\(row.criteriaDone)/\(row.criteriaAll)", complete ? Theme.positive : Theme.quietText)
-        } else {
-            words("", Theme.quietText)
-        }
-    }
-
-    @ViewBuilder private var blockers: some View {
-        if row.blockers > 0 {
-            HStack(spacing: 0) {
-                Barrier()
-                words("\(row.blockers)", Theme.caution)
-            }
+        if row.now != nil {
+            let complete = OfficeReleases.criteriaClosed(row.ticked, row.criteria)
+            words("\(row.ticked)/\(row.criteria)", complete ? Theme.positive : Theme.quietText)
         } else {
             words("", Theme.quietText)
         }

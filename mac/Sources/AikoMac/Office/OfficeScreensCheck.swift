@@ -148,11 +148,11 @@ enum OfficeScreensCheck {
         check("the copy of today was made when the Office was read",
               host.office.map { !$0.store.backups().isEmpty } ?? false)
         if let store = host.office?.store,
-           let card = OfficeDay.list(store.office, .today).first(where: { $0.status != .done }),
+           let card = OfficeDay.list(store.office, .today).first(where: { !$0.done }),
            case .today(let model) = host.office?.screen {
             let tomorrow = (model.drag.columns[1]?.midX ?? 0) - (model.drag.columns[0]?.midX ?? 0)
             await drag(host, model.drag, card.number, lines: { model.columnLines(store.office) }, by: CGSize(width: tomorrow, height: 0))
-            check("a card dragged to Tomorrow lands there", store.office.findCard(card.number)?.focus?.list == .tomorrow)
+            check("a card dragged to Tomorrow lands there", store.office.findCard(card.number)?.when == .tomorrow)
         } else {
             check("the copy has a card to do today", false)
         }
@@ -187,7 +187,7 @@ enum OfficeScreensCheck {
         // A new session of a card: its line follows it. The folders of the decks of the copy are
         // not on this Mac, so nothing starts.
         if let scene = host.office, let card = scene.store.office.cards.first(where: {
-               $0.status != .done && $0.release == nil && OfficeSessions.holderOf(scene.store.office, $0.number) == nil
+               !$0.done && $0.release == nil && OfficeSessions.holderOf(scene.store.office, $0.number) == nil
            }) {
             scene.startSession(card.number)
             try? await Task.sleep(for: .seconds(1))

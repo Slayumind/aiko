@@ -1,10 +1,10 @@
 import AikoKit
 import SwiftUI
 
-/// One deck: three columns of statuses, and in each column the cards grouped by releases and goals
+/// One deck: a column for each place of the row, and in each column the cards grouped by releases and goals
 /// in the order of the roadmap, then the cards without a release; Done ends with the shipped
 /// releases from the newest (D-477, D-478). A card opens in its own window on a click, moves by drag
-/// or by its menu, and a new one starts from the "+" row of the backlog (D-468). The twin of
+/// or by its menu, and a new one starts from the "+" row of Later (D-468). The twin of
 /// OfficeDeckView.cs.
 struct OfficeDeckView: View {
     @ObservedObject var model: OfficeDeckModel
@@ -17,10 +17,10 @@ struct OfficeDeckView: View {
         VStack(spacing: 0) {
             header(found)
             HStack(spacing: 0) {
-                ForEach(CardStatus.allCases, id: \.self) { status in
-                    DeckColumnView(status: status, rows: columns[status] ?? [], office: office, area: found?.kind == .area, model: model)
+                ForEach(Horizon.allCases, id: \.self) { when in
+                    DeckColumnView(when: when, rows: columns[when] ?? [], office: office, area: found?.kind == .area, model: model)
                         .overlay(alignment: .leading) {
-                            if status != .backlog { ColumnDivider() }
+                            if when != .today { ColumnDivider() }
                         }
                 }
             }

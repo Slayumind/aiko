@@ -7,11 +7,13 @@ import SwiftUI
 extension OfficeLook {
     static var russian: Bool { Strings.language == .russian }
 
-    /// The name of a column of the deck screen.
-    static func columnName(_ status: CardStatus) -> String {
-        switch status {
-        case .backlog: return Strings.officeLater
-        case .todo: return Strings.officeWeek
+    /// The words of the row (D-588), the same on every screen.
+    static func when(_ when: Horizon) -> String {
+        switch when {
+        case .today: return Strings.officeToday
+        case .tomorrow: return Strings.officeTomorrow
+        case .week: return Strings.officeWeek
+        case .later: return Strings.officeLater
         case .done: return Strings.officeDone
         }
     }
@@ -35,23 +37,6 @@ extension OfficeLook {
         case .many: Strings.officeCardsMany
         }
         return Strings.format(words, count)
-    }
-
-    static func status(_ status: CardStatus) -> String {
-        switch status {
-        case .backlog: return Strings.officeLater
-        case .todo: return Strings.officeWeek
-        case .done: return Strings.officeDone
-        }
-    }
-
-    static func focus(_ list: FocusList?) -> String {
-        switch list {
-        case .today: return Strings.officeToday
-        case .tomorrow: return Strings.officeTomorrow
-        case .week: return Strings.officeWeek
-        case nil: return Strings.officeChipNoDate
-        }
     }
 
     static func repeats(_ repeats: CardRepeat) -> String {
