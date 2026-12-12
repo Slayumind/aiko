@@ -159,6 +159,9 @@ public partial class SettingsPanel : UserControl
     /// Finish of the first run, with the note of the checklist: "" when all went well.
     public event Action<string>? FirstRunFinished;
 
+    /// The Office was accepted in the checklist of the settings: the window opens it.
+    public event Action? OfficeAccepted;
+
     public bool IsFirstRun => _firstRun;
 
     /// The panel fills the place under the title bar of the terminal window. The page keeps a
@@ -536,6 +539,8 @@ public partial class SettingsPanel : UserControl
             checklist.LanguagePicked += answers => LanguagePicked?.Invoke(answers);
         }
 
+        checklist.AnswerSaved += _editor.Reload;
+        checklist.OfficeAccepted += () => OfficeAccepted?.Invoke();
         checklist.Finished += note =>
         {
             _checklist = null;

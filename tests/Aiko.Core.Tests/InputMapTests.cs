@@ -204,6 +204,12 @@ public partial class InputMapTests
     public void No_field_leaves_the_window_without_the_keyboard() =>
         SourceGuard.NoneMatch(@"ClearFocus\(", SourceGuard.Files(SourceGuard.Folder("src", "Aiko.App")));
 
+    /// An answer of the checklist goes through Answered, which writes it at once in the settings: an
+    /// answer that only moved on was lost when the settings closed (upgrade in the sandbox, 12.12).
+    [Fact]
+    public void No_answer_of_the_checklist_waits_for_the_last_button() =>
+        SourceGuard.NoneMatch(@"_(access|commands|persona|office|stats)\w+ = [^;]+;\s+MoveOn\(\)", SourceGuard.Files(SourceGuard.Folder("src", "Aiko.App", "Settings")));
+
     /// A text names a key as {key:action}; every such hole names an action of the map (D-576).
     [Fact]
     public void Every_key_in_a_text_comes_from_the_map()
