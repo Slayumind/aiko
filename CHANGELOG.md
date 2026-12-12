@@ -51,6 +51,9 @@ the Mac gets them in a later version.
   you work together: which language goes where, plain text, no push or message to people without
   your yes, the plan in the Office, the stages of the work. A project's own CLAUDE.md can add to
   it. New skills: `/aiko:work-cycle`, `/aiko:git-flow` and `/aiko:research`.
+- **The pulse skill.** `/aiko:pulse` counts each week how much people discuss your topics on
+  Reddit, Hacker News, Bluesky, public Telegram channels and Wikipedia. It only reads and keeps only
+  numbers, so you can tell a lasting trend from a one-week spike.
 
 ### Changed
 

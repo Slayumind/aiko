@@ -2512,6 +2512,13 @@
     ]
   ],
   [
+    "SkillAikoPulse",
+    [
+      "Counts each week how much people discuss your topics in public sources, so you can tell a lasting trend from a one-week spike.",
+      "Раз в неделю считает, сколько люди обсуждают твои темы в открытых источниках. Так видно, где устойчивый тренд, а где вспышка на одну неделю."
+    ]
+  ],
+  [
     "SkillAikoWorkCycle",
     [
       "Takes work from a goal to a release: the stages, which decisions come to you, debugging, polish and the weekly review.",

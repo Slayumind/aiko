@@ -32,6 +32,7 @@ struct PersonalityPageView: View {
          "drive": Strings.skillAikoDrive,
          "envoy": Strings.skillAikoEnvoy,
          "roadmap": Strings.skillAikoRoadmap,
+         "pulse": Strings.skillAikoPulse,
          "work-cycle": Strings.skillAikoWorkCycle,
          "git-flow": Strings.skillAikoGitFlow,
          "research": Strings.skillAikoResearch]

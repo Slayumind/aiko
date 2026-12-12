@@ -391,6 +391,7 @@ public static class Strings
             ["SkillAikoDrive"] = ("Reads documents from Google Drive and puts project files onto Drive.", "Берёт документы с Google Drive в работу и кладёт файлы проекта на Drive."),
             ["SkillAikoEnvoy"] = ("Takes your errand to a colleague in a work chat and helps them as Aiko. Brings anything outside the task back to you.", "Идёт с твоим поручением к коллеге в рабочий чат и помогает сама, как Айко. Всё, что за рамками задачи, несёт тебе."),
             ["SkillAikoRoadmap"] = ("Builds a shared roadmap for several teams: domains and owners, releases in month windows and one queue to the team everyone needs.", "Собирает общий роадмап нескольких команд: домены и владельцы, релизы по окнам месяцев и одна очередь к команде, которая нужна всем."),
+            ["SkillAikoPulse"] = ("Counts each week how much people discuss your topics in public sources, so you can tell a lasting trend from a one-week spike.", "Раз в неделю считает, сколько люди обсуждают твои темы в открытых источниках. Так видно, где устойчивый тренд, а где вспышка на одну неделю."),
             ["SkillAikoWorkCycle"] = ("Takes work from a goal to a release: the stages, which decisions come to you, debugging, polish and the weekly review.", "Ведёт работу от цели до релиза: стадии, какие решения приходят к тебе, дебаг, полишинг и разбор недели."),
             ["SkillAikoGitFlow"] = ("Commits, branches and versions by one set of rules: plain messages, a branch per feature, a new version only at release.", "Коммиты, ветки и версии по одним правилам: простые сообщения, ветка на фичу, новая версия только на релизе."),
             ["SkillAikoResearch"] = ("Collects facts for a decision so that each one can be checked: quotes, checked links and a second look.", "Собирает факты для решения так, чтобы каждый можно было проверить: цитаты, проверенные ссылки и второй взгляд."),
@@ -2158,6 +2159,9 @@ public static class Strings
 
     /// Builds a shared roadmap for several teams: domains and owners, releases in month windows ...
     public static string SkillAikoRoadmap => Get("SkillAikoRoadmap");
+
+    /// Counts each week how much people discuss your topics in public sources, so you can tell a...
+    public static string SkillAikoPulse => Get("SkillAikoPulse");
 
     /// Takes work from a goal to a release: the stages, which decisions come to you, debugging, ...
     public static string SkillAikoWorkCycle => Get("SkillAikoWorkCycle");

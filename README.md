@@ -56,7 +56,7 @@ each session the agent reads how you work together: which language goes where, p
 pushed, released or sent to people without your yes, the plan in the Office, the stages of the work.
 A project's own CLAUDE.md can add to it or make it stricter.
 
-With the personality also come nineteen skills, with one switch for all of them. They live in one
+With the personality also come twenty skills, with one switch for all of them. They live in one
 plugin called `aiko`, so you call a skill by its full name. The agent sees all of them and starts the
 one that fits the task; you can also type its command.
 
@@ -75,6 +75,7 @@ one that fits the task; you can also type its command.
 | `/aiko:drive` | documents from Google Drive read into the work, project files put onto Drive |
 | `/aiko:envoy` | an errand to a colleague in a work chat: Aiko talks to them herself and brings back what is outside the task |
 | `/aiko:roadmap` | a shared roadmap for several teams: domains and owners, releases in month windows, one queue to the team everyone needs |
+| `/aiko:pulse` | a weekly count of how much people discuss your topics on Reddit, Hacker News, Bluesky, Telegram and Wikipedia, read-only |
 
 **Game development**
 
