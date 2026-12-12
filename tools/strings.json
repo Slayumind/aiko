@@ -4985,13 +4985,6 @@
     ]
   ],
   [
-    "KeysItem",
-    [
-      "item",
-      "пункт"
-    ]
-  ],
-  [
     "KeysCard",
     [
       "card",
@@ -5752,13 +5745,6 @@
     [
       "product",
       "продукт"
-    ]
-  ],
-  [
-    "DecksKeyOpenDeck",
-    [
-      "open deck",
-      "открыть колоду"
     ]
   ],
   [

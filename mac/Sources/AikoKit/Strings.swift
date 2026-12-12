@@ -751,7 +751,6 @@ public enum Strings {
         "VoiceLabel": ("voice", "голос"),
         "KeysSession": ("to session", "в сессию"),
         "KeysToSession": ("to session · running", "в сессию · идёт"),
-        "KeysItem": ("item", "пункт"),
         "KeysCard": ("card", "карточка"),
         "KeysEdit": ("edit", "изменить"),
         "KeysDone": ("done", "готово"),
@@ -861,7 +860,6 @@ public enum Strings {
         "DecksShipped": ("Shipped", "Выпущено"),
         "DecksArea": ("area", "область"),
         "DecksProduct": ("product", "продукт"),
-        "DecksKeyOpenDeck": ("open deck", "открыть колоду"),
         "DeckLater": ("later", "позже"),
         "DeckKeyNewCard": ("new card", "новая карточка"),
         "DeckKeyEdit": ("edit", "изменить"),
@@ -3082,9 +3080,6 @@ public enum Strings {
     /// to session · running
     public static var keysToSession: String { Strings.get("KeysToSession") }
 
-    /// item
-    public static var keysItem: String { Strings.get("KeysItem") }
-
     /// card
     public static var keysCard: String { Strings.get("KeysCard") }
 
@@ -3411,9 +3406,6 @@ public enum Strings {
 
     /// product
     public static var decksProduct: String { Strings.get("DecksProduct") }
-
-    /// open deck
-    public static var decksKeyOpenDeck: String { Strings.get("DecksKeyOpenDeck") }
 
     /// later
     public static var deckLater: String { Strings.get("DeckLater") }

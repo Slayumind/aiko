@@ -50,7 +50,7 @@ public partial class InputMapTests
         IEnumerable<KeyPair> lines =
         [
             .. PlanSelection.Keys(PlanScale.Day, PlanPick.OfDeck("SL")), .. PlanSelection.Keys(PlanScale.Month, PlanPick.OfDeck("SL")),
-            .. DeckSelection.DeckKeys(selected: true), .. DeckSelection.RegisterKeys(selected: true),
+            .. DeckSelection.DeckKeys(selected: true),
             .. SessionKeys.For(ListMode.Browse, hasSession: true, folded: false, SessionKind.Claude).Select(k => k.Pair),
             .. SessionKeys.For(ListMode.Browse, hasSession: true, folded: false, SessionKind.Shell).Select(k => k.Pair),
             SettingsKeys.StartOver, SettingsKeys.AddFolder, SettingsKeys.AddFact, SettingsKeys.RemoveEnvironment, SettingsKeys.Rename("x"),

@@ -69,17 +69,6 @@ public static class DeckSelection
     public static DeckEscape Escape(bool selected, bool onDeck) =>
         selected ? DeckEscape.Clear : onDeck ? DeckEscape.Back : DeckEscape.PassOn;
 
-    /// The keys line of the register: ↑↓ select a deck, Enter open it and Esc clear only with a
-    /// selection, N new deck, Ctrl+Shift+K search. The line says only what can be done now (D-572).
-    public static IReadOnlyList<KeyPair> RegisterKeys(bool selected) =>
-    [
-        new(InputMap.Key(InputAction.Pick), Strings.KeysPick),
-        .. selected ? [new KeyPair(InputMap.Key(InputAction.Open), Strings.DecksKeyOpenDeck)] : Array.Empty<KeyPair>(),
-        new(InputMap.Key(InputAction.New), Strings.KeysNewDeck),
-        .. selected ? [new KeyPair(InputMap.Key(InputAction.Back), Strings.PlanKeyClear)] : Array.Empty<KeyPair>(),
-        KeyPairs.Search,
-    ];
-
     /// The keys line of a deck: Ctrl+Enter first, into the session of the selected card or
     /// release, or with nothing selected a new empty session in the folder of the deck (D-565,
     /// D-589); then Tab day or month (D-595), N new card, R new release (new goal in an area), E

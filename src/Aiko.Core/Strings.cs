@@ -740,7 +740,6 @@ public static class Strings
             ["VoiceLabel"] = ("voice", "голос"),
             ["KeysSession"] = ("to session", "в сессию"),
             ["KeysToSession"] = ("to session · running", "в сессию · идёт"),
-            ["KeysItem"] = ("item", "пункт"),
             ["KeysCard"] = ("card", "карточка"),
             ["KeysEdit"] = ("edit", "изменить"),
             ["KeysDone"] = ("done", "готово"),
@@ -850,7 +849,6 @@ public static class Strings
             ["DecksShipped"] = ("Shipped", "Выпущено"),
             ["DecksArea"] = ("area", "область"),
             ["DecksProduct"] = ("product", "продукт"),
-            ["DecksKeyOpenDeck"] = ("open deck", "открыть колоду"),
             ["DeckLater"] = ("later", "позже"),
             ["DeckKeyNewCard"] = ("new card", "новая карточка"),
             ["DeckKeyEdit"] = ("edit", "изменить"),
@@ -3074,9 +3072,6 @@ public static class Strings
     /// to session · running
     public static string KeysToSession => Get("KeysToSession");
 
-    /// item
-    public static string KeysItem => Get("KeysItem");
-
     /// card
     public static string KeysCard => Get("KeysCard");
 
@@ -3403,9 +3398,6 @@ public static class Strings
 
     /// product
     public static string DecksProduct => Get("DecksProduct");
-
-    /// open deck
-    public static string DecksKeyOpenDeck => Get("DecksKeyOpenDeck");
 
     /// later
     public static string DeckLater => Get("DeckLater");
