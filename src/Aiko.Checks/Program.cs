@@ -567,8 +567,28 @@ static class Program
         if (args is ["--spend-scan", var spendReport])
         {
             // The spend journal on the real logs (D-556): reads what is new, then the window of 7 and
-            // 30 days of both environments, in weighted millions.
-            var settings = SettingsStore.LoadEnvironments();
+            // 30 days of both environments, in weighted millions. It works on copies of the Office
+            // folders: Aiko that runs now writes the same files, and two writers would count twice.
+            var real = SettingsStore.LoadEnvironments();
+            var settings = real with
+            {
+                Environments = [.. real.Environments.Select((environment, at) =>
+                {
+                    if (environment.OfficeFolder is not { } office || !Directory.Exists(office))
+                    {
+                        return environment;
+                    }
+
+                    var copy = CheckFolder.Fresh("spend-office-" + at);
+                    Directory.CreateDirectory(copy);
+                    foreach (var file in Directory.GetFiles(office, "*.json"))
+                    {
+                        File.Copy(file, Path.Combine(copy, Path.GetFileName(file)), overwrite: true);
+                    }
+
+                    return environment with { OfficeFolder = copy };
+                })],
+            };
             var watch = System.Diagnostics.Stopwatch.StartNew();
             SpendScan.RunAsync(settings).GetAwaiter().GetResult();
             var counts = SpendScan.Load(settings.Environments, DateOnly.FromDateTime(DateTime.Now));
