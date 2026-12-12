@@ -198,6 +198,12 @@ public partial class InputMapTests
         Assert.Empty(found);
     }
 
+    /// A field gives the keyboard back to the window (InputKeys.LeaveField), never to nobody: after
+    /// Keyboard.ClearFocus the window hears no key until a click (sandbox, 12.12).
+    [Fact]
+    public void No_field_leaves_the_window_without_the_keyboard() =>
+        SourceGuard.NoneMatch(@"ClearFocus\(", SourceGuard.Files(SourceGuard.Folder("src", "Aiko.App")));
+
     /// A text names a key as {key:action}; every such hole names an action of the map (D-576).
     [Fact]
     public void Every_key_in_a_text_comes_from_the_map()

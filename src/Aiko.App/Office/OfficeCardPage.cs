@@ -534,7 +534,7 @@ sealed class OfficeCardPage : OfficeDocumentPage
         _writing = false;
         _comment.Text = "";
         _commentField.Visibility = Visibility.Collapsed;
-        Keyboard.ClearFocus();
+        InputKeys.LeaveField(this);
     }
 
     private void WireFields()

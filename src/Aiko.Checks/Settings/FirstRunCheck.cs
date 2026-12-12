@@ -113,6 +113,7 @@ static class FirstRunCheck
         Check("a letter goes into the name", !Type(Key.G) && !Type(Key.Right));
         name.Text = "";
         Check("↓ leads out of the name", Type(Key.Down) && steps.StepRows.First(step => step.Opened).Item != ChecklistItem.SecondEnvironment && !name.IsKeyboardFocused);
+        Check("the window still hears the keys after the name", front.IsKeyboardFocusWithin, Keyboard.FocusedElement?.GetType().Name ?? "nobody");
         Check("after the name the line has the language again", Keys().EndsWith(" G", StringComparison.Ordinal), Keys());
         Type(Key.Up);
         name.Focus();

@@ -16,6 +16,17 @@ static class InputKeys
     /// field that reads Shift itself.
     public static bool IsKey(Key key, InputAction action) => NameOf(key, ModifierKeys.None) == InputMap.Key(action);
 
+    /// Takes the keyboard out of a field and gives it to the window, so the next key still reaches
+    /// the screen. Keyboard.ClearFocus leaves the keyboard with nobody: the window then hears no key
+    /// until a click, as the first run in the sandbox showed (12.12).
+    public static void LeaveField(System.Windows.DependencyObject field)
+    {
+        if (System.Windows.Window.GetWindow(field) is { } window)
+        {
+            Keyboard.Focus(window);
+        }
+    }
+
     /// The key pressed: with Alt held Windows reports Key.System and the key itself in SystemKey.
     public static Key Pressed(KeyEventArgs e) => e.Key == Key.System ? e.SystemKey : e.Key;
 
