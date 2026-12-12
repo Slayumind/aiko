@@ -3,7 +3,7 @@ import AppKit
 import SwiftUI
 
 /// The shared parts of the new look, the twins of the files in Theme/ on Windows: a rule, a
-/// floating panel, a frame with a title in its line, the mark of a state and the bar of a limit.
+/// floating panel, a frame with a title in its line and the mark of a state.
 /// A look that a second screen repeats becomes a part here, not a copy.
 
 /// The icons of the slayumind icon set that the marks use, the same path data as SiteIcons.cs.
@@ -18,48 +18,6 @@ enum SiteIcons {
         + "c-2.481,0-4.5-2.019-4.5-4.5v-7c0-2.481,2.019-4.5,4.5-4.5h7c2.481,0,4.5,2.019,4.5,4.5Zm-1,0"
         + "c0-1.93-1.57-3.5-3.5-3.5h-7c-1.93,0-3.5,1.57-3.5,3.5v7c0,1.93,1.57,3.5,3.5,3.5h7"
         + "c1.93,0,3.5-1.57,3.5-3.5v-7Z"
-
-    static let scrubber =
-        "M12,8c-2.206,0-4,1.794-4,4s1.794,4,4,4,4-1.794,4-4-1.794-4-4-4Zm0,7c-1.654,0-3-1.346-3-3s1.346-3"
-        + ",3-3,3,1.346,3,3-1.346,3-3,3Z"
-
-    /// The icons of a fact in the memory (MemoryIcons on Windows): a closed lock for a pinned fact,
-    /// an open one for the rest, the pencil and the bin.
-    static let lock =
-        "M19,8.276v-1.276c0-3.86-3.141-7-7-7S5,3.14,5,7v1.276c-1.742,.621-3,2.271-3,4.224v7c0,2.481,2.019"
-        + ",4.5,4.5,4.5h11c2.481,0,4.5-2.019,4.5-4.5v-7c0-1.953-1.258-3.602-3-4.224Zm-13-1.276c0-3.309,2.69"
-        + "1-6,6-6s6,2.691,6,6v1.051c-.166-.019-.329-.051-.5-.051H6.5c-.171,0-.334,.032-.5,.051v-1.051Zm15,"
-        + "12.5c0,1.93-1.57,3.5-3.5,3.5H6.5c-1.93,0-3.5-1.57-3.5-3.5v-7c0-1.93,1.57-3.5,3.5-3.5h11c1.93,0,3"
-        + ".5,1.57,3.5,3.5v7Zm-8.5-5v3c0,.276-.224,.5-.5,.5s-.5-.224-.5-.5v-3c0-.276,.224-.5,.5-.5s.5,.224,"
-        + ".5,.5Z"
-
-    static let unlock =
-        "M17.5,8H6.5c-.171,0-.334,.032-.5,.051v-1.051c0-3.309,2.691-6,6-6,2.245,0,4.285,1.238,5.324,3.231"
-        + ",.127,.246,.431,.339,.675,.212,.244-.127,.34-.43,.212-.674-1.212-2.325-3.592-3.769-6.211-3.769-3"
-        + ".859,0-7,3.14-7,7v1.276c-1.742,.621-3,2.271-3,4.224v7c0,2.481,2.019,4.5,4.5,4.5h11c2.481,0,4.5-2"
-        + ".019,4.5-4.5v-7c0-2.481-2.019-4.5-4.5-4.5Zm3.5,11.5c0,1.93-1.57,3.5-3.5,3.5H6.5c-1.93,0-3.5-1.57"
-        + "-3.5-3.5v-7c0-1.93,1.57-3.5,3.5-3.5h11c1.93,0,3.5,1.57,3.5,3.5v7Zm-8.5-5v3c0,.276-.224,.5-.5,.5s"
-        + "-.5-.224-.5-.5v-3c0-.276,.224-.5,.5-.5s.5,.224,.5,.5Z"
-
-    static let pencil =
-        "M22.94,1.061c-1.368-1.367-3.76-1.365-5.124,0L1.611,17.265c-1.039,1.04-1.611,2.421-1.611,3.89v2.3"
-        + "46c0,.276,.224,.5,.5,.5H2.846c1.47,0,2.851-.572,3.889-1.611L22.86,6.265c.579-.581,.953-1.262,1.0"
-        + "8-1.972,.216-1.202-.148-2.381-1-3.232ZM6.028,21.682c-.85,.851-1.979,1.318-3.182,1.318H1v-1.846c0"
-        + "-1.202,.468-2.332,1.318-3.183L15.292,4.999l3.709,3.709L6.028,21.682ZM22.956,4.116c-.115,.642-.5,"
-        + "1.138-.803,1.441l-2.444,2.444-3.709-3.709,2.525-2.525c.986-.988,2.718-.99,3.709,0,.617,.617,.88,"
-        + "1.473,.723,2.349Z"
-
-    static let trash =
-        "M21.5,4h-3.551c-.252-2.244-2.139-4-4.449-4h-3c-2.31,0-4.197,1.756-4.449,4H2.5c-.276,0-.5,.224-.5"
-        + ",.5s.224,.5,.5,.5h1.5v14.5c0,2.481,2.019,4.5,4.5,4.5h7c2.481,0,4.5-2.019,4.5-4.5V5h1.5c.276,0,.5"
-        + "-.224,.5-.5s-.224-.5-.5-.5ZM10.5,1h3c1.758,0,3.204,1.308,3.449,3H7.051c.245-1.692,1.691-3,3.449-"
-        + "3Zm8.5,18.5c0,1.93-1.57,3.5-3.5,3.5h-7c-1.93,0-3.5-1.57-3.5-3.5V5h14v14.5ZM10,10.5v7c0,.276-.224"
-        + ",.5-.5,.5s-.5-.224-.5-.5v-7c0-.276,.224-.5,.5-.5s.5,.224,.5,.5Zm5,0v7c0,.276-.224,.5-.5,.5s-.5-."
-        + "224-.5-.5v-7c0-.276,.224-.5,.5-.5s.5,.224,.5,.5Z"
-
-    /// cross.svg, a line in the set, written as a filled shape one unit wide.
-    static let cross =
-        "M3.65,4.35l.7-.7L12,11.29l7.65-7.64.7.7L12.71,12l7.64,7.65-.7.7L12,12.71l-7.65,7.64-.7-.7L11.29,12Z"
 }
 
 extension NSBezierPath {
@@ -99,7 +57,6 @@ struct PathMark: View {
 
     static let plus = "M5,0 L5,10 M0,5 L10,5"
     static let chevron = "M0,0 L4,4 L8,0"
-    static let cross = "M0,0 L8,8 M8,0 L0,8"
     static let saved = "M0,4 L3,7 L9,1"
 }
 
@@ -205,25 +162,5 @@ extension TitledFrame where Aside == EmptyView {
         @ViewBuilder content: @escaping () -> Content
     ) {
         self.init(padding: padding, line: line, title: title, aside: { EmptyView() }, content: content)
-    }
-}
-
-/// A bar of the new look: a tall fill that stands on a thin track, both on one bottom line (D-447).
-/// The twin of LimitBar.cs.
-struct LimitBar: View {
-    let value: Double
-    var fill = Theme.ink
-    var trackHeight: CGFloat = 5
-    var height: CGFloat = 12
-
-    var body: some View {
-        GeometryReader { box in
-            ZStack(alignment: .bottomLeading) {
-                Rectangle().fill(Theme.barTrack).frame(height: trackHeight)
-                Rectangle().fill(fill).frame(width: (box.size.width * min(max(value, 0), 1)).rounded())
-            }
-            .frame(width: box.size.width, height: box.size.height, alignment: .bottomLeading)
-        }
-        .frame(height: height)
     }
 }

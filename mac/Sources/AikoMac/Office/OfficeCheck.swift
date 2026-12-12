@@ -282,13 +282,13 @@ enum OfficeCheck {
             keyCode: code)
     }
 
-    private static func press(_ name: String, _ host: TerminalHost) {
+    static func press(_ name: String, _ host: TerminalHost) {
         guard let event = event(name, .keyDown, host) else { return }
         // A field that has the keys hears them itself, as from the keyboard.
         if !host.keyDown(event) { NSApp.postEvent(event, atStart: false) }
     }
 
-    private static func release(_ name: String, _ host: TerminalHost) {
+    static func release(_ name: String, _ host: TerminalHost) {
         if let event = event(name, .keyUp, host) { _ = host.keyReleased(event) }
     }
 

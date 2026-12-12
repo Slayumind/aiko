@@ -23,6 +23,8 @@ extension TerminalHost {
             || ProcessInfo.processInfo.environment["AIKO_TRY_FIRST_RUN"] == "1"
         state.onFirstRunFinished = { [weak self] note in self?.finishFirstRun(note: note) }
         state.onClose = { [weak self] in self?.closeSettings() }
+        state.onKeys = { [weak self] in self?.showKeys() }
+        state.onOfficeAccepted = { [weak self] in self?.openOffice(at: OfficePlace(.plan)) }
         state.onQuit = { [weak self] in self?.onQuitAsked?() }
         state.askBeforeStopping = { [weak self] reason, step in
             guard let self else { return step() }
@@ -53,6 +55,7 @@ extension TerminalHost {
         guard let state = settings else { return }
         state.leave()
         settings = nil
+        fieldWatch = nil
         settingsCover?.removeFromSuperview()
         settingsCover = nil
         self.state.settingsOpen = false
@@ -65,8 +68,9 @@ extension TerminalHost {
     /// The first run wrote the environments: the terminal takes the window, and it counts as the
     /// one time the window opened by itself (D-350).
     ///
-    /// What the checklist could not do (settings.json not written, commands that need a new
-    /// terminal) is said once, on the page of the first environment, as after any checklist.
+    /// The note of the checklist is said once (D-602): the window opens on the Office, its Plan, with
+    /// the note in one line over it. Without an Office the settings open on the first environment with
+    /// it, as after any checklist.
     func finishFirstRun(note: String = "") {
         closeSettings()
         var app = Store.settings()
@@ -75,9 +79,32 @@ extension TerminalHost {
         model = TerminalWindowModel.opened(sessions, Store.environments().environments.map(\.name))
         onSettingsChanged?()
         draw()
-        if !note.isEmpty {
+        guard !note.isEmpty else { return }
+        openOfficeOrSettings(note)
+    }
+
+    private func openOfficeOrSettings(_ note: String) {
+        if officeFolders.isEmpty {
             openSettings(at: nil).showNoteOnFirstEnvironment(note)
+        } else {
+            openOffice(at: OfficePlace(.plan))
+            office?.notice = note
         }
+    }
+
+    /// The field somebody types in now, or nil. A text that can only be selected is no field.
+    private var openField: OpenField? {
+        guard let text = window?.firstResponder as? NSText, text.isEditable else { return nil }
+        return OpenField(empty: text.string.isEmpty)
+    }
+
+    /// The pairs of the keys line while the settings are open.
+    var settingsKeys: [KeyAction] { settings?.line(openField) ?? [] }
+
+    /// A key while the settings are open: the page takes its own, and Esc closes them.
+    func settingsKey(_ event: NSEvent) -> Bool {
+        guard let settings, paletteCover == nil else { return false }
+        return settings.keyDown(event, openField)
     }
 
     /// The gear opens the settings and closes them again.
@@ -94,7 +121,7 @@ extension TerminalHost {
 
     /// The panel over the list and the terminal, under the title bar.
     func buildSettingsPanel() {
-        guard let state = settings, let window, let root = window.contentView, let bar else { return }
+        guard let state = settings, let window, let root = window.contentView, let bar, let keysHost else { return }
         settingsCover?.removeFromSuperview()
 
         let panel = zoomed(SettingsPanelView(state: state, menuWidth: Self.listWidth))
@@ -104,7 +131,7 @@ extension TerminalHost {
             panel.leadingAnchor.constraint(equalTo: root.leadingAnchor),
             panel.trailingAnchor.constraint(equalTo: root.trailingAnchor),
             panel.topAnchor.constraint(equalTo: bar.bottomAnchor),
-            panel.bottomAnchor.constraint(equalTo: root.bottomAnchor),
+            panel.bottomAnchor.constraint(equalTo: keysHost.topAnchor),
         ])
         settingsCover = panel
         self.state.settingsOpen = true
@@ -112,7 +139,12 @@ extension TerminalHost {
         placeColumn(slide: false)
         placeWork(slide: false)
 
-        // The keys go to the panel, so Esc closes it and no key reaches a terminal under it.
+        // The keys go to the panel, so no key reaches a terminal under it; a field that takes or leaves
+        // the keyboard changes the line.
         window.makeFirstResponder(panel.host)
+        fieldWatch = window.observe(\.firstResponder) { [weak self] _, _ in
+            DispatchQueue.main.async { self?.showKeys() }
+        }
+        showKeys()
     }
 }

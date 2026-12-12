@@ -23,6 +23,39 @@ struct OfficeFolderRow: View {
     }
 }
 
+/// The Office column of an environment: the switch «Office in this environment» with what turning it
+/// off does (D-601), and under it, while it is on, the norm and the copies. The folder stays and comes
+/// back with the switch.
+struct OfficeOfEnvironment: View {
+    @ObservedObject var state: SettingsState
+    let environment: AikoEnvironment
+    /// The Office folder, or nil while it is off.
+    let folder: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // One quiet section label, as «bound folders» beside it (D-519); the switch, the norm and
+            // the copies are rows under it, in the rhythm of that column.
+            Control.sectionLabel(Strings.officeSettingsSection).padding(.bottom, 6)
+            SwitchRow(title: Strings.officeSettingsSwitch, isOn: folder != nil) { on in
+                state.editor.commit(
+                    OfficeConsent.turn(state.environments, environment.name, on, .macOS, Store.home), "office \(on ? "on" : "off")")
+            }
+            .frame(minHeight: 28)
+            QuietHint(Strings.format(Strings.officeSettingsSwitchHint, PageText.pathInText(shownFolder)))
+                .padding(.top, 5)
+                .padding(.bottom, 14)
+            if let folder {
+                EnvironmentOfficeBlock(state: state, environment: environment, folder: folder).id(folder)
+            }
+        }
+    }
+
+    private var shownFolder: String {
+        folder ?? environment.officeParked ?? OfficeFolders.defaultFolder(.macOS, Store.home, environment)
+    }
+}
+
 /// The Office of the environment on its settings page (D-491, D-496, D-499): the daily norm, and
 /// the daily copies with a way back to one. The twin of EnvironmentPage.Office.cs.
 struct EnvironmentOfficeBlock: View {
@@ -52,9 +85,6 @@ struct EnvironmentOfficeBlock: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // One quiet section label, as «bound folders» beside it (D-519); the norm and the copies
-            // are rows under it, in the rhythm of that column.
-            Control.sectionLabel(Strings.officeSettingsSection).padding(.bottom, 6)
             if let trouble = store.trouble {
                 // A spoiled or busy Office is said here too: the way back is the copies below.
                 Text(trouble)
@@ -80,23 +110,24 @@ struct EnvironmentOfficeBlock: View {
                     .hairlineFrame(typing ? Theme.muted : Theme.hairline)
             }
             .frame(height: 28)
-            hint(normHint).padding(.top, 5)
+            QuietHint(normHint).padding(.top, 5)
 
             Control.rowName(Strings.officeSettingsCopies)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 14)
-            hint(Strings.officeSettingsCopiesHint).padding(.top, 5)
+            QuietHint(Strings.officeSettingsCopiesHint).padding(.top, 5)
             if backups.isEmpty {
-                hint(Strings.officeSettingsNoCopies).padding(.top, 8)
+                QuietHint(Strings.officeSettingsNoCopies).padding(.top, 8)
             } else {
                 copies.padding(.top, 8)
             }
 
-            RestoreButton(enabled: picked != nil, press: restorePicked)
-                .padding(.top, 8)
+            PagePair(SettingsKeys.restore(picked: picked != nil), restorePicked)
                 .tip(Strings.officeSettingsRestoreTip)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .padding(.top, 8)
 
-            hint(Strings.format(Strings.officeSettingsArchive, OfficeLook.cards(store.book.archive.cards.count)))
+            QuietHint(Strings.format(Strings.officeSettingsArchive, OfficeLook.cards(store.book.archive.cards.count)))
                 .padding(.top, 8)
         }
         .onAppear {
@@ -104,6 +135,7 @@ struct EnvironmentOfficeBlock: View {
             readBackups()
             otherOffices = Self.read(others)
         }
+        .onDisappear(perform: commitNorm)
         .onChange(of: others) { _, now in otherOffices = Self.read(now) }
         .onChange(of: store.office.dailyNorm) { _, now in if !typing { norm = "\(now)" } }
     }
@@ -134,17 +166,11 @@ struct EnvironmentOfficeBlock: View {
             : Strings.officeSettingsNormHint
     }
 
-    private func hint(_ text: String) -> some View {
-        Text(text)
-            .font(Theme.mono(Theme.textSmall))
-            .foregroundStyle(Lit(Theme.quietText))
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
     /// A number goes to the Office file, kept between 1 and the most; anything else puts the norm
     /// back as it was.
     private func commitNorm() {
+        // Read before it is there: the page may be left before the block appears.
+        guard !norm.isEmpty else { return }
         if let typed = Int(norm.trimmingCharacters(in: .whitespaces)), typed != store.office.dailyNorm {
             let result = store.change { OfficeDay.setDailyNorm($0, typed) }
             if !result.done {
@@ -257,31 +283,5 @@ private struct CopyRow: View {
         .contentShape(Rectangle())
         .onHoverFading { hovering = $0 }
         .onTapGesture(perform: pick)
-    }
-}
-
-/// "Restore" with its icon, in the frame of a small button; quiet until a copy is picked.
-private struct RestoreButton: View {
-    let enabled: Bool
-    let press: () -> Void
-
-    @State private var hovering = false
-
-    var body: some View {
-        Button(action: { if enabled { press() } }) {
-            HStack(spacing: 8) {
-                Glyph("rotate-left", .small, enabled ? Theme.ink : Theme.quietText)
-                Text(Strings.officeSettingsRestore)
-                    .font(Theme.mono(Theme.textSmall))
-                    .foregroundStyle(enabled ? Theme.ink : Theme.quietText)
-            }
-            .padding(.horizontal, 10)
-            .frame(height: 28)
-            .lit(hovering)
-            .hairlineFrame()
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .onHoverFading { hovering = $0 && enabled }
     }
 }

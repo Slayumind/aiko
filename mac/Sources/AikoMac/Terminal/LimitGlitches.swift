@@ -28,9 +28,6 @@ final class LimitGlitches {
         didSet { if inView != oldValue { run() } }
     }
 
-    /// For the checks: whether the clock runs.
-    var runsForCheck: Bool { clock != nil }
-
     /// The step of the environment shown.
     func set(_ step: LimitStep) {
         guard step != self.step else { return }

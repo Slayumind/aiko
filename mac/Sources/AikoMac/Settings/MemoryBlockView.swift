@@ -7,7 +7,9 @@ import SwiftUI
 /// What to show is decided in AikoKit.MemoryPage and what a click does in AikoKit.MemoryHand.
 /// This view only draws; MemoryBlockModel remembers what is open. The twin of MemoryBlock.cs.
 struct MemoryBlockView: View {
+    @EnvironmentObject private var keys: PageKeys
     @StateObject private var model = MemoryBlockModel()
+    @StateObject private var erase = SettingsQuestion(Strings.settingsKeyEraseMemory)
 
     /// Facts and forms stand a step to the right of the category they belong to.
     private static let indent: CGFloat = 14
@@ -16,7 +18,7 @@ struct MemoryBlockView: View {
         let page = model.page
 
         VStack(alignment: .leading, spacing: 0) {
-            head(page).padding(.bottom, 8)
+            Control.sectionLabel(Strings.format(Strings.sectionRemembers, page.count, page.capacity)).padding(.bottom, 8)
             sections(page)
 
             if page.tooLong > 0 {
@@ -29,26 +31,15 @@ struct MemoryBlockView: View {
                 warning(problem)
             }
 
-            if model.erasing {
-                eraseQuestion(page)
-            } else {
-                foot(page)
-            }
+            foot(page)
+            Control.rowHint(Strings.aikoOnWhat).padding(.top, 6)
+            QuestionStrip(question: erase, words: Strings.memoryEraseAsk, names: ["\(page.count)"]) { model.eraseAll() }
         }
-        // The model may have saved a fact since the page was built.
-        .onAppear { model.reload() }
-    }
-
-    // ---- the head: the count and "Add a fact" ----
-
-    private func head(_ page: MemoryPage) -> some View {
-        HStack(spacing: 12) {
-            Control.sectionLabel(Strings.format(Strings.sectionMemory, page.count, page.capacity))
-            Spacer(minLength: 0)
-
-            // While a new fact is being typed the button would open what is already open.
-            if model.adding == nil {
-                FlatButton(title: Strings.memoryAdd, plus: true) { model.startAdding() }
+        .onAppear {
+            // The model may have saved a fact since the page was built.
+            model.reload()
+            if model.erasingForCheck {
+                DispatchQueue.main.async { keys.ask(erase) }
             }
         }
     }
@@ -114,7 +105,9 @@ struct MemoryBlockView: View {
                 .foregroundStyle(Theme.ink)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-            quotaBar(section).frame(width: 56, height: 4)
+            // The quota as the bars of the window: a division a place, the filled ones bright.
+            TickBar(ticks: (0..<section.quota).map { $0 < section.count }, tone: Theme.muted, thickness: Theme.barThin)
+            .frame(width: 112, height: Theme.barThin)
 
             Text(count)
                 .font(Theme.mono(Theme.textSmall))
@@ -135,17 +128,6 @@ struct MemoryBlockView: View {
         }
     }
 
-    private func quotaBar(_ section: MemoryPageSection) -> some View {
-        let filled = CGFloat(min(section.count, section.quota)) / CGFloat(max(section.quota, 1))
-
-        return GeometryReader { box in
-            ZStack(alignment: .leading) {
-                Rectangle().fill(Theme.raised)
-                Rectangle().fill(Theme.muted).frame(width: box.size.width * filled)
-            }
-        }
-    }
-
     private func factRow(_ shown: MemoryPageFact) -> some View {
         let fact = shown.fact
 
@@ -161,17 +143,17 @@ struct MemoryBlockView: View {
                 }
 
                 if !fact.keys.isEmpty {
-                    HStack(spacing: 4) {
+                    Flow(gap: 8) {
                         ForEach(Array(fact.keys.enumerated()), id: \.offset) { _, key in
-                            Chip(text: key).lineLimit(1)
+                            Chip(text: key)
                         }
                     }
                     .padding(.top, 5)
                 }
 
-                // A mark, a word and a colour: never the colour alone (DESIGN.md).
+                // A word and a colour: never the colour alone (DESIGN.md).
                 if shown.tooLong {
-                    Text("● " + Strings.format(Strings.memoryTooLong, shown.length, MemoryRules.maxLength))
+                    Text(Strings.format(Strings.memoryTooLong, shown.length, MemoryRules.maxLength))
                         .font(Theme.mono(Theme.textSmall))
                         .foregroundStyle(Theme.caution)
                         .padding(.top, 4)
@@ -183,16 +165,11 @@ struct MemoryBlockView: View {
 
             HStack(spacing: 0) {
                 // A closed lock is a pinned fact, an open one is the rest (D-278).
-                MemoryIconButton(
-                    icon: fact.pinned ? SiteIcons.lock : SiteIcons.unlock,
-                    name: fact.pinned ? Strings.memoryUnpin : Strings.memoryPin,
-                    colour: fact.pinned ? Theme.ink : Theme.muted) { model.pin(fact) }
-                MemoryIconButton(icon: SiteIcons.pencil, name: Strings.memoryEdit, colour: Theme.muted) {
-                    model.startEditing(fact)
-                }
-                MemoryIconButton(icon: SiteIcons.trash, name: Strings.remove, colour: Theme.muted) {
-                    model.remove(fact)
-                }
+                OfficeAction(
+                    icon: fact.pinned ? "lock" : "unlock", tip: fact.pinned ? Strings.memoryUnpin : Strings.memoryPin,
+                    tone: fact.pinned ? Theme.ink : Theme.muted, size: .row) { model.pin(fact) }
+                OfficeAction(icon: "pencil", tip: Strings.memoryEdit, size: .row) { model.startEditing(fact) }
+                OfficeAction(icon: "trash", tip: Strings.remove, size: .row) { model.remove(fact) }
             }
             .padding(.top, 7)
             .padding(.trailing, 8)
@@ -214,10 +191,10 @@ struct MemoryBlockView: View {
         let full = page.sections.first { $0.category == category }?.full ?? false
 
         return VStack(alignment: .leading, spacing: 0) {
-            SegmentBar(
-                choices: MemoryRules.categories.map { (value: $0, title: Self.tab($0)) },
-                picked: category,
-                pick: { model.pick($0) })
+            // The section is a choice among words, «Ты [Работа] Проекты Вкус», as every choice (D-493).
+            BracketChoice(words: MemoryRules.categories.map(Self.tab), chosen: MemoryRules.categories.firstIndex(of: category)) { at in
+                if let at { model.pick(MemoryRules.categories[at]) }
+            }
                 .padding(.bottom, 8)
 
             MemoryForm(
@@ -242,46 +219,21 @@ struct MemoryBlockView: View {
             : model.adding != nil ? Strings.memoryAnyLanguageNote
             : Strings.memoryEnglishNote
 
-        return HStack(alignment: .top, spacing: 0) {
-            Control.rowHint(note).padding(.trailing, 16)
-
-            HStack(spacing: 6) {
-                FlatButton(title: Strings.memoryOpenFile) { model.openFile() }
-
-                // Nothing to erase in an empty memory, so no button that would do nothing.
-                if !page.empty {
-                    FlatButton(title: Strings.memoryErase, look: .ghostDanger) { model.askToErase() }
-                }
+        return PageLine {
+            Control.rowHint(note)
+        } pairs: {
+            // While a new fact is being typed the pair would open what is already open.
+            if model.adding == nil {
+                PagePair(SettingsKeys.addFact) { model.startAdding() }
             }
-            .fixedSize()
-        }
-        .padding(.top, 10)
-    }
+            PagePair(SettingsKeys.openMemoryFile) { model.openFile() }
 
-    /// Asked in place of the buttons, not in a window of its own. It says what goes and that it
-    /// does not come back, with the number, before the person presses anything red.
-    private func eraseQuestion(_ page: MemoryPage) -> some View {
-        HStack(spacing: 0) {
-            Text(Strings.format(Strings.memoryEraseAsk, page.count))
-                .font(Theme.mono(Theme.textSmall))
-                .foregroundStyle(Theme.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.trailing, 16)
-
-            HStack(spacing: 4) {
-                FlatButton(title: Strings.memoryErase, look: .danger) { model.eraseAll() }
-                FlatButton(title: Strings.cancel, look: .ghost) { model.keepMemory() }
+            // Nothing to erase in an empty memory, so no pair that would do nothing.
+            if !page.empty {
+                PagePair(SettingsKeys.eraseMemory) { keys.ask(erase) }
             }
-            .fixedSize()
         }
-        .padding(.leading, 14)
-        .padding(.trailing, 12)
-        .padding(.vertical, 12)
-        .overlay(
-            Rectangle()
-                .strokeBorder(Theme.hairline, lineWidth: Theme.iconLine))
-        .padding(.top, 10)
+        .padding(.top, 8)
     }
 
     // ---- small parts ----
@@ -317,8 +269,9 @@ struct MemoryBlockView: View {
     }
 }
 
-/// Two fields, Save, Cancel and the count. Save is off while there is no text or the count is
-/// over the limit, so the person never types into a refusal.
+/// Two fields, the count and the pairs «Enter save · Esc cancel», as every page of the settings
+/// (D-558), which answer in the fields too. Save is closed while there is no text or the count is over
+/// the limit, so the person never types into a refusal.
 private struct MemoryForm: View {
     private enum Field {
         case text
@@ -360,15 +313,15 @@ private struct MemoryForm: View {
             field($text, Strings.memoryFactPlaceholder, .text)
             field($meaning, Strings.memoryMeaningPlaceholder, .meaning).padding(.top, 6)
 
-            HStack(spacing: 4) {
-                FlatButton(title: Strings.save, look: .primary, enabled: canSave && fits && hasText) {
-                    save(text, meaning)
-                }
-                FlatButton(title: Strings.cancel, look: .ghost, press: cancel)
-                Spacer(minLength: 12)
+            HStack(spacing: 12) {
                 Text(Strings.format(Strings.memoryCount, length, MemoryRules.maxLength))
                     .font(Theme.mono(Theme.textSmall))
                     .foregroundStyle(fits ? Theme.muted : Theme.caution)
+                Spacer(minLength: 0)
+                PagePairs {
+                    PagePair(SettingsKeys.saveFact(can: canSave && fits && hasText), inField: true) { save(text, meaning) }
+                    PagePair(KeyPairs.cancel, inField: true) { cancel() }
+                }
             }
             .padding(.top, 8)
         }
@@ -384,35 +337,8 @@ private struct MemoryForm: View {
             .foregroundStyle(Theme.ink)
             .focused($focus, equals: which)
             .accessibilityLabel(placeholder)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .background(Theme.raised)
-            .overlay(
-                Rectangle()
-                    .strokeBorder(focus == which ? Theme.hairline : Theme.hairline, lineWidth: Theme.iconLine))
-    }
-}
-
-/// Pin, edit, remove: a small picture with its name for a pointer that waits and for a screen
-/// reader.
-private struct MemoryIconButton: View {
-    let icon: String
-    let name: String
-    let colour: Color
-    let press: () -> Void
-
-    @State private var hovering = false
-
-    var body: some View {
-        Button(action: press) {
-            FilledMark(data: icon, size: 13, tone: colour)
-                .frame(width: 26, height: 26)
-                .background(hovering ? Theme.raised : .clear)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .onHoverFading { hovering = $0 }
-        .tip(name)
-        .accessibilityLabel(name)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 5)
+            .hairlineFrame(focus == which ? Theme.muted : Theme.hairline)
     }
 }

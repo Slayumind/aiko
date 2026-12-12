@@ -57,21 +57,3 @@ struct LineMark: View {
             .frame(width: box.width, height: box.height)
     }
 }
-
-/// A filled mark stretched into a square box, as a Path with Stretch.Uniform.
-struct FilledMark: View {
-    let data: String
-    let size: CGFloat
-    var tone: Color = Theme.muted
-
-    var body: some View {
-        let path = BarMarks.path(data)
-        let box = path.boundingRect
-        let scale = size / max(box.width, box.height)
-        path
-            .offsetBy(dx: -box.minX, dy: -box.minY)
-            .applying(CGAffineTransform(scaleX: scale, y: scale))
-            .fill(tone)
-            .frame(width: box.width * scale, height: box.height * scale)
-    }
-}

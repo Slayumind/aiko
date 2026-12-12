@@ -287,20 +287,6 @@
     ]
   ],
   [
-    "AccessCheck",
-    [
-      "Check access",
-      "Проверить доступ"
-    ]
-  ],
-  [
-    "AccessSetUp",
-    [
-      "Set it up",
-      "Настроить"
-    ]
-  ],
-  [
     "AccessNoBridge",
     [
       "Aiko can't find its bridge program, so nothing changed.",
@@ -361,13 +347,6 @@
     [
       "Once a day Aiko asks slayumind.org for the latest version. The files come from GitHub, and Aiko checks their signature before it replaces anything.",
       "Раз в сутки Aiko спрашивает у slayumind.org последнюю версию. Файлы приходят с GitHub, и Aiko проверяет их подпись, прежде чем что-то заменить."
-    ]
-  ],
-  [
-    "CheckNow",
-    [
-      "Check for updates",
-      "Проверить обновления"
     ]
   ],
   [
@@ -434,13 +413,6 @@
     ]
   ],
   [
-    "UpdateInstallNow",
-    [
-      "Install {0}",
-      "Установить {0}"
-    ]
-  ],
-  [
     "UpdateDownloading",
     [
       "Downloading {0}",
@@ -452,13 +424,6 @@
     [
       "Aiko {0} is ready",
       "Aiko {0} готова"
-    ]
-  ],
-  [
-    "UpdateRestartNow",
-    [
-      "Restart Aiko",
-      "Перезапустить Aiko"
     ]
   ],
   [
@@ -557,20 +522,6 @@
     [
       "Finish",
       "Готово"
-    ]
-  ],
-  [
-    "StepBack",
-    [
-      "Back",
-      "Назад"
-    ]
-  ],
-  [
-    "StepNext",
-    [
-      "Next",
-      "Дальше"
     ]
   ],
   [
@@ -960,22 +911,8 @@
   [
     "InstallHowButtonMac",
     [
-      "The button opens Terminal with the command {0}. Aiko notices when the install is over.",
-      "Кнопка откроет Терминал с командой {0}. Aiko заметит, когда установка закончится."
-    ]
-  ],
-  [
-    "InstallFailedLead",
-    [
-      "Didn't work? ",
-      "Не вышло — "
-    ]
-  ],
-  [
-    "InstallFailedLink",
-    [
-      "the Claude Code install page",
-      "страница установки Claude Code"
+      "{key:open} opens Terminal with the command {0}. Aiko notices when the install is over.",
+      "{key:open} откроет Терминал с командой {0}. Aiko заметит, когда установка закончится."
     ]
   ],
   [
@@ -1294,13 +1231,6 @@
     ]
   ],
   [
-    "SetUpEnvironments",
-    [
-      "Set up environments",
-      "Настроить среды"
-    ]
-  ],
-  [
     "NavGeneral",
     [
       "General",
@@ -1343,13 +1273,6 @@
     ]
   ],
   [
-    "SignInAgain",
-    [
-      "Sign in again",
-      "Войти заново"
-    ]
-  ],
-  [
     "ClaudeOpened",
     [
       "Claude Code opened in a new window.",
@@ -1382,13 +1305,6 @@
     [
       "The command stays the same, since your terminals and scripts know it.",
       "Команда осталась прежней: терминалы и скрипты её знают."
-    ]
-  ],
-  [
-    "RenameCommandTo",
-    [
-      "Rename to {0}",
-      "Переименовать в {0}"
     ]
   ],
   [
@@ -1497,13 +1413,6 @@
     ]
   ],
   [
-    "RemoveConfirm",
-    [
-      "Remove",
-      "Удалить"
-    ]
-  ],
-  [
     "EnvironmentRemoved",
     [
       "{0} removed.",
@@ -1529,13 +1438,6 @@
     [
       "Add a folder",
       "Добавить папку"
-    ]
-  ],
-  [
-    "RemoveBinding",
-    [
-      "Remove binding",
-      "Убрать привязку"
     ]
   ],
   [
@@ -1903,13 +1805,6 @@
     ]
   ],
   [
-    "ResetInstallId",
-    [
-      "Reset ID",
-      "Сбросить ID"
-    ]
-  ],
-  [
     "ResetInstallIdWhat",
     [
       "The ID of each day is made from a value kept on this computer. Resetting changes that value too, so past days can't be linked to the days ahead.",
@@ -2019,13 +1914,6 @@
     [
       "While the personality is on, your style {0} doesn't work. Turn it off and it comes back.",
       "Пока личность включена, твой стиль {0} не работает. Выключишь — вернётся."
-    ]
-  ],
-  [
-    "SectionTemperament",
-    [
-      "temperament",
-      "темперамент"
     ]
   ],
   [
@@ -2176,20 +2064,6 @@
     ]
   ],
   [
-    "SectionMemory",
-    [
-      "memory · {0} of {1}",
-      "память · {0} из {1}"
-    ]
-  ],
-  [
-    "MemoryAdd",
-    [
-      "Add a fact",
-      "Добавить факт"
-    ]
-  ],
-  [
     "MemoryCategoryYou",
     [
       "You",
@@ -2316,20 +2190,6 @@
     ]
   ],
   [
-    "MemoryOpenFile",
-    [
-      "Open file",
-      "Открыть файл"
-    ]
-  ],
-  [
-    "MemoryErase",
-    [
-      "Erase memory",
-      "Стереть память"
-    ]
-  ],
-  [
     "MemoryEraseAsk",
     [
       "Aiko will forget every fact in every environment, {0} in all. This is not reversible.",
@@ -2376,13 +2236,6 @@
     [
       "Aiko could not write the memory file. Nothing changed.",
       "Aiko не смогла записать файл памяти. Ничего не изменилось."
-    ]
-  ],
-  [
-    "SectionSkills",
-    [
-      "skills · {0}",
-      "навыки · {0}"
     ]
   ],
   [
@@ -3093,13 +2946,6 @@
     ]
   ],
   [
-    "TerminalYesterday",
-    [
-      "Yesterday, {0}",
-      "Вчера, {0}"
-    ]
-  ],
-  [
     "TerminalQuitTitle",
     [
       "Some agents are still working",
@@ -3518,27 +3364,6 @@
     ]
   ],
   [
-    "VoiceDownloadStop",
-    [
-      "Stop",
-      "Остановить"
-    ]
-  ],
-  [
-    "VoiceDownloadGo",
-    [
-      "Download",
-      "Скачать"
-    ]
-  ],
-  [
-    "VoiceModelRemove",
-    [
-      "Remove the model",
-      "Удалить модель"
-    ]
-  ],
-  [
     "VoiceCloudTitle",
     [
       "OpenAI with your own key",
@@ -3571,13 +3396,6 @@
     [
       "Key",
       "Ключ"
-    ]
-  ],
-  [
-    "VoiceKeyRemove",
-    [
-      "Remove key",
-      "Удалить ключ"
     ]
   ],
   [
@@ -4276,13 +4094,6 @@
     [
       "{0} more",
       "ещё {0}"
-    ]
-  ],
-  [
-    "OfficeSettingsRestore",
-    [
-      "Restore from copy",
-      "Восстановить из копии"
     ]
   ],
   [
@@ -5123,7 +4934,13 @@
     [
       "The key leaves the Windows Credential Manager. To recognise through OpenAI, you will enter it again.",
       "Ключ уйдёт из Диспетчера учётных данных Windows. Чтобы распознавать через OpenAI, его нужно будет ввести снова."
-    ]
+    ],
+    {
+      "mac": [
+        "The key leaves the macOS Keychain. To recognise through OpenAI, you will enter it again.",
+        "Ключ уйдёт из связки ключей macOS. Чтобы распознавать через OpenAI, его нужно будет ввести снова."
+      ]
+    }
   ],
   [
     "SectionCharacter",

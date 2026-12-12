@@ -8,53 +8,41 @@ import SwiftUI
 struct VoiceSectionView: View {
     @ObservedObject var state: SettingsState
     @StateObject private var model = VoicePageModel()
+    @StateObject private var removeModel = SettingsQuestion(Strings.settingsKeyRemoveModel)
+    @StateObject private var removeKey = SettingsQuestion(Strings.settingsKeyRemoveKey)
+
+    private static let languages: [AikoLanguage] = [.system, .russian, .english]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // The title of the row says what it is; a label over it would say the same again.
-            RowsBox {
-                HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Control.rowName(Strings.voiceToggle)
-                        Control.rowHint(Strings.voiceToggleWhat)
-                    }
-                    AikoSwitch(isOn: state.app.voiceInput) { on in
-                        var next = state.app
-                        next.voiceInput = on
-                        state.saveApp(next)
-                        if on && next.voiceEngine == .local { model.startDownload() }
-                    }
-                }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 10)
+            Control.sectionLabel(Strings.voiceLabel).padding(.top, 22).padding(.bottom, 8)
+            SwitchRow(title: Strings.voiceToggle, isOn: state.app.voiceInput) { on in
+                state.change { $0.voiceInput = on }
+                if on && state.app.voiceEngine == .local { model.startDownload() }
             }
-            .padding(.top, 22)
+            Control.rowHint(Strings.voiceToggleWhat).padding(.top, 6)
 
             // The language Whisper hears, apart from the language of the interface (D-326).
             Control.sectionLabel(Strings.voiceLanguageLabel).padding(.top, 22).padding(.bottom, 4)
             Control.rowHint(Strings.voiceLanguageWhat).padding(.bottom, 8)
-            SegmentBar(
-                choices: [(AikoLanguage.system, Strings.languageSystem), (.russian, Strings.languageRussian),
-                          (.english, Strings.languageEnglish)],
-                picked: state.app.voiceLanguage
-            ) { language in
-                var next = state.app
-                next.voiceLanguage = language
-                state.saveApp(next)
-            }
+            BracketChoice(
+                words: [Strings.languageSystem, Strings.languageRussian, Strings.languageEnglish],
+                chosen: Self.languages.firstIndex(of: state.app.voiceLanguage) ?? 0) { at in
+                    if let at { state.change { $0.voiceLanguage = Self.languages[at] } }
+                }
 
             Control.sectionLabel(Strings.voiceEngineLabel).padding(.top, 22).padding(.bottom, 8)
-            DotChoice(chosen: engine == .local, title: Strings.voiceLocalTitle, hint: Strings.voiceLocalWhat) {
+            Tick(isOn: engine == .local, title: Strings.voiceLocalTitle, under: Strings.voiceLocalWhat, underTone: Theme.muted, medium: true) {
                 pick(.local)
             }
-            modelBlock.padding(.leading, 24).padding(.top, 10)
+            modelBlock.padding(.leading, Tick.indent).padding(.top, 10)
 
-            DotChoice(chosen: engine == .openAI, title: Strings.voiceCloudTitle, hint: Strings.voiceCloudWhat) {
+            Tick(isOn: engine == .openAI, title: Strings.voiceCloudTitle, under: Strings.voiceCloudWhat, underTone: Theme.muted, medium: true) {
                 pick(.openAI)
             }
             .padding(.top, 18)
             if engine == .openAI {
-                keyBlock.padding(.leading, 24).padding(.top, 12)
+                keyBlock.padding(.leading, Tick.indent).padding(.top, 12)
             }
         }
         .onAppear { model.follow() }
@@ -65,16 +53,15 @@ struct VoiceSectionView: View {
     private var engine: VoiceEngine { SettingsCheck.voiceEngine ?? state.app.voiceEngine }
 
     private func pick(_ engine: VoiceEngine) {
-        var next = state.app
-        next.voiceEngine = engine
-        state.saveApp(next)
-        if next.voiceInput && engine == .local { model.startDownload() }
+        guard engine != self.engine else { return }
+        state.change { $0.voiceEngine = engine }
+        if state.app.voiceInput && engine == .local { model.startDownload() }
         model.readKey()
     }
 
     // ---- the model ----
 
-    /// One line and one button: what the model is now and the thing to do with it.
+    /// One line and one pair: what the model is now and the thing to do with it.
     private var modelBlock: some View {
         VStack(alignment: .leading, spacing: 0) {
             if model.running {
@@ -87,11 +74,18 @@ struct VoiceSectionView: View {
                 }
                 .frame(height: 4)
             }
-            HStack(spacing: 12) {
+            PageLine {
                 Control.rowHint(model.line)
-                FlatButton(title: model.action) { model.act() }
+            } pairs: {
+                // A model that is here goes only after its question.
+                PagePair(SettingsKeys.model(downloading: model.running, ready: model.ready)) {
+                    if model.ready && !model.running { state.keys.ask(removeModel) } else { model.act() }
+                }
             }
             .padding(.top, 8)
+            QuestionStrip(question: removeModel, words: Strings.settingsModelAsk, names: ["\(VoicePageModel.totalMegabytes)"]) {
+                model.act()
+            }
         }
     }
 
@@ -130,10 +124,11 @@ struct VoiceSectionView: View {
                 .padding(.vertical, 5)
                 .background(Theme.raised)
                 .overlay(Rectangle().strokeBorder(Theme.hairline, lineWidth: Theme.iconLine))
-                FlatButton(title: model.keyMask == nil ? Strings.save : Strings.voiceKeyRemove) {
-                    model.keyAction()
+                // Saves the key typed in the field; a stored key goes only after its question.
+                PagePair(SettingsKeys.openAiKey(stored: model.keyMask != nil)) {
+                    if model.keyMask != nil { state.keys.ask(removeKey) } else { model.keyAction() }
                 }
-                .padding(.leading, 8)
+                .padding(.leading, 16)
             }
             .padding(.top, 12)
 
@@ -145,32 +140,8 @@ struct VoiceSectionView: View {
                     .padding(.top, 6)
             }
             Control.rowHint(Strings.voiceKeyWhere).padding(.top, 6)
+            QuestionStrip(question: removeKey, words: Strings.settingsKeyAsk) { model.keyAction() }
         }
-    }
-}
-
-/// A round choice with a title and a line under it, the twin of the Dot style in Controls.xaml.
-struct DotChoice: View {
-    let chosen: Bool
-    let title: String
-    let hint: String
-    let pick: () -> Void
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-            // A square with a smaller square inside when chosen, the Dot of Controls.xaml.
-            ZStack {
-                Rectangle().strokeBorder(Theme.hairline, lineWidth: Theme.iconLine)
-                Rectangle().fill(Theme.ink).padding(4).opacity(chosen ? 1 : 0)
-            }
-            .frame(width: 16, height: 16)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(Theme.mono(Theme.textSmall, weight: .medium)).foregroundStyle(Theme.ink)
-                Control.rowHint(hint)
-            }
-        }
-        .contentShape(Rectangle())
-        .onTapGesture(perform: pick)
     }
 }
 
@@ -178,12 +149,12 @@ struct DotChoice: View {
 /// page; while the page is shown it follows it.
 @MainActor
 final class VoicePageModel: ObservableObject {
-    private static let totalMegabytes = VoiceModel.megabytes(VoiceModel.bytes)
+    static let totalMegabytes = VoiceModel.megabytes(VoiceModel.bytes)
 
     @Published private(set) var running = false
     @Published private(set) var done: Int64 = 0
     @Published private(set) var line = ""
-    @Published private(set) var action = ""
+    @Published private(set) var ready = false
     @Published private(set) var keyMask: String?
     @Published private(set) var keyProblem: String?
     @Published var typedKey = ""
@@ -215,7 +186,7 @@ final class VoicePageModel: ObservableObject {
     }
 
     private func showModel() {
-        let ready = ModelDownload.modelBytes == VoiceModel.bytes
+        ready = ModelDownload.modelBytes == VoiceModel.bytes
         running = ModelDownload.running
         done = ModelDownload.done
         let megabytes = VoiceModel.megabytes(done)
@@ -225,7 +196,6 @@ final class VoicePageModel: ObservableObject {
             : failed ? Strings.voiceModelFailed
             : done > 0 ? Strings.format(Strings.voiceModelStopped, megabytes, Self.totalMegabytes)
             : Strings.format(Strings.voiceModelWillDownload, Self.totalMegabytes)
-        action = running ? Strings.voiceDownloadStop : ready ? Strings.voiceModelRemove : Strings.voiceDownloadGo
     }
 
     func readKey() {

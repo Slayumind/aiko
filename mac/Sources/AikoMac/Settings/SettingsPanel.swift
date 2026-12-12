@@ -2,10 +2,11 @@ import AikoKit
 import AppKit
 import SwiftUI
 
-/// The settings inside the terminal window (D-374, D-391): the menu on the place of the list of
-/// sessions, as wide as it, and the chosen page in a readable column on the left of the rest. The
-/// twin of SettingsPanel.xaml(.cs). There is no Save button: every change applies at once with a
-/// short "Saved" mark (D-099, D-179). The way back is in the title bar: a pill, the gear or Esc.
+/// The settings inside the terminal window (D-374, D-558): the menu on the place of the list of
+/// sessions, as wide as it, the chosen page in a readable column on the left of the rest, and the keys
+/// line of the window under both. The twin of SettingsPanel.xaml(.cs). There is no Save button: every
+/// change applies at once with a short "Saved" mark (D-099, D-179). On the first run the steps of the
+/// checklist stand in the place of the menu (D-616).
 struct SettingsPanelView: View {
     @ObservedObject var state: SettingsState
 
@@ -13,67 +14,71 @@ struct SettingsPanelView: View {
     let menuWidth: CGFloat
 
     var body: some View {
-        if state.firstRun {
-            firstRun
-        } else {
-            panel
-        }
-    }
-
-    /// The checklist alone, one step at a time in a column in the middle, with no menu (D-394).
-    private var firstRun: some View {
-        ScrollView(.vertical) {
+        HStack(spacing: 0) {
             Group {
-                if let checklist = state.checklist {
-                    ChecklistPageView(state: state, model: checklist, steps: true)
+                if state.firstRun, let checklist = state.checklist {
+                    ChecklistStepsView(model: checklist)
+                } else {
+                    SettingsNavView(state: state)
                 }
             }
-            .frame(width: 520)
-            .padding(.top, 48)
-            .padding(.bottom, 32)
-            .frame(maxWidth: .infinity)
+            .frame(width: menuWidth)
+            .overlay(alignment: .trailing) { Rule(down: true) }
+            SettingsPageColumn(state: state)
         }
         .background(Theme.background)
+        .environmentObject(state.keys)
     }
+}
 
-    private var panel: some View {
-        HStack(spacing: 0) {
-            SettingsNavView(state: state)
-                .frame(width: menuWidth)
-                .overlay(alignment: .trailing) { Rule(down: true) }
-            page
-        }
-        .background(Theme.background)
-        .onExitCommand { state.onClose() }
-    }
+/// The page in its column: the blocks are 620 wide, a wider one makes lines too long to read (D-391).
+private struct SettingsPageColumn: View {
+    @ObservedObject var state: SettingsState
 
-    /// The pages were made for a column this wide: a wider one makes lines too long to read (D-391).
-    static let pageWidth: CGFloat = 640
+    private static let width: CGFloat = 668
 
+    private static let pageTop = "page top"
     private static let pageEnd = "page end"
 
-    private var page: some View {
+    var body: some View {
         ZStack(alignment: .topTrailing) {
             ScrollViewReader { scroller in
                 ScrollView(.vertical) {
-                    SettingsPageView(state: state)
-                        .padding(.horizontal, 20)
+                    // One page fades into the next on the same place.
+                    ZStack(alignment: .topLeading) {
+                        SettingsPageView(state: state)
+                            .id(state.page.key)
+                            .transition(.opacity)
+                    }
+                        .id(Self.pageTop)
+                        .padding(.horizontal, 24)
                         .padding(.top, 18)
-                        .padding(.bottom, 20)
-                        .frame(maxWidth: Self.pageWidth, alignment: .leading)
+                        .padding(.bottom, 24)
+                        .frame(maxWidth: Self.width, alignment: .leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Color.clear.frame(height: 1).id(Self.pageEnd)
                 }
                 .scrollIndicators(.automatic)
+                .onChange(of: state.page) { scroller.scrollTo(Self.pageTop, anchor: .top) }
+                .onReceive(state.keys.toShow) { part in
+                    // After the part is on the page with its height.
+                    DispatchQueue.main.async {
+                        withAnimation(Motion.curve(Motion.standard, Motion.screen)) { scroller.scrollTo(part) }
+                    }
+                }
                 .onAppear {
                     // AIKO_TRY_SCROLL=end shows the bottom of a long page, for a snapshot.
-                    if ProcessInfo.processInfo.environment["AIKO_TRY_SCROLL"] == "end" {
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { scroller.scrollTo(Self.pageEnd, anchor: .bottom) }
+                    // A number from 0 to 1 shows that share of it.
+                    if let asked = ProcessInfo.processInfo.environment["AIKO_TRY_SCROLL"] {
+                        let share = Double(asked)
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                            scroller.scrollTo(share == nil ? Self.pageEnd : Self.pageTop, anchor: UnitPoint(x: 0, y: share ?? 1))
+                        }
                     }
                 }
             }
 
-            SavedMark(shown: state.saved)
+            SavedMark(shown: state.saved && !state.firstRun)
                 .padding(.top, 23)
                 .padding(.trailing, 24)
         }
@@ -96,7 +101,7 @@ struct SettingsPageView: View {
             }
         case .checklist:
             if let checklist = state.checklist {
-                ChecklistPageView(state: state, model: checklist)
+                ChecklistPageView(state: state, model: checklist, steps: state.firstRun)
             } else {
                 GeneralPageView(state: state)
             }
@@ -165,7 +170,7 @@ struct SettingsNavView: View {
                 .padding(.top, 4)
 
         case .gap:
-            Color.clear.frame(height: 20)
+            Color.clear.frame(height: 14)
         }
     }
 }
@@ -187,9 +192,10 @@ private struct NavItemView: View {
                 .truncationMode(.tail)
 
             if let note = item.note {
+                // The second line says quietly what is inside (D-558).
                 Text(note)
-                    .font(Theme.mono(Theme.textTiny))
-                    .foregroundStyle(Lit(Theme.muted))
+                    .font(Theme.mono(Theme.textSmall))
+                    .foregroundStyle(Lit(Theme.quietText))
                     .lineLimit(1)
                     .truncationMode(.tail)
             }
@@ -202,6 +208,78 @@ private struct NavItemView: View {
         .contentShape(Rectangle())
         .onHoverFading { hovering = $0 }
         .onTapGesture(perform: pick)
+        .padding(.bottom, 2)
+    }
+}
+
+/// The steps of the first run in the place of the menu (D-616): the sign of each item, its name and
+/// its answer quiet under it, the open one chosen. A locked item stands quiet with no sign until the
+/// item before it is done. In a low window the open one is brought in sight.
+struct ChecklistStepsView: View {
+    @ObservedObject var model: ChecklistModel
+
+    var body: some View {
+        ScrollViewReader { scroller in
+            ScrollView(.vertical) {
+                VStack(alignment: .leading, spacing: 2) {
+                    ForEach(ChecklistLayout.order, id: \.self) { item in
+                        ChecklistStepRow(
+                            title: ChecklistLayout.title(item),
+                            status: ChecklistLayout.status(item, model.state(of: item), model.words),
+                            state: model.state(of: item),
+                            opened: model.opened == item) { model.open(item) }
+                            .id(item)
+                    }
+                }
+                .padding(.vertical, 12)
+            }
+            .scrollIndicators(.never)
+            .onChange(of: model.opened) { _, opened in scroller.scrollTo(opened) }
+        }
+    }
+}
+
+private struct ChecklistStepRow: View {
+    let title: String
+    let status: String
+    let state: ItemState
+    let opened: Bool
+    let pick: () -> Void
+
+    @State private var hovering = false
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 6) {
+            Group {
+                if let sign = ChecklistKeys.signOf(state) {
+                    SignMark(sign: sign)
+                } else {
+                    Color.clear.frame(width: SignMark.columnWidth, height: 1)
+                }
+            }
+            .padding(.leading, -4)
+            .padding(.top, 1)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title)
+                    .font(Theme.mono(Theme.textBody))
+                    .foregroundStyle(opened || (hovering && state != .locked) ? Theme.ink : Theme.muted)
+                if !status.isEmpty {
+                    Text(status)
+                        .font(Theme.mono(Theme.textSmall))
+                        .foregroundStyle(Theme.quietText)
+                }
+            }
+            .lineLimit(1)
+            .truncationMode(.tail)
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 7)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .opacity(state == .locked ? Theme.offOpacity : 1)
+        .background(opened ? Theme.raised : .clear)
+        .contentShape(Rectangle())
+        .onHoverFading { hovering = $0 }
+        .onTapGesture { if state != .locked, !opened { pick() } }
     }
 }
 

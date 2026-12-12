@@ -170,18 +170,3 @@ struct CountedSign: View {
         .fixedSize()
     }
 }
-
-/// The sign and the word of its state after it: «* работает».
-struct SignWithWord: View {
-    let sign: StateSign
-    var word: String?
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 5) {
-            BareSign(sign: sign)
-            Text(word ?? StateSigns.word(sign))
-                .font(Theme.mono(Theme.textSmall))
-                .foregroundStyle(SignMark.colour(StateSigns.tone(sign)))
-        }
-    }
-}

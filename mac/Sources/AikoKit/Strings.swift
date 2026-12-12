@@ -85,8 +85,6 @@ public enum Strings {
         "AccessOk": ("Claude Code sends its limits to Aiko.", "Claude Code передаёт лимиты в Aiko."),
         "AccessMissingOne": ("One environment doesn't send its limits yet.", "Одна среда пока не передаёт лимиты."),
         "AccessMissingMany": ("{0} environments don't send their limits yet.", "Сред, которые пока не передают лимиты: {0}."),
-        "AccessCheck": ("Check access", "Проверить доступ"),
-        "AccessSetUp": ("Set it up", "Настроить"),
         "AccessNoBridge": ("Aiko can't find its bridge program, so nothing changed.", "Aiko не нашла свою программу-посредник, поэтому ничего не изменилось."),
         "PlaceTray": ("Tray", "Трей"),
         "PlaceIsland": ("Island", "Остров"),
@@ -96,7 +94,6 @@ public enum Strings {
         "OpenTerminalAtStartup": ("Open the terminal window too", "Открывать и окно терминалов"),
         "StartAtLogin": ("Start at login", "Запускать при входе"),
         "CheckUpdatesWhat": ("Once a day Aiko asks slayumind.org for the latest version. The files come from GitHub, and Aiko checks their signature before it replaces anything.", "Раз в сутки Aiko спрашивает у slayumind.org последнюю версию. Файлы приходят с GitHub, и Aiko проверяет их подпись, прежде чем что-то заменить."),
-        "CheckNow": ("Check for updates", "Проверить обновления"),
         "OpenDownloadPage": ("Open download page", "Открыть страницу загрузки"),
         "UpdateAsking": ("Aiko is asking slayumind.org…", "Aiko спрашивает slayumind.org…"),
         "UpdateAvailable": ("Aiko {0} is out", "Вышла Aiko {0}"),
@@ -106,10 +103,8 @@ public enum Strings {
         "UpdateNow": ("now {0}", "сейчас {0}"),
         "UpdateReadyDetail": ("it starts after a restart", "встанет после перезапуска"),
         "UpdateFailed": ("Couldn't check. Try again in a few minutes.", "Проверить не получилось. Попробуй через несколько минут."),
-        "UpdateInstallNow": ("Install {0}", "Установить {0}"),
         "UpdateDownloading": ("Downloading {0}", "Скачивается {0}"),
         "UpdateReady": ("Aiko {0} is ready", "Aiko {0} готова"),
-        "UpdateRestartNow": ("Restart Aiko", "Перезапустить Aiko"),
         "UpdateNotInstalled": ("This copy wasn't put here by the installer, so Aiko can't replace it. Use the download page.", "Эту копию поставил не установщик, поэтому Aiko не может её заменить. Открой страницу загрузки."),
         "UpdateDownloadFailed": ("The download didn't finish. Nothing was installed.", "Скачать не удалось. Ничего не установлено."),
         "UpdateNoKeyYet": ("This build has no update key yet, so it can't install updates. Use the download page.", "В этой сборке ещё нет ключа проверки, поэтому обновления она не ставит. Открой страницу загрузки."),
@@ -124,8 +119,6 @@ public enum Strings {
         "WizardStepWhere": ("Where to show Aiko", "Где показывать Aiko"),
         "NotNow": ("Not now", "Не сейчас"),
         "Finish": ("Finish", "Готово"),
-        "StepBack": ("Back", "Назад"),
-        "StepNext": ("Next", "Дальше"),
         "WizardAccessExplain": ("Claude Code sends its limits to a status line. Aiko adds one line to the settings file of each environment. If you already have a status line, Aiko runs it and shows what it prints.", "Claude Code отдаёт лимиты строке состояния. Aiko добавит одну строку в файл настроек каждой среды. Если у тебя уже есть своя строка состояния, Aiko запустит её и покажет её вывод."),
         "WizardTheLine": ("the line Aiko adds", "строка, которую добавит Aiko"),
         "WizardTheFiles": ("files Aiko changes", "файлы, которые изменятся"),
@@ -180,9 +173,7 @@ public enum Strings {
         "InstallRun": ("Install Claude Code", "Установить Claude Code"),
         "InstallCopy": ("Copy the command", "Скопировать команду"),
         "InstallHowButton": ("{key:open} opens PowerShell with the command {0}. Aiko notices when the install is over.", "{key:open} откроет PowerShell с командой {0}. Aiko заметит, когда установка закончится."),
-        "InstallHowButtonMac": ("The button opens Terminal with the command {0}. Aiko notices when the install is over.", "Кнопка откроет Терминал с командой {0}. Aiko заметит, когда установка закончится."),
-        "InstallFailedLead": ("Didn't work? ", "Не вышло — "),
-        "InstallFailedLink": ("the Claude Code install page", "страница установки Claude Code"),
+        "InstallHowButtonMac": ("{key:open} opens Terminal with the command {0}. Aiko notices when the install is over.", "{key:open} откроет Терминал с командой {0}. Aiko заметит, когда установка закончится."),
         "InstallHow": ("Open PowerShell, paste the command and press Enter. Aiko notices when it's done.", "Открой PowerShell, вставь команду и нажми Enter. Aiko заметит, когда установка закончится."),
         "WaitInstall": ("Waiting for Claude Code…", "Ждём Claude Code…"),
         "Env1Lead": ("Environment 1 is the .claude folder. VS Code and Claude Desktop use it too.", "Среда 1 — это папка .claude. Ею же пользуются VS Code и Claude Desktop."),
@@ -228,20 +219,17 @@ public enum Strings {
         "ExplicitWins": ("A command beats a binding: {0} in a bound folder starts {1}, and Claude Code reminds you of the binding.", "Команда сильнее привязки: {0} в привязанной папке запустит {1}, а Claude Code напомнит о привязке."),
         "Remove": ("Remove", "Убрать"),
         "DoneCommands": ("Commands: {0}. Open a new terminal to use them.", "Команды: {0}. Они заработают в новом окне терминала."),
-        "SetUpEnvironments": ("Set up environments", "Настроить среды"),
         "NavGeneral": ("General", "Общее"),
         "AddSecondEnvironment": ("Add a second environment", "Добавить вторую среду"),
         "Saved": ("Saved", "Сохранено"),
         "ByDefault": ("default", "по умолчанию"),
         "SectionAccount": ("account", "аккаунт"),
         "EmailLabel": ("Email", "Почта"),
-        "SignInAgain": ("Sign in again", "Войти заново"),
         "ClaudeOpened": ("Claude Code opened in a new window.", "Claude Code открылся в новом окне."),
         "SectionCommand": ("command", "команда"),
         "CmdShells": ("PowerShell · cmd · Git Bash", "PowerShell · cmd · Git Bash"),
         "CmdShellsMac": ("zsh · bash", "zsh · bash"),
         "CmdKept": ("The command stays the same, since your terminals and scripts know it.", "Команда осталась прежней: терминалы и скрипты её знают."),
-        "RenameCommandTo": ("Rename to {0}", "Переименовать в {0}"),
         "NameEmpty": ("Enter a name.", "Впиши имя."),
         "NameTooLong": ("Up to 40 characters.", "Не длиннее 40 знаков."),
         "NameTaken": ("The other environment has this name.", "Это имя уже у другой среды."),
@@ -257,12 +245,10 @@ public enum Strings {
         "TrashWhy": ("It holds the Claude Code account, history and memory. You can put it back from the Trash.", "В ней аккаунт, история и память Claude Code. Вернуть её можно из Корзины."),
         "KeepClaude": ("VS Code and Claude Desktop use the .claude folder, so Aiko never removes it.", "Папку .claude используют VS Code и Claude Desktop, поэтому Aiko её не удаляет."),
         "Cancel": ("Cancel", "Отмена"),
-        "RemoveConfirm": ("Remove", "Удалить"),
         "EnvironmentRemoved": ("{0} removed.", "{0} удалена."),
         "EnvironmentRemovedToBin": ("{0} removed. The folder is in the Recycle Bin.", "{0} удалена, папка в Корзине."),
         "EnvironmentRemovedToTrash": ("{0} removed. The folder is in the Trash.", "{0} удалена, папка в Корзине."),
         "AddFolder": ("Add a folder", "Добавить папку"),
-        "RemoveBinding": ("Remove binding", "Убрать привязку"),
         "FoldersOneEnvironment": ("Bindings matter once you have two environments. Right now every folder runs in {0}.", "Привязка нужна, когда сред две. Сейчас все папки работают в {0}."),
         "FoldersNeedCommands": ("Bindings work through the launch commands, and those aren't set up yet.", "Привязки работают через команды запуска, а они пока не включены."),
         "SectionAccess": ("access to the limits", "доступ к лимитам"),
@@ -315,7 +301,6 @@ public enum Strings {
         "SectionNeverSent": ("what never leaves", "что не отправляется никогда"),
         "NeverSentWhat": ("Your name, email, project folders, limits, token, session texts and what the memory holds. The site doesn't read or store the IP address.", "Имя, почта, папки проектов, лимиты, токен, тексты сессий и содержимое памяти. IP-адрес сайт не читает и не хранит."),
         "StatsKeptFor": ("The records are deleted after 90 days.", "Записи удаляются через 90 дней."),
-        "ResetInstallId": ("Reset ID", "Сбросить ID"),
         "ResetInstallIdWhat": ("The ID of each day is made from a value kept on this computer. Resetting changes that value too, so past days can't be linked to the days ahead.", "ID каждого дня считается из значения, которое хранится на этом компьютере. Сброс меняет и его: прошлые дни с будущими уже не связать."),
         "ResetInstallIdDone": ("The ID is new.", "ID теперь новый."),
         "OpenPrivacyDoc": ("Open PRIVACY.md", "Открыть PRIVACY.md"),
@@ -332,7 +317,6 @@ public enum Strings {
         "AikoOnWhat": ("The memory updates right in your sessions: Aiko reads your messages in your own Claude Code account, so it takes a little of your limit. In this environment's settings.json she adds one line: a permission for her two memory tools. Turning her off does not erase the memory.", "Память обновляется прямо в твоих сессиях: Aiko читает твои сообщения в твоём же аккаунте Claude Code, поэтому на это уходит немного лимита. В settings.json этой среды она добавляет одну строку — разрешение на два своих инструмента памяти. Выключение память не стирает."),
         "SkillsWhere": ("Skills work in the environments where Aiko is on.", "Навыки работают в тех средах, где Aiko включена."),
         "PersonaOwnStyle": ("While the personality is on, your style {0} doesn't work. Turn it off and it comes back.", "Пока личность включена, твой стиль {0} не работает. Выключишь — вернётся."),
-        "SectionTemperament": ("temperament", "темперамент"),
         "TemperamentQuiet": ("Quiet", "Тихий"),
         "TemperamentNormal": ("Normal", "Обычный"),
         "TemperamentBright": ("Bright", "Яркий"),
@@ -354,8 +338,6 @@ public enum Strings {
         "SampleCloseBright": ("お疲れ様!", "お疲れ様!"),
         "SampleCloseMusou": ("よし、行くぞ! On to the next one", "よし、行くぞ! Дальше"),
         "SampleCommit": ("The commit for this fix has no character:", "Коммит к этой правке — без характера:"),
-        "SectionMemory": ("memory · {0} of {1}", "память · {0} из {1}"),
-        "MemoryAdd": ("Add a fact", "Добавить факт"),
         "MemoryCategoryYou": ("You", "Ты"),
         "MemoryCategoryWork": ("How to work with me", "Как со мной работать"),
         "MemoryCategoryProjects": ("Projects", "Проекты"),
@@ -374,8 +356,6 @@ public enum Strings {
         "MemoryEnglishNote": ("Facts are in English, the way the model reads them.", "Факты записаны по-английски — так их читает модель."),
         "MemoryAnyLanguageNote": ("You can write a fact in any language. Aiko writes hers in English.", "Факт можно писать на любом языке. Aiko записывает свои по-английски."),
         "MemoryYouNote": ("Your name, how to address you and your grammatical gender are pinned facts here. If they are missing, Aiko asks once in a casual talk. You can also add them yourself.", "Имя, обращение и род — закреплённые факты в этом разделе. Если их нет, Aiko спросит один раз в разговоре. Их можно добавить и здесь."),
-        "MemoryOpenFile": ("Open file", "Открыть файл"),
-        "MemoryErase": ("Erase memory", "Стереть память"),
         "MemoryEraseAsk": ("Aiko will forget every fact in every environment, {0} in all. This is not reversible.", "Aiko забудет все факты во всех средах, их {0}. Вернуть их нельзя."),
         "MemoryTooLong": ("too long · {0} of {1}", "слишком длинный · {0} из {1}"),
         "MemoryTooLongNote": ("The model does not see a fact longer than {0} characters. Shorten it and it comes back.", "Факт длиннее {0} знаков модель не видит. Сократи его, и он вернётся в память."),
@@ -383,7 +363,6 @@ public enum Strings {
         "MemoryEmpty": ("Memory is empty. Aiko saves the first fact when you tell her something about yourself: who you are, how to work with you, what you work on. You can also add a fact here.", "Память пуста. Aiko запишет первый факт, когда в разговоре прозвучит что-то о тебе: кто ты, как с тобой работать, над чем ты работаешь. Факт можно добавить и здесь."),
         "MemoryFull": ("This section is full. Remove a fact to add a new one.", "Раздел заполнен. Удали факт, чтобы добавить новый."),
         "MemoryWriteFailed": ("Aiko could not write the memory file. Nothing changed.", "Aiko не смогла записать файл памяти. Ничего не изменилось."),
-        "SectionSkills": ("skills · {0}", "навыки · {0}"),
         "SkillDomainProjects": ("project management", "управление проектами"),
         "SkillDomainGames": ("game development", "разработка игр"),
         "SkillAikoInterface": ("Any web interface that looks designed, not generated: the product's own look, an audit, every state, motion and reactions.", "Любой веб-интерфейс, который выглядит сделанным дизайнером: свой вид продукта, аудит, все состояния, анимации и реакции."),
@@ -485,7 +464,6 @@ public enum Strings {
         "ShellFind": ("Find in the output", "Найти в выводе"),
         "ShellFindCount": ("{0} of {1}", "{0} из {1}"),
         "ShellFindNone": ("Nothing found", "Не нашлось"),
-        "TerminalYesterday": ("Yesterday, {0}", "Вчера, {0}"),
         "TerminalQuitTitle": ("Some agents are still working", "Часть агентов ещё работает"),
         "TerminalQuitBody": ("If you quit Aiko now, Claude Code and the command lines in its window stop.", "Если выйти из Aiko сейчас, Claude Code и командные строки в её окне остановятся."),
         "TerminalStopAndQuit": ("stop and quit", "остановить и выйти"),
@@ -544,15 +522,11 @@ public enum Strings {
         "VoiceModelReady": ("Model downloaded, {0}MB.", "Модель скачана, {0}МБ."),
         "VoiceModelStopped": ("Download stopped at {0} of {1}MB.", "Загрузка остановлена на {0} из {1}МБ."),
         "VoiceModelFailed": ("The model did not download. Check the connection and try again.", "Модель не скачалась. Проверь соединение и попробуй ещё раз."),
-        "VoiceDownloadStop": ("Stop", "Остановить"),
-        "VoiceDownloadGo": ("Download", "Скачать"),
-        "VoiceModelRemove": ("Remove the model", "Удалить модель"),
         "VoiceCloudTitle": ("OpenAI with your own key", "OpenAI по своему ключу"),
         "VoiceCloudWhat": ("gpt-4o-transcribe. Better with terms, billed to your key.", "gpt-4o-transcribe. Точнее на терминах, платишь по своему ключу."),
         "VoiceHonest": ("This data goes there: the recording of your voice and the names of the folders, branches and files of the sessions where you dictate.", "Туда отправляются данные: запись голоса и имена папок, веток и файлов сессий, в которых ты диктуешь."),
         "VoiceMicPurpose": ("Aiko turns the microphone on only while you dictate. Speech is turned into text locally with Whisper. If you chose OpenAI in the settings, this data goes there: the recording of your voice and the names of the folders, branches and files of the sessions where you dictate.", "Aiko включает микрофон, только пока ты диктуешь. Речь распознаётся локально с помощью Whisper. Если в настройках выбран OpenAI, туда отправляются данные: запись голоса и имена папок, веток и файлов сессий, в которых ты диктуешь."),
         "VoiceKeyLabel": ("Key", "Ключ"),
-        "VoiceKeyRemove": ("Remove key", "Удалить ключ"),
         "VoiceKeyBad": ("This does not look like an OpenAI key: it starts with sk-.", "Это не похоже на ключ OpenAI: он начинается с sk-."),
         "VoiceKeyNotSaved": ("The Keychain did not save the key.", "Связка ключей не сохранила ключ."),
         "VoiceKeyWhere": ("Kept in the macOS Keychain. Removing Aiko erases it.", "Хранится в Связке ключей macOS. Удаление Aiko его сотрёт."),
@@ -651,7 +625,6 @@ public enum Strings {
         "OfficeSettingsCopiesHint": ("Once a day, kept for 30 days. The Office folder holds the Office file, the archive and the copies.", "Раз в день, хранятся 30 дней. В папке Офиса — файл Офиса, архив и копии."),
         "OfficeSettingsNoCopies": ("No copies yet: the first one is made today.", "Копий пока нет: первая появится сегодня."),
         "OfficeSettingsMore": ("{0} more", "ещё {0}"),
-        "OfficeSettingsRestore": ("Restore from copy", "Восстановить из копии"),
         "OfficeSettingsRestoreTip": ("Saves a copy of the current file first", "Сначала сохранит копию нынешнего файла"),
         "OfficeSettingsRestored": ("The Office is back as it was in the copy of {0}.", "Офис восстановлен из копии: {0}."),
         "OfficeSettingsArchive": ("Archive: archive.json · {0}", "Архив: archive.json · {0}"),
@@ -771,7 +744,7 @@ public enum Strings {
         "SettingsKeyOpenPrivacy": ("open PRIVACY.md", "открыть PRIVACY.md"),
         "SettingsUnbindAsk": ("{0} no longer opens in {1}: Claude Code there starts in the environment that takes every other folder.", "Папка {0} больше не будет открываться в {1}: в ней запустится среда, куда идут все остальные папки."),
         "SettingsModelAsk": ("The model leaves this computer, {0}MB. To dictate on the computer, it has to download again.", "Модель уйдёт с этого компьютера, {0}МБ. Чтобы диктовать на компьютере, её придётся скачать снова."),
-        "SettingsKeyAsk": ("The key leaves the Windows Credential Manager. To recognise through OpenAI, you will enter it again.", "Ключ уйдёт из Диспетчера учётных данных Windows. Чтобы распознавать через OpenAI, его нужно будет ввести снова."),
+        "SettingsKeyAsk": ("The key leaves the macOS Keychain. To recognise through OpenAI, you will enter it again.", "Ключ уйдёт из связки ключей macOS. Чтобы распознавать через OpenAI, его нужно будет ввести снова."),
         "SectionCharacter": ("character · temperament", "характер · темперамент"),
         "SectionRemembers": ("what she remembers about you · {0} of {1}", "что она о тебе помнит · {0} из {1}"),
         "SectionCanDo": ("what she can do · skills · {0}", "что она умеет · навыки · {0}"),
@@ -1111,12 +1084,6 @@ public enum Strings {
     /// {0} environments don't send their limits yet.
     public static var accessMissingMany: String { Strings.get("AccessMissingMany") }
 
-    /// Check access
-    public static var accessCheck: String { Strings.get("AccessCheck") }
-
-    /// Set it up
-    public static var accessSetUp: String { Strings.get("AccessSetUp") }
-
     /// Aiko can't find its bridge program, so nothing changed.
     public static var accessNoBridge: String { Strings.get("AccessNoBridge") }
 
@@ -1143,9 +1110,6 @@ public enum Strings {
 
     /// Once a day Aiko asks slayumind.org for the latest version. The files come from GitHub, an...
     public static var checkUpdatesWhat: String { Strings.get("CheckUpdatesWhat") }
-
-    /// Check for updates
-    public static var checkNow: String { Strings.get("CheckNow") }
 
     /// Open download page
     public static var openDownloadPage: String { Strings.get("OpenDownloadPage") }
@@ -1174,17 +1138,11 @@ public enum Strings {
     /// Couldn't check. Try again in a few minutes.
     public static var updateFailed: String { Strings.get("UpdateFailed") }
 
-    /// Install {0}
-    public static var updateInstallNow: String { Strings.get("UpdateInstallNow") }
-
     /// Downloading {0}
     public static var updateDownloading: String { Strings.get("UpdateDownloading") }
 
     /// Aiko {0} is ready
     public static var updateReady: String { Strings.get("UpdateReady") }
-
-    /// Restart Aiko
-    public static var updateRestartNow: String { Strings.get("UpdateRestartNow") }
 
     /// This copy wasn't put here by the installer, so Aiko can't replace it. Use the download page.
     public static var updateNotInstalled: String { Strings.get("UpdateNotInstalled") }
@@ -1227,12 +1185,6 @@ public enum Strings {
 
     /// Finish
     public static var finish: String { Strings.get("Finish") }
-
-    /// Back
-    public static var stepBack: String { Strings.get("StepBack") }
-
-    /// Next
-    public static var stepNext: String { Strings.get("StepNext") }
 
     /// Claude Code sends its limits to a status line. Aiko adds one line to the settings file of...
     public static var wizardAccessExplain: String { Strings.get("WizardAccessExplain") }
@@ -1396,14 +1348,8 @@ public enum Strings {
     /// {key:open} opens PowerShell with the command {0}. Aiko notices when the install is over.
     public static var installHowButton: String { InputMap.fill(Strings.get("InstallHowButton")) }
 
-    /// The button opens Terminal with the command {0}. Aiko notices when the install is over.
-    public static var installHowButtonMac: String { Strings.get("InstallHowButtonMac") }
-
-    /// Didn't work? 
-    public static var installFailedLead: String { Strings.get("InstallFailedLead") }
-
-    /// the Claude Code install page
-    public static var installFailedLink: String { Strings.get("InstallFailedLink") }
+    /// {key:open} opens Terminal with the command {0}. Aiko notices when the install is over.
+    public static var installHowButtonMac: String { InputMap.fill(Strings.get("InstallHowButtonMac")) }
 
     /// Open PowerShell, paste the command and press Enter. Aiko notices when it's done.
     public static var installHow: String { Strings.get("InstallHow") }
@@ -1540,9 +1486,6 @@ public enum Strings {
     /// Commands: {0}. Open a new terminal to use them.
     public static var doneCommands: String { Strings.get("DoneCommands") }
 
-    /// Set up environments
-    public static var setUpEnvironments: String { Strings.get("SetUpEnvironments") }
-
     /// General
     public static var navGeneral: String { Strings.get("NavGeneral") }
 
@@ -1561,9 +1504,6 @@ public enum Strings {
     /// Email
     public static var emailLabel: String { Strings.get("EmailLabel") }
 
-    /// Sign in again
-    public static var signInAgain: String { Strings.get("SignInAgain") }
-
     /// Claude Code opened in a new window.
     public static var claudeOpened: String { Strings.get("ClaudeOpened") }
 
@@ -1578,9 +1518,6 @@ public enum Strings {
 
     /// The command stays the same, since your terminals and scripts know it.
     public static var cmdKept: String { Strings.get("CmdKept") }
-
-    /// Rename to {0}
-    public static var renameCommandTo: String { Strings.get("RenameCommandTo") }
 
     /// Enter a name.
     public static var nameEmpty: String { Strings.get("NameEmpty") }
@@ -1627,9 +1564,6 @@ public enum Strings {
     /// Cancel
     public static var cancel: String { Strings.get("Cancel") }
 
-    /// Remove
-    public static var removeConfirm: String { Strings.get("RemoveConfirm") }
-
     /// {0} removed.
     public static var environmentRemoved: String { Strings.get("EnvironmentRemoved") }
 
@@ -1641,9 +1575,6 @@ public enum Strings {
 
     /// Add a folder
     public static var addFolder: String { Strings.get("AddFolder") }
-
-    /// Remove binding
-    public static var removeBinding: String { Strings.get("RemoveBinding") }
 
     /// Bindings matter once you have two environments. Right now every folder runs in {0}.
     public static var foldersOneEnvironment: String { Strings.get("FoldersOneEnvironment") }
@@ -1801,9 +1732,6 @@ public enum Strings {
     /// The records are deleted after 90 days.
     public static var statsKeptFor: String { Strings.get("StatsKeptFor") }
 
-    /// Reset ID
-    public static var resetInstallId: String { Strings.get("ResetInstallId") }
-
     /// The ID of each day is made from a value kept on this computer. Resetting changes that val...
     public static var resetInstallIdWhat: String { Strings.get("ResetInstallIdWhat") }
 
@@ -1851,9 +1779,6 @@ public enum Strings {
 
     /// While the personality is on, your style {0} doesn't work. Turn it off and it comes back.
     public static var personaOwnStyle: String { Strings.get("PersonaOwnStyle") }
-
-    /// temperament
-    public static var sectionTemperament: String { Strings.get("SectionTemperament") }
 
     /// Quiet
     public static var temperamentQuiet: String { Strings.get("TemperamentQuiet") }
@@ -1918,12 +1843,6 @@ public enum Strings {
     /// The commit for this fix has no character:
     public static var sampleCommit: String { Strings.get("SampleCommit") }
 
-    /// memory · {0} of {1}
-    public static var sectionMemory: String { Strings.get("SectionMemory") }
-
-    /// Add a fact
-    public static var memoryAdd: String { Strings.get("MemoryAdd") }
-
     /// You
     public static var memoryCategoryYou: String { Strings.get("MemoryCategoryYou") }
 
@@ -1978,12 +1897,6 @@ public enum Strings {
     /// Your name, how to address you and your grammatical gender are pinned facts here. If they ...
     public static var memoryYouNote: String { Strings.get("MemoryYouNote") }
 
-    /// Open file
-    public static var memoryOpenFile: String { Strings.get("MemoryOpenFile") }
-
-    /// Erase memory
-    public static var memoryErase: String { Strings.get("MemoryErase") }
-
     /// Aiko will forget every fact in every environment, {0} in all. This is not reversible.
     public static var memoryEraseAsk: String { Strings.get("MemoryEraseAsk") }
 
@@ -2004,9 +1917,6 @@ public enum Strings {
 
     /// Aiko could not write the memory file. Nothing changed.
     public static var memoryWriteFailed: String { Strings.get("MemoryWriteFailed") }
-
-    /// skills · {0}
-    public static var sectionSkills: String { Strings.get("SectionSkills") }
 
     /// project management
     public static var skillDomainProjects: String { Strings.get("SkillDomainProjects") }
@@ -2311,9 +2221,6 @@ public enum Strings {
     /// Nothing found
     public static var shellFindNone: String { Strings.get("ShellFindNone") }
 
-    /// Yesterday, {0}
-    public static var terminalYesterday: String { Strings.get("TerminalYesterday") }
-
     /// Some agents are still working
     public static var terminalQuitTitle: String { Strings.get("TerminalQuitTitle") }
 
@@ -2488,15 +2395,6 @@ public enum Strings {
     /// The model did not download. Check the connection and try again.
     public static var voiceModelFailed: String { Strings.get("VoiceModelFailed") }
 
-    /// Stop
-    public static var voiceDownloadStop: String { Strings.get("VoiceDownloadStop") }
-
-    /// Download
-    public static var voiceDownloadGo: String { Strings.get("VoiceDownloadGo") }
-
-    /// Remove the model
-    public static var voiceModelRemove: String { Strings.get("VoiceModelRemove") }
-
     /// OpenAI with your own key
     public static var voiceCloudTitle: String { Strings.get("VoiceCloudTitle") }
 
@@ -2511,9 +2409,6 @@ public enum Strings {
 
     /// Key
     public static var voiceKeyLabel: String { Strings.get("VoiceKeyLabel") }
-
-    /// Remove key
-    public static var voiceKeyRemove: String { Strings.get("VoiceKeyRemove") }
 
     /// This does not look like an OpenAI key: it starts with sk-.
     public static var voiceKeyBad: String { Strings.get("VoiceKeyBad") }
@@ -2808,9 +2703,6 @@ public enum Strings {
 
     /// {0} more
     public static var officeSettingsMore: String { Strings.get("OfficeSettingsMore") }
-
-    /// Restore from copy
-    public static var officeSettingsRestore: String { Strings.get("OfficeSettingsRestore") }
 
     /// Saves a copy of the current file first
     public static var officeSettingsRestoreTip: String { Strings.get("OfficeSettingsRestoreTip") }
@@ -3169,7 +3061,7 @@ public enum Strings {
     /// The model leaves this computer, {0}MB. To dictate on the computer, it has to download again.
     public static var settingsModelAsk: String { Strings.get("SettingsModelAsk") }
 
-    /// The key leaves the Windows Credential Manager. To recognise through OpenAI, you will ente...
+    /// The key leaves the macOS Keychain. To recognise through OpenAI, you will enter it again.
     public static var settingsKeyAsk: String { Strings.get("SettingsKeyAsk") }
 
     /// character · temperament

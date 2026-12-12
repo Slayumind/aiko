@@ -115,14 +115,6 @@ final class ColumnDragModel: ObservableObject {
         return place.minY >= list.minY - 1 && place.maxY <= list.maxY + 1 ? place : nil
     }
 
-    /// For a picture of the checks: the row lifts off as if it were pressed in its middle and the
-    /// pointer moved by this much, and stays there. False when the row is not on screen.
-    func holdForCheck(_ id: Int, by: CGSize, lines: [[ColumnLine]]) -> Bool {
-        guard let middle = middle(of: id, lines: lines) else { return false }
-        dragged(id, from: middle, to: CGPoint(x: middle.x + by.width, y: middle.y + by.height), lines: lines)
-        return lifted != nil
-    }
-
     /// The middle of a row in the space of the columns.
     func middle(of id: Int, lines: [[ColumnLine]]) -> CGPoint? {
         for (column, inColumn) in lines.enumerated() {

@@ -33,14 +33,12 @@ struct PrivacyPageView: View {
 
             Control.sectionLabel(Strings.sectionConnection).padding(.top, 18).padding(.bottom, 8)
 
-            switchRow(Strings.checkUpdatesToggle, isOn: state.app.checkUpdates) {
-                var next = state.app
-                next.checkUpdates = $0
-                state.saveApp(next)
+            SwitchRow(title: Strings.checkUpdatesToggle, isOn: state.app.checkUpdates) { on in
+                state.change { $0.checkUpdates = on }
             }
             Control.rowHint(Strings.checkUpdatesWhat).padding(.top, 6).padding(.trailing, 56)
 
-            switchRow(Strings.sendStatsToggle, isOn: state.app.sendStats, set: onStats)
+            SwitchRow(title: Strings.sendStatsToggle, isOn: state.app.sendStats, set: onStats)
                 .padding(.top, 14)
             Control.rowHint(Strings.sendStatsWhat).padding(.top, 6).padding(.trailing, 56)
 
@@ -55,29 +53,20 @@ struct PrivacyPageView: View {
             Control.rowHint(Strings.neverSentWhat).padding(.trailing, 56)
             Control.rowHint(Strings.statsKeptFor).padding(.top, 8)
 
-            HStack(spacing: 8) {
-                FlatButton(title: Strings.resetInstallId, enabled: state.app.sendStats) {
+            PageLine {
+                Control.rowHint(Strings.resetInstallIdWhat)
+            } pairs: {
+                PagePair(SettingsKeys.resetId(sending: state.app.sendStats)) {
                     InstallId.forget()
-                    idWasReset = true
+                    withAnimation(Motion.curve(Motion.standard, Motion.screen)) { idWasReset = true }
                 }
-                FlatButton(title: Strings.openPrivacyDoc) { open(Self.privacyDoc) }
-                if idWasReset {
-                    Control.rowHint(Strings.resetInstallIdDone).padding(.leading, 2)
-                }
+                PagePair(SettingsKeys.openPrivacy) { open(Self.privacyDoc) }
             }
             .padding(.top, 22)
 
-            Control.rowHint(Strings.resetInstallIdWhat).padding(.top, 8).padding(.trailing, 56)
-        }
-    }
-
-    private func switchRow(
-        _ title: String, isOn: Bool, set: @escaping (Bool) -> Void
-    ) -> some View {
-        HStack(spacing: 12) {
-            Control.rowName(title)
-            Spacer(minLength: 12)
-            AikoSwitch(isOn: isOn, set: set)
+            if idWasReset {
+                Control.rowHint(Strings.resetInstallIdDone).padding(.top, 8).transition(.opacity)
+            }
         }
     }
 
@@ -85,10 +74,10 @@ struct PrivacyPageView: View {
     /// themselves should not be asked about it again.
     private func onStats(_ on: Bool) {
         idWasReset = false
-        var next = state.app
-        next.sendStats = on
-        next.privacyAsked = true
-        state.saveApp(next)
+        state.change {
+            $0.sendStats = on
+            $0.privacyAsked = true
+        }
     }
 
     private func open(_ address: String) {
@@ -128,6 +117,6 @@ struct PrivacyLedger: View {
         .overlay(
             Rectangle()
                 .strokeBorder(Theme.hairline, lineWidth: Theme.iconLine))
-        .opacity(muted ? 0.45 : 1)
+        .opacity(muted ? Theme.offOpacity : 1)
     }
 }

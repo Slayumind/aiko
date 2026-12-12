@@ -33,16 +33,3 @@ extension Motion {
             controlPoints: Float(bezier.x1), Float(bezier.y1), Float(bezier.x2), Float(bezier.y2))
     }
 }
-
-/// A borderless window is dragged by this part. AppKit moves the window, so there is no mouse maths.
-struct WindowDragArea: NSViewRepresentable {
-    func makeNSView(context: Context) -> NSView { DragView() }
-
-    func updateNSView(_ view: NSView, context: Context) {}
-
-    private final class DragView: NSView {
-        override func mouseDown(with event: NSEvent) {
-            window?.performDrag(with: event)
-        }
-    }
-}

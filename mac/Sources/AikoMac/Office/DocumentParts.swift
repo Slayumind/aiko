@@ -165,7 +165,9 @@ struct NewLineField: View {
 /// lit yet, for the moment of done.
 struct TickBar: View {
     let ticks: [Bool]
-    let deck: OfficeDeck?
+    var deck: OfficeDeck?
+    /// A colour in place of the one of a deck: a quota of the memory.
+    var tone: Color?
     var lit = Int.max
     var thickness = Theme.barThick
 
@@ -174,7 +176,7 @@ struct TickBar: View {
     }
 
     private var divisions: [FlatDivision] {
-        let colour = OfficeLook.deckColour(deck?.color)
+        let colour = tone ?? OfficeLook.deckColour(deck?.color)
         var shown = 0
         return ticks.map { done in
             defer { if done { shown += 1 } }

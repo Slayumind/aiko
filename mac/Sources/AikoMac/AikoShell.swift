@@ -23,7 +23,7 @@ final class AikoShell {
     private var updates: UpdateWatch?
 
     /// The terminal window with the sessions (D-425), made on the first click and kept while Aiko runs.
-    private lazy var terminal: TerminalHost = {
+    lazy var terminal: TerminalHost = {
         let host = TerminalHost(
             limitsOf: { [weak self] name in self?.numbers.snapshot(for: name) })
         host.onQuitAsked = { NSApp.terminate(nil) }
@@ -379,10 +379,6 @@ final class AikoShell {
 
     /// The picture the menu bar holds right now, so a self test can see it change.
     var iconPictureForCheck: Data? { icon.pictureForCheck }
-
-    func placeIslandForCheck(_ position: IslandPosition) {
-        island.place(numbers.cards(), at: position)
-    }
 
     private func describe(_ row: CardRow?) -> String {
         guard let row else { return "none" }

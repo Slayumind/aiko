@@ -3,7 +3,7 @@ import AppKit
 import SwiftUI
 
 /// The few controls the settings need, in the new look. The twin of Theme/Controls.xaml: a
-/// switch, a segmented choice, a button, a tick and a card you pick. Corners are square, every
+/// switch, a tick, a field and a card you pick; the buttons are pairs of keys (PageKeys.swift). Corners are square, every
 /// line is a hairline, and the one font is Geist Mono (D-435).
 ///
 /// They live in one file so the settings pages and the checklist page cannot drift apart, which
@@ -73,9 +73,8 @@ struct Chip: View {
         Text(text)
             .font(Theme.mono(Theme.textTiny))
             .foregroundStyle(Theme.ink)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 1)
-            .background(Theme.softFill)
+            .lineLimit(1)
+            .officeChipFace()
     }
 }
 
@@ -108,46 +107,6 @@ struct AikoSwitch: View {
     }
 }
 
-/// One choice out of a few. The chosen one is lighter, not tinted: three greys of the same
-/// lightness are what the site uses for hover, and a tinted "on" would blend into it.
-struct SegmentBar<Value: Hashable>: View {
-    let choices: [(value: Value, title: String)]
-    let picked: Value
-    let pick: (Value) -> Void
-
-    var body: some View {
-        HStack(spacing: 0) {
-            ForEach(choices, id: \.value) { choice in
-                Segment(title: choice.title, chosen: choice.value == picked) { pick(choice.value) }
-            }
-        }
-        .padding(3)
-        .hairlineFrame()
-        .fixedSize()
-    }
-
-    private struct Segment: View {
-        let title: String
-        let chosen: Bool
-        let pick: () -> Void
-
-        @State private var hovering = false
-
-        var body: some View {
-            Text(title)
-                .font(Theme.mono(Theme.textSmall))
-                .foregroundStyle(chosen || hovering ? Theme.ink : Theme.muted)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .lit(hovering && !chosen)
-                .background(chosen ? Theme.raised : .clear)
-                .contentShape(Rectangle())
-                .onHoverFading { hovering = $0 }
-                .onTapGesture(perform: pick)
-        }
-    }
-}
-
 /// A card you pick, with a small picture of a screen inside: the choice is seen and not read.
 struct PickCard<Content: View>: View {
     let chosen: Bool
@@ -169,140 +128,71 @@ struct PickCard<Content: View>: View {
     }
 }
 
-/// The buttons of the window. One shape for all of them, as Widgets.Flat on Windows: every
-/// button is outlined, the main action has the brighter line, a ghost one has none.
-struct FlatButton: View {
-    enum Look {
-        case plain
-
-        /// The one button that finishes what the person typed: the brighter line, medium words.
-        case primary
-        case ghost
-        case danger
-        case ghostDanger
-
-        /// The taller button of a page footer, 32 high.
-        case quiet
-    }
-
-    let title: String
-    var look = Look.plain
-
-    /// A plus before the words, for a button that makes something new (WithPlus on Windows).
-    var plus = false
-    var enabled = true
-    let press: () -> Void
-
-    @State private var hovering = false
-
-    var body: some View {
-        Button(action: { if enabled { press() } }) {
-            HStack(spacing: 6) {
-                if plus {
-                    PathMark(data: PathMark.plus, box: CGSize(width: 10, height: 10), lineWidth: Theme.iconLine, tone: words)
-                }
-                Text(title).font(Theme.mono(Theme.textSmall, weight: look == .primary ? .medium : .regular))
-            }
-                .foregroundStyle(words)
-                .padding(.horizontal, look == .quiet ? 12 : 10)
-                .frame(height: look == .quiet ? 32 : 28)
-                .lit(hovering)
-                .hairlineFrame(line)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .opacity(enabled ? 1 : 0.5)
-        .onHoverFading { hovering = $0 && enabled }
-    }
-
-    private var words: Color {
-        switch look {
-        case .danger, .ghostDanger: return Theme.destructive
-        case .ghost: return hovering ? Theme.ink : Theme.muted
-        default: return Theme.ink
-        }
-    }
-
-    private var line: Color {
-        switch look {
-        case .ghost, .ghostDanger: return .clear
-        case .danger: return Theme.destructive
-        case .primary: return Theme.muted
-        default: return Theme.hairline
-        }
-    }
-}
-
-/// Goes somewhere else in the same window. Underlined, so it does not read as a label.
-struct LinkButton: View {
-    let title: String
-    let press: () -> Void
-
-    @State private var hovering = false
-
-    var body: some View {
-        Button(action: press) {
-            Text(title)
-                .font(Theme.mono(Theme.textSmall))
-                .foregroundStyle(Theme.ink)
-                .underline(true, color: hovering ? Theme.ink : Theme.hairline)
-        }
-        .buttonStyle(.plain)
-        .onHoverFading { hovering = $0 }
-    }
-}
-
-/// The close cross in a window header, and the small cross that unbinds a folder: 28 by 28, a
-/// light layer on hover.
-struct MarkButton<Mark: View>: View {
-    let help: String
-    let press: () -> Void
-    @ViewBuilder let mark: () -> Mark
-
-    @State private var hovering = false
-
-    var body: some View {
-        Button(action: press) {
-            mark()
-                .frame(width: 28, height: 28)
-                .lit(hovering)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .onHoverFading { hovering = $0 }
-        .tip(help)
-    }
-}
-
-/// A tick box with its words beside it, which wrap. Square, filled with ink when it is on.
+/// A choice drawn as text (D-493): «[x]» in green when it is on, «[ ]» quiet when it is not, then the
+/// words, which wrap, and a quiet line under them that says what the choice does now. The twin of the
+/// Tick and Dot styles in Controls.xaml.
 struct Tick: View {
-    @Binding var isOn: Bool
+    let isOn: Bool
     let title: String
+    var under: String?
+    var underTone = Theme.quietText
+    var medium = false
+    let press: () -> Void
+
+    /// How far the words stand from the left: «[x]» and the room after it.
+    static let indent: CGFloat = 30
 
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-            ZStack {
-                Rectangle().strokeBorder(Theme.hairline, lineWidth: Theme.iconLine)
-                if isOn {
-                    Rectangle().fill(Theme.ink)
-                    Path { path in
-                        path.move(to: CGPoint(x: 4, y: 8))
-                        path.addLine(to: CGPoint(x: 7, y: 11))
-                        path.addLine(to: CGPoint(x: 12, y: 5))
-                    }
-                    .stroke(Theme.background, style: StrokeStyle(lineWidth: Theme.iconLine, lineCap: .round, lineJoin: .round))
+        HStack(alignment: .firstTextBaseline, spacing: 0) {
+            Text(isOn ? "[x]" : "[ ]")
+                .font(Theme.mono(Theme.textSmall))
+                .foregroundStyle(isOn ? Theme.positive : Theme.quietText)
+                .frame(width: Self.indent, alignment: .leading)
+            VStack(alignment: .leading, spacing: medium ? 4 : 2) {
+                Text(title)
+                    .font(Theme.mono(Theme.textSmall, weight: medium ? .medium : .regular))
+                    .foregroundStyle(Theme.ink)
+                if let under {
+                    Text(under)
+                        .font(Theme.mono(Theme.textSmall))
+                        .foregroundStyle(underTone)
                 }
             }
-            .frame(width: 16, height: 16)
-
-            Text(title)
-                .font(Theme.mono(Theme.textSmall))
-                .foregroundStyle(Theme.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .contentShape(Rectangle())
-        .onTapGesture { isOn.toggle() }
+        .onTapGesture(perform: press)
+    }
+}
+
+/// A quiet line of a question, under its words and ticks.
+struct QuietHint: View {
+    let text: String
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text)
+            .font(Theme.mono(Theme.textSmall))
+            .foregroundStyle(Lit(Theme.quietText))
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// A name and its switch on one line.
+struct SwitchRow: View {
+    let title: String
+    let isOn: Bool
+    let set: (Bool) -> Void
+
+    var body: some View {
+        HStack(spacing: 0) {
+            Control.rowName(title).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 12)
+            AikoSwitch(isOn: isOn, set: set)
+        }
     }
 }
 
@@ -433,27 +323,11 @@ struct RowsBox<Content: View>: View {
 }
 
 extension View {
-    /// Puts the view in the box of a step that cannot be undone, or of a warning.
-    func zoneBox(_ kind: ZoneBox<Self>.Kind) -> some View {
-        ZoneBox(kind: kind) { self }
-    }
-}
-
-/// The box around a step that cannot be undone, and around a warning (DangerBox and CautionBox).
-struct ZoneBox<Content: View>: View {
-    enum Kind {
-        case danger
-        case caution
-    }
-
-    let kind: Kind
-    @ViewBuilder let content: () -> Content
-
-    var body: some View {
-        content()
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(kind == .danger ? Theme.dangerZone : Theme.cautionZone)
-            .hairlineFrame(kind == .danger ? Theme.dangerZoneLine : Theme.cautionZoneLine)
+    /// The box of a warning (CautionBox).
+    func cautionBox() -> some View {
+        frame(maxWidth: .infinity, alignment: .leading)
+            .background(Theme.cautionZone)
+            .hairlineFrame(Theme.cautionZoneLine)
     }
 }
 

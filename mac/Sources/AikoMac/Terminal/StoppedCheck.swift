@@ -24,7 +24,7 @@ enum StoppedCheck {
                 finish(host)
                 return
             }
-            let ready = await until(30) { host.screenForCheck.contains("shift+tab") }
+            let ready = await until(30) { ClaudeScreen.ready(host.screenForCheck) }
             check("Claude Code is ready", ready)
             host.openTerminal()?.send(txt: "\u{03}")
             try? await Task.sleep(for: .milliseconds(400))
@@ -36,7 +36,7 @@ enum StoppedCheck {
             await stress(host)
 
             host.state.mainActions.first?.run()
-            let back = await until(30) { !host.stopped && host.screenForCheck.contains("shift+tab") }
+            let back = await until(30) { !host.stopped && ClaudeScreen.ready(host.screenForCheck) }
             check("Continue starts Claude Code again in the same session", back && host.live(id)?.activity != .exited)
 
             host.openTerminal()?.send(txt: "\u{03}")

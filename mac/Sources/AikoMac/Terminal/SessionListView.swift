@@ -263,26 +263,6 @@ private struct SessionRowView: View {
     }
 }
 
-/// When a session was used last, in the words of the search.
-enum SessionListWords {
-    static func usedWords(_ lastUsed: Int64, _ now: Date) -> String {
-        guard lastUsed > 0 else { return "" }
-        let used = Date(timeIntervalSince1970: TimeInterval(lastUsed))
-        let offset = TimeZone.current.secondsFromGMT(for: now) / 60
-        let locale = Locale(identifier: Strings.language == .russian ? "ru_RU" : "en_US")
-        let time = used.formatted(Date.FormatStyle(date: .omitted, time: .shortened).locale(locale))
-        switch SessionRows.dayOf(lastUsed, Int64(now.timeIntervalSince1970), offsetMinutes: offset) {
-        case .today:
-            return time
-        case .yesterday:
-            return Strings.format(Strings.terminalYesterday, time)
-        case .earlier:
-            let format = Date.FormatStyle().day().month(.wide).locale(locale)
-            return used.formatted(format)
-        }
-    }
-}
-
 /// The tilt of a dragged copy, the distance that starts a drag and the pale place it left, as in
 /// Motion.cs: the same for the rows of sessions and the cards of the Office.
 enum RowDragLook {

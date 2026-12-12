@@ -114,6 +114,8 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     /// The settings while they are open, and their panel over the list and the terminal (D-374).
     var settings: SettingsState?
     var settingsCover: NSView?
+    /// Follows the field that has the keyboard while the settings are open.
+    var fieldWatch: NSKeyValueObservation?
 
     /// The Office while it is open, its scene over the main zone, the watch of the back button of a
     /// mouse (D-468), and the place it was left at.
@@ -482,6 +484,9 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
 
         let view = AikoTerminalView(frame: stage.bounds)
         view.processDelegate = self
+        if session.kind == .claude, Store.environments().environments.first(where: { $0.name == session.environment })?.persona == true {
+            view.tint = Self.voiceTint()
+        }
         wire(view, session.id)
         if let shell {
             wireShell(view, session, shell)
@@ -502,6 +507,12 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
             environment: session.environment, shell: session.kind == .shell,
             resumed: plan.arguments.contains("--resume"))
         return view
+    }
+
+    private static func voiceTint() -> VoiceTint? {
+        guard let voice = NSColor(Theme.voiceInk).usingColorSpace(.sRGB) else { return nil }
+        func byte(_ part: CGFloat) -> UInt8 { UInt8((min(max(part, 0), 1) * 255).rounded()) }
+        return VoiceTint(red: byte(voice.redComponent), green: byte(voice.greenComponent), blue: byte(voice.blueComponent))
     }
 
     /// The size of the terminal is the size of the screen the blocks are cut from.

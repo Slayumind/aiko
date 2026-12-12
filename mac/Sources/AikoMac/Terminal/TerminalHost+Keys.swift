@@ -21,7 +21,7 @@ extension TerminalHost {
 
     /// The questions first, then the page in place of a terminal, the Office, and the window.
     func keyDown(_ event: NSEvent) -> Bool {
-        guardKey(event) || closingKey(event) || mainKey(event) || officeKey(event) || workKey(event) || renameKey(event) || keyPressed(event)
+        guardKey(event) || closingKey(event) || settingsKey(event) || mainKey(event) || officeKey(event) || workKey(event) || renameKey(event) || keyPressed(event)
     }
 
     /// A key while a page stands in place of a terminal, or its program ended: its pair runs (D-609).
@@ -36,7 +36,7 @@ extension TerminalHost {
             state.closeHold.release()
             return true
         }
-        if officeKeyUp(event) || workKeyUp(event) { return true }
+        if settings?.keys.keyUp(event) == true || officeKeyUp(event) || workKeyUp(event) { return true }
         return office == nil && settings == nil && KeyActions.release(event, in: state.mainActions)
     }
 

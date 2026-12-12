@@ -103,7 +103,10 @@ extension TerminalHost {
 
     /// The pairs of the keys line for what the list is busy with now.
     func showKeys() {
-        guard settings == nil else { return }
+        if settings != nil {
+            state.keys = settingsKeys
+            return
+        }
         if let office {
             office.showKeys()
             return
