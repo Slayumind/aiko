@@ -17,8 +17,10 @@ the Mac gets them in a later version.
 - **Two branches in one window.** The left column switches between Agents and Office, Ctrl+1 and
   Ctrl+2. Agents lists your conversations by environment, each with one sign: `*` works, `?` asks
   you, `~` is free, `/` stopped, `-` sleeps. The face on the Agents chip shows the most important
-  of them. The chip of an environment shows its limit from 50% and turns violet in steps at 75%
-  and 90%.
+  of them. The chip of an environment shows its limit from 50%.
+- **A limit that speaks up.** From 75% of a limit the names and the frame turn yellow, from 90%
+  orange, at 100% red, as in Claude Code, and now and then a name glitches. With the personality on,
+  Aiko says once at 75% and once at 90% how much is left, about the work at hand.
 - **The Office.** The decks of both environments are in one column. A deck is a product with
   releases or an area with goals. A card moves along one row: Today, Tomorrow, This week, Later,
   Done. A release moves along the months: this month, next month, later. A card or a release
@@ -26,8 +28,8 @@ the Mac gets them in a later version.
 - **The Plan and the Dashboard.** The Plan shows the cards of the week by day; Tab switches it to
   releases and goals by month. The Dashboard shows what you did this week or in 90 days, and one line
   over it says what is planned, how much room today has, the limits and who waits for your answer.
-  Press V, and it shows where the limit went in 7 or 30 days: by environment, deck, skill and subagent. Point at a
-  deck in the column, and its cards stay bright.
+  Press V, and it shows where the limit went in 7 or 30 days: by environment, deck, skill and
+  subagent. Point at a deck in the column, and its cards stay bright.
 - **Agents work in the same Office.** In every environment the agent gets the Office tools and a
   skill on how to write goals, criteria and cards. It adds and edits cards, ticks what it checked
   and writes one line about what changed for you. A change to a release, the archive and deleting
