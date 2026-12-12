@@ -21,6 +21,8 @@ the Mac gets them in a later version.
 - **A limit that speaks up.** From 75% of a limit the names and the frame turn yellow, from 90%
   orange, at 100% red, as in Claude Code, and now and then a name glitches. With the personality on,
   Aiko says once at 75% and once at 90% how much is left, about the work at hand.
+- **A new icon.** A white ring on a dark plate, which reads on a dark and on a light taskbar. The
+  button of the window stands on the same plate, and Aiko's face takes the whole place of the rings.
 - **The Office.** The decks of both environments are in one column. A deck is a product with
   releases or an area with goals. A card moves along one row: Today, Tomorrow, This week, Later,
   Done. A release moves along the months: this month, next month, later. A card or a release
