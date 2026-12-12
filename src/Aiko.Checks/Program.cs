@@ -416,10 +416,10 @@ static class Program
             return;
         }
 
-        // What is left under a terminal when it hides (D-568): --try-ground <report>
+        // What is left under a terminal when it hides (D-568): --try-ground <report> [picture.png]
         if (args is ["--try-ground", var groundReport, ..])
         {
-            Environment.Exit(TerminalGroundCheck.Run(groundReport));
+            Environment.Exit(TerminalGroundCheck.Run(groundReport, args.Length > 2 ? args[2] : null));
             return;
         }
 

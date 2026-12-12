@@ -65,7 +65,7 @@ sealed partial class OfficeDeckView
     {
         _shownReleases.Clear();
         _rowGrid = BoardColumns([.. _months.Select((column, at) => (FrameworkElement)MonthRows(column, at))]);
-        _rowGrid.Margin = new Thickness(Edge, 10, Edge - FlatScroll, 16);
+        _rowGrid.Margin = new Thickness(Edge, 10, Edge - OfficeParts.BarRoom, 16);
         _rowGrid.HorizontalAlignment = HorizontalAlignment.Left;
         FitColumns();
         return _rowGrid;

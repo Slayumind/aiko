@@ -1,6 +1,7 @@
 using System.Runtime.Versioning;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -86,6 +87,10 @@ sealed class TerminalSurface : Grid
         KeyboardNavigation.SetTabNavigation(this, KeyboardNavigationMode.None);
         KeyboardNavigation.SetDirectionalNavigation(this, KeyboardNavigationMode.None);
         KeyboardNavigation.SetControlTabNavigation(this, KeyboardNavigationMode.None);
+        // Under the zoom, layout rounds to other pixels than the frame draws its lines on. The bar at
+        // the lines keeps its exact place, and its drawing snaps to the same pixels as they do.
+        UseLayoutRounding = false;
+        _control.SnapsToDevicePixels = true;
         Children.Add(_control);
         if (blocks)
         {
@@ -103,9 +108,11 @@ sealed class TerminalSurface : Grid
 
             // Hidden, not collapsed: the control keeps its size, so the pseudo console keeps its rows.
             _control.Visibility = Visibility.Hidden;
+            _blocks.UseLayoutRounding = true;
             Children.Add(_blocks);
             _find = new ShellFindBar(_blocks);
             _find.Closed += () => FindClosed?.Invoke();
+            _find.UseLayoutRounding = true;
             Children.Add(_find);
         }
 
@@ -216,6 +223,49 @@ sealed class TerminalSurface : Grid
         _control.SetTheme(Theme, Font, _points, TerminalColors.Ground);
         _blocks?.UseFont(points, scale);
         Dispatcher.BeginInvoke(SyncSize, DispatcherPriority.Background);
+    }
+
+    /// The scroll bar of the control stands at the lines of the frame, above, at the right and below;
+    /// the text keeps its padding, so the rows and columns stay the same. The control has no place
+    /// for this, so its bar goes out of it by the room the frame leaves.
+    protected override Size ArrangeOverride(Size arrangeSize)
+    {
+        _bar ??= Descendants(_control).OfType<ScrollBar>().FirstOrDefault();
+        if (_bar is not null)
+        {
+            var margin = BarMargin(FrameOf(this));
+            if (_bar.Margin != margin)
+            {
+                _bar.Margin = margin;
+            }
+        }
+
+        return base.ArrangeOverride(arrangeSize);
+    }
+
+    private ScrollBar? _bar;
+
+    private Thickness BarMargin(TitledFrame? frame)
+    {
+        if (frame is null)
+        {
+            return default;
+        }
+
+        var scale = WindowZoom.Scale(Zoom);
+        var room = frame.RoomToLine();
+        return new Thickness(room.Right * scale, -(room.Top * scale) - _control.Margin.Top, -room.Right * scale, -room.Bottom * scale);
+    }
+
+    private static TitledFrame? FrameOf(DependencyObject element)
+    {
+        var at = VisualTreeHelper.GetParent(element);
+        while (at is not null and not TitledFrame)
+        {
+            at = VisualTreeHelper.GetParent(at);
+        }
+
+        return at as TitledFrame;
     }
 
     /// What the mouse selected in the terminal, ready for the clipboard, or null. The rows Claude

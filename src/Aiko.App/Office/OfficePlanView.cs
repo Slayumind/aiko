@@ -315,7 +315,7 @@ sealed class OfficePlanView : OfficeView
     {
         var columns = Shown(board).Select(column => (FrameworkElement)ColumnRows(board, column)).ToList();
         var grid = ThreeColumns(columns);
-        grid.Margin = new Thickness(Edge, 10, Edge - FlatScroll, 16);
+        grid.Margin = new Thickness(Edge, 10, Edge - OfficeParts.BarRoom, 16);
         grid.HorizontalAlignment = HorizontalAlignment.Left;
         _rowGrid = grid;
         FitColumns();
@@ -332,15 +332,11 @@ sealed class OfficePlanView : OfficeView
         }
 
         var least = _rowGrid.MinWidth;
-        var room = _scroll.ViewportWidth > 0 ? _scroll.ViewportWidth - Edge - (Edge - FlatScroll) : least;
+        var room = _scroll.ViewportWidth > 0 ? _scroll.ViewportWidth - Edge - (Edge - OfficeParts.BarRoom) : least;
         var width = Math.Max(least, room);
         _rowGrid.Width = width;
         _headGrid.Width = width;
     }
-
-    /// The thin scroll bar with its room on both sides: it stands in the right edge of the stage,
-    /// so the columns keep the widths of their heads.
-    private const double FlatScroll = 12;
 
     private StackPanel ColumnRows(PlanBoard board, PlanColumn column)
     {

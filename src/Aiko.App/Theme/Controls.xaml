@@ -398,7 +398,8 @@
     </Setter>
   </Style>
 
-  <!-- A thin scroll bar that only shows when there is something to scroll. -->
+  <!-- A thin scroll bar that only shows when there is something to scroll. It stands at the very edge
+       of its zone, from the top to the bottom, and keeps room only on the side of the content. -->
   <Style x:Key="ThinScrollBar" TargetType="ScrollBar">
     <Setter Property="Width" Value="6" />
     <Setter Property="MinWidth" Value="6" />
@@ -436,7 +437,7 @@
             <ScrollContentPresenter CanContentScroll="{TemplateBinding CanContentScroll}"
                                     Margin="{TemplateBinding Padding}" />
             <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Column="1" Style="{StaticResource ThinScrollBar}"
-                       Margin="3,8,3,8"
+                       Margin="3,0,0,0"
                        Value="{TemplateBinding VerticalOffset}" Maximum="{TemplateBinding ScrollableHeight}"
                        ViewportSize="{TemplateBinding ViewportHeight}"
                        Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" />
@@ -492,12 +493,12 @@
             <ScrollContentPresenter CanContentScroll="{TemplateBinding CanContentScroll}"
                                     Margin="{TemplateBinding Padding}" />
             <ScrollBar x:Name="PART_HorizontalScrollBar" Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource ThinSidewaysBar}"
-                       Margin="8,3,9,3"
+                       Margin="0,3,6,0"
                        Value="{TemplateBinding HorizontalOffset}" Maximum="{TemplateBinding ScrollableWidth}"
                        ViewportSize="{TemplateBinding ViewportWidth}"
                        Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}" />
             <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Column="1" Grid.RowSpan="2" Style="{StaticResource ThinScrollBar}"
-                       Margin="3,8,3,3"
+                       Margin="3,0,0,0"
                        Value="{TemplateBinding VerticalOffset}" Maximum="{TemplateBinding ScrollableHeight}"
                        ViewportSize="{TemplateBinding ViewportHeight}"
                        Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" />
@@ -520,7 +521,7 @@
             <ScrollContentPresenter CanContentScroll="{TemplateBinding CanContentScroll}"
                                     Margin="{TemplateBinding Padding}" />
             <ScrollBar x:Name="PART_VerticalScrollBar" HorizontalAlignment="Right" Style="{StaticResource ThinScrollBar}"
-                       Margin="3,8,3,8"
+                       Margin="3,0,0,0"
                        Value="{TemplateBinding VerticalOffset}" Maximum="{TemplateBinding ScrollableHeight}"
                        ViewportSize="{TemplateBinding ViewportHeight}"
                        Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" />
