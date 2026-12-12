@@ -77,7 +77,9 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
     /// so a group does not jump when its first session is closed. The pinned folder, the Office of
     /// the environment (D-496), stands first and is there even with no session in it. The bound
     /// folders of the environment stay with no session too, after the others, so a new session
-    /// has a folder to start in (D-557). A session started in the pinned or a bound folder under
+    /// has a folder to start in (D-557); one with no session of its own and a group of a folder
+    /// inside it leaves the list: that group is the place, and the empty name said nothing.
+    /// A session started in the pinned or a bound folder under
     /// another spelling of the path (case, a slash at the end) is in that group.
     public IReadOnlyList<SessionGroup> Groups(string environment, string? pinned = null, IReadOnlyList<string>? bound = null)
     {
@@ -109,12 +111,15 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
         }
 
         var open = Open(environment);
-        return [.. folders
+        var groups = folders
             .Select(folder => new SessionGroup(
                 folder,
                 SessionName.FolderName(folder),
                 [.. open.Where(session => GroupOf(session.Folder) == folder)]))
-            .Where(group => group.Sessions.Count > 0 || kept.Contains(group.Folder))];
+            .ToList();
+        return [.. groups.Where(group => group.Sessions.Count > 0
+            || group.Folder == pinned
+            || kept.Contains(group.Folder) && !groups.Any(inner => inner.Sessions.Count > 0 && FolderPaths.Below(group.Folder, inner.Folder)))];
     }
 
     /// The session the window opens on: the last one, or the first of the environment.

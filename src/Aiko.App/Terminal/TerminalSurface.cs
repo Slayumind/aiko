@@ -189,6 +189,9 @@ sealed class TerminalSurface : Grid
         return true;
     }
 
+    /// The height, in pixels of the screen, the control counts its rows for.
+    internal double CountedHeightForCheck => _control.ActualHeight * VisualTreeHelper.GetDpi(_control).DpiScaleY;
+
     internal bool TerminalVisibleForCheck => _control.Visibility == Visibility.Visible;
 
     public bool IsRunning => _console.IsRunning;
