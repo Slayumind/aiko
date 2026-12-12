@@ -66,6 +66,7 @@ sealed class OfficeNewDeckPanel : FloatingPanel
 
         Field(_name);
         _name.Padding = new Thickness(10, 6, 10, 6);
+        _name.IsKeyboardFocusedChanged += (_, _) => DrawFolder();
         _name.TextChanged += (_, _) => _problem.Visibility = Visibility.Collapsed;
         _problem.TextWrapping = TextWrapping.Wrap;
         _problem.Visibility = Visibility.Collapsed;
@@ -234,13 +235,14 @@ sealed class OfficeNewDeckPanel : FloatingPanel
     {
         _folderPart.Children.Clear();
         var row = new DockPanel { LastChildFill = true };
-        // «N choose · Del remove», as the folders of an environment (D-558); the keys work while the
-        // name is not being typed.
+        // «N choose · Del remove», as the folders of an environment (D-558). While the name is typed N
+        // and Del belong to it, so only the verbs stand here, for a click.
+        string KeyOf(InputAction action) => _name.IsKeyboardFocused ? "" : InputMap.Key(action);
         var pairs = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-        pairs.Children.Add(KeysLine.Pair(new KeyAction(new KeyPair(InputMap.Key(InputAction.New), Strings.OfficeNewDeckFolderPick), PickFolder)));
+        pairs.Children.Add(KeysLine.Pair(new KeyAction(new KeyPair(KeyOf(InputAction.New), Strings.OfficeNewDeckFolderPick), PickFolder)));
         if (_folder is not null)
         {
-            var clear = KeysLine.Pair(new KeyAction(new KeyPair(InputMap.Key(InputAction.Delete), Strings.OfficeNewDeckFolderClear), ClearFolder));
+            var clear = KeysLine.Pair(new KeyAction(new KeyPair(KeyOf(InputAction.Delete), Strings.OfficeNewDeckFolderClear), ClearFolder));
             clear.Margin = new Thickness(KeysLine.PairGap, 0, 0, 0);
             pairs.Children.Add(clear);
         }

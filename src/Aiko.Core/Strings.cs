@@ -801,6 +801,7 @@ public static class Strings
             ["DeckEmptyDone"] = ("No closed cards yet. A card comes here with {key:done} once its checklist is closed.", "Закрытых карточек пока нет. Карточка приходит сюда по {key:done}, когда чек-лист закрыт."),
             ["PlanEmptyToday"] = ("Nothing for today. Drag a card from Tomorrow or This week, or open a deck: its queue is in Later.", "На сегодня ничего. Перетащи карточку из «Завтра» или «На неделе» или открой колоду: там очередь «Позже»."),
             ["PlanNoDecks"] = ("Cards come from decks. Make your first deck in the column on the left.", "Карточки берутся из колод. Заведи первую колоду в колонке слева."),
+            ["PlanNoCards"] = ("No cards yet. Click a deck on the left and press {key:new} to make the first one.", "Карточек пока нет. Щёлкни по колоде слева и нажми {key:new}, чтобы завести первую."),
             ["DeckColumnEmpty"] = ("No decks yet. A deck is a project or an area of life with its own folder.", "Колод пока нет. Колода — проект или область жизни со своей папкой."),
             ["DashEmptyWeekBoard"] = ("Here you'll see what you and your agents closed this week: a division per card, in the colour of its deck. Close your first card and it lands in today's column.", "Здесь будет то, что вы с агентами закрыли за неделю: деление на карточку, цветом её колоды. Закрой первую карточку — она встанет в сегодняшний столбец."),
             ["DashEmptyQuarterBoard"] = ("Here you'll see the releases you ship, month by month, in the colour of their deck. Ship your first release and it lands in this month's column.", "Здесь будут выпущенные релизы по месяцам, цветом их колоды. Выпусти первый релиз — он встанет в столбец этого месяца."),
@@ -3387,6 +3388,9 @@ public static class Strings
 
     /// Cards come from decks. Make your first deck in the column on the left.
     public static string PlanNoDecks => Get("PlanNoDecks");
+
+    /// No cards yet. Click a deck on the left and press {key:new} to make the first one.
+    public static string PlanNoCards => Series.InputMap.Fill(Get("PlanNoCards"));
 
     /// No decks yet. A deck is a project or an area of life with its own folder.
     public static string DeckColumnEmpty => Get("DeckColumnEmpty");

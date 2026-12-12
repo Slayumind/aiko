@@ -145,11 +145,14 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
     /// Why a column of the Plan is empty and what to do (AIKO-623, D-588). An empty week right after
     /// a new week says that its unfinished cards went first into Later.
     /// With no deck anywhere the first column says where cards come from, and the others are
-    /// quiet (D-602).
-    public static string EmptyWords(PlanScale scale, int column, int carried, bool noDecks = false) => (scale, column) switch
+    /// quiet (D-602). With decks and no card yet there is nothing to drag: the first column says how
+    /// to make the first card.
+    public static string EmptyWords(PlanScale scale, int column, int carried, bool noDecks = false, bool noCards = false) => (scale, column) switch
     {
         (_, 0) when noDecks => Strings.PlanNoDecks,
         _ when noDecks => "",
+        (PlanScale.Day, 0) when noCards => InputMap.Fill(Strings.PlanNoCards),
+        (PlanScale.Day, _) when noCards => "",
         (PlanScale.Day, 0) => Strings.PlanEmptyToday,
         (PlanScale.Day, 1) => Strings.OfficeEmptyTomorrow,
         (PlanScale.Day, _) => carried > 0 ? string.Format(CultureInfo.CurrentCulture, Strings.PlanWeekCarried, carried) : Strings.PlanEmptyWeek,

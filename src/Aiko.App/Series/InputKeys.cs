@@ -23,6 +23,8 @@ static class InputKeys
     {
         if (System.Windows.Window.GetWindow(field) is { } window)
         {
+            // The window remembers its last field and would hand the keyboard straight back to it.
+            FocusManager.SetFocusedElement(window, null);
             Keyboard.Focus(window);
         }
     }

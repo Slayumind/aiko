@@ -412,6 +412,9 @@ sealed class OfficeScene : Border, IDocumentHost
     /// keys line say how to make the first one.
     public bool NoDecks => Aiko.Core.Office.OfficeDecks.NoneIn(Stores.Select(store => store.Office));
 
+    /// Whether no environment has a card: the Plan says how to make the first one.
+    public bool NoCards => Stores.All(store => store.Office.Cards.Count == 0);
+
     /// «N новая колода»: the first deck, in the first environment, the others to choose from.
     private KeyAction NewDeckKey => new(Aiko.Core.Office.OfficeDecks.NewDeckPair, () => NewDeck(Stores[0]));
 

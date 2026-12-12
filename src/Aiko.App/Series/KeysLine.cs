@@ -91,7 +91,8 @@ sealed class KeysLine : DockPanel
         return [.. actions.Where(action => seen.Add(action.Pair.Key))];
     }
 
-    /// One pair as a button with no frame: the key and the verb, in the tones of the pair.
+    /// One pair as a button with no frame: the key and the verb, in the tones of the pair. With no key
+    /// it is the verb alone: a click runs it, while a field beside it takes the letters.
     public static FrameworkElement Pair(KeyAction action)
     {
         var (keyTone, verbTone, hoverTone) = Tones(action.Pair.Tone);
@@ -101,7 +102,7 @@ sealed class KeysLine : DockPanel
         keyText.Foreground = key;
         var verbText = Widgets.Text(action.Pair.Verb, "TextSmall", verbTone, FontWeights.Normal);
         verbText.Foreground = verb;
-        verbText.Margin = new Thickness(KeyGap, 0, 0, 0);
+        verbText.Margin = new Thickness(action.Pair.Key.Length == 0 ? 0 : KeyGap, 0, 0, 0);
         verbText.Opacity = action.Pair.Tone == KeyTone.Closed ? ClosedOpacity : 1;
         var row = new StackPanel { Orientation = Orientation.Horizontal, Children = { keyText, verbText } };
 
