@@ -7,21 +7,20 @@ import SwiftUI
 /// roadmap and archive cannot drift apart.
 @MainActor
 enum OfficeLook {
-    /// The colour of one of the thirteen deck colours (D-476). An unknown name is muted: a deck
-    /// never takes a status colour.
+    /// The colour of one of the thirteen deck colours (D-476, D-619). An unknown name is muted: of
+    /// the colours of the statuses a deck takes only the green.
     static func deckColour(_ name: String?) -> Color {
         switch name?.lowercased() {
         case "coral": return Theme.deckCoral
         case "olive": return Theme.deckOlive
         case "lime": return Theme.deckLime
+        case "green": return Theme.deckGreen
         case "teal": return Theme.deckTeal
         case "cyan": return Theme.deckCyan
         case "sky": return Theme.deckSky
-        case "steel": return Theme.deckSteel
         case "indigo": return Theme.deckIndigo
         case "violet": return Theme.deckViolet
         case "orchid": return Theme.deckOrchid
-        case "lavender": return Theme.deckLavender
         case "rose": return Theme.deckRose
         case "foreground": return Theme.ink
         default: return Theme.muted

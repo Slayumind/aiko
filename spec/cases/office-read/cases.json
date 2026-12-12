@@ -24,6 +24,28 @@
       "goal": ""
     },
     {
+      "name": "a colour that left the set reads as its neighbour: steel (D-619)",
+      "json": "{\"decks\":[{\"code\":\"AIKO\",\"name\":\"Aiko\",\"icon\":null,\"color\":\"steel\",\"description\":null}],\"cards\":[{\"number\":1,\"title\":\"T\",\"created\":\"2026-11-23T10:00:00+01:00\",\"description\":null,\"comments\":[{\"at\":\"2026-11-23T10:00:00+01:00\",\"author\":null,\"body\":\"b\"}]}],\"releases\":[{\"number\":1,\"deck\":\"AIKO\",\"name\":\"R\",\"goal\":null}]}",
+      "dailyNorm": 5,
+      "icon": "modules",
+      "color": "sky",
+      "deckDescription": "",
+      "cardDescription": "",
+      "author": "owner",
+      "goal": ""
+    },
+    {
+      "name": "a colour that left the set reads as its neighbour: lavender (D-619)",
+      "json": "{\"decks\":[{\"code\":\"AIKO\",\"name\":\"Aiko\",\"icon\":null,\"color\":\"lavender\",\"description\":null}],\"cards\":[{\"number\":1,\"title\":\"T\",\"created\":\"2026-11-23T10:00:00+01:00\",\"description\":null,\"comments\":[{\"at\":\"2026-11-23T10:00:00+01:00\",\"author\":null,\"body\":\"b\"}]}],\"releases\":[{\"number\":1,\"deck\":\"AIKO\",\"name\":\"R\",\"goal\":null}]}",
+      "dailyNorm": 5,
+      "icon": "modules",
+      "color": "orchid",
+      "deckDescription": "",
+      "cardDescription": "",
+      "author": "owner",
+      "goal": ""
+    },
+    {
       "name": "keys of a removed feature are skipped: the judge of a card (D-605)",
       "json": "{\"decks\":[{\"code\":\"AIKO\",\"name\":\"Aiko\",\"icon\":null,\"color\":null,\"description\":null}],\"cards\":[{\"number\":1,\"title\":\"T\",\"created\":\"2026-11-23T10:00:00+01:00\",\"description\":null,\"judging\":{\"who\":\"s\",\"asked\":\"2026-12-09T10:00:00+01:00\"},\"verdicts\":[{\"item\":\"x\",\"proven\":false,\"why\":\"y\"}],\"judgeRounds\":3,\"comments\":[{\"at\":\"2026-11-23T10:00:00+01:00\",\"author\":null,\"body\":\"b\"}]}],\"releases\":[{\"number\":1,\"deck\":\"AIKO\",\"name\":\"R\",\"goal\":null}]}",
       "dailyNorm": 5,

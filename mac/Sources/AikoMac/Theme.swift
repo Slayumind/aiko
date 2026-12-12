@@ -117,19 +117,19 @@ enum Theme {
     /// The faint line between the rows of a table, such as the register of decks.
     static let rowLine = colour(Swatch.rowLine)
 
-    /// The deck colours of the Office (D-476): the deck colours of the site without the three status
-    /// colours, and three new ones. The last two deck colours, muted and foreground, are the tokens
-    /// muted and ink. They only tell decks apart; a status never takes one of them.
+    /// The deck colours of the Office (D-476, D-619), tuned to the colours of the statuses. The last
+    /// two, muted and foreground, are the tokens muted and ink. They only tell decks apart; green is
+    /// the green of the statuses, and their orange and red are never a deck colour.
     static let deckCoral = colour(Swatch.deckCoral)
     static let deckOlive = colour(Swatch.deckOlive)
     static let deckLime = colour(Swatch.deckLime)
+    static let deckGreen = colour(Swatch.deckGreen)
     static let deckTeal = colour(Swatch.deckTeal)
     static let deckCyan = colour(Swatch.deckCyan)
     static let deckSky = colour(Swatch.deckSky)
-    static let deckSteel = colour(Swatch.deckSteel)
     static let deckIndigo = colour(Swatch.deckIndigo)
+    static let deckViolet = colour(Swatch.deckViolet)
     static let deckOrchid = colour(Swatch.deckOrchid)
-    static let deckLavender = colour(Swatch.deckLavender)
     static let deckRose = colour(Swatch.deckRose)
 
     /// The colour of a limit in the window. The ring of the menu bar icon keeps its own colours.

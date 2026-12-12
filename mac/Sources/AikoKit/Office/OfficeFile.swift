@@ -253,7 +253,7 @@ enum OfficeJson {
         let fields = try Fields(node)
         var deck = OfficeDeck(code: try fields.required("code", Value.string), name: try fields.required("name", Value.string))
         deck.icon = try fields.nullable("icon", Value.string) ?? deck.icon
-        deck.color = try fields.nullable("color", Value.string) ?? deck.color
+        deck.color = OfficeDecks.storedColor(try fields.nullable("color", Value.string) ?? deck.color)
         deck.kind = try fields.optional("kind", Value.enumCase) ?? deck.kind
         deck.description = try fields.nullable("description", Value.string) ?? deck.description
         deck.folders = try fields.list("folders", Value.string)
