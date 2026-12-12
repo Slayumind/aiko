@@ -38,6 +38,8 @@ answer.
   changes after you see the numbers, say so in the text.
 - **Start from the official metric or dashboard.** If your number differs, explain why before the
   number goes into any text.
+- **Write what was measured, not what you concluded.** "403 on reading the settings" is a
+  measurement; "the rule is not set" is a conclusion from it, and it may be wrong.
 - **Save the SQL as a file** in the repository next to the report, with the date. A rerun gives the
   same result.
 - **Reproduce independently.** A second agent counts from the plan, not from the first agent's SQL.
