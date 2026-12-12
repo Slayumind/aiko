@@ -94,10 +94,6 @@
   <Color x:Key="HairlineColor">#38FFFFFF</Color>
   <SolidColorBrush x:Key="Hairline" Color="{StaticResource HairlineColor}" />
 
-  <!-- The edge of the plate of the app icon on the taskbar (D-617); tools/app-icon.ps1 draws the same. -->
-  <Color x:Key="PlateEdgeColor">#FF5A5A5A</Color>
-  <SolidColorBrush x:Key="PlateEdge" Color="{StaticResource PlateEdgeColor}" />
-
   <!-- A place a little lighter than the page: a pinned folder, the spot where a dragged card goes. Never under the mouse: the hover only brightens words and icons (D-540). -->
   <Color x:Key="SoftFillColor">#12FFFFFF</Color>
   <SolidColorBrush x:Key="SoftFill" Color="{StaticResource SoftFillColor}" />
