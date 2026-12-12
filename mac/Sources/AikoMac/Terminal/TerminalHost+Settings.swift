@@ -56,6 +56,8 @@ extension TerminalHost {
         settingsCover?.removeFromSuperview()
         settingsCover = nil
         self.state.settingsOpen = false
+        self.state.firstRun = false
+        placeColumn(slide: false)
         draw()
     }
 
@@ -105,6 +107,8 @@ extension TerminalHost {
         ])
         settingsCover = panel
         self.state.settingsOpen = true
+        self.state.firstRun = state.firstRun
+        placeColumn(slide: false)
 
         // The keys go to the panel, so Esc closes it and no key reaches a terminal under it.
         window.makeFirstResponder(panel.host)

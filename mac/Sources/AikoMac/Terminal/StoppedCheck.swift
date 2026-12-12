@@ -29,14 +29,14 @@ enum StoppedCheck {
             host.openTerminal()?.send(txt: "\u{03}")
             try? await Task.sleep(for: .milliseconds(400))
             host.openTerminal()?.send(txt: "\u{03}")
-            let stopped = await until(5) { !host.stoppedBar.isHidden }
+            let stopped = await until(5) { host.stopped }
             check("Claude Code that ends shows the bar in place of the editor",
                   stopped && host.editor.isHidden && host.live(id)?.activity == .exited && host.sessions.find(id) != nil)
-            check("Enter on the bar has the keys", host.stoppedBar.hasKeys)
+            check("Enter is the key of the bar", host.state.mainActions.map(\.pair.key) == ["Enter"])
             await stress(host)
 
-            host.stoppedBar.resume?()
-            let back = await until(30) { host.stoppedBar.isHidden && host.screenForCheck.contains("shift+tab") }
+            host.state.mainActions.first?.run()
+            let back = await until(30) { !host.stopped && host.screenForCheck.contains("shift+tab") }
             check("Continue starts Claude Code again in the same session", back && host.live(id)?.activity != .exited)
 
             host.openTerminal()?.send(txt: "\u{03}")
@@ -67,7 +67,7 @@ enum StoppedCheck {
         window.setFrame(start, display: true)
         host.zoomForCheck = nil
         host.applyZoom()
-        check("the bar lives through \(steps) sizes of the window at every zoom", !host.stoppedBar.isHidden)
+        check("the bar lives through \(steps) sizes of the window at every zoom", host.stopped)
     }
 
     private static func finish(_ host: TerminalHost) {

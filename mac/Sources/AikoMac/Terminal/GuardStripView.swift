@@ -19,9 +19,6 @@ struct GuardStripView: View {
             TimelineView(.periodic(from: .now, by: 30)) { clock in
                 frame(strip, now: Int64(clock.date.timeIntervalSince1970 * 1000))
             }
-            .fixedSize(horizontal: false, vertical: true)
-            .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { state.onGuardHeight?($0) }
-            .frame(maxHeight: .infinity, alignment: .top)
         }
     }
 

@@ -5,14 +5,15 @@ import AppKit
 /// keys that answer it. The twin of the guard parts of TerminalPanel.Guard.cs and TerminalHost.cs.
 extension TerminalHost {
     /// The room between the frame of the terminal and the strip, before the zoom.
-    private static let guardGap: CGFloat = 10
+    private static let guardGap: CGFloat = 14
 
     func wireGuard() {
         guardAsks.changed = { [weak self] in self?.draw() }
-        state.onGuardHeight = { [weak self] height in
-            self?.guardHeight = height
-            self?.placeGuard()
-        }
+    }
+
+    func guardGrew(_ height: CGFloat) {
+        guardHeight = height
+        placeGuard()
     }
 
     /// The strip for the question of the open session, or none. A new question holds the keys from
@@ -39,21 +40,19 @@ extension TerminalHost {
         guardRoom?.constant = shown ? (guardHeight * zoom).rounded(.up) : 0
     }
 
-    /// The keys of the question, in the one keys line at the bottom.
-    static var guardKeys: String {
-        SessionKeys.of(.guarding, hasSession: true, folded: false)
-            .map { $0.pair.key + " " + $0.pair.verb }
-            .joined(separator: " · ")
-    }
-
     /// Y, Cmd+Y and N answer while the question holds the keys; Esc gives them back to the terminal
     /// and the question stays. They are the question's wherever the keyboard of the window is.
     func guardKey(_ event: NSEvent) -> Bool {
         guard guardHolds, state.guardStrip != nil, state.stage == .none, settings == nil, office == nil, paletteCover == nil,
-              let name = Self.guardKeyName(event),
-              let action = InputMap.actionOf(name, [.allowOnce, .allowSession, .refuse, .back]),
-              let session = model.session(sessions) else { return false }
+              let name = KeyNames.of(event),
+              let action = InputMap.actionOf(name, [.allowOnce, .allowSession, .refuse, .back]) else { return false }
+        answerGuard(action)
+        return true
+    }
 
+    /// A key or a pair of the keys line answered the question of the open session.
+    func answerGuard(_ action: InputAction) {
+        guard let session = model.session(sessions) else { return }
         guardHolds = false
         switch action {
         case .allowOnce: guardAsks.answer(session.id, allow: true)
@@ -61,15 +60,5 @@ extension TerminalHost {
         case .refuse: guardAsks.answer(session.id, allow: false)
         default: focusOpenTerminal()
         }
-        return true
-    }
-
-    /// The key as InputMap writes it: the place of the key decides, so Y answers with a Russian
-    /// layout too. Nil with Shift, Option or Control: those are not keys of the question.
-    private static func guardKeyName(_ event: NSEvent) -> String? {
-        let flags = event.modifierFlags.intersection([.command, .shift, .option, .control])
-        guard flags.isEmpty || flags == .command else { return nil }
-        guard let key = event.keyCode == 53 ? "Esc" : keyName(event) else { return nil }
-        return flags.isEmpty ? key : InputMap.mod + "+" + key
     }
 }

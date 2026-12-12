@@ -6,13 +6,13 @@ import SwiftTerm
 /// The twin of the editor part of TerminalHost.cs and of TerminalPanel.cs, where the editor and the
 /// line of keys stand under the terminal.
 extension TerminalHost {
-    /// From the bottom of the stage up: the line of keys, the editor, the question of the guard, then
-    /// the terminal.
+    /// From the bottom of the stage up: the editor or the bar of a stopped session, the question of
+    /// the guard, then the terminal.
     func layStage() {
-        keysLine.textColor = Theme.nsMuted
-        keysLine.lineBreakMode = .byTruncatingTail
-        keysLine.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        for view in [stoppedBar, editor, keysLine] as [NSView] {
+        // The bar of a stopped session is as tall as its words (SnugView tells the height).
+        let stoppedBar = zoomed(SnugView(height: { [weak self] in self?.stoppedGrew($0) }) { [state] in StoppedView(state: state) })
+        stoppedView = stoppedBar
+        for view in [stoppedBar, editor] as [NSView] {
             view.translatesAutoresizingMaskIntoConstraints = false
             stage.addSubview(view)
         }
@@ -22,8 +22,8 @@ extension TerminalHost {
         stage.addSubview(frame, positioned: .below, relativeTo: nil)
         stage.addLayoutGuide(terminalRoom)
 
-        // The strip of the guard is as tall as what it says (GuardStripView tells its height).
-        let strip = zoomed(GuardStripView(state: state))
+        // The strip of the guard is as tall as what it says (SnugView tells its height).
+        let strip = zoomed(SnugView(height: { [weak self] in self?.guardGrew($0) }) { [state] in GuardStripView(state: state) })
         strip.translatesAutoresizingMaskIntoConstraints = false
         strip.isHidden = true
         stage.addSubview(strip)
@@ -36,26 +36,21 @@ extension TerminalHost {
         let collapsed = editor.heightAnchor.constraint(equalToConstant: 0)
         editorCollapsed = collapsed
         let stoppedAway = stoppedBar.heightAnchor.constraint(equalToConstant: 0)
-        stoppedCollapsed = stoppedAway
+        stoppedRoom = stoppedAway
         stoppedBar.isHidden = true
-        stoppedBar.resume = { [weak self] in self?.resume() }
         // The margins of the two frames and the padding inside the terminal frame, as
         // _terminalFrame and _editorFrame in TerminalPanel.Signal.cs.
-        let frameLeft = frame.leadingAnchor.constraint(equalTo: stage.leadingAnchor, constant: 12)
-        let frameRight = frame.trailingAnchor.constraint(equalTo: stage.trailingAnchor, constant: -12)
+        let frameLeft = frame.leadingAnchor.constraint(equalTo: stage.leadingAnchor, constant: 20)
+        let frameRight = frame.trailingAnchor.constraint(equalTo: stage.trailingAnchor, constant: -20)
         let frameTop = frame.topAnchor.constraint(equalTo: stage.topAnchor, constant: 8)
         let roomLeft = terminalRoom.leadingAnchor.constraint(equalTo: frame.leadingAnchor, constant: 9)
         let roomRight = terminalRoom.trailingAnchor.constraint(equalTo: frame.trailingAnchor, constant: -9)
         let roomTop = terminalRoom.topAnchor.constraint(equalTo: frame.topAnchor, constant: TerminalFrameView.top(zoom: 1))
         let roomBottom = terminalRoom.bottomAnchor.constraint(equalTo: frame.bottomAnchor, constant: -7)
-        let editorLeft = editor.leadingAnchor.constraint(equalTo: stage.leadingAnchor, constant: 12)
-        let editorRight = editor.trailingAnchor.constraint(equalTo: stage.trailingAnchor, constant: -12)
+        let editorLeft = editor.leadingAnchor.constraint(equalTo: stage.leadingAnchor, constant: 20)
+        let editorRight = editor.trailingAnchor.constraint(equalTo: stage.trailingAnchor, constant: -20)
         let gap = stoppedBar.bottomAnchor.constraint(equalTo: editor.topAnchor)
         editorGap = gap
-        let keysLeft = keysLine.leadingAnchor.constraint(equalTo: stage.leadingAnchor, constant: 16)
-        let keysRight = keysLine.trailingAnchor.constraint(equalTo: stage.trailingAnchor, constant: -16)
-        let keysTop = keysLine.topAnchor.constraint(equalTo: editor.bottomAnchor, constant: 4)
-        let keysBottom = keysLine.bottomAnchor.constraint(equalTo: stage.bottomAnchor, constant: -6)
         NSLayoutConstraint.activate([
             frameLeft, frameRight, frameTop,
             stripTop, stripRoom,
@@ -64,7 +59,7 @@ extension TerminalHost {
             strip.bottomAnchor.constraint(equalTo: stoppedBar.topAnchor),
             roomLeft, roomRight, roomTop, roomBottom,
             editorLeft, editorRight,
-            keysLeft, keysRight, keysTop, keysBottom,
+            editor.bottomAnchor.constraint(equalTo: stage.bottomAnchor, constant: -8),
             collapsed,
             stoppedBar.leadingAnchor.constraint(equalTo: stage.leadingAnchor),
             stoppedBar.trailingAnchor.constraint(equalTo: stage.trailingAnchor),
@@ -75,23 +70,18 @@ extension TerminalHost {
         zoomFollowers.append { [weak self] zoom in
             guard let self else { return false }
             self.editor.zoom = zoom
-            self.stoppedBar.zoom = zoom
-            self.keysLine.font = Theme.monoFont(Theme.textTiny * zoom)
-            frameLeft.constant = 12 * zoom
-            frameRight.constant = -12 * zoom
+            frameLeft.constant = 20 * zoom
+            frameRight.constant = -20 * zoom
             frameTop.constant = 8 * zoom
             roomLeft.constant = 9 * zoom
             roomRight.constant = -9 * zoom
             roomTop.constant = TerminalFrameView.top(zoom: zoom)
             roomBottom.constant = -7 * zoom
-            editorLeft.constant = 12 * zoom
-            editorRight.constant = -12 * zoom
+            editorLeft.constant = 20 * zoom
+            editorRight.constant = -20 * zoom
             self.placeEditor()
             self.placeGuard()
-            keysLeft.constant = 16 * zoom
-            keysRight.constant = -16 * zoom
-            keysTop.constant = 4 * zoom
-            keysBottom.constant = -6 * zoom
+            self.placeStopped()
             return true
         }
         wireEditor()
@@ -125,15 +115,23 @@ extension TerminalHost {
             editor.show(EditorSession(
                 id: session.id, kind: session.kind, folder: session.folder,
                 picturesFolder: Store.folders.picturesFolder(session.id)))
-            keysLine.stringValue = state.guardStrip != nil ? Self.guardKeys
-                : session.kind == .shell ? Strings.terminalKeysShell : Strings.terminalKeysClaude
         }
         editorRoom = terminal != nil && session.map { exitedAt[$0.id] == nil } == true
         // A program that ended takes no text: the bar to continue it stands in place of the editor.
-        let stopped = terminal != nil && session.map { exitedAt[$0.id] != nil } == true
-        stoppedBar.isHidden = !stopped
-        stoppedCollapsed?.isActive = !stopped
+        stopped = terminal != nil && session.map { exitedAt[$0.id] != nil } == true
+        placeStopped()
+        showMainActions()
         placeEditor()
+    }
+
+    private func stoppedGrew(_ height: CGFloat) {
+        stoppedHeight = height
+        placeStopped()
+    }
+
+    private func placeStopped() {
+        stoppedView?.isHidden = !stopped
+        stoppedRoom?.constant = stopped ? (stoppedHeight * zoom).rounded(.up) : 0
     }
 
     /// The editor stands under the terminal while it is wanted and there is room for it.
@@ -141,7 +139,7 @@ extension TerminalHost {
         let shown = editorRoom && editor.wanted
         editor.isHidden = !shown
         editorCollapsed?.isActive = !shown
-        editorGap?.constant = shown ? -10 * zoom : 0
+        editorGap?.constant = shown ? -14 * zoom : 0
         if !shown {
             editor.choices.close()
         }
@@ -151,9 +149,9 @@ extension TerminalHost {
     /// keyboard is always there (D-354, D-369).
     func focusOpenTerminal() {
         guard settings == nil, office == nil else { return }
-        if !stoppedBar.isHidden {
-            // Enter presses the button: the terminal of a program that ended takes no keys.
-            stoppedBar.takeKeys()
+        if stopped {
+            // Enter is the key of the pair: the terminal of a program that ended takes none.
+            window?.makeFirstResponder(nil)
         } else if editorRoom && editor.wanted {
             editor.focusText()
         } else if let terminal = openTerminal() {

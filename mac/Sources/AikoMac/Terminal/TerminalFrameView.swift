@@ -14,24 +14,22 @@ struct TerminalFrameView: View {
     private static let paddingTop: CGFloat = 4
 
     /// How far the terminal stands below the top of the frame: the height of the labels in the line
-    /// and the padding under them. The labels are one line of TextBody.
+    /// and the padding under them. The labels are one line of TextSmall.
     static func top(zoom: CGFloat) -> CGFloat {
-        let font = Theme.monoFont(Theme.textBody * zoom)
+        let font = Theme.monoFont(Theme.textSmall * zoom, weight: .medium)
         return (font.ascender - font.descender + font.leading).rounded(.up) + paddingTop * zoom
     }
 
     var body: some View {
         if shown, let row {
             TitledFrame(padding: EdgeInsets(), line: LimitTint.line(state.limitStep)) {
-                Text(row.name)
-                    .font(Theme.mono(Theme.textBody))
-                    .foregroundStyle(LimitTint.name(state.limitStep))
-                    .lineLimit(1)
-                    .truncationMode(.tail)
+                // The title and the release beside it in the medium weight, as the mockups of the series.
+                GlitchName(text: row.name, size: Theme.textSmall, tone: LimitTint.name(state.limitStep), weight: .medium,
+                           whole: true, glitches: state.glitches)
                     .frame(maxWidth: 360, alignment: .leading)
                     .allowsHitTesting(false)
             } aside: {
-                aside(row)
+                aside
             } content: {
                 Color.clear.allowsHitTesting(false)
             }
@@ -46,13 +44,11 @@ struct TerminalFrameView: View {
         state.groups.lazy.flatMap(\.rows).first { $0.id == state.chosen }
     }
 
-    @ViewBuilder private func aside(_ row: SessionRow) -> some View {
-        // The release or card the session works on stands in place of the state mark the list
-        // already shows (D-497), in its own colours also near the end of a limit.
+    /// The release or card the session works on, in its own colours also near the end of a limit
+    /// (D-497). The state is only the sign in the list (D-552).
+    @ViewBuilder private var aside: some View {
         if let office = state.officeLine {
             OfficeLineLabel(line: office.line, deck: office.deck, open: { state.onOfficeLineOpen?() }, unlink: { state.onOfficeLineUnlink?() })
-        } else if let look = StatusLook(row.state) {
-            StatusMark(look: look).allowsHitTesting(false)
         }
     }
 }
@@ -66,35 +62,30 @@ struct OfficeLineLabel: View {
     let open: () -> Void
     let unlink: () -> Void
 
-    @State private var overName = false
-    @State private var overCross = false
 
     var body: some View {
         HStack(spacing: 0) {
             OfficeLook.deckIcon(deck, .small).padding(.trailing, 6)
             Text(line.name)
+                .font(Theme.mono(Theme.textSmall, weight: .medium))
                 .foregroundStyle(Theme.ink)
-                .underline(overName)
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .frame(maxWidth: 300, alignment: .leading)
                 .contentShape(Rectangle())
-                .onHoverFading { overName = $0 }
                 .onTapGesture(perform: open)
                 .tip(line.release != nil ? Strings.format(Strings.officeOpenRelease, line.name) : Strings.officeOpenCardTip)
             // Criteria ticked of all (D-530); a release without criteria shows only its name.
             if line.release != nil, line.all > 0 {
-                Text(" · " + Strings.format(Strings.officeOf, line.done, line.all))
+                Text(" · " + ProgressWords.of(line.done, line.all))
                     .foregroundStyle(Lit(Theme.quietText))
                     .lineLimit(1)
             }
-            Glyph("cross", .small, overCross ? Theme.ink : Theme.quietText)
-                .padding(.leading, 8)
-                .contentShape(Rectangle())
-                .onHoverFading { overCross = $0 }
-                .onTapGesture(perform: unlink)
-                .tip(Strings.officeUnlinkTip)
+            // The square is taller than the line of the name; the line keeps its height.
+            OfficeAction(icon: "cross", tip: Strings.officeUnlinkTip, tone: Theme.quietText, size: .row, action: unlink)
+                .padding(.vertical, -6)
+                .padding(.leading, 4)
         }
-        .font(Theme.mono(Theme.textBody))
+        .font(Theme.mono(Theme.textSmall))
     }
 }

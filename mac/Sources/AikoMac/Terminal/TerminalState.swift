@@ -11,26 +11,47 @@ final class TerminalState: ObservableObject {
     @Published var tabs: [TabItem] = []
     @Published var groups: [RowGroup] = []
     @Published var chosen: String?
-    /// The window is narrower than WindowPlace.narrowBelow: the list opens under the tab of the
-    /// chosen environment, over the terminal (D-376, D-535).
-    @Published var narrow = false
-    /// How much of the tabs fits the width of the window (TitleTabs).
-    @Published var form = TitleTabForm.full
-    /// The list of a narrow window is open under the tab of its environment, this far from the left.
-    @Published var listPopOpen = false
-    @Published var listPopLeft: CGFloat = 0
-    /// The card of limits of the environment under the pointer (D-535), this far from the left.
-    @Published var limits: LimitsPop?
-    @Published var limitsLeft: CGFloat = 0
-    /// Where each environment tab stands in the bar, from the left, before the zoom.
-    var tabFrames: [String: CGRect] = [:]
+    /// Cmd+B folded the column away, or a narrow window did by itself (D-558, D-595).
+    @Published var columnFolded = false
+
+    /// Aiko is on in some environment: the chip of the agents has her face (D-199).
+    @Published var persona = false
+
+    /// The first run has nothing to switch: its title bar keeps only the window buttons (D-394).
+    @Published var firstRun = false
+
+    /// The search of the title bar is open: its button is lit.
+    @Published var searching = false
+
+    /// The one keys line at the bottom of the window (D-557, D-589).
+    @Published var keys: [KeyAction] = []
+
+    /// The pairs of the page in place of a terminal; their keys work while it is shown (D-609).
+    @Published var mainActions: [KeyAction] = []
+
+    /// The session whose row asks «close?» now, and the hold that closes it (D-557, D-589).
+    @Published var closing: String?
+    @Published var closeHold = HoldModel()
+
+    /// The hold of the question before every session stops (D-561).
+    @Published var stopHold = HoldModel()
+
+    /// The session whose name is being changed in the list, and what is typed so far.
+    @Published var renaming: String?
+    var newName = ""
+
+    /// The names that break as the limit of the environment runs out (D-614).
+    let glitches = LimitGlitches()
+
     /// A row being dragged (D-400): the list keeps its order until the copy has landed.
     var dragging: String?
     /// Where each row stands in the list, for a self test that drags one.
     var rowFramesForCheck: [String: CGRect] = [:]
+
+    /// Where the list starts in the column, under the chips of the branches.
+    var listTopForCheck: CGFloat = 0
     @Published var settingsOpen = false
-    /// The Office is on the place of the list and the terminal (D-468): the screen it shows, whose
-    /// section is lit among the tabs; nil while the sessions are shown.
+    /// The screen of the Office in the main zone (D-595); nil while the agents are shown.
     @Published var office: OfficePage?
     /// A quiet dot on the gear while a newer version is out (D-391).
     @Published var updateDot = false
@@ -40,16 +61,11 @@ final class TerminalState: ObservableObject {
     /// line (D-497), with the icon of its deck.
     @Published var officeLine: (line: SessionLine, deck: OfficeDeck?)?
 
-    /// The question of the guard the chosen session waits on (D-594), and the height its strip
-    /// takes, before the zoom.
+    /// The question of the guard the chosen session waits on (D-594).
     @Published var guardStrip: GuardStrip?
-    var onGuardHeight: ((CGFloat) -> Void)?
 
-    var onRetry: (() -> Void)?
-    var onInstallPage: (() -> Void)?
-
-    /// The answer to the question before stopping: true stops the programs.
-    var onAnswer: ((Bool) -> Void)?
+    /// Enter or the pair of a session whose program ended (MainKeys.resume).
+    var onResume: (() -> Void)?
 
     var onEnvironment: ((String) -> Void)?
     var onChoose: ((String) -> Void)?
@@ -58,22 +74,41 @@ final class TerminalState: ObservableObject {
     /// A drag ended where it began: the list follows the sessions again.
     var onDragEnded: (() -> Void)?
     var onNew: ((String, SessionKind) -> Void)?
-    var onNewInOtherFolder: (() -> Void)?
-    var onRename: ((String, String) -> Void)?
-    var onClose: ((String) -> Void)?
+    /// A double click on a name asks to change it; then the new name, or nil for the old one.
+    var onAskRename: ((String) -> Void)?
+    var onRenamed: ((String, String?) -> Void)?
 
     /// Opens the folder in Finder; false when the folder is gone from the disk.
     var onOpenFolder: ((String) -> Bool)?
-    var onSignIn: ((String) -> Void)?
     var onSearch: (() -> Void)?
     var onSettings: (() -> Void)?
-    /// The tab of a section of the Office: Today, Roadmap, Decks or Archive (D-535).
-    var onSection: ((OfficePage) -> Void)?
-    /// The pointer came onto the tab of an environment or left it; onto the card of limits or off it.
-    var onTabHover: ((String, Bool) -> Void)?
-    var onLimitsHover: ((Bool) -> Void)?
+    /// A chip of the column: a branch of the window, or a lens of the Office (D-595).
+    var onBranch: ((WindowBranch) -> Void)?
+    var onLens: ((OfficePage) -> Void)?
 
     /// The name of the release or card at the terminal opens its window; the cross unlinks.
     var onOfficeLineOpen: (() -> Void)?
     var onOfficeLineUnlink: (() -> Void)?
+}
+
+extension TerminalState {
+    /// The words after «Aiko» in the title bar.
+    var `where`: String { BranchChips.where(office == nil ? .agents : .office, folded: columnFolded, office == nil ? environment : "") }
+
+    /// All agents of both environments, for the face of the Agents chip and its mark.
+    var agents: SessionCounts {
+        SessionCounts(
+            working: tabs.map(\.sessions.working).reduce(0, +), waiting: tabs.map(\.sessions.waiting).reduce(0, +),
+            done: tabs.map(\.sessions.done).reduce(0, +), stopped: tabs.map(\.sessions.stopped).reduce(0, +), firstWaiting: nil)
+    }
+}
+
+/// An environment on its chip: the limit closer to its end, and what its agents do.
+struct TabItem: Equatable {
+    let name: String
+    let selected: Bool
+    let limit: LimitBadge?
+    let sessions: SessionCounts
+
+    var tone: LimitTone { limit?.tone ?? .unknown }
 }

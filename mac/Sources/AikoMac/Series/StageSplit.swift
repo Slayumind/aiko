@@ -32,7 +32,7 @@ final class PaneMemory: ObservableObject {
 /// The hairline between a picture and its side panel as a handle (D-560): a strip 7 wide over the
 /// line, with the cursor of a width under the mouse. A drag gives the width the panel would have, a
 /// double click asks for the default width. The twin of PaneDivider.cs.
-struct PaneDivider: View {
+struct PaneDivider: NSViewRepresentable {
     static let grip: CGFloat = 7
 
     let panelOnRight: Bool
@@ -42,34 +42,64 @@ struct PaneDivider: View {
     let dragged: (CGFloat, Bool) -> Void
     let reset: () -> Void
 
-    @State private var from: CGFloat?
+    @Environment(\.windowZoom) private var zoom
 
-    var body: some View {
-        Color.clear
-            .frame(width: Self.grip)
-            .contentShape(Rectangle())
-            .onHover { inside in
-                if inside { NSCursor.resizeLeftRight.push() } else { NSCursor.pop() }
-            }
-            .gesture(drag)
-            .simultaneousGesture(TapGesture(count: 2).onEnded { reset() })
+    func makeNSView(context: Context) -> PaneGrip { PaneGrip() }
+
+    func updateNSView(_ view: PaneGrip, context: Context) {
+        view.divider = self
+        view.zoom = zoom
+    }
+}
+
+/// The strip under the mouse. The drag is measured in the window, which does not move while the
+/// line does.
+final class PaneGrip: NSView {
+    var divider: PaneDivider?
+    var zoom: CGFloat = 1
+    private var start: (x: CGFloat, width: CGFloat)?
+
+    override func resetCursorRects() { addCursorRect(bounds, cursor: .resizeLeftRight) }
+
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+    override func mouseDown(with event: NSEvent) {
+        if event.clickCount == 2 {
+            divider?.reset()
+            return
+        }
+        start = (event.locationInWindow.x, divider?.startWidth() ?? 0)
     }
 
-    /// Measured against the window, which does not move while the line does.
-    private var drag: some Gesture {
-        DragGesture(minimumDistance: 1, coordinateSpace: .global)
-            .onChanged { change in
-                if from == nil { from = startWidth() }
-                dragged(width(change.translation.width), false)
-            }
-            .onEnded { change in
-                dragged(width(change.translation.width), true)
-                from = nil
-            }
+    override func mouseDragged(with event: NSEvent) {
+        if let width = width(event) { divider?.dragged(width, false) }
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        guard let width = width(event), let start else { return }
+        self.start = nil
+        // A press that did not move sets no width.
+        if abs(event.locationInWindow.x - start.x) >= 1 { divider?.dragged(width, true) }
     }
 
     /// The panel grows as the line moves away from its side.
-    private func width(_ moved: CGFloat) -> CGFloat { (from ?? startWidth()) + (panelOnRight ? -moved : moved) }
+    private func width(_ event: NSEvent) -> CGFloat? {
+        guard let start, let divider else { return nil }
+        let moved = (event.locationInWindow.x - start.x) / zoom
+        return start.width + (divider.panelOnRight ? -moved : moved)
+    }
+}
+
+private struct WindowZoomKey: EnvironmentKey {
+    static let defaultValue: CGFloat = 1
+}
+
+extension EnvironmentValues {
+    /// The zoom of the window (D-384), for what is measured in the points of the window.
+    var windowZoom: CGFloat {
+        get { self[WindowZoomKey.self] }
+        set { self[WindowZoomKey.self] = newValue }
+    }
 }
 
 /// A screen of the series (DESIGN, «Экран — картинка и панель справа»): the picture on the left, a
@@ -117,6 +147,7 @@ struct StageSplit<Stage: View, Panel: View>: View {
             PaneDivider(panelOnRight: true, startWidth: { kept }, dragged: { to, dropped in
                 drag(to, dropped, window)
             }, reset: { memory.reset(pane) })
+                .frame(width: PaneDivider.grip)
                 .offset(x: -(PaneDivider.grip / 2).rounded(.down))
         }
     }

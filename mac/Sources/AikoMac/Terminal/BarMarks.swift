@@ -8,7 +8,8 @@ enum BarMarks {
     /// The width of every thin line, as Marks.LineWidth.
     static let lineWidth: CGFloat = 0.75
 
-    static let search = "M4.5,0.5 A4,4 0 1 1 4.49,0.5 Z M7.6,7.6 L11,11"
+    /// The sign of a command line in a folder, as Marks.Prompt.
+    static let prompt = "M0,1 L4,5 L0,9 M6,9 L11,9"
     static let pause = "M0.5,0.5 L0.5,9.5 M4.5,0.5 L4.5,9.5"
 
     /// The sound of a question of the agent: a speaker with two waves (D-396).

@@ -8,23 +8,7 @@ extension TerminalHost {
     static let claudeInstallPage = "https://code.claude.com/docs/en/setup"
 
     func wireSessionActions() {
-        state.onRename = { [weak self] id, name in self?.rename(id, name) }
-        // The row has asked already: its cross turns into a tick and a way back (D-531).
-        state.onClose = { [weak self] id in self?.closeSession(id) }
-        state.onAnswer = { [weak self] stop in self?.answer(stop) }
         state.onOpenFolder = { folder in Self.openFolder(folder) }
-        state.onRetry = { [weak self] in self?.retry() }
-        state.onSignIn = { [weak self] name in self?.signIn(name) }
-        state.onInstallPage = {
-            if let url = URL(string: Self.claudeInstallPage) { NSWorkspace.shared.open(url) }
-        }
-    }
-
-    /// An empty name changes nothing (TerminalSessions.rename).
-    func rename(_ id: String, _ name: String) {
-        sessions = sessions.rename(id, name)
-        save()
-        draw()
     }
 
     func answer(_ stop: Bool) {
@@ -140,18 +124,6 @@ extension TerminalHost {
             problems[id] = nil
         }
         draw()
-    }
-
-    /// "Sign in" in the open header opens Claude Code of that environment, as "Sign in again" in its
-    /// settings does: signing in happens there.
-    /// When Claude Code does not open, the page of the environment takes over: it has the same
-    /// button and says what went wrong under it.
-    func signIn(_ environment: String) {
-        guard let folder = Store.environments().environments.first(where: { $0.name == environment })?
-            .configDirectories.first else { return }
-        if !ClaudeLauncher.open(configFolder: folder, workingDirectory: Store.home) {
-            openSettings(at: .environment(folder))
-        }
     }
 
     /// The folder of a group in Finder (D-408); false when the folder is gone from the disk.

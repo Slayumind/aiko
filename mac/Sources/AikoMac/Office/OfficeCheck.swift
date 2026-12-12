@@ -139,7 +139,7 @@ enum OfficeCheck {
         check("Esc on the first screen goes back to the sessions", host.office == nil && host.state.office == nil)
 
         host.openOffice()
-        host.pickEnvironment(host.model.environment)
+        host.toEnvironment(host.model.environment)
         check("the tab of an environment goes back to the sessions (D-514)", host.office == nil)
 
         host.openOffice()

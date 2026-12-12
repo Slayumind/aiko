@@ -1,10 +1,12 @@
 import AikoKit
 import SwiftUI
 
-/// The three sizes an icon of the window can have (D-506): the tokens IconSmall, IconBody and
+/// The sizes an icon of the window can have (D-506): the tokens IconSmall, IconBody and
 /// IconLarge of DESIGN.md.
 enum GlyphSize: CGFloat {
     case small = 12
+    /// Beside a word of a chip or a list.
+    case list = 14
     case medium = 16
     case large = 20
 }

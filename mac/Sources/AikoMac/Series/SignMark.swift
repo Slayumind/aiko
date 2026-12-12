@@ -1,4 +1,5 @@
 import AikoKit
+import AppKit
 import SwiftUI
 
 /// The state sign left of a name (D-552, D-571): in a row it stands in quiet brackets, «[~]», in the
@@ -56,15 +57,23 @@ struct BareSign: View {
     private static let stemShare: CGFloat = 0.083
     private static let widthShare: CGFloat = 0.66
 
+    /// The box of a drawn sign and its line at a size of the type.
+    static func box(_ size: CGFloat) -> CGSize {
+        let height = (size * capShare).rounded()
+        return CGSize(width: (height * widthShare).rounded(), height: height)
+    }
+
+    static func stem(_ size: CGFloat) -> CGFloat { size * stemShare }
+
     var body: some View {
         let text = StateSigns.text(sign)
         let colour = tone ?? SignMark.colour(StateSigns.tone(sign))
         if let outline = SignOutline(text) {
-            let height = (size * Self.capShare).rounded()
-            let stem = size * Self.stemShare
+            let box = Self.box(size)
+            let stem = Self.stem(size)
             outline
                 .stroke(colour, style: StrokeStyle(lineWidth: stem, lineCap: .round, lineJoin: .round))
-                .frame(width: (height * Self.widthShare).rounded(), height: height)
+                .frame(width: box.width, height: box.height)
                 .padding(.horizontal, stem / 2)
                 .alignmentGuide(.firstTextBaseline) { $0.height }
         } else {
@@ -74,7 +83,7 @@ struct BareSign: View {
 }
 
 /// The lines of a drawn sign in a box as high as a capital.
-private struct SignOutline: Shape {
+struct SignOutline: Shape {
     private enum Kind { case star, wave, slash, dash }
 
     private let kind: Kind
@@ -115,6 +124,32 @@ private struct SignOutline: Shape {
             path.addLine(to: CGPoint(x: w, y: mid))
         }
         return path
+    }
+}
+
+/// A sign drawn straight into an AppKit view whose y grows downwards: the island.
+@MainActor
+enum SignPaint {
+    static func draw(_ sign: StateSign, in field: NSRect, alpha: CGFloat) {
+        let size = Theme.textSmall
+        let colour = NSColor(SignMark.colour(StateSigns.tone(sign))).withAlphaComponent(alpha)
+        let text = StateSigns.text(sign)
+        if let outline = SignOutline(text) {
+            let box = BareSign.box(size)
+            let place = CGRect(
+                x: (field.midX - box.width / 2).rounded(), y: (field.midY - box.height / 2).rounded(), width: box.width, height: box.height)
+            let path = NSBezierPath(cgPath: outline.path(in: CGRect(origin: .zero, size: place.size)).cgPath)
+            path.transform(using: AffineTransform(translationByX: place.minX, byY: place.minY))
+            path.lineWidth = BareSign.stem(size)
+            path.lineCapStyle = .round
+            path.lineJoinStyle = .round
+            colour.setStroke()
+            path.stroke()
+        } else {
+            let words = NSAttributedString(string: text, attributes: [.font: Theme.monoFont(size), .foregroundColor: colour])
+            let measured = words.size()
+            words.draw(at: NSPoint(x: field.midX - measured.width / 2, y: field.midY - measured.height / 2))
+        }
     }
 }
 

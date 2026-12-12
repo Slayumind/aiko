@@ -63,6 +63,7 @@ struct ZoomedContent<Content: View>: View {
         GeometryReader { room in
             let _ = zoom.room = room.size
             content
+                .environment(\.windowZoom, zoom.value)
                 .frame(width: room.size.width / zoom.value, height: room.size.height / zoom.value)
                 .scaleEffect(zoom.value, anchor: .topLeading)
         }

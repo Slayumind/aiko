@@ -17,6 +17,9 @@ enum OfficePage: Hashable {
 
     /// The archive of all decks of the environment (D-485).
     case archive
+
+    static let plan = OfficePage.today
+    static let dashboard = OfficePage.roadmap
 }
 
 /// Where the Office is: a screen, the deck of the Deck screen, and the release to show first.

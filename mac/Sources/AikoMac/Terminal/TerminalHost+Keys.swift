@@ -10,13 +10,41 @@ extension TerminalHost {
     /// to the terminal or the field that has it.
     func watchKeys() {
         guard keyWatch == nil else { return }
-        keyWatch = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+        keyWatch = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp]) { [weak self] event in
             let taken = MainActor.assumeIsolated { () -> Bool in
                 guard let self, event.window === self.window else { return false }
-                return self.guardKey(event) || self.officeKey(event) || self.keyPressed(event)
+                return event.type == .keyUp ? self.keyReleased(event) : self.keyDown(event)
             }
             return taken ? nil : event
         }
+    }
+
+    /// The questions first, then the page in place of a terminal, the Office, and the window.
+    private func keyDown(_ event: NSEvent) -> Bool {
+        guardKey(event) || closingKey(event) || mainKey(event) || officeKey(event) || renameKey(event) || keyPressed(event)
+    }
+
+    /// A key while a page stands in place of a terminal, or its program ended: its pair runs (D-609).
+    private func mainKey(_ event: NSEvent) -> Bool {
+        guard office == nil, settings == nil, paletteCover == nil, !(window?.firstResponder is NSText) else { return false }
+        return KeyActions.press(event, in: state.mainActions)
+    }
+
+    /// The end of a hold: of closing a session or of stopping them all.
+    private func keyReleased(_ event: NSEvent) -> Bool {
+        if state.closing != nil, KeyNames.of(event) == InputMap.key(.hold) {
+            state.closeHold.release()
+            return true
+        }
+        return office == nil && settings == nil && KeyActions.release(event, in: state.mainActions)
+    }
+
+    /// A key without Cmd that the window takes before the program: F2 (D-557).
+    private func renameKey(_ event: NSEvent) -> Bool {
+        guard office == nil, paletteCover == nil, let name = KeyNames.of(event),
+              TerminalKeys.plain(name, keyState()) == .rename else { return false }
+        startRename(model.sessionId)
+        return true
     }
 
     /// A key pressed with Cmd (and Shift), as if the person did it: for --try-terminal.
@@ -87,12 +115,15 @@ extension TerminalHost {
         case .none, .copy, .paste:
             return false
         case .agents:
-            closeOffice()
+            toBranch(.agents)
         case .office:
-            openOffice()
-        case .toggleList, .closeSession, .rename:
-            // The keys of the session list work with the window of two branches (D-595).
-            return false
+            toBranch(.office)
+        case .toggleList:
+            toggleColumn()
+        case .closeSession:
+            askClose()
+        case .rename:
+            startRename(model.sessionId)
         }
         return true
     }
@@ -114,9 +145,9 @@ extension TerminalHost {
     ]
 
     private func goRound(_ step: Int) {
-        let officeFolder = officeFolderForCheck
-            ?? Store.environments().environments.first { $0.name == model.environment }?.officeFolder
-        let next = model.toNeighbour(step, sessions, pinned: officeFolder)
+        let shown = Store.environments().environments.first { $0.name == model.environment }
+        let next = model.toNeighbour(
+            step, sessions, pinned: officeFolderForCheck ?? shown?.officeFolder, bound: shown?.projectFolders ?? [])
         guard next.sessionId != nil, next != model else { return }
         model = next
         draw()

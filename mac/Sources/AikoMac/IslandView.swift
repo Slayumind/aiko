@@ -73,17 +73,8 @@ final class IslandView: NSView {
             sessions: marks().map { Self.number($0.count).size })
     }
 
-    /// The marks in the order of Windows: waits, done, stopped, work; a mark only for a count above 0.
-    private func marks() -> [(kind: MarkKind, count: Int)] {
-        let all: [(kind: MarkKind, count: Int)] = [
-            (.waiting, sessions.waiting), (.done, sessions.done), (.stopped, sessions.stopped), (.working, sessions.working),
-        ]
-        return all.filter { $0.count > 0 }
-    }
-
-    private enum MarkKind {
-        case waiting, done, stopped, working
-    }
+    /// The signs that have a session, in the order of the core.
+    private func marks() -> [SessionMark] { sessions.marks.filter { $0.count > 0 } }
 
     private static func number(_ count: Int) -> Words {
         Words("\(count)")
@@ -138,64 +129,15 @@ final class IslandView: NSView {
         drawFace(frame)
     }
 
-    /// "Waits" with an orange pause, "done" with a green tick, "stopped" with a red cross and "work"
-    /// with the ring of the icon set, as StatusMark on Windows; each with its number.
+    /// The signs of the list of sessions, alone, each with its number (D-571, D-584).
     private func drawMarks(_ frame: IslandFrame) {
         let alpha = CGFloat(frame.marksOpacity)
         guard alpha > 0 else { return }
         for (spot, mark) in zip(frame.marks, marks()) {
-            let sign = NSRect(x: spot.sign.x, y: spot.sign.y, width: spot.sign.width, height: spot.sign.height)
-            switch mark.kind {
-            case .waiting:
-                stroke(BarMarks.pause, size: NSSize(width: 5, height: 10), in: sign, colour: Theme.nsCaution, alpha: alpha)
-            case .done:
-                stroke(BarMarks.check, size: NSSize(width: 24, height: 24), in: sign.insetBy(dx: 1, dy: 1),
-                       colour: Theme.nsColour(RingArt.colour(for: .normal)), alpha: alpha, fill: true)
-            case .stopped:
-                stroke("M0,0 L8,8 M8,0 L0,8", size: NSSize(width: 8, height: 8), in: sign, colour: Theme.nsDestructive, alpha: alpha)
-            case .working:
-                // The ring of the set, stretched to 8 by its own bounds as WorkingSign on Windows:
-                // in its box of 24 it takes only a third.
-                fitted(SiteIcons.scrubber, side: 8, in: sign, colour: Theme.nsInk, alpha: alpha)
-            }
+            let field = NSRect(x: spot.sign.x, y: spot.sign.y, width: spot.sign.width, height: spot.sign.height)
+            SignPaint.draw(mark.sign, in: field, alpha: alpha)
             Self.number(mark.count).draw(at: NSPoint(x: spot.number.x, y: spot.number.y), opacity: alpha)
         }
-    }
-
-    /// A filled mark whose own bounds are stretched to a square of side points, centred in the field.
-    private func fitted(_ data: String, side: CGFloat, in field: NSRect, colour: NSColor, alpha: CGFloat) {
-        guard let context = NSGraphicsContext.current?.cgContext else { return }
-        let path = BarMarks.path(data).cgPath
-        let box = path.boundingBox
-        let scale = side / max(box.width, box.height)
-        context.saveGState()
-        context.translateBy(x: field.midX - box.width * scale / 2, y: field.midY - box.height * scale / 2)
-        context.scaleBy(x: scale, y: scale)
-        context.translateBy(x: -box.minX, y: -box.minY)
-        context.addPath(path)
-        context.setFillColor(colour.withAlphaComponent(alpha).cgColor)
-        context.fillPath(using: .evenOdd)
-        context.restoreGState()
-    }
-
-    /// A mark of the slayumind set, its box of size units centred in the field.
-    private func stroke(_ data: String, size: NSSize, in field: NSRect, colour: NSColor, alpha: CGFloat, fill: Bool = false) {
-        guard let context = NSGraphicsContext.current?.cgContext else { return }
-        let scale = min(field.width / size.width, field.height / size.height, 1)
-        context.saveGState()
-        context.translateBy(x: field.midX - size.width * scale / 2, y: field.midY - size.height * scale / 2)
-        context.scaleBy(x: scale, y: scale)
-        context.addPath(BarMarks.path(data).cgPath)
-        if fill {
-            context.setFillColor(colour.withAlphaComponent(alpha).cgColor)
-            context.fillPath()
-        } else {
-            context.setStrokeColor(colour.withAlphaComponent(alpha).cgColor)
-            context.setLineWidth(BarMarks.lineWidth / scale)
-            context.setLineCap(.round)
-            context.strokePath()
-        }
-        context.restoreGState()
     }
 
     private func drawRings(_ frame: IslandFrame) {

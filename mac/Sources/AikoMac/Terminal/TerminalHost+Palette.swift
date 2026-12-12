@@ -135,7 +135,6 @@ extension TerminalHost {
     /// else closes it, as Esc does.
     func showPalette(_ palette: PaletteState) {
         guard let window, let root = window.contentView else { return }
-        state.listPopOpen = false
         closePalette()
         palette.onClosed = { [weak self] in self?.closePalette() }
 
@@ -149,6 +148,7 @@ extension TerminalHost {
             cover.bottomAnchor.constraint(equalTo: root.bottomAnchor),
         ])
         paletteCover = cover
+        state.searching = true
         window.makeFirstResponder(cover.host)
     }
 
@@ -156,6 +156,7 @@ extension TerminalHost {
         guard let cover = paletteCover else { return }
         cover.removeFromSuperview()
         paletteCover = nil
+        state.searching = false
         draw()
     }
 
