@@ -211,7 +211,6 @@ enum TerminalCheck {
     }
 
     /// The keys of the window: each one opens what the table says, and the window is left as it was.
-    /// The search waits up to 150 ms for the conversations before it shows, so it is looked at later.
     private static func keys(_ host: TerminalHost) {
         let folders = host.pressForCheck(36, shift: false)
         let foldersOpen = host.paletteOpen
@@ -220,13 +219,13 @@ enum TerminalCheck {
         let settingsOpen = host.settingsOpenForCheck
         host.closeSettings()
         let search = host.pressForCheck(40, shift: true)
-        after(0.3) {
-            let searchOpen = host.paletteOpen
-            host.closePalette()
-            Log.write("self test: terminal window keys: Cmd+Shift+K search=\(search && searchOpen), "
-                + "Cmd+Enter folders=\(folders && foldersOpen), Cmd+, settings=\(settings && settingsOpen), "
-                + "all closed=\(!host.paletteOpen && !host.settingsOpenForCheck)")
-        }
+        // Without an Office folder the search has no place, and the checklist opens its question.
+        let searchOpen = host.office?.place.page == .search || (host.officeFolders.isEmpty && host.settingsOpenForCheck)
+        host.closeSettings()
+        host.closeOffice()
+        Log.write("self test: terminal window keys: Cmd+Shift+K search=\(search && searchOpen), "
+            + "Cmd+Enter folders=\(folders && foldersOpen), Cmd+, settings=\(settings && settingsOpen), "
+            + "all closed=\(!host.paletteOpen && !host.settingsOpenForCheck && host.office == nil)")
     }
 
     /// Below 720 points the list leaves its column for the pop-in under the tab of its environment,
