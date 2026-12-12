@@ -19,8 +19,12 @@ public enum Strings {
     nonisolated(unsafe) private static var chosen = StringLanguage.english
     private static let lock = NSLock()
 
+    /// The language of one task only: the tests run side by side, and each says the words in its own
+    /// language without changing it for the others. The app sets only language.
+    @TaskLocal static var spoken: StringLanguage?
+
     public static var language: StringLanguage {
-        get { lock.lock(); defer { lock.unlock() }; return chosen }
+        get { if let spoken { return spoken }; lock.lock(); defer { lock.unlock() }; return chosen }
         set { lock.lock(); defer { lock.unlock() }; chosen = newValue }
     }
 
@@ -872,7 +876,6 @@ public enum Strings {
         "KeysEdit": ("edit", "изменить"),
         "KeysDone": ("done", "готово"),
         "KeysUndone": ("not done", "не готово"),
-        "KeysCriterion": ("criterion", "критерий"),
         "KeysRelease": ("release", "релиз"),
         "KeysGoal": ("goal", "цель"),
         "KeysShip": ("ship", "выпустить"),
@@ -922,7 +925,6 @@ public enum Strings {
         "OfficeAllToday": ("all for today", "все на сегодня"),
         "KeysFold": ("collapse", "свернуть"),
         "KeysUnfold": ("expand", "развернуть"),
-        "KeysNew": ("new", "новая"),
         "KeysNewDeck": ("new deck", "новая колода"),
         "KeysNext": ("next", "дальше"),
         "KeysLanguage": ("language", "язык"),
@@ -988,12 +990,9 @@ public enum Strings {
         "DecksArea": ("area", "область"),
         "DecksProduct": ("product", "продукт"),
         "DecksKeyOpenDeck": ("open deck", "открыть колоду"),
-        "DecksKeyNewDeck": ("new deck", "новая колода"),
         "DeckLater": ("later", "позже"),
         "DeckKeyNewCard": ("new card", "новая карточка"),
         "DeckKeyEdit": ("edit", "изменить"),
-        "DeckKeySession": ("to session", "к сессии"),
-        "DeckKeyBack": ("to decks", "к колодам"),
         "SearchFound": ("{0} found", "найдено {0}"),
         "SearchFoundTitle": ("Found {0}", "Найдено {0}"),
         "SearchRecent": ("{0} recent and archived", "недавние и архив {0}"),
@@ -3586,9 +3585,6 @@ public enum Strings {
     /// not done
     public static var keysUndone: String { Strings.get("KeysUndone") }
 
-    /// criterion
-    public static var keysCriterion: String { Strings.get("KeysCriterion") }
-
     /// release
     public static var keysRelease: String { Strings.get("KeysRelease") }
 
@@ -3735,9 +3731,6 @@ public enum Strings {
 
     /// expand
     public static var keysUnfold: String { Strings.get("KeysUnfold") }
-
-    /// new
-    public static var keysNew: String { Strings.get("KeysNew") }
 
     /// new deck
     public static var keysNewDeck: String { Strings.get("KeysNewDeck") }
@@ -3934,9 +3927,6 @@ public enum Strings {
     /// open deck
     public static var decksKeyOpenDeck: String { Strings.get("DecksKeyOpenDeck") }
 
-    /// new deck
-    public static var decksKeyNewDeck: String { Strings.get("DecksKeyNewDeck") }
-
     /// later
     public static var deckLater: String { Strings.get("DeckLater") }
 
@@ -3945,12 +3935,6 @@ public enum Strings {
 
     /// edit
     public static var deckKeyEdit: String { Strings.get("DeckKeyEdit") }
-
-    /// to session
-    public static var deckKeySession: String { Strings.get("DeckKeySession") }
-
-    /// to decks
-    public static var deckKeyBack: String { Strings.get("DeckKeyBack") }
 
     /// {0} found
     public static var searchFound: String { Strings.get("SearchFound") }

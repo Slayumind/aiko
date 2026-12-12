@@ -46,8 +46,9 @@ public struct TerminalEvent: Sendable, Equatable {
     private static let questionNotifications: Set<String> = ["elicitation_dialog", "agent_needs_input"]
 
     /// Tools that stop the turn until the person answers: a question with choices and a plan to
-    /// approve. Claude Code calls neither PermissionRequest nor a notification for them, so their
-    /// start is the only sign that the session waits (RESEARCH, D-539).
+    /// approve. Their start says the session waits (RESEARCH, D-539); in the plan mode Claude Code
+    /// also asks a PermissionRequest for ExitPlanMode, which stays a question, not a permission
+    /// (D-580).
     private static let questionTools: Set<String> = ["AskUserQuestion", "ExitPlanMode"]
 
     public let kind: TerminalEventKind
@@ -108,7 +109,7 @@ public struct TerminalEvent: Sendable, Equatable {
             // came seconds after the start of the next (a live check, D-366).
             found = toolEvent(tool, input)
         case "PermissionRequest":
-            found = (.asksPermission, toolEvent(tool, input).1)
+            found = questionTools.contains(tool) ? (.asksQuestion, "") : (.asksPermission, toolEvent(tool, input).1)
         case "Notification":
             // A permission prompt is told by PermissionRequest six seconds earlier (spike 2026-10),
             // and with the detail; the notification would only wipe it.
@@ -227,7 +228,7 @@ public struct TerminalEvent: Sendable, Equatable {
     }
 
     /// One line, spaces squeezed, at most detailLength characters with the ellipsis.
-    private static func short(_ text: String) -> String {
+    public static func short(_ text: String) -> String {
         var line = ""
         for c in text {
             if c.isWhitespace || c.unicodeScalars.allSatisfy({ $0.properties.generalCategory == .control }) {

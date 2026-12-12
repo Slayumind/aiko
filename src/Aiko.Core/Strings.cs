@@ -865,7 +865,6 @@ public static class Strings
             ["KeysEdit"] = ("edit", "изменить"),
             ["KeysDone"] = ("done", "готово"),
             ["KeysUndone"] = ("not done", "не готово"),
-            ["KeysCriterion"] = ("criterion", "критерий"),
             ["KeysRelease"] = ("release", "релиз"),
             ["KeysGoal"] = ("goal", "цель"),
             ["KeysShip"] = ("ship", "выпустить"),
@@ -915,7 +914,6 @@ public static class Strings
             ["OfficeAllToday"] = ("all for today", "все на сегодня"),
             ["KeysFold"] = ("collapse", "свернуть"),
             ["KeysUnfold"] = ("expand", "развернуть"),
-            ["KeysNew"] = ("new", "новая"),
             ["KeysNewDeck"] = ("new deck", "новая колода"),
             ["KeysNext"] = ("next", "дальше"),
             ["KeysLanguage"] = ("language", "язык"),
@@ -981,12 +979,9 @@ public static class Strings
             ["DecksArea"] = ("area", "область"),
             ["DecksProduct"] = ("product", "продукт"),
             ["DecksKeyOpenDeck"] = ("open deck", "открыть колоду"),
-            ["DecksKeyNewDeck"] = ("new deck", "новая колода"),
             ["DeckLater"] = ("later", "позже"),
             ["DeckKeyNewCard"] = ("new card", "новая карточка"),
             ["DeckKeyEdit"] = ("edit", "изменить"),
-            ["DeckKeySession"] = ("to session", "к сессии"),
-            ["DeckKeyBack"] = ("to decks", "к колодам"),
             ["SearchFound"] = ("{0} found", "найдено {0}"),
             ["SearchFoundTitle"] = ("Found {0}", "Найдено {0}"),
             ["SearchRecent"] = ("{0} recent and archived", "недавние и архив {0}"),
@@ -3582,9 +3577,6 @@ public static class Strings
     /// not done
     public static string KeysUndone => Get("KeysUndone");
 
-    /// criterion
-    public static string KeysCriterion => Get("KeysCriterion");
-
     /// release
     public static string KeysRelease => Get("KeysRelease");
 
@@ -3731,9 +3723,6 @@ public static class Strings
 
     /// expand
     public static string KeysUnfold => Get("KeysUnfold");
-
-    /// new
-    public static string KeysNew => Get("KeysNew");
 
     /// new deck
     public static string KeysNewDeck => Get("KeysNewDeck");
@@ -3930,9 +3919,6 @@ public static class Strings
     /// open deck
     public static string DecksKeyOpenDeck => Get("DecksKeyOpenDeck");
 
-    /// new deck
-    public static string DecksKeyNewDeck => Get("DecksKeyNewDeck");
-
     /// later
     public static string DeckLater => Get("DeckLater");
 
@@ -3941,12 +3927,6 @@ public static class Strings
 
     /// edit
     public static string DeckKeyEdit => Get("DeckKeyEdit");
-
-    /// to session
-    public static string DeckKeySession => Get("DeckKeySession");
-
-    /// to decks
-    public static string DeckKeyBack => Get("DeckKeyBack");
 
     /// {0} found
     public static string SearchFound => Get("SearchFound");

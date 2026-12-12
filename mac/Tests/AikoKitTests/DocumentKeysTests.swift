@@ -4,36 +4,32 @@ import Testing
 @testable import AikoKit
 
 /// The keys line of the card and release windows and the words of their red strip, by the rows of
-/// spec/cases/document-keys. The twin of DocumentKeysTests.cs. One test at a time: the language is
-/// one value for the whole app.
-@Suite(.serialized)
+/// spec/cases/document-keys. The twin of DocumentKeysTests.cs.
 struct DocumentKeysTests {
     private static var cases: JsonObject { SpecCases.json("document-keys") }
 
     @Test(arguments: [(StringLanguage.english, "en"), (StringLanguage.russian, "ru")])
     func everyCardWindowHasThePairsOfTheCases(language: StringLanguage, column: String) {
-        Strings.language = language
-        defer { Strings.language = .english }
-
-        for row in Self.cases["card"]?.arrayValue ?? [] {
-            same(row, column, DocumentKeys.card(Self.card(row["state"])))
+        Strings.$spoken.withValue(language) {
+            for row in Self.cases["card"]?.arrayValue ?? [] {
+                same(row, column, DocumentKeys.card(Self.card(row["state"])))
+            }
         }
     }
 
     @Test(arguments: [(StringLanguage.english, "en"), (StringLanguage.russian, "ru")])
     func everyReleaseWindowHasThePairsOfTheCases(language: StringLanguage, column: String) {
-        Strings.language = language
-        defer { Strings.language = .english }
-
-        for row in Self.cases["release"]?.arrayValue ?? [] {
-            let state = row["state"]
-            same(row, column, DocumentKeys.release(ReleaseWindowState(
-                criteria: Int(state?["criteria"]?.int64Value ?? 0),
-                open: Int(state?["open"]?.int64Value ?? 0),
-                shipped: state?["shipped"]?.boolValue ?? false,
-                goal: state?["goal"]?.boolValue ?? false,
-                inSession: state?["session"]?.boolValue ?? false,
-                deleting: state?["deleting"]?.boolValue ?? false)))
+        Strings.$spoken.withValue(language) {
+            for row in Self.cases["release"]?.arrayValue ?? [] {
+                let state = row["state"]
+                same(row, column, DocumentKeys.release(ReleaseWindowState(
+                    criteria: Int(state?["criteria"]?.int64Value ?? 0),
+                    open: Int(state?["open"]?.int64Value ?? 0),
+                    shipped: state?["shipped"]?.boolValue ?? false,
+                    goal: state?["goal"]?.boolValue ?? false,
+                    inSession: state?["session"]?.boolValue ?? false,
+                    deleting: state?["deleting"]?.boolValue ?? false)))
+            }
         }
     }
 
@@ -49,35 +45,33 @@ struct DocumentKeysTests {
 
     @Test(arguments: [(StringLanguage.english, "en"), (StringLanguage.russian, "ru")])
     func theStripSaysWhatGoesAndWhatStays(language: StringLanguage, column: String) {
-        Strings.language = language
-        defer { Strings.language = .english }
+        Strings.$spoken.withValue(language) {
+            for row in Self.cases["strip"]?.arrayValue ?? [] {
+                let words = DocumentKeys.releaseDeleteWords(
+                    criteria: Int(row["criteria"]?.int64Value ?? 0),
+                    cards: Int(row["cards"]?.int64Value ?? 0),
+                    goal: row["goal"]?.boolValue ?? false)
 
-        for row in Self.cases["strip"]?.arrayValue ?? [] {
-            let words = DocumentKeys.releaseDeleteWords(
-                criteria: Int(row["criteria"]?.int64Value ?? 0),
-                cards: Int(row["cards"]?.int64Value ?? 0),
-                goal: row["goal"]?.boolValue ?? false)
-
-            #expect(words == row[column]?.stringValue)
+                #expect(words == row[column]?.stringValue)
+            }
         }
     }
 
     @Test(arguments: [(StringLanguage.english, "en"), (StringLanguage.russian, "ru")])
     func aLinkedSessionSaysItsEnvironmentAndHowLong(language: StringLanguage, column: String) {
-        Strings.language = language
-        defer { Strings.language = .english }
-
-        for row in Self.cases["session"]?.arrayValue ?? [] {
-            let minutes = Double(row["minutes"]?.int64Value ?? 0)
-            #expect(DocumentKeys.session("Aiko", minutes * 60) == row[column]?.stringValue)
+        Strings.$spoken.withValue(language) {
+            for row in Self.cases["session"]?.arrayValue ?? [] {
+                let minutes = Double(row["minutes"]?.int64Value ?? 0)
+                #expect(DocumentKeys.session("Aiko", minutes * 60) == row[column]?.stringValue)
+            }
         }
     }
 
     @Test
     func aNameTakesTheQuotesOfTheLanguage() {
-        Strings.language = .russian
-        #expect(DocumentKeys.quoted("Winter Route") == "«Winter Route»")
-        Strings.language = .english
+        Strings.$spoken.withValue(.russian) {
+            #expect(DocumentKeys.quoted("Winter Route") == "«Winter Route»")
+        }
         #expect(DocumentKeys.quoted("Winter Route") == "“Winter Route”")
     }
 

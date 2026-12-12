@@ -5854,13 +5854,6 @@
     ]
   ],
   [
-    "KeysCriterion",
-    [
-      "criterion",
-      "критерий"
-    ]
-  ],
-  [
     "KeysRelease",
     [
       "release",
@@ -6201,13 +6194,6 @@
     [
       "expand",
       "развернуть"
-    ]
-  ],
-  [
-    "KeysNew",
-    [
-      "new",
-      "новая"
     ]
   ],
   [
@@ -6666,13 +6652,6 @@
     ]
   ],
   [
-    "DecksKeyNewDeck",
-    [
-      "new deck",
-      "новая колода"
-    ]
-  ],
-  [
     "DeckLater",
     [
       "later",
@@ -6691,20 +6670,6 @@
     [
       "edit",
       "изменить"
-    ]
-  ],
-  [
-    "DeckKeySession",
-    [
-      "to session",
-      "к сессии"
-    ]
-  ],
-  [
-    "DeckKeyBack",
-    [
-      "to decks",
-      "к колодам"
     ]
   ],
   [

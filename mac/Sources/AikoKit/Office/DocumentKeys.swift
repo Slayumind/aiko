@@ -191,7 +191,7 @@ public enum DocumentKeys {
 
     private static var archiveKey: DocumentKey { DocumentKey(KeyPair(InputMap.key(.archive), Strings.keysArchive), .archive) }
 
-    private static var closeKey: DocumentKey { DocumentKey(KeyPair(InputMap.key(.back), Strings.keysClose), .close) }
+    private static var closeKey: DocumentKey { DocumentKey(KeyPair(InputMap.key(.back), Strings.planKeyClear), .close) }
 
     /// "Cmd+Enter to session", the same pair as on a screen with a card selected.
     private static func sessionKey(_ inSession: Bool) -> DocumentKey { DocumentKey(KeyPairs.toSession(inSession), .session) }

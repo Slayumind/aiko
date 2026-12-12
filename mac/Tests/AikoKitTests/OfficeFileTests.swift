@@ -87,7 +87,7 @@ struct OfficeFileTests {
         #expect(OfficeFile.readOffice(#"{"cards":[{"title":"T","created":"2026-11-23T10:00:00Z"}]}"#).spoiled)
         #expect(OfficeFile.readOffice(#"{"cards":[{"number":1.0,"title":"T","created":"2026-11-23T10:00:00Z"}]}"#).spoiled)
         #expect(OfficeFile.readOffice(#"{"day":"2026-1-5"}"#).spoiled)
-        #expect(OfficeFile.readOffice(#"{"cards":[\#(card),"when":null}]}"#).spoiled)
+        #expect(OfficeFile.readOffice(#"{"cards":[\#(card),"type":null}]}"#).spoiled)
         #expect(OfficeFile.readOffice(#"{"cards":[\#(card),"when":"today"}]}"#).value.cards.first?.when == .today)
         #expect(OfficeFile.readOffice(#"{"cards":[\#(card),"when":1}]}"#).value.cards.first?.when == .tomorrow)
         #expect(OfficeFile.readOffice(#"{"Cards":[\#(card)}]}"#).value.cards.isEmpty)

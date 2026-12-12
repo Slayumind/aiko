@@ -172,7 +172,7 @@ struct SeriesTests {
         #expect(closed.verb.hasPrefix("done"))
         #expect(held.tone == .danger)
         #expect(held.holds)
-        #expect(held.key.hasPrefix("Enter"))
+        #expect(held.key.hasPrefix("Space"))
         #expect(KeyPairs.delete.tone == .danger)
         #expect(!KeyPairs.delete.holds)
     }

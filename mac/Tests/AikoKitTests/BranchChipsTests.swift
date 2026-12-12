@@ -5,9 +5,7 @@ import Testing
 
 /// The chips of the left column (D-595), the pages in place of a terminal (D-609), the checklist of
 /// the first run (AIKO-664) and the words shared by every screen, by the rows of
-/// spec/cases/branch-chips, terminal-window and checklist-keys. One test at a time: the language is
-/// one value for the whole app.
-@Suite(.serialized)
+/// spec/cases/branch-chips, terminal-window and checklist-keys.
 struct BranchChipsTests {
     private static var chips: JsonObject { SpecCases.json("branch-chips") }
 
@@ -35,16 +33,16 @@ struct BranchChipsTests {
 
     @Test(arguments: languages)
     func theTipSaysTheWholeRow(_ language: StringLanguage, _ column: String) {
-        Strings.language = language
-        defer { Strings.language = .english }
-        for row in Self.chips["rows"]?.arrayValue ?? [] {
-            #expect(BranchChips.row(Self.counts(row)) == row[column]?.stringValue)
-        }
+        Strings.$spoken.withValue(language) {
+            for row in Self.chips["rows"]?.arrayValue ?? [] {
+                #expect(BranchChips.row(Self.counts(row)) == row[column]?.stringValue)
+            }
 
-        for row in Self.chips["where"]?.arrayValue ?? [] {
-            let branch: WindowBranch = row["branch"]?.stringValue == "Office" ? .office : .agents
-            let words = BranchChips.where(branch, folded: row["folded"]?.boolValue ?? false, row["environment"]?.stringValue ?? "")
-            #expect(words == row[column]?.stringValue)
+            for row in Self.chips["where"]?.arrayValue ?? [] {
+                let branch: WindowBranch = row["branch"]?.stringValue == "Office" ? .office : .agents
+                let words = BranchChips.where(branch, folded: row["folded"]?.boolValue ?? false, row["environment"]?.stringValue ?? "")
+                #expect(words == row[column]?.stringValue)
+            }
         }
     }
 
@@ -82,7 +80,6 @@ struct BranchChipsTests {
 
     @Test
     func eachPageInPlaceOfATerminalHasItsPairs() {
-        Strings.language = .english
         for row in SpecCases.json("terminal-window")["mainKeys"]?.arrayValue ?? [] {
             let pairs: [KeyPair]
             switch row["page"]?.stringValue {
@@ -136,7 +133,6 @@ struct BranchChipsTests {
 
     @Test
     func theWordsOfTheChecklistAreTheCases() {
-        Strings.language = .english
         for row in Self.checklist["start"]?.arrayValue ?? [] {
             #expect(ChecklistKeys.start(office: row["office"]?.boolValue ?? false).verb == row["verb"]?.stringValue)
         }
@@ -158,17 +154,17 @@ struct BranchChipsTests {
         (StringLanguage.english, ["December", "Dec", "December 6", "4:20 PM", "2 of 3", "2 of 3 ticked"]),
     ])
     func datesAndProgressAreWrittenInTheLanguageOfTheWindow(_ language: StringLanguage, _ words: [String]) {
-        Strings.language = language
-        defer { Strings.language = .english }
-        #expect(DateWords.month(12) == words[0])
-        #expect(DateWords.month("2026-12") == words[0])
-        #expect(DateWords.month("later") == nil)
-        #expect(DateWords.shortMonth(12) == words[1])
-        #expect(DateWords.dayMonth(DateOnly(2026, 12, 6)) == words[2])
-        #expect(DateWords.time(OfficeMoment(2026, 12, 6, 16, 20)) == words[3])
-        let items = [true, false, true]
-        #expect(ProgressWords.of(items) { $0 } == words[4])
-        #expect(ProgressWords.ticked(items) { $0 } == words[5])
+        Strings.$spoken.withValue(language) {
+            #expect(DateWords.month(12) == words[0])
+            #expect(DateWords.month("2026-12") == words[0])
+            #expect(DateWords.month("later") == nil)
+            #expect(DateWords.shortMonth(12) == words[1])
+            #expect(DateWords.dayMonth(DateOnly(2026, 12, 6)) == words[2])
+            #expect(DateWords.time(OfficeMoment(2026, 12, 6, 16, 20)) == words[3])
+            let items = [true, false, true]
+            #expect(ProgressWords.of(items) { $0 } == words[4])
+            #expect(ProgressWords.ticked(items) { $0 } == words[5])
+        }
     }
 
     @Test(arguments: [

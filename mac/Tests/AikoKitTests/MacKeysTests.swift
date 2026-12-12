@@ -12,7 +12,7 @@ struct MacKeysTests {
     }
 
     @Test func theKeysSayCmd() {
-        #expect(Strings.table["TerminalNewSessionKey"]?.english == "Cmd+Shift+T")
-        #expect(Strings.table["OfficeSearchTip"]?.russian == "Поиск · Cmd+Shift+K")
+        #expect(Strings.terminalNewSessionKey == "Cmd+Enter")
+        #expect(Strings.officeSearchTip.hasSuffix(" · Cmd+Shift+K"))
     }
 }

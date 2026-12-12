@@ -463,7 +463,7 @@ struct OfficeServerTests {
     }
 
     @Test(arguments: [
-        (#"{"deck":"AIKO","ownerAsked":true}"#, "Nothing to change: give a name, a kind, an icon, a colour or a description."),
+        (#"{"deck":"AIKO","ownerAsked":true}"#, "Nothing to change: give a name, a kind, an icon, a colour, a description or a folder."),
         (#"{"deck":"NOPE","name":"X","ownerAsked":true}"#, "Not found: deck NOPE."),
     ])
     func deckEditSaysWhatIsWrong(_ arguments: String, _ start: String) {
@@ -492,11 +492,59 @@ struct OfficeServerTests {
 
     @Test
     func theAgentTicksACriterionButTakesATickOffOnlyOnTheOwnersWord() {
-        let ticked = Self.call("office_tick_criterion", #"{"release":1,"criterion":2}"#)
+        #expect(Self.isError(Self.call("office_tick_criterion", #"{"release":1,"criterion":2}"#)))
+        let ticked = Self.call("office_tick_criterion", #"{"release":1,"criterion":2,"now":"звать продактов в канал"}"#)
         #expect(ticked.book.office.findRelease(1)?.criteria[1].done == true)
+        #expect(ticked.book.office.findRelease(1)?.criteria[1].now == "звать продактов в канал")
+        #expect(Self.text(Self.call("office_release", #"{"release":1}"#, ticked.book.office)).contains("     now: звать продактов в канал"))
 
         #expect(Self.isError(Self.call("office_tick_criterion", #"{"release":1,"criterion":2,"done":false}"#, ticked.book.office)))
-        #expect(!Self.isError(Self.call("office_tick_criterion", #"{"release":1,"criterion":2,"done":false,"ownerAsked":true}"#, ticked.book.office)))
+        let untick = Self.call("office_tick_criterion", #"{"release":1,"criterion":2,"done":false,"ownerAsked":true}"#, ticked.book.office)
+        #expect(!Self.isError(untick))
+        #expect(untick.book.office.findRelease(1)?.criteria[1].now == nil)
+    }
+
+    @Test
+    func wavesAreMadeOnTheOwnersWordAndTheAgentLaysCardsIntoThem() {
+        #expect(Self.isError(Self.call("office_wave_add", #"{"release":1,"name":"Editors on Drafts"}"#)))
+
+        let added = Self.call("office_wave_add", #"{"release":1,"name":"Editors on Drafts","ownerAsked":true}"#)
+        #expect(Self.text(added) == "Added wave 1 · Editors on Drafts to release #1.")
+
+        let laid = Self.call("office_set_wave", #"{"refs":["AIKO-1"],"wave":1}"#, added.book.office)
+        let live = Self.call("office_wave_live", #"{"release":1,"wave":1}"#, laid.book.office)
+        let release = Self.text(Self.call("office_release", #"{"release":1}"#, live.book.office))
+
+        #expect(release.contains("Wave 1 · Editors on Drafts · live since"))
+        #expect(release.range(of: "Wave 1").map { release[$0.lowerBound...].contains("AIKO-1") } == true)
+        #expect(Self.text(Self.call("office_show", #"{"refs":["AIKO-1"]}"#, live.book.office)).contains("In wave 1 · Editors on Drafts · live"))
+
+        let deleted = Self.call("office_wave_delete", #"{"release":1,"wave":1,"ownerAsked":true}"#, live.book.office)
+        #expect(deleted.book.office.findCard(1)?.wave == nil)
+        #expect(deleted.book.office.findCard(1)?.release == 1)
+    }
+
+    /// A spoiled Office never reads as an empty one: the answer names the file and the environment,
+    /// and the start of a session says the same.
+    @Test
+    func aSpoiledOfficeIsNamedAndNeverReadAsEmpty() {
+        #expect(OfficeServer.spoiledText("office.json", environment: "work").hasPrefix("Aiko could not read office.json of the environment work: the file is spoiled."))
+        #expect(OfficeServer.spoiledText("office.json").hasPrefix("Aiko could not read office.json of this environment"))
+        #expect(OfficeBridge.spoiledStartOutput("archive.json").contains("could not read archive.json"))
+    }
+
+    /// The daily norm warns and never refuses (D-606): the card comes into a full Today, and the
+    /// answer asks the agent to tell the owner.
+    @Test
+    func aSessionTakesACardIntoAFullTodayWithAWarning() {
+        let office = OfficeCards.move(Self.sample(), 1, .today, Self.now).office.with { $0.dailyNorm = 1 }
+
+        let reply = Self.call("office_session_link", #"{"ref":"AIKO-2"}"#, office)
+
+        #expect(!Self.isError(reply))
+        #expect(reply.book.office.findCard(2)?.when == .today)
+        #expect(Self.text(reply).contains("AIKO-2 came into a full Today."))
+        #expect(Self.text(reply).contains("Tell the owner in one line."))
     }
 
     @Test
@@ -511,7 +559,9 @@ struct OfficeServerTests {
 
     @Test
     func planDayProposesWithinTheSumOfBothNormsAndChangesNothing() {
-        let home = Self.sample().with { $0.dailyNorm = 1 }
+        // Only AIKO-1 stays free here: the second card and the inbox one are planned for tomorrow.
+        var home = OfficeCards.move(Self.sample(), 2, .tomorrow, Self.now).office
+        home = OfficeCards.move(home, 3, .tomorrow, Self.now).office.with { $0.dailyNorm = 1 }
         let work = Self.otherOffice().with { $0.dailyNorm = 1 }
 
         let reply = Self.call("office_plan_day", "{}", home, other: DayPlanOffice("work", work, here: false))
