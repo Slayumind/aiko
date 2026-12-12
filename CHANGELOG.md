@@ -54,6 +54,9 @@ the Mac gets them in a later version.
 
 ### Changed
 
+- When you say stop or ask "why", the agent first checks the fact its work rests on, on the live
+  system, and shows what it measured and what it only concluded (`/aiko:work-cycle`,
+  `/aiko:research`).
 - **One line of keys.** Each screen has the keys of its actions in the line at the bottom, and a
   click on a pair does the same as the key. Deleting a card, closing a session and stopping all
   sessions ask with a red strip: hold Space for half a second, or press Esc to keep it.

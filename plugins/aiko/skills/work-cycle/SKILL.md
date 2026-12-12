@@ -123,6 +123,17 @@ A release with all criteria ticked ships right away, without waiting for the wee
   your work, not the user's homework. The user picks in the conversation.
 - A short "ok" to a big decision late in a long day: ask whether to put it off.
 
+## When the user says stop
+
+- "Stop", "why", "I do not understand" or a second correction on one topic means: check the base,
+  not dig deeper. Name the one fact the work rests on and check it on the live system before any
+  new work. More proof for the same line is not an answer.
+- Show what is, with sources: what was measured and what was concluded. A conclusion written as a
+  fact in a note or a doc is the usual cause.
+- The user's product scenarios come before technical options. If they have not described them,
+  ask; do not choose for them.
+- Nothing goes to another team or person until its claim was checked live in this session.
+
 ## A smaller task
 
 1. **Questions first**, one list in three groups: what the user can do; how it looks and behaves;
