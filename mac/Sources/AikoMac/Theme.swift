@@ -50,24 +50,22 @@ enum Theme {
         static let limitLineNear = Rgba(0xFD, 0xE0, 0x47, alpha: 0x8C / 255.0)
         static let limitLineClose = Rgba(0xFE, 0x9A, 0x00, alpha: 0xBF / 255.0)
         static let limitLineEnd = Rgba(0xFF, 0x64, 0x67, alpha: 0xBF / 255.0)
-        /// The deck colours of the Office: the deck colours of the site without the three status colours, and three new ones (olive, steel, indigo). The last two deck colours, muted and foreground, are the tokens Muted and Ink. They only tell decks apart; a status never takes one of them.
-        static let deckCoral = Rgba(0xFF, 0x82, 0x70)
-        static let deckOlive = Rgba(0xAF, 0xB1, 0x5B)
-        static let deckLime = Rgba(0xAF, 0xE7, 0x73)
-        static let deckTeal = Rgba(0x24, 0xDC, 0xC3)
-        static let deckCyan = Rgba(0x00, 0xD3, 0xF2)
-        static let deckSky = Rgba(0x11, 0xA9, 0xF6)
-        static let deckSteel = Rgba(0x89, 0xB1, 0xCD)
-        static let deckIndigo = Rgba(0x64, 0x94, 0xF2)
-        /// Violet: the light violet that limits gave up, for decks too; the voice of Aiko has it in the terminal.
-        static let deckViolet = Rgba(0xC9, 0xB6, 0xFF)
-        static let deckOrchid = Rgba(0xD4, 0x77, 0xCD)
-        static let deckLavender = Rgba(0xF7, 0xBC, 0xF0)
-        static let deckRose = Rgba(0xEB, 0x70, 0x9B)
+        /// The deck colours of the Office, tuned to the colours of the statuses. The green of the statuses is one of them; their orange and red never are. The last two deck colours, muted and foreground, are the tokens Muted and Ink.
+        static let deckCoral = Rgba(0xFD, 0x84, 0x53)
+        static let deckOlive = Rgba(0xB2, 0xB2, 0x09)
+        static let deckLime = Rgba(0x8A, 0xC6, 0x52)
+        static let deckGreen = Rgba(0x00, 0xBC, 0x7D)
+        static let deckTeal = Rgba(0x04, 0xC5, 0xB5)
+        static let deckCyan = Rgba(0x00, 0xC0, 0xDA)
+        static let deckSky = Rgba(0x04, 0xB0, 0xFB)
+        static let deckIndigo = Rgba(0x75, 0x98, 0xFF)
+        static let deckViolet = Rgba(0xAD, 0x8D, 0xFD)
+        static let deckOrchid = Rgba(0xD6, 0x7E, 0xDB)
+        static let deckRose = Rgba(0xE9, 0x6F, 0xA3)
         /// The tone of the glass of the landing strip over its blurred picture.
         static let glassTint = Rgba(0x17, 0x17, 0x17, alpha: 0x0D / 255.0)
-        /// The voice of the personality: its sample in the settings and its lines in the terminal, the light violet that limits gave up.
-        static let voiceInk = Rgba(0xC9, 0xB6, 0xFF)
+        /// The voice of the personality: its sample in the settings and its lines in the terminal, in the green of the statuses.
+        static let voiceInk = Rgba(0x00, 0xBC, 0x7D)
         // END tools/tokens.py (colours)
     }
 
