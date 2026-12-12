@@ -60,6 +60,8 @@ enum Theme {
         static let scrim = Rgba(0x0A, 0x0A, 0x0A, alpha: 0x99 / 255.0)
         /// Hairlines are white at low opacity, not a grey of their own: they have to sit on both the card and the raised surface without becoming a line of their own colour.
         static let hairline = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x38 / 255.0)
+        /// The edge of the plate of the app icon on the taskbar (D-617); tools/app-icon.ps1 draws the same.
+        static let plateEdge = Rgba(0x5A, 0x5A, 0x5A)
         /// A place a little lighter than the page: a pinned folder, the spot where a dragged card goes. Never under the mouse: the hover only brightens words and icons (D-540).
         static let softFill = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x12 / 255.0)
         /// The tone of the glass of the landing strip over its blurred picture.
