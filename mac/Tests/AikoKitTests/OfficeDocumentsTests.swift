@@ -3,25 +3,12 @@ import Testing
 
 @testable import AikoKit
 
-/// What the windows of a card and a release decide: the order of the cards of a release, the folder
-/// of a session, the month a release moved from and the dates in words. The prose of a description
+/// The folder of a session for a card or a release, and the dates of the Office in words. The prose of a description
 /// is a shared case (office-checklist).
 struct OfficeDocumentsTests {
     static let now = OfficeMoment(2026, 11, 24, 19, 22, offsetMinutes: 60)
 
     // ---- The release ----
-
-    @Test
-    func theCardsOfAReleaseGoInTheOrderOfTheRow() {
-        var office = OfficeTests.sample()
-        office = OfficeCards.add(office, "AIKO", "Third", OfficeTests.now, .owner, when: .today, release: 1).office
-        office = OfficeCards.add(office, "AIKO", "Fourth", OfficeTests.now, .owner, release: 1).office
-        office = OfficeCards.add(office, "AIKO", "Fifth", OfficeTests.now, .owner, when: .done, release: 1).office
-        office = OfficeCards.add(office, "AIKO", "Out of it", OfficeTests.now, .owner, when: .today).office
-
-        #expect(OfficeDocuments.releaseCards(office, 1).map(\.title) == ["Third", "First", "Fourth", "Fifth"])
-        #expect(OfficeDocuments.releaseCards(office, 9).isEmpty)
-    }
 
     @Test
     func aSessionStartsInTheFirstFolderOfTheDeckOrInTheOffice() {
@@ -33,21 +20,6 @@ struct OfficeDocumentsTests {
         office.decks[0].folders = ["/work/aiko", "/work/site"]
         #expect(OfficeDocuments.sessionFolder(office, deck: "AIKO", officeFolder: "/office") == "/work/aiko")
         #expect(OfficeDocuments.sessionFolder(office, deck: "aiko", officeFolder: "/office") == "/work/aiko")
-    }
-
-    @Test
-    func aReleaseIsMovedFromAMonthThatIsOverOrFromItsLastMove() {
-        let today = DateOnly(2026, 11, 24)
-        var release = OfficeRelease(number: 1, deck: "AIKO", name: "Cards & Decks")
-        #expect(OfficeDocuments.movedFrom(release, today) == nil)
-
-        release.month = "2026-12"
-        release.moves = [ReleaseMove(from: "2026-10", to: "2026-11", on: DateOnly(2026, 10, 31)),
-                         ReleaseMove(from: "2026-11", to: "2026-12", on: DateOnly(2026, 11, 20))]
-        #expect(OfficeDocuments.movedFrom(release, today) == "2026-11")
-
-        release.month = "2026-10"
-        #expect(OfficeDocuments.movedFrom(release, today) == "2026-10")
     }
 
     // ---- The dates ----

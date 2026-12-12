@@ -12,45 +12,6 @@ public class OfficeArchiveAndSettingsTests
     private static readonly DateTimeOffset Now = new(2026, 11, 23, 10, 0, 0, Moscow);
 
     [Fact]
-    public void Archive_search_keeps_only_the_chosen_deck()
-    {
-        var archive = new OfficeArchive
-        {
-            Cards =
-            [
-                Card(1, "AIKO", "Make the archive") with { ArchivedAt = Now },
-                Card(2, "SL", "Make the site") with { ArchivedAt = Now.AddDays(-1) },
-                Card(3, "AIKO", "Fix the list") with { ArchivedAt = Now.AddDays(-2) },
-            ],
-        };
-
-        Assert.Equal([1, 3], OfficeArchiving.Search(archive, null, _ => null, "AIKO").Select(c => c.Number));
-        Assert.Equal([1, 3], OfficeArchiving.Search(archive, null, _ => null, "aiko").Select(c => c.Number));
-        Assert.Equal([1], OfficeArchiving.Search(archive, "make", _ => null, "AIKO").Select(c => c.Number));
-        Assert.Equal([1, 2, 3], OfficeArchiving.Search(archive, null, _ => null).Select(c => c.Number));
-    }
-
-    [Fact]
-    public void Archive_months_follow_the_list_and_the_clock_of_the_archiving()
-    {
-        var cards = new List<OfficeCard>
-        {
-            Card(1, "AIKO", "A") with { ArchivedAt = Now },
-            Card(2, "AIKO", "B") with { ArchivedAt = Now.AddDays(-30) },
-
-            // Late on the 31st of October in Moscow is already November in UTC: it stays in October.
-            Card(3, "AIKO", "C") with { ArchivedAt = new DateTimeOffset(2026, 10, 31, 23, 30, 0, Moscow) },
-            Card(4, "AIKO", "D") with { ArchivedAt = new DateTimeOffset(2025, 12, 1, 9, 0, 0, Moscow) },
-        };
-
-        var months = OfficeArchiving.Months(cards);
-
-        Assert.Equal([new DateOnly(2026, 11, 1), new DateOnly(2026, 10, 1), new DateOnly(2025, 12, 1)], months.Select(m => m.Month));
-        Assert.Equal([[1], [2, 3], [4]], months.Select(m => m.Cards.Select(c => c.Number).ToArray()));
-        Assert.Empty(OfficeArchiving.Months([]));
-    }
-
-    [Fact]
     public void Daily_norm_is_set_and_kept_between_one_and_the_most()
     {
         Assert.Equal(OfficeData.DefaultDailyNorm, OfficeData.Empty.DailyNorm);

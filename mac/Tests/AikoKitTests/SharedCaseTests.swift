@@ -841,31 +841,6 @@ struct SharedCaseTests {
     }
 
     @Test
-    func everyTabSaysItsLimitTheSameWay() {
-        let now = Date(timeIntervalSince1970: 1_791_892_800)
-
-        for row in SpecCases.json("limit-badge")["labels"]?.arrayValue ?? [] {
-            let language: StringLanguage = row["language"]?.stringValue == "ru" ? .russian : .english
-            let snapshot = LimitSnapshot(
-                environment: "claude",
-                source: .statusLine,
-                receivedAt: now,
-                windows: (row["windows"]?.arrayValue ?? []).map {
-                    LimitWindow(
-                        kind: $0["kind"]?.stringValue == "sevenDay" ? .sevenDay : .fiveHour,
-                        percent: Int($0["percent"]?.doubleValue ?? 0),
-                        resetsAt: now.addingTimeInterval($0["resetsInSeconds"]?.doubleValue ?? 0))
-                })
-            let form = TitleTabForm(rawValue: row["form"]?.stringValue ?? "") ?? .full
-
-            let label = Strings.$spoken.withValue(language) {
-                LimitBadge.forSnapshot(snapshot, now)?.label(form, now, TimeZone(identifier: "UTC")!)
-            }
-            #expect(label == row["label"]?.stringValue, "\(row["name"]?.stringValue ?? "")")
-        }
-    }
-
-    @Test
     func everyLeftoverOfABridgeIsFoundTheSameWay() {
         let now = Date(timeIntervalSince1970: 1_792_152_000)
         for row in SpecCases.json("snapshot-leftovers")["files"]?.arrayValue ?? [] {

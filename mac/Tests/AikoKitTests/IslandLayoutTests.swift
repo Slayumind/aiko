@@ -18,11 +18,13 @@ struct IslandLayoutTests {
         #expect(frame.size == Extent(66, 34))
     }
 
+    /// Along a side both lines show, so the island is two points taller there.
     @Test
-    func twoRingsOnASideEdgeMakeA40By60Island() {
+    func twoRingsOnASideEdgeStandInTheSameRow() {
         let frame = Self.two(.left)
 
-        #expect(frame.size == Extent(40, 60))
+        #expect(frame.size == Extent(66, 36))
+        #expect(frame.spots[0].ring.y == frame.spots[1].ring.y)
     }
 
     @Test
@@ -54,15 +56,12 @@ struct IslandLayoutTests {
         #expect(docked.size == inHand.size)
     }
 
-    @Test
-    func theRingsStandInARowOnATopEdgeAndInAColumnOnASideOne() {
-        let row = Self.two(.top).spots
-        let column = Self.two(.left).spots
+    @Test(arguments: ScreenEdge.allCases)
+    func theRingsStandInARowAtEveryEdge(edge: ScreenEdge) {
+        let row = Self.two(edge).spots
 
         #expect(row[1].ring.x == row[0].ring.right + IslandLayout.ringGap)
         #expect(row[0].ring.y == row[1].ring.y)
-        #expect(column[1].ring.y == column[0].ring.bottom + IslandLayout.ringGap)
-        #expect(column[0].ring.x == column[1].ring.x)
     }
 
     @Test
@@ -71,23 +70,28 @@ struct IslandLayoutTests {
         let open = Self.two(.top, unfold: 1)
 
         #expect(open.size.height == folded.size.height)
-        #expect(open.size.width == folded.size.width + (2 * (Self.words.width + IslandLayout.wordsGapBeside)))
+        #expect(open.size.width == folded.size.width + (2 * (Self.words.width + IslandLayout.wordsGap)))
     }
 
+    /// Open, each ring says whose it is: the letter of its environment before it (D-421).
     @Test
-    func openingThePercentagesMakesASideIslandTaller() {
-        let folded = Self.two(.left)
-        let open = Self.two(.left, unfold: 1)
+    func theLetterOfTheEnvironmentSlidesOutBeforeItsRing() {
+        let letter = Extent(7, 13)
+        let folded = IslandLayout.frame(labels: [Self.words], letters: [letter], edge: .left)
+        let open = IslandLayout.frame(labels: [Self.words], letters: [letter], edge: .left, unfold: 1)
 
-        #expect(open.size.height == folded.size.height + (2 * (Self.words.height + IslandLayout.wordsGapUnder)))
-        #expect(open.size.width > folded.size.width)
+        #expect(folded.spots[0].letterClip.width == 0)
+        #expect(open.spots[0].letter.width == 7)
+        #expect(open.spots[0].ring.x == open.spots[0].letter.right + IslandLayout.wordsGap)
+        #expect(open.size.width == folded.size.width + 7 + Self.words.width + (2 * IslandLayout.wordsGap))
+        #expect(open.size.height == folded.size.height)
     }
 
     @Test
     func halfwayOpenHalfOfThePercentageIsOnShow() {
         let half = Self.two(.top, unfold: 0.5).spots[0]
 
-        #expect(half.clip.width == (Self.words.width + IslandLayout.wordsGapBeside) / 2)
+        #expect(half.clip.width == (Self.words.width + IslandLayout.wordsGap) / 2)
         #expect(half.clip.height == Self.words.height / 2)
     }
 
@@ -99,7 +103,7 @@ struct IslandLayoutTests {
 
         #expect(half.words.width == open.words.width)
         #expect(half.words.height == open.words.height)
-        #expect(half.words.x == half.clip.x + IslandLayout.wordsGapBeside)
+        #expect(half.words.x == half.clip.x + IslandLayout.wordsGap)
     }
 
     @Test
@@ -115,17 +119,15 @@ struct IslandLayoutTests {
         expectClose(opacity, IslandLayout.wordsOpacity(share), places: 6)
     }
 
-    /// The island closes in on the face, and the face has the same room on every side whatever
-    /// edge the island is on (D-211).
+    /// The island closes in on the face, and the face has the same room on every side (D-211).
     @Test(arguments: ScreenEdge.allCases)
-    func withTheFaceTheIslandIsA34PointSquare(edge: ScreenEdge) {
+    func withTheFaceTheIslandIsASquare(edge: ScreenEdge) {
         let frame = Self.two(edge, unfold: 1, faceFit: 1)
+        let room = IslandLayout.roomAlong(edge)
 
-        #expect(frame.size == Extent(34, 34))
-        #expect(frame.face.x == 8)
-        #expect(frame.face.y == 8)
-        #expect(frame.size.width - frame.face.right == 8)
-        #expect(frame.size.height - frame.face.bottom == 8)
+        #expect(frame.size == Extent(18 + (2 * room), 18 + (2 * room)))
+        #expect(frame.face.x == room)
+        #expect(frame.face.y == room)
     }
 
     @Test
@@ -177,11 +179,11 @@ struct IslandLayoutTests {
     }
 
     @Test
-    func onASideEdgeTheMarksStandInAColumnSixApart() {
+    func onASideEdgeTheMarksStandInTheSameRow() {
         let frame = IslandLayout.frame(labels: [Self.words], edge: .left, sessions: [Self.one, Self.one])
 
-        #expect(frame.marks[1].sign.y - frame.marks[0].sign.y == 13 + 6)
-        #expect(frame.marks[0].sign.y > frame.spots[0].ring.bottom)
+        #expect(frame.marks[1].sign.x - frame.marks[0].sign.x == 33)
+        #expect(frame.marks[0].sign.centreY == frame.spots[0].ring.centreY)
     }
 
     @Test

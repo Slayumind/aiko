@@ -1,8 +1,8 @@
 import AikoKit
 import AppKit
 
-/// The island itself: one ring per environment, and a percentage that slides out beside each ring
-/// when the island unfolds (D-161). The twin of IslandPanel.xaml and IslandPanel.xaml.cs.
+/// The island itself: one ring per environment, with the letter of the environment before it and its
+/// percentage after it, which slide out when the island unfolds (D-161, D-421). The twin of IslandPanel.xaml and IslandPanel.xaml.cs.
 ///
 /// It draws what IslandLayout worked out and answers the mouse; it decides nothing. Its y grows
 /// downwards, as the layout counts, so the numbers can be drawn as they are.
@@ -66,6 +66,7 @@ final class IslandView: NSView {
     private func islandFrame() -> IslandFrame {
         IslandLayout.frame(
             labels: cards.map { words(for: $0).size },
+            letters: cards.map { letter(of: $0).size },
             edge: edge,
             docked: docked,
             unfold: unfold,
@@ -177,22 +178,23 @@ final class IslandView: NSView {
         }
     }
 
+    /// The letter before the ring and the percentage after it.
     private func drawWords(_ spot: IslandRingSpot, _ index: Int, _ alpha: CGFloat) {
-        guard spot.clip.width > 0, spot.clip.height > 0, index < cards.count else { return }
-
+        guard index < cards.count else { return }
         let opacity = CGFloat(IslandLayout.wordsOpacity(unfold)) * alpha
         guard opacity > 0 else { return }
+        draw(letter(of: cards[index]), at: spot.letter, in: spot.letterClip, opacity)
+        draw(words(for: cards[index]), at: spot.words, in: spot.clip, opacity)
+    }
 
+    /// The words keep their own size and are cut off, so they slide into view instead of being
+    /// squeezed (UnfoldPanel.cs).
+    private func draw(_ words: Words, at place: Box, in clip: Box, _ opacity: CGFloat) {
+        guard clip.width > 0, clip.height > 0 else { return }
         NSGraphicsContext.saveGraphicsState()
         defer { NSGraphicsContext.restoreGraphicsState() }
-
-        // The words keep their own size and are cut off, so they slide into view instead of being
-        // squeezed (UnfoldPanel.cs).
-        NSBezierPath(rect: NSRect(
-            x: spot.clip.x, y: spot.clip.y, width: spot.clip.width, height: spot.clip.height)).setClip()
-
-        let text = words(for: cards[index])
-        text.draw(at: NSPoint(x: spot.words.x, y: spot.words.y), opacity: opacity)
+        NSBezierPath(rect: NSRect(x: clip.x, y: clip.y, width: clip.width, height: clip.height)).setClip()
+        words.draw(at: NSPoint(x: place.x, y: place.y), opacity: opacity)
     }
 
     private func drawFace(_ frame: IslandFrame) {
@@ -223,16 +225,22 @@ final class IslandView: NSView {
         Words(card.iconRow.map { "\($0.percent)%" } ?? "—")
     }
 
-    /// One percentage, measured and drawn with the same font.
+    private func letter(of card: CardState) -> Words {
+        Words(EnvironmentInitial.of(card.environment), Theme.nsMuted)
+    }
+
+    /// Some words of the island, measured and drawn with the same font.
     struct Words {
         let text: String
+        private let tone: NSColor
         private let attributes: [NSAttributedString.Key: Any]
 
-        init(_ text: String) {
+        init(_ text: String, _ tone: NSColor = Theme.nsInk) {
             self.text = text
+            self.tone = tone
             attributes = [
                 .font: Theme.monoFont(Theme.textTiny),
-                .foregroundColor: Theme.nsInk,
+                .foregroundColor: tone,
             ]
         }
 
@@ -243,7 +251,7 @@ final class IslandView: NSView {
 
         func draw(at point: NSPoint, opacity: CGFloat) {
             var faded = attributes
-            faded[.foregroundColor] = Theme.nsInk.withAlphaComponent(opacity)
+            faded[.foregroundColor] = tone.withAlphaComponent(opacity)
             (text as NSString).draw(at: point, withAttributes: faded)
         }
     }

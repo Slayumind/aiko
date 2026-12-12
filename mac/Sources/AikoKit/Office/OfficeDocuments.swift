@@ -1,25 +1,11 @@
 import Foundation
 
-/// What the windows of a card and a release decide that is not a rule of the Office: the cards of a
-/// release in their order, the folder a session for a card or a release starts in, and the month a
-/// release was moved from. On Windows these live in OfficeReleasePage.cs, OfficeLook.cs and
-/// TerminalHost.Office.cs. The prose of a description is the core's (Checklist.prose).
+/// The folder a session for a card or a release starts in. On Windows it is in TerminalHost.Office.cs.
 public enum OfficeDocuments {
-    /// The cards of a release in the order of the row, the nearest first (CardOrder).
-    public static func releaseCards(_ office: OfficeData, _ release: Int) -> [OfficeCard] {
-        office.cards.filter { $0.release == release }.inRow()
-    }
-
     /// A session for a card or a release starts in the first folder of its deck, or in the Office
     /// folder when the deck has none (D-481).
     public static func sessionFolder(_ office: OfficeData, deck: String?, officeFolder: String) -> String {
         deck.flatMap { office.findDeck($0)?.folders.first } ?? officeFolder
-    }
-
-    /// The month ("2026-10") a release is shown as moved from: the month of a promise that is over,
-    /// or the month of its last move. Nil when it was never moved.
-    public static func movedFrom(_ release: OfficeRelease, _ today: DateOnly) -> String? {
-        OfficeReleases.isOverdue(release, today) ? release.month : release.moves.last?.from
     }
 }
 
@@ -73,25 +59,6 @@ public enum OfficeCalendar {
     public static func weekday(_ date: DateOnly, russian: Bool) -> String {
         let names = russian ? ["пн", "вт", "ср", "чт", "пт", "сб", "вс"] : ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
         return names[date.isoWeekday - 1]
-    }
-
-    /// A day of Focus: "вт, 24 ноября" or "Tue, November 24".
-    public static func weekdayDayMonth(_ date: DateOnly, russian: Bool) -> String {
-        weekday(date, russian: russian) + ", " + dayMonth(date, russian: russian)
-    }
-
-    /// A month of the archive: "ноябрь 2026" or "November 2026".
-    public static func monthYear(_ date: DateOnly, russian: Bool) -> String {
-        "\(monthName(date.month, genitive: false, russian: russian)) \(date.year)"
-    }
-
-    /// The day a card was archived: "03.10" or "Oct 3".
-    public static func shortDay(_ date: DateOnly, russian: Bool) -> String {
-        guard !russian else {
-            return (date.day < 10 ? "0" : "") + "\(date.day)." + (date.month < 10 ? "0" : "") + "\(date.month)"
-        }
-
-        return "\(english[min(max(date.month, 1), 12) - 1].prefix(3)) \(date.day)"
     }
 
     /// The time of a moment on the clock of now: "19:22" or "7:22 PM".

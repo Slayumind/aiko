@@ -5,7 +5,7 @@ import Testing
 
 /// The rules of the terminal window that came to the Mac before the window itself (D-425), from the
 /// same case files as the Windows tests: notices, title-tabs, window-zoom, count-query, terminal-keys. The twins
-/// of NoticesTests, TitleTabsTests, WindowZoomTests, CountQueryTests, TerminalKeysTests, EnvironmentInitialTests and
+/// of NoticesTests, WindowZoomTests, CountQueryTests, TerminalKeysTests, EnvironmentInitialTests and
 /// CountFormTests.
 struct TerminalRulesTests {
     private static func activity(_ name: String?) -> TerminalActivity? {
@@ -130,31 +130,6 @@ struct TerminalRulesTests {
     func noSessionLeavesNothingToShow() {
         #expect(SessionCounts.none.isEmpty)
         #expect(SessionCounts.none.badge == .none)
-    }
-
-    // ---- title-tabs ----
-
-    @Test
-    func everyWidthNameAndFormGivesTheTabOfTheCases() {
-        let cases = SpecCases.json("title-tabs")
-        for row in cases["forms"]?.arrayValue ?? [] {
-            #expect(TitleTabs.form(for: row["width"]?.doubleValue ?? 0).rawValue == row["form"]?.stringValue)
-        }
-
-        for row in cases["labels"]?.arrayValue ?? [] {
-            let form = TitleTabForm(rawValue: row["form"]?.stringValue ?? "") ?? .full
-            #expect(TitleTabs.label(row["name"]?.stringValue ?? "", form) == row["label"]?.stringValue)
-        }
-
-        for row in cases["words"]?.arrayValue ?? [] {
-            let form = TitleTabForm(rawValue: row["form"]?.stringValue ?? "") ?? .full
-            #expect(TitleTabs.sectionWords(form) == row["words"]?.boolValue)
-        }
-
-        let sections = (cases["sections"]?.arrayValue ?? []).map { row in
-            "\(row["section"]?.stringValue ?? ""):\(row["icon"]?.stringValue ?? "")"
-        }
-        #expect(sections == TitleTabs.sections.map { "\($0.section.rawValue):\($0.icon)" })
     }
 
     // ---- window-zoom ----

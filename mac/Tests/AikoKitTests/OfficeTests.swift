@@ -222,29 +222,6 @@ struct OfficeTests {
     }
 
     @Test
-    func archiveSearchFindsByCardOrReleaseNewestFirst() {
-        let archive = OfficeArchive(cards: [
-            Self.card(1, "Old one").with {
-                $0.archivedAt = Self.now.adding(days: -40)
-                $0.release = 1
-            },
-            Self.card(2, "New one").with { $0.archivedAt = Self.now },
-            Self.card(3, "Other").with { $0.archivedAt = Self.now.adding(days: -1) },
-        ])
-
-        #expect(OfficeArchiving.search(archive, nil, { _ in nil }).map(\.number) == [2, 3, 1])
-        #expect(OfficeArchiving.search(archive, "ONE", { _ in nil }).map(\.number) == [2, 1])
-        #expect(OfficeArchiving.search(archive, "cards &", { $0 == 1 ? "Cards & Decks" : nil }).map(\.number) == [1])
-    }
-
-    @Test
-    func criteriaAreClosedOnlyWhenThereAreSomeAndAllAreTicked() {
-        #expect(!OfficeReleases.criteriaClosed(0, 0))
-        #expect(!OfficeReleases.criteriaClosed(1, 2))
-        #expect(OfficeReleases.criteriaClosed(2, 2))
-    }
-
-    @Test
     func aSecondSessionDoesNotTakeTheCardAnotherOneWorksOn() {
         var office = OfficeCards.setRelease(Self.sample(), 2, 1, .owner).office
         office = OfficeSessions.linkToCard(office, "s1", 1, Self.now).office

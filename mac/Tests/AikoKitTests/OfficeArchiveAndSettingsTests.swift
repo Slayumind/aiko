@@ -13,38 +13,6 @@ struct OfficeArchiveAndSettingsTests {
     static let office = #"C:\Users\me\Aiko\office-aiko"#
 
     @Test
-    func archiveSearchKeepsOnlyTheChosenDeck() {
-        let archive = OfficeArchive(cards: [
-            Self.card(1, "AIKO", "Make the archive").with { $0.archivedAt = Self.now },
-            Self.card(2, "SL", "Make the site").with { $0.archivedAt = Self.now.adding(days: -1) },
-            Self.card(3, "AIKO", "Fix the list").with { $0.archivedAt = Self.now.adding(days: -2) },
-        ])
-
-        #expect(OfficeArchiving.search(archive, nil, { _ in nil }, deck: "AIKO").map(\.number) == [1, 3])
-        #expect(OfficeArchiving.search(archive, nil, { _ in nil }, deck: "aiko").map(\.number) == [1, 3])
-        #expect(OfficeArchiving.search(archive, "make", { _ in nil }, deck: "AIKO").map(\.number) == [1])
-        #expect(OfficeArchiving.search(archive, nil, { _ in nil }).map(\.number) == [1, 2, 3])
-    }
-
-    @Test
-    func archiveMonthsFollowTheListAndTheClockOfTheArchiving() {
-        let cards = [
-            Self.card(1, "AIKO", "A").with { $0.archivedAt = Self.now },
-            Self.card(2, "AIKO", "B").with { $0.archivedAt = Self.now.adding(days: -30) },
-
-            // Late on the 31st of October in Moscow is already November in UTC: it stays in October.
-            Self.card(3, "AIKO", "C").with { $0.archivedAt = OfficeMoment(2026, 10, 31, 23, 30, offsetMinutes: Self.moscow) },
-            Self.card(4, "AIKO", "D").with { $0.archivedAt = OfficeMoment(2025, 12, 1, 9, 0, offsetMinutes: Self.moscow) },
-        ]
-
-        let months = OfficeArchiving.months(cards)
-
-        #expect(months.map(\.month) == [DateOnly(2026, 11, 1), DateOnly(2026, 10, 1), DateOnly(2025, 12, 1)])
-        #expect(months.map { $0.cards.map(\.number) } == [[1], [2, 3], [4]])
-        #expect(OfficeArchiving.months([]).isEmpty)
-    }
-
-    @Test
     func dailyNormIsSetAndKeptBetweenOneAndTheMost() {
         #expect(OfficeData.empty.dailyNorm == OfficeData.defaultDailyNorm)
         #expect(OfficeDay.setDailyNorm(.empty, 7).office.dailyNorm == 7)

@@ -5700,62 +5700,6 @@
     ]
   ],
   [
-    "LimitUntil",
-    [
-      "until {0}",
-      "до {0}"
-    ]
-  ],
-  [
-    "DayMonShort",
-    [
-      "Mon",
-      "пн"
-    ]
-  ],
-  [
-    "DayTueShort",
-    [
-      "Tue",
-      "вт"
-    ]
-  ],
-  [
-    "DayWedShort",
-    [
-      "Wed",
-      "ср"
-    ]
-  ],
-  [
-    "DayThuShort",
-    [
-      "Thu",
-      "чт"
-    ]
-  ],
-  [
-    "DayFriShort",
-    [
-      "Fri",
-      "пт"
-    ]
-  ],
-  [
-    "DaySatShort",
-    [
-      "Sat",
-      "сб"
-    ]
-  ],
-  [
-    "DaySunShort",
-    [
-      "Sun",
-      "вс"
-    ]
-  ],
-  [
     "TerminalCloseAsk",
     [
       "close?",

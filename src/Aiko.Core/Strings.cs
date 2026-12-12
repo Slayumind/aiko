@@ -843,14 +843,6 @@ public static class Strings
             ["KeysFindInOutput"] = ("find in the output", "найти в выводе"),
             ["SpanHours"] = ("{0}h", "{0}ч"),
             ["SpanDays"] = ("{0}d", "{0}д"),
-            ["LimitUntil"] = ("until {0}", "до {0}"),
-            ["DayMonShort"] = ("Mon", "пн"),
-            ["DayTueShort"] = ("Tue", "вт"),
-            ["DayWedShort"] = ("Wed", "ср"),
-            ["DayThuShort"] = ("Thu", "чт"),
-            ["DayFriShort"] = ("Fri", "пт"),
-            ["DaySatShort"] = ("Sat", "сб"),
-            ["DaySunShort"] = ("Sun", "вс"),
             ["TerminalCloseAsk"] = ("close?", "закрыть?"),
             ["TerminalStopAndCloseAsk"] = ("stop and close?", "остановить и закрыть?"),
             ["TerminalEmptyTitle"] = ("No agents running in {0}", "В {0} агенты не запущены"),
@@ -3417,30 +3409,6 @@ public static class Strings
 
     /// {0}d
     public static string SpanDays => Get("SpanDays");
-
-    /// until {0}
-    public static string LimitUntil => Get("LimitUntil");
-
-    /// Mon
-    public static string DayMonShort => Get("DayMonShort");
-
-    /// Tue
-    public static string DayTueShort => Get("DayTueShort");
-
-    /// Wed
-    public static string DayWedShort => Get("DayWedShort");
-
-    /// Thu
-    public static string DayThuShort => Get("DayThuShort");
-
-    /// Fri
-    public static string DayFriShort => Get("DayFriShort");
-
-    /// Sat
-    public static string DaySatShort => Get("DaySatShort");
-
-    /// Sun
-    public static string DaySunShort => Get("DaySunShort");
 
     /// close?
     public static string TerminalCloseAsk => Get("TerminalCloseAsk");

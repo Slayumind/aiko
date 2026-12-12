@@ -257,31 +257,6 @@ public class OfficeTests
     }
 
     [Fact]
-    public void Archive_search_finds_by_card_or_release_newest_first()
-    {
-        var archive = new OfficeArchive
-        {
-            Cards =
-            [
-                Card(1, "Old one") with { ArchivedAt = Now.AddDays(-40), Release = 1 },
-                Card(2, "New one") with { ArchivedAt = Now },
-                Card(3, "Other") with { ArchivedAt = Now.AddDays(-1) },
-            ],
-        };
-
-        Assert.Equal([2, 3, 1], OfficeArchiving.Search(archive, null, _ => null).Select(c => c.Number));
-        Assert.Equal([2, 1], OfficeArchiving.Search(archive, "ONE", _ => null).Select(c => c.Number));
-        Assert.Equal([1], OfficeArchiving.Search(archive, "cards &", r => r == 1 ? "Cards & Decks" : null).Select(c => c.Number));
-    }
-
-    [Theory]
-    [InlineData(0, 0, false)]
-    [InlineData(1, 2, false)]
-    [InlineData(2, 2, true)]
-    public void Criteria_are_closed_only_when_there_are_some_and_all_are_ticked(int done, int all, bool closed) =>
-        Assert.Equal(closed, OfficeReleases.CriteriaClosed(done, all));
-
-    [Fact]
     public void A_second_session_does_not_take_the_card_another_one_works_on()
     {
         var office = OfficeCards.SetRelease(Sample(), 2, 1, OfficeActor.Owner).Office;

@@ -1,17 +1,5 @@
 import Foundation
 
-/// The archived cards of one month. Month is its first day; a card without a date of archiving
-/// falls into DateOnly.minValue.
-public struct ArchiveMonth: Sendable, Equatable {
-    public let month: DateOnly
-    public let cards: [OfficeCard]
-
-    public init(_ month: DateOnly, _ cards: [OfficeCard]) {
-        self.month = month
-        self.cards = cards
-    }
-}
-
 /// Moves between the Office and its archive. One archive for all decks of an environment (D-470);
 /// archiving and deleting are the owner's word (D-469).
 public enum OfficeArchiving {
@@ -85,59 +73,5 @@ public enum OfficeArchiving {
         }
 
         return OfficeBookResult(book.with { $0.archive.cards.removeAll { $0.number == number } })
-    }
-
-    /// The archive as the window lists it: newest first, found by the title of the card or of its
-    /// release as the person types (D-485). A deck code keeps only the cards of that deck.
-    public static func search(
-        _ archive: OfficeArchive, _ query: String?, _ releaseName: (Int) -> String?, deck: String? = nil
-    ) -> [OfficeCard] {
-        let text = query?.trimmedText ?? ""
-        return archive.cards
-            .filter { card in deck == nil || (card.deck.map { $0.sameIgnoringCase(deck!) } ?? false) }
-            .filter { card in
-                text.isEmpty
-                    || contains(card.title, text)
-                    || (card.release.flatMap(releaseName).map { contains($0, text) } ?? false)
-            }
-            .stableSorted { left, right in
-                // Newest first; a card without a date of archiving comes last, as null does on Windows.
-                if left.archivedAt != right.archivedAt {
-                    return (left.archivedAt?.ticks ?? Int64.min) > (right.archivedAt?.ticks ?? Int64.min)
-                }
-                return left.number > right.number
-            }
-    }
-
-    /// The listed cards cut into months, in the order they come (D-485). The month is the one of
-    /// the clock the card was archived by: a card archived late on the 31st stays in its month.
-    public static func months(_ cards: [OfficeCard]) -> [ArchiveMonth] {
-        guard !cards.isEmpty else {
-            return []
-        }
-
-        var months: [ArchiveMonth] = []
-        var start = 0
-        for index in 1...cards.count {
-            if index == cards.count || monthOf(cards[index]) != monthOf(cards[start]) {
-                months.append(ArchiveMonth(monthOf(cards[start]), Array(cards[start..<index])))
-                start = index
-            }
-        }
-
-        return months
-    }
-
-    private static func monthOf(_ card: OfficeCard) -> DateOnly {
-        guard let at = card.archivedAt else {
-            return .minValue
-        }
-
-        return DateOnly(at.day.year, at.day.month, 1)
-    }
-
-    /// StringComparison.CurrentCultureIgnoreCase.
-    private static func contains(_ text: String, _ part: String) -> Bool {
-        text.range(of: part, options: [.caseInsensitive], locale: .current) != nil
     }
 }

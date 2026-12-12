@@ -12,23 +12,8 @@ struct OfficeScreensTests {
     // ---- days and months ----
 
     @Test
-    func aDayOfFocusHasItsWeekdayInLowerCaseInRussian() {
-        #expect(OfficeCalendar.weekdayDayMonth(Self.tuesday, russian: true) == "вт, 24 ноября")
-        #expect(OfficeCalendar.weekdayDayMonth(Self.tuesday, russian: false) == "Tue, November 24")
+    func aWeekdayIsInLowerCaseInRussian() {
         #expect(OfficeCalendar.weekday(DateOnly(2026, 11, 29), russian: true) == "вс")
-    }
-
-    @Test
-    func aMonthOfTheArchiveIsInTheNominative() {
-        #expect(OfficeCalendar.monthYear(Self.tuesday, russian: true) == "ноябрь 2026")
-        #expect(OfficeCalendar.monthYear(Self.tuesday, russian: false) == "November 2026")
-    }
-
-    @Test
-    func theShortDayOfTheArchive() {
-        #expect(OfficeCalendar.shortDay(DateOnly(2026, 10, 3), russian: true) == "03.10")
-        #expect(OfficeCalendar.shortDay(DateOnly(2026, 12, 24), russian: true) == "24.12")
-        #expect(OfficeCalendar.shortDay(DateOnly(2026, 10, 3), russian: false) == "Oct 3")
     }
 
     // ---- the drag between columns ----

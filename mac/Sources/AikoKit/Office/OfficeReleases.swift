@@ -293,12 +293,6 @@ public enum OfficeReleases {
         RoadmapColumn.allCases.flatMap { column(office, $0, today, deck: deck) }
     }
 
-    /// Whether every criterion has its tick: the register of decks and the roadmap then show the
-    /// count in Positive. A release without criteria has nothing closed.
-    public static func criteriaClosed(_ done: Int, _ all: Int) -> Bool {
-        all > 0 && done == all
-    }
-
     /// What a shipped release took, for its summary (D-591): its cards, the day its first card was
     /// made, and the days from then to the ship, at least one. Nil for a release not shipped.
     public static func summary(_ office: OfficeData, _ number: Int) -> ShipSummary? {

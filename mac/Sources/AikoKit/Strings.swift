@@ -854,14 +854,6 @@ public enum Strings {
         "KeysFindInOutput": ("find in the output", "найти в выводе"),
         "SpanHours": ("{0}h", "{0}ч"),
         "SpanDays": ("{0}d", "{0}д"),
-        "LimitUntil": ("until {0}", "до {0}"),
-        "DayMonShort": ("Mon", "пн"),
-        "DayTueShort": ("Tue", "вт"),
-        "DayWedShort": ("Wed", "ср"),
-        "DayThuShort": ("Thu", "чт"),
-        "DayFriShort": ("Fri", "пт"),
-        "DaySatShort": ("Sat", "сб"),
-        "DaySunShort": ("Sun", "вс"),
         "TerminalCloseAsk": ("close?", "закрыть?"),
         "TerminalStopAndCloseAsk": ("stop and close?", "остановить и закрыть?"),
         "TerminalEmptyTitle": ("No agents running in {0}", "В {0} агенты не запущены"),
@@ -3425,30 +3417,6 @@ public enum Strings {
 
     /// {0}d
     public static var spanDays: String { Strings.get("SpanDays") }
-
-    /// until {0}
-    public static var limitUntil: String { Strings.get("LimitUntil") }
-
-    /// Mon
-    public static var dayMonShort: String { Strings.get("DayMonShort") }
-
-    /// Tue
-    public static var dayTueShort: String { Strings.get("DayTueShort") }
-
-    /// Wed
-    public static var dayWedShort: String { Strings.get("DayWedShort") }
-
-    /// Thu
-    public static var dayThuShort: String { Strings.get("DayThuShort") }
-
-    /// Fri
-    public static var dayFriShort: String { Strings.get("DayFriShort") }
-
-    /// Sat
-    public static var daySatShort: String { Strings.get("DaySatShort") }
-
-    /// Sun
-    public static var daySunShort: String { Strings.get("DaySunShort") }
 
     /// close?
     public static var terminalCloseAsk: String { Strings.get("TerminalCloseAsk") }
