@@ -96,22 +96,19 @@ static class RingIcon
     }
 
     /// The room between the edge of the plate and a face on it, of the size of the icon.
-    private const double PlateInset = 0.07;
+    private const double PlateInset = 0.04;
 
-    /// The plate of the app icon (tools/app-icon.ps1 draws the same): the ground of the window with
-    /// a thin grey edge, which keeps it apart from a dark taskbar.
-    private static void DrawPlate(DrawingContext context, int size)
-    {
-        var edge = Math.Max(1, Math.Round(size / 32.0));
-        var place = new Rect(edge / 2, edge / 2, size - edge, size - edge);
-        context.DrawRoundedRectangle(Tokens.Brush("Background"), new Pen(Tokens.Brush("PlateEdge"), edge), place, size * 0.22, size * 0.22);
-    }
+    /// The plate of the app icon (tools/app-icon.ps1 draws the same): the ground of the window over
+    /// the whole icon. It has no edge: a grey one melted into the taskbar, and the black square
+    /// looked smaller than the icons beside it.
+    private static void DrawPlate(DrawingContext context, int size) =>
+        context.DrawRoundedRectangle(Tokens.Brush("Background"), null, new Rect(0, 0, size, size), size * 0.19, size * 0.19);
 
     private static void DrawRings(DrawingContext context, Point centre, double scale, CardRow? ring, CardRow? dot, double sweep, bool plate)
     {
-        var radius = (plate ? 4.7 : 5.8) * scale;
-        var thickness = (plate ? 2.0 : 2.2) * scale;
-        var point = (plate ? 1.4 : 1.6) * scale;
+        var radius = (plate ? 5.5 : 5.8) * scale;
+        var thickness = (plate ? 2.4 : 2.2) * scale;
+        var point = (plate ? 1.7 : 1.6) * scale;
 
         // The arc grows back from zero when the rings return.
         int? percent = ring?.Percent is { } value ? (int)Math.Round(value * sweep) : null;
