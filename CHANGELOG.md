@@ -9,8 +9,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 The Office moves into Aiko: one plan for you and your agents, in the window and in files on your
-computer. The Office and the question before a command that can't be undone come to Windows first;
-the Mac gets them in a later version.
+computer. Everything here works on Windows and on the Mac; on the Mac the keys use Cmd where they
+use Ctrl on Windows.
 
 ### Added
 
@@ -23,6 +23,8 @@ the Mac gets them in a later version.
   Aiko says once at 75% and once at 90% how much is left, about the work at hand.
 - **A new icon.** A white ring on a dark plate, which reads on a dark and on a light taskbar. The
   button of the window stands on the same plate, and Aiko's face takes the whole place of the rings.
+  The Mac had a blank icon before: now the ring is in the Dock and the Finder, and while the window
+  is open the Dock icon shows your limit and Aiko's face too.
 - **The Office.** The decks of both environments are in one column. A deck is a product with
   releases or an area with goals. A card moves along one row: Today, Tomorrow, This week, Later,
   Done. A release moves along the months: this month, next month, later. A card or a release

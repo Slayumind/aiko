@@ -18,6 +18,7 @@ final class AikoShell {
     private let icon = MenuBarIcon()
     private let menu = MenuBarMenu()
     private let island = IslandHost()
+    private let dock = DockIcon()
 
     private var watch: SnapshotWatch?
     private var updates: UpdateWatch?
@@ -34,6 +35,7 @@ final class AikoShell {
             // window is closed (D-409, D-410).
             self?.island.followTerminal(shown)
             self?.applyPlace()
+            self?.followDock(shown)
         }
         host.showUpdate(self.updates?.newerVersion != nil)
         self.terminalMade = true
@@ -64,6 +66,8 @@ final class AikoShell {
         icon.tooltip = { [weak self] in
             TrayText.tooltip(self?.numbers.cards() ?? [], newerVersion: self?.updates?.newerVersion)
         }
+        dock.faces = faces
+        dock.rows = { [weak self] in self?.numbers.iconRows() ?? (nil, nil) }
         icon.onClick = { [weak self] in self?.onIconClicked() }
         icon.onMenu = { [weak self] in self?.onMenuRequested() }
 
@@ -224,6 +228,21 @@ final class AikoShell {
         }
     }
 
+    /// The window is open and has the Dock icon, or it closed and the icon is the file again.
+    private func followDock(_ shown: Bool) {
+        if shown {
+            dock.show()
+        } else {
+            dock.hide()
+        }
+    }
+
+    /// New numbers or another environment in the ring: the menu bar icon and the Dock icon take them.
+    private func updateIcons() {
+        icon.update()
+        dock.update()
+    }
+
     /// How many sessions wait, ended a turn, stopped and work (D-364, D-409): the menu bar icon and
     /// the island show them.
     private(set) var sessions = SessionCounts.none
@@ -329,6 +348,11 @@ final class AikoShell {
             return
         }
 
+        if what == "dock" {
+            DockCheck.run(self, value)
+            return
+        }
+
         if what == "menu" {
             pickSettingsInTheMenu()
             return
@@ -384,6 +408,9 @@ final class AikoShell {
     /// The picture the menu bar holds right now, so a self test can see it change.
     var iconPictureForCheck: Data? { icon.pictureForCheck }
 
+    /// The Dock icon, for --try-dock.
+    var dockForCheck: DockIcon { dock }
+
     private func describe(_ row: CardRow?) -> String {
         guard let row else { return "none" }
         return "\(row.percent)% \(row.tone)"
@@ -400,7 +427,7 @@ final class AikoShell {
     private func onSnapshotsChanged() {
         mood?.onLimits(numbers.snapshots())
 
-        icon.update()
+        updateIcons()
         island.update(numbers.cards())
         if windowOpen {
             terminal.limitsChanged()
@@ -438,8 +465,10 @@ final class AikoShell {
 
         // The island is always dark, whatever the menu bar is. The icon follows the menu bar, which
         // follows the person's appearance.
-        let ground: FaceGround = island.isShown || isDarkMenuBar ? .dark : .light
-        let size = island.isShown ? Self.islandFaceSize : Double(MenuBarIcon.size)
+        // While the window is open the face plays on the plate of the Dock icon, which is dark too.
+        let ground: FaceGround = dock.isShown || island.isShown || isDarkMenuBar ? .dark : .light
+        let size = dock.isShown ? Double(DockIcon.size)
+            : island.isShown ? Self.islandFaceSize : Double(MenuBarIcon.size)
         faces.show(FaceArt.draw(face, ground, size <= FaceArt.smallUpTo))
     }
 
@@ -449,6 +478,7 @@ final class AikoShell {
 
     /// One step of the way to a face and back. Only the picture changes, nothing is read again.
     private func onFaceStep() {
+        dock.redraw()
         if island.isShown {
             island.draw(faces)
         } else {
@@ -485,7 +515,7 @@ final class AikoShell {
         case .swapRing:
             // The swap is saved, and a self test saves nothing.
             if !changingNothing, ShellNumbers.swapRing() {
-                icon.update()
+                updateIcons()
             }
 
         case .open:
@@ -503,7 +533,7 @@ final class AikoShell {
         numbers.noteWhereWeHaveNoAccess()
         followMoods()
         applyPlace()
-        icon.update()
+        updateIcons()
         island.update(numbers.cards())
     }
 

@@ -1,4 +1,5 @@
 import Foundation
+import Foundation
 import Testing
 
 @testable import AikoKit
@@ -20,13 +21,27 @@ struct RingArtTests {
         (LimitTone.normal, 40, true, Rgba(0xFA, 0xFA, 0xFA)),
         (LimitTone.normal, 40, false, Rgba(0xA1, 0xA1, 0xA1)),
         (LimitTone.caution, 72, true, Rgba(0xFA, 0xFA, 0xFA)),
-        (LimitTone.caution, 77, true, Rgba(0xFD, 0xE0, 0x47)),
+        (LimitTone.caution, 77, true, Rgba(0xF2, 0xCA, 0x1B)),
         (LimitTone.critical, 93, false, Rgba(0xFE, 0x9A, 0x00)),
         (LimitTone.critical, 100, true, Rgba(0xFF, 0x64, 0x67)),
         (LimitTone.unknown, 95, true, Rgba(0xA1, 0xA1, 0xA1)),
     ])
     func aLimitTakesTheColourOfItsStep(tone: LimitTone, percent: Int, onDark: Bool, expected: Rgba) {
         #expect(RingArt.limitColour(for: tone, percent: percent, onDark: onDark) == expected)
+    }
+
+    /// The ring keeps its colours in the core, where the generator of the tokens does not write. A new
+    /// yellow of the limit once left the old one here (D-619), so they are held to the tokens.
+    @Test(arguments: [
+        ("Positive", RingArt.normal), ("Caution", RingArt.caution), ("Destructive", RingArt.critical),
+        ("Muted", RingArt.muted), ("Ink", RingArt.ink), ("LimitNear", RingArt.limitNear),
+        ("Background", RingArt.plate),
+    ])
+    func theColoursAreTheTokens(name: String, colour: Rgba) throws {
+        let file = SpecCases.repository().appendingPathComponent("tools/tokens.json")
+        let text = try String(contentsOf: file, encoding: .utf8)
+        let hex = String(format: "#FF%02X%02X%02X", colour.red, colour.green, colour.blue)
+        #expect(text.contains("{\"name\": \"\(name)\", \"color\": \"\(hex)\""))
     }
 
     @Test
@@ -44,6 +59,16 @@ struct RingArtTests {
         #expect(RingArt.ringRadius == 5.8)
         #expect(RingArt.ringThickness == 2.2)
         #expect(RingArt.dotRadius == 1.6)
+    }
+
+    /// The plate of the app icon (D-617): the numbers of RingIcon.cs, in the square of a Mac icon.
+    @Test
+    func theRingOnThePlateIsTheOneOfWindows() {
+        #expect(RingArt.plateRingRadius == 5.5)
+        #expect(RingArt.plateRingThickness == 2.4)
+        #expect(RingArt.plateDotRadius == 1.7)
+        expectClose(824, RingArt.plateShare * 1024, places: 6)
+        #expect(RingArt.plateRingRadius + (RingArt.plateRingThickness / 2) < RingArt.grid / 2)
     }
 
     @Test

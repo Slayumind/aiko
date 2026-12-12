@@ -27,6 +27,24 @@ public enum RingArt {
     public static let ringThickness = 2.2
     public static let dotRadius = 1.6
 
+    /// The ring on the plate of the app icon (D-617), larger than in the menu bar: the plate gives it
+    /// a ground of its own. The same numbers as RingIcon.DrawRings and tools/app-icon.ps1.
+    public static let plateRingRadius = 5.5
+    public static let plateRingThickness = 2.4
+    public static let plateDotRadius = 1.7
+
+    /// The plate in the square of a Mac icon: 824 of 1024, the grid of Apple. The Dock gives every
+    /// icon the whole square, so a plate without the empty edge would stand out as the largest one.
+    public static let plateShare = 824.0 / 1024.0
+
+    /// The corner of the plate as a share of its side, as the icons beside it have.
+    public static let plateCorner = 185.4 / 824.0
+
+    /// The room between the edge of the plate and a face on it, as a share of the plate.
+    public static let plateFaceInset = 0.04
+
+    public static let plate = Rgba(0x0A, 0x0A, 0x0A)
+
     /// The menu bar can be dark or light, and the icon is not told which. A see through grey works
     /// on both: it settles a step away from whatever is behind it instead of fighting it.
     public static let track = Rgba(0x9A, 0x9A, 0x9A, alpha: 0x66 / 255.0)
@@ -38,7 +56,7 @@ public enum RingArt {
     public static let muted = Rgba(0xA1, 0xA1, 0xA1)
 
     public static let ink = Rgba(0xFA, 0xFA, 0xFA)
-    public static let limitNear = Rgba(0xFD, 0xE0, 0x47)
+    public static let limitNear = Rgba(0xF2, 0xCA, 0x1B)
 
     /// The colour of a limit is the colour of its step, as on the chip of the environment (D-613):
     /// white below 75 %, yellow from 75 %, orange from 90 %, red at 100 %; numbers not known are

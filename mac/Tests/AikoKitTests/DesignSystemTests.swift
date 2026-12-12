@@ -52,10 +52,10 @@ struct DesignSystemTests {
     }
 
     /// The badge on the icon of the menu bar is a pill, as on the tray icon of Windows: it is a
-    /// picture of the icon, not a part of the window.
+    /// picture of the icon, not a part of the window. So is the plate of the Dock icon (D-617).
     @Test
     func cornersAreNeverRounded() {
-        let found = Self.filesMatching(#"cornerRadius|RoundedRectangle|Capsule\(|roundedRect"#, allowed: ["BadgePaint.swift"])
+        let found = Self.filesMatching(#"cornerRadius|RoundedRectangle|Capsule\(|roundedRect"#, allowed: ["BadgePaint.swift", "StatusIcon.swift"])
         #expect(found.isEmpty, "rounded corners: \(found)")
     }
 
