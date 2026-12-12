@@ -18,35 +18,11 @@ enum Theme {
         static let positive = Rgba(0x00, 0xBC, 0x7D)
         static let caution = Rgba(0xFE, 0x9A, 0x00)
         static let destructive = Rgba(0xFF, 0x64, 0x67)
-        /// Limits speak as Claude Code does (D-613): white below 75 %, yellow from 75 %, orange (Caution) from 90 %, red (Destructive) at 100 %. The percent on the chip of an environment and the title of the session take the full colour.
-        static let limitNear = Rgba(0xFD, 0xE0, 0x47)
-        /// The quiet colours of the steps (D-537, D-613): the names of the folders in the list; under the mouse each climbs to its full colour (Hover.Step).
-        static let limitNearMuted = Rgba(0xBF, 0xB3, 0x7A)
-        static let limitCloseMuted = Rgba(0xC9, 0x8F, 0x45)
-        static let limitEndMuted = Rgba(0xC9, 0x8A, 0x8B)
-        /// The frame of the terminal steps with the limit (D-608, D-613): yellow from 75 %, orange from 90 %, red at 100 %.
-        static let limitLineNear = Rgba(0xFD, 0xE0, 0x47, alpha: 0x8C / 255.0)
-        static let limitLineClose = Rgba(0xFE, 0x9A, 0x00, alpha: 0xBF / 255.0)
-        static let limitLineEnd = Rgba(0xFF, 0x64, 0x67, alpha: 0xBF / 255.0)
         static let quietText = Rgba(0x7A, 0x7A, 0x7A)
         static let barTrack = Rgba(0x4D, 0x4D, 0x4D)
-        /// The deck colours of the Office (D-476): the deck colours of the site without the three status colours, and three new ones (olive, steel, indigo). The last two deck colours, muted and foreground, are the tokens Muted and Ink. They only tell decks apart; a status never takes one of them.
-        static let deckCoral = Rgba(0xFF, 0x82, 0x70)
-        static let deckOlive = Rgba(0xAF, 0xB1, 0x5B)
-        static let deckLime = Rgba(0xAF, 0xE7, 0x73)
-        static let deckTeal = Rgba(0x24, 0xDC, 0xC3)
-        static let deckCyan = Rgba(0x00, 0xD3, 0xF2)
-        static let deckSky = Rgba(0x11, 0xA9, 0xF6)
-        static let deckSteel = Rgba(0x89, 0xB1, 0xCD)
-        static let deckIndigo = Rgba(0x64, 0x94, 0xF2)
-        /// Violet (D-613): the light violet that limits gave up, for decks too; the voice of Aiko has it in the terminal.
-        static let deckViolet = Rgba(0xC9, 0xB6, 0xFF)
-        static let deckOrchid = Rgba(0xD4, 0x77, 0xCD)
-        static let deckLavender = Rgba(0xF7, 0xBC, 0xF0)
-        static let deckRose = Rgba(0xEB, 0x70, 0x9B)
         /// The faint line between the rows of a table, such as the register of decks, and between the columns of an Office screen.
         static let rowLine = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x12 / 255.0)
-        /// Delete and close of the series (D-552, D-557): the red pair under the mouse, the row that asks "close?", and the fill that grows from the left while Space is held. The ship of a release is held too, in green: a decision, not a danger (D-591).
+        /// Delete and close of the series: the red pair under the mouse, the row that asks "close?", and the fill that grows from the left while Space is held. The ship of a release is held too, in green: a decision, not a danger.
         static let destructiveLight = Rgba(0xFF, 0x8A, 0x8C)
         static let dangerAsk = Rgba(0xFF, 0x64, 0x67, alpha: 0x1F / 255.0)
         static let dangerHold = Rgba(0xFF, 0x64, 0x67, alpha: 0x47 / 255.0)
@@ -60,13 +36,37 @@ enum Theme {
         static let scrim = Rgba(0x0A, 0x0A, 0x0A, alpha: 0x99 / 255.0)
         /// Hairlines are white at low opacity, not a grey of their own: they have to sit on both the card and the raised surface without becoming a line of their own colour.
         static let hairline = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x38 / 255.0)
-        /// A place a little lighter than the page: a pinned folder, the spot where a dragged card goes. Never under the mouse: the hover only brightens words and icons (D-540).
+        /// A place a little lighter than the page: a pinned folder, the spot where a dragged card goes. Never under the mouse: the hover only brightens words and icons.
         static let softFill = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x12 / 255.0)
-        /// The tone of the glass of the landing strip over its blurred picture.
-        static let glassTint = Rgba(0x17, 0x17, 0x17, alpha: 0x0D / 255.0)
         /// A block that stands a little apart from the page.
         static let blockFill = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x08 / 255.0)
-        /// The voice of the personality (D-613): its sample in the settings and its lines in the terminal, the light violet that limits gave up.
+        /// Limits speak as Claude Code does: white below 75 %, yellow from 75 %, orange (Caution) from 90 %, red (Destructive) at 100 %. The percent on the chip of an environment and the title of the session take the full colour.
+        static let limitNear = Rgba(0xFD, 0xE0, 0x47)
+        /// The quiet colours of the steps: the names of the folders in the list; under the mouse each climbs to its full colour (Hover.Step).
+        static let limitNearMuted = Rgba(0xBF, 0xB3, 0x7A)
+        static let limitCloseMuted = Rgba(0xC9, 0x8F, 0x45)
+        static let limitEndMuted = Rgba(0xC9, 0x8A, 0x8B)
+        /// The frame of the terminal steps with the limit: yellow from 75 %, orange from 90 %, red at 100 %.
+        static let limitLineNear = Rgba(0xFD, 0xE0, 0x47, alpha: 0x8C / 255.0)
+        static let limitLineClose = Rgba(0xFE, 0x9A, 0x00, alpha: 0xBF / 255.0)
+        static let limitLineEnd = Rgba(0xFF, 0x64, 0x67, alpha: 0xBF / 255.0)
+        /// The deck colours of the Office: the deck colours of the site without the three status colours, and three new ones (olive, steel, indigo). The last two deck colours, muted and foreground, are the tokens Muted and Ink. They only tell decks apart; a status never takes one of them.
+        static let deckCoral = Rgba(0xFF, 0x82, 0x70)
+        static let deckOlive = Rgba(0xAF, 0xB1, 0x5B)
+        static let deckLime = Rgba(0xAF, 0xE7, 0x73)
+        static let deckTeal = Rgba(0x24, 0xDC, 0xC3)
+        static let deckCyan = Rgba(0x00, 0xD3, 0xF2)
+        static let deckSky = Rgba(0x11, 0xA9, 0xF6)
+        static let deckSteel = Rgba(0x89, 0xB1, 0xCD)
+        static let deckIndigo = Rgba(0x64, 0x94, 0xF2)
+        /// Violet: the light violet that limits gave up, for decks too; the voice of Aiko has it in the terminal.
+        static let deckViolet = Rgba(0xC9, 0xB6, 0xFF)
+        static let deckOrchid = Rgba(0xD4, 0x77, 0xCD)
+        static let deckLavender = Rgba(0xF7, 0xBC, 0xF0)
+        static let deckRose = Rgba(0xEB, 0x70, 0x9B)
+        /// The tone of the glass of the landing strip over its blurred picture.
+        static let glassTint = Rgba(0x17, 0x17, 0x17, alpha: 0x0D / 255.0)
+        /// The voice of the personality: its sample in the settings and its lines in the terminal, the light violet that limits gave up.
         static let voiceInk = Rgba(0xC9, 0xB6, 0xFF)
         // END tools/tokens.py (colours)
     }
@@ -180,19 +180,19 @@ enum Theme {
     static let textSmall: CGFloat = 12
     static let textBody: CGFloat = 13
     static let textTitle: CGFloat = 16
-    /// The visible line of every icon at every size (D-506): the window is drawn with lines of 1 px.
+    /// The visible line of every icon at every size: the window is drawn with lines of 1 px.
     static let iconLine: CGFloat = 1
-    /// The thickness of every rule between two parts of a screen: one pixel at every zoom (D-506).
+    /// The thickness of every rule between two parts of a screen: one pixel at every zoom.
     static let ruleLine: CGFloat = 1
     /// The left and right edge of a page: the bar of an Office screen, its columns, its tables and the bar and body of a document window all start their text this far from the edge.
     static let pageGutter: CGFloat = 20
-    /// A bar of a page: the checklist of a card, the criteria and the cards of a release, the columns of the Plan (D-609).
+    /// A bar of a page: the checklist of a card, the criteria and the cards of a release, the columns of the Plan.
     static let barThick: CGFloat = 8
-    /// A bar inside a row or a small part: the criteria of a release in the months, the waves, the steps of the first run, a limit (D-609).
+    /// A bar inside a row or a small part: the criteria of a release in the months, the waves, the steps of the first run, a limit.
     static let barThin: CGFloat = 4
     /// The line height of the words of a list or a document, as a share of the size of the type: wrapped titles breathe as in the mockups.
     static let lineShare: Double = 1.45
-    /// The height of a row of a list that floats over the window: a menu, a drop-down, the choice of a repeat (D-609).
+    /// The height of a row of a list that floats over the window: a menu, a drop-down, the choice of a repeat.
     static let listRow: CGFloat = 30
     /// The room left and right of the words in a row of a floating list; the ground of the row goes from edge to edge.
     static let listInset: CGFloat = 10

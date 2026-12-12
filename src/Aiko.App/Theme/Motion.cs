@@ -12,19 +12,20 @@ namespace Aiko.App;
 /// show fewer animations, and for --snapshot, which would otherwise catch a window half faded in.
 static class Motion
 {
-    // Three times, and no other (D-609): a press, a change of the screen, a hover.
+    // Three times, and no other (D-609): a press, a change of the screen, a hover. The numbers are
+    // tokens (D-618).
 
     /// A small press-in on anything clickable.
-    public static readonly Duration Press = new(TimeSpan.FromMilliseconds(90));
+    public static readonly Duration Press = new(TimeSpan.FromMilliseconds(Tokens.Get<double>("MotionPress")));
 
     /// A change of the screen, of a scale and of the layout: a page or a view that takes the place
     /// of another, a panel or a list that opens, rows that make room, a menu that comes up, one
     /// division after another in a moment of done.
-    public static readonly Duration Screen = new(TimeSpan.FromMilliseconds(180));
+    public static readonly Duration Screen = new(TimeSpan.FromMilliseconds(Tokens.Get<double>("MotionScreen")));
 
     /// The one hover (D-540) and the choice of a row: words and icons grow brighter over this time,
     /// and so does the colour of a limit.
-    public static readonly Duration Hover = new(TimeSpan.FromMilliseconds(240));
+    public static readonly Duration Hover = new(TimeSpan.FromMilliseconds(Tokens.Get<double>("MotionHover")));
 
     // Waits and rhythms, not motions.
 

@@ -22,7 +22,7 @@ sealed record FlatDivision(Brush Brush, int Level, double Width = 1, bool Dim = 
 ///     bar.DivisionClicked += division => Select(division.Tag);
 sealed class FlatBar : PixelElement
 {
-    public const double Gap = 2;
+    public static readonly double Gap = Tokens.Get<double>("BarGap");
 
     /// The room of the line of an empty bar. The line itself is one pixel of the screen at any
     /// scale, as every line of the window (D-506): two units came out three pixels at 150%.
