@@ -1,12 +1,12 @@
 {
-  "comment": "The chips of the left column of the window (D-595, D-597). faces: the face of the Agents chip from all agents of both environments (stopped, waiting, done, working) and the fullest limit, in the order of D-584; null without a persona (the chip shows square-terminal). marks: one sign and the number of all who wait, the rule of the tray; agents that only work show * and their number, on the Agents chip and on the chip of an environment not chosen alike (D-600). rows: the full row of the tip, most important first. percents: the limit on an environment chip from 50 %, Light (LimitMuted) from 50 %, Soft (LimitSoft) from 75 %, Strong (LimitStrong) from 90 % (D-597, D-608). shares: the widths of a pair, equal while each content fits in half, else by content; when the contents hold more than the room, the chosen chip keeps all it needs and the others share the rest (D-608), unless the chosen one alone is wider than the room. fit: what stays on a narrow chip, the percent goes first. where: the words after Aiko in the title bar.",
+  "comment": "The chips of the left column of the window (D-595, D-597). faces: the face of the Agents chip from all agents of both environments (stopped, waiting, done, working) and the limit of each environment, in the order of D-584; the freest environment decides, null is an environment without numbers and counts as free (D-623); null without a persona (the chip shows square-terminal). marks: one sign and the number of all who wait, the rule of the tray; agents that only work show * and their number, on the Agents chip and on the chip of an environment not chosen alike (D-600). rows: the full row of the tip, most important first. percents: the limit on an environment chip from 50 %, Light (LimitMuted) from 50 %, Soft (LimitSoft) from 75 %, Strong (LimitStrong) from 90 % (D-597, D-608). shares: the widths of a pair, equal while each content fits in half, else by content; when the contents hold more than the room, the chosen chip keeps all it needs and the others share the rest (D-608), unless the chosen one alone is wider than the room. fit: what stays on a narrow chip, the percent goes first. where: the words after Aiko in the title bar.",
   "faces": [
     {
       "stopped": 0,
       "waiting": 0,
       "done": 0,
       "working": 0,
-      "limit": null,
+      "limits": [null],
       "persona": true,
       "face": "Fresh"
     },
@@ -15,7 +15,7 @@
       "waiting": 0,
       "done": 0,
       "working": 2,
-      "limit": 40,
+      "limits": [40],
       "persona": true,
       "face": "Working"
     },
@@ -24,7 +24,7 @@
       "waiting": 0,
       "done": 3,
       "working": 2,
-      "limit": 40,
+      "limits": [40],
       "persona": true,
       "face": "Done"
     },
@@ -33,7 +33,7 @@
       "waiting": 2,
       "done": 3,
       "working": 2,
-      "limit": 40,
+      "limits": [40],
       "persona": true,
       "face": "Waiting"
     },
@@ -42,7 +42,7 @@
       "waiting": 2,
       "done": 3,
       "working": 1,
-      "limit": 40,
+      "limits": [40],
       "persona": true,
       "face": "Error"
     },
@@ -51,7 +51,7 @@
       "waiting": 0,
       "done": 0,
       "working": 2,
-      "limit": 91,
+      "limits": [91],
       "persona": true,
       "face": "Tired"
     },
@@ -60,7 +60,7 @@
       "waiting": 0,
       "done": 0,
       "working": 0,
-      "limit": 100,
+      "limits": [100],
       "persona": true,
       "face": "Asleep"
     },
@@ -69,7 +69,7 @@
       "waiting": 1,
       "done": 0,
       "working": 0,
-      "limit": 100,
+      "limits": [100],
       "persona": true,
       "face": "Waiting"
     },
@@ -78,7 +78,7 @@
       "waiting": 0,
       "done": 0,
       "working": 2,
-      "limit": 89,
+      "limits": [89],
       "persona": true,
       "face": "Working"
     },
@@ -87,9 +87,72 @@
       "waiting": 0,
       "done": 0,
       "working": 0,
-      "limit": 40,
+      "limits": [40],
       "persona": false,
       "face": null
+    },
+    {
+      "stopped": 0,
+      "waiting": 0,
+      "done": 0,
+      "working": 1,
+      "limits": [5, 96],
+      "persona": true,
+      "face": "Working"
+    },
+    {
+      "stopped": 0,
+      "waiting": 0,
+      "done": 0,
+      "working": 1,
+      "limits": [96, 5],
+      "persona": true,
+      "face": "Working"
+    },
+    {
+      "stopped": 0,
+      "waiting": 0,
+      "done": 0,
+      "working": 0,
+      "limits": [5, 100],
+      "persona": true,
+      "face": "Fresh"
+    },
+    {
+      "stopped": 0,
+      "waiting": 0,
+      "done": 0,
+      "working": 1,
+      "limits": [92, 96],
+      "persona": true,
+      "face": "Tired"
+    },
+    {
+      "stopped": 0,
+      "waiting": 0,
+      "done": 0,
+      "working": 1,
+      "limits": [92, 100],
+      "persona": true,
+      "face": "Tired"
+    },
+    {
+      "stopped": 0,
+      "waiting": 0,
+      "done": 0,
+      "working": 1,
+      "limits": [100, 100],
+      "persona": true,
+      "face": "Asleep"
+    },
+    {
+      "stopped": 0,
+      "waiting": 0,
+      "done": 0,
+      "working": 1,
+      "limits": [null, 96],
+      "persona": true,
+      "face": "Working"
     }
   ],
   "marks": [

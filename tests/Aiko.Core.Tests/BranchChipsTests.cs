@@ -27,7 +27,7 @@ public class BranchChipsTests
         {
             var want = row.GetProperty("face");
             AikoFace? expected = want.ValueKind == JsonValueKind.Null ? null : Enum.Parse<AikoFace>(want.GetString()!);
-            Assert.Equal(expected, BranchChips.Face(Counts(row), Maybe(row.GetProperty("limit")), row.GetProperty("persona").GetBoolean()));
+            Assert.Equal(expected, BranchChips.Face(Counts(row), [.. row.GetProperty("limits").EnumerateArray().Select(Maybe)], row.GetProperty("persona").GetBoolean()));
         }
     }
 

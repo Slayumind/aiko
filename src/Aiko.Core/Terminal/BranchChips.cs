@@ -20,15 +20,18 @@ public sealed record ChipMark(StateSign Sign, int Count);
 public static class BranchChips
 {
     /// The face of the Agents chip, from all agents of both environments in the order of D-584:
-    /// stopped, asks, free, then the limit of the fullest environment, then working, then nobody.
+    /// stopped, asks, free, then the limit, then working, then nobody. The limit is the one of the
+    /// freest environment (D-623): Aiko is tired only when no environment has room left. An
+    /// environment without numbers counts as one with room.
     /// Null without a persona in any environment (D-199): the chip shows square-terminal instead.
-    public static AikoFace? Face(SessionCounts agents, int? limit, bool persona)
+    public static AikoFace? Face(SessionCounts agents, IReadOnlyList<int?> limits, bool persona)
     {
         if (!persona)
         {
             return null;
         }
 
+        var limit = limits.Count == 0 ? 0 : limits.Min(percent => percent ?? 0);
         AikoFace?[] faces =
         [
             agents.Stopped > 0 ? AikoFace.Error : null,

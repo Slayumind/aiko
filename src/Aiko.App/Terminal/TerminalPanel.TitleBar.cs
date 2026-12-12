@@ -96,7 +96,7 @@ sealed partial class TerminalPanel
     /// (D-199). A new face fades in over the old one in 180 ms.
     private FrameworkElement AgentsFace(SessionCounts agents, TerminalView view)
     {
-        var face = BranchChips.Face(agents, view.Tabs.Max(tab => (int?)tab.Limit?.Percent), view.Persona);
+        var face = BranchChips.Face(agents, [.. view.Tabs.Select(tab => tab.Limit?.Percent)], view.Persona);
         (_face.Parent as Panel)?.Children.Remove(_face);
         if (_faceDrawn && face == _faceShown)
         {
