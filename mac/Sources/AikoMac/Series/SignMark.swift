@@ -1,0 +1,152 @@
+import AikoKit
+import SwiftUI
+
+/// The state sign left of a name (D-552, D-571): in a row it stands in quiet brackets, «[~]», in the
+/// column of marks, its character in the colour of its tone; in a count on the island and the chips
+/// it stands alone. The word of the state is in its tip. The twin of SignMark.cs.
+struct SignMark: View {
+    /// The column of marks: as wide as three characters of the small mono type, «[x]».
+    static let columnWidth: CGFloat = 22
+
+    let sign: StateSign
+    var size = Theme.textSmall
+
+    /// Every part in this colour instead of its own: a row that asks to close is red whole.
+    var tone: Color?
+
+    /// Centred in the column of marks, or as wide as itself before a title.
+    var inColumn = true
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 0) {
+            bracket("[")
+            BareSign(sign: sign, size: size, tone: tone)
+            bracket("]")
+        }
+        .frame(width: inColumn ? Self.columnWidth : nil)
+        .tip(StateSigns.word(sign))
+    }
+
+    /// The brackets keep the quiet colour whatever the sign and the hover: only the sign speaks.
+    private func bracket(_ text: String) -> some View {
+        Text(text).font(Theme.mono(size)).foregroundStyle(tone ?? Theme.quietText)
+    }
+
+    /// The token of a tone of the signs.
+    static func colour(_ tone: SignTone) -> Color {
+        switch tone {
+        case .quiet: return Theme.quietText
+        case .positive: return Theme.positive
+        case .caution: return Theme.caution
+        case .critical: return Theme.destructive
+        }
+    }
+}
+
+/// The sign alone, as wide as itself. The characters of the font are not of one size: «*» and «~»
+/// are small, «-» is a dot. So «* ~ / -» are drawn as lines with the stem of the type, all as high
+/// as «?» and standing on the line of the text (D-562). The others stay text.
+struct BareSign: View {
+    let sign: StateSign
+    var size = Theme.textSmall
+    var tone: Color?
+
+    /// The height of a capital of Geist Mono, its stem, and the width of a drawn sign by its height.
+    private static let capShare: CGFloat = 0.72
+    private static let stemShare: CGFloat = 0.083
+    private static let widthShare: CGFloat = 0.66
+
+    var body: some View {
+        let text = StateSigns.text(sign)
+        let colour = tone ?? SignMark.colour(StateSigns.tone(sign))
+        if let outline = SignOutline(text) {
+            let height = (size * Self.capShare).rounded()
+            let stem = size * Self.stemShare
+            outline
+                .stroke(colour, style: StrokeStyle(lineWidth: stem, lineCap: .round, lineJoin: .round))
+                .frame(width: (height * Self.widthShare).rounded(), height: height)
+                .padding(.horizontal, stem / 2)
+                .alignmentGuide(.firstTextBaseline) { $0.height }
+        } else {
+            Text(text).font(Theme.mono(size)).foregroundStyle(colour)
+        }
+    }
+}
+
+/// The lines of a drawn sign in a box as high as a capital.
+private struct SignOutline: Shape {
+    private enum Kind { case star, wave, slash, dash }
+
+    private let kind: Kind
+
+    init?(_ text: String) {
+        switch text {
+        case "*": kind = .star
+        case "~": kind = .wave
+        case "/": kind = .slash
+        case "-": kind = .dash
+        default: return nil
+        }
+    }
+
+    func path(in box: CGRect) -> Path {
+        let (w, h, mid) = (box.width, box.height, box.height / 2)
+        var path = Path()
+        switch kind {
+        case .star:
+            let reach = h * 0.40
+            for angle in [90.0, 30.0, 150.0] {
+                let turn = CGFloat(angle * .pi / 180)
+                let step = CGPoint(x: reach * cos(turn), y: reach * sin(turn))
+                path.move(to: CGPoint(x: w / 2 - step.x, y: mid - step.y))
+                path.addLine(to: CGPoint(x: w / 2 + step.x, y: mid + step.y))
+            }
+        case .wave:
+            // One wave: up on the left, down on the right.
+            let lift = h * 0.26
+            path.move(to: CGPoint(x: 0, y: mid))
+            path.addCurve(to: CGPoint(x: w / 2, y: mid), control1: CGPoint(x: w * 0.18, y: mid - lift), control2: CGPoint(x: w * 0.32, y: mid - lift))
+            path.addCurve(to: CGPoint(x: w, y: mid), control1: CGPoint(x: w * 0.68, y: mid + lift), control2: CGPoint(x: w * 0.82, y: mid + lift))
+        case .slash:
+            path.move(to: CGPoint(x: w * 0.2, y: h - 0.5))
+            path.addLine(to: CGPoint(x: w * 0.8, y: 0.5))
+        case .dash:
+            path.move(to: CGPoint(x: 0, y: mid))
+            path.addLine(to: CGPoint(x: w, y: mid))
+        }
+        return path
+    }
+}
+
+/// A sign with a number after it, for counts of sessions on the island and on the chips. The sign
+/// stands in a square of the small icon size, so a number keeps its place for every sign.
+struct CountedSign: View {
+    let sign: StateSign
+    let count: Int
+
+    var body: some View {
+        HStack(spacing: 4) {
+            BareSign(sign: sign).frame(width: GlyphSize.small.rawValue, height: GlyphSize.small.rawValue)
+            Text("\(count)")
+                .font(Theme.mono(Theme.textTiny))
+                .foregroundStyle(Theme.ink)
+                .frame(minWidth: 7, alignment: .leading)
+        }
+        .fixedSize()
+    }
+}
+
+/// The sign and the word of its state after it: «* работает».
+struct SignWithWord: View {
+    let sign: StateSign
+    var word: String?
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 5) {
+            BareSign(sign: sign)
+            Text(word ?? StateSigns.word(sign))
+                .font(Theme.mono(Theme.textSmall))
+                .foregroundStyle(SignMark.colour(StateSigns.tone(sign)))
+        }
+    }
+}

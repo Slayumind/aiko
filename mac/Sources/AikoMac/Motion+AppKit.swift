@@ -3,6 +3,19 @@ import AppKit
 import SwiftUI
 
 extension Motion {
+    // Three times, and no other (D-609): a press, a change of the screen, a hover. The numbers are
+    // tokens (D-618).
+
+    /// A small press-in on anything clickable.
+    static let press = Double(Theme.motionPress) / 1000
+
+    /// A change of the screen, of a scale and of the layout: a page that takes the place of
+    /// another, a panel or a list that opens, rows that make room, a menu that comes up.
+    static let screen = Double(Theme.motionScreen) / 1000
+
+    /// The one hover (D-540) and the choice of a row, and the colour of a limit.
+    static let hover = Double(Theme.motionHover) / 1000
+
     /// The system is asked to show fewer animations: everything lands at its end state at once,
     /// the way Motion.IsOn works on Windows.
     static var reduceMotion: Bool {

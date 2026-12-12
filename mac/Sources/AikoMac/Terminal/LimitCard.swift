@@ -167,7 +167,7 @@ private struct LimitLine: View {
                         grown = true
                         return
                     }
-                    withAnimation(.easeOut(duration: 0.48).delay(0.12)) { grown = true }
+                    withAnimation(Motion.curve(Motion.standard, Motion.screen)) { grown = true }
                 }
             Text(row.percent)
                 .font(Theme.mono(Theme.textTiny))

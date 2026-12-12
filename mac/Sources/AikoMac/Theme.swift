@@ -96,6 +96,13 @@ enum Theme {
     static let cautionZone = colour(Swatch.cautionZone)
     static let cautionZoneLine = colour(Swatch.cautionZoneLine)
 
+    /// The red of a pair under the mouse, the ground of a row that asks to close, and the fills of a
+    /// hold: red for what is lost, green for a release that ships (D-589, D-591).
+    static let destructiveLight = colour(Swatch.destructiveLight)
+    static let dangerAsk = colour(Swatch.dangerAsk)
+    static let dangerHold = colour(Swatch.dangerHold)
+    static let readyHold = colour(Swatch.readyHold)
+
     /// What lies under a panel that floats over the window: still there, only quieter.
     static let scrim = colour(Swatch.scrim)
 
@@ -207,6 +214,22 @@ enum Theme {
     static let shadowBlur: CGFloat = 24
     static let shadowOffset: CGFloat = 8
     static let shadowOpacity: Double = 0.45
+    /// The room between the letters of the window title, as a share of its size. No other text is spaced out.
+    static let titleTracking: Double = 0.2
+    /// The gap between two divisions of a flat bar.
+    static let barGap: CGFloat = 2
+    /// The keys line: its height, the room between two pairs, and between a key and its verb.
+    static let keysBar: CGFloat = 28
+    static let keysPairGap: CGFloat = 16
+    static let keysKeyGap: CGFloat = 6
+    /// The room between two words of a choice in brackets.
+    static let wordGap: CGFloat = 8
+    /// What stays visible of the things that are not chosen while something else is.
+    static let shadeShare: Double = 0.2
+    /// Three times and no other, in milliseconds: a press, a change of the screen, a hover.
+    static let motionPress: CGFloat = 90
+    static let motionScreen: CGFloat = 180
+    static let motionHover: CGFloat = 240
     // END tools/tokens.py (sizes)
 
     // ---- Fonts ----

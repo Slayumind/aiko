@@ -272,6 +272,6 @@ extension View {
                 .transition(.opacity)
             }
         }
-        .animation(Motion.curve(Motion.standard, Motion.expand), value: panel != nil)
+        .animation(Motion.curve(Motion.standard, Motion.screen), value: panel != nil)
     }
 }

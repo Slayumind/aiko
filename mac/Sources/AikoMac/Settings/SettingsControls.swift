@@ -400,7 +400,7 @@ struct SavedMark: View {
                 .foregroundStyle(Lit(Theme.muted))
         }
         .opacity(shown ? 1 : 0)
-        .animation(Motion.curve(Motion.standard, shown ? Motion.hover : Motion.settle), value: shown)
+        .animation(Motion.curve(Motion.standard, Motion.hover), value: shown)
         .allowsHitTesting(false)
     }
 }
@@ -417,7 +417,7 @@ struct Reveal<Content: View>: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .animation(Motion.curve(Motion.standard, Motion.expand), value: isOpen)
+        .animation(Motion.curve(Motion.standard, Motion.screen), value: isOpen)
     }
 }
 

@@ -84,8 +84,8 @@ struct TitleBarView: View {
         .frame(height: Self.height)
         .background(Theme.background)
         .overlay(alignment: .bottom) { Rule() }
-        .animation(Motion.reduceMotion ? nil : .easeOut(duration: 0.24), value: state.environment)
-        .animation(Motion.reduceMotion ? nil : .easeOut(duration: 0.24), value: state.office)
+        .animation(Motion.reduceMotion ? nil : Motion.curve(Motion.standard, Motion.hover), value: state.environment)
+        .animation(Motion.reduceMotion ? nil : Motion.curve(Motion.standard, Motion.hover), value: state.office)
         .limitTint(state.limitStep)
     }
 
@@ -126,7 +126,7 @@ struct TitleBarView: View {
         .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }) { frame in
             state.tabFrames[tab.name] = frame
         }
-        .animation(Motion.curve(Motion.standard, Motion.expand), value: tab)
+        .animation(Motion.curve(Motion.standard, Motion.screen), value: tab)
     }
 
     /// The name and its number are one line of text, so they stand on one baseline; one weight for

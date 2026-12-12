@@ -409,8 +409,8 @@ enum RowDragLook {
     static let start: CGFloat = 6
     static let tilt: Double = -2
     static let pale: Double = 0.3
-    static let slide: Double = 0.25
-    static let land: Double = 0.18
+    static let slide = Motion.screen
+    static let land = Motion.screen
     static let space = "session rows"
 }
 

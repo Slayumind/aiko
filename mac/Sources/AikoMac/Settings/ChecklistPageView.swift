@@ -603,7 +603,7 @@ struct ChecklistRowView<Content: View>: View {
             if !step {
                 PathMark(data: PathMark.chevron, box: CGSize(width: 8, height: 5))
                     .rotationEffect(.degrees(isOpen ? 180 : 0))
-                    .animation(Motion.curve(Motion.standard, Motion.expand), value: isOpen)
+                    .animation(Motion.curve(Motion.standard, Motion.screen), value: isOpen)
                     .padding(.leading, 10)
             }
         }

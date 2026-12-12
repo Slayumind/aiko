@@ -197,7 +197,7 @@ struct OfficeSceneView: View {
         }
         .id(scene.place)
         .transition(.opacity)
-        .animation(Motion.curve(Motion.standard, Motion.expand), value: scene.place)
+        .animation(Motion.curve(Motion.standard, Motion.screen), value: scene.place)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Theme.background)
     }
