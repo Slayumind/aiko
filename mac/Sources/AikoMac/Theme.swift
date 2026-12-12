@@ -41,13 +41,13 @@ enum Theme {
         /// A block that stands a little apart from the page.
         static let blockFill = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x08 / 255.0)
         /// Limits speak as Claude Code does: white below 75 %, yellow from 75 %, orange (Caution) from 90 %, red (Destructive) at 100 %. The percent on the chip of an environment and the title of the session take the full colour.
-        static let limitNear = Rgba(0xFD, 0xE0, 0x47)
+        static let limitNear = Rgba(0xF2, 0xCA, 0x1B)
         /// The quiet colours of the steps: the names of the folders in the list; under the mouse each climbs to its full colour (Hover.Step).
-        static let limitNearMuted = Rgba(0xBF, 0xB3, 0x7A)
+        static let limitNearMuted = Rgba(0xB8, 0xA7, 0x68)
         static let limitCloseMuted = Rgba(0xC9, 0x8F, 0x45)
         static let limitEndMuted = Rgba(0xC9, 0x8A, 0x8B)
         /// The frame of the terminal steps with the limit: yellow from 75 %, orange from 90 %, red at 100 %.
-        static let limitLineNear = Rgba(0xFD, 0xE0, 0x47, alpha: 0x8C / 255.0)
+        static let limitLineNear = Rgba(0xF2, 0xCA, 0x1B, alpha: 0x8C / 255.0)
         static let limitLineClose = Rgba(0xFE, 0x9A, 0x00, alpha: 0xBF / 255.0)
         static let limitLineEnd = Rgba(0xFF, 0x64, 0x67, alpha: 0xBF / 255.0)
         /// The deck colours of the Office, tuned to the colours of the statuses. The green of the statuses is one of them; their orange and red never are. The last two deck colours, muted and foreground, are the tokens Muted and Ink.
