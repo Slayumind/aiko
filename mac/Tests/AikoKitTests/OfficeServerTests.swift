@@ -100,6 +100,16 @@ struct OfficeServerTests {
         #expect(always == ["office_list", "office_show", "office_focus"])
     }
 
+    /// Claude Code runs a tool in plan mode only when it says it only reads (D-544): the six tools
+    /// that read the Office say so, and every tool that changes it does not.
+    @Test
+    func onlyTheToolsThatReadSayTheyOnlyRead() {
+        let tools = Self.json(Self.ask(#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#))?["result"]?["tools"]?.arrayValue ?? []
+
+        let reading = tools.filter { $0["annotations"]?["readOnlyHint"]?.boolValue == true }.compactMap { $0["name"]?.stringValue }
+        #expect(reading == ["office_decks", "office_list", "office_show", "office_focus", "office_release", "office_roadmap"])
+    }
+
     @Test
     func aNotificationGetsNoAnswerAndABadLineAParseError() {
         #expect(Self.ask(#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#).line == nil)
@@ -419,6 +429,21 @@ struct OfficeServerTests {
         #expect(!reply.changed)
     }
 
+    /// One code is one deck in the whole Office (D-529): a code of the other environment is taken.
+    @Test
+    func deckAddSkipsAndRefusesACodeOfTheOtherEnvironment() {
+        var work = OfficeData()
+        work.decks = [OfficeDeck(code: "SP", name: "Small Projects")]
+        let other = DayPlanOffice("work", work, here: false)
+
+        let made = Self.call("office_deck_add", #"{"name":"Small Projects","ownerAsked":true}"#, other: other)
+        let given = Self.call("office_deck_add", #"{"name":"Clocks","code":"SP","ownerAsked":true}"#, other: other)
+
+        #expect(made.book.office.decks.last?.code == "SP2")
+        #expect(Self.isError(given))
+        #expect(Self.text(given).hasPrefix("Refused: this deck code is taken."), "\(Self.text(given))")
+    }
+
     @Test
     func deckEditChangesOnlyWhatItIsGivenAndKeepsTheCode() {
         let reply = Self.call("office_deck_edit", #"{"deck":"aiko","kind":"area","color":"olive","ownerAsked":true}"#)
@@ -533,6 +558,19 @@ struct OfficeServerTests {
 
         #expect(text.hasPrefix("Now: AIKO-2"))
         #expect(text.contains("Before you leave AIKO-1, write a comment on it where you stopped."))
+    }
+
+    /// The start text after a compaction names the card the agent works on, not the one it was linked to.
+    @Test
+    func aChangeInAChecklistMovesTheLinkAndACommentDoesNot() {
+        var office = OfficeCards.setRelease(Self.sample(), 2, 1, .owner).office
+        office = OfficeSessions.linkToCard(office, Self.session, 1, Self.now).office
+
+        let checkedOff = Self.call("office_check", #"{"ref":"AIKO-2","action":"add","text":"Step"}"#, office).book.office
+        #expect(OfficeSessions.of(checkedOff, Self.session)?.card == 2)
+
+        let commented = Self.call("office_comment", #"{"ref":"AIKO-1","body":"Stopped here."}"#, checkedOff).book.office
+        #expect(OfficeSessions.of(commented, Self.session)?.card == 2)
     }
 
     @Test

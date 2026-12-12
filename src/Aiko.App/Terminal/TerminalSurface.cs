@@ -1,6 +1,7 @@
 using System.Runtime.Versioning;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -61,8 +62,6 @@ sealed class TerminalSurface : Grid
         _console.Typed += () => Dispatcher.BeginInvoke(() => Typed?.Invoke());
         _console.TerminalOutput += (_, e) =>
         {
-            Interlocked.Exchange(ref _outputAt, Clock.ElapsedMilliseconds);
-            _outputAfterResize = true;
             if (_titles.Read(e.Data) is { } title)
             {
                 Dispatcher.BeginInvoke(() => TitleChanged?.Invoke(title));
@@ -88,6 +87,10 @@ sealed class TerminalSurface : Grid
         KeyboardNavigation.SetTabNavigation(this, KeyboardNavigationMode.None);
         KeyboardNavigation.SetDirectionalNavigation(this, KeyboardNavigationMode.None);
         KeyboardNavigation.SetControlTabNavigation(this, KeyboardNavigationMode.None);
+        // Under the zoom, layout rounds to other pixels than the frame draws its lines on. The bar at
+        // the lines keeps its exact place, and its drawing snaps to the same pixels as they do.
+        UseLayoutRounding = false;
+        _control.SnapsToDevicePixels = true;
         Children.Add(_control);
         if (blocks)
         {
@@ -105,9 +108,11 @@ sealed class TerminalSurface : Grid
 
             // Hidden, not collapsed: the control keeps its size, so the pseudo console keeps its rows.
             _control.Visibility = Visibility.Hidden;
+            _blocks.UseLayoutRounding = true;
             Children.Add(_blocks);
             _find = new ShellFindBar(_blocks);
             _find.Closed += () => FindClosed?.Invoke();
+            _find.UseLayoutRounding = true;
             Children.Add(_find);
         }
 
@@ -184,6 +189,9 @@ sealed class TerminalSurface : Grid
         return true;
     }
 
+    /// The height, in pixels of the screen, the control counts its rows for.
+    internal double CountedHeightForCheck => _control.ActualHeight * VisualTreeHelper.GetDpi(_control).DpiScaleY;
+
     internal bool TerminalVisibleForCheck => _control.Visibility == Visibility.Visible;
 
     public bool IsRunning => _console.IsRunning;
@@ -220,6 +228,49 @@ sealed class TerminalSurface : Grid
         Dispatcher.BeginInvoke(SyncSize, DispatcherPriority.Background);
     }
 
+    /// The scroll bar of the control stands at the lines of the frame, above, at the right and below;
+    /// the text keeps its padding, so the rows and columns stay the same. The control has no place
+    /// for this, so its bar goes out of it by the room the frame leaves.
+    protected override Size ArrangeOverride(Size arrangeSize)
+    {
+        _bar ??= Descendants(_control).OfType<ScrollBar>().FirstOrDefault();
+        if (_bar is not null)
+        {
+            var margin = BarMargin(FrameOf(this));
+            if (_bar.Margin != margin)
+            {
+                _bar.Margin = margin;
+            }
+        }
+
+        return base.ArrangeOverride(arrangeSize);
+    }
+
+    private ScrollBar? _bar;
+
+    private Thickness BarMargin(TitledFrame? frame)
+    {
+        if (frame is null)
+        {
+            return default;
+        }
+
+        var scale = WindowZoom.Scale(Zoom);
+        var room = frame.RoomToLine();
+        return new Thickness(room.Right * scale, -(room.Top * scale) - _control.Margin.Top, -room.Right * scale, -room.Bottom * scale);
+    }
+
+    private static TitledFrame? FrameOf(DependencyObject element)
+    {
+        var at = VisualTreeHelper.GetParent(element);
+        while (at is not null and not TitledFrame)
+        {
+            at = VisualTreeHelper.GetParent(at);
+        }
+
+        return at as TitledFrame;
+    }
+
     /// What the mouse selected in the terminal, ready for the clipboard, or null. The rows Claude
     /// Code wrapped by the width are joined again (D-371). Taking it clears the selection in the
     /// control, so it is taken only to copy, and once.
@@ -233,189 +284,6 @@ sealed class TerminalSurface : Grid
 
     /// Ends the program and everything it started.
     public void Close() => _console.Dispose();
-
-    /// The picture that stands in for the control while the window moves it, or null.
-    private Image? _still;
-    private bool _focusedBeforeStill;
-
-    /// The terminal becomes a picture of itself. The control is a window of its own: moved on every
-    /// frame of a motion, it lags behind the drawing of WPF and jerks. A picture moves with WPF. The
-    /// control stays in the layout at its size, so the pseudo console gets no resize. The control
-    /// hides only after the picture is drawn: hidden at once, it left one empty frame and the
-    /// terminal blinked.
-    public void ShowStill()
-    {
-        // A new motion while the terminal waits for its redraw: the picture stays for this one too.
-        if (_waiting is not null)
-        {
-            _waiting.Stop();
-            _waiting = null;
-            return;
-        }
-
-        // The real terminal is back and the old picture waits to go: it goes now, a new one is taken.
-        if (_still is not null && _control.Visibility == Visibility.Visible)
-        {
-            Children.Remove(_still);
-            _still = null;
-        }
-
-        if (_still is not null || !IsVisible || _control.ActualWidth <= 0 || _control.ActualHeight <= 0)
-        {
-            return;
-        }
-
-        var dpi = VisualTreeHelper.GetDpi(this);
-        var corner = _control.PointToScreen(new Point());
-        var area = new Int32Rect(
-            (int)Math.Round(corner.X),
-            (int)Math.Round(corner.Y),
-            (int)Math.Round(_control.ActualWidth * dpi.DpiScaleX),
-            (int)Math.Round(_control.ActualHeight * dpi.DpiScaleY));
-        if (ScreenPicture.Of(area) is not { } picture)
-        {
-            return;
-        }
-
-        var still = new Image
-        {
-            Source = picture,
-            Stretch = Stretch.Fill,
-            Width = area.Width / dpi.DpiScaleX,
-            Height = area.Height / dpi.DpiScaleY,
-            // Held at the bottom of the terminal, where Claude Code keeps its input line. The area
-            // grows when the header folds: held at its top, the picture jumped up by the height of
-            // the header. It shrinks when the header opens: held at its top, the picture lost the
-            // input line. Held at the bottom, it stands still and loses or gains only its oldest
-            // rows, as the program does when it redraws for the new number of rows.
-            HorizontalAlignment = HorizontalAlignment.Left,
-            VerticalAlignment = VerticalAlignment.Bottom,
-            Margin = new Thickness(_control.Margin.Left, 0, 0, 0),
-            IsHitTestVisible = false,
-        };
-        RenderOptions.SetBitmapScalingMode(still, BitmapScalingMode.NearestNeighbor);
-        _still = still;
-        _stillArea = new Size(_control.ActualWidth, _control.ActualHeight);
-        _stillAt = Clock.ElapsedMilliseconds;
-        _focusedBeforeStill = IsKeyboardFocusWithin;
-        Children.Add(still);
-        AfterFrames(2, () =>
-        {
-            if (ReferenceEquals(_still, still))
-            {
-                _control.Visibility = Visibility.Hidden;
-            }
-        });
-    }
-
-    /// The real terminal again, in its new place. The picture goes two frames later, once the
-    /// control has drawn itself: taken away at once, it left the terminal blank for a frame.
-    public void ShowLive()
-    {
-        if (_still is null || _waiting is not null)
-        {
-            return;
-        }
-
-        // The area changed since the picture: the program gets the new size now and redraws for it
-        // behind the picture. Shown before that, the terminal showed the old screen in the new size
-        // and the program redrew it in front of the person: the jerk at the end of opening. A hidden
-        // control does not count its rows again (the trace: 732 units high, still 47 rows), so the
-        // surface asks it to.
-        ResizeNow();
-
-        // A smaller area cuts the picture at its top, and the cut part must not cover the header.
-        if (_control.ActualHeight < _stillArea.Height)
-        {
-            ClipToBounds = true;
-        }
-        if (_control.ActualWidth == _stillArea.Width && _control.ActualHeight == _stillArea.Height)
-        {
-            Reveal();
-            return;
-        }
-
-        var started = Clock.ElapsedMilliseconds;
-        _waiting = new DispatcherTimer(DispatcherPriority.Render, Dispatcher) { Interval = TimeSpan.FromMilliseconds(10) };
-        _waiting.Tick += (_, _) =>
-        {
-            var now = Clock.ElapsedMilliseconds;
-            var resized = _sentAt > _stillAt;
-            var quiet = now - Interlocked.Read(ref _outputAt);
-            var redrawn = resized && (_outputAfterResize ? quiet >= RedrawQuiet : now - _sentAt >= NoRedraw);
-            if (redrawn || now - started >= MostWait)
-            {
-                _waiting.Stop();
-                _waiting = null;
-                Reveal();
-            }
-        };
-        _waiting.Start();
-    }
-
-    /// The wait for the redraw after a resize: quiet for this long after output, this long without
-    /// any output, and never longer than the last.
-    private const long RedrawQuiet = 30;
-    private const long NoRedraw = 80;
-    private const long MostWait = 250;
-
-    private DispatcherTimer? _waiting;
-
-    /// The size of the area when the picture was taken, and the times in milliseconds of one clock:
-    /// the picture, the last size sent, and the last output.
-    private Size _stillArea;
-    private static readonly System.Diagnostics.Stopwatch Clock = System.Diagnostics.Stopwatch.StartNew();
-    private long _stillAt;
-    private long _sentAt = -1;
-    private long _outputAt;
-    private volatile bool _outputAfterResize;
-
-    /// The real terminal comes over the picture, and the picture goes two frames later.
-    private void Reveal()
-    {
-        if (_still is not { } still)
-        {
-            return;
-        }
-
-        _control.Visibility = Visibility.Visible;
-
-        // Shown again, the control may count its rows without a change of its size, and then no
-        // event tells the pseudo console: Claude Code stayed with 47 rows in an area of 36.
-        AfterFrames(3, ResizeNow);
-        if (_focusedBeforeStill)
-        {
-            FocusTerminal();
-        }
-
-        AfterFrames(2, () =>
-        {
-            if (ReferenceEquals(_still, still) && _control.Visibility == Visibility.Visible)
-            {
-                Children.Remove(still);
-                _still = null;
-                ClipToBounds = false;
-            }
-        });
-    }
-
-    /// Runs after this many frames have been drawn.
-    private static void AfterFrames(int frames, Action then)
-    {
-        var left = frames;
-        void OnFrame(object? sender, EventArgs e)
-        {
-            if (--left > 0)
-            {
-                return;
-            }
-
-            CompositionTarget.Rendering -= OnFrame;
-            then();
-        }
-
-        CompositionTarget.Rendering += OnFrame;
-    }
 
     /// Files dropped on the terminal reach the window: its window is not WPF's, so WPF never sees
     /// the drop (D-370).
@@ -496,6 +364,9 @@ sealed class TerminalSurface : Grid
 
     private long _refreshedAt;
 
+    /// One clock for the times of the shell, in milliseconds.
+    private static readonly System.Diagnostics.Stopwatch Clock = System.Diagnostics.Stopwatch.StartNew();
+
     /// A session that is not open counts its rows once, when it is shown again.
     private bool _blocksStale;
 
@@ -516,7 +387,8 @@ sealed class TerminalSurface : Grid
     /// there when the child came stays under it: the dots of the loader, or nothing at all. When the
     /// control misses a frame, as it does while Claude Code draws its whole screen again, that shows
     /// through for a moment (a flicker with the loader in it). With the ground drawn first, the moment
-    /// shows the same dark ground as the terminal.
+    /// shows the same dark ground as the terminal. The ground is also painted at once here, as WPF draws
+    /// on a thread of its own and may be late (ChildGround, D-568).
     /// shown runs once the control is on screen. Loaded comes after the frame is drawn and before the
     /// input, so a focus asked for by the window right after finds the control there.
     private void Uncover(Action? shown = null)
@@ -531,6 +403,9 @@ sealed class TerminalSurface : Grid
         {
             if (IsVisible && TerminalWanted)
             {
+                // WPF may not have put the ground on the screen yet: whatever stands there now would
+                // stay under the control and show each time it hides (D-568).
+                ChildGround.Paint(this, TerminalColors.Ground);
                 _control.Visibility = Visibility.Visible;
                 shown?.Invoke();
             }
@@ -564,8 +439,6 @@ sealed class TerminalSurface : Grid
         if (size.Rows > 0 && size.Columns > 0 && size != _sent)
         {
             _sent = size;
-            _sentAt = Clock.ElapsedMilliseconds;
-            _outputAfterResize = false;
             _console.Resize((uint)size.Rows, (uint)size.Columns);
             if (_shell is not null)
             {
@@ -581,8 +454,8 @@ sealed class TerminalSurface : Grid
     private static readonly TerminalTheme Theme = new()
     {
         DefaultBackground = Rgb(TerminalColors.Hex(TerminalColors.Ground)),
-        DefaultForeground = Rgb(0xFAFAFA),
-        DefaultSelectionBackground = Rgb(0x404040),
+        DefaultForeground = Rgb(TerminalColors.Text),
+        DefaultSelectionBackground = Rgb(TerminalColors.Selection),
         CursorStyle = CursorStyle.BlinkingBar,
         ColorTable = [.. TerminalColors.Ansi.Select(Rgb)],
     };

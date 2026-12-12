@@ -69,7 +69,7 @@ struct OfficeReleasePage: View {
                         change(area) { OfficeReleases.ship($0, number, OfficeStore.now, .owner) }
                     }
                 }
-                OfficeAction(icon: "location-crosshairs", tip: area ? Strings.officeGoalFocusTip : Strings.officeReleaseFocusTip) {
+                OfficeAction(icon: "play", tip: area ? Strings.officeGoalFocusTip : Strings.officeReleaseFocusTip) {
                     change(area) { OfficeDay.focusRelease($0, number, .today, actor: .owner) }
                 }
                 OfficeAction(icon: "square-terminal", tip: area ? Strings.officeGoalSessionTip : Strings.officeReleaseSessionTip) {
@@ -243,7 +243,7 @@ private struct ReleaseCardRow: View {
         }
         .padding(.horizontal, 6)
         .padding(.vertical, 2)
-        .background(Theme.raised.opacity(hovering ? 1 : 0))
+        .lit(hovering)
         .contentShape(Rectangle())
         .onHoverFading { hovering = $0 }
         .onTapGesture(perform: open)

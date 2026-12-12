@@ -1,5 +1,5 @@
 {
-  "comment": "The list of sessions of the terminal, the file terminal.json (D-293). A scenario reads a file, does the steps and gives what is saved, the groups of one environment and the session the window opens on. The list keeps the order of the person; a group is a folder, in the order the folders first appear. A closed session leaves the list and stays in the file. Not a word of a conversation is in the file. A renamed environment takes its sessions with it. Claude Code chooses its own mode and model (D-349): a session keeps neither, and an older file that has them is read without them. A name the person gave is marked named and stays; until then Claude Code names a session of its own by its title, a shell never. A closed session the palette found comes back at its old place; a conversation started outside Aiko joins at the end as started, under its title. A session dragged in its folder stands before another one or last in the folder; only that folder's sessions trade places (D-400). The file carries schemaVersion 1. A session of a kind this version does not know, written by a newer Aiko, stays in the file as it was, after the others, and is not in the list.",
+  "comment": "The list of sessions of the terminal, the file terminal.json (D-293). A scenario reads a file, does the steps and gives what is saved, the groups of one environment and the session the window opens on. The list keeps the order of the person; a group is a folder, in the order the folders first appear. A closed session leaves the list and stays in the file. Not a word of a conversation is in the file. A renamed environment takes its sessions with it. Claude Code chooses its own mode and model (D-349): a session keeps neither, and an older file that has them is read without them. A name the person gave is marked named and stays; until then Claude Code names a session of its own by its title, a shell never. A closed session the palette found comes back at its old place; a conversation started outside Aiko joins at the end as started, under its title. A session dragged in its folder stands before another one or last in the folder; only that folder's sessions trade places (D-400). The file carries schemaVersion 1. A session of a kind this version does not know, written by a newer Aiko, stays in the file as it was, after the others, and is not in the list. pinned and bound, when a scenario has them: the Office folder of the environment stands first and its project folders stay in the list with no session (D-496, D-557), a project folder only while no folder inside it has one; a scenario without saved does not check the file.",
   "scenarios": [
     {
       "name": "no file yet",
@@ -2827,6 +2827,54 @@
         }
       ],
       "toOpen": "c1"
+    },
+    {
+      "name": "the Office folder first and the bound folders stay with no session; a session in a bound folder under another spelling is in its group (D-496, D-557)",
+      "file": {
+        "schemaVersion": 1,
+        "sessions": [
+          { "id": "a1", "environment": "Aiko", "folder": "/work/a", "name": "one", "started": true, "closed": false, "lastUsed": 10 },
+          { "id": "b1", "environment": "Aiko", "folder": "/work/b", "name": "closed", "started": true, "closed": true, "lastUsed": 20 },
+          { "id": "c1", "environment": "Aiko", "folder": "/Work/C/", "name": "three", "started": true, "closed": false, "lastUsed": 30 },
+          { "id": "e1", "environment": "Aiko", "folder": "/work/e", "name": "gone", "started": true, "closed": true, "lastUsed": 40 }
+        ],
+        "last": "a1"
+      },
+      "steps": [],
+      "environment": "Aiko",
+      "pinned": "/office",
+      "bound": ["/work/c", "/work/d", "/work/b", "/office/"],
+      "groups": [
+        { "folder": "/office", "name": "office", "sessions": [] },
+        { "folder": "/work/a", "name": "a", "sessions": ["one"] },
+        { "folder": "/work/b", "name": "b", "sessions": [] },
+        { "folder": "/work/c", "name": "c", "sessions": ["three"] },
+        { "folder": "/work/d", "name": "d", "sessions": [] }
+      ],
+      "toOpen": "a1"
+    },
+    {
+      "name": "a project folder with no session leaves the list while a folder inside it has one",
+      "file": {
+        "schemaVersion": 1,
+        "sessions": [
+          { "id": "a1", "environment": "Aiko", "folder": "/work/a", "name": "one", "started": true, "closed": false, "lastUsed": 10 },
+          { "id": "b1", "environment": "Aiko", "folder": "/play/b", "name": "closed", "started": true, "closed": true, "lastUsed": 20 },
+          { "id": "c1", "environment": "Aiko", "folder": "/workshop/c", "name": "three", "started": true, "closed": false, "lastUsed": 30 }
+        ],
+        "last": "a1"
+      },
+      "steps": [],
+      "environment": "Aiko",
+      "pinned": "/office",
+      "bound": ["/work", "/play"],
+      "groups": [
+        { "folder": "/office", "name": "office", "sessions": [] },
+        { "folder": "/work/a", "name": "a", "sessions": ["one"] },
+        { "folder": "/workshop/c", "name": "c", "sessions": ["three"] },
+        { "folder": "/play", "name": "play", "sessions": [] }
+      ],
+      "toOpen": "a1"
     }
   ]
 }

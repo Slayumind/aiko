@@ -69,12 +69,10 @@ extension TerminalHost {
             zoom(WindowZoom.smaller)
         case .zoomReset:
             zoom { _ in WindowZoom.defaultZoom }
-        case .newSessionQuickly:
+        case .newSession:
             pickFolderQuickly()
         case .palette:
             openSessionPalette()
-        case .toggleList:
-            toggleList()
         case .nextSession:
             goRound(1)
         case .previousSession:
@@ -105,7 +103,7 @@ extension TerminalHost {
         37: "L", 46: "M", 45: "N", 31: "O", 35: "P", 12: "Q", 15: "R", 1: "S", 17: "T", 32: "U",
         9: "V", 13: "W", 7: "X", 16: "Y", 6: "Z",
         29: "0", 18: "1", 19: "2", 20: "3", 21: "4", 23: "5", 22: "6", 26: "7", 28: "8", 25: "9",
-        43: "Comma", 24: "Plus", 69: "Plus", 27: "Minus", 78: "Minus", 82: "0", 49: "Space",
+        43: "Comma", 24: "Plus", 69: "Plus", 27: "Minus", 78: "Minus", 82: "0", 49: "Space", 36: "Enter", 76: "Enter",
     ]
 
     private func goRound(_ step: Int) {

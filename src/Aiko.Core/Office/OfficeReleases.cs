@@ -10,6 +10,9 @@ public enum RoadmapColumn
     Later,
 }
 
+/// What a shipped release took: its cards, the days from its first card to the ship, and that day.
+public sealed record ShipSummary(int Cards, int Days, DateOnly From);
+
 /// Releases of products and goals of areas, and the roadmap by months. A release has no date, only
 /// a month: this month is a promise, next month a forecast, later an intent (D-474). The goal, the
 /// criteria and the make-up of a release are the owner's; the agent ticks a criterion after its own
@@ -79,12 +82,26 @@ public static class OfficeReleases
         });
     }
 
-    public static OfficeResult RemoveCriterion(OfficeData office, int number, int criterion, OfficeActor actor) =>
-        Change(office, number, actor, r => r with { Criteria = r.Criteria.Where(c => c.Id != criterion).ToList() });
+    /// The criterion goes, and the cards of the release that held it let it go too, as with a wave:
+    /// a new criterion may get the same id and must not inherit them. An id the release does not
+    /// have is refused, as for an edit.
+    public static OfficeResult RemoveCriterion(OfficeData office, int number, int criterion, OfficeActor actor)
+    {
+        if (office.FindRelease(number) is { } release && release.Criteria.All(c => c.Id != criterion))
+        {
+            return OfficeResult.Refused(office, OfficeRefusal.NotFound);
+        }
+
+        var result = Change(office, number, actor, r => r with { Criteria = r.Criteria.Where(c => c.Id != criterion).ToList() });
+        return result.Done
+            ? result with { Office = result.Office with { Cards = [.. result.Office.Cards.Select(c => c.Release == number && c.Criterion == criterion ? c with { Criterion = null } : c)] } }
+            : result;
+    }
 
     /// A tick is allowed to the agent after its own check; taking a tick off is the owner's. A
-    /// shipped release keeps its ticks as they were when it shipped (D-515).
-    public static OfficeResult Tick(OfficeData office, int number, int criterion, bool done, OfficeActor actor)
+    /// shipped release keeps its ticks as they were when it shipped (D-515). Now is the line of what
+    /// a person can do from today (D-553); a tick taken off takes it too.
+    public static OfficeResult Tick(OfficeData office, int number, int criterion, bool done, OfficeActor actor, string? now = null)
     {
         if (office.FindRelease(number) is not { } release || release.Criteria.All(c => c.Id != criterion))
         {
@@ -101,9 +118,15 @@ public static class OfficeReleases
             return OfficeResult.Refused(office, OfficeRefusal.OwnerOnly);
         }
 
+        // An open blocker holds its criterion; the other criteria take their ticks (D-564).
+        if (done && Holders(office, number, criterion) is var held and > 0)
+        {
+            return OfficeResult.Refused(office, OfficeRefusal.HeldCriterion, held);
+        }
+
         return Replace(office, release with
         {
-            Criteria = release.Criteria.Select(c => c.Id == criterion ? c with { Done = done } : c).ToList(),
+            Criteria = release.Criteria.Select(c => c.Id == criterion ? c with { Done = done, Now = done ? OfficeText.Line(now) ?? (c.Done ? c.Now : null) : null } : c).ToList(),
         });
     }
 
@@ -226,11 +249,26 @@ public static class OfficeReleases
     /// count in Positive. A release without criteria has nothing closed.
     public static bool CriteriaClosed(int done, int all) => all > 0 && done == all;
 
-    /// How many cards of a release are done, for the line at the terminal (D-497).
+    /// How many cards of a release are done, for the release window and the tools of the agent.
     public static (int Done, int All) Progress(OfficeData office, int number)
     {
         var cards = office.Cards.Where(c => c.Release == number).ToList();
-        return (cards.Count(c => c.Status == CardStatus.Done), cards.Count);
+        return (cards.Count(c => c.Done), cards.Count);
+    }
+
+    /// What a shipped release took, for its summary (D-591): its cards, the day its first card was
+    /// made, and the days from then to the ship, at least one. Null for a release not shipped.
+    public static ShipSummary? Summary(OfficeData office, int number)
+    {
+        if (office.FindRelease(number) is not { ShippedAt: { } shipped })
+        {
+            return null;
+        }
+
+        var cards = office.Cards.Where(c => c.Release == number).ToList();
+        var from = cards.Count > 0 ? cards.Min(c => c.Created) : shipped;
+        var days = Math.Max(1, DateOnly.FromDateTime(shipped.Date).DayNumber - DateOnly.FromDateTime(from.Date).DayNumber);
+        return new ShipSummary(cards.Count, days, DateOnly.FromDateTime(from.Date));
     }
 
     public static string Month(DateOnly date) => date.ToString(MonthFormat, CultureInfo.InvariantCulture);
@@ -262,4 +300,9 @@ public static class OfficeReleases
 
     private static OfficeResult Replace(OfficeData office, OfficeRelease release) =>
         new(office with { Releases = office.Releases.Select(r => r.Number == release.Number ? release : r).ToList() }, Number: release.Number);
+
+    /// The open blockers that hold a criterion of a release: cards of the type blocker, not done,
+    /// that name this release and this criterion (D-564).
+    public static int Holders(OfficeData office, int release, int criterion) =>
+        office.Cards.Count(card => card.Type == CardType.Blocker && !card.Done && card.Release == release && card.Criterion == criterion);
 }

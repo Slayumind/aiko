@@ -198,7 +198,7 @@ public enum OfficeTools {
             } else if let list = parseList(key) {
                 cards = cards.filter { $0.focus?.list == list }
             } else {
-                return fail(input, "Unknown focus \(focus). Use today, tomorrow, week or any.")
+                return fail(input, "Unknown day \(focus). Use today, tomorrow, week or any.")
             }
         }
 
@@ -475,9 +475,12 @@ public enum OfficeTools {
             return fail(input, "Unknown action. Use tick, untick, add or remove.")
         }
 
-        return try result.done
-            ? changed(input, result.office, OfficeWords.checklistText(try sure(result.office.findCard(card.number))))
-            : refused(input, result, OfficeRefs.of(card))
+        guard result.done else {
+            return try refused(input, result, OfficeRefs.of(card))
+        }
+
+        let followed = input.session.map { OfficeSessions.follow(result.office, $0, card.number) } ?? result.office
+        return try changed(input, followed, OfficeWords.checklistText(sure(followed.findCard(card.number))))
     }
 
     private static func comment(_ input: OfficeServerInput, _ args: OfficeArgs) throws -> OfficeToolOutcome {
@@ -558,7 +561,7 @@ public enum OfficeTools {
 
         let text = OfficeLines()
         if !done.isEmpty {
-            text.append(list.map { "Put into \(OfficeWords.list($0)): " } ?? "Taken out of focus: ")
+            text.append(list.map { "Put into \(OfficeWords.list($0)): " } ?? "Date taken away: ")
                 .append(done.joined(separator: ", "))
                 .line(".")
         }
@@ -596,13 +599,14 @@ public enum OfficeTools {
         }
 
         let given = args.text("code")
-        let code = given ?? OfficeDecks.codeFor(office, name) ?? ""
+        let elsewhere = Set(others(input).flatMap { $0.office.decks.map(\.code) })
+        let code = given ?? OfficeDecks.codeFor(office, name, elsewhere: elsewhere) ?? ""
         var deck = OfficeDeck(code: code, name: name)
         deck.kind = parseKind(args.text("kind")) ?? .product
         deck.icon = args.text("icon")?.trimmedText ?? "modules"
         deck.color = args.text("color")?.trimmedText ?? "muted"
         deck.description = args.text("description")?.trimmedText ?? ""
-        let result = OfficeCards.addDeck(office, deck, args.actor)
+        let result = OfficeCards.addDeck(office, deck, args.actor, elsewhere: elsewhere)
         if result.refusal == .badCode && given == nil {
             // No code was given, and the name made none: an empty name, or one with fewer than two
             // Latin letters.
@@ -630,12 +634,17 @@ public enum OfficeTools {
         let icon = args.text("icon")?.trimmedText
         let color = args.text("color")?.trimmedText
         let description = McpWire.text(args.object, "description")
-        if name == nil && kind == nil && icon == nil && color == nil && description == nil {
-            return fail(input, "Nothing to change: give a name, a kind, an icon, a colour or a description.")
+        let folder = McpWire.text(args.object, "folder")?.trimmedText
+        if name == nil && kind == nil && icon == nil && color == nil && description == nil && folder == nil {
+            return fail(input, "Nothing to change: give a name, a kind, an icon, a colour, a description or a folder.")
         }
 
         if let wrong = deckLook(args) {
             return fail(input, wrong)
+        }
+
+        if let folder, !folder.isEmpty, !OfficeDecks.isFolder(folder) {
+            return fail(input, "The folder \(folder) is not a full path, such as C:\\Users\\me\\project or /Users/me/project.")
         }
 
         let result = OfficeCards.editDeck(input.book.office, code, args.actor) { deck in
@@ -645,6 +654,7 @@ public enum OfficeTools {
                 $0.icon = icon ?? deck.icon
                 $0.color = color ?? deck.color
                 $0.description = description?.trimmedText ?? deck.description
+                $0.folders = folder.map { OfficeDecks.withFolder(deck.folders, $0) } ?? deck.folders
             }
         }
         if !result.done {
@@ -675,6 +685,7 @@ public enum OfficeTools {
 
     private static func deckLine(_ deck: OfficeDeck) -> String {
         "\(deck.code) · \(deck.name) · \(deck.kind == .area ? "area" : "product") · icon \(deck.icon) · colour \(deck.color)"
+            + (deck.folders.first.map { " · folder " + $0 } ?? "")
     }
 
     private static func parseKind(_ text: String?) -> DeckKind? {
@@ -776,7 +787,7 @@ public enum OfficeTools {
                 return fail(input, OfficeWords.refusal(.notFound, what: reference))
             }
 
-            let result = OfficeCards.setRelease(office, card.number, release, args.actor)
+            let result = OfficeCards.setRelease(office, card.number, release, args.actor, criterion: args.number("criterion"))
             if !result.done {
                 return try refused(input, result, release.map { "release \($0)" } ?? OfficeRefs.of(card))
             }

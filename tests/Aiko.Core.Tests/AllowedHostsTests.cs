@@ -86,7 +86,9 @@ public class AllowedHostsTests
                 continue;
             }
 
-            if (Regex.IsMatch(File.ReadAllText(file), @"new\s+(HttpClient|ClientWebSocket)\s*\(")
+            // Every way to make a client: new HttpClient(...), HttpClient c = new(...), a full name,
+            // an invoker with a handler of its own, a socket.
+            if (Regex.IsMatch(File.ReadAllText(file), @"new\s+(System\.Net\.Http\.)?(HttpClient|ClientWebSocket|HttpMessageInvoker|SocketsHttpHandler|HttpClientHandler)\s*\(|\b(HttpClient|ClientWebSocket|HttpMessageInvoker)\s+\w+\s*=\s*new\s*\(")
                 && Path.GetFileName(file) != "AikoHttp.cs")
             {
                 made.Add(Path.GetFileName(file));
@@ -98,14 +100,5 @@ public class AllowedHostsTests
             $"HttpClient or ClientWebSocket is made outside AikoHttp in: {string.Join(", ", made)}. Use AikoHttp so the host guard applies.");
     }
 
-    private static string Repository()
-    {
-        var folder = new DirectoryInfo(AppContext.BaseDirectory);
-        while (folder is not null && !File.Exists(Path.Combine(folder.FullName, "Aiko.slnx")))
-        {
-            folder = folder.Parent;
-        }
-
-        return folder?.FullName ?? throw new InvalidOperationException("the repository root was not found");
-    }
+    private static string Repository() => SpecCases.Repository();
 }

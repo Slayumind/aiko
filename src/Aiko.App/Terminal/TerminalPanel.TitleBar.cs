@@ -1,395 +1,308 @@
-using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Shapes;
+using System.Windows.Threading;
 using Aiko.Core;
 using Aiko.Core.Terminal;
 using static Aiko.App.Widgets;
 
 namespace Aiko.App;
 
-/// The title bar of the window: the list button, the header, the search, the settings and the window buttons.
+/// The title bar and the left column of the window from two branches (D-595). The bar says «Aiko ·
+/// branch» and keeps the search, the settings and the window buttons at the right. The column has
+/// the pair of the branches at the top, Agents and Office; its middle is the list of agents of an
+/// environment or the column of decks; at the bottom the pair of the environments, or Plan and
+/// Dashboard in the Office.
 sealed partial class TerminalPanel
 {
-    /// The room of the pills: the left column without the two buttons before them.
-    private void FitPills()
-    {
-        var before = _listToggle.ActualWidth + _listToggle.Margin.Left + _listToggle.Margin.Right
-            + _chevron.ActualWidth + _chevron.Margin.Left + _chevron.Margin.Right;
-        _pills.Fit(_bar.ActualWidth - _right.ActualWidth - before);
-    }
+    /// The column of the window and its parts, as in the mockup: 252 wide, chips 28 high in pairs
+    /// with 8 between them and 12 by 16 around.
+    private const double ChipHeight = 28;
+    private const double ChipGap = 8;
+    private static readonly Thickness PairRoom = new(16, 12, 16, 12);
+
+    /// The chips as drawn now: the pairs are drawn anew on every event.
+    private readonly Dictionary<string, FrameworkElement> _environmentChips = [];
+    private readonly Dictionary<WindowBranch, FrameworkElement> _branchChips = [];
+    private readonly Dictionary<OfficePage, FrameworkElement> _lensChips = [];
+
+    /// The face of the Agents chip: it stays from one drawing to the next, so a new face fades in
+    /// over the old one only when the most important state changed (D-595).
+    private readonly Grid _face = new() { Width = (double)GlyphSize.Medium, Height = (double)GlyphSize.Medium };
+    private AikoFace? _faceShown;
+    private bool _faceDrawn;
 
     private void ShowBar(TerminalView view)
     {
-        var selected = view.Tabs.ToList().FindIndex(tab => tab.Selected);
-        _pills.Show([.. view.Tabs.Select(Tab)], selected, view.Environment);
+        var branch = view.Office is null ? WindowBranch.Agents : WindowBranch.Office;
+        _where.Text = " · " + BranchChips.Where(branch, ColumnFolded(view), branch == WindowBranch.Agents ? view.Environment : "");
 
-        _right.Children.Clear();
-        _right.Children.Add(_search);
-        _right.Children.Add(_office);
-        _right.Children.Add(_gear);
-        foreach (var button in Buttons)
+        _environmentChips.Clear();
+        _branchChips.Clear();
+        _lensChips.Clear();
+        _branchPair.Children.Clear();
+        _bottomPair.Children.Clear();
+        var agents = Total(view.Tabs);
+        var others = view.Office is not null;
+        Pair(_branchPair,
+        [
+            Chip(AgentsFace(agents, view), Strings.BranchAgents, !others, BranchChips.Mark(agents), null, LimitStep.Plain,
+                Tip(Strings.BranchAgents, InputMap(Aiko.Core.Series.InputAction.Agents), BranchChips.Row(agents)), () => BranchPicked?.Invoke(WindowBranch.Agents), chip => _branchChips[WindowBranch.Agents] = chip),
+            Chip(Glyph.Draw(BranchChips.OfficeIcon, GlyphSize.List, "QuietText"), Strings.Office, others, null, null, LimitStep.Plain,
+                Tip(Strings.Office, InputMap(Aiko.Core.Series.InputAction.Office), ""), () => BranchPicked?.Invoke(WindowBranch.Office), chip => _branchChips[WindowBranch.Office] = chip),
+        ]);
+
+        if (others)
         {
-            _right.Children.Add(button);
+            var lens = view.OfficeLens;
+            Pair(_bottomPair,
+            [
+                Chip(Glyph.Draw("plan-list", GlyphSize.List, "QuietText"), Strings.OfficePlan, lens == OfficePage.Plan, null, null, LimitStep.Plain, null, () => SectionPicked?.Invoke(OfficePage.Plan), chip => _lensChips[OfficePage.Plan] = chip),
+                Chip(Glyph.Draw("poll-vertical", GlyphSize.List, "QuietText"), Strings.OfficeDashboard, lens == OfficePage.Dashboard, null, null, LimitStep.Plain, null, () => SectionPicked?.Invoke(OfficePage.Dashboard), chip => _lensChips[OfficePage.Dashboard] = chip),
+            ]);
+        }
+        else
+        {
+            Pair(_bottomPair, [.. view.Tabs.Select(tab => EnvironmentChip(tab))]);
         }
 
-        _listHidden = view.Header.ListHidden;
-        _chevron.ToolTip = view.Header.Open ? Strings.TerminalHideLimits : Strings.TerminalShowLimits;
-        // Only the mark turns: the highlight of the button stays where it is.
-        _chevronMark.RenderTransformOrigin = new Point(0.5, 0.5);
-        _chevronMark.RenderTransform = _chevronTurn;
-        var turn = view.Header.Open ? 180 : 0;
-        if (!Motion.IsOn)
-        {
-            _chevronTurn.BeginAnimation(RotateTransform.AngleProperty, null);
-            _chevronTurn.Angle = turn;
-        }
-        else if (_chevronTurn.Angle != turn)
-        {
-            // In step with the header that opens or folds.
-            _chevronTurn.BeginAnimation(RotateTransform.AngleProperty, Motion.To(turn, view.Header.Open ? Grow : Close, Motion.Standard));
-        }
-        ShowStrip(view);
+        _search.Visibility = SearchVisibility();
+        // The open search is lit as a pressed segment, its magnifier in ink.
+        var searching = view.Office == OfficePage.Search;
+        _searchLit.Visibility = searching ? Visibility.Visible : Visibility.Collapsed;
+        _searchMark.Brush = searching ? Tokens.Brush("Ink") : _searchInk;
     }
 
-    /// The header opens in place and the terminal moves down: nothing covers a real terminal.
-    ///
-    /// The terminal is a window of its own inside this one: moved on every frame, it lags behind the
-    /// software drawing of WPF and jerks. So while the header moves, the terminal is a picture of
-    /// itself (TerminalSurface.ShowStill), and the body under the header keeps one height.
-    ///
-    /// The body stands still while the header moves over it (FollowStrip). Opening: the header grows
-    /// over the top of the picture, then the body takes its place and height under it once. Closing:
-    /// the body is in its final place and height from the start, and the folding header uncovers it.
-    /// The real terminal comes back when the header stands.
-    private void ShowStrip(TerminalView view)
+    /// The branches of the window: a chip of the column or Ctrl+1 and Ctrl+2 (D-595).
+    public event Action<WindowBranch>? BranchPicked;
+
+    private static string InputMap(Aiko.Core.Series.InputAction action) => Aiko.Core.Series.InputMap.Key(action);
+
+    /// «Агенты · Ctrl+1», and the full row of the states on its own line when there is one.
+    private static string Tip(string name, string key, string row) =>
+        string.Format(System.Globalization.CultureInfo.CurrentCulture, Strings.BranchTip, name, key) + (row.Length > 0 ? "\n" + row : "");
+
+    /// All agents of both environments, for the face of the Agents chip and its mark.
+    private static SessionCounts Total(IReadOnlyList<TabView> tabs) => new(
+        tabs.Sum(tab => tab.Sessions.Working),
+        tabs.Sum(tab => tab.Sessions.Waiting),
+        tabs.Sum(tab => tab.Sessions.Done),
+        tabs.Sum(tab => tab.Sessions.Stopped),
+        null);
+
+    /// The chibi of the most important state of all agents, or square-terminal without a persona
+    /// (D-199). A new face fades in over the old one in 180 ms.
+    private FrameworkElement AgentsFace(SessionCounts agents, TerminalView view)
     {
-        if (!view.Header.Open)
+        var face = BranchChips.Face(agents, view.Tabs.Max(tab => (int?)tab.Limit?.Percent), view.Persona);
+        (_face.Parent as Panel)?.Children.Remove(_face);
+        if (_faceDrawn && face == _faceShown)
         {
-            if (_stripFor is null)
+            return _face;
+        }
+
+        UIElement picture = face is { } shown
+            ? new Image { Source = FaceDrawing.For(shown, FaceGround.Dark, (double)GlyphSize.Medium), Width = (double)GlyphSize.Medium, Height = (double)GlyphSize.Medium }
+            : Glyph.Draw(BranchChips.NoFaceIcon, GlyphSize.List, "QuietText");
+        if (picture is FrameworkElement element)
+        {
+            element.HorizontalAlignment = HorizontalAlignment.Center;
+            element.VerticalAlignment = VerticalAlignment.Center;
+        }
+
+        var old = _face.Children.OfType<UIElement>().ToList();
+        _face.Children.Add(picture);
+        if (_faceDrawn && Motion.IsOn)
+        {
+            picture.Opacity = 0;
+            var fade = Motion.To(1, Motion.Screen, Motion.Standard);
+            fade.Completed += (_, _) => old.ForEach(_face.Children.Remove);
+            picture.BeginAnimation(OpacityProperty, fade);
+        }
+        else
+        {
+            old.ForEach(_face.Children.Remove);
+        }
+
+        _faceShown = face;
+        _faceDrawn = true;
+        return _face;
+    }
+
+    /// The chip of an environment: its name, its limit from 50 % (D-597), and on a chip that is not
+    /// chosen the mark of its agents by the rule of the Agents chip (D-600). The percent is
+    /// all it says of the limit: no card opens over it. The tip has the full row of the agents only
+    /// when somebody is there; the name alone the chip says itself.
+    private FrameworkElement EnvironmentChip(TabView tab)
+    {
+        var mark = tab.Selected ? null : BranchChips.Mark(tab.Sessions);
+        var percent = tab.Limit?.Percent;
+        return Chip(null, tab.Name, tab.Selected, mark, BranchChips.Percent(percent), BranchChips.Tone(percent),
+            BranchChips.Row(tab.Sessions) is { Length: > 0 } row ? row : null, () => TabPicked?.Invoke(tab.Name), element => _environmentChips[tab.Name] = element);
+    }
+
+    /// Chips side by side with 8 between them: equal columns, or by what they hold when a content
+    /// does not fit in an equal one (BranchChips.Shares). The pair weighs again when it changes width.
+    private static void Pair(Grid pair, IReadOnlyList<FrameworkElement> chips)
+    {
+        pair.ColumnDefinitions.Clear();
+        for (var at = 0; at < chips.Count; at++)
+        {
+            if (at > 0)
             {
-                return;
+                pair.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(ChipGap) });
             }
 
-            _stripFor = null;
-            if (!Motion.IsOn || !IsLoaded)
-            {
-                HideStrip();
-                _pills.Hide(false, Close);
-                return;
-            }
-
-            ShowStills(true);
-            HoldBody(_strip.ActualHeight);
-            FollowStrip();
-            _header.FadeOut(Fold);
-            _pills.Hide(false, Close, after: PillsBack);
-            var shrink = new System.Windows.Media.Animation.DoubleAnimation(_strip.ActualHeight, 0, Close) { EasingFunction = Motion.Standard };
-            shrink.Completed += (_, _) =>
-            {
-                // Opened again while it was closing: the new header stays.
-                if (_stripFor is null)
-                {
-                    HideStrip();
-                    ShowLiveAfterLayout();
-                }
-            };
-            _strip.BeginAnimation(HeightProperty, shrink);
-            return;
+            pair.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            Grid.SetColumn(chips[at], at * 2);
+            pair.Children.Add(chips[at]);
         }
 
-        var first = _stripFor is null;
-        var moved = _stripFor != view.Environment;
-        _stripFor = view.Environment;
-        var motion = first ? HeaderMotion.Open : moved ? HeaderMotion.Switch : HeaderMotion.None;
-
-        // A window that opens with the header already open shows it at once: it has no width yet
-        // to measure the header against, and nothing to grow from.
-        var grow = first && Motion.IsOn && IsLoaded && ActualWidth > 0;
-        var from = _strip.Visibility == Visibility.Visible ? _strip.ActualHeight : 0;
-        _header.Show(view.Header, first && !grow ? HeaderMotion.None : motion, SignalOf(view), view.Tabs.FirstOrDefault(tab => tab.Selected)?.Percent);
-        _strip.Visibility = Visibility.Visible;
-        if (motion == HeaderMotion.Switch && Motion.IsOn && IsLoaded)
-        {
-            HoldForSwitch();
-        }
-
-        // Pills are the closed header and cards the open one (D-376): the pills give way.
-        _pills.Hide(true, Grow);
-
-        if (!grow)
-        {
-            if (first)
-            {
-                StopStrip();
-                ReleaseBody();
-            }
-
-            return;
-        }
-
-        // From where it is to its own height: measured once, then left to size itself.
-        ShowStills(true);
-        StopStrip();
-        _strip.Measure(new Size(ActualWidth, double.PositiveInfinity));
-        var height = _strip.DesiredSize.Height;
-        HoldBody(0);
-        _strip.Height = from;
-        var growing = new System.Windows.Media.Animation.DoubleAnimation(from, height, Grow) { EasingFunction = Motion.Standard };
-        growing.Completed += (_, _) =>
-        {
-            // Closed again while it was growing: the fold has taken over.
-            if (_stripFor is null)
-            {
-                return;
-            }
-
-            StopStrip();
-            ReleaseBody();
-            ShowLiveAfterLayout();
-        };
-        _strip.BeginAnimation(HeightProperty, growing);
-        FollowStrip();
+        Weigh(pair);
     }
 
-    /// The header is gone, and the terminal takes its place.
-    private void HideStrip()
+    private static void Weigh(Grid pair)
     {
-        StopStrip();
-        _strip.Visibility = Visibility.Collapsed;
-        _header.Clear();
-        ReleaseBody();
-    }
-
-    /// The open terminal as a picture while the header moves, or live again.
-    private void ShowStills(bool still)
-    {
-        foreach (var terminal in _terminals.Children.OfType<TerminalSurface>())
-        {
-            if (still)
-            {
-                terminal.ShowStill();
-            }
-            else
-            {
-                terminal.ShowLive();
-            }
-        }
-    }
-
-    /// The real terminal comes back after the layout has put it in its new place and size, so it
-    /// does not flash for a frame where the picture was.
-    private void ShowLiveAfterLayout() => Dispatcher.BeginInvoke(() =>
-    {
-        if (!_strip.HasAnimatedProperties)
-        {
-            ShowStills(false);
-        }
-    }, System.Windows.Threading.DispatcherPriority.Loaded);
-
-    /// Two environments with a different number of limit rows: the header moves to its new height
-    /// with the swap, and the body is held as when the header opens (taller) or closes (lower), so
-    /// the terminal changes its size once.
-    private void HoldForSwitch()
-    {
-        _strip.Measure(new Size(ActualWidth, double.PositiveInfinity));
-        var change = _header.SwitchHeightChange;
-        if (Math.Abs(change) >= 0.5)
-        {
-            HoldBody(change < 0 ? -change : 0);
-        }
-    }
-
-    /// The header sizes itself again.
-    private void StopStrip()
-    {
-        _strip.BeginAnimation(HeightProperty, null);
-        _strip.Height = double.NaN;
-        ShiftBody(0);
-    }
-
-    /// The body moves back by this much, and the list of sessions comes forward by as much.
-    private void ShiftBody(double back)
-    {
-        _bodyShift.Y = -back;
-        _listShift.Y = back;
-    }
-
-    /// While the header grows or folds, the body is moved back by its height on every frame, so the
-    /// picture of the terminal does not move: the header passes over it. Opening, the terminal takes
-    /// its place under the header once, when the header stands; folding, it is in its place from the
-    /// start and the header uncovers it (D-390).
-    private void FollowStrip()
-    {
-        void OnFrame(object? sender, EventArgs e)
-        {
-            if (!_strip.HasAnimatedProperties)
-            {
-                CompositionTarget.Rendering -= OnFrame;
-                ShiftBody(0);
-                return;
-            }
-
-            ShiftBody(double.IsNaN(_strip.Height) ? _strip.ActualHeight : _strip.Height);
-        }
-
-        CompositionTarget.Rendering -= OnFrame;
-        CompositionTarget.Rendering += OnFrame;
-    }
-
-    /// The body keeps its height plus extra while the header moves, so it reaches the bottom of the
-    /// window while it is moved back under the header. When it is held already it keeps that
-    /// height: the one the terminal has now.
-    private void HoldBody(double extra)
-    {
-        if (!double.IsNaN(_body.Height) || _body.ActualHeight <= 0)
+        var chips = pair.Children.OfType<PixelBorder>().ToList();
+        if (pair.ActualWidth <= 0 || chips.Count == 0)
         {
             return;
         }
 
-        _body.VerticalAlignment = VerticalAlignment.Top;
-        _body.Height = _body.ActualHeight + extra;
-    }
-
-    /// The body fills the rest of the window again: on opening, this is the one resize of the
-    /// terminal.
-    private void ReleaseBody()
-    {
-        _body.Height = double.NaN;
-        _body.VerticalAlignment = VerticalAlignment.Stretch;
-    }
-
-    /// Ctrl+Shift+B. True when the wide window should remember a hidden or shown column; a narrow
-    /// window only opens or closes its list.
-    public bool ToggleListFromKeys()
-    {
-        if (_narrow)
+        // A chip is weighed with all it holds: a percent the last fit hid would never come back.
+        var needs = chips.Select(chip =>
         {
-            PopupZoom.Fit(_listPopup);
-            ToggleListPopup();
-            return false;
-        }
-
-        return true;
-    }
-
-    /// The column of sessions grows or shrinks to its new width; the terminal follows its edge.
-    private void SlideList(double width)
-    {
-        // The window is drawn again on every event: only a new width starts the slide.
-        if (width == _listTarget && !double.IsNaN(_list.Width))
-        {
-            return;
-        }
-
-        _listTarget = width;
-        _list.ClipToBounds = true;
-        var from = double.IsNaN(_list.Width) ? width : _list.ActualWidth;
-        if (from == width || !Motion.IsOn || !IsLoaded)
-        {
-            _list.BeginAnimation(WidthProperty, null);
-            _list.Width = width;
-            return;
-        }
-
-        var slide = new System.Windows.Media.Animation.DoubleAnimation(from, width, Motion.Settle) { EasingFunction = Motion.Standard };
-        slide.Completed += (_, _) =>
-        {
-            _list.BeginAnimation(WidthProperty, null);
-            _list.Width = width;
-        };
-        _list.BeginAnimation(WidthProperty, slide);
-    }
-
-    private void ToggleList()
-    {
-        if (_narrow)
-        {
-            PopupZoom.Fit(_listPopup);
-            ToggleListPopup();
-            return;
-        }
-
-        ListToggled?.Invoke();
-    }
-
-    private readonly Dictionary<string, TabMarks> _tabMarks = [];
-
-    /// The pill of an environment (D-376): the ring and percentage of its limit, its name, and the
-    /// sessions that want attention. In a narrow window a pill that is not chosen keeps the ring and
-    /// the marks; the name and the number move to the tooltip.
-    private Pill Tab(TabView tab)
-    {
-        TextBlock? label = null;
-        var small = _narrow && !tab.Selected;
-        var percent = tab.Percent is { } known ? known.ToString(CultureInfo.CurrentCulture) + "%" : null;
-        var row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-
-        // The mark is a part of the pill: a click on it picks the environment, as anywhere on the
-        // pill. Only the chevron opens the header (D-407): the ring stood right after the chevron,
-        // and a click on the first pill opened the header instead.
-        row.Children.Add(Marks.Ring(tab.Percent, tab.Tone, 14, 2));
-
-        if (!small)
-        {
-            // One weight for every pill: the chosen one differs by colour and its background only,
-            // so a pill keeps its width when it is chosen and the background lands on it.
-            // The name and its numbers are runs of one text, so they stand on one baseline: two
-            // texts of 13 and 11 units, each centred, put the smaller one a pixel higher.
-            var name = Text(tab.Name, "TextBody", tab.Selected ? "Ink" : "Muted", FontWeights.Medium);
-            name.Margin = new Thickness(6, 0, 0, 0);
-            if (percent is not null)
+            foreach (UIElement part in ((Panel)chip.Child).Children)
             {
-                AddNumber(name, percent, "Muted");
+                part.ClearValue(VisibilityProperty);
             }
 
-            row.Children.Add(name);
-            label = name;
+            chip.Child.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            return chip.Child.DesiredSize.Width + chip.Padding.Left + chip.Padding.Right + 2;
+        }).ToList();
+        var chosen = chips.FindIndex(chip => chip.Tag is ChipFit { Chosen: true });
+        var shares = BranchChips.Shares(pair.ActualWidth - (ChipGap * (chips.Count - 1)), needs, chosen);
+        for (var at = 0; at < chips.Count; at++)
+        {
+            pair.ColumnDefinitions[at * 2].Width = new GridLength(shares[at], GridUnitType.Star);
         }
 
-        if (!_tabMarks.TryGetValue(tab.Name, out var marks))
+        pair.UpdateLayout();
+        chips.ForEach(chip => (chip.Tag as ChipFit)?.Refit());
+    }
+
+    /// One chip (D-595): a thin frame of Hairline with the text Quiet; the chosen one has the frame
+    /// and the text in Ink and no ground. A glyph takes the tone of its text; the face of the persona
+    /// is a picture and keeps its colours. The mark is the sign in its colour and the number in Ink; the
+    /// percent of a limit stands after the name, and a narrow chip drops it before the mark.
+    private FrameworkElement Chip(FrameworkElement? icon, string word, bool chosen, ChipMark? mark, string? percent, LimitStep tone, string? tip, Action click, Action<FrameworkElement> keep)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        if (icon is not null)
         {
-            marks = new TabMarks();
-            _tabMarks[tab.Name] = marks;
+            icon.Margin = new Thickness(0, 0, 6, 0);
+            icon.VerticalAlignment = VerticalAlignment.Center;
+            // The face of the agents chip is a panel that holds either the picture or a glyph.
+            var glyphs = icon is Panel holder ? holder.Children.OfType<GlyphMark>() : icon is GlyphMark one ? [one] : [];
+            foreach (var glyph in glyphs)
+            {
+                glyph.Brush = Tokens.Brush(chosen ? "Ink" : "QuietText");
+            }
+
+            row.Children.Add(icon);
         }
 
-        (marks.Root.Parent as Panel)?.Children.Remove(marks.Root);
-        row.Children.Add(marks.Root);
-        marks.Show(tab.Waiting, tab.Done, tab.Stopped);
-
-        var back = new Border
+        var name = Text(word, "TextSmall", chosen ? "Ink" : "QuietText", FontWeights.Normal);
+        name.VerticalAlignment = VerticalAlignment.Center;
+        name.TextTrimming = TextTrimming.CharacterEllipsis;
+        row.Children.Add(name);
+        TextBlock? limit = null;
+        if (percent is not null)
         {
-            Padding = new Thickness(small ? 8 : 10, 0, small ? 8 : 12, 0),
-            Margin = new Thickness(0, 0, 4, 0),
+            limit = Text(percent, "TextSmall", LimitSteps.Token(tone), FontWeights.Normal);
+            limit.Margin = new Thickness(8, 0, 0, 0);
+            limit.VerticalAlignment = VerticalAlignment.Center;
+            row.Children.Add(limit);
+        }
+
+        FrameworkElement? sign = null;
+        if (mark is not null)
+        {
+            var (marked, number) = SignMark.Counted(mark.Sign);
+            number.Text = mark.Count.ToString(System.Globalization.CultureInfo.CurrentCulture);
+            marked.Margin = new Thickness(6, 0, 0, 0);
+            sign = marked;
+            row.Children.Add(marked);
+        }
+
+        var chip = new PixelBorder
+        {
+            Height = ChipHeight,
+            BorderThickness = new Thickness(1),
+            BorderBrush = Tokens.Brush(chosen ? "Ink" : "Hairline"),
             Background = Brushes.Transparent,
+            Padding = new Thickness(4, 0, 4, 0),
             Cursor = Cursors.Hand,
             Child = row,
-            ToolTip = small ? (percent is null ? tab.Name : tab.Name + " · " + percent) : null,
+            ToolTip = tip,
         };
-        back.MouseLeftButtonUp += (_, _) => TabPicked?.Invoke(tab.Name);
-        WindowChromeHit(back);
-        return new Pill(back, label, tab.Name);
-    }
-
-    /// The list icon: a frame with a column on its left.
-    private static FrameworkElement ListIcon() => Marks.Line("M1.5,1.5 L12.5,1.5 L12.5,11.5 L1.5,11.5 Z M5,1.5 L5,11.5");
-
-    /// The gear of the project's icon set, at 12 with the line of the window, as the search and
-    /// the Office icon beside it (D-512).
-    private static FrameworkElement GearIcon() => Glyph.Draw(Tokens.Get<Geometry>("GearPath"), GlyphSize.Small, "Muted");
-
-    /// The list of a narrow window under its button: opened with the pop-in, closed at once.
-    private void ToggleListPopup()
-    {
-        if (_listPopup.IsOpen || _listPopup.Child is not FrameworkElement list)
+        if (!chosen)
         {
-            _listPopup.IsOpen = false;
-            return;
+            Hover.On(chip);
         }
 
-        Motion.OpenPopup(_listPopup, list, above: false);
+        // In a narrow chip the percent goes first, then the mark (BranchChips.Fit). The pair runs
+        // the fit again after it weighs the chips, as their width may stay the same.
+        void Refit()
+        {
+            limit?.ClearValue(VisibilityProperty);
+            sign?.ClearValue(VisibilityProperty);
+            row.UpdateLayout();
+            var room = chip.ActualWidth - chip.Padding.Left - chip.Padding.Right - 2;
+            var fixedWidth = (icon?.ActualWidth ?? 0) + (icon?.Margin.Right ?? 0) + name.DesiredSize.Width;
+            // DesiredSize holds the margin of an element already.
+            var fit = BranchChips.Fit(room, fixedWidth, sign?.DesiredSize.Width ?? 0, limit?.DesiredSize.Width ?? 0);
+            if (limit is not null && !fit.Percent)
+            {
+                limit.Visibility = Visibility.Collapsed;
+            }
+
+            if (sign is not null && !fit.Mark)
+            {
+                sign.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        chip.Tag = new ChipFit(Refit, chosen);
+        chip.SizeChanged += (_, _) => Refit();
+        chip.MouseLeftButtonUp += (_, _) => click();
+        keep(chip);
+        return chip;
     }
+
+    /// What a pair knows of its chip: how to fit it again, and whether it is the chosen one.
+    private sealed record ChipFit(Action Refit, bool Chosen);
+
+    /// The search of the title bar (D-555) stands on every screen; only the first run has nothing
+    /// to search.
+    private Visibility SearchVisibility() => _firstRun ? Visibility.Collapsed : Visibility.Visible;
+
+    /// For the checks: a chip of the column as drawn now.
+    internal FrameworkElement? EnvironmentChipForCheck(string environment) => _environmentChips.GetValueOrDefault(environment);
+
+    internal FrameworkElement? BranchChipForCheck(WindowBranch branch) => _branchChips.GetValueOrDefault(branch);
+
+    internal FrameworkElement? LensChipForCheck(OfficePage page) => _lensChips.GetValueOrDefault(page);
+
+    internal bool SearchShownForCheck => _search.Visibility == Visibility.Visible;
+
+    internal bool SearchLitForCheck => _searchLit.Visibility == Visibility.Visible;
+
+    /// The words after «Aiko» in the title bar, for the checks.
+    internal string TitleForCheck => "Aiko" + _where.Text;
+
+    /// The gear of the project's icon set, at 16 with the line of the window, as the search beside it.
+    private static FrameworkElement GearIcon() => Glyph.Draw(Tokens.Get<Geometry>("GearPath"), GlyphSize.Medium, "Muted");
 }

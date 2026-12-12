@@ -16,12 +16,14 @@ sealed partial class TerminalHost
         // Taking the selection clears it in the control, so it is taken once, only for C, and the
         // same text is copied. Taken for every key, Ctrl alone wiped it before C came.
         var name = KeyName(key);
-        var selected = name == "C" && (inTerminal || shift) && !SettingsOpen ? OpenTerminal()?.TakeSelectedText() : null;
+        var copies = key == InputKeys.KeyOfAction(Aiko.Core.Series.InputAction.CopySelection);
+        var selected = copies && (inTerminal || shift) && !SettingsOpen ? OpenTerminal()?.TakeSelectedText() : null;
         var state = new TerminalKeyState(
             SettingsOpen,
             _model.Session(_sessions)?.Kind == SessionKind.Claude,
             inTerminal,
-            inTerminal && selected is not null);
+            inTerminal && selected is not null,
+            _officeScene is not null);
 
         switch (TerminalKeys.For(name, shift, state))
         {
@@ -62,21 +64,14 @@ sealed partial class TerminalHost
             case TerminalKeyAction.ZoomReset:
                 Zoom(_ => WindowZoom.Default);
                 return true;
-            case TerminalKeyAction.NewSessionQuickly:
+            case TerminalKeyAction.NewSession:
                 PickFolderQuickly();
                 return true;
             case TerminalKeyAction.Palette:
-                OpenSessionPalette();
+                Search();
                 return true;
             case TerminalKeyAction.Find:
                 return OpenTerminal()?.OpenFind() == true;
-            case TerminalKeyAction.ToggleList:
-                if (_panel.ToggleListFromKeys())
-                {
-                    Remember(settings => settings with { SessionListHidden = !settings.SessionListHidden });
-                }
-
-                return true;
             case TerminalKeyAction.NextSession:
                 GoRound(1);
                 return true;
@@ -86,24 +81,103 @@ sealed partial class TerminalHost
             case TerminalKeyAction.Voice:
                 _panel.Editor.PressVoice();
                 return true;
+            case TerminalKeyAction.ToggleList:
+                ToggleList();
+                return true;
+            case TerminalKeyAction.CloseSession:
+                _panel.AskClose();
+                return true;
+            case TerminalKeyAction.Agents:
+                ToBranch(WindowBranch.Agents);
+                return true;
+            case TerminalKeyAction.Office:
+                ToBranch(WindowBranch.Office);
+                return true;
             default:
                 return false;
         }
     }
 
-    /// The name of a WPF key in the table of the core.
-    private static string KeyName(System.Windows.Input.Key key) => key switch
+    /// A key without Ctrl that the window takes before the program: F2 (D-557).
+    private bool PlainKeyPressed(System.Windows.Input.Key key, bool inTerminal)
     {
-        System.Windows.Input.Key.OemComma => "Comma",
-        System.Windows.Input.Key.OemPlus or System.Windows.Input.Key.Add => "Plus",
-        System.Windows.Input.Key.OemMinus or System.Windows.Input.Key.Subtract => "Minus",
-        System.Windows.Input.Key.D0 or System.Windows.Input.Key.NumPad0 => "0",
-        _ => key.ToString(),
-    };
+        var state = new TerminalKeyState(SettingsOpen || _officeScene is not null, _model.Session(_sessions)?.Kind == SessionKind.Claude, inTerminal, false);
+        if (TerminalKeys.Plain(key.ToString(), state) != TerminalKeyAction.Rename)
+        {
+            return false;
+        }
+
+        _panel.StartRename();
+        return true;
+    }
+
+    /// One search for the key, its pair and the button of the title bar (D-574): in the Office it
+    /// looks through everything, from a session it starts on the conversations. The button once
+    /// opened the search of everything while its key opened the conversations.
+    private void Search()
+    {
+        if (_officeScene is not null)
+        {
+            OpenSearch();
+        }
+        else
+        {
+            OpenConversationSearch();
+        }
+    }
+
+    /// A pair of the keys line or of the input was clicked: the same as its key (D-557).
+    private void KeyPairPressed(SessionKeyAction action)
+    {
+        switch (action)
+        {
+            case SessionKeyAction.ToggleList:
+                ToggleList();
+                break;
+            case SessionKeyAction.Find:
+                Search();
+                break;
+            case SessionKeyAction.Rename:
+                _panel.StartRename();
+                break;
+            case SessionKeyAction.Voice:
+                _panel.Editor.PressVoice();
+                break;
+            case SessionKeyAction.Compose:
+                _panel.Editor.Compose();
+                break;
+            case SessionKeyAction.AskCommand:
+                _panel.Editor.Begin("# ");
+                break;
+            case SessionKeyAction.FindInOutput:
+                OpenTerminal()?.OpenFind();
+                break;
+        }
+    }
+
+    /// Ctrl+B: the left column folds away or comes back, on every screen of both branches (D-558,
+    /// D-595). A narrow window folds it by itself, and there Ctrl+B opens it for a while.
+    private void ToggleList()
+    {
+        if (SettingsOpen || _panel.ToggleColumnWhenNarrow())
+        {
+            return;
+        }
+
+        Change(_model.ToggledList());
+        _officeScene?.KeysChanged();
+        if (_officeScene is null)
+        {
+            _window.Dispatcher.BeginInvoke(FocusOpenTerminal, System.Windows.Threading.DispatcherPriority.Input);
+        }
+    }
+
+    /// The name of a WPF key in the table of the core.
+    private static string KeyName(System.Windows.Input.Key key) => InputKeys.WindowName(key);
 
     private void GoRound(int step)
     {
-        var next = _model.ToNeighbour(step, _sessions, Environment()?.OfficeFolder);
+        var next = _model.ToNeighbour(step, _sessions, Environment()?.OfficeFolder, Environment()?.ProjectFolders);
         if (next.SessionId is not { } id || next == _model)
         {
             return;

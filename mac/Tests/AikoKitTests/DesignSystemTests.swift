@@ -67,11 +67,12 @@ struct DesignSystemTests {
     }
 
     /// An icon of the set in the title bar is 12, as the hand-made marks beside it (D-512). The
-    /// gear is drawn like an icon of the set from its own path, and is 12 too.
+    /// gear is drawn like an icon of the set from its own path, and is 12 too. A name may come from a
+    /// variable, as the icon of a section.
     @Test
     func iconsOfTheSetInTheTitleBarAreSmall() throws {
         let bar = try #require(Self.sources["Terminal/TitleBarView.swift"])
-        let sizes = bar.matches(of: /Glyph\((?:"[\w-]+"|path:[^)]*?"[\w-]+"),\s*\.(\w+)/).map { String($0.output.1) }
+        let sizes = bar.matches(of: /Glyph\((?:"[\w-]+"|[\w.]+|path:[^)]*?"[\w-]+"),\s*\.(\w+)/).map { String($0.output.1) }
         #expect(sizes.count >= 2)
         #expect(sizes.allSatisfy { $0 == "small" }, "icons in the title bar: \(sizes)")
     }
@@ -120,7 +121,7 @@ struct DesignSystemTests {
     /// table and never the hover token, and no page of the Office types the old edges again.
     @Test
     func officeColumnsComeFromOnePlace() {
-        for screen in ["Office/OfficeDeckRows.swift", "Office/OfficeFocusView.swift", "Office/OfficeRoadmapView.swift"] {
+        for screen in ["Office/OfficeDeckRows.swift", "Office/OfficeTodayView.swift", "Office/OfficeRoadmapView.swift"] {
             let text = Self.sources[screen] ?? ""
             #expect(text.contains("OfficeColumnHead("), "\(screen) draws its column heads on its own")
             #expect(!text.contains("Theme.textBody, weight: .medium"), "\(screen) draws a column name on its own")
@@ -150,6 +151,23 @@ struct DesignSystemTests {
     func hoverNeverSnaps() {
         let found = Self.filesMatching(#"\.onHover\s*\{\s*\w+\s*=\s*\$0"#)
         #expect(found.isEmpty, "a hover that snaps: \(found)")
+    }
+
+    /// The one hover (D-540), the twin of Hover_never_lays_a_ground: under the mouse words and icons
+    /// grow brighter through Lit, and nothing lays a ground. A ground means "chosen".
+    @Test
+    func hoverNeverLaysAGround() {
+        let grounds = Self.filesMatching(#"\b(hoverLayer|HoverLayer|nsHoverLayer)\b|Theme\.(raised|softFill)\.opacity\((hovering|hovered)\b"#)
+        #expect(grounds.isEmpty, "a ground under the mouse: \(grounds)")
+        let own = Self.filesMatching(#"easeOut\(duration:\s*0\.12\)"#)
+        #expect(own.isEmpty, "a hover with a time of its own: \(own)")
+    }
+
+    /// Brightness says "under the mouse" (D-540), so a state is never told by a brighter icon.
+    @Test
+    func iconActionsKeepOneTone() {
+        let found = Self.filesMatching(#"action\("[\w-]+",[^\n]*tone:\s*Theme\.ink"#)
+        #expect(found.isEmpty, "an action told apart by Ink: \(found)")
     }
 
     @Test

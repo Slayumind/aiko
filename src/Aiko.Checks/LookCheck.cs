@@ -31,12 +31,16 @@ static class LookCheck
 
         CheckFrameStyle(Check);
         CheckFrameGap(Check);
+        CheckTerminalBar(Check);
+        CheckBarsAtEdge(Check);
+        CheckGlitchClock(Check);
         CheckIsland(Check);
         CheckIslandEdge(Check, ScreenEdge.Left);
         CheckIslandEdge(Check, ScreenEdge.Top);
         CheckIslandHeights(Check);
         CheckCrispLines(Check);
         CheckRuleThickness(Check);
+        CheckTitleEdge(Check);
         CheckFrameTitle(Check);
         CheckGhost(Check, Path.ChangeExtension(reportPath, ".ghost.png"));
 
@@ -70,21 +74,91 @@ static class LookCheck
         var terminal = new Microsoft.Terminal.Wpf.TerminalControl();
         inside.Children.Add(terminal);
         window.UpdateLayout();
-        var bar = Descendants(terminal).OfType<ScrollBar>().FirstOrDefault();
+        var bar = Tree.Walk(terminal).OfType<ScrollBar>().FirstOrDefault();
         check("the scroll bar of the terminal takes the style of the window", bar is not null && ReferenceEquals(bar.Style, thin), "");
         window.Close();
     }
 
-    private static IEnumerable<DependencyObject> Descendants(DependencyObject parent)
+    /// The scroll bar of the terminal touches the lines of its frame above, at the right and below, at
+    /// every zoom, and never covers them. The frame has a label on both ends, as with a release.
+    private static void CheckTerminalBar(Action<string, bool, string> check)
     {
-        for (var at = 0; at < VisualTreeHelper.GetChildrenCount(parent); at++)
+        var kept = TerminalSurface.Zoom;
+        foreach (var zoom in new[] { 100, 115, 130 })
         {
-            var child = VisualTreeHelper.GetChild(parent, at);
-            yield return child;
-            foreach (var deeper in Descendants(child))
+            TerminalSurface.Zoom = zoom;
+            var scale = zoom / 100.0;
+            var surface = new TerminalSurface(new PtyLaunch("cmd.exe /k", Path.GetTempPath(), new Dictionary<string, string?>()));
+            var frame = new TitledFrame
             {
-                yield return deeper;
-            }
+                Padding = TerminalPanel.TerminalPadding,
+                Margin = new Thickness(20, 8, 20, 0),
+                Title = new TextBlock { Text = "Session", FontSize = 12 },
+                Aside = new TextBlock { Text = "Release", FontSize = 12 },
+                Content = surface,
+            };
+            var root = new Grid { Background = Tokens.Brush("Background"), LayoutTransform = new ScaleTransform(scale, scale) };
+            var styles = Styles();
+            root.Resources[typeof(ScrollBar)] = styles["ThinScrollBar"];
+            root.Children.Add(frame);
+            var window = Offscreen(root);
+            window.UseLayoutRounding = true;
+            window.Show();
+            window.UpdateLayout();
+
+            Rect Place(FrameworkElement element) => element.TransformToAncestor(root).TransformBounds(new Rect(element.RenderSize));
+            var bar = Tree.Walk(surface).OfType<ScrollBar>().First();
+            var at = Place(bar);
+            var box = Place(frame);
+            var pixel = 1 / (scale * VisualTreeHelper.GetDpi(root).DpiScaleX);
+            double[] gaps = [at.Top - (Place(surface).Top - frame.RoomToLine().Top), box.Right - pixel - at.Right, box.Bottom - pixel - at.Bottom];
+            check($"the scroll bar of the terminal touches its frame at {zoom} %", gaps.All(gap => Math.Abs(gap) <= pixel * 1.01), string.Join(", ", gaps.Select(gap => gap.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture))));
+            window.Close();
+            surface.Close();
+        }
+
+        TerminalSurface.Zoom = kept;
+    }
+
+    /// The clock of the glitches (D-614) runs near the end of a limit, and stands in a window that is
+    /// minimized.
+    private static void CheckGlitchClock(Action<string, bool, string> check)
+    {
+        if (!Motion.IsOn)
+        {
+            return;
+        }
+
+        var panel = TerminalSnapshot.Sessions("low");
+        var window = Offscreen(panel);
+        window.Show();
+        window.UpdateLayout();
+        window.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        var seen = panel.GlitchesRunForCheck;
+        panel.InView = false;
+        var minimized = panel.GlitchesRunForCheck;
+        panel.InView = true;
+        check("the glitches of a limit stand while the window is minimized", seen && !minimized && panel.GlitchesRunForCheck, $"seen {seen}, minimized {minimized}");
+        window.Close();
+    }
+
+    private static ResourceDictionary Styles() =>
+        new() { Source = new Uri("pack://application:,,,/Aiko.App;component/Theme/Controls.xaml", UriKind.Absolute) };
+
+    /// Every other scroll of Aiko has its bar at the very edge of its zone, from the top to the bottom.
+    private static void CheckBarsAtEdge(Action<string, bool, string> check)
+    {
+        var styles = Styles();
+        foreach (var name in new[] { "QuietScroll", "BoardScroll", "OverlayScroll" })
+        {
+            var scroll = new ScrollViewer { Style = (Style)styles[name], Content = new Border { Height = 2000 } };
+            var window = Offscreen(scroll);
+            window.Show();
+            window.UpdateLayout();
+            var bar = Tree.Walk(scroll).OfType<ScrollBar>().First(candidate => candidate.Orientation == Orientation.Vertical);
+            var at = bar.TransformToAncestor(scroll).TransformBounds(new Rect(bar.RenderSize));
+            check($"the bar of {name} stands at the edge", at.Top == 0 && at.Right == scroll.ActualWidth && at.Bottom == scroll.ActualHeight, $"{at} in {scroll.ActualWidth}x{scroll.ActualHeight}");
+            window.Close();
         }
     }
 
@@ -219,6 +293,44 @@ static class LookCheck
             var lit = Enumerable.Range(0, height).Count(y => column[(y * 4) + 1] > 8);
             var soft = Enumerable.Range(0, height).Count(y => column[(y * 4) + 1] is > 8 and < 247);
             check($"ten rules are ten pixels at {scale * 100:0}%", lit == 10 && soft == 0, $"{lit} lit, {soft} blurred");
+        }
+    }
+
+    /// The line under the title bar is its last pixel at every scale and zoom, so the column and
+    /// the main zone start right after it (D-541, D-595).
+    private static void CheckTitleEdge(Action<string, bool, string> check)
+    {
+        // The scale of the screen and the zoom of the window together make a pixel (D-384).
+        foreach (var (scale, zoom) in new[] { (1.0, 1.0), (1.25, 1.0), (1.5, 1.0), (1.5, 1.3), (1.25, 1.1) })
+        {
+            var panel = TerminalSnapshot.Window("office");
+            panel.LayoutTransform = zoom == 1 ? Transform.Identity : new ScaleTransform(zoom, zoom);
+            // Rounded to whole units, as the terminal window is (TerminalWindow).
+            var root = new Border { Child = panel, UseLayoutRounding = true };
+            VisualTreeHelper.SetRootDpi(root, new DpiScale(scale, scale));
+            root.Measure(new Size(1000 * zoom, 300 * zoom));
+            root.Arrange(new Rect(0, 0, 1000 * zoom, 300 * zoom));
+            root.UpdateLayout();
+
+            var pixel = scale * zoom;
+            var width = (int)Math.Ceiling(1000 * pixel);
+            var bitmap = new RenderTargetBitmap(width, (int)Math.Ceiling(60 * pixel), 96 * scale, 96 * scale, PixelFormats.Pbgra32);
+            bitmap.Render(root);
+            // The line under the bar is its last pixel, in the middle of the bar where nothing
+            // else stands, and the ground above it is the ground of the window (D-541, D-595).
+            var column = (int)(600 * pixel);
+            var bottom = (int)Math.Ceiling((TerminalPanel.BarHeight * pixel) - 1e-6);
+            byte Down(int y)
+            {
+                var one = new byte[4];
+                bitmap.CopyPixels(new Int32Rect(column, y, 1, 1), one, 4, 0);
+                return one[1];
+            }
+
+            var lineRow = Enumerable.Range(bottom - 4, 4).LastOrDefault(y => Down(y) > 0x30);
+            check($"the line under the bar is its last pixel at {scale * 100:0}% with a zoom of {zoom * 100:0}%",
+                lineRow == bottom - 1 && Down(lineRow - 1) < 0x20,
+                $"bottom {bottom}, rows {string.Join(" ", Enumerable.Range(bottom - 4, 6).Select(y => Down(y).ToString("x2")))}");
         }
     }
 

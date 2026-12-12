@@ -2,10 +2,12 @@ using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using Aiko.Core;
 using Aiko.Core.Office;
+using Aiko.Core.Series;
 using Aiko.Shared;
 
 namespace Aiko.App;
@@ -38,7 +40,7 @@ public partial class EnvironmentPage
     {
         var path = new TextBlock
         {
-            Text = ShortPath(folder),
+            Text = PageLines.ShortPath(folder),
             Style = (Style)FindResource("RowNote"),
             Foreground = Tokens.Brush("Ink"),
             TextTrimming = TextTrimming.CharacterEllipsis,
@@ -54,7 +56,7 @@ public partial class EnvironmentPage
         line.Children.Add(path);
         return new Border
         {
-            Background = Tokens.Brush("HoverLayer"),
+            Background = Tokens.Brush("SoftFill"),
             Padding = new Thickness(10, 4, 4, 4),
             Margin = new Thickness(0, 0, 0, 4),
             ToolTip = Strings.OfficeSettingsPinnedTip,
@@ -65,6 +67,11 @@ public partial class EnvironmentPage
     private void FillOffice(AikoEnvironment environment, EnvironmentSettings settings)
     {
         OfficeBlock.Children.Clear();
+
+        // One quiet section label, as «bound folders» beside it (D-519); the switch, the norm and
+        // the copies are rows under it, in the rhythm of that column.
+        OfficeBlock.Children.Add(Label(Strings.OfficeSettingsSection, top: 0));
+        OfficeBlock.Children.Add(OfficeSwitch(environment));
         if (environment.OfficeFolder is null)
         {
             _office = null;
@@ -73,10 +80,6 @@ public partial class EnvironmentPage
 
         _office = new OfficeStore(environment, Dispatcher);
         WireNorm();
-
-        // One quiet section label, as «bound folders» beside it (D-519); the norm and the copies are
-        // rows under it, in the rhythm of that column.
-        OfficeBlock.Children.Add(Label(Strings.OfficeSettingsSection, top: 0));
         if (_office.Trouble is { } trouble)
         {
             // A spoiled or busy Office is said here too: the way back is the copies below.
@@ -124,21 +127,45 @@ public partial class EnvironmentPage
             OfficeBlock.Children.Add(CopyList(backups));
         }
 
-        var restore = new Button
-        {
-            Style = (Style)FindResource("SmallButton"),
-            Margin = new Thickness(0, 8, 0, 0),
-            IsEnabled = _picked is not null,
-            ToolTip = Strings.OfficeSettingsRestoreTip,
-            Content = RestoreFace(_picked is not null),
-        };
-        ToolTipService.SetShowOnDisabled(restore, true);
-        restore.Click += (_, _) => RestorePicked();
+        var restore = Keys.Pair(SettingsKeys.Restore(_picked is not null), RestorePicked);
+        restore.ToolTip = Strings.OfficeSettingsRestoreTip;
+        restore.HorizontalAlignment = HorizontalAlignment.Right;
+        restore.Margin = new Thickness(0, 8, 0, 0);
         OfficeBlock.Children.Add(restore);
 
         var archive = Hint(string.Format(Strings.OfficeSettingsArchive, OfficeLook.Cards(_office.Archive.Cards.Count)));
         archive.Margin = new Thickness(0, 8, 0, 0);
         OfficeBlock.Children.Add(archive);
+    }
+
+    /// «Офис в этой среде» and what turning it off does (D-601): the Office of this environment
+    /// leaves the window and the sessions, its folder stays and comes back with the switch.
+    private StackPanel OfficeSwitch(AikoEnvironment environment)
+    {
+        var toggle = new ToggleButton { Style = (Style)FindResource("Switch"), VerticalAlignment = VerticalAlignment.Center, IsChecked = environment.OfficeFolder is not null };
+        toggle.Checked += (_, _) => TurnOffice(environment.Name, on: true);
+        toggle.Unchecked += (_, _) => TurnOffice(environment.Name, on: false);
+        var row = new DockPanel { Height = 28 };
+        DockPanel.SetDock(toggle, Dock.Right);
+        row.Children.Add(toggle);
+        row.Children.Add(RowName(Strings.OfficeSettingsSwitch));
+        var folder = environment.OfficeFolder ?? environment.OfficeParked ?? OfficeFolders.Default(ThisComputer.Platform, Home, environment);
+        var hint = Hint(string.Format(Strings.OfficeSettingsSwitchHint, PageLines.PathInText(folder)));
+        hint.Margin = new Thickness(0, 5, 0, 14);
+        var block = new StackPanel();
+        block.Children.Add(row);
+        block.Children.Add(hint);
+        return block;
+    }
+
+    private void TurnOffice(string environment, bool on)
+    {
+        if (_filling)
+        {
+            return;
+        }
+
+        _editor.Commit(OfficeConsent.Turn(_editor.Current, environment, on, ThisComputer.Platform, Home), $"office {(on ? "on" : "off")}");
     }
 
     /// "How many cards you take a day here", and with other environments the sum of the norms, by
@@ -164,7 +191,7 @@ public partial class EnvironmentPage
         _norm.Padding = new Thickness(0);
         _norm.KeyDown += (_, e) =>
         {
-            if (e.Key == Key.Enter)
+            if (InputKeys.IsKey(e.Key, InputAction.Open))
             {
                 CommitNorm();
                 e.Handled = true;
@@ -251,10 +278,9 @@ public partial class EnvironmentPage
         return row;
     }
 
-    /// One line of the list of copies: a light layer under the mouse, a raised one when chosen.
+    /// One line of the list of copies: brighter words under the mouse (D-540), raised when chosen.
     private static Grid Row(TextBlock text, TextBlock? aside, bool chosen)
     {
-        var hover = new Border { Background = Tokens.Brush("HoverLayer"), Opacity = 0 };
         var line = new DockPanel { Margin = new Thickness(10, 4, 10, 4) };
         if (aside is not null)
         {
@@ -264,10 +290,8 @@ public partial class EnvironmentPage
 
         line.Children.Add(text);
         var row = new Grid { Background = chosen ? Tokens.Brush("Raised") : Brushes.Transparent, Cursor = Cursors.Hand };
-        row.Children.Add(hover);
         row.Children.Add(line);
-        row.MouseEnter += (_, _) => hover.BeginAnimation(OpacityProperty, Motion.To(1, Motion.Or0(Motion.Hover), Motion.Standard));
-        row.MouseLeave += (_, _) => hover.BeginAnimation(OpacityProperty, Motion.To(0, Motion.Or0(Motion.Hover), Motion.Standard));
+        Hover.On(row);
         return row;
     }
 
@@ -275,12 +299,8 @@ public partial class EnvironmentPage
     /// was made.
     private string CopyLabel(OfficeBackup backup)
     {
-        var culture = OfficeLook.Culture;
-        var russian = Strings.Language == StringLanguage.Russian;
         var made = MadeAt(backup);
-        var time = made is { } at
-            ? (russian ? at.ToString("HH:mm", culture) : at.ToString("h:mm tt", culture).ToLowerInvariant())
-            : null;
+        var time = made is { } at ? DateWords.Time(at) : null;
         var today = OfficeStore.Today;
         var day = backup.Day == today ? Strings.OfficeTodayAt
             : backup.Day == today.AddDays(-1) ? Strings.OfficeYesterday
@@ -290,7 +310,7 @@ public partial class EnvironmentPage
             return time is null ? string.Format(day, "").TrimEnd(',', ' ') : string.Format(day, time);
         }
 
-        var date = backup.Day.ToString(russian ? "d MMMM" : "MMMM d", culture);
+        var date = DateWords.DayMonth(backup.Day.ToDateTime(TimeOnly.MinValue));
         return time is null ? date : date + ", " + time;
     }
 
@@ -349,16 +369,6 @@ public partial class EnvironmentPage
 
         Fill();
         ShowNote(restored ? string.Format(Strings.OfficeSettingsRestored, label) : Strings.OfficeBusy);
-    }
-
-    private StackPanel RestoreFace(bool enabled)
-    {
-        var face = new StackPanel { Orientation = Orientation.Horizontal };
-        var icon = Glyph.Draw("rotate-left", GlyphSize.Small, enabled ? "Ink" : "QuietText");
-        icon.Margin = new Thickness(0, 0, 8, 0);
-        face.Children.Add(icon);
-        face.Children.Add(new TextBlock { Text = Strings.OfficeSettingsRestore, VerticalAlignment = VerticalAlignment.Center, Foreground = Tokens.Brush(enabled ? "Ink" : "QuietText") });
-        return face;
     }
 
     /// A label of the block in the style of the labels beside it: no tone of its own.

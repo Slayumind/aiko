@@ -9,8 +9,8 @@ enum OfficePage: Hashable {
     /// One deck: three columns of statuses, cards grouped by releases (D-477).
     case deck
 
-    /// Today, Tomorrow and later this week (D-492).
-    case focus
+    /// Today, Tomorrow and later this week (D-492); a section of the title bar (D-534, D-535).
+    case today
 
     /// This month, next month and later (D-482).
     case roadmap
@@ -37,14 +37,14 @@ struct OfficePlace: Hashable {
 enum OfficeScreen {
     case decks(OfficeDecksModel)
     case deck(OfficeDeckModel)
-    case focus(OfficeFocusModel)
+    case today(OfficeTodayModel)
     case roadmap(OfficeRoadmapModel)
     case archive(OfficeArchiveModel)
 }
 
 /// The Office inside the terminal window, on the place of the list and the terminal, as the
 /// settings are (D-468). The twin of OfficeScene.cs: the screens with their way back, and what the
-/// screens ask the window to do. The way out is the lit Office button, a pill or Esc.
+/// screens ask the window to do. The way out is the tab of an environment or Esc.
 @MainActor
 final class OfficeScene: ObservableObject {
     let store: OfficeStore
@@ -71,13 +71,10 @@ final class OfficeScene: ObservableObject {
     var onSessionAsked: ((Int) -> Void)?
     var onReleaseSessionAsked: ((Int) -> Void)?
 
-    /// A session is to plan the day with the agent in the Office folder (D-484).
-    var onPlanDayAsked: (() -> Void)?
-
     init(store: OfficeStore, place: OfficePlace = OfficePlace(.decks)) {
         self.store = store
         self.place = place
-        screen = .focus(OfficeFocusModel(scene: nil))
+        screen = .today(OfficeTodayModel(scene: nil))
         screen = makeScreen(place)
         store.watchFolder()
     }
@@ -104,7 +101,7 @@ final class OfficeScene: ObservableObject {
         case .decks(let model): closed = model.escape()
         case .deck(let model): closed = model.escape()
         case .archive(let model): closed = model.escape()
-        case .focus, .roadmap: closed = false
+        case .today, .roadmap: closed = false
         }
 
         if closed {
@@ -137,11 +134,7 @@ final class OfficeScene: ObservableObject {
         onReleaseSessionAsked?(release)
     }
 
-    func planDay() {
-        onPlanDayAsked?()
-    }
-
-    /// One change by the person on a screen without a place of its own for words (Focus, the
+    /// One change by the person on a screen without a place of its own for words (Today, the
     /// roadmap, the archive): a refusal is said in the line over the screen until the next change.
     @discardableResult
     func change(_ change: (OfficeData) -> OfficeResult) -> OfficeResult {
@@ -173,7 +166,7 @@ final class OfficeScene: ObservableObject {
         switch place.page {
         case .decks: return .decks(OfficeDecksModel(scene: self))
         case .deck: return .deck(OfficeDeckModel(scene: self, deck: place.deck ?? "", release: place.release))
-        case .focus: return .focus(OfficeFocusModel(scene: self))
+        case .today: return .today(OfficeTodayModel(scene: self))
         case .roadmap: return .roadmap(OfficeRoadmapModel(scene: self))
         case .archive: return .archive(OfficeArchiveModel(scene: self))
         }
@@ -197,7 +190,7 @@ struct OfficeSceneView: View {
             switch scene.screen {
             case .decks(let model): OfficeDecksView(model: model, store: scene.store)
             case .deck(let model): OfficeDeckView(model: model, store: scene.store)
-            case .focus(let model): OfficeFocusView(model: model, drag: model.drag, store: scene.store)
+            case .today(let model): OfficeTodayView(model: model, drag: model.drag, store: scene.store)
             case .roadmap(let model): OfficeRoadmapView(model: model, drag: model.drag, store: scene.store)
             case .archive(let model): OfficeArchiveView(model: model, store: scene.store)
             }

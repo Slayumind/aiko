@@ -71,6 +71,10 @@ public sealed record AppSettings
     /// The checklist opens once on "Meet Aiko" for people who update from 0.1 (D-200).
     public bool MeetAikoShown { get; init; }
 
+    /// The checklist opened once on «Офис» for someone whose Office came on without being asked
+    /// and held nothing (D-601). The question itself stays open in environments.json.
+    public bool OfficeAskShown { get; init; }
+
     /// Off by default: it needs a 465 MB model or a key of the person's own (D-313).
     public bool VoiceInput { get; init; }
 
@@ -85,12 +89,6 @@ public sealed record AppSettings
 
     /// What a start with Windows opens: only the tray, or the terminal window too (D-350).
     public bool OpenTerminalAtStartup { get; init; }
-
-    /// The header of the terminal window stays open until it is closed, across starts (D-373).
-    public bool HeaderOpen { get; init; }
-
-    /// The list of sessions was hidden with its icon or Ctrl+B (D-376).
-    public bool SessionListHidden { get; init; }
 
     /// The zoom of the terminal window in percent, one of WindowZoom.Steps (D-384). Read it through
     /// WindowZoom.Read: a hand-edited file may hold anything.

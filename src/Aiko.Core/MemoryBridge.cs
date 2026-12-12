@@ -84,14 +84,16 @@ public static class MemoryBridge
         return text;
     }
 
-    public static MemoryBridgeStep OnPrompt(string hookInput, string? memoryJson, DateOnly today)
+    /// more: another line for the model from the same hook, such as the voice of a limit (LimitVoice).
+    public static MemoryBridgeStep OnPrompt(string hookInput, string? memoryJson, DateOnly today, string? more = null)
     {
         if (PromptIn(hookInput) is not { } prompt)
         {
             return new MemoryBridgeStep(null, null);
         }
 
-        var output = MemoryNudge.Applies(prompt) ? HookOutput("UserPromptSubmit", MemoryNudge.Text) : null;
+        string[] lines = [.. new[] { MemoryNudge.Applies(prompt) ? MemoryNudge.Text : null, more }.OfType<string>()];
+        var output = lines.Length > 0 ? HookOutput("UserPromptSubmit", string.Join("\n\n", lines)) : null;
         var read = MemoryFile.FromJson(memoryJson);
         if (read.Unreadable)
         {

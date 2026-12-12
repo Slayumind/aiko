@@ -10,8 +10,14 @@ public enum BridgeJob
     /// "memory rules|facts|prompt|serve": the three memory hooks and the memory server.
     Memory,
 
+    /// "agreement": the SessionStart hook that gives the model the working agreement.
+    WorkingAgreement,
+
     /// "plugin aiko-office": write the Office plugin and print its folder.
     OfficePlugin,
+
+    /// "plugin aiko-rules": the working agreement and the guard for every environment (D-606).
+    RulesPlugin,
 
     /// "--office-serve" and "--office-start": the Office server and its session start hook.
     Office,
@@ -25,6 +31,9 @@ public enum BridgeJob
 
     /// "hook": one session event for the face in the tray.
     Hook,
+
+    /// "guard": the hook before a command that cannot be undone (D-594). It waits for the owner.
+    Guard,
 
     /// No argument we know: the status line.
     StatusLine,
@@ -63,9 +72,19 @@ public static class BridgeWork
             return BridgeJob.Memory;
         }
 
+        if (WorkingAgreement.IsRequest(arguments))
+        {
+            return BridgeJob.WorkingAgreement;
+        }
+
         if (Office.OfficePlugin.IsRequest(arguments))
         {
             return BridgeJob.OfficePlugin;
+        }
+
+        if (RulesPlugin.IsRequest(arguments))
+        {
+            return BridgeJob.RulesPlugin;
         }
 
         if (Office.OfficeBridge.ModeFor(arguments) is not null)
@@ -78,6 +97,7 @@ public static class BridgeWork
             SessionReminder.Argument => BridgeJob.SessionStart,
             Terminal.TerminalEvent.HookArgument => BridgeJob.TerminalHook,
             PersonaPlugin.HookArgument => BridgeJob.Hook,
+            Guard.GuardHook.Argument => BridgeJob.Guard,
             _ => BridgeJob.StatusLine,
         };
     }

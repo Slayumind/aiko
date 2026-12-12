@@ -25,7 +25,7 @@ static class OfficeStoreCheck
             report.Add($"{(ok ? "PASS" : "FAIL")} {what}{(detail.Length > 0 ? $" ({detail})" : "")}");
         }
 
-        var folder = Path.Combine(Path.GetTempPath(), "aiko-office-store-check-" + Guid.NewGuid().ToString("N"));
+        var folder = CheckFolder.Fresh("office-store-check");
         Directory.CreateDirectory(folder);
         try
         {
@@ -64,7 +64,7 @@ static class OfficeStoreCheck
             Check("a card that is gone has words", OfficeLook.Refusal(OfficeResult.Refused(office, OfficeRefusal.NotFound)) == Strings.OfficeGone);
             Check("a shipped release has words", OfficeLook.Refusal(OfficeResult.Refused(office, OfficeRefusal.Shipped)) == Strings.OfficeShippedNoChange);
             Check("a reached goal has words", OfficeLook.Refusal(OfficeResult.Refused(office, OfficeRefusal.Shipped), goal: true) == Strings.OfficeReachedNoChange);
-            Check("a done card has words", OfficeLook.Refusal(OfficeResult.Refused(office, OfficeRefusal.DoneCard)) == Strings.OfficeDoneNoFocus);
+            Check("a step past the end of the row is quiet: the card stays", OfficeLook.Refusal(OfficeResult.Refused(office, OfficeRefusal.Edge)) is null);
         }
         finally
         {

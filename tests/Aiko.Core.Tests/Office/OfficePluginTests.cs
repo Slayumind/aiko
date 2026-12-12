@@ -96,7 +96,7 @@ public class OfficePluginTests
     {
         var off = new AikoEnvironment("home", [Home]) { OfficeFolder = @"C:\Users\someone\Aiko\office-home" };
 
-        Assert.Equal(["aiko-office@aiko"], PluginPlan.Desired(off, ["copy"]));
+        Assert.Equal(["aiko-office@aiko", "aiko-rules@aiko"], PluginPlan.Desired(off, ["copy"]).Order(StringComparer.Ordinal));
         Assert.Contains("aiko-office@aiko", PluginPlan.Desired(off with { Persona = true }, ["copy"]));
         Assert.False(PluginPlan.IsRetired("aiko-office@aiko"));
     }
@@ -198,13 +198,13 @@ public class OfficePluginTests
     public void The_start_names_the_focus_of_the_deck_of_this_folder()
     {
         var office = OfficeServerTests.Sample();
-        office = OfficeDay.SetFocus(office, 2, FocusList.Today, OfficeActor.Owner).Office;
-        office = OfficeDay.SetFocus(office, 1, FocusList.Week, OfficeActor.Owner).Office;
+        office = OfficeCards.Move(office, 2, Horizon.Today, Now).Office;
+        office = OfficeCards.Move(office, 1, Horizon.Week, Now).Office;
 
-        var text = OfficeBridge.StartText(office, "home", OfficeBridge.FolderIn("""{"cwd":"C:\\Users\\someone\\projects\\aiko\\src"}"""));
+        var text = OfficeBridge.StartText(office, new OfficeStart("home", OfficeBridge.FolderIn("""{"cwd":"C:\\Users\\someone\\projects\\aiko\\src"}""")));
 
         Assert.Contains("do we work from the Office or on something new?", text);
-        Assert.Contains("This folder is the deck AIKO · Aiko. Its focus for today: AIKO-2 Second.", text);
+        Assert.Contains("This folder is the deck AIKO · Aiko. Its cards for today: AIKO-2 Second.", text);
         Assert.Contains("ownerAsked: true", text);
         Assert.Contains("Only the owner ships a release.", text);
     }
@@ -214,14 +214,14 @@ public class OfficePluginTests
     {
         var office = OfficeServerTests.Sample();
 
-        Assert.Contains("Its focus for today is empty", OfficeBridge.StartText(office, "home", @"C:\Users\someone\projects\aiko"));
-        Assert.Contains("This folder belongs to no deck.", OfficeBridge.StartText(office, "home", @"C:\Temp"));
+        Assert.Contains("Nothing in it is for today", OfficeBridge.StartText(office, new OfficeStart("home", @"C:\Users\someone\projects\aiko")));
+        Assert.Contains("This folder belongs to no deck.", OfficeBridge.StartText(office, new OfficeStart("home", @"C:\Temp")));
     }
 
     [Fact]
     public void The_start_is_a_session_start_hook_output()
     {
-        var output = JsonDocument.Parse(OfficeBridge.StartOutput(OfficeData.Empty, "home", null)).RootElement.GetProperty("hookSpecificOutput");
+        var output = JsonDocument.Parse(OfficeBridge.StartOutput(OfficeData.Empty, new OfficeStart("home"))).RootElement.GetProperty("hookSpecificOutput");
 
         Assert.Equal("SessionStart", output.GetProperty("hookEventName").GetString());
         Assert.StartsWith("Aiko Office:", output.GetProperty("additionalContext").GetString());

@@ -22,13 +22,13 @@ public static class OfficeFile
 
     public static OfficeRead<OfficeData> ReadOffice(string? json)
     {
-        var read = Read(json, OfficeData.Empty, OfficeData.CurrentSchema, Info<OfficeData>(), data => data.Schema);
+        var read = Read(OfficeMigration.ToHorizons(json), OfficeData.Empty, OfficeData.CurrentSchema, Info<OfficeData>(), data => data.Schema);
         return read with { Value = WithDefaults(read.Value) };
     }
 
     public static OfficeRead<OfficeArchive> ReadArchive(string? json)
     {
-        var read = Read(json, OfficeArchive.Empty, OfficeArchive.CurrentSchema, Info<OfficeArchive>(), archive => archive.Schema);
+        var read = Read(OfficeMigration.ToHorizons(json), OfficeArchive.Empty, OfficeArchive.CurrentSchema, Info<OfficeArchive>(), archive => archive.Schema);
         return read with { Value = read.Value with { Cards = (read.Value.Cards ?? []).Select(WithDefaults).ToList() } };
     }
 
@@ -46,7 +46,7 @@ public static class OfficeFile
             Folders = d.Folders ?? [],
         }).ToList(),
         Cards = (office.Cards ?? []).Select(WithDefaults).ToList(),
-        Releases = (office.Releases ?? []).Select(r => r with { Goal = r.Goal ?? "", Moves = r.Moves ?? [], Criteria = r.Criteria ?? [] }).ToList(),
+        Releases = (office.Releases ?? []).Select(r => r with { Goal = r.Goal ?? "", Moves = r.Moves ?? [], Criteria = r.Criteria ?? [], Waves = r.Waves ?? [] }).ToList(),
         Sessions = office.Sessions ?? [],
         DailyNorm = office.DailyNorm > 0 ? office.DailyNorm : OfficeData.DefaultDailyNorm,
     };

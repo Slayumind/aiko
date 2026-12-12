@@ -187,11 +187,6 @@ final class MicButton: NSView {
             Theme.nsDestructive.withAlphaComponent(0x33 / 255.0).setFill()
             circle.fill()
         }
-        if hovering {
-            Theme.nsHoverLayer.setFill()
-            circle.fill()
-        }
-
         // The 24 unit icon in a box of 15, in the middle of the button.
         let side = bounds.width * 15 / 24
         let scale = side / 24
@@ -200,7 +195,8 @@ final class MicButton: NSView {
         context.translateBy(x: (bounds.width - side) / 2, y: (bounds.height - side) / 2)
         context.scaleBy(x: scale, y: scale)
         context.addPath(BarMarks.path(Self.icon).cgPath)
-        context.setStrokeColor((recording ? Theme.nsDestructive : Theme.nsMuted).cgColor)
+        // Under the mouse the mic grows brighter (D-540); its red while it records stays.
+        context.setStrokeColor((recording ? Theme.nsDestructive : hovering ? Theme.nsInk : Theme.nsMuted).cgColor)
         // The line of the set: 1 point after the scale of the 24 unit icon.
         context.setLineWidth(Theme.iconLine / scale)
         context.setLineCap(.round)

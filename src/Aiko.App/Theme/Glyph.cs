@@ -4,10 +4,12 @@ using System.Windows.Media;
 
 namespace Aiko.App;
 
-/// The three sizes an icon of the window can have (D-506).
+/// The sizes an icon of the window can have (D-506). List is the icon at the start of a line of
+/// a list in the day screens, the deck icons there (14 in the mockups).
 enum GlyphSize
 {
     Small = 12,
+    List = 14,
     Medium = 16,
     Large = 20,
 }

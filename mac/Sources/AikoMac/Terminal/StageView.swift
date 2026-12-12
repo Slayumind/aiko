@@ -67,7 +67,7 @@ struct StageView: View {
                 .padding(.bottom, 8)
             Text(body)
                 .font(Theme.mono(Theme.textBody))
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(Lit(Theme.muted))
                 .lineSpacing(5)
                 .fixedSize(horizontal: false, vertical: true)
             button()
@@ -93,7 +93,7 @@ struct StageView: View {
                     .padding(.bottom, 6)
                 Text(body)
                     .font(Theme.mono(Theme.textBody))
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(Lit(Theme.muted))
                     .lineSpacing(4)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 8) {
@@ -133,6 +133,10 @@ struct WindowButton: View {
     var look = Look.outlined
     var plus = false
     var aside: String?
+    /// The colours of the words and the key, when the caller gives its own, such as the colour of a
+    /// limit near its end (D-537).
+    var words: Color?
+    var asideTone: Color?
     let press: () -> Void
 
     var body: some View {
@@ -145,16 +149,16 @@ struct WindowButton: View {
                 }
                 Text(title)
                     .font(Theme.mono(Theme.textBody, weight: look == .main ? .medium : .regular))
-                    .foregroundStyle(ink)
+                    .foregroundStyle(Lit(words ?? ink))
                     .lineLimit(1)
                 if let aside {
                     Spacer(minLength: 12)
-                    Text(aside).font(Theme.mono(Theme.textTiny)).foregroundStyle(Theme.muted)
+                    Text(aside).font(Theme.mono(Theme.textTiny)).foregroundStyle(Lit(asideTone ?? Theme.muted))
                 }
             }
             .padding(.horizontal, 12)
             .frame(height: 32)
-            .modifier(HoverLayer())
+            .modifier(HoverLight())
             .hairlineFrame(line)
             .contentShape(Rectangle())
         }

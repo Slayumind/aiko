@@ -19,7 +19,9 @@ struct OfficeDecksTests {
             office.decks = (row["taken"]?.arrayValue ?? []).compactMap(\.stringValue).map { OfficeDeck(code: $0, name: $0) }
             let name = row["name"]?.stringValue ?? ""
 
-            #expect(OfficeDecks.codeFor(office, name) == row["code"]?.stringValue, "\(name)")
+            let elsewhere = row["elsewhere"]?.arrayValue.map { Set($0.compactMap(\.stringValue)) }
+
+            #expect(OfficeDecks.codeFor(office, name, elsewhere: elsewhere) == row["code"]?.stringValue, "\(name)")
         }
     }
 

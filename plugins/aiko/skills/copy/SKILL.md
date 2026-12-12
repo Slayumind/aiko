@@ -1,11 +1,16 @@
 ---
 name: copy
-description: Write and edit text that reads as written by a person, in Russian and English. Covers UI strings and i18n messages (buttons, errors, empty states, dialogs, toasts), artifacts and reports, README and docs, release notes, announcements, bad news, commit and PR text, task cards and briefs in a tracker, messages to colleagues in Slack or a work chat, and translations between the two languages. Use when writing or reviewing user-facing copy, when a text sounds generic, corporate, translated or AI-written, when cards or tickets need to be short and clear, or when the user asks «сделай живее», «человечнее», «звучит как ИИ», "make it sound human".
+description: Write and edit text that a reader understands on the first read, without decoding it, in Russian and English. Covers UI strings and i18n messages (buttons, errors, empty states, dialogs, toasts), artifacts and reports, README and docs, release notes, announcements, bad news, commit and PR text, task cards and briefs in a tracker, messages to colleagues in Slack or a work chat, and translations between the two languages. Use when writing or reviewing user-facing copy, when a text sounds generic, corporate, translated or AI-written, when cards or tickets need to be short and clear, or when the user asks «сделай живее», «человечнее», «звучит как ИИ», «непонятно», "make it sound human", "hard to read".
 ---
 
 # aiko copy
 
-The goal: the reader never thinks about who wrote the text. Clear first, alive second.
+The goal: the reader understands the text on the first read and spends no effort decoding it.
+Clear first, alive second.
+
+Hiding that an AI helped is not the goal. Model patterns are a problem because people have to
+decode them: word pairs nobody says, stamps with no meaning in them, metaphors to translate back
+into facts, and phrases so compressed that the reader rebuilds the missing links alone.
 
 ## 1. The project's voice wins
 
@@ -45,9 +50,17 @@ Names of products, features and tools keep their original spelling inside any la
 
 1. **Reader and result.** Who reads this, and what should they know or do after? One sentence.
    If you cannot say it, the text is not ready.
-2. **Write it plainly**, the way you would say it to a colleague at the next desk.
-3. **Cut** with the checklist below. For a file, run the script (section 6).
-4. **Read it aloud in your head.** Would a person say this? Is anything there only to sound smart?
+2. **What the reader does not know.** List the words that come from your own work: internal names,
+   statuses, fields, steps, file and feature names. Replace each with what the reader sees, or drop it.
+3. **Write it plainly**, the way you would say it to a colleague at the next desk.
+4. **Cut the filler, keep the links**, with the checklist below. Never cut who acts, what was before,
+   why, or the words that join the parts («потому что», «поэтому», «который», "because", "that").
+   Aim for clearer, not shorter. For a file, run the script (section 6).
+5. **Read it aloud in your head.** Would a person say this? On which word would the reader stop?
+6. **Cold reader**, for a text that goes to other people. With the user's yes for subagents, a
+   subagent plays the real reader: their role, what they know and what they never saw. It marks
+   every line it had to read twice or would ask about ("what does this mean?"). Rewrite those
+   lines; do not shorten them.
 
 ## 4. Core rules
 
@@ -66,8 +79,20 @@ Names of products, features and tools keep their original spelling inside any la
 13. A translation carries the meaning, not the sentence. Read the result without the original and
     ask how a native speaker would say it. A text that keeps the source's headings, word order and
     figures of speech reads as a machine wrote it, even when every word is correct.
+14. A report of changes says for each item what was before, what is now and why, in a full
+    sentence. Check the "before" in the code or the decisions: what already worked is not news.
 
-## 5. Checklist: remove before you send
+## 5. Checklist: where the reader stops
+
+Each line below costs the reader effort, for one of the four reasons in the goal.
+
+- Word pairs nobody says: every word is clear, the pair is not («урок честно засчитывается»,
+  «ссылка уходит целиком»). Say what happens and to whom.
+- Compression: a list item with no subject; pairs like «старшим — X, умелым — Y»; three nouns in
+  a row; a dropped "that" or «который» that held the sentence together.
+- Vague verbs where an action is meant: handle, address, support / «поправили», «обработали»,
+  «доработали». Say what changed, for whom.
+- Words from your own work that the reader never saw (step 2 of the process).
 
 - Openers and closers: "Great question", «Конечно!», repeating the question, "Let me know if…", «Надеюсь, помог».
 - «важно отметить», "it's worth noting", «давайте разберёмся», "Here's the thing", "Let's dive in".

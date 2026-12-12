@@ -13,6 +13,9 @@ public sealed class EnvironmentsEditor
     private static HashSet<string> PersonaSwitches(EnvironmentSettings settings) =>
         settings.Environments.Where(e => e.Persona).SelectMany(e => e.ConfigDirectories).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
+    private static HashSet<string> OfficeSwitches(EnvironmentSettings settings) =>
+        settings.Environments.Where(e => e.OfficeFolder is not null).SelectMany(e => e.ConfigDirectories).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
     private static readonly string Home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
     public EnvironmentSettings Current { get; private set; } = SettingsScene.EnvironmentsFile is { } made
@@ -61,6 +64,11 @@ public sealed class EnvironmentsEditor
         if (!PersonaSwitches(before).SetEquals(PersonaSwitches(next)))
         {
             PluginSync.Request("persona switched");
+        }
+        else if (!OfficeSwitches(before).SetEquals(OfficeSwitches(next)))
+        {
+            // The Office plugin and the permission of its tools follow the Office folder (D-601).
+            PluginSync.Request("office switched");
         }
 
         Log.Write($"settings: {what}");

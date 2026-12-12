@@ -23,8 +23,11 @@ public enum OfficeRefusal: Sendable, Equatable {
     /// Only the owner may do this, or the agent on the owner's direct word (D-469).
     case ownerOnly
 
-    /// The release belongs to another deck than the card.
+    /// The card is not in the release of the session.
     case otherDeck
+
+    /// An open blocker holds the criterion; count says how many (D-564).
+    case heldCriterion
 
     /// The release is shipped or the goal reached: it takes no changes.
     case shipped

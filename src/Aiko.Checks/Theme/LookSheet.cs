@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using Aiko.App;
+using Aiko.Core.Series;
 
 namespace Aiko.Checks;
 
@@ -17,28 +18,20 @@ static class LookSheet
         {
             Height = 96,
             Title = Label("Голос в редактор", "Ink"),
-            Aside = StatusMark.Create(StatusLook.Waiting, "ждёт"),
+            Aside = SignMark.WithWord(StateSign.AsksYou, "ждёт"),
             Content = Label("> добавь голосовой ввод в редактор", "Ink"),
         });
         sheet.Children.Add(Gap());
-        foreach (var (value, tone) in new[] { (0.42, "Ink"), (0.78, "LimitSoft"), (0.93, "LimitStrong") })
+        foreach (var (value, tone) in new[] { (0.42, "Ink"), (0.78, "LimitNear"), (0.93, "Caution"), (1.0, "Destructive") })
         {
             sheet.Children.Add(new LimitBar { Value = value, Fill = Tokens.Brush(tone), Margin = new Thickness(0, 0, 0, 8) });
         }
 
         sheet.Children.Add(Gap());
         var marks = new WrapPanel();
-        foreach (var (look, word) in new[]
-                 {
-                     (StatusLook.Working, "работает"),
-                     (StatusLook.Waiting, "ждёт"),
-                     (StatusLook.Done, "готово"),
-                     (StatusLook.Asleep, "спит"),
-                     (StatusLook.Stopped, "остановилась"),
-                     (StatusLook.LimitNearEnd, "лимит 93%"),
-                 })
+        foreach (var sign in Enum.GetValues<StateSign>())
         {
-            var mark = StatusMark.Create(look, word);
+            var mark = SignMark.WithWord(sign, StateSigns.Word(sign));
             mark.Margin = new Thickness(0, 0, 16, 8);
             marks.Children.Add(mark);
         }

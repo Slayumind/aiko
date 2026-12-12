@@ -111,7 +111,7 @@ struct OfficeRuleCaseTests {
         case "tick":
             result = OfficeReleases.tick(office, int(change["release"]), int(change["criterion"]), change["done"]?.boolValue ?? false, actor)
         case "addDeck":
-            result = OfficeCards.addDeck(office, readDeck(change["deck"]), actor)
+            result = OfficeCards.addDeck(office, readDeck(change["deck"]), actor, elsewhere: change["elsewhere"]?.arrayValue.map { Set($0.compactMap(\.stringValue)) })
         case "editDeck":
             let edit = readDeck(change["change"], code: "X")
             result = OfficeCards.editDeck(office, text(change["code"]), actor) { deck in
@@ -128,6 +128,8 @@ struct OfficeRuleCaseTests {
             result = OfficeSessions.linkToCard(office, text(change["session"]), int(change["card"]), now)
         case "take":
             result = OfficeSessions.take(office, text(change["session"]), int(change["card"]))
+        case "follow":
+            result = OfficeResult(OfficeSessions.follow(office, text(change["session"]), int(change["card"])))
         default:
             Issue.record("Unknown change \(op)")
             return Applied(book: book, refusal: nil, count: 0)
@@ -178,7 +180,7 @@ struct OfficeRuleCaseTests {
         }
     }
 
-    private static func readOffice(_ node: JsonNode?) -> OfficeData {
+    static func readOffice(_ node: JsonNode?) -> OfficeData {
         let read = OfficeFile.readOffice(withCardDefaults(node?.objectValue ?? JsonObject()))
         #expect(!read.spoiled)
         return read.value
@@ -194,7 +196,7 @@ struct OfficeRuleCaseTests {
         return readOffice(.object(office)).decks[0]
     }
 
-    private static func readArchive(_ cards: JsonNode) -> OfficeArchive {
+    static func readArchive(_ cards: JsonNode) -> OfficeArchive {
         let read = OfficeFile.readArchive(withCardDefaults(JsonObject([("cards", cards)])))
         #expect(!read.spoiled)
         return read.value

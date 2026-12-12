@@ -66,87 +66,44 @@
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="local:Motion.Press" Value="True" />
+    <Setter Property="local:Hover.Template" Value="True" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ToggleButton">
           <StackPanel Orientation="Horizontal" Background="Transparent">
+            <!-- Each value takes its colour from SwitchSide: the chosen keeps its own, the other is
+                 quiet and grows one step brighter under the mouse, with the one hover (D-540). -->
             <TextBlock x:Name="Off" FontFamily="{StaticResource Mono}" FontSize="{StaticResource TextBody}"
-                       FontWeight="Medium" Foreground="{StaticResource Ink}" Margin="0,3,8,3">
+                       FontWeight="Medium" Margin="0,3,8,3">
+              <TextBlock.Foreground>
+                <MultiBinding Converter="{x:Static local:Hover.OffSide}">
+                  <Binding Path="IsChecked" RelativeSource="{RelativeSource TemplatedParent}" />
+                  <Binding Path="(local:Hover.Light).Opacity" RelativeSource="{RelativeSource TemplatedParent}" />
+                </MultiBinding>
+              </TextBlock.Foreground>
               <Run x:Name="OffOpen" Text="[" /><Run Text="{x:Static core:Strings.SwitchOff}" /><Run x:Name="OffClose" Text="]" />
             </TextBlock>
             <TextBlock x:Name="On" FontFamily="{StaticResource Mono}" FontSize="{StaticResource TextBody}"
-                       Foreground="{StaticResource QuietText}" Margin="0,3,0,3">
+                       Margin="0,3,0,3">
+              <TextBlock.Foreground>
+                <MultiBinding Converter="{x:Static local:Hover.OnSide}">
+                  <Binding Path="IsChecked" RelativeSource="{RelativeSource TemplatedParent}" />
+                  <Binding Path="(local:Hover.Light).Opacity" RelativeSource="{RelativeSource TemplatedParent}" />
+                </MultiBinding>
+              </TextBlock.Foreground>
               <Run x:Name="OnOpen" Text="[" Foreground="Transparent" /><Run Text="{x:Static core:Strings.SwitchOn}" /><Run x:Name="OnClose" Text="]" Foreground="Transparent" />
             </TextBlock>
           </StackPanel>
           <ControlTemplate.Triggers>
             <Trigger Property="IsChecked" Value="True">
-              <Setter TargetName="On" Property="Foreground" Value="{StaticResource Positive}" />
               <Setter TargetName="On" Property="FontWeight" Value="Medium" />
               <Setter TargetName="OnOpen" Property="Foreground" Value="{StaticResource Positive}" />
               <Setter TargetName="OnClose" Property="Foreground" Value="{StaticResource Positive}" />
-              <Setter TargetName="Off" Property="Foreground" Value="{StaticResource QuietText}" />
               <Setter TargetName="Off" Property="FontWeight" Value="Normal" />
               <Setter TargetName="OffOpen" Property="Foreground" Value="Transparent" />
               <Setter TargetName="OffClose" Property="Foreground" Value="Transparent" />
             </Trigger>
-            <MultiTrigger>
-              <MultiTrigger.Conditions>
-                <Condition Property="IsMouseOver" Value="True" />
-                <Condition Property="IsChecked" Value="False" />
-              </MultiTrigger.Conditions>
-              <Setter TargetName="On" Property="Foreground" Value="{StaticResource Ink}" />
-            </MultiTrigger>
-            <MultiTrigger>
-              <MultiTrigger.Conditions>
-                <Condition Property="IsMouseOver" Value="True" />
-                <Condition Property="IsChecked" Value="True" />
-              </MultiTrigger.Conditions>
-              <Setter TargetName="Off" Property="Foreground" Value="{StaticResource Ink}" />
-            </MultiTrigger>
-          </ControlTemplate.Triggers>
-        </ControlTemplate>
-      </Setter.Value>
-    </Setter>
-  </Style>
 
-  <!-- One choice out of a few. The chosen one is lighter, not tinted: three greys of the same
-       lightness are what the site uses for hover, and a tinted "on" would blend into it. -->
-  <Style x:Key="Segment" TargetType="RadioButton">
-    <Setter Property="Cursor" Value="Hand" />
-    <Setter Property="FontFamily" Value="{StaticResource Mono}" />
-    <Setter Property="FontSize" Value="{StaticResource TextSmall}" />
-    <Setter Property="Foreground" Value="{StaticResource Muted}" />
-    <Setter Property="Template">
-      <Setter.Value>
-        <ControlTemplate TargetType="RadioButton">
-          <Grid>
-            <Border x:Name="Back" Background="Transparent" />
-            <Border x:Name="Hover" Background="{StaticResource HoverLayer}" Opacity="0" />
-            <ContentPresenter Margin="10,5" HorizontalAlignment="Center" VerticalAlignment="Center" />
-          </Grid>
-          <ControlTemplate.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-              <Setter Property="Foreground" Value="{StaticResource Ink}" />
-              <Trigger.EnterActions>
-                <BeginStoryboard>
-                  <Storyboard>
-                    <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12" />
-                  </Storyboard>
-                </BeginStoryboard>
-              </Trigger.EnterActions>
-              <Trigger.ExitActions>
-                <BeginStoryboard>
-                  <Storyboard>
-                    <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12" />
-                  </Storyboard>
-                </BeginStoryboard>
-              </Trigger.ExitActions>
-            </Trigger>
-            <Trigger Property="IsChecked" Value="True">
-              <Setter TargetName="Back" Property="Background" Value="{StaticResource Raised}" />
-              <Setter Property="Foreground" Value="{StaticResource Ink}" />
-            </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
@@ -159,30 +116,18 @@
     <Setter Property="BorderThickness" Value="1" />
   </Style>
 
-  <!-- The box around a step that cannot be undone, and around a warning. -->
-  <Style x:Key="DangerBox" TargetType="Border">
-    <Setter Property="Background" Value="{StaticResource DangerZone}" />
-    <Setter Property="BorderBrush" Value="{StaticResource DangerZoneLine}" />
-    <Setter Property="BorderThickness" Value="1" />
-  </Style>
-
+  <!-- The box around a warning. -->
   <Style x:Key="CautionBox" TargetType="Border">
     <Setter Property="Background" Value="{StaticResource CautionZone}" />
     <Setter Property="BorderBrush" Value="{StaticResource CautionZoneLine}" />
     <Setter Property="BorderThickness" Value="1" />
   </Style>
 
-  <Style x:Key="SegmentBar" TargetType="Border">
-    <Setter Property="BorderBrush" Value="{StaticResource Hairline}" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="Padding" Value="3" />
-    <Setter Property="HorizontalAlignment" Value="Left" />
-  </Style>
-
   <!-- Where to show Aiko: a small picture of a screen beside each answer, so the choice is seen
        and not read. -->
   <Style x:Key="PlaceCard" TargetType="RadioButton">
     <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="local:Hover.Template" Value="True" />
     <Setter Property="local:Motion.Press" Value="True" />
     <Setter Property="Template">
       <Setter.Value>
@@ -190,26 +135,9 @@
           <Grid>
             <local:PixelBorder x:Name="Back" Background="Transparent"
                     BorderBrush="{StaticResource Hairline}" BorderThickness="1" />
-            <Border x:Name="Hover" Background="{StaticResource HoverLayer}" Opacity="0" />
-            <ContentPresenter Margin="11" />
+            <ContentPresenter x:Name="Content" Margin="11" />
           </Grid>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-              <Trigger.EnterActions>
-                <BeginStoryboard>
-                  <Storyboard>
-                    <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12" />
-                  </Storyboard>
-                </BeginStoryboard>
-              </Trigger.EnterActions>
-              <Trigger.ExitActions>
-                <BeginStoryboard>
-                  <Storyboard>
-                    <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12" />
-                  </Storyboard>
-                </BeginStoryboard>
-              </Trigger.ExitActions>
-            </Trigger>
             <Trigger Property="IsChecked" Value="True">
               <Setter TargetName="Back" Property="Background" Value="{StaticResource Raised}" />
               <Setter TargetName="Back" Property="BorderBrush" Value="{StaticResource Hairline}" />
@@ -265,74 +193,20 @@
     </Setter>
   </Style>
 
-  <Style x:Key="QuietButton" TargetType="Button">
-    <Setter Property="Height" Value="32" />
-    <Setter Property="Cursor" Value="Hand" />
-    <Setter Property="FontFamily" Value="{StaticResource Mono}" />
-    <Setter Property="FontSize" Value="{StaticResource TextSmall}" />
-    <Setter Property="Foreground" Value="{StaticResource Ink}" />
-    <Setter Property="local:Motion.Press" Value="True" />
-    <Setter Property="Template">
-      <Setter.Value>
-        <ControlTemplate TargetType="Button">
-          <Grid>
-            <local:PixelBorder BorderBrush="{StaticResource Hairline}" BorderThickness="1" />
-            <Border x:Name="Hover" Background="{StaticResource HoverLayer}" Opacity="0" />
-            <ContentPresenter Margin="12,0" HorizontalAlignment="Center" VerticalAlignment="Center" />
-          </Grid>
-          <ControlTemplate.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-              <Trigger.EnterActions>
-                <BeginStoryboard>
-                  <Storyboard>
-                    <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12" />
-                  </Storyboard>
-                </BeginStoryboard>
-              </Trigger.EnterActions>
-              <Trigger.ExitActions>
-                <BeginStoryboard>
-                  <Storyboard>
-                    <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12" />
-                  </Storyboard>
-                </BeginStoryboard>
-              </Trigger.ExitActions>
-            </Trigger>
-          </ControlTemplate.Triggers>
-        </ControlTemplate>
-      </Setter.Value>
-    </Setter>
-  </Style>
-
   <!--
     The small buttons of the settings window. One template for all of them: a thin line in the
-    button's BorderBrush, no fill, and one light layer on hover. A ghost button has no line.
+    button's BorderBrush and no fill. Under the mouse the words and the line grow one step brighter
+    (Hover.Template, D-540). A ghost button has no line.
   -->
   <ControlTemplate x:Key="FlatButtonTemplate" TargetType="Button">
     <Grid>
-      <local:PixelBorder Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+      <local:PixelBorder x:Name="Line" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
               BorderThickness="{TemplateBinding BorderThickness}" />
-      <Border x:Name="Hover" Background="{StaticResource HoverLayer}" Opacity="0" />
-      <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+      <ContentPresenter x:Name="Content" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" />
     </Grid>
     <ControlTemplate.Triggers>
-      <Trigger Property="IsMouseOver" Value="True">
-        <Trigger.EnterActions>
-          <BeginStoryboard>
-            <Storyboard>
-              <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12" />
-            </Storyboard>
-          </BeginStoryboard>
-        </Trigger.EnterActions>
-        <Trigger.ExitActions>
-          <BeginStoryboard>
-            <Storyboard>
-              <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12" />
-            </Storyboard>
-          </BeginStoryboard>
-        </Trigger.ExitActions>
-      </Trigger>
       <Trigger Property="IsEnabled" Value="False">
-        <Setter Property="Opacity" Value="0.5" />
+        <Setter Property="Opacity" Value="{StaticResource OffOpacity}" />
       </Trigger>
     </ControlTemplate.Triggers>
   </ControlTemplate>
@@ -349,25 +223,14 @@
     <Setter Property="BorderBrush" Value="{StaticResource Hairline}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="local:Motion.Press" Value="True" />
+    <Setter Property="local:Hover.Template" Value="True" />
     <Setter Property="Template" Value="{StaticResource FlatButtonTemplate}" />
   </Style>
 
-  <!-- The text of a ghost button fades to Ink under the mouse over the hover time (Motion.Hover),
-       as every text hover does (Widgets.FadeOnHover): it never snaps, and with motion off it
-       changes at once. -->
+  <!-- A ghost button is muted and grows to Ink under the mouse, as every hover does (D-540). -->
   <Style x:Key="GhostButton" TargetType="Button" BasedOn="{StaticResource SmallButton}">
     <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="local:Motion.FadeHover" Value="True" />
-  </Style>
-
-  <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource SmallButton}">
-    <Setter Property="Foreground" Value="{StaticResource Destructive}" />
-    <Setter Property="BorderBrush" Value="{StaticResource Destructive}" />
-  </Style>
-
-  <Style x:Key="GhostDangerButton" TargetType="Button" BasedOn="{StaticResource SmallButton}">
-    <Setter Property="Foreground" Value="{StaticResource Destructive}" />
-    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Foreground" Value="{StaticResource Muted}" />
   </Style>
 
   <!-- A tick box with its words beside it. The words are a TextBlock, so they can wrap. The box is
@@ -427,7 +290,7 @@
               <Setter TargetName="Box" Property="Foreground" Value="{StaticResource Positive}" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
-              <Setter Property="Opacity" Value="0.45" />
+              <Setter Property="Opacity" Value="{StaticResource OffOpacity}" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -456,6 +319,7 @@
   <!-- One item of a side menu: the chosen one sits on a lighter plate. -->
   <Style x:Key="NavItem" TargetType="RadioButton">
     <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="local:Hover.Template" Value="True" />
     <Setter Property="FontFamily" Value="{StaticResource Mono}" />
     <Setter Property="FontSize" Value="{StaticResource TextBody}" />
     <Setter Property="Foreground" Value="{StaticResource Muted}" />
@@ -466,27 +330,9 @@
         <ControlTemplate TargetType="RadioButton">
           <Grid>
             <Border x:Name="Back" Background="Transparent" />
-            <Border x:Name="Hover" Background="{StaticResource HoverLayer}" Opacity="0" />
-            <ContentPresenter Margin="18,7" />
+            <ContentPresenter x:Name="Content" Margin="18,7" />
           </Grid>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-              <Setter Property="Foreground" Value="{StaticResource Ink}" />
-              <Trigger.EnterActions>
-                <BeginStoryboard>
-                  <Storyboard>
-                    <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12" />
-                  </Storyboard>
-                </BeginStoryboard>
-              </Trigger.EnterActions>
-              <Trigger.ExitActions>
-                <BeginStoryboard>
-                  <Storyboard>
-                    <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12" />
-                  </Storyboard>
-                </BeginStoryboard>
-              </Trigger.ExitActions>
-            </Trigger>
             <Trigger Property="IsChecked" Value="True">
               <Setter TargetName="Back" Property="Background" Value="{StaticResource Raised}" />
               <Setter Property="Foreground" Value="{StaticResource Ink}" />
@@ -511,7 +357,7 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ContextMenu">
-          <local:FloatingPanel Margin="0,0,12,12" MinWidth="180" Padding="4">
+          <local:FloatingPanel Margin="0,0,12,12" MinWidth="180">
             <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
           </local:FloatingPanel>
         </ControlTemplate>
@@ -523,20 +369,28 @@
     <Setter Property="OverridesDefaultStyle" Value="True" />
     <Setter Property="FontFamily" Value="{StaticResource Mono}" />
     <Setter Property="FontSize" Value="{StaticResource TextBody}" />
-    <Setter Property="Foreground" Value="{StaticResource Ink}" />
+    <Setter Property="Foreground" Value="{StaticResource Muted}" />
     <Setter Property="Cursor" Value="Hand" />
+    <!-- Under the mouse the words grow to Ink (D-540); the ground marks only the item chosen with
+         the keys. -->
+    <Setter Property="local:Hover.Template" Value="True" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="MenuItem">
-          <Border x:Name="Back" Height="30" Padding="10,0,10,0" Background="Transparent">
-            <ContentPresenter ContentSource="Header" VerticalAlignment="Center" RecognizesAccessKey="True" />
+          <Border x:Name="Back" Height="{StaticResource ListRow}" Padding="10,0,10,0" Background="Transparent">
+            <ContentPresenter x:Name="Content" ContentSource="Header" VerticalAlignment="Center" RecognizesAccessKey="True" />
           </Border>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsHighlighted" Value="True">
+            <MultiTrigger>
+              <MultiTrigger.Conditions>
+                <Condition Property="IsHighlighted" Value="True" />
+                <Condition Property="IsMouseOver" Value="False" />
+              </MultiTrigger.Conditions>
               <Setter TargetName="Back" Property="Background" Value="{StaticResource Raised}" />
-            </Trigger>
+              <Setter Property="Foreground" Value="{StaticResource Ink}" />
+            </MultiTrigger>
             <Trigger Property="IsEnabled" Value="False">
-              <Setter Property="Foreground" Value="{StaticResource Muted}" />
+              <Setter Property="Foreground" Value="{StaticResource QuietText}" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -544,7 +398,8 @@
     </Setter>
   </Style>
 
-  <!-- A thin scroll bar that only shows when there is something to scroll. -->
+  <!-- A thin scroll bar that only shows when there is something to scroll. It stands at the very edge
+       of its zone, from the top to the bottom, and keeps room only on the side of the content. -->
   <Style x:Key="ThinScrollBar" TargetType="ScrollBar">
     <Setter Property="Width" Value="6" />
     <Setter Property="MinWidth" Value="6" />
@@ -573,11 +428,100 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ScrollViewer">
+          <!-- The bar has a column of its own: a lit row stops before it and never runs under it. -->
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <ScrollContentPresenter CanContentScroll="{TemplateBinding CanContentScroll}"
+                                    Margin="{TemplateBinding Padding}" />
+            <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Column="1" Style="{StaticResource ThinScrollBar}"
+                       Margin="3,0,0,0"
+                       Value="{TemplateBinding VerticalOffset}" Maximum="{TemplateBinding ScrollableHeight}"
+                       ViewportSize="{TemplateBinding ViewportHeight}"
+                       Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" />
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- The sideways bar of a board, as thin as the upright one. -->
+  <Style x:Key="ThinSidewaysBar" TargetType="ScrollBar">
+    <Setter Property="Height" Value="6" />
+    <Setter Property="MinHeight" Value="6" />
+    <Setter Property="Orientation" Value="Horizontal" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ScrollBar">
+          <Track x:Name="PART_Track" Orientation="Horizontal">
+            <Track.Thumb>
+              <Thumb>
+                <Thumb.Template>
+                  <ControlTemplate TargetType="Thumb">
+                    <Border Background="{StaticResource Hairline}" />
+                  </ControlTemplate>
+                </Thumb.Template>
+              </Thumb>
+            </Track.Thumb>
+          </Track>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- The scroll of a board that is wider than the stage (D-588, mock-hz): the upright bar stands
+       in its own column at the right edge and runs down to the very bottom; the sideways bar runs
+       along the bottom and ends where the upright bar begins. The two never draw a corner block or
+       leave a hole between them: at the far end of both they meet as one line. -->
+  <Style x:Key="BoardScroll" TargetType="ScrollViewer">
+    <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+    <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ScrollViewer">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="*" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <ScrollContentPresenter CanContentScroll="{TemplateBinding CanContentScroll}"
+                                    Margin="{TemplateBinding Padding}" />
+            <ScrollBar x:Name="PART_HorizontalScrollBar" Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource ThinSidewaysBar}"
+                       Margin="0,3,6,0"
+                       Value="{TemplateBinding HorizontalOffset}" Maximum="{TemplateBinding ScrollableWidth}"
+                       ViewportSize="{TemplateBinding ViewportWidth}"
+                       Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}" />
+            <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Column="1" Grid.RowSpan="2" Style="{StaticResource ThinScrollBar}"
+                       Margin="3,0,0,0"
+                       Value="{TemplateBinding VerticalOffset}" Maximum="{TemplateBinding ScrollableHeight}"
+                       ViewportSize="{TemplateBinding ViewportHeight}"
+                       Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" />
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- The scroll of a panel with room of its own on the right, as the panel of a screen of the
+       series: the bar stands in that room over the content, so a panel that grows long keeps the
+       width of its text and its red strip (mock-sr). -->
+  <Style x:Key="OverlayScroll" TargetType="ScrollViewer">
+    <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ScrollViewer">
           <Grid>
             <ScrollContentPresenter CanContentScroll="{TemplateBinding CanContentScroll}"
                                     Margin="{TemplateBinding Padding}" />
-            <ScrollBar x:Name="PART_VerticalScrollBar" Style="{StaticResource ThinScrollBar}"
-                       HorizontalAlignment="Right" Margin="0,8,3,8"
+            <ScrollBar x:Name="PART_VerticalScrollBar" HorizontalAlignment="Right" Style="{StaticResource ThinScrollBar}"
+                       Margin="3,0,0,0"
                        Value="{TemplateBinding VerticalOffset}" Maximum="{TemplateBinding ScrollableHeight}"
                        ViewportSize="{TemplateBinding ViewportHeight}"
                        Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" />

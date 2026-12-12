@@ -45,6 +45,11 @@ public struct TerminalEvent: Sendable, Equatable {
 
     private static let questionNotifications: Set<String> = ["elicitation_dialog", "agent_needs_input"]
 
+    /// Tools that stop the turn until the person answers: a question with choices and a plan to
+    /// approve. Claude Code calls neither PermissionRequest nor a notification for them, so their
+    /// start is the only sign that the session waits (RESEARCH, D-539).
+    private static let questionTools: Set<String> = ["AskUserQuestion", "ExitPlanMode"]
+
     public let kind: TerminalEventKind
     public let detail: String
     /// Milliseconds since 1970.
@@ -159,6 +164,9 @@ public struct TerminalEvent: Sendable, Equatable {
     }
 
     private static func toolEvent(_ tool: String, _ input: JsonObject?) -> (TerminalEventKind, String) {
+        if questionTools.contains(tool) {
+            return (.asksQuestion, "")
+        }
         switch tool {
         case "Read", "NotebookRead":
             return (.reading, fileOf(input))

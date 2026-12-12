@@ -65,7 +65,7 @@ struct OfficeRoadmapView: View {
         let heads = Self.heads(today)
         VStack(spacing: 0) {
             OfficeBar {
-                OfficeCrumb(scene: model.scene, icon: { Glyph("flag", .medium, Theme.ink) }, name: Strings.officeRoadmap)
+                EmptyView()
             } actions: {
                 DeckFilter(office: office, deck: $model.deck).padding(.trailing, 6)
                 OfficeAction(icon: "plus", tip: Strings.officeNewRelease) { model.scene?.newRelease(deck: office.findDeck(model.deck)?.code) }

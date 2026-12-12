@@ -76,11 +76,11 @@ struct OfficeCardPage: View {
             }
 
             if card.focus?.list == .today {
-                action("location-crosshairs", Strings.officeMenuUnfocus, tone: Theme.ink) { OfficeDay.clearFocus($0, number, actor: .owner) }
+                action("play", Strings.officeMenuUnfocus) { OfficeDay.clearFocus($0, number, actor: .owner) }
             } else if card.status == .done {
-                OfficeActionOff(icon: "location-crosshairs", tip: Strings.officeCardFocusTip)
+                OfficeActionOff(icon: "play", tip: Strings.officeCardFocusTip)
             } else {
-                action("location-crosshairs", Strings.officeCardFocusTip) { OfficeDay.setFocus($0, number, .today, actor: .owner) }
+                action("play", Strings.officeCardFocusTip) { OfficeDay.setFocus($0, number, .today, actor: .owner) }
             }
 
             OfficeAction(icon: "square-terminal", tip: Strings.officeCardSessionTip) {
@@ -133,7 +133,7 @@ struct OfficeCardPage: View {
             if let deck {
                 releaseChip(office, card, deck)
             }
-            PropertyChip(key: Strings.officeChipFocus, value: OfficeLook.focus(card.focus?.list), quiet: card.focus == nil) {
+            PropertyChip(key: Strings.officeChipFocus, value: card.focus.map { OfficeLook.focus($0.list) } ?? Strings.officeChipNoDate, quiet: card.focus == nil) {
                 [choice(OfficeLook.focus(nil), card.focus == nil) { OfficeDay.clearFocus($0, number, actor: .owner) }]
                     + FocusList.allCases.map { list in
                         choice(OfficeLook.focus(list), card.focus?.list == list) { OfficeDay.setFocus($0, number, list, actor: .owner) }
@@ -224,7 +224,7 @@ struct OfficeCardPage: View {
                         .padding(.bottom, 2)
                     Text(comment.body)
                         .font(Theme.mono(Theme.textBody))
-                        .foregroundStyle(Theme.muted)
+                        .foregroundStyle(Lit(Theme.muted))
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .textSelection(.enabled)
@@ -252,7 +252,7 @@ private struct RepeatHint: View {
             Glyph("rotate-right", .small, Theme.quietText)
             Text(words)
                 .font(Theme.mono(Theme.textSmall))
-                .foregroundStyle(Theme.quietText)
+                .foregroundStyle(Lit(Theme.quietText))
         }
     }
 }

@@ -132,7 +132,7 @@ struct SettingsNavView: View {
 
             Text("Aiko \(AppVersion.withCommit())")
                 .font(Theme.mono(Theme.textTiny))
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(Lit(Theme.muted))
                 .lineLimit(1)
                 .padding(.leading, 18)
                 .padding(.top, 8)
@@ -140,7 +140,7 @@ struct SettingsNavView: View {
             // The credit the icon licence asks for (D-504). A click opens the Uicons page.
             Text(Strings.iconsCredit)
                 .font(Theme.mono(Theme.textTiny))
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(Lit(Theme.muted))
                 .lineLimit(1)
                 .padding(.leading, 18)
                 .padding(.top, 2)
@@ -189,7 +189,7 @@ private struct NavItemView: View {
             if let note = item.note {
                 Text(note)
                     .font(Theme.mono(Theme.textTiny))
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(Lit(Theme.muted))
                     .lineLimit(1)
                     .truncationMode(.tail)
             }
@@ -197,7 +197,7 @@ private struct NavItemView: View {
         .padding(.horizontal, 18)
         .padding(.vertical, 7)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .hoverLayer(hovering && !chosen)
+        .lit(hovering && !chosen)
         .background(chosen ? Theme.raised : .clear)
         .contentShape(Rectangle())
         .onHoverFading { hovering = $0 }
@@ -223,7 +223,7 @@ private struct AddSecondSlot: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .hoverLayer(hovering)
+        .lit(hovering)
         .overlay(
             Rectangle()
                 .strokeBorder(Theme.hairline, style: StrokeStyle(lineWidth: Theme.iconLine, dash: [4, 3])))

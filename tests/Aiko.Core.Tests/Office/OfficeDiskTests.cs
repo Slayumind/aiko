@@ -31,7 +31,7 @@ public sealed class OfficeDiskTests : IDisposable
 
         var copy = OfficeFile.ReadOffice(File.ReadAllText(Path.Combine(Backups, OfficeBackups.OfficeName(Monday.AddDays(1))))).Value;
         Assert.Equal(["Monday"], copy.Cards.Select(c => c.Title));
-        Assert.Equal(3, OfficeDisk.Read(_folder, Monday.AddDays(1)).Office.Cards.Count);
+        Assert.Equal(3, OfficeDisk.Read(_folder, Monday.AddDays(1), out _).Office.Cards.Count);
     }
 
     [Fact]
@@ -165,7 +165,7 @@ public sealed class OfficeDiskTests : IDisposable
         }
 
         // The card is in both files, not in none.
-        var book = OfficeDisk.Read(_folder, Monday);
+        var book = OfficeDisk.Read(_folder, Monday, out _);
         Assert.NotNull(book.Office.FindCard(1));
         Assert.Equal([1], book.Archive.Cards.Select(c => c.Number));
     }
@@ -213,5 +213,5 @@ public sealed class OfficeDiskTests : IDisposable
             return (book with { Office = result.Office }, result);
         });
 
-    private List<string> Titles() => OfficeDisk.Read(_folder, Monday).Office.Cards.Select(c => c.Title).ToList();
+    private List<string> Titles() => OfficeDisk.Read(_folder, Monday, out _).Office.Cards.Select(c => c.Title).ToList();
 }

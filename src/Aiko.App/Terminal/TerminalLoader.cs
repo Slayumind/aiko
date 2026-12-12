@@ -12,7 +12,7 @@ namespace Aiko.App;
 [System.Runtime.Versioning.SupportedOSPlatform("windows10.0.17763")]
 sealed class TerminalLoader : StackPanel
 {
-    private static readonly Duration Beat = new(TimeSpan.FromMilliseconds(1200));
+    private static readonly Duration Beat = Motion.LoaderBeat;
 
     private readonly List<Ellipse> _dots = [];
 
@@ -49,7 +49,7 @@ sealed class TerminalLoader : StackPanel
             }
 
             // One dot after another: each lights up for a third of the beat.
-            var pulse = new DoubleAnimationUsingKeyFrames { Duration = Beat, RepeatBehavior = RepeatBehavior.Forever, BeginTime = TimeSpan.FromMilliseconds(i * 200) };
+            var pulse = new DoubleAnimationUsingKeyFrames { Duration = Beat, RepeatBehavior = RepeatBehavior.Forever, BeginTime = Motion.LoaderDot * i };
             pulse.KeyFrames.Add(new LinearDoubleKeyFrame(0.35, KeyTime.FromPercent(0)));
             pulse.KeyFrames.Add(new LinearDoubleKeyFrame(1, KeyTime.FromPercent(0.25)));
             pulse.KeyFrames.Add(new LinearDoubleKeyFrame(0.35, KeyTime.FromPercent(0.5)));

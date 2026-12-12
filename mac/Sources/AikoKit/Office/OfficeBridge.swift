@@ -78,38 +78,25 @@ public enum OfficeBridge {
         JsonNode.parse(hookInput)?["cwd"]?.stringValue
     }
 
-    public static func startOutput(_ office: OfficeData, _ environment: String, _ folder: String?) -> String {
-        MemoryBridge.hookOutput("SessionStart", startText(office, environment, folder))
+    /// Why a session started, from the "source" of the input of its start hook: "startup",
+    /// "resume", "clear" or "compact".
+    public static func sourceIn(_ hookInput: String?) -> String? {
+        JsonNode.parse(hookInput)?["source"]?.stringValue
+    }
+
+    /// What the start hook knows: its input and the variable Aiko's terminal sets for the session.
+    public static func startFrom(_ environment: String, _ hookInput: String?, _ sessionVariable: String?) -> OfficeStart {
+        OfficeStart(environment, folder: folderIn(hookInput), source: sourceIn(hookInput), session: sessionId(sessionVariable))
+    }
+
+    public static func startOutput(_ office: OfficeData, _ start: OfficeStart) -> String {
+        MemoryBridge.hookOutput("SessionStart", startText(office, start))
     }
 
     /// What the model learns at the start of a session: the tools are there, the first question to
-    /// the owner, the focus of the deck of this folder, and the rules of D-469 in a few lines.
-    public static func startText(_ office: OfficeData, _ environment: String, _ folder: String?) -> String {
-        let text = OfficeLines()
-        text.line("Aiko Office: the environment \"\(environment)\" has an Office of decks, cards and releases. The office_* tools read and change it: office_focus, office_list, office_show, office_add, office_status, office_check, office_comment and others.")
-        text.line("Before the work starts, ask the owner one short question: do we work from the Office or on something new?")
-        text.line(deckLine(office, folder))
-        text.line("Rules (D-469): without asking you may tick checklist items, mark cards done, add cards, edit their text, write comments, and tick a release criterion after your own check. A card is done only when its checklist is closed.")
-        text.line("The goal, criteria and cards of a release, the roadmap, archive and delete change only when the owner asked for it in so many words; then pass ownerAsked: true. Only the owner ships a release. Plan the day (office_plan_day) only when he asks.")
-        text.line("The Office is the plan of the work: keep plans and task lists in cards and their checklists, not in PLAN.md, TODO files or notes of your own. Read only the cards you need (office_list, then office_show).")
-        text.append("Keep texts short: a title is an action up to 50 characters, a description one or two sentences and a checklist of results with a yes or no answer. The office skill says how to write goals, criteria and cards. Do not leave an unfinished card silently: write a comment where you stopped.")
-        return text.text
-    }
-
-    private static func deckLine(_ office: OfficeData, _ folder: String?) -> String {
-        guard let deck = OfficeRefs.deckOfFolder(office, folder) else {
-            return "This folder belongs to no deck. If the owner works from the Office, ask which deck or card; office_decks lists them."
-        }
-
-        let today = OfficeDay.list(office, .today).filter { $0.deck == deck.code && $0.status != .done }
-        if today.isEmpty {
-            return "This folder is the deck \(deck.code) · \(deck.name). Its focus for today is empty: if the owner works from the Office, ask what to take into it."
-        }
-
-        let cards = today.prefix(startCards)
-            .map { "\(OfficeRefs.of($0)) \($0.title)\($0.focus!.must ? " (must)" : "")" }
-            .joined(separator: "; ")
-        let more = today.count > startCards ? " and \(today.count - startCards) more" : ""
-        return "This folder is the deck \(deck.code) · \(deck.name). Its focus for today: \(cards)\(more). Offer these as the work from the Office."
+    /// the owner, the focus of the deck of this folder, the work of a linked session and the rules
+    /// of D-469 in a few lines (OfficeStartText).
+    public static func startText(_ office: OfficeData, _ start: OfficeStart) -> String {
+        OfficeStartText.write(office, start)
     }
 }

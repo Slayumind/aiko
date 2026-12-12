@@ -7,13 +7,6 @@
     ]
   ],
   [
-    "TerminalLimitMark",
-    [
-      "limit {0}%",
-      "лимит {0}%"
-    ]
-  ],
-  [
     "SwitchOff",
     [
       "Off",
@@ -136,28 +129,28 @@
     "SpanDaysHours",
     [
       "{0}d {1}h",
-      "{0} д {1} ч"
+      "{0}д {1}ч"
     ]
   ],
   [
     "SpanHoursMinutes",
     [
       "{0}h {1}m",
-      "{0} ч {1} м"
+      "{0}ч {1}м"
     ]
   ],
   [
     "SpanMinutes",
     [
       "{0}m",
-      "{0} м"
+      "{0}м"
     ]
   ],
   [
     "SpanUnderMinute",
     [
       "<1m",
-      "<1 м"
+      "<1м"
     ]
   ],
   [
@@ -205,8 +198,8 @@
   [
     "SettingsCloseTip",
     [
-      "Close settings · Esc",
-      "Закрыть настройки · Esc"
+      "Close settings · {key:back}",
+      "Закрыть настройки · {key:back}"
     ]
   ],
   [
@@ -632,8 +625,8 @@
   [
     "WizardDoneTray",
     [
-      "Close the window and Aiko stays in the tray while the sessions keep working. A click on the icon brings the window back.",
-      "Закроешь окно — Aiko останется в трее, а сессии продолжат работу. Щелчок по значку вернёт окно."
+      "Close the window and Aiko stays in the tray while the agents keep working. A click on the icon brings the window back.",
+      "Закроешь окно — Aiko останется в трее, а агенты продолжат работу. Щелчок по значку вернёт окно."
     ],
     {
       "mac": [
@@ -652,8 +645,8 @@
   [
     "WizardDoneWindowIsland",
     [
-      "Close the window and Aiko becomes an island at the top of the screen while the sessions keep working. Drag it to any edge.",
-      "Закроешь окно — Aiko встанет островом вверху экрана, а сессии продолжат работу. Перетащи её к любому краю."
+      "Close the window and Aiko becomes an island at the top of the screen while the agents keep working. Drag it to any edge.",
+      "Закроешь окно — Aiko встанет островом вверху экрана, а агенты продолжат работу. Перетащи её к любому краю."
     ]
   ],
   [
@@ -689,6 +682,13 @@
     [
       "turns the personality on in {0}",
       "включит личность в среде «{0}»"
+    ]
+  ],
+  [
+    "WizardSummaryOffice",
+    [
+      "sets up the Office in {0}",
+      "заведёт Офис в средах {0}"
     ]
   ],
   [
@@ -909,6 +909,13 @@
     ]
   ],
   [
+    "CopyFailed",
+    [
+      "Could not copy: another program holds the clipboard. Try again.",
+      "Не вышло скопировать: буфер занят другой программой. Попробуй ещё раз."
+    ]
+  ],
+  [
     "Later",
     [
       "Later",
@@ -946,8 +953,8 @@
   [
     "InstallHowButton",
     [
-      "The button opens PowerShell with the command {0}. Aiko notices when the install is over.",
-      "Кнопка откроет PowerShell с командой {0}. Aiko заметит, когда установка закончится."
+      "{key:open} opens PowerShell with the command {0}. Aiko notices when the install is over.",
+      "{key:open} откроет PowerShell с командой {0}. Aiko заметит, когда установка закончится."
     ]
   ],
   [
@@ -1714,6 +1721,27 @@
     ]
   ],
   [
+    "DeleteKeepOffice",
+    [
+      "Keep the Office",
+      "Сохранить Офис"
+    ]
+  ],
+  [
+    "DeleteOfficeStays",
+    [
+      "The folders {0} stay: decks, cards, archive and copies. When you install Aiko again, it finds the Office there.",
+      "Останутся папки {0}: колоды, карточки, архив и копии. Когда поставишь Aiko снова, она найдёт Офис там."
+    ]
+  ],
+  [
+    "DeleteOfficeGoes",
+    [
+      "The folders {0} go too: decks, cards, archive and copies. They cannot be brought back.",
+      "Папки {0} тоже уйдут: колоды, карточки, архив и копии. Вернуть их нельзя."
+    ]
+  ],
+  [
     "CardSignInNote",
     [
       "Sign in so Aiko can see the limits of this environment.",
@@ -1975,8 +2003,8 @@
   [
     "AikoOnWhat",
     [
-      "Where Aiko is on, she reads each message you send to keep her memory fresh, and adds one line to that environment's settings.json: a permission for her two memory tools. Turning her off does not erase the memory.",
-      "Там, где Aiko включена, она читает каждое твоё сообщение, чтобы память не устаревала, и добавляет в settings.json этой среды одну строку: разрешение на два своих инструмента памяти. Выключение память не стирает."
+      "The memory updates right in your sessions: Aiko reads your messages in your own Claude Code account, so it takes a little of your limit. In this environment's settings.json she adds one line: a permission for her two memory tools. Turning her off does not erase the memory.",
+      "Память обновляется прямо в твоих сессиях: Aiko читает твои сообщения в твоём же аккаунте Claude Code, поэтому на это уходит немного лимита. В settings.json этой среды она добавляет одну строку — разрешение на два своих инструмента памяти. Выключение память не стирает."
     ]
   ],
   [
@@ -2073,15 +2101,15 @@
   [
     "SampleBody",
     [
-      "The limits test passed by luck: rounding went down, so a reset at 14:59:30 showed as “in 0 min”. I fixed ResetCountdown and added a test for the edge.",
-      "Тест на разбор лимитов проходил случайно: округление шло вниз, и сброс в 14:59:30 показывался как «через 0 мин». Поправила ResetCountdown и добавила тест на край."
+      "The limits test passed by luck: rounding went down, so a reset at 14:59:30 showed as “in 0m”. I fixed ResetCountdown and added a test for the edge.",
+      "Тест на разбор лимитов проходил случайно: округление шло вниз, и сброс в 14:59:30 показывался как «через 0м». Поправила ResetCountdown и добавила тест на край."
     ]
   ],
   [
     "SampleBodyBright",
     [
-      "The limits test passed by luck: rounding went down, so a reset at 14:59:30 hid behind “in 0 min”, like a mimic chest in Dark Souls. I fixed ResetCountdown and added a test for the edge.",
-      "Тест на разбор лимитов проходил случайно: округление шло вниз, и сброс в 14:59:30 прятался за «через 0 мин», как мимик-сундук в Dark Souls. Поправила ResetCountdown и добавила тест на край."
+      "The limits test passed by luck: rounding went down, so a reset at 14:59:30 hid behind “in 0m”, like a mimic chest in Dark Souls. I fixed ResetCountdown and added a test for the edge.",
+      "Тест на разбор лимитов проходил случайно: округление шло вниз, и сброс в 14:59:30 прятался за «через 0м», как мимик-сундук в Dark Souls. Поправила ResetCountdown и добавила тест на край."
     ]
   ],
   [
@@ -2484,10 +2512,38 @@
     ]
   ],
   [
+    "SkillAikoWorkCycle",
+    [
+      "Takes work from a goal to a release: the stages, which decisions come to you, debugging, polish and the weekly review.",
+      "Ведёт работу от цели до релиза: стадии, какие решения приходят к тебе, дебаг, полишинг и разбор недели."
+    ]
+  ],
+  [
+    "SkillAikoGitFlow",
+    [
+      "Commits, branches and versions by one set of rules: plain messages, a branch per feature, a new version only at release.",
+      "Коммиты, ветки и версии по одним правилам: простые сообщения, ветка на фичу, новая версия только на релизе."
+    ]
+  ],
+  [
+    "SkillAikoResearch",
+    [
+      "Collects facts for a decision so that each one can be checked: quotes, checked links and a second look.",
+      "Собирает факты для решения так, чтобы каждый можно было проверить: цитаты, проверенные ссылки и второй взгляд."
+    ]
+  ],
+  [
     "ItemMeetAiko",
     [
       "Meet Aiko",
       "Познакомься с Aiko"
+    ]
+  ],
+  [
+    "ItemOffice",
+    [
+      "Office",
+      "Офис"
     ]
   ],
   [
@@ -2502,6 +2558,55 @@
     [
       "The temperament, the mood, the skills and the memory are on the Personality page. It works in new sessions.",
       "Темперамент, настроение, навыки и память — на странице «Личность». Действует в новых сессиях."
+    ]
+  ],
+  [
+    "OfficeStepLead",
+    [
+      "The Office is a plan you share with your agents: project decks, cards for the day and releases. An agent in a session sees the plan, takes a card and marks what's done, and you see it all in the window.",
+      "Офис — общий план для тебя и агентов: колоды проектов, карточки на день и релизы. Агент в сессии видит план, берёт карточку и отмечает сделанное, а ты видишь всё в окне."
+    ]
+  ],
+  [
+    "OfficeStepFolders",
+    [
+      "For this Aiko makes the folders {0} and lets agents use the Office tools without asking on every call. You can turn the Office off in one environment on its page.",
+      "Для этого Aiko заведёт папки {0} и разрешит агентам инструменты Офиса без вопроса на каждый вызов. Выключить Офис в одной среде можно на её странице."
+    ]
+  ],
+  [
+    "OfficeStepAnd",
+    [
+      " and ",
+      " и "
+    ]
+  ],
+  [
+    "OfficeStepNotNow",
+    [
+      "Not now",
+      "Не сейчас"
+    ]
+  ],
+  [
+    "OfficeStepYes",
+    [
+      "Keep the plan in the Office",
+      "Вести план в Офисе"
+    ]
+  ],
+  [
+    "StateOfficeOn",
+    [
+      "on",
+      "включён"
+    ]
+  ],
+  [
+    "StateNotNow",
+    [
+      "not now",
+      "не сейчас"
     ]
   ],
   [
@@ -2521,43 +2626,43 @@
   [
     "TerminalEditorHintPassing",
     [
-      "Keys go to the menu of Claude Code · **Enter** or **Esc** ends it",
-      "Клавиши уходят в меню Claude Code · **Enter** или **Esc** — закончить"
+      "Keys go to the menu of Claude Code · **{key:open}** or **{key:back}** ends it",
+      "Клавиши уходят в меню Claude Code · **{key:open}** или **{key:back}** — закончить"
     ]
   ],
   [
     "TerminalEditorHintCompose",
     [
-      "**Enter** into the line of Claude Code · **Shift+Enter** new line · **Esc** close",
-      "**Enter** вставить в строку Claude Code · **Shift+Enter** новая строка · **Esc** закрыть"
+      "**{key:open}** into the line of Claude Code · **{key:newLine}** new line · **{key:back}** close",
+      "**{key:open}** вставить в строку Claude Code · **{key:newLine}** новая строка · **{key:back}** закрыть"
     ]
   ],
   [
     "TerminalEditorHintShellText",
     [
-      "**Enter** run · **Tab** path · **Shift+Enter** new line",
-      "**Enter** выполнить · **Tab** путь · **Shift+Enter** новая строка"
+      "**{key:open}** run · **{key:complete}** path · **{key:newLine}** new line",
+      "**{key:open}** выполнить · **{key:complete}** путь · **{key:newLine}** новая строка"
     ]
   ],
   [
     "TerminalEditorHintShellEmpty",
     [
-      "Empty: **↑ ↓** history; **Enter**, **Esc**, **Tab** go to the terminal",
-      "Пусто: **↑ ↓** история; **Enter**, **Esc**, **Tab** уходят в терминал"
+      "The field is empty: **{key:pick}** history, other keys go straight to the terminal",
+      "Поле пустое — **{key:pick}** история, остальные клавиши идут прямо в терминал"
     ]
   ],
   [
     "TerminalEditorHintText",
     [
-      "**Enter** send · **Shift+Enter** new line · **Ctrl+Shift+Space** voice",
-      "**Enter** отправить · **Shift+Enter** новая строка · **Ctrl+Shift+Space** голос"
+      "**{key:open}** send · **{key:newLine}** new line · **{key:dictate}** voice",
+      "**{key:open}** отправить · **{key:newLine}** новая строка · **{key:dictate}** голос"
     ]
   ],
   [
     "TerminalEditorHintEmpty",
     [
-      "Empty: **arrows**, **Enter**, **Esc**, **Shift+Tab** go to the terminal",
-      "Пусто: **стрелки**, **Enter**, **Esc**, **Shift+Tab** уходят в терминал"
+      "The field is empty: keys go straight to the terminal",
+      "Поле пустое — клавиши идут прямо в терминал"
     ]
   ],
   [
@@ -2577,15 +2682,15 @@
   [
     "TerminalSearchHint",
     [
-      "Find a session",
-      "Найти сессию"
+      "Find an agent",
+      "Найти агента"
     ]
   ],
   [
     "TerminalSearchKeys",
     [
-      "↑ ↓ choose · Enter open · Esc close",
-      "↑ ↓ выбрать · Enter открыть · Esc закрыть"
+      "{key:pick} choose · {key:open} open · {key:back} close",
+      "{key:pick} выбрать · {key:open} открыть · {key:back} закрыть"
     ]
   ],
   [
@@ -2626,22 +2731,22 @@
   [
     "TerminalNewSession",
     [
-      "New session",
-      "Новая сессия"
+      "New agent",
+      "Новый агент"
     ]
   ],
   [
     "TerminalNewSessionKey",
     [
-      "Ctrl+Shift+T",
-      "Ctrl+Shift+T"
+      "{key:toSession}",
+      "{key:toSession}"
     ]
   ],
   [
     "TerminalGroupNewSession",
     [
-      "New session of Claude Code in this folder",
-      "Новая сессия Claude Code в этой папке"
+      "New agent in this folder",
+      "Новый агент в этой папке"
     ]
   ],
   [
@@ -2668,15 +2773,15 @@
   [
     "TerminalPickFolderHint",
     [
-      "Folder for the new session",
-      "Папка для новой сессии"
+      "Folder for the new agent",
+      "Папка для нового агента"
     ]
   ],
   [
     "TerminalPickFolderKeys",
     [
-      "↑ ↓ choose · Enter Claude Code · Ctrl+Enter command line · Esc close",
-      "↑ ↓ выбрать · Enter Claude Code · Ctrl+Enter командная строка · Esc закрыть"
+      "{key:pick} choose · {key:open} Claude Code · {key:openShell} command line · {key:back} close",
+      "{key:pick} выбрать · {key:open} Claude Code · {key:openShell} командная строка · {key:back} закрыть"
     ]
   ],
   [
@@ -2773,15 +2878,15 @@
   [
     "TerminalTitle",
     [
-      "Terminal",
-      "Терминал"
+      "Aiko",
+      "Aiko"
     ]
   ],
   [
     "TerminalCreateSession",
     [
-      "Create session",
-      "Создать сессию"
+      "Start the agent",
+      "Запустить агента"
     ]
   ],
   [
@@ -2794,8 +2899,8 @@
   [
     "TerminalResume",
     [
-      "Continue",
-      "Продолжить"
+      "continue",
+      "продолжить"
     ]
   ],
   [
@@ -2822,15 +2927,15 @@
   [
     "TerminalNoSessionsTitle",
     [
-      "Start your first session in {0}",
-      "Начни первую сессию в среде {0}"
+      "Start your first agent in {0}",
+      "Запусти первого агента в среде {0}"
     ]
   ],
   [
     "TerminalNoSessionsBody",
     [
-      "A session is one conversation with Claude Code in one folder.",
-      "Сессия — это один разговор с Claude Code в одной папке."
+      "Each row is one conversation with an agent in its own folder.",
+      "Каждая строка — разговор с агентом в его папке."
     ]
   ],
   [
@@ -2871,22 +2976,22 @@
   [
     "TerminalStartAgain",
     [
-      "Start again",
-      "Запустить ещё раз"
+      "start again",
+      "запустить ещё раз"
     ]
   ],
   [
     "TerminalOpenLog",
     [
-      "Open the log",
-      "Открыть журнал"
+      "open the log",
+      "открыть журнал"
     ]
   ],
   [
     "TerminalHowToInstall",
     [
-      "How to install",
-      "Как установить"
+      "how to install",
+      "как установить"
     ]
   ],
   [
@@ -2913,8 +3018,8 @@
   [
     "TerminalRemoveFromList",
     [
-      "Remove from the list",
-      "Убрать из списка"
+      "remove from the list",
+      "убрать из списка"
     ]
   ],
   [
@@ -2922,13 +3027,6 @@
     [
       "working",
       "работает"
-    ]
-  ],
-  [
-    "TerminalWaiting",
-    [
-      "waiting",
-      "ждёт"
     ]
   ],
   [
@@ -2990,8 +3088,8 @@
   [
     "ShellSeconds",
     [
-      "{0} s",
-      "{0} с"
+      "{0}s",
+      "{0}с"
     ]
   ],
   [
@@ -3032,8 +3130,8 @@
   [
     "ShellSuggestion",
     [
-      "{0}   **Tab** take",
-      "{0}   **Tab** взять"
+      "{0}   **{key:complete}** take",
+      "{0}   **{key:complete}** взять"
     ]
   ],
   [
@@ -3072,20 +3170,6 @@
     ]
   ],
   [
-    "TerminalTabWaitingOne",
-    [
-      "{0} waiting",
-      "{0} ждёт"
-    ]
-  ],
-  [
-    "TerminalTabWaitingMany",
-    [
-      "{0} waiting",
-      "{0} ждут"
-    ]
-  ],
-  [
     "TerminalYesterday",
     [
       "Yesterday, {0}",
@@ -3093,24 +3177,10 @@
     ]
   ],
   [
-    "TerminalCloseTitle",
-    [
-      "Session “{0}” is still running",
-      "Сессия «{0}» ещё работает"
-    ]
-  ],
-  [
-    "TerminalCloseBody",
-    [
-      "If you close it now, the program in it stops.",
-      "Если закрыть её сейчас, программа в ней остановится."
-    ]
-  ],
-  [
     "TerminalQuitTitle",
     [
-      "Some sessions are still running",
-      "Часть сессий ещё работает"
+      "Some agents are still working",
+      "Часть агентов ещё работает"
     ]
   ],
   [
@@ -3123,15 +3193,15 @@
   [
     "TerminalStopAndQuit",
     [
-      "Stop and quit",
-      "Остановить и выйти"
+      "stop and quit",
+      "остановить и выйти"
     ]
   ],
   [
     "TerminalDontQuit",
     [
-      "Don’t quit",
-      "Не выходить"
+      "don’t quit",
+      "не выходить"
     ]
   ],
   [
@@ -3144,15 +3214,15 @@
   [
     "TerminalStopAndRestart",
     [
-      "Stop and restart",
-      "Остановить и перезапустить"
+      "stop and restart",
+      "остановить и перезапустить"
     ]
   ],
   [
     "TerminalDontRestart",
     [
-      "Don’t restart",
-      "Не перезапускать"
+      "don’t restart",
+      "не перезапускать"
     ]
   ],
   [
@@ -3165,15 +3235,15 @@
   [
     "TerminalStopAndRemove",
     [
-      "Stop and remove",
-      "Остановить и удалить"
+      "stop and remove",
+      "остановить и удалить"
     ]
   ],
   [
     "TerminalDontRemove",
     [
-      "Don’t remove",
-      "Не удалять"
+      "don’t remove",
+      "не удалять"
     ]
   ],
   [
@@ -3193,15 +3263,15 @@
   [
     "TerminalStopAndStartOver",
     [
-      "Stop and start over",
-      "Остановить и начать заново"
+      "stop and start over",
+      "остановить и начать заново"
     ]
   ],
   [
     "TerminalDontStartOver",
     [
-      "Don’t start over",
-      "Не начинать заново"
+      "don’t start over",
+      "не начинать заново"
     ]
   ],
   [
@@ -3209,13 +3279,6 @@
     [
       "Stop and close",
       "Остановить и закрыть"
-    ]
-  ],
-  [
-    "TerminalKeepOpen",
-    [
-      "Keep open",
-      "Не закрывать"
     ]
   ],
   [
@@ -3240,52 +3303,24 @@
     ]
   ],
   [
-    "TerminalSessionList",
-    [
-      "Session list · Ctrl+Shift+B",
-      "Список сессий · Ctrl+Shift+B"
-    ]
-  ],
-  [
-    "TerminalFindConversation",
-    [
-      "Search sessions · Ctrl+Shift+K",
-      "Поиск сессий · Ctrl+Shift+K"
-    ]
-  ],
-  [
     "TerminalKeysClaude",
     [
-      "Ctrl+G editor · Ctrl+Shift+Space voice · Ctrl+Shift+K find a conversation",
-      "Ctrl+G редактор · Ctrl+Shift+Space голос · Ctrl+Shift+K найти разговор"
+      "{key:editor} editor · {key:dictate} voice · {key:search} search",
+      "{key:editor} редактор · {key:dictate} голос · {key:search} поиск"
     ]
   ],
   [
     "TerminalKeysShell",
     [
-      "# ask for a command · Ctrl+Shift+F find in the output · Ctrl+Shift+K find a conversation",
-      "# подсказка команды · Ctrl+Shift+F найти в выводе · Ctrl+Shift+K найти разговор"
-    ]
-  ],
-  [
-    "TerminalShowLimits",
-    [
-      "Show the limits of the environments",
-      "Показать лимиты сред"
-    ]
-  ],
-  [
-    "TerminalHideLimits",
-    [
-      "Hide the limits",
-      "Скрыть лимиты"
+      "{key:askCommand} ask for a command · {key:findInOutput} find in the output · {key:search} search",
+      "{key:askCommand} подсказка команды · {key:findInOutput} найти в выводе · {key:search} поиск"
     ]
   ],
   [
     "CardShortSession",
     [
-      "5 h",
-      "5 ч"
+      "5h",
+      "5ч"
     ]
   ],
   [
@@ -3319,15 +3354,15 @@
   [
     "VoiceButtonTip",
     [
-      "Voice input · Ctrl+Shift+Space",
-      "Голосовой ввод · Ctrl+Shift+Space"
+      "Voice input · {key:dictate}",
+      "Голосовой ввод · {key:dictate}"
     ]
   ],
   [
     "VoiceStopTip",
     [
-      "Finish recording · Ctrl+Shift+Space",
-      "Закончить запись · Ctrl+Shift+Space"
+      "Finish recording · {key:dictate}",
+      "Закончить запись · {key:dictate}"
     ]
   ],
   [
@@ -3361,8 +3396,8 @@
   [
     "VoiceCancelHint",
     [
-      "Esc to cancel",
-      "Esc — отменить"
+      "{key:back} to cancel",
+      "{key:back} — отменить"
     ]
   ],
   [
@@ -3402,8 +3437,8 @@
   [
     "ClaudeDidNotOpen",
     [
-      "Claude Code did not open. Press the button again; the log has the details.",
-      "Claude Code не открылся. Нажми кнопку ещё раз — подробности в журнале."
+      "Claude Code did not open. Try again; the log has the details.",
+      "Claude Code не открылся. Попробуй ещё раз — подробности в журнале."
     ]
   ],
   [
@@ -3423,8 +3458,8 @@
   [
     "VoiceNeedsModel",
     [
-      "Voice input needs a speech model, 465 MB.",
-      "Для голосового ввода нужна модель распознавания, 465 МБ."
+      "Voice input needs a speech model, 465MB.",
+      "Для голосового ввода нужна модель распознавания, 465МБ."
     ]
   ],
   [
@@ -3485,8 +3520,8 @@
   [
     "NotifySound",
     [
-      "A sound when the agent has a question",
-      "Звук, когда у агента вопрос"
+      "A sound when an agent needs you or stops",
+      "Звук, когда агент ждёт тебя или остановился"
     ]
   ],
   [
@@ -3500,14 +3535,14 @@
     "ZoomWhat",
     [
       "Text, icons and the terminal change size together. In the terminal window: C⁠t⁠r⁠l⁠+⁠= and C⁠t⁠r⁠l⁠+⁠-, and C⁠t⁠r⁠l⁠+⁠0 brings back 115%.",
-      "Текст, значки и терминал меняются вместе. В окне терминала — C⁠t⁠r⁠l⁠+⁠= и C⁠t⁠r⁠l⁠+⁠-, а C⁠t⁠r⁠l⁠+⁠0 возвращает 115 %."
+      "Текст, значки и терминал меняются вместе. В окне терминала — C⁠t⁠r⁠l⁠+⁠= и C⁠t⁠r⁠l⁠+⁠-, а C⁠t⁠r⁠l⁠+⁠0 возвращает 115%."
     ]
   ],
   [
     "ZoomStep",
     [
       "{0}%",
-      "{0} %"
+      "{0}%"
     ]
   ],
   [
@@ -3520,8 +3555,8 @@
   [
     "VoiceToggleWhat",
     [
-      "Ctrl+Shift+Space or the microphone button in the editor.",
-      "Ctrl+Shift+Space или кнопка микрофона в редакторе."
+      "{key:dictate} or the microphone button in the editor.",
+      "{key:dictate} или кнопка микрофона в редакторе."
     ]
   ],
   [
@@ -3562,29 +3597,29 @@
   [
     "VoiceModelWillDownload",
     [
-      "The speech model, {0} MB, downloads when you turn this on.",
-      "Модель распознавания, {0} МБ, скачается при включении."
+      "The speech model, {0}MB, downloads when you turn this on.",
+      "Модель распознавания, {0}МБ, скачается при включении."
     ]
   ],
   [
     "VoiceModelDownloaded",
     [
-      "{0} of {1} MB downloaded",
-      "Скачано {0} из {1} МБ"
+      "{0} of {1}MB downloaded",
+      "Скачано {0} из {1}МБ"
     ]
   ],
   [
     "VoiceModelReady",
     [
-      "Model downloaded, {0} MB.",
-      "Модель скачана, {0} МБ."
+      "Model downloaded, {0}MB.",
+      "Модель скачана, {0}МБ."
     ]
   ],
   [
     "VoiceModelStopped",
     [
-      "Download stopped at {0} of {1} MB.",
-      "Загрузка остановлена на {0} из {1} МБ."
+      "Download stopped at {0} of {1}MB.",
+      "Загрузка остановлена на {0} из {1}МБ."
     ]
   ],
   [
@@ -3749,8 +3784,8 @@
   [
     "OfficeDecksEmpty",
     [
-      "No decks yet. Make the first one with + above, or ask the agent in a session.",
-      "Колод пока нет. Заведи первую через «+» наверху или попроси агента в сессии."
+      "No decks yet. Make the first one with N, or ask the agent in a session.",
+      "Колод пока нет. Заведи первую клавишей N или попроси агента в сессии."
     ]
   ],
   [
@@ -3779,6 +3814,13 @@
     [
       "kind",
       "вид"
+    ]
+  ],
+  [
+    "OfficeNewDeckEnvironment",
+    [
+      "environment",
+      "среда"
     ]
   ],
   [
@@ -3824,6 +3866,167 @@
     ]
   ],
   [
+    "OfficeShipCardsOne",
+    [
+      "card",
+      "карточка"
+    ]
+  ],
+  [
+    "OfficeShipCardsFew",
+    [
+      "cards",
+      "карточки"
+    ]
+  ],
+  [
+    "OfficeShipCardsMany",
+    [
+      "cards",
+      "карточек"
+    ]
+  ],
+  [
+    "OfficeShipDaysOne",
+    [
+      "day · since {0}",
+      "день · с {0}"
+    ]
+  ],
+  [
+    "OfficeShipDaysFew",
+    [
+      "days · since {0}",
+      "дня · с {0}"
+    ]
+  ],
+  [
+    "OfficeShipDaysMany",
+    [
+      "days · since {0}",
+      "дней · с {0}"
+    ]
+  ],
+  [
+    "OfficeShipCriteria",
+    [
+      "criteria",
+      "критериев"
+    ]
+  ],
+  [
+    "OfficeShipCheer",
+    [
+      "We did it.",
+      "Мы молодцы."
+    ]
+  ],
+  [
+    "OfficeShipCanNow",
+    [
+      "What {0} can do now",
+      "Что теперь умеет {0}"
+    ]
+  ],
+  [
+    "OfficeChanged",
+    [
+      "What changed: {0}",
+      "Что изменилось: {0}"
+    ]
+  ],
+  [
+    "OfficeCriterionNow",
+    [
+      "now you can: {0}",
+      "можно теперь: {0}"
+    ]
+  ],
+  [
+    "OfficeFeedHead",
+    [
+      "Release feed",
+      "Лента релиза"
+    ]
+  ],
+  [
+    "OfficeNotesCopied",
+    [
+      "Draft notes copied",
+      "Черновик заметок скопирован"
+    ]
+  ],
+  [
+    "OfficeNotesEmpty",
+    [
+      "Nothing to copy yet: no card of this release says what changed.",
+      "Копировать пока нечего: ни одна карточка релиза не сказала, что изменилось."
+    ]
+  ],
+  [
+    "OfficeShipStripCaption",
+    [
+      "Ship",
+      "Выпустить"
+    ]
+  ],
+  [
+    "OfficeShipStrip",
+    [
+      "Hold on: {0} ships.",
+      "Держи: {0} выходит."
+    ]
+  ],
+  [
+    "OfficeReachStripCaption",
+    [
+      "Reach",
+      "Достигнута"
+    ]
+  ],
+  [
+    "OfficeReachStrip",
+    [
+      "Hold on: the goal {0} is reached.",
+      "Держи: цель {0} достигнута."
+    ]
+  ],
+  [
+    "OfficeNewDeckFolder",
+    [
+      "folder",
+      "папка"
+    ]
+  ],
+  [
+    "OfficeNewDeckFolderNone",
+    [
+      "Sessions of the deck start in the Office folder.",
+      "Сессии колоды стартуют в папке Офиса."
+    ]
+  ],
+  [
+    "OfficeNewDeckFolderHint",
+    [
+      "Sessions of the deck start here.",
+      "Здесь стартуют сессии колоды."
+    ]
+  ],
+  [
+    "OfficeNewDeckFolderPick",
+    [
+      "choose",
+      "выбрать"
+    ]
+  ],
+  [
+    "OfficeNewDeckFolderClear",
+    [
+      "remove",
+      "убрать"
+    ]
+  ],
+  [
     "Create",
     [
       "Create",
@@ -3866,6 +4069,13 @@
     ]
   ],
   [
+    "OfficeCriterionHeld",
+    [
+      "An open blocker holds this criterion. Close the blocker first.",
+      "Критерий держит открытый блокер. Сначала закрой блокер."
+    ]
+  ],
+  [
     "OfficeShipRefused",
     [
       "Ship when every criterion is ticked. {0} left: tick them or delete them.",
@@ -3896,15 +4106,15 @@
   [
     "OfficeReleaseFocusTip",
     [
-      "Whole release in focus for today",
-      "Весь релиз в фокус на сегодня"
+      "Whole release for today",
+      "Весь релиз на сегодня"
     ]
   ],
   [
     "OfficeGoalFocusTip",
     [
-      "Whole goal in focus for today",
-      "Всю цель в фокус на сегодня"
+      "Whole goal for today",
+      "Всю цель на сегодня"
     ]
   ],
   [
@@ -3924,8 +4134,8 @@
   [
     "OfficeReleaseSessionPrompt",
     [
-      "Let's work on “{0}” of the deck {1}: take its next card.",
-      "Работаем над «{0}» колоды {1}: возьми следующую карточку."
+      "Let's work on “{0}” of the deck {1}. First look at where we stopped: the cards in work, their checklists and last comments, the open criteria. Then offer two or three ways to go on and wait for my choice.",
+      "Работаем над «{0}» колоды {1}. Сначала посмотри, на чём мы остановились: карточки в работе, их чек-листы и последние комментарии, открытые критерии. Потом предложи два-три способа продолжить и дождись, что я выберу."
     ]
   ],
   [
@@ -4132,13 +4342,6 @@
     ]
   ],
   [
-    "OfficeTerminalProgress",
-    [
-      "{0} of {1} done",
-      "{0} из {1} готово"
-    ]
-  ],
-  [
     "OfficeUnlinkTip",
     [
       "Unlink from the session",
@@ -4150,20 +4353,6 @@
     [
       "Open the card",
       "Открыть карточку"
-    ]
-  ],
-  [
-    "OfficeCloseTip",
-    [
-      "Close the Office · Esc",
-      "Закрыть Офис · Esc"
-    ]
-  ],
-  [
-    "OfficeFocus",
-    [
-      "Focus",
-      "Фокус"
     ]
   ],
   [
@@ -4188,10 +4377,10 @@
     ]
   ],
   [
-    "OfficeLaterThisWeek",
+    "OfficeWeek",
     [
-      "Later this week",
-      "Позже на неделе"
+      "This week",
+      "На неделе"
     ]
   ],
   [
@@ -4244,41 +4433,6 @@
     ]
   ],
   [
-    "OfficeMust",
-    [
-      "must",
-      "обязательно"
-    ]
-  ],
-  [
-    "OfficeMustOn",
-    [
-      "Mark as must",
-      "Отметить «обязательно»"
-    ]
-  ],
-  [
-    "OfficeMustOff",
-    [
-      "Take off must",
-      "Снять «обязательно»"
-    ]
-  ],
-  [
-    "OfficeFocusEmpty",
-    [
-      "Empty.",
-      "Пусто."
-    ]
-  ],
-  [
-    "OfficeCloseDayTip",
-    [
-      "Close the day: what is not done moves to tomorrow",
-      "Закрыть день: несделанное уйдёт на завтра"
-    ]
-  ],
-  [
     "OfficeNoRelease",
     [
       "No release",
@@ -4323,8 +4477,57 @@
   [
     "OfficeLater",
     [
+      "Later",
+      "Позже"
+    ]
+  ],
+  [
+    "OfficeDone",
+    [
+      "Done",
+      "Готово"
+    ]
+  ],
+  [
+    "OfficeWhenToday",
+    [
+      "today",
+      "сегодня"
+    ]
+  ],
+  [
+    "OfficeWhenTomorrow",
+    [
+      "tomorrow",
+      "завтра"
+    ]
+  ],
+  [
+    "OfficeWhenWeek",
+    [
+      "this week",
+      "на неделе"
+    ]
+  ],
+  [
+    "OfficeWhenLater",
+    [
       "later",
       "позже"
+    ]
+  ],
+  [
+    "OfficeWhenDone",
+    [
+      "done",
+      "готово"
+    ]
+  ],
+  [
+    "OfficeWhenDoneToday",
+    [
+      "done today",
+      "готово сегодня"
     ]
   ],
   [
@@ -4496,6 +4699,20 @@
     ]
   ],
   [
+    "OfficeSettingsSwitch",
+    [
+      "Office in this environment",
+      "Офис в этой среде"
+    ]
+  ],
+  [
+    "OfficeSettingsSwitchHint",
+    [
+      "Turn it off and the Office of this environment leaves the window and the sessions. The decks stay in the folder {0}: turn it on and everything comes back.",
+      "Выключишь — Офис этой среды уйдёт из окна и из сессий. Колоды останутся в папке {0}: включишь — всё вернётся."
+    ]
+  ],
+  [
     "OfficeSettingsNorm",
     [
       "Daily norm",
@@ -4594,27 +4811,6 @@
     ]
   ],
   [
-    "OfficeColumnBacklog",
-    [
-      "Backlog",
-      "Бэклог"
-    ]
-  ],
-  [
-    "OfficeColumnTodo",
-    [
-      "To do",
-      "Сделать"
-    ]
-  ],
-  [
-    "OfficeColumnDone",
-    [
-      "Done",
-      "Готово"
-    ]
-  ],
-  [
     "OfficeNoGoal",
     [
       "No goal",
@@ -4640,13 +4836,6 @@
     [
       "waits for a blocker",
       "ждёт блокер"
-    ]
-  ],
-  [
-    "OfficeInSession",
-    [
-      "now in the session «{0}»",
-      "сейчас в сессии «{0}»"
     ]
   ],
   [
@@ -4685,13 +4874,6 @@
     ]
   ],
   [
-    "OfficeDoneNoFocus",
-    [
-      "The card is done, so it cannot go into focus.",
-      "Карточка уже готова, в фокус её не взять."
-    ]
-  ],
-  [
     "OfficeUnread",
     [
       "Aiko could not read the Office files just now. Close what holds them and open the Office again.",
@@ -4713,80 +4895,24 @@
     ]
   ],
   [
-    "OfficeStatusBacklog",
-    [
-      "backlog",
-      "бэклог"
-    ]
-  ],
-  [
-    "OfficeStatusTodo",
-    [
-      "to do",
-      "сделать"
-    ]
-  ],
-  [
-    "OfficeStatusDone",
-    [
-      "done",
-      "готово"
-    ]
-  ],
-  [
-    "OfficeFocusNone",
-    [
-      "not set",
-      "не задан"
-    ]
-  ],
-  [
-    "OfficeFocusToday",
-    [
-      "today",
-      "сегодня"
-    ]
-  ],
-  [
-    "OfficeFocusTomorrow",
-    [
-      "tomorrow",
-      "завтра"
-    ]
-  ],
-  [
-    "OfficeFocusWeek",
-    [
-      "later this week",
-      "позже на неделе"
-    ]
-  ],
-  [
     "OfficeMenuToday",
     [
-      "Focus: Today",
-      "Фокус: «Сегодня»"
+      "For today",
+      "На сегодня"
     ]
   ],
   [
     "OfficeMenuTomorrow",
     [
-      "Focus: Tomorrow",
-      "Фокус: «Завтра»"
-    ]
-  ],
-  [
-    "OfficeMenuWeek",
-    [
-      "Focus: Later this week",
-      "Фокус: «Позже на неделе»"
+      "For tomorrow",
+      "На завтра"
     ]
   ],
   [
     "OfficeMenuUnfocus",
     [
-      "Out of focus",
-      "Убрать из фокуса"
+      "No date",
+      "Без срока"
     ]
   ],
   [
@@ -4820,8 +4946,15 @@
   [
     "OfficeChipFocus",
     [
-      "focus",
-      "фокус"
+      "when",
+      "срок"
+    ]
+  ],
+  [
+    "OfficeChipNoDate",
+    [
+      "none",
+      "нет"
     ]
   ],
   [
@@ -4960,15 +5093,15 @@
   [
     "OfficeCardUndoneTip",
     [
-      "Back to To do",
-      "Вернуть в «Сделать»"
+      "Back to Today",
+      "Вернуть в «Сегодня»"
     ]
   ],
   [
     "OfficeCardFocusTip",
     [
-      "Focus for today",
-      "В фокус на сегодня"
+      "For today",
+      "На сегодня"
     ]
   ],
   [
@@ -4990,13 +5123,6 @@
     [
       "Delete",
       "Удалить"
-    ]
-  ],
-  [
-    "OfficeCardCloseTip",
-    [
-      "Close · Esc",
-      "Закрыть · Esc"
     ]
   ],
   [
@@ -5042,17 +5168,2194 @@
     ]
   ],
   [
-    "OfficePlanDayTip",
+    "OfficePlan",
     [
-      "Plan the day with the agent",
-      "Собрать день с агентом"
+      "Plan",
+      "План"
     ]
   ],
   [
-    "OfficePlanDayPrompt",
+    "OfficeDashboard",
     [
-      "Plan my day",
-      "Собери день"
+      "Dashboard",
+      "Дашборд"
+    ]
+  ],
+  [
+    "OfficeSearchTip",
+    [
+      "Search · {key:search}",
+      "Поиск · {key:search}"
+    ]
+  ],
+  [
+    "KeysSearch",
+    [
+      "search",
+      "поиск"
+    ]
+  ],
+  [
+    "KeysCancel",
+    [
+      "cancel",
+      "отмена"
+    ]
+  ],
+  [
+    "KeysDelete",
+    [
+      "delete",
+      "удалить"
+    ]
+  ],
+  [
+    "KeysDeleteForever",
+    [
+      "delete forever",
+      "удалить навсегда"
+    ]
+  ],
+  [
+    "KeysClose",
+    [
+      "close",
+      "закрыть"
+    ]
+  ],
+  [
+    "KeysHold",
+    [
+      "{0} {1}s",
+      "{0} {1}с"
+    ]
+  ],
+  [
+    "KeysMore",
+    [
+      "{0} · {1} more",
+      "{0} · ещё {1}"
+    ]
+  ],
+  [
+    "HoldStripCaption",
+    [
+      "Delete forever",
+      "Удалить навсегда"
+    ]
+  ],
+  [
+    "SignYourTurn",
+    [
+      "free",
+      "свободен"
+    ]
+  ],
+  [
+    "SignAsksYou",
+    [
+      "asks you",
+      "спрашивает тебя"
+    ]
+  ],
+  [
+    "SignBlocked",
+    [
+      "blocked",
+      "заблокирована"
+    ]
+  ],
+  [
+    "SignOpen",
+    [
+      "open",
+      "открыто"
+    ]
+  ],
+  [
+    "SignDone",
+    [
+      "done",
+      "сделано"
+    ]
+  ],
+  [
+    "PlanTakenForWeek",
+    [
+      "Taken for the week",
+      "Взято на неделю"
+    ]
+  ],
+  [
+    "PlanBothEnvironments",
+    [
+      "both environments",
+      "обе среды"
+    ]
+  ],
+  [
+    "PlanReleasesAndGoals",
+    [
+      "Releases and goals",
+      "Релизы и цели"
+    ]
+  ],
+  [
+    "PlanMonthAndOn",
+    [
+      "{0} and later",
+      "{0} и дальше"
+    ]
+  ],
+  [
+    "PlanScaleDay",
+    [
+      "day",
+      "день"
+    ]
+  ],
+  [
+    "PlanScaleMonth",
+    [
+      "month",
+      "месяц"
+    ]
+  ],
+  [
+    "PlanMonthNow",
+    [
+      "{0} · now",
+      "{0} · идёт"
+    ]
+  ],
+  [
+    "PlanMonthThis",
+    [
+      "This month · {0}",
+      "Этот месяц · {0}"
+    ]
+  ],
+  [
+    "PlanMonthNext",
+    [
+      "Next · {0}",
+      "Следующий · {0}"
+    ]
+  ],
+  [
+    "PlanCountOf",
+    [
+      "{0} of {1}",
+      "{0} из {1}"
+    ]
+  ],
+  [
+    "DeckEmptyToday",
+    [
+      "Nothing for today in this deck. Drag a card here, or pick one and press {key:step}.",
+      "На сегодня из колоды ничего. Перетащи сюда карточку или выбери её и нажми {key:step}."
+    ]
+  ],
+  [
+    "OfficeEmptyTomorrow",
+    [
+      "Nothing for tomorrow. Drag a card here.",
+      "На завтра ничего. Перетащи сюда карточку."
+    ]
+  ],
+  [
+    "DeckEmptyWeek",
+    [
+      "Nothing for this week. Drag a card here from Later.",
+      "На неделю ничего. Перетащи сюда карточку из «Позже»."
+    ]
+  ],
+  [
+    "DeckEmptyLater",
+    [
+      "The queue is empty. {key:new} makes a new card.",
+      "Очередь пуста. {key:new} — новая карточка."
+    ]
+  ],
+  [
+    "DeckEmptyDeck",
+    [
+      "No cards in this deck yet. {key:new} makes one, or ask the agent in a session to lay out the work.",
+      "В колоде пока нет карточек. {key:new} — новая карточка, или попроси агента в сессии разложить работу."
+    ]
+  ],
+  [
+    "DeckEmptyDone",
+    [
+      "No closed cards yet. A card comes here with {key:done} once its checklist is closed.",
+      "Закрытых карточек пока нет. Карточка приходит сюда по {key:done}, когда чек-лист закрыт."
+    ]
+  ],
+  [
+    "PlanEmptyToday",
+    [
+      "Nothing for today. Drag a card from Tomorrow or This week, or open a deck: its queue is in Later.",
+      "На сегодня ничего. Перетащи карточку из «Завтра» или «На неделе» или открой колоду: там очередь «Позже»."
+    ]
+  ],
+  [
+    "PlanNoDecks",
+    [
+      "Cards come from decks. Make your first deck in the column on the left.",
+      "Карточки берутся из колод. Заведи первую колоду в колонке слева."
+    ]
+  ],
+  [
+    "PlanNoCards",
+    [
+      "No cards yet. Click a deck on the left and press {key:new} to make the first one.",
+      "Карточек пока нет. Щёлкни по колоде слева и нажми {key:new}, чтобы завести первую."
+    ]
+  ],
+  [
+    "DeckColumnEmpty",
+    [
+      "No decks yet. A deck is a project or an area of life with its own folder.",
+      "Колод пока нет. Колода — проект или область жизни со своей папкой."
+    ]
+  ],
+  [
+    "DashEmptyWeekBoard",
+    [
+      "Here you'll see what you and your agents closed this week: a division per card, in the colour of its deck. Close your first card and it lands in today's column.",
+      "Здесь будет то, что вы с агентами закрыли за неделю: деление на карточку, цветом её колоды. Закрой первую карточку — она встанет в сегодняшний столбец."
+    ]
+  ],
+  [
+    "DashEmptyQuarterBoard",
+    [
+      "Here you'll see the releases you ship, month by month, in the colour of their deck. Ship your first release and it lands in this month's column.",
+      "Здесь будут выпущенные релизы по месяцам, цветом их колоды. Выпусти первый релиз — он встанет в столбец этого месяца."
+    ]
+  ],
+  [
+    "PlanEmptyWeek",
+    [
+      "Nothing for this week. Drag a card here, or take one from Later in its deck.",
+      "На неделю ничего. Перетащи сюда карточку или возьми её из «Позже» в колоде."
+    ]
+  ],
+  [
+    "PlanWeekCarried",
+    [
+      "The week starts clean. What was not done last week went first into Later of its deck: {0}.",
+      "Неделя началась с чистого листа. Незакрытое с прошлой недели — первым в «Позже» своих колод: {0}."
+    ]
+  ],
+  [
+    "PlanEmptyThisMonth",
+    [
+      "No releases this month. Drag one here from Next or Later.",
+      "На этот месяц релизов нет. Перетащи сюда релиз из «Следующий» или «Позже»."
+    ]
+  ],
+  [
+    "PlanEmptyNextMonth",
+    [
+      "Nothing for next month. Drag a release here.",
+      "На следующий месяц ничего. Перетащи сюда релиз."
+    ]
+  ],
+  [
+    "PlanEmptyLaterMonths",
+    [
+      "No plans further out. {key:newRelease} makes a new release.",
+      "Дальше планов нет. {key:newRelease} — новый релиз."
+    ]
+  ],
+  [
+    "PlanGoalMeta",
+    [
+      "goal · {0}",
+      "цель · {0}"
+    ]
+  ],
+  [
+    "PlanOther",
+    [
+      "Other",
+      "Другое"
+    ]
+  ],
+  [
+    "PlanCriteria",
+    [
+      "Criteria",
+      "Критерии"
+    ]
+  ],
+  [
+    "PlanCards",
+    [
+      "Cards",
+      "Карточки"
+    ]
+  ],
+  [
+    "PlanDeckWeek",
+    [
+      "{0} · week",
+      "{0} · неделя"
+    ]
+  ],
+  [
+    "PlanDeckMonths",
+    [
+      "{0} · by month",
+      "{0} · по месяцам"
+    ]
+  ],
+  [
+    "PlanKeyScale",
+    [
+      "scale",
+      "масштаб"
+    ]
+  ],
+  [
+    "PlanKeyOpen",
+    [
+      "open",
+      "открыть"
+    ]
+  ],
+  [
+    "PlanKeyClear",
+    [
+      "clear",
+      "снять выбор"
+    ]
+  ],
+  [
+    "SettingsKeysClose",
+    [
+      "close settings",
+      "закрыть настройки"
+    ]
+  ],
+  [
+    "SettingsKeyCheckUpdates",
+    [
+      "check for updates",
+      "проверить обновления"
+    ]
+  ],
+  [
+    "SettingsKeyInstall",
+    [
+      "install {0}",
+      "установить {0}"
+    ]
+  ],
+  [
+    "SettingsKeyRestartAiko",
+    [
+      "restart Aiko",
+      "перезапустить Aiko"
+    ]
+  ],
+  [
+    "SettingsKeyDownloadPage",
+    [
+      "open download page",
+      "открыть страницу загрузки"
+    ]
+  ],
+  [
+    "SettingsKeyCheckAccess",
+    [
+      "check access",
+      "проверить доступ"
+    ]
+  ],
+  [
+    "SettingsKeySetUpAccess",
+    [
+      "set it up",
+      "настроить"
+    ]
+  ],
+  [
+    "SettingsKeyCopy",
+    [
+      "copy",
+      "скопировать"
+    ]
+  ],
+  [
+    "SettingsKeyStartOver",
+    [
+      "start over",
+      "начать заново"
+    ]
+  ],
+  [
+    "SettingsKeyRemoveAiko",
+    [
+      "remove Aiko",
+      "удалить Aiko"
+    ]
+  ],
+  [
+    "SettingsKeyQuit",
+    [
+      "quit Aiko",
+      "выйти из Aiko"
+    ]
+  ],
+  [
+    "SettingsKeySignIn",
+    [
+      "sign in",
+      "войти"
+    ]
+  ],
+  [
+    "SettingsKeySignInAgain",
+    [
+      "sign in again",
+      "войти заново"
+    ]
+  ],
+  [
+    "SettingsKeyAddFolder",
+    [
+      "add",
+      "добавить"
+    ]
+  ],
+  [
+    "SettingsKeyUnbind",
+    [
+      "unbind",
+      "убрать"
+    ]
+  ],
+  [
+    "SettingsKeyRemoveBinding",
+    [
+      "remove binding",
+      "убрать привязку"
+    ]
+  ],
+  [
+    "SettingsKeySetUpCommands",
+    [
+      "set up environments",
+      "настроить среды"
+    ]
+  ],
+  [
+    "SettingsKeyRename",
+    [
+      "rename to {0}",
+      "переименовать в {0}"
+    ]
+  ],
+  [
+    "SettingsKeyRestore",
+    [
+      "restore from copy",
+      "восстановить из копии"
+    ]
+  ],
+  [
+    "SettingsKeyRemoveEnvironment",
+    [
+      "remove environment",
+      "удалить среду"
+    ]
+  ],
+  [
+    "SettingsKeyDownloadModel",
+    [
+      "download",
+      "скачать"
+    ]
+  ],
+  [
+    "SettingsKeyStopModel",
+    [
+      "stop",
+      "остановить"
+    ]
+  ],
+  [
+    "SettingsKeyRemoveModel",
+    [
+      "remove model",
+      "удалить модель"
+    ]
+  ],
+  [
+    "SettingsKeySaveKey",
+    [
+      "save key",
+      "сохранить ключ"
+    ]
+  ],
+  [
+    "SettingsKeyRemoveKey",
+    [
+      "remove key",
+      "удалить ключ"
+    ]
+  ],
+  [
+    "SettingsKeyAddFact",
+    [
+      "add a fact",
+      "добавить факт"
+    ]
+  ],
+  [
+    "SettingsKeyOpenFile",
+    [
+      "open file",
+      "открыть файл"
+    ]
+  ],
+  [
+    "SettingsKeyErase",
+    [
+      "erase",
+      "стереть"
+    ]
+  ],
+  [
+    "SettingsKeyEraseMemory",
+    [
+      "erase memory",
+      "стереть память"
+    ]
+  ],
+  [
+    "SettingsKeyResetId",
+    [
+      "reset ID",
+      "сбросить ID"
+    ]
+  ],
+  [
+    "SettingsKeyOpenPrivacy",
+    [
+      "open PRIVACY.md",
+      "открыть PRIVACY.md"
+    ]
+  ],
+  [
+    "SettingsUnbindAsk",
+    [
+      "{0} no longer opens in {1}: Claude Code there starts in the environment that takes every other folder.",
+      "Папка {0} больше не будет открываться в {1}: в ней запустится среда, куда идут все остальные папки."
+    ]
+  ],
+  [
+    "SettingsModelAsk",
+    [
+      "The model leaves this computer, {0}MB. To dictate on the computer, it has to download again.",
+      "Модель уйдёт с этого компьютера, {0}МБ. Чтобы диктовать на компьютере, её придётся скачать снова."
+    ]
+  ],
+  [
+    "SettingsKeyAsk",
+    [
+      "The key leaves the Windows Credential Manager. To recognise through OpenAI, you will enter it again.",
+      "Ключ уйдёт из Диспетчера учётных данных Windows. Чтобы распознавать через OpenAI, его нужно будет ввести снова."
+    ]
+  ],
+  [
+    "SectionCharacter",
+    [
+      "character · temperament",
+      "характер · темперамент"
+    ]
+  ],
+  [
+    "SectionRemembers",
+    [
+      "what she remembers about you · {0} of {1}",
+      "что она о тебе помнит · {0} из {1}"
+    ]
+  ],
+  [
+    "SectionCanDo",
+    [
+      "what she can do · skills · {0}",
+      "что она умеет · навыки · {0}"
+    ]
+  ],
+  [
+    "VoiceLabel",
+    [
+      "voice",
+      "голос"
+    ]
+  ],
+  [
+    "KeysSession",
+    [
+      "to session",
+      "в сессию"
+    ]
+  ],
+  [
+    "KeysToSession",
+    [
+      "to session · running",
+      "в сессию · идёт"
+    ]
+  ],
+  [
+    "KeysItem",
+    [
+      "item",
+      "пункт"
+    ]
+  ],
+  [
+    "KeysCard",
+    [
+      "card",
+      "карточка"
+    ]
+  ],
+  [
+    "KeysEdit",
+    [
+      "edit",
+      "изменить"
+    ]
+  ],
+  [
+    "KeysDone",
+    [
+      "done",
+      "готово"
+    ]
+  ],
+  [
+    "KeysUndone",
+    [
+      "not done",
+      "не готово"
+    ]
+  ],
+  [
+    "KeysCriterion",
+    [
+      "criterion",
+      "критерий"
+    ]
+  ],
+  [
+    "KeysRelease",
+    [
+      "release",
+      "релиз"
+    ]
+  ],
+  [
+    "KeysGoal",
+    [
+      "goal",
+      "цель"
+    ]
+  ],
+  [
+    "KeysShip",
+    [
+      "ship",
+      "выпустить"
+    ]
+  ],
+  [
+    "KeysReach",
+    [
+      "reached",
+      "достигнута"
+    ]
+  ],
+  [
+    "KeysDeck",
+    [
+      "deck",
+      "колода"
+    ]
+  ],
+  [
+    "KeysNotes",
+    [
+      "draft notes",
+      "черновик заметок"
+    ]
+  ],
+  [
+    "OfficeWindowCard",
+    [
+      "card",
+      "карточка"
+    ]
+  ],
+  [
+    "OfficePropDeck",
+    [
+      "Deck",
+      "Колода"
+    ]
+  ],
+  [
+    "OfficePropRelease",
+    [
+      "Release",
+      "Релиз"
+    ]
+  ],
+  [
+    "OfficePropWave",
+    [
+      "Wave",
+      "Волна"
+    ]
+  ],
+  [
+    "OfficePropWaves",
+    [
+      "Waves",
+      "Волны"
+    ]
+  ],
+  [
+    "OfficeWavesLive",
+    [
+      "{0} of {1} live",
+      "{0} из {1} на проде"
+    ]
+  ],
+  [
+    "OfficeWaveLive",
+    [
+      "live",
+      "на проде"
+    ]
+  ],
+  [
+    "OfficeNoWave",
+    [
+      "No wave",
+      "Без волны"
+    ]
+  ],
+  [
+    "OfficePropGoal",
+    [
+      "Goal",
+      "Цель"
+    ]
+  ],
+  [
+    "OfficePropWhen",
+    [
+      "When",
+      "Когда"
+    ]
+  ],
+  [
+    "OfficePropSession",
+    [
+      "Session",
+      "Сессия"
+    ]
+  ],
+  [
+    "OfficePropMonth",
+    [
+      "Month",
+      "Месяц"
+    ]
+  ],
+  [
+    "OfficePropCards",
+    [
+      "Cards",
+      "Карточки"
+    ]
+  ],
+  [
+    "OfficePropRepeat",
+    [
+      "Repeat",
+      "Повтор"
+    ]
+  ],
+  [
+    "OfficeNoSession",
+    [
+      "none",
+      "нет"
+    ]
+  ],
+  [
+    "OfficeChecklistHead",
+    [
+      "Checklist",
+      "Чек-лист"
+    ]
+  ],
+  [
+    "OfficeCriteriaHead",
+    [
+      "Criteria",
+      "Критерии"
+    ]
+  ],
+  [
+    "OfficeTickedOf",
+    [
+      "{0} of {1} ticked",
+      "отмечено {0} из {1}"
+    ]
+  ],
+  [
+    "OfficeCommentsHead",
+    [
+      "Comments",
+      "Комментарии"
+    ]
+  ],
+  [
+    "OfficeNoComments",
+    [
+      "No comments yet. C to write the first.",
+      "Комментариев нет. C — написать первый."
+    ]
+  ],
+  [
+    "OfficeDoneAt",
+    [
+      "Done at {0}",
+      "Готово в {0}"
+    ]
+  ],
+  [
+    "OfficeDoneOn",
+    [
+      "Done on {0}",
+      "Готово {0}"
+    ]
+  ],
+  [
+    "OfficeShippedOn",
+    [
+      "Shipped on {0}",
+      "Выпущен {0}"
+    ]
+  ],
+  [
+    "OfficeReachedOn",
+    [
+      "Reached on {0}",
+      "Достигнута {0}"
+    ]
+  ],
+  [
+    "OfficeQuoted",
+    [
+      "“{0}”",
+      "«{0}»"
+    ]
+  ],
+  [
+    "OfficeCardDeleteStrip",
+    [
+      "Card {0} can't be brought back.",
+      "Карточку {0} вернуть будет нельзя."
+    ]
+  ],
+  [
+    "OfficeReleaseDeleteStrip",
+    [
+      "Release {0} and its {1} can't be brought back.",
+      "Релиз {0} и его {1} вернуть будет нельзя."
+    ]
+  ],
+  [
+    "OfficeReleaseDeleteStripBare",
+    [
+      "Release {0} can't be brought back.",
+      "Релиз {0} вернуть будет нельзя."
+    ]
+  ],
+  [
+    "OfficeGoalDeleteStrip",
+    [
+      "Goal {0} and its {1} can't be brought back.",
+      "Цель {0} и её {1} вернуть будет нельзя."
+    ]
+  ],
+  [
+    "OfficeGoalDeleteStripBare",
+    [
+      "Goal {0} can't be brought back.",
+      "Цель {0} вернуть будет нельзя."
+    ]
+  ],
+  [
+    "OfficeCriteriaOne",
+    [
+      "{0} criterion",
+      "{0} критерий"
+    ]
+  ],
+  [
+    "OfficeCriteriaFew",
+    [
+      "{0} criteria",
+      "{0} критерия"
+    ]
+  ],
+  [
+    "OfficeCriteriaMany",
+    [
+      "{0} criteria",
+      "{0} критериев"
+    ]
+  ],
+  [
+    "OfficeStayOne",
+    [
+      "{0} card stays in the deck without {1}.",
+      "{0} карточка останется в колоде без {1}."
+    ]
+  ],
+  [
+    "OfficeStayFew",
+    [
+      "{0} cards stay in the deck without {1}.",
+      "{0} карточки останутся в колоде без {1}."
+    ]
+  ],
+  [
+    "OfficeStayMany",
+    [
+      "{0} cards stay in the deck without {1}.",
+      "{0} карточек останутся в колоде без {1}."
+    ]
+  ],
+  [
+    "OfficeWithoutRelease",
+    [
+      "a release",
+      "релиза"
+    ]
+  ],
+  [
+    "OfficeWithoutGoal",
+    [
+      "a goal",
+      "цели"
+    ]
+  ],
+  [
+    "KeysArchive",
+    [
+      "archive",
+      "в архив"
+    ]
+  ],
+  [
+    "OfficePropType",
+    [
+      "Type",
+      "Тип"
+    ]
+  ],
+  [
+    "OfficeAllToday",
+    [
+      "all for today",
+      "все на сегодня"
+    ]
+  ],
+  [
+    "KeysFold",
+    [
+      "collapse",
+      "свернуть"
+    ]
+  ],
+  [
+    "KeysUnfold",
+    [
+      "expand",
+      "развернуть"
+    ]
+  ],
+  [
+    "KeysNew",
+    [
+      "new",
+      "новая"
+    ]
+  ],
+  [
+    "KeysNewDeck",
+    [
+      "new deck",
+      "новая колода"
+    ]
+  ],
+  [
+    "KeysNext",
+    [
+      "next",
+      "дальше"
+    ]
+  ],
+  [
+    "KeysLanguage",
+    [
+      "language",
+      "язык"
+    ]
+  ],
+  [
+    "InstallPage",
+    [
+      "install page",
+      "страница установки"
+    ]
+  ],
+  [
+    "ChecklistOpenOffice",
+    [
+      "open the Office",
+      "открыть Офис"
+    ]
+  ],
+  [
+    "ChecklistStart",
+    [
+      "start working",
+      "начать работу"
+    ]
+  ],
+  [
+    "ChecklistStepNeeded",
+    [
+      "step {0} of {1} · needed to go on",
+      "шаг {0} из {1} · без него дальше нельзя"
+    ]
+  ],
+  [
+    "ChecklistStepOptional",
+    [
+      "step {0} of {1} · can be skipped",
+      "шаг {0} из {1} · можно пропустить"
+    ]
+  ],
+  [
+    "ChecklistFirst",
+    [
+      "First, Aiko",
+      "Сначала Aiko"
+    ]
+  ],
+  [
+    "ChecklistAllSet",
+    [
+      "All set",
+      "Всё готово"
+    ]
+  ],
+  [
+    "ChecklistWindowLanguage",
+    [
+      "window language",
+      "язык окна"
+    ]
+  ],
+  [
+    "KeysChecklistStep",
+    [
+      "step",
+      "шаг"
+    ]
+  ],
+  [
+    "KeysStep",
+    [
+      "move",
+      "сдвинуть"
+    ]
+  ],
+  [
+    "KeysSave",
+    [
+      "save",
+      "сохранить"
+    ]
+  ],
+  [
+    "KeysCreate",
+    [
+      "create",
+      "создать"
+    ]
+  ],
+  [
+    "KeysKeep",
+    [
+      "keep",
+      "оставить"
+    ]
+  ],
+  [
+    "KeysDictate",
+    [
+      "dictate",
+      "надиктовать"
+    ]
+  ],
+  [
+    "KeysEditor",
+    [
+      "editor",
+      "редактор"
+    ]
+  ],
+  [
+    "KeysAskCommand",
+    [
+      "ask for a command",
+      "подсказка команды"
+    ]
+  ],
+  [
+    "KeysFindInOutput",
+    [
+      "find in the output",
+      "найти в выводе"
+    ]
+  ],
+  [
+    "SpanHours",
+    [
+      "{0}h",
+      "{0}ч"
+    ]
+  ],
+  [
+    "SpanDays",
+    [
+      "{0}d",
+      "{0}д"
+    ]
+  ],
+  [
+    "LimitUntil",
+    [
+      "until {0}",
+      "до {0}"
+    ]
+  ],
+  [
+    "DayMonShort",
+    [
+      "Mon",
+      "пн"
+    ]
+  ],
+  [
+    "DayTueShort",
+    [
+      "Tue",
+      "вт"
+    ]
+  ],
+  [
+    "DayWedShort",
+    [
+      "Wed",
+      "ср"
+    ]
+  ],
+  [
+    "DayThuShort",
+    [
+      "Thu",
+      "чт"
+    ]
+  ],
+  [
+    "DayFriShort",
+    [
+      "Fri",
+      "пт"
+    ]
+  ],
+  [
+    "DaySatShort",
+    [
+      "Sat",
+      "сб"
+    ]
+  ],
+  [
+    "DaySunShort",
+    [
+      "Sun",
+      "вс"
+    ]
+  ],
+  [
+    "TerminalCloseAsk",
+    [
+      "close?",
+      "закрыть?"
+    ]
+  ],
+  [
+    "TerminalStopAndCloseAsk",
+    [
+      "stop and close?",
+      "остановить и закрыть?"
+    ]
+  ],
+  [
+    "TerminalEmptyTitle",
+    [
+      "No agents running in {0}",
+      "В {0} агенты не запущены"
+    ]
+  ],
+  [
+    "TerminalEmptyBody",
+    [
+      "New agent: {key:toSession}, or point at a folder and press \"+\". Closed ones are in the search, {key:search}.",
+      "Новый агент — {key:toSession}, или наведи на папку и нажми «+». Закрытые — в поиске, {key:search}."
+    ]
+  ],
+  [
+    "DashScaleWeek",
+    [
+      "7 days",
+      "7 дней"
+    ]
+  ],
+  [
+    "DashScaleQuarter",
+    [
+      "90 days",
+      "90 дней"
+    ]
+  ],
+  [
+    "DashScaleThisWeek",
+    [
+      "week",
+      "неделя"
+    ]
+  ],
+  [
+    "DashWeekOf",
+    [
+      "Week of {0}",
+      "Неделя {0}"
+    ]
+  ],
+  [
+    "DashDoneCount",
+    [
+      "{0} done",
+      "сделано {0}"
+    ]
+  ],
+  [
+    "DashPlanned",
+    [
+      "planned",
+      "в плане"
+    ]
+  ],
+  [
+    "DashToday",
+    [
+      "today",
+      "сегодня"
+    ]
+  ],
+  [
+    "DashTakenFree",
+    [
+      "{0} taken, {1} free",
+      "взято {0}, свободно {1}"
+    ]
+  ],
+  [
+    "DashTakenNorm",
+    [
+      "{0} taken, norm {1}",
+      "взято {0}, норма {1}"
+    ]
+  ],
+  [
+    "DashAsks",
+    [
+      "waits for your answer",
+      "ждёт ответа"
+    ]
+  ],
+  [
+    "DashShippedQuarter",
+    [
+      "Shipped in 90 days",
+      "Выпущено за 90 дней"
+    ]
+  ],
+  [
+    "DashReleasesOne",
+    [
+      "{0} release",
+      "{0} релиз"
+    ]
+  ],
+  [
+    "DashReleasesFew",
+    [
+      "{0} releases",
+      "{0} релиза"
+    ]
+  ],
+  [
+    "DashReleasesMany",
+    [
+      "{0} releases",
+      "{0} релизов"
+    ]
+  ],
+  [
+    "DashShippedOne",
+    [
+      "{0} release",
+      "{0} выпуск"
+    ]
+  ],
+  [
+    "DashShippedFew",
+    [
+      "{0} releases",
+      "{0} выпуска"
+    ]
+  ],
+  [
+    "DashShippedMany",
+    [
+      "{0} releases",
+      "{0} выпусков"
+    ]
+  ],
+  [
+    "DashDayFormat",
+    [
+      "ddd d",
+      "ddd d"
+    ]
+  ],
+  [
+    "DashAgeHours",
+    [
+      "{0}h",
+      "{0}ч"
+    ]
+  ],
+  [
+    "DashAgeDays",
+    [
+      "{0}d",
+      "{0}д"
+    ]
+  ],
+  [
+    "DashDayClosed",
+    [
+      "{0}, {1} · closed {2}",
+      "{0}, {1} · закрыто {2}"
+    ]
+  ],
+  [
+    "DashEmptyDay",
+    [
+      "No cards were closed on this day.",
+      "В этот день карточек не закрывали."
+    ]
+  ],
+  [
+    "DashEmptyMonth",
+    [
+      "Nothing was shipped this month.",
+      "В этом месяце ничего не выпущено."
+    ]
+  ],
+  [
+    "DashDeckWeek",
+    [
+      "{0} in 7 days",
+      "{0} за 7 дней"
+    ]
+  ],
+  [
+    "DashDeckQuarter",
+    [
+      "{0} in 90 days",
+      "{0} за 90 дней"
+    ]
+  ],
+  [
+    "DashKeyBack",
+    [
+      "earlier",
+      "раньше"
+    ]
+  ],
+  [
+    "DashKeyForward",
+    [
+      "later",
+      "позже"
+    ]
+  ],
+  [
+    "DecksShipped",
+    [
+      "Shipped",
+      "Выпущено"
+    ]
+  ],
+  [
+    "DecksArea",
+    [
+      "area",
+      "область"
+    ]
+  ],
+  [
+    "DecksProduct",
+    [
+      "product",
+      "продукт"
+    ]
+  ],
+  [
+    "DecksKeyOpenDeck",
+    [
+      "open deck",
+      "открыть колоду"
+    ]
+  ],
+  [
+    "DecksKeyNewDeck",
+    [
+      "new deck",
+      "новая колода"
+    ]
+  ],
+  [
+    "DeckLater",
+    [
+      "later",
+      "позже"
+    ]
+  ],
+  [
+    "DeckKeyNewCard",
+    [
+      "new card",
+      "новая карточка"
+    ]
+  ],
+  [
+    "DeckKeyEdit",
+    [
+      "edit",
+      "изменить"
+    ]
+  ],
+  [
+    "DeckKeySession",
+    [
+      "to session",
+      "к сессии"
+    ]
+  ],
+  [
+    "DeckKeyBack",
+    [
+      "to decks",
+      "к колодам"
+    ]
+  ],
+  [
+    "SearchFound",
+    [
+      "{0} found",
+      "найдено {0}"
+    ]
+  ],
+  [
+    "SearchFoundTitle",
+    [
+      "Found {0}",
+      "Найдено {0}"
+    ]
+  ],
+  [
+    "SearchRecent",
+    [
+      "{0} recent and archived",
+      "недавние и архив {0}"
+    ]
+  ],
+  [
+    "SearchFilterAll",
+    [
+      "all",
+      "все"
+    ]
+  ],
+  [
+    "SearchConversations",
+    [
+      "Conversations",
+      "Разговоры"
+    ]
+  ],
+  [
+    "SearchReleases",
+    [
+      "Releases",
+      "Релизы"
+    ]
+  ],
+  [
+    "SearchCards",
+    [
+      "Cards",
+      "Карточки"
+    ]
+  ],
+  [
+    "SearchArchive",
+    [
+      "Archive",
+      "Архив"
+    ]
+  ],
+  [
+    "SearchNothing",
+    [
+      "Nothing found in the conversations, releases and cards of both environments or in the archive.",
+      "Ничего не нашлось в разговорах, релизах, карточках обеих сред и в архиве."
+    ]
+  ],
+  [
+    "SearchNothingOne",
+    [
+      "Nothing found in the conversations, releases, cards or the archive.",
+      "Ничего не нашлось в разговорах, релизах, карточках и в архиве."
+    ]
+  ],
+  [
+    "SearchMore",
+    [
+      "and {0} more",
+      "и ещё {0}"
+    ]
+  ],
+  [
+    "SearchArchivedHead",
+    [
+      "{0} · archive",
+      "{0} · архив"
+    ]
+  ],
+  [
+    "SearchRemoved",
+    [
+      "Archived",
+      "Убрана"
+    ]
+  ],
+  [
+    "SearchComments",
+    [
+      "Comments",
+      "Комментарии"
+    ]
+  ],
+  [
+    "SearchChecklist",
+    [
+      "Checklist · {0} of {1}",
+      "Чек-лист · {0} из {1}"
+    ]
+  ],
+  [
+    "SearchLastComment",
+    [
+      "Last comment · {0}",
+      "Последний комментарий · {0}"
+    ]
+  ],
+  [
+    "SearchLater",
+    [
+      "later",
+      "позже"
+    ]
+  ],
+  [
+    "SearchConversationHead",
+    [
+      "{0} · {1} · conversation",
+      "{0} · {1} · разговор"
+    ]
+  ],
+  [
+    "SearchLast",
+    [
+      "Last",
+      "Последний"
+    ]
+  ],
+  [
+    "SearchState",
+    [
+      "State",
+      "Состояние"
+    ]
+  ],
+  [
+    "SearchStarted",
+    [
+      "From",
+      "Откуда"
+    ]
+  ],
+  [
+    "SearchFirstMessage",
+    [
+      "First message",
+      "Первое сообщение"
+    ]
+  ],
+  [
+    "SearchContinue",
+    [
+      "{key:open} opens the conversation in its environment and goes on with it.",
+      "{key:open} открывает разговор в своей среде и продолжает его."
+    ]
+  ],
+  [
+    "SearchReturned",
+    [
+      "Back in “{0}” of {1}, where it was before the archive, at {2}.",
+      "Вернулась в «{0}» колоды {1}, где была до архива, в {2}."
+    ]
+  ],
+  [
+    "SearchReturnedNoDeck",
+    [
+      "Back in “{0}”, where it was before the archive, at {1}.",
+      "Вернулась в «{0}», где была до архива, в {1}."
+    ]
+  ],
+  [
+    "SearchDelete",
+    [
+      "The card {0} and its {1} can't come back.",
+      "Карточку {0} и её {1} вернуть будет нельзя."
+    ]
+  ],
+  [
+    "SearchDeleteBare",
+    [
+      "The card {0} can't come back.",
+      "Карточку {0} вернуть будет нельзя."
+    ]
+  ],
+  [
+    "SearchCommentsOne",
+    [
+      "{0} comment",
+      "{0} комментарий"
+    ]
+  ],
+  [
+    "SearchCommentsFew",
+    [
+      "{0} comments",
+      "{0} комментария"
+    ]
+  ],
+  [
+    "SearchCommentsMany",
+    [
+      "{0} comments",
+      "{0} комментариев"
+    ]
+  ],
+  [
+    "SearchRowDate",
+    [
+      "{1} {0}",
+      "{0} {1}"
+    ]
+  ],
+  [
+    "KeysPick",
+    [
+      "select",
+      "выбрать"
+    ]
+  ],
+  [
+    "SearchKeyGroup",
+    [
+      "group",
+      "группа"
+    ]
+  ],
+  [
+    "SearchKeyBack",
+    [
+      "back",
+      "назад"
+    ]
+  ],
+  [
+    "SearchKeyRestore",
+    [
+      "return",
+      "вернуть"
+    ]
+  ],
+  [
+    "SearchQuoted",
+    [
+      "“{0}”",
+      "«{0}»"
+    ]
+  ],
+  [
+    "KeysNewRelease",
+    [
+      "new release",
+      "новый релиз"
+    ]
+  ],
+  [
+    "KeysNewGoal",
+    [
+      "new goal",
+      "новая цель"
+    ]
+  ],
+  [
+    "KeysComment",
+    [
+      "comment",
+      "комментарий"
+    ]
+  ],
+  [
+    "KeysAllowOnce",
+    [
+      "allow once",
+      "разрешить один раз"
+    ]
+  ],
+  [
+    "KeysRefuse",
+    [
+      "refuse",
+      "отказать"
+    ]
+  ],
+  [
+    "KeysLater",
+    [
+      "later",
+      "потом"
+    ]
+  ],
+  [
+    "GuardCaption",
+    [
+      "Permission",
+      "Разрешение"
+    ]
+  ],
+  [
+    "GuardWaits",
+    [
+      "waits {0}",
+      "ждёт {0}"
+    ]
+  ],
+  [
+    "GuardExpires",
+    [
+      "expires in {0}",
+      "истечёт через {0}"
+    ]
+  ],
+  [
+    "GuardCommand",
+    [
+      "Command",
+      "Команда"
+    ]
+  ],
+  [
+    "GuardWhere",
+    [
+      "Where",
+      "Где"
+    ]
+  ],
+  [
+    "GuardBranch",
+    [
+      "branch {0}",
+      "ветка {0}"
+    ]
+  ],
+  [
+    "GuardLoses",
+    [
+      "Cannot undo",
+      "Не вернуть"
+    ]
+  ],
+  [
+    "GuardLosesPush",
+    [
+      "the commits go to the server; only a new commit takes them back",
+      "коммиты уйдут на сервер, вернуть можно только новым коммитом"
+    ]
+  ],
+  [
+    "GuardLosesReset",
+    [
+      "changes that were not committed are lost",
+      "незакоммиченные правки пропадут"
+    ]
+  ],
+  [
+    "GuardLosesClean",
+    [
+      "files that git does not track are deleted",
+      "файлы, которых нет в git, удалятся"
+    ]
+  ],
+  [
+    "GuardLosesTree",
+    [
+      "the whole folder is deleted, past the bin",
+      "папка удалится целиком, мимо корзины"
+    ]
+  ],
+  [
+    "GuardLosesOutside",
+    [
+      "files outside the project folder are deleted",
+      "удалятся файлы вне папки проекта"
+    ]
+  ],
+  [
+    "GuardLosesUnread",
+    [
+      "Aiko cannot read this command, so it cannot tell what it does",
+      "Aiko не может прочитать эту команду и не знает, что она сделает"
+    ]
+  ],
+  [
+    "BranchAgents",
+    [
+      "Agents",
+      "Агенты"
+    ]
+  ],
+  [
+    "BranchTip",
+    [
+      "{0} · {1}",
+      "{0} · {1}"
+    ]
+  ],
+  [
+    "ChipStoppedOne",
+    [
+      "stopped {0}",
+      "остановилась {0}"
+    ]
+  ],
+  [
+    "ChipStoppedMany",
+    [
+      "stopped {0}",
+      "остановились {0}"
+    ]
+  ],
+  [
+    "ChipAsksOne",
+    [
+      "asks {0}",
+      "спрашивает {0}"
+    ]
+  ],
+  [
+    "ChipAsksMany",
+    [
+      "ask {0}",
+      "спрашивают {0}"
+    ]
+  ],
+  [
+    "ChipFreeOne",
+    [
+      "free {0}",
+      "свободен {0}"
+    ]
+  ],
+  [
+    "ChipFreeMany",
+    [
+      "free {0}",
+      "свободны {0}"
+    ]
+  ],
+  [
+    "ChipWorkingOne",
+    [
+      "working {0}",
+      "работает {0}"
+    ]
+  ],
+  [
+    "ChipWorkingMany",
+    [
+      "working {0}",
+      "работают {0}"
+    ]
+  ],
+  [
+    "DashViewDone",
+    [
+      "done",
+      "сделано"
+    ]
+  ],
+  [
+    "DashViewSpend",
+    [
+      "spend",
+      "расход"
+    ]
+  ],
+  [
+    "KeysSpend",
+    [
+      "spend",
+      "расход"
+    ]
+  ],
+  [
+    "KeysDoneView",
+    [
+      "done",
+      "сделано"
+    ]
+  ],
+  [
+    "KeysBackToDone",
+    [
+      "to done",
+      "к сделанному"
+    ]
+  ],
+  [
+    "DeckScaleDay",
+    [
+      "day",
+      "день"
+    ]
+  ],
+  [
+    "DeckScaleMonth",
+    [
+      "month",
+      "месяц"
+    ]
+  ],
+  [
+    "DeckMonthEmpty",
+    [
+      "Empty. Drag a release here.",
+      "Пусто. Перетащи сюда релиз."
+    ]
+  ],
+  [
+    "DeckReleaseLine",
+    [
+      "criteria {0} of {1} · cards {2} of {3}",
+      "критерии {0} из {1} · карточки {2} из {3}"
+    ]
+  ],
+  [
+    "DeckReleaseShipped",
+    [
+      "shipped {0}",
+      "выпущен {0}"
+    ]
+  ],
+  [
+    "KeysRename",
+    [
+      "rename",
+      "переименовать"
+    ]
+  ],
+  [
+    "KeysWindow",
+    [
+      "window",
+      "окно"
+    ]
+  ],
+  [
+    "DashSpendWeek",
+    [
+      "Spend over 7 days",
+      "Расход за 7 дней"
+    ]
+  ],
+  [
+    "DashSpendMonth",
+    [
+      "Spend over 30 days",
+      "Расход за 30 дней"
+    ]
+  ],
+  [
+    "DashSpendScaleMonth",
+    [
+      "30 days",
+      "30 дней"
+    ]
+  ],
+  [
+    "DashSpendEnvironments",
+    [
+      "Environments",
+      "Среды"
+    ]
+  ],
+  [
+    "DashSpendEmpty",
+    [
+      "The spend log has nothing for these days. It counts from December 1, from the logs of Claude Code.",
+      "В журнале расхода за эти дни ничего нет. Он считает с 1 декабря по журналам Claude Code."
+    ]
+  ],
+  [
+    "SpendMillions",
+    [
+      "{0} M",
+      "{0} млн"
+    ]
+  ],
+  [
+    "SpendReading",
+    [
+      "Reading the Claude Code logs since December 1…",
+      "Читаю журналы Claude Code с 1 декабря…"
+    ]
+  ],
+  [
+    "SpendHeadDecks",
+    [
+      "Decks",
+      "Колоды"
+    ]
+  ],
+  [
+    "SpendHeadReleases",
+    [
+      "Releases",
+      "Релизы"
+    ]
+  ],
+  [
+    "SpendHeadSkills",
+    [
+      "Skills",
+      "Навыки"
+    ]
+  ],
+  [
+    "SpendHeadAgents",
+    [
+      "Subagents",
+      "Субагенты"
+    ]
+  ],
+  [
+    "SpendUnitTokens",
+    [
+      "million tokens",
+      "млн токенов"
+    ]
+  ],
+  [
+    "SpendUnitShare",
+    [
+      "share",
+      "доля"
+    ]
+  ],
+  [
+    "KeysNewAgent",
+    [
+      "new agent",
+      "новый агент"
+    ]
+  ],
+  [
+    "KeysWhole",
+    [
+      "open whole",
+      "целиком"
+    ]
+  ],
+  [
+    "OfficeChangeRelease",
+    [
+      "change",
+      "сменить"
+    ]
+  ],
+  [
+    "KeysAllowSession",
+    [
+      "allow in this session",
+      "разрешить в этой сессии"
     ]
   ]
 ]

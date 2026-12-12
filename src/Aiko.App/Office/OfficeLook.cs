@@ -28,6 +28,7 @@ static class OfficeLook
         "sky" => "DeckSky",
         "steel" => "DeckSteel",
         "indigo" => "DeckIndigo",
+        "violet" => "DeckViolet",
         "orchid" => "DeckOrchid",
         "lavender" => "DeckLavender",
         "rose" => "DeckRose",
@@ -41,86 +42,11 @@ static class OfficeLook
         ? Glyph.Draw("modules", size, "QuietText")
         : Glyph.Draw(Glyph.Has(deck.Icon) ? deck.Icon : "modules", size, DeckBrush(deck.Color));
 
-    /// The icon of a deck at the start of a row, with the deck name as its tip.
-    public static FrameworkElement DeckMark(OfficeDeck? deck)
-    {
-        var icon = DeckIcon(deck, GlyphSize.Medium);
-        icon.VerticalAlignment = VerticalAlignment.Top;
-        icon.Margin = new Thickness(0, 1, 0, 0);
-        if (deck is not null)
-        {
-            icon.ToolTip = deck.Name;
-        }
-
-        return icon;
-    }
-
     /// The one chip of the window (D-494), from the style Chip of Controls.xaml that the settings
     /// use too: Raised ground, Ink text 11, 18 high, 6 inside, no line.
     public static PixelBorder Chip(UIElement content) => new() { Style = OfficeParts.StyleOf("Chip"), Child = content };
 
     public static PixelBorder Chip(string text) => Chip(new TextBlock { Text = text, Style = OfficeParts.StyleOf("ChipText") });
-
-    /// One line of text that may be cut with an ellipsis, with a chip 8 to the right of it. The chip
-    /// stays whole and right after the text, also when the text is cut (D-494).
-    public static FrameworkElement WithChip(TextBlock text, string? chip)
-    {
-        text.TextTrimming = TextTrimming.CharacterEllipsis;
-        text.TextWrapping = TextWrapping.NoWrap;
-        if (chip is null)
-        {
-            return text;
-        }
-
-        var row = new ChipRow();
-        row.Children.Add(text);
-        row.Children.Add(Chip(chip));
-        return row;
-    }
-
-    /// Text that wraps, with a chip glued to its last word, so the chip never starts a line (D-494).
-    public static TextBlock WrappedWithChip(string text, string? chip, string tone, IEnumerable<Inline>? before = null)
-    {
-        var block = new TextBlock
-        {
-            FontFamily = Tokens.Mono,
-            FontSize = Tokens.Get<double>("TextBody"),
-            Foreground = Tokens.Brush(tone),
-            TextWrapping = TextWrapping.Wrap,
-        };
-
-        // The line of the mockups, 1.45 of the text: a chip of 18 fits in it and does not push
-        // its line apart from the others.
-        block.LineHeight = Math.Round(block.FontSize * 1.45);
-        block.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
-        if (before is not null)
-        {
-            block.Inlines.AddRange(before);
-        }
-
-        if (string.IsNullOrEmpty(chip))
-        {
-            block.Inlines.Add(new Run(text));
-            return block;
-        }
-
-        var cut = text.LastIndexOf(' ') + 1;
-        block.Inlines.Add(new Run(text[..cut]));
-        var tail = new StackPanel { Orientation = Orientation.Horizontal };
-        tail.Children.Add(new TextBlock
-        {
-            Text = text[cut..],
-            FontFamily = Tokens.Mono,
-            FontSize = Tokens.Get<double>("TextBody"),
-            Foreground = Tokens.Brush(tone),
-            VerticalAlignment = VerticalAlignment.Center,
-        });
-        var mark = Chip(chip);
-        mark.Margin = new Thickness(8, 0, 0, 0);
-        tail.Children.Add(mark);
-        block.Inlines.Add(new InlineUIContainer(tail) { BaselineAlignment = BaselineAlignment.Center });
-        return block;
-    }
 
     /// A piece of a line in its own tone, such as the number of a place.
     public static Run Span(string text, string tone) => new(text) { Foreground = Tokens.Brush(tone) };
@@ -150,28 +76,24 @@ static class OfficeLook
         return barrier;
     }
 
-    /// The type of a card under its title: nothing for a task, a quiet word for a debt or an idea,
-    /// the blocker mark for a blocker.
-    public static FrameworkElement? TypeTag(CardType type) => type switch
+    /// The name of a place of the row as the head of a column: «Сегодня» … «Готово» (D-588).
+    public static string WhenName(Horizon when) => when switch
     {
-        CardType.Task => null,
-        CardType.Blocker => BlockerMark(Strings.OfficeTypeBlocker),
-        _ => Mono(TypeWord(type), "QuietText"),
+        Horizon.Today => Strings.OfficeToday,
+        Horizon.Tomorrow => Strings.OfficeTomorrow,
+        Horizon.Week => Strings.OfficeWeek,
+        Horizon.Later => Strings.OfficeLater,
+        _ => Strings.OfficeDone,
     };
 
-    public static string ColumnName(CardStatus status) => status switch
+    /// The place of the row as a word of a line or a choice: lower case.
+    public static string WhenWord(Horizon when) => when switch
     {
-        CardStatus.Backlog => Strings.OfficeColumnBacklog,
-        CardStatus.Todo => Strings.OfficeColumnTodo,
-        _ => Strings.OfficeColumnDone,
-    };
-
-    /// The status as the value of a chip and a row of its list: lower case.
-    public static string StatusWord(CardStatus status) => status switch
-    {
-        CardStatus.Backlog => Strings.OfficeStatusBacklog,
-        CardStatus.Todo => Strings.OfficeStatusTodo,
-        _ => Strings.OfficeStatusDone,
+        Horizon.Today => Strings.OfficeWhenToday,
+        Horizon.Tomorrow => Strings.OfficeWhenTomorrow,
+        Horizon.Week => Strings.OfficeWhenWeek,
+        Horizon.Later => Strings.OfficeWhenLater,
+        _ => Strings.OfficeWhenDone,
     };
 
     public static string TypeWord(CardType type) => type switch
@@ -180,14 +102,6 @@ static class OfficeLook
         CardType.Idea => Strings.OfficeTypeIdea,
         CardType.Blocker => Strings.OfficeTypeBlocker,
         _ => Strings.OfficeTypeTask,
-    };
-
-    public static string FocusWord(FocusList? list) => list switch
-    {
-        FocusList.Today => Strings.OfficeFocusToday,
-        FocusList.Tomorrow => Strings.OfficeFocusTomorrow,
-        FocusList.Week => Strings.OfficeFocusWeek,
-        _ => Strings.OfficeFocusNone,
     };
 
     public static string RepeatWord(CardRepeat repeat) => repeat switch
@@ -206,7 +120,7 @@ static class OfficeLook
         OfficeRefusal.OpenChecklist => string.Format(Culture, Strings.OfficeDoneRefused, result.Count),
         OfficeRefusal.OpenCriteria => string.Format(Culture, goal ? Strings.OfficeReachRefused : Strings.OfficeShipRefused, result.Count),
         OfficeRefusal.Shipped => goal ? Strings.OfficeReachedNoChange : Strings.OfficeShippedNoChange,
-        OfficeRefusal.DoneCard => Strings.OfficeDoneNoFocus,
+        OfficeRefusal.HeldCriterion => Strings.OfficeCriterionHeld,
         OfficeRefusal.NotFound => Strings.OfficeGone,
         _ => null,
     };
@@ -215,96 +129,45 @@ static class OfficeLook
     public static string? Refusal(OfficeBookResult result) => Refusal(new OfficeResult(result.Book.Office, result.Refusal));
 
     /// When a thing happened: "today, 19:22", "yesterday, 19:22" or "23 November, 19:22".
+    /// Today or yesterday is told by the core, by the one rule of the list of sessions.
     public static string When(DateTimeOffset at, DateTimeOffset now)
     {
         var local = at.ToLocalTime();
-        var time = local.ToString("t", Culture);
-        var days = DateOnly.FromDateTime(now.ToLocalTime().Date).DayNumber - DateOnly.FromDateTime(local.Date).DayNumber;
-        return days switch
+        var time = DateWords.Time(local.DateTime);
+        return Aiko.Core.Terminal.SessionRows.DayOf(at.ToUnixTimeSeconds(), now.ToUnixTimeSeconds(), (int)now.ToLocalTime().Offset.TotalMinutes) switch
         {
-            <= 0 => string.Format(Culture, Strings.OfficeTodayAt, time),
-            1 => string.Format(Culture, Strings.OfficeYesterday, time),
-            _ => local.ToString(Strings.Language == StringLanguage.Russian ? "d MMMM" : "MMMM d", Culture) + ", " + time,
+            Aiko.Core.Terminal.UsedDay.Today => string.Format(Culture, Strings.OfficeTodayAt, time),
+            Aiko.Core.Terminal.UsedDay.Yesterday => string.Format(Culture, Strings.OfficeYesterday, time),
+            _ => DateWords.DayMonth(local.DateTime) + ", " + time,
         };
     }
 
     /// "48 карточек", "1 card".
-    public static string Cards(int count) => string.Format(Form(count) switch
+    public static string Cards(int count) => Counted(count, Strings.OfficeCardsOne, Strings.OfficeCardsFew, Strings.OfficeCardsMany);
+
+    /// A number with the form of its word: one of the three formats, as the language counts.
+    public static string Counted(int count, string one, string few, string many) => string.Format(Form(count) switch
     {
-        CountForm.One => Strings.OfficeCardsOne,
-        CountForm.Few => Strings.OfficeCardsFew,
-        _ => Strings.OfficeCardsMany,
+        CountForm.One => one,
+        CountForm.Few => few,
+        _ => many,
+    }, count);
+
+    /// «2 комментария», "2 comments".
+    public static string Comments(int count) => string.Format(Form(count) switch
+    {
+        CountForm.One => Strings.SearchCommentsOne,
+        CountForm.Few => Strings.SearchCommentsFew,
+        _ => Strings.SearchCommentsMany,
     }, count);
 
     /// Month names and dates follow the language of the window, not of Windows: "ноябрь 2026".
     public static CultureInfo Culture => LanguageChoice.Words;
 
-    /// The Russian forms count by the last digits (21 карточка); English has "one" only for 1.
-    private static CountForm Form(int count) =>
-        Strings.Language == StringLanguage.Russian ? CountForms.Of(count) : count == 1 ? CountForm.One : CountForm.Many;
+    /// The form of a count in the language of the window, by the one rule of the core.
+    private static CountForm Form(int count) => CountForms.InLanguage(count);
 
-
-    /// Lays out a text and its chip: the chip takes its width first, the text gets the rest.
-    private sealed class ChipRow : Panel
-    {
-        private const double Gap = 8;
-
-        protected override Size MeasureOverride(Size availableSize)
-        {
-            var chip = Children[1];
-            chip.Measure(availableSize);
-            var room = Math.Max(0, availableSize.Width - chip.DesiredSize.Width - Gap);
-            Children[0].Measure(new Size(room, availableSize.Height));
-            return new Size(
-                Children[0].DesiredSize.Width + Gap + chip.DesiredSize.Width,
-                Math.Max(Children[0].DesiredSize.Height, chip.DesiredSize.Height));
-        }
-
-        protected override Size ArrangeOverride(Size finalSize)
-        {
-            var text = Children[0];
-            var chip = Children[1];
-            var textWidth = Math.Min(text.DesiredSize.Width, Math.Max(0, finalSize.Width - chip.DesiredSize.Width - Gap));
-            text.Arrange(new Rect(0, (finalSize.Height - text.DesiredSize.Height) / 2, textWidth, text.DesiredSize.Height));
-            chip.Arrange(new Rect(textWidth + Gap, (finalSize.Height - chip.DesiredSize.Height) / 2, chip.DesiredSize.Width, chip.DesiredSize.Height));
-            return finalSize;
-        }
-    }
-
-    /// "Moved from October" in caution: a promise from a month that is over, or a release the owner
-    /// moved. The tip holds every move.
-    public static FrameworkElement? Moved(OfficeRelease release, DateOnly today)
-    {
-        var from = OfficeReleases.IsOverdue(release, today) ? release.Month : release.Moves.LastOrDefault()?.From;
-        if (from is null)
-        {
-            return null;
-        }
-
-        var line = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 2, 0, 0) };
-        var mark = Glyph.Draw("pending", GlyphSize.Small, "Caution");
-        mark.Margin = new Thickness(0, 0, 5, 0);
-        line.Children.Add(mark);
-        line.Children.Add(Mono(string.Format(OfficeLook.Culture, Strings.OfficeMovedFrom, MonthName(from, genitive: true)), "Caution"));
-        if (release.Moves.Count > 0)
-        {
-            line.ToolTip = string.Join("\n", release.Moves.Select(move => move.To is { } to
-                ? string.Format(OfficeLook.Culture, Strings.OfficeMove, MonthName(move.From, genitive: true), MonthName(to, genitive: false), move.On.ToDateTime(TimeOnly.MinValue))
-                : string.Format(OfficeLook.Culture, Strings.OfficeMoveLater, MonthName(move.From, genitive: true), move.On.ToDateTime(TimeOnly.MinValue))));
-        }
-
-        return line;
-    }
-
-    /// The name of a month of the roadmap ("2026-10"): "октября" after "с", "ноябрь" after "на".
-    public static string MonthName(string month, bool genitive)
-    {
-        if (!DateOnly.TryParseExact(month + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
-        {
-            return month;
-        }
-
-        var names = OfficeLook.Culture.DateTimeFormat;
-        return (genitive ? names.MonthGenitiveNames : names.MonthNames)[date.Month - 1];
-    }
+    /// The name of a month of the roadmap ("2026-10") in the language of the window, as the
+    /// release window shows it: "декабрь".
+    public static string MonthName(string month) => DateWords.Month(month) ?? month;
 }

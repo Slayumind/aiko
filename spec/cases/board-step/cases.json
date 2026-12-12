@@ -1,0 +1,13 @@
+{
+  "about": "↑ and ↓ on the Plan, a deck and the dashboard (D-585): the rows of a board in the order a person reads it, a column from the top down and then the next column, and the row a step selects. current null is nothing of the kind selected; step 1 is ↓, -1 is ↑. null in expect: the board has no rows.",
+  "neighbor": [
+    { "name": "nothing selected: ↓ takes the first row", "order": ["a", "b", "c"], "current": null, "step": 1, "expect": "a" },
+    { "name": "nothing selected: ↑ takes the last row", "order": ["a", "b", "c"], "current": null, "step": -1, "expect": "c" },
+    { "name": "↓ takes the next row", "order": ["a", "b", "c"], "current": "a", "step": 1, "expect": "b" },
+    { "name": "↑ takes the row before", "order": ["a", "b", "c"], "current": "b", "step": -1, "expect": "a" },
+    { "name": "the last row stays on ↓", "order": ["a", "b", "c"], "current": "c", "step": 1, "expect": "c" },
+    { "name": "the first row stays on ↑", "order": ["a", "b", "c"], "current": "a", "step": -1, "expect": "a" },
+    { "name": "a row no longer on the board counts as nothing selected", "order": ["a", "b"], "current": "x", "step": 1, "expect": "a" },
+    { "name": "an empty board selects nothing", "order": [], "current": null, "step": 1, "expect": null }
+  ]
+}

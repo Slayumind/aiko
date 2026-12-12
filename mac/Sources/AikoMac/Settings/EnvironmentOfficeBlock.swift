@@ -18,7 +18,7 @@ struct OfficeFolderRow: View {
         .frame(height: 28)
         .padding(EdgeInsets(top: 4, leading: 10, bottom: 4, trailing: 4))
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.hoverLayer)
+        .background(Theme.softFill)
         .tip(Strings.officeSettingsPinnedTip)
     }
 }
@@ -137,7 +137,7 @@ struct EnvironmentOfficeBlock: View {
     private func hint(_ text: String) -> some View {
         Text(text)
             .font(Theme.mono(Theme.textSmall))
-            .foregroundStyle(Theme.quietText)
+            .foregroundStyle(Lit(Theme.quietText))
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -248,12 +248,12 @@ private struct CopyRow: View {
             if let cards {
                 Text(OfficeLook.cards(cards))
                     .font(Theme.mono(Theme.textTiny))
-                    .foregroundStyle(Theme.quietText)
+                    .foregroundStyle(Lit(Theme.quietText))
             }
         }
         .padding(EdgeInsets(top: 4, leading: 10, bottom: 4, trailing: 10))
         .background(chosen ? Theme.raised : .clear)
-        .hoverLayer(hovering)
+        .lit(hovering)
         .contentShape(Rectangle())
         .onHoverFading { hovering = $0 }
         .onTapGesture(perform: pick)
@@ -277,7 +277,7 @@ private struct RestoreButton: View {
             }
             .padding(.horizontal, 10)
             .frame(height: 28)
-            .hoverLayer(hovering)
+            .lit(hovering)
             .hairlineFrame()
             .contentShape(Rectangle())
         }

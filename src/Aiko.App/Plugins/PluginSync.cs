@@ -63,11 +63,13 @@ static class PluginSync
 
         // The permission for the memory tools goes with Aiko: on where she is on, off where she is
         // off. Where the rule is already right this only reads the file.
-        // The permission for the Office tools goes with the Office of the environment.
+        // The permission for the Office tools goes with the Office of the environment, and a
+        // second environment does not read the CLAUDE.md of the first (D-543).
         foreach (var folder in folders)
         {
             ClaudeSettingsFile.SetMemoryPermission(folder.Folder, folder.Environment.Persona);
             ClaudeSettingsFile.SetOfficePermission(folder.Folder, folder.Environment.OfficeFolder is not null);
+            ClaudeSettingsFile.SetClaudeMdExclude(folder.Folder);
         }
 
         // With nothing wanted anywhere and nothing of ours installed, Aiko writes nothing at all.
@@ -86,12 +88,13 @@ static class PluginSync
         updatePersona |= marketplaceChanged;
 
         var plans = folders
-            .Select(p => (p.Folder, p.Desired, p.State, Hash: PersonaHash(p.Folder, p.Environment), OfficeHash: OfficeHash(p.Folder, p.Environment)))
-            .Select(p => (p.Folder, p.Hash, p.OfficeHash, Steps: StepsFor(
+            .Select(p => (p.Folder, p.Desired, p.State, Hash: PersonaHash(p.Folder, p.Environment), OfficeHash: OfficeHash(p.Folder, p.Environment), RulesHash: RulesHash()))
+            .Select(p => (p.Folder, p.Hash, p.OfficeHash, p.RulesHash, Steps: StepsFor(
                 p.Desired,
                 p.State,
                 updatePersona || IsStale(PersonaPluginOutput.SyncedFile(Folders, p.Folder), p.Hash),
                 marketplaceChanged || IsStale(OfficePlugin.SyncedFile(Folders, p.Folder), p.OfficeHash),
+                marketplaceChanged || IsStale(RulesPlugin.SyncedFile(Folders, p.Folder), p.RulesHash),
                 skillsChanged)))
             .Where(p => p.Steps.Count > 0)
             .ToList();
@@ -108,11 +111,12 @@ static class PluginSync
         }
 
         var cli = new ClaudeCli(claude);
-        foreach (var (folder, hash, officeHash, steps) in plans)
+        foreach (var (folder, hash, officeHash, rulesHash, steps) in plans)
         {
             var results = PluginReconciler.Apply(cli, folder, steps);
             NoteSynced(PersonaPluginOutput.SyncedFile(Folders, folder), PersonaPlugin.Name, hash, results);
             NoteSynced(OfficePlugin.SyncedFile(Folders, folder), OfficePlugin.Name, officeHash, results);
+            NoteSynced(RulesPlugin.SyncedFile(Folders, folder), RulesPlugin.Name, rulesHash, results);
             LogResults(why, folder, results);
         }
     }
@@ -161,6 +165,10 @@ static class PluginSync
             ? PersonaPlugin.ContentHash(OfficePlugin.Files(bridge, folder))
             : null;
 
+    /// The hash of the rules plugin, the same for every environment; null when the bridge is not found.
+    private static string? RulesHash() =>
+        BridgePath.Current() is { } bridge ? PersonaPlugin.ContentHash(RulesPlugin.Files(bridge)) : null;
+
     private static bool IsStale(string syncedFile, string? hash) =>
         hash is not null && PersonaPluginOutput.NeedsUpdate(ReadIfThere(syncedFile), hash);
 
@@ -178,7 +186,7 @@ static class PluginSync
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            File.WriteAllText(path, hash);
+            AtomicFile.Replace(path, hash);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -193,7 +201,7 @@ static class PluginSync
             + (failed.Count > 0 ? " (" + string.Join(", ", failed.Select(r => $"{r.Step.Kind} exit {r.Result.ExitCode}{(r.Result.TimedOut ? " timeout" : "")}")) + ")" : ""));
     }
 
-    private static IReadOnlyList<PluginStep> StepsFor(IReadOnlySet<string> desired, PluginState state, bool updatePersona, bool updateOffice, bool skillsChanged)
+    private static IReadOnlyList<PluginStep> StepsFor(IReadOnlySet<string> desired, PluginState state, bool updatePersona, bool updateOffice, bool updateRules, bool skillsChanged)
     {
         var steps = PluginPlan.Steps(desired, state, Folders.MarketplaceFolder).ToList();
         var persona = AikoMarketplace.PluginId(PersonaPlugin.Name);
@@ -206,6 +214,12 @@ static class PluginSync
         if (updateOffice && desired.Contains(office) && state.Installed.Contains(office))
         {
             steps.Add(new PluginStep(PluginStepKind.Update, office));
+        }
+
+        var rules = AikoMarketplace.PluginId(RulesPlugin.Name);
+        if (updateRules && desired.Contains(rules) && state.Installed.Contains(rules))
+        {
+            steps.Add(new PluginStep(PluginStepKind.Update, rules));
         }
 
         // The skills plugin got other files with a new Aiko: installed copies take the new version.
@@ -241,13 +255,12 @@ static class PluginSync
             skillsChanged = SkillShelf.CopyTo(Folders.MarketplaceFolder);
 
             var path = Folders.MarketplaceFile;
-            var json = AikoMarketplace.Json(command, SkillShelf.Shipped, AikoMarketplace.OfficeCommand(ThisComputer.Platform, bridge, Folders));
+            var json = AikoMarketplace.Json(command, SkillShelf.Shipped, AikoMarketplace.OfficeCommand(ThisComputer.Platform, bridge, Folders), AikoMarketplace.RulesCommand(ThisComputer.Platform, bridge, Folders));
             var before = ReadIfThere(path);
             if (before != json)
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-                File.WriteAllText(path + ".tmp", json);
-                File.Move(path + ".tmp", path, overwrite: true);
+                AtomicFile.Replace(path, json);
                 changed = before is not null;
             }
 

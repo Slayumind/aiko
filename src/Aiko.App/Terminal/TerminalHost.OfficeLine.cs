@@ -10,9 +10,6 @@ sealed partial class TerminalHost
 {
     private OfficeStore? _officeWatch;
 
-    /// The scene the windows of a release or a card belong to when the Office is not on screen.
-    private OfficeScene? _lineScene;
-
     private void WireOfficeLine()
     {
         _panel.OfficeLineOpened += OpenOfficeLine;
@@ -54,7 +51,11 @@ sealed partial class TerminalHost
 
         StopOfficeLine();
         var store = new OfficeStore(environment, _window.Dispatcher);
-        store.Changed += () => Draw();
+        store.Changed += () =>
+        {
+            Draw();
+            KeepWork(refresh: true);
+        };
         store.Watch();
         _officeWatch = store;
 
@@ -69,37 +70,84 @@ sealed partial class TerminalHost
 
     private void StopOfficeLine()
     {
-        _lineScene?.Leave();
-        _lineScene = null;
         _officeWatch?.Dispose();
         _officeWatch = null;
     }
 
-    /// A release opens in its window, a lone card in its own; over the session, without leaving it.
+    /// The page in the panel at the right of the terminal and the session it belongs to (D-590).
+    private SessionWork? _work;
+    private string? _workSession;
+
+    /// A click on the line opens its release or card in the panel at the right of the terminal,
+    /// and a second click takes it away; the session stays where it is (D-590).
     private void OpenOfficeLine()
     {
+        if (_panel.Work is not null)
+        {
+            _panel.CloseWork();
+            return;
+        }
+
         if (_model.Session(_sessions) is not { } session || OfficeWatch() is not { } store
-            || OfficeSessions.Line(store.Office, session.Id) is not { } line
-            || Environment() is not { } environment)
+            || OfficeSessions.Line(store.Office, session.Id) is not { } line)
         {
             return;
         }
 
-        var scene = _officeScene ?? (_lineScene ??= NewOffice(environment, null));
-        if (line.Release is { } release)
+        var work = new SessionWork(
+            store,
+            _panel.WorkHolder,
+            id => _sessions.Find(id) is { Closed: false } open ? open.Environment : null,
+            _panel.ShowWork,
+            place =>
+            {
+                _panel.CloseWork();
+                OpenOffice(place);
+            },
+            GoToSession,
+            (from, kind, number) =>
+            {
+                if (kind == WorkKind.Release)
+                {
+                    StartForRelease(from, number);
+                }
+                else
+                {
+                    StartForCard(from, number);
+                }
+            });
+        work.Closed = _panel.CloseWork;
+        _work = work;
+        _workSession = session.Id;
+        _panel.ShowWork(line.Release is { } release ? work.Page(WorkKind.Release, release, work.Closed) : work.Page(WorkKind.Card, line.Card!.Value, work.Closed));
+    }
+
+    /// The page goes away when the session changes; refresh: the Office changed, and the page
+    /// draws what it shows again.
+    private void KeepWork(bool refresh)
+    {
+        if (_panel.Work is not { } page)
         {
-            OfficeWindow.OpenRelease(scene, release, _window);
+            return;
         }
-        else if (line.Card is { } card)
+
+        if (_model.Session(_sessions)?.Id != _workSession || OfficeWatch() != _work?.Store)
         {
-            OfficeWindow.OpenCard(scene, card, _window);
+            _panel.CloseWork();
+            return;
+        }
+
+        if (refresh)
+        {
+            page.Refresh();
         }
     }
 
     /// The new session of a card or a release works on it from its first message (D-481, D-497).
-    private void LinkNew(string? session, Func<OfficeData, string, OfficeResult> link)
+    /// The link goes into the Office of the card's environment: the window shows both (D-521).
+    private static void LinkNew(OfficeStore store, string? session, Func<OfficeData, string, OfficeResult> link)
     {
-        if (session is not null && OfficeWatch() is { } store)
+        if (session is not null)
         {
             store.Change(office => link(office, session));
         }

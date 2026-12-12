@@ -47,9 +47,9 @@ struct Glyph: View {
         let shape = GlyphShape(outline: Self.shape(key, data), side: size.rawValue)
         // Even-odd, as Geometry.Parse fills on Windows: the hexagon is two outlines one in the other.
         ZStack {
-            shape.fill(tone, style: FillStyle(eoFill: true))
+            shape.fill(Lit(tone), style: FillStyle(eoFill: true))
             if shape.outlineWidth > 0 {
-                shape.stroke(tone, style: StrokeStyle(lineWidth: shape.outlineWidth, lineJoin: .round))
+                shape.stroke(Lit(tone), style: StrokeStyle(lineWidth: shape.outlineWidth, lineJoin: .round))
             }
         }
         .frame(width: size.rawValue, height: size.rawValue)

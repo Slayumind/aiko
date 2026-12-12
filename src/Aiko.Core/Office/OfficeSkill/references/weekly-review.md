@@ -10,7 +10,7 @@ for it: nothing leaves Done before the review.
 2. **Moved releases.** A release promised for a month that is over stays in "this month" with the
    moved mark. Ask the owner: keep it, move it, or cut it.
 3. **Done cards.** For each card say what was done, from its report comment. The owner decides: it
-   stays, it goes back to To do, a debt becomes a debt card, or it goes to the archive. Archive only
+   stays, it goes back to later, a debt becomes a debt card, or it goes to the archive. Archive only
    the cards the owner names (`office_archive` with `ownerAsked: true`).
 4. **Repeating cards** skipped twice in a row are worth a word: is the standard still right?
 

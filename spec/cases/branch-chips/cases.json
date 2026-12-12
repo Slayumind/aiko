@@ -1,0 +1,362 @@
+{
+  "comment": "The chips of the left column of the window (D-595, D-597). faces: the face of the Agents chip from all agents of both environments (stopped, waiting, done, working) and the fullest limit, in the order of D-584; null without a persona (the chip shows square-terminal). marks: one sign and the number of all who wait, the rule of the tray; agents that only work show * and their number, on the Agents chip and on the chip of an environment not chosen alike (D-600). rows: the full row of the tip, most important first. percents: the limit on an environment chip from 50 %, Light (LimitMuted) from 50 %, Soft (LimitSoft) from 75 %, Strong (LimitStrong) from 90 % (D-597, D-608). shares: the widths of a pair, equal while each content fits in half, else by content; when the contents hold more than the room, the chosen chip keeps all it needs and the others share the rest (D-608), unless the chosen one alone is wider than the room. fit: what stays on a narrow chip, the percent goes first. where: the words after Aiko in the title bar.",
+  "faces": [
+    {
+      "stopped": 0,
+      "waiting": 0,
+      "done": 0,
+      "working": 0,
+      "limit": null,
+      "persona": true,
+      "face": "Fresh"
+    },
+    {
+      "stopped": 0,
+      "waiting": 0,
+      "done": 0,
+      "working": 2,
+      "limit": 40,
+      "persona": true,
+      "face": "Working"
+    },
+    {
+      "stopped": 0,
+      "waiting": 0,
+      "done": 3,
+      "working": 2,
+      "limit": 40,
+      "persona": true,
+      "face": "Done"
+    },
+    {
+      "stopped": 0,
+      "waiting": 2,
+      "done": 3,
+      "working": 2,
+      "limit": 40,
+      "persona": true,
+      "face": "Waiting"
+    },
+    {
+      "stopped": 1,
+      "waiting": 2,
+      "done": 3,
+      "working": 1,
+      "limit": 40,
+      "persona": true,
+      "face": "Error"
+    },
+    {
+      "stopped": 0,
+      "waiting": 0,
+      "done": 0,
+      "working": 2,
+      "limit": 91,
+      "persona": true,
+      "face": "Tired"
+    },
+    {
+      "stopped": 0,
+      "waiting": 0,
+      "done": 0,
+      "working": 0,
+      "limit": 100,
+      "persona": true,
+      "face": "Asleep"
+    },
+    {
+      "stopped": 0,
+      "waiting": 1,
+      "done": 0,
+      "working": 0,
+      "limit": 100,
+      "persona": true,
+      "face": "Waiting"
+    },
+    {
+      "stopped": 0,
+      "waiting": 0,
+      "done": 0,
+      "working": 2,
+      "limit": 89,
+      "persona": true,
+      "face": "Working"
+    },
+    {
+      "stopped": 1,
+      "waiting": 0,
+      "done": 0,
+      "working": 0,
+      "limit": 40,
+      "persona": false,
+      "face": null
+    }
+  ],
+  "marks": [
+    {
+      "stopped": 0,
+      "waiting": 0,
+      "done": 0,
+      "working": 0,
+      "sign": null,
+      "count": 0
+    },
+    {
+      "stopped": 0,
+      "waiting": 0,
+      "done": 0,
+      "working": 2,
+      "sign": "Working",
+      "count": 2
+    },
+    {
+      "stopped": 0,
+      "waiting": 0,
+      "done": 3,
+      "working": 2,
+      "sign": "YourTurn",
+      "count": 3
+    },
+    {
+      "stopped": 0,
+      "waiting": 1,
+      "done": 0,
+      "working": 0,
+      "sign": "AsksYou",
+      "count": 1
+    },
+    {
+      "stopped": 0,
+      "waiting": 2,
+      "done": 3,
+      "working": 1,
+      "sign": "AsksYou",
+      "count": 5
+    },
+    {
+      "stopped": 1,
+      "waiting": 2,
+      "done": 3,
+      "working": 1,
+      "sign": "Stopped",
+      "count": 6
+    }
+  ],
+  "rows": [
+    {
+      "stopped": 0,
+      "waiting": 0,
+      "done": 0,
+      "working": 0,
+      "en": "",
+      "ru": ""
+    },
+    {
+      "stopped": 0,
+      "waiting": 1,
+      "done": 0,
+      "working": 0,
+      "en": "asks 1",
+      "ru": "спрашивает 1"
+    },
+    {
+      "stopped": 1,
+      "waiting": 2,
+      "done": 3,
+      "working": 1,
+      "en": "stopped 1 · ask 2 · free 3 · working 1",
+      "ru": "остановилась 1 · спрашивают 2 · свободны 3 · работает 1"
+    },
+    {
+      "stopped": 2,
+      "waiting": 0,
+      "done": 1,
+      "working": 4,
+      "en": "stopped 2 · free 1 · working 4",
+      "ru": "остановились 2 · свободен 1 · работают 4"
+    }
+  ],
+  "percents": [
+    {
+      "percent": null,
+      "text": null,
+      "tone": "Plain"
+    },
+    {
+      "percent": 49,
+      "text": null,
+      "tone": "Plain"
+    },
+    {
+      "percent": 50,
+      "text": "50%",
+      "tone": "Plain"
+    },
+    {
+      "percent": 74,
+      "text": "74%",
+      "tone": "Plain"
+    },
+    {
+      "percent": 75,
+      "text": "75%",
+      "tone": "Near"
+    },
+    {
+      "percent": 89,
+      "text": "89%",
+      "tone": "Near"
+    },
+    {
+      "percent": 90,
+      "text": "90%",
+      "tone": "Close"
+    },
+    {
+      "percent": 100,
+      "text": "100%",
+      "tone": "Reached"
+    }
+  ],
+  "shares": [
+    {
+      "room": 212,
+      "needs": [
+        94,
+        63
+      ],
+      "shares": [
+        1,
+        1
+      ]
+    },
+    {
+      "room": 212,
+      "needs": [
+        110,
+        63
+      ],
+      "shares": [
+        0.636,
+        0.364
+      ]
+    },
+    {
+      "room": 212,
+      "needs": [],
+      "shares": []
+    },
+    {
+      "room": 212,
+      "needs": [
+        150,
+        120
+      ],
+      "shares": [
+        0.556,
+        0.444
+      ]
+    },
+    {
+      "room": 212,
+      "needs": [
+        150,
+        120
+      ],
+      "chosen": 0,
+      "shares": [
+        0.708,
+        0.292
+      ]
+    },
+    {
+      "room": 212,
+      "needs": [
+        150,
+        120
+      ],
+      "chosen": 1,
+      "shares": [
+        0.434,
+        0.566
+      ]
+    },
+    {
+      "room": 212,
+      "needs": [
+        230,
+        120
+      ],
+      "chosen": 0,
+      "shares": [
+        0.657,
+        0.343
+      ]
+    }
+  ],
+  "fit": [
+    {
+      "room": 90,
+      "name": 50,
+      "mark": 20,
+      "percent": 20,
+      "showMark": true,
+      "showPercent": true
+    },
+    {
+      "room": 80,
+      "name": 50,
+      "mark": 20,
+      "percent": 20,
+      "showMark": true,
+      "showPercent": false
+    },
+    {
+      "room": 60,
+      "name": 50,
+      "mark": 20,
+      "percent": 20,
+      "showMark": false,
+      "showPercent": false
+    },
+    {
+      "room": 80,
+      "name": 50,
+      "mark": 0,
+      "percent": 30,
+      "showMark": false,
+      "showPercent": true
+    },
+    {
+      "room": 70,
+      "name": 50,
+      "mark": 0,
+      "percent": 30,
+      "showMark": false,
+      "showPercent": false
+    }
+  ],
+  "where": [
+    {
+      "branch": "Agents",
+      "folded": false,
+      "environment": "Personal",
+      "en": "Agents",
+      "ru": "Агенты"
+    },
+    {
+      "branch": "Agents",
+      "folded": true,
+      "environment": "Personal",
+      "en": "Agents · Personal",
+      "ru": "Агенты · Personal"
+    },
+    {
+      "branch": "Office",
+      "folded": true,
+      "environment": "Personal",
+      "en": "Office",
+      "ru": "Офис"
+    }
+  ]
+}

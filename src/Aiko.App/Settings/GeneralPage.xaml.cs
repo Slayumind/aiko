@@ -2,11 +2,13 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using Aiko.Core;
+using Aiko.Core.Series;
 
 namespace Aiko.App;
 
-public partial class GeneralPage : UserControl
+public partial class GeneralPage : UserControl, IKeyedPage
 {
     private const string ReleasesPage = "https://github.com/Slayumind/aiko/releases/latest";
 
@@ -33,15 +35,36 @@ public partial class GeneralPage : UserControl
     /// controls that are gone.
     private readonly CancellationTokenSource _closing = new();
 
+    private readonly SettingsQuestion _restart;
+    private readonly CheckBox _restartBin;
+    private readonly TextBlock _restartKeep = PageLines.Under(Strings.RestartKeep);
+    private readonly SettingsQuestion _delete;
+    private readonly CheckBox _keepMemory;
+    private readonly TextBlock _memoryLine = PageLines.Under("");
+    private readonly CheckBox _keepOffice;
+    private readonly TextBlock _officeLine = PageLines.Under("");
+    private IReadOnlyList<string> _offices = [];
+    private readonly TextBlock _deletePortable = PageLines.Under(Strings.DeletePortable);
+    private readonly TextBlock _deleteWorking = PageLines.Under(Strings.DeleteWorking);
+
     public GeneralPage()
     {
         InitializeComponent();
+        _restartBin = PageLines.Tick("");
+        _restart = new SettingsQuestion(Keys, Strings.SettingsKeyStartOver, "");
+        _keepMemory = PageLines.Tick(Strings.DeleteKeepMemory, _memoryLine);
+        _keepOffice = PageLines.Tick(Strings.DeleteKeepOffice, _officeLine);
+        _delete = new SettingsQuestion(Keys, Strings.SettingsKeyRemoveAiko, "") { StaysAfter = true };
+        DiagnosticsPair.Content = Keys.Pair(SettingsKeys.CopyDiagnostics, CopyDiagnostics);
+        BuildEnd();
         Fill();
         ShowUpdate(UpdateInstall.ReadyVersion is not null ? UpdateStage.Ready : KnownNewer() ? UpdateStage.Available : UpdateStage.NotAsked);
         TryUpdateStage();
         LanguageChoiceDrop.Picked += OnLanguagePicked;
         Unloaded += (_, _) => _closing.Cancel();
     }
+
+    public PageKeys Keys { get; } = new();
 
     /// Raised after a change was saved.
     public event Action? Saved;
@@ -58,7 +81,8 @@ public partial class GeneralPage : UserControl
 
     /// Raised after the second click on "Remove Aiko", with whether the memory stays. Nothing here
     /// can be undone afterwards.
-    public event Action<bool>? DeleteRequested;
+    /// Remove Aiko: whether to keep the memory, and whether to keep the Office folders.
+    public event Action<bool, bool>? DeleteRequested;
 
     /// Raised when the window has to come back in another language.
     public event Action? ReopenRequested;
@@ -152,7 +176,7 @@ public partial class GeneralPage : UserControl
 
     /// Everything a bug report needs and nothing it does not: no tokens, no email addresses, no
     /// numbers from the limits, no paths from Claude Code.
-    private void OnCopyDiagnostics(object sender, RoutedEventArgs e)
+    private void CopyDiagnostics()
     {
         var environments = SettingsStore.LoadEnvironments();
 
@@ -174,15 +198,7 @@ public partial class GeneralPage : UserControl
             $"status line shell: {(ShellDetect.Current() == ClaudeShell.GitBash ? "Git Bash" : "PowerShell")}",
             $"log: {Log.FilePath}");
 
-        try
-        {
-            Clipboard.SetText(text);
-            DiagnosticsLine.Text = Strings.DiagnosticsCopied;
-        }
-        catch (Exception copyFailed)
-        {
-            Log.Write($"could not copy diagnostics: {copyFailed.GetType().Name}");
-        }
+        DiagnosticsLine.Text = Copying.Text(text) ? Strings.DiagnosticsCopied : Strings.CopyFailed;
     }
 
     private static string YesNo(bool value) => value ? "yes" : "no";
@@ -210,8 +226,8 @@ public partial class GeneralPage : UserControl
         }
     }
 
-    /// The one button of the line does whatever is the next step from where the line stands.
-    private async void OnUpdateButton(object sender, RoutedEventArgs e)
+    /// The one pair of the line does whatever is the next step from where the line stands.
+    private async void RunUpdate()
     {
         switch (UpdateBlock.ActionFor(_stage))
         {
@@ -227,7 +243,7 @@ public partial class GeneralPage : UserControl
                 RestartForUpdateRequested?.Invoke();
                 break;
             case UpdateAction.OpenDownloadPage:
-                OnOpenDownload(sender, e);
+                OpenDownload();
                 break;
         }
     }
@@ -388,21 +404,10 @@ public partial class GeneralPage : UserControl
         UpdateDetail.Visibility = UpdateDetail.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         ShowNews(stage is UpdateStage.Available or UpdateStage.Downloading or UpdateStage.Ready ? newer : null);
 
-        var action = UpdateBlock.ActionFor(stage);
-        UpdateButton.Content = action switch
-        {
-            UpdateAction.Install => string.Format(Strings.UpdateInstallNow, newer),
-            UpdateAction.Restart => Strings.UpdateRestartNow,
-            UpdateAction.OpenDownloadPage => Strings.OpenDownloadPage,
-            _ => Strings.CheckNow,
-        };
-
-        // The step forward is the one bright button on the page; asking again is an ordinary one.
-        var forward = action is UpdateAction.Install or UpdateAction.Restart;
-        UpdateButton.Background = Tokens.Brush(forward ? "Ink" : "Raised");
-        UpdateButton.Foreground = Tokens.Brush(forward ? "Background" : "Ink");
-        UpdateButton.IsEnabled = action != UpdateAction.None;
-        UpdateButton.Visibility = stage == UpdateStage.Downloading ? Visibility.Collapsed : Visibility.Visible;
+        // The step forward is the one bright pair on the page; asking again is an ordinary one.
+        UpdatePair.Content = SettingsKeys.Update(UpdateBlock.ActionFor(stage), newer) is { } pair
+            ? Keys.Pair(pair, RunUpdate)
+            : null;
         UpdatePercent.Visibility = stage == UpdateStage.Downloading ? Visibility.Visible : Visibility.Collapsed;
         if (stage == UpdateStage.Downloading)
         {
@@ -412,7 +417,7 @@ public partial class GeneralPage : UserControl
 
     private void ShowPercent(int percent) => UpdatePercent.Text = $"{UpdateBlock.Percent(percent)}%";
 
-    private void OnOpenDownload(object sender, RoutedEventArgs e)
+    private void OpenDownload()
     {
         try
         {
@@ -438,16 +443,20 @@ public partial class GeneralPage : UserControl
         if (missing.Count == 0)
         {
             AccessLine.Text = SettingsStore.LoadEnvironments().HasEnvironments ? Strings.AccessOk : string.Empty;
-            AccessButton.Content = Strings.AccessCheck;
-            _offeringToAdd = false;
+            ShowAccessPair(offeringToAdd: false);
             return;
         }
 
         AccessLine.Text = missing.Count == 1
             ? Strings.AccessMissingOne
             : string.Format(Strings.AccessMissingMany, missing.Count);
-        AccessButton.Content = Strings.AccessSetUp;
-        _offeringToAdd = true;
+        ShowAccessPair(offeringToAdd: true);
+    }
+
+    private void ShowAccessPair(bool offeringToAdd)
+    {
+        _offeringToAdd = offeringToAdd;
+        AccessPair.Content = Keys.Pair(SettingsKeys.Access(offeringToAdd), CheckOrAddAccess);
     }
 
     private static List<string> FoldersWithoutOurLine() =>
@@ -458,7 +467,7 @@ public partial class GeneralPage : UserControl
 
     /// The first press only looks. The second one writes, and the button says so before it does:
     /// this is somebody else's settings file, and pressing "check" should never change it.
-    private void OnCheckAccess(object sender, RoutedEventArgs e)
+    private void CheckOrAddAccess()
     {
         if (!_offeringToAdd)
         {
@@ -490,76 +499,104 @@ public partial class GeneralPage : UserControl
         }
     }
 
-    private void OnQuit(object sender, RoutedEventArgs e) => QuitRequested?.Invoke();
+    // ---- the end of the page: start over, remove Aiko, quit ----
+
+    /// The red pairs ask under their own line; quitting only closes Aiko and asks nothing.
+    private void BuildEnd()
+    {
+        EndBlock.Children.Add(PageLines.Line(Hint(Strings.RestartWhat), Keys.Pair(SettingsKeys.StartOver, _restart.Ask)));
+        _restart.Add(_restartBin);
+        _restart.Add(_restartKeep);
+        _restart.Opening += FillRestart;
+        _restart.Confirmed += () => RestartRequested?.Invoke(_restartBin.IsChecked == true);
+        EndBlock.Children.Add(_restart);
+
+        EndBlock.Children.Add(PageLines.Line(Hint(Strings.DeleteWhat), Keys.Pair(SettingsKeys.RemoveAiko, _delete.Ask)));
+        _delete.Add(_keepMemory);
+        _delete.Add(_keepOffice);
+        _delete.Add(PageLines.Under(Strings.DeleteKeep));
+        _delete.Add(_deletePortable);
+        _delete.Add(_deleteWorking);
+        _keepMemory.Checked += (_, _) => ShowWhatHappensToMemory();
+        _keepMemory.Unchecked += (_, _) => ShowWhatHappensToMemory();
+        _keepOffice.Checked += (_, _) => ShowWhatHappensToOffice();
+        _keepOffice.Unchecked += (_, _) => ShowWhatHappensToOffice();
+        _delete.Opening += FillDelete;
+        _delete.Confirmed += RemoveAiko;
+        EndBlock.Children.Add(_delete);
+
+        EndBlock.Children.Add(PageLines.Line(new Border(), Keys.Pair(SettingsKeys.Quit, () => QuitRequested?.Invoke())));
+    }
+
+    private TextBlock Hint(string text) => new() { Text = text, Style = SettingsStyles.Of("RowHint") };
 
     // ---- starting over ----
 
-    private void OnRestartAsked(object sender, RoutedEventArgs e)
+    private void FillRestart()
     {
         var environments = SettingsStore.LoadEnvironments();
-        RestartLine.Text = string.Format(Strings.RestartLine, string.Join(", ", environments.Environments.Select(env => env.Command)));
+        _restart.SetWords(string.Format(Strings.RestartLine, "{0}"), string.Join(", ", environments.Environments.Select(env => env.Command)));
 
         // Only the second environment's folder can go: .claude belongs to VS Code and Claude Desktop too.
         var second = environments.Second(Home);
-        RestartBin.IsChecked = false;
-        RestartBin.Visibility = second is null ? Visibility.Collapsed : Visibility.Visible;
-        RestartBinText.Text = second is null ? "" : string.Format(Strings.RestartBin, System.IO.Path.GetFileName(second.ConfigDirectories[0]));
+        _restartBin.IsChecked = false;
+        _restartBin.Visibility = second is null ? Visibility.Collapsed : Visibility.Visible;
+        ((TextBlock)((StackPanel)_restartBin.Content).Children[0]).Text =
+            second is null ? "" : string.Format(Strings.RestartBin, System.IO.Path.GetFileName(second.ConfigDirectories[0]));
 
-        RestartRow.Visibility = Visibility.Collapsed;
-        RestartConfirm.IsOpen = true;
+        // Under the words of the box when there is one; alone when there is not.
+        _restartKeep.Margin = new Thickness(second is null ? 0 : 30, 2, 0, 0);
     }
-
-    private void OnRestartCancelled(object sender, RoutedEventArgs e)
-    {
-        RestartConfirm.IsOpen = false;
-        RestartRow.Visibility = Visibility.Visible;
-    }
-
-    private void OnRestartConfirmed(object sender, RoutedEventArgs e) => RestartRequested?.Invoke(RestartBin.IsChecked == true);
 
     // ---- removing Aiko ----
 
-    private void OnDeleteAsked(object sender, RoutedEventArgs e)
+    private void FillDelete()
     {
         var environments = SettingsStore.LoadEnvironments();
-        DeleteLine.Text = string.Format(
-            Strings.DeleteLine, string.Join(", ", environments.Environments.Select(env => env.Command)));
+        _delete.SetWords(string.Format(Strings.DeleteLine, "{0}"), string.Join(", ", environments.Environments.Select(env => env.Command)));
 
         // A copy unpacked from the zip has no uninstaller to call, and Windows will not let a
         // running program delete itself. The person is told before they agree, not after.
-        DeletePortable.Visibility = Uninstall.HasUninstaller ? Visibility.Collapsed : Visibility.Visible;
+        _deletePortable.Visibility = Uninstall.HasUninstaller ? Visibility.Collapsed : Visibility.Visible;
+        _deleteWorking.Visibility = Visibility.Collapsed;
 
         // The memory is the one thing here the person cannot make again, so it stays unless they
         // say no. With nothing in it there is nothing to ask about.
-        DeleteKeepMemory.IsChecked = true;
-        DeleteMemory.Visibility = Uninstall.MemoryIsWorthKeeping() ? Visibility.Visible : Visibility.Collapsed;
+        _keepMemory.IsChecked = true;
+        _keepMemory.IsEnabled = true;
+        _keepMemory.Visibility = Uninstall.MemoryIsWorthKeeping() ? Visibility.Visible : Visibility.Collapsed;
         ShowWhatHappensToMemory();
 
-        DeleteRow.Visibility = Visibility.Collapsed;
-        DeleteConfirm.IsOpen = true;
+        // The Office is the person's plan: it stays unless they say no (D-601). Without Office
+        // folders on this disk there is nothing to ask about.
+        _offices = Uninstall.OfficeFolders();
+        _keepOffice.IsChecked = true;
+        _keepOffice.IsEnabled = true;
+        _keepOffice.Visibility = _offices.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        ShowWhatHappensToOffice();
     }
 
-    private void OnDeleteKeepMemoryChanged(object sender, RoutedEventArgs e) => ShowWhatHappensToMemory();
+    /// The line under the tick of the Office: the folders that stay, or that they go too.
+    private void ShowWhatHappensToOffice()
+    {
+        var folders = string.Join(Strings.OfficeStepAnd, _offices.Select(PageLines.PathInText));
+        _officeLine.Text = string.Format(_keepOffice.IsChecked == true ? Strings.DeleteOfficeStays : Strings.DeleteOfficeGoes, folders);
+    }
+
 
     /// The line under the tick says what the tick does now: where the file stays, or that it goes.
     private void ShowWhatHappensToMemory() =>
-        DeleteMemoryLine.Text = DeleteKeepMemory.IsChecked == true
+        _memoryLine.Text = _keepMemory.IsChecked == true
             ? string.Format(Strings.DeleteMemoryStays, MemoryStore.Path)
             : Strings.DeleteMemoryGoes;
 
-    private void OnDeleteCancelled(object sender, RoutedEventArgs e)
+    /// Claude Code can take seconds to forget the plugins, so the strip stays and says what is
+    /// happening, and takes no second answer while it happens.
+    private void RemoveAiko()
     {
-        DeleteConfirm.IsOpen = false;
-        DeleteRow.Visibility = Visibility.Visible;
-    }
-
-    /// Claude Code can take seconds to forget the plugins, so the page says what is happening and
-    /// takes no second press while it happens.
-    private void OnDeleteConfirmed(object sender, RoutedEventArgs e)
-    {
-        DeleteButtons.Visibility = Visibility.Collapsed;
-        DeleteWorking.Visibility = Visibility.Visible;
-        DeleteKeepMemory.IsEnabled = false;
-        DeleteRequested?.Invoke(DeleteKeepMemory.IsChecked == true);
+        _deleteWorking.Visibility = Visibility.Visible;
+        _keepMemory.IsEnabled = false;
+        _keepOffice.IsEnabled = false;
+        DeleteRequested?.Invoke(_keepMemory.IsChecked == true, _keepOffice.IsChecked == true);
     }
 }

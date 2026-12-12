@@ -149,14 +149,6 @@ public enum OfficeDay {
         OfficeResult(office.with { $0.dailyNorm = min(max(norm, 1), maxDailyNorm) })
     }
 
-    /// The owner ends the day: what is not done goes to tomorrow (D-484).
-    public static func closeDay(_ office: OfficeData) -> OfficeData {
-        let carried = list(office, .today)
-            .filter { $0.status != .done }
-            .map { card in card.with { $0.focus = card.focus!.with { $0.list = .tomorrow } } }
-        return reorder(office, list(office, .tomorrow) + carried)
-    }
-
     /// Brings focus to this date. On a new day Tomorrow becomes Today, what was not done today stays
     /// in Today, done cards leave focus, and on a new week "later this week" is cleared. Then the
     /// repeating cards whose day has come step in. Safe to call on every read.

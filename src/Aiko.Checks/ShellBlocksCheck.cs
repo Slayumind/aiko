@@ -22,7 +22,7 @@ static class ShellBlocksCheck
     public static int Run(string outFolder, string? tests = null)
     {
         Directory.CreateDirectory(outFolder);
-        var work = Path.Combine(Path.GetTempPath(), "aiko-shell-blocks");
+        var work = CheckFolder.Fresh("shell-blocks");
         Directory.CreateDirectory(work);
         File.WriteAllText(Path.Combine(work, "note.txt"), "lantern\n");
         Process.Start(new ProcessStartInfo("git", "init -q") { WorkingDirectory = work, CreateNoWindow = true })?.WaitForExit(10_000);

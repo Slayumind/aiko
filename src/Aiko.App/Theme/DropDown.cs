@@ -91,7 +91,7 @@ sealed class DropDown : UserControl
 
     private void Build()
     {
-        var chevron = Marks.Line("M0,0 L4,4 L8,0");
+        var chevron = Marks.Chevron();
         chevron.Margin = new Thickness(8, 1, 0, 0);
         chevron.RenderTransformOrigin = new Point(0.5, 0.5);
         chevron.RenderTransform = _chevronTurn;
@@ -107,9 +107,7 @@ sealed class DropDown : UserControl
         row.Children.Add(chevron);
         row.Children.Add(_chosen);
 
-        var hover = new Border { Background = Brush("HoverLayer"), Opacity = 0 };
         var face = new Grid();
-        face.Children.Add(hover);
         face.Children.Add(new Border { Padding = new Thickness(10, 0, 10, 0), Child = row });
 
         _button.Height = 30;
@@ -119,8 +117,11 @@ sealed class DropDown : UserControl
         _button.BorderThickness = new Thickness(1);
         _button.Cursor = Cursors.Hand;
         _button.Child = face;
-        _button.MouseEnter += (_, _) => hover.BeginAnimation(OpacityProperty, Motion.To(1, Motion.Hover, Motion.Standard));
-        _button.MouseLeave += (_, _) => hover.BeginAnimation(OpacityProperty, Motion.To(0, Motion.Hover, Motion.Standard));
+        // Under the mouse the chevron and the line of the field grow brighter (D-540).
+        var light = Hover.Light();
+        Hover.Brighten(_button, light);
+        _button.MouseEnter += (_, _) => Hover.Fade(light, on: true);
+        _button.MouseLeave += (_, _) => Hover.Fade(light, on: false);
         // The list opens on the press, not the release, as native menus and Radix do: a press,
         // a slide to an item and a release picks it.
         _button.MouseLeftButtonDown += (_, e) =>
@@ -136,7 +137,6 @@ sealed class DropDown : UserControl
         _listFrame.PreviewMouseLeftButtonUp += (_, _) => _popup.StaysOpen = false;
         Motion.SetPress(_button, true);
 
-        _listFrame.Padding = new Thickness(4);
         _listFrame.Margin = new Thickness(0, 4, 0, 12);
         _listFrame.Child = _list;
 
@@ -170,7 +170,7 @@ sealed class DropDown : UserControl
         _popup.AllowsTransparency = true;
         _popup.StaysOpen = false;
         _popup.Child = _listFrame;
-        _popup.Closed += (_, _) => _chevronTurn.BeginAnimation(RotateTransform.AngleProperty, Motion.To(0, Motion.Expand, Motion.Standard));
+        _popup.Closed += (_, _) => _chevronTurn.BeginAnimation(RotateTransform.AngleProperty, Motion.To(0, Motion.Screen, Motion.Standard));
 
         var root = new Grid();
         root.Children.Add(_button);
@@ -218,7 +218,7 @@ sealed class DropDown : UserControl
 
         PopupZoom.Fit(_popup);
         Motion.OpenPopup(_popup, _listFrame, above: false);
-        _chevronTurn.BeginAnimation(RotateTransform.AngleProperty, Motion.To(180, Motion.Expand, Motion.Standard));
+        _chevronTurn.BeginAnimation(RotateTransform.AngleProperty, Motion.To(180, Motion.Screen, Motion.Standard));
     }
 
     private void Close() => _popup.IsOpen = false;
@@ -305,7 +305,7 @@ sealed class DropDown : UserControl
         FontFamily = Tokens.Mono,
         FontSize = Tokens.Get<double>("TextTiny"),
         Foreground = Tokens.Brush("Muted"),
-        Margin = new Thickness(8, first ? 4 : 10, 8, 4),
+        Margin = new Thickness(FloatingList.Inset, first ? 4 : 10, FloatingList.Inset, 4),
     };
 
     private Border Item(int index)
@@ -328,14 +328,8 @@ sealed class DropDown : UserControl
         row.Children.Add(tick);
         row.Children.Add(text);
 
-        var item = new Border
-        {
-            Height = 28,
-            Padding = new Thickness(8, 0, 8, 0),
-            Background = index == _highlighted ? Brush("Raised") : Brushes.Transparent,
-            Cursor = Cursors.Hand,
-            Child = row,
-        };
+        var item = FloatingList.Row(row);
+        item.Background = index == _highlighted ? Brush("Raised") : Brushes.Transparent;
 
         // Only a pointer that moves lights a row: a still one under a list that changed keeps the
         // row of the keyboard.

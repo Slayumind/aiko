@@ -23,13 +23,7 @@ namespace Aiko.App;
 [System.Runtime.Versioning.SupportedOSPlatform("windows10.0.17763")]
 sealed class RowDrag
 {
-    /// The numbers of the Office (office-dnd.ts, desktop-board.tsx): the distance that starts a
-    /// drag, the tilt of the copy, the pale place, the slide of the others and the landing.
-    private const double StartDistance = 6;
-    private const double Tilt = -2;
-    private const double PaleOpacity = 0.3;
-    private static readonly Duration Slide = new(TimeSpan.FromMilliseconds(250));
-    private static readonly Duration Landing = new(TimeSpan.FromMilliseconds(180));
+    /// The numbers of every drag are in Motion: DragStart, DragTilt, DragPale, Slide, and the landing over Expand with Glide.
 
     /// Room around the copy inside its popup, for the tilt and the shadow.
     private const double Room = 16;
@@ -98,7 +92,7 @@ sealed class RowDrag
                 return;
             }
 
-            if ((e.GetPosition(_rows) - press.From).Length >= StartDistance)
+            if ((e.GetPosition(_rows) - press.From).Length >= Motion.DragStart)
             {
                 Start(press);
             }
@@ -133,7 +127,7 @@ sealed class RowDrag
         };
         MoveCopy(0, _folder[_from].Top);
         _layer.IsOpen = true;
-        press.Row.Opacity = PaleOpacity;
+        press.Row.Opacity = Motion.DragPale;
 
         Dragging = true;
         _rows.CaptureMouse();
@@ -154,7 +148,7 @@ sealed class RowDrag
         Padding = new Thickness(10, 8, 10, 8),
         Background = Tokens.Brush("Raised"),
         RenderTransformOrigin = new Point(0.5, 0.5),
-        RenderTransform = new RotateTransform(Motion.IsOn ? Tilt : 0),
+        RenderTransform = new RotateTransform(Motion.IsOn ? Motion.DragTilt : 0),
         Child = card,
     };
 
@@ -208,11 +202,11 @@ sealed class RowDrag
             if (at != _from)
             {
                 var passed = _to > _from ? at > _from && at <= _to : at < _from && at >= _to;
-                SlideTo(_folder[at].Row, !passed ? 0 : _to > _from ? -moving : moving, Slide);
+                SlideTo(_folder[at].Row, !passed ? 0 : _to > _from ? -moving : moving, Motion.Screen);
             }
         }
 
-        SlideTo(_folder[_from].Row, PlaceShift(), Slide);
+        SlideTo(_folder[_from].Row, PlaceShift(), Motion.Screen);
     }
 
     private static void SlideTo(FrameworkElement row, double y, Duration time)
@@ -296,13 +290,13 @@ sealed class RowDrag
 
         // Where the pale place will stand once its slide ends: the new top of the row.
         var landing = (drop ? row.Top + PlaceShift() : row.Top) - Room;
-        var glide = new DoubleAnimation(landing, Landing) { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } };
+        var glide = new DoubleAnimation(landing, Motion.Screen) { EasingFunction = Motion.Glide };
         glide.Completed += (_, _) => Done();
         _layer.BeginAnimation(Popup.VerticalOffsetProperty, glide);
-        _layer.BeginAnimation(Popup.HorizontalOffsetProperty, new DoubleAnimation(-Room, Landing) { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } });
+        _layer.BeginAnimation(Popup.HorizontalOffsetProperty, new DoubleAnimation(-Room, Motion.Screen) { EasingFunction = Motion.Glide });
         if (copy.RenderTransform is RotateTransform tilt)
         {
-            tilt.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(0, Landing));
+            tilt.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(0, Motion.Screen));
         }
     }
 

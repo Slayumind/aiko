@@ -4,10 +4,11 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using Aiko.Core;
+using Aiko.Core.Series;
 
 namespace Aiko.App;
 
-public partial class EnvironmentPage : UserControl
+public partial class EnvironmentPage : UserControl, IKeyedPage
 {
     private static readonly string Home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
@@ -20,14 +21,36 @@ public partial class EnvironmentPage : UserControl
     private bool _filling;
     private Waiter? _signIn;
 
+    private readonly SettingsQuestion _remove;
+    private readonly CheckBox _recycle;
+    private readonly TextBlock _recycleWhy = PageLines.Under(Strings.RecycleWhy);
+    private readonly SettingsQuestion _unbind;
+
+    /// The bound folder chosen in the list: Del unbinds it.
+    private string? _chosen;
+
     public EnvironmentPage(EnvironmentsEditor editor, string folder)
     {
         InitializeComponent();
         _editor = editor;
         _folder = folder;
+        _recycle = PageLines.Tick(Strings.MoveToRecycleBin, _recycleWhy);
+        _recycleWhy.Visibility = Visibility.Collapsed;
+        _recycle.Checked += (_, _) => _recycleWhy.Visibility = Visibility.Visible;
+        _recycle.Unchecked += (_, _) => _recycleWhy.Visibility = Visibility.Collapsed;
+        _remove = new SettingsQuestion(Keys, Strings.SettingsKeyRemoveEnvironment, "");
+        _remove.Add(_recycle);
+        _remove.Opening += () => _recycle.IsChecked = false;
+        _remove.Confirmed += RemoveConfirmed;
+        _unbind = new SettingsQuestion(Keys, Strings.SettingsKeyRemoveBinding, "");
+        _unbind.Confirmed += UnbindChosen;
+        UnbindHost.Content = _unbind;
+        SetUpPair.Content = Keys.Pair(SettingsKeys.SetUpCommands, () => ChecklistRequested?.Invoke(ChecklistItem.Commands));
         _editor.Changed += Fill;
         Fill();
     }
+
+    public PageKeys Keys { get; } = new();
 
     /// Opens the checklist at the item that sets up what this page is missing.
     public event Action<ChecklistItem>? ChecklistRequested;
@@ -80,12 +103,11 @@ public partial class EnvironmentPage : UserControl
 
         Email.Text = account.Email ?? "—";
         PlanText.Text = account.PlanLabel.Length > 0 ? account.PlanLabel : "—";
-        StateDot.Fill = signedIn ? Tokens.Brush("Positive") : Brushes.Transparent;
-        StateDot.Stroke = signedIn ? null : Tokens.Brush("Muted");
-        StateDot.StrokeThickness = Tokens.Get<double>("IconLine");
+        // The state is a sign, as in every row (D-552): [x] signed in, [ ] not yet.
+        StateSign.Content = SignMark.Create(signedIn ? Aiko.Core.Series.StateSign.Done : Aiko.Core.Series.StateSign.Open);
         StateText.Text = signedIn ? Strings.StateConnected : Strings.StateSignInNeeded;
-        FolderLine.Text = ShortPath(_folder);
-        SignInButton.Content = signedIn ? Strings.SignInAgain : Strings.SignIn;
+        FolderLine.Text = PageLines.ShortPath(_folder);
+        SignInPair.Content = Keys.Pair(SettingsKeys.SignIn(signedIn), SignIn);
 
         DirectToggle.IsChecked = environment.DirectMode;
         DirectWhat.Text = account.Plan is ClaudePlan.Team or ClaudePlan.Enterprise
@@ -107,16 +129,13 @@ public partial class EnvironmentPage : UserControl
         FillBound(environment, two);
         FillOffice(environment, settings);
         NeedCommandsPanel.IsOpen = two && !CommandFolder.IsSetUp;
-        AddFolderButton.Visibility = two ? Visibility.Visible : Visibility.Collapsed;
+        FolderPairs.Content = two ? FolderKeys(environment) : null;
         DefaultRow.Visibility = two ? Visibility.Visible : Visibility.Collapsed;
         DefaultToggle.IsChecked = isDefault;
         OneEnvironmentNote.Text = string.Format(Strings.FoldersOneEnvironment, environment.Name);
         OneEnvironmentNote.Visibility = two ? Visibility.Collapsed : Visibility.Visible;
 
-        var removable = EnvironmentEdits.CanRemove(settings, environment.Name, Home);
-        KeepClaudeNote.Visibility = removable ? Visibility.Collapsed : Visibility.Visible;
-        RemoveButton.Visibility = removable && !ConfirmPanel.IsOpen ? Visibility.Visible : Visibility.Collapsed;
-        ConfirmLine.Text = string.Format(Strings.RemoveEnvironmentLine, environment.Command, environment.Name);
+        FillEnd(environment, EnvironmentEdits.CanRemove(settings, environment.Name, Home));
 
         _filling = false;
     }
@@ -140,9 +159,20 @@ public partial class EnvironmentPage : UserControl
             .Where(f => environment.OfficeFolder is not { } office || !RealClaude.SameFolder(f, office))
             .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
             .ToList();
+        // The first folder is chosen until another one is: Del always has a folder to name.
+        if (!others.Any(f => _chosen is not null && RealClaude.SameFolder(f, _chosen)))
+        {
+            _chosen = others.FirstOrDefault();
+        }
+
         foreach (var folder in others)
         {
-            BoundList.Children.Add(FolderRow(folder));
+            BoundList.Children.Add(FolderRow(folder, _chosen is not null && RealClaude.SameFolder(folder, _chosen)));
+        }
+
+        if (_chosen is not null)
+        {
+            _unbind.SetWords(Strings.SettingsUnbindAsk, _chosen, environment.Name);
         }
 
         if (others.Count == 0 && environment.OfficeFolder is null)
@@ -151,13 +181,13 @@ public partial class EnvironmentPage : UserControl
         }
     }
 
-    /// One bound folder: its path and a cross that unbinds it; under a folder that just came from
-    /// another environment, a line that says from which.
-    private Border FolderRow(string folder)
+    /// One bound folder: its path, raised when chosen; a click chooses it, and Del unbinds the
+    /// chosen one. Under a folder that just came from another environment, a line that says from which.
+    private Border FolderRow(string folder, bool chosen)
     {
         var path = new TextBlock
         {
-            Text = folder,
+            Text = PageLines.ShortPath(folder),
             Style = (Style)FindResource("RowNote"),
             Foreground = Tokens.Brush("Ink"),
             TextTrimming = TextTrimming.CharacterEllipsis,
@@ -165,32 +195,58 @@ public partial class EnvironmentPage : UserControl
             ToolTip = folder,
         };
 
-        var remove = Widgets.IconAction("cross", Strings.RemoveBinding, () => _editor.Commit(EnvironmentEdits.Unbind(_editor.Current, folder), "unbound a folder"), ActionSize.Row, glyph: GlyphSize.Small);
-        remove.VerticalAlignment = VerticalAlignment.Center;
-        remove.Margin = new Thickness(8, 0, 0, 0);
-
-        var line = new DockPanel();
-        DockPanel.SetDock(remove, Dock.Right);
-        line.Children.Add(remove);
-        line.Children.Add(path);
-
         var inside = new StackPanel();
-        inside.Children.Add(line);
+        inside.Children.Add(path);
         if (_moved is { } moved && RealClaude.SameFolder(moved.Folder, folder))
         {
             inside.Children.Add(new TextBlock { Text = string.Format(Strings.FolderMovedFrom, moved.From), Style = (Style)FindResource("RowHint"), Margin = new Thickness(0, 2, 0, 0) });
         }
 
-        return new Border
+        var row = new Border
         {
-            Background = Tokens.Brush("HoverLayer"),
-            Padding = new Thickness(10, 4, 4, 4),
+            Background = Tokens.Brush(chosen ? "Raised" : "SoftFill"),
+            Padding = new Thickness(10, 6, 10, 6),
             Margin = new Thickness(0, 0, 0, 4),
+            Cursor = Cursors.Hand,
             Child = inside,
         };
+        row.MouseLeftButtonUp += (_, _) =>
+        {
+            _chosen = folder;
+            Fill();
+        };
+        return row;
     }
 
-    private void OnAddFolder(object sender, RoutedEventArgs e)
+    /// «A add» and, with a folder to unbind, the red «Del unbind» under the list.
+    private StackPanel FolderKeys(AikoEnvironment environment)
+    {
+        var add = Keys.Pair(SettingsKeys.AddFolder, PickFolder);
+        if (!Unbinding(environment))
+        {
+            return PageLines.Pairs(add);
+        }
+
+        return PageLines.Pairs(add, Keys.Pair(SettingsKeys.Unbind, _unbind.Ask));
+    }
+
+    /// A bound folder is chosen: Del unbinds it, and the removal of the environment waits (D-567).
+    private bool Unbinding(AikoEnvironment environment) =>
+        environment.ProjectFolders.Any(f => _chosen is not null && RealClaude.SameFolder(f, _chosen));
+
+    /// The question before a folder leaves this environment.
+    private void UnbindChosen()
+    {
+        if (_chosen is not { } folder)
+        {
+            return;
+        }
+
+        _chosen = null;
+        _editor.Commit(EnvironmentEdits.Unbind(_editor.Current, folder), "unbound a folder");
+    }
+
+    private void PickFolder()
     {
         var dialog = new Microsoft.Win32.OpenFolderDialog { Title = Strings.PickProject };
         if (dialog.ShowDialog() == true)
@@ -230,15 +286,9 @@ public partial class EnvironmentPage : UserControl
         }
     }
 
-    private void OnSetUpCommands(object sender, RoutedEventArgs e) => ChecklistRequested?.Invoke(ChecklistItem.Commands);
-
-    /// The folder the way people read it: ~\.claude-work rather than the whole path.
-    private static string ShortPath(string folder) =>
-        folder.StartsWith(Home, StringComparison.OrdinalIgnoreCase) ? "~" + folder[Home.Length..] : folder;
-
     // ---- the account ----
 
-    private void OnSignIn(object sender, RoutedEventArgs e)
+    private void SignIn()
     {
         var opened = ClaudeLauncher.Open(_folder, Home);
         OpenedLine.Text = opened ? Strings.ClaudeOpened : Strings.ClaudeDidNotOpen;
@@ -249,7 +299,7 @@ public partial class EnvironmentPage : UserControl
         }
 
 
-        // The dot turns green by itself once the sign-in is done in the browser.
+        // The sign turns to [x] by itself once the sign-in is done in the browser.
         if (!File.Exists(ClaudeInstall.CredentialsPathIn(ThisComputer.Platform, _folder)))
         {
             _signIn?.Dispose();
@@ -272,7 +322,7 @@ public partial class EnvironmentPage : UserControl
 
     private void OnNameKeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Enter)
+        if (InputKeys.IsKey(e.Key, InputAction.Open))
         {
             CommitName();
             e.Handled = true;
@@ -283,7 +333,7 @@ public partial class EnvironmentPage : UserControl
 
     private void OnCommandKeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Enter)
+        if (InputKeys.IsKey(e.Key, InputAction.Open))
         {
             CommitCommand();
             e.Handled = true;
@@ -354,7 +404,7 @@ public partial class EnvironmentPage : UserControl
         _editor.Commit(EnvironmentEdits.SetCommand(_editor.Current, environment.Name, wanted), "changed a command");
     }
 
-    private void OnTakeSuggestion(object sender, RoutedEventArgs e)
+    private void TakeSuggestion()
     {
         if (_suggestion is null)
         {
@@ -370,7 +420,7 @@ public partial class EnvironmentPage : UserControl
         SuggestionPanel.IsOpen = _suggestion is not null;
         if (_suggestion is not null)
         {
-            SuggestionButton.Content = string.Format(Strings.RenameCommandTo, _suggestion);
+            SuggestionPair.Content = Keys.Pair(SettingsKeys.Rename(_suggestion), TakeSuggestion);
         }
 
         CommandNote.Visibility = _suggestion is null ? Visibility.Visible : Visibility.Collapsed;
@@ -391,24 +441,23 @@ public partial class EnvironmentPage : UserControl
     }
 
 
-    // ---- removing: a second click, and the Recycle Bin only when ticked ----
+    // ---- removing: a red question, and the Recycle Bin only when ticked ----
 
-    private void OnRemoveAsked(object sender, RoutedEventArgs e)
+    /// The line at the end of the page: why .claude stays, or the red pair that removes the
+    /// environment, with its question under it.
+    private void FillEnd(AikoEnvironment environment, bool removable)
     {
-        RemoveButton.Visibility = Visibility.Collapsed;
-        ConfirmPanel.IsOpen = true;
+        EndBlock.Children.Clear();
+        var note = new TextBlock { Text = removable ? "" : Strings.KeepClaude, Style = SettingsStyles.Of("RowHint") };
+        EndBlock.Children.Add(removable
+            ? PageLines.Line(note, Keys.Pair(Unbinding(environment) ? SettingsKeys.RemoveEnvironment with { Tone = KeyTone.Closed } : SettingsKeys.RemoveEnvironment, _remove.Ask))
+            : note);
+        _remove.SetWords(Strings.RemoveEnvironmentLine, environment.Command, environment.Name);
+        (_remove.Parent as Panel)?.Children.Remove(_remove);
+        EndBlock.Children.Add(_remove);
     }
 
-    private void OnRemoveCancelled(object sender, RoutedEventArgs e)
-    {
-        ConfirmPanel.IsOpen = false;
-        RecycleBox.IsChecked = false;
-        RemoveButton.Visibility = Visibility.Visible;
-    }
-
-    private void OnRecycleChanged(object sender, RoutedEventArgs e) => RecycleWhyPanel.IsOpen = RecycleBox.IsChecked == true;
-
-    private void OnRemoveConfirmed(object sender, RoutedEventArgs e)
+    private void RemoveConfirmed()
     {
         if (Current is not { } environment)
         {
@@ -416,7 +465,7 @@ public partial class EnvironmentPage : UserControl
         }
 
         var name = environment.Name;
-        var toBin = RecycleBox.IsChecked == true;
+        var toBin = _recycle.IsChecked == true;
         Leave();
         AskBeforeRemoving(name, () =>
         {

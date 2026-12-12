@@ -1,6 +1,6 @@
 ---
 name: envoy
-description: Go on an errand for the user - help a colleague in Slack or another work chat yourself, as Aiko, from the user's account. Takes a short mandate from the user first (who, what, what is allowed, until when), introduces itself to the colleague, asks questions in one batch, checks the thread for answers on a schedule, does the work with the tools of the session, and brings anything outside the mandate back to the user. Use when the user says "help X with Y", "go to X and sort it out", "talk to X yourself", «помоги Насте с …», «сходи к Илье», «договорись с …», or forwards a colleague's request and asks you to handle it.
+description: Go on an errand for the user - help a colleague in Slack or another work chat yourself, as Aiko, from the user's account. Takes a short mandate from the user first (who, what, what is allowed, until when), introduces itself to the colleague, asks questions in one batch, checks the thread for answers on a schedule, does the work with the tools of the session, and brings anything outside the mandate back to the user. Use when the user wants you to talk to a colleague yourself - "go to X and sort it out", "talk to X yourself", «сходи к Илье», «договорись с …», «помоги Насте с … сама» - or forwards a colleague's request and asks you to handle it with them, or when an errand the user already approved goes on. Not for a draft the user sends in their own name.
 ---
 
 # aiko envoy
@@ -78,6 +78,10 @@ so the colleague and the user see at once who is speaking.
 - **Emoji are optional.** Where the messenger has no emoji, or the place is formal (email, an
   official channel), the name in bold and the quote block are enough. Where there is no quote block
   either, the name at the start still goes.
+- **An empty line inside the quote is `>` and a no-break space** (U+00A0). The Slack connector
+  drops a bare `>` line, so the parts of the message stick together; a zero-width space gives a gap
+  that is too tall. The connector's read-back does not show these gaps either: check the look on a
+  screenshot from the user, not in the text it returns.
 - **One face, only at the start.** It is a mark, not decoration: no other emoji in the text.
 
 ## 4. The first message

@@ -11,15 +11,17 @@ extension Bridge {
         OfficeBridge.configDirectoryFrom(arguments) ?? configDirectory(AikoFolders.forThisMac())
     }
 
-    /// The session start hook of the Office plugin: a few lines for the model. Nothing at all when
-    /// this folder is not an environment with an Office or its Office cannot be read.
+    /// The session start hook of the Office plugin: a few lines for the model, and the work of the
+    /// session when Aiko's terminal linked it (D-547). Nothing at all when this folder is not an
+    /// environment with an Office or its Office cannot be read.
     static func answerOfficeStart(_ configDirectory: String, _ input: String) {
         guard let environments = locateOffice(configDirectory), let folder = officeFolder(environments.here),
               let office = try? OfficeDisk.read(folder, OfficeMoment.now().day).office else {
             return
         }
 
-        write(OfficeBridge.startOutput(office, environments.here.name, OfficeBridge.folderIn(input)))
+        let session = ProcessInfo.processInfo.environment[TerminalEvent.sessionVariable]
+        write(OfficeBridge.startOutput(office, OfficeBridge.startFrom(environments.here.name, input, session)))
     }
 
     /// The MCP server with the Office tools: one JSON-RPC message per line, until Claude Code closes
@@ -76,15 +78,35 @@ extension Bridge {
             return OfficeServer.answer(line, empty).line
         }
 
-        guard let environments = locateOffice(configDirectory), let folder = officeFolder(environments.here) else {
+        guard let environments = locateOffice(configDirectory), officeFolder(environments.here) != nil else {
             return OfficeServer.noOfficeReply(line)
         }
 
-        var input = empty
-        input.environment = environments.here.name
-        input.others = { OfficeDisk.readOthers(environments.others, now.day) }
+        // The agent of any environment works with the whole Office (D-563): only the environments
+        // with an Office folder take part.
+        let all = ([environments.here] + environments.others).filter { officeFolder($0) != nil }
         do {
-            return try OfficeDisk.change(folder, now.day) { book, spoiled in
+            if OfficeServer.spans(line) {
+                let inputs = try all.map { environment -> OfficeServerInput in
+                    var input = empty
+                    input.environment = environment.name
+                    input.book = try OfficeDisk.read(environment.officeFolder!, now.day)
+                    input.others = { OfficeDisk.readOthers(all.filter { $0 != environment }, now.day) }
+                    return input
+                }
+                return OfficeServer.answerAcross(line, inputs)
+            }
+
+            let decks = try all.map { environment in
+                OfficeRouteEnvironment(
+                    environment.name, try OfficeDisk.read(environment.officeFolder!, now.day).office.decks.map(\.code))
+            }
+            let target = OfficeServer.targetOf(line, decks, here: environments.here.name)
+            let there = all.first { $0.name == target } ?? environments.here
+            var input = empty
+            input.environment = there.name
+            input.others = { OfficeDisk.readOthers(all.filter { $0 != there }, now.day) }
+            return try OfficeDisk.change(there.officeFolder!, now.day) { book, spoiled in
                 // A spoiled file reads as an empty Office: the agent must neither read it nor fill it.
                 if let spoiled {
                     return (book, OfficeServer.spoiledReply(line, spoiled))

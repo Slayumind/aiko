@@ -7,55 +7,65 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using Aiko.App;
 using Aiko.Core;
+using Aiko.Core.Office;
+using Aiko.Core.Series;
+using Aiko.Core.Terminal;
 
 namespace Aiko.Checks;
 
 /// --snapshot-office out.png <office folder> <page> [deck] [width] [height] [other office]: one screen of the Office
 /// drawn from the files of an Office folder, the way the window shows it. Nothing is written to the
-/// folder: the screen only reads. Pages: Decks, Deck, Focus, Roadmap, Archive.
+/// folder: the screen only reads. Pages: Plan, Decks, Deck, Dashboard, Search. The same screens in the
+/// whole window, title bar included: --snapshot-terminal out.png office:<page>[:deck] <office folder>
+/// [other office folder] (TerminalSnapshot).
 static class OfficeSnapshot
 {
     public static int Run(string[] args)
     {
         if (args is not [_, var path, var folder, var pageName, ..] || !Enum.TryParse<OfficePage>(pageName, ignoreCase: true, out var page))
         {
-            Log.Write("--snapshot-office: out.png <office folder> <Decks | Deck | Focus | Roadmap | Archive> [deck] [width] [height] [other office folder]");
+            Log.Write("--snapshot-office: out.png <office folder> <Plan | Decks | Deck | Dashboard | Search> [deck] [width] [height] [other office folder]");
             return 1;
         }
 
         _ = Tips.Install(new Application());
         var deck = args.Length > 4 && args[4] != "-" ? args[4] : null;
+        var newDeck = deck;
         var width = args.Length > 5 && double.TryParse(args[5], out var w) ? w : 1200;
         var height = args.Length > 6 && double.TryParse(args[6], out var h) ? h : 760;
 
-        // The Office of the other environment, for the count of both on Focus: given, or none. The
+        // The Office of the other environment: given, or none. With it the scene shows both
+        // environments, as the window does (D-521), the first one named Aiko and the other Work. The
         // snapshot never reads the settings of this computer.
         var other = args.Length > 7 && args[7] != "-" ? args[7] : null;
-        OfficeFocusView.OtherOffices = _ => other is null ? [] : [other];
-
-        // States of the archive for a picture: AIKO_TRY_SEARCH=<text> types into its search,
-        // AIKO_TRY_ASK=<card number> opens the delete dialog of that card.
-        OfficeArchiveView.TrySearch = Environment.GetEnvironmentVariable("AIKO_TRY_SEARCH");
-        OfficeArchiveView.TryAsk = int.TryParse(Environment.GetEnvironmentVariable("AIKO_TRY_ASK"), out var ask) ? ask : null;
+        OpenDoors();
+        // A deck «+new…» opens the panel of a new deck over the Plan, as the «+» of the column does.
+        var tryNewDeck = deck?.StartsWith("+new", StringComparison.Ordinal) == true;
+        if (tryNewDeck)
+        {
+            deck = null;
+        }
 
         var watch = System.Diagnostics.Stopwatch.StartNew();
-        var environment = new AikoEnvironment("Snapshot", ["snapshot"]) { OfficeFolder = folder };
-        var scene = new OfficeScene(new OfficeStore(environment, Dispatcher.CurrentDispatcher), new OfficePlace(page, deck));
+        var scene = Scene(folder, other, page, deck);
         var frame = new Border { Width = width, Height = height, Child = scene };
         frame.Measure(new Size(width, height));
         frame.Arrange(new Rect(0, 0, width, height));
         frame.UpdateLayout();
         var firstDraw = watch.ElapsedMilliseconds;
 
-        if (page == OfficePage.Decks && deck is not null && deck.StartsWith("+new", StringComparison.Ordinal))
+        if (tryNewDeck)
         {
-            OpenNewDeck(frame, deck);
+            scene.NewDeck(scene.Stores[0]);
+            frame.UpdateLayout();
+            TypeNewDeck(frame, newDeck!);
         }
 
-        // AIKO_TRY_EDIT=1 on a deck opens its panel by the pencil, for a look at the deck edit.
-        if (page == OfficePage.Deck && Environment.GetEnvironmentVariable("AIKO_TRY_EDIT") == "1")
+        // AIKO_TRY_DECK_FOLDER=<path> puts a folder into the open panel of a deck, as the dialog would.
+        if (Environment.GetEnvironmentVariable("AIKO_TRY_DECK_FOLDER") is { Length: > 0 } deckFolder
+            && Tree.Find<OfficeNewDeckPanel>(frame, _ => true) is { } panel)
         {
-            Find<Button>(frame, b => Equals(b.ToolTip, Strings.OfficeEditDeck))?.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            panel.SetFolder(deckFolder);
             frame.UpdateLayout();
         }
 
@@ -65,7 +75,7 @@ static class OfficeSnapshot
         if (double.TryParse(Environment.GetEnvironmentVariable("AIKO_TRY_SCROLL"), out var scroll))
         {
             watch.Restart();
-            if (Longest(frame) is { } viewer)
+            if (Tree.Walk(frame).OfType<ScrollViewer>().MaxBy(viewer => viewer.ScrollableHeight) is { } viewer)
             {
                 viewer.ScrollToVerticalOffset(scroll);
                 frame.UpdateLayout();
@@ -74,7 +84,7 @@ static class OfficeSnapshot
             scrolled = watch.ElapsedMilliseconds;
         }
 
-        // AIKO_TRY_DRAG=<id>,<dx>,<dy> holds that row (a card on Focus, a release on the Roadmap, a
+        // AIKO_TRY_DRAG=<id>,<dx>,<dy> holds that row (a card on Today, a release on the Roadmap, a
         // card of a deck) in the air, moved by dx and dy from its middle, for a look at the drag.
         if (Environment.GetEnvironmentVariable("AIKO_TRY_DRAG") is { Length: > 0 } held)
         {
@@ -92,24 +102,114 @@ static class OfficeSnapshot
         return 0;
     }
 
+    /// The states of the screens for a picture, from the AIKO_TRY_ variables: AIKO_TRY_SEARCH=<text>
+    /// types into the search, AIKO_TRY_PICK=<group:environment:id> selects a row of it, as
+    /// «Archive:Work:394» or «Releases:Aiko:12»,
+    /// AIKO_TRY_ASK=<card number> asks with the red strip to delete it, and AIKO_TRY_RETURN=<card
+    /// number> returns it to its column, which writes: use it on a copy of the folders.
+    /// AIKO_TRY_PLAN_SCALE=month opens the Plan in the month scale; AIKO_TRY_PLAN_PICK selects on it
+    /// «card:Aiko:592», «release:Work:64», «deck:SL» or «column:1». AIKO_TRY_DECKS_PICK=<code> selects
+    /// a deck of the register, AIKO_TRY_DECK_PICK=card:<n> or release:<n> a card or a release of a
+    /// deck, AIKO_TRY_EDIT=1 opens the deck panel on a deck, AIKO_TRY_NEW_CARD=1 the field of a new
+    /// card.
+    public static void OpenDoors()
+    {
+        OfficePlanView.TryScale = Environment.GetEnvironmentVariable("AIKO_TRY_PLAN_SCALE") is "month" or "Month" ? Aiko.Core.Office.PlanScale.Month : Aiko.Core.Office.PlanScale.Day;
+        OfficePlanView.TryPick = Environment.GetEnvironmentVariable("AIKO_TRY_PLAN_PICK");
+        // AIKO_TRY_DASH_SCALE=quarter opens the dashboard on 90 days, AIKO_TRY_DASH_BACK=<n> rolls
+        // its window n days or months back, AIKO_TRY_DASH_PICK selects «column:6», «card:Aiko:592»,
+        // «release:Work:64» or «deck:SL».
+        OfficeDashboardView.TryScale = Environment.GetEnvironmentVariable("AIKO_TRY_DASH_SCALE") is "quarter" or "Quarter" ? Aiko.Core.Office.DashScale.Quarter : Aiko.Core.Office.DashScale.Week;
+        OfficeDashboardView.TryBack = int.TryParse(Environment.GetEnvironmentVariable("AIKO_TRY_DASH_BACK"), out var back) ? back : 0;
+        OfficeDashboardView.TryPick = Environment.GetEnvironmentVariable("AIKO_TRY_DASH_PICK");
+
+        // AIKO_TRY_DASH_SPEND=1 opens the dashboard on the spend, from the journals beside the Offices.
+        OfficeDashboardView.TrySpend = Environment.GetEnvironmentVariable("AIKO_TRY_DASH_SPEND") == "1";
+
+        // AIKO_TRY_DASH_LIGHT=<code> lights a deck, as the pointer on it in the column of decks does.
+        OfficeDashboardView.TryLight = Environment.GetEnvironmentVariable("AIKO_TRY_DASH_LIGHT");
+        OfficeDeckView.TryPick = Environment.GetEnvironmentVariable("AIKO_TRY_DECK_PICK");
+        OfficeDeckView.TryEdit = Environment.GetEnvironmentVariable("AIKO_TRY_EDIT") == "1";
+        OfficeDeckView.TryAdding = Environment.GetEnvironmentVariable("AIKO_TRY_NEW_CARD") == "1";
+        OfficeSearchView.TryQuery = Environment.GetEnvironmentVariable("AIKO_TRY_SEARCH");
+        OfficeSearchView.TryPick = Environment.GetEnvironmentVariable("AIKO_TRY_PICK");
+        OfficeSearchView.TryAsk = Number("AIKO_TRY_ASK");
+        OfficeSearchView.TryReturn = Number("AIKO_TRY_RETURN");
+    }
+
+    /// AIKO_TRY_PANE=<width> gives the panel on the right of the screen the width a drag would (D-560).
+    private static PaneMemory Panes(OfficePage page)
+    {
+        var panes = new PaneMemory();
+        var asked = Environment.GetEnvironmentVariable("AIKO_TRY_PANE");
+        if (Enum.TryParse<Aiko.Core.Series.Pane>(page.ToString(), out var pane)
+            && double.TryParse(asked, System.Globalization.CultureInfo.InvariantCulture, out var width))
+        {
+            panes.Save(pane, width);
+        }
+
+        return panes;
+    }
+
+    private static int? Number(string name) => int.TryParse(Environment.GetEnvironmentVariable(name), out var number) ? number : null;
+
+    /// The scene of one or two Office folders at a page, as the window opens it. With the other
+    /// folder the first environment is named Aiko and the other Work, as on the mockups (D-521).
+    /// AIKO_TRY_CONVERSATIONS=<config folder>;<config folder> gives the search the conversations
+    /// Claude Code keeps there, one folder per environment in their order, as the window reads them.
+    public static OfficeScene Scene(string folder, string? other, OfficePage page, string? deck, OfficeLive? live = null, (string First, string Second)? names = null)
+    {
+        var (first, second) = names ?? ("Aiko", "Work");
+        var environment = new AikoEnvironment(other is null ? "Snapshot" : first, ["snapshot"]) { OfficeFolder = folder };
+        List<OfficeStore> stores = [new OfficeStore(environment, Dispatcher.CurrentDispatcher)];
+        if (other is not null)
+        {
+            stores.Add(new OfficeStore(new AikoEnvironment(second, ["snapshot-work"]) { OfficeFolder = other }, Dispatcher.CurrentDispatcher));
+        }
+
+        // A deck is looked up in every environment: its code is one in the whole Office (D-529).
+        var home = deck is null ? null : stores.FirstOrDefault(store => store.Office.FindDeck(deck) is not null)?.Environment.Name;
+        var scene = new OfficeScene(stores, new OfficePlace(page, deck, Environment: home), live, Panes(page));
+
+        // AIKO_TRY_NOTICE: the line of a finished first run over the Plan (D-602).
+        if (Environment.GetEnvironmentVariable("AIKO_TRY_NOTICE") is { Length: > 0 } notice)
+        {
+            scene.Notice = notice;
+        }
+
+        // AIKO_TRY_SESSION_SIGN=YourTurn: every linked session is open and shows that sign (D-578).
+        if (Enum.TryParse<Aiko.Core.Series.StateSign>(Environment.GetEnvironmentVariable("AIKO_TRY_SESSION_SIGN"), out var sessionSign))
+        {
+            scene.SessionSign = _ => sessionSign;
+        }
+        if (Environment.GetEnvironmentVariable("AIKO_TRY_CONVERSATIONS") is { Length: > 0 } configs)
+        {
+            var folders = stores.Zip(configs.Split(';'), (store, config) => (store.Environment.Name, config)).ToList();
+            var conversations = new ConversationShelf().LoadAsync(folders).GetAwaiter().GetResult();
+            scene.FindConversations = query => [.. Conversations(SessionSearch.Find(TerminalSessions.Empty, conversations, query))];
+            scene.ConversationsRead();
+        }
+
+        return scene;
+    }
+
+    /// The conversations found, none of them a session of Aiko: all asleep.
+    private static IEnumerable<SearchConversation> Conversations(SearchResult found) =>
+        found.Open.Concat(found.Closed).Concat(found.Outside).Select(hit => new SearchConversation(hit, StateSign.Asleep));
+
     /// The deck "+new" draws the register with the panel "New deck" open. "+new=Q" also types Q as
     /// the name and presses Create, to see the words of a refusal. Use it only with a name the core
     /// refuses: a good name makes the deck in the folder.
-    private static void OpenNewDeck(FrameworkElement frame, string deck)
+    private static void TypeNewDeck(FrameworkElement frame, string deck)
     {
-        frame.Measure(new Size(frame.Width, frame.Height));
-        frame.Arrange(new Rect(0, 0, frame.Width, frame.Height));
-        frame.UpdateLayout();
-        Find<Button>(frame, b => Equals(b.ToolTip, Strings.OfficeNewDeck))?.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
-        frame.UpdateLayout();
         if (deck.Split('=', 2) is [_, var name])
         {
-            if (Find<TextBox>(frame, _ => true) is { } field)
+            if (Tree.Find<TextBox>(frame, _ => true) is { } field)
             {
                 field.Text = name;
             }
 
-            DependencyObject? create = Find<TextBlock>(frame, t => t.Text == Strings.Create);
+            DependencyObject? create = Tree.Find<TextBlock>(frame, t => t.Text == Strings.Create);
             while (create is not null and not Button)
             {
                 create = VisualTreeHelper.GetParent(create);
@@ -131,48 +231,11 @@ static class OfficeSnapshot
         }
 
         var by = new Vector(dx, dy);
-        var found = Find<Canvas>(frame, canvas => canvas.Tag is ColumnDrag drag && drag.Hold(id, by)) is not null
-            || Find<FrameworkElement>(frame, element => element.Tag is OfficeDeckView view && view.Hold(id, by)) is not null;
-        if (!found)
+        if (Tree.Find<Canvas>(frame, canvas => canvas.Tag is ColumnDrag drag && drag.Hold(id, by)) is null)
         {
             Log.Write($"AIKO_TRY_DRAG: no row {id} to hold");
         }
 
         frame.UpdateLayout();
-    }
-
-    private static T? Find<T>(DependencyObject root, Func<T, bool> wanted)
-        where T : DependencyObject
-    {
-        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
-        {
-            var child = VisualTreeHelper.GetChild(root, i);
-            if (child is T found && wanted(found))
-            {
-                return found;
-            }
-
-            if (Find(child, wanted) is { } deeper)
-            {
-                return deeper;
-            }
-        }
-
-        return null;
-    }
-
-    private static ScrollViewer? Longest(DependencyObject root)
-    {
-        ScrollViewer? best = root as ScrollViewer;
-        for (var i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(root); i++)
-        {
-            if (Longest(System.Windows.Media.VisualTreeHelper.GetChild(root, i)) is { } found
-                && (best is null || found.ScrollableHeight > best.ScrollableHeight))
-            {
-                best = found;
-            }
-        }
-
-        return best;
     }
 }

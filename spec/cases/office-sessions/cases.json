@@ -1,8 +1,8 @@
 {
-  "comment": "Sessions of the terminal that work on a release or a card (D-497, D-509): a link through a card, another card of the same release, the next card for the agent (focus first, then To do, then Backlog, each in its order, never a card another session holds; skip leaves out one card), and the links of closed sessions. sessions lists every link after the change, each with the keys given; next is the number of the next card or null. Each case is an Office as office.json writes it (a card without created or title gets a fixed one), one change (do), and what must follow: the refusal or null, and for each card named in cards the keys it has after the change, as office.json writes them (null: the key is not there). now is 2026-11-24T10:00:00+01:00 unless do gives it.",
+  "comment": "Sessions of the terminal that work on a release or a card (D-497, D-509, D-548): a link through a card, another card of the same release, the next card for the agent (in the order of the row, nearest first, each horizon in its order, never a card another session holds; skip leaves out one card), the link that follows the work (follow: a change in the checklist of an open card of the release makes it the card of now, unless another session holds it), and the links of closed sessions. sessions lists every link after the change, each with the keys given; next is the number of the next card or null. Each case is an Office as office.json writes it (a card without created or title gets a fixed one), one change (do), and what must follow: the refusal or null, and for each card named in cards the keys it has after the change, as office.json writes them (null: the key is not there). now is 2026-11-24T10:00:00+01:00 unless do gives it. holder: the open session that works on a card or a release (one place for Ctrl+Enter and the sign of a row); open lists the sessions still open, holder is the session or null. A card has the open session that holds it; a release the first of its open sessions by since.",
   "cases": [
     {
-      "name": "a card links the session to its release and becomes the card of now",
+      "name": "a card links the session to its release, becomes the card of now and comes into Today (D-588)",
       "office": {
         "decks": [
           {
@@ -14,52 +14,44 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Backlog",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 2
           },
           {
             "number": 2,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 2,
-            "focus": {
-              "list": "Week",
-              "order": 0
-            }
+            "when": "Week",
+            "order": 0
           },
           {
             "number": 3,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 0
           },
           {
             "number": 4,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 3,
-            "focus": {
-              "list": "Today",
-              "order": 0
-            }
+            "when": "Today",
+            "order": 0
           },
           {
             "number": 5,
             "deck": "AIKO",
-            "status": "Done",
             "release": 1,
-            "position": 4
+            "when": "Done",
+            "order": 4
           },
           {
             "number": 6,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 2,
-            "position": 5
+            "when": "Later",
+            "order": 1
           }
         ],
         "releases": [
@@ -104,7 +96,12 @@
           "release": 1,
           "card": 3
         }
-      ]
+      ],
+      "cards": {
+        "3": {
+          "when": "Today"
+        }
+      }
     },
     {
       "name": "a card another session works on is not taken",
@@ -119,52 +116,44 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Backlog",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 2
           },
           {
             "number": 2,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 2,
-            "focus": {
-              "list": "Week",
-              "order": 0
-            }
+            "when": "Week",
+            "order": 0
           },
           {
             "number": 3,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 0
           },
           {
             "number": 4,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 3,
-            "focus": {
-              "list": "Today",
-              "order": 0
-            }
+            "when": "Today",
+            "order": 0
           },
           {
             "number": 5,
             "deck": "AIKO",
-            "status": "Done",
             "release": 1,
-            "position": 4
+            "when": "Done",
+            "order": 4
           },
           {
             "number": 6,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 2,
-            "position": 5
+            "when": "Later",
+            "order": 1
           }
         ],
         "releases": [
@@ -197,7 +186,7 @@
       "refusal": "TakenBySession"
     },
     {
-      "name": "a session takes another card of its release",
+      "name": "a session takes another card of its release, and it comes into Today",
       "office": {
         "decks": [
           {
@@ -209,52 +198,44 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Backlog",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 2
           },
           {
             "number": 2,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 2,
-            "focus": {
-              "list": "Week",
-              "order": 0
-            }
+            "when": "Week",
+            "order": 0
           },
           {
             "number": 3,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 0
           },
           {
             "number": 4,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 3,
-            "focus": {
-              "list": "Today",
-              "order": 0
-            }
+            "when": "Today",
+            "order": 0
           },
           {
             "number": 5,
             "deck": "AIKO",
-            "status": "Done",
             "release": 1,
-            "position": 4
+            "when": "Done",
+            "order": 4
           },
           {
             "number": 6,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 2,
-            "position": 5
+            "when": "Later",
+            "order": 1
           }
         ],
         "releases": [
@@ -305,7 +286,12 @@
           "release": 1,
           "card": 1
         }
-      ]
+      ],
+      "cards": {
+        "1": {
+          "when": "Today"
+        }
+      }
     },
     {
       "name": "a card of another release is not taken",
@@ -320,52 +306,44 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Backlog",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 2
           },
           {
             "number": 2,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 2,
-            "focus": {
-              "list": "Week",
-              "order": 0
-            }
+            "when": "Week",
+            "order": 0
           },
           {
             "number": 3,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 0
           },
           {
             "number": 4,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 3,
-            "focus": {
-              "list": "Today",
-              "order": 0
-            }
+            "when": "Today",
+            "order": 0
           },
           {
             "number": 5,
             "deck": "AIKO",
-            "status": "Done",
             "release": 1,
-            "position": 4
+            "when": "Done",
+            "order": 4
           },
           {
             "number": 6,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 2,
-            "position": 5
+            "when": "Later",
+            "order": 1
           }
         ],
         "releases": [
@@ -398,7 +376,7 @@
       "refusal": "OtherDeck"
     },
     {
-      "name": "the next card is the one in focus, never one another session holds",
+      "name": "the next card is the nearest in the row, never one another session holds",
       "office": {
         "decks": [
           {
@@ -410,52 +388,44 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Backlog",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 2
           },
           {
             "number": 2,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 2,
-            "focus": {
-              "list": "Week",
-              "order": 0
-            }
+            "when": "Week",
+            "order": 0
           },
           {
             "number": 3,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 0
           },
           {
             "number": 4,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 3,
-            "focus": {
-              "list": "Today",
-              "order": 0
-            }
+            "when": "Today",
+            "order": 0
           },
           {
             "number": 5,
             "deck": "AIKO",
-            "status": "Done",
             "release": 1,
-            "position": 4
+            "when": "Done",
+            "order": 4
           },
           {
             "number": 6,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 2,
-            "position": 5
+            "when": "Later",
+            "order": 1
           }
         ],
         "releases": [
@@ -488,7 +458,7 @@
       "next": 2
     },
     {
-      "name": "without focus, To do comes before Backlog",
+      "name": "then Later in its order",
       "office": {
         "decks": [
           {
@@ -500,52 +470,44 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Backlog",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 2
           },
           {
             "number": 2,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 2,
-            "focus": {
-              "list": "Week",
-              "order": 0
-            }
+            "when": "Week",
+            "order": 0
           },
           {
             "number": 3,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 0
           },
           {
             "number": 4,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 3,
-            "focus": {
-              "list": "Today",
-              "order": 0
-            }
+            "when": "Today",
+            "order": 0
           },
           {
             "number": 5,
             "deck": "AIKO",
-            "status": "Done",
             "release": 1,
-            "position": 4
+            "when": "Done",
+            "order": 4
           },
           {
             "number": 6,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 2,
-            "position": 5
+            "when": "Later",
+            "order": 1
           }
         ],
         "releases": [
@@ -591,52 +553,44 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Backlog",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 2
           },
           {
             "number": 2,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 2,
-            "focus": {
-              "list": "Week",
-              "order": 0
-            }
+            "when": "Week",
+            "order": 0
           },
           {
             "number": 3,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 1
+            "when": "Later",
+            "order": 0
           },
           {
             "number": 4,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 1,
-            "position": 3,
-            "focus": {
-              "list": "Today",
-              "order": 0
-            }
+            "when": "Today",
+            "order": 0
           },
           {
             "number": 5,
             "deck": "AIKO",
-            "status": "Done",
             "release": 1,
-            "position": 4
+            "when": "Done",
+            "order": 4
           },
           {
             "number": 6,
             "deck": "AIKO",
-            "status": "Todo",
             "release": 2,
-            "position": 5
+            "when": "Later",
+            "order": 1
           }
         ],
         "releases": [
@@ -681,8 +635,9 @@
           {
             "number": 1,
             "deck": "AIKO",
-            "status": "Done",
-            "release": 1
+            "release": 1,
+            "when": "Done",
+            "order": 0
           }
         ],
         "releases": [
@@ -753,6 +708,1138 @@
           "session": "s-3"
         }
       ]
+    },
+    {
+      "name": "work on another open card of the release makes it the card of now, the link keeps its place",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "release": 1,
+            "when": "Later",
+            "order": 0
+          },
+          {
+            "number": 2,
+            "deck": "AIKO",
+            "release": 1,
+            "when": "Later",
+            "order": 1
+          },
+          {
+            "number": 3,
+            "deck": "AIKO",
+            "release": 1,
+            "when": "Done",
+            "order": 3
+          },
+          {
+            "number": 4,
+            "deck": "AIKO",
+            "release": 2,
+            "when": "Later",
+            "order": 2
+          },
+          {
+            "number": 5,
+            "deck": "AIKO",
+            "release": 1,
+            "when": "Later",
+            "order": 3
+          }
+        ],
+        "releases": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "name": "Cards & Decks"
+          },
+          {
+            "number": 2,
+            "deck": "AIKO",
+            "name": "Other"
+          }
+        ],
+        "sessions": [
+          {
+            "session": "s-1",
+            "deck": "AIKO",
+            "release": 1,
+            "card": 1,
+            "since": "2026-11-24T09:00:00+01:00"
+          },
+          {
+            "session": "s-2",
+            "deck": "AIKO",
+            "release": 1,
+            "card": 5,
+            "since": "2026-11-24T09:00:00+01:00"
+          },
+          {
+            "session": "s-3",
+            "deck": "AIKO",
+            "card": 4,
+            "since": "2026-11-24T09:00:00+01:00"
+          }
+        ]
+      },
+      "do": {
+        "op": "follow",
+        "session": "s-1",
+        "card": 2
+      },
+      "refusal": null,
+      "sessions": [
+        {
+          "session": "s-1",
+          "deck": "AIKO",
+          "release": 1,
+          "card": 2,
+          "since": "2026-11-24T09:00:00+01:00"
+        },
+        {
+          "session": "s-2",
+          "deck": "AIKO",
+          "release": 1,
+          "card": 5,
+          "since": "2026-11-24T09:00:00+01:00"
+        },
+        {
+          "session": "s-3",
+          "deck": "AIKO",
+          "card": 4,
+          "since": "2026-11-24T09:00:00+01:00"
+        }
+      ]
+    },
+    {
+      "name": "work on a done card leaves the card of now as it is",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "release": 1,
+            "when": "Later",
+            "order": 0
+          },
+          {
+            "number": 2,
+            "deck": "AIKO",
+            "release": 1,
+            "when": "Later",
+            "order": 1
+          },
+          {
+            "number": 3,
+            "deck": "AIKO",
+            "release": 1,
+            "when": "Done",
+            "order": 3
+          },
+          {
+            "number": 4,
+            "deck": "AIKO",
+            "release": 2,
+            "when": "Later",
+            "order": 2
+          },
+          {
+            "number": 5,
+            "deck": "AIKO",
+            "release": 1,
+            "when": "Later",
+            "order": 3
+          }
+        ],
+        "releases": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "name": "Cards & Decks"
+          },
+          {
+            "number": 2,
+            "deck": "AIKO",
+            "name": "Other"
+          }
+        ],
+        "sessions": [
+          {
+            "session": "s-1",
+            "deck": "AIKO",
+            "release": 1,
+            "card": 1,
+            "since": "2026-11-24T09:00:00+01:00"
+          },
+          {
+            "session": "s-2",
+            "deck": "AIKO",
+            "release": 1,
+            "card": 5,
+            "since": "2026-11-24T09:00:00+01:00"
+          },
+          {
+            "session": "s-3",
+            "deck": "AIKO",
+            "card": 4,
+            "since": "2026-11-24T09:00:00+01:00"
+          }
+        ]
+      },
+      "do": {
+        "op": "follow",
+        "session": "s-1",
+        "card": 3
+      },
+      "refusal": null,
+      "sessions": [
+        {
+          "session": "s-1",
+          "deck": "AIKO",
+          "release": 1,
+          "card": 1,
+          "since": "2026-11-24T09:00:00+01:00"
+        },
+        {
+          "session": "s-2",
+          "deck": "AIKO",
+          "release": 1,
+          "card": 5,
+          "since": "2026-11-24T09:00:00+01:00"
+        },
+        {
+          "session": "s-3",
+          "deck": "AIKO",
+          "card": 4,
+          "since": "2026-11-24T09:00:00+01:00"
+        }
+      ]
+    },
+    {
+      "name": "work on a card of another release leaves the link as it is",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "release": 1,
+            "when": "Later",
+            "order": 0
+          },
+          {
+            "number": 2,
+            "deck": "AIKO",
+            "release": 1,
+            "when": "Later",
+            "order": 1
+          },
+          {
+            "number": 3,
+            "deck": "AIKO",
+            "release": 1,
+            "when": "Done",
+            "order": 3
+          },
+          {
+            "number": 4,
+            "deck": "AIKO",
+            "release": 2,
+            "when": "Later",
+            "order": 2
+          },
+          {
+            "number": 5,
+            "deck": "AIKO",
+            "release": 1,
+            "when": "Later",
+            "order": 3
+          }
+        ],
+        "releases": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "name": "Cards & Decks"
+          },
+          {
+            "number": 2,
+            "deck": "AIKO",
+            "name": "Other"
+          }
+        ],
+        "sessions": [
+          {
+            "session": "s-1",
+            "deck": "AIKO",
+            "release": 1,
+            "card": 1,
+            "since": "2026-11-24T09:00:00+01:00"
+          },
+          {
+            "session": "s-2",
+            "deck": "AIKO",
+            "release": 1,
+            "card": 5,
+            "since": "2026-11-24T09:00:00+01:00"
+          },
+          {
+            "session": "s-3",
+            "deck": "AIKO",
+            "card": 4,
+            "since": "2026-11-24T09:00:00+01:00"
+          }
+        ]
+      },
+      "do": {
+        "op": "follow",
+        "session": "s-1",
+        "card": 4
+      },
+      "refusal": null,
+      "sessions": [
+        {
+          "session": "s-1",
+          "deck": "AIKO",
+          "release": 1,
+          "card": 1,
+          "since": "2026-11-24T09:00:00+01:00"
+        },
+        {
+          "session": "s-2",
+          "deck": "AIKO",
+          "release": 1,
+          "card": 5,
+          "since": "2026-11-24T09:00:00+01:00"
+        },
+        {
+          "session": "s-3",
+          "deck": "AIKO",
+          "card": 4,
+          "since": "2026-11-24T09:00:00+01:00"
+        }
+      ]
+    },
+    {
+      "name": "work on a card another session holds leaves both links as they are",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "release": 1,
+            "when": "Later",
+            "order": 0
+          },
+          {
+            "number": 2,
+            "deck": "AIKO",
+            "release": 1,
+            "when": "Later",
+            "order": 1
+          },
+          {
+            "number": 3,
+            "deck": "AIKO",
+            "release": 1,
+            "when": "Done",
+            "order": 3
+          },
+          {
+            "number": 4,
+            "deck": "AIKO",
+            "release": 2,
+            "when": "Later",
+            "order": 2
+          },
+          {
+            "number": 5,
+            "deck": "AIKO",
+            "release": 1,
+            "when": "Later",
+            "order": 3
+          }
+        ],
+        "releases": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "name": "Cards & Decks"
+          },
+          {
+            "number": 2,
+            "deck": "AIKO",
+            "name": "Other"
+          }
+        ],
+        "sessions": [
+          {
+            "session": "s-1",
+            "deck": "AIKO",
+            "release": 1,
+            "card": 1,
+            "since": "2026-11-24T09:00:00+01:00"
+          },
+          {
+            "session": "s-2",
+            "deck": "AIKO",
+            "release": 1,
+            "card": 5,
+            "since": "2026-11-24T09:00:00+01:00"
+          },
+          {
+            "session": "s-3",
+            "deck": "AIKO",
+            "card": 4,
+            "since": "2026-11-24T09:00:00+01:00"
+          }
+        ]
+      },
+      "do": {
+        "op": "follow",
+        "session": "s-1",
+        "card": 5
+      },
+      "refusal": null,
+      "sessions": [
+        {
+          "session": "s-1",
+          "deck": "AIKO",
+          "release": 1,
+          "card": 1,
+          "since": "2026-11-24T09:00:00+01:00"
+        },
+        {
+          "session": "s-2",
+          "deck": "AIKO",
+          "release": 1,
+          "card": 5,
+          "since": "2026-11-24T09:00:00+01:00"
+        },
+        {
+          "session": "s-3",
+          "deck": "AIKO",
+          "card": 4,
+          "since": "2026-11-24T09:00:00+01:00"
+        }
+      ]
+    },
+    {
+      "name": "a session linked to one card without a release stays on that card",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "release": 1,
+            "when": "Later",
+            "order": 0
+          },
+          {
+            "number": 2,
+            "deck": "AIKO",
+            "release": 1,
+            "when": "Later",
+            "order": 1
+          },
+          {
+            "number": 3,
+            "deck": "AIKO",
+            "release": 1,
+            "when": "Done",
+            "order": 3
+          },
+          {
+            "number": 4,
+            "deck": "AIKO",
+            "release": 2,
+            "when": "Later",
+            "order": 2
+          },
+          {
+            "number": 5,
+            "deck": "AIKO",
+            "release": 1,
+            "when": "Later",
+            "order": 3
+          }
+        ],
+        "releases": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "name": "Cards & Decks"
+          },
+          {
+            "number": 2,
+            "deck": "AIKO",
+            "name": "Other"
+          }
+        ],
+        "sessions": [
+          {
+            "session": "s-1",
+            "deck": "AIKO",
+            "release": 1,
+            "card": 1,
+            "since": "2026-11-24T09:00:00+01:00"
+          },
+          {
+            "session": "s-2",
+            "deck": "AIKO",
+            "release": 1,
+            "card": 5,
+            "since": "2026-11-24T09:00:00+01:00"
+          },
+          {
+            "session": "s-3",
+            "deck": "AIKO",
+            "card": 4,
+            "since": "2026-11-24T09:00:00+01:00"
+          }
+        ]
+      },
+      "do": {
+        "op": "follow",
+        "session": "s-3",
+        "card": 1
+      },
+      "refusal": null,
+      "sessions": [
+        {
+          "session": "s-1",
+          "deck": "AIKO",
+          "release": 1,
+          "card": 1,
+          "since": "2026-11-24T09:00:00+01:00"
+        },
+        {
+          "session": "s-2",
+          "deck": "AIKO",
+          "release": 1,
+          "card": 5,
+          "since": "2026-11-24T09:00:00+01:00"
+        },
+        {
+          "session": "s-3",
+          "deck": "AIKO",
+          "card": 4,
+          "since": "2026-11-24T09:00:00+01:00"
+        }
+      ]
+    },
+    {
+      "name": "a session without a link gets none",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "release": 1,
+            "when": "Later",
+            "order": 0
+          },
+          {
+            "number": 2,
+            "deck": "AIKO",
+            "release": 1,
+            "when": "Later",
+            "order": 1
+          },
+          {
+            "number": 3,
+            "deck": "AIKO",
+            "release": 1,
+            "when": "Done",
+            "order": 3
+          },
+          {
+            "number": 4,
+            "deck": "AIKO",
+            "release": 2,
+            "when": "Later",
+            "order": 2
+          },
+          {
+            "number": 5,
+            "deck": "AIKO",
+            "release": 1,
+            "when": "Later",
+            "order": 3
+          }
+        ],
+        "releases": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "name": "Cards & Decks"
+          },
+          {
+            "number": 2,
+            "deck": "AIKO",
+            "name": "Other"
+          }
+        ],
+        "sessions": [
+          {
+            "session": "s-1",
+            "deck": "AIKO",
+            "release": 1,
+            "card": 1,
+            "since": "2026-11-24T09:00:00+01:00"
+          },
+          {
+            "session": "s-2",
+            "deck": "AIKO",
+            "release": 1,
+            "card": 5,
+            "since": "2026-11-24T09:00:00+01:00"
+          },
+          {
+            "session": "s-3",
+            "deck": "AIKO",
+            "card": 4,
+            "since": "2026-11-24T09:00:00+01:00"
+          }
+        ]
+      },
+      "do": {
+        "op": "follow",
+        "session": "s-9",
+        "card": 2
+      },
+      "refusal": null,
+      "sessions": [
+        {
+          "session": "s-1",
+          "deck": "AIKO",
+          "release": 1,
+          "card": 1,
+          "since": "2026-11-24T09:00:00+01:00"
+        },
+        {
+          "session": "s-2",
+          "deck": "AIKO",
+          "release": 1,
+          "card": 5,
+          "since": "2026-11-24T09:00:00+01:00"
+        },
+        {
+          "session": "s-3",
+          "deck": "AIKO",
+          "card": 4,
+          "since": "2026-11-24T09:00:00+01:00"
+        }
+      ]
+    },
+    {
+      "name": "holder: a card has the open session that holds it",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "release": 1,
+            "when": "Later",
+            "order": 0
+          },
+          {
+            "number": 2,
+            "deck": "AIKO",
+            "release": 1,
+            "when": "Later",
+            "order": 1
+          },
+          {
+            "number": 3,
+            "deck": "AIKO",
+            "when": "Later",
+            "order": 2
+          }
+        ],
+        "releases": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "name": "Cards & Decks"
+          }
+        ],
+        "sessions": [
+          {
+            "session": "closed",
+            "deck": "AIKO",
+            "release": 1,
+            "card": 2,
+            "since": "2026-11-24T07:00:00+01:00"
+          },
+          {
+            "session": "late",
+            "deck": "AIKO",
+            "release": 1,
+            "since": "2026-11-24T09:30:00+01:00"
+          },
+          {
+            "session": "early",
+            "deck": "AIKO",
+            "release": 1,
+            "card": 1,
+            "since": "2026-11-24T09:00:00+01:00"
+          }
+        ]
+      },
+      "do": {
+        "op": "holder",
+        "kind": "Card",
+        "number": 1,
+        "open": [
+          "early",
+          "late"
+        ]
+      },
+      "holder": "early"
+    },
+    {
+      "name": "holder: a card whose session closed has none, so Ctrl+Enter starts a new one",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "release": 1,
+            "when": "Later",
+            "order": 0
+          },
+          {
+            "number": 2,
+            "deck": "AIKO",
+            "release": 1,
+            "when": "Later",
+            "order": 1
+          },
+          {
+            "number": 3,
+            "deck": "AIKO",
+            "when": "Later",
+            "order": 2
+          }
+        ],
+        "releases": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "name": "Cards & Decks"
+          }
+        ],
+        "sessions": [
+          {
+            "session": "closed",
+            "deck": "AIKO",
+            "release": 1,
+            "card": 2,
+            "since": "2026-11-24T07:00:00+01:00"
+          },
+          {
+            "session": "late",
+            "deck": "AIKO",
+            "release": 1,
+            "since": "2026-11-24T09:30:00+01:00"
+          },
+          {
+            "session": "early",
+            "deck": "AIKO",
+            "release": 1,
+            "card": 1,
+            "since": "2026-11-24T09:00:00+01:00"
+          }
+        ]
+      },
+      "do": {
+        "op": "holder",
+        "kind": "Card",
+        "number": 2,
+        "open": [
+          "early",
+          "late"
+        ]
+      },
+      "holder": null
+    },
+    {
+      "name": "holder: a card nobody works on has none",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "release": 1,
+            "when": "Later",
+            "order": 0
+          },
+          {
+            "number": 2,
+            "deck": "AIKO",
+            "release": 1,
+            "when": "Later",
+            "order": 1
+          },
+          {
+            "number": 3,
+            "deck": "AIKO",
+            "when": "Later",
+            "order": 2
+          }
+        ],
+        "releases": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "name": "Cards & Decks"
+          }
+        ],
+        "sessions": [
+          {
+            "session": "closed",
+            "deck": "AIKO",
+            "release": 1,
+            "card": 2,
+            "since": "2026-11-24T07:00:00+01:00"
+          },
+          {
+            "session": "late",
+            "deck": "AIKO",
+            "release": 1,
+            "since": "2026-11-24T09:30:00+01:00"
+          },
+          {
+            "session": "early",
+            "deck": "AIKO",
+            "release": 1,
+            "card": 1,
+            "since": "2026-11-24T09:00:00+01:00"
+          }
+        ]
+      },
+      "do": {
+        "op": "holder",
+        "kind": "Card",
+        "number": 3,
+        "open": [
+          "early",
+          "late"
+        ]
+      },
+      "holder": null
+    },
+    {
+      "name": "holder: a release has the first of its open sessions, also one that holds a card of it",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "release": 1,
+            "when": "Later",
+            "order": 0
+          },
+          {
+            "number": 2,
+            "deck": "AIKO",
+            "release": 1,
+            "when": "Later",
+            "order": 1
+          },
+          {
+            "number": 3,
+            "deck": "AIKO",
+            "when": "Later",
+            "order": 2
+          }
+        ],
+        "releases": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "name": "Cards & Decks"
+          }
+        ],
+        "sessions": [
+          {
+            "session": "closed",
+            "deck": "AIKO",
+            "release": 1,
+            "card": 2,
+            "since": "2026-11-24T07:00:00+01:00"
+          },
+          {
+            "session": "late",
+            "deck": "AIKO",
+            "release": 1,
+            "since": "2026-11-24T09:30:00+01:00"
+          },
+          {
+            "session": "early",
+            "deck": "AIKO",
+            "release": 1,
+            "card": 1,
+            "since": "2026-11-24T09:00:00+01:00"
+          }
+        ]
+      },
+      "do": {
+        "op": "holder",
+        "kind": "Release",
+        "number": 1,
+        "open": [
+          "early",
+          "late"
+        ]
+      },
+      "holder": "early"
+    },
+    {
+      "name": "holder: a closed session of a release does not count",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "release": 1,
+            "when": "Later",
+            "order": 0
+          },
+          {
+            "number": 2,
+            "deck": "AIKO",
+            "release": 1,
+            "when": "Later",
+            "order": 1
+          },
+          {
+            "number": 3,
+            "deck": "AIKO",
+            "when": "Later",
+            "order": 2
+          }
+        ],
+        "releases": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "name": "Cards & Decks"
+          }
+        ],
+        "sessions": [
+          {
+            "session": "closed",
+            "deck": "AIKO",
+            "release": 1,
+            "card": 2,
+            "since": "2026-11-24T07:00:00+01:00"
+          },
+          {
+            "session": "late",
+            "deck": "AIKO",
+            "release": 1,
+            "since": "2026-11-24T09:30:00+01:00"
+          },
+          {
+            "session": "early",
+            "deck": "AIKO",
+            "release": 1,
+            "card": 1,
+            "since": "2026-11-24T09:00:00+01:00"
+          }
+        ]
+      },
+      "do": {
+        "op": "holder",
+        "kind": "Release",
+        "number": 1,
+        "open": [
+          "late"
+        ]
+      },
+      "holder": "late"
+    },
+    {
+      "name": "holder: a release has the session of its card even when the link names the card only",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "release": 1,
+            "when": "Later",
+            "order": 0
+          },
+          {
+            "number": 2,
+            "deck": "AIKO",
+            "when": "Later",
+            "order": 1
+          }
+        ],
+        "releases": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "name": "Cards & Decks"
+          }
+        ],
+        "sessions": [
+          {
+            "session": "card-only",
+            "deck": "AIKO",
+            "card": 1,
+            "since": "2026-11-24T09:00:00+01:00"
+          },
+          {
+            "session": "lone",
+            "deck": "AIKO",
+            "card": 2,
+            "since": "2026-11-24T08:00:00+01:00"
+          }
+        ]
+      },
+      "do": {
+        "op": "holder",
+        "kind": "Release",
+        "number": 1,
+        "open": [
+          "card-only",
+          "lone"
+        ]
+      },
+      "holder": "card-only"
+    },
+    {
+      "name": "holder: a session of a card without a release is no session of a release",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "release": 1,
+            "when": "Later",
+            "order": 0
+          },
+          {
+            "number": 2,
+            "deck": "AIKO",
+            "when": "Later",
+            "order": 1
+          }
+        ],
+        "releases": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "name": "Cards & Decks"
+          }
+        ],
+        "sessions": [
+          {
+            "session": "card-only",
+            "deck": "AIKO",
+            "card": 1,
+            "since": "2026-11-24T09:00:00+01:00"
+          },
+          {
+            "session": "lone",
+            "deck": "AIKO",
+            "card": 2,
+            "since": "2026-11-24T08:00:00+01:00"
+          }
+        ]
+      },
+      "do": {
+        "op": "holder",
+        "kind": "Release",
+        "number": 1,
+        "open": [
+          "lone"
+        ]
+      },
+      "holder": null
     }
   ]
 }

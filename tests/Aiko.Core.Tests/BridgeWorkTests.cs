@@ -26,6 +26,7 @@ public class BridgeWorkTests
     [InlineData(new[] { "plugin", "aiko-persona" }, BridgeJob.PersonaPlugin)]
     [InlineData(new[] { "memory", "rules" }, BridgeJob.Memory)]
     [InlineData(new[] { "memory", "serve" }, BridgeJob.Memory)]
+    [InlineData(new[] { "agreement" }, BridgeJob.WorkingAgreement)]
     [InlineData(new[] { "--session-start" }, BridgeJob.SessionStart)]
     [InlineData(new[] { "terminal-event" }, BridgeJob.TerminalHook)]
     [InlineData(new[] { "hook" }, BridgeJob.Hook)]

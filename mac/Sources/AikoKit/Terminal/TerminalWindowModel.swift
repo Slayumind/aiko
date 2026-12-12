@@ -28,9 +28,24 @@ public struct TerminalWindowModel: Sendable, Equatable {
     public let environment: String
     public let sessionId: String?
 
-    public init(environment: String, sessionId: String?) {
+    /// Cmd+B folded the list of sessions away: the terminal takes the whole width (D-558). Only
+    /// this window remembers it; a new window opens with the list.
+    public let listFolded: Bool
+
+    public init(environment: String, sessionId: String?, listFolded: Bool = false) {
         self.environment = environment
         self.sessionId = sessionId
+        self.listFolded = listFolded
+    }
+
+    /// Cmd+B: the list folds away, or comes back. The chosen session stays.
+    public func toggledList() -> TerminalWindowModel {
+        TerminalWindowModel(environment: environment, sessionId: sessionId, listFolded: !listFolded)
+    }
+
+    /// Another place in the window with the list as it is.
+    private func moved(_ environment: String, _ sessionId: String?) -> TerminalWindowModel {
+        TerminalWindowModel(environment: environment, sessionId: sessionId, listFolded: listFolded)
     }
 
     /// The window as it opens: on the session that was open last, or on the first environment.
@@ -39,6 +54,13 @@ public struct TerminalWindowModel: Sendable, Equatable {
         let last = sessions.lastId.flatMap { sessions.find($0) }
         let environment = last.map(\.environment).flatMap { environments.contains($0) ? $0 : nil } ?? environments[0]
         return TerminalWindowModel(environment: environment, sessionId: sessions.toOpen(environment)?.id)
+    }
+
+    /// A new window opens on the Plan of the Office while no session runs (D-549, D-607): there is
+    /// no conversation to come back to, and the plan of the day is what the owner opens it for. Without an Office it opens on the sessions. A window opened
+    /// for a screen of the Office or for the settings shows what was asked for.
+    public static func opensOnOffice(running: Int, office: Bool, placeAsked: Bool) -> Bool {
+        running == 0 && office && !placeAsked
     }
 
     public func view(_ sessions: TerminalSessions) -> MainView {
@@ -56,7 +78,7 @@ public struct TerminalWindowModel: Sendable, Equatable {
 
     /// Another tab.
     public func toEnvironment(_ name: String, _ sessions: TerminalSessions) -> TerminalWindowModel {
-        name == environment ? self : TerminalWindowModel(environment: name, sessionId: sessions.toOpen(name)?.id)
+        name == environment ? self : moved(name, sessions.toOpen(name)?.id)
     }
 
     /// A click on a row. A session of another environment, a closed one or an unknown one changes nothing.
@@ -64,26 +86,29 @@ public struct TerminalWindowModel: Sendable, Equatable {
         guard let session = sessions.find(id), !session.closed, session.environment == environment else {
             return self
         }
-        return TerminalWindowModel(environment: environment, sessionId: id)
+        return moved(environment, id)
     }
 
     /// Ctrl+Tab and Ctrl+Shift+Tab (D-353): the next or the previous session of the environment in
     /// the order of the list, round at the ends. With no session chosen the first or the last.
-    /// pinned is the folder the list shows first, the Office of the environment.
-    public func toNeighbour(_ step: Int, _ sessions: TerminalSessions, pinned: String? = nil) -> TerminalWindowModel {
-        let order = sessions.groups(environment, pinned: pinned).flatMap(\.sessions).map(\.id)
+    /// pinned is the folder the list shows first, the Office of the environment; bound are its
+    /// project folders, as the list groups them.
+    public func toNeighbour(
+        _ step: Int, _ sessions: TerminalSessions, pinned: String? = nil, bound: [String] = []
+    ) -> TerminalWindowModel {
+        let order = sessions.groups(environment, pinned: pinned, bound: bound).flatMap(\.sessions).map(\.id)
         guard !order.isEmpty else {
             return self
         }
 
         let at = sessionId.flatMap { order.firstIndex(of: $0) }
         let next = at.map { (($0 + step) % order.count + order.count) % order.count } ?? (step > 0 ? 0 : order.count - 1)
-        return TerminalWindowModel(environment: environment, sessionId: order[next])
+        return moved(environment, order[next])
     }
 
     /// After the list has changed: a session was made, closed or the file was read again. The
     /// window stays on its session when it can; otherwise it takes the one the list opens on.
     public func after(_ sessions: TerminalSessions) -> TerminalWindowModel {
-        session(sessions) != nil ? self : TerminalWindowModel(environment: environment, sessionId: sessions.toOpen(environment)?.id)
+        session(sessions) != nil ? self : moved(environment, sessions.toOpen(environment)?.id)
     }
 }

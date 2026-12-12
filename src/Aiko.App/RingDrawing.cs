@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Media;
 using Aiko.Core;
+using Aiko.Core.Terminal;
 
 namespace Aiko.App;
 
@@ -20,16 +21,16 @@ static class RingDrawing
     public static Color Critical => Tokens.Colour("DestructiveColor");
     public static Color Muted => Tokens.Colour("MutedColor");
 
-    /// Limits have their own scale, white to violet (D-440). The taskbar may be light, where white
-    /// is lost, so the tray draws the first step grey.
-    public static Color ColourFor(LimitTone tone, bool onDark = true) => tone switch
-    {
-        LimitTone.Normal => onDark ? Tokens.Colour("InkColor") : Muted,
-        LimitTone.Caution => Tokens.Colour("LimitSoftColor"),
-        LimitTone.Critical => Tokens.Colour("LimitStrongColor"),
-        _ => Muted,
-    };
+    /// The colour of a limit is the colour of its step, as on the chip of the environment (D-613):
+    /// white below 75 %, yellow from 75 %, orange from 90 %, red at 100 %. Numbers that are not
+    /// known are grey. The taskbar may be light, where white is lost, so the tray draws the first
+    /// step grey.
+    public static Color ColourFor(LimitTone tone, int? percent, bool onDark = true) =>
+        tone == LimitTone.Unknown || percent is null ? Muted
+        : BranchChips.Tone(percent) is var step && step == LimitStep.Plain ? (onDark ? Tokens.Colour("InkColor") : Muted)
+        : Tokens.Colour(LimitSteps.Token(step) + "Color");
 
+    /// full: the percent the colour is taken from, when the arc is still growing to it.
     /// percent is null when nothing has been reported yet, and then the ring is dashed: a
     /// different state, not zero per cent.
     public static void Draw(
@@ -39,7 +40,8 @@ static class RingDrawing
         double thickness,
         int? percent,
         LimitTone tone,
-        bool onDark = true)
+        bool onDark = true,
+        int? full = null)
     {
         if (percent is null)
         {
@@ -48,7 +50,7 @@ static class RingDrawing
         }
 
         DrawTrack(context, centre, radius, thickness);
-        DrawArc(context, centre, radius, thickness, percent.Value, tone, onDark);
+        DrawArc(context, centre, radius, thickness, percent.Value, ColourFor(tone, full ?? percent, onDark));
     }
 
     private static void DrawTrack(DrawingContext context, Point centre, double radius, double thickness) =>
@@ -79,8 +81,7 @@ static class RingDrawing
         double radius,
         double thickness,
         int percent,
-        LimitTone tone,
-        bool onDark)
+        Color colour)
     {
         var share = Math.Clamp(percent / 100.0, 0, 1);
         if (share <= 0)
@@ -88,7 +89,7 @@ static class RingDrawing
             return;
         }
 
-        var pen = new Pen(new SolidColorBrush(ColourFor(tone, onDark)), thickness)
+        var pen = new Pen(new SolidColorBrush(colour), thickness)
         {
             StartLineCap = PenLineCap.Round,
             EndLineCap = PenLineCap.Round,

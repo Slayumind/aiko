@@ -56,6 +56,7 @@ struct SessionListView: View {
         .overlay(alignment: .trailing) {
             if !inCard { Rule(down: true) }
         }
+        .limitTint(state.nearLimit)
     }
 
     // ---- moving a session in its folder (D-400, D-401), the twin of RowDrag.cs ----
@@ -134,7 +135,10 @@ struct SessionListView: View {
 
     /// One button under the list: the quick pick of a folder, with its key (D-353).
     private var newSession: some View {
-        WindowButton(title: Strings.terminalNewSession, look: .outlined, plus: true, aside: Strings.terminalNewSessionKey) {
+        WindowButton(
+            title: Strings.terminalNewSession, look: .outlined, plus: true, aside: Strings.terminalNewSessionKey,
+            words: LimitTint.name(state.nearLimit), asideTone: LimitTint.second(state.nearLimit)
+        ) {
             state.onNewInOtherFolder?()
         }
         .padding(8)
@@ -153,7 +157,7 @@ private struct GroupHeader: View {
         HStack(spacing: 0) {
             Text(group.name)
                 .font(Theme.mono(Theme.textTiny))
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(Lit(LimitTint.folder(state.nearLimit)))
                 .lineLimit(1)
                 .truncationMode(.tail)
             Spacer(minLength: 4)
@@ -178,7 +182,7 @@ private struct GroupHeader: View {
         .contentShape(Rectangle())
         .tip(group.folder)
         .onHover { inside in
-            withAnimation(Motion.reduceMotion ? nil : .easeOut(duration: 0.12)) { hovered = inside }
+            withAnimation(Motion.curve(Motion.standard, Motion.hover)) { hovered = inside }
             if !inside { gone = false }
         }
     }
@@ -187,7 +191,7 @@ private struct GroupHeader: View {
         Button(action: action) {
             LineMark(data: data)
                 .frame(width: 22, height: 22)
-                .modifier(HoverLayer())
+                .modifier(HoverLight())
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -196,15 +200,21 @@ private struct GroupHeader: View {
 }
 
 /// One session: the kind, the name and the state on top, the time or the deed under them. A double
-/// click on the name changes it in place; the menu of the row renames or closes it.
+/// click on the name changes it in place; the menu of the row renames or closes it. On hover a
+/// quiet cross takes the place of the state; a click turns it into a tick that closes and an arrow
+/// back (D-531), the twin of CloseActions in TerminalPanel.SessionList.cs.
 private struct SessionRowView: View {
     let row: SessionRow
     let chosen: Bool
     @ObservedObject var state: TerminalState
 
+    @State private var hovered = false
+    @State private var asking = false
     @State private var renaming = false
     @State private var newName = ""
     @FocusState private var fieldFocused: Bool
+
+    private var quiet: Bool { SessionRows.quiet(row.state) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
@@ -227,21 +237,25 @@ private struct SessionRowView: View {
                             if !focused && renaming { finishRename(keep: true) }
                         }
                 } else {
+                    // The colour of a limit near its end (D-537, D-613), quiet for a sleeping session (D-538).
                     Text(row.name)
                         .font(Theme.mono(Theme.textBody))
-                        .foregroundStyle(Theme.ink)
+                        .foregroundStyle(Lit(quiet ? LimitTint.asleep(state.nearLimit) : LimitTint.name(state.nearLimit)))
                         .lineLimit(1)
                         .truncationMode(.tail)
                         .onTapGesture(count: 2) { startRename() }
                 }
                 Spacer(minLength: 0)
-                RowMark(state: row.state)
+                ZStack(alignment: .trailing) {
+                    RowMark(state: row.state).opacity(hovered ? 0 : 1)
+                    if hovered { closeActions }
+                }
             }
             let second = SessionListWords.secondLine(row, Date())
             if !second.isEmpty {
                 Text(second)
                     .font(Theme.mono(Theme.textSmall))
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(Lit(quiet ? LimitTint.asleep(state.nearLimit) : LimitTint.second(state.nearLimit)))
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .padding(.leading, 22)
@@ -249,21 +263,53 @@ private struct SessionRowView: View {
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 8)
-        .modifier(HoverLayer())
+        .lit(hovered)
+        .onHoverFading { inside in
+            hovered = inside
+            // The mouse went away from the row: the question of closing is dropped.
+            if !inside { asking = false }
+        }
         .background(chosen ? Theme.raised : Color.clear)
         .padding(.vertical, 1)
         .contentShape(Rectangle())
         .onTapGesture { state.onChoose?(row.id) }
         .contextMenu {
             Button(Strings.terminalRenameSession) { startRename() }
-            Button(Strings.terminalCloseSession) { state.onClose?(row.id) }
+            Button(Strings.terminalCloseSession) {
+                hovered = true
+                asking = true
+            }
         }
+    }
+
+    /// The cross, or after a click on it the tick that closes and the arrow back. The tick stands
+    /// left of the place of the cross, so a double click lands on the arrow and closes nothing.
+    @ViewBuilder private var closeActions: some View {
+        HStack(spacing: 0) {
+            if asking {
+                OfficeAction(icon: "check", tip: SessionRows.runs(row.state) ? Strings.terminalStopAndClose : Strings.terminalCloseSession,
+                             hoverTone: Theme.destructive, size: .row) {
+                    asking = false
+                    state.onClose?(row.id)
+                }
+                OfficeAction(icon: "rotate-left", tip: Strings.cancel, size: .row) { asking = false }
+            } else {
+                OfficeAction(icon: "cross", tip: Strings.terminalCloseSession, hoverTone: Theme.destructive, size: .row) {
+                    asking = true
+                }
+            }
+        }
+        .padding(.leading, 8)
+        // The squares are taller than the line of the name; the line keeps its height.
+        .padding(.vertical, -3)
+        .padding(.trailing, -3)
+        .onExitCommand { asking = false }
     }
 
     /// What runs in the session (D-362): the mark of Claude Code or "$".
     @ViewBuilder private var kind: some View {
         if row.kind == .shell {
-            Text("$").font(Theme.mono(Theme.textTiny)).foregroundStyle(Theme.muted)
+            Text("$").font(Theme.mono(Theme.textTiny)).foregroundStyle(Lit(Theme.muted))
         } else {
             LineMark(data: "M6,1 L6,11 M1,6 L11,6 M2.5,2.5 L9.5,9.5 M9.5,2.5 L2.5,9.5")
         }
@@ -298,16 +344,6 @@ private struct RowMark: View {
     }
 }
 
-/// A soft layer under the mouse, as the hover borders of Windows.
-struct HoverLayer: ViewModifier {
-    @State private var hovered = false
-
-    func body(content: Content) -> some View {
-        content
-            .hoverLayer(hovered)
-            .onHoverFading { hovered = $0 }
-    }
-}
 
 /// The words of the second line, the twin of SecondLine and UsedWords in TerminalPanel.SessionList.cs.
 enum SessionListWords {
@@ -333,17 +369,14 @@ enum SessionListWords {
     }
 }
 
-/// The list of a narrow window, open under its button over the terminal (D-376), the twin of the
-/// pop-in of TerminalPanel.SessionList.cs: the same list in a card, the left edges together as in
-/// every drop-down of Aiko. A click outside closes it.
+/// The list of a narrow window, open under the tab of its environment over the terminal (D-376,
+/// D-535), the twin of the pop-in of TerminalPanel.SessionList.cs: the same list in a card, the
+/// left edges together as in every drop-down of Aiko. A click outside closes it.
 struct ListPopView: View {
     @ObservedObject var state: TerminalState
 
-    /// Where the list button stands in the bar: after the window buttons, as in TitleBarView.
-    static let left: CGFloat = TitleBarView.windowButtons + 6
-
-    /// The bottom of the list button: the bar is 44 high and the button 28, in its middle.
-    static let top: CGFloat = (TitleBarView.height + 28) / 2
+    /// The list stands under the bar, at the left edge of the tab of its environment (D-535).
+    static let top: CGFloat = TitleBarView.height
 
     /// The list is built only while it is open. Kept hidden in the window, it was laid out again on
     /// every change of the window, and with Geist Mono its layout never settled while the window
@@ -365,7 +398,7 @@ struct ListPopView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .floatingPanel()
                 .padding(.top, Self.top + 4)
-                .padding(.leading, Self.left)
+                .padding(.leading, state.listPopLeft)
                 .padding(.bottom, 12)
         }
     }

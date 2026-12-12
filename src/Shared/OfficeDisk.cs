@@ -19,11 +19,9 @@ sealed class OfficePartlyWrittenException(string written, string notWritten, Exc
 /// gate of office.json. The rules are in the core; this file only reads, writes and copies.
 static class OfficeDisk
 {
-    /// The Office as it is now, with focus brought to today. Nothing is written.
-    public static OfficeBook Read(string folder, DateOnly today) => Read(folder, today, out _);
-
-    /// The same read, and the name of the file that could not be read as an Office (office.json or
-    /// archive.json), or null. A spoiled file reads as empty, so the caller must say so.
+    /// The Office as it is now, with focus brought to today, and the name of the file that could not
+    /// be read as an Office (office.json or archive.json), or null. Nothing is written. A spoiled
+    /// file reads as empty, so every caller decides what to do with it: there is no read without it.
     public static OfficeBook Read(string folder, DateOnly today, out string? spoiled)
     {
         var book = ReadRaw(folder, out var officeSpoiled, out var archiveSpoiled);
@@ -44,7 +42,10 @@ static class OfficeDisk
         var before = ReadRaw(folder, out var officeSpoiled, out var archiveSpoiled);
         var rolled = before with { Office = OfficeDay.Roll(before.Office, today) };
         var spoiled = officeSpoiled ? OfficeFile.OfficeName : archiveSpoiled ? OfficeFile.ArchiveName : null;
-        var (after, result) = change(rolled, spoiled);
+        var (changed, result) = change(rolled, spoiled);
+
+        // Every write keeps the history of the links of sessions (D-611).
+        var after = changed with { Office = SessionHistory.Follow(rolled.Office, changed.Office, DateTimeOffset.Now) };
 
         var office = new Write(officePath, OfficeFile.Write(after.Office), officeSpoiled,
             OfficeFile.NeedsWrite(OfficeFile.Write(before.Office), OfficeFile.Write(rolled.Office), OfficeFile.Write(after.Office), officeSpoiled));

@@ -15,15 +15,20 @@ namespace Aiko.App;
 sealed class ChecklistRow : UserControl
 {
     private readonly PixelBorder _frame = new();
-    private readonly Border _hover = new();
-    private readonly Grid _mark = new() { Width = 16, Height = 16 };
+    private readonly FrameworkElement _hover = Hover.Light();
+    /// The sign of the item in the column of marks (AIKO-664): «[x]», «[ ]», «[-]», none when locked.
+    private readonly ContentControl _mark = new() { Width = SignMark.ColumnWidth, Focusable = false };
     private readonly ScaleTransform _markScale = new(1, 1);
     private readonly TextBlock _title = new();
     private readonly TextBlock _status = new();
+
+    /// The first run: which step this is and whether it can be skipped (D-616), under its name.
+    private readonly TextBlock _note = Widgets.Text("", "TextSmall", "QuietText", FontWeights.Normal);
     private readonly RotateTransform _chevronTurn = new();
     private PixelMark? _chevron;
 
-    /// One step at a time (D-391) the header folds nothing: the chevron goes, and so does the hand.
+    /// One step at a time (D-391, AIKO-664) the item is the page: its name is the head of the block,
+    /// with no frame, sign, status or chevron; the list of steps beside it carries the signs.
     public void ShowAsStep()
     {
         if (_chevron is not null)
@@ -33,7 +38,21 @@ sealed class ChecklistRow : UserControl
 
         _asStep = true;
         _frame.Cursor = Cursors.Arrow;
+        _frame.BorderThickness = new Thickness(0);
+        _frame.Margin = new Thickness(0);
+        _pad.Padding = new Thickness(0);
+        _mark.Visibility = Visibility.Collapsed;
+        _status.Visibility = Visibility.Collapsed;
+        _title.Margin = new Thickness(0);
+        _title.FontSize = Tokens.Get<double>("TextTitle");
+        _title.FontWeight = FontWeights.Medium;
+        _note.Text = Aiko.Core.Series.ChecklistKeys.StepNote(Item);
+        _note.Visibility = Visibility.Visible;
+        _body.Margin = new Thickness(0, 10, 0, 2);
+        Hover.Fade(_hover, on: false);
     }
+
+    private readonly Border _pad = new() { Padding = new Thickness(12, 10, 12, 10) };
 
     private bool _asStep;
     private readonly RevealPanel _reveal = new();
@@ -75,7 +94,7 @@ sealed class ChecklistRow : UserControl
         set
         {
             _reveal.IsOpen = value;
-            _chevronTurn.BeginAnimation(RotateTransform.AngleProperty, Motion.To(value ? 180 : 0, Motion.Expand, Motion.Standard));
+            _chevronTurn.BeginAnimation(RotateTransform.AngleProperty, Motion.To(value ? 180 : 0, Motion.Screen, Motion.Standard));
         }
     }
 
@@ -92,12 +111,12 @@ sealed class ChecklistRow : UserControl
             // The tick lands with a small spring, only when it is earned while the window is open.
             if (!wasDone && value is ItemState.Done && IsLoaded && Motion.IsOn)
             {
-                var land = new DoubleAnimation(0.6, 1, Motion.Settle) { EasingFunction = Motion.Spring };
+                var land = new DoubleAnimation(0.6, 1, Motion.Screen) { EasingFunction = Motion.Spring };
                 _markScale.BeginAnimation(ScaleTransform.ScaleXProperty, land);
                 _markScale.BeginAnimation(ScaleTransform.ScaleYProperty, land);
             }
 
-            Opacity = value is ItemState.Locked ? 0.55 : 1;
+            Opacity = value is ItemState.Locked ? Tokens.Get<double>("OffOpacity") : 1;
             _frame.Cursor = value is ItemState.Locked || _asStep ? Cursors.Arrow : Cursors.Hand;
         }
     }
@@ -116,7 +135,7 @@ sealed class ChecklistRow : UserControl
         _status.Foreground = Tokens.Brush("Muted");
         _status.VerticalAlignment = VerticalAlignment.Center;
 
-        var chevron = _chevron = Marks.Line("M0,0 L4,4 L8,0");
+        var chevron = _chevron = Marks.Chevron();
         chevron.Margin = new Thickness(10, 0, 0, 0);
         chevron.RenderTransformOrigin = new Point(0.5, 0.5);
         chevron.RenderTransform = _chevronTurn;
@@ -150,15 +169,15 @@ sealed class ChecklistRow : UserControl
 
         var stack = new StackPanel();
         stack.Children.Add(header);
+        _note.Visibility = Visibility.Collapsed;
+        _note.Margin = new Thickness(0, 4, 0, 0);
+        stack.Children.Add(_note);
         stack.Children.Add(_reveal);
 
-        _hover.Background = Tokens.Brush("HoverLayer");
-        _hover.Opacity = 0;
-        _hover.IsHitTestVisible = false;
-
         var layers = new Grid();
-        layers.Children.Add(_hover);
-        layers.Children.Add(new Border { Padding = new Thickness(12, 10, 12, 10), Child = stack });
+        _pad.Child = stack;
+        layers.Children.Add(_pad);
+        Hover.Brighten(header, _hover);
 
         _frame.BorderBrush = Tokens.Brush("Hairline");
         _frame.BorderThickness = new Thickness(1);
@@ -167,45 +186,17 @@ sealed class ChecklistRow : UserControl
 
         header.MouseEnter += (_, _) =>
         {
-            if (_state is not ItemState.Locked)
+            if (_state is not ItemState.Locked && !_asStep)
             {
-                _hover.BeginAnimation(OpacityProperty, Motion.To(1, Motion.Hover, Motion.Standard));
+                Hover.Fade(_hover, on: true);
             }
         };
-        header.MouseLeave += (_, _) => _hover.BeginAnimation(OpacityProperty, Motion.To(0, Motion.Hover, Motion.Standard));
+        header.MouseLeave += (_, _) => Hover.Fade(_hover, on: false);
 
         Content = _frame;
         State = _state;
     }
 
-    private void DrawMark()
-    {
-        _mark.Children.Clear();
-
-        switch (_state)
-        {
-            case ItemState.Done:
-                _mark.Children.Add(new Ellipse { Fill = Tokens.Brush("Positive") });
-                _mark.Children.Add(Mark("M4.5,8 L7,10.5 L11.5,5.5", "Background"));
-                break;
-
-            case ItemState.Skipped:
-                _mark.Children.Add(Ring("Hairline"));
-                _mark.Children.Add(Mark("M5,8 L11,8", "Muted"));
-                break;
-
-            case ItemState.Locked:
-                _mark.Children.Add(Mark("M5,7.5 L5,5.8 A3,3 0 0 1 11,5.8 L11,7.5 M4,7.5 L12,7.5 L12,13 L4,13 Z", "Muted"));
-                break;
-
-            default:
-                _mark.Children.Add(Ring("Muted"));
-                break;
-        }
-    }
-
-    /// A hand-made mark in the square of 16 of the state, with the line of the window (D-506).
-    private static PixelMark Mark(string data, string tone) => new() { Data = Geometry.Parse(data), Stroke = Tokens.Brush(tone) };
-
-    private static Ellipse Ring(string tone) => new() { Stroke = Tokens.Brush(tone), StrokeThickness = Tokens.Get<double>("IconLine") };
+    private void DrawMark() =>
+        _mark.Content = Aiko.Core.Series.ChecklistKeys.SignOf(_state) is { } sign ? SignMark.Create(sign) : null;
 }

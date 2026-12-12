@@ -63,14 +63,10 @@ struct OfficeArchiveView: View {
 
         VStack(spacing: 0) {
             OfficeBar {
-                HStack(spacing: 0) {
-                    OfficeCrumb(scene: model.scene, icon: { Glyph("box", .medium, Theme.ink) }, name: Strings.archiveTitle)
-                    Text(count(archive, found: found.count, inDeck: inDeck))
-                        .font(Theme.mono(Theme.textBody))
-                        .foregroundStyle(Theme.quietText)
-                        .padding(.leading, 12)
-                        .lineLimit(1)
-                }
+                Text(count(archive, found: found.count, inDeck: inDeck))
+                    .font(Theme.mono(Theme.textBody))
+                    .foregroundStyle(Lit(Theme.quietText))
+                    .lineLimit(1)
             } actions: {
                 SearchField(text: $model.search)
                 DropDown(items: [Strings.officeAllDecks] + decks.map(\.name),
@@ -258,7 +254,7 @@ private struct ArchiveRow: View {
     private func quiet(_ text: String) -> some View {
         Text(text)
             .font(Theme.mono(Theme.textBody))
-            .foregroundStyle(Theme.quietText)
+            .foregroundStyle(Lit(Theme.quietText))
             .truncationMode(.tail)
             .tip(text)
     }

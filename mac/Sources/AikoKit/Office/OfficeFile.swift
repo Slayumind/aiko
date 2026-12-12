@@ -150,6 +150,7 @@ enum OfficeJson {
             ("type", .string(card.type.rawValue)),
         ]
         add(&members, "release", card.release.map(int))
+        add(&members, "criterion", card.criterion.map(int))
         members.append(("repeat", .string(card.repeats.rawValue)))
         add(&members, "repeatsOn", card.repeatsOn.map { .string($0.text) })
         add(&members, "focus", card.focus.map { .object(node($0)) })
@@ -270,6 +271,7 @@ enum OfficeJson {
         card.status = try fields.optional("status", Value.enumCase) ?? card.status
         card.type = try fields.optional("type", Value.enumCase) ?? card.type
         card.release = try fields.nullable("release", Value.int)
+        card.criterion = try fields.nullable("criterion", Value.int)
         card.repeats = try fields.optional("repeat", Value.enumCase) ?? card.repeats
         card.repeatsOn = try fields.nullable("repeatsOn", Value.day)
         card.focus = try fields.nullable("focus", focus)

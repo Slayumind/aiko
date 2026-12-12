@@ -8,7 +8,9 @@ public enum OfficeCards {
 
     /// A new deck. The decks are the frame of the Office: the agent adds one only when the owner
     /// asked for it (D-469).
-    public static func addDeck(_ office: OfficeData, _ deck: OfficeDeck, _ actor: OfficeActor) -> OfficeResult {
+    public static func addDeck(
+        _ office: OfficeData, _ deck: OfficeDeck, _ actor: OfficeActor, elsewhere: Set<String>? = nil
+    ) -> OfficeResult {
         if actor == .agent {
             return .refused(office, .ownerOnly)
         }
@@ -18,7 +20,9 @@ public enum OfficeCards {
             return .refused(office, .badCode)
         }
 
-        if office.findDeck(code) != nil {
+        // A code taken in another environment is taken too: one code means one deck in the whole
+        // Office (D-529).
+        if office.findDeck(code) != nil || elsewhere?.contains(code) == true {
             return .refused(office, .codeTaken)
         }
 
@@ -76,7 +80,7 @@ public enum OfficeCards {
             return .refused(office, .notFound)
         }
 
-        if let release, let problem = releaseProblem(office, code, release, actor) {
+        if let release, let problem = releaseProblem(office, release, actor) {
             return .refused(office, problem)
         }
 
@@ -120,7 +124,11 @@ public enum OfficeCards {
     }
 
     /// Puts the card into a release of its deck, or takes it out with nil.
-    public static func setRelease(_ office: OfficeData, _ number: Int, _ release: Int?, _ actor: OfficeActor) -> OfficeResult {
+    /// The card goes into a release of any deck, and may name the criterion it serves (D-564).
+    /// Taking the card out of its release takes the criterion too.
+    public static func setRelease(
+        _ office: OfficeData, _ number: Int, _ release: Int?, _ actor: OfficeActor, criterion: Int? = nil
+    ) -> OfficeResult {
         guard let card = office.findCard(number) else {
             return .refused(office, .notFound)
         }
@@ -129,11 +137,20 @@ public enum OfficeCards {
             return .refused(office, .ownerOnly)
         }
 
-        if let release, let problem = releaseProblem(office, card.deck, release, actor) {
+        if let release, let problem = releaseProblem(office, release, actor) {
             return .refused(office, problem)
         }
 
-        return replace(office, card.with { $0.release = release })
+        if let criterion {
+            guard let release, office.findRelease(release)?.criteria.contains(where: { $0.id == criterion }) == true else {
+                return .refused(office, .notFound)
+            }
+        }
+
+        return replace(office, card.with {
+            $0.release = release
+            $0.criterion = release == nil ? nil : criterion
+        })
     }
 
     /// Changes the status and the place in the column. Before is the card it lands above; nil is
@@ -292,19 +309,13 @@ public enum OfficeCards {
         (office.cards.filter { $0.deck == deck && $0.status == status }.map(\.position).max() ?? 0) + 1
     }
 
-    private static func releaseProblem(
-        _ office: OfficeData, _ deck: String?, _ number: Int, _ actor: OfficeActor
-    ) -> OfficeRefusal? {
+    private static func releaseProblem(_ office: OfficeData, _ number: Int, _ actor: OfficeActor) -> OfficeRefusal? {
         if actor == .agent {
             return .ownerOnly
         }
 
         guard let release = office.findRelease(number) else {
             return .notFound
-        }
-
-        if release.deck != deck {
-            return .otherDeck
         }
 
         return release.shipped ? .shipped : nil

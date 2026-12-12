@@ -19,13 +19,7 @@ namespace Aiko.App;
 /// of another window is over it.
 sealed class ColumnDrag
 {
-    /// The numbers of RowDrag: the distance that starts a drag, the tilt, the pale place, the slide
-    /// of the other rows and the landing.
-    private const double StartDistance = 6;
-    private const double Tilt = -2;
-    private const double PaleOpacity = 0.3;
-    private static readonly Duration Slide = new(TimeSpan.FromMilliseconds(250));
-    private static readonly Duration Landing = new(TimeSpan.FromMilliseconds(180));
+    /// The numbers of every drag are in Motion: DragStart, DragTilt, DragPale, Slide, and the landing over Expand with Glide.
 
     /// How near the top or the bottom of a column the pointer scrolls it.
     private const double EdgeRoom = 32;
@@ -91,7 +85,7 @@ sealed class ColumnDrag
         row.MouseMove += (_, e) =>
         {
             if (_press is { } press && press.Id == id && !Dragging && e.LeftButton == MouseButtonState.Pressed
-                && (e.GetPosition(_host) - press.From).Length >= StartDistance)
+                && (e.GetPosition(_host) - press.From).Length >= Motion.DragStart)
             {
                 Start(press);
             }
@@ -168,7 +162,7 @@ sealed class ColumnDrag
             Padding = padding,
             Background = Tokens.Brush("Raised"),
             RenderTransformOrigin = new Point(0.5, 0.5),
-            RenderTransform = new RotateTransform(Motion.IsOn ? Tilt : 0),
+            RenderTransform = new RotateTransform(Motion.IsOn ? Motion.DragTilt : 0),
             Child = press.Copy(),
         };
         var place = new Border
@@ -176,7 +170,7 @@ sealed class ColumnDrag
             Width = row.ActualWidth,
             Height = row.ActualHeight,
             Padding = padding,
-            Opacity = PaleOpacity,
+            Opacity = Motion.DragPale,
             Child = press.Copy(),
             Visibility = Visibility.Collapsed,
         };
@@ -206,17 +200,28 @@ sealed class ColumnDrag
         Follow(Mouse.GetPosition(_host));
     }
 
-    /// The elements of a panel that are on screen, with their places in the panel.
+    /// The elements of a panel that are on screen, with their places in the panel; the rows of a
+    /// deck that the column of decks lights together (VeiledGroup, D-595) are taken one by one.
     private static List<Item> Items(Panel panel)
     {
         var rows = new List<Item>();
-        foreach (var child in panel.Children.OfType<FrameworkElement>().Where(child => child.Visibility == Visibility.Visible))
-        {
-            var top = child.TranslatePoint(new Point(0, 0), panel).Y - child.Margin.Top;
-            rows.Add(new Item(child, top, child.ActualHeight + child.Margin.Top + child.Margin.Bottom));
-        }
-
+        Add(panel.Children);
         return rows;
+
+        void Add(UIElementCollection children)
+        {
+            foreach (var child in children.OfType<FrameworkElement>().Where(child => child.Visibility == Visibility.Visible))
+            {
+                if (child is VeiledGroup group)
+                {
+                    Add(group.Rows.Children);
+                    continue;
+                }
+
+                var top = child.TranslatePoint(new Point(0, 0), panel).Y - child.Margin.Top;
+                rows.Add(new Item(child, top, child.ActualHeight + child.Margin.Top + child.Margin.Bottom));
+            }
+        }
     }
 
     private void OnMove(object sender, MouseEventArgs e)
@@ -339,7 +344,7 @@ sealed class ColumnDrag
             return;
         }
 
-        shift.BeginAnimation(TranslateTransform.YProperty, Motion.To(y, Slide, Motion.Standard));
+        shift.BeginAnimation(TranslateTransform.YProperty, Motion.To(y, Motion.Screen, Motion.Standard));
     }
 
     /// The pale place stands in the gap: it glides inside a column and jumps to another one. With no
@@ -357,7 +362,7 @@ sealed class ColumnDrag
         Canvas.SetLeft(drag.Place, spot.X);
         if (glide && drag.Place.Visibility == Visibility.Visible && Motion.IsOn)
         {
-            drag.Place.BeginAnimation(Canvas.TopProperty, Motion.To(spot.Y, Slide, Motion.Standard));
+            drag.Place.BeginAnimation(Canvas.TopProperty, Motion.To(spot.Y, Motion.Screen, Motion.Standard));
         }
         else
         {
@@ -464,14 +469,14 @@ sealed class ColumnDrag
             return;
         }
 
-        var ease = new QuadraticEase { EasingMode = EasingMode.EaseOut };
-        var glide = new DoubleAnimation(spot.Y, Landing) { EasingFunction = ease };
+        var ease = Motion.Glide;
+        var glide = new DoubleAnimation(spot.Y, Motion.Screen) { EasingFunction = ease };
         glide.Completed += (_, _) => Done();
-        drag.Copy.BeginAnimation(Canvas.LeftProperty, new DoubleAnimation(spot.X, Landing) { EasingFunction = ease });
+        drag.Copy.BeginAnimation(Canvas.LeftProperty, new DoubleAnimation(spot.X, Motion.Screen) { EasingFunction = ease });
         drag.Copy.BeginAnimation(Canvas.TopProperty, glide);
         if (drag.Copy.RenderTransform is RotateTransform tilt)
         {
-            tilt.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(0, Landing));
+            tilt.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(0, Motion.Screen));
         }
     }
 

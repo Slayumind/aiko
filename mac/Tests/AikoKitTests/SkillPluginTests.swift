@@ -118,6 +118,17 @@ struct SkillPluginTests {
         #expect(!skill.lowercased().contains("slayumind"))
     }
 
+    /// A skill that starts only by command is one the agent does not know about (AIKO-633).
+    @Test
+    func everyShippedSkillIsSeenByTheAgent() throws {
+        let skills = Self.pluginFolder().appendingPathComponent(SkillPlugin.skillsFolder)
+        for name in try Self.shippedSkills() {
+            let skill = try String(contentsOf: skills.appendingPathComponent(name).appendingPathComponent("SKILL.md"), encoding: .utf8)
+                .replacingOccurrences(of: "\r\n", with: "\n")
+            #expect(!skill.contains("\ndisable-model-invocation:"), "\(name)")
+        }
+    }
+
     @Test
     func thePublicMarketplaceListsTheOnePlugin() throws {
         let path = Self.repository().appendingPathComponent(".claude-plugin/marketplace.json")

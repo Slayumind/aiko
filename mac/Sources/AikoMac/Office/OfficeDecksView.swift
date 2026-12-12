@@ -41,11 +41,8 @@ struct OfficeDecksView: View {
     var body: some View {
         VStack(spacing: 0) {
             OfficeBar {
-                OfficeTitle(text: Strings.officeDecks, count: store.office.decks.count)
+                EmptyView()
             } actions: {
-                OfficeAction(icon: "location-crosshairs", tip: Strings.officeFocus) { go(OfficePlace(.focus)) }
-                OfficeAction(icon: "flag", tip: Strings.officeRoadmap) { go(OfficePlace(.roadmap)) }
-                OfficeAction(icon: "box", tip: Strings.archiveTitle) { go(OfficePlace(.archive)) }
                 OfficeAction(icon: "plus", tip: Strings.officeNewDeck) { model.openPanel() }
             }
             if store.office.decks.isEmpty {
@@ -137,7 +134,7 @@ private struct DeckRowView: View {
             (row.today > 0 ? words("\(row.today)", Theme.ink) : words("·", Theme.quietText)).number(2)
             blockers.number(3)
         }
-        .background(Theme.raised.opacity(hovering ? 1 : 0))
+        .lit(hovering)
         .contentShape(Rectangle())
         .onHover { inside in
             withAnimation(Motion.curve(Motion.standard, Motion.hover)) { hovering = inside }

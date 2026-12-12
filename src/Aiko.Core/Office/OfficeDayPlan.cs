@@ -6,14 +6,14 @@ public sealed record DayPlanOffice(string Environment, OfficeData Office, bool H
 /// Why a card is offered for today, from the strongest reason to the weakest.
 public enum DayPlanReason
 {
-    /// It is in "later this week": the order there is the priority (D-492).
-    LaterThisWeek,
+    /// It is in Week: the order there is the priority (D-492).
+    Week,
 
     /// Its release is promised for this month (D-474).
     ReleaseThisMonth,
 
-    /// It is in To do.
-    ToDo,
+    /// It is in Later: the order there is the priority (D-588).
+    Later,
 }
 
 public sealed record DayPlanPick(string Environment, bool Here, OfficeCard Card, DayPlanReason Reason);
@@ -52,31 +52,25 @@ public static class OfficeDayPlan
     {
         var office = source.Office;
         var free = office.Cards
-            .Where(c => c.Status != CardStatus.Done
-                && c.Focus?.List is not (FocusList.Today or FocusList.Tomorrow)
-                && OfficeCards.BlockersOf(office, c.Number).Count == 0)
+            .Where(c => c.When is Horizon.Week or Horizon.Later && OfficeCards.BlockersOf(office, c.Number).Count == 0)
+            .OrderBy(c => c.Order)
+            .ThenBy(c => c.Number)
             .ToList();
 
-        var week = free.Where(c => c.Focus?.List == FocusList.Week).OrderBy(c => c.Focus!.Order).ThenBy(c => c.Number);
+        var week = free.Where(c => c.When == Horizon.Week);
 
         var releases = OfficeReleases.Column(office, RoadmapColumn.ThisMonth, today)
             .Select((r, i) => (r.Number, i))
             .ToDictionary(p => p.Number, p => p.i);
         var promised = free
-            .Where(c => c.Focus is null && c.Release is { } r && releases.ContainsKey(r) && c.Status == CardStatus.Todo)
-            .OrderBy(c => releases[c.Release!.Value])
-            .ThenBy(c => c.Position)
-            .ThenBy(c => c.Number);
+            .Where(c => c.When == Horizon.Later && c.Release is { } r && releases.ContainsKey(r))
+            .OrderBy(c => releases[c.Release!.Value]);
 
-        var todo = free
-            .Where(c => c.Focus is null && c.Status == CardStatus.Todo && !(c.Release is { } r && releases.ContainsKey(r)))
-            .OrderBy(c => c.Deck ?? "")
-            .ThenBy(c => c.Position)
-            .ThenBy(c => c.Number);
+        var later = free.Where(c => c.When == Horizon.Later && !(c.Release is { } r && releases.ContainsKey(r)));
 
-        return week.Select(c => Pick(source, c, DayPlanReason.LaterThisWeek))
+        return week.Select(c => Pick(source, c, DayPlanReason.Week))
             .Concat(promised.Select(c => Pick(source, c, DayPlanReason.ReleaseThisMonth)))
-            .Concat(todo.Select(c => Pick(source, c, DayPlanReason.ToDo)));
+            .Concat(later.Select(c => Pick(source, c, DayPlanReason.Later)));
     }
 
     private static DayPlanPick Pick(DayPlanOffice source, OfficeCard card, DayPlanReason reason) =>

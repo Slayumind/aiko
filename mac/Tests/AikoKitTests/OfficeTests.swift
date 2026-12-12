@@ -145,16 +145,6 @@ struct OfficeTests {
     }
 
     @Test
-    func closingTheDaySendsWhatIsNotDoneToTomorrow() {
-        let office = OfficeDay.setFocus(Self.sample().with { $0.day = Self.monday }, 1, .today, actor: .owner).office
-
-        let closed = OfficeDay.closeDay(office)
-
-        #expect(closed.findCard(1)?.focus?.list == .tomorrow)
-        #expect(OfficeDay.roll(closed, Self.monday.addingDays(1)).findCard(1)?.focus?.list == .today)
-    }
-
-    @Test
     func laterThisWeekIsClearedOnANewWeek() {
         let office = OfficeDay.setFocus(Self.sample().with { $0.day = Self.monday }, 1, .week, actor: .owner).office
 
@@ -279,14 +269,20 @@ struct OfficeTests {
         #expect(OfficeSessions.of(OfficeSessions.keepOnly(office, ["s2"]), "s1") == nil)
     }
 
-    /// The terminal says the release with its cards done, or the title of a card without a release,
-    /// and nothing for a session without a link (D-497, D-498).
+    /// The terminal says the release with its criteria ticked, or the title of a card without a
+    /// release, and nothing for a session without a link (D-497, D-498, D-530).
     @Test
     func theTerminalLineNamesTheReleaseOrTheLoneCard() {
         var office = OfficeSessions.linkToRelease(Self.sample(), "s1", 1, Self.now).office
         office = OfficeSessions.linkToCard(office, "s2", 2, Self.now).office
 
         #expect(OfficeSessions.line(office, "s1") == SessionLine("AIKO", 1, nil, "Aiko: Cards & Decks", 0, 1))
+        office = OfficeReleases.addCriterion(office, 1, "Releases work", .owner).office
+        office = OfficeReleases.tick(office, 1, 1, true, .owner).office
+        #expect(OfficeSessions.line(office, "s1") == SessionLine("AIKO", 1, nil, "Aiko: Cards & Decks", 1, 2))
+        office = OfficeReleases.removeCriterion(office, 1, 1, .owner).office
+        office = OfficeReleases.removeCriterion(office, 1, 2, .owner).office
+        #expect(OfficeSessions.line(office, "s1") == SessionLine("AIKO", 1, nil, "Aiko: Cards & Decks", 0, 0))
         #expect(OfficeSessions.line(office, "s2") == SessionLine("AIKO", nil, 2, "Second", 0, 0))
         #expect(OfficeSessions.line(office, "s3") == nil)
         #expect(OfficeSessions.line(OfficeReleases.delete(office, 1, .owner).office, "s1") == nil)

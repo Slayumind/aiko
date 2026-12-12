@@ -32,8 +32,8 @@ struct OfficeDeckView: View {
         .deckPanel(model.panel) { model.closePanel() }
     }
 
-    /// "Decks / [icon] Aiko" on the left, the note of a refusal, the archive, the pencil of the deck
-    /// and a new card on the right (the mockup of D-477).
+    /// "Decks / [icon] Aiko" on the left, the note of a refusal, the pencil of the deck and a new card
+    /// on the right (the mockup of D-477). The archive is a section of the title bar (D-535).
     private func header(_ deck: OfficeDeck?) -> some View {
         OfficeBar {
             HStack(spacing: 0) {
@@ -51,7 +51,6 @@ struct OfficeDeckView: View {
                 }
             }
         } actions: {
-            OfficeAction(icon: "box", tip: Strings.archiveTitle) { model.scene?.go(OfficePlace(.archive)) }
             if deck != nil {
                 OfficeAction(icon: "pencil", tip: Strings.officeEditDeck) { model.openPanel() }
                 OfficeAction(icon: "plus", tip: Strings.officeNewCard) { model.startAdding() }

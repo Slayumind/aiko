@@ -18,11 +18,14 @@ public struct LaunchRequest: Sendable, Equatable {
     public let conversationId: String
     public let picturesFolder: String
     public let firstPrompt: String
+    /// A new conversation starts in the plan mode of Claude Code, as a session of a card or a
+    /// release opened from the Office does.
+    public let planning: Bool
 
     public init(
         configDirectory: String, userProfile: String, environmentName: String, sessionId: String, started: Bool,
         hooksFile: String = "", onDisk: Bool = true, conversationId: String = "", picturesFolder: String = "",
-        firstPrompt: String = ""
+        firstPrompt: String = "", planning: Bool = false
     ) {
         self.configDirectory = configDirectory
         self.userProfile = userProfile
@@ -34,6 +37,7 @@ public struct LaunchRequest: Sendable, Equatable {
         self.conversationId = conversationId
         self.picturesFolder = picturesFolder
         self.firstPrompt = firstPrompt
+        self.planning = planning
     }
 }
 
@@ -76,6 +80,11 @@ public struct ClaudeLaunchPlan: Sendable, Equatable {
         // The first message goes last, as the prompt of Claude Code, after "--": --allowedTools takes
         // any number of rules, and without the end of the options the prompt would be read as one
         // more rule. A conversation that comes back has had its first message already.
+        // Only a new conversation starts in the plan mode: one that comes back keeps the mode it had.
+        if request.planning && arguments[0] == "--session-id" {
+            arguments += ["--permission-mode", "plan"]
+        }
+
         if !request.firstPrompt.isEmpty && arguments[0] == "--session-id" {
             arguments += ["--", request.firstPrompt]
         }

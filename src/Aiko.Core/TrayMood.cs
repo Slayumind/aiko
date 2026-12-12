@@ -81,7 +81,7 @@ public static class TrayMood
     /// What is on the icon after an event. A face that asks for the person, or says something went
     /// wrong, is not pushed away by a calmer one that comes a moment later.
     public static FaceMoment Next(FaceMoment? showing, AikoFace incoming, DateTimeOffset now) =>
-        showing is null || IsOver(showing, now) || Weight(incoming) >= Weight(showing.Face)
+        showing is null || IsOver(showing, now) || Importance(incoming) >= Importance(showing.Face)
             ? new FaceMoment(incoming, now)
             : showing;
 
@@ -90,13 +90,15 @@ public static class TrayMood
     /// Faces come only from environments where the persona is on (D-199).
     public static bool HasFace(EnvironmentSettings environments) => environments.Environments.Any(e => e.Persona);
 
-    private static int Weight(AikoFace face) => face switch
+    /// The one order of the faces for the tray and the Agents chip (D-584, D-595): stopped, asks,
+    /// free, then the limit, asleep before tired, then working, then fresh.
+    public static int Importance(AikoFace face) => face switch
     {
-        AikoFace.Waiting => 6,
-        AikoFace.Error => 5,
-        AikoFace.Asleep => 4,
-        AikoFace.Tired => 3,
-        AikoFace.Done => 2,
+        AikoFace.Error => 6,
+        AikoFace.Waiting => 5,
+        AikoFace.Done => 4,
+        AikoFace.Asleep => 3,
+        AikoFace.Tired => 2,
         AikoFace.Working => 1,
         _ => 0,
     };

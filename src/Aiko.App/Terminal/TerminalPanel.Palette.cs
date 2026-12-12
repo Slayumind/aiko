@@ -17,7 +17,6 @@ sealed partial class TerminalPanel
     /// The palette at the top of the window, in the middle, over the terminal.
     public void ShowPalette(PaletteView palette)
     {
-        _listPopup.IsOpen = false;
         _palettePopup.IsOpen = false;
         _palettePopup.Child = palette;
         palette.Width = Math.Max(240, Math.Min(PaletteView.CardWidth, ActualWidth - 32));
@@ -31,6 +30,8 @@ sealed partial class TerminalPanel
     public void ClosePalette() => _palettePopup.IsOpen = false;
 
     public bool PaletteOpen => _palettePopup.IsOpen;
+
+    private readonly DrawGate _mainGate = new();
 
     private void ShowMain(TerminalView view)
     {
@@ -59,16 +60,29 @@ sealed partial class TerminalPanel
         // A program that ended takes no text: the bar to continue it stands in place of the editor.
         _editorRoom = terminal is not null && !view.Stopped;
         ShowEditor();
-        var kind = view.Groups.SelectMany(group => group.Rows).FirstOrDefault(row => row.Id == view.SessionId)?.Kind;
-        _keys.Text = kind == SessionKind.Shell ? Strings.TerminalKeysShell : Strings.TerminalKeysClaude;
+
+        // The page in place of a terminal is drawn again only when what it says changed (DrawGate).
+        if (terminal is null && !_mainGate.Changed(view with { Tabs = [], Now = default }) && _main.Children.Count == 2)
+        {
+            return;
+        }
+
+        if (terminal is not null)
+        {
+            _mainGate.Forget();
+        }
+
+        // The pairs of the page are made anew with it; a terminal that runs takes the keys itself.
+        _mainPairs.Clear();
+        if (terminal is not null && view.Stopped)
+        {
+            _mainPairs.Add(_resume);
+        }
 
         UIElement content = terminal is not null ? _terminalSide
             : view.Ask is { } ask ? Ask(ask)
             : view.Main == MainView.Terminal ? NotStarted(view)
-            : Message(
-                string.Format(CultureInfo.CurrentCulture, Strings.TerminalNoSessionsTitle, view.Environment),
-                Strings.TerminalNoSessionsBody,
-                Flat(Strings.TerminalCreateSession, () => CreateAsked?.Invoke(), ghost: false, main: true, plus: true));
+            : NoSessions(view.Environment);
 
         // The terminals stay in the tree from one draw to the next: taken out and put back, each
         // would build its window again.
@@ -88,12 +102,7 @@ sealed partial class TerminalPanel
             _main.Children.Add(_terminalSide);
         }
 
-        if (view.Stopped)
-        {
-            // Enter presses the button: the terminal of a program that ended takes no keys.
-            Dispatcher.BeginInvoke(() => _resume.Focus(), System.Windows.Threading.DispatcherPriority.Input);
-        }
-        else if (_shownTerminal != view.SessionId)
+        if (!view.Stopped && _shownTerminal != view.SessionId)
         {
             // The keys go where the text is typed: the editor, or the line of Claude Code (D-370).
             Dispatcher.BeginInvoke(() =>
@@ -114,37 +123,111 @@ sealed partial class TerminalPanel
 
     private string? _shownTerminal;
 
-    /// A session without its terminal says why and what to do about it (D-421).
+    /// An environment with no open session: two lines in place of the terminal, what to do and
+    /// where the closed ones are (D-557). No buttons and no pictures: the keys line has the keys.
+    private static StackPanel NoSessions(string environment)
+    {
+        var title = Text(string.Format(CultureInfo.CurrentCulture, Strings.TerminalEmptyTitle, environment), "TextBody", "Ink", FontWeights.Medium);
+        title.TextWrapping = TextWrapping.Wrap;
+        var body = Text(Strings.TerminalEmptyBody, "TextSmall", "QuietText", FontWeights.Normal);
+        body.TextWrapping = TextWrapping.Wrap;
+        body.Margin = new Thickness(0, 4, 0, 0);
+        return new StackPanel
+        {
+            Margin = new Thickness(20, 14, 20, 14),
+            VerticalAlignment = VerticalAlignment.Top,
+            Children = { title, body },
+        };
+    }
+
+    /// A session without its terminal says why and what to do about it (D-421), with the pairs of
+    /// MainKeys under the words (D-609).
     private UIElement NotStarted(TerminalView view)
     {
-        var again = Flat(Strings.TerminalStartAgain, () => RetryAsked?.Invoke(), ghost: false, main: true);
+        var pairs = MainKeys.NotStarted(view.Problem);
+        Action Run(Aiko.Core.Series.KeyPair pair) => Aiko.Core.Series.InputMap.ActionOf(pair.Key, [Aiko.Core.Series.InputAction.Open, Aiko.Core.Series.InputAction.Delete, Aiko.Core.Series.InputAction.OpenFile]) switch
+        {
+            Aiko.Core.Series.InputAction.Delete => () => RowClosed?.Invoke(view.SessionId!),
+            Aiko.Core.Series.InputAction.OpenFile when view.Problem == StartProblem.Failed => () => LogAsked?.Invoke(),
+            Aiko.Core.Series.InputAction.OpenFile => () => InstallPageAsked?.Invoke(),
+            _ => () => RetryAsked?.Invoke(),
+        };
+
+        var row = MainPairs([.. pairs.Select(pair => new KeyAction(pair, Run(pair)))]);
         return view.Problem switch
         {
             StartProblem.FolderGone => Message(
                 string.Format(CultureInfo.CurrentCulture, Strings.TerminalFolderGoneTitle, ShellAsk.FolderName(FolderOf(view))),
                 view.Shell ? Strings.TerminalFolderGoneShell : Strings.TerminalFolderGoneBody,
-                Flat(Strings.TerminalRemoveFromList, () => RowClosed?.Invoke(view.SessionId!), ghost: false)),
+                row),
             StartProblem.Failed => Message(
                 view.Shell ? Strings.TerminalShellNotStartedTitle : Strings.TerminalNotStartedTitle,
                 string.Format(CultureInfo.CurrentCulture, Strings.TerminalStartFailedBody, view.ProblemCode),
-                TwoButtons(again, Flat(Strings.TerminalOpenLog, () => LogAsked?.Invoke(), ghost: false))),
-            _ => Message(
-                Strings.TerminalNotStartedTitle,
-                Strings.TerminalNotStartedBody,
-                TwoButtons(again, Flat(Strings.TerminalHowToInstall, () => InstallPageAsked?.Invoke(), ghost: false))),
+                row),
+            _ => Message(Strings.TerminalNotStartedTitle, Strings.TerminalNotStartedBody, row),
         };
     }
 
     private static string FolderOf(TerminalView view) =>
         view.Groups.FirstOrDefault(group => group.Rows.Any(row => row.Id == view.SessionId))?.Folder ?? "";
 
-    private static StackPanel TwoButtons(Button first, Button second)
+    /// The pairs of the page in a row, each registered so its key works while the page is shown.
+    private StackPanel MainPairs(IReadOnlyList<KeyAction> actions)
     {
-        second.Margin = new Thickness(8, 0, 0, 0);
         var row = new StackPanel { Orientation = Orientation.Horizontal };
-        row.Children.Add(first);
-        row.Children.Add(second);
+        foreach (var action in actions)
+        {
+            var pair = KeysLine.Pair(action);
+            if (row.Children.Count > 0)
+            {
+                pair.Margin = new Thickness(KeysLine.PairGap, 0, 0, 0);
+            }
+
+            row.Children.Add(pair);
+            _mainPairs.Add(action);
+        }
+
         return row;
+    }
+
+    /// A key while a page stands in place of a terminal: its open pair runs; a held pair starts its
+    /// hold and the key going up ends it (MainKeyUp). True when the page took the key.
+    public bool MainKey(KeyEventArgs e)
+    {
+        if (Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase)
+        {
+            return false;
+        }
+
+        var pressed = (InputKeys.Pressed(e), Keyboard.Modifiers);
+        foreach (var action in _mainPairs)
+        {
+            if (action.Pair.Tone != Aiko.Core.Series.KeyTone.Closed && InputKeys.KeyOf(action.Pair.Key) == pressed)
+            {
+                if (!(action.Pair.Holds && e.IsRepeat))
+                {
+                    action.Run();
+                }
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public bool MainKeyUp(KeyEventArgs e)
+    {
+        foreach (var action in _mainPairs)
+        {
+            if (action.Pair.Holds && InputKeys.KeyOf(action.Pair.Key)?.Key == InputKeys.Pressed(e))
+            {
+                action.Release?.Invoke();
+                return true;
+            }
+        }
+
+        return false;
     }
     private static UIElement Message(string? title, string body, UIElement? button)
     {
@@ -160,7 +243,7 @@ sealed partial class TerminalPanel
 
         var text = Text(body, "TextBody", "Muted", FontWeights.Normal);
         text.TextWrapping = TextWrapping.Wrap;
-        text.LineHeight = 21;
+        PlanLook.Lined(text);
         column.Children.Add(text);
 
         if (button is FrameworkElement element)
@@ -173,48 +256,35 @@ sealed partial class TerminalPanel
         return column;
     }
 
+    /// Before every session stops: the red strip of every step that ends work, with what stops in
+    /// it, and «Space hold stop · Esc keep» under it (D-561, D-609). It stands where the terminal is,
+    /// over a quieter page.
     private UIElement Ask(AskView ask)
     {
-        var buttons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 14, 0, 0) };
-        var stop = Flat(ask.Stop, () => AskAnswered?.Invoke(true), ghost: false, danger: true);
-        var keep = Flat(ask.Keep, () => AskAnswered?.Invoke(false), ghost: false);
-        keep.Margin = new Thickness(8, 0, 0, 0);
-        buttons.Children.Add(stop);
-        buttons.Children.Add(keep);
+        var strip = new HoldStrip(ask.Body) { Caption = ask.Title };
+        strip.Confirmed += () => AskAnswered?.Invoke(true);
+        var pairs = MainKeys.Stop(new StopQuestion(ask.Title, ask.Body, ask.Stop, ask.Keep));
+        var row = MainPairs(
+        [
+            new KeyAction(pairs[0], strip.Press, strip.Release),
+            new KeyAction(pairs[1], () => AskAnswered?.Invoke(false)),
+        ]);
+        row.Margin = new Thickness(0, 12, 0, 0);
+        row.HorizontalAlignment = HorizontalAlignment.Right;
 
-        var cross = BarButton(Marks.Line("M0,0 L8,8 M8,0 L0,8"), null, () => AskAnswered?.Invoke(false));
-        cross.HorizontalAlignment = HorizontalAlignment.Right;
-        cross.VerticalAlignment = VerticalAlignment.Top;
-        cross.Margin = new Thickness(0, -6, -8, 0);
-
-        var title = Text(ask.Title, "TextBody", "Ink", FontWeights.Medium);
-        title.TextWrapping = TextWrapping.Wrap;
-        title.Margin = new Thickness(0, 0, 28, 6);
-        var body = Text(ask.Body, "TextBody", "Muted", FontWeights.Normal);
-        body.TextWrapping = TextWrapping.Wrap;
-        body.LineHeight = 20;
-
-        var column = new StackPanel();
-        column.Children.Add(title);
-        column.Children.Add(body);
-        column.Children.Add(buttons);
-        var inside = new Grid();
-        inside.Children.Add(column);
-        inside.Children.Add(cross);
-
-        var card = new FloatingPanel
+        var column = new StackPanel
         {
             Width = 420,
             VerticalAlignment = VerticalAlignment.Top,
             HorizontalAlignment = HorizontalAlignment.Center,
             Margin = new Thickness(20, 28, 20, 0),
-            Padding = new Thickness(18, 16, 18, 16),
-            Child = inside,
         };
+        column.Children.Add(strip);
+        column.Children.Add(row);
 
-        // What is under the panel is still there, only quieter.
+        // What is under the strip is still there, only quieter.
         var cover = new Grid { Background = Tokens.Brush("Scrim") };
-        cover.Children.Add(card);
+        cover.Children.Add(column);
         return cover;
     }
 }

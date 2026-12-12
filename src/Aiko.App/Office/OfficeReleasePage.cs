@@ -2,74 +2,86 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 using System.Windows.Input;
 using Aiko.Core;
 using Aiko.Core.Office;
+using Aiko.Core.Series;
 using static Aiko.App.Widgets;
 
 namespace Aiko.App;
 
-/// What the window of a release or a goal shows (D-515): a document in one column, as the window of
-/// a card. The name, a row of chips for the deck, the month of the roadmap and the cards done; the
-/// goal; the criteria with their ticks; the cards of the release. The actions are icons in the bar:
-/// ship (reached for a goal), the whole release in focus for today, a session for the release,
-/// delete. Ship waits for every criterion, as done waits for the checklist of a card (D-480).
+/// The window of a release or a goal (mock-rw2, D-515, D-553), the same window as a card's: the
+/// name; the properties as pairs — the deck opens with a click, the month is chosen in brackets, the
+/// cards done, the session; the goal; the criteria with their flat bar, ticked by a click;
+/// the cards of the release, a click opens one. The actions are pairs of the keys line
+/// (DocumentKeys): Space held half a second ships when every criterion is ticked (D-591). Ship is a
+/// moment: the release sums itself up, the divisions of its cards light up one by one and the name gets «[x]»; the window stays and says when it shipped.
 ///
 /// Without a number the page makes a new release: the same fields, empty, and Cancel and Create.
-sealed class OfficeReleasePage : Grid, IOfficePage
+sealed class OfficeReleasePage : OfficeDocumentPage
 {
-    private readonly OfficeScene _scene;
     private readonly int? _number;
     private readonly bool _deckGiven;
-    private readonly Action _close;
 
-    private readonly Border _bar = new();
-    private readonly ScrollViewer _scroll = new() { Style = OfficeParts.StyleOf("QuietScroll"), Focusable = false };
+    private readonly TextBlock _shippedMark = SignMark.Title(Aiko.Core.Series.StateSign.Done);
     private readonly TextBox _title = OfficeFields.Bare("TextTitle", "Ink", FontWeights.Medium);
-    private readonly Border _chips = new();
-    private readonly Border _note = new();
-    private readonly TextBox _goal = OfficeFields.Bare("TextBody", "Muted", FontWeights.Normal);
-    private readonly Border _criteria = new();
-    private readonly TextBox _newCriterion = OfficeFields.Bare("TextBody", "Ink", FontWeights.Normal);
-    private readonly Border _cards = new();
-    private readonly TextBox _newCard = OfficeFields.Bare("TextBody", "Ink", FontWeights.Normal);
-    private readonly Grid _dialogLayer = new() { Visibility = Visibility.Collapsed };
+    private readonly Border _shippedLine = new() { Margin = new Thickness(0, 10, 0, 8) };
 
+    /// The summary of a shipped release: its counts, the bar of its cards and the word of Aiko (D-591).
+    private readonly StackPanel _summary = new() { Margin = new Thickness(0, 4, 0, 6) };
+    private readonly FlatBar _cardsBar = new() { Height = FlatBar.Thick, Margin = new Thickness(0, 12, 0, 0) };
+    /// The feed of a shipped release: what each card gave, the first done first (D-553).
+    private readonly StackPanel _feed = new() { Margin = new Thickness(0, 16, 0, 0) };
+    private readonly StackPanel _properties = new();
+    private readonly Border _said = new() { Margin = new Thickness(0, 8, 0, 0) };
+    private readonly TextBox _goal = OfficeFields.Bare("TextSmall", "Muted", FontWeights.Normal);
+    private readonly Border _criteriaHead = new() { Margin = new Thickness(0, 16, 0, 0) };
+    private readonly FlatBar _bar = new() { Height = FlatBar.Thick, Margin = new Thickness(0, 8, 0, 8) };
+    private readonly StackPanel _criteria = new() { Margin = new Thickness(0, 4, 0, 0) };
+    private readonly TextBox _newCriterion = OfficeFields.Bare("TextSmall", "Ink", FontWeights.Normal);
+    private readonly FrameworkElement _newCriterionRow;
+    private readonly Border _cardsHead = new() { Margin = new Thickness(0, 16, 0, 0) };
+    private readonly StackPanel _cards = new() { Margin = new Thickness(0, 4, 0, 0) };
+    private readonly TextBox _newCard = OfficeFields.Bare("TextSmall", "Ink", FontWeights.Normal);
+    private readonly FrameworkElement _newCardRow;
     /// The criteria of a new release before it is made.
     private readonly List<string> _drafts = [];
 
-    private FrameworkElement? _newCriterionRow;
-    private FrameworkElement? _newCardRow;
-    private FrameworkElement? _buttons;
     private string? _deck;
     private OfficeRelease? _release;
+    private OfficeStore _store;
     private bool _gone;
-    private string? _said;
+    private bool? _wasShipped;
+
+    /// The bar of the waves (D-592): a division for each, lit when it is live.
+    private readonly FlatBar _wavesBar = new() { Height = FlatBar.Thin, Margin = new Thickness(0, 4, 0, 0) };
+
+    /// How many waves were live at the last refresh, so a wave that goes live while the page is
+    /// open lights its division as a small moment; null before the first refresh.
+    private int? _wasLive;
+    /// How many divisions of the bar of cards are lit while the moment of ship plays.
+    private int _cardsLit = int.MaxValue;
+    private string? _refusal;
+
+    /// A quiet word of the page after an action, «Черновик заметок скопирован», until the next change.
+    private string? _notice;
+
+    /// The column of days of the feed: «30 нояб.» fits with the gap after it.
+    private const double FeedDay = 68;
     private Popup? _list;
 
-    public OfficeReleasePage(OfficeScene scene, int? number, string? deck, Action close)
+    public OfficeReleasePage(IDocumentHost scene, OfficeStore store, int? number, string? deck, Action close)
+        : base(scene, close)
     {
-        _scene = scene;
+        _store = store;
         _number = number;
         _deck = deck;
         _deckGiven = deck is not null;
-        _close = close;
-        _release = number is { } known ? scene.Store.Office.FindRelease(known) : null;
-        Background = Tokens.Brush("Background");
-
-        var page = new DockPanel();
-        var bar = new DockPanel { Height = OfficeCardPage.BarHeight + 1 };
-        var line = new Rule();
-        DockPanel.SetDock(line, Dock.Bottom);
-        bar.Children.Add(line);
-        bar.Children.Add(_bar);
-        DockPanel.SetDock(bar, Dock.Top);
-        page.Children.Add(bar);
-        page.Children.Add(_scroll);
-        Children.Add(page);
-        Children.Add(_dialogLayer);
-
-        _scroll.Content = Body();
+        _release = number is { } known ? store.Office.FindRelease(known) : null;
+        _newCriterionRow = NewCriterionRow();
+        _newCardRow = NewCardRow();
+        BuildBody();
         WireFields();
         Refresh();
         if (number is null)
@@ -78,28 +90,19 @@ sealed class OfficeReleasePage : Grid, IOfficePage
         }
     }
 
-    private OfficeStore Store => _scene.Store;
+    /// The store of the environment of the release. A new release without a deck takes the store
+    /// of the deck chosen for it.
+    private OfficeStore Store => _store;
 
     private bool New => _number is null;
 
     private bool Area => Store.Office.FindDeck(_release?.Deck ?? _deck ?? "")?.Kind == DeckKind.Area;
 
-    public string WindowTitle => _release?.Name ?? (Area ? Strings.OfficeNewGoal : Strings.OfficeNewRelease);
-
-    public bool CloseQuestion()
-    {
-        if (_dialogLayer.Visibility != Visibility.Visible)
-        {
-            return false;
-        }
-
-        _dialogLayer.Visibility = Visibility.Collapsed;
-        _dialogLayer.Children.Clear();
-        return true;
-    }
+    /// A new release shows null until it is made, then its number.
+    public override bool Shows(OfficeStore store, int? number) => store == Store && number == _release?.Number;
 
     /// Draws the page again from the store. A field the person types in keeps its text.
-    public void Refresh()
+    public override void Refresh()
     {
         var office = Store.Office;
         if (_number is { } number)
@@ -110,7 +113,7 @@ sealed class OfficeReleasePage : Grid, IOfficePage
                 if (!_gone)
                 {
                     _gone = true;
-                    _close();
+                    CloseWindow();
                 }
 
                 return;
@@ -120,7 +123,9 @@ sealed class OfficeReleasePage : Grid, IOfficePage
         }
 
         var deck = office.FindDeck(_release?.Deck ?? _deck ?? "");
-        _bar.Child = Bar(office, deck);
+        var shipped = _release?.Shipped == true;
+        var kind = New ? (Area ? Strings.OfficeNewGoal : Strings.OfficeNewRelease).ToLower(CultureInfo.CurrentCulture) : Area ? Strings.OfficeGoal : Strings.OfficeReleaseWord;
+        Where(Store.Environment.Name + " · " + kind);
         if (!_title.IsKeyboardFocusWithin && _release is not null)
         {
             _title.Text = _release.Name;
@@ -131,298 +136,518 @@ sealed class OfficeReleasePage : Grid, IOfficePage
             _goal.Text = _release.Goal;
         }
 
-        _chips.Child = Chips(office, deck);
-        var moved = _release is null ? null : OfficeLook.Moved(_release, OfficeStore.Today);
-        Fill(_note, _said is not null ? Said(_said) : moved);
-        Fill(_criteria, Criteria());
-        Fill(_cards, _release is null ? null : Cards(office, _release));
+        _title.IsReadOnly = _goal.IsReadOnly = shipped;
+        _shippedMark.Visibility = shipped ? Visibility.Visible : Visibility.Collapsed;
+        Fill(_shippedLine, _release?.ShippedAt is { } at ? DocumentParts.Line(ShippedWords(at), "Muted") : null);
+        _properties.Margin = new Thickness(0, shipped ? 0 : 14, 0, 0);
+        ShowProperties(office, deck);
+        Fill(_said, _refusal is not null ? DocumentParts.Line(_refusal, "Caution") : _notice is not null ? DocumentParts.Line(_notice, "Muted") : null);
+        ShowCriteria(deck);
+        _newCriterionRow.Visibility = shipped ? Visibility.Collapsed : Visibility.Visible;
+        _newCardRow.Visibility = _release is { Shipped: false } ? Visibility.Visible : Visibility.Collapsed;
+        ShowCards(office);
 
-        var open = _release?.Shipped != true;
-        _newCriterionRow!.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
-        _newCriterionRow.Margin = new Thickness(0, _criteria.Child is null ? 14 : 0, 0, 0);
-        _newCardRow!.Visibility = _release is { Shipped: false } ? Visibility.Visible : Visibility.Collapsed;
-        _buttons!.Visibility = New ? Visibility.Visible : Visibility.Collapsed;
-        _title.IsReadOnly = _goal.IsReadOnly = !open;
-    }
+        ShowSummary(office, deck);
+        ShowFeed(office);
 
-    private static void Fill(Border slot, FrameworkElement? child)
-    {
-        slot.Child = child;
-        slot.Visibility = child is null ? Visibility.Collapsed : Visibility.Visible;
-    }
-
-    private FrameworkElement Body()
-    {
-        _newCriterionRow = OfficeFields.NewTickRow(_newCriterion, Strings.OfficeCriterionNew, AddCriterion);
-        _newCardRow = NewCardRow();
-        _buttons = Buttons();
-
-        var body = new StackPanel { Margin = new Thickness(OfficeParts.Gutter, 18, OfficeParts.Gutter, 18) };
-        body.Children.Add(OfficeFields.Placeholder(_title, Area ? Strings.OfficeGoalName : Strings.OfficeReleaseName));
-        foreach (var part in new[] { _chips, _note, OfficeFields.Placeholder(_goal, Area ? Strings.OfficeGoalGoalHint : Strings.OfficeReleaseGoalHint), _criteria, _newCriterionRow, _cards, _newCardRow, _buttons })
+        // Ship is a moment when it happens while the page is open (D-591): the cards of the
+        // release light up one by one under its counts.
+        if (_wasShipped == false && shipped && _release is { } shippedRelease
+            && OfficeReleases.Summary(office, shippedRelease.Number) is { Cards: > 0 } summary)
         {
-            part.Margin = new Thickness(0, 14, 0, 0);
-            body.Children.Add(part);
-        }
-
-        _note.Margin = new Thickness(0, 6, 0, 0);
-        _newCardRow.Margin = new Thickness(0, 2, 0, 0);
-        return body;
-    }
-
-    /// The deck and "release" or "goal" on the left, the actions on the right. It is also the title
-    /// bar the window is dragged by.
-    private FrameworkElement Bar(OfficeData office, OfficeDeck? deck)
-    {
-        var who = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(OfficeParts.Gutter, 0, 14, 0), VerticalAlignment = VerticalAlignment.Center };
-        who.Children.Add(OfficeLook.DeckIcon(deck, GlyphSize.Small));
-        var kind = New ? (Area ? Strings.OfficeNewGoal : Strings.OfficeNewRelease).ToLower(CultureInfo.CurrentCulture) : Area ? Strings.OfficeGoal : Strings.OfficeReleaseWord;
-        var words = Text(deck is null ? kind : $"{deck.Name} · {kind}", "TextSmall", "QuietText", FontWeights.Normal);
-        words.Margin = new Thickness(8, 0, 0, 0);
-        who.Children.Add(words);
-
-        var actions = new StackPanel { Orientation = Orientation.Horizontal };
-        if (_release is { Shipped: false } release)
-        {
-            var open = release.Criteria.Count(c => !c.Done);
-            var shipTip = Area ? Strings.OfficeGoalReachTip : Strings.OfficeReleaseShipTip;
-            actions.Children.Add(open > 0
-                ? OffAction("rocket-lunch", OfficeLook.Refusal(OfficeResult.Refused(office, OfficeRefusal.OpenCriteria, open), Area)!)
-                : IconAction("rocket-lunch", shipTip, Ship, hoverTone: "Positive"));
-            actions.Children.Add(IconAction("location-crosshairs", Area ? Strings.OfficeGoalFocusTip : Strings.OfficeReleaseFocusTip, () => Do(o => OfficeDay.FocusRelease(o, release.Number, FocusList.Today, OfficeActor.Owner))));
-            actions.Children.Add(IconAction("square-terminal", Area ? Strings.OfficeGoalSessionTip : Strings.OfficeReleaseSessionTip, () => _scene.StartReleaseSession(release.Number)));
-            actions.Children.Add(IconAction("trash", Area ? Strings.OfficeGoalDeleteTip : Strings.OfficeReleaseDeleteTip, AskDelete, hoverTone: "Destructive"));
-            actions.Children.Add(new Rule { Orientation = Orientation.Vertical, Margin = new Thickness(4, 9, 4, 9) });
-        }
-
-        actions.Children.Add(CloseAction(Strings.OfficeCardCloseTip, _close));
-
-        var row = new DockPanel { LastChildFill = true };
-        DockPanel.SetDock(actions, Dock.Right);
-        row.Children.Add(actions);
-        row.Children.Add(who);
-        return row;
-    }
-
-    /// The deck, the month of the roadmap and the cards done. The month is changed by its list, as
-    /// a drag in the roadmap does (D-474). A new release chooses its deck when none was given.
-    private FrameworkElement Chips(OfficeData office, OfficeDeck? deck)
-    {
-        var chips = new WrapPanel { Margin = new Thickness(0, 0, -8, -8) };
-        Func<FrameworkElement, UIElement[]>? decks = New && !_deckGiven
-            ? _ => [.. office.Decks.Select(d => OfficeParts.ChoiceRow(d.Name, d.Code == _deck, () => PickDeck(d.Code)))]
-            : null;
-        chips.Children.Add(!New && deck is not null
-            ? OfficeFields.LinkChip(Strings.OfficeChipDeck, deck.Name, Strings.OfficeChipDeckTip, () => OpenDeck(deck.Code))
-            : Chip(Strings.OfficeChipDeck, deck?.Name ?? Strings.OfficeChipChoose, deck is null, decks));
-
-        var today = OfficeStore.Today;
-        var month = today.ToDateTime(TimeOnly.MinValue);
-        string Column(RoadmapColumn column) => column switch
-        {
-            RoadmapColumn.ThisMonth => string.Format(OfficeLook.Culture, Strings.OfficeThisMonth, month),
-            RoadmapColumn.NextMonth => string.Format(OfficeLook.Culture, Strings.OfficeNextMonth, month.AddMonths(1)),
-            _ => Strings.OfficeLater,
-        };
-
-        if (_release is { } release)
-        {
-            if (release.Shipped)
+            LightOneByOne(summary.Cards, lit =>
             {
-                chips.Children.Add(Chip(Strings.OfficeChipMonth, Area ? Strings.OfficeReached : Strings.OfficeShipped, false, null));
+                _cardsLit = lit;
+                _cardsBar.Show(DocumentParts.Divisions(Enumerable.Repeat(true, summary.Cards), OfficeLook.DeckBrush(deck?.Color), lit));
+            });
+        }
+
+        _wasShipped = _release is null ? null : shipped;
+        ShowKeys();
+    }
+
+    protected override IReadOnlyList<DocumentKey> Keys() => _release is { } release
+        ? DocumentKeys.Release(new ReleaseWindowState(release.Criteria.Count, release.Criteria.Count(c => !c.Done), release.Shipped, Area, Session() is not null, Deleting))
+        : DocumentKeys.Draft(named: _title.Text.Trim().Length > 0);
+
+    protected override void Do(DocumentAction action)
+    {
+        if (_release is not { } release)
+        {
+            // A new release: «Enter create · Esc cancel» in the keys line (D-609).
+            if (action == DocumentAction.Create)
+            {
+                Create();
             }
-            else
+            else if (action == DocumentAction.Cancel)
             {
-                var now = OfficeReleases.ColumnOf(release, today);
-                chips.Children.Add(Chip(Strings.OfficeChipMonth, Column(now), false, _ =>
-                    [.. Enum.GetValues<RoadmapColumn>().Select(c => OfficeParts.ChoiceRow(Column(c), c == now, () => Do(o => OfficeReleases.Plan(o, release.Number, c, today, OfficeActor.Owner))))]));
+                CloseWindow();
             }
 
-            var (done, all) = OfficeReleases.Progress(office, release.Number);
-            chips.Children.Add(Chip(Strings.OfficeChipCards, string.Format(CultureInfo.CurrentCulture, Strings.OfficeOf, done, all), false, null));
-        }
-        else
-        {
-            // A new release goes to "later", last: the owner puts it into a month afterwards.
-            chips.Children.Add(Chip(Strings.OfficeChipMonth, Strings.OfficeLater, false, null));
+            return;
         }
 
-        return chips;
-    }
-
-    private Grid Chip(string key, string value, bool quiet, Func<FrameworkElement, UIElement[]>? choices) =>
-        OfficeFields.Chip(key, value, quiet, null, choices, list =>
+        switch (action)
         {
-            CloseList();
-            _list = list;
-        });
-
-    /// The Office under the window goes to the deck, and the main window comes forward. This window
-    /// stays open beside it.
-    private void OpenDeck(string code)
-    {
-        _scene.Go(new OfficePlace(OfficePage.Deck, code));
-        Window.GetWindow(this)?.Owner?.Activate();
+            case DocumentAction.Session:
+                Scene.EnterSession(Store, WorkKind.Release, release.Number);
+                break;
+            case DocumentAction.Edit:
+                EditField(_title);
+                break;
+            case DocumentAction.Ship:
+                Change(o => OfficeReleases.Ship(o, release.Number, OfficeStore.Now, OfficeActor.Owner));
+                break;
+            case DocumentAction.Deck:
+                OpenDeck(release.Deck);
+                break;
+            case DocumentAction.CopyNotes:
+                CopyNotes(release);
+                break;
+        }
     }
 
-    private void PickDeck(string code)
+    /// C: the draft of the notes from the feed goes to the clipboard, and the page says so.
+    private void CopyNotes(OfficeRelease release)
     {
-        CloseList();
-        _deck = code;
-        _said = null;
+        var draft = ReleaseFeed.Draft(release.Name, ReleaseFeed.Lines(Store.Office, release.Number, OfficeStore.Now.ToLocalTime().Offset));
+        if (draft.Length == 0)
+        {
+            // C answers always (D-609): with nothing to copy it says why.
+            _notice = Strings.OfficeNotesEmpty;
+            Refresh();
+            return;
+        }
+
+        _notice = Copying.Text(draft) ? Strings.OfficeNotesCopied : Strings.CopyFailed;
         Refresh();
     }
 
-    /// "criteria 1 of 6" and the criteria: a click ticks one, the cross takes it out. A new release
-    /// shows the criteria typed so far.
-    private FrameworkElement? Criteria()
+    /// «Лента релиза 3» and a line per done card: its day, its title in ink and what it changed.
+    private void ShowFeed(OfficeData office)
     {
-        var rows = new List<UIElement>();
-        if (_release is { } release)
+        _feed.Children.Clear();
+        var lines = _release is { Shipped: true } release ? ReleaseFeed.Lines(office, release.Number, OfficeStore.Now.ToLocalTime().Offset) : [];
+        _feed.Visibility = lines.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+        if (lines.Count == 0)
         {
-            rows.AddRange(release.Criteria.Select(c => OfficeFields.TickRow(
-                c.Done,
-                c.Text,
-                () => Do(o => OfficeReleases.Tick(o, release.Number, c.Id, !c.Done, OfficeActor.Owner)),
-                () => Do(o => OfficeReleases.RemoveCriterion(o, release.Number, c.Id, OfficeActor.Owner)),
-                Strings.OfficeCriterionDelete)));
-        }
-        else
-        {
-            rows.AddRange(_drafts.Select((text, i) => OfficeFields.TickRow(false, text, () => { }, () => RemoveDraft(i), Strings.OfficeCriterionDelete)));
+            return;
         }
 
-        if (rows.Count == 0)
+        _feed.Children.Add(DocumentParts.Head(Strings.OfficeFeedHead, lines.Count.ToString(CultureInfo.CurrentCulture)));
+        foreach (var line in lines)
+        {
+            var row = new DockPanel { Margin = new Thickness(0, 4, 0, 0) };
+            var day = DocumentParts.Line(line.Day.ToDateTime(TimeOnly.MinValue).ToString(Strings.Language == StringLanguage.Russian ? "d MMM" : "MMM d", OfficeLook.Culture), "QuietText");
+            day.Width = FeedDay;
+            DockPanel.SetDock(day, Dock.Left);
+            row.Children.Add(day);
+            var words = DocumentParts.Line("", "Muted");
+            words.Inlines.Add(new Run(line.Title) { Foreground = Tokens.Brush("Ink") });
+            if (line.Changed is { } changed)
+            {
+                words.Inlines.Add(new Run(" — " + changed));
+            }
+
+            row.Children.Add(words);
+            _feed.Children.Add(row);
+        }
+    }
+
+    protected override (string Caption, string Text, string Name)? HeldWords() => _release is { Shipped: false } release
+        ? Area
+            ? (Strings.OfficeReachStripCaption, Strings.OfficeReachStrip, DocumentKeys.Quoted(release.Name))
+            : (Strings.OfficeShipStripCaption, Strings.OfficeShipStrip, DocumentKeys.Quoted(release.Name))
+        : null;
+
+    /// A shipped release sums itself up under its title: cards, days since its first card,
+    /// criteria; the bar of its cards; and «Мы молодцы» (mock-ship, direction A). A reached goal of
+    /// an area says the same without the cheer of a product.
+    private void ShowSummary(OfficeData office, OfficeDeck? deck)
+    {
+        _summary.Children.Clear();
+        if (_release is not { Shipped: true } release || OfficeReleases.Summary(office, release.Number) is not { } summary)
+        {
+            _summary.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        _summary.Visibility = Visibility.Visible;
+        var counts = new WrapPanel();
+        var from = DateWords.DayMonth(summary.From.ToDateTime(TimeOnly.MinValue));
+        counts.Children.Add(Count(summary.Cards.ToString(CultureInfo.CurrentCulture), DocumentKeys.ShipCards(summary.Cards)));
+        counts.Children.Add(Count(summary.Days.ToString(CultureInfo.CurrentCulture), DocumentKeys.ShipDays(summary.Days, from)));
+        counts.Children.Add(Count(ProgressWords.Of(release.Criteria, c => c.Done), Strings.OfficeShipCriteria));
+        _summary.Children.Add(counts);
+        if (summary.Cards > 0)
+        {
+            _cardsBar.Show(DocumentParts.Divisions(Enumerable.Repeat(true, summary.Cards), OfficeLook.DeckBrush(deck?.Color), _cardsLit));
+            _summary.Children.Add(_cardsBar);
+        }
+
+        if (!Area)
+        {
+            var cheer = OfficeParts.Quote(DocumentParts.Line(Strings.OfficeShipCheer, "Ink"));
+            cheer.Margin = new Thickness(0, 12, 0, 0);
+            _summary.Children.Add(cheer);
+        }
+
+        static FrameworkElement Count(string number, string words)
+        {
+            var block = new StackPanel { Margin = new Thickness(0, 0, 18, 6) };
+            block.Children.Add(Text(number, "TextBody", "Ink", FontWeights.Medium));
+            block.Children.Add(Text(words, "TextSmall", "QuietText", FontWeights.Normal));
+            return block;
+        }
+    }
+
+    protected override (string Text, string Name)? StripWords()
+    {
+        if (_release is not { Shipped: false } release)
         {
             return null;
         }
 
-        var list = new StackPanel();
-        var done = _release?.Criteria.Count(c => c.Done) ?? 0;
-        var head = OfficeParts.SectionLabel(string.Format(CultureInfo.CurrentCulture, Strings.OfficeCriteriaCount, done, rows.Count));
-        head.Margin = new Thickness(0, 0, 0, OfficeParts.LabelGap);
-        list.Children.Add(head);
-        foreach (var row in rows)
-        {
-            list.Children.Add(row);
-        }
-
-        return list;
+        var cards = Store.Office.Cards.Count(c => c.Release == release.Number);
+        return (DocumentKeys.ReleaseDeleteWords(release.Criteria.Count, cards, Area), DocumentKeys.Quoted(release.Name));
     }
 
-    private void AddCriterion(string text)
+    protected override void DeleteForever()
     {
         if (_release is { } release)
         {
-            Do(o => OfficeReleases.AddCriterion(o, release.Number, text, OfficeActor.Owner));
+            Change(o => OfficeReleases.Delete(o, release.Number, OfficeActor.Owner));
+        }
+    }
+
+    /// F puts the cards of the release into today.
+    protected override bool OwnKey(Key key)
+    {
+        if (Deleting || _release is null || InputKeys.NameOf(key, Keyboard.Modifiers) is not { } name || InputMap.ActionOf(name, [InputAction.Today]) is null)
+        {
+            return false;
+        }
+
+        FocusToday();
+        return true;
+    }
+
+    private void BuildBody()
+    {
+        DocumentParts.Title(_title);
+        DocumentParts.Paragraph(_goal);
+        _shippedMark.Margin = new Thickness(0, 0, 10, 0);
+        _shippedMark.VerticalAlignment = VerticalAlignment.Top;
+        var title = new DockPanel { LastChildFill = true };
+        DockPanel.SetDock(_shippedMark, Dock.Left);
+        title.Children.Add(_shippedMark);
+        title.Children.Add(OfficeFields.Placeholder(_title, Area ? Strings.OfficeGoalName : Strings.OfficeReleaseName));
+
+        var goal = OfficeFields.Placeholder(_goal, Area ? Strings.OfficeGoalGoalHint : Strings.OfficeReleaseGoalHint);
+        goal.Margin = new Thickness(0, 16, 0, 6);
+        foreach (var part in new[] { title, _shippedLine, _summary, _properties, _feed, _said, goal, _criteriaHead, _bar, _criteria, _newCriterionRow, _cardsHead, _cards, _newCardRow })
+        {
+            Body.Children.Add(part);
+        }
+    }
+
+    /// The pairs: deck, month, cards, session. A new release chooses its deck when none was given.
+    private void ShowProperties(OfficeData office, OfficeDeck? deck)
+    {
+        CloseList();
+        _properties.Children.Clear();
+        Add(Strings.OfficePropDeck, New && !_deckGiven ? DeckChoice(deck) : DocumentParts.Deck(deck, deck?.Name ?? "", deck is null || New ? null : () => OpenDeck(deck.Code)));
+        Add(Strings.OfficePropMonth, Month());
+        if (_release is { } release)
+        {
+            var (done, all) = OfficeReleases.Progress(office, release.Number);
+            Add(Strings.OfficePropCards, DocumentParts.Line(ProgressWords.Of(done, all), "Muted"));
+            if (release.Waves.Count > 0)
+            {
+                Add(Strings.OfficePropWaves, Waves(release, deck));
+            }
+            Add(Strings.OfficePropSession, Session() is { } link
+                ? DocumentParts.Line(DocumentKeys.Session(EnvironmentOf(link)!, OfficeStore.Now - link.Since), "Ink")
+                : DocumentParts.Line(Strings.OfficeNoSession, "Muted"));
+        }
+
+        void Add(string key, UIElement value)
+        {
+            var row = DocumentParts.Property(key, value);
+            if (_properties.Children.Count > 0)
+            {
+                row.Margin = new Thickness(0, 4, 0, 0);
+            }
+
+            _properties.Children.Add(row);
+        }
+    }
+
+    /// «2 из 6 на проде» and the bar of the waves. A wave that goes live while the page is open
+    /// lights its division after a beat: the small moment of a release (D-592); the ship is the
+    /// big one.
+    private StackPanel Waves(OfficeRelease release, OfficeDeck? deck)
+    {
+        var live = release.Waves.Count(w => w.Live);
+        var brush = OfficeLook.DeckBrush(deck?.Color);
+        void Show(int lit) => _wavesBar.Show(DocumentParts.Divisions(release.Waves.Select(w => w.Live), brush, lit));
+        if (_wasLive is { } before && live > before)
+        {
+            LightOneByOne(live - before, lit => Show(before + lit));
+        }
+        else
+        {
+            Show(live);
+        }
+
+        _wasLive = live;
+        var panel = new StackPanel();
+        panel.Children.Add(DocumentParts.Line(string.Format(CultureInfo.CurrentCulture, Strings.OfficeWavesLive, live, release.Waves.Count), "Muted"));
+        if (_wavesBar.Parent is Panel old)
+        {
+            old.Children.Remove(_wavesBar);
+        }
+
+        panel.Children.Add(_wavesBar);
+        return panel;
+    }
+
+    /// «[декабрь] январь позже»: a click moves the release, as a drag in the roadmap does (D-474).
+    /// A shipped release says its month; a new one goes to «позже», last.
+    private UIElement Month()
+    {
+        var today = OfficeStore.Today;
+        if (_release is not { } release)
+        {
+            return DocumentParts.Line(Strings.OfficeLater, "Muted");
+        }
+
+        if (release.Shipped)
+        {
+            return DocumentParts.Line(release.Month is { } month ? OfficeLook.MonthName(month) : Strings.OfficeLater, "Muted");
+        }
+
+        RoadmapColumn[] columns = [RoadmapColumn.ThisMonth, RoadmapColumn.NextMonth, RoadmapColumn.Later];
+        var words = new[]
+        {
+            OfficeLook.MonthName(OfficeReleases.Month(today)),
+            OfficeLook.MonthName(OfficeReleases.Month(today.AddMonths(1))),
+            Strings.OfficeLater,
+        };
+        var choice = new BracketChoice(words, Array.IndexOf(columns, OfficeReleases.ColumnOf(release, today))) { HorizontalAlignment = HorizontalAlignment.Left };
+        choice.Picked += at => Change(o => OfficeReleases.Plan(o, release.Number, columns[at], today, OfficeActor.Owner));
+        return choice;
+    }
+
+    /// The deck of a new release, chosen from the decks of every environment.
+    private Grid DeckChoice(OfficeDeck? deck)
+    {
+        var chip = OfficeFields.Chip("", deck?.Name ?? Strings.OfficeChipChoose, deck is null, null, _ =>
+            [.. Scene.Stores.SelectMany(store => store.Office.Decks.Select(d => OfficeParts.ChoiceRow(d.Name, d.Code == _deck, () => PickDeck(store, d.Code))))],
+            list => _list = list);
+        chip.HorizontalAlignment = HorizontalAlignment.Left;
+        return chip;
+    }
+
+    /// The open session that works on this release, the one that came first.
+    private SessionLink? Session() => _release is { } release ? Scene.SessionOf(Store, WorkKind.Release, release.Number) : null;
+
+    private string? EnvironmentOf(SessionLink link) =>
+        Scene.SessionEnvironment is { } lookup ? lookup(link.Session) : Store.Environment.Name;
+
+    /// «Критерии отмечено 3 из 4», the bar and the criteria: a click ticks one, the cross takes it
+    /// out; a shipped release keeps them in ink. A new release shows the criteria typed so far.
+    private void ShowCriteria(OfficeDeck? deck)
+    {
+        var ticks = _release?.Criteria.Select(c => (c.Done, c.Text, c.Now)).ToList() ?? [.. _drafts.Select(d => (false, d, (string?)null))];
+        // Shipped, the criteria say what the product can do now (D-591); their count stands in the
+        // summary above, so the head does not say it twice.
+        var canNow = _release is { Shipped: true } && !Area && deck is not null;
+        Fill(_criteriaHead, ticks.Count == 0 ? null : canNow
+            ? DocumentParts.Line(string.Format(CultureInfo.CurrentCulture, Strings.OfficeShipCanNow, deck!.Name), "QuietText")
+            : DocumentParts.Head(Strings.OfficeCriteriaHead, ProgressWords.Ticked(ticks, t => t.Done)));
+        _bar.Visibility = ticks.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+        _bar.Show(DocumentParts.Divisions(ticks.Select(t => t.Done), OfficeLook.DeckBrush(deck?.Color)));
+        _criteria.Children.Clear();
+        foreach (var (done, text, now) in ticks)
+        {
+            var at = _criteria.Children.Count;
+            var under = done && now is not null ? string.Format(OfficeLook.Culture, Strings.OfficeCriterionNow, now) : null;
+            var line = _release is { } release
+                ? DocumentParts.Ticked(done, text, release.Shipped ? "Ink" : "Muted", () => Tick(at), release.Shipped ? null : () => RemoveCriterion(at), Strings.OfficeCriterionDelete, under)
+                : DocumentParts.Ticked(done, text, "Ink", null, () => RemoveDraft(at), Strings.OfficeCriterionDelete);
+            if (at > 0)
+            {
+                line.Margin = new Thickness(0, 3, 0, 0);
+            }
+
+            _criteria.Children.Add(line);
+        }
+    }
+
+    /// «Карточки 2 из 3» and the cards of the release, To do first; a click opens a card.
+    private void ShowCards(OfficeData office)
+    {
+        _cards.Children.Clear();
+        if (_release is not { } release)
+        {
+            Fill(_cardsHead, null);
             return;
         }
 
-        _drafts.Add(text.Trim());
-        Refresh();
-    }
-
-    private void RemoveDraft(int index)
-    {
-        _drafts.RemoveAt(index);
-        Refresh();
-    }
-
-    /// "cards · 6" and the cards of the release: the status in quiet words, the title and the
-    /// reference. A click opens the window of the card.
-    private FrameworkElement? Cards(OfficeData office, OfficeRelease release)
-    {
+        // A shipped release tells its done cards in the feed; the list keeps only what was left
+        // open, so a card is said once.
         var cards = office.Cards
-            .Where(c => c.Release == release.Number)
-            .OrderBy(c => c.Status switch { CardStatus.Todo => 0, CardStatus.Backlog => 1, _ => 2 })
-            .ThenBy(c => c.Position)
+            .Where(c => c.Release == release.Number && !(release.Shipped && c.Done))
+            .InRow()
             .ToList();
-        var list = new StackPanel();
-        var head = OfficeParts.SectionLabel(string.Format(CultureInfo.CurrentCulture, Strings.OfficeReleaseCardsCount, cards.Count));
-        head.Margin = new Thickness(0, 0, 0, OfficeParts.LabelGap);
-        list.Children.Add(head);
-        foreach (var card in cards)
+        Fill(_cardsHead, cards.Count == 0 ? null : CardsHead(release, cards));
+        if (release.Waves.Count == 0 || release.Shipped)
         {
-            list.Children.Add(CardRow(release, card));
+            AddCards(cards);
+            return;
         }
 
-        return list;
+        // A release with waves shows its cards under the head of each wave, in their order, then
+        // the cards without a wave (D-592).
+        foreach (var (wave, inWave) in OfficeWaves.Groups(office, release.Number))
+        {
+            var head = DocumentParts.Head(
+                wave?.Name ?? Strings.OfficeNoWave,
+                ProgressWords.Of(inWave, c => c.Done));
+            if (wave is { Live: true } && head is StackPanel words)
+            {
+                var live = DocumentParts.Line(Strings.OfficeWaveLive, "Positive");
+                live.Margin = new Thickness(8, 0, 0, 0);
+                words.Children.Add(live);
+            }
+
+            head.Margin = new Thickness(0, _cards.Children.Count > 0 ? 12 : 4, 0, 4);
+            _cards.Children.Add(head);
+            AddCards([.. cards.Where(inWave.Contains)]);
+        }
     }
 
-    private FrameworkElement CardRow(OfficeRelease release, OfficeCard card)
+    private void AddCards(IEnumerable<OfficeCard> cards)
     {
-        var done = card.Status == CardStatus.Done;
-        var status = Mono(OfficeLook.StatusWord(card.Status), "QuietText");
-        // The quiet words are smaller than the title: 2 down puts them on its first line.
-        status.Width = 72;
-        status.Margin = new Thickness(0, 2, 0, 0);
-        status.VerticalAlignment = VerticalAlignment.Top;
-        var reference = Mono($"{release.Deck}-{card.Number}", "QuietText");
-        reference.Margin = new Thickness(12, 2, 0, 0);
-        reference.VerticalAlignment = VerticalAlignment.Top;
-        var title = Text(card.Title, "TextBody", done ? "Muted" : "Ink", FontWeights.Normal);
-        title.TextWrapping = TextWrapping.Wrap;
+        var first = true;
+        foreach (var card in cards)
+        {
+            var line = DocumentParts.Ticked(card.Done, card.Title, "Muted", () => Scene.OpenCard(Store, card.Number));
+            if (!first)
+            {
+                line.Margin = new Thickness(0, 3, 0, 0);
+            }
 
-        var line = new DockPanel { LastChildFill = true };
-        DockPanel.SetDock(status, Dock.Left);
-        line.Children.Add(status);
-        DockPanel.SetDock(reference, Dock.Right);
-        line.Children.Add(reference);
-        line.Children.Add(title);
-
-        var row = OfficeFields.Outdented(line, 2);
-        row.Cursor = Cursors.Hand;
-        LightOnHover(row);
-        row.MouseLeftButtonUp += (_, _) => _scene.OpenCard(card.Number);
-        return row;
+            first = false;
+            _cards.Children.Add(line);
+        }
     }
 
-    /// "+ New card in this release": Enter makes the card in the backlog of the deck, in this release.
+    /// «Карточки 2 из 3», and «все на сегодня» that puts the open cards into today (F does it too).
+    private FrameworkElement CardsHead(OfficeRelease release, IReadOnlyList<OfficeCard> cards)
+    {
+        var head = new StackPanel { Orientation = Orientation.Horizontal };
+        head.Children.Add(DocumentParts.Head(Strings.OfficePropCards, ProgressWords.Of(cards, c => c.Done)));
+        if (!release.Shipped)
+        {
+            var today = DocumentParts.Link(Strings.OfficeAllToday, "QuietText", FocusToday);
+            today.Margin = new Thickness(16, 0, 0, 0);
+            head.Children.Add(today);
+        }
+
+        return head;
+    }
+
+    private void FocusToday()
+    {
+        if (_release is { Shipped: false } release)
+        {
+            Change(o => OfficeDay.MoveRelease(o, release.Number, Horizon.Today, OfficeStore.Now));
+        }
+    }
+
+    /// «[ ] Новая карточка в релизе»: Enter makes the card in Later of the deck, in this
+    /// release.
     private FrameworkElement NewCardRow()
     {
         _newCard.KeyDown += (_, e) =>
         {
-            if (e.Key == Key.Enter && _newCard.Text.Trim().Length > 0 && _release is { } release)
+            if (InputKeys.IsKey(e.Key, InputAction.Open) && _newCard.Text.Trim().Length > 0 && _release is { } release)
             {
                 e.Handled = true;
                 var title = _newCard.Text;
                 _newCard.Text = "";
-                Do(o => OfficeCards.Add(o, release.Deck, title, OfficeStore.Now, OfficeActor.Owner, release: release.Number));
+                Change(o => OfficeCards.Add(o, release.Deck, title, OfficeStore.Now, OfficeActor.Owner, release: release.Number));
             }
-            else if (e.Key == Key.Escape && _newCard.Text.Length > 0)
+            else if (InputKeys.IsKey(e.Key, InputAction.Back) && _newCard.Text.Length > 0)
             {
                 e.Handled = true;
                 _newCard.Text = "";
             }
         };
 
-        var plus = Glyph.Draw("plus", GlyphSize.Small, "QuietText");
-        plus.Margin = new Thickness(0, 0, 8, 0);
-        plus.VerticalAlignment = VerticalAlignment.Center;
-        var line = new DockPanel { LastChildFill = true };
-        DockPanel.SetDock(plus, Dock.Left);
-        line.Children.Add(plus);
-        line.Children.Add(OfficeFields.Placeholder(_newCard, Area ? Strings.OfficeGoalNewCard : Strings.OfficeReleaseNewCard));
-        return new Border { Child = OfficeFields.Outdented(line, 2) };
+        return NewLine(_newCard, Area ? Strings.OfficeGoalNewCard : Strings.OfficeReleaseNewCard);
     }
 
-    private FrameworkElement Buttons()
+    /// The field of a new line at the end of a list: «[ ]» and the words.
+    private static FrameworkElement NewLine(TextBox field, string hint)
     {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
-        var cancel = Flat(Strings.Cancel, _close, ghost: false);
-        cancel.Margin = new Thickness(0, 0, 8, 0);
-        row.Children.Add(cancel);
-        row.Children.Add(Flat(Strings.Create, Create, ghost: false, main: true));
+        var mark = SignMark.Create(Aiko.Core.Series.StateSign.Open);
+        mark.Margin = new Thickness(0, 0, DocumentParts.SignGap, 0);
+        var row = new DockPanel { LastChildFill = true, Margin = new Thickness(0, 3, 0, 0) };
+        DockPanel.SetDock(mark, Dock.Left);
+        row.Children.Add(mark);
+        row.Children.Add(OfficeFields.Placeholder(field, hint));
         return row;
+    }
+
+    /// «[ ] Новый критерий»: Enter adds it, to the release or to the drafts of a new one.
+    private FrameworkElement NewCriterionRow()
+    {
+        _newCriterion.KeyDown += (_, e) =>
+        {
+            if (InputKeys.IsKey(e.Key, InputAction.Open) && _newCriterion.Text.Trim().Length > 0)
+            {
+                e.Handled = true;
+                var text = _newCriterion.Text;
+                _newCriterion.Text = "";
+                AddCriterion(text);
+            }
+            else if (InputKeys.IsKey(e.Key, InputAction.Back) && _newCriterion.Text.Length > 0)
+            {
+                e.Handled = true;
+                _newCriterion.Text = "";
+            }
+        };
+
+        return NewLine(_newCriterion, Strings.OfficeCriterionNew);
     }
 
     private void WireFields()
     {
+        // A new release: its name opens «Enter create», and Enter in the name makes it.
+        _title.TextChanged += (_, _) =>
+        {
+            if (New)
+            {
+                ShowKeys();
+            }
+        };
+        _title.KeyDown += (_, e) =>
+        {
+            if (New && InputKeys.IsKey(e.Key, InputAction.Open) && Keyboard.Modifiers == ModifierKeys.None)
+            {
+                e.Handled = true;
+                Create();
+            }
+        };
+
         OfficeFields.SaveOnLeave(_title, () => _release?.Name ?? "", name =>
         {
             if (_release is { } release)
             {
-                Do(o => OfficeReleases.Edit(o, release.Number, OfficeActor.Owner, name: name));
+                Change(o => OfficeReleases.Edit(o, release.Number, OfficeActor.Owner, name: name));
             }
         });
 
@@ -431,9 +656,71 @@ sealed class OfficeReleasePage : Grid, IOfficePage
         {
             if (_release is { } release)
             {
-                Do(o => OfficeReleases.Edit(o, release.Number, OfficeActor.Owner, goal: goal));
+                Change(o => OfficeReleases.Edit(o, release.Number, OfficeActor.Owner, goal: goal));
             }
         });
+    }
+
+    private void AddCriterion(string text)
+    {
+        if (_release is { } release)
+        {
+            Change(o => OfficeReleases.AddCriterion(o, release.Number, text, OfficeActor.Owner));
+            return;
+        }
+
+        _drafts.Add(text.Trim());
+        Refresh();
+    }
+
+    private void RemoveCriterion(int index)
+    {
+        if (_release is { Shipped: false } release && index < release.Criteria.Count)
+        {
+            var criterion = release.Criteria[index];
+            Change(o => OfficeReleases.RemoveCriterion(o, release.Number, criterion.Id, OfficeActor.Owner));
+        }
+    }
+
+    private void RemoveDraft(int index)
+    {
+        _drafts.RemoveAt(index);
+        Refresh();
+    }
+
+    private void Tick(int index)
+    {
+        if (_release is not { Shipped: false } release || index >= release.Criteria.Count)
+        {
+            return;
+        }
+
+        var criterion = release.Criteria[index];
+        Change(o => OfficeReleases.Tick(o, release.Number, criterion.Id, !criterion.Done, OfficeActor.Owner));
+    }
+
+    /// «Выпущен 6 декабря», «Достигнута 6 декабря» for a goal.
+    private string ShippedWords(DateTimeOffset at)
+    {
+        var day = DateWords.DayMonth(at.LocalDateTime);
+        return string.Format(OfficeLook.Culture, Area ? Strings.OfficeReachedOn : Strings.OfficeShippedOn, day);
+    }
+
+    /// The Office under the window goes to the deck, and the main window comes forward. This window
+    /// stays open beside it.
+    private void OpenDeck(string code)
+    {
+        Scene.Go(new OfficePlace(OfficePage.Deck, code, Environment: Store.Environment.Name));
+        Window.GetWindow(this)?.Owner?.Activate();
+    }
+
+    private void PickDeck(OfficeStore store, string code)
+    {
+        CloseList();
+        _store = store;
+        _deck = code;
+        _refusal = null;
+        Refresh();
     }
 
     /// Makes the new release in "later", last, and opens its own window in place of this one.
@@ -441,7 +728,7 @@ sealed class OfficeReleasePage : Grid, IOfficePage
     {
         if (_deck is not { } deck)
         {
-            _said = Strings.OfficeReleaseNoDeck;
+            _refusal = Strings.OfficeReleaseNoDeck;
             Refresh();
             return;
         }
@@ -463,63 +750,29 @@ sealed class OfficeReleasePage : Grid, IOfficePage
         var result = Store.Change(o => OfficeReleases.Add(o, deck, name, goal, criteria, OfficeActor.Owner));
         if (result is { Done: true, Number: { } number })
         {
-            _close();
-            _scene.OpenRelease(number);
+            CloseWindow();
+            Scene.OpenRelease(Store, number);
             return;
         }
 
-        if (OfficeLook.Refusal(result, Area) is { } words)
-        {
-            _said = words;
-            Refresh();
-        }
+        Say(OfficeLook.Refusal(result, Area));
     }
 
-    private void Ship()
+    /// One change by the person. A refusal is said under the properties until the next change.
+    private void Change(Func<OfficeData, OfficeResult> change)
     {
-        // A shipped release has nothing left to do in its window: it closes, and the release is
-        // still there in the roadmap and the archive.
-        if (_release is { } release && Do(o => OfficeReleases.Ship(o, release.Number, OfficeStore.Now, OfficeActor.Owner)).Done)
-        {
-            _close();
-        }
+        _refusal = null;
+        _notice = null;
+        Say(OfficeLook.Refusal(Store.Change(change), Area));
     }
 
-    private void AskDelete()
+    private void Say(string? words)
     {
-        if (_release is not { } release)
-        {
-            return;
-        }
-
-        var body = string.Format(CultureInfo.CurrentCulture, Area ? Strings.OfficeGoalDeleteBody : Strings.OfficeReleaseDeleteBody, release.Name);
-        OfficeFields.Ask(_dialogLayer, Area ? Strings.OfficeGoalDeleteTitle : Strings.OfficeReleaseDeleteTitle, body, Strings.OfficeDelete, () =>
-        {
-            CloseQuestion();
-            Do(o => OfficeReleases.Delete(o, release.Number, OfficeActor.Owner));
-        }, () => CloseQuestion());
-    }
-
-    private static FrameworkElement Said(string words)
-    {
-        var text = Text(words, "TextSmall", "Caution", FontWeights.Normal);
-        text.TextWrapping = TextWrapping.Wrap;
-        return text;
-    }
-
-    /// One change by the person. A refusal is said under the chips until the next change.
-    private OfficeResult Do(Func<OfficeData, OfficeResult> change)
-    {
-        CloseList();
-        _said = null;
-        var result = Store.Change(change);
-        _said = OfficeLook.Refusal(result, Area);
-        if (_said is not null)
+        _refusal = words;
+        if (_refusal is not null)
         {
             Refresh();
         }
-
-        return result;
     }
 
     private void CloseList()

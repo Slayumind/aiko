@@ -1,80 +1,51 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Shapes;
-using Aiko.Core;
 
 namespace Aiko.App;
 
-/// The marks of the states of a session, drawn the same in the list, the island and the notices.
+/// Hand-drawn marks in the thin line of the window: the sound of a question, the window cross and
+/// more. The states of a session are signs of the one table (SignMark, D-571).
 static class Marks
 {
-    /// The sign of "waits for you": two thin bars, so they read as a quiet mark and not as a pause
-    /// button (D-299). Their line is the line of the window (D-506).
-    public static FrameworkElement Pause() => Line("M0.5,0.5 L0.5,9.5 M4.5,0.5 L4.5,9.5", "Caution");
-
     /// The sound of a question of the agent: a speaker with two waves, in the thin lines of the
     /// other marks. The icon set has no speaker (D-396).
     public static FrameworkElement Sound() =>
         Line("M0.5,3.5 L2.5,3.5 L5,1 L5,9 L2.5,6.5 L0.5,6.5 Z M7,3.3 Q8.1,5 7,6.7 M8.6,1.8 Q10.6,5 8.6,8.2", "Ink");
 
-    /// The sign of "works": a small ring, 8 across from line to line. The ring of the icon set is
-    /// a third of its square, so at the smallest size of an icon its line would be 1.5 px.
-    public static FrameworkElement Circle(string tone) => Line("M4,0 A4,4 0 1 1 4,8 A4,4 0 1 1 4,0 Z", tone);
-
     /// The cross that closes a window: the main window and the window of a card or a release draw
     /// the same one, a hand mark of 10 in the thin line of the window.
     public static PixelMark WindowClose() => Line("M0,0 L10,10 M10,0 L0,10");
 
-    /// A mark of thin lines in a colour of the palette, one pixel wide at every zoom (D-506).
+    /// The prompt of a command line, «>_»: the icon set has none in the thin line.
+    public static PixelMark Prompt() => Line("M0,1 L4,5 L0,9 M6,9 L11,9");
+
+    /// The line of the window bar that folds it into the taskbar.
+    public static PixelMark Minimize() => Line("M0,5 L10,5");
+
+    /// The square of the window bar; ShowMaximized changes it with Maximize.
+    public static PixelMark Square() => new() { Data = Maximize(false), Stroke = Tokens.Brush("Muted"), VerticalAlignment = VerticalAlignment.Center };
+
+    /// The square of the window bar, or two squares while the window fills the screen.
+    public static Geometry Maximize(bool maximized) =>
+        Geometry.Parse(maximized ? "M0,2.5 L7.5,2.5 L7.5,10 L0,10 Z M2.5,2.5 L2.5,0 L10,0 L10,7.5 L7.5,7.5" : "M0,0 L10,0 L10,10 L0,10 Z");
+
+    /// The chevron of a list that opens below: a drop-down, a folded row of the checklist.
+    public static PixelMark Chevron() => Line("M0,0 L4,4 L8,0");
+
+    /// A microphone of 15 (D-315) in the line of every mark (D-506). The microphone of the icon
+    /// set is drawn on a grid of 960 with thicker lines, so Glyph cannot bring its line to 1 px.
+    public static PixelMark Microphone() =>
+        Line("M7.5,1 A2.5,2.5 0 0 1 10,3.5 V6.5 A2.5,2.5 0 0 1 5,6.5 V3.5 A2.5,2.5 0 0 1 7.5,1 Z M3,7 A4.5,4.5 0 0 0 12,7 M7.5,11.5 V14 M5.5,14 H9.5");
+
+    /// A mark of thin lines in a colour of the palette, one pixel wide at every zoom (D-506). Only
+    /// the marks above draw with it; everything the icon set has is drawn by Glyph.
     public static PixelMark Line(string data, string tone = "Muted") => new()
     {
         Data = Geometry.Parse(data),
         Stroke = Tokens.Brush(tone),
         VerticalAlignment = VerticalAlignment.Center,
     };
-
-    /// The track of a ring: the grey of the tray icon's ring. It is see-through, so it reads on the
-    /// window, on a card and on the background of the chosen pill alike.
-    private static readonly Brush RingTrack = TrackBrush();
-
-    private static Brush TrackBrush()
-    {
-        var brush = new SolidColorBrush(RingDrawing.TrackColor);
-        brush.Freeze();
-        return brush;
-    }
-
-    /// The ring of a limit: a full grey track and the used part from the top, clockwise.
-    public static FrameworkElement Ring(int? percent, LimitTone tone, double size, double thickness, double opacity = 1)
-    {
-        var ring = new Grid { Width = size, Height = size, VerticalAlignment = VerticalAlignment.Center, Opacity = opacity };
-        ring.Children.Add(new Ellipse { Stroke = RingTrack, StrokeThickness = thickness });
-        if (percent is { } used && used > 0)
-        {
-            ring.Children.Add(new Path
-            {
-                Stroke = Tokens.ToneBrush(tone),
-                StrokeThickness = thickness,
-                StrokeStartLineCap = PenLineCap.Flat,
-                StrokeEndLineCap = PenLineCap.Flat,
-                Data = Arc(size / 2, (size - thickness) / 2, used / 100.0),
-            });
-        }
-
-        return ring;
-    }
-
-    /// A part of a circle from the top, clockwise.
-    public static Geometry Arc(double centre, double radius, double part)
-    {
-        part = Math.Clamp(part, 0, 0.999);
-        var angle = part * 2 * Math.PI;
-        var end = new Point(centre + radius * Math.Sin(angle), centre - radius * Math.Cos(angle));
-        var figure = new PathFigure { StartPoint = new Point(centre, centre - radius) };
-        figure.Segments.Add(new ArcSegment(end, new Size(radius, radius), 0, part > 0.5, SweepDirection.Clockwise, true));
-        return new PathGeometry([figure]);
-    }
 
     /// A mark in the square of the notice marks. It is drawn larger there, and its line stays
     /// one pixel.

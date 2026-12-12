@@ -1,0 +1,9 @@
+{
+  "comment": "The first deck (D-602). decks: how many decks each environment has. noDecks: no environment has one; then the Office says how to make the first deck and offers the pair N new deck on the Plan and the dashboard.",
+  "rows": [
+    { "name": "one empty environment", "decks": [0], "noDecks": true },
+    { "name": "two empty environments", "decks": [0, 0], "noDecks": true },
+    { "name": "a deck in the second environment", "decks": [0, 1], "noDecks": false },
+    { "name": "decks in the first environment", "decks": [3, 0], "noDecks": false }
+  ]
+}

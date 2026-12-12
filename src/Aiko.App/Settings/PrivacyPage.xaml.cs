@@ -2,10 +2,11 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using Aiko.Core;
+using Aiko.Core.Series;
 
 namespace Aiko.App;
 
-public partial class PrivacyPage : UserControl
+public partial class PrivacyPage : UserControl, IKeyedPage
 {
     private const string PrivacyDoc = "https://github.com/Slayumind/aiko/blob/main/PRIVACY.md";
 
@@ -19,6 +20,8 @@ public partial class PrivacyPage : UserControl
         InitializeComponent();
         Fill();
     }
+
+    public PageKeys Keys { get; } = new();
 
     /// Raised after a change was saved, so the navigation can redraw its line under the item.
     public event Action? Saved;
@@ -41,9 +44,11 @@ public partial class PrivacyPage : UserControl
     {
         var on = SendStats.IsChecked == true;
 
-        Ledger.Opacity = on ? 1.0 : 0.45;
+        Ledger.Opacity = on ? 1.0 : Tokens.Get<double>("OffOpacity");
         NothingSent.Visibility = on ? Visibility.Collapsed : Visibility.Visible;
-        ResetId.IsEnabled = on;
+        Pairs.Content = PageLines.Pairs(
+            Keys.Pair(SettingsKeys.ResetId(on), ResetId),
+            Keys.Pair(SettingsKeys.OpenPrivacy, OpenPrivacyDoc));
     }
 
     /// The change goes to what the file holds now, not to the copy the page read when it opened:
@@ -71,12 +76,12 @@ public partial class PrivacyPage : UserControl
         Save(settings => settings with { SendStats = SendStats.IsChecked == true, PrivacyAsked = true });
     }
 
-    private void OnResetId(object sender, RoutedEventArgs e)
+    private void ResetId()
     {
         UpdateRun.ForgetIdentity();
         ResetLine.Visibility = Visibility.Visible;
     }
 
-    private void OnOpenPrivacyDoc(object sender, RoutedEventArgs e) =>
+    private void OpenPrivacyDoc() =>
         Process.Start(new ProcessStartInfo(PrivacyDoc) { UseShellExecute = true });
 }

@@ -93,6 +93,7 @@ sealed class OfficeStore : IDisposable
         _watcher.Written += (name, text) => _dispatcher.BeginInvoke(() => Heard(name, text));
         _watcher.Removed += name => _dispatcher.BeginInvoke(() => Heard(name, null));
         _watcher.Start();
+        KeepTexts();
     }
 
     /// One change of the Office. A refusal changes nothing and is given back for the window to say.
@@ -144,6 +145,14 @@ sealed class OfficeStore : IDisposable
     /// someone else (an agent, or the person in another window).
     internal void Heard(string name, string? text)
     {
+        // The watch hears the own write too, and a file saved again with the same text: the
+        // screens were drawn anew for nothing, and a row under the mouse blinked.
+        if (text is not null && _texts.TryGetValue(name, out var seen) && seen == text)
+        {
+            return;
+        }
+
+        _texts[name] = text;
         if (_changeTrouble is not null && !(_failedWith?.TryGetValue(name, out var left) == true && left == text))
         {
             _writtenSince = true;
@@ -162,6 +171,15 @@ sealed class OfficeStore : IDisposable
             [OfficeFile.OfficeName] = JsonFolderWatcher.ReadText(OfficeFolders.OfficePath(ThisComputer.Platform, Folder)),
             [OfficeFile.ArchiveName] = JsonFolderWatcher.ReadText(OfficeFolders.ArchivePath(ThisComputer.Platform, Folder)),
         };
+    }
+
+    /// The texts of the files as the Office last saw them, to know a write that changes nothing.
+    private readonly Dictionary<string, string?> _texts = new(StringComparer.OrdinalIgnoreCase);
+
+    private void KeepTexts()
+    {
+        _texts[OfficeFile.OfficeName] = JsonFolderWatcher.ReadText(OfficeFolders.OfficePath(ThisComputer.Platform, Folder));
+        _texts[OfficeFile.ArchiveName] = JsonFolderWatcher.ReadText(OfficeFolders.ArchivePath(ThisComputer.Platform, Folder));
     }
 
     private static OfficeBook Empty => new(OfficeData.Empty, OfficeArchive.Empty);
@@ -197,6 +215,7 @@ sealed class OfficeStore : IDisposable
         }
 
         RememberFailure();
+        KeepTexts();
         Reload();
         return result;
     }

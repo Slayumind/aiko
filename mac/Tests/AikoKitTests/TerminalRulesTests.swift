@@ -4,8 +4,8 @@ import Testing
 @testable import AikoKit
 
 /// The rules of the terminal window that came to the Mac before the window itself (D-425), from the
-/// same case files as the Windows tests: notices, window-zoom, count-query, terminal-keys. The twins
-/// of NoticesTests, WindowZoomTests, CountQueryTests, TerminalKeysTests, EnvironmentInitialTests and
+/// same case files as the Windows tests: notices, title-tabs, window-zoom, count-query, terminal-keys. The twins
+/// of NoticesTests, TitleTabsTests, WindowZoomTests, CountQueryTests, TerminalKeysTests, EnvironmentInitialTests and
 /// CountFormTests.
 struct TerminalRulesTests {
     private static func activity(_ name: String?) -> TerminalActivity? {
@@ -38,7 +38,6 @@ struct TerminalRulesTests {
         switch name {
         case "working": .working
         case "stopped": .stopped
-        case "limitNearEnd": .limitNearEnd
         case "waiting": .waiting
         default: .quiet
         }
@@ -48,8 +47,20 @@ struct TerminalRulesTests {
     func everyWindowSignalCaseGivesTheSameSignal() {
         for row in SpecCases.json("window-signal")["signals"]?.arrayValue ?? [] {
             let sessions = (row["sessions"]?.arrayValue ?? []).compactMap(\.stringValue).map(Self.rowState)
-            let limit = Self.tone(row["limit"]?.stringValue ?? "")
-            #expect(WindowSignals.of(sessions, limit: limit) == Self.signal(row["signal"]?.stringValue ?? ""))
+            #expect(WindowSignals.of(sessions) == Self.signal(row["signal"]?.stringValue ?? ""))
+        }
+    }
+
+    @Test
+    func everyCaseFindsTheSameStepOfTheLimit() {
+        let steps: [String: LimitStep] = ["plain": .plain, "light": .light, "soft": .soft, "strong": .strong]
+        for row in SpecCases.json("window-signal")["steps"]?.arrayValue ?? [] {
+            let tone = Self.tone(row["tone"]?.stringValue ?? "")
+            let percent = row["percent"]?.int64Value.map { Int($0) }
+            #expect(
+                WindowSignals.step(tone, percent: percent, office: row["office"]?.boolValue ?? false)
+                    == steps[row["step"]?.stringValue ?? ""],
+                "\(row["name"]?.stringValue ?? "")")
         }
     }
 
@@ -102,6 +113,31 @@ struct TerminalRulesTests {
     func noSessionLeavesNothingToShow() {
         #expect(SessionCounts.none.isEmpty)
         #expect(SessionCounts.none.badge == .none)
+    }
+
+    // ---- title-tabs ----
+
+    @Test
+    func everyWidthNameAndFormGivesTheTabOfTheCases() {
+        let cases = SpecCases.json("title-tabs")
+        for row in cases["forms"]?.arrayValue ?? [] {
+            #expect(TitleTabs.form(for: row["width"]?.doubleValue ?? 0).rawValue == row["form"]?.stringValue)
+        }
+
+        for row in cases["labels"]?.arrayValue ?? [] {
+            let form = TitleTabForm(rawValue: row["form"]?.stringValue ?? "") ?? .full
+            #expect(TitleTabs.label(row["name"]?.stringValue ?? "", form) == row["label"]?.stringValue)
+        }
+
+        for row in cases["words"]?.arrayValue ?? [] {
+            let form = TitleTabForm(rawValue: row["form"]?.stringValue ?? "") ?? .full
+            #expect(TitleTabs.sectionWords(form) == row["words"]?.boolValue)
+        }
+
+        let sections = (cases["sections"]?.arrayValue ?? []).map { row in
+            "\(row["section"]?.stringValue ?? ""):\(row["icon"]?.stringValue ?? "")"
+        }
+        #expect(sections == TitleTabs.sections.map { "\($0.section.rawValue):\($0.icon)" })
     }
 
     // ---- window-zoom ----
@@ -162,6 +198,25 @@ struct TerminalRulesTests {
                     settingsOpen: flag("settingsOpen"),
                     claudeSession: flag("claudeSession"),
                     inTerminal: flag("inTerminal"),
+                    hasSelection: flag("hasSelection"),
+                    inOffice: flag("inOffice")))
+            let expected = row["action"]?.stringValue ?? ""
+            #expect(action.rawValue == expected.prefix(1).lowercased() + expected.dropFirst(), "\(row["key"]?.stringValue ?? "")")
+        }
+    }
+
+    @Test
+    func everyPlainKeyOfTheTableDoesWhatTheRowSays() {
+        for row in SpecCases.json("terminal-keys")["plain"]?.arrayValue ?? [] {
+            let state = row["state"]
+            func flag(_ name: String) -> Bool { state?[name]?.boolValue ?? false }
+
+            let action = TerminalKeys.plain(
+                row["key"]?.stringValue ?? "",
+                TerminalKeyState(
+                    settingsOpen: flag("settingsOpen"),
+                    claudeSession: flag("claudeSession"),
+                    inTerminal: flag("inTerminal"),
                     hasSelection: flag("hasSelection")))
             let expected = row["action"]?.stringValue ?? ""
             #expect(action.rawValue == expected.prefix(1).lowercased() + expected.dropFirst(), "\(row["key"]?.stringValue ?? "")")
@@ -170,7 +225,7 @@ struct TerminalRulesTests {
 
     // ---- the letter of an environment and the form of a word ----
 
-    @Test(arguments: [("Aiko", "A"), ("work · Kodland", "W"), ("  личное", "Л"), ("2nd", "2"), ("· ·", ""), ("", "")])
+    @Test(arguments: [("Aiko", "A"), ("work · Kodiaks", "W"), ("  личное", "Л"), ("2nd", "2"), ("· ·", ""), ("", "")])
     func anEnvironmentShowsItsFirstLetter(_ name: String, _ letter: String) {
         #expect(EnvironmentInitial.of(name) == letter)
     }

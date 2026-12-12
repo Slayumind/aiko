@@ -1,4 +1,5 @@
 using System.Text.Json;
+using static Aiko.Core.Tests.TestLanguage;
 
 namespace Aiko.Core.Tests;
 
@@ -130,23 +131,4 @@ public class CardWordsTests
 
     private static CardState Card(string environment, int percent) =>
         new(environment, DataFreshness.Live, Zero, [new CardRow(LimitKind.FiveHour, percent, LimitTone.Normal, false, ResetCountdown.Reset, new PaceEstimate(PaceVerdict.Unknown, TimeSpan.Zero))]);
-
-    /// The language is one value for the whole process, so these tests run one at a time.
-    private static IDisposable Speak(StringLanguage language)
-    {
-        var before = Strings.Language;
-        Strings.Language = language;
-        return new Restore(() => Strings.Language = before);
-    }
-
-    private sealed class Restore(Action undo) : IDisposable
-    {
-        public void Dispose() => undo();
-    }
-}
-
-[CollectionDefinition(Name, DisableParallelization = true)]
-public sealed class StringsCollection
-{
-    public const string Name = "The language of the words";
 }

@@ -6,15 +6,37 @@ namespace Aiko.Checks;
 
 /// The terminal window on made up sessions, drawn into a file for a look at it (/look). No program
 /// runs and nothing is read or written: the list shows every state of a row, the first folder
-/// with its buttons and the hover of "+", and the palette is drawn on its own.
+/// with its buttons and the hover of "+", and the quick pick of a folder is drawn on its own.
 [System.Runtime.Versioning.SupportedOSPlatform("windows10.0.17763")]
 static class TerminalSnapshot
 {
-    /// --snapshot-terminal out.png [palette | folders | loader | header | header-work | narrow |
-    /// narrow-header | nolist | frame | settings | settings-personality | settings-terminal | settings-privacy |
-    /// settings-general]. The settings read the real settings of this computer, as the window does.
-    public static void Write(string path, string? part)
+    /// --snapshot-terminal out.png [folders | loader | sessions | narrow | w720 |
+    /// w480 | work-w480 | office | office-w720 | office-w480 | frame | settings | settings-personality |
+    /// settings-terminal | settings-privacy | settings-general]. narrow is 600 wide, w720 and w480 as
+    /// wide as they say; office lights the section Today. The settings read the real settings of this
+    /// computer, as the window does. office:<page>[:deck] with an Office folder after it, and the
+    /// folder of a second environment, draws that screen of the Office in the whole window
+    /// (OfficeWindow).
+    public static void Write(string path, string? part, string[] rest)
     {
+        if (part?.StartsWith("office:", StringComparison.Ordinal) == true)
+        {
+            if (OfficeWindow(part, rest) is { } office)
+            {
+                Snapshot.Write(office, path);
+            }
+
+            return;
+        }
+
+        // work:<card or r+release> <office folder>: the window with that card or release in the
+        // panel at the right of the terminal (D-590).
+        if (part?.StartsWith("work:", StringComparison.Ordinal) == true && rest.Length > 0)
+        {
+            Snapshot.Write(Work(part["work:".Length..], rest[0]), path);
+            return;
+        }
+
         if (part == "loader")
         {
             Snapshot.Write(new System.Windows.Controls.Border
@@ -33,9 +55,17 @@ static class TerminalSnapshot
             return;
         }
 
-        if (part is "palette" or "folders")
+        if (part == "folders")
         {
-            Snapshot.Write(Palette(part == "folders"), path);
+            Snapshot.Write(Folders(), path);
+            return;
+        }
+
+        if (part == "sessions")
+        {
+            // AIKO_TRY_GLITCH=1 shows a glitch of each kind on the names at once (D-614).
+            LimitGlitches.TryShow = Environment.GetEnvironmentVariable("AIKO_TRY_GLITCH") == "1";
+            Snapshot.Write(Sessions(Environment.GetEnvironmentVariable("AIKO_TRY_SESSIONS") ?? "list"), path);
             return;
         }
 
@@ -44,16 +74,42 @@ static class TerminalSnapshot
 
     /// The window of the snapshot with its made up sessions, not yet drawn. The idle check shows the
     /// same one on the screen.
+    /// The window of the snapshot with a card, or with a release given as r12, in the panel of
+    /// the work. Its links lead nowhere: a picture has nowhere to go.
+    private static TerminalPanel Work(string what, string folder)
+    {
+        var panel = Window(null);
+        var store = new OfficeStore(new AikoEnvironment("Aiko", ["snapshot-aiko"]) { OfficeFolder = folder }, System.Windows.Threading.Dispatcher.CurrentDispatcher);
+        var work = new SessionWork(store, panel.WorkHolder, _ => null, panel.ShowWork, _ => { }, _ => { }, (_, _, _) => { });
+        var release = what.StartsWith('r');
+        var number = int.Parse(release ? what[1..] : what, System.Globalization.CultureInfo.InvariantCulture);
+        panel.ShowWork(work.Page(release ? Aiko.Core.Office.WorkKind.Release : Aiko.Core.Office.WorkKind.Card, number, () => { }));
+        return panel;
+    }
+
     public static TerminalPanel Window(string? part)
     {
-        var narrow = part?.StartsWith("narrow", StringComparison.Ordinal) == true;
-        var panel = new TerminalPanel { Width = narrow ? 600 : 1000, Height = 620 };
+        var width = part?.EndsWith("w480", StringComparison.Ordinal) == true ? 480
+            : part?.EndsWith("w720", StringComparison.Ordinal) == true ? 720
+            : part?.StartsWith("narrow", StringComparison.Ordinal) == true ? 600
+            : 1000;
+        var panel = new TerminalPanel { Width = width, Height = 620 };
         var now = DateTimeOffset.Now;
         var seconds = now.ToUnixTimeSeconds();
-        var active = part == "header-work" ? "Work · Kodiaks" : "Aiko";
+        // "work-…": the second environment is the chosen one.
+        var active = part?.StartsWith("work", StringComparison.Ordinal) == true ? "Work · Kodiaks" : "Aiko";
+        // "frame-near": the chosen environment is at 91 %, near the end of its limit (D-537);
+        // "frame-at<percent>", as frame-at55, puts it at that percent, for the steps of D-608.
+        var near = part?.StartsWith("frame-near", StringComparison.Ordinal) == true;
+        int? at = part is { } named && named.StartsWith("frame-at", StringComparison.Ordinal) && int.TryParse(named["frame-at".Length..], out var asked) ? asked : near ? 91 : null;
         var view = new TerminalView(
-            [new TabView("Aiko", active == "Aiko", 0, 42, LimitTone.Normal, Done: 1), new TabView("Work · Kodiaks", active != "Aiko", 1, 82, LimitTone.Caution, Stopped: 1)],
-            Header(part, active, now),
+            [
+                // Aiko is far from its limit and names none, unless "frame-near" puts its week at 91 %;
+                // Work is near the end of its five hours (D-569).
+                new TabView("Aiko", active == "Aiko", new SessionCounts(2, 0, 1, 0, null), at is { } percent ? new LimitBadge(LimitKind.SevenDay, percent, CardState.ToneFor(percent, DataFreshness.Live)) { ResetsAt = now.AddDays(2) } : new LimitBadge(LimitKind.FiveHour, 42, LimitTone.Normal)),
+                new TabView("Work · Kodiaks", active != "Aiko", new SessionCounts(1, 1, 0, 1, null), new LimitBadge(LimitKind.FiveHour, 82, LimitTone.Caution) { ResetsAt = now.AddMinutes(70) }),
+            ],
+            part?.StartsWith("office", StringComparison.Ordinal) == true ? OfficePage.Plan : null,
             [
                 // "office": the Office folder first, with no session yet (D-496).
                 .. part == "office" ? new[] { new RowGroup("C:\\Users\\me\\Aiko\\office-aiko", "office-aiko", []) } : [],
@@ -69,6 +125,10 @@ static class TerminalSnapshot
                     new SessionRow("c1", "Weapon balance", RowState.Asleep, "", seconds - 90000),
                     new SessionRow("c2", "Installer build", RowState.Stopped, "", seconds),
                 ]),
+                // "list-long": the list scrolls, so a lit row meets the scroll bar.
+                .. part == "list-long"
+                    ? new[] { new RowGroup("C:\\work\\kodiaks", "kodiaks", [.. Enumerable.Range(1, 24).Select(n => new SessionRow($"k{n}", $"Reply about the workshop {n}", RowState.Read, "", seconds))]) }
+                    : [],
             ],
             active,
             "a1",
@@ -82,7 +142,13 @@ static class TerminalSnapshot
         var deck = new Aiko.Core.Office.OfficeDeck { Code = "AIKO", Name = "Aiko", Icon = "aiko", Color = "indigo" };
         view = part switch
         {
-            "frame-release" => view with { OfficeLine = new OfficeLineView(new Aiko.Core.Office.SessionLine("AIKO", 44, null, "Cards & Decks", 3, 12), deck) },
+            "frame-release" or "frame-near-release" => view with { OfficeLine = new OfficeLineView(new Aiko.Core.Office.SessionLine("AIKO", 44, null, "Cards & Decks", 2, 5), deck) },
+            // The pages in place of a terminal, with their pairs (D-609): Claude Code missing, a start
+            // that failed, a folder gone, and the question before every session stops.
+            "no-claude" => view with { Problem = Aiko.Core.Terminal.StartProblem.NoClaude },
+            "start-failed" => view with { Problem = Aiko.Core.Terminal.StartProblem.Failed, ProblemCode = 2 },
+            "folder-gone" => view with { Problem = Aiko.Core.Terminal.StartProblem.FolderGone },
+            "ask-quit" => view with { Ask = StopAsk(Aiko.Core.Terminal.StopReason.Quit) },
             "frame-card" => view with { OfficeLine = new OfficeLineView(new Aiko.Core.Office.SessionLine("AIKO", null, 380, "Не вставлять подсказки при тишине в диктовке", 0, 0), deck) },
             _ => view,
         };
@@ -91,7 +157,7 @@ static class TerminalSnapshot
         if (part?.StartsWith("frame", StringComparison.Ordinal) == true)
         {
             Prepare(panel.Editor, shell: false);
-            panel.ShowTerminalFramesForSnapshot();
+            panel.ShowTerminalFramesForSnapshot(editor: true);
         }
 
         if (part?.StartsWith("settings", StringComparison.Ordinal) == true)
@@ -102,44 +168,142 @@ static class TerminalSnapshot
         return panel;
     }
 
-    /// The header of the snapshot: open for "header", "header-work" and "narrow-header", the list
-    /// hidden for "nolist". The limits are made up, the words are the card's own.
-    private static HeaderView Header(string? part, string active, DateTimeOffset now)
+    /// The sessions of an environment as the mockup «Сессии среды» draws them (D-557): sessions
+    /// --snapshot-terminal out.png sessions, with the door AIKO_TRY_SESSIONS = list (the chosen
+    /// session working, one waiting, one asleep), close (the waiting row asks «close?», its hold a
+    /// third full), name (its name is a field), fold (Ctrl+B folded the list), empty (an
+    /// environment with folders and no open session) or low (Work at 91 %, orange, mock-lx2).
+    /// The sessions are made up after the mockup; no terminal runs, so its frame is empty.
+    public static TerminalPanel Sessions(string state)
     {
-        var open = part is "header" or "header-work" or "narrow-header";
-        if (!open)
+        var panel = new TerminalPanel { Width = 1000, Height = 620 };
+        var now = DateTimeOffset.Now;
+        var seconds = now.ToUnixTimeSeconds();
+        var low = state == "low";
+        var empty = state == "empty";
+        var work = low || empty;
+        TabView[] tabs =
+        [
+            new("Aiko", !work, SessionCounts.None, new LimitBadge(LimitKind.FiveHour, low ? 6 : 42, LimitTone.Normal)),
+            new("Work", work, SessionCounts.None, new LimitBadge(LimitKind.FiveHour, low ? 91 : 82, low ? LimitTone.Critical : LimitTone.Caution) { ResetsAt = now.AddMinutes(70) }),
+        ];
+
+        static SessionRow Row(string id, string name, RowState rowState, long since) =>
+            new(id, name, rowState, "", since) { Since = since };
+
+        RowGroup[] groups = empty
+            ?
+            [
+                new(@"C:\Users\me\Aiko\office-kodiaks", "office-kodiaks", []),
+                new(@"C:\work\kodiaks", "kodiaks", []),
+                new(@"C:\work\gpa", "gpa", []),
+            ]
+            : low
+            ?
+            [
+                new(@"C:\Users\me\Aiko\office-kodiaks", "office-kodiaks", [Row("w1", "Office Hub", RowState.Asleep, seconds - 20 * 3600)]),
+                new(@"C:\work\kodiaks", "kodiaks", [Row("w2", "Clocks", RowState.Waiting, seconds - 4 * 60)]),
+                new(@"C:\work\gpa", "gpa", [Row("w3", "GPA", RowState.Working, seconds - 12 * 60)]),
+            ]
+            :
+            [
+                new(@"C:\work\aiko", "aiko", [Row("a1", "Aiko Updates", RowState.Working, seconds - 600)]),
+                new(@"C:\Users\me\Aiko\office-aiko", "office-aiko",
+                [
+                    Row("a2", "diary-table-gallery-style", RowState.Done, seconds - 4 * 3600 - 60),
+                    Row("a3", "Personal Office", RowState.Asleep, seconds - 10 * 3600 - 60),
+                ]),
+            ];
+
+        var chosen = empty ? null : low ? "w2" : state is "close" or "name" ? "a2" : "a1";
+        var name = groups.SelectMany(group => group.Rows).FirstOrDefault(row => row.Id == chosen)?.Name;
+        var deck = new Aiko.Core.Office.OfficeDeck { Code = "AIKO", Name = "Aiko", Icon = "aiko", Color = "indigo" };
+        var line = low ? new Aiko.Core.Office.SessionLine("KOD", 7, null, "Tutor Mirror", 2, 5)
+            : chosen == "a1" ? new Aiko.Core.Office.SessionLine("AIKO", 44, null, "Cards & Decks", 13, 28)
+            : null;
+        var view = new TerminalView(tabs, null, groups, work ? "Work" : "Aiko", chosen, name,
+            empty ? MainView.NoSessions : MainView.Terminal, null, null, now)
         {
-            return new HeaderView(false, part == "nolist", []);
+            ListFolded = state == "fold",
+            OfficeLine = line is null ? null : new OfficeLineView(line, deck),
+        };
+
+        panel.Show(view);
+        if (!empty)
+        {
+            Prepare(panel.Editor, shell: false);
+            panel.ShowTerminalFramesForSnapshot(editor: false);
         }
 
-        // Aiko spoke just now, so it shows "working now", and it carries the weekly limit of the heavy
-        // model; Work went quiet a few minutes back and has only the two usual windows.
-        LimitSnapshot Limits(string name, DateTimeOffset received, int fiveHour, TimeSpan fiveHourLeft, int week, TimeSpan weekLeft) =>
-            new(name, LimitSource.StatusLine, received,
-            [
-                new LimitWindow(LimitKind.FiveHour, fiveHour, now + fiveHourLeft),
-                new LimitWindow(LimitKind.SevenDay, week, now + weekLeft),
-            ]);
+        switch (state)
+        {
+            case "close":
+                panel.AskCloseForSnapshot(0.35);
+                break;
+            case "name":
+                panel.StartRename();
+                break;
+            case "guard":
+                // A push that waits for the owner for four minutes (D-594).
+                var asked = DateTimeOffset.Now.AddMinutes(-4).ToUnixTimeMilliseconds();
+                panel.ShowGuardForSnapshot(
+                    new Aiko.Core.Guard.GuardAsk("g1", Aiko.Core.Guard.GuardKind.Push, "git push origin main", "C:/work/aiko", asked),
+                    Aiko.Core.Guard.GuardWords.Where("Aiko", "C:/work/aiko", "main"));
+                break;
+        }
 
-        var aiko = Limits("Aiko", now, 42, TimeSpan.FromMinutes(143), 18, TimeSpan.FromHours(84));
+        return panel;
+    }
+
+    /// A screen of the Office drawn from real Office folders inside the whole window, title bar
+    /// included, so a screen can be laid beside its mockup: office:Plan, office:Deck:AIKO,
+    /// office:Search. The tabs are Aiko at 42 % and Work at 82 %, as on the mockups, with no
+    /// sessions. 1000 by 620 as the mockups; AIKO_TRY_WIDTH and AIKO_TRY_HEIGHT change it. The
+    /// doors of --snapshot-office work here too (OfficeSnapshot.OpenDoors).
+    public static TerminalPanel? OfficeWindow(string part, string[] folders)
+    {
+        var bits = part.Split(':');
+        if (bits.Length < 2 || !Enum.TryParse<OfficePage>(bits[1], ignoreCase: true, out var page) || folders.Length == 0)
+        {
+            Log.Write("--snapshot-terminal: out.png office:<Plan | Decks | Deck | Dashboard | Search>[:deck] <office folder> [other office folder]");
+            return null;
+        }
+
+        static double Size(string name, double fallback) =>
+            double.TryParse(Environment.GetEnvironmentVariable(name), out var size) ? size : fallback;
+
+        // The screens read their pictures by pack addresses, which need the application.
+        if (System.Windows.Application.Current is null)
+        {
+            _ = Tips.Install(new System.Windows.Application());
+        }
+
+        OfficeSnapshot.OpenDoors();
+        var scene = OfficeSnapshot.Scene(folders[0], folders.Length > 1 ? folders[1] : null, page, bits.Length > 2 ? bits[2] : null, DashboardLive());
+        var panel = new TerminalPanel { Width = Size("AIKO_TRY_WIDTH", 1000), Height = Size("AIKO_TRY_HEIGHT", 620) };
+        TabView[] tabs =
+        [
+            new("Aiko", true, SessionCounts.None, new LimitBadge(LimitKind.FiveHour, 42, LimitTone.Normal)),
+            new("Work", false, SessionCounts.None, new LimitBadge(LimitKind.SevenDay, 82, LimitTone.Caution) { ResetsAt = DateTimeOffset.Now.AddDays(3) }),
+        ];
+        panel.Show(new TerminalView(tabs, page, [], "Aiko", null, null, MainView.NoSessions, null, null, DateTimeOffset.Now));
+        panel.ShowOffice(scene);
+        return panel;
+    }
+
+    /// The limits behind the chips of the Office picture, Aiko at 42 % and Work at 82 % as the chips
+    /// say, for the column of decks and the spend of the dashboard.
+    private static OfficeLive DashboardLive()
+    {
+        var now = DateTimeOffset.Now;
+        LimitSnapshot Limits(string name, int percent, TimeSpan left) =>
+            new(name, LimitSource.StatusLine, now, [new LimitWindow(LimitKind.FiveHour, percent, now + left), new LimitWindow(LimitKind.SevenDay, 20, now.AddDays(4))]);
         var limits = new Dictionary<string, LimitSnapshot>
         {
-            ["Aiko"] = aiko with { Model = new ModelLimit("Fable", 61, now.AddDays(5)) },
-            ["Work · Kodiaks"] = Limits("Work · Kodiaks", now.AddMinutes(-4), 82, TimeSpan.FromMinutes(66), 40, TimeSpan.FromHours(98)),
+            ["Aiko"] = Limits("Aiko", 42, TimeSpan.FromMinutes(143.5)),
+            ["Work"] = Limits("Work", 82, TimeSpan.FromMinutes(70.5)),
         };
-        var card = CardModel.From(
-            [.. limits.Values.Select(snapshot => CardState.From(snapshot, now))],
-            now,
-            accounts: new Dictionary<string, CardAccount> { ["Aiko"] = new("Max 5x", true), ["Work · Kodiaks"] = new("Team", true) });
-
-        var columns = HeaderStrip.Columns(
-            [new HeaderInput("Aiko", limits["Aiko"], 0), new HeaderInput("Work · Kodiaks", limits["Work · Kodiaks"], 1)],
-            active,
-            now);
-        return new HeaderView(true, false, [.. columns.Select(column => new HeaderColumnView(
-            column,
-            column.Active ? card.Blocks.First(block => block.Name == column.Environment) : null,
-            false))]);
+        return new OfficeLive(name => limits.GetValueOrDefault(name), () => new SessionCounts(1, 1, 0, 0, "a2"));
     }
 
     private static void Prepare(TerminalEditor editor, bool shell)
@@ -184,32 +348,19 @@ static class TerminalSnapshot
         };
     }
 
-    private static PaletteView Palette(bool folders)
-    {
-        static List<TextPart> Marked(string before, string match, string after) =>
-            [new(before, false), new(match, true), new(after, false)];
+    /// The quick pick of a folder for a new session (D-350), on made up folders.
+    private static AskView StopAsk(Aiko.Core.Terminal.StopReason reason) =>
+        Aiko.Core.Terminal.StopQuestion.For(reason) is var question ? new AskView(question.Title, question.Body, question.Stop, question.Keep) : null!;
 
-        return folders
-            ? new PaletteView(Strings.TerminalPickFolderHint, Strings.TerminalPickFolderKeys, _ =>
+    private static PaletteView Folders() =>
+        new(Strings.TerminalPickFolderHint, Strings.TerminalPickFolderKeys, _ =>
+        [
+            new PaletteGroup("",
             [
-                new PaletteGroup("",
-                [
-                    new PaletteRow("1", [new("aiko", false)], "personal projects", []),
-                    new PaletteRow("2", [new("code-crawler", false)], "games", []),
-                    new PaletteRow("3", [new("clocks", false)], "kodiaks", []),
-                ]),
-                new PaletteGroup("", [new PaletteRow("0", [new(Strings.TerminalPickOtherFolder, false)], "", [], Quiet: true)]),
-            ])
-            : new PaletteView(Strings.TerminalSearchHint, Strings.TerminalSearchKeys, _ =>
-            [
-                new PaletteGroup(Strings.TerminalSearchOpen, [new PaletteRow("1", Marked("", "Голос", " в редактор"), "Aiko · aiko · 14:02", [])]),
-                new PaletteGroup(Strings.TerminalSearchClosed, [new PaletteRow("2", Marked("", "Голос", ": перевод диктовки"), "Aiko · aiko · 24 октября", [], Quiet: true)]),
-                new PaletteGroup(Strings.TerminalSearchOutside,
-                [
-                    new PaletteRow("3", [new("Почини эхо подсказки", false)], Strings.TerminalSourceTerminal + " · aiko · 23 октября",
-                        Marked("…эхо подсказки в ", "голос", "овом вводе"), Quiet: true),
-                    new PaletteRow("4", Marked("", "Голос", " на маке: замер Whisper"), "VS Code · aiko · 15 октября", [], Quiet: true),
-                ]),
-            ]);
-    }
+                new PaletteRow("1", [new("aiko", false)], "personal projects", []),
+                new PaletteRow("2", [new("code-crawler", false)], "games", []),
+                new PaletteRow("3", [new("clocks", false)], "kodiaks", []),
+            ]),
+            new PaletteGroup("", [new PaletteRow("0", [new(Strings.TerminalPickOtherFolder, false)], "", [], Quiet: true)]),
+        ]);
 }

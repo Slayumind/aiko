@@ -19,6 +19,7 @@ enum OfficeLook {
         case "sky": return Theme.deckSky
         case "steel": return Theme.deckSteel
         case "indigo": return Theme.deckIndigo
+        case "violet": return Theme.deckViolet
         case "orchid": return Theme.deckOrchid
         case "lavender": return Theme.deckLavender
         case "rose": return Theme.deckRose
@@ -46,6 +47,7 @@ enum OfficeLook {
         case .openChecklist: return Strings.format(Strings.officeDoneRefused, result.count)
         case .openCriteria: return Strings.format(goal ? Strings.officeReachRefused : Strings.officeShipRefused, result.count)
         case .shipped: return goal ? Strings.officeReachedNoChange : Strings.officeShippedNoChange
+        case .heldCriterion: return Strings.officeCriterionHeld
         case .doneCard: return Strings.officeDoneNoFocus
         case .notFound: return Strings.officeGone
         default: return nil
@@ -73,7 +75,7 @@ enum OfficeLook {
     static func tiny(_ text: String, _ tone: Color) -> some View {
         Text(text)
             .font(Theme.mono(Theme.textTiny))
-            .foregroundStyle(tone)
+            .foregroundStyle(Lit(tone))
     }
 }
 

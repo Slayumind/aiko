@@ -6,83 +6,109 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=System.Runtime">
 
+  <!-- BEGIN tools/tokens.py: do not edit by hand -->
   <Color x:Key="BackgroundColor">#FF0A0A0A</Color>
-  <Color x:Key="RaisedColor">#FF262626</Color>
-  <Color x:Key="MutedColor">#FFA1A1A1</Color>
-  <Color x:Key="InkColor">#FFFAFAFA</Color>
-  <Color x:Key="PositiveColor">#FF00BC7D</Color>
-  <Color x:Key="CautionColor">#FFFE9A00</Color>
-  <Color x:Key="DestructiveColor">#FFFF6467</Color>
-
   <SolidColorBrush x:Key="Background" Color="{StaticResource BackgroundColor}" />
+  <Color x:Key="RaisedColor">#FF262626</Color>
   <SolidColorBrush x:Key="Raised" Color="{StaticResource RaisedColor}" />
+  <Color x:Key="MutedColor">#FFA1A1A1</Color>
   <SolidColorBrush x:Key="Muted" Color="{StaticResource MutedColor}" />
+  <Color x:Key="InkColor">#FFFAFAFA</Color>
   <SolidColorBrush x:Key="Ink" Color="{StaticResource InkColor}" />
+  <Color x:Key="PositiveColor">#FF00BC7D</Color>
   <SolidColorBrush x:Key="Positive" Color="{StaticResource PositiveColor}" />
+  <Color x:Key="CautionColor">#FFFE9A00</Color>
   <SolidColorBrush x:Key="Caution" Color="{StaticResource CautionColor}" />
+  <Color x:Key="DestructiveColor">#FFFF6467</Color>
   <SolidColorBrush x:Key="Destructive" Color="{StaticResource DestructiveColor}" />
 
-  <!-- Limits have their own violet scale, so green, orange and red speak only about
-       sessions (D-440). The violets are outside the site palette by the owner's decision. -->
-  <Color x:Key="LimitSoftColor">#FFC9B6FF</Color>
-  <Color x:Key="LimitStrongColor">#FF9D7BFF</Color>
-  <Color x:Key="CardFillColor">#FF171717</Color>
+  <!-- Limits speak as Claude Code does (D-613): white below 75 %, yellow from 75 %, orange (Caution) from 90 %, red (Destructive) at 100 %. The percent on the chip of an environment and the title of the session take the full colour. -->
+  <Color x:Key="LimitNearColor">#FFFDE047</Color>
+  <SolidColorBrush x:Key="LimitNear" Color="{StaticResource LimitNearColor}" />
+
+  <!-- The quiet colours of the steps (D-537, D-613): the names of the folders in the list; under the mouse each climbs to its full colour (Hover.Step). -->
+  <Color x:Key="LimitNearMutedColor">#FFBFB37A</Color>
+  <Color x:Key="LimitCloseMutedColor">#FFC98F45</Color>
+  <Color x:Key="LimitEndMutedColor">#FFC98A8B</Color>
+
+  <!-- The frame of the terminal steps with the limit (D-608, D-613): yellow from 75 %, orange from 90 %, red at 100 %. -->
+  <Color x:Key="LimitLineNearColor">#8CFDE047</Color>
+  <Color x:Key="LimitLineCloseColor">#BFFE9A00</Color>
+  <Color x:Key="LimitLineEndColor">#BFFF6467</Color>
   <Color x:Key="QuietTextColor">#FF7A7A7A</Color>
-  <Color x:Key="BarTrackColor">#FF4D4D4D</Color>
-  <SolidColorBrush x:Key="LimitSoft" Color="{StaticResource LimitSoftColor}" />
-  <SolidColorBrush x:Key="LimitStrong" Color="{StaticResource LimitStrongColor}" />
-  <SolidColorBrush x:Key="CardFill" Color="{StaticResource CardFillColor}" />
   <SolidColorBrush x:Key="QuietText" Color="{StaticResource QuietTextColor}" />
+  <Color x:Key="BarTrackColor">#FF4D4D4D</Color>
   <SolidColorBrush x:Key="BarTrack" Color="{StaticResource BarTrackColor}" />
 
-  <!-- The deck colours of the Office (D-476): the deck colours of the site without the three
-       status colours, and three new ones (olive, steel, indigo). The last two deck colours, muted
-       and foreground, are the tokens Muted and Ink. They only tell decks apart; a status never
-       takes one of them. -->
-  <SolidColorBrush x:Key="DeckCoral" Color="#FFFF8270" />
-  <SolidColorBrush x:Key="DeckOlive" Color="#FFAFB15B" />
-  <SolidColorBrush x:Key="DeckLime" Color="#FFAFE773" />
-  <SolidColorBrush x:Key="DeckTeal" Color="#FF24DCC3" />
-  <SolidColorBrush x:Key="DeckCyan" Color="#FF00D3F2" />
-  <SolidColorBrush x:Key="DeckSky" Color="#FF11A9F6" />
-  <SolidColorBrush x:Key="DeckSteel" Color="#FF89B1CD" />
-  <SolidColorBrush x:Key="DeckIndigo" Color="#FF6494F2" />
-  <SolidColorBrush x:Key="DeckOrchid" Color="#FFD477CD" />
-  <SolidColorBrush x:Key="DeckLavender" Color="#FFF7BCF0" />
-  <SolidColorBrush x:Key="DeckRose" Color="#FFEB709B" />
+  <!-- The deck colours of the Office (D-476): the deck colours of the site without the three status colours, and three new ones (olive, steel, indigo). The last two deck colours, muted and foreground, are the tokens Muted and Ink. They only tell decks apart; a status never takes one of them. -->
+  <Color x:Key="DeckCoralColor">#FFFF8270</Color>
+  <SolidColorBrush x:Key="DeckCoral" Color="{StaticResource DeckCoralColor}" />
+  <Color x:Key="DeckOliveColor">#FFAFB15B</Color>
+  <SolidColorBrush x:Key="DeckOlive" Color="{StaticResource DeckOliveColor}" />
+  <Color x:Key="DeckLimeColor">#FFAFE773</Color>
+  <SolidColorBrush x:Key="DeckLime" Color="{StaticResource DeckLimeColor}" />
+  <Color x:Key="DeckTealColor">#FF24DCC3</Color>
+  <SolidColorBrush x:Key="DeckTeal" Color="{StaticResource DeckTealColor}" />
+  <Color x:Key="DeckCyanColor">#FF00D3F2</Color>
+  <SolidColorBrush x:Key="DeckCyan" Color="{StaticResource DeckCyanColor}" />
+  <Color x:Key="DeckSkyColor">#FF11A9F6</Color>
+  <SolidColorBrush x:Key="DeckSky" Color="{StaticResource DeckSkyColor}" />
+  <Color x:Key="DeckSteelColor">#FF89B1CD</Color>
+  <SolidColorBrush x:Key="DeckSteel" Color="{StaticResource DeckSteelColor}" />
+  <Color x:Key="DeckIndigoColor">#FF6494F2</Color>
+  <SolidColorBrush x:Key="DeckIndigo" Color="{StaticResource DeckIndigoColor}" />
 
-  <!-- The faint line between the rows of a table, such as the register of decks, and between the
-       columns of an Office screen. -->
-  <SolidColorBrush x:Key="RowLine" Color="#12FFFFFF" />
+  <!-- Violet (D-613): the light violet that limits gave up, for decks too; the voice of Aiko has it in the terminal. -->
+  <Color x:Key="DeckVioletColor">#FFC9B6FF</Color>
+  <SolidColorBrush x:Key="DeckViolet" Color="{StaticResource DeckVioletColor}" />
+  <Color x:Key="DeckOrchidColor">#FFD477CD</Color>
+  <SolidColorBrush x:Key="DeckOrchid" Color="{StaticResource DeckOrchidColor}" />
+  <Color x:Key="DeckLavenderColor">#FFF7BCF0</Color>
+  <SolidColorBrush x:Key="DeckLavender" Color="{StaticResource DeckLavenderColor}" />
+  <Color x:Key="DeckRoseColor">#FFEB709B</Color>
+  <SolidColorBrush x:Key="DeckRose" Color="{StaticResource DeckRoseColor}" />
 
-  <!-- The box around a step that cannot be undone, and around a warning. -->
-  <SolidColorBrush x:Key="DangerZone" Color="#0FFF6467" />
-  <SolidColorBrush x:Key="DangerZoneLine" Color="#38FF6467" />
-  <SolidColorBrush x:Key="CautionZone" Color="#0DFE9A00" />
-  <SolidColorBrush x:Key="CautionZoneLine" Color="#38FE9A00" />
+  <!-- The faint line between the rows of a table, such as the register of decks, and between the columns of an Office screen. -->
+  <Color x:Key="RowLineColor">#12FFFFFF</Color>
+  <SolidColorBrush x:Key="RowLine" Color="{StaticResource RowLineColor}" />
+
+  <!-- Delete and close of the series (D-552, D-557): the red pair under the mouse, the row that asks "close?", and the fill that grows from the left while Space is held. The ship of a release is held too, in green: a decision, not a danger (D-591). -->
+  <Color x:Key="DestructiveLightColor">#FFFF8A8C</Color>
+  <SolidColorBrush x:Key="DestructiveLight" Color="{StaticResource DestructiveLightColor}" />
+  <Color x:Key="DangerAskColor">#1FFF6467</Color>
+  <SolidColorBrush x:Key="DangerAsk" Color="{StaticResource DangerAskColor}" />
+  <Color x:Key="DangerHoldColor">#47FF6467</Color>
+  <SolidColorBrush x:Key="DangerHold" Color="{StaticResource DangerHoldColor}" />
+  <Color x:Key="ReadyHoldColor">#4700BC7D</Color>
+  <SolidColorBrush x:Key="ReadyHold" Color="{StaticResource ReadyHoldColor}" />
+  <Color x:Key="CautionZoneColor">#0DFE9A00</Color>
+  <SolidColorBrush x:Key="CautionZone" Color="{StaticResource CautionZoneColor}" />
+  <Color x:Key="CautionZoneLineColor">#38FE9A00</Color>
+  <SolidColorBrush x:Key="CautionZoneLine" Color="{StaticResource CautionZoneLineColor}" />
+
   <!-- What lies under a panel that floats over the window: still there, only quieter. -->
-  <SolidColorBrush x:Key="Scrim" Color="#990A0A0A" />
+  <Color x:Key="ScrimColor">#990A0A0A</Color>
+  <SolidColorBrush x:Key="Scrim" Color="{StaticResource ScrimColor}" />
 
-  <!-- Hairlines are white at low opacity, not a grey of their own: they have to sit on both the
-       card and the raised surface without becoming a line of their own colour. -->
+  <!-- Hairlines are white at low opacity, not a grey of their own: they have to sit on both the card and the raised surface without becoming a line of their own colour. -->
   <Color x:Key="HairlineColor">#38FFFFFF</Color>
   <SolidColorBrush x:Key="Hairline" Color="{StaticResource HairlineColor}" />
 
-  <!-- Hover lightens whatever is under it by this much, as a layer that fades in. -->
-  <SolidColorBrush x:Key="HoverLayer" Color="#12FFFFFF" />
+  <!-- A place a little lighter than the page: a pinned folder, the spot where a dragged card goes. Never under the mouse: the hover only brightens words and icons (D-540). -->
+  <Color x:Key="SoftFillColor">#12FFFFFF</Color>
+  <SolidColorBrush x:Key="SoftFill" Color="{StaticResource SoftFillColor}" />
 
   <!-- The tone of the glass of the landing strip over its blurred picture. -->
-  <SolidColorBrush x:Key="GlassTint" Color="#0D171717" />
+  <Color x:Key="GlassTintColor">#0D171717</Color>
+  <SolidColorBrush x:Key="GlassTint" Color="{StaticResource GlassTintColor}" />
 
   <!-- A block that stands a little apart from the page. -->
-  <SolidColorBrush x:Key="BlockFill" Color="#08FFFFFF" />
+  <Color x:Key="BlockFillColor">#08FFFFFF</Color>
+  <SolidColorBrush x:Key="BlockFill" Color="{StaticResource BlockFillColor}" />
 
-
-  <!-- The voice of the personality: its sample in the settings and its lines in the terminal. -->
-  <SolidColorBrush x:Key="VoiceInk" Color="#FFCFE9DF" />
-
-  <FontFamily x:Key="Mono">pack://application:,,,/Aiko.App;component/Assets/Fonts/#Geist Mono</FontFamily>
-
+  <!-- The voice of the personality (D-613): its sample in the settings and its lines in the terminal, the light violet that limits gave up. -->
+  <Color x:Key="VoiceInkColor">#FFC9B6FF</Color>
+  <SolidColorBrush x:Key="VoiceInk" Color="{StaticResource VoiceInkColor}" />
   <sys:Double x:Key="TextTiny">11</sys:Double>
   <sys:Double x:Key="TextSmall">12</sys:Double>
   <sys:Double x:Key="TextBody">13</sys:Double>
@@ -94,24 +120,47 @@
   <!-- The thickness of every rule between two parts of a screen: one pixel at every zoom (D-506). -->
   <sys:Double x:Key="RuleLine">1</sys:Double>
 
-  <!-- The left and right edge of a page: the bar of an Office screen, its columns, its tables and
-       the bar and body of a document window all start their text this far from the edge. -->
+  <!-- The left and right edge of a page: the bar of an Office screen, its columns, its tables and the bar and body of a document window all start their text this far from the edge. -->
   <sys:Double x:Key="PageGutter">20</sys:Double>
 
-  <!-- The square of an icon action: in a bar of a screen or a document, in a row of a list, and
-       the width of a button of the title bar, which reaches from the top to the line. -->
+  <!-- A bar of a page: the checklist of a card, the criteria and the cards of a release, the columns of the Plan (D-609). -->
+  <sys:Double x:Key="BarThick">8</sys:Double>
+
+  <!-- A bar inside a row or a small part: the criteria of a release in the months, the waves, the steps of the first run, a limit (D-609). -->
+  <sys:Double x:Key="BarThin">4</sys:Double>
+
+  <!-- The line height of the words of a list or a document, as a share of the size of the type: wrapped titles breathe as in the mockups. -->
+  <sys:Double x:Key="LineShare">1.45</sys:Double>
+
+  <!-- The height of a row of a list that floats over the window: a menu, a drop-down, the choice of a repeat (D-609). -->
+  <sys:Double x:Key="ListRow">30</sys:Double>
+
+  <!-- The room left and right of the words in a row of a floating list; the ground of the row goes from edge to edge. -->
+  <sys:Double x:Key="ListInset">10</sys:Double>
+
+  <!-- How pale a thing that cannot be used now is: a closed key, an action that cannot be pressed, a block that is turned off. -->
+  <sys:Double x:Key="OffOpacity">0.45</sys:Double>
+
+  <!-- The inset of a side panel of the Office and of a document: its sides, and its top and bottom. -->
+  <sys:Double x:Key="PanelSide">16</sys:Double>
+  <sys:Double x:Key="PanelTop">18</sys:Double>
+
+  <!-- The square of an icon action: in a bar of a screen or a document, in a row of a list, and the width of a button of the title bar, which reaches from the top to the line. -->
   <sys:Double x:Key="ActionBar">38</sys:Double>
-  <sys:Double x:Key="ActionRow">28</sys:Double>
+  <sys:Double x:Key="ActionRow">22</sys:Double>
   <sys:Double x:Key="ActionTitle">40</sys:Double>
 
-  <!-- How far from the top a question before a step for good stands: in the main window, and in a
-       document window, which is shorter. -->
-  <sys:Double x:Key="QuestionTop">160</sys:Double>
-  <sys:Double x:Key="QuestionTopDocument">120</sys:Double>
+  <!-- Only floating things get a shadow, and only this one: blur, offset down, opacity of black. -->
+  <sys:Double x:Key="ShadowBlur">24</sys:Double>
+  <sys:Double x:Key="ShadowOffset">8</sys:Double>
+  <sys:Double x:Key="ShadowOpacity">0.45</sys:Double>
+  <!-- END tools/tokens.py -->
+
+  <FontFamily x:Key="Mono">pack://application:,,,/Aiko.App;component/Assets/Fonts/#Geist Mono</FontFamily>
 
   <!-- Only floating things get a shadow, and only this one. -->
-  <DropShadowEffect x:Key="CardShadow" BlurRadius="24" ShadowDepth="8" Direction="270"
-                    Color="#FF000000" Opacity="0.45" />
+  <DropShadowEffect x:Key="CardShadow" BlurRadius="{StaticResource ShadowBlur}" ShadowDepth="{StaticResource ShadowOffset}"
+                    Direction="270" Color="#FF000000" Opacity="{StaticResource ShadowOpacity}" />
 
   <!-- The gear comes from the user's own icon set: one filled outline on a 24 by 24 grid. -->
   <Geometry x:Key="GearPath">M21.234,14.174l-.445-.274c.14-.64,.211-1.277,.211-1.899s-.071-1.26-.211-1.899l.445-.274c.682-.421,1.16-1.082,1.344-1.862,.185-.779,.054-1.585-.367-2.267-.869-1.407-2.72-1.845-4.128-.978l-.445,.275c-.801-.647-1.685-1.145-2.638-1.481v-.514c0-1.654-1.346-3-3-3s-3,1.346-3,3v.514c-.953,.337-1.837,.834-2.638,1.481l-.445-.275c-1.409-.867-3.26-.43-4.128,.978-.421,.682-.551,1.487-.367,2.267,.185,.78,.662,1.441,1.344,1.862l.445,.274c-.14,.64-.211,1.277-.211,1.899s.071,1.26,.211,1.899l-.445,.274c-.682,.421-1.16,1.082-1.344,1.862-.185,.779-.054,1.585,.367,2.267,.868,1.407,2.721,1.845,4.128,.978l.445-.275c.801,.647,1.685,1.145,2.638,1.481v.514c0,1.654,1.346,3,3,3s3-1.346,3-3v-.514c.953-.337,1.837-.834,2.638-1.481l.445,.275c1.41,.867,3.26,.43,4.128-.978,.421-.682,.551-1.487,.367-2.267-.185-.78-.662-1.441-1.344-1.862Zm.126,3.604c-.58,.938-1.815,1.232-2.752,.651l-.753-.465c-.187-.114-.427-.095-.592,.05-.862,.756-1.841,1.305-2.91,1.634-.21,.064-.353,.258-.353,.478v.875c0,1.103-.897,2-2,2s-2-.897-2-2v-.875c0-.22-.143-.413-.353-.478-1.069-.329-2.048-.878-2.91-1.634-.094-.082-.211-.124-.33-.124-.091,0-.182,.024-.263,.074l-.753,.465c-.938,.581-2.173,.287-2.752-.651-.28-.454-.367-.991-.244-1.511,.123-.521,.441-.961,.896-1.241l.753-.465c.187-.115,.276-.339,.221-.552-.176-.679-.265-1.354-.265-2.009s.089-1.33,.265-2.009c.055-.213-.035-.437-.221-.552l-.753-.465c-.455-.28-.772-.721-.896-1.241-.123-.52-.036-1.057,.244-1.511,.58-.939,1.814-1.232,2.752-.651l.753,.465c.187,.114,.426,.095,.592-.05,.862-.756,1.841-1.305,2.91-1.634,.21-.064,.353-.258,.353-.478v-.875c0-1.103,.897-2,2-2s2,.897,2,2v.875c0,.22,.143,.413,.353,.478,1.069,.329,2.048,.878,2.91,1.634,.166,.145,.406,.164,.592,.05l.753-.465c.938-.581,2.172-.288,2.752,.651,.28,.454,.367,.991,.244,1.511-.123,.521-.441,.961-.896,1.241l-.753,.465c-.187,.115-.276,.339-.221,.552,.176,.679,.265,1.354,.265,2.009s-.089,1.33-.265,2.009c-.055,.213,.035,.437,.221,.552l.753,.465c.455,.28,.772,.721,.896,1.241,.123,.52,.036,1.057-.244,1.511ZM12,8c-2.206,0-4,1.794-4,4s1.794,4,4,4,4-1.794,4-4-1.794-4-4-4Zm0,7c-1.654,0-3-1.346-3-3s1.346-3,3-3,3,1.346,3,3-1.346,3-3,3Z</Geometry>

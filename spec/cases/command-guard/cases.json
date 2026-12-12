@@ -1,0 +1,351 @@
+{
+  "comment": "The commands the hook of Aiko stops before they run (CommandGuard, D-594). Every case runs in the folder C:/work/app, the home folder is C:/Users/me and temp is C:/Users/me/AppData/Local/Temp. shell is the tool the command is written for, bash (the default) or powershell: their escapes differ. kind is the first risk of the command: push, resetHard, clean, removeTree, removeOutside or unread (a command it cannot read); null when the command can be undone.",
+  "folder": "C:/work/app",
+  "home": "C:/Users/me",
+  "temp": "C:/Users/me/AppData/Local/Temp",
+  "cases": [
+    {
+      "name": "a push in any form",
+      "command": "git push origin main",
+      "kind": "push"
+    },
+    {
+      "name": "a forced push",
+      "command": "git push --force-with-lease",
+      "kind": "push"
+    },
+    {
+      "name": "git with its own options before push",
+      "command": "git -C Aiko push",
+      "kind": "push"
+    },
+    {
+      "name": "a push after a commit in one line",
+      "command": "git add -A && git commit -m \"Fix: push later\" && git push",
+      "kind": "push"
+    },
+    {
+      "name": "a commit message that says push is no push",
+      "command": "git commit -m \"push the button\"",
+      "kind": null
+    },
+    {
+      "name": "git pull and git status",
+      "command": "git pull && git status",
+      "kind": null
+    },
+    {
+      "name": "a hard reset",
+      "command": "git reset --hard HEAD~1",
+      "kind": "resetHard"
+    },
+    {
+      "name": "a soft reset",
+      "command": "git reset --soft HEAD~1",
+      "kind": null
+    },
+    {
+      "name": "git clean with force",
+      "command": "git clean -fd",
+      "kind": "clean"
+    },
+    {
+      "name": "git clean without force",
+      "command": "git clean -n",
+      "kind": null
+    },
+    {
+      "name": "rm -rf inside the project",
+      "command": "rm -rf build",
+      "kind": "removeTree"
+    },
+    {
+      "name": "rm -r with flags apart",
+      "command": "rm -r -f dist",
+      "kind": "removeTree"
+    },
+    {
+      "name": "Remove-Item -Recurse",
+      "command": "Remove-Item -Recurse -Force .\\bin",
+      "kind": "removeTree",
+      "shell": "powershell"
+    },
+    {
+      "name": "Remove-Item with a short -r",
+      "command": "Remove-Item bin -r",
+      "kind": "removeTree",
+      "shell": "powershell"
+    },
+    {
+      "name": "rd /s in cmd",
+      "command": "cmd /c rd /s /q out",
+      "kind": "removeTree"
+    },
+    {
+      "name": "a delete inside the project",
+      "command": "rm src/old.cs",
+      "kind": null
+    },
+    {
+      "name": "Remove-Item -Force inside the project",
+      "command": "Remove-Item -Force -Path .\\obj\\a.txt",
+      "kind": null,
+      "shell": "powershell"
+    },
+    {
+      "name": "a delete outside the project",
+      "command": "rm C:/Users/me/notes.txt",
+      "kind": "removeOutside"
+    },
+    {
+      "name": "a Git Bash path outside the project",
+      "command": "rm /c/Users/me/notes.txt",
+      "kind": "removeOutside"
+    },
+    {
+      "name": "a delete up and out with ..",
+      "command": "rm ../other/file.txt",
+      "kind": "removeOutside"
+    },
+    {
+      "name": "a delete of the project folder itself",
+      "command": "rm -f C:/work/app",
+      "kind": "removeOutside"
+    },
+    {
+      "name": "a delete in the home folder by ~",
+      "command": "rm ~/old.txt",
+      "kind": "removeOutside"
+    },
+    {
+      "name": "a delete in temp is not asked",
+      "command": "rm $TEMP/x.txt",
+      "kind": null
+    },
+    {
+      "name": "a PowerShell delete in temp",
+      "command": "Remove-Item $env:TEMP\\x.txt",
+      "kind": null,
+      "shell": "powershell"
+    },
+    {
+      "name": "an unknown variable counts as outside",
+      "command": "rm $TARGET/file",
+      "kind": "removeOutside"
+    },
+    {
+      "name": "cd moves the folder of the next part",
+      "command": "cd C:/other && rm file.txt",
+      "kind": "removeOutside"
+    },
+    {
+      "name": "cd into the project keeps it inside",
+      "command": "cd sub && rm file.txt",
+      "kind": null
+    },
+    {
+      "name": "a shell inside a shell",
+      "command": "bash -c \"git push\"",
+      "kind": "push"
+    },
+    {
+      "name": "pwsh -Command",
+      "command": "pwsh -NoProfile -Command \"Remove-Item -Recurse x\"",
+      "kind": "removeTree"
+    },
+    {
+      "name": "sudo before the command",
+      "command": "sudo rm -rf /var/cache/app",
+      "kind": "removeTree"
+    },
+    {
+      "name": "a variable before the command",
+      "command": "GIT_TRACE=1 git push",
+      "kind": "push"
+    },
+    {
+      "name": "a quoted path with spaces inside",
+      "command": "rm \"docs/old file.md\"",
+      "kind": null
+    },
+    {
+      "name": "the word rm in an echo",
+      "command": "echo rm -rf /",
+      "kind": null
+    },
+    {
+      "name": "a push after a shell word",
+      "command": "if true; then git push; fi",
+      "kind": "push"
+    },
+    {
+      "name": "a push in a subshell",
+      "command": "(cd sub && git push)",
+      "kind": "push"
+    },
+    {
+      "name": "a push in a command substitution",
+      "command": "echo $(git push)",
+      "kind": "push"
+    },
+    {
+      "name": "a push in braces",
+      "command": "{ git push; }",
+      "kind": "push"
+    },
+    {
+      "name": "a push behind a single &",
+      "command": "make & git push",
+      "kind": "push"
+    },
+    {
+      "name": "a push in a PowerShell script block",
+      "command": "& { git push }",
+      "kind": "push",
+      "shell": "powershell"
+    },
+    {
+      "name": "sudo with its own options",
+      "command": "sudo -u deploy git push",
+      "kind": "push"
+    },
+    {
+      "name": "Start-Process with git and its arguments",
+      "command": "Start-Process git -ArgumentList push",
+      "kind": "push",
+      "shell": "powershell"
+    },
+    {
+      "name": "a delete behind xargs",
+      "command": "ls | xargs rm -rf ~",
+      "kind": "removeTree"
+    },
+    {
+      "name": "a delete inside ForEach-Object",
+      "command": "Get-ChildItem | ForEach-Object { Remove-Item $_ -Recurse }",
+      "kind": "removeTree",
+      "shell": "powershell"
+    },
+    {
+      "name": "a delete with paths from a pipe",
+      "command": "Get-ChildItem C:/Users/me | Remove-Item",
+      "kind": "removeOutside",
+      "shell": "powershell"
+    },
+    {
+      "name": "bash -lc is a shell inside a shell",
+      "command": "bash -lc \"git push\"",
+      "kind": "push"
+    },
+    {
+      "name": "sh -ec is a shell inside a shell",
+      "command": "sh -ec 'git reset --hard'",
+      "kind": "resetHard"
+    },
+    {
+      "name": "pwsh -EncodedCommand cannot be read",
+      "command": "pwsh -EncodedCommand ZwBpAHQAIABwAHUAcwBoAA==",
+      "kind": "unread"
+    },
+    {
+      "name": "a cd to an unknown variable leaves the folder unknown",
+      "command": "cd $OUT && rm data.db",
+      "kind": "removeOutside"
+    },
+    {
+      "name": "Set-Location -Path moves the folder",
+      "command": "Set-Location -Path C:/x; rm a.txt",
+      "kind": "removeOutside",
+      "shell": "powershell"
+    },
+    {
+      "name": "cd - goes back to an unknown folder",
+      "command": "cd - && rm a.txt",
+      "kind": "removeOutside"
+    },
+    {
+      "name": "a PowerShell line goes on after a backtick",
+      "command": "Remove-Item build `\n -Recurse",
+      "kind": "removeTree",
+      "shell": "powershell"
+    },
+    {
+      "name": "nice with its value before a delete inside",
+      "command": "nice -n 10 rm src/a.cs",
+      "kind": null
+    },
+    {
+      "name": "the word git in an echo with no command after it",
+      "command": "echo git",
+      "kind": null
+    },
+    {
+      "name": "an empty command",
+      "command": "",
+      "kind": null
+    },
+    {
+      "name": "a word in an escaped quote of grep is no command",
+      "command": "grep -rn -E \"== \\\"([A-Z]|Esc|Del|Space)\\\"\" --include=*.cs . | grep -v Keys.cs",
+      "kind": null
+    },
+    {
+      "name": "an escaped bar in Bash cuts no part",
+      "command": "echo a \\| rm -rf build",
+      "kind": null
+    },
+    {
+      "name": "an escaped quote in Bash opens no quote",
+      "command": "echo \\\" ; git push",
+      "kind": "push"
+    },
+    {
+      "name": "a single quote in Bash keeps a backslash",
+      "command": "grep 'a\\' ; git push",
+      "kind": "push"
+    },
+    {
+      "name": "a backtick in PowerShell keeps a quote",
+      "command": "Write-Output \"say `\"Del`\" (rd)\"",
+      "shell": "powershell",
+      "kind": null
+    },
+    {
+      "name": "a doubled quote in PowerShell is one quote",
+      "command": "Write-Output \"\"\"; git push\"\"\"",
+      "shell": "powershell",
+      "kind": null
+    },
+    {
+      "name": "a backslash in PowerShell is no escape",
+      "command": "Remove-Item \"C:\\work\\app\\obj\\\"; git push",
+      "shell": "powershell",
+      "kind": "push"
+    },
+    {
+      "name": "a shell inside a shell is read by its own escapes",
+      "command": "bash -c 'grep -E \"(a|Del)\" x'",
+      "kind": null
+    },
+    {
+      "name": "start with an empty title",
+      "command": "start \"\" \"$(cygpath -w kit/first.wsb)\" 2>/dev/null",
+      "kind": null
+    },
+    {
+      "name": "cmd start with an empty title",
+      "command": "cmd //c start \"\" \"$(cygpath -w \"$PWD/kit/first.wsb\")\"",
+      "kind": null
+    },
+    {
+      "name": "a delete after the empty title of start",
+      "command": "start \"\" rm -rf build",
+      "kind": "removeTree"
+    },
+    {
+      "name": "a wrapper with only an empty word",
+      "command": "start \"\"",
+      "kind": null
+    }
+  ]
+}

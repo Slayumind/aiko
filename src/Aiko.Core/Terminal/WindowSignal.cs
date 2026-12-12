@@ -7,21 +7,28 @@ public enum WindowSignal
     Quiet,
     Working,
     Stopped,
-    LimitNearEnd,
     Waiting,
 }
 
 public static class WindowSignals
 {
-    /// A question has to be answered now, so it goes first. A limit near its end comes next, then a
-    /// session that stopped by itself, then work.
-    public static WindowSignal Of(IEnumerable<RowState> sessions, LimitTone limit)
-    {
-        var states = sessions as ICollection<RowState> ?? [.. sessions];
-        return states.Contains(RowState.Waiting) ? WindowSignal.Waiting
-            : limit == LimitTone.Critical ? WindowSignal.LimitNearEnd
-            : states.Contains(RowState.Stopped) ? WindowSignal.Stopped
-            : states.Contains(RowState.Working) ? WindowSignal.Working
-            : WindowSignal.Quiet;
-    }
+    /// The most important state of the sessions in the one order of the signs (D-584): a session
+    /// that stopped by itself first, then a question, then work. A turn ended and asleep sessions
+    /// leave the window quiet. A limit near its end does not colour the window: see Step
+    /// (D-537).
+    public static WindowSignal Of(IEnumerable<RowState> sessions) =>
+        Series.StateSigns.MostImportant(sessions.Where(state => state is RowState.Stopped or RowState.Waiting or RowState.Working)
+            .Select(state => Series.StateSigns.Of(state)!.Value)) switch
+        {
+            Series.StateSign.Stopped => WindowSignal.Stopped,
+            Series.StateSign.AsksYou => WindowSignal.Waiting,
+            Series.StateSign.Working => WindowSignal.Working,
+            _ => WindowSignal.Quiet,
+        };
+
+    /// The step of the limit of the environment shown, by its percent (D-537, D-608, D-613): the
+    /// names of the folders, the frame of the terminal and its title. Numbers that are old or not
+    /// there yet colour nothing, and with the Office open no environment is shown.
+    public static LimitStep Step(LimitTone tone, int? percent, bool office) =>
+        office || tone == LimitTone.Unknown ? LimitStep.Plain : BranchChips.Tone(percent);
 }

@@ -7,9 +7,18 @@ import Foundation
 /// an animation that has finished leaves no timer behind.
 public enum Motion {
     public static let press = 0.090
-    public static let hover = 0.120
+    /// The one hover (D-540): words and icons grow brighter over this time, as the names of the
+    /// tabs in the title bar do when one is chosen.
+    public static let hover = 0.240
     public static let expand = 0.180
+
+    /// A card that opens when the pointer rests on something waits as long as a tip, so it does
+    /// not jump out while the pointer only passes by (D-541).
+    public static let tipDelay = 0.800
     public static let settle = 0.280
+
+    /// A panel that opens by its height, and the colour of a limit near its end (D-537).
+    public static let unfold = 0.400
 
     public static let pressedScale = 0.97
     public static let appearShift = 4.0

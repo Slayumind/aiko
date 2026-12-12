@@ -121,13 +121,10 @@ final class MainButton: NSView {
     }
 
     override func draw(_ dirtyRect: NSRect) {
-        if hovered {
-            Theme.nsHoverLayer.setFill()
-            bounds.fill()
-        }
         let edge = NSBezierPath(rect: bounds.insetBy(dx: 0.5, dy: 0.5))
         edge.lineWidth = Theme.iconLine
-        Theme.nsMuted.setStroke()
+        // Under the mouse the line grows brighter, as every button's line does (D-540).
+        (hovered ? Theme.nsInk : Theme.nsMuted).setStroke()
         edge.stroke()
         let size = title.size()
         title.draw(at: NSPoint(x: (bounds.width - size.width) / 2, y: (bounds.height - size.height) / 2))

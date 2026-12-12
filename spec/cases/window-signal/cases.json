@@ -1,13 +1,124 @@
 {
-  "comment": "What the colour of the terminal window says about the chosen environment: a question first, then a limit near its end, then a stopped session, then work.",
+  "comment": "What the colour of the terminal window says about the chosen environment: a stopped session first, then a question, then work, in the one order of the signs (D-584). A limit does not colour the window by a state: the texts of the chosen environment take the colour of its limit step by step instead, as Claude Code colours it (D-537, D-608, D-613). steps: the step of the environment shown from its tone and percent: near (yellow) from 75 %, close (orange) from 90 %, reached (red) at 100 %; plain while its numbers are old or not there, and while the Office is open.",
   "signals": [
-    { "name": "nothing runs", "sessions": ["done", "read", "asleep"], "limit": "normal", "signal": "quiet" },
-    { "name": "no sessions and no numbers", "sessions": [], "limit": "unknown", "signal": "quiet" },
-    { "name": "a session works", "sessions": ["working", "asleep"], "limit": "normal", "signal": "working" },
-    { "name": "a limit near the warning does not colour the window", "sessions": ["working"], "limit": "caution", "signal": "working" },
-    { "name": "a stopped session goes before work", "sessions": ["working", "stopped"], "limit": "normal", "signal": "stopped" },
-    { "name": "a limit near its end goes before a stopped session", "sessions": ["stopped"], "limit": "critical", "signal": "limitNearEnd" },
-    { "name": "a limit near its end shows with nothing running", "sessions": [], "limit": "critical", "signal": "limitNearEnd" },
-    { "name": "a question goes first", "sessions": ["working", "stopped", "waiting"], "limit": "critical", "signal": "waiting" }
+    {
+      "name": "nothing runs",
+      "sessions": [
+        "done",
+        "read",
+        "asleep"
+      ],
+      "signal": "quiet"
+    },
+    {
+      "name": "no sessions",
+      "sessions": [],
+      "signal": "quiet"
+    },
+    {
+      "name": "a session works",
+      "sessions": [
+        "working",
+        "asleep"
+      ],
+      "signal": "working"
+    },
+    {
+      "name": "a stopped session goes before work",
+      "sessions": [
+        "working",
+        "stopped"
+      ],
+      "signal": "stopped"
+    },
+    {
+      "name": "a stopped session goes first, before a question",
+      "sessions": [
+        "working",
+        "stopped",
+        "waiting"
+      ],
+      "signal": "stopped"
+    },
+    {
+      "name": "a question goes before work",
+      "sessions": [
+        "working",
+        "waiting"
+      ],
+      "signal": "waiting"
+    }
+  ],
+  "steps": [
+    {
+      "name": "100 % is red: the limit is reached",
+      "tone": "critical",
+      "percent": 100,
+      "office": false,
+      "step": "reached"
+    },
+    {
+      "name": "95 % in the chosen environment",
+      "tone": "critical",
+      "percent": 95,
+      "office": false,
+      "step": "close"
+    },
+    {
+      "name": "90 % is orange",
+      "tone": "critical",
+      "percent": 90,
+      "office": false,
+      "step": "close"
+    },
+    {
+      "name": "89 % is yellow",
+      "tone": "caution",
+      "percent": 89,
+      "office": false,
+      "step": "near"
+    },
+    {
+      "name": "75 % is yellow",
+      "tone": "caution",
+      "percent": 75,
+      "office": false,
+      "step": "near"
+    },
+    {
+      "name": "74 % has no colour yet",
+      "tone": "caution",
+      "percent": 74,
+      "office": false,
+      "step": "plain"
+    },
+    {
+      "name": "50 % has no colour: the percent only comes on the chip",
+      "tone": "normal",
+      "percent": 50,
+      "office": false,
+      "step": "plain"
+    },
+    {
+      "name": "49 % has no colour",
+      "tone": "normal",
+      "percent": 49,
+      "office": false,
+      "step": "plain"
+    },
+    {
+      "name": "old numbers colour nothing",
+      "tone": "unknown",
+      "percent": 95,
+      "office": false,
+      "step": "plain"
+    },
+    {
+      "name": "the Office is open: no environment is chosen",
+      "tone": "critical",
+      "percent": 95,
+      "office": true,
+      "step": "plain"
+    }
   ]
 }

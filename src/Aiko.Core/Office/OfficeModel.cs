@@ -2,16 +2,20 @@ using System.Text.Json.Serialization;
 
 namespace Aiko.Core.Office;
 
-/// The status of a card: the three columns of a deck.
-[JsonConverter(typeof(JsonStringEnumConverter<CardStatus>))]
-public enum CardStatus
+/// When a card is done (D-575, D-588): one row from a promise to an intent, and done at its end.
+/// Today is a promise (work goes), Tomorrow a forecast, Week an intent for the end of the week,
+/// Later the queue of the deck, where the order is the priority.
+[JsonConverter(typeof(JsonStringEnumConverter<Horizon>))]
+public enum Horizon
 {
-    Backlog,
-    Todo,
+    Today,
+    Tomorrow,
+    Week,
+    Later,
     Done,
 }
 
-/// What kind of work a card is. A type is not a status: a blocker is still in some column.
+/// What kind of work a card is. A type is not a horizon: a blocker still stands in some column.
 [JsonConverter(typeof(JsonStringEnumConverter<CardType>))]
 public enum CardType
 {
@@ -38,17 +42,6 @@ public enum CardRepeat
     None,
     Daily,
     Weekly,
-}
-
-/// The three columns of focus: a promise, a forecast and an intent without a day (D-492).
-[JsonConverter(typeof(JsonStringEnumConverter<FocusList>))]
-public enum FocusList
-{
-    Today,
-    Tomorrow,
-
-    /// "Later this week": the order is the priority.
-    Week,
 }
 
 /// Who asks for a change. The agent may not change a release or delete anything without the
@@ -93,17 +86,6 @@ public sealed record OfficeComment
     public required string Body { get; init; }
 }
 
-/// Where a card stands in focus. Order is the place in its list.
-public sealed record CardFocus
-{
-    public required FocusList List { get; init; }
-
-    /// Only the owner sets it. A must card stays in Today until it is done (D-484).
-    public bool Must { get; init; }
-
-    public int Order { get; init; }
-}
-
 public sealed record OfficeCard
 {
     public required int Number { get; init; }
@@ -116,22 +98,29 @@ public sealed record OfficeCard
     /// Markdown. Lines "- [ ]" and "- [x]" are the checklist.
     public string Description { get; init; } = "";
 
-    public CardStatus Status { get; init; } = CardStatus.Backlog;
+    public Horizon When { get; init; } = Horizon.Later;
 
     public CardType Type { get; init; } = CardType.Task;
 
-    /// The number of a release or a goal of the same deck.
+    /// The number of a release or a goal, of this deck or of another one (D-564).
     public int? Release { get; init; }
+
+    /// The id of the wave of its release this card goes to production with, or null for a card of
+    /// the release without a wave (D-592).
+    public int? Wave { get; init; }
+
+    /// The id of the criterion of its release this card serves. A blocker holds that criterion: it
+    /// takes no tick while the blocker is open; the other criteria do (D-564).
+    public int? Criterion { get; init; }
 
     public CardRepeat Repeat { get; init; } = CardRepeat.None;
 
     /// When a repeating card comes back. Set when it is done or skipped.
     public DateOnly? RepeatsOn { get; init; }
 
-    public CardFocus? Focus { get; init; }
-
-    /// The place in its column. Smaller is higher.
-    public double Position { get; init; }
+    /// The place in its horizon, in the whole environment: smaller is higher. A deck shows its own
+    /// cards in this order.
+    public double Order { get; init; }
 
     /// The cards this blocker blocks.
     public IReadOnlyList<int> Blocks { get; init; } = [];
@@ -142,8 +131,15 @@ public sealed record OfficeCard
 
     public DateTimeOffset? DoneAt { get; init; }
 
+    /// What changed for the person when the card was done, in one line, written by whoever closed
+    /// it (AIKO-626). Null while the card is open, and for a card done without one.
+    public string? Changed { get; init; }
+
     /// Set only in the archive file.
     public DateTimeOffset? ArchivedAt { get; init; }
+
+    [JsonIgnore]
+    public bool Done => When == Horizon.Done;
 }
 
 public sealed record ReleaseCriterion
@@ -153,6 +149,27 @@ public sealed record ReleaseCriterion
     public required string Text { get; init; }
 
     public bool Done { get; init; }
+
+    /// What a person can do now that the criterion is ticked, in one line, written by whoever
+    /// ticked it (D-553). Null while it is open, and for a tick without one.
+    public string? Now { get; init; }
+}
+
+/// A part of a release that goes to production on its own (D-592): «Волна 3 из 6 на проде». It has
+/// no criteria; the criteria stay with the release, and the checks of a rollout live in a card of
+/// the wave.
+public sealed record ReleaseWave
+{
+    /// Its id in the release, kept when waves are renamed or others go.
+    public required int Id { get; init; }
+
+    public required string Name { get; init; }
+
+    /// When it went live; null while it is in progress.
+    public DateTimeOffset? LiveAt { get; init; }
+
+    [JsonIgnore]
+    public bool Live => LiveAt is not null;
 }
 
 /// A release moved out of the month it was promised for (D-474).
@@ -179,6 +196,9 @@ public sealed record OfficeRelease
     public string Goal { get; init; } = "";
 
     public IReadOnlyList<ReleaseCriterion> Criteria { get; init; } = [];
+
+    /// The waves of the release in their order (D-592); a goal of an area has none.
+    public IReadOnlyList<ReleaseWave> Waves { get; init; } = [];
 
     /// "2026-11" for this or next month, null for "later".
     public string? Month { get; init; }
@@ -218,10 +238,28 @@ public sealed record SessionLink
     public required DateTimeOffset Since { get; init; }
 }
 
+/// A time a session was linked to a release or a card (D-611). To is null while the link lasts.
+public sealed record SessionSpan
+{
+    public required string Session { get; init; }
+
+    public required string Deck { get; init; }
+
+    public int? Release { get; init; }
+
+    public int? Card { get; init; }
+
+    public required DateTimeOffset From { get; init; }
+
+    public DateTimeOffset? To { get; init; }
+}
+
 /// The Office of one environment, as it lies in office.json.
 public sealed record OfficeData
 {
-    public const int CurrentSchema = 1;
+    /// 2: one horizon instead of a status and a focus (D-588). A file of schema 1 is turned into
+    /// it on read (OfficeMigration).
+    public const int CurrentSchema = 2;
 
     public const int DefaultDailyNorm = 5;
 
@@ -246,7 +284,16 @@ public sealed record OfficeData
     /// How many cards a day holds in this environment (D-491).
     public int DailyNorm { get; init; } = DefaultDailyNorm;
 
+    /// How many open cards of the week the last new week sent first into Later (D-588): the empty
+    /// week of the Plan says so until the next new week. Not written while it is 0.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int Carried { get; init; }
+
     public IReadOnlyList<SessionLink> Sessions { get; init; } = [];
+
+    /// When each session worked on which release or card (D-611): the spend of an answer goes to
+    /// the release of its time, also after the link is gone. Null in a file written before it.
+    public IReadOnlyList<SessionSpan>? SessionHistory { get; init; }
 
     public OfficeDeck? FindDeck(string? code) =>
         code is null ? null : Decks.FirstOrDefault(d => d.Code.Equals(code.Trim(), StringComparison.OrdinalIgnoreCase));
@@ -263,7 +310,7 @@ public sealed record OfficeData
 /// The archive of one environment, a file of its own beside the Office (D-487).
 public sealed record OfficeArchive
 {
-    public const int CurrentSchema = 1;
+    public const int CurrentSchema = OfficeData.CurrentSchema;
 
     public static readonly OfficeArchive Empty = new();
 

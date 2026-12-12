@@ -51,6 +51,15 @@ public class OfficeRuleCaseTests
             return;
         }
 
+        if (op == "holder")
+        {
+            var open = change.GetProperty("open").EnumerateArray().Select(s => s.GetString()!).ToHashSet();
+            var holder = OfficeSessions.Holder(before.Office, Enum.Parse<WorkKind>(Text(change, "kind")), Int(change, "number"), open.Contains);
+            var held = row.GetProperty("holder");
+            Assert.True((held.ValueKind == JsonValueKind.Null ? null : held.GetString()) == holder?.Session, $"{name}: {holder?.Session}");
+            return;
+        }
+
         var (after, refusal, count) = Apply(op, change, before);
         var expected = row.TryGetProperty("refusal", out var wanted) && wanted.ValueKind == JsonValueKind.String ? wanted.GetString() : null;
         Assert.True(string.Equals(expected, refusal?.ToString(), StringComparison.OrdinalIgnoreCase), $"{name}: {refusal}");
@@ -116,23 +125,20 @@ public class OfficeRuleCaseTests
             case "setRepeat":
                 result = OfficeDay.SetRepeat(office, Int(change, "card"), Enum.Parse<CardRepeat>(Text(change, "repeat")), Day(change, "today"));
                 break;
-            case "setFocus":
-                result = OfficeDay.SetFocus(office, Int(change, "card"), Enum.Parse<FocusList>(Text(change, "list")), actor, Maybe(change, "before"));
+            case "move":
+                result = OfficeCards.Move(office, Int(change, "card"), Enum.Parse<Horizon>(Text(change, "when")), now, Maybe(change, "before"));
                 break;
-            case "clearFocus":
-                result = OfficeDay.ClearFocus(office, Int(change, "card"), actor);
-                break;
-            case "place":
-                result = OfficeCards.Place(office, Int(change, "card"), Enum.Parse<CardStatus>(Text(change, "status")), now, actor, Maybe(change, "before"));
+            case "step":
+                result = OfficeDay.Step(office, Int(change, "card"), Int(change, "direction"), now);
                 break;
             case "drop":
-                result = OfficeBoard.Drop(office, Int(change, "card"), Enum.Parse<CardStatus>(Text(change, "status")), Maybe(change, "before"), now);
+                result = OfficeBoard.Drop(office, Int(change, "card"), Enum.Parse<Horizon>(Text(change, "when")), Maybe(change, "before"), now);
                 break;
             case "tick":
                 result = OfficeReleases.Tick(office, Int(change, "release"), Int(change, "criterion"), change.GetProperty("done").GetBoolean(), actor);
                 break;
             case "addDeck":
-                result = OfficeCards.AddDeck(office, ReadDeck(change.GetProperty("deck")), actor);
+                result = OfficeCards.AddDeck(office, ReadDeck(change.GetProperty("deck")), actor, change.TryGetProperty("elsewhere", out var elsewhere) ? elsewhere.EnumerateArray().Select(e => e.GetString()!).ToList() : null);
                 break;
             case "editDeck":
                 var edit = ReadDeck(change.GetProperty("change"), "X");
@@ -142,7 +148,10 @@ public class OfficeRuleCaseTests
                 result = OfficeSessions.LinkToCard(office, Text(change, "session"), Int(change, "card"), now);
                 break;
             case "take":
-                result = OfficeSessions.Take(office, Text(change, "session"), Int(change, "card"));
+                result = OfficeSessions.Take(office, Text(change, "session"), Int(change, "card"), now);
+                break;
+            case "follow":
+                result = new OfficeResult(OfficeSessions.Follow(office, Text(change, "session"), Int(change, "card")));
                 break;
             default:
                 throw new InvalidOperationException("Unknown change " + op);
@@ -194,14 +203,14 @@ public class OfficeRuleCaseTests
         _ => actual is { } same && same.ValueKind == expected.ValueKind && same.ToString() == expected.ToString(),
     };
 
-    private static OfficeData ReadOffice(JsonElement office)
+    internal static OfficeData ReadOffice(JsonElement office)
     {
         var read = OfficeFile.ReadOffice(WithCardDefaults(office).ToJsonString());
         Assert.False(read.Spoiled);
         return read.Value;
     }
 
-    private static OfficeArchive ReadArchive(JsonElement cards)
+    internal static OfficeArchive ReadArchive(JsonElement cards)
     {
         var read = OfficeFile.ReadArchive(WithCardDefaults(new JsonObject { ["cards"] = JsonNode.Parse(cards.GetRawText()) }).ToJsonString());
         Assert.False(read.Spoiled);

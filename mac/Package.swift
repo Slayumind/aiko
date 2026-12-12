@@ -21,8 +21,9 @@ let package = Package(
     targets: [
         // The core: the same rules as Aiko.Core on Windows, with no AppKit and no SwiftUI. The office
         // skill rides in it as a folder, the copy of src/Aiko.Core/Office/OfficeSkill that Windows
-        // builds in; OfficePluginTests keeps the two the same.
-        .target(name: "AikoKit", resources: [.copy("Office/OfficeSkill")]),
+        // builds in; OfficePluginTests keeps the two the same. The working agreement rides the same
+        // way, a copy of src/Aiko.Core/WorkingAgreement.md; WorkingAgreementTests keeps it the same.
+        .target(name: "AikoKit", resources: [.copy("Office/OfficeSkill"), .copy("WorkingAgreement.md")]),
         .executableTarget(name: "aiko-bridge", dependencies: ["AikoKit"]),
         .executableTarget(name: "aiko-shim", dependencies: ["AikoKit"]),
         // whisper.cpp for voice input, the same release b5454 (1.9.5) Windows ships (D-427). A

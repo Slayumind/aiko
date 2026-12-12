@@ -73,7 +73,7 @@ public enum OfficeWords {
         }
 
         if let focus = card.focus {
-            text.line("Focus: \(list(focus.list))\(focus.must ? ", must (the owner's mark)" : "")")
+            text.line("Date: \(list(focus.list))\(focus.must ? ", must (the owner's mark)" : "")")
         }
 
         if card.repeats != .none {
@@ -205,13 +205,15 @@ public enum OfficeWords {
         case .emptyTitle:
             return "Refused: the text is empty."
         case .otherDeck:
-            return "Refused: the release belongs to another deck than the card."
+            return "Refused: the card is not in the release of this session."
+        case .heldCriterion:
+            return "Refused: \(count) open blocker\(count == 1 ? " holds" : "s hold") this criterion. Close the blocker first, or take it off the criterion with office_set_release (D-564)."
         case .shipped:
             return "Refused: this release is shipped or this goal reached. It takes no changes."
         case .blockLoop:
             return "Refused: a blocker that blocks other cards keeps its type."
         case .doneCard:
-            return "Refused: a done card does not go into focus."
+            return "Refused: a done card needs no date."
         case .takenBySession:
             return "Refused: another session works on \(what ?? "this card") now. Take another card."
         case .badCode:

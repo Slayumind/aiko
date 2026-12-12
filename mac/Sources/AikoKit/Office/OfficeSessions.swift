@@ -63,6 +63,25 @@ public enum OfficeSessions {
         return put(office, link.with { $0.card = number })
     }
 
+    /// The link follows the work (D-548): a change in the checklist of an open card of the session's
+    /// release makes it the card of now, so the start text after a compaction names the right card.
+    /// A done card, a card of another release, a card another session holds and a link to one card
+    /// without a release leave the links as they are. A comment does not move the link: the agent
+    /// writes one on the card it leaves.
+    public static func follow(_ office: OfficeData, _ session: String, _ number: Int) -> OfficeData {
+        guard let link = of(office, session), let release = link.release,
+              let card = office.findCard(number), card.status != .done, card.release == release
+        else {
+            return office
+        }
+
+        if let holder = holderOf(office, number), holder.session != session {
+            return office
+        }
+
+        return office.with { $0.sessions = office.sessions.map { $0.session == session ? link.with { $0.card = number } : $0 } }
+    }
+
     /// The cross at the terminal: the session goes on, the cards stay as they are.
     public static func unlink(_ office: OfficeData, _ session: String) -> OfficeData {
         office.with { $0.sessions.removeAll { $0.session == session } }
@@ -93,9 +112,9 @@ public enum OfficeSessions {
             .first
     }
 
-    /// What the terminal of a session says on the right of its top line (D-497, D-498): the release
-    /// or goal with how many of its cards are done, or the title of a card without a release. Nil
-    /// when the session is not linked, or what it was linked to is gone.
+    /// What the terminal of a session says on the right of its top line (D-497, D-498, D-530): the
+    /// release or goal with how many of its criteria are ticked, or the title of a card without a
+    /// release. Nil when the session is not linked, or what it was linked to is gone.
     public static func line(_ office: OfficeData, _ session: String) -> SessionLine? {
         guard let link = of(office, session) else {
             return nil
@@ -106,8 +125,8 @@ public enum OfficeSessions {
                 return nil
             }
 
-            let (done, all) = OfficeReleases.progress(office, number)
-            return SessionLine(release.deck, number, nil, release.name, done, all)
+            let done = release.criteria.filter(\.done).count
+            return SessionLine(release.deck, number, nil, release.name, done, release.criteria.count)
         }
 
         guard let card = link.card, let found = office.findCard(card) else {

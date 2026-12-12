@@ -57,6 +57,12 @@ public sealed record TerminalEvent(TerminalEventKind Kind, string Detail, long A
 
     private static readonly HashSet<string> QuestionNotifications = ["elicitation_dialog", "agent_needs_input"];
 
+    /// Tools that stop the turn until the person answers: a question with choices and a plan to
+    /// approve. Their start says the session waits (RESEARCH, D-539); in the plan mode Claude Code
+    /// also asks a PermissionRequest for ExitPlanMode, which stays a question, not a permission
+    /// (D-580).
+    private static readonly HashSet<string> QuestionTools = ["AskUserQuestion", "ExitPlanMode"];
+
     public bool IsWaiting => Kind is TerminalEventKind.AsksPermission or TerminalEventKind.AsksQuestion;
 
     /// The turn is over.
@@ -92,6 +98,7 @@ public sealed record TerminalEvent(TerminalEventKind Kind, string Detail, long A
             // Only the start of a tool: async hooks overtake each other, and the end of one tool
             // came seconds after the start of the next (a live check, D-366).
             "PreToolUse" => ToolEvent(tool, input),
+            "PermissionRequest" when QuestionTools.Contains(tool) => (TerminalEventKind.AsksQuestion, ""),
             "PermissionRequest" => (TerminalEventKind.AsksPermission, ToolEvent(tool, input).Detail),
             // A permission prompt is told by PermissionRequest six seconds earlier (spike 2026-10),
             // and with the detail; the notification would only wipe it.
@@ -136,6 +143,7 @@ public sealed record TerminalEvent(TerminalEventKind Kind, string Detail, long A
 
     private static (TerminalEventKind Kind, string Detail) ToolEvent(string tool, JsonObject? input) => tool switch
     {
+        _ when QuestionTools.Contains(tool) => (TerminalEventKind.AsksQuestion, ""),
         "Read" or "NotebookRead" => (TerminalEventKind.Reading, FileOf(input)),
         "Edit" or "MultiEdit" or "Write" or "NotebookEdit" => (TerminalEventKind.Editing, FileOf(input)),
         "Bash" or "PowerShell" => (TerminalEventKind.Running, FirstLine(Text(input, "command"))),
@@ -173,7 +181,7 @@ public sealed record TerminalEvent(TerminalEventKind Kind, string Detail, long A
     }
 
     /// One line, spaces squeezed, at most DetailLength characters with the ellipsis.
-    private static string Short(string text)
+    public static string Short(string text)
     {
         var line = new StringBuilder();
         foreach (var c in text)

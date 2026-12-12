@@ -51,8 +51,14 @@ sample answer for each level. She stays quiet where it matters: code, commits, f
 error explanations, security warnings, dangerous actions and bad news are written in a plain neutral
 voice. The switch works in new sessions; open sessions finish the way they started.
 
-With the personality come sixteen skills, with one switch for all of them. They live in one plugin
-called `aiko`, so you call a skill by its full name:
+Every environment also gets a working agreement, with the personality or without it. At the start of
+each session the agent reads how you work together: which language goes where, plain text, nothing
+pushed, released or sent to people without your yes, the plan in the Office, the stages of the work.
+A project's own CLAUDE.md can add to it or make it stricter.
+
+With the personality also come nineteen skills, with one switch for all of them. They live in one
+plugin called `aiko`, so you call a skill by its full name. The agent sees all of them and starts the
+one that fits the task; you can also type its command.
 
 **Project management**
 
@@ -62,6 +68,9 @@ called `aiko`, so you call a skill by its full name:
 | `/aiko:interface` | any web interface that looks designed for its product: the product's own look, an audit, every state at real widths, motion and reactions |
 | `/aiko:docs-hygiene` | a state file built from measured facts, a decision log, duplicates and contradictions found |
 | `/aiko:release-gate` | a check before a release: GO or NO-GO, irreversible changes, rollout and rollback |
+| `/aiko:work-cycle` | work from a goal to a release: the stages, which decisions come to you, debugging, polish and the weekly review |
+| `/aiko:git-flow` | commits, branches, versions and tags by one set of rules, a version bump only at release |
+| `/aiko:research` | facts for a decision that can be checked: quotes, checked links, a second look |
 | `/aiko:calendar` | a day planned around Google Calendar, free time found, events added after your yes |
 | `/aiko:drive` | documents from Google Drive read into the work, project files put onto Drive |
 | `/aiko:envoy` | an errand to a colleague in a work chat: Aiko talks to them herself and brings back what is outside the task |
@@ -98,6 +107,38 @@ The skills also work without Aiko:
 /plugin marketplace add Slayumind/aiko
 /plugin install aiko@slayumind-aiko
 ```
+
+## The Office
+
+The Office is one plan for you and your agents. The window has two branches in its left column:
+Agents, your conversations by environment, and Office, Ctrl+1 and Ctrl+2. The Office is in the window
+on Windows now; the Mac gets it in a later version.
+
+- **Decks.** A deck is a product with releases or an area with goals, such as family paperwork. The
+  decks of both environments are in one column.
+- **Cards and releases.** A card moves along one row: Today, Tomorrow, This week, Later, Done. A
+  release has a goal and acceptance criteria and moves along the months: this month, next month,
+  later. A card can't be done while its checklist has open items, and a release can't ship while a
+  criterion has no tick.
+- **The Plan and the Dashboard.** The Plan shows the cards of the week by day, or the releases by
+  month. The Dashboard shows what was done this week or in 90 days, what is planned, and where the limit went in 7 or 30
+  days, from the logs of Claude Code that are already on your computer.
+- **Agents in the Office.** In every environment the agent gets the Office tools. It adds and edits
+  cards and ticks what it checked. A change to a release, the archive and deleting need your word,
+  and only you ship a release.
+
+On the first run Aiko asks whether to keep your plan in the Office. "Not now" writes nothing, and
+you can turn the Office on later on the page of an environment. The Office of each environment is a
+file in `~/Aiko/office-<environment>`. Aiko copies it once a day and keeps 30 days of copies.
+
+## A question before a command that can't be undone
+
+On Windows there is no sandbox around Claude Code, so Aiko stops a few commands and asks you first, in
+any permission mode: `git push`, `git reset --hard`, `git clean -f`, deleting a folder with
+everything in it, and deleting anything outside the project. The Mac gets this in a later version. In the Aiko window a yellow strip over
+the input says what runs, where, and what can't be undone. Y allows it once, Ctrl+Y allows this kind
+of command until the session ends, N refuses and tells the agent why. Without an answer in 30
+minutes the command does not run. In a session outside the Aiko window Claude Code asks you itself.
 
 ## How Aiko gets the numbers
 
@@ -172,8 +213,13 @@ If Aiko remembers something about you, it asks whether to keep the memory. Keepi
 the file `memory.json` stays in Aiko's settings folder, and Aiko finds it there if you install it
 again. Untick the choice and the memory goes with the rest.
 
+The Office stays too, unless you say otherwise. Its decks, cards, archive and copies live in
+`~/Aiko/office-<environment>`, outside Aiko's own folders, and Aiko finds them there if you install
+it again. Untick **Keep the Office** and those folders go as well. A folder you chose for the Office
+yourself is never deleted.
+
 On Windows you can also uninstall Aiko from **Installed apps**. That does the same, but it cannot
-ask you anything, so it keeps the memory.
+ask you anything, so it keeps the memory and the Office.
 
 ## Build it yourself
 

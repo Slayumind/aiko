@@ -30,8 +30,9 @@ public static class PersonaPlugin
     public const string MemoryPermission = "mcp__plugin_" + Name + "_" + MemoryServer;
 
     /// Relative path with forward slashes → file content. The plugin is all of Aiko in a session
-    /// except her skills: the style she talks in, the hooks behind her face, the memory hooks and
-    /// the server with the remember and forget tools (D-285).
+    /// except her skills: the style she talks in, the hooks behind her face, the memory hooks and the
+    /// server with the remember and forget tools (D-285). The working agreement and the guard are in
+    /// the rules plugin, which every environment gets (D-606).
     public static IReadOnlyDictionary<string, string> Files(Temperament temperament, string bridgeExePath) =>
         new SortedDictionary<string, string>(StringComparer.Ordinal)
         {

@@ -1,8 +1,9 @@
 import AikoKit
 import SwiftUI
 
-/// The bar at the top of every Office screen and of the card, as in the mockups: what the screen is
-/// on the left, its actions as icons on the right (D-473), a hairline under it. The twin of
+/// The row at the top of an Office screen and of the card: what the screen holds on the left, its
+/// actions as icons on the right (D-473), a hairline under it. The name of a section is its tab in
+/// the title bar (D-535), so a row has only what the section needs; Today has none. The twin of
 /// OfficeHeader.cs: 44 high with its line, 20 inside on the left and 6 on the right. The left part
 /// takes the room the actions leave.
 struct OfficeBar<Left: View, Actions: View>: View {
@@ -28,27 +29,7 @@ struct OfficeBar<Left: View, Actions: View>: View {
     }
 }
 
-/// The name of a screen with a number after it in quiet text: "Decks 6".
-struct OfficeTitle: View {
-    let text: String
-    var count: Int?
-
-    var body: some View {
-        HStack(spacing: 8) {
-            Text(text)
-                .font(Theme.mono(Theme.textBody, weight: .medium))
-                .foregroundStyle(Theme.ink)
-            if let count {
-                Text("\(count)")
-                    .font(Theme.mono(Theme.textBody))
-                    .foregroundStyle(Theme.quietText)
-            }
-        }
-        .lineLimit(1)
-    }
-}
-
-/// "Decks / [icon] name" of a screen under the deck list. "Decks" goes back to the list.
+/// "Decks / [icon] name" of a deck. "Decks" goes back to the list.
 struct OfficeCrumb<Icon: View>: View {
     let scene: OfficeScene?
     @ViewBuilder let icon: () -> Icon
@@ -88,9 +69,11 @@ enum ActionSize {
     }
 }
 
-/// An action of a bar or a row: an icon of 16 in its square, in its tone. Under the mouse the
-/// square gets its ground and the icon the hover tone: Ink, or Positive for done and Destructive
-/// for delete (D-479). The tip says what it does.
+/// An action of a bar or a row: an icon in its square, in its tone. The size chooses the icon
+/// (D-536): 16 in a bar, 12 in a row, so a button inside a line of text is never bigger. Under the
+/// mouse the icon takes the hover tone, with no ground (D-540): Ink, or Positive for done and
+/// Destructive for delete (D-479). The tip says what it does. Its light is its own, so a lit row
+/// does not light it.
 struct OfficeAction: View {
     let icon: String
     let tip: String
@@ -103,19 +86,15 @@ struct OfficeAction: View {
 
     var body: some View {
         Button(action: action) {
-            Glyph(icon, .medium, hovering ? hoverTone : tone)
+            Glyph(icon, size == .bar ? .medium : .small, hovering ? hoverTone : tone)
                 .frame(width: size.side, height: size.side)
-                .background(ground.opacity(hovering ? 1 : 0))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .lit(false)
         .onHover { inside in
             withAnimation(Motion.curve(Motion.standard, Motion.hover)) { hovering = inside }
         }
         .tip(tip)
-    }
-
-    private var ground: Color {
-        size == .row ? Theme.hoverLayer : Theme.raised
     }
 }

@@ -13,40 +13,39 @@ public class OfficeTests
     {
         var office = Sample();
         office = OfficeCards.Comment(office, 1, "Готово, «ёлочки» и \"кавычки\"", "agent", Now).Office;
-        office = OfficeDay.SetFocus(office, 1, FocusList.Today, OfficeActor.Owner).Office;
+        office = OfficeCards.Move(office, 1, Horizon.Today, Now).Office;
 
         var json = OfficeFile.Write(office);
         var read = OfficeFile.ReadOffice(json);
 
         Assert.False(read.Spoiled);
         Assert.Contains("«ёлочки»", json);
-        Assert.Contains("\"status\": \"Todo\"", json);
+        Assert.Contains("\"when\": \"Today\"", json);
         Assert.Equal(json, OfficeFile.Write(read.Value));
     }
 
-    /// The whole release in focus for today: its open cards, To do before Backlog, each in its
-    /// place in the deck. A done card stays out, and a card already in Today keeps its place.
+    /// The whole release into Today: its open cards, the nearer horizon first, each in its order. A
+    /// done card stays out, and a card already in Today keeps its place.
     [Fact]
-    public void A_release_goes_into_focus_with_its_open_cards()
+    public void A_release_goes_into_today_with_its_open_cards()
     {
         var office = OfficeData.Empty with
         {
             Decks = [new OfficeDeck { Code = "AIKO", Name = "Aiko" }],
             Releases = [new OfficeRelease { Number = 1, Deck = "AIKO", Name = "Cards & Decks" }],
         };
-        foreach (var (title, status) in new[] { ("Backlog one", CardStatus.Backlog), ("To do one", CardStatus.Todo), ("Done one", CardStatus.Done), ("In today", CardStatus.Todo) })
+        foreach (var (title, when) in new[] { ("Later one", Horizon.Later), ("Week one", Horizon.Week), ("Done one", Horizon.Done), ("In today", Horizon.Today) })
         {
-            office = OfficeCards.Add(office, "AIKO", title, Now, OfficeActor.Owner, status: status, release: 1).Office;
+            office = OfficeCards.Add(office, "AIKO", title, Now, OfficeActor.Owner, when: when, release: 1).Office;
         }
 
-        office = OfficeCards.Add(office, "AIKO", "Other release", Now, OfficeActor.Owner, status: CardStatus.Todo).Office;
-        office = OfficeDay.SetFocus(office, 4, FocusList.Today, OfficeActor.Owner).Office;
+        office = OfficeCards.Add(office, "AIKO", "Other release", Now, OfficeActor.Owner).Office;
 
-        var result = OfficeDay.FocusRelease(office, 1, FocusList.Today, OfficeActor.Owner);
+        var result = OfficeDay.MoveRelease(office, 1, Horizon.Today, Now);
 
         Assert.Equal(2, result.Count);
-        Assert.Equal(["In today", "To do one", "Backlog one"], OfficeDay.List(result.Office, FocusList.Today).Select(c => c.Title));
-        Assert.Equal(OfficeRefusal.NotFound, OfficeDay.FocusRelease(office, 9, FocusList.Today, OfficeActor.Owner).Refusal);
+        Assert.Equal(["In today", "Week one", "Later one"], OfficeDay.Open(result.Office, Horizon.Today).Select(c => c.Title));
+        Assert.Equal(OfficeRefusal.NotFound, OfficeDay.MoveRelease(office, 9, Horizon.Today, Now).Refusal);
     }
     /// A key the file does not have reads as the default of the model, not as the empty value of its
     /// type: a file written before the daily norm had its norm read as 0, a card without a
@@ -141,19 +140,19 @@ public class OfficeTests
     {
         var office = OfficeCards.Add(Sample(), "AIKO", "Third", Now, OfficeActor.Owner).Office;
 
-        var moved = OfficeCards.Place(office, 3, CardStatus.Backlog, Now, OfficeActor.Owner, before: 2).Office;
+        var moved = OfficeCards.Move(office, 3, Horizon.Later, Now, before: 2).Office;
 
-        Assert.Equal([1, 3, 2], OfficeCards.Column(moved, "AIKO", CardStatus.Backlog).Select(c => c.Number));
+        Assert.Equal([1, 3, 2], OfficeBoard.Cards(moved, "AIKO", Horizon.Later).Select(c => c.Number));
     }
 
     [Fact]
-    public void A_card_taken_into_focus_moves_to_To_do()
+    public void A_card_moves_along_the_row_and_a_done_one_opens_again()
     {
-        var office = OfficeDay.SetFocus(Sample(), 2, FocusList.Week, OfficeActor.Owner).Office;
+        var office = OfficeCards.Move(Sample(), 2, Horizon.Week, Now).Office;
+        Assert.Equal(Horizon.Week, office.FindCard(2)!.When);
 
-        Assert.Equal(CardStatus.Todo, office.FindCard(2)!.Status);
-        Assert.Equal(FocusList.Week, office.FindCard(2)!.Focus!.List);
-        Assert.Equal(OfficeRefusal.DoneCard, OfficeDay.SetFocus(Done(office, 2), 2, FocusList.Today, OfficeActor.Owner).Refusal);
+        var reopened = OfficeCards.Move(Done(office, 2), 2, Horizon.Today, Now).Office.FindCard(2)!;
+        Assert.Equal((Horizon.Today, null), (reopened.When, reopened.DoneAt));
     }
 
     [Fact]
@@ -161,52 +160,41 @@ public class OfficeTests
     {
         var office = Sample() with { Day = Monday };
         office = OfficeCards.Add(office, "AIKO", "Third", Now, OfficeActor.Owner).Office;
-        office = OfficeDay.SetFocus(office, 1, FocusList.Today, OfficeActor.Owner).Office;
-        office = OfficeDay.SetFocus(office, 2, FocusList.Today, OfficeActor.Owner).Office;
-        office = OfficeDay.SetFocus(office, 3, FocusList.Tomorrow, OfficeActor.Owner).Office;
+        office = OfficeCards.Move(office, 1, Horizon.Today, Now).Office;
+        office = OfficeCards.Move(office, 2, Horizon.Today, Now).Office;
+        office = OfficeCards.Move(office, 3, Horizon.Tomorrow, Now).Office;
         office = Done(office, 2);
+        Assert.Equal([1, 2], OfficeDay.List(office, Horizon.Today).Select(c => c.Number));
 
         var tuesday = OfficeDay.Roll(office, Monday.AddDays(1));
 
-        Assert.Equal([1, 3], OfficeDay.List(tuesday, FocusList.Today).Select(c => c.Number));
-        Assert.Null(tuesday.FindCard(2)!.Focus);
+        Assert.Equal([1, 3], OfficeDay.List(tuesday, Horizon.Today).Select(c => c.Number));
+        Assert.Equal(Horizon.Done, tuesday.FindCard(2)!.When);
         Assert.Equal(Monday.AddDays(1), tuesday.Day);
     }
 
     [Fact]
-    public void Closing_the_day_sends_what_is_not_done_to_tomorrow()
+    public void What_is_not_done_of_the_week_goes_first_in_Later_on_Monday()
     {
-        var office = OfficeDay.SetFocus(Sample() with { Day = Monday }, 1, FocusList.Today, OfficeActor.Owner).Office;
+        var office = OfficeCards.Move(Sample() with { Day = Monday }, 1, Horizon.Week, Now).Office;
 
-        var closed = OfficeDay.CloseDay(office);
-
-        Assert.Equal(FocusList.Tomorrow, closed.FindCard(1)!.Focus!.List);
-        Assert.Equal(FocusList.Today, OfficeDay.Roll(closed, Monday.AddDays(1)).FindCard(1)!.Focus!.List);
-    }
-
-    [Fact]
-    public void Later_this_week_is_cleared_on_a_new_week()
-    {
-        var office = OfficeDay.SetFocus(Sample() with { Day = Monday }, 1, FocusList.Week, OfficeActor.Owner).Office;
-
-        Assert.NotNull(OfficeDay.Roll(office, Monday.AddDays(6)).FindCard(1)!.Focus);
-        Assert.Null(OfficeDay.Roll(office, Monday.AddDays(7)).FindCard(1)!.Focus);
-        Assert.Equal(CardStatus.Todo, OfficeDay.Roll(office, Monday.AddDays(7)).FindCard(1)!.Status);
+        Assert.Equal(Horizon.Week, OfficeDay.Roll(office, Monday.AddDays(6)).FindCard(1)!.When);
+        var monday = OfficeDay.Roll(office, Monday.AddDays(7));
+        Assert.Equal([1, 2], OfficeDay.Open(monday, Horizon.Later).Select(c => c.Number));
     }
 
     [Fact]
     public void A_daily_card_comes_back_into_today_after_it_is_done()
     {
         var office = OfficeDay.SetRepeat(Sample() with { Day = Monday }, 2, CardRepeat.Daily, Monday).Office;
-        Assert.Equal(FocusList.Today, office.FindCard(2)!.Focus!.List);
+        Assert.Equal(Horizon.Today, office.FindCard(2)!.When);
 
         office = Done(office, 2);
-        Assert.Equal(FocusList.Today, office.FindCard(2)!.Focus!.List);
+        Assert.Contains(OfficeDay.List(office, Horizon.Today), c => c.Number == 2);
 
         var tuesday = OfficeDay.Roll(office, Monday.AddDays(1));
         var card = tuesday.FindCard(2)!;
-        Assert.Equal(CardStatus.Todo, card.Status);
-        Assert.Equal(FocusList.Today, card.Focus!.List);
+        Assert.Equal(Horizon.Today, card.When);
         Assert.Null(card.DoneAt);
     }
 
@@ -218,32 +206,21 @@ public class OfficeTests
         var tuesday = OfficeDay.Roll(office, Monday.AddDays(1));
 
         Assert.Single(tuesday.Cards, c => c.Title == "Second");
-        Assert.Equal(FocusList.Today, tuesday.FindCard(2)!.Focus!.List);
+        Assert.Equal(Horizon.Today, tuesday.FindCard(2)!.When);
     }
 
     [Fact]
-    public void A_weekly_card_comes_first_in_later_this_week_on_Monday()
+    public void A_weekly_card_comes_first_in_the_week_on_Monday()
     {
-        var office = OfficeDay.SetFocus(Sample() with { Day = Monday }, 1, FocusList.Week, OfficeActor.Owner).Office;
+        var office = OfficeCards.Move(Sample() with { Day = Monday }, 1, Horizon.Week, Now).Office;
         office = OfficeDay.SetRepeat(office, 2, CardRepeat.Weekly, Monday).Office;
         office = OfficeDay.Skip(office, 2, Monday).Office;
-        Assert.Equal(CardStatus.Backlog, office.FindCard(2)!.Status);
+        Assert.Equal(Horizon.Later, office.FindCard(2)!.When);
         Assert.Equal(Monday.AddDays(7), office.FindCard(2)!.RepeatsOn);
 
         var next = OfficeDay.Roll(office, Monday.AddDays(7));
 
-        Assert.Equal(2, OfficeDay.List(next, FocusList.Week)[0].Number);
-    }
-
-    [Fact]
-    public void Only_the_owner_marks_a_card_as_must()
-    {
-        var office = OfficeDay.SetFocus(Sample(), 1, FocusList.Week, OfficeActor.Owner).Office;
-
-        Assert.Equal(OfficeRefusal.OwnerOnly, OfficeDay.SetMust(office, 1, true, OfficeActor.AgentOnRequest).Refusal);
-        var must = OfficeDay.SetMust(office, 1, true, OfficeActor.Owner).Office.FindCard(1)!.Focus!;
-        Assert.True(must.Must);
-        Assert.Equal(FocusList.Today, must.List);
+        Assert.Equal(2, OfficeDay.List(next, Horizon.Week)[0].Number);
     }
 
     [Fact]
@@ -272,7 +249,7 @@ public class OfficeTests
         Assert.Equal(Now, Assert.Single(archived.Archive.Cards).ArchivedAt);
 
         var back = OfficeArchiving.Restore(archived, 1).Book;
-        Assert.Equal(CardStatus.Todo, back.Office.FindCard(1)!.Status);
+        Assert.Equal(book.Office.FindCard(1)!.When, back.Office.FindCard(1)!.When);
         Assert.Null(back.Office.FindCard(1)!.ArchivedAt);
         Assert.Empty(back.Archive.Cards);
 
@@ -319,8 +296,8 @@ public class OfficeTests
         Assert.Null(OfficeSessions.Of(OfficeSessions.KeepOnly(office, new HashSet<string> { "s2" }), "s1"));
     }
 
-    /// The terminal says the release with its cards done, or the title of a card without a release,
-    /// and nothing for a session without a link (D-497, D-498).
+    /// The terminal says the release with its criteria ticked, or the title of a card without a
+    /// release, and nothing for a session without a link (D-497, D-498, D-530).
     [Fact]
     public void The_terminal_line_names_the_release_or_the_lone_card()
     {
@@ -328,9 +305,33 @@ public class OfficeTests
         office = OfficeSessions.LinkToCard(office, "s2", 2, Now).Office;
 
         Assert.Equal(new SessionLine("AIKO", 1, null, "Aiko: Cards & Decks", 0, 1), OfficeSessions.Line(office, "s1"));
+        office = OfficeReleases.AddCriterion(office, 1, "Releases work", OfficeActor.Owner).Office;
+        office = OfficeReleases.Tick(office, 1, 1, true, OfficeActor.Owner).Office;
+        Assert.Equal(new SessionLine("AIKO", 1, null, "Aiko: Cards & Decks", 1, 2), OfficeSessions.Line(office, "s1"));
+        office = OfficeReleases.RemoveCriterion(office, 1, 1, OfficeActor.Owner).Office;
+        office = OfficeReleases.RemoveCriterion(office, 1, 2, OfficeActor.Owner).Office;
+        Assert.Equal(new SessionLine("AIKO", 1, null, "Aiko: Cards & Decks", 0, 0), OfficeSessions.Line(office, "s1"));
         Assert.Equal(new SessionLine("AIKO", null, 2, "Second", 0, 0), OfficeSessions.Line(office, "s2"));
         Assert.Null(OfficeSessions.Line(office, "s3"));
         Assert.Null(OfficeSessions.Line(OfficeReleases.Delete(office, 1, OfficeActor.Owner).Office, "s1"));
+    }
+
+    /// A removed criterion lets its cards go: a new criterion with the same id starts clean. An id
+    /// the release does not have is refused, as for an edit.
+    [Fact]
+    public void A_removed_criterion_lets_its_cards_go()
+    {
+        var office = Sample();
+        var count = office.FindRelease(1)!.Criteria.Count;
+        office = office with { Cards = [.. office.Cards.Select(c => c.Number == 1 ? c with { Criterion = count } : c)] };
+
+        office = OfficeReleases.RemoveCriterion(office, 1, count, OfficeActor.Owner).Office;
+        Assert.Null(office.FindCard(1)!.Criterion);
+        office = OfficeReleases.AddCriterion(office, 1, "New", OfficeActor.Owner).Office;
+        Assert.Equal(count, office.FindRelease(1)!.Criteria[^1].Id);
+        Assert.Null(office.FindCard(1)!.Criterion);
+
+        Assert.Equal(OfficeRefusal.NotFound, OfficeReleases.RemoveCriterion(office, 1, 99, OfficeActor.Owner).Refusal);
     }
 
     [Fact]
@@ -340,7 +341,8 @@ public class OfficeTests
         [
             new AikoEnvironment("Aiko", [@"C:\Users\me\.claude"]) { ProjectFolders = [@"D:\code"] },
             new AikoEnvironment("Work", [@"C:\Users\me\.claude-work"]) { OfficeFolder = @"E:\office" },
-        ]);
+        ])
+        { OfficeWanted = true };
 
         var (ensured, changed) = OfficeFolders.Ensure(settings, PlatformConventions.Windows, @"C:\Users\me");
 
@@ -383,13 +385,13 @@ public class OfficeTests
     [Fact]
     public void The_day_load_counts_this_environment_and_both_against_their_norms()
     {
-        var here = Sample() with { DailyNorm = 1 };
-        here = OfficeDay.SetFocus(here, 1, FocusList.Today, OfficeActor.Owner).Office;
-        here = OfficeDay.SetFocus(here, 2, FocusList.Today, OfficeActor.Owner).Office;
+        var here = Sample() with { DailyNorm = 1, Day = Monday };
+        here = OfficeCards.Move(here, 1, Horizon.Today, Now).Office;
+        here = OfficeCards.Move(here, 2, Horizon.Today, Now).Office;
         here = Done(here, 2);
         var other = Sample() with { DailyNorm = 5 };
-        other = OfficeDay.SetFocus(other, 1, FocusList.Today, OfficeActor.Owner).Office;
-        other = OfficeDay.SetFocus(other, 2, FocusList.Tomorrow, OfficeActor.Owner).Office;
+        other = OfficeCards.Move(other, 1, Horizon.Today, Now).Office;
+        other = OfficeCards.Move(other, 2, Horizon.Tomorrow, Now).Office;
 
         var alone = OfficeDay.Load(here, []);
         var both = OfficeDay.Load(here, [other]);

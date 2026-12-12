@@ -112,6 +112,10 @@ sealed class AikoShell : IDisposable
         {
             StartupChores.RepairOurStatusLines();
             StartupChores.PrepareOffices();
+
+            // The spend journal reads what Claude Code wrote since the last start, off the window's
+            // thread (D-556); the Spend view reads again when it opens.
+            _ = SpendScan.RunAsync(SettingsStore.LoadEnvironments());
             OpenThePageShownOnce();
             StartupChores.RefreshPluginsAndCommands();
             Startup.Refresh();
@@ -159,6 +163,14 @@ sealed class AikoShell : IDisposable
             OpenedTerminal()?.OpenChecklist(ChecklistItem.Privacy);
         }
 
+        // Once, for someone whose Office came on without being asked and holds nothing yet (D-601).
+        // The question stays open until it is answered, so the flag keeps it to one opening.
+        else if (Aiko.Core.Office.OfficeConsent.OpensOnStart(SettingsStore.LoadEnvironments()) && !app.OfficeAskShown)
+        {
+            OpenedTerminal()?.OpenChecklist(ChecklistItem.Office);
+            SettingsStore.Change(settings => settings with { OfficeAskShown = true });
+        }
+
         // Once, for someone who turned Aiko on before she had a memory. The page says what the
         // memory reads and writes, and it is where she can be turned off.
         else if (WizardChecklist.OpensMemoryOnStart(app, SettingsStore.LoadEnvironments()))
@@ -186,10 +198,8 @@ sealed class AikoShell : IDisposable
     /// The terminal window is open.
     public bool TerminalShownForCheck => _terminal is not null;
 
-    /// The palette of sessions is open, and how many times it opened since the window was made.
-    public (bool Open, int Opened) PaletteForCheck => _terminal?.PaletteForCheck ?? (false, 0);
-
-    public void ClosePaletteForCheck() => _terminal?.ClosePaletteForCheck();
+    /// The screen of the Office open in the window, or null (D-549, D-555).
+    public OfficePage? OfficePageForCheck => _terminal?.OfficePageForCheck;
 
     /// Every picture the taskbar button of the window gives Windows from now on, with the two icons
     /// made of it; null stops.
@@ -349,13 +359,13 @@ sealed class AikoShell : IDisposable
         _tray.ShowBadge(counts.Badge);
     }
 
-    /// The sound of a session that starts to wait. A check changes nothing for the person, so it
-    /// plays none.
-    private void PlayWaiting()
+    /// The sound of the sign a session came to (D-584). A check changes nothing for the person, so
+    /// it plays none.
+    private void PlayNotice(Aiko.Core.Series.StateSign sign)
     {
         if (!_changingNothing)
         {
-            NoticeSound.Play();
+            NoticeSound.Play(sign);
         }
     }
 
@@ -460,7 +470,7 @@ sealed class AikoShell : IDisposable
         // window on no sessions, so no program starts and terminal.json stays as it is.
         _numbers.ReadAccounts();
         var sessions = _changingNothing ? TerminalSessions.Empty : SettingsStore.LoadTerminal();
-        var terminal = new TerminalHost(environments, sessions, _numbers.SnapshotFor, () => _numbers.CardFor(_numbers.Cards(), DateTimeOffset.Now), _numbers.IconRows, keepsNothing: _changingNothing);
+        var terminal = new TerminalHost(environments, sessions, _numbers.SnapshotFor, _numbers.IconRows, keepsNothing: _changingNothing);
         terminal.Closed += () =>
         {
             _terminal = null;
@@ -472,7 +482,7 @@ sealed class AikoShell : IDisposable
             }
         };
         terminal.OnTaskbarChanged += FollowTerminal;
-        terminal.WaitingStarted += PlayWaiting;
+        terminal.NoticeAsked += PlayNotice;
         terminal.SessionsChanged += ShowSessions;
         // Changes apply at once (D-179): the tray or the island, direct mode and our access follow
         // each one while the settings are still open.

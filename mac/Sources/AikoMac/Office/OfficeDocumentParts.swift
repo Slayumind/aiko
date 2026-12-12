@@ -52,7 +52,7 @@ struct DocumentBar<Actions: View>: View {
                     OfficeLook.deckIcon(deck, .small)
                     Text(words)
                         .font(Theme.mono(Theme.textSmall))
-                        .foregroundStyle(Theme.quietText)
+                        .foregroundStyle(Lit(Theme.quietText))
                         .lineLimit(1)
                         .truncationMode(.tail)
                 }
@@ -195,7 +195,7 @@ struct CommentField: View {
                 .padding(.leading, 2)
             // The square of a row action, taken out of the height of the line, as on Windows.
             OfficeAction(icon: "add-comment", tip: Strings.officeCommentSend, size: .row, action: sendText)
-                .padding(.vertical, -4)
+                .padding(.vertical, -1)
         }
         .padding(EdgeInsets(top: 6, leading: 10, bottom: 6, trailing: 4))
         .hairlineFrame()

@@ -2,7 +2,7 @@ import AikoKit
 import SwiftUI
 
 /// What the panel "New deck" holds while it is open (D-500, D-508): a name, the kind Product or Area
-/// (D-471), one of the 52 deck icons and one of the 13 deck colours. The code of a new deck is made
+/// (D-471), one of the 52 deck icons and one of the 14 deck colours. The code of a new deck is made
 /// from the name by the core; a refusal is said in words under the name.
 ///
 /// The same panel edits a deck that is there (D-513). Its code stays: the numbers of its cards are
@@ -233,8 +233,8 @@ struct OfficeDeckPanelView: View {
     }
 }
 
-/// One icon of the panel: the chosen one on Raised in Ink, the others Muted with the light layer
-/// and Ink under the mouse.
+/// One icon of the panel: the chosen one on Raised in Ink, the others Muted and Ink under the
+/// mouse (D-540).
 private struct IconChoice: View {
     let key: String
     let chosen: Bool
@@ -245,7 +245,7 @@ private struct IconChoice: View {
     var body: some View {
         Glyph(key, .medium, chosen || hovering ? Theme.ink : Theme.muted)
             .frame(width: 32, height: 28)
-            .background(chosen ? Theme.raised : Theme.hoverLayer.opacity(hovering ? 1 : 0))
+            .background(chosen ? Theme.raised : .clear)
             .contentShape(Rectangle())
             .onHover { inside in
                 withAnimation(Motion.curve(Motion.standard, Motion.hover)) { hovering = inside }

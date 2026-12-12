@@ -83,6 +83,43 @@ public enum OfficeServer {
         }
     }
 
+    /// The environment a tool call works in (OfficeRoute.target, D-563). Any other message stays
+    /// in the environment of the session.
+    public static func targetOf(_ line: String, _ environments: [OfficeRouteEnvironment], here: String) -> String {
+        guard let request = McpWire.parse(line), request.method == "tools/call" else {
+            return here
+        }
+
+        return OfficeRoute.target(
+            McpWire.text(request.params, "name"), McpWire.arguments(request.params), environments, here: here)
+    }
+
+    /// A tool call that answers from every environment (OfficeRoute.spans).
+    public static func spans(_ line: String) -> Bool {
+        guard let request = McpWire.parse(line), request.id != nil, request.method == "tools/call" else {
+            return false
+        }
+
+        return OfficeRoute.spans(McpWire.text(request.params, "name"), McpWire.arguments(request.params))
+    }
+
+    /// The answer of a call that spans: the same tool on the Office of each environment, the
+    /// answers joined under their names. These tools only read, so nothing is written.
+    public static func answerAcross(_ line: String, _ inputs: [OfficeServerInput]) -> String? {
+        guard let request = McpWire.parse(line), let id = request.id else {
+            return nil
+        }
+
+        let tool = McpWire.text(request.params, "name")
+        let arguments = McpWire.arguments(request.params)
+        let answers = inputs.map { input in
+            let outcome = OfficeTools.call(tool, arguments, input)
+            return (environment: input.environment, text: outcome.text, isError: outcome.isError)
+        }
+        let joined = OfficeRoute.join(answers)
+        return McpWire.toolResult(id, joined.text, isError: joined.isError)
+    }
+
     /// Only a tool call reads the Office. The bridge answers the rest without touching the disk,
     /// so a session starts even when the Office folder is not there yet.
     public static func readsOffice(_ line: String) -> Bool {

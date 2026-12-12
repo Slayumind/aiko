@@ -14,17 +14,19 @@ struct RingArtTests {
         #expect(RingArt.colour(for: tone) == expected)
     }
 
-    /// Limits have their own scale, white to violet (D-440), as RingDrawing.ColourFor on Windows.
-    /// The menu bar may be light, where white is lost, so the icon draws the first step grey.
+    /// A limit takes the colour of its step, as the chip and RingDrawing.ColourFor on Windows
+    /// (D-613). The menu bar may be light, where white is lost, so the icon draws the first step grey.
     @Test(arguments: [
-        (LimitTone.normal, true, Rgba(0xFA, 0xFA, 0xFA)),
-        (LimitTone.normal, false, Rgba(0xA1, 0xA1, 0xA1)),
-        (LimitTone.caution, true, Rgba(0xC9, 0xB6, 0xFF)),
-        (LimitTone.critical, false, Rgba(0x9D, 0x7B, 0xFF)),
-        (LimitTone.unknown, true, Rgba(0xA1, 0xA1, 0xA1)),
+        (LimitTone.normal, 40, true, Rgba(0xFA, 0xFA, 0xFA)),
+        (LimitTone.normal, 40, false, Rgba(0xA1, 0xA1, 0xA1)),
+        (LimitTone.caution, 72, true, Rgba(0xFA, 0xFA, 0xFA)),
+        (LimitTone.caution, 77, true, Rgba(0xFD, 0xE0, 0x47)),
+        (LimitTone.critical, 93, false, Rgba(0xFE, 0x9A, 0x00)),
+        (LimitTone.critical, 100, true, Rgba(0xFF, 0x64, 0x67)),
+        (LimitTone.unknown, 95, true, Rgba(0xA1, 0xA1, 0xA1)),
     ])
-    func aLimitGoesFromWhiteToViolet(tone: LimitTone, onDark: Bool, expected: Rgba) {
-        #expect(RingArt.limitColour(for: tone, onDark: onDark) == expected)
+    func aLimitTakesTheColourOfItsStep(tone: LimitTone, percent: Int, onDark: Bool, expected: Rgba) {
+        #expect(RingArt.limitColour(for: tone, percent: percent, onDark: onDark) == expected)
     }
 
     @Test

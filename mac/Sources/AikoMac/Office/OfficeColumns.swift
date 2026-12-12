@@ -321,7 +321,7 @@ struct DragRow<Face: View>: View {
     var body: some View {
         let row = face()
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.raised.opacity(hovering ? 1 : 0))
+            .lit(hovering)
             .contentShape(Rectangle())
             .onHoverFading { hovering = $0 && !drag.dragging }
             .onTapGesture { drag.click(open) }

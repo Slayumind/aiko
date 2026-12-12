@@ -268,7 +268,7 @@ struct EnvironmentPageView: View {
         .padding(.trailing, 4)
         .padding(.vertical, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.hoverLayer)
+        .background(Theme.softFill)
     }
 
     /// The Office folder of the environment, or the copy a self test shows instead.

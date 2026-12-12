@@ -10,8 +10,7 @@ public class SourceShapeTests
     public void No_lambda_has_another_subscription_for_its_body_and_no_semicolon_stands_alone()
     {
         var found = new List<string>();
-        foreach (var file in Directory.EnumerateFiles(Path.Combine(SpecCases.Repository(), "src"), "*.cs", SearchOption.AllDirectories)
-                     .Where(path => !path.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj")))
+        foreach (var file in SourceGuard.Files(Path.Combine(SpecCases.Repository(), "src")))
         {
             var lines = File.ReadAllLines(file);
             for (var i = 0; i < lines.Length; i++)
