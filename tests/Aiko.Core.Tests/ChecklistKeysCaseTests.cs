@@ -31,6 +31,17 @@ public class ChecklistKeysCaseTests
     }
 
     [Fact]
+    public void The_line_of_a_field_has_only_the_keys_that_act_there()
+    {
+        foreach (var row in SpecCases.Json("checklist-keys").GetProperty("field").EnumerateArray())
+        {
+            string[] Keys(string name) => [.. row.GetProperty(name).EnumerateArray().Select(key => key.GetString()!)];
+            var line = Keys("line").Select(key => new KeyPair(key, "")).ToList();
+            Assert.Equal(Keys("shown"), ChecklistKeys.InField(line, row.GetProperty("empty").GetBoolean()).Select(pair => pair.Key));
+        }
+    }
+
+    [Fact]
     public void The_last_page_has_one_action()
     {
         foreach (var row in SpecCases.Json("checklist-keys").GetProperty("start").EnumerateArray())

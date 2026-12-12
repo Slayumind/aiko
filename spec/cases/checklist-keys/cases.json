@@ -1,5 +1,5 @@
 {
-  "comment": "The checklist of the first run in the language of the series (AIKO-664). signs: the state of an item and its sign in the list of steps, null for none. line: the answers of a step and the keys line it gets (D-616), as [key, tone]: the main answer first, «Enter next» when a step has none. start: the one action of the last page. notes: the quiet words under the name of a step, in English. verbs: the words of a button and the verb of its pair, with a small first letter.",
+  "comment": "The checklist of the first run in the language of the series (AIKO-664). signs: the state of an item and its sign in the list of steps, null for none. line: the answers of a step and the keys line it gets (D-616), as [key, tone]: the main answer first, «Enter next» when a step has none. field: the line while a field is typed in, empty or not: only the keys that act there. start: the one action of the last page. notes: the quiet words under the name of a step, in English. verbs: the words of a button and the verb of its pair, with a small first letter.",
   "signs": [
     { "state": "Done", "sign": "Done" },
     { "state": "Skipped", "sign": "Asleep" },
@@ -11,6 +11,11 @@
     { "answers": [["Enter", "Normal"], ["→", "Normal"]], "line": [["Enter", "Ready"], ["→", "Normal"], ["↑↓", "Normal"], ["G", "Normal"]] },
     { "answers": [["Enter", "Closed"], ["→", "Normal"]], "line": [["Enter", "Closed"], ["→", "Normal"], ["↑↓", "Normal"], ["G", "Normal"]] },
     { "answers": [["N", "Normal"]], "line": [["Enter", "Ready"], ["N", "Normal"], ["↑↓", "Normal"], ["G", "Normal"]] }
+  ],
+  "field": [
+    { "empty": true, "line": ["Enter", "→", "↑↓", "G"], "shown": ["Enter", "→", "↑↓"] },
+    { "empty": false, "line": ["Enter", "→", "↑↓", "G"], "shown": ["Enter", "↑↓"] },
+    { "empty": true, "line": ["Enter", "N", "↑↓", "G"], "shown": ["Enter", "↑↓"] }
   ],
   "start": [
     { "office": true, "verb": "open the Office" },

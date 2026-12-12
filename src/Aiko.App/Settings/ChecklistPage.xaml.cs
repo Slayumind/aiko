@@ -69,6 +69,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
     {
         InitializeComponent();
         _steps = steps;
+        FollowFields();
 
         // The order of WizardChecklist.Order: the dots, Next and the next open item agree (D-421).
         _rows = [InstallRow, FirstRow, SecondRow, AccessRow, CommandsRow, FoldersRow, MeetRow, OfficeRow, PrivacyRow, PlaceRow];
@@ -319,7 +320,13 @@ public partial class ChecklistPage : UserControl, IKeyedPage
             }
 
             var answers = AnswersOf(item);
-            return [.. ChecklistKeys.Line([.. answers.Select(answer => answer.Pair)]).Select(pair => new KeyAction(pair, RunOf(pair, answers)))];
+            var line = ChecklistKeys.Line([.. answers.Select(answer => answer.Pair)]);
+            if (TypedField() is { } typed)
+            {
+                line = ChecklistKeys.InField(line, typed.Text.Length == 0);
+            }
+
+            return [.. line.Select(pair => new KeyAction(pair, RunOf(pair, answers)))];
         }
     }
 
@@ -328,11 +335,25 @@ public partial class ChecklistPage : UserControl, IKeyedPage
         : pair.Key == InputMap.Key(InputAction.Language) ? SwitchLanguage
         : () => StepBy(1);
 
-    /// ↑ or ↓ while no field takes the keys: the item before or after. Down from the install waits
+    /// The field of the page somebody types in now, or null.
+    private TextBox? TypedField() =>
+        System.Windows.Input.Keyboard.FocusedElement is TextBox { IsReadOnly: false } box && IsAncestorOf(box) ? box : null;
+
+    /// The keys line has to be drawn again: a field took or left the keyboard, or its text changed.
+    public event Action? LineChanged;
+
+    private void FollowFields()
+    {
+        AddHandler(System.Windows.Input.Keyboard.GotKeyboardFocusEvent, new System.Windows.Input.KeyboardFocusChangedEventHandler((_, _) => LineChanged?.Invoke()));
+        AddHandler(System.Windows.Input.Keyboard.LostKeyboardFocusEvent, new System.Windows.Input.KeyboardFocusChangedEventHandler((_, _) => LineChanged?.Invoke()));
+        AddHandler(System.Windows.Controls.Primitives.TextBoxBase.TextChangedEvent, new TextChangedEventHandler((_, _) => LineChanged?.Invoke()));
+    }
+
+    /// ↑ or ↓, also from a field, which has one line: the item before or after. Down from the install waits
     /// for Claude Code, as every step after it needs it (D-421).
     public bool StepKey(System.Windows.Input.KeyEventArgs e)
     {
-        if (!_steps || System.Windows.Input.Keyboard.FocusedElement is TextBox || System.Windows.Input.Keyboard.Modifiers != System.Windows.Input.ModifierKeys.None)
+        if (!_steps || System.Windows.Input.Keyboard.Modifiers != System.Windows.Input.ModifierKeys.None)
         {
             return false;
         }
@@ -432,6 +453,12 @@ public partial class ChecklistPage : UserControl, IKeyedPage
     /// One item open at a time, so the window stays the size of what is being done.
     private void Open(ChecklistItem? item)
     {
+        // A field of the item that closes lets the keyboard go, or it would keep the keys unseen.
+        if (_steps && item != _opened && TypedField() is not null)
+        {
+            System.Windows.Input.Keyboard.ClearFocus();
+        }
+
         // A wait belongs to the item it was started on: another item stops it.
         if (item != _opened)
         {
@@ -1186,7 +1213,8 @@ public partial class ChecklistPage : UserControl, IKeyedPage
         ChecklistItem.FirstAccount when !_firstSignedIn => [new(ChecklistKeys.Answer(Strings.SignIn), SignInFirst)],
         ChecklistItem.SecondEnvironment when !(_secondFolder is not null && _secondSignedIn) =>
         [
-            _creating ? new(ChecklistKeys.Answer(Strings.CreateSignIn), CreateSecond) : new(ChecklistKeys.Answer(Strings.CreateNew), CreateChosen),
+            // With the caret in an empty name Enter has nothing to create, and the line says so.
+            _creating ? new(ChecklistKeys.Answer(Strings.CreateSignIn) with { Tone = _steps && NewName.IsKeyboardFocused && NewName.Text.Trim().Length == 0 ? KeyTone.Closed : KeyTone.Normal }, CreateSecond) : new(ChecklistKeys.Answer(Strings.CreateNew), CreateChosen),
             new(ChecklistKeys.NotNow(Strings.Later), SecondLater),
         ],
         ChecklistItem.Access => [new(ChecklistKeys.Answer(Strings.AccessAdd), AccessAdd), new(ChecklistKeys.NotNow(Strings.NotNow), AccessLater)],

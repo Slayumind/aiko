@@ -34,6 +34,16 @@ public static class ChecklistKeys
         ];
     }
 
+    /// The keys line while a field of the step is typed in: only the keys that still act there. The
+    /// letters go into the name, so G, N and O leave the line; → moves the caret, so «later» stays only
+    /// while the field is empty. ↑↓ and Enter always lead on: a field is never a dead end.
+    public static IReadOnlyList<KeyPair> InField(IReadOnlyList<KeyPair> line, bool empty) =>
+    [
+        .. line.Where(pair => pair.Key == InputMap.Key(InputAction.Open)
+            || pair.Key == InputMap.Key(InputAction.Pick)
+            || empty && pair.Key == InputMap.Key(InputAction.Later)),
+    ];
+
     /// «Enter дальше».
     public static KeyPair Next => InputMap.Pair(InputAction.Open, Strings.KeysNext);
 
