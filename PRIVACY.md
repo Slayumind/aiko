@@ -23,6 +23,10 @@ the update check.
   session ID, keeps a small file per session with the state and the time, and hashes the session ID
   into the file name. For this the prompt, tool input, paths and answers are never read or stored.
   The file goes away when the session ends, and files older than a day are removed when Aiko starts.
+- **Which session heard about its limit, where the personality is on.** Near the end of a limit Aiko
+  says so once in each session. To not say it twice, she keeps the session ID, the step of the limit
+  and the time in a small file in `limit-voice` on this computer, for 8 days. No text of the
+  session is stored.
 - **What a session in Aiko's terminal does.** A session that Aiko starts in its terminal window
   runs one more hook of Aiko, in every environment. It shows in the list of sessions what the
   session does now: "reading office.mjs", "running: npm test", "waits for permission". For this

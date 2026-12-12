@@ -21,6 +21,15 @@ sealed partial class TerminalPanel
     private readonly LimitTint _tint = new();
     private readonly LimitGlitches _glitches = new();
 
+    /// The window came on the screen or was minimized.
+    public bool InView
+    {
+        get => _glitches.InView;
+        set => _glitches.InView = value;
+    }
+
+    internal bool GlitchesRunForCheck => _glitches.Runs;
+
     private void ShowSignal(TerminalView view)
     {
         // As a limit runs out the frame, its title and the folders take the colour of the limit step by step (D-537, D-608, D-613).

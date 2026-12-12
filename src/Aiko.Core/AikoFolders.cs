@@ -67,6 +67,9 @@ public sealed record AikoFolders(PlatformConventions Platform, string SettingsBa
     /// The questions of the hook before a command that cannot be undone, and the answers (D-594).
     public string PermissionsFolder => Platform.Join(LocalFolder, "permissions");
 
+    /// What each session already heard of its limit (LimitVoice), one file per environment.
+    public string LimitVoiceFile(string name) => Platform.Join(LocalFolder, "limit-voice", name + ".json");
+
     /// The settings every session of the terminal starts with (TerminalHooks).
     public string TerminalHooksFile => Platform.Join(LocalFolder, "terminal-hooks.json");
 

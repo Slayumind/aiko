@@ -70,6 +70,7 @@ sealed class TerminalWindow : Window
         panel.MaximizeAsked += () => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
         panel.CloseAsked += Close;
         StateChanged += (_, _) => FollowState();
+        IsVisibleChanged += (_, _) => _panel.InView = InView;
 
         if (place.Maximized)
         {
@@ -115,6 +116,7 @@ sealed class TerminalWindow : Window
 
         _root.Padding = new Thickness(maximized ? MaximizedInset : 0);
         _panel.ShowMaximized(maximized);
+        _panel.InView = InView;
     }
 
     private const int SetIcon = 0x0080;

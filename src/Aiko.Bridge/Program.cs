@@ -305,12 +305,19 @@ static string? LimitVoiceFor(string input)
     var name = SnapshotName.For(ConfigDirectory());
     var snapshotText = ReadIfThere(ThisComputer.Folders.SnapshotFile(name));
     var snapshot = snapshotText is null ? null : SnapshotFile.FromJson(snapshotText, name);
-    var heardFolder = Path.Combine(ThisComputer.Folders.LocalFolder, "limit-voice");
-    var heardPath = Path.Combine(heardFolder, name + ".json");
-    var (context, json) = Aiko.Core.Terminal.LimitVoice.OnPrompt(input, snapshot, ReadIfThere(heardPath), DateTimeOffset.Now);
+    var heardPath = ThisComputer.Folders.LimitVoiceFile(name);
+    var now = DateTimeOffset.Now;
+    if (Aiko.Core.Terminal.LimitVoice.OnPrompt(input, snapshot, ReadIfThere(heardPath), now).Json is null)
+    {
+        return null;
+    }
+
+    // Something to say, so something to write: read again under the lock, as a prompt of another
+    // session may write the same file at this moment.
+    using var gate = FileGate.Take(heardPath);
+    var (context, json) = Aiko.Core.Terminal.LimitVoice.OnPrompt(input, snapshot, ReadIfThere(heardPath), now);
     if (json is not null)
     {
-        Directory.CreateDirectory(heardFolder);
         AtomicFile.Replace(heardPath, json);
     }
 

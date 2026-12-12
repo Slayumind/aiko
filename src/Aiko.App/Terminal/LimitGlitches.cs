@@ -10,7 +10,8 @@ namespace Aiko.App;
 /// The glitches of the names of the environment shown as its limit runs out (D-614): the names
 /// of the folders and sessions in the list and the title over the terminal. The core says what
 /// breaks (LimitGlitch); this draws it. The clock runs only while a step of the limit is reached,
-/// motion is on and a name is on the screen, so a calm window draws nothing.
+/// motion is on, a name is on the screen and the window is not minimized, so a window nobody sees
+/// and a calm one do nothing.
 sealed class LimitGlitches
 {
     private readonly List<Entry> _entries = [];
@@ -24,6 +25,22 @@ sealed class LimitGlitches
     internal static bool TryShow { get; set; }
 
     private int _shown;
+
+    /// Whether the window is on screen: minimized, the clock stands.
+    public bool InView
+    {
+        get => _inView;
+        set
+        {
+            _inView = value;
+            Run();
+        }
+    }
+
+    private bool _inView = true;
+
+    /// For the checks: whether the clock runs.
+    internal bool Runs => _timer.IsEnabled;
 
     private sealed record Entry(TextBlock Block, string Text, bool Whole)
     {
@@ -86,7 +103,7 @@ sealed class LimitGlitches
 
     private void Run()
     {
-        var on = LimitGlitch.Every(_step) is not null && Motion.IsOn && _entries.Count > 0;
+        var on = LimitGlitch.Every(_step) is not null && Motion.IsOn && _inView && _entries.Count > 0;
         if (on && !_timer.IsEnabled)
         {
             _timer.Start();
