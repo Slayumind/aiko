@@ -264,6 +264,8 @@ final class AikoShell {
     func selfTest(_ what: String, value: String? = nil) {
         selfTesting = true
         island.changingNothing = true
+        // A check opens the screen it looks at; the window does not start on the Plan.
+        terminal.shownOnce = true
 
         // AIKO_TRY_SESSIONS="waiting,done,stopped,working" puts counts on the island and the icon for
         // a snapshot, with no sessions running.

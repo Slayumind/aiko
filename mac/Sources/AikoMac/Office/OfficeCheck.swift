@@ -16,7 +16,6 @@ enum OfficeCheck {
         let copies = (variables["AIKO_TRY_OFFICE"] ?? "").split(separator: ",").map(String.init)
         let folders = copies.isEmpty ? OfficeCheckData.make() : copies
         host.changingNothing = true
-        host.shownOnce = true
         host.officeFoldersForCheck = folders
         host.sessions = TerminalSessions.fromJson(nil)
         host.model = TerminalWindowModel.opened(host.sessions, Store.environments().environments.map(\.name))

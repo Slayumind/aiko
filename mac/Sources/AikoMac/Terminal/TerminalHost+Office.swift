@@ -20,7 +20,7 @@ extension TerminalHost {
     /// A new window opens on the Plan while no session runs (D-549, D-607); later shows keep what the
     /// window shows. A window opened for a screen of the Office or for the settings keeps that place.
     func openOnOfficeOnce() {
-        guard !shownOnce, !changingNothing else { return }
+        guard !shownOnce else { return }
         shownOnce = true
         let running = terminals.values.filter { $0.process.running }.count
         guard TerminalWindowModel.opensOnOffice(
