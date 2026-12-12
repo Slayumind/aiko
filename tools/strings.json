@@ -953,8 +953,8 @@
   [
     "InstallHowButton",
     [
-      "The button opens PowerShell with the command {0}. Aiko notices when the install is over.",
-      "Кнопка откроет PowerShell с командой {0}. Aiko заметит, когда установка закончится."
+      "{key:open} opens PowerShell with the command {0}. Aiko notices when the install is over.",
+      "{key:open} откроет PowerShell с командой {0}. Aiko заметит, когда установка закончится."
     ]
   ],
   [
@@ -2878,8 +2878,8 @@
   [
     "TerminalTitle",
     [
-      "Terminal",
-      "Терминал"
+      "Aiko",
+      "Aiko"
     ]
   ],
   [
@@ -3437,8 +3437,8 @@
   [
     "ClaudeDidNotOpen",
     [
-      "Claude Code did not open. Press the button again; the log has the details.",
-      "Claude Code не открылся. Нажми кнопку ещё раз — подробности в журнале."
+      "Claude Code did not open. Try again; the log has the details.",
+      "Claude Code не открылся. Попробуй ещё раз — подробности в журнале."
     ]
   ],
   [
@@ -6201,6 +6201,76 @@
     [
       "new deck",
       "новая колода"
+    ]
+  ],
+  [
+    "KeysNext",
+    [
+      "next",
+      "дальше"
+    ]
+  ],
+  [
+    "KeysLanguage",
+    [
+      "language",
+      "язык"
+    ]
+  ],
+  [
+    "InstallPage",
+    [
+      "install page",
+      "страница установки"
+    ]
+  ],
+  [
+    "ChecklistOpenOffice",
+    [
+      "open the Office",
+      "открыть Офис"
+    ]
+  ],
+  [
+    "ChecklistStart",
+    [
+      "start working",
+      "начать работу"
+    ]
+  ],
+  [
+    "ChecklistStepNeeded",
+    [
+      "step {0} of {1} · needed to go on",
+      "шаг {0} из {1} · без него дальше нельзя"
+    ]
+  ],
+  [
+    "ChecklistStepOptional",
+    [
+      "step {0} of {1} · can be skipped",
+      "шаг {0} из {1} · можно пропустить"
+    ]
+  ],
+  [
+    "ChecklistFirst",
+    [
+      "First, Aiko",
+      "Сначала Aiko"
+    ]
+  ],
+  [
+    "ChecklistAllSet",
+    [
+      "All set",
+      "Всё готово"
+    ]
+  ],
+  [
+    "ChecklistWindowLanguage",
+    [
+      "window language",
+      "язык окна"
     ]
   ],
   [

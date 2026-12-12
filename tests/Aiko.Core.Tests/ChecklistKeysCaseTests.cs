@@ -17,12 +17,34 @@ public class ChecklistKeysCaseTests
     }
 
     [Fact]
-    public void The_line_finishes_only_with_every_answer()
+    public void Every_step_has_one_key_that_leads_on()
     {
+        static IReadOnlyList<KeyPair> Pairs(System.Text.Json.JsonElement list) =>
+            [.. list.EnumerateArray().Select(pair => new KeyPair(pair[0].GetString()!, "", Enum.Parse<KeyTone>(pair[1].GetString()!)))];
+
         foreach (var row in SpecCases.Json("checklist-keys").GetProperty("line").EnumerateArray())
         {
-            var keys = ChecklistKeys.Line(row.GetProperty("canFinish").GetBoolean()).Select(pair => pair.Key);
-            Assert.Equal(row.GetProperty("keys").EnumerateArray().Select(key => key.GetString()!), keys);
+            Assert.Equal(
+                Pairs(row.GetProperty("line")).Select(pair => (pair.Key, pair.Tone)),
+                ChecklistKeys.Line(Pairs(row.GetProperty("answers"))).Select(pair => (pair.Key, pair.Tone)));
+        }
+    }
+
+    [Fact]
+    public void The_last_page_has_one_action()
+    {
+        foreach (var row in SpecCases.Json("checklist-keys").GetProperty("start").EnumerateArray())
+        {
+            Assert.Equal(row.GetProperty("verb").GetString(), ChecklistKeys.Start(row.GetProperty("office").GetBoolean()).Verb);
+        }
+    }
+
+    [Fact]
+    public void A_step_says_its_number_and_whether_it_can_wait()
+    {
+        foreach (var row in SpecCases.Json("checklist-keys").GetProperty("notes").EnumerateArray())
+        {
+            Assert.Equal(row.GetProperty("note").GetString(), ChecklistKeys.StepNote(Enum.Parse<ChecklistItem>(row.GetProperty("item").GetString()!)));
         }
     }
 

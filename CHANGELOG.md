@@ -24,8 +24,9 @@ the Mac gets them in a later version.
   Done. A release moves along the months: this month, next month, later. A card or a release
   opens in the panel on the right, and Enter opens a release in full.
 - **The Plan and the Dashboard.** The Plan shows the cards of the week by day; Tab switches it to
-  releases and goals by month. The Dashboard shows what you did in 7 or 90 days. Press V, and it
-  shows where the limit went in 7 or 30 days: by environment, deck, skill and subagent. Point at a
+  releases and goals by month. The Dashboard shows what you did this week or in 90 days, and one line
+  over it says what is planned, how much room today has, the limits and who waits for your answer.
+  Press V, and it shows where the limit went in 7 or 30 days: by environment, deck, skill and subagent. Point at a
   deck in the column, and its cards stay bright.
 - **Agents work in the same Office.** In every environment the agent gets the Office tools and a
   skill on how to write goals, criteria and cards. It adds and edits cards, ticks what it checked
@@ -53,7 +54,9 @@ the Mac gets them in a later version.
   click on a pair does the same as the key. Deleting a card, closing a session and stopping all
   sessions ask with a red strip: hold Space for half a second, or press Esc to keep it.
 - The first run speaks the language of the window: steps with `[x]` and `[ ]`, answers as keys,
-  ↑↓ between steps. After Done the window opens on the Plan of the Office.
+  ↑↓ between steps. Enter always leads on, each step says if it can be skipped, and you can pick the
+  language of the window before the first one. The last page has one clear action, and after it the
+  window opens on the Plan of the Office.
 - Every motion in the window takes one of three times, and the window draws nothing while nothing
   changes.
 - The skills ask in rounds of three or four questions, with the recommended answer first. Before

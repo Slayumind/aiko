@@ -120,7 +120,7 @@ on Windows now; the Mac gets it in a later version.
   later. A card can't be done while its checklist has open items, and a release can't ship while a
   criterion has no tick.
 - **The Plan and the Dashboard.** The Plan shows the cards of the week by day, or the releases by
-  month. The Dashboard shows what was done in 7 or 90 days, and where the limit went in 7 or 30
+  month. The Dashboard shows what was done this week or in 90 days, what is planned, and where the limit went in 7 or 30
   days, from the logs of Claude Code that are already on your computer.
 - **Agents in the Office.** In every environment the agent gets the Office tools. It adds and edits
   cards and ticks what it checked. A change to a release, the archive and deleting need your word,

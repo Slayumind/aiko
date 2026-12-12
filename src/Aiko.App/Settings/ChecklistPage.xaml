@@ -18,17 +18,18 @@
   </UserControl.Resources>
 
   <StackPanel>
+    <!-- The first run: the language of the words before anything else (D-616). -->
+    <ContentControl x:Name="LanguageHost" Focusable="False" Visibility="Collapsed" Margin="0,0,0,18" />
+
     <!-- One line on what Aiko is and what an environment is, before the first word about either (D-421). -->
     <TextBlock x:Name="Welcome" Text="{x:Static core:Strings.WizardWelcome}" Style="{StaticResource RowName}"
                TextWrapping="Wrap" Margin="0,0,96,14" />
 
     <!-- The counter sits left of the "Saved" mark the window keeps in the top right corner. -->
-    <WrapPanel Margin="0,0,96,14">
+    <WrapPanel x:Name="Heading" Margin="0,0,96,14">
       <TextBlock Text="{x:Static core:Strings.ChecklistTitle}" Style="{StaticResource PageTitle}" VerticalAlignment="Center" Margin="0,0,12,0" />
       <TextBlock x:Name="Counter" Style="{StaticResource RowNote}" VerticalAlignment="Center" />
     </WrapPanel>
-    <!-- One step at a time: one division per item under the title (AIKO-664). -->
-    <ContentControl x:Name="StepBarHost" Focusable="False" />
 
     <StackPanel x:Name="Checklist">
 
@@ -46,9 +47,6 @@
             <ContentControl x:Name="InstallPairs" Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Top" Focusable="False" />
           </Grid>
             <TextBlock x:Name="InstallHow" Style="{StaticResource RowHint}" Margin="0,10,0,0" />
-            <TextBlock Style="{StaticResource RowHint}" Margin="0,6,0,0">
-              <Run Text="{x:Static core:Strings.InstallFailedLead}" /><Hyperlink Click="OnInstallPage"><Run Text="{x:Static core:Strings.InstallFailedLink}" /></Hyperlink><Run Text="." />
-            </TextBlock>
             <TextBlock Style="{StaticResource RowName}" Margin="0,8,0,0" Text="{x:Static core:Strings.WaitInstall}" />
           </StackPanel>
         </StackPanel>
@@ -340,7 +338,12 @@
 
     <!-- What happens next, shown once every item has an answer. -->
     <local:RevealPanel x:Name="DoneView">
-      <StackPanel Margin="0,14,0,0">
+      <StackPanel x:Name="DonePage" Margin="0,14,0,0">
+        <!-- The first run ends on one clear action in the middle of the page (D-616). -->
+        <StackPanel x:Name="AllSet" Visibility="Collapsed">
+          <TextBlock Text="{x:Static core:Strings.ChecklistAllSet}" Style="{StaticResource PageTitle}" FontSize="{StaticResource TextTitle}" />
+          <ContentControl x:Name="StartHost" Focusable="False" HorizontalAlignment="Left" Margin="0,18,0,22" />
+        </StackPanel>
         <Grid>
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="*" />
@@ -353,7 +356,7 @@
                    Text="{x:Static core:Strings.WizardDoneOverflow}" />
         <!-- What Finish is about to change, so nothing happens behind the person's back (D-421). -->
         <StackPanel x:Name="Summary" Margin="0,14,0,0">
-          <TextBlock Text="{x:Static core:Strings.WizardSummaryTitle}" Style="{StaticResource SectionLabel}" Margin="0,0,0,6" />
+          <TextBlock x:Name="SummaryTitle" Text="{x:Static core:Strings.WizardSummaryTitle}" Style="{StaticResource SectionLabel}" Margin="0,0,0,6" />
           <StackPanel x:Name="SummaryLines" />
         </StackPanel>
       </StackPanel>

@@ -218,6 +218,10 @@
       "key": "P"
     },
     {
+      "action": "language",
+      "key": "G"
+    },
+    {
       "action": "allowOnce",
       "key": "Y"
     },

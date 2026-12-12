@@ -1,5 +1,5 @@
 {
-  "comment": "The checklist of the first run in the language of the series (AIKO-664). signs: the state of an item and its sign in the list of steps, null for none. line: the keys of the keys line with and without every answer. verbs: the words of a button and the verb of its pair, with a small first letter.",
+  "comment": "The checklist of the first run in the language of the series (AIKO-664). signs: the state of an item and its sign in the list of steps, null for none. line: the answers of a step and the keys line it gets (D-616), as [key, tone]: the main answer first, «Enter next» when a step has none. start: the one action of the last page. notes: the quiet words under the name of a step, in English. verbs: the words of a button and the verb of its pair, with a small first letter.",
   "signs": [
     { "state": "Done", "sign": "Done" },
     { "state": "Skipped", "sign": "Asleep" },
@@ -7,8 +7,20 @@
     { "state": "Locked", "sign": null }
   ],
   "line": [
-    { "canFinish": false, "keys": ["↑↓"] },
-    { "canFinish": true, "keys": ["↑↓", "Enter"] }
+    { "answers": [], "line": [["Enter", "Ready"], ["↑↓", "Normal"], ["G", "Normal"]] },
+    { "answers": [["Enter", "Normal"], ["→", "Normal"]], "line": [["Enter", "Ready"], ["→", "Normal"], ["↑↓", "Normal"], ["G", "Normal"]] },
+    { "answers": [["Enter", "Closed"], ["→", "Normal"]], "line": [["Enter", "Closed"], ["→", "Normal"], ["↑↓", "Normal"], ["G", "Normal"]] },
+    { "answers": [["N", "Normal"]], "line": [["Enter", "Ready"], ["N", "Normal"], ["↑↓", "Normal"], ["G", "Normal"]] }
+  ],
+  "start": [
+    { "office": true, "verb": "open the Office" },
+    { "office": false, "verb": "start working" }
+  ],
+  "notes": [
+    { "item": "Install", "note": "step 1 of 10 · needed to go on" },
+    { "item": "FirstAccount", "note": "step 2 of 10 · needed to go on" },
+    { "item": "Office", "note": "step 8 of 10 · can be skipped" },
+    { "item": "Place", "note": "step 10 of 10 · can be skipped" }
   ],
   "verbs": [
     { "words": "Добавить в PATH", "verb": "добавить в PATH" },

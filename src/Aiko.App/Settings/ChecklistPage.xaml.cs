@@ -15,12 +15,19 @@ namespace Aiko.App;
 /// happens in Claude Code.
 public partial class ChecklistPage : UserControl, IKeyedPage
 {
-    /// The answers of the items, pairs at the right of their blocks (AIKO-664).
+    /// The answers of the items, pairs at the right of their blocks (AIKO-664). On the first run they
+    /// stand in the keys line instead, and this has none.
     public PageKeys Keys { get; } = new();
 
     private readonly BracketChoice _placeChoice = new([Strings.PlaceTray, Strings.PlaceIsland], 0);
     private readonly BracketChoice _meetWhere = new(["", ""], 0);
     private bool _creating;
+
+    /// The commands have no problem and can be added.
+    private bool _commandsGood = true;
+
+    /// The word of the copy pair: what the last copy came to, until another step opens.
+    private string _copyWord = Strings.InstallCopy;
 
     private const string InstallCommandText = "irm https://claude.ai/install.ps1 | iex";
 
@@ -58,7 +65,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
     /// The item to open first: the second environment when the person asked to add one, and any item
     /// for a snapshot. Null opens the next item that needs an answer. steps: one item at a time, as
     /// the first run in the terminal window shows it (D-391).
-    public ChecklistPage(ChecklistItem? openFirst, bool steps = false)
+    internal ChecklistPage(ChecklistItem? openFirst, bool steps = false, ChecklistAnswers? answers = null)
     {
         InitializeComponent();
         _steps = steps;
@@ -74,17 +81,34 @@ public partial class ChecklistPage : UserControl, IKeyedPage
             }
         }
 
-        InstallHow.Text = string.Format(Strings.InstallHowButton, InstallCommandText);
-        PlacePairs();
-        StepBarHost.Content = _stepBar;
+        InstallHow.Text = string.Format(InputMap.Fill(Strings.InstallHowButton), InstallCommandText);
+        PlaceChoices();
+        if (steps)
+        {
+            SummaryTitle.Text = Strings.ChecklistFirst;
+            ShowLanguage();
+        }
+
         MeetFace.Source = FaceDrawing.For(AikoFace.Fresh, FaceGround.Dark, MeetFace.Width);
         NewName.Text = "";
 
         GatherFacts();
         FillFromExisting();
+        if (answers is not null)
+        {
+            Take(answers);
+        }
+
         FillCandidates();
         Refresh();
-        Open(openFirst ?? WizardChecklist.NextToOpen(Facts()));
+        if (answers is { Opened: var open })
+        {
+            Open(open);
+        }
+        else
+        {
+            Open(openFirst ?? WizardChecklist.NextToOpen(Facts()));
+        }
 
         // The page lives on while the person looks at other pages of the window. Hidden, it stops
         // asking the disk every two seconds; shown again, it asks again for the open item.
@@ -198,7 +222,6 @@ public partial class ChecklistPage : UserControl, IKeyedPage
 
         var (done, total) = WizardChecklist.Progress(facts);
         Counter.Text = string.Format(Strings.ChecklistCount, done, total);
-        DoneView.IsOpen = WizardChecklist.CanFinish(facts);
         DoneWhere.Text = Island ? Strings.WizardDoneWindowIsland : Strings.WizardDoneTray;
         DoneOverflow.Visibility = Island ? Visibility.Collapsed : Visibility.Visible;
         MeetChoice(facts.SecondSignedIn);
@@ -214,6 +237,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
         FillAccessPreview();
         FillCommandFields();
         FillProjectFolders();
+        ShowPairs();
         ShowSteps();
     }
 
@@ -221,11 +245,13 @@ public partial class ChecklistPage : UserControl, IKeyedPage
 
     private readonly bool _steps;
 
-    /// Only the open item is on the page (AIKO-664). The list of steps beside it is drawn by the
-    /// window from StepRows; the bar of divisions under the title has one division per item, lit
-    /// once the item has an answer.
+    /// Only the open item is on the page (AIKO-664), or the last page once every item has an answer.
+    /// The list of steps beside it is drawn by the window from StepRows: its signs are the progress,
+    /// so the page has no bar (D-616).
     private void ShowSteps()
     {
+        var ready = WizardChecklist.CanFinish(Facts());
+        DoneView.IsOpen = ready && (!_steps || _opened is null);
         if (!_steps)
         {
             return;
@@ -236,12 +262,42 @@ public partial class ChecklistPage : UserControl, IKeyedPage
             child.Visibility = child is ChecklistRow row && row.Item == _opened ? Visibility.Visible : Visibility.Collapsed;
         }
 
-        _stepBar.Visibility = Visibility.Visible;
-        _stepBar.Show(DocumentParts.Divisions(_rows.Select(row => row.State is ItemState.Done or ItemState.Skipped), Tokens.Brush("Ink")));
+        // What Aiko is and what an environment is stands over the steps that start with nothing.
+        Heading.Visibility = Visibility.Collapsed;
+        Welcome.Visibility = _opened is ChecklistItem.Install or ChecklistItem.FirstAccount ? Visibility.Visible : Visibility.Collapsed;
+        LanguageHost.Visibility = _opened is null ? Visibility.Collapsed : Visibility.Visible;
+        AllSet.Visibility = Visibility.Visible;
+        DonePage.Margin = new Thickness(0);
+        StartHost.Content = StartAction();
         StepsChanged?.Invoke();
     }
 
-    private readonly FlatBar _stepBar = new() { Height = FlatBar.Thin, Width = 420, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 18), Visibility = Visibility.Collapsed };
+    /// The last page: the one thing left to do, in a frame in the middle of the page and not only in
+    /// the line at the bottom (D-616).
+    private PixelBorder StartAction()
+    {
+        var pair = ChecklistKeys.Start(_officeWanted == true);
+        var key = Widgets.Text(pair.Key, "TextTitle", "Positive", FontWeights.Medium);
+        var verb = Widgets.Text(pair.Verb, "TextTitle", "Ink", FontWeights.Medium);
+        key.Margin = new Thickness(0, 0, KeysLine.KeyGap * 2, 0);
+        var action = new PixelBorder
+        {
+            BorderBrush = Tokens.Brush("Positive"),
+            BorderThickness = new Thickness(1),
+            Background = Tokens.Brush("Background"),
+            Padding = new Thickness(20, 12, 20, 12),
+            Cursor = System.Windows.Input.Cursors.Hand,
+            // In the narrowest window the words go under the key, never cut.
+            Child = new WrapPanel { Children = { key, verb } },
+        };
+        Hover.On(action);
+        action.MouseLeftButtonUp += (_, e) =>
+        {
+            e.Handled = true;
+            Finish();
+        };
+        return action;
+    }
 
     /// One row of the list of steps: its sign, name and quiet answer, and whether it is open.
     public sealed record StepRow(ChecklistItem Item, string Title, string Status, ItemState State, bool Opened);
@@ -251,8 +307,26 @@ public partial class ChecklistPage : UserControl, IKeyedPage
     /// The steps changed: an answer, another item open.
     public event Action? StepsChanged;
 
-    /// The keys line of the first run: the steps (AIKO-664).
-    public IReadOnlyList<KeyPair> Line => ChecklistKeys.Line(canFinish: false);
+    /// The keys line of the first run (D-616): the answers of the open step, or the one action of the
+    /// last page, then the steps and the language.
+    internal IReadOnlyList<KeyAction> Line
+    {
+        get
+        {
+            if (_opened is not { } item)
+            {
+                return [new(ChecklistKeys.Start(_officeWanted == true), Finish), new(InputMap.Pair(InputAction.Pick, Strings.KeysChecklistStep), () => StepBy(-1))];
+            }
+
+            var answers = AnswersOf(item);
+            return [.. ChecklistKeys.Line([.. answers.Select(answer => answer.Pair)]).Select(pair => new KeyAction(pair, RunOf(pair, answers)))];
+        }
+    }
+
+    private Action RunOf(KeyPair pair, IReadOnlyList<KeyAction> answers) =>
+        answers.FirstOrDefault(answer => answer.Pair.Key == pair.Key) is { } answer ? answer.Run
+        : pair.Key == InputMap.Key(InputAction.Language) ? SwitchLanguage
+        : () => StepBy(1);
 
     /// ↑ or ↓ while no field takes the keys: the item before or after. Down from the install waits
     /// for Claude Code, as every step after it needs it (D-421).
@@ -364,6 +438,11 @@ public partial class ChecklistPage : UserControl, IKeyedPage
             Wait(null);
         }
 
+        if (item != _opened)
+        {
+            _copyWord = Strings.InstallCopy;
+        }
+
         _opened = item;
         foreach (var row in _rows)
         {
@@ -429,14 +508,15 @@ public partial class ChecklistPage : UserControl, IKeyedPage
         }
     }
 
-    private void OnInstallPage(object sender, RoutedEventArgs e) =>
+    private static void OpenInstallPage() =>
         Process.Start(new ProcessStartInfo(InstallPage) { UseShellExecute = true });
 
     private void CopyInstall()
     {
         // The verb of the pair answers: «скопировано», or that it did not work (D-609).
-        var verb = Copying.Text(InstallCommandText) ? Strings.Copied : Strings.CopyFailed;
-        InstallPairs.Content = PageLines.Pairs(Keys.Pair(ChecklistKeys.Answer(Strings.InstallRun), RunInstall), Keys.Pair(ChecklistKeys.CopyCommand with { Verb = ChecklistKeys.Verb(verb) }, CopyInstall));
+        _copyWord = Copying.Text(InstallCommandText) ? Strings.Copied : Strings.CopyFailed;
+        ShowPairs();
+        StepsChanged?.Invoke();
     }
 
     // ---- environment 1 ----
@@ -505,6 +585,8 @@ public partial class ChecklistPage : UserControl, IKeyedPage
         _creating = true;
         FillCandidates();
         CreatePanel.IsOpen = true;
+        ShowPairs();
+        StepsChanged?.Invoke();
         NewName.Focus();
     }
 
@@ -667,6 +749,8 @@ public partial class ChecklistPage : UserControl, IKeyedPage
     private sealed class ToggleButtonHolder(System.Windows.Controls.Primitives.ToggleButton toggle)
     {
         public bool IsOn => toggle.IsChecked == true;
+
+        public void TurnOff() => toggle.IsChecked = false;
     }
 
     private sealed class CommandField
@@ -769,9 +853,12 @@ public partial class ChecklistPage : UserControl, IKeyedPage
         }
 
         // Commands with a problem cannot be added: the pair waits, closed, until they are fixed.
-        CommandsPairs.Content = PageLines.Pairs(
-            Keys.Pair(allGood ? ChecklistKeys.AddCommands : ChecklistKeys.AddCommands with { Tone = KeyTone.Closed }, CommandsAdd),
-            Keys.Pair(ChecklistKeys.NotNow(Strings.NoCommands), CommandsLater));
+        if (_commandsGood != allGood)
+        {
+            _commandsGood = allGood;
+            ShowPairs();
+            StepsChanged?.Invoke();
+        }
     }
 
     private List<string> CommandsInUse() =>
@@ -1071,19 +1158,9 @@ public partial class ChecklistPage : UserControl, IKeyedPage
     /// Where Aiko lives, as the place the person chose: the island or the tray.
     private bool Island => _placeChoice.Chosen == 1;
 
-    /// The pairs that stay as they are, put at their blocks once (AIKO-664). The ones that change
-    /// with the answers are drawn again in Refresh.
-    private void PlacePairs()
+    /// The two choices in brackets, put at their blocks once.
+    private void PlaceChoices()
     {
-        InstallPairs.Content = PageLines.Pairs(Keys.Pair(ChecklistKeys.Answer(Strings.InstallRun), RunInstall), Keys.Pair(ChecklistKeys.CopyCommand, CopyInstall));
-        FirstPairs.Content = Keys.Pair(ChecklistKeys.SignIn(Strings.SignIn), SignInFirst);
-        CreatePairs.Content = Keys.Pair(ChecklistKeys.SignIn(Strings.CreateSignIn), CreateSecond);
-        SecondPairs.Content = Keys.Pair(ChecklistKeys.NotNow(Strings.Later), SecondLater);
-        AccessPairs.Content = PageLines.Pairs(Keys.Pair(ChecklistKeys.AddAccess, AccessAdd), Keys.Pair(ChecklistKeys.NotNow(Strings.NotNow), AccessLater));
-        FoldersPairs.Content = Keys.Pair(ChecklistKeys.AddFolder, AddProject);
-        OfficePairs.Content = PageLines.Pairs(Keys.Pair(ChecklistKeys.Answer(Strings.OfficeStepYes), OfficeYes), Keys.Pair(ChecklistKeys.NotNow(Strings.OfficeStepNotNow), OfficeNotNow));
-        PrivacyPairs.Content = PageLines.Pairs(Keys.Pair(ChecklistKeys.Answer(Strings.StatsAccept), StatsAccept), Keys.Pair(ChecklistKeys.NotNow(Strings.StatsDecline), StatsDecline));
-        FinishPairs.Content = Keys.Pair(ChecklistKeys.Answer(Strings.Finish) with { Tone = KeyTone.Ready }, Finish);
         PlaceChoice.Content = _placeChoice;
         MeetWhere.Content = _meetWhere;
         _placeChoice.Picked += _ =>
@@ -1096,18 +1173,74 @@ public partial class ChecklistPage : UserControl, IKeyedPage
         _meetWhere.Picked += _ => Refresh();
     }
 
+    /// The answers of an item as they stand now, the main one on Enter (D-616): the keys line of the
+    /// first run and the blocks of the settings draw the same ones.
+    private IReadOnlyList<KeyAction> AnswersOf(ChecklistItem item) => item switch
+    {
+        ChecklistItem.Install when !_claudeInstalled =>
+        [
+            new(ChecklistKeys.Answer(Strings.InstallRun), RunInstall),
+            new(ChecklistKeys.CopyCommand with { Verb = ChecklistKeys.Verb(_copyWord) }, CopyInstall),
+            new(ChecklistKeys.InstallPage, OpenInstallPage),
+        ],
+        ChecklistItem.FirstAccount when !_firstSignedIn => [new(ChecklistKeys.Answer(Strings.SignIn), SignInFirst)],
+        ChecklistItem.SecondEnvironment when !(_secondFolder is not null && _secondSignedIn) =>
+        [
+            _creating ? new(ChecklistKeys.Answer(Strings.CreateSignIn), CreateSecond) : new(ChecklistKeys.Answer(Strings.CreateNew), CreateChosen),
+            new(ChecklistKeys.NotNow(Strings.Later), SecondLater),
+        ],
+        ChecklistItem.Access => [new(ChecklistKeys.Answer(Strings.AccessAdd), AccessAdd), new(ChecklistKeys.NotNow(Strings.NotNow), AccessLater)],
+        ChecklistItem.Commands =>
+        [
+            new(ChecklistKeys.Answer(Strings.PathAdd) with { Tone = _commandsGood ? KeyTone.Normal : KeyTone.Closed }, CommandsAdd),
+            new(ChecklistKeys.NotNow(Strings.NoCommands), CommandsLater),
+        ],
+        ChecklistItem.ProjectFolders => [new(ChecklistKeys.AddFolder, AddProject)],
+        ChecklistItem.MeetAiko =>
+        [
+            new(ChecklistKeys.Answer(string.Format(Strings.MeetAikoTurnOn, _meetWhere.Chosen == 1 ? SecondNameText() : FirstNameText())), MeetTurnOn),
+            new(ChecklistKeys.NotNow(Strings.Later), MeetLater),
+        ],
+        ChecklistItem.Office => [new(ChecklistKeys.Answer(Strings.OfficeStepYes), OfficeYes), new(ChecklistKeys.NotNow(Strings.OfficeStepNotNow), OfficeNotNow)],
+        ChecklistItem.Privacy => [new(ChecklistKeys.Answer(Strings.StatsAccept), StatsAccept), new(ChecklistKeys.NotNow(Strings.StatsDecline), StatsDecline)],
+        _ => [],
+    };
+
+    /// The pairs at the right of the blocks, in the settings. On the first run the blocks have none:
+    /// one place for the actions, the line at the bottom, as on every screen.
+    private void ShowPairs()
+    {
+        if (_steps)
+        {
+            return;
+        }
+
+        void Put(ContentControl host, IEnumerable<KeyAction> answers) =>
+            host.Content = PageLines.Pairs([.. answers.Select(answer => Keys.Pair(answer.Pair, answer.Run))]);
+
+        Put(InstallPairs, AnswersOf(ChecklistItem.Install));
+        Put(FirstPairs, AnswersOf(ChecklistItem.FirstAccount));
+
+        // «Create and sign in» stands at the name of the new environment, «later» at its own words.
+        var second = AnswersOf(ChecklistItem.SecondEnvironment);
+        Put(CreatePairs, _creating ? second.Take(1) : []);
+        Put(SecondPairs, second.Skip(1));
+        Put(AccessPairs, AnswersOf(ChecklistItem.Access));
+        Put(CommandsPairs, AnswersOf(ChecklistItem.Commands));
+        Put(FoldersPairs, AnswersOf(ChecklistItem.ProjectFolders));
+        Put(MeetPairs, AnswersOf(ChecklistItem.MeetAiko));
+        Put(OfficePairs, AnswersOf(ChecklistItem.Office));
+        Put(PrivacyPairs, AnswersOf(ChecklistItem.Privacy));
+        Put(FinishPairs, [new(ChecklistKeys.Answer(Strings.Finish) with { Tone = KeyTone.Ready }, Finish)]);
+    }
+
     /// «Познакомься с Aiko»: the environment where she speaks, [first] second once the second is
     /// signed in, and Enter turns her on there.
     private void MeetChoice(bool secondSignedIn)
     {
-        var chosen = secondSignedIn ? Math.Max(0, _meetWhere.Chosen) : 0;
         _meetWhere.Words = [FirstNameText(), SecondNameText()];
-        _meetWhere.Show(chosen);
+        _meetWhere.Show(secondSignedIn ? Math.Max(0, _meetWhere.Chosen) : 0);
         _meetWhere.Visibility = secondSignedIn ? Visibility.Visible : Visibility.Collapsed;
-        var name = chosen == 1 ? SecondNameText() : FirstNameText();
-        MeetPairs.Content = PageLines.Pairs(
-            Keys.Pair(ChecklistKeys.Answer(string.Format(Strings.MeetAikoTurnOn, name)), MeetTurnOn),
-            Keys.Pair(ChecklistKeys.NotNow(Strings.Later), MeetLater));
     }
 
     /// An action inside one line, as taking a folder off the list: a quiet word that lights under
