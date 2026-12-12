@@ -41,7 +41,7 @@ use Ctrl on Windows.
   on it, in the folder of its deck.
 - **A question before a command that can't be undone.** `git push`, `git reset --hard`,
   `git clean -f`, deleting a folder with everything in it and deleting outside the project stop
-  and wait for you, in any permission mode. A yellow strip over the input says what runs, where,
+  and wait for you, in any permission mode. An orange strip over the input says what runs, where,
   and what can't be undone. Y allows it once, Ctrl+Y for this session, N refuses.
 - **Shipping is a moment.** Hold Space on a release with every criterion ticked: the strip fills
   green, and the release shows its cards, days and criteria. C copies a draft of the changelog
@@ -85,6 +85,10 @@ use Ctrl on Windows.
 - A session that asks you a question with choices, or shows a plan to approve, now shows that it
   waits: in its row and on the Agents chip.
 - A second environment no longer loads the CLAUDE.md of the first one a second time.
+- On the Mac Aiko no longer closes right after the start when there is no environment yet, as on a
+  first run.
+- On the Mac the terminal had a wide grey scroll bar even with nothing to scroll. Now it is thin, as in
+  the rest of the window, and shows only when there is something above.
 
 ## [0.6.0] - 2026-11-19
 

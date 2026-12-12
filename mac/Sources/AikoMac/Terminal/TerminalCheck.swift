@@ -29,6 +29,7 @@ enum TerminalCheck {
             keys(host)
             tips()
             copyWhole()
+            thinBar()
             dragRows(host, folder) { fullScreen(host) {
                 host.closeForCheck()
                 after(0.5) {
@@ -371,6 +372,20 @@ enum TerminalCheck {
         let copied = terminal.copiedText()?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         Log.write("self test: terminal window copy: \(rows.count) rows from Claude Code, "
             + "copied whole=\(copied == "● " + words.joined(separator: " "))")
+    }
+
+    /// The scroll bar draws nothing in an empty terminal and a thin thumb once lines went off the screen.
+    private static func thinBar() {
+        let terminal = AikoTerminalView(frame: NSRect(x: 0, y: 0, width: 400, height: 200))
+        terminal.layoutSubtreeIfNeeded()
+        let empty = terminal.thin?.thumb
+        terminal.feed(text: (1...200).map { "line \($0)\r\n" }.joined())
+        terminal.layoutSubtreeIfNeeded()
+        after(0.3) {
+            let long = terminal.thin?.thumb
+            Log.write("self test: terminal window scroll bar: none when empty=\(empty == nil), "
+                + "thumb of a long one \(long.map { "\(Int($0.width)) wide, \(Int($0.height)) of 200 high" } ?? "missing")")
+        }
     }
 
     /// A short tip stands on one line, a long one wraps in 320 points, as on Windows.

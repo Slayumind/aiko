@@ -538,6 +538,14 @@ static class Program
             return;
         }
 
+        // The window for the page of Aiko, on made-up projects: --snapshot-site out.png
+        // <plan | agents | guard | spend> <folder of the scene>
+        if (args is ["--snapshot-site", var sitePath, var siteView, var siteFolder])
+        {
+            SiteSnapshot.Write(sitePath, siteView, siteFolder);
+            return;
+        }
+
         if (args is ["--snapshot-island", var islandPath, ..])
         {
             var edge = args.Length > 2 && Enum.TryParse<ScreenEdge>(args[2], true, out var asked)

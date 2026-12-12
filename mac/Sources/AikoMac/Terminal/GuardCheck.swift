@@ -100,6 +100,11 @@ enum GuardCheck {
         return done()
     }
 
+    /// Asks about a command and leaves the question on the screen, for --try-site.
+    static func ask(_ id: String, _ command: String, _ folder: String) {
+        _ = Hook(id, command, folder)
+    }
+
     /// The bridge of the bundle, run as Claude Code runs the hook before a command.
     @MainActor
     private final class Hook {
@@ -117,6 +122,10 @@ enum GuardCheck {
             process.executableURL = URL(fileURLWithPath: BridgePath.current() ?? "/usr/bin/false")
             process.arguments = [GuardHook.argument]
             process.environment = [TerminalEvent.sessionVariable: session, "HOME": NSHomeDirectory()]
+            // A check in a home folder of its own asks there, not in the real one.
+            if let home = ProcessInfo.processInfo.environment["CFFIXED_USER_HOME"] {
+                process.environment?["CFFIXED_USER_HOME"] = home
+            }
             process.standardInput = input
             process.standardOutput = output
             try? process.run()
