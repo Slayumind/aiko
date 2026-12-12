@@ -6379,10 +6379,59 @@
     ]
   ],
   [
-    "DashDoneWeek",
+    "DashScaleThisWeek",
     [
-      "Done in 7 days",
-      "Сделано за 7 дней"
+      "week",
+      "неделя"
+    ]
+  ],
+  [
+    "DashWeekOf",
+    [
+      "Week of {0}",
+      "Неделя {0}"
+    ]
+  ],
+  [
+    "DashDoneCount",
+    [
+      "{0} done",
+      "сделано {0}"
+    ]
+  ],
+  [
+    "DashPlanned",
+    [
+      "planned",
+      "в плане"
+    ]
+  ],
+  [
+    "DashToday",
+    [
+      "today",
+      "сегодня"
+    ]
+  ],
+  [
+    "DashTakenFree",
+    [
+      "{0} taken, {1} free",
+      "взято {0}, свободно {1}"
+    ]
+  ],
+  [
+    "DashTakenNorm",
+    [
+      "{0} taken, norm {1}",
+      "взято {0}, норма {1}"
+    ]
+  ],
+  [
+    "DashAsks",
+    [
+      "waits for your answer",
+      "ждёт ответа"
     ]
   ],
   [

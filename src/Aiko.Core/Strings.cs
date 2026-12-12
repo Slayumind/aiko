@@ -940,7 +940,14 @@ public static class Strings
             ["TerminalEmptyBody"] = ("New agent: {key:toSession}, or point at a folder and press \"+\". Closed ones are in the search, {key:search}.", "Новый агент — {key:toSession}, или наведи на папку и нажми «+». Закрытые — в поиске, {key:search}."),
             ["DashScaleWeek"] = ("7 days", "7 дней"),
             ["DashScaleQuarter"] = ("90 days", "90 дней"),
-            ["DashDoneWeek"] = ("Done in 7 days", "Сделано за 7 дней"),
+            ["DashScaleThisWeek"] = ("week", "неделя"),
+            ["DashWeekOf"] = ("Week of {0}", "Неделя {0}"),
+            ["DashDoneCount"] = ("{0} done", "сделано {0}"),
+            ["DashPlanned"] = ("planned", "в плане"),
+            ["DashToday"] = ("today", "сегодня"),
+            ["DashTakenFree"] = ("{0} taken, {1} free", "взято {0}, свободно {1}"),
+            ["DashTakenNorm"] = ("{0} taken, norm {1}", "взято {0}, норма {1}"),
+            ["DashAsks"] = ("waits for your answer", "ждёт ответа"),
             ["DashShippedQuarter"] = ("Shipped in 90 days", "Выпущено за 90 дней"),
             ["DashReleasesOne"] = ("{0} release", "{0} релиз"),
             ["DashReleasesFew"] = ("{0} releases", "{0} релиза"),
@@ -3788,8 +3795,29 @@ public static class Strings
     /// 90 days
     public static string DashScaleQuarter => Get("DashScaleQuarter");
 
-    /// Done in 7 days
-    public static string DashDoneWeek => Get("DashDoneWeek");
+    /// week
+    public static string DashScaleThisWeek => Get("DashScaleThisWeek");
+
+    /// Week of {0}
+    public static string DashWeekOf => Get("DashWeekOf");
+
+    /// {0} done
+    public static string DashDoneCount => Get("DashDoneCount");
+
+    /// planned
+    public static string DashPlanned => Get("DashPlanned");
+
+    /// today
+    public static string DashToday => Get("DashToday");
+
+    /// {0} taken, {1} free
+    public static string DashTakenFree => Get("DashTakenFree");
+
+    /// {0} taken, norm {1}
+    public static string DashTakenNorm => Get("DashTakenNorm");
+
+    /// waits for your answer
+    public static string DashAsks => Get("DashAsks");
 
     /// Shipped in 90 days
     public static string DashShippedQuarter => Get("DashShippedQuarter");

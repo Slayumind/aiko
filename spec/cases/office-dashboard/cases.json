@@ -1,5 +1,5 @@
 {
-  "comment": "The dashboard (D-550, D-551): the boards of the 7 days and the 90 days window of two Offices, the summary of today, the selection, the roll of the window. offices are as office.json and archive.json write them (a card without created or title gets a fixed one). A day is counted on the clock of now: a card done at 23:30 UTC on 6 December is done on 7 December at +01:00. A board names its first and last day, its count, its deck order (the most items first, a tie in the order the decks first come, the cards without a deck, \"\", last), its table of decks («Другое» last and always there) and per column its day, now, monday (a Monday that is not the first column), its items as environment:number grouped by deck, and its bar as [deck, width, step]. lit: the items that stay in colour for a selection (pick: column:i, item:env:n, deck:CODE or null) on the 7 days board, and the number over each column. toggle: [current, clicked, after]. open: what Enter opens. roll: [back, step, after]. forward: the tone of the pair → for a window back n. ages: [milliseconds, words].",
+  "comment": "The dashboard (D-550, D-551): the boards of the week, Monday to Sunday (D-615), and of the 90 days window of two Offices, the line of the summary, the selection, the roll of the window. offices are as office.json and archive.json write them (a card without created or title gets a fixed one). A day is counted on the clock of now: a card done at 23:30 UTC on 6 December is done on 7 December at +01:00. A board names its first and last day, its count, its deck order (the most items first, a tie in the order the decks first come, the cards without a deck, \"\", last), its table of decks («Другое» last and always there) and per column its day, now, ahead (a day that has not come yet), its items as environment:number grouped by deck, and its bar as [deck, width, step]. lit: the items that stay in colour for a selection (pick: column:i, item:env:n, deck:CODE or null) on the week that many back, and the number over each column, none over a day ahead. weeks: [today, back, Monday, Sunday]. summaries: the offices, the fullest limit of each environment in percent (null without numbers), how many agents ask, and the parts of the line as [kind, words, value, over], in English. toggle: [current, clicked, after]. open: what Enter opens. roll: [back, step, after]. forward: the tone of the pair → for a window back n. ages: [milliseconds, words].",
   "now": "2026-12-07T10:00:00+01:00",
   "offices": [
     {
@@ -47,17 +47,17 @@
   ],
   "boards": [
     {
-      "scale": "Week", "back": 0, "first": "2026-12-01", "last": "2026-12-07", "count": 7, "canGoForward": false,
-      "decks": ["SL", "AIKO", "GPA", ""],
-      "deckLines": [["SL", 2], ["AIKO", 2], ["GPA", 2], ["", 1]],
+      "scale": "Week", "back": 0, "first": "2026-12-07", "last": "2026-12-13", "count": 3, "canGoForward": false,
+      "decks": ["SL", "GPA"],
+      "deckLines": [["SL", 2], ["GPA", 1], ["", 0]],
       "columns": [
-        { "day": "2026-12-01", "now": false, "monday": false, "items": ["Aiko:7"], "bar": [["AIKO", 1, 4]] },
-        { "day": "2026-12-02", "now": false, "monday": false, "items": [], "bar": [] },
-        { "day": "2026-12-03", "now": false, "monday": false, "items": ["Aiko:3", "Work:1", "Aiko:4"], "bar": [["AIKO", 1, 4], ["GPA", 1, 4], ["", 1, 4]] },
-        { "day": "2026-12-04", "now": false, "monday": false, "items": [], "bar": [] },
-        { "day": "2026-12-05", "now": false, "monday": false, "items": [], "bar": [] },
-        { "day": "2026-12-06", "now": false, "monday": false, "items": [], "bar": [] },
-        { "day": "2026-12-07", "now": true, "monday": true, "items": ["Aiko:2", "Aiko:1", "Work:2"], "bar": [["SL", 1, 4], ["SL", 1, 4], ["GPA", 1, 4]] }
+        { "day": "2026-12-07", "now": true, "ahead": false, "items": ["Aiko:2", "Aiko:1", "Work:2"], "bar": [["SL", 1, 4], ["SL", 1, 4], ["GPA", 1, 4]] },
+        { "day": "2026-12-08", "now": false, "ahead": true, "items": [], "bar": [] },
+        { "day": "2026-12-09", "now": false, "ahead": true, "items": [], "bar": [] },
+        { "day": "2026-12-10", "now": false, "ahead": true, "items": [], "bar": [] },
+        { "day": "2026-12-11", "now": false, "ahead": true, "items": [], "bar": [] },
+        { "day": "2026-12-12", "now": false, "ahead": true, "items": [], "bar": [] },
+        { "day": "2026-12-13", "now": false, "ahead": true, "items": [], "bar": [] }
       ]
     },
     {
@@ -65,13 +65,13 @@
       "decks": ["AIKO", "SL", "GPA", ""],
       "deckLines": [["AIKO", 2], ["SL", 1], ["GPA", 1], ["", 1]],
       "columns": [
-        { "day": "2026-11-30", "now": false, "monday": false, "items": ["Aiko:6"], "bar": [["SL", 1, 4]] },
-        { "day": "2026-12-01", "now": false, "monday": false, "items": ["Aiko:7"], "bar": [["AIKO", 1, 4]] },
-        { "day": "2026-12-02", "now": false, "monday": false, "items": [], "bar": [] },
-        { "day": "2026-12-03", "now": false, "monday": false, "items": ["Aiko:3", "Work:1", "Aiko:4"], "bar": [["AIKO", 1, 4], ["GPA", 1, 4], ["", 1, 4]] },
-        { "day": "2026-12-04", "now": false, "monday": false, "items": [], "bar": [] },
-        { "day": "2026-12-05", "now": false, "monday": false, "items": [], "bar": [] },
-        { "day": "2026-12-06", "now": false, "monday": false, "items": [], "bar": [] }
+        { "day": "2026-11-30", "now": false, "ahead": false, "items": ["Aiko:6"], "bar": [["SL", 1, 4]] },
+        { "day": "2026-12-01", "now": false, "ahead": false, "items": ["Aiko:7"], "bar": [["AIKO", 1, 4]] },
+        { "day": "2026-12-02", "now": false, "ahead": false, "items": [], "bar": [] },
+        { "day": "2026-12-03", "now": false, "ahead": false, "items": ["Aiko:3", "Work:1", "Aiko:4"], "bar": [["AIKO", 1, 4], ["GPA", 1, 4], ["", 1, 4]] },
+        { "day": "2026-12-04", "now": false, "ahead": false, "items": [], "bar": [] },
+        { "day": "2026-12-05", "now": false, "ahead": false, "items": [], "bar": [] },
+        { "day": "2026-12-06", "now": false, "ahead": false, "items": [], "bar": [] }
       ]
     },
     {
@@ -79,9 +79,9 @@
       "decks": ["SL", "AIKO", "GPA"],
       "deckLines": [["SL", 1], ["AIKO", 1], ["GPA", 1], ["", 0]],
       "columns": [
-        { "day": "2026-10-01", "now": false, "monday": false, "items": ["Work:1"], "bar": [["GPA", 1, 4]] },
-        { "day": "2026-11-01", "now": false, "monday": false, "items": ["Aiko:11"], "bar": [["AIKO", 1, 4]] },
-        { "day": "2026-12-01", "now": true, "monday": false, "items": ["Aiko:10"], "bar": [["SL", 1, 4]] }
+        { "day": "2026-10-01", "now": false, "ahead": false, "items": ["Work:1"], "bar": [["GPA", 1, 4]] },
+        { "day": "2026-11-01", "now": false, "ahead": false, "items": ["Aiko:11"], "bar": [["AIKO", 1, 4]] },
+        { "day": "2026-12-01", "now": true, "ahead": false, "items": ["Aiko:10"], "bar": [["SL", 1, 4]] }
       ]
     },
     {
@@ -89,21 +89,58 @@
       "decks": ["AIKO", "SL", "GPA"],
       "deckLines": [["AIKO", 1], ["SL", 1], ["GPA", 1], ["", 0]],
       "columns": [
-        { "day": "2026-09-01", "now": false, "monday": false, "items": ["Aiko:12"], "bar": [["SL", 1, 4]] },
-        { "day": "2026-10-01", "now": false, "monday": false, "items": ["Work:1"], "bar": [["GPA", 1, 4]] },
-        { "day": "2026-11-01", "now": false, "monday": false, "items": ["Aiko:11"], "bar": [["AIKO", 1, 4]] }
+        { "day": "2026-09-01", "now": false, "ahead": false, "items": ["Aiko:12"], "bar": [["SL", 1, 4]] },
+        { "day": "2026-10-01", "now": false, "ahead": false, "items": ["Work:1"], "bar": [["GPA", 1, 4]] },
+        { "day": "2026-11-01", "now": false, "ahead": false, "items": ["Aiko:11"], "bar": [["AIKO", 1, 4]] }
       ]
     }
   ],
-  "today": [
-    { "scale": "Week", "done": 3, "norm": 5, "shipped": 1 },
-    { "scale": "Quarter", "done": 7, "norm": 5, "shipped": 1 }
+  "weeks": [
+    ["2026-12-07", 0, "2026-12-07", "2026-12-13"],
+    ["2026-12-12", 0, "2026-12-07", "2026-12-13"],
+    ["2026-12-13", 0, "2026-12-07", "2026-12-13"],
+    ["2026-12-13", 2, "2026-11-23", "2026-11-29"],
+    ["2027-01-01", 0, "2026-12-28", "2027-01-03"],
+    ["2027-01-04", 1, "2026-12-28", "2027-01-03"]
+  ],
+  "summaries": [
+    {
+      "offices": [
+        { "environment": "Aiko", "office": { "dailyNorm": 3, "day": "2026-12-07", "decks": [ { "code": "SL", "name": "Slayumind" } ], "releases": [], "cards": [
+          { "number": 1, "deck": "SL", "doneAt": "2026-12-07T09:00:00+01:00", "when": "Done", "order": 0 },
+          { "number": 2, "deck": "SL", "when": "Today", "order": 0 },
+          { "number": 3, "deck": "SL", "when": "Tomorrow", "order": 0 },
+          { "number": 4, "deck": "SL", "when": "Later", "order": 0 }
+        ] } },
+        { "environment": "Work", "office": { "dailyNorm": 2, "day": "2026-12-07", "decks": [], "releases": [], "cards": [
+          { "number": 1, "when": "Today", "order": 0 },
+          { "number": 2, "when": "Week", "order": 0 }
+        ] } }
+      ],
+      "limits": [["Aiko", 31], ["Work", 77]], "asks": 1,
+      "parts": [["Planned", "planned", "4", false], ["Today", "today", "3 taken, 2 free", false], ["Limit", "Aiko", "31%", false], ["Limit", "Work", "77%", false], ["Waiting", "waits for your answer", "1", false]]
+    },
+    {
+      "offices": [
+        { "environment": "Aiko", "office": { "dailyNorm": 1, "day": "2026-12-07", "decks": [], "releases": [], "cards": [ { "number": 1, "when": "Today", "order": 0 } ] } }
+      ],
+      "limits": [["Aiko", null]], "asks": 0,
+      "parts": [["Planned", "planned", "1", false], ["Today", "today", "1 taken, norm 1", false]]
+    },
+    {
+      "offices": [
+        { "environment": "Aiko", "office": { "dailyNorm": 1, "day": "2026-12-07", "decks": [], "releases": [], "cards": [ { "number": 1, "when": "Today", "order": 0 }, { "number": 2, "when": "Today", "order": 1 } ] } }
+      ],
+      "limits": [["Aiko", 0]], "asks": 0,
+      "parts": [["Planned", "planned", "2", false], ["Today", "today", "2 taken, norm 1", true], ["Limit", "Aiko", "0%", false]]
+    }
   ],
   "lit": [
-    { "pick": null, "items": ["Aiko:7", "Aiko:3", "Work:1", "Aiko:4", "Aiko:2", "Aiko:1", "Work:2"], "counts": ["1", "0", "3", "0", "0", "0", "3"] },
-    { "pick": "column:2", "items": ["Aiko:3", "Work:1", "Aiko:4"], "counts": ["0 / 1", "0", "3", "0", "0", "0", "0 / 3"] },
-    { "pick": "item:Aiko:1", "items": ["Aiko:1"], "counts": ["0 / 1", "0", "0 / 3", "0", "0", "0", "1 / 3"] },
-    { "pick": "deck:SL", "items": ["Aiko:2", "Aiko:1"], "counts": ["0 / 1", "0", "0 / 3", "0", "0", "0", "2 / 3"] }
+    { "back": 0, "pick": null, "items": ["Aiko:2", "Aiko:1", "Work:2"], "counts": ["3", "", "", "", "", "", ""] },
+    { "back": 1, "pick": null, "items": ["Aiko:6", "Aiko:7", "Aiko:3", "Work:1", "Aiko:4"], "counts": ["1", "1", "0", "3", "0", "0", "0"] },
+    { "back": 1, "pick": "column:3", "items": ["Aiko:3", "Work:1", "Aiko:4"], "counts": ["0 / 1", "0 / 1", "0", "3", "0", "0", "0"] },
+    { "back": 1, "pick": "item:Aiko:3", "items": ["Aiko:3"], "counts": ["0 / 1", "0 / 1", "0", "1 / 3", "0", "0", "0"] },
+    { "back": 1, "pick": "deck:AIKO", "items": ["Aiko:7", "Aiko:3"], "counts": ["0 / 1", "1", "0", "1 / 3", "0", "0", "0"] }
   ],
   "toggle": [
     ["deck:SL", "deck:SL", null],

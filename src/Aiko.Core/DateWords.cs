@@ -39,6 +39,22 @@ public static class DateWords
     /// The time of day in the window's language: «16:20», "4:20 PM".
     public static string Time(DateTime at) => at.ToString("t", Culture);
 
+    /// Two days of one stretch, the month once when it is the same: «7–13 декабря», "December 7–13",
+    /// «30 ноября – 6 декабря», "November 30 – December 6".
+    public static string Days(DateOnly first, DateOnly last)
+    {
+        var from = first.ToDateTime(TimeOnly.MinValue);
+        var to = last.ToDateTime(TimeOnly.MinValue);
+        if (first.Year != last.Year || first.Month != last.Month)
+        {
+            return DayMonth(from) + " – " + DayMonth(to);
+        }
+
+        return Strings.Language == StringLanguage.Russian
+            ? from.Day.ToString(Culture) + "–" + DayMonth(to)
+            : DayMonth(from) + "–" + to.Day.ToString(Culture);
+    }
+
     /// The day and the month: «6 декабря», "December 6".
     public static string DayMonth(DateTime day) =>
         day.ToString(Strings.Language == StringLanguage.Russian ? "d MMMM" : "MMMM d", Culture);

@@ -1,28 +1,37 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using Aiko.Core;
 using Aiko.Core.Office;
 using Aiko.Core.Series;
+using Aiko.Core.Terminal;
 
 namespace Aiko.App;
 
 /// The dashboard, the section of the title bar (D-549, D-550): what was done, laid by time in flat
-/// bars of deck colours. «7 дней» has a column per day with a division per card closed that day;
-/// «90 дней» a column per month with a division per release shipped that month. The biggest deck
-/// stands at the bottom of every column, in one order for the whole window. The window rolls: ← a
-/// day or a month back, → forward up to today. A click selects a day, a division or a deck; the rest
-/// fades to BarTrack and the panel at the right shows the selected (DashSelection); without a
-/// selection there is no panel (D-595). «сделано · расход» in the head, V, turns it to Spend: the
-/// spend of the agents in tokens, its cuts in the panel.
+/// bars of deck colours. «неделя» has a column per day from Monday to Sunday with a division per card
+/// closed that day, and over it the line of the summary: the plan, the norm of today, the limits and
+/// who waits (D-615). «90 дней» has a column per month with a division per release shipped that
+/// month. The biggest deck stands at the bottom of every column, in one order for the whole window.
+/// The window rolls: ← a week or a month back, → forward up to this one. A click selects a day, a
+/// division or a deck; the rest fades and the panel at the right shows the selected (DashSelection);
+/// without a selection there is no panel (D-595). «сделано · расход» in the head, V, turns it to
+/// Spend: the spend of the agents in tokens, its cuts in the panel.
 sealed class OfficeDashboardView : OfficeView
 {
     /// The room between two columns, the page edge of the stage, and the tallest column.
     private const double ColumnGap = 22;
     private static double Edge => OfficeParts.Gutter;
     private const double Tallest = 300;
+
+    /// The room between two parts of the summary.
+    private const double PartGap = 22;
+
+    /// The room before the sign of those who wait.
+    private const double MarkGap = 4;
 
     /// The height of one division: the most a day or a month has decides it, between these.
     private const double LeastDivision = 6;
@@ -119,9 +128,16 @@ sealed class OfficeDashboardView : OfficeView
         var head = Head();
         DockPanel.SetDock(head, Dock.Top);
         stage.Children.Add(head);
-        if (_board.Count == 0)
+        if (DashSummary.Shown(_board))
         {
-            // An empty window says what comes here, not only zeros (D-602).
+            var summary = Summary(now);
+            DockPanel.SetDock(summary, Dock.Top);
+            stage.Children.Add(summary);
+        }
+
+        if (_board.Count == 0 && !OfficeDashboard.Started(offices))
+        {
+            // An Office with nothing done yet says what comes here, not only zeros (D-602).
             var empty = OfficeParts.Empty(_scale == DashScale.Week ? Strings.DashEmptyWeekBoard : Strings.DashEmptyQuarterBoard, new Thickness(0, 12, 0, 0));
             DockPanel.SetDock(empty, Dock.Top);
             stage.Children.Add(empty);
@@ -147,12 +163,12 @@ sealed class OfficeDashboardView : OfficeView
         DrawKeys();
     }
 
-    /// «Сделано за 7 дней · 46 карточек · 30 ноября — 6 декабря» or «Выпущено за 90 дней · 16
+    /// «Неделя 7–13 декабря · сделано 46» or «Выпущено за 90 дней · 16
     /// релизов · октябрь — декабрь», and the scale at the right.
     private FrameworkElement Head()
     {
         var line = new DockPanel { VerticalAlignment = VerticalAlignment.Top };
-        var scale = new BracketChoice([Strings.DashScaleWeek, Strings.DashScaleQuarter], (int)_scale);
+        var scale = new BracketChoice([Strings.DashScaleThisWeek, Strings.DashScaleQuarter], (int)_scale) { VerticalAlignment = VerticalAlignment.Top };
         scale.Picked += index => Rescale((DashScale)index);
         DockPanel.SetDock(scale, Dock.Right);
         line.Children.Add(scale);
@@ -160,22 +176,72 @@ sealed class OfficeDashboardView : OfficeView
 
         var count = _board.Count;
         var (title, words) = _scale == DashScale.Week
-            ? (Strings.DashDoneWeek, OfficeLook.Cards(count) + " · " + DashLook.LongDate(_board.First) + " — " + DashLook.LongDate(_board.Last))
+            ? (string.Format(CultureInfo.CurrentCulture, Strings.DashWeekOf, DateWords.Days(_board.First, _board.Last)), string.Format(CultureInfo.CurrentCulture, Strings.DashDoneCount, count))
             : (Strings.DashShippedQuarter, OfficeLook.Counted(count, Strings.DashReleasesOne, Strings.DashReleasesFew, Strings.DashReleasesMany)
                 + " · " + DashLook.Month(_board.First) + " — " + DashLook.Month(_board.Last));
-        var text = new StackPanel { Orientation = Orientation.Horizontal };
-        text.Children.Add(Widgets.Text(title, "TextBody", "Ink", FontWeights.Medium));
-        var quiet = PlanLook.Body(words, "QuietText");
-        quiet.Margin = new Thickness(14, 0, 0, 0);
-        text.Children.Add(quiet);
+        // One text of both: beside an open panel it goes on in a second line and is never cut.
+        var text = PlanLook.Body("", "QuietText");
+        text.TextWrapping = TextWrapping.Wrap;
+        text.Margin = new Thickness(0, 0, 8, 0);
+        text.Inlines.Add(new Run(Whole(title)) { Foreground = Tokens.Brush("Ink"), FontWeight = FontWeights.Medium });
+        text.Inlines.Add(new Run("  " + Whole(words)));
         line.Children.Add(text);
         return line;
+    }
+
+    /// The words keep together on a line: it breaks at a dash or a point, not inside «сделано 73».
+    private static string Whole(string words) => words.Replace(' ', '\u00A0').Replace("–", "\u2060–\u2060", StringComparison.Ordinal).Replace("\u00A0\u2060–\u2060\u00A0", "\u00A0– ", StringComparison.Ordinal).Replace("\u00A0·\u00A0", "\u00A0· ", StringComparison.Ordinal);
+
+    /// «в плане 41   сегодня взято 14, свободно 6   Personal 31%   ждёт ответа ? 1» (D-615). A limit
+    /// takes the colour of its step, a day past the norm the colour of waiting. A click on who waits
+    /// opens that session.
+    private WrapPanel Summary(DateTimeOffset now)
+    {
+        var plan = OfficePlan.Board([.. Scene.Stores.Select(store => new PlanOffice(store.Environment.Name, store.Office))], PlanScale.Day, OfficeStore.Today);
+        var sessions = Scene.Live.Sessions();
+        var line = new WrapPanel { Margin = new Thickness(0, 12, 0, 0) };
+        foreach (var part in DashSummary.Parts(plan, [.. Scene.Stores.Select(store => (store.Environment.Name, Scene.LimitPercent(store.Environment.Name)))], sessions))
+        {
+            line.Children.Add(Part(part, sessions, now));
+        }
+
+        return line;
+    }
+
+    private FrameworkElement Part(DashPart part, SessionCounts sessions, DateTimeOffset now)
+    {
+        var words = PlanLook.Small(part.Kind == DashPartKind.Waiting ? part.Words : part.Words + " ", "Muted");
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, PartGap, 0), Background = Brushes.Transparent };
+        row.Children.Add(words);
+        if (part.Kind == DashPartKind.Waiting)
+        {
+            var (mark, number) = SignMark.Counted(StateSigns.OfSession(TerminalActivity.Waiting));
+            number.Text = part.Value;
+            mark.Margin = new Thickness(MarkGap, 0, 0, 0);
+            row.Children.Add(mark);
+            if (sessions.FirstWaiting is { } session)
+            {
+                row.Cursor = Cursors.Hand;
+                Widgets.FadeOnHover(row, words, "Muted");
+                PlanLook.OnClick(row, () => Scene.OpenSession(session));
+            }
+
+            return row;
+        }
+
+        row.Children.Add(PlanLook.Small(part.Value, part.Over ? "Caution" : LimitSteps.Token(BranchChips.Tone(part.Percent))));
+        if (part.Environment is { } environment)
+        {
+            row.ToolTip = DashWaiting.Limit(environment, Scene.Live.Limits(environment), now).Text;
+        }
+
+        return row;
     }
 
     /// «[сделано] расход» left of the scale (D-595): V turns it.
     private BracketChoice ViewChoice()
     {
-        var view = new BracketChoice([Strings.DashViewDone, Strings.DashViewSpend], _spend ? 1 : 0) { Margin = new Thickness(0, 0, 28, 0) };
+        var view = new BracketChoice([Strings.DashViewDone, Strings.DashViewSpend], _spend ? 1 : 0) { Margin = new Thickness(0, 0, 28, 0), VerticalAlignment = VerticalAlignment.Top };
         view.Picked += index => Turn(index == 1);
         DockPanel.SetDock(view, Dock.Right);
         return view;
@@ -210,7 +276,7 @@ sealed class OfficeDashboardView : OfficeView
         var view = SpendBoard.View(_spendCounts, OfficeStore.Today, Days, _spendEnvironment);
         var stage = new DockPanel { Background = Brushes.Transparent, LastChildFill = true, Margin = OfficeParts.Head };
         var head = new DockPanel { VerticalAlignment = VerticalAlignment.Top };
-        var window = new BracketChoice([Strings.DashScaleWeek, Strings.DashSpendScaleMonth], (int)_scale);
+        var window = new BracketChoice([Strings.DashScaleWeek, Strings.DashSpendScaleMonth], (int)_scale) { VerticalAlignment = VerticalAlignment.Top };
         window.Picked += index => Rescale((DashScale)index);
         DockPanel.SetDock(window, Dock.Right);
         head.Children.Add(window);
@@ -359,8 +425,7 @@ sealed class OfficeDashboardView : OfficeView
         return Math.Max(LeastDivision, Math.Min(_scale == DashScale.Week ? DayDivision : MonthDivision, fit));
     }
 
-    /// A column: its number, its bar from the bottom up and its label; a Monday has a faint line at
-    /// its left.
+    /// A column: its number, its bar from the bottom up and its label.
     private FrameworkElement Column(DashColumn column, double division)
     {
         var picked = _pick is { Kind: DashPickKind.Column } pick && pick.Column == column.Index;
@@ -370,15 +435,7 @@ sealed class OfficeDashboardView : OfficeView
         panel.Children.Add(count);
         panel.Children.Add(Bar(column, division));
         panel.Children.Add(Label(column, picked));
-        if (!column.Monday)
-        {
-            return panel;
-        }
-
-        var holder = new Grid { VerticalAlignment = VerticalAlignment.Bottom };
-        holder.Children.Add(OfficeParts.ColumnLine(ColumnGap / 2));
-        holder.Children.Add(panel);
-        return holder;
+        return panel;
     }
 
     /// The divisions of a column from the bottom up: the biggest deck lowest. An empty column is a
@@ -422,7 +479,7 @@ sealed class OfficeDashboardView : OfficeView
     }
 
     /// «вс 30» or «декабрь · идёт»: quiet, today muted, the selected in brackets and ink. A click
-    /// selects the column.
+    /// selects the column; a day that has not come has nothing to select.
     private FrameworkElement Label(DashColumn column, bool picked)
     {
         var words = _scale == DashScale.Week
@@ -430,7 +487,21 @@ sealed class OfficeDashboardView : OfficeView
             : column.Now ? string.Format(CultureInfo.CurrentCulture, Strings.PlanMonthNow, DashLook.Month(column.Day)) : DashLook.Month(column.Day);
         var tone = picked ? "Ink" : column.Now ? "Muted" : "QuietText";
         var label = PlanLook.Small(BracketChoice.Bracketed(words, picked), tone);
-        label.TextTrimming = TextTrimming.CharacterEllipsis;
+        if (_scale == DashScale.Week)
+        {
+            // Beside an open panel «[чт 10]» is wider than its column: it goes on into the gap.
+            label.Margin = new Thickness(0, 0, -ColumnGap, 0);
+        }
+        else
+        {
+            label.TextTrimming = TextTrimming.CharacterEllipsis;
+        }
+
+        if (column.Ahead)
+        {
+            return new Border { Padding = new Thickness(0, 6, 0, 0), Child = label };
+        }
+
         var holder = new Border { Background = Brushes.Transparent, Cursor = Cursors.Hand, Padding = new Thickness(0, 6, 0, 0), Child = label };
         if (!picked)
         {
@@ -474,7 +545,7 @@ sealed class OfficeDashboardView : OfficeView
         Draw();
     }
 
-    /// ← and →: the window steps a day or a month, and the selection goes with the old window.
+    /// ← and →: the window steps a week or a month, and the selection goes with the old window.
     private void Roll(int step)
     {
         var back = OfficeDashboard.Roll(_back, step);

@@ -6,8 +6,8 @@ using Aiko.Core.Terminal;
 
 namespace Aiko.Core.Tests.Office;
 
-/// The dashboard by the rows of spec/cases/office-dashboard: the boards of both windows, the summary
-/// of today, the selection, the roll and how long a thing waits. OfficeDashboardCaseTests on the
+/// The dashboard by the rows of spec/cases/office-dashboard: the boards of both windows, the line of
+/// the summary, the selection, the roll and how long a thing waits. OfficeDashboardCaseTests on the
 /// Mac reads the same file.
 public class OfficeDashboardCaseTests
 {
@@ -45,7 +45,7 @@ public class OfficeDashboardCaseTests
             {
                 Assert.Equal(Day(expected.GetProperty("day")), column.Day);
                 Assert.Equal(expected.GetProperty("now").GetBoolean(), column.Now);
-                Assert.Equal(expected.GetProperty("monday").GetBoolean(), column.Monday);
+                Assert.Equal(expected.GetProperty("ahead").GetBoolean(), column.Ahead);
                 Assert.Equal(Strings(expected.GetProperty("items")), column.Items.Select(Name));
                 Assert.Equal(
                     expected.GetProperty("bar").EnumerateArray().Select(b => (b[0].GetString(), b[1].GetInt32(), b[2].GetInt32())),
@@ -55,22 +55,51 @@ public class OfficeDashboardCaseTests
     }
 
     [Fact]
-    public void The_summary_counts_today_and_this_month_whatever_the_window()
+    public void A_week_goes_from_Monday_to_Sunday_also_over_a_new_year()
     {
-        foreach (var want in Cases.GetProperty("today").EnumerateArray())
+        foreach (var row in Cases.GetProperty("weeks").EnumerateArray())
         {
-            var today = OfficeDashboard.Today(Offices(), Enum.Parse<DashScale>(want.GetProperty("scale").GetString()!), Now);
+            var board = OfficeDashboard.Board([], DashScale.Week, row[1].GetInt32(), new DateTimeOffset(Day(row[0]).ToDateTime(new TimeOnly(10, 0)), TimeSpan.FromHours(1)));
 
-            Assert.Equal(new DashToday(want.GetProperty("done").GetInt32(), want.GetProperty("norm").GetInt32(), want.GetProperty("shipped").GetInt32()), today);
+            Assert.True(Day(row[2]) == board.First && Day(row[3]) == board.Last, row.GetRawText());
         }
+    }
+
+    [Fact]
+    public void The_summary_says_the_plan_the_norm_the_limits_and_who_waits()
+    {
+        foreach (var row in Cases.GetProperty("summaries").EnumerateArray())
+        {
+            var plan = OfficePlan.Board(
+                [.. row.GetProperty("offices").EnumerateArray().Select(o => new PlanOffice(o.GetProperty("environment").GetString()!, OfficeRuleCaseTests.ReadOffice(o.GetProperty("office"))))],
+                PlanScale.Day,
+                DateOnly.FromDateTime(Now.DateTime));
+            var limits = row.GetProperty("limits").EnumerateArray()
+                .Select(limit => (limit[0].GetString()!, limit[1].ValueKind == JsonValueKind.Null ? (int?)null : limit[1].GetInt32()))
+                .ToList();
+
+            var parts = DashSummary.Parts(plan, limits, SessionCounts.None with { Waiting = row.GetProperty("asks").GetInt32() });
+
+            Assert.Equal(
+                row.GetProperty("parts").EnumerateArray().Select(p => (p[0].GetString()!, p[1].GetString()!, p[2].GetString()!, p[3].GetBoolean())),
+                parts.Select(p => (p.Kind.ToString(), p.Words, p.Value, p.Over)));
+        }
+    }
+
+    [Fact]
+    public void The_summary_stands_only_over_this_week()
+    {
+        Assert.True(DashSummary.Shown(Board(DashScale.Week)));
+        Assert.False(DashSummary.Shown(Board(DashScale.Week, 1)));
+        Assert.False(DashSummary.Shown(Board(DashScale.Quarter)));
     }
 
     [Fact]
     public void A_selection_keeps_the_items_of_the_cases_in_colour()
     {
-        var board = Board(DashScale.Week);
         foreach (var row in Cases.GetProperty("lit").EnumerateArray())
         {
+            var board = Board(DashScale.Week, row.GetProperty("back").GetInt32());
             var pick = Pick(row.GetProperty("pick"));
 
             Assert.True(Strings(row.GetProperty("items")).SequenceEqual(board.Items.Where(item => DashSelection.Lit(pick, item)).Select(Name)), row.GetRawText());

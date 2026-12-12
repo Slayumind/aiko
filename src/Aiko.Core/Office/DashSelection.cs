@@ -54,9 +54,15 @@ public static class DashSelection
     /// How many items of a column stay lit.
     public static int LitCount(DashPick? pick, DashColumn column) => column.Items.Count(item => Lit(pick, item));
 
-    /// The number over a column: all of it, or «lit / all» while a selection dims some of it.
+    /// The number over a column: all of it, or «lit / all» while a selection dims some of it. A day
+    /// that has not come has none.
     public static string CountText(DashPick? pick, DashColumn column)
     {
+        if (column.Ahead)
+        {
+            return "";
+        }
+
         var lit = LitCount(pick, column);
         return pick is null || column.Count == 0 || lit == column.Count
             ? column.Count.ToString(System.Globalization.CultureInfo.InvariantCulture)
@@ -71,8 +77,8 @@ public static class DashSelection
     /// What Enter opens: the selected card or release, nothing else.
     public static PlanKey? Openable(DashPick? pick) => pick?.Kind == DashPickKind.Item ? pick.Item : null;
 
-    /// The pairs of the keys line: V spend (D-595), Tab scale, ← back, → forward (closed while the
-    /// window ends today), Enter open while a card or release is selected, Esc clear while anything
+    /// The pairs of the keys line: V spend (D-595), Tab scale, ← back, → forward (closed on the
+    /// week or month that goes now), Enter open while a card or release is selected, Esc clear while anything
     /// is, Ctrl+Shift+K search. A selected card or release puts Ctrl+Enter to session first. The
     /// line says only what can be done now, as on the Plan and a deck (D-572, D-609).
     public static IReadOnlyList<KeyPair> Keys(DashBoard board, DashPick? pick = null, bool? session = null) =>

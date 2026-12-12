@@ -142,7 +142,7 @@ sealed partial class TerminalHost
             return null;
         }
 
-        var scene = new OfficeScene(stores, place, new OfficeLive(_limitsOf), _panes)
+        var scene = new OfficeScene(stores, place, new OfficeLive(_limitsOf, () => _counts), _panes)
         {
             ColumnFolded = () => _model.ListFolded,
             ColumnToggle = ToggleList,

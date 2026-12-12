@@ -903,8 +903,9 @@ sealed partial class TerminalHost
         _panel.Show(View());
         var asked = _model.Session(_sessions) is { } here ? _guard.Of(here.Id) : null;
         _panel.ShowGuard(asked, asked is null ? "" : GuardWhere(asked));
-        _officeScene?.SessionsChanged();
+        // The counts first: the dashboard says who waits.
         Notice();
+        _officeScene?.SessionsChanged();
     }
 
     /// How many sessions wait, ended a turn, stopped and work (D-364, D-409): for the island and the

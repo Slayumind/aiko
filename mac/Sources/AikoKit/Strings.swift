@@ -947,7 +947,14 @@ public enum Strings {
         "TerminalEmptyBody": ("New agent: {key:toSession}, or point at a folder and press \"+\". Closed ones are in the search, {key:search}.", "Новый агент — {key:toSession}, или наведи на папку и нажми «+». Закрытые — в поиске, {key:search}."),
         "DashScaleWeek": ("7 days", "7 дней"),
         "DashScaleQuarter": ("90 days", "90 дней"),
-        "DashDoneWeek": ("Done in 7 days", "Сделано за 7 дней"),
+        "DashScaleThisWeek": ("week", "неделя"),
+        "DashWeekOf": ("Week of {0}", "Неделя {0}"),
+        "DashDoneCount": ("{0} done", "сделано {0}"),
+        "DashPlanned": ("planned", "в плане"),
+        "DashToday": ("today", "сегодня"),
+        "DashTakenFree": ("{0} taken, {1} free", "взято {0}, свободно {1}"),
+        "DashTakenNorm": ("{0} taken, norm {1}", "взято {0}, норма {1}"),
+        "DashAsks": ("waits for your answer", "ждёт ответа"),
         "DashShippedQuarter": ("Shipped in 90 days", "Выпущено за 90 дней"),
         "DashReleasesOne": ("{0} release", "{0} релиз"),
         "DashReleasesFew": ("{0} releases", "{0} релиза"),
@@ -3792,8 +3799,29 @@ public enum Strings {
     /// 90 days
     public static var dashScaleQuarter: String { Strings.get("DashScaleQuarter") }
 
-    /// Done in 7 days
-    public static var dashDoneWeek: String { Strings.get("DashDoneWeek") }
+    /// week
+    public static var dashScaleThisWeek: String { Strings.get("DashScaleThisWeek") }
+
+    /// Week of {0}
+    public static var dashWeekOf: String { Strings.get("DashWeekOf") }
+
+    /// {0} done
+    public static var dashDoneCount: String { Strings.get("DashDoneCount") }
+
+    /// planned
+    public static var dashPlanned: String { Strings.get("DashPlanned") }
+
+    /// today
+    public static var dashToday: String { Strings.get("DashToday") }
+
+    /// {0} taken, {1} free
+    public static var dashTakenFree: String { Strings.get("DashTakenFree") }
+
+    /// {0} taken, norm {1}
+    public static var dashTakenNorm: String { Strings.get("DashTakenNorm") }
+
+    /// waits for your answer
+    public static var dashAsks: String { Strings.get("DashAsks") }
 
     /// Shipped in 90 days
     public static var dashShippedQuarter: String { Strings.get("DashShippedQuarter") }

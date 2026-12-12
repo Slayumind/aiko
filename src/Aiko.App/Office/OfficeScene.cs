@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using Aiko.Core.Office;
+using Aiko.Core.Terminal;
 
 namespace Aiko.App;
 
@@ -34,10 +35,11 @@ enum OfficePage
 sealed record OfficePlace(OfficePage Page, string? Deck = null, int? Release = null, string? Environment = null, SearchGroup? Filter = null, int? Card = null);
 
 /// What the Office sees of the window around it: the latest limits of an environment by its name,
-/// for the column of decks and the spend of the dashboard (D-595). The scene of a check has none.
-sealed record OfficeLive(Func<string, Aiko.Core.LimitSnapshot?> Limits)
+/// for the column of decks and the dashboard (D-595), and how many agents wait, for the dashboard
+/// (D-615). The scene of a check has none.
+sealed record OfficeLive(Func<string, Aiko.Core.LimitSnapshot?> Limits, Func<SessionCounts> Sessions)
 {
-    public static readonly OfficeLive None = new(_ => null);
+    public static readonly OfficeLive None = new(_ => null, () => SessionCounts.None);
 }
 
 /// One screen of the Office. It draws itself from the stores of the scene, and draws itself again
@@ -437,7 +439,7 @@ sealed class OfficeScene : Border, IDocumentHost
         _legend.Show(Stores, _view?.Weights, Place.Page == OfficePage.Deck && Place.Deck is { } deck ? new Aiko.Core.Office.DeckId(StoreOf(Place.Environment).Environment.Name, deck) : null, LimitPercent, NoDecks ? NewDeckKey : null);
 
     /// The fullest window of an environment in percent, null without numbers.
-    private int? LimitPercent(string environment) =>
+    public int? LimitPercent(string environment) =>
         Live.Limits(environment) is { } snapshot ? Aiko.Core.Terminal.LimitBadge.For(snapshot, DateTimeOffset.Now)?.Percent : null;
 
     /// The column of the window folded or came back: the first pair of the keys line says it.
@@ -466,6 +468,12 @@ sealed class OfficeScene : Border, IDocumentHost
     private string Signs() => SessionSign is not { } sign
         ? ""
         : string.Join(",", Stores.SelectMany(store => store.Office.Sessions).Select(link => link.Session + "=" + sign(link.Session)));
+
+    /// What the screen says of the window around it: the limits of the environments, and on the
+    /// dashboard who waits for the person (D-615).
+    private string Around() =>
+        string.Join(",", Stores.Select(store => LimitPercent(store.Environment.Name)))
+        + (Place.Page == OfficePage.Dashboard && Live.Sessions() is { Waiting: > 0 } sessions ? $";{sessions.Waiting} {sessions.FirstWaiting}" : "");
 
     public bool CanGoBack => _back.Count > 0;
 
@@ -643,7 +651,7 @@ sealed class OfficeScene : Border, IDocumentHost
 
     private void Redraw()
     {
-        if (_drawn.Changed(Place, Stores.Select(store => store.Book).ToList(), Stores.Select(store => store.Trouble).ToList(), Signs()))
+        if (_drawn.Changed(Place, Stores.Select(store => store.Book).ToList(), Stores.Select(store => store.Trouble).ToList(), Signs(), Around()))
         {
             _view?.Refresh();
             ShowLegend();
@@ -652,7 +660,7 @@ sealed class OfficeScene : Border, IDocumentHost
 
     private void ShowPlace()
     {
-        _drawn.Changed(Place, Stores.Select(store => store.Book).ToList(), Stores.Select(store => store.Trouble).ToList(), Signs());
+        _drawn.Changed(Place, Stores.Select(store => store.Book).ToList(), Stores.Select(store => store.Trouble).ToList(), Signs(), Around());
         // The old screen lies over the new one and fades: no empty frame between them, and nothing
         // of another screen shows through (D-566).
         _switch.Keep(_frame);
