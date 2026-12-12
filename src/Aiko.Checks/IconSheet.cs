@@ -209,7 +209,7 @@ static class IconSheet
         context.DrawImage(Decode(png), new Rect(left + ((cell - drawn) / 2.0), top + ((cell - drawn) / 2.0), drawn, drawn));
     }
 
-    private static CardRow Row(int percent, LimitTone tone) =>
+    internal static CardRow Row(int percent, LimitTone tone) =>
         new(LimitKind.FiveHour, percent, tone, false, ResetCountdown.Reset, default);
 
     private static BitmapImage Decode(byte[] png)

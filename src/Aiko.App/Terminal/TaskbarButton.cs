@@ -11,7 +11,7 @@ using Windows.Win32.UI.WindowsAndMessaging;
 namespace Aiko.App;
 
 /// The button of the terminal window on the taskbar (D-409, D-418). Not pinned, it repeats the tray
-/// icon: the ring of the environment chosen in the tray menu, the dot of the other one, and the face
+/// icon on the plate of the app icon (D-617): the ring of the environment chosen in the tray menu, the dot of the other one, and the face
 /// of Aiko in their place at the same moments, with the same short transition. Pinned, Windows draws
 /// the pin, and the face takes the corner for its two seconds. The corner, an overlay, shows the
 /// sign of the sessions.
@@ -88,7 +88,8 @@ sealed class TaskbarButton
 
         if (face is { } shown && !_pinned)
         {
-            _faces.Show(FaceDrawing.For(shown, ground, Pixels(Size)));
+            // The face stands on the dark plate, whatever the taskbar is.
+            _faces.Show(FaceDrawing.For(shown, FaceGround.Dark, Pixels(Size)));
         }
         else
         {
@@ -163,7 +164,7 @@ sealed class TaskbarButton
             _lastRows = _rows();
         }
 
-        var picture = RingIcon.RenderPng(Pixels(Size), _lastRows.Ring, _lastRows.Dot, _faces.Frame, _faces.Face);
+        var picture = RingIcon.RenderPng(Pixels(Size), _lastRows.Ring, _lastRows.Dot, _faces.Frame, _faces.Face, plate: true);
         if (picture.AsSpan().SequenceEqual(_picture))
         {
             return;
@@ -176,7 +177,7 @@ sealed class TaskbarButton
         }
 
         _picture = picture;
-        var small = RingIcon.RenderPng(Pixels(SmallSize), _lastRows.Ring, _lastRows.Dot, _faces.Frame, _faces.Face);
+        var small = RingIcon.RenderPng(Pixels(SmallSize), _lastRows.Ring, _lastRows.Dot, _faces.Frame, _faces.Face, plate: true);
         var icons = (Big: RingIcon.FromPng(picture, Pixels(Size)), Small: RingIcon.FromPng(small, Pixels(SmallSize)));
         GivenForCheck?.Invoke(picture, (IntPtr)icons.Big, (IntPtr)icons.Small);
         SendMessage(handle, SetIcon, BigIcon, icons.Big);

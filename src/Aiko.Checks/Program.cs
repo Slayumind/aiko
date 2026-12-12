@@ -67,6 +67,12 @@ static class Program
             return;
         }
 
+        if (args is ["--show-button", var buttonState, ..])
+        {
+            ButtonCheck.Run(buttonState);
+            return;
+        }
+
         if (args is ["--snapshot-icon", var iconPath, ..])
         {
             IconSheet.Write(iconPath);
