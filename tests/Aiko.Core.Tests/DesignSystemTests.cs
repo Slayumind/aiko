@@ -127,7 +127,10 @@ public class DesignSystemTests
         static string Token(string name) => $"Tokens.Get<double>(\"{name}\")";
         Assert.Equal(new Dictionary<string, string>
         {
-            ["Press"] = Token("MotionPress"), ["Screen"] = Token("MotionScreen"), ["Hover"] = Token("MotionHover"), ["LoaderBeat"] = "1200",
+            ["Press"] = Token("MotionPress"),
+            ["Screen"] = Token("MotionScreen"),
+            ["Hover"] = Token("MotionHover"),
+            ["LoaderBeat"] = "1200",
         }, durations);
         var tokens = File.ReadAllText(Path.Combine(App, "Theme", "Tokens.xaml"));
         Assert.Equal(["90", "180", "240"], Regex.Matches(tokens, @"x:Key=""Motion\w+"">(\d+)<").Select(m => m.Groups[1].Value));
