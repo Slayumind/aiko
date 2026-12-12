@@ -580,7 +580,6 @@ public enum Strings {
         "OfficeDecks": ("Decks", "Колоды"),
         "OfficeDecksNext": ("next up", "ближайшее"),
         "OfficeDecksCriteria": ("criteria", "критерии"),
-        "OfficeDecksBlockers": ("blockers", "блокеры"),
         "OfficeDecksEmpty": ("No decks yet. Make the first one with N, or ask the agent in a session.", "Колод пока нет. Заведи первую клавишей N или попроси агента в сессии."),
         "OfficeGoal": ("goal", "цель"),
         "OfficeNewDeck": ("New deck", "Новая колода"),
@@ -740,15 +739,12 @@ public enum Strings {
         "OfficeUnread": ("Aiko could not read the Office files just now. Close what holds them and open the Office again.", "Aiko не смогла прочитать файлы Офиса. Закрой то, что их держит, и открой Офис снова."),
         "OfficePartlyWritten": ("Aiko wrote {0} but could not write {1}. Moved cards may be in both files now: look at them before the next change.", "Aiko записала {0}, а {1} — нет. Перенесённые карточки могут быть теперь в обоих файлах: проверь их перед следующим изменением."),
         "OfficeSpoiled": ("{0} of this Office is spoiled, and Aiko cannot read it. The file stays as it is and nothing changes. Fix the file, or bring back a daily copy in Settings, on the page of this environment.", "Файл {0} этого Офиса испорчен, Aiko не может его прочитать. Файл остаётся как есть, и ничего не меняется. Исправь файл или верни дневную копию в настройках, на странице этой среды."),
-        "OfficeMenuToday": ("For today", "На сегодня"),
-        "OfficeMenuTomorrow": ("For tomorrow", "На завтра"),
         "OfficeMenuUnfocus": ("No date", "Без срока"),
         "OfficeMenuOpen": ("Open", "Открыть"),
         "OfficeChipStatus": ("status", "статус"),
         "OfficeChipType": ("type", "тип"),
         "OfficeChipRelease": ("release", "релиз"),
         "OfficeChipFocus": ("when", "срок"),
-        "OfficeChipNoDate": ("none", "нет"),
         "OfficeChipRepeat": ("repeat", "повтор"),
         "OfficeChipNoRelease": ("no release", "без релиза"),
         "OfficeChipNoGoal": ("no goal", "без цели"),
@@ -2697,9 +2693,6 @@ public enum Strings {
     /// criteria
     public static var officeDecksCriteria: String { Strings.get("OfficeDecksCriteria") }
 
-    /// blockers
-    public static var officeDecksBlockers: String { Strings.get("OfficeDecksBlockers") }
-
     /// No decks yet. Make the first one with N, or ask the agent in a session.
     public static var officeDecksEmpty: String { Strings.get("OfficeDecksEmpty") }
 
@@ -3177,12 +3170,6 @@ public enum Strings {
     /// {0} of this Office is spoiled, and Aiko cannot read it. The file stays as it is and nothi...
     public static var officeSpoiled: String { Strings.get("OfficeSpoiled") }
 
-    /// For today
-    public static var officeMenuToday: String { Strings.get("OfficeMenuToday") }
-
-    /// For tomorrow
-    public static var officeMenuTomorrow: String { Strings.get("OfficeMenuTomorrow") }
-
     /// No date
     public static var officeMenuUnfocus: String { Strings.get("OfficeMenuUnfocus") }
 
@@ -3200,9 +3187,6 @@ public enum Strings {
 
     /// when
     public static var officeChipFocus: String { Strings.get("OfficeChipFocus") }
-
-    /// none
-    public static var officeChipNoDate: String { Strings.get("OfficeChipNoDate") }
 
     /// repeat
     public static var officeChipRepeat: String { Strings.get("OfficeChipRepeat") }

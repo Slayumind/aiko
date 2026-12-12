@@ -3782,13 +3782,6 @@
     ]
   ],
   [
-    "OfficeDecksBlockers",
-    [
-      "blockers",
-      "блокеры"
-    ]
-  ],
-  [
     "OfficeDecksEmpty",
     [
       "No decks yet. Make the first one with N, or ask the agent in a session.",
@@ -4902,20 +4895,6 @@
     ]
   ],
   [
-    "OfficeMenuToday",
-    [
-      "For today",
-      "На сегодня"
-    ]
-  ],
-  [
-    "OfficeMenuTomorrow",
-    [
-      "For tomorrow",
-      "На завтра"
-    ]
-  ],
-  [
     "OfficeMenuUnfocus",
     [
       "No date",
@@ -4955,13 +4934,6 @@
     [
       "when",
       "срок"
-    ]
-  ],
-  [
-    "OfficeChipNoDate",
-    [
-      "none",
-      "нет"
     ]
   ],
   [
