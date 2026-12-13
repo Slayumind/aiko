@@ -27,7 +27,7 @@ sealed class ColumnDrag
     private readonly FrameworkElement _host;
     private readonly Canvas _layer = new() { IsHitTestVisible = false };
     private readonly List<(FrameworkElement Area, Panel Rows)> _columns = [];
-    private readonly List<(FrameworkElement Row, int Id, int Column, Func<FrameworkElement>? Copy)> _rows = [];
+    private readonly List<(FrameworkElement Row, int Id, int Column, Func<FrameworkElement> Copy)> _rows = [];
     private (FrameworkElement Row, int Id, int Column, Func<FrameworkElement> Copy, Point From)? _press;
     private Drag? _drag;
 
@@ -67,12 +67,13 @@ sealed class ColumnDrag
     /// area: the whole column, empty space too; rows: the panel the rows stand in, in their order.
     public void Column(FrameworkElement area, Panel rows) => _columns.Add((area, rows));
 
-    /// A row of a column. A row that may not move gets only the click.
-    public void Watch(FrameworkElement row, int id, int column, Action click, Func<FrameworkElement>? copy)
+    /// A row of a column that moves; copy draws it in the air. A row that may not move, such as a
+    /// shipped release, is not given to the drag: the screen gives it the click alone.
+    public void Watch(FrameworkElement row, int id, int column, Action click, Func<FrameworkElement> copy)
     {
         _rows.Add((row, id, column, copy));
         row.PreviewMouseLeftButtonDown += (_, e) =>
-            _press = e.ClickCount == 1 && !Dragging && copy is not null ? (row, id, column, copy, e.GetPosition(_host)) : null;
+            _press = e.ClickCount == 1 && !Dragging ? (row, id, column, copy, e.GetPosition(_host)) : null;
         row.MouseLeftButtonUp += (_, e) =>
         {
             if (!Dragging)
@@ -93,8 +94,7 @@ sealed class ColumnDrag
     }
 
     /// For a picture of the checks: the row lifts off as if it were pressed in its middle and the
-    /// pointer moved by this much, and stays there. False when the row is not on screen or may
-    /// not move.
+    /// pointer moved by this much, and stays there. False when the drag has no such row.
     internal bool Hold(int id, Vector by)
     {
         if (Dragging || _rows.FirstOrDefault(r => r.Id == id) is not { Row: { } row, Copy: { } copy } found)

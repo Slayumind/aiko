@@ -98,10 +98,52 @@ sealed partial class OfficeDeckView
     private FrameworkElement ReleaseRow(DeckMonthRow row, int column)
     {
         var selected = _pick is { Kind: DeckPickKind.Release } pick && pick.Number == row.Release.Number;
-        var lit = _pick is null || selected;
+        var shaded = new Grid();
+        shaded.Children.Add(ReleaseWords(row, selected, bright: selected));
+        if (_pick is not null && !selected)
+        {
+            Spotlight.Shade(shaded);
+        }
+
+        var element = new Border
+        {
+            Background = Brushes.Transparent,
+            Padding = new Thickness(12, 10, 12, 12),
+            Cursor = Cursors.Hand,
+            Child = shaded,
+        };
+        Hover.On(element);
+        element.PreviewMouseLeftButtonDown += (_, e) =>
+        {
+            if (e.ClickCount == 2)
+            {
+                _opened = true;
+                OpenWhole();
+            }
+        };
+        void Click() => Once(() => Select(DeckPick.OfRelease(row.Release.Number)));
+        if (row.Shipped)
+        {
+            element.MouseLeftButtonUp += (_, _) => Click();
+        }
+        else
+        {
+            var id = _shownReleases.Count;
+            _shownReleases.Add(row);
+
+            // In the air the release is bright, as a card is.
+            _drag.Watch(element, id, column, Click, () => ReleaseWords(row, selected, bright: true));
+        }
+
+        return element;
+    }
+
+    /// What a release says in its row and in the copy in the air: the name, the line under it, the bar.
+    private StackPanel ReleaseWords(DeckMonthRow row, bool selected, bool bright)
+    {
         var words = new StackPanel();
         var name = row.Shipped ? row.Release.Name : BracketChoice.Bracketed(row.Release.Name, selected);
-        var title = Widgets.Text(name, "TextBody", selected ? "Ink" : "Muted", FontWeights.Normal);
+        var title = Widgets.Text(name, "TextBody", bright ? "Ink" : "Muted", FontWeights.Normal);
         title.TextTrimming = TextTrimming.CharacterEllipsis;
         title.ToolTip = row.Release.Name;
         if (row.Shipped)
@@ -136,50 +178,16 @@ sealed partial class OfficeDeckView
             words.Children.Add(bar);
         }
 
-        var shaded = new Grid();
-        shaded.Children.Add(words);
-        if (!lit)
-        {
-            Spotlight.Shade(shaded);
-        }
-
-        var element = new Border
-        {
-            Background = Brushes.Transparent,
-            Padding = new Thickness(12, 10, 12, 12),
-            Cursor = Cursors.Hand,
-            Child = shaded,
-        };
-        Hover.On(element);
-        var id = _shownReleases.Count;
-        _shownReleases.Add(row);
-        element.PreviewMouseLeftButtonDown += (_, e) =>
-        {
-            if (e.ClickCount == 2)
-            {
-                _opened = true;
-                OpenWhole();
-            }
-        };
-        if (row.Shipped)
-        {
-            element.MouseLeftButtonUp += (_, _) => Once(() => Select(DeckPick.OfRelease(row.Release.Number)));
-        }
-        else
-        {
-            _drag.Watch(element, id, column, () => Once(() => Select(DeckPick.OfRelease(row.Release.Number))), null);
-        }
-
-        return element;
+        return words;
     }
 
-    /// A release was let go in another month: it takes that month, above the release it was let
-    /// go before. The owner moves it.
+    /// A release was let go in a month: it takes that month, above the release it was let go before.
+    /// Let go where it was, nothing changes. The owner moves it.
     private void DroppedRelease(int id, int column, int? beforeId)
     {
         var row = _shownReleases[id];
         var before = beforeId is { } at ? _shownReleases[at].Release.Number : (int?)null;
-        if (column >= OfficePlan.Months.Length || (DeckMonths.ColumnOf(row.Release, OfficeStore.Today) == (DeckMonth)column && before == null))
+        if (DeckMonths.ColumnOf(row.Release, OfficeStore.Today) == (DeckMonth)column && before == _months[column].Next(row.Release.Number))
         {
             return;
         }
