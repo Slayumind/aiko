@@ -146,11 +146,11 @@ final class DeckScreen: OfficeScreen {
         scene?.change(store) { OfficeBoard.drop($0, id, when, before, OfficeStore.now) }
     }
 
-    /// A release was let go in another month: it takes that month, above the release it was let go
-    /// before. The owner moves it.
+    /// A release was let go in a month: it takes that month, above the release it was let go before.
+    /// Let go where it was, nothing changes. The owner moves it.
     private func droppedRelease(_ id: Int, _ at: Int, _ before: Int?) {
         guard let store, let release = store.office.findRelease(id), OfficePlan.months.indices.contains(at),
-              before != nil || DeckMonths.columnOf(release, OfficeStore.today) != DeckMonth.allCases[at] else { return }
+              DeckMonths.columnOf(release, OfficeStore.today) != DeckMonth.allCases[at] || before != months[at].next(id) else { return }
         scene?.change(store) { OfficeReleases.plan($0, id, OfficePlan.months[at], OfficeStore.today, .owner, before: before) }
     }
 

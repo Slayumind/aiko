@@ -195,6 +195,11 @@ struct OfficeDecksCaseTests {
 
         let bars = board.flatMap(\.rows).filter { !$0.bar.isEmpty }.map(\.release.number)
         #expect((want?["bars"]?.arrayValue ?? []).map { Self.int($0) } == bars)
+
+        for row in want?["next"]?.arrayValue ?? [] {
+            let next = board[Self.int(Self.at(row, 0))].next(Self.int(Self.at(row, 1)))
+            #expect(Self.maybe(Self.at(row, 2)) == next, "\(row.toJsonString(escaping: .relaxed))")
+        }
     }
 
     /// ↑↓ on a deck by months go through its releases in reading order, the shipped ones last (D-595).

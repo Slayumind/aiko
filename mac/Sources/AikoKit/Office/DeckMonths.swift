@@ -38,6 +38,12 @@ public struct DeckMonthRow: Sendable, Equatable {
 public struct DeckMonthColumn: Sendable, Equatable {
     public let when: DeckMonth
     public let rows: [DeckMonthRow]
+
+    /// The release after this one, nil for the last or for a release of another column: a release
+    /// let go before it stays where it was.
+    public func next(_ release: Int) -> Int? {
+        rows.drop { $0.release.number != release }.dropFirst().first?.release.number
+    }
 }
 
 /// A deck by months (D-595): the releases of the deck in this month, the next one, later, and the
