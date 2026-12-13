@@ -52,7 +52,7 @@ sealed class OfficeReleaseView : OfficeView
     public override IReadOnlyDictionary<DeckId, string>? Weights =>
         DeckWeights.OfPlan(OfficePlan.Board([.. Scene.Stores.Select(store => new PlanOffice(store.Environment.Name, store.Office))], PlanScale.Day, OfficeStore.Today));
 
-    protected override OfficeWork? Selected => new(_store, WorkKind.Release, _number);
+    protected internal override OfficeWork? Selected => new(_store, WorkKind.Release, _number);
 
     public override void Refresh()
     {

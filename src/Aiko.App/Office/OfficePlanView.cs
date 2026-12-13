@@ -142,7 +142,7 @@ sealed class OfficePlanView : OfficeView
         }
     }
 
-    protected override OfficeWork? Selected => PlanSelection.Work(_pick) is { } key
+    protected internal override OfficeWork? Selected => PlanSelection.Work(_pick) is { } key
         ? new OfficeWork(Scene.StoreOf(key.Environment), _pick!.Kind == PlanPickKind.Card ? WorkKind.Card : WorkKind.Release, key.Number)
         : null;
 

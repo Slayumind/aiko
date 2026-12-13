@@ -103,7 +103,7 @@ sealed class OfficeDashboardView : OfficeView
     public override StageSplit Split => _split;
 
     /// A card in the week, a release in the quarter.
-    protected override OfficeWork? Selected => DashSelection.Openable(_pick) is { } key
+    protected internal override OfficeWork? Selected => DashSelection.Openable(_pick) is { } key
         ? new OfficeWork(Scene.StoreOf(key.Environment), _scale == DashScale.Week ? WorkKind.Card : WorkKind.Release, key.Number)
         : null;
 

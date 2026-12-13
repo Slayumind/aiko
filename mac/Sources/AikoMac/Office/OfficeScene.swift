@@ -144,7 +144,8 @@ final class OfficeScene: ObservableObject, DocumentHost {
 
     func go(_ next: OfficePlace) {
         guard next != place else {
-            redraw()
+            // The person may have selected something else there since: the card asked for opens again.
+            if next.shows(screen.selected) { redraw() } else { showPlace() }
             return
         }
         back.append(place)

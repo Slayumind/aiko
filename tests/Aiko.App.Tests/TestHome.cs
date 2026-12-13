@@ -17,7 +17,22 @@ public sealed class TestHome : IDisposable
         ThisComputer.MoveTo(Root);
     }
 
-    public void Dispose() => Directory.Delete(Root, recursive: true);
+    /// The watch of a store may still read a file it saw change: the folder goes a moment later.
+    public void Dispose()
+    {
+        for (var tries = 0; ; tries++)
+        {
+            try
+            {
+                Directory.Delete(Root, recursive: true);
+                return;
+            }
+            catch (IOException) when (tries < 20)
+            {
+                Thread.Sleep(50);
+            }
+        }
+    }
 
     /// The files of the home, as paths inside it.
     public IReadOnlyList<string> Files() =>

@@ -32,7 +32,14 @@ enum OfficePage
 /// the release to show first. A screen of all environments has no environment. Filter is the group
 /// the search opens on: Ctrl+Shift+K opens it on the conversations (D-557).
 /// Card is the card to select on the Deck screen; a Release is selected there too (D-579).
-sealed record OfficePlace(OfficePage Page, string? Deck = null, int? Release = null, string? Environment = null, SearchGroup? Filter = null, int? Card = null);
+sealed record OfficePlace(OfficePage Page, string? Deck = null, int? Release = null, string? Environment = null, SearchGroup? Filter = null, int? Card = null)
+{
+    /// Whether the screen of this place has its card or release selected; a place that names
+    /// neither asks for nothing.
+    public bool Shows(OfficeWork? selected) => Card is { } card
+        ? selected is { Kind: WorkKind.Card } && selected.Number == card
+        : Release is not { } release || (selected is { Kind: WorkKind.Release } && selected.Number == release);
+}
 
 /// What the Office sees of the window around it: the latest limits of an environment by its name,
 /// for the column of decks and the dashboard (D-595), and how many agents wait, for the dashboard
@@ -79,7 +86,7 @@ abstract class OfficeView
 
     /// The card or the release selected on the screen, which Ctrl+Enter goes into; null when the
     /// selection is something else or nothing.
-    protected abstract OfficeWork? Selected { get; }
+    protected internal abstract OfficeWork? Selected { get; }
 
     /// For the keys line: whether a session works on the selected already, null with no card or
     /// release selected.
@@ -487,6 +494,13 @@ sealed class OfficeScene : Border, IDocumentHost
     {
         if (place == Place)
         {
+            // The person may have selected something else there since: the card asked for opens again.
+            if (!place.Shows(_view?.Selected))
+            {
+                ShowPlace();
+                return;
+            }
+
             Redraw();
             return;
         }
