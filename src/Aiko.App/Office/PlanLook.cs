@@ -47,7 +47,8 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
 
     /// The head of a deck group: its icon, its name and its count on the right. Selected, the name
     /// is in brackets and ink. No count when the title above already says the same number.
-    public FrameworkElement DeckHead(string code, int? count, bool selected, Action click)
+    /// Not lit, it goes under the veil with its rows.
+    public FrameworkElement DeckHead(string code, int? count, bool selected, Action click, bool lit = true)
     {
         var row = new DockPanel { Background = Brushes.Transparent, Cursor = Cursors.Hand, Margin = new Thickness(0, 8, 0, 3) };
         if (count is { } shown)
@@ -76,7 +77,15 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
         }
 
         OnClick(row, click);
-        return row;
+        if (lit)
+        {
+            return row;
+        }
+
+        var veiled = new Grid();
+        veiled.Children.Add(row);
+        Spotlight.Shade(veiled);
+        return veiled;
     }
 
     /// A row of a column: the sign, the title that wraps and the meta on the right. Dim rows fade

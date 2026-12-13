@@ -21,6 +21,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- **The charts of the dashboard say what they show.** On Windows a division under the mouse names its
+  card or release and the deck, and in Spend the deck and its tokens.
+- **The Plan goes quiet as a whole.** With a card or a release selected, the names of the other decks
+  fade with their rows.
 - **The settings button on the Mac.** While the settings are open, its highlight reaches the edge of
   the window.
 

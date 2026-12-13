@@ -116,6 +116,21 @@ static class SteadyRedrawCheck
                 scene.Go(new OfficePlace(OfficePage.Dashboard));
                 await Task.Delay(800);
                 var bars = Tree.Walk(scene).OfType<FlatBar>().ToList();
+
+                // The mouse rests on a division: its tip opens, for the done cards as for the spend.
+                // A tip set on the bar as the mouse moved never showed (AIKO-690).
+                var named = bars.Where(bar => bar.DivisionAt(Middle(bar))?.Tip is not null).ToList();
+                var tips = 0;
+                foreach (var bar in named)
+                {
+                    bar.Point(Middle(bar));
+                    await Task.Delay(1200);
+                    tips += bar.TipForCheck is null ? 0 : 1;
+                    bar.RaiseEvent(new System.Windows.Input.MouseEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0) { RoutedEvent = System.Windows.Input.Mouse.MouseLeaveEvent });
+                    Check("the tip goes with the mouse", bar.TipForCheck is null);
+                }
+
+                Check($"a division under the mouse says what it is ({tips} of {named.Count})", named.Count > 0 && tips == named.Count);
                 var deck = store.Office.Decks.FirstOrDefault();
                 if (deck is not null && bars.Count > 0)
                 {
@@ -188,6 +203,8 @@ static class SteadyRedrawCheck
         application.Run();
         return failed ? 1 : 0;
     }
+
+    private static Point Middle(FlatBar bar) => new(bar.ActualWidth / 2, bar.ActualHeight - 2);
 
     /// The light of a deck there and back three times, after a first light that may cut the veils
     /// of the bars once: how many layouts the scene had and how many times a bar was drawn.

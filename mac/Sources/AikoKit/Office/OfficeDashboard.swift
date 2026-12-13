@@ -151,6 +151,12 @@ public enum OfficeDashboard {
         max(0, back + step)
     }
 
+    /// The words over a division of a column: the card or release it stands for and its deck, or the
+    /// deck with its count when one division stands for many.
+    public static func tip(_ titles: [String], _ deck: String) -> String {
+        titles.count == 1 ? titles[0] + "\n" + deck : deck + " · \(titles.count)"
+    }
+
     /// The day of a moment on the clock of now.
     public static func dayOf(_ at: OfficeMoment, _ now: OfficeMoment) -> DateOnly {
         OfficeMoment(ticks: at.ticks, offsetMinutes: now.offsetMinutes).day

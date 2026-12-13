@@ -456,7 +456,7 @@ sealed class OfficeDashboardView : OfficeView
                 block.Level,
                 block.Width,
                 Dim: !DashSelection.Lit(_pick, column, block),
-                Tip: block.Items.Count == 1 ? items[block.Items[0]].Title : _look.DeckName(block.Group!),
+                Tip: OfficeDashboard.Tip([.. block.Items.Select(at => items[at].Title)], _look.DeckName(block.Group!)),
                 Tag: block,
                 Group: block.Group))
             .Reverse()

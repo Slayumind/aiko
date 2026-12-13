@@ -70,6 +70,10 @@ struct OfficePlanCaseTests {
             let pick = Self.pick(row["pick"])
             let lit = Self.board(scale).rows.filter { PlanSelection.lit(pick, $0, scale) }.map(Self.name)
             #expect(Self.strings(row["rows"]) == lit, "\(row.toJsonString(escaping: .relaxed))")
+            let heads = Self.board(scale).columns.flatMap { column in
+                column.groups.filter { PlanSelection.lit(pick, $0, scale) }.map { "\(column.index):\($0.deck)" }
+            }
+            #expect(Self.strings(row["heads"]) == heads, "\(row.toJsonString(escaping: .relaxed))")
         }
     }
 

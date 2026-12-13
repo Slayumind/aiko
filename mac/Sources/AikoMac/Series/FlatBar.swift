@@ -60,10 +60,11 @@ struct FlatBar: View {
                         .overlay(Theme.background.opacity(division.dim ? 1 - Theme.shadeShare : 0))
                         .veiled(spot != nil && division.group != spot)
                         .frame(width: boxes[at].width, height: boxes[at].height)
-                        .offset(x: boxes[at].minX, y: boxes[at].minY)
                         .tip(division.tip ?? "")
                         .onTapGesture { clicked?(division) }
                         .allowsHitTesting(division.tip != nil || clicked != nil)
+                        // Last, so the pointer finds the division where it is drawn.
+                        .offset(x: boxes[at].minX, y: boxes[at].minY)
                 }
             }
         }

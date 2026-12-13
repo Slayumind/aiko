@@ -75,6 +75,8 @@ public class OfficePlanCaseTests
             var pick = Pick(row.GetProperty("pick"));
             var lit = Board(scale).Rows.Where(r => PlanSelection.Lit(pick, r, scale)).Select(Name);
             Assert.True(Strings(row.GetProperty("rows")).SequenceEqual(lit), row.GetRawText());
+            var heads = Board(scale).Columns.SelectMany(column => column.Groups.Where(group => PlanSelection.Lit(pick, group, scale)).Select(group => $"{column.Index}:{group.Deck}"));
+            Assert.True(Strings(row.GetProperty("heads")).SequenceEqual(heads), row.GetRawText());
         }
     }
 
