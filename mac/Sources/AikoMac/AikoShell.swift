@@ -282,6 +282,7 @@ final class AikoShell {
     /// looking at. The shim has the same door under AIKO_SHIM_SELF_TEST.
     func selfTest(_ what: String, value: String? = nil) {
         selfTesting = true
+        ShipSound.silent = true
         island.changingNothing = true
         // A check opens the screen it looks at; the window does not start on the Plan.
         terminal.shownOnce = true

@@ -205,24 +205,34 @@ class DocumentPage: ObservableObject {
     }
 
     /// The moment of done or ship (mock-judge, mock-rw2): the divisions of a bar light up one by one.
-    /// Without motion they are lit at once. show draws the bar with so many lit.
-    func lightOneByOne(_ count: Int, _ show: @escaping @MainActor (Int) -> Void) {
+    /// Many go faster (FillMoment). Without motion they are lit at once. show draws the bar with so
+    /// many lit. Gives back the moment, for its sound. The count follows the clock, not the ticks, so
+    /// a late tick catches up and the light stays with the sound.
+    @discardableResult
+    func lightOneByOne(_ count: Int, _ show: @escaping @MainActor (Int) -> Void) -> FillMoment {
         moment?.invalidate()
+        let usual = Motion.screen * 1000
         guard !Motion.reduceMotion, count > 0 else {
             show(count)
-            return
+            return .still(usual)
         }
+        let fill = FillMoment(count: count, usualStepMs: usual)
         var lit = 0
         show(lit)
-        let timer = Timer(timeInterval: Motion.screen, repeats: true) { [weak self] _ in
+        let start = ProcessInfo.processInfo.systemUptime
+        let timer = Timer(timeInterval: fill.stepMs / 1000, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated {
-                lit += 1
-                show(lit)
+                let now = fill.litAt((ProcessInfo.processInfo.systemUptime - start) * 1000)
+                if now > lit {
+                    lit = now
+                    show(lit)
+                }
                 if lit >= count { self?.moment?.invalidate() }
             }
         }
         moment = timer
         RunLoop.main.add(timer, forMode: .common)
+        return fill
     }
 }
 

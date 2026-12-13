@@ -17,6 +17,10 @@ static class TerminalLog
     public static void LinkNotOpened() =>
         Log.Write("terminal: a link in the output of a command line did not open");
 
+    /// The icon of the pin on the taskbar could not be changed (D-632).
+    public static void PinNotChanged(int error) =>
+        Log.Write($"taskbar: the icon of the pin did not change, error 0x{error:x8}");
+
     public static void Exited(string environment, bool shell, int exitCode) =>
         Log.Write($"terminal: {(shell ? "a shell" : "Claude Code")} for {environment} exited with {exitCode}");
 }

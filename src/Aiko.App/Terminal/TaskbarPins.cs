@@ -21,9 +21,38 @@ static class TaskbarPins
 
     private const ushort Text = 31;
 
-    private static string Folder => Path.Combine(
+    private static readonly string Pinned = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        @"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar");
+        @"Microsoft\Internet Explorer\Quick Launch\User Pinned");
+
+    private static string Folder => Path.Combine(Pinned, "TaskBar");
+
+    /// The shortcuts of pins made from the button of a window, each in a folder of its own. One stays
+    /// here after the pin is gone, so the list in the registry says whether there is a pin.
+    private static string ButtonPins => Path.Combine(Pinned, "ImplicitAppShortcuts");
+
+    /// The shortcut of the pin a window with this id stands on, or null when there is none to change.
+    public static PinShortcut? Shortcut(string appId, string program)
+    {
+        var fromButton = appId == TaskbarIdentity.Own;
+        var folder = fromButton ? ButtonPins : Folder;
+        if (!Directory.Exists(folder))
+        {
+            return null;
+        }
+
+        foreach (var file in Directory.EnumerateFiles(folder, "*.lnk", SearchOption.AllDirectories))
+        {
+            if (ReadPin(file) is { } pin && (Same(pin.AppId, appId) || (pin.AppId is null && Same(pin.Target, program))))
+            {
+                return new PinShortcut(file, pin.Target, fromButton);
+            }
+        }
+
+        return null;
+    }
+
+    private static bool Same(string? one, string other) => string.Equals(one, other, StringComparison.OrdinalIgnoreCase);
 
     /// Every pin the folder has. A shortcut that cannot be read is left out: it is not Aiko's.
     public static IReadOnlyList<TaskbarPin> Read()
@@ -41,23 +70,31 @@ static class TaskbarPins
 
         foreach (var file in Directory.EnumerateFiles(Folder, "*.lnk"))
         {
-            var iid = PropertyStoreId;
-            if (SHGetPropertyStoreFromParsingName(file, IntPtr.Zero, 0, ref iid, out var store) != 0)
+            if (ReadPin(file) is { } pin)
             {
-                continue;
-            }
-
-            try
-            {
-                pins.Add(new TaskbarPin(Value(store, AppUserModel, Id), Value(store, Link, LinkTarget)));
-            }
-            finally
-            {
-                Marshal.ReleaseComObject(store);
+                pins.Add(pin);
             }
         }
 
         return pins;
+    }
+
+    private static TaskbarPin? ReadPin(string file)
+    {
+        var iid = PropertyStoreId;
+        if (SHGetPropertyStoreFromParsingName(file, IntPtr.Zero, 0, ref iid, out var store) != 0)
+        {
+            return null;
+        }
+
+        try
+        {
+            return new TaskbarPin(Value(store, AppUserModel, Id), Value(store, Link, LinkTarget));
+        }
+        finally
+        {
+            Marshal.ReleaseComObject(store);
+        }
     }
 
     /// The list of pins Windows keeps in the registry. A pin made from the button of a window lives

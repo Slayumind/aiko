@@ -151,15 +151,19 @@ sealed class OfficeReleasePage : OfficeDocumentPage
         ShowFeed(office);
 
         // Ship is a moment when it happens while the page is open (D-591): the cards of the
-        // release light up one by one under its counts.
-        if (_wasShipped == false && shipped && _release is { } shippedRelease
-            && OfficeReleases.Summary(office, shippedRelease.Number) is { Cards: > 0 } summary)
+        // release light up one by one under its counts, each with a note, and the reward closes it
+        // (D-630). A release with no cards has the reward alone.
+        if (_wasShipped == false && shipped && _release is { } shippedRelease)
         {
-            LightOneByOne(summary.Cards, lit =>
+            var cards = OfficeReleases.Summary(office, shippedRelease.Number)?.Cards ?? 0;
+            ShipSound.Play(LightOneByOne(cards, lit =>
             {
                 _cardsLit = lit;
-                _cardsBar.Show(DocumentParts.Divisions(Enumerable.Repeat(true, summary.Cards), OfficeLook.DeckBrush(deck?.Color), lit));
-            });
+                if (cards > 0)
+                {
+                    _cardsBar.Show(DocumentParts.Divisions(Enumerable.Repeat(true, cards), OfficeLook.DeckBrush(deck?.Color), lit));
+                }
+            }));
         }
 
         _wasShipped = _release is null ? null : shipped;

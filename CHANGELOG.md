@@ -8,6 +8,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- **Shipping a release has a sound.** A note for the divisions of its bar, higher as the bar fills, and
+  a reward at the end. The bar is full in three seconds at most, however many cards there are.
+- **The pinned button is alive on Windows.** Aiko's face and the ring of the limit show on the button
+  pinned to the taskbar, as on one that is not pinned.
+
+### Changed
+
+- **New sounds.** The three sounds of the sessions now come from an eighties arcade.
+
 ### Fixed
 
 - **The settings button on the Mac.** While the settings are open, its highlight reaches the edge of

@@ -66,6 +66,11 @@ sealed class AikoShell : IDisposable
     {
         _changingNothing = changingNothing;
         _island.ChangingNothing = changingNothing;
+        if (!changingNothing)
+        {
+            // Before the window opens: a pin left with a picture by a crash.
+            PinPainter.RestAll();
+        }
 
         _tray.Open();
 

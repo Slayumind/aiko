@@ -31,6 +31,7 @@ stamp, not a table (D-255).
 | `shell-ask/` | what a command line asks Claude Code and how it reads the answer, and the link under a Ctrl+click (`ShellAsk`, `ShellLink`) |
 | `shell-screen/` | how the output of a command line is laid out and cut into one block per command by the marks of shell integration, from real recordings of three shells (`ShellScreen`, `ShellBlocks`, `VtParser`) |
 | `notices/` | which change of a session plays the sound, and the counts and the one sign of the tray and the taskbar button (`Notices`, `SessionCounts`) |
+| `fill-moment/` | how the divisions of a bar light up one by one, which of them sound and with which note, and when the reward comes as a release ships (`FillMoment`, D-630) |
 | `taskbar-button/` | what the middle and the corner of the taskbar button of the terminal window show, and which app id the window takes so that Windows draws it (`ButtonLook`, `TaskbarIdentity`); Windows only, the Mac has no taskbar button |
 | `window-signal/` | which state colours the terminal window: a question, a limit near its end, a stopped session or work |
 | `voice-tint/` | the colour of the voice of the personality in the terminal output |

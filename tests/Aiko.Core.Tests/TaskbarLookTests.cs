@@ -13,7 +13,7 @@ public class TaskbarLookTests
         foreach (var row in SpecCases.Json("taskbar-button").GetProperty("looks").EnumerateArray())
         {
             var look = ButtonLook.For(
-                row.GetProperty("pinned").GetBoolean(),
+                Enum.Parse<PinPicture>(row.GetProperty("pin").GetString()!),
                 row.GetProperty("face").GetBoolean(),
                 Enum.Parse<BadgeKind>(row.GetProperty("badge").GetString()!));
 
@@ -40,6 +40,20 @@ public class TaskbarLookTests
             var name = row.GetProperty("name").GetString();
             Assert.True(Text(row.GetProperty("appId")) == appId, $"{name}: app id {appId}");
             Assert.True(row.GetProperty("pinned").GetBoolean() == pinned, $"{name}: pinned {pinned}");
+        }
+    }
+
+    [Fact]
+    public void Aiko_changes_the_icon_of_a_pin_only_when_it_is_its_own()
+    {
+        var cases = SpecCases.Json("taskbar-button");
+        var program = cases.GetProperty("program").GetString()!;
+        var pictures = cases.GetProperty("pictures").GetString()!;
+        foreach (var row in cases.GetProperty("icons").EnumerateArray())
+        {
+            var may = TaskbarIdentity.MayDraw(Text(row.GetProperty("file")), program, pictures);
+
+            Assert.True(row.GetProperty("may").GetBoolean() == may, row.GetProperty("name").GetString());
         }
     }
 

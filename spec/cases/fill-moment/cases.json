@@ -1,0 +1,12 @@
+{
+  "comment": "The moment a release ships (D-591, D-630): the divisions of its bar light up one by one and each sounds, then the reward. usual: the step between two divisions in ms when there are few. step: the step for so many divisions, so the whole bar is full in 3 seconds at most. notes: which division plays which note of the eight, as division:note, counted from 1: the note follows the fill, the last division plays the highest, and divisions closer than 90 ms to the one that played last are silent. reward: when the reward plays, in ms from the start. lit: how many divisions are lit after so many ms ([ms, lit]).",
+  "usual": 160,
+  "moments": [
+    { "count": 0, "step": 160, "notes": [], "reward": 0, "lit": [[0, 0], [500, 0]] },
+    { "count": 1, "step": 160, "notes": ["1:8"], "reward": 320, "lit": [[0, 0], [159, 0], [160, 1], [900, 1]] },
+    { "count": 4, "step": 160, "notes": ["1:1", "2:3", "3:5", "4:8"], "reward": 800, "lit": [[320, 2], [640, 4], [5000, 4]] },
+    { "count": 8, "step": 160, "notes": ["1:1", "2:2", "3:3", "4:4", "5:5", "6:6", "7:7", "8:8"], "reward": 1440, "lit": [[1279, 7], [1280, 8]] },
+    { "count": 30, "step": 100, "notes": ["1:1", "2:1", "3:1", "4:1", "5:1", "6:2", "7:2", "8:2", "9:2", "10:3", "11:3", "12:3", "13:3", "14:4", "15:4", "16:4", "17:4", "18:5", "19:5", "20:5", "21:5", "22:6", "23:6", "24:6", "25:6", "26:7", "27:7", "28:7", "29:7", "30:8"], "reward": 3100, "lit": [[3000, 30]] },
+    { "count": 60, "step": 50, "notes": ["1:1", "3:1", "5:1", "7:1", "9:1", "11:2", "13:2", "15:2", "17:2", "19:3", "21:3", "23:3", "25:3", "27:4", "29:4", "31:4", "33:4", "35:5", "37:5", "39:5", "41:5", "43:5", "45:6", "47:6", "49:6", "51:6", "53:7", "55:7", "57:7", "59:7"], "reward": 3050, "lit": [[49, 0], [1500, 30], [3000, 60]] }
+  ]
+}
