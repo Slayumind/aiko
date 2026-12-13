@@ -19,6 +19,8 @@ static class Program
     static void Main(string[] args)
     {
         RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
+        ShipSound.Silent = true;
+        PinPainter.Off = true;
 
         // Before any window is made: the words are picked when a control is created. AIKO_TRY_LANGUAGE=
         // English or Russian draws in that language and leaves the settings file alone.
@@ -70,6 +72,14 @@ static class Program
         if (args is ["--show-button", var buttonState, ..])
         {
             ButtonCheck.Run(buttonState);
+            return;
+        }
+
+        // The icon of a pin written into a copy of a shortcut and read back: --try-pin copy.lnk icon.ico report.txt (D-632)
+        if (args is ["--try-pin", var shortcut, var pinIcon, var pinReport])
+        {
+            var pin = new PinShortcut(shortcut, null, FromButton: false);
+            File.WriteAllLines(pinReport, [$"before: {pin.Icon()}", $"put: {pin.Put(pinIcon)}", $"after: {pin.Icon()}"]);
             return;
         }
 

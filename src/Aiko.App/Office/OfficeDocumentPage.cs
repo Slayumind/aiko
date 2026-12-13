@@ -227,28 +227,40 @@ abstract class OfficeDocumentPage : Grid
     }, DispatcherPriority.Input);
 
     /// The moment of done or ship (mock-judge, mock-rw2): the divisions of the bar light up one by
-    /// one, 160 ms apart. Without motion they are lit at once. show draws the bar with so many lit.
-    protected void LightOneByOne(int count, Action<int> show)
+    /// one, 160 ms apart, and faster when there are many (FillMoment). Without motion they are lit at
+    /// once. show draws the bar with so many lit. Gives back the moment, for its sound. The count
+    /// follows the clock, not the ticks, so a late tick catches up and the light stays with the sound.
+    protected FillMoment LightOneByOne(int count, Action<int> show)
     {
         _moment?.Stop();
+        var usual = Motion.Screen.TimeSpan.TotalMilliseconds;
         if (!Motion.IsOn || count == 0)
         {
             show(count);
-            return;
+            return FillMoment.Still(usual);
         }
 
+        var moment = new FillMoment(count, usual);
         var lit = 0;
         show(lit);
-        _moment = new DispatcherTimer(DispatcherPriority.Render) { Interval = Motion.Screen.TimeSpan };
-        _moment.Tick += (_, _) =>
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var timer = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(moment.StepMs) };
+        timer.Tick += (_, _) =>
         {
-            show(++lit);
+            var now = moment.LitAt(clock.Elapsed.TotalMilliseconds);
+            if (now > lit)
+            {
+                show(lit = now);
+            }
+
             if (lit >= count)
             {
-                _moment.Stop();
+                timer.Stop();
             }
         };
-        _moment.Start();
+        _moment = timer;
+        timer.Start();
+        return moment;
     }
 
     /// A part with nothing to show takes no room.

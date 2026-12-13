@@ -35,8 +35,8 @@ public class TerminalPrivacyTests
             }
         }
 
-        // Started, StartFailed, LinkNotOpened, Exited.
-        Assert.Equal(4, methods);
+        // Started, StartFailed, LinkNotOpened, PinNotChanged, Exited.
+        Assert.Equal(5, methods);
     }
 
     private static IEnumerable<string> TerminalSources() =>

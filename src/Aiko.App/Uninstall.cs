@@ -108,6 +108,12 @@ static class Uninstall
 
         Startup.Set(false);
 
+        // The pin has a picture from a folder that goes.
+        if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 17763))
+        {
+            PinPainter.RestAll();
+        }
+
         // The OpenAI key of voice input is not in a folder of Aiko: Windows keeps it (D-313).
         ModelDownload.Stop();
         VoiceKey.Remove();
