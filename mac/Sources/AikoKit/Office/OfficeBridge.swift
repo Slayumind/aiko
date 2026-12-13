@@ -85,8 +85,9 @@ public enum OfficeBridge {
     }
 
     /// What the start hook knows: its input and the variable Aiko's terminal sets for the session.
-    public static func startFrom(_ environment: String, _ hookInput: String?, _ sessionVariable: String?) -> OfficeStart {
-        OfficeStart(environment, folder: folderIn(hookInput), source: sourceIn(hookInput), session: sessionId(sessionVariable))
+    public static func startFrom(_ environment: String, _ hookInput: String?, _ sessionVariable: String?, officeFolder: String? = nil) -> OfficeStart {
+        OfficeStart(environment, folder: folderIn(hookInput), source: sourceIn(hookInput), session: sessionId(sessionVariable),
+            officeFolder: officeFolder)
     }
 
     public static func startOutput(_ office: OfficeData, _ start: OfficeStart) -> String {

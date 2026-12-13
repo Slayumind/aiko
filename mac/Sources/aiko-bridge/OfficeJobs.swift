@@ -27,7 +27,7 @@ extension Bridge {
         }
 
         let session = ProcessInfo.processInfo.environment[TerminalEvent.sessionVariable]
-        write(OfficeBridge.startOutput(read.book.office, OfficeBridge.startFrom(environments.here.name, input, session)))
+        write(OfficeBridge.startOutput(read.book.office, OfficeBridge.startFrom(environments.here.name, input, session, officeFolder: folder)))
     }
 
     /// The MCP server with the Office tools: one JSON-RPC message per line, until Claude Code closes

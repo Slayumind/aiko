@@ -18,7 +18,8 @@ struct OfficeStartTests {
         #expect(!rows.isEmpty)
         for row in rows {
             let name = row["name"]?.stringValue ?? ""
-            let start = OfficeBridge.startFrom(environment, row["input"]?.toJsonString(), row["session"]?.stringValue)
+            let start = OfficeBridge.startFrom(environment, row["input"]?.toJsonString(), row["session"]?.stringValue,
+                officeFolder: cases["officeFolder"]?.stringValue)
 
             let text = OfficeBridge.startText(office, start)
 

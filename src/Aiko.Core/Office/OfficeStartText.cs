@@ -2,9 +2,12 @@ namespace Aiko.Core.Office;
 
 /// What the start hook knows about the session: the environment, the folder from the "cwd" of its
 /// input, why the session started (its "source"), and the id Aiko's terminal gave it, or null
-/// outside the terminal.
-public sealed record OfficeStart(string Environment, string? Folder = null, string? Source = null, string? Session = null)
+/// outside the terminal. OfficeFolder is the folder of the Office of the environment.
+public sealed record OfficeStart(string Environment, string? Folder = null, string? Source = null, string? Session = null, string? OfficeFolder = null)
 {
+    /// The session runs in the folder of the Office itself: its work can be about any deck.
+    public bool InOffice => Folder is not null && OfficeFolder is not null && FolderPaths.Same(Folder, OfficeFolder);
+
     /// After /compact and on resume the conversation goes on: the owner is not asked again where
     /// the work comes from (D-547). "startup", "clear" and no source start a new conversation.
     public bool GoesOn => Source is "compact" or "resume";
@@ -30,7 +33,7 @@ public static class OfficeStartText
         // A folder of no deck, with no card linked to the session, is likely not work of the
         // Office at all (VS Code in somebody's project): one quiet line, no question and no rules.
         // The rules are in the office skill for when the owner asks (D-601).
-        if (work is null && OfficeRefs.DeckOfFolder(office, start.Folder) is null)
+        if (work is null && !start.InOffice && OfficeRefs.DeckOfFolder(office, start.Folder) is null)
         {
             return Quiet(start.Environment);
         }
@@ -38,9 +41,15 @@ public static class OfficeStartText
         var sections = new List<StartSection>
         {
             StartSection.Fixed(Intro(start.Environment)),
-            StartSection.Fixed(Opening(start, work is not null)),
-            StartSection.Fixed(DeckLine(office, start.Folder, start.GoesOn)),
         };
+
+        // Who opens a session in the folder of the Office works with the Office: nothing to ask.
+        if (start.GoesOn || !start.InOffice)
+        {
+            sections.Add(StartSection.Fixed(Opening(start, work is not null)));
+        }
+
+        sections.Add(StartSection.Fixed(start.InOffice ? InOfficeLine : DeckLine(office, start.Folder, start.GoesOn)));
         if (work is not null)
         {
             sections.Add(StartSection.Fitting(room => OfficeWorkNow.Fit(office, work, room)));
@@ -50,9 +59,16 @@ public static class OfficeStartText
             sections.Add(StartSection.Fixed(Link));
         }
 
+        sections.Add(StartSection.Fixed(FirstStep));
         sections.Add(StartSection.Fixed(Rules));
         return Compose(sections, MemoryBridge.HookLimit);
     }
+
+    private const string InOfficeLine = "This is the folder of the Office itself: the work can be about any deck.";
+
+    /// Without it the agent takes a task that sounds complete for complete, and goes to the web past
+    /// the cards (D-639, D-640). The owner does not warn that a card exists.
+    public const string FirstStep = "The first step of every new task of the owner, whatever it is about: look in the Office for what is already known of it (office_list with one name or word from the message at a time, when: all, then office_show). Only then the web, the files or an answer. The owner does not say that a card exists: he expects you to know. A general question or a small text, such as a translation, needs no look.";
 
     /// The fixed sections take their place first; each fitting section then gets the room that is
     /// left, in order. Sections are joined by line ends, which count too.
