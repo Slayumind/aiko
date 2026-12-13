@@ -2290,8 +2290,8 @@
   [
     "SkillAikoPolishing",
     [
-      "Runs a polishing round on work you've already seen: your comments, a set number of questions and fix rounds.",
-      "Ведёт круг полишинга по уже увиденной работе: твои комментарии, заранее оговорённое число вопросов и правок."
+      "Improves work you've already seen, following your comments. The number of questions and fix rounds is set in advance.",
+      "Дорабатывает по твоим комментариям то, что тебе уже показали. Сколько будет вопросов и кругов правок, известно заранее."
     ]
   ],
   [
@@ -2304,8 +2304,8 @@
   [
     "SkillAikoTexturing",
     [
-      "Texture sizes picked from the camera, and guide sheets to paint over.",
-      "Размер текстур по камере и листы-подложки для отрисовки."
+      "Works out what texture size the game camera needs, and makes templates to paint over.",
+      "Считает, какого размера нужны текстуры, чтобы в камере игры они были чёткими. Делает шаблоны, поверх которых их рисуют."
     ]
   ],
   [
@@ -2353,8 +2353,8 @@
   [
     "SkillAikoEnvoy",
     [
-      "Takes your errand to a colleague in a work chat and helps them as Aiko. Brings anything outside the task back to you.",
-      "Идёт с твоим поручением к коллеге в рабочий чат и помогает сама, как Айко. Всё, что за рамками задачи, несёт тебе."
+      "Takes your errand to a colleague in a work chat and helps them as Aiko. Brings anything outside the errand back to you.",
+      "Идёт с твоим поручением к коллеге в рабочий чат и помогает от имени Aiko. Если вопрос выходит за рамки поручения, возвращается с ним к тебе."
     ]
   ],
   [
@@ -2374,8 +2374,8 @@
   [
     "SkillAikoWorkCycle",
     [
-      "Takes work from a goal to a release: the stages, which decisions come to you, debugging, polish and the weekly review.",
-      "Ведёт работу от цели до релиза: стадии, какие решения приходят к тебе, дебаг, полишинг и разбор недели."
+      "Takes work from a goal to a release: the stages, the decisions you make, debugging, polish and the weekly review.",
+      "Ведёт работу от цели до релиза: стадии, решения, которые принимаешь ты, поиск ошибок, полишинг и разбор недели."
     ]
   ],
   [
