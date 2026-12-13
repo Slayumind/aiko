@@ -821,7 +821,7 @@ static class Program
 
         void Send(string hookEvent)
         {
-            var start = new System.Diagnostics.ProcessStartInfo(BridgePath.Current()!, "hook")
+            var start = new System.Diagnostics.ProcessStartInfo(CheckBridge.Find()!, "hook")
             {
                 UseShellExecute = false,
                 CreateNoWindow = true,

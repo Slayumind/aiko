@@ -10,21 +10,16 @@ namespace Aiko.Checks;
 /// A check that drives the window runs in a home made for it: two environments, a bound project
 /// and the Offices, all made up. A snapshot and a check that starts the real Claude Code need the
 /// person's accounts: they see a copy of Aiko's files, and what they write goes into the copy. The
-/// checks that talk to the bridge stay at the real folders, as the bridge is a program of its own
-/// and writes there; they leave only a probe session, and take it away.
+/// bridge is a program of its own: a check starts the one built for it (CheckBridge), which finds
+/// the same home.
 static class CheckHome
 {
-    private static readonly string[] WithBridge = ["--try-activity", "--try-editor", "--try-terminal-hooks"];
-    private static readonly string[] WithAccounts = ["--try-terminal", "--try-claude", "--try-commands", "--spend-scan"];
+    private static readonly string[] WithAccounts = ["--try-terminal", "--try-claude", "--try-commands", "--try-editor", "--try-terminal-hooks", "--spend-scan"];
 
     public static void Open(string check)
     {
-        if (WithBridge.Contains(check))
-        {
-            return;
-        }
-
         var root = CheckFolder.Fresh("home");
+        Environment.SetEnvironmentVariable(CheckBridge.HomeVariable, root);
         var real = ThisComputer.Folders;
         if (check.StartsWith("--snapshot", StringComparison.Ordinal) || check.StartsWith("--show", StringComparison.Ordinal) || WithAccounts.Contains(check))
         {

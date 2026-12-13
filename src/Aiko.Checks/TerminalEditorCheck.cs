@@ -80,7 +80,7 @@ static class TerminalEditorCheck
 
         // ---- Claude Code ----
         var claude = ClaudeLauncher.FindClaude();
-        var bridge = BridgePath.Current();
+        var bridge = CheckBridge.Find();
         if (claude is null || bridge is null)
         {
             check("claude and the bridge are found", false, "");
@@ -95,7 +95,7 @@ static class TerminalEditorCheck
         var config = ClaudeConfigFolder.Resolve(null, home);
         var inherited = Environment.GetEnvironmentVariables().Keys.Cast<string>().ToList();
         var plan = ClaudeLaunchPlan.For(new LaunchRequest(config, home, "check", id, false, hooks, PicturesFolder: pictures), inherited);
-        var arguments = plan.Arguments.Concat(["--model", "haiku", "--permission-mode", "default"])
+        var arguments = plan.Arguments.Concat(ClaudeOfCheck.Arguments)
             .Select(argument => argument.Contains(' ') ? $"\"{argument}\"" : argument);
 
         var screen = new StringBuilder();

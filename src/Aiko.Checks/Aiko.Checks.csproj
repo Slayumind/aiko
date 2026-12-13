@@ -18,6 +18,8 @@
   <ItemGroup>
     <ProjectReference Include="..\Aiko.App\Aiko.App.csproj" />
     <ProjectReference Include="..\Aiko.Core\Aiko.Core.csproj" />
+    <!-- Built with it and started as a program, never linked in. -->
+    <ProjectReference Include="..\Aiko.Checks.Bridge\Aiko.Checks.Bridge.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
   <ItemGroup>
