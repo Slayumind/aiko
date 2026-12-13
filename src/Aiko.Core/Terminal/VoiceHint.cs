@@ -88,6 +88,13 @@ public static class VoiceHint
         return hint.Length == 0 ? "" : hint + ".";
     }
 
+    /// The items of the hint one by one, for a recogniser that takes a list (D-641). OpenAI refuses the
+    /// whole session when a keyword has "<", ">" or a line break.
+    public static IReadOnlyList<string> Keywords(string hint) =>
+        [.. (hint.EndsWith('.') ? hint[..^1] : hint).Split(',')
+            .Select(item => LineBreak.Replace(item.Replace("<", "").Replace(">", ""), " ").Trim())
+            .Where(item => item.Length > 0)];
+
     /// The language Whisper is told to hear: the one chosen on the Terminal page, and with System
     /// the language of the computer (D-314, D-326). Automatic detection was worse and slower in
     /// the spike.
@@ -140,6 +147,8 @@ public static class VoiceHint
 
         return new Unechoed(string.Join(' ', kept), dropped, lookAlikes);
     }
+
+    private static readonly Regex LineBreak = new(@"[\r\n]+", RegexOptions.Compiled);
 
     /// The space after the end of a sentence. The dot of a file name has no space after it.
     private static readonly Regex SentenceEnd = new(@"(?<=[.!?…])\s+", RegexOptions.Compiled);

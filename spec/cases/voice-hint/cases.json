@@ -1,5 +1,5 @@
 {
-  "comment": "Echoes: a recogniser that does not catch the sound may give back the hint itself, also in the middle of speech. A sentence of three or more parts, all of them items of the hint, is an echo; so is a sentence of four or more items of the hint and one other part, because the recogniser may spell one item its own way (kodiaks as кодiaks, 2026-10-23). An echo sentence is cut out, the speech around it stays. What the recogniser is told before it listens (D-313): the folder of the session, its branch, words of the terminal in the language Whisper hears (none without a language), the names of files from the conversation. Nothing of Aiko's memory goes (D-424). A path gives only its last part. The same name twice goes once, whatever its case. The hint stops before the item that would make it longer than the limit. The language is the one chosen for speech on the Terminal page; System follows the language of the computer, and anything but Russian is English (D-314, D-326). files: the files of a conversation for the hint, from its steps after a message of the person.",
+  "comment": "Keywords: the items of the hint one by one, for a recogniser that takes a list (D-641). Echoes: a recogniser that does not catch the sound may give back the hint itself, also in the middle of speech. A sentence of three or more parts, all of them items of the hint, is an echo; so is a sentence of four or more items of the hint and one other part, because the recogniser may spell one item its own way (kodiaks as кодiaks, 2026-10-23). An echo sentence is cut out, the speech around it stays. What the recogniser is told before it listens (D-313): the folder of the session, its branch, words of the terminal in the language Whisper hears (none without a language), the names of files from the conversation. Nothing of Aiko's memory goes (D-424). A path gives only its last part. The same name twice goes once, whatever its case. The hint stops before the item that would make it longer than the limit. The language is the one chosen for speech on the Terminal page; System follows the language of the computer, and anything but Russian is English (D-314, D-326). files: the files of a conversation for the hint, from its steps after a message of the person.",
   "hints": [
     {
       "name": "everything",
@@ -80,6 +80,12 @@
       "max": 400,
       "hint": "aiko."
     }
+  ],
+  "keywords": [
+    { "name": "each item of the hint is a keyword", "hint": "aiko, feature/voice-core, поле ввода, TalkInput.cs.", "keywords": ["aiko", "feature/voice-core", "поле ввода", "TalkInput.cs"] },
+    { "name": "OpenAI refuses a session with < or > in a keyword", "hint": "a<b>c, <>, main.", "keywords": ["abc", "main"] },
+    { "name": "a keyword is one line", "hint": "one\r\ntwo, main.", "keywords": ["one two", "main"] },
+    { "name": "no hint, no keywords", "hint": "", "keywords": [] }
   ],
   "echoes": [
     {

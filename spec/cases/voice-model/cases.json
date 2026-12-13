@@ -1,9 +1,10 @@
 {
-  "comment": "The speech model and the OpenAI key of voice input (D-313, D-314, D-316). The model comes from our own release on GitHub and is checked by its SHA256. The local engine is ready when the file on disk has exactly the size of the model; a file of another size is a download that stopped. OpenAI is ready when a key is stored. A key is shown only by its kind and its last four characters.",
+  "comment": "The speech model and the OpenAI key of voice input (D-313, D-314, D-316, D-641). cloudLanguages: the languages OpenAI may hear, both at once, so a sentence stays in the language it was said. The model comes from our own release on GitHub and is checked by its SHA256. The local engine is ready when the file on disk has exactly the size of the model; a file of another size is a download that stopped. OpenAI is ready when a key is stored. A key is shown only by its kind and its last four characters.",
   "url": "https://github.com/Slayumind/aiko/releases/download/voice-model-1/ggml-small.bin",
   "bytes": 487601967,
   "sha256": "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b",
-  "cloudModel": "gpt-4o-transcribe",
+  "cloudModel": "gpt-transcribe",
+  "cloudLanguages": ["ru", "en"],
   "megabytes": [
     { "bytes": 487601967, "megabytes": 465 },
     { "bytes": 222298112, "megabytes": 212 },

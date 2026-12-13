@@ -12,8 +12,11 @@ public static class VoiceModel
 
     public const string Sha256 = "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b";
 
-    /// The OpenAI model of D-314.
-    public const string CloudModel = "gpt-4o-transcribe";
+    /// The OpenAI model of D-641: in noise it misses half as many words as the one before it.
+    public const string CloudModel = "gpt-transcribe";
+
+    /// The languages OpenAI may hear. Both at once: a sentence stays in the language it was said.
+    public static readonly IReadOnlyList<string> CloudLanguages = ["ru", "en"];
 
     /// Whole megabytes, as the settings page and the line above the field write them: 465.
     public static long Megabytes(long bytes) => Math.Max(0, bytes) / (1024 * 1024);
