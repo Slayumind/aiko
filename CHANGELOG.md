@@ -8,6 +8,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- **The polishing skill works by itself.** The agent makes the changes and measures each one; a second
+  agent looks once at the end, if you agree. You set the number of questions, not of rounds.
+
 ### Fixed
 
 - **The settings button on the Mac.** While the settings are open, its highlight reaches the edge of
