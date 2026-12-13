@@ -313,6 +313,11 @@ final class AikoShell {
             return
         }
 
+        if what == "look" {
+            LookCheck.run(terminal, value ?? NSTemporaryDirectory())
+            return
+        }
+
         if what == "site" {
             SiteCheck.run(terminal, value ?? "plan")
             return
