@@ -142,6 +142,15 @@ public class OfficeDashboardCaseTests
     }
 
     [Fact]
+    public void A_division_says_what_it_stands_for()
+    {
+        foreach (var row in Cases.GetProperty("tips").EnumerateArray())
+        {
+            Assert.Equal(row[2].GetString(), OfficeDashboard.Tip(Strings(row[0]), row[1].GetString()!));
+        }
+    }
+
+    [Fact]
     public void A_wait_reads_as_minutes_hours_or_days()
     {
         foreach (var row in Cases.GetProperty("ages").EnumerateArray())

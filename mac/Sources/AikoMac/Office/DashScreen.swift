@@ -280,7 +280,7 @@ struct DashScreenView: View {
                 var made = FlatDivision(
                     colour: OfficeLook.deckColour(scene.deck(block.group)?.color), level: block.level, width: Double(block.width),
                     dim: !DashSelection.lit(screen.pick, column, block), tag: block, group: block.group)
-                made.tip = block.items.count == 1 ? items[block.items[0]].title : scene.deckName(block.group)
+                made.tip = OfficeDashboard.tip(block.items.map { items[$0].title }, scene.deckName(block.group))
                 return made
             }
             FlatBar(divisions: divisions.reversed(), down: true, spot: scene.lit?.code) { division in

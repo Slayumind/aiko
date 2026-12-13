@@ -1,6 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
+using System.Windows.Threading;
 using Aiko.Core.Series;
 
 namespace Aiko.App;
@@ -61,8 +63,22 @@ sealed class FlatBar : PixelElement
         Spotlight.Fade(_veil, veiled: group is not null, animate);
     }
 
+    /// The words of the division under the mouse. The bar is one element with many divisions, and
+    /// WPF asks an element for its tip once, as the mouse comes in, so a tip set later never showed:
+    /// the bar opens its own. It stands beside the division and follows the mouse to the next one.
+    private readonly ToolTip _tip;
+    private readonly DispatcherTimer _rest;
+    private FlatDivision? _under;
+
     public FlatBar()
     {
+        _tip = new ToolTip { PlacementTarget = this };
+        _rest = new DispatcherTimer(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(ToolTipService.GetInitialShowDelay(this)) };
+        _rest.Tick += (_, _) =>
+        {
+            _rest.Stop();
+            _tip.IsOpen = _under?.Tip is not null;
+        };
         Height = Thick;
         Background = Brushes.Transparent;
         MouseLeftButtonUp += (_, e) =>
@@ -72,7 +88,10 @@ sealed class FlatBar : PixelElement
                 DivisionClicked?.Invoke(division);
             }
         };
-        MouseMove += (_, e) => ToolTip = DivisionAt(e.GetPosition(this))?.Tip;
+        MouseMove += (_, e) => Point(e.GetPosition(this));
+        MouseLeave += (_, _) => HideTip();
+        PreviewMouseDown += (_, _) => HideTip();
+        Unloaded += (_, _) => HideTip();
     }
 
     /// The divisions run down from the top instead of from the left: a column of the dashboard.
@@ -100,10 +119,62 @@ sealed class FlatBar : PixelElement
 
     public void Show(IReadOnlyList<FlatDivision> divisions)
     {
+        HideTip();
         _divisions = divisions;
         _brushes = [.. divisions.Select(BrushOf)];
         InvalidateVisual();
     }
+
+    /// The mouse is over a point of the bar: the first tip waits for it to rest, the next ones come at
+    /// once. A gap between two divisions keeps what was there.
+    internal void Point(Point at)
+    {
+        if (DivisionAt(at) is not { } division || ReferenceEquals(division, _under))
+        {
+            return;
+        }
+
+        _under = division;
+        _rest.Stop();
+        if (division.Tip is not { } words)
+        {
+            _tip.IsOpen = false;
+            return;
+        }
+
+        _tip.Content = words;
+        _tip.Placement = Orientation == Orientation.Vertical ? PlacementMode.Right : PlacementMode.Bottom;
+        _tip.HorizontalOffset = Orientation == Orientation.Vertical ? TipGap : 0;
+        _tip.VerticalOffset = Orientation == Orientation.Vertical ? 0 : TipGap;
+        _tip.PlacementRectangle = _boxes[IndexOf(division)];
+        if (!_tip.IsOpen)
+        {
+            _rest.Start();
+        }
+    }
+
+    private const double TipGap = 4;
+
+    private int IndexOf(FlatDivision division)
+    {
+        var at = 0;
+        while (!ReferenceEquals(_divisions[at], division))
+        {
+            at++;
+        }
+
+        return at;
+    }
+
+    private void HideTip()
+    {
+        _rest.Stop();
+        _under = null;
+        _tip.IsOpen = false;
+    }
+
+    /// The words the tip shows now, or null, for a check.
+    internal string? TipForCheck => _tip.IsOpen ? _tip.Content as string : null;
 
     /// The division under a point of the bar, or null in a gap or past the end.
     public FlatDivision? DivisionAt(Point point)

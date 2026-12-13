@@ -257,6 +257,7 @@ struct PlanScreenView: View {
                     deck: scene.deck(group.deck), name: scene.deckName(group.deck), count: group.rows.count,
                     selected: screen.pick == .ofDeck(group.deck)
                 ) { screen.select(.ofDeck(group.deck)) }
+                    .shaded(!PlanSelection.lit(screen.pick, group, screen.scale))
                     .modifier(ColumnPlace(column: at, line: ColumnLine(key: PlanScreen.groupKey(column, group), id: nil), drag: screen.drag))
                 ForEach(group.rows, id: \.key) { item in
                     let lit = PlanSelection.lit(screen.pick, item, screen.scale)
