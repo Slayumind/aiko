@@ -370,7 +370,7 @@ public enum Strings {
         "SkillAikoReleaseGate": ("Checks a release before it ships: what can't be undone, how to roll back, GO or NO-GO.", "Проверяет релиз до выката: что необратимо, как откатить, GO или NO-GO."),
         "SkillAikoDocsHygiene": ("Keeps project docs honest: each fact in one place, a log of decisions, contradictions found.", "Держит документы проекта в порядке: факт в одном месте, журнал решений, найденные противоречия."),
         "SkillAikoPlaytest": ("Checks a game with numbers: the same test scene before and after a change.", "Проверяет игру цифрами: одна и та же тестовая сцена до и после правки."),
-        "SkillAikoPolishing": ("Improves work you've already seen, following your comments. The number of questions and fix rounds is set in advance.", "Дорабатывает по твоим комментариям то, что тебе уже показали. Сколько будет вопросов и кругов правок, известно заранее."),
+        "SkillAikoPolishing": ("Improves work you've already seen, following your comments. The number of questions is set in advance.", "Дорабатывает по твоим комментариям то, что тебе уже показали. Сколько будет вопросов, известно заранее."),
         "SkillAikoBlenderToUnity": ("A model from Blender to Unity without mirrored or flipped parts: axes, normals, export and import.", "Модель из Blender в Unity без зеркальных и перевёрнутых деталей: оси, нормали, экспорт и импорт."),
         "SkillAikoTexturing": ("Works out what texture size the game camera needs, and makes templates to paint over.", "Считает, какого размера нужны текстуры, чтобы в камере игры они были чёткими. Делает шаблоны, поверх которых их рисуют."),
         "SkillAikoGlbForWeb": ("A .glb that shows up on a web page: size, axes, compression. And what to check when the page stays empty.", "Файл .glb, который видно на сайте: размер, оси, сжатие. И что проверить, если вместо модели пустое окно."),
@@ -1937,7 +1937,7 @@ public enum Strings {
     /// Checks a game with numbers: the same test scene before and after a change.
     public static var skillAikoPlaytest: String { Strings.get("SkillAikoPlaytest") }
 
-    /// Improves work you've already seen, following your comments. The number of questions and f...
+    /// Improves work you've already seen, following your comments. The number of questions is se...
     public static var skillAikoPolishing: String { Strings.get("SkillAikoPolishing") }
 
     /// A model from Blender to Unity without mirrored or flipped parts: axes, normals, export an...

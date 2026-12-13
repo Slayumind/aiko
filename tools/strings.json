@@ -2290,8 +2290,8 @@
   [
     "SkillAikoPolishing",
     [
-      "Improves work you've already seen, following your comments. The number of questions and fix rounds is set in advance.",
-      "Дорабатывает по твоим комментариям то, что тебе уже показали. Сколько будет вопросов и кругов правок, известно заранее."
+      "Improves work you've already seen, following your comments. The number of questions is set in advance.",
+      "Дорабатывает по твоим комментариям то, что тебе уже показали. Сколько будет вопросов, известно заранее."
     ]
   ],
   [
