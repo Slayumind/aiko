@@ -81,7 +81,7 @@ static class ClaudeSettingsFile
     /// The line that keeps the CLAUDE.md of environment 1 out of a second environment (D-543).
     public static PatchOutcome SetClaudeMdExclude(string configDirectory)
     {
-        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var home = ThisComputer.Home;
         var entry = ClaudeMdExclude.Wanted(configDirectory, home, OwnClaudeMd(configDirectory, home));
         return Report(configDirectory, InTurn(() => Editor.SetClaudeMdExclude(configDirectory, entry)));
     }

@@ -226,7 +226,7 @@ public sealed class SettingsQuestion : ContentControl
 /// The parts the pages put together: a block on the left and its pairs on the right.
 static class PageLines
 {
-    private static readonly string Home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+    private static string Home => ThisComputer.Home;
 
     /// A folder the way people read it: ~\.claude-work rather than the whole path.
     public static string ShortPath(string folder) =>

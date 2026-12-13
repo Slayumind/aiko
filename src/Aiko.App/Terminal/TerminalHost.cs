@@ -1057,7 +1057,7 @@ sealed partial class TerminalHost
     private void Ask(TerminalSession session, string question, Action<string?> answered)
     {
         var environment = _settings.Environments.FirstOrDefault(one => one.Name == session.Environment);
-        var home = System.Environment.GetFolderPath(System.Environment.SpecialFolder.UserProfile);
+        var home = ThisComputer.Home;
         var config = environment?.ConfigDirectories.FirstOrDefault() ?? ClaudeConfigFolder.Resolve(null, home);
         if (ClaudeLauncher.FindClaude() is not { } claude)
         {

@@ -97,7 +97,7 @@ static int GuardCommand(string input)
             return 0;
         }
 
-        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var home = ThisComputer.Home;
         var folder = call.Folder.Length > 0 ? call.Folder : Environment.CurrentDirectory;
         if (Aiko.Core.Guard.CommandGuard.Check(call.Command, call.Shell, folder, home, Path.GetTempPath()) is not { } risk)
         {
@@ -384,7 +384,7 @@ static OfficeEnvironments? LocateOffice(string configDirectory) => OfficeBridge.
 static string ConfigDirectory() =>
     ClaudeConfigFolder.Resolve(
         Environment.GetEnvironmentVariable(ClaudeConfigFolder.VariableName),
-        Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+        ThisComputer.Home);
 
 /// The session start hook of the Office plugin: a few lines for the model, and the work of the
 /// session when Aiko's terminal linked it (D-547). Nothing at all when this folder is not an

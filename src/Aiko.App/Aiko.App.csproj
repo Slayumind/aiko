@@ -66,6 +66,7 @@
   <!-- The checks and snapshots live in Aiko.Checks (D-420) and drive the insides of the app. -->
   <ItemGroup>
     <InternalsVisibleTo Include="Aiko.Checks" />
+    <InternalsVisibleTo Include="Aiko.App.Tests" />
   </ItemGroup>
 
   <ItemGroup>

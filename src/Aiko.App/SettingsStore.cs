@@ -16,11 +16,11 @@ static class SettingsStore
     private static readonly Dictionary<string, (DateTime Written, long Length, string Text)> Copies = new(StringComparer.OrdinalIgnoreCase);
     private static (string Text, EnvironmentSettings Settings)? LastEnvironments;
 
-    private static readonly string Folder = ThisComputer.Folders.SettingsFolder;
-    private static readonly string SettingsFile = ThisComputer.Folders.SettingsFile;
-    private static readonly string EnvironmentsFile = ThisComputer.Folders.EnvironmentsFile;
-    private static readonly string PersonaFile = ThisComputer.Folders.PersonaFile;
-    private static readonly string TerminalFile = ThisComputer.Folders.TerminalFile;
+    private static string Folder => ThisComputer.Folders.SettingsFolder;
+    private static string SettingsFile => ThisComputer.Folders.SettingsFile;
+    private static string EnvironmentsFile => ThisComputer.Folders.EnvironmentsFile;
+    private static string PersonaFile => ThisComputer.Folders.PersonaFile;
+    private static string TerminalFile => ThisComputer.Folders.TerminalFile;
 
     public static AppSettings Load() => AppSettings.FromJson(Read(SettingsFile));
 
@@ -63,7 +63,7 @@ static class SettingsStore
         return ensured;
     }
 
-    private static readonly string Home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+    private static string Home => ThisComputer.Home;
 
     /// The sessions of the terminal: names, folders and conversation ids, never a conversation.
     public static Aiko.Core.Terminal.TerminalSessions LoadTerminal() =>

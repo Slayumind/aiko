@@ -21,6 +21,7 @@ static class Program
         RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
         ShipSound.Silent = true;
         PinPainter.Off = true;
+        CheckHome.Open(args.FirstOrDefault() ?? "");
 
         // Before any window is made: the words are picked when a control is created. AIKO_TRY_LANGUAGE=
         // English or Russian draws in that language and leaves the settings file alone.
@@ -754,7 +755,7 @@ static class Program
         var ended = new ManualResetEventSlim(false);
         var console = new PseudoConsole(new PtyLaunch(
             "cmd.exe /c ping -n 6 127.0.0.1",
-            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+            ThisComputer.Home,
             new Dictionary<string, string?>()));
         console.TerminalOutput += (_, _) => printed.Set();
         console.Exited += _ => ended.Set();
@@ -809,7 +810,7 @@ static class Program
     private static void TryActivity()
     {
         var folder = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ClaudeConfigFolder.NamedFolderName("aiko-probe"));
+            ThisComputer.Home, ClaudeConfigFolder.NamedFolderName("aiko-probe"));
         var clock = System.Diagnostics.Stopwatch.StartNew();
         var faces = new List<string>();
 

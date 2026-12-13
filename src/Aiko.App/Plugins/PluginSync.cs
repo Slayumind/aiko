@@ -11,7 +11,7 @@ namespace Aiko.App;
 /// folder after another: two claude processes writing the same settings.json would lose a change.
 static class PluginSync
 {
-    private static readonly AikoFolders Folders = ThisComputer.Folders;
+    private static AikoFolders Folders => ThisComputer.Folders;
 
     private static readonly object Gate = new();
 

@@ -14,7 +14,7 @@ static class ClaudeLauncher
 {
     public static string? FindClaude()
     {
-        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var home = ThisComputer.Home;
         var path = ClaudeInstall.FreshPath(
             ThisComputer.Platform,
             ReadPath(Registry.LocalMachine, @"SYSTEM\CurrentControlSet\Control\Session Manager\Environment"),
@@ -34,7 +34,7 @@ static class ClaudeLauncher
             return false;
         }
 
-        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var home = ThisComputer.Home;
         var start = new ProcessStartInfo(claude)
         {
             // Started from a window app without a console, a console program gets a window of its

@@ -152,7 +152,7 @@ static class Uninstall
         }
     }
 
-    private static readonly string Home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+    private static string Home => ThisComputer.Home;
 
     /// A folder that keeps a file is emptied around it, and the other one goes whole.
     private static void RemoveOwnFolders(bool keepMemory)

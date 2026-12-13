@@ -19,7 +19,7 @@ static class ClaudeFolders
 
     public static IReadOnlyList<ClaudeFolder> Find()
     {
-        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var home = ThisComputer.Home;
         return Find(home);
     }
 
