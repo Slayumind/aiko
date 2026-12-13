@@ -17,6 +17,10 @@ the update check.
   the first change.
 - **Which folders look like Claude Code accounts**, by their names and dates. Aiko doesn't open the
   credentials file for this. It only checks that the file exists.
+- **Whose account a folder belongs to.** Claude Code keeps the email address, the plan and the
+  organization of the account in `.claude.json`, and Aiko reads these three. It shows the email
+  address and the plan in its window, so you can tell your environments apart. It never writes any
+  of the three to a file or the log, and never sends them.
 - **The access token, in direct mode only.** See below.
 - **Session events, where the personality is on.** Claude Code runs Aiko's hook when a session
   starts working, waits for you, finishes, fails or ends. Aiko reads only the kind of event and the
