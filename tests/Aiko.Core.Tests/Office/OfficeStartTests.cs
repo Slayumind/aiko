@@ -22,7 +22,7 @@ public class OfficeStartTests
         {
             var name = row.GetProperty("name").GetString()!;
             var session = row.GetProperty("session").ValueKind == JsonValueKind.String ? row.GetProperty("session").GetString() : null;
-            var start = OfficeBridge.StartFrom(environment, row.GetProperty("input").GetRawText(), session);
+            var start = OfficeBridge.StartFrom(environment, row.GetProperty("input").GetRawText(), session, cases.GetProperty("officeFolder").GetString());
 
             var text = OfficeBridge.StartText(office, start);
 

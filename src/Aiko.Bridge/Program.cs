@@ -414,7 +414,7 @@ static void AnswerOfficeStart(string configDirectory, string input)
     }
 
     var session = Environment.GetEnvironmentVariable(Aiko.Core.Terminal.TerminalEvent.SessionVariable);
-    WriteOutput(OfficeBridge.StartOutput(office, OfficeBridge.StartFrom(environments.Here.Name, input, session)));
+    WriteOutput(OfficeBridge.StartOutput(office, OfficeBridge.StartFrom(environments.Here.Name, input, session, environments.Here.OfficeFolder)));
 }
 
 /// The MCP server with the Office tools: one JSON-RPC message per line, until Claude Code closes

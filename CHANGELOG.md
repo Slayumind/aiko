@@ -21,6 +21,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- **The agent starts a new task from the Office.** It first looks for the cards on your task, and only then
+  goes to the web, the files or an answer. You no longer have to say that a card exists.
 - **New sounds.** The three sounds of the sessions now come from an eighties arcade.
 - **The polishing skill works by itself.** The agent makes the changes and measures each one; a second
   agent looks once at the end, if you agree. You set the number of questions, not of rounds.

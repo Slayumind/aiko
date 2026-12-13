@@ -1,6 +1,7 @@
 {
-  "comment": "The text of the Office hook at session start (D-468, D-547). Every case reads the one Office below in the environment \"home\". session is the id Aiko's terminal gives the session, or null outside its terminal; input is the input of the hook as Claude Code gives it (cwd and source). has lists parts the text must hold, lacks parts it must not hold. s-release works on release #7 and its card 12, s-release-only on release #7 with no card in work yet, s-done on release #7 and its card 14, which is done, s-card on card 20 without a release, s-free is not linked. After compact or resume the agent is not asked again where the work comes from, and a linked session gets the block of the work it does now: the release with its goal and open criteria, the card with its checklist and its last comment. Ticked criteria are never shown. The cut of a long comment and the trim when the text is over the hook limit are tests in each language. After compact or resume the deck line only names the deck and its cards for today, with no advice to ask or to offer. A done card is not the card in work. A session of the terminal of Aiko that is not linked is told to link itself as soon as the owner names a release or a card (D-607); a linked one and one outside the terminal are not.",
+  "comment": "The text of the Office hook at session start (D-468, D-547). Every case reads the one Office below in the environment \"home\". session is the id Aiko's terminal gives the session, or null outside its terminal; input is the input of the hook as Claude Code gives it (cwd and source). has lists parts the text must hold, lacks parts it must not hold. s-release works on release #7 and its card 12, s-release-only on release #7 with no card in work yet, s-done on release #7 and its card 14, which is done, s-card on card 20 without a release, s-free is not linked. After compact or resume the agent is not asked again where the work comes from, and a linked session gets the block of the work it does now: the release with its goal and open criteria, the card with its checklist and its last comment. Ticked criteria are never shown. The cut of a long comment and the trim when the text is over the hook limit are tests in each language. After compact or resume the deck line only names the deck and its cards for today, with no advice to ask or to offer. A done card is not the card in work. A session of the terminal of Aiko that is not linked is told to link itself as soon as the owner names a release or a card (D-607); a linked one and one outside the terminal are not. officeFolder is the folder of the Office itself: a session there works with every deck. A session in the folder of a deck, in the folder of the Office, or linked to work is told to start a new task from the Office (D-640); a folder of no deck is not.",
   "environment": "home",
+  "officeFolder": "C:\\office\\home",
   "office": {
     "decks": [
       {
@@ -262,8 +263,7 @@
         "cwd": "C:\\work\\aiko",
         "source": "compact"
       },
-      "has": [
-        "go on with the work below.",
+      "has": ["The first step of every new task", "go on with the work below.",
         "This session works on the card AIKO-20 · Loose card",
         "Last comment, 2026-12-04 09:30 owner: Loose comment"
       ],
@@ -302,8 +302,7 @@
         "cwd": "C:\\work\\aiko",
         "source": "startup"
       },
-      "has": [
-        "do we work from the Office or on something new?",
+      "has": ["The first step of every new task", "do we work from the Office or on something new?",
         "This folder is the deck AIKO · Aiko.",
         "Rules: without asking",
         "link this session to it with office_session_link"
@@ -466,8 +465,7 @@
       "has": [
         "This folder belongs to no deck. If the owner asks about the plan, cards or releases, use the office_* tools and the office skill."
       ],
-      "lacks": [
-        "do we work from the Office",
+      "lacks": ["The first step of every new task", "do we work from the Office",
         "Rules:",
         "office_focus",
         "link this session to it with office_session_link"
@@ -480,14 +478,47 @@
         "cwd": "C:\\somebody\\project",
         "source": "startup"
       },
-      "has": [
-        "This folder belongs to no deck.",
+      "has": ["The first step of every new task", "This folder belongs to no deck.",
         "Rules: without asking",
         "This session works on the card AIKO-20 · Loose card"
       ],
       "lacks": [
         "use the office_* tools and the office skill",
         "link this session to it with office_session_link"
+      ]
+    },
+    {
+      "name": "the folder of the Office itself: any deck, no question, the first step and the rules",
+      "session": "s-free",
+      "input": {
+        "cwd": "C:\\office\\home",
+        "source": "startup"
+      },
+      "has": [
+        "This is the folder of the Office itself: the work can be about any deck.",
+        "The first step of every new task",
+        "Rules: without asking",
+        "link this session to it with office_session_link"
+      ],
+      "lacks": [
+        "belongs to no deck",
+        "do we work from the Office or on something new?"
+      ]
+    },
+    {
+      "name": "the folder of the Office written another way, after compact",
+      "session": null,
+      "input": {
+        "cwd": "c:/Office/home/",
+        "source": "compact"
+      },
+      "has": [
+        "This is the folder of the Office itself",
+        "go on with the work of this conversation.",
+        "The first step of every new task"
+      ],
+      "lacks": [
+        "belongs to no deck"
       ]
     }
   ]
