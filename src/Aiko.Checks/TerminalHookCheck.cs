@@ -42,7 +42,7 @@ static class TerminalHookCheck
 
         // A settings file of its own, next to the folder: the shared one belongs to the installed
         // Aiko, and its sessions must keep calling the installed bridge.
-        if (BridgePath.Current() is not { } bridge)
+        if (CheckBridge.Find() is not { } bridge)
         {
             File.WriteAllText(reportPath, "bridge not found\n");
             return 1;
@@ -56,7 +56,7 @@ static class TerminalHookCheck
         var inherited = Environment.GetEnvironmentVariables().Keys.Cast<string>().ToList();
         var plan = ClaudeLaunchPlan.For(
             new LaunchRequest(ClaudeConfigFolder.Resolve(null, home), home, "check", id, false, hooks), inherited);
-        var arguments = plan.Arguments.Concat(["--model", "haiku", "--permission-mode", "default"]).Select(argument => argument.Contains(' ') ? $"\"{argument}\"" : argument);
+        var arguments = plan.Arguments.Concat(ClaudeOfCheck.Arguments).Select(argument => argument.Contains(' ') ? $"\"{argument}\"" : argument);
         Note("hooks file: " + (plan.Arguments.Contains("--settings") ? "yes" : "no"));
 
         var screen = new StringBuilder();

@@ -27,11 +27,14 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Aiko.App\Aiko.App.csproj" />
     <ProjectReference Include="..\..\src\Aiko.Core\Aiko.Core.csproj" />
+    <!-- Built with it and started as a program, never linked in. -->
+    <ProjectReference Include="..\..\src\Aiko.Checks.Bridge\Aiko.Checks.Bridge.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
-  <!-- The walk over the elements of a page, shared with the checks. -->
+  <!-- The walk over the elements of a page and the bridge of a check, shared with the checks. -->
   <ItemGroup>
     <Compile Include="..\..\src\Aiko.Checks\Tree.cs" Link="Tree.cs" />
+    <Compile Include="..\..\src\Aiko.Checks\CheckBridge.cs" Link="CheckBridge.cs" />
   </ItemGroup>
 
 </Project>
