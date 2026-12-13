@@ -208,6 +208,11 @@ public class OfficeDecksCaseTests
         Assert.Equal(
             want.GetProperty("bars").EnumerateArray().Select(n => n.GetInt32()),
             board.SelectMany(column => column.Rows).Where(row => row.Bar.Count > 0).Select(row => row.Release.Number));
+
+        foreach (var row in want.GetProperty("next").EnumerateArray())
+        {
+            Assert.True(Maybe(row[2]) == board[row[0].GetInt32()].Next(row[1].GetInt32()), row.GetRawText());
+        }
     }
 
     /// ↑↓ on a deck by months go through its releases in reading order, the shipped ones last (D-595).

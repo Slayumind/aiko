@@ -34,7 +34,13 @@ public sealed record DeckMonthRow(OfficeRelease Release, int Ticked, int Criteri
 }
 
 /// One column of the deck by months.
-public sealed record DeckMonthColumn(DeckMonth When, IReadOnlyList<DeckMonthRow> Rows);
+public sealed record DeckMonthColumn(DeckMonth When, IReadOnlyList<DeckMonthRow> Rows)
+{
+    /// The release after this one, null for the last or for a release of another column: a release
+    /// let go before it stays where it was.
+    public int? Next(int release) =>
+        Rows.SkipWhile(row => row.Release.Number != release).Skip(1).FirstOrDefault()?.Release.Number;
+}
 
 /// A deck by months (D-595): the releases of the deck in this month, the next one, later, and the
 /// shipped ones from the newest. Rows: spec/cases/office-decks, "months".

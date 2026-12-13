@@ -35,6 +35,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   fade with their rows.
 - **The settings button on the Mac.** While the settings are open, its highlight reaches the edge of
   the window.
+- **Releases move between months on a deck.** On Windows a release did not lift off in the month view of
+  a deck. Now you drag it to another month or to another place in the same one, the end included.
 
 ## [0.7.0] - 2026-12-13
 
