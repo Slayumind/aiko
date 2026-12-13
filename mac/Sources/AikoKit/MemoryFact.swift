@@ -27,8 +27,23 @@ public struct MemoryFact: Sendable, Equatable {
     /// What the fact changes in Aiko's answers. Empty when the text says it all.
     public var meaning: String
 
-    /// A pinned fact is never forgotten to make room.
+    /// A pinned fact is never forgotten to make room, and every session has it whole.
     public var pinned: Bool
+
+    private var keptLong: Bool
+
+    /// On the long-term shelf: said as a rule, saved by the person, or useful on three different
+    /// days (D-629). A pinned fact is always there.
+    public var longTerm: Bool {
+        get { keptLong || pinned }
+        set { keptLong = newValue }
+    }
+
+    /// The days a recent fact changed an answer, the oldest first. Empty once it is long-term.
+    public var usefulDays: [DateOnly]
+
+    /// A conclusion of the agent, not the words of the person. The window marks it.
+    public var inferred: Bool
 
     public var keys: [String]
     public var seen: DateOnly
@@ -42,7 +57,10 @@ public struct MemoryFact: Sendable, Equatable {
         pinned: Bool = false,
         keys: [String] = [],
         seen: DateOnly = MemoryFact.noDay,
-        created: DateOnly = MemoryFact.noDay
+        created: DateOnly = MemoryFact.noDay,
+        longTerm: Bool = false,
+        inferred: Bool = false,
+        usefulDays: [DateOnly] = []
     ) {
         self.id = id
         self.category = category
@@ -52,6 +70,9 @@ public struct MemoryFact: Sendable, Equatable {
         self.keys = keys
         self.seen = seen
         self.created = created
+        self.keptLong = longTerm
+        self.inferred = inferred
+        self.usefulDays = usefulDays
     }
 
     /// 12 for F12. Ids are compared as numbers: as text, F10 would come before F9.

@@ -15,6 +15,10 @@ public sealed record MemoryRequest
     public bool? Pin { get; init; }
 
     public IReadOnlyList<string>? Keys { get; init; }
+
+    /// Where the fact comes from: MemoryEdits.Rule, Said or Inferred. Anything else counts as a
+    /// conclusion of the agent: the memory never claims words the person may not have said.
+    public string? Source { get; init; }
 }
 
 /// The memory after a change and the answer the model reads. Changed is false when the memory is
@@ -31,6 +35,13 @@ public sealed record MemoryTouch(MemoryFile Memory, IReadOnlyList<string> Touche
 /// to the memory, because the model cannot see the file.
 public static class MemoryEdits
 {
+    /// The person said it as a rule or asked to remember it: long-term at once (D-629).
+    public const string Rule = "rule";
+
+    public const string Said = "said";
+
+    public const string Inferred = "inferred";
+
     public static MemoryEdit Remember(MemoryFile memory, MemoryRequest request, DateOnly today) =>
         string.IsNullOrWhiteSpace(request.Id) ? Add(memory, request, today) : Update(memory, request, today);
 
@@ -79,6 +90,8 @@ public static class MemoryEdits
             Keys = keys.Kept,
             Seen = today,
             Created = today,
+            LongTerm = request.Source == Rule,
+            Inferred = !pinned && request.Source is not (Rule or Said),
         };
 
         if (!MemoryRules.Fits(MemoryRules.LengthOf(fact)))
@@ -86,9 +99,9 @@ public static class MemoryEdits
             return Refused(memory, TooLong(fact, "Nothing was saved."));
         }
 
-        return MakeRoom(memory, category) is { } room
-            ? Saved(room.Memory, fact, KeyNote(keys) + room.Note)
-            : Refused(memory, category == MemoryCategory.Work ? WorkIsFull(memory) : AllPinned(category));
+        return MakeRoom(memory, category, fact.LongTerm) is { } room
+            ? Saved(room.Memory, fact, (fact.LongTerm ? " It is in long-term memory." : "") + KeyNote(keys) + room.Note)
+            : Refused(memory, ShelfIsFull(memory, category, fact.LongTerm));
     }
 
     private static MemoryEdit Update(MemoryFile memory, MemoryRequest request, DateOnly today)
@@ -108,6 +121,9 @@ public static class MemoryEdits
             Pinned = pinned,
             Keys = !takesKeys ? [] : given?.Kept ?? existing.Keys,
             Seen = today,
+            LongTerm = existing.LongTerm,
+            Inferred = existing.Inferred && !pinned && request.Source is not (Rule or Said),
+            UsefulDays = existing.LongTerm ? [] : WithDay(existing, today),
         };
 
         if (!MemoryRules.Fits(MemoryRules.LengthOf(updated)))
@@ -115,17 +131,47 @@ public static class MemoryEdits
             return Refused(memory, TooLong(updated, "Nothing changed."));
         }
 
-        var facts = memory.Facts.Select(f => f.Id == existing.Id ? updated : f).ToList();
         string note = given is null ? "" : KeyNote(given);
-        return new MemoryEdit(memory with { Facts = facts }, $"Refreshed {existing.Id}.{note}", Changed: true);
+        bool moves = !existing.LongTerm
+            && (pinned || request.Source == Rule || updated.UsefulDays.Count >= MemoryRules.UsefulDaysToKeep);
+        if (!moves)
+        {
+            return Refreshed(memory, updated, note);
+        }
+
+        if (MakeRoom(memory, existing.Category, longTerm: true) is { } room)
+        {
+            return Refreshed(room.Memory, updated with { LongTerm = true, UsefulDays = [] }, " It is in long-term memory now." + note + room.Note);
+        }
+
+        // A pin needs its place now. Anything else keeps its days and waits for one.
+        return pinned
+            ? Refused(memory, ShelfIsFull(memory, existing.Category, longTerm: true))
+            : Refreshed(
+                memory,
+                updated,
+                " It has earned a place in long-term memory, but there is none." + note + "\n" + ShelfIsFull(memory, existing.Category, longTerm: true));
     }
 
-    /// The memory with a free place in the category, or null when there is none to make. Work
-    /// habits are never dropped by age: an old habit is as true as a new one, so the model picks.
-    private static (MemoryFile Memory, string Note)? MakeRoom(MemoryFile memory, MemoryCategory category)
+    private static MemoryEdit Refreshed(MemoryFile memory, MemoryFact fact, string notes) =>
+        new(
+            memory with { Facts = memory.Facts.Select(f => f.Id == fact.Id ? fact : f).ToList() },
+            $"Refreshed {fact.Id}.{notes}",
+            Changed: true);
+
+    /// The useful days with today, once. The day a fact was made does not count: it was not
+    /// remembered yet.
+    private static IReadOnlyList<DateOnly> WithDay(MemoryFact fact, DateOnly today) =>
+        today == fact.Created || fact.UsefulDays.Contains(today) || fact.UsefulDays.Count >= MemoryRules.UsefulDaysToKeep
+            ? fact.UsefulDays
+            : [.. fact.UsefulDays, today];
+
+    /// The memory with a free place in the category of a shelf, or null when there is none to make.
+    /// Work habits are never dropped by age: an old habit is as true as a new one, so the model picks.
+    private static (MemoryFile Memory, string Note)? MakeRoom(MemoryFile memory, MemoryCategory category, bool longTerm)
     {
-        var inCategory = memory.In(category).ToList();
-        if (inCategory.Count < MemoryRules.Quota(category))
+        var inCategory = memory.In(category, longTerm).ToList();
+        if (inCategory.Count < MemoryRules.Quota(category, longTerm))
         {
             return (memory, "");
         }
@@ -161,19 +207,24 @@ public static class MemoryEdits
             : $" Keys not kept, they are common words: {string.Join(", ", keys.Rejected)}."
               + " Use names or terms, or no keys.";
 
-    private static string WorkIsFull(MemoryFile memory)
-    {
-        string title = MemoryRules.Title(MemoryCategory.Work);
-        var lines = memory.In(MemoryCategory.Work).Select(f => $"[{f.Id}] {f.Text}");
+    private static string ShelfIsFull(MemoryFile memory, MemoryCategory category, bool longTerm) =>
+        category == MemoryCategory.Work ? WorkIsFull(memory, longTerm) : AllPinned(category, longTerm);
 
-        return $"\"{title}\" is full ({MemoryRules.Quota(MemoryCategory.Work)} facts). Nothing was saved.\n"
+    private static string Named(MemoryCategory category, bool longTerm) =>
+        $"\"{MemoryRules.Title(category)}\"" + (longTerm ? " in long-term memory" : "");
+
+    private static string WorkIsFull(MemoryFile memory, bool longTerm)
+    {
+        var lines = memory.In(MemoryCategory.Work, longTerm).Select(f => $"[{f.Id}] {f.Text}");
+
+        return $"{Named(MemoryCategory.Work, longTerm)} is full ({MemoryRules.Quota(MemoryCategory.Work, longTerm)} facts). Nothing was saved.\n"
             + string.Join("\n", lines)
             + "\nMerge two close facts into one (remember with an id, then forget the other),"
             + " or forget the one that matters least. Then call again.";
     }
 
-    private static string AllPinned(MemoryCategory category) =>
-        $"\"{MemoryRules.Title(category)}\" is full and every fact in it is pinned, so none can be forgotten"
+    private static string AllPinned(MemoryCategory category, bool longTerm) =>
+        $"{Named(category, longTerm)} is full and every fact in it is pinned, so none can be forgotten"
         + " to make room. Nothing was saved. Merge two close facts into one (remember with an id, then"
         + " forget the other), then call again.";
 

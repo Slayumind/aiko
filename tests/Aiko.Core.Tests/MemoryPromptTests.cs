@@ -2,7 +2,7 @@ using Aiko.Core;
 
 namespace Aiko.Core.Tests;
 
-/// The two texts the model reads about the memory, and the note for a turn. Claude Code cuts a
+/// The texts the model reads about the memory, and the note for a turn. Claude Code cuts a
 /// hook output at 10,000 characters, so the worst case of each is measured here.
 public class MemoryPromptTests
 {
@@ -42,7 +42,7 @@ public class MemoryPromptTests
     [InlineData("One thought per fact")]
     [InlineData("\"migration is half done\"")]
     [InlineData("only what stays true")]
-    [InlineData("refresh it by id, once per session")]
+    [InlineData("call `remember` with its id, at most once a day for a fact")]
     [InlineData("When \"How to work with me\" is full")]
     [InlineData("Do not skip the save")]
     [InlineData("Save silently")]
@@ -98,16 +98,21 @@ public class MemoryPromptTests
 
         Assert.Equal(
             "# Aiko memory: facts\n\n"
-            + "## You (2/8)\n"
-            + "- [F1] Name is Sasha — Call them Sasha · pinned\n"
+            + "## You (1/8)\n"
             + "- [F2] Learns Swift · keys: Swift\n\n"
-            + "## How to work with me (2/12)\n"
-            + "- [F3] Short answer first\n"
-            + "- [F4] Plan before code · pinned\n\n"
+            + "## How to work with me (1/12)\n"
+            + "- [F3] Short answer first\n\n"
             + "## Projects (1/12)\n"
             + "- [F12] Makes Aiko — A tray app · keys: Aiko, трей\n\n"
             + "## Interests and taste (0/10)\n- (empty)",
             MemoryPrompt.Facts(memory));
+        Assert.Equal(
+            "# Aiko memory: long-term\n\n"
+            + "## You (1/13)\n"
+            + "- [F1] Name is Sasha — Call them Sasha · pinned\n\n"
+            + "## How to work with me (1/19)\n"
+            + "- [F4] Plan before code · pinned",
+            MemoryPrompt.LongTerm(memory));
     }
 
     [Fact]
@@ -120,27 +125,31 @@ public class MemoryPromptTests
 
     /// Every category at its quota, every fact at the length limit and with the longest line a
     /// fact of that kind can have: three keys of one letter where keys are allowed (each key
-    /// costs a separator the limit does not count), a pin where they are not.
+    /// costs a separator the limit does not count).
     [Theory]
     [InlineData(1)]
     [InlineData(99_958)]
     [InlineData(999_999_958)]
     public void A_full_memory_of_the_longest_facts_fits_one_hook_output(int firstNumber)
     {
-        var memory = FullOfLongestFacts(firstNumber, pinEverything: false);
+        var memory = FullOfLongestFacts(firstNumber);
 
         Assert.Equal(42, memory.Facts.Count);
         Assert.All(memory.Facts, fact => Assert.Equal(MemoryRules.MaxLength, MemoryRules.LengthOf(fact)));
         Assert.InRange(MemoryPrompt.Facts(memory).Length, 9_000, HookOutputLimit);
     }
 
+    /// 67 pinned facts of the full length are more than one output holds. The block is cut by whole
+    /// facts: over the limit the model would get none of them.
     [Fact]
-    public void A_full_memory_of_pinned_facts_fits_too()
+    public void A_long_shelf_of_pinned_facts_still_fits()
     {
-        var memory = FullOfLongestFacts(99_958, pinEverything: true);
+        var facts = MemoryRules.Categories
+            .SelectMany(category => Enumerable.Repeat(category, MemoryRules.LongQuota(category)))
+            .Select((category, at) => new MemoryFact(MemoryFact.IdFor(at + 1), category, new string('t', MemoryRules.MaxLength)) { Pinned = true, Seen = Today })
+            .ToList();
 
-        Assert.All(memory.Facts, fact => Assert.True(fact.Pinned));
-        Assert.InRange(MemoryPrompt.Facts(memory).Length, 9_000, HookOutputLimit);
+        Assert.InRange(MemoryBridge.LongTermThatFits(new MemoryFile(68, facts, []))!.Length, 9_000, HookOutputLimit);
     }
 
     [Fact]
@@ -159,7 +168,7 @@ public class MemoryPromptTests
                         Text = new string('t', 100),
                         Meaning = new string('m', category == MemoryCategory.Work ? 100 : 97),
                         Keys = ["A", "B", "C"],
-                        Pin = category == MemoryCategory.Work,
+                        Source = MemoryEdits.Said,
                     },
                     Today);
 
@@ -168,22 +177,21 @@ public class MemoryPromptTests
             }
         }
 
-        Assert.Equal(MemoryPrompt.Facts(FullOfLongestFacts(99_958, pinEverything: false)), MemoryPrompt.Facts(memory));
+        Assert.Equal(MemoryPrompt.Facts(FullOfLongestFacts(99_958)), MemoryPrompt.Facts(memory));
     }
 
-    private static MemoryFile FullOfLongestFacts(int firstNumber, bool pinEverything)
+    private static MemoryFile FullOfLongestFacts(int firstNumber)
     {
         var facts = new List<MemoryFact>();
         foreach (var category in MemoryRules.Categories)
         {
             for (int i = 0; i < MemoryRules.Quota(category); i++)
             {
-                bool keyed = !pinEverything && MemoryRules.TakesKeys(category, pinned: false);
+                bool keyed = MemoryRules.TakesKeys(category, pinned: false);
                 facts.Add(new MemoryFact(MemoryFact.IdFor(firstNumber + facts.Count), category, new string('t', 100))
                 {
                     Meaning = new string('m', keyed ? 97 : 100),
                     Keys = keyed ? ["A", "B", "C"] : [],
-                    Pinned = !keyed,
                     Seen = Today,
                     Created = Today,
                 });

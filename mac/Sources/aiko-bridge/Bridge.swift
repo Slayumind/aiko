@@ -165,11 +165,19 @@ enum Bridge {
                 write(MemoryBridge.factsOutput(try Disk.readMemory(path)))
             } catch {
             }
-        case .prompt, .serve:
+        case .longTerm, .prompt, .serve:
             // Near the end of a limit the persona says so once a step (D-614).
-            let limit = limitVoice(input)
-            let step = try? Disk.withLock(lockFile(path)) {
-                let step = MemoryBridge.onPrompt(input, try Disk.readMemory(path), today(), more: limit)
+            let limit = job == .prompt ? limitVoice(input) : nil
+            let givenPath = AikoFolders.forThisMac().memoryGivenFile
+            let step = try? Disk.withLock(lockFile(path)) { () -> MemoryBridgeStep in
+                let memory = try Disk.readMemory(path)
+                let had = Disk.readIfThere(givenPath)
+                let step = job == .longTerm
+                    ? MemoryBridge.onLongTermStart(input, memory, had, Date())
+                    : MemoryBridge.onPrompt(input, memory, today(), given: had, Date(), more: limit)
+                if let given = step.given {
+                    try Disk.writeInOneStep(FileWrite(path: givenPath, text: given))
+                }
                 if let json = step.memoryJson {
                     try Disk.writeMemory(path, json, keepBadFile: step.badFile)
                 }

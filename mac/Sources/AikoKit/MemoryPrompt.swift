@@ -2,25 +2,30 @@ import Foundation
 
 /// What the model reads about the memory at the start of a session: the rules and the facts.
 ///
-/// They are two texts, not one. Claude Code cuts each hook output at 10,000 characters, and the
-/// rules with a full memory are longer than that together. Each fits on its own: the limits in
-/// MemoryRules are sized for it, and the tests hold both under the cut.
+/// They are three texts, not one: the rules, the recent facts and the long-term ones. Claude Code
+/// cuts each hook output at 10,000 characters, and together they are longer than that. Each fits on
+/// its own: the limits in MemoryRules are sized for it, and the tests hold them under the cut.
 ///
 /// The text is English whatever the interface language, like the persona.
 public enum MemoryPrompt {
     public static let factsHeading = "# Aiko memory: facts"
+
+    public static let longHeading = "# Aiko memory: long-term"
+
+    /// The longest title of a long-term fact in the index, in UTF-16 units.
+    public static let titleLength = 60
 
     /// The day goes to the model as text, because the rules talk about "a month from now".
     public static func rules(_ today: DateOnly) -> String {
         rulesText + "\n\nToday: " + MemoryFile.written(today) + "."
     }
 
-    /// No dates here: the model does not need them, and a line that changes every day would make
+    /// The recent facts, whole. No dates here: the model does not need them, and a line that changes every day would make
     /// the block different in every session for nothing.
     public static func facts(_ memory: MemoryFile) -> String {
         var text = factsHeading
         for category in MemoryRules.categories {
-            let facts = memory.inCategory(category)
+            let facts = memory.inCategory(category, longTerm: false)
             text += "\n\n## \(MemoryRules.title(category)) (\(facts.count)/\(MemoryRules.quota(category)))"
             for line in facts.isEmpty ? ["- (empty)"] : facts.map(lineFor) {
                 text += "\n" + line
@@ -28,6 +33,50 @@ public enum MemoryPrompt {
         }
 
         return text
+    }
+
+    /// The long-term facts (D-633): whole those every session needs, the rest as titles with their
+    /// keys. Nil when there are none. An empty category is left out.
+    public static func longTerm(_ memory: MemoryFile) -> String? {
+        var text = longHeading
+        for category in MemoryRules.categories {
+            let facts = memory.inCategory(category, longTerm: true)
+            if facts.isEmpty { continue }
+
+            text += "\n\n## \(MemoryRules.title(category)) (\(facts.count)/\(MemoryRules.longQuota(category)))"
+            for fact in facts {
+                text += "\n" + longTermLine(fact)
+            }
+        }
+
+        return text == longHeading ? nil : text
+    }
+
+    public static func longTermLine(_ fact: MemoryFact) -> String {
+        MemoryRules.alwaysWhole(fact)
+            ? lineFor(fact)
+            : "- [\(fact.id)] \(title(fact.text))… · keys: \(fact.keys.joined(separator: ", "))"
+    }
+
+    /// The whole facts a message of the person brought by their keys.
+    public static func cameUp(_ facts: [MemoryFact]) -> String {
+        "Aiko memory, long-term facts this message brings up:\n" + facts.map(lineFor).joined(separator: "\n")
+    }
+
+    /// The first words of the fact that fit; the first one always stays.
+    private static func title(_ text: String) -> String {
+        if text.utf16.count <= titleLength {
+            return text
+        }
+
+        let words = text.split(separator: " ", omittingEmptySubsequences: false).map(String.init)
+        var title = words[0]
+        for word in words.dropFirst() {
+            if title.utf16.count + 1 + word.utf16.count > titleLength { break }
+            title += " " + word
+        }
+
+        return title
     }
 
     private static func lineFor(_ fact: MemoryFact) -> String {
@@ -43,7 +92,10 @@ public enum MemoryPrompt {
         # Aiko memory
 
         You keep a small memory about the user. It is shared by all their environments and sessions.
-        The current memory comes in its own block, "Aiko memory: facts"; every fact has an id.
+        It comes in two blocks; every fact has an id. "Aiko memory: facts" holds the recent facts.
+        "Aiko memory: long-term" holds what has proved to last: the rules of work and the pinned
+        facts are there whole, and a line with "…" is only a title. The whole fact comes
+        by itself when the user names one of its keys.
 
         When to save (tool `remember`):
         - Only what will change your answers in other projects or a month from now: who the user is,
@@ -59,16 +111,18 @@ public enum MemoryPrompt {
           tool says a fact is too long, shorten it and call again.
         - Give facts about the user, projects and interests 1-3 keys: names or terms the user would
           say when it comes up again, in their own language and spelling ("Swift", "Ember", "C#").
-          Not common words like "question" or "short". A key in the user's message refreshes the
-          fact by itself, so you do not need to. Pinned facts and work habits take no keys.
+          Not common words like "question" or "short". A key in the user's message keeps the fact
+          fresh by itself. Pinned facts and work habits take no keys.
+        - Say where a new fact comes from (`source`): `rule` when the user said it as a rule or asked
+          you to remember it, `said` for their other words, `inferred` for your own conclusion. A
+          rule goes into long-term memory at once.
         - Not code details, file names, bugs, one-off tasks or anything about this repository only.
           Claude Code's own memory and the project's CLAUDE.md hold those.
         - Before adding, read the list. If the same thing is already there in other words, call
           `remember` with its id (reword it if it changed). Never add a duplicate.
-        - When the user shows an existing fact again in other words (none of its keys were said),
-          refresh it by id. Once per fact per session is enough.
-        - Work habits have no keys, so only you keep them fresh. When the user acts on a saved work
-          habit again, refresh it by id, once per session.
+        - When a fact changed your answer or what you did, call `remember` with its id, at most once
+          a day for a fact. Only you know that it was useful: a key in a message does not say so.
+          Three such days move a recent fact into long-term memory.
         - When "How to work with me" is full, the tool saves nothing and asks you to merge two close
           facts into one or to forget the one that matters least. Do that and call `remember` again.
           Do not skip the save.

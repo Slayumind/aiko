@@ -14,6 +14,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   a reward at the end. The bar is full in three seconds at most, however many cards there are.
 - **The pinned button is alive on Windows.** Aiko's face and the ring of the limit show on the button
   pinned to the taskbar, as on one that is not pinned.
+- **Long-term memory.** What you say as a rule Aiko remembers for long at once, anything else after it was
+  useful on three different days. A session holds your rules whole and the rest as titles: a fact comes
+  by itself when you name its topic. In Settings, Personality shows both memories, and a disk saves a
+  recent fact for long.
 
 ### Changed
 

@@ -68,8 +68,8 @@ public static class PersonaPlugin
     /// has spaces and may have letters that are not ASCII. async keeps the session from waiting.
     ///
     /// The memory hooks are not async: their output is what the model must read, the rules and the
-    /// facts at the start of a session and the reminder beside a message. The rules and the facts
-    /// are two hooks because Claude Code cuts each hook output on its own.
+    /// facts at the start of a session and the reminder beside a message. The rules, the recent facts
+    /// and the long-term ones are three hooks because Claude Code cuts each hook output on its own.
     private static string Hooks(string bridgeExePath)
     {
         var events = new JsonObject();
@@ -89,7 +89,8 @@ public static class PersonaPlugin
             {
                 ["hooks"] = new JsonArray(
                     MemoryHook(bridgeExePath, MemoryBridgeMode.Rules),
-                    MemoryHook(bridgeExePath, MemoryBridgeMode.Facts)),
+                    MemoryHook(bridgeExePath, MemoryBridgeMode.Facts),
+                    MemoryHook(bridgeExePath, MemoryBridgeMode.LongTerm)),
             });
 
         return new JsonObject { ["hooks"] = events }.ToJsonString(Indented) + "\n";

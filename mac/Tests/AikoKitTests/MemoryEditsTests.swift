@@ -15,9 +15,10 @@ struct MemoryEditsTests {
             MemoryFact.idFor(number), category, "fact \(number)", pinned: pinned, seen: seen, created: lastMonth)
     }
 
-    /// A category filled to its quota, ids from 1, all seen yesterday.
+    /// A category filled to its quota, ids from 1, all seen yesterday. Pinned facts fill the
+    /// long-term shelf, the others the recent one.
     static func full(_ category: MemoryCategory, pinned: Bool = false) -> MemoryFile {
-        let facts = (1...MemoryRules.quota(category)).map { fact($0, category, yesterday, pinned: pinned) }
+        let facts = (1...MemoryRules.quota(category, longTerm: pinned)).map { fact($0, category, yesterday, pinned: pinned) }
 
         return MemoryFile(facts.count + 1, facts, [])
     }
@@ -229,12 +230,14 @@ struct MemoryEditsTests {
 
     @Test
     func aPinnedFactIsPassedOverEvenWhenItIsTheOldest() {
-        let full = Self.changing(Self.full(.you), where: { $0.id == "F1" || $0.id == "F2" }) {
-            $0.pinned = true
-            $0.seen = Self.lastMonth
+        let full = Self.changing(Self.full(.you, pinned: true), where: { _ in true }) {
+            $0.longTerm = true
+            $0.pinned = $0.id == "F1" || $0.id == "F2"
+            $0.seen = $0.pinned ? Self.lastMonth : $0.seen
         }
 
-        let edit = MemoryEdits.remember(full, Self.new("you", "Learns Swift"), Self.today)
+        let edit = MemoryEdits.remember(
+            full, MemoryRequest(category: "you", text: "Learns Swift", source: MemoryEdits.rule), Self.today)
 
         #expect(edit.reply.contains("forgot F3: fact 3"))
         #expect(edit.memory.find("F1") != nil)
@@ -265,12 +268,13 @@ struct MemoryEditsTests {
     func aCategoryWhereEveryFactIsPinnedSavesNothingAndSaysSo() {
         let full = Self.full(.you, pinned: true)
 
-        let edit = MemoryEdits.remember(full, Self.new("you", "Learns Swift"), Self.today)
+        let edit = MemoryEdits.remember(
+            full, MemoryRequest(category: "you", text: "Learns Swift", source: MemoryEdits.rule), Self.today)
 
         #expect(!edit.changed)
         #expect(edit.memory == full)
         #expect(edit.reply ==
-            "\"You\" is full and every fact in it is pinned, so none can be forgotten to make room."
+            "\"You\" in long-term memory is full and every fact in it is pinned, so none can be forgotten to make room."
             + " Nothing was saved. Merge two close facts into one (remember with an id, then forget the other),"
             + " then call again.")
     }
@@ -380,7 +384,7 @@ struct MemoryEditsTests {
 
         #expect(edit.memory.facts[0].pinned)
         #expect(edit.memory.facts[0].keys.isEmpty)
-        #expect(edit.reply == "Refreshed F3.")
+        #expect(edit.reply == "Refreshed F3. It is in long-term memory now.")
     }
 
     @Test

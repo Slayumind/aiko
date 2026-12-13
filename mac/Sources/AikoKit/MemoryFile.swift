@@ -52,6 +52,11 @@ public struct MemoryFile: Sendable, Equatable {
         facts.filter { $0.category == category }
     }
 
+    /// One category of one shelf: the long-term one or the recent one.
+    public func inCategory(_ category: MemoryCategory, longTerm: Bool) -> [MemoryFact] {
+        inCategory(category).filter { $0.longTerm == longTerm }
+    }
+
     /// No file yet is an empty memory. A file that is not the memory at all is an empty memory
     /// too, but it is marked: the next save would put this empty memory over text somebody may
     /// want back, so the caller keeps that file aside first (the same idea as JsonText).
@@ -147,7 +152,10 @@ public struct MemoryFile: Sendable, Equatable {
         let pinned = absent(entry, "pinned") ? false : entry["pinned"]?.boolValue
         let keys = absent(entry, "keys") ? [] : texts(entry["keys"])
         let created = absent(entry, "created") ? seen : date(entry["created"])
-        guard let meaning, let pinned, let keys, let created else {
+        let longTerm = absent(entry, "longTerm") ? false : entry["longTerm"]?.boolValue
+        let inferred = absent(entry, "inferred") ? false : entry["inferred"]?.boolValue
+        let useful = absent(entry, "useful") ? [] : days(entry["useful"])
+        guard let meaning, let pinned, let keys, let created, let longTerm, let inferred, let useful else {
             return nil
         }
 
@@ -157,7 +165,19 @@ public struct MemoryFile: Sendable, Equatable {
             pinned: pinned,
             keys: Array(keys.prefix(MemoryRules.maxKeys)),
             seen: seen,
-            created: created)
+            created: created,
+            longTerm: longTerm,
+            inferred: inferred,
+            usefulDays: useful)
+    }
+
+    private static func days(_ node: JsonNode?) -> [DateOnly]? {
+        guard let written = texts(node) else {
+            return nil
+        }
+
+        let days = written.compactMap(day)
+        return days.count == written.count ? days : nil
     }
 
     private static func absent(_ entry: JsonObject, _ name: String) -> Bool {
@@ -246,7 +266,7 @@ public struct MemoryFile: Sendable, Equatable {
     /// One fact, indented as an item of the facts list. A string of JSON has no line break in it,
     /// so every line of the fact can be moved right as a whole.
     private static func writtenFact(_ fact: MemoryFact) -> String {
-        let object = JsonObject([
+        var members: [(String, JsonNode)] = [
             ("id", .string(fact.id)),
             ("category", .string(MemoryRules.nameOf(fact.category))),
             ("text", .string(fact.text)),
@@ -255,11 +275,19 @@ public struct MemoryFile: Sendable, Equatable {
             ("keys", .array(fact.keys.map(JsonNode.string))),
             ("seen", .string(written(fact.seen))),
             ("created", .string(written(fact.created))),
-        ])
+        ]
+
+        // Only what is true is written. The schema stays 1: the bridge of a session that was open
+        // during an update still reads the file, and the facts are worth more than their shelf.
+        if fact.longTerm { members.append(("longTerm", .bool(true))) }
+        if fact.inferred { members.append(("inferred", .bool(true))) }
+        if !fact.usefulDays.isEmpty {
+            members.append(("useful", .array(fact.usefulDays.map { .string(written($0)) })))
+        }
 
         // The relaxed escaping keeps Cyrillic, quotes and + as they are. The file is read by a
         // person in a text editor and never put into a web page.
-        return JsonNode.object(object).toJsonString(indented: true, escaping: .relaxed)
+        return JsonNode.object(JsonObject(members)).toJsonString(indented: true, escaping: .relaxed)
             .split(separator: "\n", omittingEmptySubsequences: false)
             .map { "    " + $0 }
             .joined(separator: "\n")

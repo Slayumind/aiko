@@ -26,6 +26,26 @@ public static class MemoryRules
     public static readonly IReadOnlyList<MemoryCategory> Categories =
         [MemoryCategory.You, MemoryCategory.Work, MemoryCategory.Projects, MemoryCategory.Interests];
 
+    /// A recent fact useful on this many different days is long-term.
+    public const int UsefulDaysToKeep = 3;
+
+    /// Places of the long-term shelf, 67 in all (D-516).
+    public static int LongQuota(MemoryCategory category) => category switch
+    {
+        MemoryCategory.You => 13,
+        MemoryCategory.Work => 19,
+        MemoryCategory.Projects => 19,
+        MemoryCategory.Interests => 16,
+        _ => 0,
+    };
+
+    public static int Quota(MemoryCategory category, bool longTerm) => longTerm ? LongQuota(category) : Quota(category);
+
+    /// Whether every session has the whole long-term fact. A rule of work must always be at hand,
+    /// and a fact with no key would never come by itself.
+    public static bool AlwaysWhole(MemoryFact fact) =>
+        fact.Category == MemoryCategory.Work || fact.Pinned || fact.Keys.Count == 0;
+
     public static int Quota(MemoryCategory category) => category switch
     {
         MemoryCategory.You => 8,

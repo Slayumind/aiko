@@ -69,7 +69,10 @@ struct MemoryHandTests {
 
     @Test(arguments: [MemoryCategory.you, .work, .projects, .interests])
     func aFullCategoryRefusesAndDropsNothing(category: MemoryCategory) {
-        let memory = Self.full(category)
+        let facts = (1...MemoryRules.longQuota(category)).map {
+            MemoryFact(MemoryFact.idFor($0), category, "fact \($0)", longTerm: true)
+        }
+        let memory = MemoryFile(facts.count + 1, facts, [])
 
         let edit = MemoryHand.add(memory, category, "One more", "", Self.today)
 
@@ -137,7 +140,7 @@ struct MemoryHandTests {
         let edit = MemoryHand.edit(memory, "F1", "Short now", "")
 
         #expect(edit.outcome == .done)
-        #expect(!MemoryPage.from(edit.memory).sections[1].facts[0].tooLong)
+        #expect(!MemoryPage.from(edit.memory).recent.sections[1].facts[0].tooLong)
     }
 
     @Test
@@ -214,11 +217,11 @@ struct MemoryHandTests {
 
         let page = MemoryPage.from(memory)
 
-        #expect(page.sections.map(\.category) == [.you, .work, .projects, .interests])
-        #expect(page.sections.map(\.count) == [1, 2, 0, 0])
-        #expect(page.sections.map(\.quota) == [8, 12, 12, 10])
+        #expect(page.recent.sections.map(\.category) == [.you, .work, .projects, .interests])
+        #expect(page.recent.sections.map(\.count) == [1, 2, 0, 0])
+        #expect(page.recent.sections.map(\.quota) == [8, 12, 12, 10])
         #expect(page.count == 3)
-        #expect(page.capacity == 42)
+        #expect(page.recent.capacity == 42)
         #expect(page.setAside == 2)
         #expect(!page.empty)
     }
@@ -241,9 +244,9 @@ struct MemoryHandTests {
 
         let page = MemoryPage.from(memory)
 
-        #expect(!page.sections[1].facts[0].tooLong)
-        #expect(page.sections[1].facts[1].tooLong)
-        #expect(page.sections[1].facts[1].length == 312)
+        #expect(!page.recent.sections[1].facts[0].tooLong)
+        #expect(page.recent.sections[1].facts[1].tooLong)
+        #expect(page.recent.sections[1].facts[1].length == 312)
         #expect(page.tooLong == 1)
     }
 
@@ -251,8 +254,8 @@ struct MemoryHandTests {
     func aCategoryAtItsQuotaIsFull() {
         let page = MemoryPage.from(Self.full(.you))
 
-        #expect(page.sections[0].full)
-        #expect(!page.sections[1].full)
+        #expect(page.recent.sections[0].full)
+        #expect(!page.recent.sections[1].full)
     }
 
     @Test

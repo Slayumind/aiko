@@ -23,6 +23,7 @@ stamp, not a table (D-255).
 | `snapshot-leftovers/` | temporary files of a bridge that Aiko removes when it starts (`SnapshotLeftovers`) |
 | `update-manifest/` | a signed release manifest made with openssl (`UpdateManifest`) |
 | `memory-keys/` | what may be a key of a fact, and when a key is found in a message (`MemoryRules`) |
+| `memory-long/` | the long-term memory: what moves a fact there, its places, how it stands in the context, and the facts a message brings once in a session |
 | `memory-nudge/` | which messages speak in the first person and get the memory note (`MemoryNudge`) |
 | `memory-limits/` | how long a fact may be with its meaning and keys (`MemoryRules`) |
 | `launch-plan/` | the arguments and the environment of the Claude Code a conversation starts (`ClaudeLaunchPlan`) |
