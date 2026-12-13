@@ -44,6 +44,11 @@ enum LookCheck {
             for place in [OfficePlace(.plan), OfficePlace(.dashboard), OfficePlace(.search), OfficePlace(.deck, deck: OfficeCheckData.deck)] {
                 host.openOffice(at: place)
                 await picture(host, folder, "office-\(place.page)")
+                // A card selected: the other rows go quiet, and the names of their decks with them.
+                if place.page == .plan, let plan = host.office?.screen as? PlanScreen, let row = plan.board.rows.first {
+                    plan.select(.ofCard(row.key))
+                    await picture(host, folder, "office-plan-card")
+                }
             }
             if let office = host.office, let store = office.stores.first {
                 office.newDeck(store)
