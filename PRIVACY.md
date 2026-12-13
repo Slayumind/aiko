@@ -211,7 +211,7 @@ on, on the **Terminal** page in settings, and you choose who listens.
   `ggml-small.bin`, 465 MB, from Aiko's own release on GitHub, and checks its SHA-256 before it uses
   it. The sound is read on your computer and goes nowhere.
 - **OpenAI with your own key**. Each recording is sent to `api.openai.com` with the model
-  `gpt-4o-transcribe` and your key, and is billed to that key. The page says this next to the
+  `gpt-transcribe` and your key, and is billed to that key. The page says this next to the
   choice.
 
 What goes with the sound, as a hint to the recogniser: the name of the session's folder, its git

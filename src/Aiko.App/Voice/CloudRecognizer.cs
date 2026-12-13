@@ -61,9 +61,9 @@ sealed class CloudRecognizer : IAsyncDisposable
     /// OpenAI answered the handshake with an error. key is for checks only; the app always reads
     /// the stored one.
     ///
-    /// No language is named. With a language and a hint, gpt-4o-transcribe translated an English
-    /// sentence into Russian, or answered with the hint itself (2026-10-15); without a language it
-    /// keeps each sentence in the language it was said.
+    /// Both languages are named at once: with one, the model before this translated an English
+    /// sentence into Russian (2026-10-15). The hint goes as keywords and not as a prompt: in noise the
+    /// prompt cost more wrong words (D-641).
     public static async Task<CloudRecognizer?> Open(string hint, CancellationToken cancel, string? key = null, Action<int>? refused = null)
     {
         if ((key ?? VoiceKey.Load()) is not { } bearer)
@@ -103,7 +103,8 @@ sealed class CloudRecognizer : IAsyncDisposable
                         ["transcription"] = new JsonObject
                         {
                             ["model"] = VoiceModel.CloudModel,
-                            ["prompt"] = hint,
+                            ["languages"] = Strings(VoiceModel.CloudLanguages),
+                            ["keywords"] = Strings(VoiceHint.Keywords(hint)),
                         },
                         ["turn_detection"] = new JsonObject
                         {
@@ -118,6 +119,8 @@ sealed class CloudRecognizer : IAsyncDisposable
         }).ConfigureAwait(false);
         return recognizer;
     }
+
+    private static JsonArray Strings(IEnumerable<string> items) => [.. items.Select(item => JsonValue.Create(item))];
 
     /// Sound from the mic, 16 kHz: OpenAI takes 16-bit PCM at 24 kHz.
     public Task Append(ReadOnlySpan<float> sound) =>

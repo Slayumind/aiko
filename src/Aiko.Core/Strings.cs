@@ -512,7 +512,7 @@ public static class Strings
             ["VoiceModelStopped"] = ("Download stopped at {0} of {1}MB.", "Загрузка остановлена на {0} из {1}МБ."),
             ["VoiceModelFailed"] = ("The model did not download. Check the connection and try again.", "Модель не скачалась. Проверь соединение и попробуй ещё раз."),
             ["VoiceCloudTitle"] = ("OpenAI with your own key", "OpenAI по своему ключу"),
-            ["VoiceCloudWhat"] = ("gpt-4o-transcribe. Better with terms, billed to your key.", "gpt-4o-transcribe. Точнее на терминах, платишь по своему ключу."),
+            ["VoiceCloudWhat"] = ("gpt-transcribe. Better with terms, billed to your key.", "gpt-transcribe. Точнее на терминах, платишь по своему ключу."),
             ["VoiceHonest"] = ("This data goes there: the recording of your voice and the names of the folders, branches and files of the sessions where you dictate.", "Туда отправляются данные: запись голоса и имена папок, веток и файлов сессий, в которых ты диктуешь."),
             ["VoiceMicPurpose"] = ("Aiko turns the microphone on only while you dictate. Speech is turned into text locally with Whisper. If you chose OpenAI in the settings, this data goes there: the recording of your voice and the names of the folders, branches and files of the sessions where you dictate.", "Aiko включает микрофон, только пока ты диктуешь. Речь распознаётся локально с помощью Whisper. Если в настройках выбран OpenAI, туда отправляются данные: запись голоса и имена папок, веток и файлов сессий, в которых ты диктуешь."),
             ["VoiceKeyLabel"] = ("Key", "Ключ"),
@@ -2394,7 +2394,7 @@ public static class Strings
     /// OpenAI with your own key
     public static string VoiceCloudTitle => Get("VoiceCloudTitle");
 
-    /// gpt-4o-transcribe. Better with terms, billed to your key.
+    /// gpt-transcribe. Better with terms, billed to your key.
     public static string VoiceCloudWhat => Get("VoiceCloudWhat");
 
     /// This data goes there: the recording of your voice and the names of the folders, branches ...

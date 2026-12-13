@@ -11,8 +11,11 @@ public enum VoiceModel {
 
     public static let sha256 = "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b"
 
-    /// The OpenAI model of D-314.
-    public static let cloudModel = "gpt-4o-transcribe"
+    /// The OpenAI model of D-641: in noise it misses half as many words as the one before it.
+    public static let cloudModel = "gpt-transcribe"
+
+    /// The languages OpenAI may hear. Both at once: a sentence stays in the language it was said.
+    public static let cloudLanguages = ["ru", "en"]
 
     /// Whole megabytes, as the settings page and the line above the field write them: 465.
     public static func megabytes(_ bytes: Int64) -> Int64 { max(0, bytes) / (1024 * 1024) }

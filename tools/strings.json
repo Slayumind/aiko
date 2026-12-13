@@ -3373,8 +3373,8 @@
   [
     "VoiceCloudWhat",
     [
-      "gpt-4o-transcribe. Better with terms, billed to your key.",
-      "gpt-4o-transcribe. Точнее на терминах, платишь по своему ключу."
+      "gpt-transcribe. Better with terms, billed to your key.",
+      "gpt-transcribe. Точнее на терминах, платишь по своему ключу."
     ]
   ],
   [

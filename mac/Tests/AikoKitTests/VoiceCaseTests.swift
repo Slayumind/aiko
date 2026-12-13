@@ -133,6 +133,11 @@ struct VoiceCaseTests {
             #expect(hint == row["hint"]?.stringValue, "\(row["name"]?.stringValue ?? "")")
         }
 
+        for row in cases["keywords"]?.arrayValue ?? [] {
+            #expect(VoiceHint.keywords(row["hint"]?.stringValue ?? "") == (row["keywords"]?.arrayValue ?? []).compactMap(\.stringValue),
+                    "\(row["name"]?.stringValue ?? "")")
+        }
+
         for row in cases["echoes"]?.arrayValue ?? [] {
             #expect(VoiceHint.isEcho(row["phrase"]?.stringValue ?? "", hint: row["hint"]?.stringValue ?? "") == row["echo"]?.boolValue,
                     "\(row["name"]?.stringValue ?? "")")
@@ -171,6 +176,7 @@ struct VoiceCaseTests {
         #expect(cases["bytes"]?.int64Value == VoiceModel.bytes)
         #expect(cases["sha256"]?.stringValue == VoiceModel.sha256)
         #expect(cases["cloudModel"]?.stringValue == VoiceModel.cloudModel)
+        #expect((cases["cloudLanguages"]?.arrayValue ?? []).compactMap(\.stringValue) == VoiceModel.cloudLanguages)
 
         for row in cases["megabytes"]?.arrayValue ?? [] {
             #expect(VoiceModel.megabytes(row["bytes"]?.int64Value ?? 0) == row["megabytes"]?.int64Value)
