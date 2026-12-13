@@ -87,7 +87,7 @@ public partial class IslandWindow : Window
     /// time, and stops following the moment they are done: no frames while nothing moves.
     private void FollowTheSize(TimeSpan? duration = null)
     {
-        var until = DateTime.UtcNow + (Motion.IsOn ? duration ?? Motion.Expand.TimeSpan : TimeSpan.Zero) + TimeSpan.FromMilliseconds(60);
+        var until = DateTime.UtcNow + (Motion.IsOn ? duration ?? Motion.Screen.TimeSpan : TimeSpan.Zero) + Motion.IslandSettle;
         if (until > _followUntil)
         {
             _followUntil = until;
@@ -359,8 +359,8 @@ public partial class IslandWindow : Window
 
         if (Motion.IsOn)
         {
-            BeginAnimation(LeftProperty, new DoubleAnimation(from.X, target.X, Motion.Settle) { EasingFunction = Motion.Spring });
-            BeginAnimation(TopProperty, new DoubleAnimation(from.Y, target.Y, Motion.Settle) { EasingFunction = Motion.Spring });
+            BeginAnimation(LeftProperty, new DoubleAnimation(from.X, target.X, Motion.Screen) { EasingFunction = Motion.Spring });
+            BeginAnimation(TopProperty, new DoubleAnimation(from.Y, target.Y, Motion.Screen) { EasingFunction = Motion.Spring });
         }
 
         // Under a running animation these only set where the island stays once it has landed.

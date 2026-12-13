@@ -16,6 +16,11 @@ enum SettingsCheck {
     static var voiceEngine: VoiceEngine?
     static func run(_ what: String, value: String?, shell: AikoShell) {
         let seconds = Double(ProcessInfo.processInfo.environment["AIKO_TRY_SECONDS"] ?? "") ?? 6
+        // First of all, as OfficeCheck does: the terminal window writes neither terminal.json nor
+        // the sessions of a real Office (keepOnly) while the settings are on show.
+        shell.holdTerminalStillForCheck()
+        // The Office block of an environment page shows a copy, never the Office of the environment.
+        EnvironmentOfficeBlock.folderForCheck = ProcessInfo.processInfo.environment["AIKO_TRY_OFFICE"]
 
         let state = what == "wizard"
             ? shell.openSettings(at: .checklist, item: item(value))
@@ -57,9 +62,31 @@ enum SettingsCheck {
             }
         }
 
+        if value == "done" { state.checklist?.showDoneForCheck() }
+        pressKeys(shell.terminal, state)
+
         DispatchQueue.main.asyncAfter(deadline: .now() + seconds) {
             state.onClose()
             NSApp.terminate(nil)
+        }
+    }
+
+    /// AIKO_TRY_KEYS="Z,Esc,↓" presses these keys one after another and says what the keys line shows
+    /// after each. Enter and a held Space would answer for the person, so they are refused; Space goes
+    /// down and up at once, as a hold given up.
+    private static func pressKeys(_ host: TerminalHost, _ state: SettingsState) {
+        let keys = (ProcessInfo.processInfo.environment["AIKO_TRY_KEYS"] ?? "").split(separator: ",").map(String.init)
+        Task {
+            try? await Task.sleep(for: .seconds(1.5))
+            for key in keys where key != "Enter" {
+                OfficeCheck.press(key, host)
+                OfficeCheck.release(key, host)
+                try? await Task.sleep(for: .seconds(0.6))
+                let line = host.state.keys.map { "\($0.pair.key) \($0.pair.verb)" }.joined(separator: " | ")
+                Log.write("self test: key \(key): settings \(host.settingsOpenForCheck ? "open" : "closed") at \(state.page.key), "
+                    + "asks \(state.keys.asking?.verb ?? "nothing"), "
+                    + "step \(state.checklist?.opened.map { "\($0)" } ?? "none"), line: \(line)")
+            }
         }
     }
 

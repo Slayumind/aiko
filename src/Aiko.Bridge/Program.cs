@@ -1,10 +1,13 @@
 using System.Diagnostics;
 using System.Text;
 using Aiko.Core;
+using Aiko.Core.Office;
 
 // Claude Code runs this on every status line update and waits for its output, so two rules hold
-// above everything else: be quick, and never fail. Whatever goes wrong, the exit code is 0 and
-// the user's own status line still gets printed.
+// above everything else: be quick, and never fail. Whatever goes wrong in the status line and the
+// hooks that only watch, the exit code is 0 and the user's own status line still gets printed.
+// Two jobs fail on purpose: the guard exits with 2, so a command it could not check does not run,
+// and the building of a plugin exits with 1, so Claude Code keeps the version it has.
 // Claude Code runs "Aiko.Bridge.exe plugin aiko-persona" to get the persona plugin (D-201). It
 // sends nothing on stdin, so this is decided before any input is read: waiting for input that
 // never comes would hang the install. Unlike the status line, a failure here must show as one.
@@ -12,6 +15,16 @@ var job = BridgeWork.JobFor(args);
 if (job == BridgeJob.PersonaPlugin)
 {
     return BuildPersonaPlugin();
+}
+
+if (job == BridgeJob.OfficePlugin)
+{
+    return BuildPlugin("Office", (bridge, configDirectory) => OfficePlugin.Files(bridge, configDirectory), OfficePlugin.VersionFolder);
+}
+
+if (job == BridgeJob.RulesPlugin)
+{
+    return BuildPlugin("rules", (bridge, _) => RulesPlugin.Files(bridge), RulesPlugin.VersionFolder);
 }
 
 // The memory server talks over stdin for as long as the session lives. Reading the input to its
@@ -22,20 +35,31 @@ if (memoryMode == MemoryBridgeMode.Serve)
     return ServeMemory();
 }
 
+// The Office server lives as long as the session too.
+var officeMode = OfficeBridge.ModeFor(args);
+if (officeMode == OfficeBridgeMode.Serve)
+{
+    return ServeOffice(OfficeBridge.ConfigDirectoryFrom(args) ?? ConfigDirectory());
+}
+
 try
 {
     var input = ReadAllInput();
 
     // Without the variable Claude Code works in ~\.claude, so the bridge does too. Naming that case
     // anything else made the app look for a file that was never written.
-    var configDirectory = ClaudeConfigFolder.Resolve(
-        Environment.GetEnvironmentVariable(ClaudeConfigFolder.VariableName),
-        Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+    var configDirectory = ConfigDirectory();
 
     switch (job)
     {
         case BridgeJob.Memory when memoryMode is { } memoryHook:
             AnswerMemoryHook(memoryHook, input);
+            break;
+        case BridgeJob.WorkingAgreement:
+            WriteOutput(WorkingAgreement.HookOutput());
+            break;
+        case BridgeJob.Office:
+            AnswerOfficeStart(OfficeBridge.ConfigDirectoryFrom(args) ?? configDirectory, input);
             break;
         case BridgeJob.SessionStart:
             RemindAboutBinding(input);
@@ -47,6 +71,8 @@ try
         case BridgeJob.Hook:
             RecordActivity(configDirectory, input);
             break;
+        case BridgeJob.Guard:
+            return GuardCommand(input);
         default:
             RunStatusLine(configDirectory, input);
             break;
@@ -58,6 +84,94 @@ catch (Exception)
 }
 
 return 0;
+
+/// The hook before a command that cannot be undone (D-594). Outside the terminal of Aiko Claude Code
+/// asks itself; inside it the question goes to the window and the hook waits for the answer.
+/// Anything that goes wrong is a refusal: exit code 2 blocks the command.
+static int GuardCommand(string input)
+{
+    try
+    {
+        if (Aiko.Core.Guard.GuardHook.Read(input) is not { } call)
+        {
+            return 0;
+        }
+
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var folder = call.Folder.Length > 0 ? call.Folder : Environment.CurrentDirectory;
+        if (Aiko.Core.Guard.CommandGuard.Check(call.Command, call.Shell, folder, home, Path.GetTempPath()) is not { } risk)
+        {
+            return 0;
+        }
+
+        var session = Environment.GetEnvironmentVariable(Aiko.Core.Terminal.TerminalEvent.SessionVariable);
+        var verdict = Aiko.Core.Terminal.TerminalEvent.FileName(session) is not null
+            ? AllowedForSession(session, risk) ?? AskWindow(session!, risk, folder)
+            : Aiko.Core.Guard.GuardVerdict.AskClaude;
+        WriteOutput(Aiko.Core.Guard.GuardHook.Output(verdict, risk) + "\n");
+        return 0;
+    }
+    catch (Exception)
+    {
+        Console.Error.WriteLine(Aiko.Core.Guard.GuardHook.FailedReason);
+        return 2;
+    }
+}
+
+/// A kind the owner allowed for this session runs without a question (D-598). The window writes
+/// the file; the hook only reads it.
+static Aiko.Core.Guard.GuardVerdict? AllowedForSession(string? session, Aiko.Core.Guard.GuardRisk risk)
+{
+    if (Aiko.Core.Guard.GuardAsk.AllowFile(session) is not { } file)
+    {
+        return null;
+    }
+
+    var path = Path.Combine(ThisComputer.Folders.PermissionsFolder, file);
+    return Aiko.Core.Guard.GuardHook.Allowed(risk, Aiko.Core.Guard.GuardAllowance.FromJson(ReadShared(path)));
+}
+
+/// Writes the question in its own file, waits for the answer of the window and takes both files away.
+static Aiko.Core.Guard.GuardVerdict AskWindow(string session, Aiko.Core.Guard.GuardRisk risk, string folder)
+{
+    var ask = new Aiko.Core.Guard.GuardAsk(Guid.NewGuid().ToString("N"), risk.Kind, risk.Command, folder, DateTimeOffset.Now.ToUnixTimeMilliseconds());
+    var askPath = Path.Combine(ThisComputer.Folders.PermissionsFolder, Aiko.Core.Guard.GuardAsk.AskFile(session, ask.Id)!);
+    var answerPath = Path.Combine(ThisComputer.Folders.PermissionsFolder, Aiko.Core.Guard.GuardAsk.AnswerFile(session, ask.Id)!);
+    Directory.CreateDirectory(ThisComputer.Folders.PermissionsFolder);
+    AtomicFile.Replace(askPath, ask.ToJson());
+    try
+    {
+        while (true)
+        {
+            var answer = Aiko.Core.Guard.GuardAnswer.FromJson(ReadShared(answerPath));
+            if (Aiko.Core.Guard.GuardHook.Answered(ask, answer, DateTimeOffset.Now.ToUnixTimeMilliseconds()) is { } verdict)
+            {
+                return verdict;
+            }
+
+            Thread.Sleep(250);
+        }
+    }
+    finally
+    {
+        File.Delete(askPath);
+        File.Delete(answerPath);
+    }
+}
+
+/// The text of a file another process may write at the same time; null when it is not there or
+/// cannot be read now. The one reader of the bridge.
+static string? ReadShared(string path)
+{
+    try
+    {
+        return File.Exists(path) ? File.ReadAllText(path) : null;
+    }
+    catch (IOException)
+    {
+        return null;
+    }
+}
 
 /// The snapshot of the limits, then the status line the user already had.
 static void RunStatusLine(string configDirectory, string input)
@@ -165,10 +279,12 @@ static void AnswerMemoryHook(MemoryBridgeMode mode, string input)
         return;
     }
 
+    // Near the end of a limit the persona says so once a step (D-614).
+    var limit = LimitVoiceFor(input);
     MemoryBridgeStep step;
     using (MemoryDisk.TakeLock(ThisComputer.Folders.MemoryFile))
     {
-        step = MemoryBridge.OnPrompt(input, ReadIfThere(path), today);
+        step = MemoryBridge.OnPrompt(input, ReadIfThere(path), today, limit);
         if (step.MemoryJson is { } json)
         {
             MemoryDisk.Write(ThisComputer.Folders.MemoryFile, json, step.BadFile);
@@ -179,6 +295,33 @@ static void AnswerMemoryHook(MemoryBridgeMode mode, string input)
     {
         WriteOutput(output);
     }
+}
+
+/// The line about the limit of this environment for the model, once a step for each session
+/// (LimitVoice). The record of what each session heard has a folder of its own, away from the
+/// snapshots the window watches.
+static string? LimitVoiceFor(string input)
+{
+    var name = SnapshotName.For(ConfigDirectory());
+    var snapshotText = ReadIfThere(ThisComputer.Folders.SnapshotFile(name));
+    var snapshot = snapshotText is null ? null : SnapshotFile.FromJson(snapshotText, name);
+    var heardPath = ThisComputer.Folders.LimitVoiceFile(name);
+    var now = DateTimeOffset.Now;
+    if (Aiko.Core.Terminal.LimitVoice.OnPrompt(input, snapshot, ReadIfThere(heardPath), now).Json is null)
+    {
+        return null;
+    }
+
+    // Something to say, so something to write: read again under the lock, as a prompt of another
+    // session may write the same file at this moment.
+    using var gate = FileGate.Take(heardPath);
+    var (context, json) = Aiko.Core.Terminal.LimitVoice.OnPrompt(input, snapshot, ReadIfThere(heardPath), now);
+    if (json is not null)
+    {
+        AtomicFile.Replace(heardPath, json);
+    }
+
+    return context;
 }
 
 /// The MCP server with the memory tools: one JSON-RPC message per line, until Claude Code closes
@@ -226,6 +369,227 @@ static string? AnswerServerLine(string line, string version)
     }
 }
 
+/// The environments Aiko knows: the real file, or the copy AIKO_TRY_ENVIRONMENTS names for a
+/// manual run against a copy of an Office.
+static EnvironmentSettings LoadEnvironments() =>
+    EnvironmentSettings.FromJson(ReadIfThere(
+        Environment.GetEnvironmentVariable(OfficeBridge.EnvironmentsFileVariable) is { Length: > 0 } tried
+            ? tried
+            : ThisComputer.Folders.EnvironmentsFile));
+
+/// The environment of the Claude Code folder this session runs in, found the same way as the
+/// status line finds it: by CLAUDE_CONFIG_DIR, or ~\.claude without it.
+static OfficeEnvironments? LocateOffice(string configDirectory) => OfficeBridge.Locate(LoadEnvironments(), configDirectory);
+
+static string ConfigDirectory() =>
+    ClaudeConfigFolder.Resolve(
+        Environment.GetEnvironmentVariable(ClaudeConfigFolder.VariableName),
+        Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+
+/// The session start hook of the Office plugin: a few lines for the model, and the work of the
+/// session when Aiko's terminal linked it (D-547). Nothing at all when this folder is not an
+/// environment with an Office.
+static void AnswerOfficeStart(string configDirectory, string input)
+{
+    if (LocateOffice(configDirectory) is not { } environments || !Directory.Exists(environments.Here.OfficeFolder))
+    {
+        return;
+    }
+
+    var office = OfficeDisk.Read(environments.Here.OfficeFolder!, DateOnly.FromDateTime(DateTime.Now), out var spoiled).Office;
+    if (spoiled is not null)
+    {
+        // The agent must not take a spoiled file for an empty Office.
+        WriteOutput(OfficeBridge.SpoiledStartOutput(spoiled));
+        return;
+    }
+
+    var session = Environment.GetEnvironmentVariable(Aiko.Core.Terminal.TerminalEvent.SessionVariable);
+    WriteOutput(OfficeBridge.StartOutput(office, OfficeBridge.StartFrom(environments.Here.Name, input, session)));
+}
+
+/// The MCP server with the Office tools: one JSON-RPC message per line, until Claude Code closes
+/// the input. The Office is read again for every call under its lock, because the window and
+/// the sessions of both environments change it too.
+static int ServeOffice(string configDirectory)
+{
+    using var stdin = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false));
+    using var stdout = Console.OpenStandardOutput();
+    var version = typeof(OfficeServer).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
+    var session = OfficeBridge.SessionId(Environment.GetEnvironmentVariable(Aiko.Core.Terminal.TerminalEvent.SessionVariable));
+
+    while (stdin.ReadLine() is { } line)
+    {
+        if (string.IsNullOrWhiteSpace(line) || AnswerOfficeLineSafely(line, version, session, configDirectory) is not { } reply)
+        {
+            continue;
+        }
+
+        stdout.Write(Encoding.UTF8.GetBytes(reply + "\n"));
+        stdout.Flush();
+    }
+
+    return 0;
+}
+
+static string? AnswerOfficeLine(string line, string version, string? session, string configDirectory)
+{
+    var now = DateTimeOffset.Now;
+    var today = DateOnly.FromDateTime(now.DateTime);
+    var empty = new OfficeServerInput(new OfficeBook(OfficeData.Empty, OfficeArchive.Empty), now, version, "", session, Environment.CurrentDirectory);
+    if (!OfficeServer.ReadsOffice(line))
+    {
+        return OfficeServer.Answer(line, empty).Line;
+    }
+
+    try
+    {
+        if (LocateOffice(configDirectory) is not { } environments || !Directory.Exists(environments.Here.OfficeFolder))
+        {
+            return OfficeServer.NoOfficeReply(line);
+        }
+
+        // The agent of any environment works with the whole Office (D-563): only the environments
+        // with an Office folder take part.
+        var all = new[] { environments.Here }.Concat(environments.Others)
+            .Where(environment => environment.OfficeFolder is { } folder && Directory.Exists(folder))
+            .ToList();
+        if (OfficeServer.Spans(line))
+        {
+            var inputs = new List<OfficeServerInput>();
+            foreach (var environment in all)
+            {
+                var book = OfficeDisk.Read(environment.OfficeFolder!, today, out var spoiled);
+                if (spoiled is not null)
+                {
+                    // An answer across the Offices must not show a spoiled one as empty.
+                    return OfficeServer.SpoiledReply(line, spoiled, environment.Name);
+                }
+
+                inputs.Add(empty with
+                {
+                    Environment = environment.Name,
+                    Book = book,
+                    Others = () => OfficeDisk.ReadOthers(all.Where(other => other != environment), today),
+                });
+            }
+
+            return OfficeServer.AnswerAcross(line, inputs);
+        }
+
+        // Only the deck codes, to find where the call goes: a spoiled Office has none and is
+        // answered as spoiled below if the call goes there.
+        var decks = all.Select(environment => new OfficeRouteEnvironment(
+            environment.Name,
+            [.. OfficeDisk.Read(environment.OfficeFolder!, today, out _).Office.Decks.Select(deck => deck.Code)])).ToList();
+        var target = OfficeServer.TargetOf(line, decks, environments.Here.Name);
+        var there = all.First(environment => environment.Name == target);
+        if (OfficeServer.MoveTarget(line) is { } to)
+        {
+            // The deck comes from the environment that has it, whatever environment the call names.
+            var from = OfficeServer.MoveSource(line, decks) is { } source ? all.First(environment => environment.Name == source) : there;
+            return MoveDeck(line, from, all.FirstOrDefault(environment => string.Equals(environment.Name, to, StringComparison.OrdinalIgnoreCase)), today);
+        }
+
+
+        var input = empty with { Environment = there.Name, Others = () => OfficeDisk.ReadOthers(all.Where(other => other != there), today) };
+        return OfficeDisk.Change(there.OfficeFolder!, today, (book, spoiled) =>
+        {
+            // A spoiled file reads as an empty Office: the agent must neither read it nor fill it.
+            if (spoiled is not null)
+            {
+                return (book, OfficeServer.SpoiledReply(line, spoiled));
+            }
+
+            var reply = OfficeServer.Answer(line, input with { Book = book });
+            return (reply.Book, reply.Line);
+        });
+    }
+    catch (OfficePartlyWrittenException e)
+    {
+        return OfficeServer.PartlyWrittenReply(line, e.Written, e.NotWritten);
+    }
+    catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+    {
+        return OfficeServer.WriteFailedReply(line);
+    }
+}
+
+/// office_deck_move: two Offices under their locks. The Office the deck comes to is written
+/// first, so a failed second write leaves the deck in both Offices and never in neither.
+static string? MoveDeck(string line, AikoEnvironment from, AikoEnvironment? to, DateOnly today)
+{
+    if (to is null)
+    {
+        return OfficeServer.UnknownEnvironmentReply(line);
+    }
+
+    return OfficeDisk.Change(from.OfficeFolder!, today, (fromBook, fromSpoiled) =>
+    {
+        if (fromSpoiled is not null)
+        {
+            return (fromBook, OfficeServer.SpoiledReply(line, fromSpoiled));
+        }
+
+        OfficeBook? after = null;
+        var reply = OfficeDisk.Change(to.OfficeFolder!, today, (toBook, toSpoiled) =>
+        {
+            if (toSpoiled is not null)
+            {
+                return (toBook, OfficeServer.SpoiledReply(line, toSpoiled));
+            }
+
+            var (answer, fromAfter, toAfter) = OfficeServer.AnswerMove(line, fromBook, from.Name, toBook, to.Name);
+            after = fromAfter;
+            return (toAfter, answer);
+        });
+        return (after ?? fromBook, reply);
+    });
+}
+
+/// One line, whatever happens in it: a call that fails in a way nobody foresaw is answered as a
+/// failed tool call, and the server goes on. Without this one bad call would end the server, and
+/// the session would lose every Office tool.
+static string? AnswerOfficeLineSafely(string line, string version, string? session, string configDirectory)
+{
+    try
+    {
+        return AnswerOfficeLine(line, version, session, configDirectory);
+    }
+    catch (Exception e)
+    {
+        Console.Error.WriteLine($"Aiko Office: {e.GetType().Name}");
+        return OfficeServer.FailedReply(line);
+    }
+}
+
+/// The Office or the rules plugin for the environment of this run, the same way as the persona plugin.
+static int BuildPlugin(string what, Func<string, string, IReadOnlyDictionary<string, string>> filesFor, Func<AikoFolders, string, string, string> versionFolder)
+{
+    try
+    {
+        var configDirectory = ConfigDirectory();
+        var bridge = Environment.ProcessPath ?? throw new InvalidOperationException("the bridge does not know its own path");
+
+        var files = filesFor(bridge, configDirectory);
+        var hash = PersonaPlugin.ContentHash(files);
+        var folder = versionFolder(ThisComputer.Folders, configDirectory, hash);
+        if (!Directory.Exists(folder))
+        {
+            WritePluginFolder(folder, files);
+        }
+
+        ClearOldPluginFolders(Path.GetDirectoryName(folder)!, hash);
+        WriteOutput(folder + "\n");
+        return 0;
+    }
+    catch (Exception e)
+    {
+        Console.Error.WriteLine($"Aiko could not build the {what} plugin: {e.Message}");
+        return 1;
+    }
+}
+
 /// Writes the plugin folder for the environment this run belongs to and prints its path.
 /// Exit code 1 with a reason on stderr when that is not possible: Claude Code then keeps the
 /// version it already has.
@@ -233,9 +597,7 @@ static int BuildPersonaPlugin()
 {
     try
     {
-        var configDirectory = ClaudeConfigFolder.Resolve(
-            Environment.GetEnvironmentVariable("CLAUDE_CONFIG_DIR"),
-            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+        var configDirectory = ConfigDirectory();
         var bridge = Environment.ProcessPath ?? throw new InvalidOperationException("the bridge does not know its own path");
 
         var persona = PersonaSettings.FromJson(ReadIfThere(ThisComputer.Folders.PersonaFile));
@@ -302,6 +664,10 @@ static void ClearOldPluginFolders(string environmentFolder, string currentHash)
     }
 }
 
+
+/// The text of a file of Aiko, or "" when there is none. A file that is there and cannot be read
+/// throws: the memory and the settings must never be taken for empty and written over. ReadShared
+/// is for files of a question that another process writes at the same time.
 static string ReadIfThere(string path) => File.Exists(path) ? File.ReadAllText(path) : "";
 
 static void WriteOutput(string text)

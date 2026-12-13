@@ -14,10 +14,21 @@ internal sealed class TitledFrame : PixelElement
     private UIElement? _title;
     private UIElement? _aside;
     private UIElement? _content;
+    private UIElement? _backdrop;
 
     public Thickness Padding { get; init; } = new(12, 8, 12, 10);
 
-    public Brush Line { get; init; } = Tokens.Brush("Hairline");
+    public Brush Line
+    {
+        get => _line;
+        set
+        {
+            _line = value;
+            InvalidateVisual();
+        }
+    }
+
+    private Brush _line = Tokens.Brush("Hairline");
 
     public UIElement? Title
     {
@@ -37,6 +48,14 @@ internal sealed class TitledFrame : PixelElement
         set => Replace(ref _content, value);
     }
 
+    /// What lies inside the lines, under the content and the padding: the red fill of a hold
+    /// (HoldStrip). It reaches every line of the frame.
+    public UIElement? Backdrop
+    {
+        get => _backdrop;
+        set => Replace(ref _backdrop, value);
+    }
+
     /// Styles and resources of the window reach the content through this list.
     protected override System.Collections.IEnumerator LogicalChildren => _parts.GetEnumerator();
 
@@ -44,12 +63,23 @@ internal sealed class TitledFrame : PixelElement
 
     protected override Visual GetVisualChild(int index) => _parts[index];
 
+    /// The way from each edge of the content to the line of the frame. A scroll bar goes this far out
+    /// of the content, so it touches the frame while the text keeps the padding.
+    public Thickness RoomToLine()
+    {
+        var grid = PixelGrid.Of(this);
+        var top = LabelHeight();
+        return new Thickness(
+            Padding.Left + 1 - grid.OnePixelX,
+            top + Padding.Top - grid.SnapY(top / 2) - grid.OnePixelY,
+            Padding.Right + 1 - grid.OnePixelX,
+            Padding.Bottom + 1 - grid.OnePixelY);
+    }
+
     protected override Size MeasureOverride(Size availableSize)
     {
-        var free = new Size(double.PositiveInfinity, double.PositiveInfinity);
-        _aside?.Measure(free);
-        var besideTitle = (2 * TitleLeft) + (_aside is null ? 0 : _aside.DesiredSize.Width + (2 * GapAroundLabel));
-        _title?.Measure(new Size(Math.Max(0, availableSize.Width - besideTitle), double.PositiveInfinity));
+        _backdrop?.Measure(default);
+        MeasureLabels(availableSize.Width);
         var top = LabelHeight();
         var sides = Padding.Left + Padding.Right + 2;
         var ends = top + Padding.Top + Padding.Bottom + 1;
@@ -70,6 +100,12 @@ internal sealed class TitledFrame : PixelElement
         {
             var left = Math.Max(0, finalSize.Width - TitleLeft - _aside.DesiredSize.Width);
             _aside.Arrange(new Rect(new Point(left, 0), _aside.DesiredSize));
+        }
+
+        if (_backdrop is not null)
+        {
+            var line = top / 2;
+            _backdrop.Arrange(new Rect(1, line + 1, Math.Max(0, finalSize.Width - 2), Math.Max(0, finalSize.Height - line - 2)));
         }
 
         _content?.Arrange(new Rect(
@@ -96,7 +132,9 @@ internal sealed class TitledFrame : PixelElement
             }
         }
 
-        void Down(double x) => FillOnPixels(drawingContext, Line, new Rect(x, top, grid.OnePixelX, bottom - top + grid.OnePixelY));
+        // The sides stand between the top and the bottom line. Over them, the see-through line was
+        // drawn twice at the corners and looked brighter there.
+        void Down(double x) => FillOnPixels(drawingContext, Line, new Rect(x, top + grid.OnePixelY, grid.OnePixelX, Math.Max(0, bottom - top - grid.OnePixelY)));
 
         var end = right + grid.OnePixelX;
         var from = left;
@@ -119,6 +157,27 @@ internal sealed class TitledFrame : PixelElement
         Down(right);
     }
 
+    /// Both labels are whole while the line has room for them. When it has not, the title keeps
+    /// at least half of the line and the aside is cut first.
+    private void MeasureLabels(double width)
+    {
+        var free = new Size(double.PositiveInfinity, double.PositiveInfinity);
+        _title?.Measure(free);
+        _aside?.Measure(free);
+        var room = Math.Max(0, width - (2 * TitleLeft) - (_aside is null ? 0 : 2 * GapAroundLabel));
+        var title = _title?.DesiredSize.Width ?? 0;
+        var aside = _aside?.DesiredSize.Width ?? 0;
+        if (title + aside <= room)
+        {
+            return;
+        }
+
+        var titleRoom = Math.Max(room - aside, Math.Min(title, room / 2));
+        _title?.Measure(new Size(titleRoom, double.PositiveInfinity));
+        var taken = _title?.DesiredSize.Width ?? 0;
+        _aside?.Measure(new Size(Math.Max(0, room - taken), double.PositiveInfinity));
+    }
+
     private double LabelHeight() => Math.Max(_title?.DesiredSize.Height ?? 0, _aside?.DesiredSize.Height ?? 0);
 
     private void Replace(ref UIElement? slot, UIElement? value)
@@ -133,7 +192,8 @@ internal sealed class TitledFrame : PixelElement
         slot = value;
         if (value is not null)
         {
-            _parts.Add(value);
+            // The backdrop is drawn first, so everything else stands over it.
+            _parts.Insert(ReferenceEquals(slot, _backdrop) ? 0 : _parts.Count, value);
             AddVisualChild(value);
             AddLogicalChild(value);
         }

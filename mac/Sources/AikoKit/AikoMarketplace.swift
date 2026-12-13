@@ -21,6 +21,26 @@ public enum AikoMarketplace {
     public static func personaCommand(
         _ platform: PlatformConventions, _ bridgePath: String, _ folders: AikoFolders
     ) -> String? {
+        pluginCommand(platform, bridgePath, folders, PersonaPlugin.name)
+    }
+
+    /// The same command for the Office plugin: the bridge builds both (D-201).
+    public static func officeCommand(
+        _ platform: PlatformConventions, _ bridgePath: String, _ folders: AikoFolders
+    ) -> String? {
+        pluginCommand(platform, bridgePath, folders, OfficePlugin.name)
+    }
+
+    /// The same command for the rules plugin, which every environment gets (D-606).
+    public static func rulesCommand(
+        _ platform: PlatformConventions, _ bridgePath: String, _ folders: AikoFolders
+    ) -> String? {
+        pluginCommand(platform, bridgePath, folders, RulesPlugin.name)
+    }
+
+    private static func pluginCommand(
+        _ platform: PlatformConventions, _ bridgePath: String, _ folders: AikoFolders, _ plugin: String
+    ) -> String? {
         var path = bridgePath
         if let variable = platform.localDataVariable,
            bridgePath.lowercased().hasPrefix((folders.installedAppFolder + String(platform.directorySeparator)).lowercased()) {
@@ -29,7 +49,7 @@ public enum AikoMarketplace {
             path = variable + String(platform.directorySeparator) + rest
         }
 
-        let command = "\"\(path)\" \(PersonaPluginOutput.verb) \(PersonaPlugin.name)"
+        let command = "\"\(path)\" \(PersonaPluginOutput.verb) \(plugin)"
         return isValidCommand(command) ? command : nil
     }
 
@@ -42,8 +62,11 @@ public enum AikoMarketplace {
             && !command.contains("    ")
     }
 
-    /// The persona from the bridge, and the skills plugin from a folder inside the marketplace.
-    public static func json(_ personaCommand: String, skills: SkillPlugin? = nil) -> String {
+    /// The persona and the Office from the bridge, and the skills plugin from a folder inside the
+    /// marketplace.
+    public static func json(
+        _ personaCommand: String, skills: SkillPlugin? = nil, officeCommand: String? = nil, rulesCommand: String? = nil
+    ) -> String {
         var plugins: [JsonNode] = [
             .object(JsonObject([
                 ("name", .string(PersonaPlugin.name)),
@@ -54,6 +77,28 @@ public enum AikoMarketplace {
                 ]))),
             ]))
         ]
+
+        if let officeCommand {
+            plugins.append(.object(JsonObject([
+                ("name", .string(OfficePlugin.name)),
+                ("description", .string("The Office of the environment as tools for the agent.")),
+                ("source", .object(JsonObject([
+                    ("source", .string("command")),
+                    ("command", .string(officeCommand)),
+                ]))),
+            ])))
+        }
+
+        if let rulesCommand {
+            plugins.append(.object(JsonObject([
+                ("name", .string(RulesPlugin.name)),
+                ("description", .string("The working agreement and a question before commands that cannot be undone.")),
+                ("source", .object(JsonObject([
+                    ("source", .string("command")),
+                    ("command", .string(rulesCommand)),
+                ]))),
+            ])))
+        }
 
         if let skills {
             plugins.append(.object(JsonObject([

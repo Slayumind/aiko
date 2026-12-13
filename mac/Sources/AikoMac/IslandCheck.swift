@@ -25,8 +25,9 @@ enum IslandCheck {
             faceOnTheIcon(shell)
         case "hold":
             // The island as it stands, for a snapshot: AIKO_TRY_SESSIONS gives it marks, and
-            // AIKO_TRY_SECONDS how long it stays.
+            // AIKO_TRY_SECONDS how long it stays; AIKO_TRY_OPEN=1 holds it open.
             let island = shell.islandForCheck()
+            if ProcessInfo.processInfo.environment["AIKO_TRY_OPEN"] == "1" { island.unfold(true, animate: false) }
             Log.write("self test: island \(size(island)) at \(place(island))")
             quit(after: Double(ProcessInfo.processInfo.environment["AIKO_TRY_SECONDS"] ?? "") ?? 8)
         default:

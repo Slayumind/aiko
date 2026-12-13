@@ -180,7 +180,8 @@ public class PersonaPromptTests
         using var hooks = JsonDocument.Parse(PersonaPlugin.Files(Temperament.Normal, Bridge)["hooks/hooks.json"]);
         var events = hooks.RootElement.GetProperty("hooks");
 
-        // The face follows these events. The memory adds SessionStart, checked with the memory.
+        // The face follows these events. The memory adds SessionStart, checked with the memory. The
+        // guard is in the rules plugin (WorkingAgreementTests, CommandGuardCaseTests).
         Assert.Equal([.. PersonaPlugin.HookEvents, "SessionStart"], events.EnumerateObject().Select(e => e.Name));
         foreach (var e in events.EnumerateObject().Where(e => PersonaPlugin.HookEvents.Contains(e.Name)))
         {

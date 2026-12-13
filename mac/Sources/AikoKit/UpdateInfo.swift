@@ -24,7 +24,7 @@ public struct UpdateInfo: Sendable, Equatable {
 
     /// A missing "latest" stays missing.
     ///
-    /// The lesson from Sparks: never fill in a fallback version. A client that is told a made up
+    /// The lesson from an earlier product: never fill in a fallback version. A client that is told a made up
     /// number decides it is up to date, and every copy in the world goes quiet at once.
     public static func fromJson(_ json: String) -> UpdateInfo {
         if json.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {

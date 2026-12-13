@@ -20,46 +20,37 @@
     <!-- The zoom of the terminal window (D-384). The keys are in the hint: they are faster than the page. -->
     <TextBlock Text="{x:Static core:Strings.ZoomLabel}" Style="{StaticResource SectionLabel}" Margin="0,18,0,4" />
     <TextBlock Text="{x:Static core:Strings.ZoomWhat}" Style="{StaticResource RowHint}" TextWrapping="Wrap" Margin="0,0,0,8" />
-    <local:PixelBorder Style="{StaticResource SegmentBar}" HorizontalAlignment="Left">
-      <StackPanel x:Name="ZoomSteps" Orientation="Horizontal" />
-    </local:PixelBorder>
+    <ContentControl x:Name="ZoomSteps" HorizontalAlignment="Left" Focusable="False" />
 
     <!-- The notices are counts and need no switch (D-409); only the sound of a question has one (D-375). -->
     <TextBlock Text="{x:Static core:Strings.NotifyLabel}" Style="{StaticResource SectionLabel}" Margin="0,22,0,4" />
     <TextBlock Text="{x:Static core:Strings.NotifyWhat}" Style="{StaticResource RowHint}" TextWrapping="Wrap" Margin="0,0,0,8" />
-    <local:PixelBorder Style="{StaticResource Rows}">
-      <StackPanel x:Name="SoundRow" />
-    </local:PixelBorder>
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <TextBlock Text="{x:Static core:Strings.NotifySound}" Style="{StaticResource RowName}" TextWrapping="Wrap" Margin="0,0,12,0" />
+      <ToggleButton x:Name="Sound" Grid.Column="1" Style="{StaticResource Switch}"
+                    Checked="OnNotifyChanged" Unchecked="OnNotifyChanged" />
+    </Grid>
 
-    <!-- The title of the row says what it is; a label over it would say the same again. -->
-    <local:PixelBorder Style="{StaticResource Rows}" Margin="0,22,0,0">
-      <Grid Margin="12,10,12,10">
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="*" />
-          <ColumnDefinition Width="Auto" />
-        </Grid.ColumnDefinitions>
-        <StackPanel Margin="0,0,12,0">
-          <TextBlock Text="{x:Static core:Strings.VoiceToggle}" Style="{StaticResource RowName}" />
-          <TextBlock Text="{x:Static core:Strings.VoiceToggleWhat}" Style="{StaticResource RowHint}" TextWrapping="Wrap" Margin="0,2,0,0" />
-        </StackPanel>
-        <ToggleButton x:Name="VoiceOn" Grid.Column="1" Style="{StaticResource Switch}" VerticalAlignment="Center"
-                      Checked="OnVoiceChanged" Unchecked="OnVoiceChanged" />
-      </Grid>
-    </local:PixelBorder>
+    <TextBlock Text="{x:Static core:Strings.VoiceLabel}" Style="{StaticResource SectionLabel}" Margin="0,22,0,8" />
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <TextBlock Text="{x:Static core:Strings.VoiceToggle}" Style="{StaticResource RowName}" Margin="0,0,12,0" />
+      <ToggleButton x:Name="VoiceOn" Grid.Column="1" Style="{StaticResource Switch}"
+                    Checked="OnVoiceChanged" Unchecked="OnVoiceChanged" />
+    </Grid>
+    <TextBlock Text="{x:Static core:Strings.VoiceToggleWhat}" Style="{StaticResource RowHint}" TextWrapping="Wrap" Margin="0,6,0,0" />
 
     <!-- The language Whisper hears, apart from the language of the interface (D-326). -->
     <TextBlock Text="{x:Static core:Strings.VoiceLanguageLabel}" Style="{StaticResource SectionLabel}" Margin="0,22,0,4" />
     <TextBlock Text="{x:Static core:Strings.VoiceLanguageWhat}" Style="{StaticResource RowHint}" TextWrapping="Wrap" Margin="0,0,0,8" />
-    <local:PixelBorder Style="{StaticResource SegmentBar}" HorizontalAlignment="Left">
-      <StackPanel Orientation="Horizontal">
-        <RadioButton x:Name="SpeechSystem" Style="{StaticResource Segment}" GroupName="VoiceLanguage" Checked="OnSpeechChanged"
-                     Content="{x:Static core:Strings.LanguageSystem}" />
-        <RadioButton x:Name="SpeechRussian" Style="{StaticResource Segment}" GroupName="VoiceLanguage" Checked="OnSpeechChanged"
-                     Content="{x:Static core:Strings.LanguageRussian}" />
-        <RadioButton x:Name="SpeechEnglish" Style="{StaticResource Segment}" GroupName="VoiceLanguage" Checked="OnSpeechChanged"
-                     Content="{x:Static core:Strings.LanguageEnglish}" />
-      </StackPanel>
-    </local:PixelBorder>
+    <ContentControl x:Name="SpeechChoice" HorizontalAlignment="Left" Focusable="False" />
 
     <TextBlock Text="{x:Static core:Strings.VoiceEngineLabel}" Style="{StaticResource SectionLabel}" Margin="0,22,0,8" />
 
@@ -71,7 +62,7 @@
     </RadioButton>
 
     <!-- The model: what it is now and the one thing to do with it. -->
-    <StackPanel Margin="24,10,0,0">
+    <StackPanel Margin="30,10,0,0">
       <Border x:Name="Track" Height="4" Background="{StaticResource Raised}" Visibility="Collapsed">
         <Border x:Name="TrackFill" HorizontalAlignment="Left" Background="{StaticResource Ink}" Width="0" />
       </Border>
@@ -80,9 +71,10 @@
           <ColumnDefinition Width="*" />
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
-        <TextBlock x:Name="ModelLine" Style="{StaticResource RowHint}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0" />
-        <Button x:Name="ModelAction" Grid.Column="1" Style="{StaticResource SmallButton}" Click="OnModelAction" />
+        <TextBlock x:Name="ModelLine" Style="{StaticResource RowHint}" TextWrapping="Wrap" VerticalAlignment="Top" Margin="0,0,16,0" />
+        <ContentControl x:Name="ModelPair" Grid.Column="1" VerticalAlignment="Top" Focusable="False" />
       </Grid>
+      <ContentControl x:Name="ModelQuestionHost" Focusable="False" />
     </StackPanel>
 
     <RadioButton x:Name="Cloud" Style="{StaticResource Dot}" GroupName="VoiceEngine" Margin="0,18,0,0" Checked="OnEngineChanged">
@@ -92,7 +84,7 @@
       </StackPanel>
     </RadioButton>
 
-    <StackPanel x:Name="KeyPanel" Margin="24,12,0,0" Visibility="Collapsed">
+    <StackPanel x:Name="KeyPanel" Margin="30,12,0,0" Visibility="Collapsed">
       <local:PixelBorder BorderBrush="{StaticResource Caution}" BorderThickness="2,0,0,0" Padding="10,0,0,0">
         <TextBlock Text="{x:Static core:Strings.VoiceHonest}" Style="{StaticResource RowHint}" Foreground="{StaticResource Ink}" TextWrapping="Wrap" />
       </local:PixelBorder>
@@ -113,11 +105,12 @@
                        Foreground="{StaticResource Ink}" VerticalAlignment="Center" Visibility="Collapsed" />
           </Grid>
         </local:PixelBorder>
-        <Button x:Name="KeyAction" Grid.Column="2" Style="{StaticResource SmallButton}" Margin="8,0,0,0" Click="OnKeyAction" />
+        <ContentControl x:Name="KeyPairHost" Grid.Column="2" Margin="16,0,0,0" VerticalAlignment="Center" Focusable="False" />
       </Grid>
       <TextBlock x:Name="KeyProblem" Style="{StaticResource RowHint}" Foreground="{StaticResource Destructive}"
                  TextWrapping="Wrap" Margin="0,6,0,0" Visibility="Collapsed" />
       <TextBlock Text="{x:Static core:Strings.VoiceKeyWhere}" Style="{StaticResource RowHint}" TextWrapping="Wrap" Margin="0,6,0,0" />
+      <ContentControl x:Name="KeyQuestionHost" Focusable="False" />
     </StackPanel>
   </StackPanel>
 </UserControl>

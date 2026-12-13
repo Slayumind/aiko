@@ -54,7 +54,7 @@ sealed partial class TerminalEditor : UserControl, IDictationField
     private readonly TextBlock _noticeLink = Widgets.Text("", "TextBody", "Ink", FontWeights.Normal);
     private readonly Button _mic;
     private readonly Ellipse _micBack = new() { Width = 24, Height = 24, Fill = Brushes.Transparent };
-    private readonly Shape _micIcon = MicIcon();
+    private readonly PixelMark _micIcon = MicIcon();
     private readonly ChoicePopup _choices;
 
     private EditorSession? _session;
@@ -129,8 +129,7 @@ sealed partial class TerminalEditor : UserControl, IDictationField
         words.Children.Add(_placeholder);
         words.Children.Add(_dictation);
 
-        var sign = Widgets.Mono("›", "Muted");
-        sign.FontSize = _text.FontSize;
+        var sign = Widgets.PromptSign(_text.FontSize);
         sign.VerticalAlignment = VerticalAlignment.Top;
         sign.Margin = new Thickness(0, 0, 10, 0);
         DockPanel.SetDock(sign, Dock.Left);
@@ -215,6 +214,19 @@ sealed partial class TerminalEditor : UserControl, IDictationField
         {
             FocusText();
         }
+    }
+
+    /// The pair "# ask for a command" of a command line (D-557): an empty field starts with the
+    /// words, and the keys come to it. A field with text keeps it.
+    public void Begin(string words)
+    {
+        if (_text.Text.Length == 0)
+        {
+            _text.Text = words;
+            _text.CaretIndex = words.Length;
+        }
+
+        FocusText();
     }
 
     private void Hide()

@@ -18,15 +18,15 @@ final class AikoShell {
     private let icon = MenuBarIcon()
     private let menu = MenuBarMenu()
     private let island = IslandHost()
+    private let dock = DockIcon()
 
     private var watch: SnapshotWatch?
     private var updates: UpdateWatch?
 
     /// The terminal window with the sessions (D-425), made on the first click and kept while Aiko runs.
-    private lazy var terminal: TerminalHost = {
+    lazy var terminal: TerminalHost = {
         let host = TerminalHost(
-            limitsOf: { [weak self] name in self?.numbers.snapshot(for: name) },
-            cardOf: { [weak self] in self?.numbers.card() ?? CardModel(updated: "", blocks: []) })
+            limitsOf: { [weak self] name in self?.numbers.snapshot(for: name) })
         host.onQuitAsked = { NSApp.terminate(nil) }
         host.onSettingsChanged = { [weak self] in self?.onRefresh() }
         host.onShownChanged = { [weak self] shown in
@@ -35,10 +35,11 @@ final class AikoShell {
             // window is closed (D-409, D-410).
             self?.island.followTerminal(shown)
             self?.applyPlace()
+            self?.followDock(shown)
         }
         host.showUpdate(self.updates?.newerVersion != nil)
         self.terminalMade = true
-        host.onWaitingStarted = { [weak self] in self?.playWaiting() }
+        host.onSound = { [weak self] sign in self?.play(sign) }
         host.onSessionsChanged = { [weak self] counts in self?.showSessions(counts) }
         return host
     }()
@@ -65,6 +66,8 @@ final class AikoShell {
         icon.tooltip = { [weak self] in
             TrayText.tooltip(self?.numbers.cards() ?? [], newerVersion: self?.updates?.newerVersion)
         }
+        dock.faces = faces
+        dock.rows = { [weak self] in self?.numbers.iconRows() ?? (nil, nil) }
         icon.onClick = { [weak self] in self?.onIconClicked() }
         icon.onMenu = { [weak self] in self?.onMenuRequested() }
 
@@ -97,15 +100,25 @@ final class AikoShell {
             + "\(watcher.byFile.count) snapshot files, showing the "
             + (Store.settings().place == .island ? "island" : "menu bar icon"))
 
-        openChecklistIfNothingIsSetUp(environments, Store.settings(), changingNothing: changingNothing)
+        // The answer about the Office of an older file comes before the question is asked.
+        if !changingNothing {
+            StartupChores.prepareOffices()
+        }
+
+        openChecklistIfNothingIsSetUp(
+            changingNothing ? environments : Store.environments(), Store.settings(), changingNothing: changingNothing)
 
         if changingNothing {
             return
         }
 
+        terminal.guardAsks.forgetLeftovers()
         StartupChores.repairOurStatusLines(environments)
         StartupChores.refreshPluginsAndCommands(environments)
         StartupChores.clearStaleActivity()
+        // The spend journal reads what Claude Code wrote since the last start, off the main thread
+        // (D-556); the spend view reads again when it opens.
+        SpendScan.run(Store.environments())
 
         // Not in a self test: the check sends a request and writes down the reported week.
         let checks = UpdateWatch()
@@ -125,6 +138,13 @@ final class AikoShell {
             openSettings(at: .checklist, item: .meetAiko)
         } else if WizardChecklist.opensPrivacyOnStart(app, environments) {
             openSettings(at: .checklist, item: .privacy)
+        } else if !changingNothing, OfficeConsent.opensOnStart(environments), !app.officeAskShown {
+            // Once, for someone whose Office came on without being asked and holds nothing yet
+            // (D-601). The question stays open until it is answered, so the flag keeps it to one opening.
+            openSettings(at: .checklist, item: .office)
+            var shown = app
+            shown.officeAskShown = true
+            Store.saveSettings(shown)
         } else if !changingNothing, WizardChecklist.opensMemoryOnStart(app, environments) {
             // Once, for someone who turned Aiko on before she had a memory. The page says what the
             // memory reads and writes, and it is where she can be turned off. A self test skips
@@ -136,8 +156,16 @@ final class AikoShell {
         } else if !changingNothing, !showTerminalOnce(), app.openTerminalAtStartup, LoginItem.isEnabled() {
             // macOS cannot tell a start at login from a start by hand, so while Aiko starts at
             // login the switch opens the window at every start; Windows only at the start with it.
-            terminal.show()
+            showTerminal()
         }
+    }
+
+    /// The open header shows the plan of each environment, read when the window opens, as on
+    /// Windows. readAccounts was left without a caller when the card went (D-425), so the header
+    /// never had the plan.
+    private func showTerminal() {
+        numbers.readAccounts()
+        terminal.show()
     }
 
     /// The terminal window opens by itself once, when Aiko is set up (D-350). Says whether it
@@ -148,7 +176,7 @@ final class AikoShell {
 
         app.terminalShown = true
         Store.saveSettings(app)
-        terminal.show()
+        showTerminal()
         return true
     }
 
@@ -200,6 +228,21 @@ final class AikoShell {
         }
     }
 
+    /// The window is open and has the Dock icon, or it closed and the icon is the file again.
+    private func followDock(_ shown: Bool) {
+        if shown {
+            dock.show()
+        } else {
+            dock.hide()
+        }
+    }
+
+    /// New numbers or another environment in the ring: the menu bar icon and the Dock icon take them.
+    private func updateIcons() {
+        icon.update()
+        dock.update()
+    }
+
     /// How many sessions wait, ended a turn, stopped and work (D-364, D-409): the menu bar icon and
     /// the island show them.
     private(set) var sessions = SessionCounts.none
@@ -210,15 +253,16 @@ final class AikoShell {
         island.showSessions(counts)
     }
 
-    /// Times the sound of a session that starts to wait was due, for --try-pulse.
+    /// Times a sound of a session was due, for --try-pulse.
     private(set) var waitingSounds = 0
 
-    /// The sound of a session that starts to wait (D-375). A check changes nothing for the person,
-    /// so it plays none.
-    private func playWaiting() {
+    /// The sound of the colour of a sign (D-375, D-584): asks, free, stopped. A check changes nothing
+    /// for the person, so it plays none.
+    private func play(_ sign: StateSign) {
+        guard let file = Notices.fileOf(StateSigns.tone(sign)) else { return }
         waitingSounds += 1
-        if !selfTesting, let path = Bundle.main.path(forResource: "waiting", ofType: "wav") {
-            NSSound(contentsOfFile: path, byReference: true)?.play()
+        if !selfTesting, let folder = Bundle.main.resourcePath {
+            NSSound(contentsOfFile: (folder as NSString).appendingPathComponent(file), byReference: true)?.play()
         }
     }
 
@@ -228,11 +272,19 @@ final class AikoShell {
     /// the height its content asks for.
     var settingsPanelForCheck: String { terminal.settingsPanelForCheck }
 
+    /// The terminal window a self test opens the settings in. It writes nothing: no terminal.json,
+    /// no change of the Office (OfficeCheck does the same).
+    func holdTerminalStillForCheck() {
+        terminal.changingNothing = true
+    }
+
     /// Proof that the app starts, reads the snapshots and draws the icon, for a machine nobody is
     /// looking at. The shim has the same door under AIKO_SHIM_SELF_TEST.
     func selfTest(_ what: String, value: String? = nil) {
         selfTesting = true
         island.changingNothing = true
+        // A check opens the screen it looks at; the window does not start on the Plan.
+        terminal.shownOnce = true
 
         // AIKO_TRY_SESSIONS="waiting,done,stopped,working" puts counts on the island and the icon for
         // a snapshot, with no sessions running.
@@ -246,9 +298,23 @@ final class AikoShell {
             return
         }
 
+        if what == "first-run" || what == "remove" {
+            FirstRunCheck.run(what, value, self)
+            return
+        }
 
         if what == "terminal" {
             TerminalCheck.run(terminal) { [weak self] in self?.icon.isShown ?? false }
+            return
+        }
+
+        if what == "office" {
+            OfficeCheck.run(terminal, value)
+            return
+        }
+
+        if what == "site" {
+            SiteCheck.run(terminal, value ?? "plan")
             return
         }
 
@@ -272,8 +338,23 @@ final class AikoShell {
             return
         }
 
+        if what == "guard" {
+            GuardCheck.run(terminal, hold: value == "hold")
+            return
+        }
+
+        if what == "spend" {
+            SpendCheck.run()
+            return
+        }
+
         if what == "voice" {
             VoiceCheck.run(terminal, wav: value)
+            return
+        }
+
+        if what == "dock" {
+            DockCheck.run(self, value)
             return
         }
 
@@ -332,9 +413,8 @@ final class AikoShell {
     /// The picture the menu bar holds right now, so a self test can see it change.
     var iconPictureForCheck: Data? { icon.pictureForCheck }
 
-    func placeIslandForCheck(_ position: IslandPosition) {
-        island.place(numbers.cards(), at: position)
-    }
+    /// The Dock icon, for --try-dock.
+    var dockForCheck: DockIcon { dock }
 
     private func describe(_ row: CardRow?) -> String {
         guard let row else { return "none" }
@@ -352,7 +432,7 @@ final class AikoShell {
     private func onSnapshotsChanged() {
         mood?.onLimits(numbers.snapshots())
 
-        icon.update()
+        updateIcons()
         island.update(numbers.cards())
         if windowOpen {
             terminal.limitsChanged()
@@ -390,8 +470,10 @@ final class AikoShell {
 
         // The island is always dark, whatever the menu bar is. The icon follows the menu bar, which
         // follows the person's appearance.
-        let ground: FaceGround = island.isShown || isDarkMenuBar ? .dark : .light
-        let size = island.isShown ? Self.islandFaceSize : Double(MenuBarIcon.size)
+        // While the window is open the face plays on the plate of the Dock icon, which is dark too.
+        let ground: FaceGround = dock.isShown || island.isShown || isDarkMenuBar ? .dark : .light
+        let size = dock.isShown ? Double(DockIcon.size)
+            : island.isShown ? Self.islandFaceSize : Double(MenuBarIcon.size)
         faces.show(FaceArt.draw(face, ground, size <= FaceArt.smallUpTo))
     }
 
@@ -401,6 +483,7 @@ final class AikoShell {
 
     /// One step of the way to a face and back. Only the picture changes, nothing is read again.
     private func onFaceStep() {
+        dock.redraw()
         if island.isShown {
             island.draw(faces)
         } else {
@@ -420,7 +503,7 @@ final class AikoShell {
         if Store.environments().environments.isEmpty {
             _ = openSettings(at: nil)
         } else {
-            terminal.show()
+            showTerminal()
         }
     }
 
@@ -437,7 +520,7 @@ final class AikoShell {
         case .swapRing:
             // The swap is saved, and a self test saves nothing.
             if !changingNothing, ShellNumbers.swapRing() {
-                icon.update()
+                updateIcons()
             }
 
         case .open:
@@ -455,7 +538,7 @@ final class AikoShell {
         numbers.noteWhereWeHaveNoAccess()
         followMoods()
         applyPlace()
-        icon.update()
+        updateIcons()
         island.update(numbers.cards())
     }
 

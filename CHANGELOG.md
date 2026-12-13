@@ -6,7 +6,89 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 [semantic versioning](https://semver.org/spec/v2.0.0.html). The same notes in Russian are in
 [CHANGELOG.ru.md](CHANGELOG.ru.md), under the same headings.
 
-## [Unreleased]
+## [0.7.0] - 2026-12-13
+
+The Office moves into Aiko: one plan for you and your agents, in the window and in files on your
+computer. Everything here works on Windows and on the Mac; on the Mac the keys use Cmd where they
+use Ctrl on Windows.
+
+### Added
+
+- **Two branches in one window.** The left column switches between Agents and Office, Ctrl+1 and
+  Ctrl+2. Agents lists your conversations by environment, each with one sign: `*` works, `?` asks
+  you, `~` is free, `/` stopped, `-` sleeps. The face on the Agents chip shows the most important
+  of them. The chip of an environment shows its limit from 50%.
+- **A limit that speaks up.** From 75% of a limit the names and the frame turn yellow, from 90%
+  orange, at 100% red, as in Claude Code, and now and then a name glitches. With the personality on,
+  Aiko says once at 75% and once at 90% how much is left, about the work at hand.
+- **A new icon.** A white ring on a dark plate, which reads on a dark and on a light taskbar. The
+  button of the window stands on the same plate, and Aiko's face takes the whole place of the rings.
+  The Mac had a blank icon before: now the ring is in the Dock and the Finder, and while the window
+  is open the Dock icon shows your limit and Aiko's face too.
+- **The Office.** The decks of both environments are in one column. A deck is a product with
+  releases or an area with goals. A card moves along one row: Today, Tomorrow, This week, Later,
+  Done. A release moves along the months: this month, next month, later. A card or a release
+  opens in the panel on the right, and Enter opens a release in full.
+- **The Plan and the Dashboard.** The Plan shows the cards of the week by day; Tab switches it to
+  releases and goals by month. The Dashboard shows what you did this week or in 90 days, and one line
+  over it says what is planned, how much room today has, the limits and who waits for your answer.
+  Press V, and it shows where the limit went in 7 or 30 days: by environment, deck, skill and
+  subagent. Point at a deck in the column, and its cards stay bright.
+- **Agents work in the same Office.** In every environment the agent gets the Office tools and a
+  skill on how to write goals, criteria and cards. It adds and edits cards, ticks what it checked
+  and writes one line about what changed for you. A change to a release, the archive and deleting
+  need your word, and only you ship a release. Ctrl+Enter on a card or a release starts a session
+  on it, in the folder of its deck.
+- **A question before a command that can't be undone.** `git push`, `git reset --hard`,
+  `git clean -f`, deleting a folder with everything in it and deleting outside the project stop
+  and wait for you, in any permission mode. An orange strip over the input says what runs, where,
+  and what can't be undone. Y allows it once, Ctrl+Y for this session, N refuses.
+- **Shipping is a moment.** Hold Space on a release with every criterion ticked: the strip fills
+  green, and the release shows its cards, days and criteria. C copies a draft of the changelog
+  from the feed of the release.
+- **Your plan stays with you.** The Office of each environment is a file in its own folder. Aiko
+  copies it once a day and keeps 30 days of copies; restore any of them from the settings. On the
+  first run Aiko asks whether to keep your plan in the Office, and "Not now" writes nothing.
+- **A working agreement in every environment.** At the start of each session the agent reads how
+  you work together: which language goes where, plain text, no push or message to people without
+  your yes, the plan in the Office, the stages of the work. A project's own CLAUDE.md can add to
+  it. New skills: `/aiko:work-cycle`, `/aiko:git-flow` and `/aiko:research`.
+- **The pulse skill.** `/aiko:pulse` counts each week how much people discuss your topics on
+  Reddit, Hacker News, Bluesky, public Telegram channels and Wikipedia. It only reads and keeps only
+  numbers, so you can tell a lasting trend from a one-week spike.
+
+### Changed
+
+- When you say stop or ask "why", the agent first checks the fact its work rests on, on the live
+  system, and shows what it measured and what it only concluded (`/aiko:work-cycle`,
+  `/aiko:research`).
+- **One line of keys.** Each screen has the keys of its actions in the line at the bottom, and a
+  click on a pair does the same as the key. Deleting a card, closing a session and stopping all
+  sessions ask with a red strip: hold Space for half a second, or press Esc to keep it.
+- The first run speaks the language of the window: steps with `[x]` and `[ ]`, answers as keys,
+  ↑↓ between steps. Enter always leads on, each step says if it can be skipped, and you can pick the
+  language of the window before the first one. The last page has one clear action, and after it the
+  window opens on the Plan of the Office.
+- Every motion in the window takes one of three times, and the window draws nothing while nothing
+  changes.
+- The skills ask in rounds of three or four questions, with the recommended answer first. Before
+  the agent calls a card done, it runs a check and shows the output in the session.
+
+### Removed
+
+- The tabs of environments in the title bar: environments are chips at the bottom of the left
+  column now.
+- The Next button of the first run: each step answers with its keys.
+
+### Fixed
+
+- A session that asks you a question with choices, or shows a plan to approve, now shows that it
+  waits: in its row and on the Agents chip.
+- A second environment no longer loads the CLAUDE.md of the first one a second time.
+- On the Mac Aiko no longer closes right after the start when there is no environment yet, as on a
+  first run.
+- On the Mac the terminal had a wide grey scroll bar even with nothing to scroll. Now it is thin, as in
+  the rest of the window, and shows only when there is something above.
 
 ## [0.6.0] - 2026-11-19
 

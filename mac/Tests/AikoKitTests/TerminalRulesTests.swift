@@ -4,7 +4,7 @@ import Testing
 @testable import AikoKit
 
 /// The rules of the terminal window that came to the Mac before the window itself (D-425), from the
-/// same case files as the Windows tests: notices, window-zoom, count-query, terminal-keys. The twins
+/// same case files as the Windows tests: notices, title-tabs, window-zoom, count-query, terminal-keys. The twins
 /// of NoticesTests, WindowZoomTests, CountQueryTests, TerminalKeysTests, EnvironmentInitialTests and
 /// CountFormTests.
 struct TerminalRulesTests {
@@ -38,7 +38,6 @@ struct TerminalRulesTests {
         switch name {
         case "working": .working
         case "stopped": .stopped
-        case "limitNearEnd": .limitNearEnd
         case "waiting": .waiting
         default: .quiet
         }
@@ -48,8 +47,20 @@ struct TerminalRulesTests {
     func everyWindowSignalCaseGivesTheSameSignal() {
         for row in SpecCases.json("window-signal")["signals"]?.arrayValue ?? [] {
             let sessions = (row["sessions"]?.arrayValue ?? []).compactMap(\.stringValue).map(Self.rowState)
-            let limit = Self.tone(row["limit"]?.stringValue ?? "")
-            #expect(WindowSignals.of(sessions, limit: limit) == Self.signal(row["signal"]?.stringValue ?? ""))
+            #expect(WindowSignals.of(sessions) == Self.signal(row["signal"]?.stringValue ?? ""))
+        }
+    }
+
+    @Test
+    func everyCaseFindsTheSameStepOfTheLimit() {
+        let steps: [String: LimitStep] = ["plain": .plain, "near": .near, "close": .close, "reached": .reached]
+        for row in SpecCases.json("window-signal")["steps"]?.arrayValue ?? [] {
+            let tone = Self.tone(row["tone"]?.stringValue ?? "")
+            let percent = row["percent"]?.int64Value.map { Int($0) }
+            #expect(
+                WindowSignals.step(tone, percent: percent, office: row["office"]?.boolValue ?? false)
+                    == steps[row["step"]?.stringValue ?? ""],
+                "\(row["name"]?.stringValue ?? "")")
         }
     }
 
@@ -59,14 +70,31 @@ struct TerminalRulesTests {
     func everySoundCaseSoundsTheSameWay() {
         for row in SpecCases.json("notices")["sounds"]?.arrayValue ?? [] {
             let sound = !(row["soundOff"]?.boolValue ?? false)
-            let sounds = Notices.sounds(
+            let sign = Notices.soundOf(
                 Self.activity(row["before"]?.stringValue),
                 Self.activity(row["now"]?.stringValue)!,
                 sound: sound,
                 inFocus: row["inFocus"]?.boolValue ?? false,
                 open: row["open"]?.boolValue ?? false)
-            #expect(sounds == row["sounds"]?.boolValue)
+            #expect(sign?.rawValue == row["sound"]?.stringValue, "\(row.toJsonString(escaping: .relaxed))")
         }
+    }
+
+    @Test
+    func ofManySoundsAtOnceTheMostImportantPlays() {
+        for row in SpecCases.json("notices")["loudest"]?.arrayValue ?? [] {
+            let parts = row.arrayValue ?? []
+            let signs = (parts[0].arrayValue ?? []).map { $0.stringValue.flatMap(StateSign.init(rawValue:)) }
+            #expect(Notices.loudest(signs)?.rawValue == parts[1].stringValue)
+        }
+    }
+
+    /// Chips and the island draw the marks the most important first: / ? ~, then * works (D-584,
+    /// D-587).
+    @Test
+    func marksGoRedThenYellowThenGreenThenWorking() {
+        let all = SessionCounts(working: 1, waiting: 1, done: 1, stopped: 1, firstWaiting: nil)
+        #expect(all.marks.map(\.sign) == [.stopped, .asksYou, .yourTurn, .working])
     }
 
     @Test
@@ -162,6 +190,25 @@ struct TerminalRulesTests {
                     settingsOpen: flag("settingsOpen"),
                     claudeSession: flag("claudeSession"),
                     inTerminal: flag("inTerminal"),
+                    hasSelection: flag("hasSelection"),
+                    inOffice: flag("inOffice")))
+            let expected = row["action"]?.stringValue ?? ""
+            #expect(action.rawValue == expected.prefix(1).lowercased() + expected.dropFirst(), "\(row["key"]?.stringValue ?? "")")
+        }
+    }
+
+    @Test
+    func everyPlainKeyOfTheTableDoesWhatTheRowSays() {
+        for row in SpecCases.json("terminal-keys")["plain"]?.arrayValue ?? [] {
+            let state = row["state"]
+            func flag(_ name: String) -> Bool { state?[name]?.boolValue ?? false }
+
+            let action = TerminalKeys.plain(
+                row["key"]?.stringValue ?? "",
+                TerminalKeyState(
+                    settingsOpen: flag("settingsOpen"),
+                    claudeSession: flag("claudeSession"),
+                    inTerminal: flag("inTerminal"),
                     hasSelection: flag("hasSelection")))
             let expected = row["action"]?.stringValue ?? ""
             #expect(action.rawValue == expected.prefix(1).lowercased() + expected.dropFirst(), "\(row["key"]?.stringValue ?? "")")
@@ -170,7 +217,7 @@ struct TerminalRulesTests {
 
     // ---- the letter of an environment and the form of a word ----
 
-    @Test(arguments: [("Aiko", "A"), ("work · Kodland", "W"), ("  личное", "Л"), ("2nd", "2"), ("· ·", ""), ("", "")])
+    @Test(arguments: [("Aiko", "A"), ("work · Kodiaks", "W"), ("  личное", "Л"), ("2nd", "2"), ("· ·", ""), ("", "")])
     func anEnvironmentShowsItsFirstLetter(_ name: String, _ letter: String) {
         #expect(EnvironmentInitial.of(name) == letter)
     }

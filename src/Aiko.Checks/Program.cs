@@ -35,6 +35,10 @@ static class Program
         SettingsScene.MemoryFile = Environment.GetEnvironmentVariable("AIKO_TRY_MEMORY_FILE");
         SettingsScene.MemoryState = Environment.GetEnvironmentVariable("AIKO_TRY_MEMORY");
 
+        // AIKO_TRY_ENVIRONMENTS=<environments.json> draws the environments and their Office folders
+        // from that file; the real list is not read, and nothing is saved.
+        SettingsScene.EnvironmentsFile = Environment.GetEnvironmentVariable("AIKO_TRY_ENVIRONMENTS") is { Length: > 0 } madeUp ? madeUp : null;
+
         // A snapshot draws a window at once and reads its pixels. Anything still fading in would be
         // caught half there.
         if (args is [var first, ..] && first.StartsWith("--snapshot", StringComparison.Ordinal))
@@ -63,9 +67,44 @@ static class Program
             return;
         }
 
+        if (args is ["--show-button", var buttonState, ..])
+        {
+            ButtonCheck.Run(buttonState);
+            return;
+        }
+
         if (args is ["--snapshot-icon", var iconPath, ..])
         {
             IconSheet.Write(iconPath);
+            return;
+        }
+
+        // The window of one card from an Office folder (OfficeCardSnapshot).
+        if (args is ["--snapshot-office-card", ..])
+        {
+            Environment.Exit(OfficeCardSnapshot.Run(args));
+            return;
+        }
+
+        // The window of one release, or of a new one, from an Office folder (OfficeReleaseSnapshot).
+        if (args is ["--snapshot-office-release", ..])
+        {
+            Environment.Exit(OfficeReleaseSnapshot.Run(args));
+            return;
+        }
+
+        // One screen of the Office from an Office folder (OfficeSnapshot).
+        if (args is ["--snapshot-office", ..])
+        {
+            Environment.Exit(OfficeSnapshot.Run(args));
+            return;
+        }
+
+        // The shared parts of the screens of the series on one sheet: --snapshot-series out.png
+        if (args is ["--snapshot-series", var seriesPath, ..])
+        {
+            _ = Tips.Install(new Application());
+            SeriesSheet.Write(seriesPath);
             return;
         }
 
@@ -203,6 +242,14 @@ static class Program
             Environment.Exit(keys.Problem == PatchProblem.None ? 0 : 1);
             return;
         }
+
+        // Draws the circle of the "working" sign on the pixels of every zoom and checks it stays round.
+        if (args is ["--try-pixel-circle", ..])
+        {
+            Environment.Exit(PixelCircleCheck.Run());
+            return;
+        }
+
         // Opens a drop-down in a small window and clicks it with the real mouse.
         if (args is ["--try-dropdown", ..])
         {
@@ -274,6 +321,13 @@ static class Program
             return;
         }
 
+        // The store of the Office window on an Office of its own in the temp folder.
+        if (args is ["--try-office-store", var storeReport, ..])
+        {
+            Environment.Exit(OfficeStoreCheck.Run(storeReport));
+            return;
+        }
+
         // Picks a language on the General page with the real mouse, then puts the settings back.
         if (args is ["--try-language", ..])
         {
@@ -302,7 +356,7 @@ static class Program
             var terminalApp = Tips.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
             var numbers = new ShellNumbers(new SnapshotWatcher());
             numbers.ReadAccounts();
-            var terminal = new TerminalHost(environments, SettingsStore.LoadTerminal(), numbers.SnapshotFor, () => numbers.CardFor(numbers.Cards(), DateTimeOffset.Now), numbers.IconRows);
+            var terminal = new TerminalHost(environments, SettingsStore.LoadTerminal(), numbers.SnapshotFor, numbers.IconRows);
             terminal.Closed += terminalApp.Shutdown;
             terminal.Show();
             terminalApp.Run();
@@ -337,6 +391,41 @@ static class Program
         if (args is ["--try-rename", var renameReport, ..])
         {
             Environment.Exit(TerminalRenameCheck.Run(renameReport));
+            return;
+        }
+
+        // No part of the window is made anew when what it shows is the same: --try-steady <report> [office folder]
+        if (args is ["--try-steady", var steadyReport, ..])
+        {
+            Environment.Exit(SteadyRedrawCheck.Run(steadyReport, args.Length > 2 ? args[2] : null));
+            return;
+        }
+
+        // The left column of the window from two branches: --try-column <report>
+        if (args is ["--try-column", var titleTabsReport, ..])
+        {
+            Environment.Exit(TerminalColumnCheck.Run(titleTabsReport));
+            return;
+        }
+
+        // Whether a session closes only by a hold of two seconds (D-557): --try-row-close <report>
+        if (args is ["--try-row-close", var rowCloseReport, ..])
+        {
+            Environment.Exit(TerminalRowCloseCheck.Run(rowCloseReport));
+            return;
+        }
+
+        // The keys of the Office as a person presses them, on copies: --try-office-keys <report> <office folder>...
+        if (args is ["--try-office-keys", var keysReport, ..] && args.Length > 2)
+        {
+            Environment.Exit(OfficeKeysCheck.Run(keysReport, args[2..]));
+            return;
+        }
+
+        // What is left under a terminal when it hides (D-568): --try-ground <report> [picture.png]
+        if (args is ["--try-ground", var groundReport, ..])
+        {
+            Environment.Exit(TerminalGroundCheck.Run(groundReport, args.Length > 2 ? args[2] : null));
             return;
         }
 
@@ -433,10 +522,27 @@ static class Program
             return;
         }
 
-        // The terminal window on made up sessions: --snapshot-terminal out.png [palette | folders | loader]
+        // The terminal window on made up sessions: --snapshot-terminal out.png [folders | loader];
+        // a screen of the Office in the whole window: office:<page>[:deck] <office folder> [other office folder]
         if (args is ["--snapshot-terminal", var terminalPath, ..])
         {
-            TerminalSnapshot.Write(terminalPath, args.Length > 2 ? args[2] : null);
+            TerminalSnapshot.Write(terminalPath, args.Length > 2 ? args[2] : null, args[Math.Min(3, args.Length)..]);
+            return;
+        }
+
+        // The window from two branches in a state of its mockup (D-595):
+        // --snapshot-window out.png <state> <office folder> [other office folder]
+        if (args is ["--snapshot-window", var windowPath, var windowState, ..])
+        {
+            WindowSnapshot.Write(windowPath, windowState, args[3..]);
+            return;
+        }
+
+        // The window for the page of Aiko, on made-up projects: --snapshot-site out.png
+        // <plan | agents | guard | spend> <folder of the scene>
+        if (args is ["--snapshot-site", var sitePath, var siteView, var siteFolder])
+        {
+            SiteSnapshot.Write(sitePath, siteView, siteFolder);
             return;
         }
 
@@ -472,18 +578,74 @@ static class Program
             return;
         }
 
+        if (args is ["--spend-scan", var spendReport])
+        {
+            // The spend journal on the real logs (D-556): reads what is new, then the window of 7 and
+            // 30 days of both environments, in weighted millions. It works on copies of the Office
+            // folders: Aiko that runs now writes the same files, and two writers would count twice.
+            var real = SettingsStore.LoadEnvironments();
+            var settings = real with
+            {
+                Environments = [.. real.Environments.Select((environment, at) =>
+                {
+                    if (environment.OfficeFolder is not { } office || !Directory.Exists(office))
+                    {
+                        return environment;
+                    }
+
+                    var copy = CheckFolder.Fresh("spend-office-" + at);
+                    Directory.CreateDirectory(copy);
+                    foreach (var file in Directory.GetFiles(office, "*.json"))
+                    {
+                        File.Copy(file, Path.Combine(copy, Path.GetFileName(file)), overwrite: true);
+                    }
+
+                    return environment with { OfficeFolder = copy };
+                })],
+            };
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            SpendScan.RunAsync(settings).GetAwaiter().GetResult();
+            var counts = SpendScan.Load(settings.Environments, DateOnly.FromDateTime(DateTime.Now));
+            var lines = new List<string> { $"scan {watch.Elapsed.TotalSeconds:0.0} s, {counts.Count} counters" };
+            foreach (var days in new[] { 7, 30 })
+            {
+                var view = Aiko.Core.Office.SpendBoard.View(counts, DateOnly.FromDateTime(DateTime.Now), days, null);
+                lines.Add($"{days} days: total {view.Total / 1e6:0.0} M");
+                lines.Add("  envs: " + string.Join(", ", view.Environments.Select(r => $"{r.Name} {r.Weight / 1e6:0.0}")));
+                lines.Add("  decks: " + string.Join(", ", view.Decks.Select(d => $"{d.Deck ?? "other"} {d.Weight / 1e6:0.0}")));
+                lines.Add("  releases: " + string.Join(", ", view.Releases.Select(r => $"{r.Deck}#{r.Name} {r.Weight / 1e6:0.0}")));
+                lines.Add("  skills: " + string.Join(", ", view.Skills.Select(r => $"{r.Name} {r.Weight / 1e6:0.0}")));
+                lines.Add("  agents: " + string.Join(", ", view.Agents.Select(r => $"{r.Name} {r.Weight / 1e6:0.0}")));
+            }
+
+            File.WriteAllLines(spendReport, lines);
+            return;
+        }
+
+        // The first run by the keyboard (D-616): --try-first-run <report>
+        if (args is ["--try-first-run", var firstRunReport, ..])
+        {
+            Environment.Exit(FirstRunCheck.Run(firstRunReport));
+            return;
+        }
+
         if (args is ["--snapshot-wizard", var wizardPath, ..])
         {
             // The first run as the terminal window shows it, one step at a time, at the item asked
-            // for by name: --snapshot-wizard out.png Commands
-            ChecklistItem? item = args.Length > 2 && Enum.TryParse<ChecklistItem>(args[2], true, out var asked) ? asked : null;
-            var checklist = new SettingsPanel(SettingsPanel.ChecklistPageKey, firstRun: true);
-            if (item is { } open)
+            // for by name, or on its last page with made up answers:
+            // --snapshot-wizard out.png Commands | Done | Start [width] [height]
+            var name = args.Length > 2 ? args[2] : "";
+            ChecklistAnswers? answers = name is "Done" or "Start"
+                ? new ChecklistAnswers { Access = true, Commands = false, FoldersVisited = true, Persona = true, Office = name == "Done", Stats = false, PlaceSeen = true, SecondSkipped = true, Place = 1 }
+                : null;
+            var checklist = new SettingsPanel(SettingsPanel.ChecklistPageKey, firstRun: true, answers);
+            if (answers is null && Enum.TryParse<ChecklistItem>(name, true, out var open))
             {
                 checklist.OpenChecklist(open);
             }
 
-            var window = new TerminalPanel { Width = 1040, Height = 640 };
+            double Size(int at, double standard) => args.Length > at && double.TryParse(args[at], System.Globalization.CultureInfo.InvariantCulture, out var size) ? size : standard;
+            var window = new TerminalPanel { Width = Size(3, 1040), Height = Size(4, 640) };
             window.ShowSettings(checklist);
             Snapshot.Write(window, wizardPath);
             return;
@@ -507,11 +669,21 @@ static class Program
                 "env2" => new SettingsPanel().EnvironmentPage(1),
                 _ => page,
             });
-            // The place the settings have in a terminal window of 1040 by 640.
-            panel.Width = 1040;
+            // The place the settings have in a terminal window of 1000 by 620, as on the mockup (D-558).
+            panel.Width = 1000;
             if (args is not [.., "tall"])
             {
-                panel.Height = 640 - 44;
+                panel.Height = 620 - 44;
+            }
+
+            if (Environment.GetEnvironmentVariable("AIKO_TRY_UNFOLD") is { Length: > 0 } unfold)
+            {
+                UnfoldAll(panel, tick: unfold != "plain");
+            }
+
+            if (Environment.GetEnvironmentVariable("AIKO_TRY_ASK") is { Length: > 0 } ask)
+            {
+                AskOnPage(panel, ask);
             }
 
             Snapshot.Write(panel, settingsPath);
@@ -520,6 +692,47 @@ static class Program
 
         Log.Write($"Aiko.Checks: no check is called {string.Join(" ", args)}");
         Environment.Exit(2);
+    }
+
+    /// AIKO_TRY_ASK=n with --snapshot-settings: the n-th question of the page opens, its red strip
+    /// under its block and the held answer in the keys line (D-558). "last" opens the last one.
+    private static void AskOnPage(FrameworkElement page, string which)
+    {
+        page.Measure(new Size(page.Width, double.IsNaN(page.Height) ? double.PositiveInfinity : page.Height));
+        page.Arrange(new Rect(page.DesiredSize));
+        page.UpdateLayout();
+
+        var questions = Tree.Walk(page).OfType<SettingsQuestion>().ToList();
+        var at = which == "last" ? questions.Count - 1 : int.TryParse(which, out var n) ? n - 1 : 0;
+        if (at >= 0 && at < questions.Count)
+        {
+            questions[at].Ask();
+        }
+    }
+
+    /// AIKO_TRY_UNFOLD=1 with --snapshot-settings: every folded part of the page opens, such as the
+    /// questions before a restart or a removal, and the first tick box there is ticked.
+    /// AIKO_TRY_UNFOLD=plain opens them and ticks nothing. So both looks of a tick box can be seen.
+    private static void UnfoldAll(FrameworkElement page, bool tick)
+    {
+        page.Measure(new Size(page.Width, double.IsNaN(page.Height) ? double.PositiveInfinity : page.Height));
+        page.Arrange(new Rect(page.DesiredSize));
+        page.UpdateLayout();
+
+        var ticked = !tick;
+        foreach (var part in Tree.Walk(page))
+        {
+            if (part is RevealPanel reveal)
+            {
+                reveal.IsOpen = true;
+            }
+
+            if (part is System.Windows.Controls.CheckBox box && !ticked && box.Style == box.TryFindResource("Tick"))
+            {
+                box.IsChecked = true;
+                ticked = true;
+            }
+        }
     }
 
     /// --try-pty: a command that prints for a few seconds, closed after the first output. The output

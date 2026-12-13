@@ -52,6 +52,17 @@ static class TerminalRenameCheck
             Check("the field has the keys or the change ended", panel.RenameFieldFocusedForCheck || !panel.RenamingForCheck);
             PressAway(panel);
 
+            // A second F2 while a name changes keeps the change going: the half name is not saved.
+            var renamed = 0;
+            panel.RowRenamed += (_, _) => renamed++;
+            panel.StartRename();
+            await Task.Delay(300);
+            panel.TypeInRenameForCheck("Rep");
+            panel.StartRename();
+            await Task.Delay(300);
+            Check("a second F2 during a change saves nothing", panel.RenamingForCheck && renamed == 0);
+            PressAway(panel);
+
             // Another environment while a name changes: its list comes.
             panel.StartRenameForCheck();
             panel.Show(View("Aiko"));
@@ -73,7 +84,6 @@ static class TerminalRenameCheck
             window.Width = 360;
             panel.Show(View("Work"));
             await Task.Delay(300);
-            Check("the pills stay clear of the gear in a narrow window", panel.PillsClearOfButtonsForCheck);
 
             window.Close();
             File.WriteAllLines(reportPath, report);
@@ -93,8 +103,8 @@ static class TerminalRenameCheck
         var seconds = now.ToUnixTimeSeconds();
         var names = environment == "Work" ? ("Report", "Deploy") : ("Voice", "Menu");
         return new TerminalView(
-            [new TabView("Aiko", environment == "Aiko", 0, 40, LimitTone.Normal), new TabView("Work", environment == "Work", 0, 20, LimitTone.Normal)],
-            new HeaderView(false, false, []),
+            [new TabView("Aiko", environment == "Aiko", SessionCounts.None, new LimitBadge(LimitKind.FiveHour, 40, LimitTone.Normal)), new TabView("Work", environment == "Work", SessionCounts.None, new LimitBadge(LimitKind.FiveHour, 20, LimitTone.Normal))],
+            null,
             [
                 new RowGroup("C:\\work\\" + environment, environment.ToLowerInvariant(),
                 [

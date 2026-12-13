@@ -34,7 +34,7 @@ static class ShellViewCheck
             return 0;
         }
 
-        var work = Path.Combine(Path.GetTempPath(), "aiko-shell-view");
+        var work = CheckFolder.Fresh("shell-view");
         Directory.CreateDirectory(work);
         File.WriteAllText(Path.Combine(work, "note.txt"), "lantern\n");
 

@@ -25,6 +25,21 @@ public enum BridgeMode: Sendable, Equatable {
     /// "memory rules|facts|prompt|serve": the three memory hooks and the memory server.
     case memory(MemoryBridgeMode)
 
+    /// "agreement": the SessionStart hook that gives the model the working agreement.
+    case workingAgreement
+
+    /// "plugin aiko-office": write the Office plugin and print its folder.
+    case officePlugin
+
+    /// "plugin aiko-rules": the working agreement and the guard for every environment (D-606).
+    case rulesPlugin
+
+    /// "guard": the hook before a command that cannot be undone (D-594). It waits for the owner.
+    case commandGuard
+
+    /// "--office-serve" and "--office-start": the Office server and its session start hook.
+    case office(OfficeBridgeMode)
+
     /// No argument we know: the status line.
     case statusLine
 
@@ -37,10 +52,27 @@ public enum BridgeMode: Sendable, Equatable {
             return .memory(job)
         }
 
+        if WorkingAgreement.isRequest(arguments) {
+            return .workingAgreement
+        }
+
+        if OfficePlugin.isRequest(arguments) {
+            return .officePlugin
+        }
+
+        if RulesPlugin.isRequest(arguments) {
+            return .rulesPlugin
+        }
+
+        if let job = OfficeBridge.modeFor(arguments) {
+            return .office(job)
+        }
+
         switch arguments.first {
         case SessionReminder.argument: return .sessionStart
         case TerminalEvent.hookArgument: return .terminalHook
         case PersonaPlugin.hookArgument: return .hook
+        case GuardHook.argument: return .commandGuard
         default: return .statusLine
         }
     }
@@ -213,6 +245,29 @@ public enum BridgeWork {
         let files = PersonaPlugin.files(persona.temperament, bridgePath)
         let folder = PersonaPluginOutput.versionFolder(
             folders, configDirectory, PersonaPlugin.contentHash(files))
+        return PersonaPluginBuild(folder: folder, files: files)
+    }
+
+    /// The Office plugin for this environment, the same way as the persona plugin: the folder is
+    /// named after the hash of its content.
+    public static func officePlugin(
+        folders: AikoFolders,
+        configDirectory: String,
+        bridgePath: String
+    ) -> PersonaPluginBuild {
+        let files = OfficePlugin.files(bridgePath, configDirectory)
+        let folder = OfficePlugin.versionFolder(folders, configDirectory, PersonaPlugin.contentHash(files))
+        return PersonaPluginBuild(folder: folder, files: files)
+    }
+
+    /// The rules plugin for this environment, the same way.
+    public static func rulesPlugin(
+        folders: AikoFolders,
+        configDirectory: String,
+        bridgePath: String
+    ) -> PersonaPluginBuild {
+        let files = RulesPlugin.files(bridgePath)
+        let folder = RulesPlugin.versionFolder(folders, configDirectory, PersonaPlugin.contentHash(files))
         return PersonaPluginBuild(folder: folder, files: files)
     }
 }

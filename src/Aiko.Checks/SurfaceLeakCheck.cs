@@ -19,7 +19,7 @@ static class SurfaceLeakCheck
     {
         var report = new List<string>();
         var failed = false;
-        var work = Path.Combine(Path.GetTempPath(), "aiko-surface-leak");
+        var work = CheckFolder.Fresh("surface-leak");
         Directory.CreateDirectory(work);
 
         var application = Tips.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });

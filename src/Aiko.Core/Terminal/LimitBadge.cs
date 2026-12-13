@@ -5,6 +5,9 @@ public readonly record struct LimitBadge(LimitKind Kind, int Percent, LimitTone 
 {
     private static readonly LimitKind[] Kinds = [LimitKind.FiveHour, LimitKind.SevenDay];
 
+    /// When the named window turns over; null when it is not known.
+    public DateTimeOffset? ResetsAt { get; init; }
+
     /// Null when nothing is known. When both windows are equally full, the five hour one is named:
     /// it is the one that turns over first.
     public static LimitBadge? For(LimitSnapshot snapshot, DateTimeOffset now)
@@ -20,6 +23,9 @@ public readonly record struct LimitBadge(LimitKind Kind, int Percent, LimitTone 
 
         return fullest is { } chosen
             ? new LimitBadge(chosen.Kind, chosen.Percent, CardState.ToneFor(chosen.Percent, snapshot.FreshnessAt(now)))
+            {
+                ResetsAt = chosen.IsReset ? null : snapshot.WindowResetsAt(chosen.Kind),
+            }
             : null;
     }
 }

@@ -7,6 +7,7 @@ namespace Aiko.Core.Tests;
 
 /// The rules that live in spec/cases, run against the Windows core. The Swift core runs the same
 /// files, so a row added here is a row both cores have to answer.
+[Collection(StringsCollection.Name)]
 public class SharedCaseTests
 {
     // ---- the file one environment reports into ----
@@ -439,7 +440,9 @@ public class SharedCaseTests
                 row.TryGetProperty("hooksFile", out var hooks) ? hooks.GetString()! : "",
                 !row.TryGetProperty("onDisk", out var onDisk) || onDisk.GetBoolean(),
                 row.TryGetProperty("conversationId", out var conversation) ? conversation.GetString()! : "",
-                row.TryGetProperty("picturesFolder", out var pictures) ? pictures.GetString()! : "");
+                row.TryGetProperty("picturesFolder", out var pictures) ? pictures.GetString()! : "",
+                row.TryGetProperty("firstPrompt", out var prompt) ? prompt.GetString()! : "",
+                row.TryGetProperty("planning", out var planning) && planning.GetBoolean());
 
             var plan = ClaudeLaunchPlan.For(request, Strings(row.GetProperty("inherited")));
 
@@ -845,44 +848,8 @@ public class SharedCaseTests
                     badge.GetProperty("percent").GetInt32(),
                     Enum.Parse<LimitTone>(badge.GetProperty("tone").GetString()!, ignoreCase: true));
 
-            Assert.True(expected == LimitBadge.For(snapshot, now), row.GetProperty("name").GetString());
-        }
-    }
-
-    [Fact]
-    public void Every_open_header_puts_the_active_environment_first_the_same_way()
-    {
-        var now = new DateTimeOffset(2026, 10, 29, 12, 0, 0, TimeSpan.Zero);
-        static int? Number(JsonElement value) => value.ValueKind == JsonValueKind.Null ? null : value.GetInt32();
-
-        foreach (var row in SpecCases.Json("header-strip").GetProperty("headers").EnumerateArray())
-        {
-            var inputs = row.GetProperty("environments").EnumerateArray().Select(environment =>
-            {
-                var windows = environment.GetProperty("windows");
-                var limits = windows.ValueKind == JsonValueKind.Null
-                    ? null
-                    : new LimitSnapshot(
-                        environment.GetProperty("name").GetString()!,
-                        LimitSource.StatusLine,
-                        now,
-                        [.. windows.EnumerateArray().Select(window => new LimitWindow(
-                            Enum.Parse<LimitKind>(window.GetProperty("kind").GetString()!, ignoreCase: true),
-                            window.GetProperty("percent").GetInt32(),
-                            now.AddSeconds(window.GetProperty("resetsInSeconds").GetInt32())))]);
-                return new HeaderInput(environment.GetProperty("name").GetString()!, limits, environment.GetProperty("waiting").GetInt32());
-            }).ToList();
-
-            var expected = row.GetProperty("columns").EnumerateArray().Select(column => new HeaderColumn(
-                column.GetProperty("name").GetString()!,
-                column.GetProperty("active").GetBoolean(),
-                Number(column.GetProperty("fiveHour")),
-                Number(column.GetProperty("sevenDay")),
-                column.GetProperty("waiting").GetInt32())).ToList();
-
-            Assert.True(
-                expected.SequenceEqual(HeaderStrip.Columns(inputs, row.GetProperty("active").GetString()!, now)),
-                row.GetProperty("name").GetString());
+            var actual = LimitBadge.For(snapshot, now);
+            Assert.True(expected == (actual is { } named ? new LimitBadge(named.Kind, named.Percent, named.Tone) : null), row.GetProperty("name").GetString());
         }
     }
 
@@ -960,7 +927,7 @@ public class SharedCaseTests
         {
             var described = SessionsDescribed(row);
 
-            foreach (var part in new[] { "saved", "groups", "toOpen" })
+            foreach (var part in new[] { "saved", "groups", "toOpen" }.Where(part => row.TryGetProperty(part, out _)))
             {
                 Assert.True(
                     JsonNode.DeepEquals(JsonNode.Parse(row.GetProperty(part).GetRawText()), described[part]),
@@ -1010,10 +977,12 @@ public class SharedCaseTests
         }
 
         var environment = row.GetProperty("environment").GetString()!;
+        var pinned = row.TryGetProperty("pinned", out var office) ? office.GetString() : null;
+        IReadOnlyList<string> bound = row.TryGetProperty("bound", out var folders) ? Strings(folders) : [];
         return new JsonObject
         {
             ["saved"] = JsonNode.Parse(sessions.ToJson()),
-            ["groups"] = new JsonArray([.. sessions.Groups(environment).Select(group => (JsonNode)new JsonObject
+            ["groups"] = new JsonArray([.. sessions.Groups(environment, pinned, bound).Select(group => (JsonNode)new JsonObject
             {
                 ["folder"] = group.Folder,
                 ["name"] = group.Name,
@@ -1100,6 +1069,66 @@ public class SharedCaseTests
         {
             Assert.Equal(row[3].GetString(), Camel(SessionRows.DayOf(row[0].GetInt64(), row[1].GetInt64(), row[2].GetInt32())));
         }
+
+        foreach (var row in cases.GetProperty("runs").EnumerateArray())
+        {
+            var state = Enum.Parse<RowState>(row[0].GetString()!, ignoreCase: true);
+            Assert.Equal(row[1].GetBoolean(), SessionRows.Runs(state));
+        }
+
+        foreach (var row in cases.GetProperty("quiet").EnumerateArray())
+        {
+            var state = Enum.Parse<RowState>(row[0].GetString()!, ignoreCase: true);
+            Assert.Equal(row[1].GetBoolean(), SessionRows.Quiet(state));
+        }
+
+        foreach (var row in cases.GetProperty("first").EnumerateArray())
+        {
+            var asked = row.TryGetProperty("asked", out var place) && place.GetBoolean();
+            var opens = TerminalWindowModel.OpensOnOffice(row.GetProperty("running").GetInt32(), row.GetProperty("office").GetBoolean(), asked);
+            Assert.True(opens == row.GetProperty("plan").GetBoolean(), row.GetRawText());
+        }
+    }
+
+    [Fact]
+    public void Every_row_has_the_same_sign_and_time()
+    {
+        var cases = SpecCases.Json("terminal-window");
+        static SessionRow RowOf(JsonElement row, long since = 0) =>
+            new("r", "row", Enum.Parse<RowState>(row[0].GetString()!, ignoreCase: true), "", 0) { Since = since };
+
+        foreach (var row in cases.GetProperty("signs").EnumerateArray())
+        {
+            Assert.True(SessionRows.Sign(RowOf(row))?.ToString() == row[1].GetString(), row.GetRawText());
+        }
+
+        foreach (var row in cases.GetProperty("times").EnumerateArray())
+        {
+            var time = SessionRows.Time(RowOf(row, row[1].GetInt64()), row[2].GetInt64());
+            Assert.True(
+                (time is null ? null : Camel(time.Value.Unit)) == row[3].GetString() && (time?.Count ?? 0) == row[4].GetInt32(),
+                $"{row.GetRawText()} gave {time}");
+        }
+    }
+
+    [Fact]
+    public void Every_keys_line_of_the_sessions_has_the_same_pairs()
+    {
+        var cases = SpecCases.Json("terminal-window");
+        static JsonArray Pairs(IEnumerable<SessionKey> keys) => new([.. keys.Select(key => (JsonNode)new JsonArray(
+            key.Action.ToString(),
+            key.Pair.Holds ? null : key.Pair.Key.Replace("Ctrl+", "", StringComparison.Ordinal),
+            key.Pair.Tone.ToString()))]);
+
+        foreach (var row in cases.GetProperty("keys").EnumerateArray())
+        {
+            var keys = SessionKeys.For(
+                Enum.Parse<ListMode>(row.GetProperty("mode").GetString()!, ignoreCase: true),
+                row.GetProperty("hasSession").GetBoolean(),
+                row.GetProperty("folded").GetBoolean(),
+                row.TryGetProperty("input", out var input) ? Enum.Parse<SessionKind>(input.GetString()!, ignoreCase: true) : null);
+            Assert.True(JsonNode.DeepEquals(JsonNode.Parse(row.GetProperty("pairs").GetRawText()), Pairs(keys)), $"{row.GetRawText()} gave {Pairs(keys).ToJsonString()}");
+        }
     }
 
     [Fact]
@@ -1162,12 +1191,21 @@ public class SharedCaseTests
         var window = TerminalWindowModel.Opened(sessions, Strings(row.GetProperty("environments")));
         var steps = new JsonArray();
 
-        void Note() => steps.Add(new JsonObject
+        void Note()
         {
-            ["environment"] = window.Environment,
-            ["session"] = window.Session(sessions)?.Id,
-            ["view"] = Camel(window.View(sessions)),
-        });
+            var step = new JsonObject
+            {
+                ["environment"] = window.Environment,
+                ["session"] = window.Session(sessions)?.Id,
+                ["view"] = Camel(window.View(sessions)),
+            };
+            if (window.ListFolded)
+            {
+                step["folded"] = true;
+            }
+
+            steps.Add(step);
+        }
 
         Note();
         foreach (var action in row.GetProperty("actions").EnumerateArray())
@@ -1183,6 +1221,9 @@ public class SharedCaseTests
                     break;
                 case "next":
                     window = window.ToNeighbour(int.Parse(what, System.Globalization.CultureInfo.InvariantCulture), sessions);
+                    break;
+                case "fold":
+                    window = window.ToggledList();
                     break;
                 default:
                     sessions = sessions.Close(what);

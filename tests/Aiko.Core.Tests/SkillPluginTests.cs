@@ -59,16 +59,7 @@ public class SkillPluginTests
 
     // ---- the plugin in the repository ----
 
-    private static string Repository()
-    {
-        var folder = new DirectoryInfo(AppContext.BaseDirectory);
-        while (folder is not null && !System.IO.File.Exists(Path.Combine(folder.FullName, "Aiko.slnx")))
-        {
-            folder = folder.Parent;
-        }
-
-        return folder?.FullName ?? throw new InvalidOperationException("the repository root was not found");
-    }
+    private static string Repository() => SpecCases.Repository();
 
     private static string PluginFolder() => Path.Combine(Repository(), SkillPlugin.FolderName, SkillCatalog.PluginName);
 
@@ -106,6 +97,16 @@ public class SkillPluginTests
         Assert.Contains($"\nname: {name}\n", skill);
         Assert.Contains("\ndescription: ", skill);
         Assert.DoesNotContain("slayumind", skill, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Theory]
+    [MemberData(nameof(ShippedSkills))]
+    public void Every_shipped_skill_is_seen_by_the_agent(string name)
+    {
+        // A skill that starts only by command is one the agent does not know about (AIKO-633).
+        var skill = System.IO.File.ReadAllText(Path.Combine(PluginFolder(), SkillPlugin.SkillsFolder, name, "SKILL.md")).ReplaceLineEndings("\n");
+
+        Assert.DoesNotContain("\ndisable-model-invocation:", skill);
     }
 
     [Fact]

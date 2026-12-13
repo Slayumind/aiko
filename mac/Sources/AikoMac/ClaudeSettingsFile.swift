@@ -97,6 +97,30 @@ enum ClaudeSettingsFile {
         report(configDirectory, editor.setMemoryPermission(configDirectory, allowed: allowed))
     }
 
+    /// The rule that lets the model use the Office tools without a question, on where the
+    /// environment has an Office. The twin of ClaudeSettingsFile.SetOfficePermission.
+    static func setOfficePermission(_ configDirectory: String, allowed: Bool) -> PatchOutcome {
+        report(configDirectory, editor.setOfficePermission(configDirectory, allowed: allowed))
+    }
+
+    /// The line that keeps the CLAUDE.md of environment 1 out of a second environment (D-543).
+    /// The twin of ClaudeSettingsFile.SetClaudeMdExclude.
+    static func setClaudeMdExclude(_ configDirectory: String) -> PatchOutcome {
+        let home = FileManager.default.homeDirectoryForCurrentUser.path
+        let entry = ClaudeMdExclude.wanted(configDirectory, userProfile: home, ownFile: ownClaudeMd(configDirectory, home: home))
+        return report(configDirectory, editor.setClaudeMdExclude(configDirectory, entry: entry))
+    }
+
+    /// The folder has a CLAUDE.md of its own: a file, not a link to the one of environment 1.
+    private static func ownClaudeMd(_ configDirectory: String, home: String) -> Bool {
+        let file = URL(fileURLWithPath: configDirectory).appendingPathComponent(ClaudeMdExclude.fileName)
+        guard FileManager.default.fileExists(atPath: file.path) else { return false }
+        let first = URL(fileURLWithPath: home)
+            .appendingPathComponent(ClaudeConfigFolder.defaultFolderName)
+            .appendingPathComponent(ClaudeMdExclude.fileName)
+        return file.resolvingSymlinksInPath().path != first.resolvingSymlinksInPath().path
+    }
+
     static func tidyAfterPluginRemoval(_ configDirectory: String) -> PatchOutcome {
         report(configDirectory, editor.tidyAfterPluginRemoval(configDirectory))
     }

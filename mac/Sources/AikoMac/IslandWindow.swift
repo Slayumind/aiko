@@ -203,7 +203,7 @@ final class IslandWindow {
             return
         }
 
-        unfolding.run(Motion.expand, Motion.standard) { [weak self] share in
+        unfolding.run(Motion.screen, Motion.standard) { [weak self] share in
             guard let self else { return }
             self.view.unfold = from + ((to - from) * share)
             self.fit()
@@ -353,7 +353,7 @@ final class IslandWindow {
         panel.level = position.edge == .bottom ? WindowOrder.underTheDock : WindowOrder.onTop
         let clipsUnderTheMenuBar = position.edge == .top
 
-        landing.run(Motion.settle, Motion.spring) { [weak self] share in
+        landing.run(Motion.screen, Motion.spring) { [weak self] share in
             guard let self else { return }
             let step = Box(
                 from.x + ((target.x - from.x) * share),

@@ -13,9 +13,14 @@ public sealed class EnvironmentsEditor
     private static HashSet<string> PersonaSwitches(EnvironmentSettings settings) =>
         settings.Environments.Where(e => e.Persona).SelectMany(e => e.ConfigDirectories).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
+    private static HashSet<string> OfficeSwitches(EnvironmentSettings settings) =>
+        settings.Environments.Where(e => e.OfficeFolder is not null).SelectMany(e => e.ConfigDirectories).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
     private static readonly string Home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
-    public EnvironmentSettings Current { get; private set; } = SettingsStore.LoadEnvironments();
+    public EnvironmentSettings Current { get; private set; } = SettingsScene.EnvironmentsFile is { } made
+        ? EnvironmentSettings.FromJson(File.ReadAllText(made))
+        : SettingsStore.LoadEnvironments();
 
     /// Raised after every change that was saved.
     public event Action? Changed;
@@ -33,7 +38,18 @@ public sealed class EnvironmentsEditor
 
         var before = Current;
         Current = next;
-        SettingsStore.SaveEnvironments(next);
+
+        // A snapshot draws made-up environments: they are never written over the person's own.
+        if (SettingsScene.EnvironmentsFile is not null)
+        {
+            Changed?.Invoke();
+            return;
+        }
+
+        // What is written has the Office folder of a new environment: keep that, so its page
+        // shows the Office block at once.
+        next = SettingsStore.SaveEnvironments(next);
+        Current = next;
 
         if (CommandFolder.IsSetUp && !Commands(before).SetEquals(Commands(next)))
         {
@@ -48,6 +64,11 @@ public sealed class EnvironmentsEditor
         if (!PersonaSwitches(before).SetEquals(PersonaSwitches(next)))
         {
             PluginSync.Request("persona switched");
+        }
+        else if (!OfficeSwitches(before).SetEquals(OfficeSwitches(next)))
+        {
+            // The Office plugin and the permission of its tools follow the Office folder (D-601).
+            PluginSync.Request("office switched");
         }
 
         Log.Write($"settings: {what}");
@@ -100,8 +121,7 @@ public sealed class EnvironmentsEditor
         }
 
         EnvironmentSetup.Undo();
-        Current = EnvironmentSettings.Empty;
-        SettingsStore.SaveEnvironments(Current);
+        Current = SettingsStore.SaveEnvironments(EnvironmentSettings.Empty);
         Log.Write("settings: started over");
 
         var recycled = recycleSecond && before.Second(Home) is { } second ? second.ConfigDirectories : [];

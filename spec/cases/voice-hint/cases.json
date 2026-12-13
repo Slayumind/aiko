@@ -1,5 +1,5 @@
 {
-  "comment": "Echoes: a recogniser that does not catch the sound may give back the hint itself, also in the middle of speech. A sentence of three or more parts, all of them items of the hint, is an echo; so is a sentence of four or more items of the hint and one other part, because the recogniser may spell one item its own way (kodland as кодland, 2026-10-23). An echo sentence is cut out, the speech around it stays. What the recogniser is told before it listens (D-313): the folder of the session, its branch, words of the terminal in the language Whisper hears (none without a language), the names of files from the conversation. Nothing of Aiko's memory goes (D-424). A path gives only its last part. The same name twice goes once, whatever its case. The hint stops before the item that would make it longer than the limit. The language is the one chosen for speech on the Terminal page; System follows the language of the computer, and anything but Russian is English (D-314, D-326). files: the files of a conversation for the hint, from its steps after a message of the person.",
+  "comment": "Echoes: a recogniser that does not catch the sound may give back the hint itself, also in the middle of speech. A sentence of three or more parts, all of them items of the hint, is an echo; so is a sentence of four or more items of the hint and one other part, because the recogniser may spell one item its own way (kodiaks as кодiaks, 2026-10-23). An echo sentence is cut out, the speech around it stays. What the recogniser is told before it listens (D-313): the folder of the session, its branch, words of the terminal in the language Whisper hears (none without a language), the names of files from the conversation. Nothing of Aiko's memory goes (D-424). A path gives only its last part. The same name twice goes once, whatever its case. The hint stops before the item that would make it longer than the limit. The language is the one chosen for speech on the Terminal page; System follows the language of the computer, and anything but Russian is English (D-314, D-326). files: the files of a conversation for the hint, from its steps after a message of the person.",
   "hints": [
     {
       "name": "everything",
@@ -84,8 +84,8 @@
   "echoes": [
     {
       "name": "the hint itself, as OpenAI gave it on 2026-10-15",
-      "hint": "aiko, main, local-install.ps1, TerminalPanel.cs, TalkPanel.cs, Сербия, Черногория, Max, API credits.",
-      "phrase": "Aiko, main, local-install.ps1, TerminalPanel.cs, TalkPanel.cs, Сербия, Черногория, Max, API credits.",
+      "hint": "aiko, main, local-install.ps1, TerminalPanel.cs, TalkPanel.cs, Испания, Португалия, Max, API credits.",
+      "phrase": "Aiko, main, local-install.ps1, TerminalPanel.cs, TalkPanel.cs, Испания, Португалия, Max, API credits.",
       "echo": true
     },
     {
@@ -120,8 +120,8 @@
     },
     {
       "name": "the hint with one item spelled another way, as OpenAI gave it on 2026-10-23",
-      "hint": "kodland, Enter, Esc, поле ввода, сессия, отрисовано, Сербия, Черногория, Max, API credits, Kidsmed, KM, Мультиплатформа.",
-      "phrase": "кодland, Enter, Esc, поле ввода, сессия, отрисовано, Сербия, Черногория, Max, API credits, Kidsmed, KM, Мультиплатформа.",
+      "hint": "kodiaks, Enter, Esc, поле ввода, сессия, отрисовано, Испания, Португалия, Max, API credits, Gardens, KM, Мультиплатформа.",
+      "phrase": "кодiaks, Enter, Esc, поле ввода, сессия, отрисовано, Испания, Португалия, Max, API credits, Gardens, KM, Мультиплатформа.",
       "echo": true
     },
     {
@@ -146,16 +146,16 @@
   "unechoed": [
     {
       "name": "the echo is cut out of the speech around it",
-      "hint": "kodland, Enter, Esc, поле ввода, сессия, Сербия, Черногория, Max.",
-      "phrase": "Собери вопросы команды. кодland, Enter, Esc, поле ввода, сессия, Сербия, Черногория, Max. Потом обсудим.",
+      "hint": "kodiaks, Enter, Esc, поле ввода, сессия, Испания, Португалия, Max.",
+      "phrase": "Собери вопросы команды. кодiaks, Enter, Esc, поле ввода, сессия, Испания, Португалия, Max. Потом обсудим.",
       "text": "Собери вопросы команды. Потом обсудим.",
       "dropped": 1,
       "inHint": 7
     },
     {
       "name": "the hint twice in one phrase",
-      "hint": "aiko, main, Сербия, Черногория, Max.",
-      "phrase": "aiko, main, Сербия, Черногория, Max. aiko, main, Сербия, Черногория, Max.",
+      "hint": "aiko, main, Испания, Португалия, Max.",
+      "phrase": "aiko, main, Испания, Португалия, Max. aiko, main, Испания, Португалия, Max.",
       "text": "",
       "dropped": 2,
       "inHint": 5

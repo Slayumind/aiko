@@ -4,6 +4,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Shapes;
 using Aiko.Core;
+using Aiko.Core.Series;
 using Aiko.Core.Terminal;
 
 namespace Aiko.App;
@@ -21,7 +22,11 @@ public partial class SettingsPanel : UserControl
 
     private readonly EnvironmentsEditor _editor = new();
     private readonly Dictionary<string, string> _plans = new(StringComparer.OrdinalIgnoreCase);
+    private readonly KeysLine _keysLine = new();
     private string _page;
+
+    /// The keys of the page open now, when it has any (D-558).
+    private PageKeys? _pageKeys;
 
     /// The checklist keeps its answers while the person looks at other pages, until Finish or until
     /// the window closes.
@@ -36,13 +41,22 @@ public partial class SettingsPanel : UserControl
     /// first environment, or the checklist when nothing is set up yet. In the window the panel stands
     /// on the place of the list and the terminal (D-374) instead of in a window of its own.
     public SettingsPanel(string? page, bool firstRun = false)
+        : this(page, firstRun, null)
+    {
+    }
+
+    /// answers: the first run goes on in another language with what was answered so far (D-616).
+    internal SettingsPanel(string? page, bool firstRun, ChecklistAnswers? answers)
     {
         InitializeComponent();
 
+        _answers = answers;
         _firstRun = firstRun;
         FitInWindow();
+        AddKeysLine();
 
         VersionLine.Text = $"Aiko {AppVersion.WithCommit()}";
+        IconsCredit.Text = Strings.IconsCredit;
 
         _editor.Changed += OnEnvironmentsChanged;
         _page = page ?? EnvironmentPage(0) ?? ChecklistPageKey;
@@ -51,7 +65,15 @@ public partial class SettingsPanel : UserControl
         BuildNav();
     }
 
+    private readonly ChecklistAnswers? _answers;
+
+    /// The first run goes on in another language: the window makes the panel again with the answers.
+    internal event Action<ChecklistAnswers>? LanguagePicked;
+
     public event Action? QuitRequested;
+
+    /// «Esc close settings» clicked in the keys line: the window goes back to the sessions.
+    public event Action? CloseRequested;
 
     /// What the window does before a step that stops every session: it asks while programs run
     /// and runs the step after a yes (D-351). With no window of sessions the step runs at once.
@@ -108,11 +130,26 @@ public partial class SettingsPanel : UserControl
             : settings.Environments.Where(e => e != first).Prepend(first);
     }
 
+    /// Where the icon credit leads: the page of the icon set (D-504).
+    private const string IconsPage = "https://www.flaticon.com/uicons";
+
+    private void OnIconsCredit(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(IconsPage) { UseShellExecute = true });
+        }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            // No browser to open the page with: the credit stays readable as text.
+        }
+    }
+
     // ---- the frame ----
 
-    /// The width of the page column in the window: the pages were made for a window 720 wide, and a
-    /// column wider than this makes lines too long to read (D-391).
-    private const double PageWidth = 640;
+    /// The width of the page column in the window with its margins: a column wider than this makes
+    /// lines too long to read (D-391); the blocks of a page are 620 wide (D-558).
+    private const double PageWidth = 668;
 
     /// The first run in the terminal window (D-394): the checklist alone, one step at a time in a
     /// column in the middle, with no menu. Finish hands the window over to the terminal.
@@ -122,22 +159,20 @@ public partial class SettingsPanel : UserControl
     /// Finish of the first run, with the note of the checklist: "" when all went well.
     public event Action<string>? FirstRunFinished;
 
+    /// The Office was accepted in the checklist of the settings: the window opens it.
+    public event Action? OfficeAccepted;
+
     public bool IsFirstRun => _firstRun;
 
     /// The panel fills the place under the title bar of the terminal window. The page keeps a
     /// readable column on the left; the first run has one column in the middle and no menu.
     private void FitInWindow()
     {
+        // The first run has the steps of the checklist in the place of the menu (AIKO-664).
         if (_firstRun)
         {
-            NavColumn.Width = new GridLength(0);
-            Nav.Visibility = Visibility.Collapsed;
-            NavLine.Visibility = Visibility.Collapsed;
             VersionLine.Visibility = Visibility.Collapsed;
-            PageHost.Width = 520;
-            PageHost.HorizontalAlignment = HorizontalAlignment.Center;
-            PageHost.Margin = new Thickness(20, 48, 20, 32);
-            return;
+            IconsCredit.Visibility = Visibility.Collapsed;
         }
 
         PageScroll.Content = null;
@@ -148,19 +183,80 @@ public partial class SettingsPanel : UserControl
         PageScroll.Content = column;
     }
 
-    /// The menu is as wide as the list of sessions in the terminal window, so the edge between
-    /// them does not move (D-374). The way back is in the title bar: a pill, the gear or Esc.
-    public void FitMenu(double menuWidth) => NavColumn.Width = new GridLength(menuWidth);
+    // ---- the keys ----
+
+    /// The keys line under the menu and the page.
+    private void AddKeysLine()
+    {
+        Grid.SetRow(_keysLine, 1);
+        Grid.SetColumnSpan(_keysLine, 2);
+        Body.Children.Add(_keysLine);
+    }
+
+    /// A key went down in the window: the page takes its own keys, and Enter and Esc while it asks.
+    /// On the first run ↑↓ step through the checklist. In a field the line has only the keys that act
+    /// there (ChecklistKeys.InField), so the letters go into the field.
+    public bool KeyDownInWindow(System.Windows.Input.KeyEventArgs e) =>
+        _firstRun && PageHost.Content is ChecklistPage checklist
+            ? checklist.StepKey(e) || (!e.IsRepeat && _keysLine.Press(e))
+            : _pageKeys?.KeyDown(e) == true;
+
+    public bool KeyUpInWindow(System.Windows.Input.KeyEventArgs e) => _pageKeys?.KeyUp(e) == true;
+
+    /// The keys of a page that came: the line follows its questions.
+    private void UseKeys(PageKeys? keys)
+    {
+        if (_pageKeys is not null)
+        {
+            _pageKeys.Cancel();
+            _pageKeys.Changed -= ShowKeys;
+        }
+
+        _pageKeys = keys;
+        if (keys is not null)
+        {
+            keys.Changed += ShowKeys;
+        }
+
+        ShowKeys();
+    }
+
+    /// «Esc close settings»; while a question is open, the held answer in red and «Esc cancel».
+    private void ShowKeys()
+    {
+        // The first run has no settings to close: its line has the answers of the open step (D-616).
+        if (_firstRun && PageHost.Content is ChecklistPage checklist)
+        {
+            _keysLine.Show(checklist.Line);
+            return;
+        }
+
+        var asking = _pageKeys?.Asking;
+        var pairs = SettingsKeys.Line(asking?.Verb);
+        if (asking is null || _pageKeys is not { } keys)
+        {
+            _keysLine.Show([new KeyAction(pairs[0], () => CloseRequested?.Invoke())]);
+            return;
+        }
+
+        _keysLine.Show([new KeyAction(pairs[0], keys.Press, keys.Release), new KeyAction(pairs[1], keys.Cancel)]);
+    }
 
     // ---- the menu ----
 
-    /// The room between the groups of the menu.
-    private const double GroupGap = 20;
+    /// The room between the groups of the menu: an empty line (D-558).
+    private const double GroupGap = 14;
 
     private void BuildNav()
     {
         _buildingNav = true;
         Nav.Children.Clear();
+        if (_firstRun && _checklist is { } steps)
+        {
+            BuildSteps(steps);
+            _buildingNav = false;
+            return;
+        }
 
         // The order of D-374: General, the environments, Terminal, Personality, Privacy.
         Nav.Children.Add(NavItem(GeneralPageKey, Strings.NavGeneral, null));
@@ -204,16 +300,70 @@ public partial class SettingsPanel : UserControl
         _buildingNav = false;
     }
 
+    /// The steps of the first run in the place of the menu (AIKO-664): the sign of each item, its
+    /// name and its answer quiet under it, the open one chosen. A locked item stands quiet with no
+    /// sign until the item before it is done.
+    private void BuildSteps(ChecklistPage checklist)
+    {
+        foreach (var step in checklist.StepRows)
+        {
+            var sign = Aiko.Core.Series.ChecklistKeys.SignOf(step.State) is { } state ? SignMark.Create(state) : new TextBlock { Width = SignMark.ColumnWidth };
+            sign.VerticalAlignment = VerticalAlignment.Top;
+            sign.Margin = new Thickness(-4, 0, 6, 0);
+            var words = new StackPanel();
+            words.Children.Add(new TextBlock { Text = step.Title, TextTrimming = TextTrimming.CharacterEllipsis });
+            if (step.Status.Length > 0)
+            {
+                words.Children.Add(new TextBlock
+                {
+                    Text = step.Status,
+                    Style = (Style)FindResource("RowNote"),
+                    FontSize = Tokens.Get<double>("TextSmall"),
+                    Foreground = Tokens.Brush("QuietText"),
+                    Margin = new Thickness(0, 1, 0, 0),
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                });
+            }
+
+            var item = new RadioButton
+            {
+                Style = (Style)FindResource("NavItem"),
+                GroupName = "SettingsNav",
+                IsChecked = step.Opened,
+                IsEnabled = step.State is not ItemState.Locked,
+                Content = new DockPanel { Children = { sign, words } },
+                Margin = new Thickness(0, 0, 0, 2),
+            };
+            var open = step.Item;
+            item.Checked += (_, _) =>
+            {
+                if (!_buildingNav)
+                {
+                    checklist.OpenItem(open);
+                }
+            };
+            Nav.Children.Add(item);
+            if (step.Opened)
+            {
+                // The list is drawn anew for each step: in a low window the open one is brought in sight.
+                Dispatcher.BeginInvoke(() => item.BringIntoView(), System.Windows.Threading.DispatcherPriority.Loaded);
+            }
+        }
+    }
+
     private RadioButton NavItem(string key, string title, string? sub)
     {
         var content = new StackPanel();
         content.Children.Add(new TextBlock { Text = title, TextTrimming = TextTrimming.CharacterEllipsis });
         if (sub is not null)
         {
+            // The second line says quietly what is inside (D-558).
             content.Children.Add(new TextBlock
             {
                 Text = sub,
                 Style = (Style)FindResource("RowNote"),
+                FontSize = Tokens.Get<double>("TextSmall"),
+                Foreground = Tokens.Brush("QuietText"),
                 Margin = new Thickness(0, 1, 0, 0),
             });
         }
@@ -244,21 +394,14 @@ public partial class SettingsPanel : UserControl
         face.Children.Add(new Rectangle
         {
             Stroke = Tokens.Brush("Hairline"),
-            StrokeThickness = 1,
+            StrokeThickness = Tokens.Get<double>("IconLine"),
             StrokeDashArray = [4, 3],
         });
 
         var words = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(10, 8, 10, 8) };
-        words.Children.Add(new Path
-        {
-            Data = Geometry.Parse("M 5,0 L 5,10 M 0,5 L 10,5"),
-            Stroke = Tokens.Brush("Muted"),
-            StrokeThickness = 1.5,
-            Width = 10,
-            Height = 10,
-            VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(0, 0, 8, 0),
-        });
+        var plus = Glyph.Draw("plus", GlyphSize.Small, "Muted");
+        plus.Margin = new Thickness(0, 0, 8, 0);
+        words.Children.Add(plus);
         words.Children.Add(new TextBlock
         {
             Text = Strings.AddSecondEnvironment,
@@ -295,8 +438,18 @@ public partial class SettingsPanel : UserControl
 
     // ---- the pages ----
 
+    /// The old page lies over the new one and fades, as the screens of the Office do (D-566): no
+    /// empty frame between two pages.
+    private Crossfade? _pageFade;
+
     private void ShowPage(string key, bool animate)
     {
+        if (animate && PageScroll.Parent is Grid grid)
+        {
+            _pageFade ??= new Crossfade(grid, column: 1);
+            _pageFade.Keep(PageScroll);
+        }
+
         LeaveCurrentPage();
 
         var page = MakePage(key);
@@ -309,14 +462,8 @@ public partial class SettingsPanel : UserControl
         _page = key;
         PageHost.Content = page;
         PageScroll.ScrollToTop();
+        UseKeys((page as IKeyedPage)?.Keys);
 
-        if (animate && Motion.IsOn)
-        {
-            var shift = new TranslateTransform(8, 0);
-            page.RenderTransform = shift;
-            page.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, Motion.Expand) { EasingFunction = Motion.Standard });
-            shift.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(8, 0, Motion.Settle) { EasingFunction = Motion.Standard });
-        }
     }
 
     private FrameworkElement? MakePage(string key)
@@ -379,7 +526,21 @@ public partial class SettingsPanel : UserControl
 
     private ChecklistPage NewChecklist(ChecklistItem? item)
     {
-        var checklist = new ChecklistPage(item, steps: _firstRun);
+        var checklist = new ChecklistPage(item, steps: _firstRun, _answers);
+        if (_firstRun)
+        {
+            checklist.LineChanged += ShowKeys;
+            checklist.StepsChanged += () =>
+            {
+                BuildNav();
+                ShowKeys();
+                PageScroll.ScrollToTop();
+            };
+            checklist.LanguagePicked += answers => LanguagePicked?.Invoke(answers);
+        }
+
+        checklist.AnswerSaved += _editor.Reload;
+        checklist.OfficeAccepted += () => OfficeAccepted?.Invoke();
         checklist.Finished += note =>
         {
             _checklist = null;
@@ -407,12 +568,12 @@ public partial class SettingsPanel : UserControl
 
     /// Aiko takes everything back and goes. Claude Code can take seconds to forget the plugins, so
     /// the work happens off the window's thread and the page waits with a line of its own.
-    private void RemoveAiko(bool keepMemory) => AskBeforeStopping(StopReason.Remove, () =>
+    private void RemoveAiko(bool keepMemory, bool keepOffice) => AskBeforeStopping(StopReason.Remove, () =>
     {
         _checklist?.Close();
         _checklist = null;
 
-        Task.Run(() => Uninstall.RemoveFromApp(keepMemory)).ContinueWith(
+        Task.Run(() => Uninstall.RemoveFromApp(keepMemory, keepOffice)).ContinueWith(
             _ => QuitRequested?.Invoke(), TaskScheduler.FromCurrentSynchronizationContext());
     });
 

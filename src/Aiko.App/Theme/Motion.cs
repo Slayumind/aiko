@@ -12,13 +12,42 @@ namespace Aiko.App;
 /// show fewer animations, and for --snapshot, which would otherwise catch a window half faded in.
 static class Motion
 {
-    public static readonly Duration Press = new(TimeSpan.FromMilliseconds(90));
-    public static readonly Duration Hover = new(TimeSpan.FromMilliseconds(120));
-    public static readonly Duration Expand = new(TimeSpan.FromMilliseconds(180));
-    public static readonly Duration Settle = new(TimeSpan.FromMilliseconds(280));
+    // Three times, and no other (D-609): a press, a change of the screen, a hover. The numbers are
+    // tokens (D-618).
 
-    /// A panel that opens by its height, as the panel "Tasks" above the field (D-342).
-    public static readonly Duration Unfold = new(TimeSpan.FromMilliseconds(400));
+    /// A small press-in on anything clickable.
+    public static readonly Duration Press = new(TimeSpan.FromMilliseconds(Tokens.Get<double>("MotionPress")));
+
+    /// A change of the screen, of a scale and of the layout: a page or a view that takes the place
+    /// of another, a panel or a list that opens, rows that make room, a menu that comes up, one
+    /// division after another in a moment of done.
+    public static readonly Duration Screen = new(TimeSpan.FromMilliseconds(Tokens.Get<double>("MotionScreen")));
+
+    /// The one hover (D-540) and the choice of a row: words and icons grow brighter over this time,
+    /// and so does the colour of a limit.
+    public static readonly Duration Hover = new(TimeSpan.FromMilliseconds(Tokens.Get<double>("MotionHover")));
+
+    // Waits and rhythms, not motions.
+
+    /// A card that opens when the mouse rests on something waits as long as a tip, so it does not
+    /// jump out while the mouse only passes by (D-541).
+    public static readonly TimeSpan TipDelay = TimeSpan.FromMilliseconds(800);
+
+    /// The beat of the dots while a terminal starts, and the delay from one dot to the next.
+    public static readonly Duration LoaderBeat = new(TimeSpan.FromMilliseconds(1200));
+    public static readonly TimeSpan LoaderDot = TimeSpan.FromMilliseconds(200);
+
+    /// One frame of a hold that fills (D-589), about 60 a second.
+    public static readonly TimeSpan HoldFrame = TimeSpan.FromMilliseconds(16);
+
+    /// What the island waits for after its own motion ends before it reads the mouse again.
+    public static readonly TimeSpan IslandSettle = TimeSpan.FromMilliseconds(60);
+
+    /// The tilt of a dragged copy, the distance that starts a drag and the pale place it left: the
+    /// same for the rows of sessions and the cards of the Office.
+    public const double DragStart = 6;
+    public const double DragTilt = -2;
+    public const double DragPale = 0.3;
 
     public const double PressedScale = 0.97;
     public const double AppearShift = 4;
@@ -37,6 +66,9 @@ static class Motion
     /// For what goes away: slow at the start and fast at the end. With Standard a fade loses most of
     /// its colour in the first third and reads as a jump.
     public static IEasingFunction Exit { get; } = Freeze(new BezierEase(new CubicBezier(0.4, 0, 1, 1)));
+
+    /// A dragged copy that lands in its place: fast at the start, soft at the end.
+    public static IEasingFunction Glide { get; } = Freeze(new QuadraticEase { EasingMode = EasingMode.EaseOut });
 
     public static Duration Or0(Duration duration) => IsOn ? duration : new Duration(TimeSpan.Zero);
 
@@ -69,8 +101,8 @@ static class Motion
         // Pressed at once; the pointer leaving undoes the look and coming back restores it, as long
         // as the button is still held (react-aria usePress).
         element.PreviewMouseLeftButtonDown += (_, _) => ScaleTo(scale, PressedScale, Press, Standard);
-        element.PreviewMouseLeftButtonUp += (_, _) => ScaleTo(scale, 1, Settle, Spring);
-        element.MouseLeave += (_, _) => ScaleTo(scale, 1, Settle, Spring);
+        element.PreviewMouseLeftButtonUp += (_, _) => ScaleTo(scale, 1, Screen, Spring);
+        element.MouseLeave += (_, _) => ScaleTo(scale, 1, Screen, Spring);
         element.MouseEnter += (_, e) =>
         {
             if (e.LeftButton == System.Windows.Input.MouseButtonState.Pressed && element.IsMouseCaptureWithin)
@@ -123,17 +155,15 @@ static class Motion
         var shift = element.RenderTransform as TranslateTransform ?? new TranslateTransform();
         element.RenderTransform = shift;
 
-        element.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, Expand) { EasingFunction = Standard });
-        shift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(AppearShift, 0, Expand) { EasingFunction = Standard });
+        element.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, Screen) { EasingFunction = Standard });
+        shift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(AppearShift, 0, Screen) { EasingFunction = Standard });
     }
 
     // ---- Motion.PopIn: how every menu and list comes up (D-342) ----
 
-    /// A list or menu comes up from its anchor: 150 ms, from 0.95 of its size and 8 px away from
+    /// A list or menu comes up from its anchor over Screen, from 0.95 of its size and 8 px away from
     /// the anchor, fading in (shadcn, Radix; research of 2026-10-26). The element's own render
     /// transform is replaced.
-    public static readonly Duration Pop = new(TimeSpan.FromMilliseconds(150));
-
     public const double PopScale = 0.95;
     public const double PopShift = 8;
 
@@ -146,6 +176,11 @@ static class Motion
         PopIn(shown, above);
         popup.IsOpen = true;
     }
+
+    /// For what hangs on its anchor, as the list of a field: it has nowhere to come from, so it only
+    /// fades in.
+    public static void FadeIn(UIElement element) =>
+        element.BeginAnimation(UIElement.OpacityProperty, IsOn ? new DoubleAnimation(0, 1, Screen) { EasingFunction = Standard } : null);
 
     public static void PopIn(FrameworkElement element, bool above)
     {
@@ -161,11 +196,11 @@ static class Motion
         var shift = new TranslateTransform(0, above ? PopShift : -PopShift);
         element.RenderTransform = new TransformGroup { Children = { scale, shift } };
 
-        var grow = new DoubleAnimation(PopScale, 1, Pop) { EasingFunction = Standard };
+        var grow = new DoubleAnimation(PopScale, 1, Screen) { EasingFunction = Standard };
         scale.BeginAnimation(ScaleTransform.ScaleXProperty, grow);
         scale.BeginAnimation(ScaleTransform.ScaleYProperty, grow);
-        shift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, Pop) { EasingFunction = Standard });
-        element.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, Pop) { EasingFunction = Standard });
+        shift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, Screen) { EasingFunction = Standard });
+        element.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, Screen) { EasingFunction = Standard });
     }
 
     private static T Freeze<T>(T freezable)

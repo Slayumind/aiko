@@ -13,22 +13,33 @@
 
   <!--
     The settings stand in the terminal window on the place of the list and the terminal (D-374): the
-    menu on the left with each environment and the sections, the chosen page on the right.
+    menu on the left with each environment and the sections, the chosen page on the right, and the
+    keys line under both (D-558).
   -->
   <Grid x:Name="Body" Background="{StaticResource Background}" TextElement.FontFamily="{StaticResource Mono}">
     <Grid.ColumnDefinitions>
-      <ColumnDefinition x:Name="NavColumn" Width="188" />
+      <ColumnDefinition x:Name="NavColumn" Width="250" />
       <ColumnDefinition Width="*" />
     </Grid.ColumnDefinitions>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
 
     <DockPanel Margin="0,12,0,10">
+      <!-- The credit the icon licence asks for (D-504). A click opens the Uicons page. -->
+      <TextBlock x:Name="IconsCredit" DockPanel.Dock="Bottom" Style="{StaticResource RowNote}" Margin="18,2,18,0"
+                 Cursor="Hand" MouseLeftButtonUp="OnIconsCredit" />
       <TextBlock x:Name="VersionLine" DockPanel.Dock="Bottom" Style="{StaticResource RowNote}" Margin="18,8,18,0" />
-      <StackPanel x:Name="Nav" />
+      <!-- On a small screen the steps of the first run are taller than the window. -->
+      <ScrollViewer Style="{StaticResource QuietScroll}" Focusable="False">
+        <StackPanel x:Name="Nav" />
+      </ScrollViewer>
     </DockPanel>
     <local:Rule x:Name="NavLine" Orientation="Vertical" HorizontalAlignment="Right" />
 
-    <ScrollViewer x:Name="PageScroll" Grid.Column="1" Style="{StaticResource QuietScroll}">
-      <ContentControl x:Name="PageHost" Margin="20,18,20,20" Focusable="False" />
+    <ScrollViewer x:Name="PageScroll" Grid.Column="1" x:FieldModifier="private" Style="{StaticResource QuietScroll}">
+      <ContentControl x:Name="PageHost" Margin="24,18,24,24" Focusable="False" />
     </ScrollViewer>
     <local:SavedMark x:Name="Saved" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,23,24,0" />
   </Grid>

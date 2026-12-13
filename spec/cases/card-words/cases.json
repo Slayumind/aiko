@@ -7,7 +7,7 @@
     { "kind": "ModelWeek", "model": null, "en": "model · week", "ru": "model · неделя" }
   ],
   "short": [
-    { "kind": "FiveHour", "model": null, "en": "5 h", "ru": "5 ч" },
+    { "kind": "FiveHour", "model": null, "en": "5h", "ru": "5ч" },
     { "kind": "SevenDay", "model": null, "en": "wk", "ru": "нед" },
     { "kind": "ModelWeek", "model": "Fable", "en": "Fable", "ru": "Fable" }
   ],
@@ -24,23 +24,23 @@
   ],
   "resets": [
     { "resetsIn": 0, "en": "just reset", "ru": "сброс только что" },
-    { "resetsIn": 30, "en": "resets in <1m", "ru": "сброс через <1 м" },
-    { "resetsIn": 300, "en": "resets in 5m", "ru": "сброс через 5 м" },
-    { "resetsIn": 3960, "en": "resets in 1h 6m", "ru": "сброс через 1 ч 6 м" },
-    { "resetsIn": 183600, "en": "resets in 2d 3h", "ru": "сброс через 2 д 3 ч" }
+    { "resetsIn": 30, "en": "resets in <1m", "ru": "сброс через <1м" },
+    { "resetsIn": 300, "en": "resets in 5m", "ru": "сброс через 5м" },
+    { "resetsIn": 3960, "en": "resets in 1h 6m", "ru": "сброс через 1ч 6м" },
+    { "resetsIn": 183600, "en": "resets in 2d 3h", "ru": "сброс через 2д 3ч" }
   ],
   "countdown": [
     { "resetsIn": 0, "en": "just reset", "ru": "сброс только что" },
-    { "resetsIn": 3960, "en": "1h 6m", "ru": "1 ч 6 м" },
-    { "resetsIn": 183600, "en": "2d 3h", "ru": "2 д 3 ч" }
+    { "resetsIn": 3960, "en": "1h 6m", "ru": "1ч 6м" },
+    { "resetsIn": 183600, "en": "2d 3h", "ru": "2д 3ч" }
   ],
   "pace": [
     { "verdict": "Unknown", "timeLeft": 0, "en": "", "ru": "" },
     { "verdict": "LastsPastReset", "timeLeft": 0, "en": "lasts until reset", "ru": "хватит до сброса" },
-    { "verdict": "RunsOutBeforeReset", "timeLeft": 45, "en": "~<1m at this pace", "ru": "хватит на ~<1 м" },
-    { "verdict": "RunsOutBeforeReset", "timeLeft": 2400, "en": "~40m at this pace", "ru": "хватит на ~40 м" },
-    { "verdict": "RunsOutBeforeReset", "timeLeft": 8100, "en": "~2h 15m at this pace", "ru": "хватит на ~2 ч 15 м" },
-    { "verdict": "RunsOutBeforeReset", "timeLeft": 104400, "en": "~1d 5h at this pace", "ru": "хватит на ~1 д 5 ч" }
+    { "verdict": "RunsOutBeforeReset", "timeLeft": 45, "en": "~<1m at this pace", "ru": "хватит на ~<1м" },
+    { "verdict": "RunsOutBeforeReset", "timeLeft": 2400, "en": "~40m at this pace", "ru": "хватит на ~40м" },
+    { "verdict": "RunsOutBeforeReset", "timeLeft": 8100, "en": "~2h 15m at this pace", "ru": "хватит на ~2ч 15м" },
+    { "verdict": "RunsOutBeforeReset", "timeLeft": 104400, "en": "~1d 5h at this pace", "ru": "хватит на ~1д 5ч" }
   ],
   "updated": [
     { "freshness": "None", "at": null, "en": "no data yet", "ru": "данных пока нет" },

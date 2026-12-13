@@ -10,13 +10,42 @@ extension TerminalHost {
     /// to the terminal or the field that has it.
     func watchKeys() {
         guard keyWatch == nil else { return }
-        keyWatch = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+        keyWatch = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp]) { [weak self] event in
             let taken = MainActor.assumeIsolated { () -> Bool in
                 guard let self, event.window === self.window else { return false }
-                return self.keyPressed(event)
+                return event.type == .keyUp ? self.keyReleased(event) : self.keyDown(event)
             }
             return taken ? nil : event
         }
+    }
+
+    /// The questions first, then the page in place of a terminal, the Office, and the window.
+    func keyDown(_ event: NSEvent) -> Bool {
+        guardKey(event) || closingKey(event) || settingsKey(event) || mainKey(event) || officeKey(event) || workKey(event) || renameKey(event) || keyPressed(event)
+    }
+
+    /// A key while a page stands in place of a terminal, or its program ended: its pair runs (D-609).
+    private func mainKey(_ event: NSEvent) -> Bool {
+        guard office == nil, settings == nil, paletteCover == nil, !(window?.firstResponder is NSText) else { return false }
+        return KeyActions.press(event, in: state.mainActions)
+    }
+
+    /// The end of a hold: of closing a session or of stopping them all.
+    func keyReleased(_ event: NSEvent) -> Bool {
+        if state.closing != nil, KeyNames.of(event) == InputMap.key(.hold) {
+            state.closeHold.release()
+            return true
+        }
+        if settings?.keys.keyUp(event) == true || officeKeyUp(event) || workKeyUp(event) { return true }
+        return office == nil && settings == nil && KeyActions.release(event, in: state.mainActions)
+    }
+
+    /// A key without Cmd that the window takes before the program: F2 (D-557).
+    private func renameKey(_ event: NSEvent) -> Bool {
+        guard office == nil, paletteCover == nil, let name = KeyNames.of(event),
+              TerminalKeys.plain(name, keyState()) == .rename else { return false }
+        startRename(model.sessionId)
+        return true
     }
 
     /// A key pressed with Cmd (and Shift), as if the person did it: for --try-terminal.
@@ -69,12 +98,10 @@ extension TerminalHost {
             zoom(WindowZoom.smaller)
         case .zoomReset:
             zoom { _ in WindowZoom.defaultZoom }
-        case .newSessionQuickly:
+        case .newSession:
             pickFolderQuickly()
         case .palette:
-            openSessionPalette()
-        case .toggleList:
-            toggleList()
+            openConversationSearch()
         case .nextSession:
             goRound(1)
         case .previousSession:
@@ -88,6 +115,16 @@ extension TerminalHost {
             return openFind()
         case .none, .copy, .paste:
             return false
+        case .agents:
+            toBranch(.agents)
+        case .office:
+            toBranch(.office)
+        case .toggleList:
+            toggleColumn()
+        case .closeSession:
+            askClose()
+        case .rename:
+            startRename(model.sessionId)
         }
         return true
     }
@@ -95,7 +132,7 @@ extension TerminalHost {
     /// The name of a key in the table of the core: a letter, a digit, Comma, Plus, Minus or Space.
     /// The place of the key decides, not the letter it types: with a Russian layout Cmd+Shift+T
     /// types a Cyrillic letter, and the key must still open a new session, as on Windows.
-    private static func keyName(_ event: NSEvent) -> String? {
+    static func keyName(_ event: NSEvent) -> String? {
         keyNames[event.keyCode]
     }
 
@@ -105,11 +142,13 @@ extension TerminalHost {
         37: "L", 46: "M", 45: "N", 31: "O", 35: "P", 12: "Q", 15: "R", 1: "S", 17: "T", 32: "U",
         9: "V", 13: "W", 7: "X", 16: "Y", 6: "Z",
         29: "0", 18: "1", 19: "2", 20: "3", 21: "4", 23: "5", 22: "6", 26: "7", 28: "8", 25: "9",
-        43: "Comma", 24: "Plus", 69: "Plus", 27: "Minus", 78: "Minus", 82: "0", 49: "Space",
+        43: "Comma", 24: "Plus", 69: "Plus", 27: "Minus", 78: "Minus", 82: "0", 49: "Space", 36: "Enter", 76: "Enter",
     ]
 
     private func goRound(_ step: Int) {
-        let next = model.toNeighbour(step, sessions)
+        let shown = Store.environments().environments.first { $0.name == model.environment }
+        let next = model.toNeighbour(
+            step, sessions, pinned: officeFolder(of: model.environment), bound: shown?.projectFolders ?? [])
         guard next.sessionId != nil, next != model else { return }
         model = next
         draw()

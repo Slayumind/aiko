@@ -6,10 +6,14 @@ public struct LimitBadge: Sendable, Equatable {
     public let percent: Int
     public let tone: LimitTone
 
-    public init(kind: LimitKind, percent: Int, tone: LimitTone) {
+    /// When the named window turns over; nil when it is not known.
+    public var resetsAt: Date?
+
+    public init(kind: LimitKind, percent: Int, tone: LimitTone, resetsAt: Date? = nil) {
         self.kind = kind
         self.percent = percent
         self.tone = tone
+        self.resetsAt = resetsAt
     }
 
     private static let kinds: [LimitKind] = [.fiveHour, .sevenDay]
@@ -28,6 +32,7 @@ public struct LimitBadge: Sendable, Equatable {
         return LimitBadge(
             kind: chosen.kind,
             percent: chosen.percent,
-            tone: CardState.toneFor(chosen.percent, snapshot.freshnessAt(now)))
+            tone: CardState.toneFor(chosen.percent, snapshot.freshnessAt(now)),
+            resetsAt: chosen.isReset ? nil : snapshot.windowResetsAt(chosen.kind))
     }
 }

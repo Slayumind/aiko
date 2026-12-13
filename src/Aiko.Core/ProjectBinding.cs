@@ -36,11 +36,7 @@ public static class ProjectBinding
     }
 
     /// D:\work contains D:\work and D:\work\app, and not D:\workshop.
-    private static bool Contains(string root, string path) =>
-        path.Equals(root, StringComparison.OrdinalIgnoreCase)
-        || path.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
-        || (root.EndsWith(Path.DirectorySeparatorChar) && path.StartsWith(root, StringComparison.OrdinalIgnoreCase));
-
+    private static bool Contains(string root, string path) => FolderPaths.Contains(root, path);
     private static string Normalize(string path)
     {
         var unified = path.Trim().Replace('/', Path.DirectorySeparatorChar);

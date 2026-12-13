@@ -48,6 +48,23 @@ public readonly record struct WindowPlace(double Left, double Top, double Width,
             saved?.Maximized ?? false);
     }
 
+    /// The place moved and, when it must, made smaller, so the whole window stands on its screen: the
+    /// first run opens on screens nobody chose, and one may shrink while it is open, as the screen of a
+    /// virtual machine does.
+    public static WindowPlace Inside(WindowPlace place, IReadOnlyList<ScreenArea> screens)
+    {
+        var home = screens.FirstOrNull(screen => Reaches(place, screen)) ?? screens[0];
+        var width = Math.Min(place.Width, home.Width);
+        var height = Math.Min(place.Height, home.Height);
+        return place with
+        {
+            Left = Math.Clamp(place.Left, home.Left, home.Left + home.Width - width),
+            Top = Math.Clamp(place.Top, home.Top, home.Top + home.Height - height),
+            Width = width,
+            Height = height,
+        };
+    }
+
     private static bool IsSane(WindowPlace place) =>
         double.IsFinite(place.Left) && double.IsFinite(place.Top) && double.IsFinite(place.Width) && double.IsFinite(place.Height)
         && place.Width > 0 && place.Height > 0;

@@ -317,6 +317,15 @@ final class EditorView: NSView, NSTextViewDelegate {
         }
     }
 
+    /// The pair "# ask for a command" of a command line (D-557): an empty field starts with the
+    /// words, and the keys come to it. A field with text keeps it.
+    func begin(_ words: String) {
+        if text.string.isEmpty {
+            setText(words, caret: (words as NSString).length)
+        }
+        focusText()
+    }
+
     func hide() {
         composing = false
         choices.close()

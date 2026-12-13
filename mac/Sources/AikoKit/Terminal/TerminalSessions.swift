@@ -63,6 +63,10 @@ public struct TerminalSessions: Sendable, Equatable {
     /// Where the window stood when it was closed. Nil until it was closed once.
     public private(set) var window: WindowPlace?
 
+    /// The widths the person gave the side panels by a drag of their lines, by the key of the
+    /// panel (PaneWidths.key). A panel that is not here has its default width (D-560).
+    public private(set) var panes: [String: Double] = [:]
+
     /// The number of the shape of the file. A newer Aiko that changes the shape writes a higher one.
     public static let schemaVersion = 1
 
@@ -86,22 +90,42 @@ public struct TerminalSessions: Sendable, Equatable {
 
     /// The list of an environment: a group for each folder that has a session in the list. The
     /// groups stand in the order their folders first appear in the file, closed sessions counted,
-    /// so a group does not jump when its first session is closed.
-    public func groups(_ environment: String) -> [SessionGroup] {
+    /// so a group does not jump when its first session is closed. The pinned folder, the Office of
+    /// the environment (D-496), stands first and is there even with no session in it. The bound
+    /// folders of the environment stay with no session too, after the others, so a new session
+    /// has a folder to start in (D-557). A session started in the pinned or a bound folder under
+    /// another spelling of the path (case, a slash at the end) is in that group.
+    public func groups(_ environment: String, pinned: String? = nil, bound: [String] = []) -> [SessionGroup] {
+        var kept: [String] = pinned.map { [$0] } ?? []
+        for folder in bound where !kept.contains(where: { RealClaude.sameFolder($0, folder) }) {
+            kept.append(folder)
+        }
+
+        func groupOf(_ folder: String) -> String {
+            kept.first { RealClaude.sameFolder(folder, $0) } ?? folder
+        }
+
         var folders: [String] = []
-        for session in sessions where session.environment == environment && !folders.contains(session.folder) {
-            folders.append(session.folder)
+        let fromSessions = sessions.filter { $0.environment == environment }.map { groupOf($0.folder) }
+        for folder in Array(kept.prefix(pinned == nil ? 0 : 1)) + fromSessions + kept where !folders.contains(folder) {
+            folders.append(folder)
         }
 
         let inList = open(environment)
-        return folders
+        let groups = folders
             .map { folder in
                 SessionGroup(
                     folder: folder,
                     name: SessionName.folderName(folder),
-                    sessions: inList.filter { $0.folder == folder })
+                    sessions: inList.filter { groupOf($0.folder) == folder })
             }
-            .filter { !$0.sessions.isEmpty }
+
+        // A project folder with no session of its own leaves the list while a folder inside it has one.
+        return groups.filter { group in
+            !group.sessions.isEmpty || group.folder == pinned
+                || (kept.contains(group.folder)
+                    && !groups.contains { !$0.sessions.isEmpty && FolderPaths.below(group.folder, $0.folder) })
+        }
     }
 
     /// The session the window opens on: the last one, or the first of the environment.
@@ -281,6 +305,35 @@ public struct TerminalSessions: Sendable, Equatable {
         return next
     }
 
+    /// The width the person gave a side panel, or nil when it keeps its default.
+    public func paneWidth(_ pane: Pane) -> Double? { panes[PaneWidths.key(pane)] }
+
+    /// A side panel was dragged to this width. It is kept in whole units; a width that is not a
+    /// width at all changes nothing.
+    public func withPane(_ pane: Pane, _ width: Double) -> TerminalSessions {
+        guard width.isFinite, width > 0 else {
+            return self
+        }
+        var next = self
+        next.panes[PaneWidths.key(pane)] = width.rounded()
+        return next
+    }
+
+    /// Only the panels this version knows, each with a width above zero; the rest is dropped.
+    private static func panesIn(_ node: JsonNode?) -> [String: Double] {
+        guard let node, node.isObject else {
+            return [:]
+        }
+        var panes: [String: Double] = [:]
+        for pane in Pane.allCases {
+            let key = PaneWidths.key(pane)
+            if let width = node[key]?.doubleValue, width.isFinite, width > 0 {
+                panes[key] = width.rounded()
+            }
+        }
+        return panes
+    }
+
     /// A place in the file needs all four numbers; a width or a height of zero or less is no place.
     private static func placeIn(_ node: JsonNode?) -> WindowPlace? {
         guard let node, node.isObject,
@@ -365,6 +418,7 @@ public struct TerminalSessions: Sendable, Equatable {
             lastId: sessions.contains { $0.id == last && !$0.closed } ? last : nil,
             window: placeIn(root["window"]))
         read.kept = kept
+        read.panes = panesIn(root["panes"])
         return read
     }
 
@@ -404,6 +458,13 @@ public struct TerminalSessions: Sendable, Equatable {
             place["height"] = .number(String(Int64(window.height)))
             place["maximized"] = .bool(window.maximized)
             root["window"] = .object(place)
+        }
+        if !panes.isEmpty {
+            var widths = JsonObject()
+            for (key, width) in panes.sorted(by: { $0.key < $1.key }) {
+                widths[key] = .number(String(Int64(width)))
+            }
+            root["panes"] = .object(widths)
         }
 
         return JsonNode.object(root).toJsonString(indented: true, escaping: .relaxed) + "\n"

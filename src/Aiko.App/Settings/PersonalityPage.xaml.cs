@@ -3,11 +3,14 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using Aiko.Core;
+using Aiko.Core.Series;
 
 namespace Aiko.App;
 
-public partial class PersonalityPage : UserControl
+public partial class PersonalityPage : UserControl, IKeyedPage
 {
+    private static readonly Temperament[] Temperaments = [Temperament.Quiet, Temperament.Normal, Temperament.Bright, Temperament.Musou];
+
     // A commit Aiko would write for the sample fix. It is English in every language, like any commit.
     private const string SampleCommit = "Round reset countdown to the nearest minute";
 
@@ -29,6 +32,10 @@ public partial class PersonalityPage : UserControl
         ["drive"] = Strings.SkillAikoDrive,
         ["envoy"] = Strings.SkillAikoEnvoy,
         ["roadmap"] = Strings.SkillAikoRoadmap,
+        ["pulse"] = Strings.SkillAikoPulse,
+        ["work-cycle"] = Strings.SkillAikoWorkCycle,
+        ["git-flow"] = Strings.SkillAikoGitFlow,
+        ["research"] = Strings.SkillAikoResearch,
     };
 
     private readonly EnvironmentsEditor _editor;
@@ -45,19 +52,23 @@ public partial class PersonalityPage : UserControl
         InitializeComponent();
         _editor = editor;
         SampleCommitLine.Text = SampleCommit;
+        FaceHost.Content = new ChibiFace(26);
+        MemoryHost.Content = new MemoryBlock(Keys);
 
-        _filling = true;
-        foreach (var choice in TemperamentChoice.Children.OfType<RadioButton>())
-        {
-            choice.IsChecked = (string)choice.Tag == _persona.Temperament.ToString();
-        }
-        _filling = false;
+        // The same word in every language, with a plain gloss after it (D-421).
+        var temperament = new BracketChoice(
+            [Strings.TemperamentQuiet, Strings.TemperamentNormal, Strings.TemperamentBright, Strings.TemperamentMusou],
+            Math.Max(0, Array.IndexOf(Temperaments, _persona.Temperament)));
+        temperament.Picked += at => PickTemperament(Temperaments[at]);
+        TemperamentChoice.Content = temperament;
 
         ShowTemperament();
         FillSkills();
         FillEnvironments();
         _editor.Changed += OnEnvironmentsChanged;
     }
+
+    public PageKeys Keys { get; } = new();
 
     /// Raised after a change to persona.json was saved. Switches per environment go through the
     /// editor, which says so itself.
@@ -101,7 +112,7 @@ public partial class PersonalityPage : UserControl
         var plan = ClaudeAccounts.Read(folder).PlanLabel;
         if (plan.Length > 0)
         {
-            title.Children.Add(new Border
+            title.Children.Add(new PixelBorder
             {
                 Style = (Style)FindResource("Chip"),
                 Child = new TextBlock { Text = plan, Style = (Style)FindResource("ChipText") },
@@ -197,7 +208,7 @@ public partial class PersonalityPage : UserControl
             row.Warning.IsOpen = row.Switch.IsChecked == true && row.OwnStyle is not null;
         }
 
-        SkillGroups.Opacity = _editor.Current.Environments.Any(e => e.Persona) ? 1 : 0.45;
+        SkillGroups.Opacity = _editor.Current.Environments.Any(e => e.Persona) ? 1 : Tokens.Get<double>("OffOpacity");
     }
 
     /// Read once when the page opens: the person changes it in their own settings.json, not here.
@@ -216,21 +227,8 @@ public partial class PersonalityPage : UserControl
 
     // ---- temperament ----
 
-    /// The face next to the title. A calm
-    /// temperament smiles, a loud one beams, as in the mockup.
-    private void ShowFaces()
+    private void PickTemperament(Temperament temperament)
     {
-        var face = _persona.Temperament is Temperament.Bright or Temperament.Musou ? AikoFace.Done : AikoFace.Fresh;
-        HeaderFace.Source = FaceDrawing.For(face, FaceGround.Dark, HeaderFace.Width);
-    }
-
-    private void OnTemperamentChanged(object sender, RoutedEventArgs e)
-    {
-        if (_filling || !Enum.TryParse<Temperament>((string)((RadioButton)sender).Tag, out var temperament))
-        {
-            return;
-        }
-
         SavePersona(_persona with { Temperament = temperament });
         ShowTemperament();
 
@@ -261,7 +259,6 @@ public partial class PersonalityPage : UserControl
         ReplyOpen.Visibility = open.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         ReplyBody.Text = body;
         ReplyClose.Text = close;
-        ShowFaces();
     }
 
     // ---- skills ----
@@ -278,31 +275,32 @@ public partial class PersonalityPage : UserControl
             SkillGroups.Children.Add(DomainBox(group));
         }
 
-        SkillsTitle.Text = string.Format(Strings.SectionSkills, SkillCatalog.All.Count);
+        SkillsTitle.Text = string.Format(Strings.SectionCanDo, SkillCatalog.All.Count);
     }
 
-    /// The domain name and how many skills it has, above its own box.
+    /// The domain name and how many skills it has, above its skills.
     private TextBlock DomainLabel(SkillGroup group) => new()
     {
         Text = $"{(group.Domain == SkillDomain.Projects ? Strings.SkillDomainProjects : Strings.SkillDomainGames)} · {group.Skills.Count}",
         Style = (Style)FindResource("SectionLabel"),
-        Margin = new Thickness(0, 18, 0, 8),
+        Margin = new Thickness(0, 12, 0, 2),
     };
 
-    private Border DomainBox(SkillGroup group)
+    /// The skills of a domain as plain lines, no frame: the call in ink, what it does under it.
+    private StackPanel DomainBox(SkillGroup group)
     {
         var rows = new StackPanel();
-        for (var i = 0; i < group.Skills.Count; i++)
+        foreach (var skill in group.Skills)
         {
-            rows.Children.Add(SkillRow(group.Skills[i], topLine: i > 0));
+            rows.Children.Add(SkillRow(skill));
         }
 
-        return new Border { Style = (Style)FindResource("Rows"), Child = rows };
+        return rows;
     }
 
-    private Border SkillRow(string skill, bool topLine)
+    private StackPanel SkillRow(string skill)
     {
-        var rows = new StackPanel { Margin = new Thickness(12, 9, 28, 9) };
+        var rows = new StackPanel { Margin = new Thickness(0, 5, 0, 5) };
         rows.Children.Add(new TextBlock
         {
             Text = SkillCatalog.Call(skill),
@@ -316,12 +314,7 @@ public partial class PersonalityPage : UserControl
             Margin = new Thickness(0, 2, 0, 0),
         });
 
-        return new PixelBorder
-        {
-            BorderBrush = Tokens.Brush("Hairline"),
-            BorderThickness = new Thickness(0, topLine ? 1 : 0, 0, 0),
-            Child = rows,
-        };
+        return rows;
     }
 
     private void SavePersona(PersonaSettings next)

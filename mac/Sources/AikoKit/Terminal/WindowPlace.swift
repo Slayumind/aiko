@@ -76,6 +76,20 @@ public struct WindowPlace: Sendable, Equatable {
             maximized: saved?.maximized ?? false)
     }
 
+    /// The place moved and, when it must, made smaller, so the whole window stands on its screen: the
+    /// first run opens on screens nobody chose, and one may shrink while it is open.
+    public static func inside(_ place: WindowPlace, _ screens: [ScreenArea]) -> WindowPlace {
+        let home = screens.first { reaches(place, $0) } ?? screens[0]
+        let width = min(place.width, home.width)
+        let height = min(place.height, home.height)
+        return WindowPlace(
+            left: min(max(place.left, home.left), home.right - width),
+            top: min(max(place.top, home.top), home.bottom - height),
+            width: width,
+            height: height,
+            maximized: place.maximized)
+    }
+
     private static func isSane(_ place: WindowPlace) -> Bool {
         place.left.isFinite && place.top.isFinite && place.width.isFinite && place.height.isFinite
             && place.width > 0 && place.height > 0

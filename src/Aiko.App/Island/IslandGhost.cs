@@ -78,8 +78,8 @@ sealed class IslandGhost : Window
 
         if (glide)
         {
-            BeginAnimation(LeftProperty, Motion.To(box.X, Motion.Expand, Motion.Standard));
-            BeginAnimation(TopProperty, Motion.To(box.Y, Motion.Expand, Motion.Standard));
+            BeginAnimation(LeftProperty, Motion.To(box.X, Motion.Screen, Motion.Standard));
+            BeginAnimation(TopProperty, Motion.To(box.Y, Motion.Screen, Motion.Standard));
         }
         else
         {

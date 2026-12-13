@@ -27,21 +27,19 @@ sealed class ShellBlocksView : FrameworkElement
     private const double TextGap = 10;
     private const double BlockGap = 10;
 
-    private static readonly Brush Text = Brush(0xFA, 0xFA, 0xFA);
-    private static readonly Brush Output = Brush(0xBD, 0xBD, 0xBD);
-    private static readonly Brush Muted = Brush(0xA1, 0xA1, 0xA1);
-    private static readonly Brush Raised = Brush(0x4D, 0x4D, 0x4D);
-    private static readonly Brush Destructive = Brush(0xFF, 0x64, 0x67);
-    private static readonly Brush Caution = Brush(0xFE, 0x9A, 0x00);
-    private static readonly Brush Ground = Brush(0x0A, 0x0A, 0x0A);
-    private static readonly Brush Hovered = Brush(0x26, 0x26, 0x26);
-    private static readonly Brush ButtonLit = Brush(0x3A, 0x3A, 0x3A);
-    private static readonly Brush OnMatch = Brush(0x0A, 0x0A, 0x0A);
-    private static readonly Brush Match = Brush(0x4A, 0x4A, 0x4A);
+    // The colours are tokens: the command and its output in ink, the rule of a passed command and
+    // a found word on the track, a failed one red, a running one orange.
+    private static readonly Brush Text = Tokens.Brush("Ink");
+    private static readonly Brush Output = Tokens.Brush("Ink");
+    private static readonly Brush Muted = Tokens.Brush("Muted");
+    private static readonly Brush Raised = Tokens.Brush("BarTrack");
+    private static readonly Brush Destructive = Tokens.Brush("Destructive");
+    private static readonly Brush Caution = Tokens.Brush("Caution");
+    private static readonly Brush Ground = Tokens.Brush("Background");
+    private static readonly Brush OnMatch = Tokens.Brush("Background");
+    private static readonly Brush Match = Tokens.Brush("BarTrack");
     private static readonly Brush MatchNow = Caution;
 
-    private static readonly Geometry CopyIcon = Icon(SiteIcons.Copy);
-    private static readonly Geometry CheckIcon = Icon(SiteIcons.Check);
     private static readonly Geometry FoldIcon = Icon("M2.5,17 L12,7.5 L21.5,17");
     private static readonly Geometry UnfoldIcon = Icon("M2.5,7 L12,16.5 L21.5,7");
     private static readonly Geometry ExplainIcon = Icon("M6.5,8 A5.5,5.5 0 1 1 15.1,12.5 C13.1,13.9 12,15 12,17 M12,21 L12,21.6");
@@ -76,7 +74,12 @@ sealed class ShellBlocksView : FrameworkElement
     private double _charWidth = 7.8;
     private long? _hover;
     private Point _pointer;
-    private bool _pointerOnButton;
+
+    /// The one hover (D-540) on the buttons of a block: the icon under the mouse is drawn a second
+    /// time in ink over its muted self, and only the opacity of that ink fades, over Motion.Hover.
+    /// Nothing is laid under it, and the frames of the fade draw nothing again.
+    private readonly SolidColorBrush _lit = new(Tokens.Colour("InkColor")) { Opacity = 0 };
+    private Rect? _litButton;
     private long? _copied;
 
     public ShellBlocksView(ShellScreen screen, object gate)
@@ -259,14 +262,22 @@ sealed class ShellBlocksView : FrameworkElement
             InvalidateVisual();
         }
 
-        var overButton = _buttons.Any(button => button.Area.Contains(at));
-        if (_pointer != at && (overButton || _pointerOnButton))
+        Rect? button = _buttons.Where(button => button.Area.Contains(at)).Select(button => (Rect?)button.Area).FirstOrDefault();
+        if (button is { } under && button != _litButton)
         {
+            _litButton = under;
+            _lit.BeginAnimation(SolidColorBrush.OpacityProperty, null);
+            _lit.Opacity = 0;
+            _lit.BeginAnimation(SolidColorBrush.OpacityProperty, Motion.To(1, Motion.Or0(Motion.Hover), Motion.Standard));
             InvalidateVisual();
+        }
+        else if (button is null && _litButton is not null)
+        {
+            _lit.BeginAnimation(SolidColorBrush.OpacityProperty, Motion.To(0, Motion.Or0(Motion.Hover), Motion.Standard));
         }
 
         _pointer = at;
-        _pointerOnButton = overButton;
+        var overButton = button is not null;
         var overLink = Keyboard.Modifiers.HasFlag(ModifierKeys.Control) && row is { Kind: RowKind.Output } output && LinkAt(output.Line, at.X) is not null;
         Cursor = overButton || overLink ? Cursors.Hand : Cursors.Arrow;
     }
@@ -274,7 +285,7 @@ sealed class ShellBlocksView : FrameworkElement
     protected override void OnMouseLeave(MouseEventArgs e)
     {
         _hover = null;
-        _pointerOnButton = false;
+        _litButton = null;
         Cursor = Cursors.Arrow;
         InvalidateVisual();
     }
@@ -340,17 +351,12 @@ sealed class ShellBlocksView : FrameworkElement
             output = block.LineCount > 0 ? _screen.Text(block.FirstLine, 0, block.EndLine - 1, int.MaxValue) : "";
         }
 
-        try
+        if (Copying.Text(output.Length > 0 ? output : block.Command))
         {
-            Clipboard.SetText(output.Length > 0 ? output : block.Command);
             _copied = block.StartedAt;
             _copiedTimer.Stop();
             _copiedTimer.Start();
             InvalidateVisual();
-        }
-        catch (COMException)
-        {
-            // Another program holds the clipboard; the next click tries again.
         }
     }
 
@@ -410,12 +416,6 @@ sealed class ShellBlocksView : FrameworkElement
                     continue;
                 }
 
-                var key = row.Block.StartedAt;
-                if (_hover == key)
-                {
-                    context.DrawRectangle(Hovered, null, new Rect(Inset, top, Math.Max(0, ActualWidth - (2 * Inset)), height));
-                }
-
                 context.DrawRectangle(RuleOf(row.Block), null, new Rect(Inset, top, RuleWidth, height));
                 switch (row.Kind)
                 {
@@ -465,45 +465,60 @@ sealed class ShellBlocksView : FrameworkElement
     private double DrawButtons(DrawingContext context, ShellBlock block, double right, double top, double dpi)
     {
         var key = block.StartedAt;
-        var buttons = new List<(Geometry Icon, bool Line, Action Act)>
+        // Copy and its tick are icons of the set; fold and explain are lines drawn here.
+        var buttons = new List<(string? Icon, Geometry? Line, Action Act)>
         {
-            (_copied == key ? CheckIcon : CopyIcon, false, () => Copy(block)),
+            (_copied == key ? "check" : "copy", null, () => Copy(block)),
         };
         if (block.LineCount > 0)
         {
-            buttons.Add((_folded.Contains(key) ? UnfoldIcon : FoldIcon, true, () => Fold(block)));
+            buttons.Add((null, _folded.Contains(key) ? UnfoldIcon : FoldIcon, () => Fold(block)));
         }
 
         if (block.Failed)
         {
-            buttons.Add((ExplainIcon, true, () => Explain(block)));
+            buttons.Add((null, ExplainIcon, () => Explain(block)));
         }
 
-        var iconSize = 14 * _scale;
+        var iconSize = (double)GlyphSize.Medium * _scale;
         var width = 26 * _scale;
         var height = Math.Min(LineHeight, 20 * _scale);
-        var pen = new Pen(Muted, 1.3 * 24 / iconSize);
+
+        // The lines are drawn on a grid of 24 scaled to the icon, so the pen is scaled back to IconLine.
+        var pen = new Pen(Muted, Tokens.Get<double>("IconLine") * 24 / iconSize);
         var x = right;
         for (var i = buttons.Count - 1; i >= 0; i--)
         {
-            var (icon, isLine, act) = buttons[i];
+            var (icon, line, act) = buttons[i];
             x -= width;
             var area = new Rect(x, top + ((LineHeight - height) / 2), width, height);
-            if (_pointerOnButton && area.Contains(_pointer))
+            var corner = new Point(x + ((width - iconSize) / 2), area.Top + ((height - iconSize) / 2));
+            DrawIcon(context, icon, line, Muted, pen, iconSize, corner);
+            if (area == _litButton)
             {
-                context.DrawRectangle(ButtonLit, null, area);
+                DrawIcon(context, icon, line, _lit, new Pen(_lit, pen.Thickness), iconSize, corner);
             }
 
-            context.PushTransform(new TranslateTransform(x + ((width - iconSize) / 2), area.Top + ((height - iconSize) / 2)));
-            context.PushTransform(new ScaleTransform(iconSize / 24, iconSize / 24));
-            context.DrawGeometry(isLine ? null : Muted, isLine ? pen : null, icon);
-            context.Pop();
-            context.Pop();
             _buttons.Add((area, act));
             x -= 2 * _scale;
         }
 
         return x;
+    }
+
+    private void DrawIcon(DrawingContext context, string? icon, Geometry? line, Brush brush, Pen pen, double size, Point corner)
+    {
+        if (icon is not null)
+        {
+            Glyph.Paint(context, icon, size, brush, corner, VisualTreeHelper.GetDpi(this).PixelsPerDip);
+            return;
+        }
+
+        context.PushTransform(new TranslateTransform(corner.X, corner.Y));
+        context.PushTransform(new ScaleTransform(size / 24, size / 24));
+        context.DrawGeometry(null, pen, line);
+        context.Pop();
+        context.Pop();
     }
 
     private void DrawMatches(DrawingContext context, int line, double top)

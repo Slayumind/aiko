@@ -233,8 +233,13 @@ enum PluginSync {
 
         // The permission for the memory tools goes with Aiko: on where she is on, off where she is
         // off. Where the rule is already right this only reads the file.
+        // The permission for the Office tools goes with the Office of the environment, and a
+        // second environment does not read the CLAUDE.md of the first (D-543).
         for folder in folders {
             _ = ClaudeSettingsFile.setMemoryPermission(folder.folder, allowed: folder.environment.persona)
+            _ = ClaudeSettingsFile.setOfficePermission(
+                folder.folder, allowed: folder.environment.officeFolder != nil)
+            _ = ClaudeSettingsFile.setClaudeMdExclude(folder.folder)
         }
 
         // With the persona off everywhere and nothing of ours installed, Aiko writes nothing at all.
@@ -248,11 +253,18 @@ enum PluginSync {
 
         let update = updatePersona || written.marketplaceChanged
         let plans = folders
-            .map { folder -> (folder: String, hash: String?, steps: [PluginStep]) in
+            .map { folder -> (folder: String, hash: String?, officeHash: String?, rulesHash: String?, steps: [PluginStep]) in
                 let hash = personaHash(folder.environment)
-                return (folder.folder, hash,
+                let officeHash = officeHash(folder.folder, folder.environment)
+                let personaFile = PersonaPluginOutput.syncedFile(Store.folders, folder.folder)
+                let officeFile = OfficePlugin.syncedFile(Store.folders, folder.folder)
+                let rulesHash = rulesHash()
+                let rulesFile = RulesPlugin.syncedFile(Store.folders, folder.folder)
+                return (folder.folder, hash, officeHash, rulesHash,
                         stepsFor(folder.desired, folder.state,
-                                 updatePersona: update || isStale(folder.folder, hash),
+                                 updatePersona: update || isStale(personaFile, hash),
+                                 updateOffice: written.marketplaceChanged || isStale(officeFile, officeHash),
+                                 updateRules: written.marketplaceChanged || isStale(rulesFile, rulesHash),
                                  skillsChanged: written.skillsChanged))
             }
             .filter { !$0.steps.isEmpty }
@@ -266,7 +278,12 @@ enum PluginSync {
         let cli = ClaudeCliProcess(claude: claude)
         for plan in plans {
             let results = PluginReconciler.apply(cli: cli, configDirectory: plan.folder, steps: plan.steps)
-            noteSynced(plan.folder, plan.hash, results)
+            noteSynced(PersonaPluginOutput.syncedFile(Store.folders, plan.folder),
+                       PersonaPlugin.name, plan.hash, results)
+            noteSynced(OfficePlugin.syncedFile(Store.folders, plan.folder),
+                       OfficePlugin.name, plan.officeHash, results)
+            noteSynced(RulesPlugin.syncedFile(Store.folders, plan.folder),
+                       RulesPlugin.name, plan.rulesHash, results)
             tell(why, plan.folder, results)
         }
     }
@@ -279,25 +296,39 @@ enum PluginSync {
         return PersonaPlugin.contentHash(PersonaPlugin.files(Store.persona().temperament, bridge))
     }
 
-    private static func isStale(_ folder: String, _ hash: String?) -> Bool {
+    /// The hash of the Office plugin, or nil where the environment has no Office or the bridge is
+    /// not found. Without it an installed aiko-office kept the bridge path and the skill of the
+    /// Aiko that installed it.
+    private static func officeHash(_ folder: String, _ environment: AikoEnvironment) -> String? {
+        guard environment.officeFolder != nil, let bridge = BridgePath.current() else { return nil }
+
+        return PersonaPlugin.contentHash(OfficePlugin.files(bridge, folder))
+    }
+
+    /// The hash of the rules plugin, the same for every environment; nil when the bridge is not found.
+    private static func rulesHash() -> String? {
+        BridgePath.current().map { PersonaPlugin.contentHash(RulesPlugin.files($0)) }
+    }
+
+    private static func isStale(_ syncedFile: String, _ hash: String?) -> Bool {
         guard let hash else { return false }
 
-        return PersonaPluginOutput.needsUpdate(read(PersonaPluginOutput.syncedFile(Store.folders, folder)), hash)
+        return PersonaPluginOutput.needsUpdate(read(syncedFile), hash)
     }
 
     /// Noted only after Claude Code took the plugin: a failed install or update is tried again.
     private static func noteSynced(
-        _ folder: String, _ hash: String?, _ results: [(step: PluginStep, result: CliResult)]
+        _ path: String, _ plugin: String, _ hash: String?,
+        _ results: [(step: PluginStep, result: CliResult)]
     ) {
-        let persona = AikoMarketplace.pluginId(PersonaPlugin.name)
+        let id = AikoMarketplace.pluginId(plugin)
         let taken = results.contains {
-            $0.result.succeeded && $0.step.target == persona && ($0.step.kind == .install || $0.step.kind == .update)
+            $0.result.succeeded && $0.step.target == id && ($0.step.kind == .install || $0.step.kind == .update)
         }
         guard let hash, taken else { return }
 
         // Not noted when this fails: the next sync updates the plugin once more, which costs a
         // few seconds.
-        let path = PersonaPluginOutput.syncedFile(Store.folders, folder)
         try? FileManager.default.createDirectory(
             atPath: (path as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
         try? hash.write(toFile: path, atomically: true, encoding: .utf8)
@@ -331,7 +362,8 @@ enum PluginSync {
     }
 
     private static func stepsFor(
-        _ desired: Set<String>, _ state: PluginState, updatePersona: Bool, skillsChanged: Bool
+        _ desired: Set<String>, _ state: PluginState,
+        updatePersona: Bool, updateOffice: Bool, updateRules: Bool, skillsChanged: Bool
     ) -> [PluginStep] {
         var steps = PluginPlan.steps(
             desired: desired, state: state, marketplaceFolder: Store.folders.marketplaceFolder)
@@ -339,6 +371,16 @@ enum PluginSync {
         let persona = AikoMarketplace.pluginId(PersonaPlugin.name)
         if updatePersona && desired.contains(persona) && state.installed.contains(persona) {
             steps.append(PluginStep(.update, persona))
+        }
+
+        let office = AikoMarketplace.pluginId(OfficePlugin.name)
+        if updateOffice && desired.contains(office) && state.installed.contains(office) {
+            steps.append(PluginStep(.update, office))
+        }
+
+        let rules = AikoMarketplace.pluginId(RulesPlugin.name)
+        if updateRules && desired.contains(rules) && state.installed.contains(rules) {
+            steps.append(PluginStep(.update, rules))
         }
 
         // The skills plugin got other files with a new Aiko: installed copies take the new version.
@@ -368,7 +410,12 @@ enum PluginSync {
 
         let skillsChanged = SkillShelf.copyTo(Store.folders.marketplaceFolder)
         let path = Store.folders.marketplaceFile
-        let json = AikoMarketplace.json(command, skills: SkillShelf.shipped)
+        // The Office plugin comes from the bridge as the persona does (D-510). Without it the plan
+        // of plugins asked to install aiko-office from a marketplace that did not list it.
+        let json = AikoMarketplace.json(
+            command, skills: SkillShelf.shipped,
+            officeCommand: AikoMarketplace.officeCommand(.macOS, bridge, Store.folders),
+            rulesCommand: AikoMarketplace.rulesCommand(.macOS, bridge, Store.folders))
         let before = read(path)
 
         guard before != json else {

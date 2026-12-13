@@ -22,6 +22,7 @@ sealed partial class TerminalHost
         }
         else
         {
+            CloseOffice();
             _settingsPanel = NewSettings(page);
             _panel.ShowSettings(_settingsPanel);
         }
@@ -37,9 +38,22 @@ sealed partial class TerminalHost
         _settingsPanel?.OpenChecklist(item);
     }
 
-    /// The note of a finished first run: the settings open on the first environment with it.
+    /// The note of a finished first run (D-602): the window opens on the Office, its Plan, with the
+    /// note in one line over it. Without an Office the settings open on the first environment with
+    /// it, as before.
     public void ShowChecklistNote(string note)
     {
+        if (_settings.Environments.Any(environment => environment.OfficeFolder is not null))
+        {
+            OpenOffice(new OfficePlace(OfficePage.Plan));
+            if (_officeScene is { } scene)
+            {
+                scene.Go(new OfficePlace(OfficePage.Plan));
+                scene.Notice = note;
+                return;
+            }
+        }
+
         OpenSettings();
         _settingsPanel?.ShowNoteOnFirstEnvironment(note);
     }
@@ -64,6 +78,8 @@ sealed partial class TerminalHost
     {
         var settings = new SettingsPanel(page);
         settings.QuitRequested += () => QuitAsked?.Invoke();
+        settings.CloseRequested += CloseSettings;
+        settings.OfficeAccepted += () => OpenOffice(new OfficePlace(OfficePage.Plan));
         settings.AskBeforeStopping = AskToStop;
         settings.AskBeforeRemovingEnvironment = AskToRemoveEnvironment;
         settings.SettingsChanged += () =>

@@ -58,19 +58,32 @@ if [ "$(shasum -a 256 ".build/voice/$vad" | cut -d' ' -f1)" != "$vad_sha" ]; the
 fi
 cp ".build/voice/$vad" "$app/Contents/Resources/"
 
+# The icon of Dock, Finder and the disk image (D-617), drawn by tools/app-icon.ps1. Without it macOS
+# shows a blank sheet, and no check said so until 2026-12-12: a missing file stops the build.
+cp Assets/aiko.icns "$app/Contents/Resources/"
+
 # The marks of shell integration for a command line (D-412): Aiko's own startup files for zsh, and
 # the rc file of bash that Windows gives Git Bash.
 mkdir -p "$app/Contents/Resources/Shell"
 cp -R Shell/zsh "$app/Contents/Resources/Shell/"
 cp ../src/Aiko.App/Assets/Shell/aiko.bash "$app/Contents/Resources/Shell/"
 
-# The sound of a session that waits for the person (D-375), the same file Windows plays.
-cp ../src/Aiko.App/Assets/Sounds/waiting.wav "$app/Contents/Resources/"
+# The sounds of the colours of the signs (D-375, D-584), the same files Windows plays.
+cp ../src/Aiko.App/Assets/Sounds/*.wav "$app/Contents/Resources/"
 
 # The bundle ships the bridge under the name BridgeCommand.isAiko reads a status line by, and the
 # shim under the name Claude Code is started with. SwiftPM cannot build them under those names.
 cp "$products/aiko-bridge" "$app/Contents/MacOS/Aiko.Bridge"
 cp "$products/aiko-shim" "$app/Contents/MacOS/claude"
+
+# The office skill of the aiko-office plugin, the resource of AikoKit. Plain files in Resources: the
+# bridge inside the app finds them there (OfficePlugin.skillFolder), and the signature seals them as
+# any other resource. The files are the same for both kinds of Mac.
+cp -R ".build/arm64-apple-macosx/release/AikoMac_AikoKit.bundle/OfficeSkill" "$app/Contents/Resources/"
+
+# The working agreement of the persona plugin, the other resource of AikoKit, for the same reasons
+# (WorkingAgreement.resourceURL).
+cp ".build/arm64-apple-macosx/release/AikoMac_AikoKit.bundle/WorkingAgreement.md" "$app/Contents/Resources/"
 
 # The fonts of the design system, the same files the Windows build carries. Without them Aiko
 # still reads: the system font takes over.
@@ -105,6 +118,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
 <key>CFBundleName</key><string>Aiko</string>
 <key>CFBundleDisplayName</key><string>Aiko</string>
 <key>CFBundleExecutable</key><string>Aiko</string>
+<key>CFBundleIconFile</key><string>aiko</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>$version</string>
 <key>CFBundleVersion</key><string>$version</string>

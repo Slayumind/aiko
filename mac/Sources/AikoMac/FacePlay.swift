@@ -20,6 +20,9 @@ final class FacePlay {
 
     private(set) var picture: FacePicture?
 
+    /// On the way to a face or back. The step that ends the way is called with this off.
+    private(set) var isMoving = false
+
     /// Called on every step. Whoever is on screen redraws.
     var changed: (() -> Void)?
 
@@ -38,6 +41,7 @@ final class FacePlay {
     func set(_ frame: IconFrame, _ picture: FacePicture?) {
         tween.stop()
         queue = []
+        isMoving = false
         self.picture = picture
         self.frame = frame
         fit = frame.showsFace ? 1 : 0
@@ -51,11 +55,13 @@ final class FacePlay {
     private func play(_ phases: [FacePhase]) {
         tween.stop()
         queue = phases
+        isMoving = true
         step()
     }
 
     private func step() {
         guard !queue.isEmpty else {
+            isMoving = false
             // Nothing keeps a face that is not on screen: the next one comes with its own picture.
             if !frame.showsFace {
                 picture = nil

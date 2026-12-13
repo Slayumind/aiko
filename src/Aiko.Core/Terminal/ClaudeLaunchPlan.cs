@@ -9,7 +9,10 @@ public sealed record VariableChange(string Name, string? Value);
 /// PicturesFolder is where the editor keeps the pictures of this session; empty for none.
 /// ConversationId is the conversation to come back to when /clear replaced the first one; empty
 /// for the id of the session. OnDisk: the file of the conversation is there. Claude Code writes it only after the first message, so a
-/// session that started and stopped before one has nothing to resume.
+/// session that started and stopped before one has nothing to resume. FirstPrompt is the first
+/// message of a new conversation, such as "plan the day" from the Office; empty for none.
+/// Planning: a new conversation starts in the plan mode of Claude Code, as a session of a card or a
+/// release opened from the Office does: the agent reads first and changes after the owner's ok.
 public sealed record LaunchRequest(
     string ConfigDirectory,
     string UserProfile,
@@ -19,7 +22,9 @@ public sealed record LaunchRequest(
     string HooksFile = "",
     bool OnDisk = true,
     string ConversationId = "",
-    string PicturesFolder = "");
+    string PicturesFolder = "",
+    string FirstPrompt = "",
+    bool Planning = false);
 
 /// How the terminal starts a program in a real terminal (D-349, D-360): the arguments of Claude
 /// Code and what changes in the environment of the process. Claude Code chooses its own mode and
@@ -49,6 +54,20 @@ public sealed record ClaudeLaunchPlan(IReadOnlyList<string> Arguments, IReadOnly
         if (request.PicturesFolder.Length > 0)
         {
             arguments.AddRange(["--allowedTools", TerminalHooks.PicturesRule(request.PicturesFolder)]);
+        }
+
+        // Only a new conversation starts in the plan mode: one that comes back keeps the mode it had.
+        if (request.Planning && arguments[0] == "--session-id")
+        {
+            arguments.AddRange(["--permission-mode", "plan"]);
+        }
+
+        // The first message goes last, as the prompt of Claude Code, after "--": --allowedTools takes
+        // any number of rules, and without the end of the options the prompt would be read as one
+        // more rule. A conversation that comes back has had its first message already.
+        if (request.FirstPrompt.Length > 0 && arguments[0] == "--session-id")
+        {
+            arguments.AddRange(["--", request.FirstPrompt]);
         }
 
         var variables = Environment(request.ConfigDirectory, request.UserProfile, inheritedVariables);

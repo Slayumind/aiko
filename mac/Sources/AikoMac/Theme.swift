@@ -10,6 +10,7 @@ enum Theme {
     /// The numbers of the tokens, once: SwiftUI and AppKit both take their colours from here.
     /// AppKit gets plain sRGB numbers, never a colour turned over from SwiftUI.
     private enum Swatch {
+        // BEGIN tools/tokens.py: do not edit by hand (colours)
         static let background = Rgba(0x0A, 0x0A, 0x0A)
         static let raised = Rgba(0x26, 0x26, 0x26)
         static let muted = Rgba(0xA1, 0xA1, 0xA1)
@@ -17,20 +18,53 @@ enum Theme {
         static let positive = Rgba(0x00, 0xBC, 0x7D)
         static let caution = Rgba(0xFE, 0x9A, 0x00)
         static let destructive = Rgba(0xFF, 0x64, 0x67)
-        static let limitSoft = Rgba(0xC9, 0xB6, 0xFF)
-        static let limitStrong = Rgba(0x9D, 0x7B, 0xFF)
-        static let cardFill = Rgba(0x17, 0x17, 0x17)
         static let quietText = Rgba(0x7A, 0x7A, 0x7A)
         static let barTrack = Rgba(0x4D, 0x4D, 0x4D)
-        static let voiceInk = Rgba(0xCF, 0xE9, 0xDF)
+        /// The faint line between the rows of a table, such as the register of decks, and between the columns of an Office screen.
+        static let rowLine = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x12 / 255.0)
+        /// Delete and close of the series: the red pair under the mouse, the row that asks "close?", and the fill that grows from the left while Space is held. The ship of a release is held too, in green: a decision, not a danger.
+        static let destructiveLight = Rgba(0xFF, 0x8A, 0x8C)
+        static let dangerAsk = Rgba(0xFF, 0x64, 0x67, alpha: 0x1F / 255.0)
+        static let dangerHold = Rgba(0xFF, 0x64, 0x67, alpha: 0x47 / 255.0)
+        static let readyHold = Rgba(0x00, 0xBC, 0x7D, alpha: 0x47 / 255.0)
+        /// A band of danger under a list that is near its end, and its line (Mac first).
         static let dangerZone = Rgba(0xFF, 0x64, 0x67, alpha: 0x0F / 255.0)
         static let dangerZoneLine = Rgba(0xFF, 0x64, 0x67, alpha: 0x38 / 255.0)
         static let cautionZone = Rgba(0xFE, 0x9A, 0x00, alpha: 0x0D / 255.0)
         static let cautionZoneLine = Rgba(0xFE, 0x9A, 0x00, alpha: 0x38 / 255.0)
+        /// What lies under a panel that floats over the window: still there, only quieter.
         static let scrim = Rgba(0x0A, 0x0A, 0x0A, alpha: 0x99 / 255.0)
+        /// Hairlines are white at low opacity, not a grey of their own: they have to sit on both the card and the raised surface without becoming a line of their own colour.
         static let hairline = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x38 / 255.0)
-        static let hoverLayer = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x12 / 255.0)
+        /// A place a little lighter than the page: a pinned folder, the spot where a dragged card goes. Never under the mouse: the hover only brightens words and icons.
+        static let softFill = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x12 / 255.0)
+        /// A block that stands a little apart from the page.
         static let blockFill = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x08 / 255.0)
+        /// Limits speak as Claude Code does: white below 75 %, yellow from 75 %, orange (Caution) from 90 %, red (Destructive) at 100 %. The percent on the chip of an environment and the title of the session take the full colour.
+        static let limitNear = Rgba(0xF2, 0xCA, 0x1B)
+        /// The quiet colours of the steps: the names of the folders in the list; under the mouse each climbs to its full colour (Hover.Step).
+        static let limitNearMuted = Rgba(0xB8, 0xA7, 0x68)
+        static let limitCloseMuted = Rgba(0xC9, 0x8F, 0x45)
+        static let limitEndMuted = Rgba(0xC9, 0x8A, 0x8B)
+        /// The frame of the terminal steps with the limit: yellow from 75 %, orange from 90 %, red at 100 %.
+        static let limitLineNear = Rgba(0xF2, 0xCA, 0x1B, alpha: 0x8C / 255.0)
+        static let limitLineClose = Rgba(0xFE, 0x9A, 0x00, alpha: 0xBF / 255.0)
+        static let limitLineEnd = Rgba(0xFF, 0x64, 0x67, alpha: 0xBF / 255.0)
+        /// The deck colours of the Office, tuned to the colours of the statuses. The green of the statuses is one of them; their orange and red never are. The last two deck colours, muted and foreground, are the tokens Muted and Ink.
+        static let deckCoral = Rgba(0xFD, 0x84, 0x53)
+        static let deckOlive = Rgba(0xB2, 0xB2, 0x09)
+        static let deckLime = Rgba(0x8A, 0xC6, 0x52)
+        static let deckGreen = Rgba(0x00, 0xBC, 0x7D)
+        static let deckTeal = Rgba(0x04, 0xC5, 0xB5)
+        static let deckCyan = Rgba(0x00, 0xC0, 0xDA)
+        static let deckSky = Rgba(0x04, 0xB0, 0xFB)
+        static let deckIndigo = Rgba(0x75, 0x98, 0xFF)
+        static let deckViolet = Rgba(0xAD, 0x8D, 0xFD)
+        static let deckOrchid = Rgba(0xD6, 0x7E, 0xDB)
+        static let deckRose = Rgba(0xE9, 0x6F, 0xA3)
+        /// The voice of the personality: its sample in the settings and its lines in the terminal, in the green of the statuses.
+        static let voiceInk = Rgba(0x00, 0xBC, 0x7D)
+        // END tools/tokens.py (colours)
     }
 
     static let background = colour(Swatch.background)
@@ -41,11 +75,16 @@ enum Theme {
     static let caution = colour(Swatch.caution)
     static let destructive = colour(Swatch.destructive)
 
-    /// Limits have their own violet scale, so green, orange and red speak only about sessions
-    /// (D-440). The violets are outside the site palette by the owner's decision.
-    static let limitSoft = colour(Swatch.limitSoft)
-    static let limitStrong = colour(Swatch.limitStrong)
-    static let cardFill = colour(Swatch.cardFill)
+    /// The steps of a limit (D-613): yellow from 75 %, orange (caution) from 90 %, red
+    /// (destructive) at 100 %; the quiet ones for the names of the folders, the lines for the frame
+    /// of the terminal.
+    static let limitNear = colour(Swatch.limitNear)
+    static let limitNearMuted = colour(Swatch.limitNearMuted)
+    static let limitCloseMuted = colour(Swatch.limitCloseMuted)
+    static let limitEndMuted = colour(Swatch.limitEndMuted)
+    static let limitLineNear = colour(Swatch.limitLineNear)
+    static let limitLineClose = colour(Swatch.limitLineClose)
+    static let limitLineEnd = colour(Swatch.limitLineEnd)
     static let quietText = colour(Swatch.quietText)
     static let barTrack = colour(Swatch.barTrack)
 
@@ -55,6 +94,13 @@ enum Theme {
     static let cautionZone = colour(Swatch.cautionZone)
     static let cautionZoneLine = colour(Swatch.cautionZoneLine)
 
+    /// The red of a pair under the mouse, the ground of a row that asks to close, and the fills of a
+    /// hold: red for what is lost, green for a release that ships (D-589, D-591).
+    static let destructiveLight = colour(Swatch.destructiveLight)
+    static let dangerAsk = colour(Swatch.dangerAsk)
+    static let dangerHold = colour(Swatch.dangerHold)
+    static let readyHold = colour(Swatch.readyHold)
+
     /// What lies under a panel that floats over the window: still there, only quieter.
     static let scrim = colour(Swatch.scrim)
 
@@ -62,8 +108,9 @@ enum Theme {
     /// card and the raised surface without becoming a line of their own colour.
     static let hairline = colour(Swatch.hairline)
 
-    /// Hover lightens whatever is under it by this much, as a layer that fades in.
-    static let hoverLayer = colour(Swatch.hoverLayer)
+    /// A place a little lighter than the page: a pinned folder, a chip, the column a dragged card
+    /// goes to. Never under the mouse: the hover only brightens words and icons (D-540).
+    static let softFill = colour(Swatch.softFill)
 
 
     /// A block that stands a little apart from the page.
@@ -72,12 +119,30 @@ enum Theme {
     /// The voice of the personality: its sample in the settings and its lines in the terminal.
     static let voiceInk = colour(Swatch.voiceInk)
 
+    /// The faint line between the rows of a table, such as the register of decks.
+    static let rowLine = colour(Swatch.rowLine)
+
+    /// The deck colours of the Office (D-476, D-619), tuned to the colours of the statuses. The last
+    /// two, muted and foreground, are the tokens muted and ink. They only tell decks apart; green is
+    /// the green of the statuses, and their orange and red are never a deck colour.
+    static let deckCoral = colour(Swatch.deckCoral)
+    static let deckOlive = colour(Swatch.deckOlive)
+    static let deckLime = colour(Swatch.deckLime)
+    static let deckGreen = colour(Swatch.deckGreen)
+    static let deckTeal = colour(Swatch.deckTeal)
+    static let deckCyan = colour(Swatch.deckCyan)
+    static let deckSky = colour(Swatch.deckSky)
+    static let deckIndigo = colour(Swatch.deckIndigo)
+    static let deckViolet = colour(Swatch.deckViolet)
+    static let deckOrchid = colour(Swatch.deckOrchid)
+    static let deckRose = colour(Swatch.deckRose)
+
     /// The colour of a limit in the window. The ring of the menu bar icon keeps its own colours.
     static func tone(_ tone: LimitTone) -> Color {
         switch tone {
         case .normal: return ink
-        case .caution: return limitSoft
-        case .critical: return limitStrong
+        case .caution: return limitNear
+        case .critical: return Theme.caution
         case .unknown: return muted
         }
     }
@@ -106,22 +171,64 @@ enum Theme {
     static var nsMuted: NSColor { nsColour(Swatch.muted) }
     static var nsRaised: NSColor { nsColour(Swatch.raised) }
     static var nsHairline: NSColor { nsColour(Swatch.hairline) }
-    static var nsHoverLayer: NSColor { nsColour(Swatch.hoverLayer) }
     static var nsDestructive: NSColor { nsColour(Swatch.destructive) }
     static var nsCaution: NSColor { nsColour(Swatch.caution) }
 
     // ---- Sizes ----
 
+    // WPF measures the shadow blur across the whole soft edge and SwiftUI from the middle out:
+    // the view that draws it halves shadowBlur.
+    // BEGIN tools/tokens.py: do not edit by hand (sizes)
     static let textTiny: CGFloat = 11
     static let textSmall: CGFloat = 12
     static let textBody: CGFloat = 13
     static let textTitle: CGFloat = 16
-
-    /// Only floating things get a shadow, and only this one. WPF measures the blur across the whole
-    /// soft edge and SwiftUI from the middle out, so the radius is half of the 24 in Tokens.xaml.
+    /// The visible line of every icon at every size: the window is drawn with lines of 1 px.
+    static let iconLine: CGFloat = 1
+    /// The thickness of every rule between two parts of a screen: one pixel at every zoom.
+    static let ruleLine: CGFloat = 1
+    /// The left and right edge of a page: the bar of an Office screen, its columns, its tables and the bar and body of a document window all start their text this far from the edge.
+    static let pageGutter: CGFloat = 20
+    /// A bar of a page: the checklist of a card, the criteria and the cards of a release, the columns of the Plan.
+    static let barThick: CGFloat = 8
+    /// A bar inside a row or a small part: the criteria of a release in the months, the waves, the steps of the first run, a limit.
+    static let barThin: CGFloat = 4
+    /// The line height of the words of a list or a document, as a share of the size of the type: wrapped titles breathe as in the mockups.
+    static let lineShare: Double = 1.45
+    /// The height of a row of a list that floats over the window: a menu, a drop-down, the choice of a repeat.
+    static let listRow: CGFloat = 30
+    /// The room left and right of the words in a row of a floating list; the ground of the row goes from edge to edge.
+    static let listInset: CGFloat = 10
+    /// How pale a thing that cannot be used now is: a closed key, an action that cannot be pressed, a block that is turned off.
+    static let offOpacity: Double = 0.45
+    /// The inset of a side panel of the Office and of a document: its sides, and its top and bottom.
+    static let panelSide: CGFloat = 16
+    static let panelTop: CGFloat = 18
+    /// The square of an icon action: in a bar of a screen or a document, in a row of a list, and the width of a button of the title bar, which reaches from the top to the line.
+    static let actionBar: CGFloat = 38
+    static let actionRow: CGFloat = 22
+    static let actionTitle: CGFloat = 40
+    /// Only floating things get a shadow, and only this one: blur, offset down, opacity of black.
     static let shadowBlur: CGFloat = 24
     static let shadowOffset: CGFloat = 8
-    static let shadowOpacity = 0.45
+    static let shadowOpacity: Double = 0.45
+    /// The room between the letters of the window title, as a share of its size. No other text is spaced out.
+    static let titleTracking: Double = 0.2
+    /// The gap between two divisions of a flat bar.
+    static let barGap: CGFloat = 2
+    /// The keys line: its height, the room between two pairs, and between a key and its verb.
+    static let keysBar: CGFloat = 28
+    static let keysPairGap: CGFloat = 16
+    static let keysKeyGap: CGFloat = 6
+    /// The room between two words of a choice in brackets.
+    static let wordGap: CGFloat = 8
+    /// What stays visible of the things that are not chosen while something else is.
+    static let shadeShare: Double = 0.2
+    /// Three times and no other, in milliseconds: a press, a change of the screen, a hover.
+    static let motionPress: CGFloat = 90
+    static let motionScreen: CGFloat = 180
+    static let motionHover: CGFloat = 240
+    // END tools/tokens.py (sizes)
 
     // ---- Fonts ----
 

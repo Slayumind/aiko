@@ -13,6 +13,10 @@ namespace Aiko.App;
 /// This one is a button that opens a small list below itself. It works from the keyboard: Enter,
 /// Space, Down or F4 open it, the arrows move, Enter picks, Escape closes. A click anywhere else
 /// closes it too.
+///
+/// The open list hangs on its field: they share one line, and no room is left between them. What
+/// the list covers goes under the veil, for words that stick out from under its edge at full
+/// strength read as if they lay on top (D-622).
 sealed class DropDown : UserControl
 {
     private readonly PixelBorder _button = new();
@@ -23,7 +27,12 @@ sealed class DropDown : UserControl
     /// PageUp and PageDown move this many rows (Cherry Studio, research of 2026-10-26).
     private const int PageRows = 7;
 
-    private readonly FloatingPanel _listFrame = new();
+    /// The room under the list for its shadow.
+    private const double ShadowRoom = 12;
+
+    private readonly FloatingPanel _listFrame = new() { BorderBrush = Tokens.Brush("Muted") };
+    private readonly FrameworkElement _light = Hover.Light();
+    private VeilUnder? _veil;
     private IReadOnlyList<string> _items = [];
     private IReadOnlyList<string> _short = [];
     private IReadOnlyDictionary<int, string> _headers = new Dictionary<int, string>();
@@ -89,20 +98,18 @@ sealed class DropDown : UserControl
 
     public bool IsOpen => _popup.IsOpen;
 
+    /// The list with its line, for the check of how it hangs on the field.
+    internal FrameworkElement List => _listFrame;
+
+    /// Whether what lies under the list is veiled now.
+    internal bool Veils => _veil is not null;
+
     private void Build()
     {
-        var chevron = new Path
-        {
-            Data = Geometry.Parse("M0,0 L4,4 L8,0"),
-            Stroke = Brush("Muted"),
-            StrokeThickness = 1.4,
-            Width = 8,
-            Height = 5,
-            Margin = new Thickness(8, 1, 0, 0),
-            VerticalAlignment = VerticalAlignment.Center,
-            RenderTransformOrigin = new Point(0.5, 0.5),
-            RenderTransform = _chevronTurn,
-        };
+        var chevron = Marks.Chevron();
+        chevron.Margin = new Thickness(8, 1, 0, 0);
+        chevron.RenderTransformOrigin = new Point(0.5, 0.5);
+        chevron.RenderTransform = _chevronTurn;
 
         _chosen.FontFamily = Tokens.Mono;
         _chosen.FontSize = Tokens.Get<double>("TextSmall");
@@ -115,9 +122,7 @@ sealed class DropDown : UserControl
         row.Children.Add(chevron);
         row.Children.Add(_chosen);
 
-        var hover = new Border { Background = Brush("HoverLayer"), Opacity = 0 };
         var face = new Grid();
-        face.Children.Add(hover);
         face.Children.Add(new Border { Padding = new Thickness(10, 0, 10, 0), Child = row });
 
         _button.Height = 30;
@@ -127,8 +132,11 @@ sealed class DropDown : UserControl
         _button.BorderThickness = new Thickness(1);
         _button.Cursor = Cursors.Hand;
         _button.Child = face;
-        _button.MouseEnter += (_, _) => hover.BeginAnimation(OpacityProperty, Motion.To(1, Motion.Hover, Motion.Standard));
-        _button.MouseLeave += (_, _) => hover.BeginAnimation(OpacityProperty, Motion.To(0, Motion.Hover, Motion.Standard));
+        // Under the mouse the chevron and the line of the field grow brighter (D-540), and they stay
+        // so while the list is open: the two have one line.
+        Hover.Brighten(_button, _light);
+        _button.MouseEnter += (_, _) => Hover.Fade(_light, on: true);
+        _button.MouseLeave += (_, _) => Hover.Fade(_light, on: IsOpen);
         // The list opens on the press, not the release, as native menus and Radix do: a press,
         // a slide to an item and a release picks it.
         _button.MouseLeftButtonDown += (_, e) =>
@@ -142,10 +150,8 @@ sealed class DropDown : UserControl
         // click outside would close at once (check of 2026-10-26). Open keeps the list until that
         // release; the list itself is another window, so a release on it is caught here.
         _listFrame.PreviewMouseLeftButtonUp += (_, _) => _popup.StaysOpen = false;
-        Motion.SetPress(_button, true);
 
-        _listFrame.Padding = new Thickness(4);
-        _listFrame.Margin = new Thickness(0, 4, 0, 12);
+        _listFrame.Margin = new Thickness(0, 0, 0, ShadowRoom);
         _listFrame.Child = _list;
 
         // A press on the list bubbles to the page through the drop-down. A scroll viewer there,
@@ -160,10 +166,7 @@ sealed class DropDown : UserControl
         // land beside the button; a left edge of 0 lands on it whatever the units of the screen.
         _popup.Placement = PlacementMode.Custom;
         _popup.CustomPopupPlacementCallback = (popup, target, _) =>
-        [
-            new CustomPopupPlacement(new Point(0, target.Height), PopupPrimaryAxis.Horizontal),
-            new CustomPopupPlacement(new Point(0, -popup.Height), PopupPrimaryAxis.Horizontal),
-        ];
+            Places(popup, target, target.Height / _button.ActualHeight);
 
         // The list grows after it opened, when its rows are laid out. A nudge makes the popup
         // place itself again for the final size.
@@ -178,7 +181,13 @@ sealed class DropDown : UserControl
         _popup.AllowsTransparency = true;
         _popup.StaysOpen = false;
         _popup.Child = _listFrame;
-        _popup.Closed += (_, _) => _chevronTurn.BeginAnimation(RotateTransform.AngleProperty, Motion.To(0, Motion.Expand, Motion.Standard));
+        _popup.Closed += (_, _) =>
+        {
+            _chevronTurn.BeginAnimation(RotateTransform.AngleProperty, Motion.To(0, Motion.Screen, Motion.Standard));
+            Hover.Fade(_light, on: _button.IsMouseOver);
+            _veil?.Lift();
+            _veil = null;
+        };
 
         var root = new Grid();
         root.Children.Add(_button);
@@ -186,6 +195,18 @@ sealed class DropDown : UserControl
         Content = root;
 
         Refresh();
+    }
+
+    /// Under the field, or over it when there is no room below; one line of the screen is shared.
+    /// The sizes come in pixels of the screen, unit of them to one of ours.
+    private static CustomPopupPlacement[] Places(Size list, Size field, double unit)
+    {
+        var line = Math.Max(1, Math.Round(unit));
+        return
+        [
+            new CustomPopupPlacement(new Point(0, field.Height - line), PopupPrimaryAxis.Horizontal),
+            new CustomPopupPlacement(new Point(0, line + (ShadowRoom * unit) - list.Height), PopupPrimaryAxis.Horizontal),
+        ];
     }
 
     private void Toggle()
@@ -225,8 +246,11 @@ sealed class DropDown : UserControl
         }
 
         PopupZoom.Fit(_popup);
-        Motion.OpenPopup(_popup, _listFrame, above: false);
-        _chevronTurn.BeginAnimation(RotateTransform.AngleProperty, Motion.To(180, Motion.Expand, Motion.Standard));
+        Hover.Fade(_light, on: true);
+        Motion.FadeIn(_listFrame);
+        _popup.IsOpen = true;
+        _veil = VeilUnder.Lay(_button, above: _listFrame.PointToScreen(default).Y < _button.PointToScreen(default).Y);
+        _chevronTurn.BeginAnimation(RotateTransform.AngleProperty, Motion.To(180, Motion.Screen, Motion.Standard));
     }
 
     private void Close() => _popup.IsOpen = false;
@@ -313,7 +337,7 @@ sealed class DropDown : UserControl
         FontFamily = Tokens.Mono,
         FontSize = Tokens.Get<double>("TextTiny"),
         Foreground = Tokens.Brush("Muted"),
-        Margin = new Thickness(8, first ? 4 : 10, 8, 4),
+        Margin = new Thickness(FloatingList.Inset, first ? 4 : 10, FloatingList.Inset, 4),
     };
 
     private Border Item(int index)
@@ -327,31 +351,17 @@ sealed class DropDown : UserControl
             VerticalAlignment = VerticalAlignment.Center,
         };
 
-        var tick = new Path
-        {
-            Data = Geometry.Parse("M0,3 L3,6 L9,0"),
-            Stroke = Brush("Ink"),
-            StrokeThickness = 1.4,
-            Width = 9,
-            Height = 6,
-            Margin = new Thickness(12, 0, 0, 0),
-            VerticalAlignment = VerticalAlignment.Center,
-            Visibility = index == _selected ? Visibility.Visible : Visibility.Hidden,
-        };
+        var tick = Glyph.Draw("check", GlyphSize.Small, "Ink");
+        tick.Margin = new Thickness(12, 0, 0, 0);
+        tick.Visibility = index == _selected ? Visibility.Visible : Visibility.Hidden;
 
         var row = new DockPanel();
         DockPanel.SetDock(tick, Dock.Right);
         row.Children.Add(tick);
         row.Children.Add(text);
 
-        var item = new Border
-        {
-            Height = 28,
-            Padding = new Thickness(8, 0, 8, 0),
-            Background = index == _highlighted ? Brush("Raised") : Brushes.Transparent,
-            Cursor = Cursors.Hand,
-            Child = row,
-        };
+        var item = FloatingList.Row(row);
+        item.Background = index == _highlighted ? Brush("Raised") : Brushes.Transparent;
 
         // Only a pointer that moves lights a row: a still one under a list that changed keeps the
         // row of the keyboard.

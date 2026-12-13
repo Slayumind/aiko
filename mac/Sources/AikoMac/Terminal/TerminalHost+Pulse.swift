@@ -62,13 +62,26 @@ extension TerminalHost {
         activities[id] = nil
         exitedAt[id] = nil
         events.forget(id)
+        guardAsks.forget(id)
     }
 
     func live(_ id: String) -> LiveTerminal? {
+        if let made = liveForCheck[id] {
+            return made
+        }
         if exitedAt[id] != nil {
             return LiveTerminal(activity: .exited, line: "")
         }
         guard terminals[id] != nil else { return nil }
+
+        // A question of the guard holds the session until it is answered or expires: typing into
+        // the terminal does not answer it, and the hook of the command that waits comes after it.
+        if let ask = guardAsks.of(id) {
+            let event = TerminalEvent(kind: .asksPermission, detail: TerminalEvent.short(ask.command), at: ask.askedAt)
+            var waiting = LiveTerminal(activity: .waiting, line: Self.eventLine(event))
+            waiting.since = ask.askedAt / 1000
+            return waiting
+        }
 
         let last = lastEvents[id]
         let activity = TerminalPulse.of(titles[id], last, seenAt: seenAt[id] ?? 0, answeredAt: answeredAt[id] ?? 0)
@@ -106,18 +119,18 @@ extension TerminalHost {
         seenAt[open.id] = Self.nowMs
     }
 
-    /// What changed in the sessions since the last drawing: the counts, and the sound of a session
-    /// that starts to wait (D-409). Everything that changes a session draws the window, so this is
+    /// What changed in the sessions since the last drawing: the counts, and the sound of the sign a
+    /// session came to (D-409, D-584). Everything that changes a session draws the window, so this is
     /// the one place to look.
     func notice() {
-        let counts = SessionCounts.of(terminals.keys.compactMap { id in counted(id).map { (id: id, activity: $0) } })
+        let counts = SessionCounts.of(Set(terminals.keys).union(liveForCheck.keys).compactMap { id in counted(id).map { (id: id, activity: $0) } })
         if counts != sessionCounts {
             sessionCounts = counts
             showDockBadge(counts.badge)
             onSessionsChanged?(counts)
         }
 
-        var sounds = false
+        var signs: [StateSign?] = []
         let sound = Store.settings().notifySound
         let inFocus = window?.isKeyWindow == true && window?.isVisible == true
         let open = model.session(sessions)?.id
@@ -125,10 +138,10 @@ extension TerminalHost {
             guard let now = live(id)?.activity else { continue }
             let before = activities[id]
             activities[id] = now
-            sounds = Notices.sounds(before, now, sound: sound, inFocus: inFocus, open: id == open) || sounds
+            signs.append(Notices.soundOf(before, now, sound: sound, inFocus: inFocus, open: id == open))
         }
-        if sounds {
-            onWaitingStarted?()
+        if let loudest = Notices.loudest(signs) {
+            onSound?(loudest)
         }
     }
 
@@ -143,13 +156,9 @@ extension TerminalHost {
 
     /// The number on the icon in the Dock while the window is open, as on the button of the taskbar
     /// (D-425). macOS shows it only for an app allowed to badge its icon, so the first sign asks
-    /// (D-426); the colour is the one of the system. A finished turn is a dot.
+    /// (D-426); the colour is the one of the system, the number is of all who wait (D-584).
     private func showDockBadge(_ badge: SessionBadge) {
-        let label: String? = switch badge.kind {
-        case .none: nil
-        case .done: "•"
-        default: badge.text
-        }
+        let label = badge.kind == .none ? nil : badge.text
         if label != nil && !changingNothing && !askedToBadge {
             askedToBadge = true
             UNUserNotificationCenter.current().requestAuthorization(options: [.badge]) { _, _ in }

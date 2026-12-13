@@ -22,4 +22,9 @@ enum TerminalLog {
     static func loginShellNotStarted() {
         Log.write("terminal: the login shell did not start")
     }
+
+    /// The answer to a question of the guard could not be written; the question stays.
+    static func guardAnswerNotWritten() {
+        Log.write("terminal: the answer to the guard could not be written")
+    }
 }

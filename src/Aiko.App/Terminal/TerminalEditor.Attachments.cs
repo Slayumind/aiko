@@ -130,7 +130,7 @@ sealed partial class TerminalEditor
         for (var at = 0; at < _draft.Pictures.Count; at++)
         {
             var index = at;
-            var cross = Marks.Line("M0,0 L6,6 M6,0 L0,6");
+            var cross = Glyph.Draw("cross", GlyphSize.Small, "Muted");
             cross.Margin = new Thickness(8, 0, 0, 0);
             cross.Cursor = Cursors.Hand;
             cross.MouseLeftButtonUp += (_, e) =>
@@ -159,15 +159,5 @@ sealed partial class TerminalEditor
         _pictures.Visibility = _draft.Pictures.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private static void CopyText(string text)
-    {
-        try
-        {
-            Clipboard.SetText(text);
-        }
-        catch (System.Runtime.InteropServices.COMException)
-        {
-            // Another program holds the clipboard; the person copies again.
-        }
-    }
+    private static void CopyText(string text) => Copying.Text(text);
 }

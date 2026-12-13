@@ -38,6 +38,42 @@ public static class UninstallPlan
     /// because a person who was not asked must not lose it. An empty memory is never kept.
     public static bool KeepsMemory(bool? answer, bool worthKeeping) => (answer ?? true) && worthKeeping;
 
+    /// Whether this removal keeps the Office folders (D-601). As with the memory, a person who was
+    /// not asked keeps them.
+    public static bool KeepsOffice(bool? answer) => answer ?? true;
+
+    /// The Office folders a removal may take when the person unticked «Сохранить Офис»: only the
+    /// ones Aiko made, ~/Aiko/office-<name>, on or parked. A folder the person pointed somewhere
+    /// else is theirs and is never deleted, nor is ~/Aiko itself.
+    public static IReadOnlyList<string> OfficeFoldersToDelete(EnvironmentSettings settings, PlatformConventions platform, string userProfile)
+    {
+        var home = platform.Join(userProfile, Office.OfficeFolders.HomeFolderName);
+        return [.. settings.Environments
+            .SelectMany(e => new[] { e.OfficeFolder, e.OfficeParked })
+            .OfType<string>()
+            .Where(folder => IsMadeOffice(platform, home, folder))
+            .Distinct(StringComparer.OrdinalIgnoreCase)];
+    }
+
+    /// A folder named office-<something> right inside ~/Aiko, and nothing else: not ~/Aiko, not a
+    /// folder inside an Office, not one with a name like "office-" alone or "..".
+    private static bool IsMadeOffice(PlatformConventions platform, string home, string folder)
+    {
+        var trimmed = folder.TrimEnd('\\', '/');
+        var cut = trimmed.LastIndexOfAny(['\\', '/']);
+        if (cut < 0)
+        {
+            return false;
+        }
+
+        var name = trimmed[(cut + 1)..];
+        return RealClaude.SameFolder(trimmed[..cut], home)
+            && name.StartsWith("office-", StringComparison.OrdinalIgnoreCase)
+            && name.Length > "office-".Length
+            && !name.Contains("..", StringComparison.Ordinal)
+            && platform.Join(home, name) is { } joined && RealClaude.SameFolder(joined, trimmed);
+    }
+
     /// Whether a file stays in this folder. Such a folder is emptied around the file, not deleted.
     public static bool KeepsSomethingIn(AikoFolders folders, string folder, bool keepMemory) =>
         FilesToKeep(folders, keepMemory).Any(file => RealClaude.SameFolder(ParentOf(folders, file), folder));

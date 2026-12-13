@@ -1,7 +1,7 @@
 namespace Aiko.Core;
 
-/// The letter of an environment beside its ring on the open island (D-421): two rings with only
-/// numbers did not say which account is which.
+/// The letter of an environment beside its ring on the open island (D-421), where two rings with
+/// only numbers did not say which account is which.
 public static class EnvironmentInitial
 {
     /// The first letter or digit of the name, in capitals; a name without one gets none.

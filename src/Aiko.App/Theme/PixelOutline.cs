@@ -22,7 +22,11 @@ internal sealed class PixelOutline : PixelElement
 
         FillOnPixels(drawingContext, Line, new Rect(left, top, width, grid.OnePixelY));
         FillOnPixels(drawingContext, Line, new Rect(left, bottom, width, grid.OnePixelY));
-        FillOnPixels(drawingContext, Line, new Rect(left, top, grid.OnePixelX, height));
-        FillOnPixels(drawingContext, Line, new Rect(right, top, grid.OnePixelX, height));
+
+        // The sides stand between the top and the bottom line, so a see-through line is not drawn
+        // twice at the corners.
+        var side = Math.Max(0, height - (2 * grid.OnePixelY));
+        FillOnPixels(drawingContext, Line, new Rect(left, top + grid.OnePixelY, grid.OnePixelX, side));
+        FillOnPixels(drawingContext, Line, new Rect(right, top + grid.OnePixelY, grid.OnePixelX, side));
     }
 }

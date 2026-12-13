@@ -47,10 +47,13 @@ public enum TerminalActivity: String, Sendable, Equatable {
 }
 
 /// A terminal that runs for a session, or ran and ended. Line is the last thing it did, in the
-/// words of the second line of the row; empty when nothing is known.
+/// words of the tip of the row; empty when nothing is known.
 public struct LiveTerminal: Sendable, Equatable {
     public let activity: TerminalActivity
     public let line: String
+
+    /// When the terminal came to its activity, in seconds since 1970; zero when nothing is known.
+    public var since: Int64 = 0
 
     public init(activity: TerminalActivity, line: String) {
         self.activity = activity
@@ -66,6 +69,10 @@ public struct SessionRow: Sendable, Equatable {
     public let lastUsed: Int64
     public var kind: SessionKind = .claude
 
+    /// Since when the row is in its state, in seconds since 1970: for a sleeping session when it
+    /// was used last. Zero when nothing is known.
+    public var since: Int64 = 0
+
     public init(id: String, name: String, state: RowState, line: String, lastUsed: Int64) {
         self.id = id
         self.name = name
@@ -74,6 +81,26 @@ public struct SessionRow: Sendable, Equatable {
         self.lastUsed = lastUsed
     }
 }
+
+/// How long a row is in its state, in the one unit the right of the row shows (D-557).
+public enum WaitUnit: String, Sendable, Equatable {
+    case underMinute
+    case minutes
+    case hours
+    case days
+}
+
+/// The time at the right of a row: "4 h", "12 m".
+public struct WaitTime: Sendable, Equatable {
+    public let unit: WaitUnit
+    public let count: Int
+
+    public init(_ unit: WaitUnit, _ count: Int) {
+        self.unit = unit
+        self.count = count
+    }
+}
+
 public struct RowGroup: Sendable, Equatable {
     public let folder: String
     public let name: String
@@ -90,9 +117,64 @@ public struct RowGroup: Sendable, Equatable {
 ///
 /// The twin of SessionRows.cs.
 public enum SessionRows {
-    /// live gives the terminal of a session, or nil when none was started.
-    public static func of(_ sessions: TerminalSessions, _ environment: String, live: (String) -> LiveTerminal?) -> [RowGroup] {
-        sessions.groups(environment).map { group in
+    /// Whether the program of a session with this state still runs: closing the session then
+    /// stops it, and the tick that closes it says so (D-531).
+    public static func runs(_ state: RowState) -> Bool {
+        state != .asleep && state != .stopped
+    }
+
+    /// Whether the name and the second line of a row are quiet: a sleeping session steps back, as
+    /// the names of the folders do (D-538).
+    public static func quiet(_ state: RowState) -> Bool {
+        state == .asleep
+    }
+
+    /// The sign left of the name (D-552), from the one table of StateSigns.
+    public static func sign(_ row: SessionRow) -> StateSign? {
+        StateSigns.of(row.state)
+    }
+
+    /// The time at the right of a row (D-557): how long it waits for the person, for the signs
+    /// `~ ? /`, or how long it sleeps, for `-`. A working row and a row with no sign show
+    /// nothing. Nil when there is nothing to show. Rows: spec/cases/terminal-window, "times".
+    public static func time(_ row: SessionRow, now nowSeconds: Int64) -> WaitTime? {
+        guard let sign = sign(row), StateSigns.needsYou(sign) || sign == .asleep, row.since > 0 else {
+            return nil
+        }
+
+        let seconds = max(0, nowSeconds - row.since)
+        switch seconds {
+        case ..<60: return WaitTime(.underMinute, 0)
+        case ..<3600: return WaitTime(.minutes, Int(seconds / 60))
+        case ..<86400: return WaitTime(.hours, Int(seconds / 3600))
+        default: return WaitTime(.days, Int(seconds / 86400))
+        }
+    }
+
+    /// The time in the words of the strings: "4 h", "<1 m".
+    public static func timeText(_ time: WaitTime) -> String {
+        switch time.unit {
+        case .underMinute: Strings.spanUnderMinute
+        case .minutes: Strings.format(Strings.spanMinutes, time.count)
+        case .hours: Strings.format(Strings.spanHours, time.count)
+        case .days: Strings.format(Strings.spanDays, time.count)
+        }
+    }
+
+    /// The question in a row that is asked to close (D-557): a working session is stopped by the
+    /// close, and the question says so. A session that waits or sleeps loses nothing.
+    public static func closeQuestion(_ state: RowState) -> String {
+        state == .working ? Strings.terminalStopAndCloseAsk : Strings.terminalCloseAsk
+    }
+
+    /// live gives the terminal of a session, or nil when none was started. pinned is the Office
+    /// folder of the environment: its group comes first, also with no rows (D-496). bound are the
+    /// project folders of the environment: they stay in the list with no rows too (D-557).
+    public static func of(
+        _ sessions: TerminalSessions, _ environment: String, live: (String) -> LiveTerminal?, pinned: String? = nil,
+        bound: [String] = []
+    ) -> [RowGroup] {
+        sessions.groups(environment, pinned: pinned, bound: bound).map { group in
             RowGroup(folder: group.folder, name: group.name, rows: group.sessions.map { row($0, live($0.id)) })
         }
     }
@@ -145,6 +227,7 @@ public enum SessionRows {
             id: session.id, name: session.name, state: state,
             line: state == .asleep ? "" : terminal?.line ?? "", lastUsed: session.lastUsed)
         row.kind = session.kind
+        row.since = state == .asleep ? session.lastUsed : terminal?.since ?? 0
         return row
     }
 }

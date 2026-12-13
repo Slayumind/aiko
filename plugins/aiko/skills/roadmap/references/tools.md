@@ -72,3 +72,16 @@ met so far, and the traps that cost time. Add a section when a team uses a new t
 - Read whole threads, with replies, from the last message you saw.
 - Status of an ask to another team ("asked on the 9th", "done") comes from the chat, not from an
   older document.
+
+## The Aiko Office (the owner's own decks)
+
+- The Office is the owner's own tracker: decks, cards, releases by month. Read it with the
+  `office_*` tools before you name what the owner's team does in a release; it is the source for
+  "the owner's own tracker" in a sync.
+- One call sees every environment: `office_decks` and `office_roadmap` answer from all of them,
+  each under its name. A card or deck code leads to its environment by itself; a release number
+  needs `environment`, because each environment counts its releases on its own.
+- The goal, criteria and cards of a release, the roadmap columns, archive and delete change only
+  when the owner asked for it in so many words: pass `ownerAsked: true` then. Only the owner ships.
+- The shared roadmap is not the Office. Copy into the shared page what colleagues need to see, and
+  link back to the release by name, not by its number.

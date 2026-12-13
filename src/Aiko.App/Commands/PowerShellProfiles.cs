@@ -123,8 +123,6 @@ static class PowerShellProfiles
 
     private static void WriteText(string path, string text)
     {
-        var temporary = path + ".aiko.tmp";
-        File.WriteAllBytes(temporary, Bytes.GetBytes(text));
-        File.Move(temporary, path, overwrite: true);
+        AtomicFile.Replace(path, Bytes.GetBytes(text));
     }
 }

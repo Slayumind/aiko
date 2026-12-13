@@ -4,8 +4,8 @@ using System.Windows.Interop;
 
 namespace Aiko.App;
 
-/// The keys of the terminal window itself (D-353): only Ctrl+Shift+… and Ctrl+Tab, everything else
-/// goes to the program in the terminal. A real terminal is a window of Win32 inside the WPF one, and
+/// The keys of the terminal window itself (D-353): only Ctrl+…, Ctrl+Tab and F2 (D-557), everything
+/// else goes to the program in the terminal. A real terminal is a window of Win32 inside the WPF one, and
 /// the key events of WPF never see what goes to it. So the keys are taken from the messages of the
 /// thread, before any window gets them.
 sealed class WindowKeys : IDisposable
@@ -51,10 +51,17 @@ sealed class WindowKeys : IDisposable
     /// Tab in a terminal, with Shift or without: true when it went to the program.
     public Func<bool, bool>? TerminalTab { get; set; }
 
+    /// F2 with no Ctrl, Alt or Shift, and whether a terminal has the keys: true when the window
+    /// took it (D-557). Every other key without Ctrl goes to the program.
+    public Func<Key, bool, bool>? PlainKey { get; set; }
+
+    /// Any key with no Alt or Shift, and whether Ctrl is held, before the program or a field sees
+    /// it: true when a question of the window holds the keys and took it, as Y and Ctrl+Y of the
+    /// guard (D-594, D-598). A real terminal in focus would get the key past WPF otherwise.
+    public Func<Key, bool, bool>? QuestionKey { get; set; }
+
     /// An arrow went to the window of a terminal past WPF: the virtual key. For the check door.
     internal event Action<int>? ArrowSent;
-
-    private const int VirtualTab = 0x09;
 
     private const int DropFiles = 0x0233;
 
@@ -83,6 +90,20 @@ sealed class WindowKeys : IDisposable
         }
 
         // The state of the keys from the system: WPF has not seen the keys a child window got.
+        if (!Held(VirtualAlt) && !Held(VirtualShift)
+            && QuestionKey?.Invoke(KeyInterop.KeyFromVirtualKey((int)message.wParam), Held(VirtualControl)) == true)
+        {
+            handled = true;
+            return;
+        }
+
+        // The key of Rename from the map (D-576): moving it there moves it here too.
+        if (KeyInterop.KeyFromVirtualKey((int)message.wParam) == InputKeys.KeyOfAction(Aiko.Core.Series.InputAction.Rename) && !Held(VirtualControl) && !Held(VirtualAlt) && !Held(VirtualShift))
+        {
+            handled = PlainKey?.Invoke(InputKeys.KeyOfAction(Aiko.Core.Series.InputAction.Rename), message.hwnd != _window) ?? false;
+            return;
+        }
+
         if (!Held(VirtualControl) || Held(VirtualAlt))
         {
             return;
@@ -115,7 +136,7 @@ sealed class WindowKeys : IDisposable
             var message = Marshal.PtrToStructure<MSG>(lParam);
             var inTerminal = message.message == KeyDown && !Held(VirtualControl) && !Held(VirtualAlt)
                 && message.hwnd != _window && IsChild(_window, message.hwnd);
-            if (inTerminal && (int)message.wParam == VirtualTab && (TerminalTab?.Invoke(Held(VirtualShift)) ?? false))
+            if (inTerminal && KeyInterop.KeyFromVirtualKey((int)message.wParam) == InputKeys.KeyOfAction(Aiko.Core.Series.InputAction.Complete) && (TerminalTab?.Invoke(Held(VirtualShift)) ?? false))
             {
                 message.message = NoMessage;
                 Marshal.StructureToPtr(message, lParam, false);

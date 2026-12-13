@@ -1,0 +1,172 @@
+using System.Globalization;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Media;
+using System.Windows.Shapes;
+using Aiko.Core;
+using Aiko.Core.Office;
+using static Aiko.App.Widgets;
+
+namespace Aiko.App;
+
+/// How every Office screen shows the data the same way: the colour and the icon of a deck, the
+/// chip (D-476, D-494), the blocker mark (D-486), the words of statuses and types, a number of
+/// cards in words and dates in the language of the window. A screen takes these from here, so
+/// the deck list, the deck, the card, focus, roadmap and archive cannot drift apart.
+static class OfficeLook
+{
+    /// The brush of one of the thirteen deck colours (D-476, D-619). An unknown name is muted: of
+    /// the colours of the statuses a deck takes only the green.
+    public static Brush DeckBrush(string? color) => Tokens.Brush(color?.ToLowerInvariant() switch
+    {
+        "coral" => "DeckCoral",
+        "olive" => "DeckOlive",
+        "lime" => "DeckLime",
+        "green" => "DeckGreen",
+        "teal" => "DeckTeal",
+        "cyan" => "DeckCyan",
+        "sky" => "DeckSky",
+        "indigo" => "DeckIndigo",
+        "violet" => "DeckViolet",
+        "orchid" => "DeckOrchid",
+        "rose" => "DeckRose",
+        "foreground" => "Ink",
+        _ => "Muted",
+    });
+
+    /// The icon of a deck in its colour. A key that is not in the set falls back to the plain one;
+    /// a card without a deck has the plain one in quiet text.
+    public static GlyphMark DeckIcon(OfficeDeck? deck, GlyphSize size) => deck is null
+        ? Glyph.Draw("modules", size, "QuietText")
+        : Glyph.Draw(Glyph.Has(deck.Icon) ? deck.Icon : "modules", size, DeckBrush(deck.Color));
+
+    /// The one chip of the window (D-494), from the style Chip of Controls.xaml that the settings
+    /// use too: Raised ground, Ink text 11, 18 high, 6 inside, no line.
+    public static PixelBorder Chip(UIElement content) => new() { Style = OfficeParts.StyleOf("Chip"), Child = content };
+
+    public static PixelBorder Chip(string text) => Chip(new TextBlock { Text = text, Style = OfficeParts.StyleOf("ChipText") });
+
+    /// A piece of a line in its own tone, such as the number of a place.
+    public static Run Span(string text, string tone) => new(text) { Foreground = Tokens.Brush(tone) };
+
+    /// The tick of a done card before its title: the check of the set, small, in Positive.
+    public static Inline Tick()
+    {
+        var check = Glyph.Draw("check", GlyphSize.Small, "Positive");
+        check.Margin = new Thickness(0, 0, 6, 0);
+        return new InlineUIContainer(check) { BaselineAlignment = BaselineAlignment.Center };
+    }
+
+    /// The blocker mark (D-486): the road barrier and a word, in the colour of waiting.
+    public static FrameworkElement BlockerMark(string word)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal };
+        row.Children.Add(Barrier());
+        row.Children.Add(Mono(word, "Caution"));
+        return row;
+    }
+
+    /// The road barrier of a blocker in the colour of waiting, 4 before what follows it.
+    public static GlyphMark Barrier()
+    {
+        var barrier = Glyph.Draw("road-barrier", GlyphSize.Small, "Caution");
+        barrier.Margin = new Thickness(0, 0, 4, 0);
+        return barrier;
+    }
+
+    /// The name of a place of the row as the head of a column: «Сегодня» … «Готово» (D-588).
+    public static string WhenName(Horizon when) => when switch
+    {
+        Horizon.Today => Strings.OfficeToday,
+        Horizon.Tomorrow => Strings.OfficeTomorrow,
+        Horizon.Week => Strings.OfficeWeek,
+        Horizon.Later => Strings.OfficeLater,
+        _ => Strings.OfficeDone,
+    };
+
+    /// The place of the row as a word of a line or a choice: lower case.
+    public static string WhenWord(Horizon when) => when switch
+    {
+        Horizon.Today => Strings.OfficeWhenToday,
+        Horizon.Tomorrow => Strings.OfficeWhenTomorrow,
+        Horizon.Week => Strings.OfficeWhenWeek,
+        Horizon.Later => Strings.OfficeWhenLater,
+        _ => Strings.OfficeWhenDone,
+    };
+
+    public static string TypeWord(CardType type) => type switch
+    {
+        CardType.Debt => Strings.OfficeTypeDebt,
+        CardType.Idea => Strings.OfficeTypeIdea,
+        CardType.Blocker => Strings.OfficeTypeBlocker,
+        _ => Strings.OfficeTypeTask,
+    };
+
+    public static string RepeatWord(CardRepeat repeat) => repeat switch
+    {
+        CardRepeat.Daily => Strings.OfficeRepeatDaily,
+        CardRepeat.Weekly => Strings.OfficeRepeatWeekly,
+        _ => Strings.OfficeRepeatNone,
+    };
+
+    /// Why a change was refused, in words, or null when the window has nothing to say about it.
+    /// goal says the words of an area: a goal is reached, not shipped. Busy is not said here: the
+    /// scene says what is wrong with the files over every screen (OfficeStore.Trouble), and a
+    /// screen that said it too would say it twice.
+    public static string? Refusal(OfficeResult result, bool goal = false) => result.Refusal switch
+    {
+        OfficeRefusal.OpenChecklist => string.Format(Culture, Strings.OfficeDoneRefused, result.Count),
+        OfficeRefusal.OpenCriteria => string.Format(Culture, goal ? Strings.OfficeReachRefused : Strings.OfficeShipRefused, result.Count),
+        OfficeRefusal.Shipped => goal ? Strings.OfficeReachedNoChange : Strings.OfficeShippedNoChange,
+        OfficeRefusal.HeldCriterion => Strings.OfficeCriterionHeld,
+        OfficeRefusal.NotFound => Strings.OfficeGone,
+        _ => null,
+    };
+
+    /// The same words for a change that moves cards between the Office and its archive.
+    public static string? Refusal(OfficeBookResult result) => Refusal(new OfficeResult(result.Book.Office, result.Refusal));
+
+    /// When a thing happened: "today, 19:22", "yesterday, 19:22" or "23 November, 19:22".
+    /// Today or yesterday is told by the core, by the one rule of the list of sessions.
+    public static string When(DateTimeOffset at, DateTimeOffset now)
+    {
+        var local = at.ToLocalTime();
+        var time = DateWords.Time(local.DateTime);
+        return Aiko.Core.Terminal.SessionRows.DayOf(at.ToUnixTimeSeconds(), now.ToUnixTimeSeconds(), (int)now.ToLocalTime().Offset.TotalMinutes) switch
+        {
+            Aiko.Core.Terminal.UsedDay.Today => string.Format(Culture, Strings.OfficeTodayAt, time),
+            Aiko.Core.Terminal.UsedDay.Yesterday => string.Format(Culture, Strings.OfficeYesterday, time),
+            _ => DateWords.DayMonth(local.DateTime) + ", " + time,
+        };
+    }
+
+    /// "48 карточек", "1 card".
+    public static string Cards(int count) => Counted(count, Strings.OfficeCardsOne, Strings.OfficeCardsFew, Strings.OfficeCardsMany);
+
+    /// A number with the form of its word: one of the three formats, as the language counts.
+    public static string Counted(int count, string one, string few, string many) => string.Format(Form(count) switch
+    {
+        CountForm.One => one,
+        CountForm.Few => few,
+        _ => many,
+    }, count);
+
+    /// «2 комментария», "2 comments".
+    public static string Comments(int count) => string.Format(Form(count) switch
+    {
+        CountForm.One => Strings.SearchCommentsOne,
+        CountForm.Few => Strings.SearchCommentsFew,
+        _ => Strings.SearchCommentsMany,
+    }, count);
+
+    /// Month names and dates follow the language of the window, not of Windows: "ноябрь 2026".
+    public static CultureInfo Culture => LanguageChoice.Words;
+
+    /// The form of a count in the language of the window, by the one rule of the core.
+    private static CountForm Form(int count) => CountForms.InLanguage(count);
+
+    /// The name of a month of the roadmap ("2026-10") in the language of the window, as the
+    /// release window shows it: "декабрь".
+    public static string MonthName(string month) => DateWords.Month(month) ?? month;
+}

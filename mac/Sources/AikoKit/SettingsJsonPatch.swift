@@ -179,19 +179,54 @@ public struct SettingsJsonPatch: Sendable {
     /// Only our own rule is touched. A "permissions" or an "allow" of a shape we do not know is
     /// left as it is, and then nothing is added.
     public func setMemoryPermission(_ settingsJson: String, allowed: Bool) -> String? {
-        guard var root = parseObject(settingsJson),
-              allowed ? addMemoryPermission(&root) : removeMemoryPermission(&root) else {
+        setPermission(settingsJson, PersonaPlugin.memoryPermission, allowed: allowed)
+    }
+
+    /// The rule for the Office tools, the same way: added where the environment has an Office.
+    public func setOfficePermission(_ settingsJson: String, allowed: Bool) -> String? {
+        setPermission(settingsJson, OfficePlugin.permission, allowed: allowed)
+    }
+
+    /// Sets the line of ours in claudeMdExcludes (D-543): entry is the line the environment needs,
+    /// or nil for none. A line of ours for another home folder is replaced, the lines of the
+    /// person stay, and a list of a shape we do not know is left as it is.
+    public func setClaudeMdExclude(_ settingsJson: String, entry: String?) -> String? {
+        guard var root = parseObject(settingsJson) else {
             return nil
+        }
+
+        let node = present(root[ClaudeMdExclude.key])
+        if node != nil && node?.arrayValue == nil {
+            return nil
+        }
+
+        var list = node?.arrayValue ?? []
+        let stale = list.contains { ClaudeMdExclude.isOurs($0.stringValue) && $0.stringValue != entry }
+        let missing = entry != nil && !list.contains { $0.stringValue == entry }
+        if !stale && !missing {
+            return nil
+        }
+
+        list.removeAll { ClaudeMdExclude.isOurs($0.stringValue) && $0.stringValue != entry }
+        if missing, let entry {
+            list.append(.string(entry))
+        }
+
+        if list.isEmpty {
+            _ = root.remove(ClaudeMdExclude.key)
+        } else {
+            root[ClaudeMdExclude.key] = .array(list)
         }
 
         return write(root)
     }
 
     public func hasMemoryPermission(_ settingsJson: String) -> Bool {
-        guard let root = parseObject(settingsJson) else {
-            return false
-        }
-        return hasOurPermission(root)
+        parseObject(settingsJson).map { hasPermission($0, PersonaPlugin.memoryPermission) } ?? false
+    }
+
+    public func hasOfficePermission(_ settingsJson: String) -> Bool {
+        parseObject(settingsJson).map { hasPermission($0, OfficePlugin.permission) } ?? false
     }
 
     /// "claude plugin uninstall" writes an empty enabledPlugins back after Aiko took its own keys
@@ -227,7 +262,10 @@ public struct SettingsJsonPatch: Sendable {
            marketplaces.contains(AikoMarketplace.name) {
             return true
         }
-        return hasOurPermission(root)
+        if root[ClaudeMdExclude.key]?.arrayValue?.contains(where: { ClaudeMdExclude.isOurs($0.stringValue) }) == true {
+            return true
+        }
+        return hasPermission(root, PersonaPlugin.memoryPermission) || hasPermission(root, OfficePlugin.permission)
     }
 
     /// Whether the status line in this file is ours, whatever path or shell it names.
@@ -269,7 +307,16 @@ public struct SettingsJsonPatch: Sendable {
         return root.remove(key)
     }
 
-    private func addMemoryPermission(_ root: inout JsonObject) -> Bool {
+    private func setPermission(_ settingsJson: String, _ rule: String, allowed: Bool) -> String? {
+        guard var root = parseObject(settingsJson),
+              allowed ? addPermission(&root, rule) : removePermission(&root, rule) else {
+            return nil
+        }
+
+        return write(root)
+    }
+
+    private func addPermission(_ root: inout JsonObject, _ rule: String) -> Bool {
         // A key that says null is read as a key that is not there, the way the Windows core reads it.
         let permissionsNode = present(root[SettingsJsonPatch.permissionsKey])
         if permissionsNode != nil && permissionsNode?.objectValue == nil {
@@ -283,24 +330,24 @@ public struct SettingsJsonPatch: Sendable {
         }
 
         var allow = allowNode?.arrayValue ?? []
-        if allow.contains(SettingsJsonPatch.ourRule) {
+        if allow.contains(.string(rule)) {
             return false
         }
 
-        allow.append(SettingsJsonPatch.ourRule)
+        allow.append(.string(rule))
         permissions[SettingsJsonPatch.allowKey] = .array(allow)
         root[SettingsJsonPatch.permissionsKey] = .object(permissions)
         return true
     }
 
-    private func removeMemoryPermission(_ root: inout JsonObject) -> Bool {
-        guard hasOurPermission(root),
+    private func removePermission(_ root: inout JsonObject, _ rule: String) -> Bool {
+        guard hasPermission(root, rule),
               var permissions = root[SettingsJsonPatch.permissionsKey]?.objectValue,
               var allow = permissions[SettingsJsonPatch.allowKey]?.arrayValue else {
             return false
         }
 
-        allow.removeAll { $0 == SettingsJsonPatch.ourRule }
+        allow.removeAll { $0 == .string(rule) }
 
         // Keys Aiko may have made itself. Left empty they would be litter in the person's file.
         if allow.isEmpty {
@@ -314,12 +361,10 @@ public struct SettingsJsonPatch: Sendable {
         return true
     }
 
-    private func hasOurPermission(_ root: JsonObject) -> Bool {
+    private func hasPermission(_ root: JsonObject, _ rule: String) -> Bool {
         root[SettingsJsonPatch.permissionsKey]?.objectValue?[SettingsJsonPatch.allowKey]?.arrayValue?
-            .contains(SettingsJsonPatch.ourRule) ?? false
+            .contains(.string(rule)) ?? false
     }
-
-    private static let ourRule = JsonNode.string(PersonaPlugin.memoryPermission)
 
     private func present(_ node: JsonNode?) -> JsonNode? {
         node == .null ? nil : node

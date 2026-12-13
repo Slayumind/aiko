@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using Aiko.Core;
+using Aiko.Core.Series;
 
 namespace Aiko.App;
 
@@ -79,17 +80,17 @@ sealed class ShellFindBar : PixelBorder
 
     private void OnKey(object sender, KeyEventArgs e)
     {
-        switch (e.Key)
+        // Enter finds the next match; with Shift held, the one before.
+        if (InputKeys.IsKey(e.Key, InputAction.Open))
         {
-            case Key.Enter:
-                _view.FindNext(Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? 1 : -1);
-                _count.Text = _view.FindStatus;
-                e.Handled = true;
-                break;
-            case Key.Escape:
-                Close();
-                e.Handled = true;
-                break;
+            _view.FindNext(Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? 1 : -1);
+            _count.Text = _view.FindStatus;
+            e.Handled = true;
+        }
+        else if (InputKeys.IsKey(e.Key, InputAction.Back))
+        {
+            Close();
+            e.Handled = true;
         }
     }
 

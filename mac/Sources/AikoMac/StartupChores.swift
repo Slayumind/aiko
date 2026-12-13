@@ -23,6 +23,39 @@ enum StartupChores {
         }
     }
 
+    /// An environment with its Office on has its folder (D-496, D-601). A file from before the
+    /// question about the Office gets its answer here from what its Offices hold; then the folders
+    /// are made, and the copy of the day is taken. Nothing is made without the answer yes.
+    static func prepareOffices() {
+        let home = FileManager.default.homeDirectoryForCurrentUser.path
+        let (migrated, answered) = OfficeConsent.migrate(Store.environments(), holdsWork: holdsWork)
+        var (ensured, changed) = OfficeFolders.ensure(migrated, .macOS, home)
+        if answered || changed {
+            ensured = Store.saveEnvironments(ensured)
+        }
+        if answered {
+            Log.write("office: the answer for an older file is \(ensured.officeWanted == true ? "yes, its Office holds work" : "open, its Office was empty")")
+            PluginSync.request("office answered")
+        }
+
+        for environment in ensured.environments {
+            guard let folder = environment.officeFolder else { continue }
+            do {
+                try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+                try OfficeDisk.backup(folder, OfficeStore.today)
+            } catch {
+                Log.write("the Office folder of \(environment.name) could not be prepared: \(type(of: error))")
+            }
+        }
+    }
+
+    /// Whether an Office folder holds decks or cards. A spoiled file may hold work too: it is kept.
+    private static func holdsWork(_ folder: String) -> Bool {
+        guard FileManager.default.fileExists(atPath: folder) else { return false }
+        guard let read = try? OfficeDisk.readChecked(folder, OfficeStore.today) else { return true }
+        return read.spoiled != nil || !read.book.office.decks.isEmpty || !read.book.office.cards.isEmpty
+    }
+
     /// A session that never sent SessionEnd leaves its file behind (D-206). A day later it goes.
     static func clearStaleActivity() {
         let folder = Store.folders.activityFolder

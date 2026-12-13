@@ -1,0 +1,27 @@
+{
+  "about": "The chibi at the title of the Personality page (D-558): the next face for a roll from 0 up to 1 is one of the five faces other than the one shown, in the order Fresh, Tired, Asleep, Working, Waiting, Done with the shown one left out; a roll out of range is taken as its nearest end. wait: the seconds the face stays for a roll, from 2 up to 3.",
+  "faces": ["Fresh", "Tired", "Asleep", "Working", "Waiting", "Done"],
+  "fadeMs": 180,
+  "next": [
+    ["Fresh", 0, "Tired"],
+    ["Fresh", 0.99, "Done"],
+    ["Fresh", 0.5, "Working"],
+    ["Tired", 0, "Fresh"],
+    ["Tired", 0.2, "Asleep"],
+    ["Done", 0.99, "Waiting"],
+    ["Done", 1, "Waiting"],
+    ["Waiting", 0.79, "Working"],
+    ["Waiting", 0.8, "Done"],
+    ["Asleep", -1, "Fresh"],
+    ["Asleep", 2, "Done"],
+    ["Error", 0, "Fresh"],
+    ["Error", 0.99, "Done"]
+  ],
+  "wait": [
+    [0, 2],
+    [0.5, 2.5],
+    [1, 3],
+    [-1, 2],
+    [3, 3]
+  ]
+}

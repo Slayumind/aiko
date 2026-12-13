@@ -21,7 +21,7 @@ sealed partial class TerminalEditor
         _voiceActive = line.Word != VoiceWord.None;
         _mic.Visibility = line.Button == VoiceButton.Hidden ? Visibility.Collapsed : Visibility.Visible;
         var recording = line.Button == VoiceButton.Recording;
-        _micBack.Fill = recording ? new SolidColorBrush(Color.FromArgb(0x33, 0xFF, 0x64, 0x67)) : Brushes.Transparent;
+        _micBack.Fill = recording ? Tokens.Brush("DangerAsk") : Brushes.Transparent;
         _micIcon.Stroke = Tokens.Brush(recording ? "Destructive" : "Muted");
         _mic.ToolTip = recording ? Strings.VoiceStopTip : Strings.VoiceButtonTip;
         if (!line.Wave)
@@ -174,16 +174,12 @@ sealed partial class TerminalEditor
         }
     }
 
-    /// The microphone of the slayumind set, in a 24 box (D-315).
-    private static Shape MicIcon() => new System.Windows.Shapes.Path
+    private static PixelMark MicIcon()
     {
-        Data = Geometry.Parse("M12,1.5 A4,4 0 0 1 16,5.5 V10.5 A4,4 0 0 1 8,10.5 V5.5 A4,4 0 0 1 12,1.5 Z M4.5,11 A7.5,7.5 0 0 0 19.5,11 M12,18.5 V22.5 M8.5,22.5 H15.5"),
-        Stroke = Tokens.Brush("Muted"),
-        StrokeThickness = 1.95,
-        StrokeStartLineCap = PenLineCap.Round,
-        StrokeEndLineCap = PenLineCap.Round,
-        StrokeLineJoin = PenLineJoin.Round,
-    };
+        var mic = Marks.Microphone();
+        mic.HorizontalAlignment = HorizontalAlignment.Center;
+        return mic;
+    }
 
     private const double BarLow = 2;
     private const double BarHigh = 14;
@@ -210,13 +206,9 @@ sealed partial class TerminalEditor
     /// A round button with the mic, tinted red while it records (D-315).
     private Button MicButton()
     {
-        var hover = new Ellipse { Width = 24, Height = 24, Fill = Tokens.Brush("HoverLayer"), Opacity = 0 };
-        var icon = new Canvas { Width = 24, Height = 24 };
-        icon.Children.Add(_micIcon);
         var face = new Grid { Width = 24, Height = 24 };
         face.Children.Add(_micBack);
-        face.Children.Add(hover);
-        face.Children.Add(new Viewbox { Width = 15, Height = 15, Child = icon });
+        face.Children.Add(_micIcon);
 
         var button = new Button
         {
@@ -229,8 +221,11 @@ sealed partial class TerminalEditor
             Visibility = Visibility.Collapsed,
             Template = new ControlTemplate(typeof(Button)) { VisualTree = new FrameworkElementFactory(typeof(ContentPresenter)) },
         };
-        button.MouseEnter += (_, _) => hover.BeginAnimation(OpacityProperty, Motion.To(1, Motion.Or0(Motion.Hover), Motion.Standard));
-        button.MouseLeave += (_, _) => hover.BeginAnimation(OpacityProperty, Motion.To(0, Motion.Or0(Motion.Hover), Motion.Standard));
+        // The mic grows brighter under the mouse (D-540); its red while it records stays.
+        var light = Hover.Light();
+        Hover.Brighten(face, light);
+        button.MouseEnter += (_, _) => Hover.Fade(light, on: true);
+        button.MouseLeave += (_, _) => Hover.Fade(light, on: false);
         button.Click += (_, _) => VoicePressed?.Invoke();
         return button;
     }

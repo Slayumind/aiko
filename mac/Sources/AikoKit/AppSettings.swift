@@ -61,6 +61,10 @@ public struct AppSettings: Sendable, Equatable {
     /// The checklist opens once on "Meet Aiko" for people who update from 0.1 (D-200).
     public var meetAikoShown = false
 
+    /// The checklist opened once on «Офис» for someone whose Office came on without being asked
+    /// and held nothing (D-601). The question itself stays open in environments.json.
+    public var officeAskShown = false
+
     /// Off by default: it needs a 465 MB model or a key of the person's own (D-313).
     public var voiceInput = false
 
@@ -75,12 +79,6 @@ public struct AppSettings: Sendable, Equatable {
 
     /// What a start with the system opens: only the menu bar, or the terminal window too (D-350).
     public var openTerminalAtStartup = false
-
-    /// The header of the terminal window stays open until it is closed, across starts (D-373).
-    public var headerOpen = false
-
-    /// The list of sessions was hidden with its icon or Cmd+B (D-376).
-    public var sessionListHidden = false
 
     /// The zoom of the terminal window in percent, one of WindowZoom.steps (D-384). Read it through
     /// WindowZoom.read: a hand-edited file may hold anything.
@@ -133,11 +131,10 @@ public struct AppSettings: Sendable, Equatable {
         if let value = root["memoryShown"]?.boolValue { settings.memoryShown = value }
         if let value = root["hideIslandInFullScreen"]?.boolValue { settings.hideIslandInFullScreen = value }
         if let value = root["meetAikoShown"]?.boolValue { settings.meetAikoShown = value }
+        if let value = root["officeAskShown"]?.boolValue { settings.officeAskShown = value }
         if let value = root["voiceInput"]?.boolValue { settings.voiceInput = value }
         if let value = root["terminalShown"]?.boolValue { settings.terminalShown = value }
         if let value = root["openTerminalAtStartup"]?.boolValue { settings.openTerminalAtStartup = value }
-        if let value = root["headerOpen"]?.boolValue { settings.headerOpen = value }
-        if let value = root["sessionListHidden"]?.boolValue { settings.sessionListHidden = value }
         if let value = root["windowZoom"]?.int64Value { settings.windowZoom = Int(value) }
         if let value = root["notifySound"]?.boolValue { settings.notifySound = value }
 
@@ -169,13 +166,12 @@ public struct AppSettings: Sendable, Equatable {
                 ("along", .number(numberText(island.along))),
             ]))),
             ("meetAikoShown", .bool(meetAikoShown)),
+            ("officeAskShown", .bool(officeAskShown)),
             ("voiceInput", .bool(voiceInput)),
             ("voiceEngine", .string(voiceEngine.rawValue)),
             ("voiceLanguage", .string(voiceLanguage.rawValue)),
             ("terminalShown", .bool(terminalShown)),
             ("openTerminalAtStartup", .bool(openTerminalAtStartup)),
-            ("headerOpen", .bool(headerOpen)),
-            ("sessionListHidden", .bool(sessionListHidden)),
             ("windowZoom", .number(String(windowZoom))),
             ("notifySound", .bool(notifySound)),
         ])

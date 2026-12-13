@@ -24,14 +24,12 @@ enum TerminalCheck {
             Log.write("self test: terminal window \(host.barForCheck)")
             Log.write("self test: terminal window \(host.rowsForCheck)")
             Log.write("self test: terminal window loader: at the start \(loaderAtStart), after the first letter \(host.loaderShownForCheck)")
-            host.showHeaderForCheck(true)
-            Log.write("self test: terminal window \(host.headerForCheck)")
-            host.showHeaderForCheck(false)
             narrow(host)
             places(host)
             keys(host)
             tips()
             copyWhole()
+            thinBar()
             dragRows(host, folder) { fullScreen(host) {
                 host.closeForCheck()
                 after(0.5) {
@@ -83,7 +81,7 @@ enum TerminalCheck {
             }
         }
 
-        fullWith("full screen with the header", { host.showHeaderForCheck(true) }, { host.showHeaderForCheck(false) }) {
+        fullWith("full screen with the column folded", { host.toggleColumn() }, { host.toggleColumn() }) {
             fullWith("with the settings", { host.openSettings(at: .general) }, { host.closeSettings() }) {
                 fullWith("narrow", { host.resizeForCheck(width: 640) }, { host.resizeForCheck(width: width) }) {
                     window.miniaturize(nil)
@@ -214,42 +212,37 @@ enum TerminalCheck {
     }
 
     /// The keys of the window: each one opens what the table says, and the window is left as it was.
-    /// The search waits up to 150 ms for the conversations before it shows, so it is looked at later.
     private static func keys(_ host: TerminalHost) {
-        let folders = host.pressForCheck(17, shift: true)
+        let folders = host.pressForCheck(36, shift: false)
         let foldersOpen = host.paletteOpen
         host.closePalette()
         let settings = host.pressForCheck(43, shift: false)
         let settingsOpen = host.settingsOpenForCheck
         host.closeSettings()
         let search = host.pressForCheck(40, shift: true)
-        after(0.3) {
-            let searchOpen = host.paletteOpen
-            host.closePalette()
-            Log.write("self test: terminal window keys: Cmd+Shift+K search=\(search && searchOpen), "
-                + "Cmd+Shift+T folders=\(folders && foldersOpen), Cmd+, settings=\(settings && settingsOpen), "
-                + "all closed=\(!host.paletteOpen && !host.settingsOpenForCheck)")
-        }
+        // Without an Office folder the search has no place, and the checklist opens its question.
+        let searchOpen = host.office?.place.page == .search || (host.officeFolders.isEmpty && host.settingsOpenForCheck)
+        host.closeSettings()
+        host.closeOffice()
+        Log.write("self test: terminal window keys: Cmd+Shift+K search=\(search && searchOpen), "
+            + "Cmd+Enter folders=\(folders && foldersOpen), Cmd+, settings=\(settings && settingsOpen), "
+            + "all closed=\(!host.paletteOpen && !host.settingsOpenForCheck && host.office == nil)")
     }
 
-    /// Below 720 points the list leaves its column for the pop-in under its button, and the list
-    /// button opens and closes it without touching the setting; wide again, the column is back
-    /// (D-376).
+    /// Below 720 points the list leaves its column for the pop-in under the tab of its environment,
+    /// and a click on the chosen environment opens it (D-376, D-535); wide again, the column is back.
     private static func narrow(_ host: TerminalHost) {
-        let before = host.windowWidthForCheck
-        let hiddenBefore = Store.settings().sessionListHidden
+        let width = host.windowWidthForCheck
         host.resizeForCheck(width: 640)
-        let narrow = host.state.narrow && host.listWidthForCheck == 0
-        host.toggleList()
-        let opened = host.state.listPopOpen && host.listPopShownForCheck
-        host.choose(host.state.chosen ?? "")
-        let closedByPick = !host.state.listPopOpen && !host.listPopShownForCheck
-        let settingKept = Store.settings().sessionListHidden == hiddenBefore
-        host.resizeForCheck(width: max(before, 1000))
-        let wide = !host.state.narrow && (host.listWidthForCheck > 0) != hiddenBefore
-        host.resizeForCheck(width: before)
-        Log.write("self test: terminal window narrow: list leaves its column=\(narrow), the button opens it=\(opened), "
-            + "a pick closes it=\(closedByPick), the setting kept=\(settingKept), wide again=\(wide)")
+        let folded = host.narrow && host.listWidthForCheck == 0
+        host.toggleColumn()
+        let opened = host.columnFolded == false
+        host.toggleColumn()
+        let again = host.columnFolded
+        host.resizeForCheck(width: width)
+        let wide = !host.narrow && host.listWidthForCheck > 0
+        Log.write("self test: terminal window narrow: the column folds=\(folded), Cmd+B opens it=\(opened), "
+            + "and folds it again=\(again), a wide window has it back=\(wide)")
     }
 
     /// Three command lines in one folder, the first held half way down, for a picture of the drag.
@@ -264,14 +257,17 @@ enum TerminalCheck {
         }
     }
 
-    /// AIKO_TRY_VIEW puts the window in one state for a snapshot: header, settings, search,
-    /// folders, the editor (editor-shell, editor-compose, editor-mention, editor-voice) or stopped. Nothing is written: the
-    /// header opens without the setting.
+    /// AIKO_TRY_VIEW puts the window in one state for a snapshot: closing, renaming, folded, quit, settings, search,
+    /// folders, narrow, narrow-list, the editor (editor-shell, editor-compose, editor-mention,
+    /// editor-voice) or stopped. Nothing is written.
     private static func hold(_ host: TerminalHost, _ view: String?) {
         switch view {
-        case "header": host.showHeaderForCheck(true)
+        case "closing": host.askClose(); host.state.closeHold.showForCheck(0.4)
+        case "renaming": host.startRename(host.model.sessionId)
+        case "folded": host.toggleColumn()
+        case "quit": host.askToStop(.quit) { _ in }
         case "settings": host.openSettings(at: .general)
-        case "search": host.openSessionPalette()
+        case "search": host.openConversationSearch()
         case "folders": host.pickFolderQuickly()
         case "narrow": host.resizeForCheck(width: 640)
         case "drag": holdDrag(host)
@@ -279,7 +275,7 @@ enum TerminalCheck {
         case "full-screen": host.window?.toggleFullScreen(nil)
         case "narrow-list":
             host.resizeForCheck(width: 640)
-            host.toggleList()
+            host.toggleColumn()
         case "editor-shell", "editor-compose", "editor-mention": holdEditor(host, view ?? "")
         case "editor-voice": holdVoice(host)
         case "stopped": holdStopped(host)
@@ -376,6 +372,20 @@ enum TerminalCheck {
         let copied = terminal.copiedText()?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         Log.write("self test: terminal window copy: \(rows.count) rows from Claude Code, "
             + "copied whole=\(copied == "● " + words.joined(separator: " "))")
+    }
+
+    /// The scroll bar draws nothing in an empty terminal and a thin thumb once lines went off the screen.
+    private static func thinBar() {
+        let terminal = AikoTerminalView(frame: NSRect(x: 0, y: 0, width: 400, height: 200))
+        terminal.layoutSubtreeIfNeeded()
+        let empty = terminal.thin?.thumb
+        terminal.feed(text: (1...200).map { "line \($0)\r\n" }.joined())
+        terminal.layoutSubtreeIfNeeded()
+        after(0.3) {
+            let long = terminal.thin?.thumb
+            Log.write("self test: terminal window scroll bar: none when empty=\(empty == nil), "
+                + "thumb of a long one \(long.map { "\(Int($0.width)) wide, \(Int($0.height)) of 200 high" } ?? "missing")")
+        }
     }
 
     /// A short tip stands on one line, a long one wraps in 320 points, as on Windows.

@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using Aiko.Core;
+using Aiko.Core.Series;
 using Aiko.Core.Terminal;
 
 namespace Aiko.App;
@@ -18,8 +19,8 @@ sealed partial class TerminalHost
 {
     private EnvironmentSettings _settings;
     private readonly Func<string, LimitSnapshot?> _limitsOf;
-    private readonly Func<CardModel> _cardOf;
     private readonly TerminalPanel _panel = new();
+    private readonly PaneMemory _panes;
     private readonly TerminalWindow _window;
     private readonly Dictionary<string, TerminalSurface> _terminals = [];
 
@@ -27,12 +28,23 @@ sealed partial class TerminalHost
     /// Enter starts it again with --resume.
     private readonly Dictionary<string, long> _exited = [];
 
+    /// The first message of a session that has not started yet, by its id: "plan the day" from the
+    /// Office. It goes to Claude Code once, at the first start.
+    private readonly Dictionary<string, string> _firstPrompts = [];
+
+    /// The new sessions that start in the plan mode of Claude Code: a card or a release opened from
+    /// the Office (D-564).
+    private readonly HashSet<string> _planning = [];
+
     /// Sessions whose terminal did not start, with why and the code Windows gave (D-421).
     private readonly Dictionary<string, (StartProblem Problem, int Code)> _problems = [];
 
     // What each running session of Claude Code does (D-352): its title, its last hook event, and
     // when the person last looked at it and typed into it, in milliseconds.
     private readonly TerminalEvents _events;
+
+    /// The questions of the guard before a command that cannot be undone (D-594).
+    private readonly GuardAsks _guard;
     private readonly Dictionary<string, ClaudeTitle> _titles = [];
     private readonly Dictionary<string, TerminalEvent> _lastEvents = [];
     private readonly Dictionary<string, long> _seenAt = [];
@@ -50,7 +62,6 @@ sealed partial class TerminalHost
 
     private TerminalSessions _sessions;
     private TerminalWindowModel _model;
-    private string? _closing;
     private bool _quitting;
 
     /// A step that stops every session waits for the person's answer: why, and what runs after a yes.
@@ -59,18 +70,31 @@ sealed partial class TerminalHost
     /// The page of the settings that was open when the question came. A no opens it again.
     private string? _settingsBeforeAsking;
 
-    /// limitsOf gives the latest limits of an environment by its name; cardOf the words of the
-    /// card of limits, which the open header shows for the active environment (D-376). iconRows:
-    /// what the tray icon draws, for the taskbar button (D-409). A check keeps nothing:
+    /// limitsOf gives the latest limits of an environment by its name. iconRows: what the tray icon
+    /// draws, for the taskbar button (D-409). A check keeps nothing:
     /// terminal.json is not written.
-    public TerminalHost(EnvironmentSettings settings, TerminalSessions sessions, Func<string, LimitSnapshot?> limitsOf, Func<CardModel> cardOf, Func<(CardRow? Ring, CardRow? Dot)> iconRows, bool keepsNothing = false)
+    public TerminalHost(EnvironmentSettings settings, TerminalSessions sessions, Func<string, LimitSnapshot?> limitsOf, Func<(CardRow? Ring, CardRow? Dot)> iconRows, bool keepsNothing = false)
     {
         _keepsNothing = keepsNothing;
         _settings = settings;
         _sessions = sessions;
         _limitsOf = limitsOf;
-        _cardOf = cardOf;
         _model = TerminalWindowModel.Opened(sessions, [.. settings.Environments.Select(environment => environment.Name)]);
+
+        // The widths of the side panels go to terminal.json as the line is let go (D-560).
+        _panes = new PaneMemory(pane => _sessions.PaneWidth(pane), (pane, width) =>
+        {
+            _sessions = _sessions.WithPane(pane, width);
+            Save();
+        });
+        _panel.Panes = _panes;
+        _panel.ListFoldAsked += () =>
+        {
+            if (!_model.ListFolded)
+            {
+                Change(_model.ToggledList());
+            }
+        };
 
         _window = new TerminalWindow(_panel, WindowPlace.Fit(sessions.Window, WorkAreas.All()));
         Button = new TaskbarButton(_window, iconRows);
@@ -78,6 +102,15 @@ sealed partial class TerminalHost
         _window.MayClose = MayCloseWindow;
         _events = new TerminalEvents(_window.Dispatcher);
         _events.Changed += EventCame;
+        _guard = new GuardAsks(_window.Dispatcher);
+        _guard.Changed += () => Draw();
+        _panel.GuardAnswered += reply =>
+        {
+            if (_model.Session(_sessions) is { } open)
+            {
+                _guard.Answer(open.Id, reply != GuardReply.Refuse, forSession: reply == GuardReply.Session);
+            }
+        };
         _window.SourceInitialized += (_, _) =>
         {
             _keys = new WindowKeys(new System.Windows.Interop.WindowInteropHelper(_window).Handle, KeyPressed);
@@ -91,6 +124,10 @@ sealed partial class TerminalHost
                 }
             };
             _keys.Dropped += Dropped;
+            _keys.PlainKey = PlainKeyPressed;
+
+            // The question of the guard answers to Y and N wherever the keyboard is (D-594).
+            _keys.QuestionKey = _panel.GuardKey;
             _keys.TerminalTab = shift =>
             {
                 // Tab takes the grey hint of Claude Code, Shift+Tab changes its mode.
@@ -133,19 +170,31 @@ sealed partial class TerminalHost
             }
 
             _events.Dispose();
+            _guard.Dispose();
             _keys?.Dispose();
             _voice.Close();
+            StopOfficeLine();
+
+            // The watch of the Office folder goes with the window, as when the Office closes.
+            _officeScene?.Leave();
+            _officeScene = null;
             Closed?.Invoke();
         };
 
-        // A pill is also the way back from the settings: to the sessions of that environment.
+        // The chip of an environment is also the way back from the settings: to the agents of that
+        // environment. A branch and a lens of the column open their place (D-595).
+        _panel.BranchPicked += ToBranch;
         _panel.TabPicked += name =>
         {
             CloseSettings();
+            CloseOffice();
             Change(_model.ToEnvironment(name, _sessions));
         };
+        WireOffice();
+        WireOfficeLine();
         _panel.RowPicked += Pick;
-        _panel.RowClosed += AskToClose;
+        // The row has asked already: its cross turns into a tick and a way back (D-531).
+        _panel.RowClosed += CloseSession;
         _panel.RowMoved += (id, before) =>
         {
             _sessions = _sessions.Moved(id, before);
@@ -162,12 +211,12 @@ sealed partial class TerminalHost
         _panel.GroupCreateAsked += StartIn;
         _panel.FolderOpenAsked = OpenInExplorer;
         _panel.PaletteClosed += FocusOpenTerminal;
+        _panel.KeysBackAsked += FocusOpenTerminal;
+        _panel.KeyAsked += KeyPairPressed;
         WireEditor();
         _panel.ResumeAsked += Resume;
         _panel.AskAnswered += Answer;
-        _panel.HeaderToggled += () => Remember(settings => settings with { HeaderOpen = !settings.HeaderOpen });
-        _panel.ListToggled += () => Remember(settings => settings with { SessionListHidden = !settings.SessionListHidden });
-        _panel.SignInAsked += SignIn;
+        _panel.SectionPicked += page => OpenOffice(new OfficePlace(page));
         _panel.SettingsAsked += () =>
         {
             if (SettingsOpen)
@@ -179,34 +228,34 @@ sealed partial class TerminalHost
                 OpenSettings();
             }
         };
-        _panel.PaletteAsked += OpenSessionPalette;
+        _panel.SearchAsked += Search;
         _panel.RetryAsked += RetryStart;
         _panel.InstallPageAsked += () => Process.Start(new ProcessStartInfo(ClaudeInstallPage) { UseShellExecute = true });
         _panel.LogAsked += () => Process.Start(new ProcessStartInfo(Log.FilePath) { UseShellExecute = true });
+
+        // The keys of a settings page and of its question come first (D-558): a letter the page
+        // takes, Space held for its question, Esc that closes the question and not the settings.
+        _window.PreviewKeyDown += (_, e) => e.Handled |= _settingsPanel?.KeyDownInWindow(e) == true;
+
+        // The keys of the Office reach it wherever the keyboard of the window is (D-573).
+        _window.PreviewKeyDown += (_, e) => e.Handled |= _officeScene?.KeyDownInWindow(e) == true;
+        _window.PreviewKeyUp += (_, e) => e.Handled |= _settingsPanel?.KeyUpInWindow(e) == true;
+
+        // The page in place of a terminal (a session that stopped, did not start, or the question
+        // before all stop) answers its pairs; no terminal takes the keys then (D-609).
+        _window.PreviewKeyDown += (_, e) => e.Handled |= !e.Handled && !SettingsOpen && _officeScene is null && _panel.MainKey(e);
+        _window.PreviewKeyUp += (_, e) => e.Handled |= !e.Handled && _panel.MainKeyUp(e);
 
         // Esc from anywhere in the settings, a text field included: what was typed is applied on the
         // way out, the same as leaving the field.
         _window.KeyDown += (_, e) =>
         {
-            if (e.Key == System.Windows.Input.Key.Escape && !e.Handled && SettingsOpen)
+            if (InputKeys.IsKey(e.Key, InputAction.Back) && !e.Handled && SettingsOpen)
             {
                 e.Handled = true;
                 CloseSettings();
             }
         };
-    }
-
-    /// Claude Code in a window of its own for this environment, where the sign in happens, as the
-    /// card of limits did before (D-399).
-    private void SignIn(string environment)
-    {
-        // When Claude Code does not open, the page of the environment takes over: it has the same
-        // button and says what went wrong under it.
-        if (_settings.Environments.FirstOrDefault(e => e.Name == environment) is { } found
-            && !ClaudeLauncher.Open(found.ConfigDirectories[0], System.Environment.GetFolderPath(System.Environment.SpecialFolder.UserProfile)))
-        {
-            OpenSettings("env:" + found.ConfigDirectories[0]);
-        }
     }
 
     // ---- the settings in the window (D-374) ----
@@ -246,6 +295,7 @@ sealed partial class TerminalHost
 
     public void Show()
     {
+        OpenOnOfficeOnce();
         Draw(evenHidden: true);
         _window.Show();
         _window.Activate();
@@ -320,7 +370,6 @@ sealed partial class TerminalHost
         }
 
         _stopping = (reason, step);
-        _closing = null;
         if (_settingsPanel is { } settings)
         {
             _settingsBeforeAsking = settings.CurrentPage;
@@ -460,6 +509,24 @@ sealed partial class TerminalHost
     /// keyboard is always there (D-354, D-369).
     private void FocusOpenTerminal()
     {
+        // The Office or the settings stand over the terminal: the keys stay with them. A hidden
+        // terminal that took the focus would get the arrows and Tab of the screen (WindowKeys).
+        if (_officeScene is { } scene)
+        {
+            // A field of the screen, such as the search, keeps its focus.
+            if (!scene.IsKeyboardFocusWithin)
+            {
+                scene.Focus();
+            }
+
+            return;
+        }
+
+        if (SettingsOpen)
+        {
+            return;
+        }
+
         if (_panel.Editor.Wanted)
         {
             _panel.Editor.FocusText();
@@ -484,24 +551,18 @@ sealed partial class TerminalHost
         }
     }
 
-    private static void CopyText(string text)
-    {
-        try
-        {
-            Clipboard.SetText(text);
-        }
-        catch (System.Runtime.InteropServices.COMException)
-        {
-            // Another program holds the clipboard.
-        }
-    }
+    private static void CopyText(string text) => Copying.Text(text);
 
     /// A new session in a folder, in the environment of the open tab, with no question.
-    private void StartIn(string folder, SessionKind kind)
+    private void StartIn(string folder, SessionKind kind) => StartIn(folder, kind, "");
+
+    /// The same with a first message for Claude Code; empty for none. planning: the session starts
+    /// in the plan mode, as a session of the Office does.
+    private string? StartIn(string folder, SessionKind kind, string prompt, bool planning = false)
     {
         if (Environment() is not { } environment)
         {
-            return;
+            return null;
         }
 
         var id = Guid.NewGuid().ToString();
@@ -509,8 +570,19 @@ sealed partial class TerminalHost
         _sessions = _sessions
             .Add(id, environment.Name, folder, name, DateTimeOffset.UtcNow.ToUnixTimeSeconds(), kind)
             .Opened(id);
+        if (prompt.Length > 0)
+        {
+            _firstPrompts[id] = prompt;
+        }
+
+        if (planning)
+        {
+            _planning.Add(id);
+        }
+
         Save();
         Change(_model.ToSession(id, _sessions));
+        return id;
     }
 
     /// The folder of a project in Explorer (D-408). False when the folder is gone from the disk:
@@ -548,25 +620,10 @@ sealed partial class TerminalHost
         return dialog.ShowDialog(_window) == true ? dialog.FolderName : null;
     }
 
-    private void AskToClose(string id)
-    {
-        if (_terminals.TryGetValue(id, out var terminal) && terminal.IsRunning)
-        {
-            _closing = id;
-            _stopping = null;
-            Draw();
-            return;
-        }
-
-        CloseSession(id);
-    }
-
     private void Answer(bool stop)
     {
-        var id = _closing;
         var stopping = _stopping;
         var settingsPage = _settingsBeforeAsking;
-        _closing = null;
         _stopping = null;
         _settingsBeforeAsking = null;
 
@@ -587,10 +644,6 @@ sealed partial class TerminalHost
             }
 
             leaving.Step();
-        }
-        else if (stop && id is not null)
-        {
-            CloseSession(id);
         }
         else if (stopping is not null && settingsPage is not null)
         {
@@ -622,6 +675,7 @@ sealed partial class TerminalHost
         _exited.Remove(id);
         Forget(id);
         _events.Forget(id);
+        _guard.Forget(id);
         _panel.Editor.Forget(id);
         RemovePictures(id);
         _sessions = _sessions.Close(id);
@@ -753,9 +807,9 @@ sealed partial class TerminalHost
 
     private LiveTerminal? Live(string id)
     {
-        if (_exited.ContainsKey(id))
+        if (_exited.TryGetValue(id, out var exitedAt))
         {
-            return new LiveTerminal(TerminalActivity.Exited, "");
+            return new LiveTerminal(TerminalActivity.Exited, "") { Since = exitedAt / 1000 };
         }
 
         if (!_terminals.TryGetValue(id, out var terminal) || !terminal.IsRunning)
@@ -763,10 +817,24 @@ sealed partial class TerminalHost
             return null;
         }
 
+        // A question of the guard holds the session until it is answered or expires: typing into
+        // the terminal does not answer it, and the hook of the command that waits comes after it.
+        if (_guard.Of(id) is { } guarded)
+        {
+            return new LiveTerminal(TerminalActivity.Waiting, EventLine(new TerminalEvent(TerminalEventKind.AsksPermission, TerminalEvent.Short(guarded.Command), guarded.AskedAt)))
+            {
+                Since = guarded.AskedAt / 1000,
+            };
+        }
+
         var last = _lastEvents.GetValueOrDefault(id);
         var activity = TerminalPulse.Of(_titles.GetValueOrDefault(id), last, _seenAt.GetValueOrDefault(id), _answeredAt.GetValueOrDefault(id));
-        // The end of a turn says nothing the mark does not: the line shows the time again.
-        return new LiveTerminal(activity, last is null || last.Kind == TerminalEventKind.Finished ? "" : EventLine(last));
+        // The end of a turn says nothing the sign does not. The time at the right of a row counts
+        // from the event that made the session wait for the person (D-557).
+        return new LiveTerminal(activity, last is null || last.Kind == TerminalEventKind.Finished ? "" : EventLine(last))
+        {
+            Since = last?.At / 1000 ?? 0,
+        };
     }
 
     /// The second line of a row (D-352): what the session did last, in the words of the person.
@@ -794,6 +862,14 @@ sealed partial class TerminalHost
             : format.Replace(": {0}", "", StringComparison.Ordinal).Replace(" {0}", "", StringComparison.Ordinal);
     }
 
+    /// «Aiko · Aiko/ · ветка main» for the strip of the open session.
+    private string GuardWhere(Aiko.Core.Guard.GuardAsk ask)
+    {
+        var session = _model.Session(_sessions);
+        var folder = ask.Folder.Length > 0 ? ask.Folder : session?.Folder ?? "";
+        return Aiko.Core.Guard.GuardWords.Where(session?.Environment ?? "", folder, GuardAsks.BranchOf(folder));
+    }
+
     private void Draw(bool evenHidden = false)
     {
         // A hidden window with programs running is drawn again when it is shown. Until then only
@@ -803,6 +879,9 @@ sealed partial class TerminalHost
             Notice();
             return;
         }
+
+        // The page at the right of the terminal belongs to its session only (D-590).
+        KeepWork(refresh: false);
 
         // The open session in a window in focus is seen: a turn that ends there is no news.
         if (TerminalPulse.Sees(_window.InView, _window.IsActive) && _model.Session(_sessions) is { } open)
@@ -822,7 +901,11 @@ sealed partial class TerminalHost
         }
 
         _panel.Show(View());
+        var asked = _model.Session(_sessions) is { } here ? _guard.Of(here.Id) : null;
+        _panel.ShowGuard(asked, asked is null ? "" : GuardWhere(asked));
+        // The counts first: the dashboard says who waits.
         Notice();
+        _officeScene?.SessionsChanged();
     }
 
     /// How many sessions wait, ended a turn, stopped and work (D-364, D-409): for the island and the
@@ -831,8 +914,9 @@ sealed partial class TerminalHost
 
     private SessionCounts _counts = SessionCounts.None;
 
-    /// A session started to wait and the sound is due (D-375). The shell plays it.
-    public event Action? WaitingStarted;
+    /// A session came to a sign that wants the person and its sound is due (D-375, D-584): the
+    /// most important of the tick. The shell plays it.
+    public event Action<Aiko.Core.Series.StateSign>? NoticeAsked;
 
     /// What changed in the sessions since the last drawing: the counts, and the sound of a session
     /// that starts to wait (D-409). Everything that changes a session draws the window, so this is
@@ -850,7 +934,7 @@ sealed partial class TerminalHost
             SessionsChanged?.Invoke(counts);
         }
 
-        var sounds = false;
+        var sounds = new List<Aiko.Core.Series.StateSign?>();
         var sound = SettingsStore.Load().NotifySound;
         var inFocus = TerminalPulse.Sees(_window.InView, _window.IsActive);
         var open = _model.Session(_sessions)?.Id;
@@ -863,12 +947,12 @@ sealed partial class TerminalHost
 
             TerminalActivity? before = _activities.TryGetValue(id, out var was) ? was : null;
             _activities[id] = now;
-            sounds |= Notices.Sounds(before, now, sound, inFocus, id == open);
+            sounds.Add(Notices.SoundOf(before, now, sound, inFocus, id == open));
         }
 
-        if (sounds)
+        if (Notices.Loudest(sounds) is { } loudest)
         {
-            WaitingStarted?.Invoke();
+            NoticeAsked?.Invoke(loudest);
         }
     }
 
@@ -902,15 +986,13 @@ sealed partial class TerminalHost
 
         AskView? ask = _stopping is { } stopping && StopQuestion.For(stopping.Reason) is var question
             ? new AskView(question.Title, question.Body, question.Stop, question.Keep)
-            : _closing is { } id && _sessions.Find(id) is { } closing
-                ? new AskView(string.Format(Strings.TerminalCloseTitle, closing.Name), Strings.TerminalCloseBody, Strings.TerminalStopAndClose, Strings.TerminalKeepOpen)
-                : null;
+            : null;
 
         var now = DateTimeOffset.Now;
         return new TerminalView(
             [.. _settings.Environments.Select(environment => Tab(environment.Name, now))],
-            Header(now),
-            SessionRows.For(_sessions, _model.Environment, Live),
+            _officeScene?.Place.Page,
+            SessionRows.For(_sessions, _model.Environment, Live, Environment()?.OfficeFolder, Environment()?.ProjectFolders),
             _model.Environment,
             session?.Id,
             session?.Name,
@@ -923,6 +1005,10 @@ sealed partial class TerminalHost
             Problem = session is not null && _problems.TryGetValue(session.Id, out var problem) ? problem.Problem : null,
             ProblemCode = session is not null && _problems.TryGetValue(session.Id, out var failed) ? failed.Code : 0,
             Shell = session?.Kind == SessionKind.Shell,
+            OfficeLine = OfficeLineOf(session),
+            ListFolded = _model.ListFolded,
+            Persona = _settings.Environments.Any(environment => environment.Persona),
+            OfficeLens = _officeScene?.Lens,
         };
     }
 
@@ -932,42 +1018,9 @@ sealed partial class TerminalHost
         return new TabView(
             environment,
             environment == _model.Environment,
-            SessionRows.Waiting(_sessions, environment, Live),
-            badge?.Percent,
-            badge?.Tone ?? LimitTone.Unknown,
-            SessionRows.Done(_sessions, environment, Live),
-            SessionRows.Stopped(_sessions, environment, Live));
+            SessionRows.Counts(_sessions, environment, Live),
+            badge);
     }
-
-    /// The open header (D-373, D-376). The card is read only when the header is open: it is the
-    /// same model the card of limits draws.
-    private HeaderView Header(DateTimeOffset now)
-    {
-        var app = SettingsStore.Load();
-        if (!app.HeaderOpen)
-        {
-            return new HeaderView(false, app.SessionListHidden, []);
-        }
-
-        var blocks = _cardOf().Blocks;
-        var columns = HeaderStrip.Columns(
-            [.. _settings.Environments.Select(environment => new HeaderInput(
-                environment.Name,
-                _limitsOf(environment.Name),
-                SessionRows.Waiting(_sessions, environment.Name, Live)))],
-            _model.Environment,
-            now);
-
-        return new HeaderView(true, app.SessionListHidden, [.. columns.Select(column =>
-        {
-            var environment = _settings.Environments.First(item => item.Name == column.Environment);
-            return new HeaderColumnView(
-                column,
-                column.Active ? blocks.FirstOrDefault(block => block.Name == column.Environment) : null,
-                environment.DirectMode);
-        })]);
-    }
-
 
     private void Save()
     {

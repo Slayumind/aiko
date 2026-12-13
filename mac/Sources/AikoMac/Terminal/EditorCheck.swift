@@ -90,7 +90,7 @@ enum EditorCheck {
             }
         }
         // The line under the field of Claude Code names Shift+Tab once it is ready for text.
-        let ready = await until(30) { host.screenForCheck.contains("shift+tab") }
+        let ready = await until(30) { ClaudeScreen.ready(host.screenForCheck) }
         check("Claude Code is ready", ready, ready ? "" : lastLines(host.screenForCheck, 12))
         try? await Task.sleep(for: .seconds(1))
 
@@ -172,5 +172,15 @@ enum EditorCheck {
         _ = TerminalPaste.save(image, folder: (path as NSString).deletingLastPathComponent).map { saved in
             try? FileManager.default.moveItem(atPath: saved, toPath: path)
         }
+    }
+}
+
+/// What the checks read on the screen of a live Claude Code.
+enum ClaudeScreen {
+    /// The line for a message is there. The hint under it changes from start to start («shift+tab», a
+    /// tip of the day), so the sign of the line counts; the question about trust has the same sign at
+    /// its first answer.
+    static func ready(_ screen: String) -> Bool {
+        screen.contains("shift+tab") || (screen.contains("❯") && !screen.contains("trust"))
     }
 }

@@ -10,8 +10,19 @@ enum Bridge {
         // Decided before any input is read: Claude Code sends nothing on stdin for the plugin, so
         // waiting for input that never comes would hang the install. Unlike the status line, a
         // failure here must show as one.
-        if mode == .personaPlugin {
-            return buildPersonaPlugin()
+        switch mode {
+        case .personaPlugin:
+            return buildPlugin("persona") { folders, configDirectory, bridge in
+                BridgeWork.personaPlugin(
+                    folders: folders, configDirectory: configDirectory,
+                    personaJson: Disk.readIfThere(folders.personaFile) ?? "", bridgePath: bridge)
+            }
+        case .officePlugin:
+            return buildPlugin("Office") { BridgeWork.officePlugin(folders: $0, configDirectory: $1, bridgePath: $2) }
+        case .rulesPlugin:
+            return buildPlugin("rules") { BridgeWork.rulesPlugin(folders: $0, configDirectory: $1, bridgePath: $2) }
+        default:
+            break
         }
 
         // The memory server talks over stdin for as long as the session lives. Reading the input
@@ -21,13 +32,21 @@ enum Bridge {
             return serveMemory()
         }
 
+        // The Office server lives as long as the session too.
+        if mode == .office(.serve) {
+            return serveOffice(officeConfigDirectory(arguments))
+        }
+
         let input = readAllInput()
         switch mode {
         case .memory(let job): answerMemoryHook(job, input)
+        case .workingAgreement: if let output = WorkingAgreement.hookOutput() { write(output) }
+        case .office: answerOfficeStart(officeConfigDirectory(arguments), input)
         case .sessionStart: remindAboutBinding(input)
         // It comes with --settings, so it runs in every environment, with the personality or without it.
         case .terminalHook: recordTerminalEvent(input)
         case .hook: recordActivity(input)
+        case .commandGuard: return guardCommand(input)
         default: runStatusLine(input)
         }
 
@@ -147,8 +166,10 @@ enum Bridge {
             } catch {
             }
         case .prompt, .serve:
+            // Near the end of a limit the persona says so once a step (D-614).
+            let limit = limitVoice(input)
             let step = try? Disk.withLock(lockFile(path)) {
-                let step = MemoryBridge.onPrompt(input, try Disk.readMemory(path), today())
+                let step = MemoryBridge.onPrompt(input, try Disk.readMemory(path), today(), more: limit)
                 if let json = step.memoryJson {
                     try Disk.writeMemory(path, json, keepBadFile: step.badFile)
                 }
@@ -159,6 +180,26 @@ enum Bridge {
                 write(output)
             }
         }
+    }
+
+    /// The line about the limit of this environment for the model, once a step for each session
+    /// (LimitVoice). The record of what each session heard has a folder of its own, away from the
+    /// snapshots the window watches.
+    private static func limitVoice(_ input: String) -> String? {
+        let folders = AikoFolders.forThisMac()
+        let name = SnapshotName.forConfigDirectory(configDirectory(folders))
+        let snapshot = Disk.readIfThere(folders.snapshotFile(name)).map { SnapshotFile.fromJson($0, fallbackEnvironment: name) }
+        let path = folders.limitVoiceFile(name)
+        guard LimitVoice.onPrompt(input, snapshot, Disk.readIfThere(path), Date()) != nil else { return nil }
+
+        // Something to say, so something to write: read again under the lock, as a prompt of
+        // another session may write the same file at this moment.
+        let said = try? Disk.withLock(lockFile(path)) { () -> String? in
+            guard let voice = LimitVoice.onPrompt(input, snapshot, Disk.readIfThere(path), Date()) else { return nil }
+            try Disk.writeInOneStep(FileWrite(path: path, text: voice.json))
+            return voice.context
+        }
+        return said ?? nil
     }
 
     /// The MCP server with the memory tools: one JSON-RPC message per line, until Claude Code
@@ -210,30 +251,27 @@ enum Bridge {
 
     /// Three numbers from the Info.plist of the app the bridge ships in. A bridge run straight
     /// out of .build has no bundle and says 0.0.0, as the Windows one does without a version.
-    private static func serverVersion() -> String {
+    static func serverVersion() -> String {
         let text = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
         let parts = text.split(separator: ".").prefix(3)
         return parts.count == 3 ? parts.joined(separator: ".") : "0.0.0"
     }
 
-    // ---- the persona plugin ----
+    // ---- the plugins ----
 
     /// Writes the plugin folder for the environment this run belongs to and prints its path.
     /// Exit code 1 with a reason on stderr when that is not possible: Claude Code then keeps the
     /// version it already has.
-    private static func buildPersonaPlugin() -> Int32 {
+    private static func buildPlugin(
+        _ what: String, _ build: (AikoFolders, String, String) -> PersonaPluginBuild
+    ) -> Int32 {
         do {
             let folders = AikoFolders.forThisMac()
             guard let bridge = Bundle.main.executablePath else {
                 throw Failed("the bridge does not know its own path")
             }
 
-            let build = BridgeWork.personaPlugin(
-                folders: folders,
-                configDirectory: configDirectory(folders),
-                personaJson: Disk.readIfThere(folders.personaFile) ?? "",
-                bridgePath: bridge)
-
+            let build = build(folders, configDirectory(folders), bridge)
             if !FileManager.default.fileExists(atPath: build.folder) {
                 try Disk.writeFolderInOneStep(build.folder, build.files)
             }
@@ -242,15 +280,14 @@ enum Bridge {
             write(build.folder + "\n")
             return 0
         } catch {
-            FileHandle.standardError.write(
-                Data("Aiko could not build the persona plugin: \(error)\n".utf8))
+            FileHandle.standardError.write(Data("Aiko could not build the \(what) plugin: \(error)\n".utf8))
             return 1
         }
     }
 
     /// Every other version older than an hour. A folder still being copied by another session is
     /// far younger than that (D-201).
-    private static func clearOldPluginFolders(_ versionFolder: String) {
+    static func clearOldPluginFolders(_ versionFolder: String) {
         let parent = (versionFolder as NSString).deletingLastPathComponent
         let current = (versionFolder as NSString).lastPathComponent
         let manager = FileManager.default
@@ -271,14 +308,14 @@ enum Bridge {
     // ---- what this run belongs to ----
 
     /// Without the variable Claude Code works in ~/.claude, so the bridge does too.
-    private static func configDirectory(_ folders: AikoFolders) -> String {
+    static func configDirectory(_ folders: AikoFolders) -> String {
         ClaudeConfigFolder.resolve(
             folders.platform,
             ProcessInfo.processInfo.environment[ClaudeConfigFolder.variableName],
             NSHomeDirectory())
     }
 
-    private static func write(_ text: String) {
+    static func write(_ text: String) {
         FileHandle.standardOutput.write(Data(text.utf8))
     }
 

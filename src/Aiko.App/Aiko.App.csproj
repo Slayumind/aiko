@@ -53,8 +53,10 @@
   <ItemGroup>
     <Content Include="$(WhisperFolder)*" Link="whisper\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <!-- MIT asks for the licence to travel with the files. -->
-    <Content Include="Assets\Licenses\*.txt" Exclude="Assets\Licenses\windows-terminal-LICENSE.txt" Link="whisper\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\Licenses\*.txt" Exclude="Assets\Licenses\windows-terminal-LICENSE.txt;Assets\Licenses\uicons-LICENSE.txt" Link="whisper\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\Licenses\windows-terminal-LICENSE.txt" Link="windows-terminal-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The licence of the icons (Uicons by Flaticon, D-504): next to the app, not in the whisper folder. -->
+    <Content Include="Assets\Licenses\uicons-LICENSE.txt" Link="uicons-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

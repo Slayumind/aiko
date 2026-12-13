@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
@@ -9,10 +10,18 @@ namespace Aiko.App;
 /// never written down twice.
 public static class Tokens
 {
-    private static readonly ResourceDictionary Dictionary = new()
+    private static readonly ResourceDictionary Dictionary = Load();
+
+    /// Motion asks for its times before there is an Application (--snapshot turns motion off first
+    /// thing), and only the class of the Application teaches .NET the address pack://.
+    private static ResourceDictionary Load()
     {
-        Source = new Uri("pack://application:,,,/Aiko.App;component/Theme/Tokens.xaml", UriKind.Absolute),
-    };
+        RuntimeHelpers.RunClassConstructor(typeof(Application).TypeHandle);
+        return new ResourceDictionary
+        {
+            Source = new Uri("pack://application:,,,/Aiko.App;component/Theme/Tokens.xaml", UriKind.Absolute),
+        };
+    }
 
     public static FontFamily Mono => Get<FontFamily>("Mono");
 
@@ -27,11 +36,4 @@ public static class Tokens
 
     public static Color Colour(string key) => (Color)Dictionary[key];
 
-    public static Brush ToneBrush(LimitTone tone) => tone switch
-    {
-        LimitTone.Normal => Brush("Ink"),
-        LimitTone.Caution => Brush("LimitSoft"),
-        LimitTone.Critical => Brush("LimitStrong"),
-        _ => Brush("Muted"),
-    };
 }

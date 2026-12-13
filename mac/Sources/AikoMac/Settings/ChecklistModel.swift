@@ -1,5 +1,5 @@
 import AikoKit
-import Foundation
+import AppKit
 
 /// The environment checklist (D-165), a page of the settings window (D-177).
 ///
@@ -17,8 +17,14 @@ final class ChecklistModel: ObservableObject {
         (Store.home as NSString).appendingPathComponent(ClaudeConfigFolder.defaultFolderName)
     }
 
+    /// The official page on installing Claude Code, for when the command did not work.
+    private static let installPage = "https://code.claude.com/docs/en/setup"
+
     /// Going through the checklist again starts from what is set up now, not from nothing.
-    private let existing = Store.environments()
+    private(set) var existing = Store.environments()
+
+    /// One item at a time, as the first run in the window shows it (D-391).
+    @Published var steps = false
 
     // ---- facts from the disk ----
 
@@ -38,7 +44,13 @@ final class ChecklistModel: ObservableObject {
 
     /// "Meet Aiko" was answered with the second environment (D-421).
     @Published var personaSecond = false
+
+    /// The environment «Enter turn on» names now: environment 2 rather than environment 1.
+    @Published var meetSecond = false
     @Published var statsWanted: Bool?
+
+    /// Keep the plan in the Office in every environment, or not now (D-601).
+    @Published var officeWanted: Bool?
 
     /// Where Aiko lives was shown, here or in an earlier run of the checklist (D-421).
     @Published var placeSeen = false
@@ -60,16 +72,28 @@ final class ChecklistModel: ObservableObject {
 
     @Published var opened: ChecklistItem?
     @Published var creating = false
+    /// Grows each time the field of the new name is to take the keyboard.
+    @Published var newNameAsked = 0
     @Published var firstWaiting = false
     @Published var secondWaiting = false
     /// What went wrong under a sign-in button: Claude Code did not open, or the folder was not made.
     @Published var firstProblem: String?
     @Published var secondProblem: String?
-    @Published var copied = false
+    /// The word of the copy pair: what the last copy came to, until another step opens.
+    @Published var copyWord = Strings.installCopy
     @Published var accessResult: String?
 
     /// Raised after Finish wrote the environments, with the words for the page that comes next.
     var onFinished: ((String) -> Void)?
+
+    /// An answer was written in the settings.
+    var onAnswerSaved: () -> Void = {}
+
+    /// The Office was accepted in the settings and is there to open.
+    var onOfficeAccepted: () -> Void = {}
+
+    /// Another language was picked on the first run.
+    var onLanguage: (AikoLanguage) -> Void = { _ in }
 
     private var waiter: Waiter?
 
@@ -106,6 +130,7 @@ final class ChecklistModel: ObservableObject {
         facts.foldersVisited = foldersVisited
         facts.boundFolders = projectFolders.count
         facts.personaWanted = personaWanted
+        facts.officeWanted = officeWanted
         facts.statsWanted = statsWanted
         facts.placeSeen = placeSeen
         return facts
@@ -157,6 +182,11 @@ final class ChecklistModel: ObservableObject {
             commandsWanted = CommandFolder.isSetUp ? true : nil
         }
 
+        // An environment that is already set up brings its command along (D-180).
+        customCommand = [existing.first(.macOS, Store.home), existing.second(.macOS, Store.home)].map {
+            EnvironmentEdits.startingCommand($0, commandsInstalled: CommandFolder.isSetUp)
+        }
+
         if let second = existing.second(.macOS, Store.home), let folder = second.configDirectories.first {
             choose(second: folder, named: second.name)
             projectFolders = second.projectFolders
@@ -174,6 +204,7 @@ final class ChecklistModel: ObservableObject {
 
         // Answered once is answered: going through the checklist again does not reopen the consent.
         statsWanted = app.privacyAsked ? app.sendStats : nil
+        officeWanted = existing.officeWanted
 
         island = app.place == .island
         runAtStartup = existing.hasEnvironments ? LoginItem.isEnabled() : app.runAtStartup
@@ -186,6 +217,13 @@ final class ChecklistModel: ObservableObject {
 
     /// One item open at a time, so the window stays the size of what is being done.
     func open(_ item: ChecklistItem?) {
+        // A wait belongs to the item it was started on: another item stops it.
+        if item != opened {
+            close()
+            firstWaiting = false
+            secondWaiting = false
+            copyWord = Strings.installCopy
+        }
         opened = item
 
         if item == .projectFolders {
@@ -202,6 +240,21 @@ final class ChecklistModel: ObservableObject {
                 self?.moveOn()
             })
         }
+    }
+
+    /// Somebody who is set up answers one question in the settings, such as the Office after an
+    /// update. The first run writes nothing before its last page.
+    private var keepsAnswers: Bool { !steps && existing.hasEnvironments }
+
+    /// An answer in the settings is written at once: Finish stands at the foot of the page, out of
+    /// sight. A second environment still waiting for its account is not written before Finish.
+    private func answered() {
+        if keepsAnswers && (secondFolder == nil || secondSignedIn) {
+            _ = save()
+            existing = Store.environments()
+            onAnswerSaved()
+        }
+        moveOn()
     }
 
     func toggle(_ item: ChecklistItem) {
@@ -276,7 +329,10 @@ final class ChecklistModel: ObservableObject {
 
     func createSecond() {
         let name = newName.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !name.isEmpty else { return }
+        guard !name.isEmpty else {
+            newNameAsked += 1
+            return
+        }
 
         let folder = ClaudeInstall.newConfigFolder(
             .macOS, environmentName: name, userProfile: Store.home,
@@ -302,6 +358,12 @@ final class ChecklistModel: ObservableObject {
             self?.secondWaiting = false
             self?.moveOn()
         })
+    }
+
+    /// «Create a new one» chosen among the folders: its name is typed next.
+    func startCreating() {
+        creating = true
+        newNameAsked += 1
     }
 
     func skipSecond() {
@@ -339,7 +401,7 @@ final class ChecklistModel: ObservableObject {
         return ClaudeSettingsFile.lineFor(bridge)
     }
 
-    var filesToChange: [String] { configFolders.map(ClaudeSettingsFile.pathIn) }
+    var filesToChange: [String] { configFolders.map(ClaudeSettingsFile.pathIn).map(PageText.shortPath) }
 
     func grantAccess() {
         guard BridgePath.current() != nil else {
@@ -348,7 +410,141 @@ final class ChecklistModel: ObservableObject {
         }
 
         accessGranted = true
-        moveOn()
+        answered()
+    }
+
+    // ---- the answers of the items ----
+
+    func leaveAccess() {
+        accessGranted = false
+        answered()
+    }
+
+    func answerCommands(_ wanted: Bool) {
+        commandsWanted = wanted
+        answered()
+    }
+
+    func answerPersona(_ wanted: Bool) {
+        personaWanted = wanted
+        if wanted { personaSecond = secondSignedIn && meetSecond }
+        answered()
+    }
+
+    func answerOffice(_ wanted: Bool) {
+        officeWanted = wanted
+        let shows = wanted && keepsAnswers
+        answered()
+
+        // In the settings the yes shows what it was said to, once nothing else is asked.
+        if shows && WizardChecklist.nextToOpen(facts) == nil { onOfficeAccepted() }
+    }
+
+    func answerStats(_ wanted: Bool) {
+        statsWanted = wanted
+        answered()
+    }
+
+    private func copyInstall() {
+        NSPasteboard.general.clearContents()
+        // The verb of the pair answers: «copied», or that it did not work (D-609).
+        copyWord = NSPasteboard.general.setString(Self.installCommand, forType: .string) ? Strings.copied : Strings.copyFailed
+    }
+
+    private func openInstallPage() {
+        if let url = URL(string: Self.installPage) { NSWorkspace.shared.open(url) }
+    }
+
+    /// The answers of an item as they stand now, the main one on Enter (D-616): the keys line of the
+    /// first run and the blocks of the settings draw the same ones.
+    func answers(of item: ChecklistItem) -> [KeyAction] {
+        switch item {
+        case .install where !claudeInstalled:
+            return [
+                KeyAction(ChecklistKeys.answer(Strings.installRun)) { ClaudeLauncher.runInstall() },
+                KeyAction(KeyPair(ChecklistKeys.copyCommand.key, ChecklistKeys.verb(copyWord))) { [weak self] in self?.copyInstall() },
+                KeyAction(ChecklistKeys.installPage) { [weak self] in self?.openInstallPage() },
+            ]
+        case .firstAccount where !firstSignedIn:
+            return [KeyAction(ChecklistKeys.answer(Strings.signIn)) { [weak self] in self?.signInFirst() }]
+        case .secondEnvironment where !(secondFolder != nil && secondSignedIn):
+            let main = creating
+                ? KeyAction(ChecklistKeys.answer(Strings.createSignIn)) { [weak self] in self?.createSecond() }
+                : KeyAction(ChecklistKeys.answer(Strings.createNew)) { [weak self] in self?.startCreating() }
+            return [main, KeyAction(ChecklistKeys.notNow(Strings.later)) { [weak self] in self?.skipSecond() }]
+        case .access:
+            return [
+                KeyAction(ChecklistKeys.answer(Strings.accessAdd)) { [weak self] in self?.grantAccess() },
+                KeyAction(ChecklistKeys.notNow(Strings.notNow)) { [weak self] in self?.leaveAccess() },
+            ]
+        case .commands:
+            let add = ChecklistKeys.answer(Strings.pathAdd)
+            return [
+                KeyAction(commandsAreGood ? add : KeyPair(add.key, add.verb, tone: .closed)) { [weak self] in self?.answerCommands(true) },
+                KeyAction(ChecklistKeys.notNow(Strings.noCommands)) { [weak self] in self?.answerCommands(false) },
+            ]
+        case .projectFolders:
+            return [KeyAction(ChecklistKeys.addFolder) { [weak self] in self?.addProject() }]
+        case .meetAiko:
+            let name = secondSignedIn && meetSecond ? secondNameText : firstNameText
+            return [
+                KeyAction(ChecklistKeys.answer(Strings.format(Strings.meetAikoTurnOn, name))) { [weak self] in self?.answerPersona(true) },
+                KeyAction(ChecklistKeys.notNow(Strings.later)) { [weak self] in self?.answerPersona(false) },
+            ]
+        case .office:
+            return [
+                KeyAction(ChecklistKeys.answer(Strings.officeStepYes)) { [weak self] in self?.answerOffice(true) },
+                KeyAction(ChecklistKeys.notNow(Strings.officeStepNotNow)) { [weak self] in self?.answerOffice(false) },
+            ]
+        case .privacy:
+            return [
+                KeyAction(ChecklistKeys.answer(Strings.statsAccept)) { [weak self] in self?.answerStats(true) },
+                KeyAction(ChecklistKeys.notNow(Strings.statsDecline)) { [weak self] in self?.answerStats(false) },
+            ]
+        default:
+            return []
+        }
+    }
+
+    /// The keys line of the first run (D-616): the answers of the open step, or the one action of the
+    /// last page, then the steps and the language.
+    func line(_ field: OpenField?) -> [KeyAction] {
+        guard let opened else {
+            return [
+                KeyAction(ChecklistKeys.start(office: officeWanted == true)) { [weak self] in self?.finish() },
+                KeyAction(KeyPair(InputMap.key(.pick), Strings.keysChecklistStep)) { [weak self] in self?.stepBy(-1) },
+            ]
+        }
+
+        let answers = answers(of: opened)
+        var pairs = ChecklistKeys.line(answers.map(\.pair))
+        if let field { pairs = ChecklistKeys.inField(pairs, empty: field.empty) }
+        return pairs.map { pair in
+            // With the caret in an empty name Enter has nothing to create, and the line says so.
+            let nothing = opened == .secondEnvironment && creating && field != nil && pair.key == InputMap.key(.open)
+                && newName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            let shown = nothing ? KeyPair(pair.key, pair.verb, tone: .closed) : pair
+            if let answer = answers.first(where: { $0.pair.key == pair.key }) { return KeyAction(shown, answer.run) }
+            if pair.key == InputMap.key(.language) { return KeyAction(shown) { [weak self] in self?.switchLanguage() } }
+            return KeyAction(shown) { [weak self] in self?.stepBy(1) }
+        }
+    }
+
+    // ---- the language of the first run (D-616) ----
+
+    static let languages: [AikoLanguage] = [.russian, .english]
+
+    static var languageNow: Int { Strings.language == .russian ? 0 : 1 }
+
+    func switchLanguage() { pickLanguage(Self.languages[1 - Self.languageNow]) }
+
+    /// A name Aiko gave by itself comes in the new language; a name the person typed stays.
+    func pickLanguage(_ language: AikoLanguage) {
+        let plain = firstName.trimmingCharacters(in: .whitespacesAndNewlines) == Strings.environmentPlainName
+        onLanguage(language)
+        copyWord = Strings.installCopy
+        if plain { firstName = Strings.environmentPlainName }
+        fillCommandFields()
     }
 
     // ---- commands ----
@@ -392,8 +588,23 @@ final class ChecklistModel: ObservableObject {
     func finish() {
         guard canFinish else { return }
 
-        let settings = buildSettings()
-        Store.saveEnvironments(settings)
+        let (settings, problems, commands) = save()
+        Log.write("checklist finished: \(settings.environments.count) environments, "
+            + "access=\(describe(accessGranted)), commands=\(describe(commandsWanted)), "
+            + "bound=\(projectFolders.count), persona=\(describe(personaWanted)), office=\(describe(officeWanted)), "
+            + "stats=\(describe(statsWanted))")
+
+        close()
+        onFinished?(doneNote(problems, commands))
+    }
+
+    /// Writes the answers given so far; a question with no answer changes nothing.
+    private func save() -> (EnvironmentSettings, [PatchProblem], String?) {
+        var settings = buildSettings()
+        if let officeWanted, officeWanted != settings.officeWanted {
+            settings = OfficeConsent.answer(settings, officeWanted, .macOS, Store.home)
+        }
+        settings = Store.saveEnvironments(settings)
 
         let problems = accessGranted == true ? EnvironmentSetup.applyAccess(settings) : []
         let commands = commandsWanted == true ? EnvironmentSetup.applyCommands(settings) : nil
@@ -403,13 +614,7 @@ final class ChecklistModel: ObservableObject {
         // it only reads a few files.
         PluginSync.request("checklist finished")
 
-        Log.write("checklist finished: \(settings.environments.count) environments, "
-            + "access=\(describe(accessGranted)), commands=\(describe(commandsWanted)), "
-            + "bound=\(projectFolders.count), persona=\(describe(personaWanted)), "
-            + "stats=\(describe(statsWanted))")
-
-        close()
-        onFinished?(doneNote(problems, commands))
+        return (settings, problems, commands)
     }
 
     /// One short paragraph for the environment page that opens after Finish.
@@ -435,7 +640,7 @@ final class ChecklistModel: ObservableObject {
     private func buildSettings() -> EnvironmentSettings {
         func keep(_ name: String, _ folder: String, _ index: Int, _ projects: [String]) -> AikoEnvironment {
             let before = existing.environments.first { $0.holds(folder) }
-            return AikoEnvironment(
+            var environment = AikoEnvironment(
                 name,
                 [folder],
                 directMode: before?.directMode ?? false,
@@ -443,7 +648,12 @@ final class ChecklistModel: ObservableObject {
                 // is on.
                 persona: (before?.persona ?? false) || (index == (personaSecond ? 1 : 0) && personaWanted == true),
                 customCommand: customCommand[index],
-                projectFolders: projects)
+                projectFolders: projects,
+                // An environment that was there keeps its Office, on or parked (D-601).
+                officeFolder: before?.officeFolder)
+            environment.officeParked = before?.officeParked
+            environment.providers = before?.providers ?? AikoEnvironment.defaultProviders
+            return environment
         }
 
         // The checklist only edits the folders of environment 2. Those of environment 1 stay as
@@ -464,7 +674,9 @@ final class ChecklistModel: ObservableObject {
             ? existing.ringEnvironment
             : environments[0].name
 
-        return EnvironmentSettings(environments, ringEnvironment: ring, defaultEnvironment: defaultName)
+        var settings = EnvironmentSettings(environments, ringEnvironment: ring, defaultEnvironment: defaultName)
+        settings.officeWanted = existing.officeWanted
+        return settings
     }
 
     // ---- one step at a time (D-391) ----
@@ -482,13 +694,19 @@ final class ChecklistModel: ObservableObject {
         return nil
     }
 
-    /// On past the last item: to the first one still without an answer, or to the page that has them all.
-    func stepNext() {
-        open(step(1) ?? WizardChecklist.nextToOpen(facts))
+    /// ↑ or ↓: the item before or after the open one; past the last, the first still without an
+    /// answer. Every step after the install needs Claude Code, so down waits for it (D-421).
+    func stepBy(_ way: Int) {
+        if way > 0 && opened == .install && !claudeInstalled { return }
+        let next = step(way) ?? (way > 0 ? WizardChecklist.nextToOpen(facts) : nil)
+        if next != nil || way > 0 { open(next) }
     }
 
-    func stepBack() {
-        open(step(-1))
+    /// For a picture of the last page: every item answered, with nothing written.
+    func showDoneForCheck() {
+        (accessGranted, commandsWanted, personaWanted, officeWanted, statsWanted) = (true, false, true, true, false)
+        (claudeInstalled, firstSignedIn, foldersVisited, placeSeen) = (true, true, true, true)
+        open(nil)
     }
 
     // ---- what Finish is about to do ----
@@ -506,11 +724,24 @@ final class ChecklistModel: ObservableObject {
         if secondFolder != nil, !projectFolders.isEmpty {
             lines.append(Strings.format(Strings.wizardSummaryFolders, projectFolders.count, secondNameText))
         }
+        // An Office that is already on is not news.
+        if officeWanted == true, existing.officeWanted != true {
+            let names = secondFolder == nil ? [firstNameText] : [firstNameText, secondNameText]
+            lines.append(Strings.format(Strings.wizardSummaryOffice, names.joined(separator: ", ")))
+        }
         // A persona that is already on somewhere is not news.
         if personaWanted == true, !existing.environments.contains(where: \.persona) {
             lines.append(Strings.format(Strings.wizardSummaryPersona, personaSecond ? secondNameText : firstNameText))
         }
         return lines.enumerated().map { at, line in "· " + line + (at == lines.count - 1 ? "." : ";") }
+    }
+
+    /// The folders the Office step says it will make (D-601), one for each environment.
+    var officeFolders: String {
+        buildSettings().environments
+            .map { $0.officeFolder ?? $0.officeParked ?? OfficeFolders.defaultFolder(.macOS, Store.home, $0) }
+            .map(PageText.pathInText)
+            .joined(separator: Strings.officeStepAnd)
     }
 
     /// The count rides on the same request only with statistics on, so only then is it said.

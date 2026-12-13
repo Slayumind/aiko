@@ -31,7 +31,7 @@ internal sealed class LimitBar : PixelElement
         set => SetValue(FillProperty, value);
     }
 
-    public double TrackHeight { get; init; } = 5;
+    public double TrackHeight { get; init; } = Tokens.Get<double>("BarThin");
 
     public LimitBar()
     {

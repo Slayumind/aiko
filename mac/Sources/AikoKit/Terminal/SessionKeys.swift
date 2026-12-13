@@ -1,0 +1,120 @@
+import Foundation
+
+/// What a pair of the keys line of the sessions does (D-557, D-558). The twin of SessionKeyAction
+/// in SessionKeys.cs.
+public enum SessionKeyAction: String, Sendable, Equatable {
+    case toggleList = "ToggleList"
+    case new = "New"
+    case rename = "Rename"
+    /// Opens the question «close?» in the row of the chosen session.
+    case close = "Close"
+    case find = "Find"
+    /// Enter: keeps the new name.
+    case save = "Save"
+    /// Esc: keeps the old name.
+    case cancel = "Cancel"
+    /// Space held for half a second: closes the session that asks.
+    case holdClose = "HoldClose"
+    /// Esc: the session stays, the question goes.
+    case keep = "Keep"
+    /// The keys of the input: voice and the editor of Claude Code.
+    case voice = "Voice"
+    case compose = "Compose"
+    /// The keys of the input of a command line: a command from Claude Code, the search in the output.
+    case askCommand = "AskCommand"
+    case findInOutput = "FindInOutput"
+    /// The question of the guard (D-594): Y lets the command run once, N refuses it, Esc gives the
+    /// keys back to the terminal and the question stays.
+    case allowOnce = "AllowOnce"
+    case allowSession = "AllowSession"
+    case refuse = "Refuse"
+    case later = "Later"
+}
+
+/// What the list of sessions is busy with: the keys line answers it.
+public enum ListMode: String, Sendable, Equatable, CaseIterable {
+    case browse = "Browse"
+    /// The name of the chosen session is a field in its row.
+    case renaming = "Renaming"
+    /// The row of the chosen session asks «close?».
+    case closing = "Closing"
+    /// The open session waits for a yes to a command that cannot be undone (D-594).
+    case guarding = "Guarding"
+}
+
+/// One pair of the keys line and what it does.
+public struct SessionKey: Sendable, Equatable {
+    public let action: SessionKeyAction
+    public let pair: KeyPair
+
+    public init(_ action: SessionKeyAction, _ pair: KeyPair) {
+        self.action = action
+        self.pair = pair
+    }
+}
+
+/// The pairs of the one keys line at the bottom of the sessions (D-557, D-589): the keys of the
+/// list, then the keys of the input of the chosen session. The twin of SessionKeys.cs: the keys are
+/// named with Cmd, where Windows names Ctrl. Rows: spec/cases/terminal-window, "keys".
+public enum SessionKeys {
+
+    /// The keys line at the bottom of the window. hasSession: the environment has a chosen
+    /// session; without one only a new session and the search are left. folded: the list is
+    /// folded away, so Cmd+B unfolds it. input: the kind of the chosen session while its program
+    /// takes text, whose keys stand at the end of the line; nil when nothing takes text.
+    public static func of(_ mode: ListMode, hasSession: Bool, folded: Bool, input: SessionKind? = nil) -> [SessionKey] {
+        switch mode {
+        case .closing:
+            return [
+                SessionKey(.holdClose, KeyPairs.holdToClose),
+                SessionKey(.keep, KeyPair(InputMap.key(.back), Strings.keysKeep)),
+            ]
+        case .guarding:
+            return [
+                SessionKey(.allowOnce, KeyPair(InputMap.key(.allowOnce), Strings.keysAllowOnce)),
+                SessionKey(.allowSession, KeyPair(InputMap.key(.allowSession), Strings.keysAllowSession)),
+                SessionKey(.refuse, KeyPair(InputMap.key(.refuse), Strings.keysRefuse, tone: .danger)),
+                SessionKey(.later, KeyPair(InputMap.key(.back), Strings.keysLater)),
+            ]
+        case .renaming:
+            return [
+                SessionKey(.save, KeyPair(InputMap.key(.open), Strings.keysSave)),
+                SessionKey(.cancel, KeyPairs.cancel),
+            ]
+        case .browse where !hasSession:
+            return [toggle(folded), newPair, findPair]
+        case .browse:
+            return [
+                toggle(folded),
+                newPair,
+                SessionKey(.close, KeyPair(InputMap.key(.closeSession), Strings.keysClose, tone: .danger)),
+                SessionKey(.rename, KeyPair(InputMap.key(.rename), Strings.keysRename)),
+                findPair,
+            ] + (input.map(Self.input) ?? [])
+        }
+    }
+
+    /// The keys of the input: they act on what is written (D-558). Claude Code takes voice and the
+    /// editor; a command line asks Claude Code for a command with "#" and finds in its output.
+    private static func input(_ kind: SessionKind) -> [SessionKey] {
+        kind == .shell
+            ? [
+                SessionKey(.askCommand, KeyPair(InputMap.key(.askCommand), Strings.keysAskCommand)),
+                SessionKey(.findInOutput, KeyPair(InputMap.key(.findInOutput), Strings.keysFindInOutput)),
+            ]
+            : [
+                SessionKey(.voice, KeyPair(InputMap.key(.dictate), Strings.keysDictate)),
+                SessionKey(.compose, KeyPair(InputMap.key(.editor), Strings.keysEditor)),
+            ]
+    }
+
+    /// The left column of the window folds and comes back, first on every screen (D-595).
+    private static func toggle(_ folded: Bool) -> SessionKey {
+        SessionKey(.toggleList, PaneWidths.withToggle([], folded: folded)[0])
+    }
+
+    /// A new agent: the key of «to session» on every screen (D-565, D-589, D-595).
+    private static var newPair: SessionKey { SessionKey(.new, KeyPair(InputMap.key(.toSession), Strings.keysNewAgent)) }
+
+    private static var findPair: SessionKey { SessionKey(.find, KeyPairs.search) }
+}

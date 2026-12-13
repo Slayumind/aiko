@@ -220,6 +220,21 @@
       }
     },
     {
+      "name": "a plan to approve asked as a permission stays a question (D-580)",
+      "input": {
+        "hook_event_name": "PermissionRequest",
+        "session_id": "s",
+        "tool_name": "ExitPlanMode",
+        "tool_input": {
+          "plan": "# Plan"
+        }
+      },
+      "event": {
+        "kind": "asksQuestion",
+        "detail": ""
+      }
+    },
+    {
       "name": "the permission notification changes nothing",
       "input": {
         "hook_event_name": "Notification",
@@ -235,6 +250,32 @@
         "hook_event_name": "Notification",
         "session_id": "s",
         "notification_type": "elicitation_dialog"
+      },
+      "event": {
+        "kind": "asksQuestion",
+        "detail": ""
+      }
+    },
+    {
+      "name": "a question asked with a tool waits for the person",
+      "input": {
+        "hook_event_name": "PreToolUse",
+        "session_id": "s",
+        "tool_name": "AskUserQuestion",
+        "tool_input": { "questions": [{ "question": "secret words" }] }
+      },
+      "event": {
+        "kind": "asksQuestion",
+        "detail": ""
+      }
+    },
+    {
+      "name": "a plan shown for approval waits for the person",
+      "input": {
+        "hook_event_name": "PreToolUse",
+        "session_id": "s",
+        "tool_name": "ExitPlanMode",
+        "tool_input": { "plan": "secret words" }
       },
       "event": {
         "kind": "asksQuestion",

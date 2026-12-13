@@ -26,7 +26,8 @@ public enum PersonaPlugin {
 
     /// Relative path with forward slashes to file content, in the order the paths sort. The plugin
     /// is all of Aiko in a session except her skills: the style she talks in, the hooks behind her
-    /// face, the memory hooks and the server with the remember and forget tools (D-285).
+    /// face, the memory hooks and the server with the remember and forget tools (D-285). The
+    /// working agreement and the guard are in the rules plugin, which every environment gets (D-606).
     public static func files(
         _ temperament: Temperament, _ bridgePath: String
     ) -> [(path: String, content: String)] {

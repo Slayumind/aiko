@@ -1,0 +1,132 @@
+{
+  "comment": "How office.json reads on both platforms: a key that is null or missing reads as the default of the model (the icon modules, the colour muted, an empty description and goal, the author owner), and a daily norm of 0 or less reads as 5 (D-491). Windows gives the defaults after the read (OfficeFile.WithDefaults), the Mac in its decoder. None of these files is spoiled. migrate: a file of schema 1 (a status, a focus with a must mark, a place in the column) turned into schema 2 (D-588) before it is read: a card in focus keeps its day and its order there; Backlog and To do without a day go to Later, To do first, each in its old place; a done card stays done with its order in Today, so a card done today keeps its place there; the must mark and the keys status, focus and position are gone. cards gives when and order of each card; a file already of schema 2, or a card that has its when, stays as it is.",
+  "cases": [
+    {
+      "name": "every key as written",
+      "json": "{\"dailyNorm\":7,\"decks\":[{\"code\":\"AIKO\",\"name\":\"Aiko\",\"icon\":\"x\",\"color\":\"x\",\"description\":\"x\"}],\"cards\":[{\"number\":1,\"title\":\"T\",\"created\":\"2026-11-23T10:00:00+01:00\",\"description\":\"x\",\"comments\":[{\"at\":\"2026-11-23T10:00:00+01:00\",\"author\":\"x\",\"body\":\"b\"}]}],\"releases\":[{\"number\":1,\"deck\":\"AIKO\",\"name\":\"R\",\"goal\":\"x\"}]}",
+      "dailyNorm": 7,
+      "icon": "x",
+      "color": "x",
+      "deckDescription": "x",
+      "cardDescription": "x",
+      "author": "x",
+      "goal": "x"
+    },
+    {
+      "name": "null reads as the default",
+      "json": "{\"decks\":[{\"code\":\"AIKO\",\"name\":\"Aiko\",\"icon\":null,\"color\":null,\"description\":null}],\"cards\":[{\"number\":1,\"title\":\"T\",\"created\":\"2026-11-23T10:00:00+01:00\",\"description\":null,\"comments\":[{\"at\":\"2026-11-23T10:00:00+01:00\",\"author\":null,\"body\":\"b\"}]}],\"releases\":[{\"number\":1,\"deck\":\"AIKO\",\"name\":\"R\",\"goal\":null}]}",
+      "dailyNorm": 5,
+      "icon": "modules",
+      "color": "muted",
+      "deckDescription": "",
+      "cardDescription": "",
+      "author": "owner",
+      "goal": ""
+    },
+    {
+      "name": "a colour that left the set reads as its neighbour: steel (D-619)",
+      "json": "{\"decks\":[{\"code\":\"AIKO\",\"name\":\"Aiko\",\"icon\":null,\"color\":\"steel\",\"description\":null}],\"cards\":[{\"number\":1,\"title\":\"T\",\"created\":\"2026-11-23T10:00:00+01:00\",\"description\":null,\"comments\":[{\"at\":\"2026-11-23T10:00:00+01:00\",\"author\":null,\"body\":\"b\"}]}],\"releases\":[{\"number\":1,\"deck\":\"AIKO\",\"name\":\"R\",\"goal\":null}]}",
+      "dailyNorm": 5,
+      "icon": "modules",
+      "color": "sky",
+      "deckDescription": "",
+      "cardDescription": "",
+      "author": "owner",
+      "goal": ""
+    },
+    {
+      "name": "a colour that left the set reads as its neighbour: lavender (D-619)",
+      "json": "{\"decks\":[{\"code\":\"AIKO\",\"name\":\"Aiko\",\"icon\":null,\"color\":\"lavender\",\"description\":null}],\"cards\":[{\"number\":1,\"title\":\"T\",\"created\":\"2026-11-23T10:00:00+01:00\",\"description\":null,\"comments\":[{\"at\":\"2026-11-23T10:00:00+01:00\",\"author\":null,\"body\":\"b\"}]}],\"releases\":[{\"number\":1,\"deck\":\"AIKO\",\"name\":\"R\",\"goal\":null}]}",
+      "dailyNorm": 5,
+      "icon": "modules",
+      "color": "orchid",
+      "deckDescription": "",
+      "cardDescription": "",
+      "author": "owner",
+      "goal": ""
+    },
+    {
+      "name": "keys of a removed feature are skipped: the judge of a card (D-605)",
+      "json": "{\"decks\":[{\"code\":\"AIKO\",\"name\":\"Aiko\",\"icon\":null,\"color\":null,\"description\":null}],\"cards\":[{\"number\":1,\"title\":\"T\",\"created\":\"2026-11-23T10:00:00+01:00\",\"description\":null,\"judging\":{\"who\":\"s\",\"asked\":\"2026-12-09T10:00:00+01:00\"},\"verdicts\":[{\"item\":\"x\",\"proven\":false,\"why\":\"y\"}],\"judgeRounds\":3,\"comments\":[{\"at\":\"2026-11-23T10:00:00+01:00\",\"author\":null,\"body\":\"b\"}]}],\"releases\":[{\"number\":1,\"deck\":\"AIKO\",\"name\":\"R\",\"goal\":null}]}",
+      "dailyNorm": 5,
+      "icon": "modules",
+      "color": "muted",
+      "deckDescription": "",
+      "cardDescription": "",
+      "author": "owner",
+      "goal": ""
+    },
+    {
+      "name": "a norm of 0 reads as 5",
+      "json": "{\"dailyNorm\":0,\"decks\":[{\"code\":\"AIKO\",\"name\":\"Aiko\",\"icon\":\"x\",\"color\":\"x\",\"description\":\"x\"}],\"cards\":[{\"number\":1,\"title\":\"T\",\"created\":\"2026-11-23T10:00:00+01:00\",\"description\":\"x\",\"comments\":[{\"at\":\"2026-11-23T10:00:00+01:00\",\"author\":\"x\",\"body\":\"b\"}]}],\"releases\":[{\"number\":1,\"deck\":\"AIKO\",\"name\":\"R\",\"goal\":\"x\"}]}",
+      "dailyNorm": 5,
+      "icon": "x",
+      "color": "x",
+      "deckDescription": "x",
+      "cardDescription": "x",
+      "author": "x",
+      "goal": "x"
+    },
+    {
+      "name": "a norm below 0 reads as 5",
+      "json": "{\"dailyNorm\":-3,\"decks\":[{\"code\":\"AIKO\",\"name\":\"Aiko\",\"icon\":\"x\",\"color\":\"x\",\"description\":\"x\"}],\"cards\":[{\"number\":1,\"title\":\"T\",\"created\":\"2026-11-23T10:00:00+01:00\",\"description\":\"x\",\"comments\":[{\"at\":\"2026-11-23T10:00:00+01:00\",\"author\":\"x\",\"body\":\"b\"}]}],\"releases\":[{\"number\":1,\"deck\":\"AIKO\",\"name\":\"R\",\"goal\":\"x\"}]}",
+      "dailyNorm": 5,
+      "icon": "x",
+      "color": "x",
+      "deckDescription": "x",
+      "cardDescription": "x",
+      "author": "x",
+      "goal": "x"
+    }
+  ],
+  "migrate": [
+    {
+      "name": "every kind of card of schema 1",
+      "json": "{\"schema\":1,\"decks\":[{\"code\":\"AIKO\",\"name\":\"Aiko\"}],\"cards\":[{\"number\":1,\"title\":\"T\",\"created\":\"2026-11-23T10:00:00+01:00\",\"deck\":\"AIKO\",\"status\":\"Backlog\",\"position\":1},{\"number\":2,\"title\":\"T\",\"created\":\"2026-11-23T10:00:00+01:00\",\"deck\":\"AIKO\",\"status\":\"Todo\",\"position\":5},{\"number\":3,\"title\":\"T\",\"created\":\"2026-11-23T10:00:00+01:00\",\"deck\":\"AIKO\",\"status\":\"Todo\",\"position\":2,\"focus\":{\"list\":\"Today\",\"order\":1,\"must\":true}},{\"number\":4,\"title\":\"T\",\"created\":\"2026-11-23T10:00:00+01:00\",\"deck\":\"AIKO\",\"status\":\"Done\",\"position\":9,\"focus\":{\"list\":\"Today\",\"order\":0},\"doneAt\":\"2026-11-23T09:00:00+01:00\"},{\"number\":5,\"title\":\"T\",\"created\":\"2026-11-23T10:00:00+01:00\",\"deck\":\"AIKO\",\"status\":\"Done\",\"position\":3},{\"number\":6,\"title\":\"T\",\"created\":\"2026-11-23T10:00:00+01:00\",\"deck\":\"AIKO\",\"status\":\"Backlog\",\"position\":0},{\"number\":7,\"title\":\"T\",\"created\":\"2026-11-23T10:00:00+01:00\",\"deck\":\"AIKO\",\"status\":\"Todo\",\"position\":1,\"focus\":{\"list\":\"Week\",\"order\":2}},{\"number\":8,\"title\":\"T\",\"created\":\"2026-11-23T10:00:00+01:00\",\"status\":\"Todo\",\"position\":0}]}",
+      "cards": {
+        "1": [
+          "Later",
+          3
+        ],
+        "2": [
+          "Later",
+          1
+        ],
+        "3": [
+          "Today",
+          1
+        ],
+        "4": [
+          "Done",
+          0
+        ],
+        "5": [
+          "Done",
+          3
+        ],
+        "6": [
+          "Later",
+          2
+        ],
+        "7": [
+          "Week",
+          2
+        ],
+        "8": [
+          "Later",
+          0
+        ]
+      }
+    },
+    {
+      "name": "a file of schema 2 stays as it is",
+      "json": "{\"schema\":2,\"decks\":[{\"code\":\"AIKO\",\"name\":\"Aiko\"}],\"cards\":[{\"number\":1,\"title\":\"T\",\"created\":\"2026-11-23T10:00:00+01:00\",\"deck\":\"AIKO\",\"when\":\"Week\",\"order\":3}]}",
+      "cards": {
+        "1": [
+          "Week",
+          3
+        ]
+      }
+    }
+  ]
+}

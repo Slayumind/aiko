@@ -99,7 +99,7 @@ public enum VoiceHint {
     /// answer with its prompt: on 2026-10-15 OpenAI wrote the whole hint for an English sentence.
     /// A sentence of three or more parts, every one an item of the hint, is that. So is one of four
     /// or more items and one other part: on 2026-10-23 OpenAI gave the hint back in the middle of
-    /// speech five times, with the folder kodland spelled кодland.
+    /// speech five times, with the folder kodiaks spelled кодiaks.
     public static func isEcho(_ phrase: String, hint: String) -> Bool {
         let items = Set(parts(hint))
         let said = parts(phrase)

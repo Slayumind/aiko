@@ -8,7 +8,7 @@ import Foundation
 /// the folders, the login item and the line in the shell profile behind, so Aiko does that work
 /// itself while it is still running. Nothing here asks anything: the person already answered.
 ///
-/// One answer is carried in: whether the memory stays. Only the settings page removes Aiko here,
+/// Two answers are carried in: whether the memory and the Office stay. Only the settings page removes Aiko here,
 /// so there is always somebody to ask; Windows also has a hook with no window, and keeps it there.
 ///
 /// The twin of Uninstall.cs, which the Windows installer calls instead.
@@ -34,6 +34,7 @@ enum Uninstall {
     /// from a disk image or the Downloads folder, which macOS runs from a read-only place of its
     /// own (App Translocation).
     static var canBinTheApp: Bool {
+        if ApartHome.on { return false }
         let bundle = Bundle.main.bundleURL.path
         if bundle.contains("/AppTranslocation/") { return false }
 
@@ -46,8 +47,11 @@ enum Uninstall {
     /// Claude Code, then what Aiko put outside itself, then Aiko's own files, and the app last.
     ///
     /// Runs off the window's thread: Claude Code may take seconds to answer.
-    static func everything(keepMemory: Bool) -> Outcome {
+    static func everything(keepMemory: Bool, keepOffice: Bool) -> Outcome {
         let deadline = Date().addingTimeInterval(pluginBudget)
+
+        // Read before Aiko's folders go: the file that names the Office folders is in one of them.
+        let offices = UninstallPlan.keepsOffice(keepOffice) ? [] : officeFolders()
         let folders = claudeFoldersAikoMayHaveTouched()
 
         // Somebody else's file first, while everything Aiko needs is still in place: the status
@@ -73,14 +77,26 @@ enum Uninstall {
 
         let outcome = binTheApp() ? Outcome.done : .appStays
 
-        // The last line: after this the folder the log lives in is gone, and writing would make it
-        // again.
+        // The last line: after this nothing is written, as writing would make the folders again.
         Log.write("uninstall: \(folders.count) Claude Code folders put back, "
             + "app \(outcome == .done ? "in the Bin" : "left in place")")
+        Store.markRemoved()
         removeOwnFolders(
             keepMemory: UninstallPlan.keepsMemory(keepMemory, worthKeeping: memoryIsWorthKeeping))
 
+        // The Offices the person chose to let go (D-601). The list comes from the plan only, so
+        // nothing outside ~/Aiko/office-* is on it.
+        for folder in offices {
+            try? FileManager.default.removeItem(atPath: folder)
+        }
+
         return outcome
+    }
+
+    /// The Office folders Aiko made that are on this disk now: what «Сохранить Офис» is about.
+    static func officeFolders() -> [String] {
+        UninstallPlan.officeFoldersToDelete(Store.environments(), .macOS, Store.home)
+            .filter { FileManager.default.fileExists(atPath: $0) }
     }
 
     /// Whether there is a memory to keep, for the window to offer the choice and for the removal.

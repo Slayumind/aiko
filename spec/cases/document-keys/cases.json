@@ -1,0 +1,117 @@
+{
+  "about": "The keys line of a card or a release in the panel (mock-go, D-553, D-579, D-585). card and release: a state and the pairs of its keys line in each language, each pair as [key, verb, tone], and the action of each pair. An item or a criterion is ticked by a click, so no pair ticks one; ↑↓ select the neighbour row of the screen; Shift+←→ moves an open card or a release one step along its row (D-588). press: a key pressed with the card in the panel and the action it does, null when the line has no open pair for it (a closed pair waits). strip: the words of the red strip before a release or a goal goes, {0} for its name. session: the line of a linked session after so many minutes.",
+  "card": [
+    {
+      "name": "before the start: done waits for four items",
+      "state": { "open": 4, "done": false, "session": false, "deleting": false },
+      "ru": [["Ctrl+Enter", "в сессию", "Ready"], ["↑↓", "карточка", "Normal"], ["Shift+←→", "сдвинуть", "Normal"], ["D", "готово · ещё 4", "Closed"], ["C", "комментарий", "Normal"], ["E", "изменить", "Normal"], ["A", "в архив", "Normal"], ["Del", "удалить", "Danger"], ["Esc", "снять выбор", "Normal"]],
+      "en": [["Ctrl+Enter", "to session", "Ready"], ["↑↓", "card", "Normal"], ["Shift+←→", "move", "Normal"], ["D", "done · 4 more", "Closed"], ["C", "comment", "Normal"], ["E", "edit", "Normal"], ["A", "archive", "Normal"], ["Del", "delete", "Danger"], ["Esc", "clear", "Normal"]],
+      "actions": ["Session", "Neighbor", "Step", "Done", "Comment", "Edit", "Archive", "Delete", "Close"]
+    },
+    {
+      "name": "a session works on it: Ctrl+Enter goes there",
+      "state": { "open": 1, "done": false, "session": true, "deleting": false },
+      "ru": [["Ctrl+Enter", "в сессию · идёт", "Ready"], ["↑↓", "карточка", "Normal"], ["Shift+←→", "сдвинуть", "Normal"], ["D", "готово · ещё 1", "Closed"], ["C", "комментарий", "Normal"], ["E", "изменить", "Normal"], ["A", "в архив", "Normal"], ["Del", "удалить", "Danger"], ["Esc", "снять выбор", "Normal"]],
+      "en": [["Ctrl+Enter", "to session · running", "Ready"], ["↑↓", "card", "Normal"], ["Shift+←→", "move", "Normal"], ["D", "done · 1 more", "Closed"], ["C", "comment", "Normal"], ["E", "edit", "Normal"], ["A", "archive", "Normal"], ["Del", "delete", "Danger"], ["Esc", "clear", "Normal"]],
+      "actions": ["Session", "Neighbor", "Step", "Done", "Comment", "Edit", "Archive", "Delete", "Close"]
+    },
+    {
+      "name": "every item ticked, or no checklist: done is ready",
+      "state": { "open": 0, "done": false, "session": false, "deleting": false },
+      "ru": [["Ctrl+Enter", "в сессию", "Ready"], ["↑↓", "карточка", "Normal"], ["Shift+←→", "сдвинуть", "Normal"], ["D", "готово", "Ready"], ["C", "комментарий", "Normal"], ["E", "изменить", "Normal"], ["A", "в архив", "Normal"], ["Del", "удалить", "Danger"], ["Esc", "снять выбор", "Normal"]],
+      "en": [["Ctrl+Enter", "to session", "Ready"], ["↑↓", "card", "Normal"], ["Shift+←→", "move", "Normal"], ["D", "done", "Ready"], ["C", "comment", "Normal"], ["E", "edit", "Normal"], ["A", "archive", "Normal"], ["Del", "delete", "Danger"], ["Esc", "clear", "Normal"]],
+      "actions": ["Session", "Neighbor", "Step", "Done", "Comment", "Edit", "Archive", "Delete", "Close"]
+    },
+    {
+      "name": "done: it goes back, to the archive or away; its checklist stays as it was done",
+      "state": { "open": 0, "done": true, "session": false, "deleting": false },
+      "ru": [["Ctrl+Enter", "в сессию", "Ready"], ["↑↓", "карточка", "Normal"], ["D", "не готово", "Normal"], ["C", "комментарий", "Normal"], ["E", "изменить", "Normal"], ["A", "в архив", "Normal"], ["Del", "удалить", "Danger"], ["Esc", "снять выбор", "Normal"]],
+      "en": [["Ctrl+Enter", "to session", "Ready"], ["↑↓", "card", "Normal"], ["D", "not done", "Normal"], ["C", "comment", "Normal"], ["E", "edit", "Normal"], ["A", "archive", "Normal"], ["Del", "delete", "Danger"], ["Esc", "clear", "Normal"]],
+      "actions": ["Session", "Neighbor", "Undone", "Comment", "Edit", "Archive", "Delete", "Close"]
+    },
+    {
+      "name": "the strip asks",
+      "state": { "open": 4, "done": false, "session": false, "deleting": true },
+      "ru": [["Space 0,5с", "удалить навсегда", "Danger"], ["Esc", "отмена", "Normal"]],
+      "en": [["Space 0.5s", "delete forever", "Danger"], ["Esc", "cancel", "Normal"]],
+      "actions": ["DeleteForever", "Cancel"]
+    }
+  ],
+  "release": [
+    {
+      "name": "open: ship waits for one criterion",
+      "state": { "criteria": 4, "open": 1, "shipped": false, "goal": false, "session": false, "deleting": false },
+      "ru": [["Ctrl+Enter", "в сессию", "Ready"], ["↑↓", "релиз", "Normal"], ["Shift+←→", "сдвинуть", "Normal"], ["Space", "выпустить · ещё 1", "Closed"], ["E", "изменить", "Normal"], ["Del", "удалить", "Danger"], ["Esc", "снять выбор", "Normal"]],
+      "en": [["Ctrl+Enter", "to session", "Ready"], ["↑↓", "release", "Normal"], ["Shift+←→", "move", "Normal"], ["Space", "ship · 1 more", "Closed"], ["E", "edit", "Normal"], ["Del", "delete", "Danger"], ["Esc", "clear", "Normal"]],
+      "actions": ["Session", "Neighbor", "Step", "Ship", "Edit", "Delete", "Close"]
+    },
+    {
+      "name": "every criterion ticked: ship is ready",
+      "state": { "criteria": 4, "open": 0, "shipped": false, "goal": false, "session": true, "deleting": false },
+      "ru": [["Ctrl+Enter", "в сессию · идёт", "Ready"], ["↑↓", "релиз", "Normal"], ["Shift+←→", "сдвинуть", "Normal"], ["Space 0,5с", "выпустить", "Ready"], ["E", "изменить", "Normal"], ["Del", "удалить", "Danger"], ["Esc", "снять выбор", "Normal"]],
+      "en": [["Ctrl+Enter", "to session · running", "Ready"], ["↑↓", "release", "Normal"], ["Shift+←→", "move", "Normal"], ["Space 0.5s", "ship", "Ready"], ["E", "edit", "Normal"], ["Del", "delete", "Danger"], ["Esc", "clear", "Normal"]],
+      "actions": ["Session", "Neighbor", "Step", "Ship", "Edit", "Delete", "Close"]
+    },
+    {
+      "name": "a goal is reached, not shipped",
+      "state": { "criteria": 2, "open": 0, "shipped": false, "goal": true, "session": false, "deleting": false },
+      "ru": [["Ctrl+Enter", "в сессию", "Ready"], ["↑↓", "цель", "Normal"], ["Shift+←→", "сдвинуть", "Normal"], ["Space 0,5с", "достигнута", "Ready"], ["E", "изменить", "Normal"], ["Del", "удалить", "Danger"], ["Esc", "снять выбор", "Normal"]],
+      "en": [["Ctrl+Enter", "to session", "Ready"], ["↑↓", "goal", "Normal"], ["Shift+←→", "move", "Normal"], ["Space 0.5s", "reached", "Ready"], ["E", "edit", "Normal"], ["Del", "delete", "Danger"], ["Esc", "clear", "Normal"]],
+      "actions": ["Session", "Neighbor", "Step", "Ship", "Edit", "Delete", "Close"]
+    },
+    {
+      "name": "shipped: the draft of notes, the deck and close",
+      "state": { "criteria": 4, "open": 0, "shipped": true, "goal": false, "session": false, "deleting": false },
+      "ru": [["C", "черновик заметок", "Normal"], ["Enter", "колода", "Normal"], ["Esc", "снять выбор", "Normal"]],
+      "en": [["C", "draft notes", "Normal"], ["Enter", "deck", "Normal"], ["Esc", "clear", "Normal"]],
+      "actions": ["CopyNotes", "Deck", "Close"]
+    },
+    {
+      "name": "a reached goal: only the deck and close, no notes",
+      "state": { "criteria": 2, "open": 0, "shipped": true, "goal": true, "session": false, "deleting": false },
+      "ru": [["Enter", "колода", "Normal"], ["Esc", "снять выбор", "Normal"]],
+      "en": [["Enter", "deck", "Normal"], ["Esc", "clear", "Normal"]],
+      "actions": ["Deck", "Close"]
+    },
+    {
+      "name": "the strip asks",
+      "state": { "criteria": 4, "open": 1, "shipped": false, "goal": false, "session": false, "deleting": true },
+      "ru": [["Space 0,5с", "удалить навсегда", "Danger"], ["Esc", "отмена", "Normal"]],
+      "en": [["Space 0.5s", "delete forever", "Danger"], ["Esc", "cancel", "Normal"]],
+      "actions": ["DeleteForever", "Cancel"]
+    }
+  ],
+  "press": [
+    { "card": { "open": 4, "done": false, "session": false, "deleting": false }, "key": "Ctrl+Enter", "action": "Session" },
+    { "card": { "open": 4, "done": false, "session": true, "deleting": false }, "key": "Ctrl+Enter", "action": "Session" },
+    { "card": { "open": 4, "done": false, "session": false, "deleting": false }, "key": "Enter", "action": null },
+    { "card": { "open": 4, "done": false, "session": false, "deleting": false }, "key": "D", "action": null },
+    { "card": { "open": 0, "done": false, "session": false, "deleting": false }, "key": "D", "action": "Done" },
+    { "card": { "open": 0, "done": true, "session": false, "deleting": false }, "key": "D", "action": "Undone" },
+    { "card": { "open": 0, "done": true, "session": false, "deleting": false }, "key": "Del", "action": "Delete" },
+    { "card": { "open": 4, "done": false, "session": false, "deleting": false }, "key": "↑↓", "action": "Neighbor" },
+    { "card": { "open": 4, "done": false, "session": false, "deleting": false }, "key": "Shift+←→", "action": "Step" },
+    { "card": { "open": 0, "done": true, "session": false, "deleting": false }, "key": "Shift+←→", "action": null },
+    { "card": { "open": 4, "done": false, "session": false, "deleting": false }, "key": "C", "action": "Comment" },
+    { "card": { "open": 4, "done": false, "session": false, "deleting": false }, "key": "E", "action": "Edit" },
+    { "card": { "open": 4, "done": false, "session": false, "deleting": false }, "key": "Space", "action": null },
+    { "card": { "open": 4, "done": false, "session": false, "deleting": false }, "key": "Ctrl+Del", "action": null },
+    { "card": { "open": 4, "done": false, "session": false, "deleting": true }, "key": "Space", "action": "DeleteForever" },
+    { "card": { "open": 4, "done": false, "session": false, "deleting": true }, "key": "Esc", "action": "Cancel" },
+    { "card": { "open": 4, "done": false, "session": false, "deleting": true }, "key": "↑↓", "action": null },
+    { "card": { "open": 4, "done": false, "session": false, "deleting": false }, "key": "S", "action": null },
+    { "card": { "open": 0, "done": true, "session": false, "deleting": false }, "key": "A", "action": "Archive" }
+  ],
+  "strip": [
+    { "criteria": 4, "cards": 3, "goal": false, "ru": "Релиз {0} и его 4 критерия вернуть будет нельзя. 3 карточки останутся в колоде без релиза.", "en": "Release {0} and its 4 criteria can't be brought back. 3 cards stay in the deck without a release." },
+    { "criteria": 1, "cards": 1, "goal": false, "ru": "Релиз {0} и его 1 критерий вернуть будет нельзя. 1 карточка останется в колоде без релиза.", "en": "Release {0} and its 1 criterion can't be brought back. 1 card stays in the deck without a release." },
+    { "criteria": 5, "cards": 11, "goal": false, "ru": "Релиз {0} и его 5 критериев вернуть будет нельзя. 11 карточек останутся в колоде без релиза.", "en": "Release {0} and its 5 criteria can't be brought back. 11 cards stay in the deck without a release." },
+    { "criteria": 0, "cards": 0, "goal": false, "ru": "Релиз {0} вернуть будет нельзя.", "en": "Release {0} can't be brought back." },
+    { "criteria": 2, "cards": 21, "goal": true, "ru": "Цель {0} и её 2 критерия вернуть будет нельзя. 21 карточка останется в колоде без цели.", "en": "Goal {0} and its 2 criteria can't be brought back. 21 cards stay in the deck without a goal." }
+  ],
+  "session": [
+    { "minutes": 12, "ru": "Aiko · 12м", "en": "Aiko · 12m" },
+    { "minutes": 0, "ru": "Aiko · <1м", "en": "Aiko · <1m" },
+    { "minutes": 95, "ru": "Aiko · 1ч 35м", "en": "Aiko · 1h 35m" }
+  ]
+}

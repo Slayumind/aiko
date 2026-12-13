@@ -11,30 +11,39 @@ enum StatusIcon {
     /// ring: the environment the icon shows. dot: the other one, or nil with a single environment.
     /// Both nil means Claude Code has not reported yet, and the ring is dashed.
     /// frame: where the icon is between the rings and a face. Without one, only the rings.
+    /// plate: the dark plate of the app icon under it all, for the Dock (D-617). White is seen on it
+    /// on any Dock; the menu bar icon has no plate.
     static func image(
         size: CGFloat,
         ring: CardRow?,
         dot: CardRow?,
         frame: IconFrame = .rings,
         face: FacePicture? = nil,
-        badge: SessionBadge = .none
+        badge: SessionBadge = .none,
+        plate: Bool = false
     ) -> NSImage {
         let image = NSImage(size: NSSize(width: size, height: size), flipped: false) { _ in
             // Drawing happens on a 16 unit grid and is scaled to the real size, so the icon keeps
-            // the same proportions whatever the menu bar asks for.
-            let scale = size / RingArt.grid
-            let centre = NSPoint(x: RingArt.centre * scale, y: RingArt.centre * scale)
+            // the same proportions whatever the menu bar asks for. With a plate the grid is the plate.
+            let side = plate ? size * RingArt.plateShare : size
+            let scale = side / RingArt.grid
+            let centre = NSPoint(x: size / 2, y: size / 2)
 
             // The rings and the face keep one unit away from the sign of the sessions, so it never
             // melts into the arc under it (BadgeDrawing.CutUnder on Windows).
             NSGraphicsContext.saveGraphicsState()
             BadgePaint.cutUnder(size, badge)?.addClip()
+            if plate {
+                drawPlate(centre, side)
+            }
+
             if frame.ringOpacity > 0 {
-                drawRings(centre, scale, ring, dot, frame)
+                drawRings(centre, scale, ring, dot, frame, plate: plate)
             }
 
             if let face, frame.showsFace {
-                drawFace(face, size, centre, frame)
+                // On the plate the face takes the whole place of the rings, inside its edge.
+                drawFace(face, plate ? side * (1 - (2 * RingArt.plateFaceInset)) : side, centre, frame)
             }
             NSGraphicsContext.restoreGraphicsState()
 
@@ -48,16 +57,22 @@ enum StatusIcon {
         return image
     }
 
+    private static func drawPlate(_ centre: NSPoint, _ side: CGFloat) {
+        let corner = side * RingArt.plateCorner
+        Theme.nsColour(RingArt.plate).setFill()
+        NSBezierPath(roundedRect: square(centre, side), xRadius: corner, yRadius: corner).fill()
+    }
+
     private static func drawRings(
-        _ centre: NSPoint, _ scale: CGFloat, _ ring: CardRow?, _ dot: CardRow?, _ frame: IconFrame
+        _ centre: NSPoint, _ scale: CGFloat, _ ring: CardRow?, _ dot: CardRow?, _ frame: IconFrame, plate: Bool
     ) {
         NSGraphicsContext.saveGraphicsState()
         defer { NSGraphicsContext.restoreGraphicsState() }
 
         scaled(around: centre, by: frame.ringScale)
 
-        let radius = RingArt.ringRadius * scale
-        let thickness = RingArt.ringThickness * scale
+        let radius = (plate ? RingArt.plateRingRadius : RingArt.ringRadius) * scale
+        let thickness = (plate ? RingArt.plateRingThickness : RingArt.ringThickness) * scale
         let alpha = CGFloat(frame.ringOpacity)
 
         // The arc grows back from zero when the rings return.
@@ -69,21 +84,18 @@ enum StatusIcon {
             percent: percent,
             tone: ring?.tone ?? .unknown,
             alpha: alpha,
-            onDark: false)
+            onDark: plate,
+            full: ring?.percent)
 
         if ring != nil, let dot {
-            Theme.nsColour(RingArt.limitColour(for: dot.tone, onDark: false)).withAlphaComponent(alpha).setFill()
-            let dotRadius = RingArt.dotRadius * scale
-            NSBezierPath(ovalIn: NSRect(
-                x: centre.x - dotRadius,
-                y: centre.y - dotRadius,
-                width: dotRadius * 2,
-                height: dotRadius * 2)).fill()
+            Theme.nsColour(RingArt.limitColour(for: dot.tone, percent: dot.percent, onDark: plate)).withAlphaComponent(alpha).setFill()
+            let dotRadius = (plate ? RingArt.plateDotRadius : RingArt.dotRadius) * scale
+            NSBezierPath(ovalIn: square(centre, dotRadius * 2)).fill()
         }
     }
 
     private static func drawFace(
-        _ face: FacePicture, _ size: CGFloat, _ centre: NSPoint, _ frame: IconFrame
+        _ face: FacePicture, _ side: CGFloat, _ centre: NSPoint, _ frame: IconFrame
     ) {
         NSGraphicsContext.saveGraphicsState()
         defer { NSGraphicsContext.restoreGraphicsState() }
@@ -91,8 +103,12 @@ enum StatusIcon {
         scaled(around: centre, by: frame.faceScale)
         FacePaint.drawUpwards(
             face,
-            in: NSRect(x: 0, y: 0, width: size, height: size),
+            in: square(centre, side),
             alpha: CGFloat(frame.faceOpacity))
+    }
+
+    private static func square(_ centre: NSPoint, _ side: CGFloat) -> NSRect {
+        NSRect(x: centre.x - (side / 2), y: centre.y - (side / 2), width: side, height: side)
     }
 
     private static func scaled(around centre: NSPoint, by scale: Double) {

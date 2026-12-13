@@ -84,9 +84,9 @@ struct PaletteView: View {
             // Russian keys are longer than the card: they go on, never cut at its edge.
             Text(state.keys)
                 .font(Theme.mono(Theme.textTiny))
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(Lit(Theme.muted))
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 14)
+                .padding(.horizontal, Theme.listInset)
                 .padding(.top, 8)
                 .padding(.bottom, 9)
         }
@@ -96,12 +96,12 @@ struct PaletteView: View {
 
     private var field: some View {
         HStack(spacing: 10) {
-            LineMark(data: "M8,8 m-5.5,0 a5.5,5.5 0 1,0 11,0 a5.5,5.5 0 1,0 -11,0 M12,12 L16,16")
+            Glyph("search", .medium, Theme.muted)
             ZStack(alignment: .leading) {
                 if state.query.isEmpty {
                     Text(state.hint)
                         .font(Theme.mono(Theme.textBody))
-                        .foregroundStyle(Theme.muted)
+                        .foregroundStyle(Lit(Theme.muted))
                         .padding(.leading, 2)
                         .allowsHitTesting(false)
                 }
@@ -119,7 +119,7 @@ struct PaletteView: View {
                     }
             }
         }
-        .padding(.horizontal, 14)
+        .padding(.horizontal, Theme.listInset)
         .padding(.vertical, 10)
     }
 
@@ -132,8 +132,8 @@ struct PaletteView: View {
                         if !group.title.isEmpty {
                             Text(group.title)
                                 .font(Theme.mono(Theme.textTiny))
-                                .foregroundStyle(Theme.muted)
-                                .padding(.horizontal, 8)
+                                .foregroundStyle(Lit(Theme.muted))
+                                .padding(.horizontal, Theme.listInset)
                                 .padding(.top, 8)
                                 .padding(.bottom, 4)
                         }
@@ -143,8 +143,6 @@ struct PaletteView: View {
                         }
                     }
                 }
-                .padding(.horizontal, 6)
-                .padding(.vertical, 4)
             }
             .frame(maxHeight: Self.mostHeight)
             .fixedSize(horizontal: false, vertical: true)
@@ -166,19 +164,19 @@ struct PaletteView: View {
                 if !row.meta.isEmpty {
                     Text(row.meta)
                         .font(Theme.mono(Theme.textSmall))
-                        .foregroundStyle(Theme.muted)
+                        .foregroundStyle(Lit(Theme.muted))
                         .lineLimit(1)
                 }
             }
             if !row.snippet.isEmpty {
                 Self.marked(row.snippet)
                     .font(Theme.mono(Theme.textSmall))
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(Lit(Theme.muted))
                     .lineLimit(1)
                     .truncationMode(.tail)
             }
         }
-        .padding(.horizontal, 8)
+        .padding(.horizontal, Theme.listInset)
         .padding(.vertical, 7)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(index == state.lit ? Theme.raised : .clear)

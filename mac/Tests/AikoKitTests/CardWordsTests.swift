@@ -268,19 +268,18 @@ struct CardWordsTests {
 
     @Test
     func theSameCardSpeaksRussianWhenAsked() {
-        Strings.language = .russian
-        defer { Strings.language = .english }
+        Strings.$spoken.withValue(.russian) {
+            let model = CardModel.from(
+                [card("Personal", 42)],
+                Self.now,
+                accounts: ["Personal": CardAccount(plan: "Max 5x", signedIn: true)],
+                timeZone: Self.utcZone)
 
-        let model = CardModel.from(
-            [card("Personal", 42)],
-            Self.now,
-            accounts: ["Personal": CardAccount(plan: "Max 5x", signedIn: true)],
-            timeZone: Self.utcZone)
-
-        #expect(model.updated == "обновлено в 12:00")
-        #expect(model.blocks[0].state == "сейчас работает")
-        #expect(model.blocks[0].rows[0].name == "5 часов")
-        #expect(model.blocks[0].rows[0].percent == "42%")
+            #expect(model.updated == "обновлено в 12:00")
+            #expect(model.blocks[0].state == "сейчас работает")
+            #expect(model.blocks[0].rows[0].name == "5 часов")
+            #expect(model.blocks[0].rows[0].percent == "42%")
+        }
     }
 
     @Test
@@ -305,49 +304,48 @@ struct CardWordsTests {
     /// The rows of spec/cases/card-words, which the Windows core reads too, in both languages.
     @Test(arguments: [(StringLanguage.english, "en"), (StringLanguage.russian, "ru")])
     func everyWordOfTheTableIsSaidTheSame(_ language: StringLanguage, _ column: String) {
-        Strings.language = language
-        defer { Strings.language = .english }
+        Strings.$spoken.withValue(language) {
+            let cases = SpecCases.json("card-words")
+            let zero = Date(timeIntervalSince1970: 0)
 
-        let cases = SpecCases.json("card-words")
-        let zero = Date(timeIntervalSince1970: 0)
+            for row in cases["window"]?.arrayValue ?? [] {
+                #expect(CardText.windowName(Self.kind(row["kind"]?.stringValue), row["model"]?.stringValue)
+                    == row[column]?.stringValue)
+            }
 
-        for row in cases["window"]?.arrayValue ?? [] {
-            #expect(CardText.windowName(Self.kind(row["kind"]?.stringValue), row["model"]?.stringValue)
-                == row[column]?.stringValue)
-        }
+            for row in cases["short"]?.arrayValue ?? [] {
+                #expect(CardText.shortWindowName(Self.kind(row["kind"]?.stringValue), row["model"]?.stringValue)
+                    == row[column]?.stringValue)
+            }
 
-        for row in cases["short"]?.arrayValue ?? [] {
-            #expect(CardText.shortWindowName(Self.kind(row["kind"]?.stringValue), row["model"]?.stringValue)
-                == row[column]?.stringValue)
-        }
+            for row in cases["countdown"]?.arrayValue ?? [] {
+                let countdown = ResetCountdown.between(zero, zero.addingTimeInterval(row["resetsIn"]?.doubleValue ?? 0))
+                #expect(CardText.countdown(countdown) == row[column]?.stringValue)
+            }
 
-        for row in cases["countdown"]?.arrayValue ?? [] {
-            let countdown = ResetCountdown.between(zero, zero.addingTimeInterval(row["resetsIn"]?.doubleValue ?? 0))
-            #expect(CardText.countdown(countdown) == row[column]?.stringValue)
-        }
+            for row in cases["percent"]?.arrayValue ?? [] {
+                #expect(CardText.percent(Int(row["percent"]?.int64Value ?? 0)) == row[column]?.stringValue)
+            }
 
-        for row in cases["percent"]?.arrayValue ?? [] {
-            #expect(CardText.percent(Int(row["percent"]?.int64Value ?? 0)) == row[column]?.stringValue)
-        }
+            for row in cases["tone"]?.arrayValue ?? [] {
+                #expect(CardText.tone(Self.tone(row["tone"]?.stringValue)) == row[column]?.stringValue)
+            }
 
-        for row in cases["tone"]?.arrayValue ?? [] {
-            #expect(CardText.tone(Self.tone(row["tone"]?.stringValue)) == row[column]?.stringValue)
-        }
+            for row in cases["resets"]?.arrayValue ?? [] {
+                let countdown = ResetCountdown.between(zero, zero.addingTimeInterval(row["resetsIn"]?.doubleValue ?? 0))
+                #expect(CardText.resets(countdown) == row[column]?.stringValue)
+            }
 
-        for row in cases["resets"]?.arrayValue ?? [] {
-            let countdown = ResetCountdown.between(zero, zero.addingTimeInterval(row["resetsIn"]?.doubleValue ?? 0))
-            #expect(CardText.resets(countdown) == row[column]?.stringValue)
-        }
+            for row in cases["pace"]?.arrayValue ?? [] {
+                let pace = PaceEstimate(verdict: Self.verdict(row["verdict"]?.stringValue), timeLeft: row["timeLeft"]?.doubleValue ?? 0)
+                #expect(CardText.pace(pace) == row[column]?.stringValue)
+            }
 
-        for row in cases["pace"]?.arrayValue ?? [] {
-            let pace = PaceEstimate(verdict: Self.verdict(row["verdict"]?.stringValue), timeLeft: row["timeLeft"]?.doubleValue ?? 0)
-            #expect(CardText.pace(pace) == row[column]?.stringValue)
-        }
-
-        for row in cases["updated"]?.arrayValue ?? [] {
-            let at = row["at"]?.doubleValue.map { Date(timeIntervalSince1970: $0) }
-            #expect(CardText.updated(Self.freshness(row["freshness"]?.stringValue), at, timeZone: Self.utcZone)
-                == row[column]?.stringValue)
+            for row in cases["updated"]?.arrayValue ?? [] {
+                let at = row["at"]?.doubleValue.map { Date(timeIntervalSince1970: $0) }
+                #expect(CardText.updated(Self.freshness(row["freshness"]?.stringValue), at, timeZone: Self.utcZone)
+                    == row[column]?.stringValue)
+            }
         }
     }
 

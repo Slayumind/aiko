@@ -2,15 +2,11 @@ import AikoKit
 import AppKit
 import SwiftUI
 
-/// The left side of the terminal window, the twin of TerminalPanel.SessionList.cs: the sessions of
-/// the chosen environment by folder. Each folder shows three quiet buttons under the mouse: Claude
-/// Code and a command line in it with no question (D-350), and the folder in Finder (D-408). A row
-/// says what runs in it, its name and its state, and under them what it did last or when it was used.
+/// The list of sessions (D-557), the twin of TerminalPanel.SessionList.cs: the folders, and in each
+/// row the state sign at the left, the name and the time at the right. The chosen row has the ground
+/// of the list from edge to edge.
 struct SessionListView: View {
     @ObservedObject var state: TerminalState
-
-    /// In the card of a narrow window the list is only as tall as its rows, up to the card.
-    var inCard = false
 
     /// Where each row stands in the list, for the drag.
     @State private var frames: [String: CGRect] = [:]
@@ -22,40 +18,33 @@ struct SessionListView: View {
     @State private var landing = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 0) {
-                    ForEach(state.groups, id: \.folder) { group in
-                        GroupHeader(group: group, state: state)
-                        ForEach(group.rows, id: \.id) { row in
-                            SessionRowView(row: row, chosen: row.id == state.chosen && !state.settingsOpen, state: state)
-                                .opacity(drag?.id == row.id ? RowDragLook.pale : 1)
-                                .offset(y: shift(row.id))
-                                .background(GeometryReader { place in
-                                    Color.clear.preference(key: RowFrames.self, value: [row.id: place.frame(in: .named(RowDragLook.space))])
-                                })
-                                .gesture(dragGesture(row.id, group.rows.map(\.id)))
-                        }
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                ForEach(state.groups, id: \.folder) { group in
+                    GroupHeader(group: group, state: state)
+                    ForEach(group.rows, id: \.id) { row in
+                        SessionRowView(row: row, chosen: row.id == state.chosen, state: state)
+                            .opacity(drag?.id == row.id ? RowDragLook.pale : 1)
+                            .offset(y: shift(row.id))
+                            .background(GeometryReader { place in
+                                Color.clear.preference(key: RowFrames.self, value: [row.id: place.frame(in: .named(RowDragLook.space))])
+                            })
+                            .gesture(dragGesture(row.id, group.rows.map(\.id)))
                     }
                 }
-                .padding(.top, 4)
-                .coordinateSpace(name: RowDragLook.space)
-                .onPreferenceChange(RowFrames.self) { found in
-                    if drag == nil {
-                        frames = found
-                        state.rowFramesForCheck = found
-                    }
-                }
-                .overlay(alignment: .topLeading) { copy }
             }
-            .fixedSize(horizontal: false, vertical: inCard)
-            newSession
+            .padding(.bottom, 8)
+            .coordinateSpace(name: RowDragLook.space)
+            .onPreferenceChange(RowFrames.self) { found in
+                if drag == nil {
+                    frames = found
+                    state.rowFramesForCheck = found
+                }
+            }
+            .overlay(alignment: .topLeading) { copy }
         }
-        .frame(maxHeight: inCard ? nil : .infinity, alignment: .top)
         .background(Theme.background)
-        .overlay(alignment: .trailing) {
-            if !inCard { Rule(down: true) }
-        }
+        .limitTint(state.limitStep)
     }
 
     // ---- moving a session in its folder (D-400, D-401), the twin of RowDrag.cs ----
@@ -122,7 +111,7 @@ struct SessionListView: View {
     @ViewBuilder private var copy: some View {
         if let drag, let frame = frames[drag.id],
            let row = state.groups.flatMap(\.rows).first(where: { $0.id == drag.id }) {
-            SessionRowView(row: row, chosen: row.id == state.chosen, state: state)
+            SessionRowView(row: row, chosen: false, state: state)
                 .frame(width: frame.width)
                 .background(Theme.raised)
                 .rotationEffect(.degrees(landing ? 0 : RowDragLook.tilt))
@@ -131,17 +120,10 @@ struct SessionListView: View {
                 .allowsHitTesting(false)
         }
     }
-
-    /// One button under the list: the quick pick of a folder, with its key (D-353).
-    private var newSession: some View {
-        WindowButton(title: Strings.terminalNewSession, look: .outlined, plus: true, aside: Strings.terminalNewSessionKey) {
-            state.onNewInOtherFolder?()
-        }
-        .padding(8)
-    }
 }
 
-/// The folder of a group, and under the mouse its three buttons.
+/// The folder of a group, and under the mouse its three quiet buttons: a session of Claude Code and
+/// a command line in this folder, with no question (D-350), and the folder in Finder (D-408).
 private struct GroupHeader: View {
     let group: RowGroup
     @ObservedObject var state: TerminalState
@@ -151,43 +133,42 @@ private struct GroupHeader: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            Text(group.name)
-                .font(Theme.mono(Theme.textTiny))
-                .foregroundStyle(Theme.muted)
-                .lineLimit(1)
-                .truncationMode(.tail)
+            GlitchName(
+                text: group.name, size: Theme.textTiny, tone: LimitTint.folder(state.limitStep), glitches: state.glitches)
             Spacer(minLength: 4)
+            // The buttons take no height: the name keeps the rhythm of the column (D-595).
             HStack(spacing: 0) {
-                small("M5,0 L5,10 M0,5 L10,5", Strings.terminalGroupNewSession) { state.onNew?(group.folder, .claude) }
-                small("M0,1 L4,5 L0,9 M6,9 L11,9", Strings.terminalGroupNewShell) { state.onNew?(group.folder, .shell) }
-                small("M0.5,1.5 L4,1.5 L5.5,3 L11.5,3 L11.5,9.5 L0.5,9.5 Z",
-                      gone ? Strings.terminalFolderGone : Strings.terminalGroupOpenFolder) {
-                    gone = state.onOpenFolder?(group.folder) == false
-                    // A folder gone from the disk opens nothing: the tip says so at once, until the
-                    // pointer leaves the button.
-                    if gone {
-                        DispatchQueue.main.async { Tips.show(Strings.terminalFolderGone, at: NSEvent.mouseLocation, zoom: Tips.windowZoom) }
-                    }
-                }
+                small(Strings.terminalGroupNewSession, { state.onNew?(group.folder, .claude) }) { Glyph("plus", .small) }
+                small(Strings.terminalGroupNewShell, { state.onNew?(group.folder, .shell) }) { LineMark(data: BarMarks.prompt) }
+                small(gone ? Strings.terminalFolderGone : Strings.terminalGroupOpenFolder, openFolder) { Glyph("folder-open", .small) }
             }
+            .padding(.vertical, -6)
             .opacity(hovered ? 1 : 0)
         }
-        .padding(.leading, 18)
-        .padding(.trailing, 12)
-        .padding(.top, 8)
+        .padding(EdgeInsets(top: 12, leading: Theme.pageGutter, bottom: 4, trailing: 12))
         .contentShape(Rectangle())
         .tip(group.folder)
-        .onHover { inside in
-            withAnimation(Motion.reduceMotion ? nil : .easeOut(duration: 0.12)) { hovered = inside }
+        .onHoverFading { inside in
+            hovered = inside
             if !inside { gone = false }
+        }
+        .lit(hovered)
+    }
+
+    /// A folder gone from the disk opens nothing: the tip says so at once, until the pointer leaves
+    /// the button.
+    private func openFolder() {
+        gone = state.onOpenFolder?(group.folder) == false
+        if gone {
+            DispatchQueue.main.async { Tips.show(Strings.terminalFolderGone, at: NSEvent.mouseLocation, zoom: Tips.windowZoom) }
         }
     }
 
-    private func small(_ data: String, _ tip: String, _ action: @escaping () -> Void) -> some View {
+    private func small<Mark: View>(_ tip: String, _ action: @escaping () -> Void, @ViewBuilder mark: () -> Mark) -> some View {
         Button(action: action) {
-            LineMark(data: data)
-                .frame(width: 22, height: 22)
-                .modifier(HoverLayer())
+            mark()
+                .frame(width: Theme.actionRow, height: Theme.actionRow)
+                .modifier(HoverLight())
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -195,189 +176,101 @@ private struct GroupHeader: View {
     }
 }
 
-/// One session: the kind, the name and the state on top, the time or the deed under them. A double
-/// click on the name changes it in place; the menu of the row renames or closes it.
+/// One line of a row: the sign of its state in the column of signs, the name, and at the right the
+/// time it waits for the person or sleeps (D-552, D-557). A row that asks to close is red, its
+/// question stands in place of the time, and the hold of Space fills it from the left.
 private struct SessionRowView: View {
+    /// The room left of the column of signs, so the sign stands under the name of the folder, and
+    /// the room right of the time.
+    private static let left: CGFloat = 18
+    private static let right: CGFloat = 16
+
     let row: SessionRow
     let chosen: Bool
     @ObservedObject var state: TerminalState
 
-    @State private var renaming = false
+    @State private var hovered = false
     @State private var newName = ""
     @FocusState private var fieldFocused: Bool
 
+    private var asking: Bool { state.closing == row.id }
+    private var renaming: Bool { state.renaming == row.id }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            HStack(spacing: 0) {
-                kind
-                    .frame(width: 14)
-                    .padding(.trailing, 8)
-                if renaming {
-                    TextField("", text: $newName)
-                        .textFieldStyle(.plain)
-                        .font(Theme.mono(Theme.textBody))
-                        .foregroundStyle(Theme.ink)
-                        .padding(.horizontal, 4)
-                        .padding(.vertical, 1)
-                        .hairlineFrame(Theme.muted)
-                        .focused($fieldFocused)
-                        .onSubmit { finishRename(keep: true) }
-                        .onExitCommand { finishRename(keep: false) }
-                        .onChange(of: fieldFocused) { _, focused in
-                            if !focused && renaming { finishRename(keep: true) }
-                        }
-                } else {
-                    Text(row.name)
-                        .font(Theme.mono(Theme.textBody))
-                        .foregroundStyle(Theme.ink)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                        .onTapGesture(count: 2) { startRename() }
-                }
-                Spacer(minLength: 0)
-                RowMark(state: row.state)
+        HStack(spacing: 0) {
+            if let sign = SessionRows.sign(row) {
+                SignMark(sign: sign, tone: asking ? Theme.destructive : nil)
+            } else {
+                Color.clear.frame(width: SignMark.columnWidth, height: 1)
             }
-            let second = SessionListWords.secondLine(row, Date())
-            if !second.isEmpty {
-                Text(second)
-                    .font(Theme.mono(Theme.textSmall))
-                    .foregroundStyle(Theme.muted)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .padding(.leading, 22)
-            }
+            if renaming { field } else { name }
         }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 8)
-        .modifier(HoverLayer())
-        .background(chosen ? Theme.raised : Color.clear)
-        .padding(.vertical, 1)
+        .padding(EdgeInsets(top: 4, leading: Self.left, bottom: 5, trailing: renaming ? 1 : Self.right))
+        .frame(height: 26)
+        .lit(hovered && !asking)
+        .background { if asking { HoldFill(hold: state.closeHold) } }
+        .background(asking ? Theme.dangerAsk : chosen ? Theme.raised : Color.clear)
         .contentShape(Rectangle())
-        .onTapGesture { state.onChoose?(row.id) }
-        .contextMenu {
-            Button(Strings.terminalRenameSession) { startRename() }
-            Button(Strings.terminalCloseSession) { state.onClose?(row.id) }
+        .onHoverFading { hovered = $0 }
+        .onTapGesture(count: 2) { state.onAskRename?(row.id) }
+        .simultaneousGesture(TapGesture().onEnded { state.onChoose?(row.id) })
+        // What the session did last, when the hook said it: the row has one line (D-557).
+        .tip(row.line)
+    }
+
+    @ViewBuilder private var name: some View {
+        let tone = asking ? Theme.destructive : chosen ? Theme.ink : SessionRows.quiet(row.state) ? Theme.quietText : Theme.muted
+        // Near the end of a limit the names glitch (D-614); the chosen one keeps no broken letter.
+        GlitchName(text: row.name, size: Theme.textBody, tone: tone, whole: chosen, glitches: state.glitches)
+            .padding(.leading, 6)
+        Spacer(minLength: 0)
+        if !aside.isEmpty {
+            Text(aside)
+                .font(Theme.mono(Theme.textSmall))
+                .foregroundStyle(asking ? Theme.destructive : Theme.quietText)
+                .fixedSize()
+                .padding(.leading, 10)
         }
     }
 
-    /// What runs in the session (D-362): the mark of Claude Code or "$".
-    @ViewBuilder private var kind: some View {
-        if row.kind == .shell {
-            Text("$").font(Theme.mono(Theme.textTiny)).foregroundStyle(Theme.muted)
-        } else {
-            LineMark(data: "M6,1 L6,11 M1,6 L11,6 M2.5,2.5 L9.5,9.5 M9.5,2.5 L2.5,9.5")
-        }
+    private var aside: String {
+        if asking { return SessionRows.closeQuestion(row.state) }
+        return SessionRows.time(row, now: Int64(Date().timeIntervalSince1970)).map(SessionRows.timeText) ?? ""
     }
 
-    private func startRename() {
-        newName = row.name
-        renaming = true
-        DispatchQueue.main.async { fieldFocused = true }
-    }
-
-    /// An empty name changes nothing (TerminalSessions.rename).
-    private func finishRename(keep: Bool) {
-        guard renaming else { return }
-        renaming = false
-        if keep && newName != row.name {
-            state.onRename?(row.id, newName)
-        }
+    /// The name as a field with all of it selected: Enter or leaving the field keeps the new name,
+    /// Esc keeps the old one. The field takes the whole row: the time steps aside meanwhile.
+    private var field: some View {
+        TextField("", text: $newName)
+            .textFieldStyle(.plain)
+            .font(Theme.mono(Theme.textBody))
+            .foregroundStyle(Theme.ink)
+            .padding(.horizontal, 4)
+            .padding(.vertical, 1)
+            .hairlineFrame(Theme.muted)
+            .padding(.leading, 2)
+            .focused($fieldFocused)
+            .onAppear {
+                newName = row.name
+                DispatchQueue.main.async { fieldFocused = true }
+            }
+            .onSubmit { state.onRenamed?(row.id, newName) }
+            .onExitCommand { state.onRenamed?(row.id, nil) }
+            .onChange(of: newName) { _, name in state.newName = name }
+            .onChange(of: fieldFocused) { was, focused in
+                if was, !focused, renaming { state.onRenamed?(row.id, newName) }
+            }
     }
 }
 
-/// The state of a row on the right: a sign and a word, as StatusMark.Of on Windows. A row the
-/// person has seen has none.
-private struct RowMark: View {
-    let state: RowState
-
-    var body: some View {
-        // The mark keeps its words whole; the name before it gives way, as Dock.Right on Windows.
-        if let look = StatusLook(state) {
-            StatusMark(look: look).fixedSize().padding(.leading, 8)
-        }
-    }
-}
-
-/// A soft layer under the mouse, as the hover borders of Windows.
-struct HoverLayer: ViewModifier {
-    @State private var hovered = false
-
-    func body(content: Content) -> some View {
-        content
-            .hoverLayer(hovered)
-            .onHover { hovered = $0 }
-    }
-}
-
-/// The words of the second line, the twin of SecondLine and UsedWords in TerminalPanel.SessionList.cs.
-enum SessionListWords {
-    static func secondLine(_ row: SessionRow, _ now: Date) -> String {
-        row.line.isEmpty ? usedWords(row.lastUsed, now) : row.line
-    }
-
-    static func usedWords(_ lastUsed: Int64, _ now: Date) -> String {
-        guard lastUsed > 0 else { return "" }
-        let used = Date(timeIntervalSince1970: TimeInterval(lastUsed))
-        let offset = TimeZone.current.secondsFromGMT(for: now) / 60
-        let locale = Locale(identifier: Strings.language == .russian ? "ru_RU" : "en_US")
-        let time = used.formatted(Date.FormatStyle(date: .omitted, time: .shortened).locale(locale))
-        switch SessionRows.dayOf(lastUsed, Int64(now.timeIntervalSince1970), offsetMinutes: offset) {
-        case .today:
-            return time
-        case .yesterday:
-            return Strings.format(Strings.terminalYesterday, time)
-        case .earlier:
-            let format = Date.FormatStyle().day().month(.wide).locale(locale)
-            return used.formatted(format)
-        }
-    }
-}
-
-/// The list of a narrow window, open under its button over the terminal (D-376), the twin of the
-/// pop-in of TerminalPanel.SessionList.cs: the same list in a card, the left edges together as in
-/// every drop-down of Aiko. A click outside closes it.
-struct ListPopView: View {
-    @ObservedObject var state: TerminalState
-
-    /// Where the list button stands in the bar: after the window buttons, as in TitleBarView.
-    static let left: CGFloat = TitleBarView.windowButtons + 6
-
-    /// The bottom of the list button: the bar is 44 high and the button 28, in its middle.
-    static let top: CGFloat = (TitleBarView.height + 28) / 2
-
-    /// The list is built only while it is open. Kept hidden in the window, it was laid out again on
-    /// every change of the window, and with Geist Mono its layout never settled while the window
-    /// zoomed: AppKit stopped the app (--try-terminal, 2026-11-19).
-    var body: some View {
-        if state.listPopOpen {
-            pop
-        }
-    }
-
-    private var pop: some View {
-        ZStack(alignment: .topLeading) {
-            Color.clear
-                .contentShape(Rectangle())
-                .onTapGesture { state.listPopOpen = false }
-            SessionListView(state: state, inCard: true)
-                .frame(width: TerminalHost.listWidth + 20)
-                .frame(maxHeight: 480)
-                .fixedSize(horizontal: false, vertical: true)
-                .floatingPanel()
-                .padding(.top, Self.top + 4)
-                .padding(.leading, Self.left)
-                .padding(.bottom, 12)
-        }
-    }
-}
-
-/// The numbers of the Office (office-dnd.ts, desktop-board.tsx), as in RowDrag.cs (D-401).
+/// The tilt of a dragged copy, the distance that starts a drag and the pale place it left, as in
+/// Motion.cs: the same for the rows of sessions and the cards of the Office.
 enum RowDragLook {
     static let start: CGFloat = 6
     static let tilt: Double = -2
     static let pale: Double = 0.3
-    static let slide: Double = 0.25
-    static let land: Double = 0.18
+    static let slide = Motion.screen
+    static let land = Motion.screen
     static let space = "session rows"
 }
 

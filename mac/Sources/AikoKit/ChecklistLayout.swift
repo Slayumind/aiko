@@ -44,6 +44,7 @@ public enum ChecklistLayout {
         case .access: return Strings.wizardStepAccess
         case .commands: return Strings.itemCommands
         case .meetAiko: return Strings.itemMeetAiko
+        case .office: return Strings.office
         case .privacy: return Strings.wizardStats
         case .place: return Strings.wizardStepWhere
         }
@@ -61,7 +62,11 @@ public enum ChecklistLayout {
 
         if state == .skipped {
             // "Don't send" is an answer, not a postponement, so this item says so plainly.
-            return item == .privacy ? Strings.statsStateOff : Strings.stateLater
+            switch item {
+            case .privacy: return Strings.statsStateOff
+            case .office: return Strings.stateNotNow
+            default: return Strings.stateLater
+            }
         }
 
         let done = state == .done
@@ -82,6 +87,8 @@ public enum ChecklistLayout {
                 : Strings.stateOptional
         case .meetAiko:
             return done ? Strings.stateOn : Strings.stateOptional
+        case .office:
+            return done ? Strings.stateOfficeOn : ""
         case .privacy:
             return done ? Strings.statsStateOn : Strings.statsStateUnset
         case .place:

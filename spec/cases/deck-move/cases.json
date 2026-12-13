@@ -1,0 +1,337 @@
+{
+  "comment": "A deck moves to the Office of another environment (OfficeDeckMove). The Office it leaves has decks CO and KL: CO card 5 (release 2, wave 1, blocks 6), CO card 6 (blocks KL card 9), CO card 7 archived in release 2, KL card 9 (blocks 5), release 2 of CO with wave 1, release 3 of KL, and one session link to each deck. The Office it comes to has deck AIKO, card 10 in release 4, and next numbers 12 and 5. taken adds a deck CO to the Office it comes to. Actors: owner, agent (alone), asked (the agent on the owner's word). Refusals: ownerOnly, notFound, codeTaken. After the move: fromCards and toCards are [number, blocks] and [number, release, wave, blocks], toArchive the same as toCards, fromArchive the numbers; next is [next card, next release] of the Office it comes to; numbers is [old, new] for each card.",
+  "cases": [
+    {
+      "name": "the owner moves a deck with its releases and archive",
+      "deck": "CO",
+      "actor": "owner",
+      "taken": false,
+      "refusal": null,
+      "fromDecks": [
+        "KL"
+      ],
+      "fromCards": [
+        [
+          9,
+          []
+        ]
+      ],
+      "fromArchive": [],
+      "fromReleases": [
+        3
+      ],
+      "fromSessions": 1,
+      "toDecks": [
+        "AIKO",
+        "CO"
+      ],
+      "toCards": [
+        [
+          10,
+          4,
+          null,
+          []
+        ],
+        [
+          12,
+          5,
+          1,
+          [
+            13
+          ]
+        ],
+        [
+          13,
+          null,
+          null,
+          []
+        ]
+      ],
+      "toArchive": [
+        [
+          14,
+          5,
+          null,
+          []
+        ]
+      ],
+      "toReleases": [
+        4,
+        5
+      ],
+      "next": [
+        15,
+        6
+      ],
+      "numbers": [
+        [
+          5,
+          12
+        ],
+        [
+          6,
+          13
+        ],
+        [
+          7,
+          14
+        ]
+      ]
+    },
+    {
+      "name": "the agent on the owner's word moves it the same way",
+      "deck": "co",
+      "actor": "asked",
+      "taken": false,
+      "refusal": null,
+      "fromDecks": [
+        "KL"
+      ],
+      "fromCards": [
+        [
+          9,
+          []
+        ]
+      ],
+      "fromArchive": [],
+      "fromReleases": [
+        3
+      ],
+      "fromSessions": 1,
+      "toDecks": [
+        "AIKO",
+        "CO"
+      ],
+      "toCards": [
+        [
+          10,
+          4,
+          null,
+          []
+        ],
+        [
+          12,
+          5,
+          1,
+          [
+            13
+          ]
+        ],
+        [
+          13,
+          null,
+          null,
+          []
+        ]
+      ],
+      "toArchive": [
+        [
+          14,
+          5,
+          null,
+          []
+        ]
+      ],
+      "toReleases": [
+        4,
+        5
+      ],
+      "next": [
+        15,
+        6
+      ],
+      "numbers": [
+        [
+          5,
+          12
+        ],
+        [
+          6,
+          13
+        ],
+        [
+          7,
+          14
+        ]
+      ]
+    },
+    {
+      "name": "the agent alone may not move a deck",
+      "deck": "CO",
+      "actor": "agent",
+      "taken": false,
+      "refusal": "ownerOnly",
+      "fromDecks": [
+        "CO",
+        "KL"
+      ],
+      "fromCards": [
+        [
+          5,
+          [
+            6
+          ]
+        ],
+        [
+          6,
+          [
+            9
+          ]
+        ],
+        [
+          9,
+          [
+            5
+          ]
+        ]
+      ],
+      "fromArchive": [
+        7
+      ],
+      "fromReleases": [
+        2,
+        3
+      ],
+      "fromSessions": 2,
+      "toDecks": [
+        "AIKO"
+      ],
+      "toCards": [
+        [
+          10,
+          4,
+          null,
+          []
+        ]
+      ],
+      "toArchive": [],
+      "toReleases": [
+        4
+      ],
+      "next": [
+        12,
+        5
+      ],
+      "numbers": []
+    },
+    {
+      "name": "a deck nobody knows is not found",
+      "deck": "XX",
+      "actor": "owner",
+      "taken": false,
+      "refusal": "notFound",
+      "fromDecks": [
+        "CO",
+        "KL"
+      ],
+      "fromCards": [
+        [
+          5,
+          [
+            6
+          ]
+        ],
+        [
+          6,
+          [
+            9
+          ]
+        ],
+        [
+          9,
+          [
+            5
+          ]
+        ]
+      ],
+      "fromArchive": [
+        7
+      ],
+      "fromReleases": [
+        2,
+        3
+      ],
+      "fromSessions": 2,
+      "toDecks": [
+        "AIKO"
+      ],
+      "toCards": [
+        [
+          10,
+          4,
+          null,
+          []
+        ]
+      ],
+      "toArchive": [],
+      "toReleases": [
+        4
+      ],
+      "next": [
+        12,
+        5
+      ],
+      "numbers": []
+    },
+    {
+      "name": "a code taken in the other Office refuses the move",
+      "deck": "CO",
+      "actor": "owner",
+      "taken": true,
+      "refusal": "codeTaken",
+      "fromDecks": [
+        "CO",
+        "KL"
+      ],
+      "fromCards": [
+        [
+          5,
+          [
+            6
+          ]
+        ],
+        [
+          6,
+          [
+            9
+          ]
+        ],
+        [
+          9,
+          [
+            5
+          ]
+        ]
+      ],
+      "fromArchive": [
+        7
+      ],
+      "fromReleases": [
+        2,
+        3
+      ],
+      "fromSessions": 2,
+      "toDecks": [
+        "AIKO",
+        "CO"
+      ],
+      "toCards": [
+        [
+          10,
+          4,
+          null,
+          []
+        ]
+      ],
+      "toArchive": [],
+      "toReleases": [
+        4
+      ],
+      "next": [
+        12,
+        5
+      ],
+      "numbers": []
+    }
+  ]
+}

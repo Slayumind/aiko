@@ -46,9 +46,10 @@ struct PersonaPluginMemoryTests {
     func theRulesAndTheFactsAreTwoHooksAtTheStartOfASession() throws {
         let start = hooksOf(try hooks(withMemory), "SessionStart")
 
+        // The working agreement is in the rules plugin (WorkingAgreementTests, CommandGuardTests).
         #expect(start.count == 2)
         #expect(MemoryBridge.modeFor(args(start.first)) == .rules)
-        #expect(MemoryBridge.modeFor(args(start.last)) == .facts)
+        #expect(MemoryBridge.modeFor(args(start.dropFirst().first)) == .facts)
     }
 
     @Test

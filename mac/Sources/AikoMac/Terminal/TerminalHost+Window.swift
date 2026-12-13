@@ -2,16 +2,16 @@ import AikoKit
 import AppKit
 import SwiftUI
 
-/// The window of the terminal: the title bar of Aiko over the title of the system, the column of
-/// sessions that slides away, and the stage of the terminal. The twin of TerminalPanel.cs and its
-/// title bar (TerminalPanel.TitleBar.cs).
+/// The window from two branches (D-595): the title bar «Aiko · branch» over the title of the system,
+/// the left column of the two branches, the main zone with the conversation or a screen of the
+/// Office, and one keys line along the bottom. The twin of TerminalPanel.cs.
 extension TerminalHost {
     // ---- the window ----
 
     func makeWindow() -> NSWindow {
         // The bar of Aiko is the title bar (D-392): the title of the system is see-through and empty,
         // and its three buttons stand in the middle of the bar.
-        let window = NSWindow(
+        let window = InkCaretWindow(
             contentRect: NSRect(x: 0, y: 0, width: WindowPlace.defaultWidth, height: WindowPlace.defaultHeight),
             styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
             backing: .buffered,
@@ -25,17 +25,10 @@ extension TerminalHost {
         window.delegate = self
         place(window, sessions.window)
 
-        let settings = Store.settings()
-        state.headerOpen = settings.headerOpen
-        state.listHidden = settings.sessionListHidden
-
         let bar = zoomed(TitleBarView(state: state))
-        let list = zoomed(SessionListView(state: state))
+        let list = zoomed(ColumnView(state: state))
         listView = list
         self.bar = bar
-        let strip = zoomed(HeaderStripView(state: state))
-        strip.wantsLayer = true
-        strip.layer?.masksToBounds = true
         let cover = zoomed(StageView(state: state))
         stageCover = cover
         let listHolder = NSView()
@@ -45,27 +38,43 @@ extension TerminalHost {
         stage.layer?.backgroundColor = Theme.nsBackground.cgColor
 
         let root = NSView()
-        for view in [bar, strip, listHolder, list, stage, cover] as [NSView] {
+        let workHolder = NSView()
+        workHolder.wantsLayer = true
+        workHolder.layer?.masksToBounds = true
+        let work = zoomed(WorkPanelView(state: state))
+        workView = work
+        for view in [bar, listHolder, list, stage, cover, workHolder, work] as [NSView] {
             view.translatesAutoresizingMaskIntoConstraints = false
         }
-        root.addSubview(strip)
         root.addSubview(listHolder)
         listHolder.addSubview(list)
         root.addSubview(stage)
         root.addSubview(cover)
+        root.addSubview(workHolder)
+        workHolder.addSubview(work)
         root.addSubview(bar)
-        let pop = zoomed(ListPopView(state: state))
-        pop.translatesAutoresizingMaskIntoConstraints = false
-        pop.isHidden = true
-        root.addSubview(pop)
-        listPop = pop
-        listPopWatch = state.$listPopOpen.sink { [weak pop] open in pop?.isHidden = !open }
+        let keys = zoomed(KeysLineHost(state: state))
+        keys.translatesAutoresizingMaskIntoConstraints = false
+        root.addSubview(keys)
+        keysHost = keys
+        let divider = zoomed(columnDividerView())
+        divider.translatesAutoresizingMaskIntoConstraints = false
+        root.addSubview(divider)
+        columnDivider = divider
+        let workLine = zoomed(workDividerView())
+        workLine.translatesAutoresizingMaskIntoConstraints = false
+        root.addSubview(workLine)
+        workDivider = workLine
 
         // The list keeps its width while its column slides, so it is cut, not squeezed.
-        let stripHeight = strip.heightAnchor.constraint(equalToConstant: 0)
-        headerHeight = stripHeight
         let listWidth = listHolder.widthAnchor.constraint(equalToConstant: 0)
-        listWidthConstraint = listWidth
+        columnRoom = listWidth
+        let keysRoom = keys.heightAnchor.constraint(equalToConstant: 0)
+        self.keysRoom = keysRoom
+        let workRoom = workHolder.widthAnchor.constraint(equalToConstant: 0)
+        self.workRoom = workRoom
+        let workInner = work.widthAnchor.constraint(equalToConstant: 0)
+        self.workInner = workInner
         let barHeight = bar.heightAnchor.constraint(equalToConstant: 0)
         let listInner = list.widthAnchor.constraint(equalToConstant: 0)
         zoomedSizes = (barHeight, listInner)
@@ -74,30 +83,42 @@ extension TerminalHost {
             bar.trailingAnchor.constraint(equalTo: root.trailingAnchor),
             bar.topAnchor.constraint(equalTo: root.topAnchor),
             barHeight,
-            strip.leadingAnchor.constraint(equalTo: root.leadingAnchor),
-            strip.trailingAnchor.constraint(equalTo: root.trailingAnchor),
-            strip.topAnchor.constraint(equalTo: bar.bottomAnchor),
-            stripHeight,
             listHolder.leadingAnchor.constraint(equalTo: root.leadingAnchor),
-            listHolder.topAnchor.constraint(equalTo: strip.bottomAnchor),
-            listHolder.bottomAnchor.constraint(equalTo: root.bottomAnchor),
+            listHolder.topAnchor.constraint(equalTo: bar.bottomAnchor),
+            listHolder.bottomAnchor.constraint(equalTo: keys.topAnchor),
             listWidth,
             list.leadingAnchor.constraint(equalTo: listHolder.leadingAnchor),
             list.topAnchor.constraint(equalTo: listHolder.topAnchor),
             list.bottomAnchor.constraint(equalTo: listHolder.bottomAnchor),
             listInner,
             stage.leadingAnchor.constraint(equalTo: listHolder.trailingAnchor),
-            stage.trailingAnchor.constraint(equalTo: root.trailingAnchor),
-            stage.topAnchor.constraint(equalTo: strip.bottomAnchor),
-            stage.bottomAnchor.constraint(equalTo: root.bottomAnchor),
+            stage.trailingAnchor.constraint(equalTo: workHolder.leadingAnchor),
+            workHolder.trailingAnchor.constraint(equalTo: root.trailingAnchor),
+            workHolder.topAnchor.constraint(equalTo: bar.bottomAnchor),
+            workHolder.bottomAnchor.constraint(equalTo: keys.topAnchor),
+            workRoom,
+            work.leadingAnchor.constraint(equalTo: workHolder.leadingAnchor),
+            work.topAnchor.constraint(equalTo: workHolder.topAnchor),
+            work.bottomAnchor.constraint(equalTo: workHolder.bottomAnchor),
+            workInner,
+            workLine.centerXAnchor.constraint(equalTo: workHolder.leadingAnchor),
+            workLine.widthAnchor.constraint(equalToConstant: PaneDivider.grip),
+            workLine.topAnchor.constraint(equalTo: bar.bottomAnchor),
+            workLine.bottomAnchor.constraint(equalTo: keys.topAnchor),
+            stage.topAnchor.constraint(equalTo: bar.bottomAnchor),
+            stage.bottomAnchor.constraint(equalTo: keys.topAnchor),
             cover.leadingAnchor.constraint(equalTo: stage.leadingAnchor),
             cover.trailingAnchor.constraint(equalTo: stage.trailingAnchor),
             cover.topAnchor.constraint(equalTo: stage.topAnchor),
             cover.bottomAnchor.constraint(equalTo: stage.bottomAnchor),
-            pop.leadingAnchor.constraint(equalTo: root.leadingAnchor),
-            pop.trailingAnchor.constraint(equalTo: root.trailingAnchor),
-            pop.topAnchor.constraint(equalTo: root.topAnchor),
-            pop.bottomAnchor.constraint(equalTo: root.bottomAnchor),
+            keys.leadingAnchor.constraint(equalTo: root.leadingAnchor),
+            keys.trailingAnchor.constraint(equalTo: root.trailingAnchor),
+            keys.bottomAnchor.constraint(equalTo: root.bottomAnchor),
+            keysRoom,
+            divider.centerXAnchor.constraint(equalTo: listHolder.trailingAnchor),
+            divider.widthAnchor.constraint(equalToConstant: PaneDivider.grip),
+            divider.topAnchor.constraint(equalTo: bar.bottomAnchor),
+            divider.bottomAnchor.constraint(equalTo: keys.topAnchor),
         ])
         window.contentView = root
         self.window = window
@@ -137,17 +158,17 @@ extension TerminalHost {
     /// and a height of 50.6 was put back and set again for ever.
     var barHeight: CGFloat { (TitleBarView.height * zoom).rounded() }
 
-    /// Everything that has a size in the window takes the zoom: the bar, the list, the header, the
-    /// views of SwiftUI, the window buttons and the font of the terminal.
+    /// Everything that has a size in the window takes the zoom: the bar, the column, the keys line,
+    /// the views of SwiftUI, the window buttons and the font of the terminal.
     func applyZoom() {
         let zoom = self.zoom
         zoomFollowers = zoomFollowers.filter { $0(zoom) }
         Tips.windowZoom = zoom
         zoomedSizes?.bar.constant = barHeight
-        zoomedSizes?.list.constant = Self.listWidth * zoom
+        keysRoom?.constant = (Theme.keysBar * zoom).rounded()
         followWidth()
-        placeList(animated: false)
-        placeHeader(animated: false)
+        placeColumn(slide: false)
+        placeWork(slide: false)
         let font = Self.terminalFont()
         for terminal in terminals.values where terminal.font != font {
             terminal.font = font
@@ -205,76 +226,26 @@ extension TerminalHost {
         followWidth()
     }
 
-    /// Below WindowPlace.narrowBelow, in points of the window before the zoom, as on Windows: the
-    /// list leaves its column for the pop-in under its button (D-376).
+    /// Below WindowPlace.narrowBelow, in points of the window before the zoom, the column folds by
+    /// itself, and Cmd+B opens it for a while (D-595).
     func followWidth() {
         guard let width = window?.contentView?.bounds.width, width > 0 else { return }
-        let narrow = WindowPlace.isNarrow(Double(width / zoom))
-        guard narrow != state.narrow else { return }
-        state.narrow = narrow
-        state.listPopOpen = false
-        placeList(animated: false)
+        let nowNarrow = WindowPlace.isNarrow(Double(width / zoom))
+        if nowNarrow != narrow {
+            narrow = nowNarrow
+            narrowShown = false
+        }
+        placeColumn(slide: false)
+        placeWork(slide: false)
     }
 
     func windowDidExitFullScreen(_ notification: Notification) {
         if let window { placeWindowButtons(window) }
     }
 
-    /// The list button hides the column of sessions or shows it again (D-376), and remembers it.
-    func toggleList() {
-        // A narrow window only opens or closes its list; the wide one remembers the column.
-        if state.narrow {
-            state.listPopOpen.toggle()
-            return
-        }
-        var settings = Store.settings()
-        settings.sessionListHidden.toggle()
-        Store.saveSettings(settings)
-        state.listHidden = settings.sessionListHidden
-        placeList(animated: true)
-    }
+    func windowDidMiniaturize(_ notification: Notification) { state.glitches.inView = false }
 
-    /// The chevron opens the header with the limits or folds it (D-373), and remembers it.
-    func toggleHeader() {
-        var settings = Store.settings()
-        settings.headerOpen.toggle()
-        Store.saveSettings(settings)
-        state.headerOpen = settings.headerOpen
-        state.header = header()
-        placeHeader(animated: true)
-    }
-
-    /// The header opens in place and the body moves down: nothing covers a real terminal.
-    func placeHeader(animated: Bool) {
-        let height = state.headerOpen ? HeaderStripView.height * zoom : 0
-        guard let constraint = headerHeight, constraint.constant != height else { return }
-        if animated && !Motion.reduceMotion {
-            NSAnimationContext.runAnimationGroup { context in
-                context.duration = 0.32
-                context.timingFunction = CAMediaTimingFunction(name: .easeOut)
-                context.allowsImplicitAnimation = true
-                constraint.animator().constant = height
-                window?.contentView?.layoutSubtreeIfNeeded()
-            }
-        } else {
-            constraint.constant = height
-        }
-    }
-
-    func placeList(animated: Bool) {
-        let width = state.listHidden || state.narrow ? 0 : Self.listWidth * zoom
-        guard let constraint = listWidthConstraint, constraint.constant != width else { return }
-        if animated && !Motion.reduceMotion {
-            NSAnimationContext.runAnimationGroup { context in
-                context.duration = 0.2
-                context.allowsImplicitAnimation = true
-                constraint.animator().constant = width
-                window?.contentView?.layoutSubtreeIfNeeded()
-            }
-        } else {
-            constraint.constant = width
-        }
-    }
+    func windowDidDeminiaturize(_ notification: Notification) { state.glitches.inView = true }
 }
 
 extension TerminalHost {
@@ -290,7 +261,7 @@ extension TerminalHost {
             done()
             return
         }
-        let start = list.convert(NSPoint(x: frame.midX * zoom, y: frame.midY * zoom), to: nil)
+        let start = list.convert(NSPoint(x: frame.midX * zoom, y: (frame.midY + state.listTopForCheck) * zoom), to: nil)
         func send(_ type: NSEvent.EventType, _ dy: CGFloat) {
             // The window counts from the bottom, so down is a smaller y.
             let point = NSPoint(x: start.x, y: start.y - dy)

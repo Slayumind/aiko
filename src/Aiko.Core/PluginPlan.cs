@@ -112,11 +112,18 @@ public sealed record PluginState(
 public static class PluginPlan
 {
     /// Where Aiko is on: the persona plugin, which also carries the memory, and the skills plugin
-    /// if this Aiko ships any skills. Where she is off: nothing. The three are not switched apart
-    /// (D-285).
+    /// if this Aiko ships any skills. Where she is off: neither. The three are not switched apart
+    /// (D-285). The Office plugin goes to every environment with an Office folder, with the
+    /// persona or without it: the Office is the environment's, not Aiko's character. The rules
+    /// plugin goes to every environment: the working agreement and the guard hold everywhere (D-606).
     public static IReadOnlySet<string> Desired(AikoEnvironment environment, IEnumerable<string> skills)
     {
-        var desired = new HashSet<string>(StringComparer.Ordinal);
+        var desired = new HashSet<string>(StringComparer.Ordinal) { AikoMarketplace.PluginId(RulesPlugin.Name) };
+        if (environment.OfficeFolder is not null)
+        {
+            desired.Add(AikoMarketplace.PluginId(Office.OfficePlugin.Name));
+        }
+
         if (!environment.Persona)
         {
             return desired;
@@ -135,6 +142,8 @@ public static class PluginPlan
     public static bool IsRetired(string pluginId) =>
         AikoMarketplace.IsOurs(pluginId)
         && pluginId != AikoMarketplace.PluginId(PersonaPlugin.Name)
+        && pluginId != AikoMarketplace.PluginId(Office.OfficePlugin.Name)
+        && pluginId != AikoMarketplace.PluginId(RulesPlugin.Name)
         && pluginId != AikoMarketplace.PluginId(SkillCatalog.PluginName);
 
     public static IReadOnlyList<PluginStep> Steps(IReadOnlySet<string> desired, PluginState state, string marketplaceFolder)
@@ -201,6 +210,5 @@ public static class PluginPlan
         return steps;
     }
 
-    private static bool SameFolder(string a, string b) =>
-        string.Equals(Path.TrimEndingDirectorySeparator(a), Path.TrimEndingDirectorySeparator(b), StringComparison.OrdinalIgnoreCase);
+    private static bool SameFolder(string a, string b) => FolderPaths.Same(a, b);
 }

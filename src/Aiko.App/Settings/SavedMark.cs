@@ -22,20 +22,11 @@ sealed class SavedMark : StackPanel
         Opacity = 0;
         IsHitTestVisible = false;
 
-        Children.Add(new Path
-        {
-            Data = Geometry.Parse("M 0,4 L 3,7 L 9,1"),
-            Stroke = Tokens.Brush("Positive"),
-            StrokeThickness = 1.5,
-            StrokeStartLineCap = PenLineCap.Round,
-            StrokeEndLineCap = PenLineCap.Round,
-            Width = 10,
-            Height = 8,
-            Margin = new Thickness(0, 1, 5, 0),
-            VerticalAlignment = VerticalAlignment.Center,
-            RenderTransformOrigin = new Point(0.5, 0.5),
-            RenderTransform = _tickScale,
-        });
+        var tick = Glyph.Draw("check", GlyphSize.Small, "Positive");
+        tick.Margin = new Thickness(0, 0, 5, 0);
+        tick.RenderTransformOrigin = new Point(0.5, 0.5);
+        tick.RenderTransform = _tickScale;
+        Children.Add(tick);
         Children.Add(new TextBlock
         {
             Text = Strings.Saved,
@@ -48,7 +39,7 @@ sealed class SavedMark : StackPanel
         _timer.Tick += (_, _) =>
         {
             _timer.Stop();
-            BeginAnimation(OpacityProperty, Motion.To(0, Motion.Settle, Motion.Standard));
+            BeginAnimation(OpacityProperty, Motion.To(0, Motion.Screen, Motion.Standard));
         };
     }
 
@@ -58,7 +49,7 @@ sealed class SavedMark : StackPanel
         BeginAnimation(OpacityProperty, Motion.To(1, Motion.Hover, Motion.Standard));
         if (Motion.IsOn)
         {
-            var pop = new System.Windows.Media.Animation.DoubleAnimation(0.6, 1, Motion.Settle) { EasingFunction = Motion.Spring };
+            var pop = new System.Windows.Media.Animation.DoubleAnimation(0.6, 1, Motion.Screen) { EasingFunction = Motion.Spring };
             _tickScale.BeginAnimation(ScaleTransform.ScaleXProperty, pop);
             _tickScale.BeginAnimation(ScaleTransform.ScaleYProperty, pop);
         }

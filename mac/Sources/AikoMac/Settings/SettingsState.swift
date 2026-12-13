@@ -1,6 +1,7 @@
 import AikoKit
 import AppKit
-import Foundation
+import Combine
+import SwiftUI
 
 /// The environments while the settings window is open.
 ///
@@ -18,12 +19,14 @@ final class EnvironmentsEditor {
     var commandsInstalled: Bool { CommandFolder.isSetUp }
 
     /// The line in the log names the change, never the environment: names are the person's words.
-    func commit(_ next: EnvironmentSettings, _ what: String) {
-        guard next != current else { return }
+    func commit(_ wanted: EnvironmentSettings, _ what: String) {
+        guard wanted != current else { return }
 
+        // In memory the settings as they were written, with the Office folder of each environment,
+        // so the next change starts from the file and not from an older copy.
         let before = current
+        let next = Store.saveEnvironments(wanted)
         current = next
-        Store.saveEnvironments(next)
 
         if CommandFolder.isSetUp && commands(before) != commands(next) {
             CommandFolder.sync(next)
@@ -150,11 +153,23 @@ enum Trash {
     }
 }
 
+/// The field somebody types in now, and whether it is empty: the keys line of the first run has only
+/// the keys that act there.
+struct OpenField: Equatable {
+    let empty: Bool
+}
+
 /// Everything the settings window is looking at. One object, so a change on any page redraws the
 /// menu beside it. The twin of what SettingsPanel.xaml.cs keeps in fields.
 @MainActor
 final class SettingsState: ObservableObject {
     let editor = EnvironmentsEditor()
+
+    /// The pairs of the open page and its question (D-558).
+    let keys = PageKeys()
+
+    /// The pairs of the keys line changed: a question, another step, a field.
+    var onKeys: () -> Void = {}
 
     @Published var page: SettingsPage
     @Published var environments: EnvironmentSettings
@@ -206,13 +221,19 @@ final class SettingsState: ObservableObject {
     var onChanged: () -> Void = {}
     var onReopen: () -> Void = {}
 
+    /// The Office was accepted in the checklist of the settings: the window opens it.
+    var onOfficeAccepted: () -> Void = {}
+
     /// The first run in the window (D-394): the checklist alone, one step at a time, with no menu.
     /// Finish hands the window over to the terminal.
-    var firstRun = false
+    var firstRun = false {
+        didSet { checklist?.steps = firstRun }
+    }
     /// Finish of the first run, with the note of the checklist: "" when all went well.
     var onFirstRunFinished: (String) -> Void = { _ in }
 
     private var savedUntil: Task<Void, Never>?
+    private var checklistWatch: AnyCancellable?
 
     init(page: SettingsPage?) {
         let environments = Store.environments()
@@ -220,6 +241,7 @@ final class SettingsState: ObservableObject {
         self.page = page ?? SettingsNav.firstPage(environments, .macOS, Store.home)
 
         editor.onChanged = { [weak self] in self?.onEnvironmentsChanged() }
+        keys.changed = { [weak self] in self?.onKeys() }
 
         // Through newChecklist, never ChecklistModel directly: a model made without it has no
         // onFinished, so Finish did all the work and the window stayed on the checklist. That is
@@ -258,8 +280,36 @@ final class SettingsState: ObservableObject {
     /// SettingsPanel.LeaveCurrentPage.
     func show(_ page: SettingsPage) {
         stopEditing()
+        keys.cancel()
         note = ""
-        self.page = page
+        withAnimation(Motion.curve(Motion.standard, Motion.screen)) { self.page = page }
+    }
+
+    // ---- the keys ----
+
+    /// The keys line of the window while the settings are open: the answers of the open step on the
+    /// first run (D-616), which has no settings to close, or the line of the page.
+    func line(_ field: OpenField?) -> [KeyAction] {
+        if firstRun, let checklist { return checklist.line(field) }
+        return keys.line { [weak self] in self?.onClose() }
+    }
+
+    /// A key went down in the window. On the first run ↑↓ step through the checklist, also from a
+    /// field, which has one line; in a field the line has only the keys that act there.
+    func keyDown(_ event: NSEvent, _ field: OpenField?) -> Bool {
+        if firstRun, let checklist {
+            let name = KeyNames.of(event)
+            if name == "↑" || name == "↓" {
+                checklist.stepBy(KeyNames.step(event))
+                return true
+            }
+            return !event.isARepeat && KeyActions.press(event, in: checklist.line(field))
+        }
+
+        if keys.keyDown(event, typing: field != nil) { return true }
+        guard KeyNames.of(event) == InputMap.key(.back) else { return false }
+        onClose()
+        return true
     }
 
     /// Opens the checklist page, at one item when asked. Answers already given stay.
@@ -277,6 +327,7 @@ final class SettingsState: ObservableObject {
     /// for anything outside Aiko.
     func leave() {
         stopEditing()
+        keys.cancel()
         checklist?.close()
         savedUntil?.cancel()
     }
@@ -346,11 +397,25 @@ final class SettingsState: ObservableObject {
     }
 
 
-    func saveApp(_ next: AppSettings) {
-        guard next != app else { return }
+    /// The change goes to what the file holds now, not to the copy read when the settings opened: the
+    /// window may have changed its zoom since.
+    func change(_ edit: (inout AppSettings) -> Void) {
+        let before = Store.settings()
+        var next = before
+        edit(&next)
         app = next
+        guard next != before else { return }
         Store.saveSettings(next)
         showSaved()
+    }
+
+    /// Another language for the window: every word on screen was picked when its view was made, so the
+    /// settings are built again in it.
+    func useLanguage(_ language: AikoLanguage) {
+        change { $0.language = language }
+        Strings.language = SessionReminder.isRussian(
+            language, systemLanguageTag: Locale.preferredLanguages.first) ? .russian : .english
+        onReopen()
     }
 
     func savePersona(_ next: PersonaSettings) {
@@ -385,13 +450,15 @@ final class SettingsState: ObservableObject {
 
     /// Aiko takes everything back and goes. Claude Code may take seconds to answer, so the work
     /// happens off this thread and the page waits with a line; then Aiko quits, whether or not it
-    /// managed to put itself in the Bin. keepMemory is the person's answer on the page.
-    func deleteAiko(keepMemory: Bool) {
+    /// managed to put itself in the Bin. keepMemory and keepOffice are the person's answers on the page.
+    func deleteAiko(keepMemory: Bool, keepOffice: Bool) {
         guard !deleting else { return }
-        askBeforeStopping(.remove) { [weak self] in self?.removeEverything(keepMemory: keepMemory) }
+        askBeforeStopping(.remove) { [weak self] in
+            self?.removeEverything(keepMemory: keepMemory, keepOffice: keepOffice)
+        }
     }
 
-    private func removeEverything(keepMemory: Bool) {
+    private func removeEverything(keepMemory: Bool, keepOffice: Bool) {
         guard !deleting else { return }
         deleting = true
         checklist?.close()
@@ -400,9 +467,9 @@ final class SettingsState: ObservableObject {
         ModelDownload.stop()
 
         Task.detached {
-            let outcome = Uninstall.everything(keepMemory: keepMemory)
+            let outcome = Uninstall.everything(keepMemory: keepMemory, keepOffice: keepOffice)
             await MainActor.run { [weak self] in
-                if outcome == .appStays {
+                if outcome == .appStays && !ApartHome.on {
                     NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
                 }
                 self?.onQuit()
@@ -426,6 +493,14 @@ final class SettingsState: ObservableObject {
             self.checklist = nil
             self.editor.reload()
             self.showNoteOnFirstEnvironment(note)
+        }
+        model.onAnswerSaved = { [weak self] in self?.editor.reload() }
+        model.onOfficeAccepted = { [weak self] in self?.onOfficeAccepted() }
+        model.onLanguage = { [weak self] in self?.useLanguage($0) }
+        model.steps = firstRun
+        // The line of the first run follows every answer, step and word typed.
+        checklistWatch = model.objectWillChange.receive(on: DispatchQueue.main).sink { [weak self] _ in
+            if self?.firstRun == true { self?.onKeys() }
         }
         return model
     }

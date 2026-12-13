@@ -1,8 +1,8 @@
 import AikoKit
 import AppKit
 
-/// The island itself: one ring per environment, and a percentage that slides out beside each ring
-/// when the island unfolds (D-161). The twin of IslandPanel.xaml and IslandPanel.xaml.cs.
+/// The island itself: one ring per environment, with the letter of the environment before it and its
+/// percentage after it, which slide out when the island unfolds (D-161, D-421). The twin of IslandPanel.xaml and IslandPanel.xaml.cs.
 ///
 /// It draws what IslandLayout worked out and answers the mouse; it decides nothing. Its y grows
 /// downwards, as the layout counts, so the numbers can be drawn as they are.
@@ -66,6 +66,7 @@ final class IslandView: NSView {
     private func islandFrame() -> IslandFrame {
         IslandLayout.frame(
             labels: cards.map { words(for: $0).size },
+            letters: cards.map { letter(of: $0).size },
             edge: edge,
             docked: docked,
             unfold: unfold,
@@ -73,17 +74,8 @@ final class IslandView: NSView {
             sessions: marks().map { Self.number($0.count).size })
     }
 
-    /// The marks in the order of Windows: waits, done, stopped, work; a mark only for a count above 0.
-    private func marks() -> [(kind: MarkKind, count: Int)] {
-        let all: [(kind: MarkKind, count: Int)] = [
-            (.waiting, sessions.waiting), (.done, sessions.done), (.stopped, sessions.stopped), (.working, sessions.working),
-        ]
-        return all.filter { $0.count > 0 }
-    }
-
-    private enum MarkKind {
-        case waiting, done, stopped, working
-    }
+    /// The signs that have a session, in the order of the core.
+    private func marks() -> [SessionMark] { sessions.marks.filter { $0.count > 0 } }
 
     private static func number(_ count: Int) -> Words {
         Words("\(count)")
@@ -138,64 +130,15 @@ final class IslandView: NSView {
         drawFace(frame)
     }
 
-    /// "Waits" with an orange pause, "done" with a green tick, "stopped" with a red cross and "work"
-    /// with the ring of the icon set, as StatusMark on Windows; each with its number.
+    /// The signs of the list of sessions, alone, each with its number (D-571, D-584).
     private func drawMarks(_ frame: IslandFrame) {
         let alpha = CGFloat(frame.marksOpacity)
         guard alpha > 0 else { return }
         for (spot, mark) in zip(frame.marks, marks()) {
-            let sign = NSRect(x: spot.sign.x, y: spot.sign.y, width: spot.sign.width, height: spot.sign.height)
-            switch mark.kind {
-            case .waiting:
-                stroke(BarMarks.pause, size: NSSize(width: 5, height: 10), in: sign, colour: Theme.nsCaution, alpha: alpha)
-            case .done:
-                stroke(BarMarks.check, size: NSSize(width: 24, height: 24), in: sign.insetBy(dx: 1, dy: 1),
-                       colour: Theme.nsColour(RingArt.colour(for: .normal)), alpha: alpha, fill: true)
-            case .stopped:
-                stroke("M0,0 L8,8 M8,0 L0,8", size: NSSize(width: 8, height: 8), in: sign, colour: Theme.nsDestructive, alpha: alpha)
-            case .working:
-                // The ring of the set, stretched to 8 by its own bounds as WorkingSign on Windows:
-                // in its box of 24 it takes only a third.
-                fitted(SiteIcons.scrubber, side: 8, in: sign, colour: Theme.nsInk, alpha: alpha)
-            }
+            let field = NSRect(x: spot.sign.x, y: spot.sign.y, width: spot.sign.width, height: spot.sign.height)
+            SignPaint.draw(mark.sign, in: field, alpha: alpha)
             Self.number(mark.count).draw(at: NSPoint(x: spot.number.x, y: spot.number.y), opacity: alpha)
         }
-    }
-
-    /// A filled mark whose own bounds are stretched to a square of side points, centred in the field.
-    private func fitted(_ data: String, side: CGFloat, in field: NSRect, colour: NSColor, alpha: CGFloat) {
-        guard let context = NSGraphicsContext.current?.cgContext else { return }
-        let path = BarMarks.path(data).cgPath
-        let box = path.boundingBox
-        let scale = side / max(box.width, box.height)
-        context.saveGState()
-        context.translateBy(x: field.midX - box.width * scale / 2, y: field.midY - box.height * scale / 2)
-        context.scaleBy(x: scale, y: scale)
-        context.translateBy(x: -box.minX, y: -box.minY)
-        context.addPath(path)
-        context.setFillColor(colour.withAlphaComponent(alpha).cgColor)
-        context.fillPath(using: .evenOdd)
-        context.restoreGState()
-    }
-
-    /// A mark of the slayumind set, its box of size units centred in the field.
-    private func stroke(_ data: String, size: NSSize, in field: NSRect, colour: NSColor, alpha: CGFloat, fill: Bool = false) {
-        guard let context = NSGraphicsContext.current?.cgContext else { return }
-        let scale = min(field.width / size.width, field.height / size.height, 1)
-        context.saveGState()
-        context.translateBy(x: field.midX - size.width * scale / 2, y: field.midY - size.height * scale / 2)
-        context.scaleBy(x: scale, y: scale)
-        context.addPath(BarMarks.path(data).cgPath)
-        if fill {
-            context.setFillColor(colour.withAlphaComponent(alpha).cgColor)
-            context.fillPath()
-        } else {
-            context.setStrokeColor(colour.withAlphaComponent(alpha).cgColor)
-            context.setLineWidth(BarMarks.lineWidth / scale)
-            context.setLineCap(.round)
-            context.strokePath()
-        }
-        context.restoreGState()
     }
 
     private func drawRings(_ frame: IslandFrame) {
@@ -227,29 +170,31 @@ final class IslandView: NSView {
                     thickness: ring.thickness,
                     percent: percent,
                     tone: row?.tone ?? .unknown,
-                    alpha: alpha)
+                    alpha: alpha,
+                    full: row?.percent)
             }
 
             drawWords(spot, index, alpha)
         }
     }
 
+    /// The letter before the ring and the percentage after it.
     private func drawWords(_ spot: IslandRingSpot, _ index: Int, _ alpha: CGFloat) {
-        guard spot.clip.width > 0, spot.clip.height > 0, index < cards.count else { return }
-
+        guard index < cards.count else { return }
         let opacity = CGFloat(IslandLayout.wordsOpacity(unfold)) * alpha
         guard opacity > 0 else { return }
+        draw(letter(of: cards[index]), at: spot.letter, in: spot.letterClip, opacity)
+        draw(words(for: cards[index]), at: spot.words, in: spot.clip, opacity)
+    }
 
+    /// The words keep their own size and are cut off, so they slide into view instead of being
+    /// squeezed (UnfoldPanel.cs).
+    private func draw(_ words: Words, at place: Box, in clip: Box, _ opacity: CGFloat) {
+        guard clip.width > 0, clip.height > 0 else { return }
         NSGraphicsContext.saveGraphicsState()
         defer { NSGraphicsContext.restoreGraphicsState() }
-
-        // The words keep their own size and are cut off, so they slide into view instead of being
-        // squeezed (UnfoldPanel.cs).
-        NSBezierPath(rect: NSRect(
-            x: spot.clip.x, y: spot.clip.y, width: spot.clip.width, height: spot.clip.height)).setClip()
-
-        let text = words(for: cards[index])
-        text.draw(at: NSPoint(x: spot.words.x, y: spot.words.y), opacity: opacity)
+        NSBezierPath(rect: NSRect(x: clip.x, y: clip.y, width: clip.width, height: clip.height)).setClip()
+        words.draw(at: NSPoint(x: place.x, y: place.y), opacity: opacity)
     }
 
     private func drawFace(_ frame: IslandFrame) {
@@ -280,16 +225,22 @@ final class IslandView: NSView {
         Words(card.iconRow.map { "\($0.percent)%" } ?? "—")
     }
 
-    /// One percentage, measured and drawn with the same font.
+    private func letter(of card: CardState) -> Words {
+        Words(EnvironmentInitial.of(card.environment), Theme.nsMuted)
+    }
+
+    /// Some words of the island, measured and drawn with the same font.
     struct Words {
         let text: String
+        private let tone: NSColor
         private let attributes: [NSAttributedString.Key: Any]
 
-        init(_ text: String) {
+        init(_ text: String, _ tone: NSColor = Theme.nsInk) {
             self.text = text
+            self.tone = tone
             attributes = [
                 .font: Theme.monoFont(Theme.textTiny),
-                .foregroundColor: Theme.nsInk,
+                .foregroundColor: tone,
             ]
         }
 
@@ -300,7 +251,7 @@ final class IslandView: NSView {
 
         func draw(at point: NSPoint, opacity: CGFloat) {
             var faded = attributes
-            faded[.foregroundColor] = Theme.nsInk.withAlphaComponent(opacity)
+            faded[.foregroundColor] = tone.withAlphaComponent(opacity)
             (text as NSString).draw(at: point, withAttributes: faded)
         }
     }

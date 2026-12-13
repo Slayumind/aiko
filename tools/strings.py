@@ -75,7 +75,8 @@ def write_core(path, data):
         if len(summary) > 92:
             summary = summary[:89] + "..."
         summary = summary.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-        parts.append('\n    /// %s\n    public static string %s => Get("%s");\n' % (summary, key, key))
+        getter = 'Series.InputMap.Fill(Get("%s"))' % key if KEY_HOLE in "".join(value) else 'Get("%s")' % key
+        parts.append('\n    /// %s\n    public static string %s => %s;\n' % (summary, key, getter))
     parts.append("}\n")
     io.open(path, "w", encoding="utf-8", newline="\n").write("".join(parts))
 
@@ -101,8 +102,12 @@ public enum Strings {
     nonisolated(unsafe) private static var chosen = StringLanguage.english
     private static let lock = NSLock()
 
+    /// The language of one task only: the tests run side by side, and each says the words in its own
+    /// language without changing it for the others. The app sets only language.
+    @TaskLocal static var spoken: StringLanguage?
+
     public static var language: StringLanguage {
-        get { lock.lock(); defer { lock.unlock() }; return chosen }
+        get { if let spoken { return spoken }; lock.lock(); defer { lock.unlock() }; return chosen }
         set { lock.lock(); defer { lock.unlock() }; chosen = newValue }
     }
 
@@ -183,6 +188,41 @@ def check_mac_places(data):
             raise SystemExit("%s: the Mac shows it, and it names a place of Windows" % key)
 
 
+UNIT_SPACE = re.compile(r"(\{\d+(?::[^}]*)?\}|\d)[ \u00a0](д|ч|м|мин|с|сек|d|h|m|min|s|%|ГБ|МБ|КБ|GB|MB|KB)(?!\w)")
+
+
+def check_units(data):
+    """A number and its unit stand together, with no space: 4ч, 2д, 37%, 465МБ (D-569)."""
+    for entry in data:
+        for text in list(entry[1]) + list(for_mac(entry)):
+            found = UNIT_SPACE.search(text)
+            if found:
+                raise SystemExit("%s: a space between a number and its unit: %s" % (entry[0], found.group(0)))
+
+
+KEY_HOLE = "{key:"
+
+# A key of Aiko written by hand in a text. The Russian words are read: in English "Enter" is also a
+# verb ("Enter a name").
+HAND_KEY = re.compile(r"Ctrl\+|Cmd\+|Shift\+|\bEnter\b|\bEsc\b|\bTab\b|\bF2\b|\bDel\b|[↑↓]")
+
+# Texts that name a key of another program, not of Aiko: Enter in PowerShell, Enter that Claude
+# Code takes to go on.
+OTHER_PROGRAM_KEYS = {"InstallHow", "TerminalStoppedLine"}
+
+
+def check_hand_keys(data):
+    """A text names a key of Aiko only as {key:action}: the key then comes from the input map,
+    and a text cannot say another key than the one that works (D-576)."""
+    for entry in data:
+        if entry[0] in OTHER_PROGRAM_KEYS:
+            continue
+        for text in (entry[1][1], for_mac(entry)[1]):
+            found = HAND_KEY.search(re.sub(r"\{key:\w+\}", "", text))
+            if found:
+                raise SystemExit("%s: a key written by hand (%s); write {key:action}" % (entry[0], found.group(0)))
+
+
 def swift_text(text):
     return mac_keys(text).replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
 
@@ -201,8 +241,9 @@ def write_swift(path, data):
         if len(summary) > 92:
             summary = summary[:89] + "..."
         # Spelled with the type name because a bare get( reads as the start of a getter.
-        parts.append('\n    /// %s\n    public static var %s: String { Strings.get("%s") }\n'
-                     % (summary, swift_name(key), key))
+        getter = 'InputMap.fill(Strings.get("%s"))' % key if KEY_HOLE in "".join(value) else 'Strings.get("%s")' % key
+        parts.append('\n    /// %s\n    public static var %s: String { %s }\n'
+                     % (summary, swift_name(key), getter))
     parts.append("}\n")
     io.open(path, "w", encoding="utf-8", newline="\n").write("".join(parts))
 
@@ -232,6 +273,8 @@ def main():
     check(data)
     check_mac_keys(data)
     check_mac_places(data)
+    check_units(data)
+    check_hand_keys(data)
 
     write_core(os.path.join(ROOT, "src", "Aiko.Core", "Strings.cs"), data)
     write_swift(os.path.join(ROOT, "mac", "Sources", "AikoKit", "Strings.swift"), data)

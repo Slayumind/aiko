@@ -1,21 +1,23 @@
 namespace Aiko.Core.Terminal;
 
-/// Which sign the tray icon and the taskbar button show (D-409).
+/// The colour of the one sign on the tray icon and the taskbar button (D-409, D-584): the most
+/// important state among the sessions that wait for the person.
 public enum BadgeKind
 {
     None,
 
-    /// The number of the sessions that wait for the person.
-    Waiting,
-
-    /// The number of the sessions that stopped by themselves and were not opened yet.
+    /// Red: a session stopped by itself and was not opened yet. The most important.
     Stopped,
 
-    /// A dot: a session ended a turn the person has not seen yet.
+    /// Orange: an agent asks the person something.
+    Waiting,
+
+    /// Green: an agent ended its turn and is ready for more. The least important.
     Done,
 }
 
-/// The one sign on the tray icon and the taskbar button. Text is empty for the dot.
+/// The one sign on the tray icon and the taskbar button: one circle in the colour of the most
+/// important state, with the number of all the sessions that wait for the person (D-584).
 public sealed record SessionBadge(BadgeKind Kind, int Count)
 {
     public static readonly SessionBadge None = new(BadgeKind.None, 0);
@@ -23,7 +25,7 @@ public sealed record SessionBadge(BadgeKind Kind, int Count)
     /// The highest number with its own text: two digits do not fit a 16 px icon.
     public const int Most = 9;
 
-    public string Text => Kind is BadgeKind.None or BadgeKind.Done ? "" : Count > Most ? $"{Most}+" : $"{Count}";
+    public string Text => Kind is BadgeKind.None ? "" : Count > Most ? $"{Most}+" : $"{Count}";
 }
 
 /// How many sessions wait, ended a turn, stopped and work (D-364, D-409), and the waiting session a
@@ -35,11 +37,22 @@ public sealed record SessionCounts(int Working, int Waiting, int Done, int Stopp
 
     public bool IsEmpty => Working == 0 && Waiting == 0 && Done == 0 && Stopped == 0;
 
-    /// What waits has to be answered, what stopped has to be started again, and what is done only
-    /// has to be read: the sign shows the most urgent of them.
+    /// Every sign with its number, the most important first (D-584, D-587): / stopped, ? asks you,
+    /// ~ free, then * works. Tabs and the island draw them in this order and hide a zero.
+    public IReadOnlyList<(Series.StateSign Sign, int Count)> Marks =>
+        [.. new[]
+        {
+            (Series.StateSigns.OfSession(TerminalActivity.Waiting), Waiting),
+            (Series.StateSigns.OfSession(TerminalActivity.Done), Done),
+            (Series.StateSigns.OfSession(TerminalActivity.Exited), Stopped),
+        }.OrderByDescending(mark => Series.StateSigns.Tone(mark.Item1))
+            .Append((Series.StateSigns.OfSession(TerminalActivity.Working), Working))];
+
+    /// One circle (D-584): its colour is the most important state, stopped, then asks, then ready
+    /// for more; its number counts every session that waits for the person, of all three.
     public SessionBadge Badge =>
-        Waiting > 0 ? new SessionBadge(BadgeKind.Waiting, Waiting)
-        : Stopped > 0 ? new SessionBadge(BadgeKind.Stopped, Stopped)
+        Stopped > 0 ? new SessionBadge(BadgeKind.Stopped, Waiting + Stopped + Done)
+        : Waiting > 0 ? new SessionBadge(BadgeKind.Waiting, Waiting + Done)
         : Done > 0 ? new SessionBadge(BadgeKind.Done, Done)
         : SessionBadge.None;
 

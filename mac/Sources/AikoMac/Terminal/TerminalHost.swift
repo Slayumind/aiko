@@ -25,6 +25,15 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     // What each session does (TerminalHost+Pulse.swift): the title of Claude Code, its last hook
     // event, when the person last looked at it and last typed into it.
     let events = TerminalEvents()
+
+    /// The questions of the guard before a command that cannot be undone (D-594), whether the one
+    /// on screen holds the keys, and the strip that shows it (TerminalHost+Guard.swift).
+    let guardAsks = GuardAsks()
+    var guardHolds = false
+    var guardView: NSView?
+    var guardTop: NSLayoutConstraint?
+    var guardRoom: NSLayoutConstraint?
+    var guardHeight: CGFloat = 0
     var titles: [String: ClaudeTitle] = [:]
     var lastEvents: [String: TerminalEvent] = [:]
     var seenAt: [String: Int64] = [:]
@@ -39,13 +48,10 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     var onSessionsChanged: ((SessionCounts) -> Void)?
 
     /// A session started to wait and the sound is due (D-375): the shell plays it.
-    var onWaitingStarted: (() -> Void)?
+    var onSound: ((StateSign) -> Void)?
 
     /// Why a session has no terminal, until it is started again (D-421).
     var problems: [String: StartProblem] = [:]
-
-    /// The running session the person asked to close: the question stands until it is answered.
-    var closing: String?
 
     /// A step that stops sessions waits for the person's answer (D-351): why, and what to do
     /// with the answer.
@@ -61,12 +67,26 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     /// Set by a self test: nothing is written to terminal.json.
     var changingNothing = false
 
-    /// The limits of an environment, as the menu bar icon has them: the ring and percentage of its pill.
+    /// The limits of an environment, as the menu bar icon has them: the percentage of its tab.
     let limitsOf: (String) -> LimitSnapshot?
 
-    /// The width of the session list, as TerminalPanel.ListWidth.
+    /// The width of the menu of the settings, and of the column before any drag.
     static let listWidth: CGFloat = 252
-    var listWidthConstraint: NSLayoutConstraint?
+
+    /// The widths of the side panels go to terminal.json as the line is let go (D-560).
+    private(set) lazy var panes = PaneMemory(
+        load: { [weak self] pane in self?.sessions.paneWidth(pane) },
+        save: { [weak self] pane, width in
+            guard let self else { return }
+            self.sessions = self.sessions.withPane(pane, width)
+            self.save()
+        })
+
+    /// The room of the column, and Cmd+B opened it in a narrow window, where it is folded by itself.
+    var columnRoom: NSLayoutConstraint?
+    var narrow = false
+    var narrowShown = false
+    var columnDivider: NSView?
     var holderWatch: NSObjectProtocol?
 
     /// The buttons are being placed: the frame change this makes is not an answer to wait for.
@@ -94,29 +114,62 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     /// The settings while they are open, and their panel over the list and the terminal (D-374).
     var settings: SettingsState?
     var settingsCover: NSView?
+    /// Follows the field that has the keyboard while the settings are open.
+    var fieldWatch: NSKeyValueObservation?
+    /// The environments the sessions and the window go by: a change is followed from them.
+    private var followed: EnvironmentSettings
 
-    /// The palette over the window while it is open, and what it finds outside Aiko (D-353).
+    /// The Office while it is open, its scene over the main zone, the watch of the back button of a
+    /// mouse (D-468), and the place it was left at.
+    var office: OfficeScene?
+    var officeCover: NSView?
+    var officeMouseWatch: Any?
+    var officeLeft: OfficePlace?
+
+    /// The window was shown once: only the first time it may open on the Plan (D-549).
+    var shownOnce = false
+
+    /// The Office folders a self test shows instead of the ones of the environments, in their order.
+    var officeFoldersForCheck: [String] = []
+
+    /// What made-up sessions do, by their ids, for a picture where no program runs.
+    var liveForCheck: [String: LiveTerminal] = [:]
+
+    /// The Office of the chosen environment, watched while the window is open for the release line at
+    /// the terminal (D-497).
+    var officeWatch: OfficeStore?
+    var officeWatchChange: AnyCancellable?
+
+    /// The card or release at the right of the terminal (D-590): its host, the session it belongs to,
+    /// its view and room, and the watch of the mouse that gives it the keys.
+    var work: SessionWork?
+    var workSession: String?
+    var workView: NSView?
+    var workRoom: NSLayoutConstraint?
+    var workInner: NSLayoutConstraint?
+    var workDivider: NSView?
+    var workMouseWatch: Any?
+
+    /// The first message of a new session for Claude Code, until its terminal starts (D-484, D-497).
+    var firstPrompts: [String: String] = [:]
+
+    /// New sessions that start in the plan mode, until their terminals start (D-564).
+    var planning: Set<String> = []
+
+    /// The palette over the window while it is open.
     var paletteCover: NSView?
+
+    /// The conversations Claude Code keeps outside Aiko, for the search (D-353).
     let shelf = ConversationShelf()
     var conversations: [Conversation] = []
 
     /// The messages in place of the terminal. Hidden while the terminal shows, so it takes no click.
     var stageCover: NSView?
 
-    /// The list of a narrow window under its button, over everything else; hidden while closed,
-    /// so it takes no click (D-376).
-    var listPop: NSView?
-    var listPopWatch: AnyCancellable?
-
-    /// The words of every environment, as the menu bar icon has them: the active card of the header.
-    let cardOf: () -> CardModel
-
-    /// The strip of the open header and its height, which grows and folds (D-373).
-    var headerHeight: NSLayoutConstraint?
-
-    /// The editor under the terminal and the line of keys under it (D-354, AIKO-505).
+    /// The editor under the terminal (D-354), and the keys line along the bottom of the window.
     let editor = EditorView()
-    let keysLine = NSTextField(labelWithString: "")
+    var keysHost: NSView?
+    var keysRoom: NSLayoutConstraint?
     var editorCollapsed: NSLayoutConstraint?
 
     /// The room between the frame of the terminal and the frame of the editor; none while the
@@ -127,8 +180,10 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     let terminalRoom = NSLayoutGuide()
 
     /// The bar in place of the editor when Claude Code ended by itself (D-351).
-    let stoppedBar = StoppedBar()
-    var stoppedCollapsed: NSLayoutConstraint?
+    var stoppedView: NSView?
+    var stoppedRoom: NSLayoutConstraint?
+    var stoppedHeight: CGFloat = 0
+    var stopped = false
 
     /// Whether the open session has room for the editor: a terminal whose program runs.
     var editorRoom = false
@@ -139,24 +194,23 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     /// Voice input of the editor (D-313, D-354), made with the window.
     var voice: VoiceDictation?
 
-    init(limitsOf: @escaping (String) -> LimitSnapshot?, cardOf: @escaping () -> CardModel) {
+    init(limitsOf: @escaping (String) -> LimitSnapshot?) {
         self.limitsOf = limitsOf
-        self.cardOf = cardOf
-        let environments = Store.environments().environments.map(\.name)
-        model = TerminalWindowModel.opened(Store.terminal(), environments)
+        followed = Store.environments()
+        model = TerminalWindowModel.opened(Store.terminal(), followed.environments.map(\.name))
         super.init()
         state.onEnvironment = { [weak self] name in self?.toEnvironment(name) }
         state.onChoose = { [weak self] id in self?.choose(id) }
         state.onMove = { [weak self] id, before in self?.move(id, before: before) }
         state.onDragEnded = { [weak self] in self?.draw() }
         state.onNew = { [weak self] folder, kind in self?.start(in: folder, kind: kind) }
-        state.onNewInOtherFolder = { [weak self] in self?.pickFolderQuickly() }
-        state.onSearch = { [weak self] in self?.openSessionPalette() }
-        state.onToggleList = { [weak self] in self?.toggleList() }
-        state.onToggleHeader = { [weak self] in self?.toggleHeader() }
+        state.onSearch = { [weak self] in self?.openSearch() }
         state.onSettings = { [weak self] in self?.toggleSettings() }
+        state.onLens = { [weak self] page in self?.openOffice(at: OfficePlace(page)) }
+        wireColumn()
         wireSessionActions()
         wirePulse()
+        wireGuard()
     }
 
     var isShown: Bool { window?.isVisible == true }
@@ -170,10 +224,13 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     /// A setting was saved: the shell follows it while the settings are still open.
     var onSettingsChanged: (() -> Void)?
 
-    /// New numbers arrived: the pills show them.
+    /// New numbers arrived: the tabs show them.
     func limitsChanged() {
         state.tabs = tabs()
-        state.header = header()
+        if window?.isVisible == true {
+            showOfficeLine()
+            office?.windowChanged()
+        }
     }
 
     /// A newer version is out, or stopped being out: the dot on the gear follows (D-391).
@@ -186,26 +243,39 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         let window = self.window ?? makeWindow()
         self.window = window
         NSApp.setActivationPolicy(.regular)
+        openOnOfficeOnce()
         draw()
         window.makeKeyAndOrderFront(nil)
+        // An Office left open when the window closed watches its folder again and reads what
+        // agents changed meanwhile.
+        office?.resume()
+        showOfficeLine()
         placeWindowButtons(window)
         NSApp.activate(ignoringOtherApps: true)
         onShownChanged?(true)
+        state.glitches.inView = true
     }
 
     /// The window goes; the programs in it go on.
     func windowShouldClose(_ sender: NSWindow) -> Bool {
         rememberPlace()
         voice?.close()
+        // The Office stays open for the next show, but it stops watching its folder: a closed
+        // window has nothing to draw (Aiko is not seen by the system when nothing changes).
+        office?.pause()
         sender.orderOut(nil)
+        stopOfficeLine()
         NSApp.setActivationPolicy(.accessory)
         onShownChanged?(false)
+        state.glitches.inView = false
         return false
     }
 
     // ---- what the person does ----
 
+    /// A pill shows the sessions of its environment, from the Office too (D-514).
     func toEnvironment(_ name: String) {
+        closeOffice()
         model = model.toEnvironment(name, sessions)
         draw()
     }
@@ -218,19 +288,28 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     }
 
     func choose(_ id: String) {
-        state.listPopOpen = false
         model = model.toSession(id, sessions)
         draw()
     }
 
-    func start(in folder: String, kind: SessionKind) {
+    /// A new session in a folder, in the environment of the window. The first message, when there
+    /// is one, goes to Claude Code as its prompt. Gives the id of the session.
+    @discardableResult
+    func start(in folder: String, kind: SessionKind, prompt: String = "", planning: Bool = false) -> String {
         let id = UUID().uuidString.lowercased()
         let name = SessionName.defaultName(folder, taken: sessions.namesIn(model.environment, folder))
         sessions = sessions.add(
             id: id, environment: model.environment, folder: folder, name: name, now: Self.now(), kind: kind)
+        if !prompt.isEmpty {
+            firstPrompts[id] = prompt
+        }
+        if planning {
+            self.planning.insert(id)
+        }
         save()
         model = model.toSession(id, sessions)
         draw()
+        return id
     }
 
     /// A folder from the dialog of the system, starting at the folder of the open session.
@@ -247,7 +326,11 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
 
     /// The list from the core, and the terminal of the chosen session on the stage.
     func draw() {
-        let environments = Store.environments().environments.map(\.name)
+        let all = Store.environments().environments
+        let environments = all.map(\.name)
+        let shownEnvironment = all.first { $0.name == model.environment }
+        let officeFolder = officeFolder(of: model.environment)
+        state.persona = all.contains(where: \.persona)
         state.environments = environments
         state.environment = model.environment
         state.chosen = model.sessionId
@@ -262,18 +345,31 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
 
         // The rows after the terminal is started: a session that starts now is running in its row.
         state.tabs = tabs()
-        state.header = header()
         // A row being dragged keeps the list as it is until the copy has landed (D-400).
         if state.dragging == nil {
-            state.groups = SessionRows.of(sessions, model.environment) { [weak self] id in self?.live(id) }
+            state.groups = SessionRows.of(
+                sessions, model.environment, live: { [weak self] id in self?.live(id) }, pinned: officeFolder,
+                bound: shownEnvironment?.projectFolders ?? [])
         }
         stageCover?.isHidden = state.stage == .none
         for view in terminals.values where view !== shown {
             view.isHidden = true
         }
+        // The question of closing belongs to the chosen session: another choice takes it back.
+        if let closing = state.closing, closing != model.sessionId || state.stage != .none {
+            dropQuestion()
+        }
+        showGuard(for: shown == nil ? nil : model.session(sessions))
         showEditor(for: model.session(sessions), terminal: shown)
         markSeen()
         notice()
+        showKeys()
+        state.glitches.set(state.limitStep)
+        // The line follows the chosen session and environment, as the view of Windows does in Draw.
+        if window?.isVisible == true {
+            showOfficeLine()
+            office?.windowChanged()
+        }
 
         guard let terminal = shown else {
             showShell(for: nil, terminal: nil)
@@ -298,16 +394,28 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         focusOpenTerminal()
     }
 
-    /// What stands in place of the terminal: the question before closing first, then the empty
+    /// The settings changed the environments under the open window: the sessions go with a renamed one,
+    /// as they are known by its name, and the window stays on it.
+    func followEnvironments() {
+        let now = Store.environments()
+        let before = followed
+        guard now != before else { return }
+        followed = now
+        sessions = sessions.follow(before, now)
+        let names = now.environments.map(\.name)
+        if !names.contains(model.environment) {
+            let folders = before.environments.first { $0.name == model.environment }?.configDirectories
+            let renamed = now.environments.first { $0.configDirectories == folders }
+            model = renamed.map { model.renamed($0.name) } ?? TerminalWindowModel.opened(sessions, names)
+        }
+        save()
+    }
+
+    /// What stands in place of the terminal: the question before stopping first, then the empty
     /// environment, then why the chosen session has no terminal (D-421).
     func stageMessage() -> StageMessage {
         if let stopping {
-            let question = StopQuestion.of(stopping.reason)
-            return .ask(title: question.title, body: question.body, stop: question.stop, keep: question.keep)
-        }
-        if let id = closing, let session = sessions.find(id) {
-            return .ask(title: Strings.format(Strings.terminalCloseTitle, session.name), body: Strings.terminalCloseBody,
-                        stop: Strings.terminalStopAndClose, keep: Strings.terminalKeepOpen)
+            return .ask(StopQuestion.of(stopping.reason))
         }
         guard model.view(sessions) == .terminal, let session = model.session(sessions) else {
             return .noSessions(environment: model.environment)
@@ -327,37 +435,18 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
             return TabItem(
                 name: environment.name,
                 selected: environment.name == model.environment,
-                waiting: SessionRows.waiting(sessions, environment.name) { [weak self] id in self?.live(id) },
-                percent: badge?.percent,
-                tone: badge?.tone ?? .unknown,
-                done: SessionRows.done(sessions, environment.name) { [weak self] id in self?.live(id) },
-                stopped: SessionRows.stopped(sessions, environment.name) { [weak self] id in self?.live(id) })
+                limit: badge,
+                sessions: SessionCounts(
+                    working: working(environment.name),
+                    waiting: SessionRows.waiting(sessions, environment.name) { [weak self] id in self?.live(id) },
+                    done: SessionRows.done(sessions, environment.name) { [weak self] id in self?.live(id) },
+                    stopped: SessionRows.stopped(sessions, environment.name) { [weak self] id in self?.live(id) },
+                    firstWaiting: nil))
         }
     }
 
-    /// The open header (D-373, D-376): the active environment first. The words are read only while
-    /// the header is open.
-    func header() -> [HeaderColumnItem] {
-        guard state.headerOpen else { return [] }
-
-        let environments = Store.environments().environments
-        let blocks = cardOf().blocks
-        let columns = HeaderStrip.columns(
-            environments.map { environment in
-                HeaderInput(
-                    environment: environment.name,
-                    limits: limitsOf(environment.name),
-                    waiting: SessionRows.waiting(sessions, environment.name) { [weak self] id in self?.live(id) })
-            },
-            model.environment,
-            Date())
-
-        return columns.map { column in
-            HeaderColumnItem(
-                column: column,
-                block: column.active ? blocks.first { $0.name == column.environment } : nil,
-                direct: environments.first { $0.name == column.environment }?.directMode ?? false)
-        }
+    private func working(_ environment: String) -> Int {
+        sessions.sessions.filter { !$0.closed && $0.environment == environment && live($0.id)?.activity == .working }.count
     }
 
     // ---- the terminals ----
@@ -408,13 +497,18 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
                     configDirectory: config, userProfile: Store.home, environmentName: session.environment,
                     sessionId: session.id, started: session.started, hooksFile: TerminalEvents.hooksFile(),
                     onDisk: Self.conversationOnDisk(config, conversation.isEmpty ? session.id : conversation),
-                    conversationId: conversation, picturesFolder: Store.folders.picturesFolder(session.id)),
+                    conversationId: conversation, picturesFolder: Store.folders.picturesFolder(session.id),
+                    firstPrompt: firstPrompts.removeValue(forKey: session.id) ?? "",
+                    planning: planning.remove(session.id) != nil),
                 inheritedVariables: ProcessEnvironment.inheritedNames)
             arguments = plan.arguments
         }
 
         let view = AikoTerminalView(frame: stage.bounds)
         view.processDelegate = self
+        if session.kind == .claude, Store.environments().environments.first(where: { $0.name == session.environment })?.persona == true {
+            view.tint = Self.voiceTint()
+        }
         wire(view, session.id)
         if let shell {
             wireShell(view, session, shell)
@@ -435,6 +529,12 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
             environment: session.environment, shell: session.kind == .shell,
             resumed: plan.arguments.contains("--resume"))
         return view
+    }
+
+    private static func voiceTint() -> VoiceTint? {
+        guard let voice = NSColor(Theme.voiceInk).usingColorSpace(.sRGB) else { return nil }
+        func byte(_ part: CGFloat) -> UInt8 { UInt8((min(max(part, 0), 1) * 255).rounded()) }
+        return VoiceTint(red: byte(voice.redComponent), green: byte(voice.greenComponent), blue: byte(voice.blueComponent))
     }
 
     /// The size of the terminal is the size of the screen the blocks are cut from.
@@ -520,9 +620,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         followWidth()
     }
 
-    var listWidthForCheck: CGFloat { listWidthConstraint?.constant ?? -1 }
-
-    var listPopShownForCheck: Bool { listPop.map { !$0.isHidden } ?? false }
+    var listWidthForCheck: CGFloat { columnRoom?.constant ?? -1 }
 
     /// The page of the open settings, or nil when they are closed.
     var settingsPageForCheck: SettingsPage? { settings?.page }
@@ -549,21 +647,6 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
             + "bounds \(Int(panel.bounds.width))x\(Int(panel.bounds.height)), fitting \(Int(panel.fittingSize.height))"
     }
 
-    /// Opens or folds the header without writing the setting.
-    func showHeaderForCheck(_ open: Bool) {
-        state.headerOpen = open
-        state.header = header()
-        placeHeader(animated: false)
-    }
-
-    /// The columns of the header, the active one first, and the height of its strip.
-    var headerForCheck: String {
-        let columns = state.header.map { item in
-            "\(item.column.environment)\(item.column.active ? " active, \(item.block?.rows.count ?? 0) rows" : "")"
-        }
-        return "header [\(columns.joined(separator: "; "))], strip \(Int(headerHeight?.constant ?? -1))"
-    }
-
     /// Where the bar and the window buttons stand, in points from the top of the window.
     var barForCheck: String {
         guard let window, let bar, let close = window.standardWindowButton(.closeButton),
@@ -573,7 +656,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         let top = content.frame.height
         let rooms = zoomChecks.compactMap { $0() }
         return "zoom \(Int((zoom * 100).rounded())) %, views seeing their room \(rooms.filter { $0 }.count) of \(rooms.count), bar \(Int(top - barFrame.maxY))..\(Int(top - barFrame.minY)), "
-            + "close button middle \(Int(top - button.midY)), list \(Int(listWidthConstraint?.constant ?? -1))"
+            + "close button middle \(Int(top - button.midY)), list \(Int(columnRoom?.constant ?? -1))"
     }
 
     /// Each row of the list with its state, and what stands in place of the terminal.
