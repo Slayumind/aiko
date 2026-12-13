@@ -746,7 +746,13 @@ public enum Strings {
         "SettingsModelAsk": ("The model leaves this computer, {0}MB. To dictate on the computer, it has to download again.", "Модель уйдёт с этого компьютера, {0}МБ. Чтобы диктовать на компьютере, её придётся скачать снова."),
         "SettingsKeyAsk": ("The key leaves the macOS Keychain. To recognise through OpenAI, you will enter it again.", "Ключ уйдёт из связки ключей macOS. Чтобы распознавать через OpenAI, его нужно будет ввести снова."),
         "SectionCharacter": ("character · temperament", "характер · темперамент"),
-        "SectionRemembers": ("what she remembers about you · {0} of {1}", "что она о тебе помнит · {0} из {1}"),
+        "SectionMemoryLong": ("remembers for long · {0} of {1}", "помнит надолго · {0} из {1}"),
+        "SectionMemoryRecent": ("recent · {0} of {1}", "недавнее · {0} из {1}"),
+        "MemoryLongNote": ("Aiko knows the rules of work and the pinned facts in every session. She recalls the rest when you name the topic.", "Правила работы и закреплённые факты Aiko знает в каждой сессии. Остальное вспоминает, когда ты называешь тему."),
+        "MemoryRecentNote": ("A fact is remembered for long once it was useful on three different days. Say it as a rule, and Aiko keeps it at once.", "Факт запомнится надолго, когда пригодится в три разных дня. Скажешь его как правило — запомнится сразу."),
+        "MemorySave": ("Save", "Сохранить"),
+        "MemoryInferred": ("Aiko's conclusion", "вывод Aiko"),
+        "MemoryUseful": ("useful: {0} of {1} days", "пригодился: {0} из {1} дней"),
         "SectionCanDo": ("what she can do · skills · {0}", "что она умеет · навыки · {0}"),
         "VoiceLabel": ("voice", "голос"),
         "KeysSession": ("to session", "в сессию"),
@@ -3065,8 +3071,26 @@ public enum Strings {
     /// character · temperament
     public static var sectionCharacter: String { Strings.get("SectionCharacter") }
 
-    /// what she remembers about you · {0} of {1}
-    public static var sectionRemembers: String { Strings.get("SectionRemembers") }
+    /// remembers for long · {0} of {1}
+    public static var sectionMemoryLong: String { Strings.get("SectionMemoryLong") }
+
+    /// recent · {0} of {1}
+    public static var sectionMemoryRecent: String { Strings.get("SectionMemoryRecent") }
+
+    /// Aiko knows the rules of work and the pinned facts in every session. She recalls the rest ...
+    public static var memoryLongNote: String { Strings.get("MemoryLongNote") }
+
+    /// A fact is remembered for long once it was useful on three different days. Say it as a rul...
+    public static var memoryRecentNote: String { Strings.get("MemoryRecentNote") }
+
+    /// Save
+    public static var memorySave: String { Strings.get("MemorySave") }
+
+    /// Aiko's conclusion
+    public static var memoryInferred: String { Strings.get("MemoryInferred") }
+
+    /// useful: {0} of {1} days
+    public static var memoryUseful: String { Strings.get("MemoryUseful") }
 
     /// what she can do · skills · {0}
     public static var sectionCanDo: String { Strings.get("SectionCanDo") }

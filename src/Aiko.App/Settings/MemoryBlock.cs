@@ -10,8 +10,9 @@ using Aiko.Core.Series;
 
 namespace Aiko.App;
 
-/// The memory on the Personality page (D-278): four categories with their quotas, each opening
-/// into its facts, and everything a person may do to a fact by hand. The actions of the whole
+/// The memory on the Personality page (D-278, D-634): what Aiko remembers for long and the recent
+/// facts, each shelf with four categories and their quotas, opening into their facts, and everything
+/// a person may do to a fact by hand. The actions of the whole
 /// memory are pairs «key action» under the list, erasing asks with a red strip (D-558).
 ///
 /// What to show is decided in Aiko.Core.MemoryPage and what a click does in Aiko.Core.MemoryHand.
@@ -19,7 +20,7 @@ namespace Aiko.App;
 /// rebuilt list cannot disagree with the file.
 sealed class MemoryBlock : StackPanel
 {
-    private readonly HashSet<MemoryCategory> _open = [];
+    private readonly HashSet<(bool LongTerm, MemoryCategory Category)> _open = [];
 
     private MemoryFile _memory = Load();
 
@@ -56,7 +57,7 @@ sealed class MemoryBlock : StackPanel
             return;
         }
 
-        _open.UnionWith(MemoryRules.Categories);
+        _open.UnionWith(MemoryRules.Categories.SelectMany(category => new[] { (true, category), (false, category) }));
         _editing = state == "edit" ? _memory.In(MemoryCategory.Work).FirstOrDefault()?.Id : null;
         _adding = state == "add" ? MemoryCategory.Work : null;
         if (state is "add" or "erase")
@@ -85,8 +86,12 @@ sealed class MemoryBlock : StackPanel
     {
         var page = MemoryPage.From(_memory);
         Children.Clear();
-        Children.Add(Head(page));
-        Children.Add(Sections(page));
+        foreach (var shelf in page.Shelves)
+        {
+            Children.Add(Head(shelf));
+            Children.Add(Sections(shelf));
+            Children.Add(Hint(shelf.Note, new Thickness(0, 6, 0, 0)));
+        }
 
         if (page.TooLong > 0)
         {
@@ -109,41 +114,42 @@ sealed class MemoryBlock : StackPanel
         Children.Add(_erase);
     }
 
-    // ---- the head: what she remembers and how much ----
+    // ---- the head of a shelf: its name and how much is on it ----
 
-    private TextBlock Head(MemoryPage page) => new()
+    private static TextBlock Head(MemoryShelf shelf) => new()
     {
-        Text = string.Format(Strings.SectionRemembers, page.Count, page.Capacity),
+        Text = shelf.Title,
         Style = StyleOf("SectionLabel"),
-        Margin = new Thickness(0, 0, 0, 8),
+        Margin = new Thickness(0, shelf.LongTerm ? 0 : 18, 0, 8),
     };
 
-    /// The form opens on "How to work with me": that is what people most often tell by hand.
+    /// The form opens on "How to work with me": that is what people most often tell by hand. What they
+    /// tell goes to the long-term shelf.
     private static MemoryCategory FirstWithRoom(MemoryPage page) =>
-        page.Sections.Where(s => !s.Full).Select(s => (MemoryCategory?)s.Category)
+        page.LongTerm.Sections.Where(s => !s.Full).Select(s => (MemoryCategory?)s.Category)
             .OrderBy(c => c == MemoryCategory.Work ? 0 : 1).FirstOrDefault() ?? MemoryCategory.Work;
 
     // ---- the list ----
 
-    private Border Sections(MemoryPage page)
+    private Border Sections(MemoryShelf shelf)
     {
         var rows = new StackPanel();
-        if (_adding is { } category)
+        if (shelf.LongTerm && _adding is { } category)
         {
-            rows.Children.Add(Lined(AddForm(page, category), first: true));
+            rows.Children.Add(Lined(AddForm(shelf, category), first: true));
         }
 
-        foreach (var section in page.Sections)
+        foreach (var section in shelf.Sections)
         {
-            rows.Children.Add(Lined(QuotaRow(section), first: rows.Children.Count == 0));
-            if (_open.Contains(section.Category))
+            rows.Children.Add(Lined(QuotaRow(shelf, section), first: rows.Children.Count == 0));
+            if (_open.Contains((shelf.LongTerm, section.Category)))
             {
                 foreach (var fact in section.Facts)
                 {
                     rows.Children.Add(Lined(fact.Fact.Id == _editing ? EditForm(fact) : FactRow(fact), first: false, indent: 14));
                 }
 
-                if (section.Category == MemoryCategory.You)
+                if (HasNote(shelf, section))
                 {
                     rows.Children.Add(Lined(Hint(Strings.MemoryYouNote, new Thickness(0, 10, 12, 10)), first: false, indent: 14));
                 }
@@ -168,7 +174,7 @@ sealed class MemoryBlock : StackPanel
     };
 
     /// The name, a thin bar and the count. The whole row opens and closes its facts.
-    private Border QuotaRow(MemoryPageSection section)
+    private Border QuotaRow(MemoryShelf shelf, MemoryPageSection section)
     {
         var grid = new Grid { Margin = new Thickness(14, 10, 14, 10) };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -195,18 +201,18 @@ sealed class MemoryBlock : StackPanel
         grid.Children.Add(count);
 
         var row = new Border { Background = Brushes.Transparent, Child = grid, Focusable = true };
-        var canOpen = section.Count > 0 || section.Category == MemoryCategory.You;
+        var canOpen = section.Count > 0 || HasNote(shelf, section);
         if (canOpen)
         {
             row.Cursor = Cursors.Hand;
             AutomationProperties.SetName(row, $"{Title(section.Category)}, {section.Count}/{section.Quota}");
-            row.MouseLeftButtonUp += (_, _) => Toggle(section.Category);
+            row.MouseLeftButtonUp += (_, _) => Toggle(shelf, section);
             row.KeyDown += (_, e) =>
             {
                 if (InputKeys.IsKey(e.Key, InputAction.Open))
                 {
                     e.Handled = true;
-                    Toggle(section.Category);
+                    Toggle(shelf, section);
                 }
             };
         }
@@ -214,12 +220,16 @@ sealed class MemoryBlock : StackPanel
         return row;
     }
 
-    private void Toggle(MemoryCategory category) =>
+    /// The note about the name and how to address the person: their facts are pinned, so it stands
+    /// with the long-term ones.
+    private static bool HasNote(MemoryShelf shelf, MemoryPageSection section) => shelf.LongTerm && section.Category == MemoryCategory.You;
+
+    private void Toggle(MemoryShelf shelf, MemoryPageSection section) =>
         Show(() =>
         {
-            if (!_open.Remove(category))
+            if (!_open.Remove((shelf.LongTerm, section.Category)))
             {
-                _open.Add(category);
+                _open.Add((shelf.LongTerm, section.Category));
             }
         });
 
@@ -233,7 +243,7 @@ sealed class MemoryBlock : StackPanel
             words.Children.Add(Hint(fact.Meaning, new Thickness(0, 2, 0, 0)));
         }
 
-        if (fact.Keys.Count > 0)
+        if (fact.Keys.Count > 0 || shown.Marks.Length > 0)
         {
             var keys = new WrapPanel { Margin = new Thickness(0, 5, 0, 0) };
             foreach (var key in fact.Keys)
@@ -244,6 +254,13 @@ sealed class MemoryBlock : StackPanel
                     Margin = new Thickness(0, 0, 8, 4),
                     Child = new TextBlock { Text = key, Style = StyleOf("ChipText") },
                 });
+            }
+
+            if (shown.Marks.Length > 0)
+            {
+                var marks = Hint(shown.Marks, new Thickness(0, 0, 0, 4));
+                marks.VerticalAlignment = VerticalAlignment.Center;
+                keys.Children.Add(marks);
             }
 
             words.Children.Add(keys);
@@ -263,11 +280,13 @@ sealed class MemoryBlock : StackPanel
         }
 
         var actions = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 7, 8, 0) };
-        actions.Children.Add(IconButton(
-            fact.Pinned ? "lock" : "unlock",
-            fact.Pinned ? Strings.MemoryUnpin : Strings.MemoryPin,
-            fact.Pinned ? "Ink" : "Muted",
-            () => Apply(memory => MemoryHand.Pin(memory, fact.Id, !fact.Pinned))));
+        actions.Children.Add(fact.LongTerm
+            ? IconButton(
+                fact.Pinned ? "lock" : "unlock",
+                fact.Pinned ? Strings.MemoryUnpin : Strings.MemoryPin,
+                fact.Pinned ? "Ink" : "Muted",
+                () => Apply(memory => MemoryHand.Pin(memory, fact.Id, !fact.Pinned)))
+            : IconButton("disk", Strings.MemorySave, "Muted", () => Apply(memory => MemoryHand.Save(memory, fact.Id))));
         actions.Children.Add(IconButton("pencil", Strings.MemoryEdit, "Muted", () => Show(() => _editing = fact.Id)));
         actions.Children.Add(IconButton("trash", Strings.Remove, "Muted", () => Apply(memory => MemoryHand.Remove(memory, fact.Id))));
 
@@ -292,9 +311,9 @@ sealed class MemoryBlock : StackPanel
             new Thickness(0, 10, 12, 10));
     }
 
-    private StackPanel AddForm(MemoryPage page, MemoryCategory category)
+    private StackPanel AddForm(MemoryShelf shelf, MemoryCategory category)
     {
-        var full = page.Sections.First(s => s.Category == category).Full;
+        var full = shelf.Sections.First(s => s.Category == category).Full;
         var form = Form(
             "", "", null,
             (text, meaning) => Apply(
@@ -302,7 +321,7 @@ sealed class MemoryBlock : StackPanel
                 then: () =>
                 {
                     _adding = null;
-                    _open.Add(category);
+                    _open.Add((true, category));
                 }),
             cancel: () => _adding = null,
             new Thickness(14, 10, 12, 10),

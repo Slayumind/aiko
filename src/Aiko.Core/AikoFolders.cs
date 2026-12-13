@@ -67,6 +67,9 @@ public sealed record AikoFolders(PlatformConventions Platform, string SettingsBa
     /// The questions of the hook before a command that cannot be undone, and the answers (D-594).
     public string PermissionsFolder => Platform.Join(LocalFolder, "permissions");
 
+    /// Which long-term facts each session has got (MemoryGiven). A cache: losing it costs a repeated line.
+    public string MemoryGivenFile => Platform.Join(LocalFolder, "memory-given.json");
+
     /// What each session already heard of its limit (LimitVoice), one file per environment.
     public string LimitVoiceFile(string name) => Platform.Join(LocalFolder, "limit-voice", name + ".json");
 

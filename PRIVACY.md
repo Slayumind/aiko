@@ -76,12 +76,14 @@ the update check.
 - **Your message, where the personality is on.** Aiko's memory comes with her personality: they
   are turned on together for an environment. There Claude Code hands each message you send to a
   second hook of Aiko. It looks for two things: the keys of the facts in the memory, to note that a
-  fact came up again today, and words like "I" or "my", to remind the model that the message may
+  fact came up again today and to give the model the facts you named, and words like "I" or "my", to remind the model that the message may
   hold something worth remembering. The message is read in memory and is **not** stored, logged
   or sent anywhere by Aiko.
-- **The memory file.** What the model saves about you, at most 42 short facts, is kept in one file
-  on your computer, `memory.json` next to Aiko's settings. It is given to the model at the start of
-  a session in the environments where the personality is on. You can read, change and erase it on
+- **The memory file.** What the model saves about you, at most 42 recent short facts and 67
+  long-term ones, is kept in one file on your computer, `memory.json` next to Aiko's settings. It is
+  given to the model at the start of a session in the environments where the personality is on: some
+  long-term facts only as titles, and whole when you name their topic. So that a fact is given once,
+  Aiko notes the ids of the facts each session got, such as F12, for eight days. You can read, change and erase it on
   the Personality page, or open the file itself. Turning the personality off does not erase it.
   Removing Aiko asks whether to keep it (see "Where Aiko keeps things").
   Aiko never sends it anywhere; the model you talk to sees it, as it sees everything else in the

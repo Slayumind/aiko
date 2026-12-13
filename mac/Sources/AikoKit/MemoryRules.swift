@@ -23,6 +23,29 @@ public enum MemoryRules {
 
     public static let categories: [MemoryCategory] = [.you, .work, .projects, .interests]
 
+    /// A recent fact useful on this many different days is long-term.
+    public static let usefulDaysToKeep = 3
+
+    /// Places of the long-term shelf, 67 in all (D-516).
+    public static func longQuota(_ category: MemoryCategory) -> Int {
+        switch category {
+        case .you: return 13
+        case .work: return 19
+        case .projects: return 19
+        case .interests: return 16
+        }
+    }
+
+    public static func quota(_ category: MemoryCategory, longTerm: Bool) -> Int {
+        longTerm ? longQuota(category) : quota(category)
+    }
+
+    /// Whether every session has the whole long-term fact. A rule of work must always be at hand,
+    /// and a fact with no key would never come by itself.
+    public static func alwaysWhole(_ fact: MemoryFact) -> Bool {
+        fact.category == .work || fact.pinned || fact.keys.isEmpty
+    }
+
     public static func quota(_ category: MemoryCategory) -> Int {
         switch category {
         case .you: return 8

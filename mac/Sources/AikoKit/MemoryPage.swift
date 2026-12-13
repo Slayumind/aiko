@@ -14,6 +14,16 @@ public struct MemoryPageFact: Sendable, Equatable {
     }
 
     public var tooLong: Bool { !MemoryRules.fits(length) }
+
+    /// The quiet words beside the keys (D-634), only what stands out: a conclusion of Aiko, and the
+    /// useful days a recent fact has. Empty for the rest.
+    public var marks: String {
+        [
+            fact.inferred ? Strings.memoryInferred : nil,
+            fact.usefulDays.isEmpty
+                ? nil : Strings.format(Strings.memoryUseful, fact.usefulDays.count, MemoryRules.usefulDaysToKeep),
+        ].compactMap { $0 }.joined(separator: " · ")
+    }
 }
 
 /// One category with its count against its quota.
@@ -34,38 +44,66 @@ public struct MemoryPageSection: Sendable, Equatable {
     public var full: Bool { count >= quota }
 }
 
-/// What the memory block of the settings window shows: every number and mark on it. The window
-/// only draws this, so the decisions can be tested without a window.
-public struct MemoryPage: Sendable, Equatable {
+/// One of the two memories: what Aiko remembers for long, or the recent facts.
+public struct MemoryShelf: Sendable, Equatable {
+    public let longTerm: Bool
     public let sections: [MemoryPageSection]
-    public let setAside: Int
 
-    public init(sections: [MemoryPageSection], setAside: Int) {
+    public init(longTerm: Bool, sections: [MemoryPageSection]) {
+        self.longTerm = longTerm
         self.sections = sections
-        self.setAside = setAside
     }
 
     public var count: Int { sections.reduce(0) { $0 + $1.count } }
 
     public var capacity: Int { sections.reduce(0) { $0 + $1.quota } }
 
+    public var title: String {
+        Strings.format(longTerm ? Strings.sectionMemoryLong : Strings.sectionMemoryRecent, count, capacity)
+    }
+
+    /// How facts come here and when the model sees them.
+    public var note: String { longTerm ? Strings.memoryLongNote : Strings.memoryRecentNote }
+}
+
+/// What the memory block of the settings window shows: every number and mark on it, the long-term
+/// shelf first (D-634). The window only draws this, so the decisions can be tested without a window.
+public struct MemoryPage: Sendable, Equatable {
+    public let longTerm: MemoryShelf
+    public let recent: MemoryShelf
+    public let setAside: Int
+
+    public init(longTerm: MemoryShelf, recent: MemoryShelf, setAside: Int) {
+        self.longTerm = longTerm
+        self.recent = recent
+        self.setAside = setAside
+    }
+
+    public var shelves: [MemoryShelf] { [longTerm, recent] }
+
+    public var count: Int { longTerm.count + recent.count }
+
     /// Facts the model does not get because they are over the limit.
-    public var tooLong: Int { sections.reduce(0) { $0 + $1.facts.filter(\.tooLong).count } }
+    public var tooLong: Int {
+        shelves.flatMap(\.sections).reduce(0) { $0 + $1.facts.filter(\.tooLong).count }
+    }
 
     /// Nothing to show and nothing to erase.
     public var empty: Bool { count == 0 && setAside == 0 }
 
     public static func from(_ memory: MemoryFile) -> MemoryPage {
-        MemoryPage(
-            sections: MemoryRules.categories.map { category in
+        func shelf(_ longTerm: Bool) -> MemoryShelf {
+            MemoryShelf(longTerm: longTerm, sections: MemoryRules.categories.map { category in
                 MemoryPageSection(
                     category: category,
-                    quota: MemoryRules.quota(category),
-                    facts: memory.inCategory(category).map {
+                    quota: MemoryRules.quota(category, longTerm: longTerm),
+                    facts: memory.inCategory(category, longTerm: longTerm).map {
                         MemoryPageFact(fact: $0, length: MemoryRules.lengthOf($0))
                     })
-            },
-            setAside: memory.setAside.count)
+            })
+        }
+
+        return MemoryPage(longTerm: shelf(true), recent: shelf(false), setAside: memory.setAside.count)
     }
 
     /// The count under an edit field, for text that is not saved yet. Keys count too: they are a

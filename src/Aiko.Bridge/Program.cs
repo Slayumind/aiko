@@ -280,11 +280,20 @@ static void AnswerMemoryHook(MemoryBridgeMode mode, string input)
     }
 
     // Near the end of a limit the persona says so once a step (D-614).
-    var limit = LimitVoiceFor(input);
+    var limit = mode == MemoryBridgeMode.Prompt ? LimitVoiceFor(input) : null;
+    var givenPath = ThisComputer.Folders.MemoryGivenFile;
     MemoryBridgeStep step;
     using (MemoryDisk.TakeLock(ThisComputer.Folders.MemoryFile))
     {
-        step = MemoryBridge.OnPrompt(input, ReadIfThere(path), today, limit);
+        step = mode == MemoryBridgeMode.LongTerm
+            ? MemoryBridge.OnLongTermStart(input, ReadIfThere(path), ReadIfThere(givenPath), DateTimeOffset.Now)
+            : MemoryBridge.OnPrompt(input, ReadIfThere(path), today, ReadIfThere(givenPath), DateTimeOffset.Now, limit);
+        if (step.Given is { } given)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(givenPath)!);
+            AtomicFile.Replace(givenPath, given);
+        }
+
         if (step.MemoryJson is { } json)
         {
             MemoryDisk.Write(ThisComputer.Folders.MemoryFile, json, step.BadFile);

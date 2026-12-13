@@ -63,8 +63,8 @@ public enum PersonaPlugin {
     /// has spaces and may have letters that are not ASCII. async keeps the session from waiting.
     ///
     /// The memory hooks are not async: their output is what the model must read, the rules and the
-    /// facts at the start of a session and the reminder beside a message. The rules and the facts
-    /// are two hooks because Claude Code cuts each hook output on its own.
+    /// facts at the start of a session and the reminder beside a message. The rules, the recent
+    /// facts and the long-term ones are three hooks because Claude Code cuts each output on its own.
     private static func hooks(_ bridgePath: String) -> String {
         var events = JsonObject()
         for name in hookEvents {
@@ -78,7 +78,7 @@ public enum PersonaPlugin {
 
         events["SessionStart"] = .array([
             .object(JsonObject([
-                ("hooks", .array([memoryHook(bridgePath, .rules), memoryHook(bridgePath, .facts)]))
+                ("hooks", .array([.rules, .facts, .longTerm].map { memoryHook(bridgePath, $0) }))
             ]))
         ])
 

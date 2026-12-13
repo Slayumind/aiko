@@ -13,10 +13,11 @@ public class MemoryEditsTests
     private static MemoryFact Fact(int number, MemoryCategory category, DateOnly seen, bool pinned = false) =>
         new(MemoryFact.IdFor(number), category, $"fact {number}") { Pinned = pinned, Seen = seen, Created = LastMonth };
 
-    /// A category filled to its quota, ids from 1, all seen yesterday.
+    /// A category filled to its quota, ids from 1, all seen yesterday. Pinned facts fill the
+    /// long-term shelf, the others the recent one.
     private static MemoryFile Full(MemoryCategory category, bool pinned = false)
     {
-        var facts = Enumerable.Range(1, MemoryRules.Quota(category))
+        var facts = Enumerable.Range(1, MemoryRules.Quota(category, longTerm: pinned))
             .Select(number => Fact(number, category, Yesterday, pinned))
             .ToList();
 
@@ -232,13 +233,13 @@ public class MemoryEditsTests
     [Fact]
     public void A_pinned_fact_is_passed_over_even_when_it_is_the_oldest()
     {
-        var full = Full(MemoryCategory.You);
+        var full = Full(MemoryCategory.You, pinned: true);
         full = full with
         {
-            Facts = [.. full.Facts.Select(f => f.Id is "F1" or "F2" ? f with { Pinned = true, Seen = LastMonth } : f)],
+            Facts = [.. full.Facts.Select(f => f.Id is "F1" or "F2" ? f with { Seen = LastMonth } : f with { Pinned = false, LongTerm = true })],
         };
 
-        var edit = MemoryEdits.Remember(full, New("you", "Learns Swift"), Today);
+        var edit = MemoryEdits.Remember(full, New("you", "Learns Swift") with { Source = MemoryEdits.Rule }, Today);
 
         Assert.Contains("forgot F3: fact 3", edit.Reply);
         Assert.NotNull(edit.Memory.Find("F1"));
@@ -273,12 +274,12 @@ public class MemoryEditsTests
     {
         var full = Full(MemoryCategory.You, pinned: true);
 
-        var edit = MemoryEdits.Remember(full, New("you", "Learns Swift"), Today);
+        var edit = MemoryEdits.Remember(full, New("you", "Learns Swift") with { Source = MemoryEdits.Rule }, Today);
 
         Assert.False(edit.Changed);
         Assert.Same(full, edit.Memory);
         Assert.Equal(
-            "\"You\" is full and every fact in it is pinned, so none can be forgotten to make room."
+            "\"You\" in long-term memory is full and every fact in it is pinned, so none can be forgotten to make room."
             + " Nothing was saved. Merge two close facts into one (remember with an id, then forget the other),"
             + " then call again.",
             edit.Reply);
@@ -388,7 +389,7 @@ public class MemoryEditsTests
 
         Assert.True(edit.Memory.Facts[0].Pinned);
         Assert.Empty(edit.Memory.Facts[0].Keys);
-        Assert.Equal("Refreshed F3.", edit.Reply);
+        Assert.Equal("Refreshed F3. It is in long-term memory now.", edit.Reply);
     }
 
     [Fact]

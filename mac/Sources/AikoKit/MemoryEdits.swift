@@ -10,13 +10,18 @@ public struct MemoryRequest: Sendable, Equatable {
     public var pin: Bool?
     public var keys: [String]?
 
+    /// Where the fact comes from: MemoryEdits.rule, said or inferred. Anything else counts as a
+    /// conclusion of the agent: the memory never claims words the person may not have said.
+    public var source: String?
+
     public init(
         id: String? = nil,
         category: String? = nil,
         text: String? = nil,
         meaning: String? = nil,
         pin: Bool? = nil,
-        keys: [String]? = nil
+        keys: [String]? = nil,
+        source: String? = nil
     ) {
         self.id = id
         self.category = category
@@ -24,6 +29,7 @@ public struct MemoryRequest: Sendable, Equatable {
         self.meaning = meaning
         self.pin = pin
         self.keys = keys
+        self.source = source
     }
 }
 
@@ -58,6 +64,16 @@ public struct MemoryTouch: Sendable, Equatable {
 /// reply go out. The reply is written for the model, in English, and always says what happened
 /// to the memory, because the model cannot see the file.
 public enum MemoryEdits {
+    /// The person said it as a rule or asked to remember it: long-term at once (D-629).
+    public static let rule = "rule"
+
+    public static let said = "said"
+
+    public static let inferred = "inferred"
+
+    /// Whether the fact is the words of the person.
+    private static func isTheirs(_ source: String?) -> Bool { source == rule || source == said }
+
     public static func remember(_ memory: MemoryFile, _ request: MemoryRequest, _ today: DateOnly) -> MemoryEdit {
         MemoryText.isBlank(request.id) ? add(memory, request, today) : update(memory, request, today)
     }
@@ -114,17 +130,19 @@ public enum MemoryEdits {
             pinned: pinned,
             keys: keys.kept,
             seen: today,
-            created: today)
+            created: today,
+            longTerm: request.source == rule,
+            inferred: !pinned && !isTheirs(request.source))
 
         if !MemoryRules.fits(MemoryRules.lengthOf(fact)) {
             return refused(memory, tooLong(fact, "Nothing was saved."))
         }
 
-        guard let room = makeRoom(memory, category) else {
-            return refused(memory, category == .work ? workIsFull(memory) : allPinned(category))
+        guard let room = makeRoom(memory, category, longTerm: fact.longTerm) else {
+            return refused(memory, shelfIsFull(memory, category, longTerm: fact.longTerm))
         }
 
-        return saved(room.memory, fact, keyNote(keys) + room.note)
+        return saved(room.memory, fact, (fact.longTerm ? " It is in long-term memory." : "") + keyNote(keys) + room.note)
     }
 
     private static func update(_ memory: MemoryFile, _ request: MemoryRequest, _ today: DateOnly) -> MemoryEdit {
@@ -145,22 +163,56 @@ public enum MemoryEdits {
         updated.pinned = pinned
         updated.keys = !takesKeys ? [] : given?.kept ?? existing.keys
         updated.seen = today
+        updated.longTerm = existing.longTerm
+        updated.inferred = existing.inferred && !pinned && !isTheirs(request.source)
+        updated.usefulDays = existing.longTerm ? [] : withDay(existing, today)
 
         if !MemoryRules.fits(MemoryRules.lengthOf(updated)) {
             return refused(memory, tooLong(updated, "Nothing changed."))
         }
 
-        var after = memory
-        after.facts = memory.facts.map { $0.id == existing.id ? updated : $0 }
         let note = given.map(keyNote) ?? ""
-        return MemoryEdit(memory: after, reply: "Refreshed \(existing.id).\(note)", changed: true)
+        let moves = !existing.longTerm
+            && (pinned || request.source == rule || updated.usefulDays.count >= MemoryRules.usefulDaysToKeep)
+        if !moves {
+            return refreshed(memory, updated, note)
+        }
+
+        if let room = makeRoom(memory, existing.category, longTerm: true) {
+            updated.longTerm = true
+            updated.usefulDays = []
+            return refreshed(room.memory, updated, " It is in long-term memory now." + note + room.note)
+        }
+
+        // A pin needs its place now. Anything else keeps its days and waits for one.
+        let full = shelfIsFull(memory, existing.category, longTerm: true)
+        return pinned
+            ? refused(memory, full)
+            : refreshed(
+                memory, updated, " It has earned a place in long-term memory, but there is none." + note + "\n" + full)
     }
 
-    /// The memory with a free place in the category, or nil when there is none to make. Work
-    /// habits are never dropped by age: an old habit is as true as a new one, so the model picks.
-    private static func makeRoom(_ memory: MemoryFile, _ category: MemoryCategory) -> (memory: MemoryFile, note: String)? {
-        let inCategory = memory.inCategory(category)
-        if inCategory.count < MemoryRules.quota(category) {
+    private static func refreshed(_ memory: MemoryFile, _ fact: MemoryFact, _ notes: String) -> MemoryEdit {
+        var after = memory
+        after.facts = memory.facts.map { $0.id == fact.id ? fact : $0 }
+        return MemoryEdit(memory: after, reply: "Refreshed \(fact.id).\(notes)", changed: true)
+    }
+
+    /// The useful days with today, once. The day a fact was made does not count: it was not
+    /// remembered yet.
+    private static func withDay(_ fact: MemoryFact, _ today: DateOnly) -> [DateOnly] {
+        today == fact.created || fact.usefulDays.contains(today) || fact.usefulDays.count >= MemoryRules.usefulDaysToKeep
+            ? fact.usefulDays
+            : fact.usefulDays + [today]
+    }
+
+    /// The memory with a free place in the category of a shelf, or nil when there is none to make.
+    /// Work habits are never dropped by age: an old habit is as true as a new one, so the model picks.
+    private static func makeRoom(
+        _ memory: MemoryFile, _ category: MemoryCategory, longTerm: Bool
+    ) -> (memory: MemoryFile, note: String)? {
+        let inCategory = memory.inCategory(category, longTerm: longTerm)
+        if inCategory.count < MemoryRules.quota(category, longTerm: longTerm) {
             return (memory, "")
         }
 
@@ -202,18 +254,26 @@ public enum MemoryEdits {
                 + " Use names or terms, or no keys."
     }
 
-    private static func workIsFull(_ memory: MemoryFile) -> String {
-        let title = MemoryRules.title(.work)
-        let lines = memory.inCategory(.work).map { "[\($0.id)] \($0.text)" }
+    private static func shelfIsFull(_ memory: MemoryFile, _ category: MemoryCategory, longTerm: Bool) -> String {
+        category == .work ? workIsFull(memory, longTerm: longTerm) : allPinned(category, longTerm: longTerm)
+    }
 
-        return "\"\(title)\" is full (\(MemoryRules.quota(.work)) facts). Nothing was saved.\n"
+    private static func named(_ category: MemoryCategory, longTerm: Bool) -> String {
+        "\"\(MemoryRules.title(category))\"" + (longTerm ? " in long-term memory" : "")
+    }
+
+    private static func workIsFull(_ memory: MemoryFile, longTerm: Bool) -> String {
+        let lines = memory.inCategory(.work, longTerm: longTerm).map { "[\($0.id)] \($0.text)" }
+        let places = MemoryRules.quota(.work, longTerm: longTerm)
+
+        return "\(named(.work, longTerm: longTerm)) is full (\(places) facts). Nothing was saved.\n"
             + lines.joined(separator: "\n")
             + "\nMerge two close facts into one (remember with an id, then forget the other),"
             + " or forget the one that matters least. Then call again."
     }
 
-    private static func allPinned(_ category: MemoryCategory) -> String {
-        "\"\(MemoryRules.title(category))\" is full and every fact in it is pinned, so none can be forgotten"
+    private static func allPinned(_ category: MemoryCategory, longTerm: Bool) -> String {
+        "\(named(category, longTerm: longTerm)) is full and every fact in it is pinned, so none can be forgotten"
             + " to make room. Nothing was saved. Merge two close facts into one (remember with an id, then"
             + " forget the other), then call again."
     }

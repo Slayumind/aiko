@@ -3,7 +3,7 @@ import Testing
 
 @testable import AikoKit
 
-/// The two texts the model reads about the memory, and the note for a turn. Claude Code cuts a
+/// The texts the model reads about the memory, and the note for a turn. Claude Code cuts a
 /// hook output at 10,000 characters, so the worst case of each is measured here. It counts UTF-16
 /// units, and so do these cases.
 struct MemoryPromptTests {
@@ -40,7 +40,7 @@ struct MemoryPromptTests {
         "One thought per fact",
         "\"migration is half done\"",
         "only what stays true",
-        "refresh it by id, once per session",
+        "call `remember` with its id, at most once a day for a fact",
         "When \"How to work with me\" is full",
         "Do not skip the save",
         "Save silently",
@@ -92,15 +92,19 @@ struct MemoryPromptTests {
 
         #expect(MemoryPrompt.facts(memory) ==
             "# Aiko memory: facts\n\n"
-            + "## You (2/8)\n"
-            + "- [F1] Name is Sasha — Call them Sasha · pinned\n"
+            + "## You (1/8)\n"
             + "- [F2] Learns Swift · keys: Swift\n\n"
-            + "## How to work with me (2/12)\n"
-            + "- [F3] Short answer first\n"
-            + "- [F4] Plan before code · pinned\n\n"
+            + "## How to work with me (1/12)\n"
+            + "- [F3] Short answer first\n\n"
             + "## Projects (1/12)\n"
             + "- [F12] Makes Aiko — A tray app · keys: Aiko, трей\n\n"
             + "## Interests and taste (0/10)\n- (empty)")
+        #expect(MemoryPrompt.longTerm(memory) ==
+            "# Aiko memory: long-term\n\n"
+            + "## You (1/13)\n"
+            + "- [F1] Name is Sasha — Call them Sasha · pinned\n\n"
+            + "## How to work with me (1/19)\n"
+            + "- [F4] Plan before code · pinned")
     }
 
     @Test
@@ -113,22 +117,29 @@ struct MemoryPromptTests {
 
     /// Every category at its quota, every fact at the length limit and with the longest line a
     /// fact of that kind can have: three keys of one letter where keys are allowed (each key
-    /// costs a separator the limit does not count), a pin where they are not.
+    /// costs a separator the limit does not count).
     @Test(arguments: [1, 99_958, 999_999_958])
     func aFullMemoryOfTheLongestFactsFitsOneHookOutput(firstNumber: Int) {
-        let memory = Self.fullOfLongestFacts(firstNumber, pinEverything: false)
+        let memory = Self.fullOfLongestFacts(firstNumber)
 
         #expect(memory.facts.count == 42)
         #expect(memory.facts.allSatisfy { MemoryRules.lengthOf($0) == MemoryRules.maxLength })
         #expect((9_000...Self.hookOutputLimit).contains(MemoryPrompt.facts(memory).utf16.count))
     }
 
+    /// 67 pinned facts of the full length are more than one output holds. The block is cut by whole
+    /// facts: over the limit the model would get none of them.
     @Test
-    func aFullMemoryOfPinnedFactsFitsToo() {
-        let memory = Self.fullOfLongestFacts(99_958, pinEverything: true)
+    func aLongShelfOfPinnedFactsStillFits() {
+        let categories = MemoryRules.categories.flatMap { Array(repeating: $0, count: MemoryRules.longQuota($0)) }
+        let facts = categories.enumerated().map { at, category in
+            MemoryFact(
+                MemoryFact.idFor(at + 1), category, String(repeating: "t", count: MemoryRules.maxLength),
+                pinned: true, seen: Self.today)
+        }
 
-        #expect(memory.facts.allSatisfy { $0.pinned })
-        #expect((9_000...Self.hookOutputLimit).contains(MemoryPrompt.facts(memory).utf16.count))
+        let text = MemoryBridge.longTermThatFits(MemoryFile(68, facts, [])) ?? ""
+        #expect((9_000...Self.hookOutputLimit).contains(text.utf16.count))
     }
 
     @Test
@@ -143,8 +154,8 @@ struct MemoryPromptTests {
                         category: MemoryRules.nameOf(category),
                         text: String(repeating: "t", count: 100),
                         meaning: String(repeating: "m", count: category == .work ? 100 : 97),
-                        pin: category == .work,
-                        keys: ["A", "B", "C"]),
+                        keys: ["A", "B", "C"],
+                        source: MemoryEdits.said),
                     Self.today)
 
                 #expect(edit.reply.hasPrefix("Saved"))
@@ -153,18 +164,17 @@ struct MemoryPromptTests {
         }
 
         #expect(MemoryPrompt.facts(memory)
-            == MemoryPrompt.facts(Self.fullOfLongestFacts(99_958, pinEverything: false)))
+            == MemoryPrompt.facts(Self.fullOfLongestFacts(99_958)))
     }
 
-    static func fullOfLongestFacts(_ firstNumber: Int, pinEverything: Bool) -> MemoryFile {
+    static func fullOfLongestFacts(_ firstNumber: Int) -> MemoryFile {
         var facts: [MemoryFact] = []
         for category in MemoryRules.categories {
             for _ in 0..<MemoryRules.quota(category) {
-                let keyed = !pinEverything && MemoryRules.takesKeys(category, pinned: false)
+                let keyed = MemoryRules.takesKeys(category, pinned: false)
                 facts.append(MemoryFact(
                     MemoryFact.idFor(firstNumber + facts.count), category, String(repeating: "t", count: 100),
                     meaning: String(repeating: "m", count: keyed ? 97 : 100),
-                    pinned: !keyed,
                     keys: keyed ? ["A", "B", "C"] : [],
                     seen: today,
                     created: today))

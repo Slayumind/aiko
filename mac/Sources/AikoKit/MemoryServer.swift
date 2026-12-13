@@ -90,7 +90,8 @@ public enum MemoryServer {
             text: McpWire.text(arguments, "fact"),
             meaning: McpWire.text(arguments, "meaning"),
             pin: McpWire.flag(arguments, "pin"),
-            keys: McpWire.strings(arguments, "keys"))
+            keys: McpWire.strings(arguments, "keys"),
+            source: McpWire.text(arguments, "source"))
     }
 
     // Both always load. Without it Claude Code defers a tool, and the model must search for it
@@ -98,12 +99,14 @@ public enum MemoryServer {
     private static let tools = [
         McpTool(
             rememberTool,
-            "Save a new fact about the user to Aiko memory, or refresh an existing one by id.",
+            "Save a new fact about the user to Aiko memory, or say by its id that a fact was useful today.",
             [
                 McpProperty("category", "string", categoryHelp, enumValues: MemoryRules.categories.map(MemoryRules.nameOf)),
                 McpProperty("fact", "string", factHelp),
                 McpProperty("meaning", "string", "Short note in English: what this changes in your answers."),
-                McpProperty("id", "string", "Id of an existing fact (F12) to refresh or reword it."),
+                McpProperty("id", "string", "Id of an existing fact (F12) that changed your answer, or to reword it."),
+                McpProperty(
+                    "source", "string", sourceHelp, enumValues: [MemoryEdits.rule, MemoryEdits.said, MemoryEdits.inferred]),
                 McpProperty("pin", "boolean", "Pinned facts are never forgotten."),
                 McpProperty("keys", "array", keysHelp, itemType: "string", maxItems: MemoryRules.maxKeys),
             ],
@@ -130,6 +133,10 @@ public enum MemoryServer {
     private static let factHelp =
         "The fact in English, one short line. Quote the user's own words as they said them. "
         + "The fact, its meaning and keys together are at most 200 characters. Leave out when only refreshing."
+
+    private static let sourceHelp =
+        "Where a new fact comes from. rule: the user said it as a rule or asked to remember it, it goes into "
+        + "long-term memory at once; said: their other words; inferred: your own conclusion."
 
     private static let keysHelp =
         "1-3 names or terms the user would say when this comes up again, in the user's own language "

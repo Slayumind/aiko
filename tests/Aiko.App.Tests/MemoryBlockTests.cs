@@ -43,6 +43,20 @@ public sealed class MemoryBlockTests : IDisposable
         Assert.True(MemoryStore.Load().In(MemoryCategory.Work).Single().Pinned);
     });
 
+    [Fact]
+    public void The_disk_of_a_recent_fact_moves_it_to_the_long_term_shelf() => Window.Run(() =>
+    {
+        MemoryStore.Change(memory => new MemoryHandEdit(memory with { Facts = [new("F1", MemoryCategory.You, "Paints")] }, MemoryHandOutcome.Done));
+        SettingsScene.MemoryState = "open";
+        var block = Window.Laid(new MemoryBlock(new PageKeys()));
+        Assert.DoesNotContain(Window.All<ButtonBase>(block), found => Equals(found.ToolTip, Strings.MemoryPin));
+
+        Press(block, Strings.MemorySave, 0);
+
+        Assert.True(Assert.Single(MemoryStore.Load().Facts).LongTerm);
+        Assert.Contains(Window.All<ButtonBase>(Window.Laid(block)), found => Equals(found.ToolTip, Strings.MemoryPin));
+    });
+
     private static void Press(MemoryBlock block, string tip, int at)
     {
         var button = Window.All<ButtonBase>(block).Where(found => Equals(found.ToolTip, tip)).ElementAt(at);

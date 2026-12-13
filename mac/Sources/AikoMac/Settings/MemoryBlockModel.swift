@@ -10,7 +10,13 @@ import Foundation
 @MainActor
 final class MemoryBlockModel: ObservableObject {
     @Published private(set) var memory = MemoryStore.load()
-    @Published private(set) var open: Set<MemoryCategory> = []
+    @Published private(set) var open: Set<OpenRow> = []
+
+    /// A category of one of the two shelves.
+    struct OpenRow: Hashable {
+        let longTerm: Bool
+        let category: MemoryCategory
+    }
 
     /// The fact shown as two fields instead of two lines.
     @Published private(set) var editing: String?
@@ -37,7 +43,9 @@ final class MemoryBlockModel: ObservableObject {
             return
         }
 
-        open = Set(MemoryRules.categories)
+        open = Set([true, false].flatMap { shelf in
+            MemoryRules.categories.map { OpenRow(longTerm: shelf, category: $0) }
+        })
         editing = state == "edit" ? memory.inCategory(.work).first?.id : nil
         adding = state == "add" ? .work : nil
         erasingForCheck = state == "erase"
@@ -53,17 +61,23 @@ final class MemoryBlockModel: ObservableObject {
 
     // ---- what the block shows, with nothing written ----
 
-    func toggle(_ category: MemoryCategory) {
+    func isOpen(_ shelf: MemoryShelf, _ section: MemoryPageSection) -> Bool {
+        open.contains(OpenRow(longTerm: shelf.longTerm, category: section.category))
+    }
+
+    func toggle(_ shelf: MemoryShelf, _ section: MemoryPageSection) {
+        let row = OpenRow(longTerm: shelf.longTerm, category: section.category)
         show {
-            if open.remove(category) == nil {
-                open.insert(category)
+            if open.remove(row) == nil {
+                open.insert(row)
             }
         }
     }
 
-    /// The form opens on "How to work with me": that is what people most often tell by hand.
+    /// The form opens on "How to work with me": that is what people most often tell by hand. What
+    /// they tell goes to the long-term shelf.
     func startAdding() {
-        let withRoom = page.sections.filter { !$0.full }.map(\.category)
+        let withRoom = page.longTerm.sections.filter { !$0.full }.map(\.category)
         show { adding = withRoom.contains(.work) ? .work : (withRoom.first ?? .work) }
     }
 
@@ -95,12 +109,16 @@ final class MemoryBlockModel: ObservableObject {
 
         apply({ MemoryHand.add($0, category, text, meaning, Self.today()) }, then: {
             adding = nil
-            open.insert(category)
+            open.insert(OpenRow(longTerm: true, category: category))
         })
     }
 
     func edit(_ fact: MemoryFact, _ text: String, _ meaning: String) {
         apply({ MemoryHand.edit($0, fact.id, text, meaning) })
+    }
+
+    func save(_ fact: MemoryFact) {
+        apply({ MemoryHand.save($0, fact.id) })
     }
 
     func pin(_ fact: MemoryFact) {

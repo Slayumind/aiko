@@ -1,8 +1,9 @@
 import AikoKit
 import SwiftUI
 
-/// The memory on the Personality page (D-278): four categories with their quotas, each opening
-/// into its facts, and everything a person may do to a fact by hand.
+/// The memory on the Personality page (D-278, D-634): what Aiko remembers for long and the recent
+/// facts, each shelf with four categories and their quotas, opening into their facts, and everything
+/// a person may do to a fact by hand.
 ///
 /// What to show is decided in AikoKit.MemoryPage and what a click does in AikoKit.MemoryHand.
 /// This view only draws; MemoryBlockModel remembers what is open. The twin of MemoryBlock.cs.
@@ -18,8 +19,11 @@ struct MemoryBlockView: View {
         let page = model.page
 
         VStack(alignment: .leading, spacing: 0) {
-            Control.sectionLabel(Strings.format(Strings.sectionRemembers, page.count, page.capacity)).padding(.bottom, 8)
-            sections(page)
+            ForEach(page.shelves, id: \.longTerm) { shelf in
+                Control.sectionLabel(shelf.title).padding(.top, shelf.longTerm ? 0 : 18).padding(.bottom, 8)
+                sections(shelf)
+                Control.rowHint(shelf.note).padding(.top, 6)
+            }
 
             if page.tooLong > 0 {
                 warning(Strings.format(Strings.memoryTooLongNote, MemoryRules.maxLength))
@@ -46,19 +50,20 @@ struct MemoryBlockView: View {
 
     // ---- the list ----
 
-    private func sections(_ page: MemoryPage) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if let category = model.adding {
-                addForm(page, category)
+    private func sections(_ shelf: MemoryShelf) -> some View {
+        let adding = shelf.longTerm ? model.adding : nil
+        return VStack(alignment: .leading, spacing: 0) {
+            if let adding {
+                addForm(shelf, adding)
             }
 
-            ForEach(Array(page.sections.enumerated()), id: \.offset) { at, section in
-                quotaRow(section)
+            ForEach(Array(shelf.sections.enumerated()), id: \.offset) { at, section in
+                quotaRow(shelf, section)
                     .overlay(alignment: .top) {
-                        if at > 0 || model.adding != nil { Control.hairline() }
+                        if at > 0 || adding != nil { Control.hairline() }
                     }
 
-                if model.open.contains(section.category) {
+                if model.isOpen(shelf, section) {
                     ForEach(section.facts, id: \.fact.id) { shown in
                         indented {
                             if shown.fact.id == model.editing {
@@ -69,7 +74,7 @@ struct MemoryBlockView: View {
                         }
                     }
 
-                    if section.category == .you {
+                    if Self.hasNote(shelf, section) {
                         indented {
                             Control.rowHint(Strings.memoryYouNote)
                                 .padding(.vertical, 10)
@@ -94,9 +99,15 @@ struct MemoryBlockView: View {
             .padding(.leading, Self.indent)
     }
 
+    /// The note about the name and how to address the person: their facts are pinned, so it stands
+    /// with the long-term ones.
+    private static func hasNote(_ shelf: MemoryShelf, _ section: MemoryPageSection) -> Bool {
+        shelf.longTerm && section.category == .you
+    }
+
     /// The name, a thin bar and the count. The whole row opens and closes its facts.
     @ViewBuilder
-    private func quotaRow(_ section: MemoryPageSection) -> some View {
+    private func quotaRow(_ shelf: MemoryShelf, _ section: MemoryPageSection) -> some View {
         let title = Self.title(section.category)
         let count = "\(section.count)/\(section.quota)"
         let row = HStack(spacing: 0) {
@@ -119,8 +130,8 @@ struct MemoryBlockView: View {
         .contentShape(Rectangle())
 
         // An empty category has nothing to open. "You" opens anyway: its note lives inside.
-        if section.count > 0 || section.category == .you {
-            Button(action: { model.toggle(section.category) }) { row }
+        if section.count > 0 || Self.hasNote(shelf, section) {
+            Button(action: { model.toggle(shelf, section) }) { row }
                 .buttonStyle(.plain)
                 .accessibilityLabel("\(title), \(count)")
         } else {
@@ -142,11 +153,12 @@ struct MemoryBlockView: View {
                     Control.rowHint(fact.meaning).padding(.top, 2)
                 }
 
-                if !fact.keys.isEmpty {
+                if !fact.keys.isEmpty || !shown.marks.isEmpty {
                     Flow(gap: 8) {
                         ForEach(Array(fact.keys.enumerated()), id: \.offset) { _, key in
                             Chip(text: key)
                         }
+                        if !shown.marks.isEmpty { Control.rowHint(shown.marks) }
                     }
                     .padding(.top, 5)
                 }
@@ -164,10 +176,15 @@ struct MemoryBlockView: View {
             .padding(.trailing, 8)
 
             HStack(spacing: 0) {
-                // A closed lock is a pinned fact, an open one is the rest (D-278).
-                OfficeAction(
-                    icon: fact.pinned ? "lock" : "unlock", tip: fact.pinned ? Strings.memoryUnpin : Strings.memoryPin,
-                    tone: fact.pinned ? Theme.ink : Theme.muted, size: .row) { model.pin(fact) }
+                // A closed lock is a pinned fact, an open one another long-term one (D-278). A
+                // recent fact is saved instead (D-634).
+                if fact.longTerm {
+                    OfficeAction(
+                        icon: fact.pinned ? "lock" : "unlock", tip: fact.pinned ? Strings.memoryUnpin : Strings.memoryPin,
+                        tone: fact.pinned ? Theme.ink : Theme.muted, size: .row) { model.pin(fact) }
+                } else {
+                    OfficeAction(icon: "disk", tip: Strings.memorySave, size: .row) { model.save(fact) }
+                }
                 OfficeAction(icon: "pencil", tip: Strings.memoryEdit, size: .row) { model.startEditing(fact) }
                 OfficeAction(icon: "trash", tip: Strings.remove, size: .row) { model.remove(fact) }
             }
@@ -187,8 +204,8 @@ struct MemoryBlockView: View {
             .padding(.trailing, 12)
     }
 
-    private func addForm(_ page: MemoryPage, _ category: MemoryCategory) -> some View {
-        let full = page.sections.first { $0.category == category }?.full ?? false
+    private func addForm(_ shelf: MemoryShelf, _ category: MemoryCategory) -> some View {
+        let full = shelf.sections.first { $0.category == category }?.full ?? false
 
         return VStack(alignment: .leading, spacing: 0) {
             // The section is a choice among words, «Ты [Работа] Проекты Вкус», as every choice (D-493).
