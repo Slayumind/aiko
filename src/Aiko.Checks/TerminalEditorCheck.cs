@@ -91,7 +91,7 @@ static class TerminalEditorCheck
         var pictures = Path.Combine(folder, "pictures");
         File.WriteAllText(hooks, TerminalHooks.SettingsJson(bridge));
         var id = Guid.NewGuid().ToString();
-        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var home = ThisComputer.Home;
         var config = ClaudeConfigFolder.Resolve(null, home);
         var inherited = Environment.GetEnvironmentVariables().Keys.Cast<string>().ToList();
         var plan = ClaudeLaunchPlan.For(new LaunchRequest(config, home, "check", id, false, hooks, PicturesFolder: pictures), inherited);

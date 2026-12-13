@@ -52,7 +52,7 @@ static class TerminalHookCheck
         File.WriteAllText(hooks, TerminalHooks.SettingsJson(bridge));
 
         var id = Guid.NewGuid().ToString();
-        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var home = ThisComputer.Home;
         var inherited = Environment.GetEnvironmentVariables().Keys.Cast<string>().ToList();
         var plan = ClaudeLaunchPlan.For(
             new LaunchRequest(ClaudeConfigFolder.Resolve(null, home), home, "check", id, false, hooks), inherited);

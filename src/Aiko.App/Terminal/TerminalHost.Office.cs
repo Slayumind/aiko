@@ -238,7 +238,7 @@ sealed partial class TerminalHost
     /// they are read.
     private async void ReadConversations(OfficeScene scene)
     {
-        var home = System.Environment.GetFolderPath(System.Environment.SpecialFolder.UserProfile);
+        var home = ThisComputer.Home;
         var folders = _settings.Environments
             .Select(environment => (environment.Name, environment.ConfigDirectories.FirstOrDefault() ?? ClaudeConfigFolder.Resolve(null, home)))
             .ToList();

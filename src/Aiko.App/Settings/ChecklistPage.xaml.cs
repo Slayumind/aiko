@@ -34,8 +34,8 @@ public partial class ChecklistPage : UserControl, IKeyedPage
     /// The official page on installing Claude Code, for when the command did not work.
     private const string InstallPage = "https://code.claude.com/docs/en/setup";
 
-    private static readonly string Home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-    private static readonly string FirstFolder = Path.Combine(Home, ClaudeConfigFolder.DefaultFolderName);
+    private static string Home => ThisComputer.Home;
+    private static string FirstFolder => Path.Combine(Home, ClaudeConfigFolder.DefaultFolderName);
 
     private readonly List<ChecklistRow> _rows;
     private readonly List<string> _projectFolders = [];

@@ -167,7 +167,7 @@ sealed partial class TerminalEditor
 
     private static IReadOnlyList<FolderEntry> List(string folder)
     {
-        var path = folder.StartsWith('~') ? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) + folder[1..] : folder;
+        var path = folder.StartsWith('~') ? ThisComputer.Home + folder[1..] : folder;
         try
         {
             var info = new DirectoryInfo(path);

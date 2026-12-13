@@ -11,7 +11,7 @@ namespace Aiko.App;
 /// Claude Code ignores -y and refuses to run a command source.
 sealed class ClaudeCli(string claudeExe) : IClaudeCli
 {
-    private static readonly string Home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+    private static string Home => ThisComputer.Home;
 
     /// The small fast model answers the questions of a command line (D-360): an explanation or a
     /// command, in the limits of the environment.

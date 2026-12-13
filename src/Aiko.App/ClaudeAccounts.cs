@@ -9,7 +9,7 @@ static class ClaudeAccounts
 {
     public static ClaudeAccount Read(string folder)
     {
-        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var home = ThisComputer.Home;
 
         foreach (var path in ClaudeConfigFolder.AccountFileCandidates(folder, home))
         {

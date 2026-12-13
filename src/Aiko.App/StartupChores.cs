@@ -52,7 +52,7 @@ static class StartupChores
     /// are made, and the copy of the day is taken. Nothing is made without the answer yes.
     public static void PrepareOffices()
     {
-        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var home = ThisComputer.Home;
         var (migrated, answered) = Aiko.Core.Office.OfficeConsent.Migrate(SettingsStore.LoadEnvironments(), HoldsWork);
         var (ensured, changed) = Aiko.Core.Office.OfficeFolders.Ensure(migrated, ThisComputer.Platform, home);
         if (answered || changed)

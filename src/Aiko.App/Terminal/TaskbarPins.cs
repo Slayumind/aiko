@@ -21,8 +21,8 @@ static class TaskbarPins
 
     private const ushort Text = 31;
 
-    private static readonly string Pinned = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+    private static string Pinned => Path.Combine(
+        ThisComputer.Roaming,
         @"Microsoft\Internet Explorer\Quick Launch\User Pinned");
 
     private static string Folder => Path.Combine(Pinned, "TaskBar");

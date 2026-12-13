@@ -141,7 +141,7 @@ sealed partial class TerminalHost
             return null;
         }
 
-        var home = System.Environment.GetFolderPath(System.Environment.SpecialFolder.UserProfile);
+        var home = ThisComputer.Home;
         var config = environment.ConfigDirectories.FirstOrDefault() ?? ClaudeConfigFolder.Resolve(null, home);
         var folder = Directory.Exists(session.Folder) ? session.Folder : home;
         var inherited = System.Environment.GetEnvironmentVariables().Keys.Cast<string>().ToList();
