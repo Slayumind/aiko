@@ -45,6 +45,14 @@ struct OfficePlace: Hashable {
         self.card = card
     }
 
+    /// Whether the screen of this place has its card or release selected; a place that names
+    /// neither asks for nothing.
+    func shows(_ selected: OfficeWork?) -> Bool {
+        if let card { return selected?.kind == .card && selected?.number == card }
+        guard let release else { return true }
+        return selected?.kind == .release && selected?.number == release
+    }
+
     /// The Deck screen with a card or a release of an environment selected; the Plan when it has no
     /// deck.
     static func of(_ office: OfficeData, _ environment: String, _ kind: WorkKind, _ number: Int) -> OfficePlace {
