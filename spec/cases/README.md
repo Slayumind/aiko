@@ -51,7 +51,7 @@ stamp, not a table (D-255).
 | `text-match/` | how the lists of the terminal match what is typed, and the quick pick of a folder for a new session (`TextMatch`) |
 | `terminal-title/` | what a session does, read from the title the terminal shows (`TerminalTitle`) |
 | `checklist-keys/` | the checklist of the first run in the language of the series: the sign of an item by its state, the keys line with and without every answer, and the verb of a pair from the words of a button (`ChecklistKeys`, AIKO-664) |
-| `series/` | the shared parts of the screens of the series: the state signs and their colours, the steps of brightness of a progress, the divisions of a column of a flat bar, the hold that confirms a delete or a close (`StateSigns`, `StepBars`, `HoldToConfirm`, D-551, D-552, D-557) |
+| `series/` | the shared parts of the screens of the series: the state signs and their colours, the steps of brightness of a progress, the divisions of a column of a flat bar, the hold that confirms a delete or a close and its key after it (`StateSigns`, `StepBars`, `HoldToConfirm`, `SpentHold`, D-551, D-552, D-557) |
 | `face-shuffle/` | the next face of the chibi at the title of the Personality page for a roll, and how long it stays (`FaceShuffle`, D-558) |
 | `input-map/` | one key per action on every screen: the key of each action and the actions each screen offers, no two on one key (`InputMap`, D-567) |
 | `pane-widths/` | the width of a side panel: what it shows in a window, where a drag of its line ends, the pair of Ctrl+B in the keys line and the widths kept in `terminal.json` (`PaneWidths`, `TerminalSessions`, D-560) |

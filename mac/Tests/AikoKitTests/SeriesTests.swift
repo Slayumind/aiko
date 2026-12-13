@@ -151,6 +151,31 @@ struct SeriesTests {
     }
 
     @Test
+    func theKeyOfAConfirmedHoldIsSpentAsTheCases() {
+        let rows = Self.cases["spent"]?.arrayValue ?? []
+        #expect(!rows.isEmpty)
+        for row in rows {
+            var hold = SpentHold()
+            var taken: [Bool] = []
+            for step in row["events"]?.arrayValue ?? [] {
+                let parts = step.arrayValue ?? []
+                switch parts[0].stringValue {
+                case "confirm":
+                    hold.confirm(keyDown: parts[1].boolValue == true)
+                    taken.append(false)
+                case "up":
+                    hold.up()
+                    taken.append(false)
+                default:
+                    taken.append(hold.down(isRepeat: parts[0].stringValue == "repeat"))
+                }
+            }
+
+            #expect(taken == (row["taken"]?.arrayValue ?? []).map { $0.boolValue == true }, "\(row["name"]?.stringValue ?? "")")
+        }
+    }
+
+    @Test
     func aHoldConfirmsOnce() {
         var now = Date(timeIntervalSince1970: 0)
         let hold = HoldToConfirm { now }

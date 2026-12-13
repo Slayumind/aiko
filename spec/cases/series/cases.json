@@ -552,6 +552,11 @@
       "blocks": []
     }
   ],
+  "spent": [
+    { "name": "the repeats of a confirmed key go to nobody", "events": [["confirm", true], ["repeat"], ["repeat"], ["up"], ["down"], ["repeat"]], "taken": [false, true, true, false, false, false] },
+    { "name": "a first press after an unseen key up is a new one", "events": [["confirm", true], ["repeat"], ["down"], ["repeat"]], "taken": [false, true, false, false] },
+    { "name": "a hold of the mouse spends no key", "events": [["confirm", false], ["repeat"], ["down"]], "taken": [false, false, false] }
+  ],
   "hold": [
     {
       "name": "half a second held confirms",

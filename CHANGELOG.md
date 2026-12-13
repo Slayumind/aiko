@@ -29,6 +29,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- **A held Space stays out of the next session.** Keep Space down after a session closed, and it no
+  longer types spaces into the session beside it.
 - **The charts of the dashboard say what they show.** On Windows a division under the mouse names its
   card or release and the deck, and in Spend the deck and its tokens.
 - **The Plan goes quiet as a whole.** With a card or a release selected, the names of the other decks
