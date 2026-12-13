@@ -33,15 +33,17 @@ struct TitleBarView: View {
                 BarButton(tip: Strings.officeSearchTip, lit: state.searching, action: { state.onSearch?() }) {
                     Glyph("search", .medium, state.searching ? Theme.ink : Theme.muted)
                 }
+                // The last button of the bar: on the Mac nothing stands after it, so its plate ends at the
+                // edge of the window.
                 BarButton(tip: state.settingsOpen ? Strings.settingsCloseTip : Strings.settings, lit: state.settingsOpen,
-                          action: { state.onSettings?() }) {
+                          trailing: 0, action: { state.onSettings?() }) {
                     Glyph(path: BarMarks.gear, name: "bar-gear", .medium)
                 }
                 .overlay(alignment: .topTrailing) {
                     // A quiet dot while a newer version is out (D-391); the General page says which.
                     if state.updateDot {
                         Circle().fill(Theme.positive).frame(width: 6, height: 6)
-                            .padding(.top, 6).padding(.trailing, 11)
+                            .padding(.top, 6).padding(.trailing, 7)
                             .allowsHitTesting(false)
                     }
                 }
@@ -49,7 +51,6 @@ struct TitleBarView: View {
                 Spacer(minLength: 0)
             }
         }
-        .padding(.trailing, 8)
         .frame(height: Self.height)
         .background(Theme.background)
         .overlay(alignment: .bottom) { Rule() }
