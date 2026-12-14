@@ -22,7 +22,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 
 - **The agent starts a new task from the Office.** It first looks for the cards on your task, and only then
-  goes to the web, the files or an answer. You no longer have to say that a card exists.
+  goes to the web, the files or an answer. You no longer have to say that a card exists,
+  and a session does not open with a question about where the work comes from.
 - **Voice input hears through noise.** With your own OpenAI key Aiko now uses `gpt-transcribe`: on our
   recordings with the noise of a room it gets half as many words wrong.
 - **New sounds.** The three sounds of the sessions now come from an eighties arcade.

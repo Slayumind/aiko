@@ -203,8 +203,8 @@ public class OfficePluginTests
 
         var text = OfficeBridge.StartText(office, new OfficeStart("home", OfficeBridge.FolderIn("""{"cwd":"C:\\Users\\someone\\projects\\aiko\\src"}""")));
 
-        Assert.Contains("do we work from the Office or on something new?", text);
-        Assert.Contains("This folder is the deck AIKO · Aiko. Its cards for today: AIKO-2 Second.", text);
+        Assert.DoesNotContain("do we work from the Office", text);
+        Assert.Contains("This folder is the deck AIKO · Aiko. Its cards for today: AIKO-2 Second. If the owner names no task, offer these.", text);
         Assert.Contains("ownerAsked: true", text);
         Assert.Contains("Only the owner ships a release.", text);
     }

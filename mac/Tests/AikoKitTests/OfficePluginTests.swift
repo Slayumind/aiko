@@ -206,8 +206,8 @@ struct OfficePluginTests {
         let text = OfficeBridge.startText(
             office, OfficeStart("home", folder: OfficeBridge.folderIn(#"{"cwd":"C:\\Users\\someone\\projects\\aiko\\src"}"#)))
 
-        #expect(text.contains("do we work from the Office or on something new?"))
-        #expect(text.contains("This folder is the deck AIKO · Aiko. Its cards for today: AIKO-2 Second."))
+        #expect(!text.contains("do we work from the Office"))
+        #expect(text.contains("This folder is the deck AIKO · Aiko. Its cards for today: AIKO-2 Second. If the owner names no task, offer these."))
         #expect(text.contains("ownerAsked: true"))
         #expect(text.contains("Only the owner ships a release."))
     }
