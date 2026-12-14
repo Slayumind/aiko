@@ -235,6 +235,20 @@ final class SessionWork: DocumentHost {
 
     func openRelease(_ store: OfficeStore, _ number: Int) { host?.showWork(ReleasePage(host: self, store: store, number: number)) }
 
+    /// The page it was opened from comes back with what closed it before: it may be a followed one too.
+    func follow(_ from: DocumentPage, _ page: DocumentPage) {
+        let back = from.onClose
+        page.followed = true
+        host?.showWork(page)
+        page.onClose = { [weak self] in
+            DispatchQueue.main.async {
+                from.refresh()
+                self?.host?.showWork(from)
+                from.onClose = back
+            }
+        }
+    }
+
     func enterSession(_ store: OfficeStore, _ kind: WorkKind, _ number: Int) {
         if let link = sessionOf(store, kind, number) {
             host?.goToSession(link.session)

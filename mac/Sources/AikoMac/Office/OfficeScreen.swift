@@ -17,6 +17,12 @@ class OfficeScreen: ObservableObject {
     /// The page of a new release, until the selection changes or Esc.
     private var draft: ReleasePage?
 
+    /// The pages opened one from another by the names in their words (D-644), the last on top. They
+    /// stand over the page of the selected, and go when something else is selected.
+    private var followed: [DocumentPage] = []
+    private var followedFrom: OfficeWork?
+    private var under: DocumentPage?
+
     init(scene: OfficeScene? = nil) { self.scene = scene }
 
     /// The weight of each deck on the lens of the screen; nil for a screen that weighs nothing, as a
@@ -130,10 +136,11 @@ class OfficeScreen: ObservableObject {
         return scene.withColumn(actions)
     }
 
-    /// One step of the selected along its row, from the screen or from the page (D-588). The change
-    /// refuses at an end of the row and for a done card; the selection stays on what moved.
-    private func move(_ direction: Int) {
-        guard let work = selected else { return }
+    /// One step along its row: of the selected from the screen, of its own card or release from the page
+    /// (D-588). The change refuses at an end of the row and for a done card; the selection stays on
+    /// what moved.
+    private func move(_ direction: Int, _ moved: OfficeWork? = nil) {
+        guard let work = moved ?? selected else { return }
         scene?.change(work.store) { office in
             work.kind == .card
                 ? OfficeDay.step(office, work.number, direction, OfficeStore.now)
@@ -146,10 +153,21 @@ class OfficeScreen: ObservableObject {
     private func showPage() {
         guard let scene else { return }
         guard let work = selected else {
+            (followed, under) = ([], nil)
             page = draft
             return
         }
         draft = nil
+        if let top = followed.last, work.same(followedFrom) {
+            page = top
+            top.refresh()
+            return
+        }
+        followed = []
+        if let under {
+            page = under
+            self.under = nil
+        }
         if let page, page.shows(work.store, work.number), (page is CardPage) == (work.kind == .card) {
             page.refresh()
             return
@@ -160,13 +178,25 @@ class OfficeScreen: ObservableObject {
         page = wired(made) { [weak self] in self?.clearSelection() }
     }
 
+    /// A page opened from the words of the one in the panel; closed, it gives the place back.
+    func follow(_ next: DocumentPage) {
+        if followed.isEmpty { (under, followedFrom) = (page, selected) }
+        next.followed = true
+        followed.append(wired(next) { [weak self, weak next] in
+            guard let self, let top = self.followed.last, top === next else { return }
+            self.followed.removeLast()
+            self.changed()
+        })
+        changed()
+    }
+
     /// The page asks to close while it draws itself (its card was archived by an agent): the screen
     /// clears after the drawing is over.
     private func wired<Page: DocumentPage>(_ page: Page, close: @escaping @MainActor () -> Void) -> Page {
         page.onClose = { DispatchQueue.main.async { MainActor.assumeIsolated(close) } }
         page.onKeys = { [weak self] in self?.scene?.showKeys() }
         page.onStep = { [weak self] in self?.step($0) }
-        page.onMove = { [weak self] in self?.move($0) }
+        page.onMove = { [weak self, weak page] in self?.move($0, page?.work) }
         return page
     }
 }

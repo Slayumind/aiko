@@ -102,6 +102,8 @@ struct TickedLine: View {
     var removeTip = ""
     var remove: (() -> Void)?
     var click: (() -> Void)?
+    /// The words with their links in place of the plain text (LinkedText, D-644).
+    var linked: LinkedText?
 
     @State private var hovered = false
 
@@ -109,7 +111,7 @@ struct TickedLine: View {
         HStack(alignment: .firstTextBaseline, spacing: PlanLook.signGap) {
             SignCell(sign: done ? .done : .open)
             VStack(alignment: .leading, spacing: 0) {
-                SmallText(text, tone)
+                if let linked { linked } else { SmallText(text, tone) }
                 if let under { SmallText(under, Theme.quietText) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

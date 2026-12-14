@@ -7,6 +7,9 @@ public struct Decision: Sendable, Equatable {
     public let date: String?
     public let body: String
 
+    /// The date as a day, nil when it is none.
+    public var day: DateOnly? { date.flatMap(MemoryFile.day) }
+
     public init(id: String, title: String, date: String?, body: String) {
         self.id = id
         self.title = title

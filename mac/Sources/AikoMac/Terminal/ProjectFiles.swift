@@ -5,22 +5,15 @@ import Foundation
 ///
 /// A git folder answers with git ls-files: the tracked files and the new ones it does not ignore.
 /// Any other folder is walked, without the folders nobody mentions (.git, node_modules, bin, obj),
-/// up to mostFiles. The list is made per folder off the main thread; until it is ready, "@" shows
-/// nothing. A list older than freshFor is shown once more while a new one is made, so files made
-/// during the session come into "@" too.
+/// up to mostFiles. The list is made per folder off the main thread (FolderCache); until it is ready,
+/// "@" shows nothing.
 @MainActor
 enum ProjectFiles {
     private nonisolated static let mostFiles = 5000
     private nonisolated static let gitWait: TimeInterval = 3
-    private static let freshFor: TimeInterval = 30
     private nonisolated static let skipped: Set<String> = [".git", "node_modules", "bin", "obj", ".vs", ".idea"]
 
-    private struct Listing {
-        var files: [String]?
-        let made: Date
-    }
-
-    private static var lists: [String: Listing] = [:]
+    private static let lists = FolderCache { read($0) }
 
     /// The list if it is ready, or nil; ready is called on the main thread once it is.
     static func get(_ folder: String, ready: @escaping @MainActor () -> Void) -> [String]? {
@@ -28,33 +21,10 @@ enum ProjectFiles {
         guard FileManager.default.fileExists(atPath: folder, isDirectory: &isFolder), isFolder.boolValue else {
             return []
         }
-
-        guard let listing = lists[folder] else {
-            start(folder, then: ready)
-            return nil
-        }
-        guard let files = listing.files else {
-            return nil
-        }
-        if Date().timeIntervalSince(listing.made) > freshFor {
-            // The next "@" gets the new list; this one shows what is known.
-            start(folder, keeping: files, then: nil)
-        }
-        return files
+        return lists.get(folder, ready: ready)
     }
 
-    private static func start(_ folder: String, keeping old: [String]? = nil, then ready: (@MainActor () -> Void)?) {
-        lists[folder] = Listing(files: old, made: Date())
-        Task.detached(priority: .utility) {
-            let files = read(folder)
-            await MainActor.run {
-                lists[folder] = Listing(files: files, made: Date())
-                ready?()
-            }
-        }
-    }
-
-    private nonisolated static func read(_ folder: String) -> [String] {
+    nonisolated static func read(_ folder: String) -> [String] {
         fromGit(folder) ?? walk(folder)
     }
 
