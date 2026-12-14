@@ -124,7 +124,7 @@ sealed class TaskbarButton
             return;
         }
 
-        var (appId, pinned) = TaskbarIdentity.Choose(TaskbarPins.Read(), program);
+        var (appId, pinned) = TaskbarIdentity.Choose(PinPainter.Off ? [] : TaskbarPins.Read(), program);
         var pin = !pinned ? PinPicture.None : _painter.Take(appId, program) ? PinPicture.Live : PinPicture.Fixed;
         if (appId == _appId && pin == _pin)
         {

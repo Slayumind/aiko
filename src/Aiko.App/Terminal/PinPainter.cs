@@ -29,7 +29,8 @@ sealed class PinPainter : IDisposable
     private Task _work = Task.CompletedTask;
     private bool _working;
 
-    /// A check has a button of its own and leaves the pin of the person alone (Aiko.Checks sets it).
+    /// A check has a button of its own: it neither changes the pins of the person nor depends on them
+    /// (Aiko.Checks sets it).
     internal static bool Off { get; set; }
 
     private static string Pictures => ThisComputer.Folders.PinPicturesFolder;
