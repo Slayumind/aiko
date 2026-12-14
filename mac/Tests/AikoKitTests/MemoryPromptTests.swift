@@ -44,6 +44,10 @@ struct MemoryPromptTests {
         "When \"How to work with me\" is full",
         "Do not skip the save",
         "Save silently",
+        "Follow a fact that fits the request without announcing it",
+        "Mention a fact only when the user needs it to understand the answer",
+        "If the answer loses nothing, leave it out",
+        "In casual talk you may bring up a fact that fits",
     ])
     func theRulesCarryWhatTheProductAddedToTheSpike(phrase: String) {
         #expect(MemoryText.oneLine(MemoryPrompt.rules(Self.today)).contains(phrase))

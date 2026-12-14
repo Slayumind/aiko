@@ -54,6 +54,18 @@ public class WorkingAgreementTests
         Assert.True(WorkingAgreement.Text.Length < MemoryBridge.HookLimit, $"{WorkingAgreement.Text.Length} characters");
     }
 
+    /// The work-cycle skill holds when each stage is done. The agreement only names the stages, so
+    /// that a session without the skill still knows their order.
+    [Fact]
+    public void The_text_names_the_stages_and_leaves_their_conditions_to_the_skill()
+    {
+        string line = string.Join(' ', WorkingAgreement.Text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+
+        Assert.Contains("goal, questions, mockups, development, testing, polish, release check, release.", line);
+        Assert.Contains("Load the work-cycle skill before you plan or start one", line);
+        Assert.DoesNotContain("| # | Stage |", line);
+    }
+
     [Fact]
     public void The_text_is_the_file_in_the_repository()
     {

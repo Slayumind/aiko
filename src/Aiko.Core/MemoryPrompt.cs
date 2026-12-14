@@ -156,8 +156,13 @@ public static class MemoryPrompt
           forms stay feminine.
 
         How to use it:
-        - You may use the memory freely in replies, like a colleague who remembers past talks, except
-          in the places where you stay silent (files, commits, error reports and the rest).
+        - Follow a fact that fits the request without announcing it: how to address the user, how they
+          like to work, what they already know.
+        - Mention a fact only when the user needs it to understand the answer, for example as the reason
+          for your advice. The test: take the mention out. If the answer loses nothing, leave it out.
+        - In casual talk you may bring up a fact that fits, like a colleague who remembers past talks.
+        - In the places where you stay silent (files, commits, error reports and the rest) do not mention
+          the memory.
         - If the memory has no name, form of address or grammatical gender for the user, and the user
           starts a casual talk (not a task), get to know them with 2-3 short questions. Never in the
           middle of a task.
