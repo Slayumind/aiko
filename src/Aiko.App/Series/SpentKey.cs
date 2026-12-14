@@ -29,10 +29,16 @@ static class SpentKey
 
     private static int VirtualKey => KeyInterop.VirtualKeyFromKey(InputKeys.KeyOfAction(InputAction.Hold));
 
+    /// Whether the key of a hold is down. A test puts its own answer here: Windows forgets a key state
+    /// set by a program when no window is in front, as on a computer left for the night.
+    internal static Func<bool> KeyIsDown { get; set; } = KeyIsDownNow;
+
+    private static bool KeyIsDownNow() => (GetKeyState(VirtualKey) & 0x8000) != 0;
+
     /// A hold was confirmed just now. The thread of the window calls it.
     public static void Confirmed()
     {
-        Hold.Confirm(keyDown: (GetKeyState(VirtualKey) & 0x8000) != 0);
+        Hold.Confirm(KeyIsDown());
         if (Hold.Spent && HookHandle == IntPtr.Zero)
         {
             HookHandle = SetWindowsHookEx(GetMessageHook, Proc, IntPtr.Zero, GetCurrentThreadId());
