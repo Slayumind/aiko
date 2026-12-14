@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using Aiko.Core.Office;
 using Aiko.Core.Series;
 
 namespace Aiko.App;
@@ -68,6 +69,36 @@ static class DocumentParts
         return line;
     }
 
+    /// Words of a card with the names in them that lead somewhere (D-644): a name is ink among the
+    /// words, its tip says what it is, and a click opens it and does nothing to the line it stands in.
+    public static TextBlock Linked(IReadOnlyList<TextPiece> pieces, string tone, Action<CardLink> open)
+    {
+        var line = Line("", tone);
+        foreach (var piece in pieces)
+        {
+            line.Inlines.Add(piece.Link is { } link ? Name(piece.Text, link, open) : new Run(piece.Text));
+        }
+
+        return line;
+    }
+
+    private static Run Name(string text, CardLink link, Action<CardLink> open)
+    {
+        var ink = new SolidColorBrush(((SolidColorBrush)Tokens.Brush("Ink")).Color);
+        var name = new Run(text) { Foreground = ink, Cursor = Cursors.Hand, ToolTip = link.Title };
+        name.MouseEnter += (_, _) => Fade("Positive");
+        name.MouseLeave += (_, _) => Fade("Ink");
+        name.MouseLeftButtonUp += (_, e) =>
+        {
+            e.Handled = true;
+            open(link);
+        };
+        return name;
+
+        void Fade(string to) =>
+            ink.BeginAnimation(SolidColorBrush.ColorProperty, Motion.To(((SolidColorBrush)Tokens.Brush(to)).Color, Motion.Or0(Motion.Hover)));
+    }
+
     /// The pair of a property: the key quiet in its column, the value beside it.
     public static FrameworkElement Property(string key, UIElement value)
     {
@@ -118,13 +149,14 @@ static class DocumentParts
     /// A line under the mouse is ink, the others take their tone.
     /// remove: the cross that shows on the right under the mouse and takes the line out (D-480).
     /// under: a quiet line under the words, «можно теперь: …» of a ticked criterion (D-553).
-    public static FrameworkElement Ticked(bool done, string text, string tone, Action? click, Action? remove = null, string? removeTip = null, string? under = null)
+    /// linked: the words with their links in place of the plain text (Linked).
+    public static FrameworkElement Ticked(bool done, string text, string tone, Action? click, Action? remove = null, string? removeTip = null, string? under = null, TextBlock? linked = null)
     {
         var sign = SignMark.Create(done ? StateSign.Done : StateSign.Open);
         sign.VerticalAlignment = VerticalAlignment.Top;
         sign.LineHeight = Tokens.Get<double>("TextSmall") * LineFactor;
         sign.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
-        var words = Line(text, tone);
+        var words = linked ?? Line(text, tone);
         words.Margin = new Thickness(SignGap, 0, 0, 0);
         if (under is not null)
         {

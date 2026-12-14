@@ -1,0 +1,66 @@
+{
+  "comment": "The links in the words of a card (D-644): the card, the decision and the file that its description, checklist and comments name. A card is named with the code of its deck; a decision as D-12, when the log of the deck holds it; a file by its path or by its name alone, when only one file of the deck has it. A name that leads nowhere stays plain text. files are paths inside the folders of the deck. A path from the top of a folder wins over the same words deeper. hidden are files that are on the disk and not in the list, as those git ignores: only a path with a folder finds one. In texts, links lists only the pieces that lead somewhere: the words, the kind and the target; line is the line of a file. The pieces joined give the text back. mentions are the cards that name a card, open ones first, then the newest. logs are the files of decisions and what they hold: a paragraph of the file is one line of the body, without the marks of Markdown.",
+  "office": {
+    "cards": [
+      { "number": 12, "deck": "TEA", "title": "Brew the tea", "description": "See TEA-14 and CUP-20.", "when": "Today" },
+      { "number": 14, "deck": "TEA", "title": "Buy a kettle", "description": "- [ ] Ask in TEA-12", "when": "Done", "comments": ["TEA-12 waits"] },
+      { "number": 15, "deck": "TEA", "title": "Wash up", "description": "After TEA-120 only", "when": "Today" },
+      { "number": 16, "deck": "TEA", "title": "Warm the pot for tea-12", "description": "", "when": "Today" },
+      { "number": 20, "deck": "CUP", "title": "Choose a cup", "description": "", "when": "Later", "comments": ["For TEA-12, and TEA-12 again"] }
+    ]
+  },
+  "folders": [
+    { "folder": "C:/work/tea", "files": ["README.md", "docs/DECISIONS.md", "src/Kettle.cs", "src/Cup.cs", "tests/Cup.cs", ".gitignore"] },
+    { "folder": "C:/work/cups", "files": ["README.md", "icons/cup.svg", "app/icons/cup.svg"] }
+  ],
+  "hidden": ["C:/work/tea/spikes/try.py"],
+  "logs": [
+    {
+      "text": "# Decisions\n\nThe log.\n\n## D-1 · 2026-12-01 · Green tea only\n**Decision.** We brew\ngreen tea.\n**Why.** See `D-2`.\n\n- first\n- second\n\n## D-2: Cups are *small*\nBody of two.\n\n### A part of it\nMore.\n\n## Not a decision\nOther words.\n",
+      "decisions": [
+        { "id": "D-1", "title": "Green tea only", "date": "2026-12-01", "body": "Decision. We brew green tea.\nWhy. See D-2.\n- first\n- second" },
+        { "id": "D-2", "title": "Cups are small", "date": null, "body": "Body of two.\nA part of it\nMore." }
+      ]
+    },
+    {
+      "text": "### D-3 — Windows line ends\r\nOne\r\ntwo.\r\n",
+      "decisions": [
+        { "id": "D-3", "title": "Windows line ends", "date": null, "body": "One two." }
+      ]
+    },
+    { "text": "", "decisions": [] },
+    { "text": "D-9 in a sentence is not a heading\n", "decisions": [] }
+  ],
+  "isLog": [
+    { "path": "docs/DECISIONS.md", "log": true },
+    { "path": "decisions.md", "log": true },
+    { "path": "docs/decisions/001-100.md", "log": true },
+    { "path": "docs/decisions/chart.png", "log": false },
+    { "path": "docs/OLD-DECISIONS.md", "log": false },
+    { "path": "README.md", "log": false }
+  ],
+  "texts": [
+    { "card": 12, "text": "", "links": [] },
+    { "card": 12, "text": "Plain words, 3.14 and v0.4.1.", "links": [] },
+    { "card": 12, "text": "After TEA-14, then CUP-20.", "links": [["TEA-14", "card", "14"], ["CUP-20", "card", "20"]] },
+    { "card": 12, "text": "tea-14 in small letters", "links": [["tea-14", "card", "14"]] },
+    { "card": 12, "text": "CUP-14 is of another deck, TEA-99 is not there, #14 may be a pull request", "links": [] },
+    { "card": 12, "text": "TEA-12 names itself", "links": [] },
+    { "card": 12, "text": "XTEA-14, TEA-14b and feature-TEA-14 are other words", "links": [] },
+    { "card": 12, "text": "By D-1 and D-2, not D-77.", "links": [["D-1", "decision", "D-1"], ["D-2", "decision", "D-2"]] },
+    { "card": 12, "text": "D-1/D-2, D-1…D-2 (D-1)", "links": [["D-1", "decision", "D-1"], ["D-2", "decision", "D-2"], ["D-1", "decision", "D-1"], ["D-2", "decision", "D-2"], ["D-1", "decision", "D-1"]] },
+    { "card": 12, "text": "Open src/Kettle.cs:42, then «icons/cup.svg».", "links": [["src/Kettle.cs:42", "file", "C:/work/tea/src/Kettle.cs", 42], ["icons/cup.svg", "file", "C:/work/cups/icons/cup.svg"]] },
+    { "card": 12, "text": "`Kettle.cs` has one place, Cup.cs has two, README.md has two", "links": [["Kettle.cs", "file", "C:/work/tea/src/Kettle.cs"]] },
+    { "card": 12, "text": "tests/Cup.cs and src\\Cup.cs", "links": [["tests/Cup.cs", "file", "C:/work/tea/tests/Cup.cs"], ["src\\Cup.cs", "file", "C:/work/tea/src/Cup.cs"]] },
+    { "card": 12, "text": "C:\\work\\tea\\src\\Kettle.cs and ./src/Kettle.cs", "links": [["C:\\work\\tea\\src\\Kettle.cs", "file", "C:/work/tea/src/Kettle.cs"], ["./src/Kettle.cs", "file", "C:/work/tea/src/Kettle.cs"]] },
+    { "card": 12, "text": "spikes/try.py is there, try.py alone is not found, spikes/no.py is not there", "links": [["spikes/try.py", "file", "C:/work/tea/spikes/try.py"]] },
+    { "card": 12, "text": "Missing.cs and ettle.cs lead nowhere, .gitignore does not", "links": [[".gitignore", "file", "C:/work/tea/.gitignore"]] },
+    { "card": 12, "text": "Две строки:\nTEA-14\nи D-1", "links": [["TEA-14", "card", "14"], ["D-1", "decision", "D-1"]] }
+  ],
+  "mentions": [
+    { "card": 12, "by": [20, 16, 14] },
+    { "card": 14, "by": [12] },
+    { "card": 20, "by": [12] },
+    { "card": 15, "by": [] }
+  ]
+}

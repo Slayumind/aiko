@@ -9,7 +9,7 @@ namespace Aiko.Checks;
 /// AIKO_TRY_ENVIRONMENT names the environment in the bar («Aiko · карточка»). AIKO_TRY_DOCUMENT:
 /// session — a session works on the card or the release for 12 minutes; ticked — every item or
 /// criterion is ticked; done — the card is done or the release shipped, every item ticked;
-/// delete — the red strip asks. A state that changes the Office works on a copy of the folder in
+/// delete — the red strip asks; D-12 — the decision of that name, opened from the card. A state that changes the Office works on a copy of the folder in
 /// the temp folder, so the real files stay as they are.
 static class OfficeDocumentDoors
 {

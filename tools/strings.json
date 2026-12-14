@@ -5104,6 +5104,13 @@
     ]
   ],
   [
+    "OfficeWindowDecision",
+    [
+      "decision {0}",
+      "решение {0}"
+    ]
+  ],
+  [
     "OfficePropDeck",
     [
       "Deck",
@@ -5171,6 +5178,13 @@
     [
       "Session",
       "Сессия"
+    ]
+  ],
+  [
+    "OfficePropMentions",
+    [
+      "Named in",
+      "Упоминают"
     ]
   ],
   [

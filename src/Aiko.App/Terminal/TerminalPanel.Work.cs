@@ -80,7 +80,8 @@ sealed partial class TerminalPanel
     /// The panel of the work went away: by Esc, by its edge, or by the page itself.
     public event Action? WorkClosed;
 
-    /// Esc answers a question of the page first, then takes the panel away; a field of the page
+    /// Esc answers a question of the page first, then closes it: the panel goes away, or the page it was
+    /// opened from comes back (D-644); a field of the page
     /// keeps its own keys; every other key goes to the page, as on a screen of the Office.
     private void WorkKeyDown(object sender, KeyEventArgs e)
     {
@@ -93,7 +94,7 @@ sealed partial class TerminalPanel
         {
             if (!page.CloseQuestion())
             {
-                CloseWork();
+                page.Close();
             }
 
             e.Handled = true;
