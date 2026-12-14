@@ -545,7 +545,7 @@ public static class Strings
             ["OfficeShipCheer"] = ("We did it.", "Мы молодцы."),
             ["OfficeShipCanNow"] = ("What {0} can do now", "Что теперь умеет {0}"),
             ["OfficeChanged"] = ("What changed: {0}", "Что изменилось: {0}"),
-            ["OfficeCriterionNow"] = ("now you can: {0}", "можно теперь: {0}"),
+            ["OfficeCriterionNow"] = ("now: {0}", "теперь: {0}"),
             ["OfficeFeedHead"] = ("Release feed", "Лента релиза"),
             ["OfficeNotesCopied"] = ("Draft notes copied", "Черновик заметок скопирован"),
             ["OfficeNotesEmpty"] = ("Nothing to copy yet: no card of this release says what changed.", "Копировать пока нечего: ни одна карточка релиза не сказала, что изменилось."),
@@ -735,13 +735,13 @@ public static class Strings
             ["SettingsModelAsk"] = ("The model leaves this computer, {0}MB. To dictate on the computer, it has to download again.", "Модель уйдёт с этого компьютера, {0}МБ. Чтобы диктовать на компьютере, её придётся скачать снова."),
             ["SettingsKeyAsk"] = ("The key leaves the Windows Credential Manager. To recognise through OpenAI, you will enter it again.", "Ключ уйдёт из Диспетчера учётных данных Windows. Чтобы распознавать через OpenAI, его нужно будет ввести снова."),
             ["SectionCharacter"] = ("character · temperament", "характер · темперамент"),
-            ["SectionMemoryLong"] = ("remembers for long · {0} of {1}", "помнит надолго · {0} из {1}"),
+            ["SectionMemoryLong"] = ("long-term memory · {0} of {1}", "помнит надолго · {0} из {1}"),
             ["SectionMemoryRecent"] = ("recent · {0} of {1}", "недавнее · {0} из {1}"),
-            ["MemoryLongNote"] = ("Aiko knows the rules of work and the pinned facts in every session. She recalls the rest when you name the topic.", "Правила работы и закреплённые факты Aiko знает в каждой сессии. Остальное вспоминает, когда ты называешь тему."),
-            ["MemoryRecentNote"] = ("A fact is remembered for long once it was useful on three different days. Say it as a rule, and Aiko keeps it at once.", "Факт запомнится надолго, когда пригодится в три разных дня. Скажешь его как правило — запомнится сразу."),
+            ["MemoryLongNote"] = ("Aiko knows your rules of work and the pinned facts in every session. She recalls the rest when you bring up the topic.", "Правила работы и закреплённые факты Aiko знает в каждой сессии. Остальное вспоминает, когда ты называешь тему."),
+            ["MemoryRecentNote"] = ("Aiko keeps a fact long-term once it has been useful on three different days. Say it as a rule, and she keeps it at once.", "Aiko запомнит факт надолго, когда он пригодится в три разных дня. Скажи его как правило, и она запомнит сразу."),
             ["MemorySave"] = ("Save", "Сохранить"),
             ["MemoryInferred"] = ("Aiko's conclusion", "вывод Aiko"),
-            ["MemoryUseful"] = ("useful: {0} of {1} days", "пригодился: {0} из {1} дней"),
+            ["MemoryUseful"] = ("useful on {0} of {1} days", "пригодился в {0} из {1} дней"),
             ["SectionCanDo"] = ("what she can do · skills · {0}", "что она умеет · навыки · {0}"),
             ["VoiceLabel"] = ("voice", "голос"),
             ["KeysSession"] = ("to session", "в сессию"),
@@ -768,7 +768,7 @@ public static class Strings
             ["OfficePropGoal"] = ("Goal", "Цель"),
             ["OfficePropWhen"] = ("When", "Когда"),
             ["OfficePropSession"] = ("Session", "Сессия"),
-            ["OfficePropMentions"] = ("Named in", "Упоминают"),
+            ["OfficePropMentions"] = ("Mentioned in", "Упоминают"),
             ["OfficePropMonth"] = ("Month", "Месяц"),
             ["OfficePropCards"] = ("Cards", "Карточки"),
             ["OfficePropRepeat"] = ("Repeat", "Повтор"),
@@ -2495,7 +2495,7 @@ public static class Strings
     /// What changed: {0}
     public static string OfficeChanged => Get("OfficeChanged");
 
-    /// now you can: {0}
+    /// now: {0}
     public static string OfficeCriterionNow => Get("OfficeCriterionNow");
 
     /// Release feed
@@ -3065,16 +3065,16 @@ public static class Strings
     /// character · temperament
     public static string SectionCharacter => Get("SectionCharacter");
 
-    /// remembers for long · {0} of {1}
+    /// long-term memory · {0} of {1}
     public static string SectionMemoryLong => Get("SectionMemoryLong");
 
     /// recent · {0} of {1}
     public static string SectionMemoryRecent => Get("SectionMemoryRecent");
 
-    /// Aiko knows the rules of work and the pinned facts in every session. She recalls the rest ...
+    /// Aiko knows your rules of work and the pinned facts in every session. She recalls the rest...
     public static string MemoryLongNote => Get("MemoryLongNote");
 
-    /// A fact is remembered for long once it was useful on three different days. Say it as a rul...
+    /// Aiko keeps a fact long-term once it has been useful on three different days. Say it as a ...
     public static string MemoryRecentNote => Get("MemoryRecentNote");
 
     /// Save
@@ -3083,7 +3083,7 @@ public static class Strings
     /// Aiko's conclusion
     public static string MemoryInferred => Get("MemoryInferred");
 
-    /// useful: {0} of {1} days
+    /// useful on {0} of {1} days
     public static string MemoryUseful => Get("MemoryUseful");
 
     /// what she can do · skills · {0}
@@ -3164,7 +3164,7 @@ public static class Strings
     /// Session
     public static string OfficePropSession => Get("OfficePropSession");
 
-    /// Named in
+    /// Mentioned in
     public static string OfficePropMentions => Get("OfficePropMentions");
 
     /// Month

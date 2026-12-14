@@ -148,7 +148,7 @@ static class DocumentParts
     /// A ticked line: «[ ]» quiet or «[x]» positive in the column of signs, the words beside it.
     /// A line under the mouse is ink, the others take their tone.
     /// remove: the cross that shows on the right under the mouse and takes the line out (D-480).
-    /// under: a quiet line under the words, «можно теперь: …» of a ticked criterion (D-553).
+    /// under: a quiet line under the words, «теперь: …» of a ticked criterion (D-553).
     /// linked: the words with their links in place of the plain text (Linked).
     public static FrameworkElement Ticked(bool done, string text, string tone, Action? click, Action? remove = null, string? removeTip = null, string? under = null, TextBlock? linked = null)
     {

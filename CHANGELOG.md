@@ -10,23 +10,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
-- **The words of a card lead on.** A card, a decision (`D-12` from the `DECISIONS.md` of the project) or a
+- **Links in the text of a card.** A card, a decision (`D-12` from the `DECISIONS.md` of the project) or a
   file named in the description, the checklist or a comment opens with a click, and Esc brings the card
   back. A card also shows which cards name it.
 - **Shipping a release has a sound.** A note for the divisions of its bar, higher as the bar fills, and
   a reward at the end. The bar is full in three seconds at most, however many cards there are.
-- **The pinned button is alive on Windows.** Aiko's face and the ring of the limit show on the button
+- **The pinned button shows Aiko on Windows.** Aiko's face and the ring of the limit show on the button
   pinned to the taskbar, as on one that is not pinned.
-- **Long-term memory.** What you say as a rule Aiko remembers for long at once, anything else after it was
+- **Long-term memory.** What you say as a rule Aiko keeps long-term at once, anything else after it was
   useful on three different days. A session holds your rules whole and the rest as titles: a fact comes
-  by itself when you name its topic. In Settings, Personality shows both memories, and a disk saves a
-  recent fact for long.
+  by itself when you name its topic. In Settings, Personality shows both memories, and the button
+  with a disk keeps a recent fact long-term.
 
 ### Changed
 
 - **The agent starts a new task from the Office.** It first looks for the cards on your task, and only then
   goes to the web, the files or an answer. You no longer have to say that a card exists,
   and a session does not open with a question about where the work comes from.
+- **Aiko brings up a fact when it matters.** She mentions a fact about you only when the answer is not
+  clear without it.
 - **Voice input hears through noise.** With your own OpenAI key Aiko now uses `gpt-transcribe`: on our
   recordings with the noise of a room it gets half as many words wrong.
 - **New sounds.** The three sounds of the sessions now come from an eighties arcade.

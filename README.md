@@ -84,7 +84,7 @@ one that fits the task; you can also type its command.
 | `/aiko:gamedesign-research` | one game mechanic across 30-40 games, with an illustrated review and playable stands |
 | `/aiko:balance` | a game's numbers priced in one anchor: progression curves, classes, item tables checked for outliers |
 | `/aiko:playtest` | a game checked with numbers: the same test scene before and after a change |
-| `/aiko:polishing` | a polishing round on work you have already seen: your comments, a set number of questions, fixes checked by numbers |
+| `/aiko:polishing` | a polishing round on work you have already seen: your comments, a set number of questions, and fixes, each one measured |
 | `/aiko:blender-to-unity` | meshes from Blender into Unity without mirrored or rotated surprises |
 | `/aiko:texturing` | ready files for textures: a size that fits the camera, and sheets to paint over |
 | `/aiko:glb-for-web` | a Blender model as a `.glb` that web players show correctly |

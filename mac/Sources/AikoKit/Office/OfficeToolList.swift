@@ -256,7 +256,7 @@ public enum OfficeToolList {
             [
                 releaseNumber,
                 McpProperty("criterion", "integer", "The id of the criterion, as office_release shows it."),
-                McpProperty("now", "string", "Needed for a tick: one line in the language of the release about what a person can do from today now that the criterion holds. The window shows it under the criterion as «можно теперь»."),
+                McpProperty("now", "string", "Needed for a tick: one line in the language of the release about what a person can do from today now that the criterion holds. The window shows it under the criterion after «теперь:», so start in lower case and put no full stop at the end."),
                 McpProperty("done", "boolean", "False takes the tick off; only with ownerAsked."),
                 ownerAsked,
             ],
