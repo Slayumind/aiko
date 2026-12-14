@@ -18,6 +18,9 @@ sealed partial class TerminalHost
             if (_model.Session(_sessions) is { } session && OfficeWatch() is { } store)
             {
                 store.Change(office => new OfficeResult(OfficeSessions.Unlink(office, session.Id)));
+
+                // The cross goes with the line, and the keys it took with the press go to the terminal.
+                FocusOpenTerminal();
             }
         };
     }

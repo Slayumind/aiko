@@ -65,7 +65,8 @@ sealed partial class TerminalPanel
         Dispatcher.BeginInvoke(() => Keyboard.Focus(_workHolder), System.Windows.Threading.DispatcherPriority.Input);
     }
 
-    /// The panel goes, and the keys go back to the terminal.
+    /// The panel goes, and the keys it had go back to the terminal. Keys that were elsewhere stay
+    /// there: the agent can unlink the session while the owner types in another field.
     public void CloseWork()
     {
         if (_work is null)
@@ -73,9 +74,13 @@ sealed partial class TerminalPanel
             return;
         }
 
+        var hadKeys = _workHolder.IsKeyboardFocusWithin;
         ShowWork(null);
         WorkClosed?.Invoke();
-        KeysBackAsked?.Invoke();
+        if (hadKeys)
+        {
+            KeysBackAsked?.Invoke();
+        }
     }
 
     /// The panel of the work went away: by Esc, by its edge, or by the page itself.

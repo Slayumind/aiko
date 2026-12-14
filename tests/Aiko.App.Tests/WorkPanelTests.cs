@@ -36,6 +36,31 @@ public sealed class WorkPanelTests : IDisposable
         Assert.Same(field, Keyboard.FocusedElement);
     }));
 
+    [Fact]
+    public void The_panel_that_goes_takes_no_keys_from_a_field_beside_it() => Window.Run(() => OnCard((panel, holder, page) =>
+    {
+        var asked = 0;
+        panel.KeysBackAsked += () => asked++;
+
+        panel.CloseWork();
+
+        Assert.Null(panel.Work);
+        Assert.Equal(0, asked);
+        Assert.IsType<TextBox>(Keyboard.FocusedElement);
+    }));
+
+    [Fact]
+    public void The_panel_that_goes_with_the_keys_gives_them_back() => Window.Run(() => OnCard((panel, holder, page) =>
+    {
+        var asked = 0;
+        panel.KeysBackAsked += () => asked++;
+        Keyboard.Focus(holder);
+
+        panel.CloseWork();
+
+        Assert.Equal(1, asked);
+    }));
+
     private static void Press(System.Windows.UIElement on) =>
         on.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = Mouse.PreviewMouseDownEvent });
 
@@ -53,7 +78,7 @@ public sealed class WorkPanelTests : IDisposable
             """);
         var store = new OfficeStore(new AikoEnvironment("Main", ["main"]) { OfficeFolder = folder }, Dispatcher.CurrentDispatcher);
         var panel = new TerminalPanel { Width = 1200, Height = 800 };
-        var elsewhere = new Button();
+        var elsewhere = new TextBox();
         using var window = new HwndSource(new HwndSourceParameters("work panel", 1200, 800) { WindowStyle = 0 })
         {
             RootVisual = new StackPanel { Children = { elsewhere, panel } },
