@@ -423,12 +423,12 @@ sealed class OfficeReleasePage : OfficeDocumentPage
         var today = OfficeStore.Today;
         if (_release is not { } release)
         {
-            return DocumentParts.Line(Strings.OfficeLater, "Muted");
+            return DocumentParts.Line(Strings.OfficeWhenLater, "Muted");
         }
 
         if (release.Shipped)
         {
-            return DocumentParts.Line(release.Month is { } month ? OfficeLook.MonthName(month) : Strings.OfficeLater, "Muted");
+            return DocumentParts.Line(release.Month is { } month ? OfficeLook.MonthName(month) : Strings.OfficeWhenLater, "Muted");
         }
 
         RoadmapColumn[] columns = [RoadmapColumn.ThisMonth, RoadmapColumn.NextMonth, RoadmapColumn.Later];
@@ -436,7 +436,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
         {
             OfficeLook.MonthName(OfficeReleases.Month(today)),
             OfficeLook.MonthName(OfficeReleases.Month(today.AddMonths(1))),
-            Strings.OfficeLater,
+            Strings.OfficeWhenLater,
         };
         var choice = new BracketChoice(words, Array.IndexOf(columns, OfficeReleases.ColumnOf(release, today))) { HorizontalAlignment = HorizontalAlignment.Left };
         choice.Picked += at => Change(o => OfficeReleases.Plan(o, release.Number, columns[at], today, OfficeActor.Owner));

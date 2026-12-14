@@ -324,13 +324,13 @@ struct ReleasePageView: View {
         if let release, !release.shipped {
             let columns: [RoadmapColumn] = [.thisMonth, .nextMonth, .later]
             BracketChoice(
-                words: [OfficeLook.month(ahead: 0), OfficeLook.month(ahead: 1), Strings.officeLater],
+                words: [OfficeLook.month(ahead: 0), OfficeLook.month(ahead: 1), Strings.officeWhenLater],
                 chosen: columns.firstIndex(of: OfficeReleases.columnOf(release, today))
             ) { at in
                 if let at { page.edit { OfficeReleases.plan($0, release.number, columns[at], today, .owner) } }
             }
         } else {
-            SmallText(release?.month.map(OfficeLook.monthName) ?? Strings.officeLater, Theme.muted)
+            SmallText(release?.month.map(OfficeLook.monthName) ?? Strings.officeWhenLater, Theme.muted)
         }
     }
 
