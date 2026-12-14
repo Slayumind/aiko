@@ -58,6 +58,21 @@ public class TaskbarLookTests
     }
 
     [Fact]
+    public void A_window_finds_the_shortcut_of_its_pin_after_an_update_too()
+    {
+        var cases = SpecCases.Json("taskbar-button");
+        var program = cases.GetProperty("program").GetString()!;
+        foreach (var row in cases.GetProperty("stands").EnumerateArray())
+        {
+            var pin = row.GetProperty("pin");
+
+            var stands = TaskbarIdentity.StandsOn(new TaskbarPin(Text(pin.GetProperty("appId")), Text(pin.GetProperty("target"))), Text(row.GetProperty("window"))!, program);
+
+            Assert.True(row.GetProperty("stands").GetBoolean() == stands, row.GetProperty("name").GetString());
+        }
+    }
+
+    [Fact]
     public void The_shortcut_id_is_the_one_Velopack_gives()
     {
         Assert.Equal("velopack.Slayumind.Aiko", TaskbarIdentity.Shortcut);

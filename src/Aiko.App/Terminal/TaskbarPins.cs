@@ -20,6 +20,7 @@ static class TaskbarPins
     private const uint LinkTarget = 2;
 
     private const ushort Text = 31;
+    private const int ReadWrite = 2;
 
     private static string Pinned => Path.Combine(
         ThisComputer.Roaming,
@@ -41,18 +42,25 @@ static class TaskbarPins
             return null;
         }
 
+        PinShortcut? renamed = null;
         foreach (var file in Directory.EnumerateFiles(folder, "*.lnk", SearchOption.AllDirectories))
         {
-            if (ReadPin(file) is { } pin && (Same(pin.AppId, appId) || (pin.AppId is null && Same(pin.Target, program))))
+            if (ReadPin(file) is not { } pin || !TaskbarIdentity.StandsOn(pin, appId, program))
             {
-                return new PinShortcut(file, pin.Target, fromButton);
+                continue;
             }
+
+            var shortcut = new PinShortcut(file, pin.Target, fromButton);
+            if (string.Equals(pin.AppId, appId, StringComparison.OrdinalIgnoreCase))
+            {
+                return shortcut;
+            }
+
+            renamed ??= shortcut;
         }
 
-        return null;
+        return renamed;
     }
-
-    private static bool Same(string? one, string other) => string.Equals(one, other, StringComparison.OrdinalIgnoreCase);
 
     /// Every pin the folder has. A shortcut that cannot be read is left out: it is not Aiko's.
     public static IReadOnlyList<TaskbarPin> Read()
@@ -79,7 +87,7 @@ static class TaskbarPins
         return pins;
     }
 
-    private static TaskbarPin? ReadPin(string file)
+    internal static TaskbarPin? ReadPin(string file)
     {
         var iid = PropertyStoreId;
         if (SHGetPropertyStoreFromParsingName(file, IntPtr.Zero, 0, ref iid, out var store) != 0)
@@ -109,6 +117,27 @@ static class TaskbarPins
         catch (Exception e) when (e is System.Security.SecurityException or UnauthorizedAccessException or IOException)
         {
             return [];
+        }
+    }
+
+    /// Gives the shortcut of a pin its app id: an update by Velopack took it. False when the file
+    /// cannot be written.
+    public static bool GiveId(string file, string appId)
+    {
+        var iid = PropertyStoreId;
+        if (SHGetPropertyStoreFromParsingName(file, IntPtr.Zero, ReadWrite, ref iid, out var store) != 0)
+        {
+            return false;
+        }
+
+        try
+        {
+            Put(store, Id, appId);
+            return store.Commit() == 0;
+        }
+        finally
+        {
+            Marshal.ReleaseComObject(store);
         }
     }
 

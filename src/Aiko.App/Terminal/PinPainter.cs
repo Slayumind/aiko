@@ -43,6 +43,13 @@ sealed class PinPainter : IDisposable
             pin = null;
         }
 
+        // The taskbar reads the shortcut again with every picture: with the id Velopack left in it, the
+        // pin and the window could part into two buttons.
+        if (pin is { FromButton: true } && TaskbarPins.ReadPin(pin.File)?.AppId != appId)
+        {
+            TaskbarPins.GiveId(pin.File, appId);
+        }
+
         lock (_lock)
         {
             _pin = pin;

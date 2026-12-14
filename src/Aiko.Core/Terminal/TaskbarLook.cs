@@ -91,6 +91,14 @@ public static class TaskbarIdentity
         return (Own, false);
     }
 
+    /// Whether a window with this id stands on the pin of the shortcut. A pin made from the button
+    /// carries the own id only until an update: Velopack then writes the id of its own shortcut into
+    /// every shortcut of the program (2026-12-14). The caller looks among pins of the button only.
+    public static bool StandsOn(TaskbarPin pin, string appId, string program) =>
+        pin.AppId is null
+            ? Same(pin.Target, program)
+            : Same(pin.AppId, appId) || (appId == Own && Same(pin.AppId, Shortcut) && Same(pin.Target, program));
+
     /// Whether Aiko may change the icon a shortcut has now: none, the one of the program, or a
     /// picture Aiko put there. An icon the person chose by hand stays.
     public static bool MayDraw(string? icon, string program, string pictures) =>
