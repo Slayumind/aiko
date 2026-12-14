@@ -29,7 +29,8 @@ sealed class PinPainter : IDisposable
     private Task _work = Task.CompletedTask;
     private bool _working;
 
-    /// A check has a button of its own and leaves the pin of the person alone (Aiko.Checks sets it).
+    /// A check has a button of its own: it neither changes the pins of the person nor depends on them
+    /// (Aiko.Checks sets it).
     internal static bool Off { get; set; }
 
     private static string Pictures => ThisComputer.Folders.PinPicturesFolder;
@@ -41,6 +42,15 @@ sealed class PinPainter : IDisposable
         if (pin is not null && !TaskbarIdentity.MayDraw(pin.Icon(), pin.Target ?? program, Pictures))
         {
             pin = null;
+        }
+
+        pin?.FindAgain(TaskbarPins.Favorites());
+
+        // The taskbar reads the shortcut again with every picture: with the id Velopack left in it, the
+        // pin and the window could part into two buttons.
+        if (pin is { FromButton: true } && TaskbarPins.ReadPin(pin.File)?.AppId != appId)
+        {
+            pin.GiveId(appId);
         }
 
         lock (_lock)

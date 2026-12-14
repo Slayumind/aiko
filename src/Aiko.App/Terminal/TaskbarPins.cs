@@ -20,6 +20,7 @@ static class TaskbarPins
     private const uint LinkTarget = 2;
 
     private const ushort Text = 31;
+    private const int ReadWrite = 2;
 
     private static string Pinned => Path.Combine(
         ThisComputer.Roaming,
@@ -41,18 +42,25 @@ static class TaskbarPins
             return null;
         }
 
+        PinShortcut? renamed = null;
         foreach (var file in Directory.EnumerateFiles(folder, "*.lnk", SearchOption.AllDirectories))
         {
-            if (ReadPin(file) is { } pin && (Same(pin.AppId, appId) || (pin.AppId is null && Same(pin.Target, program))))
+            if (ReadPin(file) is not { } pin || !TaskbarIdentity.StandsOn(pin, appId, program))
             {
-                return new PinShortcut(file, pin.Target, fromButton);
+                continue;
             }
+
+            var shortcut = new PinShortcut(file, pin.Target, fromButton);
+            if (string.Equals(pin.AppId, appId, StringComparison.OrdinalIgnoreCase))
+            {
+                return shortcut;
+            }
+
+            renamed ??= shortcut;
         }
 
-        return null;
+        return renamed;
     }
-
-    private static bool Same(string? one, string other) => string.Equals(one, other, StringComparison.OrdinalIgnoreCase);
 
     /// Every pin the folder has. A shortcut that cannot be read is left out: it is not Aiko's.
     public static IReadOnlyList<TaskbarPin> Read()
@@ -79,7 +87,7 @@ static class TaskbarPins
         return pins;
     }
 
-    private static TaskbarPin? ReadPin(string file)
+    internal static TaskbarPin? ReadPin(string file)
     {
         var iid = PropertyStoreId;
         if (SHGetPropertyStoreFromParsingName(file, IntPtr.Zero, 0, ref iid, out var store) != 0)
@@ -99,7 +107,7 @@ static class TaskbarPins
 
     /// The list of pins Windows keeps in the registry. A pin made from the button of a window lives
     /// only there, with no shortcut in the folder.
-    private static byte[] Favorites()
+    public static byte[] Favorites()
     {
         try
         {
@@ -109,6 +117,22 @@ static class TaskbarPins
         catch (Exception e) when (e is System.Security.SecurityException or UnauthorizedAccessException or IOException)
         {
             return [];
+        }
+    }
+
+    /// Gives a shortcut the app id. The save swaps the file, so a pin goes through PinShortcut.GiveId.
+    internal static void GiveId(string file, string appId)
+    {
+        var iid = PropertyStoreId;
+        Marshal.ThrowExceptionForHR(SHGetPropertyStoreFromParsingName(file, IntPtr.Zero, ReadWrite, ref iid, out var store));
+        try
+        {
+            Put(store, Id, appId);
+            Marshal.ThrowExceptionForHR(store.Commit());
+        }
+        finally
+        {
+            Marshal.ReleaseComObject(store);
         }
     }
 
