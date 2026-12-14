@@ -41,18 +41,23 @@ public sealed class SpentKeyTests
         Assert.Equal([KeyDown], Seen((KeyDown, Repeat)));
     });
 
-    /// A hold that lasted its time, with Space down for this thread or not.
+    /// A hold that lasted its time, with Space down or not.
     private static void Hold(bool spaceDown)
     {
-        var keys = new byte[256];
-        keys[Space] = (byte)(spaceDown ? 0x80 : 0);
-        SetKeyboardState(keys);
-
-        var now = DateTimeOffset.UnixEpoch;
-        var fill = new HoldFill(() => now);
-        fill.Press();
-        now += TimeSpan.FromSeconds(1);
-        fill.Follow();
+        var real = SpentKey.KeyIsDown;
+        SpentKey.KeyIsDown = () => spaceDown;
+        try
+        {
+            var now = DateTimeOffset.UnixEpoch;
+            var fill = new HoldFill(() => now);
+            fill.Press();
+            now += TimeSpan.FromSeconds(1);
+            fill.Follow();
+        }
+        finally
+        {
+            SpentKey.KeyIsDown = real;
+        }
     }
 
     /// The key messages a window sees of the ones posted to it.
@@ -79,10 +84,6 @@ public sealed class SpentKeyTests
         ComponentDispatcher.ThreadFilterMessage -= See;
         return seen;
     }
-
-    [DllImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool SetKeyboardState(byte[] keys);
 
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
