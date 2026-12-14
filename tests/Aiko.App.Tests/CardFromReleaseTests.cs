@@ -40,6 +40,18 @@ public sealed class CardFromReleaseTests : IDisposable
             Assert.Equal(1, OpenCard(scene, store));
         }));
 
+    /// «[декабрь] январь позже»: a word in a line, not the head of a column.
+    [Fact]
+    public void The_month_of_a_release_says_later_in_lower_case() => Window.Run(() =>
+        OnRelease(DeckScale.Day, (scene, _) =>
+        {
+            Lay(scene);
+            var words = Window.All<TextBlock>(Split(scene).Panel!).Select(text => text.Text.Trim('[', ']', ' ')).ToList();
+
+            Assert.Contains(Strings.OfficeWhenLater, words);
+            Assert.DoesNotContain(Strings.OfficeLater, words);
+        }));
+
     /// The number of the card whose page is in the panel, or null.
     private static int? OpenCard(OfficeScene scene, OfficeStore store)
     {
