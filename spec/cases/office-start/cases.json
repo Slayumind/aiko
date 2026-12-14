@@ -1,5 +1,5 @@
 {
-  "comment": "The text of the Office hook at session start (D-468, D-547). Every case reads the one Office below in the environment \"home\". session is the id Aiko's terminal gives the session, or null outside its terminal; input is the input of the hook as Claude Code gives it (cwd and source). has lists parts the text must hold, lacks parts it must not hold. s-release works on release #7 and its card 12, s-release-only on release #7 with no card in work yet, s-done on release #7 and its card 14, which is done, s-card on card 20 without a release, s-free is not linked. After compact or resume the agent is not asked again where the work comes from, and a linked session gets the block of the work it does now: the release with its goal and open criteria, the card with its checklist and its last comment. Ticked criteria are never shown. The cut of a long comment and the trim when the text is over the hook limit are tests in each language. After compact or resume the deck line only names the deck and its cards for today, with no advice to ask or to offer. A done card is not the card in work. A session of the terminal of Aiko that is not linked is told to link itself as soon as the owner names a release or a card (D-607); a linked one and one outside the terminal are not. officeFolder is the folder of the Office itself: a session there works with every deck. A session in the folder of a deck, in the folder of the Office, or linked to work is told to start a new task from the Office (D-640); a folder of no deck is not.",
+  "comment": "The text of the Office hook at session start (D-468, D-547). Every case reads the one Office below in the environment \"home\". session is the id Aiko's terminal gives the session, or null outside its terminal; input is the input of the hook as Claude Code gives it (cwd and source). has lists parts the text must hold, lacks parts it must not hold. s-release works on release #7 and its card 12, s-release-only on release #7 with no card in work yet, s-done on release #7 and its card 14, which is done, s-card on card 20 without a release, s-free is not linked. A new conversation starts with no question of the agent (D-643). After compact or resume it is told to go on, and a linked session gets the block of the work it does now: the release with its goal and open criteria, the card with its checklist and its last comment. Ticked criteria are never shown. The cut of a long comment and the trim when the text is over the hook limit are tests in each language. After compact or resume the deck line only names the deck and its cards for today, with no advice to ask or to offer. A done card is not the card in work. A session of the terminal of Aiko that is not linked is told to link itself as soon as the owner names a release or a card (D-607); a linked one and one outside the terminal are not. officeFolder is the folder of the Office itself: a session there works with every deck. A session in the folder of a deck, in the folder of the Office, or linked to work is told to start a new task from the Office (D-640); a folder of no deck is not.",
   "environment": "home",
   "officeFolder": "C:\\office\\home",
   "office": {
@@ -126,7 +126,7 @@
   },
   "cases": [
     {
-      "name": "linked to a release, startup: the question stays and the work follows",
+      "name": "linked to a release, startup: no question, the work follows",
       "session": "s-release",
       "input": {
         "cwd": "C:\\work\\aiko",
@@ -134,12 +134,12 @@
       },
       "has": [
         "Aiko Office: the environment \"home\"",
-        "do we work from the Office or on something new?",
         "This folder is the deck AIKO · Aiko.",
         "Work now:\nThis session works on release #7 Card survives compaction\nGoal: After a compaction the agent goes on with its card.\nOpen criteria:\n  2. Open criterion two\n  3. Open criterion three\nCard in work: AIKO-12 · Card in the release\nChecklist (1 of 2 done):\n  1. [x] Closed step\n  2. [ ] Open step\nLast comment, 2026-12-05 18:00 agent: Stopped at the tests\n",
         "Rules: without asking"
       ],
       "lacks": [
+        "do we work from the Office",
         "compacted or resumed",
         "Criterion that is ticked",
         "First comment",
@@ -164,12 +164,12 @@
         "Rules: without asking"
       ],
       "lacks": [
-        "do we work from the Office or on something new?",
+        "do we work from the Office",
         "Criterion that is ticked",
         "First comment",
         "ask what to take",
-        "Offer these",
-        "If the owner works from the Office",
+        "offer these",
+        "If the owner names no task",
         "link this session to it with office_session_link"
       ]
     },
@@ -185,11 +185,11 @@
         "Card in work: AIKO-12 · Card in the release"
       ],
       "lacks": [
-        "do we work from the Office or on something new?",
+        "do we work from the Office",
         "Criterion that is ticked",
         "ask what to take",
-        "Offer these",
-        "If the owner works from the Office",
+        "offer these",
+        "If the owner names no task",
         "link this session to it with office_session_link"
       ]
     },
@@ -206,12 +206,12 @@
         "  3. Open criterion three\nNo card is in work yet."
       ],
       "lacks": [
-        "do we work from the Office or on something new?",
+        "do we work from the Office",
         "Card in work:",
         "Criterion that is ticked",
         "ask what to take",
-        "Offer these",
-        "If the owner works from the Office",
+        "offer these",
+        "If the owner names no task",
         "link this session to it with office_session_link"
       ]
     },
@@ -228,12 +228,12 @@
         "  3. Open criterion three\nNo card is in work yet."
       ],
       "lacks": [
-        "do we work from the Office or on something new?",
+        "do we work from the Office",
         "Card in work:",
         "Criterion that is ticked",
         "ask what to take",
-        "Offer these",
-        "If the owner works from the Office",
+        "offer these",
+        "If the owner names no task",
         "Card that is done",
         "link this session to it with office_session_link"
       ]
@@ -246,10 +246,10 @@
         "source": "startup"
       },
       "has": [
-        "do we work from the Office or on something new?",
         "Work now:\nThis session works on the card AIKO-20 · Loose card\nChecklist (0 of 1 done):\n  1. [ ] Loose step\nLast comment, 2026-12-04 09:30 owner: Loose comment\n"
       ],
       "lacks": [
+        "do we work from the Office",
         "compacted or resumed",
         "release #7",
         "Open criteria:",
@@ -268,11 +268,11 @@
         "Last comment, 2026-12-04 09:30 owner: Loose comment"
       ],
       "lacks": [
-        "do we work from the Office or on something new?",
+        "do we work from the Office",
         "release #7",
         "ask what to take",
-        "Offer these",
-        "If the owner works from the Office",
+        "offer these",
+        "If the owner names no task",
         "link this session to it with office_session_link"
       ]
     },
@@ -288,26 +288,27 @@
         "This session works on the card AIKO-20 · Loose card"
       ],
       "lacks": [
-        "do we work from the Office or on something new?",
+        "do we work from the Office",
         "ask what to take",
-        "Offer these",
-        "If the owner works from the Office",
+        "offer these",
+        "If the owner names no task",
         "link this session to it with office_session_link"
       ]
     },
     {
-      "name": "not linked, startup: the text as before",
+      "name": "not linked, startup: no question, the cards of today wait for an owner without a task",
       "session": "s-free",
       "input": {
         "cwd": "C:\\work\\aiko",
         "source": "startup"
       },
-      "has": ["The first step of every new task", "do we work from the Office or on something new?",
+      "has": ["The first step of every new task",
         "This folder is the deck AIKO · Aiko.",
         "Rules: without asking",
         "link this session to it with office_session_link"
       ],
       "lacks": [
+        "do we work from the Office",
         "Work now:",
         "compacted or resumed"
       ]
@@ -324,12 +325,12 @@
         "link this session to it with office_session_link"
       ],
       "lacks": [
-        "do we work from the Office or on something new?",
+        "do we work from the Office",
         "Work now:",
         "go on with the work below.",
         "ask what to take",
-        "Offer these",
-        "If the owner works from the Office"
+        "offer these",
+        "If the owner names no task"
       ]
     },
     {
@@ -344,25 +345,25 @@
         "link this session to it with office_session_link"
       ],
       "lacks": [
-        "do we work from the Office or on something new?",
+        "do we work from the Office",
         "Work now:",
         "ask what to take",
-        "Offer these",
-        "If the owner works from the Office"
+        "offer these",
+        "If the owner names no task"
       ]
     },
     {
-      "name": "outside the terminal of Aiko, startup: the text as before",
+      "name": "outside the terminal of Aiko, startup",
       "session": null,
       "input": {
         "cwd": "C:\\work\\aiko",
         "source": "startup"
       },
       "has": [
-        "do we work from the Office or on something new?",
         "This folder is the deck AIKO · Aiko."
       ],
       "lacks": [
+        "do we work from the Office",
         "Work now:",
         "compacted or resumed",
         "link this session to it with office_session_link"
@@ -379,11 +380,11 @@
         "go on with the work of this conversation."
       ],
       "lacks": [
-        "do we work from the Office or on something new?",
+        "do we work from the Office",
         "Work now:",
         "ask what to take",
-        "Offer these",
-        "If the owner works from the Office",
+        "offer these",
+        "If the owner names no task",
         "link this session to it with office_session_link"
       ]
     },
@@ -398,26 +399,26 @@
         "go on with the work of this conversation."
       ],
       "lacks": [
-        "do we work from the Office or on something new?",
+        "do we work from the Office",
         "Work now:",
         "ask what to take",
-        "Offer these",
-        "If the owner works from the Office",
+        "offer these",
+        "If the owner names no task",
         "link this session to it with office_session_link"
       ]
     },
     {
-      "name": "clear starts a new conversation: the question again",
+      "name": "clear starts a new conversation",
       "session": "s-release",
       "input": {
         "cwd": "C:\\work\\aiko",
         "source": "clear"
       },
       "has": [
-        "do we work from the Office or on something new?",
         "Card in work: AIKO-12 · Card in the release"
       ],
       "lacks": [
+        "do we work from the Office",
         "compacted or resumed",
         "link this session to it with office_session_link"
       ]
@@ -429,10 +430,10 @@
         "cwd": "C:\\work\\aiko"
       },
       "has": [
-        "do we work from the Office or on something new?",
         "This session works on the card AIKO-20 · Loose card"
       ],
       "lacks": [
+        "do we work from the Office",
         "compacted or resumed",
         "link this session to it with office_session_link"
       ]
@@ -450,8 +451,8 @@
       "lacks": [
         "Work now:",
         "ask what to take",
-        "Offer these",
-        "If the owner works from the Office",
+        "offer these",
+        "If the owner names no task",
         "link this session to it with office_session_link"
       ]
     },
@@ -483,6 +484,7 @@
         "This session works on the card AIKO-20 · Loose card"
       ],
       "lacks": [
+        "do we work from the Office",
         "use the office_* tools and the office skill",
         "link this session to it with office_session_link"
       ]
@@ -502,7 +504,7 @@
       ],
       "lacks": [
         "belongs to no deck",
-        "do we work from the Office or on something new?"
+        "do we work from the Office"
       ]
     },
     {

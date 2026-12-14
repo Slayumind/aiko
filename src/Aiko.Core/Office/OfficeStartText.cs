@@ -43,10 +43,10 @@ public static class OfficeStartText
             StartSection.Fixed(Intro(start.Environment)),
         };
 
-        // Who opens a session in the folder of the Office works with the Office: nothing to ask.
-        if (start.GoesOn || !start.InOffice)
+        // A new conversation gets no question first: a weaker model answered a clear task with it (D-643).
+        if (start.GoesOn)
         {
-            sections.Add(StartSection.Fixed(Opening(start, work is not null)));
+            sections.Add(StartSection.Fixed(GoOn(work is not null)));
         }
 
         sections.Add(StartSection.Fixed(start.InOffice ? InOfficeLine : DeckLine(office, start.Folder, start.GoesOn)));
@@ -102,11 +102,9 @@ public static class OfficeStartText
     private static string Intro(string environment) =>
         $"Aiko Office: the environment \"{environment}\" has an Office of decks, cards and releases. The office_* tools read and change it: office_focus, office_list, office_show, office_add, office_move, office_check, office_comment and others.";
 
-    /// The first question to the owner, or after a compaction the word to go on.
-    private static string Opening(OfficeStart start, bool linked) =>
-        !start.GoesOn
-            ? "Before the work starts, ask the owner one short question: do we work from the Office or on something new?"
-            : $"The conversation was compacted or resumed: do not ask again where the work comes from, go on with the work {(linked ? "below" : "of this conversation")}.";
+    /// After a compaction or on resume, the word to go on.
+    private static string GoOn(bool linked) =>
+        $"The conversation was compacted or resumed: do not ask again where the work comes from, go on with the work {(linked ? "below" : "of this conversation")}.";
 
     /// The deck of this folder and its cards for today. When the conversation goes on, the line
     /// only names them: the advice to ask or to offer would undo "do not ask again" (D-547).
@@ -116,7 +114,7 @@ public static class OfficeStartText
         {
             return goesOn
                 ? "This folder belongs to no deck."
-                : "This folder belongs to no deck. If the owner works from the Office, ask which deck or card; office_decks lists them.";
+                : "This folder belongs to no deck. If the owner names no task, ask which deck or card; office_decks lists them.";
         }
 
         var today = OfficeDay.Open(office, Horizon.Today)
@@ -126,13 +124,13 @@ public static class OfficeStartText
         {
             return goesOn
                 ? $"This folder is the deck {deck.Code} · {deck.Name}. Nothing in it is for today."
-                : $"This folder is the deck {deck.Code} · {deck.Name}. Nothing in it is for today: if the owner works from the Office, ask what to take for today.";
+                : $"This folder is the deck {deck.Code} · {deck.Name}. Nothing in it is for today: if the owner names no task, ask what to take for today.";
         }
 
         var cards = string.Join("; ", today.Take(OfficeBridge.StartCards).Select(c => $"{OfficeRefs.Of(c)} {c.Title}"));
         var more = today.Count > OfficeBridge.StartCards ? $" and {today.Count - OfficeBridge.StartCards} more" : "";
         var line = $"This folder is the deck {deck.Code} · {deck.Name}. Its cards for today: {cards}{more}.";
-        return goesOn ? line : line + " Offer these as the work from the Office.";
+        return goesOn ? line : line + " If the owner names no task, offer these.";
     }
 
     /// The rules of the agent in the Office in a few lines.
