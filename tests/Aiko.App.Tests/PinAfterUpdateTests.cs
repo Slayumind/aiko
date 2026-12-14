@@ -7,6 +7,7 @@ namespace Aiko.App.Tests;
 /// The shortcut of a pin made from the button of the window, after Velopack installed over it: it
 /// writes the id of its own shortcut into every shortcut of the program (2026-12-14). The shortcut
 /// here is a real file in the home of the test.
+[System.Runtime.Versioning.SupportedOSPlatform("windows10.0.17763")]
 public class PinAfterUpdateTests
 {
     private static readonly string Program = Path.Combine(Environment.SystemDirectory, "notepad.exe");
