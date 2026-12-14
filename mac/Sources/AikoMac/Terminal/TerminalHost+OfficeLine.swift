@@ -125,11 +125,16 @@ extension TerminalHost {
         showKeys()
     }
 
-    /// The page goes away when the session or its environment changes.
+    /// The page goes away when the session or its environment changes, or the session is no longer linked.
     private func keepWork() {
-        if state.workPage != nil, model.session(sessions)?.id != workSession || officeWatch !== work?.store {
-            closeWork()
+        guard state.workPage != nil else { return }
+        if let store = officeWatch, store === work?.store,
+           OfficeSessions.panelStays(store.office, worked: workSession, open: model.session(sessions)?.id) {
+            return
         }
+        let hadKeys = workInKeys
+        closeWork()
+        if hadKeys { focusOpenTerminal() }
     }
 
     /// Whether the keys are in the panel: the keys line shows the pairs of the page then.

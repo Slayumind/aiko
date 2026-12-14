@@ -31,6 +31,7 @@ sealed partial class TerminalPanel
         // Let go far to the right, the panel goes away as Esc takes it: a page has nothing to fold to.
         _workSplit.Dismissed += CloseWork;
         _workHolder.PreviewKeyDown += WorkKeyDown;
+        _workHolder.PreviewMouseDown += (_, _) => TakeWorkKeys();
         _workHolder.IsKeyboardFocusWithinChanged += (_, _) => ShowWorkKeys();
         return _workSplit;
     }
@@ -64,7 +65,8 @@ sealed partial class TerminalPanel
         Dispatcher.BeginInvoke(() => Keyboard.Focus(_workHolder), System.Windows.Threading.DispatcherPriority.Input);
     }
 
-    /// The panel goes, and the keys go back to the terminal.
+    /// The panel goes, and the keys it had go back to the terminal. Keys that were elsewhere stay
+    /// there: the agent can unlink the session while the owner types in another field.
     public void CloseWork()
     {
         if (_work is null)
@@ -72,13 +74,28 @@ sealed partial class TerminalPanel
             return;
         }
 
+        var hadKeys = _workHolder.IsKeyboardFocusWithin;
         ShowWork(null);
         WorkClosed?.Invoke();
-        KeysBackAsked?.Invoke();
+        if (hadKeys)
+        {
+            KeysBackAsked?.Invoke();
+        }
     }
 
     /// The panel of the work went away: by Esc, by its edge, or by the page itself.
     public event Action? WorkClosed;
+
+    /// A press in the panel takes the keys from the terminal, so Esc and the pairs of the page work
+    /// again. WPF gives the keys only to a field or a button that was pressed, not to words. A field
+    /// of the page that has the caret keeps it.
+    private void TakeWorkKeys()
+    {
+        if (!_workHolder.IsKeyboardFocusWithin)
+        {
+            Keyboard.Focus(_workHolder);
+        }
+    }
 
     /// Esc answers a question of the page first, then closes it: the panel goes away, or the page it was
     /// opened from comes back (D-644); a field of the page

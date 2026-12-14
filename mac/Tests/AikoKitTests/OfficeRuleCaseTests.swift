@@ -53,6 +53,12 @@ struct OfficeRuleCaseTests {
             return
         }
 
+        if op == "panelStays" {
+            let stays = OfficeSessions.panelStays(before.office, worked: change["worked"]?.stringValue, open: change["open"]?.stringValue)
+            #expect(row["stays"]?.boolValue == stays, "\(name)")
+            return
+        }
+
         let applied = apply(op, change, before)
         let expected = row["refusal"]?.stringValue
         #expect(expected?.lowercased() == applied.refusal.map { "\($0)".lowercased() }, "\(name)")

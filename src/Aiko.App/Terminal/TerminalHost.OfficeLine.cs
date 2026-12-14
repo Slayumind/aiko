@@ -18,6 +18,9 @@ sealed partial class TerminalHost
             if (_model.Session(_sessions) is { } session && OfficeWatch() is { } store)
             {
                 store.Change(office => new OfficeResult(OfficeSessions.Unlink(office, session.Id)));
+
+                // The cross goes with the line, and the keys it took with the press go to the terminal.
+                FocusOpenTerminal();
             }
         };
     }
@@ -122,8 +125,8 @@ sealed partial class TerminalHost
         _panel.ShowWork(line.Release is { } release ? work.Page(WorkKind.Release, release, work.Closed) : work.Page(WorkKind.Card, line.Card!.Value, work.Closed));
     }
 
-    /// The page goes away when the session changes; refresh: the Office changed, and the page
-    /// draws what it shows again.
+    /// The page goes away when the session changes or is no longer linked; refresh: the Office changed,
+    /// and the page draws what it shows again.
     private void KeepWork(bool refresh)
     {
         if (_panel.Work is not { } page)
@@ -131,7 +134,8 @@ sealed partial class TerminalHost
             return;
         }
 
-        if (_model.Session(_sessions)?.Id != _workSession || OfficeWatch() != _work?.Store)
+        if (OfficeWatch() is not { } store || store != _work?.Store
+            || !OfficeSessions.PanelStays(store.Office, _workSession, _model.Session(_sessions)?.Id))
         {
             _panel.CloseWork();
             return;

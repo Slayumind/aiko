@@ -35,6 +35,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- **The card beside a session closes with its link.** Unlink the session with the cross, and the panel on
+  the right goes too. On Windows a click in the panel gives it the keys, so Esc closes it.
 - **A card opens from its release.** On Windows, with a deck by months, a click on a card in the panel
   of a release only closed the panel. Now the card opens in any scale, the second time too.
 - **A held Space stays out of the next session.** Keep Space down after a session closed, and it no
