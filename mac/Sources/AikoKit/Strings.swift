@@ -779,7 +779,7 @@ public enum Strings {
         "OfficePropGoal": ("Goal", "Цель"),
         "OfficePropWhen": ("When", "Когда"),
         "OfficePropSession": ("Session", "Сессия"),
-        "OfficePropMentions": ("Mentioned in", "Упоминают"),
+        "OfficePropMentions": ("Mentions", "Упоминают"),
         "OfficePropMonth": ("Month", "Месяц"),
         "OfficePropCards": ("Cards", "Карточки"),
         "OfficePropRepeat": ("Repeat", "Повтор"),
@@ -3172,7 +3172,7 @@ public enum Strings {
     /// Session
     public static var officePropSession: String { Strings.get("OfficePropSession") }
 
-    /// Mentioned in
+    /// Mentions
     public static var officePropMentions: String { Strings.get("OfficePropMentions") }
 
     /// Month

@@ -1,5 +1,5 @@
 {
-  "comment": "When words of an answer look like a file, and where a link leads (D-303). A file may end with :line, :line:column or #Lline; the column is dropped and line zero is no line. A colon anywhere but after a drive letter means an address with a scheme, which is not a file. The ending of the name needs a letter, so numbers and versions are not files. This is only how the words look: the window asks the disk whether the file is there. Only http and https go to the browser. A path that starts with a dash is not a file: VS Code would read it as an option.",
+  "comment": "When words of an answer look like a file, and where a link leads (D-303). A file may end with :line, :line:column or #Lline; the column is dropped and line zero is no line. A colon anywhere but after a drive letter means an address with a scheme, which is not a file. The ending of the name needs a letter, so numbers and versions are not files. This is only how the words look: the window asks the disk whether the file is there. Only http and https go to the browser. A path that starts with a dash is not a file: VS Code would read it as an option. Without VS Code a file that the system would start, not show, is only shown in its folder (runs).",
   "files": [
     {
       "text": "Aiko.Core/Terminal/NewSessionForm.cs:42",
@@ -257,5 +257,22 @@
       "path": "docs/STATE.md",
       "line": null
     }
+  ],
+  "runs": [
+    { "path": "tools/setup.exe", "runs": true },
+    { "path": "build.BAT", "runs": true },
+    { "path": "run.cmd", "runs": true },
+    { "path": "install.ps1", "runs": true },
+    { "path": "site/app.js", "runs": true },
+    { "path": "macro.vbs", "runs": true },
+    { "path": "start.command", "runs": true },
+    { "path": "Game.app", "runs": true },
+    { "path": "App.lnk", "runs": true },
+    { "path": "dist/aiko.jar", "runs": true },
+    { "path": "src/Form.cs", "runs": false },
+    { "path": "README.md", "runs": false },
+    { "path": "page.html", "runs": false },
+    { "path": "notes.exe.txt", "runs": false },
+    { "path": "data.json", "runs": false }
   ]
 }

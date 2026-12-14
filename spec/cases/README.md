@@ -67,7 +67,7 @@ stamp, not a table (D-255).
 | `session-name/` | the name of a session with an empty name field, and how a name and a folder are kept (`SessionName`) |
 | `terminal-window/` | the rows of the list of sessions, the process to stop before a fifth one starts, where the window opens and what is chosen in it, and when a new window opens on the dashboard (`SessionRows`, `ProcessCap`, `WindowPlace`, `TerminalWindowModel`) |
 | `transcript-path/` | where that file is (`TranscriptPath`) |
-| `file-link/` | which words look like a file with a line, and where a link leads (`FileLink`, `LinkTarget`) |
+| `file-link/` | which words look like a file with a line, which files the system would start, and where a link leads (`FileLink`, `LinkTarget`) |
 | `voice-input/` | what a press, Esc and the mic do to a recording, and what the line under the input and the mic button show (`VoiceInput`) |
 | `dictation/` | which words of a recording are confirmed and which are the grey tail (`DictationText`) |
 | `voice-hint/` | what the recogniser is told before it listens, and in which language (`VoiceHint`) |

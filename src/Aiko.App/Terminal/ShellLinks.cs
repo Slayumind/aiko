@@ -7,7 +7,7 @@ namespace Aiko.App;
 
 /// Opens what Ctrl+click found in the output of a command line (D-358): an address in the browser,
 /// a file in VS Code at its line when VS Code is there, otherwise in the program Windows gives it.
-/// A file that is not on the disk opens nothing.
+/// A file that Windows would start is only shown in its folder. A file that is not on the disk opens nothing.
 static class ShellLinks
 {
     public static string? At(string line, int column) => ShellLink.At(line, column);
@@ -36,9 +36,15 @@ static class ShellLinks
             if (ShellLaunch.FindOnPath("code.cmd") is { } code)
             {
                 var start = new ProcessStartInfo(code) { UseShellExecute = false, CreateNoWindow = true };
-                start.ArgumentList.Add("-g");
-                start.ArgumentList.Add(file.Line is { } at ? $"{path}:{at}" : path);
+                // code.cmd goes through cmd, where "&" in a name would end the command: the quotes are always there.
+                start.Arguments = $"-g \"{(file.Line is { } at ? $"{path}:{at}" : path)}\"";
                 Process.Start(start);
+                return;
+            }
+
+            if (FileLink.Runs(path))
+            {
+                Process.Start("explorer.exe", $"/select,\"{Path.GetFullPath(path)}\"");
                 return;
             }
 

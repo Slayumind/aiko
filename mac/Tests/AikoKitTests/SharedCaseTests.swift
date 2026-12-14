@@ -980,6 +980,11 @@ struct SharedCaseTests {
             #expect(FileLink.parse(row["text"]?.stringValue) == expected, "\(row["text"]?.stringValue ?? "nil")")
         }
 
+        for row in cases["runs"]?.arrayValue ?? [] {
+            let path = row["path"]?.stringValue ?? ""
+            #expect(FileLink.runs(path) == row["runs"]?.boolValue, "\(path)")
+        }
+
         for row in cases["targets"]?.arrayValue ?? [] {
             let expected: LinkTarget
             switch row["kind"]?.stringValue {
