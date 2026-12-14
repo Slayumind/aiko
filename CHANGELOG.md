@@ -10,6 +10,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- **The words of a card lead on.** A card, a decision (`D-12` from the `DECISIONS.md` of the project) or a
+  file named in the description, the checklist or a comment opens with a click, and Esc brings the card
+  back. A card also shows which cards name it.
 - **Shipping a release has a sound.** A note for the divisions of its bar, higher as the bar fills, and
   a reward at the end. The bar is full in three seconds at most, however many cards there are.
 - **The pinned button is alive on Windows.** Aiko's face and the ring of the limit show on the button

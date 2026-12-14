@@ -757,6 +757,7 @@ public static class Strings
             ["KeysDeck"] = ("deck", "колода"),
             ["KeysNotes"] = ("draft notes", "черновик заметок"),
             ["OfficeWindowCard"] = ("card", "карточка"),
+            ["OfficeWindowDecision"] = ("decision {0}", "решение {0}"),
             ["OfficePropDeck"] = ("Deck", "Колода"),
             ["OfficePropRelease"] = ("Release", "Релиз"),
             ["OfficePropWave"] = ("Wave", "Волна"),
@@ -767,6 +768,7 @@ public static class Strings
             ["OfficePropGoal"] = ("Goal", "Цель"),
             ["OfficePropWhen"] = ("When", "Когда"),
             ["OfficePropSession"] = ("Session", "Сессия"),
+            ["OfficePropMentions"] = ("Named in", "Упоминают"),
             ["OfficePropMonth"] = ("Month", "Месяц"),
             ["OfficePropCards"] = ("Cards", "Карточки"),
             ["OfficePropRepeat"] = ("Repeat", "Повтор"),
@@ -3129,6 +3131,9 @@ public static class Strings
     /// card
     public static string OfficeWindowCard => Get("OfficeWindowCard");
 
+    /// decision {0}
+    public static string OfficeWindowDecision => Get("OfficeWindowDecision");
+
     /// Deck
     public static string OfficePropDeck => Get("OfficePropDeck");
 
@@ -3158,6 +3163,9 @@ public static class Strings
 
     /// Session
     public static string OfficePropSession => Get("OfficePropSession");
+
+    /// Named in
+    public static string OfficePropMentions => Get("OfficePropMentions");
 
     /// Month
     public static string OfficePropMonth => Get("OfficePropMonth");

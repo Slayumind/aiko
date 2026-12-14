@@ -43,6 +43,9 @@ class DocumentPage: ObservableObject {
     var onStep: ((Int) -> Void)?
     var onMove: ((Int) -> Void)?
 
+    /// The page was opened from the words of another one (D-644): Esc goes back to it.
+    var followed = false
+
     private var moment: Timer?
 
     init(host: DocumentHost, store: OfficeStore) {
@@ -57,6 +60,12 @@ class DocumentPage: ObservableObject {
 
     /// The pairs of the keys line now, from the core.
     var keys: [DocumentKey] { [] }
+
+    /// The card or the release of the page, for a screen that moves it along its row; nil for a page of
+    /// something else.
+    var work: OfficeWork? { nil }
+
+    private var pairs: [DocumentKey] { followed ? DocumentKeys.followed(keys) : keys }
 
     /// The words of the red strip and the name drawn in ink in them, or nil when nothing can go.
     var deleteWords: (words: String, name: String)? { nil }
@@ -90,7 +99,7 @@ class DocumentPage: ObservableObject {
     var deleting: Bool { strip != nil }
 
     var keyActions: [KeyAction] {
-        keys.map { key in
+        pairs.map { key in
             let release: @MainActor () -> Void = { [weak self] in self?.releaseHolds() }
             return KeyAction(key.pair, { [weak self] in if key.open { self?.start(key.action) } }, release: key.pair.holds ? release : nil)
         }
@@ -115,7 +124,7 @@ class DocumentPage: ObservableObject {
             if !event.isARepeat { start(action) }
             return true
         }
-        guard let action = DocumentKeys.actionOf(keys, name) else { return false }
+        guard let action = DocumentKeys.actionOf(pairs, name) else { return false }
         switch action {
         case .neighbor: onStep?(KeyNames.step(event))
         case .step: onMove?(KeyNames.step(event))
@@ -188,6 +197,20 @@ class DocumentPage: ObservableObject {
 
     // ---- for the pages ----
 
+    /// A name in the words of the page was clicked (D-644): a card or a decision opens in this panel,
+    /// a file in the editor.
+    func openLink(_ deck: OfficeDeck?, _ link: CardLink) {
+        guard let host else { return }
+        switch link.kind {
+        case .card:
+            if let number = Int(link.target) { host.follow(self, CardPage(host: host, store: store, number: number)) }
+        case .decision:
+            host.follow(self, DecisionPage(host: host, store: store, deck: deck, id: link.target))
+        case .file:
+            ShellLinks.open(link.line.map { "\(link.target):\($0)" } ?? link.target, folder: "")
+        }
+    }
+
     /// One change by the person. A refusal is said under the properties until the next change.
     @discardableResult
     func change(goal: Bool = false, _ change: (OfficeData) -> OfficeResult) -> OfficeResult {
@@ -252,6 +275,7 @@ struct DocumentPageView: View {
                 switch page {
                 case let card as CardPage: CardPageView(page: card)
                 case let release as ReleasePage: ReleasePageView(page: release)
+                case let decision as DecisionPage: DecisionPageView(page: decision)
                 default: EmptyView()
                 }
             }

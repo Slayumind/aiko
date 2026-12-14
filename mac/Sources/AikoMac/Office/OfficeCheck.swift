@@ -106,6 +106,7 @@ enum OfficeCheck {
         await planByMouse(host, office, home)
         await deckByKeys(host, office, home)
         await cardByKeys(host, office, home)
+        await linksByMouse(host, office, home)
         await releaseByKeys(host, office, home)
         await searchByKeys(host, office, home)
         await lenses(host, office)
@@ -201,6 +202,40 @@ enum OfficeCheck {
         check("a short press of Space deletes nothing", home.office.findCard(card.number) != nil && page.strip != nil)
         press("Esc", host)
         check("Esc takes the strip away", page.strip == nil)
+        press("Esc", host)
+        await beat()
+        press("Esc", host)
+    }
+
+    /// The names in the words of a card open what they name in the same panel, and Esc brings the card
+    /// back (D-644).
+    private static func linksByMouse(_ host: TerminalHost, _ office: OfficeScene, _ home: OfficeStore) async {
+        let cards = home.office.cards.filter { $0.deck == OfficeCheckData.deck && !$0.done }
+        guard cards.count > 1 else { return check("a deck has two open cards", false) }
+        let (card, other) = (cards[0], cards[1])
+        let line = "Long words that go before the name, so it stands on a line of its own: \(OfficeRefs.of(other)) and more"
+        home.change { OfficeCards.edit($0, card.number, description: "- [ ] " + line) }
+        LinkedText.shownForCheck = [:]
+        defer { LinkedText.shownForCheck = nil }
+        office.openCard(home, card.number)
+        await beat()
+        let pieces = CardLinks.split(line, home.office, card: card.number, .none)
+        guard let frame = LinkedText.shownForCheck?[line], let room = host.window?.contentView else {
+            return check("the words of the checklist stand in the panel", false)
+        }
+        let places = LinkPlaces()
+        guard let name = places.middle(of: 1, pieces, width: frame.width) else { return check("a name has its place", false) }
+        check("the words wrap as they are measured", abs(places.height - frame.height) < 1.5)
+        let point = { (at: CGPoint) in NSPoint(x: frame.minX + at.x, y: room.bounds.height - frame.minY - at.y) }
+        await click(host, at: point(name))
+        check("a click on a name opens its card in the panel", (office.screen.page as? CardPage)?.number == other.number)
+        check("and ticks nothing", home.office.findCard(card.number).map { Checklist.open($0.description) } == 1)
+        check("the card says who names it", CardLinks.mentions(home.office, other.number).contains { $0.number == card.number })
+        press("Esc", host)
+        await beat()
+        check("Esc brings the first card back", (office.screen.page as? CardPage)?.number == card.number)
+        await click(host, at: point(CGPoint(x: 8, y: 8)))
+        check("a click beside the name ticks the line", home.office.findCard(card.number).map { Checklist.open($0.description) } == 0)
         press("Esc", host)
         await beat()
         press("Esc", host)

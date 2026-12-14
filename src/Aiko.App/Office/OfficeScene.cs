@@ -158,10 +158,13 @@ abstract class OfficeView
         return true;
     }
 
-    /// One step of the selected along its row, from the screen or from the page in the panel.
-    private void Move(int direction)
+    /// One step along its row: of the selected from the screen, of its own card or release from the
+    /// page in the panel.
+    private void Move(int direction) => Move(direction, Selected);
+
+    private void Move(int direction, OfficeWork? moved)
     {
-        if (Selected is not { } work)
+        if (moved is not { } work)
         {
             return;
         }
@@ -178,6 +181,14 @@ abstract class OfficeView
     /// The page for the panel now, drawn again from the store when it is kept.
     protected OfficeDocumentPage? PanelPage()
     {
+        if (_followed.Count > 0 && Selected == _followedFrom)
+        {
+            var top = _followed.Peek();
+            top.Refresh();
+            return top;
+        }
+
+        _followed.Clear();
         if (Selected is { } work)
         {
             _draft = null;
@@ -194,6 +205,38 @@ abstract class OfficeView
         }
 
         return _page = _draft;
+    }
+
+    /// The pages opened one from another by the names in their words (D-644), the last on top. They
+    /// stand over the page of the selected, and go when something else is selected.
+    private readonly Stack<OfficeDocumentPage> _followed = new();
+    private OfficeWork? _followedFrom;
+
+    /// A page opened from the words of the one in the panel; closed, it gives the place back, at the
+    /// line where the person left it.
+    public void Follow(Func<Action, OfficeDocumentPage> open)
+    {
+        var left = Split.PanelScroll.VerticalOffset;
+        OfficeDocumentPage? page = null;
+        page = Wired(open(Later(() =>
+        {
+            if (_followed.TryPeek(out var top) && top == page)
+            {
+                _followed.Pop();
+                ShowFollowed();
+                Split.PanelScroll.ScrollToVerticalOffset(left);
+            }
+        })));
+        page.Followed = true;
+        _followedFrom = Selected;
+        _followed.Push(page);
+        ShowFollowed();
+    }
+
+    private void ShowFollowed()
+    {
+        Split.FadeNext();
+        Refresh();
     }
 
     /// R: a new release of a deck in the panel, where a release opens (D-579).
@@ -261,7 +304,7 @@ abstract class OfficeView
     {
         page.KeysChanged += DrawKeys;
         page.Stepped += Step;
-        page.Moved += Move;
+        page.Moved += direction => Move(direction, page.Work ?? Selected);
         return page;
     }
 
@@ -533,6 +576,8 @@ sealed class OfficeScene : Border, IDocumentHost
             Go(PlaceOf(store.Office, store.Environment.Name, WorkKind.Release, number));
         }
     }
+
+    public void Follow(OfficeDocumentPage from, Func<Action, OfficeDocumentPage> open) => _view?.Follow(open);
 
     /// The scale the Plan was left in: it opens there again while the window lives (D-586).
     public PlanScale PlanScale { get; set; } = OfficePlanView.TryScale;

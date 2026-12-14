@@ -768,6 +768,7 @@ public enum Strings {
         "KeysDeck": ("deck", "колода"),
         "KeysNotes": ("draft notes", "черновик заметок"),
         "OfficeWindowCard": ("card", "карточка"),
+        "OfficeWindowDecision": ("decision {0}", "решение {0}"),
         "OfficePropDeck": ("Deck", "Колода"),
         "OfficePropRelease": ("Release", "Релиз"),
         "OfficePropWave": ("Wave", "Волна"),
@@ -778,6 +779,7 @@ public enum Strings {
         "OfficePropGoal": ("Goal", "Цель"),
         "OfficePropWhen": ("When", "Когда"),
         "OfficePropSession": ("Session", "Сессия"),
+        "OfficePropMentions": ("Named in", "Упоминают"),
         "OfficePropMonth": ("Month", "Месяц"),
         "OfficePropCards": ("Cards", "Карточки"),
         "OfficePropRepeat": ("Repeat", "Повтор"),
@@ -3137,6 +3139,9 @@ public enum Strings {
     /// card
     public static var officeWindowCard: String { Strings.get("OfficeWindowCard") }
 
+    /// decision {0}
+    public static var officeWindowDecision: String { Strings.get("OfficeWindowDecision") }
+
     /// Deck
     public static var officePropDeck: String { Strings.get("OfficePropDeck") }
 
@@ -3166,6 +3171,9 @@ public enum Strings {
 
     /// Session
     public static var officePropSession: String { Strings.get("OfficePropSession") }
+
+    /// Named in
+    public static var officePropMentions: String { Strings.get("OfficePropMentions") }
 
     /// Month
     public static var officePropMonth: String { Strings.get("OfficePropMonth") }

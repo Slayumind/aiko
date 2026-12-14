@@ -46,6 +46,14 @@ public class DocumentKeysTests
     }
 
     [Fact]
+    public void A_page_opened_from_another_says_that_Esc_goes_back()
+    {
+        var keys = DocumentKeys.Followed(DocumentKeys.Decision);
+
+        Assert.Equal(new DocumentKey(new KeyPair("Esc", Strings.SearchKeyBack), DocumentAction.Close), Assert.Single(keys));
+    }
+
+    [Fact]
     public void A_key_does_what_its_open_pair_does()
     {
         foreach (var row in Cases.GetProperty("press").EnumerateArray())

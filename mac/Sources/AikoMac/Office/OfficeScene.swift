@@ -170,6 +170,8 @@ final class OfficeScene: ObservableObject, DocumentHost {
         }
     }
 
+    func follow(_ from: DocumentPage, _ page: DocumentPage) { screen.follow(page) }
+
     /// Enter on a selected release (D-595): the release whole in the main zone, Esc back.
     func openWhole(_ store: OfficeStore, _ release: Int) {
         go(OfficePlace(.release, release: release, environment: store.environment))

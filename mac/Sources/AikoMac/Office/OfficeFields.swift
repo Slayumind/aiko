@@ -16,6 +16,8 @@ struct BareField: View {
     var emptyAllowed = false
     /// A change of this number gives the field the keys: E of the page.
     var asked = 0
+    /// The field took the keys, or gave them back.
+    var typing: (Bool) -> Void = { _ in }
     let save: (String) -> Void
 
     @State private var text = ""
@@ -38,7 +40,10 @@ struct BareField: View {
                 text = saved
                 focused = false
             }
-            .onChange(of: focused) { _, now in if !now { finish() } }
+            .onChange(of: focused) { _, now in
+                if !now { finish() }
+                typing(now)
+            }
     }
 
     private func finish() {

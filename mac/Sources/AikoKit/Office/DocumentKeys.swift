@@ -151,6 +151,18 @@ public enum DocumentKeys {
         keys.first { $0.open && ($0.pair.key == key || ($0.pair.holds && $0.pair.key.hasPrefix(key + " "))) }?.action
     }
 
+    /// A decision is read only: Esc is its one pair (D-644).
+    public static var decision: [DocumentKey] { [closeKey] }
+
+    /// The pairs of a page opened from the words of another one: Esc says it goes back (D-644).
+    public static func followed(_ keys: [DocumentKey]) -> [DocumentKey] {
+        keys.map { key in
+            key.action == .close
+                ? DocumentKey(KeyPair(key.pair.key, Strings.searchKeyBack, tone: key.pair.tone, holds: key.pair.holds), .close)
+                : key
+        }
+    }
+
     /// The words of the red strip before a card goes: {0} stays for the name, drawn in ink.
     public static var cardDeleteWords: String { Strings.officeCardDeleteStrip }
 

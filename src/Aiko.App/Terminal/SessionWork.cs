@@ -39,6 +39,17 @@ sealed class SessionWork(
 
     public void OpenRelease(OfficeStore from, int number) => show(Page(WorkKind.Release, number, Closed));
 
+    public void Follow(OfficeDocumentPage from, Func<Action, OfficeDocumentPage> open)
+    {
+        var page = open(() =>
+        {
+            from.Refresh();
+            show(from);
+        });
+        page.Followed = true;
+        show(page);
+    }
+
     public void EnterSession(OfficeStore from, WorkKind kind, int number)
     {
         if (SessionOf(from, kind, number) is { } link)
