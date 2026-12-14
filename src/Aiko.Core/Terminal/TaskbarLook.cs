@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace Aiko.Core.Terminal;
 
 /// The pin of Aiko on the taskbar, and whether the picture of Aiko reaches it (D-418, D-632).
@@ -109,6 +111,25 @@ public static class TaskbarIdentity
     /// names it by the own id, in UTF-16, and drops it when it is unpinned (2026-11-13).
     public static bool ListsOwnPin(ReadOnlySpan<byte> favorites) =>
         favorites.IndexOf(System.Text.Encoding.Unicode.GetBytes(Own)) >= 0;
+
+    /// The temporary names under which the taskbar lost a shortcut. A save that swaps the file through
+    /// one, as Windows and Velopack do, can take the pin along: the list of pins then names a file that
+    /// is gone, and the button never changes again (2026-12-14). The text in the list stands at even and
+    /// at odd bytes.
+    public static IReadOnlyList<string> LostNames(ReadOnlySpan<byte> favorites, string shortcut)
+    {
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        for (var start = 0; start < Math.Min(2, favorites.Length); start++)
+        {
+            var text = System.Text.Encoding.Unicode.GetString(favorites[start..]);
+            foreach (Match name in Regex.Matches(text, Regex.Escape(shortcut) + @"~RF[0-9a-f]+\.TMP", RegexOptions.IgnoreCase))
+            {
+                names.Add(name.Value);
+            }
+        }
+
+        return [.. names];
+    }
 
     private static bool Same(string? one, string other) =>
         one is not null && string.Equals(one, other, StringComparison.OrdinalIgnoreCase);

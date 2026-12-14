@@ -30,6 +30,31 @@ public class PinAfterUpdateTests
         Assert.Equal(TaskbarIdentity.Own, TaskbarPins.ReadPin(file)?.AppId);
     });
 
+    /// Explorer follows a file that is renamed. A save that swaps the file through a temporary name once
+    /// left the button looking at a name that was gone, and no picture came to it (2026-12-14).
+    [Fact]
+    public void The_shortcut_is_written_in_its_place_and_never_swapped() => Window.Run(() =>
+    {
+        using var home = new TestHome();
+        var file = Pin(TaskbarIdentity.Shortcut);
+        var moved = new System.Collections.Concurrent.ConcurrentQueue<string>();
+        using var watch = new FileSystemWatcher(Path.GetDirectoryName(file)!) { NotifyFilter = NotifyFilters.FileName };
+        watch.Renamed += (_, e) => moved.Enqueue($"{e.OldName} -> {e.Name}");
+        watch.Created += (_, e) => moved.Enqueue($"new {e.Name}");
+        watch.Deleted += (_, e) => moved.Enqueue($"gone {e.Name}");
+        watch.EnableRaisingEvents = true;
+
+        using (var painter = new PinPainter())
+        {
+            Assert.True(painter.Take(TaskbarIdentity.Own, Program));
+            painter.Show([1, 2, 3]);
+            Assert.True(SpinWait.SpinUntil(() => Icon(file)?.EndsWith(".ico", StringComparison.Ordinal) == true, TimeSpan.FromSeconds(5)));
+        }
+
+        Thread.Sleep(300);
+        Assert.Empty(moved);
+    });
+
     [Fact]
     public void The_shortcut_of_another_app_stays_as_it_is() => Window.Run(() =>
     {

@@ -107,7 +107,7 @@ static class TaskbarPins
 
     /// The list of pins Windows keeps in the registry. A pin made from the button of a window lives
     /// only there, with no shortcut in the folder.
-    private static byte[] Favorites()
+    public static byte[] Favorites()
     {
         try
         {
@@ -120,20 +120,15 @@ static class TaskbarPins
         }
     }
 
-    /// Gives the shortcut of a pin its app id: an update by Velopack took it. False when the file
-    /// cannot be written.
-    public static bool GiveId(string file, string appId)
+    /// Gives a shortcut the app id. The save swaps the file, so a pin goes through PinShortcut.GiveId.
+    internal static void GiveId(string file, string appId)
     {
         var iid = PropertyStoreId;
-        if (SHGetPropertyStoreFromParsingName(file, IntPtr.Zero, ReadWrite, ref iid, out var store) != 0)
-        {
-            return false;
-        }
-
+        Marshal.ThrowExceptionForHR(SHGetPropertyStoreFromParsingName(file, IntPtr.Zero, ReadWrite, ref iid, out var store));
         try
         {
             Put(store, Id, appId);
-            return store.Commit() == 0;
+            Marshal.ThrowExceptionForHR(store.Commit());
         }
         finally
         {

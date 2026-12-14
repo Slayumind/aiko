@@ -90,6 +90,18 @@ public class TaskbarLookTests
         Assert.False(TaskbarIdentity.ListsOwnPin([]));
     }
 
+    [Fact]
+    public void A_shortcut_the_taskbar_follows_under_a_temporary_name_is_found()
+    {
+        static byte[] Utf16(string text) => System.Text.Encoding.Unicode.GetBytes(text);
+        byte[] odd = [0x01, .. Utf16("\0Aiko.lnk~RF935057.TMP\0"), .. Utf16("Fork.lnk~RF11.TMP\0"), 0x02];
+
+        Assert.Equal(["Aiko.lnk~RF935057.TMP"], TaskbarIdentity.LostNames(odd, "Aiko.lnk"));
+        Assert.Equal(["Aiko.lnk~RF935057.TMP"], TaskbarIdentity.LostNames(odd.AsSpan(1), "Aiko.lnk"));
+        Assert.Empty(TaskbarIdentity.LostNames(Utf16("\0Aiko.lnk\0"), "Aiko.lnk"));
+        Assert.Empty(TaskbarIdentity.LostNames([], "Aiko.lnk"));
+    }
+
     private static string? Text(JsonElement value) =>
         value.ValueKind == JsonValueKind.Null ? null : value.GetString();
 }
