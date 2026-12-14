@@ -185,6 +185,14 @@ public enum OfficeSessions {
         return SessionLine(link.deck, nil, card, found.title, 0, 0)
     }
 
+    /// Whether the panel at the terminal keeps the page it opened for a session. The page belongs to the
+    /// link: the name on the frame opens and closes the panel, and it goes with the link, whoever
+    /// took the link away (D-590).
+    public static func panelStays(_ office: OfficeData, worked: String?, open: String?) -> Bool {
+        guard let worked, worked == open else { return false }
+        return line(office, worked) != nil
+    }
+
     private static func put(_ office: OfficeData, _ link: SessionLink) -> OfficeResult {
         OfficeResult(
             office.with { $0.sessions = office.sessions.filter { $0.session != link.session } + [link] },

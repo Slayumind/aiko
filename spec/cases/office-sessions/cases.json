@@ -1,5 +1,5 @@
 {
-  "comment": "Sessions of the terminal that work on a release or a card (D-497, D-509, D-548): a link through a card, another card of the same release, the next card for the agent (in the order of the row, nearest first, each horizon in its order, never a card another session holds; skip leaves out one card), the link that follows the work (follow: a change in the checklist of an open card of the release makes it the card of now, unless another session holds it), and the links of closed sessions. sessions lists every link after the change, each with the keys given; next is the number of the next card or null. Each case is an Office as office.json writes it (a card without created or title gets a fixed one), one change (do), and what must follow: the refusal or null, and for each card named in cards the keys it has after the change, as office.json writes them (null: the key is not there). now is 2026-11-24T10:00:00+01:00 unless do gives it. holder: the open session that works on a card or a release (one place for Ctrl+Enter and the sign of a row); open lists the sessions still open, holder is the session or null. A card has the open session that holds it; a release the first of its open sessions by since.",
+  "comment": "Sessions of the terminal that work on a release or a card (D-497, D-509, D-548): a link through a card, another card of the same release, the next card for the agent (in the order of the row, nearest first, each horizon in its order, never a card another session holds; skip leaves out one card), the link that follows the work (follow: a change in the checklist of an open card of the release makes it the card of now, unless another session holds it), and the links of closed sessions. sessions lists every link after the change, each with the keys given; next is the number of the next card or null. Each case is an Office as office.json writes it (a card without created or title gets a fixed one), one change (do), and what must follow: the refusal or null, and for each card named in cards the keys it has after the change, as office.json writes them (null: the key is not there). now is 2026-11-24T10:00:00+01:00 unless do gives it. holder: the open session that works on a card or a release (one place for Ctrl+Enter and the sign of a row); open lists the sessions still open, holder is the session or null. A card has the open session that holds it; a release the first of its open sessions by since. panelStays: whether the panel at the terminal keeps the page it opened for the session worked while the session open is chosen: only for the same session, and only while its link stands, for the name on the frame that opens and closes the panel goes with the link.",
   "cases": [
     {
       "name": "a card links the session to its release, becomes the card of now and comes into Today (D-588)",
@@ -1840,6 +1840,170 @@
         ]
       },
       "holder": null
+    },
+    {
+      "name": "panel: stays for the linked session, also when its card is done",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "when": "Done",
+            "order": 0
+          }
+        ],
+        "sessions": [
+          {
+            "session": "s-1",
+            "deck": "AIKO",
+            "card": 1,
+            "since": "2026-11-24T09:00:00+01:00"
+          }
+        ]
+      },
+      "do": {
+        "op": "panelStays",
+        "worked": "s-1",
+        "open": "s-1"
+      },
+      "stays": true
+    },
+    {
+      "name": "panel: goes when the session is unlinked",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "when": "Done",
+            "order": 0
+          }
+        ],
+        "sessions": []
+      },
+      "do": {
+        "op": "panelStays",
+        "worked": "s-1",
+        "open": "s-1"
+      },
+      "stays": false
+    },
+    {
+      "name": "panel: goes when another session is chosen",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "when": "Done",
+            "order": 0
+          }
+        ],
+        "sessions": [
+          {
+            "session": "s-1",
+            "deck": "AIKO",
+            "card": 1,
+            "since": "2026-11-24T09:00:00+01:00"
+          },
+          {
+            "session": "s-2",
+            "deck": "AIKO",
+            "card": 1,
+            "since": "2026-11-24T09:00:00+01:00"
+          }
+        ]
+      },
+      "do": {
+        "op": "panelStays",
+        "worked": "s-1",
+        "open": "s-2"
+      },
+      "stays": false
+    },
+    {
+      "name": "panel: goes when no session is chosen",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "when": "Done",
+            "order": 0
+          }
+        ],
+        "sessions": [
+          {
+            "session": "s-1",
+            "deck": "AIKO",
+            "card": 1,
+            "since": "2026-11-24T09:00:00+01:00"
+          }
+        ]
+      },
+      "do": {
+        "op": "panelStays",
+        "worked": "s-1",
+        "open": null
+      },
+      "stays": false
+    },
+    {
+      "name": "panel: goes when the card of the link is gone",
+      "office": {
+        "decks": [
+          {
+            "code": "AIKO",
+            "name": "Aiko"
+          }
+        ],
+        "cards": [
+          {
+            "number": 1,
+            "deck": "AIKO",
+            "when": "Done",
+            "order": 0
+          }
+        ],
+        "sessions": [
+          {
+            "session": "s-1",
+            "deck": "AIKO",
+            "card": 9,
+            "since": "2026-11-24T09:00:00+01:00"
+          }
+        ]
+      },
+      "do": {
+        "op": "panelStays",
+        "worked": "s-1",
+        "open": "s-1"
+      },
+      "stays": false
     }
   ]
 }
