@@ -66,19 +66,9 @@ see go to the team's wiki.
 
 ## The work cycle
 
-A release or a big feature goes through eight stages. The work-cycle skill has the details; reports
-name the current stage.
-
-| # | Stage | Done when |
-|---|---|---|
-| 1 | Goal: a release in the Office with a goal and acceptance criteria | the user agrees |
-| 2 | Questions on the user journey and UX, in rounds, each with a recommended answer | no questions left |
-| 3 | Mockups: three directions, polish, approval | the user approved |
-| 4 | Development on `feature/*`, tests, the project's gate | the gate is green |
-| 5 | Testing: automated tests plus what the user clicks (address, role, steps, expected result) | the user checked |
-| 6 | Polish by the user's feedback | the user is happy |
-| 7 | Release check: aiko:release-gate gives GO or NO-GO | GO and the user's yes |
-| 8 | Release: the project's steps, then the user ships the release in the Office | — |
+A release or a big feature goes through eight stages: goal, questions, mockups, development,
+testing, polish, release check, release. Load the work-cycle skill before you plan or start one:
+it says when each stage is done and what needs the user's yes. Reports name the current stage.
 
 Product code waits until the look is approved. A smaller task: questions, scope, plan, the user's
 "ok", then code.

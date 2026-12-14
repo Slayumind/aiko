@@ -46,6 +46,10 @@ public class MemoryPromptTests
     [InlineData("When \"How to work with me\" is full")]
     [InlineData("Do not skip the save")]
     [InlineData("Save silently")]
+    [InlineData("Follow a fact that fits the request without announcing it")]
+    [InlineData("Mention a fact only when the user needs it to understand the answer")]
+    [InlineData("If the answer loses nothing, leave it out")]
+    [InlineData("In casual talk you may bring up a fact that fits")]
     public void The_rules_carry_what_the_product_added_to_the_spike(string phrase)
     {
         Assert.Contains(phrase, string.Join(' ', MemoryPrompt.Rules(Today).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)));

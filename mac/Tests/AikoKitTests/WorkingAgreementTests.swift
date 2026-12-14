@@ -53,6 +53,17 @@ struct WorkingAgreementTests {
         #expect(WorkingAgreement.text.utf16.count < MemoryBridge.hookLimit)
     }
 
+    /// The work-cycle skill holds when each stage is done. The agreement only names the stages, so
+    /// that a session without the skill still knows their order.
+    @Test
+    func theTextNamesTheStagesAndLeavesTheirConditionsToTheSkill() {
+        let line = MemoryText.oneLine(WorkingAgreement.text)
+
+        #expect(line.contains("goal, questions, mockups, development, testing, polish, release check, release."))
+        #expect(line.contains("Load the work-cycle skill before you plan or start one"))
+        #expect(!line.contains("| # | Stage |"))
+    }
+
     @Test
     func theTextIsTheFileInTheRepository() throws {
         let url = SpecCases.repository()
