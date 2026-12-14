@@ -85,15 +85,15 @@ public sealed class WorkPanelTests : IDisposable
             RootVisual = new StackPanel { Children = { elsewhere, panel } },
         };
         LockSetForegroundWindow(Lock);
-        var work = new SessionWork(store, panel.WorkHolder, _ => null, panel.ShowWork, _ => { }, _ => { }, (_, _, _) => { });
-        panel.ShowWork(work.Page(WorkKind.Card, 1, () => { }));
-        Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
-        Keyboard.Focus(elsewhere);
-        var holder = Assert.IsType<Border>(panel.WorkHolder);
-        Assert.Same(elsewhere, Keyboard.FocusedElement);
-
         try
         {
+            var work = new SessionWork(store, panel.WorkHolder, _ => null, panel.ShowWork, _ => { }, _ => { }, (_, _, _) => { });
+            panel.ShowWork(work.Page(WorkKind.Card, 1, () => { }));
+            Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
+            Keyboard.Focus(elsewhere);
+            var holder = Assert.IsType<Border>(panel.WorkHolder);
+            Assert.Same(elsewhere, Keyboard.FocusedElement);
+
             test(panel, holder, panel.Work!);
         }
         finally
