@@ -124,7 +124,8 @@ sealed partial class OfficeDeckView : OfficeView
         }
 
         _adding = TryAdding;
-        _scale = release is not null && card is null ? Scene.DeckScale : TryScale ?? Scene.DeckScale;
+        // A card stands only in the days; the scale the decks were left in stays for the next one.
+        _scale = card is not null ? DeckScale.Day : release is not null ? Scene.DeckScale : TryScale ?? Scene.DeckScale;
     }
 
     /// For a picture of the checks: the scale the deck opens in.
@@ -146,7 +147,7 @@ sealed partial class OfficeDeckView : OfficeView
 
     public override OfficeLens? Lens => OfficeLens.Deck;
 
-    protected override OfficeWork? Selected => _pick is { } pick
+    protected internal override OfficeWork? Selected => _pick is { } pick
         ? new OfficeWork(Store, pick.Kind == DeckPickKind.Card ? WorkKind.Card : WorkKind.Release, pick.Number)
         : null;
 

@@ -36,6 +36,13 @@ final class CardPage: DocumentPage {
 
     override var place: String { store.environment + " · " + Strings.officeWindowCard }
 
+    override var work: OfficeWork? { OfficeWork(store: store, kind: .card, number: number) }
+
+    /// The decisions and the files of the deck, none until they are read (D-644).
+    var sources: DeckSources { DeckProjects.get(deck) { [weak self] in self?.changed() } }
+
+    func open(_ link: CardLink) { openLink(deck, link) }
+
     override func shows(_ store: OfficeStore, _ number: Int?) -> Bool { store === self.store && number == self.number }
 
     override func refresh() {
@@ -126,25 +133,36 @@ final class CardPage: DocumentPage {
 struct CardPageView: View {
     @ObservedObject var page: CardPage
 
+    /// «ещё 9» was pressed: every card that names this one stands in the properties.
+    @State private var allMentions = false
+    private static let mentionsShown = 3
+
     var body: some View {
         if let card = page.card {
             let items = Checklist.items(card.description)
+            let sources = page.sources
             VStack(alignment: .leading, spacing: 0) {
                 title(card)
                 if card.done, let at = card.doneAt { doneLine(at, card.changed).padding(.top, 10).padding(.bottom, 8) }
                 properties(card).padding(.top, card.done && card.doneAt != nil ? 0 : 14)
                 if let said = page.said { SmallText(said, Theme.caution).padding(.top, 8) }
-                BareField(
-                    saved: Checklist.prose(card.description), tone: Theme.muted, placeholder: Strings.officeCardDescription, emptyAllowed: true
+                LinkedField(
+                    saved: Checklist.prose(card.description), placeholder: Strings.officeCardDescription,
+                    pieces: pieces(Checklist.prose(card.description), sources), open: page.open
                 ) { words in
                     page.change { OfficeCards.edit($0, page.number, description: Checklist.withProse(card.description, words)) }
                 }
                 .padding(.top, 16)
                 .padding(.bottom, 6)
-                checklist(card, items)
-                comments(card)
+                checklist(card, items, sources)
+                comments(card, sources)
             }
         }
+    }
+
+    /// The words of the card with the names in them that lead somewhere.
+    private func pieces(_ words: String, _ sources: DeckSources) -> [TextPiece] {
+        CardLinks.split(words, page.store.office, card: page.number, sources)
     }
 
     private func title(_ card: OfficeCard) -> some View {
@@ -183,6 +201,8 @@ struct CardPageView: View {
                 }
             }
             Property(Strings.officePropWhen) { when(card) }
+            let mentions = CardLinks.mentions(page.store.office, page.number)
+            if !mentions.isEmpty { Property(Strings.officePropMentions) { self.mentions(mentions) } }
             Property(Strings.officePropSession) {
                 let session = page.sessionWords(page.session)
                 SmallText(session.text, session.runs ? Theme.ink : Theme.muted)
@@ -237,6 +257,19 @@ struct CardPageView: View {
 
     private func put(_ wave: Int?) { page.change { OfficeWaves.put($0, page.number, wave) } }
 
+    /// The cards whose words name this one, the first three and «ещё 9» that shows the rest (D-644).
+    private func mentions(_ cards: [OfficeCard]) -> some View {
+        let shown = allMentions || cards.count <= Self.mentionsShown + 1 ? cards.count : Self.mentionsShown
+        return VStack(alignment: .leading, spacing: 2) {
+            ForEach(cards.prefix(shown), id: \.number) { card in
+                WordLink(card.title, Theme.muted) { page.open(CardLink(.card, String(card.number), title: card.title)) }
+            }
+            if shown < cards.count {
+                WordLink(Strings.format(Strings.officeSettingsMore, cards.count - shown), Theme.quietText) { allMentions = true }
+            }
+        }
+    }
+
     /// «[сегодня] завтра на неделе позже»: the row of the card (D-588); a click on a word moves it
     /// there. A done card shows «готово» chosen, «готово сегодня» on the day it was done; a click on
     /// another word opens it again. Done itself is D, after the checklist.
@@ -280,7 +313,7 @@ struct CardPageView: View {
     // ---- the checklist and the comments ----
 
     /// «Чек-лист 0 из 4», the bar, and the items; a click ticks one, the cross takes it out.
-    @ViewBuilder private func checklist(_ card: OfficeCard, _ items: [Checklist.Item]) -> some View {
+    @ViewBuilder private func checklist(_ card: OfficeCard, _ items: [Checklist.Item], _ sources: DeckSources) -> some View {
         if !items.isEmpty {
             SectionHead(name: Strings.officeChecklistHead, count: ProgressWords.of(items, \.done)).padding(.top, 16)
             TickBar(ticks: items.map(\.done), deck: page.deck, lit: page.lit).padding(.vertical, 8)
@@ -290,7 +323,8 @@ struct CardPageView: View {
                 TickedLine(
                     done: item.done, text: item.text, removeTip: Strings.officeChecklistDelete,
                     remove: card.done ? nil : { page.change { OfficeCards.removeChecklistItem($0, page.number, item.index) } },
-                    click: { page.tick(item) })
+                    click: { page.tick(item) },
+                    linked: LinkedText(pieces: pieces(item.text, sources), otherwise: { page.tick(item) }, open: page.open))
             }
         }
         .padding(.top, 4)
@@ -302,7 +336,7 @@ struct CardPageView: View {
     }
 
     /// «Комментарии 2» and the comments, or the line that says C writes the first one.
-    @ViewBuilder private func comments(_ card: OfficeCard) -> some View {
+    @ViewBuilder private func comments(_ card: OfficeCard, _ sources: DeckSources) -> some View {
         SectionHead(name: Strings.officeCommentsHead, count: "\(card.comments.count)").padding(.top, 16)
         VStack(alignment: .leading, spacing: 8) {
             if card.comments.isEmpty {
@@ -311,7 +345,7 @@ struct CardPageView: View {
             ForEach(Array(card.comments.enumerated()), id: \.offset) { _, comment in
                 VStack(alignment: .leading, spacing: 0) {
                     SmallText(OfficeLook.author(comment.author) + " · " + OfficeLook.when(comment.at, OfficeStore.now), Theme.quietText)
-                    SmallText(comment.body, Theme.muted)
+                    LinkedText(pieces: pieces(comment.body, sources), open: page.open)
                 }
             }
         }

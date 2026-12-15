@@ -24,8 +24,24 @@ public sealed record MemoryFact(string Id, MemoryCategory Category, string Text)
     /// What the fact changes in Aiko's answers. Empty when the text says it all.
     public string Meaning { get; init; } = "";
 
-    /// A pinned fact is never forgotten to make room.
+    /// A pinned fact is never forgotten to make room, and every session has it whole.
     public bool Pinned { get; init; }
+
+    private readonly bool _longTerm;
+
+    /// On the long-term shelf: said as a rule, saved by the person, or useful on three different
+    /// days (D-629). A pinned fact is always there.
+    public bool LongTerm
+    {
+        get => _longTerm || Pinned;
+        init => _longTerm = value;
+    }
+
+    /// The days a recent fact changed an answer, the oldest first. Empty once it is long-term.
+    public IReadOnlyList<DateOnly> UsefulDays { get; init; } = [];
+
+    /// A conclusion of the agent, not the words of the person. The window marks it.
+    public bool Inferred { get; init; }
 
     public IReadOnlyList<string> Keys { get; init; } = [];
 

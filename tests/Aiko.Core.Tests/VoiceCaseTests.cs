@@ -159,6 +159,13 @@ public class VoiceCaseTests
             Assert.True(row.GetProperty("hint").GetString() == hint, $"{row.GetProperty("name").GetString()}: {hint}");
         }
 
+        foreach (var row in cases.GetProperty("keywords").EnumerateArray())
+        {
+            Assert.Equal(
+                row.GetProperty("keywords").EnumerateArray().Select(word => word.GetString()),
+                VoiceHint.Keywords(row.GetProperty("hint").GetString()!));
+        }
+
         foreach (var row in cases.GetProperty("echoes").EnumerateArray())
         {
             Assert.True(
@@ -207,6 +214,7 @@ public class VoiceCaseTests
         Assert.Equal(VoiceModel.Bytes, cases.GetProperty("bytes").GetInt64());
         Assert.Equal(VoiceModel.Sha256, cases.GetProperty("sha256").GetString());
         Assert.Equal(VoiceModel.CloudModel, cases.GetProperty("cloudModel").GetString());
+        Assert.Equal(VoiceModel.CloudLanguages, cases.GetProperty("cloudLanguages").EnumerateArray().Select(language => language.GetString()));
 
         foreach (var row in cases.GetProperty("megabytes").EnumerateArray())
         {

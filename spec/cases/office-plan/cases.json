@@ -1,5 +1,5 @@
 {
-  "comment": "The Plan (D-549, D-551): the boards of the day and the month scale of two Offices (the day scale shows the near part of the row, D-588; a card done today stands in Today with its tick), the selection and the moves. offices are as office.json writes them (a card without created or title gets a fixed one). A board names its deck order (the biggest deck first, a tie in the order the decks first come, the cards without a deck, \"\", last) and per column its rows as environment:number grouped by deck, its count, done, norm (null without one), over, and its bar as [group or null for a free place, width, step]. A release from a month that is over stands in this month, a shipped one is not there. lit: which rows stay bright for a selection (pick: card:env:n, release:env:n, deck:CODE, column:i, or null). newIn: the deck a new release from the month scale goes to for a selection (null: chosen in its window). rescale: the selection after the day scale turns to the month. before: where a row of an environment lands when let go above a row of a column of the day board. moves: a drag into a column, and what the card or release has then.",
+  "comment": "The Plan (D-549, D-551): the boards of the day and the month scale of two Offices (the day scale shows the near part of the row, D-588; a card done today stands in Today with its tick), the selection and the moves. offices are as office.json writes them (a card without created or title gets a fixed one). A board names its deck order (the biggest deck first, a tie in the order the decks first come, the cards without a deck, \"\", last) and per column its rows as environment:number grouped by deck, its count, done, norm (null without one), over, and its bar as [group or null for a free place, width, step]. A release from a month that is over stands in this month, a shipped one is not there. lit: which rows stay bright for a selection (pick: card:env:n, release:env:n, deck:CODE, column:i, or null), and which names of decks over them do (heads, as column:deck): a name is as quiet as all its rows. newIn: the deck a new release from the month scale goes to for a selection (null: chosen in its window). rescale: the selection after the day scale turns to the month. before: where a row of an environment lands when let go above a row of a column of the day board. moves: a drag into a column, and what the card or release has then.",
   "today": "2026-12-07",
   "offices": [
     {
@@ -61,14 +61,14 @@
     ]
   },
   "lit": [
-    { "scale": "Day", "pick": null, "rows": ["Aiko:2", "Aiko:1", "Work:1", "Aiko:3", "Work:2", "Aiko:4"] },
-    { "scale": "Day", "pick": "card:Aiko:1", "rows": ["Aiko:1"] },
-    { "scale": "Day", "pick": "release:Aiko:10", "rows": ["Aiko:2", "Aiko:1"] },
-    { "scale": "Day", "pick": "deck:SL", "rows": ["Aiko:2", "Aiko:1"] },
-    { "scale": "Day", "pick": "column:1", "rows": ["Work:2"] },
-    { "scale": "Month", "pick": "release:Work:1", "rows": ["Work:1"] },
-    { "scale": "Month", "pick": "deck:ADMIN", "rows": ["Aiko:11"] },
-    { "scale": "Month", "pick": "card:Aiko:1", "rows": [] }
+    { "scale": "Day", "pick": null, "rows": ["Aiko:2", "Aiko:1", "Work:1", "Aiko:3", "Work:2", "Aiko:4"], "heads": ["0:SL", "0:GPA", "0:", "1:GPA", "2:ADMIN"] },
+    { "scale": "Day", "pick": "card:Aiko:1", "rows": ["Aiko:1"], "heads": ["0:SL"] },
+    { "scale": "Day", "pick": "release:Aiko:10", "rows": ["Aiko:2", "Aiko:1"], "heads": ["0:SL"] },
+    { "scale": "Day", "pick": "deck:SL", "rows": ["Aiko:2", "Aiko:1"], "heads": ["0:SL"] },
+    { "scale": "Day", "pick": "column:1", "rows": ["Work:2"], "heads": ["1:GPA"] },
+    { "scale": "Month", "pick": "release:Work:1", "rows": ["Work:1"], "heads": ["0:GPA"] },
+    { "scale": "Month", "pick": "deck:ADMIN", "rows": ["Aiko:11"], "heads": ["1:ADMIN"] },
+    { "scale": "Month", "pick": "card:Aiko:1", "rows": [], "heads": [] }
   ],
   "newIn": [
     ["release:Aiko:10", "SL"],

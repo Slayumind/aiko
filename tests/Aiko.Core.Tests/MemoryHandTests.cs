@@ -78,7 +78,8 @@ public class MemoryHandTests
     [InlineData(MemoryCategory.Interests)]
     public void A_full_category_refuses_and_drops_nothing(MemoryCategory category)
     {
-        var memory = Full(category);
+        var facts = Enumerable.Range(1, MemoryRules.LongQuota(category)).Select(number => new MemoryFact(MemoryFact.IdFor(number), category, $"fact {number}") { LongTerm = true }).ToList();
+        var memory = new MemoryFile(facts.Count + 1, facts, []);
 
         var edit = MemoryHand.Add(memory, category, "One more", "", Today);
 
@@ -152,7 +153,7 @@ public class MemoryHandTests
         var edit = MemoryHand.Edit(memory, "F1", "Short now", "");
 
         Assert.Equal(MemoryHandOutcome.Done, edit.Outcome);
-        Assert.False(MemoryPage.From(edit.Memory).Sections[1].Facts[0].TooLong);
+        Assert.False(MemoryPage.From(edit.Memory).Recent.Sections[1].Facts[0].TooLong);
     }
 
     [Fact]
@@ -239,11 +240,11 @@ public class MemoryHandTests
 
         Assert.Equal(
             [MemoryCategory.You, MemoryCategory.Work, MemoryCategory.Projects, MemoryCategory.Interests],
-            page.Sections.Select(s => s.Category));
-        Assert.Equal([1, 2, 0, 0], page.Sections.Select(s => s.Count));
-        Assert.Equal([8, 12, 12, 10], page.Sections.Select(s => s.Quota));
+            page.Recent.Sections.Select(s => s.Category));
+        Assert.Equal([1, 2, 0, 0], page.Recent.Sections.Select(s => s.Count));
+        Assert.Equal([8, 12, 12, 10], page.Recent.Sections.Select(s => s.Quota));
         Assert.Equal(3, page.Count);
-        Assert.Equal(42, page.Capacity);
+        Assert.Equal(42, page.Recent.Capacity);
         Assert.Equal(2, page.SetAside);
         Assert.False(page.Empty);
     }
@@ -262,9 +263,9 @@ public class MemoryHandTests
 
         var page = MemoryPage.From(memory);
 
-        Assert.False(page.Sections[1].Facts[0].TooLong);
-        Assert.True(page.Sections[1].Facts[1].TooLong);
-        Assert.Equal(312, page.Sections[1].Facts[1].Length);
+        Assert.False(page.Recent.Sections[1].Facts[0].TooLong);
+        Assert.True(page.Recent.Sections[1].Facts[1].TooLong);
+        Assert.Equal(312, page.Recent.Sections[1].Facts[1].Length);
         Assert.Equal(1, page.TooLong);
     }
 
@@ -273,8 +274,8 @@ public class MemoryHandTests
     {
         var page = MemoryPage.From(Full(MemoryCategory.You));
 
-        Assert.True(page.Sections[0].Full);
-        Assert.False(page.Sections[1].Full);
+        Assert.True(page.Recent.Sections[0].Full);
+        Assert.False(page.Recent.Sections[1].Full);
     }
 
     [Fact]

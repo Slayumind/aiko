@@ -43,6 +43,18 @@ public sealed record FileLink(string Path, int? Line)
             : null;
     }
 
+    /// Whether the system starts this file instead of showing it. A click on a name in a text must not
+    /// run a program, so without VS Code such a file is only shown in its folder.
+    public static bool Runs(string path) => Started.Contains(path[(path.LastIndexOf('.') + 1)..]);
+
+    /// Endings of both systems: programs, scripts with a program of their own, installers, shortcuts.
+    private static readonly HashSet<string> Started = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "exe", "com", "bat", "cmd", "ps1", "scr", "pif", "cpl", "msi", "msp", "msc", "msix", "appx", "appinstaller",
+        "vbs", "vbe", "js", "jse", "wsf", "wsh", "hta", "reg", "lnk", "url", "jar", "py", "pyw",
+        "app", "command", "tool", "workflow", "scpt", "pkg", "dmg", "webloc", "terminal",
+    };
+
     /// Cuts ":42", ":42:7" or "#L42" off the end and gives the line. A column is dropped.
     private static int? TakeLine(ref string path)
     {

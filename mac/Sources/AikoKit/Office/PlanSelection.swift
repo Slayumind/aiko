@@ -69,6 +69,11 @@ public enum PlanSelection {
         }
     }
 
+    /// Whether the name of a deck over its rows in a column stays bright: while any of them does.
+    public static func lit(_ pick: PlanPick?, _ group: PlanGroup, _ scale: PlanScale) -> Bool {
+        pick == nil || group.rows.contains { lit(pick, $0, scale) }
+    }
+
     /// Whether a division of a bar stays bright: a free place of the norm always, a division when
     /// any row it stands for is lit.
     public static func lit(_ pick: PlanPick?, _ column: PlanColumn, _ block: BarBlock, _ scale: PlanScale) -> Bool {

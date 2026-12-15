@@ -59,7 +59,7 @@ struct LimitVoiceTests {
 
     @Test
     func thePromptHookJoinsTheLimitLineWithItsOwn() {
-        let step = MemoryBridge.onPrompt(Self.input, nil, DateOnly(2026, 12, 11), more: "limit line")
+        let step = MemoryBridge.onPrompt(Self.input, nil, DateOnly(2026, 12, 11), given: nil, Date(), more: "limit line")
         #expect(step.output?.contains("limit line") == true)
     }
 }

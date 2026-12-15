@@ -108,6 +108,12 @@ static class Uninstall
 
         Startup.Set(false);
 
+        // The pin has a picture from a folder that goes.
+        if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 17763))
+        {
+            PinPainter.RestAll();
+        }
+
         // The OpenAI key of voice input is not in a folder of Aiko: Windows keeps it (D-313).
         ModelDownload.Stop();
         VoiceKey.Remove();
@@ -146,7 +152,7 @@ static class Uninstall
         }
     }
 
-    private static readonly string Home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+    private static string Home => ThisComputer.Home;
 
     /// A folder that keeps a file is emptied around it, and the other one goes whole.
     private static void RemoveOwnFolders(bool keepMemory)

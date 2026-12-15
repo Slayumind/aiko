@@ -2290,8 +2290,8 @@
   [
     "SkillAikoPolishing",
     [
-      "Improves work you've already seen, following your comments. The number of questions and fix rounds is set in advance.",
-      "Дорабатывает по твоим комментариям то, что тебе уже показали. Сколько будет вопросов и кругов правок, известно заранее."
+      "Improves work you've already seen, following your comments. The number of questions is set in advance.",
+      "Дорабатывает по твоим комментариям то, что тебе уже показали. Сколько будет вопросов, известно заранее."
     ]
   ],
   [
@@ -3373,8 +3373,8 @@
   [
     "VoiceCloudWhat",
     [
-      "gpt-4o-transcribe. Better with terms, billed to your key.",
-      "gpt-4o-transcribe. Точнее на терминах, платишь по своему ключу."
+      "gpt-transcribe. Better with terms, billed to your key.",
+      "gpt-transcribe. Точнее на терминах, платишь по своему ключу."
     ]
   ],
   [
@@ -3616,8 +3616,8 @@
   [
     "OfficeCriterionNow",
     [
-      "now you can: {0}",
-      "можно теперь: {0}"
+      "now: {0}",
+      "теперь: {0}"
     ]
   ],
   [
@@ -4950,10 +4950,52 @@
     ]
   ],
   [
-    "SectionRemembers",
+    "SectionMemoryLong",
     [
-      "what she remembers about you · {0} of {1}",
-      "что она о тебе помнит · {0} из {1}"
+      "long-term memory · {0} of {1}",
+      "помнит надолго · {0} из {1}"
+    ]
+  ],
+  [
+    "SectionMemoryRecent",
+    [
+      "recent · {0} of {1}",
+      "недавнее · {0} из {1}"
+    ]
+  ],
+  [
+    "MemoryLongNote",
+    [
+      "Aiko knows your rules of work and the pinned facts in every session. She recalls the rest when you bring up the topic.",
+      "Правила работы и закреплённые факты Aiko знает в каждой сессии. Остальное вспоминает, когда ты называешь тему."
+    ]
+  ],
+  [
+    "MemoryRecentNote",
+    [
+      "Aiko keeps a fact long-term once it has been useful on three different days. Say it as a rule, and she keeps it at once.",
+      "Aiko запомнит факт надолго, когда он пригодится в три разных дня. Скажи его как правило, и она запомнит сразу."
+    ]
+  ],
+  [
+    "MemorySave",
+    [
+      "Save",
+      "Сохранить"
+    ]
+  ],
+  [
+    "MemoryInferred",
+    [
+      "Aiko's conclusion",
+      "вывод Aiko"
+    ]
+  ],
+  [
+    "MemoryUseful",
+    [
+      "useful on {0} of {1} days",
+      "пригодился в {0} из {1} дней"
     ]
   ],
   [
@@ -5062,6 +5104,13 @@
     ]
   ],
   [
+    "OfficeWindowDecision",
+    [
+      "decision {0}",
+      "решение {0}"
+    ]
+  ],
+  [
     "OfficePropDeck",
     [
       "Deck",
@@ -5129,6 +5178,13 @@
     [
       "Session",
       "Сессия"
+    ]
+  ],
+  [
+    "OfficePropMentions",
+    [
+      "Mentions",
+      "Упоминают"
     ]
   ],
   [

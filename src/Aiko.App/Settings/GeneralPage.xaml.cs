@@ -12,7 +12,7 @@ public partial class GeneralPage : UserControl, IKeyedPage
 {
     private const string ReleasesPage = "https://github.com/Slayumind/aiko/releases/latest";
 
-    private static readonly string Home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+    private static string Home => ThisComputer.Home;
 
     private static readonly AikoLanguage[] Languages = [AikoLanguage.System, AikoLanguage.Russian, AikoLanguage.English];
 

@@ -15,7 +15,7 @@ static class Log
 
     private static readonly object Gate = new();
 
-    private static readonly string File = ThisComputer.Folders.LogFile;
+    private static string File => ThisComputer.Folders.LogFile;
 
     /// Shown in the diagnostics, so a bug report can say where to look.
     public static string FilePath => File;

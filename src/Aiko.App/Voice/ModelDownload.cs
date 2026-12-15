@@ -15,8 +15,8 @@ namespace Aiko.App;
 /// and goes on from there next time.
 static class ModelDownload
 {
-    private static readonly string Model = ThisComputer.Folders.VoiceModelFile;
-    private static readonly string Part = Model + ".part";
+    private static string Model => ThisComputer.Folders.VoiceModelFile;
+    private static string Part => Model + ".part";
     private static CancellationTokenSource? CurrentDownload;
 
     /// Bytes so far, on a thread of the pool. The page brings it to its own thread.

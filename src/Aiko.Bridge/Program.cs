@@ -97,7 +97,7 @@ static int GuardCommand(string input)
             return 0;
         }
 
-        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var home = ThisComputer.Home;
         var folder = call.Folder.Length > 0 ? call.Folder : Environment.CurrentDirectory;
         if (Aiko.Core.Guard.CommandGuard.Check(call.Command, call.Shell, folder, home, Path.GetTempPath()) is not { } risk)
         {
@@ -280,11 +280,20 @@ static void AnswerMemoryHook(MemoryBridgeMode mode, string input)
     }
 
     // Near the end of a limit the persona says so once a step (D-614).
-    var limit = LimitVoiceFor(input);
+    var limit = mode == MemoryBridgeMode.Prompt ? LimitVoiceFor(input) : null;
+    var givenPath = ThisComputer.Folders.MemoryGivenFile;
     MemoryBridgeStep step;
     using (MemoryDisk.TakeLock(ThisComputer.Folders.MemoryFile))
     {
-        step = MemoryBridge.OnPrompt(input, ReadIfThere(path), today, limit);
+        step = mode == MemoryBridgeMode.LongTerm
+            ? MemoryBridge.OnLongTermStart(input, ReadIfThere(path), ReadIfThere(givenPath), DateTimeOffset.Now)
+            : MemoryBridge.OnPrompt(input, ReadIfThere(path), today, ReadIfThere(givenPath), DateTimeOffset.Now, limit);
+        if (step.Given is { } given)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(givenPath)!);
+            AtomicFile.Replace(givenPath, given);
+        }
+
         if (step.MemoryJson is { } json)
         {
             MemoryDisk.Write(ThisComputer.Folders.MemoryFile, json, step.BadFile);
@@ -384,7 +393,7 @@ static OfficeEnvironments? LocateOffice(string configDirectory) => OfficeBridge.
 static string ConfigDirectory() =>
     ClaudeConfigFolder.Resolve(
         Environment.GetEnvironmentVariable(ClaudeConfigFolder.VariableName),
-        Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+        ThisComputer.Home);
 
 /// The session start hook of the Office plugin: a few lines for the model, and the work of the
 /// session when Aiko's terminal linked it (D-547). Nothing at all when this folder is not an
@@ -405,7 +414,7 @@ static void AnswerOfficeStart(string configDirectory, string input)
     }
 
     var session = Environment.GetEnvironmentVariable(Aiko.Core.Terminal.TerminalEvent.SessionVariable);
-    WriteOutput(OfficeBridge.StartOutput(office, OfficeBridge.StartFrom(environments.Here.Name, input, session)));
+    WriteOutput(OfficeBridge.StartOutput(office, OfficeBridge.StartFrom(environments.Here.Name, input, session, environments.Here.OfficeFolder)));
 }
 
 /// The MCP server with the Office tools: one JSON-RPC message per line, until Claude Code closes

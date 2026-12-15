@@ -18,7 +18,7 @@ public partial class SettingsPanel : UserControl
     public const string ChecklistPageKey = "setup";
     private const string EnvironmentPagePrefix = "env:";
 
-    private static readonly string Home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+    private static string Home => ThisComputer.Home;
 
     private readonly EnvironmentsEditor _editor = new();
     private readonly Dictionary<string, string> _plans = new(StringComparer.OrdinalIgnoreCase);

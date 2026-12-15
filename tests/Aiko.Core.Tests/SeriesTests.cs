@@ -192,6 +192,35 @@ public class SeriesTests
     }
 
     [Fact]
+    public void The_key_of_a_confirmed_hold_is_spent_as_the_cases()
+    {
+        foreach (var row in Cases.GetProperty("spent").EnumerateArray())
+        {
+            var hold = new SpentHold();
+            var taken = new List<bool>();
+            foreach (var step in row.GetProperty("events").EnumerateArray())
+            {
+                switch (step[0].GetString())
+                {
+                    case "confirm":
+                        hold.Confirm(step[1].GetBoolean());
+                        taken.Add(false);
+                        break;
+                    case "up":
+                        hold.Up();
+                        taken.Add(false);
+                        break;
+                    default:
+                        taken.Add(hold.Down(repeat: step[0].GetString() == "repeat"));
+                        break;
+                }
+            }
+
+            Assert.Equal(row.GetProperty("taken").EnumerateArray().Select(one => one.GetBoolean()), taken);
+        }
+    }
+
+    [Fact]
     public void A_hold_confirms_once()
     {
         var now = DateTimeOffset.UnixEpoch;

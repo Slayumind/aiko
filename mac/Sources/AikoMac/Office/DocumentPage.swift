@@ -43,6 +43,9 @@ class DocumentPage: ObservableObject {
     var onStep: ((Int) -> Void)?
     var onMove: ((Int) -> Void)?
 
+    /// The page was opened from the words of another one (D-644): Esc goes back to it.
+    var followed = false
+
     private var moment: Timer?
 
     init(host: DocumentHost, store: OfficeStore) {
@@ -57,6 +60,12 @@ class DocumentPage: ObservableObject {
 
     /// The pairs of the keys line now, from the core.
     var keys: [DocumentKey] { [] }
+
+    /// The card or the release of the page, for a screen that moves it along its row; nil for a page of
+    /// something else.
+    var work: OfficeWork? { nil }
+
+    private var pairs: [DocumentKey] { followed ? DocumentKeys.followed(keys) : keys }
 
     /// The words of the red strip and the name drawn in ink in them, or nil when nothing can go.
     var deleteWords: (words: String, name: String)? { nil }
@@ -90,7 +99,7 @@ class DocumentPage: ObservableObject {
     var deleting: Bool { strip != nil }
 
     var keyActions: [KeyAction] {
-        keys.map { key in
+        pairs.map { key in
             let release: @MainActor () -> Void = { [weak self] in self?.releaseHolds() }
             return KeyAction(key.pair, { [weak self] in if key.open { self?.start(key.action) } }, release: key.pair.holds ? release : nil)
         }
@@ -115,7 +124,7 @@ class DocumentPage: ObservableObject {
             if !event.isARepeat { start(action) }
             return true
         }
-        guard let action = DocumentKeys.actionOf(keys, name) else { return false }
+        guard let action = DocumentKeys.actionOf(pairs, name) else { return false }
         switch action {
         case .neighbor: onStep?(KeyNames.step(event))
         case .step: onMove?(KeyNames.step(event))
@@ -188,6 +197,20 @@ class DocumentPage: ObservableObject {
 
     // ---- for the pages ----
 
+    /// A name in the words of the page was clicked (D-644): a card or a decision opens in this panel,
+    /// a file in the editor.
+    func openLink(_ deck: OfficeDeck?, _ link: CardLink) {
+        guard let host else { return }
+        switch link.kind {
+        case .card:
+            if let number = Int(link.target) { host.follow(self, CardPage(host: host, store: store, number: number)) }
+        case .decision:
+            host.follow(self, DecisionPage(host: host, store: store, deck: deck, id: link.target))
+        case .file:
+            ShellLinks.open(link.line.map { "\(link.target):\($0)" } ?? link.target, folder: "")
+        }
+    }
+
     /// One change by the person. A refusal is said under the properties until the next change.
     @discardableResult
     func change(goal: Bool = false, _ change: (OfficeData) -> OfficeResult) -> OfficeResult {
@@ -205,24 +228,34 @@ class DocumentPage: ObservableObject {
     }
 
     /// The moment of done or ship (mock-judge, mock-rw2): the divisions of a bar light up one by one.
-    /// Without motion they are lit at once. show draws the bar with so many lit.
-    func lightOneByOne(_ count: Int, _ show: @escaping @MainActor (Int) -> Void) {
+    /// Many go faster (FillMoment). Without motion they are lit at once. show draws the bar with so
+    /// many lit. Gives back the moment, for its sound. The count follows the clock, not the ticks, so
+    /// a late tick catches up and the light stays with the sound.
+    @discardableResult
+    func lightOneByOne(_ count: Int, _ show: @escaping @MainActor (Int) -> Void) -> FillMoment {
         moment?.invalidate()
+        let usual = Motion.screen * 1000
         guard !Motion.reduceMotion, count > 0 else {
             show(count)
-            return
+            return .still(usual)
         }
+        let fill = FillMoment(count: count, usualStepMs: usual)
         var lit = 0
         show(lit)
-        let timer = Timer(timeInterval: Motion.screen, repeats: true) { [weak self] _ in
+        let start = ProcessInfo.processInfo.systemUptime
+        let timer = Timer(timeInterval: fill.stepMs / 1000, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated {
-                lit += 1
-                show(lit)
+                let now = fill.litAt((ProcessInfo.processInfo.systemUptime - start) * 1000)
+                if now > lit {
+                    lit = now
+                    show(lit)
+                }
                 if lit >= count { self?.moment?.invalidate() }
             }
         }
         moment = timer
         RunLoop.main.add(timer, forMode: .common)
+        return fill
     }
 }
 
@@ -242,6 +275,7 @@ struct DocumentPageView: View {
                 switch page {
                 case let card as CardPage: CardPageView(page: card)
                 case let release as ReleasePage: ReleasePageView(page: release)
+                case let decision as DecisionPage: DecisionPageView(page: decision)
                 default: EmptyView()
                 }
             }

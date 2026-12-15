@@ -84,6 +84,9 @@ public struct AikoFolders: Sendable, Equatable {
     /// The questions of the hook before a command that cannot be undone, and the answers (D-594).
     public var permissionsFolder: String { platform.join(localFolder, "permissions") }
 
+    /// Which long-term facts each session has got (MemoryGiven). A cache: losing it costs a repeated line.
+    public var memoryGivenFile: String { platform.join(localFolder, "memory-given.json") }
+
     /// What each session already heard of its limit (LimitVoice), one file per environment.
     public func limitVoiceFile(_ name: String) -> String { platform.join(localFolder, "limit-voice", name + ".json") }
 

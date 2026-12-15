@@ -1,3 +1,4 @@
+using System.Globalization;
 using Aiko.Core.Series;
 
 namespace Aiko.Core.Office;
@@ -83,6 +84,11 @@ public static class OfficeDashboard
 
     /// The window after a step: ← adds one, → takes one away, never past today.
     public static int Roll(int back, int step) => Math.Max(0, back + step);
+
+    /// The words over a division of a column: the card or release it stands for and its deck, or the
+    /// deck with its count when one division stands for many.
+    public static string Tip(IReadOnlyList<string> titles, string deck) =>
+        titles.Count == 1 ? titles[0] + "\n" + deck : deck + " · " + titles.Count.ToString(CultureInfo.InvariantCulture);
 
     /// The day of a moment on the clock of now.
     public static DateOnly DayOf(DateTimeOffset at, DateTimeOffset now) => DateOnly.FromDateTime(at.ToOffset(now.Offset).DateTime);

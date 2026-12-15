@@ -32,6 +32,8 @@ Five projects and one test project:
 - `Aiko.Shim` stands in for `claude.exe` in the commands and the folder bindings.
 - `Aiko.Checks` draws and drives parts of the app for checks and snapshots. The installer does not
   carry it: a check may change the files it tries.
+- `Aiko.Checks.Bridge` is the bridge the checks start: the same sources, with its files in the home of
+  the check. The installer does not include it either.
 - `Aiko.Core.Tests` uses xUnit.
 
 To look at a window without running the whole app:

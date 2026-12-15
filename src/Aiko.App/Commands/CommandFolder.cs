@@ -17,7 +17,7 @@ namespace Aiko.App;
 /// takes the folder out of PATH again.
 static class CommandFolder
 {
-    public static readonly string Folder = ThisComputer.Folders.CommandsFolder;
+    public static string Folder => ThisComputer.Folders.CommandsFolder;
 
     private static readonly PlatformConventions Platform = ThisComputer.Platform;
     private static readonly string ShimFileName = CommandLinks.ShimFileName(Platform);

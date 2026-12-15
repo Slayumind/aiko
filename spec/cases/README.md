@@ -23,6 +23,7 @@ stamp, not a table (D-255).
 | `snapshot-leftovers/` | temporary files of a bridge that Aiko removes when it starts (`SnapshotLeftovers`) |
 | `update-manifest/` | a signed release manifest made with openssl (`UpdateManifest`) |
 | `memory-keys/` | what may be a key of a fact, and when a key is found in a message (`MemoryRules`) |
+| `memory-long/` | the long-term memory: what moves a fact there, its places, how it stands in the context, and the facts a message brings once in a session |
 | `memory-nudge/` | which messages speak in the first person and get the memory note (`MemoryNudge`) |
 | `memory-limits/` | how long a fact may be with its meaning and keys (`MemoryRules`) |
 | `launch-plan/` | the arguments and the environment of the Claude Code a conversation starts (`ClaudeLaunchPlan`) |
@@ -31,11 +32,13 @@ stamp, not a table (D-255).
 | `shell-ask/` | what a command line asks Claude Code and how it reads the answer, and the link under a Ctrl+click (`ShellAsk`, `ShellLink`) |
 | `shell-screen/` | how the output of a command line is laid out and cut into one block per command by the marks of shell integration, from real recordings of three shells (`ShellScreen`, `ShellBlocks`, `VtParser`) |
 | `notices/` | which change of a session plays the sound, and the counts and the one sign of the tray and the taskbar button (`Notices`, `SessionCounts`) |
+| `fill-moment/` | how the divisions of a bar light up one by one, which of them sound and with which note, and when the reward comes as a release ships (`FillMoment`, D-630) |
 | `taskbar-button/` | what the middle and the corner of the taskbar button of the terminal window show, and which app id the window takes so that Windows draws it (`ButtonLook`, `TaskbarIdentity`); Windows only, the Mac has no taskbar button |
 | `window-signal/` | which state colours the terminal window: a question, a limit near its end, a stopped session or work |
 | `voice-tint/` | the colour of the voice of the personality in the terminal output |
 | `window-zoom/` | the steps of the zoom of the terminal window and the font of the terminal at each (`WindowZoom`) |
 | `branch-chips/` | the chips of the left column of the window: the face of the Agents chip, one sign and the number of all who wait, the row of the tip, the limit in three steps from 50 %, 75 % and 90 % (D-608), what stays on a narrow chip and the words of the title bar (`BranchChips`, D-595) |
+| `card-links/` | the links in the words of a card: the cards, decisions and files they name, the cards that name this one, and the decisions of a log (`CardLinks`, `DecisionLog`, D-644) |
 | `board-step/` | ↑ and ↓ on the Plan, a deck and the dashboard: the neighbour row in the order a person reads the board (`BoardStep`, D-585) |
 | `card-words/` | the words of the limits in both languages: the name of a window, the percent, the word of a tone, the reset, the pace and how fresh the numbers are (`CardText`) |
 | `count-query/` | the query of the daily version check: the version only with counting off, six fields with it on (`CountQuery`) |
@@ -49,7 +52,7 @@ stamp, not a table (D-255).
 | `text-match/` | how the lists of the terminal match what is typed, and the quick pick of a folder for a new session (`TextMatch`) |
 | `terminal-title/` | what a session does, read from the title the terminal shows (`TerminalTitle`) |
 | `checklist-keys/` | the checklist of the first run in the language of the series: the sign of an item by its state, the keys line with and without every answer, and the verb of a pair from the words of a button (`ChecklistKeys`, AIKO-664) |
-| `series/` | the shared parts of the screens of the series: the state signs and their colours, the steps of brightness of a progress, the divisions of a column of a flat bar, the hold that confirms a delete or a close (`StateSigns`, `StepBars`, `HoldToConfirm`, D-551, D-552, D-557) |
+| `series/` | the shared parts of the screens of the series: the state signs and their colours, the steps of brightness of a progress, the divisions of a column of a flat bar, the hold that confirms a delete or a close and its key after it (`StateSigns`, `StepBars`, `HoldToConfirm`, `SpentHold`, D-551, D-552, D-557) |
 | `face-shuffle/` | the next face of the chibi at the title of the Personality page for a roll, and how long it stays (`FaceShuffle`, D-558) |
 | `input-map/` | one key per action on every screen: the key of each action and the actions each screen offers, no two on one key (`InputMap`, D-567) |
 | `pane-widths/` | the width of a side panel: what it shows in a window, where a drag of its line ends, the pair of Ctrl+B in the keys line and the widths kept in `terminal.json` (`PaneWidths`, `TerminalSessions`, D-560) |
@@ -64,7 +67,7 @@ stamp, not a table (D-255).
 | `session-name/` | the name of a session with an empty name field, and how a name and a folder are kept (`SessionName`) |
 | `terminal-window/` | the rows of the list of sessions, the process to stop before a fifth one starts, where the window opens and what is chosen in it, and when a new window opens on the dashboard (`SessionRows`, `ProcessCap`, `WindowPlace`, `TerminalWindowModel`) |
 | `transcript-path/` | where that file is (`TranscriptPath`) |
-| `file-link/` | which words look like a file with a line, and where a link leads (`FileLink`, `LinkTarget`) |
+| `file-link/` | which words look like a file with a line, which files the system would start, and where a link leads (`FileLink`, `LinkTarget`) |
 | `voice-input/` | what a press, Esc and the mic do to a recording, and what the line under the input and the mic button show (`VoiceInput`) |
 | `dictation/` | which words of a recording are confirmed and which are the grey tail (`DictationText`) |
 | `voice-hint/` | what the recogniser is told before it listens, and in which language (`VoiceHint`) |
@@ -78,7 +81,7 @@ stamp, not a table (D-255).
 | `office-release/` | a release ships only with every criterion ticked, a shipped one takes no tick; a deleted release leaves its cards in the deck (`OfficeReleases`) |
 | `office-day/` | the roll to a new day and week, repeating cards that come back with an open checklist, a skip, the start of a repeat, and the must mark only the owner takes out of Today (`OfficeDay`) |
 | `office-place/` | a status by hand, a card let go on the deck screen and a card restored from the archive, with the checklist rule of done (`OfficeCards.Place`, `OfficeBoard.Drop`, `OfficeArchiving.Restore`) |
-| `office-sessions/` | a session linked to a card or a release, the card it takes next and the links of closed sessions (`OfficeSessions`) |
+| `office-sessions/` | a session linked to a card or a release, the card it takes next, whether the panel at the terminal stays, and the links of closed sessions (`OfficeSessions`) |
 | `office-day-plan/` | the proposal of "plan the day" within the norms of all environments (`OfficeDayPlan`) |
 | `office-consent/` | the yes to the Office: the step «Офис» of the checklist for every environment, the switch of one environment with its parked folder, and the answer for a file from before the question (`OfficeConsent`, `OfficeFolders.Ensure`, D-601) |
 | `office-dashboard/` | the dashboard: the boards of the 7 days and the 90 days window, the summary of today, the selection, the roll and how long a thing waits (`OfficeDashboard`, `DashSelection`, `DashWaiting`, D-550) |

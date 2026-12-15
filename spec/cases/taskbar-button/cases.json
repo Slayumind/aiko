@@ -1,16 +1,30 @@
 {
-  "comment": "The taskbar button of the terminal window (D-418). Not pinned: the rings, a face in their place, the sign of the sessions in the corner. Pinned: Windows draws the pin, and a face takes the corner for its two seconds instead of the sign. The window takes an id of its own, unless Aiko is pinned by its Start menu shortcut: then it takes the id of the shortcut and stands on that pin. A pin made from the button of the window carries the own id.",
+  "comment": "The taskbar button of the terminal window (D-418). Not pinned: the rings, a face in their place, the sign of the sessions in the corner. Pinned: Windows draws the pin, and Aiko puts its picture into the shortcut of the pin, so a pinned button looks the same (pin Live, D-632). When the shortcut is not there or the person gave it an icon of their own (pin Fixed), a face takes the corner for its two seconds instead of the sign. icons: whether Aiko may change the icon a shortcut has now (file, null for none). The window takes an id of its own, unless Aiko is pinned by its Start menu shortcut: then it takes the id of the shortcut and stands on that pin. A pin made from the button of the window carries the own id. stands: whether a window with this id stands on the pin of a shortcut; an update by Velopack writes its own id into every shortcut of the program, the one of the button too.",
   "program": "C:\\Users\\someone\\AppData\\Local\\Slayumind.Aiko\\current\\Aiko.App.exe",
   "looks": [
-    {"pinned": false, "face": false, "badge": "None", "centre": "Rings", "corner": "None"},
-    {"pinned": false, "face": true, "badge": "None", "centre": "Face", "corner": "None"},
-    {"pinned": false, "face": false, "badge": "Waiting", "centre": "Rings", "corner": "Badge"},
-    {"pinned": false, "face": true, "badge": "Waiting", "centre": "Face", "corner": "Badge"},
-    {"pinned": false, "face": false, "badge": "Done", "centre": "Rings", "corner": "Badge"},
-    {"pinned": true, "face": false, "badge": "None", "centre": "Pinned", "corner": "None"},
-    {"pinned": true, "face": true, "badge": "None", "centre": "Pinned", "corner": "Face"},
-    {"pinned": true, "face": false, "badge": "Stopped", "centre": "Pinned", "corner": "Badge"},
-    {"pinned": true, "face": true, "badge": "Waiting", "centre": "Pinned", "corner": "Face"}
+    {"pin": "None", "face": false, "badge": "None", "centre": "Rings", "corner": "None"},
+    {"pin": "None", "face": true, "badge": "None", "centre": "Face", "corner": "None"},
+    {"pin": "None", "face": false, "badge": "Waiting", "centre": "Rings", "corner": "Badge"},
+    {"pin": "None", "face": true, "badge": "Waiting", "centre": "Face", "corner": "Badge"},
+    {"pin": "None", "face": false, "badge": "Done", "centre": "Rings", "corner": "Badge"},
+    {"pin": "Live", "face": false, "badge": "None", "centre": "Rings", "corner": "None"},
+    {"pin": "Live", "face": true, "badge": "None", "centre": "Face", "corner": "None"},
+    {"pin": "Live", "face": false, "badge": "Waiting", "centre": "Rings", "corner": "Badge"},
+    {"pin": "Live", "face": true, "badge": "Waiting", "centre": "Face", "corner": "Badge"},
+    {"pin": "Live", "face": false, "badge": "Done", "centre": "Rings", "corner": "Badge"},
+    {"pin": "Fixed", "face": false, "badge": "None", "centre": "Pinned", "corner": "None"},
+    {"pin": "Fixed", "face": true, "badge": "None", "centre": "Pinned", "corner": "Face"},
+    {"pin": "Fixed", "face": false, "badge": "Stopped", "centre": "Pinned", "corner": "Badge"},
+    {"pin": "Fixed", "face": true, "badge": "Waiting", "centre": "Pinned", "corner": "Face"}
+  ],
+  "pictures": "C:\\Users\\someone\\AppData\\Local\\Aiko\\pin",
+  "icons": [
+    {"name": "no icon of its own", "file": null, "may": true},
+    {"name": "an empty one, as a pin made from the button has", "file": "", "may": true},
+    {"name": "the icon of the program", "file": "c:\\users\\someone\\appdata\\local\\slayumind.aiko\\current\\aiko.app.exe", "may": true},
+    {"name": "a picture Aiko put there", "file": "C:\\Users\\someone\\AppData\\Local\\Aiko\\pin\\0123456789abcdef.ico", "may": true},
+    {"name": "an icon the person chose", "file": "D:\\Icons\\cat.ico", "may": false},
+    {"name": "a folder with a longer name", "file": "C:\\Users\\someone\\AppData\\Local\\Aiko\\pin-mine\\cat.ico", "may": false}
   ],
   "identities": [
     {"name": "nothing pinned", "pins": [], "appId": "Slayumind.Aiko.Terminal", "pinned": false},
@@ -20,5 +34,14 @@
     {"name": "pinned shortcut without an id, to the same program", "pins": [{"appId": null, "target": "c:\\users\\someone\\appdata\\local\\slayumind.aiko\\current\\aiko.app.exe"}], "appId": "velopack.Slayumind.Aiko", "pinned": true},
     {"name": "another program with the same file name", "pins": [{"appId": "Other.App", "target": "C:\\Users\\someone\\AppData\\Local\\Slayumind.Aiko\\current\\Aiko.App.exe"}], "appId": "Slayumind.Aiko.Terminal", "pinned": false},
     {"name": "both pins: the own one wins", "pins": [{"appId": "velopack.Slayumind.Aiko", "target": null}, {"appId": "Slayumind.Aiko.Terminal", "target": null}], "appId": "Slayumind.Aiko.Terminal", "pinned": true}
+  ],
+  "stands": [
+    {"name": "a pin made from the button", "window": "Slayumind.Aiko.Terminal", "pin": {"appId": "Slayumind.Aiko.Terminal", "target": "C:\\Users\\someone\\AppData\\Local\\Slayumind.Aiko\\current\\Aiko.App.exe"}, "stands": true},
+    {"name": "a pin made from the button after an update: Velopack gave it the id of its own shortcut", "window": "Slayumind.Aiko.Terminal", "pin": {"appId": "velopack.Slayumind.Aiko", "target": "C:\\Users\\someone\\AppData\\Local\\Slayumind.Aiko\\current\\Aiko.App.exe"}, "stands": true},
+    {"name": "a pin without an id, to the same program", "window": "Slayumind.Aiko.Terminal", "pin": {"appId": null, "target": "c:\\users\\someone\\appdata\\local\\slayumind.aiko\\current\\aiko.app.exe"}, "stands": true},
+    {"name": "a Velopack id that starts another program", "window": "Slayumind.Aiko.Terminal", "pin": {"appId": "velopack.Slayumind.Aiko", "target": "C:\\Other\\Aiko.App.exe"}, "stands": false},
+    {"name": "another app that starts the same program", "window": "Slayumind.Aiko.Terminal", "pin": {"appId": "Other.App", "target": "C:\\Users\\someone\\AppData\\Local\\Slayumind.Aiko\\current\\Aiko.App.exe"}, "stands": false},
+    {"name": "a pin from the Start menu", "window": "velopack.Slayumind.Aiko", "pin": {"appId": "velopack.Slayumind.Aiko", "target": "C:\\Users\\someone\\AppData\\Local\\Slayumind.Aiko\\current\\Aiko.App.exe"}, "stands": true},
+    {"name": "a pin made from the button is not the one from the Start menu", "window": "velopack.Slayumind.Aiko", "pin": {"appId": "Slayumind.Aiko.Terminal", "target": "C:\\Users\\someone\\AppData\\Local\\Slayumind.Aiko\\current\\Aiko.App.exe"}, "stands": false}
   ]
 }

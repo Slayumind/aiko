@@ -66,7 +66,7 @@ public class LimitVoiceTests
     [Fact]
     public void The_prompt_hook_joins_the_limit_line_with_its_own()
     {
-        var step = MemoryBridge.OnPrompt(Input, null, DateOnly.FromDateTime(Now.Date), "limit line");
+        var step = MemoryBridge.OnPrompt(Input, null, DateOnly.FromDateTime(Now.Date), given: null, Now, "limit line");
         Assert.Contains("limit line", step.Output);
     }
 }

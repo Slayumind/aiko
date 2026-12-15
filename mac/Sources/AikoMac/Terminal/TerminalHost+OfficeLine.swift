@@ -125,11 +125,16 @@ extension TerminalHost {
         showKeys()
     }
 
-    /// The page goes away when the session or its environment changes.
+    /// The page goes away when the session or its environment changes, or the session is no longer linked.
     private func keepWork() {
-        if state.workPage != nil, model.session(sessions)?.id != workSession || officeWatch !== work?.store {
-            closeWork()
+        guard state.workPage != nil else { return }
+        if let store = officeWatch, store === work?.store,
+           OfficeSessions.panelStays(store.office, worked: workSession, open: model.session(sessions)?.id) {
+            return
         }
+        let hadKeys = workInKeys
+        closeWork()
+        if hadKeys { focusOpenTerminal() }
     }
 
     /// Whether the keys are in the panel: the keys line shows the pairs of the page then.
@@ -234,6 +239,20 @@ final class SessionWork: DocumentHost {
     func openCard(_ store: OfficeStore, _ number: Int) { host?.showWork(CardPage(host: self, store: store, number: number)) }
 
     func openRelease(_ store: OfficeStore, _ number: Int) { host?.showWork(ReleasePage(host: self, store: store, number: number)) }
+
+    /// The page it was opened from comes back with what closed it before: it may be a followed one too.
+    func follow(_ from: DocumentPage, _ page: DocumentPage) {
+        let back = from.onClose
+        page.followed = true
+        host?.showWork(page)
+        page.onClose = { [weak self] in
+            DispatchQueue.main.async {
+                from.refresh()
+                self?.host?.showWork(from)
+                from.onClose = back
+            }
+        }
+    }
 
     func enterSession(_ store: OfficeStore, _ kind: WorkKind, _ number: Int) {
         if let link = sessionOf(store, kind, number) {

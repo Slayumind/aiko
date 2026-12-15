@@ -31,6 +31,9 @@ public sealed record MemoryFile(int NextId, IReadOnlyList<MemoryFact> Facts, IRe
 
     public IEnumerable<MemoryFact> In(MemoryCategory category) => Facts.Where(f => f.Category == category);
 
+    /// One category of one shelf: the long-term one or the recent one.
+    public IEnumerable<MemoryFact> In(MemoryCategory category, bool longTerm) => In(category).Where(f => f.LongTerm == longTerm);
+
     /// No file yet is an empty memory. A file that is not the memory at all is an empty memory
     /// too, but it is marked: the next save would put this empty memory over text somebody may
     /// want back, so the caller keeps that file aside first (the same idea as JsonText).
@@ -153,7 +156,10 @@ public sealed record MemoryFile(int NextId, IReadOnlyList<MemoryFact> Facts, IRe
         bool? pinned = Absent(entry, "pinned") ? false : Flag(entry, "pinned");
         IReadOnlyList<string>? keys = Absent(entry, "keys") ? [] : Texts(entry, "keys");
         DateOnly? created = Absent(entry, "created") ? seen : Date(entry, "created");
-        if (meaning is null || pinned is null || keys is null || created is null)
+        bool? longTerm = Absent(entry, "longTerm") ? false : Flag(entry, "longTerm");
+        bool? inferred = Absent(entry, "inferred") ? false : Flag(entry, "inferred");
+        IReadOnlyList<DateOnly>? useful = Absent(entry, "useful") ? [] : Dates(entry, "useful");
+        if (meaning is null || pinned is null || keys is null || created is null || longTerm is null || inferred is null || useful is null)
         {
             return null;
         }
@@ -165,6 +171,9 @@ public sealed record MemoryFile(int NextId, IReadOnlyList<MemoryFact> Facts, IRe
             Keys = [.. keys.Take(MemoryRules.MaxKeys)],
             Seen = seen,
             Created = created.Value,
+            LongTerm = longTerm.Value,
+            Inferred = inferred.Value,
+            UsefulDays = useful,
         };
     }
 
@@ -186,6 +195,12 @@ public sealed record MemoryFile(int NextId, IReadOnlyList<MemoryFact> Facts, IRe
             Text(entry, name), DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
             ? date
             : null;
+
+    private static IReadOnlyList<DateOnly>? Dates(JsonElement entry, string name)
+    {
+        var days = Texts(entry, name)?.Select(text => DateOnly.TryParseExact(text, DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var day) ? day : (DateOnly?)null).ToList();
+        return days is null || days.Contains(null) ? null : [.. days.Select(day => day!.Value)];
+    }
 
     private static IReadOnlyList<string>? Texts(JsonElement entry, string name) =>
         entry.TryGetProperty(name, out var value)
@@ -211,6 +226,30 @@ public sealed record MemoryFile(int NextId, IReadOnlyList<MemoryFact> Facts, IRe
         writer.WriteEndArray();
         writer.WriteString("seen", fact.Seen.ToString(DateFormat, CultureInfo.InvariantCulture));
         writer.WriteString("created", fact.Created.ToString(DateFormat, CultureInfo.InvariantCulture));
+
+        // Only what is true is written. The schema stays 1: the bridge of a session that was open
+        // during an update still reads the file, and the facts are worth more than their shelf.
+        if (fact.LongTerm)
+        {
+            writer.WriteBoolean("longTerm", true);
+        }
+
+        if (fact.Inferred)
+        {
+            writer.WriteBoolean("inferred", true);
+        }
+
+        if (fact.UsefulDays.Count > 0)
+        {
+            writer.WriteStartArray("useful");
+            foreach (var day in fact.UsefulDays)
+            {
+                writer.WriteStringValue(day.ToString(DateFormat, CultureInfo.InvariantCulture));
+            }
+
+            writer.WriteEndArray();
+        }
+
         writer.WriteEndObject();
     }
 

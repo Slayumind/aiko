@@ -83,7 +83,7 @@ sealed class OfficeSearchView : OfficeView
 
     /// A card or a release of the Office; a conversation and a card of the archive have no session
     /// to go into here.
-    protected override OfficeWork? Selected => _pick is { } key && !Asking && key.Group is SearchGroup.Cards or SearchGroup.Releases
+    protected internal override OfficeWork? Selected => _pick is { } key && !Asking && key.Group is SearchGroup.Cards or SearchGroup.Releases
         ? new OfficeWork(Scene.StoreOf(key.Environment), key.Group == SearchGroup.Cards ? WorkKind.Card : WorkKind.Release, key.Number)
         : null;
 

@@ -96,11 +96,12 @@ public class MemoryBridgeTests
         var memory = new MemoryFile(81, facts, []);
 
         var text = MemoryBridge.FactsThatFit(memory);
+        var longTerm = MemoryBridge.LongTermThatFits(memory)!;
 
         Assert.True(text.Length <= MemoryBridge.HookLimit);
-        Assert.Contains("[F1]", text);
-        Assert.Contains("[F2]", text);
-        Assert.Contains("[F3]", text);
+        Assert.Contains("[F1]", longTerm);
+        Assert.Contains("[F2]", longTerm);
+        Assert.Contains("[F3]", longTerm);
         Assert.True(MemoryPrompt.Facts(memory).Length > MemoryBridge.HookLimit);
     }
 
@@ -109,7 +110,7 @@ public class MemoryBridgeTests
     {
         var memory = new MemoryFile(3, [Fact(1, "Makes Aiko", "Aiko"), Fact(2, "Learns Swift", "Swift")], []);
 
-        var step = MemoryBridge.OnPrompt(PromptInput("поправь отступ в Aiko"), memory.ToJson(), Today);
+        var step = MemoryBridge.OnPrompt(PromptInput("поправь отступ в Aiko"), memory.ToJson(), Today, given: null, DateTimeOffset.UnixEpoch);
 
         var written = MemoryFile.FromJson(step.MemoryJson).Memory;
         Assert.Equal(Today, written.Find("F1")!.Seen);
@@ -122,7 +123,7 @@ public class MemoryBridgeTests
     {
         var memory = new MemoryFile(2, [Fact(1, "Makes Aiko", "Aiko")], []);
 
-        var step = MemoryBridge.OnPrompt(PromptInput("поправь отступ"), memory.ToJson(), Today);
+        var step = MemoryBridge.OnPrompt(PromptInput("поправь отступ"), memory.ToJson(), Today, given: null, DateTimeOffset.UnixEpoch);
 
         Assert.Null(step.MemoryJson);
         Assert.Null(step.Output);
@@ -131,7 +132,7 @@ public class MemoryBridgeTests
     [Fact]
     public void First_person_brings_the_reminder_as_prompt_context()
     {
-        var step = MemoryBridge.OnPrompt(PromptInput("мне нравится, когда кнопки без заливки"), null, Today);
+        var step = MemoryBridge.OnPrompt(PromptInput("мне нравится, когда кнопки без заливки"), null, Today, given: null, DateTimeOffset.UnixEpoch);
 
         var hook = JsonDocument.Parse(step.Output!).RootElement.GetProperty("hookSpecificOutput");
         Assert.Equal("UserPromptSubmit", hook.GetProperty("hookEventName").GetString());
@@ -142,7 +143,7 @@ public class MemoryBridgeTests
     [Fact]
     public void A_broken_file_is_never_written_over_by_a_message()
     {
-        var step = MemoryBridge.OnPrompt(PromptInput("я работаю над Aiko"), "not json", Today);
+        var step = MemoryBridge.OnPrompt(PromptInput("я работаю над Aiko"), "not json", Today, given: null, DateTimeOffset.UnixEpoch);
 
         Assert.Null(step.MemoryJson);
         Assert.NotNull(step.Output);
@@ -154,7 +155,7 @@ public class MemoryBridgeTests
     [InlineData("""{"hook_event_name":"UserPromptSubmit"}""")]
     public void Hook_input_without_a_prompt_does_nothing(string input)
     {
-        var step = MemoryBridge.OnPrompt(input, null, Today);
+        var step = MemoryBridge.OnPrompt(input, null, Today, given: null, DateTimeOffset.UnixEpoch);
 
         Assert.Null(step.Output);
         Assert.Null(step.MemoryJson);

@@ -370,7 +370,7 @@ public enum Strings {
         "SkillAikoReleaseGate": ("Checks a release before it ships: what can't be undone, how to roll back, GO or NO-GO.", "Проверяет релиз до выката: что необратимо, как откатить, GO или NO-GO."),
         "SkillAikoDocsHygiene": ("Keeps project docs honest: each fact in one place, a log of decisions, contradictions found.", "Держит документы проекта в порядке: факт в одном месте, журнал решений, найденные противоречия."),
         "SkillAikoPlaytest": ("Checks a game with numbers: the same test scene before and after a change.", "Проверяет игру цифрами: одна и та же тестовая сцена до и после правки."),
-        "SkillAikoPolishing": ("Improves work you've already seen, following your comments. The number of questions and fix rounds is set in advance.", "Дорабатывает по твоим комментариям то, что тебе уже показали. Сколько будет вопросов и кругов правок, известно заранее."),
+        "SkillAikoPolishing": ("Improves work you've already seen, following your comments. The number of questions is set in advance.", "Дорабатывает по твоим комментариям то, что тебе уже показали. Сколько будет вопросов, известно заранее."),
         "SkillAikoBlenderToUnity": ("A model from Blender to Unity without mirrored or flipped parts: axes, normals, export and import.", "Модель из Blender в Unity без зеркальных и перевёрнутых деталей: оси, нормали, экспорт и импорт."),
         "SkillAikoTexturing": ("Works out what texture size the game camera needs, and makes templates to paint over.", "Считает, какого размера нужны текстуры, чтобы в камере игры они были чёткими. Делает шаблоны, поверх которых их рисуют."),
         "SkillAikoGlbForWeb": ("A .glb that shows up on a web page: size, axes, compression. And what to check when the page stays empty.", "Файл .glb, который видно на сайте: размер, оси, сжатие. И что проверить, если вместо модели пустое окно."),
@@ -523,7 +523,7 @@ public enum Strings {
         "VoiceModelStopped": ("Download stopped at {0} of {1}MB.", "Загрузка остановлена на {0} из {1}МБ."),
         "VoiceModelFailed": ("The model did not download. Check the connection and try again.", "Модель не скачалась. Проверь соединение и попробуй ещё раз."),
         "VoiceCloudTitle": ("OpenAI with your own key", "OpenAI по своему ключу"),
-        "VoiceCloudWhat": ("gpt-4o-transcribe. Better with terms, billed to your key.", "gpt-4o-transcribe. Точнее на терминах, платишь по своему ключу."),
+        "VoiceCloudWhat": ("gpt-transcribe. Better with terms, billed to your key.", "gpt-transcribe. Точнее на терминах, платишь по своему ключу."),
         "VoiceHonest": ("This data goes there: the recording of your voice and the names of the folders, branches and files of the sessions where you dictate.", "Туда отправляются данные: запись голоса и имена папок, веток и файлов сессий, в которых ты диктуешь."),
         "VoiceMicPurpose": ("Aiko turns the microphone on only while you dictate. Speech is turned into text locally with Whisper. If you chose OpenAI in the settings, this data goes there: the recording of your voice and the names of the folders, branches and files of the sessions where you dictate.", "Aiko включает микрофон, только пока ты диктуешь. Речь распознаётся локально с помощью Whisper. Если в настройках выбран OpenAI, туда отправляются данные: запись голоса и имена папок, веток и файлов сессий, в которых ты диктуешь."),
         "VoiceKeyLabel": ("Key", "Ключ"),
@@ -556,7 +556,7 @@ public enum Strings {
         "OfficeShipCheer": ("We did it.", "Мы молодцы."),
         "OfficeShipCanNow": ("What {0} can do now", "Что теперь умеет {0}"),
         "OfficeChanged": ("What changed: {0}", "Что изменилось: {0}"),
-        "OfficeCriterionNow": ("now you can: {0}", "можно теперь: {0}"),
+        "OfficeCriterionNow": ("now: {0}", "теперь: {0}"),
         "OfficeFeedHead": ("Release feed", "Лента релиза"),
         "OfficeNotesCopied": ("Draft notes copied", "Черновик заметок скопирован"),
         "OfficeNotesEmpty": ("Nothing to copy yet: no card of this release says what changed.", "Копировать пока нечего: ни одна карточка релиза не сказала, что изменилось."),
@@ -746,7 +746,13 @@ public enum Strings {
         "SettingsModelAsk": ("The model leaves this computer, {0}MB. To dictate on the computer, it has to download again.", "Модель уйдёт с этого компьютера, {0}МБ. Чтобы диктовать на компьютере, её придётся скачать снова."),
         "SettingsKeyAsk": ("The key leaves the macOS Keychain. To recognise through OpenAI, you will enter it again.", "Ключ уйдёт из связки ключей macOS. Чтобы распознавать через OpenAI, его нужно будет ввести снова."),
         "SectionCharacter": ("character · temperament", "характер · темперамент"),
-        "SectionRemembers": ("what she remembers about you · {0} of {1}", "что она о тебе помнит · {0} из {1}"),
+        "SectionMemoryLong": ("long-term memory · {0} of {1}", "помнит надолго · {0} из {1}"),
+        "SectionMemoryRecent": ("recent · {0} of {1}", "недавнее · {0} из {1}"),
+        "MemoryLongNote": ("Aiko knows your rules of work and the pinned facts in every session. She recalls the rest when you bring up the topic.", "Правила работы и закреплённые факты Aiko знает в каждой сессии. Остальное вспоминает, когда ты называешь тему."),
+        "MemoryRecentNote": ("Aiko keeps a fact long-term once it has been useful on three different days. Say it as a rule, and she keeps it at once.", "Aiko запомнит факт надолго, когда он пригодится в три разных дня. Скажи его как правило, и она запомнит сразу."),
+        "MemorySave": ("Save", "Сохранить"),
+        "MemoryInferred": ("Aiko's conclusion", "вывод Aiko"),
+        "MemoryUseful": ("useful on {0} of {1} days", "пригодился в {0} из {1} дней"),
         "SectionCanDo": ("what she can do · skills · {0}", "что она умеет · навыки · {0}"),
         "VoiceLabel": ("voice", "голос"),
         "KeysSession": ("to session", "в сессию"),
@@ -762,6 +768,7 @@ public enum Strings {
         "KeysDeck": ("deck", "колода"),
         "KeysNotes": ("draft notes", "черновик заметок"),
         "OfficeWindowCard": ("card", "карточка"),
+        "OfficeWindowDecision": ("decision {0}", "решение {0}"),
         "OfficePropDeck": ("Deck", "Колода"),
         "OfficePropRelease": ("Release", "Релиз"),
         "OfficePropWave": ("Wave", "Волна"),
@@ -772,6 +779,7 @@ public enum Strings {
         "OfficePropGoal": ("Goal", "Цель"),
         "OfficePropWhen": ("When", "Когда"),
         "OfficePropSession": ("Session", "Сессия"),
+        "OfficePropMentions": ("Mentions", "Упоминают"),
         "OfficePropMonth": ("Month", "Месяц"),
         "OfficePropCards": ("Cards", "Карточки"),
         "OfficePropRepeat": ("Repeat", "Повтор"),
@@ -1937,7 +1945,7 @@ public enum Strings {
     /// Checks a game with numbers: the same test scene before and after a change.
     public static var skillAikoPlaytest: String { Strings.get("SkillAikoPlaytest") }
 
-    /// Improves work you've already seen, following your comments. The number of questions and f...
+    /// Improves work you've already seen, following your comments. The number of questions is se...
     public static var skillAikoPolishing: String { Strings.get("SkillAikoPolishing") }
 
     /// A model from Blender to Unity without mirrored or flipped parts: axes, normals, export an...
@@ -2396,7 +2404,7 @@ public enum Strings {
     /// OpenAI with your own key
     public static var voiceCloudTitle: String { Strings.get("VoiceCloudTitle") }
 
-    /// gpt-4o-transcribe. Better with terms, billed to your key.
+    /// gpt-transcribe. Better with terms, billed to your key.
     public static var voiceCloudWhat: String { Strings.get("VoiceCloudWhat") }
 
     /// This data goes there: the recording of your voice and the names of the folders, branches ...
@@ -2495,7 +2503,7 @@ public enum Strings {
     /// What changed: {0}
     public static var officeChanged: String { Strings.get("OfficeChanged") }
 
-    /// now you can: {0}
+    /// now: {0}
     public static var officeCriterionNow: String { Strings.get("OfficeCriterionNow") }
 
     /// Release feed
@@ -3065,8 +3073,26 @@ public enum Strings {
     /// character · temperament
     public static var sectionCharacter: String { Strings.get("SectionCharacter") }
 
-    /// what she remembers about you · {0} of {1}
-    public static var sectionRemembers: String { Strings.get("SectionRemembers") }
+    /// long-term memory · {0} of {1}
+    public static var sectionMemoryLong: String { Strings.get("SectionMemoryLong") }
+
+    /// recent · {0} of {1}
+    public static var sectionMemoryRecent: String { Strings.get("SectionMemoryRecent") }
+
+    /// Aiko knows your rules of work and the pinned facts in every session. She recalls the rest...
+    public static var memoryLongNote: String { Strings.get("MemoryLongNote") }
+
+    /// Aiko keeps a fact long-term once it has been useful on three different days. Say it as a ...
+    public static var memoryRecentNote: String { Strings.get("MemoryRecentNote") }
+
+    /// Save
+    public static var memorySave: String { Strings.get("MemorySave") }
+
+    /// Aiko's conclusion
+    public static var memoryInferred: String { Strings.get("MemoryInferred") }
+
+    /// useful on {0} of {1} days
+    public static var memoryUseful: String { Strings.get("MemoryUseful") }
 
     /// what she can do · skills · {0}
     public static var sectionCanDo: String { Strings.get("SectionCanDo") }
@@ -3113,6 +3139,9 @@ public enum Strings {
     /// card
     public static var officeWindowCard: String { Strings.get("OfficeWindowCard") }
 
+    /// decision {0}
+    public static var officeWindowDecision: String { Strings.get("OfficeWindowDecision") }
+
     /// Deck
     public static var officePropDeck: String { Strings.get("OfficePropDeck") }
 
@@ -3142,6 +3171,9 @@ public enum Strings {
 
     /// Session
     public static var officePropSession: String { Strings.get("OfficePropSession") }
+
+    /// Mentions
+    public static var officePropMentions: String { Strings.get("OfficePropMentions") }
 
     /// Month
     public static var officePropMonth: String { Strings.get("OfficePropMonth") }

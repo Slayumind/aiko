@@ -55,6 +55,9 @@ public static class PlanSelection
         _ => scale == PlanScale.Month ? row.Key == pick.Item : row.Release == pick.Item,
     };
 
+    /// Whether the name of a deck over its rows in a column stays bright: while any of them does.
+    public static bool Lit(PlanPick? pick, PlanGroup group, PlanScale scale) => pick is null || group.Rows.Any(row => Lit(pick, row, scale));
+
     /// Whether a division of a bar stays bright: a free place of the norm always, a division when
     /// any row it stands for is lit.
     public static bool Lit(PlanPick? pick, PlanColumn column, BarBlock block, PlanScale scale)

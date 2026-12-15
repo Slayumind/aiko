@@ -75,6 +75,8 @@ sealed class HoldFill : Border
 
         if (confirmed)
         {
+            // Before the step: it may hand the keys to another session at once.
+            SpentKey.Confirmed();
             Confirmed?.Invoke();
         }
     }

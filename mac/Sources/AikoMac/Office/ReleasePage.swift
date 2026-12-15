@@ -78,11 +78,13 @@ final class ReleasePage: DocumentPage {
     }
 
     /// Ship is a moment when it happens while the page is open (D-591): the cards light up one by one
-    /// under the counts. A wave that goes live lights its division: the small moment (D-592).
+    /// under the counts, each with a note, and the reward closes it (D-630); a release with no cards has
+    /// the reward alone. A wave that goes live lights its division: the small moment (D-592).
     private func playMoments(_ release: OfficeRelease) {
         let live = release.waves.filter(\.live).count
-        if wasShipped == false, release.shipped, let summary = OfficeReleases.summary(store.office, release.number), summary.cards > 0 {
-            lightOneByOne(summary.cards) { [weak self] in self?.cardsLit = $0 }
+        if wasShipped == false, release.shipped {
+            let cards = OfficeReleases.summary(store.office, release.number)?.cards ?? 0
+            ShipSound.play(lightOneByOne(cards) { [weak self] in self?.cardsLit = $0 })
         } else if let before = wasLive, live > before {
             lightOneByOne(live - before) { [weak self] in self?.wavesLit = before + $0 }
         }
@@ -322,13 +324,13 @@ struct ReleasePageView: View {
         if let release, !release.shipped {
             let columns: [RoadmapColumn] = [.thisMonth, .nextMonth, .later]
             BracketChoice(
-                words: [OfficeLook.month(ahead: 0), OfficeLook.month(ahead: 1), Strings.officeLater],
+                words: [OfficeLook.month(ahead: 0), OfficeLook.month(ahead: 1), Strings.officeWhenLater],
                 chosen: columns.firstIndex(of: OfficeReleases.columnOf(release, today))
             ) { at in
                 if let at { page.edit { OfficeReleases.plan($0, release.number, columns[at], today, .owner) } }
             }
         } else {
-            SmallText(release?.month.map(OfficeLook.monthName) ?? Strings.officeLater, Theme.muted)
+            SmallText(release?.month.map(OfficeLook.monthName) ?? Strings.officeWhenLater, Theme.muted)
         }
     }
 

@@ -19,6 +19,9 @@ static class Program
     static void Main(string[] args)
     {
         RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
+        ShipSound.Silent = true;
+        PinPainter.Off = true;
+        CheckHome.Open(args.FirstOrDefault() ?? "");
 
         // Before any window is made: the words are picked when a control is created. AIKO_TRY_LANGUAGE=
         // English or Russian draws in that language and leaves the settings file alone.
@@ -70,6 +73,14 @@ static class Program
         if (args is ["--show-button", var buttonState, ..])
         {
             ButtonCheck.Run(buttonState);
+            return;
+        }
+
+        // The icon of a pin written into a copy of a shortcut and read back: --try-pin copy.lnk icon.ico report.txt (D-632)
+        if (args is ["--try-pin", var shortcut, var pinIcon, var pinReport])
+        {
+            var pin = new PinShortcut(shortcut, null, FromButton: false);
+            File.WriteAllLines(pinReport, [$"before: {pin.Icon()}", $"put: {pin.Put(pinIcon)}", $"after: {pin.Icon()}"]);
             return;
         }
 
@@ -744,7 +755,7 @@ static class Program
         var ended = new ManualResetEventSlim(false);
         var console = new PseudoConsole(new PtyLaunch(
             "cmd.exe /c ping -n 6 127.0.0.1",
-            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+            ThisComputer.Home,
             new Dictionary<string, string?>()));
         console.TerminalOutput += (_, _) => printed.Set();
         console.Exited += _ => ended.Set();
@@ -799,7 +810,7 @@ static class Program
     private static void TryActivity()
     {
         var folder = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ClaudeConfigFolder.NamedFolderName("aiko-probe"));
+            ThisComputer.Home, ClaudeConfigFolder.NamedFolderName("aiko-probe"));
         var clock = System.Diagnostics.Stopwatch.StartNew();
         var faces = new List<string>();
 
@@ -810,7 +821,7 @@ static class Program
 
         void Send(string hookEvent)
         {
-            var start = new System.Diagnostics.ProcessStartInfo(BridgePath.Current()!, "hook")
+            var start = new System.Diagnostics.ProcessStartInfo(CheckBridge.Find()!, "hook")
             {
                 UseShellExecute = false,
                 CreateNoWindow = true,

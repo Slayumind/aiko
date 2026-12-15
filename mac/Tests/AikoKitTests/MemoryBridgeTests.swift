@@ -99,11 +99,12 @@ struct MemoryBridgeTests {
         let memory = MemoryFile(81, facts, [])
 
         let text = MemoryBridge.factsThatFit(memory)
+        let longTerm = MemoryBridge.longTermThatFits(memory) ?? ""
 
         #expect(text.utf16.count <= MemoryBridge.hookLimit)
-        #expect(text.contains("[F1]"))
-        #expect(text.contains("[F2]"))
-        #expect(text.contains("[F3]"))
+        #expect(longTerm.contains("[F1]"))
+        #expect(longTerm.contains("[F2]"))
+        #expect(longTerm.contains("[F3]"))
         #expect(MemoryPrompt.facts(memory).utf16.count > MemoryBridge.hookLimit)
     }
 
@@ -111,7 +112,7 @@ struct MemoryBridgeTests {
     func aKeyInTheMessageRefreshesTheFactAndTheFileIsWritten() {
         let memory = MemoryFile(3, [Self.fact(1, "Makes Aiko", "Aiko"), Self.fact(2, "Learns Swift", "Swift")], [])
 
-        let step = MemoryBridge.onPrompt(Self.promptInput("поправь отступ в Aiko"), memory.toJson(), Self.today)
+        let step = MemoryBridge.onPrompt(Self.promptInput("поправь отступ в Aiko"), memory.toJson(), Self.today, given: nil, Date(timeIntervalSince1970: 0))
 
         #expect(step.memoryJson != nil)
         let written = MemoryFile.fromJson(step.memoryJson).memory
@@ -124,7 +125,7 @@ struct MemoryBridgeTests {
     func aMessageThatTouchesNothingWritesNothing() {
         let memory = MemoryFile(2, [Self.fact(1, "Makes Aiko", "Aiko")], [])
 
-        let step = MemoryBridge.onPrompt(Self.promptInput("поправь отступ"), memory.toJson(), Self.today)
+        let step = MemoryBridge.onPrompt(Self.promptInput("поправь отступ"), memory.toJson(), Self.today, given: nil, Date(timeIntervalSince1970: 0))
 
         #expect(step.memoryJson == nil)
         #expect(step.output == nil)
@@ -133,7 +134,7 @@ struct MemoryBridgeTests {
     @Test
     func firstPersonBringsTheReminderAsPromptContext() {
         let step = MemoryBridge.onPrompt(
-            Self.promptInput("мне нравится, когда кнопки без заливки"), nil, Self.today)
+            Self.promptInput("мне нравится, когда кнопки без заливки"), nil, Self.today, given: nil, Date(timeIntervalSince1970: 0))
 
         #expect(Self.hook(step.output)?["hookEventName"]?.stringValue == "UserPromptSubmit")
         #expect(Self.context(step.output) == MemoryNudge.text)
@@ -142,7 +143,7 @@ struct MemoryBridgeTests {
 
     @Test
     func aBrokenFileIsNeverWrittenOverByAMessage() {
-        let step = MemoryBridge.onPrompt(Self.promptInput("я работаю над Aiko"), "not json", Self.today)
+        let step = MemoryBridge.onPrompt(Self.promptInput("я работаю над Aiko"), "not json", Self.today, given: nil, Date(timeIntervalSince1970: 0))
 
         #expect(step.memoryJson == nil)
         #expect(step.output != nil)
@@ -150,7 +151,7 @@ struct MemoryBridgeTests {
 
     @Test(arguments: ["", "not json", #"{"hook_event_name":"UserPromptSubmit"}"#])
     func hookInputWithoutAPromptDoesNothing(input: String) {
-        let step = MemoryBridge.onPrompt(input, nil, Self.today)
+        let step = MemoryBridge.onPrompt(input, nil, Self.today, given: nil, Date(timeIntervalSince1970: 0))
 
         #expect(step.output == nil)
         #expect(step.memoryJson == nil)

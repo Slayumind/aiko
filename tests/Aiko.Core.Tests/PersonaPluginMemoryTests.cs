@@ -37,14 +37,15 @@ public class PersonaPluginMemoryTests
     }
 
     [Fact]
-    public void The_rules_and_the_facts_are_two_hooks_at_the_start_of_a_session()
+    public void The_rules_and_the_two_shelves_are_three_hooks_at_the_start_of_a_session()
     {
         var start = Hooks(WithMemory).GetProperty("SessionStart")[0].GetProperty("hooks");
 
         // The working agreement is in the rules plugin (WorkingAgreementTests, CommandGuardCaseTests).
-        Assert.Equal(2, start.GetArrayLength());
+        Assert.Equal(3, start.GetArrayLength());
         Assert.Equal(MemoryBridgeMode.Rules, MemoryBridge.ModeFor(Args(start[0])));
         Assert.Equal(MemoryBridgeMode.Facts, MemoryBridge.ModeFor(Args(start[1])));
+        Assert.Equal(MemoryBridgeMode.LongTerm, MemoryBridge.ModeFor(Args(start[2])));
     }
 
     [Fact]

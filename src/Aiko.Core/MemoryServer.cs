@@ -72,6 +72,7 @@ public static class MemoryServer
         Meaning = McpWire.Text(arguments, "meaning"),
         Pin = McpWire.Flag(arguments, "pin"),
         Keys = McpWire.Strings(arguments, "keys"),
+        Source = McpWire.Text(arguments, "source"),
     };
 
     // Both always load: a memory that costs a search is a memory the model skips.
@@ -79,12 +80,13 @@ public static class MemoryServer
     [
         new(
             RememberTool,
-            "Save a new fact about the user to Aiko memory, or refresh an existing one by id.",
+            "Save a new fact about the user to Aiko memory, or say by its id that a fact was useful today.",
             [
                 new("category", "string", CategoryHelp, Enum: MemoryRules.Categories.Select(MemoryRules.NameOf).ToList()),
                 new("fact", "string", FactHelp),
                 new("meaning", "string", "Short note in English: what this changes in your answers."),
-                new("id", "string", "Id of an existing fact (F12) to refresh or reword it."),
+                new("id", "string", "Id of an existing fact (F12) that changed your answer, or to reword it."),
+                new("source", "string", SourceHelp, Enum: [MemoryEdits.Rule, MemoryEdits.Said, MemoryEdits.Inferred]),
                 new("pin", "boolean", "Pinned facts are never forgotten."),
                 new("keys", "array", KeysHelp, ItemType: "string", MaxItems: MemoryRules.MaxKeys),
             ],
@@ -109,6 +111,10 @@ public static class MemoryServer
     private const string FactHelp =
         "The fact in English, one short line. Quote the user's own words as they said them. "
         + "The fact, its meaning and keys together are at most 200 characters. Leave out when only refreshing.";
+
+    private const string SourceHelp =
+        "Where a new fact comes from. rule: the user said it as a rule or asked to remember it, it goes into "
+        + "long-term memory at once; said: their other words; inferred: your own conclusion.";
 
     private const string KeysHelp =
         "1-3 names or terms the user would say when this comes up again, in the user's own language "

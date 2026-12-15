@@ -9,7 +9,7 @@ namespace Aiko.App;
 /// Deleting the file gives a fresh one, which is the whole undo anybody needs.
 static class InstallId
 {
-    private static readonly string Path = ThisComputer.Folders.InstallIdFile;
+    private static string Path => ThisComputer.Folders.InstallIdFile;
 
     public static string Current()
     {

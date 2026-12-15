@@ -23,6 +23,10 @@ interface IDocumentHost
 
     void OpenRelease(OfficeStore store, int number);
 
+    /// A name in the words of a page leads to another page (D-644): it takes the place of this one in
+    /// the same panel, and Esc brings this one back. open makes it from what closes it.
+    void Follow(OfficeDocumentPage from, Func<Action, OfficeDocumentPage> open);
+
     /// Ctrl+Enter on the page: into the session of the card or release, a new one when none runs.
     void EnterSession(OfficeStore store, WorkKind kind, int number);
 

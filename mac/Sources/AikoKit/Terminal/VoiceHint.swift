@@ -85,6 +85,17 @@ public enum VoiceHint {
         return hint.isEmpty ? "" : hint + "."
     }
 
+    /// The items of the hint one by one, for a recogniser that takes a list (D-641). OpenAI refuses the
+    /// whole session when a keyword has "<", ">" or a line break.
+    public static func keywords(_ hint: String) -> [String] {
+        let items = hint.hasSuffix(".") ? String(hint.dropLast()) : hint
+        return items.split(separator: ",").map { item in
+            item.filter { $0 != "<" && $0 != ">" }
+                .split(whereSeparator: \.isNewline).joined(separator: " ")
+                .trimmingCharacters(in: .whitespaces)
+        }.filter { !$0.isEmpty }
+    }
+
     /// The language the recogniser is told to hear: the language of Aiko's interface (D-314).
     /// Automatic detection was worse and slower in the spike.
     public static func language(_ setting: AikoLanguage, systemLanguage: String) -> String {

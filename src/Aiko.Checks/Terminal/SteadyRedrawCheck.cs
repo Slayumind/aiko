@@ -26,6 +26,24 @@ static class SteadyRedrawCheck
             report.Add($"{(ok ? "PASS" : "FAIL")} {what}");
         }
 
+        // The mouse rests on a division: its tip opens, for the done cards as for the spend. A tip set
+        // on the bar as the mouse moved never showed (AIKO-690).
+        async Task TipsOf(string chart, List<FlatBar> bars)
+        {
+            var named = bars.Where(bar => bar.DivisionAt(Middle(bar))?.Tip is not null).ToList();
+            var tips = 0;
+            foreach (var bar in named)
+            {
+                bar.Point(Middle(bar));
+                await Task.Delay(1200);
+                tips += bar.TipForCheck is null ? 0 : 1;
+                bar.RaiseEvent(new System.Windows.Input.MouseEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0) { RoutedEvent = System.Windows.Input.Mouse.MouseLeaveEvent });
+                Check($"the tip of {chart} goes with the mouse", bar.TipForCheck is null);
+            }
+
+            Check($"a division of {chart} under the mouse says what it is ({tips} of {named.Count})", named.Count > 0 && tips == named.Count);
+        }
+
         var application = Tips.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
         application.Startup += async (_, _) =>
         {
@@ -116,6 +134,7 @@ static class SteadyRedrawCheck
                 scene.Go(new OfficePlace(OfficePage.Dashboard));
                 await Task.Delay(800);
                 var bars = Tree.Walk(scene).OfType<FlatBar>().ToList();
+
                 var deck = store.Office.Decks.FirstOrDefault();
                 if (deck is not null && bars.Count > 0)
                 {
@@ -129,6 +148,22 @@ static class SteadyRedrawCheck
                     await Task.Delay(500);
                     Check($"the light going away draws no bar again ({bars.Sum(bar => bar.DrawnForCheck) - drawn})", bars.Sum(bar => bar.DrawnForCheck) == drawn);
                 }
+
+                async Task<List<FlatBar>> DashboardAnew()
+                {
+                    scene.Go(new OfficePlace(OfficePage.Plan));
+                    scene.Go(new OfficePlace(OfficePage.Dashboard));
+                    await Task.Delay(800);
+                    return Tree.Walk(scene).OfType<FlatBar>().ToList();
+                }
+
+                // The week before this one: on a Monday the new week has no done card yet.
+                OfficeDashboardView.TryBack = 1;
+                await TipsOf("the done cards", await DashboardAnew());
+                OfficeDashboardView.TryBack = 0;
+                OfficeDashboardView.TrySpend = true;
+                await TipsOf("the spend", await DashboardAnew());
+                OfficeDashboardView.TrySpend = false;
 
                 // The light is one rule on every screen (Spotlight, D-595): only the opacity of a
                 // veil moves, so a fade there and back lays nothing out and draws no bar again, on
@@ -188,6 +223,8 @@ static class SteadyRedrawCheck
         application.Run();
         return failed ? 1 : 0;
     }
+
+    private static Point Middle(FlatBar bar) => new(bar.ActualWidth / 2, bar.ActualHeight - 2);
 
     /// The light of a deck there and back three times, after a first light that may cut the veils
     /// of the bars once: how many layouts the scene had and how many times a bar was drawn.

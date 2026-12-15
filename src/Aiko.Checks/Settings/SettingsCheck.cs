@@ -87,7 +87,7 @@ static class SettingsCheck
 
         // ---- environment 2 is renamed with Enter, and its command stays ----
         SettingsStore.SaveEnvironments(original);
-        var second = original.Second(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile))!;
+        var second = original.Second(ThisComputer.Home)!;
         var fresh = new SettingsPanel(panel.EnvironmentPage(1));
         ((Window)panel.Parent).Content = fresh;
         await Task.Delay(400);
@@ -127,7 +127,7 @@ static class SettingsCheck
         Click(checklist.FinishPairs.PointToScreen(new Point(20, 8)));
         await Task.Delay(1000);
 
-        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var home = ThisComputer.Home;
         var after = SettingsStore.LoadEnvironments();
         var unchanged = Describe(after, home) == Describe(original, home);
         var noteShown = third.PageHost.Content is EnvironmentPage { NotePanel.IsOpen: true };

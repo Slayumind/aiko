@@ -75,8 +75,8 @@ public static class OfficeBridge
     public static string? SourceIn(string? hookInput) => TextIn(hookInput, "source");
 
     /// What the start hook knows: its input and the variable Aiko's terminal sets for the session.
-    public static OfficeStart StartFrom(string environment, string? hookInput, string? sessionVariable) =>
-        new(environment, FolderIn(hookInput), SourceIn(hookInput), SessionId(sessionVariable));
+    public static OfficeStart StartFrom(string environment, string? hookInput, string? sessionVariable, string? officeFolder = null) =>
+        new(environment, FolderIn(hookInput), SourceIn(hookInput), SessionId(sessionVariable), officeFolder);
 
     public static string StartOutput(OfficeData office, OfficeStart start) =>
         MemoryBridge.HookOutput("SessionStart", StartText(office, start));

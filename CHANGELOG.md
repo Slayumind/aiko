@@ -6,6 +6,57 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 [semantic versioning](https://semver.org/spec/v2.0.0.html). The same notes in Russian are in
 [CHANGELOG.ru.md](CHANGELOG.ru.md), under the same headings.
 
+## [0.8.0] - 2026-12-15
+
+Aiko knows what you mean without a retelling: she starts a task from its card in the Office and
+remembers for months what matters about you.
+
+### Added
+
+- **Links in the text of a card.** A card, a decision (`D-12` from the `DECISIONS.md` of the project) or a
+  file named in the description, the checklist or a comment opens with a click, and Esc brings the card
+  back. A card also shows which cards name it.
+- **Shipping a release has a sound.** A note for the divisions of its bar, higher as the bar fills, and
+  a reward at the end. The bar is full in three seconds at most, however many cards there are.
+- **The pinned button shows Aiko on Windows.** Aiko's face and the ring of the limit show on the button
+  pinned to the taskbar, as on one that is not pinned.
+- **Long-term memory.** What you say as a rule Aiko keeps long-term at once, anything else after it was
+  useful on three different days. A session holds your rules whole and the rest as titles: a fact comes
+  by itself when you name its topic. In Settings, Personality shows both memories, and the button
+  with a disk keeps a recent fact long-term.
+
+### Changed
+
+- **The agent starts a new task from the Office.** It first looks for the cards on your task, and only then
+  goes to the web, the files or an answer. You no longer have to say that a card exists,
+  and a session does not open with a question about where the work comes from.
+- **Aiko brings up a fact when it matters.** She mentions a fact about you only when the answer is not
+  clear without it.
+- **Voice input hears through noise.** With your own OpenAI key Aiko now uses `gpt-transcribe`: on our
+  recordings with the noise of a room it gets half as many words wrong.
+- **New sounds.** The three sounds of the sessions now come from an eighties arcade.
+- **The polishing skill works by itself.** The agent makes the changes and measures each one; a second
+  agent looks once at the end, if you agree. You set the number of questions, not of rounds.
+
+### Fixed
+
+- **The card beside a session closes with its link.** Unlink the session with the cross, and the panel on
+  the right goes too. On Windows a click in the panel gives it the keys, so Esc closes it.
+- **A card opens from its release.** On Windows, with a deck by months, a click on a card in the panel
+  of a release only closed the panel. Now the card opens in any scale, the second time too.
+- **A held Space stays out of the next session.** Keep Space down after a session closed, and it no
+  longer types spaces into the session beside it.
+- **The charts of the dashboard say what they show.** On Windows a division under the mouse names its
+  card or release and the deck, and in Spend the deck and its tokens.
+- **The Plan goes quiet as a whole.** With a card or a release selected, the names of the other decks
+  fade with their rows.
+- **A click on a file never starts a program.** Without VS Code, Aiko shows a program or a script in
+  its folder. Other files open as before.
+- **The settings button on the Mac.** While the settings are open, its highlight reaches the edge of
+  the window.
+- **Releases move between months on a deck.** On Windows a release did not lift off in the month view of
+  a deck. Now you drag it to another month or to another place in the same one, the end included.
+
 ## [0.7.0] - 2026-12-13
 
 The Office moves into Aiko: one plan for you and your agents, in the window and in files on your

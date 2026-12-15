@@ -110,7 +110,7 @@ static class OfficeSnapshot
     /// AIKO_TRY_PLAN_SCALE=month opens the Plan in the month scale; AIKO_TRY_PLAN_PICK selects on it
     /// «card:Aiko:592», «release:Work:64», «deck:SL» or «column:1». AIKO_TRY_DECKS_PICK=<code> selects
     /// a deck of the register, AIKO_TRY_DECK_PICK=card:<n> or release:<n> a card or a release of a
-    /// deck, AIKO_TRY_EDIT=1 opens the deck panel on a deck, AIKO_TRY_NEW_CARD=1 the field of a new
+    /// deck, AIKO_TRY_DECK_SCALE=month a deck by months, AIKO_TRY_EDIT=1 opens the deck panel on a deck, AIKO_TRY_NEW_CARD=1 the field of a new
     /// card.
     public static void OpenDoors()
     {
@@ -128,6 +128,7 @@ static class OfficeSnapshot
 
         // AIKO_TRY_DASH_LIGHT=<code> lights a deck, as the pointer on it in the column of decks does.
         OfficeDashboardView.TryLight = Environment.GetEnvironmentVariable("AIKO_TRY_DASH_LIGHT");
+        OfficeDeckView.TryScale = Environment.GetEnvironmentVariable("AIKO_TRY_DECK_SCALE") is "month" or "Month" ? Aiko.Core.Office.DeckScale.Month : null;
         OfficeDeckView.TryPick = Environment.GetEnvironmentVariable("AIKO_TRY_DECK_PICK");
         OfficeDeckView.TryEdit = Environment.GetEnvironmentVariable("AIKO_TRY_EDIT") == "1";
         OfficeDeckView.TryAdding = Environment.GetEnvironmentVariable("AIKO_TRY_NEW_CARD") == "1";

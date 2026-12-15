@@ -43,6 +43,13 @@ abstract class OfficeDocumentPage : Grid
         Unloaded += (_, _) => Scene.PreviewKeyUp -= Up;
     }
 
+    /// The page was opened from the words of another one (D-644): Esc goes back to it.
+    public bool Followed { get; set; }
+
+    /// The card or the release of the page, for a screen that moves it along its row; null for a page
+    /// of something else.
+    public virtual OfficeWork? Work => null;
+
     /// Esc with no question open: the screen clears the selection.
     public void Close() => CloseWindow();
 
@@ -68,7 +75,7 @@ abstract class OfficeDocumentPage : Grid
 
     /// The pairs of the page for the keys line of the screen, each with what it does.
     public IReadOnlyList<KeyAction> KeyActions =>
-        [.. Keys().Select(key => new KeyAction(key.Pair, () => Press(key), key.Pair.Holds ? ReleaseHolds : null))];
+        [.. Pairs().Select(key => new KeyAction(key.Pair, () => Press(key), key.Pair.Holds ? ReleaseHolds : null))];
 
     /// Whether the page is still the one of these: a screen keeps its page while the same card or
     /// release stays selected.
@@ -104,7 +111,7 @@ abstract class OfficeDocumentPage : Grid
         }
 
         var name = InputKeys.NameOf(key, modifiers);
-        if (name is null || DocumentKeys.ActionOf(Keys(), name) is not { } action)
+        if (name is null || DocumentKeys.ActionOf(Pairs(), name) is not { } action)
         {
             return false;
         }
@@ -203,6 +210,27 @@ abstract class OfficeDocumentPage : Grid
     /// The pairs of the keys line now, from the core.
     protected abstract IReadOnlyList<DocumentKey> Keys();
 
+    private IReadOnlyList<DocumentKey> Pairs() => Followed ? DocumentKeys.Followed(Keys()) : Keys();
+
+    /// A name in the words of the page was clicked (D-644): a card or a decision opens in this panel,
+    /// a file in the editor.
+    protected void OpenLink(OfficeStore store, OfficeDeck? deck, CardLink link)
+    {
+        switch (link.Kind)
+        {
+            case CardLinkKind.Card:
+                var number = int.Parse(link.Target, System.Globalization.CultureInfo.InvariantCulture);
+                Scene.Follow(this, close => new OfficeCardPage(Scene, store, number, close));
+                break;
+            case CardLinkKind.Decision:
+                Scene.Follow(this, close => new OfficeDecisionPage(Scene, store, deck, link.Target, close));
+                break;
+            case CardLinkKind.File:
+                ShellLinks.Open(link.Line is { } line ? $"{link.Target}:{line}" : link.Target, "");
+                break;
+        }
+    }
+
     /// Runs an action of the page: the session, done or ship, the deck, a comment, the title.
     protected abstract void Do(DocumentAction action);
 
@@ -227,28 +255,40 @@ abstract class OfficeDocumentPage : Grid
     }, DispatcherPriority.Input);
 
     /// The moment of done or ship (mock-judge, mock-rw2): the divisions of the bar light up one by
-    /// one, 160 ms apart. Without motion they are lit at once. show draws the bar with so many lit.
-    protected void LightOneByOne(int count, Action<int> show)
+    /// one, 160 ms apart, and faster when there are many (FillMoment). Without motion they are lit at
+    /// once. show draws the bar with so many lit. Gives back the moment, for its sound. The count
+    /// follows the clock, not the ticks, so a late tick catches up and the light stays with the sound.
+    protected FillMoment LightOneByOne(int count, Action<int> show)
     {
         _moment?.Stop();
+        var usual = Motion.Screen.TimeSpan.TotalMilliseconds;
         if (!Motion.IsOn || count == 0)
         {
             show(count);
-            return;
+            return FillMoment.Still(usual);
         }
 
+        var moment = new FillMoment(count, usual);
         var lit = 0;
         show(lit);
-        _moment = new DispatcherTimer(DispatcherPriority.Render) { Interval = Motion.Screen.TimeSpan };
-        _moment.Tick += (_, _) =>
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var timer = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(moment.StepMs) };
+        timer.Tick += (_, _) =>
         {
-            show(++lit);
+            var now = moment.LitAt(clock.Elapsed.TotalMilliseconds);
+            if (now > lit)
+            {
+                show(lit = now);
+            }
+
             if (lit >= count)
             {
-                _moment.Stop();
+                timer.Stop();
             }
         };
-        _moment.Start();
+        _moment = timer;
+        timer.Start();
+        return moment;
     }
 
     /// A part with nothing to show takes no room.

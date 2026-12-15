@@ -45,6 +45,14 @@ struct OfficePlace: Hashable {
         self.card = card
     }
 
+    /// Whether the screen of this place has its card or release selected; a place that names
+    /// neither asks for nothing.
+    func shows(_ selected: OfficeWork?) -> Bool {
+        if let card { return selected?.kind == .card && selected?.number == card }
+        guard let release else { return true }
+        return selected?.kind == .release && selected?.number == release
+    }
+
     /// The Deck screen with a card or a release of an environment selected; the Plan when it has no
     /// deck.
     static func of(_ office: OfficeData, _ environment: String, _ kind: WorkKind, _ number: Int) -> OfficePlace {
@@ -69,6 +77,8 @@ struct OfficeWork {
     let store: OfficeStore
     let kind: WorkKind
     let number: Int
+
+    func same(_ other: OfficeWork?) -> Bool { other.map { $0.store === store && $0.kind == kind && $0.number == number } ?? false }
 }
 
 /// What a card or a release page needs from the place that shows it: a screen of the Office
@@ -88,6 +98,10 @@ protocol DocumentHost: AnyObject {
     /// A card of a release, or the release of a card, was asked for from the page.
     func openCard(_ store: OfficeStore, _ number: Int)
     func openRelease(_ store: OfficeStore, _ number: Int)
+
+    /// A name in the words of a page leads to another page (D-644): it takes the place of this one in
+    /// the same panel, and Esc brings this one back.
+    func follow(_ from: DocumentPage, _ page: DocumentPage)
 
     /// Cmd+Enter on the page: into the session of the card or release, a new one when none runs.
     func enterSession(_ store: OfficeStore, _ kind: WorkKind, _ number: Int)

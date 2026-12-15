@@ -40,8 +40,9 @@ final class CloudRecognizer: @unchecked Sendable {
     /// Nil when no key is stored or the socket did not open; refused hears the HTTP status when
     /// OpenAI answered the handshake with an error.
     ///
-    /// No language is named. With a language and a hint, gpt-4o-transcribe translated an English
-    /// sentence into Russian, or answered with the hint itself (D-318).
+    /// Both languages are named at once: with one, the model before this translated an English
+    /// sentence into Russian (D-318). The hint goes as keywords and not as a prompt: in noise the
+    /// prompt cost more wrong words (D-641).
     static func open(hint: String, refused: (Int) -> Void) async -> CloudRecognizer? {
         guard let bearer = VoiceKey.load() else { return nil }
         let (socket, status) = await AikoHttp.socket(address, bearer: bearer)
@@ -60,7 +61,11 @@ final class CloudRecognizer: @unchecked Sendable {
                 "audio": [
                     "input": [
                         "format": ["type": "audio/pcm", "rate": 24000],
-                        "transcription": ["model": VoiceModel.cloudModel, "prompt": hint],
+                        "transcription": [
+                            "model": VoiceModel.cloudModel,
+                            "languages": VoiceModel.cloudLanguages,
+                            "keywords": VoiceHint.keywords(hint),
+                        ] as [String: Any],
                         "turn_detection": [
                             "type": "server_vad", "threshold": 0.5, "prefix_padding_ms": 300, "silence_duration_ms": 500,
                         ] as [String: Any],

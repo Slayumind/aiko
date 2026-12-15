@@ -32,8 +32,8 @@ skill teaches how to write and how to keep the context small.
 Context is a limited resource: take the smallest set of facts that lets you act, and load more
 only when you need it.
 
-1. At the start of a session the Office asks: work from the Office, or something new? From the
-   Office, read what is for today (`office_focus`) and the deck of the folder (`office_decks` marks it).
+1. A task the owner names starts with a look in the Office for what is known of it. When he names no
+   task, offer what is for today (`office_focus`); `office_decks` marks the deck of the folder.
 2. Read lists short (`office_list` with `deck`, `release`, `when` or `query`), then open only the
    cards you work on (`office_show` with their references). Do not show whole decks.
 3. Follow links on demand: the blockers of a card, its release (`office_release`), the decisions it

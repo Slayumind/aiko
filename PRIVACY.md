@@ -75,15 +75,17 @@ the update check.
   where it stopped in each file, so it reads only what is new. Nothing of it leaves your computer.
 - **Your message, where the personality is on.** Aiko's memory comes with her personality: they
   are turned on together for an environment. There Claude Code hands each message you send to a
-  second hook of Aiko. It looks for two things: the keys of the facts in the memory, to note that a
-  fact came up again today, and words like "I" or "my", to remind the model that the message may
-  hold something worth remembering. The message is read in memory and is **not** stored, logged
-  or sent anywhere by Aiko.
-- **The memory file.** What the model saves about you, at most 42 short facts, is kept in one file
-  on your computer, `memory.json` next to Aiko's settings. It is given to the model at the start of
-  a session in the environments where the personality is on. You can read, change and erase it on
-  the Personality page, or open the file itself. Turning the personality off does not erase it.
-  Removing Aiko asks whether to keep it (see "Where Aiko keeps things").
+  second hook of Aiko. The hook looks for two things. The first is the keys of the facts in the
+  memory: it notes that a fact came up again today and gives the model the facts you named. The
+  second is words like "I" or "my": it reminds the model that the message may hold something worth
+  remembering. The message is read in memory and is **not** stored, logged or sent anywhere by Aiko.
+- **The memory file.** What the model saves about you, at most 42 recent short facts and 67
+  long-term ones, is kept in one file on your computer, `memory.json` next to Aiko's settings. It is
+  given to the model at the start of a session in the environments where the personality is on: some
+  long-term facts only as titles, and whole when you name their topic. So that a fact is given once,
+  Aiko notes the ids of the facts each session got, such as F12, for eight days. You can read, change
+  and erase the memory on the Personality page, or open the file itself. Turning the personality off
+  does not erase it. Removing Aiko asks whether to keep it (see "Where Aiko keeps things").
   Aiko never sends it anywhere; the model you talk to sees it, as it sees everything else in the
   session.
 - **Permission lines.** Aiko adds a rule to an environment's `settings.json` so the model can use
@@ -209,7 +211,7 @@ on, on the **Terminal** page in settings, and you choose who listens.
   `ggml-small.bin`, 465 MB, from Aiko's own release on GitHub, and checks its SHA-256 before it uses
   it. The sound is read on your computer and goes nowhere.
 - **OpenAI with your own key**. Each recording is sent to `api.openai.com` with the model
-  `gpt-4o-transcribe` and your key, and is billed to that key. The page says this next to the
+  `gpt-transcribe` and your key, and is billed to that key. The page says this next to the
   choice.
 
 What goes with the sound, as a hint to the recogniser: the name of the session's folder, its git
@@ -250,8 +252,12 @@ Without direct mode, Aiko never touches the token.
   log, the speech model of voice input in `models` once you turn it on, `permissions` with the open
   questions of the guard and the kinds of commands you allowed for a session, Aiko's plugins (the
   rules plugin in every environment, the personality plugin and the Office plugin where those are
-  on), the local marketplace with the skills, and, where the personality is on, the session state
-  files.
+  on), the local marketplace with the skills, the pictures for Aiko's button on the taskbar in `pin`,
+  and, where the personality is on, the session state files and `memory-given.json` with the ids of
+  the facts each session got.
+- The shortcut Windows keeps for Aiko, if you pinned it to the taskbar: while the window is open, Aiko
+  changes its icon to show her face and your limits. The usual icon comes back when you close the
+  window or remove Aiko. An icon you chose yourself stays.
 - Windows Credential Manager (the Keychain on macOS): your OpenAI key for voice input, if you
   saved one. On macOS the speech model is in `~/Library/Caches/Aiko/models`.
 - `%USERPROFILE%\.claude*\settings.json`: one line added by Aiko, with a copy of the original next

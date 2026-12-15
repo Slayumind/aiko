@@ -2,18 +2,26 @@ import Foundation
 
 /// What the start hook knows about the session: the environment, the folder from the "cwd" of its
 /// input, why the session started (its "source"), and the id Aiko's terminal gave it, or nil
-/// outside the terminal.
+/// outside the terminal. OfficeFolder is the folder of the Office of the environment.
 public struct OfficeStart: Sendable, Equatable {
     public let environment: String
     public let folder: String?
     public let source: String?
     public let session: String?
+    public let officeFolder: String?
 
-    public init(_ environment: String, folder: String? = nil, source: String? = nil, session: String? = nil) {
+    public init(_ environment: String, folder: String? = nil, source: String? = nil, session: String? = nil, officeFolder: String? = nil) {
         self.environment = environment
         self.folder = folder
         self.source = source
         self.session = session
+        self.officeFolder = officeFolder
+    }
+
+    /// The session runs in the folder of the Office itself: its work can be about any deck.
+    public var inOffice: Bool {
+        guard let folder, let officeFolder else { return false }
+        return FolderPaths.same(folder, officeFolder)
     }
 
     /// After /compact and on resume the conversation goes on: the owner is not asked again where
@@ -43,27 +51,37 @@ public enum OfficeStartText {
     /// is named, or the window never shows the release (D-607).
     public static let link = "When the owner names a release or a card to work on, link this session to it with office_session_link at once, before the review: Aiko shows the release of a session only when it is linked."
 
+    private static let inOfficeLine = "This is the folder of the Office itself: the work can be about any deck."
+
+    /// Without it the agent takes a task that sounds complete for complete, and goes to the web past
+    /// the cards (D-639, D-640). The owner does not warn that a card exists.
+    public static let firstStep = "The first step of every new task of the owner, whatever it is about: look in the Office for what is already known of it (office_list with one name or word from the message at a time, when: all, then office_show). Only then the web, the files or an answer. The owner does not say that a card exists: he expects you to know. A general question or a small text, such as a translation, needs no look."
+
     public static func write(_ office: OfficeData, _ start: OfficeStart) -> String {
         let work = OfficeWorkNow.of(office, start.session)
 
         // A folder of no deck, with no card linked to the session, is likely not work of the
         // Office at all (VS Code in somebody's project): one quiet line, no question and no rules.
         // The rules are in the office skill for when the owner asks (D-601).
-        if work == nil && OfficeRefs.deckOfFolder(office, start.folder) == nil {
+        if work == nil && !start.inOffice && OfficeRefs.deckOfFolder(office, start.folder) == nil {
             return quiet(start.environment)
         }
 
-        var sections: [StartSection] = [
-            .fixed(intro(start.environment)),
-            .fixed(opening(start, linked: work != nil)),
-            .fixed(deckLine(office, start.folder, goesOn: start.goesOn)),
-        ]
+        var sections: [StartSection] = [.fixed(intro(start.environment))]
+
+        // A new conversation gets no question first: a weaker model answered a clear task with it (D-643).
+        if start.goesOn {
+            sections.append(.fixed(goOn(linked: work != nil)))
+        }
+
+        sections.append(.fixed(start.inOffice ? inOfficeLine : deckLine(office, start.folder, goesOn: start.goesOn)))
         if let work {
             sections.append(.fitting { room in OfficeWorkNow.fit(office, work, room) })
         } else if start.session != nil {
             sections.append(.fixed(link))
         }
 
+        sections.append(.fixed(firstStep))
         sections.append(.fixed(rules))
         return compose(sections, MemoryBridge.hookLimit)
     }
@@ -94,11 +112,9 @@ public enum OfficeStartText {
         "Aiko Office: the environment \"\(environment)\" has an Office of decks, cards and releases. The office_* tools read and change it: office_focus, office_list, office_show, office_add, office_move, office_check, office_comment and others."
     }
 
-    /// The first question to the owner, or after a compaction the word to go on.
-    private static func opening(_ start: OfficeStart, linked: Bool) -> String {
-        !start.goesOn
-            ? "Before the work starts, ask the owner one short question: do we work from the Office or on something new?"
-            : "The conversation was compacted or resumed: do not ask again where the work comes from, go on with the work \(linked ? "below" : "of this conversation")."
+    /// After a compaction or on resume, the word to go on.
+    private static func goOn(linked: Bool) -> String {
+        "The conversation was compacted or resumed: do not ask again where the work comes from, go on with the work \(linked ? "below" : "of this conversation")."
     }
 
     /// The deck of this folder and its cards for today. When the conversation goes on, the line
@@ -107,14 +123,14 @@ public enum OfficeStartText {
         guard let deck = OfficeRefs.deckOfFolder(office, folder) else {
             return goesOn
                 ? "This folder belongs to no deck."
-                : "This folder belongs to no deck. If the owner works from the Office, ask which deck or card; office_decks lists them."
+                : "This folder belongs to no deck. If the owner names no task, ask which deck or card; office_decks lists them."
         }
 
         let today = OfficeDay.open(office, .today).filter { $0.deck == deck.code }
         if today.isEmpty {
             return goesOn
                 ? "This folder is the deck \(deck.code) · \(deck.name). Nothing in it is for today."
-                : "This folder is the deck \(deck.code) · \(deck.name). Nothing in it is for today: if the owner works from the Office, ask what to take for today."
+                : "This folder is the deck \(deck.code) · \(deck.name). Nothing in it is for today: if the owner names no task, ask what to take for today."
         }
 
         let limit = OfficeBridge.startCards
@@ -123,7 +139,7 @@ public enum OfficeStartText {
             .joined(separator: "; ")
         let more = today.count > limit ? " and \(today.count - limit) more" : ""
         let line = "This folder is the deck \(deck.code) · \(deck.name). Its cards for today: \(cards)\(more)."
-        return goesOn ? line : line + " Offer these as the work from the Office."
+        return goesOn ? line : line + " If the owner names no task, offer these."
     }
 
     /// The rules of the agent in the Office in a few lines.

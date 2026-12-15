@@ -10,7 +10,7 @@ namespace Aiko.App;
 
 public partial class EnvironmentPage : UserControl, IKeyedPage
 {
-    private static readonly string Home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+    private static string Home => ThisComputer.Home;
 
     private readonly EnvironmentsEditor _editor;
 

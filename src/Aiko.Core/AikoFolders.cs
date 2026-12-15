@@ -67,6 +67,9 @@ public sealed record AikoFolders(PlatformConventions Platform, string SettingsBa
     /// The questions of the hook before a command that cannot be undone, and the answers (D-594).
     public string PermissionsFolder => Platform.Join(LocalFolder, "permissions");
 
+    /// Which long-term facts each session has got (MemoryGiven). A cache: losing it costs a repeated line.
+    public string MemoryGivenFile => Platform.Join(LocalFolder, "memory-given.json");
+
     /// What each session already heard of its limit (LimitVoice), one file per environment.
     public string LimitVoiceFile(string name) => Platform.Join(LocalFolder, "limit-voice", name + ".json");
 
@@ -75,6 +78,9 @@ public sealed record AikoFolders(PlatformConventions Platform, string SettingsBa
 
     /// The pictures pasted into the editor of one session. The folder goes when the session is closed.
     public string PicturesFolder(string sessionId) => Platform.Join(LocalFolder, "pictures", sessionId);
+
+    /// The pictures Aiko puts on its pin on the taskbar. Windows only.
+    public string PinPicturesFolder => Platform.Join(LocalFolder, "pin");
 
     /// The last answers of the usage API.
     public string DirectCacheFolder => Platform.Join(LocalFolder, "direct");

@@ -32,7 +32,14 @@ enum OfficePage
 /// the release to show first. A screen of all environments has no environment. Filter is the group
 /// the search opens on: Ctrl+Shift+K opens it on the conversations (D-557).
 /// Card is the card to select on the Deck screen; a Release is selected there too (D-579).
-sealed record OfficePlace(OfficePage Page, string? Deck = null, int? Release = null, string? Environment = null, SearchGroup? Filter = null, int? Card = null);
+sealed record OfficePlace(OfficePage Page, string? Deck = null, int? Release = null, string? Environment = null, SearchGroup? Filter = null, int? Card = null)
+{
+    /// Whether the screen of this place has its card or release selected; a place that names
+    /// neither asks for nothing.
+    public bool Shows(OfficeWork? selected) => Card is { } card
+        ? selected is { Kind: WorkKind.Card } && selected.Number == card
+        : Release is not { } release || (selected is { Kind: WorkKind.Release } && selected.Number == release);
+}
 
 /// What the Office sees of the window around it: the latest limits of an environment by its name,
 /// for the column of decks and the dashboard (D-595), and how many agents wait, for the dashboard
@@ -79,7 +86,7 @@ abstract class OfficeView
 
     /// The card or the release selected on the screen, which Ctrl+Enter goes into; null when the
     /// selection is something else or nothing.
-    protected abstract OfficeWork? Selected { get; }
+    protected internal abstract OfficeWork? Selected { get; }
 
     /// For the keys line: whether a session works on the selected already, null with no card or
     /// release selected.
@@ -151,10 +158,13 @@ abstract class OfficeView
         return true;
     }
 
-    /// One step of the selected along its row, from the screen or from the page in the panel.
-    private void Move(int direction)
+    /// One step along its row: of the selected from the screen, of its own card or release from the
+    /// page in the panel.
+    private void Move(int direction) => Move(direction, Selected);
+
+    private void Move(int direction, OfficeWork? moved)
     {
-        if (Selected is not { } work)
+        if (moved is not { } work)
         {
             return;
         }
@@ -171,6 +181,14 @@ abstract class OfficeView
     /// The page for the panel now, drawn again from the store when it is kept.
     protected OfficeDocumentPage? PanelPage()
     {
+        if (_followed.Count > 0 && Selected == _followedFrom)
+        {
+            var top = _followed.Peek();
+            top.Refresh();
+            return top;
+        }
+
+        _followed.Clear();
         if (Selected is { } work)
         {
             _draft = null;
@@ -187,6 +205,38 @@ abstract class OfficeView
         }
 
         return _page = _draft;
+    }
+
+    /// The pages opened one from another by the names in their words (D-644), the last on top. They
+    /// stand over the page of the selected, and go when something else is selected.
+    private readonly Stack<OfficeDocumentPage> _followed = new();
+    private OfficeWork? _followedFrom;
+
+    /// A page opened from the words of the one in the panel; closed, it gives the place back, at the
+    /// line where the person left it.
+    public void Follow(Func<Action, OfficeDocumentPage> open)
+    {
+        var left = Split.PanelScroll.VerticalOffset;
+        OfficeDocumentPage? page = null;
+        page = Wired(open(Later(() =>
+        {
+            if (_followed.TryPeek(out var top) && top == page)
+            {
+                _followed.Pop();
+                ShowFollowed();
+                Split.PanelScroll.ScrollToVerticalOffset(left);
+            }
+        })));
+        page.Followed = true;
+        _followedFrom = Selected;
+        _followed.Push(page);
+        ShowFollowed();
+    }
+
+    private void ShowFollowed()
+    {
+        Split.FadeNext();
+        Refresh();
     }
 
     /// R: a new release of a deck in the panel, where a release opens (D-579).
@@ -254,7 +304,7 @@ abstract class OfficeView
     {
         page.KeysChanged += DrawKeys;
         page.Stepped += Step;
-        page.Moved += Move;
+        page.Moved += direction => Move(direction, page.Work ?? Selected);
         return page;
     }
 
@@ -487,6 +537,13 @@ sealed class OfficeScene : Border, IDocumentHost
     {
         if (place == Place)
         {
+            // The person may have selected something else there since: the card asked for opens again.
+            if (!place.Shows(_view?.Selected))
+            {
+                ShowPlace();
+                return;
+            }
+
             Redraw();
             return;
         }
@@ -519,6 +576,8 @@ sealed class OfficeScene : Border, IDocumentHost
             Go(PlaceOf(store.Office, store.Environment.Name, WorkKind.Release, number));
         }
     }
+
+    public void Follow(OfficeDocumentPage from, Func<Action, OfficeDocumentPage> open) => _view?.Follow(open);
 
     /// The scale the Plan was left in: it opens there again while the window lives (D-586).
     public PlanScale PlanScale { get; set; } = OfficePlanView.TryScale;

@@ -163,6 +163,14 @@ struct OfficeDashboardCaseTests {
         }
     }
 
+    @Test
+    func aDivisionSaysWhatItStandsFor() {
+        for row in Self.cases["tips"]?.arrayValue ?? [] {
+            let parts = row.arrayValue ?? []
+            #expect(OfficeDashboard.tip(Self.strings(parts[0]), parts[1].stringValue ?? "") == parts[2].stringValue)
+        }
+    }
+
     private static func strings(_ node: JsonNode?) -> [String] {
         (node?.arrayValue ?? []).map { $0.stringValue ?? "" }
     }

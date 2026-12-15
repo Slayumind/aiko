@@ -1008,6 +1008,11 @@ public class SharedCaseTests
             Assert.Equal(expected, FileLink.Parse(row.GetProperty("text").GetString()));
         }
 
+        foreach (var row in cases.GetProperty("runs").EnumerateArray())
+        {
+            Assert.Equal(row.GetProperty("runs").GetBoolean(), FileLink.Runs(row.GetProperty("path").GetString()!));
+        }
+
         foreach (var row in cases.GetProperty("targets").EnumerateArray())
         {
             LinkTarget expected = row.GetProperty("kind").GetString() switch

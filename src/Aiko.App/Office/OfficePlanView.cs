@@ -142,7 +142,7 @@ sealed class OfficePlanView : OfficeView
         }
     }
 
-    protected override OfficeWork? Selected => PlanSelection.Work(_pick) is { } key
+    protected internal override OfficeWork? Selected => PlanSelection.Work(_pick) is { } key
         ? new OfficeWork(Scene.StoreOf(key.Environment), _pick!.Kind == PlanPickKind.Card ? WorkKind.Card : WorkKind.Release, key.Number)
         : null;
 
@@ -352,7 +352,7 @@ sealed class OfficePlanView : OfficeView
         {
             var deckSelected = _pick is { Kind: PlanPickKind.Deck } pick && pick.Deck == group.Deck;
             var veiled = new VeiledGroup();
-            veiled.Rows.Children.Add(_look.DeckHead(group.Deck, group.Rows.Count, deckSelected, () => Select(PlanPick.OfDeck(group.Deck))));
+            veiled.Rows.Children.Add(_look.DeckHead(group.Deck, group.Rows.Count, deckSelected, () => Select(PlanPick.OfDeck(group.Deck)), PlanSelection.Lit(_pick, group, board.Scale)));
             foreach (var row in group.Rows)
             {
                 veiled.Rows.Children.Add(Row(board, row));

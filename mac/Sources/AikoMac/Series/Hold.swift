@@ -48,6 +48,8 @@ final class HoldModel: ObservableObject {
             frames = nil
         }
         if done {
+            // Before the step: it may hand the keys to another session at once.
+            SpentKey.confirmed()
             confirmed?()
         }
     }

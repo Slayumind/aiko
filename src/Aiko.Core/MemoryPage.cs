@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Aiko.Core;
 
 /// One fact as the settings window shows it. TooLong marks a fact that the model does not get:
@@ -5,6 +7,14 @@ namespace Aiko.Core;
 public sealed record MemoryPageFact(MemoryFact Fact, int Length)
 {
     public bool TooLong => !MemoryRules.Fits(Length);
+
+    /// The quiet words beside the keys (D-634), only what stands out: a conclusion of Aiko, and the
+    /// useful days a recent fact has. Empty for the rest.
+    public string Marks => string.Join(" · ", new[]
+    {
+        Fact.Inferred ? Strings.MemoryInferred : null,
+        Fact.UsefulDays.Count > 0 ? string.Format(CultureInfo.CurrentCulture, Strings.MemoryUseful, Fact.UsefulDays.Count, MemoryRules.UsefulDaysToKeep) : null,
+    }.OfType<string>());
 }
 
 /// One category with its count against its quota.
@@ -16,29 +26,44 @@ public sealed record MemoryPageSection(MemoryCategory Category, int Quota, IRead
     public bool Full => Count >= Quota;
 }
 
-/// What the memory block of the settings window shows: every number and mark on it. The window
-/// only draws this, so the decisions can be tested without a window.
-public sealed record MemoryPage(IReadOnlyList<MemoryPageSection> Sections, int SetAside)
+/// One of the two memories: what Aiko remembers for long, or the recent facts.
+public sealed record MemoryShelf(bool LongTerm, IReadOnlyList<MemoryPageSection> Sections)
 {
     public int Count => Sections.Sum(s => s.Count);
 
     public int Capacity => Sections.Sum(s => s.Quota);
 
+    public string Title => string.Format(CultureInfo.CurrentCulture, LongTerm ? Strings.SectionMemoryLong : Strings.SectionMemoryRecent, Count, Capacity);
+
+    /// How facts come here and when the model sees them.
+    public string Note => LongTerm ? Strings.MemoryLongNote : Strings.MemoryRecentNote;
+}
+
+/// What the memory block of the settings window shows: every number and mark on it, the long-term
+/// shelf first (D-634). The window only draws this, so the decisions can be tested without a window.
+public sealed record MemoryPage(MemoryShelf LongTerm, MemoryShelf Recent, int SetAside)
+{
+    public IReadOnlyList<MemoryShelf> Shelves => [LongTerm, Recent];
+
+    public int Count => LongTerm.Count + Recent.Count;
+
     /// Facts the model does not get because they are over the limit.
-    public int TooLong => Sections.Sum(s => s.Facts.Count(f => f.TooLong));
+    public int TooLong => Shelves.Sum(shelf => shelf.Sections.Sum(s => s.Facts.Count(f => f.TooLong)));
 
     /// Nothing to show and nothing to erase.
     public bool Empty => Count == 0 && SetAside == 0;
 
-    public static MemoryPage From(MemoryFile memory) =>
-        new(
-            MemoryRules.Categories
-                .Select(category => new MemoryPageSection(
-                    category,
-                    MemoryRules.Quota(category),
-                    memory.In(category).Select(f => new MemoryPageFact(f, MemoryRules.LengthOf(f))).ToList()))
-                .ToList(),
-            memory.SetAside.Count);
+    public static MemoryPage From(MemoryFile memory)
+    {
+        MemoryShelf Shelf(bool longTerm) => new(
+            longTerm,
+            [.. MemoryRules.Categories.Select(category => new MemoryPageSection(
+                category,
+                MemoryRules.Quota(category, longTerm),
+                [.. memory.In(category, longTerm).Select(f => new MemoryPageFact(f, MemoryRules.LengthOf(f)))]))]);
+
+        return new MemoryPage(Shelf(longTerm: true), Shelf(longTerm: false), memory.SetAside.Count);
+    }
 
     /// The count under an edit field, for text that is not saved yet. Keys count too: they are a
     /// part of the same limit, and the person cannot see them shrink the room.

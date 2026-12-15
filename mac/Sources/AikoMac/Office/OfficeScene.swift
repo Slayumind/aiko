@@ -144,7 +144,8 @@ final class OfficeScene: ObservableObject, DocumentHost {
 
     func go(_ next: OfficePlace) {
         guard next != place else {
-            redraw()
+            // The person may have selected something else there since: the card asked for opens again.
+            if next.shows(screen.selected) { redraw() } else { showPlace() }
             return
         }
         back.append(place)
@@ -168,6 +169,8 @@ final class OfficeScene: ObservableObject, DocumentHost {
             go(.of(store.office, store.environment, .release, number))
         }
     }
+
+    func follow(_ from: DocumentPage, _ page: DocumentPage) { screen.follow(page) }
 
     /// Enter on a selected release (D-595): the release whole in the main zone, Esc back.
     func openWhole(_ store: OfficeStore, _ release: Int) {

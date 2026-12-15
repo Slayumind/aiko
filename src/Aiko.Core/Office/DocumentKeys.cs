@@ -167,6 +167,13 @@ public static class DocumentKeys
     /// on it, "Aiko · 12 m".
     public static string Session(string environment, TimeSpan running) => environment + " · " + CardText.Span(running);
 
+    /// A decision is read only: Esc is its one pair (D-644).
+    public static IReadOnlyList<DocumentKey> Decision => [CloseKey];
+
+    /// The pairs of a page opened from the words of another one: Esc says it goes back (D-644).
+    public static IReadOnlyList<DocumentKey> Followed(IReadOnlyList<DocumentKey> keys) =>
+        [.. keys.Select(key => key.Action == DocumentAction.Close ? key with { Pair = key.Pair with { Verb = Strings.SearchKeyBack } } : key)];
+
     private static IReadOnlyList<DocumentKey> Asking =>
         [new(KeyPairs.HoldToDelete, DocumentAction.DeleteForever), new(KeyPairs.Cancel, DocumentAction.Cancel)];
 

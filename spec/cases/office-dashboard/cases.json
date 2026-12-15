@@ -1,5 +1,5 @@
 {
-  "comment": "The dashboard (D-550, D-551): the boards of the week, Monday to Sunday (D-615), and of the 90 days window of two Offices, the line of the summary, the selection, the roll of the window. offices are as office.json and archive.json write them (a card without created or title gets a fixed one). A day is counted on the clock of now: a card done at 23:30 UTC on 6 December is done on 7 December at +01:00. A board names its first and last day, its count, its deck order (the most items first, a tie in the order the decks first come, the cards without a deck, \"\", last), its table of decks («Другое» last and always there) and per column its day, now, ahead (a day that has not come yet), its items as environment:number grouped by deck, and its bar as [deck, width, step]. lit: the items that stay in colour for a selection (pick: column:i, item:env:n, deck:CODE or null) on the week that many back, and the number over each column, none over a day ahead. weeks: [today, back, Monday, Sunday]. summaries: the offices, the fullest limit of each environment in percent (null without numbers), how many agents ask, and the parts of the line as [kind, words, value, over], in English. toggle: [current, clicked, after]. open: what Enter opens. roll: [back, step, after]. forward: the tone of the pair → for a window back n. ages: [milliseconds, words].",
+  "comment": "tips: the words over a division of a column under the mouse, from the titles it stands for and the name of its deck. The dashboard (D-550, D-551): the boards of the week, Monday to Sunday (D-615), and of the 90 days window of two Offices, the line of the summary, the selection, the roll of the window. offices are as office.json and archive.json write them (a card without created or title gets a fixed one). A day is counted on the clock of now: a card done at 23:30 UTC on 6 December is done on 7 December at +01:00. A board names its first and last day, its count, its deck order (the most items first, a tie in the order the decks first come, the cards without a deck, \"\", last), its table of decks («Другое» last and always there) and per column its day, now, ahead (a day that has not come yet), its items as environment:number grouped by deck, and its bar as [deck, width, step]. lit: the items that stay in colour for a selection (pick: column:i, item:env:n, deck:CODE or null) on the week that many back, and the number over each column, none over a day ahead. weeks: [today, back, Monday, Sunday]. summaries: the offices, the fullest limit of each environment in percent (null without numbers), how many agents ask, and the parts of the line as [kind, words, value, over], in English. toggle: [current, clicked, after]. open: what Enter opens. roll: [back, step, after]. forward: the tone of the pair → for a window back n. ages: [milliseconds, words].",
   "now": "2026-12-07T10:00:00+01:00",
   "offices": [
     {
@@ -155,5 +155,9 @@
   ],
   "roll": [[0, 1, 1], [1, -1, 0], [0, -1, 0], [3, -1, 2]],
   "forward": [[0, "Closed"], [1, "Normal"]],
+  "tips": [
+    [["Fix the tray"], "Aiko", "Fix the tray\nAiko"],
+    [["Fix the tray", "Draw the face", "Ship it"], "Aiko", "Aiko · 3"]
+  ],
   "ages": [[0, "<1m"], [59999, "<1m"], [60000, "1m"], [3599999, "59m"], [3600000, "1h"], [86400000, "1d"], [-5, "<1m"]]
 }

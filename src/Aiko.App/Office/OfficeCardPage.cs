@@ -33,7 +33,7 @@ sealed class OfficeCardPage : OfficeDocumentPage
     private readonly StackPanel _comments = new() { Margin = new Thickness(0, 4, 0, 0) };
     private readonly TextBox _comment = OfficeFields.Bare("TextSmall", "Ink", FontWeights.Normal);
     private readonly FrameworkElement _commentField;
-    private readonly FrameworkElement _descriptionField;
+    private readonly LinkedField _descriptionField;
     private FrameworkElement? _newItemRow;
 
     private OfficeCard? _card;
@@ -41,6 +41,12 @@ sealed class OfficeCardPage : OfficeDocumentPage
     private bool? _wasDone;
     private int _lit = int.MaxValue;
     private bool _writing;
+
+    private const int MentionsShown = 3;
+    private bool _allMentions;
+
+    /// The decisions and the files of the deck, none until they are read.
+    private DeckSources _sources = DeckSources.None;
     private string? _refusal;
 
     /// The list of releases while it is open.
@@ -51,8 +57,7 @@ sealed class OfficeCardPage : OfficeDocumentPage
     {
         Store = store;
         _number = number;
-        _descriptionField = OfficeFields.Placeholder(_description, Strings.OfficeCardDescription);
-        _descriptionField.Margin = new Thickness(0, 16, 0, 6);
+        _descriptionField = new LinkedField(_description, Strings.OfficeCardDescription) { Margin = new Thickness(0, 16, 0, 6) };
         _commentField = CommentField();
         BuildBody();
         WireFields();
@@ -61,6 +66,8 @@ sealed class OfficeCardPage : OfficeDocumentPage
 
     /// The store of the environment the card lives in.
     private OfficeStore Store { get; }
+
+    public override OfficeWork Work => new(Store, WorkKind.Card, _number);
 
     public override bool Shows(OfficeStore store, int? number) => store == Store && number == _number;
 
@@ -94,6 +101,8 @@ sealed class OfficeCardPage : OfficeDocumentPage
             _description.Text = Checklist.Prose(card.Description);
         }
 
+        _sources = DeckProjects.Get(deck, Refresh);
+        _descriptionField.Show(Linked);
         _doneMark.Visibility = done ? Visibility.Visible : Visibility.Collapsed;
         Fill(_doneLine, done && card.DoneAt is { } at ? DoneLine(at, card.Changed) : null);
         _properties.Margin = new Thickness(0, done && card.DoneAt is not null ? 0 : 14, 0, 0);
@@ -214,6 +223,11 @@ sealed class OfficeCardPage : OfficeDocumentPage
         }
 
         Add(Strings.OfficePropWhen, When(card));
+        if (CardLinks.Mentions(office, _number) is { Count: > 0 } mentions)
+        {
+            Add(Strings.OfficePropMentions, Mentions(mentions));
+        }
+
         Add(Strings.OfficePropSession, SessionLine());
         Add(Strings.OfficePropType, Choice(Enum.GetValues<CardType>(), card.Type, OfficeLook.TypeWord, type => Change(o => OfficeCards.Edit(o, _number, type: type))));
         Add(Strings.OfficePropRepeat, Repeat(card));
@@ -229,6 +243,39 @@ sealed class OfficeCardPage : OfficeDocumentPage
             _properties.Children.Add(row);
         }
     }
+
+    /// The cards whose words name this one, the first three and «ещё 9» that shows the rest (D-644).
+    private StackPanel Mentions(IReadOnlyList<OfficeCard> cards)
+    {
+        var rows = new StackPanel();
+        var shown = _allMentions || cards.Count <= MentionsShown + 1 ? cards.Count : MentionsShown;
+        foreach (var card in cards.Take(shown))
+        {
+            Put(DocumentParts.Link(card.Title, "Muted", () => OpenLink(Store, null, new CardLink(CardLinkKind.Card, card.Number.ToString(CultureInfo.InvariantCulture), card.Title))));
+        }
+
+        if (shown < cards.Count)
+        {
+            Put(DocumentParts.Link(string.Format(OfficeLook.Culture, Strings.OfficeSettingsMore, cards.Count - shown), "QuietText", () =>
+            {
+                _allMentions = true;
+                Refresh();
+            }));
+        }
+
+        return rows;
+
+        void Put(TextBlock row)
+        {
+            row.HorizontalAlignment = HorizontalAlignment.Left;
+            row.Margin = new Thickness(0, rows.Children.Count == 0 ? 0 : 2, 0, 0);
+            rows.Children.Add(row);
+        }
+    }
+
+    /// The words of the card with the names in them that lead somewhere.
+    private TextBlock Linked(string text) =>
+        DocumentParts.Linked(CardLinks.Split(text, Store.Office, _number, _sources), "Muted", link => OpenLink(Store, Store.Office.FindDeck(_card?.Deck), link));
 
     /// «[сегодня] завтра на неделе позже»: the row of the card (D-588); a click on a word moves it
     /// there. A done card shows «готово» chosen, «готово сегодня» on the day it was done; a click on
@@ -295,16 +342,20 @@ sealed class OfficeCardPage : OfficeDocumentPage
                 ReleaseList(name!, office, deck);
             }
         });
-        DockPanel.SetDock(name, Dock.Left);
-        row.Children.Add(name);
         if (release is not null)
         {
+            // «сменить» takes its place first: in a narrow panel a long name is cut, not this word.
             TextBlock? change = null;
             change = DocumentParts.Link(Strings.OfficeChangeRelease, "QuietText", () => ReleaseList(change!, office, deck));
             var aside = Aside(change);
             DockPanel.SetDock(aside, Dock.Right);
             row.Children.Add(aside);
+            name.TextWrapping = TextWrapping.NoWrap;
+            name.TextTrimming = TextTrimming.CharacterEllipsis;
         }
+
+        DockPanel.SetDock(name, Dock.Left);
+        row.Children.Add(name);
         if (release is not null && _card?.Criterion is { } id && release.Criteria.FirstOrDefault(c => c.Id == id) is { } criterion)
         {
             var words = PlanLook.Small(" · " + criterion.Text, "QuietText");
@@ -458,7 +509,7 @@ sealed class OfficeCardPage : OfficeDocumentPage
         {
             var at = _items.Children.Count;
             var done = _card?.Done == true;
-            var line = DocumentParts.Ticked(item.Done, item.Text, "Muted", () => Tick(at), done ? null : () => RemoveItem(at), Strings.OfficeChecklistDelete);
+            var line = DocumentParts.Ticked(item.Done, item.Text, "Muted", () => Tick(at), done ? null : () => RemoveItem(at), Strings.OfficeChecklistDelete, linked: Linked(item.Text));
             if (at > 0)
             {
                 line.Margin = new Thickness(0, 3, 0, 0);
@@ -491,7 +542,7 @@ sealed class OfficeCardPage : OfficeDocumentPage
             var by = DocumentParts.Line(author + " · " + OfficeLook.When(comment.At, OfficeStore.Now), "QuietText");
             by.Margin = new Thickness(0, _comments.Children.Count == 0 ? 0 : 8, 0, 0);
             _comments.Children.Add(by);
-            _comments.Children.Add(DocumentParts.Line(comment.Body, "Muted"));
+            _comments.Children.Add(Linked(comment.Body));
         }
     }
 

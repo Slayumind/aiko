@@ -60,6 +60,12 @@ public class OfficeRuleCaseTests
             return;
         }
 
+        if (op == "panelStays")
+        {
+            Assert.True(row.GetProperty("stays").GetBoolean() == OfficeSessions.PanelStays(before.Office, change.GetProperty("worked").GetString(), change.GetProperty("open").GetString()), name);
+            return;
+        }
+
         var (after, refusal, count) = Apply(op, change, before);
         var expected = row.TryGetProperty("refusal", out var wanted) && wanted.ValueKind == JsonValueKind.String ? wanted.GetString() : null;
         Assert.True(string.Equals(expected, refusal?.ToString(), StringComparison.OrdinalIgnoreCase), $"{name}: {refusal}");

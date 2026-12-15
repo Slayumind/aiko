@@ -34,6 +34,11 @@ struct DocumentKeysTests {
     }
 
     @Test
+    func aPageOpenedFromAnotherSaysThatEscGoesBack() {
+        #expect(DocumentKeys.followed(DocumentKeys.decision) == [DocumentKey(KeyPair("Esc", Strings.searchKeyBack), .close)])
+    }
+
+    @Test
     func aKeyDoesWhatItsOpenPairDoes() {
         for row in Self.cases["press"]?.arrayValue ?? [] {
             let keys = DocumentKeys.card(Self.card(row["card"]))

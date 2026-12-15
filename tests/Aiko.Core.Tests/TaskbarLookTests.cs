@@ -13,7 +13,7 @@ public class TaskbarLookTests
         foreach (var row in SpecCases.Json("taskbar-button").GetProperty("looks").EnumerateArray())
         {
             var look = ButtonLook.For(
-                row.GetProperty("pinned").GetBoolean(),
+                Enum.Parse<PinPicture>(row.GetProperty("pin").GetString()!),
                 row.GetProperty("face").GetBoolean(),
                 Enum.Parse<BadgeKind>(row.GetProperty("badge").GetString()!));
 
@@ -44,6 +44,35 @@ public class TaskbarLookTests
     }
 
     [Fact]
+    public void Aiko_changes_the_icon_of_a_pin_only_when_it_is_its_own()
+    {
+        var cases = SpecCases.Json("taskbar-button");
+        var program = cases.GetProperty("program").GetString()!;
+        var pictures = cases.GetProperty("pictures").GetString()!;
+        foreach (var row in cases.GetProperty("icons").EnumerateArray())
+        {
+            var may = TaskbarIdentity.MayDraw(Text(row.GetProperty("file")), program, pictures);
+
+            Assert.True(row.GetProperty("may").GetBoolean() == may, row.GetProperty("name").GetString());
+        }
+    }
+
+    [Fact]
+    public void A_window_finds_the_shortcut_of_its_pin_after_an_update_too()
+    {
+        var cases = SpecCases.Json("taskbar-button");
+        var program = cases.GetProperty("program").GetString()!;
+        foreach (var row in cases.GetProperty("stands").EnumerateArray())
+        {
+            var pin = row.GetProperty("pin");
+
+            var stands = TaskbarIdentity.StandsOn(new TaskbarPin(Text(pin.GetProperty("appId")), Text(pin.GetProperty("target"))), Text(row.GetProperty("window"))!, program);
+
+            Assert.True(row.GetProperty("stands").GetBoolean() == stands, row.GetProperty("name").GetString());
+        }
+    }
+
+    [Fact]
     public void The_shortcut_id_is_the_one_Velopack_gives()
     {
         Assert.Equal("velopack.Slayumind.Aiko", TaskbarIdentity.Shortcut);
@@ -59,6 +88,18 @@ public class TaskbarLookTests
         Assert.False(TaskbarIdentity.ListsOwnPin(head.Concat(System.Text.Encoding.Unicode.GetBytes("velopack.Slayumind.Aiko")).ToArray()));
         Assert.False(TaskbarIdentity.ListsOwnPin(head.Concat(System.Text.Encoding.ASCII.GetBytes("Slayumind.Aiko.Terminal")).ToArray()));
         Assert.False(TaskbarIdentity.ListsOwnPin([]));
+    }
+
+    [Fact]
+    public void A_shortcut_the_taskbar_follows_under_a_temporary_name_is_found()
+    {
+        static byte[] Utf16(string text) => System.Text.Encoding.Unicode.GetBytes(text);
+        byte[] odd = [0x01, .. Utf16("\0Aiko.lnk~RF935057.TMP\0"), .. Utf16("Fork.lnk~RF11.TMP\0"), 0x02];
+
+        Assert.Equal(["Aiko.lnk~RF935057.TMP"], TaskbarIdentity.LostNames(odd, "Aiko.lnk"));
+        Assert.Equal(["Aiko.lnk~RF935057.TMP"], TaskbarIdentity.LostNames(odd.AsSpan(1), "Aiko.lnk"));
+        Assert.Empty(TaskbarIdentity.LostNames(Utf16("\0Aiko.lnk\0"), "Aiko.lnk"));
+        Assert.Empty(TaskbarIdentity.LostNames([], "Aiko.lnk"));
     }
 
     private static string? Text(JsonElement value) =>

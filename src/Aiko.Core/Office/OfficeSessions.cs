@@ -147,6 +147,12 @@ public static class OfficeSessions
             : null;
     }
 
+    /// Whether the panel at the terminal keeps the page it opened for a session. The page belongs to the
+    /// link: the name on the frame opens and closes the panel, and it goes with the link, whoever
+    /// took the link away (D-590).
+    public static bool PanelStays(OfficeData office, string? worked, string? open) =>
+        worked is not null && worked == open && Line(office, worked) is not null;
+
     /// The sign of the open session that works on a card or a release, or null without one. signs
     /// gives the sign of a session by its id, null for one that is not open.
     public static Series.StateSign? SignOf(OfficeData office, WorkKind kind, int number, Func<string, Series.StateSign?>? signs) =>
