@@ -4974,7 +4974,7 @@
     "MemoryRecentNote",
     [
       "Aiko keeps a fact long-term once it has been useful on three different days. Say it as a rule, and she keeps it at once.",
-      "Aiko запомнит факт надолго, когда он пригодится в три разных дня. Скажи его как правило, и она запомнит сразу."
+      "Aiko запомнит факт надолго, если он понадобится ей трижды. Скажи его как правило, и она запомнит сразу."
     ]
   ],
   [
@@ -4995,7 +4995,7 @@
     "MemoryUseful",
     [
       "useful on {0} of {1} days",
-      "пригодился в {0} из {1} дней"
+      "нужен был: {0} из {1}"
     ]
   ],
   [
