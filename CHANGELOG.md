@@ -6,7 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 [semantic versioning](https://semver.org/spec/v2.0.0.html). The same notes in Russian are in
 [CHANGELOG.ru.md](CHANGELOG.ru.md), under the same headings.
 
-## [0.8.0] - 2026-12-14
+## [0.8.0] - 2026-12-15
 
 Aiko knows what you mean without a retelling: she starts a task from its card in the Office and
 remembers for months what matters about you.
