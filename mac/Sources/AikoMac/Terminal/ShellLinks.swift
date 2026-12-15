@@ -3,7 +3,8 @@ import AppKit
 
 /// Opens what Cmd+click found in the output of a command line (D-358), the twin of ShellLinks.cs:
 /// an address in the browser, a file in VS Code at its line when VS Code is there, otherwise in the
-/// app macOS gives it. A file that is not on the disk opens nothing.
+/// app macOS gives it. A file that macOS would start is only shown in its folder. A file that is not on
+/// the disk opens nothing.
 @MainActor
 enum ShellLinks {
     static func open(_ link: String, folder: String) {
@@ -22,7 +23,12 @@ enum ShellLinks {
             process.environment = ProcessEnvironment.variables([])
             if (try? process.run()) != nil { return }
         }
-        NSWorkspace.shared.open(URL(fileURLWithPath: path))
+        let url = URL(fileURLWithPath: path)
+        if FileLink.runs(path) {
+            NSWorkspace.shared.activateFileViewerSelecting([url])
+        } else {
+            NSWorkspace.shared.open(url)
+        }
     }
 
     /// The code command of VS Code on the PATH of a login shell, or inside the app where it lives.

@@ -49,6 +49,19 @@ public struct FileLink: Sendable, Equatable {
         return FileLink(path: String(decoding: path, as: UTF16.self), line: line)
     }
 
+    /// Whether the system starts this file instead of showing it. A click on a name in a text must not
+    /// run a program, so without VS Code such a file is only shown in its folder.
+    public static func runs(_ path: String) -> Bool {
+        started.contains((path.split(separator: ".").last.map(String.init) ?? "").lowercased())
+    }
+
+    /// Endings of both systems: programs, scripts with a program of their own, installers, shortcuts.
+    private static let started: Set<String> = [
+        "exe", "com", "bat", "cmd", "ps1", "scr", "pif", "cpl", "msi", "msp", "msc", "msix", "appx", "appinstaller",
+        "vbs", "vbe", "js", "jse", "wsf", "wsh", "hta", "reg", "lnk", "url", "jar", "py", "pyw",
+        "app", "command", "tool", "workflow", "scpt", "pkg", "dmg", "webloc", "terminal",
+    ]
+
     /// Cuts ":42", ":42:7" or "#L42" off the end and gives the line. A column is dropped.
     private static func takeLine(_ path: inout [UInt16]) -> Int? {
         if let anchor = lastAnchor(path), anchor > 0, let anchored = numberIn(path[(anchor + 2)...]) {

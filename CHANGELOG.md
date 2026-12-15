@@ -50,6 +50,8 @@ remembers for months what matters about you.
   card or release and the deck, and in Spend the deck and its tokens.
 - **The Plan goes quiet as a whole.** With a card or a release selected, the names of the other decks
   fade with their rows.
+- **A click on a file never starts a program.** Without VS Code, Aiko shows a program or a script in
+  its folder. Other files open as before.
 - **The settings button on the Mac.** While the settings are open, its highlight reaches the edge of
   the window.
 - **Releases move between months on a deck.** On Windows a release did not lift off in the month view of

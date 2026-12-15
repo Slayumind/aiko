@@ -768,7 +768,7 @@ public static class Strings
             ["OfficePropGoal"] = ("Goal", "Цель"),
             ["OfficePropWhen"] = ("When", "Когда"),
             ["OfficePropSession"] = ("Session", "Сессия"),
-            ["OfficePropMentions"] = ("Mentioned in", "Упоминают"),
+            ["OfficePropMentions"] = ("Mentions", "Упоминают"),
             ["OfficePropMonth"] = ("Month", "Месяц"),
             ["OfficePropCards"] = ("Cards", "Карточки"),
             ["OfficePropRepeat"] = ("Repeat", "Повтор"),
@@ -3164,7 +3164,7 @@ public static class Strings
     /// Session
     public static string OfficePropSession => Get("OfficePropSession");
 
-    /// Mentioned in
+    /// Mentions
     public static string OfficePropMentions => Get("OfficePropMentions");
 
     /// Month

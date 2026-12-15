@@ -252,8 +252,12 @@ Without direct mode, Aiko never touches the token.
   log, the speech model of voice input in `models` once you turn it on, `permissions` with the open
   questions of the guard and the kinds of commands you allowed for a session, Aiko's plugins (the
   rules plugin in every environment, the personality plugin and the Office plugin where those are
-  on), the local marketplace with the skills, and, where the personality is on, the session state
-  files.
+  on), the local marketplace with the skills, the pictures for Aiko's button on the taskbar in `pin`,
+  and, where the personality is on, the session state files and `memory-given.json` with the ids of
+  the facts each session got.
+- The shortcut Windows keeps for Aiko, if you pinned it to the taskbar: while the window is open, Aiko
+  changes its icon to show her face and your limits. The usual icon comes back when you close the
+  window or remove Aiko. An icon you chose yourself stays.
 - Windows Credential Manager (the Keychain on macOS): your OpenAI key for voice input, if you
   saved one. On macOS the speech model is in `~/Library/Caches/Aiko/models`.
 - `%USERPROFILE%\.claude*\settings.json`: one line added by Aiko, with a copy of the original next
