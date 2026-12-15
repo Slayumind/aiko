@@ -74,9 +74,9 @@ sha256sum -c SHA256SUMS.txt
 
 ### How an update is installed
 
-Aiko downloads an update only when you press **Download and install**, over its own connection. It
-may open `github.com`, `api.github.com` and GitHub's two file stores and nothing else, and it checks
-every redirect against the same list before it follows it.
+Aiko downloads an update only when you press **install** with the new version number, over its own
+connection. It may open `github.com`, `api.github.com` and GitHub's two file stores and nothing
+else, and it checks every redirect against the same list before it follows it.
 
 **On Windows** Velopack downloads the package, and Velopack puts the checked package in place on
 restart.

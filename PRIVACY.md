@@ -134,7 +134,7 @@ lists these six lines and says what each one is for.
 folder. That value never leaves your computer. Aiko sends a hash of the value and today's date, cut
 to sixteen characters. Tomorrow's hash has no link to today's, so two days of requests can't be
 joined into one person. The site counts copies per day and never follows one copy over time.
-**Reset ID** on the privacy page throws the value away, and so does deleting the file.
+**reset ID** on the **Privacy** page throws the value away, and so does deleting the file.
 
 **How a week and a month are counted.** The daily IDs don't join up, so Aiko answers this itself:
 `reported.json`, next to `install-id`, remembers which calendar week and month it has already
@@ -154,15 +154,15 @@ off until you turn it on. **Check for updates** next to it is a separate switch.
 ## Updates
 
 Aiko never downloads or replaces itself on its own. The daily check reads a version number and
-nothing else. Downloading starts when you press **Download and install** on the **General** page,
-and the new version starts when you press **Restart now**. The files come from GitHub: Aiko may open
-`github.com`, `api.github.com` and GitHub's two file stores, and nothing else. How an update is
-checked before it is installed is in [SECURITY.md](SECURITY.md#update-signatures).
+nothing else. Downloading starts when you press **install** with the new version number on the
+**General** page, and the new version starts when you press **restart Aiko**. The files come from
+GitHub: Aiko may open `github.com`, `api.github.com` and GitHub's two file stores, and nothing else.
+How an update is checked before it is installed is in [SECURITY.md](SECURITY.md#update-signatures).
 
 ## Voice input
 
 Voice input turns what you say in the terminal into text in the field. It's off until you turn it
-on, on the **Terminal** page in settings, and you choose who listens.
+on, on the **Window** page in settings, and you choose who listens.
 
 - **On this computer** (the default). When you turn it on, Aiko downloads the speech model once:
   `ggml-small.bin`, 465 MB, from Aiko's own release on GitHub, and checks its SHA-256 before it uses
