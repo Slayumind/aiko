@@ -6,6 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 [semantic versioning](https://semver.org/spec/v2.0.0.html). The same notes in Russian are in
 [CHANGELOG.ru.md](CHANGELOG.ru.md), under the same headings.
 
+## [0.8.1] - 2026-12-15
+
+### Changed
+
+- **A shorter privacy page.** `PRIVACY.md` says each fact once and is 50 lines shorter. How an update
+  is installed is now in `SECURITY.md`.
+- **Plainer Russian about the memory.** The hint on the Personality page and the count of a fact say in
+  plain words when Aiko keeps a fact long-term. The English text has not changed.
+
+### Fixed
+
+- **Button names in the privacy and security pages.** They now match the settings: **install** with the
+  version number, **restart Aiko**, **reset ID** and the **Window** page.
+
 ## [0.8.0] - 2026-12-15
 
 Aiko knows what you mean without a retelling: she starts a task from its card in the Office and
