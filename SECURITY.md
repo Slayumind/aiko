@@ -71,3 +71,17 @@ Releases made before the key existed have no signature. To check a signed releas
 openssl dgst -sha256 -verify update-public-key.pem -signature SHA256SUMS.txt.sig SHA256SUMS.txt
 sha256sum -c SHA256SUMS.txt
 ```
+
+### How an update is installed
+
+Aiko downloads an update only when you press **install** with the new version number, over its own
+connection. It may open `github.com`, `api.github.com` and GitHub's two file stores and nothing
+else, and it checks every redirect against the same list before it follows it.
+
+**On Windows** Velopack downloads the package, and Velopack puts the checked package in place on
+restart.
+
+**On macOS** Aiko downloads the zip of the release, unpacks it into a temporary folder with `ditto`
+and swaps the app bundle with two renames. A file the app downloads itself is not marked with
+quarantine, so the new version starts without a warning. The old bundle is deleted only after the
+new one is in place; if the swap fails, the old one is put back.
