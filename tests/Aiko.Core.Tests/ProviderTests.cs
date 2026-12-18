@@ -1,28 +1,10 @@
 namespace Aiko.Core.Tests;
 
-/// The seam for another agent (D-420): an environment has its list of providers, and a limit window
-/// can say how long it lasts and what it is called. Claude says neither, and nothing changes for it.
+/// The seam for another agent (D-420): a limit window can say how long it lasts and what it is
+/// called. Claude says neither, and nothing changes for it.
 public class ProviderTests
 {
     private static readonly DateTimeOffset Now = new(2026, 9, 12, 12, 0, 0, TimeSpan.Zero);
-
-    [Fact]
-    public void An_environment_without_a_list_works_with_Claude()
-    {
-        var settings = EnvironmentSettings.FromJson("""{ "environments": [ { "name": "Work", "configDirectories": ["C:\\c"] } ] }""");
-
-        Assert.Equal([AgentCatalog.ClaudeId], settings.Environments[0].Providers);
-    }
-
-    [Fact]
-    public void Claude_alone_is_not_written_and_a_name_Aiko_does_not_know_is_left_out()
-    {
-        var plain = new EnvironmentSettings([new AikoEnvironment("Work", [@"C:\c"])]);
-        var unknown = EnvironmentSettings.FromJson("""{ "environments": [ { "name": "Work", "configDirectories": ["C:\\c"], "providers": ["somebody"] } ] }""");
-
-        Assert.DoesNotContain("providers", plain.ToJson());
-        Assert.Equal([AgentCatalog.ClaudeId], unknown.Environments[0].Providers);
-    }
 
     [Fact]
     public void A_window_with_its_own_length_is_paced_on_that_length()

@@ -31,6 +31,18 @@ public enum ToolDetail
 /// that is there.
 public sealed record ToolMeaning(TerminalEventKind Does, ToolDetail Detail, IReadOnlyList<string> Fields);
 
+/// How a person gets an account of the agent into a folder: the program, its usual places on each
+/// platform, the arguments that sign in and that ask whether the folder is signed in, whose account
+/// it is, and the page that says how to install the program.
+public sealed record AgentAccount(
+    string Program,
+    IReadOnlyList<string> WindowsPlaces,
+    IReadOnlyList<string> MacPlaces,
+    IReadOnlyList<string> SignIn,
+    IReadOnlyList<string> Status,
+    string Company,
+    string InstallPage);
+
 /// Everything Aiko knows of one agent program: which variable points at its folder, who gives a
 /// conversation its id, its arguments in order, what its sessions leave in the environment and
 /// what its tools do. It is data, a file in AgentDescriptions with a copy on the Mac: a new agent
@@ -45,6 +57,12 @@ public sealed record AgentDescription(
     IReadOnlySet<string> Questions,
     IReadOnlyDictionary<string, ToolMeaning> Tools)
 {
+    /// What people call it.
+    public string Name { get; init; } = Id;
+
+    /// Null for Claude Code, whose account is read and opened in its own way (ClaudeInstall).
+    public AgentAccount? Account { get; init; }
+
     /// The conversation to come back to. An agent that takes the id from Aiko has the id of the
     /// session until it moves on; one that names its conversations has none until it tells it.
     public string ConversationOf(string sessionId, string conversation) =>
@@ -68,7 +86,8 @@ public sealed record AgentDescription(
             || Text(config["folder"]) is not { Length: > 0 } folder
             || Text(root["conversation"]) is not ("given" or "own")
             || root["arguments"] is not JsonArray parts
-            || root["tools"] is not JsonObject tools)
+            || root["tools"] is not JsonObject tools
+            || (root["account"] is not null && AccountIn(root["account"]) is null))
         {
             return null;
         }
@@ -87,6 +106,10 @@ public sealed record AgentDescription(
             ? new AgentDescription(
                 id, variable, folder, Text(root["conversation"]) == "given", arguments,
                 Texts(root["leftovers"]), Texts(root["questions"]).ToHashSet(StringComparer.Ordinal), meanings)
+            {
+                Name = Text(root["name"]) is { Length: > 0 } called ? called : id,
+                Account = AccountIn(root["account"]),
+            }
             : null;
     }
 
@@ -101,6 +124,16 @@ public sealed record AgentDescription(
             return null;
         }
     }
+
+    private static AgentAccount? AccountIn(JsonNode? node) =>
+        node is JsonObject account
+        && Text(account["program"]) is { Length: > 0 } program
+        && Texts(account["signIn"]) is { Count: > 0 } signIn
+        && Texts(account["status"]) is { Count: > 0 } status
+        && Text(account["company"]) is { Length: > 0 } company
+        && Text(account["install"]) is { Length: > 0 } install
+            ? new AgentAccount(program, Texts(account["windows"]), Texts(account["macos"]), signIn, status, company, install)
+            : null;
 
     private static ArgumentPart? PartIn(JsonNode? node) =>
         node is JsonObject part && Word<ArgumentMoment>(Text(part["when"])) is { } when

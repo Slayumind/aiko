@@ -43,7 +43,7 @@
       </Grid.ColumnDefinitions>
 
       <StackPanel Grid.Column="0">
-        <TextBlock Text="{x:Static core:Strings.SectionAccount}" Style="{StaticResource SectionLabel}" Margin="0,0,0,6" />
+        <TextBlock x:Name="ClaudeLabel" Style="{StaticResource SectionLabel}" Margin="0,0,0,6" />
         <local:PixelBorder Background="{StaticResource BlockFill}" BorderBrush="{StaticResource Hairline}" BorderThickness="1"
                 Padding="12,10">
           <Grid>
@@ -91,6 +91,10 @@
           they flip it, not after, so the whole explanation sits right under it.
         -->
         <TextBlock x:Name="DirectWhat" Style="{StaticResource RowHint}" Margin="0,6,0,0" />
+
+        <!-- The accounts of the other agents, then the agent of new conversations (D-648, D-649). -->
+        <StackPanel x:Name="AgentAccounts" />
+        <StackPanel x:Name="DefaultAgentBlock" Margin="0,20,0,0" />
       </StackPanel>
 
       <StackPanel Grid.Column="2">

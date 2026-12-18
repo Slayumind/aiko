@@ -18,15 +18,17 @@ enum ClaudeLauncher {
     /// The PATH of a login shell comes too: a Claude Code installed with npm or under nvm is in a
     /// folder only that PATH names, and the sessions start with it anyway.
     static func findClaude() -> String? {
+        ClaudeInstall.find(.macOS, freshPath: freshPath(), commandFolder: CommandFolder.folder,
+                           userProfile: Store.home, exists: isExecutable)
+    }
+
+    static func freshPath() -> String {
         let user = (extraFolders + [ProcessEnvironment.loginShellPath].compactMap { $0 }).joined(separator: ":")
-        let path = ClaudeInstall.freshPath(
+        return ClaudeInstall.freshPath(
             .macOS,
             machinePath: ProcessInfo.processInfo.environment["PATH"],
             userPath: user,
             expand: { $0 })
-
-        return ClaudeInstall.find(.macOS, freshPath: path, commandFolder: CommandFolder.folder,
-                                  userProfile: Store.home, exists: isExecutable)
     }
 
     /// Opens Claude Code in a Terminal window of its own. The folder of environment 1 is used by
@@ -129,6 +131,10 @@ final class Waiter {
 
     static func forClaude(_ installed: @escaping () -> Void) -> Waiter {
         Waiter({ ClaudeLauncher.findClaude() != nil }, installed)
+    }
+
+    static func forAgent(_ agent: AgentDescription, _ installed: @escaping () -> Void) -> Waiter {
+        Waiter({ AgentSignIn.find(agent) != nil }, installed)
     }
 
     /// Only whether the folder has an account, never what is in it. On macOS that is the account

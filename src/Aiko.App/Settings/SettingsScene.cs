@@ -21,6 +21,9 @@ static class SettingsScene
     /// The voice page with this engine chosen, without saving it.
     internal static VoiceEngine? VoiceEngine { get; set; }
 
+    /// The account of every agent beside Claude Code at this stage; no program is asked.
+    internal static AccountStage? AgentStage { get; set; }
+
     /// The environments drawn from this file in place of the person's own, with their Office
     /// folders, so a picture of the Office settings never reads or changes the real list. With it
     /// a change of the environments stays in memory: nothing is saved.

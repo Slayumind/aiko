@@ -137,6 +137,43 @@ public enum EnvironmentEdits {
         }
     }
 
+    /// An environment as the setup answers make it. What the setup does not ask about, such as the
+    /// Office and the accounts of other agents, stays from the environment that was there.
+    public static func fromSetup(
+        _ before: AikoEnvironment?, name: String, folder: String, command: String?, projects: [String], meetsAiko: Bool
+    ) -> AikoEnvironment {
+        var environment = before ?? AikoEnvironment(name, [folder])
+        environment.name = name
+        environment.configDirectories = [folder]
+        environment.customCommand = command
+        environment.projectFolders = projects
+        // "Later" never turns off what is on.
+        environment.persona = environment.persona || meetsAiko
+        return environment
+    }
+
+    /// The account of an agent beside Claude Code: its folder, kept once the person has signed in.
+    public static func connect(
+        _ settings: EnvironmentSettings, _ environment: String, _ agent: String, _ folder: String
+    ) -> EnvironmentSettings {
+        change(settings, environment) { environment in
+            var copy = environment
+            copy.agentFolders[agent] = folder
+            return copy
+        }
+    }
+
+    /// The agent of new conversations. Claude is stored as none, so the file stays as short as it was.
+    public static func setDefaultAgent(
+        _ settings: EnvironmentSettings, _ environment: String, _ agent: String
+    ) -> EnvironmentSettings {
+        change(settings, environment) { environment in
+            var copy = environment
+            copy.chosenAgent = agent == AgentCatalog.claudeId ? nil : agent
+            return copy
+        }
+    }
+
     public static func setDefault(_ settings: EnvironmentSettings, _ environment: String) -> EnvironmentSettings {
         guard find(settings, environment) != nil else { return settings }
         var copy = settings

@@ -3,12 +3,27 @@ import Foundation
 /// One environment: a name the user chose and the Claude Code config folders inside it.
 /// Each environment has one folder today, but the core keeps a list from the start.
 public struct AikoEnvironment: Sendable, Equatable {
-    public static let defaultProviders: [String] = [AgentCatalog.claudeId]
+    /// The folders of the agents beside Claude Code, by the id of their description: each keeps the
+    /// account of this environment (D-649). One this version does not know stays in the file.
+    public var agentFolders: [String: String] = [:]
 
-    /// The agents of this environment, by the id of their description: work and personal may use
-    /// different ones (D-420). A file without the list means Claude alone, as every file
-    /// written before the list existed.
-    public var providers: [String] = AikoEnvironment.defaultProviders
+    /// The choice the person made for new conversations; nil is Claude.
+    public var chosenAgent: String?
+
+    /// The agents of this environment: Claude, then those with a folder, in the order of the catalog.
+    public var agents: [String] {
+        let others = AgentCatalog.all.map(\.id).filter { $0 != AgentCatalog.claudeId && agentFolders[$0] != nil }
+        return [AgentCatalog.claudeId] + others
+    }
+
+    /// The agent of a conversation started from a card, a release or a deck. A choice whose account
+    /// is gone falls back to Claude.
+    public var defaultAgent: String {
+        if let chosenAgent, agents.contains(chosenAgent) {
+            return chosenAgent
+        }
+        return AgentCatalog.claudeId
+    }
 
     public var name: String
     public var configDirectories: [String]
@@ -87,7 +102,9 @@ public struct EnvironmentSettings: Sendable, Equatable {
     /// 4 added the Office folder. Older files get one when Aiko starts (OfficeFolders.ensure).
     /// 5 added the answer about the Office and the parked Office folder (D-601). A file of schema 4
     /// has no answer: OfficeConsent.migrate gives one from what its Offices hold.
-    public static let currentSchema = 5
+    /// 6 added the folders of the other agents and the agent of new conversations. Older files read
+    /// with Claude alone.
+    public static let currentSchema = 6
 
     /// The tray has a ring and a dot, so Aiko keeps two environments (D-152).
     public static let maxEnvironments = 2
@@ -188,7 +205,12 @@ public struct EnvironmentSettings: Sendable, Equatable {
                     .compactMap(\.stringValue)
                     .filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty },
                 officeFolder: (office?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true) ? nil : office)
-            environment.providers = providersFrom(object["providers"]?.arrayValue)
+            for agent in object["agents"]?.objectValue?.members ?? [] {
+                if let folder = agent.value.stringValue, !folder.isBlankText {
+                    environment.agentFolders[agent.key] = folder
+                }
+            }
+            environment.chosenAgent = object["defaultAgent"]?.stringValue.flatMap { $0.isBlankText ? nil : $0 }
             environment.officeParked = object["officeParked"]?.stringValue.flatMap { $0.isBlankText ? nil : $0 }
             return environment
         }
@@ -203,18 +225,6 @@ public struct EnvironmentSettings: Sendable, Equatable {
             defaultEnvironment: root["defaultEnvironment"]?.stringValue)
         settings.officeWanted = root["officeWanted"]?.boolValue
         return settings
-    }
-
-    /// Names the file gives, read without regard to case; a name Aiko does not know is left out,
-    /// and a list left empty means Claude.
-    static func providersFrom(_ names: [JsonNode]?) -> [String] {
-        var known: [String] = []
-        for name in names ?? [] {
-            if let provider = AgentCatalog.find(name.stringValue)?.id, !known.contains(provider) {
-                known.append(provider)
-            }
-        }
-        return known.isEmpty ? AikoEnvironment.defaultProviders : known
     }
 
     public func toJson() -> String {
@@ -243,8 +253,15 @@ public struct EnvironmentSettings: Sendable, Equatable {
             if !environment.projectFolders.isEmpty {
                 file["projectFolders"] = .array(environment.projectFolders.map(JsonNode.string))
             }
-            if environment.providers != AikoEnvironment.defaultProviders {
-                file["providers"] = .array(environment.providers.map(JsonNode.string))
+            if !environment.agentFolders.isEmpty {
+                var agents = JsonObject()
+                for (id, folder) in environment.agentFolders.sorted(by: { $0.key < $1.key }) {
+                    agents[id] = .string(folder)
+                }
+                file["agents"] = .object(agents)
+            }
+            if let chosen = environment.chosenAgent {
+                file["defaultAgent"] = .string(chosen)
             }
             if let office = environment.officeFolder {
                 file["officeFolder"] = .string(office)

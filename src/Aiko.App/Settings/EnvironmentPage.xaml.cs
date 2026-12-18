@@ -21,6 +21,8 @@ public partial class EnvironmentPage : UserControl, IKeyedPage
     private bool _filling;
     private Waiter? _signIn;
 
+    private readonly List<AgentAccountBlock> _agents = [];
+
     private readonly SettingsQuestion _remove;
     private readonly CheckBox _recycle;
     private readonly TextBlock _recycleWhy = PageLines.Under(Strings.RecycleWhy);
@@ -46,6 +48,14 @@ public partial class EnvironmentPage : UserControl, IKeyedPage
         _unbind.Confirmed += UnbindChosen;
         UnbindHost.Content = _unbind;
         SetUpPair.Content = Keys.Pair(SettingsKeys.SetUpCommands, () => ChecklistRequested?.Invoke(ChecklistItem.Commands));
+        ClaudeLabel.Text = string.Format(Strings.SectionAccountOf, AgentCatalog.Claude.Name);
+        foreach (var agent in AgentCatalog.All.Where(agent => agent.Account is not null))
+        {
+            var block = new AgentAccountBlock(agent, Keys, _editor, () => Current);
+            _agents.Add(block);
+            AgentAccounts.Children.Add(block);
+        }
+
         _editor.Changed += Fill;
         Fill();
     }
@@ -71,6 +81,7 @@ public partial class EnvironmentPage : UserControl, IKeyedPage
         CommitNorm();
         _editor.Changed -= Fill;
         _signIn?.Dispose();
+        _agents.ForEach(block => block.Leave());
     }
 
     public void ShowNote(string text)
@@ -126,6 +137,7 @@ public partial class EnvironmentPage : UserControl, IKeyedPage
         }
 
         ShowCommandNote(CommandProblem.None);
+        FillDefaultAgent(environment);
         FillBound(environment, two);
         FillOffice(environment, settings);
         NeedCommandsPanel.IsOpen = two && !CommandFolder.IsSetUp;
@@ -138,6 +150,27 @@ public partial class EnvironmentPage : UserControl, IKeyedPage
         FillEnd(environment, EnvironmentEdits.CanRemove(settings, environment.Name, Home));
 
         _filling = false;
+    }
+
+    /// The agent of the conversations that start from a card, a release or a deck. With Claude alone
+    /// there is nothing to choose.
+    private void FillDefaultAgent(AikoEnvironment environment)
+    {
+        DefaultAgentBlock.Children.Clear();
+        var agents = environment.Agents.Select(AgentCatalog.Find).OfType<AgentDescription>().ToList();
+        if (agents.Count < 2)
+        {
+            return;
+        }
+
+        var choice = new BracketChoice([.. agents.Select(agent => agent.Name)], agents.FindIndex(agent => agent.Id == environment.DefaultAgent));
+        choice.Picked += at => _editor.Commit(
+            EnvironmentEdits.SetDefaultAgent(_editor.Current, environment.Name, agents[at].Id), "changed the agent of new conversations");
+
+        DefaultAgentBlock.Children.Add(new TextBlock { Text = Strings.SectionNewConversations, Style = (Style)FindResource("SectionLabel"), Margin = new Thickness(0, 0, 0, 6) });
+        DefaultAgentBlock.Children.Add(PageLines.Line(
+            new TextBlock { Text = Strings.DefaultAgentTitle, Style = (Style)FindResource("RowName") }, choice));
+        DefaultAgentBlock.Children.Add(new TextBlock { Text = Strings.DefaultAgentWhat, Style = (Style)FindResource("RowHint"), Margin = new Thickness(0, 2, 0, 0) });
     }
 
     private void FillBound(AikoEnvironment environment, bool two)

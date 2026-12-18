@@ -90,7 +90,7 @@ struct EnvironmentPageView: View {
         let account = Store.account(in: folder)
 
         return VStack(alignment: .leading, spacing: 0) {
-            Control.sectionLabel(Strings.sectionAccount).padding(.bottom, 6)
+            Control.sectionLabel(Strings.format(Strings.sectionAccountOf, AgentCatalog.claude.name)).padding(.bottom, 6)
 
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -138,6 +138,36 @@ struct EnvironmentPageView: View {
                 .padding(.top, 14)
 
             Control.rowHint(Strings.directModeMac).padding(.top, 6)
+
+            // The accounts of the other agents, then the agent of new conversations (D-648, D-649).
+            ForEach(AgentCatalog.all.filter { $0.account != nil }, id: \.id) { agent in
+                AgentAccountBlock(state: state, agent: agent, environment: environment)
+            }
+            defaultAgent(environment)
+        }
+    }
+
+    /// The agent of the conversations that start from a card, a release or a deck. With Claude alone
+    /// there is nothing to choose.
+    @ViewBuilder
+    private func defaultAgent(_ environment: AikoEnvironment) -> some View {
+        let agents = environment.agents.compactMap { AgentCatalog.find($0) }
+        if agents.count > 1 {
+            VStack(alignment: .leading, spacing: 0) {
+                Control.sectionLabel(Strings.sectionNewConversations).padding(.bottom, 6)
+                PageLine {
+                    Control.rowName(Strings.defaultAgentTitle)
+                } pairs: {
+                    BracketChoice(words: agents.map(\.name), chosen: agents.firstIndex { $0.id == environment.defaultAgent }) { at in
+                        guard let at else { return }
+                        state.editor.commit(
+                            EnvironmentEdits.setDefaultAgent(state.environments, environment.name, agents[at].id),
+                            "changed the agent of new conversations")
+                    }
+                }
+                Control.rowHint(Strings.defaultAgentWhat).padding(.top, 2)
+            }
+            .padding(.top, 20)
         }
     }
 

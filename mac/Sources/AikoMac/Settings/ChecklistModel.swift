@@ -639,21 +639,11 @@ final class ChecklistModel: ObservableObject {
 
     private func buildSettings() -> EnvironmentSettings {
         func keep(_ name: String, _ folder: String, _ index: Int, _ projects: [String]) -> AikoEnvironment {
-            let before = existing.environments.first { $0.holds(folder) }
-            var environment = AikoEnvironment(
-                name,
-                [folder],
-                directMode: before?.directMode ?? false,
-                // "Meet Aiko" turns it on in the environment it named. "Later" never turns off what
-                // is on.
-                persona: (before?.persona ?? false) || (index == (personaSecond ? 1 : 0) && personaWanted == true),
-                customCommand: customCommand[index],
-                projectFolders: projects,
-                // An environment that was there keeps its Office, on or parked (D-601).
-                officeFolder: before?.officeFolder)
-            environment.officeParked = before?.officeParked
-            environment.providers = before?.providers ?? AikoEnvironment.defaultProviders
-            return environment
+            // "Meet Aiko" turns the persona on in the environment it named.
+            EnvironmentEdits.fromSetup(
+                existing.environments.first { $0.holds(folder) }, name: name, folder: folder,
+                command: customCommand[index], projects: projects,
+                meetsAiko: index == (personaSecond ? 1 : 0) && personaWanted == true)
         }
 
         // The checklist only edits the folders of environment 2. Those of environment 1 stay as

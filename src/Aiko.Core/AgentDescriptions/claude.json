@@ -1,5 +1,6 @@
 {
   "id": "claude",
+  "name": "Claude",
   "config": { "variable": "CLAUDE_CONFIG_DIR", "folder": ".claude" },
   "conversation": "given",
   "arguments": [

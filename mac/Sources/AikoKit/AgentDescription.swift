@@ -32,6 +32,19 @@ public struct ToolMeaning: Sendable, Equatable {
     public let fields: [String]
 }
 
+/// How a person gets an account of the agent into a folder: the program, its usual places on each
+/// platform, the arguments that sign in and that ask whether the folder is signed in, whose account
+/// it is, and the page that says how to install the program.
+public struct AgentAccount: Sendable, Equatable {
+    public let program: String
+    public let windowsPlaces: [String]
+    public let macPlaces: [String]
+    public let signIn: [String]
+    public let status: [String]
+    public let company: String
+    public let installPage: String
+}
+
 /// Everything Aiko knows of one agent program: which variable points at its folder, who gives a
 /// conversation its id, its arguments in order, what its sessions leave in the environment and
 /// what its tools do. It is data, a file in AgentDescriptions, a copy of the one Windows builds in:
@@ -47,6 +60,12 @@ public struct AgentDescription: Sendable, Equatable {
     public let leftovers: [String]
     public let questions: Set<String>
     public let tools: [String: ToolMeaning]
+
+    /// What people call it.
+    public let name: String
+
+    /// Nil for Claude Code, whose account is read and opened in its own way (ClaudeInstall).
+    public let account: AgentAccount?
 
     /// The conversation to come back to. An agent that takes the id from Aiko has the id of the
     /// session until it moves on; one that names its conversations has none until it tells it.
@@ -91,10 +110,30 @@ public struct AgentDescription: Sendable, Equatable {
             return nil
         }
 
+        let account = root["account"].flatMap(accountIn)
+        if root["account"] != nil && account == nil {
+            return nil
+        }
+        let called = root["name"]?.stringValue ?? ""
+
         return AgentDescription(
             id: id, configVariable: variable, configFolder: folder, givenConversation: conversation == "given",
             arguments: arguments, leftovers: texts(root["leftovers"]), questions: Set(texts(root["questions"])),
-            tools: meanings)
+            tools: meanings, name: called.isEmpty ? id : called, account: account)
+    }
+
+    private static func accountIn(_ node: JsonNode) -> AgentAccount? {
+        let signIn = texts(node["signIn"])
+        let status = texts(node["status"])
+        guard let program = node["program"]?.stringValue, !program.isEmpty, !signIn.isEmpty, !status.isEmpty,
+              let company = node["company"]?.stringValue, !company.isEmpty,
+              let install = node["install"]?.stringValue, !install.isEmpty
+        else {
+            return nil
+        }
+        return AgentAccount(
+            program: program, windowsPlaces: texts(node["windows"]), macPlaces: texts(node["macos"]),
+            signIn: signIn, status: status, company: company, installPage: install)
     }
 
     private static func partIn(_ node: JsonNode) -> ArgumentPart? {

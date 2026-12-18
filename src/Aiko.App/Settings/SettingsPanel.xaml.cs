@@ -232,7 +232,13 @@ public partial class SettingsPanel : UserControl
         }
 
         var asking = _pageKeys?.Asking;
-        var pairs = SettingsKeys.Line(asking?.Verb);
+        var pairs = SettingsKeys.Line(asking?.Verb, _pageKeys?.Stop is not null);
+        if (asking is null && _pageKeys?.Stop is { } stop)
+        {
+            _keysLine.Show([new KeyAction(pairs[0], stop)]);
+            return;
+        }
+
         if (asking is null || _pageKeys is not { } keys)
         {
             _keysLine.Show([new KeyAction(pairs[0], () => CloseRequested?.Invoke())]);

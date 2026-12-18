@@ -1126,23 +1126,16 @@ public partial class ChecklistPage : UserControl, IKeyedPage
         };
     }
 
-    /// The environments as the answers make them. An environment that was there keeps its Office,
-    /// on or parked (D-601).
+    /// The environments as the answers make them.
     private List<AikoEnvironment> BuildEnvironments()
     {
-        AikoEnvironment Keep(string name, string folder, int index, IReadOnlyList<string> projects) =>
-            new(name, [folder])
-            {
-                OfficeFolder = _existing.Environments.FirstOrDefault(e => e.Holds(folder))?.OfficeFolder,
-                OfficeParked = _existing.Environments.FirstOrDefault(e => e.Holds(folder))?.OfficeParked,
-                DirectMode = _existing.Environments.FirstOrDefault(e => e.Holds(folder))?.DirectMode ?? false,
-                // "Meet Aiko" turns it on in the environment it was asked for. "Later" never turns off
-                // what is on.
-                Persona = (_existing.Environments.FirstOrDefault(e => e.Holds(folder))?.Persona ?? false)
-                    || (_personaWanted == true && index == PersonaIndex),
-                CustomCommand = _commandFields.TryGetValue(index, out var field) ? field.Custom : null,
-                ProjectFolders = projects,
-            };
+        AikoEnvironment Keep(string name, string folder, int index, IReadOnlyList<string> projects) => EnvironmentEdits.FromSetup(
+            _existing.Environments.FirstOrDefault(e => e.Holds(folder)),
+            name,
+            folder,
+            _commandFields.TryGetValue(index, out var field) ? field.Custom : null,
+            projects,
+            _personaWanted == true && index == PersonaIndex);
 
         // The wizard only edits the folders of environment 2. Those of environment 1 stay as they were:
         // a live run lost the personal projects binding here.

@@ -12,6 +12,11 @@ final class PageKeys: ObservableObject {
     /// The question open now, or nil.
     @Published private(set) var asking: SettingsQuestion?
 
+    /// What Esc stops on the page before it closes the settings, as a sign-in in the browser.
+    var stop: (@MainActor () -> Void)? {
+        didSet { changed() }
+    }
+
     /// A question opened or closed: the keys line follows.
     var changed: () -> Void = {}
 
@@ -54,8 +59,8 @@ final class PageKeys: ObservableObject {
 
     /// The keys line of the settings: Esc closes them, or the answers of the open question.
     func line(close: @escaping @MainActor () -> Void) -> [KeyAction] {
-        let pairs = SettingsKeys.line(asking: asking?.verb)
-        guard let asking else { return [KeyAction(pairs[0], close)] }
+        let pairs = SettingsKeys.line(asking: asking?.verb, canCancel: stop != nil)
+        guard let asking else { return [KeyAction(pairs[0], stop ?? close)] }
         return [
             KeyAction(pairs[0], { asking.hold.press() }, release: { asking.hold.release() }),
             KeyAction(pairs[1], { [weak self] in self?.cancel() }),

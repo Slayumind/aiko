@@ -23,6 +23,9 @@ kept is listed in **Where Aiko keeps things**.
 - **Whose account a folder belongs to.** Aiko reads the email address, the plan and the organization
   from `.claude.json` and shows the email and the plan, so you can tell your environments apart. It
   never writes them to a file or the log and never sends them.
+- **Whether Codex is signed in.** In the settings of an environment Aiko runs `codex login status` and
+  reads only whether it succeeded. When you connect an account, Aiko runs `codex login`, and you sign
+  in at OpenAI in your browser. Aiko never opens the files Codex keeps and never sees its token.
 - **The access token, in direct mode only.** See **The token**.
 - **Session events, where the personality is on.** A hook reads the kind of event (working, waiting
   for you, finished, failed, ended) and the session ID, and keeps the state and the time in a small
@@ -216,6 +219,8 @@ Without direct mode, Aiko never touches the token.
   a copy of the original file next to it. A permission rule goes away when you turn its part off in
   that environment. Claude Code keeps its own copies of the plugins in its
   `plugins` folder.
+- `%USERPROFILE%\.codex-<name>`, one for each environment where you connected Codex: Codex keeps its
+  sign-in and its own files there. Aiko leaves your usual `.codex` folder alone.
 - The Office folder of each environment where the Office is on, `~\Aiko\office-<name>` unless you
   chose another: `office.json`, `archive.json`, `backups`, `spend-*.json` and `spend-read.json`.
 - The taskbar shortcut, if you pinned Aiko: while the window is open, its icon shows her face and
@@ -230,7 +235,7 @@ Without direct mode, Aiko never touches the token.
 Removing Aiko puts all of this back: the status line, the plugins and permission rules, `PATH`, the
 profile functions and the start value. It deletes the OpenAI key and both of Aiko's folders.
 
-Two things may stay. **The memory**: when you press **Remove Aiko** in settings and the memory holds
+Three things may stay. **The Codex folders** stay with their sign-ins, as your Claude Code folders do. **The memory**: when you press **Remove Aiko** in settings and the memory holds
 something, Aiko asks whether to keep it, and the answer is "keep" unless you untick it. Then
 `memory.json` stays alone in the settings folder, and Aiko finds it if you install it again.
 Everything else there goes, the lock file and a `memory.json.bad` copy too. When you uninstall from

@@ -1259,10 +1259,94 @@
     ]
   ],
   [
-    "SectionAccount",
+    "SectionAccountOf",
     [
-      "account",
-      "аккаунт"
+      "{0} account",
+      "аккаунт {0}"
+    ]
+  ],
+  [
+    "AccountNotInstalled",
+    [
+      "not found on this computer",
+      "не найден на этом компьютере"
+    ]
+  ],
+  [
+    "AccountNotInstalledHint",
+    [
+      "Install {0} and the sign-in appears here. Claude works as before.",
+      "Установишь {0}, и здесь появится вход. Claude работает как раньше."
+    ]
+  ],
+  [
+    "AccountNotConnected",
+    [
+      "account not connected",
+      "аккаунт не подключён"
+    ]
+  ],
+  [
+    "AccountChecking",
+    [
+      "checking",
+      "проверяю вход"
+    ]
+  ],
+  [
+    "AccountWaiting",
+    [
+      "waiting for the sign-in",
+      "ждёт входа"
+    ]
+  ],
+  [
+    "AccountWaitingHint",
+    [
+      "The sign-in page of {0} is open in the browser. Sign in there, and Aiko will show it here.",
+      "Страница входа {0} открылась в браузере. Войди там, и Aiko сама увидит это здесь."
+    ]
+  ],
+  [
+    "AccountNotFinished",
+    [
+      "the sign-in is not finished",
+      "вход не закончен"
+    ]
+  ],
+  [
+    "AccountKept",
+    [
+      "The sign-in stays in the {0} folder of this environment. Aiko does not read or copy it.",
+      "Вход остаётся в папке {0} этой среды. Aiko его не читает и не копирует."
+    ]
+  ],
+  [
+    "SettingsKeyConnect",
+    [
+      "connect",
+      "подключить"
+    ]
+  ],
+  [
+    "SectionNewConversations",
+    [
+      "new conversations",
+      "новые разговоры"
+    ]
+  ],
+  [
+    "DefaultAgentTitle",
+    [
+      "Default provider",
+      "Провайдер по умолчанию"
+    ]
+  ],
+  [
+    "DefaultAgentWhat",
+    [
+      "Conversations from the cards, releases and decks of this environment start with it.",
+      "С ним начинаются разговоры из карточек, релизов и колод этой среды."
     ]
   ],
   [
