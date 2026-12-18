@@ -137,6 +137,10 @@ final class AgentAccountModel: ObservableObject {
     private func show(_ next: AccountStage) {
         guard !left else { return }
         stage = next
-        keys?.stop = next == .waiting ? { [weak self] in self?.cancel() } : nil
+        if next == .waiting {
+            keys?.stop = { [weak self] in self?.cancel() }
+        } else {
+            keys?.stop = nil
+        }
     }
 }
