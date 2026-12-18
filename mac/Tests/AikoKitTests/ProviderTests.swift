@@ -3,28 +3,11 @@ import Testing
 
 @testable import AikoKit
 
-/// The seam for another agent (D-420): an environment has its list of providers, and a limit window
-/// can say how long it lasts and what it is called. Claude says neither, and nothing changes for it.
+/// The seam for another agent (D-420): a limit window can say how long it lasts and what it is
+/// called. Claude says neither, and nothing changes for it.
 /// The twin of ProviderTests.cs.
 struct ProviderTests {
     static let now = utc(2026, 9, 12, 12)
-
-    @Test
-    func anEnvironmentWithoutAListWorksWithClaude() {
-        let settings = EnvironmentSettings.fromJson(#"{ "environments": [ { "name": "Work", "configDirectories": ["/c"] } ] }"#)
-
-        #expect(settings.environments[0].providers == [AgentCatalog.claudeId])
-    }
-
-    @Test
-    func claudeAloneIsNotWrittenAndANameAikoDoesNotKnowIsLeftOut() {
-        let plain = EnvironmentSettings([AikoEnvironment("Work", ["/c"])])
-        let unknown = EnvironmentSettings.fromJson(
-            #"{ "environments": [ { "name": "Work", "configDirectories": ["/c"], "providers": ["somebody"] } ] }"#)
-
-        #expect(!plain.toJson().contains("providers"))
-        #expect(unknown.environments[0].providers == [AgentCatalog.claudeId])
-    }
 
     @Test
     func aWindowWithItsOwnLengthIsPacedOnThatLength() {

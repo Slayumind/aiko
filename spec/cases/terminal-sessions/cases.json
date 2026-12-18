@@ -2777,7 +2777,7 @@
             "environment": "Aiko",
             "folder": "/work/aiko",
             "name": "later",
-            "kind": "codex",
+            "kind": "somebody",
             "conversation": "abc",
             "lastUsed": 90
           }
@@ -2810,7 +2810,7 @@
             "environment": "Aiko",
             "folder": "/work/aiko",
             "name": "later",
-            "kind": "codex",
+            "kind": "somebody",
             "conversation": "abc",
             "lastUsed": 90
           }

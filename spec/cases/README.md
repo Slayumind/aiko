@@ -26,6 +26,7 @@ stamp, not a table (D-255).
 | `memory-long/` | the long-term memory: what moves a fact there, its places, how it stands in the context, and the facts a message brings once in a session |
 | `memory-nudge/` | which messages speak in the first person and get the memory note (`MemoryNudge`) |
 | `memory-limits/` | how long a fact may be with its meaning and keys (`MemoryRules`) |
+| `agent-account/` | where the program of Codex is found, the folder that keeps the sign-in of an environment, and what the settings say at every stage (`AgentAccounts`, `AccountLine`) |
 | `agent-description/` | an agent known only by its description: how it starts and comes back, what its tools do, and which descriptions are broken (`AgentDescription`, `AgentLaunchPlan`) |
 | `launch-plan/` | the arguments and the environment of the Claude Code a conversation starts (`AgentLaunchPlan`) |
 | `limit-badge/` | which limit the title bar of the terminal names (`LimitBadge`) |

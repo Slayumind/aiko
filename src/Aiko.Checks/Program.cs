@@ -38,6 +38,9 @@ static class Program
         SettingsScene.MemoryFile = Environment.GetEnvironmentVariable("AIKO_TRY_MEMORY_FILE");
         SettingsScene.MemoryState = Environment.GetEnvironmentVariable("AIKO_TRY_MEMORY");
 
+        // AIKO_TRY_AGENT=Waiting or another AccountStage draws the account of Codex at that stage.
+        SettingsScene.AgentStage = Enum.TryParse<AccountStage>(Environment.GetEnvironmentVariable("AIKO_TRY_AGENT"), out var account) ? account : null;
+
         // AIKO_TRY_ENVIRONMENTS=<environments.json> draws the environments and their Office folders
         // from that file; the real list is not read, and nothing is saved.
         SettingsScene.EnvironmentsFile = Environment.GetEnvironmentVariable("AIKO_TRY_ENVIRONMENTS") is { Length: > 0 } madeUp ? madeUp : null;

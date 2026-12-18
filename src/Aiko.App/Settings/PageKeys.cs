@@ -22,6 +22,17 @@ public sealed class PageKeys
     /// The question open now, or null.
     public SettingsQuestion? Asking { get; private set; }
 
+    /// What Esc stops on the page before it closes the settings, as a sign-in in the browser.
+    public Action? Stop
+    {
+        get;
+        set
+        {
+            field = value;
+            Changed?.Invoke();
+        }
+    }
+
     /// A question opened or closed: the keys line follows.
     public event Action? Changed;
 

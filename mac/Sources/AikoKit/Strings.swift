@@ -223,7 +223,19 @@ public enum Strings {
         "AddSecondEnvironment": ("Add a second environment", "Добавить вторую среду"),
         "Saved": ("Saved", "Сохранено"),
         "ByDefault": ("default", "по умолчанию"),
-        "SectionAccount": ("account", "аккаунт"),
+        "SectionAccountOf": ("{0} account", "аккаунт {0}"),
+        "AccountNotInstalled": ("not found on this computer", "не найден на этом компьютере"),
+        "AccountNotInstalledHint": ("Install {0} and the sign-in appears here. Claude works as before.", "Установишь {0}, и здесь появится вход. Claude работает как раньше."),
+        "AccountNotConnected": ("account not connected", "аккаунт не подключён"),
+        "AccountChecking": ("checking", "проверяю вход"),
+        "AccountWaiting": ("waiting for the sign-in", "ждёт входа"),
+        "AccountWaitingHint": ("The sign-in page of {0} is open in the browser. Sign in there, and Aiko will show it here.", "Страница входа {0} открылась в браузере. Войди там, и Aiko сама увидит это здесь."),
+        "AccountNotFinished": ("the sign-in is not finished", "вход не закончен"),
+        "AccountKept": ("The sign-in stays in the {0} folder of this environment. Aiko does not read or copy it.", "Вход остаётся в папке {0} этой среды. Aiko его не читает и не копирует."),
+        "SettingsKeyConnect": ("connect", "подключить"),
+        "SectionNewConversations": ("new conversations", "новые разговоры"),
+        "DefaultAgentTitle": ("Default provider", "Провайдер по умолчанию"),
+        "DefaultAgentWhat": ("Conversations from the cards, releases and decks of this environment start with it.", "С ним начинаются разговоры из карточек, релизов и колод этой среды."),
         "EmailLabel": ("Email", "Почта"),
         "ClaudeOpened": ("Claude Code opened in a new window.", "Claude Code открылся в новом окне."),
         "SectionCommand": ("command", "команда"),
@@ -1504,8 +1516,44 @@ public enum Strings {
     /// default
     public static var byDefault: String { Strings.get("ByDefault") }
 
-    /// account
-    public static var sectionAccount: String { Strings.get("SectionAccount") }
+    /// {0} account
+    public static var sectionAccountOf: String { Strings.get("SectionAccountOf") }
+
+    /// not found on this computer
+    public static var accountNotInstalled: String { Strings.get("AccountNotInstalled") }
+
+    /// Install {0} and the sign-in appears here. Claude works as before.
+    public static var accountNotInstalledHint: String { Strings.get("AccountNotInstalledHint") }
+
+    /// account not connected
+    public static var accountNotConnected: String { Strings.get("AccountNotConnected") }
+
+    /// checking
+    public static var accountChecking: String { Strings.get("AccountChecking") }
+
+    /// waiting for the sign-in
+    public static var accountWaiting: String { Strings.get("AccountWaiting") }
+
+    /// The sign-in page of {0} is open in the browser. Sign in there, and Aiko will show it here.
+    public static var accountWaitingHint: String { Strings.get("AccountWaitingHint") }
+
+    /// the sign-in is not finished
+    public static var accountNotFinished: String { Strings.get("AccountNotFinished") }
+
+    /// The sign-in stays in the {0} folder of this environment. Aiko does not read or copy it.
+    public static var accountKept: String { Strings.get("AccountKept") }
+
+    /// connect
+    public static var settingsKeyConnect: String { Strings.get("SettingsKeyConnect") }
+
+    /// new conversations
+    public static var sectionNewConversations: String { Strings.get("SectionNewConversations") }
+
+    /// Default provider
+    public static var defaultAgentTitle: String { Strings.get("DefaultAgentTitle") }
+
+    /// Conversations from the cards, releases and decks of this environment start with it.
+    public static var defaultAgentWhat: String { Strings.get("DefaultAgentWhat") }
 
     /// Email
     public static var emailLabel: String { Strings.get("EmailLabel") }

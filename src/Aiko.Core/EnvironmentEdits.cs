@@ -91,6 +91,31 @@ public static class EnvironmentEdits
     public static EnvironmentSettings SetDefault(EnvironmentSettings settings, string environment) =>
         Find(settings, environment) is null ? settings : settings with { DefaultEnvironment = environment };
 
+    /// An environment as the setup answers make it. What the setup does not ask about, such as the
+    /// Office and the accounts of other agents, stays from the environment that was there.
+    public static AikoEnvironment FromSetup(
+        AikoEnvironment? before, string name, string folder, string? command, IReadOnlyList<string> projects, bool meetsAiko)
+    {
+        var kept = before ?? new AikoEnvironment(name, [folder]);
+        return kept with
+        {
+            Name = name,
+            ConfigDirectories = [folder],
+            CustomCommand = command,
+            ProjectFolders = projects,
+            // "Later" never turns off what is on.
+            Persona = kept.Persona || meetsAiko,
+        };
+    }
+
+    /// The account of an agent beside Claude Code: its folder, kept once the person has signed in.
+    public static EnvironmentSettings Connect(EnvironmentSettings settings, string environment, string agent, string folder) =>
+        Change(settings, environment, e => e with { AgentFolders = new Dictionary<string, string>(e.AgentFolders) { [agent] = folder } });
+
+    /// The agent of new conversations. Claude is stored as none, so the file stays as short as it was.
+    public static EnvironmentSettings SetDefaultAgent(EnvironmentSettings settings, string environment, string agent) =>
+        Change(settings, environment, e => e with { ChosenAgent = agent == AgentCatalog.ClaudeId ? null : agent });
+
     /// Every bound folder with its environment, sorted by folder. The order does not depend on the
     /// environment, so a row stays where it is when its environment changes.
     public static IReadOnlyList<Binding> Bindings(EnvironmentSettings settings) =>

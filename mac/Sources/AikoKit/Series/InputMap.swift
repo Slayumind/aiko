@@ -56,6 +56,8 @@ public enum InputAction: String, CaseIterable, Sendable {
     case update
     case access
     case signIn
+    case agentAccount
+    case howToInstall
     case copyDiagnostics
     case startOver
     case quit
@@ -129,6 +131,8 @@ public enum InputMap {
         case .update: "U"
         case .access: "L"
         case .signIn: "L"
+        case .agentAccount: "C"
+        case .howToInstall: "O"
         case .copyDiagnostics: "C"
         case .startOver: "Z"
         case .quit: "Q"

@@ -212,7 +212,19 @@ public static class Strings
             ["AddSecondEnvironment"] = ("Add a second environment", "Добавить вторую среду"),
             ["Saved"] = ("Saved", "Сохранено"),
             ["ByDefault"] = ("default", "по умолчанию"),
-            ["SectionAccount"] = ("account", "аккаунт"),
+            ["SectionAccountOf"] = ("{0} account", "аккаунт {0}"),
+            ["AccountNotInstalled"] = ("not found on this computer", "не найден на этом компьютере"),
+            ["AccountNotInstalledHint"] = ("Install {0} and the sign-in appears here. Claude works as before.", "Установишь {0}, и здесь появится вход. Claude работает как раньше."),
+            ["AccountNotConnected"] = ("account not connected", "аккаунт не подключён"),
+            ["AccountChecking"] = ("checking", "проверяю вход"),
+            ["AccountWaiting"] = ("waiting for the sign-in", "ждёт входа"),
+            ["AccountWaitingHint"] = ("The sign-in page of {0} is open in the browser. Sign in there, and Aiko will show it here.", "Страница входа {0} открылась в браузере. Войди там, и Aiko сама увидит это здесь."),
+            ["AccountNotFinished"] = ("the sign-in is not finished", "вход не закончен"),
+            ["AccountKept"] = ("The sign-in stays in the {0} folder of this environment. Aiko does not read or copy it.", "Вход остаётся в папке {0} этой среды. Aiko его не читает и не копирует."),
+            ["SettingsKeyConnect"] = ("connect", "подключить"),
+            ["SectionNewConversations"] = ("new conversations", "новые разговоры"),
+            ["DefaultAgentTitle"] = ("Default provider", "Провайдер по умолчанию"),
+            ["DefaultAgentWhat"] = ("Conversations from the cards, releases and decks of this environment start with it.", "С ним начинаются разговоры из карточек, релизов и колод этой среды."),
             ["EmailLabel"] = ("Email", "Почта"),
             ["ClaudeOpened"] = ("Claude Code opened in a new window.", "Claude Code открылся в новом окне."),
             ["SectionCommand"] = ("command", "команда"),
@@ -1496,8 +1508,44 @@ public static class Strings
     /// default
     public static string ByDefault => Get("ByDefault");
 
-    /// account
-    public static string SectionAccount => Get("SectionAccount");
+    /// {0} account
+    public static string SectionAccountOf => Get("SectionAccountOf");
+
+    /// not found on this computer
+    public static string AccountNotInstalled => Get("AccountNotInstalled");
+
+    /// Install {0} and the sign-in appears here. Claude works as before.
+    public static string AccountNotInstalledHint => Get("AccountNotInstalledHint");
+
+    /// account not connected
+    public static string AccountNotConnected => Get("AccountNotConnected");
+
+    /// checking
+    public static string AccountChecking => Get("AccountChecking");
+
+    /// waiting for the sign-in
+    public static string AccountWaiting => Get("AccountWaiting");
+
+    /// The sign-in page of {0} is open in the browser. Sign in there, and Aiko will show it here.
+    public static string AccountWaitingHint => Get("AccountWaitingHint");
+
+    /// the sign-in is not finished
+    public static string AccountNotFinished => Get("AccountNotFinished");
+
+    /// The sign-in stays in the {0} folder of this environment. Aiko does not read or copy it.
+    public static string AccountKept => Get("AccountKept");
+
+    /// connect
+    public static string SettingsKeyConnect => Get("SettingsKeyConnect");
+
+    /// new conversations
+    public static string SectionNewConversations => Get("SectionNewConversations");
+
+    /// Default provider
+    public static string DefaultAgentTitle => Get("DefaultAgentTitle");
+
+    /// Conversations from the cards, releases and decks of this environment start with it.
+    public static string DefaultAgentWhat => Get("DefaultAgentWhat");
 
     /// Email
     public static string EmailLabel => Get("EmailLabel");

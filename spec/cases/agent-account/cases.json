@@ -1,0 +1,25 @@
+{
+  "comment": "The account of Codex in an environment. programs: where the program is found, PATH first, then its usual places in order; versions lists the folders under a place that ends in *, the newest first. folders: the folder of an environment that keeps the sign-in. Beside .claude-work it is .codex-work; the first environment gets one by its name and never .codex, which belongs to the app of Codex; kept is a folder the environment has already. lines: what the settings say at each stage, as the names of the strings would give it in English, the key and what the pair does.",
+  "programs": [
+    { "name": "on PATH", "platform": "windows", "path": "C:\\tools;C:\\codex", "versions": [], "files": ["C:\\codex\\codex.exe", "C:\\Users\\me\\AppData\\Local\\Programs\\OpenAI\\Codex\\bin\\codex.exe"], "found": "C:\\codex\\codex.exe" },
+    { "name": "installed by itself, PATH not caught up", "platform": "windows", "path": "C:\\tools", "versions": ["C:\\Users\\me\\AppData\\Local\\OpenAI\\Codex\\bin\\aa"], "files": ["C:\\Users\\me\\AppData\\Local\\Programs\\OpenAI\\Codex\\bin\\codex.exe", "C:\\Users\\me\\AppData\\Local\\OpenAI\\Codex\\bin\\aa\\codex.exe"], "found": "C:\\Users\\me\\AppData\\Local\\Programs\\OpenAI\\Codex\\bin\\codex.exe" },
+    { "name": "inside the app: the newest version that has the program", "platform": "windows", "path": "", "versions": ["C:\\Users\\me\\AppData\\Local\\OpenAI\\Codex\\bin\\new", "C:\\Users\\me\\AppData\\Local\\OpenAI\\Codex\\bin\\old"], "files": ["C:\\Users\\me\\AppData\\Local\\OpenAI\\Codex\\bin\\old\\codex.exe"], "found": "C:\\Users\\me\\AppData\\Local\\OpenAI\\Codex\\bin\\old\\codex.exe" },
+    { "name": "on a Mac, where its installer puts it", "platform": "macos", "path": "/usr/bin", "versions": [], "files": ["/Users/me/.local/bin/codex"], "found": "/Users/me/.local/bin/codex" },
+    { "name": "nowhere", "platform": "windows", "path": "C:\\tools", "versions": [], "files": ["C:\\tools\\claude.exe"], "found": null }
+  ],
+  "folders": [
+    { "name": "beside the folder of Claude Code", "environments": [{ "name": "Home", "folder": ".claude" }, { "name": "Job", "folder": ".claude-work" }], "of": "Job", "gets": ".codex-work" },
+    { "name": "the first environment by its name", "environments": [{ "name": "Личное", "folder": ".claude" }], "of": "Личное", "gets": ".codex-lichnoe" },
+    { "name": "a name whose folder belongs to the other environment", "environments": [{ "name": "Work", "folder": ".claude" }, { "name": "Job", "folder": ".claude-work" }], "of": "Work", "gets": ".codex-work-2" },
+    { "name": "the folder it has stays after a rename", "environments": [{ "name": "New name", "folder": ".claude", "kept": ".codex-home" }], "of": "New name", "gets": ".codex-home" }
+  ],
+  "lines": [
+    { "stage": "notInstalled", "state": "not found on this computer", "hint": "Install Codex and the sign-in appears here. Claude works as before.", "action": "install", "key": "O" },
+    { "stage": "notConnected", "state": "account not connected", "hint": "", "action": "signIn", "key": "C" },
+    { "stage": "checking", "state": "checking", "hint": "", "action": "none", "key": null },
+    { "stage": "waiting", "state": "waiting for the sign-in", "hint": "The sign-in page of OpenAI is open in the browser. Sign in there, and Aiko will show it here.", "action": "cancel", "key": "Esc" },
+    { "stage": "notFinished", "state": "the sign-in is not finished", "hint": "", "action": "signIn", "key": "C" },
+    { "stage": "signedOut", "state": "sign in needed", "hint": "", "action": "signIn", "key": "C" },
+    { "stage": "connected", "state": "connected", "hint": "", "action": "none", "key": null }
+  ]
+}
