@@ -1,0 +1,50 @@
+{
+  "comment": "A session of Codex in the terminal of Aiko. starts: the arguments of one start; flags counts the -c settings, has and hasNot are pieces of the whole line, and last is the end of the arguments after the settings. The hooks and the Office go in as settings of one run, so nothing is written into the files of Codex; without the bridge there are none. A path with a space stands in quotes in the text of a command and as it is in the list of arguments of the server. events: what a hook says in the row of the session. titles: only the turning sign at the start of the title counts. guard: the shell behind the tool Bash and what the hook prints: Codex takes a yes as silence, and a question it cannot ask is a no. lines: how an argument stands in a command line of Windows.",
+  "starts": [
+    { "name": "a new session with the Office", "bridge": "C:\\A\\Aiko.Bridge.exe", "account": "C:\\Users\\me\\.claude-work", "office": true, "started": false, "conversation": "", "prompt": "", "flags": 10, "has": ["command='''C:\\A\\Aiko.Bridge.exe agreement'''", "--office-start C:\\Users\\me\\.claude-work'''", "mcp_servers.office.args=['--office-serve','''C:\\Users\\me\\.claude-work''']", "guard codex"], "hasNot": ["{"], "last": [] },
+    { "name": "no Office in the environment", "bridge": "C:\\A\\Aiko.Bridge.exe", "account": "C:\\Users\\me\\.claude", "office": false, "started": false, "conversation": "", "prompt": "", "flags": 6, "has": ["agreement"], "hasNot": ["mcp_servers"], "last": [] },
+    { "name": "no bridge, no settings", "bridge": "", "account": "C:\\Users\\me\\.claude", "office": true, "started": false, "conversation": "", "prompt": "", "flags": 0, "has": [], "hasNot": ["hooks", "mcp_servers"], "last": [] },
+    { "name": "it comes back by the id Codex gave, after the settings", "bridge": "C:\\A\\Aiko.Bridge.exe", "account": "C:\\Users\\me\\.claude", "office": true, "started": true, "conversation": "01a28ab0-3343-77d1-9096-79e095a2580d", "prompt": "", "flags": 10, "has": [], "hasNot": [], "last": ["resume", "01a28ab0-3343-77d1-9096-79e095a2580d"] },
+    { "name": "a first message is never read as an option or a name", "bridge": "C:\\A\\Aiko.Bridge.exe", "account": "C:\\Users\\me\\.claude", "office": false, "started": false, "conversation": "", "prompt": "{bridge} --help", "flags": 6, "has": [], "hasNot": [], "last": ["--", "{bridge} --help"] },
+    { "name": "spaces in the paths", "bridge": "C:\\A b\\Aiko.Bridge.exe", "account": "C:\\Users\\my name\\.claude", "office": true, "started": false, "conversation": "", "prompt": "", "flags": 10, "has": ["command='''\"C:\\A b\\Aiko.Bridge.exe\" --office-start \"C:\\Users\\my name\\.claude\"'''", "mcp_servers.office.command='''C:\\A b\\Aiko.Bridge.exe'''", "'''C:\\Users\\my name\\.claude''']"], "hasNot": [], "last": [] }
+  ],
+  "events": [
+    { "name": "a command", "input": { "hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": { "command": "npm test" } }, "kind": "running", "detail": "npm test" },
+    { "name": "a patch names its first file, without the folder", "input": { "hook_event_name": "PreToolUse", "tool_name": "apply_patch", "tool_input": { "command": "*** Begin Patch\n*** Update File: src/app/main.ts\n@@\n-a\n+b\n*** Add File: other.ts\n*** End Patch" } }, "kind": "editing", "detail": "main.ts" },
+    { "name": "a patch with no file", "input": { "hook_event_name": "PreToolUse", "tool_name": "apply_patch", "tool_input": { "command": "nothing" } }, "kind": "editing", "detail": "" },
+    { "name": "a tool of the Office", "input": { "hook_event_name": "PreToolUse", "tool_name": "mcp__office__office_show", "tool_input": {} }, "kind": "using", "detail": "office_show" },
+    { "name": "it asks for permission", "input": { "hook_event_name": "PermissionRequest", "tool_name": "Bash", "tool_input": { "command": "git push" } }, "kind": "asksPermission", "detail": "git push" },
+    { "name": "the turn is over", "input": { "hook_event_name": "Stop" }, "kind": "finished", "detail": "" },
+    { "name": "the person stopped the turn", "input": { "hook_event_name": "Interrupt" }, "kind": "finished", "detail": "" },
+    { "name": "a start of a session says nothing", "input": { "hook_event_name": "SessionStart", "source": "startup" }, "kind": null, "detail": null }
+  ],
+  "titles": [
+    { "title": "⠋ my project", "working": true },
+    { "title": "my project", "working": false },
+    { "title": "", "working": false }
+  ],
+  "guard": {
+    "shells": [
+      { "agent": "claude", "platform": "windows", "shell": "Bash" },
+      { "agent": "codex", "platform": "windows", "shell": "PowerShell" },
+      { "agent": "codex", "platform": "macos", "shell": "Bash" }
+    ],
+    "outputs": [
+      { "verdict": "Pass", "says": null },
+      { "verdict": "Allowed", "says": null },
+      { "verdict": "AllowedForSession", "says": null },
+      { "verdict": "Refused", "says": "deny" },
+      { "verdict": "Expired", "says": "deny" },
+      { "verdict": "AskClaude", "says": "deny" }
+    ]
+  },
+  "lines": [
+    { "argument": "resume", "word": "resume" },
+    { "argument": "two words", "word": "\"two words\"" },
+    { "argument": "", "word": "\"\"" },
+    { "argument": "say \"hi\"", "word": "\"say \\\"hi\\\"\"" },
+    { "argument": "C:\\a b\\", "word": "\"C:\\a b\\\\\"" },
+    { "argument": "a\\\"b", "word": "\"a\\\\\\\"b\"" }
+  ],
+  "reviews": { "folder": "C:\\Users\\me\\.codex-work", "hooks": "first text", "other": "second text" }
+}

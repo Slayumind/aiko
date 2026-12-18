@@ -161,10 +161,13 @@ sealed partial class TerminalPanel
                 view.Shell ? Strings.TerminalFolderGoneShell : Strings.TerminalFolderGoneBody,
                 row),
             StartProblem.Failed => Message(
-                view.Shell ? Strings.TerminalShellNotStartedTitle : Strings.TerminalNotStartedTitle,
+                view.Shell ? Strings.TerminalShellNotStartedTitle : string.Format(CultureInfo.CurrentCulture, Strings.TerminalNotStartedTitle, view.Program),
                 string.Format(CultureInfo.CurrentCulture, Strings.TerminalStartFailedBody, view.ProblemCode),
                 row),
-            _ => Message(Strings.TerminalNotStartedTitle, Strings.TerminalNotStartedBody, row),
+            _ => Message(
+                string.Format(CultureInfo.CurrentCulture, Strings.TerminalNotStartedTitle, view.Program),
+                string.Format(CultureInfo.CurrentCulture, Strings.TerminalNotStartedBody, view.Program),
+                row),
         };
     }
 

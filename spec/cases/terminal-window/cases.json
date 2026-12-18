@@ -1564,6 +1564,60 @@
           "Normal"
         ]
       ]
+    },
+    {
+      "mode": "hooks",
+      "hasSession": true,
+      "folded": false,
+      "pairs": [
+        [
+          "ShowHooks",
+          "Enter",
+          "Normal"
+        ],
+        [
+          "HooksLater",
+          "Esc",
+          "Normal"
+        ]
+      ]
+    },
+    {
+      "mode": "hooksLater",
+      "hasSession": true,
+      "folded": false,
+      "pairs": [
+        [
+          "ShowHooks",
+          "",
+          "Normal"
+        ],
+        [
+          "ToggleList",
+          "B",
+          "Normal"
+        ],
+        [
+          "New",
+          "Enter",
+          "Normal"
+        ],
+        [
+          "Close",
+          "Shift+W",
+          "Danger"
+        ],
+        [
+          "Rename",
+          "F2",
+          "Normal"
+        ],
+        [
+          "Find",
+          "Shift+K",
+          "Normal"
+        ]
+      ]
     }
   ],
   "mainKeys": [

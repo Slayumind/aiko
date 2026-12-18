@@ -166,6 +166,11 @@ public sealed record ClaudeTitle(bool Working, string Name)
 
     private const string IdleMark = "✳";
 
+    /// The title of a session of this agent. One whose title does not name the conversation says only
+    /// whether a turn goes on, by the turning sign at its start.
+    public static ClaudeTitle? Parse(string? title, AgentDescription agent) =>
+        agent.NamesTitle ? Parse(title) : new ClaudeTitle((title ?? "").TrimStart() is [var first, ..] && IsSpinner(first), "");
+
     /// Null for a title that is not one of Claude Code.
     public static ClaudeTitle? Parse(string? title)
     {

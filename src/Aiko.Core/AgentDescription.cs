@@ -5,11 +5,15 @@ using Aiko.Core.Terminal;
 namespace Aiko.Core;
 
 /// When a part of the arguments is added. New and Back are the two kinds of start; the rest are
-/// there when the request has them, Planning and Prompt only in a new conversation.
+/// there when the request has them, Planning and Prompt only in a new conversation. Aiko is there when
+/// the bridge is known: the hooks of an agent that takes them as arguments; Office is there when the
+/// environment has its Office.
 public enum ArgumentMoment
 {
     New,
     Back,
+    Aiko,
+    Office,
     Hooks,
     Pictures,
     Planning,
@@ -19,10 +23,12 @@ public enum ArgumentMoment
 /// One part of the arguments. A name in braces, such as {conversation}, stands for a whole argument.
 public sealed record ArgumentPart(ArgumentMoment When, IReadOnlyList<string> Add);
 
-/// How the detail of a tool is read from its input: the name of a file, a first line or a host.
+/// How the detail of a tool is read from its input: the name of a file, the file of a patch, a first
+/// line or a host.
 public enum ToolDetail
 {
     File,
+    Patch,
     Line,
     Host,
 }
@@ -43,6 +49,20 @@ public sealed record AgentAccount(
     string Company,
     string InstallPage);
 
+/// The commands that give an agent the skills of Aiko as plugins: the folder of the marketplace, then
+/// one plugin of it. The same commands bring a new version.
+public sealed record AgentPlugins(IReadOnlyList<string> Market, IReadOnlyList<string> Add, IReadOnlyList<string> Remove)
+{
+    public IReadOnlyList<string> MarketOf(string folder) => [.. Market.Select(word => word.Replace("{market}", folder, StringComparison.Ordinal))];
+
+    public IReadOnlyList<string> AddOf(string plugin) => Named(Add, plugin);
+
+    public IReadOnlyList<string> RemoveOf(string plugin) => Named(Remove, plugin);
+
+    private static IReadOnlyList<string> Named(IReadOnlyList<string> command, string plugin) =>
+        [.. command.Select(word => word.Replace("{plugin}", plugin, StringComparison.Ordinal))];
+}
+
 /// Everything Aiko knows of one agent program: which variable points at its folder, who gives a
 /// conversation its id, its arguments in order, what its sessions leave in the environment and
 /// what its tools do. It is data, a file in AgentDescriptions with a copy on the Mac: a new agent
@@ -60,8 +80,28 @@ public sealed record AgentDescription(
     /// What people call it.
     public string Name { get; init; } = Id;
 
+    /// Its program in a sentence, «Claude Code did not start»; the name when nothing else is given.
+    public string Program { get; init; } = Id;
+
     /// Null for Claude Code, whose account is read and opened in its own way (ClaudeInstall).
     public AgentAccount? Account { get; init; }
+
+    /// Where the agent keeps a conversation in its folder, with * for a folder or a part of a name
+    /// Aiko does not know, and {conversation} for the id.
+    public string Saved { get; init; } = "";
+
+    /// Whether the title of its terminal names the conversation, as Claude Code's does. Otherwise
+    /// only the turning sign at its start means something: a turn goes on.
+    public bool NamesTitle { get; init; }
+
+    /// Whether the person has to review the hooks of Aiko inside the agent before they run.
+    public bool ReviewsHooks { get; init; }
+
+    /// Whether its tool Bash runs the shell of the system: PowerShell on Windows.
+    public bool SystemShell { get; init; }
+
+    /// Null for an agent that gets the plugins in another way, as Claude Code does (PluginSync).
+    public AgentPlugins? Plugins { get; init; }
 
     /// The conversation to come back to. An agent that takes the id from Aiko has the id of the
     /// session until it moves on; one that names its conversations has none until it tells it.
@@ -108,7 +148,13 @@ public sealed record AgentDescription(
                 Texts(root["leftovers"]), Texts(root["questions"]).ToHashSet(StringComparer.Ordinal), meanings)
             {
                 Name = Text(root["name"]) is { Length: > 0 } called ? called : id,
+                Program = Text(root["program"]) ?? Text(root["name"]) ?? id,
                 Account = AccountIn(root["account"]),
+                Saved = Text(root["saved"]) ?? "",
+                NamesTitle = Text(root["title"]) == "named",
+                ReviewsHooks = Text(root["hooks"]) == "reviewed",
+                SystemShell = Text(root["shell"]) == "system",
+                Plugins = root["plugins"] is JsonObject plugins ? new AgentPlugins(Texts(plugins["market"]), Texts(plugins["add"]), Texts(plugins["remove"])) : null,
             }
             : null;
     }

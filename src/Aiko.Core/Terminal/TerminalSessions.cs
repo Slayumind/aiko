@@ -59,6 +59,21 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
     /// panel (PaneWidths.Key). A panel that is not here has its default width (D-560).
     public IReadOnlyDictionary<string, double> Panes { get; init; } = new Dictionary<string, double>();
 
+    /// The hooks that have run, by the account folder of an agent that asks the person to review them:
+    /// a short hash of their text. Other text is another review (AgentLaunchPlan.HooksText).
+    public IReadOnlyDictionary<string, string> Reviewed { get; init; } = new Dictionary<string, string>();
+
+    /// Whether the person still has to let these hooks run in this folder. No text, nothing to ask.
+    public bool AsksHooks(string folder, string hooks) =>
+        hooks.Length > 0 && Reviewed.GetValueOrDefault(folder) != HashOf(hooks);
+
+    /// A hook came from a session of this folder, so the person let them run.
+    public TerminalSessions HooksRan(string folder, string hooks) =>
+        AsksHooks(folder, hooks) ? this with { Reviewed = new Dictionary<string, string>(Reviewed) { [folder] = HashOf(hooks) } } : this;
+
+    private static string HashOf(string text) =>
+        Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(text)))[..16];
+
     /// The number of the shape of the file. A newer Aiko that changes the shape writes a higher one.
     public const int SchemaVersion = 1;
 
@@ -351,6 +366,7 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
             {
                 Window = root.TryGetProperty("window", out var window) ? PlaceIn(window) : null,
                 Panes = root.TryGetProperty("panes", out var panes) ? PanesIn(panes) : new Dictionary<string, double>(),
+                Reviewed = root.TryGetProperty("hooks", out var hooks) ? WordsIn(hooks) : new Dictionary<string, string>(),
                 Kept = kept,
             };
         }
@@ -424,11 +440,25 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
 
                 writer.WriteEndObject();
             }
+            if (Reviewed.Count > 0)
+            {
+                writer.WriteStartObject("hooks");
+                foreach (var (folder, hash) in Reviewed.OrderBy(one => one.Key, StringComparer.Ordinal))
+                {
+                    writer.WriteString(folder, hash);
+                }
+
+                writer.WriteEndObject();
+            }
             writer.WriteEndObject();
         }
 
         return Encoding.UTF8.GetString(stream.GetBuffer(), 0, (int)stream.Length) + "\n";
     }
+
+    private static Dictionary<string, string> WordsIn(JsonElement item) =>
+        item.ValueKind != JsonValueKind.Object ? []
+            : item.EnumerateObject().Where(one => one.Value.ValueKind == JsonValueKind.String).ToDictionary(one => one.Name, one => one.Value.GetString()!);
 
     private const string ShellWord = "shell";
 

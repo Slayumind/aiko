@@ -41,6 +41,11 @@ public enum SessionKeyAction
     AllowSession,
     Refuse,
     Later,
+
+    /// The strip about the hooks of an agent (D-649): Enter puts the command of the list into its
+    /// line, Esc puts the review off; put off, the same words stand first in the line.
+    ShowHooks,
+    HooksLater,
 }
 
 /// What the list of sessions is busy with: the keys line answers it.
@@ -56,6 +61,12 @@ public enum ListMode
 
     /// The open session waits for a yes to a command that cannot be undone (D-594).
     Guarding,
+
+    /// The open session asks to review the hooks of Aiko in its agent.
+    Hooks,
+
+    /// The review was put off: the usual keys, with the way back first.
+    HooksLater,
 }
 
 /// One pair of the keys line and what it does.
@@ -84,6 +95,16 @@ public static class SessionKeys
             new(SessionKeyAction.AllowSession, new KeyPair(InputMap.Key(InputAction.AllowSession), Strings.KeysAllowSession)),
             new(SessionKeyAction.Refuse, new KeyPair(InputMap.Key(InputAction.Refuse), Strings.KeysRefuse, KeyTone.Danger)),
             new(SessionKeyAction.Later, new KeyPair(InputMap.Key(InputAction.Back), Strings.KeysLater)),
+        ],
+        ListMode.Hooks =>
+        [
+            new(SessionKeyAction.ShowHooks, new KeyPair(InputMap.Key(InputAction.Open), Strings.KeysShowHooks)),
+            new(SessionKeyAction.HooksLater, new KeyPair(InputMap.Key(InputAction.Back), Strings.KeysLater)),
+        ],
+        ListMode.HooksLater =>
+        [
+            new(SessionKeyAction.ShowHooks, new KeyPair("", Strings.KeysShowHooks)),
+            .. For(ListMode.Browse, hasSession, folded, input),
         ],
         ListMode.Renaming =>
         [

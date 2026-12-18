@@ -410,8 +410,8 @@ public enum Strings {
         "StateNotNow": ("not now", "не сейчас"),
         "MeetAikoTurnOn": ("Turn on in {0}", "Включить в среде {0}"),
         "StateOn": ("on", "включена"),
-        "TerminalEditorHintPassing": ("Keys go to the menu of Claude Code · **{key:open}** or **{key:back}** ends it", "Клавиши уходят в меню Claude Code · **{key:open}** или **{key:back}** — закончить"),
-        "TerminalEditorHintCompose": ("**{key:open}** into the line of Claude Code · **{key:newLine}** new line · **{key:back}** close", "**{key:open}** вставить в строку Claude Code · **{key:newLine}** новая строка · **{key:back}** закрыть"),
+        "TerminalEditorHintPassing": ("Keys go to the menu of {0} · **{key:open}** or **{key:back}** ends it", "Клавиши уходят в меню {0} · **{key:open}** или **{key:back}** — закончить"),
+        "TerminalEditorHintCompose": ("**{key:open}** into the line of {0} · **{key:newLine}** new line · **{key:back}** close", "**{key:open}** вставить в строку {0} · **{key:newLine}** новая строка · **{key:back}** закрыть"),
         "TerminalEditorHintShellText": ("**{key:open}** run · **{key:complete}** path · **{key:newLine}** new line", "**{key:open}** выполнить · **{key:complete}** путь · **{key:newLine}** новая строка"),
         "TerminalEditorHintShellEmpty": ("The field is empty: **{key:pick}** history, other keys go straight to the terminal", "Поле пустое — **{key:pick}** история, остальные клавиши идут прямо в терминал"),
         "TerminalEditorHintText": ("**{key:open}** send · **{key:newLine}** new line · **{key:dictate}** voice", "**{key:open}** отправить · **{key:newLine}** новая строка · **{key:dictate}** голос"),
@@ -441,12 +441,12 @@ public enum Strings {
         "TerminalEventFailed": ("the turn failed", "ход прервался с ошибкой"),
         "TerminalEventOutOfLimit": ("stopped on the limit", "упёрлась в лимит"),
         "TerminalTitle": ("Aiko", "Aiko"),
-        "TerminalStoppedLine": ("Claude Code stopped. The conversation is saved: press Enter to continue.", "Claude Code остановился. Разговор сохранён: нажми Enter, чтобы продолжить."),
+        "TerminalStoppedLine": ("{0} stopped. The conversation is saved: press Enter to continue.", "{0} остановился. Разговор сохранён: нажми Enter, чтобы продолжить."),
         "TerminalResume": ("continue", "продолжить"),
         "TerminalChooseFolder": ("Choose another folder", "Выбрать другую папку"),
         "TerminalStarting": ("Starting…", "Запускается…"),
-        "TerminalNotStartedTitle": ("Claude Code did not start", "Claude Code не запустился"),
-        "TerminalNotStartedBody": ("Aiko did not find claude on this computer.", "Aiko не нашла claude на этом компьютере."),
+        "TerminalNotStartedTitle": ("{0} did not start", "{0} не запустился"),
+        "TerminalNotStartedBody": ("Aiko did not find {0} on this computer.", "Aiko не нашла {0} на этом компьютере."),
         "TerminalShellNotStartedTitle": ("The command line did not start", "Командная строка не запустилась"),
         "TerminalStartFailedBody": ("Windows returned error {0}. The log has the details.", "Windows вернула ошибку {0}. Подробности — в журнале."),
         "TerminalStartAgain": ("start again", "запустить ещё раз"),
@@ -977,6 +977,14 @@ public enum Strings {
         "KeysWhole": ("open whole", "целиком"),
         "OfficeChangeRelease": ("change", "сменить"),
         "KeysAllowSession": ("allow in this session", "разрешить в этой сессии"),
+        "TerminalNewSessionWith": ("New agent in this folder: {0}", "Новый агент в этой папке: {0}"),
+        "HooksAskTitle": ("Let {0} work with Aiko", "Разреши {0} работать с Aiko"),
+        "HooksAskText": ("{0} asks you once to check the hooks of Aiko. They give it your rules and the Office, and the list on the left shows whether it works or waits for you.", "{0} просит один раз проверить хуки Aiko. Через них он узнаёт твои правила и Офис, а список слева показывает, работает он или ждёт тебя."),
+        "HooksOpenedTitle": ("Next, in {0}", "Дальше в самом {0}"),
+        "HooksOpenedText": ("The command /hooks is in the line. Press {key:open}, then T to allow the hooks. If {0} asks something else first, answer that and come back to the command.", "Команда /hooks уже в строке. Нажми {key:open}, потом T, чтобы разрешить хуки. Если {0} сначала спросит о другом, ответь ему и вернись к команде."),
+        "HooksLaterTitle": ("Hooks put off", "Хуки отложены"),
+        "HooksLaterText": ("{0} answers, but it does not know the rules of Aiko, and the conversation has no sign of its state.", "{0} отвечает, но правил Aiko не знает, и знака состояния у разговора нет."),
+        "KeysShowHooks": ("show the hooks", "показать хуки"),
     ]
 
     /// Uicons by Flaticon
@@ -2077,10 +2085,10 @@ public enum Strings {
     /// on
     public static var stateOn: String { Strings.get("StateOn") }
 
-    /// Keys go to the menu of Claude Code · **{key:open}** or **{key:back}** ends it
+    /// Keys go to the menu of {0} · **{key:open}** or **{key:back}** ends it
     public static var terminalEditorHintPassing: String { InputMap.fill(Strings.get("TerminalEditorHintPassing")) }
 
-    /// **{key:open}** into the line of Claude Code · **{key:newLine}** new line · **{key:back}**...
+    /// **{key:open}** into the line of {0} · **{key:newLine}** new line · **{key:back}** close
     public static var terminalEditorHintCompose: String { InputMap.fill(Strings.get("TerminalEditorHintCompose")) }
 
     /// **{key:open}** run · **{key:complete}** path · **{key:newLine}** new line
@@ -2170,7 +2178,7 @@ public enum Strings {
     /// Aiko
     public static var terminalTitle: String { Strings.get("TerminalTitle") }
 
-    /// Claude Code stopped. The conversation is saved: press Enter to continue.
+    /// {0} stopped. The conversation is saved: press Enter to continue.
     public static var terminalStoppedLine: String { Strings.get("TerminalStoppedLine") }
 
     /// continue
@@ -2182,10 +2190,10 @@ public enum Strings {
     /// Starting…
     public static var terminalStarting: String { Strings.get("TerminalStarting") }
 
-    /// Claude Code did not start
+    /// {0} did not start
     public static var terminalNotStartedTitle: String { Strings.get("TerminalNotStartedTitle") }
 
-    /// Aiko did not find claude on this computer.
+    /// Aiko did not find {0} on this computer.
     public static var terminalNotStartedBody: String { Strings.get("TerminalNotStartedBody") }
 
     /// The command line did not start
@@ -3777,4 +3785,28 @@ public enum Strings {
 
     /// allow in this session
     public static var keysAllowSession: String { Strings.get("KeysAllowSession") }
+
+    /// New agent in this folder: {0}
+    public static var terminalNewSessionWith: String { Strings.get("TerminalNewSessionWith") }
+
+    /// Let {0} work with Aiko
+    public static var hooksAskTitle: String { Strings.get("HooksAskTitle") }
+
+    /// {0} asks you once to check the hooks of Aiko. They give it your rules and the Office, and...
+    public static var hooksAskText: String { Strings.get("HooksAskText") }
+
+    /// Next, in {0}
+    public static var hooksOpenedTitle: String { Strings.get("HooksOpenedTitle") }
+
+    /// The command /hooks is in the line. Press {key:open}, then T to allow the hooks. If {0} as...
+    public static var hooksOpenedText: String { InputMap.fill(Strings.get("HooksOpenedText")) }
+
+    /// Hooks put off
+    public static var hooksLaterTitle: String { Strings.get("HooksLaterTitle") }
+
+    /// {0} answers, but it does not know the rules of Aiko, and the conversation has no sign of ...
+    public static var hooksLaterText: String { Strings.get("HooksLaterText") }
+
+    /// show the hooks
+    public static var keysShowHooks: String { Strings.get("KeysShowHooks") }
 }

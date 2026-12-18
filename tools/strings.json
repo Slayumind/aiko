@@ -2570,15 +2570,15 @@
   [
     "TerminalEditorHintPassing",
     [
-      "Keys go to the menu of Claude Code · **{key:open}** or **{key:back}** ends it",
-      "Клавиши уходят в меню Claude Code · **{key:open}** или **{key:back}** — закончить"
+      "Keys go to the menu of {0} · **{key:open}** or **{key:back}** ends it",
+      "Клавиши уходят в меню {0} · **{key:open}** или **{key:back}** — закончить"
     ]
   ],
   [
     "TerminalEditorHintCompose",
     [
-      "**{key:open}** into the line of Claude Code · **{key:newLine}** new line · **{key:back}** close",
-      "**{key:open}** вставить в строку Claude Code · **{key:newLine}** новая строка · **{key:back}** закрыть"
+      "**{key:open}** into the line of {0} · **{key:newLine}** new line · **{key:back}** close",
+      "**{key:open}** вставить в строку {0} · **{key:newLine}** новая строка · **{key:back}** закрыть"
     ]
   ],
   [
@@ -2787,8 +2787,8 @@
   [
     "TerminalStoppedLine",
     [
-      "Claude Code stopped. The conversation is saved: press Enter to continue.",
-      "Claude Code остановился. Разговор сохранён: нажми Enter, чтобы продолжить."
+      "{0} stopped. The conversation is saved: press Enter to continue.",
+      "{0} остановился. Разговор сохранён: нажми Enter, чтобы продолжить."
     ]
   ],
   [
@@ -2815,15 +2815,15 @@
   [
     "TerminalNotStartedTitle",
     [
-      "Claude Code did not start",
-      "Claude Code не запустился"
+      "{0} did not start",
+      "{0} не запустился"
     ]
   ],
   [
     "TerminalNotStartedBody",
     [
-      "Aiko did not find claude on this computer.",
-      "Aiko не нашла claude на этом компьютере."
+      "Aiko did not find {0} on this computer.",
+      "Aiko не нашла {0} на этом компьютере."
     ]
   ],
   [
@@ -6564,6 +6564,62 @@
     [
       "allow in this session",
       "разрешить в этой сессии"
+    ]
+  ],
+  [
+    "TerminalNewSessionWith",
+    [
+      "New agent in this folder: {0}",
+      "Новый агент в этой папке: {0}"
+    ]
+  ],
+  [
+    "HooksAskTitle",
+    [
+      "Let {0} work with Aiko",
+      "Разреши {0} работать с Aiko"
+    ]
+  ],
+  [
+    "HooksAskText",
+    [
+      "{0} asks you once to check the hooks of Aiko. They give it your rules and the Office, and the list on the left shows whether it works or waits for you.",
+      "{0} просит один раз проверить хуки Aiko. Через них он узнаёт твои правила и Офис, а список слева показывает, работает он или ждёт тебя."
+    ]
+  ],
+  [
+    "HooksOpenedTitle",
+    [
+      "Next, in {0}",
+      "Дальше в самом {0}"
+    ]
+  ],
+  [
+    "HooksOpenedText",
+    [
+      "The command /hooks is in the line. Press {key:open}, then T to allow the hooks. If {0} asks something else first, answer that and come back to the command.",
+      "Команда /hooks уже в строке. Нажми {key:open}, потом T, чтобы разрешить хуки. Если {0} сначала спросит о другом, ответь ему и вернись к команде."
+    ]
+  ],
+  [
+    "HooksLaterTitle",
+    [
+      "Hooks put off",
+      "Хуки отложены"
+    ]
+  ],
+  [
+    "HooksLaterText",
+    [
+      "{0} answers, but it does not know the rules of Aiko, and the conversation has no sign of its state.",
+      "{0} отвечает, но правил Aiko не знает, и знака состояния у разговора нет."
+    ]
+  ],
+  [
+    "KeysShowHooks",
+    [
+      "show the hooks",
+      "показать хуки"
     ]
   ]
 ]

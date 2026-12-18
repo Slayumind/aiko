@@ -42,6 +42,19 @@ static class SkillShelf
         return changed;
     }
 
+    /// Copies the plugin as it ships into this folder and says its version; null when this build has
+    /// none.
+    public static string? CopyPlugin(string to)
+    {
+        if (Shipped is null)
+        {
+            return null;
+        }
+
+        Copy(to);
+        return SkillPlugin.VersionOf(File.ReadAllText(ManifestIn(to)));
+    }
+
     private static bool Copy(string to)
     {
         var files = Directory.EnumerateFiles(Source, "*", SearchOption.AllDirectories)

@@ -46,6 +46,10 @@ public sealed record TerminalEvent(TerminalEventKind Kind, string Detail, long A
     /// The argument the bridge answers to with this hook.
     public const string HookArgument = "terminal-event";
 
+    /// The agent of the hook, written after the argument; Claude Code when nothing is.
+    public static AgentDescription AgentFrom(IReadOnlyList<string> args) =>
+        (args.Count > 1 ? AgentCatalog.Find(args[1]) : null) ?? AgentCatalog.Claude;
+
     /// The events the hook of the terminal is called for.
     public static readonly IReadOnlyList<string> HookEvents =
     [
@@ -98,7 +102,8 @@ public sealed record TerminalEvent(TerminalEventKind Kind, string Detail, long A
             // A permission prompt is told by PermissionRequest six seconds earlier (spike 2026-10),
             // and with the detail; the notification would only wipe it.
             "Notification" when QuestionNotifications.Contains(Text(root, "notification_type") ?? "") => (TerminalEventKind.AsksQuestion, ""),
-            "Stop" => (TerminalEventKind.Finished, ""),
+            // The person stopped the turn: it is over, and the next move is theirs.
+            "Stop" or "Interrupt" => (TerminalEventKind.Finished, ""),
             "StopFailure" => (Text(root, "error_type") == "rate_limit" ? TerminalEventKind.OutOfLimit : TerminalEventKind.Failed, ""),
             _ => null,
         };
@@ -154,9 +159,18 @@ public sealed record TerminalEvent(TerminalEventKind Kind, string Detail, long A
         return (meaning.Does, meaning.Detail switch
         {
             ToolDetail.File => NameOf(text ?? ""),
+            ToolDetail.Patch => NameOf(FileOfPatch(text)),
             ToolDetail.Host => Host(text),
             _ => FirstLine(text),
         });
+    }
+
+    /// The first file of a patch: «*** Update File: src/a.cs». Nothing else of the patch is read.
+    private static string FileOfPatch(string? patch)
+    {
+        const string mark = " File: ";
+        var line = (patch ?? "").Split('\n').FirstOrDefault(one => one.StartsWith("*** ", StringComparison.Ordinal) && one.Contains(mark, StringComparison.Ordinal));
+        return line is null ? "" : line[(line.IndexOf(mark, StringComparison.Ordinal) + mark.Length)..].Trim();
     }
 
     /// The name of the file only: a folder may hold names the person would not show.

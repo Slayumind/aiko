@@ -145,6 +145,13 @@ static class TerminalSnapshot
             "frame-release" or "frame-near-release" => view with { OfficeLine = new OfficeLineView(new Aiko.Core.Office.SessionLine("AIKO", 44, null, "Cards & Decks", 2, 5), deck) },
             // The pages in place of a terminal, with their pairs (D-609): Claude Code missing, a start
             // that failed, a folder gone, and the question before every session stops.
+            // Two agents (D-648): the plus open into their names, and a session of the other one; the
+            // review of the hooks asked, opened and put off (D-649).
+            "frame-agents" or "frame-hooks" or "frame-hooks-opened" or "frame-hooks-later" => view with
+            {
+                Agents = [AgentCatalog.Claude, AgentCatalog.Find("codex")!],
+                Groups = [.. view.Groups.Select((group, at) => at > 0 ? group : group with { Rows = [.. group.Rows.Select((row, n) => n is 0 or 2 ? row with { Agent = "Codex" } : row)] })],
+            },
             "no-claude" => view with { Problem = Aiko.Core.Terminal.StartProblem.NoClaude },
             "start-failed" => view with { Problem = Aiko.Core.Terminal.StartProblem.Failed, ProblemCode = 2 },
             "folder-gone" => view with { Problem = Aiko.Core.Terminal.StartProblem.FolderGone },
@@ -158,6 +165,11 @@ static class TerminalSnapshot
         {
             Prepare(panel.Editor, shell: false);
             panel.ShowTerminalFramesForSnapshot(editor: true);
+        }
+
+        if (part?.StartsWith("frame-hooks", StringComparison.Ordinal) == true)
+        {
+            panel.ShowHooks("a1", part.EndsWith("opened", StringComparison.Ordinal) ? HooksAsk.Opened : part.EndsWith("later", StringComparison.Ordinal) ? HooksAsk.Later : HooksAsk.Asking, "Codex");
         }
 
         if (part?.StartsWith("settings", StringComparison.Ordinal) == true)

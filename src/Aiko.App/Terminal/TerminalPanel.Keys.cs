@@ -39,6 +39,9 @@ sealed partial class TerminalPanel
         var mode = Guarding && view.Main == MainView.Terminal ? ListMode.Guarding
             : _closing is not null ? ListMode.Closing
             : _renaming is not null ? ListMode.Renaming
+            : view.Main != MainView.Terminal ? ListMode.Browse
+            : _hooksHold ? ListMode.Hooks
+            : _hooks is HooksAsk.Asking or HooksAsk.Later ? ListMode.HooksLater
             : ListMode.Browse;
         var hasSession = view.SessionId is not null && view.Main == MainView.Terminal;
 
@@ -70,6 +73,8 @@ sealed partial class TerminalPanel
         SessionKeyAction.AllowOnce => new KeyAction(key.Pair, () => Answer(GuardReply.Once)),
         SessionKeyAction.AllowSession => new KeyAction(key.Pair, () => Answer(GuardReply.Session)),
         SessionKeyAction.Refuse => new KeyAction(key.Pair, () => Answer(GuardReply.Refuse)),
+        SessionKeyAction.ShowHooks => new KeyAction(key.Pair, () => AnswerHooks(show: true)),
+        SessionKeyAction.HooksLater => new KeyAction(key.Pair, () => AnswerHooks(show: false)),
         SessionKeyAction.Later => new KeyAction(key.Pair, () => KeysBackAsked?.Invoke()),
         _ => new KeyAction(key.Pair, () => KeyAsked?.Invoke(key.Action)),
     };

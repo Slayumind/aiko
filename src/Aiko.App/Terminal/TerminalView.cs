@@ -46,6 +46,12 @@ sealed record TerminalView(
     /// The chosen session is a command line, not Claude Code.
     public bool Shell { get; init; }
 
+    /// The program of the chosen session in a sentence: «Claude Code», «Codex».
+    public string Program { get; init; } = AgentCatalog.Claude.Program;
+
+    /// The agents of the environment for the plus of a folder: its own first (D-648).
+    public IReadOnlyList<AgentDescription> Agents { get; init; } = [AgentCatalog.Claude];
+
     /// Ctrl+B folded the left column away for this window (D-558, D-595).
     public bool ListFolded { get; init; }
 

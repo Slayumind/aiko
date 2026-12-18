@@ -19,17 +19,18 @@ static class AgentSignIn
 
     /// Whether the folder is signed in, as the program says.
     public static Task<bool> IsSignedIn(AgentDescription agent, string folder) =>
-        Directory.Exists(folder) ? Run(agent, folder, agent.Account!.Status, CancellationToken.None) : Task.FromResult(false);
+        Directory.Exists(folder) ? RunAsync(agent, folder, agent.Account!.Status, CancellationToken.None) : Task.FromResult(false);
 
     /// Opens the sign-in page in the browser and waits until the person is done there. False when
     /// the program gave up or was cancelled.
     public static Task<bool> SignIn(AgentDescription agent, string folder, CancellationToken cancel)
     {
         Directory.CreateDirectory(folder);
-        return Run(agent, folder, agent.Account!.SignIn, cancel);
+        return RunAsync(agent, folder, agent.Account!.SignIn, cancel);
     }
 
-    private static async Task<bool> Run(AgentDescription agent, string folder, IReadOnlyList<string> arguments, CancellationToken cancel)
+    /// Runs the program in the folder of an account; true when it ended well.
+    internal static async Task<bool> RunAsync(AgentDescription agent, string folder, IReadOnlyList<string> arguments, CancellationToken cancel)
     {
         if (Find(agent) is not { } program)
         {
@@ -55,7 +56,7 @@ static class AgentSignIn
             process.BeginErrorReadLine();
             try
             {
-                await process.WaitForExitAsync(cancel);
+                await process.WaitForExitAsync(cancel).ConfigureAwait(false);
                 return process.ExitCode == 0;
             }
             catch (OperationCanceledException)

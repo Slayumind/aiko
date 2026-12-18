@@ -73,10 +73,12 @@ sealed partial class TerminalPanel
     private UIElement GroupHeader(RowGroup group)
     {
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Opacity = 0 };
+        var plus = new AgentPlus(_view?.Agents ?? [AgentCatalog.Claude], agent => GroupCreateAsked?.Invoke(group.Folder, SessionKind.Agent, agent));
+        plus.IsKeyboardFocusWithinChanged += (_, _) => Hover.Fade(buttons, on: plus.IsKeyboardFocusWithin);
+        buttons.Children.Add(plus);
         foreach (var (icon, tip, click) in new (UIElement, string, Action<Button>)[]
         {
-            (Glyph.Draw("plus", GlyphSize.Small, "Muted"), Strings.TerminalGroupNewSession, _ => GroupCreateAsked?.Invoke(group.Folder, SessionKind.Agent)),
-            (Marks.Prompt(), Strings.TerminalGroupNewShell, _ => GroupCreateAsked?.Invoke(group.Folder, SessionKind.Shell)),
+            (Marks.Prompt(), Strings.TerminalGroupNewShell, _ => GroupCreateAsked?.Invoke(group.Folder, SessionKind.Shell, null)),
             (Glyph.Draw("folder-open", GlyphSize.Small, "Muted"), Strings.TerminalGroupOpenFolder, button => OpenFolder(button, group.Folder)),
         })
         {
@@ -132,10 +134,11 @@ sealed partial class TerminalPanel
     internal void ShowGroupHoverForSnapshot()
     {
         if (_rows.Children.OfType<DockPanel>().FirstOrDefault() is { } header
-            && header.Children[0] is StackPanel { Children: [Button first, ..] } buttons)
+            && header.Children[0] is StackPanel { Children: [AgentPlus plus, ..] } buttons)
         {
             buttons.Opacity = 1;
-            first.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, 0) { RoutedEvent = Mouse.MouseEnterEvent });
+            plus.Open(true);
+            plus.Children[0].RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, 0) { RoutedEvent = Mouse.MouseEnterEvent });
         }
     }
 
@@ -209,8 +212,7 @@ sealed partial class TerminalPanel
         line.Children.Add(sign);
 
         var right = asking ? SessionRows.CloseQuestion(row.State)
-            : SessionRows.Time(row, now.ToUnixTimeSeconds()) is { } time ? SessionRows.TimeText(time)
-            : "";
+            : string.Join(" · ", new[] { row.Agent, SessionRows.Time(row, now.ToUnixTimeSeconds()) is { } time ? SessionRows.TimeText(time) : "" }.Where(word => word.Length > 0));
         if (right.Length > 0)
         {
             var aside = Text(right, "TextSmall", "QuietText", FontWeights.Normal);

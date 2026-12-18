@@ -275,10 +275,9 @@ sealed partial class TerminalPanel : UserControl
         resume.Margin = new Thickness(KeysLine.PairGap, 0, 0, 0);
         DockPanel.SetDock(resume, Dock.Right);
         _stopped.Children.Add(resume);
-        var stoppedLine = Text(Strings.TerminalStoppedLine, "TextBody", "Muted", FontWeights.Normal);
-        stoppedLine.VerticalAlignment = VerticalAlignment.Center;
-        stoppedLine.TextWrapping = TextWrapping.Wrap;
-        _stopped.Children.Add(stoppedLine);
+        _stoppedLine.VerticalAlignment = VerticalAlignment.Center;
+        _stoppedLine.TextWrapping = TextWrapping.Wrap;
+        _stopped.Children.Add(_stoppedLine);
         _stopped.Margin = new Thickness(16, 10, 16, 12);
         _loader.Visibility = Visibility.Collapsed;
         _terminals.Children.Add(_loader);
@@ -378,7 +377,8 @@ sealed partial class TerminalPanel : UserControl
     public event Action? CreateAsked;
 
     /// A new session in the folder of a group, with no question: Claude Code or a command line.
-    public event Action<string, SessionKind>? GroupCreateAsked;
+    /// The agent is the id the person picked, null for a command line.
+    public event Action<string, SessionKind, string?>? GroupCreateAsked;
 
     /// Opens the folder of a group in Explorer; false when the folder is gone from the disk.
     public Func<string, bool>? FolderOpenAsked { get; set; }
@@ -501,9 +501,13 @@ sealed partial class TerminalPanel : UserControl
     /// What the panel shows now, for a check that draws it anew as a change of a session does.
     internal TerminalView? ShownView => _view;
 
+    /// The line of a program that ended by itself; it names the agent of the session.
+    private readonly TextBlock _stoppedLine = Text("", "TextBody", "Muted", FontWeights.Normal);
+
     public void Show(TerminalView view)
     {
         _view = view;
+        _stoppedLine.Text = string.Format(CultureInfo.CurrentCulture, Strings.TerminalStoppedLine, view.Program);
         var width = ActualWidth > 0 ? ActualWidth : Width;
         _narrow = WindowPlace.IsNarrow(width);
 

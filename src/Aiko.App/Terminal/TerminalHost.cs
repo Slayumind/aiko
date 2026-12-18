@@ -127,7 +127,7 @@ sealed partial class TerminalHost
             _keys.PlainKey = PlainKeyPressed;
 
             // The question of the guard answers to Y and N wherever the keyboard is (D-594).
-            _keys.QuestionKey = _panel.GuardKey;
+            _keys.QuestionKey = (key, control) => _panel.GuardKey(key, control) || _panel.HooksKey(key, control);
             _keys.TerminalTab = shift =>
             {
                 // Tab takes the grey hint of Claude Code, Shift+Tab changes its mode.
@@ -208,7 +208,8 @@ sealed partial class TerminalHost
             Draw();
         };
         _panel.CreateAsked += PickFolderQuickly;
-        _panel.GroupCreateAsked += StartIn;
+        _panel.GroupCreateAsked += (folder, kind, agent) => StartIn(folder, kind, agent: agent);
+        _panel.HooksAnswered += HooksAnswered;
         _panel.FolderOpenAsked = OpenInExplorer;
         _panel.PaletteClosed += FocusOpenTerminal;
         _panel.KeysBackAsked += FocusOpenTerminal;
@@ -230,7 +231,7 @@ sealed partial class TerminalHost
         };
         _panel.SearchAsked += Search;
         _panel.RetryAsked += RetryStart;
-        _panel.InstallPageAsked += () => Process.Start(new ProcessStartInfo(ClaudeInstallPage) { UseShellExecute = true });
+        _panel.InstallPageAsked += () => Process.Start(new ProcessStartInfo(InstallPage()) { UseShellExecute = true });
         _panel.LogAsked += () => Process.Start(new ProcessStartInfo(Log.FilePath) { UseShellExecute = true });
 
         // The keys of a settings page and of its question come first (D-558): a letter the page
@@ -553,12 +554,11 @@ sealed partial class TerminalHost
 
     private static void CopyText(string text) => Copying.Text(text);
 
-    /// A new session in a folder, in the environment of the open tab, with no question.
-    private void StartIn(string folder, SessionKind kind) => StartIn(folder, kind, "");
-
-    /// The same with a first message for Claude Code; empty for none. planning: the session starts
-    /// in the plan mode, as a session of the Office does.
-    private string? StartIn(string folder, SessionKind kind, string prompt, bool planning = false)
+    /// A new session in a folder, in the environment of the open tab, with no question. prompt: a
+    /// first message for the agent; empty for none. planning: the session starts in the plan mode,
+    /// as a session of the Office does. agent: the one picked at the plus; null is the agent of the
+    /// environment (D-648).
+    private string? StartIn(string folder, SessionKind kind, string prompt = "", bool planning = false, string? agent = null)
     {
         if (Environment() is not { } environment)
         {
@@ -568,7 +568,7 @@ sealed partial class TerminalHost
         var id = Guid.NewGuid().ToString();
         var name = kind == SessionKind.Shell ? Shell().Title : "";
         _sessions = _sessions
-            .Add(id, environment.Name, folder, name, DateTimeOffset.UtcNow.ToUnixTimeSeconds(), kind)
+            .Add(id, environment.Name, folder, name, DateTimeOffset.UtcNow.ToUnixTimeSeconds(), kind, agent ?? environment.DefaultAgent)
             .Opened(id);
         if (prompt.Length > 0)
         {
@@ -743,7 +743,8 @@ sealed partial class TerminalHost
     /// the list is drawn only when working or the name changed.
     private void TitleCame(string id, string text)
     {
-        if (ClaudeTitle.Parse(text) is not { } title || (_titles.TryGetValue(id, out var before) && before == title))
+        var agent = AgentCatalog.Find(_sessions.Find(id)?.Agent) ?? AgentCatalog.Claude;
+        if (ClaudeTitle.Parse(text, agent) is not { } title || (_titles.TryGetValue(id, out var before) && before == title))
         {
             return;
         }
@@ -766,6 +767,7 @@ sealed partial class TerminalHost
         }
 
         _lastEvents[id] = terminalEvent;
+        HooksRan(id);
         FollowConversation(id, terminalEvent.Conversation);
         Draw();
     }
@@ -825,6 +827,12 @@ sealed partial class TerminalHost
             {
                 Since = guarded.AskedAt / 1000,
             };
+        }
+
+        // An agent that waits for the review of the hooks waits for the person.
+        if (_hooksAsk.GetValueOrDefault(id) == HooksAsk.Asking)
+        {
+            return new LiveTerminal(TerminalActivity.Waiting, "");
         }
 
         var last = _lastEvents.GetValueOrDefault(id);
@@ -897,12 +905,14 @@ sealed partial class TerminalHost
                 session.Kind,
                 session.Folder,
                 session.Kind == SessionKind.Shell && Shell().Name != "bash" ? '\\' : '/',
-                ThisComputer.Folders.PicturesFolder(session.Id)));
+                ThisComputer.Folders.PicturesFolder(session.Id),
+                AgentOf(session).Program));
         }
 
         _panel.Show(View());
         var asked = _model.Session(_sessions) is { } here ? _guard.Of(here.Id) : null;
         _panel.ShowGuard(asked, asked is null ? "" : GuardWhere(asked));
+        ShowHooksAsk();
         // The counts first: the dashboard says who waits.
         Notice();
         _officeScene?.SessionsChanged();
@@ -992,7 +1002,7 @@ sealed partial class TerminalHost
         return new TerminalView(
             [.. _settings.Environments.Select(environment => Tab(environment.Name, now))],
             _officeScene?.Place.Page,
-            SessionRows.For(_sessions, _model.Environment, Live, Environment()?.OfficeFolder, Environment()?.ProjectFolders),
+            SessionRows.For(_sessions, _model.Environment, Live, Environment()?.OfficeFolder, Environment()?.ProjectFolders, Environment()?.DefaultAgent ?? AgentCatalog.ClaudeId),
             _model.Environment,
             session?.Id,
             session?.Name,
@@ -1005,6 +1015,8 @@ sealed partial class TerminalHost
             Problem = session is not null && _problems.TryGetValue(session.Id, out var problem) ? problem.Problem : null,
             ProblemCode = session is not null && _problems.TryGetValue(session.Id, out var failed) ? failed.Code : 0,
             Shell = session?.Kind == SessionKind.Shell,
+            Program = (session is null ? AgentCatalog.Claude : AgentOf(session)).Program,
+            Agents = AgentsHere(),
             OfficeLine = OfficeLineOf(session),
             ListFolded = _model.ListFolded,
             Persona = _settings.Environments.Any(environment => environment.Persona),
@@ -1074,7 +1086,7 @@ sealed partial class TerminalHost
         System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? "Russian" : "English";
 
     private static string CommandLine(string program, IReadOnlyList<string> arguments) =>
-        string.Join(' ', [$"\"{program}\"", .. arguments.Select(argument => argument.Contains(' ') ? $"\"{argument}\"" : argument)]);
+        AgentLaunchPlan.WindowsLine(program, arguments);
 
     private static Dictionary<string, string?> Variables(AgentLaunchPlan plan) =>
         plan.Variables.ToDictionary(change => change.Name, change => change.Value, StringComparer.OrdinalIgnoreCase);
