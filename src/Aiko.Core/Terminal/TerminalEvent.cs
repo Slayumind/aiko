@@ -57,12 +57,6 @@ public sealed record TerminalEvent(TerminalEventKind Kind, string Detail, long A
 
     private static readonly HashSet<string> QuestionNotifications = ["elicitation_dialog", "agent_needs_input"];
 
-    /// Tools that stop the turn until the person answers: a question with choices and a plan to
-    /// approve. Their start says the session waits (RESEARCH, D-539); in the plan mode Claude Code
-    /// also asks a PermissionRequest for ExitPlanMode, which stays a question, not a permission
-    /// (D-580).
-    private static readonly HashSet<string> QuestionTools = ["AskUserQuestion", "ExitPlanMode"];
-
     public bool IsWaiting => Kind is TerminalEventKind.AsksPermission or TerminalEventKind.AsksQuestion;
 
     /// The turn is over.
@@ -83,7 +77,7 @@ public sealed record TerminalEvent(TerminalEventKind Kind, string Detail, long A
 
     /// Null for an event that changes nothing in the row, or for input that is not a hook call.
     /// now is in milliseconds since 1970.
-    public static TerminalEvent? FromHook(string? json, long now)
+    public static TerminalEvent? FromHook(string? json, long now, AgentDescription agent)
     {
         if (Parse(json) is not { } root)
         {
@@ -97,9 +91,10 @@ public sealed record TerminalEvent(TerminalEventKind Kind, string Detail, long A
             "UserPromptSubmit" => (TerminalEventKind.Thinking, ""),
             // Only the start of a tool: async hooks overtake each other, and the end of one tool
             // came seconds after the start of the next (a live check, D-366).
-            "PreToolUse" => ToolEvent(tool, input),
-            "PermissionRequest" when QuestionTools.Contains(tool) => (TerminalEventKind.AsksQuestion, ""),
-            "PermissionRequest" => (TerminalEventKind.AsksPermission, ToolEvent(tool, input).Detail),
+            "PreToolUse" => ToolEvent(agent, tool, input),
+            // In the plan mode Claude Code asks a permission for ExitPlanMode: it stays a question (D-580).
+            "PermissionRequest" when agent.Questions.Contains(tool) => (TerminalEventKind.AsksQuestion, ""),
+            "PermissionRequest" => (TerminalEventKind.AsksPermission, ToolEvent(agent, tool, input).Detail),
             // A permission prompt is told by PermissionRequest six seconds earlier (spike 2026-10),
             // and with the detail; the notification would only wipe it.
             "Notification" when QuestionNotifications.Contains(Text(root, "notification_type") ?? "") => (TerminalEventKind.AsksQuestion, ""),
@@ -141,23 +136,32 @@ public sealed record TerminalEvent(TerminalEventKind Kind, string Detail, long A
         return new TerminalEvent(Enum.Parse<TerminalEventKind>(kind), Short(Text(root, "detail") ?? ""), time, ConversationIn(root, "conversation"));
     }
 
-    private static (TerminalEventKind Kind, string Detail) ToolEvent(string tool, JsonObject? input) => tool switch
+    /// A tool that stops the turn until the person answers, such as a question with choices, says
+    /// that the session waits (RESEARCH, D-539). A tool the description does not name says its name.
+    private static (TerminalEventKind Kind, string Detail) ToolEvent(AgentDescription agent, string tool, JsonObject? input)
     {
-        _ when QuestionTools.Contains(tool) => (TerminalEventKind.AsksQuestion, ""),
-        "Read" or "NotebookRead" => (TerminalEventKind.Reading, FileOf(input)),
-        "Edit" or "MultiEdit" or "Write" or "NotebookEdit" => (TerminalEventKind.Editing, FileOf(input)),
-        "Bash" or "PowerShell" => (TerminalEventKind.Running, FirstLine(Text(input, "command"))),
-        "Grep" or "Glob" => (TerminalEventKind.Searching, FirstLine(Text(input, "pattern"))),
-        "WebFetch" => (TerminalEventKind.Browsing, Host(Text(input, "url"))),
-        "WebSearch" => (TerminalEventKind.Browsing, FirstLine(Text(input, "query"))),
-        "Task" or "Agent" => (TerminalEventKind.Delegating, FirstLine(Text(input, "description"))),
-        _ => (TerminalEventKind.Using, ToolName(tool)),
-    };
+        if (agent.Questions.Contains(tool))
+        {
+            return (TerminalEventKind.AsksQuestion, "");
+        }
+
+        if (!agent.Tools.TryGetValue(tool, out var meaning))
+        {
+            return (TerminalEventKind.Using, ToolName(tool));
+        }
+
+        var text = meaning.Fields.Select(field => Text(input, field)).FirstOrDefault(value => value is not null);
+        return (meaning.Does, meaning.Detail switch
+        {
+            ToolDetail.File => NameOf(text ?? ""),
+            ToolDetail.Host => Host(text),
+            _ => FirstLine(text),
+        });
+    }
 
     /// The name of the file only: a folder may hold names the person would not show.
-    private static string FileOf(JsonObject? input)
+    private static string NameOf(string path)
     {
-        var path = Text(input, "file_path") ?? Text(input, "notebook_path") ?? "";
         var cut = path.TrimEnd('/', '\\');
         var at = cut.LastIndexOfAny(['/', '\\']);
         return at >= 0 ? cut[(at + 1)..] : cut;

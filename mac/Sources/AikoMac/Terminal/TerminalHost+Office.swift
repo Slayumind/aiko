@@ -197,7 +197,7 @@ extension TerminalHost {
         let folder = OfficeDocuments.sessionFolder(store.office, deck: deck, officeFolder: store.folder)
         closeOffice()
         model = model.toEnvironment(store.environment, sessions)
-        return start(in: folder, kind: .claude, prompt: prompt, planning: planning)
+        return start(in: folder, kind: .agent, prompt: prompt, planning: planning)
     }
 
     // ---- the conversations of the search ----

@@ -244,7 +244,7 @@ static void RecordActivity(string configDirectory, string input)
 static void RecordTerminalEvent(string input)
 {
     var file = Aiko.Core.Terminal.TerminalEvent.FileName(Environment.GetEnvironmentVariable(Aiko.Core.Terminal.TerminalEvent.SessionVariable));
-    if (file is null || Aiko.Core.Terminal.TerminalEvent.FromHook(input, DateTimeOffset.Now.ToUnixTimeMilliseconds()) is not { } terminalEvent)
+    if (file is null || Aiko.Core.Terminal.TerminalEvent.FromHook(input, DateTimeOffset.Now.ToUnixTimeMilliseconds(), AgentCatalog.Claude) is not { } terminalEvent)
     {
         return;
     }

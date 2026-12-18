@@ -78,7 +78,7 @@ sealed partial class TerminalHost
                 _panel.Editor.FocusText();
             }
         };
-        if (session.Kind == SessionKind.Claude)
+        if (session.Kind == SessionKind.Agent)
         {
             terminal.TitleChanged += title => TitleCame(session.Id, title);
             terminal.Typed += () => Typed(session.Id);
@@ -148,7 +148,7 @@ sealed partial class TerminalHost
 
         if (session.Kind == SessionKind.Shell)
         {
-            var plan = ClaudeLaunchPlan.ForShell(config, home, inherited);
+            var plan = AgentLaunchPlan.ForShell(config, home, inherited);
             var shell = _shellFound = ShellLaunch.Find();
             return new PtyLaunch(shell.CommandLine, folder, Variables(plan));
         }
@@ -167,7 +167,8 @@ sealed partial class TerminalHost
             conversation = "";
         }
 
-        var claudePlan = ClaudeLaunchPlan.For(
+        var claudePlan = AgentLaunchPlan.For(
+            AgentCatalog.Find(session.Agent) ?? AgentCatalog.Claude,
             new LaunchRequest(
                 config, home, environment.Name, session.Id, session.Started, TerminalEvents.HooksFile(),
                 session.Started && ConversationOnDisk(config, conversation.Length > 0 ? conversation : session.Id),

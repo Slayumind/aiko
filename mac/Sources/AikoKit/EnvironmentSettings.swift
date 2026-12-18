@@ -1,19 +1,14 @@
 import Foundation
 
-/// An agent an environment works with. Claude Code is the only one for now; each environment keeps
-/// its own list, because work and personal may use different ones (D-420).
-public enum AgentProvider: String, Sendable, Equatable, CaseIterable {
-    case claude
-}
-
 /// One environment: a name the user chose and the Claude Code config folders inside it.
 /// Each environment has one folder today, but the core keeps a list from the start.
 public struct AikoEnvironment: Sendable, Equatable {
-    public static let defaultProviders: [AgentProvider] = [.claude]
+    public static let defaultProviders: [String] = [AgentCatalog.claudeId]
 
-    /// The agents of this environment. A file without the list means Claude alone, as every file
+    /// The agents of this environment, by the id of their description: work and personal may use
+    /// different ones (D-420). A file without the list means Claude alone, as every file
     /// written before the list existed.
-    public var providers: [AgentProvider] = AikoEnvironment.defaultProviders
+    public var providers: [String] = AikoEnvironment.defaultProviders
 
     public var name: String
     public var configDirectories: [String]
@@ -212,10 +207,10 @@ public struct EnvironmentSettings: Sendable, Equatable {
 
     /// Names the file gives, read without regard to case; a name Aiko does not know is left out,
     /// and a list left empty means Claude.
-    static func providersFrom(_ names: [JsonNode]?) -> [AgentProvider] {
-        var known: [AgentProvider] = []
+    static func providersFrom(_ names: [JsonNode]?) -> [String] {
+        var known: [String] = []
         for name in names ?? [] {
-            if let provider = name.stringValue.flatMap({ AgentProvider(rawValue: $0.lowercased()) }), !known.contains(provider) {
+            if let provider = AgentCatalog.find(name.stringValue)?.id, !known.contains(provider) {
                 known.append(provider)
             }
         }
@@ -249,7 +244,7 @@ public struct EnvironmentSettings: Sendable, Equatable {
                 file["projectFolders"] = .array(environment.projectFolders.map(JsonNode.string))
             }
             if environment.providers != AikoEnvironment.defaultProviders {
-                file["providers"] = .array(environment.providers.map { JsonNode.string($0.rawValue) })
+                file["providers"] = .array(environment.providers.map(JsonNode.string))
             }
             if let office = environment.officeFolder {
                 file["officeFolder"] = .string(office)

@@ -77,7 +77,7 @@ enum OfficeCheck {
         case "light": office.lit = DeckId(environment, deck)
         case "work":
             host.closeOffice()
-            let session = host.startForCheck(in: NSTemporaryDirectory(), kind: .claude)
+            let session = host.startForCheck(in: NSTemporaryDirectory(), kind: .agent)
             if let session, let card { store.change { OfficeSessions.linkToCard($0, session, card, OfficeStore.now) } }
             try? await Task.sleep(for: .seconds(1))
             host.officeWatch?.reload()

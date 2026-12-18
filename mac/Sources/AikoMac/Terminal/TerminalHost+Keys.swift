@@ -80,7 +80,7 @@ extension TerminalHost {
         let inTerminal = window?.firstResponder is TerminalView
         return TerminalKeyState(
             settingsOpen: settings != nil,
-            claudeSession: model.session(sessions)?.kind == .claude,
+            claudeSession: model.session(sessions)?.kind == .agent,
             inTerminal: inTerminal,
             hasSelection: false)
     }

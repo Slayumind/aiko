@@ -301,7 +301,7 @@ enum TerminalCheck {
     private static func holdStopped(_ host: TerminalHost) {
         let folder = (NSTemporaryDirectory() as NSString).appendingPathComponent("aiko-try-editor")
         try? FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
-        host.startForCheck(in: folder, kind: .claude)
+        host.startForCheck(in: folder, kind: .agent)
         after(5) { host.openTerminal()?.send(txt: "\u{03}") }
         after(5.5) { host.openTerminal()?.send(txt: "\u{03}") }
     }
@@ -334,7 +334,7 @@ enum TerminalCheck {
             return
         }
 
-        host.startForCheck(in: folder, kind: .claude)
+        host.startForCheck(in: folder, kind: .agent)
         after(4) {
             _ = host.pressForCheck(5, shift: false)
             if view == "editor-mention" {

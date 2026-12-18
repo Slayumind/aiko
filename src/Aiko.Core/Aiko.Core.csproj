@@ -18,6 +18,9 @@
     <!-- The working agreement goes with the persona: one switch turns on her character, her
          skills, her memory and this text. mac/Sources/AikoKit has a copy of the same file. -->
     <EmbeddedResource Include="WorkingAgreement.md" LogicalName="working-agreement.md" />
+
+    <!-- The agents Aiko can run, one file each (AgentCatalog). mac/Sources/AikoKit has copies. -->
+    <EmbeddedResource Include="AgentDescriptions\*.json" LogicalName="agents/%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

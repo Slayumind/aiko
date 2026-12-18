@@ -22,7 +22,7 @@ sealed partial class TerminalEditor
         var line = _text.GetLineIndexFromCharacterIndex(_text.CaretIndex);
         var empty = _text.Text.Length == 0 && _draft.Pictures.Count == 0;
         return new EditorState(
-            _session?.Kind ?? SessionKind.Claude,
+            _session?.Kind ?? SessionKind.Agent,
             empty,
             line <= 0,
             line < 0 || line >= _text.LineCount - 1,

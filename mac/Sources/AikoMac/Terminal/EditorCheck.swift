@@ -78,7 +78,7 @@ enum EditorCheck {
             Log.write("self test: editor SKIP Claude Code: it is not installed")
             return nil
         }
-        let id = host.startForCheck(in: folder, kind: .claude)
+        let id = host.startForCheck(in: folder, kind: .agent)
         let editor = host.editor
         // A temporary folder asks whether its files are trusted, with "No, exit" chosen. Claude Code
         // takes no keys for a moment after it draws the question, so the arrow waits.

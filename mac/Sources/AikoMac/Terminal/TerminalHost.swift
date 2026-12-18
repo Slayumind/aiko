@@ -468,7 +468,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         let config = environment.configDirectories.first ?? ClaudeConfigFolder.resolve(.macOS, nil, Store.home)
         let executable: String
         let arguments: [String]
-        let plan: ClaudeLaunchPlan
+        let plan: AgentLaunchPlan
         var shell: ShellLaunch?
         switch session.kind {
         case .shell:
@@ -478,7 +478,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
             arguments = launch.arguments
             plan = .forShell(.macOS, configDirectory: config, userProfile: Store.home,
                              inheritedVariables: ProcessEnvironment.inheritedNames)
-        case .claude:
+        case .agent:
             guard let claude = ClaudeLauncher.findClaude() else {
                 problems[session.id] = .noClaude
                 return nil
@@ -492,7 +492,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
                 conversation = ""
             }
             plan = .forRequest(
-                .macOS,
+                .macOS, AgentCatalog.find(session.agent) ?? AgentCatalog.claude,
                 LaunchRequest(
                     configDirectory: config, userProfile: Store.home, environmentName: session.environment,
                     sessionId: session.id, started: session.started, hooksFile: TerminalEvents.hooksFile(),
@@ -506,7 +506,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
 
         let view = AikoTerminalView(frame: stage.bounds)
         view.processDelegate = self
-        if session.kind == .claude, Store.environments().environments.first(where: { $0.name == session.environment })?.persona == true {
+        if session.kind == .agent, Store.environments().environments.first(where: { $0.name == session.environment })?.persona == true {
             view.tint = Self.voiceTint()
         }
         wire(view, session.id)

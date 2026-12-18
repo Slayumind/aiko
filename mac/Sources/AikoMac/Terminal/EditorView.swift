@@ -308,7 +308,7 @@ final class EditorView: NSView, NSTextViewDelegate {
 
     /// Cmd+G in a session of Claude Code opens the editor for a long text, and closes it again.
     func compose() {
-        guard session?.kind == .claude, !dictating else { return }
+        guard session?.kind == .agent, !dictating else { return }
         composing.toggle()
         showHint()
         wantedChanged?()

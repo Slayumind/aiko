@@ -19,7 +19,7 @@ enum StoppedCheck {
             let gone = await until(5) { shell.map { host.sessions.find($0)?.closed ?? true } ?? false }
             check("a command line that ends leaves the list", gone)
 
-            guard ClaudeLauncher.findClaude() != nil, let id = host.startForCheck(in: folder, kind: .claude) else {
+            guard ClaudeLauncher.findClaude() != nil, let id = host.startForCheck(in: folder, kind: .agent) else {
                 Log.write("self test: stopped SKIP Claude Code: it is not installed")
                 finish(host)
                 return

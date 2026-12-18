@@ -1,8 +1,8 @@
 import Foundation
 
-/// What runs in a session: Claude Code, or a shell in the same folder (D-350).
-public enum SessionKind: String, Sendable {
-    case claude
+/// What runs in a session: an agent, or a shell in the same folder (D-350).
+public enum SessionKind: Sendable {
+    case agent
     case shell
 }
 
@@ -15,7 +15,10 @@ public struct TerminalSession: Sendable, Equatable {
     public let folder: String
     public var name: String
 
-    public var kind: SessionKind = .claude
+    public var kind: SessionKind = .agent
+
+    /// The id of the description of the agent (AgentCatalog). Nobody asks a shell for it.
+    public var agent = AgentCatalog.claudeId
 
     /// Claude Code has the conversation on disk, so the next start resumes it.
     public var started = false
@@ -32,8 +35,10 @@ public struct TerminalSession: Sendable, Equatable {
     /// id is the id of the session (D-453).
     public var conversation = ""
 
-    /// The conversation to come back to.
-    public var resumeId: String { conversation.isEmpty ? id : conversation }
+    /// The conversation to come back to; empty while the agent has not told one.
+    public var resumeId: String {
+        (AgentCatalog.find(agent) ?? AgentCatalog.claude).conversationOf(id, conversation)
+    }
 
     public init(id: String, environment: String, folder: String, name: String) {
         self.id = id
@@ -139,7 +144,8 @@ public struct TerminalSessions: Sendable, Equatable {
     /// A new session at the end of the list. An empty name becomes the folder with a number. An
     /// id that is already taken, or one without an environment or a folder, changes nothing.
     public func add(
-        id: String, environment: String, folder: String, name: String, now: Int64, kind: SessionKind = .claude
+        id: String, environment: String, folder: String, name: String, now: Int64, kind: SessionKind = .agent,
+        agent: String = AgentCatalog.claudeId
     ) -> TerminalSessions {
         let place = SessionName.folderPath(folder)
         if id.isEmpty || environment.isEmpty || place.isEmpty || find(id) != nil {
@@ -153,6 +159,7 @@ public struct TerminalSessions: Sendable, Equatable {
             folder: place,
             name: given.isEmpty ? SessionName.defaultName(place, taken: namesIn(environment, place)) : given)
         session.kind = kind
+        session.agent = agent
         session.lastUsed = now
 
         var next = self
@@ -180,7 +187,7 @@ public struct TerminalSessions: Sendable, Equatable {
     /// a shell keeps its own.
     public func titled(_ id: String, _ name: String) -> TerminalSessions {
         let clean = SessionName.clean(name)
-        guard !clean.isEmpty, let session = find(id), !session.named, session.kind == .claude, session.name != clean else {
+        guard !clean.isEmpty, let session = find(id), !session.named, session.kind == .agent, session.name != clean else {
             return self
         }
 
@@ -431,9 +438,9 @@ public struct TerminalSessions: Sendable, Equatable {
             file["environment"] = .string(session.environment)
             file["folder"] = .string(session.folder)
             file["name"] = .string(session.name)
-            // A session of Claude Code is the old shape of the file: only a shell is named.
-            if session.kind == .shell {
-                file["kind"] = .string("shell")
+            // A session of Claude Code is the old shape of the file: a shell and other agents are named.
+            if session.kind == .shell || session.agent != AgentCatalog.claudeId {
+                file["kind"] = .string(session.kind == .shell ? Self.shellWord : session.agent)
             }
             file["started"] = .bool(session.started)
             file["closed"] = .bool(session.closed)
@@ -470,12 +477,14 @@ public struct TerminalSessions: Sendable, Equatable {
         return JsonNode.object(root).toJsonString(indented: true, escaping: .relaxed) + "\n"
     }
 
-    /// No kind is Claude Code, the old shape of the file; "claude" and "shell" are the two this
-    /// version runs.
+    private static let shellWord = "shell"
+
+    /// No kind is Claude Code, the old shape of the file; a shell and the agents of the catalog are
+    /// what this version runs.
     private static func knownKind(_ item: JsonNode) -> Bool {
         guard item.isObject, let kind = item["kind"] else { return true }
         guard let word = kind.stringValue else { return true }
-        return ["", "claude", "shell"].contains(word)
+        return word.isEmpty || word == shellWord || AgentCatalog.find(word) != nil
     }
 
     private static func sessionIn(_ item: JsonNode) -> TerminalSession? {
@@ -491,12 +500,14 @@ public struct TerminalSessions: Sendable, Equatable {
             id: id, environment: environment, folder: folder,
             name: name.isEmpty ? SessionName.folderName(folder) : name)
 
-        session.kind = item["kind"]?.stringValue == "shell" ? .shell : .claude
+        let kind = item["kind"]?.stringValue
+        session.kind = kind == shellWord ? .shell : .agent
+        session.agent = AgentCatalog.find(kind)?.id ?? AgentCatalog.claudeId
         session.started = item["started"]?.boolValue == true
         session.closed = item["closed"]?.boolValue == true
         session.named = item["named"]?.boolValue == true
         session.lastUsed = item["lastUsed"]?.int64Value ?? 0
-        // It becomes an argument of Claude Code, so only a real id is taken.
+        // It becomes an argument of the agent, so only a real id is taken.
         if let conversation = item["conversation"]?.stringValue, conversation.utf8.count == 36, UUID(uuidString: conversation) != nil {
             session.conversation = conversation
         }

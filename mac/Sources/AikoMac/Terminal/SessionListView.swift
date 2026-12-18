@@ -138,7 +138,7 @@ private struct GroupHeader: View {
             Spacer(minLength: 4)
             // The buttons take no height: the name keeps the rhythm of the column (D-595).
             HStack(spacing: 0) {
-                small(Strings.terminalGroupNewSession, { state.onNew?(group.folder, .claude) }) { Glyph("plus", .small) }
+                small(Strings.terminalGroupNewSession, { state.onNew?(group.folder, .agent) }) { Glyph("plus", .small) }
                 small(Strings.terminalGroupNewShell, { state.onNew?(group.folder, .shell) }) { LineMark(data: BarMarks.prompt) }
                 small(gone ? Strings.terminalFolderGone : Strings.terminalGroupOpenFolder, openFolder) { Glyph("folder-open", .small) }
             }

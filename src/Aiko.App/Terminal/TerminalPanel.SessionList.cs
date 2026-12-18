@@ -75,7 +75,7 @@ sealed partial class TerminalPanel
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Opacity = 0 };
         foreach (var (icon, tip, click) in new (UIElement, string, Action<Button>)[]
         {
-            (Glyph.Draw("plus", GlyphSize.Small, "Muted"), Strings.TerminalGroupNewSession, _ => GroupCreateAsked?.Invoke(group.Folder, SessionKind.Claude)),
+            (Glyph.Draw("plus", GlyphSize.Small, "Muted"), Strings.TerminalGroupNewSession, _ => GroupCreateAsked?.Invoke(group.Folder, SessionKind.Agent)),
             (Marks.Prompt(), Strings.TerminalGroupNewShell, _ => GroupCreateAsked?.Invoke(group.Folder, SessionKind.Shell)),
             (Glyph.Draw("folder-open", GlyphSize.Small, "Muted"), Strings.TerminalGroupOpenFolder, button => OpenFolder(button, group.Folder)),
         })

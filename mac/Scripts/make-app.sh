@@ -85,6 +85,9 @@ cp -R ".build/arm64-apple-macosx/release/AikoMac_AikoKit.bundle/OfficeSkill" "$a
 # (WorkingAgreement.resourceURL).
 cp ".build/arm64-apple-macosx/release/AikoMac_AikoKit.bundle/WorkingAgreement.md" "$app/Contents/Resources/"
 
+# The descriptions of the agents Aiko can run (AgentCatalog.folder): no session starts without them.
+cp -R ".build/arm64-apple-macosx/release/AikoMac_AikoKit.bundle/AgentDescriptions" "$app/Contents/Resources/"
+
 # The fonts of the design system, the same files the Windows build carries. Without them Aiko
 # still reads: the system font takes over.
 fonts="../src/Aiko.App/Assets/Fonts"

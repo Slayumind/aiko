@@ -49,9 +49,10 @@ public static class ClaudeConfigFolder
         return [Path.Combine(userProfile, AccountFileName), inside];
     }
 
-    public static bool IsDefault(string folder, string userProfile) =>
+    /// name is the folder an agent uses by itself: .claude unless another agent is asked about.
+    public static bool IsDefault(string folder, string userProfile, string name = DefaultFolderName) =>
         string.Equals(
             Path.TrimEndingDirectorySeparator(folder),
-            Path.Combine(userProfile, DefaultFolderName),
+            Path.Combine(userProfile, name),
             StringComparison.OrdinalIgnoreCase);
 }

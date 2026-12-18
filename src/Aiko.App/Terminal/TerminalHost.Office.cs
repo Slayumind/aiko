@@ -230,7 +230,7 @@ sealed partial class TerminalHost
         var folder = OfficeRefs.SessionFolder(store.Office, deck, store.Folder);
         CloseOffice();
         _model = _model.ToEnvironment(store.Environment.Name, _sessions);
-        return StartIn(folder, SessionKind.Claude, prompt, planning);
+        return StartIn(folder, SessionKind.Agent, prompt, planning);
     }
 
     /// The conversations Claude Code keeps in the folders of the environments, read in the

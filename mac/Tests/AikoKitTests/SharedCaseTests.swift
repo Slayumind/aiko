@@ -459,7 +459,7 @@ struct SharedCaseTests {
                 firstPrompt: row["firstPrompt"]?.stringValue ?? "",
                 planning: row["planning"]?.boolValue ?? false)
 
-            let plan = ClaudeLaunchPlan.forRequest(platform, request, inheritedVariables: Self.strings(row["inherited"]))
+            let plan = AgentLaunchPlan.forRequest(platform, AgentCatalog.claude, request, inheritedVariables: Self.strings(row["inherited"]))
             let name = row["name"]?.stringValue ?? ""
 
             #expect(plan.arguments == Self.strings(row["arguments"]), "\(name)")
@@ -477,7 +477,7 @@ struct SharedCaseTests {
         }
 
         for row in cases["shells"]?.arrayValue ?? [] {
-            let plan = ClaudeLaunchPlan.forShell(
+            let plan = AgentLaunchPlan.forShell(
                 platform, configDirectory: row["configDirectory"]?.stringValue ?? "", userProfile: home,
                 inheritedVariables: Self.strings(row["inherited"]))
             let name = row["name"]?.stringValue ?? ""
@@ -533,7 +533,7 @@ struct SharedCaseTests {
 
         for row in cases["hooks"]?.arrayValue ?? [] {
             let input = row["input"]
-            let found = TerminalEvent.fromHook(input?.stringValue ?? input?.toJsonString(escaping: .relaxed), now: now)
+            let found = TerminalEvent.fromHook(input?.stringValue ?? input?.toJsonString(escaping: .relaxed), now: now, agent: AgentCatalog.claude)
             let expected = row["event"].flatMap { node -> TerminalEvent? in
                 guard let kind = kind(node) else { return nil }
                 return TerminalEvent(
@@ -658,7 +658,7 @@ struct SharedCaseTests {
             let state = row["state"]?.arrayValue ?? []
             let press = EditorKeys.press(
                 EditorState(
-                    kind: state[0].stringValue == "shell" ? .shell : .claude, empty: state[1].boolValue ?? false,
+                    kind: state[0].stringValue == "shell" ? .shell : .agent, empty: state[1].boolValue ?? false,
                     firstLine: state[2].boolValue ?? false, lastLine: state[3].boolValue ?? false, passing: state[4].boolValue ?? false,
                     composing: state.count > 5 ? state[5].boolValue ?? false : false),
                 EditorKey(rawValue: row["key"]?.stringValue ?? "") ?? .character,
@@ -933,7 +933,7 @@ struct SharedCaseTests {
             case "add":
                 sessions = sessions.add(
                     id: word("id"), environment: word("environment"), folder: word("folder"), name: word("name"),
-                    now: step["now"]?.int64Value ?? 0, kind: step["kind"]?.stringValue == "shell" ? .shell : .claude)
+                    now: step["now"]?.int64Value ?? 0, kind: step["kind"]?.stringValue == "shell" ? .shell : .agent)
             case "rename": sessions = sessions.rename(word("id"), word("name"))
             case "titled": sessions = sessions.titled(word("id"), word("name"))
             case "reopen": sessions = sessions.reopen(word("id"), now: step["now"]?.int64Value ?? 0)
@@ -1124,7 +1124,7 @@ struct SharedCaseTests {
             let mode = ListMode.allCases.first { $0.rawValue.lowercased() == row["mode"]?.stringValue?.lowercased() } ?? .browse
             let keys = SessionKeys.of(
                 mode, hasSession: row["hasSession"]?.boolValue ?? false, folded: row["folded"]?.boolValue ?? false,
-                input: row["input"]?.stringValue.map { $0 == "shell" ? SessionKind.shell : .claude })
+                input: row["input"]?.stringValue.map { $0 == "shell" ? SessionKind.shell : .agent })
             #expect(pairs(keys) == row["pairs"], "\(row.toJsonString(escaping: .relaxed))")
         }
     }

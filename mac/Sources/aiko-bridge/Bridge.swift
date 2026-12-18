@@ -59,7 +59,7 @@ enum Bridge {
     private static func recordTerminalEvent(_ input: String) {
         let now = Int64(Date().timeIntervalSince1970 * 1000)
         guard let file = TerminalEvent.fileName(ProcessInfo.processInfo.environment[TerminalEvent.sessionVariable]),
-              let event = TerminalEvent.fromHook(input, now: now) else { return }
+              let event = TerminalEvent.fromHook(input, now: now, agent: AgentCatalog.claude) else { return }
 
         let folder = AikoFolders.forThisMac().terminalEventsFolder
         let path = (folder as NSString).appendingPathComponent(file)
