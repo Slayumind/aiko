@@ -67,7 +67,7 @@ public struct SessionRow: Sendable, Equatable {
     public let state: RowState
     public let line: String
     public let lastUsed: Int64
-    public var kind: SessionKind = .claude
+    public var kind: SessionKind = .agent
 
     /// Since when the row is in its state, in seconds since 1970: for a sleeping session when it
     /// was used last. Zero when nothing is known.

@@ -59,7 +59,7 @@ public sealed record LiveTerminal(TerminalActivity Activity, string Line)
 
 public sealed record SessionRow(string Id, string Name, RowState State, string Line, long LastUsed)
 {
-    public SessionKind Kind { get; init; } = SessionKind.Claude;
+    public SessionKind Kind { get; init; } = SessionKind.Agent;
 
     /// Since when the row is in its state, in seconds since 1970: for a sleeping session when it
     /// was used last. Zero when nothing is known.

@@ -13,7 +13,7 @@ struct ProviderTests {
     func anEnvironmentWithoutAListWorksWithClaude() {
         let settings = EnvironmentSettings.fromJson(#"{ "environments": [ { "name": "Work", "configDirectories": ["/c"] } ] }"#)
 
-        #expect(settings.environments[0].providers == [.claude])
+        #expect(settings.environments[0].providers == [AgentCatalog.claudeId])
     }
 
     @Test
@@ -23,7 +23,7 @@ struct ProviderTests {
             #"{ "environments": [ { "name": "Work", "configDirectories": ["/c"], "providers": ["somebody"] } ] }"#)
 
         #expect(!plain.toJson().contains("providers"))
-        #expect(unknown.environments[0].providers == [.claude])
+        #expect(unknown.environments[0].providers == [AgentCatalog.claudeId])
     }
 
     @Test

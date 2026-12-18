@@ -51,10 +51,11 @@ public enum ClaudeConfigFolder {
         return [platform.join(userProfile, accountFileName), inside]
     }
 
+    /// name is the folder an agent uses by itself: .claude unless another agent is asked about.
     public static func isDefault(
-        _ platform: PlatformConventions, _ folder: String, _ userProfile: String
+        _ platform: PlatformConventions, _ folder: String, _ userProfile: String, name: String = defaultFolderName
     ) -> Bool {
         PathText.trimOneEndSeparator(folder)
-            .caseInsensitiveCompare(platform.join(userProfile, defaultFolderName)) == .orderedSame
+            .caseInsensitiveCompare(platform.join(userProfile, name)) == .orderedSame
     }
 }

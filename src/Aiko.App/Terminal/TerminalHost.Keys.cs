@@ -20,7 +20,7 @@ sealed partial class TerminalHost
         var selected = copies && (inTerminal || shift) && !SettingsOpen ? OpenTerminal()?.TakeSelectedText() : null;
         var state = new TerminalKeyState(
             SettingsOpen,
-            _model.Session(_sessions)?.Kind == SessionKind.Claude,
+            _model.Session(_sessions)?.Kind == SessionKind.Agent,
             inTerminal,
             inTerminal && selected is not null,
             _officeScene is not null);
@@ -101,7 +101,7 @@ sealed partial class TerminalHost
     /// A key without Ctrl that the window takes before the program: F2 (D-557).
     private bool PlainKeyPressed(System.Windows.Input.Key key, bool inTerminal)
     {
-        var state = new TerminalKeyState(SettingsOpen || _officeScene is not null, _model.Session(_sessions)?.Kind == SessionKind.Claude, inTerminal, false);
+        var state = new TerminalKeyState(SettingsOpen || _officeScene is not null, _model.Session(_sessions)?.Kind == SessionKind.Agent, inTerminal, false);
         if (TerminalKeys.Plain(key.ToString(), state) != TerminalKeyAction.Rename)
         {
             return false;

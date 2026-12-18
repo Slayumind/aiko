@@ -7,7 +7,7 @@ extension EditorView {
     func state() -> EditorState {
         let lines = caretLines()
         return EditorState(
-            kind: session?.kind ?? .claude,
+            kind: session?.kind ?? .agent,
             empty: text.string.isEmpty && draft.pictures.isEmpty,
             firstLine: lines.first,
             lastLine: lines.last,

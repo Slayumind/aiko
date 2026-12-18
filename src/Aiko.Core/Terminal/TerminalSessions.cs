@@ -5,10 +5,10 @@ using Aiko.Core.Series;
 
 namespace Aiko.Core.Terminal;
 
-/// What runs in a session: Claude Code, or a shell in the same folder (D-350).
+/// What runs in a session: an agent, or a shell in the same folder (D-350).
 public enum SessionKind
 {
-    Claude,
+    Agent,
     Shell,
 }
 
@@ -16,7 +16,10 @@ public enum SessionKind
 /// Claude Code it is and where it runs. Not a word of the conversation is here.
 public sealed record TerminalSession(string Id, string Environment, string Folder, string Name)
 {
-    public SessionKind Kind { get; init; } = SessionKind.Claude;
+    public SessionKind Kind { get; init; } = SessionKind.Agent;
+
+    /// The id of the description of the agent (AgentCatalog). Nobody asks a shell for it.
+    public string Agent { get; init; } = AgentCatalog.ClaudeId;
 
     /// Claude Code has the conversation on disk, so the next start resumes it.
     public bool Started { get; init; }
@@ -34,8 +37,8 @@ public sealed record TerminalSession(string Id, string Environment, string Folde
     /// id is the id of the session (D-453).
     public string Conversation { get; init; } = "";
 
-    /// The conversation to come back to.
-    public string ResumeId => Conversation.Length > 0 ? Conversation : Id;
+    /// The conversation to come back to; empty while the agent has not told one.
+    public string ResumeId => (AgentCatalog.Find(Agent) ?? AgentCatalog.Claude).ConversationOf(Id, Conversation);
 }
 
 /// The sessions of one folder, as one group of the list.
@@ -130,7 +133,7 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
 
     /// A new session at the end of the list. An empty name becomes the folder with a number. An
     /// id that is already taken, or one without an environment or a folder, changes nothing.
-    public TerminalSessions Add(string id, string environment, string folder, string name, long now, SessionKind kind = SessionKind.Claude)
+    public TerminalSessions Add(string id, string environment, string folder, string name, long now, SessionKind kind = SessionKind.Agent, string agent = AgentCatalog.ClaudeId)
     {
         var place = SessionName.FolderPath(folder);
         if (id.Length == 0 || environment.Length == 0 || place.Length == 0 || Find(id) is not null)
@@ -146,6 +149,7 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
             given.Length > 0 ? given : SessionName.Default(place, NamesIn(environment, place)))
         {
             Kind = kind,
+            Agent = agent,
             LastUsed = now,
         };
 
@@ -160,10 +164,10 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
     public TerminalSessions Rename(string id, string name) =>
         SessionName.Clean(name) is { Length: > 0 } clean ? With(id, session => session with { Name = clean, Named = true }) : this;
 
-    /// Claude Code named the conversation in its title (D-352). A name the person gave stays, and
+    /// The agent named the conversation in its title (D-352). A name the person gave stays, and
     /// a shell keeps its own.
     public TerminalSessions Titled(string id, string name) =>
-        SessionName.Clean(name) is { Length: > 0 } clean && Find(id) is { Named: false, Kind: SessionKind.Claude } session && session.Name != clean
+        SessionName.Clean(name) is { Length: > 0 } clean && Find(id) is { Named: false, Kind: SessionKind.Agent } session && session.Name != clean
             ? With(id, one => one with { Name = clean })
             : this;
 
@@ -371,10 +375,10 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
                 writer.WriteString("environment", session.Environment);
                 writer.WriteString("folder", session.Folder);
                 writer.WriteString("name", session.Name);
-                // A session of Claude Code is the old shape of the file: only a shell is named.
-                if (session.Kind == SessionKind.Shell)
+                // A session of Claude Code is the old shape of the file: a shell and other agents are named.
+                if (session.Kind == SessionKind.Shell || session.Agent != AgentCatalog.ClaudeId)
                 {
-                    writer.WriteString("kind", "shell");
+                    writer.WriteString("kind", session.Kind == SessionKind.Shell ? ShellWord : session.Agent);
                 }
                 writer.WriteBoolean("started", session.Started);
                 writer.WriteBoolean("closed", session.Closed);
@@ -426,13 +430,16 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
         return Encoding.UTF8.GetString(stream.GetBuffer(), 0, (int)stream.Length) + "\n";
     }
 
-    /// No kind is Claude Code, the old shape of the file; "claude" and "shell" are the two this
-    /// version runs.
+    private const string ShellWord = "shell";
+
+    /// No kind is Claude Code, the old shape of the file; a shell and the agents of the catalog are
+    /// what this version runs.
     private static bool KnownKind(JsonElement item) =>
         item.ValueKind != JsonValueKind.Object
         || !item.TryGetProperty("kind", out var kind)
         || kind.ValueKind != JsonValueKind.String
-        || kind.GetString() is "" or "claude" or "shell";
+        || kind.GetString() is "" or ShellWord
+        || AgentCatalog.Find(kind.GetString()) is not null;
 
     private static TerminalSession? SessionIn(JsonElement item)
     {
@@ -447,11 +454,12 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
         var name = SessionName.Clean(Word(item, "name"));
         return new TerminalSession(id, environment, folder, name.Length > 0 ? name : SessionName.FolderName(folder))
         {
-            Kind = Word(item, "kind") == "shell" ? SessionKind.Shell : SessionKind.Claude,
+            Kind = Word(item, "kind") == ShellWord ? SessionKind.Shell : SessionKind.Agent,
+            Agent = AgentCatalog.Find(Word(item, "kind"))?.Id ?? AgentCatalog.ClaudeId,
             Started = Flag(item, "started"),
             Closed = Flag(item, "closed"),
             Named = Flag(item, "named"),
-            // It becomes an argument of Claude Code, so only a real id is taken.
+            // It becomes an argument of the agent, so only a real id is taken.
             Conversation = Guid.TryParseExact(Word(item, "conversation"), "D", out _) ? Word(item, "conversation") : "",
             LastUsed = item.TryGetProperty("lastUsed", out var used) && used.ValueKind == JsonValueKind.Number && used.TryGetInt64(out var seconds)
                 ? seconds

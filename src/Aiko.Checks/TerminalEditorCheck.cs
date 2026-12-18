@@ -94,7 +94,7 @@ static class TerminalEditorCheck
         var home = ThisComputer.Home;
         var config = ClaudeConfigFolder.Resolve(null, home);
         var inherited = Environment.GetEnvironmentVariables().Keys.Cast<string>().ToList();
-        var plan = ClaudeLaunchPlan.For(new LaunchRequest(config, home, "check", id, false, hooks, PicturesFolder: pictures), inherited);
+        var plan = AgentLaunchPlan.For(AgentCatalog.Claude, new LaunchRequest(config, home, "check", id, false, hooks, PicturesFolder: pictures), inherited);
         var arguments = plan.Arguments.Concat(ClaudeOfCheck.Arguments)
             .Select(argument => argument.Contains(' ') ? $"\"{argument}\"" : argument);
 
@@ -124,7 +124,7 @@ static class TerminalEditorCheck
 
         // The editor writes to one program at a time: Claude Code first, then Git Bash.
         var current = console;
-        editor.Show(new EditorSession(id, SessionKind.Claude, folder, '/', pictures));
+        editor.Show(new EditorSession(id, SessionKind.Agent, folder, '/', pictures));
         editor.Passed += sequence =>
         {
             passed.Add(sequence);

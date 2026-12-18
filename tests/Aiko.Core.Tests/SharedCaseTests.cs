@@ -444,7 +444,7 @@ public class SharedCaseTests
                 row.TryGetProperty("firstPrompt", out var prompt) ? prompt.GetString()! : "",
                 row.TryGetProperty("planning", out var planning) && planning.GetBoolean());
 
-            var plan = ClaudeLaunchPlan.For(request, Strings(row.GetProperty("inherited")));
+            var plan = AgentLaunchPlan.For(AgentCatalog.Claude, request, Strings(row.GetProperty("inherited")));
 
             Assert.Equal(Strings(row.GetProperty("arguments")), plan.Arguments);
             Assert.Equal(
@@ -463,7 +463,7 @@ public class SharedCaseTests
 
         foreach (var row in cases.GetProperty("shells").EnumerateArray())
         {
-            var plan = ClaudeLaunchPlan.ForShell(
+            var plan = AgentLaunchPlan.ForShell(
                 row.GetProperty("configDirectory").GetString()!, home, Strings(row.GetProperty("inherited")));
 
             Assert.Empty(plan.Arguments);
@@ -526,7 +526,7 @@ public class SharedCaseTests
         foreach (var row in cases.GetProperty("hooks").EnumerateArray())
         {
             var input = row.GetProperty("input");
-            var found = TerminalEvent.FromHook(input.ValueKind == JsonValueKind.String ? input.GetString() : input.GetRawText(), now);
+            var found = TerminalEvent.FromHook(input.ValueKind == JsonValueKind.String ? input.GetString() : input.GetRawText(), now, AgentCatalog.Claude);
             var expected = row.GetProperty("event");
             var name = row.GetProperty("name").GetString();
 
@@ -704,7 +704,7 @@ public class SharedCaseTests
             var state = row.GetProperty("state");
             var press = EditorKeys.For(
                 new EditorState(
-                    state[0].GetString() == "shell" ? SessionKind.Shell : SessionKind.Claude,
+                    state[0].GetString() == "shell" ? SessionKind.Shell : SessionKind.Agent,
                     state[1].GetBoolean(), state[2].GetBoolean(), state[3].GetBoolean(), state[4].GetBoolean(),
                     state.GetArrayLength() > 5 && state[5].GetBoolean()),
                 Enum.Parse<EditorKey>(row.GetProperty("key").GetString()!, ignoreCase: true),
@@ -957,7 +957,7 @@ public class SharedCaseTests
                 "add" => sessions.Add(
                     Word("id"), Word("environment"), Word("folder"), Word("name"),
                     step.GetProperty("now").GetInt64(),
-                    step.TryGetProperty("kind", out var kind) && kind.GetString() == "shell" ? SessionKind.Shell : SessionKind.Claude),
+                    step.TryGetProperty("kind", out var kind) && kind.GetString() == "shell" ? SessionKind.Shell : SessionKind.Agent),
                 "rename" => sessions.Rename(Word("id"), Word("name")),
                 "titled" => sessions.Titled(Word("id"), Word("name")),
                 "reopen" => sessions.Reopen(Word("id"), step.GetProperty("now").GetInt64()),

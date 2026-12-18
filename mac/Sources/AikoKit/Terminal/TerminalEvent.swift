@@ -45,12 +45,6 @@ public struct TerminalEvent: Sendable, Equatable {
 
     private static let questionNotifications: Set<String> = ["elicitation_dialog", "agent_needs_input"]
 
-    /// Tools that stop the turn until the person answers: a question with choices and a plan to
-    /// approve. Their start says the session waits (RESEARCH, D-539); in the plan mode Claude Code
-    /// also asks a PermissionRequest for ExitPlanMode, which stays a question, not a permission
-    /// (D-580).
-    private static let questionTools: Set<String> = ["AskUserQuestion", "ExitPlanMode"]
-
     public let kind: TerminalEventKind
     public let detail: String
     /// Milliseconds since 1970.
@@ -93,7 +87,7 @@ public struct TerminalEvent: Sendable, Equatable {
 
     /// Nil for an event that changes nothing in the row, or for input that is not a hook call.
     /// now is in milliseconds since 1970.
-    public static func fromHook(_ json: String?, now: Int64) -> TerminalEvent? {
+    public static func fromHook(_ json: String?, now: Int64, agent: AgentDescription) -> TerminalEvent? {
         guard let root = parse(json) else {
             return nil
         }
@@ -107,9 +101,11 @@ public struct TerminalEvent: Sendable, Equatable {
         case "PreToolUse":
             // Only the start of a tool: async hooks overtake each other, and the end of one tool
             // came seconds after the start of the next (a live check, D-366).
-            found = toolEvent(tool, input)
+            found = toolEvent(agent, tool, input)
         case "PermissionRequest":
-            found = questionTools.contains(tool) ? (.asksQuestion, "") : (.asksPermission, toolEvent(tool, input).1)
+            // In the plan mode Claude Code asks a permission for ExitPlanMode: it stays a question (D-580).
+            found = agent.questions.contains(tool)
+                ? (.asksQuestion, "") : (.asksPermission, toolEvent(agent, tool, input).1)
         case "Notification":
             // A permission prompt is told by PermissionRequest six seconds earlier (spike 2026-10),
             // and with the detail; the notification would only wipe it.
@@ -164,33 +160,31 @@ public struct TerminalEvent: Sendable, Equatable {
         return text
     }
 
-    private static func toolEvent(_ tool: String, _ input: JsonObject?) -> (TerminalEventKind, String) {
-        if questionTools.contains(tool) {
+    /// A tool that stops the turn until the person answers, such as a question with choices, says
+    /// that the session waits (RESEARCH, D-539). A tool the description does not name says its name.
+    private static func toolEvent(
+        _ agent: AgentDescription, _ tool: String, _ input: JsonObject?
+    ) -> (TerminalEventKind, String) {
+        if agent.questions.contains(tool) {
             return (.asksQuestion, "")
         }
-        switch tool {
-        case "Read", "NotebookRead":
-            return (.reading, fileOf(input))
-        case "Edit", "MultiEdit", "Write", "NotebookEdit":
-            return (.editing, fileOf(input))
-        case "Bash", "PowerShell":
-            return (.running, firstLine(input?["command"]?.stringValue))
-        case "Grep", "Glob":
-            return (.searching, firstLine(input?["pattern"]?.stringValue))
-        case "WebFetch":
-            return (.browsing, host(input?["url"]?.stringValue))
-        case "WebSearch":
-            return (.browsing, firstLine(input?["query"]?.stringValue))
-        case "Task", "Agent":
-            return (.delegating, firstLine(input?["description"]?.stringValue))
-        default:
+        guard let meaning = agent.tools[tool] else {
             return (.using, toolName(tool))
+        }
+
+        let text = meaning.fields.lazy.compactMap { input?[$0]?.stringValue }.first
+        switch meaning.detail {
+        case .file:
+            return (meaning.does, nameOf(text ?? ""))
+        case .line:
+            return (meaning.does, firstLine(text))
+        case .host:
+            return (meaning.does, host(text))
         }
     }
 
     /// The name of the file only: a folder may hold names the person would not show.
-    private static func fileOf(_ input: JsonObject?) -> String {
-        let path = input?["file_path"]?.stringValue ?? input?["notebook_path"]?.stringValue ?? ""
+    private static func nameOf(_ path: String) -> String {
         var cut = Substring(path)
         while let last = cut.last, last == "/" || last == "\\" {
             cut = cut.dropLast()

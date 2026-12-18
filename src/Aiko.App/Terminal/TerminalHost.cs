@@ -1076,6 +1076,6 @@ sealed partial class TerminalHost
     private static string CommandLine(string program, IReadOnlyList<string> arguments) =>
         string.Join(' ', [$"\"{program}\"", .. arguments.Select(argument => argument.Contains(' ') ? $"\"{argument}\"" : argument)]);
 
-    private static Dictionary<string, string?> Variables(ClaudeLaunchPlan plan) =>
+    private static Dictionary<string, string?> Variables(AgentLaunchPlan plan) =>
         plan.Variables.ToDictionary(change => change.Name, change => change.Value, StringComparer.OrdinalIgnoreCase);
 }

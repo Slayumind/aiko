@@ -26,7 +26,8 @@ stamp, not a table (D-255).
 | `memory-long/` | the long-term memory: what moves a fact there, its places, how it stands in the context, and the facts a message brings once in a session |
 | `memory-nudge/` | which messages speak in the first person and get the memory note (`MemoryNudge`) |
 | `memory-limits/` | how long a fact may be with its meaning and keys (`MemoryRules`) |
-| `launch-plan/` | the arguments and the environment of the Claude Code a conversation starts (`ClaudeLaunchPlan`) |
+| `agent-description/` | an agent known only by its description: how it starts and comes back, what its tools do, and which descriptions are broken (`AgentDescription`, `AgentLaunchPlan`) |
+| `launch-plan/` | the arguments and the environment of the Claude Code a conversation starts (`AgentLaunchPlan`) |
 | `limit-badge/` | which limit the title bar of the terminal names (`LimitBadge`) |
 | `limit-glitch/` | how often the names of an environment near its limit glitch, by step (`LimitGlitch`, D-614) |
 | `shell-ask/` | what a command line asks Claude Code and how it reads the answer, and the link under a Ctrl+click (`ShellAsk`, `ShellLink`) |

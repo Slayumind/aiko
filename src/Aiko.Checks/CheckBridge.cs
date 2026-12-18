@@ -7,7 +7,7 @@ namespace Aiko.Checks;
 static class CheckBridge
 {
     /// The home of the check. A session of the terminal starts without the AIKO_ variables of the one
-    /// around it (ClaudeLaunchPlan), so the name does not begin with them.
+    /// around it (AgentLaunchPlan), so the name does not begin with them.
     public const string HomeVariable = "CHECK_HOME_OF_AIKO";
 
     /// Null when it is not built.

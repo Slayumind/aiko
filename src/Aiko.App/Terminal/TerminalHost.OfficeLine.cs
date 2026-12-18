@@ -28,7 +28,7 @@ sealed partial class TerminalHost
     /// The line of the chosen session, or null.
     private OfficeLineView? OfficeLineOf(TerminalSession? session)
     {
-        if (session is not { Kind: SessionKind.Claude } || OfficeWatch() is not { } store)
+        if (session is not { Kind: SessionKind.Agent } || OfficeWatch() is not { } store)
         {
             return null;
         }

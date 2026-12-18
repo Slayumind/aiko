@@ -308,7 +308,7 @@ static class TerminalSnapshot
 
     private static void Prepare(TerminalEditor editor, bool shell)
     {
-        editor.Show(new EditorSession("s1", shell ? SessionKind.Shell : SessionKind.Claude, "C:\\work", '/', "C:\\work\\pictures"));
+        editor.Show(new EditorSession("s1", shell ? SessionKind.Shell : SessionKind.Agent, "C:\\work", '/', "C:\\work\\pictures"));
         editor.ShowVoice(new VoiceLine(VoiceWord.None, null, null, false, VoiceButton.Idle, false), VoiceNotice.None);
     }
 

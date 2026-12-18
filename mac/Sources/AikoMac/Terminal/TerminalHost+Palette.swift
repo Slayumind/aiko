@@ -23,7 +23,7 @@ extension TerminalHost {
         palette.onPicked = { [weak self] folder, command in
             guard let self else { return }
             self.closePalette()
-            let kind: SessionKind = command ? .shell : .claude
+            let kind: SessionKind = command ? .shell : .agent
             if folder != Self.otherFolder {
                 self.start(in: folder, kind: kind)
             } else if let picked = self.chooseFolder() {

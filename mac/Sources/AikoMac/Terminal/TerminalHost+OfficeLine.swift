@@ -12,7 +12,7 @@ extension TerminalHost {
     /// The line of the chosen session on the frame of the terminal, or none.
     func showOfficeLine() {
         state.onOfficeLineOpen = { [weak self] in self?.toggleWork() }
-        guard let session = model.session(sessions), session.kind == .claude, let store = watchedOffice(),
+        guard let session = model.session(sessions), session.kind == .agent, let store = watchedOffice(),
               let line = OfficeSessions.line(store.office, session.id) else {
             state.onOfficeLineUnlink = nil
             state.officeLine = nil

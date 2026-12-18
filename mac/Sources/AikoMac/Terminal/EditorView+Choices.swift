@@ -25,7 +25,7 @@ extension EditorView {
             return
         }
 
-        mention = session?.kind == .claude && (hasKeys || checkWithoutFocus)
+        mention = session?.kind == .agent && (hasKeys || checkWithoutFocus)
             ? FileMention.query(text.string, caret: text.selectedRange().location)
             : nil
         guard let mention, let session else {

@@ -202,7 +202,7 @@ sealed partial class TerminalEditor : UserControl, IDictationField
     /// Ctrl+G in a session of Claude Code opens the editor for a long text, and closes it again.
     public void Compose()
     {
-        if (_session?.Kind != SessionKind.Claude || _dictating)
+        if (_session?.Kind != SessionKind.Agent || _dictating)
         {
             return;
         }

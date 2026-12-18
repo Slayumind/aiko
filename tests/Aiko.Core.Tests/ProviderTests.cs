@@ -11,7 +11,7 @@ public class ProviderTests
     {
         var settings = EnvironmentSettings.FromJson("""{ "environments": [ { "name": "Work", "configDirectories": ["C:\\c"] } ] }""");
 
-        Assert.Equal([AgentProvider.Claude], settings.Environments[0].Providers);
+        Assert.Equal([AgentCatalog.ClaudeId], settings.Environments[0].Providers);
     }
 
     [Fact]
@@ -21,7 +21,7 @@ public class ProviderTests
         var unknown = EnvironmentSettings.FromJson("""{ "environments": [ { "name": "Work", "configDirectories": ["C:\\c"], "providers": ["somebody"] } ] }""");
 
         Assert.DoesNotContain("providers", plain.ToJson());
-        Assert.Equal([AgentProvider.Claude], unknown.Environments[0].Providers);
+        Assert.Equal([AgentCatalog.ClaudeId], unknown.Environments[0].Providers);
     }
 
     [Fact]
