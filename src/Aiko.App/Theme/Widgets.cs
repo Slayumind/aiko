@@ -45,6 +45,14 @@ internal static class Widgets
     /// A hand mark in a button of a row, such as the buttons of a group in the list of sessions.
     internal static Button Icon(UIElement icon) => IconAction(icon, null, null, ActionSize.Row);
 
+    /// A word as a button of a row, as high as the icons and as wide as the word. The space around
+    /// the word is part of the button, as around an icon: two words side by side leave no hole.
+    internal static Button Word(TextBlock word)
+    {
+        word.Margin = new Thickness(5, 0, 5, 0);
+        return IconAction(word, null, null, ActionSize.Word);
+    }
+
     /// An action of a bar or a row: an icon of the set in the square of its size, in its tone.
     /// Under the mouse the icon takes the hover tone: Ink, or Positive for done and Destructive for
     /// delete (D-479). The tip says what it does. The size of the square chooses the icon (D-536):
@@ -135,6 +143,7 @@ internal static class Widgets
     private static (double Width, double Height) Square(ActionSize size) => size switch
     {
         ActionSize.Row => (Tokens.Get<double>("ActionRow"), Tokens.Get<double>("ActionRow")),
+        ActionSize.Word => (double.NaN, Tokens.Get<double>("ActionRow")),
         ActionSize.Title => (Tokens.Get<double>("ActionTitle"), double.NaN),
         _ => (Tokens.Get<double>("ActionBar"), Tokens.Get<double>("ActionBar")),
     };
@@ -190,4 +199,7 @@ internal enum ActionSize
 
     /// The title bar of the main window: from its top to its line.
     Title,
+
+    /// A word in a row of icons: as wide as the word.
+    Word,
 }

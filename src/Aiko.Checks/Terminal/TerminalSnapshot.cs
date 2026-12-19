@@ -150,7 +150,7 @@ static class TerminalSnapshot
             "frame-agents" or "frame-hooks" or "frame-hooks-opened" or "frame-hooks-later" => view with
             {
                 Agents = [AgentCatalog.Claude, AgentCatalog.Find("codex")!],
-                Groups = [.. view.Groups.Select((group, at) => at > 0 ? group : group with { Rows = [.. group.Rows.Select((row, n) => n is 0 or 2 ? row with { Agent = "Codex" } : row)] })],
+                Groups = [.. view.Groups.Select((group, at) => at > 0 ? group : group with { Name = "inventory-service", Rows = [.. group.Rows.Select((row, n) => n is 0 or 2 ? row with { Agent = "Codex" } : row)] })],
             },
             "no-claude" => view with { Problem = Aiko.Core.Terminal.StartProblem.NoClaude },
             "start-failed" => view with { Problem = Aiko.Core.Terminal.StartProblem.Failed, ProblemCode = 2 },
