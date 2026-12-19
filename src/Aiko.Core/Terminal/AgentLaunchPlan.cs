@@ -15,7 +15,7 @@ public sealed record VariableChange(string Name, string? Value);
 /// release opened from the Office does: the agent reads first and changes after the owner's ok.
 /// BridgePath is the program the hooks run; empty when it was not found. Account is the folder of
 /// Claude Code of the environment, by which the bridge knows the environment for every agent. Office:
-/// the environment has its Office.
+/// the environment has its Office. Sandbox: the trial of the description ended well (SandboxTry).
 public sealed record LaunchRequest(
     string ConfigDirectory,
     string UserProfile,
@@ -30,7 +30,8 @@ public sealed record LaunchRequest(
     bool Planning = false,
     string BridgePath = "",
     string Account = "",
-    bool Office = false);
+    bool Office = false,
+    bool Sandbox = false);
 
 /// How the terminal starts a program in a real terminal (D-349, D-360): the arguments of an agent
 /// and what changes in the environment of the process. The agent chooses its own mode and model, so
@@ -70,6 +71,7 @@ public sealed record AgentLaunchPlan(IReadOnlyList<string> Arguments, IReadOnlyL
             ArgumentMoment.New => !back,
             ArgumentMoment.Back => back,
 
+            ArgumentMoment.Sandbox => request.Sandbox,
             ArgumentMoment.Aiko => request.BridgePath.Length > 0,
             ArgumentMoment.Office => request.BridgePath.Length > 0 && request.Office,
 

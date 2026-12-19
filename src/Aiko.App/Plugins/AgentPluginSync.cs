@@ -27,6 +27,9 @@ static class AgentPluginSync
         foreach (var (environment, agent, folder) in homes)
         {
             Bring(agent!, folder, AgentShelf.Wanted(environment, skills));
+
+            // Tried here, off the window, so the first session does not wait for it.
+            AgentSandbox.Works(agent!, folder);
         }
     }
 

@@ -25,7 +25,8 @@ public class CodexSessionTests
             FirstPrompt: Word("prompt"),
             BridgePath: Word("bridge"),
             Account: Word("account"),
-            Office: row.GetProperty("office").GetBoolean());
+            Office: row.GetProperty("office").GetBoolean(),
+            Sandbox: row.GetProperty("sandbox").GetBoolean());
     }
 
     [Fact]

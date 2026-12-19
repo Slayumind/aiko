@@ -7,11 +7,12 @@ namespace Aiko.Core;
 /// When a part of the arguments is added. New and Back are the two kinds of start; the rest are
 /// there when the request has them, Planning and Prompt only in a new conversation. Aiko is there when
 /// the bridge is known: the hooks of an agent that takes them as arguments; Office is there when the
-/// environment has its Office.
+/// environment has its Office. Sandbox is there when the trial of the sandbox ended well.
 public enum ArgumentMoment
 {
     New,
     Back,
+    Sandbox,
     Aiko,
     Office,
     Hooks,
@@ -100,6 +101,11 @@ public sealed record AgentDescription(
     /// Whether its tool Bash runs the shell of the system: PowerShell on Windows.
     public bool SystemShell { get; init; }
 
+    /// A command that does nothing inside the sandbox of the agent that needs no administrator. It
+    /// ends well where this computer has that sandbox. Without the sandbox named at the start, Codex
+    /// stops every new folder with a question about administrator rights. Empty for no such trial.
+    public IReadOnlyList<string> SandboxTry { get; init; } = [];
+
     /// Null for an agent that gets the plugins in another way, as Claude Code does (PluginSync).
     public AgentPlugins? Plugins { get; init; }
 
@@ -154,6 +160,7 @@ public sealed record AgentDescription(
                 NamesTitle = Text(root["title"]) == "named",
                 ReviewsHooks = Text(root["hooks"]) == "reviewed",
                 SystemShell = Text(root["shell"]) == "system",
+                SandboxTry = Texts(root["sandboxTry"]),
                 Plugins = root["plugins"] is JsonObject plugins ? new AgentPlugins(Texts(plugins["market"]), Texts(plugins["add"]), Texts(plugins["remove"])) : null,
             }
             : null;

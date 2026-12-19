@@ -209,7 +209,8 @@ sealed partial class TerminalHost
             _planning.Remove(session.Id),
             BridgePath.Current() ?? "",
             account,
-            environment.OfficeFolder is not null);
+            environment.OfficeFolder is not null,
+            AgentSandbox.Works(agent, config));
         AskHooks(session.Id, config, AgentLaunchPlan.HooksText(agent, request));
         var agentPlan = AgentLaunchPlan.For(agent, request, inherited);
         var voice = ((System.Windows.Media.SolidColorBrush)Tokens.Brush("VoiceInk")).Color;
