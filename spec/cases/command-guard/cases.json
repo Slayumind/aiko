@@ -1,5 +1,5 @@
 {
-  "comment": "The commands the hook of Aiko stops before they run (CommandGuard, D-594). Every case runs in the folder C:/work/app, the home folder is C:/Users/me and temp is C:/Users/me/AppData/Local/Temp. shell is the tool the command is written for, bash (the default) or powershell: their escapes differ. kind is the first risk of the command: push, resetHard, clean, removeTree, removeOutside or unread (a command it cannot read); null when the command can be undone. A rehearsal (--dry-run or -n) or the help (-h, --help) of push or clean changes nothing and sends nothing, so it is not stopped. Short options of git are read left to right; an option that takes a value takes the rest of its word, or the next word: -o, --push-option, --repo, --receive-pack and --exec of push, -e and --exclude of clean. A letter after it is part of the value.",
+  "comment": "The commands the hook of Aiko stops before they run (CommandGuard, D-594). Every case runs in the folder C:/work/app, the home folder is C:/Users/me and temp is C:/Users/me/AppData/Local/Temp. shell is the tool the command is written for, bash (the default) or powershell: their escapes differ. kind is the first risk of the command: push, resetHard, clean, removeTree, removeOutside or unread (a command it cannot read); null when the command can be undone. A rehearsal (--dry-run or -n) or the help (-h, --help) of push or clean changes nothing and sends nothing, so it is not stopped. Short options of git are read left to right; an option that takes a value takes the rest of its word, or the next word: -o, --push-option, --repo, --receive-pack and --exec of push, -e and --exclude of clean. A letter after it is part of the value. The word -- ends the options: the words after it are paths and refspecs.",
   "folder": "C:/work/app",
   "home": "C:/Users/me",
   "temp": "C:/Users/me/AppData/Local/Temp",
@@ -364,6 +364,9 @@
     {"name": "the word after --exclude is its value", "command": "git clean -f --exclude -n", "kind": "clean"},
     {"name": "a value glued with = is not a rehearsal", "command": "git clean -f --exclude=-n", "kind": "clean"},
     {"name": "the help of push sends nothing", "command": "git push -h", "kind": null},
-    {"name": "the long help of push sends nothing", "command": "git push --help", "kind": null}
+    {"name": "the long help of push sends nothing", "command": "git push --help", "kind": null},
+    {"name": "after -- a word is a path, not an option", "command": "git clean -f -- -n", "kind": "clean"},
+    {"name": "after -- a word is a refspec, not an option", "command": "git push origin -- -n", "kind": "push"},
+    {"name": "a force after -- is a path", "command": "git clean -n -- -f", "kind": null}
   ]
 }

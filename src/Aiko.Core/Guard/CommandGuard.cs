@@ -261,13 +261,21 @@ public static class CommandGuard
 
     /// The options in the words after a command of git: a long one as it is, a short one by its letter.
     /// A bundle such as -fdn is read left to right. An option that takes a value takes the rest of its
-    /// word, or the next word, so a letter or a word there is part of the value and no option.
+    /// word, or the next word, so a letter or a word there is part of the value and no option. The word
+    /// -- ends the options.
     private static HashSet<string> Options(List<string> words, string[] takesValue)
     {
         var options = new HashSet<string>(StringComparer.Ordinal);
         for (var at = 0; at < words.Count; at++)
         {
             var word = words[at];
+
+            // The options end here: the words after it are paths and refspecs.
+            if (word == "--")
+            {
+                break;
+            }
+
             if (word.StartsWith("--", StringComparison.Ordinal))
             {
                 var name = word.Split('=')[0];

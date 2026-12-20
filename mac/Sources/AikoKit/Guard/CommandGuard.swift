@@ -257,12 +257,15 @@ public enum CommandGuard {
 
     /// The options in the words after a command of git: a long one as it is, a short one by its letter.
     /// A bundle such as -fdn is read left to right. An option that takes a value takes the rest of its
-    /// word, or the next word, so a letter or a word there is part of the value and no option.
+    /// word, or the next word, so a letter or a word there is part of the value and no option. The word
+    /// -- ends the options.
     private static func options(_ words: [String], _ takesValue: Set<String>) -> Set<String> {
         var options: Set<String> = []
         var at = 0
         while at < words.count {
             let word = words[at]
+            // The options end here: the words after it are paths and refspecs.
+            if word == "--" { break }
             if word.hasPrefix("--") {
                 let name = String(word.split(separator: "=", maxSplits: 1).first ?? "")
                 options.insert(name)
