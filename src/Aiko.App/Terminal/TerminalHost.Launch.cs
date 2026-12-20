@@ -211,7 +211,8 @@ sealed partial class TerminalHost
             account,
             environment.OfficeFolder is not null,
             AgentSandbox.Works(agent, config));
-        AskHooks(session.Id, config, AgentLaunchPlan.HooksText(agent, request));
+        var hooks = AgentLaunchPlan.HooksArguments(agent, request);
+        AskHooks(session.Id, config, AgentLaunchPlan.HooksText(agent, request), () => AgentHooks.Trusted(agent, config, folder, hooks));
         var agentPlan = AgentLaunchPlan.For(agent, request, inherited);
         var voice = ((System.Windows.Media.SolidColorBrush)Tokens.Brush("VoiceInk")).Color;
         return new PtyLaunch(CommandLine(program, agentPlan.Arguments), folder, Variables(agentPlan))

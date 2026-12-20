@@ -127,6 +127,21 @@ public class CodexSessionTests
         Assert.DoesNotContain("hooks", TerminalSessions.Empty.ToJson());
     }
 
+    [Fact]
+    public void Codex_says_itself_whether_the_hooks_are_reviewed()
+    {
+        foreach (var row in Cases.GetProperty("trust").EnumerateArray())
+        {
+            var expected = row.GetProperty("trusted");
+
+            Assert.Equal(expected.ValueKind == JsonValueKind.Null ? null : expected.GetBoolean(), HooksReview.Trusted(row.GetProperty("line").GetRawText()));
+        }
+
+        Assert.Null(HooksReview.Trusted("not json"));
+        Assert.All(HooksReview.Lines("C:\\a b"), line => Assert.DoesNotContain('\n', line));
+        Assert.NotEmpty(Codex.HooksServer);
+    }
+
     /// The text of the review is the text of the hooks: the Office of an environment is not in it,
     /// so turning it on does not ask again.
     [Fact]

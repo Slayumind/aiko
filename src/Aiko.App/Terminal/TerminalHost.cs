@@ -804,6 +804,7 @@ sealed partial class TerminalHost
     {
         var waiting = Live(id)?.Activity == TerminalActivity.Waiting;
         _answeredAt[id] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        HooksMayBeTrusted(id);
         if (waiting)
         {
             Draw();

@@ -115,10 +115,13 @@ public sealed record AgentLaunchPlan(IReadOnlyList<string> Arguments, IReadOnlyL
 
     /// What the person reviews when the agent asks about the hooks of Aiko: the same text is the same
     /// review. Empty for an agent that asks nothing, and without the bridge.
-    public static string HooksText(AgentDescription agent, LaunchRequest request) =>
+    public static string HooksText(AgentDescription agent, LaunchRequest request) => string.Join("\n", HooksArguments(agent, request));
+
+    /// The arguments that bring the hooks alone, to ask the agent about them.
+    public static IReadOnlyList<string> HooksArguments(AgentDescription agent, LaunchRequest request) =>
         agent.ReviewsHooks && request.BridgePath.Length > 0
-            ? string.Join("\n", ArgumentsOf(agent with { Arguments = [.. agent.Arguments.Where(part => part.When == ArgumentMoment.Aiko)] }, request))
-            : "";
+            ? ArgumentsOf(agent with { Arguments = [.. agent.Arguments.Where(part => part.When == ArgumentMoment.Aiko)] }, request)
+            : [];
 
     /// One line for a program of Windows: an argument with a space or a quote stands in quotes, and a
     /// quote inside it gets a backslash, as the C runtime reads a command line.

@@ -15,6 +15,7 @@
   "saved": "sessions/*/*/*/*-{conversation}.jsonl",
   "title": "spinner",
   "hooks": "reviewed",
+  "hooksServer": ["app-server"],
   "shell": "system",
   "plugins": {
     "market": ["plugin", "marketplace", "add", "{market}"],

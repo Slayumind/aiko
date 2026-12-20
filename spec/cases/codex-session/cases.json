@@ -1,5 +1,5 @@
 {
-  "comment": "A session of Codex in the terminal of Aiko. starts: the arguments of one start; flags counts the -c settings, has and hasNot are pieces of the whole line, and last is the end of the arguments after the settings. The hooks and the Office go in as settings of one run, so nothing is written into the files of Codex; without the bridge there are none. sandbox: the trial of the sandbox that needs no administrator ended well, so the start asks for it by name; otherwise Codex keeps its own choice. A path with a space stands in quotes in the text of a command and as it is in the list of arguments of the server. events: what a hook says in the row of the session. titles: only the turning sign at the start of the title counts. guard: the shell behind the tool Bash and what the hook prints: Codex takes a yes as silence, and a question it cannot ask is a no. lines: how an argument stands in a command line of Windows.",
+  "comment": "A session of Codex in the terminal of Aiko. starts: the arguments of one start; flags counts the -c settings, has and hasNot are pieces of the whole line, and last is the end of the arguments after the settings. The hooks and the Office go in as settings of one run, so nothing is written into the files of Codex; without the bridge there are none. sandbox: the trial of the sandbox that needs no administrator ended well, so the start asks for it by name; otherwise Codex keeps its own choice. A path with a space stands in quotes in the text of a command and as it is in the list of arguments of the server. events: what a hook says in the row of the session. titles: only the turning sign at the start of the title counts. guard: the shell behind the tool Bash and what the hook prints: Codex takes a yes as silence, and a question it cannot ask is a no. trust: what the server of Codex answers about the hooks given with a start; null is a line that is not the answer. lines: how an argument stands in a command line of Windows.",
   "starts": [
     { "name": "a new session with the Office", "bridge": "C:\\A\\Aiko.Bridge.exe", "account": "C:\\Users\\me\\.claude-work", "office": true, "sandbox": false, "started": false, "conversation": "", "prompt": "", "flags": 10, "has": ["command='''C:\\A\\Aiko.Bridge.exe agreement'''", "--office-start C:\\Users\\me\\.claude-work'''", "mcp_servers.office.args=['--office-serve','''C:\\Users\\me\\.claude-work''']", "guard codex"], "hasNot": ["{"], "last": [] },
     { "name": "no Office in the environment", "bridge": "C:\\A\\Aiko.Bridge.exe", "account": "C:\\Users\\me\\.claude", "office": false, "sandbox": false, "started": false, "conversation": "", "prompt": "", "flags": 6, "has": ["agreement"], "hasNot": ["mcp_servers", "windows.sandbox"], "last": [] },
@@ -46,6 +46,16 @@
     { "argument": "say \"hi\"", "word": "\"say \\\"hi\\\"\"" },
     { "argument": "C:\\a b\\", "word": "\"C:\\a b\\\\\"" },
     { "argument": "a\\\"b", "word": "\"a\\\\\\\"b\"" }
+  ],
+  "trust": [
+    { "name": "every hook of Aiko is trusted", "line": { "id": 2, "result": { "data": [ { "hooks": [{ "source": "sessionFlags", "trustStatus": "trusted" }, { "source": "sessionFlags", "trustStatus": "trusted" }] } ] } }, "trusted": true },
+    { "name": "one is not", "line": { "id": 2, "result": { "data": [ { "hooks": [{ "source": "sessionFlags", "trustStatus": "trusted" }, { "source": "sessionFlags", "trustStatus": "untrusted" }] } ] } }, "trusted": false },
+    { "name": "one was changed", "line": { "id": 2, "result": { "data": [ { "hooks": [{ "source": "sessionFlags", "trustStatus": "modified" }] } ] } }, "trusted": false },
+    { "name": "a hook of the project is not Aiko's", "line": { "id": 2, "result": { "data": [ { "hooks": [{ "source": "sessionFlags", "trustStatus": "trusted" }, { "source": "project", "trustStatus": "untrusted" }] } ] } }, "trusted": true },
+    { "name": "no hook came with the start", "line": { "id": 2, "result": { "data": [ { "hooks": [{ "source": "project", "trustStatus": "trusted" }] } ] } }, "trusted": false },
+    { "name": "the agent does not know the question", "line": { "id": 2, "error": { "code": -32601 } }, "trusted": false },
+    { "name": "another answer", "line": { "id": 1, "result": {} }, "trusted": null },
+    { "name": "a notice", "line": { "method": "thread/started" }, "trusted": null }
   ],
   "reviews": { "folder": "C:\\Users\\me\\.codex-work", "hooks": "first text", "other": "second text" }
 }

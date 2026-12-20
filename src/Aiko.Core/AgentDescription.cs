@@ -98,6 +98,10 @@ public sealed record AgentDescription(
     /// Whether the person has to review the hooks of Aiko inside the agent before they run.
     public bool ReviewsHooks { get; init; }
 
+    /// The arguments that start the server of the agent, which says whether the hooks are reviewed
+    /// (HooksReview). Empty for an agent with no such server.
+    public IReadOnlyList<string> HooksServer { get; init; } = [];
+
     /// Whether its tool Bash runs the shell of the system: PowerShell on Windows.
     public bool SystemShell { get; init; }
 
@@ -159,6 +163,7 @@ public sealed record AgentDescription(
                 Saved = Text(root["saved"]) ?? "",
                 NamesTitle = Text(root["title"]) == "named",
                 ReviewsHooks = Text(root["hooks"]) == "reviewed",
+                HooksServer = Texts(root["hooksServer"]),
                 SystemShell = Text(root["shell"]) == "system",
                 SandboxTry = Texts(root["sandboxTry"]),
                 Plugins = root["plugins"] is JsonObject plugins ? new AgentPlugins(Texts(plugins["market"]), Texts(plugins["add"]), Texts(plugins["remove"])) : null,
