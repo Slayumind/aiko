@@ -31,7 +31,7 @@ struct AgentPlus: View {
             }
         }
         .contentShape(Rectangle())
-        .onHover { open = $0 && agents.count > 1 }
+        .onHoverFading { open = $0 && agents.count > 1 }
     }
 
     private func name(_ agent: AgentDescription) -> some View {

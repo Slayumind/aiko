@@ -17,7 +17,7 @@ struct HooksStripView: View {
 
     var body: some View {
         TitledFrame(
-            padding: EdgeInsets(top: 8, leading: 14, bottom: 10, trailing: 14),
+            padding: EdgeInsets(top: 4, leading: 0, bottom: 10, trailing: 0),
             line: strip.ask == .later ? Theme.hairline : Theme.caution
         ) {
             Text(HooksWords.title(strip.ask, strip.agent))
@@ -31,6 +31,7 @@ struct HooksStripView: View {
                 .foregroundStyle(Theme.muted)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 14)
         }
     }
 }

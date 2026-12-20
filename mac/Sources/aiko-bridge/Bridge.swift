@@ -44,9 +44,9 @@ enum Bridge {
         case .office: answerOfficeStart(officeConfigDirectory(arguments), input)
         case .sessionStart: remindAboutBinding(input)
         // It comes with --settings, so it runs in every environment, with the personality or without it.
-        case .terminalHook: recordTerminalEvent(input, TerminalEvent.agentFrom(args))
+        case .terminalHook: recordTerminalEvent(input, TerminalEvent.agentFrom(arguments))
         case .hook: recordActivity(input)
-        case .commandGuard: return guardCommand(input, TerminalEvent.agentFrom(args))
+        case .commandGuard: return guardCommand(input, TerminalEvent.agentFrom(arguments))
         default: runStatusLine(input)
         }
 

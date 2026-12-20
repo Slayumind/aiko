@@ -35,7 +35,7 @@ enum AgentPluginSync {
 
     private static func bring(_ agent: AgentDescription, _ folder: String, _ wanted: [String: String]) {
         guard let plugins = agent.plugins, let program = AgentSignIn.find(agent) else { return }
-        let note = inMarket("taken-" + SnapshotName.forFolder(folder) + ".txt")
+        let note = inMarket("taken-" + SnapshotName.forConfigDirectory(folder) + ".txt")
         let taken = AgentShelf.readNote(try? String(contentsOfFile: note, encoding: .utf8))
         let commands = AgentShelf.commands(plugins, market, taken: taken, wanted: wanted)
         guard !commands.isEmpty else { return }
