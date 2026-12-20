@@ -34,7 +34,7 @@ public class TerminalKeysTests
 
             var action = TerminalKeys.Plain(
                 row.GetProperty("key").GetString()!,
-                new TerminalKeyState(Flag("settingsOpen"), Flag("claudeSession"), Flag("inTerminal"), Flag("hasSelection")));
+                new TerminalKeyState(Flag("settingsOpen"), Flag("claudeSession"), Flag("inTerminal"), Flag("hasSelection"), AgentsKey: Flag("agentsKey")));
 
             Assert.True(
                 Enum.Parse<TerminalKeyAction>(row.GetProperty("action").GetString()!) == action,

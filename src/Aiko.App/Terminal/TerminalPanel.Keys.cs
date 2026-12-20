@@ -48,7 +48,7 @@ sealed partial class TerminalPanel
         // The keys of the input stand while the program of the session takes text.
         var input = hasSession && !view.Stopped ? view.Shell ? SessionKind.Shell : SessionKind.Agent : (SessionKind?)null;
         var work = WorkInKeys;
-        if (!_keysGate.Changed(mode, hasSession, view.ListFolded, input, Strings.Language, work, _workKeys))
+        if (!_keysGate.Changed(mode, hasSession, view.ListFolded, input, view.AgentRenames, Strings.Language, work, _workKeys))
         {
             return;
         }
@@ -59,7 +59,7 @@ sealed partial class TerminalPanel
             return;
         }
 
-        _sessionKeys.Show([.. SessionKeys.For(mode, hasSession, view.ListFolded, input).Select(KeyActionOf)]);
+        _sessionKeys.Show([.. SessionKeys.For(mode, hasSession, view.ListFolded, input, view.AgentRenames).Select(KeyActionOf)]);
     }
 
     private KeyAction KeyActionOf(SessionKey key) => key.Action switch

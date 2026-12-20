@@ -1131,7 +1131,8 @@ public class SharedCaseTests
                 Enum.Parse<ListMode>(row.GetProperty("mode").GetString()!, ignoreCase: true),
                 row.GetProperty("hasSession").GetBoolean(),
                 row.GetProperty("folded").GetBoolean(),
-                row.TryGetProperty("input", out var input) ? Enum.Parse<SessionKind>(input.GetString()!, ignoreCase: true) : null);
+                row.TryGetProperty("input", out var input) ? Enum.Parse<SessionKind>(input.GetString()!, ignoreCase: true) : null,
+                row.TryGetProperty("agentsRename", out var agents) && agents.GetBoolean());
             Assert.True(JsonNode.DeepEquals(JsonNode.Parse(row.GetProperty("pairs").GetRawText()), Pairs(keys)), $"{row.GetRawText()} gave {Pairs(keys).ToJsonString()}");
         }
     }

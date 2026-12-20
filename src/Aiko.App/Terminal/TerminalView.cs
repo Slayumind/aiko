@@ -49,6 +49,9 @@ sealed record TerminalView(
     /// The program of the chosen session in a sentence: «Claude Code», «Codex».
     public string Program { get; init; } = AgentCatalog.Claude.Program;
 
+    /// The agent of the chosen session takes the key of a new name itself (AgentDescription.OwnKeys).
+    public bool AgentRenames { get; init; }
+
     /// The agents of the environment for the plus of a folder: its own first (D-648).
     public IReadOnlyList<AgentDescription> Agents { get; init; } = [AgentCatalog.Claude];
 

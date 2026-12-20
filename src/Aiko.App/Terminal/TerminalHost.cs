@@ -1033,6 +1033,7 @@ sealed partial class TerminalHost
             ProblemCode = session is not null && _problems.TryGetValue(session.Id, out var failed) ? failed.Code : 0,
             Shell = session?.Kind == SessionKind.Shell,
             Program = (session is null ? AgentCatalog.Claude : AgentOf(session)).Program,
+            AgentRenames = session is { Kind: SessionKind.Agent } && AgentOf(session).OwnKeys.Contains(Aiko.Core.Series.InputMap.Key(Aiko.Core.Series.InputAction.Rename)),
             Agents = AgentsHere(),
             OfficeLine = OfficeLineOf(session),
             ListFolded = _model.ListFolded,

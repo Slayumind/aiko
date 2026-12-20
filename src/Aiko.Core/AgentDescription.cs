@@ -110,6 +110,10 @@ public sealed record AgentDescription(
     /// stops every new folder with a question about administrator rights. Empty for no such trial.
     public IReadOnlyList<string> SandboxTry { get; init; } = [];
 
+    /// The keys of the window this agent needs itself, by their names in the input map: Codex opens its
+    /// warnings with F2. In its terminal they go to it.
+    public IReadOnlySet<string> OwnKeys { get; init; } = new HashSet<string>();
+
     /// Null for an agent that gets the plugins in another way, as Claude Code does (PluginSync).
     public AgentPlugins? Plugins { get; init; }
 
@@ -165,6 +169,7 @@ public sealed record AgentDescription(
                 ReviewsHooks = Text(root["hooks"]) == "reviewed",
                 HooksServer = Texts(root["hooksServer"]),
                 SystemShell = Text(root["shell"]) == "system",
+                OwnKeys = Texts(root["keys"]).ToHashSet(StringComparer.Ordinal),
                 SandboxTry = Texts(root["sandboxTry"]),
                 Plugins = root["plugins"] is JsonObject plugins ? new AgentPlugins(Texts(plugins["market"]), Texts(plugins["add"]), Texts(plugins["remove"])) : null,
             }

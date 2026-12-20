@@ -17,6 +17,7 @@
   "hooks": "reviewed",
   "hooksServer": ["app-server"],
   "shell": "system",
+  "keys": ["F2"],
   "plugins": {
     "market": ["plugin", "marketplace", "add", "{market}"],
     "add": ["plugin", "add", "{plugin}@aiko"],

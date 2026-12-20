@@ -81,8 +81,9 @@ public static class SessionKeys
     /// The keys line at the bottom of the window. hasSession: the environment has a chosen
     /// session; without one only a new session and the search are left. folded: the list is
     /// folded away, so Ctrl+B unfolds it. input: the kind of the chosen session while its program
-    /// takes text, whose keys stand at the end of the line; null when nothing takes text.
-    public static IReadOnlyList<SessionKey> For(ListMode mode, bool hasSession, bool folded, SessionKind? input = null) => mode switch
+    /// takes text, whose keys stand at the end of the line; null when nothing takes text. agentsRename:
+    /// the agent takes the key of a new name itself, so the pair is a word to click.
+    public static IReadOnlyList<SessionKey> For(ListMode mode, bool hasSession, bool folded, SessionKind? input = null, bool agentsRename = false) => mode switch
     {
         ListMode.Closing =>
         [
@@ -104,7 +105,7 @@ public static class SessionKeys
         ListMode.HooksLater =>
         [
             new(SessionKeyAction.ShowHooks, new KeyPair("", Strings.KeysShowHooks)),
-            .. For(ListMode.Browse, hasSession, folded, input),
+            .. For(ListMode.Browse, hasSession, folded, input, agentsRename),
         ],
         ListMode.Renaming =>
         [
@@ -117,7 +118,7 @@ public static class SessionKeys
             Toggle(folded),
             New,
             new(SessionKeyAction.Close, new KeyPair(InputMap.Key(InputAction.CloseSession), Strings.KeysClose, KeyTone.Danger)),
-            new(SessionKeyAction.Rename, new KeyPair(InputMap.Key(InputAction.Rename), Strings.KeysRename)),
+            new(SessionKeyAction.Rename, new KeyPair(agentsRename ? "" : InputMap.Key(InputAction.Rename), Strings.KeysRename)),
             Find,
             .. input is { } kind ? Input(kind) : [],
         ],

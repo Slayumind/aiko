@@ -1566,6 +1566,50 @@
       ]
     },
     {
+      "mode": "browse",
+      "hasSession": true,
+      "folded": false,
+      "input": "agent",
+      "agentsRename": true,
+      "pairs": [
+        [
+          "ToggleList",
+          "B",
+          "Normal"
+        ],
+        [
+          "New",
+          "Enter",
+          "Normal"
+        ],
+        [
+          "Close",
+          "Shift+W",
+          "Danger"
+        ],
+        [
+          "Rename",
+          "",
+          "Normal"
+        ],
+        [
+          "Find",
+          "Shift+K",
+          "Normal"
+        ],
+        [
+          "Voice",
+          "Shift+Space",
+          "Normal"
+        ],
+        [
+          "Compose",
+          "G",
+          "Normal"
+        ]
+      ]
+    },
+    {
       "mode": "hooks",
       "hasSession": true,
       "folded": false,
