@@ -67,6 +67,11 @@ static class InputKeys
     public static InputAction? Of(KeyEventArgs e, IEnumerable<InputAction> offered) =>
         NameOf(e.Key == Key.System ? e.SystemKey : e.Key, Keyboard.Modifiers) is { } name ? InputMap.ActionOf(name, offered) : null;
 
+    /// The key a pair answers to. A held pair writes its seconds beside the key, "Space 0.5s", and
+    /// that is no name of a key: read as one, the question before a quit never heard Space.
+    public static (Key Key, ModifierKeys Modifiers)? KeyOf(KeyPair pair) =>
+        pair.Holds ? KeyOf(InputMap.Key(InputAction.Hold)) : KeyOf(pair.Key);
+
     /// The place of a key on the keyboard for a name of the map, "Del" or "Ctrl+Shift+T"; null for
     /// a name that is not one key, as "↑↓" or "/".
     public static (Key Key, ModifierKeys Modifiers)? KeyOf(string name)

@@ -62,7 +62,8 @@ sealed partial class TerminalPanel
         ShowEditor();
 
         // The page in place of a terminal is drawn again only when what it says changed (DrawGate).
-        if (terminal is null && !_mainGate.Changed(view with { Tabs = [], Now = default }) && _main.Children.Count == 2)
+        // A question says the same whatever the sessions do: drawn anew, it would lose a held Space.
+        if (terminal is null && !_mainGate.Changed(view.Ask is { } asked ? asked : view with { Tabs = [], Now = default }) && _main.Children.Count == 2)
         {
             return;
         }
@@ -122,6 +123,12 @@ sealed partial class TerminalPanel
     }
 
     private string? _shownTerminal;
+
+    /// The page in place of the terminal, or the bar of a program that ended, has pairs to answer.
+    public bool HasPagePairs => _mainPairs.Count > 0;
+
+    /// The keys come to the window, where MainKey reads them.
+    public void FocusPage() => Keyboard.Focus(_sessionKeys);
 
     /// An environment with no open session: two lines in place of the terminal, what to do and
     /// where the closed ones are (D-557). No buttons and no pictures: the keys line has the keys.
@@ -205,7 +212,7 @@ sealed partial class TerminalPanel
         var pressed = (InputKeys.Pressed(e), Keyboard.Modifiers);
         foreach (var action in _mainPairs)
         {
-            if (action.Pair.Tone != Aiko.Core.Series.KeyTone.Closed && InputKeys.KeyOf(action.Pair.Key) == pressed)
+            if (action.Pair.Tone != Aiko.Core.Series.KeyTone.Closed && InputKeys.KeyOf(action.Pair) == pressed)
             {
                 if (!(action.Pair.Holds && e.IsRepeat))
                 {
@@ -223,7 +230,7 @@ sealed partial class TerminalPanel
     {
         foreach (var action in _mainPairs)
         {
-            if (action.Pair.Holds && InputKeys.KeyOf(action.Pair.Key)?.Key == InputKeys.Pressed(e))
+            if (action.Pair.Holds && InputKeys.KeyOf(action.Pair)?.Key == InputKeys.Pressed(e))
             {
                 action.Release?.Invoke();
                 return true;

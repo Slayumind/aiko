@@ -82,6 +82,8 @@ sealed partial class TerminalPanel
     /// For the snapshot: the keys line as it is drawn now, to find a pair in it.
     internal FrameworkElement KeysLineForCheck => _sessionKeys;
 
+    internal bool PageHasKeysForCheck => _mainPairs.Count > 0 && _sessionKeys.IsKeyboardFocused;
+
     /// For --try-row-close: the press and the release of a held pair, as the mouse does them.
     internal static void PressPairForCheck(FrameworkElement pair, bool down) =>
         pair.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)

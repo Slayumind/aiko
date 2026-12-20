@@ -338,7 +338,8 @@ sealed partial class TerminalHost
 
     /// A step that stops every session: quit, restart for an update, remove Aiko or start over
     /// (D-351). While programs run, the window comes forward with the question and the step runs
-    /// only after the person agrees. The open settings step aside so the question is seen.
+    /// only after the person agrees. The open settings or the Office step aside so the question is
+    /// seen, and it takes the keyboard.
     public void AskToStop(StopReason reason, Action step) => Ask(reason, step, AnyRunning);
 
     /// An environment goes: only its own running sessions are asked about, and after a yes they stop
@@ -371,6 +372,7 @@ sealed partial class TerminalHost
         }
 
         _stopping = (reason, step);
+        CloseOffice();
         if (_settingsPanel is { } settings)
         {
             _settingsBeforeAsking = settings.CurrentPage;
@@ -379,6 +381,7 @@ sealed partial class TerminalHost
 
         Activate();
         Draw();
+        GiveKeys();
     }
 
     /// Aiko quits: the window closes without asking, and every terminal ends with it.
@@ -508,6 +511,8 @@ sealed partial class TerminalHost
 
     /// The editor takes the keys again, after a palette, a dialog or a click in the terminal: the
     /// keyboard is always there (D-354, D-369).
+    private void GiveKeys() => _window.Dispatcher.BeginInvoke(FocusOpenTerminal, System.Windows.Threading.DispatcherPriority.Input);
+
     private void FocusOpenTerminal()
     {
         // The Office or the settings stand over the terminal: the keys stay with them. A hidden
@@ -528,7 +533,12 @@ sealed partial class TerminalHost
             return;
         }
 
-        if (_panel.Editor.Wanted)
+        // A page in place of the terminal answers with keys of its own; the terminal under it is hidden.
+        if (_panel.HasPagePairs)
+        {
+            _panel.FocusPage();
+        }
+        else if (_panel.Editor.Wanted)
         {
             _panel.Editor.FocusText();
         }
@@ -652,6 +662,7 @@ sealed partial class TerminalHost
         else
         {
             Draw();
+            GiveKeys();
         }
     }
 
@@ -717,7 +728,12 @@ sealed partial class TerminalHost
         }
 
         _exited[id] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        var hadKeys = _terminals.TryGetValue(id, out var ended) && (ended.IsKeyboardFocusWithin || _panel.Editor.IsKeyboardFocusWithin);
         Draw();
+        if (hadKeys && _model.Session(_sessions)?.Id == id)
+        {
+            GiveKeys();
+        }
     }
 
     /// A stopped Claude Code starts again in the same terminal place, with --resume.
