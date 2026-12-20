@@ -12,7 +12,11 @@ public class OfficeRouteTests
         [.. Cases.GetProperty("environments").EnumerateArray()
             .Select(environment => new OfficeRouteEnvironment(
                 environment.GetProperty("name").GetString()!,
-                [.. environment.GetProperty("decks").EnumerateArray().Select(deck => deck.GetString()!)]))];
+                [.. environment.GetProperty("decks").EnumerateArray().Select(deck => deck.GetString()!)])
+            {
+                Releases = [.. environment.GetProperty("releases").EnumerateArray().Select(number => number.GetInt32())],
+                Cards = [.. environment.GetProperty("cards").EnumerateArray().Select(number => number.GetInt32())],
+            })];
 
     [Fact]
     public void Every_call_works_in_the_environment_of_the_cases()
@@ -23,6 +27,27 @@ public class OfficeRouteTests
             var target = OfficeRoute.Target(row[0].GetString(), row[1], Environments, here);
             Assert.True(target == row[2].GetString(), $"{row.GetRawText()}: {target}");
         }
+    }
+
+    [Fact]
+    public void A_number_in_more_than_one_environment_asks_for_one()
+    {
+        foreach (var row in Cases.GetProperty("choices").EnumerateArray())
+        {
+            var choices = OfficeRoute.Choices(row[0].GetString(), row[1], Environments);
+            Assert.True(row[2].EnumerateArray().Select(name => name.GetString()).SequenceEqual(choices), $"{row.GetRawText()}: {string.Join(",", choices)}");
+        }
+    }
+
+    [Fact]
+    public void The_server_answers_a_number_of_two_environments_with_both_names()
+    {
+        var call = """{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"office_release","arguments":{"release":64}}}""";
+        var answer = JsonDocument.Parse(OfficeServer.AskWhere(call, Environments)!).RootElement.GetProperty("result");
+
+        Assert.True(answer.GetProperty("isError").GetBoolean());
+        Assert.Contains("Personal, Kodiaks", answer.GetProperty("content")[0].GetProperty("text").GetString());
+        Assert.Null(OfficeServer.AskWhere(call.Replace("64", "40", StringComparison.Ordinal), Environments));
     }
 
     [Fact]

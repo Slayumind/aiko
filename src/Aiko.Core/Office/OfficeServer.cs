@@ -70,6 +70,14 @@ public static class OfficeServer
             ? OfficeRoute.Target(McpWire.Text(request.Params, "name"), McpWire.Arguments(request.Params), environments, here)
             : here;
 
+    /// The answer to a call whose number is in more than one environment (OfficeRoute.Choices): it
+    /// names them and asks for one. Null when the call goes to one place.
+    public static string? AskWhere(string line, IReadOnlyList<OfficeRouteEnvironment> environments) =>
+        McpWire.Parse(line) is { Id: { } id, Method: "tools/call" } request
+        && OfficeRoute.Choices(McpWire.Text(request.Params, "name"), McpWire.Arguments(request.Params), environments) is { Count: > 1 } choices
+            ? McpWire.ToolResult(id, OfficeRoute.AskWords(choices), true)
+            : null;
+
     /// A tool call that answers from every environment (OfficeRoute.Spans).
     public static bool Spans(string line) =>
         McpWire.Parse(line) is { Id: not null, Method: "tools/call" } request

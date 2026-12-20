@@ -2,13 +2,20 @@ using System.Text.Json;
 
 namespace Aiko.Core.Office;
 
-/// The decks of one environment, for the route of a tool call.
-public sealed record OfficeRouteEnvironment(string Name, IReadOnlyCollection<string> Decks);
+/// The decks of one environment, for the route of a tool call, and the numbers of its releases and
+/// cards: a number is known only inside its environment.
+public sealed record OfficeRouteEnvironment(string Name, IReadOnlyCollection<string> Decks)
+{
+    public IReadOnlyCollection<int> Releases { get; init; } = [];
+
+    public IReadOnlyCollection<int> Cards { get; init; } = [];
+}
 
 /// Where a tool call of the Office works (D-563). The agent of any environment reads and changes
 /// the whole Office: a deck code is one in all environments (D-529), so the deck a call names
-/// leads to its environment. A release is known by its number only inside its environment, so a
-/// call may name the environment in so many words. A list of decks, and a list or the day without
+/// leads to its environment. A release or a card is known by its number only inside its
+/// environment: a call that names neither an environment nor a deck goes where the number is, and
+/// a number of more than one environment asks the agent to name one. A list of decks, and a list or the day without
 /// a deck, answer from every environment. The tools of the session and the plan of the day stay
 /// in the environment of the session.
 public static class OfficeRoute
@@ -44,7 +51,42 @@ public static class OfficeRoute
             .Where(owner => owner is not null)
             .Distinct()
             .ToList();
-        return owners.Count == 1 ? owners[0]! : here;
+        if (owners.Count == 1)
+        {
+            return owners[0]!;
+        }
+
+        return owners.Count == 0 && Holding(arguments, environments) is [var only] ? only : here;
+    }
+
+    /// The environments a call could mean, when it names a number of more than one environment and
+    /// neither an environment nor a deck. Empty when the call goes to one place.
+    public static IReadOnlyList<string> Choices(string? tool, JsonElement arguments, IReadOnlyList<OfficeRouteEnvironment> environments)
+    {
+        if (tool is null || Local.Contains(tool) || McpWire.Text(arguments, EnvironmentArgument) is { Length: > 0 } || DecksNamed(arguments).Any())
+        {
+            return [];
+        }
+
+        return Holding(arguments, environments) is { Count: > 1 } holding ? holding : [];
+    }
+
+    /// The answer to a call that could mean more than one environment: the agent names one.
+    public static string AskWords(IReadOnlyList<string> choices) =>
+        $"This number is in more than one environment: {string.Join(", ", choices)}. Call again with environment set to one of them.";
+
+    /// The environments that hold the number a call names: its release, else its cards without a deck.
+    private static List<string> Holding(JsonElement arguments, IReadOnlyList<OfficeRouteEnvironment> environments)
+    {
+        var args = new OfficeArgs(arguments);
+        if (args.Number("release") is > 0 and var release)
+        {
+            return [.. environments.Where(environment => environment.Releases.Contains(release)).Select(environment => environment.Name)];
+        }
+
+        var cards = args.List("refs").Append(args.Text("ref") ?? "")
+            .Select(OfficeRefs.Parse).OfType<CardRef>().Where(card => card.Deck is null).Select(card => card.Number).ToList();
+        return cards.Count == 0 ? [] : [.. environments.Where(environment => cards.All(environment.Cards.Contains)).Select(environment => environment.Name)];
     }
 
     /// The call answers from every environment: the list of decks, and a list, the day or the
@@ -59,7 +101,9 @@ public static class OfficeRoute
         return tool switch
         {
             OfficeToolList.Decks => true,
-            OfficeToolList.List or OfficeToolList.Focus or OfficeToolList.Roadmap => McpWire.Text(arguments, "deck") is not { Length: > 0 },
+            // A list of one release answers from its environment: the same number is another release elsewhere.
+            OfficeToolList.List => McpWire.Text(arguments, "deck") is not { Length: > 0 } && new OfficeArgs(arguments).Number("release") is null,
+            OfficeToolList.Focus or OfficeToolList.Roadmap => McpWire.Text(arguments, "deck") is not { Length: > 0 },
             _ => false,
         };
     }

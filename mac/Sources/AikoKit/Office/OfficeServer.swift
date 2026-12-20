@@ -95,6 +95,14 @@ public enum OfficeServer {
     }
 
     /// A tool call that answers from every environment (OfficeRoute.spans).
+    public static func askWhere(_ line: String, _ environments: [OfficeRouteEnvironment]) -> String? {
+        guard let request = McpWire.parse(line), let id = request.id, request.method == "tools/call" else {
+            return nil
+        }
+        let choices = OfficeRoute.choices(McpWire.text(request.params, "name"), McpWire.arguments(request.params), environments)
+        return choices.count > 1 ? McpWire.toolResult(id, OfficeRoute.askWords(choices), isError: true) : nil
+    }
+
     public static func spans(_ line: String) -> Bool {
         guard let request = McpWire.parse(line), request.id != nil, request.method == "tools/call" else {
             return false
