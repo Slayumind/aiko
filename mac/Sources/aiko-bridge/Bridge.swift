@@ -40,7 +40,7 @@ enum Bridge {
         let input = readAllInput()
         switch mode {
         case .memory(let job): answerMemoryHook(job, input)
-        case .workingAgreement: if let output = WorkingAgreement.hookOutput() { write(output) }
+        case .workingAgreement: if let output = agreementOutput() { write(output) }
         case .office: answerOfficeStart(officeConfigDirectory(arguments), input)
         case .sessionStart: remindAboutBinding(input)
         // It comes with --settings, so it runs in every environment, with the personality or without it.
@@ -333,5 +333,17 @@ enum Bridge {
         init(_ description: String) {
             self.description = description
         }
+    }
+
+    /// The working agreement for the start of a session, and the persona of Aiko for an agent beside
+    /// Claude Code in an environment where she is on (AgentPersona). The session is the one Aiko started.
+    static func agreementOutput() -> String? {
+        let folders = AikoFolders.forThisMac()
+        let persona = AgentPersona.forSession(
+            EnvironmentSettings.fromJson(Disk.readIfThere(folders.environmentsFile)),
+            TerminalSessions.fromJson(Disk.readIfThere(folders.terminalFile)),
+            ProcessInfo.processInfo.environment[TerminalEvent.sessionVariable])
+        let temperament = PersonaSettings.fromJson(Disk.readIfThere(folders.personaFile) ?? "").temperament
+        return AgentPersona.hookOutput(persona, temperament)
     }
 }

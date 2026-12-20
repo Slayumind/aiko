@@ -39,7 +39,7 @@ public class WorkingAgreementTests
     [Fact]
     public void The_output_is_a_session_start_hook_answer_with_the_whole_text()
     {
-        var output = JsonDocument.Parse(WorkingAgreement.HookOutput()).RootElement.GetProperty("hookSpecificOutput");
+        var output = JsonDocument.Parse(AgentPersona.HookOutput(false, Temperament.Normal)).RootElement.GetProperty("hookSpecificOutput");
 
         Assert.Equal("SessionStart", output.GetProperty("hookEventName").GetString());
         Assert.Equal(WorkingAgreement.Text, output.GetProperty("additionalContext").GetString());

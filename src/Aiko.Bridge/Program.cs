@@ -56,7 +56,7 @@ try
             AnswerMemoryHook(memoryHook, input);
             break;
         case BridgeJob.WorkingAgreement:
-            WriteOutput(WorkingAgreement.HookOutput());
+            WriteOutput(AgreementOutput());
             break;
         case BridgeJob.Office:
             AnswerOfficeStart(OfficeBridge.ConfigDirectoryFrom(args) ?? configDirectory, input);
@@ -380,6 +380,18 @@ static string? AnswerServerLine(string line, string version)
     {
         return MemoryBridge.WriteFailedReply(line);
     }
+}
+
+/// The working agreement for the start of a session, and the persona of Aiko for an agent beside
+/// Claude Code in an environment where she is on (AgentPersona). The session is the one Aiko started.
+static string AgreementOutput()
+{
+    var persona = AgentPersona.For(
+        LoadEnvironments(),
+        Aiko.Core.Terminal.TerminalSessions.FromJson(ReadIfThere(ThisComputer.Folders.TerminalFile)),
+        Environment.GetEnvironmentVariable(Aiko.Core.Terminal.TerminalEvent.SessionVariable));
+    var temperament = PersonaSettings.FromJson(ReadIfThere(ThisComputer.Folders.PersonaFile)).Temperament;
+    return AgentPersona.HookOutput(persona, temperament);
 }
 
 /// The environments Aiko knows: the real file, or the copy AIKO_TRY_ENVIRONMENTS names for a
