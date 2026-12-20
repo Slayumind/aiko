@@ -24,7 +24,7 @@ static class ShellCheck
 {
     public static int Run()
     {
-        var application = Tips.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
+        var application = AppLook.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
         var shell = new AikoShell(application);
         var result = 1;
 

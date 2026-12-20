@@ -64,6 +64,12 @@
   <Color x:Key="BlockFillColor">#08FFFFFF</Color>
   <SolidColorBrush x:Key="BlockFill" Color="{StaticResource BlockFillColor}" />
 
+  <!-- The crimson of the system itself. It is a mass and nothing else: never a mark beside a head, never a colour of words and never a state. It is always a filled block; danger is a line, a frame and a word. Words on it stand in a hole of OnPulse. -->
+  <Color x:Key="PulseColor">#FFFD2A62</Color>
+  <SolidColorBrush x:Key="Pulse" Color="{StaticResource PulseColor}" />
+  <Color x:Key="OnPulseColor">#FF0C0810</Color>
+  <SolidColorBrush x:Key="OnPulse" Color="{StaticResource OnPulseColor}" />
+
   <!-- Data colours: decks, bars of a unit, marks of a chart. One family with the crimson and the mint: each hue stands at the lightness where it is most vivid. They name a group, never a state. -->
   <Color x:Key="DataCoralColor">#FFFD6A25</Color>
   <SolidColorBrush x:Key="DataCoral" Color="{StaticResource DataCoralColor}" />
@@ -148,10 +154,38 @@
   <sys:Double x:Key="WordGap">8</sys:Double>
 
   <!-- The voice of the heads: what a person finds before reading the rows. One head for a zone of a screen. A product with a voice of its own sets the typeface and the case. -->
+  <sys:Double x:Key="HeadWeight">600</sys:Double>
+
+  <!-- The room between the letters of a head, as a share of its size. A platform that cannot space letters leaves it out. -->
+  <sys:Double x:Key="HeadTracking">-0.02</sys:Double>
+
+  <!-- A head in a window of 1000 px and wider, on a phone of 320 px, and a small head; then the line height as a share of the size. -->
+  <sys:Double x:Key="HeadSize">44</sys:Double>
+  <sys:Double x:Key="HeadNarrow">28</sys:Double>
+  <sys:Double x:Key="HeadSmall">28</sys:Double>
+  <sys:Double x:Key="HeadShare">1.1</sys:Double>
+
+  <!-- The cut corner of a mass, at 45 degrees: one size on every mass, whatever its width and height. -->
+  <sys:Double x:Key="Cut">24</sys:Double>
+
+  <!-- The grain of a mass: the period of its square points, and how much of Background they add. -->
+  <sys:Double x:Key="Grain">4</sys:Double>
+  <sys:Double x:Key="GrainShare">0.16</sys:Double>
+
+  <!-- A hole on a mass, the place of words: the room left and right of them, and over and under. -->
+  <sys:Double x:Key="HoleInset">8</sys:Double>
+  <sys:Double x:Key="HoleInsetShort">4</sys:Double>
+
+  <!-- The focus of the keyboard and of a gamepad: a line of Ink as thick as RuleLine, this far from the thing, with a ring of Background this wide under it. The ring is the gap and the line together and stays even, so a screen scaled by 1.5 draws it on whole pixels. -->
+  <sys:Double x:Key="FocusGap">3</sys:Double>
   <sys:Double x:Key="FocusRing">4</sys:Double>
 
   <!-- The moves that play once: how far a thing that lands is shifted, how far the copies of a broken word stand apart, and how many frames each move has. All of them last MotionScreen. -->
   <sys:Double x:Key="Shift">6</sys:Double>
+  <sys:Double x:Key="ShiftSmall">3</sys:Double>
+  <sys:Double x:Key="SnapFrames">2</sys:Double>
+  <sys:Double x:Key="GlitchFrames">3</sys:Double>
+  <sys:Double x:Key="CutFrames">3</sys:Double>
 
   <!-- The gap between two groups of one bar, such as two decks. -->
   <sys:Double x:Key="GroupGap">6</sys:Double>

@@ -287,7 +287,7 @@ static class TerminalSnapshot
         // The screens read their pictures by pack addresses, which need the application.
         if (System.Windows.Application.Current is null)
         {
-            _ = Tips.Install(new System.Windows.Application());
+            _ = AppLook.Install(new System.Windows.Application());
         }
 
         OfficeSnapshot.OpenDoors();

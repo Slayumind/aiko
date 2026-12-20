@@ -20,7 +20,7 @@ static class LookCheck
 
     public static int Run(string reportPath)
     {
-        var application = Tips.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
+        var application = AppLook.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
         var report = new List<string>();
         var failed = false;
         void Check(string what, bool ok, string detail = "")

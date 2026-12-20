@@ -28,7 +28,7 @@ static class OfficeSnapshot
             return 1;
         }
 
-        _ = Tips.Install(new Application());
+        _ = AppLook.Install(new Application());
         var deck = args.Length > 4 && args[4] != "-" ? args[4] : null;
         var newDeck = deck;
         var width = args.Length > 5 && double.TryParse(args[5], out var w) ? w : 1200;

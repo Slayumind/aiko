@@ -11,7 +11,7 @@ static class CrashGuardCheck
 {
     public static int Run()
     {
-        var application = Tips.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
+        var application = AppLook.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
         var closed = 0;
         CrashGuard.Watch(application, () => closed++);
 

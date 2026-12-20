@@ -27,7 +27,7 @@ static class OfficeKeysCheck
             report.Add($"{(ok ? "PASS" : "FAIL")} {what}");
         }
 
-        var application = Tips.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
+        var application = AppLook.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
         application.Startup += async (_, _) =>
         {
             // Every Office named, as the window holds both environments.

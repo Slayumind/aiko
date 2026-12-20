@@ -56,7 +56,7 @@ static class Program
         // of the app only once an Application exists. They open no window, so nothing else makes one.
         if (args is ["--snapshot-icon", ..])
         {
-            _ = Tips.Install(new Application());
+            _ = AppLook.Install(new Application());
         }
 
         // Draw the icon into a file and stop. Windows hides new tray icons in the overflow area,
@@ -117,7 +117,7 @@ static class Program
         // The shared parts of the screens of the series on one sheet: --snapshot-series out.png
         if (args is ["--snapshot-series", var seriesPath, ..])
         {
-            _ = Tips.Install(new Application());
+            _ = AppLook.Install(new Application());
             SeriesSheet.Write(seriesPath);
             return;
         }
@@ -367,7 +367,7 @@ static class Program
                 return;
             }
 
-            var terminalApp = Tips.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
+            var terminalApp = AppLook.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
             var numbers = new ShellNumbers(new SnapshotWatcher());
             numbers.ReadAccounts();
             var terminal = new TerminalHost(environments, SettingsStore.LoadTerminal(), numbers.SnapshotFor, numbers.IconRows);
@@ -433,6 +433,13 @@ static class Program
         if (args is ["--try-office-keys", var keysReport, ..] && args.Length > 2)
         {
             Environment.Exit(OfficeKeysCheck.Run(keysReport, args[2..]));
+            return;
+        }
+
+        // The shared parts of Keyline on the real screen: --try-keyline <report> <folder for pictures>
+        if (args is ["--try-keyline", var keylineReport, var keylinePictures, ..])
+        {
+            Environment.Exit(KeylineCheck.Run(keylineReport, keylinePictures));
             return;
         }
 

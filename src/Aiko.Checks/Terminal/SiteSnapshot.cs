@@ -37,7 +37,7 @@ static class SiteSnapshot
 
     public static void Write(string path, string view, string folder)
     {
-        _ = Tips.Install(new Application());
+        _ = AppLook.Install(new Application());
         if (Environment.GetEnvironmentVariable("AIKO_TRY_LANGUAGE") == "English")
         {
             // The numbers follow the system, and the picture is for a reader of English.

@@ -393,15 +393,14 @@ public partial class SettingsPanel : UserControl
         return item;
     }
 
-    /// The empty place of environment 2, drawn with a dashed edge, which a Border cannot do.
+    /// The empty place of environment 2: a frame of Hairline around a plus and the words.
     private Button AddSecondSlot()
     {
         var face = new Grid();
-        face.Children.Add(new Rectangle
+        face.Children.Add(new PixelBorder
         {
-            Stroke = Tokens.Brush("Hairline"),
-            StrokeThickness = Tokens.Get<double>("IconLine"),
-            StrokeDashArray = [4, 3],
+            BorderBrush = Tokens.Brush("Hairline"),
+            BorderThickness = new Thickness(Tokens.Get<double>("IconLine")),
         });
 
         var words = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(10, 8, 10, 8) };

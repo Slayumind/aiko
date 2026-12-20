@@ -22,7 +22,7 @@ static class SurfaceLeakCheck
         var work = CheckFolder.Fresh("surface-leak");
         Directory.CreateDirectory(work);
 
-        var application = Tips.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
+        var application = AppLook.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
         application.Startup += async (_, _) =>
         {
             var holder = new Grid();

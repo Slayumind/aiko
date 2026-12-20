@@ -206,6 +206,18 @@ public class DesignSystemTests
         NoneMatch(@"Color\.FromA?Rgb\(\s*0x|Brush\(\s*0x|(?<!&\s?)\b0x[0-9A-Fa-f]{6}\b", Sources("*.cs"), "BadgeDrawing.cs", "RingDrawing.cs");
     }
 
+    /// Keyline draws no dashed or dotted lines: an empty place is a slot or a hatching, a ring with
+    /// no data is a thin solid ring. WPF's own dotted focus is replaced too (AppLook).
+    [Fact]
+    public void Nothing_is_dashed() =>
+        NoneMatch(@"StrokeDashArray|DashStyle\b|DashStyles\.", Sources("*.xaml", "*.cs"));
+
+    /// Capitals are the voice of the head and of nothing else (D-518): a part that turns words into
+    /// capitals on the way to the screen is refused outside Head.
+    [Fact]
+    public void Only_the_head_writes_in_capitals() =>
+        NoneMatch(@"(?<!char)\.ToUpper(Invariant)?\(|CharacterCasing\.Upper|Typography\.Capitals|FontCapitals\.", Sources("*.xaml", "*.cs"), Path.Combine("Theme", "Head.cs"));
+
     [Fact]
     public void Text_sizes_come_from_tokens() =>
         NoneMatch(@"FontSize\s*=\s*""?\d", Sources("*.xaml", "*.cs"), Path.Combine("Theme", "Tokens.xaml"));

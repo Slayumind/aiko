@@ -35,7 +35,7 @@ static class StopCheck
             .Add(id, environment, work, "shell", DateTimeOffset.UtcNow.ToUnixTimeSeconds(), SessionKind.Shell)
             .Opened(id);
 
-        var application = Tips.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
+        var application = AppLook.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
         application.Startup += async (_, _) =>
         {
             var host = new TerminalHost(settings, sessions, _ => null, () => (null, null), keepsNothing: true);

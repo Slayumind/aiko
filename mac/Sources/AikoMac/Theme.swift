@@ -42,6 +42,9 @@ enum Theme {
         static let softFill = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x12 / 255.0)
         /// A block that stands a little apart from the page.
         static let blockFill = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x08 / 255.0)
+        /// The crimson of the system itself. It is a mass and nothing else: never a mark beside a head, never a colour of words and never a state. It is always a filled block; danger is a line, a frame and a word. Words on it stand in a hole of OnPulse.
+        static let pulse = Rgba(0xFD, 0x2A, 0x62)
+        static let onPulse = Rgba(0x0C, 0x08, 0x10)
         /// Data colours: decks, bars of a unit, marks of a chart. One family with the crimson and the mint: each hue stands at the lightness where it is most vivid. They name a group, never a state.
         static let dataCoral = Rgba(0xFD, 0x6A, 0x25)
         static let dataAcid = Rgba(0xD1, 0xE2, 0x24)
@@ -223,9 +226,31 @@ enum Theme {
     static let keysKeyGap: CGFloat = 6
     /// The room between two words of a choice in brackets.
     static let wordGap: CGFloat = 8
+    static let headWeight: CGFloat = 600
+    /// The room between the letters of a head, as a share of its size. A platform that cannot space letters leaves it out.
+    static let headTracking: Double = -0.02
+    /// A head in a window of 1000 px and wider, on a phone of 320 px, and a small head; then the line height as a share of the size.
+    static let headSize: CGFloat = 44
+    static let headNarrow: CGFloat = 28
+    static let headSmall: CGFloat = 28
+    static let headShare: Double = 1.1
+    /// The cut corner of a mass, at 45 degrees: one size on every mass, whatever its width and height.
+    static let cut: CGFloat = 24
+    /// The grain of a mass: the period of its square points, and how much of Background they add.
+    static let grain: CGFloat = 4
+    static let grainShare: Double = 0.16
+    /// A hole on a mass, the place of words: the room left and right of them, and over and under.
+    static let holeInset: CGFloat = 8
+    static let holeInsetShort: CGFloat = 4
+    /// The focus of the keyboard and of a gamepad: a line of Ink as thick as RuleLine, this far from the thing, with a ring of Background this wide under it. The ring is the gap and the line together and stays even, so a screen scaled by 1.5 draws it on whole pixels.
+    static let focusGap: CGFloat = 3
     static let focusRing: CGFloat = 4
     /// The moves that play once: how far a thing that lands is shifted, how far the copies of a broken word stand apart, and how many frames each move has. All of them last MotionScreen.
     static let shift: CGFloat = 6
+    static let shiftSmall: CGFloat = 3
+    static let snapFrames: CGFloat = 2
+    static let glitchFrames: CGFloat = 3
+    static let cutFrames: CGFloat = 3
     /// The gap between two groups of one bar, such as two decks.
     static let groupGap: CGFloat = 6
     /// What stays visible of the things that are not chosen while something else is.

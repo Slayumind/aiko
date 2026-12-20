@@ -31,7 +31,7 @@ static class TerminalGroundCheck
             report.Add($"{(ok ? "PASS" : "FAIL")} {what}");
         }
 
-        var application = Tips.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
+        var application = AppLook.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
         application.Startup += async (_, _) =>
         {
             var terminals = Enumerable.Range(0, 2)
