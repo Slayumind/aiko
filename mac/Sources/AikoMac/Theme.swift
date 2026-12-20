@@ -251,6 +251,11 @@ enum Theme {
     static let snapFrames: CGFloat = 2
     static let glitchFrames: CGFloat = 3
     static let cutFrames: CGFloat = 3
+    /// Progress as a step of brightness: a thing that is not done, then a quarter, a half and three quarters.
+    static let stepOpen: Double = 0.3
+    static let stepQuarter: Double = 0.47
+    static let stepHalf: Double = 0.65
+    static let stepMost: Double = 0.82
     /// The gap between two groups of one bar, such as two decks.
     static let groupGap: CGFloat = 6
     /// What stays visible of the things that are not chosen while something else is.

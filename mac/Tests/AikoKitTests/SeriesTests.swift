@@ -119,13 +119,13 @@ struct SeriesTests {
     }
 
     @Test
-    func aBlockOfAGroupNamesEveryItemOfIt() {
+    func thirtyItemsAreThirtyDivisionsOfOneItemEach() {
         let items = (0..<30).map { BarItem($0 % 2 == 0 ? "A" : "B", 1) }
 
         let blocks = StepBars.layout(items)
 
-        #expect(blocks[0].items == (0..<15).map { $0 * 2 })
-        #expect(!blocks[0].free)
+        #expect(blocks.count == 30)
+        #expect(blocks.enumerated().allSatisfy { $0.element.items == [$0.offset] && $0.element.width == 1 })
     }
 
     @Test
