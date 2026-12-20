@@ -30,7 +30,9 @@ public enum SessionKeyAction: String, Sendable, Equatable {
     case refuse = "Refuse"
     case later = "Later"
     /// The strip about the hooks of an agent (D-649): Enter puts the command of the list into its
-    /// line, Esc puts the review off; put off, the same words stand first in the line.
+    /// line, Esc puts the review off. Put off, the strip comes back with the next start of the session,
+    /// and the person can type the command in the agent: a pair without a key would break the rule of
+    /// one key for one action.
     case showHooks = "ShowHooks"
     case hooksLater = "HooksLater"
 }
@@ -46,8 +48,6 @@ public enum ListMode: String, Sendable, Equatable, CaseIterable {
     case guarding = "Guarding"
     /// The open session asks to review the hooks of Aiko in its agent.
     case hooks = "Hooks"
-    /// The review was put off: the usual keys, with the way back first.
-    case hooksLater = "HooksLater"
 }
 
 /// One pair of the keys line and what it does.
@@ -93,9 +93,6 @@ public enum SessionKeys {
                 SessionKey(.showHooks, KeyPair(InputMap.key(.open), Strings.keysShowHooks)),
                 SessionKey(.hooksLater, KeyPair(InputMap.key(.back), Strings.keysLater)),
             ]
-        case .hooksLater:
-            return [SessionKey(.showHooks, KeyPair("", Strings.keysShowHooks))]
-                + of(.browse, hasSession: hasSession, folded: folded, input: input, agentsRename: agentsRename)
         case .renaming:
             return [
                 SessionKey(.save, KeyPair(InputMap.key(.open), Strings.keysSave)),

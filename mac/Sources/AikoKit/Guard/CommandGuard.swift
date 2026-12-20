@@ -239,19 +239,48 @@ public enum CommandGuard {
 
         guard at < words.count else { return nil }
         let rest = words[(at + 1)...]
-        // A rehearsal changes nothing and sends nothing: it is not stopped.
-        let rehearsal = rest.contains { $0 == "--dry-run" || short($0, "n") }
+        // A rehearsal or the help changes nothing and sends nothing: it is not stopped.
+        let quiet: Set<String> = ["n", "h", "--dry-run", "--help"]
         switch words[at].lowercased() {
-        case "push": return rehearsal ? nil : .push
+        case "push": return options(Array(rest), pushValues).isDisjoint(with: quiet) ? .push : nil
         case "reset": return rest.contains("--hard") ? .resetHard : nil
-        case "clean": return !rehearsal && rest.contains { $0 == "--force" || short($0, "f") } ? .clean : nil
+        case "clean":
+            let given = options(Array(rest), cleanValues)
+            return given.isDisjoint(with: quiet) && !given.isDisjoint(with: ["f", "--force"]) ? .clean : nil
         default: return nil
         }
     }
 
-    /// A word of short options of git, as -fdn, that holds this one.
-    private static func short(_ word: String, _ option: Character) -> Bool {
-        word.count > 1 && word.hasPrefix("-") && !word.hasPrefix("--") && word.contains(option)
+    /// The options of git push and git clean that take a value (git help push, git help clean).
+    private static let pushValues: Set<String> = ["o", "--push-option", "--repo", "--receive-pack", "--exec"]
+    private static let cleanValues: Set<String> = ["e", "--exclude"]
+
+    /// The options in the words after a command of git: a long one as it is, a short one by its letter.
+    /// A bundle such as -fdn is read left to right. An option that takes a value takes the rest of its
+    /// word, or the next word, so a letter or a word there is part of the value and no option.
+    private static func options(_ words: [String], _ takesValue: Set<String>) -> Set<String> {
+        var options: Set<String> = []
+        var at = 0
+        while at < words.count {
+            let word = words[at]
+            if word.hasPrefix("--") {
+                let name = String(word.split(separator: "=", maxSplits: 1).first ?? "")
+                options.insert(name)
+                if takesValue.contains(name), !word.contains("=") { at += 1 }
+            } else if word.count > 1, word.hasPrefix("-") {
+                let letters = Array(word.dropFirst())
+                for (index, letter) in letters.enumerated() {
+                    let option = String(letter)
+                    options.insert(option)
+                    if takesValue.contains(option) {
+                        if index == letters.count - 1 { at += 1 }
+                        break
+                    }
+                }
+            }
+            at += 1
+        }
+        return options
     }
 
     private static func delete(_ words: [String], _ here: String?, _ places: Places) -> GuardKind? {

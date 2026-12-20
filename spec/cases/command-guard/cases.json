@@ -1,5 +1,5 @@
 {
-  "comment": "The commands the hook of Aiko stops before they run (CommandGuard, D-594). Every case runs in the folder C:/work/app, the home folder is C:/Users/me and temp is C:/Users/me/AppData/Local/Temp. shell is the tool the command is written for, bash (the default) or powershell: their escapes differ. kind is the first risk of the command: push, resetHard, clean, removeTree, removeOutside or unread (a command it cannot read); null when the command can be undone. A rehearsal (--dry-run or -n) of push or clean changes nothing and sends nothing, so it is not stopped.",
+  "comment": "The commands the hook of Aiko stops before they run (CommandGuard, D-594). Every case runs in the folder C:/work/app, the home folder is C:/Users/me and temp is C:/Users/me/AppData/Local/Temp. shell is the tool the command is written for, bash (the default) or powershell: their escapes differ. kind is the first risk of the command: push, resetHard, clean, removeTree, removeOutside or unread (a command it cannot read); null when the command can be undone. A rehearsal (--dry-run or -n) or the help (-h, --help) of push or clean changes nothing and sends nothing, so it is not stopped. Short options of git are read left to right; an option that takes a value takes the rest of its word, or the next word: -o, --push-option, --repo, --receive-pack and --exec of push, -e and --exclude of clean. A letter after it is part of the value.",
   "folder": "C:/work/app",
   "home": "C:/Users/me",
   "temp": "C:/Users/me/AppData/Local/Temp",
@@ -353,6 +353,17 @@
     {"name": "a rehearsal before a real push stops the real one", "command": "git push --dry-run && git push", "kind": "push"},
     {"name": "a rehearsal of clean removes nothing", "command": "git clean -fdn", "kind": null},
     {"name": "a long rehearsal of clean removes nothing", "command": "git clean --dry-run -f", "kind": null},
-    {"name": "a word after a value is no rehearsal", "command": "git push -o n origin", "kind": "push"}
+    {"name": "a word after a value is no rehearsal", "command": "git push -o n origin", "kind": "push"},
+    {"name": "a value glued to -e is a pattern, not a rehearsal", "command": "git clean -f -enode_modules", "kind": "clean"},
+    {"name": "a value glued to -o is an option of the push", "command": "git push -onotify=1 origin main", "kind": "push"},
+    {"name": "a value glued to -e inside a bundle", "command": "git clean -fenode", "kind": "clean"},
+    {"name": "n before the value is a rehearsal", "command": "git push -nf", "kind": null},
+    {"name": "n before -e is a rehearsal", "command": "git clean -nfe build", "kind": null},
+    {"name": "the word after -e is its value", "command": "git clean -f -e -n", "kind": "clean"},
+    {"name": "the word after a long option is its value", "command": "git push --push-option -n origin", "kind": "push"},
+    {"name": "the word after --exclude is its value", "command": "git clean -f --exclude -n", "kind": "clean"},
+    {"name": "a value glued with = is not a rehearsal", "command": "git clean -f --exclude=-n", "kind": "clean"},
+    {"name": "the help of push sends nothing", "command": "git push -h", "kind": null},
+    {"name": "the long help of push sends nothing", "command": "git push --help", "kind": null}
   ]
 }
