@@ -970,6 +970,9 @@ public enum Strings {
         "SpendHeadDecks": ("Decks", "Колоды"),
         "SpendHeadReleases": ("Releases", "Релизы"),
         "SpendHeadSkills": ("Skills", "Навыки"),
+        "SpendHeadProviders": ("Agents", "Агенты"),
+        "SpendNoLimits": ("no data", "нет данных"),
+        "SpendLimitReset": ("reset", "сброшен"),
         "SpendHeadAgents": ("Subagents", "Субагенты"),
         "SpendUnitTokens": ("million tokens", "млн токенов"),
         "SpendUnitShare": ("share", "доля"),
@@ -3764,6 +3767,15 @@ public enum Strings {
 
     /// Skills
     public static var spendHeadSkills: String { Strings.get("SpendHeadSkills") }
+
+    /// Agents
+    public static var spendHeadProviders: String { Strings.get("SpendHeadProviders") }
+
+    /// no data
+    public static var spendNoLimits: String { Strings.get("SpendNoLimits") }
+
+    /// reset
+    public static var spendLimitReset: String { Strings.get("SpendLimitReset") }
 
     /// Subagents
     public static var spendHeadAgents: String { Strings.get("SpendHeadAgents") }

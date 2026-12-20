@@ -53,6 +53,15 @@ public struct AgentAccount: Sendable, Equatable {
     public let installPage: String
 }
 
+/// The files an agent keeps of its sessions: their format (CodexJournal), the folder in the folder of
+/// its account, and the providers that run on this computer. A model of this computer has no limit, and
+/// its tokens cost nothing, so they are not in the spend.
+public struct AgentJournal: Sendable, Equatable {
+    public let format: String
+    public let folder: String
+    public let local: [String]
+}
+
 /// The commands that give an agent the skills of Aiko as plugins: the folder of the marketplace, then
 /// one plugin of it. The same commands bring a new version.
 public struct AgentPlugins: Sendable, Equatable {
@@ -101,6 +110,10 @@ public struct AgentDescription: Sendable, Equatable {
     /// Where the agent keeps a conversation in its folder, with * for a folder or a part of a name
     /// Aiko does not know, and {conversation} for the id.
     public let saved: String
+
+    /// Where the limits and the tokens of its sessions are read; nil for Claude Code, which reports them
+    /// itself.
+    public let journal: AgentJournal?
 
     /// Whether the title of its terminal names the conversation, as Claude Code's does. Otherwise
     /// only the turning sign at its start means something: a turn goes on.
@@ -183,6 +196,10 @@ public struct AgentDescription: Sendable, Equatable {
             tools: meanings, name: called.isEmpty ? id : called, account: account,
             program: root["program"]?.stringValue ?? root["name"]?.stringValue ?? id,
             saved: root["saved"]?.stringValue ?? "",
+            journal: root["journal"].flatMap { $0.isObject ? $0 : nil }.map {
+                AgentJournal(
+                    format: $0["format"]?.stringValue ?? "", folder: $0["folder"]?.stringValue ?? "", local: texts($0["local"]))
+            },
             namesTitle: root["title"]?.stringValue == "named",
             titleAsks: texts(root["titleAsks"]),
             reviewsHooks: root["hooks"]?.stringValue == "reviewed",

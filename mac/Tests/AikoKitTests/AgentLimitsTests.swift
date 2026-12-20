@@ -1,0 +1,96 @@
+import Foundation
+import Testing
+
+@testable import AikoKit
+
+/// The limits of an agent beside Claude Code, by the rows of spec/cases/agent-limits. The twin of
+/// AgentLimitsTests.cs.
+struct AgentLimitsTests {
+    private static let now = Date(timeIntervalSince1970: 1_797_768_000)
+    private static let keys: [(String, LimitKind)] = [("fiveHour", .fiveHour), ("sevenDay", .sevenDay)]
+
+    private static func rows(_ key: String) -> [JsonNode] { SpecCases.json("agent-limits")[key]?.arrayValue ?? [] }
+
+    private static func windows(_ row: JsonNode?, from start: Date) -> [LimitWindow] {
+        keys.compactMap { key, kind in
+            guard let window = row?[key]?.arrayValue else { return nil }
+            return LimitWindow(
+                kind: kind, percent: Int(window[0].int64Value ?? 0),
+                resetsAt: start.addingTimeInterval(Double(window[1].int64Value ?? 0)))
+        }
+    }
+
+    private static func known(_ row: JsonNode?) -> LimitSnapshot {
+        guard let row, row.isObject else { return .noData("Work") }
+        return LimitSnapshot(
+            environment: "Work", source: .sessionFile,
+            receivedAt: row["at"]?.stringValue.flatMap(OfficeMoment.parse)?.date ?? .distantPast,
+            windows: windows(row, from: Date(timeIntervalSince1970: 0)))
+    }
+
+    private static func words(_ snapshot: LimitSnapshot) -> String {
+        guard snapshot.hasData else { return "no data" }
+        let windows = keys.compactMap { key, kind in
+            snapshot.windows.first { $0.kind == kind }.map { "\(key) \($0.percent) \(Int($0.resetsAt.timeIntervalSince1970))" }
+        }
+        return (windows + ["\(Int(snapshot.receivedAt.timeIntervalSince1970))"]).joined(separator: " ")
+    }
+
+    private static func agent(_ row: JsonNode?) -> AgentLimit {
+        AgentLimit(
+            row?["agent"]?.stringValue ?? "",
+            LimitSnapshot(
+                environment: "Work", source: .sessionFile,
+                receivedAt: now.addingTimeInterval(-Double(row?["ageSeconds"]?.int64Value ?? 0)), windows: windows(row, from: now)))
+    }
+
+    @Test
+    func theFileOfASessionGivesTheWindowsAndNothingElse() {
+        #expect(!Self.rows("reads").isEmpty)
+        for row in Self.rows("reads") {
+            let text = (row["lines"]?.arrayValue ?? []).map { $0.stringValue ?? "" }.joined(separator: "\n")
+            let read = CodexJournal.limits(text, Self.known(row["before"]))
+            #expect(Self.words(read) == Self.words(Self.known(row["after"])), "\(row["name"]?.stringValue ?? "")")
+        }
+    }
+
+    @Test
+    func anEnvironmentShowsTheAgentCloserToItsEnd() {
+        #expect(!Self.rows("nearest").isEmpty)
+        for row in Self.rows("nearest") {
+            let badge = LimitBadge.nearest((row["agents"]?.arrayValue ?? []).map(Self.agent), Self.now)
+            let want = row["badge"]
+            #expect(badge?.agent == want?["agent"]?.stringValue, "\(row["name"]?.stringValue ?? "")")
+            #expect(badge.map { "\($0.kind)" } == want?["kind"]?.stringValue)
+            #expect(badge.map { Int64($0.percent) } == want?["percent"]?.int64Value)
+            #expect(badge.map { "\(BranchChips.tone($0.percent))" } == want?["step"]?.stringValue)
+        }
+    }
+
+    @Test(arguments: [(StringLanguage.english, 0, 3), (StringLanguage.russian, 4, 5)])
+    func thePanelOfTheSpendHasBothWindowsOfAnAgent(_ language: StringLanguage, _ name: Int, _ resets: Int) throws {
+        let utc = try #require(TimeZone(identifier: "UTC"))
+        #expect(!Self.rows("accounts").isEmpty)
+        Strings.$spoken.withValue(language) {
+            for row in Self.rows("accounts") {
+                let view = AccountView.of(Self.agent(row["agent"]), Self.now, utc)
+                let want = (row["windows"]?.arrayValue ?? []).map { window in
+                    [name, 1, 2, resets].map { window.arrayValue?[$0].stringValue ?? "" }.joined(separator: " ")
+                }
+                #expect(view.windows.map { "\($0.name) \($0.percent) \($0.step) \($0.resets)" } == want, "\(row["name"]?.stringValue ?? "")")
+                #expect(!view.note.isEmpty == row["note"]?.boolValue)
+            }
+        }
+    }
+
+    @Test
+    func theLineNamesTheAgentItSpeaksOf() {
+        Strings.$spoken.withValue(.english) {
+            var badge = LimitBadge(kind: .fiveHour, percent: 42, tone: .normal, resetsAt: Self.now.addingTimeInterval(8600))
+            #expect(DashWaiting.limit("Aiko", badge, Self.now).text == "42% · resets in 2h 23m")
+            badge.agent = "codex"
+            #expect(DashWaiting.limit("Aiko", badge, Self.now).text == "Codex 42% · resets in 2h 23m")
+            #expect(DashWaiting.limit("Work", nil, Self.now).text.isEmpty)
+        }
+    }
+}

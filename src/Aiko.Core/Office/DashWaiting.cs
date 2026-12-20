@@ -25,17 +25,19 @@ public static class DashWaiting
         };
     }
 
-    /// The limit of an environment from its snapshot: the window closer to its end and the time to
-    /// its reset, in the tone of the tab.
-    public static DashLimit Limit(string environment, LimitSnapshot? snapshot, DateTimeOffset now)
+    /// The limit the chip of an environment shows and the time to its reset, in the tone of the tab.
+    /// Where the environment has two agents, the name of this one stands first: «Codex 90% · сброс
+    /// через 3 ч».
+    public static DashLimit Limit(string environment, LimitBadge? limit, DateTimeOffset now)
     {
-        if (snapshot is null || LimitBadge.For(snapshot, now) is not { } badge || snapshot.StatusAt(now, badge.Kind) is not { } status)
+        if (limit is not { } badge)
         {
             return new DashLimit(environment, "", LimitTone.Unknown);
         }
 
-        var text = Format(Strings.CardPercent, badge.Percent) + " · " + CardText.Resets(status.Countdown);
-        return new DashLimit(environment, text, badge.Tone);
+        var agent = AgentCatalog.Find(badge.Agent) is { } named ? named.Name + " " : "";
+        var resets = badge.ResetsAt is { } at ? ResetCountdown.Between(now, at) : ResetCountdown.Reset;
+        return new DashLimit(environment, agent + Format(Strings.CardPercent, badge.Percent) + " · " + CardText.Resets(resets), badge.Tone);
     }
 
     private static string Format(string text, params object[] arguments) => string.Format(CultureInfo.InvariantCulture, text, arguments);

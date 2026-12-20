@@ -14,7 +14,7 @@ struct DeckLegend: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(scene.stores.enumerated()), id: \.offset) { at, store in
-                    LegendHead(name: store.environment, percent: scene.limitPercent(store.environment)) { scene.newDeck(store) }
+                    LegendHead(name: store.environment, limit: scene.limit(store.environment)) { scene.newDeck(store) }
                     if at == 0, scene.noDecks { firstDeck }
                     ForEach(store.office.decks, id: \.code) { deck in
                         let id = DeckId(store.environment, deck.code)
@@ -60,7 +60,7 @@ struct DeckLegend: View {
 /// shows under the pointer.
 private struct LegendHead: View {
     let name: String
-    let percent: Int?
+    let limit: LimitBadge?
     let add: () -> Void
 
     @State private var hovered = false
@@ -68,8 +68,12 @@ private struct LegendHead: View {
     var body: some View {
         HStack(spacing: 0) {
             Text(name).foregroundStyle(Theme.quietText)
-            if let words = BranchChips.percent(percent) {
-                Text(" " + words).foregroundStyle(LimitTint.name(BranchChips.tone(percent)))
+            if let limit, let words = BranchChips.percent(limit.percent) {
+                let tone = LimitTint.name(BranchChips.tone(limit.percent))
+                if AgentSign.has(limit.agent) {
+                    AgentSign(agent: limit.agent, tone: tone).padding(.leading, 6).padding(.trailing, -2)
+                }
+                Text(" " + words).foregroundStyle(tone)
             }
             Spacer(minLength: 4)
             // The button takes no height: the name keeps the rhythm of the column (D-595).

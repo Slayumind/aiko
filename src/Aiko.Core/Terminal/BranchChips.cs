@@ -94,11 +94,12 @@ public static class BranchChips
         : percent >= NearFrom ? LimitStep.Near
         : LimitStep.Plain;
 
-    /// What fits on a chip of this width: the mark stays longer than the percent (D-595).
-    public static (bool Mark, bool Percent) Fit(double room, double name, double mark, double percent)
+    /// What fits on a chip of this width: the mark stays longer than the percent (D-595), and the percent
+    /// longer than the sign of its agent.
+    public static (bool Mark, bool Percent, bool Agent) Fit(double room, double name, double mark, double percent, double agent = 0)
     {
         var both = name + mark + percent;
-        return both <= room ? (mark > 0, percent > 0) : (mark > 0 && name + mark <= room, false);
+        return both <= room ? (mark > 0, percent > 0, agent > 0 && both + agent <= room) : (mark > 0 && name + mark <= room, false, false);
     }
 
     /// The widths of the chips of a pair as shares of the room: equal while each content fits in an

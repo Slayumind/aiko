@@ -82,8 +82,9 @@ public class BranchChipsTests
     {
         foreach (var row in Cases.GetProperty("fit").EnumerateArray())
         {
-            var fit = BranchChips.Fit(row.GetProperty("room").GetDouble(), row.GetProperty("name").GetDouble(), row.GetProperty("mark").GetDouble(), row.GetProperty("percent").GetDouble());
-            Assert.Equal((row.GetProperty("showMark").GetBoolean(), row.GetProperty("showPercent").GetBoolean()), fit);
+            var fit = BranchChips.Fit(row.GetProperty("room").GetDouble(), row.GetProperty("name").GetDouble(), row.GetProperty("mark").GetDouble(), row.GetProperty("percent").GetDouble(),
+                row.TryGetProperty("agent", out var agent) ? agent.GetDouble() : 0);
+            Assert.Equal((row.GetProperty("showMark").GetBoolean(), row.GetProperty("showPercent").GetBoolean(), row.TryGetProperty("showAgent", out var shown) && shown.GetBoolean()), fit);
         }
     }
 

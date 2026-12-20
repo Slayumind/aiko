@@ -7,6 +7,7 @@ using System.Windows.Media;
 using Aiko.Core;
 using Aiko.Core.Office;
 using Aiko.Core.Series;
+using Aiko.Core.Terminal;
 
 namespace Aiko.App;
 
@@ -29,35 +30,31 @@ sealed class DashPanel(PlanLook look, IReadOnlyList<DashOffice> offices, Action<
         return panel;
     }
 
-    /// The panel of Spend (D-595): its title and the limits of the environments, the one spend Aiko
-    /// knows until it keeps a journal (AIKO-602). The cuts of releases, skills and subagents come
-    /// with the journal.
-    /// The cuts of the spend (mock-sp): the environments with their limit, a click picks one and
-    /// turns the numbers into its shares; then the decks, the releases, the skills and the subagents.
-    public static FrameworkElement Spend(string title, IReadOnlyList<DashLimit> limits, SpendView? view, PlanLook look, Func<SpendRow, string> release, Action<string> pickEnvironment)
+    /// The panel of Spend (D-595, mock-sp): the environments, a click picks one and turns the numbers
+    /// into its shares, and under each the limits of its agents (AIKO-716); then the agents, the decks,
+    /// the releases, the skills and the subagents.
+    public static FrameworkElement Spend(string title, IReadOnlyList<(string Environment, IReadOnlyList<AccountView> Accounts)> environments, SpendView? view, PlanLook look, Func<SpendRow, string> release, Action<string> pickEnvironment)
     {
         var panel = new StackPanel { Margin = OfficeParts.PanelInset };
         IEnumerable<FrameworkElement> Parts()
         {
             yield return Title(title);
             yield return PlanLook.Label(Strings.DashSpendEnvironments);
-            foreach (var limit in limits)
+            foreach (var (environment, accounts) in environments)
             {
-                var weight = view?.Environments.FirstOrDefault(e => e.Name == limit.Environment)?.Weight;
-                var name = BracketChoice.Bracketed(limit.Environment, view?.Environment == limit.Environment);
-                var spent = weight is { } w && view is not null ? SpendBoard.Words(w, view with { Environment = null }) : "";
-                var text = string.Join(" · ", new[] { spent, limit.Text }.Where(part => part.Length > 0));
-                var pair = (Grid)PlanLook.Pair(name, text);
+                var weight = view?.Environments.FirstOrDefault(e => e.Name == environment)?.Weight;
+                var name = BracketChoice.Bracketed(environment, view?.Environment == environment);
+                var pair = (Grid)PlanLook.Pair(name, weight is { } w && view is not null ? SpendBoard.Words(w, view with { Environment = null }) : "");
                 pair.Children.OfType<TextBlock>().Last().TextWrapping = TextWrapping.Wrap;
                 pair.Cursor = System.Windows.Input.Cursors.Hand;
                 pair.Background = Brushes.Transparent;
-                var environment = limit.Environment;
                 pair.MouseLeftButtonUp += (_, e) =>
                 {
                     e.Handled = true;
                     pickEnvironment(environment);
                 };
                 yield return pair;
+                yield return Accounts(accounts);
             }
 
             if (view is null || view.Empty)
@@ -65,7 +62,19 @@ sealed class DashPanel(PlanLook look, IReadOnlyList<DashOffice> offices, Action<
                 yield break;
             }
 
-            yield return PlanLook.Label(Strings.SpendHeadDecks + " · " + (view.Environment is null ? Strings.SpendUnitTokens : Strings.SpendUnitShare));
+            var unit = " · " + (view.Environment is null ? Strings.SpendUnitTokens : Strings.SpendUnitShare);
+
+            // One agent is the whole sum: its number would only repeat it.
+            if (view.Providers.Count > 1)
+            {
+                yield return PlanLook.Label(Strings.SpendHeadProviders + unit);
+                foreach (var agent in view.Providers)
+                {
+                    yield return PlanLook.Pair(AgentCatalog.Find(agent.Name)?.Name ?? agent.Name, SpendBoard.Short(agent.Weight, view), wordWidth: 200);
+                }
+            }
+
+            yield return PlanLook.Label(Strings.SpendHeadDecks + unit);
             // The names are cut, not the numbers: a long deck name ends in «…».
             foreach (var deck in view.Decks)
             {
@@ -97,6 +106,69 @@ sealed class DashPanel(PlanLook look, IReadOnlyList<DashOffice> offices, Action<
         return panel;
     }
 
+    /// The limits of the agents of one environment: «Claude  5ч  31%  2ч 10м», the week under it. The
+    /// numbers stand at the right, one under another.
+    private static Grid Accounts(IReadOnlyList<AccountView> accounts)
+    {
+        var grid = new Grid { Margin = new Thickness(0, 2, 0, 4) };
+        foreach (var width in new[] { new GridLength(18), new GridLength(1, GridUnitType.Star), GridLength.Auto, GridLength.Auto, GridLength.Auto })
+        {
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = width });
+        }
+
+        void Put(FrameworkElement element, int column, int span = 1)
+        {
+            Grid.SetRow(element, grid.RowDefinitions.Count - 1);
+            Grid.SetColumn(element, column);
+            Grid.SetColumnSpan(element, span);
+            grid.Children.Add(element);
+        }
+
+        void Number(string text, string tone, int column, int span = 1)
+        {
+            var number = PlanLook.Small(text, tone);
+            number.HorizontalAlignment = HorizontalAlignment.Right;
+            number.Margin = new Thickness(8, 0, 0, 0);
+            Put(number, column, span);
+        }
+
+        foreach (var account in accounts)
+        {
+            grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            if (AgentSign.Draw(account.Agent, "Muted") is { } sign)
+            {
+                sign.HorizontalAlignment = HorizontalAlignment.Left;
+                Put(sign, 0);
+            }
+
+            Put(PlanLook.Small(AgentCatalog.Find(account.Agent)?.Name ?? account.Agent, "Muted"), 1);
+            for (var at = 0; at < account.Windows.Count; at++)
+            {
+                if (at > 0)
+                {
+                    grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                }
+
+                var window = account.Windows[at];
+                Number(window.Name, "QuietText", 2);
+                Number(window.Percent, account.Note.Length > 0 ? "QuietText" : window.Step == LimitStep.Plain ? "Muted" : LimitSteps.Token(window.Step), 3);
+                Number(window.Resets, "QuietText", 4);
+            }
+
+            if (account.Note.Length > 0)
+            {
+                if (account.Windows.Count > 0)
+                {
+                    grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                }
+
+                Number(account.Note, "QuietText", 2, 3);
+            }
+        }
+
+        return grid;
+    }
+
     private static void Fill(StackPanel panel, IEnumerable<FrameworkElement> parts)
     {
         foreach (var part in parts)
@@ -108,14 +180,6 @@ sealed class DashPanel(PlanLook look, IReadOnlyList<DashOffice> offices, Action<
 
             panel.Children.Add(part);
         }
-    }
-
-    /// «Aiko  42% · сброс через 2 ч 23 м» in ink.
-    private static FrameworkElement Limit(DashLimit limit)
-    {
-        var pair = (Grid)PlanLook.Pair(limit.Environment, limit.Text);
-        pair.Children.OfType<TextBlock>().Last().TextWrapping = TextWrapping.Wrap;
-        return pair;
     }
 
     /// A day or a month: «вс, 6 декабря · закрыто 16» or «декабрь · 2 выпуска», and its list by

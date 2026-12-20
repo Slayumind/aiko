@@ -123,9 +123,9 @@ final class OfficeScene: ObservableObject, DocumentHost {
         return deck(code)?.name ?? code
     }
 
-    /// The fullest window of an environment in percent, nil without numbers.
-    func limitPercent(_ environment: String) -> Int? {
-        live.limits(environment).flatMap { LimitBadge.forSnapshot($0, Date()) }?.percent
+    /// The limit of an environment, as its chip shows it; nil without numbers.
+    func limit(_ environment: String) -> LimitBadge? {
+        LimitBadge.nearest(live.limits(environment), Date())
     }
 
     /// The lens the Office came through to the screen that is open: a release opened whole keeps the
@@ -311,7 +311,7 @@ final class OfficeScene: ObservableObject, DocumentHost {
 
     private func aroundNow() -> String {
         let signs = stores.flatMap { store in store.office.sessions.map { "\($0.session)=\(sessionSign?($0.session)?.rawValue ?? "")" } }
-        let limits = stores.map { "\(limitPercent($0.environment) ?? -1)" }
+        let limits = stores.map { limit($0.environment).map { "\($0.agent)\($0.percent)" } ?? "" }
         let sessions = live.sessions()
         return (signs + limits + ["\(sessions.waiting)", sessions.firstWaiting ?? ""]).joined(separator: ",")
     }

@@ -83,7 +83,12 @@ extension TerminalHost {
     // ---- the scene ----
 
     private func buildOffice(at place: OfficePlace) {
-        let live = OfficeLive(limits: { [weak self] in self?.limitsOf($0) }, sessions: { [weak self] in self?.sessionCounts ?? .none })
+        let live = OfficeLive(
+            limits: { [weak self] name in
+                guard let self, let environment = Store.environments().environments.first(where: { $0.name == name }) else { return [] }
+                return self.limitsOfAgents(environment)
+            },
+            sessions: { [weak self] in self?.sessionCounts ?? .none })
         let scene = OfficeScene(
             stores: officeFolders.map { OfficeStore(environment: $0.name, folder: $0.folder) }, place: place, live: live, panes: panes)
         scene.columnFolded = { [weak self] in self?.columnFolded ?? false }

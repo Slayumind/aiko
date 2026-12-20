@@ -13,6 +13,7 @@
   },
   "conversation": "own",
   "saved": "sessions/*/*/*/*-{conversation}.jsonl",
+  "journal": { "format": "codex", "folder": "sessions", "local": ["ollama", "lmstudio"] },
   "title": "spinner",
   "titleAsks": ["[ ! ] Action Required", "[ . ] Action Required"],
   "hooks": "reviewed",

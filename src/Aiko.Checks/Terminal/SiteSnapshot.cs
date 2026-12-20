@@ -141,7 +141,7 @@ static class SiteSnapshot
             pair => new LimitSnapshot(pair.First, LimitSource.StatusLine, now, [new LimitWindow(LimitKind.FiveHour, pair.Second, now.AddMinutes(70.5))]));
         var tabs = Tabs(scene);
         var office = OfficeSnapshot.Scene(Path.Combine(folder, "office-personal"), Path.Combine(folder, "office-work"), page, null,
-            new OfficeLive(name => limits.GetValueOrDefault(name), () => tabs[0].Sessions), (scene.Environments[0], scene.Environments[1]));
+            new OfficeLive(name => [new AgentLimit(AgentCatalog.ClaudeId, limits[name])], () => tabs[0].Sessions), (scene.Environments[0], scene.Environments[1]));
         var panel = Panel();
         panel.Show(new TerminalView(tabs, page, Groups(scene), scene.Environments[0], null, null, MainView.NoSessions, null, null, now)
         {

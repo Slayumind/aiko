@@ -41,12 +41,12 @@ sealed record OfficePlace(OfficePage Page, string? Deck = null, int? Release = n
         : Release is not { } release || (selected is { Kind: WorkKind.Release } && selected.Number == release);
 }
 
-/// What the Office sees of the window around it: the latest limits of an environment by its name,
-/// for the column of decks and the dashboard (D-595), and how many agents wait, for the dashboard
-/// (D-615). The scene of a check has none.
-sealed record OfficeLive(Func<string, Aiko.Core.LimitSnapshot?> Limits, Func<SessionCounts> Sessions)
+/// What the Office sees of the window around it: the latest limits of the agents of an environment by
+/// its name, for the column of decks and the dashboard (D-595), and how many agents wait, for the
+/// dashboard (D-615). The scene of a check has none.
+sealed record OfficeLive(Func<string, IReadOnlyList<Aiko.Core.Terminal.AgentLimit>> Limits, Func<SessionCounts> Sessions)
 {
-    public static readonly OfficeLive None = new(_ => null, () => SessionCounts.None);
+    public static readonly OfficeLive None = new(_ => [], () => SessionCounts.None);
 }
 
 /// One screen of the Office. It draws itself from the stores of the scene, and draws itself again
@@ -489,11 +489,11 @@ sealed class OfficeScene : Border, IDocumentHost
     /// The column of decks again: the weights of the screen and the deck that is open. The screens
     /// call it when what they weigh changed: a scale, a window, a change of the files.
     public void ShowLegend() =>
-        _legend.Show(Stores, _view?.Weights, Place.Page == OfficePage.Deck && Place.Deck is { } deck ? new Aiko.Core.Office.DeckId(StoreOf(Place.Environment).Environment.Name, deck) : null, LimitPercent, NoDecks ? NewDeckKey : null);
+        _legend.Show(Stores, _view?.Weights, Place.Page == OfficePage.Deck && Place.Deck is { } deck ? new Aiko.Core.Office.DeckId(StoreOf(Place.Environment).Environment.Name, deck) : null, LimitOf, NoDecks ? NewDeckKey : null);
 
-    /// The fullest window of an environment in percent, null without numbers.
-    public int? LimitPercent(string environment) =>
-        Live.Limits(environment) is { } snapshot ? Aiko.Core.Terminal.LimitBadge.For(snapshot, DateTimeOffset.Now)?.Percent : null;
+    /// The limit of an environment, as its chip shows it; null without numbers.
+    public Aiko.Core.Terminal.LimitBadge? LimitOf(string environment) =>
+        Aiko.Core.Terminal.LimitBadge.Nearest(Live.Limits(environment), DateTimeOffset.Now);
 
     /// The column of the window folded or came back: the first pair of the keys line says it.
     public void KeysChanged() => _view?.RefreshKeys();
@@ -525,7 +525,7 @@ sealed class OfficeScene : Border, IDocumentHost
     /// What the screen says of the window around it: the limits of the environments, and on the
     /// dashboard who waits for the person (D-615).
     private string Around() =>
-        string.Join(",", Stores.Select(store => LimitPercent(store.Environment.Name)))
+        string.Join(",", Stores.Select(store => LimitOf(store.Environment.Name) is { } limit ? limit.Agent + limit.Percent : ""))
         + (Place.Page == OfficePage.Dashboard && Live.Sessions() is { Waiting: > 0 } sessions ? $";{sessions.Waiting} {sessions.FirstWaiting}" : "");
 
     public bool CanGoBack => _back.Count > 0;

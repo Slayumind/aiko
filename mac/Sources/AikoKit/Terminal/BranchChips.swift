@@ -91,8 +91,12 @@ public enum BranchChips {
     }
 
     /// What fits on a chip of this width: the mark stays longer than the percent (D-595).
-    public static func fit(_ room: Double, name: Double, mark: Double, percent: Double) -> (mark: Bool, percent: Bool) {
-        name + mark + percent <= room ? (mark > 0, percent > 0) : (mark > 0 && name + mark <= room, false)
+    public static func fit(
+        _ room: Double, name: Double, mark: Double, percent: Double, agent: Double = 0
+    ) -> (mark: Bool, percent: Bool, agent: Bool) {
+        let both = name + mark + percent
+        return both <= room
+            ? (mark > 0, percent > 0, agent > 0 && both + agent <= room) : (mark > 0 && name + mark <= room, false, false)
     }
 
     /// The widths of the chips of a pair as shares of the room: equal while each content fits in an

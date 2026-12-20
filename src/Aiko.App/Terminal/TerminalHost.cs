@@ -42,6 +42,7 @@ sealed partial class TerminalHost
     // What each running session of Claude Code does (D-352): its title, its last hook event, and
     // when the person last looked at it and typed into it, in milliseconds.
     private readonly TerminalEvents _events;
+    private readonly AgentLimitsWatch _agentLimits;
 
     /// The questions of the guard before a command that cannot be undone (D-594).
     private readonly GuardAsks _guard;
@@ -100,6 +101,13 @@ sealed partial class TerminalHost
         Button = new TaskbarButton(_window, iconRows);
         Button.Update();
         _window.MayClose = MayCloseWindow;
+        _agentLimits = new AgentLimitsWatch(_window.Dispatcher);
+        _agentLimits.Changed += () => Draw();
+        foreach (var environment in settings.Environments)
+        {
+            _agentLimits.Read(environment);
+        }
+
         _events = new TerminalEvents(_window.Dispatcher);
         _events.Changed += EventCame;
         _guard = new GuardAsks(_window.Dispatcher);
@@ -766,6 +774,12 @@ sealed partial class TerminalHost
             return;
         }
 
+        // A turn that ended may have moved the limit, also before the hooks are reviewed.
+        if (before?.Working == true && !title.Working)
+        {
+            ReadLimitsOf(id);
+        }
+
         _titles[id] = title;
         if (title.SessionName is { } name && _sessions.Titled(id, name) is var titled && titled != _sessions)
         {
@@ -785,6 +799,7 @@ sealed partial class TerminalHost
 
         _lastEvents[id] = terminalEvent;
         HooksRan(id);
+        ReadLimitsOf(id);
         FollowConversation(id, terminalEvent.Conversation);
         Draw();
     }
@@ -1045,12 +1060,33 @@ sealed partial class TerminalHost
 
     private TabView Tab(string environment, DateTimeOffset now)
     {
-        var badge = _limitsOf(environment) is { } snapshot ? LimitBadge.For(snapshot, now) : null;
         return new TabView(
             environment,
             environment == _model.Environment,
             SessionRows.Counts(_sessions, environment, Live),
-            badge);
+            LimitBadge.Nearest(LimitsOfAgents(environment), now))
+        {
+            Claude = _limitsOf(environment) is { } snapshot ? LimitBadge.For(snapshot, now) : null,
+        };
+    }
+
+    /// What is known of the limits of every agent of an environment, the agent of the environment first.
+    private IReadOnlyList<AgentLimit> LimitsOfAgents(string name)
+    {
+        var claude = new AgentLimit(AgentCatalog.ClaudeId, _limitsOf(name) ?? LimitSnapshot.NoData(name));
+        return _settings.Environments.FirstOrDefault(environment => environment.Name == name) is not { } environment
+            ? [claude]
+            : [.. _agentLimits.Of(environment).Prepend(claude).OrderByDescending(limit => limit.Agent == environment.DefaultAgent)];
+    }
+
+    /// A session of an agent beside Claude Code did something: its file may hold a new limit.
+    private void ReadLimitsOf(string id)
+    {
+        if (_sessions.Find(id) is { Kind: SessionKind.Agent } session && session.Agent != AgentCatalog.ClaudeId
+            && _settings.Environments.FirstOrDefault(environment => environment.Name == session.Environment) is { } environment)
+        {
+            _agentLimits.Read(environment);
+        }
     }
 
     private void Save()

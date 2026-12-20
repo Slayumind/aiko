@@ -229,7 +229,7 @@ struct DashScreenView: View {
     private var summary: some View {
         let sessions = scene.live.sessions()
         let plan = OfficePlan.board(scene.planOffices, .day, OfficeStore.today)
-        let parts = DashSummary.parts(plan, scene.stores.map { ($0.environment, scene.limitPercent($0.environment)) }, sessions)
+        let parts = DashSummary.parts(plan, scene.stores.map { ($0.environment, scene.limit($0.environment)?.percent) }, sessions)
         return Flow(gap: 22) {
             ForEach(Array(parts.enumerated()), id: \.offset) { _, part in
                 if part.kind == .waiting {
@@ -240,11 +240,14 @@ struct DashScreenView: View {
                         }
                     }
                 } else {
+                    let limit = part.environment.flatMap { scene.limit($0) }
+                    let tone = part.over ? Theme.caution : LimitTint.name(BranchChips.tone(part.percent))
                     HStack(spacing: 0) {
                         SmallText(part.words + " ", Theme.muted).fixedSize()
-                        SmallText(part.value, part.over ? Theme.caution : LimitTint.name(BranchChips.tone(part.percent))).fixedSize()
+                        if let limit, AgentSign.has(limit.agent) { AgentSign(agent: limit.agent, tone: tone).padding(.trailing, 4) }
+                        SmallText(part.value, tone).fixedSize()
                     }
-                    .tip(part.environment.map { DashWaiting.limit($0, scene.live.limits($0), Date()).text } ?? "")
+                    .tip(part.environment.map { DashWaiting.limit($0, limit, Date()).text } ?? "")
                 }
             }
         }

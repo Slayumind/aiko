@@ -8,6 +8,26 @@ public readonly record struct LimitBadge(LimitKind Kind, int Percent, LimitTone 
     /// When the named window turns over; null when it is not known.
     public DateTimeOffset? ResetsAt { get; init; }
 
+    /// The agent whose limit it is, for its sign; empty where the environment has one agent.
+    public string Agent { get; init; } = "";
+
+    /// The one limit an environment shows: of its agents the one closer to its end. Equal ones name the
+    /// first, the agent of the environment. An agent with no data leaves the place to the other, which
+    /// keeps its sign. Rows: spec/cases/agent-limits, "nearest".
+    public static LimitBadge? Nearest(IReadOnlyList<AgentLimit> agents, DateTimeOffset now)
+    {
+        LimitBadge? nearest = null;
+        foreach (var (agent, snapshot) in agents)
+        {
+            if (For(snapshot, now) is { } badge && (nearest is not { } best || badge.Percent > best.Percent))
+            {
+                nearest = badge with { Agent = agents.Count > 1 ? agent : "" };
+            }
+        }
+
+        return nearest;
+    }
+
     /// Null when nothing is known. When both windows are equally full, the five hour one is named:
     /// it is the one that turns over first.
     public static LimitBadge? For(LimitSnapshot snapshot, DateTimeOffset now)
@@ -29,3 +49,6 @@ public readonly record struct LimitBadge(LimitKind Kind, int Percent, LimitTone 
             : null;
     }
 }
+
+/// What is known of the limits of one agent of an environment (AIKO-716).
+public sealed record AgentLimit(string Agent, LimitSnapshot Snapshot);

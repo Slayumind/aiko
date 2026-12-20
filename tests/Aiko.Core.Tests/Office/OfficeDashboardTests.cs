@@ -1,5 +1,6 @@
 using Aiko.Core.Office;
 using Aiko.Core.Series;
+using Aiko.Core.Terminal;
 
 namespace Aiko.Core.Tests.Office;
 
@@ -33,17 +34,20 @@ public class OfficeDashboardTests
             new LimitWindow(LimitKind.SevenDay, 20, Now.AddDays(3)),
         ]);
 
-        var limit = DashWaiting.Limit("Aiko", snapshot, Now);
+        var limit = DashWaiting.Limit("Aiko", LimitBadge.For(snapshot, Now), Now);
 
         Assert.Equal("42% · resets in 2h 23m", limit.Text);
         Assert.Equal(LimitTone.Normal, limit.Tone);
+
+        // Of two agents the line names the one it speaks of.
+        Assert.Equal("Codex 42% · resets in 2h 23m", DashWaiting.Limit("Aiko", LimitBadge.For(snapshot, Now)!.Value with { Agent = "codex" }, Now).Text);
     }
 
     [Fact]
     public void An_environment_without_limits_has_an_empty_place()
     {
         Assert.Equal(new DashLimit("Work", "", LimitTone.Unknown), DashWaiting.Limit("Work", null, Now));
-        Assert.Equal(new DashLimit("Work", "", LimitTone.Unknown), DashWaiting.Limit("Work", LimitSnapshot.NoData("Work"), Now));
+        Assert.Equal(new DashLimit("Work", "", LimitTone.Unknown), DashWaiting.Limit("Work", LimitBadge.For(LimitSnapshot.NoData("Work"), Now), Now));
     }
 
     [Fact]

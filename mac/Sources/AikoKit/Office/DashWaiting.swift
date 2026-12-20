@@ -23,16 +23,17 @@ public enum DashWaiting {
         }
     }
 
-    /// The limit of an environment from its snapshot: the window closer to its end and the time to
-    /// its reset, in the tone of the tab.
-    public static func limit(_ environment: String, _ snapshot: LimitSnapshot?, _ now: Date) -> DashLimit {
-        guard let snapshot,
-              let badge = LimitBadge.forSnapshot(snapshot, now),
-              let status = snapshot.statusAt(now, badge.kind) else {
+    /// The limit the chip of an environment shows and the time to its reset, in the tone of the tab.
+    /// Where the environment has two agents, the name of this one stands first: «Codex 90% · сброс
+    /// через 3 ч».
+    public static func limit(_ environment: String, _ badge: LimitBadge?, _ now: Date) -> DashLimit {
+        guard let badge else {
             return DashLimit(environment: environment, text: "", tone: .unknown)
         }
 
-        let text = Strings.format(Strings.cardPercent, badge.percent) + " · " + CardText.resets(status.countdown)
+        let agent = AgentCatalog.find(badge.agent).map { $0.name + " " } ?? ""
+        let resets = badge.resetsAt.map { ResetCountdown.between(now, $0) } ?? .reset
+        let text = agent + Strings.format(Strings.cardPercent, badge.percent) + " · " + CardText.resets(resets)
         return DashLimit(environment: environment, text: text, tone: badge.tone)
     }
 }

@@ -120,12 +120,15 @@ extension TerminalState {
     }
 }
 
-/// An environment on its chip: the limit closer to its end, and what its agents do.
+/// An environment on its chip: the limit closer to its end, of the agent closer to its end, and what its
+/// agents do. claude is the limit of Claude Code alone: the frame of the terminal, the names of the
+/// folders and the face follow it, as before there was another agent.
 struct TabItem: Equatable {
     let name: String
     let selected: Bool
     let limit: LimitBadge?
+    let claude: LimitBadge?
     let sessions: SessionCounts
 
-    var tone: LimitTone { limit?.tone ?? .unknown }
+    var tone: LimitTone { claude?.tone ?? .unknown }
 }

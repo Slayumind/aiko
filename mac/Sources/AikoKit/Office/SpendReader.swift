@@ -63,6 +63,49 @@ public enum SpendReader {
             next: SpendPlace(offset: chunk.from.offset + chunk.bytes, lastMessage: last))
     }
 
+    /// The tokens of the answers in a file of Codex (CodexJournal). The folder, the conversation and the
+    /// provider stand in the head of the file, so the place keeps them for the next reading. sessionOf
+    /// gives the session of Aiko by the conversation of Codex, for the release it works on.
+    public static func readCodex(
+        _ chunk: SpendChunk, _ environment: String, _ office: OfficeData, _ agent: AgentDescription,
+        sessionOf: (String) -> String?
+    ) -> SpendRead {
+        var counts: [SpendCount] = []
+        var next = chunk.from
+        for line in chunk.text.split(separator: "\n") {
+            if line.contains("\"session_meta\""), let head = CodexJournal.record(line, "session_meta") {
+                next.folder = head.payload["cwd"]?.stringValue
+                next.session = head.payload["session_id"]?.stringValue
+                next.local = agent.journal?.local.contains(head.payload["model_provider"]?.stringValue ?? "") == true
+            } else if line.contains("\"turn_context\""), let turn = CodexJournal.record(line, "turn_context") {
+                next.model = turn.payload["model"]?.stringValue ?? next.model
+            } else if line.contains("\"token_usage_record\""), let found = CodexJournal.record(line, "token_usage_record"),
+                      let usage = found.payload["usage"], usage.isObject,
+                      let id = text(found.payload["response_id"]), id != next.lastMessage {
+                next.lastMessage = id
+                let day = SpendJournal.dayOf(found.at)
+                if next.local || day < SpendJournal.start {
+                    continue
+                }
+
+                let read = usage["cached_input_tokens"]?.int64Value ?? 0
+                let write = usage["cache_write_input_tokens"]?.int64Value ?? 0
+                var count = SpendCount(
+                    day: day.text, environment: environment, folder: next.folder,
+                    model: text(found.payload["model"]) ?? next.model ?? "", provider: agent.id,
+                    // Codex counts what came from the cache as input too.
+                    input: max(0, (usage["input_tokens"]?.int64Value ?? 0) - read - write),
+                    cacheWrite: write, cacheRead: read, output: usage["output_tokens"]?.int64Value ?? 0)
+                let session = next.session.map { sessionOf($0) ?? $0 }
+                (count.deck, count.release) = place(office, Answer(id: id, at: found.at, session: session, count: count))
+                counts.append(count)
+            }
+        }
+
+        next.offset = chunk.from.offset + chunk.bytes
+        return SpendRead(counts: SpendJournal.merge([], counts), next: next)
+    }
+
     /// How many of the new bytes are whole lines: up to the last line end, so a line Claude Code is
     /// still writing waits for the next reading.
     public static func wholeLines(_ bytes: Data) -> Int {

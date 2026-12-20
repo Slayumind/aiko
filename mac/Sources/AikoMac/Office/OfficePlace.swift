@@ -64,11 +64,11 @@ struct OfficePlace: Hashable {
     }
 }
 
-/// What the Office sees of the window around it: the latest limits of an environment by its name,
-/// for the column of decks and the dashboard (D-595), and how many agents wait, for the dashboard
+/// What the Office sees of the window around it: the latest limits of the agents of an environment
+/// by its name, for the column of decks and the dashboard (D-595), and how many agents wait, for the dashboard
 /// (D-615).
 struct OfficeLive {
-    var limits: @MainActor (String) -> LimitSnapshot? = { _ in nil }
+    var limits: @MainActor (String) -> [AgentLimit] = { _ in [] }
     var sessions: @MainActor () -> SessionCounts = { .none }
 }
 

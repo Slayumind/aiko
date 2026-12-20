@@ -626,6 +626,7 @@ static class Program
                 var view = Aiko.Core.Office.SpendBoard.View(counts, DateOnly.FromDateTime(DateTime.Now), days, null);
                 lines.Add($"{days} days: total {view.Total / 1e6:0.0} M");
                 lines.Add("  envs: " + string.Join(", ", view.Environments.Select(r => $"{r.Name} {r.Weight / 1e6:0.0}")));
+                lines.Add("  providers: " + string.Join(", ", view.Providers.Select(r => $"{r.Name} {r.Weight / 1e6:0.0}")));
                 lines.Add("  decks: " + string.Join(", ", view.Decks.Select(d => $"{d.Deck ?? "other"} {d.Weight / 1e6:0.0}")));
                 lines.Add("  releases: " + string.Join(", ", view.Releases.Select(r => $"{r.Deck}#{r.Name} {r.Weight / 1e6:0.0}")));
                 lines.Add("  skills: " + string.Join(", ", view.Skills.Select(r => $"{r.Name} {r.Weight / 1e6:0.0}")));

@@ -46,6 +46,10 @@ public struct SpendView: Sendable, Equatable {
     public var releases: [SpendRow] = []
     public var skills: [SpendRow] = []
     public var agents: [SpendRow] = []
+
+    /// What each agent spent: Claude, Codex. Their tokens are in the one sum with the same weights: it is
+    /// the size of the work, not money.
+    public var providers: [SpendRow] = []
     public var environment: String?
 
     public var total: Double { days.reduce(0) { $0 + $1.total } }
@@ -94,6 +98,7 @@ public enum SpendBoard {
             .map { SpendRow(String($0.key.number), $0.weight, deck: $0.key.environment.isEmpty ? nil : $0.key.environment) })
         view.skills = top(weighed(mine.filter { $0.skill != nil }) { $0.skill ?? "" }.map { SpendRow($0.key, $0.weight) })
         view.agents = top(weighed(mine.filter { $0.agent != nil }) { $0.agent ?? "" }.map { SpendRow($0.key, $0.weight) })
+        view.providers = top(weighed(mine) { $0.provider }.map { SpendRow($0.key, $0.weight) })
         view.environment = environment
         return view
     }

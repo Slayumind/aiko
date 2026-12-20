@@ -1,0 +1,109 @@
+using System.Globalization;
+using System.Text.Json;
+using Aiko.Core.Terminal;
+
+namespace Aiko.Core.Tests;
+
+/// The limits of an agent beside Claude Code, by the rows of spec/cases/agent-limits.
+[Collection(StringsCollection.Name)]
+public class AgentLimitsTests
+{
+    private static readonly JsonElement Cases = SpecCases.Json("agent-limits");
+
+    private static string Words(LimitSnapshot snapshot) => !snapshot.HasData
+        ? "no data"
+        : string.Join(" ", snapshot.Windows.OrderBy(window => window.Kind).Select(window => $"{window.Kind} {window.Percent} {window.ResetsAt.ToUnixTimeSeconds()}"))
+            + $" at {snapshot.ReceivedAt.ToUnixTimeSeconds()}";
+
+    private static LimitSnapshot Known(JsonElement row)
+    {
+        if (row.ValueKind == JsonValueKind.Null)
+        {
+            return LimitSnapshot.NoData("Work");
+        }
+
+        var windows = new List<LimitWindow>();
+        foreach (var (key, kind) in new[] { ("fiveHour", LimitKind.FiveHour), ("sevenDay", LimitKind.SevenDay) })
+        {
+            if (row.GetProperty(key) is { ValueKind: JsonValueKind.Array } window)
+            {
+                windows.Add(new LimitWindow(kind, window[0].GetInt32(), DateTimeOffset.FromUnixTimeSeconds(window[1].GetInt64())));
+            }
+        }
+
+        return new LimitSnapshot("Work", LimitSource.SessionFile, DateTimeOffset.Parse(row.GetProperty("at").GetString()!, CultureInfo.InvariantCulture), windows);
+    }
+
+    [Fact]
+    public void The_file_of_a_session_gives_the_windows_and_nothing_else()
+    {
+        var wrong = new List<string>();
+        foreach (var row in Cases.GetProperty("reads").EnumerateArray())
+        {
+            var text = string.Join("\n", row.GetProperty("lines").EnumerateArray().Select(line => line.GetString()));
+            var read = CodexJournal.Limits(text, Known(row.GetProperty("before")));
+            if (Words(Known(row.GetProperty("after"))) != Words(read))
+            {
+                wrong.Add($"{row.GetProperty("name")}: {Words(read)}");
+            }
+        }
+
+        Assert.True(wrong.Count == 0, string.Join("\n", wrong));
+    }
+
+    private static readonly DateTimeOffset Now = new(2026, 12, 20, 12, 0, 0, TimeSpan.Zero);
+
+    private static AgentLimit Agent(JsonElement agent, DateTimeOffset now)
+    {
+        var windows = new List<LimitWindow>();
+        foreach (var (key, kind) in new[] { ("fiveHour", LimitKind.FiveHour), ("sevenDay", LimitKind.SevenDay) })
+        {
+            if (agent.GetProperty(key) is { ValueKind: JsonValueKind.Array } window)
+            {
+                windows.Add(new LimitWindow(kind, window[0].GetInt32(), now.AddSeconds(window[1].GetInt32())));
+            }
+        }
+
+        return new AgentLimit(agent.GetProperty("agent").GetString()!, new LimitSnapshot("Work", LimitSource.SessionFile, now.AddSeconds(-agent.GetProperty("ageSeconds").GetInt32()), windows));
+    }
+
+    [Fact]
+    public void The_panel_of_the_spend_has_both_windows_of_an_agent()
+    {
+        foreach (var language in new[] { StringLanguage.English, StringLanguage.Russian })
+        {
+            using var speaking = TestLanguage.Speak(language);
+            var (name, resets) = language == StringLanguage.English ? (0, 3) : (4, 5);
+            foreach (var row in Cases.GetProperty("accounts").EnumerateArray())
+            {
+                var view = Aiko.Core.Office.AccountView.For(Agent(row.GetProperty("agent"), Now), Now, TimeZoneInfo.Utc);
+                var want = row.GetProperty("windows").EnumerateArray().Select(w => $"{w[name]} {w[1]} {w[2]} {w[resets]}").ToList();
+
+                Assert.Equal(want, view.Windows.Select(w => $"{w.Name} {w.Percent} {w.Step.ToString().ToLowerInvariant()} {w.Resets}"));
+                Assert.Equal(row.GetProperty("note").GetBoolean(), view.Note.Length > 0);
+            }
+        }
+    }
+
+    [Fact]
+    public void An_environment_shows_the_agent_closer_to_its_end()
+    {
+        var wrong = new List<string>();
+        foreach (var row in Cases.GetProperty("nearest").EnumerateArray())
+        {
+            var agents = row.GetProperty("agents").EnumerateArray().Select(agent => Agent(agent, Now)).ToList();
+
+            var badge = LimitBadge.Nearest(agents, Now);
+            var got = badge is { } one ? $"{one.Agent} {one.Kind} {one.Percent} {BranchChips.Tone(one.Percent)}" : "none";
+            var want = row.GetProperty("badge") is { ValueKind: JsonValueKind.Object } expected
+                ? $"{expected.GetProperty("agent").GetString()} {expected.GetProperty("kind").GetString()} {expected.GetProperty("percent").GetInt32()} {expected.GetProperty("step").GetString()}"
+                : "none";
+            if (!string.Equals(want, got, StringComparison.OrdinalIgnoreCase))
+            {
+                wrong.Add($"{row.GetProperty("name")}: {got}");
+            }
+        }
+
+        Assert.True(wrong.Count == 0, string.Join("\n", wrong));
+    }
+}

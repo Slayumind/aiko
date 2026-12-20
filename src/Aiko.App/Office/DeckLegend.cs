@@ -50,16 +50,16 @@ sealed class DeckLegend
     public event Action<OfficeStore>? NewDeckAsked;
 
     /// Draws the column again: the decks of every store, the weights of the screen or none, the
-    /// deck whose screen is open, and the limit of each environment in percent.
+    /// deck whose screen is open, and the limit of each environment.
     /// firstDeck: with no deck anywhere, the words and the pair of the first deck under the first
     /// environment (D-602).
-    public void Show(IReadOnlyList<OfficeStore> stores, IReadOnlyDictionary<DeckId, string>? weights, DeckId? open, Func<string, int?> limit, KeyAction? firstDeck = null)
+    public void Show(IReadOnlyList<OfficeStore> stores, IReadOnlyDictionary<DeckId, string>? weights, DeckId? open, Func<string, LimitBadge?> limit, KeyAction? firstDeck = null)
     {
         _rows.Children.Clear();
         foreach (var store in stores)
         {
             var name = store.Environment.Name;
-            _rows.Children.Add(Group(store, BranchChips.Percent(limit(name)), BranchChips.Tone(limit(name))));
+            _rows.Children.Add(Group(store, limit(name)));
             if (firstDeck is not null && store == stores[0])
             {
                 _rows.Children.Add(FirstDeck(firstDeck));
@@ -85,7 +85,7 @@ sealed class DeckLegend
 
     /// The name of an environment, 11 quiet, with its limit near its end, and the «+» of a new deck
     /// that shows under the pointer.
-    private FrameworkElement Group(OfficeStore store, string? percent, LimitStep tone)
+    private FrameworkElement Group(OfficeStore store, LimitBadge? limit)
     {
         var line = new DockPanel { Margin = new Thickness(20, 12, 12, 4), Background = Brushes.Transparent };
         var add = Icon(Glyph.Draw("plus", GlyphSize.Small, "Muted"));
@@ -99,15 +99,23 @@ sealed class DeckLegend
         line.Children.Add(add);
         var name = Text(store.Environment.Name, "TextTiny", "QuietText", FontWeights.Normal);
         name.VerticalAlignment = VerticalAlignment.Center;
-        if (percent is not null)
+        var head = new StackPanel { Orientation = Orientation.Horizontal, Children = { name } };
+        if (limit is { } badge && BranchChips.Percent(badge.Percent) is { } percent)
         {
-            name.Inlines.Add(new System.Windows.Documents.Run(" " + percent)
+            var tone = LimitSteps.Token(BranchChips.Tone(badge.Percent));
+            if (AgentSign.Draw(badge.Agent, tone) is { } sign)
             {
-                Foreground = Tokens.Brush(LimitSteps.Token(tone)),
-            });
+                sign.Margin = new Thickness(6, 0, -2, 0);
+                head.Children.Add(sign);
+            }
+
+            var number = Text(percent, "TextTiny", tone, FontWeights.Normal);
+            number.VerticalAlignment = VerticalAlignment.Center;
+            number.Margin = new Thickness(6, 0, 0, 0);
+            head.Children.Add(number);
         }
 
-        line.Children.Add(name);
+        line.Children.Add(head);
 
         // The column is drawn anew while the mouse is over it: the «+» stays lit, as in the sessions.
         _kept.Keep(line, add, "group:" + store.Environment.Name);

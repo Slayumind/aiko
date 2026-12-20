@@ -1,0 +1,82 @@
+import AikoKit
+import Foundation
+
+/// The limits of the agents beside Claude Code (AIKO-716), read from the files they keep of their
+/// sessions. Nothing watches the disk: the window asks to read when it opens and when a session of the
+/// agent did something. Only the end of the newest files is read, off the main thread, and only the
+/// percents and the times are kept, in memory. What a record means is decided in CodexJournal. The twin
+/// of AgentLimitsWatch.cs.
+@MainActor
+final class AgentLimitsWatch {
+    /// A limit belongs to the account, so the newest files say it all; a few of them, because a session
+    /// and its subagents write side by side.
+    private nonisolated static let files = 4
+
+    /// The records of a limit come with every answer: the last ones are in the end of the file.
+    private nonisolated static let tail: UInt64 = 512 * 1024
+
+    private var known: [String: LimitSnapshot] = [:]
+    private var reading: Set<String> = []
+    private var again: Set<String> = []
+
+    /// New numbers came.
+    var changed: (() -> Void)?
+
+    /// What is known of every agent of an environment but Claude Code, whose limits come another way.
+    func of(_ environment: AikoEnvironment) -> [AgentLimit] {
+        environment.agentFolders.sorted { $0.key < $1.key }
+            .filter { AgentCatalog.find($0.key)?.journal != nil }
+            .map { AgentLimit($0.key, known[$0.value] ?? .noData(environment.name)) }
+    }
+
+    /// Reads the files of the agents of this environment. A call during a reading reads once more after it.
+    func read(_ environment: AikoEnvironment) {
+        for (id, account) in environment.agentFolders {
+            guard let journal = AgentCatalog.find(id)?.journal, journal.format == CodexJournal.format else { continue }
+            guard reading.insert(account).inserted else {
+                again.insert(account)
+                continue
+            }
+
+            let before = known[account] ?? .noData(environment.name)
+            let folder = (account as NSString).appendingPathComponent(journal.folder)
+            DispatchQueue.global(qos: .utility).async { [weak self] in
+                let read = Self.newest(folder, before)
+                DispatchQueue.main.async { MainActor.assumeIsolated { self?.came(environment, account, read) } }
+            }
+        }
+    }
+
+    private func came(_ environment: AikoEnvironment, _ account: String, _ read: LimitSnapshot) {
+        reading.remove(account)
+        if known[account] != read {
+            known[account] = read
+            changed?()
+        }
+        if again.remove(account) != nil {
+            self.read(environment)
+        }
+    }
+
+    private nonisolated static func newest(_ folder: String, _ before: LimitSnapshot) -> LimitSnapshot {
+        let walker = FileManager.default.enumerator(
+            at: URL(fileURLWithPath: folder), includingPropertiesForKeys: [.contentModificationDateKey])
+        var found: [(file: URL, written: Date)] = []
+        while let file = walker?.nextObject() as? URL {
+            guard file.pathExtension == "jsonl",
+                  let written = try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+            else { continue }
+            found.append((file, written))
+        }
+        return found.sorted { $0.written > $1.written }.prefix(files).reversed()
+            .reduce(before) { known, one in CodexJournal.limits(end(one.file), known) }
+    }
+
+    private nonisolated static func end(_ file: URL) -> String {
+        guard let handle = try? FileHandle(forReadingFrom: file) else { return "" }
+        defer { try? handle.close() }
+        guard let length = try? handle.seekToEnd(), (try? handle.seek(toOffset: length > tail ? length - tail : 0)) != nil,
+              let data = try? handle.readToEnd() else { return "" }
+        return String(decoding: data, as: UTF8.self)
+    }
+}

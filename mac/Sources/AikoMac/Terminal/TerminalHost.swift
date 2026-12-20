@@ -76,6 +76,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
 
     /// The limits of an environment, as the menu bar icon has them: the percentage of its tab.
     let limitsOf: (String) -> LimitSnapshot?
+    let agentLimits = AgentLimitsWatch()
 
     /// The width of the menu of the settings, and of the column before any drag.
     static let listWidth: CGFloat = 252
@@ -218,6 +219,10 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         wireSessionActions()
         wirePulse()
         wireGuard()
+        agentLimits.changed = { [weak self] in self?.limitsChanged() }
+        for environment in followed.environments {
+            agentLimits.read(environment)
+        }
     }
 
     var isShown: Bool { window?.isVisible == true }
@@ -447,11 +452,11 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     func tabs() -> [TabItem] {
         let now = Date()
         return Store.environments().environments.map { environment in
-            let badge = limitsOf(environment.name).flatMap { LimitBadge.forSnapshot($0, now) }
-            return TabItem(
+            TabItem(
                 name: environment.name,
                 selected: environment.name == model.environment,
-                limit: badge,
+                limit: LimitBadge.nearest(limitsOfAgents(environment), now),
+                claude: limitsOf(environment.name).flatMap { LimitBadge.forSnapshot($0, now) },
                 sessions: SessionCounts(
                     working: working(environment.name),
                     waiting: SessionRows.waiting(sessions, environment.name) { [weak self] id in self?.live(id) },
@@ -459,6 +464,21 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
                     stopped: SessionRows.stopped(sessions, environment.name) { [weak self] id in self?.live(id) },
                     firstWaiting: nil))
         }
+    }
+
+    /// What is known of the limits of every agent of an environment, the agent of the environment first.
+    func limitsOfAgents(_ environment: AikoEnvironment) -> [AgentLimit] {
+        let all = [AgentLimit(AgentCatalog.claudeId, limitsOf(environment.name) ?? .noData(environment.name))]
+            + agentLimits.of(environment)
+        return all.filter { $0.agent == environment.defaultAgent } + all.filter { $0.agent != environment.defaultAgent }
+    }
+
+    /// A session of an agent beside Claude Code did something: its file may hold a new limit.
+    func readLimits(of id: String) {
+        guard let session = sessions.find(id), session.kind == .agent, session.agent != AgentCatalog.claudeId,
+              let environment = Store.environments().environments.first(where: { $0.name == session.environment })
+        else { return }
+        agentLimits.read(environment)
     }
 
     private func working(_ environment: String) -> Int {

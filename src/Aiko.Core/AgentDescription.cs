@@ -21,6 +21,11 @@ public enum ArgumentMoment
     Prompt,
 }
 
+/// The files an agent keeps of its sessions: their format (CodexJournal), the folder in the folder of
+/// its account, and the providers that run on this computer. A model of this computer has no limit, and
+/// its tokens cost nothing, so they are not in the spend.
+public sealed record AgentJournal(string Format, string Folder, IReadOnlyList<string> Local);
+
 /// One part of the arguments. A name in braces, such as {conversation}, stands for a whole argument.
 public sealed record ArgumentPart(ArgumentMoment When, IReadOnlyList<string> Add);
 
@@ -90,6 +95,10 @@ public sealed record AgentDescription(
     /// Where the agent keeps a conversation in its folder, with * for a folder or a part of a name
     /// Aiko does not know, and {conversation} for the id.
     public string Saved { get; init; } = "";
+
+    /// Where the limits and the tokens of its sessions are read; null for Claude Code, which reports them
+    /// itself.
+    public AgentJournal? Journal { get; init; }
 
     /// Whether the title of its terminal names the conversation, as Claude Code's does. Otherwise
     /// only the turning sign at its start means something: a turn goes on.
@@ -169,6 +178,7 @@ public sealed record AgentDescription(
                 Program = Text(root["program"]) ?? Text(root["name"]) ?? id,
                 Account = AccountIn(root["account"]),
                 Saved = Text(root["saved"]) ?? "",
+                Journal = root["journal"] is JsonObject journal ? new AgentJournal(Text(journal["format"]) ?? "", Text(journal["folder"]) ?? "", Texts(journal["local"])) : null,
                 NamesTitle = Text(root["title"]) == "named",
                 TitleAsks = Texts(root["titleAsks"]),
                 ReviewsHooks = Text(root["hooks"]) == "reviewed",

@@ -200,7 +200,7 @@ sealed class OfficeDashboardView : OfficeView
         var plan = OfficePlan.Board([.. Scene.Stores.Select(store => new PlanOffice(store.Environment.Name, store.Office))], PlanScale.Day, OfficeStore.Today);
         var sessions = Scene.Live.Sessions();
         var line = new WrapPanel { Margin = new Thickness(0, 12, 0, 0) };
-        foreach (var part in DashSummary.Parts(plan, [.. Scene.Stores.Select(store => (store.Environment.Name, Scene.LimitPercent(store.Environment.Name)))], sessions))
+        foreach (var part in DashSummary.Parts(plan, [.. Scene.Stores.Select(store => (store.Environment.Name, Scene.LimitOf(store.Environment.Name)?.Percent))], sessions))
         {
             line.Children.Add(Part(part, sessions, now));
         }
@@ -229,11 +229,19 @@ sealed class OfficeDashboardView : OfficeView
             return row;
         }
 
-        row.Children.Add(PlanLook.Small(part.Value, part.Over ? "Caution" : LimitSteps.Token(BranchChips.Tone(part.Percent))));
+        var tone = part.Over ? "Caution" : LimitSteps.Token(BranchChips.Tone(part.Percent));
         if (part.Environment is { } environment)
         {
-            row.ToolTip = DashWaiting.Limit(environment, Scene.Live.Limits(environment), now).Text;
+            var limit = Scene.LimitOf(environment);
+            row.ToolTip = DashWaiting.Limit(environment, limit, now).Text;
+            if (AgentSign.Draw(limit?.Agent ?? "", tone) is { } sign)
+            {
+                sign.Margin = new Thickness(0, 0, 4, 0);
+                row.Children.Add(sign);
+            }
         }
+
+        row.Children.Add(PlanLook.Small(part.Value, tone));
 
         return row;
     }
@@ -294,8 +302,8 @@ sealed class OfficeDashboardView : OfficeView
         }
 
         _split.Stage = stage;
-        var limits = Scene.Stores.Select(store => DashWaiting.Limit(store.Environment.Name, Scene.Live.Limits(store.Environment.Name), now)).ToList();
-        _split.Panel = DashPanel.Spend(SpendTitle, limits, view, _look, ReleaseName, PickSpendEnvironment);
+        var accounts = Scene.Stores.Select(store => (store.Environment.Name, Accounts: (IReadOnlyList<AccountView>)[.. Scene.Live.Limits(store.Environment.Name).Select(limit => AccountView.For(limit, now))])).ToList();
+        _split.Panel = DashPanel.Spend(SpendTitle, accounts, view, _look, ReleaseName, PickSpendEnvironment);
         DrawKeys();
     }
 

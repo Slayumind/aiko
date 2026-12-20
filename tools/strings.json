@@ -6518,6 +6518,27 @@
     ]
   ],
   [
+    "SpendHeadProviders",
+    [
+      "Agents",
+      "Агенты"
+    ]
+  ],
+  [
+    "SpendNoLimits",
+    [
+      "no data",
+      "нет данных"
+    ]
+  ],
+  [
+    "SpendLimitReset",
+    [
+      "reset",
+      "сброшен"
+    ]
+  ],
+  [
     "SpendHeadAgents",
     [
       "Subagents",

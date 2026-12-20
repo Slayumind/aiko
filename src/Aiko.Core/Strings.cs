@@ -959,6 +959,9 @@ public static class Strings
             ["SpendHeadDecks"] = ("Decks", "Колоды"),
             ["SpendHeadReleases"] = ("Releases", "Релизы"),
             ["SpendHeadSkills"] = ("Skills", "Навыки"),
+            ["SpendHeadProviders"] = ("Agents", "Агенты"),
+            ["SpendNoLimits"] = ("no data", "нет данных"),
+            ["SpendLimitReset"] = ("reset", "сброшен"),
             ["SpendHeadAgents"] = ("Subagents", "Субагенты"),
             ["SpendUnitTokens"] = ("million tokens", "млн токенов"),
             ["SpendUnitShare"] = ("share", "доля"),
@@ -3756,6 +3759,15 @@ public static class Strings
 
     /// Skills
     public static string SpendHeadSkills => Get("SpendHeadSkills");
+
+    /// Agents
+    public static string SpendHeadProviders => Get("SpendHeadProviders");
+
+    /// no data
+    public static string SpendNoLimits => Get("SpendNoLimits");
+
+    /// reset
+    public static string SpendLimitReset => Get("SpendLimitReset");
 
     /// Subagents
     public static string SpendHeadAgents => Get("SpendHeadAgents");

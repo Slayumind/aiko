@@ -19,6 +19,10 @@ extension TerminalHost {
     func titleCame(_ id: String, _ text: String) {
         let agent = sessions.find(id).map(Self.agentOf) ?? AgentCatalog.claude
         guard let title = ClaudeTitle.parse(text, agent), titles[id] != title else { return }
+        // A turn that ended may have moved the limit, also before the hooks are reviewed.
+        if titles[id]?.working == true, !title.working {
+            readLimits(of: id)
+        }
         titles[id] = title
         if title.name != ClaudeTitle.defaultName {
             let titled = sessions.titled(id, title.name)
@@ -34,6 +38,7 @@ extension TerminalHost {
         guard terminals[id] != nil else { return }
         lastEvents[id] = event
         hooksRan(id)
+        readLimits(of: id)
         followConversation(id, event.conversation)
         draw()
     }

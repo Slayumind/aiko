@@ -32,6 +32,11 @@ kept is listed in **Where Aiko keeps things**.
   memory are not given to Codex. Aiko asks Codex itself whether you allowed its hooks, and looks for a
   saved conversation by the name of its file, without opening it. On Windows Aiko also runs one empty
   command in Codex's sandbox, to see whether that sandbox works on your computer.
+- **What your Codex limits are, and what Codex spent.** Codex keeps a file of every session in the folder
+  of the environment. Aiko reads the end of the newest ones for the percentages, their reset times and
+  the end of a limit, and keeps them in memory. For the Spend view it reads the token counts of each
+  answer, the model and the folder, as it does for Claude Code. Your messages and the answers in the
+  same file are not kept.
 - **The access token, in direct mode only.** See **The token**.
 - **Session events, where the personality is on.** A hook reads the kind of event (working, waiting
   for you, finished, failed, ended) and the session ID, and keeps the state and the time in a small

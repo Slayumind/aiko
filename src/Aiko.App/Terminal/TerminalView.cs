@@ -4,11 +4,15 @@ using Aiko.Core.Terminal;
 namespace Aiko.App;
 
 /// One environment as its chip at the bottom of the column shows it (D-595): its limit is the one
-/// closer to its end (D-355), named only from 70 % (D-569), null when nothing is known yet, and the
+/// closer to its end (D-355), of the agent closer to its end, null when nothing is known yet, and the
 /// counts are its agents that want attention.
 sealed record TabView(string Name, bool Selected, Aiko.Core.Terminal.SessionCounts Sessions, Aiko.Core.Terminal.LimitBadge? Limit)
 {
-    public LimitTone Tone => Limit?.Tone ?? LimitTone.Unknown;
+    /// The limit of Claude Code alone: the frame of the terminal, the names of the folders and the face
+    /// follow it, as before there was another agent.
+    public LimitBadge? Claude { get; init; } = Limit;
+
+    public LimitTone Tone => Claude?.Tone ?? LimitTone.Unknown;
 }
 
 /// A question in place of the terminal: stop something that still runs? Stop and Keep are the words
@@ -32,7 +36,7 @@ sealed record TerminalView(
     DateTimeOffset Now)
 {
     /// The environment shown is near the end of its limit: its texts take the colour of the limit (D-537, D-613).
-    public LimitStep LimitStep => WindowSignals.Step(Tabs.FirstOrDefault(tab => tab.Selected)?.Tone ?? LimitTone.Unknown, Tabs.FirstOrDefault(tab => tab.Selected)?.Limit?.Percent, Office is not null);
+    public LimitStep LimitStep => WindowSignals.Step(Tabs.FirstOrDefault(tab => tab.Selected)?.Tone ?? LimitTone.Unknown, Tabs.FirstOrDefault(tab => tab.Selected)?.Claude?.Percent, Office is not null);
 
     /// Claude Code of the chosen session ended by itself: Enter starts it again (D-351).
     public bool Stopped { get; init; }
