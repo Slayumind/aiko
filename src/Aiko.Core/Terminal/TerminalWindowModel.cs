@@ -34,12 +34,11 @@ public sealed record TerminalWindowModel(string Environment, string? SessionId)
     /// Ctrl+B: the list folds away, or comes back. The chosen session stays.
     public TerminalWindowModel ToggledList() => this with { ListFolded = !ListFolded };
 
-    /// The window as it opens: on the session that was open last, or on the first environment.
-    /// With no environment yet, as on the first run, it stands on none.
+    /// The window as it opens: in the environment it showed last, on the session open there last; or
+    /// on the first environment. With no environment yet, as on the first run, it stands on none.
     public static TerminalWindowModel Opened(TerminalSessions sessions, IReadOnlyList<string> environments)
     {
-        var last = sessions.LastId is { } id ? sessions.Find(id) : null;
-        var environment = last is not null && environments.Contains(last.Environment) ? last.Environment : environments.FirstOrDefault() ?? "";
+        var environment = sessions.Shown is { } shown && environments.Contains(shown) ? shown : environments.FirstOrDefault() ?? "";
         return new TerminalWindowModel(environment, sessions.ToOpen(environment)?.Id);
     }
 

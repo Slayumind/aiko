@@ -906,7 +906,7 @@ struct SharedCaseTests {
         for row in SpecCases.json("terminal-sessions")["scenarios"]?.arrayValue ?? [] {
             let described = Self.sessionsDescribed(row)
 
-            for part in ["saved", "groups", "toOpen"] where row[part] != nil {
+            for part in ["saved", "groups", "toOpen", "opensOn"] where row[part] != nil {
                 #expect(
                     described[part] == row[part],
                     "\(row["name"]?.stringValue ?? ""), \(part): \(described[part]?.toJsonString(escaping: .relaxed) ?? "")")
@@ -942,6 +942,7 @@ struct SharedCaseTests {
             case "started": sessions = sessions.markStarted(word("id"))
             case "used": sessions = sessions.used(word("id"), now: step["now"]?.int64Value ?? 0)
             case "opened": sessions = sessions.opened(word("id"))
+            case "shown": sessions = sessions.showing(word("environment"), sessions.toOpen(word("environment"))?.id)
             case "close": sessions = sessions.close(word("id"))
             case "moved": sessions = sessions.moved(word("id"), before: step["before"]?.stringValue)
             case "placed":
@@ -963,6 +964,10 @@ struct SharedCaseTests {
                 ])
             })),
             ("toOpen", text(sessions.toOpen(environment)?.id)),
+            ("opensOn", row["environments"].map { names in
+                let opened = TerminalWindowModel.opened(sessions, strings(names))
+                return .array([.string(opened.environment), text(opened.sessionId)])
+            } ?? .null),
         ])
     }
 
