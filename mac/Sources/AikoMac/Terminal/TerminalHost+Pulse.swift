@@ -95,7 +95,10 @@ extension TerminalHost {
         let last = lastEvents[id]
         let activity = TerminalPulse.of(titles[id], last, seenAt: seenAt[id] ?? 0, answeredAt: answeredAt[id] ?? 0)
         // The end of a turn says nothing the mark does not: the line shows the time again.
-        return LiveTerminal(activity: activity, line: last.map { $0.kind == .finished ? "" : Self.eventLine($0) } ?? "")
+        var live = LiveTerminal(activity: activity, line: TerminalPulse.says(activity, last).map(Self.eventLine) ?? "")
+        // The time at the right of a row counts from the event that made the session wait (D-557).
+        live.since = (last?.at ?? 0) / 1000
+        return live
     }
 
     /// The second line of a row (D-352): what the session did last, in the words of the person.

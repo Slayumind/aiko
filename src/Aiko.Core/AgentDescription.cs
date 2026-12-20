@@ -95,6 +95,10 @@ public sealed record AgentDescription(
     /// only the turning sign at its start means something: a turn goes on.
     public bool NamesTitle { get; init; }
 
+    /// How the title begins while the agent waits for the person, in every form it blinks in. It also
+    /// tells of a question, for which Codex runs no hook. Empty for an agent whose title says nothing.
+    public IReadOnlyList<string> TitleAsks { get; init; } = [];
+
     /// Whether the person has to review the hooks of Aiko inside the agent before they run.
     public bool ReviewsHooks { get; init; }
 
@@ -166,6 +170,7 @@ public sealed record AgentDescription(
                 Account = AccountIn(root["account"]),
                 Saved = Text(root["saved"]) ?? "",
                 NamesTitle = Text(root["title"]) == "named",
+                TitleAsks = Texts(root["titleAsks"]),
                 ReviewsHooks = Text(root["hooks"]) == "reviewed",
                 HooksServer = Texts(root["hooksServer"]),
                 SystemShell = Text(root["shell"]) == "system",

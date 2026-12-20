@@ -857,7 +857,7 @@ sealed partial class TerminalHost
         var activity = TerminalPulse.Of(_titles.GetValueOrDefault(id), last, _seenAt.GetValueOrDefault(id), _answeredAt.GetValueOrDefault(id));
         // The end of a turn says nothing the sign does not. The time at the right of a row counts
         // from the event that made the session wait for the person (D-557).
-        return new LiveTerminal(activity, last is null || last.Kind == TerminalEventKind.Finished ? "" : EventLine(last))
+        return new LiveTerminal(activity, TerminalPulse.Says(activity, last) is { } says ? EventLine(says) : "")
         {
             Since = last?.At / 1000 ?? 0,
         };

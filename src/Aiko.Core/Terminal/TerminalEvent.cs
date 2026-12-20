@@ -303,7 +303,9 @@ public static class TerminalPulse
 
     public static TerminalActivity Of(ClaudeTitle? title, TerminalEvent? last, long seenAt, long answeredAt)
     {
-        if (last is { IsWaiting: true } && last.At > answeredAt)
+        // A title that asks stays until the question is answered, so a key that only moves in the
+        // list of answers changes nothing.
+        if (title is { Asks: true } || (last is { IsWaiting: true } && last.At > answeredAt))
         {
             return TerminalActivity.Waiting;
         }
@@ -315,6 +317,13 @@ public static class TerminalPulse
 
         return last is { IsEnd: true } && last.At > seenAt ? TerminalActivity.Done : TerminalActivity.Idle;
     }
+
+    /// What the row says the session does; null when the sign alone says it. A session that waits with
+    /// no event of its own asks a question: only its title told so.
+    public static TerminalEvent? Says(TerminalActivity activity, TerminalEvent? last) =>
+        activity == TerminalActivity.Waiting && last is not { IsWaiting: true } ? new TerminalEvent(TerminalEventKind.AsksQuestion, "", last?.At ?? 0)
+        : last is { Kind: TerminalEventKind.Finished } ? null
+        : last;
 
     /// Whether input that went to the program was typed by the person. The terminal also sends
     /// sequences of its own: focus in and out, answers about the cursor. Those are control

@@ -166,10 +166,24 @@ public sealed record ClaudeTitle(bool Working, string Name)
 
     private const string IdleMark = "✳";
 
+    /// The title itself says that the agent waits for the person (AgentDescription.TitleAsks).
+    public bool Asks { get; init; }
+
     /// The title of a session of this agent. One whose title does not name the conversation says only
-    /// whether a turn goes on, by the turning sign at its start.
-    public static ClaudeTitle? Parse(string? title, AgentDescription agent) =>
-        agent.NamesTitle ? Parse(title) : new ClaudeTitle((title ?? "").TrimStart() is [var first, ..] && IsSpinner(first), "");
+    /// whether a turn goes on, by the turning sign at its start, and whether it waits for the person.
+    public static ClaudeTitle? Parse(string? title, AgentDescription agent)
+    {
+        if (agent.NamesTitle)
+        {
+            return Parse(title);
+        }
+
+        var text = (title ?? "").TrimStart();
+        return new ClaudeTitle(text is [var first, ..] && IsSpinner(first), "")
+        {
+            Asks = agent.TitleAsks.Any(start => text.StartsWith(start, StringComparison.Ordinal)),
+        };
+    }
 
     /// Null for a title that is not one of Claude Code.
     public static ClaudeTitle? Parse(string? title)

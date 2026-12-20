@@ -106,6 +106,10 @@ public struct AgentDescription: Sendable, Equatable {
     /// only the turning sign at its start means something: a turn goes on.
     public let namesTitle: Bool
 
+    /// How the title begins while the agent waits for the person, in every form it blinks in. It also
+    /// tells of a question, for which Codex runs no hook. Empty for an agent whose title says nothing.
+    public let titleAsks: [String]
+
     /// Whether the person has to review the hooks of Aiko inside the agent before they run.
     public let reviewsHooks: Bool
 
@@ -180,6 +184,7 @@ public struct AgentDescription: Sendable, Equatable {
             program: root["program"]?.stringValue ?? root["name"]?.stringValue ?? id,
             saved: root["saved"]?.stringValue ?? "",
             namesTitle: root["title"]?.stringValue == "named",
+            titleAsks: texts(root["titleAsks"]),
             reviewsHooks: root["hooks"]?.stringValue == "reviewed",
             hooksServer: texts(root["hooksServer"]),
             systemShell: root["shell"]?.stringValue == "system",

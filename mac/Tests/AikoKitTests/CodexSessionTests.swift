@@ -74,6 +74,44 @@ struct CodexSessionTests {
         #expect(ClaudeTitle.parse("\u{2733} the subject", AgentCatalog.claude)?.sessionName == "the subject")
     }
 
+    /// From the hook and the title to the sign the tab of the environment and the island draw.
+    @Test
+    func theTabAndTheIslandShowWhatCodexDoes() throws {
+        let codex = try Self.codex()
+        #expect(!Self.rows("signs").isEmpty)
+        for row in Self.rows("signs") {
+            var title: ClaudeTitle?
+            var last: TerminalEvent?
+            var now: Int64 = 0
+            var seenAt: Int64 = 0
+            var answeredAt: Int64 = 0
+            for step in row["steps"]?.arrayValue ?? [] {
+                now += 1000
+                if let text = step["title"]?.stringValue {
+                    title = ClaudeTitle.parse(text, codex)
+                } else if let hook = step["hook"] {
+                    let came = try #require(
+                        TerminalEvent.fromHook(hook.toJsonString(escaping: .relaxed), now: now, agent: codex))
+                    last = came.replaces(last) ? TerminalEvent.fromJson(came.toJson()) : last
+                } else if step["typed"] != nil {
+                    answeredAt = now
+                } else {
+                    seenAt = now
+                }
+            }
+
+            let name = row["name"]?.stringValue ?? ""
+            let activity = TerminalPulse.of(title, last, seenAt: seenAt, answeredAt: answeredAt)
+            let signs = SessionCounts.of([(id: "s", activity: activity)]).marks
+                .filter { $0.count > 0 }.map { StateSigns.text($0.sign) }.joined()
+            let says = TerminalPulse.says(activity, last)
+
+            #expect(signs == row["sign"]?.stringValue ?? "", "\(name)")
+            #expect(says?.kind.rawValue == row["says"]?.stringValue, "\(name)")
+            #expect(says?.detail == row["detail"]?.stringValue, "\(name)")
+        }
+    }
+
     @Test
     func theGuardReadsTheShellBehindBashAndAnswersAsCodexUnderstands() throws {
         let codex = try Self.codex()

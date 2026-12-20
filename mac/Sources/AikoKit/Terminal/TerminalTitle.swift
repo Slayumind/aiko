@@ -143,19 +143,25 @@ public struct ClaudeTitle: Sendable, Equatable {
     public let working: Bool
     public let name: String
 
-    public init(working: Bool, name: String) {
+    /// The title itself says that the agent waits for the person (AgentDescription.titleAsks).
+    public let asks: Bool
+
+    public init(working: Bool, name: String, asks: Bool = false) {
         self.working = working
         self.name = name
+        self.asks = asks
     }
 
     /// The title of a session of this agent. One whose title does not name the conversation says only
-    /// whether a turn goes on, by the turning sign at its start.
+    /// whether a turn goes on, by the turning sign at its start, and whether it waits for the person.
     public static func parse(_ title: String?, _ agent: AgentDescription) -> ClaudeTitle? {
         if agent.namesTitle {
             return parse(title)
         }
-        let first = (title ?? "").trimmingCharacters(in: .whitespacesAndNewlines).unicodeScalars.first
-        return ClaudeTitle(working: first.map(isSpinner) ?? false, name: "")
+        let text = (title ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        return ClaudeTitle(
+            working: text.unicodeScalars.first.map(isSpinner) ?? false, name: "",
+            asks: agent.titleAsks.contains { text.hasPrefix($0) })
     }
 
     /// Nil for a title that is not one of Claude Code.

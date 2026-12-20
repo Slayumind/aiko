@@ -329,6 +329,12 @@ public enum TerminalHooks {
 /// The twin of TerminalPulse in TerminalEvent.cs.
 public enum TerminalPulse {
     public static func of(_ title: ClaudeTitle?, _ last: TerminalEvent?, seenAt: Int64, answeredAt: Int64) -> TerminalActivity {
+        // A title that asks stays until the question is answered, so a key that only moves in the
+        // list of answers changes nothing.
+        if title?.asks == true {
+            return .waiting
+        }
+
         if let last, last.isWaiting, last.at > answeredAt {
             return .waiting
         }
@@ -341,6 +347,15 @@ public enum TerminalPulse {
             return .done
         }
         return .idle
+    }
+
+    /// What the row says the session does; nil when the sign alone says it. A session that waits with
+    /// no event of its own asks a question: only its title told so.
+    public static func says(_ activity: TerminalActivity, _ last: TerminalEvent?) -> TerminalEvent? {
+        if activity == .waiting, last?.isWaiting != true {
+            return TerminalEvent(kind: .asksQuestion, detail: "", at: last?.at ?? 0)
+        }
+        return last?.kind == .finished ? nil : last
     }
 
     /// Whether input that went to the program was typed by the person. The terminal also sends

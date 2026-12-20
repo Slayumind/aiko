@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Aiko.Core.Guard;
+using Aiko.Core.Series;
 using Aiko.Core.Terminal;
 
 namespace Aiko.Core.Tests;
@@ -72,6 +73,54 @@ public class CodexSessionTests
         }
 
         Assert.Equal("the subject", ClaudeTitle.Parse("✳ the subject", AgentCatalog.Claude)?.SessionName);
+    }
+
+    /// From the hook and the title to the sign the tab of the environment and the island draw.
+    [Fact]
+    public void The_tab_and_the_island_show_what_Codex_does()
+    {
+        var wrong = new List<string>();
+        foreach (var row in Cases.GetProperty("signs").EnumerateArray())
+        {
+            ClaudeTitle? title = null;
+            TerminalEvent? last = null;
+            long now = 0, seenAt = 0, answeredAt = 0;
+            foreach (var step in row.GetProperty("steps").EnumerateArray())
+            {
+                now += 1000;
+                if (step.TryGetProperty("title", out var text))
+                {
+                    title = ClaudeTitle.Parse(text.GetString(), Codex);
+                }
+                else if (step.TryGetProperty("hook", out var hook))
+                {
+                    var came = TerminalEvent.FromHook(hook.GetRawText(), now, Codex)!;
+                    last = came.Replaces(last) ? TerminalEvent.FromJson(came.ToJson()) : last;
+                }
+                else if (step.TryGetProperty("typed", out _))
+                {
+                    answeredAt = now;
+                }
+                else
+                {
+                    seenAt = now;
+                }
+            }
+
+            var name = row.GetProperty("name").GetString();
+            var activity = TerminalPulse.Of(title, last, seenAt, answeredAt);
+            var signs = string.Concat(SessionCounts.Of([("s", activity)]).Marks.Where(mark => mark.Count > 0).Select(mark => StateSigns.Text(mark.Sign)));
+            var says = TerminalPulse.Says(activity, last);
+
+            if ((row.GetProperty("sign").GetString() ?? "") != signs
+                || !string.Equals(row.GetProperty("says").GetString(), says?.Kind.ToString(), StringComparison.OrdinalIgnoreCase)
+                || row.GetProperty("detail").GetString() != says?.Detail)
+            {
+                wrong.Add($"{name}: sign '{signs}', says {says?.Kind} '{says?.Detail}'");
+            }
+        }
+
+        Assert.True(wrong.Count == 0, string.Join("\n", wrong));
     }
 
     [Fact]
