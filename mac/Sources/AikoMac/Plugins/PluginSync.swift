@@ -95,6 +95,14 @@ enum SkillShelf {
         return changed
     }
 
+    /// Copies the plugin as it ships into this folder and says its version; nil when this build has
+    /// none.
+    static func copyPlugin(to target: String) -> String? {
+        guard shipped != nil else { return nil }
+        _ = copy(to: target)
+        return SkillPlugin.versionOf(try? String(contentsOfFile: manifestIn(target), encoding: .utf8))
+    }
+
     private static func copy(to target: String) -> Bool {
         let manager = FileManager.default
         let names = (manager.enumerator(atPath: source)?.allObjects as? [String]) ?? []
@@ -219,6 +227,7 @@ enum PluginSync {
 
     private static func reconcile(_ why: String, updatePersona: Bool) {
         let environments = EnvironmentSettings.fromJson(read(Store.folders.environmentsFile))
+        AgentPluginSync.reconcile(environments)
         let skills = SkillShelf.skills
 
         let folders = environments.environments

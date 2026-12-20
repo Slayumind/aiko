@@ -41,6 +41,13 @@ public enum SessionKeyAction
     AllowSession,
     Refuse,
     Later,
+
+    /// The strip about the hooks of an agent (D-649): Enter puts the command of the list into its
+    /// line, Esc puts the review off. Put off, the strip comes back with the next start of the session,
+    /// and the person can type the command in the agent: a pair without a key would break the rule of
+    /// one key for one action.
+    ShowHooks,
+    HooksLater,
 }
 
 /// What the list of sessions is busy with: the keys line answers it.
@@ -56,6 +63,10 @@ public enum ListMode
 
     /// The open session waits for a yes to a command that cannot be undone (D-594).
     Guarding,
+
+    /// The open session asks to review the hooks of Aiko in its agent.
+    Hooks,
+
 }
 
 /// One pair of the keys line and what it does.
@@ -70,8 +81,10 @@ public static class SessionKeys
     /// The keys line at the bottom of the window. hasSession: the environment has a chosen
     /// session; without one only a new session and the search are left. folded: the list is
     /// folded away, so Ctrl+B unfolds it. input: the kind of the chosen session while its program
-    /// takes text, whose keys stand at the end of the line; null when nothing takes text.
-    public static IReadOnlyList<SessionKey> For(ListMode mode, bool hasSession, bool folded, SessionKind? input = null) => mode switch
+    /// takes text, whose keys stand at the end of the line; null when nothing takes text. agentsRename:
+    /// the agent takes the key of a new name itself, so the line has no pair for it: a pair has a key
+    /// (one key for one action), and the name still changes by a double click.
+    public static IReadOnlyList<SessionKey> For(ListMode mode, bool hasSession, bool folded, SessionKind? input = null, bool agentsRename = false) => mode switch
     {
         ListMode.Closing =>
         [
@@ -85,6 +98,11 @@ public static class SessionKeys
             new(SessionKeyAction.Refuse, new KeyPair(InputMap.Key(InputAction.Refuse), Strings.KeysRefuse, KeyTone.Danger)),
             new(SessionKeyAction.Later, new KeyPair(InputMap.Key(InputAction.Back), Strings.KeysLater)),
         ],
+        ListMode.Hooks =>
+        [
+            new(SessionKeyAction.ShowHooks, new KeyPair(InputMap.Key(InputAction.Open), Strings.KeysShowHooks)),
+            new(SessionKeyAction.HooksLater, new KeyPair(InputMap.Key(InputAction.Back), Strings.KeysLater)),
+        ],
         ListMode.Renaming =>
         [
             new(SessionKeyAction.Save, new KeyPair(InputMap.Key(InputAction.Open), Strings.KeysSave)),
@@ -96,7 +114,7 @@ public static class SessionKeys
             Toggle(folded),
             New,
             new(SessionKeyAction.Close, new KeyPair(InputMap.Key(InputAction.CloseSession), Strings.KeysClose, KeyTone.Danger)),
-            new(SessionKeyAction.Rename, new KeyPair(InputMap.Key(InputAction.Rename), Strings.KeysRename)),
+            .. agentsRename ? Array.Empty<SessionKey>() : [new(SessionKeyAction.Rename, new KeyPair(InputMap.Key(InputAction.Rename), Strings.KeysRename))],
             Find,
             .. input is { } kind ? Input(kind) : [],
         ],

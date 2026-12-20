@@ -300,6 +300,12 @@ public class DesignSystemTests
         NoneMatch(@"""IconButton""", Sources("*.cs", "*.xaml"));
     }
 
+    /// A held pair is written "Space 0.5s", which names no key: the question before a quit did not
+    /// hear Space. The key of a pair is asked from the pair.
+    [Fact]
+    public void The_key_of_a_pair_is_not_read_from_its_label() =>
+        NoneMatch(@"KeyOf\([\w.]*Pair\.Key\)", Sources("*.cs"));
+
     /// The one hover (D-540): under the mouse words and icons grow brighter, and nothing lays a
     /// ground. A ground means "chosen", so a hover ground made a lit row look chosen and put a
     /// second plate under the cross of a lit row.

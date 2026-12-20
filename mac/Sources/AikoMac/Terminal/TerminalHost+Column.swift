@@ -115,14 +115,16 @@ extension TerminalHost {
         let hasSession = session != nil && state.stage == .none
         // The question of the guard comes first: the agent stands until it is answered (D-594).
         let mode: ListMode = state.guardStrip != nil && state.stage == .none ? .guarding
-            : state.closing != nil ? .closing : state.renaming != nil ? .renaming : .browse
+            : state.closing != nil ? .closing : state.renaming != nil ? .renaming
+            : state.stage != .none ? .browse : hooksHold ? .hooks : .browse
         // While the keys are in the panel of the work, its page says the pairs (D-590).
         if mode != .guarding, workInKeys, let page = state.workPage {
             state.keys = page.keyActions
             return
         }
         let pairs = SessionKeys.of(
-            mode, hasSession: hasSession, folded: columnFolded, input: hasSession && !stopped ? session?.kind : nil)
+            mode, hasSession: hasSession, folded: columnFolded, input: hasSession && !stopped ? session?.kind : nil,
+            agentsRename: session.map { $0.kind == .agent && Self.agentOf($0).ownKeys.contains(InputMap.key(.rename)) } ?? false)
         if state.keys.map(\.pair) != pairs.map(\.pair) {
             state.keys = pairs.map { key -> KeyAction in
                 let run: @MainActor () -> Void = { [weak self] in self?.run(key.action) }
@@ -152,6 +154,8 @@ extension TerminalHost {
         case .allowSession: answerGuard(.allowSession)
         case .refuse: answerGuard(.refuse)
         case .later: answerGuard(.back)
+        case .showHooks: answerHooks(show: true)
+        case .hooksLater: answerHooks(show: false)
         }
     }
 
@@ -162,7 +166,7 @@ extension TerminalHost {
             state.mainActions = stopped ? [KeyAction(MainKeys.resume) { [weak self] in self?.resume() }] : []
         case .noSessions:
             state.mainActions = []
-        case .problem(let problem, _, _):
+        case .problem(let problem, _, _, _):
             state.mainActions = MainKeys.notStarted(problem).map { pair in KeyAction(pair) { [weak self] in self?.solve(pair, problem) } }
         case .ask(let question):
             let pairs = MainKeys.stop(question)
@@ -180,7 +184,7 @@ extension TerminalHost {
         switch InputMap.actionOf(pair.key, [.open, .delete, .openFile]) {
         case .delete: model.sessionId.map(closeSession)
         case .openFile where problem == .failed: NSWorkspace.shared.open(URL(fileURLWithPath: Log.filePath))
-        case .openFile: URL(string: Self.claudeInstallPage).map { _ = NSWorkspace.shared.open($0) }
+        case .openFile: URL(string: installPage).map { _ = NSWorkspace.shared.open($0) }
         default: retry()
         }
     }

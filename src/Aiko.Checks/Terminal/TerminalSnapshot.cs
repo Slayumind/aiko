@@ -107,7 +107,7 @@ static class TerminalSnapshot
                 // Aiko is far from its limit and names none, unless "frame-near" puts its week at 91 %;
                 // Work is near the end of its five hours (D-569).
                 new TabView("Aiko", active == "Aiko", new SessionCounts(2, 0, 1, 0, null), at is { } percent ? new LimitBadge(LimitKind.SevenDay, percent, CardState.ToneFor(percent, DataFreshness.Live)) { ResetsAt = now.AddDays(2) } : new LimitBadge(LimitKind.FiveHour, 42, LimitTone.Normal)),
-                new TabView("Work · Kodiaks", active != "Aiko", new SessionCounts(1, 1, 0, 1, null), new LimitBadge(LimitKind.FiveHour, 82, LimitTone.Caution) { ResetsAt = now.AddMinutes(70) }),
+                new TabView("Work · Kodiaks", active != "Aiko", new SessionCounts(1, 1, 0, 1, null), new LimitBadge(LimitKind.FiveHour, 82, LimitTone.Caution) { ResetsAt = now.AddMinutes(70), Agent = part?.Contains("agents", StringComparison.Ordinal) == true ? "codex" : "" }),
             ],
             part?.StartsWith("office", StringComparison.Ordinal) == true ? OfficePage.Plan : null,
             [
@@ -145,6 +145,13 @@ static class TerminalSnapshot
             "frame-release" or "frame-near-release" => view with { OfficeLine = new OfficeLineView(new Aiko.Core.Office.SessionLine("AIKO", 44, null, "Cards & Decks", 2, 5), deck) },
             // The pages in place of a terminal, with their pairs (D-609): Claude Code missing, a start
             // that failed, a folder gone, and the question before every session stops.
+            // Two agents (D-648): the plus open into their names, and a session of the other one; the
+            // review of the hooks asked, opened and put off (D-649).
+            "frame-agents" or "frame-hooks" or "frame-hooks-opened" or "frame-hooks-later" => view with
+            {
+                Agents = [AgentCatalog.Claude, AgentCatalog.Find("codex")!],
+                Groups = [.. view.Groups.Select((group, at) => at > 0 ? group : group with { Name = "inventory-service", Rows = [.. group.Rows.Select((row, n) => n is 0 or 2 ? row with { Agent = "Codex" } : row)] })],
+            },
             "no-claude" => view with { Problem = Aiko.Core.Terminal.StartProblem.NoClaude },
             "start-failed" => view with { Problem = Aiko.Core.Terminal.StartProblem.Failed, ProblemCode = 2 },
             "folder-gone" => view with { Problem = Aiko.Core.Terminal.StartProblem.FolderGone },
@@ -158,6 +165,11 @@ static class TerminalSnapshot
         {
             Prepare(panel.Editor, shell: false);
             panel.ShowTerminalFramesForSnapshot(editor: true);
+        }
+
+        if (part?.StartsWith("frame-hooks", StringComparison.Ordinal) == true)
+        {
+            panel.ShowHooks("a1", part.EndsWith("opened", StringComparison.Ordinal) ? HooksAsk.Opened : part.EndsWith("later", StringComparison.Ordinal) ? HooksAsk.Later : HooksAsk.Asking, "Codex");
         }
 
         if (part?.StartsWith("settings", StringComparison.Ordinal) == true)
@@ -292,7 +304,7 @@ static class TerminalSnapshot
     }
 
     /// The limits behind the chips of the Office picture, Aiko at 42 % and Work at 82 % as the chips
-    /// say, for the column of decks and the spend of the dashboard.
+    /// say, the one of Work from Codex, for the column of decks and the spend of the dashboard.
     private static OfficeLive DashboardLive()
     {
         var now = DateTimeOffset.Now;
@@ -303,7 +315,9 @@ static class TerminalSnapshot
             ["Aiko"] = Limits("Aiko", 42, TimeSpan.FromMinutes(143.5)),
             ["Work"] = Limits("Work", 82, TimeSpan.FromMinutes(70.5)),
         };
-        return new OfficeLive(name => limits.GetValueOrDefault(name), () => new SessionCounts(1, 1, 0, 0, "a2"));
+        return new OfficeLive(name => name == "Work"
+            ? [new AgentLimit(AgentCatalog.ClaudeId, Limits(name, 31, TimeSpan.FromMinutes(130))), new AgentLimit("codex", limits[name])]
+            : [new AgentLimit(AgentCatalog.ClaudeId, limits[name])], () => new SessionCounts(1, 1, 0, 0, "a2"));
     }
 
     private static void Prepare(TerminalEditor editor, bool shell)

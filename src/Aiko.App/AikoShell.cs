@@ -24,6 +24,7 @@ sealed class AikoShell : IDisposable
 
     /// The face for two seconds after an event (D-211). Drawn by the icon and the island later.
     private TrayMoodPlayer? _mood;
+    private AgentLimitsWatch? _agentLimits;
     private FirstRunHost? _firstRun;
     private TerminalHost? _terminal;
 
@@ -78,6 +79,8 @@ sealed class AikoShell : IDisposable
 
         _mood = new TrayMoodPlayer(_application.Dispatcher);
         _mood.FaceChanged += OnFaceChanged;
+        _agentLimits = new AgentLimitsWatch(_application.Dispatcher);
+        _agentLimits.Changed += OnSnapshotsChanged;
         FollowMoods();
 
         var poller = new DirectPoller(_application.Dispatcher);
@@ -333,8 +336,11 @@ sealed class AikoShell : IDisposable
     private void OnSnapshotsChanged() =>
         _application.Dispatcher.BeginInvoke(() =>
         {
-            var snapshots = EnvironmentSnapshots.Combine(SettingsStore.LoadEnvironments(), _watcher.ByFile);
-            _mood?.OnLimits(snapshots);
+            if (_agentLimits is { } agents)
+            {
+                _mood?.OnLimits(SettingsStore.LoadEnvironments().Environments.Select(environment => (environment.Name, agents.All(environment, _numbers.SnapshotFor(environment.Name)))));
+            }
+
             var cards = _numbers.Cards();
             RedrawIcons();
             _island.Update(cards);
@@ -435,6 +441,12 @@ sealed class AikoShell : IDisposable
         {
             _mood?.Follow(SettingsStore.LoadEnvironments());
         }
+
+        // The limits of Codex and the like: their files are read again after a change of the settings.
+        foreach (var environment in SettingsStore.LoadEnvironments().Environments)
+        {
+            _agentLimits?.Read(environment);
+        }
     }
 
     /// Aiko quits from the tray or the settings. While programs run in the terminal the window asks
@@ -475,7 +487,7 @@ sealed class AikoShell : IDisposable
         // window on no sessions, so no program starts and terminal.json stays as it is.
         _numbers.ReadAccounts();
         var sessions = _changingNothing ? TerminalSessions.Empty : SettingsStore.LoadTerminal();
-        var terminal = new TerminalHost(environments, sessions, _numbers.SnapshotFor, _numbers.IconRows, keepsNothing: _changingNothing);
+        var terminal = new TerminalHost(environments, sessions, _numbers.SnapshotFor, _numbers.IconRows, keepsNothing: _changingNothing, agentLimits: _agentLimits);
         terminal.Closed += () =>
         {
             _terminal = null;

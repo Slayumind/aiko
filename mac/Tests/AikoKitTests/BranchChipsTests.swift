@@ -60,7 +60,8 @@ struct BranchChipsTests {
         for row in Self.chips["fit"]?.arrayValue ?? [] {
             let fit = BranchChips.fit(
                 row["room"]?.doubleValue ?? 0, name: row["name"]?.doubleValue ?? 0, mark: row["mark"]?.doubleValue ?? 0,
-                percent: row["percent"]?.doubleValue ?? 0)
+                percent: row["percent"]?.doubleValue ?? 0, agent: row["agent"]?.doubleValue ?? 0)
+            #expect(fit.agent == (row["showAgent"]?.boolValue ?? false))
             #expect(fit.mark == row["showMark"]?.boolValue && fit.percent == row["showPercent"]?.boolValue)
         }
     }

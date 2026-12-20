@@ -47,6 +47,8 @@
     { "key": "F2", "state": {}, "action": "Rename" },
     { "key": "F2", "state": { "inTerminal": true }, "action": "Rename" },
     { "key": "F2", "state": { "settingsOpen": true }, "action": "None" },
+    { "key": "F2", "state": { "inTerminal": true, "agentsKey": true }, "action": "None" },
+    { "key": "F2", "state": { "agentsKey": true }, "action": "Rename" },
     { "key": "F3", "state": {}, "action": "None" },
     { "key": "Enter", "state": {}, "action": "None" }
   ]

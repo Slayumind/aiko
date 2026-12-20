@@ -3,6 +3,9 @@ import Foundation
 public enum LimitSource: Sendable, Equatable {
     case statusLine
     case directMode
+
+    /// The file an agent beside Claude Code keeps of its session (CodexJournal).
+    case sessionFile
 }
 
 public enum DataFreshness: Sendable, Equatable {

@@ -61,6 +61,10 @@ public sealed record SessionRow(string Id, string Name, RowState State, string L
 {
     public SessionKind Kind { get; init; } = SessionKind.Agent;
 
+    /// The name of the agent when it is not the one of the environment, empty otherwise: a quiet word
+    /// at the right of the row (D-648).
+    public string Agent { get; init; } = "";
+
     /// Since when the row is in its state, in seconds since 1970: for a sleeping session when it
     /// was used last. Zero when nothing is known.
     public long Since { get; init; }
@@ -132,11 +136,14 @@ public static class SessionRows
     /// live gives the terminal of a session, or null when none was started. pinned is the Office
     /// folder of the environment: its group comes first, also with no rows (D-496). bound are the
     /// project folders of the environment: they stay in the list with no rows too (D-557).
-    public static IReadOnlyList<RowGroup> For(TerminalSessions sessions, string environment, Func<string, LiveTerminal?> live, string? pinned = null, IReadOnlyList<string>? bound = null) =>
+    public static IReadOnlyList<RowGroup> For(TerminalSessions sessions, string environment, Func<string, LiveTerminal?> live, string? pinned = null, IReadOnlyList<string>? bound = null, string usual = AgentCatalog.ClaudeId) =>
         [.. sessions.Groups(environment, pinned, bound).Select(group => new RowGroup(
             group.Folder,
             group.Name,
-            [.. group.Sessions.Select(session => Row(session, live(session.Id)))]))];
+            [.. group.Sessions.Select(session => Row(session, live(session.Id)) with { Agent = AgentOf(session, usual) })]))];
+
+    private static string AgentOf(TerminalSession session, string usual) =>
+        session.Kind == SessionKind.Shell || session.Agent == usual ? "" : AgentCatalog.Find(session.Agent)?.Name ?? "";
 
     /// How many sessions of the environment wait for the person.
     public static int Waiting(TerminalSessions sessions, string environment, Func<string, LiveTerminal?> live) =>

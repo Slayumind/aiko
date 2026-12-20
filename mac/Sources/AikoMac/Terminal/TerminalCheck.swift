@@ -393,7 +393,7 @@ enum TerminalCheck {
         let point = NSPoint(x: 400, y: 400)
         Tips.show(Strings.settings, at: point)
         let short = Tips.sizeForCheck
-        Tips.show(String(repeating: Strings.terminalNotStartedBody + " ", count: 3), at: point)
+        Tips.show(String(repeating: Strings.format(Strings.terminalNotStartedBody, AgentCatalog.claude.program) + " ", count: 3), at: point)
         let long = Tips.sizeForCheck
         Tips.cancel()
         func describe(_ size: NSSize?) -> String { size.map { "\(Int($0.width))x\(Int($0.height))" } ?? "missing" }

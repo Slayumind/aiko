@@ -175,18 +175,36 @@ public enum GuardHook {
     /// The tools whose command the hook reads.
     public static let matcher = "Bash|PowerShell"
 
+    /// The shell behind the tool Bash: an agent that runs the shell of the system calls PowerShell by
+    /// that name on Windows, and its escapes are other ones.
+    public static func bashOf(_ agent: AgentDescription, _ platform: PlatformConventions) -> GuardShell {
+        agent.systemShell && platform.fallbackShell.kind == .powerShell ? .powerShell : .bash
+    }
+
     /// The command, its folder and the shell of the tool from the hook input; nil for input that is
-    /// not a call of Bash or PowerShell.
-    public static func read(_ input: String?) -> (command: String, folder: String, shell: GuardShell)? {
+    /// not a call of Bash or PowerShell. bash is the shell behind the tool Bash.
+    public static func read(_ input: String?, bash: GuardShell = .bash) -> (command: String, folder: String, shell: GuardShell)? {
         guard let root = JsonNode.parse(input) else { return nil }
         let shell: GuardShell
         switch root["tool_name"]?.stringValue {
-        case "Bash": shell = .bash
+        case "Bash": shell = bash
         case "PowerShell": shell = .powerShell
         default: return nil
         }
 
         return (root["tool_input"]?["command"]?.stringValue ?? "", root["cwd"]?.stringValue ?? "", shell)
+    }
+
+    /// The output for an agent. One with hooks of its own rules takes a yes as silence: Codex reads
+    /// "allow" only together with a changed command, and "ask" as a failed hook that lets the command
+    /// run, so a command outside the terminal of Aiko is refused there.
+    public static func output(_ verdict: GuardVerdict, _ risk: GuardRisk?, _ agent: AgentDescription) -> String? {
+        guard agent.reviewsHooks else { return output(verdict, risk) }
+        switch verdict {
+        case .allowed, .allowedForSession: return nil
+        case .askClaude: return output(.refused, risk)
+        default: return output(verdict, risk)
+        }
     }
 
     /// The output for Claude Code; nil for pass, which prints nothing.

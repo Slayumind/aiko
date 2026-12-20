@@ -70,6 +70,10 @@ public sealed class EnvironmentsEditor
             // The Office plugin and the permission of its tools follow the Office folder (D-601).
             PluginSync.Request("office switched");
         }
+        else if (before.Environments.Sum(e => e.AgentFolders.Count) != next.Environments.Sum(e => e.AgentFolders.Count))
+        {
+            PluginSync.Request("an agent connected");
+        }
 
         Log.Write($"settings: {what}");
         Changed?.Invoke();

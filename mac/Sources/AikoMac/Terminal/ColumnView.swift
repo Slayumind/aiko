@@ -30,7 +30,7 @@ struct ColumnView: View {
         let inOffice = state.scene != nil
         return [
             ChipLook(
-                word: Strings.branchAgents, chosen: !inOffice, icon: .face(BranchChips.face(agents, state.tabs.map { $0.limit?.percent }, persona: state.persona)),
+                word: Strings.branchAgents, chosen: !inOffice, icon: .face(BranchChips.face(agents, state.tabs.map(\.room), persona: state.persona)),
                 mark: BranchChips.mark(agents), tip: tip(Strings.branchAgents, .agents, BranchChips.row(agents))
             ) { state.onBranch?(.agents) },
             ChipLook(
@@ -53,7 +53,7 @@ struct ColumnView: View {
         state.tabs.map { tab in
             ChipLook(
                 word: tab.name, chosen: tab.selected, mark: tab.selected ? nil : BranchChips.mark(tab.sessions),
-                percent: BranchChips.percent(tab.limit?.percent), step: BranchChips.tone(tab.limit?.percent),
+                percent: BranchChips.percent(tab.limit?.percent), agent: tab.limit?.agent ?? "", step: BranchChips.tone(tab.limit?.percent),
                 tip: BranchChips.row(tab.sessions)
             ) { state.onEnvironment?(tab.name) }
         }
@@ -79,6 +79,8 @@ struct ChipLook {
     var icon = Icon.none
     var mark: ChipMark?
     var percent: String?
+    /// The agent whose limit it is, where the environment has two.
+    var agent = ""
     var step = LimitStep.plain
     var tip = ""
     let pick: () -> Void
@@ -102,7 +104,7 @@ struct ChipPair: View {
 
 /// One chip (D-595): a thin frame of Hairline with the text quiet; the chosen one has the frame and
 /// the text in Ink and no ground. A glyph takes the tone of its text; the face is a picture and
-/// keeps its colours. A narrow chip drops the percent before the mark.
+/// keeps its colours. A narrow chip drops the sign of the agent first, then the percent, then the mark.
 private struct ChipView: View {
     let look: ChipLook
 
@@ -110,8 +112,10 @@ private struct ChipView: View {
 
     var body: some View {
         let tone = look.chosen ? Theme.ink : Theme.quietText
-        // The widest that fits: all of it, then without the percent, then the name alone.
+        // The widest that fits: all of it, then without the sign of the agent, without the percent, and
+        // the name alone.
         ViewThatFits(in: .horizontal) {
+            content(tone, percent: true, mark: true, who: true)
             content(tone, percent: true, mark: true)
             content(tone, percent: false, mark: true)
             content(tone, percent: false, mark: false)
@@ -128,7 +132,7 @@ private struct ChipView: View {
         .tip(look.tip)
     }
 
-    private func content(_ tone: Color, percent: Bool, mark: Bool, cut: Bool = false) -> some View {
+    private func content(_ tone: Color, percent: Bool, mark: Bool, who: Bool = false, cut: Bool = false) -> some View {
         HStack(spacing: 0) {
             icon(tone)
             Text(look.word)
@@ -138,6 +142,9 @@ private struct ChipView: View {
                 .truncationMode(.tail)
                 .fixedSize(horizontal: !cut, vertical: false)
             if percent, let words = look.percent {
+                if who, AgentSign.has(look.agent) {
+                    AgentSign(agent: look.agent, tone: LimitTint.name(look.step)).padding(.leading, 6).padding(.trailing, -4)
+                }
                 Text(words)
                     .font(Theme.mono(Theme.textSmall))
                     .foregroundStyle(LimitTint.name(look.step))

@@ -90,8 +90,9 @@ private struct DashLine: View {
     }
 }
 
-/// The cuts of the spend (mock-sp): the environments with their limit, a click picks one and turns the
-/// numbers into its shares; then the decks, the releases, the skills and the subagents.
+/// The cuts of the spend (mock-sp): the environments, a click picks one and turns the numbers into its
+/// shares, and under each the limits of its agents (AIKO-716); then the agents, the decks, the releases,
+/// the skills and the subagents.
 struct SpendPanel: View {
     @ObservedObject var screen: DashScreen
     @ObservedObject var scene: OfficeScene
@@ -102,16 +103,21 @@ struct SpendPanel: View {
         SmallText(title, Theme.ink).padding(.top, 6).padding(.bottom, 4)
         PanelLabel(Strings.dashSpendEnvironments)
         ForEach(scene.stores, id: \.environment) { store in
-            let limit = DashWaiting.limit(store.environment, scene.live.limits(store.environment), Date()).text
             PanelPair(
                 word: BracketChoice.bracketed(store.environment, view.environment == store.environment),
-                value: [weight(store.environment, view) ?? "", limit].filter { !$0.isEmpty }.joined(separator: " · "))
+                value: weight(store.environment, view) ?? "")
                 .contentShape(Rectangle())
                 .onTapGesture { screen.pickSpend(store.environment) }
                 .padding(.top, 4)
+            AccountRows(accounts: scene.live.limits(store.environment).map { AccountView.of($0, Date()) })
         }
         if !view.isEmpty {
-            PanelLabel(Strings.spendHeadDecks + " · " + (view.environment == nil ? Strings.spendUnitTokens : Strings.spendUnitShare))
+            let unit = " · " + (view.environment == nil ? Strings.spendUnitTokens : Strings.spendUnitShare)
+            // One agent is the whole sum: its number would only repeat it.
+            if view.providers.count > 1 {
+                cut(Strings.spendHeadProviders + unit, view.providers.map { (AgentCatalog.find($0.name)?.name ?? $0.name, $0.weight) }, view)
+            }
+            PanelLabel(Strings.spendHeadDecks + unit)
             // The names are cut, not the numbers: a long deck name ends in «…». The unit stands in the
             // head of the decks; the rows carry only the number.
             rows(view.decks.map { (scene.deckName($0.deck), $0.weight) }, view)
@@ -146,5 +152,52 @@ struct SpendPanel: View {
     private func release(_ row: SpendRow) -> String {
         let office = scene.stores.first { $0.office.findDeck(row.deck ?? "") != nil }?.office
         return scene.deckName(row.deck) + " · " + (Int(row.name).flatMap { office?.findRelease($0)?.name } ?? row.name)
+    }
+}
+
+/// The limits of the agents of one environment: «Claude  5ч  31%  2ч 10м», the week under it. The numbers
+/// stand at the right, one under another.
+private struct AccountRows: View {
+    let accounts: [AccountView]
+
+    var body: some View {
+        Grid(alignment: .trailing, horizontalSpacing: 8, verticalSpacing: 0) {
+            ForEach(Array(accounts.enumerated()), id: \.offset) { _, account in
+                if account.windows.isEmpty {
+                    GridRow {
+                        name(account)
+                        SmallText(account.note, Theme.quietText).fixedSize().gridCellColumns(3)
+                    }
+                }
+                ForEach(Array(account.windows.enumerated()), id: \.offset) { at, window in
+                    GridRow {
+                        if at == 0 { name(account) } else { Color.clear.frame(height: 0) }
+                        SmallText(window.name, Theme.quietText).fixedSize()
+                        SmallText(window.percent, tone(window, account)).fixedSize()
+                        SmallText(window.resets, Theme.quietText).fixedSize()
+                    }
+                }
+                if !account.windows.isEmpty, !account.note.isEmpty {
+                    GridRow {
+                        Color.clear.frame(height: 0)
+                        SmallText(account.note, Theme.quietText).fixedSize().gridCellColumns(3)
+                    }
+                }
+            }
+        }
+        .padding(.top, 2)
+        .padding(.bottom, 4)
+    }
+
+    private func name(_ account: AccountView) -> some View {
+        HStack(spacing: 6) {
+            AgentSign(agent: account.agent, tone: Theme.muted)
+            SmallText(AgentCatalog.find(account.agent)?.name ?? account.agent, Theme.muted, cut: true)
+            Spacer(minLength: 0)
+        }
+    }
+
+    private func tone(_ window: AccountWindow, _ account: AccountView) -> Color {
+        !account.note.isEmpty ? Theme.quietText : window.step == .plain ? Theme.muted : LimitTint.name(window.step)
     }
 }

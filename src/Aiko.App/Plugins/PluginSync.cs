@@ -55,6 +55,7 @@ static class PluginSync
     private static void Reconcile(string why, bool updatePersona)
     {
         var environments = SettingsStore.LoadEnvironments();
+        AgentPluginSync.Reconcile(environments);
 
         var folders = environments.Environments
             .SelectMany(e => e.ConfigDirectories.Select(folder => (Folder: folder, Environment: e, Desired: PluginPlan.Desired(e, SkillShelf.Skills))))

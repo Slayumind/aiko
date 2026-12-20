@@ -1,8 +1,11 @@
 {
   "id": "claude",
   "name": "Claude",
+  "program": "Claude Code",
   "config": { "variable": "CLAUDE_CONFIG_DIR", "folder": ".claude" },
   "conversation": "given",
+  "saved": "projects/*/{conversation}.jsonl",
+  "title": "named",
   "arguments": [
     { "when": "new", "add": ["--session-id", "{conversation}"] },
     { "when": "back", "add": ["--resume", "{conversation}"] },

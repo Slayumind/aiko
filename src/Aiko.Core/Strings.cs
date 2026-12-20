@@ -399,8 +399,8 @@ public static class Strings
             ["StateNotNow"] = ("not now", "не сейчас"),
             ["MeetAikoTurnOn"] = ("Turn on in {0}", "Включить в среде {0}"),
             ["StateOn"] = ("on", "включена"),
-            ["TerminalEditorHintPassing"] = ("Keys go to the menu of Claude Code · **{key:open}** or **{key:back}** ends it", "Клавиши уходят в меню Claude Code · **{key:open}** или **{key:back}** — закончить"),
-            ["TerminalEditorHintCompose"] = ("**{key:open}** into the line of Claude Code · **{key:newLine}** new line · **{key:back}** close", "**{key:open}** вставить в строку Claude Code · **{key:newLine}** новая строка · **{key:back}** закрыть"),
+            ["TerminalEditorHintPassing"] = ("Keys go to the menu of {0} · **{key:open}** or **{key:back}** ends it", "Клавиши уходят в меню {0} · **{key:open}** или **{key:back}** — закончить"),
+            ["TerminalEditorHintCompose"] = ("**{key:open}** into the line of {0} · **{key:newLine}** new line · **{key:back}** close", "**{key:open}** вставить в строку {0} · **{key:newLine}** новая строка · **{key:back}** закрыть"),
             ["TerminalEditorHintShellText"] = ("**{key:open}** run · **{key:complete}** path · **{key:newLine}** new line", "**{key:open}** выполнить · **{key:complete}** путь · **{key:newLine}** новая строка"),
             ["TerminalEditorHintShellEmpty"] = ("The field is empty: **{key:pick}** history, other keys go straight to the terminal", "Поле пустое — **{key:pick}** история, остальные клавиши идут прямо в терминал"),
             ["TerminalEditorHintText"] = ("**{key:open}** send · **{key:newLine}** new line · **{key:dictate}** voice", "**{key:open}** отправить · **{key:newLine}** новая строка · **{key:dictate}** голос"),
@@ -430,12 +430,12 @@ public static class Strings
             ["TerminalEventFailed"] = ("the turn failed", "ход прервался с ошибкой"),
             ["TerminalEventOutOfLimit"] = ("stopped on the limit", "упёрлась в лимит"),
             ["TerminalTitle"] = ("Aiko", "Aiko"),
-            ["TerminalStoppedLine"] = ("Claude Code stopped. The conversation is saved: press Enter to continue.", "Claude Code остановился. Разговор сохранён: нажми Enter, чтобы продолжить."),
+            ["TerminalStoppedLine"] = ("{0} stopped. The conversation is saved: press Enter to continue.", "{0} остановился. Разговор сохранён: нажми Enter, чтобы продолжить."),
             ["TerminalResume"] = ("continue", "продолжить"),
             ["TerminalChooseFolder"] = ("Choose another folder", "Выбрать другую папку"),
             ["TerminalStarting"] = ("Starting…", "Запускается…"),
-            ["TerminalNotStartedTitle"] = ("Claude Code did not start", "Claude Code не запустился"),
-            ["TerminalNotStartedBody"] = ("Aiko did not find claude on this computer.", "Aiko не нашла claude на этом компьютере."),
+            ["TerminalNotStartedTitle"] = ("{0} did not start", "{0} не запустился"),
+            ["TerminalNotStartedBody"] = ("Aiko did not find {0} on this computer.", "Aiko не нашла {0} на этом компьютере."),
             ["TerminalShellNotStartedTitle"] = ("The command line did not start", "Командная строка не запустилась"),
             ["TerminalStartFailedBody"] = ("Windows returned error {0}. The log has the details.", "Windows вернула ошибку {0}. Подробности — в журнале."),
             ["TerminalStartAgain"] = ("start again", "запустить ещё раз"),
@@ -959,6 +959,9 @@ public static class Strings
             ["SpendHeadDecks"] = ("Decks", "Колоды"),
             ["SpendHeadReleases"] = ("Releases", "Релизы"),
             ["SpendHeadSkills"] = ("Skills", "Навыки"),
+            ["SpendHeadProviders"] = ("Agents", "Агенты"),
+            ["SpendNoLimits"] = ("no data", "нет данных"),
+            ["SpendLimitReset"] = ("reset", "сброшен"),
             ["SpendHeadAgents"] = ("Subagents", "Субагенты"),
             ["SpendUnitTokens"] = ("million tokens", "млн токенов"),
             ["SpendUnitShare"] = ("share", "доля"),
@@ -966,6 +969,14 @@ public static class Strings
             ["KeysWhole"] = ("open whole", "целиком"),
             ["OfficeChangeRelease"] = ("change", "сменить"),
             ["KeysAllowSession"] = ("allow in this session", "разрешить в этой сессии"),
+            ["TerminalNewSessionWith"] = ("New agent in this folder: {0}", "Новый агент в этой папке: {0}"),
+            ["HooksAskTitle"] = ("Let {0} work with Aiko", "Разреши {0} работать с Aiko"),
+            ["HooksAskText"] = ("{0} asks you once to check the hooks of Aiko. They give it your rules and the Office, and the list on the left shows whether it works or waits for you.", "{0} просит один раз проверить хуки Aiko. Через них он узнаёт твои правила и Офис, а список слева показывает, работает он или ждёт тебя."),
+            ["HooksOpenedTitle"] = ("Next, in {0}", "Дальше в самом {0}"),
+            ["HooksOpenedText"] = ("The command /hooks is in the line. Press {key:open}, then T to allow the hooks. If {0} asks something else first, answer that and come back to the command.", "Команда /hooks уже в строке. Нажми {key:open}, потом T, чтобы разрешить хуки. Если {0} сначала спросит о другом, ответь ему и вернись к команде."),
+            ["HooksLaterTitle"] = ("Hooks put off", "Хуки отложены"),
+            ["HooksLaterText"] = ("{0} answers, but it does not know the rules of Aiko, and the conversation has no sign of its state.", "{0} отвечает, но правил Aiko не знает, и знака состояния у разговора нет."),
+            ["KeysShowHooks"] = ("show the hooks", "показать хуки"),
         };
 
     public static string Get(string key) =>
@@ -2069,10 +2080,10 @@ public static class Strings
     /// on
     public static string StateOn => Get("StateOn");
 
-    /// Keys go to the menu of Claude Code · **{key:open}** or **{key:back}** ends it
+    /// Keys go to the menu of {0} · **{key:open}** or **{key:back}** ends it
     public static string TerminalEditorHintPassing => Series.InputMap.Fill(Get("TerminalEditorHintPassing"));
 
-    /// **{key:open}** into the line of Claude Code · **{key:newLine}** new line · **{key:back}**...
+    /// **{key:open}** into the line of {0} · **{key:newLine}** new line · **{key:back}** close
     public static string TerminalEditorHintCompose => Series.InputMap.Fill(Get("TerminalEditorHintCompose"));
 
     /// **{key:open}** run · **{key:complete}** path · **{key:newLine}** new line
@@ -2162,7 +2173,7 @@ public static class Strings
     /// Aiko
     public static string TerminalTitle => Get("TerminalTitle");
 
-    /// Claude Code stopped. The conversation is saved: press Enter to continue.
+    /// {0} stopped. The conversation is saved: press Enter to continue.
     public static string TerminalStoppedLine => Get("TerminalStoppedLine");
 
     /// continue
@@ -2174,10 +2185,10 @@ public static class Strings
     /// Starting…
     public static string TerminalStarting => Get("TerminalStarting");
 
-    /// Claude Code did not start
+    /// {0} did not start
     public static string TerminalNotStartedTitle => Get("TerminalNotStartedTitle");
 
-    /// Aiko did not find claude on this computer.
+    /// Aiko did not find {0} on this computer.
     public static string TerminalNotStartedBody => Get("TerminalNotStartedBody");
 
     /// The command line did not start
@@ -3749,6 +3760,15 @@ public static class Strings
     /// Skills
     public static string SpendHeadSkills => Get("SpendHeadSkills");
 
+    /// Agents
+    public static string SpendHeadProviders => Get("SpendHeadProviders");
+
+    /// no data
+    public static string SpendNoLimits => Get("SpendNoLimits");
+
+    /// reset
+    public static string SpendLimitReset => Get("SpendLimitReset");
+
     /// Subagents
     public static string SpendHeadAgents => Get("SpendHeadAgents");
 
@@ -3769,4 +3789,28 @@ public static class Strings
 
     /// allow in this session
     public static string KeysAllowSession => Get("KeysAllowSession");
+
+    /// New agent in this folder: {0}
+    public static string TerminalNewSessionWith => Get("TerminalNewSessionWith");
+
+    /// Let {0} work with Aiko
+    public static string HooksAskTitle => Get("HooksAskTitle");
+
+    /// {0} asks you once to check the hooks of Aiko. They give it your rules and the Office, and...
+    public static string HooksAskText => Get("HooksAskText");
+
+    /// Next, in {0}
+    public static string HooksOpenedTitle => Get("HooksOpenedTitle");
+
+    /// The command /hooks is in the line. Press {key:open}, then T to allow the hooks. If {0} as...
+    public static string HooksOpenedText => Series.InputMap.Fill(Get("HooksOpenedText"));
+
+    /// Hooks put off
+    public static string HooksLaterTitle => Get("HooksLaterTitle");
+
+    /// {0} answers, but it does not know the rules of Aiko, and the conversation has no sign of ...
+    public static string HooksLaterText => Get("HooksLaterText");
+
+    /// show the hooks
+    public static string KeysShowHooks => Get("KeysShowHooks");
 }

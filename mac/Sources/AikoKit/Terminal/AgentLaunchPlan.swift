@@ -7,6 +7,9 @@ import Foundation
 /// for the id of the session. onDisk: the file of the conversation is there. Claude Code writes it only after the first message, so a
 /// session that started and stopped before one has nothing to resume. firstPrompt is the first
 /// message of a new conversation, such as "plan the day" from the Office; empty for none.
+/// bridgePath is the program the hooks run; empty when it was not found. account is the folder of
+/// Claude Code of the environment, by which the bridge knows the environment for every agent. office:
+/// the environment has its Office. sandbox is only for the cases of Windows.
 public struct LaunchRequest: Sendable, Equatable {
     public let configDirectory: String
     public let userProfile: String
@@ -21,11 +24,16 @@ public struct LaunchRequest: Sendable, Equatable {
     /// A new conversation starts in the plan mode of Claude Code, as a session of a card or a
     /// release opened from the Office does.
     public let planning: Bool
+    public let bridgePath: String
+    public let account: String
+    public let office: Bool
+    public let sandbox: Bool
 
     public init(
         configDirectory: String, userProfile: String, environmentName: String, sessionId: String, started: Bool,
         hooksFile: String = "", onDisk: Bool = true, conversationId: String = "", picturesFolder: String = "",
-        firstPrompt: String = "", planning: Bool = false
+        firstPrompt: String = "", planning: Bool = false, bridgePath: String = "", account: String = "",
+        office: Bool = false, sandbox: Bool = false
     ) {
         self.configDirectory = configDirectory
         self.userProfile = userProfile
@@ -38,6 +46,10 @@ public struct LaunchRequest: Sendable, Equatable {
         self.picturesFolder = picturesFolder
         self.firstPrompt = firstPrompt
         self.planning = planning
+        self.bridgePath = bridgePath
+        self.account = account
+        self.office = office
+        self.sandbox = sandbox
     }
 }
 
@@ -79,7 +91,9 @@ public struct AgentLaunchPlan: Sendable, Equatable {
     }
 
     /// The parts of the description that hold for this start, in its order.
-    private static func argumentsOf(_ agent: AgentDescription, _ request: LaunchRequest) -> [String] {
+    private static func argumentsOf(
+        _ agent: AgentDescription, _ request: LaunchRequest, only: ArgumentMoment? = nil
+    ) -> [String] {
         // Claude Code gets the id from Aiko before the first turn, so it is known even when the
         // agent never answers. After that the same id brings the conversation back, once it is saved.
         let conversation = agent.conversationOf(request.sessionId, request.conversationId)
@@ -91,6 +105,12 @@ public struct AgentLaunchPlan: Sendable, Equatable {
                 return !back
             case .back:
                 return back
+            case .sandbox:
+                return request.sandbox
+            case .aiko:
+                return !request.bridgePath.isEmpty
+            case .office:
+                return !request.bridgePath.isEmpty && request.office
             case .hooks:
                 // The hook of the terminal tells the row what the session does, in every
                 // environment, with the personality or without it.
@@ -106,6 +126,15 @@ public struct AgentLaunchPlan: Sendable, Equatable {
             case .prompt:
                 return !back && !request.firstPrompt.isEmpty
             }
+        }
+
+        // A path inside the text of a setting; in the text of a command a space needs quotes.
+        func told(_ argument: String) -> String {
+            argument
+                .replacingOccurrences(of: "{bridge}", with: quoted(request.bridgePath))
+                .replacingOccurrences(of: "{account}", with: quoted(request.account))
+                .replacingOccurrences(of: "{bridgePath}", with: request.bridgePath)
+                .replacingOccurrences(of: "{accountPath}", with: request.account)
         }
 
         // Only a whole argument is replaced, so a message of the person is never read as a name.
@@ -124,7 +153,22 @@ public struct AgentLaunchPlan: Sendable, Equatable {
             }
         }
 
-        return agent.arguments.filter { holds($0.when) }.flatMap(\.add).map(filled)
+        return agent.arguments.filter { holds($0.when) && (only == nil || $0.when == only) }.flatMap { part in
+            part.add.map { part.when == .aiko || part.when == .office ? told($0) : filled($0) }
+        }
+    }
+
+    private static func quoted(_ path: String) -> String { path.contains(" ") ? "\"\(path)\"" : path }
+
+    /// What the person reviews when the agent asks about the hooks of Aiko: the same text is the same
+    /// review. Empty for an agent that asks nothing, and without the bridge.
+    public static func hooksText(_ agent: AgentDescription, _ request: LaunchRequest) -> String {
+        hooksArguments(agent, request).joined(separator: "\n")
+    }
+
+    /// The arguments that bring the hooks alone, to ask the agent about them.
+    public static func hooksArguments(_ agent: AgentDescription, _ request: LaunchRequest) -> [String] {
+        agent.reviewsHooks && !request.bridgePath.isEmpty ? argumentsOf(agent, request, only: .aiko) : []
     }
 
     /// A shell of a session (D-350): the environment of the session, so a claude typed in it runs

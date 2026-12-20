@@ -66,13 +66,13 @@ try
             break;
         case BridgeJob.TerminalHook:
             // It comes with --settings, so it runs in every environment, with the personality or without it.
-            RecordTerminalEvent(input);
+            RecordTerminalEvent(input, Aiko.Core.Terminal.TerminalEvent.AgentFrom(args));
             break;
         case BridgeJob.Hook:
             RecordActivity(configDirectory, input);
             break;
         case BridgeJob.Guard:
-            return GuardCommand(input);
+            return GuardCommand(input, Aiko.Core.Terminal.TerminalEvent.AgentFrom(args));
         default:
             RunStatusLine(configDirectory, input);
             break;
@@ -88,11 +88,11 @@ return 0;
 /// The hook before a command that cannot be undone (D-594). Outside the terminal of Aiko Claude Code
 /// asks itself; inside it the question goes to the window and the hook waits for the answer.
 /// Anything that goes wrong is a refusal: exit code 2 blocks the command.
-static int GuardCommand(string input)
+static int GuardCommand(string input, AgentDescription agent)
 {
     try
     {
-        if (Aiko.Core.Guard.GuardHook.Read(input) is not { } call)
+        if (Aiko.Core.Guard.GuardHook.Read(input, Aiko.Core.Guard.GuardHook.BashOf(agent, ThisComputer.Platform)) is not { } call)
         {
             return 0;
         }
@@ -108,7 +108,11 @@ static int GuardCommand(string input)
         var verdict = Aiko.Core.Terminal.TerminalEvent.FileName(session) is not null
             ? AllowedForSession(session, risk) ?? AskWindow(session!, risk, folder)
             : Aiko.Core.Guard.GuardVerdict.AskClaude;
-        WriteOutput(Aiko.Core.Guard.GuardHook.Output(verdict, risk) + "\n");
+        if (Aiko.Core.Guard.GuardHook.Output(verdict, risk, agent) is { } output)
+        {
+            WriteOutput(output + "\n");
+        }
+
         return 0;
     }
     catch (Exception)
@@ -241,10 +245,10 @@ static void RecordActivity(string configDirectory, string input)
 
 /// The last event of a session of the terminal, for its row. The session is named by the variable
 /// Aiko gave it, not by the id in the input: a file name never comes from what Claude Code sends.
-static void RecordTerminalEvent(string input)
+static void RecordTerminalEvent(string input, AgentDescription agent)
 {
     var file = Aiko.Core.Terminal.TerminalEvent.FileName(Environment.GetEnvironmentVariable(Aiko.Core.Terminal.TerminalEvent.SessionVariable));
-    if (file is null || Aiko.Core.Terminal.TerminalEvent.FromHook(input, DateTimeOffset.Now.ToUnixTimeMilliseconds(), AgentCatalog.Claude) is not { } terminalEvent)
+    if (file is null || Aiko.Core.Terminal.TerminalEvent.FromHook(input, DateTimeOffset.Now.ToUnixTimeMilliseconds(), agent) is not { } terminalEvent)
     {
         return;
     }

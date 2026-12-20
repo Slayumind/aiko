@@ -71,6 +71,15 @@ final class TerminalState: ObservableObject {
     /// The question of the guard the chosen session waits on (D-594).
     @Published var guardStrip: GuardStrip?
 
+    /// The review of the hooks of Aiko in the agent of the chosen session (D-649).
+    @Published var hooksStrip: HooksStrip?
+
+    /// The agents of the environment for the plus of a folder: its own first (D-648).
+    @Published var agentChoices: [AgentDescription] = [AgentCatalog.claude]
+
+    /// The program of the chosen session in a sentence: «Claude Code», «Codex».
+    @Published var program = AgentCatalog.claude.program
+
     /// Enter or the pair of a session whose program ended (MainKeys.resume).
     var onResume: (() -> Void)?
 
@@ -80,7 +89,8 @@ final class TerminalState: ObservableObject {
     var onMove: ((String, String?) -> Void)?
     /// A drag ended where it began: the list follows the sessions again.
     var onDragEnded: (() -> Void)?
-    var onNew: ((String, SessionKind) -> Void)?
+    /// The agent is the id the person picked at the plus; nil for a command line.
+    var onNew: ((String, SessionKind, String?) -> Void)?
     /// A double click on a name asks to change it; then the new name, or nil for the old one.
     var onAskRename: ((String) -> Void)?
     var onRenamed: ((String, String?) -> Void)?
@@ -110,12 +120,17 @@ extension TerminalState {
     }
 }
 
-/// An environment on its chip: the limit closer to its end, and what its agents do.
+/// An environment on its chip: the limit closer to its end, of the agent closer to its end, and what its
+/// agents do. open is the limit the window speaks for (LimitBadge.open): of the agent of the open talk,
+/// of Claude with no talk open; the frame and the names of the folders follow it. room is how full the
+/// freest agent of the environment is, for the face.
 struct TabItem: Equatable {
     let name: String
     let selected: Bool
     let limit: LimitBadge?
+    let open: LimitBadge?
+    let room: Int?
     let sessions: SessionCounts
 
-    var tone: LimitTone { limit?.tone ?? .unknown }
+    var tone: LimitTone { open?.tone ?? .unknown }
 }

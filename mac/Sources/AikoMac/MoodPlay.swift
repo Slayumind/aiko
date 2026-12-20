@@ -14,7 +14,7 @@ final class MoodPlay {
     /// The names of the environments whose sessions may bring a face, and the snapshot names of
     /// their folders. Kept lower cased, the way the Windows set ignores case.
     private var talking: Set<String> = []
-    private var percents: [String: Int] = [:]
+    private var room: Int?
     private var showing: FaceMoment?
 
     /// The face to draw, or nil for the rings.
@@ -36,25 +36,22 @@ final class MoodPlay {
         } else if !TrayMood.hasFace(environments), activity != nil {
             activity?.stop()
             activity = nil
-            percents = [:]
+            room = nil
             hide()
         }
     }
 
     /// Called with every new set of limits, named by environment.
-    func onLimits(_ snapshots: [LimitSnapshot]) {
+    func onLimits(_ environments: [(name: String, agents: [AgentLimit])]) {
         guard activity != nil else { return }
 
+        // Aiko gets tired only when no environment where she talks has an agent with room left.
         let now = Date()
-        for snapshot in snapshots where talking.contains(snapshot.environment.lowercased()) {
-            let key = snapshot.environment.lowercased()
-            let percent = TrayMood.highestPercent(snapshot, now)
-            let before = percents[key]
-            percents[key] = percent
-
-            if let face = TrayMood.forLimit(before, percent) {
-                show(face)
-            }
+        let rooms = environments.filter { talking.contains($0.name.lowercased()) }.map { LimitBadge.room($0.agents, now) }
+        let before = room
+        room = TrayMood.room(rooms)
+        if let face = TrayMood.forLimit(before, room) {
+            show(face)
         }
     }
 

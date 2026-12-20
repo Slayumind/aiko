@@ -26,6 +26,17 @@ kept is listed in **Where Aiko keeps things**.
 - **Whether Codex is signed in.** In the settings of an environment Aiko runs `codex login status` and
   reads only whether it succeeded. When you connect an account, Aiko runs `codex login`, and you sign
   in at OpenAI in your browser. Aiko never opens the files Codex keeps and never sees its token.
+- **What a Codex session gets from Aiko.** When you start one in Aiko's terminal, Aiko gives it the
+  working agreement, the skills, the guard, and the Office where you turned it on, for that run only.
+  What the model reads there goes to OpenAI, as the rest of the session does. The personality and the
+  memory are not given to Codex. Aiko asks Codex itself whether you allowed its hooks, and looks for a
+  saved conversation by the name of its file, without opening it. On Windows Aiko also runs one empty
+  command in Codex's sandbox, to see whether that sandbox works on your computer.
+- **What your Codex limits are, and what Codex spent.** Codex keeps a file of every session in the folder
+  of the environment. Aiko reads the end of the newest ones for the percentages, their reset times and
+  the end of a limit, and keeps them in memory. For the Spend view it reads the token counts of each
+  answer, the model and the folder, as it does for Claude Code. Your messages and the answers in the
+  same file are not kept.
 - **The access token, in direct mode only.** See **The token**.
 - **Session events, where the personality is on.** A hook reads the kind of event (working, waiting
   for you, finished, failed, ended) and the session ID, and keeps the state and the time in a small
@@ -41,8 +52,8 @@ kept is listed in **Where Aiko keeps things**.
   the host of a web page. Your messages and the model's answers are not read. Only the last event is
   kept, and the file goes away when you close the session. The session's name is the title the
   program sets for its terminal.
-- **Commands before they run, in every environment.** Before Claude Code runs a Bash or PowerShell
-  command, Aiko's guard checks the command and its folder for things that can't be undone:
+- **Commands before they run, in every environment.** Before Claude Code, or Codex in Aiko's
+  terminal, runs a Bash or PowerShell command, Aiko's guard checks the command and its folder for things that can't be undone:
   `git push`, `git reset --hard`, `git clean -f`, deleting a whole folder or anything outside the
   project folder. Other commands run as before and nothing of them is kept. When a session in Aiko's
   terminal runs one of these, Aiko keeps the command, its folder and the time in `permissions` until
@@ -78,11 +89,12 @@ kept is listed in **Where Aiko keeps things**.
   read, change and erase the memory on the Personality page or in the file. Turning the personality
   off does not erase it. Aiko never sends it anywhere; the model sees it as it sees everything else
   in the session.
-- **The terminal window.** Its sessions are real terminals: Claude Code or a shell, run as you would
+- **The terminal window.** Its sessions are real terminals: Claude Code, Codex or a shell, run as you would
   run them yourself. Aiko shows what they print and passes your keys to them, and doesn't store, log
   or send any of it on its own. Two features of a shell session ask Claude Code when you start them:
   see **Explain and suggest**. `terminal.json` keeps each session's name, folder, environment and the
-  ID of its Claude Code conversation, never the conversation itself.
+  ID of its conversation, never the conversation itself, and a short hash of the hooks you allowed
+  in Codex.
 
 ## What Aiko sends
 
@@ -212,7 +224,7 @@ Without direct mode, Aiko never touches the token.
   model in `models` (`~/Library/Caches/Aiko/models` on macOS), `permissions`, `limit-voice`, the
   session state files and `memory-given.json`, the pictures for Aiko's taskbar button in `pin`,
   Aiko's plugins (rules everywhere, personality and Office where those are on) and the local
-  marketplace with the skills.
+  marketplaces with the skills, one for Claude Code and one for Codex.
 - Windows Credential Manager or the macOS Keychain: the OpenAI key, if you saved one.
 - `%USERPROFILE%\.claude*\settings.json`: the status line, Aiko's marketplace and plugins, and the
   permission rules that let the model use the memory and Office tools without asking each time, with
@@ -220,7 +232,8 @@ Without direct mode, Aiko never touches the token.
   that environment. Claude Code keeps its own copies of the plugins in its
   `plugins` folder.
 - `%USERPROFILE%\.codex-<name>`, one for each environment where you connected Codex: Codex keeps its
-  sign-in and its own files there. Aiko leaves your usual `.codex` folder alone.
+  sign-in and its own files there, and installs Aiko's skills as its plugins. Aiko leaves your usual
+  `.codex` folder alone.
 - The Office folder of each environment where the Office is on, `~\Aiko\office-<name>` unless you
   chose another: `office.json`, `archive.json`, `backups`, `spend-*.json` and `spend-read.json`.
 - The taskbar shortcut, if you pinned Aiko: while the window is open, its icon shows her face and

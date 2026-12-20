@@ -72,11 +72,11 @@ public static class TrayMood
         return was >= TiredAt && now < TiredAt ? AikoFace.Fresh : null;
     }
 
-    /// The fullest window of an environment, with a window past its reset counted as empty.
-    public static int? HighestPercent(LimitSnapshot snapshot, DateTimeOffset now) =>
-        snapshot.HasData
-            ? snapshot.Windows.Max(window => snapshot.StatusAt(now, window.Kind)?.Percent ?? 0)
-            : null;
+    /// How full the freest environment is, by the room of each (LimitBadge.Room): Aiko is tired only
+    /// when no environment has room left (D-623). An environment without numbers counts as one with
+    /// room; null when nothing is known anywhere. Rows: spec/cases/agent-limits, "room".
+    public static int? Room(IReadOnlyList<int?> rooms) =>
+        rooms.Any(room => room is not null) ? rooms.Min(room => room ?? 0) : null;
 
     /// What is on the icon after an event. A face that asks for the person, or says something went
     /// wrong, is not pushed away by a calmer one that comes a moment later.

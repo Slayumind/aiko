@@ -42,6 +42,7 @@ sealed partial class TerminalHost
     // What each running session of Claude Code does (D-352): its title, its last hook event, and
     // when the person last looked at it and typed into it, in milliseconds.
     private readonly TerminalEvents _events;
+    private readonly AgentLimitsWatch _agentLimits;
 
     /// The questions of the guard before a command that cannot be undone (D-594).
     private readonly GuardAsks _guard;
@@ -73,7 +74,7 @@ sealed partial class TerminalHost
     /// limitsOf gives the latest limits of an environment by its name. iconRows: what the tray icon
     /// draws, for the taskbar button (D-409). A check keeps nothing:
     /// terminal.json is not written.
-    public TerminalHost(EnvironmentSettings settings, TerminalSessions sessions, Func<string, LimitSnapshot?> limitsOf, Func<(CardRow? Ring, CardRow? Dot)> iconRows, bool keepsNothing = false)
+    public TerminalHost(EnvironmentSettings settings, TerminalSessions sessions, Func<string, LimitSnapshot?> limitsOf, Func<(CardRow? Ring, CardRow? Dot)> iconRows, bool keepsNothing = false, AgentLimitsWatch? agentLimits = null)
     {
         _keepsNothing = keepsNothing;
         _settings = settings;
@@ -100,6 +101,15 @@ sealed partial class TerminalHost
         Button = new TaskbarButton(_window, iconRows);
         Button.Update();
         _window.MayClose = MayCloseWindow;
+        // The shell keeps the limits of the agents for the tray too; a check makes its own.
+        _agentLimits = agentLimits ?? new AgentLimitsWatch(_window.Dispatcher);
+        _agentLimits.Changed += LimitsChanged;
+        _window.Closed += (_, _) => _agentLimits.Changed -= LimitsChanged;
+        foreach (var environment in settings.Environments)
+        {
+            _agentLimits.Read(environment);
+        }
+
         _events = new TerminalEvents(_window.Dispatcher);
         _events.Changed += EventCame;
         _guard = new GuardAsks(_window.Dispatcher);
@@ -127,7 +137,7 @@ sealed partial class TerminalHost
             _keys.PlainKey = PlainKeyPressed;
 
             // The question of the guard answers to Y and N wherever the keyboard is (D-594).
-            _keys.QuestionKey = _panel.GuardKey;
+            _keys.QuestionKey = (key, control) => _panel.GuardKey(key, control) || _panel.HooksKey(key, control);
             _keys.TerminalTab = shift =>
             {
                 // Tab takes the grey hint of Claude Code, Shift+Tab changes its mode.
@@ -208,7 +218,8 @@ sealed partial class TerminalHost
             Draw();
         };
         _panel.CreateAsked += PickFolderQuickly;
-        _panel.GroupCreateAsked += StartIn;
+        _panel.GroupCreateAsked += (folder, kind, agent) => StartIn(folder, kind, agent: agent);
+        _panel.HooksAnswered += HooksAnswered;
         _panel.FolderOpenAsked = OpenInExplorer;
         _panel.PaletteClosed += FocusOpenTerminal;
         _panel.KeysBackAsked += FocusOpenTerminal;
@@ -230,7 +241,7 @@ sealed partial class TerminalHost
         };
         _panel.SearchAsked += Search;
         _panel.RetryAsked += RetryStart;
-        _panel.InstallPageAsked += () => Process.Start(new ProcessStartInfo(ClaudeInstallPage) { UseShellExecute = true });
+        _panel.InstallPageAsked += () => Process.Start(new ProcessStartInfo(InstallPage()) { UseShellExecute = true });
         _panel.LogAsked += () => Process.Start(new ProcessStartInfo(Log.FilePath) { UseShellExecute = true });
 
         // The keys of a settings page and of its question come first (D-558): a letter the page
@@ -337,7 +348,8 @@ sealed partial class TerminalHost
 
     /// A step that stops every session: quit, restart for an update, remove Aiko or start over
     /// (D-351). While programs run, the window comes forward with the question and the step runs
-    /// only after the person agrees. The open settings step aside so the question is seen.
+    /// only after the person agrees. The open settings or the Office step aside so the question is
+    /// seen, and it takes the keyboard.
     public void AskToStop(StopReason reason, Action step) => Ask(reason, step, AnyRunning);
 
     /// An environment goes: only its own running sessions are asked about, and after a yes they stop
@@ -370,6 +382,7 @@ sealed partial class TerminalHost
         }
 
         _stopping = (reason, step);
+        CloseOffice();
         if (_settingsPanel is { } settings)
         {
             _settingsBeforeAsking = settings.CurrentPage;
@@ -378,6 +391,7 @@ sealed partial class TerminalHost
 
         Activate();
         Draw();
+        GiveKeys();
     }
 
     /// Aiko quits: the window closes without asking, and every terminal ends with it.
@@ -418,7 +432,11 @@ sealed partial class TerminalHost
     }
 
     /// New limits arrived: the percentage in the title follows them.
-    public void LimitsChanged() => Draw();
+    public void LimitsChanged()
+    {
+        EndsOnTheLimit();
+        Draw();
+    }
 
     // ---- what the person did ----
 
@@ -505,6 +523,9 @@ sealed partial class TerminalHost
         }
     }
 
+    /// The same once the window has drawn what it shows now.
+    private void GiveKeys() => _window.Dispatcher.BeginInvoke(FocusOpenTerminal, System.Windows.Threading.DispatcherPriority.Input);
+
     /// The editor takes the keys again, after a palette, a dialog or a click in the terminal: the
     /// keyboard is always there (D-354, D-369).
     private void FocusOpenTerminal()
@@ -527,7 +548,12 @@ sealed partial class TerminalHost
             return;
         }
 
-        if (_panel.Editor.Wanted)
+        // A page in place of the terminal answers with keys of its own; the terminal under it is hidden.
+        if (_panel.HasPagePairs)
+        {
+            _panel.FocusPage();
+        }
+        else if (_panel.Editor.Wanted)
         {
             _panel.Editor.FocusText();
         }
@@ -553,12 +579,11 @@ sealed partial class TerminalHost
 
     private static void CopyText(string text) => Copying.Text(text);
 
-    /// A new session in a folder, in the environment of the open tab, with no question.
-    private void StartIn(string folder, SessionKind kind) => StartIn(folder, kind, "");
-
-    /// The same with a first message for Claude Code; empty for none. planning: the session starts
-    /// in the plan mode, as a session of the Office does.
-    private string? StartIn(string folder, SessionKind kind, string prompt, bool planning = false)
+    /// A new session in a folder, in the environment of the open tab, with no question. prompt: a
+    /// first message for the agent; empty for none. planning: the session starts in the plan mode,
+    /// as a session of the Office does. agent: the one picked at the plus; null is the agent of the
+    /// environment (D-648).
+    private string? StartIn(string folder, SessionKind kind, string prompt = "", bool planning = false, string? agent = null)
     {
         if (Environment() is not { } environment)
         {
@@ -568,7 +593,7 @@ sealed partial class TerminalHost
         var id = Guid.NewGuid().ToString();
         var name = kind == SessionKind.Shell ? Shell().Title : "";
         _sessions = _sessions
-            .Add(id, environment.Name, folder, name, DateTimeOffset.UtcNow.ToUnixTimeSeconds(), kind)
+            .Add(id, environment.Name, folder, name, DateTimeOffset.UtcNow.ToUnixTimeSeconds(), kind, agent ?? environment.DefaultAgent)
             .Opened(id);
         if (prompt.Length > 0)
         {
@@ -652,6 +677,7 @@ sealed partial class TerminalHost
         else
         {
             Draw();
+            GiveKeys();
         }
     }
 
@@ -717,7 +743,12 @@ sealed partial class TerminalHost
         }
 
         _exited[id] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        var hadKeys = _terminals.TryGetValue(id, out var ended) && (ended.IsKeyboardFocusWithin || _panel.Editor.IsKeyboardFocusWithin);
         Draw();
+        if (hadKeys && _model.Session(_sessions)?.Id == id)
+        {
+            GiveKeys();
+        }
     }
 
     /// A stopped Claude Code starts again in the same terminal place, with --resume.
@@ -743,9 +774,16 @@ sealed partial class TerminalHost
     /// the list is drawn only when working or the name changed.
     private void TitleCame(string id, string text)
     {
-        if (ClaudeTitle.Parse(text) is not { } title || (_titles.TryGetValue(id, out var before) && before == title))
+        var agent = AgentCatalog.Find(_sessions.Find(id)?.Agent) ?? AgentCatalog.Claude;
+        if (ClaudeTitle.Parse(text, agent) is not { } title || (_titles.TryGetValue(id, out var before) && before == title))
         {
             return;
+        }
+
+        // A turn that ended may have moved the limit, also before the hooks are reviewed.
+        if (before?.Working == true && !title.Working)
+        {
+            ReadLimitsOf(id);
         }
 
         _titles[id] = title;
@@ -766,6 +804,8 @@ sealed partial class TerminalHost
         }
 
         _lastEvents[id] = terminalEvent;
+        HooksRan(id);
+        ReadLimitsOf(id);
         FollowConversation(id, terminalEvent.Conversation);
         Draw();
     }
@@ -786,6 +826,7 @@ sealed partial class TerminalHost
     {
         var waiting = Live(id)?.Activity == TerminalActivity.Waiting;
         _answeredAt[id] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        HooksMayBeTrusted(id);
         if (waiting)
         {
             Draw();
@@ -827,11 +868,17 @@ sealed partial class TerminalHost
             };
         }
 
+        // An agent that waits for the review of the hooks waits for the person.
+        if (_hooksAsk.GetValueOrDefault(id) == HooksAsk.Asking)
+        {
+            return new LiveTerminal(TerminalActivity.Waiting, "");
+        }
+
         var last = _lastEvents.GetValueOrDefault(id);
         var activity = TerminalPulse.Of(_titles.GetValueOrDefault(id), last, _seenAt.GetValueOrDefault(id), _answeredAt.GetValueOrDefault(id));
         // The end of a turn says nothing the sign does not. The time at the right of a row counts
         // from the event that made the session wait for the person (D-557).
-        return new LiveTerminal(activity, last is null || last.Kind == TerminalEventKind.Finished ? "" : EventLine(last))
+        return new LiveTerminal(activity, TerminalPulse.Says(activity, last) is { } says ? EventLine(says) : "")
         {
             Since = last?.At / 1000 ?? 0,
         };
@@ -898,12 +945,14 @@ sealed partial class TerminalHost
                 session.Kind,
                 session.Folder,
                 session.Kind == SessionKind.Shell && Shell().Name != "bash" ? '\\' : '/',
-                ThisComputer.Folders.PicturesFolder(session.Id)));
+                ThisComputer.Folders.PicturesFolder(session.Id),
+                AgentOf(session).Program));
         }
 
         _panel.Show(View());
         var asked = _model.Session(_sessions) is { } here ? _guard.Of(here.Id) : null;
         _panel.ShowGuard(asked, asked is null ? "" : GuardWhere(asked));
+        ShowHooksAsk();
         // The counts first: the dashboard says who waits.
         Notice();
         _officeScene?.SessionsChanged();
@@ -993,7 +1042,7 @@ sealed partial class TerminalHost
         return new TerminalView(
             [.. _settings.Environments.Select(environment => Tab(environment.Name, now))],
             _officeScene?.Place.Page,
-            SessionRows.For(_sessions, _model.Environment, Live, Environment()?.OfficeFolder, Environment()?.ProjectFolders),
+            SessionRows.For(_sessions, _model.Environment, Live, Environment()?.OfficeFolder, Environment()?.ProjectFolders, Environment()?.DefaultAgent ?? AgentCatalog.ClaudeId),
             _model.Environment,
             session?.Id,
             session?.Name,
@@ -1006,6 +1055,9 @@ sealed partial class TerminalHost
             Problem = session is not null && _problems.TryGetValue(session.Id, out var problem) ? problem.Problem : null,
             ProblemCode = session is not null && _problems.TryGetValue(session.Id, out var failed) ? failed.Code : 0,
             Shell = session?.Kind == SessionKind.Shell,
+            Program = (session is null ? AgentCatalog.Claude : AgentOf(session)).Program,
+            AgentRenames = session is { Kind: SessionKind.Agent } && AgentOf(session).OwnKeys.Contains(Aiko.Core.Series.InputMap.Key(Aiko.Core.Series.InputAction.Rename)),
+            Agents = AgentsHere(),
             OfficeLine = OfficeLineOf(session),
             ListFolded = _model.ListFolded,
             Persona = _settings.Environments.Any(environment => environment.Persona),
@@ -1015,12 +1067,46 @@ sealed partial class TerminalHost
 
     private TabView Tab(string environment, DateTimeOffset now)
     {
-        var badge = _limitsOf(environment) is { } snapshot ? LimitBadge.For(snapshot, now) : null;
-        return new TabView(
-            environment,
-            environment == _model.Environment,
-            SessionRows.Counts(_sessions, environment, Live),
-            badge);
+        var agents = LimitsOfAgents(environment);
+        var open = environment == _model.Environment && _model.Session(_sessions) is { Kind: SessionKind.Agent } session ? AgentOf(session).Id : null;
+        return new TabView(environment, environment == _model.Environment, SessionRows.Counts(_sessions, environment, Live), LimitBadge.Nearest(agents, now))
+        {
+            Open = LimitBadge.Open(agents, open, now),
+            Room = LimitBadge.Room(agents, now),
+        };
+    }
+
+    /// What is known of the limits of every agent of an environment, the agent of the environment first.
+    private IReadOnlyList<AgentLimit> LimitsOfAgents(string name) =>
+        _settings.Environments.FirstOrDefault(environment => environment.Name == name) is { } environment
+            ? _agentLimits.All(environment, _limitsOf(name))
+            : [new AgentLimit(AgentCatalog.ClaudeId, _limitsOf(name) ?? LimitSnapshot.NoData(name))];
+
+    /// Codex has no hook for a turn that ended on the limit, only its file: the row of the session then
+    /// says it stopped on the limit, as with Claude Code. A hook that came within seconds after the
+    /// record, as Stop, is the same end.
+    private void EndsOnTheLimit()
+    {
+        foreach (var session in _sessions.Sessions.Where(session => session.Kind == SessionKind.Agent && _terminals.ContainsKey(session.Id)))
+        {
+            if (_agentLimits.EndOf(session.ResumeId) is { } end
+                && (!_lastEvents.TryGetValue(session.Id, out var last) || (last.Kind != TerminalEventKind.OutOfLimit && last.At < end.ToUnixTimeMilliseconds() + SameEnd)))
+            {
+                _lastEvents[session.Id] = new TerminalEvent(TerminalEventKind.OutOfLimit, "", end.ToUnixTimeMilliseconds());
+            }
+        }
+    }
+
+    private const long SameEnd = 10_000;
+
+    /// A session of an agent beside Claude Code did something: its file may hold a new limit.
+    private void ReadLimitsOf(string id)
+    {
+        if (_sessions.Find(id) is { Kind: SessionKind.Agent } session && session.Agent != AgentCatalog.ClaudeId
+            && _settings.Environments.FirstOrDefault(environment => environment.Name == session.Environment) is { } environment)
+        {
+            _agentLimits.Read(environment);
+        }
     }
 
     /// The environment and the session on screen are the ones to come back to: back in this environment,
@@ -1087,7 +1173,7 @@ sealed partial class TerminalHost
         System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? "Russian" : "English";
 
     private static string CommandLine(string program, IReadOnlyList<string> arguments) =>
-        string.Join(' ', [$"\"{program}\"", .. arguments.Select(argument => argument.Contains(' ') ? $"\"{argument}\"" : argument)]);
+        AgentLaunchPlan.WindowsLine(program, arguments);
 
     private static Dictionary<string, string?> Variables(AgentLaunchPlan plan) =>
         plan.Variables.ToDictionary(change => change.Name, change => change.Value, StringComparer.OrdinalIgnoreCase);

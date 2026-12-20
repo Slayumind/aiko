@@ -20,9 +20,9 @@ public sealed record ChipMark(StateSign Sign, int Count);
 public static class BranchChips
 {
     /// The face of the Agents chip, from all agents of both environments in the order of D-584:
-    /// stopped, asks, free, then the limit, then working, then nobody. The limit is the one of the
-    /// freest environment (D-623): Aiko is tired only when no environment has room left. An
-    /// environment without numbers counts as one with room.
+    /// stopped, asks, free, then the limit, then working, then nobody. limits holds the room of each
+    /// environment (LimitBadge.Room), and the freest decides (TrayMood.Room): Aiko is tired only when
+    /// no environment has an agent with room left.
     /// Null without a persona in any environment (D-199): the chip shows square-terminal instead.
     public static AikoFace? Face(SessionCounts agents, IReadOnlyList<int?> limits, bool persona)
     {
@@ -31,7 +31,7 @@ public static class BranchChips
             return null;
         }
 
-        var limit = limits.Count == 0 ? 0 : limits.Min(percent => percent ?? 0);
+        var limit = TrayMood.Room(limits) ?? 0;
         AikoFace?[] faces =
         [
             agents.Stopped > 0 ? AikoFace.Error : null,
@@ -94,11 +94,12 @@ public static class BranchChips
         : percent >= NearFrom ? LimitStep.Near
         : LimitStep.Plain;
 
-    /// What fits on a chip of this width: the mark stays longer than the percent (D-595).
-    public static (bool Mark, bool Percent) Fit(double room, double name, double mark, double percent)
+    /// What fits on a chip of this width: the mark stays longer than the percent (D-595), and the percent
+    /// longer than the sign of its agent.
+    public static (bool Mark, bool Percent, bool Agent) Fit(double room, double name, double mark, double percent, double agent = 0)
     {
         var both = name + mark + percent;
-        return both <= room ? (mark > 0, percent > 0) : (mark > 0 && name + mark <= room, false);
+        return both <= room ? (mark > 0, percent > 0, agent > 0 && both + agent <= room) : (mark > 0 && name + mark <= room, false, false);
     }
 
     /// The widths of the chips of a pair as shares of the room: equal while each content fits in an

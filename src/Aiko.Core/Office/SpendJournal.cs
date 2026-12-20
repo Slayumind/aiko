@@ -53,6 +53,17 @@ public sealed record SpendPlace
 
     public string? LastMessage { get; init; }
 
+    /// What the head of a file of Codex said, for the answers after this place: the folder and the
+    /// conversation of the session, the last model, and whether the model runs on this computer.
+    public string? Folder { get; init; }
+
+    public string? Session { get; init; }
+
+    public string? Model { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Local { get; init; }
+
     /// A file shorter than where the reading stopped was written anew: it is read from the start.
     public SpendPlace In(long length) => length < Offset ? new SpendPlace() : this;
 }
@@ -79,7 +90,9 @@ public static class SpendJournal
 
         try
         {
-            return JsonSerializer.Deserialize(json, SpendJson.Default.SpendFile)?.Counts ?? [];
+            // The first files name no agent: only Claude Code was read then.
+            return [.. (JsonSerializer.Deserialize(json, SpendJson.Default.SpendFile)?.Counts ?? [])
+                .Select(count => string.IsNullOrEmpty(count.Provider) ? count with { Provider = SpendReader.Claude } : count)];
         }
         catch (JsonException)
         {

@@ -35,16 +35,16 @@ public enum BranchChips {
     public static let nearFrom = 75
 
     /// The face of the Agents chip, from all agents of both environments in the order of D-584:
-    /// stopped, asks, free, then the limit, then working, then nobody. The limit is the one of the
-    /// freest environment (D-623): Aiko is tired only when no environment has room left. An
-    /// environment without numbers counts as one with room. Nil without a persona in any
+    /// stopped, asks, free, then the limit, then working, then nobody. limits holds the room of each
+    /// environment (LimitBadge.room), and the freest decides (TrayMood.room): Aiko is tired only when
+    /// no environment has an agent with room left. Nil without a persona in any
     /// environment (D-199): the chip shows square-terminal instead.
     public static func face(_ agents: SessionCounts, _ limits: [Int?], persona: Bool) -> AikoFace? {
         if !persona {
             return nil
         }
 
-        let limit = limits.map { $0 ?? 0 }.min() ?? 0
+        let limit = TrayMood.room(limits) ?? 0
         var faces: [AikoFace] = [.fresh]
         if agents.stopped > 0 { faces.append(.error) }
         if agents.waiting > 0 { faces.append(.waiting) }
@@ -91,8 +91,12 @@ public enum BranchChips {
     }
 
     /// What fits on a chip of this width: the mark stays longer than the percent (D-595).
-    public static func fit(_ room: Double, name: Double, mark: Double, percent: Double) -> (mark: Bool, percent: Bool) {
-        name + mark + percent <= room ? (mark > 0, percent > 0) : (mark > 0 && name + mark <= room, false)
+    public static func fit(
+        _ room: Double, name: Double, mark: Double, percent: Double, agent: Double = 0
+    ) -> (mark: Bool, percent: Bool, agent: Bool) {
+        let both = name + mark + percent
+        return both <= room
+            ? (mark > 0, percent > 0, agent > 0 && both + agent <= room) : (mark > 0 && name + mark <= room, false, false)
     }
 
     /// The widths of the chips of a pair as shares of the room: equal while each content fits in an

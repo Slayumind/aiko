@@ -69,6 +69,10 @@ public struct SessionRow: Sendable, Equatable {
     public let lastUsed: Int64
     public var kind: SessionKind = .agent
 
+    /// The name of the agent when it is not the one of the environment, empty otherwise: a quiet word
+    /// at the right of the row (D-648).
+    public var agent = ""
+
     /// Since when the row is in its state, in seconds since 1970: for a sleeping session when it
     /// was used last. Zero when nothing is known.
     public var since: Int64 = 0
@@ -169,14 +173,23 @@ public enum SessionRows {
 
     /// live gives the terminal of a session, or nil when none was started. pinned is the Office
     /// folder of the environment: its group comes first, also with no rows (D-496). bound are the
-    /// project folders of the environment: they stay in the list with no rows too (D-557).
+    /// project folders of the environment: they stay in the list with no rows too (D-557). usual is
+    /// the agent of the environment.
     public static func of(
         _ sessions: TerminalSessions, _ environment: String, live: (String) -> LiveTerminal?, pinned: String? = nil,
-        bound: [String] = []
+        bound: [String] = [], usual: String = AgentCatalog.claudeId
     ) -> [RowGroup] {
         sessions.groups(environment, pinned: pinned, bound: bound).map { group in
-            RowGroup(folder: group.folder, name: group.name, rows: group.sessions.map { row($0, live($0.id)) })
+            RowGroup(folder: group.folder, name: group.name, rows: group.sessions.map { session in
+                var shown = row(session, live(session.id))
+                shown.agent = agentOf(session, usual)
+                return shown
+            })
         }
+    }
+
+    private static func agentOf(_ session: TerminalSession, _ usual: String) -> String {
+        session.kind == .shell || session.agent == usual ? "" : AgentCatalog.find(session.agent)?.name ?? ""
     }
 
     /// How many sessions of the environment wait for the person: the number on its tab.

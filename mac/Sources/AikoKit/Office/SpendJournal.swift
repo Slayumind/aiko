@@ -59,6 +59,13 @@ public struct SpendPlace: Sendable, Equatable {
     public var offset: Int64
     public var lastMessage: String?
 
+    /// What the head of a file of Codex said, for the answers after this place: the folder and the
+    /// conversation of the session, the last model, and whether the model runs on this computer.
+    public var folder: String?
+    public var session: String?
+    public var model: String?
+    public var local = false
+
     public init(offset: Int64 = 0, lastMessage: String? = nil) {
         self.offset = offset
         self.lastMessage = lastMessage
@@ -143,7 +150,15 @@ public enum SpendJournal {
     public static func readPlaces(_ json: String?) -> [String: SpendPlace] {
         let members = JsonNode.parse(json)?.objectValue?.members ?? []
         return Dictionary(
-            members.map { ($0.key, SpendPlace(offset: $0.value["offset"]?.int64Value ?? 0, lastMessage: $0.value["lastMessage"]?.stringValue)) },
+            members.map { member in
+                let row = member.value
+                var place = SpendPlace(offset: row["offset"]?.int64Value ?? 0, lastMessage: row["lastMessage"]?.stringValue)
+                place.folder = row["folder"]?.stringValue
+                place.session = row["session"]?.stringValue
+                place.model = row["model"]?.stringValue
+                place.local = row["local"]?.boolValue ?? false
+                return (member.key, place)
+            },
             uniquingKeysWith: { _, last in last })
     }
 
@@ -151,7 +166,14 @@ public enum SpendJournal {
         var file = JsonObject()
         for (path, place) in places.sorted(by: { $0.key < $1.key }) {
             var row = JsonObject([("offset", .number(String(place.offset)))])
-            row["lastMessage"] = place.lastMessage.map(JsonNode.string)
+            for (key, text) in [
+                ("lastMessage", place.lastMessage), ("folder", place.folder), ("session", place.session), ("model", place.model),
+            ] {
+                row[key] = text.map(JsonNode.string)
+            }
+            if place.local {
+                row["local"] = .bool(true)
+            }
             file[path] = .object(row)
         }
         return JsonNode.object(file).toJsonString(indented: true) + "\n"

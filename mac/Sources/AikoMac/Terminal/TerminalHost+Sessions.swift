@@ -4,8 +4,10 @@ import AppKit
 /// What the person does to one session from the list: rename it, close it, open its folder, start
 /// it again. The twin of the same parts of TerminalHost.cs.
 extension TerminalHost {
-    /// The page that tells how to install Claude Code, the same as on Windows.
-    static let claudeInstallPage = "https://code.claude.com/docs/en/setup"
+    /// The page that tells how to install the agent of the open session, the same as on Windows.
+    var installPage: String {
+        model.session(sessions).flatMap { Self.agentOf($0).account?.installPage } ?? "https://code.claude.com/docs/en/setup"
+    }
 
     func wireSessionActions() {
         state.onOpenFolder = { folder in Self.openFolder(folder) }

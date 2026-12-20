@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 /// What runs in a session: an agent, or a shell in the same folder (D-350).
@@ -71,6 +72,27 @@ public struct TerminalSessions: Sendable, Equatable {
     /// The widths the person gave the side panels by a drag of their lines, by the key of the
     /// panel (PaneWidths.key). A panel that is not here has its default width (D-560).
     public private(set) var panes: [String: Double] = [:]
+
+    /// The hooks that have run, by the account folder of an agent that asks the person to review them:
+    /// a short hash of their text. Other text is another review (AgentLaunchPlan.hooksText).
+    public private(set) var reviewed: [String: String] = [:]
+
+    /// Whether the person still has to let these hooks run in this folder. No text, nothing to ask.
+    public func asksHooks(_ folder: String, _ hooks: String) -> Bool {
+        !hooks.isEmpty && reviewed[folder] != Self.hashOf(hooks)
+    }
+
+    /// A hook came from a session of this folder, so the person let them run.
+    public func hooksRan(_ folder: String, _ hooks: String) -> TerminalSessions {
+        guard asksHooks(folder, hooks) else { return self }
+        var next = self
+        next.reviewed[folder] = Self.hashOf(hooks)
+        return next
+    }
+
+    private static func hashOf(_ text: String) -> String {
+        String(SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined().prefix(16))
+    }
 
     /// The session that was open last in each environment, by its name: back in an environment, the
     /// window opens on it, not on the first of the list.
@@ -463,6 +485,9 @@ public struct TerminalSessions: Sendable, Equatable {
         read.shown = last?.environment ?? root["shown"]?.stringValue.flatMap { $0.isEmpty ? nil : $0 }
         read.kept = kept
         read.panes = panesIn(root["panes"])
+        for member in root["hooks"]?.objectValue?.members ?? [] {
+            read.reviewed[member.key] = member.value.stringValue
+        }
         return read
     }
 
@@ -522,6 +547,13 @@ public struct TerminalSessions: Sendable, Equatable {
                 widths[key] = .number(String(Int64(width)))
             }
             root["panes"] = .object(widths)
+        }
+        if !reviewed.isEmpty {
+            var hooks = JsonObject()
+            for (folder, hash) in reviewed.sorted(by: { $0.key < $1.key }) {
+                hooks[folder] = .string(hash)
+            }
+            root["hooks"] = .object(hooks)
         }
 
         return JsonNode.object(root).toJsonString(indented: true, escaping: .relaxed) + "\n"

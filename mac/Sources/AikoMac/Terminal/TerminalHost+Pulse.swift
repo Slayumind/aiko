@@ -17,7 +17,12 @@ extension TerminalHost {
     /// Claude Code set its title. The turning mark changes every second while a turn goes on, so
     /// the list is drawn only when working or the name changed.
     func titleCame(_ id: String, _ text: String) {
-        guard let title = ClaudeTitle.parse(text), titles[id] != title else { return }
+        let agent = sessions.find(id).map(Self.agentOf) ?? AgentCatalog.claude
+        guard let title = ClaudeTitle.parse(text, agent), titles[id] != title else { return }
+        // A turn that ended may have moved the limit, also before the hooks are reviewed.
+        if titles[id]?.working == true, !title.working {
+            readLimits(of: id)
+        }
         titles[id] = title
         if title.name != ClaudeTitle.defaultName {
             let titled = sessions.titled(id, title.name)
@@ -29,9 +34,23 @@ extension TerminalHost {
         draw()
     }
 
+    /// Codex has no hook for a turn that ended on the limit, only its file: the row of the session then
+    /// says it stopped on the limit, as with Claude Code. A hook that came within seconds after the
+    /// record, as Stop, is the same end. The twin of TerminalHost.EndsOnTheLimit.
+    func endsOnTheLimit() {
+        for session in sessions.sessions where session.kind == .agent && terminals[session.id] != nil {
+            guard let end = agentLimits.endOf(session.resumeId) else { continue }
+            let at = Int64(end.timeIntervalSince1970 * 1000)
+            if let last = lastEvents[session.id], last.kind == .outOfLimit || last.at >= at + 10_000 { continue }
+            lastEvents[session.id] = TerminalEvent(kind: .outOfLimit, detail: "", at: at)
+        }
+    }
+
     private func eventCame(_ id: String, _ event: TerminalEvent) {
         guard terminals[id] != nil else { return }
         lastEvents[id] = event
+        hooksRan(id)
+        readLimits(of: id)
         followConversation(id, event.conversation)
         draw()
     }
@@ -49,6 +68,7 @@ extension TerminalHost {
     func typed(_ id: String) {
         let waiting = live(id)?.activity == .waiting
         answeredAt[id] = Self.nowMs
+        hooksMayBeTrusted(id)
         if waiting {
             draw()
         }
@@ -63,6 +83,7 @@ extension TerminalHost {
         exitedAt[id] = nil
         events.forget(id)
         guardAsks.forget(id)
+        forgetHooks(id)
     }
 
     func live(_ id: String) -> LiveTerminal? {
@@ -83,10 +104,18 @@ extension TerminalHost {
             return waiting
         }
 
+        // An agent that waits for the review of the hooks waits for the person.
+        if hooksAsk[id] == .asking {
+            return LiveTerminal(activity: .waiting, line: "")
+        }
+
         let last = lastEvents[id]
         let activity = TerminalPulse.of(titles[id], last, seenAt: seenAt[id] ?? 0, answeredAt: answeredAt[id] ?? 0)
         // The end of a turn says nothing the mark does not: the line shows the time again.
-        return LiveTerminal(activity: activity, line: last.map { $0.kind == .finished ? "" : Self.eventLine($0) } ?? "")
+        var live = LiveTerminal(activity: activity, line: TerminalPulse.says(activity, last).map(Self.eventLine) ?? "")
+        // The time at the right of a row counts from the event that made the session wait (D-557).
+        live.since = (last?.at ?? 0) / 1000
+        return live
     }
 
     /// The second line of a row (D-352): what the session did last, in the words of the person.

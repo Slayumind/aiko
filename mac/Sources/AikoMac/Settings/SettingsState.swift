@@ -38,6 +38,8 @@ final class EnvironmentsEditor {
 
         if personaFolders(before) != personaFolders(next) {
             PluginSync.request("persona switched")
+        } else if before.environments.map(\.agentFolders.count).reduce(0, +) != next.environments.map(\.agentFolders.count).reduce(0, +) {
+            PluginSync.request("an agent connected")
         }
 
         Log.write("settings: \(what)")

@@ -5,7 +5,7 @@ using Aiko.Core.Office;
 
 namespace Aiko.App;
 
-/// The spend journal on disk (D-556): Aiko reads the journals of Claude Code of every environment
+/// The spend journal on disk (D-556): Aiko reads the journals of Claude Code and of Codex of every environment
 /// with an Office from where it stopped, and adds the counters to the files of the month beside that
 /// Office. It runs when Aiko starts and when the spend view opens, off the window's thread, one run
 /// at a time. What to count is decided in the core (SpendReader); here are only the files.
@@ -64,14 +64,26 @@ static class SpendScan
         var added = new List<SpendCount>();
         var start = SpendJournal.Start.ToDateTime(TimeOnly.MinValue);
 
-        foreach (var file in environment.ConfigDirectories
-            .Select(dir => Path.Combine(dir, "projects"))
-            .Where(Directory.Exists)
-            .SelectMany(projects => Directory.EnumerateFiles(projects, "*.jsonl", SearchOption.AllDirectories))
-            .Where(file => File.GetLastWriteTime(file) >= start))
+        IEnumerable<string> Journals(string folder) => Directory.Exists(folder)
+            ? Directory.EnumerateFiles(folder, "*.jsonl", SearchOption.AllDirectories).Where(file => File.GetLastWriteTime(file) >= start)
+            : [];
+
+        // The conversations of Codex have ids of its own; the Office knows the sessions of Aiko.
+        var sessions = environment.AgentFolders.Count > 0 ? SettingsStore.LoadTerminal() : Aiko.Core.Terminal.TerminalSessions.Empty;
+        var claude = environment.ConfigDirectories.SelectMany(dir => Journals(Path.Combine(dir, "projects"))).Select(file =>
+        {
+            var agent = AgentOf(file);
+            return (File: file, Read: (Func<SpendChunk, SpendRead>)(chunk => SpendReader.Read(chunk with { Agent = agent }, environment.Name, office)));
+        });
+        var others = environment.AgentFolders
+            .Select(folder => (Agent: AgentCatalog.Find(folder.Key), Account: folder.Value))
+            .Where(one => one.Agent?.Journal is { Format: CodexJournal.Format })
+            .SelectMany(one => Journals(Path.Combine(one.Account, one.Agent!.Journal!.Folder)).Select(file =>
+                (File: file, Read: (Func<SpendChunk, SpendRead>)(chunk => SpendReader.ReadCodex(chunk, environment.Name, office, one.Agent!, id => sessions.OwnerOfConversation(id)?.Id)))));
+
+        foreach (var (file, readChunk) in claude.Concat(others))
         {
             var place = places.GetValueOrDefault(file) ?? new SpendPlace();
-            var agent = AgentOf(file);
             using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
 
             place = place.In(stream.Length);
@@ -90,7 +102,7 @@ static class SpendScan
                     continue;
                 }
 
-                var result = SpendReader.Read(new SpendChunk(Encoding.UTF8.GetString(buffer, 0, whole), whole, place, agent), environment.Name, office);
+                var result = readChunk(new SpendChunk(Encoding.UTF8.GetString(buffer, 0, whole), whole, place));
                 added.AddRange(result.Counts);
                 place = result.Next;
                 Buffer.BlockCopy(buffer, whole, buffer, 0, length - whole);

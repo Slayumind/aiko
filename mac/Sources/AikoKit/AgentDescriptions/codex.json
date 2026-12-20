@@ -12,7 +12,37 @@
     "install": "https://learn.chatgpt.com/docs/codex/cli"
   },
   "conversation": "own",
+  "saved": "sessions/*/*/*/*-{conversation}.jsonl",
+  "journal": { "format": "codex", "folder": "sessions", "local": ["ollama", "lmstudio"] },
+  "title": "spinner",
+  "titleAsks": ["[ ! ] Action Required", "[ . ] Action Required"],
+  "hooks": "reviewed",
+  "hooksServer": ["app-server"],
+  "shell": "system",
+  "keys": ["F2"],
+  "plugins": {
+    "market": ["plugin", "marketplace", "add", "{market}"],
+    "add": ["plugin", "add", "{plugin}@aiko"],
+    "remove": ["plugin", "remove", "{plugin}@aiko"]
+  },
+  "sandboxTry": ["-c", "windows.sandbox=mxc", "sandbox", "--", "cmd", "/d", "/c", "exit 0"],
   "arguments": [
+    { "when": "sandbox", "add": ["-c", "windows.sandbox=mxc"] },
+    { "when": "aiko", "add": [
+      "--no-daemon",
+      "-c", "hooks.SessionStart=[{hooks=[{type='command',command='''{bridge} agreement'''},{type='command',command='''{bridge} --office-start {account}'''}]}]",
+      "-c", "hooks.UserPromptSubmit=[{hooks=[{type='command',command='''{bridge} terminal-event codex'''}]}]",
+      "-c", "hooks.PreToolUse=[{matcher='^Bash$',hooks=[{type='command',command='''{bridge} guard codex''',timeout=1860}]},{hooks=[{type='command',command='''{bridge} terminal-event codex'''}]}]",
+      "-c", "hooks.PermissionRequest=[{hooks=[{type='command',command='''{bridge} terminal-event codex'''}]}]",
+      "-c", "hooks.Stop=[{hooks=[{type='command',command='''{bridge} terminal-event codex'''}]}]",
+      "-c", "hooks.Interrupt=[{hooks=[{type='command',command='''{bridge} terminal-event codex'''}]}]"
+    ] },
+    { "when": "office", "add": [
+      "-c", "mcp_servers.office.command='''{bridgePath}'''",
+      "-c", "mcp_servers.office.args=['--office-serve','''{accountPath}''']",
+      "-c", "mcp_servers.office.env_vars=['AIKO_TERMINAL_SESSION']",
+      "-c", "mcp_servers.office.default_tools_approval_mode='approve'"
+    ] },
     { "when": "back", "add": ["resume", "{conversation}"] },
     { "when": "prompt", "add": ["--", "{prompt}"] }
   ],
@@ -20,6 +50,6 @@
   "questions": [],
   "tools": {
     "Bash": ["running", "line", "command"],
-    "apply_patch": ["editing", "file"]
+    "apply_patch": ["editing", "patch", "command"]
   }
 }

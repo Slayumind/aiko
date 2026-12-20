@@ -67,16 +67,26 @@ sealed partial class TerminalPanel
         _listHolder.Content = _rows;
     }
 
-    /// The folder of a group, and on hover three quiet buttons: a session of Claude Code and a
-    /// command line in this folder, with no question (D-350), and the folder in Explorer (D-408).
+    /// The folder of a group, and on hover three quiet buttons: a command line in this folder
+    /// (D-350), the folder in Explorer (D-408), and at the edge the plus of a session. The names of
+    /// the agents open over the place of the other two, so the name of the folder keeps its own.
     /// A folder of the environment with no open session stays, so there is a place to start one.
     private UIElement GroupHeader(RowGroup group)
     {
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Opacity = 0 };
+        var plus = new AgentPlus(_view?.Agents ?? [AgentCatalog.Claude], agent => GroupCreateAsked?.Invoke(group.Folder, SessionKind.Agent, agent));
+        plus.IsKeyboardFocusWithinChanged += (_, _) => Hover.Fade(buttons, on: plus.IsKeyboardFocusWithin);
+        var beside = new StackPanel { Orientation = Orientation.Horizontal };
+        plus.Changed += (open, covers) =>
+        {
+            beside.Visibility = covers ? Visibility.Collapsed : Visibility.Visible;
+            _openPlus = open ? group.Folder : _openPlus == group.Folder ? null : _openPlus;
+        };
+        buttons.Children.Add(beside);
+        buttons.Children.Add(plus);
         foreach (var (icon, tip, click) in new (UIElement, string, Action<Button>)[]
         {
-            (Glyph.Draw("plus", GlyphSize.Small, "Muted"), Strings.TerminalGroupNewSession, _ => GroupCreateAsked?.Invoke(group.Folder, SessionKind.Agent)),
-            (Marks.Prompt(), Strings.TerminalGroupNewShell, _ => GroupCreateAsked?.Invoke(group.Folder, SessionKind.Shell)),
+            (Marks.Prompt(), Strings.TerminalGroupNewShell, _ => GroupCreateAsked?.Invoke(group.Folder, SessionKind.Shell, null)),
             (Glyph.Draw("folder-open", GlyphSize.Small, "Muted"), Strings.TerminalGroupOpenFolder, button => OpenFolder(button, group.Folder)),
         })
         {
@@ -86,7 +96,12 @@ sealed partial class TerminalPanel
             // The keyboard reaches them too: a button in focus is shown.
             button.GotKeyboardFocus += (_, _) => Hover.Fade(buttons, on: true);
             button.LostKeyboardFocus += (_, _) => Hover.Fade(buttons, on: false);
-            buttons.Children.Add(button);
+            beside.Children.Add(button);
+        }
+
+        if (_openPlus == group.Folder)
+        {
+            plus.KeepOpen();
         }
 
         var header = new DockPanel { Margin = new Thickness(20, 12, 12, 4), Background = Brushes.Transparent, ToolTip = group.Folder };
@@ -101,6 +116,7 @@ sealed partial class TerminalPanel
         _glitches.Add(name);
         name.VerticalAlignment = VerticalAlignment.Center;
         name.TextTrimming = TextTrimming.CharacterEllipsis;
+        name.Margin = new Thickness(0, 0, 8, 0);
         header.Children.Add(name);
         _kept.Keep(header, buttons, "group:" + group.Folder, () => !buttons.IsKeyboardFocusWithin);
         return header;
@@ -128,14 +144,18 @@ sealed partial class TerminalPanel
     /// What the mouse was over in the list when it was drawn last (KeptLight).
     private readonly KeptLight _kept = new();
 
+    /// The folder whose plus is open into the names of the agents: a list drawn anew keeps it open.
+    private string? _openPlus;
+
     /// For the snapshot: the buttons of the first group shown, and the hover of its first button.
     internal void ShowGroupHoverForSnapshot()
     {
         if (_rows.Children.OfType<DockPanel>().FirstOrDefault() is { } header
-            && header.Children[0] is StackPanel { Children: [Button first, ..] } buttons)
+            && header.Children[0] is StackPanel { Children: [.., AgentPlus plus] } buttons)
         {
             buttons.Opacity = 1;
-            first.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, 0) { RoutedEvent = Mouse.MouseEnterEvent });
+            plus.Open(true);
+            plus.Children[0].RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, 0) { RoutedEvent = Mouse.MouseEnterEvent });
         }
     }
 
@@ -209,8 +229,7 @@ sealed partial class TerminalPanel
         line.Children.Add(sign);
 
         var right = asking ? SessionRows.CloseQuestion(row.State)
-            : SessionRows.Time(row, now.ToUnixTimeSeconds()) is { } time ? SessionRows.TimeText(time)
-            : "";
+            : string.Join(" · ", new[] { row.Agent, SessionRows.Time(row, now.ToUnixTimeSeconds()) is { } time ? SessionRows.TimeText(time) : "" }.Where(word => word.Length > 0));
         if (right.Length > 0)
         {
             var aside = Text(right, "TextSmall", "QuietText", FontWeights.Normal);

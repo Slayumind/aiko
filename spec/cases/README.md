@@ -28,6 +28,8 @@ stamp, not a table (D-255).
 | `memory-limits/` | how long a fact may be with its meaning and keys (`MemoryRules`) |
 | `agent-account/` | where the program of Codex is found, the folder that keeps the sign-in of an environment, and what the settings say at every stage (`AgentAccounts`, `AccountLine`) |
 | `agent-description/` | an agent known only by its description: how it starts and comes back, what its tools do, and which descriptions are broken (`AgentDescription`, `AgentLaunchPlan`) |
+| `agent-limits/` | the limits of Codex from the file of its session, which agent an environment shows, and the rows of the panel of Spend (`CodexJournal`, `LimitBadge`, `AccountView`) |
+| `codex-session/` | a session of Codex: the settings its start brings, what its hooks and its title say, the sign both bring to the tab and the island, what the guard prints for it, and whether its hooks are reviewed (`AgentLaunchPlan`, `TerminalEvent`, `TerminalPulse`, `GuardHook`, `HooksReview`) |
 | `launch-plan/` | the arguments and the environment of the Claude Code a conversation starts (`AgentLaunchPlan`) |
 | `limit-badge/` | which limit the title bar of the terminal names (`LimitBadge`) |
 | `limit-glitch/` | how often the names of an environment near its limit glitch, by step (`LimitGlitch`, D-614) |

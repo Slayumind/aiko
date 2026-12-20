@@ -98,10 +98,12 @@ sealed partial class TerminalHost
         }
     }
 
-    /// A key without Ctrl that the window takes before the program: F2 (D-557).
+    /// A key without Ctrl that the window takes before the program: F2 (D-557), unless the agent needs it.
     private bool PlainKeyPressed(System.Windows.Input.Key key, bool inTerminal)
     {
-        var state = new TerminalKeyState(SettingsOpen || _officeScene is not null, _model.Session(_sessions)?.Kind == SessionKind.Agent, inTerminal, false);
+        var session = _model.Session(_sessions);
+        var agents = session?.Kind == SessionKind.Agent && AgentOf(session).OwnKeys.Contains(key.ToString());
+        var state = new TerminalKeyState(SettingsOpen || _officeScene is not null, session?.Kind == SessionKind.Agent, inTerminal, false, AgentsKey: agents);
         if (TerminalKeys.Plain(key.ToString(), state) != TerminalKeyAction.Rename)
         {
             return false;

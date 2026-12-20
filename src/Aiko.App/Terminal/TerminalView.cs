@@ -4,11 +4,18 @@ using Aiko.Core.Terminal;
 namespace Aiko.App;
 
 /// One environment as its chip at the bottom of the column shows it (D-595): its limit is the one
-/// closer to its end (D-355), named only from 70 % (D-569), null when nothing is known yet, and the
+/// closer to its end (D-355), of the agent closer to its end, null when nothing is known yet, and the
 /// counts are its agents that want attention.
 sealed record TabView(string Name, bool Selected, Aiko.Core.Terminal.SessionCounts Sessions, Aiko.Core.Terminal.LimitBadge? Limit)
 {
-    public LimitTone Tone => Limit?.Tone ?? LimitTone.Unknown;
+    /// The limit the window speaks for (LimitBadge.Open): of the agent of the open talk, of Claude with
+    /// no talk open. The frame, the names of the folders and their glitches follow it.
+    public LimitBadge? Open { get; init; } = Limit;
+
+    /// How full the freest agent of the environment is (LimitBadge.Room), for the face.
+    public int? Room { get; init; } = Limit?.Percent;
+
+    public LimitTone Tone => Open?.Tone ?? LimitTone.Unknown;
 }
 
 /// A question in place of the terminal: stop something that still runs? Stop and Keep are the words
@@ -32,7 +39,7 @@ sealed record TerminalView(
     DateTimeOffset Now)
 {
     /// The environment shown is near the end of its limit: its texts take the colour of the limit (D-537, D-613).
-    public LimitStep LimitStep => WindowSignals.Step(Tabs.FirstOrDefault(tab => tab.Selected)?.Tone ?? LimitTone.Unknown, Tabs.FirstOrDefault(tab => tab.Selected)?.Limit?.Percent, Office is not null);
+    public LimitStep LimitStep => WindowSignals.Step(Tabs.FirstOrDefault(tab => tab.Selected)?.Tone ?? LimitTone.Unknown, Tabs.FirstOrDefault(tab => tab.Selected)?.Open?.Percent, Office is not null);
 
     /// Claude Code of the chosen session ended by itself: Enter starts it again (D-351).
     public bool Stopped { get; init; }
@@ -45,6 +52,15 @@ sealed record TerminalView(
 
     /// The chosen session is a command line, not Claude Code.
     public bool Shell { get; init; }
+
+    /// The program of the chosen session in a sentence: «Claude Code», «Codex».
+    public string Program { get; init; } = AgentCatalog.Claude.Program;
+
+    /// The agent of the chosen session takes the key of a new name itself (AgentDescription.OwnKeys).
+    public bool AgentRenames { get; init; }
+
+    /// The agents of the environment for the plus of a folder: its own first (D-648).
+    public IReadOnlyList<AgentDescription> Agents { get; init; } = [AgentCatalog.Claude];
 
     /// Ctrl+B folded the left column away for this window (D-558, D-595).
     public bool ListFolded { get; init; }

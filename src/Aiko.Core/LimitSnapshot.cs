@@ -4,6 +4,9 @@ public enum LimitSource
 {
     StatusLine,
     DirectMode,
+
+    /// The file an agent beside Claude Code keeps of its session (CodexJournal).
+    SessionFile,
 }
 
 public enum DataFreshness

@@ -137,6 +137,17 @@ sealed partial class TerminalHost
 
     internal bool ShownForCheck => _window.IsVisible;
 
+    /// The page in place of the terminal gets the keys, or the open session does.
+    internal bool PageHasKeysForCheck => _panel.PageHasKeysForCheck;
+
+    internal bool SessionHasKeysForCheck => _panel.Editor.IsKeyboardFocusWithin || OpenTerminal()?.IsKeyboardFocusWithin == true;
+
+    internal void RenameForCheck(string id, string name)
+    {
+        _sessions = _sessions.Rename(id, name);
+        Draw();
+    }
+
     internal string? SettingsPageForCheck => _settingsPanel?.CurrentPage;
 
     internal TerminalSessions SessionsForCheck => _sessions;

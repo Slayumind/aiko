@@ -13,6 +13,9 @@ public sealed record VariableChange(string Name, string? Value);
 /// message of a new conversation, such as "plan the day" from the Office; empty for none.
 /// Planning: a new conversation starts in the plan mode of Claude Code, as a session of a card or a
 /// release opened from the Office does: the agent reads first and changes after the owner's ok.
+/// BridgePath is the program the hooks run; empty when it was not found. Account is the folder of
+/// Claude Code of the environment, by which the bridge knows the environment for every agent. Office:
+/// the environment has its Office. Sandbox: the trial of the description ended well (SandboxTry).
 public sealed record LaunchRequest(
     string ConfigDirectory,
     string UserProfile,
@@ -24,7 +27,11 @@ public sealed record LaunchRequest(
     string ConversationId = "",
     string PicturesFolder = "",
     string FirstPrompt = "",
-    bool Planning = false);
+    bool Planning = false,
+    string BridgePath = "",
+    string Account = "",
+    bool Office = false,
+    bool Sandbox = false);
 
 /// How the terminal starts a program in a real terminal (D-349, D-360): the arguments of an agent
 /// and what changes in the environment of the process. The agent chooses its own mode and model, so
@@ -64,6 +71,10 @@ public sealed record AgentLaunchPlan(IReadOnlyList<string> Arguments, IReadOnlyL
             ArgumentMoment.New => !back,
             ArgumentMoment.Back => back,
 
+            ArgumentMoment.Sandbox => request.Sandbox,
+            ArgumentMoment.Aiko => request.BridgePath.Length > 0,
+            ArgumentMoment.Office => request.BridgePath.Length > 0 && request.Office,
+
             // The hook of the terminal tells the row what the session does, in every environment,
             // with the personality or without it.
             ArgumentMoment.Hooks => request.HooksFile.Length > 0,
@@ -79,6 +90,13 @@ public sealed record AgentLaunchPlan(IReadOnlyList<string> Arguments, IReadOnlyL
             _ => false,
         };
 
+        // A path inside the text of a setting; in the text of a command a space needs quotes.
+        string Told(string argument) => argument
+            .Replace("{bridge}", Quoted(request.BridgePath), StringComparison.Ordinal)
+            .Replace("{account}", Quoted(request.Account), StringComparison.Ordinal)
+            .Replace("{bridgePath}", request.BridgePath, StringComparison.Ordinal)
+            .Replace("{accountPath}", request.Account, StringComparison.Ordinal);
+
         // Only a whole argument is replaced, so a message of the person is never read as a name.
         string Filled(string argument) => argument switch
         {
@@ -89,7 +107,52 @@ public sealed record AgentLaunchPlan(IReadOnlyList<string> Arguments, IReadOnlyL
             _ => argument,
         };
 
-        return [.. agent.Arguments.Where(part => Holds(part.When)).SelectMany(part => part.Add).Select(Filled)];
+        return [.. agent.Arguments.Where(part => Holds(part.When)).SelectMany(part =>
+            part.Add.Select(word => part.When is ArgumentMoment.Aiko or ArgumentMoment.Office ? Told(word) : Filled(word)))];
+    }
+
+    private static string Quoted(string path) => path.Contains(' ') ? $"\"{path}\"" : path;
+
+    /// What the person reviews when the agent asks about the hooks of Aiko: the same text is the same
+    /// review. Empty for an agent that asks nothing, and without the bridge.
+    public static string HooksText(AgentDescription agent, LaunchRequest request) => string.Join("\n", HooksArguments(agent, request));
+
+    /// The arguments that bring the hooks alone, to ask the agent about them.
+    public static IReadOnlyList<string> HooksArguments(AgentDescription agent, LaunchRequest request) =>
+        agent.ReviewsHooks && request.BridgePath.Length > 0
+            ? ArgumentsOf(agent with { Arguments = [.. agent.Arguments.Where(part => part.When == ArgumentMoment.Aiko)] }, request)
+            : [];
+
+    /// One line for a program of Windows: an argument with a space or a quote stands in quotes, and a
+    /// quote inside it gets a backslash, as the C runtime reads a command line.
+    public static string WindowsLine(string program, IReadOnlyList<string> arguments)
+    {
+        static string Word(string argument)
+        {
+            if (argument.Length > 0 && !argument.Any(c => char.IsWhiteSpace(c) || c == '"'))
+            {
+                return argument;
+            }
+
+            var word = new System.Text.StringBuilder("\"");
+            var slashes = 0;
+            foreach (var c in argument)
+            {
+                if (c == '\\')
+                {
+                    slashes++;
+                    continue;
+                }
+
+                // Backslashes mean themselves unless a quote comes after them.
+                word.Append('\\', c == '"' ? slashes * 2 + 1 : slashes).Append(c);
+                slashes = 0;
+            }
+
+            return word.Append('\\', slashes * 2).Append('"').ToString();
+        }
+
+        return string.Join(' ', [$"\"{program}\"", .. arguments.Select(Word)]);
     }
 
     /// A shell of a session (D-350): the environment of the session, so a claude typed in it runs

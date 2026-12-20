@@ -122,25 +122,29 @@ struct SessionListView: View {
     }
 }
 
-/// The folder of a group, and under the mouse its three quiet buttons: a session of Claude Code and
-/// a command line in this folder, with no question (D-350), and the folder in Finder (D-408).
+/// The folder of a group, and under the mouse its three quiet buttons: a command line in this folder
+/// (D-350), the folder in Finder (D-408), and at the edge the plus of a session. The names of the
+/// agents open over the place of the other two, so the name of the folder keeps its own.
 private struct GroupHeader: View {
     let group: RowGroup
     @ObservedObject var state: TerminalState
 
     @State private var hovered = false
     @State private var gone = false
+    @State private var choosing = false
 
     var body: some View {
         HStack(spacing: 0) {
             GlitchName(
                 text: group.name, size: Theme.textTiny, tone: LimitTint.folder(state.limitStep), glitches: state.glitches)
-            Spacer(minLength: 4)
+            Spacer(minLength: 8)
             // The buttons take no height: the name keeps the rhythm of the column (D-595).
             HStack(spacing: 0) {
-                small(Strings.terminalGroupNewSession, { state.onNew?(group.folder, .agent) }) { Glyph("plus", .small) }
-                small(Strings.terminalGroupNewShell, { state.onNew?(group.folder, .shell) }) { LineMark(data: BarMarks.prompt) }
-                small(gone ? Strings.terminalFolderGone : Strings.terminalGroupOpenFolder, openFolder) { Glyph("folder-open", .small) }
+                if !choosing {
+                    small(Strings.terminalGroupNewShell, { state.onNew?(group.folder, .shell, nil) }) { LineMark(data: BarMarks.prompt) }
+                    small(gone ? Strings.terminalFolderGone : Strings.terminalGroupOpenFolder, openFolder) { Glyph("folder-open", .small) }
+                }
+                AgentPlus(agents: state.agentChoices, open: $choosing) { state.onNew?(group.folder, .agent, $0) }
             }
             .padding(.vertical, -6)
             .opacity(hovered ? 1 : 0)
@@ -235,7 +239,8 @@ private struct SessionRowView: View {
 
     private var aside: String {
         if asking { return SessionRows.closeQuestion(row.state) }
-        return SessionRows.time(row, now: Int64(Date().timeIntervalSince1970)).map(SessionRows.timeText) ?? ""
+        let time = SessionRows.time(row, now: Int64(Date().timeIntervalSince1970)).map(SessionRows.timeText) ?? ""
+        return [row.agent, time].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     /// The name as a field with all of it selected: Enter or leaving the field keeps the new name,

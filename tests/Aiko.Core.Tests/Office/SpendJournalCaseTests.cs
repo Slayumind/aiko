@@ -33,6 +33,59 @@ public class SpendJournalCaseTests
         }
     }
 
+    private static SpendPlace Place(JsonElement row, long offset)
+    {
+        string? Word(string key) => row.TryGetProperty(key, out var value) ? Text(value) : null;
+        return new SpendPlace
+        {
+            Offset = offset,
+            LastMessage = Word("lastMessage"),
+            Folder = Word("folder"),
+            Session = Word("session"),
+            Model = Word("model"),
+            Local = row.TryGetProperty("local", out var local) && local.GetBoolean(),
+        };
+    }
+
+    [Fact]
+    public void A_file_of_Codex_gives_the_same_counters()
+    {
+        var office = Office(Cases.GetProperty("office"));
+        var codex = AgentCatalog.Find("codex")!;
+        var wrong = new List<string>();
+        foreach (var row in Cases.GetProperty("codex").EnumerateArray())
+        {
+            var from = Place(row.GetProperty("from"), row.GetProperty("from").TryGetProperty("offset", out var offset) ? offset.GetInt64() : 0);
+            var text = string.Join("\n", row.GetProperty("lines").EnumerateArray().Select(l => l.GetString())) + "\n";
+            var bytes = System.Text.Encoding.UTF8.GetByteCount(text);
+            var read = SpendReader.ReadCodex(new SpendChunk(text, bytes, from), "Personal", office, codex, id => id == "c-rel" ? "s-rel" : null);
+
+            var want = row.GetProperty("counts").EnumerateArray().Select(c => string.Join("|", c.EnumerateArray().Select(value => value.ToString())));
+            var got = read.Counts.Select(c => $"{c.Day}|{c.Deck}|{c.Release}|{c.Skill}|{c.Agent}|{c.Model}|{c.Input}|{c.CacheWrite}|{c.CacheRead}|{c.Output}").ToList();
+            var next = Place(row.GetProperty("next"), from.Offset + bytes);
+            if (!want.SequenceEqual(got) || next != read.Next || read.Counts.Any(c => c.Provider != "codex"))
+            {
+                wrong.Add($"{row.GetProperty("name")}: {string.Join("; ", got)} {read.Next}");
+            }
+
+            Assert.Equal(next, SpendJournal.ReadPlaces(SpendJournal.WritePlaces(new Dictionary<string, SpendPlace> { ["f"] = next }))["f"]);
+        }
+
+        Assert.True(wrong.Count == 0, string.Join("\n", wrong));
+    }
+
+    [Fact]
+    public void Every_agent_is_in_the_one_sum_and_has_its_own_number()
+    {
+        var row = Cases.GetProperty("providers");
+        var counts = row.GetProperty("counts").EnumerateArray()
+            .Select(c => new SpendCount { Day = "2026-12-09", Environment = "Personal", Provider = c[0].GetString()!, Input = c[1].GetInt64() }).ToList();
+        var view = SpendBoard.View(counts, new DateOnly(2026, 12, 9), 7, null);
+
+        Assert.Equal(row.GetProperty("want").EnumerateArray().Select(w => (w[0].GetString(), w[1].GetDouble())), view.Providers.Select(p => ((string?)p.Name, p.Weight)));
+        Assert.Equal(row.GetProperty("total").GetDouble(), view.Total);
+    }
+
     [Fact]
     public void Counters_add_up_and_read_back()
     {
@@ -43,6 +96,9 @@ public class SpendJournalCaseTests
         Assert.Equal(4, merged[0].Output);
         Assert.Equal(merged, SpendJournal.Read(SpendJournal.Write(merged)));
         Assert.Empty(SpendJournal.Read("not json"));
+
+        // The first files of the journal name no agent: only Claude Code was read then.
+        Assert.Equal(SpendReader.Claude, SpendJournal.Read("""{"counts":[{"day":"2026-12-01","environment":"Personal","model":"m","input":1}]}""")[0].Provider);
 
         var places = new Dictionary<string, SpendPlace> { ["a.jsonl"] = new() { Offset = 5, LastMessage = "m" } };
         Assert.Equal(places["a.jsonl"], SpendJournal.ReadPlaces(SpendJournal.WritePlaces(places))["a.jsonl"]);

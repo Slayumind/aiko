@@ -74,7 +74,7 @@ sealed class KeysLine : DockPanel
         var pressed = (InputKeys.Pressed(e), Keyboard.Modifiers);
         foreach (var action in _shown)
         {
-            if (action.Pair.Tone != KeyTone.Closed && !action.Pair.Holds && InputKeys.KeyOf(action.Pair.Key) == pressed)
+            if (action.Pair.Tone != KeyTone.Closed && !action.Pair.Holds && InputKeys.KeyOf(action.Pair) == pressed)
             {
                 action.Run();
                 return true;

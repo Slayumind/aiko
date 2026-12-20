@@ -44,9 +44,9 @@ enum Bridge {
         case .office: answerOfficeStart(officeConfigDirectory(arguments), input)
         case .sessionStart: remindAboutBinding(input)
         // It comes with --settings, so it runs in every environment, with the personality or without it.
-        case .terminalHook: recordTerminalEvent(input)
+        case .terminalHook: recordTerminalEvent(input, TerminalEvent.agentFrom(arguments))
         case .hook: recordActivity(input)
-        case .commandGuard: return guardCommand(input)
+        case .commandGuard: return guardCommand(input, TerminalEvent.agentFrom(arguments))
         default: runStatusLine(input)
         }
 
@@ -56,10 +56,10 @@ enum Bridge {
     /// The last event of a session of the terminal, for its row. The session is named by the variable
     /// Aiko gave it, not by the id in the input: a file name never comes from what Claude Code sends.
     /// The twin of RecordTerminalEvent in Aiko.Bridge.
-    private static func recordTerminalEvent(_ input: String) {
+    private static func recordTerminalEvent(_ input: String, _ agent: AgentDescription) {
         let now = Int64(Date().timeIntervalSince1970 * 1000)
         guard let file = TerminalEvent.fileName(ProcessInfo.processInfo.environment[TerminalEvent.sessionVariable]),
-              let event = TerminalEvent.fromHook(input, now: now, agent: AgentCatalog.claude) else { return }
+              let event = TerminalEvent.fromHook(input, now: now, agent: agent) else { return }
 
         let folder = AikoFolders.forThisMac().terminalEventsFolder
         let path = (folder as NSString).appendingPathComponent(file)

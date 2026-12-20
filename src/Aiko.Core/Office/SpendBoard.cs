@@ -28,6 +28,10 @@ public sealed record SpendView(
     public double Total => Days.Sum(d => d.Total);
 
     public bool Empty => Total <= 0;
+
+    /// What each agent spent: Claude, Codex. Their tokens are in the one sum with the same weights: it is
+    /// the size of the work, not money.
+    public IReadOnlyList<SpendRow> Providers { get; init; } = [];
 }
 
 /// Spend in the unit of the dashboard (D-556): tokens weighted by price, so the most expensive work
@@ -71,7 +75,10 @@ public static class SpendBoard
             [.. mine.Where(c => c.Release is not null).GroupBy(c => (c.Deck, c.Release)).Select(g => new SpendRow(g.Key.Release!.Value.ToString(CultureInfo.InvariantCulture), g.Sum(Weight), g.Key.Deck)).OrderByDescending(r => r.Weight).Take(6)],
             Top(mine, c => c.Skill),
             Top(mine, c => c.Agent),
-            environment);
+            environment)
+        {
+            Providers = Top(mine, c => c.Provider),
+        };
     }
 
     /// A weight in the words of the dashboard: «1 234 млн», «4,2 млн», «<1 млн» for both
