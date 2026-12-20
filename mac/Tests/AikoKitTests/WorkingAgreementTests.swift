@@ -38,7 +38,7 @@ struct WorkingAgreementTests {
 
     @Test
     func theOutputIsASessionStartHookAnswerWithTheWholeText() throws {
-        let output = try #require(JsonNode.parse(try #require(WorkingAgreement.hookOutput()))?["hookSpecificOutput"])
+        let output = try #require(JsonNode.parse(try #require(AgentPersona.hookOutput(false, .normal)))?["hookSpecificOutput"])
 
         #expect(output["hookEventName"]?.stringValue == "SessionStart")
         #expect(output["additionalContext"]?.stringValue == WorkingAgreement.text)
