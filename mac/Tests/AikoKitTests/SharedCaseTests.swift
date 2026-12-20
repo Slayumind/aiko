@@ -933,7 +933,8 @@ struct SharedCaseTests {
             case "add":
                 sessions = sessions.add(
                     id: word("id"), environment: word("environment"), folder: word("folder"), name: word("name"),
-                    now: step["now"]?.int64Value ?? 0, kind: step["kind"]?.stringValue == "shell" ? .shell : .agent)
+                    now: step["now"]?.int64Value ?? 0, kind: step["kind"]?.stringValue == "shell" ? .shell : .agent,
+                    agent: step["agent"]?.stringValue ?? AgentCatalog.claudeId)
             case "rename": sessions = sessions.rename(word("id"), word("name"))
             case "titled": sessions = sessions.titled(word("id"), word("name"))
             case "reopen": sessions = sessions.reopen(word("id"), now: step["now"]?.int64Value ?? 0)

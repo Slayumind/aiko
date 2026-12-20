@@ -3423,6 +3423,96 @@
         "Personal",
         "p1"
       ]
+    },
+    {
+      "name": "a session of Codex is remembered in its environment as any other",
+      "file": null,
+      "steps": [
+        {
+          "do": "add",
+          "id": "p1",
+          "environment": "Personal",
+          "folder": "/work/crawler",
+          "name": "",
+          "now": 1
+        },
+        {
+          "do": "add",
+          "id": "p2",
+          "environment": "Personal",
+          "folder": "/work/aiko",
+          "name": "",
+          "now": 2,
+          "agent": "codex"
+        },
+        {
+          "do": "add",
+          "id": "w1",
+          "environment": "Work",
+          "folder": "/work/service",
+          "name": "",
+          "now": 3
+        },
+        {
+          "do": "opened",
+          "id": "p2"
+        },
+        {
+          "do": "shown",
+          "environment": "Work"
+        },
+        {
+          "do": "shown",
+          "environment": "Personal"
+        }
+      ],
+      "environment": "Personal",
+      "environments": [
+        "Personal",
+        "Work"
+      ],
+      "saved": {
+        "schemaVersion": 1,
+        "sessions": [
+          {
+            "id": "p1",
+            "environment": "Personal",
+            "folder": "/work/crawler",
+            "name": "crawler 1",
+            "started": false,
+            "closed": false,
+            "lastUsed": 1
+          },
+          {
+            "id": "p2",
+            "environment": "Personal",
+            "folder": "/work/aiko",
+            "name": "aiko 1",
+            "kind": "codex",
+            "started": false,
+            "closed": false,
+            "lastUsed": 2
+          },
+          {
+            "id": "w1",
+            "environment": "Work",
+            "folder": "/work/service",
+            "name": "service 1",
+            "started": false,
+            "closed": false,
+            "lastUsed": 3
+          }
+        ],
+        "last": "p2",
+        "lastIn": {
+          "Work": "w1"
+        }
+      },
+      "toOpen": "p2",
+      "opensOn": [
+        "Personal",
+        "p2"
+      ]
     }
   ]
 }

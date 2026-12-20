@@ -957,7 +957,8 @@ public class SharedCaseTests
                 "add" => sessions.Add(
                     Word("id"), Word("environment"), Word("folder"), Word("name"),
                     step.GetProperty("now").GetInt64(),
-                    step.TryGetProperty("kind", out var kind) && kind.GetString() == "shell" ? SessionKind.Shell : SessionKind.Agent),
+                    step.TryGetProperty("kind", out var kind) && kind.GetString() == "shell" ? SessionKind.Shell : SessionKind.Agent,
+                    step.TryGetProperty("agent", out var agent) ? agent.GetString()! : AgentCatalog.ClaudeId),
                 "rename" => sessions.Rename(Word("id"), Word("name")),
                 "titled" => sessions.Titled(Word("id"), Word("name")),
                 "reopen" => sessions.Reopen(Word("id"), step.GetProperty("now").GetInt64()),
