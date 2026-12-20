@@ -483,4 +483,42 @@ public class DesignSystemTests
             .ToList();
         Assert.True(twice.Count == 0, string.Join(", ", twice));
     }
+
+    /// Every colour of words reads on both grounds of the window, Background and a chosen row on
+    /// Raised: contrast 4.5 or more by WCAG. The data colours name decks and the terminal draws its
+    /// sixteen colours from them and from the colours of words, so they are held to the same line.
+    [Fact]
+    public void Colours_of_words_read_on_both_grounds()
+    {
+        var xaml = File.ReadAllText(Path.Combine(App, "Theme", "Tokens.xaml"));
+        var colours = Regex.Matches(xaml, @"<Color x:Key=""(\w+)Color"">#FF([0-9A-F]{6})</Color>")
+            .ToDictionary(match => match.Groups[1].Value, match => match.Groups[2].Value);
+        var words = new[] { "Ink", "Muted", "QuietText", "Positive", "Caution", "Destructive", "LimitNear" }
+            .Concat(colours.Keys.Where(name => name.StartsWith("Data", StringComparison.Ordinal)))
+            .ToList();
+        Assert.Contains("DataViolet", words);
+        var weak = (from name in words
+                    from ground in new[] { "Background", "Raised" }
+                    let ratio = Contrast(colours[name], colours[ground])
+                    where ratio < 4.5
+                    select $"{name} on {ground}: {ratio:F2}").ToList();
+        Assert.True(weak.Count == 0, string.Join(", ", weak));
+    }
+
+    private static double Contrast(string a, string b)
+    {
+        double Light(string hex)
+        {
+            double Channel(int at)
+            {
+                var value = Convert.ToInt32(hex.Substring(at, 2), 16) / 255.0;
+                return value <= 0.04045 ? value / 12.92 : Math.Pow((value + 0.055) / 1.055, 2.4);
+            }
+
+            return 0.2126 * Channel(0) + 0.7152 * Channel(2) + 0.0722 * Channel(4);
+        }
+
+        var (high, low) = (Math.Max(Light(a), Light(b)), Math.Min(Light(a), Light(b)));
+        return (high + 0.05) / (low + 0.05);
+    }
 }
