@@ -1,5 +1,5 @@
 {
-  "comment": "The commands the hook of Aiko stops before they run (CommandGuard, D-594). Every case runs in the folder C:/work/app, the home folder is C:/Users/me and temp is C:/Users/me/AppData/Local/Temp. shell is the tool the command is written for, bash (the default) or powershell: their escapes differ. kind is the first risk of the command: push, resetHard, clean, removeTree, removeOutside or unread (a command it cannot read); null when the command can be undone.",
+  "comment": "The commands the hook of Aiko stops before they run (CommandGuard, D-594). Every case runs in the folder C:/work/app, the home folder is C:/Users/me and temp is C:/Users/me/AppData/Local/Temp. shell is the tool the command is written for, bash (the default) or powershell: their escapes differ. kind is the first risk of the command: push, resetHard, clean, removeTree, removeOutside or unread (a command it cannot read); null when the command can be undone. A rehearsal (--dry-run or -n) of push or clean changes nothing and sends nothing, so it is not stopped.",
   "folder": "C:/work/app",
   "home": "C:/Users/me",
   "temp": "C:/Users/me/AppData/Local/Temp",
@@ -346,6 +346,13 @@
       "name": "a wrapper with only an empty word",
       "command": "start \"\"",
       "kind": null
-    }
+    },
+    {"name": "a rehearsal of a push sends nothing", "command": "git push --dry-run", "kind": null},
+    {"name": "a short rehearsal of a push sends nothing", "command": "git push -n origin main", "kind": null},
+    {"name": "a forced rehearsal is still a rehearsal", "command": "git push -fn", "kind": null},
+    {"name": "a rehearsal before a real push stops the real one", "command": "git push --dry-run && git push", "kind": "push"},
+    {"name": "a rehearsal of clean removes nothing", "command": "git clean -fdn", "kind": null},
+    {"name": "a long rehearsal of clean removes nothing", "command": "git clean --dry-run -f", "kind": null},
+    {"name": "a word after a value is no rehearsal", "command": "git push -o n origin", "kind": "push"}
   ]
 }
