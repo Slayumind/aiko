@@ -209,7 +209,8 @@ struct TerminalRulesTests {
                     settingsOpen: flag("settingsOpen"),
                     claudeSession: flag("claudeSession"),
                     inTerminal: flag("inTerminal"),
-                    hasSelection: flag("hasSelection")))
+                    hasSelection: flag("hasSelection"),
+                    agentsKey: flag("agentsKey")))
             let expected = row["action"]?.stringValue ?? ""
             #expect(action.rawValue == expected.prefix(1).lowercased() + expected.dropFirst(), "\(row["key"]?.stringValue ?? "")")
         }

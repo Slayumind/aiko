@@ -37,13 +37,19 @@ public struct TerminalKeyState: Sendable, Equatable {
     public let hasSelection: Bool
     /// A screen of the Office is open, which hears Cmd+Enter itself.
     public let inOffice: Bool
+    /// The agent of the chosen session needs the key itself (AgentDescription.ownKeys).
+    public let agentsKey: Bool
 
-    public init(settingsOpen: Bool, claudeSession: Bool, inTerminal: Bool, hasSelection: Bool, inOffice: Bool = false) {
+    public init(
+        settingsOpen: Bool, claudeSession: Bool, inTerminal: Bool, hasSelection: Bool, inOffice: Bool = false,
+        agentsKey: Bool = false
+    ) {
         self.settingsOpen = settingsOpen
         self.claudeSession = claudeSession
         self.inTerminal = inTerminal
         self.hasSelection = hasSelection
         self.inOffice = inOffice
+        self.agentsKey = agentsKey
     }
 }
 
@@ -102,9 +108,10 @@ public enum TerminalKeys {
     }
 
     /// A key without Cmd that the window takes before the program: only the key of a new name of
-    /// the chosen session (D-557). Rows: spec/cases/terminal-keys, "plain".
+    /// the chosen session (D-557), and not from an agent that needs it. Rows: spec/cases/terminal-keys,
+    /// "plain".
     public static func plain(_ key: String, _ state: TerminalKeyState) -> TerminalKeyAction {
-        key == InputMap.key(.rename) && !state.settingsOpen ? .rename : .none
+        key == InputMap.key(.rename) && !state.settingsOpen && !(state.agentsKey && state.inTerminal) ? .rename : .none
     }
 
     /// The name of a key in the input map: Comma, Plus and Minus are written as the signs.

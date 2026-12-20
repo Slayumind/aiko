@@ -9,7 +9,7 @@ import Foundation
 @MainActor
 enum AgentSignIn {
     /// Looked up at every start: an update may move the program.
-    static func find(_ agent: AgentDescription) -> String? {
+    nonisolated static func find(_ agent: AgentDescription) -> String? {
         guard let account = agent.account else { return nil }
         return AgentAccounts.findProgram(
             .macOS, account, freshPath: ClaudeLauncher.freshPath(), userProfile: Store.home, localData: "",
@@ -67,7 +67,7 @@ enum AgentSignIn {
         }
     }
 
-    private static func newestFirst(_ place: String) -> [String] {
+    private nonisolated static func newestFirst(_ place: String) -> [String] {
         let folders = (try? FileManager.default.contentsOfDirectory(
             at: URL(fileURLWithPath: place), includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
         func changed(_ folder: URL) -> Date {

@@ -29,6 +29,10 @@ public enum SessionKeyAction: String, Sendable, Equatable {
     case allowSession = "AllowSession"
     case refuse = "Refuse"
     case later = "Later"
+    /// The strip about the hooks of an agent (D-649): Enter puts the command of the list into its
+    /// line, Esc puts the review off; put off, the same words stand first in the line.
+    case showHooks = "ShowHooks"
+    case hooksLater = "HooksLater"
 }
 
 /// What the list of sessions is busy with: the keys line answers it.
@@ -40,6 +44,10 @@ public enum ListMode: String, Sendable, Equatable, CaseIterable {
     case closing = "Closing"
     /// The open session waits for a yes to a command that cannot be undone (D-594).
     case guarding = "Guarding"
+    /// The open session asks to review the hooks of Aiko in its agent.
+    case hooks = "Hooks"
+    /// The review was put off: the usual keys, with the way back first.
+    case hooksLater = "HooksLater"
 }
 
 /// One pair of the keys line and what it does.
@@ -62,7 +70,10 @@ public enum SessionKeys {
     /// session; without one only a new session and the search are left. folded: the list is
     /// folded away, so Cmd+B unfolds it. input: the kind of the chosen session while its program
     /// takes text, whose keys stand at the end of the line; nil when nothing takes text.
-    public static func of(_ mode: ListMode, hasSession: Bool, folded: Bool, input: SessionKind? = nil) -> [SessionKey] {
+    /// agentsRename: the agent takes the key of a new name itself, so the pair is a word to click.
+    public static func of(
+        _ mode: ListMode, hasSession: Bool, folded: Bool, input: SessionKind? = nil, agentsRename: Bool = false
+    ) -> [SessionKey] {
         switch mode {
         case .closing:
             return [
@@ -76,6 +87,14 @@ public enum SessionKeys {
                 SessionKey(.refuse, KeyPair(InputMap.key(.refuse), Strings.keysRefuse, tone: .danger)),
                 SessionKey(.later, KeyPair(InputMap.key(.back), Strings.keysLater)),
             ]
+        case .hooks:
+            return [
+                SessionKey(.showHooks, KeyPair(InputMap.key(.open), Strings.keysShowHooks)),
+                SessionKey(.hooksLater, KeyPair(InputMap.key(.back), Strings.keysLater)),
+            ]
+        case .hooksLater:
+            return [SessionKey(.showHooks, KeyPair("", Strings.keysShowHooks))]
+                + of(.browse, hasSession: hasSession, folded: folded, input: input, agentsRename: agentsRename)
         case .renaming:
             return [
                 SessionKey(.save, KeyPair(InputMap.key(.open), Strings.keysSave)),
@@ -88,7 +107,7 @@ public enum SessionKeys {
                 toggle(folded),
                 newPair,
                 SessionKey(.close, KeyPair(InputMap.key(.closeSession), Strings.keysClose, tone: .danger)),
-                SessionKey(.rename, KeyPair(InputMap.key(.rename), Strings.keysRename)),
+                SessionKey(.rename, KeyPair(agentsRename ? "" : InputMap.key(.rename), Strings.keysRename)),
                 findPair,
             ] + (input.map(Self.input) ?? [])
         }

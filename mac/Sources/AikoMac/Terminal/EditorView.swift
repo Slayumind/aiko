@@ -7,6 +7,7 @@ struct EditorSession: Equatable {
     let kind: SessionKind
     let folder: String
     let picturesFolder: String
+    var program = AgentCatalog.claude.program
 }
 
 /// The editor under the terminal (D-354, D-362, D-369), the twin of TerminalEditor.cs: the text is
@@ -430,8 +431,8 @@ final class EditorView: NSView, NSTextViewDelegate {
         let words = shell && suggestion != nil ? Strings.format(Strings.shellSuggestion, (suggestion ?? "").replacingOccurrences(of: "**", with: "* *"))
             : shell && suggestFor != nil && suggestFor == text.string ? Strings.shellSuggesting
             : shell && suggestFailedFor != nil && suggestFailedFor == text.string ? Strings.shellSuggestFailed
-            : state.composing ? Strings.terminalEditorHintCompose
-            : state.passing && state.empty ? Strings.terminalEditorHintPassing
+            : state.composing ? Strings.format(Strings.terminalEditorHintCompose, session?.program ?? "")
+            : state.passing && state.empty ? Strings.format(Strings.terminalEditorHintPassing, session?.program ?? "")
             : state.empty ? (shell ? Strings.terminalEditorHintShellEmpty : Strings.terminalEditorHintEmpty)
             : shell ? Strings.terminalEditorHintShellText
             : Strings.terminalEditorHintText

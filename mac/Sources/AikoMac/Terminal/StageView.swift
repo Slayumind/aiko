@@ -7,7 +7,7 @@ import SwiftUI
 enum StageMessage: Equatable {
     case none
     case noSessions(environment: String)
-    case problem(StartProblem, shell: Bool, folder: String)
+    case problem(StartProblem, shell: Bool, folder: String, program: String)
     case ask(StopQuestion)
 }
 
@@ -20,8 +20,8 @@ struct StageView: View {
             Color.clear.allowsHitTesting(false)
         case .noSessions(let environment):
             noSessions(environment)
-        case .problem(let problem, let shell, let folder):
-            notStarted(problem, shell: shell, folder: folder)
+        case .problem(let problem, let shell, let folder, let program):
+            notStarted(problem, shell: shell, folder: folder, program: program)
         case .ask(let question):
             ask(question)
         }
@@ -47,15 +47,16 @@ struct StageView: View {
 
     /// A session without its terminal says why and what to do about it (D-421), with the pairs of
     /// MainKeys under the words (D-609).
-    private func notStarted(_ problem: StartProblem, shell: Bool, folder: String) -> some View {
+    private func notStarted(_ problem: StartProblem, shell: Bool, folder: String, program: String) -> some View {
         let words: (title: String, body: String) = switch problem {
         case .folderGone:
             (Strings.format(Strings.terminalFolderGoneTitle, ShellAsk.folderName(folder)),
              shell ? Strings.terminalFolderGoneShell : Strings.terminalFolderGoneBody)
         case .failed:
-            (shell ? Strings.terminalShellNotStartedTitle : Strings.terminalNotStartedTitle, Strings.terminalNotStartedBody)
+            (shell ? Strings.terminalShellNotStartedTitle : Strings.format(Strings.terminalNotStartedTitle, program),
+             Strings.format(Strings.terminalNotStartedBody, program))
         case .noClaude:
-            (Strings.terminalNotStartedTitle, Strings.terminalNotStartedBody)
+            (Strings.format(Strings.terminalNotStartedTitle, program), Strings.format(Strings.terminalNotStartedBody, program))
         }
         return VStack(alignment: .leading, spacing: 0) {
             Text(words.title)
@@ -107,7 +108,7 @@ struct StoppedView: View {
 
     var body: some View {
         HStack(spacing: Theme.keysPairGap) {
-            Text(Strings.terminalStoppedLine)
+            Text(Strings.format(Strings.terminalStoppedLine, state.program))
                 .font(Theme.mono(Theme.textBody))
                 .foregroundStyle(Theme.muted)
                 .fixedSize(horizontal: false, vertical: true)

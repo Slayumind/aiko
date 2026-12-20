@@ -148,6 +148,16 @@ public struct ClaudeTitle: Sendable, Equatable {
         self.name = name
     }
 
+    /// The title of a session of this agent. One whose title does not name the conversation says only
+    /// whether a turn goes on, by the turning sign at its start.
+    public static func parse(_ title: String?, _ agent: AgentDescription) -> ClaudeTitle? {
+        if agent.namesTitle {
+            return parse(title)
+        }
+        let first = (title ?? "").trimmingCharacters(in: .whitespacesAndNewlines).unicodeScalars.first
+        return ClaudeTitle(working: first.map(isSpinner) ?? false, name: "")
+    }
+
     /// Nil for a title that is not one of Claude Code.
     public static func parse(_ title: String?) -> ClaudeTitle? {
         let text = (title ?? "").trimmingCharacters(in: .whitespacesAndNewlines)

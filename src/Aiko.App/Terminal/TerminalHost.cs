@@ -509,10 +509,11 @@ sealed partial class TerminalHost
         }
     }
 
-    /// The editor takes the keys again, after a palette, a dialog or a click in the terminal: the
-    /// keyboard is always there (D-354, D-369).
+    /// The same once the window has drawn what it shows now.
     private void GiveKeys() => _window.Dispatcher.BeginInvoke(FocusOpenTerminal, System.Windows.Threading.DispatcherPriority.Input);
 
+    /// The editor takes the keys again, after a palette, a dialog or a click in the terminal: the
+    /// keyboard is always there (D-354, D-369).
     private void FocusOpenTerminal()
     {
         // The Office or the settings stand over the terminal: the keys stay with them. A hidden

@@ -22,8 +22,8 @@ extension TerminalHost {
         stage.addSubview(frame, positioned: .below, relativeTo: nil)
         stage.addLayoutGuide(terminalRoom)
 
-        // The strip of the guard is as tall as what it says (SnugView tells its height).
-        let strip = zoomed(SnugView(height: { [weak self] in self?.guardGrew($0) }) { [state] in GuardStripView(state: state) })
+        // The strip of the guard or of the hooks is as tall as what it says (SnugView tells its height).
+        let strip = zoomed(SnugView(height: { [weak self] in self?.guardGrew($0) }) { [state] in InputStripView(state: state) })
         strip.translatesAutoresizingMaskIntoConstraints = false
         strip.isHidden = true
         stage.addSubview(strip)
@@ -114,7 +114,7 @@ extension TerminalHost {
         if let session {
             editor.show(EditorSession(
                 id: session.id, kind: session.kind, folder: session.folder,
-                picturesFolder: Store.folders.picturesFolder(session.id)))
+                picturesFolder: Store.folders.picturesFolder(session.id), program: Self.agentOf(session).program))
         }
         editorRoom = terminal != nil && session.map { exitedAt[$0.id] == nil } == true
         // A program that ended takes no text: the bar to continue it stands in place of the editor.

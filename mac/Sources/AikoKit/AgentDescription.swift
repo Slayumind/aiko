@@ -1,10 +1,16 @@
 import Foundation
 
 /// When a part of the arguments is added. new and back are the two kinds of start; the rest are
-/// there when the request has them, planning and prompt only in a new conversation.
+/// there when the request has them, planning and prompt only in a new conversation. aiko is there
+/// when the bridge is known: the hooks of an agent that takes them as arguments; office is there when
+/// the environment has its Office. sandbox is there when the trial of the sandbox ended well, which
+/// only Windows has.
 public enum ArgumentMoment: String, Sendable, Equatable {
     case new
     case back
+    case sandbox
+    case aiko
+    case office
     case hooks
     case pictures
     case planning
@@ -17,9 +23,11 @@ public struct ArgumentPart: Sendable, Equatable {
     public let add: [String]
 }
 
-/// How the detail of a tool is read from its input: the name of a file, a first line or a host.
+/// How the detail of a tool is read from its input: the name of a file, the file of a patch, a first
+/// line or a host.
 public enum ToolDetail: String, Sendable, Equatable {
     case file
+    case patch
     case line
     case host
 }
@@ -45,6 +53,26 @@ public struct AgentAccount: Sendable, Equatable {
     public let installPage: String
 }
 
+/// The commands that give an agent the skills of Aiko as plugins: the folder of the marketplace, then
+/// one plugin of it. The same commands bring a new version.
+public struct AgentPlugins: Sendable, Equatable {
+    public let market: [String]
+    public let add: [String]
+    public let remove: [String]
+
+    public func marketOf(_ folder: String) -> [String] {
+        market.map { $0.replacingOccurrences(of: "{market}", with: folder) }
+    }
+
+    public func addOf(_ plugin: String) -> [String] { Self.named(add, plugin) }
+
+    public func removeOf(_ plugin: String) -> [String] { Self.named(remove, plugin) }
+
+    private static func named(_ command: [String], _ plugin: String) -> [String] {
+        command.map { $0.replacingOccurrences(of: "{plugin}", with: plugin) }
+    }
+}
+
 /// Everything Aiko knows of one agent program: which variable points at its folder, who gives a
 /// conversation its id, its arguments in order, what its sessions leave in the environment and
 /// what its tools do. It is data, a file in AgentDescriptions, a copy of the one Windows builds in:
@@ -66,6 +94,34 @@ public struct AgentDescription: Sendable, Equatable {
 
     /// Nil for Claude Code, whose account is read and opened in its own way (ClaudeInstall).
     public let account: AgentAccount?
+
+    /// Its program in a sentence, «Claude Code did not start»; the name when nothing else is given.
+    public let program: String
+
+    /// Where the agent keeps a conversation in its folder, with * for a folder or a part of a name
+    /// Aiko does not know, and {conversation} for the id.
+    public let saved: String
+
+    /// Whether the title of its terminal names the conversation, as Claude Code's does. Otherwise
+    /// only the turning sign at its start means something: a turn goes on.
+    public let namesTitle: Bool
+
+    /// Whether the person has to review the hooks of Aiko inside the agent before they run.
+    public let reviewsHooks: Bool
+
+    /// The arguments that start the server of the agent, which says whether the hooks are reviewed
+    /// (HooksReview). Empty for an agent with no such server.
+    public let hooksServer: [String]
+
+    /// Whether its tool Bash runs the shell of the system: PowerShell on Windows.
+    public let systemShell: Bool
+
+    /// The keys of the window this agent needs itself, by their names in the input map: Codex opens
+    /// its warnings with F2. In its terminal they go to it.
+    public let ownKeys: Set<String>
+
+    /// Nil for an agent that gets the plugins in another way, as Claude Code does (PluginSync).
+    public let plugins: AgentPlugins?
 
     /// The conversation to come back to. An agent that takes the id from Aiko has the id of the
     /// session until it moves on; one that names its conversations has none until it tells it.
@@ -115,11 +171,22 @@ public struct AgentDescription: Sendable, Equatable {
             return nil
         }
         let called = root["name"]?.stringValue ?? ""
+        let plugins = root["plugins"].flatMap { $0.isObject ? $0 : nil }
 
         return AgentDescription(
             id: id, configVariable: variable, configFolder: folder, givenConversation: conversation == "given",
             arguments: arguments, leftovers: texts(root["leftovers"]), questions: Set(texts(root["questions"])),
-            tools: meanings, name: called.isEmpty ? id : called, account: account)
+            tools: meanings, name: called.isEmpty ? id : called, account: account,
+            program: root["program"]?.stringValue ?? root["name"]?.stringValue ?? id,
+            saved: root["saved"]?.stringValue ?? "",
+            namesTitle: root["title"]?.stringValue == "named",
+            reviewsHooks: root["hooks"]?.stringValue == "reviewed",
+            hooksServer: texts(root["hooksServer"]),
+            systemShell: root["shell"]?.stringValue == "system",
+            ownKeys: Set(texts(root["keys"])),
+            plugins: plugins.map {
+                AgentPlugins(market: texts($0["market"]), add: texts($0["add"]), remove: texts($0["remove"]))
+            })
     }
 
     private static func accountIn(_ node: JsonNode) -> AgentAccount? {

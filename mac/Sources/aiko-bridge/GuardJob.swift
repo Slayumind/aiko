@@ -9,15 +9,15 @@ extension Bridge {
     private static let pause: UInt32 = 250_000
 
     /// Anything that goes wrong is a refusal: exit code 2 blocks the command.
-    static func guardCommand(_ input: String) -> Int32 {
-        guard let call = GuardHook.read(input) else { return 0 }
+    static func guardCommand(_ input: String, _ agent: AgentDescription) -> Int32 {
+        guard let call = GuardHook.read(input, bash: GuardHook.bashOf(agent, .macOS)) else { return 0 }
         let folder = call.folder.isEmpty ? FileManager.default.currentDirectoryPath : call.folder
         guard let risk = CommandGuard.check(
             call.command, call.shell, folder: folder, home: NSHomeDirectory(), temp: NSTemporaryDirectory()) else { return 0 }
 
         do {
             let verdict = try verdict(risk, folder)
-            if let output = GuardHook.output(verdict, risk) {
+            if let output = GuardHook.output(verdict, risk, agent) {
                 write(output + "\n")
             }
             return 0

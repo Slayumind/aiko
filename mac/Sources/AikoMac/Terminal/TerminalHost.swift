@@ -34,6 +34,13 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     var guardTop: NSLayoutConstraint?
     var guardRoom: NSLayoutConstraint?
     var guardHeight: CGFloat = 0
+
+    /// The review of the hooks in an agent (TerminalHost+Hooks.swift): where it stands in each running
+    /// session, what it is about, the question on its way, and whether the strip holds the keys.
+    var hooksAsk: [String: HooksAsk] = [:]
+    var hooksAbout: [String: HooksAbout] = [:]
+    var hooksChecks: [String: Task<Void, Never>] = [:]
+    var hooksHold = false
     var titles: [String: ClaudeTitle] = [:]
     var lastEvents: [String: TerminalEvent] = [:]
     var seenAt: [String: Int64] = [:]
@@ -203,7 +210,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         state.onChoose = { [weak self] id in self?.choose(id) }
         state.onMove = { [weak self] id, before in self?.move(id, before: before) }
         state.onDragEnded = { [weak self] in self?.draw() }
-        state.onNew = { [weak self] folder, kind in self?.start(in: folder, kind: kind) }
+        state.onNew = { [weak self] folder, kind, agent in self?.start(in: folder, kind: kind, agent: agent) }
         state.onSearch = { [weak self] in self?.openSearch() }
         state.onSettings = { [weak self] in self?.toggleSettings() }
         state.onLens = { [weak self] page in self?.openOffice(at: OfficePlace(page)) }
@@ -293,13 +300,18 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     }
 
     /// A new session in a folder, in the environment of the window. The first message, when there
-    /// is one, goes to Claude Code as its prompt. Gives the id of the session.
+    /// is one, goes to the agent as its prompt. agent is the one picked at the plus; nil is the agent
+    /// of the environment (D-648). Gives the id of the session.
     @discardableResult
-    func start(in folder: String, kind: SessionKind, prompt: String = "", planning: Bool = false) -> String {
+    func start(
+        in folder: String, kind: SessionKind, prompt: String = "", planning: Bool = false, agent: String? = nil
+    ) -> String {
+        let environment = Store.environments().environments.first { $0.name == model.environment }
         let id = UUID().uuidString.lowercased()
         let name = SessionName.defaultName(folder, taken: sessions.namesIn(model.environment, folder))
         sessions = sessions.add(
-            id: id, environment: model.environment, folder: folder, name: name, now: Self.now(), kind: kind)
+            id: id, environment: model.environment, folder: folder, name: name, now: Self.now(), kind: kind,
+            agent: agent ?? environment?.defaultAgent ?? AgentCatalog.claudeId)
         if !prompt.isEmpty {
             firstPrompts[id] = prompt
         }
@@ -334,6 +346,8 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         state.environments = environments
         state.environment = model.environment
         state.chosen = model.sessionId
+        state.agentChoices = Self.agents(of: shownEnvironment)
+        state.program = model.session(sessions).map { Self.agentOf($0).program } ?? AgentCatalog.claude.program
 
         // A question or a message takes the place of the terminals rather than covering them. The
         // terminal is started first, so a session that cannot start says why at once.
@@ -349,7 +363,8 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         if state.dragging == nil {
             state.groups = SessionRows.of(
                 sessions, model.environment, live: { [weak self] id in self?.live(id) }, pinned: officeFolder,
-                bound: shownEnvironment?.projectFolders ?? [])
+                bound: shownEnvironment?.projectFolders ?? [],
+                usual: shownEnvironment?.defaultAgent ?? AgentCatalog.claudeId)
         }
         stageCover?.isHidden = state.stage == .none
         for view in terminals.values where view !== shown {
@@ -359,6 +374,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         if let closing = state.closing, closing != model.sessionId || state.stage != .none {
             dropQuestion()
         }
+        showHooks(for: shown == nil ? nil : model.session(sessions))
         showGuard(for: shown == nil ? nil : model.session(sessions))
         showEditor(for: model.session(sessions), terminal: shown)
         markSeen()
@@ -421,7 +437,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
             return .noSessions(environment: model.environment)
         }
         if let problem = problems[session.id] {
-            return .problem(problem, shell: session.kind == .shell, folder: session.folder)
+            return .problem(problem, shell: session.kind == .shell, folder: session.folder, program: Self.agentOf(session).program)
         }
         return .none
     }
@@ -470,6 +486,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         let arguments: [String]
         let plan: AgentLaunchPlan
         var shell: ShellLaunch?
+        var review: HooksAbout?
         switch session.kind {
         case .shell:
             let launch = ShellLaunch.find()
@@ -479,29 +496,35 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
             plan = .forShell(.macOS, configDirectory: config, userProfile: Store.home,
                              inheritedVariables: ProcessEnvironment.inheritedNames)
         case .agent:
-            guard let claude = ClaudeLauncher.findClaude() else {
+            // Claude Code keeps its account in the folder of the environment; the others in their own.
+            let agent = Self.agentOf(session)
+            let home = agent.account == nil ? config : environment.agentFolders[agent.id]
+            let program = agent.account == nil ? ClaudeLauncher.findClaude() : AgentSignIn.find(agent)
+            guard let home, let program else {
                 problems[session.id] = .noClaude
                 return nil
             }
-            executable = claude
+            executable = program
             // After /clear the session goes on in a new conversation. One that was never saved is
             // not there to come back to, so the session keeps the one it has.
             var conversation = TerminalEvents.lastConversation(session.id)
             if conversation.isEmpty { conversation = session.conversation }
-            if !conversation.isEmpty, !Self.conversationOnDisk(config, conversation) {
+            if !conversation.isEmpty, !Self.conversationOnDisk(agent, home, conversation) {
                 conversation = ""
             }
-            plan = .forRequest(
-                .macOS, AgentCatalog.find(session.agent) ?? AgentCatalog.claude,
-                LaunchRequest(
-                    configDirectory: config, userProfile: Store.home, environmentName: session.environment,
-                    sessionId: session.id, started: session.started, hooksFile: TerminalEvents.hooksFile(),
-                    onDisk: Self.conversationOnDisk(config, conversation.isEmpty ? session.id : conversation),
-                    conversationId: conversation, picturesFolder: Store.folders.picturesFolder(session.id),
-                    firstPrompt: firstPrompts.removeValue(forKey: session.id) ?? "",
-                    planning: planning.remove(session.id) != nil),
-                inheritedVariables: ProcessEnvironment.inheritedNames)
+            let request = LaunchRequest(
+                configDirectory: home, userProfile: Store.home, environmentName: session.environment,
+                sessionId: session.id, started: session.started, hooksFile: TerminalEvents.hooksFile(),
+                onDisk: Self.conversationOnDisk(agent, home, agent.conversationOf(session.id, conversation)),
+                conversationId: conversation, picturesFolder: Store.folders.picturesFolder(session.id),
+                firstPrompt: firstPrompts.removeValue(forKey: session.id) ?? "",
+                planning: planning.remove(session.id) != nil,
+                bridgePath: BridgePath.current() ?? "", account: config, office: environment.officeFolder != nil)
+            plan = .forRequest(.macOS, agent, request, inheritedVariables: ProcessEnvironment.inheritedNames)
             arguments = plan.arguments
+            review = HooksAbout(
+                agent: agent, account: home, folder: session.folder,
+                arguments: AgentLaunchPlan.hooksArguments(agent, request))
         }
 
         let view = AikoTerminalView(frame: stage.bounds)
@@ -523,11 +546,15 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
             execName: nil,
             currentDirectory: session.folder)
         terminals[session.id] = view
+        if let review {
+            askHooks(session.id, review)
+        }
+        let resumed = session.started && (arguments.contains("--resume") || arguments.contains("resume"))
         sessions = sessions.markStarted(session.id).used(session.id, now: Self.now())
         save()
         TerminalLog.started(
             environment: session.environment, shell: session.kind == .shell,
-            resumed: plan.arguments.contains("--resume"))
+            resumed: resumed)
         return view
     }
 
@@ -685,18 +712,36 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         }
     }
 
-    /// Whether Claude Code saved the conversation: it writes the file only after the first message,
-    /// and a session closed before one has nothing to resume. Unsure means yes, as on Windows.
-    static func conversationOnDisk(_ config: String, _ id: String) -> Bool {
-        let projects = TranscriptPath.projectsFolder(.macOS, config)
-        guard let folders = try? FileManager.default.contentsOfDirectory(atPath: projects) else {
-            // No folder yet: nothing saved. A folder that cannot be read: unsure.
-            return FileManager.default.fileExists(atPath: projects)
+    /// The agents of an environment for the plus: its own first.
+    static func agents(of environment: AikoEnvironment?) -> [AgentDescription] {
+        guard let environment else { return [AgentCatalog.claude] }
+        let all = environment.agents.compactMap(AgentCatalog.find)
+        return all.filter { $0.id == environment.defaultAgent } + all.filter { $0.id != environment.defaultAgent }
+    }
+
+    /// Whether the agent saved the conversation, in any of the folders it keeps them in
+    /// (AgentDescription.saved). It writes the file only after the first message, and a session closed
+    /// before one has nothing to resume. Only names are looked at. Unsure means yes, as on Windows.
+    static func conversationOnDisk(_ agent: AgentDescription, _ config: String, _ id: String) -> Bool {
+        guard !id.isEmpty else { return false }
+        let files = FileManager.default
+        var found = [config]
+        for part in agent.saved.replacingOccurrences(of: "{conversation}", with: id).split(separator: "/").map(String.init) {
+            var next: [String] = []
+            for folder in found {
+                if !part.contains("*") {
+                    next.append((folder as NSString).appendingPathComponent(part))
+                } else if let names = try? files.contentsOfDirectory(atPath: folder) {
+                    next += names.filter { fnmatch(part, $0, 0) == 0 }.map { (folder as NSString).appendingPathComponent($0) }
+                } else {
+                    // A folder that cannot be read: unsure. A file among the folders holds nothing.
+                    var isFolder: ObjCBool = false
+                    if files.fileExists(atPath: folder, isDirectory: &isFolder), isFolder.boolValue { return true }
+                }
+            }
+            found = next
         }
-        return folders.contains {
-            FileManager.default.fileExists(atPath: (projects as NSString)
-                .appendingPathComponent($0).appending("/" + TranscriptPath.fileName(id)))
-        }
+        return found.contains { files.fileExists(atPath: $0) }
     }
 
     /// Seconds, as terminal.json keeps them on both systems: the day of the second line and the

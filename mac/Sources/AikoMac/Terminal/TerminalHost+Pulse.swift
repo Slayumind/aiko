@@ -17,7 +17,8 @@ extension TerminalHost {
     /// Claude Code set its title. The turning mark changes every second while a turn goes on, so
     /// the list is drawn only when working or the name changed.
     func titleCame(_ id: String, _ text: String) {
-        guard let title = ClaudeTitle.parse(text), titles[id] != title else { return }
+        let agent = sessions.find(id).map(Self.agentOf) ?? AgentCatalog.claude
+        guard let title = ClaudeTitle.parse(text, agent), titles[id] != title else { return }
         titles[id] = title
         if title.name != ClaudeTitle.defaultName {
             let titled = sessions.titled(id, title.name)
@@ -32,6 +33,7 @@ extension TerminalHost {
     private func eventCame(_ id: String, _ event: TerminalEvent) {
         guard terminals[id] != nil else { return }
         lastEvents[id] = event
+        hooksRan(id)
         followConversation(id, event.conversation)
         draw()
     }
@@ -49,6 +51,7 @@ extension TerminalHost {
     func typed(_ id: String) {
         let waiting = live(id)?.activity == .waiting
         answeredAt[id] = Self.nowMs
+        hooksMayBeTrusted(id)
         if waiting {
             draw()
         }
@@ -63,6 +66,7 @@ extension TerminalHost {
         exitedAt[id] = nil
         events.forget(id)
         guardAsks.forget(id)
+        forgetHooks(id)
     }
 
     func live(_ id: String) -> LiveTerminal? {
@@ -81,6 +85,11 @@ extension TerminalHost {
             var waiting = LiveTerminal(activity: .waiting, line: Self.eventLine(event))
             waiting.since = ask.askedAt / 1000
             return waiting
+        }
+
+        // An agent that waits for the review of the hooks waits for the person.
+        if hooksAsk[id] == .asking {
+            return LiveTerminal(activity: .waiting, line: "")
         }
 
         let last = lastEvents[id]

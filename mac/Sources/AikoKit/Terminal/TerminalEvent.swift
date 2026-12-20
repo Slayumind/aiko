@@ -35,6 +35,11 @@ public struct TerminalEvent: Sendable, Equatable {
     /// The argument the bridge answers to with this hook.
     public static let hookArgument = "terminal-event"
 
+    /// The agent of the hook, written after the argument; Claude Code when nothing is.
+    public static func agentFrom(_ args: [String]) -> AgentDescription {
+        (args.count > 1 ? AgentCatalog.find(args[1]) : nil) ?? AgentCatalog.claude
+    }
+
     /// The events the hook of the terminal is called for.
     public static let hookEvents = [
         "UserPromptSubmit", "PreToolUse", "PermissionRequest", "Notification", "Stop", "StopFailure",
@@ -110,7 +115,8 @@ public struct TerminalEvent: Sendable, Equatable {
             // A permission prompt is told by PermissionRequest six seconds earlier (spike 2026-10),
             // and with the detail; the notification would only wipe it.
             found = questionNotifications.contains(root["notification_type"]?.stringValue ?? "") ? (.asksQuestion, "") : nil
-        case "Stop":
+        case "Stop", "Interrupt":
+            // The person stopped the turn: it is over, and the next move is theirs.
             found = (.finished, "")
         case "StopFailure":
             found = (root["error_type"]?.stringValue == "rate_limit" ? .outOfLimit : .failed, "")
@@ -176,11 +182,23 @@ public struct TerminalEvent: Sendable, Equatable {
         switch meaning.detail {
         case .file:
             return (meaning.does, nameOf(text ?? ""))
+        case .patch:
+            return (meaning.does, nameOf(fileOfPatch(text)))
         case .line:
             return (meaning.does, firstLine(text))
         case .host:
             return (meaning.does, host(text))
         }
+    }
+
+    /// The first file of a patch: «*** Update File: src/a.cs». Nothing else of the patch is read.
+    private static func fileOfPatch(_ patch: String?) -> String {
+        for line in (patch ?? "").split(whereSeparator: \.isNewline) where line.hasPrefix("*** ") {
+            if let mark = line.range(of: " File: ") {
+                return line[mark.upperBound...].trimmingCharacters(in: .whitespaces)
+            }
+        }
+        return ""
     }
 
     /// The name of the file only: a folder may hold names the person would not show.
