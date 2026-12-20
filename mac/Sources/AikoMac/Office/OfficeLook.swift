@@ -11,17 +11,17 @@ enum OfficeLook {
     /// the colours of the statuses a deck takes only the green.
     static func deckColour(_ name: String?) -> Color {
         switch name?.lowercased() {
-        case "coral": return Theme.deckCoral
-        case "olive": return Theme.deckOlive
-        case "lime": return Theme.deckLime
-        case "green": return Theme.deckGreen
-        case "teal": return Theme.deckTeal
-        case "cyan": return Theme.deckCyan
-        case "sky": return Theme.deckSky
-        case "indigo": return Theme.deckIndigo
-        case "violet": return Theme.deckViolet
-        case "orchid": return Theme.deckOrchid
-        case "rose": return Theme.deckRose
+        case "coral": return Theme.dataCoral
+        case "olive": return Theme.dataAcid
+        case "lime": return Theme.dataLime
+        case "green": return Theme.dataMint
+        case "teal": return Theme.dataTeal
+        case "cyan": return Theme.dataCyan
+        case "sky": return Theme.dataSky
+        case "indigo": return Theme.dataIndigo
+        case "violet": return Theme.dataViolet
+        case "orchid": return Theme.dataOrchid
+        case "rose": return Theme.dataRose
         case "foreground": return Theme.ink
         default: return Theme.muted
         }

@@ -105,8 +105,8 @@ static class SeriesSheet
 
     private static IEnumerable<FlatBar> Bars()
     {
-        var blue = Tokens.Brush("DeckIndigo");
-        var rose = Tokens.Brush("DeckRose");
+        var blue = Tokens.Brush("DataIndigo");
+        var rose = Tokens.Brush("DataRose");
         var steps = new FlatBar();
         steps.Show([.. Enumerable.Range(0, StepBars.Levels).Select(level => new FlatDivision(blue, level)), FlatBar.Free(), FlatBar.Free()]);
         yield return steps;
