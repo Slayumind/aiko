@@ -1,5 +1,5 @@
 {
-  "comment": "The limits of an agent beside Claude Code (AIKO-716). reads: the new lines of a file of a session of Codex and what is known after them; before is what was known, null for nothing; a window is its percent and the second it turns over, at the time of the line. When the agent says that the limit is out, the line has no windows: the fuller window known is then at 100, as with Claude. nearest: the one limit of an environment (the chip, the column of the Office, the line of the dashboard): of two agents the one closer to its end, with its name for the sign; one agent has no sign. ageSeconds and the times of a reset are seconds from the moment of the question. step is the colour: plain, near, close, reached. accounts: the limits of one agent in the panel of Spend: name, percent, step and time of each window in English, then the name and the time in Russian; note is whether quiet words stand under them. ends: when the last turn of a session ended on the limit, null when it did not or a new turn began after it; the talk then says it stopped on the limit, with no new words.",
+  "comment": "The limits of an agent beside Claude Code (AIKO-716). reads: the new lines of a file of a session of Codex and what is known after them; before is what was known, null for nothing; a window is its percent and the second it turns over, at the time of the line. When the agent says that the limit is out, the line has no windows: the fuller window known is then at 100, as with Claude. nearest: the one limit of an environment (the chip, the column of the Office, the line of the dashboard): of two agents the one closer to its end, with its name for the sign; one agent has no sign. ageSeconds and the times of a reset are seconds from the moment of the question. step is the colour: plain, near, close, reached. accounts: the limits of one agent in the panel of Spend: name, percent, step and time of each window in English, then the name and the time in Russian; note is whether quiet words stand under them. ends: when the last turn of a session ended on the limit, null when it did not or a new turn began after it; the talk then says it stopped on the limit, with no new words. open: the limit the window of the terminal speaks for (its frame, the names of the folders, the glitches of the names): the one of the agent of the open talk; with no talk open, the one of Claude, as before there was another agent. room: how full the freest agent of the freest environment is; the face of the Agents chip and of the tray is tired only when no environment has an agent with room. An agent with no numbers is no room; an environment with no numbers at all counts as one with room.",
   "reads": [
     {
       "name": "both windows of the last line",
@@ -659,19 +659,410 @@
       "end": null
     },
     {
-      "name": "the person wrote after it",
-      "lines": [
-        "{\"timestamp\": \"2026-12-20T10:01:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"task_complete\", \"error\": {\"codex_error_info\": \"usage_limit_exceeded\", \"message\": \"words of the agent\"}}}",
-        "{\"timestamp\": \"2026-12-20T12:00:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"user_message\", \"message\": \"hi\"}}"
-      ],
-      "end": null
-    },
-    {
       "name": "a line cut in the middle says nothing",
       "lines": [
         "{\"timestamp\": \"2026-12-20T10:01:00.000Z\", \"type\": \"event_msg"
       ],
       "end": null
+    }
+  ],
+  "open": [
+    {
+      "name": "a Codex talk with room keeps the window quiet while Claude is at its end",
+      "agents": [
+        {
+          "agent": "claude",
+          "fiveHour": [
+            100,
+            3600
+          ],
+          "sevenDay": [
+            40,
+            86400
+          ],
+          "ageSeconds": 10
+        },
+        {
+          "agent": "codex",
+          "fiveHour": [
+            22,
+            3600
+          ],
+          "sevenDay": [
+            9,
+            86400
+          ],
+          "ageSeconds": 10
+        }
+      ],
+      "open": "codex",
+      "limit": {
+        "percent": 22,
+        "step": "plain"
+      }
+    },
+    {
+      "name": "a Claude talk takes the step of Claude",
+      "agents": [
+        {
+          "agent": "claude",
+          "fiveHour": [
+            100,
+            3600
+          ],
+          "sevenDay": [
+            40,
+            86400
+          ],
+          "ageSeconds": 10
+        },
+        {
+          "agent": "codex",
+          "fiveHour": [
+            22,
+            3600
+          ],
+          "sevenDay": [
+            9,
+            86400
+          ],
+          "ageSeconds": 10
+        }
+      ],
+      "open": "claude",
+      "limit": {
+        "percent": 100,
+        "step": "reached"
+      }
+    },
+    {
+      "name": "with no talk open the window follows Claude, as before",
+      "agents": [
+        {
+          "agent": "claude",
+          "fiveHour": [
+            100,
+            3600
+          ],
+          "sevenDay": [
+            40,
+            86400
+          ],
+          "ageSeconds": 10
+        },
+        {
+          "agent": "codex",
+          "fiveHour": [
+            22,
+            3600
+          ],
+          "sevenDay": [
+            9,
+            86400
+          ],
+          "ageSeconds": 10
+        }
+      ],
+      "open": null,
+      "limit": {
+        "percent": 100,
+        "step": "reached"
+      }
+    },
+    {
+      "name": "a talk of an agent with no numbers colours nothing",
+      "agents": [
+        {
+          "agent": "claude",
+          "fiveHour": [
+            100,
+            3600
+          ],
+          "sevenDay": [
+            40,
+            86400
+          ],
+          "ageSeconds": 10
+        },
+        {
+          "agent": "codex",
+          "fiveHour": null,
+          "sevenDay": null,
+          "ageSeconds": 10
+        }
+      ],
+      "open": "codex",
+      "limit": null
+    },
+    {
+      "name": "one agent and no talk",
+      "agents": [
+        {
+          "agent": "claude",
+          "fiveHour": [
+            91,
+            3600
+          ],
+          "sevenDay": [
+            12,
+            86400
+          ],
+          "ageSeconds": 10
+        }
+      ],
+      "open": null,
+      "limit": {
+        "percent": 91,
+        "step": "close"
+      }
+    }
+  ],
+  "room": [
+    {
+      "name": "Claude at its end and Codex with room: rested",
+      "environments": [
+        [
+          {
+            "agent": "claude",
+            "fiveHour": [
+              100,
+              3600
+            ],
+            "sevenDay": [
+              40,
+              86400
+            ],
+            "ageSeconds": 10
+          },
+          {
+            "agent": "codex",
+            "fiveHour": [
+              22,
+              3600
+            ],
+            "sevenDay": [
+              9,
+              86400
+            ],
+            "ageSeconds": 10
+          }
+        ]
+      ],
+      "room": 22,
+      "face": "Fresh"
+    },
+    {
+      "name": "no agent with room anywhere: tired",
+      "environments": [
+        [
+          {
+            "agent": "claude",
+            "fiveHour": [
+              100,
+              3600
+            ],
+            "sevenDay": [
+              40,
+              86400
+            ],
+            "ageSeconds": 10
+          },
+          {
+            "agent": "codex",
+            "fiveHour": [
+              95,
+              3600
+            ],
+            "sevenDay": [
+              20,
+              86400
+            ],
+            "ageSeconds": 10
+          }
+        ],
+        [
+          {
+            "agent": "claude",
+            "fiveHour": [
+              92,
+              3600
+            ],
+            "sevenDay": [
+              30,
+              86400
+            ],
+            "ageSeconds": 10
+          }
+        ]
+      ],
+      "room": 92,
+      "face": "Tired"
+    },
+    {
+      "name": "every agent at its end: asleep",
+      "environments": [
+        [
+          {
+            "agent": "claude",
+            "fiveHour": [
+              100,
+              3600
+            ],
+            "sevenDay": [
+              40,
+              86400
+            ],
+            "ageSeconds": 10
+          },
+          {
+            "agent": "codex",
+            "fiveHour": [
+              100,
+              3600
+            ],
+            "sevenDay": [
+              20,
+              86400
+            ],
+            "ageSeconds": 10
+          }
+        ]
+      ],
+      "room": 100,
+      "face": "Asleep"
+    },
+    {
+      "name": "one environment with room is enough",
+      "environments": [
+        [
+          {
+            "agent": "claude",
+            "fiveHour": [
+              100,
+              3600
+            ],
+            "sevenDay": [
+              40,
+              86400
+            ],
+            "ageSeconds": 10
+          }
+        ],
+        [
+          {
+            "agent": "claude",
+            "fiveHour": [
+              40,
+              3600
+            ],
+            "sevenDay": [
+              10,
+              86400
+            ],
+            "ageSeconds": 10
+          }
+        ]
+      ],
+      "room": 40,
+      "face": "Fresh"
+    },
+    {
+      "name": "a window past its reset is empty",
+      "environments": [
+        [
+          {
+            "agent": "claude",
+            "fiveHour": [
+              97,
+              -60
+            ],
+            "sevenDay": [
+              41,
+              86400
+            ],
+            "ageSeconds": 10
+          }
+        ]
+      ],
+      "room": 41,
+      "face": "Fresh"
+    },
+    {
+      "name": "an agent with no numbers does not make room",
+      "environments": [
+        [
+          {
+            "agent": "claude",
+            "fiveHour": [
+              95,
+              3600
+            ],
+            "sevenDay": [
+              10,
+              86400
+            ],
+            "ageSeconds": 10
+          },
+          {
+            "agent": "codex",
+            "fiveHour": null,
+            "sevenDay": null,
+            "ageSeconds": 10
+          }
+        ]
+      ],
+      "room": 95,
+      "face": "Tired"
+    },
+    {
+      "name": "an environment with no numbers counts as one with room",
+      "environments": [
+        [
+          {
+            "agent": "claude",
+            "fiveHour": [
+              100,
+              3600
+            ],
+            "sevenDay": [
+              40,
+              86400
+            ],
+            "ageSeconds": 10
+          }
+        ],
+        [
+          {
+            "agent": "claude",
+            "fiveHour": null,
+            "sevenDay": null,
+            "ageSeconds": 10
+          }
+        ]
+      ],
+      "room": 0,
+      "face": "Fresh"
+    },
+    {
+      "name": "nothing is known anywhere",
+      "environments": [
+        [
+          {
+            "agent": "claude",
+            "fiveHour": null,
+            "sevenDay": null,
+            "ageSeconds": 10
+          },
+          {
+            "agent": "codex",
+            "fiveHour": null,
+            "sevenDay": null,
+            "ageSeconds": 10
+          }
+        ]
+      ],
+      "room": null,
+      "face": "Fresh"
     }
   ]
 }

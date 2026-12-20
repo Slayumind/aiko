@@ -21,12 +21,15 @@ final class AikoShell {
     private let dock = DockIcon()
 
     private var watch: SnapshotWatch?
+
+    /// The limits of Codex and the like, for the tray as well as for the window (AIKO-716).
+    private let agentLimits = AgentLimitsWatch()
     private var updates: UpdateWatch?
 
     /// The terminal window with the sessions (D-425), made on the first click and kept while Aiko runs.
     lazy var terminal: TerminalHost = {
         let host = TerminalHost(
-            limitsOf: { [weak self] name in self?.numbers.snapshot(for: name) })
+            limitsOf: { [weak self] name in self?.numbers.snapshot(for: name) }, agentLimits: agentLimits)
         host.onQuitAsked = { NSApp.terminate(nil) }
         host.onSettingsChanged = { [weak self] in self?.onRefresh() }
         host.onShownChanged = { [weak self] shown in
@@ -436,7 +439,7 @@ final class AikoShell {
     // ---- The numbers arrive ----
 
     private func onSnapshotsChanged() {
-        mood?.onLimits(numbers.snapshots())
+        mood?.onLimits(Store.environments().environments.map { ($0.name, agentLimits.all($0, numbers.snapshot(for: $0.name))) })
 
         updateIcons()
         island.update(numbers.cards())
@@ -553,6 +556,11 @@ final class AikoShell {
         // its own in the middle of a step.
         if !changingNothing {
             mood?.follow(Store.environments())
+        }
+        // The limits of Codex and the like: their files are read again after a change of the settings.
+        agentLimits.changed = { [weak self] in self?.onSnapshotsChanged() }
+        for environment in Store.environments().environments {
+            agentLimits.read(environment)
         }
     }
 

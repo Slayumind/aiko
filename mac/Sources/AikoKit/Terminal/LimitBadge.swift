@@ -32,6 +32,20 @@ public struct LimitBadge: Sendable, Equatable {
         return nearest
     }
 
+    /// The limit the window of the terminal speaks for: the one of the agent of the open talk, nil when
+    /// that agent has no numbers. With no talk open (agent nil), the one of Claude, as before there was
+    /// another agent. Rows: spec/cases/agent-limits, "open".
+    public static func open(_ agents: [AgentLimit], _ agent: String?, _ now: Date) -> LimitBadge? {
+        let id = agent ?? AgentCatalog.claudeId
+        return agents.first { $0.agent == id }.flatMap { forSnapshot($0.snapshot, now) }
+    }
+
+    /// How full the freest agent of an environment is; nil when no agent has numbers. Rows:
+    /// spec/cases/agent-limits, "room".
+    public static func room(_ agents: [AgentLimit], _ now: Date) -> Int? {
+        agents.compactMap { forSnapshot($0.snapshot, now)?.percent }.min()
+    }
+
     private static let kinds: [LimitKind] = [.fiveHour, .sevenDay]
 
     /// Nil when nothing is known. When both windows are equally full, the five hour one is named:

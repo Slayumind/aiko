@@ -35,16 +35,16 @@ public enum BranchChips {
     public static let nearFrom = 75
 
     /// The face of the Agents chip, from all agents of both environments in the order of D-584:
-    /// stopped, asks, free, then the limit, then working, then nobody. The limit is the one of the
-    /// freest environment (D-623): Aiko is tired only when no environment has room left. An
-    /// environment without numbers counts as one with room. Nil without a persona in any
+    /// stopped, asks, free, then the limit, then working, then nobody. limits holds the room of each
+    /// environment (LimitBadge.room), and the freest decides (TrayMood.room): Aiko is tired only when
+    /// no environment has an agent with room left. Nil without a persona in any
     /// environment (D-199): the chip shows square-terminal instead.
     public static func face(_ agents: SessionCounts, _ limits: [Int?], persona: Bool) -> AikoFace? {
         if !persona {
             return nil
         }
 
-        let limit = limits.map { $0 ?? 0 }.min() ?? 0
+        let limit = TrayMood.room(limits) ?? 0
         var faces: [AikoFace] = [.fresh]
         if agents.stopped > 0 { faces.append(.error) }
         if agents.waiting > 0 { faces.append(.waiting) }

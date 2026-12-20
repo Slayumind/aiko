@@ -74,7 +74,7 @@ sealed partial class TerminalHost
     /// limitsOf gives the latest limits of an environment by its name. iconRows: what the tray icon
     /// draws, for the taskbar button (D-409). A check keeps nothing:
     /// terminal.json is not written.
-    public TerminalHost(EnvironmentSettings settings, TerminalSessions sessions, Func<string, LimitSnapshot?> limitsOf, Func<(CardRow? Ring, CardRow? Dot)> iconRows, bool keepsNothing = false)
+    public TerminalHost(EnvironmentSettings settings, TerminalSessions sessions, Func<string, LimitSnapshot?> limitsOf, Func<(CardRow? Ring, CardRow? Dot)> iconRows, bool keepsNothing = false, AgentLimitsWatch? agentLimits = null)
     {
         _keepsNothing = keepsNothing;
         _settings = settings;
@@ -101,12 +101,10 @@ sealed partial class TerminalHost
         Button = new TaskbarButton(_window, iconRows);
         Button.Update();
         _window.MayClose = MayCloseWindow;
-        _agentLimits = new AgentLimitsWatch(_window.Dispatcher);
-        _agentLimits.Changed += () =>
-        {
-            EndsOnTheLimit();
-            Draw();
-        };
+        // The shell keeps the limits of the agents for the tray too; a check makes its own.
+        _agentLimits = agentLimits ?? new AgentLimitsWatch(_window.Dispatcher);
+        _agentLimits.Changed += LimitsChanged;
+        _window.Closed += (_, _) => _agentLimits.Changed -= LimitsChanged;
         foreach (var environment in settings.Environments)
         {
             _agentLimits.Read(environment);
@@ -434,7 +432,11 @@ sealed partial class TerminalHost
     }
 
     /// New limits arrived: the percentage in the title follows them.
-    public void LimitsChanged() => Draw();
+    public void LimitsChanged()
+    {
+        EndsOnTheLimit();
+        Draw();
+    }
 
     // ---- what the person did ----
 
@@ -1064,24 +1066,20 @@ sealed partial class TerminalHost
 
     private TabView Tab(string environment, DateTimeOffset now)
     {
-        return new TabView(
-            environment,
-            environment == _model.Environment,
-            SessionRows.Counts(_sessions, environment, Live),
-            LimitBadge.Nearest(LimitsOfAgents(environment), now))
+        var agents = LimitsOfAgents(environment);
+        var open = environment == _model.Environment && _model.Session(_sessions) is { Kind: SessionKind.Agent } session ? AgentOf(session).Id : null;
+        return new TabView(environment, environment == _model.Environment, SessionRows.Counts(_sessions, environment, Live), LimitBadge.Nearest(agents, now))
         {
-            Claude = _limitsOf(environment) is { } snapshot ? LimitBadge.For(snapshot, now) : null,
+            Open = LimitBadge.Open(agents, open, now),
+            Room = LimitBadge.Room(agents, now),
         };
     }
 
     /// What is known of the limits of every agent of an environment, the agent of the environment first.
-    private IReadOnlyList<AgentLimit> LimitsOfAgents(string name)
-    {
-        var claude = new AgentLimit(AgentCatalog.ClaudeId, _limitsOf(name) ?? LimitSnapshot.NoData(name));
-        return _settings.Environments.FirstOrDefault(environment => environment.Name == name) is not { } environment
-            ? [claude]
-            : [.. _agentLimits.Of(environment).Prepend(claude).OrderByDescending(limit => limit.Agent == environment.DefaultAgent)];
-    }
+    private IReadOnlyList<AgentLimit> LimitsOfAgents(string name) =>
+        _settings.Environments.FirstOrDefault(environment => environment.Name == name) is { } environment
+            ? _agentLimits.All(environment, _limitsOf(name))
+            : [new AgentLimit(AgentCatalog.ClaudeId, _limitsOf(name) ?? LimitSnapshot.NoData(name))];
 
     /// Codex has no hook for a turn that ended on the limit, only its file: the row of the session then
     /// says it stopped on the limit, as with Claude Code. A hook that came within seconds after the

@@ -68,6 +68,46 @@ public class AgentLimitsTests
     }
 
     [Fact]
+    public void The_window_speaks_for_the_agent_of_the_open_talk()
+    {
+        var wrong = new List<string>();
+        foreach (var row in Cases.GetProperty("open").EnumerateArray())
+        {
+            var agents = row.GetProperty("agents").EnumerateArray().Select(agent => Agent(agent, Now)).ToList();
+            var limit = LimitBadge.Open(agents, row.GetProperty("open").GetString(), Now);
+            var got = limit is { } one ? $"{one.Percent} {BranchChips.Tone(one.Percent)}" : "none";
+            var want = row.GetProperty("limit") is { ValueKind: JsonValueKind.Object } expected
+                ? $"{expected.GetProperty("percent").GetInt32()} {expected.GetProperty("step").GetString()}"
+                : "none";
+            if (!string.Equals(want, got, StringComparison.OrdinalIgnoreCase))
+            {
+                wrong.Add($"{row.GetProperty("name")}: {got}");
+            }
+        }
+
+        Assert.True(wrong.Count == 0, string.Join("\n", wrong));
+    }
+
+    [Fact]
+    public void Aiko_is_tired_only_when_no_environment_has_an_agent_with_room()
+    {
+        var wrong = new List<string>();
+        foreach (var row in Cases.GetProperty("room").EnumerateArray())
+        {
+            var rooms = row.GetProperty("environments").EnumerateArray()
+                .Select(environment => LimitBadge.Room([.. environment.EnumerateArray().Select(agent => Agent(agent, Now))], Now)).ToList();
+            var got = $"{TrayMood.Room(rooms)?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "none"} {BranchChips.Face(SessionCounts.None, rooms, persona: true)}";
+            var want = $"{(row.GetProperty("room").ValueKind == JsonValueKind.Number ? row.GetProperty("room").GetInt32().ToString(System.Globalization.CultureInfo.InvariantCulture) : "none")} {row.GetProperty("face").GetString()}";
+            if (want != got)
+            {
+                wrong.Add($"{row.GetProperty("name")}: {got}");
+            }
+        }
+
+        Assert.True(wrong.Count == 0, string.Join("\n", wrong));
+    }
+
+    [Fact]
     public void A_turn_that_ended_on_the_limit_is_known_by_its_time()
     {
         foreach (var row in Cases.GetProperty("ends").EnumerateArray())

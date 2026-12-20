@@ -54,6 +54,13 @@ public enum TrayMood {
         }
     }
 
+    /// How full the freest environment is, by the room of each (LimitBadge.room): Aiko is tired only
+    /// when no environment has room left (D-623). An environment without numbers counts as one with
+    /// room; nil when nothing is known anywhere. Rows: spec/cases/agent-limits, "room".
+    public static func room(_ rooms: [Int?]) -> Int? {
+        rooms.contains { $0 != nil } ? rooms.map { $0 ?? 0 }.min() : nil
+    }
+
     /// The face for a limit crossing a line. Null for the first number Aiko sees: that is where the
     /// limit already was, not a change.
     public static func forLimit(_ before: Int?, _ after: Int?) -> AikoFace? {
@@ -71,12 +78,6 @@ public enum TrayMood {
 
         // The window turned over: rested again.
         return was >= tiredAt && now < tiredAt ? .fresh : nil
-    }
-
-    /// The fullest window of an environment, with a window past its reset counted as empty.
-    public static func highestPercent(_ snapshot: LimitSnapshot, _ now: Date) -> Int? {
-        guard snapshot.hasData else { return nil }
-        return snapshot.windows.map { snapshot.statusAt(now, $0.kind)?.percent ?? 0 }.max()
     }
 
     /// What is on the icon after an event. A face that asks for the person, or says something went

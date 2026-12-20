@@ -68,6 +68,30 @@ struct AgentLimitsTests {
     }
 
     @Test
+    func theWindowSpeaksForTheAgentOfTheOpenTalk() {
+        #expect(!Self.rows("open").isEmpty)
+        for row in Self.rows("open") {
+            let agents = (row["agents"]?.arrayValue ?? []).map(Self.agent)
+            let limit = LimitBadge.open(agents, row["open"]?.stringValue, Self.now)
+            let want = row["limit"].flatMap { $0.isObject ? $0 : nil }
+            #expect(limit.map { Int64($0.percent) } == want?["percent"]?.int64Value, "\(row["name"]?.stringValue ?? "")")
+            #expect(limit.map { "\(BranchChips.tone($0.percent))" } == want?["step"]?.stringValue)
+        }
+    }
+
+    @Test
+    func aikoIsTiredOnlyWhenNoEnvironmentHasAnAgentWithRoom() {
+        #expect(!Self.rows("room").isEmpty)
+        for row in Self.rows("room") {
+            let rooms = (row["environments"]?.arrayValue ?? []).map { environment in
+                LimitBadge.room((environment.arrayValue ?? []).map(Self.agent), Self.now)
+            }
+            #expect(TrayMood.room(rooms).map(Int64.init) == row["room"]?.int64Value, "\(row["name"]?.stringValue ?? "")")
+            #expect(BranchChips.face(.none, rooms, persona: true).map { "\($0)" } == row["face"]?.stringValue?.lowercased())
+        }
+    }
+
+    @Test
     func aTurnThatEndedOnTheLimitIsKnownByItsTime() {
         #expect(!Self.rows("ends").isEmpty)
         for row in Self.rows("ends") {

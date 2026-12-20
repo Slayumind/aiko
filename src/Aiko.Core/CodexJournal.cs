@@ -42,7 +42,8 @@ public static class CodexJournal
     }
 
     /// When the last turn of a session ended on the limit (AIKO-716): Codex has no hook for it, only
-    /// the record of the end of the turn. Null when the turn ended otherwise, or a new one began.
+    /// the record of the end of the turn. Null when the turn ended otherwise, or a new one began: every
+    /// turn starts with task_started (885 of them in 57 files of Codex 0.167, no other record does).
     public static DateTimeOffset? LimitEnd(string text)
     {
         DateTimeOffset? end = null;
@@ -53,7 +54,7 @@ public static class CodexJournal
                 case ({ } done, "task_complete"):
                     end = Text(done.Payload["error"]?["codex_error_info"]) == "usage_limit_exceeded" ? done.At : null;
                     break;
-                case (_, "task_started" or "user_message"):
+                case (_, "task_started"):
                     end = null;
                     break;
             }

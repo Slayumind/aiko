@@ -121,14 +121,16 @@ extension TerminalState {
 }
 
 /// An environment on its chip: the limit closer to its end, of the agent closer to its end, and what its
-/// agents do. claude is the limit of Claude Code alone: the frame of the terminal, the names of the
-/// folders and the face follow it, as before there was another agent.
+/// agents do. open is the limit the window speaks for (LimitBadge.open): of the agent of the open talk,
+/// of Claude with no talk open; the frame and the names of the folders follow it. room is how full the
+/// freest agent of the environment is, for the face.
 struct TabItem: Equatable {
     let name: String
     let selected: Bool
     let limit: LimitBadge?
-    let claude: LimitBadge?
+    let open: LimitBadge?
+    let room: Int?
     let sessions: SessionCounts
 
-    var tone: LimitTone { claude?.tone ?? .unknown }
+    var tone: LimitTone { open?.tone ?? .unknown }
 }

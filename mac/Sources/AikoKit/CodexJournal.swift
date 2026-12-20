@@ -27,7 +27,8 @@ public enum CodexJournal {
     }
 
     /// When the last turn of a session ended on the limit (AIKO-716): Codex has no hook for it, only
-    /// the record of the end of the turn. Nil when the turn ended otherwise, or a new one began.
+    /// the record of the end of the turn. Nil when the turn ended otherwise, or a new one began: every
+    /// turn starts with task_started (885 of them in 57 files of Codex 0.167, no other record does).
     public static func limitEnd(_ text: String) -> Date? {
         var end: Date?
         for line in text.split(separator: "\n") where line.contains("\"event_msg\"") {
@@ -35,7 +36,7 @@ public enum CodexJournal {
             switch found.payload["type"]?.stringValue {
             case "task_complete":
                 end = found.payload["error"]?["codex_error_info"]?.stringValue == "usage_limit_exceeded" ? found.at.date : nil
-            case "task_started", "user_message":
+            case "task_started":
                 end = nil
             default:
                 break

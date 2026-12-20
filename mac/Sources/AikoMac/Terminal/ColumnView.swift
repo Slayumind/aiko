@@ -30,7 +30,7 @@ struct ColumnView: View {
         let inOffice = state.scene != nil
         return [
             ChipLook(
-                word: Strings.branchAgents, chosen: !inOffice, icon: .face(BranchChips.face(agents, state.tabs.map { $0.claude?.percent }, persona: state.persona)),
+                word: Strings.branchAgents, chosen: !inOffice, icon: .face(BranchChips.face(agents, state.tabs.map(\.room), persona: state.persona)),
                 mark: BranchChips.mark(agents), tip: tip(Strings.branchAgents, .agents, BranchChips.row(agents))
             ) { state.onBranch?(.agents) },
             ChipLook(

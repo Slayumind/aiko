@@ -1,5 +1,6 @@
 using System.Windows.Threading;
 using Aiko.Core;
+using Aiko.Core.Terminal;
 
 namespace Aiko.App;
 
@@ -12,7 +13,7 @@ sealed class TrayMoodPlayer : IDisposable
 {
     private readonly Dispatcher _dispatcher;
     private readonly DispatcherTimer _timer;
-    private readonly Dictionary<string, int?> _percents = new(StringComparer.OrdinalIgnoreCase);
+    private int? _room;
 
     private ActivityWatcher? _activity;
     private HashSet<string> _talking = new(StringComparer.OrdinalIgnoreCase);
@@ -47,13 +48,14 @@ sealed class TrayMoodPlayer : IDisposable
             _activity.Changed -= OnActivity;
             _activity.Dispose();
             _activity = null;
-            _percents.Clear();
+            _room = null;
             Hide();
         }
     }
 
-    /// Called with every new limit snapshot, named by environment.
-    public void OnLimits(IEnumerable<LimitSnapshot> snapshots)
+    /// Called with the limits of the agents of every environment, whenever a number changes. Aiko gets
+    /// tired only when no environment where she talks has an agent with room left.
+    public void OnLimits(IEnumerable<(string Environment, IReadOnlyList<AgentLimit> Agents)> environments)
     {
         if (_activity is null)
         {
@@ -61,16 +63,12 @@ sealed class TrayMoodPlayer : IDisposable
         }
 
         var now = DateTimeOffset.Now;
-        foreach (var snapshot in snapshots.Where(s => _talking.Contains(s.Environment)))
+        var room = TrayMood.Room([.. environments.Where(one => _talking.Contains(one.Environment)).Select(one => LimitBadge.Room(one.Agents, now))]);
+        var before = _room;
+        _room = room;
+        if (TrayMood.ForLimit(before, room) is { } face)
         {
-            var percent = TrayMood.HighestPercent(snapshot, now);
-            _percents.TryGetValue(snapshot.Environment, out var before);
-            _percents[snapshot.Environment] = percent;
-
-            if (TrayMood.ForLimit(before, percent) is { } face)
-            {
-                Show(face);
-            }
+            Show(face);
         }
     }
 

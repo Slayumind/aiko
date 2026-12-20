@@ -33,6 +33,12 @@ sealed class AgentLimitsWatch(Dispatcher dispatcher)
             .Where(folder => AgentCatalog.Find(folder.Key)?.Journal is not null)
             .Select(folder => new AgentLimit(folder.Key, _known.GetValueOrDefault(folder.Value) ?? LimitSnapshot.NoData(environment.Name)));
 
+    /// Every agent of an environment with what is known of its limits: Claude Code by its own snapshot,
+    /// the agent of the environment first.
+    public IReadOnlyList<AgentLimit> All(AikoEnvironment environment, LimitSnapshot? claude) =>
+        [.. Of(environment).Prepend(new AgentLimit(AgentCatalog.ClaudeId, claude ?? LimitSnapshot.NoData(environment.Name)))
+            .OrderByDescending(limit => limit.Agent == environment.DefaultAgent)];
+
     /// When the last turn of a conversation ended on the limit; null when it did not, or is not known.
     public DateTimeOffset? EndOf(string conversation) => _ends.TryGetValue(conversation, out var end) ? end : null;
 

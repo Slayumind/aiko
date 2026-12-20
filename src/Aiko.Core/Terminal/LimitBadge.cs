@@ -28,6 +28,23 @@ public readonly record struct LimitBadge(LimitKind Kind, int Percent, LimitTone 
         return nearest;
     }
 
+    /// The limit the window of the terminal speaks for: the one of the agent of the open talk, null when
+    /// that agent has no numbers. With no talk open (agent null), the one of Claude, as before there was
+    /// another agent. Rows: spec/cases/agent-limits, "open".
+    public static LimitBadge? Open(IReadOnlyList<AgentLimit> agents, string? agent, DateTimeOffset now)
+    {
+        var id = agent ?? AgentCatalog.ClaudeId;
+        return agents.FirstOrDefault(one => one.Agent == id) is { } found ? For(found.Snapshot, now) : null;
+    }
+
+    /// How full the freest agent of an environment is; null when no agent has numbers. Rows:
+    /// spec/cases/agent-limits, "room".
+    public static int? Room(IReadOnlyList<AgentLimit> agents, DateTimeOffset now)
+    {
+        var known = agents.Select(one => For(one.Snapshot, now)?.Percent).OfType<int>().ToList();
+        return known.Count == 0 ? null : known.Min();
+    }
+
     /// Null when nothing is known. When both windows are equally full, the five hour one is named:
     /// it is the one that turns over first.
     public static LimitBadge? For(LimitSnapshot snapshot, DateTimeOffset now)

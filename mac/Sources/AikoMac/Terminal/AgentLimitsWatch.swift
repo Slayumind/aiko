@@ -30,6 +30,13 @@ final class AgentLimitsWatch {
             .map { AgentLimit($0.key, known[$0.value] ?? .noData(environment.name)) }
     }
 
+    /// Every agent of an environment with what is known of its limits: Claude Code by its own snapshot,
+    /// the agent of the environment first.
+    func all(_ environment: AikoEnvironment, _ claude: LimitSnapshot?) -> [AgentLimit] {
+        let all = [AgentLimit(AgentCatalog.claudeId, claude ?? .noData(environment.name))] + of(environment)
+        return all.filter { $0.agent == environment.defaultAgent } + all.filter { $0.agent != environment.defaultAgent }
+    }
+
     /// When the last turn of a conversation ended on the limit; nil when it did not, or is not known.
     func endOf(_ conversation: String) -> Date? { ends[conversation] }
 

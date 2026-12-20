@@ -8,11 +8,14 @@ namespace Aiko.App;
 /// counts are its agents that want attention.
 sealed record TabView(string Name, bool Selected, Aiko.Core.Terminal.SessionCounts Sessions, Aiko.Core.Terminal.LimitBadge? Limit)
 {
-    /// The limit of Claude Code alone: the frame of the terminal, the names of the folders and the face
-    /// follow it, as before there was another agent.
-    public LimitBadge? Claude { get; init; } = Limit;
+    /// The limit the window speaks for (LimitBadge.Open): of the agent of the open talk, of Claude with
+    /// no talk open. The frame, the names of the folders and their glitches follow it.
+    public LimitBadge? Open { get; init; } = Limit;
 
-    public LimitTone Tone => Claude?.Tone ?? LimitTone.Unknown;
+    /// How full the freest agent of the environment is (LimitBadge.Room), for the face.
+    public int? Room { get; init; } = Limit?.Percent;
+
+    public LimitTone Tone => Open?.Tone ?? LimitTone.Unknown;
 }
 
 /// A question in place of the terminal: stop something that still runs? Stop and Keep are the words
@@ -36,7 +39,7 @@ sealed record TerminalView(
     DateTimeOffset Now)
 {
     /// The environment shown is near the end of its limit: its texts take the colour of the limit (D-537, D-613).
-    public LimitStep LimitStep => WindowSignals.Step(Tabs.FirstOrDefault(tab => tab.Selected)?.Tone ?? LimitTone.Unknown, Tabs.FirstOrDefault(tab => tab.Selected)?.Claude?.Percent, Office is not null);
+    public LimitStep LimitStep => WindowSignals.Step(Tabs.FirstOrDefault(tab => tab.Selected)?.Tone ?? LimitTone.Unknown, Tabs.FirstOrDefault(tab => tab.Selected)?.Open?.Percent, Office is not null);
 
     /// Claude Code of the chosen session ended by itself: Enter starts it again (D-351).
     public bool Stopped { get; init; }

@@ -41,7 +41,7 @@ extension TerminalState {
     /// The step of the limit of the environment shown (WindowSignals.step).
     var limitStep: LimitStep {
         let tab = tabs.first(where: \.selected)
-        return WindowSignals.step(tab?.tone ?? .unknown, percent: tab?.claude?.percent, office: scene != nil)
+        return WindowSignals.step(tab?.tone ?? .unknown, percent: tab?.open?.percent, office: scene != nil)
     }
 }
 
