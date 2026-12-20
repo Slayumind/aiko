@@ -502,11 +502,20 @@ static string? AnswerOfficeLine(string line, string version, string? session, st
             return OfficeServer.AnswerAcross(line, inputs);
         }
 
-        // Only the deck codes, to find where the call goes: a spoiled Office has none and is
-        // answered as spoiled below if the call goes there.
-        var decks = all.Select(environment => new OfficeRouteEnvironment(
-            environment.Name,
-            [.. OfficeDisk.Read(environment.OfficeFolder!, today, out _).Office.Decks.Select(deck => deck.Code)])).ToList();
+        // The deck codes and the numbers, to find where the call goes: a spoiled Office has none and
+        // is answered as spoiled below if the call goes there.
+        var decks = all.Select(environment => OfficeDisk.Read(environment.OfficeFolder!, today, out _).Office is var office
+            ? new OfficeRouteEnvironment(environment.Name, [.. office.Decks.Select(deck => deck.Code)])
+            {
+                Releases = [.. office.Releases.Select(release => release.Number)],
+                Cards = [.. office.Cards.Select(card => card.Number)],
+            }
+            : null).OfType<OfficeRouteEnvironment>().ToList();
+        if (OfficeServer.AskWhere(line, decks, environments.Here.Name) is { } ask)
+        {
+            return ask;
+        }
+
         var target = OfficeServer.TargetOf(line, decks, environments.Here.Name);
         var there = all.First(environment => environment.Name == target);
         if (OfficeServer.MoveTarget(line) is { } to)
@@ -517,7 +526,7 @@ static string? AnswerOfficeLine(string line, string version, string? session, st
         }
 
 
-        var input = empty with { Environment = there.Name, Others = () => OfficeDisk.ReadOthers(all.Where(other => other != there), today) };
+        var input = empty with { Environment = there.Name, Here = environments.Here.Name, Others = () => OfficeDisk.ReadOthers(all.Where(other => other != there), today) };
         return OfficeDisk.Change(there.OfficeFolder!, today, (book, spoiled) =>
         {
             // A spoiled file reads as an empty Office: the agent must neither read it nor fill it.
