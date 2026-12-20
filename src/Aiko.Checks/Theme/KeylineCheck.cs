@@ -85,6 +85,8 @@ static class KeylineCheck
         ok &= Spiced(lines, pictures, window, rest, "cut", (int)Tokens.Get<double>("CutFrames"), () => Spice.Cut(mass));
         ok &= Spiced(lines, pictures, window, rest, "type", int.MaxValue, () => Spice.Type(head));
 
+        ok &= Bars(lines, pictures, scale);
+
         Motion.TurnOff();
         foreach (var (name, play) in new (string, Action)[] { ("snap", () => Spice.Snap(word)), ("glitch", () => Spice.Glitch(sign)), ("cut", () => Spice.Cut(mass)), ("type", () => Spice.Type(head)) })
         {
@@ -96,6 +98,55 @@ static class KeylineCheck
         }
 
         window.Close();
+        return ok;
+    }
+
+    /// A bar in a column of the narrowest width of the Plan, with 1 to 200 cards of three decks. Each
+    /// card keeps at least one pixel of the screen: up to the room of one pixel and one gap each,
+    /// every card is a division of its own that the eye can count.
+    private static bool Bars(List<string> lines, string pictures, double scale)
+    {
+        var ok = true;
+        foreach (var count in new[] { 1, 24, 30, 60, 160, 200 })
+        {
+            var items = Enumerable.Range(0, count).Select(at => new Aiko.Core.Series.BarItem(at < count / 3 ? "A" : at < 2 * count / 3 ? "B" : "C", at % 5 / 4.0)).ToList();
+            var bar = new FlatBar { Width = 218, Height = FlatBar.Thick, Background = Tokens.Brush("Background") };
+            bar.Show(FlatBar.From(Aiko.Core.Series.StepBars.Layout(items, free: 2), deck => Tokens.Brush(deck switch { "A" => "DataSky", "B" => "DataCoral", _ => "DataMint" })));
+            bar.Measure(new Size(218, FlatBar.Thick));
+            bar.Arrange(new Rect(0, 0, 218, FlatBar.Thick));
+            var picture = new RenderTargetBitmap((int)Math.Round(218 * scale), (int)Math.Round(FlatBar.Thick * scale), 96 * scale, 96 * scale, PixelFormats.Pbgra32);
+            picture.Render(bar);
+            Save(picture, pictures, $"bar-{count}");
+            var row = Pixels(picture).Skip(picture.PixelWidth * (picture.PixelHeight / 2)).Take(picture.PixelWidth).ToArray();
+            var colour = Tokens.Colour("BackgroundColor");
+            var ground = 0xFF000000u | ((uint)colour.R << 16) | ((uint)colour.G << 8) | colour.B;
+            var runs = new List<int>();
+            for (var x = 0; x < row.Length; x++)
+            {
+                if (row[x] == ground)
+                {
+                    continue;
+                }
+
+                var start = x;
+                while (x + 1 < row.Length && row[x + 1] != ground)
+                {
+                    x++;
+                }
+
+                runs.Add(x - start + 1);
+            }
+
+            // The free places are thin lines across the middle row too: two of them stand at the end.
+            var cards = runs.Count - 2;
+            var counted = cards == count;
+            lines.Add($"bar of {count} cards in 218 px at {scale:0.##}: {cards} divisions to count, thinnest {runs.DefaultIfEmpty(0).Min()} px");
+            if (count <= 160)
+            {
+                ok &= counted && runs.Min() >= 1;
+            }
+        }
+
         return ok;
     }
 

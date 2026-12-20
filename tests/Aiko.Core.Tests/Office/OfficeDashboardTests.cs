@@ -12,17 +12,15 @@ public class OfficeDashboardTests
     private static readonly DateTimeOffset Now = new(2026, 12, 7, 10, 0, 0, TimeSpan.FromHours(1));
 
     [Fact]
-    public void A_division_of_one_item_selects_it_and_a_division_of_a_deck_selects_the_deck()
+    public void A_division_selects_its_card_even_in_a_full_column()
     {
-        var items = Enumerable.Range(1, StepBars.MostDivisions + 1)
+        var items = Enumerable.Range(1, 30)
             .Select(number => new DashItem(new PlanKey("Aiko", number), "SL", 0, "Card", Now, null))
             .ToList();
         var full = Column(items);
-        var single = Column([items[0]]);
 
-        Assert.Single(full.Bar);
-        Assert.Equal(DashPick.OfDeck("SL"), DashSelection.OfBlock(full, full.Bar[0]));
-        Assert.Equal(DashPick.OfItem(new PlanKey("Aiko", 1)), DashSelection.OfBlock(single, single.Bar[0]));
+        Assert.Equal(30, full.Bar.Count);
+        Assert.Equal(DashPick.OfItem(new PlanKey("Aiko", 30)), DashSelection.OfBlock(full, full.Bar[29]));
     }
 
     [Fact]

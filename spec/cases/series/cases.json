@@ -169,6 +169,23 @@
   ],
   "bars": [
     {
+      "name": "one item is one division",
+      "items": [
+        [
+          "AIKO",
+          0.25
+        ]
+      ],
+      "free": 0,
+      "blocks": [
+        [
+          "AIKO",
+          1,
+          1
+        ]
+      ]
+    },
+    {
       "name": "each item and each free place is a division of its own",
       "items": [
         [
@@ -422,7 +439,7 @@
       ]
     },
     {
-      "name": "past 24 one division per group, in the order the groups first come, and one free",
+      "name": "past 24 each item is still a division of its own, as bright as its own progress",
       "items": [
         [
           "A",
@@ -525,18 +542,123 @@
       "blocks": [
         [
           "A",
-          10,
+          1,
+          4
+        ],
+        [
+          "A",
+          1,
+          4
+        ],
+        [
+          "A",
+          1,
+          4
+        ],
+        [
+          "A",
+          1,
+          4
+        ],
+        [
+          "A",
+          1,
+          4
+        ],
+        [
+          "A",
+          1,
+          4
+        ],
+        [
+          "A",
+          1,
+          4
+        ],
+        [
+          "A",
+          1,
+          4
+        ],
+        [
+          "A",
+          1,
+          4
+        ],
+        [
+          "A",
+          1,
           4
         ],
         [
           "B",
-          10,
-          2
+          1,
+          0
+        ],
+        [
+          "B",
+          1,
+          4
+        ],
+        [
+          "B",
+          1,
+          0
+        ],
+        [
+          "B",
+          1,
+          4
+        ],
+        [
+          "B",
+          1,
+          0
+        ],
+        [
+          "B",
+          1,
+          4
+        ],
+        [
+          "B",
+          1,
+          0
+        ],
+        [
+          "B",
+          1,
+          4
+        ],
+        [
+          "B",
+          1,
+          0
+        ],
+        [
+          "B",
+          1,
+          4
         ],
         [
           "",
-          4,
-          1
+          1,
+          0
+        ],
+        [
+          "",
+          1,
+          0
+        ],
+        [
+          "",
+          1,
+          4
+        ],
+        [
+          "",
+          1,
+          2
         ],
         [
           null,

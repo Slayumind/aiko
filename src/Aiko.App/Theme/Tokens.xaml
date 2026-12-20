@@ -187,6 +187,12 @@
   <sys:Double x:Key="GlitchFrames">3</sys:Double>
   <sys:Double x:Key="CutFrames">3</sys:Double>
 
+  <!-- Progress as a step of brightness: a thing that is not done, then a quarter, a half and three quarters. -->
+  <sys:Double x:Key="StepOpen">0.3</sys:Double>
+  <sys:Double x:Key="StepQuarter">0.47</sys:Double>
+  <sys:Double x:Key="StepHalf">0.65</sys:Double>
+  <sys:Double x:Key="StepMost">0.82</sys:Double>
+
   <!-- The gap between two groups of one bar, such as two decks. -->
   <sys:Double x:Key="GroupGap">6</sys:Double>
 
