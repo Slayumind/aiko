@@ -245,11 +245,19 @@ public static class CommandGuard
         var rest = words.Skip(at + 1).ToList();
         return words[at].ToLowerInvariant() switch
         {
+            // A rehearsal changes nothing and sends nothing: it is not stopped.
+            "push" or "clean" when rest.Any(word => word == "--dry-run" || Short(word, 'n')) => null,
             "push" => GuardKind.Push,
             "reset" when rest.Any(w => w == "--hard") => GuardKind.ResetHard,
-            "clean" when rest.Any(w => w == "--force" || w.Length > 1 && w[0] == '-' && w[1] != '-' && w.Contains('f')) => GuardKind.Clean,
+            "clean" when rest.Any(w => w == "--force" || Short(w, 'f')) => GuardKind.Clean,
             _ => null,
         };
+    }
+
+    /// A word of short options of git, as -fdn, that holds this one.
+    private static bool Short(string word, char option)
+    {
+        return word.Length > 1 && word[0] == '-' && word[1] != '-' && word.Contains(option);
     }
 
     private static GuardKind? Delete(List<string> words, string? here, Places places)

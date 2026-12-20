@@ -32,7 +32,9 @@ struct CodexSessionTests {
         #expect(!Self.rows("starts").isEmpty)
         for row in Self.rows("starts") {
             let name = row["name"]?.stringValue ?? ""
-            let arguments = AgentLaunchPlan.forRequest(.windows, codex, Self.request(row), inheritedVariables: []).arguments
+            let all = AgentLaunchPlan.forRequest(.windows, codex, Self.request(row), inheritedVariables: []).arguments
+            #expect((row["noDaemon"]?.boolValue ?? false) == all.contains("--no-daemon"), "\(name)")
+            let arguments = all.filter { $0 != "--no-daemon" }
             let flags = Int(row["flags"]?.int64Value ?? 0)
             let settings = arguments.prefix(flags * 2).joined(separator: "\n")
 

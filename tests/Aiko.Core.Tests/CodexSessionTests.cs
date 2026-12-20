@@ -36,7 +36,9 @@ public class CodexSessionTests
         foreach (var row in Cases.GetProperty("starts").EnumerateArray())
         {
             var name = row.GetProperty("name").GetString();
-            var arguments = AgentLaunchPlan.For(Codex, Request(row), []).Arguments;
+            var all = AgentLaunchPlan.For(Codex, Request(row), []).Arguments;
+            Assert.True(row.GetProperty("noDaemon").GetBoolean() == all.Contains("--no-daemon"), name);
+            var arguments = all.Where(word => word != "--no-daemon").ToList();
             var flags = row.GetProperty("flags").GetInt32();
             var settings = string.Join("\n", arguments.Take(flags * 2));
 

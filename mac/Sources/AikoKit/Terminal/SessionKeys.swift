@@ -70,7 +70,8 @@ public enum SessionKeys {
     /// session; without one only a new session and the search are left. folded: the list is
     /// folded away, so Cmd+B unfolds it. input: the kind of the chosen session while its program
     /// takes text, whose keys stand at the end of the line; nil when nothing takes text.
-    /// agentsRename: the agent takes the key of a new name itself, so the pair is a word to click.
+    /// agentsRename: the agent takes the key of a new name itself, so the line has no pair for it: a pair
+    /// has a key (one key for one action), and the name still changes by a double click.
     public static func of(
         _ mode: ListMode, hasSession: Bool, folded: Bool, input: SessionKind? = nil, agentsRename: Bool = false
     ) -> [SessionKey] {
@@ -107,9 +108,8 @@ public enum SessionKeys {
                 toggle(folded),
                 newPair,
                 SessionKey(.close, KeyPair(InputMap.key(.closeSession), Strings.keysClose, tone: .danger)),
-                SessionKey(.rename, KeyPair(agentsRename ? "" : InputMap.key(.rename), Strings.keysRename)),
-                findPair,
-            ] + (input.map(Self.input) ?? [])
+            ] + (agentsRename ? [] : [SessionKey(.rename, KeyPair(InputMap.key(.rename), Strings.keysRename))])
+                + [findPair] + (input.map(Self.input) ?? [])
         }
     }
 

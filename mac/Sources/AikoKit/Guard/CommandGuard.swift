@@ -239,17 +239,19 @@ public enum CommandGuard {
 
         guard at < words.count else { return nil }
         let rest = words[(at + 1)...]
+        // A rehearsal changes nothing and sends nothing: it is not stopped.
+        let rehearsal = rest.contains { $0 == "--dry-run" || short($0, "n") }
         switch words[at].lowercased() {
-        case "push": return .push
+        case "push": return rehearsal ? nil : .push
         case "reset": return rest.contains("--hard") ? .resetHard : nil
-        case "clean": return rest.contains(where: isForce) ? .clean : nil
+        case "clean": return !rehearsal && rest.contains { $0 == "--force" || short($0, "f") } ? .clean : nil
         default: return nil
         }
     }
 
-    /// --force, -f, -fd, -xdf.
-    private static func isForce(_ word: String) -> Bool {
-        word == "--force" || (word.hasPrefix("-") && !word.hasPrefix("--") && word.contains("f"))
+    /// A word of short options of git, as -fdn, that holds this one.
+    private static func short(_ word: String, _ option: Character) -> Bool {
+        word.count > 1 && word.hasPrefix("-") && !word.hasPrefix("--") && word.contains(option)
     }
 
     private static func delete(_ words: [String], _ here: String?, _ places: Places) -> GuardKind? {
