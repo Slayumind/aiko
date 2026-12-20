@@ -16,6 +16,7 @@ final class AgentLimitsWatch {
     private nonisolated static let tail: UInt64 = 512 * 1024
 
     private var known: [String: LimitSnapshot] = [:]
+    private var ends: [String: Date] = [:]
     private var reading: Set<String> = []
     private var again: Set<String> = []
 
@@ -28,6 +29,9 @@ final class AgentLimitsWatch {
             .filter { AgentCatalog.find($0.key)?.journal != nil }
             .map { AgentLimit($0.key, known[$0.value] ?? .noData(environment.name)) }
     }
+
+    /// When the last turn of a conversation ended on the limit; nil when it did not, or is not known.
+    func endOf(_ conversation: String) -> Date? { ends[conversation] }
 
     /// Reads the files of the agents of this environment. A call during a reading reads once more after it.
     func read(_ environment: AikoEnvironment) {
@@ -42,15 +46,20 @@ final class AgentLimitsWatch {
             let folder = (account as NSString).appendingPathComponent(journal.folder)
             DispatchQueue.global(qos: .utility).async { [weak self] in
                 let read = Self.newest(folder, before)
-                DispatchQueue.main.async { MainActor.assumeIsolated { self?.came(environment, account, read) } }
+                DispatchQueue.main.async { MainActor.assumeIsolated { self?.came(environment, account, read.limits, read.ends) } }
             }
         }
     }
 
-    private func came(_ environment: AikoEnvironment, _ account: String, _ read: LimitSnapshot) {
+    private func came(_ environment: AikoEnvironment, _ account: String, _ read: LimitSnapshot, _ found: [String: Date?]) {
         reading.remove(account)
-        if known[account] != read {
-            known[account] = read
+        var moved = known[account] != read
+        known[account] = read
+        for (conversation, end) in found {
+            moved = moved || ends[conversation] != end
+            ends[conversation] = end
+        }
+        if moved {
             changed?()
         }
         if again.remove(account) != nil {
@@ -58,7 +67,9 @@ final class AgentLimitsWatch {
         }
     }
 
-    private nonisolated static func newest(_ folder: String, _ before: LimitSnapshot) -> LimitSnapshot {
+    /// The limits after the newest files, and of each of their conversations when its last turn ended on
+    /// the limit.
+    private nonisolated static func newest(_ folder: String, _ before: LimitSnapshot) -> (limits: LimitSnapshot, ends: [String: Date?]) {
         let walker = FileManager.default.enumerator(
             at: URL(fileURLWithPath: folder), includingPropertiesForKeys: [.contentModificationDateKey])
         var found: [(file: URL, written: Date)] = []
@@ -68,8 +79,16 @@ final class AgentLimitsWatch {
             else { continue }
             found.append((file, written))
         }
-        return found.sorted { $0.written > $1.written }.prefix(files).reversed()
-            .reduce(before) { known, one in CodexJournal.limits(end(one.file), known) }
+        var known = before
+        var ends: [String: Date?] = [:]
+        for one in found.sorted(by: { $0.written > $1.written }).prefix(files).reversed() {
+            let text = end(one.file)
+            known = CodexJournal.limits(text, known)
+            if let conversation = CodexJournal.conversationOf(one.file.path) {
+                ends[conversation] = CodexJournal.limitEnd(text)
+            }
+        }
+        return (known, ends)
     }
 
     private nonisolated static func end(_ file: URL) -> String {

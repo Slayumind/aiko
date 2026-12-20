@@ -34,6 +34,18 @@ extension TerminalHost {
         draw()
     }
 
+    /// Codex has no hook for a turn that ended on the limit, only its file: the row of the session then
+    /// says it stopped on the limit, as with Claude Code. A hook that came within seconds after the
+    /// record, as Stop, is the same end. The twin of TerminalHost.EndsOnTheLimit.
+    func endsOnTheLimit() {
+        for session in sessions.sessions where session.kind == .agent && terminals[session.id] != nil {
+            guard let end = agentLimits.endOf(session.resumeId) else { continue }
+            let at = Int64(end.timeIntervalSince1970 * 1000)
+            if let last = lastEvents[session.id], last.kind == .outOfLimit || last.at >= at + 10_000 { continue }
+            lastEvents[session.id] = TerminalEvent(kind: .outOfLimit, detail: "", at: at)
+        }
+    }
+
     private func eventCame(_ id: String, _ event: TerminalEvent) {
         guard terminals[id] != nil else { return }
         lastEvents[id] = event

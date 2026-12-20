@@ -67,6 +67,16 @@ struct AgentLimitsTests {
         }
     }
 
+    @Test
+    func aTurnThatEndedOnTheLimitIsKnownByItsTime() {
+        #expect(!Self.rows("ends").isEmpty)
+        for row in Self.rows("ends") {
+            let text = (row["lines"]?.arrayValue ?? []).map { $0.stringValue ?? "" }.joined(separator: "\n")
+            let end = row["end"]?.stringValue.flatMap(OfficeMoment.parse)?.date
+            #expect(CodexJournal.limitEnd(text) == end, "\(row["name"]?.stringValue ?? "")")
+        }
+    }
+
     @Test(arguments: [(StringLanguage.english, 0, 3), (StringLanguage.russian, 4, 5)])
     func thePanelOfTheSpendHasBothWindowsOfAnAgent(_ language: StringLanguage, _ name: Int, _ resets: Int) throws {
         let utc = try #require(TimeZone(identifier: "UTC"))

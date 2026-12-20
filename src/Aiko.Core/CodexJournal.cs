@@ -41,6 +41,34 @@ public static class CodexJournal
         return known;
     }
 
+    /// When the last turn of a session ended on the limit (AIKO-716): Codex has no hook for it, only
+    /// the record of the end of the turn. Null when the turn ended otherwise, or a new one began.
+    public static DateTimeOffset? LimitEnd(string text)
+    {
+        DateTimeOffset? end = null;
+        foreach (var line in text.Split('\n').Where(line => line.Contains("\"event_msg\"", StringComparison.Ordinal)))
+        {
+            switch (Record(line, "event_msg") is { } record ? (record, Text(record.Payload["type"])) : default)
+            {
+                case ({ } done, "task_complete"):
+                    end = Text(done.Payload["error"]?["codex_error_info"]) == "usage_limit_exceeded" ? done.At : null;
+                    break;
+                case (_, "task_started" or "user_message"):
+                    end = null;
+                    break;
+            }
+        }
+
+        return end;
+    }
+
+    /// The conversation of a file of a session: Codex ends its name with it.
+    public static string? ConversationOf(string path)
+    {
+        var name = Path.GetFileNameWithoutExtension(path);
+        return name.Length >= 36 && Guid.TryParse(name[^36..], out _) ? name[^36..] : null;
+    }
+
     /// The agent says that the limit is out and gives no percent: the fuller window is at its end.
     private static LimitSnapshot Full(LimitSnapshot known, DateTimeOffset at)
     {

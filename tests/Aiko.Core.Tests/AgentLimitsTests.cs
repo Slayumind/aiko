@@ -68,6 +68,17 @@ public class AgentLimitsTests
     }
 
     [Fact]
+    public void A_turn_that_ended_on_the_limit_is_known_by_its_time()
+    {
+        foreach (var row in Cases.GetProperty("ends").EnumerateArray())
+        {
+            var text = string.Join("\n", row.GetProperty("lines").EnumerateArray().Select(line => line.GetString()));
+            var end = row.GetProperty("end").GetString() is { } at ? DateTimeOffset.Parse(at, System.Globalization.CultureInfo.InvariantCulture) : (DateTimeOffset?)null;
+            Assert.True(end == CodexJournal.LimitEnd(text), row.GetProperty("name").GetString());
+        }
+    }
+
+    [Fact]
     public void The_panel_of_the_spend_has_both_windows_of_an_agent()
     {
         foreach (var language in new[] { StringLanguage.English, StringLanguage.Russian })

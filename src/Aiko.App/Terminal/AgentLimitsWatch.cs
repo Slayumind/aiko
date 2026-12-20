@@ -20,6 +20,7 @@ sealed class AgentLimitsWatch(Dispatcher dispatcher)
     private const int Tail = 512 * 1024;
 
     private readonly Dictionary<string, LimitSnapshot> _known = [];
+    private readonly Dictionary<string, DateTimeOffset> _ends = [];
     private readonly HashSet<string> _reading = [];
     private readonly HashSet<string> _again = [];
 
@@ -31,6 +32,9 @@ sealed class AgentLimitsWatch(Dispatcher dispatcher)
         environment.AgentFolders
             .Where(folder => AgentCatalog.Find(folder.Key)?.Journal is not null)
             .Select(folder => new AgentLimit(folder.Key, _known.GetValueOrDefault(folder.Value) ?? LimitSnapshot.NoData(environment.Name)));
+
+    /// When the last turn of a conversation ended on the limit; null when it did not, or is not known.
+    public DateTimeOffset? EndOf(string conversation) => _ends.TryGetValue(conversation, out var end) ? end : null;
 
     /// Reads the files of the agents of this environment. A call during a reading reads once more after it.
     public void Read(AikoEnvironment environment)
@@ -50,16 +54,30 @@ sealed class AgentLimitsWatch(Dispatcher dispatcher)
 
             var before = _known.GetValueOrDefault(account) ?? LimitSnapshot.NoData(environment.Name);
             _ = Task.Run(() => Newest(Path.Combine(account, journal.Folder), before)).ContinueWith(
-                read => dispatcher.BeginInvoke(() => Came(environment, account, read.Result)), TaskScheduler.Default);
+                read => dispatcher.BeginInvoke(() => Came(environment, account, read.Result.Limits, read.Result.Ends)), TaskScheduler.Default);
         }
     }
 
-    private void Came(AikoEnvironment environment, string account, LimitSnapshot read)
+    private void Came(AikoEnvironment environment, string account, LimitSnapshot read, IReadOnlyDictionary<string, DateTimeOffset?> ends)
     {
         _reading.Remove(account);
-        if (!_known.TryGetValue(account, out var before) || before != read)
+        var changed = !_known.TryGetValue(account, out var before) || before != read;
+        _known[account] = read;
+        foreach (var (conversation, end) in ends)
         {
-            _known[account] = read;
+            changed |= EndOf(conversation) != end;
+            if (end is { } at)
+            {
+                _ends[conversation] = at;
+            }
+            else
+            {
+                _ends.Remove(conversation);
+            }
+        }
+
+        if (changed)
+        {
             Changed?.Invoke();
         }
 
@@ -69,23 +87,34 @@ sealed class AgentLimitsWatch(Dispatcher dispatcher)
         }
     }
 
-    private static LimitSnapshot Newest(string folder, LimitSnapshot before)
+    /// The limits after the newest files, and of each of their conversations when its last turn ended
+    /// on the limit.
+    private static (LimitSnapshot Limits, Dictionary<string, DateTimeOffset?> Ends) Newest(string folder, LimitSnapshot before)
     {
+        var known = before;
+        var ends = new Dictionary<string, DateTimeOffset?>();
         try
         {
-            return !Directory.Exists(folder)
-                ? before
-                : new DirectoryInfo(folder).EnumerateFiles("*.jsonl", SearchOption.AllDirectories)
-                    .OrderByDescending(file => file.LastWriteTimeUtc)
-                    .Take(Files)
-                    .Reverse()
-                    .Aggregate(before, (known, file) => CodexJournal.Limits(End(file.FullName), known));
+            var files = !Directory.Exists(folder) ? [] : new DirectoryInfo(folder).EnumerateFiles("*.jsonl", SearchOption.AllDirectories)
+                .OrderByDescending(file => file.LastWriteTimeUtc)
+                .Take(Files)
+                .Reverse();
+            foreach (var file in files)
+            {
+                var text = End(file.FullName);
+                known = CodexJournal.Limits(text, known);
+                if (CodexJournal.ConversationOf(file.Name) is { } conversation)
+                {
+                    ends[conversation] = CodexJournal.LimitEnd(text);
+                }
+            }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             // The next thing a session does asks again.
-            return before;
         }
+
+        return (known, ends);
     }
 
     private static string End(string path)

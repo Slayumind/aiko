@@ -1,34 +1,677 @@
 {
-  "comment": "The limits of an agent beside Claude Code (AIKO-716). reads: the new lines of a file of a session of Codex and what is known after them; before is what was known, null for nothing; a window is its percent and the second it turns over, at the time of the line. When the agent says that the limit is out, the line has no windows: the fuller window known is then at 100, as with Claude. nearest: the one limit of an environment (the chip, the column of the Office, the line of the dashboard): of two agents the one closer to its end, with its name for the sign; one agent has no sign. ageSeconds and the times of a reset are seconds from the moment of the question. step is the colour: plain, near, close, reached. accounts: the limits of one agent in the panel of Spend: name, percent, step and time of each window in English, then the name and the time in Russian; note is whether quiet words stand under them.",
+  "comment": "The limits of an agent beside Claude Code (AIKO-716). reads: the new lines of a file of a session of Codex and what is known after them; before is what was known, null for nothing; a window is its percent and the second it turns over, at the time of the line. When the agent says that the limit is out, the line has no windows: the fuller window known is then at 100, as with Claude. nearest: the one limit of an environment (the chip, the column of the Office, the line of the dashboard): of two agents the one closer to its end, with its name for the sign; one agent has no sign. ageSeconds and the times of a reset are seconds from the moment of the question. step is the colour: plain, near, close, reached. accounts: the limits of one agent in the panel of Spend: name, percent, step and time of each window in English, then the name and the time in Russian; note is whether quiet words stand under them. ends: when the last turn of a session ended on the limit, null when it did not or a new turn began after it; the talk then says it stopped on the limit, with no new words.",
   "reads": [
-    {"name": "both windows of the last line", "before": null, "lines": ["{\"timestamp\": \"2026-12-20T10:01:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"token_count\", \"info\": null, \"rate_limits\": {\"limit_id\": \"codex\", \"primary\": {\"used_percent\": 21.4, \"window_minutes\": 300, \"resets_at\": 1797770000}, \"secondary\": {\"used_percent\": 9.0, \"window_minutes\": 10080, \"resets_at\": 1798200000}, \"rate_limit_reached_type\": null}}}", "{\"timestamp\": \"2026-12-20T10:02:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"token_count\", \"info\": null, \"rate_limits\": {\"limit_id\": \"codex\", \"primary\": {\"used_percent\": 22.6, \"window_minutes\": 300, \"resets_at\": 1797770000}, \"secondary\": {\"used_percent\": 9.0, \"window_minutes\": 10080, \"resets_at\": 1798200000}, \"rate_limit_reached_type\": null}}}"], "after": {"fiveHour": [23, 1797770000], "sevenDay": [9, 1798200000], "at": "2026-12-20T10:02:00.000Z"}},
-    {"name": "the windows are known by their length, not by their place", "before": null, "lines": ["{\"timestamp\": \"2026-12-20T10:01:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"token_count\", \"info\": null, \"rate_limits\": {\"primary\": {\"used_percent\": 9, \"window_minutes\": 10080, \"resets_at\": 1798200000}, \"secondary\": {\"used_percent\": 22, \"window_minutes\": 300, \"resets_at\": 1797770000}}}}"], "after": {"fiveHour": [22, 1797770000], "sevenDay": [9, 1798200000], "at": "2026-12-20T10:01:00.000Z"}},
-    {"name": "lines of the talk around it say nothing", "before": null, "lines": ["{\"timestamp\":\"2026-12-20T10:03:00.000Z\",\"type\":\"response_item\",\"payload\":{\"type\":\"message\",\"content\":\"rate_limits token_count secret\"}}", "{\"timestamp\": \"2026-12-20T10:01:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"token_count\", \"info\": null, \"rate_limits\": {\"limit_id\": \"codex\", \"primary\": {\"used_percent\": 22, \"window_minutes\": 300, \"resets_at\": 1797770000}, \"secondary\": {\"used_percent\": 9, \"window_minutes\": 10080, \"resets_at\": 1798200000}, \"rate_limit_reached_type\": null}}}", "{\"cut in the mid"], "after": {"fiveHour": [22, 1797770000], "sevenDay": [9, 1798200000], "at": "2026-12-20T10:01:00.000Z"}},
-    {"name": "the end of the limit has no percent: the fuller window is full", "before": null, "lines": ["{\"timestamp\": \"2026-12-20T10:01:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"token_count\", \"info\": null, \"rate_limits\": {\"limit_id\": \"codex\", \"primary\": {\"used_percent\": 98, \"window_minutes\": 300, \"resets_at\": 1797770000}, \"secondary\": {\"used_percent\": 86, \"window_minutes\": 10080, \"resets_at\": 1798200000}, \"rate_limit_reached_type\": null}}}", "{\"timestamp\": \"2026-12-20T10:02:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"token_count\", \"info\": null, \"rate_limits\": {\"limit_id\": \"premium\", \"primary\": null, \"secondary\": null, \"rate_limit_reached_type\": \"workspace_member_usage_limit_reached\"}}}"], "after": {"fiveHour": [100, 1797770000], "sevenDay": [86, 1798200000], "at": "2026-12-20T10:02:00.000Z"}},
-    {"name": "the end comes in another file than the percent", "before": {"fiveHour": [22, 1797770000], "sevenDay": [9, 1798200000], "at": "2026-12-20T10:00:00.000Z"}, "lines": ["{\"timestamp\": \"2026-12-20T10:02:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"token_count\", \"info\": null, \"rate_limits\": {\"limit_id\": \"premium\", \"primary\": null, \"secondary\": null, \"rate_limit_reached_type\": \"workspace_member_usage_limit_reached\"}}}"], "after": {"fiveHour": [100, 1797770000], "sevenDay": [9, 1798200000], "at": "2026-12-20T10:02:00.000Z"}},
-    {"name": "an end with no percent ever known is no data", "before": null, "lines": ["{\"timestamp\": \"2026-12-20T10:02:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"token_count\", \"info\": null, \"rate_limits\": {\"limit_id\": \"premium\", \"primary\": null, \"secondary\": null, \"rate_limit_reached_type\": \"workspace_member_usage_limit_reached\"}}}"], "after": null},
-    {"name": "the end of the week", "before": null, "lines": ["{\"timestamp\": \"2026-12-20T10:01:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"token_count\", \"info\": null, \"rate_limits\": {\"limit_id\": \"codex\", \"primary\": {\"used_percent\": 40, \"window_minutes\": 300, \"resets_at\": 1797770000}, \"secondary\": {\"used_percent\": 97, \"window_minutes\": 10080, \"resets_at\": 1798200000}, \"rate_limit_reached_type\": null}}}", "{\"timestamp\": \"2026-12-20T10:02:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"token_count\", \"info\": null, \"rate_limits\": {\"limit_id\": \"premium\", \"primary\": null, \"secondary\": null, \"rate_limit_reached_type\": \"workspace_member_usage_limit_reached\"}}}"], "after": {"fiveHour": [40, 1797770000], "sevenDay": [100, 1798200000], "at": "2026-12-20T10:02:00.000Z"}},
-    {"name": "a new percent after the end", "before": {"fiveHour": [100, 1797770000], "sevenDay": [9, 1798200000], "at": "2026-12-20T10:00:00.000Z"}, "lines": ["{\"timestamp\": \"2026-12-20T10:03:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"token_count\", \"info\": null, \"rate_limits\": {\"limit_id\": \"codex\", \"primary\": {\"used_percent\": 1, \"window_minutes\": 300, \"resets_at\": 1797770000}, \"secondary\": {\"used_percent\": 86, \"window_minutes\": 10080, \"resets_at\": 1798200000}, \"rate_limit_reached_type\": null}}}"], "after": {"fiveHour": [1, 1797770000], "sevenDay": [86, 1798200000], "at": "2026-12-20T10:03:00.000Z"}},
-    {"name": "an older file does not push a newer number away", "before": {"fiveHour": [22, 1797770000], "sevenDay": [9, 1798200000], "at": "2026-12-20T10:05:00.000Z"}, "lines": ["{\"timestamp\": \"2026-12-20T10:01:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"token_count\", \"info\": null, \"rate_limits\": {\"limit_id\": \"codex\", \"primary\": {\"used_percent\": 90, \"window_minutes\": 300, \"resets_at\": 1797770000}, \"secondary\": {\"used_percent\": 90, \"window_minutes\": 10080, \"resets_at\": 1798200000}, \"rate_limit_reached_type\": null}}}"], "after": {"fiveHour": [22, 1797770000], "sevenDay": [9, 1798200000], "at": "2026-12-20T10:05:00.000Z"}},
-    {"name": "a window of another length is not shown", "before": null, "lines": ["{\"timestamp\": \"2026-12-20T10:01:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"token_count\", \"info\": null, \"rate_limits\": {\"primary\": {\"used_percent\": 50, \"window_minutes\": 60, \"resets_at\": 1797770000}, \"secondary\": {\"used_percent\": 9, \"window_minutes\": 10080, \"resets_at\": 1798200000}}}}"], "after": {"fiveHour": null, "sevenDay": [9, 1798200000], "at": "2026-12-20T10:01:00.000Z"}},
-    {"name": "an unknown format is no data, not zero", "before": null, "lines": ["{\"timestamp\": \"2026-12-20T10:01:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"token_count\", \"info\": null, \"rate_limits\": {\"windows\": [{\"used\": 50}]}}}", "{\"timestamp\": \"2026-12-20T10:02:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"token_count\", \"info\": null, \"rate_limits\": {\"primary\": {\"used_percent\": \"50\", \"window_minutes\": 300}}}}", "{\"timestamp\": \"2026-12-20T10:03:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"token_count\", \"info\": null, \"rate_limits\": null}}"], "after": null},
-    {"name": "an unknown format keeps what was known", "before": {"fiveHour": [22, 1797770000], "sevenDay": [9, 1798200000], "at": "2026-12-20T10:00:00.000Z"}, "lines": ["{\"timestamp\": \"2026-12-20T10:04:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"token_count\", \"info\": null, \"rate_limits\": {\"primary\": {\"percent\": 50}}}}"], "after": {"fiveHour": [22, 1797770000], "sevenDay": [9, 1798200000], "at": "2026-12-20T10:00:00.000Z"}}
+    {
+      "name": "both windows of the last line",
+      "before": null,
+      "lines": [
+        "{\"timestamp\": \"2026-12-20T10:01:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"token_count\", \"info\": null, \"rate_limits\": {\"limit_id\": \"codex\", \"primary\": {\"used_percent\": 21.4, \"window_minutes\": 300, \"resets_at\": 1797770000}, \"secondary\": {\"used_percent\": 9.0, \"window_minutes\": 10080, \"resets_at\": 1798200000}, \"rate_limit_reached_type\": null}}}",
+        "{\"timestamp\": \"2026-12-20T10:02:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"token_count\", \"info\": null, \"rate_limits\": {\"limit_id\": \"codex\", \"primary\": {\"used_percent\": 22.6, \"window_minutes\": 300, \"resets_at\": 1797770000}, \"secondary\": {\"used_percent\": 9.0, \"window_minutes\": 10080, \"resets_at\": 1798200000}, \"rate_limit_reached_type\": null}}}"
+      ],
+      "after": {
+        "fiveHour": [
+          23,
+          1797770000
+        ],
+        "sevenDay": [
+          9,
+          1798200000
+        ],
+        "at": "2026-12-20T10:02:00.000Z"
+      }
+    },
+    {
+      "name": "the windows are known by their length, not by their place",
+      "before": null,
+      "lines": [
+        "{\"timestamp\": \"2026-12-20T10:01:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"token_count\", \"info\": null, \"rate_limits\": {\"primary\": {\"used_percent\": 9, \"window_minutes\": 10080, \"resets_at\": 1798200000}, \"secondary\": {\"used_percent\": 22, \"window_minutes\": 300, \"resets_at\": 1797770000}}}}"
+      ],
+      "after": {
+        "fiveHour": [
+          22,
+          1797770000
+        ],
+        "sevenDay": [
+          9,
+          1798200000
+        ],
+        "at": "2026-12-20T10:01:00.000Z"
+      }
+    },
+    {
+      "name": "lines of the talk around it say nothing",
+      "before": null,
+      "lines": [
+        "{\"timestamp\":\"2026-12-20T10:03:00.000Z\",\"type\":\"response_item\",\"payload\":{\"type\":\"message\",\"content\":\"rate_limits token_count secret\"}}",
+        "{\"timestamp\": \"2026-12-20T10:01:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"token_count\", \"info\": null, \"rate_limits\": {\"limit_id\": \"codex\", \"primary\": {\"used_percent\": 22, \"window_minutes\": 300, \"resets_at\": 1797770000}, \"secondary\": {\"used_percent\": 9, \"window_minutes\": 10080, \"resets_at\": 1798200000}, \"rate_limit_reached_type\": null}}}",
+        "{\"cut in the mid"
+      ],
+      "after": {
+        "fiveHour": [
+          22,
+          1797770000
+        ],
+        "sevenDay": [
+          9,
+          1798200000
+        ],
+        "at": "2026-12-20T10:01:00.000Z"
+      }
+    },
+    {
+      "name": "the end of the limit has no percent: the fuller window is full",
+      "before": null,
+      "lines": [
+        "{\"timestamp\": \"2026-12-20T10:01:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"token_count\", \"info\": null, \"rate_limits\": {\"limit_id\": \"codex\", \"primary\": {\"used_percent\": 98, \"window_minutes\": 300, \"resets_at\": 1797770000}, \"secondary\": {\"used_percent\": 86, \"window_minutes\": 10080, \"resets_at\": 1798200000}, \"rate_limit_reached_type\": null}}}",
+        "{\"timestamp\": \"2026-12-20T10:02:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"token_count\", \"info\": null, \"rate_limits\": {\"limit_id\": \"premium\", \"primary\": null, \"secondary\": null, \"rate_limit_reached_type\": \"workspace_member_usage_limit_reached\"}}}"
+      ],
+      "after": {
+        "fiveHour": [
+          100,
+          1797770000
+        ],
+        "sevenDay": [
+          86,
+          1798200000
+        ],
+        "at": "2026-12-20T10:02:00.000Z"
+      }
+    },
+    {
+      "name": "the end comes in another file than the percent",
+      "before": {
+        "fiveHour": [
+          22,
+          1797770000
+        ],
+        "sevenDay": [
+          9,
+          1798200000
+        ],
+        "at": "2026-12-20T10:00:00.000Z"
+      },
+      "lines": [
+        "{\"timestamp\": \"2026-12-20T10:02:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"token_count\", \"info\": null, \"rate_limits\": {\"limit_id\": \"premium\", \"primary\": null, \"secondary\": null, \"rate_limit_reached_type\": \"workspace_member_usage_limit_reached\"}}}"
+      ],
+      "after": {
+        "fiveHour": [
+          100,
+          1797770000
+        ],
+        "sevenDay": [
+          9,
+          1798200000
+        ],
+        "at": "2026-12-20T10:02:00.000Z"
+      }
+    },
+    {
+      "name": "an end with no percent ever known is no data",
+      "before": null,
+      "lines": [
+        "{\"timestamp\": \"2026-12-20T10:02:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"token_count\", \"info\": null, \"rate_limits\": {\"limit_id\": \"premium\", \"primary\": null, \"secondary\": null, \"rate_limit_reached_type\": \"workspace_member_usage_limit_reached\"}}}"
+      ],
+      "after": null
+    },
+    {
+      "name": "the end of the week",
+      "before": null,
+      "lines": [
+        "{\"timestamp\": \"2026-12-20T10:01:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"token_count\", \"info\": null, \"rate_limits\": {\"limit_id\": \"codex\", \"primary\": {\"used_percent\": 40, \"window_minutes\": 300, \"resets_at\": 1797770000}, \"secondary\": {\"used_percent\": 97, \"window_minutes\": 10080, \"resets_at\": 1798200000}, \"rate_limit_reached_type\": null}}}",
+        "{\"timestamp\": \"2026-12-20T10:02:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"token_count\", \"info\": null, \"rate_limits\": {\"limit_id\": \"premium\", \"primary\": null, \"secondary\": null, \"rate_limit_reached_type\": \"workspace_member_usage_limit_reached\"}}}"
+      ],
+      "after": {
+        "fiveHour": [
+          40,
+          1797770000
+        ],
+        "sevenDay": [
+          100,
+          1798200000
+        ],
+        "at": "2026-12-20T10:02:00.000Z"
+      }
+    },
+    {
+      "name": "a new percent after the end",
+      "before": {
+        "fiveHour": [
+          100,
+          1797770000
+        ],
+        "sevenDay": [
+          9,
+          1798200000
+        ],
+        "at": "2026-12-20T10:00:00.000Z"
+      },
+      "lines": [
+        "{\"timestamp\": \"2026-12-20T10:03:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"token_count\", \"info\": null, \"rate_limits\": {\"limit_id\": \"codex\", \"primary\": {\"used_percent\": 1, \"window_minutes\": 300, \"resets_at\": 1797770000}, \"secondary\": {\"used_percent\": 86, \"window_minutes\": 10080, \"resets_at\": 1798200000}, \"rate_limit_reached_type\": null}}}"
+      ],
+      "after": {
+        "fiveHour": [
+          1,
+          1797770000
+        ],
+        "sevenDay": [
+          86,
+          1798200000
+        ],
+        "at": "2026-12-20T10:03:00.000Z"
+      }
+    },
+    {
+      "name": "an older file does not push a newer number away",
+      "before": {
+        "fiveHour": [
+          22,
+          1797770000
+        ],
+        "sevenDay": [
+          9,
+          1798200000
+        ],
+        "at": "2026-12-20T10:05:00.000Z"
+      },
+      "lines": [
+        "{\"timestamp\": \"2026-12-20T10:01:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"token_count\", \"info\": null, \"rate_limits\": {\"limit_id\": \"codex\", \"primary\": {\"used_percent\": 90, \"window_minutes\": 300, \"resets_at\": 1797770000}, \"secondary\": {\"used_percent\": 90, \"window_minutes\": 10080, \"resets_at\": 1798200000}, \"rate_limit_reached_type\": null}}}"
+      ],
+      "after": {
+        "fiveHour": [
+          22,
+          1797770000
+        ],
+        "sevenDay": [
+          9,
+          1798200000
+        ],
+        "at": "2026-12-20T10:05:00.000Z"
+      }
+    },
+    {
+      "name": "a window of another length is not shown",
+      "before": null,
+      "lines": [
+        "{\"timestamp\": \"2026-12-20T10:01:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"token_count\", \"info\": null, \"rate_limits\": {\"primary\": {\"used_percent\": 50, \"window_minutes\": 60, \"resets_at\": 1797770000}, \"secondary\": {\"used_percent\": 9, \"window_minutes\": 10080, \"resets_at\": 1798200000}}}}"
+      ],
+      "after": {
+        "fiveHour": null,
+        "sevenDay": [
+          9,
+          1798200000
+        ],
+        "at": "2026-12-20T10:01:00.000Z"
+      }
+    },
+    {
+      "name": "an unknown format is no data, not zero",
+      "before": null,
+      "lines": [
+        "{\"timestamp\": \"2026-12-20T10:01:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"token_count\", \"info\": null, \"rate_limits\": {\"windows\": [{\"used\": 50}]}}}",
+        "{\"timestamp\": \"2026-12-20T10:02:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"token_count\", \"info\": null, \"rate_limits\": {\"primary\": {\"used_percent\": \"50\", \"window_minutes\": 300}}}}",
+        "{\"timestamp\": \"2026-12-20T10:03:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"token_count\", \"info\": null, \"rate_limits\": null}}"
+      ],
+      "after": null
+    },
+    {
+      "name": "an unknown format keeps what was known",
+      "before": {
+        "fiveHour": [
+          22,
+          1797770000
+        ],
+        "sevenDay": [
+          9,
+          1798200000
+        ],
+        "at": "2026-12-20T10:00:00.000Z"
+      },
+      "lines": [
+        "{\"timestamp\": \"2026-12-20T10:04:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"token_count\", \"info\": null, \"rate_limits\": {\"primary\": {\"percent\": 50}}}}"
+      ],
+      "after": {
+        "fiveHour": [
+          22,
+          1797770000
+        ],
+        "sevenDay": [
+          9,
+          1798200000
+        ],
+        "at": "2026-12-20T10:00:00.000Z"
+      }
+    }
   ],
   "nearest": [
-    {"name": "one agent has no sign", "agents": [{"agent": "claude", "fiveHour": [31, 3600], "sevenDay": [12, 86400], "ageSeconds": 10}], "badge": {"agent": "", "kind": "fiveHour", "percent": 31, "step": "plain"}},
-    {"name": "the agent closer to its end", "agents": [{"agent": "claude", "fiveHour": [31, 3600], "sevenDay": [12, 86400], "ageSeconds": 10}, {"agent": "codex", "fiveHour": [90, 3600], "sevenDay": [9, 86400], "ageSeconds": 10}], "badge": {"agent": "codex", "kind": "fiveHour", "percent": 90, "step": "close"}},
-    {"name": "the week of one over the hours of the other", "agents": [{"agent": "claude", "fiveHour": [74, 3600], "sevenDay": [12, 86400], "ageSeconds": 10}, {"agent": "codex", "fiveHour": [40, 3600], "sevenDay": [92, 86400], "ageSeconds": 10}], "badge": {"agent": "codex", "kind": "sevenDay", "percent": 92, "step": "close"}},
-    {"name": "equal agents name the first, the one of the environment", "agents": [{"agent": "claude", "fiveHour": [50, 3600], "sevenDay": [12, 86400], "ageSeconds": 10}, {"agent": "codex", "fiveHour": [50, 3600], "sevenDay": [9, 86400], "ageSeconds": 10}], "badge": {"agent": "claude", "kind": "fiveHour", "percent": 50, "step": "plain"}},
-    {"name": "a limit that is out", "agents": [{"agent": "claude", "fiveHour": [99, 3600], "sevenDay": [12, 86400], "ageSeconds": 10}, {"agent": "codex", "fiveHour": [100, 3600], "sevenDay": [86, 86400], "ageSeconds": 10}], "badge": {"agent": "codex", "kind": "fiveHour", "percent": 100, "step": "reached"}},
-    {"name": "the window that was out turned over", "agents": [{"agent": "claude", "fiveHour": [31, 3600], "sevenDay": [12, 86400], "ageSeconds": 10}, {"agent": "codex", "fiveHour": [100, -5], "sevenDay": [71, 86400], "ageSeconds": 10}], "badge": {"agent": "codex", "kind": "sevenDay", "percent": 71, "step": "plain"}},
-    {"name": "no data of one leaves the other with its sign", "agents": [{"agent": "claude", "fiveHour": [31, 3600], "sevenDay": [12, 86400], "ageSeconds": 10}, {"agent": "codex", "fiveHour": null, "sevenDay": null, "ageSeconds": 10}], "badge": {"agent": "claude", "kind": "fiveHour", "percent": 31, "step": "plain"}},
-    {"name": "nothing is known", "agents": [{"agent": "claude", "fiveHour": null, "sevenDay": null, "ageSeconds": 10}, {"agent": "codex", "fiveHour": null, "sevenDay": null, "ageSeconds": 10}], "badge": null}
+    {
+      "name": "one agent has no sign",
+      "agents": [
+        {
+          "agent": "claude",
+          "fiveHour": [
+            31,
+            3600
+          ],
+          "sevenDay": [
+            12,
+            86400
+          ],
+          "ageSeconds": 10
+        }
+      ],
+      "badge": {
+        "agent": "",
+        "kind": "fiveHour",
+        "percent": 31,
+        "step": "plain"
+      }
+    },
+    {
+      "name": "the agent closer to its end",
+      "agents": [
+        {
+          "agent": "claude",
+          "fiveHour": [
+            31,
+            3600
+          ],
+          "sevenDay": [
+            12,
+            86400
+          ],
+          "ageSeconds": 10
+        },
+        {
+          "agent": "codex",
+          "fiveHour": [
+            90,
+            3600
+          ],
+          "sevenDay": [
+            9,
+            86400
+          ],
+          "ageSeconds": 10
+        }
+      ],
+      "badge": {
+        "agent": "codex",
+        "kind": "fiveHour",
+        "percent": 90,
+        "step": "close"
+      }
+    },
+    {
+      "name": "the week of one over the hours of the other",
+      "agents": [
+        {
+          "agent": "claude",
+          "fiveHour": [
+            74,
+            3600
+          ],
+          "sevenDay": [
+            12,
+            86400
+          ],
+          "ageSeconds": 10
+        },
+        {
+          "agent": "codex",
+          "fiveHour": [
+            40,
+            3600
+          ],
+          "sevenDay": [
+            92,
+            86400
+          ],
+          "ageSeconds": 10
+        }
+      ],
+      "badge": {
+        "agent": "codex",
+        "kind": "sevenDay",
+        "percent": 92,
+        "step": "close"
+      }
+    },
+    {
+      "name": "equal agents name the first, the one of the environment",
+      "agents": [
+        {
+          "agent": "claude",
+          "fiveHour": [
+            50,
+            3600
+          ],
+          "sevenDay": [
+            12,
+            86400
+          ],
+          "ageSeconds": 10
+        },
+        {
+          "agent": "codex",
+          "fiveHour": [
+            50,
+            3600
+          ],
+          "sevenDay": [
+            9,
+            86400
+          ],
+          "ageSeconds": 10
+        }
+      ],
+      "badge": {
+        "agent": "claude",
+        "kind": "fiveHour",
+        "percent": 50,
+        "step": "plain"
+      }
+    },
+    {
+      "name": "a limit that is out",
+      "agents": [
+        {
+          "agent": "claude",
+          "fiveHour": [
+            99,
+            3600
+          ],
+          "sevenDay": [
+            12,
+            86400
+          ],
+          "ageSeconds": 10
+        },
+        {
+          "agent": "codex",
+          "fiveHour": [
+            100,
+            3600
+          ],
+          "sevenDay": [
+            86,
+            86400
+          ],
+          "ageSeconds": 10
+        }
+      ],
+      "badge": {
+        "agent": "codex",
+        "kind": "fiveHour",
+        "percent": 100,
+        "step": "reached"
+      }
+    },
+    {
+      "name": "the window that was out turned over",
+      "agents": [
+        {
+          "agent": "claude",
+          "fiveHour": [
+            31,
+            3600
+          ],
+          "sevenDay": [
+            12,
+            86400
+          ],
+          "ageSeconds": 10
+        },
+        {
+          "agent": "codex",
+          "fiveHour": [
+            100,
+            -5
+          ],
+          "sevenDay": [
+            71,
+            86400
+          ],
+          "ageSeconds": 10
+        }
+      ],
+      "badge": {
+        "agent": "codex",
+        "kind": "sevenDay",
+        "percent": 71,
+        "step": "plain"
+      }
+    },
+    {
+      "name": "no data of one leaves the other with its sign",
+      "agents": [
+        {
+          "agent": "claude",
+          "fiveHour": [
+            31,
+            3600
+          ],
+          "sevenDay": [
+            12,
+            86400
+          ],
+          "ageSeconds": 10
+        },
+        {
+          "agent": "codex",
+          "fiveHour": null,
+          "sevenDay": null,
+          "ageSeconds": 10
+        }
+      ],
+      "badge": {
+        "agent": "claude",
+        "kind": "fiveHour",
+        "percent": 31,
+        "step": "plain"
+      }
+    },
+    {
+      "name": "nothing is known",
+      "agents": [
+        {
+          "agent": "claude",
+          "fiveHour": null,
+          "sevenDay": null,
+          "ageSeconds": 10
+        },
+        {
+          "agent": "codex",
+          "fiveHour": null,
+          "sevenDay": null,
+          "ageSeconds": 10
+        }
+      ],
+      "badge": null
+    }
   ],
   "accounts": [
-    {"name": "both windows and the time to their reset", "agent": {"agent": "codex", "fiveHour": [31, 7800], "sevenDay": [12, 356400], "ageSeconds": 10}, "windows": [["5h", "31%", "plain", "2h 10m", "5ч", "2ч 10м"], ["wk", "12%", "plain", "4d 3h", "нед", "4д 3ч"]], "note": false},
-    {"name": "a limit at its end is 100 % and no words", "agent": {"agent": "codex", "fiveHour": [100, 3600], "sevenDay": [92, 86400], "ageSeconds": 10}, "windows": [["5h", "100%", "reached", "1h 0m", "5ч", "1ч 0м"], ["wk", "92%", "close", "1d 0h", "нед", "1д 0ч"]], "note": false},
-    {"name": "a window that turned over", "agent": {"agent": "codex", "fiveHour": [90, -5], "sevenDay": [64, 86400], "ageSeconds": 10}, "windows": [["5h", "0%", "plain", "reset", "5ч", "сброшен"], ["wk", "64%", "plain", "1d 0h", "нед", "1д 0ч"]], "note": false},
-    {"name": "old numbers have no colour and say so", "agent": {"agent": "codex", "fiveHour": [82, 3600], "sevenDay": null, "ageSeconds": 1000}, "windows": [["5h", "82%", "plain", "1h 0m", "5ч", "1ч 0м"]], "note": true},
-    {"name": "a file Aiko cannot read is no data", "agent": {"agent": "codex", "fiveHour": null, "sevenDay": null, "ageSeconds": 10}, "windows": [], "note": true}
+    {
+      "name": "both windows and the time to their reset",
+      "agent": {
+        "agent": "codex",
+        "fiveHour": [
+          31,
+          7800
+        ],
+        "sevenDay": [
+          12,
+          356400
+        ],
+        "ageSeconds": 10
+      },
+      "windows": [
+        [
+          "5h",
+          "31%",
+          "plain",
+          "2h 10m",
+          "5ч",
+          "2ч 10м"
+        ],
+        [
+          "wk",
+          "12%",
+          "plain",
+          "4d 3h",
+          "нед",
+          "4д 3ч"
+        ]
+      ],
+      "note": false
+    },
+    {
+      "name": "a limit at its end is 100 % and no words",
+      "agent": {
+        "agent": "codex",
+        "fiveHour": [
+          100,
+          3600
+        ],
+        "sevenDay": [
+          92,
+          86400
+        ],
+        "ageSeconds": 10
+      },
+      "windows": [
+        [
+          "5h",
+          "100%",
+          "reached",
+          "1h 0m",
+          "5ч",
+          "1ч 0м"
+        ],
+        [
+          "wk",
+          "92%",
+          "close",
+          "1d 0h",
+          "нед",
+          "1д 0ч"
+        ]
+      ],
+      "note": false
+    },
+    {
+      "name": "a window that turned over",
+      "agent": {
+        "agent": "codex",
+        "fiveHour": [
+          90,
+          -5
+        ],
+        "sevenDay": [
+          64,
+          86400
+        ],
+        "ageSeconds": 10
+      },
+      "windows": [
+        [
+          "5h",
+          "0%",
+          "plain",
+          "reset",
+          "5ч",
+          "сброшен"
+        ],
+        [
+          "wk",
+          "64%",
+          "plain",
+          "1d 0h",
+          "нед",
+          "1д 0ч"
+        ]
+      ],
+      "note": false
+    },
+    {
+      "name": "old numbers have no colour and say so",
+      "agent": {
+        "agent": "codex",
+        "fiveHour": [
+          82,
+          3600
+        ],
+        "sevenDay": null,
+        "ageSeconds": 1000
+      },
+      "windows": [
+        [
+          "5h",
+          "82%",
+          "plain",
+          "1h 0m",
+          "5ч",
+          "1ч 0м"
+        ]
+      ],
+      "note": true
+    },
+    {
+      "name": "a file Aiko cannot read is no data",
+      "agent": {
+        "agent": "codex",
+        "fiveHour": null,
+        "sevenDay": null,
+        "ageSeconds": 10
+      },
+      "windows": [],
+      "note": true
+    }
+  ],
+  "ends": [
+    {
+      "name": "a turn that ended on the limit",
+      "lines": [
+        "{\"timestamp\": \"2026-12-20T10:00:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"task_started\"}}",
+        "{\"timestamp\": \"2026-12-20T10:01:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"task_complete\", \"error\": {\"codex_error_info\": \"usage_limit_exceeded\", \"message\": \"words of the agent\"}}}"
+      ],
+      "end": "2026-12-20T10:01:00.000Z"
+    },
+    {
+      "name": "a turn that ended well",
+      "lines": [
+        "{\"timestamp\": \"2026-12-20T10:01:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"task_complete\", \"error\": null}}"
+      ],
+      "end": null
+    },
+    {
+      "name": "another error is not the limit",
+      "lines": [
+        "{\"timestamp\": \"2026-12-20T10:01:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"task_complete\", \"error\": {\"codex_error_info\": \"other\"}}}"
+      ],
+      "end": null
+    },
+    {
+      "name": "the next turn began after it",
+      "lines": [
+        "{\"timestamp\": \"2026-12-20T10:01:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"task_complete\", \"error\": {\"codex_error_info\": \"usage_limit_exceeded\", \"message\": \"words of the agent\"}}}",
+        "{\"timestamp\": \"2026-12-20T12:00:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"task_started\"}}"
+      ],
+      "end": null
+    },
+    {
+      "name": "the person wrote after it",
+      "lines": [
+        "{\"timestamp\": \"2026-12-20T10:01:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"task_complete\", \"error\": {\"codex_error_info\": \"usage_limit_exceeded\", \"message\": \"words of the agent\"}}}",
+        "{\"timestamp\": \"2026-12-20T12:00:00.000Z\", \"type\": \"event_msg\", \"payload\": {\"type\": \"user_message\", \"message\": \"hi\"}}"
+      ],
+      "end": null
+    },
+    {
+      "name": "a line cut in the middle says nothing",
+      "lines": [
+        "{\"timestamp\": \"2026-12-20T10:01:00.000Z\", \"type\": \"event_msg"
+      ],
+      "end": null
+    }
   ]
 }

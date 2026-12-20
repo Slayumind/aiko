@@ -219,7 +219,10 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         wireSessionActions()
         wirePulse()
         wireGuard()
-        agentLimits.changed = { [weak self] in self?.limitsChanged() }
+        agentLimits.changed = { [weak self] in
+            self?.endsOnTheLimit()
+            self?.limitsChanged()
+        }
         for environment in followed.environments {
             agentLimits.read(environment)
         }

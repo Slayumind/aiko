@@ -102,7 +102,11 @@ sealed partial class TerminalHost
         Button.Update();
         _window.MayClose = MayCloseWindow;
         _agentLimits = new AgentLimitsWatch(_window.Dispatcher);
-        _agentLimits.Changed += () => Draw();
+        _agentLimits.Changed += () =>
+        {
+            EndsOnTheLimit();
+            Draw();
+        };
         foreach (var environment in settings.Environments)
         {
             _agentLimits.Read(environment);
@@ -1078,6 +1082,23 @@ sealed partial class TerminalHost
             ? [claude]
             : [.. _agentLimits.Of(environment).Prepend(claude).OrderByDescending(limit => limit.Agent == environment.DefaultAgent)];
     }
+
+    /// Codex has no hook for a turn that ended on the limit, only its file: the row of the session then
+    /// says it stopped on the limit, as with Claude Code. A hook that came within seconds after the
+    /// record, as Stop, is the same end.
+    private void EndsOnTheLimit()
+    {
+        foreach (var session in _sessions.Sessions.Where(session => session.Kind == SessionKind.Agent && _terminals.ContainsKey(session.Id)))
+        {
+            if (_agentLimits.EndOf(session.ResumeId) is { } end
+                && (!_lastEvents.TryGetValue(session.Id, out var last) || (last.Kind != TerminalEventKind.OutOfLimit && last.At < end.ToUnixTimeMilliseconds() + SameEnd)))
+            {
+                _lastEvents[session.Id] = new TerminalEvent(TerminalEventKind.OutOfLimit, "", end.ToUnixTimeMilliseconds());
+            }
+        }
+    }
+
+    private const long SameEnd = 10_000;
 
     /// A session of an agent beside Claude Code did something: its file may hold a new limit.
     private void ReadLimitsOf(string id)

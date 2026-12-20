@@ -26,6 +26,31 @@ public enum CodexJournal {
         return known
     }
 
+    /// When the last turn of a session ended on the limit (AIKO-716): Codex has no hook for it, only
+    /// the record of the end of the turn. Nil when the turn ended otherwise, or a new one began.
+    public static func limitEnd(_ text: String) -> Date? {
+        var end: Date?
+        for line in text.split(separator: "\n") where line.contains("\"event_msg\"") {
+            guard let found = record(line, "event_msg") else { continue }
+            switch found.payload["type"]?.stringValue {
+            case "task_complete":
+                end = found.payload["error"]?["codex_error_info"]?.stringValue == "usage_limit_exceeded" ? found.at.date : nil
+            case "task_started", "user_message":
+                end = nil
+            default:
+                break
+            }
+        }
+        return end
+    }
+
+    /// The conversation of a file of a session: Codex ends its name with it.
+    public static func conversationOf(_ path: String) -> String? {
+        let name = ((path as NSString).lastPathComponent as NSString).deletingPathExtension
+        let id = String(name.suffix(36))
+        return id.count == 36 && UUID(uuidString: id) != nil ? id : nil
+    }
+
     /// The agent says that the limit is out and gives no percent: the fuller window is at its end.
     private static func full(_ known: LimitSnapshot, _ at: Date) -> LimitSnapshot {
         let most = known.windows.map(\.percent).max() ?? 0
