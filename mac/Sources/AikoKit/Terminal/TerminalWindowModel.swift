@@ -54,8 +54,7 @@ public struct TerminalWindowModel: Sendable, Equatable {
     /// The window as it opens: on the session that was open last, or on the first environment.
     /// With no environment yet, as on the first run, it stands on none.
     public static func opened(_ sessions: TerminalSessions, _ environments: [String]) -> TerminalWindowModel {
-        let last = sessions.lastId.flatMap { sessions.find($0) }
-        let environment = last.map(\.environment).flatMap { environments.contains($0) ? $0 : nil } ?? environments.first ?? ""
+        let environment = sessions.shown.flatMap { environments.contains($0) ? $0 : nil } ?? environments.first ?? ""
         return TerminalWindowModel(environment: environment, sessionId: sessions.toOpen(environment)?.id)
     }
 

@@ -927,7 +927,7 @@ public class SharedCaseTests
         {
             var described = SessionsDescribed(row);
 
-            foreach (var part in new[] { "saved", "groups", "toOpen" }.Where(part => row.TryGetProperty(part, out _)))
+            foreach (var part in new[] { "saved", "groups", "toOpen", "opensOn" }.Where(part => row.TryGetProperty(part, out _)))
             {
                 Assert.True(
                     JsonNode.DeepEquals(JsonNode.Parse(row.GetProperty(part).GetRawText()), described[part]),
@@ -966,6 +966,7 @@ public class SharedCaseTests
                 "started" => sessions.MarkStarted(Word("id")),
                 "used" => sessions.Used(Word("id"), step.GetProperty("now").GetInt64()),
                 "opened" => sessions.Opened(Word("id")),
+                "shown" => sessions.Showing(Word("environment"), sessions.ToOpen(Word("environment"))?.Id),
                 "close" => sessions.Close(Word("id")),
                 "moved" => sessions.Moved(Word("id"), step.TryGetProperty("before", out var before) ? before.GetString() : null),
                 "placed" => sessions.Placed(new WindowPlace(
@@ -989,6 +990,9 @@ public class SharedCaseTests
                 ["sessions"] = new JsonArray([.. group.Sessions.Select(session => (JsonNode)session.Name)]),
             })]),
             ["toOpen"] = sessions.ToOpen(environment)?.Id,
+            ["opensOn"] = row.TryGetProperty("environments", out var names) && TerminalWindowModel.Opened(sessions, Strings(names)) is { } opened
+                ? new JsonArray(JsonValue.Create(opened.Environment), opened.SessionId is { } id ? JsonValue.Create(id) : null)
+                : null,
         };
     }
 

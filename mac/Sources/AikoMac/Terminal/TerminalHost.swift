@@ -334,6 +334,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         state.environments = environments
         state.environment = model.environment
         state.chosen = model.sessionId
+        keepShown()
 
         // A question or a message takes the place of the terminals rather than covering them. The
         // terminal is started first, so a session that cannot start says why at once.
@@ -678,6 +679,16 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     var askingForCheck: StopReason? { state.stage == stageMessage() ? stopping?.reason : nil }
 
     // ---- small parts ----
+
+    /// The environment and the session on screen are the ones to come back to: back in this environment,
+    /// and when Aiko starts again. Written only when they change.
+    private func keepShown() {
+        let shown = sessions.showing(model.environment, model.session(sessions)?.id)
+        if shown != sessions {
+            sessions = shown
+            save()
+        }
+    }
 
     func save() {
         if !changingNothing {
