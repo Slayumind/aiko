@@ -35,8 +35,10 @@ sealed class DrawGate
     public void Forget() => _drawnFrom = null;
 }
 
-/// A text that is the same for two sets of data with the same content: records, tuples and lists by
-/// what they hold, other objects (a terminal, a control) by who they are.
+/// A text that is the same for two sets of data with the same content: records, structs, tuples and
+/// lists by what they hold, other objects (a terminal, a control) by who they are. A struct is a copy
+/// each time it is read, so by who it is it would never be the same: the pairs of a dictionary once
+/// made the list of the window anew on every draw.
 static class ViewKey
 {
     public static string Of(params object?[] data)
@@ -93,7 +95,7 @@ static class ViewKey
         }
 
         var type = value.GetType();
-        if (depth < 12 && IsRecord(type))
+        if (depth < 12 && (IsRecord(type) || type.IsValueType))
         {
             text.Append(type.Name).Append('{');
             foreach (var property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
