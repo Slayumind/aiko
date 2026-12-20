@@ -1,5 +1,5 @@
 {
-  "comment": "The list of sessions of the terminal, the file terminal.json (D-293). A scenario reads a file, does the steps and gives what is saved, the groups of one environment and the session the window opens on. The list keeps the order of the person; a group is a folder, in the order the folders first appear. A closed session leaves the list and stays in the file. Not a word of a conversation is in the file. A renamed environment takes its sessions with it. Claude Code chooses its own mode and model (D-349): a session keeps neither, and an older file that has them is read without them. A name the person gave is marked named and stays; until then Claude Code names a session of its own by its title, a shell never. A closed session the palette found comes back at its old place; a conversation started outside Aiko joins at the end as started, under its title. A session dragged in its folder stands before another one or last in the folder; only that folder's sessions trade places (D-400). The file carries schemaVersion 1. A session of a kind this version does not know, written by a newer Aiko, stays in the file as it was, after the others, and is not in the list. pinned and bound, when a scenario has them: the Office folder of the environment stands first and its project folders stay in the list with no session (D-496, D-557), a project folder only while no folder inside it has one; a scenario without saved does not check the file.",
+  "comment": "The list of sessions of the terminal, the file terminal.json (D-293). A scenario reads a file, does the steps and gives what is saved, the groups of one environment and the session the window opens on. The list keeps the order of the person; a group is a folder, in the order the folders first appear. A closed session leaves the list and stays in the file. Not a word of a conversation is in the file. A renamed environment takes its sessions with it. Claude Code chooses its own mode and model (D-349): a session keeps neither, and an older file that has them is read without them. A name the person gave is marked named and stays; until then Claude Code names a session of its own by its title, a shell never. A closed session the palette found comes back at its old place; a conversation started outside Aiko joins at the end as started, under its title. A session dragged in its folder stands before another one or last in the folder; only that folder's sessions trade places (D-400). The file carries schemaVersion 1. A session of a kind this version does not know, written by a newer Aiko, stays in the file as it was, after the others, and is not in the list. pinned and bound, when a scenario has them: the Office folder of the environment stands first and its project folders stay in the list with no session (D-496, D-557), a project folder only while no folder inside it has one; a scenario without saved does not check the file. Each environment remembers the session that was open in it last (lastIn, written for the environments other than the one of last), and the window remembers the environment it showed last (shown, written only when last is not in it, as for an environment with no session). shown: the window went to this environment and shows what it opens on. environments and opensOn: the environments in the settings, and the environment and the session the window opens on when Aiko starts.",
   "scenarios": [
     {
       "name": "no file yet",
@@ -368,7 +368,8 @@
             "lastUsed": 100
           }
         ],
-        "last": "n3"
+        "last": "n3",
+        "lastIn": { "Aiko": "n2" }
       },
       "groups": [
         {
@@ -389,7 +390,7 @@
           ]
         }
       ],
-      "toOpen": "a1"
+      "toOpen": "n2"
     },
     {
       "name": "groups follow the folders as they first appear, sessions keep the order of the list",
@@ -1644,7 +1645,9 @@
             "closed": true,
             "lastUsed": 0
           }
-        ]
+        ],
+        "lastIn": { "Aiko": "s1" },
+        "shown": "Work"
       },
       "groups": [],
       "toOpen": null
@@ -2875,6 +2878,641 @@
         { "folder": "/play", "name": "play", "sessions": [] }
       ],
       "toOpen": "a1"
+    },
+    {
+      "name": "back in an environment, its last session opens, not the first of the list",
+      "file": null,
+      "steps": [
+        {
+          "do": "add",
+          "id": "p1",
+          "environment": "Personal",
+          "folder": "/work/crawler",
+          "name": "",
+          "now": 1
+        },
+        {
+          "do": "add",
+          "id": "p2",
+          "environment": "Personal",
+          "folder": "/work/aiko",
+          "name": "",
+          "now": 2
+        },
+        {
+          "do": "add",
+          "id": "w1",
+          "environment": "Work",
+          "folder": "/work/service",
+          "name": "",
+          "now": 3
+        },
+        {
+          "do": "add",
+          "id": "w2",
+          "environment": "Work",
+          "folder": "/work/lessons",
+          "name": "",
+          "now": 4
+        },
+        {
+          "do": "opened",
+          "id": "p2"
+        },
+        {
+          "do": "shown",
+          "environment": "Work"
+        },
+        {
+          "do": "opened",
+          "id": "w1"
+        },
+        {
+          "do": "shown",
+          "environment": "Personal"
+        }
+      ],
+      "environment": "Personal",
+      "environments": [
+        "Personal",
+        "Work"
+      ],
+      "saved": {
+        "schemaVersion": 1,
+        "sessions": [
+          {
+            "id": "p1",
+            "environment": "Personal",
+            "folder": "/work/crawler",
+            "name": "crawler 1",
+            "started": false,
+            "closed": false,
+            "lastUsed": 1
+          },
+          {
+            "id": "p2",
+            "environment": "Personal",
+            "folder": "/work/aiko",
+            "name": "aiko 1",
+            "started": false,
+            "closed": false,
+            "lastUsed": 2
+          },
+          {
+            "id": "w1",
+            "environment": "Work",
+            "folder": "/work/service",
+            "name": "service 1",
+            "started": false,
+            "closed": false,
+            "lastUsed": 3
+          },
+          {
+            "id": "w2",
+            "environment": "Work",
+            "folder": "/work/lessons",
+            "name": "lessons 1",
+            "started": false,
+            "closed": false,
+            "lastUsed": 4
+          }
+        ],
+        "last": "p2",
+        "lastIn": {
+          "Work": "w1"
+        }
+      },
+      "toOpen": "p2",
+      "opensOn": [
+        "Personal",
+        "p2"
+      ]
+    },
+    {
+      "name": "Aiko starts in the environment shown last, on its last session",
+      "file": null,
+      "steps": [
+        {
+          "do": "add",
+          "id": "p1",
+          "environment": "Personal",
+          "folder": "/work/crawler",
+          "name": "",
+          "now": 1
+        },
+        {
+          "do": "add",
+          "id": "p2",
+          "environment": "Personal",
+          "folder": "/work/aiko",
+          "name": "",
+          "now": 2
+        },
+        {
+          "do": "add",
+          "id": "w1",
+          "environment": "Work",
+          "folder": "/work/service",
+          "name": "",
+          "now": 3
+        },
+        {
+          "do": "add",
+          "id": "w2",
+          "environment": "Work",
+          "folder": "/work/lessons",
+          "name": "",
+          "now": 4
+        },
+        {
+          "do": "opened",
+          "id": "p2"
+        },
+        {
+          "do": "shown",
+          "environment": "Work"
+        }
+      ],
+      "environment": "Work",
+      "environments": [
+        "Personal",
+        "Work"
+      ],
+      "saved": {
+        "schemaVersion": 1,
+        "sessions": [
+          {
+            "id": "p1",
+            "environment": "Personal",
+            "folder": "/work/crawler",
+            "name": "crawler 1",
+            "started": false,
+            "closed": false,
+            "lastUsed": 1
+          },
+          {
+            "id": "p2",
+            "environment": "Personal",
+            "folder": "/work/aiko",
+            "name": "aiko 1",
+            "started": false,
+            "closed": false,
+            "lastUsed": 2
+          },
+          {
+            "id": "w1",
+            "environment": "Work",
+            "folder": "/work/service",
+            "name": "service 1",
+            "started": false,
+            "closed": false,
+            "lastUsed": 3
+          },
+          {
+            "id": "w2",
+            "environment": "Work",
+            "folder": "/work/lessons",
+            "name": "lessons 1",
+            "started": false,
+            "closed": false,
+            "lastUsed": 4
+          }
+        ],
+        "last": "w2",
+        "lastIn": {
+          "Personal": "p2"
+        }
+      },
+      "toOpen": "w2",
+      "opensOn": [
+        "Work",
+        "w2"
+      ]
+    },
+    {
+      "name": "an environment without sessions shown last is where Aiko starts",
+      "file": null,
+      "steps": [
+        {
+          "do": "add",
+          "id": "p1",
+          "environment": "Personal",
+          "folder": "/work/crawler",
+          "name": "",
+          "now": 1
+        },
+        {
+          "do": "shown",
+          "environment": "Work"
+        }
+      ],
+      "environment": "Personal",
+      "environments": [
+        "Personal",
+        "Work"
+      ],
+      "saved": {
+        "schemaVersion": 1,
+        "sessions": [
+          {
+            "id": "p1",
+            "environment": "Personal",
+            "folder": "/work/crawler",
+            "name": "crawler 1",
+            "started": false,
+            "closed": false,
+            "lastUsed": 1
+          }
+        ],
+        "lastIn": {
+          "Personal": "p1"
+        },
+        "shown": "Work"
+      },
+      "toOpen": "p1",
+      "opensOn": [
+        "Work",
+        null
+      ]
+    },
+    {
+      "name": "a closed last session of another environment leaves its place to its neighbour",
+      "file": null,
+      "steps": [
+        {
+          "do": "add",
+          "id": "p1",
+          "environment": "Personal",
+          "folder": "/work/crawler",
+          "name": "",
+          "now": 1
+        },
+        {
+          "do": "add",
+          "id": "p2",
+          "environment": "Personal",
+          "folder": "/work/aiko",
+          "name": "",
+          "now": 2
+        },
+        {
+          "do": "add",
+          "id": "w1",
+          "environment": "Work",
+          "folder": "/work/service",
+          "name": "",
+          "now": 3
+        },
+        {
+          "do": "add",
+          "id": "w2",
+          "environment": "Work",
+          "folder": "/work/lessons",
+          "name": "",
+          "now": 4
+        },
+        {
+          "do": "opened",
+          "id": "p1"
+        },
+        {
+          "do": "opened",
+          "id": "w1"
+        },
+        {
+          "do": "close",
+          "id": "p1"
+        }
+      ],
+      "environment": "Personal",
+      "environments": [
+        "Personal",
+        "Work"
+      ],
+      "saved": {
+        "schemaVersion": 1,
+        "sessions": [
+          {
+            "id": "p1",
+            "environment": "Personal",
+            "folder": "/work/crawler",
+            "name": "crawler 1",
+            "started": false,
+            "closed": true,
+            "lastUsed": 1
+          },
+          {
+            "id": "p2",
+            "environment": "Personal",
+            "folder": "/work/aiko",
+            "name": "aiko 1",
+            "started": false,
+            "closed": false,
+            "lastUsed": 2
+          },
+          {
+            "id": "w1",
+            "environment": "Work",
+            "folder": "/work/service",
+            "name": "service 1",
+            "started": false,
+            "closed": false,
+            "lastUsed": 3
+          },
+          {
+            "id": "w2",
+            "environment": "Work",
+            "folder": "/work/lessons",
+            "name": "lessons 1",
+            "started": false,
+            "closed": false,
+            "lastUsed": 4
+          }
+        ],
+        "last": "w1",
+        "lastIn": {
+          "Personal": "p2"
+        }
+      },
+      "toOpen": "p2",
+      "opensOn": [
+        "Work",
+        "w1"
+      ]
+    },
+    {
+      "name": "a renamed environment keeps its last session and stays shown",
+      "file": null,
+      "steps": [
+        {
+          "do": "add",
+          "id": "p1",
+          "environment": "Personal",
+          "folder": "/work/crawler",
+          "name": "",
+          "now": 1
+        },
+        {
+          "do": "add",
+          "id": "p2",
+          "environment": "Personal",
+          "folder": "/work/aiko",
+          "name": "",
+          "now": 2
+        },
+        {
+          "do": "add",
+          "id": "w1",
+          "environment": "Work",
+          "folder": "/work/service",
+          "name": "",
+          "now": 3
+        },
+        {
+          "do": "add",
+          "id": "w2",
+          "environment": "Work",
+          "folder": "/work/lessons",
+          "name": "",
+          "now": 4
+        },
+        {
+          "do": "opened",
+          "id": "p2"
+        },
+        {
+          "do": "opened",
+          "id": "w1"
+        },
+        {
+          "do": "renameEnvironment",
+          "from": "Personal",
+          "to": "Home"
+        }
+      ],
+      "environment": "Home",
+      "environments": [
+        "Home",
+        "Work"
+      ],
+      "toOpen": "p2",
+      "opensOn": [
+        "Work",
+        "w1"
+      ]
+    },
+    {
+      "name": "a file of an older Aiko with one last session opens as before",
+      "file": {
+        "schemaVersion": 1,
+        "sessions": [
+          {
+            "id": "p1",
+            "environment": "Personal",
+            "folder": "/work/crawler",
+            "name": "crawler 1",
+            "started": false,
+            "closed": false,
+            "lastUsed": 1
+          },
+          {
+            "id": "p2",
+            "environment": "Personal",
+            "folder": "/work/aiko",
+            "name": "aiko 1",
+            "started": false,
+            "closed": false,
+            "lastUsed": 2
+          },
+          {
+            "id": "w1",
+            "environment": "Work",
+            "folder": "/work/service",
+            "name": "service 1",
+            "started": false,
+            "closed": false,
+            "lastUsed": 3
+          },
+          {
+            "id": "w2",
+            "environment": "Work",
+            "folder": "/work/lessons",
+            "name": "lessons 1",
+            "started": false,
+            "closed": false,
+            "lastUsed": 4
+          }
+        ],
+        "last": "w2"
+      },
+      "steps": [],
+      "environment": "Personal",
+      "environments": [
+        "Personal",
+        "Work"
+      ],
+      "toOpen": "p1",
+      "opensOn": [
+        "Work",
+        "w2"
+      ]
+    },
+    {
+      "name": "a remembered session that is gone is not remembered",
+      "file": {
+        "schemaVersion": 1,
+        "sessions": [
+          {
+            "id": "p1",
+            "environment": "Personal",
+            "folder": "/work/crawler",
+            "name": "crawler 1",
+            "started": false,
+            "closed": false,
+            "lastUsed": 1
+          },
+          {
+            "id": "p2",
+            "environment": "Personal",
+            "folder": "/work/aiko",
+            "name": "aiko 1",
+            "started": false,
+            "closed": false,
+            "lastUsed": 2
+          }
+        ],
+        "last": "p1",
+        "lastIn": {
+          "Work": "w9",
+          "Gone": "p2"
+        },
+        "shown": "Gone"
+      },
+      "steps": [],
+      "environment": "Personal",
+      "environments": [
+        "Personal",
+        "Work"
+      ],
+      "saved": {
+        "schemaVersion": 1,
+        "sessions": [
+          {
+            "id": "p1",
+            "environment": "Personal",
+            "folder": "/work/crawler",
+            "name": "crawler 1",
+            "started": false,
+            "closed": false,
+            "lastUsed": 1
+          },
+          {
+            "id": "p2",
+            "environment": "Personal",
+            "folder": "/work/aiko",
+            "name": "aiko 1",
+            "started": false,
+            "closed": false,
+            "lastUsed": 2
+          }
+        ],
+        "last": "p1"
+      },
+      "toOpen": "p1",
+      "opensOn": [
+        "Personal",
+        "p1"
+      ]
+    },
+    {
+      "name": "a session of Codex is remembered in its environment as any other",
+      "file": null,
+      "steps": [
+        {
+          "do": "add",
+          "id": "p1",
+          "environment": "Personal",
+          "folder": "/work/crawler",
+          "name": "",
+          "now": 1
+        },
+        {
+          "do": "add",
+          "id": "p2",
+          "environment": "Personal",
+          "folder": "/work/aiko",
+          "name": "",
+          "now": 2,
+          "agent": "codex"
+        },
+        {
+          "do": "add",
+          "id": "w1",
+          "environment": "Work",
+          "folder": "/work/service",
+          "name": "",
+          "now": 3
+        },
+        {
+          "do": "opened",
+          "id": "p2"
+        },
+        {
+          "do": "shown",
+          "environment": "Work"
+        },
+        {
+          "do": "shown",
+          "environment": "Personal"
+        }
+      ],
+      "environment": "Personal",
+      "environments": [
+        "Personal",
+        "Work"
+      ],
+      "saved": {
+        "schemaVersion": 1,
+        "sessions": [
+          {
+            "id": "p1",
+            "environment": "Personal",
+            "folder": "/work/crawler",
+            "name": "crawler 1",
+            "started": false,
+            "closed": false,
+            "lastUsed": 1
+          },
+          {
+            "id": "p2",
+            "environment": "Personal",
+            "folder": "/work/aiko",
+            "name": "aiko 1",
+            "kind": "codex",
+            "started": false,
+            "closed": false,
+            "lastUsed": 2
+          },
+          {
+            "id": "w1",
+            "environment": "Work",
+            "folder": "/work/service",
+            "name": "service 1",
+            "started": false,
+            "closed": false,
+            "lastUsed": 3
+          }
+        ],
+        "last": "p2",
+        "lastIn": {
+          "Work": "w1"
+        }
+      },
+      "toOpen": "p2",
+      "opensOn": [
+        "Personal",
+        "p2"
+      ]
     }
   ]
 }

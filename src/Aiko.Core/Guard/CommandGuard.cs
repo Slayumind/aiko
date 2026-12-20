@@ -245,19 +245,59 @@ public static class CommandGuard
         var rest = words.Skip(at + 1).ToList();
         return words[at].ToLowerInvariant() switch
         {
-            // A rehearsal changes nothing and sends nothing: it is not stopped.
-            "push" or "clean" when rest.Any(word => word == "--dry-run" || Short(word, 'n')) => null,
+            // A rehearsal or the help changes nothing and sends nothing: it is not stopped.
+            "push" when Options(rest, PushValues).Overlaps(["n", "h", "--dry-run", "--help"]) => null,
             "push" => GuardKind.Push,
             "reset" when rest.Any(w => w == "--hard") => GuardKind.ResetHard,
-            "clean" when rest.Any(w => w == "--force" || Short(w, 'f')) => GuardKind.Clean,
+            "clean" when Options(rest, CleanValues).Overlaps(["n", "h", "--dry-run", "--help"]) => null,
+            "clean" when Options(rest, CleanValues).Overlaps(["f", "--force"]) => GuardKind.Clean,
             _ => null,
         };
     }
 
-    /// A word of short options of git, as -fdn, that holds this one.
-    private static bool Short(string word, char option)
+    /// The options of git push and git clean that take a value (git help push, git help clean).
+    private static readonly string[] PushValues = ["o", "--push-option", "--repo", "--receive-pack", "--exec"];
+    private static readonly string[] CleanValues = ["e", "--exclude"];
+
+    /// The options in the words after a command of git: a long one as it is, a short one by its letter.
+    /// A bundle such as -fdn is read left to right. An option that takes a value takes the rest of its
+    /// word, or the next word, so a letter or a word there is part of the value and no option. The word
+    /// -- ends the options.
+    private static HashSet<string> Options(List<string> words, string[] takesValue)
     {
-        return word.Length > 1 && word[0] == '-' && word[1] != '-' && word.Contains(option);
+        var options = new HashSet<string>(StringComparer.Ordinal);
+        for (var at = 0; at < words.Count; at++)
+        {
+            var word = words[at];
+
+            // The options end here: the words after it are paths and refspecs.
+            if (word == "--")
+            {
+                break;
+            }
+
+            if (word.StartsWith("--", StringComparison.Ordinal))
+            {
+                var name = word.Split('=')[0];
+                options.Add(name);
+                at += takesValue.Contains(name) && !word.Contains('=') ? 1 : 0;
+            }
+            else if (word.Length > 1 && word[0] == '-')
+            {
+                for (var letter = 1; letter < word.Length; letter++)
+                {
+                    var option = word[letter].ToString();
+                    options.Add(option);
+                    if (takesValue.Contains(option))
+                    {
+                        at += letter == word.Length - 1 ? 1 : 0;
+                        break;
+                    }
+                }
+            }
+        }
+
+        return options;
     }
 
     private static GuardKind? Delete(List<string> words, string? here, Places places)

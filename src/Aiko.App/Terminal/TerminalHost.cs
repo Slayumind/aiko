@@ -929,6 +929,7 @@ sealed partial class TerminalHost
 
         // The page at the right of the terminal belongs to its session only (D-590).
         KeepWork(refresh: false);
+        KeepShown();
 
         // The open session in a window in focus is seen: a turn that ends there is no news.
         if (TerminalPulse.Sees(_window.InView, _window.IsActive) && _model.Session(_sessions) is { } open)
@@ -1105,6 +1106,18 @@ sealed partial class TerminalHost
             && _settings.Environments.FirstOrDefault(environment => environment.Name == session.Environment) is { } environment)
         {
             _agentLimits.Read(environment);
+        }
+    }
+
+    /// The environment and the session on screen are the ones to come back to: back in this environment,
+    /// and when Aiko starts again. Written only when they change.
+    private void KeepShown()
+    {
+        var shown = _sessions.Showing(_model.Environment, _model.Session(_sessions)?.Id);
+        if (!ReferenceEquals(shown, _sessions))
+        {
+            _sessions = shown;
+            Save();
         }
     }
 

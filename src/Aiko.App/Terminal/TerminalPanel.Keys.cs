@@ -41,7 +41,6 @@ sealed partial class TerminalPanel
             : _renaming is not null ? ListMode.Renaming
             : view.Main != MainView.Terminal ? ListMode.Browse
             : _hooksHold ? ListMode.Hooks
-            : _hooks is HooksAsk.Asking or HooksAsk.Later ? ListMode.HooksLater
             : ListMode.Browse;
         var hasSession = view.SessionId is not null && view.Main == MainView.Terminal;
 

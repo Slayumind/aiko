@@ -44,7 +44,8 @@ public sealed record TerminalSession(string Id, string Environment, string Folde
 /// The sessions of one folder, as one group of the list.
 public sealed record SessionGroup(string Folder, string Name, IReadOnlyList<TerminalSession> Sessions);
 
-/// The sessions of the terminal, in the order the person put them, and the one that was open last.
+/// The sessions of the terminal, in the order the person put them, the one that was open last, and
+/// the one that was open last in each environment.
 ///
 /// This is the file terminal.json. The list changes only through the methods here; each of them
 /// gives a new list.
@@ -73,6 +74,13 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
 
     private static string HashOf(string text) =>
         Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(text)))[..16];
+
+    /// The session that was open last in each environment, by its name: back in an environment, the
+    /// window opens on it, not on the first of the list.
+    public IReadOnlyDictionary<string, string> LastIn { get; init; } = new Dictionary<string, string>();
+
+    /// The environment the window showed last, also one with no session: Aiko starts there.
+    public string? Shown { get; init; }
 
     /// The number of the shape of the file. A newer Aiko that changes the shape writes a higher one.
     public const int SchemaVersion = 1;
@@ -140,9 +148,9 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
             || kept.Contains(group.Folder) && !groups.Any(inner => inner.Sessions.Count > 0 && FolderPaths.Below(group.Folder, inner.Folder)))];
     }
 
-    /// The session the window opens on: the last one, or the first of the environment.
+    /// The session the window opens on in an environment: the one open there last, or its first.
     public TerminalSession? ToOpen(string environment) =>
-        Open(environment).FirstOrDefault(session => session.Id == LastId) ?? Open(environment).FirstOrDefault();
+        Open(environment).FirstOrDefault(session => session.Id == LastIn.GetValueOrDefault(environment)) ?? Open(environment).FirstOrDefault();
 
     // ---- changing the list ----
 
@@ -168,7 +176,7 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
             LastUsed = now,
         };
 
-        return this with { Sessions = [.. Sessions, session], LastId = id };
+        return (this with { Sessions = [.. Sessions, session] }).WithLast(id);
     }
 
     /// The names the open sessions of a folder already have.
@@ -206,6 +214,8 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
         from == to ? this : this with
         {
             Sessions = [.. Sessions.Select(session => session.Environment == from ? session with { Environment = to } : session)],
+            LastIn = LastIn.ToDictionary(pair => pair.Key == from ? to : pair.Key, pair => pair.Value),
+            Shown = Shown == from ? to : Shown,
         };
 
     /// The sessions after the settings changed under an open window. An environment keeps its
@@ -233,7 +243,7 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
     {
         null => this,
         { Closed: false } => Opened(id),
-        _ => With(id, session => session with { Closed = false, LastUsed = now }) with { LastId = id },
+        _ => With(id, session => session with { Closed = false, LastUsed = now }).WithLast(id),
     };
 
     /// A conversation started outside Aiko joins the list as a session that Claude Code already
@@ -249,9 +259,26 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
         return added.Find(conversation.Id) is null ? this : added.MarkStarted(conversation.Id);
     }
 
+    /// The window shows this environment and in it this session, or none, as an environment without
+    /// sessions. Nothing changes when it showed them already, so a redraw writes no file.
+    public TerminalSessions Showing(string environment, string? id)
+    {
+        if (id is not null && Find(id) is { Closed: false } session && session.Environment == environment)
+        {
+            return LastId == id && Shown == environment ? this : WithLast(id);
+        }
+
+        return LastId is null && Shown == environment ? this : this with { LastId = null, Shown = environment };
+    }
+
     /// The person went into this session.
-    public TerminalSessions Opened(string id) =>
-        Find(id) is { Closed: false } ? this with { LastId = id } : this;
+    public TerminalSessions Opened(string id) => WithLast(id);
+
+    /// The session is the one open last, in the window and in its environment.
+    private TerminalSessions WithLast(string id) =>
+        Find(id) is { Closed: false } session
+            ? this with { LastId = id, Shown = session.Environment, LastIn = new Dictionary<string, string>(LastIn) { [session.Environment] = id } }
+            : this;
 
     /// Takes the session out of the list. If it was the one the window was on, the window goes to
     /// its neighbour in the same environment: the next one, or the one before.
@@ -267,7 +294,17 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
         var neighbour = at + 1 < around.Count ? around[at + 1] : at > 0 ? around[at - 1] : null;
 
         var next = With(id, session => session with { Closed = true });
-        return LastId == id ? next with { LastId = neighbour?.Id } : next;
+        var lastIn = new Dictionary<string, string>(LastIn);
+        if (lastIn.GetValueOrDefault(closing.Environment) == id)
+        {
+            lastIn.Remove(closing.Environment);
+            if (neighbour is not null)
+            {
+                lastIn[closing.Environment] = neighbour.Id;
+            }
+        }
+
+        return next with { LastId = LastId == id ? neighbour?.Id : LastId, LastIn = lastIn };
     }
 
     /// The window was closed at this place. It is kept in whole units; a place that is not a
@@ -361,9 +398,27 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
                 }
             }
 
-            var last = Word(root, "last");
-            return new TerminalSessions(sessions, sessions.Any(session => session.Id == last && !session.Closed) ? last : null)
+            // What is remembered of an environment is a session that is open in it; anything else is forgotten.
+            bool OpenIn(string environment, string? id) => sessions.Any(session => session.Id == id && !session.Closed && session.Environment == environment);
+            var last = sessions.FirstOrDefault(session => session.Id == Word(root, "last") && !session.Closed);
+            var lastIn = new Dictionary<string, string>();
+            if (root.TryGetProperty("lastIn", out var remembered) && remembered.ValueKind == JsonValueKind.Object)
             {
+                foreach (var pair in remembered.EnumerateObject().Where(pair => pair.Value.ValueKind == JsonValueKind.String && OpenIn(pair.Name, pair.Value.GetString())))
+                {
+                    lastIn[pair.Name] = pair.Value.GetString()!;
+                }
+            }
+
+            if (last is not null)
+            {
+                lastIn[last.Environment] = last.Id;
+            }
+
+            return new TerminalSessions(sessions, last?.Id)
+            {
+                LastIn = lastIn,
+                Shown = last?.Environment ?? (Word(root, "shown") is { Length: > 0 } shown ? shown : null),
                 Window = root.TryGetProperty("window", out var window) ? PlaceIn(window) : null,
                 Panes = root.TryGetProperty("panes", out var panes) ? PanesIn(panes) : new Dictionary<string, double>(),
                 Reviewed = root.TryGetProperty("hooks", out var hooks) ? WordsIn(hooks) : new Dictionary<string, string>(),
@@ -416,9 +471,27 @@ public sealed record TerminalSessions(IReadOnlyList<TerminalSession> Sessions, s
                 writer.WriteRawValue(raw);
             }
             writer.WriteEndArray();
-            if (LastId is { } last)
+            var lastEnvironment = LastId is { } last ? Find(last)?.Environment : null;
+            if (LastId is { } lastId)
             {
-                writer.WriteString("last", last);
+                writer.WriteString("last", lastId);
+            }
+
+            // The last session of the environment of "last" is "last" itself.
+            if (LastIn.Where(pair => pair.Key != lastEnvironment).ToList() is { Count: > 0 } others)
+            {
+                writer.WriteStartObject("lastIn");
+                foreach (var (environment, id) in others)
+                {
+                    writer.WriteString(environment, id);
+                }
+
+                writer.WriteEndObject();
+            }
+
+            if (Shown is { } shown && shown != lastEnvironment)
+            {
+                writer.WriteString("shown", shown);
             }
             if (Window is { } window)
             {

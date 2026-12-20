@@ -43,7 +43,9 @@ public enum SessionKeyAction
     Later,
 
     /// The strip about the hooks of an agent (D-649): Enter puts the command of the list into its
-    /// line, Esc puts the review off; put off, the same words stand first in the line.
+    /// line, Esc puts the review off. Put off, the strip comes back with the next start of the session,
+    /// and the person can type the command in the agent: a pair without a key would break the rule of
+    /// one key for one action.
     ShowHooks,
     HooksLater,
 }
@@ -65,8 +67,6 @@ public enum ListMode
     /// The open session asks to review the hooks of Aiko in its agent.
     Hooks,
 
-    /// The review was put off: the usual keys, with the way back first.
-    HooksLater,
 }
 
 /// One pair of the keys line and what it does.
@@ -102,11 +102,6 @@ public static class SessionKeys
         [
             new(SessionKeyAction.ShowHooks, new KeyPair(InputMap.Key(InputAction.Open), Strings.KeysShowHooks)),
             new(SessionKeyAction.HooksLater, new KeyPair(InputMap.Key(InputAction.Back), Strings.KeysLater)),
-        ],
-        ListMode.HooksLater =>
-        [
-            new(SessionKeyAction.ShowHooks, new KeyPair("", Strings.KeysShowHooks)),
-            .. For(ListMode.Browse, hasSession, folded, input, agentsRename),
         ],
         ListMode.Renaming =>
         [

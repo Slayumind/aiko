@@ -116,8 +116,7 @@ extension TerminalHost {
         // The question of the guard comes first: the agent stands until it is answered (D-594).
         let mode: ListMode = state.guardStrip != nil && state.stage == .none ? .guarding
             : state.closing != nil ? .closing : state.renaming != nil ? .renaming
-            : state.stage != .none ? .browse : hooksHold ? .hooks
-            : state.hooksStrip?.ask == .asking || state.hooksStrip?.ask == .later ? .hooksLater : .browse
+            : state.stage != .none ? .browse : hooksHold ? .hooks : .browse
         // While the keys are in the panel of the work, its page says the pairs (D-590).
         if mode != .guarding, workInKeys, let page = state.workPage {
             state.keys = page.keyActions

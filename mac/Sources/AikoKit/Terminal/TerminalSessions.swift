@@ -94,6 +94,13 @@ public struct TerminalSessions: Sendable, Equatable {
         String(SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined().prefix(16))
     }
 
+    /// The session that was open last in each environment, by its name: back in an environment, the
+    /// window opens on it, not on the first of the list.
+    public private(set) var lastIn: [String: String] = [:]
+
+    /// The environment the window showed last, also one with no session: Aiko starts there.
+    public private(set) var shown: String?
+
     /// The number of the shape of the file. A newer Aiko that changes the shape writes a higher one.
     public static let schemaVersion = 1
 
@@ -155,10 +162,10 @@ public struct TerminalSessions: Sendable, Equatable {
         }
     }
 
-    /// The session the window opens on: the last one, or the first of the environment.
+    /// The session the window opens on in an environment: the one open there last, or its first.
     public func toOpen(_ environment: String) -> TerminalSession? {
         let inList = open(environment)
-        return inList.first { $0.id == lastId } ?? inList.first
+        return inList.first { $0.id == lastIn[environment] } ?? inList.first
     }
 
     // MARK: - Changing the list
@@ -186,8 +193,7 @@ public struct TerminalSessions: Sendable, Equatable {
 
         var next = self
         next.sessions.append(session)
-        next.lastId = id
-        return next
+        return next.withLast(id)
     }
 
     /// The names the open sessions of a folder already have.
@@ -226,12 +232,10 @@ public struct TerminalSessions: Sendable, Equatable {
             return opened(id)
         }
 
-        var next = with(id) {
+        return with(id) {
             $0.closed = false
             $0.lastUsed = now
-        }
-        next.lastId = id
-        return next
+        }.withLast(id)
     }
 
     /// A conversation started outside Aiko joins the list as a session that Claude Code already
@@ -276,6 +280,8 @@ public struct TerminalSessions: Sendable, Equatable {
             if renamed.environment == from { renamed.environment = to }
             return renamed
         }
+        copy.lastIn = Dictionary(uniqueKeysWithValues: lastIn.map { ($0.key == from ? to : $0.key, $0.value) })
+        copy.shown = shown == from ? to : shown
         return copy
     }
 
@@ -295,13 +301,33 @@ public struct TerminalSessions: Sendable, Equatable {
         return next
     }
 
+    /// The window shows this environment and in it this session, or none, as an environment without
+    /// sessions. Nothing changes when it showed them already, so a redraw writes no file.
+    public func showing(_ environment: String, _ id: String?) -> TerminalSessions {
+        if let id, let session = find(id), !session.closed, session.environment == environment {
+            return lastId == id && shown == environment ? self : withLast(id)
+        }
+        guard lastId != nil || shown != environment else { return self }
+        var next = self
+        next.lastId = nil
+        next.shown = environment
+        return next
+    }
+
     /// The person went into this session.
     public func opened(_ id: String) -> TerminalSessions {
+        withLast(id)
+    }
+
+    /// The session is the one open last, in the window and in its environment.
+    private func withLast(_ id: String) -> TerminalSessions {
         guard let session = find(id), !session.closed else {
             return self
         }
         var next = self
         next.lastId = id
+        next.shown = session.environment
+        next.lastIn[session.environment] = id
         return next
     }
 
@@ -319,6 +345,9 @@ public struct TerminalSessions: Sendable, Equatable {
         var next = with(id) { $0.closed = true }
         if lastId == id {
             next.lastId = neighbour?.id
+        }
+        if lastIn[closing.environment] == id {
+            next.lastIn[closing.environment] = neighbour?.id
         }
         return next
     }
@@ -441,11 +470,19 @@ public struct TerminalSessions: Sendable, Equatable {
             }
         }
 
-        let last = root["last"]?.stringValue
-        var read = TerminalSessions(
-            sessions: sessions,
-            lastId: sessions.contains { $0.id == last && !$0.closed } ? last : nil,
-            window: placeIn(root["window"]))
+        // What is remembered of an environment is a session that is open in it; anything else is forgotten.
+        func openIn(_ environment: String, _ id: String?) -> Bool {
+            sessions.contains { $0.id == id && !$0.closed && $0.environment == environment }
+        }
+        let last = sessions.first { $0.id == root["last"]?.stringValue && !$0.closed }
+        var read = TerminalSessions(sessions: sessions, lastId: last?.id, window: placeIn(root["window"]))
+        for member in root["lastIn"]?.objectValue?.members ?? [] where openIn(member.key, member.value.stringValue) {
+            read.lastIn[member.key] = member.value.stringValue
+        }
+        if let last {
+            read.lastIn[last.environment] = last.id
+        }
+        read.shown = last?.environment ?? root["shown"]?.stringValue.flatMap { $0.isEmpty ? nil : $0 }
         read.kept = kept
         read.panes = panesIn(root["panes"])
         for member in root["hooks"]?.objectValue?.members ?? [] {
@@ -479,8 +516,21 @@ public struct TerminalSessions: Sendable, Equatable {
             }
             return .object(file)
         } + kept)
+        let lastEnvironment = lastId.flatMap { find($0)?.environment }
         if let lastId {
             root["last"] = .string(lastId)
+        }
+        // The last session of the environment of "last" is "last" itself.
+        let others = lastIn.filter { $0.key != lastEnvironment }
+        if !others.isEmpty {
+            var remembered = JsonObject()
+            for (environment, id) in others.sorted(by: { $0.key < $1.key }) {
+                remembered[environment] = .string(id)
+            }
+            root["lastIn"] = .object(remembered)
+        }
+        if let shown, shown != lastEnvironment {
+            root["shown"] = .string(shown)
         }
         if let window {
             var place = JsonObject()
