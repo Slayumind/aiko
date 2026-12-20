@@ -27,7 +27,8 @@ public static class AgentShelf
     /// The Office plugin: its manifest, with the hash of the skill as the version, and the skill.
     public static IReadOnlyDictionary<string, string> OfficeFiles()
     {
-        var files = OfficePlugin.SkillFiles().ToDictionary(file => file.Path, file => file.Text, StringComparer.Ordinal);
+        var files = ShellText.Marked(OfficePlugin.SkillFiles().Select(file => (file.Path, Encoding.UTF8.GetBytes(file.Text))))
+            .ToDictionary(file => file.Path, file => Encoding.UTF8.GetString(file.Content), StringComparer.Ordinal);
         files[ManifestPath] = Json(new JsonObject
         {
             ["name"] = OfficePlugin.Name,

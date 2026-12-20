@@ -22,7 +22,7 @@ static class AgentPluginSync
             return;
         }
 
-        var skills = SkillShelf.CopyPlugin(Path.Combine(Market, SkillPlugin.FolderName, SkillCatalog.PluginName));
+        var skills = SkillShelf.CopyMarked(Path.Combine(Market, SkillPlugin.FolderName, SkillCatalog.PluginName));
         WriteMarket();
         foreach (var (environment, agent, folder) in homes)
         {
@@ -67,10 +67,12 @@ static class AgentPluginSync
 
     private static void Write(string path, string text)
     {
-        if (!File.Exists(path) || File.ReadAllText(path) != text)
+        // By the bytes: read as text, the mark of UTF-8 would be gone.
+        var bytes = new System.Text.UTF8Encoding(false).GetBytes(text);
+        if (!File.Exists(path) || !File.ReadAllBytes(path).AsSpan().SequenceEqual(bytes))
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            AtomicFile.Replace(path, text);
+            AtomicFile.Replace(path, bytes);
         }
     }
 }
