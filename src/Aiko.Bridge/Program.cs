@@ -511,7 +511,7 @@ static string? AnswerOfficeLine(string line, string version, string? session, st
                 Cards = [.. office.Cards.Select(card => card.Number)],
             }
             : null).OfType<OfficeRouteEnvironment>().ToList();
-        if (OfficeServer.AskWhere(line, decks) is { } ask)
+        if (OfficeServer.AskWhere(line, decks, environments.Here.Name) is { } ask)
         {
             return ask;
         }
@@ -526,7 +526,7 @@ static string? AnswerOfficeLine(string line, string version, string? session, st
         }
 
 
-        var input = empty with { Environment = there.Name, Others = () => OfficeDisk.ReadOthers(all.Where(other => other != there), today) };
+        var input = empty with { Environment = there.Name, Here = environments.Here.Name, Others = () => OfficeDisk.ReadOthers(all.Where(other => other != there), today) };
         return OfficeDisk.Change(there.OfficeFolder!, today, (book, spoiled) =>
         {
             // A spoiled file reads as an empty Office: the agent must neither read it nor fill it.

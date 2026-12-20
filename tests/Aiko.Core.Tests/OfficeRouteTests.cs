@@ -34,7 +34,7 @@ public class OfficeRouteTests
     {
         foreach (var row in Cases.GetProperty("choices").EnumerateArray())
         {
-            var choices = OfficeRoute.Choices(row[0].GetString(), row[1], Environments);
+            var choices = OfficeRoute.Choices(row[0].GetString(), row[1], Environments, Cases.GetProperty("here").GetString()!);
             Assert.True(row[2].EnumerateArray().Select(name => name.GetString()).SequenceEqual(choices), $"{row.GetRawText()}: {string.Join(",", choices)}");
         }
     }
@@ -43,11 +43,20 @@ public class OfficeRouteTests
     public void The_server_answers_a_number_of_two_environments_with_both_names()
     {
         var call = """{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"office_release","arguments":{"release":64}}}""";
-        var answer = JsonDocument.Parse(OfficeServer.AskWhere(call, Environments)!).RootElement.GetProperty("result");
+        var answer = JsonDocument.Parse(OfficeServer.AskWhere(call.Replace("64", "70", StringComparison.Ordinal), Environments, "Personal")!).RootElement.GetProperty("result");
 
         Assert.True(answer.GetProperty("isError").GetBoolean());
-        Assert.Contains("Personal, Kodiaks", answer.GetProperty("content")[0].GetProperty("text").GetString());
-        Assert.Null(OfficeServer.AskWhere(call.Replace("64", "40", StringComparison.Ordinal), Environments));
+        Assert.Contains("Kodiaks, Studio", answer.GetProperty("content")[0].GetProperty("text").GetString());
+        Assert.Null(OfficeServer.AskWhere(call, Environments, "Personal"));
+    }
+
+    [Fact]
+    public void An_answer_from_another_environment_starts_with_its_name()
+    {
+        foreach (var row in Cases.GetProperty("labelled").EnumerateArray())
+        {
+            Assert.Equal(row[3].GetString(), OfficeRoute.Labelled(row[2].GetString()!, row[0].GetString()!, row[1].GetString()!));
+        }
     }
 
     [Fact]

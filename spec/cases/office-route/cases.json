@@ -1,8 +1,9 @@
 {
-  "comment": "Where a tool call of the Office works (D-563). environments: the decks of each environment; here: the environment of the session. target: [tool, arguments, environment the call works in]: the environment the call names, else the one of the decks it names (deck, ref, refs), else here; decks of two environments or an unknown name stay here; the tools of the session and the plan of the day always stay here. spans: [tool, arguments, answers from every environment]: the list of decks, and a list, the day or the roadmap without a deck or an environment. A release and a card are known by their numbers inside their environment, so a call that names neither an environment nor a deck goes where the number is (releases and cards of each environment); when it is in more than one environment, choices names them, and the call answers with them and asks to name one; when it is nowhere, the call stays here and says what it did not find. A list with a release answers from the environment of that release, not from every one.",
+  "comment": "Where a tool call of the Office works (D-563). environments: the decks of each environment; here: the environment of the session. target: [tool, arguments, environment the call works in]: the environment the call names, else the one of the decks it names (deck, ref, refs), else here; decks of two environments or an unknown name stay here; the tools of the session and the plan of the day always stay here. spans: [tool, arguments, answers from every environment]: the list of decks, and a list, the day or the roadmap without a deck or an environment. A release and a card are known by their numbers inside their environment, and each environment counts from one, so a number is often in more than one. A call that names neither an environment nor a deck works here when the number is here; else where the number is (releases and cards of each environment); when it is in more than one other environment, choices names them, and the call answers with them and asks to name one; when it is nowhere, the call stays here and says what it did not find. A list with a release answers from the environment of that release, not from every one. labelled: [where the call worked, here, answer, what the agent reads]: an answer from another environment, a read or a change, starts with its name.",
   "environments": [
     { "name": "Personal", "decks": ["AIKO", "SL", "ADMIN"], "releases": [64, 68], "cards": [3, 12, 713] },
-    { "name": "Kodiaks", "decks": ["SP", "KM", "GPA"], "releases": [40, 64], "cards": [12, 40] }
+    { "name": "Kodiaks", "decks": ["SP", "KM", "GPA"], "releases": [40, 64, 70], "cards": [12, 40] },
+    { "name": "Studio", "decks": ["ST"], "releases": [70], "cards": [12, 70] }
   ],
   "here": "Personal",
   "target": [
@@ -29,7 +30,10 @@
     ["office_add", { "deck": "AIKO", "release": 40, "title": "x" }, "Personal"],
     ["office_show", { "refs": ["#40"] }, "Kodiaks"],
     ["office_show", { "refs": ["40", "#12"] }, "Kodiaks"],
-    ["office_session_link", { "ref": "#40" }, "Personal"]
+    ["office_session_link", { "ref": "#40" }, "Personal"],
+    ["office_release", { "release": 68 }, "Personal"],
+    ["office_release", { "release": 70 }, "Personal"],
+    ["office_show", { "refs": ["#70"] }, "Studio"]
   ],
   "spans": [
     ["office_decks", {}, true],
@@ -43,13 +47,18 @@
     ["office_list", { "release": 40 }, false]
   ],
   "choices": [
-    ["office_release", { "release": 64 }, ["Personal", "Kodiaks"]],
-    ["office_show", { "refs": ["#12"] }, ["Personal", "Kodiaks"]],
+    ["office_release", { "release": 70 }, ["Kodiaks", "Studio"]],
+    ["office_release", { "release": 64 }, []],
+    ["office_show", { "refs": ["#12"] }, []],
     ["office_release", { "release": 40 }, []],
-    ["office_release", { "release": 64, "environment": "Kodiaks" }, []],
+    ["office_release", { "release": 70, "environment": "Kodiaks" }, []],
     ["office_release", { "release": 99 }, []],
-    ["office_add", { "deck": "AIKO", "release": 64, "title": "x" }, []],
-    ["office_session_link", { "ref": "#12" }, []]
+    ["office_add", { "deck": "SP", "release": 70, "title": "x" }, []],
+    ["office_session_link", { "ref": "#40" }, []]
+  ],
+  "labelled": [
+    ["Personal", "Personal", "Release #64 · Harness", "Release #64 · Harness"],
+    ["Kodiaks", "Personal", "Ticked criterion 1.", "In the environment Kodiaks:\nTicked criterion 1."]
   ],
   "joined": {
     "answers": [["Personal", "3 cards", false], ["Kodiaks", "No deck X.", true]],

@@ -94,7 +94,7 @@ extension Bridge {
                 return OfficeRouteEnvironment(
                     environment.name, office.decks.map(\.code), releases: office.releases.map(\.number), cards: office.cards.map(\.number))
             }
-            if let ask = OfficeServer.askWhere(line, decks) {
+            if let ask = OfficeServer.askWhere(line, decks, here: environments.here.name) {
                 return ask
             }
             let target = OfficeServer.targetOf(line, decks, here: environments.here.name)
@@ -108,6 +108,7 @@ extension Bridge {
 
             var input = empty
             input.environment = there.name
+            input.here = environments.here.name
             input.others = { OfficeDisk.readOthers(all.filter { $0 != there }, now.day) }
             return try OfficeDisk.change(there.officeFolder!, now.day) { book, spoiled in
                 // A spoiled file reads as an empty Office: the agent must neither read it nor fill it.

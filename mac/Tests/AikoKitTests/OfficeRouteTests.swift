@@ -34,7 +34,7 @@ struct OfficeRouteTests {
         #expect(!rows.isEmpty)
         for row in rows {
             let parts = row.arrayValue ?? []
-            let choices = OfficeRoute.choices(parts[0].stringValue, parts[1].objectValue, Self.environments)
+            let choices = OfficeRoute.choices(parts[0].stringValue, parts[1].objectValue, Self.environments, here: Self.cases["here"]?.stringValue ?? "")
             #expect(choices == (parts[2].arrayValue ?? []).compactMap(\.stringValue), "\(row.toJsonString(escaping: .relaxed))")
         }
     }
@@ -42,11 +42,22 @@ struct OfficeRouteTests {
     @Test
     func theServerAnswersANumberOfTwoEnvironmentsWithBothNames() throws {
         let call = #"{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"office_release","arguments":{"release":64}}}"#
-        let answer = try #require(JsonNode.parse(try #require(OfficeServer.askWhere(call, Self.environments)))?["result"])
+        let other = call.replacingOccurrences(of: "64", with: "70")
+        let answer = try #require(JsonNode.parse(try #require(OfficeServer.askWhere(other, Self.environments, here: "Personal")))?["result"])
 
         #expect(answer["isError"]?.boolValue == true)
-        #expect(answer["content"]?.arrayValue?.first?["text"]?.stringValue?.contains("Personal, Kodiaks") == true)
-        #expect(OfficeServer.askWhere(call.replacingOccurrences(of: "64", with: "40"), Self.environments) == nil)
+        #expect(answer["content"]?.arrayValue?.first?["text"]?.stringValue?.contains("Kodiaks, Studio") == true)
+        #expect(OfficeServer.askWhere(call, Self.environments, here: "Personal") == nil)
+    }
+
+    @Test
+    func anAnswerFromAnotherEnvironmentStartsWithItsName() {
+        let rows = Self.cases["labelled"]?.arrayValue ?? []
+        #expect(!rows.isEmpty)
+        for row in rows {
+            let parts = (row.arrayValue ?? []).map { $0.stringValue ?? "" }
+            #expect(OfficeRoute.labelled(parts[2], parts[0], here: parts[1]) == parts[3])
+        }
     }
 
     @Test

@@ -58,18 +58,20 @@ public enum OfficeRoute {
         if owners.count == 1 {
             return owners[0]
         }
-        let holding = holding(arguments, environments)
+        let holding = holding(arguments, environments, here: here)
         return owners.isEmpty && holding.count == 1 ? holding[0] : here
     }
 
     /// The environments a call could mean, when it names a number of more than one environment and
     /// neither an environment nor a deck. Empty when the call goes to one place.
-    public static func choices(_ tool: String?, _ arguments: JsonObject?, _ environments: [OfficeRouteEnvironment]) -> [String] {
+    public static func choices(
+        _ tool: String?, _ arguments: JsonObject?, _ environments: [OfficeRouteEnvironment], here: String
+    ) -> [String] {
         guard let tool, !local.contains(tool), (McpWire.text(arguments, environmentArgument) ?? "").isEmpty,
               decksNamed(arguments).isEmpty else {
             return []
         }
-        let holding = holding(arguments, environments)
+        let holding = holding(arguments, environments, here: here)
         return holding.count > 1 ? holding : []
     }
 
@@ -78,8 +80,21 @@ public enum OfficeRoute {
         "This number is in more than one environment: \(choices.joined(separator: ", ")). Call again with environment set to one of them."
     }
 
+    /// An answer from another environment, a read or a change, starts with its name: a number may
+    /// have led the call there.
+    public static func labelled(_ text: String, _ environment: String, here: String) -> String {
+        environment == here ? text : "In the environment \(environment):\n\(text)"
+    }
+
     /// The environments that hold the number a call names: its release, else its cards without a deck.
-    private static func holding(_ arguments: JsonObject?, _ environments: [OfficeRouteEnvironment]) -> [String] {
+    /// The environment of the session alone when it holds it: each environment counts from one, so
+    /// the same number elsewhere is no reason to ask.
+    private static func holding(_ arguments: JsonObject?, _ environments: [OfficeRouteEnvironment], here: String) -> [String] {
+        let holding = holders(arguments, environments)
+        return holding.contains(here) ? [here] : holding
+    }
+
+    private static func holders(_ arguments: JsonObject?, _ environments: [OfficeRouteEnvironment]) -> [String] {
         let args = OfficeArgs(arguments)
         if let release = args.number("release"), release > 0 {
             return environments.filter { $0.releases.contains(release) }.map(\.name)

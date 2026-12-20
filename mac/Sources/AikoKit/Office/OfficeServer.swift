@@ -12,6 +12,8 @@ public struct OfficeServerInput {
     public var session: String?
     public var folder: String?
     public var others: (() -> [DayPlanOffice])?
+    /// The environment of the session, when the call went to another one: its answer says where.
+    public var here: String?
 
     public init(
         _ book: OfficeBook, _ now: OfficeMoment, _ version: String, _ environment: String,
@@ -75,7 +77,8 @@ public enum OfficeServer {
             let outcome = OfficeTools.call(
                 McpWire.text(request.params, "name"), McpWire.arguments(request.params), input)
             return OfficeServerReply(
-                line: McpWire.toolResult(id, outcome.text, isError: outcome.isError),
+                line: McpWire.toolResult(
+                    id, OfficeRoute.labelled(outcome.text, input.environment, here: input.here ?? input.environment), isError: outcome.isError),
                 book: outcome.book,
                 changed: outcome.changed)
         default:
@@ -95,11 +98,11 @@ public enum OfficeServer {
     }
 
     /// A tool call that answers from every environment (OfficeRoute.spans).
-    public static func askWhere(_ line: String, _ environments: [OfficeRouteEnvironment]) -> String? {
+    public static func askWhere(_ line: String, _ environments: [OfficeRouteEnvironment], here: String) -> String? {
         guard let request = McpWire.parse(line), let id = request.id, request.method == "tools/call" else {
             return nil
         }
-        let choices = OfficeRoute.choices(McpWire.text(request.params, "name"), McpWire.arguments(request.params), environments)
+        let choices = OfficeRoute.choices(McpWire.text(request.params, "name"), McpWire.arguments(request.params), environments, here: here)
         return choices.count > 1 ? McpWire.toolResult(id, OfficeRoute.askWords(choices), isError: true) : nil
     }
 

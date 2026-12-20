@@ -56,27 +56,40 @@ public static class OfficeRoute
             return owners[0]!;
         }
 
-        return owners.Count == 0 && Holding(arguments, environments) is [var only] ? only : here;
+        return owners.Count == 0 && Holding(arguments, environments, here) is [var only] ? only : here;
     }
 
     /// The environments a call could mean, when it names a number of more than one environment and
     /// neither an environment nor a deck. Empty when the call goes to one place.
-    public static IReadOnlyList<string> Choices(string? tool, JsonElement arguments, IReadOnlyList<OfficeRouteEnvironment> environments)
+    public static IReadOnlyList<string> Choices(string? tool, JsonElement arguments, IReadOnlyList<OfficeRouteEnvironment> environments, string here)
     {
         if (tool is null || Local.Contains(tool) || McpWire.Text(arguments, EnvironmentArgument) is { Length: > 0 } || DecksNamed(arguments).Any())
         {
             return [];
         }
 
-        return Holding(arguments, environments) is { Count: > 1 } holding ? holding : [];
+        return Holding(arguments, environments, here) is { Count: > 1 } holding ? holding : [];
     }
 
     /// The answer to a call that could mean more than one environment: the agent names one.
     public static string AskWords(IReadOnlyList<string> choices) =>
         $"This number is in more than one environment: {string.Join(", ", choices)}. Call again with environment set to one of them.";
 
+    /// An answer from another environment, a read or a change, starts with its name: a number may
+    /// have led the call there.
+    public static string Labelled(string text, string environment, string here) =>
+        environment == here ? text : $"In the environment {environment}:\n{text}";
+
     /// The environments that hold the number a call names: its release, else its cards without a deck.
-    private static List<string> Holding(JsonElement arguments, IReadOnlyList<OfficeRouteEnvironment> environments)
+    /// The environment of the session alone when it holds it: each environment counts from one, so
+    /// the same number elsewhere is no reason to ask.
+    private static List<string> Holding(JsonElement arguments, IReadOnlyList<OfficeRouteEnvironment> environments, string here)
+    {
+        var holding = Holders(arguments, environments);
+        return holding.Contains(here) ? [here] : holding;
+    }
+
+    private static List<string> Holders(JsonElement arguments, IReadOnlyList<OfficeRouteEnvironment> environments)
     {
         var args = new OfficeArgs(arguments);
         if (args.Number("release") is > 0 and var release)

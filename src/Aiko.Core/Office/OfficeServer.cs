@@ -13,6 +13,9 @@ public sealed record OfficeServerInput(
     string? Folder = null,
     Func<IReadOnlyList<DayPlanOffice>>? Others = null)
 {
+    /// The environment of the session, when the call went to another one: its answer says where.
+    public string? Here { get; init; }
+
     public DateOnly Today => DateOnly.FromDateTime(Now.DateTime);
 }
 
@@ -55,7 +58,7 @@ public static class OfficeServer
             case "tools/call":
                 var outcome = OfficeTools.Call(McpWire.Text(request.Params, "name"), McpWire.Arguments(request.Params), input);
                 return new OfficeServerReply(
-                    McpWire.ToolResult(id, outcome.Text, outcome.IsError),
+                    McpWire.ToolResult(id, OfficeRoute.Labelled(outcome.Text, input.Environment, input.Here ?? input.Environment), outcome.IsError),
                     outcome.Book,
                     !ReferenceEquals(outcome.Book, input.Book));
             default:
@@ -72,9 +75,9 @@ public static class OfficeServer
 
     /// The answer to a call whose number is in more than one environment (OfficeRoute.Choices): it
     /// names them and asks for one. Null when the call goes to one place.
-    public static string? AskWhere(string line, IReadOnlyList<OfficeRouteEnvironment> environments) =>
+    public static string? AskWhere(string line, IReadOnlyList<OfficeRouteEnvironment> environments, string here) =>
         McpWire.Parse(line) is { Id: { } id, Method: "tools/call" } request
-        && OfficeRoute.Choices(McpWire.Text(request.Params, "name"), McpWire.Arguments(request.Params), environments) is { Count: > 1 } choices
+        && OfficeRoute.Choices(McpWire.Text(request.Params, "name"), McpWire.Arguments(request.Params), environments, here) is { Count: > 1 } choices
             ? McpWire.ToolResult(id, OfficeRoute.AskWords(choices), true)
             : null;
 
