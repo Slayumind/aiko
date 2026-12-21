@@ -71,6 +71,23 @@ public sealed class PlanHeadTests : IDisposable
         }
     });
 
+    [Fact]
+    public void A_picked_column_lights_itself_and_opens_no_panel() => Window.Run(() =>
+    {
+        OfficePlanView.TryPick = "column:0";
+        try
+        {
+            var scene = Plan(today: 3, norm: 5, width: 1400);
+
+            Assert.Contains(Window.All<Head>(scene), head => head.Text == BracketChoice.Bracketed(OfficeLook.WhenName(OfficeDay.Near[0]), true));
+            Assert.DoesNotContain(Window.All<TextBlock>(scene), text => text.Text.StartsWith(OfficeLook.WhenName(OfficeDay.Near[0]) + " · ", StringComparison.Ordinal));
+        }
+        finally
+        {
+            OfficePlanView.TryPick = null;
+        }
+    });
+
     /// The Plan of one environment with this many cards for today and this daily norm.
     private OfficeScene Plan(int today, int norm, double width)
     {

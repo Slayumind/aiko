@@ -215,7 +215,7 @@ sealed class OfficePlanView : OfficeView
         // The panel comes with a selection only (D-595): a card or a release as itself, a deck or a
         // column as its list.
         _split.Panel = PanelPage() ?? (_pick is { Kind: PlanPickKind.Deck or PlanPickKind.Column }
-            ? new PlanPanel(_look, names, Carried, pick => Select(pick)).Show(board, _pick)
+            ? new PlanPanel(_look, names, pick => Select(pick)).Show(board, _pick)
             : null);
         DrawKeys();
         _scroll.ScrollToVerticalOffset(offset);
