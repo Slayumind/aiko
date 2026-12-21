@@ -92,6 +92,18 @@ internal sealed class Head : FrameworkElement
 
     private double LineHeight => FontSize * Tokens.Get<double>("HeadShare");
 
+    /// From the baseline of the last line down to the bottom of the head: a word beside the head,
+    /// set on the same bottom and lifted by this much less its own room under the baseline, stands
+    /// on the baseline of the head (.kx-headline, align-items: last baseline).
+    public double BelowBaseline
+    {
+        get
+        {
+            var face = Face.Value;
+            return LineHeight - ((LineHeight - face.Height * FontSize) / 2 + face.Baseline * FontSize);
+        }
+    }
+
     private string Shown => Plain ? Text : Text.ToUpper(CultureInfo.CurrentUICulture);
 
     protected override Size MeasureOverride(Size available)
