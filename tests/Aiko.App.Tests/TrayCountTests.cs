@@ -52,4 +52,21 @@ public sealed class TrayCountTests
 
         return colours;
     }
+
+    [Fact]
+    public void The_taskbar_chip_is_a_flat_square_in_the_colour_of_its_state() => Window.Run(() =>
+    {
+        var overlay = BadgeDrawing.Render(16, new SessionBadge(BadgeKind.Waiting, 3))!;
+        var bytes = new byte[16 * 16 * 4];
+        new FormatConvertedBitmap(overlay, PixelFormats.Bgra32, null, 0).CopyPixels(bytes, 16 * 4, 0);
+        var corner = Color.FromArgb(bytes[3], bytes[2], bytes[1], bytes[0]);
+        Assert.Equal(((SolidColorBrush)Tokens.Brush("Caution")).Color, corner);
+    });
+
+    [Fact]
+    public void On_the_button_the_chip_stands_square_in_the_corner_over_the_picture() => Window.Run(() =>
+    {
+        var pixels = Pixels(RingIcon.RenderPng(32, null, null, badge: new SessionBadge(BadgeKind.Stopped, 2), plate: true), 32);
+        Assert.Equal(((SolidColorBrush)Tokens.Brush("Destructive")).Color, pixels[31, 0]);
+    });
 }
