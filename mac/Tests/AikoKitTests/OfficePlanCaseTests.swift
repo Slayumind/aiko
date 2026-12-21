@@ -86,6 +86,19 @@ struct OfficePlanCaseTests {
         #expect(today.bar.map { PlanSelection.lit(pick, today, $0, .day) } == [false, false, true, false, true])
     }
 
+    /// A picked row keeps every bar bright (Cyberlution): the bars say where the row can go by
+    /// Shift+arrows, so they never go dark under the veil of the rows.
+    @Test
+    func aPickedRowKeepsEveryDivisionBright() {
+        for scale in [PlanScale.day, .month] {
+            let board = Self.board(scale)
+            let pick = PlanSelection.ofRow(board.rows[0], scale)
+            for column in board.columns {
+                #expect(column.bar.allSatisfy { PlanSelection.lit(pick, column, $0, scale) })
+            }
+        }
+    }
+
     @Test
     func theMonthScaleSelectsTheReleaseOfACard() {
         let day = Self.board(.day)
