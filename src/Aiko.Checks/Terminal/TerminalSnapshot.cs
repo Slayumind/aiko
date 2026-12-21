@@ -158,6 +158,8 @@ static class TerminalSnapshot
             "start-failed" => view with { Problem = Aiko.Core.Terminal.StartProblem.Failed, ProblemCode = 2 },
             "folder-gone" => view with { Problem = Aiko.Core.Terminal.StartProblem.FolderGone },
             "ask-quit" => view with { Ask = StopAsk(Aiko.Core.Terminal.StopReason.Quit) },
+            // "frame-stopped": the program of the chosen session stopped; Enter starts it again.
+            "frame-stopped" => view with { Stopped = true },
             "frame-card" => view with { OfficeLine = new OfficeLineView(new Aiko.Core.Office.SessionLine("AIKO", null, 380, "Не вставлять подсказки при тишине в диктовке", 0, 0), deck) },
             _ => view,
         };
@@ -166,7 +168,7 @@ static class TerminalSnapshot
         if (part?.StartsWith("frame", StringComparison.Ordinal) == true)
         {
             Prepare(panel.Editor, shell: false);
-            panel.ShowTerminalFramesForSnapshot(editor: true);
+            panel.ShowTerminalFramesForSnapshot(editor: part != "frame-stopped");
         }
 
         if (part?.StartsWith("frame-hooks", StringComparison.Ordinal) == true)
