@@ -44,8 +44,9 @@ sealed partial class TerminalPanel
             : ListMode.Browse;
         var hasSession = view.SessionId is not null && view.Main == MainView.Terminal;
 
-        // The keys of the input stand while the program of the session takes text.
-        var input = hasSession && !view.Stopped ? view.Shell ? SessionKind.Shell : SessionKind.Agent : (SessionKind?)null;
+        // The keys of the input stand while the program of the session takes text: not when it
+        // stopped, and not when it did not start.
+        var input = hasSession && !view.Stopped && view.Problem is null ? view.Shell ? SessionKind.Shell : SessionKind.Agent : (SessionKind?)null;
         var work = WorkInKeys;
         if (!_keysGate.Changed(mode, hasSession, ColumnFolded(view), input, view.AgentRenames, Strings.Language, work, _workKeys))
         {
