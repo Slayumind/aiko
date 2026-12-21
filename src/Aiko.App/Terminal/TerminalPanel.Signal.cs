@@ -43,7 +43,7 @@ sealed partial class TerminalPanel
     private void ShowFrameLabels(TerminalView view, SessionRow? row)
     {
         var line = view.OfficeLine;
-        var key = string.Join('\n', view.SessionName, row?.State, line?.Line, line?.Deck?.Color, line?.Deck?.Icon);
+        var key = string.Join('\n', view.SessionName, view.Shell ? "" : view.Program, row?.State, line?.Line, line?.Deck?.Color, line?.Deck?.Icon);
         if (key == _frameLabels)
         {
             return;
@@ -55,10 +55,23 @@ sealed partial class TerminalPanel
         title.Foreground = _tint.Name;
         title.TextTrimming = TextTrimming.CharacterEllipsis;
         _glitches.Add(title, whole: true);
-        _terminalFrame.Title = title;
+        _terminalFrame.Title = view.Shell ? title : WithAgent(title, view.Program);
         // The release or card the session works on, in its own colours also near the end of a
         // limit (D-497). The state is only the sign in the list (D-552).
         _terminalFrame.Aside = line is not null ? OfficeLineLabel(line) : null;
+    }
+
+    /// The name of the session and, quiet after it, the agent that runs it, so two agents side by
+    /// side are told apart. When the line is short the name is cut and the agent stays whole.
+    private static FrameworkElement WithAgent(TextBlock title, string agent)
+    {
+        var name = Widgets.Text(agent, "TextSmall", "QuietText", FontWeights.Normal);
+        name.Margin = new Thickness(6, 0, 0, 0);
+        var label = new DockPanel { LastChildFill = true };
+        DockPanel.SetDock(name, Dock.Right);
+        label.Children.Add(name);
+        label.Children.Add(title);
+        return label;
     }
 
     /// The release or lone card at the right of the terminal's top line: the deck icon, the name,
