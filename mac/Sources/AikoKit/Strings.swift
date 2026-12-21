@@ -903,6 +903,7 @@ public enum Strings {
         "SearchChecklist": ("Checklist · {0} of {1}", "Чек-лист · {0} из {1}"),
         "SearchLastComment": ("Last comment · {0}", "Последний комментарий · {0}"),
         "SearchLater": ("later", "позже"),
+        "SearchShipped": ("shipped", "выпущен"),
         "SearchConversationHead": ("{0} · {1} · conversation", "{0} · {1} · разговор"),
         "SearchLast": ("Last", "Последний"),
         "SearchState": ("State", "Состояние"),
@@ -3569,6 +3570,9 @@ public enum Strings {
 
     /// later
     public static var searchLater: String { Strings.get("SearchLater") }
+
+    /// shipped
+    public static var searchShipped: String { Strings.get("SearchShipped") }
 
     /// {0} · {1} · conversation
     public static var searchConversationHead: String { Strings.get("SearchConversationHead") }

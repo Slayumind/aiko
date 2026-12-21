@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using Aiko.Core;
 using Aiko.Core.Office;
 
 namespace Aiko.App.Tests;
@@ -46,4 +47,14 @@ public sealed class SearchRowTests
         var deck = Window.All<TextBlock>(row).First(text => text.Text.StartsWith("Harbour", StringComparison.Ordinal));
         Assert.True(((FrameworkElement)title.Parent).ActualWidth >= 2 * ((FrameworkElement)deck.Parent).ActualWidth - 1, "the column of the title keeps twice the room of the deck");
     });
+
+    [Fact]
+    public void A_shipped_release_says_so_where_the_others_say_their_month()
+    {
+        SearchItem Release(DateTimeOffset? shipped) =>
+            new(new SearchKey(SearchGroup.Releases, "Aiko", "12"), [new Aiko.Core.Terminal.TextPart("Harness for two", false)], null, "6/6", "AIKO", null, null, null, shipped);
+
+        Assert.Equal(Strings.SearchShipped, OfficeSearchView.When(Release(DateTimeOffset.Now)));
+        Assert.Equal(Strings.SearchLater, OfficeSearchView.When(Release(null)));
+    }
 }
