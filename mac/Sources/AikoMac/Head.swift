@@ -60,6 +60,16 @@ struct Head: View {
             : .system(size: size, weight: .semibold).width(.condensed)
     }
 
+    /// From the baseline of the last line down to the bottom of the head, the twin of
+    /// Head.BelowBaseline on Windows: a word beside the head stands on its baseline when lifted by
+    /// this much less its own room under the baseline.
+    static func belowBaseline(_ size: CGFloat) -> CGFloat {
+        let face = NSFont(name: faceName, size: size) ?? .systemFont(ofSize: size, weight: .semibold)
+        let line = size * CGFloat(Theme.headShare)
+        let height = face.ascender - face.descender
+        return line - ((line - height) / 2 + face.ascender)
+    }
+
     /// The room of one space between two words of the head.
     static func spaceWidth(_ size: CGFloat) -> CGFloat {
         let face = NSFont(name: faceName, size: size) ?? .systemFont(ofSize: size, weight: .semibold)
