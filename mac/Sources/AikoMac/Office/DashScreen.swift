@@ -217,8 +217,11 @@ struct DashScreenView: View {
             scale.fixedSize()
         }
         let lead = HStack(alignment: .lastTextBaseline, spacing: Theme.space14) {
-            // Head is the twin of Theme/Head.cs; it builds once the branch has feature/cyberlution-ground.
+            // The words stand on the baseline of the last line of the head (.kx-headline).
             Head(text: title, small: true, windowWidth: window)
+                .alignmentGuide(.lastTextBaseline) { box in
+                    box.height - Head.belowBaseline(Head.size(forWindow: window, small: true))
+                }
             SmallText(words, Theme.quietText)
         }
         return ViewThatFits(in: .horizontal) {
