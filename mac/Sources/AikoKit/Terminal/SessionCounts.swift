@@ -64,6 +64,10 @@ public struct SessionBadge: Sendable, Equatable {
     public var text: String {
         kind == .none ? "" : count > Self.most ? "\(Self.most)+" : "\(count)"
     }
+
+    /// While somebody waits, the number takes the whole tray icon in place of the rings (Keyline,
+    /// release Cyberlution). Rows: spec/cases/notices, "tray".
+    public var fillsIcon: Bool { kind != .none }
 }
 
 /// One sign with how many sessions have it.

@@ -271,5 +271,9 @@
       ],
       null
     ]
-  ]
+  ],
+  "tray": {
+    "comment": "The tray icon while somebody waits (Keyline, the count chip; release Cyberlution): the icon is 16 px and its corner too tight, so the number takes the whole icon, a flat square in the colour of the most important state, one digit, past 9 «9+». With nobody waiting the rings come back. A row is [kind, count, the text, whether the number takes the icon].",
+    "rows": [["None", 0, "", false], ["Done", 1, "1", true], ["Waiting", 3, "3", true], ["Stopped", 9, "9", true], ["Stopped", 10, "9+", true], ["Waiting", 42, "9+", true]]
+  }
 }

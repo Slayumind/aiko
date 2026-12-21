@@ -109,4 +109,15 @@ public class NoticesTests
             [Aiko.Core.Series.StateSign.Stopped, Aiko.Core.Series.StateSign.AsksYou, Aiko.Core.Series.StateSign.YourTurn, Aiko.Core.Series.StateSign.Working],
             new SessionCounts(1, 1, 1, 1, null).Marks.Select(mark => mark.Sign));
     }
+
+    [Fact]
+    public void While_somebody_waits_the_number_takes_the_tray_icon()
+    {
+        foreach (var row in SpecCases.Json("notices").GetProperty("tray").GetProperty("rows").EnumerateArray())
+        {
+            var badge = new SessionBadge(Enum.Parse<BadgeKind>(row[0].GetString()!), row[1].GetInt32());
+            Assert.Equal(row[2].GetString(), badge.Text);
+            Assert.Equal(row[3].GetBoolean(), badge.FillsIcon);
+        }
+    }
 }

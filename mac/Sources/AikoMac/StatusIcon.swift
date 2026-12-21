@@ -23,6 +23,14 @@ enum StatusIcon {
         plate: Bool = false
     ) -> NSImage {
         let image = NSImage(size: NSSize(width: size, height: size), flipped: false) { _ in
+            // In the menu bar the corner is too tight for a chip: while somebody waits the number
+            // takes the whole icon and the rings wait (Keyline, the count chip). The Dock keeps its
+            // picture and gets the chip in its corner.
+            if !plate, badge.fillsIcon {
+                BadgePaint.fill(size, badge)
+                return true
+            }
+
             // Drawing happens on a 16 unit grid and is scaled to the real size, so the icon keeps
             // the same proportions whatever the menu bar asks for. With a plate the grid is the plate.
             let side = plate ? size * RingArt.plateShare : size
