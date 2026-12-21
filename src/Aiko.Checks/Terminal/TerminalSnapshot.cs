@@ -12,7 +12,7 @@ static class TerminalSnapshot
 {
     /// --snapshot-terminal out.png [folders | loader | sessions | narrow | w720 |
     /// w480 | work-w480 | office | office-w720 | office-w480 | frame | settings | settings-personality |
-    /// settings-terminal | settings-privacy | settings-general]. narrow is 600 wide, w720 and w480 as
+    /// settings-terminal | settings-privacy | settings-general]. narrow is 600 wide, a part that ends in wN as
     /// wide as they say; office lights the section Today. The settings read the real settings of this
     /// computer, as the window does. office:<page>[:deck] with an Office folder after it, and the
     /// folder of a second environment, draws that screen of the Office in the whole window
@@ -89,10 +89,12 @@ static class TerminalSnapshot
 
     public static TerminalPanel Window(string? part)
     {
-        var width = part?.EndsWith("w480", StringComparison.Ordinal) == true ? 480
-            : part?.EndsWith("w720", StringComparison.Ordinal) == true ? 720
-            : part?.StartsWith("narrow", StringComparison.Ordinal) == true ? 600
-            : 1000;
+        // "w720", "office-w720", "frame-w1360": any width at the end of the part, as on the mockups.
+        var sized = part is null ? null : System.Text.RegularExpressions.Regex.Match(part, @"(?:^|-)w(\d+)$");
+        int? sizedWidth = sized is { Success: true } ? int.Parse(sized.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) : null;
+        var width = sizedWidth ?? (part?.StartsWith("narrow", StringComparison.Ordinal) == true ? 600 : 1000);
+        // The rest of the part names the state, as it does without a width.
+        part = sized is { Success: true, Index: > 0 } ? part![..sized.Index] : part;
         var panel = new TerminalPanel { Width = width, Height = 620 };
         var now = DateTimeOffset.Now;
         var seconds = now.ToUnixTimeSeconds();
