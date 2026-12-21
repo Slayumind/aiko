@@ -358,7 +358,7 @@ sealed class OfficeScene : Border, IDocumentHost
         _frame.Children.Add(_trouble);
         _stack.Children.Add(_frame);
         _switch = new Crossfade(_stack);
-        _layer = new DeckPanelLayer(_stack, this);
+        _layer = new DeckPanelLayer(_stack, this, () => ScreenKeys);
         Child = _stack;
         _legend.Picked += deck => Go(new OfficePlace(OfficePage.Deck, deck.Code, Environment: deck.Environment));
         _legend.Lit += deck => _view?.Light(deck);
@@ -440,6 +440,9 @@ sealed class OfficeScene : Border, IDocumentHost
     internal void LightForCheck(Aiko.Core.Office.DeckId? deck) => _view?.Light(deck);
 
     /// A new deck in an environment, the others to choose from: the «+» at its name in the column.
+    /// The keys line of the screen shown now; null before the first screen.
+    internal KeysLine? ScreenKeys => _view?.Keys;
+
     public void NewDeck(OfficeStore store) => _layer.Open(new OfficeNewDeckPanel([store, .. Stores.Where(other => other != store)]));
 
     /// The column of decks: the legend of the screen (D-595). The window puts it in its left column.

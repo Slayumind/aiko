@@ -98,7 +98,7 @@ sealed partial class OfficeDeckView : OfficeView
                 Refresh();
             }
         };
-        _layer = new DeckPanelLayer(_root, Scene);
+        _layer = new DeckPanelLayer(_root, Scene, () => Keys);
         _root.Loaded += (_, _) =>
         {
             Scene.PreviewKeyDown += OnKey;

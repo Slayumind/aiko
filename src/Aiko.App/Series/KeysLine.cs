@@ -36,6 +36,10 @@ sealed class KeysLine : DockPanel
     private readonly Border _end = new() { VerticalAlignment = VerticalAlignment.Center };
     private IReadOnlyList<KeyAction> _shown = [];
 
+    /// The pairs the screen asked for, and those of a panel over it that stand in their place.
+    private IReadOnlyList<KeyAction> _asked = [];
+    private IReadOnlyList<KeyAction>? _over;
+
     public KeysLine()
     {
         Height = BarHeight;
@@ -56,6 +60,20 @@ sealed class KeysLine : DockPanel
     /// The pairs as they are now: the line is drawn anew. A key stands in it once: of two pairs
     /// with one key the first is kept, so the line never offers a pair its key cannot reach.
     public void Show(IReadOnlyList<KeyAction> actions)
+    {
+        _asked = actions;
+        Draw(_over ?? actions);
+    }
+
+    /// A panel over the screen takes the line while it is open: its pairs stand alone, and the pairs
+    /// the screen asked for come back when it closes (null).
+    public void Over(IReadOnlyList<KeyAction>? actions)
+    {
+        _over = actions;
+        Draw(_over ?? _asked);
+    }
+
+    private void Draw(IReadOnlyList<KeyAction> actions)
     {
         actions = Once(actions);
         _shown = actions;

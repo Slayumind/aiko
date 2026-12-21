@@ -97,6 +97,22 @@ public sealed class DeckHeadTests : IDisposable
         Assert.True(right <= 748, $"the third column ends at {right}");
     });
 
+    [Fact]
+    public void The_keys_line_under_the_panel_of_a_deck_offers_only_create_and_cancel() => Window.Run(() =>
+    {
+        var scene = Deck(DeckScale.Day, width: 1000);
+        scene.NewDeck(scene.Stores[0]);
+        var keys = Window.Laid(scene.ScreenKeys!, 1000);
+
+        var said = string.Join("|", Window.All<System.Windows.Controls.TextBlock>(keys).Select(Words));
+        Assert.Contains(Strings.KeysCreate, said, StringComparison.Ordinal);
+        Assert.Contains(Aiko.Core.Series.KeyPairs.Cancel.Verb, said, StringComparison.Ordinal);
+        Assert.DoesNotContain(Strings.DeckKeyNewCard, said, StringComparison.Ordinal);
+        // Nothing of the pairs stays in the panel itself: a pair stands in one place.
+        var panel = string.Join("|", Window.All<System.Windows.Controls.TextBlock>(Assert.Single(Window.All<OfficeNewDeckPanel>(scene))).Select(Words));
+        Assert.DoesNotContain(Strings.KeysCreate, panel, StringComparison.Ordinal);
+    });
+
     private static string Words(System.Windows.Controls.TextBlock text) =>
         text.Inlines.Count == 0 ? text.Text : string.Concat(text.Inlines.OfType<System.Windows.Documents.Run>().Select(run => run.Text));
 
