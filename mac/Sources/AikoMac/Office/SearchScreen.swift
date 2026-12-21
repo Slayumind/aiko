@@ -350,7 +350,9 @@ struct SearchScreenView: View {
                     if item.group != .conversations { DeckIcon(deck: scene.deck(item.deck)) }
                     SmallText(place(item), Theme.quietText, cut: true)
                 }
-                .frame(width: Self.placeColumn, alignment: .leading)
+                // At most 132; in a narrow row the deck gives way before the title does.
+                .frame(minWidth: 0, maxWidth: Self.placeColumn, alignment: .leading)
+                .layoutPriority(-1)
                 SmallText(when(item), Theme.quietText).fixedSize()
                     .frame(minWidth: Self.dateColumn, alignment: .trailing)
             }
@@ -373,11 +375,12 @@ struct SearchScreenView: View {
         }
     }
 
-    /// The last column of a row, as on the mockup: the month of a release or «позже», the horizon of a
-    /// card, the day of what is archived and of a conversation.
+    /// The last column of a row, as on the mockup: «выпущен» for a shipped release, the month of the
+    /// others or «позже», the horizon of a card, the day of what is archived and of a conversation.
     private func when(_ item: SearchItem) -> String {
         switch item.group {
-        case .releases: item.month.map { OfficeLook.month($0) } ?? Strings.searchLater
+        // A release row carries the day it shipped, and only a shipped one has it.
+        case .releases: item.when != nil ? Strings.searchShipped : item.month.map { OfficeLook.month($0) } ?? Strings.searchLater
         case .cards: item.horizon.map(OfficeLook.whenWord) ?? ""
         default: item.when.map(OfficeLook.rowDate) ?? ""
         }

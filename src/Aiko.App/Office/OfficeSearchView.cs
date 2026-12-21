@@ -270,11 +270,12 @@ sealed class OfficeSearchView : OfficeView
         _ => _look.DeckName(item.Deck),
     };
 
-    /// The last column of a row, as on the mockup: the month of a release or «позже», the horizon of a
-    /// card, the day of what is archived and of a conversation.
-    private static string When(SearchItem item) => item.Group switch
+    /// The last column of a row, as on the mockup: «выпущен» for a shipped release, the month of the
+    /// others or «позже», the horizon of a card, the day of what is archived and of a conversation.
+    internal static string When(SearchItem item) => item.Group switch
     {
-        SearchGroup.Releases => SearchLook.MonthWord(item.Month),
+        // A release row carries the day it shipped, and only a shipped one has it.
+        SearchGroup.Releases => item.When is not null ? Strings.SearchShipped : SearchLook.MonthWord(item.Month),
         SearchGroup.Cards => item.Horizon is { } when ? OfficeLook.WhenWord(when) : "",
         _ => SearchLook.Date(item.When),
     };
