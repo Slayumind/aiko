@@ -36,7 +36,7 @@ sealed partial class OfficeDeckView
     private FrameworkElement MonthHeads()
     {
         var names = MonthNames();
-        _headGrid = BoardColumns([.. _months.Select((column, at) => Headline(names[at], column.Rows.Count.ToString(CultureInfo.CurrentCulture), at < 2 ? MonthWord(at) : null))]);
+        _headGrid = BoardColumns([.. _months.Select((column, at) => Headline(names[at], column.Rows.Count.ToString(CultureInfo.CurrentCulture), at < 2 ? MonthWord(at) : null, column.When == DeckMonth.Shipped ? null : column.Bar))]);
         _headGrid.Margin = new Thickness(Edge, 0, Edge, 16);
         _headGrid.HorizontalAlignment = HorizontalAlignment.Left;
         _headScroll.Content = _headGrid;

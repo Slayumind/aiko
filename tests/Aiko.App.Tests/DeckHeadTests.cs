@@ -27,6 +27,17 @@ public sealed class DeckHeadTests : IDisposable
         Assert.All(heads, head => Assert.True(head.Small));
     });
 
+    [Theory]
+    [InlineData(DeckScale.Day, 4)]
+    [InlineData(DeckScale.Month, 3)]
+    public void Every_column_but_the_finished_one_has_a_bar(DeckScale scale, int bars) => Window.Run(() =>
+    {
+        var scene = Deck(scale, width: 1000);
+
+        // Done and Shipped have no bar: a bar is the work in hand.
+        Assert.Equal(bars, Window.All<FlatBar>(scene).Count());
+    });
+
     [Fact]
     public void The_first_month_names_itself_over_its_count() => Window.Run(() =>
     {
