@@ -48,6 +48,19 @@ public sealed class DeckHeadTests : IDisposable
         Assert.Contains(Window.All<Head>(scene), head => head.Text == Strings.PlanHeadThisMonth);
     });
 
+    [Fact]
+    public void The_panel_of_a_new_deck_lies_on_a_scrim_over_the_stage() => Window.Run(() =>
+    {
+        var scene = Deck(DeckScale.Day, width: 1000);
+        scene.NewDeck(scene.Stores[0]);
+        scene.UpdateLayout();
+
+        var panel = Assert.Single(Window.All<OfficeNewDeckPanel>(scene));
+        var under = (System.Windows.Controls.Panel)System.Windows.Media.VisualTreeHelper.GetParent(panel);
+        Assert.Equal(((System.Windows.Media.SolidColorBrush)Tokens.Brush("Scrim")).Color, ((System.Windows.Media.SolidColorBrush)under.Background).Color);
+        Assert.Equal(((System.Windows.Media.SolidColorBrush)Tokens.Brush("Background")).Color, ((System.Windows.Media.SolidColorBrush)panel.Background).Color);
+    });
+
     private OfficeScene Deck(DeckScale scale, double width)
     {
         Motion.TurnOff();
