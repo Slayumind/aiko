@@ -52,6 +52,15 @@ final class NewDeckModel: ObservableObject {
     }
 
     /// Enter from anywhere in the panel, as its pair says.
+    /// «Enter create · Esc cancel», or «save» when a deck is edited: the pairs of the panel, shown in
+    /// the keys line of the window while it is open (D-609).
+    var keyActions: [KeyAction] {
+        [
+            KeyAction(InputMap.pair(.open, editing == nil ? Strings.keysCreate : Strings.keysSave)) { [weak self] in self?.finish() },
+            KeyAction(KeyPairs.cancel) { [weak self] in self?.onClosed?() },
+        ]
+    }
+
     func finish() {
         let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
         if let editing { save(editing, name) } else { make(name) }
@@ -171,13 +180,6 @@ struct NewDeckPanel: View {
             icons
             label(Strings.officeNewDeckColour)
             colours
-            // «Enter create · Esc cancel» at the foot, pairs as everywhere (D-609).
-            HStack(spacing: Theme.keysPairGap) {
-                Spacer()
-                KeyPairButton(action: KeyAction(InputMap.pair(.open, model.editing == nil ? Strings.keysCreate : Strings.keysSave)) { model.finish() })
-                KeyPairButton(action: KeyAction(KeyPairs.cancel) { model.onClosed?() })
-            }
-            .padding(.top, 16)
         }
         .padding(EdgeInsets(top: 18, leading: 20, bottom: 16, trailing: 20))
         .fixedSize(horizontal: false, vertical: true)

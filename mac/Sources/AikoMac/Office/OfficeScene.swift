@@ -207,9 +207,13 @@ final class OfficeScene: ObservableObject, DocumentHost {
         guard deckPanel == nil else { return }
         panel.onClosed = { [weak self] in self?.closeDeckPanel() }
         deckPanel = panel
+        showKeys()
     }
 
-    func closeDeckPanel() { deckPanel = nil }
+    func closeDeckPanel() {
+        deckPanel = nil
+        showKeys()
+    }
 
     // ---- changes ----
 
@@ -253,7 +257,8 @@ final class OfficeScene: ObservableObject, DocumentHost {
         KeyAction(OfficeDecks.newDeckPair) { [weak self] in self.map { $0.newDeck($0.stores[0]) } }
     }
 
-    func showKeys() { onKeys?(screen.keyActions) }
+    /// The keys line of the screen; while the panel of a deck is open, its pairs alone (as on Windows).
+    func showKeys() { onKeys?(deckPanel?.keyActions ?? screen.keyActions) }
 
     /// A key of the keyboard while no field takes it. Esc goes back a screen; on the first screen it
     /// stays: the Office is a branch, and the agents are Cmd+1 away (D-595).
