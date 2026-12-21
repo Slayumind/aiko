@@ -38,6 +38,19 @@ public sealed class DeckHeadTests : IDisposable
         Assert.Equal(bars, Window.All<FlatBar>(scene).Count());
     });
 
+    [Theory]
+    [InlineData(DeckScale.Day)]
+    [InlineData(DeckScale.Month)]
+    public void The_heads_of_all_columns_stand_on_one_line(DeckScale scale) => Window.Run(() =>
+    {
+        // Small heads are lower than the month named over a count: that is where they slip.
+        var scene = Deck(scale, width: 1000);
+
+        // By months the first two name their month over the count and the others do not.
+        var bottoms = Window.All<Head>(scene).Select(head => Math.Round(head.TranslatePoint(new Point(0, head.ActualHeight), scene).Y, 1)).Distinct();
+        Assert.Single(bottoms);
+    });
+
     [Fact]
     public void The_first_month_names_itself_over_its_count() => Window.Run(() =>
     {

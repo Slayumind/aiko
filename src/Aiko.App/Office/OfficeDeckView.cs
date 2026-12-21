@@ -316,17 +316,22 @@ sealed partial class OfficeDeckView : OfficeView
     {
         var (top, head) = OfficeParts.Headline(name, count, "Muted", above);
         _heads.Add(head);
-        var block = new StackPanel();
+        // On the foot of the row of heads: a head with a month over its count is taller, and the others
+        // stand on its line, not over it.
+        var block = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom };
         block.Children.Add(top);
-        if (bar is not null)
+        top.Margin = new Thickness(0, 0, 0, Tokens.Get<double>("Space10"));
+        if (bar is null)
         {
-            top.Margin = new Thickness(0, 0, 0, Tokens.Get<double>("Space10"));
-            var line = new FlatBar { Height = FlatBar.Thick, Background = Tokens.Brush("Background") };
-            var colour = OfficeLook.DeckBrush(_board?.Deck.Color);
-            line.Show(FlatBar.From(bar, _ => colour));
-            block.Children.Add(line);
+            // Done and Shipped have no bar, only its room: their heads stand on the line of the others.
+            block.Children.Add(new Border { Height = FlatBar.Thick });
+            return block;
         }
 
+        var line = new FlatBar { Height = FlatBar.Thick, Background = Tokens.Brush("Background") };
+        var colour = OfficeLook.DeckBrush(_board?.Deck.Color);
+        line.Show(FlatBar.From(bar, _ => colour));
+        block.Children.Add(line);
         return block;
     }
 

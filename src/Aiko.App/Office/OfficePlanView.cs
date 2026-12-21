@@ -316,7 +316,8 @@ sealed class OfficePlanView : OfficeView
             bar.Spot(_lit.Code, animate: false);
         }
 
-        var head = new StackPanel();
+        // On the foot of the row of heads, as a deck: a month named over its count does not lift the others.
+        var head = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom };
         head.Children.Add(top);
         head.Children.Add(bar);
         return head;
