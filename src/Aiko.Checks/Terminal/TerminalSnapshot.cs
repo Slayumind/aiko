@@ -306,6 +306,13 @@ static class TerminalSnapshot
         ];
         panel.Show(new TerminalView(tabs, page, [], "Aiko", null, null, MainView.NoSessions, null, null, DateTimeOffset.Now));
         panel.ShowOffice(scene);
+
+        // AIKO_TRY_NEW_DECK=1 opens the panel of a new deck, as the plus of an environment does.
+        if (Environment.GetEnvironmentVariable("AIKO_TRY_NEW_DECK") == "1")
+        {
+            scene.NewDeck(scene.Stores[0]);
+        }
+
         return panel;
     }
 
