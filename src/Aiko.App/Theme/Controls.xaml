@@ -13,8 +13,8 @@
   </ResourceDictionary.MergedDictionaries>
 
   <!-- The label of a section of a page (D-518): a quiet word in lower case, small and mono, in the
-       settings as in the windows of the Office. The head of a column is the other kind: a name with
-       a capital letter (OfficeParts.ColumnHead). -->
+       settings as in the windows of the Office. The head of a column is the other kind: a head of the
+       set (OfficeParts.Headline). -->
   <Style x:Key="SectionLabel" TargetType="TextBlock">
     <Setter Property="FontFamily" Value="{StaticResource Mono}" />
     <Setter Property="FontSize" Value="{StaticResource TextTiny}" />

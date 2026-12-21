@@ -87,16 +87,6 @@ static class OfficeParts
         return (line, head);
     }
 
-    public static DockPanel ColumnHead(TextBlock name, TextBlock count)
-    {
-        var top = new DockPanel();
-        DockPanel.SetDock(count, Dock.Right);
-        top.Children.Add(count);
-        name.TextTrimming = TextTrimming.CharacterEllipsis;
-        top.Children.Add(name);
-        return top;
-    }
-
     public static TextBlock Empty(string text) => Empty(text, new Thickness(Gutter, 12, Gutter, 12));
 
     /// The one empty state of the Office: small quiet words, at most 420 wide. margin places it
