@@ -176,7 +176,7 @@ struct PlanScreenView: View {
     @ObservedObject var scene: OfficeScene
 
     var body: some View {
-        let own = screen.pick.map { $0.kind == .deck || $0.kind == .column } ?? false
+        let own = screen.pick?.kind == .deck
         ScreenSplit(screen: screen, pane: .plan, memory: scene.panes, says: own, panelId: "\(String(describing: screen.pick))") {
             VStack(spacing: 0) {
                 if let notice = scene.notice {
@@ -287,8 +287,9 @@ struct PlanScreenView: View {
     }
 }
 
-/// The panel at the right of the Plan for a deck or a column selected. A card or a release stands in
-/// the panel as itself (DocumentPage, D-579). The twin of PlanPanel.cs.
+/// The panel at the right of the Plan for a deck selected. A card or a release stands in the panel
+/// as itself (DocumentPage, D-579); a column lights itself and has no panel (Cyberlution). The twin
+/// of PlanPanel.cs.
 private struct PlanPanel: View {
     @ObservedObject var screen: PlanScreen
     @ObservedObject var scene: OfficeScene
@@ -296,7 +297,6 @@ private struct PlanPanel: View {
     var body: some View {
         switch screen.pick?.kind {
         case .deck: deck(screen.pick?.deck ?? "")
-        case .column: column(screen.pick?.column ?? 0)
         default: EmptyView()
         }
     }
@@ -307,24 +307,9 @@ private struct PlanPanel: View {
         ForEach(screen.board.columns, id: \.index) { column in
             let rows = column.rows.filter { $0.deck == code }
             if !rows.isEmpty {
-                PanelLabel(OfficeLook.planColumns(screen.scale)[column.index] + " · \(rows.count)")
+                PanelLabel(OfficeLook.planHeads(screen.scale)[column.index] + " · \(rows.count)")
                 ForEach(rows, id: \.key) { line($0) }
             }
-        }
-    }
-
-    /// A column: its rows by deck.
-    @ViewBuilder private func column(_ index: Int) -> some View {
-        let column = screen.board.columns[index]
-        PanelLabel(OfficeLook.planColumns(screen.scale)[index] + " · \(column.count)", first: true)
-        if column.count == 0 {
-            SmallText(PlanLook.emptyWords(screen.scale, index, carried: screen.carried), Theme.muted).padding(.top, 4)
-        }
-        ForEach(column.groups, id: \.deck) { group in
-            DeckHeadView(deck: scene.deck(group.deck), name: scene.deckName(group.deck), count: group.rows.count, selected: false) {
-                screen.select(.ofDeck(group.deck))
-            }
-            ForEach(group.rows, id: \.key) { line($0) }
         }
     }
 
