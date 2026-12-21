@@ -93,7 +93,7 @@ public enum OfficeToolList {
     /// Every tool but those of the session may name the environment it works in (D-563).
     private static let environmentArgument = McpProperty(
         OfficeRoute.environmentArgument, "string",
-        "The environment whose Office this call works in, as office_decks names it. Without it: the environment of the deck the call names, else this session's. Needed for a release of another environment: its number is known only there.")
+        "The environment whose Office this call works in, as office_decks names it. Without it: the environment of the deck the call names, else the one that has the release or card number it names, else this session's. A number in two environments needs it.")
 
     public static let all: [McpTool] = (reading + cards + releases + day)
         .map { readingNames.contains($0.name) ? $0.onlyReading() : $0 }

@@ -33,12 +33,6 @@ public enum WorkingAgreement {
         args.first == argument
     }
 
-    /// additionalContext goes to the model; the person does not see it. Nil when the text is
-    /// missing: an empty block would tell the model nothing and still take a hook.
-    public static func hookOutput() -> String? {
-        text.isEmpty ? nil : MemoryBridge.hookOutput("SessionStart", text)
-    }
-
     /// The file in Contents/Resources of the app, where Scripts/make-app.sh puts it, as for the
     /// office skill (OfficePlugin.skillFolder). Bundle.module is the way for a build of SwiftPM.
     private static func resourceURL() -> URL? {

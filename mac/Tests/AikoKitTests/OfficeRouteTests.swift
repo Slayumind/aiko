@@ -12,7 +12,9 @@ struct OfficeRouteTests {
         (cases["environments"]?.arrayValue ?? []).map { environment in
             OfficeRouteEnvironment(
                 environment["name"]?.stringValue ?? "",
-                (environment["decks"]?.arrayValue ?? []).compactMap(\.stringValue))
+                (environment["decks"]?.arrayValue ?? []).compactMap(\.stringValue),
+                releases: (environment["releases"]?.arrayValue ?? []).compactMap { $0.int64Value.map { Int($0) } },
+                cards: (environment["cards"]?.arrayValue ?? []).compactMap { $0.int64Value.map { Int($0) } })
         }
     }
 
@@ -23,6 +25,38 @@ struct OfficeRouteTests {
             let parts = row.arrayValue ?? []
             let target = OfficeRoute.target(parts[0].stringValue, parts[1].objectValue, Self.environments, here: here)
             #expect(target == parts[2].stringValue, "\(row.toJsonString(escaping: .relaxed)): \(target)")
+        }
+    }
+
+    @Test
+    func aNumberInMoreThanOneEnvironmentAsksForOne() {
+        let rows = Self.cases["choices"]?.arrayValue ?? []
+        #expect(!rows.isEmpty)
+        for row in rows {
+            let parts = row.arrayValue ?? []
+            let choices = OfficeRoute.choices(parts[0].stringValue, parts[1].objectValue, Self.environments, here: Self.cases["here"]?.stringValue ?? "")
+            #expect(choices == (parts[2].arrayValue ?? []).compactMap(\.stringValue), "\(row.toJsonString(escaping: .relaxed))")
+        }
+    }
+
+    @Test
+    func theServerAnswersANumberOfTwoEnvironmentsWithBothNames() throws {
+        let call = #"{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"office_release","arguments":{"release":64}}}"#
+        let other = call.replacingOccurrences(of: "64", with: "70")
+        let answer = try #require(JsonNode.parse(try #require(OfficeServer.askWhere(other, Self.environments, here: "Personal")))?["result"])
+
+        #expect(answer["isError"]?.boolValue == true)
+        #expect(answer["content"]?.arrayValue?.first?["text"]?.stringValue?.contains("Kodiaks, Studio") == true)
+        #expect(OfficeServer.askWhere(call, Self.environments, here: "Personal") == nil)
+    }
+
+    @Test
+    func anAnswerFromAnotherEnvironmentStartsWithItsName() {
+        let rows = Self.cases["labelled"]?.arrayValue ?? []
+        #expect(!rows.isEmpty)
+        for row in rows {
+            let parts = (row.arrayValue ?? []).map { $0.stringValue ?? "" }
+            #expect(OfficeRoute.labelled(parts[2], parts[0], here: parts[1]) == parts[3])
         }
     }
 

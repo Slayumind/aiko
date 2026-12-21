@@ -314,7 +314,7 @@ public static class OfficeToolList
     private static readonly McpProperty EnvironmentArg = new(
         OfficeRoute.EnvironmentArgument,
         "string",
-        "The environment whose Office this call works in, as office_decks names it. Without it: the environment of the deck the call names, else this session's. Needed for a release of another environment: its number is known only there.");
+        "The environment whose Office this call works in, as office_decks names it. Without it: the environment of the deck the call names, else the one that has the release or card number it names, else this session's. A number in two environments needs it.");
 
     public static readonly IReadOnlyList<McpTool> All =
         [.. Declared

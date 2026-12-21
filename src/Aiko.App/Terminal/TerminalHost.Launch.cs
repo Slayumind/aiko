@@ -126,31 +126,26 @@ sealed partial class TerminalHost
         }
     }
 
-    /// Whether the agent saved the conversation, in any of the folders it keeps them in
-    /// (AgentDescription.Saved): the folder of the session may have moved since, and a long name gets
-    /// a tail of the agent's own. Only names are looked at.
-    private static bool ConversationOnDisk(AgentDescription agent, string config, string id)
+    /// Whether the agent saved the conversation (ConversationSaved). It writes the file only after the
+    /// first message, so a session closed before one has nothing to resume. Only names are looked at.
+    private static bool ConversationOnDisk(AgentDescription agent, string config, string id) =>
+        ConversationSaved.OnDisk(agent.Saved, config, id, LookAt);
+
+    /// The names in a folder for ConversationSaved; null where no folder is.
+    private static FolderLook? LookAt(string path)
     {
-        if (id.Length == 0)
+        if (!Directory.Exists(path))
         {
-            return false;
+            return null;
         }
 
         try
         {
-            var parts = agent.Saved.Replace("{conversation}", id, StringComparison.Ordinal).Split('/');
-            IEnumerable<string> folders = [config];
-            foreach (var part in parts[..^1])
-            {
-                folders = folders.Where(Directory.Exists).SelectMany(folder => Directory.EnumerateDirectories(folder, part));
-            }
-
-            return folders.Where(Directory.Exists).Any(folder => Directory.EnumerateFiles(folder, parts[^1]).Any());
+            return new FolderLook([.. Directory.EnumerateFileSystemEntries(path).Select(Path.GetFileName).OfType<string>()]);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            // Unsure: resuming is what a started session did before.
-            return true;
+            return FolderLook.Unreadable;
         }
     }
 
