@@ -307,6 +307,7 @@ sealed partial class TerminalPanel : UserControl
             {
                 _narrowShown = false;
                 Show(_view);
+                OfficeKeysFollowColumn();
             }
         };
     }
@@ -335,6 +336,10 @@ sealed partial class TerminalPanel : UserControl
     /// Whether the left column is folded now: by Ctrl+B, or by a narrow window until Ctrl+B opens it.
     private bool ColumnFolded(TerminalView view) => _narrow ? !_narrowShown : view.ListFolded;
 
+    /// Whether the left column is folded on the screen now, so a key line names the toggle as it
+    /// acts: «unfold» in a narrow window that folded the column by itself.
+    public bool ColumnIsFolded => _view is { } view && ColumnFolded(view);
+
     /// Ctrl+B in a narrow window: the column opens over the room of the main zone, or folds again.
     /// False in a wide window, where the host folds it for good.
     public bool ToggleColumnWhenNarrow()
@@ -346,7 +351,17 @@ sealed partial class TerminalPanel : UserControl
 
         _narrowShown = !_narrowShown;
         Show(view);
+        OfficeKeysFollowColumn();
         return true;
+    }
+
+    /// The keys line of an open Office screen names the toggle of the column as it is now.
+    private void OfficeKeysFollowColumn()
+    {
+        if (_officeHost.Content is OfficeScene scene)
+        {
+            scene.KeysChanged();
+        }
     }
 
     /// The column slides to its width or folds away (D-558, D-595); its line goes with it.

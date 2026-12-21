@@ -144,7 +144,7 @@ sealed partial class TerminalHost
 
         var scene = new OfficeScene(stores, place, new OfficeLive(LimitsOfAgents, () => _counts), _panes)
         {
-            ColumnFolded = () => _model.ListFolded,
+            ColumnFolded = () => _panel.ColumnIsFolded,
             ColumnToggle = ToggleList,
         };
         scene.SessionAsked += StartForCard;
