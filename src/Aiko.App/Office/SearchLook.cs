@@ -16,10 +16,10 @@ namespace Aiko.App;
 /// title, place and date, and the words of dates, months and columns.
 sealed class SearchLook(PlanLook plan)
 {
-    /// The columns of a row, as on the mockup: 4ch of signs, the title, the place, 7ch of date. The
-    /// place is a little wider than the 17em of the mockup, so «Garden Planner App · сделать» fits.
+    /// The columns of a row, as on the mockup of Cyberlution: 4ch of signs, the title, the deck at most
+    /// 132 wide with its name cut and its icon kept, and when: at least 7ch, wider for «на неделе».
     private const double SignColumn = 30;
-    private const double WhereColumn = 222;
+    private const double WhereColumn = 132;
     private const double DateColumn = 50;
     private const double Gap = 10;
 
@@ -96,10 +96,12 @@ sealed class SearchLook(PlanLook plan)
         return text;
     }
 
-    /// A row: the sign, the title with the match in ink and a release's «13/28» quiet at its right,
-    /// as on the Plan, the place with the deck icon, the date. A row not chosen while another is goes under the veil of the light; under the mouse the title grows
+    /// A row as on the Plan (Cyberlution): the sign, the title with the match in ink, which wraps and
+    /// takes all the room, a release's «13/28» quiet at its right, the deck with its icon and when,
+    /// both on the first line of the title: the month of a release, the horizon of a card, the day of
+    /// what is archived and the time of a conversation. A row not chosen while another is goes under the veil of the light; under the mouse the title grows
     /// brighter. The selected title is ink.
-    public Grid Row(SearchItem item, string where, bool lit, bool selected)
+    public Grid Row(SearchItem item, string where, string when, bool lit, bool selected)
     {
         var grid = new Grid { Background = Brushes.Transparent, Cursor = Cursors.Hand, Margin = new Thickness(0, 3, 0, 3) };
         foreach (var width in new[] { SignColumn, Gap })
@@ -108,14 +110,18 @@ sealed class SearchLook(PlanLook plan)
         }
 
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        foreach (var width in new[] { Gap, WhereColumn, Gap, DateColumn })
+        foreach (var width in new[] { Gap, WhereColumn, Gap })
         {
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(width) });
         }
 
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto, MinWidth = DateColumn });
+
         Put(grid, 0, Sign(item));
         var tone = selected ? "Ink" : "Muted";
         var title = Title(item.Title, tone);
+        title.TextTrimming = TextTrimming.None;
+        title.TextWrapping = TextWrapping.Wrap;
         Put(grid, 2, WithCount(title, item.Count));
         if (!selected)
         {
@@ -123,8 +129,9 @@ sealed class SearchLook(PlanLook plan)
         }
 
         Put(grid, 4, Where(item, where));
-        var date = PlanLook.Small(Date(item.When), "QuietText");
+        var date = PlanLook.Small(when, "QuietText");
         date.HorizontalAlignment = HorizontalAlignment.Right;
+        date.VerticalAlignment = VerticalAlignment.Top;
         Put(grid, 6, date);
         if (!lit)
         {
@@ -158,6 +165,7 @@ sealed class SearchLook(PlanLook plan)
         _ => Strings.SearchArchive,
     };
 
+
     /// The month of a release inside a line, as each language writes it: «декабрь», "December";
     /// «позже» for later.
     public static string MonthWord(DateOnly? month)
@@ -169,7 +177,6 @@ sealed class SearchLook(PlanLook plan)
 
         return DateWords.Month(day.Month);
     }
-
 
     /// «4 дек», "Dec 4" at the right of a row: three letters of the month in both languages, where
     /// Russian would write «нояб.».
@@ -193,6 +200,7 @@ sealed class SearchLook(PlanLook plan)
     {
         TextBlock mark = item.Sign is { } sign ? PlanLook.Lined(SignMark.Create(sign)) : PlanLook.Small("", "QuietText");
         mark.Width = SignColumn;
+        mark.VerticalAlignment = VerticalAlignment.Top;
         mark.TextAlignment = TextAlignment.Center;
         return mark;
     }
@@ -200,7 +208,7 @@ sealed class SearchLook(PlanLook plan)
     /// The place of a row with the icon of its deck in its colour; a conversation has no deck.
     private FrameworkElement Where(SearchItem item, string where)
     {
-        var row = new DockPanel();
+        var row = new DockPanel { VerticalAlignment = VerticalAlignment.Top };
         if (item.Group != SearchGroup.Conversations)
         {
             var icon = plan.DeckIcon(item.Deck ?? "");
