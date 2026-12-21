@@ -231,51 +231,87 @@ public enum CommandGuard {
     }
 
     private static func git(_ words: [String]) -> GuardKind? {
-        // Options of git itself come before the command: -C path, -c key=value, --git-dir=…
+        // Options of git itself come before the command. git knows them only by their whole name.
         var at = 1
         while at < words.count, words[at].hasPrefix("-") {
-            at += words[at] == "-C" || words[at] == "-c" ? 2 : 1
+            at += gitValues.contains(words[at]) ? 2 : 1
         }
 
         guard at < words.count else { return nil }
-        let rest = words[(at + 1)...]
-        // A rehearsal or the help changes nothing and sends nothing: it is not stopped.
-        let quiet: Set<String> = ["n", "h", "--dry-run", "--help"]
+        let rest = Array(words[(at + 1)...])
         switch words[at].lowercased() {
-        case "push": return options(Array(rest), pushValues).isDisjoint(with: quiet) ? .push : nil
+        case "push":
+            guard let push = options(rest, pushOptions) else { return .push }
+            return isQuiet(push) ? nil : .push
         case "reset": return rest.contains("--hard") ? .resetHard : nil
         case "clean":
-            let given = options(Array(rest), cleanValues)
-            return given.isDisjoint(with: quiet) && !given.isDisjoint(with: ["f", "--force"]) ? .clean : nil
+            guard let clean = options(rest, cleanOptions) else { return .clean }
+            return !isQuiet(clean) && clean.contains(where: { $0 == "f" || $0 == "--force" }) ? .clean : nil
         default: return nil
         }
     }
 
-    /// The options of git push and git clean that take a value (git help push, git help clean).
-    private static let pushValues: Set<String> = ["o", "--push-option", "--repo", "--receive-pack", "--exec"]
-    private static let cleanValues: Set<String> = ["e", "--exclude"]
+    /// The options of git itself that take the next word as their value (git -h, git help git).
+    private static let gitValues: Set<String> = ["-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env", "--attr-source"]
 
-    /// The options in the words after a command of git: a long one as it is, a short one by its letter.
-    /// A bundle such as -fdn is read left to right. An option that takes a value takes the rest of its
-    /// word, or the next word, so a letter or a word there is part of the value and no option. The word
-    /// -- ends the options.
-    private static func options(_ words: [String], _ takesValue: Set<String>) -> Set<String> {
-        var options: Set<String> = []
+    /// The long options of a command of git, with their no- forms, and the options that take a value.
+    private struct GitOptions {
+        let long: [String]
+        let takesValue: Set<String>
+    }
+
+    /// git push -h, git 2.49.
+    private static let pushOptions = GitOptions(
+        long: [
+            "--verbose", "--no-verbose", "--quiet", "--no-quiet", "--repo", "--no-repo", "--all", "--no-all",
+            "--branches", "--no-branches", "--mirror", "--no-mirror", "--delete", "--no-delete", "--tags", "--no-tags",
+            "--dry-run", "--no-dry-run", "--porcelain", "--no-porcelain", "--force", "--no-force",
+            "--force-with-lease", "--no-force-with-lease", "--force-if-includes", "--no-force-if-includes",
+            "--recurse-submodules", "--no-recurse-submodules", "--thin", "--no-thin", "--receive-pack",
+            "--no-receive-pack", "--exec", "--no-exec", "--set-upstream", "--no-set-upstream", "--progress",
+            "--no-progress", "--prune", "--no-prune", "--verify", "--no-verify", "--follow-tags", "--no-follow-tags",
+            "--signed", "--no-signed", "--atomic", "--no-atomic", "--push-option", "--no-push-option", "--ipv4", "--ipv6",
+        ],
+        takesValue: ["o", "--push-option", "--repo", "--receive-pack", "--exec", "--recurse-submodules"])
+
+    /// git clean -h, git 2.49.
+    private static let cleanOptions = GitOptions(
+        long: ["--quiet", "--no-quiet", "--dry-run", "--no-dry-run", "--force", "--no-force", "--interactive", "--no-interactive", "--exclude"],
+        takesValue: ["e", "--exclude"])
+
+    /// The help changes nothing. A rehearsal changes nothing either: the last of -n, --dry-run and
+    /// --no-dry-run decides, as in git.
+    private static func isQuiet(_ options: [String]) -> Bool {
+        if options.contains(where: { $0 == "h" || $0 == "--help" || $0 == "--help-all" }) { return true }
+        let last = options.last(where: { $0 == "n" || $0 == "--dry-run" || $0 == "--no-dry-run" })
+        return last == "n" || last == "--dry-run"
+    }
+
+    /// The options in the words after a command of git, in order: a long one by its whole name, a short
+    /// one by its letter. A long one may be written as the start of its name, as git reads it; a name
+    /// that fits two options or none gives nil, and the command is stopped. A bundle such as -fdn is
+    /// read left to right. An option that takes a value takes the rest of its word, or the next word, so
+    /// a letter or a word there is part of the value and no option. The word -- or --end-of-options
+    /// ends the options.
+    private static func options(_ words: [String], _ command: GitOptions) -> [String]? {
+        var options: [String] = []
         var at = 0
         while at < words.count {
             let word = words[at]
             // The options end here: the words after it are paths and refspecs.
-            if word == "--" { break }
+            if word == "--" || word == "--end-of-options" { break }
             if word.hasPrefix("--") {
-                let name = String(word.split(separator: "=", maxSplits: 1).first ?? "")
-                options.insert(name)
-                if takesValue.contains(name), !word.contains("=") { at += 1 }
+                let given = String(word.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false).first ?? "")
+                let found = given == "--help" || given == "--help-all" ? given : longName(given, command.long)
+                guard let name = found else { return nil }
+                options.append(name)
+                if command.takesValue.contains(name), !word.contains("=") { at += 1 }
             } else if word.count > 1, word.hasPrefix("-") {
                 let letters = Array(word.dropFirst())
                 for (index, letter) in letters.enumerated() {
                     let option = String(letter)
-                    options.insert(option)
-                    if takesValue.contains(option) {
+                    options.append(option)
+                    if command.takesValue.contains(option) {
                         if index == letters.count - 1 { at += 1 }
                         break
                     }
@@ -284,6 +320,13 @@ public enum CommandGuard {
             at += 1
         }
         return options
+    }
+
+    /// The long option a name stands for: the whole name, or the one option whose name starts so.
+    private static func longName(_ given: String, _ names: [String]) -> String? {
+        if names.contains(given) { return given }
+        let fits = names.filter { $0.hasPrefix(given) }
+        return fits.count == 1 ? fits[0] : nil
     }
 
     private static func delete(_ words: [String], _ here: String?, _ places: Places) -> GuardKind? {
