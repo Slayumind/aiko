@@ -90,6 +90,21 @@ public class OfficePlanCaseTests
         Assert.Equal([false, false, true, false, true], today.Bar.Select(block => PlanSelection.Lit(pick, today, block, PlanScale.Day)));
     }
 
+    /// A picked row keeps every bar bright (Cyberlution): the bars say where the row can go by
+    /// Shift+arrows, so they never go dark under the veil of the rows.
+    [Fact]
+    public void A_picked_row_keeps_every_division_bright()
+    {
+        foreach (var scale in new[] { PlanScale.Day, PlanScale.Month })
+        {
+            var board = Board(scale);
+            var row = board.Rows[0];
+            var pick = PlanSelection.OfRow(row, scale);
+
+            Assert.All(board.Columns, column => Assert.All(column.Bar, block => Assert.True(PlanSelection.Lit(pick, column, block, scale))));
+        }
+    }
+
     [Fact]
     public void The_month_scale_selects_the_release_of_a_card()
     {
