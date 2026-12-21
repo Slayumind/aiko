@@ -683,6 +683,8 @@ public static class Strings
             ["PlanScaleDay"] = ("day", "день"),
             ["PlanScaleMonth"] = ("month", "месяц"),
             ["PlanMonthNow"] = ("{0} · now", "{0} · идёт"),
+            ["PlanHeadThisMonth"] = ("This month", "Этот месяц"),
+            ["PlanHeadNextMonth"] = ("Next", "Следующий"),
             ["PlanMonthThis"] = ("This month · {0}", "Этот месяц · {0}"),
             ["PlanMonthNext"] = ("Next · {0}", "Следующий · {0}"),
             ["PlanCountOf"] = ("{0} of {1}", "{0} из {1}"),
@@ -2932,6 +2934,12 @@ public static class Strings
 
     /// {0} · now
     public static string PlanMonthNow => Get("PlanMonthNow");
+
+    /// This month
+    public static string PlanHeadThisMonth => Get("PlanHeadThisMonth");
+
+    /// Next
+    public static string PlanHeadNextMonth => Get("PlanHeadNextMonth");
 
     /// This month · {0}
     public static string PlanMonthThis => Get("PlanMonthThis");

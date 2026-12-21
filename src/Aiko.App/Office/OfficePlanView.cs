@@ -291,7 +291,10 @@ sealed class OfficePlanView : OfficeView
             ? PlanLook.CountOf(column.Done, column.Count)
             : column.Count.ToString(CultureInfo.CurrentCulture);
         // Over a day that holds more than its norm the norm is named, so the colour of the count has its reason.
-        var above = column.Over && column.Norm is { } norm ? string.Format(CultureInfo.CurrentCulture, Strings.PlanNorm, norm) : null;
+        // A month names itself over its count, quiet, as the norm does over a day.
+        var above = board.Scale == PlanScale.Month
+            ? column.Index < 2 ? MonthName(column.Index) : null
+            : column.Over && column.Norm is { } norm ? string.Format(CultureInfo.CurrentCulture, Strings.PlanNorm, norm) : null;
         var (top, horizon) = OfficeParts.Headline(BracketChoice.Bracketed(name, selected), count, column.Over ? "Caution" : "Muted", above);
         _heads.Add(horizon);
         top.Background = Brushes.Transparent;
@@ -458,7 +461,7 @@ sealed class OfficePlanView : OfficeView
     /// неделе» or «Этот месяц · декабрь», «Следующий · январь», «Позже».
     private IReadOnlyList<string> ColumnNames() => _scale == PlanScale.Day
         ? [.. OfficeDay.Near.Select(OfficeLook.WhenName)]
-        : [string.Format(CultureInfo.CurrentCulture, Strings.PlanMonthThis, MonthName(0)), string.Format(CultureInfo.CurrentCulture, Strings.PlanMonthNext, MonthName(1)), Strings.OfficeRoadmapLater];
+        : [Strings.PlanHeadThisMonth, Strings.PlanHeadNextMonth, Strings.OfficeRoadmapLater];
 
     /// How many open cards of the week the last new week sent to Later, in all environments.
     private int Carried => Scene.Stores.Sum(store => store.Office.Carried);

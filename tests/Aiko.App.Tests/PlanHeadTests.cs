@@ -52,6 +52,25 @@ public sealed class PlanHeadTests : IDisposable
         Assert.All(Window.All<Head>(Plan(today: 1, norm: 2, width: 1400)).Where(head => head.Text.Length > 0), head => Assert.False(head.Small));
     });
 
+    [Fact]
+    public void A_month_names_itself_over_its_count_not_in_its_head() => Window.Run(() =>
+    {
+        OfficePlanView.TryScale = PlanScale.Month;
+        try
+        {
+            var scene = Plan(today: 1, norm: 2, width: 1400);
+            var month = DateWords.Month(OfficeStore.Today.Month);
+
+            Assert.Contains(Window.All<Head>(scene), head => head.Text == Strings.PlanHeadThisMonth);
+            Assert.DoesNotContain(Window.All<Head>(scene), head => head.Text.Contains(month, StringComparison.OrdinalIgnoreCase));
+            Assert.Contains(Window.All<TextBlock>(scene), text => text.Text == month);
+        }
+        finally
+        {
+            OfficePlanView.TryScale = PlanScale.Day;
+        }
+    });
+
     /// The Plan of one environment with this many cards for today and this daily norm.
     private OfficeScene Plan(int today, int norm, double width)
     {
