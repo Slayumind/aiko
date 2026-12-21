@@ -112,9 +112,9 @@ struct SeriesTests {
 
             let expected = (row["blocks"]?.arrayValue ?? []).map { block -> String in
                 let parts = block.arrayValue ?? []
-                return "\(parts[0].stringValue ?? "free") \(parts[1].int64Value ?? 0) \(parts[2].int64Value ?? 0)"
+                return "\(parts[0].stringValue ?? "free") \(parts[1].int64Value ?? 0)"
             }
-            #expect(blocks.map { "\($0.group ?? "free") \($0.width) \($0.level)" } == expected, "\(row["name"]?.stringValue ?? "")")
+            #expect(blocks.map { "\($0.group ?? "free") \($0.level)" } == expected, "\(row["name"]?.stringValue ?? "")")
         }
     }
 
@@ -125,7 +125,7 @@ struct SeriesTests {
         let blocks = StepBars.layout(items)
 
         #expect(blocks.count == 30)
-        #expect(blocks.enumerated().allSatisfy { $0.element.items == [$0.offset] && $0.element.width == 1 })
+        #expect(blocks.enumerated().allSatisfy { $0.element.item == $0.offset })
     }
 
     @Test

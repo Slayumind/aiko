@@ -24,9 +24,9 @@ struct FlatDivision {
     /// whether a block stays in its colour while something is selected.
     static func from(_ blocks: [BarBlock], _ colourOf: (String) -> Color, lit: ((BarBlock) -> Bool)? = nil) -> [FlatDivision] {
         blocks.map { block in
-            guard let group = block.group else { return free(Double(block.width)) }
+            guard let group = block.group else { return free() }
             return FlatDivision(
-                colour: colourOf(group), level: block.level, width: Double(block.width),
+                colour: colourOf(group), level: block.level,
                 dim: lit.map { !$0(block) } ?? false, tag: block, group: group)
         }
     }
