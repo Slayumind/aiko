@@ -169,8 +169,7 @@ final class PlanScreen: OfficeScreen {
 }
 
 struct PlanScreenView: View {
-    /// D-595 says 220; 218 lets the three columns fit the window of 1000 as on the mockup.
-    private static let least: CGFloat = 218
+    private static let least = PlanLook.columnMin
 
     @ObservedObject var screen: PlanScreen
     @ObservedObject var scene: OfficeScene

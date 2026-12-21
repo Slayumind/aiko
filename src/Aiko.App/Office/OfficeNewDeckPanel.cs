@@ -102,7 +102,6 @@ sealed class OfficeNewDeckPanel : FloatingPanel
         body.Children.Add(Label(Strings.OfficeNewDeckColour));
         _colors.Margin = new Thickness(0, 2, 0, 0);
         body.Children.Add(_colors);
-        body.Children.Add(Buttons());
 
         Child = new ScrollViewer
         {
@@ -211,18 +210,13 @@ sealed class OfficeNewDeckPanel : FloatingPanel
         Margin = new Thickness(0, 14, 0, 10),
     };
 
-    /// «Enter create · Esc cancel» at the foot of the panel, pairs as everywhere (D-609); «save»
-    /// when a deck is edited.
-    private FrameworkElement Buttons()
-    {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 16, 0, 0) };
-        var make = new KeyPair(InputMap.Key(InputAction.Open), _editing is null ? Strings.KeysCreate : Strings.KeysSave);
-        row.Children.Add(KeysLine.Pair(new KeyAction(make, Create)));
-        var cancel = KeysLine.Pair(new KeyAction(KeyPairs.Cancel, () => Closed?.Invoke()));
-        cancel.Margin = new Thickness(KeysLine.PairGap, 0, 0, 0);
-        row.Children.Add(cancel);
-        return row;
-    }
+    /// «Enter create · Esc cancel», or «save» when a deck is edited: the pairs of the panel, shown in
+    /// the keys line of the window while it is open, as on the mockup (D-609).
+    public IReadOnlyList<KeyAction> KeyActions =>
+    [
+        new(new KeyPair(InputMap.Key(InputAction.Open), _editing is null ? Strings.KeysCreate : Strings.KeysSave), Create),
+        new(KeyPairs.Cancel, () => Closed?.Invoke()),
+    ];
 
     /// The folders of the deck after the panel: the chosen one first, the others kept; no folder
     /// takes them all away. Unchanged, they stay as they were.
@@ -424,12 +418,15 @@ sealed class DeckPanelLayer
 {
     private readonly Grid _over = new() { Background = Tokens.Brush("Scrim"), Visibility = Visibility.Collapsed };
     private readonly OfficeScene _scene;
+    private readonly Func<KeysLine?> _keys;
     private OfficeNewDeckPanel? _panel;
 
-    /// host: the screen; the layer goes over all of it.
-    public DeckPanelLayer(Panel host, OfficeScene scene)
+    /// host: the screen; the layer goes over all of it. keys: the keys line of the window under it,
+    /// which shows the pairs of the panel while it is open.
+    public DeckPanelLayer(Panel host, OfficeScene scene, Func<KeysLine?> keys)
     {
         _scene = scene;
+        _keys = keys;
         host.Children.Add(_over);
         _over.MouseDown += (_, e) =>
         {
@@ -453,6 +450,7 @@ sealed class DeckPanelLayer
 
         _panel = panel;
         _panel.Closed += Close;
+        _keys()?.Over(panel.KeyActions);
         _over.Children.Add(_panel);
         _over.Visibility = Visibility.Visible;
         Motion.Appear(_panel);
@@ -469,6 +467,7 @@ sealed class DeckPanelLayer
         _over.Children.Clear();
         _over.Visibility = Visibility.Collapsed;
         _panel = null;
+        _keys()?.Over(null);
         _scene.Focus();
     }
 }

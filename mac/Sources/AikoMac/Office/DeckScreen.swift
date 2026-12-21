@@ -181,8 +181,7 @@ final class DeckScreen: OfficeScreen {
 }
 
 struct DeckScreenView: View {
-    /// The narrowest a column of the row gets before the board scrolls sideways (mock-hz).
-    private static let least: CGFloat = 240
+    private static let least = PlanLook.columnMin
 
     @ObservedObject var screen: DeckScreen
     @ObservedObject var scene: OfficeScene
@@ -231,7 +230,6 @@ struct DeckScreenView: View {
         let selected = screen.pick == .ofRelease(release.number)
         return ClickRow(click: { screen.select(.ofRelease(release.number)) }) {
             HStack(alignment: .firstTextBaseline, spacing: 0) {
-                SmallText(" · ", Theme.quietText, size: Theme.textBody).fixedSize()
                 SmallText(BracketChoice.bracketed(release.name, selected), selected ? Theme.ink : Theme.muted, size: Theme.textBody, cut: true)
                 SmallText(" " + ProgressWords.of(release.criteria, \.done), Theme.quietText, size: Theme.textBody).fixedSize()
             }
@@ -335,6 +333,9 @@ struct DeckScreenView: View {
             if let bar {
                 let colour = OfficeLook.deckColour(screen.board?.deck.color)
                 FlatBar(divisions: FlatDivision.from(bar, { _ in colour }))
+            } else {
+                // Done and Shipped have no bar, only its room: their heads stand on the line of the others.
+                Color.clear.frame(height: Theme.barThick)
             }
         }
     }

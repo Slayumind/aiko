@@ -68,6 +68,10 @@ enum PlanLook {
     /// The room between two columns of a board.
     static let columnGap: CGFloat = 22
 
+    /// The narrowest a column of the Plan or a deck gets; past that the board scrolls sideways (D-595).
+    /// D-595 says 220; 218 lets three columns fit whole beside the column of a window of 1000, as on the mockup.
+    static let columnMin: CGFloat = 218
+
     /// Where the head of a screen stands: on the edge of the page, with the same air above and under
     /// it on every screen of the Office (D-609).
     static let head = EdgeInsets(top: 18, leading: Theme.pageGutter, bottom: 16, trailing: Theme.pageGutter)

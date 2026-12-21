@@ -25,9 +25,6 @@ sealed partial class OfficeDeckView : OfficeView
     private const double ColumnGap = 22;
     private static double Edge => OfficeParts.Gutter;
 
-    /// The narrowest a column of the row gets before the board scrolls sideways (mock-hz).
-    private const double MinColumn = 240;
-
     private readonly Grid _root = new() { Background = Tokens.Brush("Background") };
     private readonly StageSplit _split;
     private readonly ColumnDrag _drag;
@@ -101,7 +98,7 @@ sealed partial class OfficeDeckView : OfficeView
                 Refresh();
             }
         };
-        _layer = new DeckPanelLayer(_root, Scene);
+        _layer = new DeckPanelLayer(_root, Scene, () => Keys);
         _root.Loaded += (_, _) =>
         {
             Scene.PreviewKeyDown += OnKey;
@@ -253,11 +250,12 @@ sealed partial class OfficeDeckView : OfficeView
         return head;
     }
 
-    /// « · Harness for two 14 из 28»: the release of this month in the head; a click selects it.
+    /// «Harness for two 14 из 28»: the release of this month in the head, apart from the words before it
+    /// by the gap of the line; a click selects it.
     private FrameworkElement NowRelease(OfficeRelease release)
     {
         var selected = _pick is { Kind: DeckPickKind.Release } pick && pick.Number == release.Number;
-        var text = PlanLook.Body(" · ", "QuietText");
+        var text = PlanLook.Body("", "QuietText");
         text.Inlines.Add(new System.Windows.Documents.Run(BracketChoice.Bracketed(release.Name, selected)) { Foreground = Tokens.Brush(BracketChoice.Tone(selected)) });
         text.Inlines.Add(new System.Windows.Documents.Run(" " + ProgressWords.Of(release.Criteria, c => c.Done)) { Foreground = Tokens.Brush("QuietText") });
         var holder = new Border { Background = Brushes.Transparent, Cursor = Cursors.Hand, Child = text };
@@ -316,17 +314,22 @@ sealed partial class OfficeDeckView : OfficeView
     {
         var (top, head) = OfficeParts.Headline(name, count, "Muted", above);
         _heads.Add(head);
-        var block = new StackPanel();
+        // On the foot of the row of heads: a head with a month over its count is taller, and the others
+        // stand on its line, not over it.
+        var block = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom };
         block.Children.Add(top);
-        if (bar is not null)
+        top.Margin = new Thickness(0, 0, 0, Tokens.Get<double>("Space10"));
+        if (bar is null)
         {
-            top.Margin = new Thickness(0, 0, 0, Tokens.Get<double>("Space10"));
-            var line = new FlatBar { Height = FlatBar.Thick, Background = Tokens.Brush("Background") };
-            var colour = OfficeLook.DeckBrush(_board?.Deck.Color);
-            line.Show(FlatBar.From(bar, _ => colour));
-            block.Children.Add(line);
+            // Done and Shipped have no bar, only its room: their heads stand on the line of the others.
+            block.Children.Add(new Border { Height = FlatBar.Thick });
+            return block;
         }
 
+        var line = new FlatBar { Height = FlatBar.Thick, Background = Tokens.Brush("Background") };
+        var colour = OfficeLook.DeckBrush(_board?.Deck.Color);
+        line.Show(FlatBar.From(bar, _ => colour));
+        block.Children.Add(line);
         return block;
     }
 
@@ -340,7 +343,7 @@ sealed partial class OfficeDeckView : OfficeView
         return _rowGrid;
     }
 
-    /// The columns share the width of the stage, and never get narrower than MinColumn: past that
+    /// The columns share the width of the stage, and never get narrower than OfficeParts.ColumnMin: past that
     /// the board is wider than the stage and scrolls sideways.
     private void FitColumns()
     {
@@ -350,7 +353,7 @@ sealed partial class OfficeDeckView : OfficeView
         }
 
         var columns = _scale == DeckScale.Month ? _months.Count : _board.Columns.Count;
-        var least = (columns * MinColumn) + ((columns - 1) * ColumnGap);
+        var least = (columns * OfficeParts.ColumnMin) + ((columns - 1) * ColumnGap);
         var room = _scroll.ViewportWidth > 0 ? _scroll.ViewportWidth - Edge - (Edge - OfficeParts.BarRoom) : least;
         var width = Math.Max(least, room);
         _rowGrid.Width = width;
