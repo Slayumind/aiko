@@ -253,11 +253,12 @@ sealed partial class OfficeDeckView : OfficeView
         return head;
     }
 
-    /// « · Harness for two 14 из 28»: the release of this month in the head; a click selects it.
+    /// «Harness for two 14 из 28»: the release of this month in the head, apart from the words before it
+    /// by the gap of the line; a click selects it.
     private FrameworkElement NowRelease(OfficeRelease release)
     {
         var selected = _pick is { Kind: DeckPickKind.Release } pick && pick.Number == release.Number;
-        var text = PlanLook.Body(" · ", "QuietText");
+        var text = PlanLook.Body("", "QuietText");
         text.Inlines.Add(new System.Windows.Documents.Run(BracketChoice.Bracketed(release.Name, selected)) { Foreground = Tokens.Brush(BracketChoice.Tone(selected)) });
         text.Inlines.Add(new System.Windows.Documents.Run(" " + ProgressWords.Of(release.Criteria, c => c.Done)) { Foreground = Tokens.Brush("QuietText") });
         var holder = new Border { Background = Brushes.Transparent, Cursor = Cursors.Hand, Child = text };

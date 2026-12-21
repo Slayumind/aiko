@@ -74,16 +74,30 @@ public sealed class DeckHeadTests : IDisposable
         Assert.Equal(((System.Windows.Media.SolidColorBrush)Tokens.Brush("Background")).Color, ((System.Windows.Media.SolidColorBrush)panel.Background).Color);
     });
 
-    private OfficeScene Deck(DeckScale scale, double width)
+    [Fact]
+    public void The_release_of_the_month_stands_in_the_top_line_with_no_dot_before_it() => Window.Run(() =>
+    {
+        var month = OfficeStore.Today.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture);
+        var scene = Deck(DeckScale.Day, width: 1000, $$"""[{ "number": 1, "deck": "GAME", "name": "First", "month": "{{month}}", "order": 0 }]""");
+
+        // The words of the line are in its runs.
+        var line = Assert.Single(Window.All<System.Windows.Controls.TextBlock>(scene), text => Words(text).Contains("First", StringComparison.Ordinal));
+        Assert.StartsWith("First", Words(line), StringComparison.Ordinal);
+    });
+
+    private static string Words(System.Windows.Controls.TextBlock text) =>
+        text.Inlines.Count == 0 ? text.Text : string.Concat(text.Inlines.OfType<System.Windows.Documents.Run>().Select(run => run.Text));
+
+    private OfficeScene Deck(DeckScale scale, double width, string releases = "[]")
     {
         Motion.TurnOff();
         var folder = Path.Combine(_home.Root, "office");
         Directory.CreateDirectory(folder);
-        File.WriteAllText(Path.Combine(folder, "office.json"), """
+        File.WriteAllText(Path.Combine(folder, "office.json"), $$"""
             {
               "decks": [{ "code": "GAME", "name": "Game" }],
               "cards": [],
-              "releases": []
+              "releases": {{releases}}
             }
             """);
         var store = new OfficeStore(new AikoEnvironment("Main", ["main"]) { OfficeFolder = folder }, Dispatcher.CurrentDispatcher);
