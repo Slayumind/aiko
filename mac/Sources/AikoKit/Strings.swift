@@ -720,6 +720,7 @@ public enum Strings {
         "PlanCards": ("Cards", "Карточки"),
         "PlanDeckWeek": ("{0} · week", "{0} · неделя"),
         "PlanDeckMonths": ("{0} · by month", "{0} · по месяцам"),
+        "PlanNorm": ("norm {0}", "норма {0}"),
         "PlanKeyScale": ("scale", "масштаб"),
         "PlanKeyOpen": ("open", "открыть"),
         "PlanKeyClear": ("clear", "снять выбор"),
@@ -3017,6 +3018,9 @@ public enum Strings {
 
     /// {0} · by month
     public static var planDeckMonths: String { Strings.get("PlanDeckMonths") }
+
+    /// norm {0}
+    public static var planNorm: String { Strings.get("PlanNorm") }
 
     /// scale
     public static var planKeyScale: String { Strings.get("PlanKeyScale") }

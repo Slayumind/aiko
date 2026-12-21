@@ -709,6 +709,7 @@ public static class Strings
             ["PlanCards"] = ("Cards", "Карточки"),
             ["PlanDeckWeek"] = ("{0} · week", "{0} · неделя"),
             ["PlanDeckMonths"] = ("{0} · by month", "{0} · по месяцам"),
+            ["PlanNorm"] = ("norm {0}", "норма {0}"),
             ["PlanKeyScale"] = ("scale", "масштаб"),
             ["PlanKeyOpen"] = ("open", "открыть"),
             ["PlanKeyClear"] = ("clear", "снять выбор"),
@@ -3009,6 +3010,9 @@ public static class Strings
 
     /// {0} · by month
     public static string PlanDeckMonths => Get("PlanDeckMonths");
+
+    /// norm {0}
+    public static string PlanNorm => Get("PlanNorm");
 
     /// scale
     public static string PlanKeyScale => Get("PlanKeyScale");

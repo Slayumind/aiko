@@ -56,6 +56,34 @@ static class OfficeParts
 
     /// The head of a column: its name, quiet and cut short when the column is narrow, and its count
     /// at the right. The Plan and the deck screen take it, each with its own tones.
+    /// The head of a column of the Plan (Keyline .kx-headline): the name of the horizon as a head of
+    /// the set, its count at the right in the title size, and over the count a quiet line when the
+    /// count needs a reason, such as the norm of an over-full day. The two stand on one bottom line.
+    public static (DockPanel Line, Aiko.App.Head Name) Headline(string name, string count, string countTone, string? above)
+    {
+        var head = new Aiko.App.Head { Text = name, VerticalAlignment = VerticalAlignment.Bottom };
+        var right = new StackPanel
+        {
+            VerticalAlignment = VerticalAlignment.Bottom,
+            Margin = new Thickness(Tokens.Get<double>("Space12"), 0, 0, 0),
+        };
+        if (above is not null)
+        {
+            var reason = Widgets.Text(above, "TextSmall", "QuietText", FontWeights.Normal);
+            reason.HorizontalAlignment = HorizontalAlignment.Right;
+            right.Children.Add(reason);
+        }
+
+        var number = Widgets.Text(count, "TextTitle", countTone, FontWeights.Normal);
+        number.HorizontalAlignment = HorizontalAlignment.Right;
+        right.Children.Add(number);
+        var line = new DockPanel();
+        DockPanel.SetDock(right, Dock.Right);
+        line.Children.Add(right);
+        line.Children.Add(head);
+        return (line, head);
+    }
+
     public static DockPanel ColumnHead(TextBlock name, TextBlock count)
     {
         var top = new DockPanel();

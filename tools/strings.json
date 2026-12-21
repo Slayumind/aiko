@@ -4762,6 +4762,13 @@
     ]
   ],
   [
+    "PlanNorm",
+    [
+      "norm {0}",
+      "норма {0}"
+    ]
+  ],
+  [
     "PlanKeyScale",
     [
       "scale",

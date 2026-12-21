@@ -49,8 +49,23 @@ internal sealed class Head : FrameworkElement
         set => SetValue(ForegroundProperty, value);
     }
 
-    /// The small head of a panel or a column: HeadSmall, whatever the width of the window.
-    public bool Small { get; init; }
+    /// The small head of a panel or a column: HeadSmall, whatever the width of the window. A column
+    /// that grows past its threshold sets it again, and the head measures anew.
+    public bool Small
+    {
+        get => _small;
+        set
+        {
+            if (_small != value)
+            {
+                _small = value;
+                InvalidateMeasure();
+                InvalidateVisual();
+            }
+        }
+    }
+
+    private bool _small;
 
     /// A name typed by a person, such as the title of a card, keeps its own case.
     public bool Plain { get; init; }
