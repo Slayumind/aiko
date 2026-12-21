@@ -141,7 +141,11 @@ static class DocumentParts
         icon.Width = icon.Height = 14;
         icon.Margin = new Thickness(0, 0, 6, 0);
         var words = Line(name, "Muted");
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Background = Brushes.Transparent, HorizontalAlignment = HorizontalAlignment.Left, Children = { icon, words } };
+        words.TextWrapping = TextWrapping.Wrap;
+        icon.VerticalAlignment = VerticalAlignment.Top;
+        // A dock and not a stack: in a narrow panel the name wraps under itself instead of being cut.
+        DockPanel.SetDock(icon, Dock.Left);
+        var row = new DockPanel { LastChildFill = true, Background = Brushes.Transparent, HorizontalAlignment = HorizontalAlignment.Left, Children = { icon, words } };
         if (open is not null)
         {
             row.Cursor = Cursors.Hand;

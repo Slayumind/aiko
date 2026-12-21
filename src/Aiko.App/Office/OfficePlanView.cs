@@ -250,6 +250,8 @@ sealed class OfficePlanView : OfficeView
         var line = new DockPanel { Margin = OfficeParts.Head };
         var scale = new BracketChoice([Strings.PlanScaleDay, Strings.PlanScaleMonth], (int)_scale);
         scale.Picked += index => Rescale((PlanScale)index);
+        // The quiet words are cut with an ellipsis where the choice of the scale begins, Space14 before it.
+        scale.Margin = new Thickness(Tokens.Get<double>("Space14"), 0, 0, 0);
         DockPanel.SetDock(scale, Dock.Right);
         line.Children.Add(scale);
 
@@ -257,10 +259,14 @@ sealed class OfficePlanView : OfficeView
         var (title, words) = _scale == PlanScale.Day
             ? (Strings.PlanTakenForWeek, OfficeLook.Cards(count) + (Scene.Stores.Count > 1 ? " · " + Strings.PlanBothEnvironments : ""))
             : (Strings.PlanReleasesAndGoals, count.ToString(CultureInfo.CurrentCulture) + " · " + string.Format(CultureInfo.CurrentCulture, Strings.PlanMonthAndOn, MonthName(0)));
-        var text = new StackPanel { Orientation = Orientation.Horizontal };
-        text.Children.Add(Widgets.Text(title, "TextBody", "Ink", FontWeights.Medium));
+        var text = new DockPanel { LastChildFill = true };
+        var named = Widgets.Text(title, "TextBody", "Ink", FontWeights.Medium);
+        DockPanel.SetDock(named, Dock.Left);
+        text.Children.Add(named);
         var quiet = PlanLook.Body(words, "QuietText");
-        quiet.Margin = new Thickness(14, 0, 0, 0);
+        quiet.Margin = new Thickness(Tokens.Get<double>("Space14"), 0, 0, 0);
+        quiet.TextTrimming = TextTrimming.CharacterEllipsis;
+        quiet.TextWrapping = TextWrapping.NoWrap;
         text.Children.Add(quiet);
         line.Children.Add(text);
         return line;
