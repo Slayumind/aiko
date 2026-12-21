@@ -290,12 +290,13 @@ private struct IconChoice: View {
 }
 
 extension View {
-    /// The deck panel over a screen. A click beside the panel closes it, as a menu does.
+    /// The deck panel over a screen. A click beside the panel closes it, as a menu does. The screen
+    /// under it lies under the scrim, still there and quieter.
     func deckPanel(_ panel: NewDeckModel?, close: @escaping () -> Void) -> some View {
         overlay {
             if let panel {
                 ZStack(alignment: .top) {
-                    Color.clear
+                    Theme.scrim
                         .contentShape(Rectangle())
                         .onTapGesture(perform: close)
                     NewDeckPanel(model: panel)
