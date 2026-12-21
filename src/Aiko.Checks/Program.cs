@@ -408,6 +408,13 @@ static class Program
             return;
         }
 
+        // A started session comes back to its conversation only when it was saved: --try-stopped <report>
+        if (args is ["--try-stopped", var stoppedReport, ..])
+        {
+            Environment.Exit(StoppedCheck.Run(stoppedReport));
+            return;
+        }
+
         // No part of the window is made anew when what it shows is the same: --try-steady <report> [office folder]
         if (args is ["--try-steady", var steadyReport, ..])
         {
