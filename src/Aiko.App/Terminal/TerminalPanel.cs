@@ -245,7 +245,11 @@ sealed partial class TerminalPanel : UserControl
         _columns.ColumnDefinitions.Add(new ColumnDefinition());
         var listSide = new Grid();
         listSide.Children.Add(_list);
-        listSide.Children.Add(new Rule { Orientation = Orientation.Vertical, HorizontalAlignment = HorizontalAlignment.Right });
+        // The rule at the right of the column goes with the column: a folded column leaves no line
+        // at the edge of the window, and a sliding one keeps its rule.
+        var listRule = new Rule { Orientation = Orientation.Vertical, HorizontalAlignment = HorizontalAlignment.Right, Visibility = Visibility.Collapsed };
+        _list.SizeChanged += (_, e) => listRule.Visibility = e.NewSize.Width > 0 ? Visibility.Visible : Visibility.Collapsed;
+        listSide.Children.Add(listRule);
         _columns.Children.Add(listSide);
         listSide.Children.Add(_listDivider);
         _body.Children.Add(WorkSplit(_main));

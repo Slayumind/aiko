@@ -36,6 +36,17 @@ public sealed class ColumnToggleKeyTests
         Assert.Contains(Words(panel), text => text == Strings.KeysFold);
     });
 
+    [Fact]
+    public void A_folded_column_leaves_no_line_at_the_edge_of_the_window() => Window.Run(() =>
+    {
+        var panel = Shown(width: 640);
+
+        var atEdge = Window.All<Rule>(panel).Where(rule => rule.Orientation == Orientation.Vertical && rule.Visibility == System.Windows.Visibility.Visible && rule.ActualHeight > 0
+            && rule.TranslatePoint(new System.Windows.Point(0, 0), panel).X < 2);
+
+        Assert.Empty(atEdge);
+    });
+
     private static TerminalPanel Shown(double width)
     {
         Motion.TurnOff();
