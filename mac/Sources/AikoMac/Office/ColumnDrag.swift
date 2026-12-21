@@ -360,7 +360,8 @@ struct BoardStage<Head: View, Rows: View, Face: View>: View {
             let width = max(least * CGFloat(count) + gaps, room.size.width - 2 * Theme.pageGutter)
             let column = ((width - gaps) / CGFloat(max(1, count))).rounded(.down)
             VStack(spacing: 0) {
-                columns(column) { head($0) }
+                // The heads stand on the foot of their row: a month over a count lifts none of them.
+                columns(column, foot: true) { head($0) }
                     .padding(.horizontal, Theme.pageGutter)
                     .padding(.bottom, headBottom)
                     .offset(x: scrolled)
@@ -372,10 +373,10 @@ struct BoardStage<Head: View, Rows: View, Face: View>: View {
         }
     }
 
-    private func columns<Content: View>(_ width: CGFloat, @ViewBuilder _ content: @escaping (Int) -> Content) -> some View {
-        HStack(alignment: .top, spacing: PlanLook.columnGap) {
+    private func columns<Content: View>(_ width: CGFloat, foot: Bool = false, @ViewBuilder _ content: @escaping (Int) -> Content) -> some View {
+        HStack(alignment: foot ? .bottom : .top, spacing: PlanLook.columnGap) {
             ForEach(0..<count, id: \.self) { at in
-                VStack(alignment: .leading, spacing: 0) { content(at) }.frame(width: width, alignment: .topLeading)
+                VStack(alignment: .leading, spacing: 0) { content(at) }.frame(width: width, alignment: foot ? .bottomLeading : .topLeading)
             }
         }
     }

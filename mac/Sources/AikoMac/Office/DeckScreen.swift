@@ -335,6 +335,9 @@ struct DeckScreenView: View {
             if let bar {
                 let colour = OfficeLook.deckColour(screen.board?.deck.color)
                 FlatBar(divisions: FlatDivision.from(bar, { _ in colour }))
+            } else {
+                // Done and Shipped have no bar, only its room: their heads stand on the line of the others.
+                Color.clear.frame(height: Theme.barThick)
             }
         }
     }
