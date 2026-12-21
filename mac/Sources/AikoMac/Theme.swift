@@ -141,6 +141,9 @@ enum Theme {
     static let dataOrchid = colour(Swatch.dataOrchid)
     static let dataRose = colour(Swatch.dataRose)
 
+    /// The crimson of Keyline: a mass, and the copy of a broken word. Never a colour of words.
+    static let pulse = colour(Swatch.pulse)
+
     /// The colour of a limit in the window. The ring of the menu bar icon keeps its own colours.
     static func tone(_ tone: LimitTone) -> Color {
         switch tone {
