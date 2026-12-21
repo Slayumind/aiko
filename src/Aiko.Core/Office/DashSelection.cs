@@ -108,6 +108,8 @@ public static class DashSelection
     public const double LeastStage = 228;
 
     /// Whether the panel takes the whole stage: something is selected and the room left of the
-    /// panel is under LeastStage.
-    public static bool PanelOnly(bool selected, double room) => selected && room < LeastStage;
+    /// panel is under LeastStage. The room is the stage less the width the panel asks for, its saved
+    /// width or the default, before it is kept to a share of the stage (PaneWidths), as in the mockup.
+    public static bool PanelOnly(bool selected, double stage, double? saved) =>
+        selected && stage - (saved ?? PaneWidths.Default(Pane.Dashboard)) < LeastStage;
 }

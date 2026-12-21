@@ -168,7 +168,7 @@ sealed class OfficeDashboardView : OfficeView
     /// In a narrow window a selection gives the panel the whole stage; Esc brings the columns back.
     /// Spend always has its panel beside the columns.
     private void FitPanel() =>
-        _split.PanelOnly = !_spend && DashSelection.PanelOnly(_split.Panel is not null, _split.Room);
+        _split.PanelOnly = !_spend && DashSelection.PanelOnly(_split.Panel is not null, _split.ActualWidth, Scene.Panes.Saved(Pane.Dashboard));
 
     /// «НЕДЕЛЯ 7–13 ДЕКАБРЯ  сделано 46» or «ВЫПУЩЕНО ЗА 90 ДНЕЙ  16 релизов · октябрь — декабрь»,
     /// then «[сделано] расход» and the scale.

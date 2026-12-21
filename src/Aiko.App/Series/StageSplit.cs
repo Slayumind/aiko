@@ -147,9 +147,6 @@ sealed class StageSplit : Grid
         }
     }
 
-    /// The room left of the panel at its width in this window, whether the panel is shown or not.
-    public double Room => ActualWidth - Shown;
-
     /// The scroll of the panel, for a screen that keeps its place when the panel is drawn again.
     public ScrollViewer PanelScroll => _panel;
 

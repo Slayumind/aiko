@@ -203,7 +203,8 @@ public class OfficeDashboardCaseTests
     {
         foreach (var row in Cases.GetProperty("panelOnly").GetProperty("rows").EnumerateArray())
         {
-            Assert.Equal(row[2].GetBoolean(), DashSelection.PanelOnly(row[0].GetBoolean(), row[1].GetDouble()));
+            double? saved = row[2].ValueKind == JsonValueKind.Null ? null : row[2].GetDouble();
+            Assert.Equal(row[3].GetBoolean(), DashSelection.PanelOnly(row[0].GetBoolean(), row[1].GetDouble(), saved));
         }
     }
 }

@@ -20,6 +20,9 @@ final class PaneMemory: ObservableObject {
         PaneWidths.shown(pane, saved: widths[pane] ?? load(pane), window: window)
     }
 
+    /// The width the owner left the panel at, before it is kept to a share of the window.
+    func saved(_ pane: Pane) -> Double? { widths[pane] ?? load(pane) }
+
     func keep(_ pane: Pane, _ width: Double) {
         widths[pane] = width
         save(pane, width)
@@ -113,9 +116,10 @@ struct StageSplit<Stage: View, Panel: View>: View {
     /// A new panel starts from the top.
     var panelId: AnyHashable = 0
     let dismissed: () -> Void
-    /// Whether the panel takes the whole width for the room left of it: a selection in a narrow
-    /// window (DashSelection.panelOnly). Esc, which clears the selection, brings the picture back.
-    var panelOnly: (CGFloat) -> Bool = { _ in false }
+    /// Whether the panel takes the whole width of a stage this wide, with the width it has saved: a
+    /// selection in a narrow window (DashSelection.panelOnly). Esc, which clears the selection, brings
+    /// the picture back.
+    var panelOnly: (CGFloat, Double?) -> Bool = { _, _ in false }
     @ViewBuilder let stage: () -> Stage
     @ViewBuilder let panel: () -> Panel
 
@@ -124,7 +128,7 @@ struct StageSplit<Stage: View, Panel: View>: View {
 
     var body: some View {
         GeometryReader { box in
-            let only = shown && panelOnly(box.size.width - memory.shown(pane, window: box.size.width))
+            let only = shown && panelOnly(box.size.width, memory.saved(pane))
             HStack(spacing: 0) {
                 if only {
                     ScrollView { panel().frame(width: box.size.width, alignment: .topLeading) }.id(panelId)

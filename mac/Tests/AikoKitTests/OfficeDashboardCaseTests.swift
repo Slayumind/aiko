@@ -197,7 +197,7 @@ struct OfficeDashboardCaseTests {
     func aSelectionInANarrowWindowTakesTheWholeStage() {
         for row in Self.cases["panelOnly"]?["rows"]?.arrayValue ?? [] {
             let parts = row.arrayValue ?? []
-            #expect(DashSelection.panelOnly(parts[0].boolValue ?? false, room: parts[1].doubleValue ?? 0) == parts[2].boolValue)
+            #expect(DashSelection.panelOnly(parts[0].boolValue ?? false, stage: parts[1].doubleValue ?? 0, saved: parts[2].doubleValue) == parts[3].boolValue)
         }
     }
 

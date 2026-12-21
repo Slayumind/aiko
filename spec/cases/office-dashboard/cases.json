@@ -186,7 +186,7 @@
     "gaps": [[1, 2], [1.25, 2.4], [1.5, 2], [2, 2]]
   },
   "panelOnly": {
-    "comment": "In a narrow window a selection gives the panel the whole stage (DashSelection.PanelOnly, release Cyberlution): when the room left of the panel is under 228, the columns go and Esc brings them back. Without a selection there is no panel. A row is [selected, room left of the panel, panel only].",
-    "rows": [[true, 227, true], [true, 228, false], [false, 100, false], [true, 0, true]]
+    "comment": "In a narrow window a selection gives the panel the whole stage (DashSelection.PanelOnly, release Cyberlution): when the room left of the panel is under 228, the columns go and Esc brings them back. The room is the stage less the width the panel asks for, its saved width or 280, before it is kept to 45 % of the stage, as in the mockup. So a window of 720 with the column of 252 is narrow, and a window of 640 or 700, whose column folds, is not. Without a selection there is no panel. A row is [selected, width of the stage, saved width of the panel or null, panel only].",
+    "rows": [[true, 468, null, true], [true, 640, null, false], [true, 700, null, false], [true, 508, null, false], [true, 507, null, true], [true, 600, 400, true], [false, 300, null, false], [true, 0, null, true]]
   }
 }

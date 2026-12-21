@@ -163,7 +163,7 @@ struct DashScreenView: View {
             ScreenSplit(
                 screen: screen, pane: .dashboard, memory: scene.panes, says: screen.spend || screen.pick != nil,
                 panelId: screen.spend ? "spend" : "\(String(describing: screen.pick))",
-                panelOnly: { room in !screen.spend && DashSelection.panelOnly(screen.pick != nil, room: room) }
+                panelOnly: { stage, saved in !screen.spend && DashSelection.panelOnly(screen.pick != nil, stage: Double(stage), saved: saved) }
             ) {
                 VStack(alignment: .leading, spacing: 0) {
                     if screen.spend { spend(window.size.width) } else { done(window.size.width) }

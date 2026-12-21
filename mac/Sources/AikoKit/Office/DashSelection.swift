@@ -123,8 +123,9 @@ public enum DashSelection {
     public static let leastStage: Double = 228
 
     /// Whether the panel takes the whole stage: something is selected and the room left of the
-    /// panel is under leastStage.
-    public static func panelOnly(_ selected: Bool, room: Double) -> Bool {
-        selected && room < leastStage
+    /// panel is under leastStage. The room is the stage less the width the panel asks for, its saved
+    /// width or the default, before it is kept to a share of the stage (PaneWidths), as in the mockup.
+    public static func panelOnly(_ selected: Bool, stage: Double, saved: Double?) -> Bool {
+        selected && stage - (saved ?? PaneWidths.defaultWidth(.dashboard)) < leastStage
     }
 }
