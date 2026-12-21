@@ -6049,6 +6049,13 @@
     ]
   ],
   [
+    "SearchShipped",
+    [
+      "shipped",
+      "выпущен"
+    ]
+  ],
+  [
     "SearchConversationHead",
     [
       "{0} · {1} · conversation",

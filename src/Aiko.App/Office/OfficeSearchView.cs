@@ -238,7 +238,7 @@ sealed class OfficeSearchView : OfficeView
     private FrameworkElement Row(SearchItem item)
     {
         var selected = item.Key == _pick;
-        var row = _look.Row(item, Where(item), lit: _pick is null || selected, selected);
+        var row = _look.Row(item, Where(item), When(item), lit: _pick is null || selected, selected);
         if (selected)
         {
             _pickedRow = row;
@@ -266,9 +266,18 @@ sealed class OfficeSearchView : OfficeView
     private string Where(SearchItem item) => item.Group switch
     {
         SearchGroup.Conversations => item.Key.Environment + " · " + item.Folder,
-        SearchGroup.Releases => _look.DeckName(item.Deck) + " · " + SearchLook.MonthWord(item.Month),
-        SearchGroup.Cards => _look.DeckName(item.Deck) + " · " + (item.Horizon is { } when ? OfficeLook.WhenWord(when) : ""),
+        // A card and a release name their deck only; when stands in the last column (Cyberlution).
         _ => _look.DeckName(item.Deck),
+    };
+
+    /// The last column of a row, as on the mockup: «выпущен» for a shipped release, the month of the
+    /// others or «позже», the horizon of a card, the day of what is archived and of a conversation.
+    internal static string When(SearchItem item) => item.Group switch
+    {
+        // A release row carries the day it shipped, and only a shipped one has it.
+        SearchGroup.Releases => item.When is not null ? Strings.SearchShipped : SearchLook.MonthWord(item.Month),
+        SearchGroup.Cards => item.Horizon is { } when ? OfficeLook.WhenWord(when) : "",
+        _ => SearchLook.Date(item.When),
     };
 
     private string Nothing() =>

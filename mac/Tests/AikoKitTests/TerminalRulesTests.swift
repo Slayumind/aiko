@@ -298,4 +298,15 @@ struct TerminalRulesTests {
                 == strings(row["titles"]))
         }
     }
+
+    @Test
+    func whileSomebodyWaitsTheNumberTakesTheTrayIcon() {
+        for row in SpecCases.json("notices")["tray"]?["rows"]?.arrayValue ?? [] {
+            let parts = row.arrayValue ?? []
+            let kind = BadgeKind(rawValue: (parts[0].stringValue ?? "").lowercased()) ?? .none
+            let badge = SessionBadge(kind: kind, count: Int(parts[1].int64Value ?? 0))
+            #expect(badge.text == parts[2].stringValue)
+            #expect(badge.fillsIcon == parts[3].boolValue)
+        }
+    }
 }

@@ -39,49 +39,20 @@ static class RingIcon
     /// seen on it on any taskbar; the tray icon has no plate.
     internal static byte[] RenderPng(int size, CardRow? ring, CardRow? dot, IconFrame? frame = null, ImageSource? face = null, SessionBadge? badge = null, bool plate = false)
     {
-        // Drawing happens in a 16 unit grid and is scaled to the real size, so 16, 24 and 32 px
-        // icons keep the same proportions.
-        var scale = size / 16.0;
         var now = frame ?? IconFrame.Rings;
         var visual = new DrawingVisual();
         using (var context = visual.RenderOpen())
         {
-            var centre = new Point(8 * scale, 8 * scale);
-            var cut = badge is { } shown ? BadgeDrawing.CutUnder(size, shown) : null;
-            if (cut is not null)
+            // In the tray the corner is too tight for a chip: while somebody waits the number takes
+            // the whole icon and the rings wait (Keyline, the count chip). The taskbar button keeps
+            // its picture and gets the chip in its corner.
+            if (!plate && badge is { FillsIcon: true } filling)
             {
-                context.PushClip(cut);
+                BadgeDrawing.Fill(context, size, filling);
             }
-
-            if (plate)
+            else
             {
-                DrawPlate(context, size);
-            }
-
-            if (now.RingOpacity > 0)
-            {
-                context.PushTransform(new ScaleTransform(now.RingScale, now.RingScale, centre.X, centre.Y));
-                context.PushOpacity(now.RingOpacity);
-                DrawRings(context, centre, scale, ring, dot, now.RingSweep, plate);
-                context.Pop();
-                context.Pop();
-            }
-
-            if (face is not null && now.ShowsFace)
-            {
-                context.PushTransform(new ScaleTransform(now.FaceScale, now.FaceScale, centre.X, centre.Y));
-                context.PushOpacity(now.FaceOpacity);
-                // On the plate the face takes the whole place of the rings, inside its edge.
-                var inset = plate ? size * PlateInset : 0;
-                context.DrawImage(face, new Rect(inset, inset, size - (2 * inset), size - (2 * inset)));
-                context.Pop();
-                context.Pop();
-            }
-
-            if (cut is not null)
-            {
-                context.Pop();
-                BadgeDrawing.DrawInCorner(context, size, badge!);
+                DrawPicture(context, size, ring, dot, now, face, badge, plate);
             }
         }
 
@@ -93,6 +64,51 @@ static class RingIcon
         using var stream = new MemoryStream();
         encoder.Save(stream);
         return stream.ToArray();
+    }
+
+    /// The rings and the face, and the chip of the sessions in the corner over them.
+    private static void DrawPicture(DrawingContext context, int size, CardRow? ring, CardRow? dot, IconFrame now, ImageSource? face, SessionBadge? badge, bool plate)
+    {
+        // Drawing happens in a 16 unit grid and is scaled to the real size, so 16, 24 and 32 px
+        // icons keep the same proportions.
+        var scale = size / 16.0;
+        var centre = new Point(8 * scale, 8 * scale);
+        var cut = badge is { } shown ? BadgeDrawing.CutUnder(size, shown) : null;
+        if (cut is not null)
+        {
+            context.PushClip(cut);
+        }
+
+        if (plate)
+        {
+            DrawPlate(context, size);
+        }
+
+        if (now.RingOpacity > 0)
+        {
+            context.PushTransform(new ScaleTransform(now.RingScale, now.RingScale, centre.X, centre.Y));
+            context.PushOpacity(now.RingOpacity);
+            DrawRings(context, centre, scale, ring, dot, now.RingSweep, plate);
+            context.Pop();
+            context.Pop();
+        }
+
+        if (face is not null && now.ShowsFace)
+        {
+            context.PushTransform(new ScaleTransform(now.FaceScale, now.FaceScale, centre.X, centre.Y));
+            context.PushOpacity(now.FaceOpacity);
+            // On the plate the face takes the whole place of the rings, inside its edge.
+            var inset = plate ? size * PlateInset : 0;
+            context.DrawImage(face, new Rect(inset, inset, size - (2 * inset), size - (2 * inset)));
+            context.Pop();
+            context.Pop();
+        }
+
+        if (cut is not null)
+        {
+            context.Pop();
+            BadgeDrawing.DrawInCorner(context, size, badge!);
+        }
     }
 
     /// The room between the edge of the plate and a face on it, of the size of the icon.

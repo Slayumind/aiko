@@ -233,9 +233,10 @@ final class SearchScreen: OfficeScreen {
 }
 
 struct SearchScreenView: View {
-    /// The columns of a row, as on the mockup: the signs, the title, the place and the date.
+    /// The columns of a row, as on the mockup of Cyberlution: the signs, the title, the deck at most 132
+    /// wide with its name cut and its icon kept, and when: at least 7ch, wider for «на неделе».
     private static let signColumn: CGFloat = 30
-    private static let placeColumn: CGFloat = 222
+    private static let placeColumn: CGFloat = 132
     private static let dateColumn: CGFloat = 50
     private static let gap: CGFloat = 10
 
@@ -328,8 +329,10 @@ struct SearchScreenView: View {
         }
     }
 
-    /// A row: the sign, the title with the match in ink and a release's «13/28» quiet at its right, the
-    /// place with the deck icon, the date. A row not chosen while another is goes under the veil. A
+    /// A row as on the Plan (Cyberlution): the sign, the title with the match in ink, which wraps and
+    /// takes all the room, a release's «13/28» quiet at its right, the deck with its icon and when, both
+    /// on the first line of the title: the month of a release, the horizon of a card, the day of what is
+    /// archived and of a conversation. A row not chosen while another is goes under the veil. A
     /// double click opens it.
     private func row(_ item: SearchItem) -> some View {
         let selected = item.key == screen.pick
@@ -337,7 +340,8 @@ struct SearchScreenView: View {
             HStack(alignment: .firstTextBaseline, spacing: Self.gap) {
                 SignCell(sign: item.sign).frame(width: Self.signColumn)
                 HStack(alignment: .firstTextBaseline, spacing: Self.gap) {
-                    MatchedTitle(parts: item.title, tone: selected ? Theme.ink : Theme.muted)
+                    MatchedTitle(parts: item.title, tone: selected ? Theme.ink : Theme.muted, wraps: true)
+                        .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                     if let count = item.count { SmallText(count, Theme.quietText).fixedSize() }
                 }
@@ -346,9 +350,11 @@ struct SearchScreenView: View {
                     if item.group != .conversations { DeckIcon(deck: scene.deck(item.deck)) }
                     SmallText(place(item), Theme.quietText, cut: true)
                 }
-                .frame(width: Self.placeColumn, alignment: .leading)
-                SmallText(item.when.map(OfficeLook.rowDate) ?? "", Theme.quietText).fixedSize()
-                    .frame(width: Self.dateColumn, alignment: .trailing)
+                // At most 132; in a narrow row the deck gives way before the title does.
+                .frame(minWidth: 0, maxWidth: Self.placeColumn, alignment: .leading)
+                .layoutPriority(-1)
+                SmallText(when(item), Theme.quietText).fixedSize()
+                    .frame(minWidth: Self.dateColumn, alignment: .trailing)
             }
             .shaded(screen.pick != nil && !selected)
         }
@@ -360,14 +366,23 @@ struct SearchScreenView: View {
         .tip(item.title.map(\.text).joined())
     }
 
-    /// The words at the right of a row: «Work · kodiaks», «Small Projects · декабрь», «Garden Planner
-    /// App».
+    /// The place of a row: «Work · kodiaks» for a conversation; a card and a release name their deck
+    /// only; when stands in the last column (Cyberlution).
     private func place(_ item: SearchItem) -> String {
         switch item.group {
         case .conversations: item.key.environment + " · " + (item.folder ?? "")
-        case .releases: scene.deckName(item.deck) + " · " + (item.month.map { OfficeLook.month($0) } ?? Strings.searchLater)
-        case .cards: scene.deckName(item.deck) + " · " + (item.horizon.map(OfficeLook.whenWord) ?? "")
-        case .archive: scene.deckName(item.deck)
+        default: scene.deckName(item.deck)
+        }
+    }
+
+    /// The last column of a row, as on the mockup: «выпущен» for a shipped release, the month of the
+    /// others or «позже», the horizon of a card, the day of what is archived and of a conversation.
+    private func when(_ item: SearchItem) -> String {
+        switch item.group {
+        // A release row carries the day it shipped, and only a shipped one has it.
+        case .releases: item.when != nil ? Strings.searchShipped : item.month.map { OfficeLook.month($0) } ?? Strings.searchLater
+        case .cards: item.horizon.map(OfficeLook.whenWord) ?? ""
+        default: item.when.map(OfficeLook.rowDate) ?? ""
         }
     }
 }

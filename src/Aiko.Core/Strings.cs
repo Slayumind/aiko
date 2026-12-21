@@ -892,6 +892,7 @@ public static class Strings
             ["SearchChecklist"] = ("Checklist · {0} of {1}", "Чек-лист · {0} из {1}"),
             ["SearchLastComment"] = ("Last comment · {0}", "Последний комментарий · {0}"),
             ["SearchLater"] = ("later", "позже"),
+            ["SearchShipped"] = ("shipped", "выпущен"),
             ["SearchConversationHead"] = ("{0} · {1} · conversation", "{0} · {1} · разговор"),
             ["SearchLast"] = ("Last", "Последний"),
             ["SearchState"] = ("State", "Состояние"),
@@ -3561,6 +3562,9 @@ public static class Strings
 
     /// later
     public static string SearchLater => Get("SearchLater");
+
+    /// shipped
+    public static string SearchShipped => Get("SearchShipped");
 
     /// {0} · {1} · conversation
     public static string SearchConversationHead => Get("SearchConversationHead");
