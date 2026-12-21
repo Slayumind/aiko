@@ -109,11 +109,12 @@ sealed class SearchLook(PlanLook plan)
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(width) });
         }
 
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        foreach (var width in new[] { Gap, WhereColumn, Gap })
-        {
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(width) });
-        }
+        // The title and the deck share the room two to one, and the deck stops at 132: in a wide row the
+        // title takes all the rest, in a narrow one the deck gives way before the title does.
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(2, GridUnitType.Star) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Gap) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MaxWidth = WhereColumn });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Gap) });
 
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto, MinWidth = DateColumn });
 

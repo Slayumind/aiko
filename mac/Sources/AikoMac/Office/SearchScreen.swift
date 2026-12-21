@@ -350,7 +350,9 @@ struct SearchScreenView: View {
                     if item.group != .conversations { DeckIcon(deck: scene.deck(item.deck)) }
                     SmallText(place(item), Theme.quietText, cut: true)
                 }
-                .frame(width: Self.placeColumn, alignment: .leading)
+                // At most 132; in a narrow row the deck gives way before the title does.
+                .frame(minWidth: 0, maxWidth: Self.placeColumn, alignment: .leading)
+                .layoutPriority(-1)
                 SmallText(when(item), Theme.quietText).fixedSize()
                     .frame(minWidth: Self.dateColumn, alignment: .trailing)
             }
