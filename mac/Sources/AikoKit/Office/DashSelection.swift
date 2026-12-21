@@ -117,4 +117,15 @@ public enum DashSelection {
             KeyPairs.search,
         ]
     }
+
+    /// The least room the columns keep beside the panel: in a narrower window a selection gives the
+    /// panel the whole stage, and Esc brings the columns back (release Cyberlution).
+    public static let leastStage: Double = 228
+
+    /// Whether the panel takes the whole stage: something is selected and the room left of the
+    /// panel is under leastStage. The room is the stage less the width the panel asks for, its saved
+    /// width or the default, before it is kept to a share of the stage (PaneWidths), as in the mockup.
+    public static func panelOnly(_ selected: Bool, stage: Double, saved: Double?) -> Bool {
+        selected && stage - (saved ?? PaneWidths.defaultWidth(.dashboard)) < leastStage
+    }
 }

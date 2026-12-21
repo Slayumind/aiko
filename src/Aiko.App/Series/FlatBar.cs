@@ -99,6 +99,21 @@ sealed class FlatBar : PixelElement
         Unloaded += (_, _) => HideTip();
     }
 
+    /// One gap between every two divisions, groups too: a column of the dashboard, where the colour
+    /// tells the decks apart (release Cyberlution). Null keeps BarGap inside a group and GroupGap
+    /// between groups.
+    public double? Step
+    {
+        get => _step;
+        set
+        {
+            _step = value;
+            InvalidateVisual();
+        }
+    }
+
+    private double? _step;
+
     /// The divisions run down from the top instead of from the left: a column of the dashboard.
     public Orientation Orientation { get; init; } = Orientation.Horizontal;
 
@@ -255,7 +270,7 @@ sealed class FlatBar : PixelElement
         var count = _divisions.Count;
         var changes = Enumerable.Range(1, Math.Max(0, count - 1)).Count(at => Splits(at));
         double Room(double inside, double between) => pixels - ((count - 1 - changes) * inside) - (changes * between);
-        if (Room(Math.Round(Gap * scale), Math.Round(GroupGap * scale)) >= count)
+        if (Room(Math.Round((Step ?? Gap) * scale), Math.Round(GroupGap * scale)) >= count)
         {
             return 0;
         }
@@ -267,14 +282,15 @@ sealed class FlatBar : PixelElement
     private bool Splits(int at)
     {
         var (before, after) = (_divisions[at - 1], _divisions[at]);
-        return !before.Free && !after.Free && before.Group != after.Group;
+        return Step is null && !before.Free && !after.Free && before.Group != after.Group;
     }
 
     /// The gap before a division: GroupGap where one group ends and another begins, BarGap inside a
-    /// group and next to a free place; less when the bar is tight (Tightness).
+    /// group and next to a free place, Step everywhere when it is set; less when the bar is tight
+    /// (Tightness).
     private double GapBefore(int at) => _tight switch
     {
-        0 => Splits(at) ? GroupGap : Gap,
+        0 => Splits(at) ? GroupGap : Step ?? Gap,
         1 => _pixel,
         _ => Splits(at) ? _pixel : 0,
     };

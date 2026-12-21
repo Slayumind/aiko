@@ -30,30 +30,29 @@ sealed class DashPanel(PlanLook look, IReadOnlyList<DashOffice> offices, Action<
         return panel;
     }
 
-    /// The panel of Spend (D-595, mock-sp): the environments, a click picks one and turns the numbers
-    /// into its shares, and under each the limits of its agents (AIKO-716); then the agents, the decks,
-    /// the releases, the skills and the subagents.
-    public static FrameworkElement Spend(string title, IReadOnlyList<(string Environment, IReadOnlyList<AccountView> Accounts)> environments, SpendView? view, PlanLook look, Func<SpendRow, string> release, Action<string> pickEnvironment)
+    /// The panel of Spend (D-595, release Cyberlution): the environments, a click picks one and turns
+    /// the numbers into its shares, and under each the limits of its agents (AIKO-716); then the
+    /// agents, the decks and the releases with the icon of their deck, the skills and the subagents.
+    /// Names on the left, numbers on the right. The head of the stage names the window, so the panel
+    /// does not repeat it.
+    public static FrameworkElement Spend(IReadOnlyList<(string Environment, IReadOnlyList<AccountView> Accounts)> environments, SpendView? view, PlanLook look, Func<SpendRow, (string Name, string? Deck)> release, Action<string> pickEnvironment)
     {
         var panel = new StackPanel { Margin = OfficeParts.PanelInset };
         IEnumerable<FrameworkElement> Parts()
         {
-            yield return Title(title);
-            yield return PlanLook.Label(Strings.DashSpendEnvironments);
+            yield return Section(Strings.DashSpendEnvironments, first: true);
             foreach (var (environment, accounts) in environments)
             {
                 var weight = view?.Environments.FirstOrDefault(e => e.Name == environment)?.Weight;
-                var name = BracketChoice.Bracketed(environment, view?.Environment == environment);
-                var pair = (Grid)PlanLook.Pair(name, weight is { } w && view is not null ? SpendBoard.Words(w, view with { Environment = null }) : "");
-                pair.Children.OfType<TextBlock>().Last().TextWrapping = TextWrapping.Wrap;
-                pair.Cursor = System.Windows.Input.Cursors.Hand;
-                pair.Background = Brushes.Transparent;
-                pair.MouseLeftButtonUp += (_, e) =>
+                var picked = view?.Environment == environment;
+                var row = CutRow(null, BracketChoice.Bracketed(environment, picked), weight is { } w && view is not null ? SpendBoard.Words(w, view with { Environment = null }) : "", BracketChoice.Tone(picked), slot: false);
+                row.Cursor = System.Windows.Input.Cursors.Hand;
+                row.MouseLeftButtonUp += (_, e) =>
                 {
                     e.Handled = true;
                     pickEnvironment(environment);
                 };
-                yield return pair;
+                yield return row;
                 yield return Accounts(accounts);
             }
 
@@ -67,43 +66,86 @@ sealed class DashPanel(PlanLook look, IReadOnlyList<DashOffice> offices, Action<
             // One agent is the whole sum: its number would only repeat it.
             if (view.Providers.Count > 1)
             {
-                yield return PlanLook.Label(Strings.SpendHeadProviders + unit);
+                yield return Section(Strings.SpendHeadProviders + unit);
                 foreach (var agent in view.Providers)
                 {
-                    yield return PlanLook.Pair(AgentCatalog.Find(agent.Name)?.Name ?? agent.Name, SpendBoard.Short(agent.Weight, view), wordWidth: 200);
+                    yield return CutRow(AgentSign.Draw(agent.Name, "Muted"), AgentCatalog.Find(agent.Name)?.Name ?? agent.Name, SpendBoard.Short(agent.Weight, view));
                 }
             }
 
-            yield return PlanLook.Label(Strings.SpendHeadDecks + unit);
-            // The names are cut, not the numbers: a long deck name ends in «…».
+            yield return Section(Strings.SpendHeadDecks + unit);
             foreach (var deck in view.Decks)
             {
-                yield return PlanLook.Pair(look.DeckName(deck.Deck ?? ""), SpendBoard.Short(deck.Weight, view), wordWidth: 200);
+                yield return CutRow(OfficeLook.DeckIcon(look.Deck(deck.Deck ?? ""), GlyphSize.List), look.DeckName(deck.Deck ?? ""), SpendBoard.Short(deck.Weight, view));
+            }
+
+            // A release is one row with the icon of its own deck (hole 18 of the mockup).
+            if (view.Releases.Count > 0)
+            {
+                yield return Section(Strings.SpendHeadReleases);
+                foreach (var row in view.Releases)
+                {
+                    var (name, deck) = release(row);
+                    yield return CutRow(OfficeLook.DeckIcon(look.Deck(deck ?? ""), GlyphSize.List), name, SpendBoard.Short(row.Weight, view));
+                }
             }
 
             // The unit stands in the head of the decks; the rows carry only the number.
-            foreach (var (head, rows, name) in new (string, IReadOnlyList<SpendRow>, Func<SpendRow, string>)[]
-            {
-                (Strings.SpendHeadReleases, view.Releases, release),
-                (Strings.SpendHeadSkills, view.Skills, row => row.Name),
-                (Strings.SpendHeadAgents, view.Agents, row => row.Name),
-            })
+            foreach (var (head, rows) in new (string, IReadOnlyList<SpendRow>)[] { (Strings.SpendHeadSkills, view.Skills), (Strings.SpendHeadAgents, view.Agents) })
             {
                 if (rows.Count == 0)
                 {
                     continue;
                 }
 
-                yield return PlanLook.Label(head);
+                yield return Section(head);
                 foreach (var row in rows)
                 {
-                    yield return PlanLook.Pair(name(row), SpendBoard.Short(row.Weight, view), wordWidth: 200);
+                    yield return CutRow(null, row.Name, SpendBoard.Short(row.Weight, view));
                 }
             }
         }
 
         Fill(panel, Parts());
         return panel;
+    }
+
+    /// The quiet head of a cut: Space16 over it, Space6 under it; the first one has nothing over it.
+    private static TextBlock Section(string words, bool first = false)
+    {
+        var label = PlanLook.Label(words, first);
+        label.Margin = new Thickness(0, first ? 0 : Tokens.Get<double>("Space16"), 0, Tokens.Get<double>("Space6"));
+        return label;
+    }
+
+    /// A row of a cut (the mockup .cutrow): the icon in a column of 14, the name muted and cut short
+    /// with its whole text in the tip, the number in ink at the right edge. A row with no icon keeps
+    /// the column empty, so all names start at one line; a row of an environment has no such column.
+    private static Grid CutRow(FrameworkElement? icon, string name, string value, string tone = "Muted", bool slot = true)
+    {
+        var space = Tokens.Get<double>("Space8");
+        var row = new Grid { Background = Brushes.Transparent, Margin = new Thickness(0, Tokens.Get<double>("Space2"), 0, Tokens.Get<double>("Space2")) };
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(slot ? (double)GlyphSize.List + space : 0) });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        if (icon is not null)
+        {
+            icon.HorizontalAlignment = HorizontalAlignment.Left;
+            icon.VerticalAlignment = VerticalAlignment.Center;
+            row.Children.Add(icon);
+        }
+
+        var words = PlanLook.Body(name, tone);
+        words.TextTrimming = TextTrimming.CharacterEllipsis;
+        words.ToolTip = name;
+        Grid.SetColumn(words, 1);
+        row.Children.Add(words);
+        var number = PlanLook.Body(value, "Ink");
+        number.Margin = new Thickness(space, 0, 0, 0);
+        number.HorizontalAlignment = HorizontalAlignment.Right;
+        Grid.SetColumn(number, 2);
+        row.Children.Add(number);
+        return row;
     }
 
     /// The limits of the agents of one environment: «Claude  5ч  31%  2ч 10м», the week under it. The

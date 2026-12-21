@@ -96,35 +96,50 @@ private struct DashLine: View {
 struct SpendPanel: View {
     @ObservedObject var screen: DashScreen
     @ObservedObject var scene: OfficeScene
-    let title: String
 
+    /// The panel of Spend (D-595, release Cyberlution): the environments with the limits of their
+    /// agents, then the agents, the decks and the releases with the icon of their deck, the skills and
+    /// the subagents. Names on the left, numbers on the right. The head of the stage names the window,
+    /// so the panel does not repeat it.
     var body: some View {
         let view = screen.spendView
-        SmallText(title, Theme.ink).padding(.top, 6).padding(.bottom, 4)
-        PanelLabel(Strings.dashSpendEnvironments)
+        section(Strings.dashSpendEnvironments, first: true)
         ForEach(scene.stores, id: \.environment) { store in
-            PanelPair(
-                word: BracketChoice.bracketed(store.environment, view.environment == store.environment),
-                value: weight(store.environment, view) ?? "")
+            let picked = view.environment == store.environment
+            CutRow(name: BracketChoice.bracketed(store.environment, picked), value: weight(store.environment, view) ?? "", tone: BracketChoice.tone(picked), slot: false)
                 .contentShape(Rectangle())
                 .onTapGesture { screen.pickSpend(store.environment) }
-                .padding(.top, 4)
             AccountRows(accounts: scene.live.limits(store.environment).map { AccountView.of($0, Date()) })
         }
         if !view.isEmpty {
             let unit = " · " + (view.environment == nil ? Strings.spendUnitTokens : Strings.spendUnitShare)
             // One agent is the whole sum: its number would only repeat it.
             if view.providers.count > 1 {
-                cut(Strings.spendHeadProviders + unit, view.providers.map { (AgentCatalog.find($0.name)?.name ?? $0.name, $0.weight) }, view)
+                section(Strings.spendHeadProviders + unit)
+                ForEach(view.providers, id: \.name) { agent in
+                    CutRow(icon: AnyView(AgentSign(agent: agent.name, tone: Theme.muted)), name: AgentCatalog.find(agent.name)?.name ?? agent.name, value: SpendBoard.short(agent.weight, view))
+                }
             }
-            PanelLabel(Strings.spendHeadDecks + unit)
-            // The names are cut, not the numbers: a long deck name ends in «…». The unit stands in the
-            // head of the decks; the rows carry only the number.
-            rows(view.decks.map { (scene.deckName($0.deck), $0.weight) }, view)
-            cut(Strings.spendHeadReleases, view.releases.map { (release($0), $0.weight) }, view)
-            cut(Strings.spendHeadSkills, view.skills.map { ($0.name, $0.weight) }, view)
-            cut(Strings.spendHeadAgents, view.agents.map { ($0.name, $0.weight) }, view)
+            section(Strings.spendHeadDecks + unit)
+            ForEach(Array(view.decks.enumerated()), id: \.offset) { _, deck in
+                CutRow(icon: AnyView(DeckIcon(deck: scene.deck(deck.deck))), name: scene.deckName(deck.deck), value: SpendBoard.short(deck.weight, view))
+            }
+            // A release is one row with the icon of its own deck (hole 18 of the mockup).
+            if !view.releases.isEmpty {
+                section(Strings.spendHeadReleases)
+                ForEach(Array(view.releases.enumerated()), id: \.offset) { _, row in
+                    let named = release(row)
+                    CutRow(icon: AnyView(DeckIcon(deck: scene.deck(named.1))), name: named.0, value: SpendBoard.short(row.weight, view))
+                }
+            }
+            cut(Strings.spendHeadSkills, view.skills, view)
+            cut(Strings.spendHeadAgents, view.agents, view)
         }
+    }
+
+    /// The quiet head of a cut: Space16 over it, Space6 under it; the first one has nothing over it.
+    private func section(_ words: String, first: Bool = false) -> some View {
+        PanelLabel(words).padding(.top, first ? 0 : Theme.space16).padding(.bottom, Theme.space6)
     }
 
     /// What an environment spent, in tokens whichever one is picked.
@@ -135,23 +150,44 @@ struct SpendPanel: View {
         return SpendBoard.words(row.weight, whole)
     }
 
-    @ViewBuilder private func cut(_ head: String, _ lines: [(String, Double)], _ view: SpendView) -> some View {
-        if !lines.isEmpty {
-            PanelLabel(head)
-            rows(lines, view)
+    @ViewBuilder private func cut(_ head: String, _ rows: [SpendRow], _ view: SpendView) -> some View {
+        if !rows.isEmpty {
+            section(head)
+            ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                CutRow(name: row.name, value: SpendBoard.short(row.weight, view))
+            }
         }
     }
 
-    private func rows(_ lines: [(String, Double)], _ view: SpendView) -> some View {
-        ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
-            PanelPair(word: line.0, value: SpendBoard.short(line.1, view), wordWidth: 200).padding(.top, 4)
-        }
+    /// The name of a release and its own deck, from the Office of its environment; the deck that spent
+    /// most on it when the Office has no such release.
+    private func release(_ row: SpendRow) -> (String, String?) {
+        let found = scene.stores.first { $0.environment == row.environment }.flatMap { store in Int(row.name).flatMap { store.office.findRelease($0) } }
+        return (found?.name ?? row.name, found?.deck ?? row.deck)
     }
+}
 
-    /// «AIKO · Harness for two»: the deck and the name of the release from its Office.
-    private func release(_ row: SpendRow) -> String {
-        let office = scene.stores.first { $0.office.findDeck(row.deck ?? "") != nil }?.office
-        return scene.deckName(row.deck) + " · " + (Int(row.name).flatMap { office?.findRelease($0)?.name } ?? row.name)
+/// A row of a cut (the mockup .cutrow): the icon in a column of 14, the name muted and cut short with
+/// its whole text in the tip, the number in ink at the right edge. A row with no icon keeps the column
+/// empty, so all names start at one line; a row of an environment has no such column. The twin of
+/// DashPanel.CutRow.
+private struct CutRow: View {
+    var icon: AnyView?
+    let name: String
+    let value: String
+    var tone = Theme.muted
+    var slot = true
+
+    var body: some View {
+        HStack(spacing: Theme.space8) {
+            if slot {
+                (icon ?? AnyView(Color.clear)).frame(width: GlyphSize.list.rawValue, alignment: .leading)
+            }
+            SmallText(name, tone, size: Theme.textBody, cut: true).tip(name)
+            Spacer(minLength: 0)
+            SmallText(value, Theme.ink, size: Theme.textBody).fixedSize()
+        }
+        .padding(.vertical, Theme.space2)
     }
 }
 

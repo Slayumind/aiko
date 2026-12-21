@@ -210,6 +210,8 @@ struct ScreenSplit<Screen: OfficeScreen, Stage: View, Panel: View>: View {
     /// Whether the screen has words of its own for the panel while no page stands in it.
     let says: Bool
     var panelId: AnyHashable = 0
+    /// Whether the panel takes the whole width of the stage, with its saved width (StageSplit).
+    var panelOnly: (CGFloat, Double?) -> Bool = { _, _ in false }
     @ViewBuilder let stage: () -> Stage
     @ViewBuilder let panel: () -> Panel
 
@@ -217,7 +219,7 @@ struct ScreenSplit<Screen: OfficeScreen, Stage: View, Panel: View>: View {
         StageSplit(
             pane: pane, memory: memory, shown: screen.page != nil || says,
             panelId: screen.page.map { AnyHashable(ObjectIdentifier($0)) } ?? panelId,
-            dismissed: { screen.page?.close() ?? screen.clearSelection() }, stage: stage
+            dismissed: { screen.page?.close() ?? screen.clearSelection() }, panelOnly: panelOnly, stage: stage
         ) {
             if let page = screen.page {
                 DocumentPageView(page: page)

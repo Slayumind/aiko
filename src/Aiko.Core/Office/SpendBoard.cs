@@ -11,8 +11,9 @@ public sealed record SpendDay(DateOnly Day, IReadOnlyList<SpendPart> Parts)
 /// A deck in a day or in the window; Deck null is «other»: work outside the folders of the decks.
 public sealed record SpendPart(string? Deck, double Weight);
 
-/// A row of a cut on the right: a name and its weight. Release rows carry their deck.
-public sealed record SpendRow(string Name, double Weight, string? Deck = null);
+/// A row of a cut on the right: a name and its weight. Release rows carry their environment and
+/// their deck.
+public sealed record SpendRow(string Name, double Weight, string? Deck = null, string? Environment = null);
 
 /// The spend picture of a window (D-556, mock-sp): days, the weights of the environments, and the
 /// cuts by deck, release, skill and subagent. Environment: one environment picked, or null for both.
@@ -72,7 +73,7 @@ public static class SpendBoard
             columns,
             [.. all.GroupBy(c => c.Environment).Select(g => new SpendRow(g.Key, g.Sum(Weight))).OrderByDescending(r => r.Weight)],
             decks,
-            [.. mine.Where(c => c.Release is not null).GroupBy(c => (c.Deck, c.Release)).Select(g => new SpendRow(g.Key.Release!.Value.ToString(CultureInfo.InvariantCulture), g.Sum(Weight), g.Key.Deck)).OrderByDescending(r => r.Weight).Take(6)],
+            Releases(mine),
             Top(mine, c => c.Skill),
             Top(mine, c => c.Agent),
             environment)
@@ -113,6 +114,20 @@ public static class SpendBoard
             .GroupBy(c => new DeckId(c.Environment, c.Deck!))
             .ToDictionary(g => g.Key, g => g.Sum(Weight));
     }
+
+    /// A release is one row of its environment, whatever folders its work came from: its deck is the
+    /// deck that spent most on it (Cyberlution, hole 18). The same number in two environments is two
+    /// releases.
+    private static IReadOnlyList<SpendRow> Releases(IReadOnlyList<SpendCount> counts) =>
+    [
+        .. counts.Where(c => c.Release is not null).GroupBy(c => (c.Environment, c.Release))
+            .Select(g => new SpendRow(
+                g.Key.Release!.Value.ToString(CultureInfo.InvariantCulture),
+                g.Sum(Weight),
+                g.GroupBy(c => c.Deck).OrderByDescending(d => d.Sum(Weight)).First().Key,
+                g.Key.Environment))
+            .OrderByDescending(r => r.Weight).Take(6),
+    ];
 
     private static IReadOnlyList<SpendRow> Top(IReadOnlyList<SpendCount> counts, Func<SpendCount, string?> name) =>
         [.. counts.Where(c => name(c) is not null).GroupBy(name).Select(g => new SpendRow(g.Key!, g.Sum(Weight))).OrderByDescending(r => r.Weight).Take(6)];
