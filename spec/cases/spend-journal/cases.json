@@ -481,5 +481,27 @@
       ]
     ],
     "total": 4500000
+  },
+  "releases": {
+    "comment": "The rows of the cut of releases (SpendBoard.View, Releases). A count is [day, environment, deck, release, input tokens of Opus], so its weight is its input. A release is one row of its environment, whatever folders its work came from: its deck is the deck that spent most on it. The same number in two environments is two releases. A row is [environment, release, deck, weight].",
+    "today": "2026-12-09",
+    "days": 7,
+    "rows": [
+      {
+        "name": "a release worked on from the folders of two decks is one row",
+        "counts": [["2026-12-08", "Personal", "AIKO", 68, 300], ["2026-12-09", "Personal", "SL", 68, 100]],
+        "releases": [["Personal", "68", "AIKO", 400]]
+      },
+      {
+        "name": "the same number in two environments is two releases",
+        "counts": [["2026-12-08", "Personal", "AIKO", 5, 100], ["2026-12-08", "Work", "GPA", 5, 50]],
+        "releases": [["Personal", "5", "AIKO", 100], ["Work", "5", "GPA", 50]]
+      },
+      {
+        "name": "work outside the folders of the decks keeps no deck",
+        "counts": [["2026-12-08", "Personal", null, 7, 10]],
+        "releases": [["Personal", "7", null, 10]]
+      }
+    ]
   }
 }

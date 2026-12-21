@@ -159,5 +159,34 @@
     [["Fix the tray"], "Aiko", "Fix the tray\nAiko"],
     [["Fix the tray", "Draw the face", "Ship it"], "Aiko", "Aiko · 3"]
   ],
-  "ages": [[0, "<1m"], [59999, "<1m"], [60000, "1m"], [3599999, "59m"], [3600000, "1h"], [86400000, "1d"], [-5, "<1m"]]
+  "ages": [[0, "<1m"], [59999, "<1m"], [60000, "1m"], [3599999, "59m"], [3600000, "1h"], [86400000, "1d"], [-5, "<1m"]],
+  "heights": {
+    "comment": "The heights of the columns (DashHeights, release Cyberlution). The columns grow with the zone: its height less 90 for the number over a column and the name under it is the room. A division is the room over the most a column has, less the gap of 2, between 4 and 30 in days or 40 in months. A part of a spend column is its share of the tallest day times the room less 20, and at least one unit. Every height is whole pixels of the screen: the unit is the least of 1, 2 and 4 that is whole at the scale of the screen, and a height is cut down to whole units. The gap is 2 rounded to whole pixels of the screen. A division is [zone height, most, scale, screen scale, height]; a part is [zone height, share, screen scale, height]; a gap is [screen scale, gap].",
+    "divisions": [
+      [670, 15, "week", 1, 30],
+      [670, 30, "week", 1, 17],
+      [670, 200, "week", 1, 4],
+      [670, 10, "quarter", 1, 40],
+      [670, 30, "quarter", 1, 17],
+      [670, 30, "week", 1.5, 16],
+      [670, 30, "week", 1.25, 16],
+      [670, 30, "week", 2, 17],
+      [100, 1, "week", 1, 8],
+      [90, 1, "week", 1, 4],
+      [670, 0, "week", 1, 30]
+    ],
+    "parts": [
+      [670, 1, 1, 560],
+      [670, 0.5, 1, 280],
+      [670, 0.001, 1, 1],
+      [670, 0.333, 1.5, 186],
+      [670, 0.333, 1.25, 184],
+      [670, 0.001, 1.5, 2]
+    ],
+    "gaps": [[1, 2], [1.25, 2.4], [1.5, 2], [2, 2]]
+  },
+  "panelOnly": {
+    "comment": "In a narrow window a selection gives the panel the whole stage (DashSelection.PanelOnly, release Cyberlution): when the room left of the panel is under 228, the columns go and Esc brings them back. The room is the stage less the width the panel asks for, its saved width or 280, before it is kept to 45 % of the stage, as in the mockup. So a window of 720 with the column of 252 is narrow, and a window of 640 or 700, whose column folds, is not. Without a selection there is no panel. A row is [selected, width of the stage, saved width of the panel or null, panel only].",
+    "rows": [[true, 468, null, true], [true, 640, null, false], [true, 700, null, false], [true, 508, null, false], [true, 507, null, true], [true, 600, 400, true], [false, 300, null, false], [true, 0, null, true]]
+  }
 }

@@ -26,6 +26,9 @@ struct BracketChoice: View {
 
     /// The chosen word in brackets, the others as they are, for a text that is not a control.
     static func bracketed(_ word: String, _ chosen: Bool) -> String { chosen ? "[" + word + "]" : word }
+
+    /// The tone of a word of a choice that is not a control: ink when chosen, muted when not.
+    static func tone(_ chosen: Bool) -> Color { chosen ? Theme.ink : Theme.muted }
 }
 
 /// One word of a choice.

@@ -157,6 +157,28 @@ struct SpendJournalTests {
         }
     }
 
+    @Test
+    func aReleaseIsOneRowOfItsEnvironment() {
+        let cut = Self.cases["releases"]
+        let today = MemoryFile.day(cut?["today"]?.stringValue ?? "") ?? DateOnly(1, 1, 1)
+        for row in cut?["rows"]?.arrayValue ?? [] {
+            let counts = (row["counts"]?.arrayValue ?? []).map { count -> SpendCount in
+                let parts = count.arrayValue ?? []
+                return SpendCount(
+                    day: parts[0].stringValue ?? "", environment: parts[1].stringValue ?? "", deck: parts[2].stringValue,
+                    release: Int(parts[3].int64Value ?? 0), model: "claude-opus-5-5", input: parts[4].int64Value ?? 0)
+            }
+
+            let view = SpendBoard.view(counts, today, days: Int(cut?["days"]?.int64Value ?? 0), environment: nil)
+
+            let want = (row["releases"]?.arrayValue ?? []).map { item -> SpendRow in
+                let parts = item.arrayValue ?? []
+                return SpendRow(parts[1].stringValue ?? "", parts[3].doubleValue ?? 0, deck: parts[2].stringValue, environment: parts[0].stringValue)
+            }
+            #expect(view.releases == want, Comment(rawValue: row["name"]?.stringValue ?? ""))
+        }
+    }
+
     @Test(arguments: [(StringLanguage.english, "en", "1,234 M"), (StringLanguage.russian, "ru", "1\u{A0}234 млн")])
     func aWeightReadsInMillionsOrAsAShare(_ language: StringLanguage, _ column: String, _ thousands: String) {
         Strings.$spoken.withValue(language) {
