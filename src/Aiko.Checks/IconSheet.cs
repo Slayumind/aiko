@@ -136,17 +136,16 @@ static class IconSheet
     {
         var ring = Row(42, LimitTone.Normal);
         var dot = Row(82, LimitTone.Caution);
+        // At rest, then 1, 3, 9 and 9+ in each colour of a state (Keyline, the count chip).
         SessionBadge[] badges =
         [
-            new(BadgeKind.Waiting, 1),
-            new(BadgeKind.Waiting, 3),
-            new(BadgeKind.Waiting, 12),
-            new(BadgeKind.Stopped, 2),
-            new(BadgeKind.Done, 1),
+            SessionBadge.None,
+            .. new[] { BadgeKind.Stopped, BadgeKind.Waiting, BadgeKind.Done }.SelectMany(kind => new[] { 1, 3, 9, 12 }.Select(count => new SessionBadge(kind, count))),
         ];
         (int Size, Color Ground, FaceGround Face)[] rows =
         [
             (16, Dark, FaceGround.Dark),
+            (20, Dark, FaceGround.Dark),
             (24, Dark, FaceGround.Dark),
             (32, Dark, FaceGround.Dark),
             (16, Light, FaceGround.Light),
@@ -170,7 +169,7 @@ static class IconSheet
                 }
 
                 var face = FaceDrawing.For(AikoFace.Done, faceGround, size);
-                Place(context, RingIcon.RenderPng(size, ring, dot, TrayFaceMotion.At(FacePhase.FaceIn, 1), face, badges[0]), size, badges.Length * Cell, row * Cell, Cell);
+                Place(context, RingIcon.RenderPng(size, ring, dot, TrayFaceMotion.At(FacePhase.FaceIn, 1), face, badges[1]), size, badges.Length * Cell, row * Cell, Cell);
             }
 
             // The taskbar button: a 32 pixel picture shown at 24, the 16 pixel overlay on its upper
