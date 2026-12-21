@@ -231,7 +231,6 @@ struct DeckScreenView: View {
         let selected = screen.pick == .ofRelease(release.number)
         return ClickRow(click: { screen.select(.ofRelease(release.number)) }) {
             HStack(alignment: .firstTextBaseline, spacing: 0) {
-                SmallText(" · ", Theme.quietText, size: Theme.textBody).fixedSize()
                 SmallText(BracketChoice.bracketed(release.name, selected), selected ? Theme.ink : Theme.muted, size: Theme.textBody, cut: true)
                 SmallText(" " + ProgressWords.of(release.criteria, \.done), Theme.quietText, size: Theme.textBody).fixedSize()
             }
