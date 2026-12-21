@@ -119,7 +119,7 @@ sealed partial class TerminalPanel
     public event Action? OfficeLineUnlinked;
 
     /// For the snapshot: the frame of the terminal with no real terminal in it, and the editor
-    /// when asked. words stand in the place of the terminal.
+    /// when asked, or the line to continue a stopped session. words stand in the place of the terminal.
     internal void ShowTerminalFramesForSnapshot(bool editor, UIElement? words = null)
     {
         if (words is not null)
@@ -131,5 +131,6 @@ sealed partial class TerminalPanel
         _main.Children.Add(_terminalSide);
         _terminalSide.Visibility = Visibility.Visible;
         _editorFrame.Visibility = editor ? Visibility.Visible : Visibility.Collapsed;
+        _stopped.Visibility = _view is { Stopped: true } ? Visibility.Visible : Visibility.Collapsed;
     }
 }
