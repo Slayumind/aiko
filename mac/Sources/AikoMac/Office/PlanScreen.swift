@@ -230,10 +230,13 @@ struct PlanScreenView: View {
 
     private func columnHead(_ column: PlanColumn) -> some View {
         let selected = screen.pick == .ofColumn(column.index)
-        let name = OfficeLook.planColumns(screen.scale)[column.index]
+        let name = OfficeLook.planHeads(screen.scale)[column.index]
         let count = screen.scale == .day && column.index == 0 ? PlanLook.countOf(column.done, column.count) : "\(column.count)"
         // Over a day that holds more than its norm the norm is named, so the colour of the count has its reason.
-        let above = column.over ? column.norm.map { Strings.format(Strings.planNorm, $0) } : nil
+        // A month names itself over its count, quiet, as the norm does over a day.
+        let above = screen.scale == .month
+            ? OfficeLook.planMonth(column.index)
+            : column.over ? column.norm.map { Strings.format(Strings.planNorm, $0) } : nil
         return VStack(alignment: .leading, spacing: Theme.space10) {
             ClickRow(click: { screen.select(.ofColumn(column.index)) }) {
                 Headline(
