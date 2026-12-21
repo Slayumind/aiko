@@ -345,7 +345,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
         var title = new DockPanel { LastChildFill = true };
         DockPanel.SetDock(_shippedMark, Dock.Left);
         title.Children.Add(_shippedMark);
-        title.Children.Add(OfficeFields.Placeholder(_title, Area ? Strings.OfficeGoalName : Strings.OfficeReleaseName));
+        title.Children.Add(DocumentParts.Headed(OfficeFields.Placeholder(_title, Area ? Strings.OfficeGoalName : Strings.OfficeReleaseName), _title));
 
         var goal = OfficeFields.Placeholder(_goal, Area ? Strings.OfficeGoalGoalHint : Strings.OfficeReleaseGoalHint);
         goal.Margin = new Thickness(0, 16, 0, 6);
