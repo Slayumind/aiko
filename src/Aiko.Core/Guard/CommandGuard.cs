@@ -11,7 +11,7 @@ public enum GuardKind
     /// git reset --hard: changes that were not committed are gone.
     ResetHard,
 
-    /// git clean -f: files git does not track are gone.
+    /// git clean: files git does not track are gone.
     Clean,
 
     /// A recursive delete anywhere: rm -r, Remove-Item -Recurse, rd /s.
@@ -28,7 +28,7 @@ public enum GuardKind
 public sealed record GuardRisk(GuardKind Kind, string Command);
 
 /// Finds the commands the hook of Aiko stops before they run, in any permission mode (D-594):
-/// git push, git reset --hard, git clean -f, a recursive delete and a delete outside the folder of
+/// git push, git reset --hard, git clean, a recursive delete and a delete outside the folder of
 /// the project. Bash and PowerShell are read by the same rules except for their escapes: a command
 /// is cut into parts at ; &amp; | new lines, brackets, braces and backticks, a part into words with
 /// quotes, and a shell inside a shell (bash -lc, pwsh -Command) is read again by its own escapes. Shell words (then, do, !) and wrappers
@@ -234,6 +234,11 @@ public static class CommandGuard
         var at = 1;
         while (at < words.Count && words[at].StartsWith('-'))
         {
+            if (IsAlias(words, at))
+            {
+                return GuardKind.Unread;
+            }
+
             at += GitValues.Contains(words[at]) ? 2 : 1;
         }
 
@@ -250,15 +255,23 @@ public static class CommandGuard
             case "reset":
                 return rest.Any(w => w == "--hard") ? GuardKind.ResetHard : null;
             case "clean":
-                if (Options(rest, Clean) is not { } clean)
-                {
-                    return GuardKind.Clean;
-                }
-
-                return !Quiet(clean) && clean.Any(o => o is "f" or "--force") ? GuardKind.Clean : null;
+                // Without -f too: the settings of git (clean.requireForce) can let it run.
+                return Options(rest, Clean) is { } clean && Quiet(clean) ? null : GuardKind.Clean;
             default:
                 return null;
         }
+    }
+
+    /// An alias set in the command (-c alias.x=push, --config-env=alias.x=VAR) can stand for any command.
+    private static bool IsAlias(List<string> words, int at)
+    {
+        var value = words[at] switch
+        {
+            "-c" or "--config-env" when at + 1 < words.Count => words[at + 1],
+            var word when word.StartsWith("--config-env=", StringComparison.Ordinal) => word["--config-env=".Length..],
+            _ => "",
+        };
+        return value.StartsWith("alias.", StringComparison.OrdinalIgnoreCase);
     }
 
     /// The options of git itself that take the next word as their value (git -h, git help git).
