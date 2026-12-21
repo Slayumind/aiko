@@ -9,7 +9,7 @@ public enum GuardKind: String, Sendable, Equatable, CaseIterable {
     /// git reset --hard: changes that were not committed are gone.
     case resetHard = "ResetHard"
 
-    /// git clean -f: files git does not track are gone.
+    /// git clean: files git does not track are gone.
     case clean = "Clean"
 
     /// A recursive delete anywhere: rm -r, Remove-Item -Recurse, rd /s.
@@ -46,7 +46,7 @@ public enum GuardShell: Sendable, Equatable {
 }
 
 /// Finds the commands the hook of Aiko stops before they run, in any permission mode (D-594):
-/// git push, git reset --hard, git clean -f, a recursive delete and a delete outside the folder of
+/// git push, git reset --hard, git clean, a recursive delete and a delete outside the folder of
 /// the project. The twin of CommandGuard.cs, where the rules are described; the rows of both are in
 /// spec/cases/command-guard. In doubt it asks: a path the guard cannot place, a folder after a cd it
 /// cannot place, a delete with no path and a command it cannot read.
@@ -234,6 +234,7 @@ public enum CommandGuard {
         // Options of git itself come before the command. git knows them only by their whole name.
         var at = 1
         while at < words.count, words[at].hasPrefix("-") {
+            if isAlias(words, at) { return .unread }
             at += gitValues.contains(words[at]) ? 2 : 1
         }
 
@@ -245,10 +246,23 @@ public enum CommandGuard {
             return isQuiet(push) ? nil : .push
         case "reset": return rest.contains("--hard") ? .resetHard : nil
         case "clean":
+            // Without -f too: the settings of git (clean.requireForce) can let it run.
             guard let clean = options(rest, cleanOptions) else { return .clean }
-            return !isQuiet(clean) && clean.contains(where: { $0 == "f" || $0 == "--force" }) ? .clean : nil
+            return isQuiet(clean) ? nil : .clean
         default: return nil
         }
+    }
+
+    /// An alias set in the command (-c alias.x=push, --config-env=alias.x=VAR) can stand for any command.
+    private static func isAlias(_ words: [String], _ at: Int) -> Bool {
+        let word = words[at]
+        var value = ""
+        if word == "-c" || word == "--config-env", at + 1 < words.count {
+            value = words[at + 1]
+        } else if word.hasPrefix("--config-env=") {
+            value = String(word.dropFirst("--config-env=".count))
+        }
+        return value.lowercased().hasPrefix("alias.")
     }
 
     /// The options of git itself that take the next word as their value (git -h, git help git).
