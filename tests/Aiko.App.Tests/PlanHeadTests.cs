@@ -114,8 +114,16 @@ public sealed class PlanHeadTests : IDisposable
             }
 
             Assert.Empty(veils);
-            Assert.Contains(Window.All<Panel>(scene), plate => plate.Background is SolidColorBrush brush
-                && brush.Color == ((SolidColorBrush)Tokens.Brush("Raised")).Color && Window.All<TextBlock>(plate).Contains(title));
+            var plate = Assert.Single(Window.All<Panel>(scene), panel => panel.Background is SolidColorBrush brush
+                && brush.Color == ((SolidColorBrush)Tokens.Brush("Raised")).Color && Window.All<TextBlock>(panel).Contains(title));
+
+            // D-628: the plate fills its place to the edge. Its place is the whole column, and half
+            // of the gap beyond it on both sides.
+            var column = (FrameworkElement)VisualTreeHelper.GetParent(plate);
+            var reach = Tokens.Get<double>("Space10");
+            var left = plate.TranslatePoint(new Point(0, 0), column).X;
+            Assert.Equal(-reach, left, 1);
+            Assert.Equal(column.ActualWidth + 2 * reach, plate.ActualWidth, 1);
         }
         finally
         {
