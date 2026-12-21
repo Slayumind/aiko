@@ -7,23 +7,27 @@
                     xmlns:sys="clr-namespace:System;assembly=System.Runtime">
 
   <!-- BEGIN tools/tokens.py: do not edit by hand -->
-  <Color x:Key="BackgroundColor">#FF0A0A0A</Color>
+
+  <!-- The greys have a plum tint, so a page reads as one dark mass. Every colour of words has a contrast of 4.5 or more on both grounds, Background and Raised. -->
+  <Color x:Key="BackgroundColor">#FF0C0810</Color>
   <SolidColorBrush x:Key="Background" Color="{StaticResource BackgroundColor}" />
-  <Color x:Key="RaisedColor">#FF262626</Color>
+  <Color x:Key="RaisedColor">#FF26202B</Color>
   <SolidColorBrush x:Key="Raised" Color="{StaticResource RaisedColor}" />
-  <Color x:Key="MutedColor">#FFA1A1A1</Color>
+  <Color x:Key="MutedColor">#FFB3ACBB</Color>
   <SolidColorBrush x:Key="Muted" Color="{StaticResource MutedColor}" />
-  <Color x:Key="InkColor">#FFFAFAFA</Color>
+  <Color x:Key="InkColor">#FFFAF7F8</Color>
   <SolidColorBrush x:Key="Ink" Color="{StaticResource InkColor}" />
-  <Color x:Key="PositiveColor">#FF00BC7D</Color>
+
+  <!-- Mint: works, done, performed. The only green of the system. -->
+  <Color x:Key="PositiveColor">#FF4FF4AC</Color>
   <SolidColorBrush x:Key="Positive" Color="{StaticResource PositiveColor}" />
   <Color x:Key="CautionColor">#FFFE9A00</Color>
   <SolidColorBrush x:Key="Caution" Color="{StaticResource CautionColor}" />
   <Color x:Key="DestructiveColor">#FFFF6467</Color>
   <SolidColorBrush x:Key="Destructive" Color="{StaticResource DestructiveColor}" />
-  <Color x:Key="QuietTextColor">#FF7A7A7A</Color>
+  <Color x:Key="QuietTextColor">#FF958D9F</Color>
   <SolidColorBrush x:Key="QuietText" Color="{StaticResource QuietTextColor}" />
-  <Color x:Key="BarTrackColor">#FF4D4D4D</Color>
+  <Color x:Key="BarTrackColor">#FF4B444F</Color>
   <SolidColorBrush x:Key="BarTrack" Color="{StaticResource BarTrackColor}" />
 
   <!-- The faint line between the rows of a table, such as the register of decks, and between the columns of an Office screen. -->
@@ -37,7 +41,7 @@
   <SolidColorBrush x:Key="DangerAsk" Color="{StaticResource DangerAskColor}" />
   <Color x:Key="DangerHoldColor">#47FF6467</Color>
   <SolidColorBrush x:Key="DangerHold" Color="{StaticResource DangerHoldColor}" />
-  <Color x:Key="ReadyHoldColor">#4700BC7D</Color>
+  <Color x:Key="ReadyHoldColor">#474FF4AC</Color>
   <SolidColorBrush x:Key="ReadyHold" Color="{StaticResource ReadyHoldColor}" />
   <Color x:Key="CautionZoneColor">#0DFE9A00</Color>
   <SolidColorBrush x:Key="CautionZone" Color="{StaticResource CautionZoneColor}" />
@@ -45,7 +49,7 @@
   <SolidColorBrush x:Key="CautionZoneLine" Color="{StaticResource CautionZoneLineColor}" />
 
   <!-- What lies under a panel that floats over the window: still there, only quieter. -->
-  <Color x:Key="ScrimColor">#990A0A0A</Color>
+  <Color x:Key="ScrimColor">#990C0810</Color>
   <SolidColorBrush x:Key="Scrim" Color="{StaticResource ScrimColor}" />
 
   <!-- Hairlines are white at low opacity, not a grey of their own: they have to sit on both the card and the raised surface without becoming a line of their own colour. -->
@@ -59,6 +63,36 @@
   <!-- A block that stands a little apart from the page. -->
   <Color x:Key="BlockFillColor">#08FFFFFF</Color>
   <SolidColorBrush x:Key="BlockFill" Color="{StaticResource BlockFillColor}" />
+
+  <!-- The crimson of the system itself. It is a mass and nothing else: never a mark beside a head, never a colour of words and never a state. It is always a filled block; danger is a line, a frame and a word. Words on it stand in a hole of OnPulse. -->
+  <Color x:Key="PulseColor">#FFFD2A62</Color>
+  <SolidColorBrush x:Key="Pulse" Color="{StaticResource PulseColor}" />
+  <Color x:Key="OnPulseColor">#FF0C0810</Color>
+  <SolidColorBrush x:Key="OnPulse" Color="{StaticResource OnPulseColor}" />
+
+  <!-- Data colours: decks, bars of a unit, marks of a chart. One family with the crimson and the mint: each hue stands at the lightness where it is most vivid. They name a group, never a state. -->
+  <Color x:Key="DataCoralColor">#FFFD6A25</Color>
+  <SolidColorBrush x:Key="DataCoral" Color="{StaticResource DataCoralColor}" />
+  <Color x:Key="DataAcidColor">#FFD1E224</Color>
+  <SolidColorBrush x:Key="DataAcid" Color="{StaticResource DataAcidColor}" />
+  <Color x:Key="DataLimeColor">#FF8EE744</Color>
+  <SolidColorBrush x:Key="DataLime" Color="{StaticResource DataLimeColor}" />
+  <Color x:Key="DataMintColor">#FF4FF4AC</Color>
+  <SolidColorBrush x:Key="DataMint" Color="{StaticResource DataMintColor}" />
+  <Color x:Key="DataTealColor">#FF18F0DE</Color>
+  <SolidColorBrush x:Key="DataTeal" Color="{StaticResource DataTealColor}" />
+  <Color x:Key="DataCyanColor">#FF16DFFD</Color>
+  <SolidColorBrush x:Key="DataCyan" Color="{StaticResource DataCyanColor}" />
+  <Color x:Key="DataSkyColor">#FF11B2FD</Color>
+  <SolidColorBrush x:Key="DataSky" Color="{StaticResource DataSkyColor}" />
+  <Color x:Key="DataIndigoColor">#FF6489FD</Color>
+  <SolidColorBrush x:Key="DataIndigo" Color="{StaticResource DataIndigoColor}" />
+  <Color x:Key="DataVioletColor">#FF9E71FD</Color>
+  <SolidColorBrush x:Key="DataViolet" Color="{StaticResource DataVioletColor}" />
+  <Color x:Key="DataOrchidColor">#FFE45AEE</Color>
+  <SolidColorBrush x:Key="DataOrchid" Color="{StaticResource DataOrchidColor}" />
+  <Color x:Key="DataRoseColor">#FFFD65B2</Color>
+  <SolidColorBrush x:Key="DataRose" Color="{StaticResource DataRoseColor}" />
   <sys:Double x:Key="TextTiny">11</sys:Double>
   <sys:Double x:Key="TextSmall">12</sys:Double>
   <sys:Double x:Key="TextBody">13</sys:Double>
@@ -104,6 +138,8 @@
   <sys:Double x:Key="ShadowBlur">24</sys:Double>
   <sys:Double x:Key="ShadowOffset">8</sys:Double>
   <sys:Double x:Key="ShadowOpacity">0.45</sys:Double>
+  <sys:Double x:Key="Space10">10</sys:Double>
+  <sys:Double x:Key="Space16">16</sys:Double>
 
   <!-- The room between the letters of the window title, as a share of its size. No other text is spaced out. -->
   <sys:Double x:Key="TitleTracking">0.2</sys:Double>
@@ -118,6 +154,49 @@
 
   <!-- The room between two words of a choice in brackets. -->
   <sys:Double x:Key="WordGap">8</sys:Double>
+
+  <!-- The voice of the heads: what a person finds before reading the rows. One head for a zone of a screen. A product with a voice of its own sets the typeface and the case. -->
+  <sys:Double x:Key="HeadWeight">600</sys:Double>
+
+  <!-- The room between the letters of a head, as a share of its size. A platform that cannot space letters leaves it out. -->
+  <sys:Double x:Key="HeadTracking">-0.02</sys:Double>
+
+  <!-- A head in a window of 1000 px and wider, on a phone of 320 px, and a small head; then the line height as a share of the size. -->
+  <sys:Double x:Key="HeadSize">44</sys:Double>
+  <sys:Double x:Key="HeadNarrow">28</sys:Double>
+  <sys:Double x:Key="HeadSmall">28</sys:Double>
+  <sys:Double x:Key="HeadShare">1.1</sys:Double>
+
+  <!-- The cut corner of a mass, at 45 degrees: one size on every mass, whatever its width and height. -->
+  <sys:Double x:Key="Cut">24</sys:Double>
+
+  <!-- The grain of a mass: the period of its square points, and how much of Background they add. -->
+  <sys:Double x:Key="Grain">4</sys:Double>
+  <sys:Double x:Key="GrainShare">0.16</sys:Double>
+
+  <!-- A hole on a mass, the place of words: the room left and right of them, and over and under. -->
+  <sys:Double x:Key="HoleInset">8</sys:Double>
+  <sys:Double x:Key="HoleInsetShort">4</sys:Double>
+
+  <!-- The focus of the keyboard and of a gamepad: a line of Ink as thick as RuleLine, this far from the thing, with a ring of Background this wide under it. The ring is the gap and the line together and stays even, so a screen scaled by 1.5 draws it on whole pixels. -->
+  <sys:Double x:Key="FocusGap">3</sys:Double>
+  <sys:Double x:Key="FocusRing">4</sys:Double>
+
+  <!-- The moves that play once: how far a thing that lands is shifted, how far the copies of a broken word stand apart, and how many frames each move has. All of them last MotionScreen. -->
+  <sys:Double x:Key="Shift">6</sys:Double>
+  <sys:Double x:Key="ShiftSmall">3</sys:Double>
+  <sys:Double x:Key="SnapFrames">2</sys:Double>
+  <sys:Double x:Key="GlitchFrames">3</sys:Double>
+  <sys:Double x:Key="CutFrames">3</sys:Double>
+
+  <!-- Progress as a step of brightness: a thing that is not done, then a quarter, a half and three quarters. -->
+  <sys:Double x:Key="StepOpen">0.3</sys:Double>
+  <sys:Double x:Key="StepQuarter">0.47</sys:Double>
+  <sys:Double x:Key="StepHalf">0.65</sys:Double>
+  <sys:Double x:Key="StepMost">0.82</sys:Double>
+
+  <!-- The gap between two groups of one bar, such as two decks. -->
+  <sys:Double x:Key="GroupGap">6</sys:Double>
 
   <!-- What stays visible of the things that are not chosen while something else is. -->
   <sys:Double x:Key="ShadeShare">0.2</sys:Double>
@@ -143,36 +222,12 @@
   <Color x:Key="LimitLineCloseColor">#BFFE9A00</Color>
   <Color x:Key="LimitLineEndColor">#BFFF6467</Color>
 
-  <!-- The deck colours of the Office, tuned to the colours of the statuses. The green of the statuses is one of them; their orange and red never are. The last two deck colours, muted and foreground, are the tokens Muted and Ink. -->
-  <Color x:Key="DeckCoralColor">#FFFD8453</Color>
-  <SolidColorBrush x:Key="DeckCoral" Color="{StaticResource DeckCoralColor}" />
-  <Color x:Key="DeckOliveColor">#FFB2B209</Color>
-  <SolidColorBrush x:Key="DeckOlive" Color="{StaticResource DeckOliveColor}" />
-  <Color x:Key="DeckLimeColor">#FF8AC652</Color>
-  <SolidColorBrush x:Key="DeckLime" Color="{StaticResource DeckLimeColor}" />
-  <Color x:Key="DeckGreenColor">#FF00BC7D</Color>
-  <SolidColorBrush x:Key="DeckGreen" Color="{StaticResource DeckGreenColor}" />
-  <Color x:Key="DeckTealColor">#FF04C5B5</Color>
-  <SolidColorBrush x:Key="DeckTeal" Color="{StaticResource DeckTealColor}" />
-  <Color x:Key="DeckCyanColor">#FF00C0DA</Color>
-  <SolidColorBrush x:Key="DeckCyan" Color="{StaticResource DeckCyanColor}" />
-  <Color x:Key="DeckSkyColor">#FF04B0FB</Color>
-  <SolidColorBrush x:Key="DeckSky" Color="{StaticResource DeckSkyColor}" />
-  <Color x:Key="DeckIndigoColor">#FF7598FF</Color>
-  <SolidColorBrush x:Key="DeckIndigo" Color="{StaticResource DeckIndigoColor}" />
-  <Color x:Key="DeckVioletColor">#FFAD8DFD</Color>
-  <SolidColorBrush x:Key="DeckViolet" Color="{StaticResource DeckVioletColor}" />
-  <Color x:Key="DeckOrchidColor">#FFD67EDB</Color>
-  <SolidColorBrush x:Key="DeckOrchid" Color="{StaticResource DeckOrchidColor}" />
-  <Color x:Key="DeckRoseColor">#FFE96FA3</Color>
-  <SolidColorBrush x:Key="DeckRose" Color="{StaticResource DeckRoseColor}" />
-
   <!-- The tone of the glass of the landing strip over its blurred picture. -->
   <Color x:Key="GlassTintColor">#0D171717</Color>
   <SolidColorBrush x:Key="GlassTint" Color="{StaticResource GlassTintColor}" />
 
   <!-- The voice of the personality: its sample in the settings and its lines in the terminal, in the green of the statuses. -->
-  <Color x:Key="VoiceInkColor">#FF00BC7D</Color>
+  <Color x:Key="VoiceInkColor">#FF4FF4AC</Color>
   <SolidColorBrush x:Key="VoiceInk" Color="{StaticResource VoiceInkColor}" />
   <!-- END tools/tokens.py -->
 

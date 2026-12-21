@@ -173,14 +173,26 @@ internal static class Widgets
         return template;
     }
 
-    /// The focus of the keyboard: an outline of 2 px, as in the settings (D-308).
+    /// The focus of the keyboard (Keyline): a line of Ink as thick as RuleLine, FocusGap away from
+    /// the thing, on a ring of Background that fills the gap. The ring is FocusRing wide in all, an
+    /// even number, so at 150 % it still stands on whole pixels; the ground keeps the line apart
+    /// from a mass or a coloured row under it.
     internal static Style FocusRing()
     {
+        var reach = Tokens.Get<double>("FocusRing");
+        var line = Tokens.Get<double>("RuleLine");
         var ring = new FrameworkElementFactory(typeof(PixelBorder));
-        ring.SetValue(Border.BorderBrushProperty, Tokens.Brush("Ink"));
-        ring.SetValue(Border.BorderThicknessProperty, new Thickness(2));
-        ring.SetValue(FrameworkElement.MarginProperty, new Thickness(-3));
-        return new Style { Setters = { new Setter(Control.TemplateProperty, new ControlTemplate { VisualTree = ring }) } };
+        ring.SetValue(Border.BorderBrushProperty, Tokens.Brush("Background"));
+        ring.SetValue(Border.BorderThicknessProperty, new Thickness(Tokens.Get<double>("FocusGap")));
+        ring.SetValue(FrameworkElement.MarginProperty, new Thickness(-reach + line));
+        var outline = new FrameworkElementFactory(typeof(PixelBorder));
+        outline.SetValue(Border.BorderBrushProperty, Tokens.Brush("Ink"));
+        outline.SetValue(Border.BorderThicknessProperty, new Thickness(line));
+        outline.SetValue(FrameworkElement.MarginProperty, new Thickness(-reach));
+        var both = new FrameworkElementFactory(typeof(Grid));
+        both.AppendChild(ring);
+        both.AppendChild(outline);
+        return new Style { Setters = { new Setter(Control.TemplateProperty, new ControlTemplate { VisualTree = both }) } };
     }
 
     /// The title bar belongs to the window for dragging; what can be pressed in it says so.

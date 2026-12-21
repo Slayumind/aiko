@@ -146,7 +146,7 @@ struct GlitchName: View {
         return made
     }
 
-    /// Letters moved aside, each with a violet and a yellow copy at its edges. The type is
+    /// Letters moved aside, each with a crimson and a mint copy at its edges. The type is
     /// monospaced, so the place of a letter is its number.
     @ViewBuilder private var slices: some View {
         if let glitch = entry.glitch, glitch.kind == .slice {
@@ -156,8 +156,8 @@ struct GlitchName: View {
                 ForEach(glitch.from..<min(glitch.from + glitch.length, letters.count), id: \.self) { at in
                     let shift: CGFloat = (letters[at].unicodeScalars.first?.value ?? 0) % 2 == 0 ? 3 : -3
                     let left = CGFloat(at) * advance + shift
-                    Text(String(letters[at])).foregroundStyle(Theme.deckViolet).opacity(0.8).offset(x: left - 2)
-                    Text(String(letters[at])).foregroundStyle(Theme.limitNear).opacity(0.8).offset(x: left + 2)
+                    Text(String(letters[at])).foregroundStyle(Theme.pulse).opacity(0.8).offset(x: left - 2)
+                    Text(String(letters[at])).foregroundStyle(Theme.positive).opacity(0.8).offset(x: left + 2)
                     Text(String(letters[at])).foregroundStyle(tone).offset(x: left)
                 }
             }

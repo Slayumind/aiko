@@ -150,14 +150,15 @@ public class SeriesTests
     }
 
     [Fact]
-    public void A_block_of_a_group_names_every_item_of_it()
+    public void Thirty_items_are_thirty_divisions_of_one_item_each()
     {
         var items = Enumerable.Range(0, 30).Select(at => new BarItem(at % 2 == 0 ? "A" : "B", 1)).ToList();
 
         var blocks = StepBars.Layout(items);
 
-        Assert.Equal(Enumerable.Range(0, 15).Select(at => at * 2), blocks[0].Items);
-        Assert.False(blocks[0].Free);
+        Assert.Equal(30, blocks.Count);
+        Assert.All(blocks.Select((block, at) => (block, at)), pair => Assert.Equal([pair.at], pair.block.Items));
+        Assert.All(blocks, block => Assert.Equal(1, block.Width));
     }
 
     [Fact]

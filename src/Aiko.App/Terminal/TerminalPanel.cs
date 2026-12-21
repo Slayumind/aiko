@@ -245,7 +245,11 @@ sealed partial class TerminalPanel : UserControl
         _columns.ColumnDefinitions.Add(new ColumnDefinition());
         var listSide = new Grid();
         listSide.Children.Add(_list);
-        listSide.Children.Add(new Rule { Orientation = Orientation.Vertical, HorizontalAlignment = HorizontalAlignment.Right });
+        // The rule at the right of the column goes with the column: a folded column leaves no line
+        // at the edge of the window, and a sliding one keeps its rule.
+        var listRule = new Rule { Orientation = Orientation.Vertical, HorizontalAlignment = HorizontalAlignment.Right, Visibility = Visibility.Collapsed };
+        _list.SizeChanged += (_, e) => listRule.Visibility = e.NewSize.Width > 0 ? Visibility.Visible : Visibility.Collapsed;
+        listSide.Children.Add(listRule);
         _columns.Children.Add(listSide);
         listSide.Children.Add(_listDivider);
         _body.Children.Add(WorkSplit(_main));
@@ -278,10 +282,12 @@ sealed partial class TerminalPanel : UserControl
         _stoppedLine.VerticalAlignment = VerticalAlignment.Center;
         _stoppedLine.TextWrapping = TextWrapping.Wrap;
         _stopped.Children.Add(_stoppedLine);
-        _stopped.Margin = new Thickness(16, 10, 16, 12);
+        _stopped.Margin = new Thickness(20, 16, 20, 0);
         _loader.Visibility = Visibility.Collapsed;
         _terminals.Children.Add(_loader);
-        var terminalSide = new DockPanel();
+        // The last frame, or the line of a stopped session, stands 14 px over the keys line, so
+        // the frame and the rule of the line never touch.
+        var terminalSide = new DockPanel { Margin = new Thickness(0, 0, 0, 14) };
         DockPanel.SetDock(_stopped, Dock.Bottom);
         terminalSide.Children.Add(_stopped);
         _editorFrame.Content = Editor;
@@ -307,6 +313,7 @@ sealed partial class TerminalPanel : UserControl
             {
                 _narrowShown = false;
                 Show(_view);
+                OfficeKeysFollowColumn();
             }
         };
     }
@@ -335,6 +342,10 @@ sealed partial class TerminalPanel : UserControl
     /// Whether the left column is folded now: by Ctrl+B, or by a narrow window until Ctrl+B opens it.
     private bool ColumnFolded(TerminalView view) => _narrow ? !_narrowShown : view.ListFolded;
 
+    /// Whether the left column is folded on the screen now, so a key line names the toggle as it
+    /// acts: «unfold» in a narrow window that folded the column by itself.
+    public bool ColumnIsFolded => _view is { } view && ColumnFolded(view);
+
     /// Ctrl+B in a narrow window: the column opens over the room of the main zone, or folds again.
     /// False in a wide window, where the host folds it for good.
     public bool ToggleColumnWhenNarrow()
@@ -346,7 +357,17 @@ sealed partial class TerminalPanel : UserControl
 
         _narrowShown = !_narrowShown;
         Show(view);
+        OfficeKeysFollowColumn();
         return true;
+    }
+
+    /// The keys line of an open Office screen names the toggle of the column as it is now.
+    private void OfficeKeysFollowColumn()
+    {
+        if (_officeHost.Content is OfficeScene scene)
+        {
+            scene.KeysChanged();
+        }
     }
 
     /// The column slides to its width or folds away (D-558, D-595); its line goes with it.

@@ -25,7 +25,7 @@ static class WindowSnapshot
     {
         if (System.Windows.Application.Current is null)
         {
-            _ = Tips.Install(new System.Windows.Application());
+            _ = AppLook.Install(new System.Windows.Application());
         }
 
         Snapshot.Write(Build(state, folders), path);

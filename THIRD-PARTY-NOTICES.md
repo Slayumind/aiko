@@ -11,6 +11,15 @@ program, because a tray app has no browser to load them from a website.
 - Source: https://github.com/vercel/geist-font
 - The full licence text ships with the fonts: `src/Aiko.App/Assets/Fonts/OFL.txt`
 
+## Oswald
+
+A typeface by the Oswald Project Authors, used for the heads of screens. The app carries one static
+file of weight 600, built into the program like Geist.
+
+- Licence: SIL Open Font License 1.1
+- Source: https://github.com/googlefonts/OswaldFont
+- The full licence text ships with the font: `src/Aiko.App/Assets/Fonts/Oswald-OFL.txt`
+
 ## Uicons by Flaticon
 
 Icons in the window: the marks of states, the buttons and the Office. Aiko draws them from their

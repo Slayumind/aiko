@@ -848,7 +848,7 @@ public enum Strings {
         "SpanDays": ("{0}d", "{0}д"),
         "TerminalCloseAsk": ("close?", "закрыть?"),
         "TerminalStopAndCloseAsk": ("stop and close?", "остановить и закрыть?"),
-        "TerminalEmptyTitle": ("No agents running in {0}", "В {0} агенты не запущены"),
+        "TerminalEmptyTitle": ("No agents running in {0}", "В {0} агенты не запущены"),
         "TerminalEmptyBody": ("New agent: {key:toSession}, or point at a folder and press \"+\". Closed ones are in the search, {key:search}.", "Новый агент — {key:toSession}, или наведи на папку и нажми «+». Закрытые — в поиске, {key:search}."),
         "DashScaleWeek": ("7 days", "7 дней"),
         "DashScaleQuarter": ("90 days", "90 дней"),
@@ -3402,7 +3402,7 @@ public enum Strings {
     /// stop and close?
     public static var terminalStopAndCloseAsk: String { Strings.get("TerminalStopAndCloseAsk") }
 
-    /// No agents running in {0}
+    /// No agents running in {0}
     public static var terminalEmptyTitle: String { Strings.get("TerminalEmptyTitle") }
 
     /// New agent: {key:toSession}, or point at a folder and press "+". Closed ones are in the se...

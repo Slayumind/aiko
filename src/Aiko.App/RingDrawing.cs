@@ -14,7 +14,6 @@ static class RingDrawing
     // The taskbar can be dark or light, and the icon is not told which. A see through grey works
     // on both: it settles a step away from whatever is behind it instead of fighting it.
     public static readonly Color TrackColor = Color.FromArgb(0x66, 0x9A, 0x9A, 0x9A);
-    public static readonly Color NoDataColor = Color.FromArgb(0x8C, 0x9A, 0x9A, 0x9A);
 
     public static Color Normal => Tokens.Colour("PositiveColor");
     public static Color Caution => Tokens.Colour("CautionColor");
@@ -31,8 +30,8 @@ static class RingDrawing
         : Tokens.Colour(LimitSteps.Token(step) + "Color");
 
     /// full: the percent the colour is taken from, when the arc is still growing to it.
-    /// percent is null when nothing has been reported yet, and then the ring is dashed: a
-    /// different state, not zero per cent.
+    /// percent is null when nothing has been reported yet, and then the ring is a thin solid ring
+    /// of BarTrack: a different state, not zero per cent.
     public static void Draw(
         DrawingContext context,
         Point centre,
@@ -56,24 +55,10 @@ static class RingDrawing
     private static void DrawTrack(DrawingContext context, Point centre, double radius, double thickness) =>
         context.DrawEllipse(null, new Pen(new SolidColorBrush(TrackColor), thickness), centre, radius, radius);
 
-    private static void DrawWaiting(DrawingContext context, Point centre, double radius, double thickness)
-    {
-        // Five short dashes, worked out from the circle itself so they always close it evenly,
-        // whatever the radius. Twelve looked right on paper but came out as a solid ring: the gaps
-        // were thinner than the pen, and antialiasing filled them in. Six at 55% still read as
-        // busy on the live tray, so the dashes are fewer and the gaps wider than the dashes.
-        const int dashes = 5;
-        var segment = 2 * Math.PI * radius / dashes;
-        var dash = segment * 0.4;
-
-        var pen = new Pen(new SolidColorBrush(NoDataColor), thickness)
-        {
-            DashCap = PenLineCap.Flat,
-            // A dash pattern is measured in pen widths, not in pixels.
-            DashStyle = new DashStyle([dash / thickness, (segment - dash) / thickness], 0),
-        };
-        context.DrawEllipse(null, pen, centre, radius, radius);
-    }
+    /// No numbers yet: a solid ring of BarTrack at half the width of the arc (Keyline draws no
+    /// dashes). It reads as an empty place, not as a track with nothing on it.
+    private static void DrawWaiting(DrawingContext context, Point centre, double radius, double thickness) =>
+        context.DrawEllipse(null, new Pen(Tokens.Brush("BarTrack"), thickness / 2), centre, radius, radius);
 
     private static void DrawArc(
         DrawingContext context,

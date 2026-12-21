@@ -248,7 +248,8 @@ To change something, read [CONTRIBUTING.md](CONTRIBUTING.md) first. It also list
 Inspired by [notchi](https://github.com/sk-ruban/notchi), GPL-3.0. Aiko contains no code or assets
 from notchi.
 
-The typefaces are [Geist and Geist Mono](https://github.com/vercel/geist-font) by Vercel, under the
+The typefaces are [Geist and Geist Mono](https://github.com/vercel/geist-font) by Vercel and
+[Oswald](https://github.com/googlefonts/OswaldFont) by the Oswald Project Authors, under the
 SIL Open Font License. The icons are [Uicons by Flaticon](https://www.flaticon.com/uicons), under the
 Flaticon License, not under Apache-2.0. Other notices are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 

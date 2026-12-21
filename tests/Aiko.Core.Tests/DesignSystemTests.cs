@@ -206,6 +206,18 @@ public class DesignSystemTests
         NoneMatch(@"Color\.FromA?Rgb\(\s*0x|Brush\(\s*0x|(?<!&\s?)\b0x[0-9A-Fa-f]{6}\b", Sources("*.cs"), "BadgeDrawing.cs", "RingDrawing.cs");
     }
 
+    /// Keyline draws no dashed or dotted lines: an empty place is a slot or a hatching, a ring with
+    /// no data is a thin solid ring. WPF's own dotted focus is replaced too (AppLook).
+    [Fact]
+    public void Nothing_is_dashed() =>
+        NoneMatch(@"StrokeDashArray|DashStyle\b|DashStyles\.", Sources("*.xaml", "*.cs"));
+
+    /// Capitals are the voice of the head and of nothing else (D-518): a part that turns words into
+    /// capitals on the way to the screen is refused outside Head.
+    [Fact]
+    public void Only_the_head_writes_in_capitals() =>
+        NoneMatch(@"(?<!char)\.ToUpper(Invariant)?\(|CharacterCasing\.Upper|Typography\.Capitals|FontCapitals\.", Sources("*.xaml", "*.cs"), Path.Combine("Theme", "Head.cs"));
+
     [Fact]
     public void Text_sizes_come_from_tokens() =>
         NoneMatch(@"FontSize\s*=\s*""?\d", Sources("*.xaml", "*.cs"), Path.Combine("Theme", "Tokens.xaml"));
@@ -482,5 +494,43 @@ public class DesignSystemTests
             .Select(group => group.Key)
             .ToList();
         Assert.True(twice.Count == 0, string.Join(", ", twice));
+    }
+
+    /// Every colour of words reads on both grounds of the window, Background and a chosen row on
+    /// Raised: contrast 4.5 or more by WCAG. The data colours name decks and the terminal draws its
+    /// sixteen colours from them and from the colours of words, so they are held to the same line.
+    [Fact]
+    public void Colours_of_words_read_on_both_grounds()
+    {
+        var xaml = File.ReadAllText(Path.Combine(App, "Theme", "Tokens.xaml"));
+        var colours = Regex.Matches(xaml, @"<Color x:Key=""(\w+)Color"">#FF([0-9A-F]{6})</Color>")
+            .ToDictionary(match => match.Groups[1].Value, match => match.Groups[2].Value);
+        var words = new[] { "Ink", "Muted", "QuietText", "Positive", "Caution", "Destructive", "LimitNear" }
+            .Concat(colours.Keys.Where(name => name.StartsWith("Data", StringComparison.Ordinal)))
+            .ToList();
+        Assert.Contains("DataViolet", words);
+        var weak = (from name in words
+                    from ground in new[] { "Background", "Raised" }
+                    let ratio = Contrast(colours[name], colours[ground])
+                    where ratio < 4.5
+                    select $"{name} on {ground}: {ratio:F2}").ToList();
+        Assert.True(weak.Count == 0, string.Join(", ", weak));
+    }
+
+    private static double Contrast(string a, string b)
+    {
+        double Light(string hex)
+        {
+            double Channel(int at)
+            {
+                var value = Convert.ToInt32(hex.Substring(at, 2), 16) / 255.0;
+                return value <= 0.04045 ? value / 12.92 : Math.Pow((value + 0.055) / 1.055, 2.4);
+            }
+
+            return 0.2126 * Channel(0) + 0.7152 * Channel(2) + 0.0722 * Channel(4);
+        }
+
+        var (high, low) = (Math.Max(Light(a), Light(b)), Math.Min(Light(a), Light(b)));
+        return (high + 0.05) / (low + 0.05);
     }
 }

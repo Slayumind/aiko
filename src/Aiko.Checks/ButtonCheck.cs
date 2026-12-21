@@ -18,7 +18,7 @@ static class ButtonCheck
 
     public static void Run(string statePath)
     {
-        var application = Tips.Install(new Application());
+        var application = AppLook.Install(new Application());
         (CardRow? Ring, CardRow? Dot) rows = (null, null);
         var window = new Window { Title = "Aiko", Width = 480, Height = 360, Content = new System.Windows.Controls.Border() };
         var button = new TaskbarButton(window, () => rows);

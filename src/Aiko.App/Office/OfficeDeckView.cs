@@ -106,6 +106,7 @@ sealed partial class OfficeDeckView : OfficeView
         };
         _root.Unloaded += (_, _) => Scene.PreviewKeyDown -= OnKey;
         SidewaysWheel.Attach(_scroll, _headScroll);
+        ScrollEdges.Attach(_scroll);
         _scroll.ScrollChanged += (_, e) =>
         {
             _headScroll.ScrollToHorizontalOffset(_scroll.HorizontalOffset);

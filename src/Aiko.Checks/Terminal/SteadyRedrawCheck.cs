@@ -44,7 +44,7 @@ static class SteadyRedrawCheck
             Check($"a division of {chart} under the mouse says what it is ({tips} of {named.Count})", named.Count > 0 && tips == named.Count);
         }
 
-        var application = Tips.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
+        var application = AppLook.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
         application.Startup += async (_, _) =>
         {
             var (panel, window) = TerminalColumnCheck.Open(null);

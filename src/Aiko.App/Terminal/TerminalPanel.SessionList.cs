@@ -228,18 +228,36 @@ sealed partial class TerminalPanel
         DockPanel.SetDock(sign, Dock.Left);
         line.Children.Add(sign);
 
+        var tone = selected ? "Ink" : SessionRows.Quiet(row.State) ? "QuietText" : "Muted";
+
+        // At the right: the question of closing, or the time and the sign of an agent that is not
+        // the one of the environment, the sign in the tone of the name.
         var right = asking ? SessionRows.CloseQuestion(row.State)
-            : string.Join(" · ", new[] { row.Agent, SessionRows.Time(row, now.ToUnixTimeSeconds()) is { } time ? SessionRows.TimeText(time) : "" }.Where(word => word.Length > 0));
-        if (right.Length > 0)
+            : SessionRows.Time(row, now.ToUnixTimeSeconds()) is { } time ? SessionRows.TimeText(time) : "";
+        var agent = asking || row.Agent.Length == 0 ? null : AgentSign.Named(row.Agent);
+        if (right.Length > 0 || agent is not null)
         {
-            var aside = Text(right, "TextSmall", "QuietText", FontWeights.Normal);
-            aside.VerticalAlignment = VerticalAlignment.Center;
-            aside.Margin = new Thickness(10, 0, 0, 0);
+            var aside = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0) };
+            if (right.Length > 0)
+            {
+                var words = Text(right, "TextSmall", "QuietText", FontWeights.Normal);
+                words.VerticalAlignment = VerticalAlignment.Center;
+                aside.Children.Add(words);
+            }
+
+            if (agent is not null)
+            {
+                FrameworkElement mark = AgentSign.Draw(agent.Id, tone) is { } drawn ? drawn : Text(agent.Name, "TextSmall", "QuietText", FontWeights.Normal);
+                mark.VerticalAlignment = VerticalAlignment.Center;
+                mark.ToolTip = agent.Name;
+                mark.Margin = new Thickness(right.Length > 0 ? 6 : 0, 0, 0, 0);
+                aside.Children.Add(mark);
+            }
+
             DockPanel.SetDock(aside, Dock.Right);
             line.Children.Add(aside);
         }
 
-        var tone = selected ? "Ink" : SessionRows.Quiet(row.State) ? "QuietText" : "Muted";
         var name = Text(row.Name, "TextBody", tone, FontWeights.Normal);
         name.TextTrimming = TextTrimming.CharacterEllipsis;
         name.Margin = new Thickness(6, 0, 0, 0);
@@ -249,7 +267,7 @@ sealed partial class TerminalPanel
 
         if (asking)
         {
-            foreach (var text in line.Children.OfType<TextBlock>())
+            foreach (var text in line.Children.OfType<TextBlock>().Concat(line.Children.OfType<StackPanel>().SelectMany(side => side.Children.OfType<TextBlock>())))
             {
                 text.Foreground = Tokens.Brush("Destructive");
             }

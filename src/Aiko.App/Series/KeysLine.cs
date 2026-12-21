@@ -15,7 +15,8 @@ sealed record KeyAction(KeyPair Pair, Action Run, Action? Release = null);
 /// it, then the pairs «key verb» 16 px apart, the key muted and the verb quiet. Ready is ink,
 /// Closed keeps its key as any key and only its verb stands at 45 %, Danger is red always. Every pair is a button: a click does what its key
 /// does, and under the mouse the pair grows brighter with the one fade. The line never wraps; a pair
-/// that does not fit is left out whole, with the ones after it (WholeRow), never cut in a word.
+/// that does not fit is left out whole, with the ones after it (WholeRow), never cut in a word. The
+/// search keeps its place at the right end, so a narrow window loses the pairs before it instead.
 ///
 ///     var keys = new KeysLine();
 ///     keys.Show([new KeyAction(KeyPairs.Search, OpenSearch), new KeyAction(KeyPairs.Cancel, Back)]);
@@ -32,6 +33,7 @@ sealed class KeysLine : DockPanel
     public static double ClosedOpacity => Tokens.Get<double>("OffOpacity");
 
     private readonly WholeRow _pairs = new() { VerticalAlignment = VerticalAlignment.Center };
+    private readonly Border _end = new() { VerticalAlignment = VerticalAlignment.Center };
     private IReadOnlyList<KeyAction> _shown = [];
 
     public KeysLine()
@@ -44,7 +46,11 @@ sealed class KeysLine : DockPanel
         SetDock(rule, Dock.Top);
         Children.Add(rule);
         var gutter = Tokens.Get<double>("PageGutter");
-        Children.Add(new Border { Padding = new Thickness(gutter, 0, gutter, 0), Child = _pairs });
+        var row = new DockPanel { LastChildFill = true };
+        SetDock(_end, Dock.Right);
+        row.Children.Add(_end);
+        row.Children.Add(_pairs);
+        Children.Add(new Border { Padding = new Thickness(gutter, 0, gutter, 0), Child = row });
     }
 
     /// The pairs as they are now: the line is drawn anew. A key stands in it once: of two pairs
@@ -54,9 +60,17 @@ sealed class KeysLine : DockPanel
         actions = Once(actions);
         _shown = actions;
         _pairs.Children.Clear();
+        _end.Child = null;
         foreach (var action in actions)
         {
             var pair = Pair(action);
+            if (action.Pair == KeyPairs.Search)
+            {
+                pair.Margin = new Thickness(PairGap, 0, 0, 0);
+                _end.Child = pair;
+                continue;
+            }
+
             if (_pairs.Children.Count > 0)
             {
                 pair.Margin = new Thickness(PairGap, 0, 0, 0);

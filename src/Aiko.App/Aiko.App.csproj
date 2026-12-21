@@ -21,14 +21,16 @@
   </PropertyGroup>
 
   <!--
-    Geist Mono ships inside the app. The site loads it from Google Fonts, but a tray app has no
-    browser, and without the files WPF quietly falls back to another face and the widths change. OFL.txt is the licence and has to travel with them.
+    Geist Mono and Oswald SemiBold ship inside the app. The site loads them from Google Fonts, but a
+    tray app has no browser, and without the files WPF quietly falls back to another face and the
+    widths change. Oswald is a static file of weight 600: WPF draws a variable font only at its
+    default weight. OFL.txt and Oswald-OFL.txt are the licences and travel with them.
   -->
   <ItemGroup>
     <Resource Include="Assets\Fonts\*.ttf" />
     <!-- The sound of "waits for you" (D-375): made for Aiko, quiet in the file itself. -->
     <Resource Include="Assets\Sounds\*.wav" />
-    <Content Include="Assets\Fonts\OFL.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\Fonts\*OFL.txt" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\Shell\*" CopyToOutputDirectory="PreserveNewest" />
     <!-- Aiko's skills ship next to the app and are copied into the local marketplace from there. -->
     <Content Include="..\..\plugins\**\*" Exclude="..\..\plugins\**\__pycache__\**" Link="plugins\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

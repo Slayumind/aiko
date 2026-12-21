@@ -19,7 +19,7 @@ static class OfficeReleaseSnapshot
             return 1;
         }
 
-        _ = Tips.Install(new Application());
+        _ = AppLook.Install(new Application());
         var width = args.Length > 4 && double.TryParse(args[4], out var w) ? w : 640;
         var height = args.Length > 5 && double.TryParse(args[5], out var h) ? h : 560;
         int? number = int.TryParse(which, out var n) ? n : null;
