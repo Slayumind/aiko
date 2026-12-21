@@ -219,8 +219,16 @@ enum Theme {
     static let shadowBlur: CGFloat = 24
     static let shadowOffset: CGFloat = 8
     static let shadowOpacity: Double = 0.45
+    /// The steps of every inset and gap: even numbers up to 16, then 20 and 24. A new screen takes one of them.
+    static let space2: CGFloat = 2
+    static let space4: CGFloat = 4
+    static let space6: CGFloat = 6
+    static let space8: CGFloat = 8
     static let space10: CGFloat = 10
+    static let space12: CGFloat = 12
+    static let space14: CGFloat = 14
     static let space16: CGFloat = 16
+    static let space20: CGFloat = 20
     /// The room between the letters of the window title, as a share of its size. No other text is spaced out.
     static let titleTracking: Double = 0.2
     /// The gap between two divisions of a flat bar.

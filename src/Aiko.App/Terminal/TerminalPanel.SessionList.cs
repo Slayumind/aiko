@@ -104,7 +104,7 @@ sealed partial class TerminalPanel
             plus.KeepOpen();
         }
 
-        var header = new DockPanel { Margin = new Thickness(20, 12, 12, 4), Background = Brushes.Transparent, ToolTip = group.Folder };
+        var header = new DockPanel { Margin = new Thickness(Tokens.Get<double>("Space20"), Tokens.Get<double>("Space12"), Tokens.Get<double>("Space12"), Tokens.Get<double>("Space4")), Background = Brushes.Transparent, ToolTip = group.Folder };
 
         // The buttons take no height: the name keeps the rhythm of the column (D-595).
         buttons.Margin = new Thickness(0, -6, 0, -6);
@@ -237,7 +237,7 @@ sealed partial class TerminalPanel
         var agent = asking || row.Agent.Length == 0 ? null : AgentSign.Named(row.Agent);
         if (right.Length > 0 || agent is not null)
         {
-            var aside = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0) };
+            var aside = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(Tokens.Get<double>("Space10"), 0, 0, 0) };
             if (right.Length > 0)
             {
                 var words = Text(right, "TextSmall", "QuietText", FontWeights.Normal);
@@ -250,7 +250,7 @@ sealed partial class TerminalPanel
                 FrameworkElement mark = AgentSign.Draw(agent.Id, tone) is { } drawn ? drawn : Text(agent.Name, "TextSmall", "QuietText", FontWeights.Normal);
                 mark.VerticalAlignment = VerticalAlignment.Center;
                 mark.ToolTip = agent.Name;
-                mark.Margin = new Thickness(right.Length > 0 ? 6 : 0, 0, 0, 0);
+                mark.Margin = new Thickness(right.Length > 0 ? Tokens.Get<double>("Space6") : 0, 0, 0, 0);
                 aside.Children.Add(mark);
             }
 
