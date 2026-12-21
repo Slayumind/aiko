@@ -246,7 +246,7 @@ struct DeckScreenView: View {
         ) { at in
             let column = board.columns[at]
             // Today counts its done cards of the day too: «2 из 6».
-            ColumnHead(name: OfficeLook.when(column.when), count: column.when == .today && column.count > 0
+            Headline(name: OfficeLook.when(column.when), count: column.when == .today && column.count > 0
                 ? PlanLook.countOf(column.done, column.count) : "\(column.total)")
         } rows: { at in
             rows(board, board.columns[at], at)
@@ -331,12 +331,13 @@ struct DeckScreenView: View {
     // ---- the months (D-595) ----
 
     private var months: some View {
-        let names = OfficeLook.planColumns(.month) + [Strings.decksShipped]
+        // The heads of the Plan: the first two months name themselves over the count.
+        let names = OfficeLook.planHeads(.month) + [Strings.decksShipped]
         return BoardStage(
             count: screen.months.count, least: Self.least, drag: screen.drag, follow: screen.follow,
             takes: { screen.months[$0].when != .shipped }, cleared: { screen.select(nil) }
         ) { at in
-            ColumnHead(name: names[at], count: "\(screen.months[at].rows.count)")
+            Headline(name: names[at], count: "\(screen.months[at].rows.count)", above: OfficeLook.planMonth(at))
         } rows: { at in
             let column = screen.months[at]
             if column.rows.isEmpty { EmptyWords(Strings.deckMonthEmpty) }

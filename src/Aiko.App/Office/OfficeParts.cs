@@ -39,6 +39,9 @@ static class OfficeParts
     /// it. The columns stand this much closer to it, so they keep the widths of their heads.
     public const double BarRoom = 9;
 
+    /// A column narrower than this takes the small head of the set: the Plan and a deck alike.
+    public const double HeadRoom = 300;
+
     /// Where the head of a screen stands (its title line and its choices): on the edge of the page,
     /// with the same air above and under it on every screen of the Office (D-609).
     public static Thickness Head => new(Gutter, 18, Gutter, 16);
@@ -82,16 +85,6 @@ static class OfficeParts
         line.Children.Add(right);
         line.Children.Add(head);
         return (line, head);
-    }
-
-    public static DockPanel ColumnHead(TextBlock name, TextBlock count)
-    {
-        var top = new DockPanel();
-        DockPanel.SetDock(count, Dock.Right);
-        top.Children.Add(count);
-        name.TextTrimming = TextTrimming.CharacterEllipsis;
-        top.Children.Add(name);
-        return top;
     }
 
     public static TextBlock Empty(string text) => Empty(text, new Thickness(Gutter, 12, Gutter, 12));

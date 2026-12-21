@@ -60,9 +60,8 @@ sealed class OfficePlanView : OfficeView
     /// on the dashboard (DESIGN, «её карточки или деления»).
     private readonly List<FlatBar> _bars = [];
 
-    /// The heads of the columns: small while a column is narrower than HeadRoom, as on the mockup.
+    /// The heads of the columns: small while a column is narrower than OfficeParts.HeadRoom, as on the mockup.
     private readonly List<Head> _heads = [];
-    private const double HeadRoom = 300;
 
     private readonly List<PlanRow> _shown = [];
     private PlanScale _scale;
@@ -353,7 +352,7 @@ sealed class OfficePlanView : OfficeView
         var column = (width - (columns - 1) * ColumnGap) / columns;
         foreach (var head in _heads)
         {
-            head.Small = column < HeadRoom;
+            head.Small = column < OfficeParts.HeadRoom;
         }
     }
 

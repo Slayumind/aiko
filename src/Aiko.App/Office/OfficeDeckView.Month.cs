@@ -21,10 +21,11 @@ sealed partial class OfficeDeckView
     private readonly List<DeckMonthRow> _shownReleases = [];
 
     /// The names of the four columns, the words of the Plan in the month scale (D-588) and Shipped.
+    /// The names of the four columns; the first two name their month over the count, as on the Plan.
     private static IReadOnlyList<string> MonthNames() =>
     [
-        string.Format(CultureInfo.CurrentCulture, Strings.PlanMonthThis, MonthWord(0)),
-        string.Format(CultureInfo.CurrentCulture, Strings.PlanMonthNext, MonthWord(1)),
+        Strings.PlanHeadThisMonth,
+        Strings.PlanHeadNextMonth,
         Strings.OfficeRoadmapLater,
         Strings.DecksShipped,
     ];
@@ -35,7 +36,7 @@ sealed partial class OfficeDeckView
     private FrameworkElement MonthHeads()
     {
         var names = MonthNames();
-        _headGrid = BoardColumns([.. _months.Select((column, at) => MonthHead(names[at], column.Rows.Count))]);
+        _headGrid = BoardColumns([.. _months.Select((column, at) => Headline(names[at], column.Rows.Count.ToString(CultureInfo.CurrentCulture), at < 2 ? MonthWord(at) : null))]);
         _headGrid.Margin = new Thickness(Edge, 0, Edge, 16);
         _headGrid.HorizontalAlignment = HorizontalAlignment.Left;
         _headScroll.Content = _headGrid;
@@ -46,18 +47,6 @@ sealed partial class OfficeDeckView
         block.Children.Add(rule);
         block.Children.Add(_headScroll);
         return block;
-    }
-
-    private static FrameworkElement MonthHead(string name, int count)
-    {
-        var top = new DockPanel();
-        var number = PlanLook.Small(count.ToString(CultureInfo.CurrentCulture), "Muted");
-        DockPanel.SetDock(number, Dock.Right);
-        top.Children.Add(number);
-        var label = PlanLook.Small(name, "QuietText");
-        label.TextTrimming = TextTrimming.CharacterEllipsis;
-        top.Children.Add(label);
-        return top;
     }
 
     /// The releases of the four months in one scroll.
