@@ -4,8 +4,8 @@ using Aiko.Core.Terminal;
 
 namespace Aiko.Core.Tests.Office;
 
-/// What the dashboard decides beside the rows of its cases: a click on a division that stands for
-/// a whole deck, and the limit of an environment in the summary.
+/// What the dashboard decides beside the rows of its cases: a click on a division of a full column,
+/// which stands for one card, and the limit of an environment in the summary.
 [Collection(StringsCollection.Name)]
 public class OfficeDashboardTests
 {

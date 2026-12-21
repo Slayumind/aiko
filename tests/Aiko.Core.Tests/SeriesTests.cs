@@ -144,8 +144,8 @@ public class SeriesTests
             var items = row.GetProperty("items").EnumerateArray().Select(item => new BarItem(item[0].GetString()!, item[1].GetDouble())).ToList();
             var blocks = StepBars.Layout(items, row.GetProperty("free").GetInt32());
 
-            var expected = row.GetProperty("blocks").EnumerateArray().Select(block => (block[0].GetString(), block[1].GetInt32(), block[2].GetInt32()));
-            Assert.True(expected.SequenceEqual(blocks.Select(block => (block.Group, block.Width, block.Level))), row.GetProperty("name").GetString());
+            var expected = row.GetProperty("blocks").EnumerateArray().Select(block => (block[0].GetString(), block[1].GetInt32()));
+            Assert.True(expected.SequenceEqual(blocks.Select(block => (block.Group, block.Level))), row.GetProperty("name").GetString());
         }
     }
 
@@ -157,8 +157,17 @@ public class SeriesTests
         var blocks = StepBars.Layout(items);
 
         Assert.Equal(30, blocks.Count);
-        Assert.All(blocks.Select((block, at) => (block, at)), pair => Assert.Equal([pair.at], pair.block.Items));
-        Assert.All(blocks, block => Assert.Equal(1, block.Width));
+        Assert.All(blocks.Select((block, at) => (block, at)), pair => Assert.Equal(pair.at, pair.block.Item));
+    }
+
+    /// A division is always one item (Cyberlution): a block has no width and no list of items, only
+    /// the place of its item.
+    [Fact]
+    public void A_block_holds_one_item_and_no_width()
+    {
+        Assert.Null(typeof(BarBlock).GetProperty("Width"));
+        Assert.Null(typeof(BarBlock).GetProperty("Items"));
+        Assert.NotNull(typeof(BarBlock).GetProperty("Item"));
     }
 
     [Fact]

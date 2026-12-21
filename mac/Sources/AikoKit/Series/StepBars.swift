@@ -17,9 +17,9 @@ public struct BarItem: Sendable, Equatable {
 /// nobody took; it has no group and no items. Width counts in divisions.
 public struct BarBlock: Sendable, Equatable {
     public let group: String?
-    public let width: Int
     public let level: Int
-    public let items: [Int]
+    /// The place of its one item in the list of items; nil for a free place.
+    public let item: Int?
 
     public var free: Bool { group == nil }
 }
@@ -50,7 +50,7 @@ public enum StepBars {
     /// division is always one item: in a full column the divisions grow thin, they never merge
     /// (Keyline, release Cyberlution; it replaces the merge of D-551).
     public static func layout(_ items: [BarItem], free: Int = 0) -> [BarBlock] {
-        items.enumerated().map { BarBlock(group: $0.element.group, width: 1, level: level($0.element.progress), items: [$0.offset]) }
-            + Array(repeating: BarBlock(group: nil, width: 1, level: 0, items: []), count: max(0, free))
+        items.enumerated().map { BarBlock(group: $0.element.group, level: level($0.element.progress), item: $0.offset) }
+            + Array(repeating: BarBlock(group: nil, level: 0, item: nil), count: max(0, free))
     }
 }

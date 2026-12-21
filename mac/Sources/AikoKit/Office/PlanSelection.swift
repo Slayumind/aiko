@@ -83,7 +83,8 @@ public enum PlanSelection {
         }
 
         let rows = column.rows
-        return block.items.contains { lit(pick, rows[$0], scale) }
+        guard let at = block.item else { return false }
+        return lit(pick, rows[at], scale)
     }
 
     /// The selection after the scale changed, from the board of the old scale: a card becomes its

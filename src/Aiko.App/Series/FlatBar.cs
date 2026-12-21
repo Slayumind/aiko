@@ -129,8 +129,8 @@ sealed class FlatBar : PixelElement
     /// whether a block stays in its colour while something is selected.
     public static IReadOnlyList<FlatDivision> From(IReadOnlyList<BarBlock> blocks, Func<string, Brush> groupOf, Func<BarBlock, bool>? lit = null) =>
         [.. blocks.Select(block => block.Free
-            ? Free(block.Width)
-            : new FlatDivision(groupOf(block.Group!), block.Level, block.Width, Dim: lit is not null && !lit(block), Tag: block, Group: block.Group))];
+            ? Free()
+            : new FlatDivision(groupOf(block.Group!), block.Level, Dim: lit is not null && !lit(block), Tag: block, Group: block.Group))];
 
     public void Show(IReadOnlyList<FlatDivision> divisions)
     {
