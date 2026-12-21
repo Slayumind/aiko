@@ -232,11 +232,13 @@ struct PlanScreenView: View {
         let selected = screen.pick == .ofColumn(column.index)
         let name = OfficeLook.planColumns(screen.scale)[column.index]
         let count = screen.scale == .day && column.index == 0 ? PlanLook.countOf(column.done, column.count) : "\(column.count)"
-        return VStack(alignment: .leading, spacing: 8) {
+        // Over a day that holds more than its norm the norm is named, so the colour of the count has its reason.
+        let above = column.over ? column.norm.map { Strings.format(Strings.planNorm, $0) } : nil
+        return VStack(alignment: .leading, spacing: Theme.space10) {
             ClickRow(click: { screen.select(.ofColumn(column.index)) }) {
-                ColumnHead(
-                    name: BracketChoice.bracketed(name, selected), count: count, tone: selected ? Theme.ink : Theme.quietText,
-                    countTone: column.over ? Theme.caution : Theme.muted)
+                Headline(
+                    name: BracketChoice.bracketed(name, selected), count: count,
+                    countTone: column.over ? Theme.caution : Theme.muted, above: above)
             }
             FlatBar(
                 divisions: FlatDivision.from(column.bar, { OfficeLook.deckColour(scene.deck($0)?.color) }, lit: { block in
