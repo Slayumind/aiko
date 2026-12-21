@@ -753,29 +753,15 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         return all.filter { $0.id == environment.defaultAgent } + all.filter { $0.id != environment.defaultAgent }
     }
 
-    /// Whether the agent saved the conversation, in any of the folders it keeps them in
-    /// (AgentDescription.saved). It writes the file only after the first message, and a session closed
-    /// before one has nothing to resume. Only names are looked at. Unsure means yes, as on Windows.
+    /// Whether the agent saved the conversation (ConversationSaved). It writes the file only after the
+    /// first message, so a session closed before one has nothing to resume. Only names are looked at.
     static func conversationOnDisk(_ agent: AgentDescription, _ config: String, _ id: String) -> Bool {
-        guard !id.isEmpty else { return false }
-        let files = FileManager.default
-        var found = [config]
-        for part in agent.saved.replacingOccurrences(of: "{conversation}", with: id).split(separator: "/").map(String.init) {
-            var next: [String] = []
-            for folder in found {
-                if !part.contains("*") {
-                    next.append((folder as NSString).appendingPathComponent(part))
-                } else if let names = try? files.contentsOfDirectory(atPath: folder) {
-                    next += names.filter { fnmatch(part, $0, 0) == 0 }.map { (folder as NSString).appendingPathComponent($0) }
-                } else {
-                    // A folder that cannot be read: unsure. A file among the folders holds nothing.
-                    var isFolder: ObjCBool = false
-                    if files.fileExists(atPath: folder, isDirectory: &isFolder), isFolder.boolValue { return true }
-                }
-            }
-            found = next
+        ConversationSaved.onDisk(agent.saved, config, id) { path in
+            var isFolder: ObjCBool = false
+            guard FileManager.default.fileExists(atPath: path, isDirectory: &isFolder), isFolder.boolValue else { return nil }
+            guard let names = try? FileManager.default.contentsOfDirectory(atPath: path) else { return .unreadable }
+            return FolderLook(names)
         }
-        return found.contains { files.fileExists(atPath: $0) }
     }
 
     /// Seconds, as terminal.json keeps them on both systems: the day of the second line and the

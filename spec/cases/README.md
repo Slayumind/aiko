@@ -53,6 +53,7 @@ stamp, not a table (D-255).
 | `log-paths/` | a line for the log without full paths (`LogText`), for the logs of both platforms |
 | `file-mention/` | the files that "@" offers in the field: where the word starts, which files, in which order, what the field becomes (`FileMention`) |
 | `conversation-file/` | a conversation of Claude Code read from the start and the end of its file, for the palette of sessions (`ConversationFile`) |
+| `conversation-saved/` | whether an agent saved a conversation, by the path of its description: an empty path or id is not saved, a folder that cannot be read is unsure (`ConversationSaved`) |
 | `session-search/` | what the palette of sessions finds, in three groups (`SessionSearch`) |
 | `text-match/` | how the lists of the terminal match what is typed, and the quick pick of a folder for a new session (`TextMatch`) |
 | `terminal-title/` | what a session does, read from the title the terminal shows (`TerminalTitle`) |

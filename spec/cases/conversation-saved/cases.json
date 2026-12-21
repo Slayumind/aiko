@@ -1,0 +1,29 @@
+{
+  "comment": "Whether an agent saved a conversation (ConversationSaved), so that a started session comes back to it with --resume and not to an empty one. saved is the path of the AgentDescription under the folder of the account, with {conversation} and the wildcards * and ?. folders: what the disk shows, a path and the names in it, or \"unreadable\"; any other path is no folder. rows: [saved, account folder, conversation id, saved or not]. An empty saved or id is not saved: the folder of the account is never taken for the conversation. A folder on the way that cannot be read is unsure, and unsure resumes, as a started session did before.",
+  "folders": {
+    "/acc": ["projects", "sessions", "note.txt"],
+    "/acc/projects": ["-work-app", "-work-site", "loose.jsonl"],
+    "/acc/projects/-work-app": ["c1.jsonl", "c2.jsonl.bak"],
+    "/acc/projects/-work-site": ["memory"],
+    "/acc/sessions": ["2026"],
+    "/acc/sessions/2026": ["12"],
+    "/acc/sessions/2026/12": ["rollout-2026-12-20T10-00-00-c9.jsonl"],
+    "/locked": ["projects"],
+    "/locked/projects": "unreadable"
+  },
+  "rows": [
+    ["projects/*/{conversation}.jsonl", "/acc", "c1", true],
+    ["projects/*/{conversation}.jsonl", "/acc", "c2", false],
+    ["projects/*/{conversation}.jsonl", "/acc", "c3", false],
+    ["projects/*/{conversation}.jsonl", "/acc", "loose", false],
+    ["projects/*/{conversation}.jsonl", "/acc", "", false],
+    ["", "/acc", "c1", false],
+    ["", "/acc", "", false],
+    ["projects/*/{conversation}.jsonl", "/none", "c1", false],
+    ["projects/*/{conversation}.jsonl", "/locked", "c1", true],
+    ["sessions/*/*/rollout-*-{conversation}.jsonl", "/acc", "c9", true],
+    ["sessions/*/*/rollout-*-{conversation}.jsonl", "/acc", "c8", false],
+    ["sessions/*/?2/rollout-*-{conversation}.jsonl", "/acc", "c9", true],
+    ["note.txt/{conversation}.jsonl", "/acc", "c1", false]
+  ]
+}
