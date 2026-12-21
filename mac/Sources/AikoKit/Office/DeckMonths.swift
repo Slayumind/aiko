@@ -39,6 +39,12 @@ public struct DeckMonthColumn: Sendable, Equatable {
     public let when: DeckMonth
     public let rows: [DeckMonthRow]
 
+    /// The bar over the column (AIKO-762): one division per release, as bright as the share of its
+    /// ticked criteria, as a month of the Plan.
+    public var bar: [BarBlock] {
+        StepBars.layout(rows.map { BarItem($0.release.deck, $0.criteria == 0 ? 0 : Double($0.ticked) / Double($0.criteria)) })
+    }
+
     /// The release after this one, nil for the last or for a release of another column: a release
     /// let go before it stays where it was.
     public func next(_ release: Int) -> Int? {

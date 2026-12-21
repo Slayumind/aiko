@@ -307,15 +307,27 @@ sealed partial class OfficeDeckView : OfficeView
         var count = column.When == Horizon.Today && column.Count > 0
             ? PlanLook.CountOf(column.Done, column.Count)
             : column.Total.ToString(CultureInfo.CurrentCulture);
-        return Headline(OfficeLook.WhenName(column.When), count, above: null);
+        // Done has no bar: a bar is the work in hand, and a hundred done cards do not read.
+        return Headline(OfficeLook.WhenName(column.When), count, above: null, column.When == Horizon.Done ? null : column.Bar);
     }
 
-    /// A head of the set and its count, as over a column of the Plan.
-    private FrameworkElement Headline(string name, string count, string? above)
+    /// A head of the set and its count, and the bar of the column under them, as over a column of the Plan.
+    private FrameworkElement Headline(string name, string count, string? above, IReadOnlyList<BarBlock>? bar)
     {
         var (top, head) = OfficeParts.Headline(name, count, "Muted", above);
         _heads.Add(head);
-        return top;
+        var block = new StackPanel();
+        block.Children.Add(top);
+        if (bar is not null)
+        {
+            top.Margin = new Thickness(0, 0, 0, Tokens.Get<double>("Space10"));
+            var line = new FlatBar { Height = FlatBar.Thick, Background = Tokens.Brush("Background") };
+            var colour = OfficeLook.DeckBrush(_board?.Deck.Color);
+            line.Show(FlatBar.From(bar, _ => colour));
+            block.Children.Add(line);
+        }
+
+        return block;
     }
 
     /// The rows of the five columns in one scroll.

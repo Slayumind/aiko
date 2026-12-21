@@ -245,9 +245,9 @@ struct DeckScreenView: View {
             count: board.columns.count, least: Self.least, drag: screen.drag, follow: screen.follow, cleared: { screen.select(nil) }
         ) { at in
             let column = board.columns[at]
-            // Today counts its done cards of the day too: «2 из 6».
-            Headline(name: OfficeLook.when(column.when), count: column.when == .today && column.count > 0
-                ? PlanLook.countOf(column.done, column.count) : "\(column.total)")
+            // Today counts its done cards of the day too: «2 из 6». Done has no bar: a bar is the work in hand.
+            headed(OfficeLook.when(column.when), column.when == .today && column.count > 0
+                ? PlanLook.countOf(column.done, column.count) : "\(column.total)", nil, column.when == .done ? nil : column.bar)
         } rows: { at in
             rows(board, board.columns[at], at)
         } face: { id in
@@ -328,6 +328,17 @@ struct DeckScreenView: View {
         }
     }
 
+    /// A head of the set and its count, and the bar of the column under them, as over a column of the Plan.
+    private func headed(_ name: String, _ count: String, _ above: String?, _ bar: [BarBlock]?) -> some View {
+        VStack(alignment: .leading, spacing: Theme.space10) {
+            Headline(name: name, count: count, above: above)
+            if let bar {
+                let colour = OfficeLook.deckColour(screen.board?.deck.color)
+                FlatBar(divisions: FlatDivision.from(bar, { _ in colour }))
+            }
+        }
+    }
+
     // ---- the months (D-595) ----
 
     private var months: some View {
@@ -337,7 +348,7 @@ struct DeckScreenView: View {
             count: screen.months.count, least: Self.least, drag: screen.drag, follow: screen.follow,
             takes: { screen.months[$0].when != .shipped }, cleared: { screen.select(nil) }
         ) { at in
-            Headline(name: names[at], count: "\(screen.months[at].rows.count)", above: OfficeLook.planMonth(at))
+            headed(names[at], "\(screen.months[at].rows.count)", OfficeLook.planMonth(at), screen.months[at].when == .shipped ? nil : screen.months[at].bar)
         } rows: { at in
             let column = screen.months[at]
             if column.rows.isEmpty { EmptyWords(Strings.deckMonthEmpty) }

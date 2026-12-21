@@ -419,9 +419,10 @@ sealed class OfficeNewDeckPanel : FloatingPanel
 
 /// The layer of the deck panel over a screen: the register opens it for a new deck (N), a deck for
 /// its edit (E). A click beside the panel closes it, as a menu does; the focus goes back to the scene.
+/// The stage under it lies under the scrim, still there and quieter; the column of the window does not.
 sealed class DeckPanelLayer
 {
-    private readonly Grid _over = new() { Background = Brushes.Transparent, Visibility = Visibility.Collapsed };
+    private readonly Grid _over = new() { Background = Tokens.Brush("Scrim"), Visibility = Visibility.Collapsed };
     private readonly OfficeScene _scene;
     private OfficeNewDeckPanel? _panel;
 

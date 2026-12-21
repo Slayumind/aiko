@@ -27,6 +27,17 @@ public sealed class DeckHeadTests : IDisposable
         Assert.All(heads, head => Assert.True(head.Small));
     });
 
+    [Theory]
+    [InlineData(DeckScale.Day, 4)]
+    [InlineData(DeckScale.Month, 3)]
+    public void Every_column_but_the_finished_one_has_a_bar(DeckScale scale, int bars) => Window.Run(() =>
+    {
+        var scene = Deck(scale, width: 1000);
+
+        // Done and Shipped have no bar: a bar is the work in hand.
+        Assert.Equal(bars, Window.All<FlatBar>(scene).Count());
+    });
+
     [Fact]
     public void The_first_month_names_itself_over_its_count() => Window.Run(() =>
     {
@@ -35,6 +46,19 @@ public sealed class DeckHeadTests : IDisposable
         var month = DateWords.Month(OfficeStore.Today.Month);
         Assert.Contains(Window.All<System.Windows.Controls.TextBlock>(scene), text => text.Text == month);
         Assert.Contains(Window.All<Head>(scene), head => head.Text == Strings.PlanHeadThisMonth);
+    });
+
+    [Fact]
+    public void The_panel_of_a_new_deck_lies_on_a_scrim_over_the_stage() => Window.Run(() =>
+    {
+        var scene = Deck(DeckScale.Day, width: 1000);
+        scene.NewDeck(scene.Stores[0]);
+        scene.UpdateLayout();
+
+        var panel = Assert.Single(Window.All<OfficeNewDeckPanel>(scene));
+        var under = (System.Windows.Controls.Panel)System.Windows.Media.VisualTreeHelper.GetParent(panel);
+        Assert.Equal(((System.Windows.Media.SolidColorBrush)Tokens.Brush("Scrim")).Color, ((System.Windows.Media.SolidColorBrush)under.Background).Color);
+        Assert.Equal(((System.Windows.Media.SolidColorBrush)Tokens.Brush("Background")).Color, ((System.Windows.Media.SolidColorBrush)panel.Background).Color);
     });
 
     private OfficeScene Deck(DeckScale scale, double width)

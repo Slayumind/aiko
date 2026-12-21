@@ -35,6 +35,11 @@ public sealed record DeckColumn(Horizon When, IReadOnlyList<DeckGroup> Groups, I
     /// same as the register of decks counts.
     public int Total => Count + Shipped.Sum(shipped => shipped.Cards);
 
+    /// The bar over the column (AIKO-762): one division per card shown, lit when done; the cards of
+    /// one release stand together, a little apart from the next release.
+    public IReadOnlyList<BarBlock> Bar => StepBars.Layout([.. Groups.SelectMany(group => group.Cards.Select(card =>
+        new BarItem(group.Release?.Number.ToString(CultureInfo.InvariantCulture) ?? "", card.Card.Done ? 1 : 0)))]);
+
     /// The cards of the column that are done: in Today, the ones done today.
     public int Done => Groups.Sum(group => group.Cards.Count(card => card.Card.Done));
 

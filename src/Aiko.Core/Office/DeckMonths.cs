@@ -36,6 +36,10 @@ public sealed record DeckMonthRow(OfficeRelease Release, int Ticked, int Criteri
 /// One column of the deck by months.
 public sealed record DeckMonthColumn(DeckMonth When, IReadOnlyList<DeckMonthRow> Rows)
 {
+    /// The bar over the column (AIKO-762): one division per release, as bright as the share of its
+    /// ticked criteria, as a month of the Plan.
+    public IReadOnlyList<BarBlock> Bar => StepBars.Layout([.. Rows.Select(row => new BarItem(row.Release.Deck, row.Criteria == 0 ? 0 : (double)row.Ticked / row.Criteria))]);
+
     /// The release after this one, null for the last or for a release of another column: a release
     /// let go before it stays where it was.
     public int? Next(int release) =>
