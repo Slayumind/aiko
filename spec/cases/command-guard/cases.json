@@ -1,5 +1,5 @@
 {
-  "comment": "The commands the hook of Aiko stops before they run (CommandGuard, D-594). Every case runs in the folder C:/work/app, the home folder is C:/Users/me and temp is C:/Users/me/AppData/Local/Temp. shell is the tool the command is written for, bash (the default) or powershell: their escapes differ. kind is the first risk of the command: push, resetHard, clean, removeTree, removeOutside or unread (a command it cannot read); null when the command can be undone. A rehearsal (--dry-run or -n) or the help (-h, --help) of push or clean changes nothing and sends nothing, so it is not stopped. Short options of git are read left to right; an option that takes a value takes the rest of its word, or the next word: -o, --push-option, --repo, --receive-pack and --exec of push, -e and --exclude of clean. A letter after it is part of the value. The word -- ends the options: the words after it are paths and refspecs.",
+  "comment": "The commands the hook of Aiko stops before they run (CommandGuard, D-594). Every case runs in the folder C:/work/app, the home folder is C:/Users/me and temp is C:/Users/me/AppData/Local/Temp. shell is the tool the command is written for, bash (the default) or powershell: their escapes differ. kind is the first risk of the command: push, resetHard, clean, removeTree, removeOutside or unread (a command it cannot read); null when the command can be undone. A rehearsal (--dry-run or -n) or the help (-h, --help) of push or clean changes nothing and sends nothing, so it is not stopped. Short options of git are read left to right; an option that takes a value takes the rest of its word, or the next word: -o, --push-option, --repo, --receive-pack, --exec and --recurse-submodules of push, -e and --exclude of clean. A letter after it is part of the value. A long option may be written as the start of its name, as git reads it; a name that fits two options or none is stopped. The last of -n, --dry-run and --no-dry-run decides. The word -- or --end-of-options ends the options: the words after it are paths and refspecs. The options of git itself before the command that take the next word are -C, -c, --git-dir, --work-tree, --namespace, --config-env and --attr-source (git -h, git help git).",
   "folder": "C:/work/app",
   "home": "C:/Users/me",
   "temp": "C:/Users/me/AppData/Local/Temp",
@@ -367,6 +367,30 @@
     {"name": "the long help of push sends nothing", "command": "git push --help", "kind": null},
     {"name": "after -- a word is a path, not an option", "command": "git clean -f -- -n", "kind": "clean"},
     {"name": "after -- a word is a refspec, not an option", "command": "git push origin -- -n", "kind": "push"},
-    {"name": "a force after -- is a path", "command": "git clean -n -- -f", "kind": null}
+    {"name": "a force after -- is a path", "command": "git clean -n -- -f", "kind": null},
+    {"name": "--end-of-options ends the options too", "command": "git push origin --end-of-options -n", "kind": "push"},
+    {"name": "the word after --work-tree is its path", "command": "git --work-tree . push origin main", "kind": "push"},
+    {"name": "the word after --git-dir is its path, not the command", "command": "git --git-dir status push origin main", "kind": "push"},
+    {"name": "the word after --namespace is its name", "command": "git --namespace x push origin main", "kind": "push"},
+    {"name": "the word after --config-env is its value", "command": "git --config-env a.b=HOME push origin main", "kind": "push"},
+    {"name": "the word after --attr-source is its tree", "command": "git --attr-source HEAD push origin main", "kind": "push"},
+    {"name": "a clean behind --git-dir and its path", "command": "git --git-dir status clean -fdx", "kind": "clean"},
+    {"name": "a path glued with = takes no next word", "command": "git --git-dir=.git push origin main", "kind": "push"},
+    {"name": "a push that is the path of --work-tree is no push", "command": "git --work-tree push status", "kind": null},
+    {"name": "a short name of --exclude takes the next word", "command": "git clean --exc -n -f", "kind": "clean"},
+    {"name": "a short name of --exclude with = is a pattern", "command": "git clean --exc=-n -f", "kind": "clean"},
+    {"name": "a short name of --exec takes the next word", "command": "git push --exe -n origin main", "kind": "push"},
+    {"name": "a short name of --receive-pack takes the next word", "command": "git push --receive -n origin main", "kind": "push"},
+    {"name": "a short name of --repo takes the next word", "command": "git push --rep -n main", "kind": "push"},
+    {"name": "a short name of --push-option takes the next word", "command": "git push --push -n origin", "kind": "push"},
+    {"name": "--recurse-submodules takes the next word", "command": "git push --recurse-submodules -n origin main", "kind": "push"},
+    {"name": "a short name of --dry-run is a rehearsal", "command": "git push --dry origin main", "kind": null},
+    {"name": "a short name of --dry-run is a rehearsal of clean", "command": "git clean --dry -f", "kind": null},
+    {"name": "a short name of --force forces clean", "command": "git clean --fo", "kind": "clean"},
+    {"name": "a name that fits two options is stopped", "command": "git push --rec -n origin main", "kind": "push"},
+    {"name": "a name git does not know is stopped", "command": "git push --bogus -n origin main", "kind": "push"},
+    {"name": "--no-dry-run after -n makes the push real", "command": "git push -n --no-dry-run origin main", "kind": "push"},
+    {"name": "-n after --no-dry-run is a rehearsal", "command": "git push --no-dry-run -n origin main", "kind": null},
+    {"name": "a short name of --no-dry-run after -n makes clean real", "command": "git clean -n --no-dry -f", "kind": "clean"}
   ]
 }
