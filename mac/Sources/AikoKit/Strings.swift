@@ -694,6 +694,8 @@ public enum Strings {
         "PlanScaleDay": ("day", "день"),
         "PlanScaleMonth": ("month", "месяц"),
         "PlanMonthNow": ("{0} · now", "{0} · идёт"),
+        "PlanHeadThisMonth": ("This month", "Этот месяц"),
+        "PlanHeadNextMonth": ("Next", "Следующий"),
         "PlanMonthThis": ("This month · {0}", "Этот месяц · {0}"),
         "PlanMonthNext": ("Next · {0}", "Следующий · {0}"),
         "PlanCountOf": ("{0} of {1}", "{0} из {1}"),
@@ -720,6 +722,7 @@ public enum Strings {
         "PlanCards": ("Cards", "Карточки"),
         "PlanDeckWeek": ("{0} · week", "{0} · неделя"),
         "PlanDeckMonths": ("{0} · by month", "{0} · по месяцам"),
+        "PlanNorm": ("norm {0}", "норма {0}"),
         "PlanKeyScale": ("scale", "масштаб"),
         "PlanKeyOpen": ("open", "открыть"),
         "PlanKeyClear": ("clear", "снять выбор"),
@@ -2940,6 +2943,12 @@ public enum Strings {
     /// {0} · now
     public static var planMonthNow: String { Strings.get("PlanMonthNow") }
 
+    /// This month
+    public static var planHeadThisMonth: String { Strings.get("PlanHeadThisMonth") }
+
+    /// Next
+    public static var planHeadNextMonth: String { Strings.get("PlanHeadNextMonth") }
+
     /// This month · {0}
     public static var planMonthThis: String { Strings.get("PlanMonthThis") }
 
@@ -3017,6 +3026,9 @@ public enum Strings {
 
     /// {0} · by month
     public static var planDeckMonths: String { Strings.get("PlanDeckMonths") }
+
+    /// norm {0}
+    public static var planNorm: String { Strings.get("PlanNorm") }
 
     /// scale
     public static var planKeyScale: String { Strings.get("PlanKeyScale") }

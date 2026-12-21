@@ -321,9 +321,10 @@ static class TerminalSnapshot
             ["Aiko"] = Limits("Aiko", 42, TimeSpan.FromMinutes(143.5)),
             ["Work"] = Limits("Work", 82, TimeSpan.FromMinutes(70.5)),
         };
-        return new OfficeLive(name => name == "Work"
-            ? [new AgentLimit(AgentCatalog.ClaudeId, Limits(name, 31, TimeSpan.FromMinutes(130))), new AgentLimit("codex", limits[name])]
-            : [new AgentLimit(AgentCatalog.ClaudeId, limits[name])], () => new SessionCounts(1, 1, 0, 0, "a2"));
+        // An Office of one folder takes the name of its folder: an environment with no numbers.
+        return new OfficeLive(name => !limits.TryGetValue(name, out var limit) ? []
+            : name == "Work" ? [new AgentLimit(AgentCatalog.ClaudeId, Limits(name, 31, TimeSpan.FromMinutes(130))), new AgentLimit("codex", limit)]
+            : [new AgentLimit(AgentCatalog.ClaudeId, limit)], () => new SessionCounts(1, 1, 0, 0, "a2"));
     }
 
     private static void Prepare(TerminalEditor editor, bool shell)

@@ -84,6 +84,17 @@ extension OfficeLook {
         ]
     }
 
+    /// The heads of the columns of the Plan: the month scale names its months over the counts, so
+    /// its heads are «Этот месяц», «Следующий», «Позже».
+    static func planHeads(_ scale: PlanScale) -> [String] {
+        scale == .day ? planColumns(.day) : [Strings.planHeadThisMonth, Strings.planHeadNextMonth, Strings.officeRoadmapLater]
+    }
+
+    /// The month a column of the month scale stands for, said over its count; nil for «Позже».
+    static func planMonth(_ column: Int) -> String? {
+        column < 2 ? month(ahead: column) : nil
+    }
+
     /// A number with the form of its word: one of the three formats, as the language counts.
     static func counted(_ count: Int, _ one: String, _ few: String, _ many: String) -> String {
         let form = russian ? CountForm.of(Int64(count)) : count == 1 ? .one : .many

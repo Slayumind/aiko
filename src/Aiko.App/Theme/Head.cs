@@ -49,8 +49,23 @@ internal sealed class Head : FrameworkElement
         set => SetValue(ForegroundProperty, value);
     }
 
-    /// The small head of a panel or a column: HeadSmall, whatever the width of the window.
-    public bool Small { get; init; }
+    /// The small head of a panel or a column: HeadSmall, whatever the width of the window. A column
+    /// that grows past its threshold sets it again, and the head measures anew.
+    public bool Small
+    {
+        get => _small;
+        set
+        {
+            if (_small != value)
+            {
+                _small = value;
+                InvalidateMeasure();
+                InvalidateVisual();
+            }
+        }
+    }
+
+    private bool _small;
 
     /// A name typed by a person, such as the title of a card, keeps its own case.
     public bool Plain { get; init; }
@@ -76,6 +91,18 @@ internal sealed class Head : FrameworkElement
     private double FontSize => SizeFor(_window?.ActualWidth ?? WideWindow, Small);
 
     private double LineHeight => FontSize * Tokens.Get<double>("HeadShare");
+
+    /// From the baseline of the last line down to the bottom of the head: a word beside the head,
+    /// set on the same bottom and lifted by this much less its own room under the baseline, stands
+    /// on the baseline of the head (.kx-headline, align-items: last baseline).
+    public double BelowBaseline
+    {
+        get
+        {
+            var face = Face.Value;
+            return LineHeight - ((LineHeight - face.Height * FontSize) / 2 + face.Baseline * FontSize);
+        }
+    }
 
     private string Shown => Plain ? Text : Text.ToUpper(CultureInfo.CurrentUICulture);
 

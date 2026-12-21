@@ -4580,6 +4580,20 @@
     ]
   ],
   [
+    "PlanHeadThisMonth",
+    [
+      "This month",
+      "Этот месяц"
+    ]
+  ],
+  [
+    "PlanHeadNextMonth",
+    [
+      "Next",
+      "Следующий"
+    ]
+  ],
+  [
     "PlanMonthThis",
     [
       "This month · {0}",
@@ -4759,6 +4773,13 @@
     [
       "{0} · by month",
       "{0} · по месяцам"
+    ]
+  ],
+  [
+    "PlanNorm",
+    [
+      "norm {0}",
+      "норма {0}"
     ]
   ],
   [

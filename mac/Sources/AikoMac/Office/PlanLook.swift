@@ -123,6 +123,11 @@ struct PlanRowView: View {
                 SmallText(meta, Theme.quietText).fixedSize().padding(.leading, PlanLook.signGap)
             }
         }
+        // A chosen row stands on a plate of Raised that reaches half of the gap between two columns
+        // on both sides (D-628, Cyberlution); the words keep their places.
+        .padding(.horizontal, selected ? Theme.space10 : 0)
+        .background(selected ? Theme.raised : Color.clear)
+        .padding(.horizontal, selected ? -Theme.space10 : 0)
         .shaded(!lit)
         .tip(title)
     }

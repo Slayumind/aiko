@@ -4,11 +4,21 @@ The rule (D-628): a plate fills its place up to the edge of the window or the li
 1 to 16 points between a plate and that edge fails the check. Pictures are .ppm (read with no library,
 so it runs on the Mac too) or .png (needs Pillow). "name@2x.ppm" has two pixels in a point.
 """
+import json
 import os
 import re
 import sys
 
-RAISED = 0x26  # Raised of Tokens.xaml and Theme.swift, a grey
+
+def token(name):
+    """A colour of the theme as (red, green, blue), read from tools/tokens.json beside this file: the
+    check sees the plates in the colour the window draws them, whatever the theme."""
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "tokens.json"), encoding="utf-8") as file:
+        colour = next(item["color"] for item in json.load(file)["tokens"] if item.get("name") == name)
+    return tuple(int(colour[at:at + 2], 16) for at in (3, 5, 7))  # #AARRGGBB
+
+
+RAISED = token("Raised")
 TOLERANCE = 2
 LEAST_SIDE = 22  # points: a chip of 18 is a label, not a chosen place
 WIDEST_GAP = 16  # points: further away it is another part of the window
@@ -28,10 +38,13 @@ def read(path):
     return image.width, image.height, image.tobytes()
 
 
+def is_raised(colour):
+    return all(abs(value - want) <= TOLERANCE for value, want in zip(colour, RAISED))
+
+
 def raised(width, height, pixels):
     """A byte for each pixel: 1 where it has the Raised colour."""
-    near = bytes(1 if abs(value - RAISED) <= TOLERANCE else 0 for value in range(256))
-    planes = [pixels[at::3].translate(near) for at in range(3)]
+    planes = [pixels[at::3].translate(bytes(1 if abs(value - RAISED[at]) <= TOLERANCE else 0 for value in range(256))) for at in range(3)]
     size = width * height
     both = int.from_bytes(planes[0], "big") & int.from_bytes(planes[1], "big") & int.from_bytes(planes[2], "big")
     return both.to_bytes(size, "big")
@@ -84,8 +97,10 @@ def gaps(width, height, pixels, plate, widest):
         if room == 0:
             continue
         beside = line(1)
-        if len(set(beside)) > 1 or beside[0] == beside[0][:1] * 3 and abs(beside[0][0] - RAISED) <= TOLERANCE:
+        if len(set(beside)) > 1 or is_raised(beside[0]):
             continue  # text or another plate stands right beside it
+        if sum(beside[0]) > sum(RAISED) + 3 * TOLERANCE:
+            continue  # a line or a frame, lighter than the plate, touches it: no gap of the ground
         for step in range(2, widest + 2):
             if step > room:
                 yield side, step - 1, "the edge of the window"
@@ -113,9 +128,11 @@ def main(paths):
                 print(f"FAIL {name}: plate {tuple(value // scale for value in plate)} stops {gap / scale:g} "
                       f"before {what} at the {side}")
         if not here:
-            print(f"none {name}: no plate on the picture")
+            # Every picture of the gate shows a chosen item: one with no plate means the check is blind.
+            bad += 1
+            print(f"FAIL {name}: no plate on the picture")
     print(f"plates: {seen} on {len(paths)} pictures, {bad} gaps")
-    return 1 if bad or not seen else 0
+    return 1 if bad else 0
 
 
 if __name__ == "__main__":

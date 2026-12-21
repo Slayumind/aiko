@@ -60,6 +60,10 @@ sealed class OfficePlanView : OfficeView
     /// on the dashboard (DESIGN, «её карточки или деления»).
     private readonly List<FlatBar> _bars = [];
 
+    /// The heads of the columns: small while a column is narrower than HeadRoom, as on the mockup.
+    private readonly List<Head> _heads = [];
+    private const double HeadRoom = 300;
+
     private readonly List<PlanRow> _shown = [];
     private PlanScale _scale;
     private PlanPick? _pick;
@@ -178,6 +182,7 @@ sealed class OfficePlanView : OfficeView
         _shown.Clear();
         _groups.Clear();
         _bars.Clear();
+        _heads.Clear();
 
         var stage = new DockPanel { Background = Brushes.Transparent, LastChildFill = true };
         if (Scene.Notice is { } notice)
@@ -210,7 +215,7 @@ sealed class OfficePlanView : OfficeView
         // The panel comes with a selection only (D-595): a card or a release as itself, a deck or a
         // column as its list.
         _split.Panel = PanelPage() ?? (_pick is { Kind: PlanPickKind.Deck or PlanPickKind.Column }
-            ? new PlanPanel(_look, names, Carried, pick => Select(pick)).Show(board, _pick)
+            ? new PlanPanel(_look, names, pick => Select(pick)).Show(board, _pick)
             : null);
         DrawKeys();
         _scroll.ScrollToVerticalOffset(offset);
@@ -285,15 +290,16 @@ sealed class OfficePlanView : OfficeView
         var count = board.Scale == PlanScale.Day && column.Index == 0
             ? PlanLook.CountOf(column.Done, column.Count)
             : column.Count.ToString(CultureInfo.CurrentCulture);
-        var label = PlanLook.Small(BracketChoice.Bracketed(name, selected), selected ? "Ink" : "QuietText");
-        var top = OfficeParts.ColumnHead(label, PlanLook.Small(count, column.Over ? "Caution" : "Muted"));
+        // Over a day that holds more than its norm the norm is named, so the colour of the count has its reason.
+        // A month names itself over its count, quiet, as the norm does over a day.
+        var above = board.Scale == PlanScale.Month
+            ? column.Index < 2 ? MonthName(column.Index) : null
+            : column.Over && column.Norm is { } norm ? string.Format(CultureInfo.CurrentCulture, Strings.PlanNorm, norm) : null;
+        var (top, horizon) = OfficeParts.Headline(BracketChoice.Bracketed(name, selected), count, column.Over ? "Caution" : "Muted", above);
+        _heads.Add(horizon);
         top.Background = Brushes.Transparent;
         top.Cursor = Cursors.Hand;
-        top.Margin = new Thickness(0, 0, 0, 8);
-        if (!selected)
-        {
-            Widgets.FadeOnHover(top, label, "QuietText");
-        }
+        top.Margin = new Thickness(0, 0, 0, Tokens.Get<double>("Space10"));
 
         PlanLook.OnClick(top, () => Select(PlanPick.OfColumn(column.Index)));
 
@@ -337,6 +343,12 @@ sealed class OfficePlanView : OfficeView
         var width = Math.Max(least, room);
         _rowGrid.Width = width;
         _headGrid.Width = width;
+        var columns = Math.Max(1, _heads.Count);
+        var column = (width - (columns - 1) * ColumnGap) / columns;
+        foreach (var head in _heads)
+        {
+            head.Small = column < HeadRoom;
+        }
     }
 
     private StackPanel ColumnRows(PlanBoard board, PlanColumn column)
@@ -449,7 +461,7 @@ sealed class OfficePlanView : OfficeView
     /// неделе» or «Этот месяц · декабрь», «Следующий · январь», «Позже».
     private IReadOnlyList<string> ColumnNames() => _scale == PlanScale.Day
         ? [.. OfficeDay.Near.Select(OfficeLook.WhenName)]
-        : [string.Format(CultureInfo.CurrentCulture, Strings.PlanMonthThis, MonthName(0)), string.Format(CultureInfo.CurrentCulture, Strings.PlanMonthNext, MonthName(1)), Strings.OfficeRoadmapLater];
+        : [Strings.PlanHeadThisMonth, Strings.PlanHeadNextMonth, Strings.OfficeRoadmapLater];
 
     /// How many open cards of the week the last new week sent to Later, in all environments.
     private int Carried => Scene.Stores.Sum(store => store.Office.Carried);

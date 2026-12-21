@@ -95,16 +95,29 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
     /// A row of any list of the series: the cards of a deck draw with it too.
     public static Grid Row(StateSign? sign, string title, bool done, string? meta, bool lit, bool selected)
     {
-        var grid = new Grid { Background = Brushes.Transparent, Cursor = Cursors.Hand, Margin = new Thickness(0, 2, 0, 2) };
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(SignWidth + SignGap) });
+        // A chosen row stands on a plate of Raised that reaches half of the gap between two columns
+        // on both sides (D-628, Cyberlution); the words keep their places.
+        var reach = selected ? Tokens.Get<double>("Space10") : 0;
+        var step = Tokens.Get<double>("Space2");
+        var grid = new Grid
+        {
+            Background = selected ? Tokens.Brush("Raised") : Brushes.Transparent,
+            Cursor = Cursors.Hand,
+            Margin = selected ? new Thickness(-reach, 0, -reach, 0) : new Thickness(0, step, 0, step),
+        };
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(reach + SignWidth + SignGap) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(reach) });
+        // The plate takes the room of the row's own step above and below, so the rows keep their places.
+        var inside = selected ? new Thickness(0, step, 0, step) : default;
 
         if (sign is { } state)
         {
             var mark = Lined(SignMark.Create(state));
             mark.HorizontalAlignment = HorizontalAlignment.Left;
             mark.VerticalAlignment = VerticalAlignment.Top;
+            mark.Margin = new Thickness(reach, inside.Top, 0, inside.Bottom);
             grid.Children.Add(mark);
         }
 
@@ -112,6 +125,7 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
         var words = Small(title, tone);
         words.TextWrapping = TextWrapping.Wrap;
         words.VerticalAlignment = VerticalAlignment.Top;
+        words.Margin = inside;
         Grid.SetColumn(words, 1);
         grid.Children.Add(words);
         if (!selected)
@@ -123,7 +137,7 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
         {
             var right = Small(meta, "QuietText");
             right.VerticalAlignment = VerticalAlignment.Top;
-            right.Margin = new Thickness(SignGap, 0, 0, 0);
+            right.Margin = new Thickness(SignGap, inside.Top, 0, inside.Bottom);
             Grid.SetColumn(right, 2);
             grid.Children.Add(right);
         }
