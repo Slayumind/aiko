@@ -71,6 +71,9 @@ final class ColumnDragModel: ObservableObject {
     /// When the last drag ended: the click of the same press must not open the row.
     private var droppedAt = Date.distantPast
 
+    /// Esc while a row is in the air puts it back: the twin of ColumnDrag.OnKey on Windows.
+    private var escWatch: Any?
+
     var dragging: Bool { lifted != nil }
 
     /// The pointer moved with the button down on the row with this number. lines: the elements of
@@ -147,6 +150,11 @@ final class ColumnDragModel: ObservableObject {
             grab: CGSize(width: start.x - corner.x, height: start.y - corner.y),
             size: CGSize(width: area.width, height: row.height),
             pointer: start)
+        escWatch = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            guard let self, self.dragging, KeyNames.of(event) == InputMap.key(.back) else { return event }
+            self.land(drop: false)
+            return nil
+        }
     }
 
     private func follow(_ pointer: CGPoint) {
@@ -197,6 +205,11 @@ final class ColumnDragModel: ObservableObject {
     private func finish(_ landed: Lifted) {
         var still = Transaction()
         still.disablesAnimations = true
+        if let escWatch {
+            NSEvent.removeMonitor(escWatch)
+            self.escWatch = nil
+        }
+
         withTransaction(still) {
             lifted = nil
             droppedAt = Date()
