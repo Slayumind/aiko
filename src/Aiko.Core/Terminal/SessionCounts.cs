@@ -26,6 +26,10 @@ public sealed record SessionBadge(BadgeKind Kind, int Count)
     public const int Most = 9;
 
     public string Text => Kind is BadgeKind.None ? "" : Count > Most ? $"{Most}+" : $"{Count}";
+
+    /// While somebody waits, the number takes the whole tray icon in place of the rings (Keyline,
+    /// release Cyberlution). Rows: spec/cases/notices, "tray".
+    public bool FillsIcon => Kind != BadgeKind.None;
 }
 
 /// How many sessions wait, ended a turn, stopped and work (D-364, D-409), and the waiting session a
