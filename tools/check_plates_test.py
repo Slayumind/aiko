@@ -47,7 +47,9 @@ class CheckPlatesTest(unittest.TestCase):
         path = picture(self.folder, "frame.ppm", 300, 120, rects)
         self.assertEqual(0, plates.main([path]))
 
-    def test_a_plate_short_of_its_line_fails(self):
+    def test_a_gap_of_ground_before_a_light_line_fails(self):
+        # The line is lighter than the plate, as every line of the window is: the rule that a lighter
+        # neighbour touches the plate must not hide a gap of the ground before it.
         path = picture(self.folder, "gap.ppm", 300, 120, [(0, 40, 194, 66, RAISED), (200, 0, 201, 120, INK)])
         self.assertEqual(1, plates.main([path]))
 
