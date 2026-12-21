@@ -104,6 +104,24 @@ struct OfficeBoardTests {
     }
 
     /// Card 1 has no release, cards 2 and 3 are in release 1 (later), card 4 in release 2.
+    /// The twin of DeckBarTests in Aiko.Core.Tests (AIKO-762).
+    @Test
+    func aColumnHasADivisionPerCardGroupedByRelease() {
+        let board = OfficeBoard.board(Self.deck(), "AIKO", Self.today)!
+        let later = board.columns.first { $0.when == .later }!
+
+        #expect(later.bar.count == 4)
+        #expect(later.bar.map(\.group) == later.groups.flatMap { group in group.cards.map { _ in group.release.map { String($0.number) } ?? "" } })
+        #expect(later.bar.allSatisfy { $0.level == 0 })
+    }
+
+    @Test
+    func aMonthHasADivisionPerRelease() {
+        let months = DeckMonths.board(Self.deck(), "AIKO", Self.today)
+
+        #expect(months.map(\.bar.count) == months.map(\.rows.count))
+    }
+
     static func deck() -> OfficeData {
         var office = OfficeData()
         office.decks = [OfficeDeck(code: "AIKO", name: "Aiko"), OfficeDeck(code: "CC", name: "Code Crawler")]

@@ -53,6 +53,12 @@ public struct DeckColumn: Sendable, Equatable {
 
     public var cards: [DeckCard] { groups.flatMap(\.cards) }
 
+    /// The bar over the column (AIKO-762): one division per card shown, lit when done; the cards of
+    /// one release stand together, a little apart from the next release.
+    public var bar: [BarBlock] {
+        StepBars.layout(groups.flatMap { group in group.cards.map { BarItem(group.release.map { String($0.number) } ?? "", $0.card.done ? 1 : 0) } })
+    }
+
     /// The cards the column shows: the folded ones of shipped releases are not counted.
     public var count: Int { groups.map(\.cards.count).reduce(0, +) }
 
