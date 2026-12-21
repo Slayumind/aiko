@@ -197,4 +197,13 @@ public class OfficeDashboardCaseTests
             Assert.Equal(row[1].GetDouble(), DashHeights.Gap(2, row[0].GetDouble()), 6);
         }
     }
+
+    [Fact]
+    public void A_selection_in_a_narrow_window_takes_the_whole_stage()
+    {
+        foreach (var row in Cases.GetProperty("panelOnly").GetProperty("rows").EnumerateArray())
+        {
+            Assert.Equal(row[2].GetBoolean(), DashSelection.PanelOnly(row[0].GetBoolean(), row[1].GetDouble()));
+        }
+    }
 }

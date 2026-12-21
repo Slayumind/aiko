@@ -193,6 +193,14 @@ struct OfficeDashboardCaseTests {
         }
     }
 
+    @Test
+    func aSelectionInANarrowWindowTakesTheWholeStage() {
+        for row in Self.cases["panelOnly"]?["rows"]?.arrayValue ?? [] {
+            let parts = row.arrayValue ?? []
+            #expect(DashSelection.panelOnly(parts[0].boolValue ?? false, room: parts[1].doubleValue ?? 0) == parts[2].boolValue)
+        }
+    }
+
     private static func strings(_ node: JsonNode?) -> [String] {
         (node?.arrayValue ?? []).map { $0.stringValue ?? "" }
     }

@@ -102,4 +102,12 @@ public static class DashSelection
         new(InputMap.Key(InputAction.Back), Strings.KeysBackToDone),
         KeyPairs.Search,
     ];
+
+    /// The least room the columns keep beside the panel: in a narrower window a selection gives the
+    /// panel the whole stage, and Esc brings the columns back (release Cyberlution).
+    public const double LeastStage = 228;
+
+    /// Whether the panel takes the whole stage: something is selected and the room left of the
+    /// panel is under LeastStage.
+    public static bool PanelOnly(bool selected, double room) => selected && room < LeastStage;
 }

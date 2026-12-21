@@ -184,5 +184,9 @@
       [670, 0.001, 1.5, 2]
     ],
     "gaps": [[1, 2], [1.25, 2.4], [1.5, 2], [2, 2]]
+  },
+  "panelOnly": {
+    "comment": "In a narrow window a selection gives the panel the whole stage (DashSelection.PanelOnly, release Cyberlution): when the room left of the panel is under 228, the columns go and Esc brings them back. Without a selection there is no panel. A row is [selected, room left of the panel, panel only].",
+    "rows": [[true, 227, true], [true, 228, false], [false, 100, false], [true, 0, true]]
   }
 }
