@@ -38,6 +38,8 @@ sealed class StageSplit : Grid
     private readonly Crossfade _stageFade;
     private readonly Crossfade _panelFade;
     private bool _fadeNext;
+    private readonly Rule _line = new() { Orientation = Orientation.Vertical, HorizontalAlignment = HorizontalAlignment.Left };
+    private bool _panelOnly;
 
     public StageSplit(Pane pane, PaneMemory memory)
     {
@@ -52,7 +54,7 @@ sealed class StageSplit : Grid
         // The line goes with the panel: folded, nothing is left at the right edge.
         _side.Children.Add(_panel);
         _panelFade = new Crossfade(_side);
-        _side.Children.Add(new Rule { Orientation = Orientation.Vertical, HorizontalAlignment = HorizontalAlignment.Left });
+        _side.Children.Add(_line);
         SetColumn(_side, 1);
         Children.Add(_side);
 
@@ -126,6 +128,28 @@ sealed class StageSplit : Grid
     /// For the checks: whether anything stands at the right, the panel or its line.
     internal bool SideShownForCheck => _side.Visibility == Visibility.Visible;
 
+    /// The panel takes the whole width and the picture goes: a selection in a narrow window
+    /// (DashSelection.PanelOnly). Esc, which clears the selection, brings the picture back.
+    public bool PanelOnly
+    {
+        get => _panelOnly;
+        set
+        {
+            if (_panelOnly == value)
+            {
+                return;
+            }
+
+            _panelOnly = value;
+            _stage.Visibility = value ? Visibility.Collapsed : Visibility.Visible;
+            _line.Visibility = value ? Visibility.Collapsed : Visibility.Visible;
+            Place(slide: false);
+        }
+    }
+
+    /// The room left of the panel at its width in this window, whether the panel is shown or not.
+    public double Room => ActualWidth - Shown;
+
     /// The scroll of the panel, for a screen that keeps its place when the panel is drawn again.
     public ScrollViewer PanelScroll => _panel;
 
@@ -138,9 +162,9 @@ sealed class StageSplit : Grid
     /// The panel at its width, or folded; its content keeps the whole width while it slides.
     private void Place(bool slide)
     {
-        var width = Shown;
+        var width = _panelOnly ? ActualWidth : Shown;
         _panel.Width = width;
-        _divider.Visibility = Panel is null ? Visibility.Collapsed : Visibility.Visible;
+        _divider.Visibility = Panel is null || _panelOnly ? Visibility.Collapsed : Visibility.Visible;
         _slide.To(width, slide);
     }
 

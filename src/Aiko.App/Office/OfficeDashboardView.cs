@@ -22,21 +22,15 @@ namespace Aiko.App;
 /// Spend: the spend of the agents in tokens, its cuts in the panel.
 sealed class OfficeDashboardView : OfficeView
 {
-    /// The room between two columns, the page edge of the stage, and the tallest column.
-    private const double ColumnGap = 22;
-    private static double Edge => OfficeParts.Gutter;
-    private const double Tallest = 300;
+    /// The room between two columns of days and months, and between two parts of the summary. The
+    /// mockup has 22 there; the scale of spaces has 20 (release Cyberlution).
+    private static double ColumnGap => Tokens.Get<double>("Space20");
 
-    /// The room between two parts of the summary.
-    private const double PartGap = 22;
+    /// The room between two columns of 30 days.
+    private static double TightGap => Tokens.Get<double>("Space4");
 
     /// The room before the sign of those who wait.
-    private const double MarkGap = 4;
-
-    /// The height of one division: the most a day or a month has decides it, between these.
-    private const double LeastDivision = 6;
-    private const double DayDivision = 22;
-    private const double MonthDivision = 30;
+    private static double MarkGap => Tokens.Get<double>("Space4");
 
     private readonly Grid _root = new() { Background = Tokens.Brush("Background") };
     private readonly StageSplit _split;
@@ -56,6 +50,13 @@ sealed class OfficeDashboardView : OfficeView
     {
         _split = new StageSplit(Pane.Dashboard, scene.Panes);
         _split.Dismissed += ClearSelection;
+        _split.SizeChanged += (_, e) =>
+        {
+            if (e.WidthChanged)
+            {
+                FitPanel();
+            }
+        };
         _look = new PlanLook(Scene.Stores);
         var screen = new DockPanel { LastChildFill = true };
         screen.Children.Add(_split);
@@ -124,7 +125,7 @@ sealed class OfficeDashboardView : OfficeView
             return;
         }
 
-        var stage = new DockPanel { Background = Brushes.Transparent, LastChildFill = true, Margin = OfficeParts.Head };
+        var stage = new DockPanel { Background = Brushes.Transparent, LastChildFill = true };
         var head = Head();
         DockPanel.SetDock(head, Dock.Top);
         stage.Children.Add(head);
@@ -138,7 +139,7 @@ sealed class OfficeDashboardView : OfficeView
         if (_board.Count == 0 && !OfficeDashboard.Started(offices))
         {
             // An Office with nothing done yet says what comes here, not only zeros (D-602).
-            var empty = OfficeParts.Empty(_scale == DashScale.Week ? Strings.DashEmptyWeekBoard : Strings.DashEmptyQuarterBoard, new Thickness(0, 12, 0, 0));
+            var empty = OfficeParts.Empty(_scale == DashScale.Week ? Strings.DashEmptyWeekBoard : Strings.DashEmptyQuarterBoard, new Thickness(OfficeParts.Gutter, Tokens.Get<double>("Space12"), OfficeParts.Gutter, 0));
             DockPanel.SetDock(empty, Dock.Top);
             stage.Children.Add(empty);
         }
@@ -160,33 +161,43 @@ sealed class OfficeDashboardView : OfficeView
         // release as itself.
         var panel = new DashPanel(_look, offices, Select);
         _split.Panel = PanelPage() ?? (_pick is null ? null : panel.Show(_board, _pick));
+        FitPanel();
         DrawKeys();
     }
 
-    /// «Неделя 7–13 декабря · сделано 46» or «Выпущено за 90 дней · 16
-    /// релизов · октябрь — декабрь», and the scale at the right.
-    private FrameworkElement Head()
-    {
-        var line = new DockPanel { VerticalAlignment = VerticalAlignment.Top };
-        var scale = new BracketChoice([Strings.DashScaleThisWeek, Strings.DashScaleQuarter], (int)_scale) { VerticalAlignment = VerticalAlignment.Top };
-        scale.Picked += index => Rescale((DashScale)index);
-        DockPanel.SetDock(scale, Dock.Right);
-        line.Children.Add(scale);
-        line.Children.Add(ViewChoice());
+    /// In a narrow window a selection gives the panel the whole stage; Esc brings the columns back.
+    /// Spend always has its panel beside the columns.
+    private void FitPanel() =>
+        _split.PanelOnly = !_spend && DashSelection.PanelOnly(_split.Panel is not null, _split.Room);
 
+    /// «НЕДЕЛЯ 7–13 ДЕКАБРЯ  сделано 46» or «ВЫПУЩЕНО ЗА 90 ДНЕЙ  16 релизов · октябрь — декабрь»,
+    /// then «[сделано] расход» and the scale.
+    private StageTop Head()
+    {
         var count = _board.Count;
         var (title, words) = _scale == DashScale.Week
             ? (string.Format(CultureInfo.CurrentCulture, Strings.DashWeekOf, DateWords.Days(_board.First, _board.Last)), string.Format(CultureInfo.CurrentCulture, Strings.DashDoneCount, count))
             : (Strings.DashShippedQuarter, OfficeLook.Counted(count, Strings.DashReleasesOne, Strings.DashReleasesFew, Strings.DashReleasesMany)
                 + " · " + DashLook.Month(_board.First) + " — " + DashLook.Month(_board.Last));
-        // One text of both: beside an open panel it goes on in a second line and is never cut.
-        var text = PlanLook.Body("", "QuietText");
-        text.TextWrapping = TextWrapping.Wrap;
-        text.Margin = new Thickness(0, 0, 8, 0);
-        text.Inlines.Add(new Run(Whole(title)) { Foreground = Tokens.Brush("Ink"), FontWeight = FontWeights.Medium });
-        text.Inlines.Add(new Run("  " + Whole(words)));
-        line.Children.Add(text);
-        return line;
+        var scale = new BracketChoice([Strings.DashScaleThisWeek, Strings.DashScaleQuarter], (int)_scale);
+        scale.Picked += index => Rescale((DashScale)index);
+        return Top(title, Whole(words), scale);
+    }
+
+    /// The top of the stage: the head, its quiet words, the view and the scale (StageTop).
+    private StageTop Top(string title, string words, BracketChoice scale)
+    {
+        var quiet = PlanLook.Small(words, "QuietText");
+        quiet.TextWrapping = TextWrapping.Wrap;
+        var top = new StageTop { Grow = quiet, Margin = OfficeParts.Head };
+        top.Children.Add(new Head { Text = title, Small = true });
+        top.Children.Add(quiet);
+        top.Children.Add(ViewChoice());
+
+        // Two choices stand twice as far apart as the other parts of the top, as in the mockup.
+        scale.Margin = new Thickness(Tokens.Get<double>("Space14"), 0, 0, 0);
+        top.Children.Add(scale);
+        return top;
     }
 
     /// The words keep together on a line: it breaks at a dash or a point, not inside «сделано 73».
@@ -199,7 +210,7 @@ sealed class OfficeDashboardView : OfficeView
     {
         var plan = OfficePlan.Board([.. Scene.Stores.Select(store => new PlanOffice(store.Environment.Name, store.Office))], PlanScale.Day, OfficeStore.Today);
         var sessions = Scene.Live.Sessions();
-        var line = new WrapPanel { Margin = new Thickness(0, 12, 0, 0) };
+        var line = new WrapPanel { Margin = new Thickness(OfficeParts.Gutter, 0, OfficeParts.Gutter, 0) };
         foreach (var part in DashSummary.Parts(plan, [.. Scene.Stores.Select(store => (store.Environment.Name, Scene.LimitOf(store.Environment.Name)?.Percent))], sessions))
         {
             line.Children.Add(Part(part, sessions, now));
@@ -211,7 +222,7 @@ sealed class OfficeDashboardView : OfficeView
     private FrameworkElement Part(DashPart part, SessionCounts sessions, DateTimeOffset now)
     {
         var words = PlanLook.Small(part.Kind == DashPartKind.Waiting ? part.Words : part.Words + " ", "Muted");
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, PartGap, 0), Background = Brushes.Transparent };
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, ColumnGap, 0), Background = Brushes.Transparent };
         row.Children.Add(words);
         if (part.Kind == DashPartKind.Waiting)
         {
@@ -236,7 +247,7 @@ sealed class OfficeDashboardView : OfficeView
             row.ToolTip = DashWaiting.Limit(environment, limit, now).Text;
             if (AgentSign.Draw(limit?.Agent ?? "", tone) is { } sign)
             {
-                sign.Margin = new Thickness(0, 0, 4, 0);
+                sign.Margin = new Thickness(0, 0, MarkGap, 0);
                 row.Children.Add(sign);
             }
         }
@@ -249,9 +260,8 @@ sealed class OfficeDashboardView : OfficeView
     /// «[сделано] расход» left of the scale (D-595): V turns it.
     private BracketChoice ViewChoice()
     {
-        var view = new BracketChoice([Strings.DashViewDone, Strings.DashViewSpend], _spend ? 1 : 0) { Margin = new Thickness(0, 0, 28, 0), VerticalAlignment = VerticalAlignment.Top };
+        var view = new BracketChoice([Strings.DashViewDone, Strings.DashViewSpend], _spend ? 1 : 0);
         view.Picked += index => Turn(index == 1);
-        DockPanel.SetDock(view, Dock.Right);
         return view;
     }
 
@@ -282,19 +292,15 @@ sealed class OfficeDashboardView : OfficeView
     {
         _spendCounts ??= SpendScan.Load(Scene.Stores.Select(store => store.Environment), OfficeStore.Today);
         var view = SpendBoard.View(_spendCounts, OfficeStore.Today, Days, _spendEnvironment);
-        var stage = new DockPanel { Background = Brushes.Transparent, LastChildFill = true, Margin = OfficeParts.Head };
-        var head = new DockPanel { VerticalAlignment = VerticalAlignment.Top };
-        var window = new BracketChoice([Strings.DashScaleWeek, Strings.DashSpendScaleMonth], (int)_scale) { VerticalAlignment = VerticalAlignment.Top };
+        var stage = new DockPanel { Background = Brushes.Transparent, LastChildFill = true };
+        var window = new BracketChoice([Strings.DashScaleWeek, Strings.DashSpendScaleMonth], (int)_scale);
         window.Picked += index => Rescale((DashScale)index);
-        DockPanel.SetDock(window, Dock.Right);
-        head.Children.Add(window);
-        head.Children.Add(ViewChoice());
-        head.Children.Add(Widgets.Text(SpendTitle, "TextBody", "Ink", FontWeights.Medium));
+        var head = Top(SpendTitle, "", window);
         DockPanel.SetDock(head, Dock.Top);
         stage.Children.Add(head);
         if (view.Empty)
         {
-            stage.Children.Add(OfficeParts.Empty(_readingSpend ? Strings.SpendReading : Strings.DashSpendEmpty, new Thickness(0, 12, 0, 0)));
+            stage.Children.Add(OfficeParts.Empty(_readingSpend ? Strings.SpendReading : Strings.DashSpendEmpty, new Thickness(OfficeParts.Gutter, Tokens.Get<double>("Space12"), OfficeParts.Gutter, 0)));
         }
         else
         {
@@ -303,7 +309,8 @@ sealed class OfficeDashboardView : OfficeView
 
         _split.Stage = stage;
         var accounts = Scene.Stores.Select(store => (store.Environment.Name, Accounts: (IReadOnlyList<AccountView>)[.. Scene.Live.Limits(store.Environment.Name).Select(limit => AccountView.For(limit, now))])).ToList();
-        _split.Panel = DashPanel.Spend(SpendTitle, accounts, view, _look, ReleaseName, PickSpendEnvironment);
+        _split.Panel = DashPanel.Spend(accounts, view, _look, Release, PickSpendEnvironment);
+        FitPanel();
         DrawKeys();
     }
 
@@ -344,111 +351,115 @@ sealed class OfficeDashboardView : OfficeView
         Draw();
     }
 
-    /// «AIKO · Harness for two»: the deck and the name of the release from its Office.
-    private string ReleaseName(SpendRow row) =>
-        _look.DeckName(row.Deck ?? "") + " · " + (Scene.Stores.Select(store => store.Office).FirstOrDefault(office => office.FindDeck(row.Deck) is not null)
-            ?.FindRelease(int.Parse(row.Name, CultureInfo.InvariantCulture))?.Name ?? row.Name);
+    /// The name of a release and its own deck, from the Office of its environment; the deck that spent
+    /// most on it when the Office has no such release.
+    private (string Name, string? Deck) Release(SpendRow row)
+    {
+        var release = Scene.Stores.FirstOrDefault(store => store.Environment.Name == row.Environment)?.Office
+            .FindRelease(int.Parse(row.Name, CultureInfo.InvariantCulture));
+        return (release?.Name ?? row.Name, release?.Deck ?? row.Deck);
+    }
 
     /// The days side by side: over each the weight of the day, the bar of its decks from the bottom
-    /// up, the biggest deck lowest, and the day under it. «30 дней» names only Mondays and today.
-    private Grid SpendColumns(SpendView view)
+    /// up, the biggest deck lowest, and the day under it. «30 дней» names only Mondays and today. A
+    /// part is its share of the tallest day on whole pixels (DashHeights).
+    private DashPlot SpendColumns(SpendView view)
     {
         var most = Math.Max(view.Days.Max(day => day.Total), 1);
-        var grid = new Grid { VerticalAlignment = VerticalAlignment.Bottom };
-        var gap = Days == 7 ? ColumnGap : 4;
+        var seven = Days == 7;
+        var columns = new List<FrameworkElement>();
+        var bars = new List<(FlatBar Bar, SpendDay Day)>();
         for (var index = 0; index < view.Days.Count; index++)
         {
-            if (index > 0)
-            {
-                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(gap) });
-            }
-
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             var day = view.Days[index];
             var column = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom };
             var last = index == view.Days.Count - 1;
             // The number and the day may stand wider than a narrow column of 30 days: they overhang it.
-            var count = PlanLook.Small(day.Total > 0 && (Days == 7 || last) ? SpendBoard.Short(day.Total, view) : " ", "Muted");
-            count.Margin = new Thickness(0, 0, -40, 4);
+            var count = PlanLook.Small(day.Total > 0 && (seven || last) ? SpendBoard.Short(day.Total, view) : " ", "Muted");
+            count.Margin = new Thickness(0, 0, -40, Tokens.Get<double>("Space4"));
             column.Children.Add(count);
-            var bar = new FlatBar
+            var bar = new FlatBar { Orientation = Orientation.Vertical, Height = FlatBar.EmptyLine };
+            bar.Show([]);
+            if (day.Total > 0)
             {
-                Orientation = Orientation.Vertical,
-                Height = day.Total <= 0 ? FlatBar.EmptyLine : Math.Max(FlatBar.EmptyLine, Math.Round(Tallest * day.Total / most)),
-            };
-            bar.Show([.. day.Parts.Select(part => new FlatDivision(
-                part.Deck is { } code ? Brush(code) : Tokens.Brush("Muted"),
-                StepBars.Levels - 1,
-                part.Weight,
-                Tip: _look.DeckName(part.Deck ?? "") + " · " + SpendBoard.Words(part.Weight, view),
-                Group: part.Deck)).Reverse()]);
-            // The column of decks lights the spend of a deck as it lights the done cards (D-595).
-            _bars.Add(bar);
-            if (_lit is not null)
-            {
-                bar.Spot(_lit.Code, animate: false);
+                bars.Add((bar, day));
             }
 
+            // The column of decks lights the spend of a deck as it lights the done cards (D-595).
+            _bars.Add(bar);
             column.Children.Add(bar);
-            var named = Days == 7 || last || day.Day.DayOfWeek == DayOfWeek.Monday;
-            var label = PlanLook.Small(named ? (Days == 7 ? DashLook.Day(day.Day) : day.Day.Day.ToString(CultureInfo.CurrentCulture)) : " ", last ? "Muted" : "QuietText");
-            label.Margin = new Thickness(0, 6, -40, 0);
+            var named = seven || last || day.Day.DayOfWeek == DayOfWeek.Monday;
+            var label = PlanLook.Small(named ? (seven ? DashLook.Day(day.Day) : day.Day.Day.ToString(CultureInfo.CurrentCulture)) : " ", last ? "Muted" : "QuietText");
+            label.Margin = new Thickness(0, Tokens.Get<double>("Space6"), -40, 0);
             column.Children.Add(label);
-            Grid.SetColumn(column, index * 2);
-            grid.Children.Add(column);
+            columns.Add(column);
         }
 
-        return grid;
+        return new DashPlot(columns, seven ? ColumnGap : TightGap, seven ? DashHeights.LeastColumn : 0, (zone, screen) =>
+        {
+            var gap = DashHeights.Gap(FlatBar.Gap, screen);
+            foreach (var (bar, day) in bars)
+            {
+                // A division is as wide as its height, so the bar lays every part on its own whole pixels.
+                var parts = day.Parts.Select(part => (Part: part, Height: DashHeights.Part(zone, part.Weight / most, screen))).ToList();
+                bar.Step = gap;
+                bar.Height = parts.Sum(p => p.Height) + (gap * (parts.Count - 1));
+                bar.Show([.. parts.Select(p => new FlatDivision(
+                    p.Part.Deck is { } code ? Brush(code) : Tokens.Brush("Muted"),
+                    StepBars.Levels - 1,
+                    p.Height,
+                    Tip: _look.DeckName(p.Part.Deck ?? "") + " · " + SpendBoard.Words(p.Part.Weight, view),
+                    Group: p.Part.Deck)).Reverse()]);
+                if (_lit is not null)
+                {
+                    bar.Spot(_lit.Code, animate: false);
+                }
+            }
+        });
     }
 
     private string SpendTitle => _scale == DashScale.Week ? Strings.DashSpendWeek : Strings.DashSpendMonth;
 
-    /// The columns side by side, standing on one line at the bottom of the stage.
-    private Grid Columns()
+    /// The columns side by side, standing on the foot of the zone and growing with its height.
+    private DashPlot Columns()
     {
         var most = _board.Columns.Max(column => column.Count);
-        var division = DivisionHeight(most);
-        var grid = new Grid { VerticalAlignment = VerticalAlignment.Bottom };
-        foreach (var column in _board.Columns)
+        var bars = new List<(FlatBar Bar, int Count)>();
+        var columns = _board.Columns.Select(column => Column(column, bars)).ToList();
+        return new DashPlot(columns, ColumnGap, DashHeights.LeastColumn, (zone, screen) =>
         {
-            if (column.Index > 0)
+            var gap = DashHeights.Gap(FlatBar.Gap, screen);
+            var division = DashHeights.Division(zone, most, _scale, screen, gap);
+            foreach (var (bar, count) in bars)
             {
-                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(ColumnGap) });
+                bar.Step = gap;
+                bar.Height = (count * division) + (gap * (count - 1));
             }
-
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            var element = Column(column, division);
-            Grid.SetColumn(element, column.Index * 2);
-            grid.Children.Add(element);
-        }
-
-        return grid;
-    }
-
-    /// As the mockup: the tallest column fills 300 at most, a division is 6 to 22 high in days and
-    /// to 30 in months.
-    private double DivisionHeight(int most)
-    {
-        var fit = Math.Floor((Tallest - (FlatBar.Gap * (Math.Max(1, most) - 1))) / Math.Max(1, most));
-        return Math.Max(LeastDivision, Math.Min(_scale == DashScale.Week ? DayDivision : MonthDivision, fit));
+        });
     }
 
     /// A column: its number, its bar from the bottom up and its label.
-    private FrameworkElement Column(DashColumn column, double division)
+    private FrameworkElement Column(DashColumn column, List<(FlatBar Bar, int Count)> bars)
     {
         var picked = _pick is { Kind: DashPickKind.Column } pick && pick.Column == column.Index;
         var panel = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom };
         var count = PlanLook.Small(DashSelection.CountText(_pick, column), picked ? "Ink" : "Muted");
-        count.Margin = new Thickness(0, 0, 0, 4);
+        count.Margin = new Thickness(0, 0, 0, Tokens.Get<double>("Space4"));
         panel.Children.Add(count);
-        panel.Children.Add(Bar(column, division));
+        var bar = Bar(column);
+        if (column.Count > 0)
+        {
+            bars.Add((bar, column.Count));
+        }
+
+        panel.Children.Add(bar);
         panel.Children.Add(Label(column, picked));
         return panel;
     }
 
-    /// The divisions of a column from the bottom up: the biggest deck lowest. An empty column is a
-    /// grey line of 2 px.
-    private FlatBar Bar(DashColumn column, double division)
+    /// The divisions of a column from the bottom up: the biggest deck lowest, one division for one
+    /// card, one step between all of them. An empty column is a grey line.
+    private FlatBar Bar(DashColumn column)
     {
         if (column.Count == 0)
         {
@@ -469,12 +480,7 @@ sealed class OfficeDashboardView : OfficeView
                 Group: block.Group))
             .Reverse()
             .ToList();
-        var bar = new FlatBar
-        {
-            Orientation = Orientation.Vertical,
-            Height = (column.Count * division) + (FlatBar.Gap * (divisions.Count - 1)),
-            Cursor = Cursors.Hand,
-        };
+        var bar = new FlatBar { Orientation = Orientation.Vertical, Cursor = Cursors.Hand, Step = FlatBar.Gap };
         bar.Show(divisions);
         _bars.Add(bar);
         if (_lit is not null)
@@ -507,10 +513,10 @@ sealed class OfficeDashboardView : OfficeView
 
         if (column.Ahead)
         {
-            return new Border { Padding = new Thickness(0, 6, 0, 0), Child = label };
+            return new Border { Padding = new Thickness(0, Tokens.Get<double>("Space6"), 0, 0), Child = label };
         }
 
-        var holder = new Border { Background = Brushes.Transparent, Cursor = Cursors.Hand, Padding = new Thickness(0, 6, 0, 0), Child = label };
+        var holder = new Border { Background = Brushes.Transparent, Cursor = Cursors.Hand, Padding = new Thickness(0, Tokens.Get<double>("Space6"), 0, 0), Child = label };
         if (!picked)
         {
             var ink = new SolidColorBrush(((SolidColorBrush)Tokens.Brush(tone)).Color);
