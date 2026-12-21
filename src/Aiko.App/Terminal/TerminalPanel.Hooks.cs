@@ -14,7 +14,7 @@ namespace Aiko.App;
 /// agent may be asking something else. Put off, a quiet line says what is missing.
 sealed partial class TerminalPanel
 {
-    private readonly TitledFrame _hooksFrame = new() { Padding = new Thickness(14, 8, 14, 10), Margin = new Thickness(20, 14, 20, 0), Visibility = Visibility.Collapsed };
+    private readonly TitledFrame _hooksFrame = new() { Padding = new Thickness(14, 8, 14, 10), Margin = new Thickness(Tokens.Get<double>("Space20"), Tokens.Get<double>("Space14"), Tokens.Get<double>("Space20"), 0), Visibility = Visibility.Collapsed };
     private readonly TextBlock _hooksTitle = Widgets.Text("", "TextSmall", "Ink", FontWeights.Normal);
     private readonly TextBlock _hooksText = Widgets.Text("", "TextSmall", "Muted", FontWeights.Normal);
     private HooksAsk _hooks;

@@ -282,12 +282,12 @@ sealed partial class TerminalPanel : UserControl
         _stoppedLine.VerticalAlignment = VerticalAlignment.Center;
         _stoppedLine.TextWrapping = TextWrapping.Wrap;
         _stopped.Children.Add(_stoppedLine);
-        _stopped.Margin = new Thickness(20, 16, 20, 0);
+        _stopped.Margin = new Thickness(Tokens.Get<double>("Space20"), Tokens.Get<double>("Space16"), Tokens.Get<double>("Space20"), 0);
         _loader.Visibility = Visibility.Collapsed;
         _terminals.Children.Add(_loader);
         // The last frame, or the line of a stopped session, stands 14 px over the keys line, so
         // the frame and the rule of the line never touch.
-        var terminalSide = new DockPanel { Margin = new Thickness(0, 0, 0, 14) };
+        var terminalSide = new DockPanel { Margin = new Thickness(0, 0, 0, Tokens.Get<double>("Space14")) };
         DockPanel.SetDock(_stopped, Dock.Bottom);
         terminalSide.Children.Add(_stopped);
         _editorFrame.Content = Editor;

@@ -14,8 +14,8 @@ sealed partial class TerminalPanel
     /// The room around the text of the terminal; its scroll bar goes past it to the lines (TerminalSurface).
     internal static readonly Thickness TerminalPadding = new(8, 4, 8, 6);
 
-    private readonly TitledFrame _terminalFrame = new() { Padding = TerminalPadding, Margin = new Thickness(20, 8, 20, 0) };
-    private readonly TitledFrame _editorFrame = new() { Padding = new Thickness(0), Margin = new Thickness(20, 14, 20, 0) };
+    private readonly TitledFrame _terminalFrame = new() { Padding = TerminalPadding, Margin = new Thickness(Tokens.Get<double>("Space20"), Tokens.Get<double>("Space8"), Tokens.Get<double>("Space20"), 0) };
+    private readonly TitledFrame _editorFrame = new() { Padding = new Thickness(0), Margin = new Thickness(Tokens.Get<double>("Space20"), Tokens.Get<double>("Space14"), Tokens.Get<double>("Space20"), 0) };
     private string? _frameLabels;
 
     private readonly LimitTint _tint = new();
@@ -66,7 +66,7 @@ sealed partial class TerminalPanel
     private static FrameworkElement WithAgent(TextBlock title, string agent)
     {
         var name = Widgets.Text(agent, "TextSmall", "QuietText", FontWeights.Normal);
-        name.Margin = new Thickness(6, 0, 0, 0);
+        name.Margin = new Thickness(Tokens.Get<double>("Space6"), 0, 0, 0);
         var label = new DockPanel { LastChildFill = true };
         DockPanel.SetDock(name, Dock.Right);
         label.Children.Add(name);
