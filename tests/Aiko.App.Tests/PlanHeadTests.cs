@@ -88,6 +88,41 @@ public sealed class PlanHeadTests : IDisposable
         }
     });
 
+    [Fact]
+    public void A_picked_card_stands_bright_on_its_plate() => Window.Run(() =>
+    {
+        OfficePlanView.TryPick = "card:Main:2";
+        try
+        {
+            var scene = Plan(today: 3, norm: 5, width: 1400);
+            var title = Assert.Single(Window.All<TextBlock>(scene), text => text.Text == "Card 2");
+
+            var veils = new List<string>();
+            for (DependencyObject? at = title; at is not null && at != scene; at = VisualTreeHelper.GetParent(at))
+            {
+                if (at is UIElement element && element.Opacity < 1)
+                {
+                    veils.Add($"{at.GetType().Name} opacity {element.Opacity}");
+                }
+
+                if (at is Grid grid)
+                {
+                    veils.AddRange(grid.Children.OfType<System.Windows.Shapes.Rectangle>()
+                        .Where(rectangle => rectangle.Fill is SolidColorBrush { Opacity: > 0 })
+                        .Select(rectangle => $"veil of {grid.GetType().Name} at {((SolidColorBrush)rectangle.Fill).Opacity}"));
+                }
+            }
+
+            Assert.Empty(veils);
+            Assert.Contains(Window.All<Panel>(scene), plate => plate.Background is SolidColorBrush brush
+                && brush.Color == ((SolidColorBrush)Tokens.Brush("Raised")).Color && Window.All<TextBlock>(plate).Contains(title));
+        }
+        finally
+        {
+            OfficePlanView.TryPick = null;
+        }
+    });
+
     /// The Plan of one environment with this many cards for today and this daily norm.
     private OfficeScene Plan(int today, int norm, double width)
     {
