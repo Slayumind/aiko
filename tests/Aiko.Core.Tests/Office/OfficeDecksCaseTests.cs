@@ -42,8 +42,8 @@ public class OfficeDecksCaseTests
                 Assert.True(deck.GetProperty("ticked").GetInt32() == line.Ticked, name);
                 Assert.True(deck.GetProperty("criteria").GetInt32() == line.Criteria, name);
                 Assert.Equal(
-                    deck.GetProperty("bar").EnumerateArray().Select(b => (b[0].GetString(), b[1].GetInt32(), b[2].GetInt32())),
-                    line.Bar.Select(b => (b.Group, b.Width, b.Level)));
+                    deck.GetProperty("bar").EnumerateArray().Select(b => (b[0].GetString(), b[1].GetInt32())),
+                    line.Bar.Select(b => (b.Group, b.Level)));
             }
         }
     }

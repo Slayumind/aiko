@@ -217,8 +217,11 @@ struct DashScreenView: View {
             scale.fixedSize()
         }
         let lead = HStack(alignment: .lastTextBaseline, spacing: Theme.space14) {
-            // Head is the twin of Theme/Head.cs; it builds once the branch has feature/cyberlution-ground.
+            // The words stand on the baseline of the last line of the head (.kx-headline).
             Head(text: title, small: true, windowWidth: window)
+                .alignmentGuide(.lastTextBaseline) { box in
+                    box.height - Head.belowBaseline(Head.size(forWindow: window, small: true))
+                }
             SmallText(words, Theme.quietText)
         }
         return ViewThatFits(in: .horizontal) {
@@ -318,9 +321,9 @@ struct DashScreenView: View {
             let items = column.items
             let divisions = column.bar.map { block in
                 var made = FlatDivision(
-                    colour: OfficeLook.deckColour(scene.deck(block.group)?.color), level: block.level, width: Double(block.width),
+                    colour: OfficeLook.deckColour(scene.deck(block.group)?.color), level: block.level,
                     dim: !DashSelection.lit(screen.pick, column, block), tag: block, group: block.group)
-                made.tip = OfficeDashboard.tip(block.items.map { items[$0].title }, scene.deckName(block.group))
+                made.tip = OfficeDashboard.tip(block.item.map { [items[$0].title] } ?? [], scene.deckName(block.group))
                 return made
             }
             FlatBar(divisions: divisions.reversed(), down: true, spot: scene.lit?.code) { division in

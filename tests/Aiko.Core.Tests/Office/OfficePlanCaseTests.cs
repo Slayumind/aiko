@@ -37,8 +37,8 @@ public class OfficePlanCaseTests
             Assert.Equal(want.GetProperty("norm").ValueKind == JsonValueKind.Null ? null : want.GetProperty("norm").GetInt32(), column.Norm);
             Assert.Equal(want.GetProperty("over").GetBoolean(), column.Over);
             Assert.Equal(
-                want.GetProperty("bar").EnumerateArray().Select(b => (b[0].GetString(), b[1].GetInt32(), b[2].GetInt32())),
-                column.Bar.Select(b => (b.Group, b.Width, b.Level)));
+                want.GetProperty("bar").EnumerateArray().Select(b => (b[0].GetString(), b[1].GetInt32())),
+                column.Bar.Select(b => (b.Group, b.Level)));
         }
     }
 

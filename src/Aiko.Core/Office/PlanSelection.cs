@@ -69,7 +69,7 @@ public static class PlanSelection
         }
 
         var rows = column.Rows;
-        return block.Items.Any(at => Lit(pick, rows[at], scale));
+        return block.Item is { } at && Lit(pick, rows[at], scale);
     }
 
     /// The selection after the scale changed, from the board of the old scale: a card becomes its

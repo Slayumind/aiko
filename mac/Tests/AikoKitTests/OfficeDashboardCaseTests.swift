@@ -44,9 +44,9 @@ struct OfficeDashboardCaseTests {
                 #expect(Self.strings(expected["items"]) == column.items.map(Self.name))
                 let bar = (expected["bar"]?.arrayValue ?? []).map { block -> String in
                     let parts = block.arrayValue ?? []
-                    return "\(parts[0].stringValue ?? "nil") \(Self.int(parts[1])) \(Self.int(parts[2]))"
+                    return "\(parts[0].stringValue ?? "nil") \(Self.int(parts[1]))"
                 }
-                #expect(bar == column.bar.map { "\($0.group ?? "nil") \($0.width) \($0.level)" })
+                #expect(bar == column.bar.map { "\($0.group ?? "nil") \($0.level)" })
             }
         }
     }

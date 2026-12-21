@@ -473,9 +473,8 @@ sealed class OfficeDashboardView : OfficeView
             .Select(block => new FlatDivision(
                 Brush(block.Group!),
                 block.Level,
-                block.Width,
                 Dim: !DashSelection.Lit(_pick, column, block),
-                Tip: OfficeDashboard.Tip([.. block.Items.Select(at => items[at].Title)], _look.DeckName(block.Group!)),
+                Tip: OfficeDashboard.Tip(block.Item is { } at ? [items[at].Title] : [], _look.DeckName(block.Group!)),
                 Tag: block,
                 Group: block.Group))
             .Reverse()

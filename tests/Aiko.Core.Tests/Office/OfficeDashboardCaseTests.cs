@@ -48,8 +48,8 @@ public class OfficeDashboardCaseTests
                 Assert.Equal(expected.GetProperty("ahead").GetBoolean(), column.Ahead);
                 Assert.Equal(Strings(expected.GetProperty("items")), column.Items.Select(Name));
                 Assert.Equal(
-                    expected.GetProperty("bar").EnumerateArray().Select(b => (b[0].GetString(), b[1].GetInt32(), b[2].GetInt32())),
-                    column.Bar.Select(b => (b.Group, b.Width, b.Level)));
+                    expected.GetProperty("bar").EnumerateArray().Select(b => (b[0].GetString(), b[1].GetInt32())),
+                    column.Bar.Select(b => (b.Group, b.Level)));
             }
         }
     }

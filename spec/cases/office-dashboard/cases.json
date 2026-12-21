@@ -1,5 +1,5 @@
 {
-  "comment": "tips: the words over a division of a column under the mouse, from the titles it stands for and the name of its deck. The dashboard (D-550, D-551): the boards of the week, Monday to Sunday (D-615), and of the 90 days window of two Offices, the line of the summary, the selection, the roll of the window. offices are as office.json and archive.json write them (a card without created or title gets a fixed one). A day is counted on the clock of now: a card done at 23:30 UTC on 6 December is done on 7 December at +01:00. A board names its first and last day, its count, its deck order (the most items first, a tie in the order the decks first come, the cards without a deck, \"\", last), its table of decks («Другое» last and always there) and per column its day, now, ahead (a day that has not come yet), its items as environment:number grouped by deck, and its bar as [deck, width, step]. lit: the items that stay in colour for a selection (pick: column:i, item:env:n, deck:CODE or null) on the week that many back, and the number over each column, none over a day ahead. weeks: [today, back, Monday, Sunday]. summaries: the offices, the fullest limit of each environment in percent (null without numbers), how many agents ask, and the parts of the line as [kind, words, value, over], in English. toggle: [current, clicked, after]. open: what Enter opens. roll: [back, step, after]. forward: the tone of the pair → for a window back n. ages: [milliseconds, words].",
+  "comment": "tips: the words over a division of a column under the mouse, from the titles it stands for and the name of its deck. The dashboard (D-550, D-551): the boards of the week, Monday to Sunday (D-615), and of the 90 days window of two Offices, the line of the summary, the selection, the roll of the window. offices are as office.json and archive.json write them (a card without created or title gets a fixed one). A day is counted on the clock of now: a card done at 23:30 UTC on 6 December is done on 7 December at +01:00. A board names its first and last day, its count, its deck order (the most items first, a tie in the order the decks first come, the cards without a deck, \"\", last), its table of decks («Другое» last and always there) and per column its day, now, ahead (a day that has not come yet), its items as environment:number grouped by deck, and its bar as [deck, step], one division for one item. lit: the items that stay in colour for a selection (pick: column:i, item:env:n, deck:CODE or null) on the week that many back, and the number over each column, none over a day ahead. weeks: [today, back, Monday, Sunday]. summaries: the offices, the fullest limit of each environment in percent (null without numbers), how many agents ask, and the parts of the line as [kind, words, value, over], in English. toggle: [current, clicked, after]. open: what Enter opens. roll: [back, step, after]. forward: the tone of the pair → for a window back n. ages: [milliseconds, words].",
   "now": "2026-12-07T10:00:00+01:00",
   "offices": [
     {
@@ -51,7 +51,7 @@
       "decks": ["SL", "GPA"],
       "deckLines": [["SL", 2], ["GPA", 1], ["", 0]],
       "columns": [
-        { "day": "2026-12-07", "now": true, "ahead": false, "items": ["Aiko:2", "Aiko:1", "Work:2"], "bar": [["SL", 1, 4], ["SL", 1, 4], ["GPA", 1, 4]] },
+        { "day": "2026-12-07", "now": true, "ahead": false, "items": ["Aiko:2", "Aiko:1", "Work:2"], "bar": [["SL", 4], ["SL", 4], ["GPA", 4]] },
         { "day": "2026-12-08", "now": false, "ahead": true, "items": [], "bar": [] },
         { "day": "2026-12-09", "now": false, "ahead": true, "items": [], "bar": [] },
         { "day": "2026-12-10", "now": false, "ahead": true, "items": [], "bar": [] },
@@ -65,10 +65,10 @@
       "decks": ["AIKO", "SL", "GPA", ""],
       "deckLines": [["AIKO", 2], ["SL", 1], ["GPA", 1], ["", 1]],
       "columns": [
-        { "day": "2026-11-30", "now": false, "ahead": false, "items": ["Aiko:6"], "bar": [["SL", 1, 4]] },
-        { "day": "2026-12-01", "now": false, "ahead": false, "items": ["Aiko:7"], "bar": [["AIKO", 1, 4]] },
+        { "day": "2026-11-30", "now": false, "ahead": false, "items": ["Aiko:6"], "bar": [["SL", 4]] },
+        { "day": "2026-12-01", "now": false, "ahead": false, "items": ["Aiko:7"], "bar": [["AIKO", 4]] },
         { "day": "2026-12-02", "now": false, "ahead": false, "items": [], "bar": [] },
-        { "day": "2026-12-03", "now": false, "ahead": false, "items": ["Aiko:3", "Work:1", "Aiko:4"], "bar": [["AIKO", 1, 4], ["GPA", 1, 4], ["", 1, 4]] },
+        { "day": "2026-12-03", "now": false, "ahead": false, "items": ["Aiko:3", "Work:1", "Aiko:4"], "bar": [["AIKO", 4], ["GPA", 4], ["", 4]] },
         { "day": "2026-12-04", "now": false, "ahead": false, "items": [], "bar": [] },
         { "day": "2026-12-05", "now": false, "ahead": false, "items": [], "bar": [] },
         { "day": "2026-12-06", "now": false, "ahead": false, "items": [], "bar": [] }
@@ -79,9 +79,9 @@
       "decks": ["SL", "AIKO", "GPA"],
       "deckLines": [["SL", 1], ["AIKO", 1], ["GPA", 1], ["", 0]],
       "columns": [
-        { "day": "2026-10-01", "now": false, "ahead": false, "items": ["Work:1"], "bar": [["GPA", 1, 4]] },
-        { "day": "2026-11-01", "now": false, "ahead": false, "items": ["Aiko:11"], "bar": [["AIKO", 1, 4]] },
-        { "day": "2026-12-01", "now": true, "ahead": false, "items": ["Aiko:10"], "bar": [["SL", 1, 4]] }
+        { "day": "2026-10-01", "now": false, "ahead": false, "items": ["Work:1"], "bar": [["GPA", 4]] },
+        { "day": "2026-11-01", "now": false, "ahead": false, "items": ["Aiko:11"], "bar": [["AIKO", 4]] },
+        { "day": "2026-12-01", "now": true, "ahead": false, "items": ["Aiko:10"], "bar": [["SL", 4]] }
       ]
     },
     {
@@ -89,9 +89,9 @@
       "decks": ["AIKO", "SL", "GPA"],
       "deckLines": [["AIKO", 1], ["SL", 1], ["GPA", 1], ["", 0]],
       "columns": [
-        { "day": "2026-09-01", "now": false, "ahead": false, "items": ["Aiko:12"], "bar": [["SL", 1, 4]] },
-        { "day": "2026-10-01", "now": false, "ahead": false, "items": ["Work:1"], "bar": [["GPA", 1, 4]] },
-        { "day": "2026-11-01", "now": false, "ahead": false, "items": ["Aiko:11"], "bar": [["AIKO", 1, 4]] }
+        { "day": "2026-09-01", "now": false, "ahead": false, "items": ["Aiko:12"], "bar": [["SL", 4]] },
+        { "day": "2026-10-01", "now": false, "ahead": false, "items": ["Work:1"], "bar": [["GPA", 4]] },
+        { "day": "2026-11-01", "now": false, "ahead": false, "items": ["Aiko:11"], "bar": [["AIKO", 4]] }
       ]
     }
   ],

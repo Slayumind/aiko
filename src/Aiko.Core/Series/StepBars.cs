@@ -4,10 +4,10 @@ namespace Aiko.Core.Series;
 /// it is done, from 0 to 1.
 public sealed record BarItem(string Group, double Progress);
 
-/// One division of a flat bar as drawn. Items are the places in the list of items it stands for:
-/// one, or every item of its group when the column has too many. Free is a place of the norm
-/// nobody took; it has no group and no items. Width counts in divisions.
-public sealed record BarBlock(string? Group, int Width, int Level, IReadOnlyList<int> Items)
+/// One division of a flat bar as drawn: always one item (Cyberlution), so it has no width. Item is
+/// the place of that item in the list of items. Free is a place of the norm nobody took; it has no
+/// group and no item.
+public sealed record BarBlock(string? Group, int Level, int? Item)
 {
     public bool Free => Group is null;
 }
@@ -34,7 +34,7 @@ public static class StepBars
     /// (Keyline, release Cyberlution; it replaces the merge of D-551).
     public static IReadOnlyList<BarBlock> Layout(IReadOnlyList<BarItem> items, int free = 0) =>
     [
-        .. items.Select((item, at) => new BarBlock(item.Group, 1, Level(item.Progress), [at])),
-        .. Enumerable.Repeat(0, Math.Max(0, free)).Select(_ => new BarBlock(null, 1, 0, [])),
+        .. items.Select((item, at) => new BarBlock(item.Group, Level(item.Progress), at)),
+        .. Enumerable.Repeat(0, Math.Max(0, free)).Select(_ => new BarBlock(null, 0, null)),
     ];
 }
