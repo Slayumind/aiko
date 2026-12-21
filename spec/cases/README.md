@@ -102,7 +102,7 @@ stamp, not a table (D-255).
 | `office-waves/` | the waves of a release (D-592): who may add, rename, delete and mark them live, the cards laid into them and out, a deleted wave leaving its cards in the release, the groups of a release by waves (`OfficeWaves`) |
 | `deck-move/` | a deck moving to the Office of another environment: who may move it, new numbers for its cards and releases, its archive, blockers and session links (`OfficeDeckMove`) |
 | `release-feed/` | the feed of a shipped release: its done cards in the order they were done, the line of what each changed, and the draft of notes made from it (`ReleaseFeed`, AIKO-626) |
-| `command-guard/` | the commands the hook of Aiko stops before they run in any permission mode (D-594): git push, git reset --hard, git clean (with -f or without it), a recursive delete and a delete outside the folder of the project, in Bash and PowerShell (`CommandGuard`) |
+| `command-guard/` | the commands the hook of Aiko stops before they run in any permission mode (D-594): git push, git reset --hard, git clean (with -f or without it), a recursive delete and a delete outside the folder of the project, in Bash and PowerShell (`CommandGuard`). A known limit: an alias from the settings files of git (`p = push` in ~/.gitconfig, then `git p`) is not stopped, because the guard does not read the settings of git |
 
 A path in these files is written for the platform the case names. Windows cases keep the
 backslashes people have on their disks today.
