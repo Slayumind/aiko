@@ -247,7 +247,7 @@ public enum GuardHook {
         switch kind {
         case .push: return "git push sends the commits away; only a new commit can take them back"
         case .resetHard: return "git reset --hard drops the changes that were not committed"
-        case .clean: return "git clean -f deletes the files git does not track"
+        case .clean: return "git clean deletes the files git does not track"
         case .removeTree: return "a recursive delete removes a whole folder"
         case .removeOutside: return "this deletes files outside the folder of the project"
         case .unread: return "Aiko cannot read this command, so it cannot tell what it does"

@@ -256,7 +256,7 @@ public static class GuardHook
     {
         GuardKind.Push => "git push sends the commits away; only a new commit can take them back",
         GuardKind.ResetHard => "git reset --hard drops the changes that were not committed",
-        GuardKind.Clean => "git clean -f deletes the files git does not track",
+        GuardKind.Clean => "git clean deletes the files git does not track",
         GuardKind.RemoveTree => "a recursive delete removes a whole folder",
         GuardKind.RemoveOutside => "this deletes files outside the folder of the project",
         GuardKind.Unread => "Aiko cannot read this command, so it cannot tell what it does",
