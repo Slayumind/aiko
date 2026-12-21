@@ -151,4 +151,7 @@ sealed partial class TerminalHost
     internal string? SettingsPageForCheck => _settingsPanel?.CurrentPage;
 
     internal TerminalSessions SessionsForCheck => _sessions;
+
+    /// The command line a session would start with now, without starting it: --try-stopped.
+    internal string? LaunchLineForCheck(string id) => _sessions.Find(id) is { } session ? Launch(session)?.CommandLine : null;
 }
