@@ -181,8 +181,7 @@ final class DeckScreen: OfficeScreen {
 }
 
 struct DeckScreenView: View {
-    /// The narrowest a column of the row gets before the board scrolls sideways (mock-hz).
-    private static let least: CGFloat = 240
+    private static let least = PlanLook.columnMin
 
     @ObservedObject var screen: DeckScreen
     @ObservedObject var scene: OfficeScene
