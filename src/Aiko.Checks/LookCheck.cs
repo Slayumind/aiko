@@ -44,6 +44,9 @@ static class LookCheck
         CheckFrameTitle(Check);
         CheckGhost(Check, Path.ChangeExtension(reportPath, ".ghost.png"));
 
+        // Last: motion cannot be turned on again in this process.
+        CheckGlitchesWithoutMotion(Check);
+
         File.WriteAllLines(reportPath, report);
         application.Shutdown();
         return failed ? 1 : 0;
@@ -139,6 +142,20 @@ static class LookCheck
         var minimized = panel.GlitchesRunForCheck;
         panel.InView = true;
         check("the glitches of a limit stand while the window is minimized", seen && !minimized && panel.GlitchesRunForCheck, $"seen {seen}, minimized {minimized}");
+        window.Close();
+    }
+
+    /// With motion off the clock of the glitches never runs, even at the end of a limit in a window
+    /// on the screen (D-614): the glitches are motion.
+    private static void CheckGlitchesWithoutMotion(Action<string, bool, string> check)
+    {
+        Motion.TurnOff();
+        var panel = TerminalSnapshot.Sessions("low");
+        var window = Offscreen(panel);
+        window.Show();
+        window.UpdateLayout();
+        window.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        check("the glitches of a limit stand while motion is off", !panel.GlitchesRunForCheck, $"runs {panel.GlitchesRunForCheck}");
         window.Close();
     }
 
