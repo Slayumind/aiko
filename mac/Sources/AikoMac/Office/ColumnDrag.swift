@@ -452,18 +452,3 @@ struct Headline: View {
         })
     }
 }
-
-struct ColumnHead: View {
-    let name: String
-    let count: String
-    var tone = Theme.quietText
-    var countTone = Theme.muted
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            SmallText(name, tone, cut: true)
-            Spacer(minLength: 0)
-            SmallText(count, countTone).fixedSize()
-        }
-    }
-}
