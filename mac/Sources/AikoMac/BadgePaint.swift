@@ -1,5 +1,6 @@
 import AikoKit
 import AppKit
+import SwiftUI
 
 /// The one sign of the sessions (D-409): the number of waiting sessions in orange, of stopped ones
 /// in red, or a green dot for a finished turn, in the upper right corner of an icon. The twin of
@@ -7,6 +8,25 @@ import AppKit
 enum BadgePaint {
     /// Dark text on the bright grounds, the same as the counts in the mockup.
     private static let text = Theme.nsColour(Rgba(0x17, 0x17, 0x17))
+
+    /// The menu bar icon while somebody waits (Keyline, the count chip): the number takes the whole
+    /// icon, a flat square in the colour of the most important state, one digit in Background, past 9
+    /// «9+». The twin of BadgeDrawing.Fill.
+    static func fill(_ size: CGFloat, _ badge: SessionBadge) {
+        let tone: Color = switch badge.kind {
+        case .stopped: Theme.destructive
+        case .waiting: Theme.caution
+        default: Theme.positive
+        }
+        NSColor(tone).setFill()
+        NSRect(x: 0, y: 0, width: size, height: size).fill()
+        let digit = NSAttributedString(string: badge.text, attributes: [
+            .font: Theme.monoFont(Theme.textSmall * size / 16, weight: .semibold),
+            .foregroundColor: NSColor(Theme.background),
+        ])
+        let measured = digit.size()
+        digit.draw(at: NSPoint(x: (size - measured.width) / 2, y: (size - measured.height) / 2))
+    }
 
     static func draw(_ size: CGFloat, _ badge: SessionBadge) {
         guard let shape = shape(size, badge) else { return }

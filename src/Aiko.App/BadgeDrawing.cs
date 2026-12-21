@@ -19,6 +19,27 @@ static class BadgeDrawing
     /// app does not.
     private static readonly Typeface Face = new(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
 
+    /// The tray icon while somebody waits (Keyline, the count chip): the number takes the whole icon,
+    /// a flat square in the colour of the most important state, one digit in Background, past 9 «9+».
+    /// The digit is TextSmall of the mono face on the 16 unit grid of the icon.
+    public static void Fill(DrawingContext context, double size, SessionBadge badge)
+    {
+        context.DrawRectangle(Tokens.Brush(StateToken(badge)), null, new Rect(0, 0, size, size));
+        var digit = new FormattedText(
+            badge.Text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+            new Typeface(Tokens.Mono, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal),
+            Tokens.Get<double>("TextSmall") * size / 16.0, Tokens.Brush("Background"), 1.0);
+        context.DrawText(digit, new Point((size - digit.WidthIncludingTrailingWhitespace) / 2, (size - digit.Height) / 2));
+    }
+
+    /// The token of the most important state that waits: stopped, then asks, then free.
+    private static string StateToken(SessionBadge badge) => badge.Kind switch
+    {
+        BadgeKind.Stopped => "Destructive",
+        BadgeKind.Waiting => "Caution",
+        _ => "Positive",
+    };
+
     /// The sign in the upper right corner of an icon of size pixels, where messengers put it and
     /// where Windows 11 draws the overlay of the taskbar button; in the 16 unit grid of the tray
     /// icon. Draw it after CutUnder has cleared the place for it.
