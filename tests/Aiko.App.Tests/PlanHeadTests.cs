@@ -131,6 +131,19 @@ public sealed class PlanHeadTests : IDisposable
         }
     });
 
+    [Fact]
+    public void A_narrow_top_line_cuts_its_words_before_the_choice_of_the_scale() => Window.Run(() =>
+    {
+        var scene = Plan(today: 3, norm: 5, width: 420);
+        var words = Assert.Single(Window.All<TextBlock>(scene), text => text.Text.StartsWith(OfficeLook.Cards(3), StringComparison.Ordinal));
+        var choice = Assert.Single(Window.All<BracketChoice>(scene));
+
+        var wordsRight = words.TranslatePoint(new Point(words.ActualWidth, 0), scene).X;
+        var choiceLeft = choice.TranslatePoint(new Point(0, 0), scene).X;
+        Assert.True(wordsRight <= choiceLeft - Tokens.Get<double>("Space14") + 0.5, $"words end at {wordsRight}, the choice starts at {choiceLeft}");
+        Assert.Equal(TextTrimming.CharacterEllipsis, words.TextTrimming);
+    });
+
     /// The Plan of one environment with this many cards for today and this daily norm.
     private OfficeScene Plan(int today, int norm, double width)
     {

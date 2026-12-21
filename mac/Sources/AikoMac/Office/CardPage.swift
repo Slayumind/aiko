@@ -168,7 +168,7 @@ struct CardPageView: View {
     private func title(_ card: OfficeCard) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             if card.done { SignMark(sign: .done, size: Theme.textTitle, inColumn: false) }
-            BareField(saved: card.title, size: Theme.textTitle, weight: .medium, asked: page.titleAsked) { title in
+            BareField(saved: card.title, size: Theme.textTitle, weight: .medium, asked: page.titleAsked, headed: true) { title in
                 page.change { OfficeCards.edit($0, page.number, title: title) }
             }
         }

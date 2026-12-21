@@ -248,9 +248,9 @@ struct ReleasePageView: View {
             if let release {
                 if release.shipped {
                     SignMark(sign: .done, size: Theme.textTitle, inColumn: false)
-                    SmallText(release.name, Theme.ink, size: Theme.textTitle, weight: .medium)
+                    Head(text: release.name, small: true, plain: true)
                 } else {
-                    BareField(saved: release.name, size: Theme.textTitle, weight: .medium, asked: page.titleAsked) { name in
+                    BareField(saved: release.name, size: Theme.textTitle, weight: .medium, asked: page.titleAsked, headed: true) { name in
                         page.edit { OfficeReleases.edit($0, release.number, .owner, name: name) }
                     }
                 }

@@ -189,7 +189,7 @@ sealed class OfficeCardPage : OfficeDocumentPage
         var title = new DockPanel { LastChildFill = true };
         DockPanel.SetDock(_doneMark, Dock.Left);
         title.Children.Add(_doneMark);
-        title.Children.Add(_title);
+        title.Children.Add(DocumentParts.Headed(_title, _title));
 
         var newItem = new DockPanel { LastChildFill = true, Margin = new Thickness(0, 3, 0, 0) };
         _newItemRow = newItem;

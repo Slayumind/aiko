@@ -60,6 +60,29 @@ static class DocumentParts
         field.SetValue(TextBlock.LineStackingStrategyProperty, LineStackingStrategy.BlockLineHeight);
     }
 
+    /// The title of a card or a release as a head of the set in its own case (Keyline .kx-head
+    /// is-plain is-small). The field stays under the head and takes the click and the keys: while it
+    /// has the keyboard, or nothing is written yet, the field shows and the head goes.
+    public static FrameworkElement Headed(FrameworkElement shown, TextBox field)
+    {
+        var head = new Head { Plain = true, Small = true, IsHitTestVisible = false };
+        var place = new Grid();
+        place.Children.Add(shown);
+        place.Children.Add(head);
+        void Show()
+        {
+            var editing = field.IsKeyboardFocusWithin || field.Text.Trim().Length == 0;
+            head.Text = field.Text;
+            head.Visibility = editing ? Visibility.Collapsed : Visibility.Visible;
+            shown.Opacity = editing ? 1 : 0;
+        }
+
+        field.TextChanged += (_, _) => Show();
+        field.IsKeyboardFocusWithinChanged += (_, _) => Show();
+        Show();
+        return place;
+    }
+
     /// A line that grows brighter under the mouse and does something on a click: the deck, the
     /// release, a card of a release.
     public static TextBlock Link(string text, string tone, Action click)
@@ -118,7 +141,11 @@ static class DocumentParts
         icon.Width = icon.Height = 14;
         icon.Margin = new Thickness(0, 0, 6, 0);
         var words = Line(name, "Muted");
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Background = Brushes.Transparent, HorizontalAlignment = HorizontalAlignment.Left, Children = { icon, words } };
+        words.TextWrapping = TextWrapping.Wrap;
+        icon.VerticalAlignment = VerticalAlignment.Top;
+        // A dock and not a stack: in a narrow panel the name wraps under itself instead of being cut.
+        DockPanel.SetDock(icon, Dock.Left);
+        var row = new DockPanel { LastChildFill = true, Background = Brushes.Transparent, HorizontalAlignment = HorizontalAlignment.Left, Children = { icon, words } };
         if (open is not null)
         {
             row.Cursor = Cursors.Hand;

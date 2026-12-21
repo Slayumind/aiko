@@ -18,12 +18,27 @@ struct BareField: View {
     var asked = 0
     /// The field took the keys, or gave them back.
     var typing: (Bool) -> Void = { _ in }
+    /// The title of a card or a release: at rest it is a head of the set in its own case, and the
+    /// field under it shows while it has the keys or nothing is written yet (DocumentParts.Headed).
+    var headed = false
     let save: (String) -> Void
 
     @State private var text = ""
     @FocusState private var focused: Bool
 
+    private var resting: Bool { headed && !focused && !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
     var body: some View {
+        // A stack and not an overlay: the head is taller than the field, and the page makes room for it.
+        ZStack(alignment: .topLeading) {
+            field.opacity(resting ? 0 : 1)
+            if resting {
+                Head(text: text, small: true, plain: true).allowsHitTesting(false)
+            }
+        }
+    }
+
+    private var field: some View {
         TextField("", text: $text, axis: .vertical)
             .textFieldStyle(.plain)
             .font(Theme.mono(size, weight: weight))

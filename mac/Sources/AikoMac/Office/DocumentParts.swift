@@ -32,7 +32,8 @@ struct DeckValue: View {
     var body: some View {
         let row = HStack(alignment: .firstTextBaseline, spacing: 6) {
             OfficeLook.deckIcon(deck, .small).alignmentGuide(.firstTextBaseline) { $0.height - 1 }
-            SmallText(name, Theme.muted, cut: true)
+            // In a narrow panel the name wraps under itself instead of being cut, as on Windows.
+            SmallText(name, Theme.muted)
         }
         if let open {
             ClickRow(click: open) { row }.tip(Strings.officeChipDeckTip)
