@@ -85,6 +85,18 @@ public sealed class DeckHeadTests : IDisposable
         Assert.StartsWith("First", Words(line), StringComparison.Ordinal);
     });
 
+    [Fact]
+    public void Three_columns_fit_whole_where_the_plan_shows_three() => Window.Run(() =>
+    {
+        // The stage of a window of 1000 beside the column of 252, as on the mockup.
+        var scene = Deck(DeckScale.Day, width: 748);
+
+        var third = Window.All<Head>(scene).ElementAt(2);
+        var line = (FrameworkElement)System.Windows.Media.VisualTreeHelper.GetParent(third);
+        var right = line.TranslatePoint(new Point(line.ActualWidth, 0), scene).X;
+        Assert.True(right <= 748, $"the third column ends at {right}");
+    });
+
     private static string Words(System.Windows.Controls.TextBlock text) =>
         text.Inlines.Count == 0 ? text.Text : string.Concat(text.Inlines.OfType<System.Windows.Documents.Run>().Select(run => run.Text));
 

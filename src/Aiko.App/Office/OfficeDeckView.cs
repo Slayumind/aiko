@@ -25,9 +25,6 @@ sealed partial class OfficeDeckView : OfficeView
     private const double ColumnGap = 22;
     private static double Edge => OfficeParts.Gutter;
 
-    /// The narrowest a column of the row gets before the board scrolls sideways (mock-hz).
-    private const double MinColumn = 240;
-
     private readonly Grid _root = new() { Background = Tokens.Brush("Background") };
     private readonly StageSplit _split;
     private readonly ColumnDrag _drag;
@@ -346,7 +343,7 @@ sealed partial class OfficeDeckView : OfficeView
         return _rowGrid;
     }
 
-    /// The columns share the width of the stage, and never get narrower than MinColumn: past that
+    /// The columns share the width of the stage, and never get narrower than OfficeParts.ColumnMin: past that
     /// the board is wider than the stage and scrolls sideways.
     private void FitColumns()
     {
@@ -356,7 +353,7 @@ sealed partial class OfficeDeckView : OfficeView
         }
 
         var columns = _scale == DeckScale.Month ? _months.Count : _board.Columns.Count;
-        var least = (columns * MinColumn) + ((columns - 1) * ColumnGap);
+        var least = (columns * OfficeParts.ColumnMin) + ((columns - 1) * ColumnGap);
         var room = _scroll.ViewportWidth > 0 ? _scroll.ViewportWidth - Edge - (Edge - OfficeParts.BarRoom) : least;
         var width = Math.Max(least, room);
         _rowGrid.Width = width;

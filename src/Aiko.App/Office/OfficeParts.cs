@@ -42,6 +42,10 @@ static class OfficeParts
     /// A column narrower than this takes the small head of the set: the Plan and a deck alike.
     public const double HeadRoom = 300;
 
+    /// The narrowest a column of the Plan or a deck gets; past that the board scrolls sideways (D-595).
+    /// D-595 says 220; 218 lets three columns fit whole beside the column of a window of 1000, as on the mockup.
+    public const double ColumnMin = 218;
+
     /// Where the head of a screen stands (its title line and its choices): on the edge of the page,
     /// with the same air above and under it on every screen of the Office (D-609).
     public static Thickness Head => new(Gutter, 18, Gutter, 16);

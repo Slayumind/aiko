@@ -44,10 +44,6 @@ sealed class OfficePlanView : OfficeView
         HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden,
     };
 
-    /// A column of the Plan is never narrower than this: a narrow window scrolls sideways (D-595).
-    /// D-595 says 220; 218 lets the three columns fit the window of 1000 as on the mockup, where
-    /// they are 218 wide.
-    private const double ColumnMin = 218;
 
     /// The heads and the rows as drawn last: both take one width (FitColumns).
     private Grid? _headGrid;
@@ -335,7 +331,7 @@ sealed class OfficePlanView : OfficeView
         return grid;
     }
 
-    /// The columns share the width of the stage and never get narrower than ColumnMin: past that
+    /// The columns share the width of the stage and never get narrower than OfficeParts.ColumnMin: past that
     /// the Plan is wider than the stage and scrolls sideways (D-595), as a deck does.
     private void FitColumns()
     {
@@ -447,7 +443,7 @@ sealed class OfficePlanView : OfficeView
 
     private static Grid ThreeColumns(IReadOnlyList<FrameworkElement> columns)
     {
-        var grid = new Grid { MinWidth = columns.Count * ColumnMin + Math.Max(0, columns.Count - 1) * ColumnGap };
+        var grid = new Grid { MinWidth = columns.Count * OfficeParts.ColumnMin + Math.Max(0, columns.Count - 1) * ColumnGap };
         for (var at = 0; at < columns.Count; at++)
         {
             if (at > 0)
