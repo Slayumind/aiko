@@ -156,6 +156,31 @@ public class SpendJournalCaseTests
     }
 
     [Fact]
+    public void A_release_is_one_row_of_its_environment()
+    {
+        var cut = Cases.GetProperty("releases");
+        var today = DateOnly.Parse(cut.GetProperty("today").GetString()!, CultureInfo.InvariantCulture);
+        foreach (var row in cut.GetProperty("rows").EnumerateArray())
+        {
+            var counts = row.GetProperty("counts").EnumerateArray().Select(c => new SpendCount
+            {
+                Day = c[0].GetString()!,
+                Environment = c[1].GetString()!,
+                Deck = Text(c[2]),
+                Release = c[3].GetInt32(),
+                Model = "claude-opus-5-5",
+                Input = c[4].GetInt64(),
+            }).ToList();
+
+            var view = SpendBoard.View(counts, today, cut.GetProperty("days").GetInt32(), null);
+
+            Assert.Equal(
+                row.GetProperty("releases").EnumerateArray().Select(r => (r[0].GetString(), r[1].GetString()!, Text(r[2]), r[3].GetDouble())),
+                view.Releases.Select(r => (r.Environment, r.Name, r.Deck, r.Weight)));
+        }
+    }
+
+    [Fact]
     public void A_weight_reads_in_millions_or_as_a_share()
     {
         foreach (var language in new[] { StringLanguage.Russian, StringLanguage.English })

@@ -176,4 +176,25 @@ public class OfficeDashboardCaseTests
     };
 
     private static List<string> Strings(JsonElement list) => [.. list.EnumerateArray().Select(item => item.GetString()!)];
+
+    [Fact]
+    public void A_column_grows_with_the_zone_on_whole_pixels()
+    {
+        var heights = Cases.GetProperty("heights");
+        foreach (var row in heights.GetProperty("divisions").EnumerateArray())
+        {
+            var scale = row[2].GetString() == "week" ? DashScale.Week : DashScale.Quarter;
+            Assert.Equal(row[4].GetDouble(), DashHeights.Division(row[0].GetDouble(), row[1].GetInt32(), scale, row[3].GetDouble(), 2), 6);
+        }
+
+        foreach (var row in heights.GetProperty("parts").EnumerateArray())
+        {
+            Assert.Equal(row[3].GetDouble(), DashHeights.Part(row[0].GetDouble(), row[1].GetDouble(), row[2].GetDouble()), 6);
+        }
+
+        foreach (var row in heights.GetProperty("gaps").EnumerateArray())
+        {
+            Assert.Equal(row[1].GetDouble(), DashHeights.Gap(2, row[0].GetDouble()), 6);
+        }
+    }
 }
