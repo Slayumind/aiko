@@ -1,0 +1,34 @@
+using System.Windows;
+using System.Windows.Controls;
+using Aiko.Core.Office;
+
+namespace Aiko.App.Tests;
+
+/// A row of the search in the look of the Plan (Cyberlution): the title wraps and takes all the room,
+/// the deck stands in a column of at most 132 with its name cut and its icon kept, on the first line of
+/// the title, and the date stands at the right.
+public sealed class SearchRowTests
+{
+    private const string Long = "Перевести дашборд и расход на новый вид и проверить все состояния экрана в двух языках";
+
+    [Fact]
+    public void A_long_title_wraps_and_the_deck_keeps_to_its_column() => Window.Run(() =>
+    {
+        var look = new SearchLook(new PlanLook([]));
+        var item = new SearchItem(new SearchKey(SearchGroup.Cards, "Aiko", "760"), [new Aiko.Core.Terminal.TextPart(Long, false)], null, null, "AIKO", null, Horizon.Later, null, DateTimeOffset.Now);
+        var row = look.Row(item, "Garden Administration Overall", "на неделе", lit: true, selected: false);
+        var frame = new Border { Width = 600, Child = row };
+        frame.Measure(new Size(600, double.PositiveInfinity));
+        frame.Arrange(new Rect(0, 0, 600, frame.DesiredSize.Height));
+
+        var title = Window.All<TextBlock>(row).First(text => text.Text == Long || string.Concat(text.Inlines.OfType<System.Windows.Documents.Run>().Select(r => r.Text)) == Long);
+        Assert.Equal(TextWrapping.Wrap, title.TextWrapping);
+        Assert.True(title.ActualHeight > title.LineHeight * 1.5, "the long title goes on in a second line");
+        var deck = Window.All<TextBlock>(row).First(text => text.Text.StartsWith("Garden", StringComparison.Ordinal));
+        Assert.True(((FrameworkElement)deck.Parent).ActualWidth <= 132, "the deck keeps to a column of 132");
+        Assert.Equal(TextTrimming.CharacterEllipsis, deck.TextTrimming);
+        Assert.Equal(title.TranslatePoint(new Point(0, 0), row).Y, deck.TranslatePoint(new Point(0, 0), row).Y, 1);
+        var when = Window.All<TextBlock>(row).Single(text => text.Text == "на неделе");
+        Assert.True(when.ActualWidth >= when.DesiredSize.Width - 1, "when is never cut");
+    });
+}

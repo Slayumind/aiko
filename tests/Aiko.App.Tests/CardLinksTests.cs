@@ -48,7 +48,7 @@ public sealed class CardLinksTests : IDisposable
             WaitFor(scene, "D-1");
             Click(scene, "D-1");
             var page = Assert.IsType<OfficeDecisionPage>(Panel(scene));
-            Assert.Contains(Window.All<TextBlock>(page), text => text.Text == "Play by night");
+            Assert.Contains(Window.All<Head>(page), head => head.Text == "Play by night");
 
             Click(scene, "GAME-3");
             Assert.Equal(3, Number(scene));
