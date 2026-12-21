@@ -1,0 +1,60 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Threading;
+using Aiko.Core;
+using Aiko.Core.Office;
+
+namespace Aiko.App.Tests;
+
+/// The heads of a deck are the heads of the Plan (AIKO-762): the name of a horizon or a month in the
+/// set, small while a column is narrower than the room of a full head.
+public sealed class DeckHeadTests : IDisposable
+{
+    private readonly TestHome _home = new();
+
+    public void Dispose() => _home.Dispose();
+
+    [Theory]
+    [InlineData(DeckScale.Day, 5)]
+    [InlineData(DeckScale.Month, 4)]
+    public void Every_column_of_a_deck_has_a_head_of_the_set(DeckScale scale, int columns) => Window.Run(() =>
+    {
+        var scene = Deck(scale, width: 1000);
+
+        var heads = Window.All<Head>(scene).ToList();
+        Assert.Equal(columns, heads.Count);
+        // Five or four columns in a stage of 1000 are narrower than a full head.
+        Assert.All(heads, head => Assert.True(head.Small));
+    });
+
+    [Fact]
+    public void The_first_month_names_itself_over_its_count() => Window.Run(() =>
+    {
+        var scene = Deck(DeckScale.Month, width: 1000);
+
+        var month = DateWords.Month(OfficeStore.Today.Month);
+        Assert.Contains(Window.All<System.Windows.Controls.TextBlock>(scene), text => text.Text == month);
+        Assert.Contains(Window.All<Head>(scene), head => head.Text == Strings.PlanHeadThisMonth);
+    });
+
+    private OfficeScene Deck(DeckScale scale, double width)
+    {
+        Motion.TurnOff();
+        var folder = Path.Combine(_home.Root, "office");
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, "office.json"), """
+            {
+              "decks": [{ "code": "GAME", "name": "Game" }],
+              "cards": [],
+              "releases": []
+            }
+            """);
+        var store = new OfficeStore(new AikoEnvironment("Main", ["main"]) { OfficeFolder = folder }, Dispatcher.CurrentDispatcher);
+        var scene = new OfficeScene([store]) { DeckScale = scale };
+        scene.Go(new OfficePlace(OfficePage.Deck, "GAME", Environment: "Main"));
+        scene.Measure(new Size(width, 700));
+        scene.Arrange(new Rect(0, 0, width, 700));
+        scene.UpdateLayout();
+        return scene;
+    }
+}

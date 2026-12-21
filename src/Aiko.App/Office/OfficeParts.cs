@@ -39,6 +39,9 @@ static class OfficeParts
     /// it. The columns stand this much closer to it, so they keep the widths of their heads.
     public const double BarRoom = 9;
 
+    /// A column narrower than this takes the small head of the set: the Plan and a deck alike.
+    public const double HeadRoom = 300;
+
     /// Where the head of a screen stands (its title line and its choices): on the edge of the page,
     /// with the same air above and under it on every screen of the Office (D-609).
     public static Thickness Head => new(Gutter, 18, Gutter, 16);

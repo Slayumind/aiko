@@ -59,6 +59,9 @@ sealed partial class OfficeDeckView : OfficeView
     private int? _openedOn;
     private FrameworkElement? _releaseHead;
 
+    /// The heads of the columns, small while a column is narrower than OfficeParts.HeadRoom (the Plan's rule).
+    private readonly List<Head> _heads = [];
+
     private DeckBoard? _board;
     private DeckPick? _pick;
     private DeckScale _scale;
@@ -176,6 +179,7 @@ sealed partial class OfficeDeckView : OfficeView
         var offset = _scroll.VerticalOffset;
         _drag.Clear();
         _shown.Clear();
+        _heads.Clear();
         var stage = new DockPanel { Background = Brushes.Transparent, LastChildFill = true };
         var head = Head();
         DockPanel.SetDock(head, Dock.Top);
@@ -298,12 +302,20 @@ sealed partial class OfficeDeckView : OfficeView
     }
 
     /// The name of the column and its count; Today counts its done cards of the day too: «2 из 6».
-    private static FrameworkElement ColumnHead(DeckColumn column)
+    private FrameworkElement ColumnHead(DeckColumn column)
     {
         var count = column.When == Horizon.Today && column.Count > 0
             ? PlanLook.CountOf(column.Done, column.Count)
             : column.Total.ToString(CultureInfo.CurrentCulture);
-        return OfficeParts.ColumnHead(PlanLook.Small(OfficeLook.WhenName(column.When), "QuietText"), PlanLook.Small(count, "Muted"));
+        return Headline(OfficeLook.WhenName(column.When), count, above: null);
+    }
+
+    /// A head of the set and its count, as over a column of the Plan.
+    private FrameworkElement Headline(string name, string count, string? above)
+    {
+        var (top, head) = OfficeParts.Headline(name, count, "Muted", above);
+        _heads.Add(head);
+        return top;
     }
 
     /// The rows of the five columns in one scroll.
@@ -331,6 +343,11 @@ sealed partial class OfficeDeckView : OfficeView
         var width = Math.Max(least, room);
         _rowGrid.Width = width;
         _headGrid.Width = width;
+        var column = (width - ((columns - 1) * ColumnGap)) / columns;
+        foreach (var head in _heads)
+        {
+            head.Small = column < OfficeParts.HeadRoom;
+        }
     }
 
     private StackPanel ColumnRows(DeckBoard board, DeckColumn column, int index)
