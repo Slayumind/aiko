@@ -149,9 +149,11 @@ static class TerminalSnapshot
             // that failed, a folder gone, and the question before every session stops.
             // Two agents (D-648): the plus open into their names, and a session of the other one; the
             // review of the hooks asked, opened and put off (D-649).
-            "frame-agents" or "frame-hooks" or "frame-hooks-opened" or "frame-hooks-later" => view with
+            "frame-agents" or "frame-agents-sign1" or "frame-agents-sign2" or "frame-hooks" or "frame-hooks-opened" or "frame-hooks-later" => view with
             {
                 Agents = [AgentCatalog.Claude, AgentCatalog.Find("codex")!],
+                // The chosen session runs in Codex, as its row says.
+                Program = AgentCatalog.Find("codex")!.Program,
                 Groups = [.. view.Groups.Select((group, at) => at > 0 ? group : group with { Name = "inventory-service", Rows = [.. group.Rows.Select((row, n) => n is 0 or 2 ? row with { Agent = "Codex" } : row)] })],
             },
             "no-claude" => view with { Problem = Aiko.Core.Terminal.StartProblem.NoClaude },
@@ -179,6 +181,13 @@ static class TerminalSnapshot
         if (part?.StartsWith("settings", StringComparison.Ordinal) == true)
         {
             panel.ShowSettings(new SettingsPanel(part.Length > 9 ? part[9..] : null));
+        }
+
+        // "frame-agents-sign1", "-sign2": the signs of the agents in place of their names, for the
+        // owner to choose a variant (AgentSignPreview).
+        if (part is "frame-agents-sign1" or "frame-agents-sign2")
+        {
+            AgentSignPreview.Apply(panel, part[^1] - '0');
         }
 
         return panel;
