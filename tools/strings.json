@@ -5666,8 +5666,8 @@
   [
     "TerminalEmptyTitle",
     [
-      "No agents running in {0}",
-      "В {0} агенты не запущены"
+      "No\u00a0agents running\u00a0in\u00a0{0}",
+      "В\u00a0{0}\u00a0агенты не\u00a0запущены"
     ]
   ],
   [

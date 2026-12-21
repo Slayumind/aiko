@@ -216,6 +216,8 @@ enum Theme {
     static let shadowBlur: CGFloat = 24
     static let shadowOffset: CGFloat = 8
     static let shadowOpacity: Double = 0.45
+    static let space10: CGFloat = 10
+    static let space16: CGFloat = 16
     /// The room between the letters of the window title, as a share of its size. No other text is spaced out.
     static let titleTracking: Double = 0.2
     /// The gap between two divisions of a flat bar.

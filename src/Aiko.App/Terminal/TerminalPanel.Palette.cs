@@ -130,20 +130,38 @@ sealed partial class TerminalPanel
     /// The keys come to the window, where MainKey reads them.
     public void FocusPage() => Keyboard.Focus(_sessionKeys);
 
-    /// An environment with no open session: two lines in place of the terminal, what to do and
-    /// where the closed ones are (D-557). No buttons and no pictures: the keys line has the keys.
+    /// The mass of the empty screen is as tall as on its mockup.
+    private const double EmptyMassHeight = 200;
+
+    /// An environment with no open session (D-557, Keyline): a mass with the name of the environment
+    /// in its hole, then one quiet line of what to do and where the closed ones are. No buttons: the
+    /// keys line has the keys.
     private static StackPanel NoSessions(string environment)
     {
-        var title = Text(string.Format(CultureInfo.CurrentCulture, Strings.TerminalEmptyTitle, environment), "TextBody", "Ink", FontWeights.Medium);
-        title.TextWrapping = TextWrapping.Wrap;
-        var body = Text(Strings.TerminalEmptyBody, "TextSmall", "QuietText", FontWeights.Normal);
+        var head = new Head
+        {
+            Text = string.Format(CultureInfo.CurrentCulture, Strings.TerminalEmptyTitle, environment),
+            Narrowest = true,
+        };
+        var space = Tokens.Get<double>("Space16");
+        var mass = new Mass
+        {
+            Height = EmptyMassHeight,
+            Child = new Hole
+            {
+                Child = head,
+                Margin = new Thickness(space),
+                Padding = new Thickness(Tokens.Get<double>("HoleInset"), Tokens.Get<double>("Space10"), Tokens.Get<double>("HoleInset"), Tokens.Get<double>("HoleInsetShort")),
+            },
+        };
+        var body = Text(Strings.TerminalEmptyBody, "TextSmall", "Muted", FontWeights.Normal);
         body.TextWrapping = TextWrapping.Wrap;
-        body.Margin = new Thickness(0, 4, 0, 0);
+        body.Margin = new Thickness(0, space, 0, 0);
         return new StackPanel
         {
-            Margin = new Thickness(20, 14, 20, 14),
+            Margin = new Thickness(space),
             VerticalAlignment = VerticalAlignment.Top,
-            Children = { title, body },
+            Children = { mass, body },
         };
     }
 

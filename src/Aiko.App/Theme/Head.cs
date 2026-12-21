@@ -55,6 +55,10 @@ internal sealed class Head : FrameworkElement
     /// A name typed by a person, such as the title of a card, keeps its own case.
     public bool Plain { get; init; }
 
+    /// Breaks at every space, as width: min-content does: the head of an empty screen stands in a
+    /// narrow block. Words joined by a no-break space in the text stay on one line.
+    public bool Narrowest { get; init; }
+
     /// The size of the letters for a window of this width.
     public static double SizeFor(double windowWidth, bool small)
     {
@@ -79,7 +83,7 @@ internal sealed class Head : FrameworkElement
     {
         var words = Shown.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         _lines.Clear();
-        _lines.AddRange(Balance(words, available.Width));
+        _lines.AddRange(Narrowest ? words : Balance(words, available.Width));
         var width = _lines.Count == 0 ? 0 : _lines.Max(LineWidth);
         return new Size(width, _lines.Count * LineHeight);
     }
