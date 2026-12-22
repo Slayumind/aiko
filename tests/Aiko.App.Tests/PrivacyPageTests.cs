@@ -12,19 +12,41 @@ public sealed class PrivacyPageTests : IDisposable
     public void Dispose() => _home.Dispose();
 
     [Fact]
-    public void The_list_is_there_before_the_yes_and_says_that_nothing_is_sent() => Window.Run(() =>
+    public void The_list_is_there_before_the_yes() => Window.Run(() =>
     {
         SettingsStore.Change(settings => settings with { SendStats = false });
         var page = Window.Laid(new PrivacyPage());
 
         Assert.Equal(12, page.Ledger.Children.Count);
         Assert.Equal(Tokens.Get<double>("OffOpacity"), page.Ledger.Opacity);
-        Assert.Equal(System.Windows.Visibility.Visible, page.NothingSent.Visibility);
 
         page.SendStats.IsChecked = true;
         Assert.Equal(1, page.Ledger.Opacity);
-        Assert.Equal(System.Windows.Visibility.Collapsed, page.NothingSent.Visibility);
         Assert.True(SettingsStore.Load() is { SendStats: true, PrivacyAsked: true });
+    });
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void The_line_under_the_list_says_what_goes_now(bool updates, bool stats) => Window.Run(() =>
+    {
+        void Says(PrivacyPage page)
+        {
+            var now = CountQuery.SentNow(updates, stats);
+            Assert.Equal(now ?? "", page.SentNow.Text);
+            Assert.Equal(now is null ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible, page.SentNow.Visibility);
+        }
+
+        SettingsStore.Change(settings => settings with { CheckUpdates = updates, SendStats = stats });
+        Says(Window.Laid(new PrivacyPage()));
+
+        SettingsStore.Change(settings => settings with { CheckUpdates = !updates, SendStats = !stats });
+        var turned = Window.Laid(new PrivacyPage());
+        turned.CheckUpdates.IsChecked = updates;
+        turned.SendStats.IsChecked = stats;
+        Says(turned);
     });
 
     [Fact]

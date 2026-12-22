@@ -1882,6 +1882,20 @@
     ]
   ],
   [
+    "OnlyVersionSent",
+    [
+      "Only the version of Aiko is sent right now, to check for updates.",
+      "Сейчас отправляется только версия Aiko, для проверки обновлений."
+    ]
+  ],
+  [
+    "SentWithoutUpdates",
+    [
+      "This goes once a day, even with update checks off.",
+      "Это отправляется раз в сутки, даже когда проверка обновлений выключена."
+    ]
+  ],
+  [
     "SectionNeverSent",
     [
       "what never leaves",

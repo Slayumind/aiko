@@ -1,5 +1,5 @@
 {
-  "comment": "The query of the daily version check (PRIVACY.md, Counting; D-420). Counting off, or no identifier of the day: the version only. Counting on: the version, the system, the identifier of the day, the persona as 0 or 1, and w=1 and m=1 on the first check of a week and of a month. Values are escaped as RFC 3986 data: letters, digits and - . _ ~ stay.",
+  "comment": "The query of the daily version check (PRIVACY.md, Counting; D-420). Counting off, or no identifier of the day: the version only. Counting on: the version, the system, the identifier of the day, the persona as 0 or 1, and w=1 and m=1 on the first check of a week and of a month. Values are escaped as RFC 3986 data: letters, digits and - . _ ~ stay. sentNow: the line of the Privacy page under the list of fields, by the switches of update checks and of the count, as a key of the strings; null is no line.",
   "rows": [
     {
       "version": "0.4.1",
@@ -55,5 +55,11 @@
       "month": true,
       "query": "?v=0.4.1&os=macOS%2015.1&day=a1b2c3&p=0&m=1"
     }
+  ],
+  "sentNow": [
+    { "updates": false, "stats": false, "line": "NothingSentYet" },
+    { "updates": true, "stats": false, "line": "OnlyVersionSent" },
+    { "updates": false, "stats": true, "line": "SentWithoutUpdates" },
+    { "updates": true, "stats": true, "line": null }
   ]
 }

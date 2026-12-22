@@ -175,6 +175,17 @@ struct TerminalRulesTests {
         }
     }
 
+    @Test
+    func thePrivacyPageSaysWhatGoesWithTheTwoSwitchesAsTheyAre() {
+        let rows = SpecCases.json("count-query")["sentNow"]?.arrayValue ?? []
+        #expect(rows.count == 4)
+        for row in rows {
+            let line = CountQuery.sentNow(
+                updates: row["updates"]?.boolValue ?? false, stats: row["stats"]?.boolValue ?? false)
+            #expect(line == row["line"]?.stringValue.map { Strings.get($0) })
+        }
+    }
+
     // ---- terminal-keys ----
 
     @Test
