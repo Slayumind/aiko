@@ -121,7 +121,7 @@ public sealed class PageKeys
             return false;
         }
 
-        if (!_keys.TryGetValue((key, Keyboard.Modifiers), out var pairs))
+        if (!_keys.TryGetValue((key, InputKeys.Held), out var pairs))
         {
             return false;
         }

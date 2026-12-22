@@ -238,7 +238,7 @@ sealed class ColumnDrag
     private void OnKey(object sender, PreProcessInputEventArgs e)
     {
         if (e.StagingItem.Input is KeyEventArgs { Handled: false } key && key.RoutedEvent == Keyboard.PreviewKeyDownEvent
-            && InputKeys.IsKey(key.Key, Aiko.Core.Series.InputAction.Back) && Keyboard.Modifiers == ModifierKeys.None && Dragging)
+            && InputKeys.IsKey(key.Key, Aiko.Core.Series.InputAction.Back) && InputKeys.Held == ModifierKeys.None && Dragging)
         {
             key.Handled = true;
             Land(drop: false);

@@ -215,7 +215,7 @@ sealed partial class TerminalPanel
             return false;
         }
 
-        var pressed = (InputKeys.Pressed(e), Keyboard.Modifiers);
+        var pressed = (InputKeys.Pressed(e), InputKeys.Held);
         foreach (var action in _mainPairs)
         {
             if (action.Pair.Tone != Aiko.Core.Series.KeyTone.Closed && InputKeys.KeyOf(action.Pair) == pressed)

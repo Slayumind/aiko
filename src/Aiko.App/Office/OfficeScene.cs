@@ -274,7 +274,7 @@ abstract class OfficeView
             return false;
         }
 
-        if (InputKeys.IsKey(e.Key, Aiko.Core.Series.InputAction.Back) && Keyboard.Modifiers == ModifierKeys.None)
+        if (InputKeys.IsKey(e.Key, Aiko.Core.Series.InputAction.Back) && InputKeys.Held == ModifierKeys.None)
         {
             if (!page.CloseQuestion())
             {
@@ -285,13 +285,13 @@ abstract class OfficeView
         }
 
         if (page is OfficeReleasePage && Selected is { Kind: WorkKind.Release } && InputKeys.IsKey(e.Key, Aiko.Core.Series.InputAction.Open)
-            && Keyboard.Modifiers == ModifierKeys.None && e.OriginalSource is not System.Windows.Controls.Primitives.TextBoxBase)
+            && InputKeys.Held == ModifierKeys.None && e.OriginalSource is not System.Windows.Controls.Primitives.TextBoxBase)
         {
             OpenWhole();
             return true;
         }
 
-        return page.PressKey(InputKeys.Pressed(e), Keyboard.Modifiers, e.IsRepeat, typing: false);
+        return page.PressKey(InputKeys.Pressed(e), InputKeys.Held, e.IsRepeat, typing: false);
     }
 
     private void CloseDraft()

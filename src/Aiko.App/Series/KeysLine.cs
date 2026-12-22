@@ -114,7 +114,7 @@ sealed class KeysLine : DockPanel
     /// A held pair is left to the screen that holds it. True when a pair ran.
     public bool Press(KeyEventArgs e)
     {
-        var pressed = (InputKeys.Pressed(e), Keyboard.Modifiers);
+        var pressed = (InputKeys.Pressed(e), InputKeys.Held);
         foreach (var action in _shown)
         {
             if (action.Pair.Tone != KeyTone.Closed && !action.Pair.Holds && InputKeys.KeyOf(action.Pair) == pressed)

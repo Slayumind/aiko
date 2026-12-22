@@ -122,12 +122,12 @@ sealed class OfficeNewDeckPanel : FloatingPanel
                 e.Handled = true;
                 Closed?.Invoke();
             }
-            else if (e.OriginalSource is not TextBox && Keyboard.Modifiers == ModifierKeys.None && InputKeys.IsKey(e.Key, InputAction.New))
+            else if (e.OriginalSource is not TextBox && InputKeys.Held == ModifierKeys.None && InputKeys.IsKey(e.Key, InputAction.New))
             {
                 e.Handled = true;
                 PickFolder();
             }
-            else if (e.OriginalSource is not TextBox && Keyboard.Modifiers == ModifierKeys.None && InputKeys.IsKey(e.Key, InputAction.Delete) && _folder is not null)
+            else if (e.OriginalSource is not TextBox && InputKeys.Held == ModifierKeys.None && InputKeys.IsKey(e.Key, InputAction.Delete) && _folder is not null)
             {
                 e.Handled = true;
                 ClearFolder();

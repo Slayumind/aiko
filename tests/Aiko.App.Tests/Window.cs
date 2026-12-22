@@ -17,6 +17,7 @@ static class Window
         var thread = new Thread(() =>
         {
             _ = AppLook.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
+            InputKeys.HeldNow = () => System.Windows.Input.ModifierKeys.None;
             ready.SetResult(System.Windows.Threading.Dispatcher.CurrentDispatcher);
             System.Windows.Threading.Dispatcher.Run();
         })

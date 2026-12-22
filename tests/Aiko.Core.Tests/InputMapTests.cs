@@ -198,6 +198,12 @@ public partial class InputMapTests
         Assert.Empty(found);
     }
 
+    /// Ctrl and Shift are asked for in one place (InputKeys.Held), so a test of the window says them
+    /// itself: tests failed at random while the person at the computer typed (22.12).
+    [Fact]
+    public void Only_the_adapter_asks_which_modifiers_are_held() =>
+        SourceGuard.NoneMatch(@"Keyboard\.Modifiers|KeyboardDevice\.Modifiers|Keyboard\.IsKeyDown", SourceGuard.Files(SourceGuard.Folder("src", "Aiko.App")).Where(path => Path.GetFileName(path) != "InputKeys.cs"));
+
     /// A field gives the keyboard back to the window (InputKeys.LeaveField), never to nobody: after
     /// Keyboard.ClearFocus the window hears no key until a click (sandbox, 12.12).
     [Fact]
