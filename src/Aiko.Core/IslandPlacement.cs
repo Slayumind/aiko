@@ -100,6 +100,18 @@ public static class IslandPlacement
         };
     }
 
+    /// Where a landing island stands while the snap shifts it: along its edge, so it never leaves the
+    /// edge, and away from the near end of the screen, so no part of it is cut. With no shift it is
+    /// exactly in its place.
+    public static Box Shifted(Box place, ScreenEdge edge, Box work, double shift)
+    {
+        double From(double at, double start) => at - shift >= start ? at - shift : at + shift;
+
+        return IsHorizontal(edge)
+            ? place with { X = From(place.X, work.X) }
+            : place with { Y = From(place.Y, work.Y) };
+    }
+
     /// Whether the edge runs along the top or the bottom of the screen.
     public static bool IsHorizontal(ScreenEdge edge) => edge is ScreenEdge.Top or ScreenEdge.Bottom;
 

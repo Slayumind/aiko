@@ -89,6 +89,43 @@ public sealed class IslandLookTests
         Assert.Equal(ground, Pixel(picture, 50, 20).A);
     });
 
+    /// The snap of a landing moves the window along its edge and leaves it exactly in its place. The
+    /// window has a handle and is never shown.
+    [Theory]
+    [InlineData(ScreenEdge.Top)]
+    [InlineData(ScreenEdge.Bottom)]
+    [InlineData(ScreenEdge.Left)]
+    [InlineData(ScreenEdge.Right)]
+    public void A_landed_island_ends_exactly_in_its_place(ScreenEdge edge)
+    {
+        var position = new IslandPosition(edge, 0.5);
+        IslandWindow island = null!;
+        (double Left, double Top) first = default, last = default, place = default;
+        Window.Run(() =>
+        {
+            island = new IslandWindow();
+            _ = new System.Windows.Interop.WindowInteropHelper(island).EnsureHandle();
+            island.LandAt(position);
+            first = (island.Left, island.Top);
+        });
+        Thread.Sleep(Motion.Screen.TimeSpan * 3);
+        Window.Run(() =>
+        {
+            last = (island.Left, island.Top);
+            island.PlaceAt(position, log: false);
+            place = (island.Left, island.Top);
+            island.Close();
+        });
+
+        Assert.Equal(place, last);
+        if (Motion.IsOn)
+        {
+            var along = edge is ScreenEdge.Top or ScreenEdge.Bottom;
+            Assert.Equal(along ? 6 : 0, Math.Abs(first.Left - place.Left), 3);
+            Assert.Equal(along ? 0 : 6, Math.Abs(first.Top - place.Top), 3);
+        }
+    }
+
     private static RenderTargetBitmap Drawn(FrameworkElement element)
     {
         var picture = new RenderTargetBitmap((int)Math.Ceiling(element.ActualWidth), (int)Math.Ceiling(element.ActualHeight), 96, 96, PixelFormats.Pbgra32);

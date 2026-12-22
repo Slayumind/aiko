@@ -144,9 +144,6 @@ public partial class IslandPanel : UserControl
         }
     }
 
-    /// The island landed on its edge.
-    public void Snap() => Spice.Snap(Body);
-
     /// A word that unfolds with the island: after the ring or, with before, in front of it.
     private UnfoldPanel Unfolding(string text, bool before, string tone)
     {

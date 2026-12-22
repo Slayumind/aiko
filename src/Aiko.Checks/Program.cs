@@ -581,7 +581,7 @@ static class Program
             return;
         }
 
-        // The moves of the island in their first frame: --try-island-moves out.png
+        // The percent of the island that breaks, in its first frame: --try-island-moves out.png
         if (args is ["--try-island-moves", var islandMovesPath])
         {
             IslandSheet.WriteMoves(islandMovesPath);

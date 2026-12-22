@@ -37,7 +37,7 @@ a row cannot change in one core and stay as it was in the other. See `spec/cases
 | CubicBezier.cs | CubicBezier.swift | 9 | 9 | |
 | IconRows.cs | IconRows.swift | 7 | 7 | which environment the ring shows and which the dot; both shells kept this rule inline before |
 | IslandReveal.cs | IslandReveal.swift | 11 | 11 | |
-| IslandPlacement.cs | IslandPlacement.swift | 18 | 18 | |
+| IslandPlacement.cs | IslandPlacement.swift | 19 | 18 | |
 | TrayFaceMotion.cs | TrayFaceMotion.swift | 4 | 3 | the tray of Windows takes the fade as eight pictures, the Mac draws every step |
 | TrayMood.cs | TrayMood.swift | 7 | 6 | which face an event brings is in `spec/cases/tray-mood/`; `hasFace` takes the environments, as on Windows. The order of the faces is D-584 on both (a stop above a question, `importance`) |
 | SessionActivity.cs | SessionActivity.swift | 6 | 6 | what a hook means and what a broken record reads as are in `spec/cases/hook-events/` |
@@ -158,7 +158,7 @@ Swift they are part of AikoKit and have cases of their own:
 | C# file | Swift file | C# cases | Swift cases | Notes |
 |---|---|---|---|---|
 | RingIcon.cs, RingDrawing.cs | RingArt.swift | — | 13 | the 16 unit grid, the tones, the scale of limits from white to violet (`limitColour`, RingDrawing.ColourFor, D-440) and the thin ring of no data as numbers; the drawing itself is `AikoMac/StatusIcon.swift` |
-| Theme/Spice.cs | SpiceFrames.swift | — | 3 | the frames of Snap and Glitch; the island draws them in IslandView.swift. Cut and Type are Windows only for now |
+| Theme/Spice.cs | SpiceFrames.swift | — | 3 | the frames of Snap and Glitch: the landing moves the window (IslandWindow.swift), the percentage breaks in IslandView.swift. Cut and Type are Windows only for now |
 | Theme/Motion.cs | Motion.swift | — | — | the durations and the curves of every motion; the three times come from the tokens `MotionPress`, `MotionScreen` and `MotionHover` |
 | Island/IslandPanel.xaml.cs, Island/UnfoldPanel.cs, Island/FitPanel.cs | IslandLayout.swift | — | 28 | the size of the island, its line per edge, the open contour of the slot where it lands, the padding that keeps the rings still when the docked side loses its line, one row at every edge, where every letter, ring and percentage sits, the square it closes into around the face, and the marks of the sessions after the rings (12 after them, 10 apart), which go with the percentages while the island closes in on the face |
 | Island/IslandWindow.xaml.cs | IslandDrag.swift | — | 7 | the 3 point threshold and the grip kept as a share of the size |

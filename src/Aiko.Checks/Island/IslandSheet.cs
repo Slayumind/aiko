@@ -40,13 +40,13 @@ static class IslandSheet
         Snapshot.Write(sheet, path);
     }
 
-    /// --try-island-moves: the first frame of each move that plays once on the island. A snapshot has
-    /// motion off, so this is a door of its own; with animations off in Windows both stand at rest.
+    /// --try-island-moves: the first frame of the percent that breaks. A snapshot has motion off, so this
+    /// is a door of its own; with animations off in Windows it stands at rest. The landing moves the
+    /// window and changes nothing on it, so it has no picture here.
     public static void WriteMoves(string path)
     {
         var rows = new StackPanel { Background = new SolidColorBrush(Desktops[0]) };
         rows.Children.Add(Row("at rest", Moved(_ => { }), dark: true));
-        rows.Children.Add(Row("it lands", Moved(island => island.Snap()), dark: true));
         rows.Children.Add(Row("82 to 90", Moved(island => island.Glitch(["Work"])), dark: true));
         Snapshot.Write(rows, path);
     }

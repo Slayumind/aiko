@@ -203,7 +203,7 @@ public partial class IslandWindow : Window
     public void PlaceAt(IslandPosition position, bool log = true)
     {
         var work = WorkArea();
-        var placed = IslandPlacement.Place(position, ActualWidth, ActualHeight, work);
+        var placed = IslandPlacement.Shifted(IslandPlacement.Place(position, ActualWidth, ActualHeight, work), position.Edge, work, _shift);
 
         Left = placed.X;
         Top = placed.Y;
@@ -255,6 +255,7 @@ public partial class IslandWindow : Window
     /// --try-landing, which drags the island from code without touching the person's mouse.
     internal void PressAt(Point cursor)
     {
+        Spice.End(this);
         _pressed = true;
         _pressedAt = cursor;
         _grip = new Point((_pressedAt.X - Left) / ActualWidth, (_pressedAt.Y - Top) / ActualHeight);
@@ -353,12 +354,27 @@ public partial class IslandWindow : Window
         }
 
         var work = WorkArea();
-        _position = IslandPlacement.DropAt(_handEdge, Left + (ActualWidth / 2), Top + (ActualHeight / 2), ActualWidth, ActualHeight, work);
-        Panel.Show(Cards, _position.Edge);
-        Fit();
-        PlaceAt(_position);
-        Panel.Snap();
+        var landed = IslandPlacement.DropAt(_handEdge, Left + (ActualWidth / 2), Top + (ActualHeight / 2), ActualWidth, ActualHeight, work);
+        LandAt(landed);
         Moved?.Invoke(_position);
+    }
+
+    /// How far the island stands from its place while it lands; 0 at rest.
+    private double _shift;
+
+    /// The island lands with a snap. The window itself moves, so nothing on it is cut and its rings and
+    /// numbers stay as they are.
+    internal void LandAt(IslandPosition position)
+    {
+        _position = position;
+        Panel.Show(Cards, position.Edge);
+        Fit();
+        PlaceAt(position);
+        Spice.Snap(this, shift =>
+        {
+            _shift = shift;
+            PlaceAt(_position, log: false);
+        });
     }
 
     /// The mouse in the units WPF places windows in. Measured against this window while it holds the

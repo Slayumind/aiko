@@ -121,6 +121,17 @@ public enum IslandPlacement {
         }
     }
 
+    /// Where a landing island stands while the snap shifts it: along its edge, so it never leaves the
+    /// edge, and away from the near end of the screen, so no part of it is cut. With no shift it is
+    /// exactly in its place.
+    public static func shifted(_ place: Box, _ edge: ScreenEdge, _ work: Box, by shift: Double) -> Box {
+        func from(_ at: Double, _ start: Double) -> Double { at - shift >= start ? at - shift : at + shift }
+
+        return isHorizontal(edge)
+            ? Box(from(place.x, work.x), place.y, place.width, place.height)
+            : Box(place.x, from(place.y, work.y), place.width, place.height)
+    }
+
     /// Whether the edge runs along the top or the bottom of the screen.
     public static func isHorizontal(_ edge: ScreenEdge) -> Bool {
         edge == .top || edge == .bottom

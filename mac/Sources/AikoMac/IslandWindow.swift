@@ -100,6 +100,7 @@ final class IslandWindow {
     func close() {
         revealEnds?.invalidate()
         unfolding.stop()
+        landing.stop()
         view.endSpice()
         slot?.close()
         slot = nil
@@ -152,7 +153,8 @@ final class IslandWindow {
     private func fit(log: Bool = false) {
         let size = view.wanted
         let work = workArea()
-        let placed = IslandPlacement.place(position, size.width, size.height, work)
+        let placed = IslandPlacement.shifted(
+            IslandPlacement.place(position, size.width, size.height, work), position.edge, work, by: shift)
 
         panel.setFrame(Screens.rect(placed), display: true)
         view.frame = NSRect(origin: .zero, size: size)
@@ -276,6 +278,7 @@ final class IslandWindow {
     /// The island taken in hand at this point of the screen. The mouse calls it, and so does the
     /// self test, which drags the island from code without touching the person's mouse.
     func press(at cursor: Point) {
+        endLanding()
         view.endSpice()
         drag = IslandDrag(pressedAt: cursor, island: Screens.box(panel.frame))
     }
@@ -337,8 +340,33 @@ final class IslandWindow {
             handEdge, island.centreX, island.centreY, island.width, island.height, work)
         view.show(cards, edge: position.edge)
         fit(log: true)
-        view.snap()
+        snap()
         onMoved?(position)
+    }
+
+    private let landing = Tween()
+
+    /// How far the island stands from its place while it lands; 0 at rest.
+    private var shift = 0.0
+
+    /// The island lands with a snap: in whole frames, shifted and then in its place. The window itself
+    /// moves, so nothing on it is cut and its rings and numbers stay as they are.
+    private func snap() {
+        let count = Int(Theme.snapFrames)
+        landing.run(Motion.screen, nil) { [weak self] share in
+            guard let self else { return }
+            let away = SpiceFrames.isShifted(SpiceFrames.frame(share, of: count), of: count) ? Double(Theme.shift) : 0
+            guard away != self.shift else { return }
+            self.shift = away
+            self.fit()
+        }
+    }
+
+    private func endLanding() {
+        landing.stop()
+        guard shift != 0 else { return }
+        shift = 0
+        fit()
     }
 
     private func startDrag() {

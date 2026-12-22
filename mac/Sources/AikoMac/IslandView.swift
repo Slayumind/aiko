@@ -90,39 +90,23 @@ final class IslandView: NSView {
 
     // ---- Drawing ----
 
-    /// The one-time moves of Keyline on the island (Spice.cs on Windows): the body lands with a snap,
-    /// and a percentage that reached a step of its limit breaks once.
+    /// A percentage that reached a step of its limit breaks once (Spice.Glitch on Windows).
     private let spice = Tween()
-    private var snapFrame: Int?
     private var glitching: (environments: [String], frame: Int?)?
-
-    /// The island landed on its edge.
-    func snap() {
-        let count = Int(Theme.snapFrames)
-        spice.stop()
-        glitching = nil
-        spice.run(Motion.screen, nil) { [weak self] share in
-            self?.snapFrame = SpiceFrames.frame(share, of: count)
-            self?.needsDisplay = true
-        }
-    }
 
     /// The percentages of these environments break once.
     func glitch(_ environments: [String]) {
         guard !environments.isEmpty else { return }
         let count = Int(Theme.glitchFrames)
-        spice.stop()
-        snapFrame = nil
         spice.run(Motion.screen, nil) { [weak self] share in
             self?.glitching = (environments, SpiceFrames.frame(share, of: count))
             self?.needsDisplay = true
         }
     }
 
-    /// Ends a move that still plays, before the island is taken in hand or put away.
+    /// Ends a break that still plays, before the island is taken in hand or put away.
     func endSpice() {
         spice.stop()
-        snapFrame = nil
         glitching = nil
         needsDisplay = true
     }
@@ -131,15 +115,7 @@ final class IslandView: NSView {
         let frame = islandFrame()
         let body = NSRect(origin: .zero, size: bounds.size)
 
-        // While it lands the whole island is shifted, on a plate of Ink.
-        let shifted = SpiceFrames.isShifted(snapFrame, of: Int(Theme.snapFrames))
-        if shifted {
-            let move = NSAffineTransform()
-            move.translateX(by: -Theme.shift, yBy: 0)
-            move.concat()
-        }
-
-        (shifted ? Theme.nsInk : Theme.nsBackground).setFill()
+        Theme.nsBackground.setFill()
         body.fill()
 
         // No shadow and no room around it, unlike the card: the island is pressed against the edge

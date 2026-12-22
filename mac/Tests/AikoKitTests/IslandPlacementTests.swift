@@ -148,6 +148,22 @@ struct IslandPlacementTests {
         #expect(placed.y == 0)
     }
 
+    /// The snap of a landing goes along the edge, and turns the other way at the near end of the screen.
+    @Test(arguments: [
+        (ScreenEdge.top, 0.5, -6.0, 0.0),
+        (ScreenEdge.bottom, 1.0, -6.0, 0.0),
+        (ScreenEdge.top, 0.0, 6.0, 0.0),
+        (ScreenEdge.left, 0.5, 0.0, -6.0),
+        (ScreenEdge.right, 0.0, 0.0, 6.0),
+    ])
+    func aLandingIslandIsShiftedAlongItsEdge(edge: ScreenEdge, along: Double, x: Double, y: Double) {
+        let place = IslandPlacement.place(IslandPosition(edge, along), 66, 34, Self.work)
+
+        #expect(IslandPlacement.shifted(place, edge, Self.work, by: 6)
+            == Box(place.x + x, place.y + y, place.width, place.height))
+        #expect(IslandPlacement.shifted(place, edge, Self.work, by: 0) == place)
+    }
+
     @Test
     func lettingGoPastTheEndOfAnEdgeStopsAtTheEnd() {
         let position = IslandPlacement.dropAt(.right, 1900, 1200, 34, 60, Self.work)
