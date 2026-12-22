@@ -27,6 +27,9 @@ static class FirstRunSheet
     public static void Write(string folder)
     {
         Directory.CreateDirectory(folder);
+
+        // The focus of the keyboard is a resource of the application.
+        _ = AppLook.Install(new Application());
         Motion.TurnOff();
 
         // A new computer: nothing is set up yet, and the accounts of the made up home stay to be found.
