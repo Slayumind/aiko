@@ -16,7 +16,7 @@ static class Window
         var ready = new TaskCompletionSource<System.Windows.Threading.Dispatcher>();
         var thread = new Thread(() =>
         {
-            _ = Tips.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
+            _ = AppLook.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
             ready.SetResult(System.Windows.Threading.Dispatcher.CurrentDispatcher);
             System.Windows.Threading.Dispatcher.Run();
         })

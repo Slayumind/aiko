@@ -41,6 +41,7 @@ public partial class PersonalityPage : UserControl, IKeyedPage
     private readonly EnvironmentsEditor _editor;
 
     private readonly List<EnvironmentRow> _environmentRows = [];
+    private readonly ChibiFace _face = new(26);
 
     private PersonaSettings _persona = SettingsStore.LoadPersona();
 
@@ -52,7 +53,7 @@ public partial class PersonalityPage : UserControl, IKeyedPage
         InitializeComponent();
         _editor = editor;
         SampleCommitLine.Text = SampleCommit;
-        FaceHost.Content = new ChibiFace(26);
+        FaceHost.Content = _face;
         MemoryHost.Content = new MemoryBlock(Keys);
 
         // The same word in every language, with a plain gloss after it (D-421).
@@ -78,7 +79,7 @@ public partial class PersonalityPage : UserControl, IKeyedPage
 
     // ---- where Aiko is on ----
 
-    private sealed record EnvironmentRow(string Name, ToggleButton Switch, RevealPanel Warning, string? OwnStyle);
+    private sealed record EnvironmentRow(string Name, CheckBox Tick, RevealPanel Warning, string? OwnStyle);
 
     /// One switch per environment. It turns on all of Aiko there: her character, her skills and
     /// her memory are parts of one thing and are not switched apart (D-285).
@@ -105,7 +106,6 @@ public partial class PersonalityPage : UserControl, IKeyedPage
         title.Children.Add(new TextBlock
         {
             Text = environment.Name,
-            Style = (Style)FindResource("RowName"),
             FontSize = Tokens.Get<double>("TextBody"),
             Margin = new Thickness(0, 0, 8, 0),
         });
@@ -119,12 +119,11 @@ public partial class PersonalityPage : UserControl, IKeyedPage
             });
         }
 
-        // A screen reader hears the environment, because the switch itself has no word on it.
-        var toggle = new ToggleButton { Style = (Style)FindResource("Switch"), IsChecked = environment.Persona };
+        // A screen reader hears the environment, because the name shares its place with the plan.
+        var toggle = new CheckBox { Style = (Style)FindResource("Tick"), Content = title, IsChecked = environment.Persona, Margin = new Thickness(12, 10, 12, 10) };
         System.Windows.Automation.AutomationProperties.SetName(toggle, environment.Name);
         toggle.Checked += (_, _) => SetPersona(environment.Name, true);
         toggle.Unchecked += (_, _) => SetPersona(environment.Name, false);
-        Grid.SetColumn(toggle, 1);
 
         var ownStyle = OwnOutputStyle(folder);
         var warning = new RevealPanel
@@ -137,16 +136,7 @@ public partial class PersonalityPage : UserControl, IKeyedPage
                 Margin = new Thickness(0, 4, 0, 0),
             },
         };
-        Grid.SetRow(warning, 1);
-
-        var grid = new Grid { Margin = new Thickness(12, 10, 12, 10) };
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        grid.Children.Add(title);
-        grid.Children.Add(toggle);
-        grid.Children.Add(warning);
+        Ticks.SetWhat(toggle, warning);
 
         _environmentRows.Add(new EnvironmentRow(environment.Name, toggle, warning, ownStyle));
 
@@ -154,7 +144,7 @@ public partial class PersonalityPage : UserControl, IKeyedPage
         {
             BorderBrush = Tokens.Brush("Hairline"),
             BorderThickness = new Thickness(0, first ? 0 : 1, 0, 0),
-            Child = grid,
+            Child = toggle,
         };
     }
 
@@ -192,7 +182,7 @@ public partial class PersonalityPage : UserControl, IKeyedPage
         _filling = true;
         foreach (var (row, environment) in _environmentRows.Zip(environments))
         {
-            row.Switch.IsChecked = environment.Persona;
+            row.Tick.IsChecked = environment.Persona;
         }
         _filling = false;
 
@@ -205,7 +195,7 @@ public partial class PersonalityPage : UserControl, IKeyedPage
     {
         foreach (var row in _environmentRows)
         {
-            row.Warning.IsOpen = row.Switch.IsChecked == true && row.OwnStyle is not null;
+            row.Warning.IsOpen = row.Tick.IsChecked == true && row.OwnStyle is not null;
         }
 
         SkillGroups.Opacity = _editor.Current.Environments.Any(e => e.Persona) ? 1 : Tokens.Get<double>("OffOpacity");
@@ -231,6 +221,7 @@ public partial class PersonalityPage : UserControl, IKeyedPage
     {
         SavePersona(_persona with { Temperament = temperament });
         ShowTemperament();
+        _face.Change();
 
         // The persona text changed, so installed plugins take it for the next session.
         PluginSync.PersonaChanged();

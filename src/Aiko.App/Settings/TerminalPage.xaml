@@ -25,27 +25,13 @@
     <!-- The notices are counts and need no switch (D-409); only the sound of a question has one (D-375). -->
     <TextBlock Text="{x:Static core:Strings.NotifyLabel}" Style="{StaticResource SectionLabel}" Margin="0,22,0,4" />
     <TextBlock Text="{x:Static core:Strings.NotifyWhat}" Style="{StaticResource RowHint}" TextWrapping="Wrap" Margin="0,0,0,8" />
-    <Grid>
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="*" />
-        <ColumnDefinition Width="Auto" />
-      </Grid.ColumnDefinitions>
-      <TextBlock Text="{x:Static core:Strings.NotifySound}" Style="{StaticResource RowName}" TextWrapping="Wrap" Margin="0,0,12,0" />
-      <ToggleButton x:Name="Sound" Grid.Column="1" Style="{StaticResource Switch}"
-                    Checked="OnNotifyChanged" Unchecked="OnNotifyChanged" />
-    </Grid>
+    <CheckBox x:Name="Sound" Style="{StaticResource Tick}" Content="{x:Static core:Strings.NotifySound}"
+              Checked="OnNotifyChanged" Unchecked="OnNotifyChanged" />
 
     <TextBlock Text="{x:Static core:Strings.VoiceLabel}" Style="{StaticResource SectionLabel}" Margin="0,22,0,8" />
-    <Grid>
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="*" />
-        <ColumnDefinition Width="Auto" />
-      </Grid.ColumnDefinitions>
-      <TextBlock Text="{x:Static core:Strings.VoiceToggle}" Style="{StaticResource RowName}" Margin="0,0,12,0" />
-      <ToggleButton x:Name="VoiceOn" Grid.Column="1" Style="{StaticResource Switch}"
-                    Checked="OnVoiceChanged" Unchecked="OnVoiceChanged" />
-    </Grid>
-    <TextBlock Text="{x:Static core:Strings.VoiceToggleWhat}" Style="{StaticResource RowHint}" TextWrapping="Wrap" Margin="0,6,0,0" />
+    <CheckBox x:Name="VoiceOn" Style="{StaticResource Tick}" Content="{x:Static core:Strings.VoiceToggle}"
+              local:Ticks.What="{x:Static core:Strings.VoiceToggleWhat}"
+              Checked="OnVoiceChanged" Unchecked="OnVoiceChanged" />
 
     <!-- The language Whisper hears, apart from the language of the interface (D-326). -->
     <TextBlock Text="{x:Static core:Strings.VoiceLanguageLabel}" Style="{StaticResource SectionLabel}" Margin="0,22,0,4" />

@@ -1,9 +1,9 @@
 import SwiftUI
 
 /// The top of a stage (Keyline, the mockup .top.wraps): the name, its quiet words and the choices, on
-/// one line while they fit. A name that a person wrote can be any length: as .cut it gives way first,
-/// down to cutFloor, then the quiet words (.grow) leave, and only then a part goes to a new line. The
-/// words are whole or not there: a count cut in the middle is another count. The words, or the name
+/// one line while they fit. A name that a person wrote can be any length: beside a name set as .cut
+/// the quiet words (.grow) leave first, whole, because a count cut in the middle is another count. Then
+/// the name is cut, down to cutFloor, and only then a part goes to a new line. The words, or the name
 /// when they are gone, take what is left of their line, so the choices stand at the right edge. Parts
 /// stand Space14 apart, lines Space4, and the parts of a line stand on one baseline. The twin of
 /// StageTop.cs.
@@ -103,14 +103,10 @@ struct StageTop: Layout {
         let natural = widths[cut]
         let words = roles.firstIndex(of: .grow)
         let others = widths.indices.filter { $0 != cut && $0 != words }.reduce(0) { $0 + widths[$1] + Theme.space14 }
-        func left(_ taken: CGFloat) -> CGFloat { min(natural, max(Self.cutFloor, room - others - taken)) }
-
         let said = words.map { widths[$0] + Theme.space14 } ?? 0
-        widths[cut] = left(said)
-        if let words, widths[cut] + said + others > room + Self.slack {
-            widths[words] = 0
-            widths[cut] = left(0)
-        }
+        guard natural + said + others > room + Self.slack else { return }
+        if let words { widths[words] = 0 }
+        widths[cut] = min(natural, max(Self.cutFloor, room - others))
     }
 }
 

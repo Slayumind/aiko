@@ -42,7 +42,7 @@ static class StoppedCheck
             .MarkStarted(id)
             .Opened(id);
 
-        var application = Tips.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
+        var application = AppLook.Install(new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown });
         application.Startup += (_, _) =>
         {
             try
