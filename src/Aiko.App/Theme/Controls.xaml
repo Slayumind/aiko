@@ -148,28 +148,31 @@
     </Setter>
   </Style>
 
+  <!-- The one field with a frame: its line grows brighter while the keyboard is in it. The template of
+       Windows would draw its own blue line there. Widgets.Field gives it to the fields made in code. -->
+  <ControlTemplate x:Key="FieldTemplate" TargetType="TextBox">
+    <local:PixelBorder x:Name="Back" Background="{TemplateBinding Background}"
+            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+      <!-- The field gives its Padding to this part by itself. -->
+      <ScrollViewer x:Name="PART_ContentHost" />
+    </local:PixelBorder>
+    <ControlTemplate.Triggers>
+      <Trigger Property="IsKeyboardFocused" Value="True">
+        <Setter TargetName="Back" Property="BorderBrush" Value="{StaticResource Muted}" />
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+
   <Style x:Key="NameBox" TargetType="TextBox">
     <Setter Property="FontFamily" Value="{StaticResource Mono}" />
     <Setter Property="FontSize" Value="{StaticResource TextSmall}" />
     <Setter Property="Foreground" Value="{StaticResource Ink}" />
     <Setter Property="CaretBrush" Value="{StaticResource Ink}" />
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="Template">
-      <Setter.Value>
-        <ControlTemplate TargetType="TextBox">
-          <local:PixelBorder x:Name="Back" Background="Transparent"
-                  BorderBrush="{StaticResource Hairline}" BorderThickness="1" Padding="8,5">
-            <ScrollViewer x:Name="PART_ContentHost" />
-          </local:PixelBorder>
-          <ControlTemplate.Triggers>
-            <Trigger Property="IsKeyboardFocused" Value="True">
-              <Setter TargetName="Back" Property="BorderBrush" Value="{StaticResource Muted}" />
-            </Trigger>
-          </ControlTemplate.Triggers>
-        </ControlTemplate>
-      </Setter.Value>
-    </Setter>
+    <Setter Property="BorderBrush" Value="{StaticResource Hairline}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Padding" Value="8,5" />
+    <Setter Property="Template" Value="{StaticResource FieldTemplate}" />
   </Style>
 
   <!-- The exact text Aiko is about to write into someone else's file. Shown, not described. -->

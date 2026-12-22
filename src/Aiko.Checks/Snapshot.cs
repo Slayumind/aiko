@@ -16,7 +16,7 @@ static class Snapshot
         scale = ScaleAsked() ?? scale;
 
         // The panel background goes under it, otherwise the shadow would hang over nothing.
-        var ground = new Border { Background = Tokens.Brush("Background"), Child = content };
+        var ground = new Border { Background = Tokens.Brush("Background"), Child = PointerDoor.Wanted ? new System.Windows.Documents.AdornerDecorator { Child = content } : content };
 
         // The parts that draw on whole pixels ask the screen for its scale. Here the picture is the
         // screen, so it gets the scale of the picture, and a line of one pixel stays one pixel.
@@ -27,6 +27,11 @@ static class Snapshot
         ground.UpdateLayout();
         // Parts of the new look draw again once their final place on the pixels is known.
         ground.UpdateLayout();
+        if (PointerDoor.Wanted)
+        {
+            PointerDoor.Open(ground);
+            ground.UpdateLayout();
+        }
 
         // Twice the size by default, so the small numbers stay readable on the picture.
         var bitmap = new RenderTargetBitmap(
