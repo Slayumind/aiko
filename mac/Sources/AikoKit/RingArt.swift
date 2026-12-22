@@ -43,7 +43,7 @@ public enum RingArt {
     /// The room between the edge of the plate and a face on it, as a share of the plate.
     public static let plateFaceInset = 0.04
 
-    public static let plate = Rgba(0x0A, 0x0A, 0x0A)
+    public static let plate = Rgba(0x0C, 0x08, 0x10)
 
     /// The menu bar can be dark or light, and the icon is not told which. A see through grey works
     /// on both: it settles a step away from whatever is behind it instead of fighting it.
@@ -54,12 +54,12 @@ public enum RingArt {
     public static let noData = Rgba(0x4B, 0x44, 0x4F)
     public static let noDataPenShare = 0.5
 
-    public static let normal = Rgba(0x00, 0xBC, 0x7D)
+    public static let normal = Rgba(0x4F, 0xF4, 0xAC)
     public static let caution = Rgba(0xFE, 0x9A, 0x00)
     public static let critical = Rgba(0xFF, 0x64, 0x67)
-    public static let muted = Rgba(0xA1, 0xA1, 0xA1)
+    public static let muted = Rgba(0xB3, 0xAC, 0xBB)
 
-    public static let ink = Rgba(0xFA, 0xFA, 0xFA)
+    public static let ink = Rgba(0xFA, 0xF7, 0xF8)
     public static let limitNear = Rgba(0xF2, 0xCA, 0x1B)
 
     /// The colour of a limit is the colour of its step, as on the chip of the environment (D-613):

@@ -486,7 +486,7 @@ private struct StepHead: View {
     @State private var tween = Tween()
 
     var body: some View {
-        Head(text: SpiceFrames.typed(title, share), small: true)
+        Head(text: SpiceFrames.typed(title, model.startsArrival ? 0 : share), small: true)
             .accessibilityLabel(title)
             .task(id: model.turn) {
                 if model.takeArrival() { tween.run(Motion.screen, nil) { share = $0 } }
@@ -504,7 +504,7 @@ private struct LastPageMass: View {
     @State private var tween = Tween()
 
     var body: some View {
-        Mass(head: Head(text: Strings.checklistAllSet, small: true), height: height, open: open)
+        Mass(head: Head(text: Strings.checklistAllSet, small: true), height: height, open: model.startsArrival ? 0 : open)
             .task(id: model.turn) {
                 guard model.takeArrival() else { return }
                 tween.run(Motion.screen, nil) { share in
@@ -522,15 +522,18 @@ struct ItemSign: View {
     @State private var tween = Tween()
 
     var body: some View {
-        if let sign = ChecklistKeys.signOf(state) {
-            let shifted = SpiceFrames.isShifted(frame, of: Int(Theme.snapFrames))
-            SignMark(sign: sign, tone: shifted ? Theme.background : nil)
-                .background(shifted ? Theme.ink : .clear)
-                .offset(x: shifted ? -Theme.shift : 0)
-                .onChange(of: state) { _, now in
-                    guard now == .done else { return }
-                    tween.run(Motion.screen, nil) { frame = SpiceFrames.frame($0, of: Int(Theme.snapFrames)) }
-                }
+        // The stack is there without a sign too, so an item that goes from locked to done lands as well.
+        ZStack {
+            if let sign = ChecklistKeys.signOf(state) {
+                let shifted = SpiceFrames.isShifted(frame, of: Int(Theme.snapFrames))
+                SignMark(sign: sign, tone: shifted ? Theme.background : nil)
+                    .background(shifted ? Theme.ink : .clear)
+                    .offset(x: shifted ? -Theme.shift : 0)
+            }
+        }
+        .onChange(of: state) { _, now in
+            guard now == .done else { return }
+            tween.run(Motion.screen, nil) { frame = SpiceFrames.frame($0, of: Int(Theme.snapFrames)) }
         }
     }
 }
