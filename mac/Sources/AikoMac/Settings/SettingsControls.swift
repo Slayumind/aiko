@@ -393,18 +393,34 @@ struct SlotFrame: Shape {
     }
 }
 
-/// The head of a page of the settings. It is set letter by letter when the page opens.
+/// The head of a page of the settings. It is set letter by letter when another page opens; the head
+/// of the first page stands at once.
 struct PageHead: View {
     let title: String
 
     @Environment(\.settingsWidth) private var width
+    @Environment(\.settingsPageTurned) private var turned
     @State private var share = 1.0
     @State private var tween = Tween()
 
     var body: some View {
         Head(text: SpiceFrames.typed(title, share), windowWidth: width)
             .accessibilityLabel(title)
-            .onAppear { tween.run(Motion.screen, nil) { share = $0 } }
+            .onAppear {
+                if turned { tween.run(Motion.screen, nil) { share = $0 } }
+            }
+    }
+}
+
+private struct SettingsPageTurnedKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// Whether another page was opened since the panel was built.
+    var settingsPageTurned: Bool {
+        get { self[SettingsPageTurnedKey.self] }
+        set { self[SettingsPageTurnedKey.self] = newValue }
     }
 }
 

@@ -31,6 +31,7 @@ struct SettingsPanelView: View {
         .background(Theme.background)
         .environmentObject(state.keys)
         .environment(\.settingsWidth, width)
+        .environment(\.settingsPageTurned, state.pageTurned)
         .environment(\.settingsPageWidth, max(0, width - menuWidth))
         .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
     }

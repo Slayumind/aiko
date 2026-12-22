@@ -328,6 +328,10 @@ enum UpdateRun {
     /// date" comes with "as of when".
     private(set) static nonisolated(unsafe) var lastAnswered: Date?
 
+    /// The last answer of the site in this run of the app. The General page opens with a newer
+    /// version already known from the daily check, instead of asking again.
+    @MainActor private(set) static var lastInfo: UpdateInfo?
+
     static func ask() async -> UpdateInfo {
         let request = build()
         // Short: nobody should wait for a version check, and a silent failure is fine here.
@@ -342,6 +346,8 @@ enum UpdateRun {
         }
 
         lastAnswered = Date()
+        let info = UpdateInfo.fromJson(answer.body)
+        await MainActor.run { lastInfo = info }
 
         if request.week != nil || request.month != nil {
             var reported = ReportedPeriods.read()
@@ -350,7 +356,7 @@ enum UpdateRun {
             ReportedPeriods.write(reported)
         }
 
-        return UpdateInfo.fromJson(answer.body)
+        return info
     }
 
     /// The day is UTC on both sides: the computer's own day would let one copy send two different

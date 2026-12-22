@@ -178,6 +178,9 @@ final class SettingsState: ObservableObject {
     @Published var app = Store.settings()
     @Published var persona = Store.persona()
     @Published var saved = false
+    /// Another page was opened since the panel was built. The head of the first one stands at once,
+    /// the heads after it are set letter by letter.
+    private(set) var pageTurned = false
     /// Grows with every change that was saved: the word lands anew for each of them.
     @Published private(set) var changes = 0
 
@@ -286,6 +289,7 @@ final class SettingsState: ObservableObject {
         stopEditing()
         keys.cancel()
         note = ""
+        pageTurned = true
         withAnimation(Motion.curve(Motion.standard, Motion.screen)) { self.page = page }
     }
 
@@ -419,6 +423,7 @@ final class SettingsState: ObservableObject {
         change { $0.language = language }
         Strings.language = SessionReminder.isRussian(
             language, systemLanguageTag: Locale.preferredLanguages.first) ? .russian : .english
+        pageTurned = false
         onReopen()
     }
 
@@ -483,6 +488,7 @@ final class SettingsState: ObservableObject {
     }
 
     func showNoteOnFirstEnvironment(_ text: String) {
+        pageTurned = true
         page = SettingsNav.firstPage(environments, .macOS, Store.home)
         note = text
     }

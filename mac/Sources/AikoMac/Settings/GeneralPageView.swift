@@ -108,6 +108,8 @@ struct GeneralPageView: View {
             showAccess()
             if UpdateInstall.readyVersion != nil {
                 stage = .ready
+            } else if knownNewer() {
+                stage = .available
             }
             tryUpdateStage()
             if state.askForUpdate {
@@ -248,6 +250,16 @@ struct GeneralPageView: View {
         case .openDownloadPage: open(downloadUrl)
         case .none: break
         }
+    }
+
+    /// A newer version the daily check found in this run: the page says so at once (D-397). Only
+    /// with update checks on, as the switch promises that Aiko does not go looking otherwise.
+    private func knownNewer() -> Bool {
+        guard state.app.checkUpdates, let info = UpdateRun.lastInfo,
+              info.compareWith(AppVersion.current()) == .available else { return false }
+        newerVersion = info.latest
+        downloadUrl = info.downloadUrl ?? UpdateRun.releasesPage
+        return true
     }
 
     private func check() {
