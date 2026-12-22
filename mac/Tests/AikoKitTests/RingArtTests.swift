@@ -60,6 +60,37 @@ struct RingArtTests {
         #expect(RingArt.dotRadius == 1.6)
     }
 
+    /// A light menu bar gets the dark square, a dark one gets nothing (TrayGroundTests on Windows).
+    @Test
+    func theIconBringsItsGroundToALightMenuBarOnly() {
+        #expect(IconPlate.forMenuBar(isLight: true) == .menuBar)
+        #expect(IconPlate.forMenuBar(isLight: false) == .none)
+    }
+
+    /// The arc and the dot of the menu bar icon have a contrast of 3 or more with the square, and
+    /// the thin ring of no data is quieter than any of them.
+    @Test(arguments: [(LimitTone.normal, 42), (.caution, 82), (.critical, 95), (.critical, 100)])
+    func theArcStandsOutFromTheSquare(tone: LimitTone, percent: Int) {
+        let arc = contrast(RingArt.limitColour(for: tone, percent: percent, onDark: false), RingArt.plate)
+
+        #expect(arc >= 3)
+        #expect(contrast(RingArt.noData, RingArt.plate) < arc)
+    }
+
+    /// The contrast of WCAG between two colours with no transparency.
+    private func contrast(_ one: Rgba, _ other: Rgba) -> Double {
+        let lights = [light(one), light(other)].sorted()
+        return (lights[1] + 0.05) / (lights[0] + 0.05)
+    }
+
+    private func light(_ colour: Rgba) -> Double {
+        func line(_ part: Int) -> Double {
+            let share = Double(part) / 255
+            return share <= 0.03928 ? share / 12.92 : pow((share + 0.055) / 1.055, 2.4)
+        }
+        return (0.2126 * line(colour.red)) + (0.7152 * line(colour.green)) + (0.0722 * line(colour.blue))
+    }
+
     /// The plate of the app icon (D-617): the numbers of RingIcon.cs, in the square of a Mac icon.
     @Test
     func theRingOnThePlateIsTheOneOfWindows() {

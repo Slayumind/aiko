@@ -11,8 +11,7 @@ enum StatusIcon {
     /// ring: the environment the icon shows. dot: the other one, or nil with a single environment.
     /// Both nil means Claude Code has not reported yet, and the ring is thin.
     /// frame: where the icon is between the rings and a face. Without one, only the rings.
-    /// plate: the dark plate of the app icon under it all, for the Dock (D-617). White is seen on it
-    /// on any Dock; the menu bar icon has no plate.
+    /// plate: the dark ground under it all, so the icon is seen on any menu bar and any Dock.
     static func image(
         size: CGFloat,
         ring: CardRow?,
@@ -20,37 +19,41 @@ enum StatusIcon {
         frame: IconFrame = .rings,
         face: FacePicture? = nil,
         badge: SessionBadge = .none,
-        plate: Bool = false
+        plate: IconPlate = .none
     ) -> NSImage {
+        let onDock = plate == .dock
         let image = NSImage(size: NSSize(width: size, height: size), flipped: false) { _ in
             // In the menu bar the corner is too tight for a chip: while somebody waits the number
             // takes the whole icon and the rings wait (Keyline, the count chip). The Dock keeps its
             // picture and has the chip over the corner of the plate, as the taskbar button on Windows.
-            if !plate, badge.fillsIcon {
+            if !onDock, badge.fillsIcon {
                 BadgePaint.fill(size, badge)
                 return true
             }
 
             // Drawing happens on a 16 unit grid and is scaled to the real size, so the icon keeps
-            // the same proportions whatever the menu bar asks for. With a plate the grid is the plate.
-            let side = plate ? size * RingArt.plateShare : size
+            // the same proportions whatever the menu bar asks for. In the Dock the grid is the plate.
+            let side = onDock ? size * RingArt.plateShare : size
             let scale = side / RingArt.grid
             let centre = NSPoint(x: size / 2, y: size / 2)
 
-            if plate {
-                drawPlate(centre, side)
+            if onDock {
+                drawDockPlate(centre, side)
+            } else if plate == .menuBar {
+                Theme.nsColour(RingArt.plate).setFill()
+                square(centre, side).fill()
             }
 
             if frame.ringOpacity > 0 {
-                drawRings(centre, scale, ring, dot, frame, plate: plate)
+                drawRings(centre, scale, ring, dot, frame, onDock: onDock)
             }
 
             if let face, frame.showsFace {
-                // On the plate the face takes the whole place of the rings, inside its edge.
-                drawFace(face, plate ? side * (1 - (2 * RingArt.plateFaceInset)) : side, centre, frame)
+                // In the Dock the face takes the whole place of the rings, inside its edge.
+                drawFace(face, onDock ? side * (1 - (2 * RingArt.plateFaceInset)) : side, centre, frame)
             }
 
-            if plate {
+            if onDock {
                 BadgePaint.corner(of: square(centre, side), badge)
             }
             return true
@@ -62,17 +65,17 @@ enum StatusIcon {
         return image
     }
 
-    private static func drawPlate(_ centre: NSPoint, _ side: CGFloat) {
+    private static func drawDockPlate(_ centre: NSPoint, _ side: CGFloat) {
         let corner = side * RingArt.plateCorner
         Theme.nsColour(RingArt.plate).setFill()
         NSBezierPath(roundedRect: square(centre, side), xRadius: corner, yRadius: corner).fill()
     }
 
     private static func drawRings(
-        _ centre: NSPoint, _ scale: CGFloat, _ ring: CardRow?, _ dot: CardRow?, _ frame: IconFrame, plate: Bool
+        _ centre: NSPoint, _ scale: CGFloat, _ ring: CardRow?, _ dot: CardRow?, _ frame: IconFrame, onDock: Bool
     ) {
-        let radius = (plate ? RingArt.plateRingRadius : RingArt.ringRadius) * scale
-        let thickness = (plate ? RingArt.plateRingThickness : RingArt.ringThickness) * scale
+        let radius = (onDock ? RingArt.plateRingRadius : RingArt.ringRadius) * scale
+        let thickness = (onDock ? RingArt.plateRingThickness : RingArt.ringThickness) * scale
         let alpha = CGFloat(frame.ringOpacity)
 
         RingPaint.draw(
@@ -82,11 +85,11 @@ enum StatusIcon {
             percent: ring?.percent,
             tone: ring?.tone ?? .unknown,
             alpha: alpha,
-            onDark: plate)
+            onDark: onDock)
 
         if ring != nil, let dot {
-            Theme.nsColour(RingArt.limitColour(for: dot.tone, percent: dot.percent, onDark: plate)).withAlphaComponent(alpha).setFill()
-            let dotRadius = (plate ? RingArt.plateDotRadius : RingArt.dotRadius) * scale
+            Theme.nsColour(RingArt.limitColour(for: dot.tone, percent: dot.percent, onDark: onDock)).withAlphaComponent(alpha).setFill()
+            let dotRadius = (onDock ? RingArt.plateDotRadius : RingArt.dotRadius) * scale
             NSBezierPath(ovalIn: square(centre, dotRadius * 2)).fill()
         }
     }

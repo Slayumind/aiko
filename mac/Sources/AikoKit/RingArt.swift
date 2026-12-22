@@ -16,6 +16,22 @@ public struct Rgba: Sendable, Equatable {
     }
 }
 
+/// The ground an icon brings with it.
+public enum IconPlate: Sendable, Equatable {
+    /// None: the icon stands on the menu bar.
+    case none
+
+    /// A square of the ground of the window, edge to edge, for a light menu bar.
+    case menuBar
+
+    /// The plate of the app icon, for the Dock (D-617).
+    case dock
+
+    /// The colours of the rings are for a dark ground, so on a light menu bar the icon brings one. The
+    /// picture on it is the one of a dark menu bar. The twin of RingIcon.TrayPlate.
+    public static func forMenuBar(isLight: Bool) -> IconPlate { isLight ? .menuBar : .none }
+}
+
 /// How the icon is drawn, in numbers: the twin of RingIcon.cs and RingDrawing.cs on Windows.
 ///
 /// Everything is said on a 16 unit grid and scaled to the real size, so the icon keeps the same
@@ -45,8 +61,8 @@ public enum RingArt {
 
     public static let plate = Rgba(0x0C, 0x08, 0x10)
 
-    /// The menu bar can be dark or light, and the icon is not told which. A see through grey works
-    /// on both: it settles a step away from whatever is behind it instead of fighting it.
+    /// A see through grey settles a step away from the ground behind it: the menu bar, the plate of
+    /// the icon or the island.
     public static let track = Rgba(0x9A, 0x9A, 0x9A, alpha: 0x66 / 255.0)
 
     /// No numbers yet: a thin ring at half the pen of the arc (Keyline draws no dashes). It reads as
@@ -64,7 +80,7 @@ public enum RingArt {
 
     /// The colour of a limit is the colour of its step, as on the chip of the environment (D-613):
     /// white below 75 %, yellow from 75 %, orange from 90 %, red at 100 %; numbers not known are
-    /// grey. The menu bar may be light, where white is lost, so the icon draws the first step grey.
+    /// grey. onDark: the first step is white; the menu bar icon draws it grey.
     /// The twin of RingDrawing.ColourFor.
     public static func limitColour(for tone: LimitTone, percent: Int?, onDark: Bool) -> Rgba {
         guard tone != .unknown, percent != nil else { return muted }
