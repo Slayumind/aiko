@@ -562,6 +562,10 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         }
         view.nativeBackgroundColor = Theme.nsBackground
         view.nativeForegroundColor = Theme.nsInk
+        view.selectedTextBackgroundColor = Theme.nsBarTrack
+        view.installColors(Theme.terminalAnsi.map {
+            SwiftTerm.Color(red8: UInt16($0.red), green8: UInt16($0.green), blue8: UInt16($0.blue))
+        })
         view.font = Self.terminalFont()
         view.startProcess(
             executable: executable,

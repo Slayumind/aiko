@@ -20,17 +20,17 @@ final class ShellBlocksView: NSView {
     private static let textGap: CGFloat = 10
     private static let blockGap: CGFloat = 10
 
-    private static let text = rgb(0xFA, 0xFA, 0xFA)
-    private static let output = rgb(0xBD, 0xBD, 0xBD)
-    private static let muted = rgb(0xA1, 0xA1, 0xA1)
-    private static let raised = rgb(0x4D, 0x4D, 0x4D)
-    private static let destructive = rgb(0xFF, 0x64, 0x67)
-    private static let caution = rgb(0xFE, 0x9A, 0x00)
-    private static let ground = rgb(0x0A, 0x0A, 0x0A)
-    private static let hovered = rgb(0x26, 0x26, 0x26)
-    private static let buttonLit = rgb(0x3A, 0x3A, 0x3A)
-    private static let onMatch = rgb(0x0A, 0x0A, 0x0A)
-    private static let match = rgb(0x4A, 0x4A, 0x4A)
+    // The colours are tokens: the command and its output in ink, the rule of a passed command and
+    // a found word on the track, a failed one red, a running one orange.
+    private static let text = Theme.nsInk
+    private static let output = Theme.nsInk
+    private static let muted = Theme.nsMuted
+    private static let raised = Theme.nsBarTrack
+    private static let destructive = Theme.nsDestructive
+    private static let caution = Theme.nsCaution
+    private static let ground = Theme.nsBackground
+    private static let onMatch = Theme.nsBackground
+    private static let match = Theme.nsBarTrack
     private static let matchNow = caution
 
     /// The marks of the buttons of a block, in a box of 24 as the icons of the site: Copy is a
@@ -41,11 +41,7 @@ final class ShellBlocksView: NSView {
     private static let unfoldIcon = BarMarks.path("M2.5,7 L12,16.5 L21.5,7")
     private static let explainIcon = BarMarks.path("M6.5,8 A5.5,5.5 0 1 1 15.1,12.5 C13.1,13.9 12,15 12,17 M12,21 L12,21.6")
 
-    /// The sixteen colours of the terminal, as TerminalColors.Ansi on Windows.
-    private static let ansi: [UInt32] = [
-        0x0A0A0A, 0xFF6467, 0x00BC7D, 0xFE9A00, 0x11A9F6, 0xD477CD, 0x00D3F2, 0xA1A1A1,
-        0x737373, 0xFF8270, 0xAFE773, 0xFE9A00, 0x11A9F6, 0xF7BCF0, 0x24DCC3, 0xFAFAFA,
-    ]
+    private static let ansi = Theme.terminalAnsi.map(Theme.nsColour)
 
     let screen: ShellScreen
     private var unfolded = Set<Int64>()
@@ -60,8 +56,14 @@ final class ShellBlocksView: NSView {
     private var offset: CGFloat = 0
     private var followsEnd = true
     private var hover: Int64?
-    private var pointer = NSPoint.zero
-    private var pointerOnButton = false
+
+    /// The one hover (D-540) on the buttons of a block: the icon under the mouse is drawn a second
+    /// time in ink over its muted self, and only the opacity of that ink fades, over Motion.hover.
+    /// Nothing is laid under it.
+    private var litButton: NSRect?
+    private var litShare = 0.0
+    private var litLeaves = false
+    private let light = Tween()
     private var copied: Int64?
     private var room: CGFloat = 0
 
@@ -217,23 +219,40 @@ final class ShellBlocksView: NSView {
             hover = now
             needsDisplay = true
         }
-        let overButton = buttons.contains { $0.area.contains(at) }
-        // The plate under a button follows the pointer, so the view is drawn again while it moves
-        // over the buttons.
-        if pointer != at && (overButton || pointerOnButton) {
-            needsDisplay = true
-        }
-        pointer = at
-        pointerOnButton = overButton
+        let button = buttons.first { $0.area.contains(at) }?.area
+        lightButton(button)
+        let overButton = button != nil
         let overLink = event.modifierFlags.contains(.command) && row.map { $0.kind == .output && linkAt($0.line, at.x) != nil } == true
         (overButton || overLink ? NSCursor.pointingHand : NSCursor.arrow).set()
     }
 
     override func mouseExited(with event: NSEvent) {
         hover = nil
-        pointerOnButton = false
+        light.stop()
+        litButton = nil
         NSCursor.arrow.set()
         needsDisplay = true
+    }
+
+    /// The light comes onto this button, or leaves the one that has it.
+    private func lightButton(_ button: NSRect?) {
+        if let button {
+            guard button != litButton || litLeaves else { return }
+            let from = button == litButton ? litShare : 0
+            litButton = button
+            litLeaves = false
+            fadeLight(from: from, to: 1)
+        } else if litButton != nil, !litLeaves {
+            litLeaves = true
+            fadeLight(from: litShare, to: 0)
+        }
+    }
+
+    private func fadeLight(from: Double, to: Double) {
+        light.run(Motion.hover, Motion.standard) { [weak self] share in
+            self?.litShare = from + (to - from) * share
+            self?.needsDisplay = true
+        }
     }
 
     override func mouseDown(with event: NSEvent) {}
@@ -317,10 +336,6 @@ final class ShellBlocksView: NSView {
             let y = top + CGFloat(index) * height - offset
             if row.kind == .gap { continue }
 
-            if hover == row.block.startedAt {
-                Self.hovered.setFill()
-                NSRect(x: Self.inset, y: y, width: max(0, bounds.width - 2 * Self.inset), height: height).fill()
-            }
             ruleOf(row.block).setFill()
             NSRect(x: Self.inset, y: y, width: Self.ruleWidth, height: height).fill()
 
@@ -366,7 +381,7 @@ final class ShellBlocksView: NSView {
     }
 
     /// The buttons of a block under the mouse, laid from the right; answers where they start. Each
-    /// is an icon in a box of 26 by 20, with a plate under the pointer, as on Windows.
+    /// is an icon in a box of 26 by 20 that grows brighter under the mouse, as on Windows.
     private func drawButtons(_ block: ShellBlock, right: CGFloat, y: CGFloat) -> CGFloat {
         let key = block.startedAt
         var list: [(icon: Path, line: Bool, act: () -> Void)] = [
@@ -386,27 +401,30 @@ final class ShellBlocksView: NSView {
         for button in list.reversed() {
             x -= width
             let area = NSRect(x: x, y: y + (lineHeight - height) / 2, width: width, height: height)
-            if pointerOnButton && area.contains(pointer) {
-                Self.buttonLit.setFill()
-                area.fill()
-            }
             let scale = iconSize / 24
             let place = CGAffineTransform(translationX: x + (width - iconSize) / 2, y: area.minY + (height - iconSize) / 2)
                 .scaledBy(x: scale, y: scale)
             let icon = NSBezierPath(cgPath: button.icon.cgPath)
             icon.transform(using: AffineTransform(m11: place.a, m12: place.b, m21: place.c, m22: place.d, tX: place.tx, tY: place.ty))
-            if button.line {
-                Self.muted.setStroke()
-                icon.lineWidth = 1.3
-                icon.stroke()
-            } else {
-                Self.muted.setFill()
-                icon.fill()
+            paint(icon, line: button.line, Self.muted)
+            if area == litButton {
+                paint(icon, line: button.line, Self.text.withAlphaComponent(litShare))
             }
             buttons.append((area, button.act))
             x -= 2 * zoom
         }
         return x
+    }
+
+    private func paint(_ icon: NSBezierPath, line: Bool, _ colour: NSColor) {
+        if line {
+            colour.setStroke()
+            icon.lineWidth = Theme.iconLine
+            icon.stroke()
+        } else {
+            colour.setFill()
+            icon.fill()
+        }
     }
 
     private func drawMatches(_ line: Int, _ y: CGFloat) {
@@ -538,9 +556,10 @@ final class ShellBlocksView: NSView {
         if colour == CellStyle.defaultColor {
             return style.dim ? Self.muted : Self.output
         }
-        let rgb: UInt32 = colour >= CellStyle.trueColor ? UInt32(colour & 0xFFFFFF)
-            : colour < 16 ? Self.ansi[colour]
-            : Self.cube(colour)
+        if colour < 16 {
+            return Self.ansi[colour]
+        }
+        let rgb: UInt32 = colour >= CellStyle.trueColor ? UInt32(colour & 0xFFFFFF) : Self.cube(colour)
         if let known = colours[rgb] { return known }
         let made = Self.rgb(UInt8(rgb >> 16 & 0xFF), UInt8(rgb >> 8 & 0xFF), UInt8(rgb & 0xFF))
         colours[rgb] = made

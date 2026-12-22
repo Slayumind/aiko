@@ -33,14 +33,13 @@ struct DesignSystemTests {
     }
 
     /// The colours of the window are numbers only in Theme.swift, and a token is not made weaker on
-    /// a screen: a fraction of one is a new colour. The terminal draws with the ANSI palette of
-    /// TerminalColors, the face and the icon of the menu bar are pictures of their own (D-213), and
-    /// a self test may paint what it checks.
+    /// a screen: a fraction of one is a new colour. The face and the icon of the menu bar are pictures
+    /// of their own (D-213), and a self test may paint what it checks.
     @Test
     func coloursAreWrittenOnlyAmongTheTokens() {
         let found = Self.filesMatching(
-            #"Rgba\(\s*0x|Color\(\s*\.sRGB|Color\(\s*red:|NSColor\(\s*(srgbRed|calibratedRed|red|white):|Color\.white|NSColor\.white|Theme\.\w+\.opacity\(\s*0\."#,
-            allowed: ["Theme.swift", "Series/Oklab.swift", "Terminal/ShellBlocksView.swift", "BadgePaint.swift", "FacePaint.swift", "Terminal/EditorCheck.swift"])
+            #"Rgba\(\s*0x|\brgb\(\s*0x|Color\(\s*\.sRGB|Color\(\s*red:|NSColor\(\s*(srgbRed|calibratedRed|red|white):|Color\.white|NSColor\.white|Theme\.\w+\.opacity\(\s*0\."#,
+            allowed: ["Theme.swift", "Series/Oklab.swift", "BadgePaint.swift", "FacePaint.swift", "Terminal/EditorCheck.swift"])
         #expect(found.isEmpty, "colours outside the tokens: \(found)")
     }
 
@@ -78,13 +77,12 @@ struct DesignSystemTests {
 
     /// Every line of a mark, a frame or an icon is the token Theme.iconLine, 1 point (D-506). A
     /// thickness typed as a number is refused, as StrokeThickness on Windows. BarMarks keeps the
-    /// thin line of the marks of the bar as its own token, the twin of Marks.cs. The terminal
-    /// output draws its own blocks, as it does its own colours.
+    /// thin line of the marks of the bar as its own token, the twin of Marks.cs.
     @Test
     func lineThicknessComesFromTheToken() {
         let found = Self.filesMatching(
             #"lineWidth:\s*[\d.]|lineWidth\s*=\s*[\d.]|lineWidth:\s*CGFloat\s*=\s*[\d.]|setLineWidth\(\s*[\d.]"#,
-            allowed: ["Theme.swift", "Glyph.swift", "Terminal/BarMarks.swift", "Terminal/ShellBlocksView.swift"])
+            allowed: ["Theme.swift", "Glyph.swift", "Terminal/BarMarks.swift"])
         #expect(found.isEmpty, "line thickness typed as a number: \(found)")
     }
 

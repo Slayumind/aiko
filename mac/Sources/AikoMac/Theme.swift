@@ -186,6 +186,17 @@ enum Theme {
     static var nsScrim: NSColor { nsColour(Swatch.scrim) }
     static var nsPulse: NSColor { nsColour(Swatch.pulse) }
     static var nsPositive: NSColor { nsColour(Swatch.positive) }
+    static var nsBarTrack: NSColor { nsColour(Swatch.barTrack) }
+
+    /// The sixteen colours of the terminal, the twin of TerminalColors.Ansi: black, red, green, yellow,
+    /// blue, magenta, cyan and white, then their bright twins. The real terminal and the blocks of a
+    /// command line both draw from here, so a block looks like the terminal.
+    static let terminalAnsi: [Rgba] = [
+        Swatch.background, Swatch.destructive, Swatch.positive, Swatch.caution,
+        Swatch.dataSky, Swatch.dataOrchid, Swatch.dataCyan, Swatch.muted,
+        Swatch.quietText, Swatch.dataCoral, Swatch.dataLime, Swatch.caution,
+        Swatch.dataSky, Swatch.dataViolet, Swatch.dataTeal, Swatch.ink,
+    ]
 
     // ---- Sizes ----
 
