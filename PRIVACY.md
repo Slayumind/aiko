@@ -107,8 +107,8 @@ Nothing, unless you turn on or start one of these.
   and when you press the button. When a newer one is out, it asks `api.github.com` for the notes of
   that release, which carries nothing about you. See **Updates**.
 - **Counting** (off by default, its own switch): the same request also says that one copy ran today.
-  With counting off, the values below are not in the address and the site writes nothing. With
-  update checks off and counting on, Aiko still makes the request and ignores the version in the
+  With counting off, the address holds only `v`, the version of Aiko, and the site writes nothing.
+  With update checks off and counting on, Aiko still makes the request and ignores the version in the
   answer.
 - **Voice input** (off by default): on this computer no sound leaves it; with your own OpenAI key
   each recording goes to OpenAI. See **Voice input**.
