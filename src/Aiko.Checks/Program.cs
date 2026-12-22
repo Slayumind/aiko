@@ -11,7 +11,8 @@ namespace Aiko.Checks;
 
 /// The checks and snapshots of Aiko, apart from the product (D-420). Each one draws or drives a part
 /// of the real app and exits. The installer does not carry this program: a check may change the files
-/// it tries, and a person should never start one by chance.
+/// it tries, and a person should never start one by chance. Some take the real mouse or spend limits:
+/// README.md here says which, so read it before you start one.
 [SupportedOSPlatform("windows10.0.17763")]
 static class Program
 {

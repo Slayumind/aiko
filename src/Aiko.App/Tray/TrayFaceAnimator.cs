@@ -74,8 +74,8 @@ sealed class TrayFaceAnimator
     }
 }
 
-/// Whether the taskbar is light. The chibi needs its outline there (D-214), and the emoji draws in
-/// black instead of white.
+/// Whether the taskbar is light. The tray icon needs its plate there, and the face in the corner of the
+/// taskbar button its outline (D-214).
 static class TaskbarTheme
 {
     public static FaceGround Ground()
