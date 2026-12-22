@@ -1336,6 +1336,20 @@
     ]
   ],
   [
+    "AccountStateLabel",
+    [
+      "State",
+      "Вход"
+    ]
+  ],
+  [
+    "AccountFolderLabel",
+    [
+      "Folder",
+      "Папка"
+    ]
+  ],
+  [
     "EmailLabel",
     [
       "Email",
@@ -1431,6 +1445,20 @@
     [
       "Remove environment",
       "Удалить среду"
+    ]
+  ],
+  [
+    "RemoveEnvironmentWhat",
+    [
+      "Aiko forgets this environment. The folder with the account and history stays, unless you move it to the Recycle Bin.",
+      "Aiko забудет эту среду. Папка с аккаунтом и историей останется, если не отправить её в Корзину."
+    ]
+  ],
+  [
+    "RemoveEnvironmentWhatMac",
+    [
+      "Aiko forgets this environment. The folder with the account and history stays, unless you move it to the Trash.",
+      "Aiko забудет эту среду. Папка с аккаунтом и историей останется, если не отправить её в Корзину."
     ]
   ],
   [
@@ -3436,8 +3464,8 @@
   [
     "VoiceHonest",
     [
-      "This data goes there: the recording of your voice and the names of the folders, branches and files of the sessions where you dictate.",
-      "Туда отправляются данные: запись голоса и имена папок, веток и файлов сессий, в которых ты диктуешь."
+      "OpenAI gets the recording of your voice and the names of the folders, branches and files in the sessions where you dictate.",
+      "В OpenAI уходят запись голоса и имена папок, веток и файлов тех сессий, где ты диктуешь."
     ]
   ],
   [
@@ -4106,8 +4134,8 @@
   [
     "OfficeSettingsNorm",
     [
-      "Daily norm",
-      "Норма дня"
+      "daily norm",
+      "норма дня"
     ]
   ],
   [
@@ -4127,8 +4155,8 @@
   [
     "OfficeSettingsCopies",
     [
-      "Copies",
-      "Копии"
+      "copies",
+      "копии"
     ]
   ],
   [

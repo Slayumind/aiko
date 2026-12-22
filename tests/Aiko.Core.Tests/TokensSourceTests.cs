@@ -52,9 +52,8 @@ public class TokensSourceTests
             t => string.Join(", ", t.GetProperty("curve").EnumerateArray().Select(v => v.GetDouble().ToString(CultureInfo.InvariantCulture))));
         var core = File.ReadAllText(Path.Combine(Root, "src", "Aiko.Core", "CubicBezier.cs"));
         var motion = File.ReadAllText(Path.Combine(Root, "src", "Aiko.App", "Theme", "Motion.cs"));
-        Assert.Equal(["CurveExit", "CurveSpring", "CurveStandard"], curves.Keys.Order());
+        Assert.Equal(["CurveExit", "CurveStandard"], curves.Keys.Order());
         Assert.Contains($"Standard = new({curves["CurveStandard"]});", core);
-        Assert.Contains($"Spring = new({curves["CurveSpring"]});", core);
         Assert.Contains($"Exit {{ get; }} = Freeze(new BezierEase(new CubicBezier({curves["CurveExit"]})));", motion);
     }
 

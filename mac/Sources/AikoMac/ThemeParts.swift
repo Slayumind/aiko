@@ -35,7 +35,6 @@ struct PathMark: View {
     }
 
     static let chevron = "M0,0 L4,4 L8,0"
-    static let saved = "M0,4 L3,7 L9,1"
 }
 
 /// A thin line that divides two parts of a screen: across by default, down when asked.

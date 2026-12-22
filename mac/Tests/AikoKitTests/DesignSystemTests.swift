@@ -154,7 +154,7 @@ struct DesignSystemTests {
     /// grow brighter through Lit, and nothing lays a ground. A ground means "chosen".
     @Test
     func hoverNeverLaysAGround() {
-        let grounds = Self.filesMatching(#"\b(hoverLayer|HoverLayer|nsHoverLayer)\b|Theme\.(raised|softFill)\.opacity\((hovering|hovered)\b"#)
+        let grounds = Self.filesMatching(#"\b(hoverLayer|HoverLayer|nsHoverLayer)\b|Theme\.raised\.opacity\((hovering|hovered)\b"#)
         #expect(grounds.isEmpty, "a ground under the mouse: \(grounds)")
         let own = Self.filesMatching(#"easeOut\(duration:\s*0\.12\)"#)
         #expect(own.isEmpty, "a hover with a time of its own: \(own)")

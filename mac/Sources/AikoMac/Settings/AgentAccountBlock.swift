@@ -2,9 +2,9 @@ import AikoKit
 import AppKit
 import SwiftUI
 
-/// The account of one agent beside Claude Code on the page of an environment: its state, the pair
-/// that connects it and a quiet line about where the sign-in stays. What it says at each stage is
-/// in AccountLine. The twin of Settings/AgentAccountBlock.cs.
+/// The account of one agent beside Claude Code on the page of an environment: its state, the folder of
+/// its sign-in, the pair that connects it and a quiet line: what to do at this stage, or where the
+/// sign-in stays. What it says at each stage is in AccountLine. The twin of Settings/AgentAccountBlock.cs.
 struct AgentAccountBlock: View {
     @ObservedObject var state: SettingsState
     let agent: AgentDescription
@@ -15,35 +15,19 @@ struct AgentAccountBlock: View {
     var body: some View {
         let line = AccountLine.of(model.stage, agent)
 
-        return VStack(alignment: .leading, spacing: 0) {
-            Control.sectionLabel(Strings.format(Strings.sectionAccountOf, agent.name)).padding(.bottom, 6)
-
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 8) {
-                    SignMark(sign: model.stage == .connected ? .done : .open, inColumn: false)
-                    Control.rowHint(line.state)
-                }
-                if !line.hint.isEmpty { Control.rowHint(line.hint) }
+        return AccountFrame(
+            caption: Strings.format(Strings.sectionAccountOf, agent.name),
+            rows: [
+                AccountRow(name: Strings.accountStateLabel, value: line.state, signedIn: model.stage == .connected),
+                AccountRow(name: Strings.accountFolderLabel, value: PageText.shortPath(folder)),
+            ],
+            said: line.hint.isEmpty ? Strings.format(Strings.accountKept, PageText.pathInText(folder)) : line.hint
+        ) {
+            if let pair = line.pair {
+                PagePair(pair) { act(line.action) }
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.blockFill)
-            .overlay(Rectangle().strokeBorder(Theme.hairline, lineWidth: Theme.iconLine))
-
-            // The folder and the pair under the frame, as under the account of Claude.
-            PageLine {
-                Control.rowNote(PageText.shortPath(folder)).padding(.leading, 2)
-            } pairs: {
-                if let pair = line.pair {
-                    PagePair(pair) { act(line.action) }
-                }
-            }
-            .padding(.top, 6)
-
-            Control.rowHint(Strings.format(Strings.accountKept, agent.name)).padding(.top, 6)
         }
-        .padding(.top, 20)
+        .padding(.top, Theme.space20)
         .onAppear { model.look(agent, kept: environment.agentFolders[agent.id], keys: state.keys) }
         .onDisappear { model.leave() }
     }

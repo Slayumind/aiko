@@ -6,7 +6,6 @@ struct CubicBezierTests {
     @Test(arguments: [0.0, 1.0])
     func everyCurveStartsAt0AndEndsAt1(time: Double) {
         expectClose(time, CubicBezier.standard.ease(time), places: 6)
-        expectClose(time, CubicBezier.spring.ease(time), places: 6)
     }
 
     @Test
@@ -24,14 +23,6 @@ struct CubicBezierTests {
     func standardIsMostOfTheWayThereEarly() {
         // 0.827631 is the same curve solved by bisection outside this code, to six places.
         expectClose(0.827631, CubicBezier.standard.ease(0.3), places: 5)
-    }
-
-    @Test
-    func springGoesPastTheEndBeforeItSettles() throws {
-        let peak = try #require((1...99).map { CubicBezier.spring.ease(Double($0) / 100.0) }.max())
-
-        #expect(peak > 1.02, "peak was \(peak)")
-        #expect(peak < 1.15, "peak was \(peak)")
     }
 
     @Test

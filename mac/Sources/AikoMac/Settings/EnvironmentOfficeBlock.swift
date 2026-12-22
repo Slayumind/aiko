@@ -1,31 +1,9 @@
 import AikoKit
 import SwiftUI
 
-/// The Office folder in the list of bound folders: first, with the chip «Office» and no cross: Aiko
-/// made it, and it cannot be unbound (D-496).
-struct OfficeFolderRow: View {
-    let path: String
-
-    var body: some View {
-        HStack(spacing: 8) {
-            Text(path)
-                .font(Theme.mono(Theme.textTiny))
-                .foregroundStyle(Theme.ink)
-                .lineLimit(1)
-                .truncationMode(.tail)
-            Chip(text: Strings.office)
-        }
-        .frame(height: 28)
-        .padding(EdgeInsets(top: 4, leading: 10, bottom: 4, trailing: 4))
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.softFill)
-        .tip(Strings.officeSettingsPinnedTip)
-    }
-}
-
-/// The Office column of an environment: the switch «Office in this environment» with what turning it
+/// The Office of an environment: the tick «Office in this environment» with what turning it
 /// off does (D-601), and under it, while it is on, the norm and the copies. The folder stays and comes
-/// back with the switch.
+/// back with the tick.
 struct OfficeOfEnvironment: View {
     @ObservedObject var state: SettingsState
     let environment: AikoEnvironment
@@ -34,17 +12,16 @@ struct OfficeOfEnvironment: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // One quiet section label, as «bound folders» beside it (D-519); the switch, the norm and
-            // the copies are rows under it, in the rhythm of that column.
-            Control.sectionLabel(Strings.officeSettingsSection).padding(.bottom, 6)
+            Control.blockLabel(Strings.officeSettingsSection)
             SwitchRow(
                 title: Strings.officeSettingsSwitch, isOn: folder != nil,
-                under: Strings.format(Strings.officeSettingsSwitchHint, PageText.pathInText(shownFolder))
+                under: Strings.format(Strings.officeSettingsSwitchHint, PageText.pathInText(shownFolder)),
+                size: Theme.textBody
             ) { on in
                 state.editor.commit(
                     OfficeConsent.turn(state.environments, environment.name, on, .macOS, Store.home), "office \(on ? "on" : "off")")
             }
-            .padding(.bottom, 14)
+            .padding(.vertical, Theme.space4)
             if let folder {
                 EnvironmentOfficeBlock(state: state, environment: environment, folder: folder).id(folder)
             }
@@ -70,13 +47,17 @@ struct EnvironmentOfficeBlock: View {
 
     @State private var norm = ""
     @State private var picked: OfficeBackup?
+    @State private var typing = false
     @State private var allCopies = false
+    /// Why the norm was not kept, under its field.
+    @State private var normProblem: String?
+    /// What came of the last way back to a copy.
+    @State private var said: (words: String, done: Bool)?
     @State private var backups: [OfficeBackup] = []
     /// When each copy was made, read with the list, not on every draw.
     @State private var madeTimes: [String: Date] = [:]
     /// The Offices of the other environments, read when their list changes, not on every draw.
     @State private var otherOffices: [OfficeData] = []
-    @FocusState private var typing: Bool
 
     init(state: SettingsState, environment: AikoEnvironment, folder: String) {
         self.state = state
@@ -87,48 +68,27 @@ struct EnvironmentOfficeBlock: View {
         VStack(alignment: .leading, spacing: 0) {
             if let trouble = store.trouble {
                 // A spoiled or busy Office is said here too: the way back is the copies below.
-                Text(trouble)
-                    .font(Theme.mono(Theme.textSmall))
-                    .foregroundStyle(Theme.caution)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.bottom, 8)
+                QuietHint(trouble, tone: Theme.caution).padding(.top, Theme.space8)
             }
-            HStack(spacing: 12) {
-                Control.rowName(Strings.officeSettingsNorm)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 12)
-                TextField("", text: $norm)
-                    .textFieldStyle(.plain)
-                    .font(Theme.mono(Theme.textBody))
-                    .foregroundStyle(Theme.ink)
-                    .multilineTextAlignment(.center)
-                    .focused($typing)
-                    .onSubmit(commitNorm)
-                    .onChange(of: typing) { _, now in if !now { commitNorm() } }
-                    .frame(width: 44, height: 28)
-                    .hairlineFrame(typing ? Theme.muted : Theme.hairline)
+            caption(Strings.officeSettingsNorm)
+            FieldPair {
+                NameField(text: $norm, onFocus: { typing = $0 }, onCommit: commitNorm).accessibilityLabel(Strings.officeSettingsNorm)
             }
-            .frame(height: 28)
-            QuietHint(normHint).padding(.top, 5)
+            if let normProblem { QuietHint(normProblem, tone: Theme.caution).padding(.top, Theme.space4) }
+            QuietHint(normHint).padding(.top, Theme.space4)
 
-            Control.rowName(Strings.officeSettingsCopies)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 14)
-            QuietHint(Strings.officeSettingsCopiesHint).padding(.top, 5)
+            caption(Strings.officeSettingsCopies)
             if backups.isEmpty {
-                QuietHint(Strings.officeSettingsNoCopies).padding(.top, 8)
+                QuietHint(Strings.officeSettingsNoCopies)
             } else {
-                copies.padding(.top, 8)
+                copies
             }
-
-            PagePair(SettingsKeys.restore(picked: picked != nil), restorePicked)
-                .tip(Strings.officeSettingsRestoreTip)
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                .padding(.top, 8)
-
+            if let said {
+                QuietHint(said.words, tone: said.done ? Theme.positive : Theme.caution).padding(.top, Theme.space4)
+            }
+            QuietHint(Strings.officeSettingsCopiesHint).padding(.top, Theme.space4)
             QuietHint(Strings.format(Strings.officeSettingsArchive, OfficeLook.cards(store.book.archive.cards.count)))
-                .padding(.top, 8)
+                .padding(.top, Theme.space4)
         }
         .onAppear {
             norm = "\(store.office.dailyNorm)"
@@ -140,21 +100,27 @@ struct EnvironmentOfficeBlock: View {
         .onChange(of: store.office.dailyNorm) { _, now in if !typing { norm = "\(now)" } }
     }
 
+    private func caption(_ text: String) -> some View {
+        QuietHint(text).padding(.top, Theme.space14).padding(.bottom, Theme.space4)
+    }
+
+    /// The copies, and on the line under them «N more» and the pair that brings the picked one back.
     private var copies: some View {
-        let shown = allCopies ? backups : Array(backups.prefix(Self.copiesShown))
-        return VStack(spacing: 0) {
-            ForEach(shown, id: \.officeName) { backup in
-                CopyRow(text: label(backup), cards: Self.cardsIn(store.folder, backup), chosen: backup == picked) {
-                    picked = backup
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(allCopies ? backups : Array(backups.prefix(Self.copiesShown)), id: \.officeName) { backup in
+                EdgeRow(words: label(backup), aside: Self.cardsIn(store.folder, backup).map(OfficeLook.cards), chosen: backup == picked) {
+                    picked = backup == picked ? nil : backup
+                    said = nil
                 }
             }
-            if !allCopies && backups.count > Self.copiesShown {
-                CopyRow(text: Strings.format(Strings.officeSettingsMore, backups.count - Self.copiesShown), cards: nil, chosen: false, quiet: true) {
-                    allCopies = true
+            PageLine {
+                if !allCopies && backups.count > Self.copiesShown {
+                    TextStop(words: Strings.format(Strings.officeSettingsMore, backups.count - Self.copiesShown)) { allCopies = true }
                 }
+            } pairs: {
+                PagePair(SettingsKeys.restore(picked: picked != nil), restorePicked).tip(Strings.officeSettingsRestoreTip)
             }
         }
-        .hairlineFrame()
     }
 
     /// "How many cards you take a day here", and with other environments the sum of the norms, by
@@ -171,11 +137,12 @@ struct EnvironmentOfficeBlock: View {
     private func commitNorm() {
         // Read before it is there: the page may be left before the block appears.
         guard !norm.isEmpty else { return }
+        normProblem = nil
         if let typed = Int(norm.trimmingCharacters(in: .whitespaces)), typed != store.office.dailyNorm {
             let result = store.change { OfficeDay.setDailyNorm($0, typed) }
             if !result.done {
                 // The settings stand outside the scene of the Office, so the trouble is said here.
-                state.note = OfficeLook.refusal(result) ?? store.trouble ?? Strings.officeBusy
+                normProblem = OfficeLook.refusal(result) ?? store.trouble ?? Strings.officeBusy
             }
         }
         norm = "\(store.office.dailyNorm)"
@@ -192,7 +159,7 @@ struct EnvironmentOfficeBlock: View {
             picked = nil
         }
         readBackups()
-        state.note = restored ? Strings.format(Strings.officeSettingsRestored, words) : Strings.officeBusy
+        said = restored ? (Strings.format(Strings.officeSettingsRestored, words), true) : (Strings.officeBusy, false)
     }
 
     /// The list of copies and the times they were made: the disk is read here, once per change.
@@ -251,37 +218,5 @@ struct EnvironmentOfficeBlock: View {
 
     private static func read(_ others: [AikoEnvironment]) -> [OfficeData] {
         OfficeDisk.readOthers(others, OfficeStore.today).map(\.office)
-    }
-}
-
-/// One line of the list of copies: a light layer under the mouse, a raised one when chosen.
-private struct CopyRow: View {
-    let text: String
-    let cards: Int?
-    let chosen: Bool
-    var quiet = false
-    let pick: () -> Void
-
-    @State private var hovering = false
-
-    var body: some View {
-        HStack(spacing: 8) {
-            Text(text)
-                .font(Theme.mono(Theme.textSmall))
-                .foregroundStyle(quiet ? Theme.quietText : chosen ? Theme.ink : Theme.muted)
-                .lineLimit(1)
-            Spacer(minLength: 0)
-            if let cards {
-                Text(OfficeLook.cards(cards))
-                    .font(Theme.mono(Theme.textTiny))
-                    .foregroundStyle(Lit(Theme.quietText))
-            }
-        }
-        .padding(EdgeInsets(top: 4, leading: 10, bottom: 4, trailing: 10))
-        .background(chosen ? Theme.raised : .clear)
-        .lit(hovering)
-        .contentShape(Rectangle())
-        .onHoverFading { hovering = $0 }
-        .onTapGesture(perform: pick)
     }
 }

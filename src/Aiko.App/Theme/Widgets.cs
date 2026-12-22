@@ -47,6 +47,24 @@ internal static class Widgets
     /// A hand mark in a button of a row, such as the buttons of a group in the list of sessions.
     internal static Button Icon(UIElement icon) => IconAction(icon, null, null, ActionSize.Row);
 
+    /// A word that is a stop of the keyboard on a page: Space or Enter does what a click does, and the
+    /// focus stands around the word. With no click it only stands, as the chosen word of a choice.
+    internal static Button TextStop(TextBlock text, string name, Action? click)
+    {
+        var button = new Button { Content = text, Template = Bare(), Cursor = click is null ? Cursors.Arrow : Cursors.Hand, FocusVisualStyle = FocusRing() };
+        System.Windows.Automation.AutomationProperties.SetName(button, name);
+        if (click is not null)
+        {
+            var light = Hover.Light();
+            Hover.Brighten(text, light);
+            button.MouseEnter += (_, _) => Hover.Fade(light, on: true);
+            button.MouseLeave += (_, _) => Hover.Fade(light, on: false);
+            button.Click += (_, _) => click();
+        }
+
+        return button;
+    }
+
     /// A word as a button of a row, as high as the icons and as wide as the word. The space around
     /// the word is part of the button, as around an icon: two words side by side leave no hole.
     internal static Button Word(TextBlock word)

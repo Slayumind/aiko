@@ -2,9 +2,7 @@ using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using System.Windows.Media;
 using Aiko.Core;
 using Aiko.Core.Office;
 using Aiko.Core.Series;
@@ -22,56 +20,19 @@ public partial class EnvironmentPage
     /// The number of cards in a copy, by its file: a copy never changes, so it is read once.
     private static readonly Dictionary<string, int> CopyCards = new(StringComparer.OrdinalIgnoreCase);
 
-    private readonly TextBox _norm = new()
-    {
-        Width = 44,
-        TextAlignment = TextAlignment.Center,
-        VerticalAlignment = VerticalAlignment.Center,
-    };
-
     private OfficeStore? _office;
     private OfficeBackup? _picked;
     private bool _allCopies;
-    private bool _normWired;
     private bool _committing;
-
-    /// The Office folder in the list of bound folders: the chip «Office», no cross (D-496).
-    private Border OfficeFolderRow(string folder)
-    {
-        var path = new TextBlock
-        {
-            Text = PageLines.ShortPath(folder),
-            Style = (Style)FindResource("RowNote"),
-            Foreground = Tokens.Brush("Ink"),
-            TextTrimming = TextTrimming.CharacterEllipsis,
-            VerticalAlignment = VerticalAlignment.Center,
-        };
-        var chip = OfficeLook.Chip(Strings.Office);
-        chip.Margin = new Thickness(8, 0, 0, 0);
-
-        // The chip stands right after the path; a long path is cut before the chip goes.
-        var line = new DockPanel { Height = 28, HorizontalAlignment = HorizontalAlignment.Left };
-        DockPanel.SetDock(chip, Dock.Right);
-        line.Children.Add(chip);
-        line.Children.Add(path);
-        return new Border
-        {
-            Background = Tokens.Brush("SoftFill"),
-            Padding = new Thickness(10, 4, 4, 4),
-            Margin = new Thickness(0, 0, 0, 4),
-            ToolTip = Strings.OfficeSettingsPinnedTip,
-            Child = line,
-        };
-    }
 
     private void FillOffice(AikoEnvironment environment, EnvironmentSettings settings)
     {
-        OfficeBlock.Children.Clear();
-
-        // One quiet section label, as «bound folders» beside it (D-519); the switch, the norm and
-        // the copies are rows under it, in the rhythm of that column.
-        OfficeBlock.Children.Add(Label(Strings.OfficeSettingsSection, top: 0));
-        OfficeBlock.Children.Add(OfficeSwitch(environment));
+        // What turning it off does (D-601): the Office of this environment leaves the window and the
+        // sessions, its folder stays and comes back with the tick.
+        var folder = environment.OfficeFolder ?? environment.OfficeParked ?? OfficeFolders.Default(ThisComputer.Platform, Home, environment);
+        OfficeToggle.IsChecked = environment.OfficeFolder is not null;
+        Ticks.SetWhat(OfficeToggle, string.Format(Strings.OfficeSettingsSwitchHint, PageLines.PathInText(folder)));
+        OfficeBlock.Visibility = environment.OfficeFolder is null ? Visibility.Collapsed : Visibility.Visible;
         if (environment.OfficeFolder is null)
         {
             _office = null;
@@ -79,96 +40,59 @@ public partial class EnvironmentPage
         }
 
         _office = new OfficeStore(environment, Dispatcher);
-        WireNorm();
-        if (_office.Trouble is { } trouble)
+        Say(OfficeTrouble, _office.Trouble);
+        if (!NormBox.IsKeyboardFocusWithin)
         {
-            // A spoiled or busy Office is said here too: the way back is the copies below.
-            var said = Hint(trouble);
-            said.Foreground = Tokens.Brush("Caution");
-            said.Margin = new Thickness(0, 0, 0, 8);
-            OfficeBlock.Children.Add(said);
+            NormBox.Text = _office.Office.DailyNorm.ToString(CultureInfo.InvariantCulture);
         }
 
-        if (!_norm.IsKeyboardFocusWithin)
-        {
-            _norm.Text = _office.Office.DailyNorm.ToString(CultureInfo.InvariantCulture);
-        }
+        NormHint.Text = NormWords(environment, settings, _office.Office);
+        FillCopies(_office.Backups());
+        ArchiveLine.Text = string.Format(Strings.OfficeSettingsArchive, OfficeLook.Cards(_office.Archive.Cards.Count));
+    }
 
-        (_norm.Parent as Panel)?.Children.Remove(_norm);
-        var normRow = new DockPanel { Height = 28 };
-        DockPanel.SetDock(_norm, Dock.Right);
-        normRow.Children.Add(_norm);
-        normRow.Children.Add(RowName(Strings.OfficeSettingsNorm));
-        OfficeBlock.Children.Add(normRow);
-        var hint = Hint(NormHint(environment, settings, _office.Office));
-        hint.Margin = new Thickness(0, 5, 0, 0);
-        OfficeBlock.Children.Add(hint);
-
-        var copies = RowName(Strings.OfficeSettingsCopies);
-        copies.Margin = new Thickness(0, 14, 0, 0);
-        OfficeBlock.Children.Add(copies);
-        var copiesHint = Hint(Strings.OfficeSettingsCopiesHint);
-        copiesHint.Margin = new Thickness(0, 5, 0, 0);
-        OfficeBlock.Children.Add(copiesHint);
-        var backups = _office.Backups();
+    /// The copies, and on the line under them «N more» and the pair that brings the picked one back.
+    private void FillCopies(IReadOnlyList<OfficeBackup> backups)
+    {
         if (_picked is not null && !backups.Contains(_picked))
         {
             _picked = null;
         }
 
-        if (backups.Count == 0)
-        {
-            var none = Hint(Strings.OfficeSettingsNoCopies);
-            none.Margin = new Thickness(0, 8, 0, 0);
-            OfficeBlock.Children.Add(none);
-        }
-        else
-        {
-            OfficeBlock.Children.Add(CopyList(backups));
-        }
+        CopyList.Put((_allCopies ? backups : backups.Take(CopiesShown)).Select(CopyRow));
+        NoCopies.Visibility = backups.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        CopyLine.Visibility = backups.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+        MoreCopies.Content = _allCopies || backups.Count <= CopiesShown ? null : More(backups.Count - CopiesShown);
 
         var restore = Keys.Pair(SettingsKeys.Restore(_picked is not null), RestorePicked);
         restore.ToolTip = Strings.OfficeSettingsRestoreTip;
-        restore.HorizontalAlignment = HorizontalAlignment.Right;
-        restore.Margin = new Thickness(0, 8, 0, 0);
-        OfficeBlock.Children.Add(restore);
-
-        var archive = Hint(string.Format(Strings.OfficeSettingsArchive, OfficeLook.Cards(_office.Archive.Cards.Count)));
-        archive.Margin = new Thickness(0, 8, 0, 0);
-        OfficeBlock.Children.Add(archive);
+        RestorePair.Content = restore;
     }
 
-    /// «Офис в этой среде» and what turning it off does (D-601): the Office of this environment
-    /// leaves the window and the sessions, its folder stays and comes back with the switch.
-    private CheckBox OfficeSwitch(AikoEnvironment environment)
+    private Button More(int count)
     {
-        var folder = environment.OfficeFolder ?? environment.OfficeParked ?? OfficeFolders.Default(ThisComputer.Platform, Home, environment);
-        var toggle = new CheckBox
+        var words = string.Format(Strings.OfficeSettingsMore, count);
+        return Widgets.TextStop(Widgets.Text(words, "TextSmall", "QuietText", FontWeights.Normal), words, () =>
         {
-            Style = (Style)FindResource("Tick"),
-            Content = Strings.OfficeSettingsSwitch,
-            IsChecked = environment.OfficeFolder is not null,
-            Margin = new Thickness(0, 0, 0, 14),
-        };
-        Ticks.SetWhat(toggle, string.Format(Strings.OfficeSettingsSwitchHint, PageLines.PathInText(folder)));
-        toggle.Checked += (_, _) => TurnOffice(environment.Name, on: true);
-        toggle.Unchecked += (_, _) => TurnOffice(environment.Name, on: false);
-        return toggle;
+            _allCopies = true;
+            Fill();
+        });
     }
 
-    private void TurnOffice(string environment, bool on)
+    private void OnOfficeChanged(object sender, RoutedEventArgs e)
     {
-        if (_filling)
+        if (_filling || Current is not { } environment)
         {
             return;
         }
 
-        _editor.Commit(OfficeConsent.Turn(_editor.Current, environment, on, ThisComputer.Platform, Home), $"office {(on ? "on" : "off")}");
+        var on = OfficeToggle.IsChecked == true;
+        _editor.Commit(OfficeConsent.Turn(_editor.Current, environment.Name, on, ThisComputer.Platform, Home), $"office {(on ? "on" : "off")}");
     }
 
     /// "How many cards you take a day here", and with other environments the sum of the norms, by
     /// the same rule the agent tools count it with (OfficeFolders.Others, OfficeDisk.ReadOthers).
-    private static string NormHint(AikoEnvironment environment, EnvironmentSettings settings, OfficeData office)
+    private static string NormWords(AikoEnvironment environment, EnvironmentSettings settings, OfficeData office)
     {
         var others = OfficeDisk.ReadOthers(OfficeFolders.Others(settings, environment), OfficeStore.Today).Select(o => o.Office);
         var load = OfficeDay.Load(office, others);
@@ -177,26 +101,16 @@ public partial class EnvironmentPage
             : Strings.OfficeSettingsNormHint;
     }
 
-    private void WireNorm()
+    private void OnNormKeyDown(object sender, KeyEventArgs e)
     {
-        if (_normWired)
+        if (InputKeys.IsKey(e.Key, InputAction.Open))
         {
-            return;
+            CommitNorm();
+            e.Handled = true;
         }
-
-        _normWired = true;
-        _norm.Style = (Style)FindResource("NameBox");
-        _norm.Padding = new Thickness(0);
-        _norm.KeyDown += (_, e) =>
-        {
-            if (InputKeys.IsKey(e.Key, InputAction.Open))
-            {
-                CommitNorm();
-                e.Handled = true;
-            }
-        };
-        _norm.LostKeyboardFocus += (_, _) => CommitNorm();
     }
+
+    private void OnNormLeft(object sender, KeyboardFocusChangedEventArgs e) => CommitNorm();
 
     /// A number goes to the Office file, kept between 1 and the most; anything else puts the
     /// norm back as it was.
@@ -209,7 +123,7 @@ public partial class EnvironmentPage
 
         _committing = true;
         string? refused = null;
-        if (int.TryParse(_norm.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var norm) && norm != office.Office.DailyNorm
+        if (int.TryParse(NormBox.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var norm) && norm != office.Office.DailyNorm
             && office.Change(o => OfficeDay.SetDailyNorm(o, norm)) is { Done: false } result)
         {
             // The settings stand outside the scene of the Office, so the trouble with the files is
@@ -217,81 +131,23 @@ public partial class EnvironmentPage
             refused = OfficeLook.Refusal(result) ?? office.Trouble ?? Strings.OfficeBusy;
         }
 
-        _norm.Text = office.Office.DailyNorm.ToString(CultureInfo.InvariantCulture);
+        NormBox.Text = office.Office.DailyNorm.ToString(CultureInfo.InvariantCulture);
         if (Current is { } environment)
         {
             FillOffice(environment, _editor.Current);
         }
 
-        if (refused is not null)
-        {
-            ShowNote(refused);
-        }
-
+        Say(NormProblem, refused);
         _committing = false;
     }
 
-    private PixelBorder CopyList(IReadOnlyList<OfficeBackup> backups)
-    {
-        var list = new StackPanel();
-        var shown = _allCopies ? backups : backups.Take(CopiesShown).ToList();
-        foreach (var backup in shown)
+    private EdgeRow CopyRow(OfficeBackup backup) =>
+        new(CopyLabel(backup), aside: CardsIn(backup) is { } count ? OfficeLook.Cards(count) : null, chosen: backup == _picked, pick: () =>
         {
-            list.Children.Add(CopyRow(backup));
-        }
-
-        if (!_allCopies && backups.Count > CopiesShown)
-        {
-            var more = Row(new TextBlock { Text = string.Format(Strings.OfficeSettingsMore, backups.Count - CopiesShown), Style = (Style)FindResource("RowHint"), Foreground = Tokens.Brush("QuietText") }, null, chosen: false);
-            more.MouseLeftButtonUp += (_, _) =>
-            {
-                _allCopies = true;
-                Fill();
-            };
-            list.Children.Add(more);
-        }
-
-        return new PixelBorder
-        {
-            BorderBrush = Tokens.Brush("Hairline"),
-            BorderThickness = new Thickness(1),
-            Margin = new Thickness(0, 8, 0, 0),
-            Child = list,
-        };
-    }
-
-    private Grid CopyRow(OfficeBackup backup)
-    {
-        var chosen = backup == _picked;
-        var when = new TextBlock { Text = CopyLabel(backup), Style = (Style)FindResource("RowHint"), Foreground = Tokens.Brush(chosen ? "Ink" : "Muted"), TextWrapping = TextWrapping.NoWrap };
-        var cards = CardsIn(backup) is { } count
-            ? new TextBlock { Text = OfficeLook.Cards(count), Style = (Style)FindResource("RowNote"), Foreground = Tokens.Brush("QuietText"), VerticalAlignment = VerticalAlignment.Center }
-            : null;
-        var row = Row(when, cards, chosen);
-        row.MouseLeftButtonUp += (_, _) =>
-        {
-            _picked = backup;
+            _picked = backup == _picked ? null : backup;
+            Say(CopySaid, null);
             Fill();
-        };
-        return row;
-    }
-
-    /// One line of the list of copies: brighter words under the mouse (D-540), raised when chosen.
-    private static Grid Row(TextBlock text, TextBlock? aside, bool chosen)
-    {
-        var line = new DockPanel { Margin = new Thickness(10, 4, 10, 4) };
-        if (aside is not null)
-        {
-            DockPanel.SetDock(aside, Dock.Right);
-            line.Children.Add(aside);
-        }
-
-        line.Children.Add(text);
-        var row = new Grid { Background = chosen ? Tokens.Brush("Raised") : Brushes.Transparent, Cursor = Cursors.Hand };
-        row.Children.Add(line);
-        Hover.On(row);
-        return row;
-    }
+        });
 
     /// "today, 09:00", "yesterday, 09:00", "21 ноября, 09:00": the day of the copy and the time it
     /// was made.
@@ -366,19 +222,14 @@ public partial class EnvironmentPage
         }
 
         Fill();
-        ShowNote(restored ? string.Format(Strings.OfficeSettingsRestored, label) : Strings.OfficeBusy);
+        CopySaid.Foreground = Tokens.Brush(restored ? "Positive" : "Caution");
+        Say(CopySaid, restored ? string.Format(Strings.OfficeSettingsRestored, label) : Strings.OfficeBusy);
     }
 
-    /// A label of the block in the style of the labels beside it: no tone of its own.
-    private TextBlock Label(string text, double top) => new()
+    /// A line that is there only while it has something to say.
+    private static void Say(TextBlock line, string? words)
     {
-        Text = text,
-        Style = (Style)FindResource("SectionLabel"),
-        Margin = new Thickness(0, top, 0, 6),
-    };
-
-    /// The name of a row, as «Every other folder opens here» in the column beside it.
-    private TextBlock RowName(string text) => new() { Text = text, Style = (Style)FindResource("RowName"), TextWrapping = TextWrapping.Wrap };
-
-    private TextBlock Hint(string text) => new() { Text = text, Style = (Style)FindResource("RowHint"), Foreground = Tokens.Brush("QuietText") };
+        line.Text = words ?? "";
+        line.Visibility = words is null ? Visibility.Collapsed : Visibility.Visible;
+    }
 }

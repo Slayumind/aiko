@@ -56,14 +56,6 @@
   <Color x:Key="HairlineColor">#38FFFFFF</Color>
   <SolidColorBrush x:Key="Hairline" Color="{StaticResource HairlineColor}" />
 
-  <!-- A place a little lighter than the page: a pinned folder, the spot where a dragged card goes. Never under the mouse: the hover only brightens words and icons. -->
-  <Color x:Key="SoftFillColor">#12FFFFFF</Color>
-  <SolidColorBrush x:Key="SoftFill" Color="{StaticResource SoftFillColor}" />
-
-  <!-- A block that stands a little apart from the page. -->
-  <Color x:Key="BlockFillColor">#08FFFFFF</Color>
-  <SolidColorBrush x:Key="BlockFill" Color="{StaticResource BlockFillColor}" />
-
   <!-- The crimson of the system itself. It is a mass and nothing else: never a mark beside a head, never a colour of words and never a state. It is always a filled block; danger is a line, a frame and a word. Words on it stand in a hole of OnPulse. -->
   <Color x:Key="PulseColor">#FFFD2A62</Color>
   <SolidColorBrush x:Key="Pulse" Color="{StaticResource PulseColor}" />
@@ -218,7 +210,7 @@
   <sys:Double x:Key="MotionScreen">180</sys:Double>
   <sys:Double x:Key="MotionHover">240</sys:Double>
 
-  <!-- The curves: every motion, the release of a press, what goes away. -->
+  <!-- The curves: every motion, what goes away. -->
 
   <!-- Limits speak as Claude Code does: white below 75 %, yellow from 75 %, orange (Caution) from 90 %, red (Destructive) at 100 %. The percent on the chip of an environment and the title of the session take the full colour. -->
   <Color x:Key="LimitNearColor">#FFF2CA1B</Color>
