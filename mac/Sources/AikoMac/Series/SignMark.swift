@@ -44,6 +44,23 @@ struct SignMark: View {
     }
 }
 
+/// The sign alone on a filled square, such as a colour that is chosen: in the tone of the ground under
+/// it, its letter in the middle. A text would stand by its line and not by its letter. The twin of
+/// SignMark.On; for the signs that are text and as high as a small letter.
+struct SignOn: View {
+    let sign: StateSign
+    let tone: Color
+    var size = Theme.textBody
+
+    var body: some View {
+        let face = Theme.monoFont(size, weight: .medium)
+        Text(StateSigns.text(sign))
+            .font(Theme.mono(size, weight: .medium))
+            .foregroundStyle(tone)
+            .offset(y: (face.xHeight - face.ascender - face.descender) / 2)
+    }
+}
+
 /// The sign alone, as wide as itself. The characters of the font are not of one size: «*» and «~»
 /// are small, «-» is a dot. So «* ~ / -» are drawn as lines with the stem of the type, all as high
 /// as «?» and standing on the line of the text (D-562). The others stay text.

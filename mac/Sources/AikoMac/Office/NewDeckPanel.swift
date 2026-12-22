@@ -255,10 +255,10 @@ struct NewDeckPanel: View {
                 Rectangle()
                     .fill(OfficeLook.deckColour(name))
                     .frame(width: 18, height: 18)
-                    // The chosen colour has a line of Ink 2 points away from it.
+                    // The chosen colour carries the sign of a yes: a line around it is the focus of the keyboard.
                     .overlay {
                         if name == model.color {
-                            Rectangle().strokeBorder(Theme.ink, lineWidth: Theme.iconLine).padding(-3)
+                            SignOn(sign: .done, tone: Theme.background)
                         }
                     }
                     .contentShape(Rectangle())

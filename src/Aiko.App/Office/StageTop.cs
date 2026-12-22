@@ -10,8 +10,8 @@ namespace Aiko.App;
 /// is left of their line, so the choices stand at the right edge. Parts stand Space14 apart, lines
 /// Space4, and the parts of a line stand on one baseline: the last line of the head and of the
 /// words (.kx-headline, align-items: last baseline). A name that a person wrote can be any length:
-/// as Cut it gives way first, down to CutFloor, then the quiet words leave, and only then a part
-/// goes to a new line. The words are whole or not there: a count cut in the middle is another count.
+/// beside a name set as Cut the quiet words leave first, whole, because a count cut in the middle is
+/// another count. Then the name is cut, down to CutFloor, and only then a part goes to a new line.
 ///
 ///     var top = new StageTop { Grow = words };
 ///     top.Children.Add(head); top.Children.Add(words); top.Children.Add(choice);
@@ -24,7 +24,7 @@ sealed class StageTop : Panel
     /// The part that takes the rest of its line.
     public FrameworkElement? Grow { get; init; }
 
-    /// The part that is cut before the others lose their place, such as the name of a deck.
+    /// The part that is cut once the quiet words have left, such as the name of a deck.
     public FrameworkElement? Cut { get; init; }
 
     /// The least width of the cut part: an icon and the first letters of a name.
@@ -114,9 +114,9 @@ sealed class StageTop : Panel
         // A whole number up: a name must not lose a letter to the rounding of the layout.
         var natural = Math.Ceiling(Cut.DesiredSize.Width);
         var others = InternalChildren.Cast<UIElement>().Where(part => !ReferenceEquals(part, Cut) && !ReferenceEquals(part, Grow)).Sum(part => part.DesiredSize.Width + Across);
-        double Room(double taken) => Math.Min(natural, Math.Max(CutFloor, width - others - taken));
-        var cut = Room(words + Across);
-        return cut + Across + words + others <= width + Slack ? (cut, words) : (Room(0), 0);
+        return natural + Across + words + others <= width + Slack
+            ? (natural, words)
+            : (Math.Min(natural, Math.Max(CutFloor, width - others)), 0);
     }
 
     protected override Size ArrangeOverride(Size final)

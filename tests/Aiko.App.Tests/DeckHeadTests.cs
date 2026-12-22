@@ -87,10 +87,11 @@ public sealed class DeckHeadTests : IDisposable
 
     [Theory]
     [InlineData(468, false)]
-    [InlineData(640, true)]
-    [InlineData(748, true)]
-    [InlineData(1108, true)]
-    public void A_long_name_of_a_deck_is_cut_before_anything_else_in_the_top_line(double width, bool said) => Window.Run(() =>
+    [InlineData(640, false)]
+    [InlineData(748, false)]
+    [InlineData(1108, false)]
+    [InlineData(1700, true)]
+    public void A_long_name_of_a_deck_is_cut_and_the_release_and_the_scale_are_whole(double width, bool said) => Window.Run(() =>
     {
         const string name = "A place for people and agents who plan and write one long story together, every day of the year";
         var month = OfficeStore.Today.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture);
@@ -119,6 +120,25 @@ public sealed class DeckHeadTests : IDisposable
         {
             Assert.True(right.Left - left.Right >= Tokens.Get<double>("Space14") - 0.5, $"the gap is {right.Left - left.Right}");
         }
+    });
+
+    [Theory]
+    [InlineData(560)]
+    [InlineData(600)]
+    [InlineData(640)]
+    [InlineData(680)]
+    [InlineData(720)]
+    [InlineData(760)]
+    public void The_quiet_words_leave_before_a_name_of_a_deck_loses_a_letter(double width) => Window.Run(() =>
+    {
+        // As long as a real name of two words. A window of 640 folds the column, so its stage is 640 too.
+        const string name = "Garden Diaries";
+        var month = OfficeStore.Today.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture);
+        var scene = Deck(DeckScale.Day, width, $$"""[{ "number": 1, "deck": "GAME", "name": "First of many", "month": "{{month}}", "order": 0 }]""", name);
+
+        var top = Assert.Single(Window.All<StageTop>(scene));
+        var whole = Assert.Single(Window.All<System.Windows.Controls.TextBlock>(top), text => text.Text == name);
+        Assert.True(whole.ActualWidth >= Natural(whole) - 0.5, $"the name has {whole.ActualWidth} of {Natural(whole)}");
     });
 
     [Theory]
