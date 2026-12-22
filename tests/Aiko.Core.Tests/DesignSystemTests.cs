@@ -475,11 +475,17 @@ public class DesignSystemTests
         var controls = File.ReadAllText(Path.Combine(App, "Theme", "Controls.xaml"));
         foreach (var style in new[] { "Tick", "Dot" })
         {
-            var body = Regex.Match(controls, $@"<Style x:Key=""{style}"".*?</Style>", RegexOptions.Singleline).Value;
-            Assert.Contains("[x]", body);
+            var body = Regex.Match(controls, $@"<Style x:Key=""{style}"".*?\n  </Style>", RegexOptions.Singleline).Value;
+            Assert.Matches("""Text="\[" /><Run x:Name="Sign" Text=" " Foreground="\{StaticResource Positive\}" /><Run Text="\]" />""", body);
+            Assert.Contains(@"TargetName=""Sign"" Property=""Text"" Value=""x""", body);
             Assert.DoesNotContain("PixelBorder", body);
         }
     }
+
+    /// What a person pressed, moved or saved lands with a spice of Keyline or a soft curve: nothing in
+    /// the window goes past its place and comes back.
+    [Fact]
+    public void Nothing_in_the_window_springs() => NoneMatch(@"\bSpring\b", Sources("*.cs"));
 
     /// Two screens built in parallel each added the deck colours, and the merge kept both copies. The
     /// build does not see it; the window fails when it loads the tokens. A second copy also counts

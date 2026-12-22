@@ -60,40 +60,17 @@
 
     <!-- Only worth showing when Aiko lives in the island; in the tray it changes nothing. -->
     <local:RevealPanel x:Name="IslandOnly">
-      <Grid Margin="0,12,0,0">
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="*" />
-          <ColumnDefinition Width="Auto" />
-        </Grid.ColumnDefinitions>
-        <TextBlock Text="{x:Static core:Strings.HideIslandInFullScreen}" Style="{StaticResource RowName}"
-                   TextWrapping="Wrap" Margin="0,0,12,0" />
-        <ToggleButton x:Name="HideInFullScreen" Grid.Column="1" Style="{StaticResource Switch}"
-                      Checked="OnHideChanged" Unchecked="OnHideChanged" />
-      </Grid>
+      <CheckBox x:Name="HideInFullScreen" Style="{StaticResource Tick}" Content="{x:Static core:Strings.HideIslandInFullScreen}" Margin="0,12,0,0"
+                Checked="OnHideChanged" Unchecked="OnHideChanged" />
     </local:RevealPanel>
 
     <TextBlock Text="{x:Static core:Strings.SectionStartupAndUpdates}" Style="{StaticResource SectionLabel}" Margin="0,22,0,8" />
-    <Grid Margin="0,0,0,10">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="*" />
-        <ColumnDefinition Width="Auto" />
-      </Grid.ColumnDefinitions>
-      <TextBlock Text="{x:Static core:Strings.StartWithWindows}" Style="{StaticResource RowName}" Margin="0,0,12,0" />
-      <ToggleButton x:Name="RunAtStartup" Grid.Column="1" Style="{StaticResource Switch}"
-                    Checked="OnStartupChanged" Unchecked="OnStartupChanged" />
-    </Grid>
+    <CheckBox x:Name="RunAtStartup" Style="{StaticResource Tick}" Content="{x:Static core:Strings.StartWithWindows}" Margin="0,0,0,10"
+              Checked="OnStartupChanged" Unchecked="OnStartupChanged" />
     <!-- Only worth showing when Aiko starts with Windows: off, it opens only the tray (D-350). -->
     <local:RevealPanel x:Name="StartupOnly">
-      <Grid Margin="0,0,0,10">
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="*" />
-          <ColumnDefinition Width="Auto" />
-        </Grid.ColumnDefinitions>
-        <TextBlock Text="{x:Static core:Strings.OpenTerminalAtStartup}" Style="{StaticResource RowName}"
-                   TextWrapping="Wrap" Margin="0,0,12,0" />
-        <ToggleButton x:Name="TerminalAtStartup" Grid.Column="1" Style="{StaticResource Switch}"
-                      Checked="OnTerminalAtStartupChanged" Unchecked="OnTerminalAtStartupChanged" />
-      </Grid>
+      <CheckBox x:Name="TerminalAtStartup" Style="{StaticResource Tick}" Content="{x:Static core:Strings.OpenTerminalAtStartup}" Margin="0,0,0,10"
+                Checked="OnTerminalAtStartupChanged" Unchecked="OnTerminalAtStartupChanged" />
     </local:RevealPanel>
     <!-- The switch itself lives on the privacy page: it is a consent, not a preference. The
          button stays here, because pressing it is the person's own action (D-113). -->

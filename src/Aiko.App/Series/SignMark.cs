@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -65,6 +66,28 @@ static class SignMark
             ? new InlineUIContainer(Lines(characters, text)) { BaselineAlignment = BaselineAlignment.Baseline }
             : new Run(characters));
         return text;
+    }
+
+    /// The sign alone on a filled square, such as a colour that is chosen: in the tone of the ground
+    /// under it, its drawing in the middle. A text would stand by its line and not by its letter.
+    public static Path On(StateSign sign, string tone, string size = "TextBody")
+    {
+        var letter = new FormattedText(
+            StateSigns.Text(sign), CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+            new Typeface(Tokens.Mono, FontStyles.Normal, FontWeights.Medium, FontStretches.Normal), Tokens.Get<double>(size), Brushes.Black, 1)
+            .BuildGeometry(default);
+        var drawn = letter.Bounds;
+        letter.Transform = new TranslateTransform(-drawn.X, -drawn.Y);
+        return new Path
+        {
+            Data = letter,
+            Fill = Tokens.Brush(tone),
+            Width = drawn.Width,
+            Height = drawn.Height,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            IsHitTestVisible = false,
+        };
     }
 
     /// A sign with a number after it, for counts of sessions on the island and on the tabs. The sign

@@ -77,20 +77,12 @@
           <TextBlock x:Name="OpenedLine" Text="{x:Static core:Strings.ClaudeOpened}" Style="{StaticResource RowHint}" Margin="0,6,0,0" />
         </local:RevealPanel>
 
-        <Grid Margin="0,14,0,0">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="Auto" />
-          </Grid.ColumnDefinitions>
-          <TextBlock Text="{x:Static core:Strings.DirectMode}" Style="{StaticResource RowName}" FontSize="{StaticResource TextBody}" />
-          <ToggleButton x:Name="DirectToggle" Grid.Column="1" Style="{StaticResource Switch}"
-                        Checked="OnDirectChanged" Unchecked="OnDirectChanged" />
-        </Grid>
         <!--
           The one control in Aiko that reads an access token. Somebody has to be able to decide before
-          they flip it, not after, so the whole explanation sits right under it.
+          they turn it on, not after, so the whole explanation sits right under its name.
         -->
-        <TextBlock x:Name="DirectWhat" Style="{StaticResource RowHint}" Margin="0,6,0,0" />
+        <CheckBox x:Name="DirectToggle" Style="{StaticResource Tick}" Content="{x:Static core:Strings.DirectMode}" FontSize="{StaticResource TextBody}" Margin="0,14,0,0"
+                  Checked="OnDirectChanged" Unchecked="OnDirectChanged" />
 
         <!-- The accounts of the other agents, then the agent of new conversations (D-648, D-649). -->
         <StackPanel x:Name="AgentAccounts" />
@@ -144,16 +136,8 @@
         <StackPanel x:Name="BoundList" />
         <ContentControl x:Name="FolderPairs" HorizontalAlignment="Right" Margin="0,4,0,0" Focusable="False" />
         <ContentControl x:Name="UnbindHost" Focusable="False" />
-        <Grid x:Name="DefaultRow" Margin="0,14,0,0">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="Auto" />
-          </Grid.ColumnDefinitions>
-          <TextBlock Text="{x:Static core:Strings.DefaultForRest}" Style="{StaticResource RowName}" TextWrapping="Wrap"
-                     VerticalAlignment="Center" Margin="0,0,12,0" />
-          <ToggleButton x:Name="DefaultToggle" Grid.Column="1" Style="{StaticResource Switch}" VerticalAlignment="Center"
-                        Checked="OnDefaultChanged" Unchecked="OnDefaultChanged" />
-        </Grid>
+        <CheckBox x:Name="DefaultToggle" Style="{StaticResource Tick}" Content="{x:Static core:Strings.DefaultForRest}" Margin="0,14,0,0"
+                  Checked="OnDefaultChanged" Unchecked="OnDefaultChanged" />
         <TextBlock x:Name="OneEnvironmentNote" Style="{StaticResource RowHint}" TextWrapping="Wrap" />
       </StackPanel>
 

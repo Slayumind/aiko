@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Threading;
 using Aiko.Core;
 using Aiko.Core.Office;
@@ -99,6 +100,36 @@ public sealed class DeckPanelKeysTests : IDisposable
             Assert.True(room.Contains(ring), $"the ring of {choice.ToolTip} is {ring} in {room}");
         }
     });
+
+    [Fact]
+    public void The_chosen_colour_carries_a_sign_and_no_line_around_it() => InPanel(edit: false, (scene, _, _) =>
+    {
+        // A line around a colour is the focus of the keyboard: two lines alike would not say which is chosen.
+        var ground = Tokens.Colour("BackgroundColor");
+        foreach (var colour in OfficeDecks.Colors)
+        {
+            Colour(scene, colour).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            scene.UpdateLayout();
+
+            foreach (var other in OfficeDecks.Colors)
+            {
+                var face = Colour(scene, other);
+                Assert.DoesNotContain(Window.All<Border>(face), line => line.BorderThickness.Left > 0);
+                var signs = Window.All<System.Windows.Shapes.Path>(face).ToList();
+                Assert.Equal(other == colour ? 1 : 0, signs.Count);
+                foreach (var sign in signs)
+                {
+                    Assert.Equal(ground, ((SolidColorBrush)sign.Fill).Color);
+                    var middle = sign.TranslatePoint(new Point(sign.ActualWidth / 2, sign.ActualHeight / 2), face);
+                    Assert.Equal(face.ActualWidth / 2, middle.X, 0.5);
+                    Assert.Equal(face.ActualHeight / 2, middle.Y, 0.5);
+                }
+            }
+        }
+    });
+
+    private static Button Colour(OfficeScene scene, string name) =>
+        Assert.Single(Window.All<Button>(Assert.Single(Window.All<OfficeNewDeckPanel>(scene))), button => Equals(button.ToolTip, name));
 
     private string Office => Path.Combine(_home.Root, "office", "office.json");
 

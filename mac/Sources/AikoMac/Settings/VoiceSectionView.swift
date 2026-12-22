@@ -16,11 +16,10 @@ struct VoiceSectionView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Control.sectionLabel(Strings.voiceLabel).padding(.top, 22).padding(.bottom, 8)
-            SwitchRow(title: Strings.voiceToggle, isOn: state.app.voiceInput) { on in
+            SwitchRow(title: Strings.voiceToggle, isOn: state.app.voiceInput, under: Strings.voiceToggleWhat) { on in
                 state.change { $0.voiceInput = on }
                 if on && state.app.voiceEngine == .local { model.startDownload() }
             }
-            Control.rowHint(Strings.voiceToggleWhat).padding(.top, 6)
 
             // The language Whisper hears, apart from the language of the interface (D-326).
             Control.sectionLabel(Strings.voiceLanguageLabel).padding(.top, 22).padding(.bottom, 4)

@@ -61,8 +61,6 @@ static class Motion
 
     public static IEasingFunction Standard { get; } = Freeze(new BezierEase(CubicBezier.Standard));
 
-    public static IEasingFunction Spring { get; } = Freeze(new BezierEase(CubicBezier.Spring));
-
     /// For what goes away: slow at the start and fast at the end. With Standard a fade loses most of
     /// its colour in the first third and reads as a jump.
     public static IEasingFunction Exit { get; } = Freeze(new BezierEase(new CubicBezier(0.4, 0, 1, 1)));
@@ -101,8 +99,8 @@ static class Motion
         // Pressed at once; the pointer leaving undoes the look and coming back restores it, as long
         // as the button is still held (react-aria usePress).
         element.PreviewMouseLeftButtonDown += (_, _) => ScaleTo(scale, PressedScale, Press, Standard);
-        element.PreviewMouseLeftButtonUp += (_, _) => ScaleTo(scale, 1, Screen, Spring);
-        element.MouseLeave += (_, _) => ScaleTo(scale, 1, Screen, Spring);
+        element.PreviewMouseLeftButtonUp += (_, _) => ScaleTo(scale, 1, Screen, Standard);
+        element.MouseLeave += (_, _) => ScaleTo(scale, 1, Screen, Standard);
         element.MouseEnter += (_, e) =>
         {
             if (e.LeftButton == System.Windows.Input.MouseButtonState.Pressed && element.IsMouseCaptureWithin)

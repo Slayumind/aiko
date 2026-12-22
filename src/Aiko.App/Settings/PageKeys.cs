@@ -286,19 +286,9 @@ static class PageLines
     /// A tick box of a question with a quiet line under its words, as the questions had before.
     public static CheckBox Tick(string words, FrameworkElement? under = null)
     {
-        var text = new StackPanel();
-        text.Children.Add(new TextBlock { Text = words, TextWrapping = TextWrapping.Wrap, Foreground = Tokens.Brush("Ink") });
-        if (under is not null)
-        {
-            text.Children.Add(under);
-        }
-
-        return new CheckBox
-        {
-            Style = SettingsStyles.Of("Tick"),
-            Content = text,
-            Margin = new Thickness(0, 8, 0, 0),
-        };
+        var tick = new CheckBox { Style = SettingsStyles.Of("Tick"), Content = words, Margin = new Thickness(0, 8, 0, 0) };
+        Ticks.SetWhat(tick, under);
+        return tick;
     }
 
     /// A quiet line under the words of a tick box.

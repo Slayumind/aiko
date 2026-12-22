@@ -10,6 +10,9 @@ import SwiftUI
 struct PersonalityPageView: View {
     @ObservedObject var state: SettingsState
 
+    /// Her face at the title: another one when the person changes her temperament.
+    @State private var face = AikoFace.fresh
+
     /// A commit Aiko would write for the sample fix. It is English in every language, like any
     /// commit.
     private static let sampleCommit = "Round reset countdown to the nearest minute"
@@ -47,7 +50,7 @@ struct PersonalityPageView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10) {
-                ChibiFace(size: 26)
+                ChibiFace(size: 26, face: face)
                 Control.pageTitle(Strings.navPersonality)
             }
 
@@ -97,23 +100,13 @@ struct PersonalityPageView: View {
         let ownStyle = environment.persona ? ClaudeSettingsFile.userOutputStyle(folder) : nil
 
         return VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8) {
-                Text(name)
-                    .font(Theme.mono(Theme.textBody))
-                    .foregroundStyle(Theme.ink)
-                    .lineLimit(1)
-                if !plan.isEmpty { Chip(text: plan) }
-                Spacer(minLength: 12)
-
-                // A screen reader hears the environment, because the switch itself has no word
-                // on it.
-                AikoSwitch(isOn: environment.persona) { setPersona(name, $0) }
-                    .accessibilityElement()
-                    .accessibilityLabel(name)
-                    .accessibilityValue(environment.persona ? "1" : "0")
-                    .accessibilityAddTraits(.isToggle)
-                    .accessibilityAction { setPersona(name, !environment.persona) }
-            }
+            // A screen reader hears the environment, because the name shares its place with the plan.
+            Tick(isOn: environment.persona, title: name, size: Theme.textBody, chip: plan) { setPersona(name, !environment.persona) }
+                .accessibilityElement()
+                .accessibilityLabel(name)
+                .accessibilityValue(environment.persona ? "1" : "0")
+                .accessibilityAddTraits(.isToggle)
+                .accessibilityAction { setPersona(name, !environment.persona) }
 
             Reveal(isOpen: ownStyle != nil) {
                 Text(Strings.format(Strings.personaOwnStyle, ownStyle ?? ""))
@@ -121,6 +114,7 @@ struct PersonalityPageView: View {
                     .foregroundStyle(Theme.caution)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 4)
+                    .padding(.leading, Tick.indent)
             }
         }
         .padding(.horizontal, 12)
@@ -146,6 +140,7 @@ struct PersonalityPageView: View {
         var next = state.persona
         next.temperament = temperament
         state.savePersona(next)
+        face = FaceShuffle.next(face, roll: .random(in: 0..<1))
 
         // The persona text changed, so installed plugins take it for the next session.
         PluginSync.personaChanged()

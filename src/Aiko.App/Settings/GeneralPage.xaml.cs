@@ -541,7 +541,7 @@ public partial class GeneralPage : UserControl, IKeyedPage
         var second = environments.Second(Home);
         _restartBin.IsChecked = false;
         _restartBin.Visibility = second is null ? Visibility.Collapsed : Visibility.Visible;
-        ((TextBlock)((StackPanel)_restartBin.Content).Children[0]).Text =
+        _restartBin.Content =
             second is null ? "" : string.Format(Strings.RestartBin, System.IO.Path.GetFileName(second.ConfigDirectories[0]));
 
         // Under the words of the box when there is one; alone when there is not.

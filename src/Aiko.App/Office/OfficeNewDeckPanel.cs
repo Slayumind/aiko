@@ -382,8 +382,8 @@ sealed class OfficeNewDeckPanel : FloatingPanel
             face.Children.Add(new Border { Background = OfficeLook.DeckBrush(color) });
             if (color == _color)
             {
-                // The chosen colour has a line of Ink 2 px away from it.
-                face.Children.Add(new PixelBorder { BorderBrush = Tokens.Brush("Ink"), BorderThickness = new Thickness(1), Margin = new Thickness(-3) });
+                // The chosen colour carries the sign of a yes: a line around it is the focus of the keyboard.
+                face.Children.Add(SignMark.On(StateSign.Done, "Background"));
             }
 
             var button = Choice(face, () =>
