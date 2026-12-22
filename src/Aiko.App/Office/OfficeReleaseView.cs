@@ -72,7 +72,7 @@ sealed class OfficeReleaseView : OfficeView
             return;
         }
 
-        if (InputKeys.IsKey(e.Key, Aiko.Core.Series.InputAction.Back) && Keyboard.Modifiers == ModifierKeys.None)
+        if (InputKeys.IsKey(e.Key, Aiko.Core.Series.InputAction.Back) && InputKeys.Held == ModifierKeys.None)
         {
             if (!_page.CloseQuestion())
             {
@@ -83,6 +83,6 @@ sealed class OfficeReleaseView : OfficeView
             return;
         }
 
-        e.Handled = _page.PressKey(InputKeys.Pressed(e), Keyboard.Modifiers, e.IsRepeat, typing: false);
+        e.Handled = _page.PressKey(InputKeys.Pressed(e), InputKeys.Held, e.IsRepeat, typing: false);
     }
 }

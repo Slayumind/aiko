@@ -7,20 +7,6 @@
     ]
   ],
   [
-    "SwitchOff",
-    [
-      "Off",
-      "Выкл"
-    ]
-  ],
-  [
-    "SwitchOn",
-    [
-      "On",
-      "Вкл"
-    ]
-  ],
-  [
     "CardSession",
     [
       "5 hours",
@@ -3239,20 +3225,6 @@
     }
   ],
   [
-    "DockBadgesOffMac",
-    [
-      "macOS does not let Aiko put the number on its Dock icon.",
-      "macOS не даёт Aiko ставить число на значок в Dock."
-    ]
-  ],
-  [
-    "DockBadgesSettingsMac",
-    [
-      "Notification settings",
-      "Настройки уведомлений"
-    ]
-  ],
-  [
     "ClaudeDidNotOpen",
     [
       "Claude Code did not open. Try again; the log has the details.",
@@ -3478,8 +3450,8 @@
   [
     "VoiceKeyLabel",
     [
-      "Key",
-      "Ключ"
+      "key",
+      "ключ"
     ]
   ],
   [

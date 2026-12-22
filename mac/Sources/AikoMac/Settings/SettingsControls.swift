@@ -17,6 +17,15 @@ enum Control {
             .foregroundStyle(Lit(Theme.quietText))
     }
 
+    /// The caption over a block of a page, with the room that parts two blocks. The twin of BlockLabel.
+    static func blockLabel(_ text: String) -> some View {
+        Text(text)
+            .font(Theme.mono(Theme.textSmall))
+            .foregroundStyle(Lit(Theme.quietText))
+            .padding(.top, 28)
+            .padding(.bottom, Theme.space8)
+    }
+
     static func rowName(_ text: String) -> some View {
         Text(text)
             .font(Theme.mono(Theme.textSmall))
@@ -78,72 +87,49 @@ struct Chip: View {
     }
 }
 
-/// Both values stand in a row and the chosen one is in brackets: Off [On] (D-438). The brackets
-/// of the other value keep their place, so nothing moves when it flips.
-struct AikoSwitch: View {
-    let isOn: Bool
-    var enabled = true
-    let set: (Bool) -> Void
-
-    @State private var hovering = false
-
-    var body: some View {
-        HStack(spacing: 8) {
-            value(Strings.switchOff, chosen: !isOn, tone: Theme.ink)
-            value(Strings.switchOn, chosen: isOn, tone: Theme.positive)
-        }
-        .padding(.vertical, 3)
-        .opacity(enabled ? 1 : 0.5)
-        .contentShape(Rectangle())
-        .onHoverFading { hovering = $0 && enabled }
-        .onTapGesture { if enabled { set(!isOn) } }
-    }
-
-    private func value(_ word: String, chosen: Bool, tone: Color) -> some View {
-        let ink = chosen ? tone : (hovering ? Theme.ink : Theme.quietText)
-        let brackets = chosen ? ink : Color.clear
-        return (Text("[").foregroundColor(brackets) + Text(word).foregroundColor(ink) + Text("]").foregroundColor(brackets))
-            .font(Theme.mono(Theme.textBody, weight: chosen ? .medium : .regular))
-    }
-}
-
-/// A card you pick, with a small picture of a screen inside: the choice is seen and not read.
-struct PickCard<Content: View>: View {
+/// A place where Aiko waits: a small picture of a screen and its name, so the choice is seen and not
+/// read. The chosen name is in brackets, and its picture has a line of Ink.
+struct PlaceCard: View {
+    let name: String
+    let show: ScreenPicture.Where
     let chosen: Bool
     let pick: () -> Void
-    @ViewBuilder let content: () -> Content
 
     @State private var hovering = false
 
     var body: some View {
-        content()
-            .padding(11)
-            .frame(maxWidth: .infinity)
-            .lit(hovering)
-            .background(chosen ? Theme.raised : .clear)
-            .hairlineFrame()
-            .contentShape(Rectangle())
-            .onHoverFading { hovering = $0 }
-            .onTapGesture(perform: pick)
+        VStack(alignment: .leading, spacing: Theme.space6) {
+            ScreenPicture(show: show)
+                .hairlineFrame(chosen ? Theme.ink : hovering ? Theme.muted : Theme.hairline)
+            Text(BracketChoice.bracketed(name, chosen))
+                .font(Theme.mono(Theme.textBody))
+                .foregroundStyle(chosen ? Theme.ink : hovering ? Theme.muted : Theme.quietText)
+        }
+        .frame(width: 170, alignment: .leading)
+        .contentShape(Rectangle())
+        .onHoverFading { hovering = $0 }
+        .onTapGesture(perform: pick)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(name)
+        .accessibilityAddTraits(chosen ? [.isButton, .isSelected] : .isButton)
     }
 }
 
 /// The one yes or no of the window (Keyline): «[x]» or «[ ]», then the words, which wrap, and a quiet
 /// line under them that says what the choice does. The brackets are quiet, the sign is Positive. The
 /// whole row hears the click, and the words grow one step brighter under the mouse. The twin of the
-/// Tick and Dot styles in Controls.xaml.
+/// Tick style in Controls.xaml.
 struct Tick: View {
     let isOn: Bool
     let title: String
     var under: String?
-    var underTone = Theme.quietText
-    var medium = false
     var size: CGFloat = Theme.textSmall
     /// A short word beside the name, such as the plan of an environment.
     var chip = ""
     let press: () -> Void
 
     @State private var hovering = false
+    @FocusState private var focused: Bool
 
     /// How far the words stand from the left: «[x]» and the room after it.
     static let indent: CGFloat = 30
@@ -155,17 +141,17 @@ struct Tick: View {
                 + Text("]").foregroundColor(Theme.quietText))
                 .font(Theme.mono(size))
                 .frame(width: Self.indent, alignment: .leading)
-            VStack(alignment: .leading, spacing: medium ? 4 : 2) {
+            VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 8) {
                     Text(title)
-                        .font(Theme.mono(size, weight: medium ? .medium : .regular))
+                        .font(Theme.mono(size))
                         .foregroundStyle(hovering ? Theme.ink : Theme.muted)
                     if !chip.isEmpty { Chip(text: chip) }
                 }
                 if let under {
                     Text(under)
                         .font(Theme.mono(Theme.textSmall))
-                        .foregroundStyle(underTone)
+                        .foregroundStyle(Theme.quietText)
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -174,19 +160,54 @@ struct Tick: View {
         .contentShape(Rectangle())
         .onHoverFading { hovering = $0 }
         .onTapGesture(perform: press)
+        .focusable()
+        .focused($focused)
+        .focusEffectDisabled()
+        .onKeyPress(.space, phases: .down) { _ in
+            press()
+            return .handled
+        }
+        .focusRing(focused)
+        // VoiceOver hears one tick: its name with the chip, on or off, and what it does.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(chip.isEmpty ? title : title + ", " + chip)
+        .accessibilityValue(isOn ? "1" : "0")
+        .accessibilityHint(under ?? "")
+        .accessibilityAddTraits(.isToggle)
+        .accessibilityAction(.default, press)
     }
 }
 
-/// A quiet line of a question, under its words and ticks.
+extension View {
+    /// The focus of the keyboard (Keyline): a line of Ink around the thing, on a ring of Background
+    /// that fills the gap. The twin of Widgets.FocusRing.
+    func focusRing(_ focused: Bool) -> some View {
+        overlay {
+            if focused {
+                ZStack {
+                    Rectangle().strokeBorder(Theme.background, lineWidth: Theme.focusGap).padding(Theme.ruleLine - Theme.focusRing)
+                    Rectangle().strokeBorder(Theme.ink, lineWidth: Theme.ruleLine).padding(-Theme.focusRing)
+                }
+                .allowsHitTesting(false)
+            }
+        }
+    }
+}
+
+/// A quiet line that explains: under the words and ticks of a question, and beside the pairs of a page.
 struct QuietHint: View {
     let text: String
+    let tone: Color
 
-    init(_ text: String) { self.text = text }
+    init(_ text: String, tone: Color = Theme.quietText) {
+        self.text = text
+        self.tone = tone
+    }
 
     var body: some View {
         Text(text)
             .font(Theme.mono(Theme.textSmall))
-            .foregroundStyle(Lit(Theme.quietText))
+            .foregroundStyle(tone)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -213,20 +234,52 @@ struct NameField: View {
     var onCommit: () -> Void = {}
 
     @FocusState private var focused: Bool
-    @State private var hovering = false
 
     var body: some View {
         TextField(placeholder, text: $text)
-            .textFieldStyle(.plain)
-            .font(Theme.mono(size))
-            .foregroundStyle(Theme.ink)
             .focused($focused)
             .onSubmit(onCommit)
             .onChange(of: focused) { _, now in if !now { onCommit() } }
+            .fieldFace(size, focused: focused)
+    }
+}
+
+/// The same field for a word nobody may read, such as a key.
+struct SecretField: View {
+    @Binding var text: String
+    let onSubmit: () -> Void
+
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        SecureField("", text: $text)
+            .focused($focused)
+            .onSubmit(onSubmit)
+            .fieldFace(Theme.textSmall, focused: focused)
+    }
+}
+
+private struct FieldFace: ViewModifier {
+    let size: CGFloat
+    let focused: Bool
+
+    @State private var hovering = false
+
+    func body(content: Content) -> some View {
+        content
+            .textFieldStyle(.plain)
+            .font(Theme.mono(size))
+            .foregroundStyle(Theme.ink)
             .padding(.horizontal, 8)
             .padding(.vertical, 5)
             .hairlineFrame(focused ? Theme.ink : hovering ? Theme.muted : Theme.hairline)
             .onHoverFading { hovering = $0 }
+    }
+}
+
+private extension View {
+    func fieldFace(_ size: CGFloat, focused: Bool) -> some View {
+        modifier(FieldFace(size: size, focused: focused))
     }
 }
 
@@ -289,20 +342,79 @@ struct DropDown: View {
 }
 
 /// "Saved", for a moment, after a change. With no Save button this is how the person knows the
-/// change took (D-179). The twin of SavedMark.cs.
+/// change took (D-179). The word stands at the right end of the keys line and lands with the snap,
+/// shifted on a plate of Ink. The twin of SavedMark.cs.
 struct SavedMark: View {
     let shown: Bool
+    /// The number of the change it speaks of: another one lands anew.
+    let change: Int
+
+    @State private var frame: Int?
+    @State private var tween = Tween()
 
     var body: some View {
-        HStack(spacing: 5) {
-            PathMark(data: PathMark.saved, box: CGSize(width: 10, height: 8), lineWidth: Theme.iconLine, tone: Theme.positive)
-            Text(Strings.saved)
-                .font(Theme.mono(Theme.textSmall))
-                .foregroundStyle(Lit(Theme.muted))
+        let shifted = SpiceFrames.isShifted(frame, of: Int(Theme.snapFrames))
+        ZStack {
+            if shown {
+                Text(Strings.saved)
+                    .font(Theme.mono(Theme.textSmall))
+                    .foregroundStyle(shifted ? Theme.background : Theme.muted)
+                    .background(shifted ? Theme.ink : .clear)
+                    .offset(x: shifted ? -Theme.shift : 0)
+                    .fixedSize()
+                    .transition(.asymmetric(insertion: .identity, removal: .opacity))
+            }
         }
-        .opacity(shown ? 1 : 0)
-        .animation(Motion.curve(Motion.standard, Motion.hover), value: shown)
+        .animation(Motion.curve(Motion.standard, Motion.screen), value: shown)
+        .onChange(of: change) {
+            tween.run(Motion.screen, nil) { frame = SpiceFrames.frame($0, of: Int(Theme.snapFrames)) }
+        }
         .allowsHitTesting(false)
+    }
+}
+
+/// The two ends of a frame, each running slotCorner along the top and the bottom: the open contour of
+/// a slot (Keyline, "Slot"). The twin of SlotFrame.cs.
+struct SlotFrame: Shape {
+    func path(in rect: CGRect) -> Path {
+        let half = Theme.ruleLine / 2
+        let box = rect.insetBy(dx: half, dy: half)
+        let corner = Theme.slotCorner
+        var path = Path()
+        for (edge, inside) in [(box.minX, box.minX + corner), (box.maxX, box.maxX - corner)] {
+            path.move(to: CGPoint(x: inside, y: box.minY))
+            path.addLine(to: CGPoint(x: edge, y: box.minY))
+            path.addLine(to: CGPoint(x: edge, y: box.maxY))
+            path.addLine(to: CGPoint(x: inside, y: box.maxY))
+        }
+        return path
+    }
+}
+
+/// The head of a page of the settings. It is set letter by letter when the page opens.
+struct PageHead: View {
+    let title: String
+
+    @Environment(\.settingsWidth) private var width
+    @State private var share = 1.0
+    @State private var tween = Tween()
+
+    var body: some View {
+        Head(text: SpiceFrames.typed(title, share), windowWidth: width)
+            .accessibilityLabel(title)
+            .onAppear { tween.run(Motion.screen, nil) { share = $0 } }
+    }
+}
+
+private struct SettingsWidthKey: EnvironmentKey {
+    static let defaultValue: CGFloat = 1000
+}
+
+extension EnvironmentValues {
+    /// The width of the window the settings stand in: a head follows it.
+    var settingsWidth: CGFloat {
+        get { self[SettingsWidthKey.self] }
+        set { self[SettingsWidthKey.self] = newValue }
     }
 }
 
@@ -351,7 +463,7 @@ struct ScreenPicture: View {
     }
 
     let show: Where
-    var height: CGFloat = 46
+    var height: CGFloat = 58
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -360,18 +472,15 @@ struct ScreenPicture: View {
             switch show {
             case .menuBar:
                 ZStack(alignment: .trailing) {
-                    Rectangle().fill(Theme.raised).frame(height: 8)
-                    Rectangle().fill(Theme.ink).frame(width: 5, height: 5).padding(.trailing, 6)
+                    Rectangle().fill(Theme.barTrack)
+                    Rectangle().fill(Theme.positive).frame(width: 5, height: 5).padding(.trailing, Theme.space8)
                 }
-                .frame(height: 8)
+                .frame(height: 9)
             case .island:
-                Rectangle()
-                    .fill(Theme.raised)
-                    .frame(width: 38, height: 9)
+                Rectangle().fill(Theme.barTrack).frame(width: 40, height: 9)
             }
         }
         .frame(height: height)
-        .hairlineFrame()
     }
 }
 

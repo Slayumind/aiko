@@ -1,6 +1,5 @@
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using Aiko.App;
 using Aiko.Core.Series;
@@ -41,16 +40,9 @@ static class LookSheet
         {
             Source = new Uri("pack://application:,,,/Aiko.App;component/Theme/Controls.xaml", UriKind.Absolute),
         });
-        var style = (Style)sheet.FindResource("Switch");
-        sheet.Children.Add(new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Children =
-            {
-                new ToggleButton { Style = style, IsChecked = true, Margin = new Thickness(0, 0, 24, 0) },
-                new ToggleButton { Style = style, IsChecked = false },
-            },
-        });
+        var style = (Style)sheet.FindResource("Tick");
+        sheet.Children.Add(new CheckBox { Style = style, IsChecked = true, Content = "Garden" });
+        sheet.Children.Add(new CheckBox { Style = style, Content = "Garden" });
 
         var zoom = zoomPercent / 100;
         Snapshot.Write(new Border { Child = sheet, LayoutTransform = new ScaleTransform(zoom, zoom) }, path, scale: 1);

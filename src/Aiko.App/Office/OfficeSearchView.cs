@@ -466,7 +466,7 @@ sealed class OfficeSearchView : OfficeView
 
     private void OnKey(object sender, KeyEventArgs e)
     {
-        if (e.Handled || e.OriginalSource is TextBox || Keyboard.Modifiers.HasFlag(ModifierKeys.Alt))
+        if (e.Handled || e.OriginalSource is TextBox || InputKeys.Held.HasFlag(ModifierKeys.Alt))
         {
             return;
         }
@@ -490,7 +490,7 @@ sealed class OfficeSearchView : OfficeView
             InputAction.Paste when !Asking => Run(Paste),
 
             // Backspace edits the query, as in a field: it is typing, not an action of the map.
-            null when InputKeys.IsErase(e.Key) && !Asking => Run(() => Type(Keyboard.Modifiers.HasFlag(ModifierKeys.Control) ? WithoutLastWord(_query) : _query.Length > 0 ? _query[..^1] : "")),
+            null when InputKeys.IsErase(e.Key) && !Asking => Run(() => Type(InputKeys.Held.HasFlag(ModifierKeys.Control) ? WithoutLastWord(_query) : _query.Length > 0 ? _query[..^1] : "")),
             _ => false,
         };
     }

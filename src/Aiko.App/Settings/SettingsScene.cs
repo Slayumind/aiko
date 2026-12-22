@@ -21,6 +21,12 @@ static class SettingsScene
     /// The voice page with this engine chosen, without saving it.
     internal static VoiceEngine? VoiceEngine { get; set; }
 
+    /// The model of the local engine in this state; the file on the disk is not looked at.
+    internal static ModelState? Model { get; set; }
+
+    /// The stored key of OpenAI: this one, or none when it is empty. The real one is not read.
+    internal static string? Key { get; set; }
+
     /// The account of every agent beside Claude Code at this stage; no program is asked.
     internal static AccountStage? AgentStage { get; set; }
 
@@ -29,3 +35,7 @@ static class SettingsScene
     /// a change of the environments stays in memory: nothing is saved.
     internal static string? EnvironmentsFile { get; set; }
 }
+
+/// The model of the local engine as the page shows it: here, coming, or not come, with the bytes that
+/// are here.
+readonly record struct ModelState(bool Ready, bool Running, bool Failed, long Done);

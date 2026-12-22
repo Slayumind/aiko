@@ -259,5 +259,21 @@ extension TerminalHost {
 struct KeysLineHost: View {
     @ObservedObject var state: TerminalState
 
-    var body: some View { KeysLine(actions: state.keys) }
+    var body: some View {
+        if let settings = state.openedSettings, !settings.firstRun {
+            SettingsKeysLine(actions: state.keys, settings: settings)
+        } else {
+            KeysLine(actions: state.keys)
+        }
+    }
+}
+
+/// The keys line of the settings: «Saved» stands at its right end for a moment after a change.
+private struct SettingsKeysLine: View {
+    let actions: [KeyAction]
+    @ObservedObject var settings: SettingsState
+
+    var body: some View {
+        KeysLine(actions: actions) { SavedMark(shown: settings.saved, change: settings.changes) }
+    }
 }

@@ -327,7 +327,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
     /// F puts the cards of the release into today.
     protected override bool OwnKey(Key key)
     {
-        if (Deleting || _release is null || InputKeys.NameOf(key, Keyboard.Modifiers) is not { } name || InputMap.ActionOf(name, [InputAction.Today]) is null)
+        if (Deleting || _release is null || InputKeys.NameOf(key, InputKeys.Held) is not { } name || InputMap.ActionOf(name, [InputAction.Today]) is null)
         {
             return false;
         }
@@ -640,7 +640,7 @@ sealed class OfficeReleasePage : OfficeDocumentPage
         };
         _title.KeyDown += (_, e) =>
         {
-            if (New && InputKeys.IsKey(e.Key, InputAction.Open) && Keyboard.Modifiers == ModifierKeys.None)
+            if (New && InputKeys.IsKey(e.Key, InputAction.Open) && InputKeys.Held == ModifierKeys.None)
             {
                 e.Handled = true;
                 Create();

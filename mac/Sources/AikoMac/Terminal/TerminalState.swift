@@ -54,6 +54,8 @@ final class TerminalState: ObservableObject {
     /// Where the list starts in the column, under the chips of the branches.
     var listTopForCheck: CGFloat = 0
     @Published var settingsOpen = false
+    /// The settings on the screen now: the keys line says «Saved» for them.
+    @Published var openedSettings: SettingsState?
     /// The Office in the main zone (D-595); nil while the agents are shown.
     @Published var scene: OfficeScene?
 

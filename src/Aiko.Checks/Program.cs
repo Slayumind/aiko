@@ -704,16 +704,29 @@ static class Program
         if (args is ["--snapshot-settings", var settingsPath, ..])
         {
             // The page to draw: --snapshot-settings out.png general | personality | terminal | privacy |
-            // terminal-openai | env1 | env2 [tall]
+            // terminal-openai | terminal-local | env1 | env2 [tall]
             // "tall" draws the whole page, not only the part that fits the window. The look of the
             // application comes first: without it the focus is the dotted frame of Windows.
             _ = AppLook.Install(new Application());
             var page = args.Length > 2 ? args[2] : null;
-            if (page == "terminal-openai")
+            if (page is "terminal-openai" or "terminal-local")
             {
-                SettingsScene.VoiceEngine = Aiko.Core.Terminal.VoiceEngine.OpenAI;
+                SettingsScene.VoiceEngine = page == "terminal-openai" ? Aiko.Core.Terminal.VoiceEngine.OpenAI : Aiko.Core.Terminal.VoiceEngine.Local;
                 page = SettingsPanel.TerminalPageKey;
             }
+
+            // AIKO_TRY_KEY=<a made-up key> or none, AIKO_TRY_MODEL=ready | running | stopped | failed | none:
+            // the picture never depends on what this computer has.
+            SettingsScene.Key = Environment.GetEnvironmentVariable("AIKO_TRY_KEY") is { Length: > 0 } key ? (key == "none" ? "" : key) : null;
+            SettingsScene.Model = Environment.GetEnvironmentVariable("AIKO_TRY_MODEL") switch
+            {
+                "ready" => new ModelState(Ready: true, Running: false, Failed: false, Aiko.Core.Terminal.VoiceModel.Bytes),
+                "running" => new ModelState(Ready: false, Running: true, Failed: false, Aiko.Core.Terminal.VoiceModel.Bytes / 3),
+                "stopped" => new ModelState(Ready: false, Running: false, Failed: false, Aiko.Core.Terminal.VoiceModel.Bytes / 3),
+                "failed" => new ModelState(Ready: false, Running: false, Failed: true, 0),
+                "none" => new ModelState(Ready: false, Running: false, Failed: false, 0),
+                _ => null,
+            };
 
             var panel = new SettingsPanel(page switch
             {
@@ -722,7 +735,8 @@ static class Program
                 _ => page,
             });
             // The place the settings have in a terminal window of 1000 by 620, as on the mockup (D-558).
-            panel.Width = 1000;
+            // AIKO_TRY_WIDTH draws a narrower or a wider window.
+            panel.Width = double.TryParse(Environment.GetEnvironmentVariable("AIKO_TRY_WIDTH"), System.Globalization.CultureInfo.InvariantCulture, out var asked) ? asked : 1000;
             if (args is not [.., "tall"])
             {
                 panel.Height = 620 - 44;

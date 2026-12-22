@@ -152,31 +152,6 @@ internal static class Hover
     /// colour of the part, one step brighter under the mouse. A trigger of the template still wins.
     public static IMultiValueConverter Following { get; } = new FollowBlend();
 
-    /// The two values of a switch, Off [On] (D-438): bound to IsChecked and to the level of the light.
-    public static IMultiValueConverter OffSide { get; } = new SwitchSide(on: false);
-
-    public static IMultiValueConverter OnSide { get; } = new SwitchSide(on: true);
-
-    /// The chosen value keeps its own colour, ink for Off and positive for On; the other is quiet
-    /// and one step brighter at the level of the light.
-    private sealed class SwitchSide(bool on) : IMultiValueConverter
-    {
-        public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
-        {
-            if ((values[0] is true) == on)
-            {
-                return Tokens.Brush(on ? "Positive" : "Ink");
-            }
-
-            var quiet = Tokens.Colour("QuietTextColor");
-            var level = values[1] is double lit ? lit : 0;
-            return new SolidColorBrush(Mix(quiet, Step(quiet) ?? quiet, level));
-        }
-
-        public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture) =>
-            throw new NotSupportedException();
-    }
-
     private static void OnTemplateChanged(DependencyObject target, DependencyPropertyChangedEventArgs e)
     {
         if (target is not Control control || e.NewValue is not true)

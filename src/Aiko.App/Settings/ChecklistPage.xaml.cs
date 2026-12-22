@@ -381,7 +381,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
     /// for Claude Code, as every step after it needs it (D-421).
     public bool StepKey(System.Windows.Input.KeyEventArgs e)
     {
-        if (!_steps || System.Windows.Input.Keyboard.Modifiers != System.Windows.Input.ModifierKeys.None)
+        if (!_steps || InputKeys.Held != System.Windows.Input.ModifierKeys.None)
         {
             return false;
         }

@@ -203,7 +203,7 @@ sealed class PaletteView : FloatingPanel
                 Light(index, scroll: false);
             }
         };
-        line.MouseLeftButtonUp += (_, _) => Pick(index, Keyboard.Modifiers.HasFlag(ModifierKeys.Control));
+        line.MouseLeftButtonUp += (_, _) => Pick(index, InputKeys.Held.HasFlag(ModifierKeys.Control));
         _lines.Add((line, row));
         _rows.Children.Add(line);
     }

@@ -31,7 +31,7 @@ sealed partial class TerminalEditor
     }
 
     private void OnKey(object sender, KeyEventArgs e) =>
-        e.Handled = Press(e.Key == Key.System ? e.SystemKey : e.Key, Keyboard.Modifiers);
+        e.Handled = Press(e.Key == Key.System ? e.SystemKey : e.Key, InputKeys.Held);
 
     /// A key with its modifiers; true when the editor used it up. The live keys come here, and so
     /// do the keys of the check door (--try-editor), which has no keyboard.

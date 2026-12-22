@@ -203,16 +203,49 @@ extension QuestionStrip where Extra == EmptyView {
     }
 }
 
-/// A line of a page: the words on the left, the pairs on the right, at the top of the words.
+/// A line of a page: the words on the left, the pairs on the right, at the top of the words. The
+/// words keep a width that reads; where the page has less, the pairs stand under them. The twin of
+/// PairLine.cs.
 struct PageLine<Left: View, Pairs: View>: View {
     @ViewBuilder let left: () -> Left
     @ViewBuilder let pairs: () -> Pairs
 
     var body: some View {
-        HStack(alignment: .top, spacing: Theme.keysPairGap) {
-            left().frame(maxWidth: .infinity, alignment: .leading)
+        PairLine {
+            ZStack(alignment: .topLeading) { left() }
             PagePairs(pairs: pairs)
         }
+    }
+}
+
+/// The words and the pairs of a line, in this order.
+private struct PairLine: Layout {
+    /// The least width the words take beside the pairs.
+    private static let wordsWidth: CGFloat = 240
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let place = place(subviews, proposal.width ?? .infinity)
+        let height = place.under ? place.words.height + place.pairs.height : max(place.words.height, place.pairs.height)
+        return CGSize(width: proposal.width ?? place.words.width + place.taken, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard subviews.count == 2 else { return }
+        let place = place(subviews, bounds.width)
+        subviews[0].place(at: bounds.origin, proposal: ProposedViewSize(width: place.room, height: nil))
+        subviews[1].place(
+            at: place.under ? CGPoint(x: bounds.minX, y: bounds.minY + place.words.height) : CGPoint(x: bounds.maxX - place.pairs.width, y: bounds.minY),
+            proposal: .unspecified)
+    }
+
+    private func place(_ subviews: Subviews, _ width: CGFloat) -> (words: CGSize, pairs: CGSize, taken: CGFloat, room: CGFloat, under: Bool) {
+        guard subviews.count == 2 else { return (.zero, .zero, 0, width, false) }
+        let pairs = subviews[1].sizeThatFits(.unspecified)
+        let taken = pairs.width > 0 ? pairs.width + Theme.pageGutter : 0
+        let needed = min(Self.wordsWidth, subviews[0].sizeThatFits(.unspecified).width)
+        let under = taken > 0 && width - taken < needed
+        let room = max(0, under ? width : width - taken)
+        return (subviews[0].sizeThatFits(ProposedViewSize(width: room, height: nil)), pairs, taken, room, under)
     }
 }
 

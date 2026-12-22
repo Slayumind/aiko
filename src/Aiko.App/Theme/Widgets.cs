@@ -105,6 +105,18 @@ internal static class Widgets
         return sign;
     }
 
+    /// The focus of a row that goes from edge to edge: the same line, inside the row. Around it the
+    /// edge of its column would cut the sides.
+    public static Style FocusInside { get; } = InsideRing();
+
+    private static Style InsideRing()
+    {
+        var line = new FrameworkElementFactory(typeof(PixelBorder));
+        line.SetValue(Border.BorderBrushProperty, Tokens.Brush("Ink"));
+        line.SetValue(Border.BorderThicknessProperty, new Thickness(Tokens.Get<double>("RuleLine")));
+        return new Style { Setters = { new Setter(Control.TemplateProperty, new ControlTemplate { VisualTree = line }) } };
+    }
+
     /// The one button that is only a mark (D-332): a square from the tokens, the press and the focus
     /// of every button. Under the mouse the mark grows brighter and nothing lays a ground under it
     /// (D-540): a row it stands in may be lit or chosen itself. brighten: false for a mark that

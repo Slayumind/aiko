@@ -51,6 +51,23 @@ public sealed class TickLookTests
     });
 
     [Fact]
+    public void A_screen_reader_hears_the_name_the_state_and_what_it_does() => Window.Run(() =>
+    {
+        var tick = Made();
+        var heard = new CheckBoxAutomationPeer(tick);
+        Assert.Equal("Garden", heard.GetName());
+        Assert.Equal(AutomationControlType.CheckBox, heard.GetAutomationControlType());
+        Assert.Equal(System.Windows.Automation.ToggleState.Off, ((IToggleProvider)heard).ToggleState);
+        Assert.Equal("What it does", heard.GetHelpText());
+
+        // A line that changes while the page is open is heard as it is now.
+        var line = new TextBlock { Text = "Before" };
+        Ticks.SetWhat(tick, line);
+        line.Text = "After";
+        Assert.Equal("After", heard.GetHelpText());
+    });
+
+    [Fact]
     public void The_name_is_one_step_brighter_under_the_mouse_and_what_it_does_stays_quieter() => Window.Run(() =>
     {
         var tick = Made();
@@ -79,7 +96,8 @@ public sealed class TickLookTests
             var button = (ButtonBase)Activator.CreateInstance(pair.style!.TargetType)!;
             button.Style = pair.style;
             Window.Laid(button);
-            Assert.True(ReferenceEquals(ring, button.FocusVisualStyle), $"{pair.key} draws the focus of Windows");
+            Assert.True(ReferenceEquals(ring, button.FocusVisualStyle) || ReferenceEquals(Widgets.FocusInside, button.FocusVisualStyle),
+                $"{pair.key} draws the focus of Windows");
         });
     });
 

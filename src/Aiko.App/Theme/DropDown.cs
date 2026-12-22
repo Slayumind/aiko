@@ -42,7 +42,7 @@ sealed class DropDown : UserControl
     public DropDown()
     {
         Focusable = true;
-        FocusVisualStyle = null;
+        FocusVisualStyle = Widgets.FocusRing();
         Build();
         KeyDown += OnKeyDown;
         LostKeyboardFocus += (_, _) => Close();

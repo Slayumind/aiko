@@ -8,7 +8,7 @@ using Aiko.Core.Series;
 
 namespace Aiko.App;
 
-public partial class GeneralPage : UserControl, IKeyedPage
+public partial class GeneralPage : UserControl, IKeyedPage, IHeadedPage
 {
     private const string ReleasesPage = "https://github.com/Slayumind/aiko/releases/latest";
 
@@ -30,6 +30,9 @@ public partial class GeneralPage : UserControl, IKeyedPage
     /// Where the update line stands, and what went wrong with the last download, in words.
     private UpdateStage _stage = UpdateStage.NotAsked;
     private string? _problem;
+
+    /// How much of the new version is here, in place of the pair while it downloads.
+    private readonly TextBlock _percent = new() { Style = SettingsStyles.Of("RowHint") };
 
     /// Cancelled when the page goes away, so a request still in the air does not come back to
     /// controls that are gone.
@@ -65,6 +68,8 @@ public partial class GeneralPage : UserControl, IKeyedPage
     }
 
     public PageKeys Keys { get; } = new();
+
+    Head IHeadedPage.Head => Heading;
 
     /// Raised after a change was saved.
     public event Action? Saved;
@@ -198,7 +203,9 @@ public partial class GeneralPage : UserControl, IKeyedPage
             $"status line shell: {(ShellDetect.Current() == ClaudeShell.GitBash ? "Git Bash" : "PowerShell")}",
             $"log: {Log.FilePath}");
 
-        DiagnosticsLine.Text = Copying.Text(text) ? Strings.DiagnosticsCopied : Strings.CopyFailed;
+        var copied = Copying.Text(text);
+        DiagnosticsLine.Text = copied ? Strings.DiagnosticsCopied : Strings.CopyFailed;
+        DiagnosticsLine.Foreground = Tokens.Brush(copied ? "Positive" : "Caution");
     }
 
     private static string YesNo(bool value) => value ? "yes" : "no";
@@ -368,10 +375,12 @@ public partial class GeneralPage : UserControl, IKeyedPage
         NewsList.Children.Clear();
         foreach (var title in titles)
         {
-            NewsList.Children.Add(new System.Windows.Controls.Primitives.BulletDecorator
+            // A long title goes on under its own words, not under the dot.
+            var dot = new TextBlock { Text = "· ", Style = SettingsStyles.Of("RowHint") };
+            DockPanel.SetDock(dot, Dock.Left);
+            NewsList.Children.Add(new DockPanel
             {
-                Bullet = new System.Windows.Shapes.Ellipse { Width = 4, Height = 4, Fill = Tokens.Brush("Muted"), Margin = new Thickness(2, 0, 8, 0) },
-                Child = new TextBlock { Text = title, Style = (Style)FindResource("RowHint"), TextWrapping = TextWrapping.Wrap },
+                Children = { dot, new TextBlock { Text = title, Style = SettingsStyles.Of("RowHint") } },
                 Margin = new Thickness(0, 4, 0, 0),
             });
         }
@@ -401,21 +410,21 @@ public partial class GeneralPage : UserControl, IKeyedPage
             UpdateStage.DownloadFailed or UpdateStage.CannotInstall => (_problem ?? Strings.UpdateDownloadFailed, comparing),
             _ => (current, string.Empty),
         };
+        UpdateTitle.Foreground = Tokens.Brush(stage is UpdateStage.CheckFailed or UpdateStage.DownloadFailed or UpdateStage.CannotInstall ? "Caution" : "Muted");
         UpdateDetail.Visibility = UpdateDetail.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         ShowNews(stage is UpdateStage.Available or UpdateStage.Downloading or UpdateStage.Ready ? newer : null);
 
         // The step forward is the one bright pair on the page; asking again is an ordinary one.
         UpdatePair.Content = SettingsKeys.Update(UpdateBlock.ActionFor(stage), newer) is { } pair
             ? Keys.Pair(pair, RunUpdate)
-            : null;
-        UpdatePercent.Visibility = stage == UpdateStage.Downloading ? Visibility.Visible : Visibility.Collapsed;
+            : stage == UpdateStage.Downloading ? _percent : null;
         if (stage == UpdateStage.Downloading)
         {
             ShowPercent(0);
         }
     }
 
-    private void ShowPercent(int percent) => UpdatePercent.Text = $"{UpdateBlock.Percent(percent)}%";
+    private void ShowPercent(int percent) => _percent.Text = $"{UpdateBlock.Percent(percent)}%";
 
     private void OpenDownload()
     {
@@ -442,15 +451,19 @@ public partial class GeneralPage : UserControl, IKeyedPage
 
         if (missing.Count == 0)
         {
-            AccessLine.Text = SettingsStore.LoadEnvironments().HasEnvironments ? Strings.AccessOk : string.Empty;
+            SayAccess(SettingsStore.LoadEnvironments().HasEnvironments ? Strings.AccessOk : string.Empty, wrong: false);
             ShowAccessPair(offeringToAdd: false);
             return;
         }
 
-        AccessLine.Text = missing.Count == 1
-            ? Strings.AccessMissingOne
-            : string.Format(Strings.AccessMissingMany, missing.Count);
+        SayAccess(missing.Count == 1 ? Strings.AccessMissingOne : string.Format(Strings.AccessMissingMany, missing.Count), wrong: true);
         ShowAccessPair(offeringToAdd: true);
+    }
+
+    private void SayAccess(string words, bool wrong)
+    {
+        AccessLine.Text = words;
+        AccessLine.Foreground = Tokens.Brush(wrong ? "Caution" : "QuietText");
     }
 
     private void ShowAccessPair(bool offeringToAdd)
@@ -477,7 +490,7 @@ public partial class GeneralPage : UserControl, IKeyedPage
 
         if (BridgePath.Current() is not { } bridge)
         {
-            AccessLine.Text = Strings.AccessNoBridge;
+            SayAccess(Strings.AccessNoBridge, wrong: true);
             return;
         }
 
@@ -495,7 +508,7 @@ public partial class GeneralPage : UserControl, IKeyedPage
         Saved?.Invoke();
         if (problem != PatchProblem.None)
         {
-            AccessLine.Text = ClaudeSettingsFile.Words(problem);
+            SayAccess(ClaudeSettingsFile.Words(problem), wrong: true);
         }
     }
 
@@ -511,10 +524,11 @@ public partial class GeneralPage : UserControl, IKeyedPage
         _restart.Confirmed += () => RestartRequested?.Invoke(_restartBin.IsChecked == true);
         EndBlock.Children.Add(_restart);
 
-        EndBlock.Children.Add(PageLines.Line(Hint(Strings.DeleteWhat), Keys.Pair(SettingsKeys.RemoveAiko, _delete.Ask)));
+        EndBlock.Children.Add(PageLines.Line(Hint(Strings.DeleteWhat + " " + Strings.DeleteKeep), Keys.Pair(SettingsKeys.RemoveAiko, _delete.Ask)));
         _delete.Add(_keepMemory);
         _delete.Add(_keepOffice);
-        _delete.Add(PageLines.Under(Strings.DeleteKeep));
+        // The words of the whole question again, after the lines of the ticks.
+        _deletePortable.Margin = _deleteWorking.Margin = new Thickness(0, 10, 0, 0);
         _delete.Add(_deletePortable);
         _delete.Add(_deleteWorking);
         _keepMemory.Checked += (_, _) => ShowWhatHappensToMemory();
@@ -528,7 +542,7 @@ public partial class GeneralPage : UserControl, IKeyedPage
         EndBlock.Children.Add(PageLines.Line(new Border(), Keys.Pair(SettingsKeys.Quit, () => QuitRequested?.Invoke())));
     }
 
-    private TextBlock Hint(string text) => new() { Text = text, Style = SettingsStyles.Of("RowHint") };
+    private TextBlock Hint(string text) => new() { Text = text, Style = SettingsStyles.Of("QuietHint") };
 
     // ---- starting over ----
 

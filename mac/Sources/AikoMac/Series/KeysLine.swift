@@ -97,20 +97,32 @@ enum KeyNames {
 /// keeps its key and its verb goes pale, danger is red always. Every pair is a button. The line
 /// never wraps; a pair that does not fit is left out whole, with the ones after it. The twin of
 /// KeysLine.cs.
-struct KeysLine: View {
+struct KeysLine<Said: View>: View {
     let actions: [KeyAction]
+    /// A word the screen says at the right end of the line for a moment, such as «Saved».
+    @ViewBuilder let said: () -> Said
 
     var body: some View {
-        WholeRow(gap: Theme.keysPairGap) {
-            ForEach(Array(KeyActions.once(actions).enumerated()), id: \.offset) { _, action in
-                KeyPairButton(action: action)
+        HStack(spacing: Theme.keysPairGap) {
+            WholeRow(gap: Theme.keysPairGap) {
+                ForEach(Array(KeyActions.once(actions).enumerated()), id: \.offset) { _, action in
+                    KeyPairButton(action: action)
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            said()
         }
         .padding(.horizontal, Theme.pageGutter)
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: Theme.keysBar)
         .background(Theme.background)
         .overlay(alignment: .top) { Rule() }
+    }
+}
+
+extension KeysLine where Said == EmptyView {
+    init(actions: [KeyAction]) {
+        self.init(actions: actions) { EmptyView() }
     }
 }
 

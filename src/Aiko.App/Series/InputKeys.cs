@@ -9,6 +9,12 @@ namespace Aiko.App;
 /// finds a Key.X compared anywhere else.
 static class InputKeys
 {
+    /// The modifiers held now, the one place that asks the keyboard. A test says them itself: it sends
+    /// a key, and Shift under the hand of the person at this computer must not change it.
+    public static ModifierKeys Held => HeldNow();
+
+    internal static Func<ModifierKeys> HeldNow { get; set; } = () => Keyboard.Modifiers;
+
     /// Whether the key, with the modifiers held now, is the key of the action.
     public static bool Is(KeyEventArgs e, InputAction action) => Of(e, [action]) == action;
 
@@ -65,7 +71,7 @@ static class InputKeys
 
     /// The action of the key among those the screen offers, or null.
     public static InputAction? Of(KeyEventArgs e, IEnumerable<InputAction> offered) =>
-        NameOf(e.Key == Key.System ? e.SystemKey : e.Key, Keyboard.Modifiers) is { } name ? InputMap.ActionOf(name, offered) : null;
+        NameOf(e.Key == Key.System ? e.SystemKey : e.Key, Held) is { } name ? InputMap.ActionOf(name, offered) : null;
 
     /// The key a pair answers to. A held pair writes its seconds beside the key, "Space 0.5s", and
     /// that is no name of a key: read as one, the question before a quit never heard Space.

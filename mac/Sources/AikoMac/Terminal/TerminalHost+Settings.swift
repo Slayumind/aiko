@@ -60,6 +60,7 @@ extension TerminalHost {
         settingsCover?.removeFromSuperview()
         settingsCover = nil
         self.state.settingsOpen = false
+        self.state.openedSettings = nil
         self.state.firstRun = false
         placeColumn(slide: false)
         placeWork(slide: false)
@@ -137,6 +138,7 @@ extension TerminalHost {
         ])
         settingsCover = panel
         self.state.settingsOpen = true
+        self.state.openedSettings = state
         self.state.firstRun = state.firstRun
         placeColumn(slide: false)
         placeWork(slide: false)

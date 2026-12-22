@@ -83,7 +83,7 @@ sealed class ShellFindBar : PixelBorder
         // Enter finds the next match; with Shift held, the one before.
         if (InputKeys.IsKey(e.Key, InputAction.Open))
         {
-            _view.FindNext(Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? 1 : -1);
+            _view.FindNext(InputKeys.Held.HasFlag(ModifierKeys.Shift) ? 1 : -1);
             _count.Text = _view.FindStatus;
             e.Handled = true;
         }
