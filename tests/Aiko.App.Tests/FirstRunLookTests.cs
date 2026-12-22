@@ -1,9 +1,11 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Threading;
+using Aiko.Checks;
 using Aiko.Core;
 using Aiko.Core.Series;
 
@@ -221,6 +223,50 @@ public sealed class FirstRunLookTests : IDisposable
         }
     });
 
+    /// A yes or no is the shared tick here as in the settings: the whole row hears the click.
+    [Theory]
+    [InlineData(ChecklistItem.ProjectFolders, 1)]
+    [InlineData(ChecklistItem.Place, 2)]
+    public void A_yes_or_no_is_the_shared_tick(ChecklistItem item, int count) => Window.Run(() =>
+    {
+        using var run = new Shown(WithSecond() with { Opened = item });
+
+        var ticks = run.Seen<CheckBox>().ToList();
+        Assert.Equal(count, ticks.Count);
+        Assert.All(ticks, tick =>
+        {
+            Assert.Same(run.Page.FindResource("Tick"), tick.Style);
+            Assert.NotNull(tick.InputHitTest(new Point(tick.ActualWidth - 2, 4)));
+        });
+        Assert.DoesNotContain(Window.All<ToggleButton>(run.Page), toggle => toggle is not (CheckBox or RadioButton));
+    });
+
+    [Fact]
+    public void Space_turns_a_tick_and_stays_out_of_the_keys_of_the_step() => Window.Run(() =>
+    {
+        using var run = new Shown(Answered with { Opened = ChecklistItem.Place });
+        var tick = run.Seen<CheckBox>().First();
+        var before = tick.IsChecked;
+        Assert.True(PointerDoor.Focus(tick));
+
+        run.Type(tick, Key.Space);
+
+        Assert.Equal(!before, tick.IsChecked);
+        Assert.Contains(run.Page.StepRows, step => step.Opened && step.Item == ChecklistItem.Place);
+    });
+
+    [Fact]
+    public void The_line_under_updates_follows_the_answer_on_statistics() => Window.Run(() =>
+    {
+        foreach (var stats in new[] { true, false })
+        {
+            using var run = new Shown(Answered with { Opened = ChecklistItem.Place, Stats = stats });
+            var said = string.Concat(run.Seen<CheckBox>().SelectMany(Window.All<TextBlock>).Select(text => text.Text));
+            Assert.Contains(Strings.WizardUpdatesVersion, said);
+            Assert.Equal(stats, said.Contains(Strings.WizardUpdatesCount));
+        }
+    });
+
     /// Every answer given, with a second environment that is signed in.
     private ChecklistAnswers WithSecond()
     {
@@ -276,6 +322,16 @@ public sealed class FirstRunLookTests : IDisposable
         public void Press(Key key)
         {
             Panel.KeyDownInWindow(new KeyEventArgs(Keyboard.PrimaryDevice, _source, 0, key) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+            Panel.UpdateLayout();
+        }
+
+        /// A key pressed and let go on a part, after the window had its look at it.
+        public void Type(UIElement part, Key key)
+        {
+            KeyEventArgs Args(RoutedEvent kind) => new(Keyboard.PrimaryDevice, _source, 0, key) { RoutedEvent = kind };
+            Assert.False(Panel.KeyDownInWindow(Args(Keyboard.PreviewKeyDownEvent)));
+            part.RaiseEvent(Args(Keyboard.KeyDownEvent));
+            part.RaiseEvent(Args(Keyboard.KeyUpEvent));
             Panel.UpdateLayout();
         }
 

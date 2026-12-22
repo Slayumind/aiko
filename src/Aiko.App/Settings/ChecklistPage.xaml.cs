@@ -45,7 +45,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
     /// The crimson mass of the last page, the only one of the first run.
     private readonly Mass _allSet = Mass.With(new Head { Text = Strings.ChecklistAllSet, Small = true });
     private readonly List<string> _projectFolders = [];
-    private readonly List<(PowerShellProfiles.Found Profile, ProfileFunction Function, ToggleButtonHolder Toggle)> _functions = [];
+    private readonly List<(PowerShellProfiles.Found Profile, ProfileFunction Function, CheckBox Off)> _functions = [];
     private readonly Dictionary<int, CommandField> _commandFields = [];
     private EnvironmentSettings _existing = SettingsStore.LoadEnvironments();
 
@@ -211,7 +211,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
             ChooseSecond(second.ConfigDirectories[0], second.Name);
             _projectFolders.AddRange(second.ProjectFolders);
 
-            // The switch starts at the default in use, not at environment 1.
+            // The tick starts at the default in use, not at environment 1.
             RestToSecond.IsChecked = _existing.Default(Home) == second;
         }
 
@@ -228,7 +228,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
         _officeWanted = _existing.OfficeWanted;
 
         _placeChoice.Show(settings.Place == AikoPlace.Island ? 1 : 0);
-        // What Windows holds, as on the general page: Finish writes this switch back to Windows.
+        // What Windows holds, as on the general page: Finish writes this tick back to Windows.
         RunAtStartup.IsChecked = _existing.HasEnvironments ? Startup.IsEnabled() : settings.RunAtStartup;
         CheckUpdates.IsChecked = settings.CheckUpdates;
 
@@ -256,9 +256,9 @@ public partial class ChecklistPage : UserControl, IKeyedPage
         OfficeFoldersNote.Text = string.Format(Strings.OfficeStepFolders, string.Join(Strings.OfficeStepAnd, OfficeFoldersToBe()));
 
         // The count rides on the same request only with statistics on, so only then is it said.
-        UpdatesWhat.Text = _statsWanted == true
+        Ticks.SetWhat(CheckUpdates, _statsWanted == true
             ? Strings.WizardUpdatesVersion + " " + Strings.WizardUpdatesCount
-            : Strings.WizardUpdatesVersion;
+            : Strings.WizardUpdatesVersion);
 
         FillSummary();
 
@@ -886,13 +886,6 @@ public partial class ChecklistPage : UserControl, IKeyedPage
 
     // ---- commands ----
 
-    private sealed class ToggleButtonHolder(System.Windows.Controls.Primitives.ToggleButton toggle)
-    {
-        public bool IsOn => toggle.IsChecked == true;
-
-        public void TurnOff() => toggle.IsChecked = false;
-    }
-
     private sealed class CommandField
     {
         public required TextBox Box { get; init; }
@@ -1011,7 +1004,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
         _functions.Clear();
 
         // The same profile often sits in several files: PowerShell 7 loads profile.ps1 and
-        // Microsoft.PowerShell_profile.ps1 both, and Windows PowerShell has its own. One switch per
+        // Microsoft.PowerShell_profile.ps1 both, and Windows PowerShell has its own. One tick per
         // function name, and it acts on every file the function is in.
         var byName = PowerShellProfiles.FindSwitchers()
             .SelectMany(profile => profile.Functions.Select(function => (profile, function)))
@@ -1019,19 +1012,17 @@ public partial class ChecklistPage : UserControl, IKeyedPage
 
         foreach (var group in byName)
         {
-            var toggle = new System.Windows.Controls.Primitives.ToggleButton { Style = (Style)FindResource("Switch"), IsChecked = true };
-            var row = new Grid { Margin = new Thickness(0, 0, 0, 6) };
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            row.Children.Add(new TextBlock { Text = string.Format(Strings.FnRemove, group.Key), Style = (Style)FindResource("RowName") });
-            Grid.SetColumn(toggle, 1);
-            row.Children.Add(toggle);
-            ProfileFunctions.Children.Add(row);
-
-            var holder = new ToggleButtonHolder(toggle);
+            var off = new CheckBox
+            {
+                Style = (Style)FindResource("Tick"),
+                Content = string.Format(Strings.FnRemove, group.Key),
+                IsChecked = true,
+                Margin = new Thickness(0, 0, 0, 6),
+            };
+            ProfileFunctions.Children.Add(off);
             foreach (var (profile, function) in group)
             {
-                _functions.Add((profile, function, holder));
+                _functions.Add((profile, function, off));
             }
         }
 
@@ -1224,7 +1215,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
 
     private string? ApplyCommands(EnvironmentSettings settings) =>
         _commandsWanted == true
-            ? EnvironmentSetup.ApplyCommands(settings, _functions.Where(f => f.Toggle.IsOn).Select(f => (f.Profile.Path, f.Function)))
+            ? EnvironmentSetup.ApplyCommands(settings, _functions.Where(f => f.Off.IsChecked == true).Select(f => (f.Profile.Path, f.Function)))
             : null;
 
     private void ApplyPlace()

@@ -465,12 +465,8 @@ struct ChecklistPageView: View {
             SwitchRow(title: Strings.startAtLogin, isOn: model.runAtStartup) { model.runAtStartup = $0 }
                 .padding(.top, 14)
 
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Control.rowName(Strings.checkUpdatesToggle)
-                    note(model.updatesWhat)
-                }
-                AikoSwitch(isOn: model.checkUpdates) { model.checkUpdates = $0 }
+            SwitchRow(title: Strings.checkUpdatesToggle, isOn: model.checkUpdates, under: model.updatesWhat) {
+                model.checkUpdates = $0
             }
             .padding(.top, 10)
         }

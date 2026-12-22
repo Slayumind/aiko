@@ -73,7 +73,7 @@ public partial class ChecklistPage
         Access = _accessGranted,
         Commands = _commandsWanted,
         OwnCommands = _commandFields.Where(field => field.Value.Custom is not null).ToDictionary(field => field.Key, field => field.Value.Custom!),
-        KeptFunctions = [.. _functions.Where(found => !found.Toggle.IsOn).Select(found => found.Function.Name)],
+        KeptFunctions = [.. _functions.Where(found => found.Off.IsChecked != true).Select(found => found.Function.Name)],
         FoldersVisited = _foldersVisited,
         Folders = [.. _projectFolders],
         RestToSecond = RestToSecond.IsChecked == true,
@@ -133,7 +133,7 @@ public partial class ChecklistPage
 
         foreach (var found in _functions.Where(found => answers.KeptFunctions.Contains(found.Function.Name)))
         {
-            found.Toggle.TurnOff();
+            found.Off.IsChecked = false;
         }
     }
 
