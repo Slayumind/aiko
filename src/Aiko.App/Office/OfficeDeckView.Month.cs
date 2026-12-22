@@ -63,7 +63,8 @@ sealed partial class OfficeDeckView
     private StackPanel MonthRows(DeckMonthColumn column, int index)
     {
         var panel = new StackPanel { Background = Brushes.Transparent };
-        if (column.Rows.Count == 0)
+        // Nothing is dragged into Shipped, so an empty one says nothing.
+        if (column.Rows.Count == 0 && column.When != DeckMonth.Shipped)
         {
             panel.Children.Add(OfficeParts.Empty(Strings.DeckMonthEmpty, new Thickness(0)));
         }
@@ -82,26 +83,12 @@ sealed partial class OfficeDeckView
     }
 
     /// One release: its name, «критерии 14 из 28 · карточки 34 из 44» and the bar of its criteria;
-    /// a shipped one «[x] name» and the day it shipped. The selected one is in brackets, without a
-    /// ground; the others go under the veil of the light (D-609).
+    /// a shipped one «[x] name» and the day it shipped. It is a row as the others are: the selected
+    /// one stands on the plate of Raised, the others go under the veil of the light (D-609, D-628).
     private FrameworkElement ReleaseRow(DeckMonthRow row, int column)
     {
         var selected = _pick is { Kind: DeckPickKind.Release } pick && pick.Number == row.Release.Number;
-        var shaded = new Grid();
-        shaded.Children.Add(ReleaseWords(row, selected, bright: selected));
-        if (_pick is not null && !selected)
-        {
-            Spotlight.Shade(shaded);
-        }
-
-        var element = new Border
-        {
-            Background = Brushes.Transparent,
-            Padding = new Thickness(12, 10, 12, 12),
-            Cursor = Cursors.Hand,
-            Child = shaded,
-        };
-        Hover.On(element);
+        var element = ReleaseLook(row, lit: _pick is null || selected, selected);
         element.PreviewMouseLeftButtonDown += (_, e) =>
         {
             if (e.ClickCount == 2)
@@ -121,46 +108,36 @@ sealed partial class OfficeDeckView
             _shownReleases.Add(row);
 
             // In the air the release is bright, as a card is.
-            _drag.Watch(element, id, column, Click, () => ReleaseWords(row, selected, bright: true));
+            _drag.Watch(element, id, column, Click, () => ReleaseCopy(row));
         }
 
         return element;
     }
 
-    /// What a release says in its row and in the copy in the air: the name, the line under it, the bar.
-    private StackPanel ReleaseWords(DeckMonthRow row, bool selected, bool bright)
+    /// The release in the air while it is dragged: bright, and without the step around it.
+    private FrameworkElement ReleaseCopy(DeckMonthRow row)
+    {
+        var copy = ReleaseLook(row, lit: true, selected: true);
+        copy.Margin = default;
+        return copy;
+    }
+
+    private Grid ReleaseLook(DeckMonthRow row, bool lit, bool selected) =>
+        PlanLook.Row(row.Shipped ? Aiko.Core.Series.StateSign.Done : null, row.Release.Name, done: false, null, lit, selected, UnderRelease(row));
+
+    /// What a release says under its name: the line and the bar of its criteria.
+    private StackPanel UnderRelease(DeckMonthRow row)
     {
         var words = new StackPanel();
-        var name = row.Shipped ? row.Release.Name : BracketChoice.Bracketed(row.Release.Name, selected);
-        var title = Widgets.Text(name, "TextBody", bright ? "Ink" : "Muted", FontWeights.Normal);
-        title.TextTrimming = TextTrimming.CharacterEllipsis;
-        title.ToolTip = row.Release.Name;
-        if (row.Shipped)
-        {
-            // A shipped release has the sign of done, as its card rows do.
-            var head = new DockPanel();
-            var sign = SignMark.Create(Aiko.Core.Series.StateSign.Done, "TextBody");
-            sign.Width = double.NaN;
-            sign.Margin = new Thickness(0, 0, 8, 0);
-            DockPanel.SetDock(sign, Dock.Left);
-            head.Children.Add(sign);
-            head.Children.Add(title);
-            words.Children.Add(head);
-        }
-        else
-        {
-            words.Children.Add(title);
-        }
         var line = row.Shipped
             ? string.Format(CultureInfo.CurrentCulture, Strings.DeckReleaseShipped, row.ShippedOn is { } day ? DashLook.LongDate(day) : "")
             : string.Format(CultureInfo.CurrentCulture, Strings.DeckReleaseLine, row.Ticked, row.Criteria, row.CardsDone, row.Cards);
         var quiet = PlanLook.Small(line, "QuietText");
         quiet.TextWrapping = TextWrapping.Wrap;
-        quiet.Margin = new Thickness(0, 4, 0, 0);
         words.Children.Add(quiet);
         if (row.Bar.Count > 0)
         {
-            var bar = new FlatBar { Height = row.Ticked == 0 ? FlatBar.EmptyLine : FlatBar.Thin, Margin = new Thickness(0, 8, 0, 0), Background = Brushes.Transparent };
+            var bar = new FlatBar { Height = row.Ticked == 0 ? FlatBar.EmptyLine : FlatBar.Thin, Margin = new Thickness(0, Tokens.Get<double>("Space6"), 0, 0), Background = Brushes.Transparent };
             var colour = OfficeLook.DeckBrush(_board?.Deck.Color);
             // The veil of the row covers the bar too.
             bar.Show(FlatBar.From(row.Bar, _ => colour, null));

@@ -92,13 +92,14 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
     /// to BarTrack; under the mouse a title grows one step brighter.
     public static Grid Row(PlanRow row, string? meta, bool lit, bool selected) => Row(row.Sign, row.Title, row.Done, meta, lit, selected);
 
-    /// A row of any list of the series: the cards of a deck draw with it too.
-    public static Grid Row(StateSign? sign, string title, bool done, string? meta, bool lit, bool selected)
+    /// A row of any list of the series: the cards of a deck draw with it too. under: what stands below
+    /// the title in a taller row, as the line and the bar of a release by months.
+    public static Grid Row(StateSign? sign, string title, bool done, string? meta, bool lit, bool selected, FrameworkElement? under = null)
     {
         // A chosen row stands on a plate of Raised that reaches half of the gap between two columns
         // on both sides (D-628, Cyberlution); the words keep their places.
         var reach = selected ? Tokens.Get<double>("Space10") : 0;
-        var step = Tokens.Get<double>("Space2");
+        var step = Tokens.Get<double>(under is null ? "Space2" : "Space6");
         var grid = new Grid
         {
             Background = selected ? Tokens.Brush("Raised") : Brushes.Transparent,
@@ -111,6 +112,18 @@ sealed class PlanLook(IReadOnlyList<OfficeStore> stores)
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(reach) });
         // The plate takes the room of the row's own step above and below, so the rows keep their places.
         var inside = selected ? new Thickness(0, step, 0, step) : default;
+        if (under is not null)
+        {
+            grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            under.Margin = new Thickness(0, 0, 0, inside.Bottom);
+            inside.Bottom = 0;
+            Grid.SetRow(under, 1);
+            Grid.SetColumn(under, 1);
+            Grid.SetColumnSpan(under, 2);
+            grid.Children.Add(under);
+        }
+
 
         if (sign is { } state)
         {
