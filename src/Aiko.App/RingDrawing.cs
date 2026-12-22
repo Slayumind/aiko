@@ -11,8 +11,8 @@ namespace Aiko.App;
 /// copies of the same arc would slowly stop looking alike.
 static class RingDrawing
 {
-    // The taskbar can be dark or light, and the icon is not told which. A see through grey works
-    // on both: it settles a step away from whatever is behind it instead of fighting it.
+    // A see through grey settles a step away from the ground behind it: the taskbar, the plate of the
+    // icon or the island.
     public static readonly Color TrackColor = Color.FromArgb(0x66, 0x9A, 0x9A, 0x9A);
 
     public static Color Normal => Tokens.Colour("PositiveColor");
@@ -22,11 +22,10 @@ static class RingDrawing
 
     /// The colour of a limit is the colour of its step, as on the chip of the environment (D-613):
     /// white below 75 %, yellow from 75 %, orange from 90 %, red at 100 %. Numbers that are not
-    /// known are grey. The taskbar may be light, where white is lost, so the tray draws the first
-    /// step grey.
-    public static Color ColourFor(LimitTone tone, int? percent, bool onDark = true) =>
+    /// known are grey. bright: the first step is white; the tray icon draws it grey.
+    public static Color ColourFor(LimitTone tone, int? percent, bool bright = true) =>
         tone == LimitTone.Unknown || percent is null ? Muted
-        : BranchChips.Tone(percent) is var step && step == LimitStep.Plain ? (onDark ? Tokens.Colour("InkColor") : Muted)
+        : BranchChips.Tone(percent) is var step && step == LimitStep.Plain ? (bright ? Tokens.Colour("InkColor") : Muted)
         : Tokens.Colour(LimitSteps.Token(step) + "Color");
 
     /// percent is null when nothing has been reported yet, and then the ring is a thin solid ring
@@ -38,7 +37,7 @@ static class RingDrawing
         double thickness,
         int? percent,
         LimitTone tone,
-        bool onDark = true)
+        bool bright = true)
     {
         if (percent is null)
         {
@@ -47,7 +46,7 @@ static class RingDrawing
         }
 
         DrawTrack(context, centre, radius, thickness);
-        DrawArc(context, centre, radius, thickness, percent.Value, ColourFor(tone, percent, onDark));
+        DrawArc(context, centre, radius, thickness, percent.Value, ColourFor(tone, percent, bright));
     }
 
     private static void DrawTrack(DrawingContext context, Point centre, double radius, double thickness) =>
