@@ -301,6 +301,8 @@ public static class Strings
             ["SentMonthFlag"] = ("the first run this month", "первый запуск в этом месяце"),
             ["SentPersona"] = ("the personality is on in at least one environment", "личность включена хотя бы в одной среде"),
             ["NothingSentYet"] = ("None of this is sent right now.", "Сейчас ничего из этого не отправляется."),
+            ["OnlyVersionSent"] = ("Only the version of Aiko is sent right now, to check for updates.", "Сейчас отправляется только версия Aiko, для проверки обновлений."),
+            ["SentWithoutUpdates"] = ("This goes once a day, even with update checks off.", "Это отправляется раз в сутки, даже когда проверка обновлений выключена."),
             ["SectionNeverSent"] = ("what never leaves", "что не отправляется никогда"),
             ["NeverSentWhat"] = ("Your name, email, project folders, limits, token, session texts and what the memory holds. The site doesn't read or store the IP address.", "Имя, почта, папки проектов, лимиты, токен, тексты сессий и содержимое памяти. IP-адрес сайт не читает и не хранит."),
             ["StatsKeptFor"] = ("The records are deleted after 90 days.", "Записи удаляются через 90 дней."),
@@ -1791,6 +1793,12 @@ public static class Strings
 
     /// None of this is sent right now.
     public static string NothingSentYet => Get("NothingSentYet");
+
+    /// Only the version of Aiko is sent right now, to check for updates.
+    public static string OnlyVersionSent => Get("OnlyVersionSent");
+
+    /// This goes once a day, even with update checks off.
+    public static string SentWithoutUpdates => Get("SentWithoutUpdates");
 
     /// what never leaves
     public static string SectionNeverSent => Get("SectionNeverSent");

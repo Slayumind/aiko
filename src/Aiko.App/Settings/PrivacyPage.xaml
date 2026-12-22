@@ -27,8 +27,8 @@
               Checked="OnStatsChanged" Unchecked="OnStatsChanged" />
 
     <TextBlock Text="{x:Static core:Strings.SectionWhatIsSent}" Style="{StaticResource BlockLabel}" />
-    <!-- Dimmed while nothing is sent, so the page reads as a list of what would go, not of what
-         goes. -->
+    <!-- Dimmed while the count is off, so the page reads as a list of what would go, not of what
+         goes. The line under it says what goes now. -->
     <Grid x:Name="Ledger">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="34" />
@@ -61,7 +61,7 @@
       <TextBlock Grid.Row="5" Grid.Column="0" Text="p" Style="{StaticResource RowHint}" />
       <TextBlock Grid.Row="5" Grid.Column="1" Text="{x:Static core:Strings.SentPersona}" Style="{StaticResource RowHint}" Margin="0,0,0,4" />
     </Grid>
-    <TextBlock x:Name="NothingSent" Text="{x:Static core:Strings.NothingSentYet}" Style="{StaticResource RowHint}" />
+    <TextBlock x:Name="SentNow" Style="{StaticResource RowHint}" />
 
     <TextBlock Text="{x:Static core:Strings.SectionNeverSent}" Style="{StaticResource BlockLabel}" />
     <TextBlock Text="{x:Static core:Strings.NeverSentWhat}" Style="{StaticResource QuietHint}" />

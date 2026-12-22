@@ -354,7 +354,8 @@ struct DeckScreenView: View {
             headed(names[at], "\(screen.months[at].rows.count)", OfficeLook.planMonth(at), screen.months[at].when == .shipped ? nil : screen.months[at].bar)
         } rows: { at in
             let column = screen.months[at]
-            if column.rows.isEmpty { EmptyWords(Strings.deckMonthEmpty) }
+            // Nothing is dragged into Shipped, so an empty one says nothing.
+            if column.rows.isEmpty, column.when != .shipped { EmptyWords(Strings.deckMonthEmpty) }
             ForEach(column.rows, id: \.release.number) { row in
                 let number = row.release.number
                 let key = "release:\(number)"
@@ -375,31 +376,28 @@ struct DeckScreenView: View {
     }
 
     /// One release: its name, «критерии 14 из 28 · карточки 34 из 44» and the bar of its criteria; a
-    /// shipped one «[x] name» and the day it shipped. The selected one is in brackets; the others go
-    /// under the veil of the light (D-609).
+    /// shipped one «[x] name» and the day it shipped. It is a row as the others are: the selected one
+    /// stands on the plate of Raised, the others go under the veil of the light (D-609, D-628).
     private func release(_ row: DeckMonthRow) -> some View {
         let selected = screen.pick == .ofRelease(row.release.number)
+        return PlanRowView(
+            sign: row.shipped ? .done : nil, title: row.release.name, done: false,
+            lit: screen.pick == nil || selected, selected: selected, under: AnyView(underRelease(row)))
+    }
+
+    /// What a release says under its name: the line and the bar of its criteria.
+    private func underRelease(_ row: DeckMonthRow) -> some View {
         let line = row.shipped
             ? Strings.format(Strings.deckReleaseShipped, row.shippedOn.map(OfficeLook.day) ?? "")
             : Strings.format(Strings.deckReleaseLine, row.ticked, row.criteria, row.cardsDone, row.cards)
         return VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                // A shipped release has the sign of done, as its card rows do.
-                if row.shipped { SignMark(sign: .done, size: Theme.textBody, inColumn: false) }
-                Text(row.shipped ? row.release.name : BracketChoice.bracketed(row.release.name, selected))
-                    .font(Theme.mono(Theme.textBody)).foregroundStyle(Lit(selected ? Theme.ink : Theme.muted))
-                    .lineLimit(1).truncationMode(.tail)
-            }
-            SmallText(line, Theme.quietText).padding(.top, 4)
+            SmallText(line, Theme.quietText)
             if !row.bar.isEmpty {
                 let colour = OfficeLook.deckColour(screen.board?.deck.color)
                 FlatBar(divisions: FlatDivision.from(row.bar, { _ in colour }), thickness: row.ticked == 0 ? Theme.ruleLine : Theme.barThin)
-                    .padding(.top, 8)
+                    .padding(.top, Theme.space6)
             }
         }
-        .shaded(screen.pick != nil && !selected)
-        .padding(EdgeInsets(top: 10, leading: 12, bottom: 12, trailing: 12))
-        .tip(row.release.name)
     }
 }
 

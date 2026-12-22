@@ -75,6 +75,43 @@ public sealed class DeckHeadTests : IDisposable
     });
 
     [Fact]
+    public void A_chosen_release_by_months_stands_on_the_plate_and_its_words_keep_their_place() => Window.Run(() =>
+    {
+        var month = OfficeStore.Today.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture);
+        var releases = $$"""[{ "number": 1, "deck": "GAME", "name": "First", "month": "{{month}}", "order": 0, "criteria": [{ "id": 1, "text": "Works" }] }]""";
+        var free = Name(Deck(DeckScale.Month, 1000, releases), out _);
+
+        OfficeDeckView.TryPick = "release:1";
+        try
+        {
+            var chosen = Name(Deck(DeckScale.Month, 1000, releases), out var row);
+            Assert.Equal(free, chosen);
+            Assert.Equal(((System.Windows.Media.SolidColorBrush)Tokens.Brush("Raised")).Color, ((System.Windows.Media.SolidColorBrush)row.Background).Color);
+        }
+        finally
+        {
+            OfficeDeckView.TryPick = null;
+        }
+
+        // The row of the release: a grid with the name and, under it, the bar.
+        static Point Name(OfficeScene scene, out System.Windows.Controls.Grid row)
+        {
+            row = Assert.Single(Window.All<System.Windows.Controls.Grid>(scene), grid => grid.ToolTip as string == "First" && Window.All<FlatBar>(grid).Any());
+            var name = Assert.Single(Window.All<System.Windows.Controls.TextBlock>(row), text => text.Text == "First");
+            var at = name.TranslatePoint(new Point(0, 0), scene);
+            return new Point(Math.Round(at.X, 1), Math.Round(at.Y, 1));
+        }
+    });
+
+    [Fact]
+    public void An_empty_Shipped_asks_for_nothing_because_nothing_can_be_dragged_there() => Window.Run(() =>
+    {
+        var scene = Deck(DeckScale.Month, width: 1000, "[]");
+
+        Assert.Equal(3, Window.All<System.Windows.Controls.TextBlock>(scene).Count(text => text.Text == Strings.DeckMonthEmpty));
+    });
+
+    [Fact]
     public void The_release_of_the_month_stands_in_the_top_line_with_no_dot_before_it() => Window.Run(() =>
     {
         var month = OfficeStore.Today.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture);

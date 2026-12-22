@@ -108,7 +108,8 @@ enum PlanLook {
 }
 
 /// A row of any list of the series: the sign, the title that wraps and the meta on the right. What is
-/// not chosen while something else is goes under the veil (D-609).
+/// not chosen while something else is goes under the veil (D-609). under: what stands below the title
+/// in a taller row, as the line and the bar of a release by months.
 struct PlanRowView: View {
     let sign: StateSign?
     let title: String
@@ -116,8 +117,24 @@ struct PlanRowView: View {
     var meta: String?
     var lit = true
     var selected = false
+    var under: AnyView?
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            line
+            if let under { under.padding(.leading, SignMark.columnWidth + PlanLook.signGap) }
+        }
+        .padding(.vertical, under == nil ? 0 : Theme.space6)
+        // A chosen row stands on a plate of Raised that reaches half of the gap between two columns
+        // on both sides (D-628, Cyberlution); the words keep their places.
+        .padding(.horizontal, selected ? Theme.space10 : 0)
+        .background(selected ? Theme.raised : Color.clear)
+        .padding(.horizontal, selected ? -Theme.space10 : 0)
+        .shaded(!lit)
+        .tip(title)
+    }
+
+    private var line: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
             SignCell(sign: sign)
             SmallText(title, selected ? Theme.ink : done ? Theme.quietText : Theme.muted)
@@ -127,13 +144,6 @@ struct PlanRowView: View {
                 SmallText(meta, Theme.quietText).fixedSize().padding(.leading, PlanLook.signGap)
             }
         }
-        // A chosen row stands on a plate of Raised that reaches half of the gap between two columns
-        // on both sides (D-628, Cyberlution); the words keep their places.
-        .padding(.horizontal, selected ? Theme.space10 : 0)
-        .background(selected ? Theme.raised : Color.clear)
-        .padding(.horizontal, selected ? -Theme.space10 : 0)
-        .shaded(!lit)
-        .tip(title)
     }
 }
 

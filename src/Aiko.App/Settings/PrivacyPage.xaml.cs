@@ -41,15 +41,17 @@ public partial class PrivacyPage : UserControl, IKeyedPage, IHeadedPage
         _filling = false;
     }
 
-    /// The list of fields is always there. Off, it is dimmed and followed by a line saying that
-    /// none of it is sent: a person deciding needs to see the list before they decide, and a list
+    /// The list of fields is always there. Off, it is dimmed, and the line under it says what goes
+    /// with the two switches as they are (CountQuery.SentNow): a person deciding needs to see the list before they decide, and a list
     /// that only appears after the answer is a list nobody read.
     private void ShowLedger()
     {
         var on = SendStats.IsChecked == true;
 
         Ledger.Opacity = on ? 1.0 : Tokens.Get<double>("OffOpacity");
-        NothingSent.Visibility = on ? Visibility.Collapsed : Visibility.Visible;
+        var now = CountQuery.SentNow(CheckUpdates.IsChecked == true, on);
+        SentNow.Text = now ?? string.Empty;
+        SentNow.Visibility = now is null ? Visibility.Collapsed : Visibility.Visible;
         ResetPair.Content = Keys.Pair(SettingsKeys.ResetId(on), ResetId);
     }
 
@@ -66,8 +68,11 @@ public partial class PrivacyPage : UserControl, IKeyedPage, IHeadedPage
         Saved?.Invoke();
     }
 
-    private void OnUpdatesChanged(object sender, RoutedEventArgs e) =>
+    private void OnUpdatesChanged(object sender, RoutedEventArgs e)
+    {
+        ShowLedger();
         Save(settings => settings with { CheckUpdates = CheckUpdates.IsChecked == true });
+    }
 
     /// Answering here counts as answering the wizard's question: somebody who found the switch
     /// themselves should not be asked about it again.

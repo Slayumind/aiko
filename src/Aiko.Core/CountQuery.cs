@@ -21,4 +21,15 @@ public static class CountQuery
             + (firstOfWeek ? "&w=1" : string.Empty)
             + (firstOfMonth ? "&m=1" : string.Empty);
     }
+
+    /// The line of the Privacy page under the list of fields: what of it goes with these two
+    /// switches. Either switch alone makes the request (UpdateWatch). Null: both are on, and the
+    /// list says it all.
+    public static string? SentNow(bool updates, bool stats) => (updates, stats) switch
+    {
+        (false, false) => Strings.NothingSentYet,
+        (true, false) => Strings.OnlyVersionSent,
+        (false, true) => Strings.SentWithoutUpdates,
+        _ => null,
+    };
 }

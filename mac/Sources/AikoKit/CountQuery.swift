@@ -25,6 +25,18 @@ public enum CountQuery {
             + (firstOfMonth ? "&m=1" : "")
     }
 
+    /// The line of the Privacy page under the list of fields: what of it goes with these two
+    /// switches. Either switch alone makes the request (UpdateWatch). Nil: both are on, and the
+    /// list says it all.
+    public static func sentNow(updates: Bool, stats: Bool) -> String? {
+        switch (updates, stats) {
+        case (false, false): Strings.nothingSentYet
+        case (true, false): Strings.onlyVersionSent
+        case (false, true): Strings.sentWithoutUpdates
+        case (true, true): nil
+        }
+    }
+
     private static func escape(_ value: String) -> String {
         value.addingPercentEncoding(withAllowedCharacters: plainCharacters) ?? value
     }

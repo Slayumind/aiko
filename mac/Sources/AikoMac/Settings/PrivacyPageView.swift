@@ -41,8 +41,8 @@ struct PrivacyPageView: View {
 
             Control.blockLabel(Strings.sectionWhatIsSent)
             PrivacyLedger(muted: !state.app.sendStats)
-            if !state.app.sendStats {
-                Control.rowHint(Strings.nothingSentYet).padding(.top, Theme.space4)
+            if let now = CountQuery.sentNow(updates: state.app.checkUpdates, stats: state.app.sendStats) {
+                Control.rowHint(now).padding(.top, Theme.space4)
             }
 
             Control.blockLabel(Strings.sectionNeverSent)
