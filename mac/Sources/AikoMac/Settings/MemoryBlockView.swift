@@ -271,7 +271,7 @@ private struct FactRow: View {
                     action(Strings.memorySave) { model.save(fact) }
                 }
                 action(Strings.memoryEdit) { model.startEditing(fact) }
-                action(Strings.remove, takesKeys: takesKeys, askRemove)
+                action(Strings.memoryRemove, takesKeys: takesKeys, askRemove)
             }
             .opacity(hovering || focused != nil ? 1 : 0)
         }

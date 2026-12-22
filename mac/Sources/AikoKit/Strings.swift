@@ -373,6 +373,7 @@ public enum Strings {
         "MemoryAnyLanguageNote": ("You can write a fact in any language. Aiko writes hers in English.", "Факт можно писать на любом языке. Aiko записывает свои по-английски."),
         "MemoryYouNote": ("Your name, how to address you and your grammatical gender are pinned facts here. If they are missing, Aiko asks once in a casual talk. You can also add them yourself.", "Имя, обращение и род — закреплённые факты в этом разделе. Если их нет, Aiko спросит один раз в разговоре. Их можно добавить и здесь."),
         "MemoryEraseAsk": ("Aiko will forget every fact in every environment, {0} in all. This is not reversible.", "Aiko забудет все факты во всех средах, их {0}. Вернуть их нельзя."),
+        "MemoryRemove": ("Remove", "Удалить"),
         "MemoryRemoveAsk": ("Aiko will forget the fact “{0}”. This is not reversible.", "Aiko забудет факт «{0}». Вернуть его нельзя."),
         "MemoryTooLong": ("too long · {0} of {1}", "слишком длинный · {0} из {1}"),
         "MemoryTooLongNote": ("The model does not see a fact longer than {0} characters. Shorten it and it comes back.", "Факт длиннее {0} знаков модель не видит. Сократи его, и он вернётся в память."),
@@ -1986,6 +1987,9 @@ public enum Strings {
 
     /// Aiko will forget every fact in every environment, {0} in all. This is not reversible.
     public static var memoryEraseAsk: String { Strings.get("MemoryEraseAsk") }
+
+    /// Remove
+    public static var memoryRemove: String { Strings.get("MemoryRemove") }
 
     /// Aiko will forget the fact “{0}”. This is not reversible.
     public static var memoryRemoveAsk: String { Strings.get("MemoryRemoveAsk") }
