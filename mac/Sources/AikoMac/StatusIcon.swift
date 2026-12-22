@@ -9,7 +9,7 @@ import AppKit
 /// two systems cannot drift apart; what is left here is putting the picture together.
 enum StatusIcon {
     /// ring: the environment the icon shows. dot: the other one, or nil with a single environment.
-    /// Both nil means Claude Code has not reported yet, and the ring is dashed.
+    /// Both nil means Claude Code has not reported yet, and the ring is thin.
     /// frame: where the icon is between the rings and a face. Without one, only the rings.
     /// plate: the dark plate of the app icon under it all, for the Dock (D-617). White is seen on it
     /// on any Dock; the menu bar icon has no plate.
@@ -74,26 +74,18 @@ enum StatusIcon {
     private static func drawRings(
         _ centre: NSPoint, _ scale: CGFloat, _ ring: CardRow?, _ dot: CardRow?, _ frame: IconFrame, plate: Bool
     ) {
-        NSGraphicsContext.saveGraphicsState()
-        defer { NSGraphicsContext.restoreGraphicsState() }
-
-        scaled(around: centre, by: frame.ringScale)
-
         let radius = (plate ? RingArt.plateRingRadius : RingArt.ringRadius) * scale
         let thickness = (plate ? RingArt.plateRingThickness : RingArt.ringThickness) * scale
         let alpha = CGFloat(frame.ringOpacity)
 
-        // The arc grows back from zero when the rings return.
-        let percent = ring.map { Int((Double($0.percent) * frame.ringSweep).rounded()) }
         RingPaint.draw(
             centre: centre,
             radius: radius,
             thickness: thickness,
-            percent: percent,
+            percent: ring?.percent,
             tone: ring?.tone ?? .unknown,
             alpha: alpha,
-            onDark: plate,
-            full: ring?.percent)
+            onDark: plate)
 
         if ring != nil, let dot {
             Theme.nsColour(RingArt.limitColour(for: dot.tone, percent: dot.percent, onDark: plate)).withAlphaComponent(alpha).setFill()
@@ -105,25 +97,10 @@ enum StatusIcon {
     private static func drawFace(
         _ face: FacePicture, _ side: CGFloat, _ centre: NSPoint, _ frame: IconFrame
     ) {
-        NSGraphicsContext.saveGraphicsState()
-        defer { NSGraphicsContext.restoreGraphicsState() }
-
-        scaled(around: centre, by: frame.faceScale)
-        FacePaint.drawUpwards(
-            face,
-            in: square(centre, side),
-            alpha: CGFloat(frame.faceOpacity))
+        FacePaint.drawUpwards(face, in: square(centre, side), alpha: CGFloat(frame.face))
     }
 
     private static func square(_ centre: NSPoint, _ side: CGFloat) -> NSRect {
         NSRect(x: centre.x - (side / 2), y: centre.y - (side / 2), width: side, height: side)
-    }
-
-    private static func scaled(around centre: NSPoint, by scale: Double) {
-        let transform = NSAffineTransform()
-        transform.translateX(by: centre.x, yBy: centre.y)
-        transform.scaleX(by: scale, yBy: scale)
-        transform.translateX(by: -centre.x, yBy: -centre.y)
-        transform.concat()
     }
 }

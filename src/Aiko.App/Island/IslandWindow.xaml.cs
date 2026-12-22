@@ -2,7 +2,6 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
-using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using Aiko.Core;
 using Windows.Win32;
@@ -71,6 +70,9 @@ public partial class IslandWindow : Window
     private bool _following;
     private DateTime _followUntil;
 
+    /// The environments whose percent breaks once the island is open and the words can be seen.
+    private IReadOnlyList<string> _risen = [];
+
     /// Also used by --try-unfold, which opens the island without a mouse.
     internal void Unfold(bool open)
     {
@@ -83,11 +85,11 @@ public partial class IslandWindow : Window
         FollowTheSize();
     }
 
-    /// The window keeps the size of the panel while the percentages slide in or out, one frame at a
+    /// The window keeps the size of the panel while the percentages slide or a face fades, one frame at a
     /// time, and stops following the moment they are done: no frames while nothing moves.
-    private void FollowTheSize(TimeSpan? duration = null)
+    private void FollowTheSize()
     {
-        var until = DateTime.UtcNow + (Motion.IsOn ? duration ?? Motion.Screen.TimeSpan : TimeSpan.Zero) + Motion.IslandSettle;
+        var until = DateTime.UtcNow + (Motion.IsOn ? Motion.Screen.TimeSpan : TimeSpan.Zero) + Motion.IslandSettle;
         if (until > _followUntil)
         {
             _followUntil = until;
@@ -112,17 +114,33 @@ public partial class IslandWindow : Window
         {
             CompositionTarget.Rendering -= OnFollowFrame;
             _following = false;
+            GlitchRisen();
         }
     }
 
-    /// Opens the island for a moment without a hover, so the numbers that just crossed a threshold
-    /// are seen.
-    private void Reveal()
+    private void GlitchRisen()
     {
+        if (Panel.IsUnfolded)
+        {
+            Panel.Glitch(_risen);
+        }
+
+        _risen = [];
+    }
+
+    /// Opens the island for a moment without a hover, so the numbers that just crossed a step of
+    /// their limit are seen.
+    private void Reveal(IReadOnlyList<string> risen)
+    {
+        _risen = risen;
         _revealing = true;
         _revealEnds.Stop();
         _revealEnds.Start();
         Unfold(true);
+        if (!_following)
+        {
+            GlitchRisen();
+        }
     }
 
     /// A click on the island, away from the mark of "waits": the terminal window opens (D-372).
@@ -185,7 +203,7 @@ public partial class IslandWindow : Window
     public void PlaceAt(IslandPosition position, bool log = true)
     {
         var work = WorkArea();
-        var placed = IslandPlacement.Place(position, ActualWidth, ActualHeight, work);
+        var placed = IslandPlacement.Shifted(IslandPlacement.Place(position, ActualWidth, ActualHeight, work), position.Edge, work, _shift);
 
         Left = placed.X;
         Top = placed.Y;
@@ -201,8 +219,8 @@ public partial class IslandWindow : Window
             $"dpi {VisualTreeHelper.GetDpi(this).DpiScaleX:0.00}");
     }
 
-    // ---- the landing strip (D-161): in hand, the island follows the mouse and a pane of frosted glass shows
-    // where it will land; let go, and it settles there ----
+    // ---- in hand (D-161): the island follows the mouse and a slot shows where it will land; let go,
+    // and it snaps there ----
 
     /// Further than this, a press is a drag and not a click.
     private const double DragFrom = 3;
@@ -216,7 +234,7 @@ public partial class IslandWindow : Window
     private Point _grip;
 
     private ScreenEdge _handEdge;
-    private IslandGhost? _ghost;
+    private IslandSlot? _slot;
 
     private void OnPressed(object sender, MouseButtonEventArgs e)
     {
@@ -234,9 +252,10 @@ public partial class IslandWindow : Window
     }
 
     /// The island taken in hand at this point of the screen. The mouse handlers call it, and so does
-    /// --try-glass, which drags the island from code without touching the person's mouse.
+    /// --try-landing, which drags the island from code without touching the person's mouse.
     internal void PressAt(Point cursor)
     {
+        Spice.End(this);
         _pressed = true;
         _pressedAt = cursor;
         _grip = new Point((_pressedAt.X - Left) / ActualWidth, (_pressedAt.Y - Top) / ActualHeight);
@@ -270,7 +289,7 @@ public partial class IslandWindow : Window
         var centreX = Left + (ActualWidth / 2);
         var centreY = Top + (ActualHeight / 2);
         var landing = IslandPlacement.DropAt(edge, centreX, centreY, ActualWidth, ActualHeight, work);
-        _ghost?.PlaceOn(IslandPlacement.Place(landing, ActualWidth, ActualHeight, work), edge, work);
+        _slot?.PlaceOn(IslandPlacement.Place(landing, ActualWidth, ActualHeight, work), edge);
     }
 
     /// Lets the island go where it is, as a mouse button coming up would.
@@ -308,16 +327,14 @@ public partial class IslandWindow : Window
         _revealEnds.Stop();
         Panel.Unfold(false, animate: false);
         _handEdge = _position.Edge;
-        BeginAnimation(LeftProperty, null);
-        BeginAnimation(TopProperty, null);
 
         Panel.Show(Cards, _handEdge, docked: false);
         Fit();
-        _ghost = new IslandGhost(this);
-        _ghost.Shown += () => TaskbarOrder.PutOnTop(this);
+        _slot = new IslandSlot();
+        _slot.Shown += () => TaskbarOrder.PutOnTop(this);
     }
 
-    /// Lets go: the island lands on the strip, and the strip goes away.
+    /// Lets go: the island lands in the slot, and the slot goes away.
     private void EndDrag()
     {
         var wasDragging = _dragging;
@@ -328,8 +345,8 @@ public partial class IslandWindow : Window
             ReleaseMouseCapture();
         }
 
-        _ghost?.Close();
-        _ghost = null;
+        _slot?.Close();
+        _slot = null;
 
         if (!wasDragging)
         {
@@ -337,37 +354,27 @@ public partial class IslandWindow : Window
         }
 
         var work = WorkArea();
-        _position = IslandPlacement.DropAt(_handEdge, Left + (ActualWidth / 2), Top + (ActualHeight / 2), ActualWidth, ActualHeight, work);
-        Land(work);
+        var landed = IslandPlacement.DropAt(_handEdge, Left + (ActualWidth / 2), Top + (ActualHeight / 2), ActualWidth, ActualHeight, work);
+        LandAt(landed);
         Moved?.Invoke(_position);
     }
 
-    /// The island flattens against its edge and settles into place with a small overshoot, the
-    /// same spring as everything else Aiko moves (D-161).
-    private void Land(Box work)
+    /// How far the island stands from its place while it lands; 0 at rest.
+    private double _shift;
+
+    /// The island lands with a snap. The window itself moves, so nothing on it is cut and its rings and
+    /// numbers stay as they are.
+    internal void LandAt(IslandPosition position)
     {
-        var from = new Point(Left, Top);
-
-        Panel.Show(Cards, _position.Edge);
-        Panel.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        var size = Panel.DesiredSize;
-        var target = IslandPlacement.Place(_position, size.Width, size.Height, work);
-
-        // The spring overshoots past the edge a little. At the other edges that goes off the screen;
-        // at the bottom it would land on the taskbar, so the island lands under it instead.
-        TaskbarOrder.PutUnder(this);
-
-        if (Motion.IsOn)
+        _position = position;
+        Panel.Show(Cards, position.Edge);
+        Fit();
+        PlaceAt(position);
+        Spice.Snap(this, shift =>
         {
-            BeginAnimation(LeftProperty, new DoubleAnimation(from.X, target.X, Motion.Screen) { EasingFunction = Motion.Spring });
-            BeginAnimation(TopProperty, new DoubleAnimation(from.Y, target.Y, Motion.Screen) { EasingFunction = Motion.Spring });
-        }
-
-        // Under a running animation these only set where the island stays once it has landed.
-        Width = size.Width;
-        Height = size.Height;
-        Left = target.X;
-        Top = target.Y;
+            _shift = shift;
+            PlaceAt(_position, log: false);
+        });
     }
 
     /// The mouse in the units WPF places windows in. Measured against this window while it holds the
@@ -380,22 +387,22 @@ public partial class IslandWindow : Window
 
     private IReadOnlyList<CardState> Cards { get; set; } = [];
 
-    /// The island changes size with the face, so the window follows it for the length of the step.
+    /// The island changes size with the face, so the window follows it for the length of the fade.
     public void ShowFace(System.Windows.Media.ImageSource face)
     {
         Panel.ShowFace(face);
-        FollowTheSize(IslandFaceAnimator.Arrival);
+        FollowTheSize();
     }
 
     public void HideFace()
     {
         Panel.HideFace();
-        FollowTheSize(IslandFaceAnimator.Departure);
+        FollowTheSize();
     }
 
     public void Update(IReadOnlyList<CardState> cards)
     {
-        var crossed = IslandReveal.ToneRose(Cards, cards);
+        var risen = IslandReveal.Risen(Cards, cards);
         Cards = cards;
 
         // New numbers while the island is in hand change the rings, never where it is.
@@ -409,9 +416,9 @@ public partial class IslandWindow : Window
         Fit();
         PlaceAt(_position, log: false);
 
-        if (crossed)
+        if (risen.Count > 0)
         {
-            Reveal();
+            Reveal(risen);
         }
     }
 

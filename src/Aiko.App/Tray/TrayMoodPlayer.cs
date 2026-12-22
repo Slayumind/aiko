@@ -23,7 +23,7 @@ sealed class TrayMoodPlayer : IDisposable
     {
         _dispatcher = dispatcher;
         // The face needs a moment to arrive; the two seconds count from when it is there.
-        _timer = new DispatcherTimer(DispatcherPriority.Normal, dispatcher) { Interval = TrayMood.ShowFor + TrayFaceMotion.Arrival };
+        _timer = new DispatcherTimer(DispatcherPriority.Normal, dispatcher) { Interval = TrayMood.ShowFor + Motion.Screen.TimeSpan };
         _timer.Tick += (_, _) => Hide();
     }
 

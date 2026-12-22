@@ -29,7 +29,6 @@ static class RingDrawing
         : BranchChips.Tone(percent) is var step && step == LimitStep.Plain ? (onDark ? Tokens.Colour("InkColor") : Muted)
         : Tokens.Colour(LimitSteps.Token(step) + "Color");
 
-    /// full: the percent the colour is taken from, when the arc is still growing to it.
     /// percent is null when nothing has been reported yet, and then the ring is a thin solid ring
     /// of BarTrack: a different state, not zero per cent.
     public static void Draw(
@@ -39,8 +38,7 @@ static class RingDrawing
         double thickness,
         int? percent,
         LimitTone tone,
-        bool onDark = true,
-        int? full = null)
+        bool onDark = true)
     {
         if (percent is null)
         {
@@ -49,7 +47,7 @@ static class RingDrawing
         }
 
         DrawTrack(context, centre, radius, thickness);
-        DrawArc(context, centre, radius, thickness, percent.Value, ColourFor(tone, full ?? percent, onDark));
+        DrawArc(context, centre, radius, thickness, percent.Value, ColourFor(tone, percent, onDark));
     }
 
     private static void DrawTrack(DrawingContext context, Point centre, double radius, double thickness) =>
@@ -74,11 +72,8 @@ static class RingDrawing
             return;
         }
 
-        var pen = new Pen(new SolidColorBrush(colour), thickness)
-        {
-            StartLineCap = PenLineCap.Round,
-            EndLineCap = PenLineCap.Round,
-        };
+        // The ends are flat, so the arc covers its share and no more.
+        var pen = new Pen(new SolidColorBrush(colour), thickness);
 
         if (share >= 1)
         {

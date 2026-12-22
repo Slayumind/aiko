@@ -124,7 +124,7 @@ struct IslandPlacementTests {
         (40.0, 520.0, ScreenEdge.left),
         (1880.0, 520.0, ScreenEdge.right),
     ])
-    func theLandingStripGoesToTheEdgeNearestTheMiddle(x: Double, y: Double, edge: ScreenEdge) {
+    func theSlotGoesToTheEdgeNearestTheMiddle(x: Double, y: Double, edge: ScreenEdge) {
         #expect(IslandPlacement.nearestEdge(x, y, Self.work) == edge)
     }
 
@@ -148,23 +148,27 @@ struct IslandPlacementTests {
         #expect(placed.y == 0)
     }
 
+    /// The snap of a landing goes along the edge, and turns the other way at the near end of the screen.
+    @Test(arguments: [
+        (ScreenEdge.top, 0.5, -6.0, 0.0),
+        (ScreenEdge.bottom, 1.0, -6.0, 0.0),
+        (ScreenEdge.top, 0.0, 6.0, 0.0),
+        (ScreenEdge.left, 0.5, 0.0, -6.0),
+        (ScreenEdge.right, 0.0, 0.0, 6.0),
+    ])
+    func aLandingIslandIsShiftedAlongItsEdge(edge: ScreenEdge, along: Double, x: Double, y: Double) {
+        let place = IslandPlacement.place(IslandPosition(edge, along), 66, 34, Self.work)
+
+        #expect(IslandPlacement.shifted(place, edge, Self.work, by: 6)
+            == Box(place.x + x, place.y + y, place.width, place.height))
+        #expect(IslandPlacement.shifted(place, edge, Self.work, by: 0) == place)
+    }
+
     @Test
     func lettingGoPastTheEndOfAnEdgeStopsAtTheEnd() {
         let position = IslandPlacement.dropAt(.right, 1900, 1200, 34, 60, Self.work)
 
         #expect(position.along == 1)
         expectClose(1040 - 60, IslandPlacement.place(position, 34, 60, Self.work).y, places: 3)
-    }
-
-    /// The landing strip reaches past the screen edge by its own corner radius, so the corners on
-    /// that side fall outside the screen and the edge reads flat (D-186).
-    @Test
-    func theLandingStripReachesPastTheEdgeItSitsOn() {
-        let strip = Box(100, 0, 200, 60)
-
-        #expect(IslandPlacement.pastTheEdge(strip, .top, by: 8) == Box(100, -8, 200, 68))
-        #expect(IslandPlacement.pastTheEdge(strip, .bottom, by: 8) == Box(100, 0, 200, 68))
-        #expect(IslandPlacement.pastTheEdge(strip, .left, by: 8) == Box(92, 0, 208, 60))
-        #expect(IslandPlacement.pastTheEdge(strip, .right, by: 8) == Box(100, 0, 208, 60))
     }
 }

@@ -28,21 +28,31 @@ struct IslandLayoutTests {
     }
 
     @Test
-    func theDockedSideHasNoLineAndNoCorners() {
-        let frame = Self.two(.top)
+    func theDockedSideHasNoLine() {
+        #expect(Self.two(.top).border == Edges(top: 0, right: 1, bottom: 1, left: 1))
+    }
 
-        #expect(frame.border.top == 0)
-        #expect(frame.corners.topLeft == 0)
-        #expect(frame.corners.topRight == 0)
-        #expect(frame.corners.bottomLeft == IslandLayout.cut)
+    /// The slot is the corners of a large [ ]: the side at the screen is open, a free side is whole,
+    /// and a corner runs 8 along the side next to it.
+    @Test
+    func theSlotIsOpenAtTheScreen() {
+        let size = Extent(100, 40)
+
+        #expect(IslandLayout.slot(.top, size, corner: 8) == [
+            Box(0, 0, 1, 40), Box(0, 39, 8, 1), Box(99, 0, 1, 40), Box(92, 39, 8, 1),
+        ])
+        #expect(IslandLayout.slot(.bottom, size, corner: 8) == [
+            Box(0, 0, 1, 40), Box(0, 0, 8, 1), Box(99, 0, 1, 40), Box(92, 0, 8, 1),
+        ])
+        #expect(IslandLayout.slot(.left, size, corner: 8) == [Box(99, 0, 1, 40), Box(92, 0, 8, 1), Box(92, 39, 8, 1)])
+        #expect(IslandLayout.slot(.right, size, corner: 8) == [Box(0, 0, 1, 40), Box(0, 0, 8, 1), Box(0, 39, 8, 1)])
     }
 
     @Test(arguments: ScreenEdge.allCases)
-    func inHandEveryCornerIsRoundedAndTheLineGoesAllRound(edge: ScreenEdge) {
+    func inHandTheLineGoesAllRound(edge: ScreenEdge) {
         let frame = Self.two(edge, docked: false)
 
         #expect(frame.border == Edges(top: 1, right: 1, bottom: 1, left: 1))
-        #expect(frame.corners == Corners.all(IslandLayout.cut))
     }
 
     /// The line that appears when the island is picked up comes out of the padding, so the rings
@@ -140,8 +150,7 @@ struct IslandLayoutTests {
         #expect(half.size.width > face.size.width)
     }
 
-    /// The rings keep the size they asked for while the island closes in, so they only look smaller
-    /// because the face motion scales them.
+    /// The rings keep the size they asked for while the island closes in: they fade where they are.
     @Test
     func theRingsStayInTheMiddleWhileTheIslandClosesIn() {
         let rings = Self.two(.top)
@@ -176,6 +185,26 @@ struct IslandLayoutTests {
         #expect(frame.marks[1].sign.x - frame.marks[0].sign.x == 33)
         #expect(frame.marks[0].number.x == frame.marks[0].sign.x + 16)
         #expect(frame.marksOpacity == 1)
+    }
+
+    /// A stopped session comes before one that waits, so the first mark is not always "waits".
+    @Test
+    func aClickOnWaitsIsOnItsOwnMarkAndNotOnTheFirstOne() {
+        let marks = [SessionMark(.stopped, 1), SessionMark(.asksYou, 1)]
+        let frame = IslandLayout.frame(labels: [Self.words], edge: .top, sessions: [Self.one, Self.one])
+        let sign = frame.marks[1].sign
+
+        #expect(IslandLayout.waitingPlace(frame, marks) == Box(sign.x - 4, sign.y - 4, 12 + 4 + 7 + 8, 20))
+        #expect(IslandLayout.waitingPlace(frame, [SessionMark(.stopped, 1), SessionMark(.working, 1)]) == nil)
+    }
+
+    /// An environment with no numbers keeps its place empty: a letter and a ring, no room for words.
+    @Test
+    func anEnvironmentWithNoNumbersTakesNoRoomForThem() {
+        let frame = IslandLayout.frame(labels: [Extent(0, 13), Self.words], edge: .top, unfold: 1)
+
+        #expect(frame.spots[0].clip.width == 0)
+        #expect(frame.spots[1].ring.x == frame.spots[0].ring.right + IslandLayout.ringGap)
     }
 
     @Test

@@ -48,7 +48,11 @@ public enum RingArt {
     /// The menu bar can be dark or light, and the icon is not told which. A see through grey works
     /// on both: it settles a step away from whatever is behind it instead of fighting it.
     public static let track = Rgba(0x9A, 0x9A, 0x9A, alpha: 0x66 / 255.0)
-    public static let noData = Rgba(0x9A, 0x9A, 0x9A, alpha: 0x8C / 255.0)
+
+    /// No numbers yet: a thin ring at half the pen of the arc (Keyline draws no dashes). It reads as
+    /// an empty place, not as a track with nothing on it.
+    public static let noData = Rgba(0x4B, 0x44, 0x4F)
+    public static let noDataPenShare = 0.5
 
     public static let normal = Rgba(0x00, 0xBC, 0x7D)
     public static let caution = Rgba(0xFE, 0x9A, 0x00)
@@ -84,21 +88,6 @@ public enum RingArt {
         case .unknown:
             return muted
         }
-    }
-
-    /// Five short dashes for "no data", worked out from the circle itself so they always close it
-    /// evenly, whatever the radius. Twelve looked right on paper but came out as a solid ring: the
-    /// gaps were thinner than the pen, and antialiasing filled them in. Six at 55% still read as
-    /// busy on the live tray, so the dashes are fewer and the gaps wider than the dashes.
-    public static let dashes = 5
-    public static let dashShareOfSegment = 0.4
-
-    /// The dash and the gap in the same units as the radius. AppKit takes a dash pattern in
-    /// points; WPF takes it in pen widths and divides by the thickness itself.
-    public static func dashPattern(radius: Double) -> (dash: Double, gap: Double) {
-        let segment = 2 * Double.pi * radius / Double(dashes)
-        let dash = segment * dashShareOfSegment
-        return (dash, segment - dash)
     }
 
     /// The island has room the menu bar has not, so every environment gets a ring of its own and

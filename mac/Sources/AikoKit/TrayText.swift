@@ -17,7 +17,7 @@ public enum TrayText {
 
         for card in cards {
             parts.append(card.iconRow.map { "\(card.environment) \($0.percent)%" }
-                ?? "\(card.environment) —")
+                ?? "\(card.environment): \(Strings.cardNoDataYet)")
         }
 
         if parts.isEmpty {

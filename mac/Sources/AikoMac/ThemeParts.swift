@@ -20,27 +20,6 @@ enum SiteIcons {
         + "c1.93,0,3.5-1.57,3.5-3.5v-7Z"
 }
 
-extension NSBezierPath {
-    /// A rectangle with its corners cut at 45 degrees, each by its own size; a size of 0 leaves the
-    /// corner square. The island and its landing strip have this shape (D-448). The corner named top
-    /// is at minY, so it wants a place where y grows downwards.
-    static func cutCorners(_ rect: NSRect, _ corners: Corners) -> NSBezierPath {
-        let (topLeft, topRight) = (CGFloat(corners.topLeft), CGFloat(corners.topRight))
-        let (bottomRight, bottomLeft) = (CGFloat(corners.bottomRight), CGFloat(corners.bottomLeft))
-        let path = NSBezierPath()
-        path.move(to: NSPoint(x: rect.minX + topLeft, y: rect.minY))
-        path.line(to: NSPoint(x: rect.maxX - topRight, y: rect.minY))
-        path.line(to: NSPoint(x: rect.maxX, y: rect.minY + topRight))
-        path.line(to: NSPoint(x: rect.maxX, y: rect.maxY - bottomRight))
-        path.line(to: NSPoint(x: rect.maxX - bottomRight, y: rect.maxY))
-        path.line(to: NSPoint(x: rect.minX + bottomLeft, y: rect.maxY))
-        path.line(to: NSPoint(x: rect.minX, y: rect.maxY - bottomLeft))
-        path.line(to: NSPoint(x: rect.minX, y: rect.minY + topLeft))
-        path.close()
-        return path
-    }
-}
-
 /// A mark drawn as lines in its own box of units, as a Path with a Width and a Height on Windows:
 /// a plus, a chevron, a tick, a cross. Nothing is stretched, so the marks of one size line up.
 struct PathMark: View {

@@ -106,10 +106,10 @@ struct CardWordsTests {
     }
 
     @Test
-    func anEnvironmentWithNoNumbersGetsADash() {
+    func theTooltipSaysInWordsThatThereAreNoNumbers() {
         let text = TrayText.tooltip([CardState.from(LimitSnapshot.noData("Work"), Self.now)], timeZone: Self.utcZone)
 
-        #expect(text == "Work — · open Claude Code")
+        #expect(text == "Work: no data yet · open Claude Code")
     }
 
     @Test

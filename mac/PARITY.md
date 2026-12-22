@@ -36,9 +36,9 @@ a row cannot change in one core and stay as it was in the other. See `spec/cases
 | UpdateGate.cs, UpdateKey.cs | UpdateGate.swift, UpdateKey.swift | 15 | 15 | the key is one file, `update-public-key.pem`: Windows embeds it, `tools/update-key.py` writes the Swift copy, and a case in each suite fails if the two drift apart |
 | CubicBezier.cs | CubicBezier.swift | 9 | 9 | |
 | IconRows.cs | IconRows.swift | 7 | 7 | which environment the ring shows and which the dot; both shells kept this rule inline before |
-| IslandReveal.cs | IslandReveal.swift | 8 | 8 | |
-| IslandPlacement.cs | IslandPlacement.swift | 18 | 18 | |
-| TrayFaceMotion.cs | TrayFaceMotion.swift | 7 | 7 | |
+| IslandReveal.cs | IslandReveal.swift | 11 | 11 | |
+| IslandPlacement.cs | IslandPlacement.swift | 19 | 18 | |
+| TrayFaceMotion.cs | TrayFaceMotion.swift | 4 | 3 | the tray of Windows takes the fade as eight pictures, the Mac draws every step |
 | TrayMood.cs | TrayMood.swift | 7 | 6 | which face an event brings is in `spec/cases/tray-mood/`; `hasFace` takes the environments, as on Windows. The order of the faces is D-584 on both (a stop above a question, `importance`) |
 | SessionActivity.cs | SessionActivity.swift | 6 | 6 | what a hook means and what a broken record reads as are in `spec/cases/hook-events/` |
 | Heartbeat.cs | Heartbeat.swift | 17 | 17 | |
@@ -157,9 +157,10 @@ Swift they are part of AikoKit and have cases of their own:
 
 | C# file | Swift file | C# cases | Swift cases | Notes |
 |---|---|---|---|---|
-| RingIcon.cs, RingDrawing.cs | RingArt.swift | — | 13 | the 16 unit grid, the tones, the scale of limits from white to violet (`limitColour`, RingDrawing.ColourFor, D-440) and the dashed ring as numbers; the drawing itself is `AikoMac/StatusIcon.swift` |
+| RingIcon.cs, RingDrawing.cs | RingArt.swift | — | 13 | the 16 unit grid, the tones, the scale of limits from white to violet (`limitColour`, RingDrawing.ColourFor, D-440) and the thin ring of no data as numbers; the drawing itself is `AikoMac/StatusIcon.swift` |
+| Theme/Spice.cs | SpiceFrames.swift | — | 3 | the frames of Snap and Glitch: the landing moves the window (IslandWindow.swift), the percentage breaks in IslandView.swift. Cut and Type are Windows only for now |
 | Theme/Motion.cs | Motion.swift | — | — | the durations and the curves of every motion; the three times come from the tokens `MotionPress`, `MotionScreen` and `MotionHover` |
-| Island/IslandPanel.xaml.cs, Island/UnfoldPanel.cs, Island/FitPanel.cs | IslandLayout.swift | — | 28 | the size of the island, its line and corners per edge, the padding that keeps the rings still when the docked side loses its line, one row at every edge, where every letter, ring and percentage sits, the square it closes into around the face, and the marks of the sessions after the rings (12 after them, 10 apart), which go with the percentages while the island closes in on the face |
+| Island/IslandPanel.xaml.cs, Island/UnfoldPanel.cs, Island/FitPanel.cs | IslandLayout.swift | — | 28 | the size of the island, its line per edge, the open contour of the slot where it lands, the padding that keeps the rings still when the docked side loses its line, one row at every edge, where every letter, ring and percentage sits, the square it closes into around the face, and the marks of the sessions after the rings (12 after them, 10 apart), which go with the percentages while the island closes in on the face |
 | Island/IslandWindow.xaml.cs | IslandDrag.swift | — | 7 | the 3 point threshold and the grip kept as a share of the size |
 | Island/RingGauge.cs | RingArt.swift | — | 2 | the island ring: the pen is 18 % of the ring, as RingGauge draws it |
 | Settings/SettingsPanel.xaml(.cs) | SettingsNav.swift | — | 10 | the page keys, the order of the menu, the small line under each title, and the body height a screen allows |
@@ -277,9 +278,9 @@ AikoKit decided, and it answers the mouse.
 | Island/IslandWindow.xaml.cs | IslandWindow.swift | the island's window: where it goes, the hover, the drag and the landing |
 | BadgeDrawing.cs | BadgePaint.swift | the sign of the sessions in the corner of the tray and menu bar icon (D-409): the number of waiting sessions in orange, of stopped ones in red, a green dot for a finished turn, with a gap of one unit cut out of the rings around it |
 | Island/IslandPanel.xaml(.cs), RingGauge.cs, UnfoldPanel.cs, FitPanel.cs | IslandView.swift | draws the island: the chrome, the rings, the percentages, the marks of the sessions and the face; a click on the mark of "waits" opens that session |
-| Island/IslandGhost.cs | IslandStrip.swift | the landing strip, `NSVisualEffectView` in place of the blurred picture. It has no tint (GlassTint is Windows only): a tint made the glass muddy |
+| Island/IslandSlot.cs | IslandSlot.swift | the slot where the island lands: an open contour of Ink on Scrim |
 | Aiko.Checks/Island/IslandCheck.cs | IslandCheck.swift | the self test doors: `--try-island`, `--try-drag`, `--try-face` |
-| Island/IslandFaceAnimator.cs, Tray/TrayFaceAnimator.cs | FacePlay.swift | the steps between the rings and a face, once for both surfaces |
+| Island/IslandFaceAnimator.cs, Tray/TrayFaceAnimator.cs | FacePlay.swift | the fade between the rings and a face, once for both surfaces |
 | Faces/FaceDrawing.cs | FacePaint.swift | turns the shapes of FaceArt into AppKit drawing |
 | RingDrawing.cs | RingPaint.swift | one arc, drawn the same by the menu bar icon and by the island |
 | Tray/TrayMoodPlayer.cs | MoodPlay.swift | which face an event brings, and the one short timer |
@@ -288,7 +289,7 @@ AikoKit decided, and it answers the mouse.
 | FullScreenWatch.cs | FullScreenWatch.swift | says when a window owns the screen; macOS has no foreground event, so it looks at what is in front when the space or the front app changes |
 | — | Screens.swift | AppKit counts screen points from the bottom left, the core from the top left: the turn happens here and nowhere else |
 | — | Tween.swift | one short animation on a timer that exists only while something moves. WPF has `CompositionTarget.Rendering`; AppKit cannot animate a window that changes its whole shape every frame |
-| TaskbarOrder.cs | — | window levels do the same work: the island sits at `.statusBar` and the landing strip at `.floating`, under both the island and the menu bar |
+| TaskbarOrder.cs | — | window levels do the same work: the island and its slot sit at `.statusBar`, and the island is ordered over the slot (WindowOrder.swift) |
 | SettingsStore.cs, ClaudeAccounts.cs | Store.swift | reads the settings, the environments and the plan of an account |
 | Log.cs | Log.swift | the same file, the same line format |
 | Uninstall.cs | Uninstall.swift | putting everything back on the way out. Windows is called by the installer's hook and then removes the program with `Update.exe uninstall`; macOS has no uninstaller, so the app does the work itself, moves its own bundle to the Bin and quits. Both carry the answer about the memory from the settings page to `UninstallPlan`; the Windows hook has no window and passes "nobody was asked", and macOS has no such path |
@@ -377,13 +378,13 @@ Where it differs from Windows:
 - **The cross** in the settings is a system symbol. The gear is the path of the user's own icon set,
   the same as in Tokens.xaml on Windows (BarMarks.swift).
 - **The face is drawn, not handed over.** Windows gives the tray a picture, so a transition there is
-  eight pictures per step; macOS draws the menu bar icon itself, so the island and the icon play the
+  eight pictures; macOS draws the menu bar icon itself, so the island and the icon play the
   same smooth steps from one `FacePlay`.
 - **Proof that it starts.** `AIKO_MAC_SELF_TEST=1` draws the icon, writes what it shows and quits
   after three seconds. `--try-terminal` opens the terminal window with a command line in a
   temporary folder and saves nothing. The island has its own doors, the twins of `--try-island` and
   friends: `--try-island` unfolds and folds it, `--try-drag` drags it to the left edge with the
-  landing strip, `--try-face` plays a face. The Windows app has `--snapshot` as well, which saves a picture;
+  slot of the landing, `--try-face` plays a face. The Windows app has `--snapshot` as well, which saves a picture;
   over SSH a picture shows only the wallpaper, so nothing here draws one.
 
 - **The settings have two doors of their own.** `--try-settings <page>` opens the terminal window

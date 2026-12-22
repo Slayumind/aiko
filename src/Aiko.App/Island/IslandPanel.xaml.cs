@@ -18,6 +18,7 @@ public partial class IslandPanel : UserControl
     private const double RingSize = 18;
 
     private readonly List<UnfoldPanel> _labels = [];
+    private readonly Dictionary<string, TextBlock> _percents = [];
     private bool _unfolded;
 
     /// Opens or closes the percentages. The window around the panel follows the size while it moves.
@@ -37,8 +38,7 @@ public partial class IslandPanel : UserControl
     public IslandPanel()
     {
         InitializeComponent();
-        _faces = new IslandFaceAnimator(Rings, Face, FaceFit, () => Rings.Children.OfType<Panel>().SelectMany(p => p.Children.OfType<RingGauge>())
-            .Concat(Rings.Children.OfType<RingGauge>()));
+        _faces = new IslandFaceAnimator(Rings, Face, FaceFit);
     }
 
     public void ShowFace(System.Windows.Media.ImageSource face) => _faces.Show(face);
@@ -48,24 +48,23 @@ public partial class IslandPanel : UserControl
     /// For a snapshot: the face fully there, without the way to it.
     public void SetFace(IconFrame frame, System.Windows.Media.ImageSource? face) => _faces.Set(frame, face);
 
-    /// Docked means pressed against the edge. In hand the island is a whole thing of its own: every
-    /// free corner cut and a hairline all round, with its rings already laid out for the edge below.
+    /// A line on every side but the one at the screen: there the island reads as a part of the edge.
+    internal static Thickness FreeSides(ScreenEdge edge) => edge switch
+    {
+        ScreenEdge.Top => new Thickness(1, 0, 1, 1),
+        ScreenEdge.Bottom => new Thickness(1, 1, 1, 0),
+        ScreenEdge.Left => new Thickness(0, 1, 1, 1),
+        _ => new Thickness(1, 1, 0, 1),
+    };
+
+    /// Docked means pressed against the edge. In hand the island is a whole thing of its own: a
+    /// hairline all round, with its rings already laid out for the edge below.
     public void Show(IReadOnlyList<CardState> cards, ScreenEdge edge, bool docked = true)
     {
         // The island is one row at every edge, the same as along the top.
         DrawSessions();
 
-        // Docked, the side against the screen has no corners and no line: it reads as part of the edge.
-        _shapeEdge = edge;
-        _shapeDocked = docked;
-        DrawShape();
-        Body.BorderThickness = !docked ? new Thickness(1) : edge switch
-        {
-            ScreenEdge.Top => new Thickness(1, 0, 1, 1),
-            ScreenEdge.Bottom => new Thickness(1, 1, 1, 0),
-            ScreenEdge.Left => new Thickness(0, 1, 1, 1),
-            _ => new Thickness(1, 1, 0, 1),
-        };
+        Body.BorderThickness = docked ? FreeSides(edge) : new Thickness(1);
 
         // The missing line goes into the padding, so the rings do not move by a pixel on landing.
         var line = Body.BorderThickness;
@@ -84,6 +83,7 @@ public partial class IslandPanel : UserControl
 
         Rings.Children.Clear();
         _labels.Clear();
+        _percents.Clear();
         foreach (var card in cards)
         {
             var row = card.IconRow;
@@ -95,18 +95,24 @@ public partial class IslandPanel : UserControl
             // Open, each ring says whose it is: the letter of its environment before it (D-421).
             item.Children.Add(Unfolding(EnvironmentInitial.Of(card.Environment), before: true, "Muted"));
             item.Children.Add(new RingGauge(row?.Percent, row?.Tone ?? LimitTone.Unknown, RingSize));
-            item.Children.Add(Label(row?.Percent));
+            // No numbers yet: the place stays empty, and the tip says it in words.
+            if (row is { } known)
+            {
+                var percent = Unfolding($"{known.Percent}%", before: false, "Ink");
+                _percents[card.Environment] = (TextBlock)percent.Child;
+                item.Children.Add(percent);
+            }
+
             Rings.Children.Add(item);
         }
 
-        // With nothing set up at all the island still shows one dashed ring, so it is visible and
+        // With nothing set up at all the island still shows one thin ring, so it is visible and
         // says "waiting" instead of disappearing.
         if (Rings.Children.Count == 0)
         {
             Rings.Children.Add(new RingGauge(null, LimitTone.Unknown, RingSize));
         }
 
-        _faces.Reapply();
         MarkForMeasure();
     }
 
@@ -126,9 +132,17 @@ public partial class IslandPanel : UserControl
         InvalidateMeasure();
     }
 
-    /// The percentage beside a ring.
-    private UnfoldPanel Label(int? percent) =>
-        Unfolding(percent is { } value ? $"{value}%" : "—", before: false, "Ink");
+    /// The percents of these environments crossed a step of their limit: each breaks once.
+    public void Glitch(IEnumerable<string> environments)
+    {
+        foreach (var environment in environments)
+        {
+            if (_percents.TryGetValue(environment, out var percent))
+            {
+                Spice.Glitch(percent);
+            }
+        }
+    }
 
     /// A word that unfolds with the island: after the ring or, with before, in front of it.
     private UnfoldPanel Unfolding(string text, bool before, string tone)
@@ -178,75 +192,10 @@ public partial class IslandPanel : UserControl
         return at.X >= -4 && at.Y >= -4 && at.X <= mark.ActualWidth + 4 && at.Y <= mark.ActualHeight + 4 ? id : null;
     }
 
-    private const double CutSize = 8;
-
     /// Room above and below the rings. Along a side both lines of the island show, and it looks
     /// lower than along the top at the same height, so it is a little taller there.
     private const double TopPadding = 8;
     private const double SidePadding = 9;
-    private ScreenEdge _shapeEdge = ScreenEdge.Top;
-    private bool _shapeDocked = true;
-
-    private void OnBodySized(object sender, SizeChangedEventArgs e) => DrawShape();
-
-    /// The free corners are cut at 45 degrees (D-448). Against the screen the island has no line and
-    /// no cut, so it reads as a part of the edge.
-    private void DrawShape()
-    {
-        var (width, height) = (Body.ActualWidth, Body.ActualHeight);
-        if (width <= 0 || height <= 0)
-        {
-            return;
-        }
-
-        var (cutTop, cutRight, cutBottom, cutLeft) = !_shapeDocked
-            ? (true, true, true, true)
-            : (_shapeEdge != ScreenEdge.Top, _shapeEdge != ScreenEdge.Right, _shapeEdge != ScreenEdge.Bottom, _shapeEdge != ScreenEdge.Left);
-        // A line sits half a unit inside the free sides. Against the screen the shape goes to the
-        // very edge, or the desktop shows through as a thin strip.
-        double Inset(ScreenEdge side) => _shapeDocked && _shapeEdge == side ? 0 : 0.5;
-        var (l, t, r, b) = (Inset(ScreenEdge.Left), Inset(ScreenEdge.Top), width - Inset(ScreenEdge.Right), height - Inset(ScreenEdge.Bottom));
-        var corners = new List<Point>();
-        void Corner(bool cut, Point first, Point sharp, Point second)
-        {
-            if (cut)
-            {
-                corners.Add(first);
-                corners.Add(second);
-            }
-            else
-            {
-                corners.Add(sharp);
-            }
-        }
-
-        Corner(cutLeft && cutTop, new Point(l, t + CutSize), new Point(l, t), new Point(l + CutSize, t));
-        var afterTopLeft = corners.Count;
-        Corner(cutTop && cutRight, new Point(r - CutSize, t), new Point(r, t), new Point(r, t + CutSize));
-        var afterTopRight = corners.Count;
-        Corner(cutRight && cutBottom, new Point(r, b - CutSize), new Point(r, b), new Point(r - CutSize, b));
-        var afterBottomRight = corners.Count;
-        Corner(cutBottom && cutLeft, new Point(l + CutSize, b), new Point(l, b), new Point(l, b - CutSize));
-
-        // The outline starts after the side that lies on the screen and stops before it.
-        var start = !_shapeDocked ? 0 : _shapeEdge switch
-        {
-            ScreenEdge.Top => afterTopLeft,
-            ScreenEdge.Right => afterTopRight,
-            ScreenEdge.Bottom => afterBottomRight,
-            _ => 0,
-        };
-        var ordered = corners.Skip(start).Concat(corners.Take(start)).ToList();
-        Ground.Data = Figure(ordered, closed: true);
-        Edge.Data = Figure(ordered, closed: !_shapeDocked);
-    }
-
-    private static PathGeometry Figure(IReadOnlyList<Point> points, bool closed)
-    {
-        var figure = new PathFigure { StartPoint = points[0], IsClosed = closed, IsFilled = true };
-        figure.Segments.Add(new PolyLineSegment(points.Skip(1), true));
-        return new PathGeometry([figure]);
-    }
 
     /// The signs of the list of sessions, alone, each with its number (D-571, D-584), the
     /// most important first: «/» stopped, «?» the agent asks you, «~» free, then «*» works; each in a field of 12 with its number 4

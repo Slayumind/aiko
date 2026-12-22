@@ -150,6 +150,21 @@ public class IslandPlacementTests
         Assert.Equal(0, placed.Y);
     }
 
+    /// The snap of a landing goes along the edge, and turns the other way at the near end of the screen.
+    [Theory]
+    [InlineData(ScreenEdge.Top, 0.5, -6, 0)]
+    [InlineData(ScreenEdge.Bottom, 1, -6, 0)]
+    [InlineData(ScreenEdge.Top, 0, 6, 0)]
+    [InlineData(ScreenEdge.Left, 0.5, 0, -6)]
+    [InlineData(ScreenEdge.Right, 0, 0, 6)]
+    public void A_landing_island_is_shifted_along_its_edge(ScreenEdge edge, double along, double x, double y)
+    {
+        var place = IslandPlacement.Place(new IslandPosition(edge, along), Width, Height, Work);
+
+        Assert.Equal(place with { X = place.X + x, Y = place.Y + y }, IslandPlacement.Shifted(place, edge, Work, 6));
+        Assert.Equal(place, IslandPlacement.Shifted(place, edge, Work, 0));
+    }
+
     [Fact]
     public void Letting_go_past_the_end_of_an_edge_stops_at_the_end()
     {
