@@ -495,20 +495,17 @@ public partial class ChecklistPage : UserControl, IKeyedPage
             _copyWord = Strings.InstallCopy;
         }
 
+        var passedFolders = another && PassFolders();
         _opened = item;
         foreach (var row in _rows)
         {
             row.IsOpen = row.Item == item;
         }
 
-        if (item == ChecklistItem.ProjectFolders)
+        var seesPlace = item == ChecklistItem.Place && !_placeSeen;
+        _placeSeen |= seesPlace;
+        if (passedFolders || seesPlace)
         {
-            _foldersVisited = true;
-        }
-
-        if (item == ChecklistItem.Place && !_placeSeen)
-        {
-            _placeSeen = true;
             Refresh();
         }
 
@@ -519,6 +516,18 @@ public partial class ChecklistPage : UserControl, IKeyedPage
         }
 
         WaitForInstall();
+    }
+
+    /// The person goes on from the folders: the step has its answer, even with no folder bound.
+    private bool PassFolders()
+    {
+        if (_opened != ChecklistItem.ProjectFolders || _foldersVisited)
+        {
+            return false;
+        }
+
+        _foldersVisited = true;
+        return true;
     }
 
     /// Another step came by the hand of the person: its head is typed, the mass of the last page opens
@@ -611,6 +620,7 @@ public partial class ChecklistPage : UserControl, IKeyedPage
 
     private void MoveOn()
     {
+        PassFolders();
         GatherFacts();
         Refresh();
         Open(WizardChecklist.NextToOpen(Facts()));

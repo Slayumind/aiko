@@ -157,10 +157,7 @@ public sealed class FirstRunLookTests : IDisposable
     [Fact]
     public void The_face_answers_a_step_opened_an_environment_picked_and_a_yes() => Window.Run(() =>
     {
-        var second = Path.Combine(_home.Root, ClaudeConfigFolder.DefaultFolderName + "-work");
-        Directory.CreateDirectory(second);
-        File.WriteAllText(ClaudeInstall.CredentialsPathIn(ThisComputer.Platform, second), "{}");
-        using var run = new Shown(Answered with { SecondSkipped = false, SecondFolder = second, SecondName = "Work", Opened = ChecklistItem.ProjectFolders });
+        using var run = new Shown(WithSecond() with { Opened = ChecklistItem.ProjectFolders });
 
         run.Page.OpenItem(ChecklistItem.MeetAiko);
         run.Panel.UpdateLayout();
@@ -181,6 +178,32 @@ public sealed class FirstRunLookTests : IDisposable
         Assert.NotEqual(picked, face.Face);
     });
 
+    /// The step says «later» once the person went on with no folder, by Enter or by ↓, and not while
+    /// they still stand on it.
+    [Theory]
+    [InlineData(Key.Enter)]
+    [InlineData(Key.Down)]
+    public void Folders_passed_with_none_bound_are_said_to_be_later(Key key) => Window.Run(() =>
+    {
+        using var run = new Shown(WithSecond() with { FoldersVisited = false, Opened = ChecklistItem.ProjectFolders });
+        (ItemState, string) Folders() => run.Page.StepRows.Where(step => step.Item == ChecklistItem.ProjectFolders).Select(step => (step.State, step.Status)).Single();
+        Assert.Equal((ItemState.Open, Strings.StateOptional), Folders());
+
+        run.Press(key);
+
+        Assert.DoesNotContain(run.Page.StepRows, step => step.Opened && step.Item == ChecklistItem.ProjectFolders);
+        Assert.Equal((ItemState.Skipped, Strings.StateLater), Folders());
+    });
+
+    [Fact]
+    public void A_bound_folder_makes_the_step_done() => Window.Run(() =>
+    {
+        using var run = new Shown(WithSecond() with { Folders = [_home.Root], Opened = ChecklistItem.Place });
+
+        var folders = run.Page.StepRows.Single(step => step.Item == ChecklistItem.ProjectFolders);
+        Assert.Equal((ItemState.Done, string.Format(Strings.StateBound, 1)), (folders.State, folders.Status));
+    });
+
     /// An earned tick lands in the list; a list drawn for another reason has nothing that moves.
     [Fact]
     public void The_tick_of_an_answered_step_ends_at_rest_in_its_own_colours() => Window.Run(() =>
@@ -197,6 +220,15 @@ public sealed class FirstRunLookTests : IDisposable
             Assert.Null(sign.Background);
         }
     });
+
+    /// Every answer given, with a second environment that is signed in.
+    private ChecklistAnswers WithSecond()
+    {
+        var second = Path.Combine(_home.Root, ClaudeConfigFolder.DefaultFolderName + "-work");
+        Directory.CreateDirectory(second);
+        File.WriteAllText(ClaudeInstall.CredentialsPathIn(ThisComputer.Platform, second), "{}");
+        return Answered with { SecondSkipped = false, SecondFolder = second, SecondName = "Work" };
+    }
 
     private static System.Windows.Media.Color Colour(System.Windows.Media.Brush brush) => ((System.Windows.Media.SolidColorBrush)brush).Color;
 

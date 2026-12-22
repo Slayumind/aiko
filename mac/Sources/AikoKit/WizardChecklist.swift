@@ -36,6 +36,7 @@ public struct WizardFacts: Sendable, Equatable {
     public var secondSkipped = false
     public var accessGranted: Bool?
     public var commandsWanted: Bool?
+    /// The person went on from the step of the folders. With none bound it is put off.
     public var foldersVisited = false
     public var boundFolders = 0
 
@@ -93,7 +94,8 @@ public enum WizardChecklist {
         // Bindings choose between two environments, so they wait for the second one.
         case .projectFolders:
             if !facts.secondSignedIn { return .locked }
-            return facts.foldersVisited || facts.boundFolders > 0 ? .done : .open
+            if facts.boundFolders > 0 { return .done }
+            return facts.foldersVisited ? .skipped : .open
 
         // The persona goes into an environment, so it waits for the first one.
         case .meetAiko:
