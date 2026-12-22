@@ -9,7 +9,7 @@ namespace Aiko.App;
 /// The one sign of the sessions (D-409, D-584; Keyline, the count chip): the number of all the
 /// sessions that wait for the person on a flat square, red when one stopped, else orange when an
 /// agent asks, else green when agents are ready for more. The tray icon is the square itself while
-/// somebody waits; the taskbar button gets it in its corner and as an overlay.
+/// somebody waits; the taskbar button gets it as an overlay in its corner.
 static class BadgeDrawing
 {
     /// The face of the numbers. A narrow bold face reads at seven pixels; the mono font of the
@@ -36,50 +36,6 @@ static class BadgeDrawing
         BadgeKind.Waiting => "Caution",
         _ => "Positive",
     };
-
-    /// The sign in the upper right corner of an icon of size pixels, where messengers put it and
-    /// where Windows 11 draws the overlay of the taskbar button; in the 16 unit grid of the tray
-    /// icon. Draw it after CutUnder has cleared the place for it.
-    public static void DrawInCorner(DrawingContext context, double size, SessionBadge badge)
-    {
-        if (Shape(size, badge) is not { } shape)
-        {
-            return;
-        }
-
-        context.DrawGeometry(Tokens.Brush(StateToken(badge)), null, shape);
-        var text = Number(badge, 7.5 * size / 16.0);
-        var box = shape.Bounds;
-        context.DrawText(text, new Point(box.Left + ((box.Width - text.WidthIncludingTrailingWhitespace) / 2), box.Top + ((box.Height - text.Height) / 2)));
-    }
-
-    /// Everything of the icon but the sign and a gap of one unit around it: the rings and the face
-    /// are drawn inside it, so the sign never melts into the arc under it, on any taskbar. Null
-    /// when there is no sign.
-    public static Geometry? CutUnder(double size, SessionBadge badge)
-    {
-        if (Shape(size, badge) is not { } shape)
-        {
-            return null;
-        }
-
-        var gap = new Pen(Brushes.Black, 2 * size / 16.0);
-        return Geometry.Combine(new RectangleGeometry(new Rect(0, 0, size, size)), shape.GetWidenedPathGeometry(gap), GeometryCombineMode.Exclude, null);
-    }
-
-    /// The outline of the sign in the corner: a flat square around the number, wider for «9+».
-    private static Geometry? Shape(double size, SessionBadge badge)
-    {
-        if (badge.Kind == BadgeKind.None)
-        {
-            return null;
-        }
-
-        var scale = size / 16.0;
-        var height = 9 * scale;
-        var width = Math.Max(height, Number(badge, 7.5 * scale).WidthIncludingTrailingWhitespace + (3 * scale));
-        return new RectangleGeometry(new Rect(size - width, 0, width, height));
-    }
 
     /// The sign alone, filling a square of size pixels, a flat square with no edge (D-617, Keyline):
     /// the overlay of the taskbar button, which Windows 11 puts in the upper right corner. Null for

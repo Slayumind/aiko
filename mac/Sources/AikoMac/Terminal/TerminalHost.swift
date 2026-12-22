@@ -48,10 +48,7 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
     var activities: [String: TerminalActivity] = [:]
     var sessionCounts = SessionCounts.none
 
-    /// The Dock badge asked macOS for leave once in this run; macOS keeps the answer.
-    var askedToBadge = false
-
-    /// The counts changed: the menu bar icon and the island show them.
+    /// The counts changed: the menu bar icon, the Dock icon and the island show them.
     var onSessionsChanged: ((SessionCounts) -> Void)?
 
     /// A session started to wait and the sound is due (D-375): the shell plays it.
@@ -562,6 +559,10 @@ final class TerminalHost: NSObject, NSWindowDelegate, LocalProcessTerminalViewDe
         }
         view.nativeBackgroundColor = Theme.nsBackground
         view.nativeForegroundColor = Theme.nsInk
+        view.selectedTextBackgroundColor = Theme.nsBarTrack
+        view.installColors(Theme.terminalAnsi.map {
+            SwiftTerm.Color(red8: UInt16($0.red), green8: UInt16($0.green), blue8: UInt16($0.blue))
+        })
         view.font = Self.terminalFont()
         view.startProcess(
             executable: executable,

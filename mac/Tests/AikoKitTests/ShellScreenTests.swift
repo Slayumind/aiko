@@ -111,14 +111,21 @@ struct ShellScreenTests {
 
     @Test
     func tenThousandLinesAreReadInWellUnderASecond() {
-        let screen = ShellScreen(columns: 120, rows: 30)
         let stream = (1...10_000).map { "line \($0) with some words in it\r\n" }.joined()
-        let started = Date()
-        screen.feed(stream, now: 0)
+
+        // The best of three: another program can hold the processor during one read, but slow code is
+        // slow in every read.
+        let times = (0..<3).map { _ in
+            let screen = ShellScreen(columns: 120, rows: 30)
+            let started = Date()
+            screen.feed(stream, now: 0)
+            let time = Date().timeIntervalSince(started)
+            #expect(screen.lineText(9_999) == "line 10000 with some words in it")
+            return time
+        }
 
         // A debug build of Swift is slower than the release build of .NET, so the bound here is a
         // second; the Windows twin holds half of it.
-        #expect(Date().timeIntervalSince(started) < 1.0)
-        #expect(screen.lineText(9_999) == "line 10000 with some words in it")
+        #expect(times.min()! < 1.0)
     }
 }

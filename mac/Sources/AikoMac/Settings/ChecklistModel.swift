@@ -275,6 +275,10 @@ final class ChecklistModel: ObservableObject {
         if opened == .projectFolders { foldersVisited = true }
     }
 
+    /// The move of the page that came is still to start: its first frame shows the start of the move, not
+    /// its end.
+    var startsArrival: Bool { arriving && !Motion.reduceMotion }
+
     func takeArrival() -> Bool {
         defer { arriving = false }
         return arriving

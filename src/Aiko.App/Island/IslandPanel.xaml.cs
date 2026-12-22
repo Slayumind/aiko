@@ -79,7 +79,8 @@ public partial class IslandPanel : UserControl
             Math.Max(0, RingSize - Math.Max(0, across - along)),
             Math.Max(0, RingSize - Math.Max(0, along - across)));
 
-        ToolTip = TrayText.Tooltip(cards, null);
+        _cards = cards;
+        WriteTip();
 
         Rings.Children.Clear();
         _labels.Clear();
@@ -177,8 +178,13 @@ public partial class IslandPanel : UserControl
     {
         _sessions = sessions;
         DrawSessions();
+        WriteTip();
         MarkForMeasure();
     }
+
+    private IReadOnlyList<CardState> _cards = [];
+
+    private void WriteTip() => ToolTip = TrayText.Tooltip(_cards, _sessions);
 
     /// The waiting session when the point, given by the mouse, is over the mark of "waits"; else null.
     public string? WaitingUnder(System.Windows.Input.MouseEventArgs e)

@@ -34,7 +34,8 @@ static class RingIcon
     }
 
     /// frame: where the icon is between the rings and a face (D-211). Without one, only the rings.
-    /// badge: the sign of the sessions in the corner (D-409), over the rings and the face.
+    /// badge: who waits, for the tray icon: the number takes the place of the rings and the face (D-409).
+    /// The taskbar button has it as an overlay instead (BadgeDrawing.Render).
     /// plate: the dark plate of the app icon under it all, for the taskbar button (D-617). White is
     /// seen on it on any taskbar; the tray icon has no plate.
     internal static byte[] RenderPng(int size, CardRow? ring, CardRow? dot, IconFrame? frame = null, ImageSource? face = null, SessionBadge? badge = null, bool plate = false)
@@ -44,15 +45,14 @@ static class RingIcon
         using (var context = visual.RenderOpen())
         {
             // In the tray the corner is too tight for a chip: while somebody waits the number takes
-            // the whole icon and the rings wait (Keyline, the count chip). The taskbar button keeps
-            // its picture and gets the chip in its corner.
-            if (!plate && badge is { FillsIcon: true } filling)
+            // the whole icon and the rings wait (Keyline, the count chip).
+            if (badge is { FillsIcon: true } filling)
             {
                 BadgeDrawing.Fill(context, size, filling);
             }
             else
             {
-                DrawPicture(context, size, ring, dot, now, face, badge, plate);
+                DrawPicture(context, size, ring, dot, now, face, plate);
             }
         }
 
@@ -66,19 +66,13 @@ static class RingIcon
         return stream.ToArray();
     }
 
-    /// The rings and the face, and the chip of the sessions in the corner over them.
-    private static void DrawPicture(DrawingContext context, int size, CardRow? ring, CardRow? dot, IconFrame now, ImageSource? face, SessionBadge? badge, bool plate)
+    /// The rings and the face, on the plate or without it.
+    private static void DrawPicture(DrawingContext context, int size, CardRow? ring, CardRow? dot, IconFrame now, ImageSource? face, bool plate)
     {
         // Drawing happens in a 16 unit grid and is scaled to the real size, so 16, 24 and 32 px
         // icons keep the same proportions.
         var scale = size / 16.0;
         var centre = new Point(8 * scale, 8 * scale);
-        var cut = badge is { } shown ? BadgeDrawing.CutUnder(size, shown) : null;
-        if (cut is not null)
-        {
-            context.PushClip(cut);
-        }
-
         if (plate)
         {
             DrawPlate(context, size);
@@ -98,12 +92,6 @@ static class RingIcon
             var inset = plate ? size * PlateInset : 0;
             context.DrawImage(face, new Rect(inset, inset, size - (2 * inset), size - (2 * inset)));
             context.Pop();
-        }
-
-        if (cut is not null)
-        {
-            context.Pop();
-            BadgeDrawing.DrawInCorner(context, size, badge!);
         }
     }
 

@@ -138,6 +138,9 @@ struct CardWordsTests {
         let text = TrayText.tooltip(long, timeZone: Self.utcZone)
 
         #expect(text.count == TrayText.room)
+
+        let one = SessionCounts(working: 0, waiting: 1, done: 0, stopped: 0, firstWaiting: nil)
+        #expect(TrayText.tooltip(long, sessions: one, timeZone: Self.utcZone).hasPrefix("asks 1 · "))
     }
 
     // ---- CardModel ----
@@ -344,6 +347,15 @@ struct CardWordsTests {
             for row in cases["updated"]?.arrayValue ?? [] {
                 let at = row["at"]?.doubleValue.map { Date(timeIntervalSince1970: $0) }
                 #expect(CardText.updated(Self.freshness(row["freshness"]?.stringValue), at, timeZone: Self.utcZone)
+                    == row[column]?.stringValue)
+            }
+
+            for row in cases["waiting"]?.arrayValue ?? [] {
+                func count(_ name: String) -> Int { Int(row[name]?.int64Value ?? 0) }
+                let sessions = SessionCounts(
+                    working: count("working"), waiting: count("waiting"), done: count("done"), stopped: count("stopped"),
+                    firstWaiting: nil)
+                #expect(TrayText.tooltip([card("Personal", 42)], sessions: sessions, timeZone: Self.utcZone)
                     == row[column]?.stringValue)
             }
         }

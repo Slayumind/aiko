@@ -204,18 +204,10 @@
           <StackPanel x:Name="BoundList" Margin="0,10,0,0" />
           <TextBlock x:Name="NoBinds" Style="{StaticResource RowNote}" TextWrapping="Wrap" TextTrimming="None"
                      Text="{x:Static core:Strings.NoBinds}" />
-          <!-- The same switch as on the page of the environment (D-421): on, every other folder opens in
+          <!-- The same tick as on the page of the environment (D-421): on, every other folder opens in
                environment 2. -->
-          <Grid Margin="0,14,0,0">
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="*" />
-              <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <TextBlock Text="{x:Static core:Strings.DefaultForRest}" Style="{StaticResource RowName}" TextWrapping="Wrap"
-                       VerticalAlignment="Center" Margin="0,0,12,0" />
-            <ToggleButton x:Name="RestToSecond" Grid.Column="1" Style="{StaticResource Switch}" VerticalAlignment="Center"
-                          Checked="OnRestChanged" Unchecked="OnRestChanged" />
-          </Grid>
+          <CheckBox x:Name="RestToSecond" Style="{StaticResource Tick}" Content="{x:Static core:Strings.DefaultForRest}"
+                    Margin="0,14,0,0" Checked="OnRestChanged" Unchecked="OnRestChanged" />
           <TextBlock x:Name="ExplicitWins" Style="{StaticResource RowHint}" Margin="0,10,0,0" />
         </StackPanel>
       </local:ChecklistRow>
@@ -322,29 +314,10 @@
         <StackPanel>
           <ContentControl x:Name="PlaceChoice" Focusable="False" />
 
-          <Grid Margin="0,14,0,0">
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="*" />
-              <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <TextBlock Text="{x:Static core:Strings.StartWithWindows}" Style="{StaticResource RowName}"
-                       TextWrapping="Wrap" Margin="0,0,12,0" />
-            <ToggleButton x:Name="RunAtStartup" Grid.Column="1" Style="{StaticResource Switch}" IsChecked="True" />
-          </Grid>
-
-          <Grid Margin="0,10,0,0">
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="*" />
-              <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <StackPanel Margin="0,0,12,0">
-              <TextBlock Text="{x:Static core:Strings.CheckUpdatesToggle}" Style="{StaticResource RowName}" />
-              <TextBlock x:Name="UpdatesWhat" Style="{StaticResource RowNote}"
-                         TextWrapping="Wrap" TextTrimming="None" />
-            </StackPanel>
-            <ToggleButton x:Name="CheckUpdates" Grid.Column="1" Style="{StaticResource Switch}"
-                          VerticalAlignment="Center" />
-          </Grid>
+          <CheckBox x:Name="RunAtStartup" Style="{StaticResource Tick}" Content="{x:Static core:Strings.StartWithWindows}"
+                    Margin="0,14,0,0" IsChecked="True" />
+          <CheckBox x:Name="CheckUpdates" Style="{StaticResource Tick}" Content="{x:Static core:Strings.CheckUpdatesToggle}"
+                    Margin="0,10,0,0" />
         </StackPanel>
       </local:ChecklistRow>
     </StackPanel>

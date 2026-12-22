@@ -64,6 +64,9 @@ final class TerminalState: ObservableObject {
     @Published var updateDot = false
     @Published var stage = StageMessage.none
 
+    /// The width of the window in points before the zoom: the head of an empty screen follows it.
+    @Published var windowWidth: CGFloat = 1000
+
     /// The release or lone card the chosen session works on, at the right of the terminal's top
     /// line (D-497), with the icon of its deck.
     @Published var officeLine: (line: SessionLine, deck: OfficeDeck?)?

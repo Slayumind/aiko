@@ -29,8 +29,8 @@ enum PulseCheck {
             hook(id, #"{"hook_event_name":"PermissionRequest","tool_name":"Bash","tool_input":{"command":"npm test"}}"#)
             let waiting = await until(3) { host.live(id)?.activity == .waiting }
             check("a permission prompt makes the session wait", waiting, host.live(id)?.line ?? "none")
-            check("the count says one waits and the Dock shows 1",
-                  host.sessionCounts.waiting == 1 && NSApp.dockTile.badgeLabel == "1", "\(NSApp.dockTile.badgeLabel ?? "no badge")")
+            check("the count says one waits, and the icons get 1",
+                  host.sessionCounts.waiting == 1 && host.sessionCounts.badge.text == "1", host.sessionCounts.badge.text)
             check("the sound of waiting is due once, or not in a session the person looks at", waitingHeard() <= 1, "\(waitingHeard())")
 
             host.typed(id)
@@ -39,7 +39,7 @@ enum PulseCheck {
             host.closeSession(id)
             check("a closed session takes its file of events with it",
                   TerminalEvent.fileName(id).map { !FileManager.default.fileExists(atPath: (Store.folders.terminalEventsFolder as NSString).appendingPathComponent($0)) } ?? false)
-            check("no badge in the Dock once nothing counts", NSApp.dockTile.badgeLabel == nil)
+            check("no number on the icons once nothing counts", host.sessionCounts.badge == .none)
             host.closeForCheck()
             try? await Task.sleep(for: .milliseconds(500))
             NSApp.terminate(nil)

@@ -67,7 +67,8 @@ final class AikoShell {
         icon.faces = faces
         icon.rows = { [weak self] in self?.numbers.iconRows() ?? (nil, nil) }
         icon.tooltip = { [weak self] in
-            TrayText.tooltip(self?.numbers.cards() ?? [], newerVersion: self?.updates?.newerVersion)
+            TrayText.tooltip(
+                self?.numbers.cards() ?? [], sessions: self?.sessions ?? .none, newerVersion: self?.updates?.newerVersion)
         }
         dock.faces = faces
         dock.rows = { [weak self] in self?.numbers.iconRows() ?? (nil, nil) }
@@ -246,14 +247,29 @@ final class AikoShell {
         dock.update()
     }
 
-    /// How many sessions wait, ended a turn, stopped and work (D-364, D-409): the menu bar icon and
-    /// the island show them.
+    /// How many sessions wait, ended a turn, stopped and work (D-364, D-409): the menu bar icon, the
+    /// Dock icon and the island show them, as a number and in words.
     private(set) var sessions = SessionCounts.none
 
     private func showSessions(_ counts: SessionCounts) {
         sessions = counts
         icon.badge = counts.badge
+        icon.updateTooltip()
+        dock.badge = counts.badge
         island.showSessions(counts)
+    }
+
+    /// The menu of the Dock icon: who waits for the person, in words. A screen reader cannot read the
+    /// number on the picture.
+    func dockMenu() -> NSMenu? {
+        let words = TrayText.waitingWords(sessions)
+        guard !words.isEmpty else { return nil }
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        let line = NSMenuItem(title: words, action: nil, keyEquivalent: "")
+        line.isEnabled = false
+        menu.addItem(line)
+        return menu
     }
 
     /// Times a sound of a session was due, for --try-pulse.

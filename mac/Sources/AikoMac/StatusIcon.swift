@@ -25,7 +25,7 @@ enum StatusIcon {
         let image = NSImage(size: NSSize(width: size, height: size), flipped: false) { _ in
             // In the menu bar the corner is too tight for a chip: while somebody waits the number
             // takes the whole icon and the rings wait (Keyline, the count chip). The Dock keeps its
-            // picture and gets the chip in its corner.
+            // picture and has the chip over the corner of the plate, as the taskbar button on Windows.
             if !plate, badge.fillsIcon {
                 BadgePaint.fill(size, badge)
                 return true
@@ -37,10 +37,6 @@ enum StatusIcon {
             let scale = side / RingArt.grid
             let centre = NSPoint(x: size / 2, y: size / 2)
 
-            // The rings and the face keep one unit away from the sign of the sessions, so it never
-            // melts into the arc under it (BadgeDrawing.CutUnder on Windows).
-            NSGraphicsContext.saveGraphicsState()
-            BadgePaint.cutUnder(size, badge)?.addClip()
             if plate {
                 drawPlate(centre, side)
             }
@@ -53,9 +49,10 @@ enum StatusIcon {
                 // On the plate the face takes the whole place of the rings, inside its edge.
                 drawFace(face, plate ? side * (1 - (2 * RingArt.plateFaceInset)) : side, centre, frame)
             }
-            NSGraphicsContext.restoreGraphicsState()
 
-            BadgePaint.draw(size, badge)
+            if plate {
+                BadgePaint.corner(of: square(centre, side), badge)
+            }
             return true
         }
 

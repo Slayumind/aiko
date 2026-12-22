@@ -6,10 +6,10 @@ import Testing
 
 struct RingArtTests {
     @Test(arguments: [
-        (LimitTone.normal, Rgba(0x00, 0xBC, 0x7D)),
+        (LimitTone.normal, Rgba(0x4F, 0xF4, 0xAC)),
         (LimitTone.caution, Rgba(0xFE, 0x9A, 0x00)),
         (LimitTone.critical, Rgba(0xFF, 0x64, 0x67)),
-        (LimitTone.unknown, Rgba(0xA1, 0xA1, 0xA1)),
+        (LimitTone.unknown, Rgba(0xB3, 0xAC, 0xBB)),
     ])
     func everyToneHasTheColourOfThePalette(tone: LimitTone, expected: Rgba) {
         #expect(RingArt.colour(for: tone) == expected)
@@ -18,13 +18,13 @@ struct RingArtTests {
     /// A limit takes the colour of its step, as the chip and RingDrawing.ColourFor on Windows
     /// (D-613). The menu bar may be light, where white is lost, so the icon draws the first step grey.
     @Test(arguments: [
-        (LimitTone.normal, 40, true, Rgba(0xFA, 0xFA, 0xFA)),
-        (LimitTone.normal, 40, false, Rgba(0xA1, 0xA1, 0xA1)),
-        (LimitTone.caution, 72, true, Rgba(0xFA, 0xFA, 0xFA)),
+        (LimitTone.normal, 40, true, Rgba(0xFA, 0xF7, 0xF8)),
+        (LimitTone.normal, 40, false, Rgba(0xB3, 0xAC, 0xBB)),
+        (LimitTone.caution, 72, true, Rgba(0xFA, 0xF7, 0xF8)),
         (LimitTone.caution, 77, true, Rgba(0xF2, 0xCA, 0x1B)),
         (LimitTone.critical, 93, false, Rgba(0xFE, 0x9A, 0x00)),
         (LimitTone.critical, 100, true, Rgba(0xFF, 0x64, 0x67)),
-        (LimitTone.unknown, 95, true, Rgba(0xA1, 0xA1, 0xA1)),
+        (LimitTone.unknown, 95, true, Rgba(0xB3, 0xAC, 0xBB)),
     ])
     func aLimitTakesTheColourOfItsStep(tone: LimitTone, percent: Int, onDark: Bool, expected: Rgba) {
         #expect(RingArt.limitColour(for: tone, percent: percent, onDark: onDark) == expected)

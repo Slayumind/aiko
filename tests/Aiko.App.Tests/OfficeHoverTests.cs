@@ -52,7 +52,14 @@ public sealed class OfficeHoverTests : IDisposable
             PointerDoor.Enter(part);
         }
 
-        PointerDoor.Pump(TimeSpan.FromMilliseconds(60));
+        // A few frames of the fade are enough, but on a busy machine they come late.
+        var until = DateTime.UtcNow.AddSeconds(5);
+        do
+        {
+            PointerDoor.Pump(TimeSpan.FromMilliseconds(60));
+        }
+        while (asked.Exists(row => Colours(row.Part).SequenceEqual(row.Before)) && DateTime.UtcNow < until);
+
         foreach (var (part, before) in asked)
         {
             if (Colours(part).SequenceEqual(before))

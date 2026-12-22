@@ -62,11 +62,4 @@ public sealed class TrayCountTests
         var corner = Color.FromArgb(bytes[3], bytes[2], bytes[1], bytes[0]);
         Assert.Equal(((SolidColorBrush)Tokens.Brush("Caution")).Color, corner);
     });
-
-    [Fact]
-    public void On_the_button_the_chip_stands_square_in_the_corner_over_the_picture() => Window.Run(() =>
-    {
-        var pixels = Pixels(RingIcon.RenderPng(32, null, null, badge: new SessionBadge(BadgeKind.Stopped, 2), plate: true), 32);
-        Assert.Equal(((SolidColorBrush)Tokens.Brush("Destructive")).Color, pixels[31, 0]);
-    });
 }

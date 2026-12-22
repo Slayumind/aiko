@@ -20,7 +20,10 @@ final class IslandView: NSView {
 
     /// How many sessions wait, ended a turn, stopped and work (D-364): marks after the rings.
     var sessions = SessionCounts.none {
-        didSet { needsDisplay = true }
+        didSet {
+            writeTip()
+            needsDisplay = true
+        }
     }
 
     /// What the face is doing right now, if anything.
@@ -47,11 +50,15 @@ final class IslandView: NSView {
         self.edge = edge
         self.docked = docked
 
-        // The numbers go in words too: a ring and a colour say nothing to a screen reader, and
-        // nothing at all to somebody who cannot tell the green from the red.
-        tipText = TrayText.tooltip(cards, newerVersion: newerVersion)
-        setAccessibilityLabel(tipText)
+        writeTip()
         needsDisplay = true
+    }
+
+    /// The numbers go in words too: a ring and a colour say nothing to a screen reader, and nothing at
+    /// all to somebody who cannot tell the green from the red.
+    private func writeTip() {
+        tipText = TrayText.tooltip(cards, sessions: sessions, newerVersion: newerVersion)
+        setAccessibilityLabel(tipText)
     }
 
     var currentEdge: ScreenEdge { edge }

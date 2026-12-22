@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Aiko.Core;
+using Aiko.Core.Terminal;
 
 namespace Aiko.App.Tests;
 
@@ -89,6 +90,20 @@ public sealed class IslandLookTests
         Assert.Equal(ground, Pixel(picture, 50, 20).A);
     });
 
+    /// The marks are signs and numbers; the tip says them in words, also when they change alone.
+    [Fact]
+    public void The_tip_of_the_island_says_who_waits() => Window.Run(() =>
+    {
+        var panel = new IslandPanel();
+        panel.Show([], ScreenEdge.Top);
+        Assert.Equal("Aiko", panel.ToolTip);
+
+        var sessions = new SessionCounts(Working: 1, Waiting: 2, Done: 0, Stopped: 0, FirstWaiting: "a");
+        panel.ShowSessions(sessions);
+        Assert.Equal(TrayText.Tooltip([], sessions), panel.ToolTip);
+        Assert.NotEqual("Aiko", panel.ToolTip);
+    });
+
     /// The snap of a landing moves the window along its edge and leaves it exactly in its place. The
     /// window has a handle and is never shown.
     [Theory]
@@ -108,7 +123,14 @@ public sealed class IslandLookTests
             island.LandAt(position);
             first = (island.Left, island.Top);
         });
-        Thread.Sleep(Motion.Screen.TimeSpan * 3);
+
+        // The snap has one move, back to the place. On a busy machine it comes late.
+        SpinWait.SpinUntil(() =>
+        {
+            Thread.Sleep(20);
+            Window.Run(() => last = (island.Left, island.Top));
+            return Math.Abs(last.Left - first.Left) + Math.Abs(last.Top - first.Top) > 1;
+        }, Motion.IsOn ? TimeSpan.FromSeconds(5) : TimeSpan.Zero);
         Window.Run(() =>
         {
             last = (island.Left, island.Top);
@@ -117,7 +139,9 @@ public sealed class IslandLookTests
             island.Close();
         });
 
-        Assert.Equal(place, last);
+        // The window gives its place back from whole pixels, so the last digits differ.
+        Assert.Equal(place.Left, last.Left, 3);
+        Assert.Equal(place.Top, last.Top, 3);
         if (Motion.IsOn)
         {
             var along = edge is ScreenEdge.Top or ScreenEdge.Bottom;
