@@ -27,19 +27,19 @@ public sealed class MemoryBlockTests : IDisposable
         var keys = new PageKeys();
         var block = Window.Laid(new MemoryBlock(keys));
 
-        Press(block, Strings.Remove, 0);
+        Press(block, Strings.MemoryRemove, 0);
 
         Assert.Equal(2, MemoryStore.Load().Facts.Count);
         Assert.Equal(Strings.SettingsKeyRemoveFact, keys.Asking?.Verb);
         // The question stands in the place of the row and names the fact.
-        Assert.Single(Buttons(block, Strings.Remove));
+        Assert.Single(Buttons(block, Strings.MemoryRemove));
         Assert.Contains(Window.All<TextBlock>(Window.Laid(block)), text => text.Inlines.OfType<System.Windows.Documents.Run>().Any(run => run.Text == "Short answers first"));
 
         Hold(keys);
 
         Assert.Equal("Tests before code", Assert.Single(MemoryStore.Load().Facts).Text);
         Assert.Null(keys.Asking);
-        Assert.Single(Buttons(block, Strings.Remove));
+        Assert.Single(Buttons(block, Strings.MemoryRemove));
     });
 
     [Fact]
@@ -49,13 +49,13 @@ public sealed class MemoryBlockTests : IDisposable
         SettingsScene.MemoryState = "open";
         var keys = new PageKeys();
         var block = Window.Laid(new MemoryBlock(keys));
-        Press(block, Strings.Remove, 0);
-        Assert.Empty(Buttons(block, Strings.Remove));
+        Press(block, Strings.MemoryRemove, 0);
+        Assert.Empty(Buttons(block, Strings.MemoryRemove));
 
         keys.Cancel();
 
         Assert.Single(MemoryStore.Load().Facts);
-        Assert.Single(Buttons(block, Strings.Remove));
+        Assert.Single(Buttons(block, Strings.MemoryRemove));
     });
 
     [Fact]
@@ -76,15 +76,15 @@ public sealed class MemoryBlockTests : IDisposable
         // The middle one gives the keys to the next, the last one to the one before it. With the only
         // one its category is no stop any more: the keys go to the first category that is.
         Remove(1);
-        Assert.Same(Buttons(block, Strings.Remove)[1], System.Windows.Input.Keyboard.FocusedElement);
+        Assert.Same(Buttons(block, Strings.MemoryRemove)[1], System.Windows.Input.Keyboard.FocusedElement);
         Remove(1);
-        Assert.Same(Buttons(block, Strings.Remove)[0], System.Windows.Input.Keyboard.FocusedElement);
+        Assert.Same(Buttons(block, Strings.MemoryRemove)[0], System.Windows.Input.Keyboard.FocusedElement);
         Remove(0);
         Assert.StartsWith(Strings.MemoryCategoryYou, Name(Assert.IsAssignableFrom<ButtonBase>(System.Windows.Input.Keyboard.FocusedElement)), StringComparison.Ordinal);
 
         void Remove(int at)
         {
-            Press(block, Strings.Remove, at);
+            Press(block, Strings.MemoryRemove, at);
             Hold(keys);
             block.UpdateLayout();
         }
@@ -136,7 +136,7 @@ public sealed class MemoryBlockTests : IDisposable
         SettingsScene.MemoryState = "open";
         var stops = Window.All<ButtonBase>(Window.Laid(new MemoryBlock(new PageKeys()))).Where(stop => stop.Focusable).Select(Name).ToList();
 
-        Assert.Equal([$"{Strings.MemoryCategoryYou}, 0/13", $"{Strings.MemoryCategoryWork}, 1/19", Strings.MemoryPin, Strings.MemoryEdit, Strings.Remove], stops);
+        Assert.Equal([$"{Strings.MemoryCategoryYou}, 0/13", $"{Strings.MemoryCategoryWork}, 1/19", Strings.MemoryPin, Strings.MemoryEdit, Strings.MemoryRemove], stops);
     });
 
     [Fact]

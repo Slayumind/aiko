@@ -2309,6 +2309,13 @@
     ]
   ],
   [
+    "MemoryRemove",
+    [
+      "Remove",
+      "Удалить"
+    ]
+  ],
+  [
     "MemoryRemoveAsk",
     [
       "Aiko will forget the fact “{0}”. This is not reversible.",

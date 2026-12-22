@@ -326,7 +326,7 @@ sealed class MemoryBlock : StackPanel
         }
 
         Add(Strings.MemoryEdit, () => Show(() => _editing = fact.Id));
-        Add(Strings.Remove, () => AskRemove(fact));
+        Add(Strings.MemoryRemove, () => AskRemove(fact));
 
         var room = Tokens.Get<double>("Space6");
         var row = new Border
@@ -391,7 +391,7 @@ sealed class MemoryBlock : StackPanel
     }
 
     private Stop? StopOf(string id) =>
-        SectionOf(id) is (var shelf, var section) ? new Stop(shelf.LongTerm, section.Category, id, Strings.Remove) : null;
+        SectionOf(id) is (var shelf, var section) ? new Stop(shelf.LongTerm, section.Category, id, Strings.MemoryRemove) : null;
 
     private (MemoryShelf Shelf, MemoryPageSection Section)? SectionOf(string id)
     {
