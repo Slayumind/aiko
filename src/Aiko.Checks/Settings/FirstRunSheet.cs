@@ -1,10 +1,12 @@
 using System.IO;
+using System.Windows;
+using System.Windows.Threading;
 using Aiko.App;
 using Aiko.Core;
 
 namespace Aiko.Checks;
 
-/// --try-first-run-sheet: every step of the first run in both languages, one picture each. It runs in
+/// --try-first-run-sheet: every step of the first run in both languages, a picture in a wide window and one in a narrow window. It runs in
 /// the made up home of the checks, not in a copy of the person's files as a snapshot does, so no real
 /// account and no real folder is in a picture.
 [System.Runtime.Versioning.SupportedOSPlatform("windows10.0.17763")]
@@ -37,8 +39,12 @@ static class FirstRunSheet
         foreach (var (language, code) in new[] { (StringLanguage.Russian, "ru"), (StringLanguage.English, "en") })
         {
             Strings.Language = language;
-            void Draw(string name, ChecklistAnswers? answers, ChecklistItem? open, double width = 1000, double height = 640) =>
-                Step(Path.Combine(folder, $"{code}-{name}.png"), answers is null ? null : answers with { Opened = open }, open, width, height);
+            void Draw(string name, ChecklistAnswers? answers, ChecklistItem? open)
+            {
+                var given = answers is null ? null : answers with { Opened = open };
+                Step(Path.Combine(folder, $"{code}-{name}.png"), given, open, 1000, 640);
+                Step(Path.Combine(folder, $"{code}-narrow-{name}.png"), given, open, 640, 480);
+            }
 
             ClaudeLauncher.Missing = true;
             Draw("01-no-claude", null, ChecklistItem.Install);
@@ -62,9 +68,6 @@ static class FirstRunSheet
             Draw("13-place", two with { Place = 1 }, ChecklistItem.Place);
             Draw("14-end-office", two with { Place = 1 }, null);
             Draw("15-end", Answered with { Office = false }, null);
-            Draw("16-narrow-commands", two with { Commands = null }, ChecklistItem.Commands, 640, 480);
-            Draw("17-narrow-privacy", two with { Stats = null }, ChecklistItem.Privacy, 640, 480);
-            Draw("18-narrow-end", two, null, 640, 480);
         }
     }
 
@@ -78,6 +81,11 @@ static class FirstRunSheet
 
         var window = new TerminalPanel { Width = width, Height = height };
         window.ShowSettings(checklist);
+
+        // The list brings the open step in sight on the dispatcher, once it has a size.
+        window.Measure(new Size(width, height));
+        window.Arrange(new Rect(0, 0, width, height));
+        window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
         Snapshot.Write(window, path, scale: 1);
         checklist.Leave();
     }

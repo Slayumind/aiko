@@ -19,4 +19,19 @@ struct SpiceFramesTests {
         #expect(SpiceFrames.isShifted(0, of: 2))
         #expect(!SpiceFrames.isShifted(1, of: 2))
     }
+
+    @Test
+    func aMassOpensFromNothingAndNeverClosesAgain() {
+        #expect(SpiceFrames.cut.first == 0)
+        #expect(SpiceFrames.cut == SpiceFrames.cut.sorted())
+        #expect(SpiceFrames.cut.allSatisfy { $0 < 1 })
+    }
+
+    @Test
+    func aHeadIsSetLetterByLetter() {
+        #expect(SpiceFrames.typed("Office", 0) == "O")
+        #expect(SpiceFrames.typed("Office", 0.5) == "Off")
+        #expect(SpiceFrames.typed("Office", 1) == "Office")
+        #expect(SpiceFrames.typed("", 0.5) == "")
+    }
 }

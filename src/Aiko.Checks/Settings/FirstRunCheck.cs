@@ -121,6 +121,22 @@ static class FirstRunCheck
         naming.Leave();
         front.Close();
 
+        // With motion off every page of the first run stands whole at once.
+        Motion.TurnOff();
+        var still = new SettingsPanel(SettingsPanel.ChecklistPageKey, firstRun: true, Answered with { Opened = ChecklistItem.Privacy });
+        var quiet = new Window { Width = 900, Height = 600, Left = -4000, Top = -4000, ShowInTaskbar = false, ShowActivated = false, WindowStyle = WindowStyle.None, Content = still };
+        quiet.Show();
+        quiet.UpdateLayout();
+        var list = Tree.Walk(still).OfType<ChecklistPage>().Single();
+        list.StepBy(1);
+        quiet.UpdateLayout();
+        Check("with motion off the head of the next step is whole at once", Tree.Walk(list).OfType<Head>().Any(head => head.IsVisible && head.Text == Strings.WizardStepWhere));
+        list.StepBy(1);
+        quiet.UpdateLayout();
+        Check("with motion off the mass of the last page is whole at once", Tree.Walk(list).OfType<Mass>().Single() is { IsVisible: true, Clip: null });
+        still.Leave();
+        quiet.Close();
+
         File.WriteAllLines(reportPath, report);
         application.Shutdown();
         return failed ? 1 : 0;

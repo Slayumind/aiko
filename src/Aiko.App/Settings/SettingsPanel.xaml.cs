@@ -306,16 +306,40 @@ public partial class SettingsPanel : UserControl
         _buildingNav = false;
     }
 
+    /// The states of the steps as they were drawn last, and the step whose tick has to land.
+    private readonly Dictionary<ChecklistItem, ItemState> _stepStates = [];
+    private ChecklistItem? _landing;
+
     /// The steps of the first run in the place of the menu (AIKO-664): the sign of each item, its
     /// name and its answer quiet under it, the open one chosen. A locked item stands quiet with no
     /// sign until the item before it is done.
     private void BuildSteps(ChecklistPage checklist)
     {
-        foreach (var step in checklist.StepRows)
+        var steps = checklist.StepRows;
+        foreach (var step in steps)
         {
+            // The list is drawn more than once for one answer: a tick lands on the last drawing.
+            if (step.State is ItemState.Done && _stepStates.TryGetValue(step.Item, out var before) && before is not ItemState.Done)
+            {
+                _landing = step.Item;
+            }
+
+            _stepStates[step.Item] = step.State;
             var sign = Aiko.Core.Series.ChecklistKeys.SignOf(step.State) is { } state ? SignMark.Create(state) : new TextBlock { Width = SignMark.ColumnWidth };
             sign.VerticalAlignment = VerticalAlignment.Top;
             sign.Margin = new Thickness(-4, 0, 6, 0);
+            if (step.Item == _landing)
+            {
+                Dispatcher.BeginInvoke(() =>
+                {
+                    if (_landing == step.Item && sign.IsLoaded)
+                    {
+                        _landing = null;
+                        Spice.Snap(sign);
+                    }
+                }, System.Windows.Threading.DispatcherPriority.Loaded);
+            }
+
             var words = new StackPanel();
             words.Children.Add(new TextBlock { Text = step.Title, TextTrimming = TextTrimming.CharacterEllipsis });
             if (step.Status.Length > 0)
@@ -542,6 +566,13 @@ public partial class SettingsPanel : UserControl
                 PageScroll.ScrollToTop();
             };
             checklist.LanguagePicked += answers => LanguagePicked?.Invoke(answers);
+        }
+
+        if (_firstRun)
+        {
+            void GiveRoom() => checklist.Room = PageScroll.ActualHeight - PageHost.Margin.Top - PageHost.Margin.Bottom;
+            PageScroll.SizeChanged += (_, _) => GiveRoom();
+            GiveRoom();
         }
 
         checklist.AnswerSaved += _editor.Reload;

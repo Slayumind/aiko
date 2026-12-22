@@ -16,6 +16,10 @@ struct ChecklistPageView: View {
     /// One item at a time, as the first run in the window shows it (D-391).
     var steps = false
 
+    /// The height the window has for the page.
+    @Environment(\.pageRoom) private var room
+    @State private var underMass: CGFloat = 0
+
     @FocusState private var namingNew: Bool
 
     var body: some View {
@@ -53,16 +57,24 @@ struct ChecklistPageView: View {
             // What Aiko is and what an environment is stands over the steps that start with nothing.
             if opened == .install || opened == .firstAccount { welcome }
 
-            Control.pageTitle(ChecklistLayout.title(opened))
+            StepHead(model: model, title: ChecklistLayout.title(opened))
             QuietHint(ChecklistKeys.stepNote(opened)).padding(.top, 4)
             panel(for: opened).padding(.top, 10)
         } else {
-            Control.pageTitle(Strings.checklistAllSet)
-            StartAction(pair: ChecklistKeys.start(office: model.officeWanted == true)) { model.finish() }
-                .padding(.top, 18)
-                .padding(.bottom, 22)
-            done
+            LastPageMass(model: model, height: massHeight)
+            VStack(alignment: .leading, spacing: 0) {
+                StartAction(pair: ChecklistKeys.start(office: model.officeWanted == true)) { model.finish() }
+                    .padding(.vertical, 20)
+                done
+            }
+            .onGeometryChange(for: CGFloat.self, of: \.size.height) { underMass = $0 }
         }
+    }
+
+    /// The mass has its full height when the whole last page fits with it. In a lower window it is only as
+    /// high as its words, and the one action of the page stays in sight.
+    private var massHeight: CGFloat? {
+        underMass + Mass.fullHeight <= room ? Mass.fullHeight : nil
     }
 
     // ---- the page of the settings ----
@@ -318,8 +330,18 @@ struct ChecklistPageView: View {
     private var access: some View {
         VStack(alignment: .leading, spacing: 0) {
             lead(.access, Strings.wizardAccessExplain)
-            Control.sectionLabel(Strings.wizardTheLine).padding(.top, 12).padding(.bottom, 6)
-            CodeBlock(text: model.accessLine)
+            // The name of the line stands in the gap of its frame.
+            TitledFrame {
+                Control.sectionLabel(Strings.wizardTheLine)
+            } content: {
+                Text(model.accessLine)
+                    .font(Theme.mono(Theme.textTiny))
+                    .foregroundStyle(Theme.ink)
+                    .textSelection(.enabled)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 12)
             Control.sectionLabel(Strings.wizardTheFiles).padding(.top, 16).padding(.bottom, 6)
             ForEach(model.filesToChange, id: \.self) { path in
                 Control.rowNote(path).padding(.bottom, 4)
@@ -394,12 +416,13 @@ struct ChecklistPageView: View {
     /// speaks is a choice once the second environment is signed in.
     private var meetAiko: some View {
         HStack(alignment: .top, spacing: 12) {
-            FaceView(face: .fresh, size: 44)
+            ChibiFace(size: 44, face: model.face)
+                .task(id: model.turn) { model.greet() }
             VStack(alignment: .leading, spacing: 8) {
                 lead(.meetAiko, Strings.meetAikoLead)
                 if model.secondSignedIn {
                     BracketChoice(words: [model.firstNameText, model.secondNameText], chosen: model.meetSecond ? 1 : 0) { at in
-                        if let at { model.meetSecond = at == 1 }
+                        if let at { model.pickMeet(second: at == 1) }
                     }
                 }
                 note(Strings.meetAikoSettings)
@@ -454,7 +477,77 @@ struct ChecklistPageView: View {
     }
 }
 
-/// The last page of the first run: the one thing left to do, in a green frame in the middle of the page
+/// The name of the open step as the head of the page. It is set letter by letter when another step opens.
+private struct StepHead: View {
+    @ObservedObject var model: ChecklistModel
+    let title: String
+
+    @State private var share = 1.0
+    @State private var tween = Tween()
+
+    var body: some View {
+        Head(text: SpiceFrames.typed(title, share), small: true)
+            .accessibilityLabel(title)
+            .task(id: model.turn) {
+                if model.takeArrival() { tween.run(Motion.screen, nil) { share = $0 } }
+            }
+    }
+}
+
+/// The crimson mass of the last page, the only one of the first run. It opens from its left edge when
+/// the person comes to the page.
+private struct LastPageMass: View {
+    @ObservedObject var model: ChecklistModel
+    let height: CGFloat?
+
+    @State private var open = 1.0
+    @State private var tween = Tween()
+
+    var body: some View {
+        Mass(head: Head(text: Strings.checklistAllSet, small: true), height: height, open: open)
+            .task(id: model.turn) {
+                guard model.takeArrival() else { return }
+                tween.run(Motion.screen, nil) { share in
+                    open = SpiceFrames.frame(share, of: SpiceFrames.cut.count).map { SpiceFrames.cut[$0] } ?? 1
+                }
+            }
+    }
+}
+
+/// The sign of an item. A tick that is earned lands with a snap: shifted, on a plate of Ink.
+struct ItemSign: View {
+    let state: ItemState
+
+    @State private var frame: Int?
+    @State private var tween = Tween()
+
+    var body: some View {
+        if let sign = ChecklistKeys.signOf(state) {
+            let shifted = SpiceFrames.isShifted(frame, of: Int(Theme.snapFrames))
+            SignMark(sign: sign, tone: shifted ? Theme.background : nil)
+                .background(shifted ? Theme.ink : .clear)
+                .offset(x: shifted ? -Theme.shift : 0)
+                .onChange(of: state) { _, now in
+                    guard now == .done else { return }
+                    tween.run(Motion.screen, nil) { frame = SpiceFrames.frame($0, of: Int(Theme.snapFrames)) }
+                }
+        }
+    }
+}
+
+private struct PageRoomKey: EnvironmentKey {
+    static let defaultValue = CGFloat.infinity
+}
+
+extension EnvironmentValues {
+    /// The height the settings window has for a page without scrolling.
+    var pageRoom: CGFloat {
+        get { self[PageRoomKey.self] }
+        set { self[PageRoomKey.self] = newValue }
+    }
+}
+
+/// The last page of the first run: the one thing left to do, in a frame of Ink in the middle of the page
 /// and not only in the line at the bottom (D-616).
 private struct StartAction: View {
     let pair: KeyPair
@@ -464,7 +557,7 @@ private struct StartAction: View {
 
     var body: some View {
         HStack(spacing: Theme.keysKeyGap * 2) {
-            Text(pair.key).foregroundStyle(Theme.positive)
+            Text(pair.key).foregroundStyle(Theme.muted)
             Text(pair.verb).foregroundStyle(Theme.ink)
         }
         .font(Theme.mono(Theme.textTitle, weight: .medium))
@@ -473,7 +566,7 @@ private struct StartAction: View {
         .padding(.vertical, 12)
         .lit(hovering)
         .background(Theme.background)
-        .hairlineFrame(Theme.positive)
+        .hairlineFrame(Theme.ink)
         .contentShape(Rectangle())
         .onHoverFading { hovering = $0 }
         .onTapGesture(perform: run)
@@ -539,7 +632,7 @@ struct ChecklistRowView<Content: View>: View {
 
     private var header: some View {
         HStack(spacing: 0) {
-            if let sign = ChecklistKeys.signOf(state) { SignMark(sign: sign) }
+            ItemSign(state: state)
 
             Text(title)
                 .font(Theme.mono(Theme.textSmall))

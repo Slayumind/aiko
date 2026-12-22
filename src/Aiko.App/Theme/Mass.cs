@@ -12,8 +12,27 @@ namespace Aiko.App;
 /// The grain is built in pixels of the screen, so its squares stay sharp at 125 % and 150 % too.
 internal sealed class Mass : Decorator
 {
+    /// The height of a mass with a head on it, on an empty screen and on the last page of the first run.
+    public const double FullHeight = 200;
+
     private BitmapSource? _tile;
     private double _tileScale;
+
+    /// A mass that says one thing: its head in a hole at the lower left.
+    public static Mass With(Head head)
+    {
+        var inset = Tokens.Get<double>("HoleInset");
+        return new Mass
+        {
+            Height = FullHeight,
+            Child = new Hole
+            {
+                Child = head,
+                Margin = new Thickness(Tokens.Get<double>("Space16")),
+                Padding = new Thickness(inset, Tokens.Get<double>("Space10"), inset, Tokens.Get<double>("HoleInsetShort")),
+            },
+        };
+    }
 
     protected override Size MeasureOverride(Size constraint)
     {

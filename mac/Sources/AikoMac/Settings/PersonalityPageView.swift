@@ -249,31 +249,35 @@ struct PersonalityPageView: View {
     }
 }
 
-/// The chibi of Aiko at the title of the page (D-558): every two to three seconds it fades to another
-/// face, picked by FaceShuffle. The task runs only while the face is on the page and its window is in
-/// sight: Aiko stays invisible to the system otherwise. With motion turned off in macOS the face stays
-/// still. The twin of ChibiFace.cs.
+/// The chibi of Aiko (D-558, D-656). It is still until the page gives it another face, picked by
+/// FaceShuffle, when something about her changes: then the old one fades out and the new one in. No
+/// timer. With motion turned off in macOS the new face comes at once. The twin of ChibiFace.cs.
 struct ChibiFace: View {
     let size: CGFloat
+    var face = AikoFace.fresh
 
-    @State private var face = AikoFace.fresh
+    @State private var drawn: AikoFace?
     @State private var shown = true
 
     var body: some View {
-        FaceView(face: face, size: size)
+        FaceView(face: drawn ?? face, size: size)
             .opacity(shown ? 1 : 0)
-            .task { await shuffle() }
+            .onAppear { if drawn == nil { drawn = face } }
+            .task(id: face) { await turn(to: face) }
     }
 
-    private func shuffle() async {
-        guard !Motion.reduceMotion else { return }
-        while !Task.isCancelled {
-            try? await Task.sleep(for: .seconds(FaceShuffle.wait(roll: .random(in: 0..<1))))
-            guard !Task.isCancelled, NSApp.occlusionState.contains(.visible) else { continue }
-            withAnimation(Motion.curve(Motion.standard, FaceShuffle.fade)) { shown = false }
-            try? await Task.sleep(for: .seconds(FaceShuffle.fade))
-            face = FaceShuffle.next(face, roll: .random(in: 0..<1))
-            withAnimation(Motion.curve(Motion.standard, FaceShuffle.fade)) { shown = true }
+    private func turn(to next: AikoFace) async {
+        guard let drawn, drawn != next else { return }
+        guard !Motion.reduceMotion else {
+            self.drawn = next
+            return
         }
+        withAnimation(Motion.curve(Motion.standard, FaceShuffle.fade)) { shown = false }
+        try? await Task.sleep(for: .seconds(FaceShuffle.fade))
+
+        // One more face came on the way: its own task goes on from here.
+        guard !Task.isCancelled else { return }
+        self.drawn = next
+        withAnimation(Motion.curve(Motion.standard, FaceShuffle.fade)) { shown = true }
     }
 }

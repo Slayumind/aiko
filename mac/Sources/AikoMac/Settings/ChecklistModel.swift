@@ -71,6 +71,15 @@ final class ChecklistModel: ObservableObject {
     // ---- what the page is showing ----
 
     @Published var opened: ChecklistItem?
+
+    /// Grows each time another item opens. The page that comes plays its move once: takeArrival says
+    /// whether it is still to be played, so a page made anew, as in another language, stands at once.
+    @Published private(set) var turn = 0
+    private var arriving = false
+    private var greeting = false
+
+    /// The face of Aiko on «Meet Aiko»: it answers the person and is still otherwise (D-656).
+    @Published private(set) var face = AikoFace.fresh
     @Published var creating = false
     /// Grows each time the field of the new name is to take the keyboard.
     @Published var newNameAsked = 0
@@ -223,6 +232,9 @@ final class ChecklistModel: ObservableObject {
             firstWaiting = false
             secondWaiting = false
             copyWord = Strings.installCopy
+            arriving = true
+            greeting = item == .meetAiko
+            turn += 1
         }
         opened = item
 
@@ -262,6 +274,29 @@ final class ChecklistModel: ObservableObject {
     }
 
     /// After an item gets its answer, the next open one unfolds by itself.
+    func takeArrival() -> Bool {
+        defer { arriving = false }
+        return arriving
+    }
+
+    /// «Meet Aiko» came to the page: Aiko looks up once.
+    func greet() {
+        guard greeting else { return }
+        greeting = false
+        changeFace()
+    }
+
+    private func changeFace() {
+        face = FaceShuffle.next(face, roll: .random(in: 0..<1))
+    }
+
+    /// Where Aiko speaks, picked by the person.
+    func pickMeet(second: Bool) {
+        guard second != meetSecond else { return }
+        meetSecond = second
+        changeFace()
+    }
+
     func moveOn() {
         gatherFacts()
         fillCommandFields()
@@ -427,7 +462,10 @@ final class ChecklistModel: ObservableObject {
 
     func answerPersona(_ wanted: Bool) {
         personaWanted = wanted
-        if wanted { personaSecond = secondSignedIn && meetSecond }
+        if wanted {
+            personaSecond = secondSignedIn && meetSecond
+            changeFace()
+        }
         answered()
     }
 
