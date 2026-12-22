@@ -100,13 +100,7 @@ struct PersonalityPageView: View {
         let ownStyle = environment.persona ? ClaudeSettingsFile.userOutputStyle(folder) : nil
 
         return VStack(alignment: .leading, spacing: 0) {
-            // A screen reader hears the environment, because the name shares its place with the plan.
             Tick(isOn: environment.persona, title: name, size: Theme.textBody, chip: plan) { setPersona(name, !environment.persona) }
-                .accessibilityElement()
-                .accessibilityLabel(name)
-                .accessibilityValue(environment.persona ? "1" : "0")
-                .accessibilityAddTraits(.isToggle)
-                .accessibilityAction { setPersona(name, !environment.persona) }
 
             Reveal(isOpen: ownStyle != nil) {
                 Text(Strings.format(Strings.personaOwnStyle, ownStyle ?? ""))

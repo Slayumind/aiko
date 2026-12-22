@@ -7,20 +7,6 @@
     ]
   ],
   [
-    "SwitchOff",
-    [
-      "Off",
-      "Выкл"
-    ]
-  ],
-  [
-    "SwitchOn",
-    [
-      "On",
-      "Вкл"
-    ]
-  ],
-  [
     "CardSession",
     [
       "5 hours",
@@ -3237,20 +3223,6 @@
         "Системные настройки"
       ]
     }
-  ],
-  [
-    "DockBadgesOffMac",
-    [
-      "macOS does not let Aiko put the number on its Dock icon.",
-      "macOS не даёт Aiko ставить число на значок в Dock."
-    ]
-  ],
-  [
-    "DockBadgesSettingsMac",
-    [
-      "Notification settings",
-      "Настройки уведомлений"
-    ]
   ],
   [
     "ClaudeDidNotOpen",

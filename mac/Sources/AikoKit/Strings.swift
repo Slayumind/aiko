@@ -45,8 +45,6 @@ public enum Strings {
 
     public static let table: [String: (english: String, russian: String)] = [
         "IconsCredit": ("Uicons by Flaticon", "Uicons by Flaticon"),
-        "SwitchOff": ("Off", "Выкл"),
-        "SwitchOn": ("On", "Вкл"),
         "CardSession": ("5 hours", "5 часов"),
         "CardWeek": ("Week", "Неделя"),
         "CardModelWeek": ("{0} · week", "{0} · неделя"),
@@ -505,8 +503,6 @@ public enum Strings {
         "VoiceCancelHint": ("{key:back} to cancel", "{key:back} — отменить"),
         "VoiceNoMic": ("No microphone found. Plug one in or allow access to it.", "Микрофон не найден. Подключи его или разреши доступ к нему."),
         "VoiceNoMicLink": ("System Settings", "Системные настройки"),
-        "DockBadgesOffMac": ("macOS does not let Aiko put the number on its Dock icon.", "macOS не даёт Aiko ставить число на значок в Dock."),
-        "DockBadgesSettingsMac": ("Notification settings", "Настройки уведомлений"),
         "ClaudeDidNotOpen": ("Claude Code did not open. Try again; the log has the details.", "Claude Code не открылся. Попробуй ещё раз — подробности в журнале."),
         "FolderNotMade": ("Aiko could not create the folder {0}. The log has the details.", "Aiko не смогла создать папку {0}. Подробности в журнале."),
         "VoiceTurnedOff": ("Voice input is off.", "Голосовой ввод выключен."),
@@ -996,12 +992,6 @@ public enum Strings {
 
     /// Uicons by Flaticon
     public static var iconsCredit: String { Strings.get("IconsCredit") }
-
-    /// Off
-    public static var switchOff: String { Strings.get("SwitchOff") }
-
-    /// On
-    public static var switchOn: String { Strings.get("SwitchOn") }
 
     /// 5 hours
     public static var cardSession: String { Strings.get("CardSession") }
@@ -2376,12 +2366,6 @@ public enum Strings {
 
     /// System Settings
     public static var voiceNoMicLink: String { Strings.get("VoiceNoMicLink") }
-
-    /// macOS does not let Aiko put the number on its Dock icon.
-    public static var dockBadgesOffMac: String { Strings.get("DockBadgesOffMac") }
-
-    /// Notification settings
-    public static var dockBadgesSettingsMac: String { Strings.get("DockBadgesSettingsMac") }
 
     /// Claude Code did not open. Try again; the log has the details.
     public static var claudeDidNotOpen: String { Strings.get("ClaudeDidNotOpen") }

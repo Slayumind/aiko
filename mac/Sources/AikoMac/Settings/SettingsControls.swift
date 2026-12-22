@@ -87,35 +87,6 @@ struct Chip: View {
     }
 }
 
-/// Both values stand in a row and the chosen one is in brackets: Off [On] (D-438). The brackets
-/// of the other value keep their place, so nothing moves when it flips.
-struct AikoSwitch: View {
-    let isOn: Bool
-    var enabled = true
-    let set: (Bool) -> Void
-
-    @State private var hovering = false
-
-    var body: some View {
-        HStack(spacing: 8) {
-            value(Strings.switchOff, chosen: !isOn, tone: Theme.ink)
-            value(Strings.switchOn, chosen: isOn, tone: Theme.positive)
-        }
-        .padding(.vertical, 3)
-        .opacity(enabled ? 1 : 0.5)
-        .contentShape(Rectangle())
-        .onHoverFading { hovering = $0 && enabled }
-        .onTapGesture { if enabled { set(!isOn) } }
-    }
-
-    private func value(_ word: String, chosen: Bool, tone: Color) -> some View {
-        let ink = chosen ? tone : (hovering ? Theme.ink : Theme.quietText)
-        let brackets = chosen ? ink : Color.clear
-        return (Text("[").foregroundColor(brackets) + Text(word).foregroundColor(ink) + Text("]").foregroundColor(brackets))
-            .font(Theme.mono(Theme.textBody, weight: chosen ? .medium : .regular))
-    }
-}
-
 /// A place where Aiko waits: a small picture of a screen and its name, so the choice is seen and not
 /// read. The chosen name is in brackets, and its picture has a line of Ink.
 struct PlaceCard: View {
@@ -158,6 +129,7 @@ struct Tick: View {
     let press: () -> Void
 
     @State private var hovering = false
+    @FocusState private var focused: Bool
 
     /// How far the words stand from the left: «[x]» and the room after it.
     static let indent: CGFloat = 30
@@ -188,6 +160,37 @@ struct Tick: View {
         .contentShape(Rectangle())
         .onHoverFading { hovering = $0 }
         .onTapGesture(perform: press)
+        .focusable()
+        .focused($focused)
+        .focusEffectDisabled()
+        .onKeyPress(.space, phases: .down) { _ in
+            press()
+            return .handled
+        }
+        .focusRing(focused)
+        // VoiceOver hears one tick: its name with the chip, on or off, and what it does.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(chip.isEmpty ? title : title + ", " + chip)
+        .accessibilityValue(isOn ? "1" : "0")
+        .accessibilityHint(under ?? "")
+        .accessibilityAddTraits(.isToggle)
+        .accessibilityAction(.default, press)
+    }
+}
+
+extension View {
+    /// The focus of the keyboard (Keyline): a line of Ink around the thing, on a ring of Background
+    /// that fills the gap. The twin of Widgets.FocusRing.
+    func focusRing(_ focused: Bool) -> some View {
+        overlay {
+            if focused {
+                ZStack {
+                    Rectangle().strokeBorder(Theme.background, lineWidth: Theme.focusGap).padding(Theme.ruleLine - Theme.focusRing)
+                    Rectangle().strokeBorder(Theme.ink, lineWidth: Theme.ruleLine).padding(-Theme.focusRing)
+                }
+                .allowsHitTesting(false)
+            }
+        }
     }
 }
 

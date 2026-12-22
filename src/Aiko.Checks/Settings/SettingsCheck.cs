@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -86,6 +87,10 @@ static class SettingsCheck
         moved &= saidSo;
 
         // ---- environment 2 is renamed with Enter, and its command stays ----
+        // A command stays only once the commands are installed; before that it follows the name. The home
+        // of the check starts without them.
+        Directory.CreateDirectory(CommandFolder.Folder);
+        File.WriteAllText(Path.Combine(CommandFolder.Folder, Core.CommandLinks.ShimFileName(ThisComputer.Platform)), "");
         SettingsStore.SaveEnvironments(original);
         var second = original.Second(ThisComputer.Home)!;
         var fresh = new SettingsPanel(panel.EnvironmentPage(1));
