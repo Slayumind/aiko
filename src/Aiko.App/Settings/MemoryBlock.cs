@@ -36,6 +36,10 @@ sealed class MemoryBlock : StackPanel
     private readonly PageKeys _keys;
     private readonly SettingsQuestion _erase;
 
+    /// The question before one fact goes, and the fact: it stands in the place of its row.
+    private readonly SettingsQuestion _remove;
+    private string? _removing;
+
     /// A stop of the keyboard in the list: the category it belongs to, and the fact and the action.
     private sealed record Stop(bool LongTerm, MemoryCategory Category, string? Fact = null, string? Action = null);
 
@@ -50,8 +54,12 @@ sealed class MemoryBlock : StackPanel
         _erase = new SettingsQuestion(keys, Strings.SettingsKeyEraseMemory, "");
         _erase.Opening += () => _erase.SetWords(Strings.MemoryEraseAsk, MemoryPage.From(_memory).Count.ToString(System.Globalization.CultureInfo.CurrentCulture));
         _erase.Confirmed += () => Apply(MemoryHand.EraseAll, then: _open.Clear);
+        _remove = new SettingsQuestion(keys, Strings.SettingsKeyRemoveFact, "") { Margin = new Thickness(FactIndent, Tokens.Get<double>("Space6"), 0, Tokens.Get<double>("Space6")) };
+        _remove.Confirmed += RemoveAsked;
+        keys.Changed += KeepAsked;
         TryState();
         Build();
+        TryAsk();
 
         // The model may have saved a fact since the page was built.
         Loaded += (_, _) => Reload();
@@ -72,10 +80,18 @@ sealed class MemoryBlock : StackPanel
         {
             _open.Clear();
         }
+    }
 
-        if (state == "erase")
+    /// The question a snapshot asks for. A page drawn without a window is never loaded, so it opens at once.
+    private void TryAsk()
+    {
+        if (SettingsScene.MemoryState == "erase")
         {
-            Loaded += (_, _) => _erase.Ask();
+            _erase.Ask();
+        }
+        else if (SettingsScene.MemoryState == "remove" && _memory.Facts.Count > 0)
+        {
+            AskRemove(_memory.Facts[0]);
         }
     }
 
@@ -96,6 +112,7 @@ sealed class MemoryBlock : StackPanel
         var stop = _stops.FirstOrDefault(at => at.Part.IsKeyboardFocusWithin).Stop;
         _stops.Clear();
         Children.Clear();
+        (_remove.Parent as Panel)?.Children.Remove(_remove);
         if (page.Empty)
         {
             Children.Add(Head(page.LongTerm));
@@ -174,7 +191,10 @@ sealed class MemoryBlock : StackPanel
 
             foreach (var fact in section.Facts)
             {
-                rows.Children.Add(fact.Fact.Id == _editing ? EditForm(fact) : FactRow(shelf, fact));
+                rows.Children.Add(
+                    fact.Fact.Id == _editing ? EditForm(fact)
+                    : fact.Fact.Id == _removing ? _remove
+                    : FactRow(shelf, fact));
             }
         }
 
@@ -306,7 +326,7 @@ sealed class MemoryBlock : StackPanel
         }
 
         Add(Strings.MemoryEdit, () => Show(() => _editing = fact.Id));
-        Add(Strings.Remove, () => Apply(memory => MemoryHand.Remove(memory, fact.Id)));
+        Add(Strings.Remove, () => AskRemove(fact));
 
         var room = Tokens.Get<double>("Space6");
         var row = new Border
@@ -322,6 +342,77 @@ sealed class MemoryBlock : StackPanel
         row.IsKeyboardFocusWithinChanged += (_, _) => Light();
         Hover.WhenBornUnderMouse(row, () => actions.Opacity = 1);
         return row;
+    }
+
+    // ---- the question before one fact goes ----
+
+    private void AskRemove(MemoryFact fact)
+    {
+        _remove.SetWords(Strings.MemoryRemoveAsk, fact.Text);
+        Show(() => _removing = fact.Id);
+        _remove.Ask();
+    }
+
+    /// Esc, or another page: the fact is a row again, and the keyboard is back on its word.
+    private void KeepAsked()
+    {
+        if (_removing is not { } id || _remove.IsOpen)
+        {
+            return;
+        }
+
+        var kept = StopOf(id);
+        Show(() => _removing = null);
+        Focus(kept);
+    }
+
+    /// The hold ended. The keyboard goes to the fact beside the one that went, or to the category; a
+    /// fact that could not be removed keeps it.
+    private void RemoveAsked()
+    {
+        if (_removing is not { } id)
+        {
+            return;
+        }
+
+        var (own, next) = (StopOf(id), NeighbourOf(id));
+        _removing = null;
+        Apply(memory => MemoryHand.Remove(memory, id));
+        Focus(_memory.Facts.Any(fact => fact.Id == id) ? own : next);
+    }
+
+    /// The word «remove» of the next fact of the category, or of the one before the last.
+    private Stop? NeighbourOf(string id)
+    {
+        var facts = SectionOf(id)?.Section.Facts.Select(fact => fact.Fact.Id).ToList() ?? [];
+        var at = facts.IndexOf(id);
+        var beside = at + 1 < facts.Count ? facts[at + 1] : at > 0 ? facts[at - 1] : null;
+        return beside is not null ? StopOf(beside) : StopOf(id) is { } own ? own with { Fact = null, Action = null } : null;
+    }
+
+    private Stop? StopOf(string id) =>
+        SectionOf(id) is (var shelf, var section) ? new Stop(shelf.LongTerm, section.Category, id, Strings.Remove) : null;
+
+    private (MemoryShelf Shelf, MemoryPageSection Section)? SectionOf(string id)
+    {
+        foreach (var shelf in MemoryPage.From(_memory).Shelves)
+        {
+            if (shelf.Sections.FirstOrDefault(section => section.Facts.Any(fact => fact.Fact.Id == id)) is { } section)
+            {
+                return (shelf, section);
+            }
+        }
+
+        return null;
+    }
+
+    /// A category with nothing left in it is no stop: the keyboard goes to the first one of the list.
+    private void Focus(Stop? wanted)
+    {
+        var part = _stops.FirstOrDefault(at => at.Stop == wanted).Part
+            ?? _stops.FirstOrDefault(at => at.Stop == (wanted is null ? null : wanted with { Fact = null, Action = null })).Part
+            ?? _stops.FirstOrDefault().Part;
+        part?.Focus();
     }
 
     // ---- the two forms ----

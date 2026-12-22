@@ -60,16 +60,33 @@ sealed class WindowKeys : IDisposable
     /// guard (D-594, D-598). A real terminal in focus would get the key past WPF otherwise.
     public Func<Key, bool, bool>? QuestionKey { get; set; }
 
+    /// Whether a question of the window waits for its answer (OpenQuestion): no press and no key
+    /// reaches a terminal then, and of the keys of the window only those that answer it work.
+    public Func<bool> Asks { get; set; } = () => false;
+
+    /// A key that still works while a question is open: the one that stops a dictation in progress.
+    public Func<Key, ModifierKeys, bool>? StopKey { get; set; }
+
     /// An arrow went to the window of a terminal past WPF: the virtual key. For the check door.
     internal event Action<int>? ArrowSent;
 
     private const int DropFiles = 0x0233;
+
+    /// The first and the last message of a mouse button in a window: down, up and the second click.
+    private const int FirstButton = 0x0201;
+    private const int LastButton = 0x0209;
 
     private const int LeftButtonUp = 0x0202;
     private const int RightButtonUp = 0x0205;
 
     private void OnMessage(ref MSG message, ref bool handled)
     {
+        if (message.message is >= FirstButton and <= LastButton && message.hwnd != _window && IsChild(_window, message.hwnd) && Asks())
+        {
+            handled = true;
+            return;
+        }
+
         if (message.message is LeftButtonUp or RightButtonUp && message.hwnd != _window && IsChild(_window, message.hwnd))
         {
             ClickedInside?.Invoke();
@@ -97,6 +114,14 @@ sealed class WindowKeys : IDisposable
             return;
         }
 
+        // The rest of the keys wait for the answer. The held key and Esc go on to WPF.
+        if (Asks())
+        {
+            var waiting = KeyInterop.KeyFromVirtualKey((int)message.wParam);
+            handled = StopKey?.Invoke(waiting, HeldModifiers()) == true || !OpenQuestion.Passes(waiting, HeldModifiers());
+            return;
+        }
+
         // The key of Rename from the map (D-576): moving it there moves it here too.
         if (KeyInterop.KeyFromVirtualKey((int)message.wParam) == InputKeys.KeyOfAction(Aiko.Core.Series.InputAction.Rename) && !Held(VirtualControl) && !Held(VirtualAlt) && !Held(VirtualShift))
         {
@@ -112,6 +137,11 @@ sealed class WindowKeys : IDisposable
         var key = KeyInterop.KeyFromVirtualKey((int)message.wParam);
         handled = _pressed(key, Held(VirtualShift), message.hwnd != _window);
     }
+
+    private static ModifierKeys HeldModifiers() =>
+        (Held(VirtualControl) ? ModifierKeys.Control : ModifierKeys.None)
+        | (Held(VirtualShift) ? ModifierKeys.Shift : ModifierKeys.None)
+        | (Held(VirtualAlt) ? ModifierKeys.Alt : ModifierKeys.None);
 
     // ---- Tab, before WPF ----
 
@@ -136,7 +166,13 @@ sealed class WindowKeys : IDisposable
             var message = Marshal.PtrToStructure<MSG>(lParam);
             var inTerminal = message.message == KeyDown && !Held(VirtualControl) && !Held(VirtualAlt)
                 && message.hwnd != _window && IsChild(_window, message.hwnd);
-            if (inTerminal && KeyInterop.KeyFromVirtualKey((int)message.wParam) == InputKeys.KeyOfAction(Aiko.Core.Series.InputAction.Complete) && (TerminalTab?.Invoke(Held(VirtualShift)) ?? false))
+            if (inTerminal && Asks())
+            {
+                // The question has the keys back in a moment; until then nothing is typed into the program.
+                message.message = NoMessage;
+                Marshal.StructureToPtr(message, lParam, false);
+            }
+            else if (inTerminal && KeyInterop.KeyFromVirtualKey((int)message.wParam) == InputKeys.KeyOfAction(Aiko.Core.Series.InputAction.Complete) && (TerminalTab?.Invoke(Held(VirtualShift)) ?? false))
             {
                 message.message = NoMessage;
                 Marshal.StructureToPtr(message, lParam, false);

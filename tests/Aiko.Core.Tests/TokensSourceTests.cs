@@ -112,6 +112,35 @@ public class TokensSourceTests
         Assert.DoesNotMatch(@"static let \w+ = Rgba\(", swift);
     }
 
+    /// The core of the Mac keeps the colours of the ring as numbers, where the generator does not
+    /// write. A new ground or a new grey must not leave the old one there, so a whole colour in a
+    /// Swift file is held to its token here, and one with no token fails.
+    [Fact]
+    public void The_colours_of_the_ring_on_the_Mac_are_the_colours_of_the_list()
+    {
+        var names = new Dictionary<string, string>
+        {
+            ["plate"] = "Background",
+            ["noData"] = "BarTrack",
+            ["normal"] = "Positive",
+            ["caution"] = "Caution",
+            ["critical"] = "Destructive",
+            ["muted"] = "Muted",
+            ["ink"] = "Ink",
+            ["limitNear"] = "LimitNear",
+        };
+        var colours = Tokens().Where(t => t.TryGetProperty("color", out _))
+            .ToDictionary(t => t.GetProperty("name").GetString()!, t => t.GetProperty("color").GetString()!);
+        var found = Directory.EnumerateFiles(Path.Combine(Root, "mac", "Sources"), "*.swift", SearchOption.AllDirectories)
+            .Where(file => Path.GetFileName(file) != "Theme.swift")
+            .SelectMany(file => Regex.Matches(File.ReadAllText(file), @"(?:let (\w+) = )?Rgba\(0x(\w\w), 0x(\w\w), 0x(\w\w)\)"))
+            .Select(match => (Name: match.Groups[1].Value, Colour: $"#FF{match.Groups[2].Value}{match.Groups[3].Value}{match.Groups[4].Value}"))
+            .ToList();
+        var stray = found.Where(value => !names.TryGetValue(value.Name, out var token) || colours[token] != value.Colour).ToList();
+        Assert.True(stray.Count == 0, string.Join(", ", stray));
+        Assert.Equal(names.Keys.Order(), found.Select(value => value.Name).Order());
+    }
+
     private static string Outside(string text, string begin, string end)
     {
         var start = text.IndexOf(begin, StringComparison.Ordinal);

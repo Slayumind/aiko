@@ -126,9 +126,10 @@ class OfficeScreen: ObservableObject {
     }
 
     /// The pairs while a page is in the panel, after the pair of the column; a release in the panel
-    /// also opens whole with Enter (D-595). Nil without a page.
+    /// also opens whole with Enter (D-595). A page that asks has only its answers. Nil without a page.
     var pageKeys: [KeyAction]? {
         guard let page, let scene else { return nil }
+        if page.deleting { return page.keyActions }
         var actions = page.keyActions
         if page is ReleasePage, selected?.kind == .release {
             actions.insert(KeyAction(InputMap.pair(.open, Strings.keysWhole)) { [weak self] in self?.openWhole() }, at: min(1, actions.count))

@@ -115,6 +115,7 @@ struct KeysLine<Said: View>: View {
         .padding(.horizontal, Theme.pageGutter)
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: Theme.keysBar)
+        .background(AnswerSpot())
         .background(Theme.background)
         .overlay(alignment: .top) { Rule() }
     }

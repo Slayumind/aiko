@@ -143,7 +143,7 @@ extension TerminalHost {
         // The side button "back" of a mouse goes back a screen, as in a browser.
         officeMouseWatch = NSEvent.addLocalMonitorForEvents(matching: .otherMouseDown) { [weak self] event in
             let taken = MainActor.assumeIsolated { () -> Bool in
-                guard let self, event.window === self.window, event.buttonNumber == 3,
+                guard let self, event.window === self.window, event.buttonNumber == 3, !OpenQuestion.holds(self.window),
                       let office = self.office, office.canGoBack else { return false }
                 office.goBack()
                 return true

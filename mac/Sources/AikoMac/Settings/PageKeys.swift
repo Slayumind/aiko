@@ -153,6 +153,9 @@ final class SettingsQuestion: ObservableObject, Identifiable {
 
     @Published private(set) var isOpen = false
 
+    /// The question waits for its answer; a strip that stays after it waits no more.
+    @Published private(set) var waits = false
+
     /// The step itself; the strip on the page says it.
     var confirmed: () -> Void = {}
 
@@ -167,15 +170,18 @@ final class SettingsQuestion: ObservableObject, Identifiable {
     func open(answered: @escaping () -> Void) {
         self.answered = answered
         isOpen = true
+        waits = true
     }
 
     func close() {
         hold.release()
         isOpen = false
+        waits = false
     }
 
     private func onConfirmed() {
         answered()
+        waits = false
         if !staysAfter { isOpen = false }
         confirmed()
     }
@@ -193,7 +199,7 @@ struct QuestionStrip<Extra: View>: View {
     var body: some View {
         let _ = question.confirmed = confirmed
         if question.isOpen {
-            HoldStrip(hold: question.hold, words: words, names: names, caption: SettingsKeys.caption(question.verb), extra: extra)
+            HoldStrip(hold: question.hold, words: words, names: names, caption: SettingsKeys.caption(question.verb), asks: question.waits, extra: extra)
                 .padding(.top, 10)
                 .padding(.bottom, 6)
                 .id(question.id)

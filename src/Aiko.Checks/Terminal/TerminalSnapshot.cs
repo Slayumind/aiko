@@ -43,7 +43,7 @@ static class TerminalSnapshot
             {
                 Width = 480,
                 Height = 240,
-                Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x17, 0x17, 0x17)),
+                Background = Tokens.Brush("Background"),
                 Child = new TerminalLoader(),
             }, path);
             return;
@@ -371,7 +371,7 @@ static class TerminalSnapshot
 
         return new System.Windows.Controls.Border
         {
-            Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x17, 0x17, 0x17)),
+            Background = Tokens.Brush("Background"),
             Child = editor,
         };
     }

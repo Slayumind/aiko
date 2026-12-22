@@ -510,7 +510,7 @@ final class ReleaseScreen: OfficeScreen {
 
     override func clearSelection() { scene?.goBack() }
 
-    override var keyActions: [KeyAction] { scene?.withColumn(whole?.keyActions ?? []) ?? [] }
+    override var keyActions: [KeyAction] { whole.flatMap { scene?.keysOf($0) } ?? [] }
 
     /// The page hears its keys; Esc closes its question first, then goes back.
     override func key(_ event: NSEvent) -> Bool {

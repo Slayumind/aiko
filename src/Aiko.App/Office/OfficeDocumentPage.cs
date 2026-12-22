@@ -62,7 +62,7 @@ abstract class OfficeDocumentPage : Grid
     protected StackPanel Body { get; } = new() { Margin = new Thickness(0, 12, 0, 0) };
 
     /// The red strip asks before a delete.
-    protected bool Deleting => _strip is not null;
+    public bool Deleting => _strip is not null;
 
     /// The pairs of the page changed: the screen draws its keys line again.
     public event Action? KeysChanged;

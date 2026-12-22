@@ -167,6 +167,7 @@ sealed partial class TerminalPanel : UserControl
         Focusable = false;
         PreviewMouseDown += EndRenameOnPressAway;
         WireKeys();
+        Unloaded += (_, _) => DropQuestion(focusBack: false);
 
         // Every scroll bar of the window is the thin one of the settings: the list, the feed and
         // the field.
@@ -211,6 +212,8 @@ sealed partial class TerminalPanel : UserControl
         _right.Children.Add(_gear);
         foreach (var button in Buttons)
         {
+            // The window can be closed, folded or grown while a question is open.
+            OpenQuestion.SetAnswers(button, true);
             _right.Children.Add(button);
         }
 
@@ -549,6 +552,11 @@ sealed partial class TerminalPanel : UserControl
         }
 
         ShowMain(view);
+        if (view.Ask is not null)
+        {
+            // The answers are made with the page of the question.
+            ShowKeys(view);
+        }
     }
 
     private readonly DrawGate _barGate = new();

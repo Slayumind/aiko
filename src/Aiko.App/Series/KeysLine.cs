@@ -47,6 +47,7 @@ sealed class KeysLine : DockPanel
         Background = Tokens.Brush("Background");
         ClipToBounds = true;
         LastChildFill = true;
+        OpenQuestion.SetAnswers(this, true);
         var rule = new Rule();
         SetDock(rule, Dock.Top);
         Children.Add(rule);

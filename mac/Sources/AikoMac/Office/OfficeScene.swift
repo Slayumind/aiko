@@ -249,6 +249,11 @@ final class OfficeScene: ObservableObject, DocumentHost {
         withColumn((noDecks ? [newDeckKey] : []) + pairs.map(act))
     }
 
+    /// The keys line of a page: the pair of the column first, and only the answers while it asks.
+    func keysOf(_ page: DocumentPage) -> [KeyAction] {
+        page.deleting ? page.keyActions : withColumn(page.keyActions)
+    }
+
     func withColumn(_ actions: [KeyAction]) -> [KeyAction] {
         [KeyAction(PaneWidths.withToggle([], folded: columnFolded())[0]) { [weak self] in self?.columnToggle() }] + actions
     }

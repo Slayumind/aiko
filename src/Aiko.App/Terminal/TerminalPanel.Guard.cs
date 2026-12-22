@@ -145,7 +145,8 @@ sealed partial class TerminalPanel
     /// field sees it (WindowKeys): a real terminal in focus never shows its keys to WPF.
     public bool GuardKey(Key key, bool control)
     {
-        if (!_guardHolds || !Guarding || _view?.Main != MainView.Terminal || _settingsHost.Content is not null || _officeHost.Content is not null
+        // The question before the agents stop hides the strip of the guard: it answers after that one.
+        if (!_guardHolds || !Guarding || _view?.Ask is not null || _view?.Main != MainView.Terminal || _settingsHost.Content is not null || _officeHost.Content is not null
             || InputKeys.NameOf(key, control ? ModifierKeys.Control : ModifierKeys.None) is not { } name)
         {
             return false;

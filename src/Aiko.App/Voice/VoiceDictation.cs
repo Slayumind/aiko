@@ -55,6 +55,9 @@ sealed class VoiceDictation
         remove => _input.VoiceSettingsAsked -= value;
     }
 
+    /// Whether a dictation goes on now.
+    public bool Listens => _state.Recording;
+
     /// The settings changed: voice input was turned on or off, or the engine changed.
     public void Use(AppSettings settings)
     {

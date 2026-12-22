@@ -83,6 +83,9 @@ struct HoldStrip<Extra: View>: View {
     var names: [String] = []
     var caption = Strings.holdStripCaption
     var ready = false
+    /// The question waits for its answer and holds the window (OpenQuestion). The green strip asks
+    /// nothing, and a strip that stays after its answer asks no more.
+    var asks = true
     @ViewBuilder var extra: () -> Extra
 
     var body: some View {
@@ -101,6 +104,7 @@ struct HoldStrip<Extra: View>: View {
                 .padding(.top, Theme.textSmall / 2)
         }
         .fixedSize(horizontal: false, vertical: true)
+        .background(AnswerSpot(asks: asks && !ready))
     }
 
     private var tone: Color { ready ? Theme.positive : Theme.destructive }

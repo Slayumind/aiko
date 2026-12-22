@@ -373,6 +373,7 @@ public enum Strings {
         "MemoryAnyLanguageNote": ("You can write a fact in any language. Aiko writes hers in English.", "Факт можно писать на любом языке. Aiko записывает свои по-английски."),
         "MemoryYouNote": ("Your name, how to address you and your grammatical gender are pinned facts here. If they are missing, Aiko asks once in a casual talk. You can also add them yourself.", "Имя, обращение и род — закреплённые факты в этом разделе. Если их нет, Aiko спросит один раз в разговоре. Их можно добавить и здесь."),
         "MemoryEraseAsk": ("Aiko will forget every fact in every environment, {0} in all. This is not reversible.", "Aiko забудет все факты во всех средах, их {0}. Вернуть их нельзя."),
+        "MemoryRemoveAsk": ("Aiko will forget the fact “{0}”. This is not reversible.", "Aiko забудет факт «{0}». Вернуть его нельзя."),
         "MemoryTooLong": ("too long · {0} of {1}", "слишком длинный · {0} из {1}"),
         "MemoryTooLongNote": ("The model does not see a fact longer than {0} characters. Shorten it and it comes back.", "Факт длиннее {0} знаков модель не видит. Сократи его, и он вернётся в память."),
         "MemoryAsideNote": ("Records in the file that cannot be read after a hand edit: {0}. They are kept in the file, in the setAside list.", "Записей в файле, которые не читаются после ручной правки: {0}. Они сохранены в файле, в списке setAside."),
@@ -754,6 +755,7 @@ public enum Strings {
         "SettingsKeySaveKey": ("save key", "сохранить ключ"),
         "SettingsKeyRemoveKey": ("remove key", "удалить ключ"),
         "SettingsKeyAddFact": ("add a fact", "добавить факт"),
+        "SettingsKeyRemoveFact": ("remove fact", "удалить факт"),
         "SettingsKeyOpenFile": ("open file", "открыть файл"),
         "SettingsKeyErase": ("erase", "стереть"),
         "SettingsKeyEraseMemory": ("erase memory", "стереть память"),
@@ -1985,6 +1987,9 @@ public enum Strings {
     /// Aiko will forget every fact in every environment, {0} in all. This is not reversible.
     public static var memoryEraseAsk: String { Strings.get("MemoryEraseAsk") }
 
+    /// Aiko will forget the fact “{0}”. This is not reversible.
+    public static var memoryRemoveAsk: String { Strings.get("MemoryRemoveAsk") }
+
     /// too long · {0} of {1}
     public static var memoryTooLong: String { Strings.get("MemoryTooLong") }
 
@@ -3127,6 +3132,9 @@ public enum Strings {
 
     /// add a fact
     public static var settingsKeyAddFact: String { Strings.get("SettingsKeyAddFact") }
+
+    /// remove fact
+    public static var settingsKeyRemoveFact: String { Strings.get("SettingsKeyRemoveFact") }
 
     /// open file
     public static var settingsKeyOpenFile: String { Strings.get("SettingsKeyOpenFile") }

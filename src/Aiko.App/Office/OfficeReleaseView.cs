@@ -60,7 +60,7 @@ sealed class OfficeReleaseView : OfficeView
         DrawKeys();
     }
 
-    protected override void DrawKeys() => Keys.Show(Scene.WithColumn(_page.KeyActions));
+    protected override void DrawKeys() => Keys.Show(Scene.KeysOf(_page));
 
     protected override void ClearSelection() => Scene.Back();
 

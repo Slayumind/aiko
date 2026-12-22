@@ -73,18 +73,16 @@ struct StageView: View {
     }
 
     /// Before every session stops: the red strip of every step that ends work, with what stops in
-    /// it, and «Space hold stop · Esc keep» under it (D-561, D-609), over a quieter page.
+    /// it (D-561, D-609), over a quieter page. Its answers are in the keys line, as those of every
+    /// question.
     private func ask(_ question: StopQuestion) -> some View {
         ZStack(alignment: .top) {
             Theme.scrim
-            VStack(alignment: .trailing, spacing: 12) {
-                HoldStrip(hold: state.stopHold, words: question.body, caption: question.title)
-                MainPairs(actions: state.mainActions)
-            }
-            .frame(width: 420)
-            .background(Theme.background)
-            .padding(.top, 28)
-            .padding(.horizontal, 20)
+            HoldStrip(hold: state.stopHold, words: question.body, caption: question.title)
+                .frame(width: 420)
+                .background(Theme.background)
+                .padding(.top, 28)
+                .padding(.horizontal, 20)
         }
     }
 }
