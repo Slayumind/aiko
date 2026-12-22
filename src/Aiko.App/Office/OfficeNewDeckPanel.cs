@@ -62,7 +62,10 @@ sealed class OfficeNewDeckPanel : FloatingPanel
         HorizontalAlignment = HorizontalAlignment.Center;
         VerticalAlignment = VerticalAlignment.Top;
         Margin = new Thickness(0, 52, 0, 12);
-        Padding = new Thickness(20, 18, 20, 16);
+        // The focus of an icon or a colour reaches past it, and the scroll cuts what leaves its content:
+        // that much of the room of the panel is inside the scroll.
+        var reach = Tokens.Get<double>("FocusRing");
+        Padding = new Thickness(20 - reach, 18 - reach, 20 - reach, 16 - reach);
 
         Field(_name);
         _name.Padding = new Thickness(10, 6, 10, 6);
@@ -74,7 +77,7 @@ sealed class OfficeNewDeckPanel : FloatingPanel
         _hint.TextWrapping = TextWrapping.Wrap;
         _hint.Margin = new Thickness(0, 10, 0, 0);
 
-        var body = new StackPanel();
+        var body = new StackPanel { Margin = new Thickness(reach) };
         body.Children.Add(Text(editing is null ? Strings.OfficeNewDeck : Strings.OfficeEditDeck, "TextBody", "Ink", FontWeights.Medium));
         body.Children.Add(Label(Strings.OfficeNewDeckName));
         body.Children.Add(_name);
@@ -352,14 +355,14 @@ sealed class OfficeNewDeckPanel : FloatingPanel
         foreach (var key in OfficeDecks.Icons)
         {
             var on = key == _icon;
-            var face = new Grid { Width = 32, Height = 28, Margin = new Thickness(0, 0, 2, 2) };
+            var face = new Grid { Width = 32, Height = 28 };
             face.Children.Add(new Border { Background = on ? Tokens.Brush("Raised") : Brushes.Transparent });
             face.Children.Add(Glyph.Draw(key, GlyphSize.Medium, on ? "Ink" : "Muted"));
             var button = Choice(face, () =>
             {
                 _icon = key;
                 DrawIcons();
-            });
+            }, gap: 2);
             button.ToolTip = key;
             if (!on)
             {
@@ -375,7 +378,7 @@ sealed class OfficeNewDeckPanel : FloatingPanel
         _colors.Children.Clear();
         foreach (var color in OfficeDecks.Colors)
         {
-            var face = new Grid { Width = 18, Height = 18, Margin = new Thickness(0, 0, 4, 4) };
+            var face = new Grid { Width = 18, Height = 18 };
             face.Children.Add(new Border { Background = OfficeLook.DeckBrush(color) });
             if (color == _color)
             {
@@ -387,15 +390,16 @@ sealed class OfficeNewDeckPanel : FloatingPanel
             {
                 _color = color;
                 DrawColors();
-            });
+            }, gap: 4);
             button.ToolTip = color;
             _colors.Children.Add(button);
         }
     }
 
-    private static Button Choice(FrameworkElement face, Action pick)
+    /// gap: the room to the next one, outside the button, so its focus stands around the face alone.
+    private static Button Choice(FrameworkElement face, Action pick, double gap)
     {
-        var button = new Button { Content = face, Cursor = Cursors.Hand, Template = Bare(), FocusVisualStyle = FocusRing() };
+        var button = new Button { Content = face, Margin = new Thickness(0, 0, gap, gap), Cursor = Cursors.Hand, Template = Bare(), FocusVisualStyle = FocusRing() };
         button.Click += (_, _) => pick();
         Motion.SetPress(button, true);
         return button;

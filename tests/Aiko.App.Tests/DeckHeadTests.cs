@@ -85,6 +85,72 @@ public sealed class DeckHeadTests : IDisposable
         Assert.StartsWith("First", Words(line), StringComparison.Ordinal);
     });
 
+    [Theory]
+    [InlineData(468, false)]
+    [InlineData(640, true)]
+    [InlineData(748, true)]
+    [InlineData(1108, true)]
+    public void A_long_name_of_a_deck_is_cut_before_anything_else_in_the_top_line(double width, bool said) => Window.Run(() =>
+    {
+        const string name = "A place for people and agents who plan and write one long story together, every day of the year";
+        var month = OfficeStore.Today.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture);
+        var scene = Deck(DeckScale.Day, width, $$"""[{ "number": 1, "deck": "GAME", "name": "First of many", "month": "{{month}}", "order": 0 }]""", name);
+
+        var top = Assert.Single(Window.All<StageTop>(scene));
+        var texts = Window.All<System.Windows.Controls.TextBlock>(top).ToList();
+        var cut = Assert.Single(texts, text => text.Text == name);
+        Assert.Equal(TextTrimming.CharacterEllipsis, cut.TextTrimming);
+        Assert.True(cut.ActualWidth >= 60, $"the name has {cut.ActualWidth}");
+
+        // The release and the scale keep every letter, and so do the quiet words while they stand there:
+        // words that left the line have a place of no width.
+        bool Stands(FrameworkElement part) => System.Windows.Controls.Primitives.LayoutInformation.GetLayoutSlot(part).Width > 0;
+        foreach (var text in texts.Where(text => text != cut && Stands(text)))
+        {
+            Assert.True(text.ActualWidth >= Natural(text) - 0.5, $"«{Words(text)}» has {text.ActualWidth} of {Natural(text)}");
+        }
+
+        // One line, its parts apart, and nothing leaves the stage.
+        var shown = top.Children.Cast<FrameworkElement>().Where(Stands).ToList();
+        Assert.Equal(said ? 4 : 3, shown.Count);
+        var parts = shown.Select(part => part.TransformToAncestor(scene).TransformBounds(new Rect(part.RenderSize))).ToList();
+        Assert.All(parts, part => Assert.True(part.Right <= width - OfficeParts.Gutter + 0.5, $"a part ends at {part.Right}"));
+        foreach (var (left, right) in parts.Zip(parts.Skip(1)))
+        {
+            Assert.True(right.Left - left.Right >= Tokens.Get<double>("Space14") - 0.5, $"the gap is {right.Left - left.Right}");
+        }
+    });
+
+    [Theory]
+    [InlineData(DeckScale.Day)]
+    [InlineData(DeckScale.Month)]
+    public void The_words_of_the_top_line_stand_on_one_baseline(DeckScale scale) => Window.Run(() =>
+    {
+        // The first word of the choice is chosen by days and not by months: one is a text, the other
+        // a text in a holder that hears the mouse.
+        var top = Assert.Single(Window.All<StageTop>(Deck(scale, 1000)));
+
+        var lines = Window.All<System.Windows.Controls.TextBlock>(top)
+            .Select(text => Math.Round(text.TranslatePoint(new Point(0, Baseline(text)), top).Y)).Distinct();
+        Assert.Single(lines);
+    });
+
+    [Theory]
+    [InlineData(600)]
+    [InlineData(388)]
+    [InlineData(330)]
+    public void A_short_name_of_a_deck_stands_whole_with_the_scale_at_the_right(double width) => Window.Run(() =>
+    {
+        var month = OfficeStore.Today.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture);
+        var scene = Deck(DeckScale.Day, width, $$"""[{ "number": 1, "deck": "GAME", "name": "First", "month": "{{month}}", "order": 0 }]""");
+
+        var top = Assert.Single(Window.All<StageTop>(scene));
+        var name = Assert.Single(Window.All<System.Windows.Controls.TextBlock>(top), text => text.Text == "Game");
+        Assert.True(name.ActualWidth >= Natural(name) - 0.5);
+        var last = (FrameworkElement)top.Children[^1];
+        Assert.Equal(width - OfficeParts.Gutter, last.TranslatePoint(new Point(last.ActualWidth, 0), scene).X, 1);
+    });
+
     [Fact]
     public void Three_columns_fit_whole_where_the_plan_shows_three() => Window.Run(() =>
     {
@@ -113,17 +179,30 @@ public sealed class DeckHeadTests : IDisposable
         Assert.DoesNotContain(Strings.KeysCreate, panel, StringComparison.Ordinal);
     });
 
+    /// The baseline of a text of one line, from its top. A line of a set height keeps the share of the font.
+    private static double Baseline(System.Windows.Controls.TextBlock text) =>
+        double.IsNaN(text.LineHeight) ? text.BaselineOffset : text.LineHeight * text.FontFamily.Baseline / text.FontFamily.LineSpacing;
+
+    /// The width of a text with nothing cut.
+    private static double Natural(System.Windows.Controls.TextBlock text)
+    {
+        var shape = new System.Windows.Media.FormattedText(
+            Words(text), System.Globalization.CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
+            new System.Windows.Media.Typeface(text.FontFamily, text.FontStyle, text.FontWeight, text.FontStretch), text.FontSize, System.Windows.Media.Brushes.Black, 1);
+        return shape.WidthIncludingTrailingWhitespace;
+    }
+
     private static string Words(System.Windows.Controls.TextBlock text) =>
         text.Inlines.Count == 0 ? text.Text : string.Concat(text.Inlines.OfType<System.Windows.Documents.Run>().Select(run => run.Text));
 
-    private OfficeScene Deck(DeckScale scale, double width, string releases = "[]")
+    private OfficeScene Deck(DeckScale scale, double width, string releases = "[]", string name = "Game")
     {
         Motion.TurnOff();
         var folder = Path.Combine(_home.Root, "office");
         Directory.CreateDirectory(folder);
         File.WriteAllText(Path.Combine(folder, "office.json"), $$"""
             {
-              "decks": [{ "code": "GAME", "name": "Game" }],
+              "decks": [{ "code": "GAME", "name": "{{name}}" }],
               "cards": [],
               "releases": {{releases}}
             }

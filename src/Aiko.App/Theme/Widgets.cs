@@ -21,6 +21,7 @@ internal static class Widgets
         box.BorderBrush = Tokens.Brush("Hairline");
         box.BorderThickness = new Thickness(1);
         box.Padding = new Thickness(9, 6, 9, 6);
+        box.Template = (ControlTemplate)OfficeParts.Controls["FieldTemplate"];
     }
 
     internal static TextBlock Text(string text, string size, string tone, FontWeight weight) => new()
