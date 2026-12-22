@@ -10,7 +10,6 @@ public class CubicBezierTests
     public void Every_curve_starts_at_0_and_ends_at_1(double time)
     {
         Assert.Equal(time, CubicBezier.Standard.Ease(time), 6);
-        Assert.Equal(time, CubicBezier.Spring.Ease(time), 6);
     }
 
     [Fact]
@@ -34,15 +33,6 @@ public class CubicBezierTests
     {
         // 0.827631 is the same curve solved by bisection outside this code, to six places.
         Assert.Equal(0.827631, CubicBezier.Standard.Ease(0.3), 5);
-    }
-
-    [Fact]
-    public void Spring_goes_past_the_end_before_it_settles()
-    {
-        var peak = Enumerable.Range(1, 99).Select(i => CubicBezier.Spring.Ease(i / 100.0)).Max();
-
-        Assert.True(peak > 1.02, $"peak was {peak}");
-        Assert.True(peak < 1.15, $"peak was {peak}");
     }
 
     [Fact]

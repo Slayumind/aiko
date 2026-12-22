@@ -38,10 +38,6 @@ enum Theme {
         static let scrim = Rgba(0x0C, 0x08, 0x10, alpha: 0x99 / 255.0)
         /// Hairlines are white at low opacity, not a grey of their own: they have to sit on both the card and the raised surface without becoming a line of their own colour.
         static let hairline = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x38 / 255.0)
-        /// A place a little lighter than the page: a pinned folder, the spot where a dragged card goes. Never under the mouse: the hover only brightens words and icons.
-        static let softFill = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x12 / 255.0)
-        /// A block that stands a little apart from the page.
-        static let blockFill = Rgba(0xFF, 0xFF, 0xFF, alpha: 0x08 / 255.0)
         /// The crimson of the system itself. It is a mass and nothing else: never a mark beside a head, never a colour of words and never a state. It is always a filled block; danger is a line, a frame and a word. Words on it stand in a hole of OnPulse.
         static let pulse = Rgba(0xFD, 0x2A, 0x62)
         static let onPulse = Rgba(0x0C, 0x08, 0x10)
@@ -112,14 +108,6 @@ enum Theme {
     /// Hairlines are white at low opacity, not a grey of their own: they have to sit on both the
     /// card and the raised surface without becoming a line of their own colour.
     static let hairline = colour(Swatch.hairline)
-
-    /// A place a little lighter than the page: a pinned folder, a chip, the column a dragged card
-    /// goes to. Never under the mouse: the hover only brightens words and icons (D-540).
-    static let softFill = colour(Swatch.softFill)
-
-
-    /// A block that stands a little apart from the page.
-    static let blockFill = colour(Swatch.blockFill)
 
     /// The voice of the personality: its sample in the settings and its lines in the terminal.
     static let voiceInk = colour(Swatch.voiceInk)

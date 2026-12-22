@@ -231,6 +231,8 @@ struct NameField: View {
     @Binding var text: String
     var size: CGFloat = Theme.textSmall
     var placeholder = ""
+    /// Somebody types in it now, for a page that fills the field again when the value changes.
+    var onFocus: (Bool) -> Void = { _ in }
     var onCommit: () -> Void = {}
 
     @FocusState private var focused: Bool
@@ -239,7 +241,10 @@ struct NameField: View {
         TextField(placeholder, text: $text)
             .focused($focused)
             .onSubmit(onCommit)
-            .onChange(of: focused) { _, now in if !now { onCommit() } }
+            .onChange(of: focused) { _, now in
+                onFocus(now)
+                if !now { onCommit() }
+            }
             .fieldFace(size, focused: focused)
     }
 }
@@ -415,6 +420,19 @@ extension EnvironmentValues {
     var settingsWidth: CGFloat {
         get { self[SettingsWidthKey.self] }
         set { self[SettingsWidthKey.self] = newValue }
+    }
+}
+
+private struct SettingsPageWidthKey: EnvironmentKey {
+    static let defaultValue: CGFloat = 708
+}
+
+extension EnvironmentValues {
+    /// The width of the place of the page, from the menu to the edge of the window: the ground of a
+    /// row reaches both.
+    var settingsPageWidth: CGFloat {
+        get { self[SettingsPageWidthKey.self] }
+        set { self[SettingsPageWidthKey.self] = newValue }
     }
 }
 

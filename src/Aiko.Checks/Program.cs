@@ -748,6 +748,11 @@ static class Program
                 UnfoldAll(panel, tick: unfold != "plain");
             }
 
+            if (Environment.GetEnvironmentVariable("AIKO_TRY_PICK") is { Length: > 0 } picked)
+            {
+                PickRow(panel, picked);
+            }
+
             if (Environment.GetEnvironmentVariable("AIKO_TRY_ASK") is { Length: > 0 } ask)
             {
                 AskOnPage(panel, ask);
@@ -775,6 +780,17 @@ static class Program
         {
             questions[at].Ask();
         }
+    }
+
+    /// AIKO_TRY_PICK=<words> with --snapshot-settings: the row of a list with these words is chosen, as
+    /// a click does: a bound folder, a copy of the Office.
+    private static void PickRow(FrameworkElement page, string words)
+    {
+        page.Measure(new Size(page.Width, double.IsNaN(page.Height) ? double.PositiveInfinity : page.Height));
+        page.Arrange(new Rect(page.DesiredSize));
+        page.UpdateLayout();
+        Tree.Walk(page).OfType<EdgeRow>().FirstOrDefault(row => row.Focusable && row.Words.StartsWith(words, StringComparison.Ordinal))
+            ?.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
     }
 
     /// AIKO_TRY_UNFOLD=1 with --snapshot-settings: every folded part of the page opens, such as the

@@ -112,20 +112,11 @@ sealed class BracketChoice : WrapPanel
     /// word in the same place.
     private Button Stop(int at, bool chosen, TextBlock text)
     {
-        var button = new Button { Content = text, Template = Widgets.Bare(), Cursor = chosen ? Cursors.Arrow : Cursors.Hand, FocusVisualStyle = Widgets.FocusRing() };
-        System.Windows.Automation.AutomationProperties.SetName(button, Words[at]);
-        if (chosen)
-        {
-            return button;
-        }
+        return Widgets.TextStop(text, Words[at], chosen ? null : Pick);
 
-        var light = Hover.Light();
-        Hover.Brighten(text, light);
-        button.MouseEnter += (_, _) => Hover.Fade(light, on: true);
-        button.MouseLeave += (_, _) => Hover.Fade(light, on: false);
-        button.Click += (_, _) =>
+        void Pick()
         {
-            var hadKeyboard = button.IsKeyboardFocused;
+            var hadKeyboard = Children[at].IsKeyboardFocused;
             Show(at);
             if (hadKeyboard)
             {
@@ -133,7 +124,6 @@ sealed class BracketChoice : WrapPanel
             }
 
             Picked?.Invoke(at);
-        };
-        return button;
+        }
     }
 }

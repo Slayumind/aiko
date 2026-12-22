@@ -2,16 +2,12 @@ namespace Aiko.Core;
 
 /// The CSS cubic-bezier timing curve, which WPF does not have.
 ///
-/// The accepted prototype was built in the browser with two curves: an easing for anything that
-/// opens and a spring that overshoots a little when something lands (DESIGN.md, D-161). This is
-/// the same maths, so the windows move the way the prototype did.
+/// The accepted prototype was built in the browser (DESIGN.md, D-161). This is the same maths, so
+/// the windows move the way the prototype did.
 public readonly record struct CubicBezier(double X1, double Y1, double X2, double Y2)
 {
     /// Opening, appearing, hover: fast start, soft landing.
     public static readonly CubicBezier Standard = new(0.2, 0.8, 0.2, 1);
-
-    /// Release: goes a little past the end and settles back.
-    public static readonly CubicBezier Spring = new(0.3, 1.4, 0.5, 1);
 
     /// Progress along the curve at a share of the time, both from 0 to 1. The curve is given by x,
     /// so x is solved for t first, and y at that t is the answer.

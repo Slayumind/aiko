@@ -3,26 +3,21 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using Aiko.Core;
-using Aiko.Core.Series;
 
 namespace Aiko.App;
 
-/// The account of one agent beside Claude Code on the page of an environment: its state, the pair
-/// that connects it and a quiet line about where the sign-in stays. What it says at each stage is
-/// in AccountLine.
-sealed class AgentAccountBlock : StackPanel
+/// The account of one agent beside Claude Code on the page of an environment: its state, the folder of
+/// its sign-in, the pair that connects it and a quiet line: what to do at this stage, or where the
+/// sign-in stays. What it says at each stage is in AccountLine.
+sealed class AgentAccountBlock : ContentControl
 {
     private readonly AgentDescription _agent;
     private readonly PageKeys _keys;
     private readonly EnvironmentsEditor _editor;
     private readonly Func<AikoEnvironment?> _environment;
 
-    private readonly ContentControl _sign = new() { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0), Focusable = false };
-    private readonly TextBlock _state = new() { Style = SettingsStyles.Of("RowHint"), VerticalAlignment = VerticalAlignment.Center };
-    private readonly TextBlock _hint = new() { Style = SettingsStyles.Of("RowHint"), Margin = new Thickness(0, 8, 0, 0) };
-    private readonly ContentControl _pair = new() { Focusable = false, VerticalAlignment = VerticalAlignment.Center };
-
-    private readonly TextBlock _folder = new() { Style = SettingsStyles.Of("RowNote"), Margin = new Thickness(2, 0, 12, 0), TextTrimming = TextTrimming.CharacterEllipsis };
+    private readonly AccountFrame _frame = new();
+    private readonly TextBlock _folder;
 
     private CancellationTokenSource? _waiting;
     private Waiter? _install;
@@ -34,33 +29,12 @@ sealed class AgentAccountBlock : StackPanel
         _keys = keys;
         _editor = editor;
         _environment = environment;
-        Margin = new Thickness(0, 20, 0, 0);
-
-        var state = new DockPanel();
-        DockPanel.SetDock(_sign, Dock.Left);
-        state.Children.Add(_sign);
-        state.Children.Add(_state);
-        var inside = new StackPanel();
-        inside.Children.Add(state);
-        inside.Children.Add(_hint);
-
-        // The folder and the pair under the frame, as under the account of Claude.
-        var under = new DockPanel { Margin = new Thickness(0, 6, 0, 0) };
-        DockPanel.SetDock(_pair, Dock.Right);
-        under.Children.Add(_pair);
-        under.Children.Add(_folder);
-
-        Children.Add(new TextBlock { Text = string.Format(Strings.SectionAccountOf, agent.Name), Style = SettingsStyles.Of("SectionLabel"), Margin = new Thickness(0, 0, 0, 6) });
-        Children.Add(new PixelBorder
-        {
-            Background = Tokens.Brush("BlockFill"),
-            BorderBrush = Tokens.Brush("Hairline"),
-            BorderThickness = new Thickness(1),
-            Padding = new Thickness(12, 10, 12, 10),
-            Child = inside,
-        });
-        Children.Add(under);
-        Children.Add(new TextBlock { Text = string.Format(Strings.AccountKept, agent.Name), Style = SettingsStyles.Of("RowHint"), Margin = new Thickness(0, 6, 0, 0) });
+        Focusable = false;
+        Margin = new Thickness(0, Tokens.Get<double>("Space20"), 0, 0);
+        _frame.Caption = string.Format(Strings.SectionAccountOf, agent.Name);
+        _frame.StateRow(Strings.AccountStateLabel);
+        _folder = _frame.Row(Strings.AccountFolderLabel);
+        Content = _frame;
 
         Look();
     }
@@ -111,12 +85,11 @@ sealed class AgentAccountBlock : StackPanel
         }
 
         var line = AccountLine.Of(stage, _agent);
-        _folder.Text = _environment() is { } environment ? PageLines.ShortPath(FolderOf(environment)) : "";
-        _sign.Content = SignMark.Create(stage == AccountStage.Connected ? StateSign.Done : StateSign.Open);
-        _state.Text = line.State;
-        _hint.Text = line.Hint;
-        _hint.Visibility = line.Hint.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-        _pair.Content = line.Pair is { } pair ? _keys.Pair(pair, () => Act(line.Action)) : null;
+        var folder = _environment() is { } environment ? FolderOf(environment) : "";
+        _folder.Text = PageLines.ShortPath(folder);
+        _frame.ShowState(stage == AccountStage.Connected, line.State);
+        _frame.Say(line.Hint.Length > 0 ? line.Hint : string.Format(Strings.AccountKept, PageLines.PathInText(folder)));
+        _frame.Offer = line.Pair is { } pair ? _keys.Pair(pair, () => Act(line.Action)) : null;
         _keys.Stop = line.Action == AccountAction.Cancel ? Cancel : null;
     }
 

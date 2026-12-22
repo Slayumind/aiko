@@ -234,6 +234,8 @@ public enum Strings {
         "SectionNewConversations": ("new conversations", "новые разговоры"),
         "DefaultAgentTitle": ("Default provider", "Провайдер по умолчанию"),
         "DefaultAgentWhat": ("Conversations from the cards, releases and decks of this environment start with it.", "С ним начинаются разговоры из карточек, релизов и колод этой среды."),
+        "AccountStateLabel": ("State", "Вход"),
+        "AccountFolderLabel": ("Folder", "Папка"),
         "EmailLabel": ("Email", "Почта"),
         "ClaudeOpened": ("Claude Code opened in a new window.", "Claude Code открылся в новом окне."),
         "SectionCommand": ("command", "команда"),
@@ -248,6 +250,8 @@ public enum Strings {
         "DefaultForRest": ("Every other folder opens here", "Все остальные папки — сюда"),
         "FolderMovedFrom": ("Moved here from {0}", "Перенесена сюда из {0}"),
         "RemoveEnvironment": ("Remove environment", "Удалить среду"),
+        "RemoveEnvironmentWhat": ("Aiko forgets this environment. The folder with the account and history stays, unless you move it to the Recycle Bin.", "Aiko забудет эту среду. Папка с аккаунтом и историей останется, если не отправить её в Корзину."),
+        "RemoveEnvironmentWhatMac": ("Aiko forgets this environment. The folder with the account and history stays, unless you move it to the Trash.", "Aiko забудет эту среду. Папка с аккаунтом и историей останется, если не отправить её в Корзину."),
         "RemoveEnvironmentLine": ("Aiko's line and plugins leave this folder's settings.json, and so do the command {0} and the bindings to {1}.", "Из settings.json этой папки уйдут строка и плагины Aiko, а с ними команда {0} и привязки к {1}."),
         "MoveToRecycleBin": ("And move the folder to the Recycle Bin", "И переместить папку в Корзину"),
         "MoveToTrash": ("And move the folder to the Trash", "И переместить папку в Корзину"),
@@ -532,7 +536,7 @@ public enum Strings {
         "VoiceModelFailed": ("The model did not download. Check the connection and try again.", "Модель не скачалась. Проверь соединение и попробуй ещё раз."),
         "VoiceCloudTitle": ("OpenAI with your own key", "OpenAI по своему ключу"),
         "VoiceCloudWhat": ("gpt-transcribe. Better with terms, billed to your key.", "gpt-transcribe. Точнее на терминах, платишь по своему ключу."),
-        "VoiceHonest": ("This data goes there: the recording of your voice and the names of the folders, branches and files of the sessions where you dictate.", "Туда отправляются данные: запись голоса и имена папок, веток и файлов сессий, в которых ты диктуешь."),
+        "VoiceHonest": ("OpenAI gets the recording of your voice and the names of the folders, branches and files in the sessions where you dictate.", "В OpenAI уходят запись голоса и имена папок, веток и файлов тех сессий, где ты диктуешь."),
         "VoiceMicPurpose": ("Aiko turns the microphone on only while you dictate. Speech is turned into text locally with Whisper. If you chose OpenAI in the settings, this data goes there: the recording of your voice and the names of the folders, branches and files of the sessions where you dictate.", "Aiko включает микрофон, только пока ты диктуешь. Речь распознаётся локально с помощью Whisper. Если в настройках выбран OpenAI, туда отправляются данные: запись голоса и имена папок, веток и файлов сессий, в которых ты диктуешь."),
         "VoiceKeyLabel": ("key", "ключ"),
         "VoiceKeyBad": ("This does not look like an OpenAI key: it starts with sk-.", "Это не похоже на ключ OpenAI: он начинается с sk-."),
@@ -626,10 +630,10 @@ public enum Strings {
         "OfficeSettingsSection": ("office", "офис"),
         "OfficeSettingsSwitch": ("Office in this environment", "Офис в этой среде"),
         "OfficeSettingsSwitchHint": ("Turn it off and the Office of this environment leaves the window and the sessions. The decks stay in the folder {0}: turn it on and everything comes back.", "Выключишь — Офис этой среды уйдёт из окна и из сессий. Колоды останутся в папке {0}: включишь — всё вернётся."),
-        "OfficeSettingsNorm": ("Daily norm", "Норма дня"),
+        "OfficeSettingsNorm": ("daily norm", "норма дня"),
         "OfficeSettingsNormHint": ("How many cards you take a day in this environment.", "Столько карточек ты берёшь в день в этой среде."),
         "OfficeSettingsNormBoth": ("Both together: {0}.", "В двух средах вместе — {0}."),
-        "OfficeSettingsCopies": ("Copies", "Копии"),
+        "OfficeSettingsCopies": ("copies", "копии"),
         "OfficeSettingsCopiesHint": ("Once a day, kept for 30 days. The Office folder holds the Office file, the archive and the copies.", "Раз в день, хранятся 30 дней. В папке Офиса — файл Офиса, архив и копии."),
         "OfficeSettingsNoCopies": ("No copies yet: the first one is made today.", "Копий пока нет: первая появится сегодня."),
         "OfficeSettingsMore": ("{0} more", "ещё {0}"),
@@ -1560,6 +1564,12 @@ public enum Strings {
     /// Conversations from the cards, releases and decks of this environment start with it.
     public static var defaultAgentWhat: String { Strings.get("DefaultAgentWhat") }
 
+    /// State
+    public static var accountStateLabel: String { Strings.get("AccountStateLabel") }
+
+    /// Folder
+    public static var accountFolderLabel: String { Strings.get("AccountFolderLabel") }
+
     /// Email
     public static var emailLabel: String { Strings.get("EmailLabel") }
 
@@ -1601,6 +1611,12 @@ public enum Strings {
 
     /// Remove environment
     public static var removeEnvironment: String { Strings.get("RemoveEnvironment") }
+
+    /// Aiko forgets this environment. The folder with the account and history stays, unless you ...
+    public static var removeEnvironmentWhat: String { Strings.get("RemoveEnvironmentWhat") }
+
+    /// Aiko forgets this environment. The folder with the account and history stays, unless you ...
+    public static var removeEnvironmentWhatMac: String { Strings.get("RemoveEnvironmentWhatMac") }
 
     /// Aiko's line and plugins leave this folder's settings.json, and so do the command {0} and ...
     public static var removeEnvironmentLine: String { Strings.get("RemoveEnvironmentLine") }
@@ -2454,7 +2470,7 @@ public enum Strings {
     /// gpt-transcribe. Better with terms, billed to your key.
     public static var voiceCloudWhat: String { Strings.get("VoiceCloudWhat") }
 
-    /// This data goes there: the recording of your voice and the names of the folders, branches ...
+    /// OpenAI gets the recording of your voice and the names of the folders, branches and files ...
     public static var voiceHonest: String { Strings.get("VoiceHonest") }
 
     /// Aiko turns the microphone on only while you dictate. Speech is turned into text locally w...
@@ -2736,7 +2752,7 @@ public enum Strings {
     /// Turn it off and the Office of this environment leaves the window and the sessions. The de...
     public static var officeSettingsSwitchHint: String { Strings.get("OfficeSettingsSwitchHint") }
 
-    /// Daily norm
+    /// daily norm
     public static var officeSettingsNorm: String { Strings.get("OfficeSettingsNorm") }
 
     /// How many cards you take a day in this environment.
@@ -2745,7 +2761,7 @@ public enum Strings {
     /// Both together: {0}.
     public static var officeSettingsNormBoth: String { Strings.get("OfficeSettingsNormBoth") }
 
-    /// Copies
+    /// copies
     public static var officeSettingsCopies: String { Strings.get("OfficeSettingsCopies") }
 
     /// Once a day, kept for 30 days. The Office folder holds the Office file, the archive and th...

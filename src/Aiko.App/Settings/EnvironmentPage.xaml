@@ -5,9 +5,8 @@
              xmlns:core="clr-namespace:Aiko.Core;assembly=Aiko.Core">
 
   <!--
-    One environment (D-177). The account on the left, as Claude Code knows it. What Aiko calls the
-    environment on the right: its name, its command and the folders bound to it, which are bound
-    and unbound here.
+    One environment (D-177), in one column. First its accounts: Claude Code and the agents beside it.
+    Then what Aiko calls it, the folders bound to it, its Office, and its removal at the end.
   -->
   <UserControl.Resources>
     <ResourceDictionary>
@@ -18,133 +17,107 @@
   </UserControl.Resources>
 
   <StackPanel>
-    <WrapPanel Margin="0,0,96,0">
-      <TextBlock x:Name="Title" Style="{StaticResource PageTitle}" VerticalAlignment="Center" Margin="0,0,10,0" />
-      <local:PixelBorder x:Name="TitleChip" Style="{StaticResource Chip}" Margin="0,0,10,0">
-        <TextBlock x:Name="TitlePlan" Style="{StaticResource ChipText}" />
-      </local:PixelBorder>
-      <TextBlock x:Name="DefaultMark" Text="{x:Static core:Strings.ByDefault}" Style="{StaticResource RowNote}"
-                 VerticalAlignment="Center" />
-    </WrapPanel>
+    <local:StageTop x:Name="Top">
+      <local:Head x:Name="Heading" x:FieldModifier="private" />
+      <TextBlock x:Name="TitleWords" Style="{StaticResource QuietHint}" />
+    </local:StageTop>
 
     <local:RevealPanel x:Name="NotePanel">
-      <DockPanel Margin="0,10,0,0">
-        <local:GlyphIcon DockPanel.Dock="Left" Icon="check" Size="Small" Tone="Positive" VerticalAlignment="Top"
-                         Margin="0,3,8,0" />
-        <TextBlock x:Name="NoteText" Style="{StaticResource RowHint}" Foreground="{StaticResource Ink}" />
-      </DockPanel>
+      <TextBlock x:Name="NoteText" Style="{StaticResource RowHint}" Foreground="{StaticResource Positive}" Margin="0,10,0,0" />
     </local:RevealPanel>
 
-    <Grid Margin="0,18,0,0">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="*" />
-        <ColumnDefinition Width="20" />
-        <ColumnDefinition Width="*" />
-      </Grid.ColumnDefinitions>
+    <local:AccountFrame x:Name="Claude" Margin="0,28,0,0" />
+    <!-- The accounts of the other agents (D-648, D-649). -->
+    <StackPanel x:Name="AgentAccounts" />
 
-      <StackPanel Grid.Column="0">
-        <TextBlock x:Name="ClaudeLabel" Style="{StaticResource SectionLabel}" Margin="0,0,0,6" />
-        <local:PixelBorder Background="{StaticResource BlockFill}" BorderBrush="{StaticResource Hairline}" BorderThickness="1"
-                Padding="12,10">
-          <Grid>
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="Auto" />
-              <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <Grid.RowDefinitions>
-              <RowDefinition Height="Auto" />
-              <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-            <TextBlock Text="{x:Static core:Strings.EmailLabel}" Style="{StaticResource RowNote}" VerticalAlignment="Center"
-                       Margin="0,0,12,0" />
-            <TextBlock x:Name="Email" Grid.Column="1" Style="{StaticResource RowName}" TextTrimming="CharacterEllipsis" />
-            <TextBlock Grid.Row="1" Text="{x:Static core:Strings.PlanLabel}" Style="{StaticResource RowNote}"
-                       VerticalAlignment="Center" Margin="0,8,12,0" />
-            <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Margin="0,8,0,0">
-              <local:PixelBorder x:Name="PlanChip" Style="{StaticResource Chip}" Margin="0,0,8,0">
-                <TextBlock x:Name="PlanText" Style="{StaticResource ChipText}" />
-              </local:PixelBorder>
-              <ContentControl x:Name="StateSign" VerticalAlignment="Center" Margin="0,0,6,0" />
-              <TextBlock x:Name="StateText" Style="{StaticResource RowHint}" VerticalAlignment="Center" />
-            </StackPanel>
-          </Grid>
-        </local:PixelBorder>
-        <DockPanel Margin="0,6,0,0">
-          <ContentControl x:Name="SignInPair" DockPanel.Dock="Right" Focusable="False" />
-          <TextBlock x:Name="FolderLine" Style="{StaticResource RowNote}" Margin="2,0,12,0" />
-        </DockPanel>
-        <local:RevealPanel x:Name="OpenedPanel">
-          <TextBlock x:Name="OpenedLine" Text="{x:Static core:Strings.ClaudeOpened}" Style="{StaticResource RowHint}" Margin="0,6,0,0" />
-        </local:RevealPanel>
+    <!--
+      The one control in Aiko that reads an access token. Somebody has to be able to decide before
+      they turn it on, not after, so the whole explanation sits right under its name.
+    -->
+    <CheckBox x:Name="DirectToggle" Style="{StaticResource PageTick}" Content="{x:Static core:Strings.DirectMode}" Margin="0,20,0,0"
+              Checked="OnDirectChanged" Unchecked="OnDirectChanged" />
 
-        <!--
-          The one control in Aiko that reads an access token. Somebody has to be able to decide before
-          they turn it on, not after, so the whole explanation sits right under its name.
-        -->
-        <CheckBox x:Name="DirectToggle" Style="{StaticResource Tick}" Content="{x:Static core:Strings.DirectMode}" FontSize="{StaticResource TextBody}" Margin="0,14,0,0"
-                  Checked="OnDirectChanged" Unchecked="OnDirectChanged" />
+    <!-- The agent of the conversations that start from a card, a release or a deck. With Claude alone
+         there is nothing to choose. -->
+    <StackPanel x:Name="DefaultAgentBlock">
+      <TextBlock Text="{x:Static core:Strings.SectionNewConversations}" Style="{StaticResource BlockLabel}" />
+      <TextBlock Text="{x:Static core:Strings.DefaultAgentTitle}" Style="{StaticResource RowName}" />
+      <ContentControl x:Name="DefaultAgent" Focusable="False" Margin="0,4,0,0" />
+      <TextBlock Text="{x:Static core:Strings.DefaultAgentWhat}" Style="{StaticResource QuietHint}" Margin="0,4,0,0" />
+    </StackPanel>
 
-        <!-- The accounts of the other agents, then the agent of new conversations (D-648, D-649). -->
-        <StackPanel x:Name="AgentAccounts" />
-        <StackPanel x:Name="DefaultAgentBlock" Margin="0,20,0,0" />
-      </StackPanel>
-
-      <StackPanel Grid.Column="2">
-        <TextBlock Text="{x:Static core:Strings.NameInAiko}" Style="{StaticResource SectionLabel}" Margin="0,0,0,6" />
-        <TextBox x:Name="NameBox" Style="{StaticResource NameBox}" FontSize="{StaticResource TextBody}"
+    <local:FieldPair>
+      <StackPanel>
+        <TextBlock Text="{x:Static core:Strings.NameInAiko}" Style="{StaticResource BlockLabel}" />
+        <TextBox x:Name="NameBox" Style="{StaticResource NameBox}" AutomationProperties.Name="{x:Static core:Strings.NameInAiko}"
                  KeyDown="OnNameKeyDown" LostKeyboardFocus="OnNameLeft" />
         <local:RevealPanel x:Name="NameProblemPanel">
-          <TextBlock x:Name="NameProblemText" Style="{StaticResource RowHint}" Foreground="{StaticResource Caution}" Margin="0,5,0,0" />
+          <TextBlock x:Name="NameProblemText" Style="{StaticResource RowHint}" Foreground="{StaticResource Caution}" Margin="0,4,0,0" />
         </local:RevealPanel>
-
-        <TextBlock Text="{x:Static core:Strings.SectionCommand}" Style="{StaticResource SectionLabel}" Margin="0,16,0,6" />
-        <TextBox x:Name="CommandBox" Style="{StaticResource NameBox}"
-                 FontSize="{StaticResource TextBody}" KeyDown="OnCommandKeyDown" LostKeyboardFocus="OnCommandLeft" />
-        <TextBlock x:Name="CommandNote" Style="{StaticResource RowHint}" Margin="0,5,0,0" />
-        <local:RevealPanel x:Name="SuggestionPanel">
-          <StackPanel Margin="0,5,0,0">
-            <TextBlock Text="{x:Static core:Strings.CmdKept}" Style="{StaticResource RowHint}" />
-            <ContentControl x:Name="SuggestionPair" HorizontalAlignment="Right" Margin="0,6,0,0" Focusable="False" />
-          </StackPanel>
-        </local:RevealPanel>
-
       </StackPanel>
-    </Grid>
-
-    <!-- The folders of the environment and its Office side by side (D-491, D-496). The Office
-         folder is the first folder, pinned: it cannot be unbound. -->
-    <Grid Margin="0,28,0,0">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="*" />
-        <ColumnDefinition Width="20" />
-        <ColumnDefinition Width="*" />
-      </Grid.ColumnDefinitions>
-
-      <StackPanel Grid.Column="0">
-        <!-- The folders of this environment live on its page (D-394, D-398): a folder of another
-             environment added here moves here and says so, and one switch says which environment
-             takes every other folder. -->
-        <TextBlock Text="{x:Static core:Strings.SectionBoundFolders}" Style="{StaticResource SectionLabel}" Margin="0,0,0,6" />
-        <local:RevealPanel x:Name="NeedCommandsPanel">
-          <local:PixelBorder Style="{StaticResource CautionBox}" Padding="12,10" Margin="0,0,0,8">
-            <StackPanel>
-              <TextBlock Text="{x:Static core:Strings.FoldersNeedCommands}" Style="{StaticResource RowHint}" Foreground="{StaticResource Ink}" />
-              <ContentControl x:Name="SetUpPair" HorizontalAlignment="Right" Margin="0,6,0,0" Focusable="False" />
-            </StackPanel>
-          </local:PixelBorder>
-        </local:RevealPanel>
-        <StackPanel x:Name="BoundList" />
-        <ContentControl x:Name="FolderPairs" HorizontalAlignment="Right" Margin="0,4,0,0" Focusable="False" />
-        <ContentControl x:Name="UnbindHost" Focusable="False" />
-        <CheckBox x:Name="DefaultToggle" Style="{StaticResource Tick}" Content="{x:Static core:Strings.DefaultForRest}" Margin="0,14,0,0"
-                  Checked="OnDefaultChanged" Unchecked="OnDefaultChanged" />
-        <TextBlock x:Name="OneEnvironmentNote" Style="{StaticResource RowHint}" TextWrapping="Wrap" />
+      <StackPanel>
+        <TextBlock Text="{x:Static core:Strings.SectionCommand}" Style="{StaticResource BlockLabel}" />
+        <TextBox x:Name="CommandBox" Style="{StaticResource NameBox}" AutomationProperties.Name="{x:Static core:Strings.SectionCommand}"
+                 KeyDown="OnCommandKeyDown" LostKeyboardFocus="OnCommandLeft" />
+        <TextBlock x:Name="CommandNote" Style="{StaticResource QuietHint}" Margin="0,4,0,0" />
       </StackPanel>
+    </local:FieldPair>
+    <local:RevealPanel x:Name="SuggestionPanel">
+      <local:PairLine Margin="0,8,0,0">
+        <TextBlock Text="{x:Static core:Strings.CmdKept}" Style="{StaticResource QuietHint}" />
+        <ContentControl x:Name="SuggestionPair" VerticalAlignment="Top" Focusable="False" />
+      </local:PairLine>
+    </local:RevealPanel>
 
-      <StackPanel x:Name="OfficeBlock" Grid.Column="2" />
-    </Grid>
+    <!-- The folders of this environment live on its page (D-394, D-398): a folder of another
+         environment added here moves here and says so, and one tick says which environment takes
+         every other folder. The Office folder is the first one, pinned: it cannot be unbound (D-496). -->
+    <TextBlock Text="{x:Static core:Strings.SectionBoundFolders}" Style="{StaticResource BlockLabel}" />
+    <local:RevealPanel x:Name="NeedCommandsPanel">
+      <local:PixelBorder Style="{StaticResource CautionBox}" Padding="12,10" Margin="0,0,0,10">
+        <local:PairLine>
+          <TextBlock Text="{x:Static core:Strings.FoldersNeedCommands}" Style="{StaticResource RowHint}" />
+          <ContentControl x:Name="SetUpPair" VerticalAlignment="Top" Focusable="False" />
+        </local:PairLine>
+      </local:PixelBorder>
+    </local:RevealPanel>
+    <local:EdgeList x:Name="BoundList" />
+    <TextBlock x:Name="NoneBound" Text="{x:Static core:Strings.NoneBound}" Style="{StaticResource QuietHint}" />
+    <ContentControl x:Name="FolderPairs" HorizontalAlignment="Left" Margin="0,4,0,0" Focusable="False" />
+    <ContentControl x:Name="UnbindHost" Focusable="False" />
+    <CheckBox x:Name="DefaultToggle" Style="{StaticResource PageTick}" Content="{x:Static core:Strings.DefaultForRest}" Margin="0,4,0,0"
+              Checked="OnDefaultChanged" Unchecked="OnDefaultChanged" />
+    <TextBlock x:Name="OneEnvironmentNote" Style="{StaticResource QuietHint}" />
+
+    <!-- The Office of the environment (D-491, D-499, D-519): the tick, and while it is on the daily
+         norm and the daily copies with a way back to one. -->
+    <TextBlock Text="{x:Static core:Strings.OfficeSettingsSection}" Style="{StaticResource BlockLabel}" />
+    <CheckBox x:Name="OfficeToggle" Style="{StaticResource PageTick}" Content="{x:Static core:Strings.OfficeSettingsSwitch}"
+              Checked="OnOfficeChanged" Unchecked="OnOfficeChanged" />
+    <StackPanel x:Name="OfficeBlock">
+      <!-- A spoiled or busy Office is said here too: the way back is the copies below. -->
+      <TextBlock x:Name="OfficeTrouble" Style="{StaticResource RowHint}" Foreground="{StaticResource Caution}" Margin="0,8,0,0" />
+      <TextBlock Text="{x:Static core:Strings.OfficeSettingsNorm}" Style="{StaticResource BlockLabel}" Margin="0,14,0,4" />
+      <local:FieldPair>
+        <TextBox x:Name="NormBox" Style="{StaticResource NameBox}" AutomationProperties.Name="{x:Static core:Strings.OfficeSettingsNorm}"
+                 KeyDown="OnNormKeyDown" LostKeyboardFocus="OnNormLeft" />
+      </local:FieldPair>
+      <TextBlock x:Name="NormProblem" Style="{StaticResource RowHint}" Foreground="{StaticResource Caution}" Margin="0,4,0,0" Visibility="Collapsed" />
+      <TextBlock x:Name="NormHint" Style="{StaticResource QuietHint}" Margin="0,4,0,0" />
+
+      <TextBlock Text="{x:Static core:Strings.OfficeSettingsCopies}" Style="{StaticResource BlockLabel}" Margin="0,14,0,4" />
+      <local:EdgeList x:Name="CopyList" />
+      <local:PairLine x:Name="CopyLine">
+        <ContentControl x:Name="MoreCopies" HorizontalAlignment="Left" VerticalAlignment="Top" Focusable="False" />
+        <ContentControl x:Name="RestorePair" VerticalAlignment="Top" Focusable="False" />
+      </local:PairLine>
+      <TextBlock x:Name="NoCopies" Text="{x:Static core:Strings.OfficeSettingsNoCopies}" Style="{StaticResource QuietHint}" />
+      <TextBlock x:Name="CopySaid" Style="{StaticResource RowHint}" Margin="0,4,0,0" Visibility="Collapsed" />
+      <TextBlock Text="{x:Static core:Strings.OfficeSettingsCopiesHint}" Style="{StaticResource QuietHint}" Margin="0,4,0,0" />
+      <TextBlock x:Name="ArchiveLine" Style="{StaticResource QuietHint}" Margin="0,4,0,0" />
+    </StackPanel>
 
     <!-- What cannot be undone stands last, red, and asks under its own line (D-558). -->
-    <StackPanel x:Name="EndBlock" Margin="0,40,0,0" />
+    <StackPanel x:Name="EndBlock" Margin="0,28,0,0" />
   </StackPanel>
 </UserControl>

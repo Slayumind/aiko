@@ -2,9 +2,8 @@ import Foundation
 
 /// The CSS cubic-bezier timing curve, which neither WPF nor SwiftUI gives us as it is.
 ///
-/// The accepted prototype was built in the browser with two curves: an easing for anything that
-/// opens and a spring that overshoots a little when something lands (DESIGN.md, D-161). This is
-/// the same maths, so the windows move the way the prototype did.
+/// The accepted prototype was built in the browser (DESIGN.md, D-161). This is the same maths, so
+/// the windows move the way the prototype did.
 public struct CubicBezier: Sendable, Equatable {
     public let x1: Double
     public let y1: Double
@@ -20,9 +19,6 @@ public struct CubicBezier: Sendable, Equatable {
 
     /// Opening, appearing, hover: fast start, soft landing.
     public static let standard = CubicBezier(0.2, 0.8, 0.2, 1)
-
-    /// Release: goes a little past the end and settles back.
-    public static let spring = CubicBezier(0.3, 1.4, 0.5, 1)
 
     /// Progress along the curve at a share of the time, both from 0 to 1. The curve is given by x,
     /// so x is solved for t first, and y at that t is the answer.
